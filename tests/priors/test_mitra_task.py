@@ -115,3 +115,32 @@ def test_request_decode_and_limits() -> None:
         )
     with pytest.raises(ValueError, match="CPU"):
         g.RunRequest(recipe, seed=1, count=1, max_bytes=16000000, max_seconds=60, device="cuda")
+
+
+def test_combined_forest_and_population_budget_rejects_before_fit(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    def forbidden(*args: Any, **kwargs: Any) -> None:
+        pytest.fail("combined resident budget was not checked before fitting")
+
+    monkeypatch.setattr(RandomForestClassifier, "fit", forbidden)
+    # Each separate forest/table estimate fits 25k; their simultaneous storage does not.
+    with pytest.raises(p.GenerationResourceError, match="parameter limit"):
+        p.generate_task(
+            p.MitraRecipe(
+                p.PopulationTreePlan(
+                    family="rf",
+                    task="classification",
+                    rows=128,
+                    input_width=5,
+                    depth=8,
+                    estimators=4,
+                    classes=3,
+                ),
+                rows=128,
+                context_rows=64,
+                limits=p.CausalLimits(parameters=25000),
+            ),
+            seed=3,
+            task_id=0,
+        )

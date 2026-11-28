@@ -24,11 +24,15 @@ def generator_campaign(
 ) -> CoveragePlan:
     """Plan only; generation requires an explicit bounded shard call.
 
-    V1 exposes 33 source choices in four regimes; V2 adds eight TabForest cells. Its quotas
+    V1 has 132 cells; V2 adds eight TabForest cells; V3 adds 32 Mitra cells. Quotas
     are r0 choices, not paper mixture weights or a downstream-quality claim.
     See docs/generator-campaign-preset.md for omissions and pilot requirements.
     """
-    if version not in ("generator-campaign-candidate-v1", "generator-campaign-candidate-v2"):
+    if version not in (
+        "generator-campaign-candidate-v1",
+        "generator-campaign-candidate-v2",
+        "generator-campaign-candidate-v3",
+    ):
         raise ValueError("unsupported generator campaign version")
     if causal_limits is not None and type(causal_limits) is not p.CausalLimits:
         raise ValueError("campaign resource profile requires frozen CausalLimits")
@@ -73,7 +77,7 @@ def generator_campaign(
                     f"{group}.{family}.{shape}", request, minimum=minimum_per_stratum, tags=tags
                 )
             )
-    if version == "generator-campaign-candidate-v2":
+    if version in ("generator-campaign-candidate-v2", "generator-campaign-candidate-v3"):
         from r0.modules.generation.lib.campaign_tabforest import tabforest_campaign_strata
 
         strata.extend(
@@ -82,6 +86,14 @@ def generator_campaign(
                 minimum=minimum_per_stratum,
                 limits=causal_limits,
                 version=version,
+            )
+        )
+    if version == "generator-campaign-candidate-v3":
+        from r0.modules.generation.lib.campaign_mitra import mitra_campaign_strata
+
+        strata.extend(
+            mitra_campaign_strata(
+                seed=seed, minimum=minimum_per_stratum, limits=causal_limits, version=version
             )
         )
     return CoveragePlan(

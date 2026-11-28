@@ -236,3 +236,47 @@ TabForest cells passed separately through the guarded shard path, and selected
 binary shards resumed without additional generation. Further moment analysis
 and the successful-task/rejection policy remain necessary before treating V2
 as a production preset. The final complete repository checks also remain pending.
+
+## V3 adds standalone Mitra coverage
+
+`generator-campaign-candidate-v3` keeps the V2 cells and adds **32 Mitra cells**,
+for **172 cells** total. V1 and V2 retain their identities and definitions. The
+new `mitra` group crosses four fitted backends (`dt`, `extra_trees`, `rf`, `gbdt`)
+with numeric/mixed feature populations and these four explicit regimes:
+
+| Shape | Task | Rows / context | Features | Fit rows / depth / estimators |
+| --- | --- | --- | --- | --- |
+| `small-regression` | regression | 32 / 4 | 4 | 32 / 3 / 2 |
+| `binary` | binary | 128 / 64 | 8 | 128 / 6 / 4 |
+| `multiclass` | 5 classes | 256 / 32 | 16 | 256 / 12 / 8 |
+| `wide-regression` | regression | 256 / 128 | 64 | 1024 / 25 / 8 |
+
+DT uses its single tree; the common plan's estimator count does not make DT an
+ensemble. Numeric cells have no categorical columns. Mixed cells draw the
+categorical fraction uniformly from `[0.2,0.8)` and positive-geometric cardinalities;
+wide mixed regression uses the explicit Dirichlet probability extension, while
+other mixed cells use uniform category masses. Fresh rows share the fit's feature
+laws and receive hard backend predictions. Every source task fits a new mechanism.
+These are declared r0 coverage settings, not recovered Mitra mixture weights or
+undisclosed hyperparameter distributions. See [the Mitra task contract](issue-28-mitra-populations.md).
+
+```python
+plan = g.generator_campaign(
+    version="generator-campaign-candidate-v3",
+    total=344,
+    minimum_per_stratum=2,
+    shard_size=2,
+    causal_limits=p.CausalLimits(parameters=8_000_000, working_bytes=1024**3),
+)
+```
+
+Added cells have a 120-second shard deadline and 256 MiB archive ceiling. The
+preflight includes the fitted forest and retained population tables together.
+No missingness is attached to these new cells; their tags explicitly say `none`.
+The 100M allocation preserves per-cell floors but now divides the remainder among
+an additional top-level group. Do not reuse a V2 output directory for V3. Each
+version is a different immutable proposal plan with different source-ID ranges.
+
+V3 does not cover the entire paper inventory, every native-category/observation
+interaction, all fresh-feature lifecycle alternatives, or downstream quality.
+Its availability is not full-generator or 100M-scale acceptance.

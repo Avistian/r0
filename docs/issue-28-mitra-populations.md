@@ -101,8 +101,8 @@ for fresh tasks. Native tasks reject generic target-adapter pair operations.
 CPU and caller limits are enforced by the run preflight.
 
 The fresh-task coverage gate accepts `MitraRecipe` and rejects frozen realizations.
-This permits explicit coverage strata, but the versioned default campaign does
-not yet contain Mitra cells. Campaign integration and notebook pin updates remain.
+This permits explicit coverage strata. The opt-in V3 campaign adds 32 Mitra
+cells; earlier campaign versions remain unchanged. Notebook pin updates remain.
 
 A local eight-variant check committed two tasks per family/task combination,
 reopened all 16 saved tasks and attempted zero tasks on every resumed run. The

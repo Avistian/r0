@@ -28,6 +28,8 @@ def admit_mitra_population(plan: PopulationTreePlan, rows: int, limits: CausalLi
     if type(rows) is not int or not 1 <= rows <= 20000:
         raise ValueError("Mitra prediction population requires 1..20000 rows")
     plan.admit(limits)
+    leaf_width = plan.classes if plan.task == "classification" and plan.family != "gbdt" else 1
+    forest_parameters = plan.tree_bound * plan.nodes_per_tree_bound * (4 + leaf_width)
     limits.admit_dimensions(
         (plan.input_width, plan.output_width),
         ((), ()),
@@ -35,7 +37,9 @@ def admit_mitra_population(plan: PopulationTreePlan, rows: int, limits: CausalLi
         calibration_rows=plan.rows,
         features=plan.input_width,
         outputs=plan.output_width,
-        extra_parameters=8 * (rows + plan.rows) * (plan.input_width + plan.output_width) + 10000,
+        extra_parameters=forest_parameters
+        + 8 * (rows + plan.rows) * (plan.input_width + plan.output_width)
+        + 10000,
         extra_working_channels=8 * (plan.input_width + plan.output_width + plan.classes),
     )
 
