@@ -59,7 +59,7 @@ class RawDrawLedger:
             or self._numbers > limits.numbers
             or self._bytes + 2 * limits.state_bytes > limits.working_bytes
         ):
-            raise ValueError("final aggregate raw record limit exceeded")
+            raise GenerationResourceError("final aggregate raw record limit exceeded")
         for rng in self._bindings.values():
             state_digest(rng, limits.state_bytes)
 

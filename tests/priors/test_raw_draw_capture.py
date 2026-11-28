@@ -9,6 +9,20 @@ import pytest
 from r0.modules import priors
 
 
+def test_final_aggregate_budget_failure_is_typed_and_preserves_ledger() -> None:
+    capture = priors.RawDrawLedger()
+    rng = np.random.default_rng(3)
+    with capture.transaction(rng) as (staged_rng, staged):
+        staged.draw(staged_rng, owner=("node",), role="value", distribution="normal", shape=(3,))
+    records = capture.freeze()
+    state = copy.deepcopy(rng.bit_generator.state)
+    with pytest.raises(priors.GenerationResourceError, match="final aggregate raw record"):
+        capture.admit_limits(priors.RawDrawLimits(numbers=2))
+    assert capture.freeze() == records
+    assert rng.bit_generator.state == state
+    capture.admit_limits(priors.RawDrawLimits())
+
+
 @pytest.mark.parametrize(
     "family", ["gaussian", "importance", "factorized", "kernel", "transformed"]
 )

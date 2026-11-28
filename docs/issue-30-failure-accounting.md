@@ -41,6 +41,14 @@ arithmetic failure and producer identity mismatch. Prior calibration and raw-dra
 checks cover the exception-subclass change. Saved five-cell failure evidence and
 reports live in ignored `docs/evidence/issue-30-failure-categories/`.
 
+Final enclosing raw-ledger admission also raises `GenerationResourceError`, so
+exhaustion discovered after construction is counted as a resource failure rather
+than an unclassified exception. Its regression check first reproduced the wrong
+exception type, then verified the typed failure leaves the retained records and
+RNG state unchanged and permits a subsequent valid admission. The raw-ledger and
+failure-accounting suites passed 25 focused checks. RED/GREEN logs are retained
+in ignored `docs/evidence/issue-30-campaign-admission/`.
+
 This is not complete M30-03 acceptance. Pre-admission configuration failures,
 process death and archive/storage/time-limit termination remain distinct from
 recorded per-task failures. Other kernels still need explicit typed reasons;
