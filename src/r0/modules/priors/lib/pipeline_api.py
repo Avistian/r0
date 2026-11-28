@@ -71,6 +71,9 @@ from r0.modules.priors.lib.class_frequency import (
     class_frequency_fit_from_dict as class_frequency_fit_from_dict,
 )
 from r0.modules.priors.lib.class_frequency import fit_class_frequencies as fit_class_frequencies
+from r0.modules.priors.lib.class_frequency_diagnostics import (
+    class_frequency_diagnostics as class_frequency_diagnostics,
+)
 from r0.modules.priors.lib.class_frequency_task import ClassFrequencyRecipe as ClassFrequencyRecipe
 from r0.modules.priors.lib.class_frequency_task import (
     validate_class_frequency_task as validate_class_frequency_task,
@@ -155,6 +158,7 @@ from r0.modules.priors.lib.warmup_batch_task import (
 
 __all__ = [
     "ClassFrequencyRecipe",
+    "class_frequency_diagnostics",
     "validate_class_frequency_task",
     "ClassFrequencyPrior",
     "ClassFrequencyFit",

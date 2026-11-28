@@ -187,3 +187,22 @@ The regression source is freshly constructed for each task; class adaptation is
 explicitly tagged `r0-quantile-adapter` and does not replace native categorical
 source generation. All 128 cells still need a measured pilot before adopting this
 candidate as a production mixture.
+
+### Inspect finite class balance before scaling
+
+After creating or reloading an adapted task, use
+`report = priors.class_frequency_diagnostics(task)` (with `priors` imported from
+`r0.modules`). This verifies semantic replay before reporting JSON-compatible
+counts and fractions for all rows, support and query separately. Each population
+retains zero-count classes, a single-class flag and total variation between its
+observed fractions and the sampled Dirichlet masses. The latter is a descriptive
+finite-sample discrepancy, not a significance test or conditional-probability
+calibration score.
+
+The report also records threshold ties, fit-row count, query rows used for fitting,
+and the number/fraction of query labels absent from support. Support-only fitting
+must report zero query-fit rows; the explicit population policy exposes its query
+participation. A single support row can collapse thresholds and leave most classes
+absent. This is retained and reported rather than repaired, filtered or resampled.
+No acceptance threshold is imposed; downstream usefulness is `NOT_MEASURED`.
+The report does not alter task identities, labels or saved source metadata.
