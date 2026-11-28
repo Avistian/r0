@@ -99,6 +99,15 @@ from r0.modules.priors.lib.joint_pipeline_plans import (
 from r0.modules.priors.lib.joint_pipeline_realization import (
     JointPipelineRealization as JointPipelineRealization,
 )
+from r0.modules.priors.lib.pipeline_redraw import (
+    PipelineRedraw as PipelineRedraw,
+)
+from r0.modules.priors.lib.pipeline_redraw import (
+    pipeline_redraw_from_dict as pipeline_redraw_from_dict,
+)
+from r0.modules.priors.lib.pipeline_redraw import (
+    redraw_node_pipeline as redraw_node_pipeline,
+)
 from r0.modules.priors.lib.sampled_converted_graph import (
     SampledConvertedGraph as SampledConvertedGraph,
 )
@@ -116,6 +125,9 @@ from r0.modules.priors.lib.typed_batch_task import (
 )
 
 __all__ = [
+    "PipelineRedraw",
+    "redraw_node_pipeline",
+    "pipeline_redraw_from_dict",
     "TypedBatchGraphRecipe",
     "typed_batch_recipe_from_dict",
     "validate_typed_batch_task",

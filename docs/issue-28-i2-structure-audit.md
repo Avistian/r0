@@ -81,11 +81,12 @@ routing, not an independent oracle for every activation primitive; see the
 The pinned [node implementation](https://github.com/soda-inria/tabicl/blob/9530bd65a7b806f6ad4f9f4335af745577e9d3cc/src/tabicl/prior/graph_lib/_node_function.py)
 requests channel weights, noise scale and node importance during transformation.
 Our sampled pipeline records freeze these mechanism parameters during construction.
-Calibration draws independent ancestor populations; query rows do not update fits.
+The independent-calibration API draws independent ancestor populations; its query
+rows do not update fits. Separate actual-batch APIs now cover first-pass fitting.
 
-Thus component availability is not evidence for incoming-batch fitting or per-pass
-parameter redraw. Those source-reference lifecycles still need explicit generator
-integration and verification under the complete source-option scope. They must
+Component availability alone is not evidence for source lifecycle equivalence.
+First-pass incoming-batch integration is now available as described below; complete
+later-pass generation still needs integration and verification. These requirements must
 not be moved to the UI ticket or silently substituted for the stable frozen API.
 Shared named preference scopes also mean that a new pass must respect source
 local/global/meta decisions rather than blindly resampling every scalar.
@@ -101,9 +102,16 @@ channel spans, parent composition and numerical converter variants.
 
 The [actual-batch pipeline fitter](issue-28-batch-pipeline-fit.md) now retains and
 replays preprocessing fitted to supplied incoming rows. This is a prerequisite:
-whole-graph ancestor binding and subsequent-pass redraw remain open above.
+whole-graph ancestor binding is now covered by the numerical and typed pass APIs.
 
 The [actual-batch graph pass](issue-28-batch-graph-pass.md) now fits numerical
 functions and pipelines to the same executed row population, including post-noise
-parent states. Dataset integration, categorical batch converters and later-pass
-redraw remain open; this does not supersede those lifecycle qualifications.
+parent states. The [typed batch graph and dataset path](issue-28-typed-batch-graph.md)
+adds all seven categorical modes, native labels, archive replay, parallel generation
+and interruption/resume. Both first-pass paths now have dataset integration.
+
+The [pipeline redraw component](issue-28-pipeline-redraw.md) preserves fitted
+transforms and named local/meta/global scope while redrawing transform-time weights,
+noise scale and importance. Whole later-pass execution, including root resampling
+and retained descendant fits, remains open. None of these additions establishes
+complete source-mixture laws or 100M qualification.

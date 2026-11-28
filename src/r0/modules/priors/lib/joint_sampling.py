@@ -75,6 +75,44 @@ class JointSamplingContext:
         self._contracts: dict[tuple[str, str], NumericalParameter] = {}
         self._limits = limits
 
+    @classmethod
+    def from_registry(
+        cls, registry: JointOperationRegistry, rng: np.random.Generator
+    ) -> "JointSamplingContext":
+        """Continue completed named operations; the caller owns the next RNG state.
+
+        This reconstructs cached preference laws and accounting, not provenance of
+        an arbitrary supplied state. Full generator replay binds that state.
+        """
+        if type(registry) is not JointOperationRegistry:
+            raise ValueError("joint continuation requires a frozen registry")
+        record = registry.decisions
+        result = cls(
+            rng,
+            mode=record.numerical.default_mode,
+            categorical_policy=record.categorical.policy,
+            global_policy=record.global_policy,
+            limits=record.limits,
+            registry_limits=registry.limits,
+        )
+        result._numerical = ParameterSampler.from_preferences(record.numerical, rng)
+        result._categorical = CategoricalSampler.from_preferences(record.categorical, rng)
+        result._events = list(record.events)
+        result._operations = list(registry.operations)
+        result._operation_bytes = sum(span.path_bytes for span in registry.operations)
+        result._completed = {span.operation for span in registry.operations}
+        result._roles = {(event.operation, event.role) for event in record.events}
+        result._counts = {
+            kind: sum(e.kind == kind for e in record.events)
+            for kind in ("numerical", "categorical", "forced_identity")
+        }
+        for draw in record.numerical.draws:
+            mode = (
+                record.numerical.default_mode if draw.request.mode == "meta" else draw.request.mode
+            )
+            result._contracts[draw.request.name, mode] = draw.request
+        return result
+
     def _available(self) -> None:
         if self._closed:
             raise ValueError("joint operation handle is closed")

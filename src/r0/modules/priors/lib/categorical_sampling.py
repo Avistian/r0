@@ -46,6 +46,24 @@ class CategoricalSampler:
         self._draw_count = 0
         self._value_count = 0
 
+    @classmethod
+    def from_preferences(
+        cls, record: CategoricalPreferences, rng: np.random.Generator
+    ) -> "CategoricalSampler":
+        """Retain cached laws and ownership while continuing on an injected stream."""
+        if type(record) is not CategoricalPreferences:
+            raise ValueError("categorical continuation requires frozen preferences")
+        result = cls(
+            rng, default_mode=record.default_mode, policy=record.policy, limits=record.limits
+        )
+        result._preferences = list(record.preferences)
+        result._draws = list(record.draws)
+        result._keys = {(p.request.name, p.mode): i for i, p in enumerate(record.preferences)}
+        result._parameters = record.parameter_count
+        result._draw_count = record.draw_count
+        result._value_count = record.value_count
+        return result
+
     @property
     def admission(self) -> dict[str, int]:
         return dict(draws=self._draw_count, values=self._value_count, parameters=self._parameters)

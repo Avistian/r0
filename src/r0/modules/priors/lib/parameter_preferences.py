@@ -264,6 +264,26 @@ class ParameterSampler:
         self._draws: list[NumericalDraw] = []
         self._names: dict[tuple[str, str], int] = {}
 
+    @classmethod
+    def from_preferences(
+        cls, record: ParameterPreferences, rng: np.random.Generator
+    ) -> "ParameterSampler":
+        """Continue a validated scope without consuming or replacing its next RNG state."""
+        if type(record) is not ParameterPreferences:
+            raise ValueError("numerical continuation requires frozen preferences")
+        result = cls(
+            rng,
+            default_mode=record.default_mode,
+            global_policy=record.global_policy,
+            limits=record.limits,
+        )
+        result._preferences = list(record.preferences)
+        result._draws = list(record.draws)
+        result._names = {(p.request.name, p.mode): i for i, p in enumerate(record.preferences)}
+        result._value_count = sum(len(d.values) for d in record.draws)
+        result._parameter_count = record.parameter_count
+        return result
+
     @property
     def admission(self) -> dict[str, int]:
         return dict(
