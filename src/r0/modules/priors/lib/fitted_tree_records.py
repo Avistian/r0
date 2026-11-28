@@ -27,11 +27,11 @@ class FittedSplitTable:
         if type(self.features) is not tuple:
             raise ValueError("split features must be an immutable tuple")
         n = len(self.features)
-        if not 1 <= n <= 2047 or any(
+        if not 1 <= n <= 19999 or any(
             type(v) is not tuple or len(v) != n
             for v in (self.features, self.thresholds, self.left, self.right, self.values)
         ):
-            raise ValueError("split tables require aligned immutable arrays of at most 2047 nodes")
+            raise ValueError("split tables require aligned immutable arrays of at most 19999 nodes")
         if not _floats(self.thresholds) or any(not _floats(v) for v in self.values):
             raise ValueError("split table thresholds and values must be finite")
         width = len(self.values[0])

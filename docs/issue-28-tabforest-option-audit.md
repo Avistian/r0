@@ -9,7 +9,7 @@ and depths 1–25 versus code base 1000 and exclusive integer bounds.
 | --- | --- |
 | F1.tree.01 | `FittedTreePlan(family="dt", task="regression")` and `fit_fitted_tree` fit Gaussian targets on Gaussian inputs, retaining both populations and all draw/backend metadata. |
 | F1.tree.02 | `evaluate_fitted_tree` evaluates the frozen fitted mechanism on fresh inputs; the deep-tree check compares fresh-input predictions with an independently reconstructed sklearn estimator. No refit occurs during replay. |
-| F1.tree.03 | Explicit fitting-row control and `FittedTreeParameterPrior` support base sizes within 32–1024. Smaller actual support populations use `PopulationTreePlan`; they are a separate lifecycle. |
+| F1.tree.03 | Explicit fitting-row control and `FittedTreeParameterPrior` support base sizes within 32–1024 for the generic profile; the named TabForest square-root profile additionally admits up to 10,000 fitting rows. Smaller actual support populations use `PopulationTreePlan`; they are a separate lifecycle. |
 | F1.tree.04 | Explicit depth control now supports 1–25 across fitting, saved tables, decoding and inference. |
 | F1.tree.05 | Base 1024/depth 25 now fits, reopens and matches backend predictions; base 32 is admitted using its tighter row-count bound. This establishes the numeric envelope, not the entire paper task sampler. |
 | F1.code.01 | `FittedTreePlan(version="tabforest-sqrt-fitted-tree-plan-v1", splitter="best")` explicitly selects a DT regressor with `max_features="sqrt"`. Legacy plan versions retain their backend defaults. Backend comparison and saved graph replay cover this component. |
@@ -27,7 +27,9 @@ when only 1024 rows are available. Independent, sampled-parameter, actual-popula
 and sampled-population graph admission use the same bound. Existing total tree,
 node, parameter and workspace caps remain active.
 
-Saved split tables admit at most 2047 nodes and depth 25. Backend-fit validation
+Saved split tables now admit at most 19,999 nodes and depth 25 to retain the
+source script's 10,000-row fitting base. Generic independent plans still admit
+at most 1,024 fitting rows, and their own node bounds remain enforced. Backend-fit validation
 also checks each table against its particular plan's row/depth bound, preventing
 a larger table from using a smaller plan's resource allowance. Inference traverses
 the actual validated maximum depth rather than stopping at eight. No serialized

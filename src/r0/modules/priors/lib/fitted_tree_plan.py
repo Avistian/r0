@@ -40,7 +40,11 @@ class FittedTreePlan:
         for value, low, high in (
             (self.input_width, 1, 256),
             (self.output_width, 1, 16),
-            (self.rows, 32, 1024),
+            (
+                self.rows,
+                32,
+                10000 if self.version == "tabforest-sqrt-fitted-tree-plan-v1" else 1024,
+            ),
             (self.depth, 1, 25),
             (self.estimators, 1, 32),
             (self.classes, 2, 100),

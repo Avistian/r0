@@ -58,7 +58,9 @@ split use distinct deterministic streams. This is not bit-for-bit reproduction
 of the source's process-global random state. The source paper's base 1,024 and
 fixed depth 25 can be requested explicitly; they are not silently substituted
 for the signature defaults. The separate source script's 10,000-row **fitting
-base** remains outside the admitted 32–1,024 fitting-base envelope.
+base** is also admitted explicitly via `base_size=10000`; it does not change
+the generated batch size or the default base 1000. See the
+[larger fitting-base checks](issue-28-tabforest-script-base.md).
 
 ## Lifecycle and replay boundaries
 

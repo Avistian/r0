@@ -44,7 +44,9 @@ def decode_fitted_realization(data: Any) -> FittedTreeRealization:
     fit["plan"] = FittedTreePlan(**fitted_object(fit.get("plan"), FittedTreePlan))
     fit["function"] = decode_fitted_tree(fit["function"])
     for key in ("inputs", "targets"):
-        fit[key] = tuple(fitted_array(row, 256) for row in fitted_array(fit.get(key), 1024))
+        fit[key] = tuple(
+            fitted_array(row, 256) for row in fitted_array(fit.get(key), fit["plan"].rows)
+        )
     for key in ("backend_seeds", "backend_parameters"):
         fit[key] = fitted_array(fit.get(key), 16)
     for key in ("initial_rng", "final_rng"):

@@ -60,7 +60,7 @@ class TabForestRecipe:
             or not 1 <= self.min_features <= self.max_features <= 256
             or not 3 <= self.max_classes <= 101
             or not 1 <= self.min_depth <= self.max_depth <= 25
-            or not 32 <= self.base_size <= 1024
+            or not 32 <= self.base_size <= 10000
             or not 1 <= self.estimators <= 32
             or not 0 <= self.split < 2**63
         ):
