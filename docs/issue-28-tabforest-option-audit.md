@@ -12,7 +12,7 @@ and depths 1–25 versus code base 1000 and exclusive integer bounds.
 | F1.tree.03 | Explicit fitting-row control and `FittedTreeParameterPrior` support base sizes within 32–1024. Smaller actual support populations use `PopulationTreePlan`; they are a separate lifecycle. |
 | F1.tree.04 | Explicit depth control now supports 1–25 across fitting, saved tables, decoding and inference. |
 | F1.tree.05 | Base 1024/depth 25 now fits, reopens and matches backend predictions; base 32 is admitted using its tighter row-count bound. This establishes the numeric envelope, not the entire paper task sampler. |
-| F1.code.01 | OPEN: the current DT regressor backend uses its default all-feature split search. The source-specific square-root feature subset still needs an explicit backend profile. |
+| F1.code.01 | `FittedTreePlan(version="tabforest-sqrt-fitted-tree-plan-v1", splitter="best")` explicitly selects a DT regressor with `max_features="sqrt"`. Legacy plan versions retain their backend defaults. Backend comparison and saved graph replay cover this component. |
 | F1.code.02 | OPEN: generic integer parameter laws are inclusive. A named source sampler must retain the code's exclusive upper-bound semantics for classes/depth/features. |
 | F1.code.03 | Base 1000 is an admitted explicit row value; it is not silently substituted for the distinct paper base 1024. A named complete source profile remains open. |
 | F1.code.04 | The DT plan fits one tree per output regardless of its retained estimator-count field. This is distinct from an ensemble; source-profile labelling and the complete source sampler remain open. |
@@ -40,3 +40,36 @@ rejection of a large table under a false 32-row plan. Existing fitted-contract,
 parameter-prior, population-reference and lifecycle tests also pass. Evidence is
 ignored under `docs/evidence/issue-28-deep-fitted-trees/`. This is focused evidence;
 the running earlier full-check snapshot does not contain this change.
+
+## Explicit square-root split profile
+
+For the source-code base-size setting, construct the plan explicitly:
+
+```python
+from r0.modules import priors as p
+
+plan = p.FittedTreePlan(
+    version="tabforest-sqrt-fitted-tree-plan-v1",
+    family="dt",
+    task="regression",
+    input_width=9,
+    rows=1000,
+    depth=25,
+    splitter="best",
+)
+```
+
+The profile rejects other model families, classification fitting and random
+splitters rather than silently overriding those controls. It retains the existing
+Gaussian fitting populations and one-tree-per-output behavior; `estimators` does
+not turn DT into a forest. The complete backend settings, including square-root
+feature selection, are retained and checked when reopening a fit. Existing
+independent plan versions and their serialized fields remain unchanged.
+
+A 1000-row, nine-feature depth-25 fit matches a separately reconstructed sklearn
+DT on fresh inputs. A graph fit also generates, reopens its JSON recipe and
+round-trips through the dataset archive. Mutating the retained feature-subset
+setting is rejected. Evidence is ignored under
+`docs/evidence/issue-28-tabforest-profile/`. Exclusive source sampling bounds and
+the complete source task sampler remain open; this profile does not claim their
+implementation or full prior reproduction.

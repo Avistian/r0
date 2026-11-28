@@ -101,8 +101,8 @@ selected plans. The sampled-parameter API here retains its independent-calibrati
 contract; it is not relabelled as a paper lifecycle.
 
 The [TabForestPFN option audit](issue-28-tabforest-option-audit.md) records the
-depth-25 extension and the remaining square-root split-subset and exclusive-bound
-source-profile gaps.
+depth-25 extension, explicit square-root split-subset profile and remaining
+exclusive-bound source-sampling gap.
 
 [Population-law compositions](issue-28-sampled-population-fits.md) now add a
 separately versioned sampler for support, batch-reference and mixed-independent

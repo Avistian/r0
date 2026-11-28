@@ -15,6 +15,8 @@ def fitted_backend_contract(plan: FittedTreePlan, seed: int) -> dict[str, Any]:
         settings["criterion"] = "gini" if classifier else "squared_error"
     if plan.family == "dt":
         settings["splitter"] = plan.splitter
+        if plan.version == "tabforest-sqrt-fitted-tree-plan-v1":
+            settings["max_features"] = "sqrt"
     else:
         settings["n_estimators"] = plan.estimators
     if plan.family in ("rf", "extra_trees"):

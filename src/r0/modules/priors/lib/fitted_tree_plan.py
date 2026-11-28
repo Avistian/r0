@@ -23,7 +23,8 @@ class FittedTreePlan:
 
     def __post_init__(self) -> None:
         if (
-            self.version != "independent-fitted-tree-plan-v1"
+            self.version
+            not in ("independent-fitted-tree-plan-v1", "tabforest-sqrt-fitted-tree-plan-v1")
             or self.family not in ("dt", "extra_trees", "rf", "gbdt")
             or self.task not in ("regression", "classification")
             or self.splitter not in ("best", "random")
@@ -32,6 +33,10 @@ class FittedTreePlan:
             or not 0 < self.learning_rate <= 1
         ):
             raise ValueError("invalid fitted-tree recipe; XGBoost remains pending, never aliased")
+        if self.version == "tabforest-sqrt-fitted-tree-plan-v1" and (
+            self.family != "dt" or self.task != "regression" or self.splitter != "best"
+        ):
+            raise ValueError("TabForest square-root profile requires a best-split DT regressor")
         for value, low, high in (
             (self.input_width, 1, 256),
             (self.output_width, 1, 16),
