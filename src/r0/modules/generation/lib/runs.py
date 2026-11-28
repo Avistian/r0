@@ -82,13 +82,18 @@ def _previous(group: Path, request: RunRequest) -> tuple[set[int], set[int]]:
     return completed, failed
 
 
-def _record_failure(path: Path, task_id: int, error: Exception) -> str:
+def _record_failure(path: Path, task_id: int, error: Exception, stage: str) -> str:
+    from r0.modules.generation.lib.failures import failure_details
+
     message = f"{type(error).__name__}: {error}"
     # Bound encoded JSON bytes, including escaping, rather than character count.
     while len(json.dumps(message).encode()) > 1024:
         message = message[: len(message) // 2] + "... [truncated]"
     with path.open("a") as handle:
-        handle.write(json.dumps({"task_id": task_id, "error": message}) + "\n")
+        handle.write(
+            json.dumps({"task_id": task_id, "error": message, **failure_details(error, stage)})
+            + "\n"
+        )
         handle.flush()
         os.fsync(handle.fileno())
     return message
@@ -210,9 +215,11 @@ def _run(
                 ) -> TrainingTask | None:
                     nonlocal attempted
                     attempted += 1
+                    stage = "producer"
                     try:
                         if isinstance(outcome, Exception):
                             raise outcome
+                        stage = "producer-validation"
                         task = outcome
                         record = json.loads(task.recipe_json)
                         if (
@@ -268,8 +275,8 @@ def _run(
                                     [0],
                                     limits=request.causal_limits or selected.limits,
                                 )
-                    except (ValueError, RuntimeError) as error:
-                        failures[str(task_id)] = _record_failure(failure_log, task_id, error)
+                    except (ValueError, RuntimeError, MemoryError) as error:
+                        failures[str(task_id)] = _record_failure(failure_log, task_id, error, stage)
                         if persist is not None:
                             persist()
                         return None

@@ -168,10 +168,20 @@ def sampling_record(request: RunRequest) -> dict[str, Any] | None:
 
 
 def generate_requested(request: RunRequest, task_id: int) -> TrainingTask:
-    source = _generate_source(request, task_id)
+    from r0.modules.generation.lib.failures import mark_failure_stage
+
+    try:
+        source = _generate_source(request, task_id)
+    except (ValueError, RuntimeError, MemoryError) as error:
+        mark_failure_stage(error, "source-generation")
+        raise
     if request.observation is None:
         return source
-    return request.observation.apply(source, request.causal_limits or CausalLimits())
+    try:
+        return request.observation.apply(source, request.causal_limits or CausalLimits())
+    except (ValueError, RuntimeError, MemoryError) as error:
+        mark_failure_stage(error, "observation")
+        raise
 
 
 def _generate_source(request: RunRequest, task_id: int) -> TrainingTask:

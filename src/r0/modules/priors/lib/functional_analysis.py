@@ -28,6 +28,7 @@ from r0.modules.priors.lib.frozen_function_primitives import (
 )
 from r0.modules.priors.lib.frozen_kumo_product import FrozenKumoProductFunction
 from r0.modules.priors.lib.frozen_parent_function import FrozenParentFunction
+from r0.modules.priors.lib.generation_errors import MomentCertificationError
 from r0.modules.priors.lib.network_block_function import FrozenNetworkBlockFunction
 from r0.modules.priors.lib.recursive_forest_function import FrozenRecursiveForestFunction
 from r0.modules.priors.lib.structural_network import FrozenNetworkFunction, NetworkAffine
@@ -73,7 +74,9 @@ def _activation(
 ) -> list[ChannelCertificate]:
     normalized = isinstance(activation, CalibratedActivation | CalibratedStandardization)
     if (normalized or activation.kind == "l2_normalize") and any(c.order <= 2 for c in channels):
-        raise ValueError("functional normalization requires certified finite input second moments")
+        raise MomentCertificationError(
+            "functional normalization requires certified finite input second moments"
+        )
     result: list[ChannelCertificate]
     if not activation.uses_input(len(channels)):
         result = [ChannelCertificate() for _ in channels]
@@ -96,7 +99,9 @@ def _activation(
                 ChannelCertificate(channel.sources, math.inf if bounded else order, bounded)
             )
     if isinstance(activation, CalibratedActivation) and any(c.order <= 2 for c in result):
-        raise ValueError("functional normalization requires certified finite output second moments")
+        raise MomentCertificationError(
+            "functional normalization requires certified finite output second moments"
+        )
     return result
 
 

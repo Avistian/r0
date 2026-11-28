@@ -2,6 +2,7 @@
 
 from dataclasses import dataclass
 
+from r0.modules.priors.lib.generation_errors import GenerationResourceError
 from r0.modules.priors.lib.joint_function_admission import (
     admit_discretization_function,
     admit_em_function,
@@ -102,14 +103,16 @@ def admit_joint_graph(
     remaining_parameters = limits.parameters - parameters
     remaining_bytes = limits.working_bytes - working
     if remaining_parameters <= 0 or remaining_bytes <= 2 * request.raw_limits.state_bytes:
-        raise ValueError("aggregate graph construction parameter or working memory limit exceeded")
+        raise GenerationResourceError(
+            "aggregate graph construction parameter or working memory limit exceeded"
+        )
     # Each ledger numeric leaf costs at least 96 bytes; its per-record metadata
     # charge is larger. Reserve a second copy for full graph replay/validation.
     raw_bytes = min(
         request.raw_limits.working_bytes, remaining_bytes // 2, 32 * remaining_parameters
     )
     if raw_bytes <= 2 * request.raw_limits.state_bytes:
-        raise ValueError("aggregate graph raw draw working memory limit exceeded")
+        raise GenerationResourceError("aggregate graph raw draw working memory limit exceeded")
     raw = RawDrawLimits(
         request.raw_limits.draws,
         min(request.raw_limits.numbers, remaining_parameters // 2),

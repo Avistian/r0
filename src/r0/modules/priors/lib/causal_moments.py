@@ -13,6 +13,7 @@ from r0.modules.priors.lib.causal_nodes import (
     RootInputCausalNode,
     StochasticCausalNode,
 )
+from r0.modules.priors.lib.generation_errors import MomentCertificationError
 from r0.modules.priors.lib.node_pipeline import CausalNodePipeline
 
 BOUNDED_ACTIVATIONS = {
@@ -81,10 +82,14 @@ def _pipeline_transform(
         or activation.kind == "l2_normalize"
     )
     if needs_second and any(order <= 2 for order in orders):
-        raise ValueError("pipeline normalization requires certified finite input second moments")
+        raise MomentCertificationError(
+            "pipeline normalization requires certified finite input second moments"
+        )
     output, fixed = _transform(orders, constants, activation)
     if isinstance(activation, CalibratedActivation) and any(order <= 2 for order in output):
-        raise ValueError("pipeline standardization requires certified finite output second moments")
+        raise MomentCertificationError(
+            "pipeline standardization requires certified finite output second moments"
+        )
     return output, fixed
 
 

@@ -9,6 +9,7 @@ from typing import Any
 import numpy as np
 from numpy.typing import NDArray
 
+from r0.modules.priors.lib.generation_errors import GenerationResourceError
 from r0.modules.priors.lib.joint_sampling_records import validate_name
 from r0.modules.priors.lib.joint_streams import JointStreamLimits, stream_states
 from r0.modules.priors.lib.raw_draw_records import (
@@ -69,7 +70,7 @@ class RawDrawLedger:
             or self._bytes + retained_bytes + 2 * self.limits.state_bytes
             > self.limits.working_bytes
         ):
-            raise ValueError("raw draw retained record limit exceeded")
+            raise GenerationResourceError("raw draw retained record limit exceeded")
 
     def admit_specs(self, draws: tuple[RawDrawSpec, ...], *, stream: str = "raw") -> None:
         """Admit known retained costs before touching an RNG or creating snapshots."""

@@ -1,0 +1,81 @@
+"""Real rejected draws retain typed reasons, stages and recovery accounting."""
+
+import json
+from pathlib import Path
+
+import pytest
+
+from r0.modules import generation as g
+from r0.modules.generation.lib.failures import failure_bucket
+
+
+@pytest.mark.parametrize(
+    ("key", "reason"),
+    [
+        ("structural.em.wide-noisy", "resource-limit"),
+        ("structural.mlp.rare-multiclass", "uncertified-moments"),
+    ],
+)
+def test_actual_campaign_rejections_have_durable_categories(
+    tmp_path: Path, key: str, reason: str
+) -> None:
+    plan = g.generator_campaign(total=264, minimum_per_stratum=2, shard_size=2)
+    allocation = next(a for a in g.coverage_allocations(plan) if a.key == key)
+    g.run_coverage_shard(plan, allocation.first_shard, tmp_path)
+    events = [
+        json.loads(line)
+        for file in tmp_path.rglob("failures-*.jsonl")
+        for line in file.read_text().splitlines()
+    ]
+    assert events
+    assert all(e["stage"] == "source-generation" and e["reason"] == reason for e in events)
+    report = g.inspect_coverage(plan, tmp_path)
+    assert report["failure_events_by_stage_reason"] == {f"source-generation:{reason}": len(events)}
+    assert report["totals"]["recorded_failure_events"] == len(events)
+    before = [file.read_bytes() for file in sorted(tmp_path.rglob("failures-*.jsonl"))]
+    # Default resume neither silently retries failures nor duplicates event counts.
+    g.run_coverage_shard(plan, allocation.first_shard, tmp_path)
+    assert before == [file.read_bytes() for file in sorted(tmp_path.rglob("failures-*.jsonl"))]
+
+
+def test_legacy_errors_are_unknown_and_malformed_categories_rejected() -> None:
+    assert (
+        failure_bucket({"task_id": 0, "error": "memory limit exceeded"}) == "unknown:unclassified"
+    )
+    with pytest.raises(ValueError, match="structured failure"):
+        failure_bucket({"failure_version": "generation-failure-v2", "reason": "resource-limit"})
+
+
+def test_observation_stage_and_producer_validation_are_distinct(tmp_path: Path) -> None:
+    from dataclasses import replace
+
+    from r0.modules import priors as p
+
+    task = p.LinearRecipe(rows=16, context_rows=8)
+    observed = g.RunRequest(
+        task,
+        30,
+        1,
+        30,
+        8000000,
+        observation=g.ObservationRequest(
+            p.MissingnessPlan("mcar", (0,), probability=0),
+            measurements=(
+                p.MeasurementStage("affine", (0,), (("scale", 0.0), ("shift", 1000.0))),
+                p.MeasurementStage("exp", (0,)),
+            ),
+        ),
+    )
+    result = g.run_generation(observed, tmp_path / "observation")
+    assert result.failed == 1
+    event = json.loads(next((tmp_path / "observation").rglob("failures-*.jsonl")).read_text())
+    assert event["stage"] == "observation"
+    assert event["reason"] == "unclassified"
+    request = replace(observed, observation=None)
+    result = g.run_generation(
+        request, tmp_path / "producer", produce=lambda _: p.generate_task(task, seed=99, task_id=0)
+    )
+    assert result.failed == 1
+    event = json.loads(next((tmp_path / "producer").rglob("failures-*.jsonl")).read_text())
+    assert event["stage"] == "producer-validation"
+    assert event["reason"] == "unclassified"

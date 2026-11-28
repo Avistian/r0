@@ -8,6 +8,7 @@ from pathlib import Path
 from typing import Any
 
 from r0.modules.generation.lib.coverage import CoveragePlan, coverage_shard
+from r0.modules.generation.lib.failures import failure_bucket
 from r0.modules.generation.lib.groups import verify_group
 from r0.modules.generation.lib.requests import record_matches, request_from_dict
 
@@ -68,10 +69,14 @@ def inspect_coverage_shard(plan: CoveragePlan, index: int, out: Path) -> dict[st
             for task_id in json.loads(path.read_text())["task_ids"]:
                 admitted.add(valid(task_id))
                 admissions += 1
+        failure_counts: dict[str, int] = {}
         for path in root.glob("groups/*/*/failures-*.jsonl"):
             with path.open() as handle:
                 for line in handle:
-                    failed.add(valid(json.loads(line)["task_id"]))
+                    event = json.loads(line)
+                    failed.add(valid(event["task_id"]))
+                    bucket = failure_bucket(event)
+                    failure_counts[bucket] = failure_counts.get(bucket, 0) + 1
                     failure_events += 1
         # Completion summaries can survive without a failure log (older runs).
         # They supplement failed IDs, but do not invent additional failure events.
@@ -103,6 +108,7 @@ def inspect_coverage_shard(plan: CoveragePlan, index: int, out: Path) -> dict[st
             failure_events,
             archive_bytes,
             incomplete,
+            failure_counts,
         )
 
 
@@ -116,6 +122,7 @@ def _report(
     failure_events: int,
     archive_bytes: int,
     incomplete: int,
+    failure_counts: dict[str, int] | None = None,
 ) -> dict[str, Any]:
     shard = coverage_shard(plan, index)
     unresolved = failed - committed
@@ -131,6 +138,7 @@ def _report(
         "admitted_unique": len(admitted),
         "admission_events": admissions,
         "recorded_failure_events": failure_events,
+        "failure_events_by_stage_reason": failure_counts or {},
         "admitted_without_outcome": len(admitted - failed - committed),
         "verified_archive_bytes": archive_bytes,
         "incomplete_archives": incomplete,
@@ -171,6 +179,7 @@ def inspect_coverage(plan: CoveragePlan, out: Path) -> dict[str, Any]:
     }
     root = out / "shards"
     inspected = 0
+    failure_counts: dict[str, int] = {}
     if root.exists():
         for directory in root.iterdir():
             if not directory.is_dir() or not directory.name.isdigit():
@@ -182,6 +191,8 @@ def inspect_coverage(plan: CoveragePlan, out: Path) -> dict[str, Any]:
             bucket = strata[report["stratum"]]
             for field in fields:
                 bucket[field] += report[field]
+            for key, count in report["failure_events_by_stage_reason"].items():
+                failure_counts[key] = failure_counts.get(key, 0) + count
             inspected += 1
     marginals: dict[str, dict[str, int]] = {}
     for stratum in plan.strata:
@@ -199,6 +210,7 @@ def inspect_coverage(plan: CoveragePlan, out: Path) -> dict[str, Any]:
         "status": "COMPLETE" if totals["committed"] == plan.total else "INCOMPLETE",
         "snapshot": "per-shard locked; stop writers for a final campaign snapshot",
         "inspected_shards": inspected,
+        "failure_events_by_stage_reason": failure_counts,
         "totals": totals,
         "strata": strata,
         "committed_tag_marginals": marginals,

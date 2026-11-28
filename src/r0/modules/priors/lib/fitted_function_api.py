@@ -63,6 +63,12 @@ from r0.modules.priors.lib.frozen_function_primitives import (
     FrozenTreeFunction as FrozenTreeFunction,
 )
 from r0.modules.priors.lib.frozen_kumo_product import FrozenKumoProductFunction
+from r0.modules.priors.lib.generation_errors import (
+    GenerationResourceError as GenerationResourceError,
+)
+from r0.modules.priors.lib.generation_errors import (
+    MomentCertificationError as MomentCertificationError,
+)
 from r0.modules.priors.lib.measurement_observation import measurement_stages_from_dict
 from r0.modules.priors.lib.measurement_pipeline import (
     MeasurementDraw,
@@ -252,3 +258,5 @@ __all__ += ["NumericProjectionSplit", "mixed_model_tree_recipe"]
 __all__ += ["FittedQuantileMap", "fit_quantile_map", "fitted_quantile_map_from_dict"]
 
 __all__ += ["QuantileColumnSpec", "quantile_specs_from_dict"]
+
+__all__ += ["GenerationResourceError", "MomentCertificationError"]
