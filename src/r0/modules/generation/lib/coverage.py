@@ -44,6 +44,8 @@ def _fresh(request: RunRequest) -> bool:
         return json.loads(request.construction.controls_json).get("topology") in (
             "tree-extension",
             "tree-ensemble",
+            "actual-batch-graph",
+            "actual-typed-batch-graph",
         )
     return False
 
