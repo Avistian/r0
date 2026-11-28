@@ -13,7 +13,6 @@ from r0.modules.generation.lib.failures import failure_bucket
     ("key", "reason"),
     [
         ("structural.em.wide-noisy", "resource-limit"),
-        ("structural.mlp.rare-multiclass", "uncertified-moments"),
     ],
 )
 def test_actual_campaign_rejections_have_durable_categories(
@@ -36,6 +35,32 @@ def test_actual_campaign_rejections_have_durable_categories(
     # Default resume neither silently retries failures nor duplicates event counts.
     g.run_coverage_shard(plan, allocation.first_shard, tmp_path)
     assert before == [file.read_bytes() for file in sorted(tmp_path.rglob("failures-*.jsonl"))]
+
+
+def test_genuinely_uncertified_exponential_chain_retains_failure_reason(tmp_path: Path) -> None:
+    from r0.modules import priors as p
+
+    task = p.LinearRecipe(rows=16, context_rows=8, features=1, signal_features=1, active_features=1)
+    request = g.RunRequest(task, 30, 1, 30, 8000000)
+
+    def produce(task_id: int) -> p.TrainingTask:
+        root = p.FunctionalCausalNode(
+            (),
+            p.FrozenLinearFunction(((1.0,), (1.0,))),
+            root=p.JointRootBase("gaussian", 1),
+            pipeline=p.CausalNodePipeline(
+                2, stages=(p.CausalActivation("exp"), p.CausalActivation("exp"))
+            ),
+        )
+        recipe = p.CalibratedFunctionalCausalRecipe(task, (root,), ((0, 0),), ((0, 1),))
+        return p.generate_task(recipe, seed=30, task_id=task_id)
+
+    result = g.run_generation(request, tmp_path, produce=produce)
+    assert result.failed == 1
+    event = json.loads(next(tmp_path.rglob("failures-*.jsonl")).read_text())
+    assert event["stage"] == "producer"
+    assert event["reason"] == "uncertified-moments"
+    assert event["exception_type"] == "MomentCertificationError"
 
 
 def test_legacy_errors_are_unknown_and_malformed_categories_rejected() -> None:

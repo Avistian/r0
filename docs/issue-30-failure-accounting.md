@@ -35,6 +35,14 @@ variance. No draw, calibration population, activation or seed was substituted.
 The diagnosis is retained in ignored
 `docs/evidence/issue-30-campaign-candidate/moments-diagnosis.log`.
 
+Task 203 was subsequently admitted by the stronger
+[Gaussian exponential-moment proof](issue-28-exponential-moments.md). It is no
+longer used as an expected rejection fixture. A Gaussian double-exponential
+chain remains uncertified and now exercises the target-normalization guard's
+`MomentCertificationError` category through a producer failure. The guard keeps
+its existing message and `ValueError` compatibility. Historical failure records
+remain historical; current acceptance does not delete them.
+
 Focused checks exercise actual resource and certification failures through guarded
 campaign shards, durable reason counts, unchanged default resume, observation
 arithmetic failure and producer identity mismatch. Prior calibration and raw-draw

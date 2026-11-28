@@ -9,6 +9,7 @@ from r0.modules.priors.lib.functional_graph_admission import (
     admit_functional_graph,
     validate_functional_nodes,
 )
+from r0.modules.priors.lib.generation_errors import MomentCertificationError
 from r0.modules.priors.lib.linear import LinearRecipe
 
 
@@ -73,7 +74,9 @@ class FunctionalCausalRecipe:
         self.admit()
         _, readouts = functional_certificates(self.nodes)
         if self.target_calibration_rows and any(readouts[i][j].order <= 2 for i, j in self.target):
-            raise ValueError("target normalization requires certified finite second moments")
+            raise MomentCertificationError(
+                "target normalization requires certified finite second moments"
+            )
 
     def admit(self, *, evaluation_rows: int | None = None) -> dict[str, int]:
         """Aggregate frozen records and all live graph/function/root buffers before arrays.
