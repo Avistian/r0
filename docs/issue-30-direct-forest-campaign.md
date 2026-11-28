@@ -52,4 +52,14 @@ with per-cell floors, guarded generation and zero-new-task resume. The existing
 V2/V3 checks remain green, and V3 was compared byte-for-byte with its earlier
 sealed pilot plan. Evidence is ignored under
 `docs/evidence/issue-30-direct-campaign/`. Full repository and scientific/diversity
-qualification remain separate. The Colab pin has not yet been advanced to V4.
+qualification remain separate. The Colab notebook selects this profile explicitly and pins its generator revision.
+Its older profile selectors remain available; use their original revisions for
+existing campaigns.
+
+The full V4 pilot met all 196 two-task quotas in one round: **392 proposals,
+392 committed datasets, no rejections**, 80,256 rows and 392 distinct exact
+observed-content signatures. All saved tasks reopened. Elapsed time including
+sealing/audit was 337.67 seconds on local ARM CPU with one numerical thread.
+This is not a throughput guarantee. The per-cell cost measurements and
+[100M sensitivity analysis](generation-scale-measurements.md) identify substantial
+compute/storage requirements and unqualified production shard guards.

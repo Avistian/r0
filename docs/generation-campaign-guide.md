@@ -2,27 +2,31 @@
 
 Use [generation-campaign.ipynb](../notebooks/generation-campaign.ipynb) for headless
 CPU generation. The notebook pins generator source to
-`47562279f6a067d26666f7e28fb1fde90677f83c` and installs that checkout's `uv.lock`
+`d62b8bb323650428464d529dc91908439003dbc7` and installs that checkout's `uv.lock`
 with Python 3.12 in a separate environment. Data cells invoke that environment,
 not the notebook kernel's installed ML packages. Setup downloads dependencies;
 local validation of the notebook does not prove hosted installation works.
 
-The default notebook pilot covers 172 declared cells across analytic, causal,
-network, structural-function, tree, ensemble and standalone TabForest and Mitra sources.
-It uses the explicit 8M-parameter / 1 GiB construction allowance. A local full
-pilot met all 172 two-task quotas across two rounds: 345 proposals, 344 saved
-tasks and one retained rejection. The older 140-cell and 132-cell candidates and four-stratum
+The default notebook pilot covers 196 declared cells across analytic, causal,
+network, structural-function, tree, ensemble and standalone TabForest, fitted Mitra and direct-forest sources.
+It uses the explicit 8M-parameter / 1 GiB construction allowance. The V4 local pilot and cost measurements are documented in the
+[direct-forest campaign report](issue-30-direct-forest-campaign.md). The older 172-, 140- and 132-cell candidates and four-stratum
 demonstration remain selectable. None is a final production
 coverage preset: the full #28–#30 portfolio remains in progress. Existing explorer
 work remains separate in #126. See the [pilot results](generator-campaign-preset.md)
 for measured scope and remaining omissions.
+
+Read the [measured scale limits](generation-scale-measurements.md) before planning
+100M: the small V4 pilot extrapolates to about 63 TB of archives and 414 local
+single-worker CPU-days. These are sensitivity estimates, not validated production
+capacity. A several-hours, single-Colab run is not supported by the measurements.
 
 ## First run
 
 1. Open the notebook in Colab and run its pinned setup in a fresh runtime.
 2. Mount Drive and choose a named campaign directory under `MyDrive`. Keep that
    exact path after reconnecting. `/content` outside the mounted Drive is temporary.
-3. Run the plan cell. It freezes 344 requested attempts across 172 cells, with
+3. Run the plan cell. It freezes 392 requested attempts across 196 cells, with
    two attempts per cell and two tasks per shard. Inspect group × shape and
    family × missingness allocations before generation. Use a new directory
    when changing the pilot selector or resource profile.
@@ -32,7 +36,7 @@ for measured scope and remaining omissions.
    process errors do. A zero process return code is not proof every task succeeded:
    inspect the outcome counts and retained failure records.
    The first window commits only eight tasks; advance the explicit window to
-   cover the remaining 168 shards. Broad-pilot shard guards are 120 seconds and
+   cover the remaining 192 shards. Broad-pilot shard guards are 120 seconds and
    mostly 256 MiB of archives each (2 GiB for source-batch TabForest), not
    campaign-wide limits.
 5. Run verification/reload. Check committed, failed and pending counts; verify a
@@ -224,8 +228,9 @@ production portfolio remain pending qualification.
 
 ## Finishing quotas with explicit replacement rounds
 
-The default selector is `broad-with-mitra` and the default Drive folder is
-`broad-pilot-v4`. Select `broad-with-fitted-trees` for the previous 140-cell plan,
+The default selector is `broad-with-direct-forests` and the default Drive folder is
+`broad-pilot-v5`. Select `broad-with-mitra` for the 172-cell plan,
+`broad-with-fitted-trees` for the previous 140-cell plan,
 `broad-candidate` for the 132-cell plan or
 `four-stratum-demo` for the small demonstration. Existing output directories
 must keep their exact original plan; the notebook refuses conflicting changes.
@@ -286,3 +291,11 @@ its plan and output directory. The new pin includes a fitted-classifier tie fix
 that can correct a previously wrong hard prediction on replay. Do not upgrade
 an older run's source in place; use its original notebook/revision to reproduce
 that run and a new directory for this version.
+
+The V4 notebook's five ordinary data cells passed locally: eight tasks saved,
+reopened and zero new tasks on repeat, with 384 original proposals outside that
+window. Its 100M cell wrote a plan only. All four older selectors created and
+reopened unchanged plans. Evidence is ignored under
+`docs/evidence/issue-30-colab-direct/`. Hosted setup, Drive and real runtime-reset
+recovery remain untested. Replacement-cell logic is unchanged; its explicit
+default proposal budget is now 392.
