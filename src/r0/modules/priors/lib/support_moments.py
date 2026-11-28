@@ -9,6 +9,7 @@ import numpy as np
 import torch
 
 from r0.modules.priors.lib.causal_limits import CausalLimits
+from r0.modules.priors.lib.support_statistics import support_location_scale
 from r0.modules.priors.lib.training_features import TrainingFeature
 
 _LIMITS = CausalLimits()
@@ -100,14 +101,7 @@ def apply_support_moments(
     fits: list[dict[str, Any]] = []
     for spec in specs:
         sample = values[indices, spec.column].copy()
-        magnitude = float(np.max(np.abs(sample)))
-        normalized = sample / magnitude if magnitude else sample
-        center = float(cast(np.float64, np.mean(normalized)))
-        mean = magnitude * center
-        std = magnitude * float(np.sqrt(cast(np.float64, np.mean((normalized - center) ** 2))))
-        scale = max(std, spec.scale_floor)
-        if not all(math.isfinite(v) for v in (mean, std, scale)):
-            raise ValueError("support moment fit is nonfinite")
+        mean, std, scale = support_location_scale(sample, spec.scale_floor)
         lower = upper = None
         transformed = values[:, spec.column].copy()
         if spec.clip_sigma is not None:

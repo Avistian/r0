@@ -140,6 +140,11 @@ from r0.modules.priors.lib.quantile_map import (
     fitted_quantile_map_from_dict,
 )
 from r0.modules.priors.lib.quantile_observation import QuantileColumnSpec, quantile_specs_from_dict
+from r0.modules.priors.lib.query_shift import (
+    QueryShiftSpec,
+    apply_query_shifts,
+    query_shift_specs_from_dict,
+)
 from r0.modules.priors.lib.score_ensemble import score_ensemble_recipe
 from r0.modules.priors.lib.soft_tree import SoftTreeBranch, compile_soft_tree
 from r0.modules.priors.lib.structural_network import FrozenNetworkFunction as FrozenNetworkFunction
@@ -361,3 +366,5 @@ __all__ += ["SupportTargetTransformPlan", "apply_support_target_transform"]
 
 
 __all__ += ["TargetMixtureNoisePlan", "TargetNoiseComponent"]
+
+__all__ += ["QueryShiftSpec", "apply_query_shifts", "query_shift_specs_from_dict"]

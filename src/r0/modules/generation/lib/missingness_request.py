@@ -14,6 +14,7 @@ from r0.modules.priors import (
     MeasurementStage,
     MissingnessPlan,
     QuantileColumnSpec,
+    QueryShiftSpec,
     SupportMomentSpec,
     SupportTargetTransformPlan,
     TargetMixtureNoisePlan,
@@ -27,6 +28,7 @@ from r0.modules.priors import (
     missingness_plan_record,
     observe_missingness,
     quantile_specs_from_dict,
+    query_shift_specs_from_dict,
     restore_observation_source,
     support_moment_specs_from_dict,
     target_noise_from_dict,
@@ -46,10 +48,18 @@ class ObservationRequest:
     target_noise: TargetNoisePlan | TargetMixtureNoisePlan | None = None
     target_transform: TargetTransformPlan | SupportTargetTransformPlan | None = None
 
+    query_shifts: tuple[QueryShiftSpec, ...] = ()
     moments: tuple[SupportMomentSpec, ...] = ()
     imputations: tuple[ImputationSpec, ...] = ()
 
     def __post_init__(self) -> None:
+        if (
+            type(self.query_shifts) is not tuple
+            or len(self.query_shifts) > 256
+            or any(type(s) is not QueryShiftSpec for s in self.query_shifts)
+            or len({s.column for s in self.query_shifts}) != len(self.query_shifts)
+        ):
+            raise ValueError("query shifts require unique bounded column specifications")
         if (
             type(self.imputations) is not tuple
             or len(self.imputations) > 256
@@ -122,6 +132,7 @@ class ObservationRequest:
             encodings=self.encodings,
             quantiles=self.quantiles,
             moments=self.moments,
+            query_shifts=self.query_shifts,
             imputations=self.imputations,
             target_noise=self.target_noise,
             target_transform=self.target_transform,
@@ -136,7 +147,9 @@ class ObservationRequest:
             return False
         actual = cast(dict[str, Any], actual)
         expected = {
-            "version": "r0-missing-observation-v8"
+            "version": "r0-missing-observation-v9"
+            if self.query_shifts
+            else "r0-missing-observation-v8"
             if self.imputations
             else "r0-missing-observation-v7"
             if self.moments
@@ -158,6 +171,14 @@ class ObservationRequest:
             if self.plan.mode == "mnar-target"
             else self.latent_provenance,
         }
+        if bool(actual.get("query_shift")) != bool(self.query_shifts):
+            return False
+        if self.query_shifts:
+            shift = actual.get("query_shift")
+            if type(shift) is not dict or json.dumps(
+                cast(dict[str, Any], shift).get("specs"), sort_keys=True
+            ) != json.dumps([asdict(s) for s in self.query_shifts], sort_keys=True):
+                return False
         if bool(actual.get("imputation")) != bool(self.imputations):
             return False
         if self.imputations:
@@ -236,6 +257,11 @@ class ObservationRequest:
 
 def observation_request_from_dict(data: dict[str, Any]) -> ObservationRequest:
     fields: dict[str, Any] = dict(data)
+    if "query_shifts" in fields:
+        value = fields["query_shifts"]
+        if type(value) not in (list, tuple):
+            raise ValueError("query shifts must be an array")
+        fields["query_shifts"] = query_shift_specs_from_dict(value) if value else ()
     if "imputations" in fields:
         value = fields["imputations"]
         if type(value) not in (list, tuple):

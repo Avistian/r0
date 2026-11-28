@@ -4,7 +4,7 @@ from typing import Any
 
 
 def observation_fields(record: dict[str, Any]) -> set[str]:
-    versions = tuple(f"r0-missing-observation-v{i}" for i in range(1, 9))
+    versions = tuple(f"r0-missing-observation-v{i}" for i in range(1, 10))
     if record.get("version") not in versions:
         raise ValueError("unsupported observation record version")
     version = versions.index(record["version"]) + 1
@@ -28,6 +28,7 @@ def observation_fields(record: dict[str, Any]) -> set[str]:
         (6, "target_transform"),
         (7, "moments"),
         (8, "imputation"),
+        (9, "query_shift"),
     )
     for introduced, field in stages:
         if version == introduced or (version > introduced and field in record):

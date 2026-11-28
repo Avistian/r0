@@ -6,6 +6,12 @@ from r0.modules.priors.lib.representatives import record_fingerprint
 
 
 def observation_identities(record: dict[str, Any]) -> tuple[str, str]:
+    if "query_shift" in record:
+        base_source, base_episode = observation_identities(
+            {k: v for k, v in record.items() if k != "query_shift"}
+        )
+        source = record_fingerprint((base_source, record["query_shift"]))
+        return "observed-" + source, "observed-" + record_fingerprint((base_episode, source))
     if "imputation" in record:
         base_source, base_episode = observation_identities(
             {k: v for k, v in record.items() if k != "imputation"}

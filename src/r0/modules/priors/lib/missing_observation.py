@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import json
 from dataclasses import asdict, dataclass, replace
-from typing import TYPE_CHECKING, Any, cast
+from typing import TYPE_CHECKING, Any
 
 import numpy as np
 import torch
@@ -33,10 +33,18 @@ from r0.modules.priors.lib.observation_encoding import (
 )
 from r0.modules.priors.lib.observation_identities import observation_identities as _identities
 from r0.modules.priors.lib.observation_record_schema import observation_fields
+from r0.modules.priors.lib.observation_source_schema import (
+    observation_source_schema as _source_schema,
+)
 from r0.modules.priors.lib.quantile_observation import (
     QuantileColumnSpec,
     quantile_observation,
     quantile_specs_from_dict,
+)
+from r0.modules.priors.lib.query_shift import (
+    QueryShiftSpec,
+    apply_query_shifts,
+    query_shift_specs_from_dict,
 )
 from r0.modules.priors.lib.representatives import encode
 from r0.modules.priors.lib.support_moments import (
@@ -86,6 +94,7 @@ def observe_missingness(
     encodings: tuple[ColumnEncoding, ...] = (),
     quantiles: tuple[QuantileColumnSpec, ...] = (),
     moments: tuple[SupportMomentSpec, ...] = (),
+    query_shifts: tuple[QueryShiftSpec, ...] = (),
     imputations: tuple[ImputationSpec, ...] = (),
     target_noise: TargetNoisePlan | TargetMixtureNoisePlan | None = None,
     target_transform: TargetTransformPlan | SupportTargetTransformPlan | None = None,
@@ -138,6 +147,18 @@ def observe_missingness(
     if measurements:
         measured, measurement_record = measure_observation(
             measurements, measured, task.feature_schema, seed=seed, source=source, limits=limits
+        )
+    shift_record = None
+    if type(query_shifts) is not tuple:
+        raise ValueError("query shift specifications must be immutable")
+    if query_shifts:
+        measured, shift_record = apply_query_shifts(
+            query_shifts,
+            measured,
+            task.context_indices,
+            task.query_indices,
+            task.feature_schema,
+            limits=limits,
         )
     if type(encodings) is not tuple:
         raise ValueError("observation encodings must be an immutable tuple")
@@ -240,6 +261,9 @@ def observe_missingness(
             limits=limits,
         )
         record["version"] = "r0-missing-observation-v8"
+    if shift_record is not None:
+        record["version"] = "r0-missing-observation-v9"
+        record["query_shift"] = shift_record
     truth = ObservationTruth(
         task.inputs.clone(),
         torch.tensor(sampled.probabilities),
@@ -331,6 +355,17 @@ def validate_missing_observation(task: TrainingTask) -> None:
         )
         if encode(expected_measurement) != encode(record["measurement"]):
             raise ValueError("measurement receipt differs from retained replay")
+    if "query_shift" in record:
+        measured, expected_shift = apply_query_shifts(
+            query_shift_specs_from_dict(record["query_shift"]["specs"]),
+            measured,
+            task.context_indices,
+            task.query_indices,
+            source_schema,
+            limits=CausalLimits(**record["limits"]),
+        )
+        if encode(expected_shift) != encode(record["query_shift"]):
+            raise ValueError("query shift receipt differs from retained support replay")
     if "encoding" in record:
         encoded = encode_observation_columns(
             column_encodings_from_dict(record["encoding"]["encodings"]),
@@ -435,20 +470,3 @@ def restore_observation_source(task: TrainingTask) -> TrainingTask:
         episode_id=record["episode_id"],
         recipe_json=encode(source),
     )
-
-
-def _source_schema(record: dict[str, Any]) -> tuple[TrainingFeature, ...]:
-    raw = record["encoding"]["source_schema"]
-    if type(raw) is not list or len(cast(list[Any], raw)) > 256:
-        raise ValueError("encoding source schema must be a bounded array")
-    features: list[TrainingFeature] = []
-    for item in cast(list[Any], raw):
-        if type(item) is not dict:
-            raise ValueError("encoding source feature must be an object")
-        fields = cast(dict[str, Any], item)
-        if set(fields) != {"kind", "vocabulary"} or type(fields["vocabulary"]) is not list:
-            raise ValueError("encoding source feature fields differ")
-        features.append(
-            TrainingFeature(fields["kind"], tuple(cast(list[Any], fields["vocabulary"])))
-        )
-    return tuple(features)
