@@ -1,5 +1,14 @@
 """Public frozen numerical and typed categorical pipeline constructions."""
 
+from r0.modules.priors.lib.batch_pipeline_fit import (
+    BatchPipelineFit as BatchPipelineFit,
+)
+from r0.modules.priors.lib.batch_pipeline_fit import (
+    batch_pipeline_fit_from_dict as batch_pipeline_fit_from_dict,
+)
+from r0.modules.priors.lib.batch_pipeline_fit import (
+    fit_batch_node_pipeline as fit_batch_node_pipeline,
+)
 from r0.modules.priors.lib.categorical_converter import CategoricalConverter as CategoricalConverter
 from r0.modules.priors.lib.categorical_converter_plans import (
     CategoricalConverterPrior as CategoricalConverterPrior,
@@ -42,6 +51,9 @@ from r0.modules.priors.lib.joint_pipeline_plans import (
 )
 from r0.modules.priors.lib.joint_pipeline_plans import JointPipelinePlan as JointPipelinePlan
 from r0.modules.priors.lib.joint_pipeline_plans import JointPipelinePrior as JointPipelinePrior
+from r0.modules.priors.lib.joint_pipeline_plans import (
+    sample_joint_pipeline as sample_joint_pipeline,
+)
 from r0.modules.priors.lib.joint_pipeline_realization import (
     JointPipelineRealization as JointPipelineRealization,
 )
@@ -53,6 +65,10 @@ from r0.modules.priors.lib.sampled_pipeline_geometry import (
 )
 
 __all__ = [
+    "sample_joint_pipeline",
+    "BatchPipelineFit",
+    "fit_batch_node_pipeline",
+    "batch_pipeline_fit_from_dict",
     "ConverterHardIntervention",
     "ConverterSoftIntervention",
     "converted_request_from_dict",

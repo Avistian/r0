@@ -98,3 +98,7 @@ Focused evidence is gitignored under
 `docs/evidence/issue-28-i2-structure-audit/`. Checked suites cover Cauchy topology,
 width planning, sampled geometry, authored and sampled numerical pipelines,
 channel spans, parent composition and numerical converter variants.
+
+The [actual-batch pipeline fitter](issue-28-batch-pipeline-fit.md) now retains and
+replays preprocessing fitted to supplied incoming rows. This is a prerequisite:
+whole-graph ancestor binding and subsequent-pass redraw remain open above.

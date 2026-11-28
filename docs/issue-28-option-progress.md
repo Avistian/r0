@@ -188,3 +188,7 @@ full retained graph/population combinations; and complete local/Colab creation,
 editing, inspection, save and replay. Measured maxima, sustained throughput,
 across-seed diversity, GPU/hosted execution and scientific qualification remain
 separate open evidence requirements. None is replaced by preset or test counts.
+
+The [actual-batch pipeline fitting API](issue-28-batch-pipeline-fit.md) adds explicit
+fit custody for supplied incoming rows. It does not close the whole-graph batch
+lifecycle or per-pass redraw requirements.

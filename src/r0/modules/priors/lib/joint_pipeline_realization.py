@@ -122,7 +122,7 @@ def fit_pipeline_population(
     limits: CausalLimits,
     raw_start: int,
 ) -> JointPipelineRealization:
-    """Fit an already admitted independent prefix population; queries never call this."""
+    """Fit an admitted population; the caller owns its independent or batch lifecycle."""
     plan.validate(decisions)
     if value.ndim != 2 or value.shape[1] != plan.width or not torch.isfinite(value).all():
         raise ValueError("pipeline calibration requires finite admitted rows matching its width")
