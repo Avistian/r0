@@ -166,3 +166,24 @@ its fresh-source gate enabled; standalone retained recipes remain ineligible.
 This adds an available composition, not measured 100M diversity or the complete
 upstream class-frequency coupling. Existing versioned campaign presets are not
 silently expanded by the new helper.
+
+### Explicit campaign allocation
+
+`generator_campaign(version="generator-campaign-candidate-v6")` includes the 244
+V5 strata plus 128 frequency-adapted strata. The new grid crosses eight graph
+function families, first-pass/warm-up lifecycles, four explicit concentration
+profiles, and support/population calibration policies. Profiles are binary sparse
+`(0.2, 0.2)`, binary concentrated `(10, 10)`, multiclass sparse `(0.2, 0.2, 0.2)`,
+and multiclass asymmetric `(0.2, 0.5, 2)`. These are r0 coverage choices, not inferred
+paper defaults. Sparse profiles can produce absent classes; no balance repair or
+rejection conceals those outcomes. Concentrated profiles favor balanced latent
+frequencies but do not guarantee balanced finite labels.
+
+The 372-cell pilot requires at least 744 proposals with a floor of two per cell.
+Existing campaign versions and the notebook default remain unchanged. A 100M plan
+allocates independent source tasks, but is not proof of throughput, storage cost,
+near-duplicate diversity, scientific quality, or coverage of every paper method.
+The regression source is freshly constructed for each task; class adaptation is
+explicitly tagged `r0-quantile-adapter` and does not replace native categorical
+source generation. All 128 cells still need a measured pilot before adopting this
+candidate as a production mixture.
