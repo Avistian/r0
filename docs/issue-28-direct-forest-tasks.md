@@ -58,9 +58,9 @@ forest and feature-population estimates before sampling. Caller and retained
 limits intersect; these estimates are not measured process-memory guarantees.
 
 The independent-source coverage gate accepts fresh `DirectForestRecipe` requests
-and rejects frozen realizations. Adding these source variants to a new campaign
-version and updating the Colab pin remain required follow-ups; existing campaign
-versions are unchanged.
+and rejects frozen realizations. The [V4 campaign](issue-30-direct-forest-campaign.md)
+adds 24 explicit direct-forest cells; earlier campaign versions are unchanged.
+Updating the Colab pin remains a follow-up.
 
 ## Validation
 

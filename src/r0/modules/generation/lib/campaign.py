@@ -24,7 +24,7 @@ def generator_campaign(
 ) -> CoveragePlan:
     """Plan only; generation requires an explicit bounded shard call.
 
-    V1 has 132 cells; V2 adds eight TabForest cells; V3 adds 32 Mitra cells. Quotas
+    V1 has 132 cells; V2 adds 8 TabForest, V3 adds 32 Mitra, V4 adds 24 direct-forest cells. Quotas
     are r0 choices, not paper mixture weights or a downstream-quality claim.
     See docs/generator-campaign-preset.md for omissions and pilot requirements.
     """
@@ -32,6 +32,7 @@ def generator_campaign(
         "generator-campaign-candidate-v1",
         "generator-campaign-candidate-v2",
         "generator-campaign-candidate-v3",
+        "generator-campaign-candidate-v4",
     ):
         raise ValueError("unsupported generator campaign version")
     if causal_limits is not None and type(causal_limits) is not p.CausalLimits:
@@ -77,7 +78,11 @@ def generator_campaign(
                     f"{group}.{family}.{shape}", request, minimum=minimum_per_stratum, tags=tags
                 )
             )
-    if version in ("generator-campaign-candidate-v2", "generator-campaign-candidate-v3"):
+    if version in (
+        "generator-campaign-candidate-v2",
+        "generator-campaign-candidate-v3",
+        "generator-campaign-candidate-v4",
+    ):
         from r0.modules.generation.lib.campaign_tabforest import tabforest_campaign_strata
 
         strata.extend(
@@ -88,11 +93,19 @@ def generator_campaign(
                 version=version,
             )
         )
-    if version == "generator-campaign-candidate-v3":
+    if version in ("generator-campaign-candidate-v3", "generator-campaign-candidate-v4"):
         from r0.modules.generation.lib.campaign_mitra import mitra_campaign_strata
 
         strata.extend(
             mitra_campaign_strata(
+                seed=seed, minimum=minimum_per_stratum, limits=causal_limits, version=version
+            )
+        )
+    if version == "generator-campaign-candidate-v4":
+        from r0.modules.generation.lib.campaign_direct_forest import direct_forest_campaign_strata
+
+        strata.extend(
+            direct_forest_campaign_strata(
                 seed=seed, minimum=minimum_per_stratum, limits=causal_limits, version=version
             )
         )

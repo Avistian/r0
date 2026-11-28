@@ -294,3 +294,9 @@ writer lease; guarded subprocess execution and resume were checked separately.
 It is not a forecast for 100M tasks. Evidence and the independent per-cell count
 sum are ignored under `docs/evidence/issue-30-mitra-campaign/`. Full repository
 verification and broader scientific/diversity qualification remain pending.
+
+## V4 direct-forest expansion
+
+The opt-in [V4 campaign](issue-30-direct-forest-campaign.md) adds 24 standalone
+direct-forest cells, for 196 total, retaining every V3 cell. Its source rules,
+row-owned versus frozen lifecycles, shapes and limits are documented separately.
