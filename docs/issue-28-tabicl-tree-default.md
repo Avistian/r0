@@ -16,8 +16,8 @@ fits an independent Gaussian table and Gaussian vector targets once, using
 explicit bounded backend settings and single-threaded fitting. It does **not**
 fit each layer's actual incoming batch. Actual-parent population fitting remains
 available through its separate [lifecycle API](issue-28-xgboost-population.md);
-automatic population-policy compositions remain generator work in #28–30.
-Only UI/explorer work is deferred to #126. The helper
+the automatic [actual-population helper](issue-28-tabicl-population-tree.md) now
+combines this geometry with actual-parent fits. UI/explorer work is deferred to #126. The helper
 also does not reproduce the complete root/hyperparameter mixture or unspecified
 historical backend defaults. It uses the existing XGBoost defaults in its fit
 plan, not an assertion about the upstream installed version.

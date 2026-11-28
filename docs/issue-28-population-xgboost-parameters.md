@@ -44,6 +44,6 @@ counts 1, 8, 16, 31, 32 and 1024, exact JSON replay, tampering, resource rejecti
 and a real eight-row fit against a separately trained native XGBoost model.
 Logs are retained under ignored `docs/evidence/issue-28-population-xgboost-parameters/`.
 The [sampled actual-parent graph API](issue-28-sampled-population-xgboost.md) now
-binds these parameter receipts to fitted graphs and saved tasks. The automatic
-TabICL source-architecture/population sampler remains open. These components do
+binds these parameter receipts to fitted graphs and saved tasks. The [automatic TabICL architecture composition](issue-28-tabicl-population-tree.md)
+is now available. These components do
 not close the whole source profile or #28–30.

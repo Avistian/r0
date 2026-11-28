@@ -87,7 +87,7 @@ actual-parent fitting, source-law draws, JSON and archive replay, request resume
 repeated-row tracing, tampered bindings, resource limits and late-fit rollback.
 Raw logs remain ignored under `docs/evidence/issue-28-sampled-population-xgboost/`.
 
-The automatic TabICL architecture sampler still needs to call this composition
-and retain its architecture controls. This API does not itself reproduce the
+The [automatic TabICL population helper](issue-28-tabicl-population-tree.md) now
+calls this composition, retaining realized geometry and per-channel noise scales. This API does not itself reproduce the
 complete source root mixture, historical backend defaults or paper task sampler.
 Generator composition remains in #28–30; UI/explorer support is deferred to #126.
