@@ -90,7 +90,7 @@ Focused evidence is gitignored under `docs/evidence/issue-28-batch-graph-pass/`.
 It checks all eight function families, four source reductions, local/meta/global
 named modes, alternative RNG engines, exact parent-fit and capture/noise order,
 late-failure rollback and tampered payloads. The runnable example above is also
-checked. Categorical batch converters, independent campaign construction and
+checked. Categorical batch converters and
 subsequent-pass redraw with retained first-fit state remain open.
 Latest-head full-suite and 100M acceptance are not claimed.
 
@@ -127,8 +127,39 @@ population rows and preserve ordering and repeated selections.
 A retained pass is one fixed population. Its seed/task ID, CPU execution and
 `count=1` are enforced before replay. Changing the outer ID or increasing count
 cannot turn the same rows into independent datasets. New independent datasets
-require independently sampled graph passes; automatic campaign construction for
-this lifecycle is still pending. This example is not a 100M campaign configuration.
+require independently sampled graph passes; use the construction configuration
+below. The retained-pass example is not a 100M campaign configuration.
 Producer validation rejects changed predictors, scores or targets before archive
 commit. Focused dataset evidence lives under the gitignored directory
 `docs/evidence/issue-28-batch-graph-datasets/`.
+
+
+## Independent populations in a resumable run
+
+```sh
+r0 generate --config configs/generation/actual-batch-graph-cpu.json --out batch-campaign
+```
+
+This small configuration generates three independently drawn populations, with
+one dataset per archive group. Run the same command against the same directory
+after an interruption. Completed groups are verified and skipped; unfinished
+groups are regenerated deterministically from their task IDs. An interrupted
+attempt can leave an unreceipted ZIP. Iterate `data-*.json` completion receipts
+and load their corresponding `.zip` files; `load_group` rejects unreceipted files.
+
+The `actual-batch-graph` construction controls contain a `JointGraphRequest`,
+`pipeline_prior`, and optional `composition` (null for a joint function rather
+than a parent composition). Four private streams derive from the construction
+seed, run seed and task ID. Worker order, previous failures and restart position
+do not advance another dataset's streams. The archive retains the realized pass,
+including actual fit populations and stream snapshots. The run configuration
+retains the construction controls; producer admission reconstructs the expected
+pass to reject output from a different seed or task.
+
+The example fixes graph structure, geometry and family choices for a reproducible
+smoke run. Broader catalogs can be selected through the request's function/root
+priors, numerical pipeline prior and parent composition controls. This path does
+not yet sample graph topology/geometry, implement categorical batch converters,
+or provide subsequent-pass redraw of a retained first fit. It also does not
+establish 100M coverage or throughput. Replay and admission currently reconstruct
+passes repeatedly; profile that cost before a large campaign.

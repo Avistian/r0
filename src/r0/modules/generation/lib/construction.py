@@ -253,6 +253,8 @@ class GraphConstruction:
             "authored-topology-hyperprior",
         ):
             return controls["request"]["task"]
+        if controls.get("topology") == "actual-batch-graph":
+            return controls["request"]["task"]
         if controls.get("topology") == "sampled-converted":
             request = priors.converted_request_from_dict(
                 controls["request"],
@@ -346,6 +348,16 @@ class GraphConstruction:
             )
 
             return construct_population_dag(
+                fields,
+                construction_seed=self.seed,
+                seed=episode_seed,
+                task_id=task_id,
+                limits=limits,
+            )
+        if fields.get("topology") == "actual-batch-graph":
+            from r0.modules.generation.lib.batch_graph_construction import construct_batch_graph
+
+            return construct_batch_graph(
                 fields,
                 construction_seed=self.seed,
                 seed=episode_seed,

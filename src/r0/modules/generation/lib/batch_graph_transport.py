@@ -1,5 +1,6 @@
 """Prevent relabeling one retained graph population as a multi-dataset campaign."""
 
+import json
 from typing import TYPE_CHECKING, Any, cast
 
 from r0.modules.priors.lib.batch_graph_task import (
@@ -13,6 +14,12 @@ if TYPE_CHECKING:
 
 
 def validate_batch_run(request: "RunRequest") -> None:
+    if request.construction is not None:
+        controls = json.loads(request.construction.controls_json)
+        if controls.get("topology") == "actual-batch-graph" and (
+            request.device != "cpu" or request.sampling is not None
+        ):
+            raise ValueError("batch graph construction requires CPU and no recipe sampling")
     if isinstance(request.recipe, BatchGraphRecipe):
         preflight_batch_generation(
             asdict_identity(request.recipe),
