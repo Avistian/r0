@@ -56,4 +56,7 @@ from r0.modules.generation.lib.runs import run_generation as run_generation
 from r0.modules.generation.lib.task_construction import (
     per_task_construction as per_task_construction,
 )
+from r0.modules.generation.lib.tree_ensemble_coupling import (
+    TreeEnsembleCoupling as TreeEnsembleCoupling,
+)
 from r0.modules.generation.lib.tree_ensemble_prior import TreeEnsemblePrior as TreeEnsemblePrior

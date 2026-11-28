@@ -8,6 +8,7 @@ from typing import Any, cast
 import numpy as np
 
 from r0.modules.generation.lib.construction import GraphConstruction
+from r0.modules.generation.lib.tree_ensemble_coupling import coupling_from_dict, coupling_members
 from r0.modules.generation.lib.tree_ensemble_prior import (
     ensemble_prior_from_dict,
     sample_ensemble_prior,
@@ -32,6 +33,8 @@ def construct_tree_ensemble(
         not in (
             {"topology", "members", "weights", "reduction"},
             {"topology", "members", "weights", "reduction", "prior"},
+            {"topology", "members", "weights", "reduction", "coupling"},
+            {"topology", "members", "weights", "reduction", "prior", "coupling"},
         )
         or controls["topology"] != "tree-ensemble"
     ):
@@ -63,6 +66,7 @@ def construct_tree_ensemble(
     if any(r.task != requests[0].task or r.root != requests[0].root for r in requests):
         raise ValueError("ensemble member requests must share task and root controls")
     prior = ensemble_prior_from_dict(controls["prior"]) if "prior" in controls else None
+    coupling = coupling_from_dict(controls["coupling"]) if "coupling" in controls else None
     if prior is not None:
         if weights:
             raise ValueError("sampled ensemble prior requires empty authored weights")
@@ -78,13 +82,24 @@ def construct_tree_ensemble(
             prior, len(requests), construction_seed=construction.seed, seed=seed, task_id=task_id
         )
         requests = tuple(requests[index] for index in selection)
+    shared = (
+        coupling_members(
+            coupling, len(requests), construction_seed=construction.seed, seed=seed, task_id=task_id
+        )
+        if coupling is not None
+        else [False] * len(requests)
+    )
     sampled = tuple(
         sample_tree_extension(
             request,
             limits=limits,
             rng=np.random.Generator(
                 np.random.PCG64(
-                    np.random.SeedSequence([0x454E534D, construction.seed, seed, task_id, index])
+                    np.random.SeedSequence(
+                        [0x53484152, construction.seed, seed, task_id]
+                        if shared[index]
+                        else [0x454E534D, construction.seed, seed, task_id, index]
+                    )
                 )
             ),
         )
@@ -107,4 +122,7 @@ def construct_tree_ensemble(
     if prior is not None:
         receipt["prior"] = asdict(prior)
         receipt["selected_templates"] = list(selection or ())
+    if coupling is not None:
+        receipt["version"] = "r0-tree-ensemble-construction-v3"
+        receipt["coupling"] = {"plan": asdict(coupling), "shared": shared}
     return recipe, json.loads(json.dumps(receipt, allow_nan=False))

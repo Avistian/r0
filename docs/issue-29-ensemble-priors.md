@@ -60,7 +60,10 @@ preflight ordering, saved archives and guarded resume. Existing authored ensembl
 checks run alongside them. A CLI pilot and explicit saved numeric aggregation
 are retained under ignored `docs/evidence/issue-29-ensemble-priors/`.
 
-These priors do not yet implement correlated tree structures/leaf parameters,
+An optional [common-stream coupling](issue-29-coupled-ensembles.md) now introduces
+explicit shared-versus-independent member draws without changing the size and
+weight streams. Omitting it preserves the independent behavior described above.
+These priors do not yet implement continuous correlations between distinct leaf parameters,
 bootstrap-like shared fitting populations, probability-leaf/vote policy breadth
 or an exhaustive source-specific forest audit. Reusing a template is not the
 same as sampling a deliberately correlated forest. Full #29 remains open.
