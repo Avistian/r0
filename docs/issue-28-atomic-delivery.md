@@ -67,8 +67,8 @@ mobile rendering. Hosted Colab remains NOT_RUN.
 | A1.structure.07 | `NativeGraphRequest`, `NativeCausalRecipe` softmax emission | SCOPED; actual integer categories, one-hot descendants and typed saved tasks; not complete TabAbax prior reproduction. |
 | A1.structure.09 | `NativeDomainPrior` symmetric Dirichlet frequency weights | PARTIAL; symmetric and explicit asymmetric concentration vectors retain Gamma draws and logit offsets, not guaranteed marginal category frequencies; full source-law reproduction remains open. |
 | K1.structure.16 | Native argmax emission | SCOPED; deterministic first-class tie policy; complete Kumo prior is not reproduced. |
-| M1.tree.05 | `FittedTreePlan(family="gbdt", task="classification")` | PARTIAL; frozen synthetic fitted classifier exists; explicit mixed-independent and support/batch lifecycles exist; source/backend equivalence remains open. |
-| M1.tree.06 | `FittedTreePlan(family="gbdt", task="regression")` | PARTIAL; frozen synthetic fitted regressor exists; source-specific fitting laws remain open. |
+| M1.tree.05 | `FittedTreePlan(family="gbdt", task="classification")` | SCOPED; mixed independent fitting and standalone fresh predictions match the declared sklearn backend; paper-wide hyperparameter equivalence is not claimed. |
+| M1.tree.06 | `FittedTreePlan(family="gbdt", task="regression")` | SCOPED; Gaussian fitting targets, mixed inputs and standalone fresh predictions exist; see the [Mitra option audit](issue-28-mitra-option-audit.md) for source choices. |
 | I1.function.07 | XGBoost multi-output fitted-noise layer | PARTIAL; numerical vector-leaf CPU backend and independent fixed fitting are implemented; source parameter and refit-on-forward laws remain open. |
 | I1.code.09 | XGBoost histogram multi-output regressor | PARTIAL; actual CPU histogram backend comparisons and retained model/raw-draw custody exist; broader lifecycle and categorical-input variants remain open. |
 | OP.function.02 | Fitted XGBoost structural regressor | PARTIAL; shared frozen equations and independent fixed fitting exist; XGBoost ancestor/support/batch fitting remains required. |

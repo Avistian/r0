@@ -94,8 +94,11 @@ random-start and zero-start class conventions and frozen versus per-row lifecycl
 | M1.tree.15 | Gaussian regression leaves | Vector leaves are explicitly an r0 extension. |
 | M1.tree.16 | Forest majority vote | Native labels and declared tie policies; winner indicators are not calibrated probabilities. |
 | M1.tree.17 | Forest regression mean | Literal tree values are averaged with preserved feature order. |
-| M1.tree.18 | Frozen forest shared across rows | Core is in the published checkpoint; shared graph adapters are later candidates. |
-| M1.tree.19 | Independent row-owned forests | Terminal population envelopes are implemented and reviewed; internal DAG populations, descendants and complete workbench delivery remain in progress. |
+| M1.tree.18 | Frozen forest shared across rows | Standalone tasks and shared graph adapters exist; source-profile choices remain explicit. |
+| M1.tree.19 | Independent row-owned forests | Standalone row-owned tasks and internal DAG descendants exist; UI/explorer work is deferred to #126. |
+
+The [23-record Mitra audit](issue-28-mitra-option-audit.md) maps fitted and direct
+options to current checks and preserves the remaining mixture qualifications.
 
 Contracts: [recursive core](issue-28-mitra-recursive-forests.md),
 [shared graph adapters](issue-28-recursive-forest-graphs.md),

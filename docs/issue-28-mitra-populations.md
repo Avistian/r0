@@ -102,7 +102,8 @@ CPU and caller limits are enforced by the run preflight.
 
 The fresh-task coverage gate accepts `MitraRecipe` and rejects frozen realizations.
 This permits explicit coverage strata. The opt-in V3 campaign adds 32 Mitra
-cells; earlier campaign versions remain unchanged. Notebook pin updates remain.
+cells; V4 retains those cells and adds direct forests. The current Colab notebook
+pins the V4 generator; earlier campaign versions remain unchanged.
 
 A local eight-variant check committed two tasks per family/task combination,
 reopened all 16 saved tasks and attempted zero tasks on every resumed run. The
@@ -112,5 +113,6 @@ and resource preflight. Evidence is ignored under
 `docs/evidence/issue-28-mitra-task/`. Full-repository verification remains pending.
 These checks are not a 100M throughput or downstream-quality qualification.
 
-The separate directly sampled forest variants still have their own component APIs;
-this fit/predict recipe does not substitute for their remaining delivery work.
+Directly sampled forests also have a separate [standalone task API](issue-28-direct-forest-tasks.md).
+The [Mitra option audit](issue-28-mitra-option-audit.md) maps all 23 required
+M1 records and identifies the remaining mixture qualifications.
