@@ -58,6 +58,11 @@ records source nonfinite-logit replacement as an explicit versioned option besid
 legacy rejection, with authored/sample replay and headless trace checks. Frozen
 calibration remains an adaptation; whole-prior coverage is not implied.
 
+The [I2 structure audit](issue-28-i2-structure-audit.md) maps six graph, thirteen
+node and five numerical-converter records. Operators and frozen compositions are
+available; incoming-batch calibration and per-pass parameter redraw remain separate
+source-reference integration work, not UI deferrals.
+
 ## Observations and network structure
 
 The [root option audit](issue-28-root-option-audit.md) reconciles 23 P1/P2/I2
