@@ -200,7 +200,7 @@ def fit_population_graph(
             400 * (p.input_width + p.output_width)
             + 2
             * p.tree_bound
-            * (2 ** (p.depth + 1) - 1)
+            * p.nodes_per_tree_bound
             * (4 + (p.classes if p.task == "classification" and p.family != "gbdt" else 1))
             for p in selected.values()
         ),

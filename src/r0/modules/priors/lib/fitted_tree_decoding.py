@@ -33,12 +33,12 @@ def decode_fitted_tree(data: dict[str, Any]) -> FrozenFittedTreeFunction:
             count += 1
             entry = fitted_object(table, FittedSplitTable)
             for key in ("features", "thresholds", "left", "right"):
-                entry[key] = fitted_array(entry.get(key), 511)
+                entry[key] = fitted_array(entry.get(key), 2047)
             nodes += len(entry["features"])
             if count > 4096 or nodes > 131072:
                 raise ValueError("fitted-tree decoding node/tree budget exceeded")
             entry["values"] = tuple(
-                fitted_array(row, 100) for row in fitted_array(entry.get("values"), 511)
+                fitted_array(row, 100) for row in fitted_array(entry.get("values"), 2047)
             )
             tables.append(FittedSplitTable(**entry))
         values["trees"] = tuple(tables)

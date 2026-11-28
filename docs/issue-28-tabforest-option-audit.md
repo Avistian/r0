@@ -1,0 +1,42 @@
+# TabForestPFN fitted-tree option audit
+
+This reconciles the nine `REQUIRED_28` F1 records in the finite inventory. It is
+an implementation mapping, not a claim of complete paper/checkpoint reproduction.
+The source distinctions remain those recorded in the inventory: paper base 1024
+and depths 1–25 versus code base 1000 and exclusive integer bounds.
+
+| Inventory ID | Current implementation and remaining gap |
+| --- | --- |
+| F1.tree.01 | `FittedTreePlan(family="dt", task="regression")` and `fit_fitted_tree` fit Gaussian targets on Gaussian inputs, retaining both populations and all draw/backend metadata. |
+| F1.tree.02 | `evaluate_fitted_tree` evaluates the frozen fitted mechanism on fresh inputs; the deep-tree check compares fresh-input predictions with an independently reconstructed sklearn estimator. No refit occurs during replay. |
+| F1.tree.03 | Explicit fitting-row control and `FittedTreeParameterPrior` support base sizes within 32–1024. Smaller actual support populations use `PopulationTreePlan`; they are a separate lifecycle. |
+| F1.tree.04 | Explicit depth control now supports 1–25 across fitting, saved tables, decoding and inference. |
+| F1.tree.05 | Base 1024/depth 25 now fits, reopens and matches backend predictions; base 32 is admitted using its tighter row-count bound. This establishes the numeric envelope, not the entire paper task sampler. |
+| F1.code.01 | OPEN: the current DT regressor backend uses its default all-feature split search. The source-specific square-root feature subset still needs an explicit backend profile. |
+| F1.code.02 | OPEN: generic integer parameter laws are inclusive. A named source sampler must retain the code's exclusive upper-bound semantics for classes/depth/features. |
+| F1.code.03 | Base 1000 is an admitted explicit row value; it is not silently substituted for the distinct paper base 1024. A named complete source profile remains open. |
+| F1.code.04 | The DT plan fits one tree per output regardless of its retained estimator-count field. This is distinct from an ensemble; source-profile labelling and the complete source sampler remain open. |
+
+## Deep-tree admission and replay
+
+Each fitted binary tree is bounded by both its declared depth and the number of
+fitting rows: `min(2**(depth+1)-1, 2*rows-1)` nodes. Every leaf must contain a
+fitting row, and each internal split has two children. Bootstrap repetition does
+not increase the fitting-row count. This avoids charging a full depth-25 tree
+when only 1024 rows are available. Independent, sampled-parameter, actual-population
+and sampled-population graph admission use the same bound. Existing total tree,
+node, parameter and workspace caps remain active.
+
+Saved split tables admit at most 2047 nodes and depth 25. Backend-fit validation
+also checks each table against its particular plan's row/depth bound, preventing
+a larger table from using a smaller plan's resource allowance. Inference traverses
+the actual validated maximum depth rather than stopping at eight. No serialized
+field, RNG schedule, fitting law or backend setting changed.
+
+The new depth tests failed on the old cap and pass after the change. Checks cover
+a real 1024-row fit with more than 511 nodes, JSON reopening, exact sklearn
+agreement on 128 fresh inputs, a hand-built depth-25 chain, depth-26 rejection and
+rejection of a large table under a false 32-row plan. Existing fitted-contract,
+parameter-prior, population-reference and lifecycle tests also pass. Evidence is
+ignored under `docs/evidence/issue-28-deep-fitted-trees/`. This is focused evidence;
+the running earlier full-check snapshot does not contain this change.

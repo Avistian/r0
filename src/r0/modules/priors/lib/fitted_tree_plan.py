@@ -36,7 +36,7 @@ class FittedTreePlan:
             (self.input_width, 1, 256),
             (self.output_width, 1, 16),
             (self.rows, 32, 1024),
-            (self.depth, 1, 8),
+            (self.depth, 1, 25),
             (self.estimators, 1, 32),
             (self.classes, 2, 100),
         ):
@@ -47,10 +47,16 @@ class FittedTreePlan:
         ):
             raise ValueError("majority is a named classifier forest extension, not boosting")
         trees = self.tree_bound
-        if trees > 4096 or trees * (2 ** (self.depth + 1) - 1) > 131072:
+        if trees > 4096 or trees * self.nodes_per_tree_bound > 131072:
             raise ValueError("fitted-tree worst-case node/tree budget exceeded before fitting")
         if self.rows * (self.input_width + self.output_width) > 1048576:
             raise ValueError("fitted-tree synthetic cell budget exceeded")
+
+    @property
+    def nodes_per_tree_bound(self) -> int:
+        # Each leaf contains at least one fitting row. Bootstrap repetitions do
+        # not create additional rows; every internal node has two children.
+        return min(2 ** (self.depth + 1) - 1, 2 * self.rows - 1)
 
     @property
     def tree_bound(self) -> int:
@@ -63,7 +69,7 @@ class FittedTreePlan:
         return stages * scores * self.output_width
 
     def admit(self, limits: CausalLimits) -> None:
-        nodes = self.tree_bound * (2 ** (self.depth + 1) - 1)
+        nodes = self.tree_bound * self.nodes_per_tree_bound
         values = self.classes if self.task == "classification" and self.family != "gbdt" else 1
         limits.admit_dimensions(
             (self.input_width, self.output_width),

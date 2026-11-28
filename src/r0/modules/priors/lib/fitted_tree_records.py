@@ -27,11 +27,11 @@ class FittedSplitTable:
         if type(self.features) is not tuple:
             raise ValueError("split features must be an immutable tuple")
         n = len(self.features)
-        if not 1 <= n <= 511 or any(
+        if not 1 <= n <= 2047 or any(
             type(v) is not tuple or len(v) != n
             for v in (self.features, self.thresholds, self.left, self.right, self.values)
         ):
-            raise ValueError("split tables require aligned immutable arrays of at most 511 nodes")
+            raise ValueError("split tables require aligned immutable arrays of at most 2047 nodes")
         if not _floats(self.thresholds) or any(not _floats(v) for v in self.values):
             raise ValueError("split table thresholds and values must be finite")
         width = len(self.values[0])
@@ -49,8 +49,16 @@ class FittedSplitTable:
                 for child in (left, r):
                     incoming[child] += 1
                     depths[child] = depths[i] + 1
-        if incoming != [0] + [1] * (n - 1) or max(depths) > 8:
-            raise ValueError("split table must be one reachable tree of depth at most eight")
+        if incoming != [0] + [1] * (n - 1) or max(depths) > 25:
+            raise ValueError("split table must be one reachable tree of depth at most 25")
+
+    @property
+    def max_depth(self) -> int:
+        depths = [0] * len(self.features)
+        for index, feature in enumerate(self.features):
+            if feature >= 0:
+                depths[self.left[index]] = depths[self.right[index]] = depths[index] + 1
+        return max(depths)
 
 
 @dataclass(frozen=True, slots=True)

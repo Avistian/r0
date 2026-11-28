@@ -113,6 +113,8 @@ def validate_backend_fit(
         if boosted and output.learning_rate != plan.learning_rate:
             raise ValueError("fitted learning rate differs from fit plan")
         for tree in output.trees:
+            if len(tree.features) > plan.nodes_per_tree_bound:
+                raise ValueError("fitted tree node count exceeds fitting-row/depth bound")
             depths = [0] * len(tree.features)
             for index, feature in enumerate(tree.features):
                 if feature >= 0:

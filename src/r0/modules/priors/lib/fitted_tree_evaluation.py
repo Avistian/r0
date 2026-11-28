@@ -17,7 +17,7 @@ def _tree(table: FittedSplitTable, inputs: torch.Tensor) -> torch.Tensor:
     right = torch.tensor(table.right, dtype=torch.long, device=device)
     thresholds = torch.tensor(table.thresholds, dtype=torch.float64, device=device)
     rows = torch.arange(len(inputs), device=device)
-    for _ in range(8):
+    for _ in range(table.max_depth):
         f = features[indices]
         active = f >= 0
         go_left = inputs[rows, f.clamp_min(0)].to(torch.float64) <= thresholds[indices]

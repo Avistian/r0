@@ -86,7 +86,7 @@ def sample_parameterized_fitted_graph(
         options = prior.options()
         fit_budget += max(
             p.tree_bound
-            * (2 ** (p.depth + 1) - 1)
+            * p.nodes_per_tree_bound
             * (4 + (p.classes if p.task == "classification" and p.family != "gbdt" else 1))
             + 4 * p.rows * (p.input_width + p.output_width)
             for p in options
