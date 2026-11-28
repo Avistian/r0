@@ -42,7 +42,11 @@ def fitted_output_scores(output: FittedTreeOutput, inputs: torch.Tensor) -> torc
                 value = torch.nn.functional.one_hot(value.argmax(dim=1), len(output.classes)).to(
                     torch.float64
                 )
-            total += value / len(output.trees)
+            # sklearn forests sum class probabilities before dividing. Dividing
+            # each leaf first can break an exact tie and change the hard label.
+            total += value if output.combiner == "probability_mean" else value / len(output.trees)
+        if output.combiner == "probability_mean":
+            total /= len(output.trees)
         return _finite_scores(total)
     scores = (
         torch.tensor(output.initial, dtype=torch.float64, device=inputs.device)

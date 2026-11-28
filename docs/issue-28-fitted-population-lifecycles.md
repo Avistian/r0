@@ -57,10 +57,33 @@ directly, without quantile bucketing. A geometric draw above the resource cap
 one produces an invalid count under the disclosed formula and rejects rather
 than silently replacing the formula. Default fractions use `[0,1)`.
 
-XGBoost remains unavailable under the dependency constraint. No sklearn family is
-silently advertised as XGBoost. Full standalone Mitra generators and source
+XGBoost has its own [native backend and lifecycle implementation](issue-28-xgboost-vector.md);
+it is not one of these four sklearn families. Full standalone Mitra generators and source
 architecture/noise schedules remain separate required breadth; applying a mixed
 fit population inside an authored SCM is an r0 structural adaptation.
+
+### Fresh-input backend audit
+
+The eight mixed-population combinations (DT, ExtraTrees, RF and GBDT, each with
+regression and classification) were checked against independently reconstructed
+sklearn models on 128 fresh rows per fit. Each used 64 fitting rows, five features,
+two categorical columns, and retained backend settings. All classifier labels
+match exactly; maximum regression error is `4.44e-16`. JSON reopening preserves
+the fit record. This is bounded component evidence, not standalone Mitra delivery
+or coverage of every parameter setting.
+
+The audit exposed a probability-averaging bug: dividing every tree's probabilities
+before summing could break an exact class tie. On the RF case, three of 128 labels
+differed from sklearn. Probability averaging now sums in tree order and divides
+once, matching the backend. A three-leaf regression test fails on the earlier
+implementation and passes after the fix. Regression averaging and explicit
+majority voting are unchanged. Re-evaluating an old frozen probability forest can
+therefore correct a previously wrong tied prediction; archived arrays are not
+rewritten. Retain the generating code revision when reproducing older results.
+
+Ignored evidence: `docs/evidence/issue-28-mitra-option-audit/`, including the
+original failure, hexadecimal score diagnostics, fresh-input comparisons and
+107 passing focused tests. Full repository acceptance remains a separate gate.
 
 ## Support identity and frozen edits
 
