@@ -181,11 +181,11 @@ domain and is separate from the two safe-absolute variants.
 
 | Inventory records | Current authored mechanism | Outstanding source behavior |
 |---|---|---|
-| `I2.activation.01`–`.08` | clipped-absolute log, log-sigmoid, round, softmax, tied maximum, first argmax, rank and argsort | Source sampling/scaling; upstream rank-tie equivalence is not claimed |
-| `I2.activation.09`–`.12` | positive ReLU/signed powers, stabilized reciprocal and integer powers | Source parameter hyperpriors and selector law |
-| `I2.activation.13`–`.17` | Both interval definitions, positive-zero sign/Heaviside and modulo | Source selection law |
-| `I2.activation.18`–`.19` | Constituent authored operations | Named source selectors and their preference distributions |
-| `I2.activation.20`–`.24` | Frozen input/output scaling constants only | Source standardization, sampled rescaling/shifts, batch-scalar normalization; separately named batch-dependent references |
+| `I2.activation.01`–`.08` | clipped-absolute log, log-sigmoid, round, softmax, tied maximum, first argmax, rank and argsort | Source selector/calibration paths now exist; upstream rank-tie equivalence is not claimed. See the I2 audit. |
+| `I2.activation.09`–`.12` | positive ReLU/signed powers, stabilized reciprocal and integer powers | Named source power/selector laws now exist; see the I2 audit. |
+| `I2.activation.13`–`.17` | Both interval definitions, positive-zero sign/Heaviside and modulo | Named source selectors now exist; see the I2 audit. |
+| `I2.activation.18`–`.19` | Named standard/plain selectors and retained preferences now exist | See the current [I2 audit](issue-28-i2-activation-audit.md); complete source-profile combinations remain separate. |
+| `I2.activation.20`–`.24` | Calibrated input/output standardization, sampled rescaling/shifts and frozen scalar L2 now exist | Independent calibration is an explicit adaptation; see the [I2 audit](issue-28-i2-activation-audit.md). |
 
 These are partial mappings, not completion marks on the inventory. The scalar
 23-choice exploration profile cannot stand in for the last column.

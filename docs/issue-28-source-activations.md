@@ -1,12 +1,12 @@
 # Issue 28: source activation selectors and frozen calibration
 
-This increment adds the pinned source's hierarchical primitive-selection laws and
-an independently calibrated standard activation pipeline. Public authored causal
-nodes can retain, generate, save, replay and inspect that pipeline. It does not yet
-connect these decisions to the sampled causal/matrix profiles, sample their shared
-`rr_scale` parameter, or add the remaining L2/Kumaraswamy wrappers. Those integration
-steps, wider mechanisms, interventions and actual browser/Colab delivery remain
-required by #28. The full goal remains active.
+The original checkpoint added hierarchical primitive selection and independently
+calibrated activation pipelines. Later joint-plan integration now samples shared
+`rr_scale`, binds node/matrix/converter activation decisions, and supplies frozen
+L2 and Kumaraswamy components. The [I2 activation audit](issue-28-i2-activation-audit.md)
+maps current implementation and evidence while preserving calibration adaptations.
+The full source prior and #28–30 generator scope are not accepted by this checkpoint.
+UI/explorer presentation remains in #126.
 
 ## Source and declared adaptations
 
