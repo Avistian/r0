@@ -2,7 +2,7 @@
 
 Use [generation-campaign.ipynb](../notebooks/generation-campaign.ipynb) for headless
 CPU generation. The notebook pins generator source to
-`764b8be529c121036c8eef0e2784f61a6c0b49ce` and installs that checkout's `uv.lock`
+`e4ceb07ebdf703faab7134c062b5d1c6718af327` and installs that checkout's `uv.lock`
 with Python 3.12 in a separate environment. Data cells invoke that environment,
 not the notebook kernel's installed ML packages. This pin also includes the
 [numerical and typed warm-up generators](issue-28-warmup-datasets.md); they are
@@ -23,8 +23,11 @@ The pin also provides standalone CLI configurations for
 [bounded/heavy-tailed maps](issue-30-marginal-observations.md),
 [support-only preprocessing](issue-30-support-moments.md),
 [exponential measurement noise](issue-30-exponential-noise.md),
-[observed-support imputation](issue-30-imputation.md), and
-[support-fitted target normalization](issue-30-support-targets.md). These newer
+[observed-support imputation](issue-30-imputation.md),
+[support-fitted target normalization](issue-30-support-targets.md),
+[target mixtures](issue-30-target-mixtures.md),
+[query covariate shifts](issue-30-query-shifts.md), and
+[shared latent confounding](issue-30-latent-confounding.md). These newer
 observation combinations are not implicitly added to V6's quotas. Include them
 as explicit coverage strata when planning the intended training distribution.
 
@@ -294,12 +297,12 @@ that can correct a previously wrong hard prediction on replay. Do not upgrade
 an older run's source in place; use its original notebook/revision to reproduce
 that run and a new directory for this version.
 
-The V6 notebook pin is `764b8be529c121036c8eef0e2784f61a6c0b49ce`.
+The V6 notebook pin is `e4ceb07ebdf703faab7134c062b5d1c6718af327`.
 All six profile selectors passed local plan creation, repeated creation and
 saved-plan reload; each identity matched the direct generator API. All code cells
 compiled. This check did not execute hosted setup, Drive mounts or all 744 proposals.
 The 256-task pilot of V6's added cells was executed separately and its scope,
 class-balance outcomes and exact-content audit are recorded in the
 [frequency report](issue-30-frequency-campaign.md). Evidence is gitignored under
-`docs/evidence/issue-30-support-targets/` for the updated pin. Existing V1–V5 plan identities remain
+`docs/evidence/issue-30-latent-confounding/` for the updated pin. Existing V1–V5 plan identities remain
 unchanged; use a new directory when selecting a different campaign or source pin.
