@@ -82,6 +82,13 @@ candidate defaults and existing output identities remain unchanged. Ignored
 `docs/evidence/issue-30-campaign-admission/` retains the joint-budget probe and
 independent one-control-at-a-time probes, including all failures.
 
+The task-203 moment failure was subsequently resolved by retaining a stronger
+[exponential-moment certificate](issue-28-exponential-moments.md) through its
+Gaussian affine/ELU path. Its original two-task shard now saves, reloads and
+resumes successfully with unchanged controls and IDs. The four resource-failing
+IDs remain unresolved under the candidate defaults. The historical pilot counts
+below have not been replaced by a new whole-portfolio run.
+
 The subsequent archive pilot retained 254 tasks in 127 passing cells, totaling
 22,400 rows and 75,919,605 archive bytes. Five cells still failed. No exact
 observed-content repeats occurred within the two-task passing cells; cross-cell

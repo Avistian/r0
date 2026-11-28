@@ -30,7 +30,14 @@ def test_campaign_100m_identity_floors_and_global_partition() -> None:
         g.generator_campaign(version="unknown")
 
 
-@pytest.mark.parametrize("key", ["network.dense.rare-multiclass", "ensemble.dirichlet.binary"])
+@pytest.mark.parametrize(
+    "key",
+    [
+        "network.dense.rare-multiclass",
+        "ensemble.dirichlet.binary",
+        "structural.mlp.rare-multiclass",
+    ],
+)
 def test_campaign_selected_shard_persists_and_resumes(tmp_path: Path, key: str) -> None:
     plan = g.generator_campaign(total=264, minimum_per_stratum=2, shard_size=2)
     allocation = next(a for a in g.coverage_allocations(plan) if a.key == key)

@@ -43,6 +43,9 @@ class ChannelCertificate:
     sources: frozenset[tuple[int, int]] = frozenset()
     order: float = math.inf
     bounded: bool = True
+    # E exp(t |X|) is finite for every finite t > 0. Stronger than all
+    # polynomial moments; Gaussian affine paths satisfy it, lognormal paths do not.
+    exponential_moments: bool = False
 
 
 def _sum(channels: list[ChannelCertificate]) -> ChannelCertificate:
@@ -50,6 +53,7 @@ def _sum(channels: list[ChannelCertificate]) -> ChannelCertificate:
         frozenset[tuple[int, int]]().union(*(c.sources for c in channels)),
         min((c.order for c in channels), default=math.inf),
         all(c.bounded for c in channels),
+        all(c.bounded or c.exponential_moments for c in channels),
     )
 
 
@@ -66,7 +70,13 @@ def _product(left: ChannelCertificate, right: ChannelCertificate) -> ChannelCert
         if left.order == right.order == math.inf
         else 1 / (1 / left.order + 1 / right.order)
     )
-    return ChannelCertificate(left.sources | right.sources, order, left.bounded and right.bounded)
+    return ChannelCertificate(
+        left.sources | right.sources,
+        order,
+        left.bounded and right.bounded,
+        (left.bounded and (right.bounded or right.exponential_moments))
+        or (right.bounded and left.exponential_moments),
+    )
 
 
 def _activation(
@@ -95,8 +105,32 @@ def _activation(
                 or channel.bounded
                 and not singular
             )
+            exponential = channel.bounded or channel.exponential_moments
+            # Every listed map has at most linear absolute growth. Frozen
+            # calibration only adds finite affine transformations. Do not carry
+            # this certificate through powers, products, or exp itself.
+            linear_growth = activation.kind in {
+                "identity",
+                "standardize",
+                "relu",
+                "leaky_relu",
+                "elu",
+                "selu",
+                "silu",
+                "softplus",
+                "smooth_relu",
+                "abs",
+                "sqrt_abs",
+            }
+            if activation.kind == "exp" and exponential:
+                order = math.inf
             result.append(
-                ChannelCertificate(channel.sources, math.inf if bounded else order, bounded)
+                ChannelCertificate(
+                    channel.sources,
+                    math.inf if bounded else order,
+                    bounded,
+                    bounded or (exponential and linear_growth),
+                )
             )
     if isinstance(activation, CalibratedActivation) and any(c.order <= 2 for c in result):
         raise MomentCertificationError(
@@ -154,7 +188,10 @@ def function_certificates(
             if block.gate:
                 gate_sources = _sum(affine_cert(block.gate, argument)).sources
                 merged = [
-                    ChannelCertificate(c.sources | gate_sources, c.order, c.bounded) for c in merged
+                    ChannelCertificate(
+                        c.sources | gate_sources, c.order, c.bounded, c.exponential_moments
+                    )
+                    for c in merged
                 ]
             for skip in block.skips:
                 merged = [
@@ -329,6 +366,7 @@ def functional_node_certificates(
                     frozenset() if constant else frozenset(((index, width + j),)),
                     coordinate.moment_order,
                     bounded,
+                    bounded or coordinate.family == "gaussian",
                 )
             )
     elif node.root is not None:
@@ -348,6 +386,7 @@ def functional_node_certificates(
                     frozenset((index, width + k) for k in sources),
                     math.inf,
                     bounded or not sources,
+                    True,
                 )
             )
     external = roots(index) if roots is not None and node.root is not None else None
