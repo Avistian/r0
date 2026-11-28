@@ -1,5 +1,10 @@
 """Public frozen-function exports."""
 
+from r0.modules.priors.lib.batch_quantile_buckets import (
+    BatchQuantileBuckets,
+    batch_quantile_buckets_from_dict,
+    fit_batch_quantile_buckets,
+)
 from r0.modules.priors.lib.categorical_model_tree import (
     CategorySubsetSplit,
     categorical_model_tree_recipe,
@@ -276,3 +281,9 @@ __all__ += ["GenerationResourceError", "MomentCertificationError"]
 __all__ += ["MissingnessCensor", "missingness_plan_from_dict", "missingness_plan_record"]
 
 __all__ += ["TargetNoisePlan", "draw_target_noise", "target_noise_from_dict"]
+
+__all__ += [
+    "BatchQuantileBuckets",
+    "batch_quantile_buckets_from_dict",
+    "fit_batch_quantile_buckets",
+]

@@ -83,3 +83,31 @@ cardinalities use a shifted geometric law; equal feature/depth bounds bypass the
 corresponding integer draw. Integrating this historical batch-dependent behavior
 requires an explicit lifecycle and provenance contract. The existing context-fit
 feature quantile path is not claimed as an equivalent source implementation.
+
+## Frozen whole-batch quantile buckets
+
+`fit_batch_quantile_buckets(values, classes=..., rng=...)` now supplies the
+source's uniform-quantile/inclusive-upper-bucket operation for one supplied
+column. It fits sklearn's quantiles on the entire supplied batch, up to 20,000
+rows and 1,000 quantile knots, without subsampling. The frozen
+`BatchQuantileBuckets` retains knots, sorted random cuts, calibration digest,
+row count, backend version and initial/final caller RNG snapshots. JSON reopening
+checks cut-stream replay. Applying the map reconstructs only transformer state;
+it never calls `fit` and does not consume random draws. Classes are explicitly
+bounded to 2–1024; admission errors and backend failures preserve the caller RNG.
+
+This is deliberately labelled `whole-batch-fit-v1`: if the supplied batch contains
+query rows, they participate in the transform. It is not context-only preprocessing,
+and it is not the existing empirical midpoint quantile map. Duplicate knots,
+constant columns, endpoints and exact bucket boundaries follow sklearn and the
+source's first-inclusive-upper-cut rule. The calibration digest identifies the
+fitting input; the map alone does not prove custody of that input. The enclosing
+saved-task path must bind it to the retained batch.
+
+Focused checks compare with independent sklearn fits and a literal bucket oracle,
+exercise fresh inputs, JSON replay with fitting disabled, three NumPy engines,
+invalid-input rollback and backend-failure rollback. Raw check output is ignored
+under `docs/evidence/issue-28-batch-quantile-buckets/`. This closes a transformation
+component for F1.boundary.01–03; the combined standalone task generator, shape and
+cardinality sampler, categorical-column selection, task archive binding and source
+mixture remain open. No complete source-profile reproduction is claimed.
