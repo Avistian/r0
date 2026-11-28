@@ -191,3 +191,15 @@ mount cells are not executed by that local check. Hosted installation, actual
 runtime-reset durability, full 100M execution and downstream model benefit remain
 NOT_RUN or NOT_MEASURED until direct evidence exists. No full-scale or paid run is
 launched by adding this notebook.
+
+## Broader candidate portfolio
+
+The newer `generation.generator_campaign()` API describes 132 coverage cells
+across analytic, causal, network, structural-function, tree and ensemble sources.
+It is separate from this guide's original notebook demonstration. Read the
+[candidate preset and measured limitations](generator-campaign-preset.md) before
+using it: its diagnostic pilot still has five failing cells, and its default
+100M count describes proposals rather than guaranteed committed outputs. Do not
+replace the notebook's pinned checkout with an arbitrary branch and assume its
+existing receipts or coverage claims apply. The final notebook pin and complete
+production portfolio remain pending qualification.
