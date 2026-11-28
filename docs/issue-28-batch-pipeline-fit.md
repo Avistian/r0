@@ -67,3 +67,7 @@ one-row and three-row batches, changed-input fits, late-failure rollback and
 payload tampering. These are component checks, not latest-head full-suite or
 100M qualification. Next integration must bind these fits to actual graph parent
 outputs and distinguish first-fit state from later-pass redraws.
+
+The [batch graph pass](issue-28-batch-graph-pass.md) now binds numerical pipeline
+fits to actual parent outputs and retains emitted graph states/readouts. Dataset
+archive integration and subsequent-pass redraw remain separate work.

@@ -1,5 +1,14 @@
 """Public frozen numerical and typed categorical pipeline constructions."""
 
+from r0.modules.priors.lib.batch_graph_pass import (
+    BatchGraphPass as BatchGraphPass,
+)
+from r0.modules.priors.lib.batch_graph_pass import (
+    sample_batch_graph_pass as sample_batch_graph_pass,
+)
+from r0.modules.priors.lib.batch_graph_pass_decoding import (
+    batch_graph_pass_from_dict as batch_graph_pass_from_dict,
+)
 from r0.modules.priors.lib.batch_pipeline_fit import (
     BatchPipelineFit as BatchPipelineFit,
 )
@@ -65,6 +74,9 @@ from r0.modules.priors.lib.sampled_pipeline_geometry import (
 )
 
 __all__ = [
+    "BatchGraphPass",
+    "sample_batch_graph_pass",
+    "batch_graph_pass_from_dict",
     "sample_joint_pipeline",
     "BatchPipelineFit",
     "fit_batch_node_pipeline",

@@ -192,3 +192,7 @@ separate open evidence requirements. None is replaced by preset or test counts.
 The [actual-batch pipeline fitting API](issue-28-batch-pipeline-fit.md) adds explicit
 fit custody for supplied incoming rows. It does not close the whole-graph batch
 lifecycle or per-pass redraw requirements.
+
+The [actual-batch graph pass](issue-28-batch-graph-pass.md) adds numerical DAG
+execution with actual parent-fit binding, retained captures/states and full JSON
+replay. Dataset archive integration and later-pass state remain unfinished.

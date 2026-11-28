@@ -102,3 +102,8 @@ channel spans, parent composition and numerical converter variants.
 The [actual-batch pipeline fitter](issue-28-batch-pipeline-fit.md) now retains and
 replays preprocessing fitted to supplied incoming rows. This is a prerequisite:
 whole-graph ancestor binding and subsequent-pass redraw remain open above.
+
+The [actual-batch graph pass](issue-28-batch-graph-pass.md) now fits numerical
+functions and pipelines to the same executed row population, including post-noise
+parent states. Dataset integration, categorical batch converters and later-pass
+redraw remain open; this does not supersede those lifecycle qualifications.
