@@ -13,6 +13,7 @@ from r0.modules.priors.lib.compositions import CompositeRecipe
 from r0.modules.priors.lib.converted_causal_records import ConvertedCausalRecipe
 from r0.modules.priors.lib.generate import Recipe, generate_task, recipe_from_dict
 from r0.modules.priors.lib.linear import LinearRecipe
+from r0.modules.priors.lib.mitra_recipe import MitraRecipe, RealizedMitraRecipe
 from r0.modules.priors.lib.native_causal import NativeCausalRecipe
 from r0.modules.priors.lib.native_vector_records import NativeVectorRecipe
 from r0.modules.priors.lib.network_input_view import NetworkInputView
@@ -58,6 +59,8 @@ def paired_recipe(
     if isinstance(
         recipe,
         (
+            MitraRecipe,
+            RealizedMitraRecipe,
             TabForestRecipe,
             RealizedTabForestRecipe,
             NativeCausalRecipe,

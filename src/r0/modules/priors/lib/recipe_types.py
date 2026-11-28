@@ -18,6 +18,7 @@ from r0.modules.priors.lib.gp_target_links import GPColumnTargetLink
 from r0.modules.priors.lib.hyperprior_graph import HyperpriorGraph
 from r0.modules.priors.lib.intervention_policy_records import SampledInterventionPolicy
 from r0.modules.priors.lib.joint_hyperprior_graph import JointHyperpriorGraph
+from r0.modules.priors.lib.mitra_recipe import MitraRecipe, RealizedMitraRecipe
 from r0.modules.priors.lib.native_causal import NativeCausalRecipe
 from r0.modules.priors.lib.native_vector_records import NativeVectorRecipe
 from r0.modules.priors.lib.network_input_view import (
@@ -51,6 +52,8 @@ from r0.modules.priors.lib.typed_topology_graph import TypedTopologyGraph
 
 type Recipe = (
     PopulationRecipe
+    | MitraRecipe
+    | RealizedMitraRecipe
     | TabForestRecipe
     | RealizedTabForestRecipe
     | GPColumnTargetLink

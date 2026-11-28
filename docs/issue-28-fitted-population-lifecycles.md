@@ -58,9 +58,10 @@ one produces an invalid count under the disclosed formula and rejects rather
 than silently replacing the formula. Default fractions use `[0,1)`.
 
 XGBoost has its own [native backend and lifecycle implementation](issue-28-xgboost-vector.md);
-it is not one of these four sklearn families. Full standalone Mitra generators and source
-architecture/noise schedules remain separate required breadth; applying a mixed
-fit population inside an authored SCM is an r0 structural adaptation.
+it is not one of these four sklearn families. The [standalone Mitra fit/predict recipe](issue-28-mitra-populations.md) is now
+separate from these SCM fit events. Further source architecture/noise schedules
+remain required breadth; applying a mixed fit population inside an authored SCM
+is an r0 structural adaptation.
 
 ### Fresh-input backend audit
 

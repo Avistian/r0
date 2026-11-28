@@ -74,7 +74,43 @@ reopening, tamper rejection, four-stream rollback after backend and prediction f
 resource rejection before fitting. Raw failures from development remain in the
 ignored `docs/evidence/issue-28-mitra-population/` packet.
 
-This population API is not yet a shared `generate_task` recipe, CLI request,
-resumable task archive or campaign cell. Those integrations, source-option audit,
-and full-repository verification remain required. It does not include the separate
-directly sampled forest variants, which already have their own component APIs.
+## Shared task, CLI and resume integration
+
+`MitraRecipe` supplies the population plan, mixed-feature settings, output rows,
+context rows and split. `generate_task(recipe, seed=..., task_id=...)` derives four
+role-specific streams from that source identity and returns a native task. Each
+new task ID fits a new mechanism. Changing only the split or context size preserves
+the source dataset identity. Classifier outputs remain original category codes;
+unused classes are not filled in or relabeled. Regression retains backend values.
+The schema marks categorical features and records their full vocabularies.
+
+```sh
+r0 generate --config configs/generation/mitra-cpu.json --out /path/to/mitra-run
+```
+
+Repeat that command with the same output directory to resume. The checked example
+committed four tasks, then produced zero new tasks on resume. Set `plan.family` to
+`dt`, `extra_trees`, `rf` or `gbdt`, and `plan.task` to `classification` or
+`regression`. The existing plan exposes depth, estimator count, classifier class
+count and backend options. No family is silently substituted.
+
+Saved `RealizedMitraRecipe` records bind the fitting and prediction populations to
+the source identity. Replay and archive loading validate their records without
+refitting; a frozen record rejects a different seed/task ID. Use its `.request`
+for fresh tasks. Native tasks reject generic target-adapter pair operations.
+CPU and caller limits are enforced by the run preflight.
+
+The fresh-task coverage gate accepts `MitraRecipe` and rejects frozen realizations.
+This permits explicit coverage strata, but the versioned default campaign does
+not yet contain Mitra cells. Campaign integration and notebook pin updates remain.
+
+A local eight-variant check committed two tasks per family/task combination,
+reopened all 16 saved tasks and attempted zero tasks on every resumed run. The
+shared task checks also compare classifier predictions with an independent
+backend, verify no-refit archive replay, source/split identities, tamper rejection
+and resource preflight. Evidence is ignored under
+`docs/evidence/issue-28-mitra-task/`. Full-repository verification remains pending.
+These checks are not a 100M throughput or downstream-quality qualification.
+
+The separate directly sampled forest variants still have their own component APIs;
+this fit/predict recipe does not substitute for their remaining delivery work.

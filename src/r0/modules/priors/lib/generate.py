@@ -96,8 +96,11 @@ from r0.modules.priors.lib.source_activation_sampling import source_activation_s
 from r0.modules.priors.lib.source_causal import SourceCausalRecipe
 from r0.modules.priors.lib.source_causal_prior import SourceActivationPrior, SourceStageBinding
 from r0.modules.priors.lib.source_matrix import SourceMatrixCausalRecipe
-from r0.modules.priors.lib.tabforest_realization import RealizedTabForestRecipe
-from r0.modules.priors.lib.tabforest_recipe import TabForestRecipe
+from r0.modules.priors.lib.standalone_tree import (
+    STANDALONE_TREES,
+    generate_standalone_tree,
+    standalone_tree_from_dict,
+)
 from r0.modules.priors.lib.topology_graph_decoding import topology_graph_from_dict
 from r0.modules.priors.lib.training_task import TrainingTask
 from r0.modules.priors.lib.typed_policy_records import SampledTypedInterventionPolicy
@@ -119,10 +122,9 @@ def recipe_from_dict(data: object, *, limits: CausalLimits | None = None) -> Rec
     ):
         raise ValueError("prototype batch archive requires an explicit version")
     version = fields.get("version", "linear-v1")
-    if version in ("tabforest-batch-request-r0-v1", "tabforest-batch-realized-r0-v1"):
-        from r0.modules.priors.lib.tabforest_decoding import tabforest_from_dict
-
-        return tabforest_from_dict(fields, limits=limits)
+    standalone = standalone_tree_from_dict(fields, limits=limits)
+    if standalone is not None:
+        return standalone
     if version == "dual-target-fixed-boundaries-r0-v1":
         return decode_dual_target(fields, limits=limits)
     population = population_recipe_from_dict(fields, limits=limits)
@@ -285,10 +287,8 @@ def recipe_from_dict(data: object, *, limits: CausalLimits | None = None) -> Rec
 
 def generate_task(recipe: Recipe, *, seed: int, task_id: int, device: str = "cpu") -> TrainingTask:
     """Generate the selected family without substituting another mechanism."""
-    if isinstance(recipe, (TabForestRecipe, RealizedTabForestRecipe)):
-        from r0.modules.priors.lib.tabforest_output import generate_tabforest
-
-        return generate_tabforest(recipe, seed=seed, task_id=task_id, device=device)
+    if isinstance(recipe, STANDALONE_TREES):
+        return generate_standalone_tree(recipe, seed=seed, task_id=task_id, device=device)
     if isinstance(recipe, DualTargetRecipe):
         return generate_dual_target(recipe, seed=seed, task_id=task_id, device=device)
     if isinstance(recipe, GPColumnTargetLink):

@@ -199,9 +199,16 @@ def _source_matches(record: dict[str, Any], request: RunRequest, task_id: int) -
             == json.dumps(asdict(selected.request), sort_keys=True, allow_nan=False)
             and record.get("sampling") == sampling_record(request)
         )
-    from r0.modules.priors import RealizedTabForestRecipe, TabForestRecipe
+    from r0.modules.priors import (
+        MitraRecipe,
+        RealizedMitraRecipe,
+        RealizedTabForestRecipe,
+        TabForestRecipe,
+    )
 
-    if isinstance(selected, (TabForestRecipe, RealizedTabForestRecipe)):
+    if isinstance(
+        selected, (TabForestRecipe, RealizedTabForestRecipe, MitraRecipe, RealizedMitraRecipe)
+    ):
         raw = record.get("recipe")
         if type(raw) is not dict or any(
             type(record.get(key)) is not int or record[key] != identity
@@ -209,18 +216,20 @@ def _source_matches(record: dict[str, Any], request: RunRequest, task_id: int) -
         ):
             return False
         expected_request = (
-            selected.request if isinstance(selected, RealizedTabForestRecipe) else selected
+            selected.request
+            if isinstance(selected, (RealizedTabForestRecipe, RealizedMitraRecipe))
+            else selected
         )
         realized = recipe_from_dict(
             cast(dict[str, Any], raw), limits=request.causal_limits or expected_request.limits
         )
         return (
-            isinstance(realized, RealizedTabForestRecipe)
+            isinstance(realized, (RealizedTabForestRecipe, RealizedMitraRecipe))
             and (realized.seed, realized.task_id) == (request.seed, task_id)
             and json.dumps(asdict(realized.request), sort_keys=True)
             == json.dumps(asdict(expected_request), sort_keys=True)
             and (
-                not isinstance(selected, RealizedTabForestRecipe)
+                not isinstance(selected, (RealizedTabForestRecipe, RealizedMitraRecipe))
                 or json.dumps(asdict(selected), sort_keys=True) == json.dumps(raw, sort_keys=True)
             )
             and record.get("sampling") == sampling_record(request)

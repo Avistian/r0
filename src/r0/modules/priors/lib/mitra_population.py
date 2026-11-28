@@ -24,7 +24,7 @@ from r0.modules.priors.lib.weight_geometry import Matrix, matrix_shape
 _DEFAULT_LIMITS = CausalLimits()
 
 
-def _admit(plan: PopulationTreePlan, rows: int, limits: CausalLimits) -> None:
+def admit_mitra_population(plan: PopulationTreePlan, rows: int, limits: CausalLimits) -> None:
     if type(rows) is not int or not 1 <= rows <= 20000:
         raise ValueError("Mitra prediction population requires 1..20000 rows")
     plan.admit(limits)
@@ -120,7 +120,7 @@ def predict_mitra_population(
     """Generate fresh features and hard predictions without fitting an estimator."""
     if type(fit) is not PopulationTreeFit or type(limits) is not CausalLimits:
         raise ValueError("Mitra predictions require a population fit and caller limits")
-    _admit(fit.plan, rows, limits)
+    admit_mitra_population(fit.plan, rows, limits)
     fit.__post_init__()
     ledger = RawDrawLedger()
     with ledger.transactions({"prediction": rng}) as (streams, capture):
@@ -159,7 +159,7 @@ def generate_mitra_population(
     """
     if type(plan) is not PopulationTreePlan or type(limits) is not CausalLimits:
         raise ValueError("Mitra generation requires its fitting plan and caller limits")
-    _admit(plan, rows, limits)
+    admit_mitra_population(plan, rows, limits)
     with raw_transactions(
         {
             "input": input_rng,
@@ -191,7 +191,7 @@ def mitra_population_from_dict(
     rows = raw.get("rows")
     if type(rows) is not int:
         raise ValueError("Mitra prediction population requires an integer row count")
-    _admit(raw["fit"].plan, rows, limits)
+    admit_mitra_population(raw["fit"].plan, rows, limits)
     for key in ("inputs", "predictions"):
         raw[key] = tuple(fitted_array(row, 256) for row in fitted_array(raw.get(key), 20000))
     for key in ("initial_rng", "final_rng"):
