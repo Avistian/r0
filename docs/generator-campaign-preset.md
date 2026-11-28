@@ -140,6 +140,25 @@ admission estimates, not an operating-system memory cap or a measured RSS promis
 the runtime/interpreter and archives have separate costs. A larger allowance is
 not a retry policy and does not guarantee admission of every sampled mechanism.
 
+The expanded-profile pilot at source `d5c5e0a` passed all 132 cells, generating,
+saving and reloading 264 tasks (23,232 rows). It retained 151,147,310 archive bytes,
+with 264 distinct exact observed-content signatures across all cells and zero
+duplicate occurrences. Summed per-cell generation, validation and archive time
+was 104.64 seconds; Linux process peak RSS was 626,200 KiB, including the Python
+and numerical-library baseline. Numerical thread counts were one on this aarch64
+CPU environment. This is a small diagnostic pilot, not a failure-rate guarantee
+or a throughput/storage forecast for 100M or Colab Drive.
+
+The first expanded-profile archive run passed 104 cells and rejected all 28 network
+cells because their embedded sampling requests retained default limits. The fix
+passes the explicit profile into both outer requests and network templates; it
+does not relax the consistency check. Both runs and their plans are retained in
+ignored `docs/evidence/issue-30-campaign-admission/expanded-archive/` and
+`expanded-archive-v2/`. The original default-budget failures remain historical
+evidence. Guarded tree and network shard checks separately verify persistence and
+zero-generation resume. Full generator acceptance and broader-seed qualification
+remain pending.
+
 This candidate still omits standalone fitted/oblivious/correlated tree portfolios,
 category/mixed-root tree cells, native typed structural populations, other topology
 families, convolution, intervention portfolios and full source-specific hyperprior

@@ -8,11 +8,13 @@ been reproduced. Unlisted options remain NOT_AUDITED.
 
 ## Current delivery status (2026-11-28)
 
-Draft PR #125 now includes generator checkpoint `79bb57a`, including the CLI and
-recent typed-parent, structural topology, policy, dual-target and runnable example
-work. The latest completed full `make check` remains exact source `1b69b350`:
-5,517 passed, one skipped, one warning. That result excludes subsequent changes;
-current-head full verification and independent review of newer deltas are pending.
+The implementation branch has advanced through `d5c5e0a`, including target noise,
+censoring, exponential-moment certification and explicit campaign resource
+profiles. Draft PR #125 remains at the earlier `2acf615` checkpoint while its
+hosted check runs. The latest completed local full `make check` is exact source
+`680cbf4`: 5,968 passed, one skipped, one warning. That result excludes subsequent
+changes. A new isolated full check at `d5c5e0a` is pending, as is independent review
+of newer deltas. Focused results do not establish full generator acceptance.
 Earlier checkpoint descriptions below remain historical component evidence.
 
 Several old backlog statements are superseded by implemented paths:
@@ -24,6 +26,7 @@ Several old backlog statements are superseded by implemented paths:
 | XGBoost ancestor/support/batch lifecycles | `fit_xgboost_population_graph` implements independent-ancestor, support-only and batch-reference fits; [actual-population contract](issue-28-xgboost-population.md). This is not every source/backend parameter option. |
 | Typed topology and parent composition | `TypedParentTopologyRequest` supports four families, explicit/redirection topology and Cauchy/attachment/motif source composition; [contract](issue-28-typed-parent-topology.md). |
 | Direct dataset creation without the explorer | `r0 generate --config REQUEST --out DIRECTORY` uses the guarded generation runner and persisted task groups; see the README. |
+| Calibrated exponential on a Gaussian affine/ELU path | [Exponential-moment certificates](issue-28-exponential-moments.md) retain a sufficient tail proof through supported linear-growth maps. Task 203 now generates and its shard saves/reloads/resumes; arbitrary exponential chains and unbounded products remain conservatively uncertified. |
 | Dual targets, spatial and high-frequency mappings | [Explicit component mappings and runnable examples](issue-28-atomic-delivery.md#dual-target-table); source-specific undisclosed algorithms are not claimed as reproduced. |
 
 All UI/explorer delivery and the explicitly listed advanced compositions have moved
