@@ -64,6 +64,13 @@ from r0.modules.priors.lib.categorical_converter_plans import (
 from r0.modules.priors.lib.categorical_converter_plans import (
     sample_categorical_converter as sample_categorical_converter,
 )
+from r0.modules.priors.lib.class_frequency import ClassFrequencyFit as ClassFrequencyFit
+from r0.modules.priors.lib.class_frequency import ClassFrequencyPrior as ClassFrequencyPrior
+from r0.modules.priors.lib.class_frequency import apply_class_frequencies as apply_class_frequencies
+from r0.modules.priors.lib.class_frequency import (
+    class_frequency_fit_from_dict as class_frequency_fit_from_dict,
+)
+from r0.modules.priors.lib.class_frequency import fit_class_frequencies as fit_class_frequencies
 from r0.modules.priors.lib.converted_causal_records import (
     ConvertedCausalNode as ConvertedCausalNode,
 )
@@ -143,6 +150,11 @@ from r0.modules.priors.lib.warmup_batch_task import (
 )
 
 __all__ = [
+    "ClassFrequencyPrior",
+    "ClassFrequencyFit",
+    "fit_class_frequencies",
+    "class_frequency_fit_from_dict",
+    "apply_class_frequencies",
     "WarmupBatchRecipe",
     "warmup_batch_recipe_from_dict",
     "validate_warmup_batch_task",
