@@ -185,8 +185,8 @@ allocates independent source tasks, but is not proof of throughput, storage cost
 near-duplicate diversity, scientific quality, or coverage of every paper method.
 The regression source is freshly constructed for each task; class adaptation is
 explicitly tagged `r0-quantile-adapter` and does not replace native categorical
-source generation. All 128 cells still need a measured pilot before adopting this
-candidate as a production mixture.
+source generation. All 128 added cells now have a [measured local pilot and semantic audit](issue-30-frequency-campaign.md).
+The full combined mixture and production-scale behavior remain unqualified.
 
 ### Inspect finite class balance before scaling
 

@@ -28,7 +28,8 @@ Recent generator delivery now includes:
   undisclosed upstream coupling or replace native categorical mechanisms.
 - V5's 48 added actual-row campaign cells have a measured 96-dataset local pilot;
   see [scope and measurements](issue-30-batch-campaign.md). V6's additional 128
-  class-frequency cells have a pilot in progress, not a completed qualification.
+  class-frequency cells now have a [256-task pilot and audits](issue-30-frequency-campaign.md).
+  This does not qualify the complete mixture or 100M generation.
 
 Remaining scope includes every unimplemented inventory option, broader #29/#30
 source/observation/mixture combinations, diversity and resource qualification,

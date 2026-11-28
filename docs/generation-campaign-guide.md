@@ -2,7 +2,7 @@
 
 Use [generation-campaign.ipynb](../notebooks/generation-campaign.ipynb) for headless
 CPU generation. The notebook pins generator source to
-`51033b97b2f30b0d13fc4e0058be43c530455a54` and installs that checkout's `uv.lock`
+`9eab922c2bb330b46656c7cf38ee8351eb7e4613` and installs that checkout's `uv.lock`
 with Python 3.12 in a separate environment. Data cells invoke that environment,
 not the notebook kernel's installed ML packages. This pin also includes the
 [numerical and typed warm-up generators](issue-28-warmup-datasets.md); they are
@@ -11,6 +11,21 @@ the optional V5 campaign.
 Select `PILOT = "broad-with-batch"` in a new output directory for 488 attempts
 across 244 cells; the default V4 preset still has 196 cells. See the
 [actual-row campaign contract](issue-30-batch-campaign.md) for coverage and limits.
+For explicit class-balance variation, choose `PILOT = "broad-with-frequencies"`
+(V6, 372 cells/744 attempts). Its 128 added cells have a completed local
+256-dataset pilot, exact-content audit and semantic balance report; see the
+[frequency campaign measurements](issue-30-frequency-campaign.md). The full
+372-cell combined pilot has not been rerun. Valid single-class and absent-class
+outcomes remain in the data; this is not an automatic quality filter.
+
+The pin also provides standalone CLI configurations for
+[count observations](issue-30-count-observations.md),
+[bounded/heavy-tailed maps](issue-30-marginal-observations.md),
+[support-only preprocessing](issue-30-support-moments.md), and
+[exponential measurement noise](issue-30-exponential-noise.md). These newer
+observation combinations are not implicitly added to V6's quotas. Include them
+as explicit coverage strata when planning the intended training distribution.
+
 Setup downloads dependencies;
 local validation of the notebook does not prove hosted installation works.
 
@@ -24,9 +39,11 @@ work remains separate in #126. See the [pilot results](generator-campaign-preset
 for measured scope and remaining omissions.
 
 Read the [measured scale limits](generation-scale-measurements.md) before planning
-100M: the small V4 pilot extrapolates to about 63 TB of archives and 414 local
-single-worker CPU-days. These are sensitivity estimates, not validated production
-capacity. A several-hours, single-Colab run is not supported by the measurements.
+100M: allocation-weighting the small V4 pilot gives about 63 TB for its original
+stored archives, or 32.17 TB after lossless compression, and 414 local single-worker
+CPU-days. These are sensitivity estimates, not validated production capacity or
+forecasts for V5/V6. A several-hours, single-Colab run is not supported by these
+measurements.
 
 ## First run
 
@@ -200,24 +217,9 @@ Separate campaigns must coordinate global ID ranges themselves.
 
 ## Validation status
 
-The earlier five-data-cell notebook passed locally on the existing Python 3.12.3 CPU
-environment: the first four broad-candidate shards committed eight tasks, and
-rerunning the window generated zero additional tasks. The remaining 256 pilot
-tasks were pending in this notebook check; the complete 264-task portfolio pilot
-is separate evidence. The 100M cell wrote a plan only. Current notebook evidence
-is ignored under `docs/evidence/issue-30-colab-broad/`.
-
-The earlier four-stratum notebook also passed local checks. A separate process
-was killed with SIGKILL after its first
-two-task archive committed; resume generated only the two missing tasks and
-preserved the original archive SHA256. These are local checks, not hosted proofs.
-
-Local data-cell execution, resume checks and retained pilot artifacts are recorded
-under ignored `docs/evidence/issue-30-colab-generation/`. Setup/download and Drive
-mount cells are not executed by that local check. Hosted installation, actual
-runtime-reset durability, full 100M execution and downstream model benefit remain
-NOT_RUN or NOT_MEASURED until direct evidence exists. No full-scale or paid run is
-launched by adding this notebook.
+See [retained notebook validation history](generation-campaign-validation.md) for
+prior local execution and interruption checks. Hosted setup, Drive and actual
+Colab reset recovery remain unverified.
 
 ## Broader candidate portfolio
 
@@ -284,25 +286,18 @@ four-stratum selectors also created and reopened their unchanged plans. Evidence
 is ignored under `docs/evidence/issue-30-colab-replacements/`. Setup/download,
 Drive mount and a hosted Colab reset were not run by these local checks.
 
-The V3 notebook's five ordinary data cells passed locally: it created the
-172-cell plan, saved the first eight tasks, reopened them and generated zero new
-tasks when the same window was repeated (336 original proposals remain outside
-that window). Its 100M cell created a plan without executing it. All three older
-selectors created and reopened their plans unchanged. Evidence is ignored under
-`docs/evidence/issue-30-colab-mitra/`. This does not cover hosted setup, Drive or
-an actual Colab reset. The replacement-cell logic is unchanged from the preceding
-validation; its explicit default proposal budget is now 344.
-
 For an existing campaign, preserve its original generating revision as well as
 its plan and output directory. The new pin includes a fitted-classifier tie fix
 that can correct a previously wrong hard prediction on replay. Do not upgrade
 an older run's source in place; use its original notebook/revision to reproduce
 that run and a new directory for this version.
 
-The V4 notebook's five ordinary data cells passed locally: eight tasks saved,
-reopened and zero new tasks on repeat, with 384 original proposals outside that
-window. Its 100M cell wrote a plan only. All four older selectors created and
-reopened unchanged plans. Evidence is ignored under
-`docs/evidence/issue-30-colab-direct/`. Hosted setup, Drive and real runtime-reset
-recovery remain untested. Replacement-cell logic is unchanged; its explicit
-default proposal budget is now 392.
+The V6 notebook pin is `9eab922c2bb330b46656c7cf38ee8351eb7e4613`.
+All six profile selectors passed local plan creation, repeated creation and
+saved-plan reload; each identity matched the direct generator API. All code cells
+compiled. This check did not execute hosted setup, Drive mounts or all 744 proposals.
+The 256-task pilot of V6's added cells was executed separately and its scope,
+class-balance outcomes and exact-content audit are recorded in the
+[frequency report](issue-30-frequency-campaign.md). Evidence is gitignored under
+`docs/evidence/issue-30-frequency-campaign/`. Existing V1–V5 plan identities remain
+unchanged; use a new directory when selecting a different campaign or source pin.
