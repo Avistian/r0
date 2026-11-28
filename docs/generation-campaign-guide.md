@@ -2,16 +2,16 @@
 
 Use [generation-campaign.ipynb](../notebooks/generation-campaign.ipynb) for headless
 CPU generation. The notebook pins generator source to
-`edb5a261735a297975fef4d12f80e076ae49592b` and installs that checkout's `uv.lock`
+`47562279f6a067d26666f7e28fb1fde90677f83c` and installs that checkout's `uv.lock`
 with Python 3.12 in a separate environment. Data cells invoke that environment,
 not the notebook kernel's installed ML packages. Setup downloads dependencies;
 local validation of the notebook does not prove hosted installation works.
 
-The default notebook pilot covers 140 declared cells across analytic, causal,
-network, structural-function, tree, ensemble and standalone TabForest sources.
+The default notebook pilot covers 172 declared cells across analytic, causal,
+network, structural-function, tree, ensemble and standalone TabForest and Mitra sources.
 It uses the explicit 8M-parameter / 1 GiB construction allowance. A local full
-pilot met all 140 two-task quotas across two rounds: 281 proposals, 280 saved
-tasks and one retained rejection. The older 132-cell candidate and four-stratum
+pilot met all 172 two-task quotas across two rounds: 345 proposals, 344 saved
+tasks and one retained rejection. The older 140-cell and 132-cell candidates and four-stratum
 demonstration remain selectable. None is a final production
 coverage preset: the full #28–#30 portfolio remains in progress. Existing explorer
 work remains separate in #126. See the [pilot results](generator-campaign-preset.md)
@@ -22,7 +22,7 @@ for measured scope and remaining omissions.
 1. Open the notebook in Colab and run its pinned setup in a fresh runtime.
 2. Mount Drive and choose a named campaign directory under `MyDrive`. Keep that
    exact path after reconnecting. `/content` outside the mounted Drive is temporary.
-3. Run the plan cell. It freezes 280 requested attempts across 140 cells, with
+3. Run the plan cell. It freezes 344 requested attempts across 172 cells, with
    two attempts per cell and two tasks per shard. Inspect group × shape and
    family × missingness allocations before generation. Use a new directory
    when changing the pilot selector or resource profile.
@@ -32,7 +32,7 @@ for measured scope and remaining omissions.
    process errors do. A zero process return code is not proof every task succeeded:
    inspect the outcome counts and retained failure records.
    The first window commits only eight tasks; advance the explicit window to
-   cover the remaining 136 shards. Broad-pilot shard guards are 120 seconds and
+   cover the remaining 168 shards. Broad-pilot shard guards are 120 seconds and
    mostly 256 MiB of archives each (2 GiB for source-batch TabForest), not
    campaign-wide limits.
 5. Run verification/reload. Check committed, failed and pending counts; verify a
@@ -224,8 +224,9 @@ production portfolio remain pending qualification.
 
 ## Finishing quotas with explicit replacement rounds
 
-The default selector is `broad-with-fitted-trees` and the default Drive folder is
-`broad-pilot-v3`. Select `broad-candidate` for the previous 132-cell plan or
+The default selector is `broad-with-mitra` and the default Drive folder is
+`broad-pilot-v4`. Select `broad-with-fitted-trees` for the previous 140-cell plan,
+`broad-candidate` for the 132-cell plan or
 `four-stratum-demo` for the small demonstration. Existing output directories
 must keep their exact original plan; the notebook refuses conflicting changes.
 For a persisted replacement plan, use `saved-plan` instead of rebuilding a pilot.
@@ -259,7 +260,7 @@ can be used after sealing without modifying the terminal round. A new production
 plan still needs measured resource caps, a coordinated ID interval and a separate
 output directory. No 100M generation is launched by the notebook.
 
-The current notebook's five ordinary data cells passed locally with the 140-cell
+The previous notebook's five ordinary data cells passed locally with the 140-cell
 profile: the first window saved eight tasks and its repeat generated zero new
 tasks (272 original proposals remained outside that window). The replacement
 cells were exercised with the real task-221 MLP rejection: the original round
@@ -270,3 +271,18 @@ outside the sealed parent without changing it. The earlier 132-cell and
 four-stratum selectors also created and reopened their unchanged plans. Evidence
 is ignored under `docs/evidence/issue-30-colab-replacements/`. Setup/download,
 Drive mount and a hosted Colab reset were not run by these local checks.
+
+The V3 notebook's five ordinary data cells passed locally: it created the
+172-cell plan, saved the first eight tasks, reopened them and generated zero new
+tasks when the same window was repeated (336 original proposals remain outside
+that window). Its 100M cell created a plan without executing it. All three older
+selectors created and reopened their plans unchanged. Evidence is ignored under
+`docs/evidence/issue-30-colab-mitra/`. This does not cover hosted setup, Drive or
+an actual Colab reset. The replacement-cell logic is unchanged from the preceding
+validation; its explicit default proposal budget is now 344.
+
+For an existing campaign, preserve its original generating revision as well as
+its plan and output directory. The new pin includes a fitted-classifier tie fix
+that can correct a previously wrong hard prediction on replay. Do not upgrade
+an older run's source in place; use its original notebook/revision to reproduce
+that run and a new directory for this version.

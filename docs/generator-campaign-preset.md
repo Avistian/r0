@@ -280,3 +280,17 @@ version is a different immutable proposal plan with different source-ID ranges.
 V3 does not cover the entire paper inventory, every native-category/observation
 interaction, all fresh-feature lifecycle alternatives, or downstream quality.
 Its availability is not full-generator or 100M-scale acceptance.
+
+The local V3 pilot met all **172 two-task quotas** across two sealed rounds:
+**345 proposals, 344 committed tasks, one retained rejection**. It reopened all
+344 saved tasks (75,648 rows), found 344 distinct exact observed-content signatures,
+and no exact duplicates. The first round's rejected cell was
+`structural.mlp.wide-noisy`; its replacement used a fresh source ID in the same
+cell. All 64 proposals in the 32 added Mitra cells succeeded.
+
+The in-process pilot took 199.30 seconds on the local ARM CPU with one numerical
+thread, including generation, sealing, reopening and auditing. It used the campaign
+writer lease; guarded subprocess execution and resume were checked separately.
+It is not a forecast for 100M tasks. Evidence and the independent per-cell count
+sum are ignored under `docs/evidence/issue-30-mitra-campaign/`. Full repository
+verification and broader scientific/diversity qualification remain pending.
