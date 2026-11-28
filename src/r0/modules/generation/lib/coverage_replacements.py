@@ -132,4 +132,5 @@ def replacement_coverage(
         total=total,
         start=plan.start + plan.total,
         shard_size=plan.shard_size if shard_size is None else shard_size,
+        shard_sizes=plan.shard_sizes if shard_size is None else (),
     )

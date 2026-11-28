@@ -81,3 +81,10 @@ A subsequent [lossless archive compression change](generation-archive-compressio
 reduces new container sizes while preserving every member. The figures above
 remain measurements of the original stored archives and source pin; they are not
 a revised capacity forecast for compressed production runs.
+
+[Per-cell shard sizes](generation-cell-shards.md) now allow explicit execution
+geometry while preserving quotas. Separately, weighting the compressed pilot
+archives by the same 100M allocation gives **32.17 TB** of archive bytes. This
+is still a two-task-per-cell linear sensitivity estimate, not a capacity forecast;
+it does not revise the generation runtime estimate. The calculation is retained
+in ignored `docs/evidence/issue-30-archive-compression/compressed-sensitivity.json`.

@@ -55,8 +55,15 @@ def run_fixture(campaign: g.CoveragePlan, out: Path, failures: set[int]) -> None
         g.run_generation(shard.request, out / "shards" / f"{shard.index:08d}", produce=produce)
 
 
-def test_seal_and_replacement_preserve_cells_and_do_not_reuse_failed_ids(tmp_path: Path) -> None:
-    original = plan()
+@pytest.mark.parametrize("version", ["coverage-plan-v2", "coverage-plan-v3"])
+def test_seal_and_replacement_preserve_cells_and_do_not_reuse_failed_ids(
+    tmp_path: Path, version: str
+) -> None:
+    original = replace(
+        plan(),
+        version=version,
+        shard_sizes=(("a", 2), ("b", 2)) if version == "coverage-plan-v3" else (),
+    )
     out = tmp_path / "first"
     run_fixture(original, out, {10, 13})
     failures = {p: p.read_bytes() for p in out.rglob("failures-*.jsonl")}
@@ -66,8 +73,12 @@ def test_seal_and_replacement_preserve_cells_and_do_not_reuse_failed_ids(tmp_pat
     assert g.seal_coverage(original, out) == seal
     with pytest.raises(ValueError, match="proposal budget"):
         g.replacement_coverage(original, out, max_proposals=1)
+    inherited = g.replacement_coverage(original, out, max_proposals=2)
+    assert inherited is not None
+    assert inherited.shard_sizes == original.shard_sizes
     replacement = g.replacement_coverage(original, out, max_proposals=2, shard_size=1)
     assert replacement is not None
+    assert replacement.shard_sizes == ()
     assert replacement == g.replacement_coverage(original, out, max_proposals=2, shard_size=1)
     assert replacement.start == 14
     assert replacement.total == 2

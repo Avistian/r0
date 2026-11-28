@@ -91,11 +91,13 @@ class CoveragePlan:
     require_fresh: bool = True
     version: str = "coverage-plan-v1"
     hierarchy: CoverageHierarchy | None = None
+    shard_sizes: tuple[tuple[str, int], ...] = ()
 
     def __post_init__(self) -> None:
         if (
-            self.version not in ("coverage-plan-v1", "coverage-plan-v2")
-            or (self.hierarchy is None) != (self.version == "coverage-plan-v1")
+            self.version not in ("coverage-plan-v1", "coverage-plan-v2", "coverage-plan-v3")
+            or (self.version == "coverage-plan-v1" and self.hierarchy is not None)
+            or (self.version == "coverage-plan-v2" and self.hierarchy is None)
             or (self.hierarchy is not None and type(self.hierarchy) is not CoverageHierarchy)
             or type(self.strata) is not tuple
             or not 1 <= len(self.strata) <= 4096
@@ -110,6 +112,24 @@ class CoveragePlan:
             or type(self.require_fresh) is not bool
         ):
             raise ValueError("invalid bounded coverage plan")
+        keys = {s.key for s in self.strata}
+        if (
+            type(self.shard_sizes) is not tuple
+            or len(self.shard_sizes) > len(self.strata)
+            or (self.version != "coverage-plan-v3" and bool(self.shard_sizes))
+            or any(
+                type(pair) is not tuple
+                or len(pair) != 2
+                or type(pair[0]) is not str
+                or pair[0] not in keys
+                or type(pair[1]) is not int
+                or not 1 <= pair[1] <= 1_000_000
+                for pair in self.shard_sizes
+            )
+        ):
+            raise ValueError("invalid coverage per-stratum shard sizes")
+        if len({key for key, _ in self.shard_sizes}) != len(self.shard_sizes):
+            raise ValueError("coverage shard sizes require unique stratum keys")
         minimum = sum(s.minimum for s in self.strata)
         if minimum > self.total or (
             minimum < self.total and not any(s.weight for s in self.strata)
@@ -128,6 +148,10 @@ class CoveragePlan:
 
     def to_json(self) -> str:
         data = asdict(self)
+        if self.version != "coverage-plan-v3":
+            data.pop("shard_sizes")
+        else:
+            data["shard_sizes"] = sorted(data["shard_sizes"])
         if self.hierarchy is None:
             data.pop("hierarchy")
         else:
@@ -185,10 +209,12 @@ def coverage_allocations(plan: CoveragePlan) -> tuple[CoverageAllocation, ...]:
             arguments[3],
         )
     )
+    sizes = dict(plan.shard_sizes)
     allocations: list[CoverageAllocation] = []
     offset, shard = plan.start, 0
     for stratum, count in zip(ordered, counts, strict=True):
-        shards = (count + plan.shard_size - 1) // plan.shard_size
+        size = sizes.get(stratum.key, plan.shard_size)
+        shards = (count + size - 1) // size
         allocations.append(CoverageAllocation(stratum.key, offset, count, shard, shards))
         offset += count
         shard += shards
@@ -208,12 +234,13 @@ def coverage_shard(plan: CoveragePlan, index: int) -> CoverageShard:
         raise ValueError("coverage shard index must be a nonnegative integer")
     for allocation in coverage_allocations(plan):
         if allocation.first_shard <= index < allocation.first_shard + allocation.shards:
-            offset = (index - allocation.first_shard) * plan.shard_size
+            size = dict(plan.shard_sizes).get(allocation.key, plan.shard_size)
+            offset = (index - allocation.first_shard) * size
             template = next(s.request for s in plan.strata if s.key == allocation.key)
             request = replace(
                 template,
                 start=allocation.start + offset,
-                count=min(plan.shard_size, allocation.count - offset),
+                count=min(size, allocation.count - offset),
             )
             return CoverageShard(plan.identity, index, allocation.key, request)
     raise ValueError("coverage shard index lies outside plan")
@@ -238,6 +265,7 @@ def planned_coverage(
         raise ValueError("interactions require up to 64 groups of 2..4 distinct tag dimensions")
     canonical = tuple(sorted({tuple(sorted(group)) for group in interactions}))
     allocations = coverage_allocations(plan)
+    sizes = dict(plan.shard_sizes)
     counts = {a.key: a.count for a in allocations}
     marginals: dict[str, dict[str, int]] = {}
     for stratum in plan.strata:
@@ -262,6 +290,21 @@ def planned_coverage(
         )
     return {
         "plan_id": plan.identity,
+        **(
+            {
+                "shard_limits": [
+                    {
+                        "stratum": s.key,
+                        "tasks_per_shard": sizes.get(s.key, plan.shard_size),
+                        "max_seconds": s.request.max_seconds,
+                        "max_archive_bytes": s.request.max_bytes,
+                    }
+                    for s in sorted(plan.strata, key=lambda item: item.key)
+                ]
+            }
+            if plan.version == "coverage-plan-v3"
+            else {}
+        ),
         "status": "PLANNED_NOT_GENERATED",
         "tag_basis": "caller-declared strata, not measured task properties",
         "total": plan.total,
@@ -281,6 +324,8 @@ def coverage_plan_from_json(document: str) -> CoveragePlan:
         raise ValueError("coverage document must be an object")
     data = cast(dict[str, Any], decoded)
     extra: set[str] = {"hierarchy"} if data.get("version") == "coverage-plan-v2" else set()
+    if data.get("version") == "coverage-plan-v3":
+        extra = {"shard_sizes"} | ({"hierarchy"} if "hierarchy" in data else set())
     if set(data) != extra | {
         "strata",
         "total",
@@ -290,8 +335,17 @@ def coverage_plan_from_json(document: str) -> CoveragePlan:
         "version",
     }:
         raise ValueError("coverage document fields differ")
-    if extra:
+    if "hierarchy" in extra:
         data["hierarchy"] = hierarchy_from_dict(data["hierarchy"])
+    if "shard_sizes" in extra:
+        sizes = data["shard_sizes"]
+        if (
+            type(sizes) is not list
+            or len(cast(list[Any], sizes)) > 4096
+            or any(type(pair) is not list or len(pair) != 2 for pair in cast(list[Any], sizes))
+        ):
+            raise ValueError("coverage shard sizes must be bounded pair arrays")
+        data["shard_sizes"] = tuple(tuple(pair) for pair in cast(list[Any], sizes))
     raw = data.pop("strata")
     if type(raw) is not list or not 1 <= len(cast(list[Any], raw)) <= 4096:
         raise ValueError("coverage document requires bounded strata")
