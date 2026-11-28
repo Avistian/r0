@@ -110,8 +110,9 @@ def _source_matches(record: dict[str, Any], request: RunRequest, task_id: int) -
                 return False
     selected = selected_recipe(request, task_id)
     from r0.modules.priors.lib.batch_graph_task import BatchGraphRecipe, preflight_batch_generation
+    from r0.modules.priors.lib.typed_batch_task import TypedBatchGraphRecipe
 
-    if isinstance(selected, BatchGraphRecipe):
+    if isinstance(selected, (BatchGraphRecipe, TypedBatchGraphRecipe)):
         preflight_batch_generation(record["recipe"], seed=record["seed"], task_id=record["task_id"])
         return (
             record["seed"] == request.seed

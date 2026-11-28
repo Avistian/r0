@@ -49,8 +49,8 @@ record. Resource admission covers the input and replay copies, categorical
 workspace and retained metadata. Invalid input or a late failure leaves all
 caller streams unchanged.
 
-This is the categorical fit component for batch graph integration. The numerical
-`sample_batch_graph_pass` API does not yet accept categorical nodes. Graph channel
-allocation, category captures/state propagation and categorical dataset adapters
-must be integrated before claiming a complete typed batch generator. This API
-also does not redraw parameters on later passes or establish statistical coverage.
+The categorical component is integrated in
+[`sample_typed_batch_graph_pass`](issue-28-typed-batch-graph.md), including channel
+allocation, captures and descendant state propagation. The numerical
+`sample_batch_graph_pass` remains a separate API. Subsequent-pass parameter redraw
+and statistical coverage qualification remain open.

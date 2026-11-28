@@ -105,8 +105,20 @@ from r0.modules.priors.lib.sampled_converted_graph import (
 from r0.modules.priors.lib.sampled_pipeline_geometry import (
     SampledPipelineGeometry as SampledPipelineGeometry,
 )
+from r0.modules.priors.lib.typed_batch_task import (
+    TypedBatchGraphRecipe as TypedBatchGraphRecipe,
+)
+from r0.modules.priors.lib.typed_batch_task import (
+    typed_batch_recipe_from_dict as typed_batch_recipe_from_dict,
+)
+from r0.modules.priors.lib.typed_batch_task import (
+    validate_typed_batch_task as validate_typed_batch_task,
+)
 
 __all__ = [
+    "TypedBatchGraphRecipe",
+    "typed_batch_recipe_from_dict",
+    "validate_typed_batch_task",
     "TypedBatchGraphPass",
     "sample_typed_batch_graph_pass",
     "typed_batch_graph_pass_from_dict",

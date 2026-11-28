@@ -8,6 +8,7 @@ from r0.modules.priors.lib.batch_graph_task import (
     asdict_identity,
     preflight_batch_generation,
 )
+from r0.modules.priors.lib.typed_batch_task import TypedBatchGraphRecipe
 
 if TYPE_CHECKING:
     from r0.modules.generation.lib.requests import RunRequest
@@ -16,13 +17,15 @@ if TYPE_CHECKING:
 def validate_batch_run(request: "RunRequest") -> None:
     if request.construction is not None:
         controls = json.loads(request.construction.controls_json)
-        if controls.get("topology") == "actual-batch-graph" and (
+        if controls.get("topology") in ("actual-batch-graph", "actual-typed-batch-graph") and (
             request.device != "cpu" or request.sampling is not None
         ):
             raise ValueError("batch graph construction requires CPU and no recipe sampling")
-    if isinstance(request.recipe, BatchGraphRecipe):
+    if isinstance(request.recipe, (BatchGraphRecipe, TypedBatchGraphRecipe)):
         preflight_batch_generation(
-            asdict_identity(request.recipe),
+            request.recipe.identity()
+            if isinstance(request.recipe, TypedBatchGraphRecipe)
+            else asdict_identity(request.recipe),
             seed=request.seed,
             task_id=request.start,
             count=request.count,
@@ -36,7 +39,10 @@ def preflight_batch_run(raw: Any, fields: dict[str, Any], construction: Any) -> 
     if type(raw) is not dict:
         return
     record = cast(dict[str, Any], raw)
-    if record.get("version") == "actual-batch-graph-recipe-v1":
+    if record.get("version") in (
+        "actual-batch-graph-recipe-v1",
+        "actual-typed-batch-graph-recipe-v1",
+    ):
         preflight_batch_generation(
             record,
             seed=fields.get("seed"),

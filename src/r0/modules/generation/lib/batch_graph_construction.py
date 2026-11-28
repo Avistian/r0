@@ -44,3 +44,33 @@ def construct_batch_graph(
         fit_rng=streams[3],
     )
     return BatchGraphRecipe(batch, seed=seed, task_id=task_id)
+
+
+def construct_typed_batch_graph(
+    fields: dict[str, Any], *, construction_seed: int, seed: int, task_id: int, limits: CausalLimits
+):
+    from r0.modules.priors.lib.batch_typed_graph import sample_typed_batch_graph_pass
+    from r0.modules.priors.lib.converted_graph_decoding import converted_request_from_dict
+    from r0.modules.priors.lib.typed_batch_task import TypedBatchGraphRecipe
+
+    admit_function_metadata(fields, limits)
+    if (
+        set(fields) != {"topology", "request"}
+        or fields.get("topology") != "actual-typed-batch-graph"
+    ):
+        raise ValueError("typed batch construction requires its request")
+    if any(type(v) is not int or not 0 <= v < 2**63 for v in (construction_seed, seed, task_id)):
+        raise ValueError("typed batch construction identities must be bounded nonnegative integers")
+    request = converted_request_from_dict(fields["request"], limits=limits)
+    streams = [
+        np.random.default_rng(s)
+        for s in np.random.SeedSequence([construction_seed, seed, task_id]).spawn(4)
+    ]
+    batch = sample_typed_batch_graph_pass(
+        request,
+        named_rng=streams[0],
+        raw_rng=streams[1],
+        calibration_rng=streams[2],
+        fit_rng=streams[3],
+    )
+    return TypedBatchGraphRecipe(batch, seed=seed, task_id=task_id)
