@@ -50,6 +50,8 @@ def raw_parameter_reservation(value: Any, limits: CausalLimits) -> CausalLimits:
             raise ValueError("invalid sampled XGBoost node/parameter pair")
         record = fitted_object(entry[1], SampledXGBoostPlan)
         prior = xgboost_parameter_prior_from_dict(record["prior"], limits=limits)
+        if prior.version != "xgboost-parameter-prior-v1":
+            raise ValueError("independent graph requires independent XGBoost parameter priors")
         replay += _prior_workspace(prior, limits)
     numbers, storage = xgboost_raw_record_cost(pairs)
     return reserve_fit_workspace(limits, numbers, storage, replay)
@@ -114,6 +116,7 @@ def sample_parameterized_xgboost_graph(
         or len(pair) != 2
         or type(pair[0]) is not int
         or type(pair[1]) is not XGBoostParameterPrior
+        or pair[1].version != "xgboost-parameter-prior-v1"
         for pair in priors
     ):
         raise ValueError("invalid XGBoost node/prior pairs")

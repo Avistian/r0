@@ -12,6 +12,7 @@ from r0.modules.priors.lib.generator_snapshot import GeneratorSnapshot, snapshot
 from r0.modules.priors.lib.raw_draw_capture import RawDrawLedger
 from r0.modules.priors.lib.raw_draw_records import RawDrawLimits, RawDrawRecord
 from r0.modules.priors.lib.xgboost_fit_plan import XGBoostFitPlan
+from r0.modules.priors.lib.xgboost_population_plan import PopulationXGBoostPlan
 
 _PINNED = "tabicl-pinned-depth-count-v1"
 _EXTENSION = "r0-capped-exponential-xgboost-v1"
@@ -31,9 +32,12 @@ class XGBoostParameterPrior:
 
     def __post_init__(self) -> None:
         if (
-            self.version != "xgboost-parameter-prior-v1"
+            (self.version, type(self.base))
+            not in (
+                ("xgboost-parameter-prior-v1", XGBoostFitPlan),
+                ("population-xgboost-parameter-prior-v1", PopulationXGBoostPlan),
+            )
             or self.profile not in (_PINNED, _EXTENSION)
-            or type(self.base) is not XGBoostFitPlan
             or type(self.raw_limits) is not RawDrawLimits
             or type(self.depth_cap) is not int
             or not 2 <= self.depth_cap <= 8
@@ -100,9 +104,13 @@ class SampledXGBoostPlan:
 
     def __post_init__(self) -> None:
         if (
-            self.version != "sampled-xgboost-plan-v1"
+            (self.version, type(self.plan))
+            not in (
+                ("sampled-xgboost-plan-v1", XGBoostFitPlan),
+                ("sampled-population-xgboost-plan-v1", PopulationXGBoostPlan),
+            )
             or type(self.prior) is not XGBoostParameterPrior
-            or type(self.plan) is not XGBoostFitPlan
+            or type(self.plan) is not type(self.prior.base)
             or type(self.initial_rng) is not GeneratorSnapshot
             or type(self.final_rng) is not GeneratorSnapshot
             or type(self.raw) is not tuple
@@ -144,4 +152,7 @@ def sample_xgboost_plan(
             snapshot_generator(active, byte_limit=prior.raw_limits.state_bytes),
             capture.freeze(),
             PINNED_SOURCE if prior.profile == _PINNED else _EXTENSION,
+            version="sampled-population-xgboost-plan-v1"
+            if type(prior.base) is PopulationXGBoostPlan
+            else "sampled-xgboost-plan-v1",
         )
