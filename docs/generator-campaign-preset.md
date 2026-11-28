@@ -63,6 +63,25 @@ these failures and rejection/replacement policy are resolved, do not treat the
 100M proposal quota as a promise of 100M successfully committed datasets. The
 candidate should be used for bounded pilots and further development.
 
+A same-ID budget probe subsequently isolated the rejection controls without
+changing the candidate plan or removing any family:
+
+| Failing task ID | Budget counterfactual and result |
+| --- | --- |
+| 182 (`em`) | Increasing only workspace from 256 MiB to 1 GiB passes; increasing only parameter allowance does not. Admission estimates 314,654,936 working bytes. |
+| 200 (`mlp`, binary) | Increasing only parameter allowance from 1M to 4M passes; increasing only workspace does not. Parameter allowance also bounds retained raw-record space. |
+| 212 (`prod`) | Both increases are needed: admission estimates 1,620,352 parameters and 329,447,184 working bytes. With both increases the task passes. |
+| 231 (`tree`) | Admission estimates 3,577,368 parameters and 749,906,496 working bytes. Both increases clear this initial gate, but the remaining raw-record allowance is still insufficient. |
+| 203 (`mlp`, multiclass) | Neither increase, separately or together, resolves uncertified output moments. This is a separate mathematical certification limitation. |
+
+Each probe also replayed the companion task in its cell successfully. These are
+conservative admission estimates, not measured peak RSS. The results do not
+justify globally raising limits or establish coverage over other seeds. They
+identify the budget axes needed for an explicit future resource profile; the
+candidate defaults and existing output identities remain unchanged. Ignored
+`docs/evidence/issue-30-campaign-admission/` retains the joint-budget probe and
+independent one-control-at-a-time probes, including all failures.
+
 The subsequent archive pilot retained 254 tasks in 127 passing cells, totaling
 22,400 rows and 75,919,605 archive bytes. Five cells still failed. No exact
 observed-content repeats occurred within the two-task passing cells; cross-cell
