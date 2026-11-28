@@ -47,6 +47,12 @@ now include bounded 100-class cases for all four representations; the larger typ
 cases rejected under the tested cap remain explicitly unqualified. See the
 [resource report](issue-28-network-resource-measurements.md).
 
+The [I2 function audit](issue-28-i2-function-audit.md) maps all 30 required
+function records to plans, realizations and numerical evidence. The
+[I2 matrix audit](issue-28-i2-matrix-audit.md) maps all 18 matrix records, preserving
+the distinction between the joint Gaussian-mixture kernel path and the separately
+available random-covariance construction. Neither audit claims whole-prior fidelity.
+
 ## Observations and network structure
 
 The [root option audit](issue-28-root-option-audit.md) reconciles 23 P1/P2/I2
