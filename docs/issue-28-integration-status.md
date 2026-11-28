@@ -46,7 +46,7 @@ The user moved all UI/explorer obligations from #28/#29/#30 to #126. Generator
 completion now prioritizes headless create/save/reload/replay; older UI completion
 clauses below are historical. Recent changes add a direct `r0 generate` command,
 structural topology composition and retained typed intervention policies. The
-GP policy reference helper is a foundation, not a completed sampled GP policy.
+[Sampled GP policies](issue-28-gp-sampled-policies.md) await full verification.
 The earlier `bdceb5a` checkpoint passed 3,778 tests and is retained in the
 [typed/convolution checkpoint](issue-28-typed-convolution-checkpoint.md).
 

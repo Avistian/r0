@@ -16,6 +16,12 @@ def gp_inspection(
     component: int | None,
     limits: CausalLimits | None,
 ) -> dict[str, Any] | None:
+    if raw.get("version") == "sampled-gp-root-policy-v1":
+        from r0.modules.priors.lib.gp_policy_inspection import gp_policy_steps
+
+        if component is not None:
+            raise ValueError("sampled GP policy has no composite component")
+        return gp_policy_steps(task, indices, add, limits=limits)
     if raw.get("version") == "gp-root-intervention-v1":
         from r0.modules.priors.lib.gp_root_intervention_inspection import gp_intervention_steps
 

@@ -248,6 +248,12 @@ def _run(
                             if request.observation is not None
                             else task
                         )
+                        if record["recipe"].get("version") == "sampled-gp-root-policy-v1":
+                            from r0.modules.priors import validate_gp_policy_task
+
+                            validate_gp_policy_task(
+                                source_task, limits=request.causal_limits or CausalLimits()
+                            )
                         if record["recipe"].get("version") == "class-frequency-task-r0-v1":
                             from r0.modules.priors import validate_class_frequency_task
 

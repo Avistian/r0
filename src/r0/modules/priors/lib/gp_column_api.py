@@ -45,6 +45,12 @@ from .gp_environment_reference import (
 from .gp_link_pairs import compare_gp_link_pair as compare_gp_link_pair
 from .gp_link_pairs import generate_gp_link_pair as generate_gp_link_pair
 from .gp_link_pairs import validate_gp_link_controls as validate_gp_link_controls
+from .gp_policy_decoding import gp_policy_from_dict as gp_policy_from_dict
+from .gp_policy_inspection import validate_gp_policy_task as validate_gp_policy_task
+from .gp_policy_pairs import compare_gp_policy_pair as compare_gp_policy_pair
+from .gp_policy_pairs import generate_gp_policy_pair as generate_gp_policy_pair
+from .gp_policy_records import SampledGPRootPolicy as SampledGPRootPolicy
+from .gp_policy_sampling import sample_gp_intervention_policy as sample_gp_intervention_policy
 from .gp_population_metadata_cost import (
     gp_column_population_metadata_cost as gp_column_population_metadata_cost,
 )

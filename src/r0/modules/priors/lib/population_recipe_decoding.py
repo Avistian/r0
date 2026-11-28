@@ -23,6 +23,10 @@ def population_recipe_from_dict(fields: dict[str, Any], *, limits: CausalLimits)
         from r0.modules.priors.lib.batch_graph_task import batch_graph_recipe_from_dict
 
         return batch_graph_recipe_from_dict(fields, limits=limits)
+    if version == "sampled-gp-root-policy-v1":
+        from r0.modules.priors.lib.gp_policy_decoding import gp_policy_from_dict
+
+        return gp_policy_from_dict(fields, limits=limits)
     if version == "gp-root-intervention-v1":
         from r0.modules.priors.lib.gp_root_intervention_decoding import (
             gp_root_intervention_from_dict,

@@ -119,5 +119,5 @@ class InterventionPolicyLocation:
                 self.node, self.variable, values[0] if values else None, category
             )
         if isinstance(node, NativeCausalNode):
-            return HardIntervention(self.node, (0,) if values else (), values, category, "state")
+            return HardIntervention(self.node, tuple(range(len(values))), values, category, "state")
         return HardIntervention(self.node, self.channels, values, location=self.location)

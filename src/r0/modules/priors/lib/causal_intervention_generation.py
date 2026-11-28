@@ -233,6 +233,10 @@ def compare_causal_pair(
         from r0.modules.priors.lib.population_graph_comparison import compare_population_graph_pair
 
         return compare_population_graph_pair(before, after, limits=limits)
+    if a["recipe"].get("version") == "sampled-gp-root-policy-v1":
+        from r0.modules.priors.lib.gp_policy_pairs import compare_gp_policy_pair
+
+        return compare_gp_policy_pair(before, after, limits=limits)
     if a["recipe"].get("version") == "gp-root-intervention-v1":
         from r0.modules.priors.lib.gp_root_intervention_pairs import compare_gp_root_pair
 

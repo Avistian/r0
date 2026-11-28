@@ -21,6 +21,7 @@ from r0.modules.priors import (
     GPRootDAGRecipe,
     LinearRecipe,
     Recipe,
+    SampledGPRootPolicy,
     TrainingTask,
     generate_task,
     preflight_calibrated_generation,
@@ -133,6 +134,17 @@ class RunRequest:
             and self.device != "cpu"
         ):
             raise ValueError("GP calibrated runs require CPU replay")
+        if isinstance(self.recipe, SampledGPRootPolicy):
+            if self.device != "cpu":
+                raise ValueError("sampled GP policy requires CPU replay")
+            validate_gp_root_run_identity(
+                asdict(self.recipe.source),
+                seed=self.seed,
+                start=self.start,
+                count=self.count,
+                sampling=self.sampling,
+                construction=self.construction,
+            )
         if isinstance(self.recipe, (GPRootDAGRecipe, GPRootCalibration, GPRootCalibrationQuery)):
             validate_gp_root_run_identity(
                 asdict(self.recipe),
@@ -323,6 +335,17 @@ def request_from_dict(data: dict[str, Any]) -> RunRequest:
         if "recipe" not in fields and construction is not None
         else fields.pop("recipe", None),
     )
+    if type(raw_recipe) is dict and raw_recipe.get("version") == "sampled-gp-root-policy-v1":
+        if fields.get("device", "cpu") != "cpu":
+            raise ValueError("sampled GP policy requires CPU replay")
+        validate_gp_root_run_identity(
+            raw_recipe["source"],
+            seed=fields.get("seed"),
+            start=fields.get("start", 0),
+            count=fields.get("count"),
+            sampling=fields.get("sampling"),
+            construction=construction,
+        )
     if type(raw_recipe) is dict and raw_recipe.get("version") in (
         "gp-root-dag-v1",
         "gp-root-calibration-v1",
