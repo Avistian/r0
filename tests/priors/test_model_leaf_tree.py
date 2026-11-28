@@ -113,3 +113,29 @@ def test_vector_model_leaves_use_terminal_record_order() -> None:
         states.append(value)
     np.testing.assert_allclose(states[-1], [[9.0, -2.0, 0.0], [21.0, -1.5, 0.0], [36.0, -1.0, 0.0]])
     assert p.recipe_from_dict(asdict(authored)) == authored
+
+
+@pytest.mark.parametrize("classes", [2, 5])
+def test_classification_leaf_models_keep_outer_target_controls(classes: int) -> None:
+    from r0.modules.episodes import TaskType
+
+    task_type: TaskType = "binary" if classes == 2 else "multiclass"
+    outputs = 1 if classes == 2 else classes
+    task = p.LinearRecipe(
+        rows=16,
+        context_rows=8,
+        features=2,
+        signal_features=2,
+        active_features=2,
+        task_type=task_type,
+        classes=classes,
+        separation=0.4,
+        class_offsets=tuple(-float(i) for i in range(outputs)),
+    )
+    model = p.NetworkAffine(tuple((float(i + 1), -1.0) for i in range(outputs)), (0.0,) * outputs)
+    result = p.model_leaf_tree_recipe(task, ((1.0, -2.0),), tree(), (model, model))
+    assert result.task == task
+    generated = p.generate_task(result, seed=17, task_id=9)
+    expected = generated.inputs.numpy() @ np.asarray(model.matrix).T
+    np.testing.assert_allclose(generated.scores.numpy(), expected, rtol=0, atol=1e-12)
+    assert bool(torch.all((generated.targets >= 0) & (generated.targets < classes)))

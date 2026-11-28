@@ -76,7 +76,7 @@ def model_leaf_tree_recipe(
             for i, n in enumerate(tree.nodes)
         )
     )
-    base_task = replace(task, task_type="regression", classes=0, class_offsets=())
+    base_task = replace(task, task_type="regression", classes=0, class_offsets=(), separation=1.0)
     base = oblique_tree_recipe(
         base_task,
         projection,
