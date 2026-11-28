@@ -1,5 +1,14 @@
 """Public frozen numerical and typed categorical pipeline constructions."""
 
+from r0.modules.priors.lib.batch_categorical_decoding import (
+    batch_categorical_fit_from_dict as batch_categorical_fit_from_dict,
+)
+from r0.modules.priors.lib.batch_categorical_fit import (
+    BatchCategoricalFit as BatchCategoricalFit,
+)
+from r0.modules.priors.lib.batch_categorical_fit import (
+    fit_batch_categorical_converter as fit_batch_categorical_converter,
+)
 from r0.modules.priors.lib.batch_graph_pass import (
     BatchGraphPass as BatchGraphPass,
 )
@@ -29,7 +38,13 @@ from r0.modules.priors.lib.batch_pipeline_fit import (
 )
 from r0.modules.priors.lib.categorical_converter import CategoricalConverter as CategoricalConverter
 from r0.modules.priors.lib.categorical_converter_plans import (
+    CategoricalConverterPlan as CategoricalConverterPlan,
+)
+from r0.modules.priors.lib.categorical_converter_plans import (
     CategoricalConverterPrior as CategoricalConverterPrior,
+)
+from r0.modules.priors.lib.categorical_converter_plans import (
+    sample_categorical_converter as sample_categorical_converter,
 )
 from r0.modules.priors.lib.converted_causal_records import (
     ConvertedCausalNode as ConvertedCausalNode,
@@ -83,6 +98,11 @@ from r0.modules.priors.lib.sampled_pipeline_geometry import (
 )
 
 __all__ = [
+    "CategoricalConverterPlan",
+    "sample_categorical_converter",
+    "BatchCategoricalFit",
+    "fit_batch_categorical_converter",
+    "batch_categorical_fit_from_dict",
     "BatchGraphRecipe",
     "batch_graph_recipe_from_dict",
     "validate_batch_graph_task",

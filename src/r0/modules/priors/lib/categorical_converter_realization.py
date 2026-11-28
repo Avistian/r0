@@ -53,14 +53,17 @@ def fit_categorical_converter(
     streams: dict[str, np.random.Generator],
     capture: RawDrawLedger,
     limits: CausalLimits,
+    population: str = "independent",
 ) -> CategoricalConverterRealization:
+    if population not in ("independent", "actual-batch"):
+        raise ValueError("unsupported categorical fit population lifecycle")
     plan.validate(decisions)
     if (
         type(values) is not np.ndarray
         or values.shape != (plan.calibration_rows, plan.width)
         or values.dtype.kind != "f"
     ):
-        raise ValueError("converter fit requires its declared independent population matrix")
+        raise ValueError("converter fit requires its declared population matrix")
     function_record_cost((plan, values.shape), limits)
     work = 128 * plan.calibration_rows * len(plan.vocabulary) * (plan.width + 8)
     if work > limits.working_bytes:
@@ -153,4 +156,9 @@ def fit_categorical_converter(
         function,
         raw_start,
         len(capture.freeze()),
+        version=(
+            "actual-batch-category-converter-realization-v1"
+            if population == "actual-batch"
+            else "independent-category-converter-realization-v1"
+        ),
     )
