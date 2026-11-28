@@ -24,8 +24,15 @@ probability vector replaces that state implicitly.
 | `softmax_int` | Frozen standardized logits, bias and explicit uniform | Category index broadcast over input width |
 
 Nearest ties use the first prototype. Softmax bias weights change logits; they do
-not guarantee marginal category frequencies. Nonfinite distances, logits or states
-reject without replacing values or retrying a different family. The original-input
+not guarantee marginal category frequencies. Nonfinite distances or states
+reject without retrying a different family. Legacy `categorical-converter-v1` also
+rejects nonfinite logits. For source-compatible replacement, set an authored
+softmax converter version to `categorical-converter-source-logits-v1`, or a sampled
+`CategoricalConverterPrior` version to
+`independent-category-converter-source-logits-prior-v1`. That policy standardizes
+first, applies factor/bias, and replaces nonfinite logits with zero before softmax.
+It preserves finite-input validation and does not change neighbor modes. Saved
+records bind the policy and headless traces name source-policy converters. The original-input
 modes preserve their input moment limitations even though category captures are
 bounded. Prototype, embedding and index states have finite support before subsequent
 structural innovation. All normalization still requires certified finite moments.
@@ -68,8 +75,8 @@ bounds, not measured process-memory guarantees.
 The seven representation modes, input-width choices, p-distance bounds, softmax factor,
 positive bias weights and transformed RandomPoints embeddings follow the pinned
 [TabICL converter implementation](https://github.com/soda-inria/tabicl/blob/9530bd65a7b806f6ad4f9f4335af745577e9d3cc/src/tabicl/prior/graph_lib/_converter.py).
-Independent calibration, immutable archives and explicit nonfinite rejection are r0
-adaptations. Explicit vocabularies are caller specifications; no paper cardinality
+Independent calibration, immutable archives and the default nonfinite rejection are
+r0 adaptations; source logit replacement is separately selectable. Explicit vocabularies are caller specifications; no paper cardinality
 law is claimed. Optional non-Gaussian innovations remain separately labeled r0
 extensions in their pipeline prior.
 

@@ -54,9 +54,9 @@ the distinction between the joint Gaussian-mixture kernel path and the separatel
 available random-covariance construction. Neither audit claims whole-prior fidelity.
 
 The [I2 categorical audit](issue-28-i2-category-audit.md) maps 20 records and
-identifies an open source-fidelity gap: source nonfinite-logit replacement is not
-implemented by the existing strict-rejection converter. Its versioned integration
-remains generator work in #28.
+records source nonfinite-logit replacement as an explicit versioned option beside
+legacy rejection, with authored/sample replay and headless trace checks. Frozen
+calibration remains an adaptation; whole-prior coverage is not implied.
 
 ## Observations and network structure
 

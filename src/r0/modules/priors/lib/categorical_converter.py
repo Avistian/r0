@@ -49,7 +49,8 @@ class CategoricalConverter:
 
     def __post_init__(self) -> None:
         if (
-            self.version != "categorical-converter-v1"
+            self.version
+            not in ("categorical-converter-v1", "categorical-converter-source-logits-v1")
             or type(self.name) is not str
             or not self.name
             or type(self.start) is not int
@@ -64,6 +65,8 @@ class CategoricalConverter:
             raise ValueError(
                 "categorical converter requires its version, name, span, mode and vocabulary"
             )
+        if self.version == "categorical-converter-source-logits-v1" and not self.stochastic:
+            raise ValueError("source logit replacement requires a softmax converter")
         if matrix_shape(self.representatives) != (len(self.vocabulary), self.width):
             raise ValueError("converter representatives must match category count and span width")
         if any(
@@ -101,6 +104,15 @@ class CategoricalConverter:
             raise ValueError("post function applies only to transformed-center representation")
 
     @property
+    def logit_policy(self) -> str:
+        """The version selects behavior without changing legacy serialized fields."""
+        return (
+            "source-zero-nonfinite"
+            if self.version == "categorical-converter-source-logits-v1"
+            else "reject-nonfinite"
+        )
+
+    @property
     def width(self) -> int:
         return self.stop - self.start
 
@@ -123,13 +135,20 @@ class CategoricalConverter:
                 or not torch.all((uniforms >= 0) & (uniforms < 1))
             ):
                 raise ValueError("softmax converter requires one injected uniform in [0,1) per row")
-            scores = (
-                self.factor
-                * (values - values.new_tensor(self.mean))
-                / values.new_tensor(self.scale)
-            )
+            if self.logit_policy == "source-zero-nonfinite":
+                # Source order matters near overflow: standardize, then multiply.
+                scores = (values - values.new_tensor(self.mean)) / values.new_tensor(self.scale)
+                scores = self.factor * scores
+            else:
+                scores = (
+                    self.factor
+                    * (values - values.new_tensor(self.mean))
+                    / values.new_tensor(self.scale)
+                )
             scores = scores + values.new_tensor(self.bias)
-            if not torch.isfinite(scores).all():
+            if self.logit_policy == "source-zero-nonfinite":
+                scores = torch.where(torch.isfinite(scores), scores, torch.zeros_like(scores))
+            elif not torch.isfinite(scores).all():
                 raise ValueError("nonfinite converter logits; no replacement or retry")
             probabilities = torch.softmax(scores, dim=1)
             # The last bucket absorbs floating-point CDF roundoff only.

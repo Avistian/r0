@@ -32,7 +32,11 @@ class CategoricalConverterPrior:
 
     def __post_init__(self) -> None:
         if (
-            self.version != "independent-category-converter-prior-v1"
+            self.version
+            not in (
+                "independent-category-converter-prior-v1",
+                "independent-category-converter-source-logits-prior-v1",
+            )
             or type(self.modes) is not tuple
             or not self.modes
             or any(m not in CONVERTER_MODES for m in self.modes)
@@ -46,6 +50,17 @@ class CategoricalConverterPrior:
             raise ValueError(
                 "category converter prior requires frozen catalogs and supported weight policy"
             )
+
+    def converter_version(self, mode: str) -> str:
+        """Bind the source policy to softmax records; neighbor equations are unchanged."""
+        if mode not in self.modes:
+            raise ValueError("converter mode must belong to its prior")
+        return (
+            "categorical-converter-source-logits-v1"
+            if mode.startswith("softmax_")
+            and self.version == "independent-category-converter-source-logits-prior-v1"
+            else "categorical-converter-v1"
+        )
 
     def request(self) -> CategoricalParameter:
         return CategoricalParameter("cat_mode", self.modes)

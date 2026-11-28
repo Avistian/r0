@@ -86,4 +86,16 @@ def converted_steps(
         "component": None,
         "component_count": 0,
         "target_origin": "native-variable-v1",
+        **(
+            {"converter_logit_policies": policies}
+            if (
+                policies := {
+                    f"{i}:{converter.name}": converter.logit_policy
+                    for i, node in enumerate(recipe.nodes)
+                    for converter in node.converters
+                    if converter.version == "categorical-converter-source-logits-v1"
+                }
+            )
+            else {}
+        ),
     }

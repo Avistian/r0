@@ -81,8 +81,9 @@ hypercube, volume-ball, Gaussian or covariance bases; do not substitute Gaussian
 mixture points for the actual RandomPoints selector. The finite embedding population
 has category-count rows; all fit/raw provenance is retained. Unsupported combinations
 fail explicitly without retry or a replacement family. Probabilities use frozen
-statistics; source nonfinite replacement is intentionally rejected under accepted
-r0 failure semantics. Emitted uniforms remain separately recorded.
+statistics; the original v1 policy intentionally rejects nonfinite logits under r0 failure
+semantics. The later [categorical audit](issue-28-i2-category-audit.md) adds an explicit
+source replacement version without changing v1 archives. Emitted uniforms remain separately recorded.
 
 Source behavior checked against pinned commit9530bd65a7b806f6ad4f9f4335af745577e9d3cc:
 [_converter.py](https://github.com/soda-inria/tabicl/blob/9530bd65a7b806f6ad4f9f4335af745577e9d3cc/src/tabicl/prior/graph_lib/_converter.py),

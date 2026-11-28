@@ -1,8 +1,9 @@
 # I2 categorical converter audit
 
-All 20 required `I2.category` records are mapped below. Nineteen have numerical
-components or configurable catalogs; **I2.category.20 remains a source-fidelity
-gap**. This is not a claim that the complete paper prior is reproduced.
+All 20 required `I2.category` records are mapped below to numerical components
+or configurable catalogs. The source-compatible nonfinite-logit option is now
+explicitly versioned alongside legacy rejection. This is not a claim that the
+complete paper prior is reproduced; latest-head full-suite acceptance is pending.
 
 The checked source is the pinned [TabICL converter implementation](https://github.com/soda-inria/tabicl/blob/9530bd65a7b806f6ad4f9f4335af745577e9d3cc/src/tabicl/prior/graph_lib/_converter.py).
 Public construction uses `CategoricalConverter`, `CategoricalConverterPrior`,
@@ -30,7 +31,7 @@ under `src/r0/modules/priors/lib/`.
 | I2.category.17 | Broadcast index representation | Width-preserving numeric state is distinct from typed category capture. |
 | I2.category.18 | Standardized stochastic softmax | Frozen mean/scale, sampled positive factor and an explicit uniform per emitted row. Frozen calibration and inverse-CDF sampling are adaptations. |
 | I2.category.19 | Log-positive-weight class bias | Fitting uses `log(weight + 1e-4)` and retained weight realization. This does not guarantee marginal class frequencies. |
-| I2.category.20 | **Missing source replacement option** | Pinned source replaces nonfinite logits with zero before softmax. Current converter rejects nonfinite logits; the two behaviors are not equivalent. |
+| I2.category.20 | Explicit source nonfinite-logit replacement | `categorical-converter-source-logits-v1` standardizes first, applies factor/bias, then replaces nonfinite logits with zero. Legacy v1 still rejects. |
 
 ## Evidence and boundaries
 
@@ -38,8 +39,10 @@ under `src/r0/modules/priors/lib/`.
 nearest-distance or softmax/CDF equations. It checks descendant representations,
 actual graph generation, typed archive save/reload, changed episode splits,
 original-prefix stability, tampered representatives, four-stream rollback and
-ancestral replay. Its overflow case explicitly proves rejection, not source
-replacement. A separate moment counterexample prevents bounded category captures
+ancestral replay. Its legacy overflow case explicitly proves rejection.
+`test_converter_source_logits.py` separately checks source replacement, operation
+order near overflow, fixed-uniform categories, all three descendant representations,
+saved typed tasks and traces, sampled-policy replay and policy tampering. A separate moment counterexample prevents bounded category captures
 from falsely certifying an unchanged heavy-tailed descendant state.
 
 The focused audit also runs `test_converter_trace_contract.py`,
@@ -54,19 +57,31 @@ prototype rows, transformed-center functions, standardization, embeddings and
 weights. Existing singleton-mode tests cover each family; they do not establish
 statistical frequencies for every multi-mode catalog or the full source prior.
 
-## Required follow-up for source replacement
+## Explicit source replacement policy
 
-The prior planning document intentionally selected strict rejection as an r0
-adaptation. Under the complete source-option scope, that existing adaptation must
-not be counted as implementing the source replacement option. Keep rejection
-available and preserve old archive identities, while adding an explicitly named,
-versioned source-compatible policy. Propagate that choice through authored and
-sampled converters, retained plans, decoding/replay, generation and headless traces.
+The earlier planning document selected strict rejection as an r0 adaptation. That
+adaptation did not implement source replacement. The new option preserves legacy
+rejection and old serialized fields while assigning distinct versions to source
+behavior:
 
-Acceptance needs literal finite-input overflow cases with positive infinity,
-negative infinity and NaN logits; verify zero replacement before softmax, category
-selection from fixed uniforms and unchanged ordinary finite behavior. Invalid
-nonfinite inputs and descendant states must retain their separately declared
-semantics. Saved output must identify the chosen policy rather than silently
-changing v1 behavior. Frozen independent calibration remains a separate adaptation;
-adding logit replacement alone would not reproduce upstream batch fitting.
+- Authored softmax converter: `version="categorical-converter-source-logits-v1"`.
+- Sampled converter prior:
+  `version="independent-category-converter-source-logits-prior-v1"`.
+
+The prior binds this behavior to all selected softmax modes. Neighbor modes retain
+their original equations and converter version. An authored neighbor converter
+rejects the softmax-only source version. Complete sampled replay binds the request,
+plans and realized converter policy; changing only the saved policy rejects.
+
+Source mode standardizes before applying the factor, preserving the source
+arithmetic order even near overflow. Nonfinite resulting logits become zero before
+softmax. Finite input validation, invalid uniforms and nonfinite descendant-state
+rejection remain separate contracts. Trace headers name each source converter's
+policy and score nodes contain the effective logits used for probabilities.
+Old strict traces retain their previous structure.
+
+The focused evidence is under `docs/evidence/issue-28-source-logits/`, including a
+before/after full legacy sampled-graph/task/trace digest. The new option does not
+claim upstream batch fitting: independent frozen calibration and explicit
+inverse-CDF emission remain named adaptations. Source replacement can retain a task
+that strict rejection would reject; its identity therefore includes the policy.
