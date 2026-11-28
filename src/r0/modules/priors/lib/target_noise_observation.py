@@ -13,6 +13,8 @@ from r0.modules.priors.lib.target_noise import (
     draw_target_noise,
     target_noise_from_dict,
 )
+from r0.modules.priors.lib.target_transform import target_transform_from_dict
+from r0.modules.priors.lib.target_transform_observation import transform_observed_targets
 
 if TYPE_CHECKING:
     from r0.modules.priors.lib.training_task import TrainingTask
@@ -71,7 +73,7 @@ def validate_target_observation(
 ) -> None:
     truth = task.observation_truth
     assert truth is not None
-    if "target_noise" not in record:
+    if "target_noise" not in record and "target_transform" not in record:
         if (
             truth.source_targets is not None
             or truth.source_probabilities is not None
@@ -79,39 +81,62 @@ def validate_target_observation(
         ):
             raise ValueError("unexpected target observation truth or origin")
         return
-    raw = record["target_noise"]
-    if type(raw) is not dict:
-        raise ValueError("target observation receipt must be an object")
-    raw = cast(dict[str, Any], raw)
-    if set(raw) != {
-        "plan",
-        "binding",
-        "initial",
-        "final",
-        "events",
-        "changed",
-        "source_target_origin",
-    }:
-        raise ValueError("target observation receipt fields differ")
-    if truth.source_targets is None or raw.get("source_target_origin") not in (
-        "adapter-v1",
-        "native-variable-v1",
-    ):
-        raise ValueError("target observation requires original targets and origin")
-    expected, probabilities, expected_record = observe_targets(
-        target_noise_from_dict(raw["plan"]),
-        truth.source_targets,
-        truth.source_probabilities,
-        classes=len(task.classes),
-        seed=record["seed"],
-        source=source,
-        limits=CausalLimits(**record["limits"]),
-        source_origin=raw["source_target_origin"],
-        feature_width=task.inputs.shape[1],
-    )
+    if truth.source_targets is None:
+        raise ValueError("target observation requires original targets")
+    expected, probabilities = truth.source_targets, truth.source_probabilities
+    limits = CausalLimits(**record["limits"])
+    if "target_transform" in record:
+        transform = record["target_transform"]
+        if type(transform) is not dict or set(cast(dict[str, Any], transform)) != {
+            "plan",
+            "binding",
+            "source_target_origin",
+        }:
+            raise ValueError("target transform receipt fields differ")
+        transform = cast(dict[str, Any], transform)
+        expected, transformed_record = transform_observed_targets(
+            target_transform_from_dict(transform["plan"]),
+            expected,
+            task_type=task.task_type,
+            limits=limits,
+            source_origin=transform["source_target_origin"],
+            feature_width=task.inputs.shape[1],
+        )
+        if encode(transform) != encode(transformed_record):
+            raise ValueError("target transform receipt differs from replay")
+    if "target_noise" in record:
+        raw = record["target_noise"]
+        if type(raw) is not dict or set(cast(dict[str, Any], raw)) != {
+            "plan",
+            "binding",
+            "initial",
+            "final",
+            "events",
+            "changed",
+            "source_target_origin",
+        }:
+            raise ValueError("target observation receipt fields differ")
+        raw = cast(dict[str, Any], raw)
+        if (
+            "target_transform" in record
+            and raw["source_target_origin"] != record["target_transform"]["source_target_origin"]
+        ):
+            raise ValueError("target observation source origins differ")
+        expected, probabilities, expected_record = observe_targets(
+            target_noise_from_dict(raw["plan"]),
+            expected,
+            probabilities,
+            classes=len(task.classes),
+            seed=record["seed"],
+            source=source,
+            limits=limits,
+            source_origin=raw["source_target_origin"],
+            feature_width=task.inputs.shape[1],
+        )
+        if encode(raw) != encode(expected_record):
+            raise ValueError("target observation receipt differs from replay")
     if (
         task.target_origin != "observed-target-v1"
-        or encode(raw) != encode(expected_record)
         or expected.shape != task.targets.shape
         or expected.dtype != task.targets.dtype
         or not torch.equal(task.targets, expected)

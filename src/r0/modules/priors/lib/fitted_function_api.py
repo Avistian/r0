@@ -148,6 +148,11 @@ from r0.modules.priors.lib.target_noise import (
     draw_target_noise,
     target_noise_from_dict,
 )
+from r0.modules.priors.lib.target_transform import (
+    TargetTransformPlan,
+    apply_target_transform,
+    target_transform_from_dict,
+)
 from r0.modules.priors.lib.tree_extension_decoding import (
     sampled_tree_extension_from_dict,
     tree_extension_request_from_dict,
@@ -331,3 +336,5 @@ __all__ += [
 ]
 
 __all__ += ["DirectForestRecipe", "RealizedDirectForestRecipe"]
+
+__all__ += ["TargetTransformPlan", "apply_target_transform", "target_transform_from_dict"]

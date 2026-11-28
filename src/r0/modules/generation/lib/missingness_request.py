@@ -14,6 +14,7 @@ from r0.modules.priors import (
     MissingnessPlan,
     QuantileColumnSpec,
     TargetNoisePlan,
+    TargetTransformPlan,
     TrainingTask,
     column_encodings_from_dict,
     measurement_stages_from_dict,
@@ -23,6 +24,7 @@ from r0.modules.priors import (
     quantile_specs_from_dict,
     restore_observation_source,
     target_noise_from_dict,
+    target_transform_from_dict,
 )
 
 
@@ -36,8 +38,14 @@ class ObservationRequest:
     encodings: tuple[ColumnEncoding, ...] = ()
     quantiles: tuple[QuantileColumnSpec, ...] = ()
     target_noise: TargetNoisePlan | None = None
+    target_transform: TargetTransformPlan | None = None
 
     def __post_init__(self) -> None:
+        if (
+            self.target_transform is not None
+            and type(self.target_transform) is not TargetTransformPlan
+        ):
+            raise ValueError("target transform requires its explicit plan")
         if self.target_noise is not None and type(self.target_noise) is not TargetNoisePlan:
             raise ValueError("target noise requires its explicit plan")
         if (
@@ -88,6 +96,7 @@ class ObservationRequest:
             encodings=self.encodings,
             quantiles=self.quantiles,
             target_noise=self.target_noise,
+            target_transform=self.target_transform,
             latent=torch.tensor(self.latent, dtype=torch.float64) if self.latent else None,
             latent_provenance=self.latent_provenance,
             limits=limits,
@@ -99,7 +108,9 @@ class ObservationRequest:
             return False
         actual = cast(dict[str, Any], actual)
         expected = {
-            "version": "r0-missing-observation-v5"
+            "version": "r0-missing-observation-v6"
+            if self.target_transform is not None
+            else "r0-missing-observation-v5"
             if self.target_noise is not None
             else "r0-missing-observation-v4"
             if self.quantiles
@@ -115,6 +126,14 @@ class ObservationRequest:
             if self.plan.mode == "mnar-target"
             else self.latent_provenance,
         }
+        transform = actual.get("target_transform")
+        if self.target_transform is None:
+            if transform is not None:
+                return False
+        elif type(transform) is not dict or json.dumps(
+            cast(dict[str, Any], transform).get("plan"), sort_keys=True
+        ) != json.dumps(asdict(self.target_transform), sort_keys=True):
+            return False
         target = actual.get("target_noise")
         if self.target_noise is None:
             if target is not None:
@@ -169,6 +188,8 @@ class ObservationRequest:
 
 def observation_request_from_dict(data: dict[str, Any]) -> ObservationRequest:
     fields: dict[str, Any] = dict(data)
+    if fields.get("target_transform") is not None:
+        fields["target_transform"] = target_transform_from_dict(fields["target_transform"])
     if fields.get("target_noise") is not None:
         fields["target_noise"] = target_noise_from_dict(fields["target_noise"])
     if "quantiles" in fields:

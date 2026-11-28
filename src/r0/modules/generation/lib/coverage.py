@@ -161,6 +161,8 @@ class CoveragePlan:
             observation = stratum["request"].get("observation")
             if observation is not None and not observation.get("quantiles"):
                 observation.pop("quantiles", None)
+            if observation is not None and observation.get("target_transform") is None:
+                observation.pop("target_transform", None)
             if observation is not None and observation.get("target_noise") is None:
                 observation.pop("target_noise", None)
             if observation is not None and observation["plan"].get("censoring") is None:
