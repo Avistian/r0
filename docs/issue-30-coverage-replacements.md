@@ -19,7 +19,10 @@ root = Path("campaign")
 original_out = root / "round-000"
 seal = g.seal_coverage(plan, original_out)
 replacement = g.replacement_coverage(
-    plan, original_out, max_proposals=1000, shard_size=32,
+    plan,
+    original_out,
+    max_proposals=1000,
+    shard_size=32,
 )
 if replacement is not None:
     # Execute only the desired bounded window, into a distinct sibling directory.

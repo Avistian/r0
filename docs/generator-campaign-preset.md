@@ -206,7 +206,9 @@ limit and does not silently bypass it.
 ```python
 plan = g.generator_campaign(
     version="generator-campaign-candidate-v2",
-    total=280, minimum_per_stratum=2, shard_size=2,
+    total=280,
+    minimum_per_stratum=2,
+    shard_size=2,
     causal_limits=p.CausalLimits(parameters=8_000_000, working_bytes=1024**3),
 )
 ```

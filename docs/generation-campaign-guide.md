@@ -2,15 +2,17 @@
 
 Use [generation-campaign.ipynb](../notebooks/generation-campaign.ipynb) for headless
 CPU generation. The notebook pins generator source to
-`9169565c80eef6d042b0934a364971144a848a34` and installs that checkout's `uv.lock`
+`edb5a261735a297975fef4d12f80e076ae49592b` and installs that checkout's `uv.lock`
 with Python 3.12 in a separate environment. Data cells invoke that environment,
 not the notebook kernel's installed ML packages. Setup downloads dependencies;
 local validation of the notebook does not prove hosted installation works.
 
-The default notebook pilot covers 132 declared cells across analytic, causal,
-network, structural-function, tree and ensemble sources. It uses the explicit
-8M-parameter / 1 GiB construction allowance that passed the local 264-task pilot.
-The four-stratum demonstration remains selectable. Neither is a final production
+The default notebook pilot covers 140 declared cells across analytic, causal,
+network, structural-function, tree, ensemble and standalone TabForest sources.
+It uses the explicit 8M-parameter / 1 GiB construction allowance. A local full
+pilot met all 140 two-task quotas across two rounds: 281 proposals, 280 saved
+tasks and one retained rejection. The older 132-cell candidate and four-stratum
+demonstration remain selectable. None is a final production
 coverage preset: the full #28–#30 portfolio remains in progress. Existing explorer
 work remains separate in #126. See the [pilot results](generator-campaign-preset.md)
 for measured scope and remaining omissions.
@@ -20,17 +22,19 @@ for measured scope and remaining omissions.
 1. Open the notebook in Colab and run its pinned setup in a fresh runtime.
 2. Mount Drive and choose a named campaign directory under `MyDrive`. Keep that
    exact path after reconnecting. `/content` outside the mounted Drive is temporary.
-3. Run the plan cell. It freezes 264 requested attempts across 132 cells, with
+3. Run the plan cell. It freezes 280 requested attempts across 140 cells, with
    two attempts per cell and two tasks per shard. Inspect group × shape and
    family × missingness allocations before generation. Use a new directory
    when changing the pilot selector or resource profile.
 4. Run the bounded generation cell. Each shard uses its own time/byte guard. The
-   default invocation admits at most four shards, uses one worker and stops on a
-   process error. A zero process return code is not proof every task succeeded:
+   default invocation admits at most four shards and uses one worker. Recorded
+   terminal rejections do not stop the window; timeouts, pending work and other
+   process errors do. A zero process return code is not proof every task succeeded:
    inspect the outcome counts and retained failure records.
    The first window commits only eight tasks; advance the explicit window to
-   cover the remaining 128 shards. Broad-pilot shard guards are 120 seconds and
-   256 MiB of archives each, not campaign-wide limits.
+   cover the remaining 136 shards. Broad-pilot shard guards are 120 seconds and
+   mostly 256 MiB of archives each (2 GiB for source-batch TabForest), not
+   campaign-wide limits.
 5. Run verification/reload. Check committed, failed and pending counts; verify a
    saved archive and inspect its context/query partition.
 6. Rerun generation with the same settings. Completed shards should report zero
@@ -91,7 +95,8 @@ Repeated deterministic failure is not solved by repeatedly retrying the same dra
 | `groups/.../start-*.json` | IDs admitted for an attempt, not proof they ran. |
 | `groups/.../failures-*.jsonl` | Recorded generation/validation failures. |
 | `groups/.../data-*.zip` plus matching `.json` | Archive plus completion receipt; both required. |
-| `100m-demonstration-plan.json` | Planning artifact only; no 100M execution. |
+| Sibling `OUTPUTNAME-100m-demonstration-plan.json` | Planning artifact only; no 100M execution. |
+| `coverage-seal.json` | Terminal report/content digest; further writes are refused. |
 
 A campaign report keeps unstarted shards in the requested denominator. Committed,
 unresolved failed and pending IDs partition requested IDs. Failed-then-committed
@@ -184,7 +189,7 @@ Separate campaigns must coordinate global ID ranges themselves.
 
 ## Validation status
 
-The updated five data cells passed locally on the existing Python 3.12.3 CPU
+The earlier five-data-cell notebook passed locally on the existing Python 3.12.3 CPU
 environment: the first four broad-candidate shards committed eight tasks, and
 rerunning the window generated zero additional tasks. The remaining 256 pilot
 tasks were pending in this notebook check; the complete 264-task portfolio pilot
@@ -205,12 +210,63 @@ launched by adding this notebook.
 
 ## Broader candidate portfolio
 
-The notebook now exposes `generation.generator_campaign()` with the qualified
-small-pilot resource profile. Its original default-budget failures remain recorded;
+The notebook exposes both versions of `generation.generator_campaign()` with
+the explicit small-pilot resource profile. Its original default-budget failures remain recorded;
 the expanded profile passed all 132 cells after the network-limit consistency fix.
 Read the [candidate preset and measured limitations](generator-campaign-preset.md).
 Its 100M count still describes proposals rather than guaranteed committed outputs.
-The planning-only cell reserves at least 1,000 attempts per cell and starts after
-the pilot's task-ID range. Do not replace the pinned checkout with an arbitrary
+The planning-only cell reserves at least 1,000 attempts per cell. Its example
+production range starts at 1,000,000,000, separate from pilot/replacement IDs;
+coordinate this reservation with other campaigns before execution. Do not replace the pinned checkout with an arbitrary
 branch and assume its receipts apply. Hosted setup/reset durability and the complete
 production portfolio remain pending qualification.
+
+
+## Finishing quotas with explicit replacement rounds
+
+The default selector is `broad-with-fitted-trees` and the default Drive folder is
+`broad-pilot-v3`. Select `broad-candidate` for the previous 132-cell plan or
+`four-stratum-demo` for the small demonstration. Existing output directories
+must keep their exact original plan; the notebook refuses conflicting changes.
+For a persisted replacement plan, use `saved-plan` instead of rebuilding a pilot.
+
+After all original shards have outcomes, inspect the failures. The new sealing
+cell verifies the round and prevents further generation/retries in that directory.
+Pending, interrupted or unproved outputs block sealing. The following explicit
+replacement budget bounds planning: it does not authorize automatic retries or
+launch more work. The replacement has fresh IDs beyond the parent's entire
+interval and preserves each cell's source controls. It does not transfer failures
+to an easier family. The old failures stay in the parent directory.
+
+If replacements are needed, the cell prints a sibling `replacement-<plan-id>`
+directory containing `requested-plan.json`. Set `OUTPUT` to that directory and
+`PILOT = "saved-plan"`. Run the bounded generation and verification cells as usual.
+After reconnecting, rerun setup/mount and use that same path and selector. The
+folder, not notebook memory, identifies the round. Repeating the sealing/planning
+cell on unchanged output selects the same replacement plan instead of reserving
+another interval. Do not generate again in a sealed parent.
+
+Finish the new round before sealing it. Another rejection may need another
+separately budgeted round; there is no unlimited loop. Sum committed counts per
+cell across all retained rounds against the original targets, and separately
+report every proposal and rejection. Successful-generation conditioning can bias
+the distribution even when cell quotas are met. Continue the distinct diversity
+and quality audits. See [replacement semantics](issue-30-coverage-replacements.md).
+
+The 100M cell must use the original portfolio, not a replacement-only plan with
+zero residual weights. It writes its planning artifact outside `OUTPUT`, so it
+can be used after sealing without modifying the terminal round. A new production
+plan still needs measured resource caps, a coordinated ID interval and a separate
+output directory. No 100M generation is launched by the notebook.
+
+The current notebook's five ordinary data cells passed locally with the 140-cell
+profile: the first window saved eight tasks and its repeat generated zero new
+tasks (272 original proposals remained outside that window). The replacement
+cells were exercised with the real task-221 MLP rejection: the original round
+saved one of two tasks, then a saved replacement plan generated task 222. A fresh
+notebook namespace reopened that plan, repeated generation produced zero new
+tasks, and both rounds retained valid seals. The production planning cell wrote
+outside the sealed parent without changing it. The earlier 132-cell and
+four-stratum selectors also created and reopened their unchanged plans. Evidence
+is ignored under `docs/evidence/issue-30-colab-replacements/`. Setup/download,
+Drive mount and a hosted Colab reset were not run by these local checks.
