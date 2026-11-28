@@ -217,6 +217,10 @@ class GraphConstruction:
     def task_record(self) -> dict[str, Any]:
         """Return preconstruction row geometry; sampled native target type is not yet known."""
         controls = json.loads(self.controls_json)
+        if controls.get("topology") == "class-frequency":
+            from r0.modules.generation.lib.class_frequency_construction import frequency_task_record
+
+            return frequency_task_record(self)
         if controls.get("topology") == "per-task":
             from r0.modules.generation.lib.task_construction import task_construction_source
 
@@ -298,6 +302,14 @@ class GraphConstruction:
         self, limits: priors.CausalLimits, *, episode_seed: int = 0, task_id: int = 0
     ) -> priors.Recipe:
         fields = json.loads(self.controls_json)
+        if fields.get("topology") == "class-frequency":
+            from r0.modules.generation.lib.class_frequency_construction import (
+                construct_class_frequency,
+            )
+
+            return construct_class_frequency(
+                self, limits, episode_seed=episode_seed, task_id=task_id
+            )
         if fields.get("topology") == "per-task":
             from r0.modules.generation.lib.task_construction import resolve_task_construction
 

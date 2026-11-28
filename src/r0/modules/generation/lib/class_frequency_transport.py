@@ -1,5 +1,6 @@
 """Preserve source run restrictions inside a classification adapter."""
 
+import json
 from dataclasses import replace
 from typing import TYPE_CHECKING
 
@@ -10,6 +11,12 @@ if TYPE_CHECKING:
 
 
 def validate_frequency_run(request: "RunRequest") -> None:
+    if (
+        request.construction is not None
+        and json.loads(request.construction.controls_json).get("topology") == "class-frequency"
+        and (request.device != "cpu" or request.sampling is not None)
+    ):
+        raise ValueError("frequency construction requires CPU and no recipe sampling")
     if not isinstance(request.recipe, ClassFrequencyRecipe):
         return
     if request.device != "cpu" or request.sampling is not None or request.construction is not None:

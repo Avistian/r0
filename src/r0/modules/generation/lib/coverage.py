@@ -34,6 +34,11 @@ def _fresh(request: RunRequest) -> bool:
     if request.sampling is not None:
         return True
     if request.construction is not None:
+        if json.loads(request.construction.controls_json).get("topology") == "class-frequency":
+            from r0.modules.generation.lib.class_frequency_construction import frequency_source
+
+            frequency_source(request.construction)
+            return True
         # Other construction adapters can retain the same construction seed for
         # every episode. Do not infer independent mechanisms from unique task IDs.
         if json.loads(request.construction.controls_json).get("topology") == "per-task":

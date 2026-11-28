@@ -107,9 +107,8 @@ A separate keyed stream draws frequency masses for each seed/task ID. Source
 identity binds the underlying source, fit policy and complete fit; episode
 identity additionally binds the original split. Retained source count/identity
 restrictions still apply through the wrapper. New frequency metadata cannot
-relabel a frozen source as a multi-dataset construction. Direct wrapper requests
-require CPU and an explicit source recipe; campaign sampling/construction adapters
-remain separate work.
+relabel a frozen source as a multi-dataset construction. Direct wrapper requests require CPU and an explicit source recipe. The fresh
+construction adapter below also supports coverage campaigns.
 
 `validate_class_frequency_task` regenerates the source and fit and compares task
 arrays and metadata. Producers run this check before saving a completion receipt.
@@ -118,3 +117,52 @@ masses, thresholds, fit rows and emitted labels without an explorer. Saved archi
 can be loaded with `generation.load_group`; apply the semantic validator when
 checking numeric replay. This does not establish the full upstream frequency
 coupling, endogenous conversion, broader frequency families or 100M coverage.
+
+## Fresh source graphs in coverage campaigns
+
+```sh
+r0 generate --config configs/generation/frequency-graph-cpu.json --out frequency-graphs
+```
+
+This example draws two fresh typed regression graphs, executes each graph's
+warm-up lifecycle, then fits support-only class-frequency thresholds. The feature
+schemas stay typed and the three-class output is explicitly adapted. Repeat the
+same command/output to resume completed groups without duplication.
+
+```python
+from dataclasses import replace
+from pathlib import Path
+from r0.modules import generation as g, priors as p
+
+source = g.load_request(Path("configs/generation/actual-batch-graph-cpu.json"))
+assert source.construction is not None
+construction = g.class_frequency_construction(
+    source.construction,
+    p.ClassFrequencyPrior((0.2, 0.5, 2.0)),
+)
+request = replace(
+    source,
+    recipe=p.recipe_from_dict(construction.task_record()),
+    construction=construction,
+    count=1,
+    start=0,
+)
+plan = g.CoveragePlan((g.CoverageStratum("frequency", request),), total=2, shard_size=1)
+assert plan.require_fresh
+```
+
+Qualified sources are numeric/typed actual-batch graphs (including warm-up),
+explicit `per_task_construction` sources, and sampled tree-extension/ensemble
+constructions. Fixed-mode or nested frequency constructions and classification
+sources reject. Unsupported constructions are not silently promoted to fresh
+sources. Source seed, run seed and task ID retain the underlying constructor's
+stream policy; the frequency draw uses a separate keyed stream.
+
+Run requests retain the complete source controls. Producer matching reconstructs
+the expected source recipe for each task ID before numeric semantic validation.
+Changing IDs or source controls cannot be accepted merely because labels replay
+under the changed recipe. A coverage plan may use this qualified constructor with
+its fresh-source gate enabled; standalone retained recipes remain ineligible.
+This adds an available composition, not measured 100M diversity or the complete
+upstream class-frequency coupling. Existing versioned campaign presets are not
+silently expanded by the new helper.
