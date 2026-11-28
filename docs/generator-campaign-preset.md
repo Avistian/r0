@@ -119,6 +119,27 @@ Persist `plan.to_json()` and its identity with each campaign; never change a pla
 inside its existing output directory. The large default plan remains planning
 only. Use outcome and content audits, and retain failed task identities and causes.
 
+An explicit resource profile can be supplied for a separate campaign:
+
+```python
+from r0.modules import priors as p
+
+expanded = g.generator_campaign(
+    total=264,
+    minimum_per_stratum=2,
+    shard_size=2,
+    causal_limits=p.CausalLimits(parameters=8_000_000, working_bytes=1024**3),
+)
+```
+
+These limits are retained in every stratum request and participate in the plan
+identity. Source choices, allocation counts, task IDs and sampling seeds stay the
+same. The default remains unchanged when `causal_limits` is omitted. Use a new
+output directory for a changed plan. The bounds are conservative construction
+admission estimates, not an operating-system memory cap or a measured RSS promise;
+the runtime/interpreter and archives have separate costs. A larger allowance is
+not a retry policy and does not guarantee admission of every sampled mechanism.
+
 This candidate still omits standalone fitted/oblivious/correlated tree portfolios,
 category/mixed-root tree cells, native typed structural populations, other topology
 families, convolution, intervention portfolios and full source-specific hyperprior

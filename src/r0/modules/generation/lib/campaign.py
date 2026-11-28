@@ -19,6 +19,7 @@ def generator_campaign(
     seed: int = 30,
     shard_size: int = 128,
     minimum_per_stratum: int = 1000,
+    causal_limits: p.CausalLimits | None = None,
     version: str = "generator-campaign-candidate-v1",
 ) -> CoveragePlan:
     """Plan only; generation requires an explicit bounded shard call.
@@ -29,11 +30,15 @@ def generator_campaign(
     """
     if version != "generator-campaign-candidate-v1":
         raise ValueError("unsupported generator campaign version")
+    if causal_limits is not None and type(causal_limits) is not p.CausalLimits:
+        raise ValueError("campaign resource profile requires frozen CausalLimits")
     strata: list[CoverageStratum] = []
     modes = ("none", "mcar", "mar", "mnar-self", "row", "block", "monotone", "column")
     for index, (group, family) in enumerate(campaign_sources()):
         for variant, (shape, task) in enumerate(campaign_shapes()):
             request = campaign_request(group, family, task, seed=seed, variant=variant)
+            if causal_limits is not None:
+                request = replace(request, causal_limits=causal_limits)
             mode = modes[(index + 3 * variant) % len(modes)]
             if mode != "none":
                 logistic = mode in ("mar", "mnar-self")

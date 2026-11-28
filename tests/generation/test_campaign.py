@@ -9,6 +9,40 @@ from r0.modules import generation as g
 from r0.modules import priors as p
 
 
+def test_campaign_explicit_resource_profile_changes_identity_not_allocations() -> None:
+    limits = p.CausalLimits(parameters=8_000_000, working_bytes=1024**3)
+    default = g.generator_campaign(total=264, minimum_per_stratum=2, shard_size=2)
+    expanded = g.generator_campaign(
+        total=264, minimum_per_stratum=2, shard_size=2, causal_limits=limits
+    )
+    assert default.identity != expanded.identity
+    assert g.coverage_allocations(default) == g.coverage_allocations(expanded)
+    restored = g.coverage_plan_from_json(expanded.to_json())
+    assert restored.identity == expanded.identity
+    assert all(s.request.causal_limits == limits for s in restored.strata)
+    assert all(s.request.causal_limits is None for s in default.strata)
+
+
+def test_expanded_resource_tree_shard_saves_and_resumes(tmp_path: Path) -> None:
+    plan = g.generator_campaign(
+        total=264,
+        minimum_per_stratum=2,
+        shard_size=2,
+        causal_limits=p.CausalLimits(parameters=8_000_000, working_bytes=1024**3),
+    )
+    allocation = next(
+        a for a in g.coverage_allocations(plan) if a.key == "structural.tree.wide-noisy"
+    )
+    first = g.run_coverage_shard(plan, allocation.first_shard, tmp_path)
+    assert first.returncode == 0, first.stderr
+    saved = [t for archive in tmp_path.rglob("data-*.zip") for t in g.load_group(archive)]
+    assert {json.loads(t.recipe_json)["task_id"] for t in saved} == {230, 231}
+    resumed = g.run_coverage_shard(plan, allocation.first_shard, tmp_path)
+    assert resumed.returncode == 0, resumed.stderr
+    assert resumed.summary is not None
+    assert resumed.summary["generated"] == 0
+
+
 def test_campaign_100m_identity_floors_and_global_partition() -> None:
     plan = g.generator_campaign()
     allocations = g.coverage_allocations(plan)
