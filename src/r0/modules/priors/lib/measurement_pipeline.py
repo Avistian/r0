@@ -16,6 +16,10 @@ _DEFAULT = CausalLimits()
 _DEFAULTS: dict[str, dict[str, float]] = {
     "poisson-count": {"slope": 1.0, "shift": 0.0},
     "negative-binomial-count": {"slope": 1.0, "shift": 0.0, "dispersion": 1.0},
+    "sigmoid": {"slope": 1.0, "shift": 0.0},
+    "beta-sample": {"slope": 1.0, "shift": 0.0, "concentration": 2.0},
+    "pareto-quantile": {"shape": 2.0, "scale": 1.0},
+    "kumaraswamy-cdf": {"a": 1.0, "b": 1.0},
     "affine": {"scale": 1.0, "shift": 0.0},
     "linear-mix": {},
     "quadratic-mix": {},
@@ -89,7 +93,13 @@ class MeasurementStage:
             raise ValueError("duplicate or unknown measurement parameters")
         p = self.controls
         if (
-            self.kind == "negative-binomial-count"
+            self.kind == "beta-sample"
+            and p["concentration"] <= 0
+            or self.kind == "pareto-quantile"
+            and (p["shape"] <= 0 or p["scale"] <= 0)
+            or self.kind == "kumaraswamy-cdf"
+            and (p["a"] <= 0 or p["b"] <= 0)
+            or self.kind == "negative-binomial-count"
             and p["dispersion"] <= 0
             or self.kind == "clip"
             and p["lower"] > p["upper"]
@@ -140,6 +150,26 @@ def _apply(
             if np.any(counts < 0) or np.any(counts > 2**53):
                 raise ValueError("count measurement cannot be represented exactly as float64")
             return counts.astype(np.float64)
+        case "sigmoid" | "beta-sample":
+            logits = p["slope"] * x + p["shift"]
+            if not np.isfinite(logits).all():
+                raise ValueError("bounded measurement logits must be finite")
+            mean = np.exp(-np.logaddexp(0, -logits))
+            if stage.kind == "sigmoid":
+                return mean
+            a = mean * p["concentration"]
+            b = (1 - mean) * p["concentration"]
+            if np.any(a <= 0) or np.any(b <= 0):
+                raise ValueError("Beta shapes rounded to zero")
+            return rng.beta(a, b)
+        case "pareto-quantile":
+            if np.any(x < 0) or np.any(x >= 1):
+                raise ValueError("Pareto quantile inputs must lie in [0, 1)")
+            return p["scale"] * np.exp(-np.log1p(-x) / p["shape"])
+        case "kumaraswamy-cdf":
+            if np.any(x < 0) or np.any(x > 1):
+                raise ValueError("Kumaraswamy inputs must lie in [0, 1]")
+            return -np.expm1(p["b"] * np.log1p(-np.power(x, p["a"])))
         case "affine":
             return p["scale"] * x + p["shift"]
         case "linear-mix" | "quadratic-mix":
