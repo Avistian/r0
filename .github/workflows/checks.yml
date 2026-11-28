@@ -15,9 +15,13 @@ concurrency:
 jobs:
   checks:
     runs-on: ubuntu-latest
-    # Full generator/explorer checks have measured ~70 minutes locally. Keep all
-    # tests and walkthroughs, with a bounded allowance for hosted-run variance.
-    timeout-minutes: 120
+    # The 120-minute hosted run reached 95% before cancellation; a recent local
+    # full check took 108 minutes. Retain all tests and allow time for walkthroughs.
+    timeout-minutes: 180
+    env:
+      OMP_NUM_THREADS: "1"
+      OPENBLAS_NUM_THREADS: "1"
+      MKL_NUM_THREADS: "1"
     steps:
       - uses: actions/checkout@v4
         with:
