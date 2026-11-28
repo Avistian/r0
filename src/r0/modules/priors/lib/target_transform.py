@@ -10,6 +10,7 @@ from r0.modules.priors.lib.causal_limits import CausalLimits
 from r0.modules.priors.lib.generation_errors import GenerationResourceError
 from r0.modules.priors.lib.measurement_observation import measurement_stages_from_dict
 from r0.modules.priors.lib.measurement_pipeline import MeasurementStage, draw_measurements
+from r0.modules.priors.lib.support_moments import SupportMomentSpec
 
 _DEFAULT = CausalLimits()
 _KINDS = frozenset(
@@ -44,10 +45,42 @@ class TargetTransformPlan:
             raise ValueError("target units require nonempty bounded labels")
 
 
-def target_transform_from_dict(data: Any) -> TargetTransformPlan:
+@dataclass(frozen=True, slots=True)
+class SupportTargetTransformPlan:
+    scale_floor: float = 1e-8
+    clip_sigma: float | None = None
+    post: TargetTransformPlan | None = None
+    source_units: str = "unspecified"
+    version: str = "support-regression-target-transform-v1"
+
+    def __post_init__(self) -> None:
+        if (
+            self.version != "support-regression-target-transform-v1"
+            or (self.post is not None and type(self.post) is not TargetTransformPlan)
+            or type(self.source_units) is not str
+            or not 1 <= len(self.source_units) <= 256
+        ):
+            raise ValueError("invalid support target transform plan")
+        SupportMomentSpec(0, clip_sigma=self.clip_sigma, scale_floor=self.scale_floor)
+
+
+def target_transform_from_dict(data: Any) -> TargetTransformPlan | SupportTargetTransformPlan:
     if type(data) is not dict:
         raise ValueError("target transform requires object fields")
     raw = dict(cast(dict[str, Any], data))
+    if raw.get("version") == "support-regression-target-transform-v1":
+        if raw.keys() - {"version", "scale_floor", "clip_sigma", "post", "source_units"}:
+            raise ValueError("support target transform fields differ")
+        if raw.get("post") is not None:
+            post = raw["post"]
+            if (
+                type(post) is not dict
+                or cast(dict[str, Any], post).get("version", "r0-regression-target-transform-v1")
+                != "r0-regression-target-transform-v1"
+            ):
+                raise ValueError("support target post-map must be an unfitted transform")
+            raw["post"] = target_transform_from_dict(post)
+        return SupportTargetTransformPlan(**raw)
     if "stages" not in raw or raw.keys() - {"stages", "source_units", "observed_units", "version"}:
         raise ValueError("target transform fields differ")
     raw["stages"] = measurement_stages_from_dict(raw["stages"])

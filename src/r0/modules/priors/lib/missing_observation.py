@@ -49,7 +49,7 @@ from r0.modules.priors.lib.target_noise_observation import (
     observe_targets,
     validate_target_observation,
 )
-from r0.modules.priors.lib.target_transform import TargetTransformPlan
+from r0.modules.priors.lib.target_transform import SupportTargetTransformPlan, TargetTransformPlan
 from r0.modules.priors.lib.target_transform_observation import transform_observed_targets
 from r0.modules.priors.lib.training_features import TrainingFeature
 
@@ -87,7 +87,7 @@ def observe_missingness(
     moments: tuple[SupportMomentSpec, ...] = (),
     imputations: tuple[ImputationSpec, ...] = (),
     target_noise: TargetNoisePlan | None = None,
-    target_transform: TargetTransformPlan | None = None,
+    target_transform: TargetTransformPlan | SupportTargetTransformPlan | None = None,
     latent: torch.Tensor | None = None,
     latent_provenance: str | None = None,
     limits: CausalLimits = _DEFAULT,
@@ -199,6 +199,7 @@ def observe_missingness(
         targets, record["target_transform"] = transform_observed_targets(
             target_transform,
             targets,
+            context_indices=task.context_indices,
             task_type=task.task_type,
             limits=limits,
             source_origin=task.target_origin,

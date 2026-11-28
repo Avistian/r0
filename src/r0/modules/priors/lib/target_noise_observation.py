@@ -87,16 +87,23 @@ def validate_target_observation(
     limits = CausalLimits(**record["limits"])
     if "target_transform" in record:
         transform = record["target_transform"]
-        if type(transform) is not dict or set(cast(dict[str, Any], transform)) != {
-            "plan",
-            "binding",
-            "source_target_origin",
-        }:
+        if type(transform) is not dict:
             raise ValueError("target transform receipt fields differ")
         transform = cast(dict[str, Any], transform)
+        expected_fields = {"plan", "binding", "source_target_origin"}
+        transform_plan = transform.get("plan")
+        if (
+            type(transform_plan) is dict
+            and cast(dict[str, Any], transform_plan).get("version")
+            == "support-regression-target-transform-v1"
+        ):
+            expected_fields.add("calibration")
+        if set(transform) != expected_fields:
+            raise ValueError("target transform receipt fields differ")
         expected, transformed_record = transform_observed_targets(
             target_transform_from_dict(transform["plan"]),
             expected,
+            context_indices=task.context_indices,
             task_type=task.task_type,
             limits=limits,
             source_origin=transform["source_target_origin"],

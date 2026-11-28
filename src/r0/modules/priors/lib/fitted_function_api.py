@@ -151,6 +151,7 @@ from r0.modules.priors.lib.support_moments import (
     apply_support_moments,
     support_moment_specs_from_dict,
 )
+from r0.modules.priors.lib.support_target_transform import apply_support_target_transform
 from r0.modules.priors.lib.tabforest_realization import RealizedTabForestRecipe
 from r0.modules.priors.lib.tabforest_recipe import TabForestRecipe
 from r0.modules.priors.lib.target_noise import (
@@ -159,6 +160,7 @@ from r0.modules.priors.lib.target_noise import (
     target_noise_from_dict,
 )
 from r0.modules.priors.lib.target_transform import (
+    SupportTargetTransformPlan,
     TargetTransformPlan,
     apply_target_transform,
     target_transform_from_dict,
@@ -353,3 +355,5 @@ __all__ += ["TargetTransformPlan", "apply_target_transform", "target_transform_f
 __all__ += ["SupportMomentSpec", "apply_support_moments", "support_moment_specs_from_dict"]
 
 __all__ += ["ImputationSpec", "imputation_specs_from_dict", "impute_observation"]
+
+__all__ += ["SupportTargetTransformPlan", "apply_support_target_transform"]

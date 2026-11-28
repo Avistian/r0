@@ -15,6 +15,7 @@ from r0.modules.priors import (
     MissingnessPlan,
     QuantileColumnSpec,
     SupportMomentSpec,
+    SupportTargetTransformPlan,
     TargetNoisePlan,
     TargetTransformPlan,
     TrainingTask,
@@ -42,7 +43,7 @@ class ObservationRequest:
     encodings: tuple[ColumnEncoding, ...] = ()
     quantiles: tuple[QuantileColumnSpec, ...] = ()
     target_noise: TargetNoisePlan | None = None
-    target_transform: TargetTransformPlan | None = None
+    target_transform: TargetTransformPlan | SupportTargetTransformPlan | None = None
 
     moments: tuple[SupportMomentSpec, ...] = ()
     imputations: tuple[ImputationSpec, ...] = ()
@@ -62,9 +63,9 @@ class ObservationRequest:
             or len({s.column for s in self.moments}) != len(self.moments)
         ):
             raise ValueError("support moments require unique bounded column specifications")
-        if (
-            self.target_transform is not None
-            and type(self.target_transform) is not TargetTransformPlan
+        if self.target_transform is not None and type(self.target_transform) not in (
+            TargetTransformPlan,
+            SupportTargetTransformPlan,
         ):
             raise ValueError("target transform requires its explicit plan")
         if self.target_noise is not None and type(self.target_noise) is not TargetNoisePlan:
