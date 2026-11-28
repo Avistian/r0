@@ -104,6 +104,12 @@ from r0.modules.priors.lib.mitra_population import (
     predict_mitra_population,
 )
 from r0.modules.priors.lib.mitra_recipe import MitraRecipe, RealizedMitraRecipe
+from r0.modules.priors.lib.mixed_feature_population import (
+    MixedFeaturePlan,
+    MixedFeaturePopulation,
+    mixed_feature_population_from_dict,
+    sample_mixed_features,
+)
 from r0.modules.priors.lib.mixed_model_tree import NumericProjectionSplit, mixed_model_tree_recipe
 from r0.modules.priors.lib.model_leaf_tree import model_leaf_tree_recipe
 from r0.modules.priors.lib.network_recipe import NetworkRecipe as NetworkRecipe
@@ -312,3 +318,10 @@ __all__ += [
 __all__ += ["MitraRecipe", "RealizedMitraRecipe"]
 
 __all__ += ["NumericalGenerationError"]
+
+__all__ += [
+    "MixedFeaturePlan",
+    "MixedFeaturePopulation",
+    "sample_mixed_features",
+    "mixed_feature_population_from_dict",
+]

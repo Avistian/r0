@@ -2,8 +2,12 @@
 
 The #28 M1.tree.09–19 family now has its own direct sampler. It is separate from
 oblivious trees, sklearn fitting and XGBoost fitting. No training data or backend
-is used. Graph adapters, guarded explorer/Colab delivery and hyperparameter prior
-catalogs remain required follow-ups; this core does not close those obligations.
+is used. Later [population adapters](issue-28-recursive-populations.md) and
+[graph adapters](issue-28-recursive-population-dags.md) extend this core.
+The [standalone mixed-feature input path](issue-28-mixed-feature-populations.md)
+is now available; its full standalone task composition remains required. UI work
+is tracked separately in #126. This core does not close every source-profile
+or hyperparameter-prior obligation.
 
 ## Primary source and explicit reconstructions
 
