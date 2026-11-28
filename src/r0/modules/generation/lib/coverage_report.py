@@ -8,6 +8,7 @@ from pathlib import Path
 from typing import Any
 
 from r0.modules.generation.lib.coverage import CoveragePlan, coverage_shard
+from r0.modules.generation.lib.coverage_empty import completed_empty_failure
 from r0.modules.generation.lib.failures import failure_bucket
 from r0.modules.generation.lib.groups import verify_group
 from r0.modules.generation.lib.requests import record_matches, request_from_dict
@@ -85,7 +86,7 @@ def inspect_coverage_shard(plan: CoveragePlan, index: int, out: Path) -> dict[st
                 failed.add(valid(int(task_id)))
         for path in root.glob("groups/*/*/data-*.zip"):
             if not path.with_suffix(".json").exists():
-                incomplete += 1
+                incomplete += int(not completed_empty_failure(path))
                 continue
             receipt = verify_group(path)
             with zipfile.ZipFile(path) as archive:

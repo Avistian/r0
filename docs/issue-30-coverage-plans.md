@@ -139,3 +139,10 @@ current implementation checkout for this additional API until its pin is updated
 Shard execution, archive inspection and resume use the same public paths for both
 versions. This is a deterministic quota policy, not random categorical sampling,
 a curriculum, an adaptive policy or proof of downstream benefit.
+
+Explicit committed-output replacement rounds are now available through
+`seal_coverage` and `replacement_coverage`. They use verified terminal snapshots,
+preserve failed IDs and allocate fresh IDs only to deficits in the same strata.
+The default proposal plan still does not silently replace failures. See
+[replacement rounds](issue-30-coverage-replacements.md) for the bounded workflow,
+sealing rules, retained failure evidence and distinction from quality acceptance.

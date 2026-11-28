@@ -1,6 +1,5 @@
 """Exact finite allocations and lazy shards for reproducible dataset portfolios."""
 
-import fcntl
 import hashlib
 import json
 import re
@@ -14,7 +13,6 @@ from r0.modules.generation.lib.coverage_hierarchy import (
     hierarchy_from_dict,
     quota_counts,
 )
-from r0.modules.generation.lib.groups import write_record
 from r0.modules.generation.lib.job import JobResult, run_guarded
 from r0.modules.generation.lib.requests import RunRequest, request_from_dict
 
@@ -335,20 +333,12 @@ def run_coverage_shard(
     One filesystem coordinator is required per shard on mounts without flock.
     """
     shard = coverage_shard(plan, index)
-    out.mkdir(parents=True, exist_ok=True)
-    with (out / ".coverage.lock").open("a+") as lock:
-        fcntl.flock(lock, fcntl.LOCK_EX)
-        path = out / "coverage-plan.json"
-        document = plan.to_json()
-        if path.exists():
-            if (
-                path.stat().st_size > _MAX_DOCUMENT
-                or _canonical(json.loads(path.read_text())) != document
-            ):
-                raise ValueError("coverage output belongs to a different plan")
-        else:
-            write_record(path, json.loads(document))
-        fcntl.flock(lock, fcntl.LOCK_UN)
-    return run_guarded(
-        shard.request, out / "shards" / f"{index:08d}", workers=workers, retry_failed=retry_failed
-    )
+    from r0.modules.generation.lib.coverage_lock import coverage_writer
+
+    with coverage_writer(out, plan.to_json()):
+        return run_guarded(
+            shard.request,
+            out / "shards" / f"{index:08d}",
+            workers=workers,
+            retry_failed=retry_failed,
+        )
