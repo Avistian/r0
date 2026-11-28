@@ -9,6 +9,15 @@ from r0.modules.priors.lib.batch_categorical_fit import (
 from r0.modules.priors.lib.batch_categorical_fit import (
     fit_batch_categorical_converter as fit_batch_categorical_converter,
 )
+from r0.modules.priors.lib.batch_continuation import (
+    BatchGraphContinuation as BatchGraphContinuation,
+)
+from r0.modules.priors.lib.batch_continuation import (
+    continue_batch_graph as continue_batch_graph,
+)
+from r0.modules.priors.lib.batch_continuation_decoding import (
+    batch_continuation_from_dict as batch_continuation_from_dict,
+)
 from r0.modules.priors.lib.batch_graph_pass import (
     BatchGraphPass as BatchGraphPass,
 )
@@ -125,6 +134,9 @@ from r0.modules.priors.lib.typed_batch_task import (
 )
 
 __all__ = [
+    "BatchGraphContinuation",
+    "continue_batch_graph",
+    "batch_continuation_from_dict",
     "PipelineRedraw",
     "redraw_node_pipeline",
     "pipeline_redraw_from_dict",

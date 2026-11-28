@@ -112,6 +112,7 @@ and interruption/resume. Both first-pass paths now have dataset integration.
 
 The [pipeline redraw component](issue-28-pipeline-redraw.md) preserves fitted
 transforms and named local/meta/global scope while redrawing transform-time weights,
-noise scale and importance. Whole later-pass execution, including root resampling
-and retained descendant fits, remains open. None of these additions establishes
+noise scale and importance. [Whole later-pass execution](issue-28-batch-continuation.md) now covers root
+resampling, retained descendant fits and explicit pass histories. Later-pass
+dataset integration and `ensure_iid` warm-up remain open. None of these additions establishes
 complete source-mixture laws or 100M qualification.

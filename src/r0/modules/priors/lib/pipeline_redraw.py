@@ -12,16 +12,15 @@ from r0.modules.priors.lib.generator_snapshot import GeneratorSnapshot, snapshot
 from r0.modules.priors.lib.joint_function_admission import function_record_cost
 from r0.modules.priors.lib.joint_operation_registry import JointOperationRegistry
 from r0.modules.priors.lib.joint_pipeline_decoding import pipeline_prior_from_dict
-from r0.modules.priors.lib.joint_pipeline_plans import JointPipelinePrior, pipeline_scalar_request
+from r0.modules.priors.lib.joint_pipeline_plans import JointPipelinePrior
 from r0.modules.priors.lib.joint_registry_decoding import joint_operation_registry_from_dict
 from r0.modules.priors.lib.joint_sampling import JointSamplingContext
 from r0.modules.priors.lib.joint_sampling_records import validate_name
 from r0.modules.priors.lib.joint_weight_plans import (
     JointWeightPlan,
-    materialize_joint_weights,
-    sample_joint_weights,
 )
 from r0.modules.priors.lib.node_pipeline import CausalNodePipeline
+from r0.modules.priors.lib.pipeline_redraw_kernel import draw_pipeline_parameters
 from r0.modules.priors.lib.raw_draw_capture import RawDrawLedger, raw_transactions
 from r0.modules.priors.lib.raw_draw_records import RawDrawLimits, RawDrawRecord
 from r0.modules.priors.lib.sampled_graph_decoding import construction_matches
@@ -91,55 +90,26 @@ def redraw_node_pipeline(
             snapshot_generator(r, byte_limit=raw_limits.state_bytes) for r in staged.values()
         )
         context = JointSamplingContext.from_registry(registry, staged["named"])
-        with context.transaction(operation) as scope:
-            weights_plan = (
-                sample_joint_weights(
-                    scope,
-                    "weights",
-                    width=pipeline.channels,
-                    family=prior.weight_family,
-                    scalarization=prior.scalarization,
-                )
-                if prior.channel_importance
-                else None
-            )
-            sigma = (
-                scope.numerical("sigma", pipeline_scalar_request("sigma")).values[0]
-                if prior.gaussian_noise
-                else 0.0
-            )
-            importance = (
-                scope.numerical("importance", pipeline_scalar_request("importance")).values[0]
-                if prior.node_importance
-                else 1.0
-            )
-        final_registry = context.freeze_registry()
         capture = RawDrawLedger(limits=raw_limits)
-        weights = None
-        factors: tuple[float, ...] = ()
-        if weights_plan is not None:
-            weights = materialize_joint_weights(
-                weights_plan,
-                final_registry.decisions,
-                rng=staged["raw"],
-                limits=limits,
-                capture=capture,
-            )[0]
-            values = np.asarray(weights.values(), dtype=np.float64)
-            maximum = values.max()
-            if not np.isfinite(values).all() or maximum <= 0:
-                raise ValueError("pipeline redraw has zero or nonfinite channel weights")
-            scaled = values / maximum
-            factors = tuple(float(v) for v in scaled / np.sqrt(np.mean(scaled**2)))
+        drawn = draw_pipeline_parameters(
+            pipeline,
+            prior,
+            context,
+            operation=operation,
+            raw_rng=staged["raw"],
+            capture=capture,
+            limits=limits,
+        )
+        final_registry = context.freeze_registry()
         result = PipelineRedraw(
             pipeline,
             prior,
             registry,
             operation,
-            weights_plan,
-            weights,
-            sigma,
-            replace(pipeline, channel_importance=factors, node_importance=importance),
+            drawn.weights_plan,
+            drawn.weights,
+            drawn.sigma,
+            drawn.pipeline,
             final_registry,
             capture.freeze(),
             initial,

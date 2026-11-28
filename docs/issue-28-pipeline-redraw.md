@@ -55,8 +55,7 @@ alone does not prove that an arbitrary stream follows its recorded history.
 
 The [source-law analysis](research/0028-node-pipeline-sampling-laws.md) explains the
 transform-time requests and the distinction from first-fit preprocessing. This
-component does not yet implement a whole later graph pass: root points/functions
-also resample, descendant function and categorical-converter fits remain retained,
-and fresh categorical uniforms/structural noise must be bound to the resulting
-population. The first-pass numerical and typed dataset APIs remain separate.
-Complete later-pass generation and `ensure_iid` warm-up semantics are still open.
+component is now integrated in [whole later graph passes](issue-28-batch-continuation.md):
+roots resample while descendant functions and converter fits remain retained,
+and fresh categorical uniforms/structural noise are bound to each population.
+Later-pass dataset integration and `ensure_iid` warm-up delivery remain open.
