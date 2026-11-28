@@ -17,6 +17,10 @@ def population_inspection_steps(
 ) -> dict[str, Any]:
     record = population_task_record(task)
     version = record["recipe"].get("version")
+    if version == "actual-batch-graph-recipe-v1":
+        from r0.modules.priors.lib.batch_graph_inspection import batch_graph_steps
+
+        return batch_graph_steps(task, indices, add, limits=limits)
     if version in (
         "calibrated-population-graph-v1",
         "calibrated-population-intervention-v1",

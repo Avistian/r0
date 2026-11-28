@@ -64,6 +64,9 @@ class RunRequest:
         )
 
         validate_xgboost_population_run(self)
+        from r0.modules.generation.lib.batch_graph_transport import validate_batch_run
+
+        validate_batch_run(self)
         from r0.modules.priors import (
             DirectForestRecipe,
             MitraRecipe,
@@ -373,6 +376,9 @@ def request_from_dict(data: dict[str, Any]) -> RunRequest:
     )
 
     preflight_xgboost_population_run(raw_recipe, fields, limits, construction)
+    from r0.modules.generation.lib.batch_graph_transport import preflight_batch_run
+
+    preflight_batch_run(raw_recipe, fields, construction)
     recipe = recipe_from_dict(raw_recipe, limits=limits or CausalLimits())
     sampling = fields.pop("sampling", None)
     return RunRequest(

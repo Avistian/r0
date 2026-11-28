@@ -1,5 +1,6 @@
 """Dispatch retained per-row populations without reducing their lifecycle envelope."""
 
+from r0.modules.priors.lib.batch_graph_task import BatchGraphRecipe, generate_batch_graph_task
 from r0.modules.priors.lib.calibrated_population_intervention import (
     CalibratedPopulationIntervention,
 )
@@ -24,7 +25,8 @@ from r0.modules.priors.lib.xgboost_population_graph import XGBoostPopulationGrap
 from r0.modules.priors.lib.xgboost_population_output import generate_xgboost_population_graph
 
 type PopulationRecipe = (
-    GPRootIntervention
+    BatchGraphRecipe
+    | GPRootIntervention
     | GPRootCalibrationQuery
     | XGBoostPopulationGraph
     | GPRootCalibration
@@ -39,6 +41,7 @@ type PopulationRecipe = (
 )
 
 POPULATION_RECIPE_TYPES = (
+    BatchGraphRecipe,
     GPRootIntervention,
     GPRootCalibrationQuery,
     XGBoostPopulationGraph,
@@ -61,6 +64,8 @@ def generate_population_recipe(
     task_id: int,
     device: str,
 ) -> TrainingTask:
+    if isinstance(recipe, BatchGraphRecipe):
+        return generate_batch_graph_task(recipe, seed=seed, task_id=task_id, device=device)
     if isinstance(recipe, XGBoostPopulationGraph):
         return generate_xgboost_population_graph(recipe, seed=seed, task_id=task_id, device=device)
     if isinstance(recipe, GPRootIntervention):

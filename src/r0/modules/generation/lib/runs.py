@@ -240,6 +240,14 @@ def _run(
                             if request.observation is not None
                             else task
                         )
+                        if record["recipe"].get("version") == "actual-batch-graph-recipe-v1":
+                            from r0.modules.priors.lib.batch_graph_task import (
+                                validate_batch_graph_task,
+                            )
+
+                            validate_batch_graph_task(
+                                source_task, limits=request.causal_limits or CausalLimits()
+                            )
                         if record["recipe"].get("version") in (
                             "population-xgboost-graph-v1",
                             "sampled-population-xgboost-graph-v1",

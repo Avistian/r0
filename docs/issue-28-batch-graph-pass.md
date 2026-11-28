@@ -9,8 +9,8 @@ No independent ancestor population is substituted.
 The returned `BatchGraphPass` contains plans, the shared named registry, all fitted
 mechanisms and preprocessing, original row IDs, final states, captured readouts,
 raw draws and four initial/final RNG snapshots. `inputs` selects observed readouts;
-`scores` selects target readouts. These are graph outputs, not yet a complete
-`TrainingTask` with target adapters, episode splits and dataset-archive integration.
+`scores` selects target readouts. Wrap the pass in `BatchGraphRecipe` to produce a `TrainingTask` with the shared
+regression/classification target adapters, episode splits and dataset archives.
 
 ```python
 from dataclasses import asdict
@@ -90,6 +90,45 @@ Focused evidence is gitignored under `docs/evidence/issue-28-batch-graph-pass/`.
 It checks all eight function families, four source reductions, local/meta/global
 named modes, alternative RNG engines, exact parent-fit and capture/noise order,
 late-failure rollback and tampered payloads. The runnable example above is also
-checked. Complete dataset generation/save/resume integration, categorical batch
-converters and subsequent-pass redraw with retained first-fit state remain open.
+checked. Categorical batch converters, independent campaign construction and
+subsequent-pass redraw with retained first-fit state remain open.
 Latest-head full-suite and 100M acceptance are not claimed.
+
+
+## Generate, save and resume a dataset
+
+After the example above, bind the retained population to one dataset identity:
+
+```python
+import json
+from pathlib import Path
+from r0.modules import generation
+
+recipe = priors.BatchGraphRecipe(result, seed=31, task_id=9)
+task = priors.generate_task(recipe, seed=31, task_id=9)
+assert priors.validate_batch_graph_task(task) == recipe
+run = generation.RunRequest(recipe, seed=31, start=9, count=1, max_seconds=30, max_bytes=8_000_000)
+Path("batch-request.json").write_text(json.dumps(asdict(run)))
+```
+
+Run the saved request with `r0 generate --config batch-request.json --out batch-run`.
+Repeat that exact command to resume: the archive receipt identifies the completed
+population, so the second invocation attempts zero new datasets. Keep both the
+request and output directory on persistent storage when running in Colab.
+
+For binary or multiclass output, set the task type/classes and reserve the target
+score channels in the graph request before sampling the pass. Generation uses the
+shared task adapter; it does not claim to reproduce an upstream label discretizer.
+Saved tasks can be loaded with `generation.load_group`, validated with
+`priors.validate_batch_graph_task`, and inspected without the explorer using
+`priors.explain_generation(task, [15, 0, 15])`. Trace indices refer to original
+population rows and preserve ordering and repeated selections.
+
+A retained pass is one fixed population. Its seed/task ID, CPU execution and
+`count=1` are enforced before replay. Changing the outer ID or increasing count
+cannot turn the same rows into independent datasets. New independent datasets
+require independently sampled graph passes; automatic campaign construction for
+this lifecycle is still pending. This example is not a 100M campaign configuration.
+Producer validation rejects changed predictors, scores or targets before archive
+commit. Focused dataset evidence lives under the gitignored directory
+`docs/evidence/issue-28-batch-graph-datasets/`.

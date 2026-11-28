@@ -109,6 +109,16 @@ def _source_matches(record: dict[str, Any], request: RunRequest, task_id: int) -
             ):
                 return False
     selected = selected_recipe(request, task_id)
+    from r0.modules.priors.lib.batch_graph_task import BatchGraphRecipe, preflight_batch_generation
+
+    if isinstance(selected, BatchGraphRecipe):
+        preflight_batch_generation(record["recipe"], seed=record["seed"], task_id=record["task_id"])
+        return (
+            record["seed"] == request.seed
+            and record["task_id"] == task_id
+            and json.dumps(record["recipe"], sort_keys=True, allow_nan=False)
+            == json.dumps(asdict(selected), sort_keys=True, allow_nan=False)
+        )
     from r0.modules.generation.lib.xgboost_population_transport import (
         xgboost_population_record_matches,
     )

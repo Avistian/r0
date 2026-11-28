@@ -9,6 +9,15 @@ from r0.modules.priors.lib.batch_graph_pass import (
 from r0.modules.priors.lib.batch_graph_pass_decoding import (
     batch_graph_pass_from_dict as batch_graph_pass_from_dict,
 )
+from r0.modules.priors.lib.batch_graph_task import (
+    BatchGraphRecipe as BatchGraphRecipe,
+)
+from r0.modules.priors.lib.batch_graph_task import (
+    batch_graph_recipe_from_dict as batch_graph_recipe_from_dict,
+)
+from r0.modules.priors.lib.batch_graph_task import (
+    validate_batch_graph_task as validate_batch_graph_task,
+)
 from r0.modules.priors.lib.batch_pipeline_fit import (
     BatchPipelineFit as BatchPipelineFit,
 )
@@ -74,6 +83,9 @@ from r0.modules.priors.lib.sampled_pipeline_geometry import (
 )
 
 __all__ = [
+    "BatchGraphRecipe",
+    "batch_graph_recipe_from_dict",
+    "validate_batch_graph_task",
     "BatchGraphPass",
     "sample_batch_graph_pass",
     "batch_graph_pass_from_dict",

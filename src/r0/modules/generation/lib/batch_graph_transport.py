@@ -1,0 +1,41 @@
+"""Prevent relabeling one retained graph population as a multi-dataset campaign."""
+
+from typing import TYPE_CHECKING, Any, cast
+
+from r0.modules.priors.lib.batch_graph_task import (
+    BatchGraphRecipe,
+    asdict_identity,
+    preflight_batch_generation,
+)
+
+if TYPE_CHECKING:
+    from r0.modules.generation.lib.requests import RunRequest
+
+
+def validate_batch_run(request: "RunRequest") -> None:
+    if isinstance(request.recipe, BatchGraphRecipe):
+        preflight_batch_generation(
+            asdict_identity(request.recipe),
+            seed=request.seed,
+            task_id=request.start,
+            count=request.count,
+            device=request.device,
+        )
+        if request.sampling is not None or request.construction is not None:
+            raise ValueError("retained batch replay cannot sample or reconstruct its population")
+
+
+def preflight_batch_run(raw: Any, fields: dict[str, Any], construction: Any) -> None:
+    if type(raw) is not dict:
+        return
+    record = cast(dict[str, Any], raw)
+    if record.get("version") == "actual-batch-graph-recipe-v1":
+        preflight_batch_generation(
+            record,
+            seed=fields.get("seed"),
+            task_id=fields.get("start", 0),
+            count=fields.get("count"),
+            device=fields.get("device", "cpu"),
+        )
+        if fields.get("sampling") is not None or construction is not None:
+            raise ValueError("retained batch replay cannot sample or reconstruct its population")
