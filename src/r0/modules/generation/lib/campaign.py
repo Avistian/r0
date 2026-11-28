@@ -36,9 +36,9 @@ def generator_campaign(
     modes = ("none", "mcar", "mar", "mnar-self", "row", "block", "monotone", "column")
     for index, (group, family) in enumerate(campaign_sources()):
         for variant, (shape, task) in enumerate(campaign_shapes()):
-            request = campaign_request(group, family, task, seed=seed, variant=variant)
-            if causal_limits is not None:
-                request = replace(request, causal_limits=causal_limits)
+            request = campaign_request(
+                group, family, task, seed=seed, variant=variant, causal_limits=causal_limits
+            )
             mode = modes[(index + 3 * variant) % len(modes)]
             if mode != "none":
                 logistic = mode in ("mar", "mnar-self")

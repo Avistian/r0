@@ -88,9 +88,23 @@ def campaign_sources() -> tuple[tuple[str, str], ...]:
 
 
 def campaign_request(
-    group: str, family: str, task: p.LinearRecipe, *, seed: int, variant: int
+    group: str,
+    family: str,
+    task: p.LinearRecipe,
+    *,
+    seed: int,
+    variant: int,
+    causal_limits: p.CausalLimits | None = None,
 ) -> RunRequest:
-    base = RunRequest(task, seed, 1, max_seconds=120, max_bytes=256 * 1024**2, group_size=8)
+    base = RunRequest(
+        task,
+        seed,
+        1,
+        max_seconds=120,
+        max_bytes=256 * 1024**2,
+        group_size=8,
+        causal_limits=causal_limits,
+    )
     if group in ("analytic", "causal"):
         return replace(
             base,
@@ -116,6 +130,7 @@ def campaign_request(
                         p.CausalActivation("sin"),
                     ),
                     homogeneous=variant % 2 == 0,
+                    limits=causal_limits or p.CausalLimits(),
                 )
             ),
             "root": asdict(

@@ -23,20 +23,22 @@ def test_campaign_explicit_resource_profile_changes_identity_not_allocations() -
     assert all(s.request.causal_limits is None for s in default.strata)
 
 
-def test_expanded_resource_tree_shard_saves_and_resumes(tmp_path: Path) -> None:
+@pytest.mark.parametrize("key", ["structural.tree.wide-noisy", "network.dense.rare-multiclass"])
+def test_expanded_resource_shard_saves_and_resumes(tmp_path: Path, key: str) -> None:
     plan = g.generator_campaign(
         total=264,
         minimum_per_stratum=2,
         shard_size=2,
         causal_limits=p.CausalLimits(parameters=8_000_000, working_bytes=1024**3),
     )
-    allocation = next(
-        a for a in g.coverage_allocations(plan) if a.key == "structural.tree.wide-noisy"
-    )
+    allocation = next(a for a in g.coverage_allocations(plan) if a.key == key)
     first = g.run_coverage_shard(plan, allocation.first_shard, tmp_path)
     assert first.returncode == 0, first.stderr
     saved = [t for archive in tmp_path.rglob("data-*.zip") for t in g.load_group(archive)]
-    assert {json.loads(t.recipe_json)["task_id"] for t in saved} == {230, 231}
+    assert {json.loads(t.recipe_json)["task_id"] for t in saved} == {
+        allocation.start,
+        allocation.start + 1,
+    }
     resumed = g.run_coverage_shard(plan, allocation.first_shard, tmp_path)
     assert resumed.returncode == 0, resumed.stderr
     assert resumed.summary is not None
