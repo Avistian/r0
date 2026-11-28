@@ -36,6 +36,15 @@ from r0.modules.priors.lib.batch_pipeline_fit import (
 from r0.modules.priors.lib.batch_pipeline_fit import (
     fit_batch_node_pipeline as fit_batch_node_pipeline,
 )
+from r0.modules.priors.lib.batch_typed_decoding import (
+    typed_batch_graph_pass_from_dict as typed_batch_graph_pass_from_dict,
+)
+from r0.modules.priors.lib.batch_typed_graph import (
+    TypedBatchGraphPass as TypedBatchGraphPass,
+)
+from r0.modules.priors.lib.batch_typed_graph import (
+    sample_typed_batch_graph_pass as sample_typed_batch_graph_pass,
+)
 from r0.modules.priors.lib.categorical_converter import CategoricalConverter as CategoricalConverter
 from r0.modules.priors.lib.categorical_converter_plans import (
     CategoricalConverterPlan as CategoricalConverterPlan,
@@ -98,6 +107,9 @@ from r0.modules.priors.lib.sampled_pipeline_geometry import (
 )
 
 __all__ = [
+    "TypedBatchGraphPass",
+    "sample_typed_batch_graph_pass",
+    "typed_batch_graph_pass_from_dict",
     "CategoricalConverterPlan",
     "sample_categorical_converter",
     "BatchCategoricalFit",
