@@ -14,6 +14,8 @@ from r0.modules.priors.lib.raw_draw_capture import raw_transactions
 
 _DEFAULT = CausalLimits()
 _DEFAULTS: dict[str, dict[str, float]] = {
+    "poisson-count": {"slope": 1.0, "shift": 0.0},
+    "negative-binomial-count": {"slope": 1.0, "shift": 0.0, "dispersion": 1.0},
     "affine": {"scale": 1.0, "shift": 0.0},
     "linear-mix": {},
     "quadratic-mix": {},
@@ -87,7 +89,9 @@ class MeasurementStage:
             raise ValueError("duplicate or unknown measurement parameters")
         p = self.controls
         if (
-            self.kind == "clip"
+            self.kind == "negative-binomial-count"
+            and p["dispersion"] <= 0
+            or self.kind == "clip"
             and p["lower"] > p["upper"]
             or self.kind in ("round", "signed-power")
             and next(iter(p.values())) <= 0
@@ -122,6 +126,20 @@ def _apply(
 ) -> NDArray[np.float64]:
     p = stage.controls
     match stage.kind:
+        case "poisson-count" | "negative-binomial-count":
+            rate = np.exp(p["slope"] * x + p["shift"])
+            if not np.isfinite(rate).all() or np.any(rate <= 0) or np.any(rate > 1_000_000):
+                raise ValueError("count measurement rate must lie in (0, 1000000]")
+            if stage.kind == "poisson-count":
+                counts = rng.poisson(rate)
+            else:
+                probability = 1 / (1 + rate / p["dispersion"])
+                if np.any(probability <= 0) or np.any(probability >= 1):
+                    raise ValueError("negative-binomial probability rounded outside (0, 1)")
+                counts = rng.negative_binomial(p["dispersion"], probability)
+            if np.any(counts < 0) or np.any(counts > 2**53):
+                raise ValueError("count measurement cannot be represented exactly as float64")
+            return counts.astype(np.float64)
         case "affine":
             return p["scale"] * x + p["shift"]
         case "linear-mix" | "quadratic-mix":
