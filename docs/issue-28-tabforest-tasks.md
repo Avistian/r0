@@ -27,8 +27,9 @@ r0 generate --config configs/generation/tabforest-batch-cpu.json --out /path/to/
 
 Run the identical command to resume. The committed example requests four tasks
 of 256 rows each, with source base 1,000 and varying feature counts. The same
-request format can be used in a coverage stratum. This family has not yet been
-added to the existing 132-cell candidate campaign or its pinned Colab notebook.
+request format can be used in a coverage stratum. The explicit `generator-campaign-candidate-v2` profile includes eight TabForest
+cells alongside all 132 original cells. The pinned Colab notebook still selects
+the earlier candidate; its existing runs retain their identity.
 
 ## Source sequence and explicit adaptations
 

@@ -167,3 +167,70 @@ regimes are required. It also does not implement random/adaptive/cost-aware oute
 policies. These omissions stay in #28–#30; they are not moved to #126. The Colab
 notebook still uses its earlier bounded demonstration until this candidate is
 qualified and the remaining generator coverage is integrated.
+
+## V2: standalone fitted trees in the same campaign
+
+Select `version="generator-campaign-candidate-v2"` to include eight additional
+TabForest cells. V1 remains the default; its serialized plan and identity are
+unchanged. V2 has 140 cells, preserves every existing family, and adds a seventh
+quota group, `fitted-tree`. As with V1, the hierarchy balances group → family →
+shape after reserving floors. Adding a group changes allocations and source-ID
+ranges: use a new output directory, never resume a V1 directory with a V2 plan.
+
+The two added families are `tabforest-numeric` and `tabforest-mixed`. Each has:
+
+| Shape | Rows / context | Features | Classes | Independent fitting base / depth |
+| --- | --- | --- | --- | --- |
+| `small-context` | 32 / 4 | sampled 3–7 | sampled 2–9 | 64 / sampled 1–7 |
+| `binary` | 128 / 64 | sampled 3–15 | 2 | 1000 / sampled 1–24 |
+| `source-batch` | 10000 / 5000 | sampled 3–99 | sampled 2–9 | 1000 / sampled 1–24 |
+| `paper-depth` | 256 / 32 | fixed 32 | sampled 2–9 | 1024 / fixed 25 |
+
+Mixed inputs use the source-shaped categorical-fraction and shifted-geometric
+cardinality laws; a draw can select no categorical columns. Numeric inputs disable
+that conversion. Both paths fit a new independent tree per source ID. A frozen
+realized task is rejected by the independent-source campaign gate. The quantile
+maps fit the whole emitted batch, including query rows; this is explicitly the
+historical source lifecycle, not context-only preprocessing. The source-shaped
+RNG policy remains the documented r0 adaptation. Other than the binary cell,
+task tags say `sampled-classification` because a draw may have two or more classes.
+
+No extra missingness is attached to these variable-width cells. Their missingness
+tag is `none`; this does not imply full interactions between native categories
+and observation mechanisms. The source-batch cells permit up to 2 GiB of saved
+output per shard; other added cells retain 256 MiB. These are storage ceilings,
+not reservations or size estimates. All cells retain a 120-second shard deadline.
+Tune shard sizes from measured pilots; a large shard can still exceed either
+limit and does not silently bypass it.
+
+```python
+plan = g.generator_campaign(
+    version="generator-campaign-candidate-v2",
+    total=280, minimum_per_stratum=2, shard_size=2,
+    causal_limits=p.CausalLimits(parameters=8_000_000, working_bytes=1024**3),
+)
+```
+
+The same profile can plan 100M proposed task IDs with minimum 1,000 per cell.
+That is a quota calculation, not evidence of 100M completed tasks, manageable
+storage, downstream quality, or an hours-long runtime. Source-batch cells emit
+10,000 rows per task and need particular attention in storage/cost planning.
+The previously qualified V1 pilot does not establish V2 acceptance at its changed
+IDs; V2 has its own saved pilot evidence under ignored
+`docs/evidence/issue-30-tabforest-campaign/`.
+
+The V2 two-proposal-per-cell archive pilot passed **139 of 140 cells**. Its
+successful whole-cell archives contain 278 tasks, 64,832 rows and 122,076,410
+bytes, with 278 distinct exact observed-content signatures and no exact duplicate
+occurrences. Summed cell time was 63.65 seconds; process peak RSS was 537,724 KiB
+on the local ARM environment with one numerical thread, including interpreter
+memory. This is a small-pilot measurement, not a 100M runtime/storage forecast.
+
+The failing cell is `structural.mlp.small-context` at its new V2 source-ID range.
+A separate guarded run persisted one successful companion task and one
+`source-generation:uncertified-moments` rejection. No family, allocation or
+normalization check was removed to make the pilot green. All eight added
+TabForest cells passed separately through the guarded shard path, and selected
+binary shards resumed without additional generation. Further moment analysis
+and the successful-task/rejection policy remain necessary before treating V2
+as a production preset. The final complete repository checks also remain pending.

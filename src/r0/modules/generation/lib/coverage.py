@@ -27,6 +27,12 @@ def _canonical(value: Any) -> str:
 
 
 def _fresh(request: RunRequest) -> bool:
+    from r0.modules.priors import TabForestRecipe
+
+    if isinstance(request.recipe, TabForestRecipe):
+        # This request fits a new independent tree for each source task identity.
+        # A frozen RealizedTabForestRecipe is intentionally not admitted here.
+        return True
     if request.sampling is not None:
         return True
     if request.construction is not None:

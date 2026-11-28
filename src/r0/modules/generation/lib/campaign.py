@@ -24,11 +24,11 @@ def generator_campaign(
 ) -> CoveragePlan:
     """Plan only; generation requires an explicit bounded shard call.
 
-    This candidate exposes 33 source choices in four task regimes. Its quotas
+    V1 exposes 33 source choices in four regimes; V2 adds eight TabForest cells. Its quotas
     are r0 choices, not paper mixture weights or a downstream-quality claim.
     See docs/generator-campaign-preset.md for omissions and pilot requirements.
     """
-    if version != "generator-campaign-candidate-v1":
+    if version not in ("generator-campaign-candidate-v1", "generator-campaign-candidate-v2"):
         raise ValueError("unsupported generator campaign version")
     if causal_limits is not None and type(causal_limits) is not p.CausalLimits:
         raise ValueError("campaign resource profile requires frozen CausalLimits")
@@ -73,6 +73,17 @@ def generator_campaign(
                     f"{group}.{family}.{shape}", request, minimum=minimum_per_stratum, tags=tags
                 )
             )
+    if version == "generator-campaign-candidate-v2":
+        from r0.modules.generation.lib.campaign_tabforest import tabforest_campaign_strata
+
+        strata.extend(
+            tabforest_campaign_strata(
+                seed=seed,
+                minimum=minimum_per_stratum,
+                limits=causal_limits,
+                version=version,
+            )
+        )
     return CoveragePlan(
         tuple(strata),
         total,
