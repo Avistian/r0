@@ -75,11 +75,13 @@ def test_sampled_causal_session_saves_reopens_and_replays_its_graph(
         assert len(failures) == 1
         assert json.loads(failures[0].read_text()) == {
             "task_id": 10,
-            "error": "ValueError: nonfinite exp activation output; task was not retried",
-            "failure_version": "generation-failure-v2",
+            "error": (
+                "NumericalGenerationError: nonfinite exp activation output; task was not retried"
+            ),
+            "failure_version": "generation-failure-v3",
             "stage": "source-generation",
-            "reason": "unclassified",
-            "exception_type": "ValueError",
+            "reason": "numerical-nonfinite",
+            "exception_type": "NumericalGenerationError",
         }
         return
     result = session.request("generate", request)
