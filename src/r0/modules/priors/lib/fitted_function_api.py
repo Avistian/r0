@@ -74,6 +74,9 @@ from r0.modules.priors.lib.generation_errors import (
 from r0.modules.priors.lib.generation_errors import (
     MomentCertificationError as MomentCertificationError,
 )
+from r0.modules.priors.lib.generation_errors import (
+    NumericalGenerationError as NumericalGenerationError,
+)
 from r0.modules.priors.lib.measurement_observation import measurement_stages_from_dict
 from r0.modules.priors.lib.measurement_pipeline import (
     MeasurementDraw,
@@ -307,3 +310,5 @@ __all__ += [
 ]
 
 __all__ += ["MitraRecipe", "RealizedMitraRecipe"]
+
+__all__ += ["NumericalGenerationError"]

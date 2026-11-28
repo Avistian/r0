@@ -7,3 +7,7 @@ class GenerationResourceError(ValueError):
 
 class MomentCertificationError(ValueError):
     """Required finite moments could not be certified; not proof of divergence."""
+
+
+class NumericalGenerationError(ValueError):
+    """A finite-input generation operation produced nonfinite numerical values."""

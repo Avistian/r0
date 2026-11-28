@@ -104,3 +104,46 @@ def test_observation_stage_and_producer_validation_are_distinct(tmp_path: Path) 
     event = json.loads(next((tmp_path / "producer").rglob("failures-*.jsonl")).read_text())
     assert event["stage"] == "producer-validation"
     assert event["reason"] == "unclassified"
+
+
+def test_real_v3_activation_overflow_has_typed_durable_reason(tmp_path: Path) -> None:
+    from r0.modules import priors as p
+
+    plan = g.generator_campaign(
+        version="generator-campaign-candidate-v3",
+        total=344,
+        minimum_per_stratum=2,
+        shard_size=2,
+        causal_limits=p.CausalLimits(parameters=8_000_000, working_bytes=1024**3),
+    )
+    allocation = next(
+        a for a in g.coverage_allocations(plan) if a.key == "structural.mlp.wide-noisy"
+    )
+    g.run_coverage_shard(plan, allocation.first_shard, tmp_path)
+    failures = list(tmp_path.rglob("failures-*.jsonl"))
+    assert len(failures) == 1
+    event = json.loads(failures[0].read_text())
+    assert event["task_id"] == 287
+    assert "nonfinite relu_power activation output" in event["error"]
+    assert event["failure_version"] == "generation-failure-v3"
+    assert event["reason"] == "numerical-nonfinite"
+    assert event["exception_type"] == "NumericalGenerationError"
+    assert failure_bucket(event) == "source-generation:numerical-nonfinite"
+    report = g.inspect_coverage(plan, tmp_path)
+    assert report["failure_events_by_stage_reason"] == {"source-generation:numerical-nonfinite": 1}
+    before = failures[0].read_bytes()
+    g.run_coverage_shard(plan, allocation.first_shard, tmp_path)
+    assert failures[0].read_bytes() == before
+
+
+def test_numerical_category_preserves_legacy_meaning_and_does_not_parse_messages() -> None:
+    from r0.modules import priors as p
+    from r0.modules.generation.lib.failures import failure_details
+
+    old = failure_details(ValueError("nonfinite relu_power activation output"), "producer")
+    assert old["failure_version"] == "generation-failure-v2"
+    assert failure_bucket(dict(old)) == "producer:unclassified"
+    new = failure_details(p.NumericalGenerationError("nonfinite output"), "producer")
+    assert failure_bucket(dict(new)) == "producer:numerical-nonfinite"
+    with pytest.raises(ValueError, match="structured failure"):
+        failure_bucket({**new, "failure_version": "generation-failure-v2"})

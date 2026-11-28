@@ -1,6 +1,10 @@
 """Stage-bound failure provenance and conservative reason classification."""
 
-from r0.modules.priors import GenerationResourceError, MomentCertificationError
+from r0.modules.priors import (
+    GenerationResourceError,
+    MomentCertificationError,
+    NumericalGenerationError,
+)
 
 
 def mark_failure_stage(error: Exception, stage: str) -> None:
@@ -20,10 +24,14 @@ def failure_details(error: Exception, fallback_stage: str) -> dict[str, str]:
         if isinstance(error, (GenerationResourceError, MemoryError))
         else "uncertified-moments"
         if isinstance(error, MomentCertificationError)
+        else "numerical-nonfinite"
+        if isinstance(error, NumericalGenerationError)
         else "unclassified"
     )
     return {
-        "failure_version": "generation-failure-v2",
+        "failure_version": "generation-failure-v3"
+        if reason == "numerical-nonfinite"
+        else "generation-failure-v2",
         "stage": stage,
         "reason": reason,
         "exception_type": type(error).__name__,
@@ -34,12 +42,15 @@ def failure_bucket(record: dict[str, object]) -> str:
     fields = {"failure_version", "stage", "reason", "exception_type"}
     if not fields.intersection(record):
         return "unknown:unclassified"
+    reasons = ("resource-limit", "uncertified-moments", "unclassified")
+    if record.get("failure_version") == "generation-failure-v3":
+        reasons += ("numerical-nonfinite",)
     if (
         not fields <= record.keys()
-        or record["failure_version"] != "generation-failure-v2"
+        or record["failure_version"] not in ("generation-failure-v2", "generation-failure-v3")
         or record["stage"]
         not in ("source-generation", "observation", "producer", "producer-validation")
-        or record["reason"] not in ("resource-limit", "uncertified-moments", "unclassified")
+        or record["reason"] not in reasons
         or type(record["exception_type"]) is not str
     ):
         raise ValueError("invalid structured failure event")

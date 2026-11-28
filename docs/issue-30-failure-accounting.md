@@ -63,3 +63,30 @@ recorded per-task failures. Other kernels still need explicit typed reasons;
 construction/calibration/evaluation sub-stages and transformation counters remain
 open. Queue/consumption events depend on #33. This change neither adds automatic
 replacement draws nor guarantees accepted-output quotas for a 100M proposal plan.
+
+## Computed nonfinite activation outputs
+
+`NumericalGenerationError` distinguishes nonfinite arithmetic from resource
+admission and finite-moment certification. It remains a `ValueError` subclass.
+The causal activation evaluator raises it for nonfinite computed outputs and
+input/output affine rescaling. Nonfinite caller-supplied inputs and invalid
+mathematical domains remain ordinary validation errors. This first numerical
+category does not cover every other kernel yet.
+
+These events use `generation-failure-v3` with reason `numerical-nonfinite`.
+Previously supported categories retain their v2 representation. Readers accept
+both versions; they do not reinterpret old `unclassified` messages or rewrite
+sealed failure history. A numerical reason in a v2 record is rejected rather than
+silently changing the meaning of that version.
+
+The V3 campaign's real source task 287 (`structural.mlp.wide-noisy`) reproduces a
+nonfinite `relu_power` output. A guarded run now retains the numerical category
+and the original error text; coverage aggregates it as
+`source-generation:numerical-nonfinite`. Default resume leaves the failed task and
+its event untouched. Historical V3 pilot evidence still correctly reports its
+original `source-generation:unclassified` event. Its later replacement remains a
+separate proposal, not a retry or repair of task 287.
+
+The change does not clamp values, weaken moment checks, alter random draws or
+retry the generator. RED/GREEN evidence is ignored under
+`docs/evidence/issue-30-numerical-rejections/`.

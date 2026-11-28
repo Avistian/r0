@@ -14,6 +14,7 @@ from r0.modules.priors.lib.category_subset import (
     evaluate_category_subset,
     validate_category_subset,
 )
+from r0.modules.priors.lib.generation_errors import NumericalGenerationError
 from r0.modules.priors.lib.tabicl_fourier import (
     FOURIER_KINDS,
     evaluate_fourier_activation,
@@ -191,7 +192,9 @@ def primitive_activation(value: torch.Tensor, activation: CausalActivation) -> t
     if "input_scale" in parameters or "input_shift" in parameters:
         value = parameters.get("input_scale", 1.0) * value + parameters.get("input_shift", 0.0)
         if not torch.isfinite(value).all():
-            raise ValueError("nonfinite rescaled activation input; task was not retried")
+            raise NumericalGenerationError(
+                "nonfinite rescaled activation input; task was not retried"
+            )
     if activation.kind == "log" and torch.any(value <= 0):
         raise ValueError("log activation requires strictly positive inputs; use log_abs explicitly")
     if activation.kind == CATEGORY_SUBSET_KIND:
@@ -239,11 +242,15 @@ def primitive_activation(value: torch.Tensor, activation: CausalActivation) -> t
     else:
         result = _FIXED[activation.kind](value)
     if not torch.isfinite(result).all():
-        raise ValueError(f"nonfinite {activation.kind} activation output; task was not retried")
+        raise NumericalGenerationError(
+            f"nonfinite {activation.kind} activation output; task was not retried"
+        )
     if "output_scale" in parameters or "output_shift" in parameters:
         result = parameters.get("output_scale", 1.0) * result + parameters.get("output_shift", 0.0)
         if not torch.isfinite(result).all():
-            raise ValueError("nonfinite rescaled activation output; task was not retried")
+            raise NumericalGenerationError(
+                "nonfinite rescaled activation output; task was not retried"
+            )
     return result
 
 
