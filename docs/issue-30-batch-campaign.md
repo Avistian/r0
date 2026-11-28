@@ -50,11 +50,36 @@ Weak/disconnected graphs and absent classes are not repaired. Numerical and
 resource failures retain their original IDs and failure records. Use measured
 pilot outcomes to assess realized coverage; neither 244 declared cells nor a
 100M allocation proves distribution quality, throughput, storage capacity or
-full #28–30 completion. The current pinned Colab notebook still selects V4;
-V5 is available from a checkout containing this implementation, with a separate
-output directory and immutable plan. Hosted Colab execution remains unverified.
+full #28–30 completion. The pinned Colab notebook keeps V4 as its default and offers V5 through
+`PILOT = "broad-with-batch"`. Choose a separate output directory and preserve
+the immutable plan. Hosted Colab execution remains unverified.
 
 Focused test and bounded-pilot evidence is retained under the gitignored
 `docs/evidence/issue-30-batch-campaign/` directory. Earlier candidate allocations,
 JSON plan replay, fixed-population rejection and guarded save/resume are checked
 separately from broader resource and diversity qualification.
+
+## Bounded V5 addition pilot
+
+At source `51033b97b2f30b0d13fc4e0058be43c530455a54`, the 48 added cells each
+committed two datasets: **96 proposed, 96 saved, zero failed, zero pending** in
+those cells. The earlier 196 cells were not rerun; they remain pending in this
+pilot's full-plan report. This is not a fresh acceptance result for all V5 cells.
+
+The local aarch64 CPU run used one worker and one numerical thread. Its guarded
+shard times summed to 491.43 seconds; the slowest two-task shard took 22.19 seconds.
+The 96 compressed archives totalled 13,785,218 bytes. The largest child-reported
+peak RSS was 491,417,600 bytes; this is process RSS, not incremental generator
+memory or aggregate concurrent-process memory. The measurements include worker
+startup and apply to these small 16-row configurations on local storage. They
+exclude Colab installation and Drive persistence, and do not predict 100M costs.
+
+Raw per-cell results, requests, archives and summaries remain gitignored beside
+the pilot runner. They preserve proposal IDs and the full requested denominator.
+
+An archive-backed observed-content index checked all 96 saved tasks (1,536 rows,
+768 query targets). It found 96 distinct exact observed-task signatures and zero
+duplicate excess. Signatures include observed values, labels, schema and split
+indices; they exclude mechanism records. Near duplicates, mechanism equivalence
+and downstream usefulness remain **NOT_MEASURED**. The full campaign report still
+counts the 392 unexecuted earlier-cell proposals as pending.

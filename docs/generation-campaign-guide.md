@@ -2,12 +2,16 @@
 
 Use [generation-campaign.ipynb](../notebooks/generation-campaign.ipynb) for headless
 CPU generation. The notebook pins generator source to
-`48ad44bd1416151ff4399e80609d44697a203112` and installs that checkout's `uv.lock`
+`51033b97b2f30b0d13fc4e0058be43c530455a54` and installs that checkout's `uv.lock`
 with Python 3.12 in a separate environment. Data cells invoke that environment,
 not the notebook kernel's installed ML packages. This pin also includes the
 [numerical and typed warm-up generators](issue-28-warmup-datasets.md); they are
-available as standalone CLI configurations but are not yet cells in the 196-cell
-campaign preset. Setup downloads dependencies;
+available as standalone CLI configurations. The typed path is also included in
+the optional V5 campaign.
+Select `PILOT = "broad-with-batch"` in a new output directory for 488 attempts
+across 244 cells; the default V4 preset still has 196 cells. See the
+[actual-row campaign contract](issue-30-batch-campaign.md) for coverage and limits.
+Setup downloads dependencies;
 local validation of the notebook does not prove hosted installation works.
 
 The default notebook pilot covers 196 declared cells across analytic, causal,
