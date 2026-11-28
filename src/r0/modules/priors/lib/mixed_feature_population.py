@@ -40,7 +40,7 @@ class MixedFeaturePlan:
         # Same feature laws as fitted Mitra, with no exposed unused target controls.
         MixedFitPopulation(**fields)
 
-    def admit(self, rows: int, features: int, limits: CausalLimits) -> None:
+    def admit(self, rows: int, features: int, limits: CausalLimits) -> dict[str, int]:
         if (
             type(rows) is not int
             or not 1 <= rows <= 20000
@@ -49,7 +49,7 @@ class MixedFeaturePlan:
             or type(limits) is not CausalLimits
         ):
             raise ValueError("invalid mixed feature population dimensions or limits")
-        limits.admit_dimensions(
+        return limits.admit_dimensions(
             (features,),
             ((),),
             rows=rows,

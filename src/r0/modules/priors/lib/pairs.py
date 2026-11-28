@@ -11,6 +11,10 @@ from numpy.typing import NDArray
 from r0.modules.priors.lib.causal_limits import CausalLimits
 from r0.modules.priors.lib.compositions import CompositeRecipe
 from r0.modules.priors.lib.converted_causal_records import ConvertedCausalRecipe
+from r0.modules.priors.lib.direct_forest_recipe import (
+    DirectForestRecipe,
+    RealizedDirectForestRecipe,
+)
 from r0.modules.priors.lib.generate import Recipe, generate_task, recipe_from_dict
 from r0.modules.priors.lib.linear import LinearRecipe
 from r0.modules.priors.lib.mitra_recipe import MitraRecipe, RealizedMitraRecipe
@@ -59,6 +63,8 @@ def paired_recipe(
     if isinstance(
         recipe,
         (
+            DirectForestRecipe,
+            RealizedDirectForestRecipe,
             MitraRecipe,
             RealizedMitraRecipe,
             TabForestRecipe,

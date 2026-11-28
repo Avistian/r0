@@ -200,14 +200,24 @@ def _source_matches(record: dict[str, Any], request: RunRequest, task_id: int) -
             and record.get("sampling") == sampling_record(request)
         )
     from r0.modules.priors import (
+        DirectForestRecipe,
         MitraRecipe,
+        RealizedDirectForestRecipe,
         RealizedMitraRecipe,
         RealizedTabForestRecipe,
         TabForestRecipe,
     )
 
     if isinstance(
-        selected, (TabForestRecipe, RealizedTabForestRecipe, MitraRecipe, RealizedMitraRecipe)
+        selected,
+        (
+            TabForestRecipe,
+            RealizedTabForestRecipe,
+            MitraRecipe,
+            RealizedMitraRecipe,
+            DirectForestRecipe,
+            RealizedDirectForestRecipe,
+        ),
     ):
         raw = record.get("recipe")
         if type(raw) is not dict or any(
@@ -217,19 +227,26 @@ def _source_matches(record: dict[str, Any], request: RunRequest, task_id: int) -
             return False
         expected_request = (
             selected.request
-            if isinstance(selected, (RealizedTabForestRecipe, RealizedMitraRecipe))
+            if isinstance(
+                selected, (RealizedTabForestRecipe, RealizedMitraRecipe, RealizedDirectForestRecipe)
+            )
             else selected
         )
         realized = recipe_from_dict(
             cast(dict[str, Any], raw), limits=request.causal_limits or expected_request.limits
         )
         return (
-            isinstance(realized, (RealizedTabForestRecipe, RealizedMitraRecipe))
+            isinstance(
+                realized, (RealizedTabForestRecipe, RealizedMitraRecipe, RealizedDirectForestRecipe)
+            )
             and (realized.seed, realized.task_id) == (request.seed, task_id)
             and json.dumps(asdict(realized.request), sort_keys=True)
             == json.dumps(asdict(expected_request), sort_keys=True)
             and (
-                not isinstance(selected, (RealizedTabForestRecipe, RealizedMitraRecipe))
+                not isinstance(
+                    selected,
+                    (RealizedTabForestRecipe, RealizedMitraRecipe, RealizedDirectForestRecipe),
+                )
                 or json.dumps(asdict(selected), sort_keys=True) == json.dumps(raw, sort_keys=True)
             )
             and record.get("sampling") == sampling_record(request)

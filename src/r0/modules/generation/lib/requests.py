@@ -65,7 +65,9 @@ class RunRequest:
 
         validate_xgboost_population_run(self)
         from r0.modules.priors import (
+            DirectForestRecipe,
             MitraRecipe,
+            RealizedDirectForestRecipe,
             RealizedMitraRecipe,
             RealizedTabForestRecipe,
             TabForestRecipe,
@@ -73,17 +75,30 @@ class RunRequest:
 
         if isinstance(
             self.recipe,
-            (TabForestRecipe, RealizedTabForestRecipe, MitraRecipe, RealizedMitraRecipe),
+            (
+                TabForestRecipe,
+                RealizedTabForestRecipe,
+                MitraRecipe,
+                RealizedMitraRecipe,
+                DirectForestRecipe,
+                RealizedDirectForestRecipe,
+            ),
         ):
             source = (
                 self.recipe.request
-                if isinstance(self.recipe, (RealizedTabForestRecipe, RealizedMitraRecipe))
+                if isinstance(
+                    self.recipe,
+                    (RealizedTabForestRecipe, RealizedMitraRecipe, RealizedDirectForestRecipe),
+                )
                 else self.recipe
             )
             if self.device != "cpu":
                 raise ValueError("standalone tree runs require CPU")
             source.admit(self.causal_limits)
-            if isinstance(self.recipe, (RealizedTabForestRecipe, RealizedMitraRecipe)) and (
+            if isinstance(
+                self.recipe,
+                (RealizedTabForestRecipe, RealizedMitraRecipe, RealizedDirectForestRecipe),
+            ) and (
                 self.count != 1
                 or (self.seed, self.start) != (self.recipe.seed, self.recipe.task_id)
             ):

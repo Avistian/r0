@@ -47,7 +47,7 @@ advancement, JSON replay, tamper rejection, no-category and single-category
 populations, resource admission and rollback after a rejected geometric draw.
 Evidence is ignored under `docs/evidence/issue-28-mixed-features/`.
 
-The directly sampled forest core and graph adapters already exist. Composing
-this feature population with the frozen/per-row forest lifecycles into a standalone
-`generate_task` recipe, archive/CLI request and campaign profile remains required.
-This component alone does not close the direct-forest delivery requirement.
+The [standalone direct-forest task](issue-28-direct-forest-tasks.md) now composes
+these features with frozen/per-row forest lifecycles through shared task, archive,
+CLI and resume APIs. Campaign profiles and full release verification remain
+required; this component alone does not close every direct-forest obligation.

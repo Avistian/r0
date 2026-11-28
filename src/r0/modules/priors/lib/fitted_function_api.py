@@ -11,6 +11,10 @@ from r0.modules.priors.lib.categorical_model_tree import (
     sample_category_subset_splits,
 )
 from r0.modules.priors.lib.category_subset import category_subset_activation
+from r0.modules.priors.lib.direct_forest_recipe import (
+    DirectForestRecipe,
+    RealizedDirectForestRecipe,
+)
 from r0.modules.priors.lib.fitted_graph import (
     FittedFunctionalCausalRecipe as FittedFunctionalCausalRecipe,
 )
@@ -325,3 +329,5 @@ __all__ += [
     "sample_mixed_features",
     "mixed_feature_population_from_dict",
 ]
+
+__all__ += ["DirectForestRecipe", "RealizedDirectForestRecipe"]

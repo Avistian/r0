@@ -6,6 +6,10 @@ from r0.modules.priors.lib.compositions import (
     CompositeRecipe,
 )
 from r0.modules.priors.lib.converted_causal_records import ConvertedCausalRecipe
+from r0.modules.priors.lib.direct_forest_recipe import (
+    DirectForestRecipe,
+    RealizedDirectForestRecipe,
+)
 from r0.modules.priors.lib.dual_targets import (
     DualTargetRecipe,
 )
@@ -52,6 +56,8 @@ from r0.modules.priors.lib.typed_topology_graph import TypedTopologyGraph
 
 type Recipe = (
     PopulationRecipe
+    | DirectForestRecipe
+    | RealizedDirectForestRecipe
     | MitraRecipe
     | RealizedMitraRecipe
     | TabForestRecipe

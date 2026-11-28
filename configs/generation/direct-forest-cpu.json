@@ -1,0 +1,30 @@
+{
+  "recipe": {
+    "version": "direct-forest-task-request-r0-v1",
+    "plan": {
+      "input_width": 3,
+      "intervals": [[-3.0, 3.0], [-3.0, 3.0], [-3.0, 3.0]],
+      "estimators": 2,
+      "min_depth": 1,
+      "max_depth": 2,
+      "task": "classification",
+      "classes": 3,
+      "leaf_mean": [],
+      "leaf_scale": [],
+      "class_assignment": "zero-start-cycle",
+      "tie_break": "smallest",
+      "source": "mitra-algorithm4-v1",
+      "lifecycle": "fresh-forest-per-row",
+      "populations": 16
+    },
+    "features": {"categorical_fraction": [0.2, 0.8]},
+    "rows": 16,
+    "context_rows": 8
+  },
+  "seed": 28,
+  "count": 4,
+  "max_seconds": 120,
+  "max_bytes": 67108864,
+  "group_size": 2,
+  "device": "cpu"
+}

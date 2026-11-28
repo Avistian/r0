@@ -5,7 +5,7 @@ oblivious trees, sklearn fitting and XGBoost fitting. No training data or backen
 is used. Later [population adapters](issue-28-recursive-populations.md) and
 [graph adapters](issue-28-recursive-population-dags.md) extend this core.
 The [standalone mixed-feature input path](issue-28-mixed-feature-populations.md)
-is now available; its full standalone task composition remains required. UI work
+now feeds the [standalone task and CLI](issue-28-direct-forest-tasks.md). UI work
 is tracked separately in #126. This core does not close every source-profile
 or hyperparameter-prior obligation.
 
