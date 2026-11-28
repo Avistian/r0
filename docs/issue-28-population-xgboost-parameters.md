@@ -43,7 +43,7 @@ Focused evidence checks the law against NumPy across three engines and row
 counts 1, 8, 16, 31, 32 and 1024, exact JSON replay, tampering, resource rejection,
 and a real eight-row fit against a separately trained native XGBoost model.
 Logs are retained under ignored `docs/evidence/issue-28-population-xgboost-parameters/`.
-This is a prerequisite for the combined TabICL source-architecture/population
-sampler. That composition and binding these parameter receipts into its saved
-task remain open; keeping only the fitted graph would lose the sampled-prior
-provenance. This change does not close the whole source profile or #28–30.
+The [sampled actual-parent graph API](issue-28-sampled-population-xgboost.md) now
+binds these parameter receipts to fitted graphs and saved tasks. The automatic
+TabICL source-architecture/population sampler remains open. These components do
+not close the whole source profile or #28–30.

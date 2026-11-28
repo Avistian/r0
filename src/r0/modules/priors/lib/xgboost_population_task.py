@@ -21,7 +21,8 @@ def preflight_xgboost_population_record(record: Any):
     record = validate_population_record_metadata(record)
     raw = record["recipe"]
     if (
-        raw.get("version") != "population-xgboost-graph-v1"
+        raw.get("version")
+        not in ("population-xgboost-graph-v1", "sampled-population-xgboost-graph-v1")
         or record["execution"]["implementation"] != raw["version"]
         or record["execution"]["device"] != "cpu"
     ):

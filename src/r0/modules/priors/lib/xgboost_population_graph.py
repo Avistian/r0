@@ -77,6 +77,8 @@ def admit_xgboost_population_graph(
     limits: CausalLimits,
     raw_limits: RawDrawLimits,
     retained: object = None,
+    *,
+    parameter_reservation: tuple[int, int] = (0, 0),
 ) -> None:
     if (
         type(base) not in ANCESTOR_TYPES
@@ -93,6 +95,8 @@ def admit_xgboost_population_graph(
         or not plans
     ):
         raise ValueError("population XGBoost needs complete plans and limits")
+    if any(type(v) is not int or v < 0 for v in parameter_reservation):
+        raise ValueError("invalid population XGBoost parameter reservation")
     equations = population_equations(base)
     seen: set[int] = set()
     cost = 0
@@ -138,8 +142,11 @@ def admit_xgboost_population_graph(
         observation_metadata_cost(retained, limits)
     numbers, storage = observation_metadata_cost((base, plans), limits)
     if (
-        ancestor_work + cost + 4 * storage > limits.working_bytes
-        or report["parameters"] + numbers + sum(p.retained_number_bound for _, p in plans)
+        ancestor_work + cost + 4 * storage + parameter_reservation[1] > limits.working_bytes
+        or report["parameters"]
+        + numbers
+        + parameter_reservation[0]
+        + sum(p.retained_number_bound for _, p in plans)
         > limits.parameters
     ):
         raise ValueError("population XGBoost complete graph/fit aggregate exceeds limits")
@@ -181,7 +188,8 @@ class XGBoostPopulationGraph:
 
     def validate(self) -> None:
         if (
-            self.version != "population-xgboost-graph-v1"
+            self.version
+            not in ("population-xgboost-graph-v1", "sampled-population-xgboost-graph-v1")
             or type(self.fits) is not tuple
             or not self.fits
             or any(

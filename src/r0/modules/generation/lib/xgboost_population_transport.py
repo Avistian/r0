@@ -32,9 +32,9 @@ def preflight_xgboost_population_run(
 ) -> None:
     from r0.modules.generation.lib.requests import RunRequest
 
-    if (
-        type(raw) is dict
-        and cast(dict[str, Any], raw).get("version") == "population-xgboost-graph-v1"
+    if type(raw) is dict and cast(dict[str, Any], raw).get("version") in (
+        "population-xgboost-graph-v1",
+        "sampled-population-xgboost-graph-v1",
     ):
         preflight_xgboost_population_generation(
             cast(dict[str, Any], raw),

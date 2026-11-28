@@ -24,6 +24,7 @@ def network_graph(data: dict[str, Any]) -> dict[str, Any]:
             continue
         if task.episode_id != data["episode_id"] or record["recipe"].get("version") not in (
             "population-xgboost-graph-v1",
+            "sampled-population-xgboost-graph-v1",
             "calibrated-population-graph-v1",
             "calibrated-population-query-v1",
             "calibrated-population-intervention-v1",

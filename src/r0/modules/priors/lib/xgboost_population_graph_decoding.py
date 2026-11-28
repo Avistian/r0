@@ -30,8 +30,17 @@ def preflight_xgboost_population_graph(data: Any, *, limits: CausalLimits = _DEF
 
     observation_metadata_cost(data, limits)
     try:
-        raw = gp_fields(data, XGBoostPopulationGraph)
-        if raw["version"] != "population-xgboost-graph-v1":
+        from r0.modules.priors.lib.sampled_population_xgboost import SampledXGBoostPopulationGraph
+
+        sampled = (
+            type(data) is dict
+            and cast(dict[str, Any], data).get("version") == "sampled-population-xgboost-graph-v1"
+        )
+        raw = gp_fields(data, SampledXGBoostPopulationGraph if sampled else XGBoostPopulationGraph)
+        if raw["version"] not in (
+            "population-xgboost-graph-v1",
+            "sampled-population-xgboost-graph-v1",
+        ):
             raise ValueError("invalid population XGBoost graph version")
         cap = CausalLimits(**gp_fields(raw["limits"], CausalLimits))
         if any(getattr(cap, f.name) > getattr(limits, f.name) for f in fields(CausalLimits)):
@@ -49,6 +58,12 @@ def preflight_xgboost_population_graph(data: Any, *, limits: CausalLimits = _DEF
         nodes = [gp_fields(v, PopulationXGBoostNodeFit) for v in raw["fits"]]
         fits = [population_xgboost_fit_metadata(n["realization"], limits=cap) for n in nodes]
         plans = tuple((n["node"], f.plan) for n, f in zip(nodes, fits, strict=True))
+        if sampled:
+            from r0.modules.priors.lib.sampled_population_xgboost_metadata import (
+                preflight_population_parameters,
+            )
+
+            preflight_population_parameters(raw, preview, plans, cap, budget)
         admit_xgboost_population_graph(
             preview,
             plans,
@@ -102,6 +117,12 @@ def xgboost_population_graph_from_dict(
     from r0.modules.priors.lib.generate import recipe_from_dict
 
     raw, cap = preflight_xgboost_population_graph(data, limits=limits)
+    from r0.modules.priors.lib.xgboost_parameter_decoding import sampled_xgboost_plan_from_dict
+
+    samples = tuple(
+        (n, sampled_xgboost_plan_from_dict(s, limits=cap))
+        for n, s in raw.get("parameter_samples", ())
+    )
     base = recipe_from_dict(raw["base"], limits=cap)
     if type(base) not in ANCESTOR_TYPES:
         raise ValueError("population XGBoost requires authored base")
@@ -119,15 +140,24 @@ def xgboost_population_graph_from_dict(
         )
         for n in raw["fits"]
     )
-    result = XGBoostPopulationGraph(
-        base,
-        fits,
-        raw["population"],
-        raw["fit_seed"],
-        raw["fit_task_id"],
-        cap,
-        RawDrawLimits(**raw["raw_limits"]),
+    arguments: dict[str, Any] = dict(
+        base=base,
+        fits=fits,
+        population=raw["population"],
+        fit_seed=raw["fit_seed"],
+        fit_task_id=raw["fit_task_id"],
+        limits=cap,
+        raw_limits=RawDrawLimits(**raw["raw_limits"]),
     )
+    if raw["version"] == "sampled-population-xgboost-graph-v1":
+        from r0.modules.priors.lib.sampled_population_xgboost import SampledXGBoostPopulationGraph
+
+        result = SampledXGBoostPopulationGraph(
+            **arguments,
+            parameter_samples=samples,
+        )
+    else:
+        result = XGBoostPopulationGraph(**arguments)
     if not gp_payload_equal(asdict(result), data):
         raise ValueError("population XGBoost differs from canonical archive")
     return result

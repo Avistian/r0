@@ -14,6 +14,10 @@ from r0.modules.priors.lib.sampled_fitted_graph import (
     SampledFittedFunctionalCausalRecipe,
     sample_parameterized_fitted_graph,
 )
+from r0.modules.priors.lib.sampled_population_xgboost import (
+    SampledXGBoostPopulationGraph,
+    sample_parameterized_xgboost_population_graph,
+)
 from r0.modules.priors.lib.sampled_xgboost_graph import (
     SampledXGBoostGraph,
     sample_parameterized_xgboost_graph,
@@ -27,6 +31,8 @@ from r0.modules.priors.lib.xgboost_parameter_sampling import (
 )
 
 __all__ = [
+    "SampledXGBoostPopulationGraph",
+    "sample_parameterized_xgboost_population_graph",
     "sample_tabicl_tree_graph",
     "SampledXGBoostGraph",
     "sample_parameterized_xgboost_graph",

@@ -240,7 +240,10 @@ def _run(
                             if request.observation is not None
                             else task
                         )
-                        if record["recipe"].get("version") == "population-xgboost-graph-v1":
+                        if record["recipe"].get("version") in (
+                            "population-xgboost-graph-v1",
+                            "sampled-population-xgboost-graph-v1",
+                        ):
                             from r0.modules.priors.lib.xgboost_population_task import (
                                 validate_xgboost_population_task,
                             )

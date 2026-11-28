@@ -43,7 +43,7 @@ def explain_generation(
         raise ValueError("inspection requires caller-owned causal limits")
     record = json.loads(task.recipe_json)
     raw = record.get("recipe", {})
-    if raw.get("version") == "population-xgboost-graph-v1":
+    if raw.get("version") in ("population-xgboost-graph-v1", "sampled-population-xgboost-graph-v1"):
         from r0.modules.priors.lib.xgboost_population_inspection import explain_xgboost_population
 
         return explain_xgboost_population(
