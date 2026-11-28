@@ -94,6 +94,12 @@ from r0.modules.priors.lib.missingness import (
     missingness_plan_record,
 )
 from r0.modules.priors.lib.missingness_censor import MissingnessCensor
+from r0.modules.priors.lib.mitra_population import (
+    MitraPredictionPopulation,
+    generate_mitra_population,
+    mitra_population_from_dict,
+    predict_mitra_population,
+)
 from r0.modules.priors.lib.mixed_model_tree import NumericProjectionSplit, mixed_model_tree_recipe
 from r0.modules.priors.lib.model_leaf_tree import model_leaf_tree_recipe
 from r0.modules.priors.lib.network_recipe import NetworkRecipe as NetworkRecipe
@@ -291,3 +297,10 @@ __all__ += [
 ]
 
 __all__ += ["TabForestRecipe", "RealizedTabForestRecipe"]
+
+__all__ += [
+    "MitraPredictionPopulation",
+    "generate_mitra_population",
+    "predict_mitra_population",
+    "mitra_population_from_dict",
+]
