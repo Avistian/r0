@@ -240,6 +240,12 @@ def _run(
                             if request.observation is not None
                             else task
                         )
+                        if record["recipe"].get("version") == "class-frequency-task-r0-v1":
+                            from r0.modules.priors import validate_class_frequency_task
+
+                            validate_class_frequency_task(
+                                source_task, limits=request.causal_limits or CausalLimits()
+                            )
                         if record["recipe"].get("version") == "warmup-batch-graph-recipe-v1":
                             from r0.modules.priors.lib.warmup_batch_task import (
                                 validate_warmup_batch_task,

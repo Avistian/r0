@@ -26,6 +26,7 @@ def network_graph(data: dict[str, Any]) -> dict[str, Any]:
             "actual-batch-graph-recipe-v1",
             "actual-typed-batch-graph-recipe-v1",
             "warmup-batch-graph-recipe-v1",
+            "class-frequency-task-r0-v1",
             "population-xgboost-graph-v1",
             "sampled-population-xgboost-graph-v1",
             "calibrated-population-graph-v1",

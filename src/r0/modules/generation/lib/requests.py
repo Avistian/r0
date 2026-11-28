@@ -55,6 +55,9 @@ class RunRequest:
     observation: ObservationRequest | None = None
 
     def __post_init__(self) -> None:
+        from r0.modules.generation.lib.class_frequency_transport import validate_frequency_run
+
+        validate_frequency_run(self)
         if self.observation is not None and (
             type(self.observation) is not ObservationRequest or self.device != "cpu"
         ):

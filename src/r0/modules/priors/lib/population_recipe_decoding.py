@@ -7,6 +7,10 @@ from r0.modules.priors.lib.causal_limits import CausalLimits
 
 def population_recipe_from_dict(fields: dict[str, Any], *, limits: CausalLimits):
     version = fields.get("version", "linear-v1")
+    if version == "class-frequency-task-r0-v1":
+        from r0.modules.priors.lib.class_frequency_task import class_frequency_recipe_from_dict
+
+        return class_frequency_recipe_from_dict(fields, limits=limits)
     if version == "warmup-batch-graph-recipe-v1":
         from r0.modules.priors.lib.warmup_batch_task import warmup_batch_recipe_from_dict
 

@@ -40,6 +40,11 @@ def preflight_batch_run(raw: Any, fields: dict[str, Any], construction: Any) -> 
     if type(raw) is not dict:
         return
     record = cast(dict[str, Any], raw)
+    if record.get("version") == "class-frequency-task-r0-v1":
+        if fields.get("sampling") is not None or construction is not None:
+            raise ValueError("class frequency wrapper requires an explicit source recipe")
+        preflight_batch_run(record.get("base"), fields, None)
+        return
     if record.get("version") in (
         "actual-batch-graph-recipe-v1",
         "actual-typed-batch-graph-recipe-v1",

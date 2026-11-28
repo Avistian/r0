@@ -5,6 +5,10 @@ from r0.modules.priors.lib.calibrated_population_intervention import (
     CalibratedPopulationIntervention,
 )
 from r0.modules.priors.lib.calibrated_population_query import CalibratedPopulationQuery
+from r0.modules.priors.lib.class_frequency_task import (
+    ClassFrequencyRecipe,
+    generate_class_frequency_task,
+)
 from r0.modules.priors.lib.gp_root_calibration import GPRootCalibration, generate_calibrated_gp_root
 from r0.modules.priors.lib.gp_root_dags import GPRootDAGRecipe, generate_gp_root_dag
 from r0.modules.priors.lib.gp_root_intervention import GPRootIntervention
@@ -27,7 +31,8 @@ from r0.modules.priors.lib.xgboost_population_graph import XGBoostPopulationGrap
 from r0.modules.priors.lib.xgboost_population_output import generate_xgboost_population_graph
 
 type PopulationRecipe = (
-    WarmupBatchRecipe
+    ClassFrequencyRecipe
+    | WarmupBatchRecipe
     | TypedBatchGraphRecipe
     | BatchGraphRecipe
     | GPRootIntervention
@@ -45,6 +50,7 @@ type PopulationRecipe = (
 )
 
 POPULATION_RECIPE_TYPES = (
+    ClassFrequencyRecipe,
     WarmupBatchRecipe,
     TypedBatchGraphRecipe,
     BatchGraphRecipe,
@@ -70,6 +76,8 @@ def generate_population_recipe(
     task_id: int,
     device: str,
 ) -> TrainingTask:
+    if isinstance(recipe, ClassFrequencyRecipe):
+        return generate_class_frequency_task(recipe, seed=seed, task_id=task_id, device=device)
     if isinstance(recipe, WarmupBatchRecipe):
         return generate_warmup_batch_task(recipe, seed=seed, task_id=task_id, device=device)
     if isinstance(recipe, TypedBatchGraphRecipe):

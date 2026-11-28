@@ -34,6 +34,7 @@ def is_population_task_record(record: Any, card: Any) -> bool:
         return False
     recipe = cast(dict[str, Any], record).get("recipe")
     return type(recipe) is dict and cast(dict[str, Any], recipe).get("version") in (
+        "class-frequency-task-r0-v1",
         "actual-batch-graph-recipe-v1",
         "actual-typed-batch-graph-recipe-v1",
         "warmup-batch-graph-recipe-v1",
