@@ -3,6 +3,7 @@
 import hashlib
 import math
 from dataclasses import asdict, dataclass
+from typing import Any
 
 import numpy as np
 from numpy.typing import NDArray
@@ -10,6 +11,7 @@ from numpy.typing import NDArray
 from r0.modules.priors.lib.activation_sampling import finite_number
 from r0.modules.priors.lib.causal_limits import CausalLimits
 from r0.modules.priors.lib.generator_snapshot import GeneratorSnapshot, snapshot_generator
+from r0.modules.priors.lib.missingness_censor import MissingnessCensor, censor_from_dict
 from r0.modules.priors.lib.raw_draw_capture import raw_transactions
 
 _DEFAULT = CausalLimits()
@@ -26,6 +28,7 @@ class MissingnessPlan:
     slope: float = 1.0
     block_rows: int = 1
     version: str = "r0-missingness-plan-v1"
+    censoring: MissingnessCensor | None = None
 
     def __post_init__(self) -> None:
         if (
@@ -42,6 +45,7 @@ class MissingnessPlan:
                 "column",
                 "rectangle",
                 "monotone",
+                "censor",
             )
             or type(self.columns) is not tuple
             or not 1 <= len(self.columns) <= 256
@@ -60,6 +64,13 @@ class MissingnessPlan:
             or not 1 <= self.block_rows <= 20000
         ):
             raise ValueError("invalid bounded missingness plan")
+        if self.mode == "censor":
+            if type(self.censoring) is not MissingnessCensor:
+                raise ValueError("censor mode requires an explicit predicate")
+            if self.censoring.driver in self.columns:
+                raise ValueError("other-column censoring driver must remain unmasked")
+        elif self.censoring is not None:
+            raise ValueError("unused censoring predicate")
         if self.mode == "mar":
             if (
                 not self.drivers
@@ -82,6 +93,25 @@ class MissingnessPlan:
             raise ValueError("fixed-probability masks do not use logistic controls")
         if self.mode == "mar" and self.slope != 1:
             raise ValueError("MAR uses named coefficients, not scalar slope")
+
+
+def missingness_plan_record(plan: MissingnessPlan) -> dict[str, Any]:
+    data = asdict(plan)
+    if plan.censoring is None:
+        data.pop("censoring")
+    return data
+
+
+def missingness_plan_from_dict(data: dict[str, Any]) -> MissingnessPlan:
+    fields = dict(data)
+    for key in ("columns", "drivers", "coefficients"):
+        if key in fields:
+            if type(fields[key]) not in (list, tuple):
+                raise ValueError("observation plan arrays required")
+            fields[key] = tuple(fields[key])
+    if fields.get("censoring") is not None:
+        fields["censoring"] = censor_from_dict(fields["censoring"])
+    return MissingnessPlan(**fields)
 
 
 @dataclass(frozen=True, slots=True)
@@ -152,7 +182,7 @@ def draw_missingness(
         raise ValueError("MNAR requires a finite float64 row driver")
     import json
 
-    digest = hashlib.sha256(json.dumps(asdict(plan), sort_keys=True).encode())
+    digest = hashlib.sha256(json.dumps(missingness_plan_record(plan), sort_keys=True).encode())
     digest.update(str(inputs.shape).encode())
     digest.update(np.ascontiguousarray(inputs, dtype="<f8").tobytes())
     if driver is not None:
@@ -161,7 +191,13 @@ def draw_missingness(
     with raw_transactions({"missingness": rng}, None) as (streams, _):
         active = streams["missingness"]
         initial = snapshot_generator(active)
-        if plan.mode in ("mcar", "row", "block", "column", "rectangle", "monotone"):
+        if plan.mode == "censor":
+            assert plan.censoring is not None
+            assert plan.probability is not None
+            selected = (
+                plan.censoring.selected(inputs, plan.columns).astype(np.float64) * plan.probability
+            )
+        elif plan.mode in ("mcar", "row", "block", "column", "rectangle", "monotone"):
             assert plan.probability is not None
             selected = np.full((rows, count), plan.probability, dtype=np.float64)
         else:

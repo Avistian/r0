@@ -16,6 +16,8 @@ from r0.modules.priors import (
     TrainingTask,
     column_encodings_from_dict,
     measurement_stages_from_dict,
+    missingness_plan_from_dict,
+    missingness_plan_record,
     observe_missingness,
     quantile_specs_from_dict,
     restore_observation_source,
@@ -98,7 +100,7 @@ class ObservationRequest:
             else "r0-missing-observation-v2"
             if self.measurements
             else "r0-missing-observation-v1",
-            "plan": asdict(self.plan),
+            "plan": missingness_plan_record(self.plan),
             "seed": self.seed,
             "limits": asdict(limits),
             "driver_provenance": "original numeric target encoding"
@@ -165,13 +167,8 @@ def observation_request_from_dict(data: dict[str, Any]) -> ObservationRequest:
             raise ValueError("measurements must be an array")
         fields["measurements"] = measurement_stages_from_dict(value) if value else ()
     raw: dict[str, Any] = dict(fields.pop("plan"))
-    for key in ("columns", "drivers", "coefficients"):
-        if key in raw:
-            if type(raw[key]) not in (list, tuple):
-                raise ValueError("observation plan arrays required")
-            raw[key] = tuple(raw[key])
     if "latent" in fields:
         if type(fields["latent"]) not in (list, tuple):
             raise ValueError("observation latent driver must be an array")
         fields["latent"] = tuple(fields["latent"])
-    return ObservationRequest(plan=MissingnessPlan(**raw), **fields)
+    return ObservationRequest(plan=missingness_plan_from_dict(raw), **fields)

@@ -15,7 +15,12 @@ from r0.modules.priors.lib.measurement_observation import (
     measurement_stages_from_dict,
 )
 from r0.modules.priors.lib.measurement_pipeline import MeasurementStage
-from r0.modules.priors.lib.missingness import MissingnessPlan, draw_missingness
+from r0.modules.priors.lib.missingness import (
+    MissingnessPlan,
+    draw_missingness,
+    missingness_plan_from_dict,
+    missingness_plan_record,
+)
 from r0.modules.priors.lib.observation_encoding import (
     ColumnEncoding,
     column_encodings_from_dict,
@@ -41,16 +46,6 @@ class ObservationTruth:
     probabilities: torch.Tensor
     driver: torch.Tensor | None
     record_json: str
-
-
-def _plan(data: dict[str, Any]) -> MissingnessPlan:
-    fields: dict[str, Any] = {
-        **data,
-        "columns": tuple(data["columns"]),
-        "drivers": tuple(data["drivers"]),
-        "coefficients": tuple(data["coefficients"]),
-    }
-    return MissingnessPlan(**fields)
 
 
 def _rng(seed: int, source: dict[str, Any]) -> np.random.Generator:
@@ -161,6 +156,10 @@ def observe_missingness(
             "binding": encoded.binding,
             "source_schema": [asdict(f) for f in task.feature_schema],
         }
+    if plan.censoring is not None:
+        plan.censoring.validate_schema(
+            output_schema or (TrainingFeature(),) * task.inputs.shape[1], plan.columns
+        )
     raw = np.asarray(measured.detach().numpy(), dtype=np.float64)
     values = None if driver is None else np.asarray(driver.detach().numpy(), dtype=np.float64)
     sampled = draw_missingness(
@@ -173,7 +172,7 @@ def observe_missingness(
     )
     record = {
         "version": "r0-missing-observation-v1",
-        "plan": asdict(plan),
+        "plan": missingness_plan_record(plan),
         "seed": seed,
         "binding": sampled.binding,
         "initial": asdict(sampled.initial),
@@ -317,7 +316,11 @@ def validate_missing_observation(task: TrainingTask) -> None:
         ):
             raise ValueError("encoding receipt or output schema differs from retained replay")
         measured = torch.tensor(encoded.values)
-    plan = _plan(record["plan"])
+    plan = missingness_plan_from_dict(record["plan"])
+    if plan.censoring is not None:
+        plan.censoring.validate_schema(
+            task.feature_schema or (TrainingFeature(),) * task.inputs.shape[1], plan.columns
+        )
     driver = truth.driver
     if plan.mode == "mnar-target":
         if (

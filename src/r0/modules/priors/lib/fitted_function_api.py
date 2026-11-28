@@ -81,7 +81,14 @@ from r0.modules.priors.lib.missing_observation import (
     restore_observation_source,
     validate_missing_observation,
 )
-from r0.modules.priors.lib.missingness import MissingnessDraw, MissingnessPlan, draw_missingness
+from r0.modules.priors.lib.missingness import (
+    MissingnessDraw,
+    MissingnessPlan,
+    draw_missingness,
+    missingness_plan_from_dict,
+    missingness_plan_record,
+)
+from r0.modules.priors.lib.missingness_censor import MissingnessCensor
 from r0.modules.priors.lib.mixed_model_tree import NumericProjectionSplit, mixed_model_tree_recipe
 from r0.modules.priors.lib.model_leaf_tree import model_leaf_tree_recipe
 from r0.modules.priors.lib.network_recipe import NetworkRecipe as NetworkRecipe
@@ -260,3 +267,5 @@ __all__ += ["FittedQuantileMap", "fit_quantile_map", "fitted_quantile_map_from_d
 __all__ += ["QuantileColumnSpec", "quantile_specs_from_dict"]
 
 __all__ += ["GenerationResourceError", "MomentCertificationError"]
+
+__all__ += ["MissingnessCensor", "missingness_plan_from_dict", "missingness_plan_record"]

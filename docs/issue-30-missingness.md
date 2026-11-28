@@ -54,8 +54,9 @@ is described below; ordered transformation composition remains pending. In a com
 MAR conditioning columns must remain observed; checking only one plan is not enough
 to claim that an arbitrary composition is MAR. Target-driven masks describe a
 privileged generative assumption and must not expose query labels or driver arrays
-to the learner. Category-dependent and tail-censoring laws, sampled near-empty severity families,
-automatically extracted latent drivers and other required #30 variants remain open.
+to the learner. Authored category-dependent and tail-censoring laws are described below. Sampled
+near-empty severity families, automatically extracted latent drivers and other
+required #30 variants remain open.
 Fixed high MCAR probabilities already allow almost-empty columns; whole-column
 dropout is a separate all-or-none law. These new structured modes are named r0
 extensions, not exact reconstructions of paper defaults.
@@ -128,3 +129,51 @@ specialized source validators receive the restored unmasked task. Tests exercise
 all ten modes through JSON/guarded generation, reject changed observation requests,
 and verify zero-generation resume and latent-driver binding. End-to-end source
 family coverage beyond the inspected examples remains part of the broader audit.
+
+## Tail and category censoring
+
+`MissingnessPlan("censor", columns, probability=p, censoring=MissingnessCensor(...))`
+uses an explicit predicate to determine eligible cells. Every selected cell still
+consumes one uniform draw, including ineligible cells and probabilities zero/one.
+Its missing probability is `p` when eligible and zero otherwise. A probability of
+one gives deterministic censoring while retaining the same draw protocol.
+
+| Predicate | Eligible values |
+| --- | --- |
+| `lower`, one threshold | Strictly below the threshold. |
+| `upper`, one threshold | Strictly above the threshold. |
+| `inside`, ordered lower/upper | Inside the closed interval, including both boundaries. |
+| `outside`, ordered lower/upper | Strictly outside that interval; boundary values stay observed. |
+| `categories`, distinct integer codes | Exactly one of the declared category codes. |
+
+With `driver=None`, each selected column uses its own values, an explicitly
+informative/self-dependent masking assumption. A named `driver` column instead
+supplies each row's predicate for every selected column; that driver must not be
+masked by this plan. Draws remain independent between eligible cells even when
+they share a conditioning column. This supports observed-category-dependent and
+other-column tail masks without hiding the conditioning variable.
+
+Predicates see values after the configured quantile, measurement and encoding
+stages. Thresholds are frozen external controls, not quantiles fitted on query
+rows. Category rules operate on integer encodings; task-level admission requires
+binary/categorical/ordinal schema and codes within its declared vocabulary.
+An eligible category may be absent in a realized table; no repair is performed.
+The low-level numeric kernel can evaluate the predicate without a task schema.
+
+The complete predicate and driver column are part of the saved plan, value binding
+and observation identity. Existing non-censoring plan records omit the new unused
+field, preserving their binding hashes, coverage manifests and run headers.
+`missingness_plan_record` and `missingness_plan_from_dict` provide this canonical
+transport. Schema and mask replay are validated again on archive loading.
+
+`configs/generation/category-censor-polynomial-cpu.json` encodes the last feature
+into low/middle/high categories, keeps that driver observed, and masks the other
+seven features with probability 0.8 in low/high rows. The two-task CLI pilot's
+saved category codes, conditional probabilities, masks and final RNG state match
+an independent NumPy calculation. An earlier four-shard notebook pilot resumes
+with zero new tasks and unchanged manifest/archive bytes. Evidence is gitignored
+under `docs/evidence/issue-30-censoring/`.
+
+These are named r0 extensions. Sampled thresholds/severity/shared preferences,
+automatically extracted latent drivers, indicators and arbitrary multi-mask stage
+composition remain separate unfinished requirements.
