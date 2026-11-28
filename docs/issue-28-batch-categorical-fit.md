@@ -52,5 +52,7 @@ caller streams unchanged.
 The categorical component is integrated in
 [`sample_typed_batch_graph_pass`](issue-28-typed-batch-graph.md), including channel
 allocation, captures and descendant state propagation. The numerical
-`sample_batch_graph_pass` remains a separate API. Subsequent-pass parameter redraw
-and statistical coverage qualification remain open.
+`sample_batch_graph_pass` remains a separate API. Subsequent-pass parameter redraw is implemented by
+[whole-graph continuation](issue-28-batch-continuation.md), with dataset delivery
+through the [warm-up recipe](issue-28-warmup-datasets.md). Statistical coverage
+qualification remains open.

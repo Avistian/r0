@@ -65,13 +65,13 @@ mobile rendering. Hosted Colab remains NOT_RUN.
 | Inventory ID | Current entry point | State and qualification |
 | --- | --- | --- |
 | A1.structure.07 | `NativeGraphRequest`, `NativeCausalRecipe` softmax emission | SCOPED; actual integer categories, one-hot descendants and typed saved tasks; not complete TabAbax prior reproduction. |
-| A1.structure.09 | `NativeDomainPrior` symmetric Dirichlet frequency weights | PARTIAL; symmetric and explicit asymmetric concentration vectors retain Gamma draws and logit offsets, not guaranteed marginal category frequencies; full source-law reproduction remains open. |
+| A1.structure.09 | `NativeDomainPrior`; `ClassFrequencyPrior` and `ClassFrequencyRecipe` | PARTIAL; native symmetric/asymmetric logit weights and a separate retained quantile adapter with fresh-source campaign integration exist. See [frequency contracts](issue-28-class-frequencies.md). Neither guarantees finite-sample balance or reproduces undisclosed source coupling. |
 | K1.structure.16 | Native argmax emission | SCOPED; deterministic first-class tie policy; complete Kumo prior is not reproduced. |
 | M1.tree.05 | `FittedTreePlan(family="gbdt", task="classification")` | SCOPED; mixed independent fitting and standalone fresh predictions match the declared sklearn backend; paper-wide hyperparameter equivalence is not claimed. |
 | M1.tree.06 | `FittedTreePlan(family="gbdt", task="regression")` | SCOPED; Gaussian fitting targets, mixed inputs and standalone fresh predictions exist; see the [Mitra option audit](issue-28-mitra-option-audit.md) for source choices. |
-| I1.function.07 | XGBoost multi-output fitted-noise layer | PARTIAL; numerical vector-leaf CPU backend and independent fixed fitting are implemented; source parameter and refit-on-forward laws remain open. |
+| I1.function.07 | XGBoost multi-output fitted-noise layer | SCOPED; numerical vector-leaf CPU backend, independent/actual-population fits and [sampled source parameter laws](issue-28-population-xgboost-parameters.md) exist. Full paper equivalence is not established. |
 | I1.code.09 | XGBoost histogram multi-output regressor | PARTIAL; actual CPU histogram backend comparisons and retained model/raw-draw custody exist; broader lifecycle and categorical-input variants remain open. |
-| OP.function.02 | Fitted XGBoost structural regressor | PARTIAL; shared frozen equations and independent fixed fitting exist; XGBoost ancestor/support/batch fitting remains required. |
+| OP.function.02 | Fitted XGBoost structural regressor | SCOPED; shared equations and independent/ancestor/support/batch fitting exist; see [population lifecycles](issue-28-xgboost-population.md). This does not establish the full O-prior mixture. |
 
 Native contracts and limitations are documented in
 [sampled native graphs](sampled-native-graphs.md). Public fitted-tree exports,
@@ -114,6 +114,12 @@ construction-budget repair `0930474` separately preserves explicit caller limits
 Stochastic assignments and further component-level variants remain required.
 
 ## Typed categorical converter library
+
+The following table preserves an earlier component checkpoint. The later
+[20-option audit](issue-28-i2-category-audit.md),
+[actual-row fitting](issue-28-batch-categorical-fit.md), and
+[continued graph passes](issue-28-batch-continuation.md) supersede its lifecycle
+gaps; they still do not establish the complete source prior.
 
 The [typed converter contract](issue-28-categorical-converters.md) retains named
 category captures separately from descendant representation. All entries below

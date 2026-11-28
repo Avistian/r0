@@ -1,14 +1,43 @@
 # Issue 28 integration status
 
-Latest complete source verification: `1b69b350a19aaf1b830323a8c8de6c98e6bff9ad`,
-**5,517 passed, 1 skipped, 1 warning**, full `make check` with terminal exit 0
-and 3,926.96 pytest seconds. The retained receipt and exited runner processes were
-verified. This includes the GP/XGBoost population integration and initial typed
-parent-topology checkpoint. Later CLI, structural topology, policy, dual-target
-and sampled-XGBoost changes have scoped checks but are outside that full-suite
-result. Current-head full verification remains pending. Earlier `ce859899` passed
-5,214 tests and remains historical evidence.
-Issue #28 remains incomplete.
+Latest verified terminal full-source check: `504f0a115254de1dc799d6401a5b6994184f37ee`,
+**6,093 passed, 1 skipped, 1 warning**, `make check` exit 0, 6,461.53
+pytest seconds. The local receipt and terminal log were rechecked on 2026-11-28.
+This is historical source evidence, not acceptance of the current branch.
+
+Later full checks at `16ef68b` and hosted `3333740` failed. Three stale explorer
+assertions were repaired by `7fa254c`; the hosted floating-point row-reference
+assertion was revised in `e9c41bd` with exact draw/full-batch checks and a bounded
+row-arithmetic tolerance. The original failures remain retained. Local checks at
+`33938e1`, `00e7a8f` and `e9c41bd`, and hosted run `46195047214` at `7cb6a73`,
+were still running at this checkpoint. None covers all subsequent changes.
+**Issue #28 remains incomplete; current-head full verification is pending.**
+
+Recent generator delivery now includes:
+
+- Actual-row numerical and typed graph fitting, all seven categorical converters,
+  continued graph passes, and the explicit one-warm-up dataset lifecycle. See
+  [typed batches](issue-28-typed-batch-graph.md),
+  [continuation](issue-28-batch-continuation.md) and
+  [warm-up datasets](issue-28-warmup-datasets.md).
+- Actual-population XGBoost parameter sampling and TabICL architecture composition;
+  see [retained parameter laws](issue-28-population-xgboost-parameters.md).
+- Dirichlet class-frequency fitting, saved regression-to-classification adapters,
+  fresh source construction and V6 campaign allocation. See
+  [class frequencies](issue-28-class-frequencies.md). This does not reproduce an
+  undisclosed upstream coupling or replace native categorical mechanisms.
+- V5's 48 added actual-row campaign cells have a measured 96-dataset local pilot;
+  see [scope and measurements](issue-30-batch-campaign.md). V6's additional 128
+  class-frequency cells have a pilot in progress, not a completed qualification.
+
+Remaining scope includes every unimplemented inventory option, broader #29/#30
+source/observation/mixture combinations, diversity and resource qualification,
+current-source full checks, and hosted Colab persistence evidence. A 100M quota
+plan is available; sustained generation of 100M independent datasets is not proven.
+Preset counts are not method-coverage percentages.
+
+Earlier complete-source checkpoint `1b69b350` passed 5,517 tests, one skip and one
+warning in 3,926.96 pytest seconds. It and the older results below remain historical.
 
 The user moved all UI/explorer obligations from #28/#29/#30 to #126. Generator
 completion now prioritizes headless create/save/reload/replay; older UI completion
