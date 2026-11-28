@@ -13,9 +13,9 @@ and depths 1–25 versus code base 1000 and exclusive integer bounds.
 | F1.tree.04 | Explicit depth control now supports 1–25 across fitting, saved tables, decoding and inference. |
 | F1.tree.05 | Base 1024/depth 25 now fits, reopens and matches backend predictions; base 32 is admitted using its tighter row-count bound. This establishes the numeric envelope, not the entire paper task sampler. |
 | F1.code.01 | `FittedTreePlan(version="tabforest-sqrt-fitted-tree-plan-v1", splitter="best")` explicitly selects a DT regressor with `max_features="sqrt"`. Legacy plan versions retain their backend defaults. Backend comparison and saved graph replay cover this component. |
-| F1.code.02 | PARTIAL: `FittedParameterLaw(kind="integer-uniform-exclusive")` now retains `[low, high)` semantics, correct admission extrema and raw replay for fitted integer parameters. The named source task sampler combining depth with outer classes/features remains open. |
-| F1.code.03 | Base 1000 is an admitted explicit row value; it is not silently substituted for the distinct paper base 1024. A named complete source profile remains open. |
-| F1.code.04 | The DT plan fits one tree per output regardless of its retained estimator-count field. This is distinct from an ensemble; source-profile labelling and the complete source sampler remain open. |
+| F1.code.02 | `FittedParameterLaw(kind="integer-uniform-exclusive")` now retains `[low, high)` semantics, correct admission extrema and raw replay for fitted integer parameters. The combined source task sampler is now available as `TabForestRecipe`; see the standalone task guide. |
+| F1.code.03 | Base 1000 is an admitted explicit row value; it is not silently substituted for the distinct paper base 1024. The named `TabForestRecipe` defaults to base 1000. |
+| F1.code.04 | The DT plan fits one tree per output regardless of its retained estimator-count field. This is distinct from an ensemble; the standalone task record explicitly identifies this unused control. |
 
 ## Deep-tree admission and replay
 
@@ -72,8 +72,9 @@ round-trips through the dataset archive. Mutating the retained feature-subset
 setting is rejected. Evidence is ignored under
 `docs/evidence/issue-28-tabforest-profile/`. Exclusive fitted-parameter bounds now
 have their own recorded law and three-engine NumPy/replay checks under ignored
-`docs/evidence/issue-28-exclusive-parameters/`. The combined source task sampler
-remains open; these components do not establish full prior reproduction.
+`docs/evidence/issue-28-exclusive-parameters/`. The combined source task sampler is described in
+[Standalone TabForest batch tasks](issue-28-tabforest-tasks.md); these checks alone
+do not establish full prior reproduction.
 
 The [pinned source generator](https://github.com/FelixdenBreejen/TabForestPFN/blob/53114795d3c96f87348a7ccbb675665e9d3e5243/tabularbench/data/synthetic_generator_forest.py)
 also converts selected fresh-input columns through batch-fitted uniform quantiles
@@ -108,6 +109,7 @@ Focused checks compare with independent sklearn fits and a literal bucket oracle
 exercise fresh inputs, JSON replay with fitting disabled, three NumPy engines,
 invalid-input rollback and backend-failure rollback. Raw check output is ignored
 under `docs/evidence/issue-28-batch-quantile-buckets/`. This closes a transformation
-component for F1.boundary.01–03; the combined standalone task generator, shape and
-cardinality sampler, categorical-column selection, task archive binding and source
-mixture remain open. No complete source-profile reproduction is claimed.
+component for F1.boundary.01–03; the combined standalone task generator, shape/cardinality sampler, categorical
+column selection and archive binding are now implemented in
+[Standalone TabForest batch tasks](issue-28-tabforest-tasks.md). Source mixture and
+broader campaign qualification remain open. No complete source-profile reproduction is claimed.

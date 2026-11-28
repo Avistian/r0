@@ -64,6 +64,22 @@ class RunRequest:
         )
 
         validate_xgboost_population_run(self)
+        from r0.modules.priors import RealizedTabForestRecipe, TabForestRecipe
+
+        if isinstance(self.recipe, (TabForestRecipe, RealizedTabForestRecipe)):
+            source = (
+                self.recipe.request
+                if isinstance(self.recipe, RealizedTabForestRecipe)
+                else self.recipe
+            )
+            if self.device != "cpu":
+                raise ValueError("TabForest runs require CPU")
+            source.admit(self.causal_limits)
+            if isinstance(self.recipe, RealizedTabForestRecipe) and (
+                self.count != 1
+                or (self.seed, self.start) != (self.recipe.seed, self.recipe.task_id)
+            ):
+                raise ValueError("realized TabForest run requires its single retained identity")
         if self.causal_limits is not None and type(self.causal_limits) is not CausalLimits:
             raise ValueError("run exploration limits require caller-owned CausalLimits")
         if any(

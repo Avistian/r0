@@ -199,6 +199,32 @@ def _source_matches(record: dict[str, Any], request: RunRequest, task_id: int) -
             == json.dumps(asdict(selected.request), sort_keys=True, allow_nan=False)
             and record.get("sampling") == sampling_record(request)
         )
+    from r0.modules.priors import RealizedTabForestRecipe, TabForestRecipe
+
+    if isinstance(selected, (TabForestRecipe, RealizedTabForestRecipe)):
+        raw = record.get("recipe")
+        if type(raw) is not dict or any(
+            type(record.get(key)) is not int or record[key] != identity
+            for key, identity in (("seed", request.seed), ("task_id", task_id))
+        ):
+            return False
+        expected_request = (
+            selected.request if isinstance(selected, RealizedTabForestRecipe) else selected
+        )
+        realized = recipe_from_dict(
+            cast(dict[str, Any], raw), limits=request.causal_limits or expected_request.limits
+        )
+        return (
+            isinstance(realized, RealizedTabForestRecipe)
+            and (realized.seed, realized.task_id) == (request.seed, task_id)
+            and json.dumps(asdict(realized.request), sort_keys=True)
+            == json.dumps(asdict(expected_request), sort_keys=True)
+            and (
+                not isinstance(selected, RealizedTabForestRecipe)
+                or json.dumps(asdict(selected), sort_keys=True) == json.dumps(raw, sort_keys=True)
+            )
+            and record.get("sampling") == sampling_record(request)
+        )
     if isinstance(selected, (PrototypeBatchNetworkRecipe, RealizedPrototypeBatchNetworkRecipe)):
         # Python numeric equality aliases bool/float identities to integers. Check
         # transport primitives before replay so a persisted record can replay itself.

@@ -30,6 +30,8 @@ from r0.modules.priors.lib.sampled_native_graph import SampledNativeGraph
 from r0.modules.priors.lib.sampled_native_vector_graph import SampledNativeVectorGraph
 from r0.modules.priors.lib.sampled_parent_graph import SampledParentGraph
 from r0.modules.priors.lib.sampled_topology_graph import SampledTopologyGraph
+from r0.modules.priors.lib.tabforest_realization import RealizedTabForestRecipe
+from r0.modules.priors.lib.tabforest_recipe import TabForestRecipe
 from r0.modules.priors.lib.training_task import TrainingTask
 
 _FIELDS = {
@@ -56,6 +58,8 @@ def paired_recipe(
     if isinstance(
         recipe,
         (
+            TabForestRecipe,
+            RealizedTabForestRecipe,
             NativeCausalRecipe,
             SampledNativeGraph,
             NativeVectorRecipe,

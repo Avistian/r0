@@ -121,6 +121,8 @@ from r0.modules.priors.lib.structural_network import FrozenNetworkFunction as Fr
 from r0.modules.priors.lib.structural_network import NetworkAffine as NetworkAffine
 from r0.modules.priors.lib.structural_network import NetworkBlock as NetworkBlock
 from r0.modules.priors.lib.structural_network import NetworkProjection as NetworkProjection
+from r0.modules.priors.lib.tabforest_realization import RealizedTabForestRecipe
+from r0.modules.priors.lib.tabforest_recipe import TabForestRecipe
 from r0.modules.priors.lib.target_noise import (
     TargetNoisePlan,
     draw_target_noise,
@@ -287,3 +289,5 @@ __all__ += [
     "batch_quantile_buckets_from_dict",
     "fit_batch_quantile_buckets",
 ]
+
+__all__ += ["TabForestRecipe", "RealizedTabForestRecipe"]

@@ -30,7 +30,17 @@ def decode_fitted_raw_draw(data: Any) -> RawDrawRecord:
 
 def decode_node_fit(data: Any) -> FittedNodeFit:
     node = fitted_object(data, FittedNodeFit)
-    fit = fitted_object(node.get("realization"), FittedTreeRealization)
+    node["realization"] = decode_fitted_realization(node.get("realization"))
+    for key in ("prefix_initial", "prefix_final"):
+        node[key] = GeneratorSnapshot(**fitted_object(node.get(key), GeneratorSnapshot))
+    node["prefix_draws"] = tuple(
+        decode_fitted_raw_draw(v) for v in fitted_array(node.get("prefix_draws"), 65536)
+    )
+    return FittedNodeFit(**node)
+
+
+def decode_fitted_realization(data: Any) -> FittedTreeRealization:
+    fit = fitted_object(data, FittedTreeRealization)
     fit["plan"] = FittedTreePlan(**fitted_object(fit.get("plan"), FittedTreePlan))
     fit["function"] = decode_fitted_tree(fit["function"])
     for key in ("inputs", "targets"):
@@ -45,10 +55,4 @@ def decode_node_fit(data: Any) -> FittedNodeFit:
     fit["raw_draws"] = tuple(
         decode_fitted_raw_draw(v) for v in fitted_array(fit.get("raw_draws"), 3)
     )
-    node["realization"] = FittedTreeRealization(**fit)
-    for key in ("prefix_initial", "prefix_final"):
-        node[key] = GeneratorSnapshot(**fitted_object(node.get(key), GeneratorSnapshot))
-    node["prefix_draws"] = tuple(
-        decode_fitted_raw_draw(v) for v in fitted_array(node.get("prefix_draws"), 65536)
-    )
-    return FittedNodeFit(**node)
+    return FittedTreeRealization(**fit)
