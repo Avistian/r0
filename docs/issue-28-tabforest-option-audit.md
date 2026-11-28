@@ -74,3 +74,12 @@ setting is rejected. Evidence is ignored under
 have their own recorded law and three-engine NumPy/replay checks under ignored
 `docs/evidence/issue-28-exclusive-parameters/`. The combined source task sampler
 remains open; these components do not establish full prior reproduction.
+
+The [pinned source generator](https://github.com/FelixdenBreejen/TabForestPFN/blob/53114795d3c96f87348a7ccbb675665e9d3e5243/tabularbench/data/synthetic_generator_forest.py)
+also converts selected fresh-input columns through batch-fitted uniform quantiles
+and random buckets before tree prediction. Its target scores then receive a
+separate batch-fitted quantile transform and random class buckets. Feature
+cardinalities use a shifted geometric law; equal feature/depth bounds bypass the
+corresponding integer draw. Integrating this historical batch-dependent behavior
+requires an explicit lifecycle and provenance contract. The existing context-fit
+feature quantile path is not claimed as an equivalent source implementation.

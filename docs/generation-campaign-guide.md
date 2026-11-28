@@ -2,30 +2,35 @@
 
 Use [generation-campaign.ipynb](../notebooks/generation-campaign.ipynb) for headless
 CPU generation. The notebook pins generator source to
-`9d6c0e90597233a4ea63c796486ad1d318a1c515` and installs that checkout's `uv.lock`
+`9169565c80eef6d042b0934a364971144a848a34` and installs that checkout's `uv.lock`
 with Python 3.12 in a separate environment. Data cells invoke that environment,
 not the notebook kernel's installed ML packages. Setup downloads dependencies;
 local validation of the notebook does not prove hosted installation works.
 
-The current notebook demonstrates polynomial tasks, mixed numeric/category trees,
-tree ensembles and ensembles with missingness. It is a working pilot template,
-not a declaration that four strata provide sufficient coverage for 100M tasks.
-The full #28–#30 generator portfolio remains in progress; the source pin will need
-an explicit update when later generator features are accepted. Existing explorer
-work remains separate in #126.
+The default notebook pilot covers 132 declared cells across analytic, causal,
+network, structural-function, tree and ensemble sources. It uses the explicit
+8M-parameter / 1 GiB construction allowance that passed the local 264-task pilot.
+The four-stratum demonstration remains selectable. Neither is a final production
+coverage preset: the full #28–#30 portfolio remains in progress. Existing explorer
+work remains separate in #126. See the [pilot results](generator-campaign-preset.md)
+for measured scope and remaining omissions.
 
 ## First run
 
 1. Open the notebook in Colab and run its pinned setup in a fresh runtime.
 2. Mount Drive and choose a named campaign directory under `MyDrive`. Keep that
    exact path after reconnecting. `/content` outside the mounted Drive is temporary.
-3. Run the plan cell. It freezes eight requested tasks across four strata, with
-   two attempts per stratum and two tasks per shard. Inspect the declared family ×
-   observation cells before generation.
+3. Run the plan cell. It freezes 264 requested attempts across 132 cells, with
+   two attempts per cell and two tasks per shard. Inspect group × shape and
+   family × missingness allocations before generation. Use a new directory
+   when changing the pilot selector or resource profile.
 4. Run the bounded generation cell. Each shard uses its own time/byte guard. The
    default invocation admits at most four shards, uses one worker and stops on a
    process error. A zero process return code is not proof every task succeeded:
    inspect the outcome counts and retained failure records.
+   The first window commits only eight tasks; advance the explicit window to
+   cover the remaining 128 shards. Broad-pilot shard guards are 120 seconds and
+   256 MiB of archives each, not campaign-wide limits.
 5. Run verification/reload. Check committed, failed and pending counts; verify a
    saved archive and inspect its context/query partition.
 6. Rerun generation with the same settings. Completed shards should report zero
@@ -164,7 +169,7 @@ limits before each bounded window. Memory cannot be inferred from archive size.
 
 The plan supports 100M IDs without constructing a 100M-element schedule. Shard
 size sets a request slice; group size sets archive checkpoint frequency. Choose
-both from pilot measurements. The notebook's 100M demonstration keeps the tiny
+both from pilot measurements. The notebook's 100M demonstration keeps the selected
 pilot time/byte caps: large shards may require several resume invocations or may
 hit the immutable storage cap. It is not a production-ready resource configuration.
 Set adequate limits in a new production plan before launch. Byte/time limits apply
@@ -179,9 +184,15 @@ Separate campaigns must coordinate global ID ranges themselves.
 
 ## Validation status
 
-The five data cells passed locally on the existing Python 3.12.3 CPU environment:
-eight tasks across four strata committed, and rerunning the window generated zero
-additional tasks. A separate process was killed with SIGKILL after its first
+The updated five data cells passed locally on the existing Python 3.12.3 CPU
+environment: the first four broad-candidate shards committed eight tasks, and
+rerunning the window generated zero additional tasks. The remaining 256 pilot
+tasks were pending in this notebook check; the complete 264-task portfolio pilot
+is separate evidence. The 100M cell wrote a plan only. Current notebook evidence
+is ignored under `docs/evidence/issue-30-colab-broad/`.
+
+The earlier four-stratum notebook also passed local checks. A separate process
+was killed with SIGKILL after its first
 two-task archive committed; resume generated only the two missing tasks and
 preserved the original archive SHA256. These are local checks, not hosted proofs.
 
@@ -194,12 +205,12 @@ launched by adding this notebook.
 
 ## Broader candidate portfolio
 
-The newer `generation.generator_campaign()` API describes 132 coverage cells
-across analytic, causal, network, structural-function, tree and ensemble sources.
-It is separate from this guide's original notebook demonstration. Read the
-[candidate preset and measured limitations](generator-campaign-preset.md) before
-using it: its diagnostic pilot still has five failing cells, and its default
-100M count describes proposals rather than guaranteed committed outputs. Do not
-replace the notebook's pinned checkout with an arbitrary branch and assume its
-existing receipts or coverage claims apply. The final notebook pin and complete
+The notebook now exposes `generation.generator_campaign()` with the qualified
+small-pilot resource profile. Its original default-budget failures remain recorded;
+the expanded profile passed all 132 cells after the network-limit consistency fix.
+Read the [candidate preset and measured limitations](generator-campaign-preset.md).
+Its 100M count still describes proposals rather than guaranteed committed outputs.
+The planning-only cell reserves at least 1,000 attempts per cell and starts after
+the pilot's task-ID range. Do not replace the pinned checkout with an arbitrary
+branch and assume its receipts apply. Hosted setup/reset durability and the complete
 production portfolio remain pending qualification.
