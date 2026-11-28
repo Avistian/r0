@@ -44,6 +44,7 @@ from r0.modules.priors.lib.support_moments import (
     apply_support_moments,
     support_moment_specs_from_dict,
 )
+from r0.modules.priors.lib.target_mixture_noise import TargetMixtureNoisePlan
 from r0.modules.priors.lib.target_noise import TargetNoisePlan
 from r0.modules.priors.lib.target_noise_observation import (
     observe_targets,
@@ -86,7 +87,7 @@ def observe_missingness(
     quantiles: tuple[QuantileColumnSpec, ...] = (),
     moments: tuple[SupportMomentSpec, ...] = (),
     imputations: tuple[ImputationSpec, ...] = (),
-    target_noise: TargetNoisePlan | None = None,
+    target_noise: TargetNoisePlan | TargetMixtureNoisePlan | None = None,
     target_transform: TargetTransformPlan | SupportTargetTransformPlan | None = None,
     latent: torch.Tensor | None = None,
     latent_provenance: str | None = None,

@@ -8,6 +8,7 @@ import torch
 from r0.modules.priors.lib.causal_limits import CausalLimits
 from r0.modules.priors.lib.generation_errors import GenerationResourceError
 from r0.modules.priors.lib.representatives import encode
+from r0.modules.priors.lib.target_mixture_noise import TargetMixtureNoisePlan
 from r0.modules.priors.lib.target_noise import (
     TargetNoisePlan,
     draw_target_noise,
@@ -21,7 +22,7 @@ if TYPE_CHECKING:
 
 
 def observe_targets(
-    plan: TargetNoisePlan,
+    plan: TargetNoisePlan | TargetMixtureNoisePlan,
     targets: torch.Tensor,
     probabilities: torch.Tensor | None,
     *,
@@ -38,12 +39,12 @@ def observe_targets(
         raise ValueError("target observation requires tensor buffers")
     if source_origin not in ("adapter-v1", "native-variable-v1"):
         raise ValueError("target observation requires a source target origin")
-    if (
-        65536
-        + 128 * targets.numel() * feature_width
-        + 64 * (targets.numel() * max(classes, 1) + classes * classes)
-        > limits.working_bytes
-    ):
+    noise_workspace = (
+        131072 + 512 * targets.numel() + 1024 * len(plan.components)
+        if isinstance(plan, TargetMixtureNoisePlan)
+        else 65536 + 64 * (targets.numel() * max(classes, 1) + classes * classes)
+    )
+    if 128 * targets.numel() * feature_width + noise_workspace > limits.working_bytes:
         raise GenerationResourceError(
             "combined feature and target observation workspace exceeds limits"
         )
@@ -113,7 +114,7 @@ def validate_target_observation(
             raise ValueError("target transform receipt differs from replay")
     if "target_noise" in record:
         raw = record["target_noise"]
-        if type(raw) is not dict or set(cast(dict[str, Any], raw)) != {
+        expected_fields = {
             "plan",
             "binding",
             "initial",
@@ -121,16 +122,22 @@ def validate_target_observation(
             "events",
             "changed",
             "source_target_origin",
-        }:
+        }
+        if type(raw) is not dict:
             raise ValueError("target observation receipt fields differ")
         raw = cast(dict[str, Any], raw)
+        plan = target_noise_from_dict(raw.get("plan"))
+        if isinstance(plan, TargetMixtureNoisePlan):
+            expected_fields.add("draws")
+        if set(raw) != expected_fields:
+            raise ValueError("target observation receipt fields differ")
         if (
             "target_transform" in record
             and raw["source_target_origin"] != record["target_transform"]["source_target_origin"]
         ):
             raise ValueError("target observation source origins differ")
         expected, probabilities, expected_record = observe_targets(
-            target_noise_from_dict(raw["plan"]),
+            plan,
             expected,
             probabilities,
             classes=len(task.classes),

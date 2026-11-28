@@ -16,6 +16,7 @@ from r0.modules.priors import (
     QuantileColumnSpec,
     SupportMomentSpec,
     SupportTargetTransformPlan,
+    TargetMixtureNoisePlan,
     TargetNoisePlan,
     TargetTransformPlan,
     TrainingTask,
@@ -42,7 +43,7 @@ class ObservationRequest:
     measurements: tuple[MeasurementStage, ...] = ()
     encodings: tuple[ColumnEncoding, ...] = ()
     quantiles: tuple[QuantileColumnSpec, ...] = ()
-    target_noise: TargetNoisePlan | None = None
+    target_noise: TargetNoisePlan | TargetMixtureNoisePlan | None = None
     target_transform: TargetTransformPlan | SupportTargetTransformPlan | None = None
 
     moments: tuple[SupportMomentSpec, ...] = ()
@@ -68,7 +69,10 @@ class ObservationRequest:
             SupportTargetTransformPlan,
         ):
             raise ValueError("target transform requires its explicit plan")
-        if self.target_noise is not None and type(self.target_noise) is not TargetNoisePlan:
+        if self.target_noise is not None and type(self.target_noise) not in (
+            TargetNoisePlan,
+            TargetMixtureNoisePlan,
+        ):
             raise ValueError("target noise requires its explicit plan")
         if (
             type(self.quantiles) is not tuple

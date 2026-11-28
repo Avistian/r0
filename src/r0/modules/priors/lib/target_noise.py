@@ -14,6 +14,11 @@ from r0.modules.priors.lib.causal_limits import CausalLimits
 from r0.modules.priors.lib.generation_errors import GenerationResourceError
 from r0.modules.priors.lib.generator_snapshot import snapshot_generator
 from r0.modules.priors.lib.raw_draw_capture import raw_transactions
+from r0.modules.priors.lib.target_mixture_noise import (
+    TargetMixtureNoisePlan,
+    draw_target_mixture,
+    target_mixture_from_dict,
+)
 
 _DEFAULT = CausalLimits()
 
@@ -76,10 +81,12 @@ class TargetNoisePlan:
                 raise ValueError("unused label transition matrix")
 
 
-def target_noise_from_dict(data: object) -> TargetNoisePlan:
+def target_noise_from_dict(data: object) -> TargetNoisePlan | TargetMixtureNoisePlan:
     if type(data) is not dict:
         raise ValueError("target noise requires an object")
     fields = dict(cast(dict[str, Any], data))
+    if fields.get("version") == "r0-target-mixture-noise-v1":
+        return target_mixture_from_dict(fields)
     if "transition" in fields:
         value = fields["transition"]
         if type(value) not in (list, tuple) or any(type(row) not in (list, tuple) for row in value):
@@ -89,7 +96,7 @@ def target_noise_from_dict(data: object) -> TargetNoisePlan:
 
 
 def draw_target_noise(
-    plan: TargetNoisePlan,
+    plan: TargetNoisePlan | TargetMixtureNoisePlan,
     targets: NDArray[Any],
     *,
     classes: int,
@@ -97,6 +104,10 @@ def draw_target_noise(
     rng: np.random.Generator,
     limits: CausalLimits = _DEFAULT,
 ) -> tuple[NDArray[Any], NDArray[np.float64] | None, dict[str, Any]]:
+    if isinstance(plan, TargetMixtureNoisePlan):
+        return draw_target_mixture(
+            plan, targets, classes=classes, probabilities=probabilities, rng=rng, limits=limits
+        )
     if (
         type(plan) is not TargetNoisePlan
         or type(limits) is not CausalLimits
