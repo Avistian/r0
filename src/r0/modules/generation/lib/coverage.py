@@ -166,6 +166,8 @@ class CoveragePlan:
         data["strata"] = sorted(data["strata"], key=lambda s: s["key"])
         for stratum in data["strata"]:
             observation = stratum["request"].get("observation")
+            if observation is not None and not observation.get("imputations"):
+                observation.pop("imputations", None)
             if observation is not None and not observation.get("moments"):
                 observation.pop("moments", None)
             if observation is not None and not observation.get("quantiles"):

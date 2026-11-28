@@ -81,6 +81,11 @@ from r0.modules.priors.lib.generation_errors import (
 from r0.modules.priors.lib.generation_errors import (
     NumericalGenerationError as NumericalGenerationError,
 )
+from r0.modules.priors.lib.imputation import (
+    ImputationSpec,
+    imputation_specs_from_dict,
+    impute_observation,
+)
 from r0.modules.priors.lib.measurement_observation import measurement_stages_from_dict
 from r0.modules.priors.lib.measurement_pipeline import (
     MeasurementDraw,
@@ -346,3 +351,5 @@ __all__ += ["TargetTransformPlan", "apply_target_transform", "target_transform_f
 
 
 __all__ += ["SupportMomentSpec", "apply_support_moments", "support_moment_specs_from_dict"]
+
+__all__ += ["ImputationSpec", "imputation_specs_from_dict", "impute_observation"]

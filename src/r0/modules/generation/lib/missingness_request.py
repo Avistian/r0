@@ -10,6 +10,7 @@ import torch
 from r0.modules.priors import (
     CausalLimits,
     ColumnEncoding,
+    ImputationSpec,
     MeasurementStage,
     MissingnessPlan,
     QuantileColumnSpec,
@@ -18,6 +19,7 @@ from r0.modules.priors import (
     TargetTransformPlan,
     TrainingTask,
     column_encodings_from_dict,
+    imputation_specs_from_dict,
     measurement_stages_from_dict,
     missingness_plan_from_dict,
     missingness_plan_record,
@@ -43,8 +45,16 @@ class ObservationRequest:
     target_transform: TargetTransformPlan | None = None
 
     moments: tuple[SupportMomentSpec, ...] = ()
+    imputations: tuple[ImputationSpec, ...] = ()
 
     def __post_init__(self) -> None:
+        if (
+            type(self.imputations) is not tuple
+            or len(self.imputations) > 256
+            or any(type(s) is not ImputationSpec for s in self.imputations)
+            or len({s.column for s in self.imputations}) != len(self.imputations)
+        ):
+            raise ValueError("imputation requires unique bounded column specifications")
         if (
             type(self.moments) is not tuple
             or len(self.moments) > 256
@@ -107,6 +117,7 @@ class ObservationRequest:
             encodings=self.encodings,
             quantiles=self.quantiles,
             moments=self.moments,
+            imputations=self.imputations,
             target_noise=self.target_noise,
             target_transform=self.target_transform,
             latent=torch.tensor(self.latent, dtype=torch.float64) if self.latent else None,
@@ -120,7 +131,9 @@ class ObservationRequest:
             return False
         actual = cast(dict[str, Any], actual)
         expected = {
-            "version": "r0-missing-observation-v7"
+            "version": "r0-missing-observation-v8"
+            if self.imputations
+            else "r0-missing-observation-v7"
             if self.moments
             else "r0-missing-observation-v6"
             if self.target_transform is not None
@@ -140,6 +153,14 @@ class ObservationRequest:
             if self.plan.mode == "mnar-target"
             else self.latent_provenance,
         }
+        if bool(actual.get("imputation")) != bool(self.imputations):
+            return False
+        if self.imputations:
+            imputation = actual.get("imputation")
+            if type(imputation) is not dict or json.dumps(
+                cast(dict[str, Any], imputation).get("specs"), sort_keys=True
+            ) != json.dumps([asdict(s) for s in self.imputations], sort_keys=True):
+                return False
         if bool(actual.get("moments")) != bool(self.moments):
             return False
         if self.moments:
@@ -210,6 +231,11 @@ class ObservationRequest:
 
 def observation_request_from_dict(data: dict[str, Any]) -> ObservationRequest:
     fields: dict[str, Any] = dict(data)
+    if "imputations" in fields:
+        value = fields["imputations"]
+        if type(value) not in (list, tuple):
+            raise ValueError("imputations must be an array")
+        fields["imputations"] = imputation_specs_from_dict(value) if value else ()
     if "moments" in fields:
         value = fields["moments"]
         if type(value) not in (list, tuple):

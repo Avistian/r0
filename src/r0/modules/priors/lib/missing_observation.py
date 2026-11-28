@@ -10,6 +10,11 @@ import numpy as np
 import torch
 
 from r0.modules.priors.lib.causal_limits import CausalLimits
+from r0.modules.priors.lib.imputation import (
+    ImputationSpec,
+    imputation_specs_from_dict,
+    observe_imputation,
+)
 from r0.modules.priors.lib.measurement_observation import (
     measure_observation,
     measurement_stages_from_dict,
@@ -26,13 +31,14 @@ from r0.modules.priors.lib.observation_encoding import (
     column_encodings_from_dict,
     encode_observation_columns,
 )
+from r0.modules.priors.lib.observation_identities import observation_identities as _identities
 from r0.modules.priors.lib.observation_record_schema import observation_fields
 from r0.modules.priors.lib.quantile_observation import (
     QuantileColumnSpec,
     quantile_observation,
     quantile_specs_from_dict,
 )
-from r0.modules.priors.lib.representatives import encode, record_fingerprint
+from r0.modules.priors.lib.representatives import encode
 from r0.modules.priors.lib.support_moments import (
     SupportMomentSpec,
     apply_support_moments,
@@ -70,53 +76,6 @@ def _rng(seed: int, source: dict[str, Any]) -> np.random.Generator:
     return np.random.Generator(np.random.PCG64(np.random.SeedSequence([0x4F425356, *keys])))
 
 
-def _identities(record: dict[str, Any]) -> tuple[str, str]:
-    if "moments" in record:
-        base_source, base_episode = _identities({k: v for k, v in record.items() if k != "moments"})
-        source = record_fingerprint((base_source, record["moments"]))
-        return "observed-" + source, "observed-" + record_fingerprint((base_episode, source))
-    if "target_transform" in record:
-        base_source, base_episode = _identities(
-            {k: v for k, v in record.items() if k != "target_transform"}
-        )
-        source = record_fingerprint((base_source, record["target_transform"]))
-        return "observed-" + source, "observed-" + record_fingerprint((base_episode, source))
-    if "target_noise" in record:
-        base_source, base_episode = _identities(
-            {k: v for k, v in record.items() if k != "target_noise"}
-        )
-        source = record_fingerprint((base_source, record["target_noise"]))
-        return "observed-" + source, "observed-" + record_fingerprint((base_episode, source))
-    if "encoding" in record:
-        source = record_fingerprint(
-            (
-                record["source_task_id"],
-                record["plan"],
-                record["seed"],
-                record.get("measurement"),
-                record["encoding"],
-            )
-        )
-        episode = record_fingerprint((record["episode_id"], source, record["binding"]))
-        return "observed-" + source, "observed-" + episode
-    if "measurement" in record:
-        source = record_fingerprint(
-            (
-                record["source_task_id"],
-                record["plan"],
-                record["seed"],
-                record["measurement"]["stages"],
-            )
-        )
-        episode = record_fingerprint(
-            (record["episode_id"], source, record["binding"], record["measurement"]["binding"])
-        )
-        return "observed-" + source, "observed-" + episode
-    source = record_fingerprint((record["source_task_id"], record["plan"], record["seed"]))
-    episode = record_fingerprint((record["episode_id"], source, record["binding"]))
-    return "observed-" + source, "observed-" + episode
-
-
 def observe_missingness(
     task: TrainingTask,
     plan: MissingnessPlan,
@@ -126,6 +85,7 @@ def observe_missingness(
     encodings: tuple[ColumnEncoding, ...] = (),
     quantiles: tuple[QuantileColumnSpec, ...] = (),
     moments: tuple[SupportMomentSpec, ...] = (),
+    imputations: tuple[ImputationSpec, ...] = (),
     target_noise: TargetNoisePlan | None = None,
     target_transform: TargetTransformPlan | None = None,
     latent: torch.Tensor | None = None,
@@ -263,6 +223,21 @@ def observe_missingness(
     if moment_record is not None:
         record["version"] = "r0-missing-observation-v7"
         record["moments"] = moment_record
+    mask = torch.tensor(sampled.mask)
+    if type(imputations) is not tuple:
+        raise ValueError("imputation specifications must be immutable")
+    if imputations:
+        measured, mask, record["imputation"] = observe_imputation(
+            imputations,
+            measured,
+            mask,
+            task.context_indices,
+            output_schema,
+            seed=seed,
+            source=source,
+            limits=limits,
+        )
+        record["version"] = "r0-missing-observation-v8"
     truth = ObservationTruth(
         task.inputs.clone(),
         torch.tensor(sampled.probabilities),
@@ -271,7 +246,6 @@ def observe_missingness(
         task.targets.clone() if target_changed else None,
         task.probabilities.clone() if target_changed and task.probabilities is not None else None,
     )
-    mask = torch.tensor(sampled.mask)
     inputs = measured.clone()
     inputs[mask] = float("nan")
     source_id, episode_id = _identities(record)
@@ -407,11 +381,25 @@ def validate_missing_observation(task: TrainingTask) -> None:
         target=values if plan.mode == "mnar-target" else None,
         latent=values if plan.mode == "mnar-latent" else None,
     )
+    expected_mask = torch.tensor(sampled.mask)
+    if "imputation" in record:
+        measured, expected_mask, expected_imputation = observe_imputation(
+            imputation_specs_from_dict(record["imputation"]["specs"]),
+            measured,
+            expected_mask,
+            task.context_indices,
+            task.feature_schema,
+            seed=record["seed"],
+            source=source,
+            limits=CausalLimits(**record["limits"]),
+        )
+        if encode(expected_imputation) != encode(record["imputation"]):
+            raise ValueError("imputation receipt differs from observed support replay")
     if (
         sampled.binding != record["binding"]
         or encode(asdict(sampled.initial)) != encode(record["initial"])
         or encode(asdict(sampled.final)) != encode(record["final"])
-        or not torch.equal(torch.tensor(sampled.mask), task.missing_mask)
+        or not torch.equal(expected_mask, task.missing_mask)
         or not torch.equal(torch.tensor(sampled.probabilities), truth.probabilities)
         or not torch.equal(task.inputs[~task.missing_mask], measured[~task.missing_mask])
     ):
