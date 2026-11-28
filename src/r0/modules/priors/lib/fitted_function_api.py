@@ -141,6 +141,11 @@ from r0.modules.priors.lib.structural_network import FrozenNetworkFunction as Fr
 from r0.modules.priors.lib.structural_network import NetworkAffine as NetworkAffine
 from r0.modules.priors.lib.structural_network import NetworkBlock as NetworkBlock
 from r0.modules.priors.lib.structural_network import NetworkProjection as NetworkProjection
+from r0.modules.priors.lib.support_moments import (
+    SupportMomentSpec,
+    apply_support_moments,
+    support_moment_specs_from_dict,
+)
 from r0.modules.priors.lib.tabforest_realization import RealizedTabForestRecipe
 from r0.modules.priors.lib.tabforest_recipe import TabForestRecipe
 from r0.modules.priors.lib.target_noise import (
@@ -338,3 +343,6 @@ __all__ += [
 __all__ += ["DirectForestRecipe", "RealizedDirectForestRecipe"]
 
 __all__ += ["TargetTransformPlan", "apply_target_transform", "target_transform_from_dict"]
+
+
+__all__ += ["SupportMomentSpec", "apply_support_moments", "support_moment_specs_from_dict"]

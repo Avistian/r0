@@ -156,6 +156,8 @@ def _run(
     if request.observation is None:
         config.pop("observation")
     else:
+        if not request.observation.moments:
+            config["observation"].pop("moments", None)
         if request.observation.target_transform is None:
             config["observation"].pop("target_transform", None)
         if request.observation.target_noise is None:

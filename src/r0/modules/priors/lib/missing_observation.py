@@ -26,12 +26,18 @@ from r0.modules.priors.lib.observation_encoding import (
     column_encodings_from_dict,
     encode_observation_columns,
 )
+from r0.modules.priors.lib.observation_record_schema import observation_fields
 from r0.modules.priors.lib.quantile_observation import (
     QuantileColumnSpec,
     quantile_observation,
     quantile_specs_from_dict,
 )
 from r0.modules.priors.lib.representatives import encode, record_fingerprint
+from r0.modules.priors.lib.support_moments import (
+    SupportMomentSpec,
+    apply_support_moments,
+    support_moment_specs_from_dict,
+)
 from r0.modules.priors.lib.target_noise import TargetNoisePlan
 from r0.modules.priors.lib.target_noise_observation import (
     observe_targets,
@@ -65,6 +71,10 @@ def _rng(seed: int, source: dict[str, Any]) -> np.random.Generator:
 
 
 def _identities(record: dict[str, Any]) -> tuple[str, str]:
+    if "moments" in record:
+        base_source, base_episode = _identities({k: v for k, v in record.items() if k != "moments"})
+        source = record_fingerprint((base_source, record["moments"]))
+        return "observed-" + source, "observed-" + record_fingerprint((base_episode, source))
     if "target_transform" in record:
         base_source, base_episode = _identities(
             {k: v for k, v in record.items() if k != "target_transform"}
@@ -115,6 +125,7 @@ def observe_missingness(
     measurements: tuple[MeasurementStage, ...] = (),
     encodings: tuple[ColumnEncoding, ...] = (),
     quantiles: tuple[QuantileColumnSpec, ...] = (),
+    moments: tuple[SupportMomentSpec, ...] = (),
     target_noise: TargetNoisePlan | None = None,
     target_transform: TargetTransformPlan | None = None,
     latent: torch.Tensor | None = None,
@@ -148,6 +159,13 @@ def observe_missingness(
     if type(measurements) is not tuple:
         raise ValueError("observation measurements must be an immutable tuple")
     measured = task.inputs
+    moment_record = None
+    if type(moments) is not tuple:
+        raise ValueError("support moments must be immutable")
+    if moments:
+        measured, moment_record = apply_support_moments(
+            moments, measured, task.context_indices, task.feature_schema, limits=limits
+        )
     quantile_record = None
     if type(quantiles) is not tuple:
         raise ValueError("quantile specifications must be immutable")
@@ -242,6 +260,9 @@ def observe_missingness(
         record["target_noise"] = target_record
     if target_transform is not None:
         record["version"] = "r0-missing-observation-v6"
+    if moment_record is not None:
+        record["version"] = "r0-missing-observation-v7"
+        record["moments"] = moment_record
     truth = ObservationTruth(
         task.inputs.clone(),
         torch.tensor(sampled.probabilities),
@@ -290,58 +311,10 @@ def validate_missing_observation(task: TrainingTask) -> None:
     ):
         raise ValueError("observation truth geometry or device differs")
     record = json.loads(truth.record_json)
-    expected_fields = {
-        "version",
-        "plan",
-        "seed",
-        "binding",
-        "initial",
-        "final",
-        "limits",
-        "source_task_id",
-        "episode_id",
-        "driver_provenance",
-    }
-    if record.get("version") == "r0-missing-observation-v2" or (
-        record.get("version")
-        in (
-            "r0-missing-observation-v3",
-            "r0-missing-observation-v4",
-            "r0-missing-observation-v5",
-            "r0-missing-observation-v6",
-        )
-        and "measurement" in record
-    ):
-        expected_fields.add("measurement")
-    if record.get("version") == "r0-missing-observation-v3" or (
-        record.get("version")
-        in ("r0-missing-observation-v4", "r0-missing-observation-v5", "r0-missing-observation-v6")
-        and "encoding" in record
-    ):
-        expected_fields.add("encoding")
-    if record.get("version") == "r0-missing-observation-v4" or (
-        record.get("version") in ("r0-missing-observation-v5", "r0-missing-observation-v6")
-        and "quantile" in record
-    ):
-        expected_fields.add("quantile")
-    if record.get("version") == "r0-missing-observation-v5" or (
-        record.get("version") == "r0-missing-observation-v6" and "target_noise" in record
-    ):
-        expected_fields.add("target_noise")
-    if record.get("version") == "r0-missing-observation-v6":
-        expected_fields.add("target_transform")
+    expected_fields = observation_fields(record)
     source = json.loads(task.recipe_json)
     if (
         set(record) != expected_fields
-        or record["version"]
-        not in (
-            "r0-missing-observation-v1",
-            "r0-missing-observation-v2",
-            "r0-missing-observation-v3",
-            "r0-missing-observation-v4",
-            "r0-missing-observation-v5",
-            "r0-missing-observation-v6",
-        )
         or encode(source.get("observation")) != encode(record)
         or _identities(record) != (task.source_task_id, task.episode_id)
     ):
@@ -351,10 +324,20 @@ def validate_missing_observation(task: TrainingTask) -> None:
     if "encoding" in record:
         source_schema = _source_schema(record)
     measured = raw
+    if "moments" in record:
+        measured, expected_moments = apply_support_moments(
+            support_moment_specs_from_dict(record["moments"]["specs"]),
+            raw,
+            task.context_indices,
+            source_schema,
+            limits=CausalLimits(**record["limits"]),
+        )
+        if encode(expected_moments) != encode(record["moments"]):
+            raise ValueError("support moment receipt differs from retained context replay")
     if "quantile" in record:
         measured, expected_quantile = quantile_observation(
             quantile_specs_from_dict(record["quantile"]["specs"]),
-            raw,
+            measured,
             task.context_indices,
             source_schema,
             CausalLimits(**record["limits"]),

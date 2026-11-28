@@ -83,7 +83,11 @@ class TrainingTask:
         if self.target_origin == "observed-target-v1" and (
             not isinstance(declared_observation, dict)
             or cast(dict[str, Any], declared_observation).get("version")
-            not in ("r0-missing-observation-v5", "r0-missing-observation-v6")
+            not in (
+                "r0-missing-observation-v5",
+                "r0-missing-observation-v6",
+                "r0-missing-observation-v7",
+            )
         ):
             raise ValueError("observed target origin requires an observation record")
         if self.observation_truth is not None or (
@@ -96,6 +100,7 @@ class TrainingTask:
                 "r0-missing-observation-v4",
                 "r0-missing-observation-v5",
                 "r0-missing-observation-v6",
+                "r0-missing-observation-v7",
             )
         ):
             validate_missing_observation(self)

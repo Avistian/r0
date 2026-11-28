@@ -13,6 +13,7 @@ from r0.modules.priors import (
     MeasurementStage,
     MissingnessPlan,
     QuantileColumnSpec,
+    SupportMomentSpec,
     TargetNoisePlan,
     TargetTransformPlan,
     TrainingTask,
@@ -23,6 +24,7 @@ from r0.modules.priors import (
     observe_missingness,
     quantile_specs_from_dict,
     restore_observation_source,
+    support_moment_specs_from_dict,
     target_noise_from_dict,
     target_transform_from_dict,
 )
@@ -40,7 +42,16 @@ class ObservationRequest:
     target_noise: TargetNoisePlan | None = None
     target_transform: TargetTransformPlan | None = None
 
+    moments: tuple[SupportMomentSpec, ...] = ()
+
     def __post_init__(self) -> None:
+        if (
+            type(self.moments) is not tuple
+            or len(self.moments) > 256
+            or any(type(s) is not SupportMomentSpec for s in self.moments)
+            or len({s.column for s in self.moments}) != len(self.moments)
+        ):
+            raise ValueError("support moments require unique bounded column specifications")
         if (
             self.target_transform is not None
             and type(self.target_transform) is not TargetTransformPlan
@@ -95,6 +106,7 @@ class ObservationRequest:
             measurements=self.measurements,
             encodings=self.encodings,
             quantiles=self.quantiles,
+            moments=self.moments,
             target_noise=self.target_noise,
             target_transform=self.target_transform,
             latent=torch.tensor(self.latent, dtype=torch.float64) if self.latent else None,
@@ -108,7 +120,9 @@ class ObservationRequest:
             return False
         actual = cast(dict[str, Any], actual)
         expected = {
-            "version": "r0-missing-observation-v6"
+            "version": "r0-missing-observation-v7"
+            if self.moments
+            else "r0-missing-observation-v6"
             if self.target_transform is not None
             else "r0-missing-observation-v5"
             if self.target_noise is not None
@@ -126,6 +140,14 @@ class ObservationRequest:
             if self.plan.mode == "mnar-target"
             else self.latent_provenance,
         }
+        if bool(actual.get("moments")) != bool(self.moments):
+            return False
+        if self.moments:
+            moments = actual.get("moments")
+            if type(moments) is not dict or json.dumps(
+                cast(dict[str, Any], moments).get("specs"), sort_keys=True
+            ) != json.dumps([asdict(s) for s in self.moments], sort_keys=True):
+                return False
         transform = actual.get("target_transform")
         if self.target_transform is None:
             if transform is not None:
@@ -188,6 +210,11 @@ class ObservationRequest:
 
 def observation_request_from_dict(data: dict[str, Any]) -> ObservationRequest:
     fields: dict[str, Any] = dict(data)
+    if "moments" in fields:
+        value = fields["moments"]
+        if type(value) not in (list, tuple):
+            raise ValueError("support moments must be an array")
+        fields["moments"] = support_moment_specs_from_dict(value) if value else ()
     if fields.get("target_transform") is not None:
         fields["target_transform"] = target_transform_from_dict(fields["target_transform"])
     if fields.get("target_noise") is not None:
