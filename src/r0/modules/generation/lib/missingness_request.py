@@ -13,6 +13,7 @@ from r0.modules.priors import (
     MeasurementStage,
     MissingnessPlan,
     QuantileColumnSpec,
+    TargetNoisePlan,
     TrainingTask,
     column_encodings_from_dict,
     measurement_stages_from_dict,
@@ -21,6 +22,7 @@ from r0.modules.priors import (
     observe_missingness,
     quantile_specs_from_dict,
     restore_observation_source,
+    target_noise_from_dict,
 )
 
 
@@ -33,8 +35,11 @@ class ObservationRequest:
     measurements: tuple[MeasurementStage, ...] = ()
     encodings: tuple[ColumnEncoding, ...] = ()
     quantiles: tuple[QuantileColumnSpec, ...] = ()
+    target_noise: TargetNoisePlan | None = None
 
     def __post_init__(self) -> None:
+        if self.target_noise is not None and type(self.target_noise) is not TargetNoisePlan:
+            raise ValueError("target noise requires its explicit plan")
         if (
             type(self.quantiles) is not tuple
             or len(self.quantiles) > 256
@@ -82,6 +87,7 @@ class ObservationRequest:
             measurements=self.measurements,
             encodings=self.encodings,
             quantiles=self.quantiles,
+            target_noise=self.target_noise,
             latent=torch.tensor(self.latent, dtype=torch.float64) if self.latent else None,
             latent_provenance=self.latent_provenance,
             limits=limits,
@@ -93,7 +99,9 @@ class ObservationRequest:
             return False
         actual = cast(dict[str, Any], actual)
         expected = {
-            "version": "r0-missing-observation-v4"
+            "version": "r0-missing-observation-v5"
+            if self.target_noise is not None
+            else "r0-missing-observation-v4"
             if self.quantiles
             else "r0-missing-observation-v3"
             if self.encodings
@@ -107,6 +115,14 @@ class ObservationRequest:
             if self.plan.mode == "mnar-target"
             else self.latent_provenance,
         }
+        target = actual.get("target_noise")
+        if self.target_noise is None:
+            if target is not None:
+                return False
+        elif type(target) is not dict or json.dumps(
+            cast(dict[str, Any], target).get("plan"), sort_keys=True
+        ) != json.dumps(asdict(self.target_noise), sort_keys=True):
+            return False
         if bool(actual.get("quantile")) != bool(self.quantiles):
             return False
         if self.quantiles:
@@ -115,6 +131,8 @@ class ObservationRequest:
                 cast(dict[str, Any], quantile).get("specs"), sort_keys=True
             ) != json.dumps([asdict(s) for s in self.quantiles], sort_keys=True):
                 return False
+        if ("encoding" in actual) != bool(self.encodings):
+            return False
         if self.encodings:
             encoding = actual.get("encoding")
             if type(encoding) is not dict or json.dumps(
@@ -151,6 +169,8 @@ class ObservationRequest:
 
 def observation_request_from_dict(data: dict[str, Any]) -> ObservationRequest:
     fields: dict[str, Any] = dict(data)
+    if fields.get("target_noise") is not None:
+        fields["target_noise"] = target_noise_from_dict(fields["target_noise"])
     if "quantiles" in fields:
         value = fields["quantiles"]
         if type(value) not in (list, tuple):

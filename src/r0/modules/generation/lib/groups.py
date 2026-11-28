@@ -104,6 +104,10 @@ def _entries(task: TrainingTask) -> Iterable[tuple[str, bytes]]:
     if task.observation_truth is not None:
         truth["observation_raw_inputs"] = task.observation_truth.raw_inputs
         truth["observation_probabilities"] = task.observation_truth.probabilities
+        if task.observation_truth.source_targets is not None:
+            truth["observation_source_targets"] = task.observation_truth.source_targets
+        if task.observation_truth.source_probabilities is not None:
+            truth["observation_source_probabilities"] = task.observation_truth.source_probabilities
         if task.observation_truth.driver is not None:
             truth["observation_driver"] = task.observation_truth.driver
     yield "truth.npz", _arrays(**truth)

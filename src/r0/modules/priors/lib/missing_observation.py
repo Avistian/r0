@@ -32,6 +32,11 @@ from r0.modules.priors.lib.quantile_observation import (
     quantile_specs_from_dict,
 )
 from r0.modules.priors.lib.representatives import encode, record_fingerprint
+from r0.modules.priors.lib.target_noise import TargetNoisePlan
+from r0.modules.priors.lib.target_noise_observation import (
+    observe_targets,
+    validate_target_observation,
+)
 from r0.modules.priors.lib.training_features import TrainingFeature
 
 if TYPE_CHECKING:
@@ -46,6 +51,8 @@ class ObservationTruth:
     probabilities: torch.Tensor
     driver: torch.Tensor | None
     record_json: str
+    source_targets: torch.Tensor | None = None
+    source_probabilities: torch.Tensor | None = None
 
 
 def _rng(seed: int, source: dict[str, Any]) -> np.random.Generator:
@@ -56,6 +63,12 @@ def _rng(seed: int, source: dict[str, Any]) -> np.random.Generator:
 
 
 def _identities(record: dict[str, Any]) -> tuple[str, str]:
+    if "target_noise" in record:
+        base_source, base_episode = _identities(
+            {k: v for k, v in record.items() if k != "target_noise"}
+        )
+        source = record_fingerprint((base_source, record["target_noise"]))
+        return "observed-" + source, "observed-" + record_fingerprint((base_episode, source))
     if "encoding" in record:
         source = record_fingerprint(
             (
@@ -94,6 +107,7 @@ def observe_missingness(
     measurements: tuple[MeasurementStage, ...] = (),
     encodings: tuple[ColumnEncoding, ...] = (),
     quantiles: tuple[QuantileColumnSpec, ...] = (),
+    target_noise: TargetNoisePlan | None = None,
     latent: torch.Tensor | None = None,
     latent_provenance: str | None = None,
     limits: CausalLimits = _DEFAULT,
@@ -193,11 +207,30 @@ def observe_missingness(
     if quantile_record is not None:
         record["version"] = "r0-missing-observation-v4"
         record["quantile"] = quantile_record
+    targets, probabilities = task.targets, task.probabilities
+    if target_noise is not None:
+        targets, probabilities, target_record = observe_targets(
+            target_noise,
+            task.targets,
+            task.probabilities,
+            classes=len(task.classes),
+            seed=seed,
+            source=source,
+            limits=limits,
+            source_origin=task.target_origin,
+            feature_width=task.inputs.shape[1],
+        )
+        record["version"] = "r0-missing-observation-v5"
+        record["target_noise"] = target_record
     truth = ObservationTruth(
         task.inputs.clone(),
         torch.tensor(sampled.probabilities),
         None if driver is None else driver.clone(),
         encode(record),
+        task.targets.clone() if target_noise is not None else None,
+        task.probabilities.clone()
+        if target_noise is not None and task.probabilities is not None
+        else None,
     )
     mask = torch.tensor(sampled.mask)
     inputs = measured.clone()
@@ -206,6 +239,9 @@ def observe_missingness(
     return replace(
         task,
         inputs=inputs,
+        targets=targets,
+        probabilities=probabilities,
+        target_origin="observed-target-v1" if target_noise is not None else task.target_origin,
         feature_schema=output_schema,
         missing_mask=mask,
         observation_truth=truth,
@@ -249,16 +285,22 @@ def validate_missing_observation(task: TrainingTask) -> None:
         "driver_provenance",
     }
     if record.get("version") == "r0-missing-observation-v2" or (
-        record.get("version") in ("r0-missing-observation-v3", "r0-missing-observation-v4")
+        record.get("version")
+        in ("r0-missing-observation-v3", "r0-missing-observation-v4", "r0-missing-observation-v5")
         and "measurement" in record
     ):
         expected_fields.add("measurement")
     if record.get("version") == "r0-missing-observation-v3" or (
-        record.get("version") == "r0-missing-observation-v4" and "encoding" in record
+        record.get("version") in ("r0-missing-observation-v4", "r0-missing-observation-v5")
+        and "encoding" in record
     ):
         expected_fields.add("encoding")
-    if record.get("version") == "r0-missing-observation-v4":
+    if record.get("version") == "r0-missing-observation-v4" or (
+        record.get("version") == "r0-missing-observation-v5" and "quantile" in record
+    ):
         expected_fields.add("quantile")
+    if record.get("version") == "r0-missing-observation-v5":
+        expected_fields.add("target_noise")
     source = json.loads(task.recipe_json)
     if (
         set(record) != expected_fields
@@ -268,11 +310,13 @@ def validate_missing_observation(task: TrainingTask) -> None:
             "r0-missing-observation-v2",
             "r0-missing-observation-v3",
             "r0-missing-observation-v4",
+            "r0-missing-observation-v5",
         )
         or encode(source.get("observation")) != encode(record)
         or _identities(record) != (task.source_task_id, task.episode_id)
     ):
         raise ValueError("observation metadata or identity differs")
+    validate_target_observation(task, record, source)
     source_schema = task.feature_schema
     if "encoding" in record:
         source_schema = _source_schema(record)
@@ -325,7 +369,12 @@ def validate_missing_observation(task: TrainingTask) -> None:
     if plan.mode == "mnar-target":
         if (
             driver is None
-            or not torch.equal(driver, task.targets.to(torch.float64))
+            or not torch.equal(
+                driver,
+                (truth.source_targets if truth.source_targets is not None else task.targets).to(
+                    torch.float64
+                ),
+            )
             or record["driver_provenance"] != "original numeric target encoding"
         ):
             raise ValueError("target mask driver differs from retained targets")
@@ -367,6 +416,13 @@ def restore_observation_source(task: TrainingTask) -> TrainingTask:
     return replace(
         task,
         inputs=truth.raw_inputs.clone(),
+        targets=truth.source_targets.clone() if truth.source_targets is not None else task.targets,
+        probabilities=truth.source_probabilities
+        if "target_noise" in record
+        else task.probabilities,
+        target_origin=record["target_noise"]["source_target_origin"]
+        if "target_noise" in record
+        else task.target_origin,
         feature_schema=_source_schema(record) if "encoding" in record else task.feature_schema,
         missing_mask=None,
         observation_truth=None,

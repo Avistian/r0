@@ -73,7 +73,9 @@ def _load_task(archive: zipfile.ZipFile, task_id: int) -> TrainingTask:
     if observation_record is not None:
         required = {"observation_raw_inputs", "observation_probabilities"}
         if not required <= observation_arrays or observation_arrays - required - {
-            "observation_driver"
+            "observation_driver",
+            "observation_source_targets",
+            "observation_source_probabilities",
         }:
             raise ValueError("saved observation truth arrays differ")
         observation_truth = ObservationTruth(
@@ -81,6 +83,8 @@ def _load_task(archive: zipfile.ZipFile, task_id: int) -> TrainingTask:
             truth["observation_probabilities"],
             truth.get("observation_driver"),
             json.dumps(observation_record, sort_keys=True, allow_nan=False),
+            truth.get("observation_source_targets"),
+            truth.get("observation_source_probabilities"),
         )
     elif observation_arrays:
         raise ValueError("observation arrays lack a provenance record")

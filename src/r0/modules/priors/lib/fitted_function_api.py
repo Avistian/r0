@@ -116,6 +116,11 @@ from r0.modules.priors.lib.structural_network import FrozenNetworkFunction as Fr
 from r0.modules.priors.lib.structural_network import NetworkAffine as NetworkAffine
 from r0.modules.priors.lib.structural_network import NetworkBlock as NetworkBlock
 from r0.modules.priors.lib.structural_network import NetworkProjection as NetworkProjection
+from r0.modules.priors.lib.target_noise import (
+    TargetNoisePlan,
+    draw_target_noise,
+    target_noise_from_dict,
+)
 from r0.modules.priors.lib.tree_extension_decoding import (
     sampled_tree_extension_from_dict,
     tree_extension_request_from_dict,
@@ -269,3 +274,5 @@ __all__ += ["QuantileColumnSpec", "quantile_specs_from_dict"]
 __all__ += ["GenerationResourceError", "MomentCertificationError"]
 
 __all__ += ["MissingnessCensor", "missingness_plan_from_dict", "missingness_plan_record"]
+
+__all__ += ["TargetNoisePlan", "draw_target_noise", "target_noise_from_dict"]

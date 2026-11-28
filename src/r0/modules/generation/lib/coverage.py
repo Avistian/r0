@@ -133,6 +133,8 @@ class CoveragePlan:
             observation = stratum["request"].get("observation")
             if observation is not None and not observation.get("quantiles"):
                 observation.pop("quantiles", None)
+            if observation is not None and observation.get("target_noise") is None:
+                observation.pop("target_noise", None)
             if observation is not None and observation["plan"].get("censoring") is None:
                 observation["plan"].pop("censoring", None)
             stratum["tags"] = sorted(stratum["tags"])

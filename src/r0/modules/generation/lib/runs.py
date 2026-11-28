@@ -156,6 +156,8 @@ def _run(
     if request.observation is None:
         config.pop("observation")
     else:
+        if request.observation.target_noise is None:
+            config["observation"].pop("target_noise", None)
         if request.observation.plan.censoring is None:
             config["observation"]["plan"].pop("censoring", None)
         if not request.observation.measurements:

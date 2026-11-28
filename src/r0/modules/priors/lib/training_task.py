@@ -32,7 +32,7 @@ class TrainingTask:
     observation_truth: ObservationTruth | None = None
 
     def __post_init__(self) -> None:
-        if self.target_origin not in ("adapter-v1", "native-variable-v1"):
+        if self.target_origin not in ("adapter-v1", "native-variable-v1", "observed-target-v1"):
             raise ValueError("unsupported training target origin")
         if type(self.feature_schema) is not tuple or (
             self.feature_schema
@@ -66,7 +66,7 @@ class TrainingTask:
                         "native feature codes disagree with declared vocabulary or count schema"
                     )
         if (
-            self.target_origin == "native-variable-v1"
+            self.target_origin in ("native-variable-v1", "observed-target-v1")
             and self.classes
             and (
                 self.targets.dtype != torch.int64
@@ -80,6 +80,12 @@ class TrainingTask:
             if '"observation"' in self.recipe_json
             else None
         )
+        if self.target_origin == "observed-target-v1" and (
+            not isinstance(declared_observation, dict)
+            or cast(dict[str, Any], declared_observation).get("version")
+            != "r0-missing-observation-v5"
+        ):
+            raise ValueError("observed target origin requires an observation record")
         if self.observation_truth is not None or (
             isinstance(declared_observation, dict)
             and cast(dict[str, Any], declared_observation).get("version")
@@ -88,6 +94,7 @@ class TrainingTask:
                 "r0-missing-observation-v2",
                 "r0-missing-observation-v3",
                 "r0-missing-observation-v4",
+                "r0-missing-observation-v5",
             )
         ):
             validate_missing_observation(self)
