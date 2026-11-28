@@ -13,7 +13,7 @@ and depths 1–25 versus code base 1000 and exclusive integer bounds.
 | F1.tree.04 | Explicit depth control now supports 1–25 across fitting, saved tables, decoding and inference. |
 | F1.tree.05 | Base 1024/depth 25 now fits, reopens and matches backend predictions; base 32 is admitted using its tighter row-count bound. This establishes the numeric envelope, not the entire paper task sampler. |
 | F1.code.01 | `FittedTreePlan(version="tabforest-sqrt-fitted-tree-plan-v1", splitter="best")` explicitly selects a DT regressor with `max_features="sqrt"`. Legacy plan versions retain their backend defaults. Backend comparison and saved graph replay cover this component. |
-| F1.code.02 | OPEN: generic integer parameter laws are inclusive. A named source sampler must retain the code's exclusive upper-bound semantics for classes/depth/features. |
+| F1.code.02 | PARTIAL: `FittedParameterLaw(kind="integer-uniform-exclusive")` now retains `[low, high)` semantics, correct admission extrema and raw replay for fitted integer parameters. The named source task sampler combining depth with outer classes/features remains open. |
 | F1.code.03 | Base 1000 is an admitted explicit row value; it is not silently substituted for the distinct paper base 1024. A named complete source profile remains open. |
 | F1.code.04 | The DT plan fits one tree per output regardless of its retained estimator-count field. This is distinct from an ensemble; source-profile labelling and the complete source sampler remain open. |
 
@@ -70,6 +70,7 @@ A 1000-row, nine-feature depth-25 fit matches a separately reconstructed sklearn
 DT on fresh inputs. A graph fit also generates, reopens its JSON recipe and
 round-trips through the dataset archive. Mutating the retained feature-subset
 setting is rejected. Evidence is ignored under
-`docs/evidence/issue-28-tabforest-profile/`. Exclusive source sampling bounds and
-the complete source task sampler remain open; this profile does not claim their
-implementation or full prior reproduction.
+`docs/evidence/issue-28-tabforest-profile/`. Exclusive fitted-parameter bounds now
+have their own recorded law and three-engine NumPy/replay checks under ignored
+`docs/evidence/issue-28-exclusive-parameters/`. The combined source task sampler
+remains open; these components do not establish full prior reproduction.

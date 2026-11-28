@@ -32,10 +32,24 @@ No historical bitwise RNG or complete paper-prior reproduction is claimed.
 ## Broad explicit option surface
 
 `FittedParameterLaw` supports fixed values, categorical choices with optional
-probabilities, inclusive integer-uniform intervals, capped exponential integer
+probabilities, inclusive and exclusive-upper-bound integer-uniform intervals, capped exponential integer
 laws, uniform real intervals, and log-uniform real intervals. Cap arithmetic
 checks the tail before integer conversion; nonfinite draws fail without retry.
 Rates must be positive finite with finite inverse scale.
+
+`integer-uniform` retains its inclusive `[low, high]` support and original draw
+schedule. `integer-uniform-exclusive` uses `[low, high)`, requires exact integer
+bounds with `low < high`, and records `low + integers(high-low)`. Admission uses
+`low` and `high-1` as attainable extrema. A singleton still consumes the declared
+integer draw, as with the inclusive law. Both laws survive JSON custody replay;
+neither is silently converted into the other. This applies to the supported
+integer fit parameters, including depth, rows, classes and estimator count. It
+does not itself sample the outer task's feature width or class vocabulary.
+
+For example, a square-root DT profile can use
+`FittedParameterLaw(kind="integer-uniform-exclusive", low=1, high=26)` for depths
+1 through 25. An exclusive bound of 25 instead ends at depth 24; choosing between
+these represents the authored code/paper distinction, not an automatic repair.
 
 `FittedTreeParameterPrior(base=..., laws=((name, law), ...))` accepts these fields:
 

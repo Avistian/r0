@@ -75,7 +75,11 @@ class FittedTreeParameterPrior:
                 or any(type(v) is not int for v in law.extrema)
             ):
                 raise ValueError("integer fit parameters require integer laws and values")
-            if name == "learning_rate" and law.kind in ("integer-uniform", "capped-exponential"):
+            if name == "learning_rate" and law.kind in (
+                "integer-uniform",
+                "integer-uniform-exclusive",
+                "capped-exponential",
+            ):
                 raise ValueError("learning rate requires a continuous or explicit-value law")
             unused = (
                 name == "learning_rate"

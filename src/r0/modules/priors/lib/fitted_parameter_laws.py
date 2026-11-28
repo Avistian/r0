@@ -23,6 +23,7 @@ class FittedParameterLaw:
             "fixed",
             "categorical",
             "integer-uniform",
+            "integer-uniform-exclusive",
             "uniform",
             "log-uniform",
             "capped-exponential",
@@ -77,8 +78,10 @@ class FittedParameterLaw:
             not finite_number(self.low)
             or not finite_number(self.high)
             or self.low > self.high
-            or self.kind == "integer-uniform"
+            or self.kind in ("integer-uniform", "integer-uniform-exclusive")
             and (type(self.low) is not int or type(self.high) is not int)
+            or self.kind == "integer-uniform-exclusive"
+            and self.low >= self.high
             or self.kind == "log-uniform"
             and self.low <= 0
         ):
@@ -90,6 +93,8 @@ class FittedParameterLaw:
             return self.values
         if self.kind == "capped-exponential":
             return self.offset, self.cap
+        if self.kind == "integer-uniform-exclusive":
+            return self.low, self.high - 1
         return self.low, self.high
 
     @property

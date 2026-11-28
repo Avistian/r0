@@ -45,6 +45,8 @@ def realize_fitted_parameter_plan(
             return law.values[int(index)]
         if law.kind == "integer-uniform":
             return int(law.low) + int(draw(name, "integers", (("high", law.high - law.low + 1),)))
+        if law.kind == "integer-uniform-exclusive":
+            return int(law.low) + int(draw(name, "integers", (("high", law.high - law.low),)))
         if law.kind == "capped-exponential":
             raw = float(draw(name, "exponential", (("scale", 1 / law.rate),)))
             if not math.isfinite(raw) or raw < 0:
