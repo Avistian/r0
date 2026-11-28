@@ -156,6 +156,8 @@ def _run(
     if request.observation is None:
         config.pop("observation")
     else:
+        if request.observation.confounding is None:
+            config["observation"].pop("confounding", None)
         if not request.observation.query_shifts:
             config["observation"].pop("query_shifts", None)
         if not request.observation.imputations:

@@ -1,16 +1,17 @@
 # Issue 28 integration status
 
-Latest verified terminal full-source check: `33938e1abf080ef8cf24052f9edc63ac35dd0f60`,
-**6,308 passed, 1 skipped, 1 warning**, `make check` exit 0, 8,857.61
+Latest verified terminal full-source check: `00e7a8f153b91efe6021a89491a2f7f53668d65b`,
+**6,351 passed, 1 skipped, 1 warning**, `make check` exit 0, 9,044.75
 pytest seconds. The local receipt and terminal log were rechecked on 2026-11-29.
 This is historical source evidence, not acceptance of the current branch.
-The preceding successful `504f0a1` check passed 6,093 tests in 6,461.53 pytest seconds.
+Earlier successful checks: `33938e1` passed 6,308 tests in 8,857.61 pytest seconds;
+`504f0a1` passed 6,093 tests in 6,461.53 pytest seconds.
 
 Full checks at `16ef68b` and hosted `3333740` failed. Three stale explorer
 assertions were repaired by `7fa254c`; the hosted floating-point row-reference
 assertion was revised in `e9c41bd` with exact draw/full-batch checks and a bounded
-row-arithmetic tolerance. The original failures remain retained. Local checks at
-`00e7a8f` and `e9c41bd`, and hosted run `46195047214` at `7cb6a73`,
+row-arithmetic tolerance. The original failures remain retained. The local check at
+`e9c41bd`, and hosted run `46195047214` at `7cb6a73`,
 were still running at this checkpoint. None covers all subsequent changes.
 **Issue #28 remains incomplete; current-head full verification is pending.**
 

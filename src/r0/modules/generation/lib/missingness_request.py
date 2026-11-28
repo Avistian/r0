@@ -11,6 +11,7 @@ from r0.modules.priors import (
     CausalLimits,
     ColumnEncoding,
     ImputationSpec,
+    LatentConfoundingPlan,
     MeasurementStage,
     MissingnessPlan,
     QuantileColumnSpec,
@@ -23,6 +24,7 @@ from r0.modules.priors import (
     TrainingTask,
     column_encodings_from_dict,
     imputation_specs_from_dict,
+    latent_confounding_from_dict,
     measurement_stages_from_dict,
     missingness_plan_from_dict,
     missingness_plan_record,
@@ -48,11 +50,14 @@ class ObservationRequest:
     target_noise: TargetNoisePlan | TargetMixtureNoisePlan | None = None
     target_transform: TargetTransformPlan | SupportTargetTransformPlan | None = None
 
+    confounding: LatentConfoundingPlan | None = None
     query_shifts: tuple[QueryShiftSpec, ...] = ()
     moments: tuple[SupportMomentSpec, ...] = ()
     imputations: tuple[ImputationSpec, ...] = ()
 
     def __post_init__(self) -> None:
+        if self.confounding is not None and type(self.confounding) is not LatentConfoundingPlan:
+            raise ValueError("confounding requires its explicit plan")
         if (
             type(self.query_shifts) is not tuple
             or len(self.query_shifts) > 256
@@ -133,6 +138,7 @@ class ObservationRequest:
             quantiles=self.quantiles,
             moments=self.moments,
             query_shifts=self.query_shifts,
+            confounding=self.confounding,
             imputations=self.imputations,
             target_noise=self.target_noise,
             target_transform=self.target_transform,
@@ -147,7 +153,9 @@ class ObservationRequest:
             return False
         actual = cast(dict[str, Any], actual)
         expected = {
-            "version": "r0-missing-observation-v9"
+            "version": "r0-missing-observation-v10"
+            if self.confounding is not None
+            else "r0-missing-observation-v9"
             if self.query_shifts
             else "r0-missing-observation-v8"
             if self.imputations
@@ -171,6 +179,14 @@ class ObservationRequest:
             if self.plan.mode == "mnar-target"
             else self.latent_provenance,
         }
+        joint = actual.get("confounding")
+        if self.confounding is None:
+            if joint is not None:
+                return False
+        elif type(joint) is not dict or json.dumps(
+            cast(dict[str, Any], joint).get("plan"), sort_keys=True
+        ) != json.dumps(asdict(self.confounding), sort_keys=True):
+            return False
         if bool(actual.get("query_shift")) != bool(self.query_shifts):
             return False
         if self.query_shifts:
@@ -257,6 +273,8 @@ class ObservationRequest:
 
 def observation_request_from_dict(data: dict[str, Any]) -> ObservationRequest:
     fields: dict[str, Any] = dict(data)
+    if fields.get("confounding") is not None:
+        fields["confounding"] = latent_confounding_from_dict(fields["confounding"])
     if "query_shifts" in fields:
         value = fields["query_shifts"]
         if type(value) not in (list, tuple):

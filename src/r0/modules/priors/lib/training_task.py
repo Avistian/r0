@@ -89,6 +89,7 @@ class TrainingTask:
                 "r0-missing-observation-v7",
                 "r0-missing-observation-v8",
                 "r0-missing-observation-v9",
+                "r0-missing-observation-v10",
             )
         ):
             raise ValueError("observed target origin requires an observation record")
@@ -105,6 +106,7 @@ class TrainingTask:
                 "r0-missing-observation-v7",
                 "r0-missing-observation-v8",
                 "r0-missing-observation-v9",
+                "r0-missing-observation-v10",
             )
         ):
             validate_missing_observation(self)

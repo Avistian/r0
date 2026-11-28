@@ -166,6 +166,8 @@ class CoveragePlan:
         data["strata"] = sorted(data["strata"], key=lambda s: s["key"])
         for stratum in data["strata"]:
             observation = stratum["request"].get("observation")
+            if observation is not None and observation.get("confounding") is None:
+                observation.pop("confounding", None)
             if observation is not None and not observation.get("query_shifts"):
                 observation.pop("query_shifts", None)
             if observation is not None and not observation.get("imputations"):

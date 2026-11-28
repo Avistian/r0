@@ -86,6 +86,11 @@ from r0.modules.priors.lib.imputation import (
     imputation_specs_from_dict,
     impute_observation,
 )
+from r0.modules.priors.lib.latent_confounding import (
+    LatentConfoundingPlan,
+    apply_latent_confounding,
+    latent_confounding_from_dict,
+)
 from r0.modules.priors.lib.measurement_observation import measurement_stages_from_dict
 from r0.modules.priors.lib.measurement_pipeline import (
     MeasurementDraw,
@@ -368,3 +373,5 @@ __all__ += ["SupportTargetTransformPlan", "apply_support_target_transform"]
 __all__ += ["TargetMixtureNoisePlan", "TargetNoiseComponent"]
 
 __all__ += ["QueryShiftSpec", "apply_query_shifts", "query_shift_specs_from_dict"]
+
+__all__ += ["LatentConfoundingPlan", "apply_latent_confounding", "latent_confounding_from_dict"]

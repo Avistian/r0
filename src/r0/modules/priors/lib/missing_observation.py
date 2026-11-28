@@ -15,6 +15,11 @@ from r0.modules.priors.lib.imputation import (
     imputation_specs_from_dict,
     observe_imputation,
 )
+from r0.modules.priors.lib.latent_confounding import (
+    LatentConfoundingPlan,
+    latent_confounding_from_dict,
+    observe_confounding,
+)
 from r0.modules.priors.lib.measurement_observation import (
     measure_observation,
     measurement_stages_from_dict,
@@ -33,8 +38,13 @@ from r0.modules.priors.lib.observation_encoding import (
 )
 from r0.modules.priors.lib.observation_identities import observation_identities as _identities
 from r0.modules.priors.lib.observation_record_schema import observation_fields
+from r0.modules.priors.lib.observation_restore import restore_observation_buffers
 from r0.modules.priors.lib.observation_source_schema import (
     observation_source_schema as _source_schema,
+)
+from r0.modules.priors.lib.observation_target_stages import (
+    original_target_origin,
+    prepare_target_observations,
 )
 from r0.modules.priors.lib.quantile_observation import (
     QuantileColumnSpec,
@@ -55,11 +65,10 @@ from r0.modules.priors.lib.support_moments import (
 from r0.modules.priors.lib.target_mixture_noise import TargetMixtureNoisePlan
 from r0.modules.priors.lib.target_noise import TargetNoisePlan
 from r0.modules.priors.lib.target_noise_observation import (
-    observe_targets,
-    validate_target_observation,
+    replay_target_observation,
+    validate_observed_targets,
 )
 from r0.modules.priors.lib.target_transform import SupportTargetTransformPlan, TargetTransformPlan
-from r0.modules.priors.lib.target_transform_observation import transform_observed_targets
 from r0.modules.priors.lib.training_features import TrainingFeature
 
 if TYPE_CHECKING:
@@ -95,6 +104,7 @@ def observe_missingness(
     quantiles: tuple[QuantileColumnSpec, ...] = (),
     moments: tuple[SupportMomentSpec, ...] = (),
     query_shifts: tuple[QueryShiftSpec, ...] = (),
+    confounding: LatentConfoundingPlan | None = None,
     imputations: tuple[ImputationSpec, ...] = (),
     target_noise: TargetNoisePlan | TargetMixtureNoisePlan | None = None,
     target_transform: TargetTransformPlan | SupportTargetTransformPlan | None = None,
@@ -126,6 +136,15 @@ def observe_missingness(
     if "observation" in source:
         raise ValueError("source already carries observation metadata")
     driver = task.targets.to(torch.float64).clone() if plan.mode == "mnar-target" else latent
+    targets, probabilities, target_records = prepare_target_observations(
+        task,
+        seed=seed,
+        source=source,
+        limits=limits,
+        target_transform=target_transform,
+        target_noise=target_noise,
+    )
+    target_changed = bool(target_records) or confounding is not None
     if type(measurements) is not tuple:
         raise ValueError("observation measurements must be an immutable tuple")
     measured = task.inputs
@@ -147,6 +166,20 @@ def observe_missingness(
     if measurements:
         measured, measurement_record = measure_observation(
             measurements, measured, task.feature_schema, seed=seed, source=source, limits=limits
+        )
+    confounding_record = None
+    if confounding is not None:
+        measured, targets, confounding_record = observe_confounding(
+            confounding,
+            measured,
+            targets,
+            task.context_indices,
+            task.feature_schema,
+            task_type=task.task_type,
+            seed=seed,
+            source=source,
+            source_origin=task.target_origin,
+            limits=limits,
         )
     shift_record = None
     if type(query_shifts) is not tuple:
@@ -215,32 +248,9 @@ def observe_missingness(
     if quantile_record is not None:
         record["version"] = "r0-missing-observation-v4"
         record["quantile"] = quantile_record
-    targets, probabilities = task.targets, task.probabilities
-    target_changed = target_noise is not None or target_transform is not None
-    if target_transform is not None:
-        targets, record["target_transform"] = transform_observed_targets(
-            target_transform,
-            targets,
-            context_indices=task.context_indices,
-            task_type=task.task_type,
-            limits=limits,
-            source_origin=task.target_origin,
-            feature_width=task.inputs.shape[1],
-        )
+    record.update(target_records)
     if target_noise is not None:
-        targets, probabilities, target_record = observe_targets(
-            target_noise,
-            targets,
-            probabilities,
-            classes=len(task.classes),
-            seed=seed,
-            source=source,
-            limits=limits,
-            source_origin=task.target_origin,
-            feature_width=task.inputs.shape[1],
-        )
         record["version"] = "r0-missing-observation-v5"
-        record["target_noise"] = target_record
     if target_transform is not None:
         record["version"] = "r0-missing-observation-v6"
     if moment_record is not None:
@@ -264,6 +274,9 @@ def observe_missingness(
     if shift_record is not None:
         record["version"] = "r0-missing-observation-v9"
         record["query_shift"] = shift_record
+    if confounding_record is not None:
+        record["version"] = "r0-missing-observation-v10"
+        record["confounding"] = confounding_record
     truth = ObservationTruth(
         task.inputs.clone(),
         torch.tensor(sampled.probabilities),
@@ -319,7 +332,7 @@ def validate_missing_observation(task: TrainingTask) -> None:
         or _identities(record) != (task.source_task_id, task.episode_id)
     ):
         raise ValueError("observation metadata or identity differs")
-    validate_target_observation(task, record, source)
+    expected_targets, expected_probabilities = replay_target_observation(task, record, source)
     source_schema = task.feature_schema
     if "encoding" in record:
         source_schema = _source_schema(record)
@@ -355,6 +368,29 @@ def validate_missing_observation(task: TrainingTask) -> None:
         )
         if encode(expected_measurement) != encode(record["measurement"]):
             raise ValueError("measurement receipt differs from retained replay")
+    if "confounding" in record:
+        measured, expected_targets, expected_confounding = observe_confounding(
+            latent_confounding_from_dict(record["confounding"]["plan"]),
+            measured,
+            expected_targets,
+            task.context_indices,
+            source_schema,
+            task_type=task.task_type,
+            seed=record["seed"],
+            source=source,
+            source_origin=original_target_origin(record, task.target_origin),
+            limits=CausalLimits(**record["limits"]),
+        )
+        if encode(expected_confounding) != encode(record["confounding"]):
+            raise ValueError("confounding receipt differs from retained support replay")
+    validate_observed_targets(
+        task,
+        expected_targets,
+        expected_probabilities,
+        changed=any(
+            stage in record for stage in ("target_noise", "target_transform", "confounding")
+        ),
+    )
     if "query_shift" in record:
         measured, expected_shift = apply_query_shifts(
             query_shift_specs_from_dict(record["query_shift"]["specs"]),
@@ -444,29 +480,6 @@ def validate_missing_observation(task: TrainingTask) -> None:
 
 
 def restore_observation_source(task: TrainingTask) -> TrainingTask:
-    """Restore retained source buffers for separate structural replay/inspection."""
+    """Restore retained source buffers after verifying all observation stages."""
     validate_missing_observation(task)
-    truth = task.observation_truth
-    assert truth is not None
-    record = json.loads(truth.record_json)
-    source = json.loads(task.recipe_json)
-    source.pop("observation")
-    return replace(
-        task,
-        inputs=truth.raw_inputs.clone(),
-        targets=truth.source_targets.clone() if truth.source_targets is not None else task.targets,
-        probabilities=truth.source_probabilities
-        if "target_noise" in record or "target_transform" in record
-        else task.probabilities,
-        target_origin=record.get("target_transform", record.get("target_noise", {}))[
-            "source_target_origin"
-        ]
-        if "target_noise" in record or "target_transform" in record
-        else task.target_origin,
-        feature_schema=_source_schema(record) if "encoding" in record else task.feature_schema,
-        missing_mask=None,
-        observation_truth=None,
-        source_task_id=record["source_task_id"],
-        episode_id=record["episode_id"],
-        recipe_json=encode(source),
-    )
+    return restore_observation_buffers(task)

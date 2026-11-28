@@ -69,19 +69,19 @@ def observe_targets(
     return torch.tensor(values), None if probs is None else torch.tensor(probs), record
 
 
-def validate_target_observation(
+def replay_target_observation(
     task: "TrainingTask", record: dict[str, Any], source: dict[str, Any]
-) -> None:
+) -> tuple[torch.Tensor, torch.Tensor | None]:
     truth = task.observation_truth
     assert truth is not None
-    if "target_noise" not in record and "target_transform" not in record:
+    if not any(stage in record for stage in ("target_noise", "target_transform", "confounding")):
         if (
             truth.source_targets is not None
             or truth.source_probabilities is not None
             or task.target_origin == "observed-target-v1"
         ):
             raise ValueError("unexpected target observation truth or origin")
-        return
+        return task.targets, task.probabilities
     if truth.source_targets is None:
         raise ValueError("target observation requires original targets")
     expected, probabilities = truth.source_targets, truth.source_probabilities
@@ -149,6 +149,18 @@ def validate_target_observation(
         )
         if encode(raw) != encode(expected_record):
             raise ValueError("target observation receipt differs from replay")
+    return expected, probabilities
+
+
+def validate_observed_targets(
+    task: "TrainingTask",
+    expected: torch.Tensor,
+    probabilities: torch.Tensor | None,
+    *,
+    changed: bool,
+) -> None:
+    if not changed:
+        return
     if (
         task.target_origin != "observed-target-v1"
         or expected.shape != task.targets.shape
