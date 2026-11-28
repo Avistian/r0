@@ -32,6 +32,7 @@ _DEFAULTS: dict[str, dict[str, float]] = {
     "round": {"step": 1.0},
     "gaussian-noise": {"scale": 1.0},
     "shared-gaussian-noise": {"scale": 1.0},
+    "exponential-heteroscedastic-noise": {"scale": 1.0, "slope": 1.0},
     "heteroscedastic-noise": {"scale": 1.0, "slope": 1.0},
     "outliers": {"probability": 0.01, "scale": 10.0},
     "student-noise": {"df": 3.0, "scale": 1.0},
@@ -206,6 +207,8 @@ def _apply(
             return x + p["scale"] * rng.normal(size=x.shape)
         case "shared-gaussian-noise":
             return x + p["scale"] * rng.normal(size=(len(x), 1))
+        case "exponential-heteroscedastic-noise":
+            return x + p["scale"] * np.exp(p["slope"] * np.abs(x)) * rng.normal(size=x.shape)
         case "heteroscedastic-noise":
             return x + (p["scale"] + p["slope"] * np.abs(x)) * rng.normal(size=x.shape)
         case "outliers":
