@@ -53,6 +53,11 @@ function records to plans, realizations and numerical evidence. The
 the distinction between the joint Gaussian-mixture kernel path and the separately
 available random-covariance construction. Neither audit claims whole-prior fidelity.
 
+The [I2 categorical audit](issue-28-i2-category-audit.md) maps 20 records and
+identifies an open source-fidelity gap: source nonfinite-logit replacement is not
+implemented by the existing strict-rejection converter. Its versioned integration
+remains generator work in #28.
+
 ## Observations and network structure
 
 The [root option audit](issue-28-root-option-audit.md) reconciles 23 P1/P2/I2
