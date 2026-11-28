@@ -58,4 +58,5 @@ transform-time requests and the distinction from first-fit preprocessing. This
 component is now integrated in [whole later graph passes](issue-28-batch-continuation.md):
 roots resample while descendant functions and converter fits remain retained,
 and fresh categorical uniforms/structural noise are bound to each population.
-Later-pass dataset integration and `ensure_iid` warm-up delivery remain open.
+The source one-warm-up/one-emission option is available through
+[dataset generation and resume](issue-28-warmup-datasets.md).

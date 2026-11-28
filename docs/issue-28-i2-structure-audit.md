@@ -85,9 +85,10 @@ The independent-calibration API draws independent ancestor populations; its quer
 rows do not update fits. Separate actual-batch APIs now cover first-pass fitting.
 
 Component availability alone is not evidence for source lifecycle equivalence.
-First-pass incoming-batch integration is now available as described below; complete
-later-pass generation still needs integration and verification. These requirements must
-not be moved to the UI ticket or silently substituted for the stable frozen API.
+First-pass incoming-batch integration, whole later-pass generation and the source
+warm-up lifecycle are now available as described below. Their focused replay
+checks do not establish full source-prior or latest-head full-suite acceptance.
+These generator requirements remain distinct from the stable frozen API.
 Shared named preference scopes also mean that a new pass must respect source
 local/global/meta decisions rather than blindly resampling every scalar.
 
@@ -113,6 +114,7 @@ and interruption/resume. Both first-pass paths now have dataset integration.
 The [pipeline redraw component](issue-28-pipeline-redraw.md) preserves fitted
 transforms and named local/meta/global scope while redrawing transform-time weights,
 noise scale and importance. [Whole later-pass execution](issue-28-batch-continuation.md) now covers root
-resampling, retained descendant fits and explicit pass histories. Later-pass
-dataset integration and `ensure_iid` warm-up remain open. None of these additions establishes
+resampling, retained descendant fits and explicit pass histories. The source
+[`ensure_iid` warm-up option](issue-28-warmup-datasets.md) now has dataset generation,
+archive replay, parallel execution and resume integration. None of these additions establishes
 complete source-mixture laws or 100M qualification.

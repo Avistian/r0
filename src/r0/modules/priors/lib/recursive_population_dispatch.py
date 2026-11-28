@@ -22,11 +22,13 @@ from r0.modules.priors.lib.recursive_population_intervention import RecursivePop
 from r0.modules.priors.lib.recursive_population_records import RecursivePopulationRecipe
 from r0.modules.priors.lib.training_task import TrainingTask
 from r0.modules.priors.lib.typed_batch_task import TypedBatchGraphRecipe, generate_typed_batch_task
+from r0.modules.priors.lib.warmup_batch_task import WarmupBatchRecipe, generate_warmup_batch_task
 from r0.modules.priors.lib.xgboost_population_graph import XGBoostPopulationGraph
 from r0.modules.priors.lib.xgboost_population_output import generate_xgboost_population_graph
 
 type PopulationRecipe = (
-    TypedBatchGraphRecipe
+    WarmupBatchRecipe
+    | TypedBatchGraphRecipe
     | BatchGraphRecipe
     | GPRootIntervention
     | GPRootCalibrationQuery
@@ -43,6 +45,7 @@ type PopulationRecipe = (
 )
 
 POPULATION_RECIPE_TYPES = (
+    WarmupBatchRecipe,
     TypedBatchGraphRecipe,
     BatchGraphRecipe,
     GPRootIntervention,
@@ -67,6 +70,8 @@ def generate_population_recipe(
     task_id: int,
     device: str,
 ) -> TrainingTask:
+    if isinstance(recipe, WarmupBatchRecipe):
+        return generate_warmup_batch_task(recipe, seed=seed, task_id=task_id, device=device)
     if isinstance(recipe, TypedBatchGraphRecipe):
         return generate_typed_batch_task(recipe, seed=seed, task_id=task_id, device=device)
     if isinstance(recipe, BatchGraphRecipe):

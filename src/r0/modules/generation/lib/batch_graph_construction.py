@@ -4,6 +4,7 @@ from typing import Any
 
 import numpy as np
 
+from r0.modules.priors.lib.batch_continuation import continue_batch_graph
 from r0.modules.priors.lib.batch_graph_pass import sample_batch_graph_pass
 from r0.modules.priors.lib.batch_graph_task import BatchGraphRecipe
 from r0.modules.priors.lib.causal_limits import CausalLimits
@@ -11,13 +12,18 @@ from r0.modules.priors.lib.function_metadata import admit_function_metadata
 from r0.modules.priors.lib.joint_pipeline_decoding import pipeline_prior_from_dict
 from r0.modules.priors.lib.parent_composition_plans import ParentCompositionPrior
 from r0.modules.priors.lib.sampled_graph_decoding import decode_joint_graph_request
+from r0.modules.priors.lib.warmup_batch_task import WarmupBatchRecipe
 
 
 def construct_batch_graph(
     fields: dict[str, Any], *, construction_seed: int, seed: int, task_id: int, limits: CausalLimits
-) -> BatchGraphRecipe:
+) -> BatchGraphRecipe | WarmupBatchRecipe:
     """Four private streams; failed datasets never advance a later dataset's draws."""
     admit_function_metadata(fields, limits)
+    fields = dict(fields)
+    ensure_iid = fields.pop("ensure_iid", False)
+    if type(ensure_iid) is not bool:
+        raise ValueError("ensure_iid must be an explicit boolean")
     if (
         set(fields) != {"topology", "request", "pipeline_prior", "composition"}
         or fields.get("topology") != "actual-batch-graph"
@@ -43,6 +49,8 @@ def construct_batch_graph(
         calibration_rng=streams[2],
         fit_rng=streams[3],
     )
+    if ensure_iid:
+        return WarmupBatchRecipe(continue_batch_graph(batch), seed=seed, task_id=task_id)
     return BatchGraphRecipe(batch, seed=seed, task_id=task_id)
 
 
@@ -54,6 +62,10 @@ def construct_typed_batch_graph(
     from r0.modules.priors.lib.typed_batch_task import TypedBatchGraphRecipe
 
     admit_function_metadata(fields, limits)
+    fields = dict(fields)
+    ensure_iid = fields.pop("ensure_iid", False)
+    if type(ensure_iid) is not bool:
+        raise ValueError("ensure_iid must be an explicit boolean")
     if (
         set(fields) != {"topology", "request"}
         or fields.get("topology") != "actual-typed-batch-graph"
@@ -73,4 +85,6 @@ def construct_typed_batch_graph(
         calibration_rng=streams[2],
         fit_rng=streams[3],
     )
+    if ensure_iid:
+        return WarmupBatchRecipe(continue_batch_graph(batch), seed=seed, task_id=task_id)
     return TypedBatchGraphRecipe(batch, seed=seed, task_id=task_id)

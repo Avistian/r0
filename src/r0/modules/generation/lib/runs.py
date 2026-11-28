@@ -240,6 +240,14 @@ def _run(
                             if request.observation is not None
                             else task
                         )
+                        if record["recipe"].get("version") == "warmup-batch-graph-recipe-v1":
+                            from r0.modules.priors.lib.warmup_batch_task import (
+                                validate_warmup_batch_task,
+                            )
+
+                            validate_warmup_batch_task(
+                                source_task, limits=request.causal_limits or CausalLimits()
+                            )
                         if record["recipe"].get("version") == "actual-typed-batch-graph-recipe-v1":
                             from r0.modules.priors.lib.typed_batch_task import (
                                 validate_typed_batch_task,

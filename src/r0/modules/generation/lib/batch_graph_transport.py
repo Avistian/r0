@@ -9,6 +9,7 @@ from r0.modules.priors.lib.batch_graph_task import (
     preflight_batch_generation,
 )
 from r0.modules.priors.lib.typed_batch_task import TypedBatchGraphRecipe
+from r0.modules.priors.lib.warmup_batch_task import WarmupBatchRecipe
 
 if TYPE_CHECKING:
     from r0.modules.generation.lib.requests import RunRequest
@@ -21,10 +22,10 @@ def validate_batch_run(request: "RunRequest") -> None:
             request.device != "cpu" or request.sampling is not None
         ):
             raise ValueError("batch graph construction requires CPU and no recipe sampling")
-    if isinstance(request.recipe, (BatchGraphRecipe, TypedBatchGraphRecipe)):
+    if isinstance(request.recipe, (BatchGraphRecipe, TypedBatchGraphRecipe, WarmupBatchRecipe)):
         preflight_batch_generation(
             request.recipe.identity()
-            if isinstance(request.recipe, TypedBatchGraphRecipe)
+            if isinstance(request.recipe, (TypedBatchGraphRecipe, WarmupBatchRecipe))
             else asdict_identity(request.recipe),
             seed=request.seed,
             task_id=request.start,
@@ -42,6 +43,7 @@ def preflight_batch_run(raw: Any, fields: dict[str, Any], construction: Any) -> 
     if record.get("version") in (
         "actual-batch-graph-recipe-v1",
         "actual-typed-batch-graph-recipe-v1",
+        "warmup-batch-graph-recipe-v1",
     ):
         preflight_batch_generation(
             record,

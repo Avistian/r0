@@ -52,7 +52,8 @@ def preflight_batch_generation(
     data: dict[str, Any], *, seed: Any, task_id: Any, count: Any = 1, device: Any = "cpu"
 ) -> None:
     if (
-        data.get("version") not in (_VERSION, "actual-typed-batch-graph-recipe-v1")
+        data.get("version")
+        not in (_VERSION, "actual-typed-batch-graph-recipe-v1", "warmup-batch-graph-recipe-v1")
         or any(
             type(v) is not int or not 0 <= v < 2**63
             for v in (seed, task_id, data.get("seed"), data.get("task_id"))

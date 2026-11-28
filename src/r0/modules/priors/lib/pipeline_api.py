@@ -132,8 +132,20 @@ from r0.modules.priors.lib.typed_batch_task import (
 from r0.modules.priors.lib.typed_batch_task import (
     validate_typed_batch_task as validate_typed_batch_task,
 )
+from r0.modules.priors.lib.warmup_batch_task import (
+    WarmupBatchRecipe as WarmupBatchRecipe,
+)
+from r0.modules.priors.lib.warmup_batch_task import (
+    validate_warmup_batch_task as validate_warmup_batch_task,
+)
+from r0.modules.priors.lib.warmup_batch_task import (
+    warmup_batch_recipe_from_dict as warmup_batch_recipe_from_dict,
+)
 
 __all__ = [
+    "WarmupBatchRecipe",
+    "warmup_batch_recipe_from_dict",
+    "validate_warmup_batch_task",
     "BatchGraphContinuation",
     "continue_batch_graph",
     "batch_continuation_from_dict",

@@ -90,8 +90,9 @@ Focused evidence is gitignored under `docs/evidence/issue-28-batch-graph-pass/`.
 It checks all eight function families, four source reductions, local/meta/global
 named modes, alternative RNG engines, exact parent-fit and capture/noise order,
 late-failure rollback and tampered payloads. The runnable example above is also
-checked. Categorical batch converters and
-subsequent-pass redraw with retained first-fit state remain open.
+checked. Categorical execution is available through the [typed batch API](issue-28-typed-batch-graph.md).
+[Subsequent passes](issue-28-batch-continuation.md) retain first-fit state, and
+[warm-up recipes](issue-28-warmup-datasets.md) emit a fresh second population.
 Latest-head full-suite and 100M acceptance are not claimed.
 
 
@@ -158,8 +159,8 @@ pass to reject output from a different seed or task.
 
 The example fixes graph structure, geometry and family choices for a reproducible
 smoke run. Broader catalogs can be selected through the request's function/root
-priors, numerical pipeline prior and parent composition controls. This path does
-not yet sample graph topology/geometry, implement categorical batch converters,
-or provide subsequent-pass redraw of a retained first fit. It also does not
-establish 100M coverage or throughput. Replay and admission currently reconstruct
+priors, numerical pipeline prior and parent composition controls. This numerical construction keeps topology and geometry explicit. The typed
+batch API samples topology/geometry and supports categorical converters; the
+continuation API and warm-up recipes support subsequent passes. These examples
+do not establish 100M coverage or throughput. Replay and admission currently reconstruct
 passes repeatedly; profile that cost before a large campaign.

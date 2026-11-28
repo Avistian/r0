@@ -67,8 +67,9 @@ converted graphs. Numerical preprocessing and Gaussian structural noise are
 supported; the separate innovation-prior extension is not accepted by this API.
 
 This delivers graph inputs, target captures and replayable execution records.
-TrainingTask/archive/resume integration is described below. Subsequent-pass
-redraw and 100M coverage/performance qualification remain open. The numerical
+TrainingTask/archive/resume integration is described below. [Subsequent passes](issue-28-batch-continuation.md) and
+[warm-up dataset generation](issue-28-warmup-datasets.md) are separately available;
+100M coverage/performance qualification remains open. The numerical
 batch dataset path remains separately available. Focused evidence is
 retained under the gitignored `docs/evidence/issue-28-typed-batch-graph/` directory.
 

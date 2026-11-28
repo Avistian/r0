@@ -51,7 +51,8 @@ aggregate admission. History is intentionally finite under those resource caps.
 
 These are correlated populations from one retained graph, **not independent
 source datasets for the 100M target**. This API provides graph execution and replay;
-TrainingTask/archive/campaign integration for later passes and the explicit
-`ensure_iid` warm-up option remain pending. First-pass dataset generation and resume
+The source one-warm-up/one-emission option now has
+[TrainingTask/archive/campaign integration](issue-28-warmup-datasets.md). Arbitrary
+later-pass histories remain graph-level outputs. First-pass dataset generation and resume
 remain available through the earlier guides. The implementation uses r0's explicit
 streams and records; it does not claim bitwise upstream RNG equivalence.

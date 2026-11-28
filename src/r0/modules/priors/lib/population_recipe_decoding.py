@@ -7,6 +7,10 @@ from r0.modules.priors.lib.causal_limits import CausalLimits
 
 def population_recipe_from_dict(fields: dict[str, Any], *, limits: CausalLimits):
     version = fields.get("version", "linear-v1")
+    if version == "warmup-batch-graph-recipe-v1":
+        from r0.modules.priors.lib.warmup_batch_task import warmup_batch_recipe_from_dict
+
+        return warmup_batch_recipe_from_dict(fields, limits=limits)
     if version == "actual-typed-batch-graph-recipe-v1":
         from r0.modules.priors.lib.typed_batch_task import typed_batch_recipe_from_dict
 

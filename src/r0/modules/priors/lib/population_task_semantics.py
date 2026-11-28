@@ -36,6 +36,7 @@ def is_population_task_record(record: Any, card: Any) -> bool:
     return type(recipe) is dict and cast(dict[str, Any], recipe).get("version") in (
         "actual-batch-graph-recipe-v1",
         "actual-typed-batch-graph-recipe-v1",
+        "warmup-batch-graph-recipe-v1",
         "calibrated-population-query-v1",
         "calibrated-population-graph-v1",
         "calibrated-population-intervention-v1",
