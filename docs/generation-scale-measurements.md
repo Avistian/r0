@@ -76,3 +76,8 @@ Retained per-cell timings, byte counts, allocation-weighted calculations and the
 23 projected guard exceedances are in ignored
 `docs/evidence/issue-30-direct-campaign/full-portfolio/cost-sensitivity.json`.
 No 100M generation, paid compute or hosted Colab benchmark was performed.
+
+A subsequent [lossless archive compression change](generation-archive-compression.md)
+reduces new container sizes while preserving every member. The figures above
+remain measurements of the original stored archives and source pin; they are not
+a revised capacity forecast for compressed production runs.

@@ -6,6 +6,7 @@ import json
 import os
 import tempfile
 import zipfile
+import zlib
 from collections.abc import Iterable
 from dataclasses import asdict, dataclass
 from pathlib import Path
@@ -134,15 +135,32 @@ def _digest(path: Path) -> str:
         return hashlib.file_digest(handle, "sha256").hexdigest()
 
 
+def _encoded_size(data: bytes, compression: str) -> int:
+    if compression == "stored":
+        return len(data)
+    # Match ZipFile's level-1 raw-DEFLATE encoder. Count before writing so a
+    # byte-limit rejection never leaves an oversized archive. The write repeats
+    # compression; this trades bounded CPU work for exact pre-write admission.
+    encoder = zlib.compressobj(1, zlib.DEFLATED, -15)
+    return len(encoder.compress(data)) + len(encoder.flush())
+
+
 def save_group(
-    path: Path, tasks: Iterable[tuple[int, TrainingTask]], *, max_bytes: int
+    path: Path,
+    tasks: Iterable[tuple[int, TrainingTask]],
+    *,
+    max_bytes: int,
+    compression: str = "deflate",
 ) -> GroupReceipt:
     """Never overwrite. Interrupted archives remain without a completion receipt.
 
+    Compression is lossless level-1 DEFLATE by default; "stored" keeps raw members.
     max_bytes bounds archive bytes, not receipt bytes or the caller's memory.
     The caller must persist both files to its storage provider before acknowledging
     completion remotely. Only one task's serialized array set is held at a time.
     """
+    if compression not in ("stored", "deflate"):
+        raise ValueError("compression must be stored or deflate")
     if type(max_bytes) is not int or max_bytes < 4096:
         raise ValueError("max_bytes must be an integer of at least 4096")
     if path.suffix != ".zip":
@@ -154,7 +172,12 @@ def save_group(
     ids: list[int] = []
     central_bytes = 22
     with path.open("xb") as handle:
-        with zipfile.ZipFile(handle, "w", compression=zipfile.ZIP_STORED) as archive:
+        with zipfile.ZipFile(
+            handle,
+            "w",
+            compression=zipfile.ZIP_DEFLATED if compression == "deflate" else zipfile.ZIP_STORED,
+            compresslevel=1 if compression == "deflate" else None,
+        ) as archive:
             for task_id, task in tasks:
                 if type(task_id) is not int or not 0 <= task_id < 2**63 or task_id in ids:
                     raise ValueError("group task identities must be unique nonnegative integers")
@@ -164,7 +187,14 @@ def save_group(
                     name = f"{task_id}/{name}"
                     # Conservative ZIP/ZIP64 local and directory header reservation.
                     next_central = central_bytes + 128 + len(name)
-                    if handle.tell() + 128 + len(name) + len(data) + next_central > max_bytes:
+                    if (
+                        handle.tell()
+                        + 128
+                        + len(name)
+                        + _encoded_size(data, compression)
+                        + next_central
+                        > max_bytes
+                    ):
                         raise GroupLimitError("group archive byte limit exceeded")
                     archive.writestr(name, data)
                     central_bytes = next_central
