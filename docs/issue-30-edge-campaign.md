@@ -52,7 +52,9 @@ from r0.modules import generation as g, priors as p
 
 plan = g.generator_campaign(
     version="generator-campaign-candidate-v9",
-    total=2752, minimum_per_stratum=2, shard_size=2,
+    total=2752,
+    minimum_per_stratum=2,
+    shard_size=2,
     causal_limits=p.CausalLimits(parameters=8_000_000, working_bytes=1024**3),
 )
 print(g.planned_coverage(plan))
