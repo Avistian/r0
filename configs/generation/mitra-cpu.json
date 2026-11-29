@@ -1,0 +1,23 @@
+{
+  "recipe": {
+    "version": "mitra-task-request-r0-v1",
+    "plan": {
+      "family": "rf",
+      "task": "classification",
+      "input_width": 8,
+      "rows": 128,
+      "depth": 6,
+      "estimators": 4,
+      "classes": 5
+    },
+    "mixed": {"categorical_fraction": [0.0, 1.0]},
+    "rows": 256,
+    "context_rows": 128
+  },
+  "seed": 28,
+  "count": 4,
+  "max_seconds": 120,
+  "max_bytes": 67108864,
+  "group_size": 2,
+  "device": "cpu"
+}

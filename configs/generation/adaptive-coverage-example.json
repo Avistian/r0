@@ -1,0 +1,91 @@
+{
+  "version": "adaptive-request-v1",
+  "policy": {
+    "template": {
+      "require_fresh": true,
+      "shard_size": 2,
+      "start": 0,
+      "strata": [
+        {
+          "key": "cheap",
+          "minimum": 1,
+          "request": {
+            "causal_limits": null,
+            "construction": null,
+            "count": 1,
+            "device": "cpu",
+            "group_size": 1,
+            "max_bytes": 8000000,
+            "max_seconds": 30,
+            "observation": null,
+            "recipe": {
+              "active_features": 1,
+              "class_offsets": [],
+              "classes": 0,
+              "context_rows": 8,
+              "features": 1,
+              "noise_ratio": 0.0,
+              "rows": 16,
+              "separation": 1.0,
+              "signal_features": 1,
+              "split": 0,
+              "task_type": "regression",
+              "version": "linear-v1"
+            },
+            "sampling": {
+              "family": "polynomial",
+              "profile": "broad-v1"
+            },
+            "seed": 57,
+            "start": 0
+          },
+          "tags": [],
+          "weight": 1
+        },
+        {
+          "key": "expensive",
+          "minimum": 1,
+          "request": {
+            "causal_limits": null,
+            "construction": null,
+            "count": 1,
+            "device": "cpu",
+            "group_size": 1,
+            "max_bytes": 8000000,
+            "max_seconds": 30,
+            "observation": null,
+            "recipe": {
+              "active_features": 1,
+              "class_offsets": [],
+              "classes": 0,
+              "context_rows": 8,
+              "features": 1,
+              "noise_ratio": 0.0,
+              "rows": 16,
+              "separation": 1.0,
+              "signal_features": 1,
+              "split": 0,
+              "task_type": "regression",
+              "version": "linear-v1"
+            },
+            "sampling": {
+              "family": "polynomial",
+              "profile": "broad-v1"
+            },
+            "seed": 57,
+            "start": 0
+          },
+          "tags": [],
+          "weight": 1
+        }
+      ],
+      "total": 4,
+      "version": "coverage-plan-v1"
+    },
+    "exploration_ppm": 200000,
+    "smoothing_ppm": 500000,
+    "max_step_ppm": 100000,
+    "max_updates": 2,
+    "max_proposals": 12
+  }
+}

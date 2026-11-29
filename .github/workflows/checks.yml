@@ -15,7 +15,13 @@ concurrency:
 jobs:
   checks:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    # The 120-minute hosted run reached 95% before cancellation; a recent local
+    # full check took 108 minutes. Retain all tests and allow time for walkthroughs.
+    timeout-minutes: 180
+    env:
+      OMP_NUM_THREADS: "1"
+      OPENBLAS_NUM_THREADS: "1"
+      MKL_NUM_THREADS: "1"
     steps:
       - uses: actions/checkout@v4
         with:
@@ -73,5 +79,23 @@ jobs:
         with:
           name: sampled-run-evidence-${{ github.run_id }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/sampled-run-evidence/
+          if-no-files-found: ignore
+          retention-days: 14
+      - name: Qualification reporting and limit checks
+        env:
+          OMP_NUM_THREADS: "1"
+          OPENBLAS_NUM_THREADS: "1"
+          MKL_NUM_THREADS: "1"
+        run: |
+          python3 scripts/run_check.py python scripts/qualification_failure_walkthrough.py --out "${{ runner.temp }}/qualification-reporting"
+          python3 scripts/run_check.py python scripts/qualify_generators.py --families polynomial gp composition --sizes small --task-types regression --repetitions 1 --out "${{ runner.temp }}/qualification-preflight"
+      - name: Retain qualification preflight
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: qualification-preflight-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/qualification-reporting/
+            ${{ runner.temp }}/qualification-preflight/
           if-no-files-found: ignore
           retention-days: 14

@@ -1,0 +1,160 @@
+{
+  "recipe": {
+    "rows": 32,
+    "features": 2,
+    "signal_features": 2,
+    "active_features": 2,
+    "context_rows": 16,
+    "split": 0,
+    "noise_ratio": 0.0,
+    "task_type": "regression",
+    "classes": 0,
+    "separation": 1.0,
+    "class_offsets": [],
+    "version": "linear-v1"
+  },
+  "seed": 27,
+  "count": 8,
+  "max_seconds": 60,
+  "max_bytes": 16000000,
+  "start": 0,
+  "group_size": 2,
+  "device": "cpu",
+  "sampling": {
+    "family": "polynomial",
+    "profile": "broad-v1"
+  },
+  "causal_limits": null,
+  "construction": null,
+  "observation": {
+    "prior": {
+      "regimes": [
+        {
+          "key": "mcar",
+          "template_json": "{\"confounding\":null,\"encodings\":[],\"imputations\":[],\"latent\":[],\"latent_provenance\":null,\"measurements\":[],\"moments\":[],\"plan\":{\"block_rows\":1,\"censoring\":null,\"coefficients\":[],\"columns\":[0,1],\"drivers\":[],\"intercept\":0.0,\"mode\":\"mcar\",\"probability\":0.2,\"slope\":1.0,\"version\":\"r0-missingness-plan-v1\"},\"quantiles\":[],\"query_shifts\":[],\"seed\":30,\"target_noise\":{\"df\":3.0,\"heteroscedasticity\":0.0,\"kind\":\"gaussian\",\"probability\":0.0,\"scale\":0.1,\"transition\":[],\"version\":\"r0-target-noise-v1\"},\"target_transform\":null}",
+          "parameters": [
+            {
+              "key": "severity",
+              "paths": [
+                [
+                  "plan",
+                  "probability"
+                ],
+                [
+                  "target_noise",
+                  "scale"
+                ]
+              ],
+              "prior": {
+                "family": "uniform",
+                "low": 0.05,
+                "high": 0.4,
+                "offset": 0.0,
+                "rounded": false,
+                "choices": [],
+                "version": "network-scalar-prior-v1"
+              },
+              "preference": ""
+            }
+          ]
+        },
+        {
+          "key": "column",
+          "template_json": "{\"confounding\":null,\"encodings\":[],\"imputations\":[],\"latent\":[],\"latent_provenance\":null,\"measurements\":[],\"moments\":[],\"plan\":{\"block_rows\":1,\"censoring\":null,\"coefficients\":[],\"columns\":[0,1],\"drivers\":[],\"intercept\":0.0,\"mode\":\"column\",\"probability\":0.2,\"slope\":1.0,\"version\":\"r0-missingness-plan-v1\"},\"quantiles\":[],\"query_shifts\":[],\"seed\":30,\"target_noise\":{\"df\":3.0,\"heteroscedasticity\":0.0,\"kind\":\"gaussian\",\"probability\":0.0,\"scale\":0.1,\"transition\":[],\"version\":\"r0-target-noise-v1\"},\"target_transform\":null}",
+          "parameters": [
+            {
+              "key": "severity",
+              "paths": [
+                [
+                  "plan",
+                  "probability"
+                ],
+                [
+                  "target_noise",
+                  "scale"
+                ]
+              ],
+              "prior": {
+                "family": "uniform",
+                "low": 0.05,
+                "high": 0.4,
+                "offset": 0.0,
+                "rounded": false,
+                "choices": [],
+                "version": "network-scalar-prior-v1"
+              },
+              "preference": ""
+            }
+          ]
+        },
+        {
+          "key": "row",
+          "template_json": "{\"confounding\":null,\"encodings\":[],\"imputations\":[],\"latent\":[],\"latent_provenance\":null,\"measurements\":[],\"moments\":[],\"plan\":{\"block_rows\":1,\"censoring\":null,\"coefficients\":[],\"columns\":[0,1],\"drivers\":[],\"intercept\":0.0,\"mode\":\"row\",\"probability\":0.2,\"slope\":1.0,\"version\":\"r0-missingness-plan-v1\"},\"quantiles\":[],\"query_shifts\":[],\"seed\":30,\"target_noise\":{\"df\":3.0,\"heteroscedasticity\":0.0,\"kind\":\"gaussian\",\"probability\":0.0,\"scale\":0.1,\"transition\":[],\"version\":\"r0-target-noise-v1\"},\"target_transform\":null}",
+          "parameters": [
+            {
+              "key": "severity",
+              "paths": [
+                [
+                  "plan",
+                  "probability"
+                ],
+                [
+                  "target_noise",
+                  "scale"
+                ]
+              ],
+              "prior": {
+                "family": "uniform",
+                "low": 0.05,
+                "high": 0.4,
+                "offset": 0.0,
+                "rounded": false,
+                "choices": [],
+                "version": "network-scalar-prior-v1"
+              },
+              "preference": ""
+            }
+          ]
+        },
+        {
+          "key": "block",
+          "template_json": "{\"confounding\":null,\"encodings\":[],\"imputations\":[],\"latent\":[],\"latent_provenance\":null,\"measurements\":[],\"moments\":[],\"plan\":{\"block_rows\":1,\"censoring\":null,\"coefficients\":[],\"columns\":[0,1],\"drivers\":[],\"intercept\":0.0,\"mode\":\"block\",\"probability\":0.2,\"slope\":1.0,\"version\":\"r0-missingness-plan-v1\"},\"quantiles\":[],\"query_shifts\":[],\"seed\":30,\"target_noise\":{\"df\":3.0,\"heteroscedasticity\":0.0,\"kind\":\"gaussian\",\"probability\":0.0,\"scale\":0.1,\"transition\":[],\"version\":\"r0-target-noise-v1\"},\"target_transform\":null}",
+          "parameters": [
+            {
+              "key": "severity",
+              "paths": [
+                [
+                  "plan",
+                  "probability"
+                ],
+                [
+                  "target_noise",
+                  "scale"
+                ]
+              ],
+              "prior": {
+                "family": "uniform",
+                "low": 0.05,
+                "high": 0.4,
+                "offset": 0.0,
+                "rounded": false,
+                "choices": [],
+                "version": "network-scalar-prior-v1"
+              },
+              "preference": ""
+            }
+          ]
+        }
+      ],
+      "probabilities": [
+        0.4,
+        0.2,
+        0.2,
+        0.2
+      ],
+      "version": "observation-hyperprior-r0-v1"
+    },
+    "selection_seed": 91,
+    "version": "sampled-observation-request-v1"
+  }
+}

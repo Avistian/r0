@@ -1,0 +1,52 @@
+{
+  "recipe": {
+    "base": {
+      "rows": 64,
+      "features": 4,
+      "signal_features": 4,
+      "active_features": 3,
+      "context_rows": 32,
+      "split": 0,
+      "noise_ratio": 0.2,
+      "task_type": "regression",
+      "classes": 0,
+      "separation": 1.0,
+      "class_offsets": [],
+      "version": "linear-v1"
+    },
+    "prior": {
+      "concentration": [
+        0.2,
+        0.5,
+        2.0
+      ],
+      "version": "dirichlet-class-frequency-prior-v1"
+    },
+    "population": "support",
+    "limits": {
+      "nodes": 1024,
+      "node_channels": 1024,
+      "total_channels": 8192,
+      "parameters": 1000000,
+      "working_bytes": 268435456
+    },
+    "raw_limits": {
+      "draws": 100000,
+      "numbers": 1000000,
+      "working_bytes": 268435456,
+      "state_bytes": 1048576
+    },
+    "version": "class-frequency-task-r0-v1"
+  },
+  "seed": 31,
+  "count": 3,
+  "max_seconds": 60,
+  "max_bytes": 12000000,
+  "start": 0,
+  "group_size": 1,
+  "device": "cpu",
+  "sampling": null,
+  "causal_limits": null,
+  "construction": null,
+  "observation": null
+}

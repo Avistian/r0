@@ -1,0 +1,449 @@
+{
+ "baseline": "d2d6569616b960d73184b295d8322ec272dbd7f4",
+ "inventory_records": 723,
+ "reviewed_records": 63,
+ "unlisted": "NOT_AUDITED by this crosswalk; not a claim of missing implementation",
+ "records": [
+  {
+   "id": "M1.tree.01",
+   "component_state": "IMPLEMENTED",
+   "bundle": "fitted",
+   "qualification": "Classifier/regressor family implemented; undisclosed numeric laws and fit/predict feature-layout lifetime use explicit r0 settings.",
+   "final_acceptance": "PENDING"
+  },
+  {
+   "id": "M1.tree.02",
+   "component_state": "IMPLEMENTED",
+   "bundle": "fitted",
+   "qualification": "Classifier/regressor family implemented; undisclosed numeric laws and fit/predict feature-layout lifetime use explicit r0 settings.",
+   "final_acceptance": "PENDING"
+  },
+  {
+   "id": "M1.tree.03",
+   "component_state": "IMPLEMENTED",
+   "bundle": "fitted",
+   "qualification": "Classifier/regressor family implemented; undisclosed numeric laws and fit/predict feature-layout lifetime use explicit r0 settings.",
+   "final_acceptance": "PENDING"
+  },
+  {
+   "id": "M1.tree.04",
+   "component_state": "IMPLEMENTED",
+   "bundle": "fitted",
+   "qualification": "Classifier/regressor family implemented; undisclosed numeric laws and fit/predict feature-layout lifetime use explicit r0 settings.",
+   "final_acceptance": "PENDING"
+  },
+  {
+   "id": "M1.tree.05",
+   "component_state": "IMPLEMENTED",
+   "bundle": "fitted",
+   "qualification": "Classifier/regressor family implemented; undisclosed numeric laws and fit/predict feature-layout lifetime use explicit r0 settings.",
+   "final_acceptance": "PENDING"
+  },
+  {
+   "id": "M1.tree.06",
+   "component_state": "IMPLEMENTED",
+   "bundle": "fitted",
+   "qualification": "Classifier/regressor family implemented; undisclosed numeric laws and fit/predict feature-layout lifetime use explicit r0 settings.",
+   "final_acceptance": "PENDING"
+  },
+  {
+   "id": "M1.tree.07",
+   "component_state": "IMPLEMENTED",
+   "bundle": "fitted",
+   "qualification": "Classifier/regressor family implemented; undisclosed numeric laws and fit/predict feature-layout lifetime use explicit r0 settings.",
+   "final_acceptance": "PENDING"
+  },
+  {
+   "id": "M1.tree.08",
+   "component_state": "IMPLEMENTED",
+   "bundle": "fitted",
+   "qualification": "Classifier/regressor family implemented; undisclosed numeric laws and fit/predict feature-layout lifetime use explicit r0 settings.",
+   "final_acceptance": "PENDING"
+  },
+  {
+   "id": "M1.tree.09",
+   "component_state": "IMPLEMENTED",
+   "bundle": "recursive",
+   "qualification": "Both prose and pseudocode variants exist; interval ownership, zero-based depth, tie choices and unspecified hyperpriors remain named reconstructions.",
+   "final_acceptance": "PENDING"
+  },
+  {
+   "id": "M1.tree.10",
+   "component_state": "IMPLEMENTED",
+   "bundle": "recursive",
+   "qualification": "Both prose and pseudocode variants exist; interval ownership, zero-based depth, tie choices and unspecified hyperpriors remain named reconstructions.",
+   "final_acceptance": "PENDING"
+  },
+  {
+   "id": "M1.tree.11",
+   "component_state": "IMPLEMENTED",
+   "bundle": "recursive",
+   "qualification": "Both prose and pseudocode variants exist; interval ownership, zero-based depth, tie choices and unspecified hyperpriors remain named reconstructions.",
+   "final_acceptance": "PENDING"
+  },
+  {
+   "id": "M1.tree.12",
+   "component_state": "IMPLEMENTED",
+   "bundle": "recursive",
+   "qualification": "Both prose and pseudocode variants exist; interval ownership, zero-based depth, tie choices and unspecified hyperpriors remain named reconstructions.",
+   "final_acceptance": "PENDING"
+  },
+  {
+   "id": "M1.tree.13",
+   "component_state": "IMPLEMENTED",
+   "bundle": "recursive",
+   "qualification": "Both prose and pseudocode variants exist; interval ownership, zero-based depth, tie choices and unspecified hyperpriors remain named reconstructions.",
+   "final_acceptance": "PENDING"
+  },
+  {
+   "id": "M1.tree.14",
+   "component_state": "IMPLEMENTED",
+   "bundle": "recursive",
+   "qualification": "Both prose and pseudocode variants exist; interval ownership, zero-based depth, tie choices and unspecified hyperpriors remain named reconstructions.",
+   "final_acceptance": "PENDING"
+  },
+  {
+   "id": "M1.tree.15",
+   "component_state": "IMPLEMENTED",
+   "bundle": "recursive",
+   "qualification": "Both prose and pseudocode variants exist; interval ownership, zero-based depth, tie choices and unspecified hyperpriors remain named reconstructions.",
+   "final_acceptance": "PENDING"
+  },
+  {
+   "id": "M1.tree.16",
+   "component_state": "IMPLEMENTED",
+   "bundle": "recursive",
+   "qualification": "Both prose and pseudocode variants exist; interval ownership, zero-based depth, tie choices and unspecified hyperpriors remain named reconstructions.",
+   "final_acceptance": "PENDING"
+  },
+  {
+   "id": "M1.tree.17",
+   "component_state": "IMPLEMENTED",
+   "bundle": "recursive",
+   "qualification": "Both prose and pseudocode variants exist; interval ownership, zero-based depth, tie choices and unspecified hyperpriors remain named reconstructions.",
+   "final_acceptance": "PENDING"
+  },
+  {
+   "id": "M1.tree.18",
+   "component_state": "IMPLEMENTED",
+   "bundle": "recursive",
+   "qualification": "Both prose and pseudocode variants exist; interval ownership, zero-based depth, tie choices and unspecified hyperpriors remain named reconstructions.",
+   "final_acceptance": "PENDING"
+  },
+  {
+   "id": "M1.tree.19",
+   "component_state": "IMPLEMENTED",
+   "bundle": "recursive",
+   "qualification": "Both prose and pseudocode variants exist; interval ownership, zero-based depth, tie choices and unspecified hyperpriors remain named reconstructions.",
+   "final_acceptance": "PENDING"
+  },
+  {
+   "id": "F1.tree.01",
+   "component_state": "IMPLEMENTED",
+   "bundle": "tabforest",
+   "qualification": "Paper base1024/depth1-25 and code base1000/exclusive bounds remain distinct; whole-batch quantiles are a reference lifecycle, not context-only preprocessing.",
+   "final_acceptance": "PENDING"
+  },
+  {
+   "id": "F1.tree.02",
+   "component_state": "IMPLEMENTED",
+   "bundle": "tabforest",
+   "qualification": "Paper base1024/depth1-25 and code base1000/exclusive bounds remain distinct; whole-batch quantiles are a reference lifecycle, not context-only preprocessing.",
+   "final_acceptance": "PENDING"
+  },
+  {
+   "id": "F1.tree.03",
+   "component_state": "IMPLEMENTED",
+   "bundle": "tabforest",
+   "qualification": "Paper base1024/depth1-25 and code base1000/exclusive bounds remain distinct; whole-batch quantiles are a reference lifecycle, not context-only preprocessing.",
+   "final_acceptance": "PENDING"
+  },
+  {
+   "id": "F1.tree.04",
+   "component_state": "IMPLEMENTED",
+   "bundle": "tabforest",
+   "qualification": "Paper base1024/depth1-25 and code base1000/exclusive bounds remain distinct; whole-batch quantiles are a reference lifecycle, not context-only preprocessing.",
+   "final_acceptance": "PENDING"
+  },
+  {
+   "id": "F1.tree.05",
+   "component_state": "IMPLEMENTED",
+   "bundle": "tabforest",
+   "qualification": "Paper base1024/depth1-25 and code base1000/exclusive bounds remain distinct; whole-batch quantiles are a reference lifecycle, not context-only preprocessing.",
+   "final_acceptance": "PENDING"
+  },
+  {
+   "id": "F1.code.01",
+   "component_state": "IMPLEMENTED",
+   "bundle": "tabforest",
+   "qualification": "Paper base1024/depth1-25 and code base1000/exclusive bounds remain distinct; whole-batch quantiles are a reference lifecycle, not context-only preprocessing.",
+   "final_acceptance": "PENDING"
+  },
+  {
+   "id": "F1.code.02",
+   "component_state": "IMPLEMENTED",
+   "bundle": "tabforest",
+   "qualification": "Paper base1024/depth1-25 and code base1000/exclusive bounds remain distinct; whole-batch quantiles are a reference lifecycle, not context-only preprocessing.",
+   "final_acceptance": "PENDING"
+  },
+  {
+   "id": "F1.code.03",
+   "component_state": "IMPLEMENTED",
+   "bundle": "tabforest",
+   "qualification": "Paper base1024/depth1-25 and code base1000/exclusive bounds remain distinct; whole-batch quantiles are a reference lifecycle, not context-only preprocessing.",
+   "final_acceptance": "PENDING"
+  },
+  {
+   "id": "F1.code.04",
+   "component_state": "IMPLEMENTED",
+   "bundle": "tabforest",
+   "qualification": "Paper base1024/depth1-25 and code base1000/exclusive bounds remain distinct; whole-batch quantiles are a reference lifecycle, not context-only preprocessing.",
+   "final_acceptance": "PENDING"
+  },
+  {
+   "id": "F1.boundary.05",
+   "component_state": "IMPLEMENTED",
+   "bundle": "tabforest",
+   "qualification": "Paper base1024/depth1-25 and code base1000/exclusive bounds remain distinct; whole-batch quantiles are a reference lifecycle, not context-only preprocessing.",
+   "final_acceptance": "PENDING"
+  },
+  {
+   "id": "I1.code.06",
+   "component_state": "IMPLEMENTED",
+   "bundle": "fitted",
+   "qualification": "Named independent-output backend exists; batch-fit lifecycle, source architecture and historical backend defaults must remain distinguished.",
+   "final_acceptance": "PENDING"
+  },
+  {
+   "id": "I1.code.07",
+   "component_state": "IMPLEMENTED",
+   "bundle": "fitted",
+   "qualification": "Named independent-output backend exists; batch-fit lifecycle, source architecture and historical backend defaults must remain distinguished.",
+   "final_acceptance": "PENDING"
+  },
+  {
+   "id": "I1.code.08",
+   "component_state": "IMPLEMENTED",
+   "bundle": "fitted",
+   "qualification": "Named independent-output backend exists; batch-fit lifecycle, source architecture and historical backend defaults must remain distinguished.",
+   "final_acceptance": "PENDING"
+  },
+  {
+   "id": "I1.function.07",
+   "component_state": "IMPLEMENTED",
+   "bundle": "xgboost",
+   "qualification": "Actual CPU histogram joint-vector backend and fit custody exist. Numerical split layouts only; no complete upstream checkpoint or GPU acceptance claim.",
+   "final_acceptance": "PENDING"
+  },
+  {
+   "id": "I1.code.09",
+   "component_state": "IMPLEMENTED",
+   "bundle": "xgboost",
+   "qualification": "Actual CPU histogram joint-vector backend and fit custody exist. Numerical split layouts only; no complete upstream checkpoint or GPU acceptance claim.",
+   "final_acceptance": "PENDING"
+  },
+  {
+   "id": "OP.function.02",
+   "component_state": "IMPLEMENTED",
+   "bundle": "xgboost",
+   "qualification": "Actual CPU histogram joint-vector backend and fit custody exist. Numerical split layouts only; no complete upstream checkpoint or GPU acceptance claim.",
+   "final_acceptance": "PENDING"
+  },
+  {
+   "id": "I1.code.10",
+   "component_state": "IMPLEMENTED",
+   "bundle": "fitted",
+   "qualification": "Explicit batch-refit-reference construction exists. A new batch creates a new fit; replay stays frozen rather than refitting on every evaluation.",
+   "final_acceptance": "PENDING"
+  },
+  {
+   "id": "I1.code.14",
+   "component_state": "PENDING",
+   "bundle": "source-boundary",
+   "qualification": "Strict finite-input rejection is implemented as a safe adaptation. Historical NaN-to-zero repair itself is not implemented; requires explicit disposition or a separately named reference path.",
+   "final_acceptance": "PENDING"
+  },
+  {
+   "id": "P2.edge.06",
+   "component_state": "IMPLEMENTED",
+   "bundle": "direct-edge",
+   "qualification": "Reusable direct tree mappings exist. The inventory does not disclose enough law detail to identify one exact upstream tree prior from these alternatives.",
+   "final_acceptance": "PENDING"
+  },
+  {
+   "id": "L1.graph.08",
+   "component_state": "IMPLEMENTED",
+   "bundle": "direct-edge",
+   "qualification": "Reusable direct tree mappings exist. The inventory does not disclose enough law detail to identify one exact upstream tree prior from these alternatives.",
+   "final_acceptance": "PENDING"
+  },
+  {
+   "id": "L1.graph.09",
+   "component_state": "IMPLEMENTED",
+   "bundle": "direct-edge",
+   "qualification": "Reusable direct tree mappings exist. The inventory does not disclose enough law detail to identify one exact upstream tree prior from these alternatives.",
+   "final_acceptance": "PENDING"
+  },
+  {
+   "id": "OP.function.06",
+   "component_state": "IMPLEMENTED",
+   "bundle": "direct-edge",
+   "qualification": "Reusable direct tree mappings exist. The inventory does not disclose enough law detail to identify one exact upstream tree prior from these alternatives.",
+   "final_acceptance": "PENDING"
+  },
+  {
+   "id": "L2.structure.12",
+   "component_state": "IMPLEMENTED",
+   "bundle": "direct-edge",
+   "qualification": "Reusable direct tree mappings exist. The inventory does not disclose enough law detail to identify one exact upstream tree prior from these alternatives.",
+   "final_acceptance": "PENDING"
+  },
+  {
+   "id": "OP.function.03",
+   "component_state": "IMPLEMENTED",
+   "bundle": "fitted",
+   "qualification": "Support-only fit events exist with retained fake targets and backend settings; repeated-call freezing and undisclosed O-prior defaults are r0 choices.",
+   "final_acceptance": "PENDING"
+  },
+  {
+   "id": "OP.function.04",
+   "component_state": "IMPLEMENTED",
+   "bundle": "fitted",
+   "qualification": "Support-only fit events exist with retained fake targets and backend settings; repeated-call freezing and undisclosed O-prior defaults are r0 choices.",
+   "final_acceptance": "PENDING"
+  },
+  {
+   "id": "OP.function.05",
+   "component_state": "IMPLEMENTED",
+   "bundle": "fitted",
+   "qualification": "Support-only fit events exist with retained fake targets and backend settings; repeated-call freezing and undisclosed O-prior defaults are r0 choices.",
+   "final_acceptance": "PENDING"
+  },
+  {
+   "id": "M2.mechanism.04",
+   "component_state": "IMPLEMENTED",
+   "bundle": "fitted",
+   "qualification": "Structural and standalone backend families exist; this does not reconstruct the complete M2 hybrid/table sampling recipe.",
+   "final_acceptance": "PENDING"
+  },
+  {
+   "id": "M2.mechanism.05",
+   "component_state": "IMPLEMENTED",
+   "bundle": "fitted",
+   "qualification": "Structural and standalone backend families exist; this does not reconstruct the complete M2 hybrid/table sampling recipe.",
+   "final_acceptance": "PENDING"
+  },
+  {
+   "id": "M2.mechanism.06",
+   "component_state": "IMPLEMENTED",
+   "bundle": "fitted",
+   "qualification": "Structural and standalone backend families exist; this does not reconstruct the complete M2 hybrid/table sampling recipe.",
+   "final_acceptance": "PENDING"
+  },
+  {
+   "id": "M2.outer.02",
+   "component_state": "IMPLEMENTED",
+   "bundle": "fitted",
+   "qualification": "Structural and standalone backend families exist; this does not reconstruct the complete M2 hybrid/table sampling recipe.",
+   "final_acceptance": "PENDING"
+  },
+  {
+   "id": "M1.boundary.02",
+   "component_state": "IMPLEMENTED",
+   "bundle": "fitted",
+   "qualification": "Standalone MitraRecipe fit/predict/archive path exists; production mixture and full resource qualification remain separate.",
+   "final_acceptance": "PENDING"
+  },
+  {
+   "id": "M1.boundary.03",
+   "component_state": "IMPLEMENTED",
+   "bundle": "recursive",
+   "qualification": "Standalone DirectForestRecipe supports both row lifecycles; full campaign combination/diversity acceptance remains separate.",
+   "final_acceptance": "PENDING"
+  },
+  {
+   "id": "I2.function.02",
+   "component_state": "IMPLEMENTED",
+   "bundle": "oblivious",
+   "qualification": "Variance-weighted level features, calibration-row thresholds, Gaussian vector leaves and mean reduction are retained. Complete source task sampler acceptance is separate.",
+   "final_acceptance": "PENDING"
+  },
+  {
+   "id": "I2.function.18",
+   "component_state": "IMPLEMENTED",
+   "bundle": "oblivious",
+   "qualification": "Variance-weighted level features, calibration-row thresholds, Gaussian vector leaves and mean reduction are retained. Complete source task sampler acceptance is separate.",
+   "final_acceptance": "PENDING"
+  },
+  {
+   "id": "I2.function.19",
+   "component_state": "IMPLEMENTED",
+   "bundle": "oblivious",
+   "qualification": "Variance-weighted level features, calibration-row thresholds, Gaussian vector leaves and mean reduction are retained. Complete source task sampler acceptance is separate.",
+   "final_acceptance": "PENDING"
+  },
+  {
+   "id": "I2.function.20",
+   "component_state": "IMPLEMENTED",
+   "bundle": "oblivious",
+   "qualification": "Variance-weighted level features, calibration-row thresholds, Gaussian vector leaves and mean reduction are retained. Complete source task sampler acceptance is separate.",
+   "final_acceptance": "PENDING"
+  },
+  {
+   "id": "I2.function.21",
+   "component_state": "IMPLEMENTED",
+   "bundle": "oblivious",
+   "qualification": "Variance-weighted level features, calibration-row thresholds, Gaussian vector leaves and mean reduction are retained. Complete source task sampler acceptance is separate.",
+   "final_acceptance": "PENDING"
+  },
+  {
+   "id": "K1.structure.11",
+   "component_state": "IMPLEMENTED",
+   "bundle": "product",
+   "qualification": "Kumo product selector tests include a tree child on common inputs; unknown source hyperparameters are not inferred.",
+   "final_acceptance": "PENDING"
+  },
+  {
+   "id": "SPEC.T01.01",
+   "component_state": "IMPLEMENTED",
+   "bundle": "direct-edge",
+   "qualification": "Grouped anchor: direct laws exist; complete source-specific composition and extreme-case matrix remain to reconcile.",
+   "final_acceptance": "PENDING"
+  },
+  {
+   "id": "SPEC.T01.02",
+   "component_state": "IMPLEMENTED",
+   "bundle": "oblivious",
+   "qualification": "Grouped anchor: oblivious component exists; standalone source-specific portfolio acceptance remains separate.",
+   "final_acceptance": "PENDING"
+  },
+  {
+   "id": "SPEC.T02.01",
+   "component_state": "IMPLEMENTED",
+   "bundle": "fitted",
+   "qualification": "Grouped anchor also requires the xgboost bundle. Five families exist; this row does not close their complete lifecycle and source-law matrix.",
+   "final_acceptance": "PENDING"
+  },
+  {
+   "id": "I1.boundary.01",
+   "component_state": "PENDING",
+   "bundle": "source-boundary",
+   "qualification": "Generic mixture/campaign APIs exist, but this review has not verified a saved fixture with the exact named source components, weights and lifecycle.",
+   "final_acceptance": "PENDING"
+  },
+  {
+   "id": "F1.boundary.06",
+   "component_state": "PENDING",
+   "bundle": "source-boundary",
+   "qualification": "Generic mixture/campaign APIs exist, but this review has not verified a saved fixture with the exact named source components, weights and lifecycle.",
+   "final_acceptance": "PENDING"
+  },
+  {
+   "id": "M2.outer.06",
+   "component_state": "PENDING",
+   "bundle": "source-boundary",
+   "qualification": "Generic mixture/campaign APIs exist, but this review has not verified a saved fixture with the exact named source components, weights and lifecycle.",
+   "final_acceptance": "PENDING"
+  }
+ ]
+}

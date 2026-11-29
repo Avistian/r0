@@ -9,7 +9,14 @@ from collections.abc import Callable
 from contextlib import closing
 from dataclasses import asdict, dataclass
 from pathlib import Path
+from typing import Any
 
+from r0.modules.generation.lib.failure_evidence import (
+    i2_evidence_request,
+    verify_failure_evidence,
+    verify_failure_summary,
+    write_failure_evidence,
+)
 from r0.modules.generation.lib.groups import (
     EmptyGroupError,
     GroupLimitError,
@@ -17,6 +24,8 @@ from r0.modules.generation.lib.groups import (
     verify_group,
     write_record,
 )
+from r0.modules.generation.lib.loading import load_group
+from r0.modules.generation.lib.missingness_request import ObservationRequest
 from r0.modules.generation.lib.parallel import parallel_tasks
 from r0.modules.generation.lib.requests import (
     RunRequest,
@@ -24,7 +33,18 @@ from r0.modules.generation.lib.requests import (
     record_matches,
     selected_recipe,
 )
-from r0.modules.priors import TrainingTask
+from r0.modules.priors import (
+    CalibratedPopulationGraph,
+    CalibratedPopulationIntervention,
+    CalibratedPopulationQuery,
+    CausalLimits,
+    GPRootCalibration,
+    GPRootCalibrationQuery,
+    GPRootDAGRecipe,
+    TrainingTask,
+    explain_generation,
+    validate_gp_root_task,
+)
 
 
 @dataclass(frozen=True, slots=True)
@@ -44,12 +64,15 @@ def _previous(group: Path, request: RunRequest) -> tuple[set[int], set[int]]:
     completed: set[int] = set()
     failed: set[int] = set()
     for record in sorted(group.glob("attempt-*.json")):
+        verify_failure_summary(record, request)
         data = json.loads(record.read_text())
         failed.update(int(i) for i in data["failed"])
     for record in group.glob("failures-*.jsonl"):
         with record.open() as handle:
             for line in handle:
-                failed.add(int(json.loads(line)["task_id"]))
+                event = json.loads(line)
+                verify_failure_evidence(event, record, request)
+                failed.add(int(event["task_id"]))
     # The archive receipt is the completion oracle, including a saved archive whose
     # process was interrupted before writing its separate attempt summary.
     for archive in sorted(group.glob("data-*.zip")):
@@ -62,18 +85,46 @@ def _previous(group: Path, request: RunRequest) -> tuple[set[int], set[int]]:
                     record = json.loads(data.read(f"{task_id}/card.json"))["recipe"]
                     if not record_matches(record, request, task_id):
                         raise ValueError("saved group belongs to a different recipe or task")
+            from r0.modules.generation.lib.requests import is_categorical_request
+
+            if request.observation is not None or is_categorical_request(request):
+                from r0.modules.generation.lib.categorical_source import source_for_validation
+
+                for observed in load_group(archive):
+                    source_for_validation(
+                        observed, request, json.loads(observed.recipe_json)["task_id"]
+                    )
             completed.update(receipt.task_ids)
     failed.difference_update(completed)
     return completed, failed
 
 
-def _record_failure(path: Path, task_id: int, error: Exception) -> str:
+def _record_failure(
+    path: Path,
+    task_id: int,
+    error: Exception,
+    stage: str,
+    *,
+    evidence: dict[str, Any] | None = None,
+) -> str:
+    from r0.modules.generation.lib.failures import failure_details
+
     message = f"{type(error).__name__}: {error}"
     # Bound encoded JSON bytes, including escaping, rather than character count.
     while len(json.dumps(message).encode()) > 1024:
         message = message[: len(message) // 2] + "... [truncated]"
     with path.open("a") as handle:
-        handle.write(json.dumps({"task_id": task_id, "error": message}) + "\n")
+        handle.write(
+            json.dumps(
+                {
+                    "task_id": task_id,
+                    "error": message,
+                    **failure_details(error, stage),
+                    **({"evidence": evidence} if evidence is not None else {}),
+                }
+            )
+            + "\n"
+        )
         handle.flush()
         os.fsync(handle.fileno())
     return message
@@ -129,6 +180,33 @@ def _run(
     config = json.loads(json.dumps(asdict(request), sort_keys=True))
     if request.sampling is None:
         config.pop("sampling")
+    if request.causal_limits is None:
+        config.pop("causal_limits")
+    if request.construction is None:
+        config.pop("construction")
+    if request.observation is None:
+        config.pop("observation")
+    elif isinstance(request.observation, ObservationRequest):
+        if request.observation.confounding is None:
+            config["observation"].pop("confounding", None)
+        if not request.observation.query_shifts:
+            config["observation"].pop("query_shifts", None)
+        if not request.observation.imputations:
+            config["observation"].pop("imputations", None)
+        if not request.observation.moments:
+            config["observation"].pop("moments", None)
+        if request.observation.target_transform is None:
+            config["observation"].pop("target_transform", None)
+        if request.observation.target_noise is None:
+            config["observation"].pop("target_noise", None)
+        if request.observation.plan.censoring is None:
+            config["observation"]["plan"].pop("censoring", None)
+        if not request.observation.measurements:
+            config["observation"].pop("measurements")
+        if not request.observation.quantiles:
+            config["observation"].pop("quantiles")
+        if not request.observation.encodings:
+            config["observation"].pop("encodings")
     config["format"] = "generation-run-v1" if request.sampling is None else "generation-run-v2"
     header = out / "run.json"
     if header.exists():
@@ -170,6 +248,11 @@ def _run(
                 write_record(group / f"start-{attempt}.json", start_record)
                 if request.sampling is not None and persist is not None:
                     persist()
+                # I2 failures may carry their complete rejected proposal envelope.
+                # Reserve half the post-metadata space before the archive writer
+                # admits bytes, increasing with the caller's max_bytes budget.
+                evidence_reserve = (remaining - reserve) // 2 if i2_evidence_request(request) else 0
+                evidence_remaining = evidence_reserve
                 errors: dict[str, str] = {}
                 yielded: list[int] = []
 
@@ -180,11 +263,13 @@ def _run(
                     emitted: list[int] = yielded,
                     failure_log: Path = group / f"failures-{attempt}.jsonl",
                 ) -> TrainingTask | None:
-                    nonlocal attempted
+                    nonlocal attempted, evidence_remaining
                     attempted += 1
+                    stage = "producer"
                     try:
                         if isinstance(outcome, Exception):
                             raise outcome
+                        stage = "producer-validation"
                         task = outcome
                         record = json.loads(task.recipe_json)
                         if (
@@ -192,8 +277,104 @@ def _run(
                             or task.inputs.device.type != request.device
                         ):
                             raise ValueError("producer returned a different task or recipe")
-                    except (ValueError, RuntimeError) as error:
-                        failures[str(task_id)] = _record_failure(failure_log, task_id, error)
+                        from r0.modules.generation.lib.categorical_source import (
+                            source_for_validation,
+                        )
+
+                        source_task = source_for_validation(task, request, task_id)
+                        if record["recipe"].get("version") == "sampled-gp-root-policy-v1":
+                            from r0.modules.priors import validate_gp_policy_task
+
+                            validate_gp_policy_task(
+                                source_task, limits=request.causal_limits or CausalLimits()
+                            )
+                        if record["recipe"].get("version") == "class-frequency-task-r0-v1":
+                            from r0.modules.priors import validate_class_frequency_task
+
+                            validate_class_frequency_task(
+                                source_task, limits=request.causal_limits or CausalLimits()
+                            )
+                        if record["recipe"].get("version") == "warmup-batch-graph-recipe-v1":
+                            from r0.modules.priors.lib.warmup_batch_task import (
+                                validate_warmup_batch_task,
+                            )
+
+                            validate_warmup_batch_task(
+                                source_task, limits=request.causal_limits or CausalLimits()
+                            )
+                        if record["recipe"].get("version") == "actual-typed-batch-graph-recipe-v1":
+                            from r0.modules.priors.lib.typed_batch_task import (
+                                validate_typed_batch_task,
+                            )
+
+                            validate_typed_batch_task(
+                                source_task, limits=request.causal_limits or CausalLimits()
+                            )
+                        if record["recipe"].get("version") == "actual-batch-graph-recipe-v1":
+                            from r0.modules.priors.lib.batch_graph_task import (
+                                validate_batch_graph_task,
+                            )
+
+                            validate_batch_graph_task(
+                                source_task, limits=request.causal_limits or CausalLimits()
+                            )
+                        if record["recipe"].get("version") in (
+                            "population-xgboost-graph-v1",
+                            "sampled-population-xgboost-graph-v1",
+                        ):
+                            from r0.modules.priors.lib.xgboost_population_task import (
+                                validate_xgboost_population_task,
+                            )
+
+                            validate_xgboost_population_task(
+                                source_task, limits=request.causal_limits or CausalLimits()
+                            )
+                        if record["recipe"].get("version") in (
+                            "gp-root-dag-v1",
+                            "gp-root-calibration-v1",
+                            "gp-root-calibration-query-v1",
+                        ):
+                            cap = request.causal_limits or (
+                                request.recipe.limits
+                                if isinstance(
+                                    request.recipe,
+                                    (GPRootDAGRecipe, GPRootCalibration, GPRootCalibrationQuery),
+                                )
+                                else CausalLimits()
+                            )
+                            validate_gp_root_task(source_task, limits=cap)
+                        if record["recipe"].get("version") in (
+                            "calibrated-population-graph-v1",
+                            "calibrated-population-query-v1",
+                            "calibrated-population-intervention-v1",
+                        ):
+                            selected = selected_recipe(request, task_id)
+                            if isinstance(
+                                selected,
+                                (
+                                    CalibratedPopulationGraph,
+                                    CalibratedPopulationIntervention,
+                                    CalibratedPopulationQuery,
+                                ),
+                            ):
+                                explain_generation(
+                                    source_task,
+                                    [0],
+                                    limits=request.causal_limits or selected.limits,
+                                )
+                    except (ValueError, RuntimeError, MemoryError) as error:
+                        evidence = write_failure_evidence(
+                            error,
+                            failure_log,
+                            request,
+                            task_id=task_id,
+                            max_bytes=evidence_remaining,
+                        )
+                        if evidence is not None:
+                            evidence_remaining -= evidence["size_bytes"]
+                        failures[str(task_id)] = _record_failure(
+                            failure_log, task_id, error, stage, evidence=evidence
+                        )
                         if persist is not None:
                             persist()
                         return None
@@ -208,7 +389,9 @@ def _run(
                             pending, factory, workers=workers, deadline=deadline, observe=observe
                         )
                     ) as tasks:
-                        receipt = save_group(archive, tasks, max_bytes=remaining - reserve)
+                        receipt = save_group(
+                            archive, tasks, max_bytes=remaining - reserve - evidence_reserve
+                        )
                         saved = receipt.task_ids
                 except GroupLimitError:
                     status = "STORAGE_LIMIT"

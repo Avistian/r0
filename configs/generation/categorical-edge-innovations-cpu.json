@@ -1,0 +1,30 @@
+{
+  "causal_limits": null,
+  "construction": {
+    "controls_json": "{\"source\": {\"prior\": {\"high\": 1.0, \"law\": \"log_uniform\", \"low\": 0.01, \"scope\": \"edge\", \"version\": \"edge-innovation-prior-r0-v1\"}, \"source\": {\"limits\": {\"node_channels\": 1024, \"nodes\": 1024, \"parameters\": 1000000, \"total_channels\": 8192, \"working_bytes\": 268435456}, \"nodes\": [{\"converters\": [{\"bias\": [], \"embeddings\": [[10.0, 2.0], [-3.0, 7.0]], \"exponent\": 2.0, \"factor\": 1.0, \"mean\": [], \"mode\": \"prototype_embed\", \"name\": \"kind\", \"post_function\": null, \"representatives\": [[-1.0, 0.0], [1.0, 0.0]], \"scale\": [], \"start\": 0, \"stop\": 2, \"version\": \"independent-prototype-converter-r0-v1\", \"vocabulary\": [\"a\", \"b\"]}], \"equation\": {\"exogenous\": {\"factor\": [], \"geometry\": \"independent\", \"inputs\": {\"bound\": null, \"df\": 5.0, \"distribution\": \"gaussian\", \"location\": 0.0, \"mixture_gap\": 2.0, \"scale\": 1.0, \"version\": \"inputs-v1\"}, \"version\": \"exogenous-v1\"}, \"function\": {\"matrix\": [[1.0], [0.0]], \"version\": \"frozen-linear-function-v1\"}, \"noise_response\": {\"offset\": 1.0, \"power\": 1.0, \"strength\": 0.0}, \"noise_scale\": [], \"parents\": [], \"pipeline\": null, \"root\": {\"covariance_base\": null, \"factor\": null, \"family\": \"gaussian\", \"gaussian_factor\": null, \"version\": \"joint-root-base-v1\", \"weights\": null, \"width\": 1}, \"version\": \"functional-causal-node-v1\"}, \"version\": \"converted-causal-node-v1\"}, {\"converters\": [{\"bias\": [], \"embeddings\": [[10.0, 2.0], [-3.0, 7.0]], \"exponent\": 2.0, \"factor\": 1.0, \"mean\": [], \"mode\": \"prototype_embed\", \"name\": \"kind\", \"post_function\": null, \"representatives\": [[-1.0, 0.0], [1.0, 0.0]], \"scale\": [], \"start\": 0, \"stop\": 2, \"version\": \"independent-prototype-converter-r0-v1\", \"vocabulary\": [\"a\", \"b\"]}], \"equation\": {\"exogenous\": {\"factor\": [], \"geometry\": \"independent\", \"inputs\": {\"bound\": null, \"df\": 5.0, \"distribution\": \"gaussian\", \"location\": 0.0, \"mixture_gap\": 2.0, \"scale\": 1.0, \"version\": \"inputs-v1\"}, \"version\": \"exogenous-v1\"}, \"function\": {\"matrix\": [[1.0], [0.0]], \"version\": \"frozen-linear-function-v1\"}, \"noise_response\": {\"offset\": 1.0, \"power\": 1.0, \"strength\": 0.0}, \"noise_scale\": [], \"parents\": [], \"pipeline\": null, \"root\": {\"covariance_base\": null, \"factor\": null, \"family\": \"gaussian\", \"gaussian_factor\": null, \"version\": \"joint-root-base-v1\", \"weights\": null, \"width\": 1}, \"version\": \"functional-causal-node-v1\"}, \"version\": \"converted-causal-node-v1\"}, {\"converters\": [{\"bias\": [], \"embeddings\": [[100.0, -100.0], [-20.0, 20.0]], \"exponent\": 2.0, \"factor\": 1.0, \"mean\": [], \"mode\": \"prototype_embed\", \"name\": \"target\", \"post_function\": null, \"representatives\": [[0.0, 0.0], [10.0, 10.0]], \"scale\": [], \"start\": 0, \"stop\": 2, \"version\": \"independent-prototype-converter-r0-v1\", \"vocabulary\": [\"low\", \"high\"]}], \"equation\": {\"exogenous\": {\"factor\": [], \"geometry\": \"independent\", \"inputs\": {\"bound\": null, \"df\": 5.0, \"distribution\": \"gaussian\", \"location\": 0.0, \"mixture_gap\": 2.0, \"scale\": 1.0, \"version\": \"inputs-v1\"}, \"version\": \"exogenous-v1\"}, \"function\": {\"aggregation\": \"max\", \"children\": [{\"matrix\": [[1.0, 0.0], [0.0, 1.0]], \"version\": \"frozen-linear-function-v1\"}, {\"matrix\": [[2.0, 0.0], [0.0, -1.0]], \"version\": \"frozen-linear-function-v1\"}], \"joint\": null, \"reducer\": null, \"version\": \"frozen-parent-function-v1\", \"weights\": []}, \"noise_response\": {\"offset\": 1.0, \"power\": 1.0, \"strength\": 0.0}, \"noise_scale\": [], \"parents\": [0, 1], \"pipeline\": null, \"root\": null, \"version\": \"functional-causal-node-v1\"}, \"version\": \"converted-causal-node-v1\"}, {\"converters\": [], \"equation\": {\"exogenous\": {\"factor\": [], \"geometry\": \"independent\", \"inputs\": {\"bound\": null, \"df\": 5.0, \"distribution\": \"gaussian\", \"location\": 0.0, \"mixture_gap\": 2.0, \"scale\": 1.0, \"version\": \"inputs-v1\"}, \"version\": \"exogenous-v1\"}, \"function\": {\"matrix\": [[2.0, 3.0]], \"version\": \"frozen-linear-function-v1\"}, \"noise_response\": {\"offset\": 1.0, \"power\": 1.0, \"strength\": 0.0}, \"noise_scale\": [], \"parents\": [2], \"pipeline\": null, \"root\": null, \"version\": \"functional-causal-node-v1\"}, \"version\": \"converted-causal-node-v1\"}], \"observed\": [{\"capture\": \"kind\", \"channel\": null, \"node\": 0}], \"target\": {\"capture\": \"target\", \"channel\": null, \"node\": 2}, \"task\": {\"active_features\": 1, \"class_offsets\": [], \"classes\": 2, \"context_rows\": 8, \"features\": 1, \"noise_ratio\": 0.0, \"rows\": 16, \"separation\": 1.0, \"signal_features\": 1, \"split\": 0, \"task_type\": \"binary\", \"version\": \"linear-v1\"}, \"version\": \"converted-causal-v1\"}, \"topology\": \"edge-innovations\"}, \"topology\": \"per-task\", \"version\": \"per-task-construction-v1\"}",
+    "seed": 73
+  },
+  "count": 2,
+  "device": "cpu",
+  "group_size": 1,
+  "max_bytes": 20000000,
+  "max_seconds": 90,
+  "observation": null,
+  "recipe": {
+    "rows": 16,
+    "features": 1,
+    "signal_features": 1,
+    "active_features": 1,
+    "context_rows": 8,
+    "split": 0,
+    "noise_ratio": 0.0,
+    "task_type": "binary",
+    "classes": 2,
+    "separation": 1.0,
+    "class_offsets": [],
+    "version": "linear-v1"
+  },
+  "sampling": null,
+  "seed": 27,
+  "start": 0
+}
