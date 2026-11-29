@@ -32,9 +32,12 @@ the same dimension names. Source/adaptation/extension labels can be included as
 one dimension. Hierarchical allocation is described below. Adaptive selection, curricula and
 measured output diversity remain separate work.
 
-By default every request must use per-task recipe sampling or a sampled
-`tree-extension`/`tree-ensemble` construction. Other construction paths may reuse
-one frozen mechanism; they are currently unqualified for this requirement.
+By default every request must use a qualified per-task source, such as recipe
+sampling, sampled tree/network constructions, or an episode-owned fitting request.
+[Population fitting admission](issue-30-population-fit-coverage.md) covers fixed
+and sampled parameter plans with actual support, batch-reference or independent
+mixed fitting populations. Other construction paths may reuse one frozen mechanism
+and need their own qualification.
 Explicit `require_fresh=False` admits fixed or unqualified templates and records
 that independent source sampling was not required. Unique task IDs and distinct
 serialized recipes alone are not evidence of distinct mechanisms.

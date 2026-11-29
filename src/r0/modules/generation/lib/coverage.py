@@ -43,6 +43,17 @@ def _fresh(request: RunRequest) -> bool:
     if request.sampling is not None:
         return True
     if request.construction is not None:
+        if json.loads(request.construction.controls_json).get("topology") in (
+            "population-fitted",
+            "sampled-population-fitted",
+        ):
+            from r0.modules.generation.lib.population_freshness import (
+                population_construction_is_fresh,
+            )
+
+            return population_construction_is_fresh(
+                request.construction, limits=request.causal_limits or CausalLimits()
+            )
         if json.loads(request.construction.controls_json).get("topology") == "class-frequency":
             from r0.modules.generation.lib.class_frequency_construction import frequency_source
 
