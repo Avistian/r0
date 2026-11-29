@@ -39,7 +39,8 @@ advance, repeat the same advance cell with the old round selected. It seals the
 old source and publishes the successor deterministically. Keep state files
 outside round directories and retain predecessors for provenance. Do not rerun
 generation into an already sealed predecessor. The final example round has no
-further update. See the [adaptive contract](issue-30-adaptive-coverage.md).
+further update; the advance cell seals it with `seal_coverage` instead. Repeating
+that final seal is safe; generating into the sealed round is refused. See the [adaptive contract](issue-30-adaptive-coverage.md).
 
 These policies use counts and estimates, not model-quality feedback. The notebook
 runs bounded examples only; no cell launches 100M tasks. Follow the campaign guide
