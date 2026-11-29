@@ -1,0 +1,26 @@
+"""Dispatch retained source populations before ordinary iid graph inspection."""
+
+from collections.abc import Callable, Sequence
+from typing import Any
+
+from r0.modules.priors.lib.causal_limits import CausalLimits
+from r0.modules.priors.lib.gp_inspection_dispatch import gp_inspection
+from r0.modules.priors.lib.training_task import TrainingTask
+
+
+def source_inspection(
+    task: TrainingTask,
+    raw: dict[str, Any],
+    indices: Sequence[int],
+    add: Callable[..., None],
+    *,
+    component: int | None,
+    limits: CausalLimits | None,
+) -> dict[str, Any] | None:
+    if raw.get("version") == "tabicl-population-network-v1":
+        from r0.modules.priors.lib.tabicl_population_inspection import tabicl_population_steps
+
+        if component is not None:
+            raise ValueError("TabICL population networks have no composite children")
+        return tabicl_population_steps(task, indices, add, limits=limits)
+    return gp_inspection(task, raw, indices, add, component=component, limits=limits)

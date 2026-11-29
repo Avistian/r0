@@ -26,9 +26,9 @@ operations; it does not silently normalize generated values. Use
 `draw_source_root_batch_reference` with `standardize`, `center` and `identity`
 for an actual emitted population, or the separately named independent
 calibration API for frozen transforms. Degenerate category standard deviations
-reject without epsilon or retries. The full TabICL constructor still needs to
-bind each selection and emitted population to its table, preserve model-owned
-Gaussian statistics, and connect that table to activation calibration.
+reject without epsilon or retries. The [retained MLP population wrapper](issue-28-tabicl-population-network.md)
+now binds one selected root profile and emitted table to activation calibration.
+Full group/subgroup and fresh source-architecture construction remain pending.
 
 Focused checks cover five-engine conditional-law oracles, all mixed branches,
 category endpoints, retained unused statistics, exact raw replay, batch

@@ -110,9 +110,9 @@ def explain_generation(
             }
         )
 
-    from r0.modules.priors.lib.gp_inspection_dispatch import gp_inspection
+    from r0.modules.priors.lib.source_inspection_dispatch import source_inspection
 
-    gp_trace = gp_inspection(task, raw, indices, add, component=component, limits=limits)
+    gp_trace = source_inspection(task, raw, indices, add, component=component, limits=limits)
     if gp_trace is not None:
         return {**gp_trace, "nodes": nodes}
 

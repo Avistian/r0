@@ -117,5 +117,6 @@ options preserves existing independent-calibration identities.
 The resulting internal graph does not itself store or enforce the external
 population at generation time. The enclosing constructor must retain that
 population and identity, supply it during generation and inspection, and prevent
-reusing the batch-bound recipe at another task identity. That enclosing wrapper
-and its fresh-dispatch integration remain required before source acceptance.
+reusing the batch-bound recipe at another task identity. The [retained population wrapper](issue-28-tabicl-population-network.md) now
+provides generation, archive decoding and inspection with this binding. Source
+architecture sampling and fresh-dispatch integration remain required.

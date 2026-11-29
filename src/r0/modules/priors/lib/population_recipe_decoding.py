@@ -7,6 +7,12 @@ from r0.modules.priors.lib.causal_limits import CausalLimits
 
 def population_recipe_from_dict(fields: dict[str, Any], *, limits: CausalLimits):
     version = fields.get("version", "linear-v1")
+    if version == "tabicl-population-network-v1":
+        from r0.modules.priors.lib.tabicl_population_output import (
+            tabicl_population_network_from_dict,
+        )
+
+        return tabicl_population_network_from_dict(fields, limits=limits)
     if version == "class-frequency-task-r0-v1":
         from r0.modules.priors.lib.class_frequency_task import class_frequency_recipe_from_dict
 
