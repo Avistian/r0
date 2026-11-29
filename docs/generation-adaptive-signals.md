@@ -18,8 +18,11 @@ recipes with unassessed source acceptance. V2 requires an explicit coverage basi
 from pathlib import Path
 from r0.modules.generation.lib.adaptive_coverage import AdaptiveCoveragePolicy
 from r0.modules.generation.lib.adaptive_signals import (
-    AdaptiveSignalPolicy, replay_adaptive_signals, advance_adaptive_signals,
-    adaptive_signals_from_json, verify_adaptive_signals,
+    AdaptiveSignalPolicy,
+    replay_adaptive_signals,
+    advance_adaptive_signals,
+    adaptive_signals_from_json,
+    verify_adaptive_signals,
 )
 from r0.modules.generation.lib.measured_feedback import run_measured_coverage_pilot
 
