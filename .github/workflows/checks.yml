@@ -100,11 +100,11 @@ jobs:
 
   tests:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
-        shard: [0, 1, 2, 3, 4, 5]
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
     env:
       OMP_NUM_THREADS: "1"
       OPENBLAS_NUM_THREADS: "1"
@@ -119,7 +119,7 @@ jobs:
       - name: Run complete suite partition
         run: >-
           python3 scripts/run_check.py python scripts/test_shards.py
-          --count 6 --index ${{ matrix.shard }}
+          --count 12 --index ${{ matrix.shard }}
           --out "${{ runner.temp }}/test-shards"
       - name: Retain test timings and execution receipts
         if: always()
@@ -155,4 +155,4 @@ jobs:
       - name: Verify complete exactly-once test execution
         run: >-
           python3 scripts/run_check.py python scripts/test_shards.py
-          --verify --count 6 --out "${{ runner.temp }}/test-shards"
+          --verify --count 12 --out "${{ runner.temp }}/test-shards"
