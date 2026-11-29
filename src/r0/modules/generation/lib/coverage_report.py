@@ -13,6 +13,11 @@ from r0.modules.generation.lib.failures import failure_bucket
 from r0.modules.generation.lib.groups import verify_group
 from r0.modules.generation.lib.manifest_identity import same_manifest_document
 from r0.modules.generation.lib.requests import record_matches, request_from_dict
+from r0.modules.generation.lib.source_acceptance import (
+    ACCEPTANCE_FIELDS,
+    acceptance_summary,
+    bound_source_acceptance,
+)
 
 
 def inspect_coverage_shard(plan: CoveragePlan, index: int, out: Path) -> dict[str, Any]:
@@ -58,6 +63,7 @@ def inspect_coverage_shard(plan: CoveragePlan, index: int, out: Path) -> dict[st
         failed: set[int] = set()
         committed: set[int] = set()
         admissions = failure_events = archive_bytes = incomplete = 0
+        source_counts = dict.fromkeys(ACCEPTANCE_FIELDS, 0)
 
         def valid(task_id: Any) -> int:
             if (
@@ -98,6 +104,8 @@ def inspect_coverage_shard(plan: CoveragePlan, index: int, out: Path) -> dict[st
                     record = json.loads(archive.read(f"{task_id}/card.json"))["recipe"]
                     if not record_matches(record, shard.request, task_id):
                         raise ValueError("saved task belongs to a different request")
+                    for key, value in bound_source_acceptance(record).items():
+                        source_counts[key] += value
                     committed.add(task_id)
             archive_bytes += receipt.size_bytes
         return _report(
@@ -111,6 +119,7 @@ def inspect_coverage_shard(plan: CoveragePlan, index: int, out: Path) -> dict[st
             archive_bytes,
             incomplete,
             failure_counts,
+            source_counts,
         )
 
 
@@ -125,6 +134,7 @@ def _report(
     archive_bytes: int,
     incomplete: int,
     failure_counts: dict[str, int] | None = None,
+    source_counts: dict[str, int] | None = None,
 ) -> dict[str, Any]:
     shard = coverage_shard(plan, index)
     unresolved = failed - committed
@@ -147,6 +157,7 @@ def _report(
         "status": "COMPLETE" if len(committed) == shard.request.count else "INCOMPLETE",
         "evidence": "archive integrity and request binding; numerical replay not performed",
         "mechanism_diversity": "NOT_MEASURED",
+        **acceptance_summary(source_counts or {}, shard.request.count),
     }
 
 
@@ -165,6 +176,7 @@ def inspect_coverage(plan: CoveragePlan, out: Path) -> dict[str, Any]:
     ):
         raise ValueError("coverage output belongs to a different plan")
     fields = (
+        *ACCEPTANCE_FIELDS,
         "committed",
         "failed_unresolved",
         "failed_then_committed",
@@ -197,12 +209,15 @@ def inspect_coverage(plan: CoveragePlan, out: Path) -> dict[str, Any]:
                 failure_counts[key] = failure_counts.get(key, 0) + count
             inspected += 1
     marginals: dict[str, dict[str, int]] = {}
+    accepted_marginals: dict[str, dict[str, int]] = {}
     for stratum in plan.strata:
         bucket = strata[stratum.key]
         bucket["pending"] = bucket["requested"] - bucket["committed"] - bucket["failed_unresolved"]
         for dimension, value in stratum.tags:
             marginal = marginals.setdefault(dimension, {})
             marginal[value] = marginal.get(value, 0) + bucket["committed"]
+            accepted = accepted_marginals.setdefault(dimension, {})
+            accepted[value] = accepted.get(value, 0) + bucket["accepted_by_source"]
     totals = {
         field: sum(bucket[field] for bucket in strata.values())
         for field in ("requested", "pending", *fields)
@@ -216,6 +231,8 @@ def inspect_coverage(plan: CoveragePlan, out: Path) -> dict[str, Any]:
         "totals": totals,
         "strata": strata,
         "committed_tag_marginals": marginals,
+        "accepted_by_source_tag_marginals": accepted_marginals,
+        **acceptance_summary(totals, plan.total),
         "tag_basis": "caller-declared strata, not measured task properties",
         "mechanism_diversity": "NOT_MEASURED",
         "evidence": "archive integrity and request binding; numerical replay not performed",

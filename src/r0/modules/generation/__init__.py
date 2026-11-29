@@ -151,6 +151,9 @@ from r0.modules.generation.lib.observation_sampling import (
 from r0.modules.generation.lib.observation_sampling import (
     sample_observation_request as sample_observation_request,
 )
+from r0.modules.generation.lib.online_state import OnlineStreamState as OnlineStreamState
+from r0.modules.generation.lib.online_stream import OnlineDatasetItem as OnlineDatasetItem
+from r0.modules.generation.lib.online_stream import OnlineDatasetStream as OnlineDatasetStream
 from r0.modules.generation.lib.requests import RecipeSampling as RecipeSampling
 from r0.modules.generation.lib.requests import RunRequest as RunRequest
 from r0.modules.generation.lib.requests import request_from_dict as request_from_dict

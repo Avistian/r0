@@ -49,6 +49,16 @@ order and query is the suffix. The raw carrier's feature count remains available
 as provenance; the postprocessing record and mechanism card carry the resulting
 active feature count, including zero for an exhausted no-feature candidate.
 
+Coverage inspection distinguishes `committed` artifacts from
+`accepted_by_source` datasets. It also reports `exhausted_by_source`,
+`source_acceptance_unassessed`, the total retained `source_attempts`, and
+`source_rejected_attempts`. The accepted target is outstanding until
+`accepted_target_remaining` reaches zero; artifact completion alone does not
+establish it. Accepted tag marginals use this narrower denominator. Other recipe
+families without an explicit source acceptance contract remain unassessed,
+rather than being automatically labelled accepted. These source decisions do
+not certify scientific usefulness or downstream training quality.
+
 Example CPU run (repeat the identical command to resume):
 
 ```bash
