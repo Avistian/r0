@@ -141,6 +141,12 @@ from r0.modules.generation.lib.requests import RunRequest as RunRequest
 from r0.modules.generation.lib.requests import request_from_dict as request_from_dict
 from r0.modules.generation.lib.runs import RunSummary as RunSummary
 from r0.modules.generation.lib.runs import run_generation as run_generation
+from r0.modules.generation.lib.simulator_observation import (
+    SimulatorObservationRequest as SimulatorObservationRequest,
+)
+from r0.modules.generation.lib.simulator_observation import (
+    bind_simulator_observation as bind_simulator_observation,
+)
 from r0.modules.generation.lib.task_construction import (
     per_task_construction as per_task_construction,
 )
@@ -166,4 +172,13 @@ from r0.modules.priors.lib.observation_hyperprior import (
 )
 from r0.modules.priors.lib.observation_hyperprior import (
     sampled_observation_from_json as sampled_observation_from_json,
+)
+from r0.modules.priors.lib.simulator_driver import (
+    SimulatorDriver as SimulatorDriver,
+)
+from r0.modules.priors.lib.simulator_driver import (
+    extract_simulator_driver as extract_simulator_driver,
+)
+from r0.modules.priors.lib.simulator_driver import (
+    validate_simulator_driver as validate_simulator_driver,
 )

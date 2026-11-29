@@ -167,9 +167,9 @@ class CoveragePlan:
         data["strata"] = sorted(data["strata"], key=lambda s: s["key"])
         for stratum in data["strata"]:
             observation = stratum["request"].get("observation")
-            if (
-                observation is not None
-                and observation.get("version") == "sampled-observation-request-v1"
+            if observation is not None and observation.get("version") in (
+                "sampled-observation-request-v1",
+                "simulator-observation-request-v1",
             ):
                 stratum["tags"] = sorted(stratum["tags"])
                 continue

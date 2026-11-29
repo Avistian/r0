@@ -15,6 +15,10 @@ from r0.modules.generation.lib.observation_sampling import (
     SampledObservationRequest,
     sampled_observation_request_from_dict,
 )
+from r0.modules.generation.lib.simulator_observation import (
+    SimulatorObservationRequest,
+    simulator_observation_request_from_dict,
+)
 from r0.modules.priors import (
     CalibratedPopulationGraph,
     CalibratedPopulationIntervention,
@@ -57,14 +61,17 @@ class RunRequest:
     sampling: RecipeSampling | None = None
     causal_limits: CausalLimits | None = None
     construction: GraphConstruction | None = None
-    observation: ObservationRequest | SampledObservationRequest | None = None
+    observation: (
+        ObservationRequest | SampledObservationRequest | SimulatorObservationRequest | None
+    ) = None
 
     def __post_init__(self) -> None:
         from r0.modules.generation.lib.class_frequency_transport import validate_frequency_run
 
         validate_frequency_run(self)
         if self.observation is not None and (
-            type(self.observation) not in (ObservationRequest, SampledObservationRequest)
+            type(self.observation)
+            not in (ObservationRequest, SampledObservationRequest, SimulatorObservationRequest)
             or self.device != "cpu"
         ):
             raise ValueError("observation runs require ObservationRequest and CPU")
@@ -306,6 +313,8 @@ def request_from_dict(data: dict[str, Any]) -> RunRequest:
         fields["observation"] = (
             sampled_observation_request_from_dict(raw_observation)
             if raw_observation.get("version") == "sampled-observation-request-v1"
+            else simulator_observation_request_from_dict(raw_observation)
+            if raw_observation.get("version") == "simulator-observation-request-v1"
             else observation_request_from_dict(raw_observation)
         )
     candidate = fields.get("recipe")
