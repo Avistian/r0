@@ -5,7 +5,6 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 import numpy as np
-import torch
 from numpy.typing import NDArray
 
 from r0.modules.priors.lib.causal_limits import CausalLimits
@@ -55,11 +54,8 @@ def sample_tabicl_activation_pipelines(
     always fresh per layer, including when their type is shared.
     """
     from r0.modules.priors.lib.calibrated_activations import calibrate_standardization
-    from r0.modules.priors.lib.causal_activations import CausalActivation
-    from r0.modules.priors.lib.node_pipeline import CausalNodePipeline
     from r0.modules.priors.lib.raw_draw_capture import raw_transactions
-    from r0.modules.priors.lib.tabicl_fourier import sample_tabicl_fourier_activation
-    from r0.modules.priors.lib.tabicl_random_scale import sample_tabicl_random_scale
+    from r0.modules.priors.lib.tabicl_selector_layer import realize_tabicl_layer
 
     if (
         any(type(v) is not bool for v in (random_functions, scale, diverse, individual))
@@ -94,46 +90,43 @@ def sample_tabicl_activation_pipelines(
         calibrate_standardization(a, calibration_id=identifier, profile="tabicl", limits=limits)
         for a, identifier in zip(calibrations, calibration_ids, strict=True)
     )
-    pool = _SIMPLE + (("fourier",) * 10 if random_functions else ())
     with raw_transactions({"parameters": rng}, None) as (streams, _):
         active = streams["parameters"]
-        selected = int(active.integers(len(pool) * (2 if diverse else 1)))
-        types = (
-            tuple(pool[int(active.integers(len(pool)))] for _ in widths)
-            if selected >= len(pool)
-            else (pool[selected],) * len(widths)
+        types = select_tabicl_layer_types(
+            len(widths), rng=active, random_functions=random_functions, diverse=diverse
         )
         pipelines: list[CausalNodePipeline] = []
         for sample, identifier, standard, kind in zip(
             calibrations, calibration_ids, standards, types, strict=True
         ):
-            stages: list[CausalActivation] = []
-            value = torch.tensor(sample, dtype=torch.float64)
-            if scale:
-                scaling = sample_tabicl_random_scale(
-                    sample.shape[1], individual=individual, rng=active, limits=limits
+            pipelines.append(
+                realize_tabicl_layer(
+                    sample,
+                    identifier=identifier,
+                    standard=standard,
+                    kind=kind,
+                    rng=active,
+                    scale=scale,
+                    individual=individual,
+                    profile=profile,
+                    limits=limits,
                 )
-                stages.extend((standard, scaling))
-                value = scaling.apply(standard.apply(value))
-            if kind == "fourier":
-                # The epsilon makes this second standardization significant even
-                # after the outer standardization and random scale.
-                inner = (
-                    calibrate_standardization(
-                        value.numpy(), calibration_id=identifier, profile="tabicl", limits=limits
-                    )
-                    if scale
-                    else standard
-                )
-                stages.extend(
-                    (
-                        inner,
-                        sample_tabicl_fourier_activation(
-                            rng=active, profile=profile, limits=limits
-                        ),
-                    )
-                )
-            else:
-                stages.append(CausalActivation(kind))
-            pipelines.append(CausalNodePipeline(sample.shape[1], tuple(stages)))
+            )
         return tuple(pipelines)
+
+
+def select_tabicl_layer_types(
+    count: int, *, rng: np.random.Generator, random_functions: bool, diverse: bool
+) -> tuple[str, ...]:
+    """Select all types before realizing any per-layer numerical parameters.
+
+    Caller owns admission and random rollback. Repeating this function once per
+    layer would incorrectly replace the shared-versus-independent type law.
+    """
+    pool = _SIMPLE + (("fourier",) * 10 if random_functions else ())
+    selected = int(rng.integers(len(pool) * (2 if diverse else 1)))
+    return (
+        tuple(pool[int(rng.integers(len(pool)))] for _ in range(count))
+        if selected >= len(pool)
+        else (pool[selected],) * count
+    )

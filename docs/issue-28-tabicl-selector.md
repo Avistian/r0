@@ -53,3 +53,21 @@ aggregate rejection, late-failure RNG rollback and generated dataset JSON/ZIP
 replay with repeated-row traces. Combined with component regressions, 38 checks
 passed. Whole-issue acceptance still requires the remaining option audit and
 current-head full checks; this is not a training reproduction result.
+
+## Sequential compiler integration
+
+The internal `tabicl_sequential.compile_tabicl_calibrated_network` composes an
+already frozen, sequential affine network and a TabICL placement noise plan.
+It leaves the first affine unchanged and inserts a separate activation pipeline
+before each later affine. All activation types are selected together; numerical
+parameters remain fresh per layer. Calibration replays one keyed population
+through completed ancestors, so later statistics include earlier nonlinearities
+and innovations. It does not use unrelated supplied samples for later layers.
+
+The result is a normal frozen functional graph, with calibration identities and
+sample digests in its standardization stages. Its stages use the same independent
+float64 convention as the selector above. The compiler is internal: it does not
+retain the source architecture sampler or enforce a batch/support lifecycle.
+The full constructor still needs source root and architecture sampling, causal
+readout selection, calibration lifecycle custody, and the outer mixture. This
+compiler alone does not close the TabICL source profile or its 70/30 mixture.
