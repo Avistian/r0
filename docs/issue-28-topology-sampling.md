@@ -42,7 +42,8 @@ names growing-network redirection and disconnected graph unions. It also describ
 density changing with redirection, which the single-parent reconstruction above
 does not reproduce. The exact unpublished DAG construction remains unresolved;
 this tree is not evidence for its full graph distribution. The Gamma probability
-and log-uniform size hyperpriors are also still outstanding. No silent clipping
+and log-uniform size hyperpriors are now available as explicitly named
+[reconstructions](issue-28-topology-hyperpriors.md). No silent clipping
 or invented exact peer fidelity is claimed.
 
 The affine construction (`gaussian-affine-v1`) draws independent weights
@@ -123,8 +124,9 @@ acceptance are not established by their passing.
 The finite source inventory remains authoritative. `SPEC.G08.01` (forward DAGs),
 `SPEC.G01.01` and `P1.graph.01` (layered sparse DAGs), and `P2.graph.01`/`.02`/`.03`
 (redirection and graph unions) have implementation foundations here, **not closed
-option-level acceptance**. P1's neural mechanisms and dropout variants are still
-missing; P2's exact distribution and hyperpriors are still missing. Every other
+option-level acceptance**. The [P1 audit](issue-28-p1-option-audit.md) now maps
+neural mechanisms and dropout variants. The [P2 topology audit](issue-28-p2-topology-audit.md)
+maps implemented hyperpriors and preserves the unresolved exact-distribution qualification. Every other
 documented option remains required. No paper-wide coverage count is inferred from
 these three families.
 

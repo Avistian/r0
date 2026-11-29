@@ -9,6 +9,8 @@ No whole-issue completion percentage is inferred from these rows.
 The [P1 option audit](issue-28-p1-option-audit.md) maps all 38 required P1
 records, retaining the underspecified multivariate-root and intentional sentinel
 deviation qualifications. It does not close the eight #30 boundary records.
+The [P2 topology audit](issue-28-p2-topology-audit.md) maps all five graph entries
+with explicit reconstruction limits and a reproducible task/archive census.
 
 `SCOPED` means that the named component exists with bounded independent checks;
 it does not establish its entire paper's sampling law, every composition, hosted

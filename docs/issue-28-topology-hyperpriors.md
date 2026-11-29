@@ -10,4 +10,11 @@ There are exactly N-C edges for N nodes and C components, independently of P. P 
 
 Admission uses the largest configured node count before RNG cloning or draws, including metadata/array work, complete raw call/value/header caps and snapshot copies. These conservative reservations are not measured process RSS. Actual complete-record costs are checked against the admitted reservation before replay. Five supported engines preserve exact raw primitive types, snapshots and draw order. Sampling commits the caller state only after complete validation. `replay()` and the complete public decoders reject malformed/missing fields, changed raw records, derived quantities, component/parent assignments and inconsistent snapshot chains; caller limits precede restoration.
 
-This first slice is the immutable topology construction core. Integration with sampled mechanism/task identity, archive/workflow transport, requested-versus-realized workbench geometry and across-seed views remains required in subsequent coherent slices. Keep the retained sampled topology when later task execution fails; never silently resample size or select a graph by numerical usefulness. No full-paper, hosted/GPU, large-scale resource or complete-workbench acceptance is claimed by this core.
+This document describes the immutable topology construction core. Subsequent
+[joint mechanism](issue-28-joint-topology-hyperpriors.md) and
+[typed parent topology](issue-28-typed-parent-topology.md) envelopes implement
+mechanism/task identity and archive transport. The [P2 audit](issue-28-p2-topology-audit.md)
+records current bounded checks. Keep the retained sampled topology when later task
+execution fails; never silently resample size or select a graph by numerical
+usefulness. UI/explorer delivery is tracked in #126. No full-paper, hosted/GPU or
+large-scale resource acceptance is claimed by this core.
