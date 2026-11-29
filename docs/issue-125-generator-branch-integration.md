@@ -36,7 +36,7 @@ verification. Both require retained artifacts, not estimated coverage counts.
 
 ## Device comparisons and estimates
 
-`check_device_agreement.py --plan-only --out PATH` prepares the portable comparison
+`check_device_agreement.py --candidate cpu --plan-only --out PATH` prepares the portable comparison
 matrix. CPU comparison tests do not establish CUDA agreement. Explicit CUDA checks
 require a suitable device. `estimate_modal_generation.py --result RESULT --config
 CONFIG` reads a complete retained result and projects a matching larger request;
@@ -54,3 +54,17 @@ Restored code commits: `180eab96`, `3dd2d3b4`, `0781f1aa`, `93d84f33`,
 `b00bbb4d`, `c871ae79`, `5b1b1d49`. Existing current generator APIs and workflow
 settings are preserved. Historical measurement-result prose was not imported as
 current evidence.
+
+## Integration verification
+
+On source `d0468417de50ef20fa13180d02345493f06326ff`, the 29 focused
+device-agreement, Modal-estimate and launch-admission tests passed. Full commit
+hooks passed. The CI-shaped polynomial/GP/composition preflight completed all
+three small CPU cases; its cases and limit probes used 10.6 seconds of subprocess
+wall time on the local shared verification environment (not a hosted timing).
+The interruption-reporting walkthrough passed. A separate three-task fixed linear
+run passed the saved qualification auditor, and a one-task sampled linear run
+passed the diversity auditor; both audits generated zero new tasks. These small
+fixtures establish tool integration, not broad-family throughput, CUDA agreement,
+100M feasibility or cloud execution. Raw receipts remain gitignored under
+`docs/evidence/issue-125-branch-integration/`.
