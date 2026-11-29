@@ -2,18 +2,18 @@
 
 Use [generation-campaign.ipynb](../notebooks/generation-campaign.ipynb) for headless
 CPU generation. The notebook pins generator source to
-`e48362731ce5d9fbe26b8511158d30a0e2672ed0` and installs that checkout's `uv.lock`
+`94c5ee4c0f8c5a4d9b132f519a15ea8930fd9efc` and installs that checkout's `uv.lock`
 with Python 3.12 in a separate environment. Data cells invoke that environment,
 not the notebook kernel's packages. It includes [warm-up generators](issue-28-warmup-datasets.md),
 [resumable curricula](issue-30-curricula.md) and
 [sampled GP interventions](issue-28-gp-sampled-policies.md).
-The default `broad-with-edge-noise` selects V9: 1,376 cells/2,752 attempts.
-V1–V8 remain selectable, including V6's `broad-with-frequencies` (372 cells/744 attempts).
-V5 remains selectable as `broad-with-batch` (244 cells/488 attempts); see its
-[actual-row contract](issue-30-batch-campaign.md). V6’s 128 added cells have a local
-256-dataset pilot, exact-content audit and semantic balance report; see the
-[frequency campaign measurements](issue-30-frequency-campaign.md). The full
-372-cell combined pilot has not been rerun. Valid single-class and absent-class
+The default `broad-with-observations` selects V10: 1,432 cells/2,864 attempts.
+V1–V9 remain selectable. `joint-observation-demo` selects only the 56 new cells
+(112 attempts); see [V10 coverage](issue-30-observation-campaign.md).
+V5 `broad-with-batch` has 244 cells/488 attempts; see its
+[contract](issue-30-batch-campaign.md). V6 has 372 cells/744 attempts; its 128 new
+cells have a [256-dataset pilot and audits](issue-30-frequency-campaign.md),
+but the combined pilot has not been rerun. Valid single-class and absent-class
 outcomes remain in the data; this is not an automatic quality filter.
 
 The pin also provides standalone CLI configurations for
@@ -34,7 +34,7 @@ V9 adds [56 Xavier cells](issue-30-xavier-campaign.md),
 [672 edge-noise cells](issue-30-edge-campaign.md). These have separate bounded
 censuses; the combined V9 pilot and hosted setup remain unverified.
 
-The default notebook pilot covers 1,376 declared cells across analytic, causal,
+The default notebook pilot covers 1,432 declared cells across analytic, causal,
 network, structural-function, tree, ensemble and standalone TabForest, fitted Mitra and direct-forest sources.
 It uses the explicit 8M-parameter / 1 GiB construction allowance. The V4 local pilot and cost measurements are documented in the
 [direct-forest campaign report](issue-30-direct-forest-campaign.md). The older 172-, 140- and 132-cell candidates and four-stratum
@@ -47,7 +47,7 @@ Read the [measured scale limits](generation-scale-measurements.md) before planni
 100M: allocation-weighting the small V4 pilot gives about 63 TB for its original
 stored archives, or 32.17 TB after lossless compression, and 414 local single-worker
 CPU-days. These are sensitivity estimates, not validated production capacity or
-forecasts for V5–V9. A several-hours, single-Colab run is not supported by these
+forecasts for V5–V10. A several-hours, single-Colab run is not supported by these
 measurements.
 
 ## First run
@@ -55,7 +55,7 @@ measurements.
 1. Open the notebook in Colab and run its pinned setup in a fresh runtime.
 2. Mount Drive and choose a named campaign directory under `MyDrive`. Keep that
    exact path after reconnecting. `/content` outside the mounted Drive is temporary.
-3. Run the plan cell. It freezes 2,752 requested attempts across 1,376 cells, with
+3. Run the plan cell. It freezes 2,864 requested attempts across 1,432 cells, with
    two attempts per cell and two tasks per shard. Inspect group × shape and
    family × missingness allocations before generation. Use a new directory
    when changing the pilot selector or resource profile.

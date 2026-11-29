@@ -7,7 +7,7 @@ remains V1 for compatibility; select newer versions explicitly.
 prototype cells, for 704 total cells. [V9](issue-30-edge-campaign.md) adds 672
 fresh edge-noise cells, for 1,376 total cells.
 [V10](issue-30-observation-campaign.md) adds 56 joint observation/population-fit
-cells, for 1,432 total cells; the notebook pin/default is still V9.
+cells, for 1,432 total cells; the campaign notebook now pins this checkpoint and defaults to V10.
 
 `generation.generator_campaign()` creates a reproducible **plan**, with a default
 100M proposed source-task IDs, 128-task shards and a minimum of 1,000 proposals

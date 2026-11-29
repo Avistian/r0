@@ -95,8 +95,16 @@ for remaining composition, fitting and calibration qualifications.
 The supplementary [policy notebook](../notebooks/generation-policies.ipynb)
 and [guide](generation-policies-guide.md) expose these newer request examples and
 cost/adaptive policies at that pinned source (part of G08). They supplement the
-V9 campaign; they do not extend its joint quotas automatically. The complete
+campaign; they do not extend its joint quotas automatically. The complete
 atomic ledger, combined checks, production-scale evidence and hosted Colab
 qualification remain open. No queue item is closed solely by this checkpoint.
 
 The [tree/fitting atomic crosswalk](research/0028-tree-delivery-crosswalk.md) now reconciles 63 existing inventory records. Its component mappings do not close G09 or the remaining 660 records.
+
+The campaign notebook now pins `94c5ee4` and defaults to V10, with 1,432 cells
+and 2,864 pilot attempts. Its separate joint-observation demo selects the 56 new
+cells. Local execution verified default and 100M planning, saved-plan continuation
+from a fresh Python namespace, repeated resume, archive reload and a complete
+four-stratum generation/seal cycle. This is not hosted runtime-reset evidence or
+a full V10 generation run. The policy notebook uses the same source pin and adds
+structure coupling and fixed/sampled forest resampling examples.

@@ -89,7 +89,7 @@ not a guarded throughput measurement of the entire 1,432-cell campaign.
 Classification observation combinations, probability-forest allocations, arbitrary
 stage order, broader conditional laws and all remaining source mixtures still need
 separate coverage work. These items remain generator work in #28–30. This profile
-does not move them to UI issue #126. The existing Colab notebook's V9 pin/default
-has not yet been refreshed for this newer profile. Full V10 and hosted/GPU
+does not move them to UI issue #126. The Colab campaign notebook now pins this implementation and exposes V10,
+including a separate 56-cell demonstration. Full V10 and hosted/GPU
 qualification, representative larger-size resource measurements and 100M execution
 remain pending.

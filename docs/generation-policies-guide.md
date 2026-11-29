@@ -1,7 +1,7 @@
 # New generator policies in Colab
 
 Open [generation-policies.ipynb](../notebooks/generation-policies.ipynb) for small
-CPU runs pinned to `b9208f1101dde4524ade982cadef58f30aa941e4`. It supplements the
+CPU runs pinned to `94c5ee4c0f8c5a4d9b132f519a15ea8930fd9efc`. It supplements the
 [broad campaign notebook](../notebooks/generation-campaign.ipynb); it does not
 replace the campaign's explicit family floors or 100M plan.
 
@@ -16,8 +16,10 @@ replace the campaign's explicit family floors or 100M plan.
    output. An interrupted uncommitted task may be recomputed. Preserve all run
    files, not just dataset ZIPs.
 
-The four presets cover sampled observation regimes, sampled simulator-driven
-MNAR, independent probability forests and correlated probability forests.
+The eight presets cover sampled observation regimes, simulator-driven MNAR,
+independent/correlated probability forests, structure-only tree coupling,
+per-task forest sampling and fixed/sampled actual-population forest controls.
+See the [forest controls guide](issue-29-forest-resampling.md).
 Each writes to its own subdirectory. For a modified request, create a new config
 and output directory. Read the [probability-forest contract](issue-29-probability-forests.md)
 for class vocabulary, pooling, emission and correlation semantics. A sampled
