@@ -49,6 +49,18 @@ from r0.modules.generation.lib.coverage_report import inspect_coverage as inspec
 from r0.modules.generation.lib.coverage_report import (
     inspect_coverage_shard as inspect_coverage_shard,
 )
+from r0.modules.generation.lib.curriculum import CurriculumPhase as CurriculumPhase
+from r0.modules.generation.lib.curriculum import CurriculumPlan as CurriculumPlan
+from r0.modules.generation.lib.curriculum import CurriculumShard as CurriculumShard
+from r0.modules.generation.lib.curriculum import curriculum_phase_plan as curriculum_phase_plan
+from r0.modules.generation.lib.curriculum import (
+    curriculum_plan_from_json as curriculum_plan_from_json,
+)
+from r0.modules.generation.lib.curriculum import curriculum_shard as curriculum_shard
+from r0.modules.generation.lib.curriculum import planned_curriculum as planned_curriculum
+from r0.modules.generation.lib.curriculum_runs import inspect_curriculum as inspect_curriculum
+from r0.modules.generation.lib.curriculum_runs import load_curriculum_plan as load_curriculum_plan
+from r0.modules.generation.lib.curriculum_runs import run_curriculum_shard as run_curriculum_shard
 from r0.modules.generation.lib.groups import GroupReceipt as GroupReceipt
 from r0.modules.generation.lib.groups import save_group as save_group
 from r0.modules.generation.lib.groups import verify_group as verify_group

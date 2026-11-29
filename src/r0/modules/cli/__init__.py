@@ -6,7 +6,14 @@ from importlib.metadata import version
 from pathlib import Path
 from typing import TYPE_CHECKING, NoReturn, TextIO, cast
 
-from r0.modules.generation import load_request_document, run_guarded_document
+from r0.modules.generation import (
+    curriculum_shard,
+    inspect_curriculum,
+    load_curriculum_plan,
+    load_request_document,
+    run_curriculum_shard,
+    run_guarded_document,
+)
 from r0.modules.replay import write_oracle_report, write_prior_diagnostics, write_report
 
 if TYPE_CHECKING:
@@ -53,15 +60,36 @@ def run(argv: list[str], *, stdout: TextIO, stderr: TextIO) -> None:
     )
     parser.add_argument("--hello", action="store_true", help="print hello")
     parser.add_argument(
-        "command", nargs="?", choices=("replay", "oracle", "diagnose-priors", "generate")
+        "command",
+        nargs="?",
+        choices=(
+            "replay",
+            "oracle",
+            "diagnose-priors",
+            "generate",
+            "generate-curriculum",
+            "inspect-curriculum",
+        ),
     )
+    parser.add_argument("--shard", type=int, help="one global curriculum shard index")
     parser.add_argument("--config", type=Path)
     parser.add_argument("--out", type=Path)
     parser.add_argument(
         "--expected", type=Path, help="independent numeric reference card for oracle"
     )
     args = parser.parse_args(argv)
-    if args.command in ("replay", "oracle", "diagnose-priors", "generate"):
+    if args.command != "generate-curriculum" and args.shard is not None:
+        parser.error("--shard requires generate-curriculum")
+    if args.command == "generate-curriculum" and args.shard is None:
+        parser.error("generate-curriculum requires --shard")
+    if args.command in (
+        "replay",
+        "oracle",
+        "diagnose-priors",
+        "generate",
+        "generate-curriculum",
+        "inspect-curriculum",
+    ):
         if args.version or args.hello:
             parser.error(f"{args.command} cannot be combined with --version or --hello")
         if args.config is None or args.out is None:
@@ -69,8 +97,26 @@ def run(argv: list[str], *, stdout: TextIO, stderr: TextIO) -> None:
         if args.command != "oracle" and args.expected is not None:
             parser.error("--expected requires oracle")
         try:
-            if args.command == "generate":
-                result = run_guarded_document(load_request_document(args.config), args.out)
+            if args.command == "inspect-curriculum":
+                curriculum_report = inspect_curriculum(load_curriculum_plan(args.config), args.out)
+                if not args.quiet:
+                    print(json.dumps(curriculum_report, sort_keys=True), file=stdout)
+                return
+            if args.command in ("generate", "generate-curriculum"):
+                if args.command == "generate-curriculum":
+                    assert args.shard is not None
+                    curriculum = load_curriculum_plan(args.config)
+                    selected = curriculum_shard(curriculum, args.shard)
+                    result = run_curriculum_shard(curriculum, args.shard, args.out)
+                    if result.summary is not None:
+                        result.summary.update(
+                            curriculum_id=curriculum.identity,
+                            curriculum_shard=args.shard,
+                            phase=selected.phase_key,
+                            stratum=selected.stratum,
+                        )
+                else:
+                    result = run_guarded_document(load_request_document(args.config), args.out)
                 if not args.quiet and result.summary is not None:
                     print(json.dumps(result.summary, sort_keys=True), file=stdout)
                 if result.timed_out:
