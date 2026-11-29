@@ -7,6 +7,7 @@ from typing import Any
 import numpy as np
 
 from r0.modules.priors.lib.causal_limits import CausalLimits
+from r0.modules.priors.lib.exact_frozen_record import exact_frozen_equal
 from r0.modules.priors.lib.fitted_parameter_laws import PINNED_SOURCE, FittedParameterLaw
 from r0.modules.priors.lib.fitted_parameter_prior import FittedTreeParameterPrior
 from r0.modules.priors.lib.fitted_tree_plan import FittedTreePlan
@@ -16,6 +17,7 @@ from r0.modules.priors.lib.forest_sampling_prior import (
     forest_parameter_value,
 )
 from r0.modules.priors.lib.generator_snapshot import GeneratorSnapshot, snapshot_generator
+from r0.modules.priors.lib.population_forest_prior import PopulationForestSamplingParameterPrior
 from r0.modules.priors.lib.raw_draw_capture import RawDrawLedger
 from r0.modules.priors.lib.raw_draw_records import RawDrawRecord
 
@@ -72,7 +74,9 @@ def realize_fitted_parameter_plan(
         prior.base,
         **{
             name: forest_parameter_value(name, value(name, law), law.kind)
-            if isinstance(prior, ForestSamplingParameterPrior)
+            if isinstance(
+                prior, (ForestSamplingParameterPrior, PopulationForestSamplingParameterPrior)
+            )
             else value(name, law)
             for name, law in prior.effective_laws
         },
@@ -122,7 +126,7 @@ class SampledFittedTreePlan:
         with ledger.transactions({"parameters": rng}) as (streams, capture):
             plan = realize_fitted_parameter_plan(self.prior, streams["parameters"], capture)
             if (
-                plan != self.plan
+                not exact_frozen_equal(plan, self.plan)
                 or capture.freeze() != self.raw
                 or snapshot_generator(streams["parameters"]) != self.final_rng
             ):

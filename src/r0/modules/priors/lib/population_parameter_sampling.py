@@ -5,11 +5,14 @@ from dataclasses import dataclass
 import numpy as np
 
 from r0.modules.priors.lib.causal_limits import CausalLimits
+from r0.modules.priors.lib.exact_frozen_record import exact_frozen_equal
 from r0.modules.priors.lib.fitted_parameter_laws import PINNED_SOURCE
 from r0.modules.priors.lib.fitted_parameter_sampling import realize_fitted_parameter_plan
 from r0.modules.priors.lib.fitted_population_fit import admit_population_fit
 from r0.modules.priors.lib.fitted_population_plan import PopulationTreePlan
 from r0.modules.priors.lib.generator_snapshot import GeneratorSnapshot, snapshot_generator
+from r0.modules.priors.lib.population_forest_prior import PopulationForestSamplingParameterPrior
+from r0.modules.priors.lib.population_forest_sampling import PopulationForestSamplingPlan
 from r0.modules.priors.lib.population_parameter_prior import PopulationTreeParameterPrior
 from r0.modules.priors.lib.raw_draw_capture import RawDrawLedger
 from r0.modules.priors.lib.raw_draw_records import RawDrawRecord
@@ -39,8 +42,14 @@ class SampledPopulationTreePlan:
     def __post_init__(self) -> None:
         if (
             self.version != "sampled-population-tree-plan-v1"
-            or type(self.prior) is not PopulationTreeParameterPrior
-            or type(self.plan) is not PopulationTreePlan
+            or type(self.prior)
+            not in (PopulationTreeParameterPrior, PopulationForestSamplingParameterPrior)
+            or type(self.plan)
+            is not (
+                PopulationForestSamplingPlan
+                if type(self.prior) is PopulationForestSamplingParameterPrior
+                else PopulationTreePlan
+            )
             or type(self.initial_rng) is not GeneratorSnapshot
             or type(self.final_rng) is not GeneratorSnapshot
             or type(self.raw) is not tuple
@@ -62,7 +71,7 @@ class SampledPopulationTreePlan:
         with ledger.transactions({"parameters": rng}) as (streams, capture):
             plan = realize_fitted_parameter_plan(self.prior, streams["parameters"], capture)
             if (
-                plan != self.plan
+                not exact_frozen_equal(plan, self.plan)
                 or capture.freeze() != self.raw
                 or snapshot_generator(streams["parameters"]) != self.final_rng
             ):
@@ -75,7 +84,10 @@ def sample_population_tree_plan(
     rng: np.random.Generator,
     limits: CausalLimits = _DEFAULT_LIMITS,
 ) -> SampledPopulationTreePlan:
-    if type(prior) is not PopulationTreeParameterPrior or type(limits) is not CausalLimits:
+    if (
+        type(prior) not in (PopulationTreeParameterPrior, PopulationForestSamplingParameterPrior)
+        or type(limits) is not CausalLimits
+    ):
         raise ValueError("population sampling requires its frozen prior and caller limits")
     prior.admit(limits)
     for plan in prior.options():

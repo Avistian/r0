@@ -4,6 +4,7 @@ from dataclasses import dataclass
 
 import numpy as np
 
+from r0.modules.priors.lib.exact_frozen_record import exact_frozen_equal
 from r0.modules.priors.lib.fitted_graph import FittedFunctionalCausalRecipe, sample_fitted_graph
 from r0.modules.priors.lib.fitted_parameter_prior import FittedTreeParameterPrior
 from r0.modules.priors.lib.fitted_parameter_sampling import (
@@ -36,7 +37,7 @@ class SampledFittedFunctionalCausalRecipe(FittedFunctionalCausalRecipe):
         ):
             raise ValueError("sampled fitted graph needs ordered parameter custody for every fit")
         for (_, sampled), fit in zip(self.parameter_samples, self.fits, strict=True):
-            if sampled.plan != fit.realization.plan:
+            if not exact_frozen_equal(sampled.plan, fit.realization.plan):
                 raise ValueError("sampled parameter plan differs from actual fitted backend plan")
             sampled.prior.admit(self.limits)
         for (_, left), (_, right) in zip(

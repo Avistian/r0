@@ -4,6 +4,7 @@ from dataclasses import dataclass
 
 import numpy as np
 
+from r0.modules.priors.lib.exact_frozen_record import exact_frozen_equal
 from r0.modules.priors.lib.fitted_population_fit import admit_population_fit
 from r0.modules.priors.lib.fitted_population_graph import (
     PopulationFittedGraph,
@@ -12,6 +13,7 @@ from r0.modules.priors.lib.fitted_population_graph import (
 from r0.modules.priors.lib.fitted_population_plan import MixedFitPopulation, PopulationTreePlan
 from r0.modules.priors.lib.functional_causal import FunctionalCausalRecipe
 from r0.modules.priors.lib.functional_prefix import FunctionalPrefix
+from r0.modules.priors.lib.population_forest_prior import PopulationForestSamplingParameterPrior
 from r0.modules.priors.lib.population_parameter_prior import PopulationTreeParameterPrior
 from r0.modules.priors.lib.population_parameter_sampling import (
     SampledPopulationTreePlan,
@@ -41,7 +43,10 @@ class SampledPopulationFittedGraph(PopulationFittedGraph):
         ):
             raise ValueError("sampled population graph needs parameter custody for every fit")
         for (_, sampled), fit in zip(self.parameter_samples, self.fits, strict=True):
-            if sampled.plan != fit.realization.plan or sampled.prior.population != self.population:
+            if (
+                not exact_frozen_equal(sampled.plan, fit.realization.plan)
+                or sampled.prior.population != self.population
+            ):
                 raise ValueError("sampled population plan or lifecycle differs from actual fit")
             sampled.prior.admit(self.limits)
         for (_, left), (_, right) in zip(
@@ -90,7 +95,8 @@ def sample_parameterized_population_graph(
             type(index) is not int
             or not 0 < index < len(recipe.nodes)
             or index in selected
-            or type(prior) is not PopulationTreeParameterPrior
+            or type(prior)
+            not in (PopulationTreeParameterPrior, PopulationForestSamplingParameterPrior)
             or prior.population != population
         ):
             raise ValueError("invalid population parameter selection or conflicting lifecycle")

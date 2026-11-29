@@ -139,7 +139,44 @@ including their one-row minimum and small-bootstrap warnings.
 The focused oracle matrix covers both backends, regression and five declared
 classes (including missing classes), all three population modes, one-row support,
 integer subsampling and bootstrap disabled. Public archive/resume cases cover all
-three modes; the standalone mixed recipe also round-trips. Population-specific
-sampled hyperpriors and shared tables across distinct fitted graph nodes are still
-separate work. The independent `ForestSamplingParameterPrior` is not silently
-accepted as a population hyperprior.
+three modes; the standalone mixed recipe also round-trips. Shared tables across distinct fitted graph nodes remain separate work. Population
+hyperpriors use the explicit type below; the independent
+`ForestSamplingParameterPrior` is not accepted as a population hyperprior.
+
+
+## Sampled controls for actual populations
+
+`priors.PopulationForestSamplingParameterPrior` has version
+`population-forest-parameter-prior-r0-v1`, a `PopulationForestSamplingPlan` base,
+and an explicit population mode. It uses `sample_population_tree_plan` and
+`sample_parameterized_population_graph`. The existing `sampled-population-fitted`
+construction exposes it through request JSON, CLI generation and retained archives.
+It offers the same seven size laws and categorical bootstrap choices documented
+above, combined with the applicable family, depth, estimator, class and tie laws.
+
+Support-only and batch-reference modes bind the base row count to the selected
+episode and reject a `rows` law. Mixed-independent mode permits row-count laws
+down to one. Every integer bootstrap option must fit the smallest admitted table;
+invalid combinations are rejected before sampling, including zero-probability
+categorical entries. To mix bootstrap-off and fractional bootstrap regimes, use
+separate source regimes: independent marginals do not silently become conditional
+laws. Resource admission still budgets the full fitting table and all retained
+raw draws. Parameter and fitting streams roll back together on a later failure.
+
+```bash
+uv run r0 generate --config configs/generation/sampled-population-forest-cpu.json --out /tmp/r0-sampled-population-forest
+```
+
+This four-task support-only example samples RF/ExtraTrees, estimator counts,
+bootstrap fractions and feature choices. Population construction already binds
+parameters and actual fit rows to each task identity; no frozen-fit wrapper is
+needed. Repeating the command resumes the same archive. Reopening verifies raw
+parameter replay, effective row binding, fit-plan equality and backend settings.
+Appending query rows leaves the original support fit and parameter samples
+unchanged. The sample demonstrates the workflow; four tasks do not establish
+population-wide functional diversity or 100M throughput.
+
+Parameter custody and sampled-plan/fit binding compare numeric types exactly.
+Changing an archived integer `1` (one sample or feature) to floating `1.0`
+(the full fraction) is rejected even though ordinary Python equality treats
+those values as equal. This applies to independent and population sampling.
