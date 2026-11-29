@@ -3,13 +3,19 @@
 import fcntl
 import json
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
 from r0.modules.generation.lib.cost_allocation import (
     CostAwareAllocation,
+    GenerationCostEstimate,
+    allocate_cost_aware,
     cost_allocation_from_json,
 )
-from r0.modules.generation.lib.coverage import coverage_shard, run_coverage_shard
+from r0.modules.generation.lib.coverage import (
+    coverage_plan_from_json,
+    coverage_shard,
+    run_coverage_shard,
+)
 from r0.modules.generation.lib.coverage_report import inspect_coverage
 from r0.modules.generation.lib.groups import write_record
 from r0.modules.generation.lib.job import JobResult
@@ -70,3 +76,43 @@ def inspect_cost_allocation(record: CostAwareAllocation, out: Path) -> dict[str,
         "training_consumption": "NOT_MEASURED",
         "adaptive_feedback": "NOT_USED",
     }
+
+
+def write_cost_allocation(config: Path, out: Path) -> CostAwareAllocation:
+    """Create a replayable allocation from a bounded explicit estimate request.
+
+    Repeating an identical request is safe. Refuse to overwrite another receipt,
+    including a change of evidence reference that happens to keep the same quotas.
+    """
+    with config.open("rb") as source:
+        data = source.read(16 * 1024**2 + 1)
+    if len(data) > 16 * 1024**2:
+        raise ValueError("cost allocation request exceeds 16 MiB")
+    value = json.loads(data)
+    if type(value) is not dict:
+        raise ValueError("cost allocation request must be an object")
+    raw = cast(dict[str, Any], value)
+    if set(raw) != {"version", "template", "estimates", "estimate_limit_microseconds"}:
+        raise ValueError("cost allocation request fields differ")
+    if raw["version"] != "cost-aware-request-v1":
+        raise ValueError("unknown cost allocation request version")
+    estimates = raw["estimates"]
+    if type(estimates) is not list or not 1 <= len(cast(list[Any], estimates)) <= 4096:
+        raise ValueError("cost estimates must be a bounded array")
+    try:
+        record = allocate_cost_aware(
+            coverage_plan_from_json(json.dumps(raw["template"])),
+            tuple(GenerationCostEstimate(**item) for item in cast(list[Any], estimates)),
+            estimate_limit_microseconds=raw["estimate_limit_microseconds"],
+        )
+    except TypeError as error:
+        raise ValueError("invalid cost estimate fields") from error
+    out.parent.mkdir(parents=True, exist_ok=True)
+    with out.with_name(out.name + ".lock").open("a+") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        if out.exists():
+            if load_cost_allocation(out).to_json() != record.to_json():
+                raise ValueError("refusing to overwrite a different cost allocation")
+        else:
+            write_record(out, json.loads(record.to_json()))
+    return record

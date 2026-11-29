@@ -22,6 +22,7 @@ from r0.modules.generation.lib.cost_allocation import (
 from r0.modules.generation.lib.cost_runs import inspect_cost_allocation as inspect_cost_allocation
 from r0.modules.generation.lib.cost_runs import load_cost_allocation as load_cost_allocation
 from r0.modules.generation.lib.cost_runs import run_cost_aware_shard as run_cost_aware_shard
+from r0.modules.generation.lib.cost_runs import write_cost_allocation as write_cost_allocation
 from r0.modules.generation.lib.coverage import (
     CoverageAllocation as CoverageAllocation,
 )

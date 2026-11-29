@@ -8,14 +8,18 @@ from typing import TYPE_CHECKING, NoReturn, TextIO, cast
 
 from r0.modules.generation import (
     curriculum_shard,
+    inspect_cost_allocation,
     inspect_curriculum,
     inspect_mixture,
+    load_cost_allocation,
     load_curriculum_plan,
     load_request_document,
     load_sampled_mixture,
+    run_cost_aware_shard,
     run_curriculum_shard,
     run_guarded_document,
     run_mixture_shard,
+    write_cost_allocation,
 )
 from r0.modules.replay import write_oracle_report, write_prior_diagnostics, write_report
 
@@ -74,18 +78,31 @@ def run(argv: list[str], *, stdout: TextIO, stderr: TextIO) -> None:
             "inspect-curriculum",
             "generate-mixture",
             "inspect-mixture",
+            "plan-cost-aware",
+            "generate-cost-aware",
+            "inspect-cost-aware",
         ),
     )
-    parser.add_argument("--shard", type=int, help="one curriculum or sampled-mixture shard index")
+    parser.add_argument(
+        "--shard", type=int, help="one curriculum, mixture, or cost-aware shard index"
+    )
     parser.add_argument("--config", type=Path)
     parser.add_argument("--out", type=Path)
     parser.add_argument(
         "--expected", type=Path, help="independent numeric reference card for oracle"
     )
     args = parser.parse_args(argv)
-    if args.command not in ("generate-curriculum", "generate-mixture") and args.shard is not None:
-        parser.error("--shard requires generate-curriculum or generate-mixture")
-    if args.command in ("generate-curriculum", "generate-mixture") and args.shard is None:
+    if (
+        args.command not in ("generate-curriculum", "generate-mixture", "generate-cost-aware")
+        and args.shard is not None
+    ):
+        parser.error(
+            "--shard requires generate-curriculum, generate-mixture, or generate-cost-aware"
+        )
+    if (
+        args.command in ("generate-curriculum", "generate-mixture", "generate-cost-aware")
+        and args.shard is None
+    ):
         parser.error(f"{args.command} requires --shard")
     if args.command in (
         "replay",
@@ -96,6 +113,9 @@ def run(argv: list[str], *, stdout: TextIO, stderr: TextIO) -> None:
         "inspect-curriculum",
         "generate-mixture",
         "inspect-mixture",
+        "plan-cost-aware",
+        "generate-cost-aware",
+        "inspect-cost-aware",
     ):
         if args.version or args.hello:
             parser.error(f"{args.command} cannot be combined with --version or --hello")
@@ -104,6 +124,26 @@ def run(argv: list[str], *, stdout: TextIO, stderr: TextIO) -> None:
         if args.command != "oracle" and args.expected is not None:
             parser.error("--expected requires oracle")
         try:
+            if args.command == "plan-cost-aware":
+                allocation = write_cost_allocation(args.config, args.out)
+                if not args.quiet:
+                    print(
+                        json.dumps(
+                            {
+                                "cost_allocation_id": allocation.identity,
+                                "estimated_microseconds": allocation.estimated_microseconds,
+                                "actual_compute": "NOT_MEASURED",
+                            },
+                            sort_keys=True,
+                        ),
+                        file=stdout,
+                    )
+                return
+            if args.command == "inspect-cost-aware":
+                cost_report = inspect_cost_allocation(load_cost_allocation(args.config), args.out)
+                if not args.quiet:
+                    print(json.dumps(cost_report, sort_keys=True), file=stdout)
+                return
             if args.command == "inspect-mixture":
                 mixture_report = inspect_mixture(load_sampled_mixture(args.config), args.out)
                 if not args.quiet:
@@ -114,7 +154,12 @@ def run(argv: list[str], *, stdout: TextIO, stderr: TextIO) -> None:
                 if not args.quiet:
                     print(json.dumps(curriculum_report, sort_keys=True), file=stdout)
                 return
-            if args.command in ("generate", "generate-curriculum", "generate-mixture"):
+            if args.command in (
+                "generate",
+                "generate-curriculum",
+                "generate-mixture",
+                "generate-cost-aware",
+            ):
                 if args.command == "generate-curriculum":
                     assert args.shard is not None
                     curriculum = load_curriculum_plan(args.config)
@@ -126,6 +171,14 @@ def run(argv: list[str], *, stdout: TextIO, stderr: TextIO) -> None:
                             curriculum_shard=args.shard,
                             phase=selected.phase_key,
                             stratum=selected.stratum,
+                        )
+                elif args.command == "generate-cost-aware":
+                    assert args.shard is not None
+                    cost_policy = load_cost_allocation(args.config)
+                    result = run_cost_aware_shard(cost_policy, args.shard, args.out)
+                    if result.summary is not None:
+                        result.summary.update(
+                            cost_allocation_id=cost_policy.identity, cost_shard=args.shard
                         )
                 elif args.command == "generate-mixture":
                     assert args.shard is not None
