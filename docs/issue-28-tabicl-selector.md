@@ -10,7 +10,7 @@ The source pool has 18 simple types: tanh, leaky ReLU, ELU, identity, SELU, SiLU
 ReLU, softplus, ReLU6, hard tanh, positive-at-zero sign, Gaussian bump,
 exponential, square root of absolute value, unit-interval indicator, sine,
 square and absolute value. Ten equally weighted slots select a Fourier function.
-With `diverse=True`, half the probability chooses one shared type and half chooses
+Under the default r0 uniform-catalog law, `diverse=True` means half the probability chooses one shared type and half chooses
 types independently for each layer. Sharing a type never shares its sampled
 Fourier coefficients or random scale/shift parameters.
 
@@ -31,7 +31,8 @@ again, Fourier. The inner statistics are fitted on the transformed independent
 calibration values. The epsilon is retained at both stages; the second stage
 cannot be silently canceled algebraically.
 
-This implements the selection and composition laws in the
+This implements a uniform selection adaptation over the catalog and numerical
+composition in the
 [pinned source](https://github.com/soda-inria/tabicl/blob/9530bd65a7b806f6ad4f9f4335af745577e9d3cc/src/tabicl/prior/_activations.py#L211-L258).
 It uses explicit independent float64 calibration and a caller-owned NumPy RNG,
 not source first-batch fitting or upstream mixed Torch/NumPy bit identity. Type
@@ -71,3 +72,28 @@ retain the source architecture sampler or enforce a batch/support lifecycle.
 The full constructor still needs source root and architecture sampling, causal
 readout selection, calibration lifecycle custody, and the outer mixture. This
 compiler alone does not close the TabICL source profile or its 70/30 mixture.
+
+
+## Pinned weighted factory option
+
+`tabicl_activation_choice.sample_tabicl_activation_choice` returns a frozen
+`TabICLActivationChoice`. The first logit is 1; remaining logits are independent
+uniform draws on [-5, 6]. Softmax uses float32, then probabilities are promoted
+and normalized for NumPy sampling. Pass this record as `choice=` to the selector
+or sequential compiler. Its catalog switches must match the caller's switches.
+
+Each layer independently draws a weighted catalog slot under these retained
+probabilities. Diverse slots draw a uniform terminal activation from the base
+catalog. The source's self-referencing diverse catalog can recurse; this helper
+uses its equivalent terminal distribution, so it does not reproduce upstream
+random draw counts. Numerical parameters remain independently sampled per layer.
+`diverse=False` removes diverse factory slots; with a weighted choice record it
+does not force all layers to share one type. Omitting `choice` preserves the
+older uniform-catalog shared-versus-independent law and its exact replay.
+
+The pinned [hyperparameter sampler](https://github.com/soda-inria/tabicl/blob/9530bd65a7b806f6ad4f9f4335af745577e9d3cc/src/tabicl/prior/_hp_sampling.py#L188-L205)
+retains the probability vector in a factory. The [dataset call chain](https://github.com/soda-inria/tabicl/blob/9530bd65a7b806f6ad4f9f4335af745577e9d3cc/src/tabicl/prior/_dataset.py#L504-L741)
+assigns its group/subgroup lifetime. The new numerical primitive leaves that
+lifetime to its caller; the full generator still needs group/subgroup records.
+Pipelines retain realized numerical stages, not this separate choice record.
+This option is a source-law component, not complete source-prior acceptance.

@@ -23,6 +23,10 @@ from r0.modules.priors.lib.network_innovation_compile import compile_network_inn
 from r0.modules.priors.lib.network_innovation_plan import NetworkInnovationPlan
 from r0.modules.priors.lib.network_recipe import NetworkRecipe
 from r0.modules.priors.lib.raw_draw_capture import raw_transactions
+from r0.modules.priors.lib.tabicl_activation_choice import (
+    TabICLActivationChoice,
+    choose_tabicl_layer_types,
+)
 from r0.modules.priors.lib.tabicl_selector import select_tabicl_layer_types
 from r0.modules.priors.lib.tabicl_selector_layer import realize_tabicl_layer
 
@@ -40,6 +44,7 @@ def compile_tabicl_calibrated_network(
     diverse: bool = True,
     individual: bool = False,
     profile: str = "pinned-code",
+    choice: TabICLActivationChoice | None = None,
 ) -> FunctionalCausalRecipe:
     """Fit later-block pipelines on one propagated, keyed calibration population.
 
@@ -69,6 +74,12 @@ def compile_tabicl_calibrated_network(
         raise ValueError("invalid sequential TabICL calibration controls")
     if any(e.activation != CausalActivation() for b in source.function.blocks for e in b.experts):
         raise ValueError("sequential TabICL compiler requires unactivated affine blocks")
+    if choice is not None and (
+        type(choice) is not TabICLActivationChoice
+        or choice.random_functions != random_functions
+        or choice.diverse != diverse
+    ):
+        raise ValueError("TabICL activation choice differs from compiler catalog")
     original, outputs = compile_network_innovations(source, plan)
     # The innovation compiler has checked sequential single-expert geometry and
     # first-affine/noise placement. Insert explicit identity/pipeline nodes before
@@ -108,9 +119,11 @@ def compile_tabicl_calibrated_network(
             select_tabicl_layer_types(
                 len(widths), rng=active, random_functions=random_functions, diverse=diverse
             )
-            if widths
+            if widths and choice is None
             else ()
         )
+        if choice is not None:
+            types = choose_tabicl_layer_types(choice, len(widths), rng=active)
         for index, kind in zip(activation_ids, types, strict=True):
             prefix = FunctionalPrefix(tuple(nodes[: index + 1]), calibration_rows, limits)
             population = evaluate_functional_prefix(

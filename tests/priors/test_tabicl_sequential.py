@@ -149,3 +149,31 @@ def test_rejects_preexisting_nonlinear_blocks():
             rng=rng,
         )
     assert before == rng.bit_generator.state
+
+
+def test_weighted_factory_is_used_without_legacy_type_draws():
+    from r0.modules.priors.lib.tabicl_activation_choice import (
+        choose_tabicl_layer_types,
+        sample_tabicl_activation_choice,
+    )
+
+    choice = sample_tabicl_activation_choice(np.random.default_rng(28), random_functions=False)
+    expected = choose_tabicl_layer_types(choice, 2, rng=np.random.default_rng(7))
+    rng = np.random.default_rng(7)
+    graph = compile_graph(rng, choice=choice, random_functions=False, scale=False)
+    actual = tuple(n.pipeline.stages[-1].kind for n in graph.nodes if n.pipeline)
+    assert actual == expected
+    oracle = np.random.default_rng(7)
+    choose_tabicl_layer_types(choice, 2, rng=oracle)
+    assert rng.bit_generator.state == oracle.bit_generator.state
+
+
+def test_weighted_compiler_rejects_mismatched_catalog():
+    from r0.modules.priors.lib.tabicl_activation_choice import sample_tabicl_activation_choice
+
+    choice = sample_tabicl_activation_choice(np.random.default_rng(28), diverse=False)
+    rng = np.random.default_rng(7)
+    before = copy.deepcopy(rng.bit_generator.state)
+    with pytest.raises(ValueError, match="catalog"):
+        compile_graph(rng, choice=choice)
+    assert rng.bit_generator.state == before
