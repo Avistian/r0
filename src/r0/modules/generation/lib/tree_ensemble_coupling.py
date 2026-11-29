@@ -14,7 +14,7 @@ class TreeEnsembleCoupling:
 
     def __post_init__(self) -> None:
         if (
-            self.version != "r0-common-stream-v1"
+            self.version not in ("r0-common-stream-v1", "r0-structure-stream-v2")
             or type(self.probability) not in (int, float)
             or not math.isfinite(self.probability)
             or not 0 <= self.probability <= 1

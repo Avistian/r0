@@ -1,7 +1,7 @@
 """Bounded JSON receipt reopening for sampled tree extensions."""
 
 from dataclasses import fields
-from typing import Any
+from typing import Any, cast
 
 from r0.modules.priors.lib.causal_limits import CausalLimits
 from r0.modules.priors.lib.fitted_tree_decoding import fitted_object
@@ -11,7 +11,11 @@ from r0.modules.priors.lib.generator_snapshot import GeneratorSnapshot
 from r0.modules.priors.lib.linear import LinearRecipe
 from r0.modules.priors.lib.network_recipe import NetworkRecipe
 from r0.modules.priors.lib.observation_envelope_admission import observation_metadata_cost
-from r0.modules.priors.lib.tree_extension_sampling import SampledTreeExtension, TreeExtensionRequest
+from r0.modules.priors.lib.tree_extension_sampling import (
+    SampledSplitStreamTreeExtension,
+    SampledTreeExtension,
+    TreeExtensionRequest,
+)
 
 _DEFAULT = CausalLimits()
 
@@ -24,7 +28,13 @@ def sampled_tree_extension_from_dict(
     from r0.modules.priors.lib.generate import recipe_from_dict
 
     observation_metadata_cost(data, limits)
-    raw = fitted_object(data, SampledTreeExtension)
+    cls = (
+        SampledSplitStreamTreeExtension
+        if isinstance(data, dict)
+        and cast(dict[str, Any], data).get("version") == "r0-split-stream-tree-extension-v2"
+        else SampledTreeExtension
+    )
+    raw = fitted_object(data, cls)
     declared = CausalLimits(**fitted_object(raw["limits"], CausalLimits))
     if any(getattr(declared, f.name) > getattr(limits, f.name) for f in fields(limits)):
         raise ValueError("tree receipt declared limits exceed caller limits")
@@ -32,7 +42,13 @@ def sampled_tree_extension_from_dict(
     recipe = recipe_from_dict(raw["recipe"], limits=declared)
     if not isinstance(recipe, (FunctionalCausalRecipe, NetworkRecipe)):
         raise ValueError("tree extension receipt requires a compatible compiled recipe")
-    result = SampledTreeExtension(
+    extra = {}
+    if cls is SampledSplitStreamTreeExtension:
+        extra = {
+            key: GeneratorSnapshot(**fitted_object(raw[key], GeneratorSnapshot))
+            for key in ("leaf_initial", "leaf_final")
+        }
+    result = cls(
         request,
         recipe,
         raw["family"],
@@ -40,7 +56,8 @@ def sampled_tree_extension_from_dict(
         GeneratorSnapshot(**fitted_object(raw["initial"], GeneratorSnapshot)),
         GeneratorSnapshot(**fitted_object(raw["final"], GeneratorSnapshot)),
         declared,
-        raw["version"],
+        version=raw["version"],
+        **extra,
     )
     result.validate_replay()
     return result

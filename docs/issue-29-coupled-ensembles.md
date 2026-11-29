@@ -36,4 +36,44 @@ are unchanged, and exercise saved archive loading and zero-generation resume.
 RED/GREEN and CLI evidence is ignored under
 `docs/evidence/issue-29-coupled-ensembles/`.
 
-This adds one correlated ensemble family. Distinct probability leaves now also support [grouped latent-logit correlation](issue-29-probability-forests.md), alongside standalone probability pooling and vote policies. Structure-only coupling, shared bootstrap/fitting populations and the complete source-specific forest audit remain open in #29. These requirements are not replaced by common-stream coupling.
+This adds one correlated ensemble family. Distinct probability leaves now also support [grouped latent-logit correlation](issue-29-probability-forests.md), alongside standalone probability pooling and vote policies. Structure-only stream coupling is described below; shared bootstrap/fitting populations and the complete source-specific forest audit remain open in #29. These requirements are not replaced by common-stream coupling.
+
+## Share routing while sampling independent leaf models
+
+Use `TreeEnsembleCoupling(probability=1, version="r0-structure-stream-v2")`
+to couple the routing construction stream only. The selected common/independent
+flags use the same separate selection law described above. Every member receives
+an independent leaf stream keyed by construction seed, source seed, task ID and
+member index, regardless of its flag. Size, template selection and weight streams
+remain separate. Omitting this version retains the existing v1 stream order and
+receipt shape.
+
+The routing stream chooses family, depth, pruning, split features/projections,
+category subsets, thresholds and soft temperatures. The leaf stream chooses
+constant/linear/tanh/sine models, coefficients and biases. All eight supported
+hard, soft, categorical and mixed families, including their pruned variants, use
+this split. Identical member templates selected for common routing have identical
+routing and independently drawn leaf models. Different templates can consume the
+common stream differently; this does not force heterogeneous trees to have the
+same topology or set an output Pearson correlation. At probability zero routing
+streams are independent, but the explicit two-stream mode still differs from
+legacy single-stream draws.
+
+The public `priors.sample_tree_extension(request, rng=..., leaf_rng=...)` exposes
+the same separation directly. Supply distinct generators. Both advance only on
+successful construction; late compilation failures roll both back. The v2 sampled
+receipt retains initial/final snapshots for each stream, and JSON reopening
+reconstructs the full recipe and both final states. The ordinary single-stream
+call still returns its original v1 receipt. Extra snapshot storage is admitted
+before either generator is consumed. Ensemble receipts use construction version
+v4 and retain the selected flags and each member's two-stream receipt.
+
+Run the bounded example and repeat it to resume:
+
+```bash
+uv run r0 generate --config configs/generation/structure-coupled-tree-ensemble-cpu.json --out /tmp/r0-structure-coupled
+```
+
+This supplies structure-only stream coupling; it does not supply shared fitted
+training/bootstrap populations, arbitrary cross-template topology matching or
+measured downstream gains. Those remaining requirements stay in #29.

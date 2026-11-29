@@ -93,6 +93,11 @@ def construct_tree_ensemble(
         sample_tree_extension(
             request,
             limits=limits,
+            leaf_rng=np.random.default_rng(
+                np.random.SeedSequence([0x4C454146, construction.seed, seed, task_id, index])
+            )
+            if coupling is not None and coupling.version == "r0-structure-stream-v2"
+            else None,
             rng=np.random.Generator(
                 np.random.PCG64(
                     np.random.SeedSequence(
@@ -123,6 +128,10 @@ def construct_tree_ensemble(
         receipt["prior"] = asdict(prior)
         receipt["selected_templates"] = list(selection or ())
     if coupling is not None:
-        receipt["version"] = "r0-tree-ensemble-construction-v3"
+        receipt["version"] = (
+            "r0-tree-ensemble-construction-v4"
+            if coupling.version == "r0-structure-stream-v2"
+            else "r0-tree-ensemble-construction-v3"
+        )
         receipt["coupling"] = {"plan": asdict(coupling), "shared": shared}
     return recipe, json.loads(json.dumps(receipt, allow_nan=False))

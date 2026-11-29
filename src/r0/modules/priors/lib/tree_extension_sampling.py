@@ -1,7 +1,7 @@
 """Replayable bounded r0 portfolio of hard/soft oblique trees with model leaves."""
 
 import math
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 import numpy as np
 
@@ -152,7 +152,12 @@ class SampledTreeExtension:
 
     def __post_init__(self) -> None:
         if (
-            self.version != "r0-sampled-tree-extension-v1"
+            self.version
+            != (
+                "r0-split-stream-tree-extension-v2"
+                if type(self) is SampledSplitStreamTreeExtension
+                else "r0-sampled-tree-extension-v1"
+            )
             or type(self.request) is not TreeExtensionRequest
             or type(self.recipe) not in (FunctionalCausalRecipe, NetworkRecipe)
             or type(self.depth) is not int
@@ -177,18 +182,62 @@ class SampledTreeExtension:
             raise ValueError("sampled tree extension differs from retained construction replay")
 
 
+@dataclass(frozen=True, slots=True, kw_only=True)
+class SampledSplitStreamTreeExtension(SampledTreeExtension):
+    """Routing and leaf models retain independent, transactionally advanced streams."""
+
+    leaf_initial: GeneratorSnapshot
+    leaf_final: GeneratorSnapshot
+    version: str = "r0-split-stream-tree-extension-v2"
+
+    def __post_init__(self) -> None:
+        SampledTreeExtension.__post_init__(self)
+        if (
+            type(self.leaf_initial) is not GeneratorSnapshot
+            or type(self.leaf_final) is not GeneratorSnapshot
+        ):
+            raise ValueError("split-stream tree requires leaf RNG snapshots")
+        _admit_split_stream(self.request, self.limits)
+        self.leaf_initial.validate_metadata()
+        self.leaf_final.validate_metadata()
+
+    def validate_replay(self) -> None:
+        expected = sample_tree_extension(
+            self.request,
+            rng=self.initial.restore(),
+            leaf_rng=self.leaf_initial.restore(),
+            limits=self.limits,
+        )
+        if self != expected:
+            raise ValueError("split-stream tree differs from retained construction replay")
+
+
+def _admit_split_stream(request: TreeExtensionRequest, limits: CausalLimits) -> None:
+    # Two additional bounded RNG snapshots accompany the leaf stream.
+    if limits.working_bytes <= 2**21:
+        raise ValueError("split-stream tree snapshot workspace exceeds limits")
+    request.admit(replace(limits, working_bytes=limits.working_bytes - 2**21))
+
+
 def sample_tree_extension(
     request: TreeExtensionRequest,
     *,
     rng: np.random.Generator,
     limits: CausalLimits = _DEFAULT,
+    leaf_rng: np.random.Generator | None = None,
 ) -> SampledTreeExtension:
     if type(request) is not TreeExtensionRequest:
         raise ValueError("tree extension requires frozen request")
     request.admit(limits)
-    with raw_transactions({"construction": rng}, None) as (streams, _):
+    inputs = {"construction": rng}
+    if leaf_rng is not None:
+        _admit_split_stream(request, limits)
+        inputs["leaves"] = leaf_rng
+    with raw_transactions(inputs, None) as (streams, _):
         active = streams["construction"]
         initial = snapshot_generator(active)
+        leaf_active = streams.get("leaves", active)
+        leaf_initial = snapshot_generator(leaf_active)
         family = request.families[int(active.integers(len(request.families)))]
         depth = int(active.integers(request.min_depth, request.max_depth + 1))
         children, levels, sides = extension_topology(
@@ -249,9 +298,9 @@ def sample_tree_extension(
             )
         models: list[NetworkAffine] = []
         for _ in range(leaves):
-            kind = request.leaf_families[int(active.integers(len(request.leaf_families)))]
-            matrix = active.normal(0, request.coefficient_scale, (outputs, width))
-            bias = active.normal(0, request.coefficient_scale, outputs)
+            kind = request.leaf_families[int(leaf_active.integers(len(request.leaf_families)))]
+            matrix = leaf_active.normal(0, request.coefficient_scale, (outputs, width))
+            bias = leaf_active.normal(0, request.coefficient_scale, outputs)
             if kind == "constant":
                 matrix[:] = 0
             models.append(
@@ -342,6 +391,18 @@ def sample_tree_extension(
                     root=request.root,
                     limits=limits,
                 )
+        if leaf_rng is not None:
+            return SampledSplitStreamTreeExtension(
+                request,
+                recipe,
+                family,
+                depth,
+                initial,
+                snapshot_generator(active),
+                limits,
+                leaf_initial=leaf_initial,
+                leaf_final=snapshot_generator(leaf_active),
+            )
         return SampledTreeExtension(
             request, recipe, family, depth, initial, snapshot_generator(active), limits
         )
