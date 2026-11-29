@@ -1,0 +1,30 @@
+{
+  "recipe": {
+    "rows": 16,
+    "features": 1,
+    "signal_features": 1,
+    "active_features": 1,
+    "context_rows": 8,
+    "split": 0,
+    "noise_ratio": 0.0,
+    "task_type": "regression",
+    "classes": 0,
+    "separation": 1.0,
+    "class_offsets": [],
+    "version": "linear-v1"
+  },
+  "seed": 33,
+  "count": 2,
+  "max_seconds": 180,
+  "max_bytes": 32000000,
+  "start": 4,
+  "group_size": 1,
+  "device": "cpu",
+  "sampling": null,
+  "causal_limits": null,
+  "construction": {
+    "controls_json": "{\"request\": {\"activation_options\": {\"diverse\": true, \"individual\": false, \"profile\": \"pinned-code\", \"random_functions\": true, \"scale\": true}, \"addressing\": {\"engine\": \"PCG64\", \"group_size\": 3, \"logical_batch_size\": 7, \"seed\": 0, \"subgroup_size\": 2, \"version\": \"tabicl-logical-addressing-r0-v1\"}, \"is_causal\": true, \"limits\": {\"node_channels\": 1024, \"nodes\": 1024, \"parameters\": 1000000, \"total_channels\": 8192, \"working_bytes\": 268435456}, \"max_classes\": 10, \"mechanism_policy\": \"tree\", \"raw_limits\": {\"draws\": 100000, \"numbers\": 1000000, \"state_bytes\": 1048576, \"working_bytes\": 268435456}, \"shape_options\": {\"log_n_features\": false, \"log_seq_len\": false, \"max_features\": 6, \"max_seq_len\": 32, \"max_train_size\": 0.75, \"min_features\": 2, \"min_seq_len\": 16, \"min_train_size\": 0.25, \"raw_limits\": {\"draws\": 100000, \"numbers\": 1000000, \"state_bytes\": 1048576, \"working_bytes\": 268435456}, \"replay_small\": false, \"seq_len_per_gp\": true, \"seq_lens_multiple_of\": 1, \"version\": \"tabicl-9530bd6-shape-options-v1\"}, \"version\": \"tabicl-source-request-r0-v1\"}, \"task\": {\"active_features\": 1, \"class_offsets\": [], \"classes\": 0, \"context_rows\": 8, \"features\": 1, \"noise_ratio\": 0.0, \"rows\": 16, \"separation\": 1.0, \"signal_features\": 1, \"split\": 0, \"task_type\": \"regression\", \"version\": \"linear-v1\"}, \"topology\": \"tabicl-source\", \"version\": \"tabicl-source-construction-r0-v1\"}",
+    "seed": 0
+  },
+  "observation": null
+}

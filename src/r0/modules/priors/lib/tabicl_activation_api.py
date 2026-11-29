@@ -4,6 +4,10 @@ from r0.modules.priors.lib.tabicl_activation_choice import (
     TabICLActivationChoice,
     sample_tabicl_activation_choice,
 )
+from r0.modules.priors.lib.tabicl_addressed_source import (
+    TabICLAddressedSource,
+    sample_tabicl_addressed_source,
+)
 from r0.modules.priors.lib.tabicl_addressing import TabICLAddressing, TabICLTaskAddress
 from r0.modules.priors.lib.tabicl_causal_mlp import TabICLCausalMLP, sample_tabicl_causal_mlp
 from r0.modules.priors.lib.tabicl_causal_output import tabicl_causal_mlp_from_dict
@@ -56,6 +60,7 @@ from r0.modules.priors.lib.tabicl_shape_options import TabICLShapeOptions
 from r0.modules.priors.lib.tabicl_shape_records import TabICLShapeRecord
 from r0.modules.priors.lib.tabicl_shape_sampling import sample_tabicl_shape
 from r0.modules.priors.lib.tabicl_sine import sample_tabicl_sine
+from r0.modules.priors.lib.tabicl_source_request import TabICLSourceRequest
 from r0.modules.priors.lib.tabicl_subgroup_tree import (
     TabICLSubgroupTree,
     sample_tabicl_subgroup_tree,
@@ -63,6 +68,9 @@ from r0.modules.priors.lib.tabicl_subgroup_tree import (
 from r0.modules.priors.lib.tabicl_subgroup_tree_output import tabicl_subgroup_tree_from_dict
 
 __all__ = [
+    "TabICLSourceRequest",
+    "TabICLAddressedSource",
+    "sample_tabicl_addressed_source",
     "TabICLShapeOptions",
     "TabICLShapeRecord",
     "sample_tabicl_shape",

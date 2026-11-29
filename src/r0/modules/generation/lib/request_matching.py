@@ -101,6 +101,10 @@ def _source_matches(record: dict[str, Any], request: RunRequest, task_id: int) -
                 limits=request.causal_limits or CausalLimits(),
             ):
                 return False
+        if controls.get("topology") == "tabicl-source":
+            from r0.modules.generation.lib.tabicl_source_construction import source_record_matches
+
+            return source_record_matches(record, request, task_id)
         if controls.get("topology") == "tabicl-fixed-scm":
             from r0.modules.generation.lib.tabicl_scm_construction import fixed_scm_record_matches
 

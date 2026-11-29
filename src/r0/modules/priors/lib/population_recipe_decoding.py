@@ -7,6 +7,12 @@ from r0.modules.priors.lib.causal_limits import CausalLimits
 
 def population_recipe_from_dict(fields: dict[str, Any], *, limits: CausalLimits):
     version = fields.get("version", "linear-v1")
+    if version == "tabicl-addressed-source-r0-v1":
+        from r0.modules.priors.lib.tabicl_addressed_source_output import (
+            tabicl_addressed_source_from_dict,
+        )
+
+        return tabicl_addressed_source_from_dict(fields, limits=limits)
     if version == "tabicl-causal-mlp-v1":
         from r0.modules.priors.lib.tabicl_causal_output import tabicl_causal_mlp_from_dict
 
