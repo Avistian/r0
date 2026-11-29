@@ -127,6 +127,12 @@ from r0.modules.generation.lib.mixture_sampling import (
     sampled_mixture_from_json as sampled_mixture_from_json,
 )
 from r0.modules.generation.lib.near_duplicates import near_duplicate_report as near_duplicate_report
+from r0.modules.generation.lib.observation_sampling import (
+    observation_request_from_sample as observation_request_from_sample,
+)
+from r0.modules.generation.lib.observation_sampling import (
+    sample_observation_request as sample_observation_request,
+)
 from r0.modules.generation.lib.requests import RecipeSampling as RecipeSampling
 from r0.modules.generation.lib.requests import RunRequest as RunRequest
 from r0.modules.generation.lib.requests import request_from_dict as request_from_dict
@@ -139,3 +145,22 @@ from r0.modules.generation.lib.tree_ensemble_coupling import (
     TreeEnsembleCoupling as TreeEnsembleCoupling,
 )
 from r0.modules.generation.lib.tree_ensemble_prior import TreeEnsemblePrior as TreeEnsemblePrior
+from r0.modules.priors.lib.observation_hyperprior import (
+    ObservationHyperprior as ObservationHyperprior,
+)
+from r0.modules.priors.lib.observation_hyperprior import (
+    ObservationParameterPrior as ObservationParameterPrior,
+)
+from r0.modules.priors.lib.observation_hyperprior import ObservationRegime as ObservationRegime
+from r0.modules.priors.lib.observation_hyperprior import (
+    SampledObservationRegime as SampledObservationRegime,
+)
+from r0.modules.priors.lib.observation_hyperprior import (
+    observation_hyperprior_from_dict as observation_hyperprior_from_dict,
+)
+from r0.modules.priors.lib.observation_hyperprior import (
+    sample_observation_regime as sample_observation_regime,
+)
+from r0.modules.priors.lib.observation_hyperprior import (
+    sampled_observation_from_json as sampled_observation_from_json,
+)
