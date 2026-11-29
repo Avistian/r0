@@ -91,3 +91,8 @@ complete graph records and five final RNG snapshots match their pre-extraction
 identities for retained regression/multiclass examples. Evidence remains ignored
 under `docs/evidence/issue-28-tabicl-population-tree/` and the preceding sampled
 population packet. Latest full-suite acceptance remains pending.
+
+For many fresh source tasks, the [task-addressed construction path](issue-28-tabicl-construction.md)
+now supplies automatic per-task architecture/parameter/fit streams, ordinary CLI
+save/resume and fresh coverage admission. The frozen helper example above keeps
+its original single-fitting-identity contract.

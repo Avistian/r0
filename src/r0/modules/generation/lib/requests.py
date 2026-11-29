@@ -222,6 +222,9 @@ class RunRequest:
         from r0.modules.generation.lib.categorical_source import validate_categorical_request
 
         validate_categorical_request(self)
+        from r0.modules.generation.lib.tabicl_construction import validate_tabicl_request
+
+        validate_tabicl_request(self)
 
 
 def selected_recipe(request: RunRequest, task_id: int) -> Recipe:

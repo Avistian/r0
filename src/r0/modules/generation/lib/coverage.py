@@ -43,6 +43,11 @@ def fresh_source_request(request: RunRequest) -> bool:
     if request.sampling is not None:
         return True
     if request.construction is not None:
+        if (
+            json.loads(request.construction.controls_json).get("topology")
+            == "tabicl-population-tree"
+        ):
+            return True
         if json.loads(request.construction.controls_json).get("topology") == "categorical-source":
             from r0.modules.generation.lib.categorical_source import categorical_controls
 

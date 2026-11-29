@@ -24,7 +24,7 @@ def _tuples(value: Any) -> Any:
 def construct_graph(
     controls: dict[str, Any], *, seed: int, limits: priors.CausalLimits
 ) -> priors.Recipe:
-    """Sample bounded construction; its archive retains actual four-stream states."""
+    """Construct a bounded recipe with retained streams."""
     if type(seed) is not int or not 0 <= seed < 2**63:
         raise ValueError("construction seed must be an integer in [0, 2**63)")
     fields = _tuples(controls)
@@ -237,7 +237,7 @@ class GraphConstruction:
             raise ValueError("construction controls must be an object")
 
     def task_record(self) -> dict[str, Any]:
-        """Return preconstruction row geometry; sampled native target type is not yet known."""
+        """Return preconstruction task controls."""
         controls = json.loads(self.controls_json)
         if controls.get("topology") == "categorical-source":
             return controls["task"]
@@ -334,6 +334,10 @@ class GraphConstruction:
         self, limits: priors.CausalLimits, *, episode_seed: int = 0, task_id: int = 0
     ) -> priors.Recipe:
         fields = json.loads(self.controls_json)
+        if fields.get("topology") == "tabicl-population-tree":
+            from r0.modules.generation.lib.tabicl_construction import construct_tabicl
+
+            return construct_tabicl(self, limits, seed=episode_seed, task_id=task_id)
         if fields.get("topology") == "class-frequency":
             from r0.modules.generation.lib.class_frequency_construction import (
                 construct_class_frequency,

@@ -121,3 +121,8 @@ provides lazy task-addressed choices, grouped archives, selected-component
 custody and retry/resume without redrawing the family. Paper-specific component
 profiles and source mixture fixtures remain pending; matching weights alone is
 not their completion criterion.
+
+The [fresh TabICL-shaped population-tree constructor](issue-28-tabicl-construction.md)
+now supplies source-family generation, CLI/coverage/categorical mixture use and
+no-refit source binding. This advances I1 composition; its MLP branch and complete
+70/30 source fixture remain pending.

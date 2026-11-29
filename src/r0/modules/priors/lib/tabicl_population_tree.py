@@ -45,10 +45,58 @@ def sample_tabicl_population_tree_graph(
     mode requires a different query identity. Actual parents replace independent
     Gaussian fitting inputs. Architecture is retained as realized graph geometry.
     """
+    if any(type(v) is not int or not 0 <= v < 2**63 for v in (seed, task_id)):
+        raise ValueError("invalid TabICL fitting identity")
+    with raw_transactions(
+        dict(
+            architecture=architecture_rng,
+            parameters=parameter_rng,
+            targets=target_rng,
+            backend=backend_rng,
+        ),
+        None,
+    ) as (streams, _):
+        base, priors = tabicl_population_blueprint(
+            task,
+            architecture_rng=streams["architecture"],
+            population=population,
+            fit_rows=fit_rows,
+            noise_std=noise_std,
+            pre_sample_noise_std=pre_sample_noise_std,
+            root=root,
+            limits=limits,
+            raw_limits=raw_limits,
+        )
+        return sample_parameterized_xgboost_population_graph(
+            base,
+            priors,
+            population=population,
+            seed=seed,
+            task_id=task_id,
+            parameter_rng=streams["parameters"],
+            target_rng=streams["targets"],
+            backend_rng=streams["backend"],
+            limits=limits,
+            raw_limits=raw_limits,
+        )
+
+
+def tabicl_population_blueprint(
+    task: LinearRecipe,
+    *,
+    architecture_rng: np.random.Generator,
+    population: str,
+    fit_rows: int | None,
+    noise_std: float,
+    pre_sample_noise_std: bool,
+    root: TabICLRoot | None,
+    limits: CausalLimits,
+    raw_limits: RawDrawLimits,
+):
+    """Sample architecture and declare node priors without fitting a backend."""
     validate_tabicl_tree_controls(task, noise_std, pre_sample_noise_std, root, limits)
     if (
         population not in ("support-only", "batch-refit-reference", "independent-ancestors")
-        or any(type(v) is not int or not 0 <= v < 2**63 for v in (seed, task_id))
         or type(raw_limits) is not RawDrawLimits
         or fit_rows is not None
         and type(fit_rows) is not int
@@ -70,48 +118,28 @@ def sample_tabicl_population_tree_graph(
         raise ValueError("TabICL fit rows differ from the selected population")
     outputs = task.classes if task.task_type == "multiclass" else 1
     PopulationXGBoostPlan(input_width=task.features, output_width=outputs, rows=actual_rows)
-    with raw_transactions(
-        dict(
-            architecture=architecture_rng,
-            parameters=parameter_rng,
-            targets=target_rng,
-            backend=backend_rng,
-        ),
-        None,
-    ) as (streams, _):
-        base = sample_tabicl_tree_architecture(
-            task,
-            active=streams["architecture"],
-            fit_rows=actual_rows,
-            noise_std=noise_std,
-            pre_sample_noise_std=pre_sample_noise_std,
-            root=root,
-            limits=limits,
-        )
-        priors = tuple(
-            (
-                index,
-                XGBoostParameterPrior(
-                    PopulationXGBoostPlan(
-                        input_width=node.function.input_width,
-                        output_width=node.function.output_width,
-                        rows=actual_rows,
-                    ),
-                    raw_limits=raw_limits,
-                    version="population-xgboost-parameter-prior-v1",
+    base = sample_tabicl_tree_architecture(
+        task,
+        active=architecture_rng,
+        fit_rows=actual_rows,
+        noise_std=noise_std,
+        pre_sample_noise_std=pre_sample_noise_std,
+        root=root,
+        limits=limits,
+    )
+    priors = tuple(
+        (
+            index,
+            XGBoostParameterPrior(
+                PopulationXGBoostPlan(
+                    input_width=node.function.input_width,
+                    output_width=node.function.output_width,
+                    rows=actual_rows,
                 ),
-            )
-            for index, node in enumerate(base.nodes[1:], 1)
+                raw_limits=raw_limits,
+                version="population-xgboost-parameter-prior-v1",
+            ),
         )
-        return sample_parameterized_xgboost_population_graph(
-            base,
-            priors,
-            population=population,
-            seed=seed,
-            task_id=task_id,
-            parameter_rng=streams["parameters"],
-            target_rng=streams["targets"],
-            backend_rng=streams["backend"],
-            limits=limits,
-            raw_limits=raw_limits,
-        )
+        for index, node in enumerate(base.nodes[1:], 1)
+    )
+    return base, priors
