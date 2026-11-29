@@ -309,3 +309,10 @@ verification and broader scientific/diversity qualification remain pending.
 The opt-in [V4 campaign](issue-30-direct-forest-campaign.md) adds 24 standalone
 direct-forest cells, for 196 total, retaining every V3 cell. Its source rules,
 row-owned versus frozen lifecycles, shapes and limits are documented separately.
+
+## V11 fresh source expansion
+
+The opt-in [V11 campaign](generation-campaign-v11.md) retains V10 and adds
+180 explicit I1 retry/I2 graph-proposal strata, for 1,612 total. It supports
+the same offline writer and online coverage stream. See its guide for class-count
+semantics, quotas, resource limits and remaining coverage qualifications.

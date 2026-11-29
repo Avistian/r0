@@ -2,7 +2,7 @@
 
 Open [generation-source-streams.ipynb](../notebooks/generation-source-streams.ipynb)
 for small CPU examples of both workflows, pinned to source revision
-`73dc0d0f236c0b1184a7d0d18f203f1abea37028`. It uses the same dynamic source
+`79715ee3503f664bebf9f1a9532270306fe05b09`. It uses the same dynamic source
 request for offline generation and online iteration. The mixed example covers
 causal MLP and tree mechanisms with retained whole-table retries; it is not the
 complete paper-method portfolio or a production coverage preset.
@@ -68,3 +68,5 @@ Measure representative throughput and memory before scaling; the notebook's
 Local cell execution checks generation, saved replay, iterator checkpoints and
 restart semantics. Hosted setup, Drive durability, a real Colab runtime reset,
 GPU training and 100M throughput remain **NOT_RUN** or **NOT_MEASURED**.
+
+For broad mixed online generation, use [the coverage notebook](../notebooks/generation-online-coverage.ipynb) and [its guide](generation-online-colab.md).

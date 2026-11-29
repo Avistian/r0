@@ -1,6 +1,7 @@
 # Generator completion audit: issues 28–30
 
-Audit baseline: `dd1a930a695f4b1383a3b49ba4192f99b43b20cb`, 2026-11-29.
+Original audit baseline: `dd1a930a695f4b1383a3b49ba4192f99b43b20cb`, 2026-11-29.
+Current source reconciliation: `79715ee3503f664bebf9f1a9532270306fe05b09`.
 **Full completion is not established.** This is a requirement reconciliation and
 implementation queue, not a percentage or a replacement specification.
 
@@ -12,6 +13,100 @@ in issues [28](https://github.com/Avistian/r0/issues/28),
 belongs to #126. Generator algorithms, headless numerical examples, and save/replay
 remain here. Temporal behavior remains #39; actual external training consumption
 and downstream benefit retain #33/#36 dependencies. No full or paid run is implied.
+
+## Current generator checkpoint
+
+The tables below retain the original audit and its history. The following
+checkpoint supersedes their stale statements about missing TabICL MLP/mixed
+generation, retries and online delivery; it does not close the remaining rows.
+
+- **I1 source composition:** dynamic causal MLP, noncausal MLP, tree and
+  subgroup-owned mixed policies have public generation, CLI, saved decoding and
+  inspection paths. Shape, class-count and shared group/subgroup laws are bound
+  to logical dataset identities. See [dynamic source generation](research/issue-28-tabicl-dynamic-source.md).
+  The old statement that the MLP branch and a 70/30 source fixture are absent is
+  obsolete. Full historical checkpoint reproduction remains unproven.
+- **Invalid candidates and retries:** constant-feature removal, class-split
+  repair, up to 100 whole-table attempts, optional predictive filters and
+  explicit exhaustion are integrated. Failed attempts retain their constructions
+  and decisions; replay does not refit trees. A saved mixed pilot included one
+  accepted dataset requiring three attempts. See [retry qualifications](research/issue-28-tabicl-retries.md).
+  This does not establish that filtering improves downstream performance.
+- **Acceptance denominators:** coverage reports separate committed artifacts,
+  source-accepted candidates, exhausted candidates and recipes without a source
+  acceptance contract. Accepted tag marginals and accepted-target remaining
+  counts do not treat retained rejected artifacts as useful training datasets.
+  Unassessed recipes are not automatically accepted.
+- **Online delivery:** `OnlineDatasetStream` supplies the same generation
+  requests without writing all tables to disk. Prefetch is bounded, rank
+  partitions are deterministic, and progress advances only on acknowledgement.
+  Sixteen focused checks cover saved-output equivalence, restart, partitioning,
+  rejection handling and lazy 100M-ID planning. See [online generation](generation-online.md).
+  The working-tree `OnlineCoverageStream` adapter now interleaves exact authored
+  quotas, with bounded prefetch and resumable rank partitions. Twelve focused
+  tests cover that adapter; a separate I2 integration check verifies offline
+  equivalence and replay after changing worker count. See
+  [online coverage](generation-online-coverage.md). The broad Colab notebook now uses this adapter; final-head acceptance
+  remains pending.
+- **Colab delivery:** the [source-stream notebook](../notebooks/generation-source-streams.ipynb)
+  supplements the broad campaign and policy notebooks. It now pins `79715ee` and its
+  offline and online data cells passed locally, including zero-new-work archive
+  resume and replay of an unacknowledged streamed dataset. Hosted setup, Drive
+  durability, a real runtime reset and GPU training remain unverified.
+- **Full checks:** `25a155a` passed 7,561 tests with one skip and 57 warnings.
+  Later full checks are running or queued; this is not final-head acceptance.
+- **Measured adaptive signals (working tree):** a bounded local pilot now retains
+  end-to-end timing, context-only probe diagnostics, acceptance denominators and
+  a replayable adaptive-v2 update. Seventeen focused checks pass, including real
+  saved pilots, exhausted candidates, failed attempts, query-label invariance
+  and an independent arithmetic oracle. Costs include startup and archive I/O;
+  difficulty/complementarity remain synthetic proxies. See
+  [adaptive signal qualifications](generation-adaptive-signals.md).
+- **Fresh campaign expansion (working tree):** opt-in V11 adds 180 I1/I2 strata
+  for 1,612 total. Prior V10 requests remain equal; the allocation still sums to
+  100M with every authored minimum met. Actual I1-tree/I2-linear generation,
+  matching and traces pass, alongside existing campaign checks. This is not
+  runtime evidence for every added cell. See [V11 coverage](generation-campaign-v11.md).
+
+The working-tree I2 graph-proposal envelope now integrates sampled node counts
+and optional inclusive-ancestor-overlap rejection before fitting with the public
+API, CLI, saved decoding and inspection. A two-table CLI run completed and
+resumed with zero new generation; both saved tables replayed with zero signal
+and target error while fresh materialization was disabled. Four runner tests
+pass, including online coverage and unacknowledged recovery. See
+[I2 generation](generation-i2-proposals.md) for scope and limitations.
+Existing Cauchy topology, structural motifs and graph rewrites must not be
+relisted as missing primitives. The paper-source graph labels are distinct from
+G03 in this audit table, which concerns observation composition. Complete
+GraphSCM reproduction and parent/pipeline-wrapper integration are not established
+by this implementation. Direct I2 CLI exhaustion now retains atomic checksummed
+proposal sidecars; resume and inspection validate them before accepting a failure
+as accounted for. Nested selection-wrapper failure retention remains outside that
+contract.
+
+The final integration batch also delivers:
+
+- Ordered typed observation stages, with zero or one mask, through public APIs,
+  CLI, offline resume and both online streams. Existing observation bytes remain
+  unchanged. See [ordered observations](issue-30-ordered-observations.md).
+- Shared synthetic fitting populations across compatible sibling DT/ET/RF/GBDT
+  and XGBoost mechanisms, including outer resampling policies, saved replay and
+  CLI. See [shared populations](issue-29-shared-fit-populations.md).
+- K-means and farthest-point observation selection with explicit r0 settings
+  and independent synthetic calibration. Native categorical-code distances are
+  rejected rather than interpreted as ordinal. These selectors have public CLI
+  examples but are not automatically allocated in V11. See
+  [diversity selection](issue-30-diversity-observation-selection.md).
+
+Other open work remains: the full observation/composition compatibility matrix,
+qualification of remaining dependent-prior requirements, representative joint
+diversity and resource measurements, and reconciliation of the atomic requirement
+ledger. The implemented shared-population and measured adaptive APIs do not prove
+every meaningful interaction or downstream benefit. The 100M target is not
+qualified by a small pilot or
+by merely constructing a stream with 100M identities. Unknown paper mixture
+weights remain unknown; operational allocation weights are not a substitute for
+undisclosed source laws.
 
 ## What the audit corrected
 
