@@ -1,9 +1,9 @@
 # Issue 28 integration status
 
-Latest completed full check: `e9c41bdbe48009b9c21dfe9e9fe405d081cb9a02`,
-**6,396 passed, 1 skipped, 1 warning**, `make check` exit 0, 9,104.21
-pytest seconds. The local receipt and terminal log were rechecked on 2026-11-29.
-This is historical source evidence, not acceptance of the current branch.
+Latest completed full check: `1f87cb4ce62120038ddd1d86f7983b5d73b22af1`,
+**6,611 passed, 1 skipped, 2 warnings**, `make check` exit 0, 7,796.41
+pytest seconds. This verifies that checkpoint, not the current branch.
+`e9c41bd` previously passed 6,396 tests (9,104.21 pytest seconds).
 Earlier passes: `33938e1` passed 6,308 tests in 8,857.61 pytest seconds;
 `504f0a1` passed 6,093 tests in 6,461.53 pytest seconds.
 
@@ -12,7 +12,7 @@ assertions were repaired by `7fa254c`; the hosted floating-point row-reference
 assertion was revised in `e9c41bd` with exact draw/full-batch checks and a bounded
 row-arithmetic tolerance. The original failures remain retained. Hosted `46195047214` passed at `7cb6a73`; PR #125 now checks `c2d704f`.
 The newer `55dfbde` full check failed Markdown example formatting;
-The corrected `1f87cb4` local full check is running.
+The corrected `1f87cb4` check passed; newer immutable checks are running.
 **Issue #28 remains incomplete; current-head full verification is pending.**
 
 Recent generator delivery now includes:

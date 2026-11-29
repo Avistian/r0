@@ -28,6 +28,7 @@ def generator_campaign(
     V5 adds 48 actual-row typed first/warm-up cells; V6 adds 128 frequency cells. Quotas
     are r0 choices, not paper mixture weights or a downstream-quality claim.
     V7 adds 56 Xavier cells: seven architectures, two laws and four task shapes.
+    V8 adds 276 Gamma-count/converter/prototype cells.
     See docs/generator-campaign-preset.md for omissions and pilot requirements.
     """
     if version not in (
@@ -38,6 +39,7 @@ def generator_campaign(
         "generator-campaign-candidate-v5",
         "generator-campaign-candidate-v6",
         "generator-campaign-candidate-v7",
+        "generator-campaign-candidate-v8",
     ):
         raise ValueError("unsupported generator campaign version")
     if causal_limits is not None and type(causal_limits) is not p.CausalLimits:
@@ -90,6 +92,7 @@ def generator_campaign(
         "generator-campaign-candidate-v5",
         "generator-campaign-candidate-v6",
         "generator-campaign-candidate-v7",
+        "generator-campaign-candidate-v8",
     ):
         from r0.modules.generation.lib.campaign_tabforest import tabforest_campaign_strata
 
@@ -107,6 +110,7 @@ def generator_campaign(
         "generator-campaign-candidate-v5",
         "generator-campaign-candidate-v6",
         "generator-campaign-candidate-v7",
+        "generator-campaign-candidate-v8",
     ):
         from r0.modules.generation.lib.campaign_mitra import mitra_campaign_strata
 
@@ -120,6 +124,7 @@ def generator_campaign(
         "generator-campaign-candidate-v5",
         "generator-campaign-candidate-v6",
         "generator-campaign-candidate-v7",
+        "generator-campaign-candidate-v8",
     ):
         from r0.modules.generation.lib.campaign_direct_forest import direct_forest_campaign_strata
 
@@ -132,6 +137,7 @@ def generator_campaign(
         "generator-campaign-candidate-v5",
         "generator-campaign-candidate-v6",
         "generator-campaign-candidate-v7",
+        "generator-campaign-candidate-v8",
     ):
         from r0.modules.generation.lib.campaign_batch import batch_campaign_strata
 
@@ -140,7 +146,11 @@ def generator_campaign(
                 seed=seed, minimum=minimum_per_stratum, limits=causal_limits, version=version
             )
         )
-    if version in ("generator-campaign-candidate-v6", "generator-campaign-candidate-v7"):
+    if version in (
+        "generator-campaign-candidate-v6",
+        "generator-campaign-candidate-v7",
+        "generator-campaign-candidate-v8",
+    ):
         from r0.modules.generation.lib.campaign_frequency import frequency_campaign_strata
 
         strata.extend(
@@ -148,11 +158,19 @@ def generator_campaign(
                 seed=seed, minimum=minimum_per_stratum, limits=causal_limits, version=version
             )
         )
-    if version == "generator-campaign-candidate-v7":
+    if version in ("generator-campaign-candidate-v7", "generator-campaign-candidate-v8"):
         from r0.modules.generation.lib.campaign_xavier import xavier_campaign_strata
 
         strata.extend(
             xavier_campaign_strata(
+                seed=seed, minimum=minimum_per_stratum, limits=causal_limits, version=version
+            )
+        )
+    if version == "generator-campaign-candidate-v8":
+        from r0.modules.generation.lib.campaign_gamma import gamma_campaign_strata
+
+        strata.extend(
+            gamma_campaign_strata(
                 seed=seed, minimum=minimum_per_stratum, limits=causal_limits, version=version
             )
         )

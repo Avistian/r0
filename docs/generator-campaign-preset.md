@@ -3,6 +3,8 @@
 The optional [V7 extension](issue-30-xavier-campaign.md) adds 56 explicit Xavier
 architecture/law/shape cells to V6, for 428 cells. The default API version below
 remains V1 for compatibility; select newer versions explicitly.
+[V8](issue-30-gamma-campaign.md) additionally allocates 276 Gamma-count and
+prototype cells, for 704 total cells.
 
 `generation.generator_campaign()` creates a reproducible **plan**, with a default
 100M proposed source-task IDs, 128-task shards and a minimum of 1,000 proposals
