@@ -29,6 +29,15 @@ def construct_graph(
         raise ValueError("construction seed must be an integer in [0, 2**63)")
     fields = _tuples(controls)
     topology = fields.pop("topology")
+    if topology == "edge-innovations":
+        if set(fields) != {"source", "prior"}:
+            raise ValueError("edge construction requires source and prior")
+        source = priors.recipe_from_dict(fields["source"], limits=limits)
+        if type(source) is not priors.FunctionalCausalRecipe:
+            raise ValueError("edge construction requires authored functional source")
+        return priors.sample_edge_innovations(
+            source, priors.EdgeInnovationPrior(**fields["prior"]), rng=np.random.default_rng(seed)
+        )
     if topology == "gamma-converted":
         if set(fields) != {"request"}:
             raise ValueError("Gamma converted construction requires its complete request")
@@ -230,6 +239,8 @@ class GraphConstruction:
     def task_record(self) -> dict[str, Any]:
         """Return preconstruction row geometry; sampled native target type is not yet known."""
         controls = json.loads(self.controls_json)
+        if controls.get("topology") == "edge-innovations":
+            return controls["source"]["task"]
         if controls.get("topology") == "gamma-converted":
             raw = controls["request"]
             request = priors.gamma_converted_request_from_dict(

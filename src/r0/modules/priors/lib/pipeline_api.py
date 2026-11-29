@@ -105,6 +105,18 @@ from r0.modules.priors.lib.converter_intervention import (
 from r0.modules.priors.lib.converter_intervention import (
     ConverterSoftIntervention as ConverterSoftIntervention,
 )
+from r0.modules.priors.lib.edge_innovation_sampling import (
+    EdgeInnovationPrior as EdgeInnovationPrior,
+)
+from r0.modules.priors.lib.edge_innovation_sampling import (
+    SampledEdgeInnovations as SampledEdgeInnovations,
+)
+from r0.modules.priors.lib.edge_innovation_sampling import (
+    sample_edge_innovations as sample_edge_innovations,
+)
+from r0.modules.priors.lib.edge_innovation_sampling import (
+    sampled_edge_innovations_from_dict as sampled_edge_innovations_from_dict,
+)
 from r0.modules.priors.lib.geometry_pipeline_request import (
     GeometryPipelineRequest as GeometryPipelineRequest,
 )
@@ -163,6 +175,10 @@ from r0.modules.priors.lib.warmup_batch_task import (
 )
 
 __all__ = [
+    "EdgeInnovationPrior",
+    "SampledEdgeInnovations",
+    "sample_edge_innovations",
+    "sampled_edge_innovations_from_dict",
     "PrototypeConverterPrior",
     "PrototypeCategoricalConverter",
     "ClassFrequencyRecipe",

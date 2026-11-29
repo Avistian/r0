@@ -13,6 +13,7 @@ from r0.modules.priors.lib.direct_forest_recipe import (
 from r0.modules.priors.lib.dual_targets import (
     DualTargetRecipe,
 )
+from r0.modules.priors.lib.edge_innovation_sampling import SampledEdgeInnovations
 from r0.modules.priors.lib.functional_causal import FunctionalCausalRecipe
 from r0.modules.priors.lib.gamma_converted import GammaConvertedGraph
 from r0.modules.priors.lib.gp_column_output import GPColumnRecipe
@@ -56,7 +57,8 @@ from r0.modules.priors.lib.typed_policy_records import SampledTypedInterventionP
 from r0.modules.priors.lib.typed_topology_graph import TypedTopologyGraph
 
 type Recipe = (
-    GammaConvertedGraph
+    SampledEdgeInnovations
+    | GammaConvertedGraph
     | PopulationRecipe
     | DirectForestRecipe
     | RealizedDirectForestRecipe

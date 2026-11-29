@@ -17,6 +17,7 @@ _QUALIFIED = frozenset(
         "network",
         "network-hyperprior",
         "gamma-converted",
+        "edge-innovations",
     }
 )
 

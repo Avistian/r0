@@ -1,0 +1,69 @@
+# Gaussian innovations before parent reduction
+
+The [TabPFN-v2 Methods](https://www.nature.com/articles/s41586-024-08328-6.pdf)
+describe Gaussian noise at each computational edge (`P2.edge.07`). Adding noise
+after a nonlinear multi-parent reduction does not implement that placement.
+`sample_edge_innovations` retains independent Gaussian innovations after each
+parent transform and before reduction. It compiles each transformed edge into an
+explicit latent structural node, with a separate node for the logical reducer.
+
+All seven existing reducers work: sum, mean, product, maximum, log-sum-exp,
+weighted mean and a frozen neural reducer. An optional joint-parent member is
+retained first, with no additional edge noise assigned to that joint mapping.
+The original logical node's own noise and pipeline remain after reduction.
+These reducer/joint choices are explicit r0 composition options, not a claim
+that the paper used every combination.
+
+The source must be an authored `FunctionalCausalRecipe` with version one.
+A single-parent function needs no composition wrapper. A multi-parent node
+must provide explicit parent-aligned transforms: an undivided joint function
+cannot be silently reinterpreted as separate edge mappings. Original logical
+readouts are remapped to the expanded graph. Expanded node indices and RNG
+streams define a new construction; zero edge scales do not promise identical
+rows to the original graph at the same seed. Latent edge nodes remain available
+for inspection through the returned runtime graph.
+
+## Scale law and persistence
+
+`EdgeInnovationPrior` supports constant, uniform and log-uniform standard
+deviations, shared across the graph, per receiving node, per edge, or per output
+channel. These scale laws, ranges and sharing choices are declared r0
+reconstructions. Constant laws require equal endpoints and consume no scale
+draw. Uniform and log-uniform laws retain raw unit-uniform draws even for equal
+endpoints. Gaussian episode innovations use the runtime's separate node streams.
+
+The record retains the source graph, scale prior and realized values, raw scale
+draws, before/after RNG snapshots, expanded runtime, and logical/edge index maps.
+Decoding checks expansion geometry before restoring RNG state, then repeats the
+complete scale construction. Public sampling commits its RNG only after final
+record admission; failures after real draws roll back. Node count and identity
+geometry are bounded before constructing identity matrices; final graph and
+aggregate record limits are checked independently. These are conservative
+admission checks, not measured process-RSS limits.
+
+Task generation, archive decoding, exact replay, selected-row traces and episode
+resplits retain the envelope. Traces validate a per-task construction receipt
+against its source identity and actual initial RNG snapshot before inspecting
+rows. The ordinary generation CLI can sample fresh scales for every task:
+
+```sh
+r0 generate --config configs/generation/edge-innovations-cpu.json --out edge-datasets
+```
+
+Repeat the command to resume. The example deliberately fixes its small source
+graph while varying edge scales; it is not a broad training mixture. The local
+pilot generated two tasks, then resumed with zero new tasks. Archive hashes and
+all generated tensors/split indices remained identical, and both task traces
+replayed. The two scale-construction snapshots differ.
+
+## Verification status
+
+Independent equation checks cover seven reducers with and without joint members.
+Scale-law oracles cover five engines, three laws and four scopes; a separate
+vector graph distinguishes sharing across nodes, edges and output channels.
+Tests also cover post-draw rollback, invalid scales, node caps, recipe tampering,
+archive replay, traces and resplits. Logs and pilot archives are ignored under
+`docs/evidence/issue-28-edge-innovations/`. Full-suite acceptance remains pending.
+Typed converted/native envelopes and arbitrary fitted-graph source envelopes
+are not accepted by this constructor; this does not assert every composition
+required by the broader issue has been completed.

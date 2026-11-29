@@ -4,6 +4,7 @@ from collections.abc import Sequence
 from typing import Any
 
 from r0.modules.priors.lib.causal_limits import CausalLimits
+from r0.modules.priors.lib.edge_innovation_output import edge_innovation_trace
 from r0.modules.priors.lib.gamma_converted_output import gamma_converted_trace
 from r0.modules.priors.lib.training_task import TrainingTask
 from r0.modules.priors.lib.typed_topology_output import typed_topology_trace
@@ -22,12 +23,15 @@ def construction_envelope_trace(
         "sampled-typed-topology-r0-v1",
         "sampled-typed-parent-topology-r0-v1",
         "sampled-gamma-converted-r0-v1",
+        "sampled-edge-innovations-r0-v1",
     ):
         return None
     if component is not None:
         raise ValueError("construction envelope has no composite children")
     trace = (
-        gamma_converted_trace
+        edge_innovation_trace
+        if version == "sampled-edge-innovations-r0-v1"
+        else gamma_converted_trace
         if version == "sampled-gamma-converted-r0-v1"
         else typed_topology_trace
     )

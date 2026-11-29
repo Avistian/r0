@@ -18,6 +18,9 @@ retaining explicit rounding and rejection caps.
 `P2.edge.03` and `P2.edge.05` have [independent centers and downstream embeddings](issue-28-independent-prototypes.md),
 with explicit reconstructed vector distributions and bounded replay checks; full-suite acceptance is pending.
 
+`P2.edge.07` has [Gaussian innovations before parent reduction](issue-28-edge-innovations.md),
+with explicit r0 scale laws and graph-expansion custody; broader typed compositions remain qualified.
+
 `SCOPED` means that the named component exists with bounded independent checks;
 it does not establish its entire paper's sampling law, every composition, hosted
 execution, resource envelope or predictive quality. `PARTIAL` identifies an
