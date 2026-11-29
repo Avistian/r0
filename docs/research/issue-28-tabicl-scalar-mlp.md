@@ -22,13 +22,15 @@ transactional together. `tabicl_scalar_mlp_from_dict` validates complete replay
 and rejects a population whose settings disagree with its subgroup. Retained
 metadata and graph costs are checked together against caller limits.
 
-The `.population` can be emitted with `generate_task`; its `.scores` are scalar
-values before classification conversion. This carrier requires regression
+The outer construction can be emitted with `generate_task`; its `.scores` are
+scalar values before classification conversion. JSON and ZIP archives retain
+the full subgroup and sampled innovation records. Inspection validates the
+outer identity, metadata and tensors before tracing the canonical population. This carrier requires regression
 controls and zero adapter noise. This does **not** yet implement TabICL's
-Reg2Cls conversion, causal geometry/readouts, a complete outer archive dispatch,
-per-task group addressing, or the full MLP/tree mixture. Passing only the inner
-population to `generate_task` retains that population, not the enclosing
-subgroup record: save the outer construction separately until dispatch lands.
+Reg2Cls conversion, causal geometry/readouts, per-task group addressing, or the
+full MLP/tree mixture. Pass the outer construction to `generate_task` to retain
+its group/subgroup provenance; passing `.population` intentionally emits only
+the standalone population record.
 
 ## Finite first-table standardization
 
@@ -41,7 +43,8 @@ a population second-moment certificate. Independent calibration still enforces
 its existing moment guard. Finite-value and resource checks remain in place.
 
 Tests cover sampled source geometry, scalar output, retained law agreement,
-JSON reconstruction, wrong-branch rejection, seven-stream rollback on a late
+JSON/ZIP reconstruction, source inspection, provenance/tensor mutation rejection,
+wrong-branch rejection, seven-stream rollback on a late
 failure, and the distinction between finite-table and independent normalization.
 Full-check acceptance of the latest source remains pending. CUDA and hosted
 Colab have not been run.

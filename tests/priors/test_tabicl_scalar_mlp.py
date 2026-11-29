@@ -2,12 +2,14 @@
 
 import json
 from dataclasses import asdict, replace
+from pathlib import Path
 from typing import Any
 
 import numpy as np
 import pytest
 import torch
 
+from r0.modules import generation as g
 from r0.modules import priors as p
 from r0.modules.priors.lib.generator_snapshot import snapshot_generator
 from r0.modules.priors.lib.tabicl_scalar_mlp import sample_tabicl_scalar_mlp
@@ -119,3 +121,43 @@ def test_first_table_standardization_preserves_uncertified_population_moments():
         independent = calibrate_standardization(rows, calibration_id="independent", profile=profile)
         with pytest.raises(MomentCertificationError, match="finite input second moments"):
             _activation(channels, independent)
+
+
+def test_outer_archive_preserves_subgroup_and_innovation_provenance(tmp_path: Path):
+    recipe = sample_tabicl_scalar_mlp(controls(), task(), seed=33, task_id=42, **streams())
+    restored = p.recipe_from_dict(json.loads(json.dumps(asdict(recipe))))
+    assert restored == recipe
+    output = p.generate_task(restored, seed=33, task_id=42)
+    record = json.loads(output.recipe_json)
+    assert record["recipe"] == json.loads(json.dumps(asdict(recipe)))
+    inner = p.generate_task(recipe.population, seed=33, task_id=42)
+    assert output.source_task_id != inner.source_task_id
+    assert torch.equal(output.scores, inner.scores)
+    path = tmp_path / "scalar.zip"
+    g.save_group(path, [(42, output)], max_bytes=32 * 1024**2)
+    saved = next(g.load_group(path))
+    assert saved.recipe_json == output.recipe_json
+    trace = p.explain_generation(saved, [15, 0, 15])
+    assert trace["signal_max_error"] < 1e-12
+    assert trace["target_max_error"] < 1e-12
+    assert trace["episode_id"] == saved.episode_id
+    with pytest.raises(ValueError, match="tensors"):
+        p.explain_generation(replace(saved, scores=saved.scores + 0.1), [0])
+    with pytest.raises(ValueError, match="identity"):
+        p.generate_task(recipe, seed=33, task_id=43)
+
+
+def test_outer_provenance_tampering_rejected():
+    recipe = sample_tabicl_scalar_mlp(controls(), task(), seed=33, task_id=42, **streams())
+    output = p.generate_task(recipe, seed=33, task_id=42)
+    damaged = json.loads(output.mechanism_json)
+    damaged["subgroup_id"] += 1
+    with pytest.raises(ValueError, match="metadata"):
+        p.explain_generation(replace(output, mechanism_json=json.dumps(damaged)), [0])
+    changed_group = replace(recipe.subgroup.group, group_id=123)
+    changed = replace(recipe, subgroup=replace(recipe.subgroup, group=changed_group))
+    other = p.generate_task(changed, seed=33, task_id=42)
+    assert torch.equal(other.scores, output.scores)
+    assert other.source_task_id != output.source_task_id
+    with pytest.raises(ValueError, match="identity"):
+        p.explain_generation(replace(output, source_task_id=other.source_task_id), [0])

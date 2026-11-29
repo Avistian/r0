@@ -17,6 +17,12 @@ def source_inspection(
     component: int | None,
     limits: CausalLimits | None,
 ) -> dict[str, Any] | None:
+    if raw.get("version") == "tabicl-subgroup-scalar-mlp-v1":
+        from r0.modules.priors.lib.tabicl_scalar_inspection import tabicl_scalar_steps
+
+        if component is not None:
+            raise ValueError("TabICL scalar MLP has no composite children")
+        return tabicl_scalar_steps(task, indices, add, limits=limits)
     if raw.get("version") == "tabicl-population-network-v1":
         from r0.modules.priors.lib.tabicl_population_inspection import tabicl_population_steps
 

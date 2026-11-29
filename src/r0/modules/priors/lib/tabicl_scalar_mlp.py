@@ -86,7 +86,18 @@ class TabICLScalarMLP:
     innovations: SampledNetworkInnovations
     version: str = "tabicl-subgroup-scalar-mlp-v1"
 
+    @property
+    def task(self):
+        return self.population.task
+
+    @property
+    def limits(self):
+        return self.population.limits
+
     def __post_init__(self) -> None:
+        self.validate_custody()
+
+    def validate_custody(self) -> None:
         if (
             self.version != "tabicl-subgroup-scalar-mlp-v1"
             or type(self.population) is not TabICLPopulationNetwork
