@@ -113,6 +113,16 @@ class TrainingTask:
         ):
             validate_missing_observation(self)
 
+        if (
+            self.observation_truth is None
+            and '"probability-forest-request-r0-v1"' in self.recipe_json
+        ):
+            from r0.modules.priors.lib.probability_forest_output import (
+                validate_probability_forest_task,
+            )
+
+            validate_probability_forest_task(self)
+
     def episode(self) -> Episode:
         """Materialize the existing immutable contract only when requested."""
         inputs = np.asarray(self.inputs.detach().cpu().numpy(), dtype=np.float64)

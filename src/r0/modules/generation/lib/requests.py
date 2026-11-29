@@ -69,6 +69,12 @@ class RunRequest:
         from r0.modules.generation.lib.class_frequency_transport import validate_frequency_run
 
         validate_frequency_run(self)
+        from r0.modules.priors.lib.probability_forest_recipe import ProbabilityForestRecipe
+
+        if isinstance(self.recipe, ProbabilityForestRecipe):
+            if self.device != "cpu":
+                raise ValueError("probability forest runs require CPU")
+            self.recipe.admit(self.causal_limits)
         if self.observation is not None and (
             type(self.observation)
             not in (ObservationRequest, SampledObservationRequest, SimulatorObservationRequest)

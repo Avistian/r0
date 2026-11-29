@@ -19,6 +19,14 @@ def construction_envelope_trace(
     component: int | None,
     column_start: int,
 ) -> dict[str, Any] | None:
+    if version == "probability-forest-request-r0-v1":
+        from r0.modules.priors.lib.probability_forest_inspection import probability_forest_trace
+
+        if component is not None:
+            raise ValueError("probability forest has no composite child")
+        return probability_forest_trace(
+            task, indices, limits=limits or CausalLimits(), column_start=column_start
+        )
     if version not in (
         "sampled-typed-topology-r0-v1",
         "sampled-typed-parent-topology-r0-v1",

@@ -31,6 +31,15 @@ def _fresh(request: RunRequest) -> bool:
         # This request fits a new independent tree for each source task identity.
         # A frozen RealizedTabForestRecipe is intentionally not admitted here.
         return True
+    from r0.modules.priors.lib.probability_forest_recipe import ProbabilityForestRecipe
+
+    if isinstance(request.recipe, ProbabilityForestRecipe):
+        prior = request.recipe.leaves
+        return (
+            prior.family == "dirichlet"
+            or (prior.family == "logistic-normal" and prior.scale > 0)
+            or (prior.family == "one-hot" and sum(v > 0 for v in prior.parameters) > 1)
+        )
     if request.sampling is not None:
         return True
     if request.construction is not None:

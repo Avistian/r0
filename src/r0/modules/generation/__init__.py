@@ -179,6 +179,13 @@ from r0.modules.priors.lib.observation_hyperprior import (
 from r0.modules.priors.lib.observation_hyperprior import (
     sampled_observation_from_json as sampled_observation_from_json,
 )
+from r0.modules.priors.lib.probability_forest import ProbabilityLeafPrior as ProbabilityLeafPrior
+from r0.modules.priors.lib.probability_forest import (
+    pool_leaf_probabilities as pool_leaf_probabilities,
+)
+from r0.modules.priors.lib.probability_forest_recipe import (
+    ProbabilityForestRecipe as ProbabilityForestRecipe,
+)
 from r0.modules.priors.lib.simulator_driver import (
     SimulatorDriver as SimulatorDriver,
 )

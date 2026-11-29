@@ -36,6 +36,7 @@ from r0.modules.priors.lib.network_observation_recipe import (
 from r0.modules.priors.lib.network_recipe import (
     NetworkRecipe,
 )
+from r0.modules.priors.lib.probability_forest_recipe import ProbabilityForestRecipe
 from r0.modules.priors.lib.prototype_batch_network import (
     PrototypeBatchNetworkRecipe,
     RealizedPrototypeBatchNetworkRecipe,
@@ -57,7 +58,8 @@ from r0.modules.priors.lib.typed_policy_records import SampledTypedInterventionP
 from r0.modules.priors.lib.typed_topology_graph import TypedTopologyGraph
 
 type Recipe = (
-    SampledEdgeInnovations
+    ProbabilityForestRecipe
+    | SampledEdgeInnovations
     | GammaConvertedGraph
     | PopulationRecipe
     | DirectForestRecipe
