@@ -72,7 +72,11 @@ def decode_sampled_innovations(data: Any, source: NetworkRecipe):
         NetworkInnovationRequest,
         SampledNetworkInnovations,
     )
-    from r0.modules.priors.lib.network_scalar_priors import NetworkScalarPrior
+    from r0.modules.priors.lib.network_scalar_priors import (
+        NetworkBetaPrior,
+        NetworkGammaPrior,
+        NetworkScalarPrior,
+    )
     from r0.modules.priors.lib.raw_draw_records import RawDrawLimits
     from r0.modules.priors.lib.sampled_graph_decoding import construction_matches
 
@@ -81,9 +85,15 @@ def decode_sampled_innovations(data: Any, source: NetworkRecipe):
     for name in ("scale", "mean", "importance"):
         if request[name] is None:
             continue
-        prior = record(request[name], NetworkScalarPrior)
+        if type(request[name]) is not dict:
+            raise ValueError("network scalar prior must be a record")
+        cls = {
+            "network-beta-prior-v1": NetworkBetaPrior,
+            "network-gamma-prior-v1": NetworkGammaPrior,
+        }.get(request[name].get("version"), NetworkScalarPrior)
+        prior = record(request[name], cls)
         prior["choices"] = array(prior["choices"])
-        request[name] = NetworkScalarPrior(**prior)
+        request[name] = cls(**prior)
     request["raw_limits"] = RawDrawLimits(**record(request["raw_limits"], RawDrawLimits))
     specification = NetworkInnovationRequest(**request)
     initial = GeneratorSnapshot(**record(fields["initial"], GeneratorSnapshot))
@@ -104,15 +114,25 @@ def network_innovation_plan_from_dict(
 
 def network_innovation_request_from_dict(data: Any, *, limits: CausalLimits = _DEFAULT_LIMITS):
     from r0.modules.priors.lib.network_innovation_sampling_records import NetworkInnovationRequest
-    from r0.modules.priors.lib.network_scalar_priors import NetworkScalarPrior
+    from r0.modules.priors.lib.network_scalar_priors import (
+        NetworkBetaPrior,
+        NetworkGammaPrior,
+        NetworkScalarPrior,
+    )
     from r0.modules.priors.lib.raw_draw_records import RawDrawLimits
 
     admit_function_metadata(data, limits)
     fields = record(data, NetworkInnovationRequest)
     for name in ("scale", "mean", "importance"):
         if fields[name] is not None:
-            prior = record(fields[name], NetworkScalarPrior)
+            if type(fields[name]) is not dict:
+                raise ValueError("network scalar prior must be a record")
+            cls = {
+                "network-beta-prior-v1": NetworkBetaPrior,
+                "network-gamma-prior-v1": NetworkGammaPrior,
+            }.get(fields[name].get("version"), NetworkScalarPrior)
+            prior = record(fields[name], cls)
             prior["choices"] = array(prior["choices"])
-            fields[name] = NetworkScalarPrior(**prior)
+            fields[name] = cls(**prior)
     fields["raw_limits"] = RawDrawLimits(**record(fields["raw_limits"], RawDrawLimits))
     return NetworkInnovationRequest(**fields)
