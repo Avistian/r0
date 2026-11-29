@@ -6,6 +6,12 @@ from r0.modules.priors.lib.representatives import record_fingerprint
 
 
 def observation_identities(record: dict[str, Any]) -> tuple[str, str]:
+    if "sampling" in record:
+        from r0.modules.priors.lib.observation_sampling_custody import unsampled_observation_record
+
+        base_source, base_episode = observation_identities(unsampled_observation_record(record))
+        source = record_fingerprint((base_source, record["sampling"]))
+        return "observed-" + source, "observed-" + record_fingerprint((base_episode, source))
     if "confounding" in record:
         base_source, base_episode = observation_identities(
             {k: v for k, v in record.items() if k != "confounding"}

@@ -11,6 +11,10 @@ from r0.modules.generation.lib.missingness_request import (
     ObservationRequest,
     observation_request_from_dict,
 )
+from r0.modules.generation.lib.observation_sampling import (
+    SampledObservationRequest,
+    sampled_observation_request_from_dict,
+)
 from r0.modules.priors import (
     CalibratedPopulationGraph,
     CalibratedPopulationIntervention,
@@ -53,14 +57,15 @@ class RunRequest:
     sampling: RecipeSampling | None = None
     causal_limits: CausalLimits | None = None
     construction: GraphConstruction | None = None
-    observation: ObservationRequest | None = None
+    observation: ObservationRequest | SampledObservationRequest | None = None
 
     def __post_init__(self) -> None:
         from r0.modules.generation.lib.class_frequency_transport import validate_frequency_run
 
         validate_frequency_run(self)
         if self.observation is not None and (
-            type(self.observation) is not ObservationRequest or self.device != "cpu"
+            type(self.observation) not in (ObservationRequest, SampledObservationRequest)
+            or self.device != "cpu"
         ):
             raise ValueError("observation runs require ObservationRequest and CPU")
         from r0.modules.generation.lib.xgboost_population_transport import (
@@ -294,7 +299,15 @@ def record_matches(record: dict[str, Any], request: RunRequest, task_id: int) ->
 def request_from_dict(data: dict[str, Any]) -> RunRequest:
     fields = dict(data)
     if fields.get("observation") is not None:
-        fields["observation"] = observation_request_from_dict(fields["observation"])
+        raw_observation = fields["observation"]
+        if type(raw_observation) is not dict:
+            raise ValueError("observation request must be an object")
+        raw_observation = cast(dict[str, Any], raw_observation)
+        fields["observation"] = (
+            sampled_observation_request_from_dict(raw_observation)
+            if raw_observation.get("version") == "sampled-observation-request-v1"
+            else observation_request_from_dict(raw_observation)
+        )
     candidate = fields.get("recipe")
     if type(candidate) is dict:
         candidate = cast(dict[str, Any], candidate)

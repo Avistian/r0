@@ -1,4 +1,4 @@
-# Observation hyperprior sampling core
+# Observation hyperprior sampling and resumable runs
 
 This r0 component adds retained observation-regime and scalar-control draws for
 O30-02/03/05. It reuses the existing strict observation operators. It is not a
@@ -68,19 +68,36 @@ most 256 KiB, the complete prior 16 MiB, and a retained sample 32 MiB. The raw l
 has explicit draw/number/workspace limits. These are sampler limits, not a claim
 about runtime memory for applying the selected observation pipeline.
 
-## Current delivery boundary
+## Per-task generation and archive replay
 
-The result can be applied with `ObservationRequest.apply` or supplied as a frozen
-`RunRequest.observation`. Keep the sampling receipt beside the dataset and verify
-it with `observation_request_from_sample`. The compiled observation task retains
-its ordinary transformation/missingness replay contract.
+Set `RunRequest.observation` to `SampledObservationRequest(prior, selection_seed=91)`
+to select a new regime and controls for each source task. Selection uses a separate
+NumPy stream keyed by selection seed, source seed and global task ID. It never
+selects based on query labels. Existing fixed observation requests and their
+archive identities remain unchanged.
 
-**Automatic per-task selection inside `RunRequest`, embedding the hyperprior
-receipt into the dataset archive, request-bound selection validation on resume,
-and a dedicated CLI/config example remain unfinished.** A saved ordinary observed
-task by itself currently proves its realized pipeline, not the separate hyperprior
-draw. Those integration requirements remain part of G01 and are the next step.
-Existing fixed observation requests and their archive identities are unchanged.
+The v11 observation archive embeds the full draw receipt, selection seed and
+underlying observation version. Loading checks draw replay, source identity and
+agreement with applied stage controls; ordinary stage replay checks the resulting
+arrays. Source restoration removes the entire observation layer. Resume compares
+the complete requested prior, including unselected regimes, before skipping saved
+tasks. Coverage-plan JSON supports the same sampled request.
+
+Run the small CPU example through the ordinary CLI:
+
+```bash
+uv run r0 generate --config configs/generation/sampled-observations-cpu.json --out /tmp/r0-sampled-observations
+```
+
+Repeat the command to resume without generating completed tasks. The example
+samples polynomial source mechanisms and four mask regimes, with shared sampled
+missingness/target-noise severity. Eight tasks demonstrate the workflow; they do
+not guarantee all four regimes or establish statistical coverage. Exact regime
+quotas require explicit campaign strata rather than probabilistic selection.
+
+Automatic latent-driver extraction, a complete observation composition campaign,
+and hosted Colab verification remain separate unfinished requirements. This
+integration does not establish whole-generator acceptance.
 
 Focused verification independently reconstructs regime/scalar draws across five
 NumPy engines, both TNLU laws, shared-value and shared-law semantics, exact integer

@@ -128,6 +128,9 @@ from r0.modules.generation.lib.mixture_sampling import (
 )
 from r0.modules.generation.lib.near_duplicates import near_duplicate_report as near_duplicate_report
 from r0.modules.generation.lib.observation_sampling import (
+    SampledObservationRequest as SampledObservationRequest,
+)
+from r0.modules.generation.lib.observation_sampling import (
     observation_request_from_sample as observation_request_from_sample,
 )
 from r0.modules.generation.lib.observation_sampling import (

@@ -18,6 +18,7 @@ from r0.modules.generation.lib.groups import (
     write_record,
 )
 from r0.modules.generation.lib.loading import load_group
+from r0.modules.generation.lib.missingness_request import ObservationRequest
 from r0.modules.generation.lib.parallel import parallel_tasks
 from r0.modules.generation.lib.requests import (
     RunRequest,
@@ -155,7 +156,7 @@ def _run(
         config.pop("construction")
     if request.observation is None:
         config.pop("observation")
-    else:
+    elif isinstance(request.observation, ObservationRequest):
         if request.observation.confounding is None:
             config["observation"].pop("confounding", None)
         if not request.observation.query_shifts:

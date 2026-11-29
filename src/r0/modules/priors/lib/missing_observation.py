@@ -1,4 +1,4 @@
-"""Missingness observation tasks with privileged raw-value and draw custody."""
+"""Missingness tasks with privileged raw-value and draw custody."""
 
 from __future__ import annotations
 
@@ -332,6 +332,9 @@ def validate_missing_observation(task: TrainingTask) -> None:
         or _identities(record) != (task.source_task_id, task.episode_id)
     ):
         raise ValueError("observation metadata or identity differs")
+    from .observation_sampling_custody import validate_observation_sampling
+
+    validate_observation_sampling(task, record, source)
     expected_targets, expected_probabilities = replay_target_observation(task, record, source)
     source_schema = task.feature_schema
     if "encoding" in record:
