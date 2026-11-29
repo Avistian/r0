@@ -113,15 +113,18 @@ def sample_network(
                 layer_index: int = index,
             ) -> NetworkAffine:
                 law = select(name + "-law", request.weight_laws)
+                raw_law = law.removeprefix("xavier-")
                 args = (
                     (("low", -math.sqrt(3)), ("high", math.sqrt(3)))
-                    if law == "uniform"
+                    if raw_law == "uniform"
                     else (("df", 3.0),)
                     if law == "student_t"
                     else ()
                 )
-                matrix = draw(name + "-weights", law, (outs, ins), args)
+                matrix = draw(name + "-weights", raw_law, (outs, ins), args)
                 scale = request.weight_scale / (math.sqrt(ins) if request.fan_in else 1.0)
+                if law.startswith("xavier-"):
+                    scale = request.weight_scale * math.sqrt(2.0 / (ins + outs))
                 mask = np.ones((outs, ins), dtype=bool)
                 if masking and family == "individual-sparse":
                     p = (

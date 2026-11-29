@@ -57,7 +57,16 @@ class NetworkSamplingRequest:
             or type(self.weight_laws) is not tuple
             or not self.weight_laws
             or any(
-                law not in ("normal", "uniform", "student_t", "cauchy") for law in self.weight_laws
+                law
+                not in (
+                    "normal",
+                    "uniform",
+                    "student_t",
+                    "cauchy",
+                    "xavier-normal",
+                    "xavier-uniform",
+                )
+                for law in self.weight_laws
             )
             or self.placement not in ("before", "after")
             or any(
@@ -80,6 +89,10 @@ class NetworkSamplingRequest:
         ):
             raise ValueError(
                 "network request requires explicit valid architecture, laws and limits"
+            )
+        if self.fan_in and any(law.startswith("xavier-") for law in self.weight_laws):
+            raise ValueError(
+                "Xavier laws require fan_in=False; their fan-in/out scaling is intrinsic"
             )
         if self.mask_profile != "generic" and (
             self.families
