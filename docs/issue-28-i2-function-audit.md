@@ -72,3 +72,32 @@ are part of the checked components. Source task mixture weights, every possible
 whole-graph composition and downstream quality are outside this audit's proof.
 Raw output is gitignored under `docs/evidence/issue-28-i2-function-matrix-audit/`.
 The remaining I2 categories and full #28–30 scope remain open.
+
+## Extended numerical verification
+
+At baseline `d02b3df`, with the additional checks in this increment, all **118
+focused tests passed** across the eight plan/realization test files above
+(excluding `test_frozen_functions.py`). Raw output is gitignored under
+`docs/evidence/issue-28-i2-function-audit/focused.log`. The earlier audit and its
+retained evidence remain valid historical records, not newly counted work.
+
+The quadratic oracle now isolates the pair interaction using a four-point finite
+difference, checks widths 3/19/20/21/37, and verifies exact invariance when omitted
+coordinates above the 20-input cap change by a million. This distinguishes actual
+input exclusion from merely capped metadata. Constant and single-coordinate
+terms and raw permutation-before-matrix order remain checked separately.
+
+The EM scalar-distance oracle now checks unseen query rows as well as calibration
+assignments, across PCG64, PCG64DXSM, MT19937, Philox and SFC64. It independently
+reconstructs anchor rows, Gaussian jitter/spread, assignment normalization and
+output values, and checks raw/fit stream tails. Named plan choices remain fixed;
+this is not every named-prior/engine combination. The incorrect dimension-factor
+counterexample remains in the test.
+
+No generator source changed. Full-suite acceptance, Colab execution and campaign
+scale/diversity qualification remain separate. Other I2 groups already have
+[matrix](issue-28-i2-matrix-audit.md),
+[category](issue-28-i2-category-audit.md) and
+[activation](issue-28-i2-activation-audit.md) audits; use their recorded boundaries
+when looking for remaining gaps rather than treating these groups as unaudited.
+UI/explorer work remains deferred to #126.

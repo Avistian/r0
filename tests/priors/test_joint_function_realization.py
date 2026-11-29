@@ -46,7 +46,7 @@ def test_joint_linear_realization_retains_the_source_output_by_input_matrix() ->
 
 
 def test_joint_quadratic_realization_retains_full_permutation_before_the_matrix_batch() -> None:
-    for width in (3, 21):
+    for width in (3, 19, 20, 21, 37):
         context = priors.JointSamplingContext(np.random.default_rng(52))
         plan = priors.sample_joint_function(
             context,
@@ -86,6 +86,33 @@ def test_joint_quadratic_realization_retains_full_permutation_before_the_matrix_
         torch.testing.assert_close(
             priors.evaluate_frozen_function(realization.function, values), expected
         )
+        # Two active coordinates isolate the off-diagonal pair term, independently
+        # of the constant, linear and squared terms checked above.
+        first, second = list(indices)[:2]
+        pair = torch.zeros((4, width), dtype=torch.float64)
+        pair[1, first] = 1
+        pair[2, second] = 1
+        pair[3, first] = 1
+        pair[3, second] = 1
+        outputs = priors.evaluate_frozen_function(realization.function, pair)
+        torch.testing.assert_close(
+            outputs[3] - outputs[1] - outputs[2] + outputs[0],
+            torch.tensor([q[0][1] + q[1][0] for q in matrices], dtype=torch.float64),
+            rtol=1e-12,
+            atol=1e-12,
+        )
+        if width > 20:
+            # The cap must remove these inputs from the equation, not merely
+            # shrink metadata while evaluating the original full input vector.
+            perturbed = pair.clone()
+            omitted = sorted(set(range(width)) - set(indices))
+            perturbed[:, omitted] = 1e6
+            torch.testing.assert_close(
+                priors.evaluate_frozen_function(realization.function, perturbed),
+                outputs,
+                rtol=0,
+                atol=0,
+            )
         realization.validate(context.freeze())
 
 

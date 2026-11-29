@@ -29,6 +29,9 @@ The [I2 graph/node audit](issue-28-i2-graph-node-audit.md) maps 24 required
 graph, pipeline, parent-composition and numerical-converter entries, preserving
 source lifecycle and historical alias distinctions.
 
+The [I2 function audit](issue-28-i2-function-audit.md) maps all 30 function
+entries to their construction laws and numerical/replay checks.
+
 `SCOPED` means that the named component exists with bounded independent checks;
 it does not establish its entire paper's sampling law, every composition, hosted
 execution, resource envelope or predictive quality. `PARTIAL` identifies an

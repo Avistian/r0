@@ -13,7 +13,8 @@ import torch
 from r0.modules import priors
 
 
-def test_joint_em_fits_source_assignments_before_its_output_matrix() -> None:
+@pytest.mark.parametrize("engine", ["PCG64", "PCG64DXSM", "MT19937", "Philox", "SFC64"])
+def test_joint_em_fits_source_assignments_before_its_output_matrix(engine: str) -> None:
     context = priors.JointSamplingContext(np.random.default_rng(90), mode="local")
     plan = priors.sample_joint_function(
         context,
@@ -29,13 +30,19 @@ def test_joint_em_fits_source_assignments_before_its_output_matrix() -> None:
     parameters = dict(plan.parameters)
     count = int(parameters["components"])
     sample = np.array([[0.0, 1.0], [2.0, -1.0]])
-    raw_oracle, fit_oracle = np.random.default_rng(91), np.random.default_rng(92)
+    raw_oracle, fit_oracle = (
+        np.random.Generator(getattr(np.random, engine)(91)),
+        np.random.Generator(getattr(np.random, engine)(92)),
+    )
     rows = fit_oracle.integers(2, size=count)
     jitter = raw_oracle.normal(size=(count, 2))
     spread_gaussian = raw_oracle.normal(size=count)
     gaussian = raw_oracle.normal(size=(1, 2, count))
     raw_oracle.normal(size=(1, 2, count))
-    raw, fit = np.random.default_rng(91), np.random.default_rng(92)
+    raw, fit = (
+        np.random.Generator(getattr(np.random, engine)(91)),
+        np.random.Generator(getattr(np.random, engine)(92)),
+    )
     result = priors.materialize_joint_function(
         plan,
         context.freeze(),
@@ -60,7 +67,9 @@ def test_joint_em_fits_source_assignments_before_its_output_matrix() -> None:
     p, q = float(parameters["distance_p"]), float(parameters["distance_q"])
     expected: list[list[float]] = []
     wrong_constants: list[list[float]] = []
-    for row in sample:
+    query = np.array([[0.25, -0.75], [3.0, 2.0], [-1.5, 0.5]])
+    evaluation = np.concatenate((sample, query))
+    for row in evaluation:
         distances = [
             sum(abs(float(a - b)) ** p for a, b in zip(row, center, strict=True)) ** (1 / p)
             for center in centers
@@ -79,7 +88,7 @@ def test_joint_em_fits_source_assignments_before_its_output_matrix() -> None:
         ]
         wrong_masses = [math.exp(value - max(wrong_logits)) for value in wrong_logits]
         wrong_constants.append([value / sum(wrong_masses) for value in wrong_masses])
-    np.testing.assert_allclose(result.assignments, expected, rtol=1e-12, atol=1e-15)
+    np.testing.assert_allclose(result.assignments, expected[: len(sample)], rtol=1e-12, atol=1e-15)
     assert not np.allclose(expected, wrong_constants)
     matrix = result.matrix.materialize()[0]
     expected_outputs = [
@@ -89,7 +98,7 @@ def test_joint_em_fits_source_assignments_before_its_output_matrix() -> None:
         ]
         for row in expected
     ]
-    actual = priors.evaluate_frozen_function(result.function, torch.tensor(sample))
+    actual = priors.evaluate_frozen_function(result.function, torch.tensor(evaluation))
     np.testing.assert_allclose(actual.numpy(), expected_outputs, rtol=1e-12, atol=1e-15)
     result.validate(context.freeze())
 
