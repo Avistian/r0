@@ -30,7 +30,7 @@ Several old backlog statements are superseded by implemented paths:
 
 | Previously listed gap | Current implementation and limit |
 | --- | --- |
-| Finite GP features inside DAGs | `GPRootDAGRecipe` / `generate_gp_root_dag`; retained finite populations, calibration/query envelopes and explicit interventions. See [GP populations](issue-28-gp-column-populations.md). Advanced automatic population policies remain #126. |
+| Finite GP features inside DAGs | `GPRootDAGRecipe` / `generate_gp_root_dag`; retained finite populations, calibration/query envelopes and explicit interventions. See [GP populations](issue-28-gp-column-populations.md). [Sampled GP-root intervention policies](issue-28-gp-sampled-policies.md) now retain typed selection, reference populations, matched/fresh comparisons and replay. Remaining generator policies stay in generator scope; only their UI belongs to #126. |
 | Row-owned recursive mechanisms inside DAGs | `RecursivePopulationGraphRequest` / `realize_recursive_population_graph`; four authored graph families and retained comparisons. See [population DAGs](issue-28-recursive-population-dags.md) for lifecycle restrictions and historical repairs. |
 | XGBoost ancestor/support/batch lifecycles | `fit_xgboost_population_graph` implements independent-ancestor, support-only and batch-reference fits; [actual-population contract](issue-28-xgboost-population.md). This is not every source/backend parameter option. |
 | Typed topology and parent composition | `TypedParentTopologyRequest` supports four families, explicit/redirection topology and Cauchy/attachment/motif source composition; [contract](issue-28-typed-parent-topology.md). |

@@ -46,10 +46,11 @@ malformed headers or identity types produce failure receipts instead.
 
 Core construction/replay/trace is the first slice. Matched and fresh intervention
 comparisons must retain baseline calibration without refitting; explicit recalibration
-needs a new linked construction. Those paired lifecycle APIs and explorer
-construction/edit/reopen/reference controls remain REQUIRED follow-ons. This
-slice does not advertise them as available. Hosted execution, scientific
-reproduction and maximum-size resource measurements are not established here.
+needs a new linked construction. The later [calibrated population interventions](issue-28-calibrated-population-interventions.md)
+now deliver matched/fresh pairs with immutable baseline calibration. A linked
+explicit recalibration workflow remains separate. Explorer controls belong to
+#126. Hosted execution, scientific reproduction and maximum-size resource
+measurements are not established here.
 
 Generation preflight validates exact primitive seed/task identity, CPU execution,
 and fixed count=1 before source replay. Serialized runner requests also reject
