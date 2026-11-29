@@ -11,6 +11,7 @@ from typing import Any
 from r0.modules.generation.lib.coverage import CoveragePlan
 from r0.modules.generation.lib.coverage_report import inspect_coverage
 from r0.modules.generation.lib.groups import write_record
+from r0.modules.generation.lib.manifest_identity import same_manifest_document
 
 _SEAL = "coverage-seal.json"
 _PARENT = "replacement-parent"
@@ -81,7 +82,9 @@ def seal_coverage(plan: CoveragePlan, out: Path) -> dict[str, Any]:
         payload = _snapshot(plan, out)
         path = out / _SEAL
         if path.exists():
-            if path.stat().st_size > 16 * 1024**2 or json.loads(path.read_text()) != payload:
+            if path.stat().st_size > 16 * 1024**2 or not same_manifest_document(
+                path.read_text(), json.dumps(payload)
+            ):
                 raise ValueError("sealed coverage contents changed")
         else:
             write_record(path, payload)

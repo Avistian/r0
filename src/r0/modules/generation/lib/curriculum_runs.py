@@ -14,6 +14,7 @@ from r0.modules.generation.lib.curriculum import (
 )
 from r0.modules.generation.lib.groups import write_record
 from r0.modules.generation.lib.job import JobResult
+from r0.modules.generation.lib.manifest_identity import same_manifest_document
 
 
 def _check_manifest(plan: CurriculumPlan, out: Path) -> None:
@@ -22,8 +23,8 @@ def _check_manifest(plan: CurriculumPlan, out: Path) -> None:
         if (out / "phases").exists():
             raise ValueError("refusing unbound curriculum phase outputs")
         return
-    if path.stat().st_size > 16 * 1024**2 or json.loads(path.read_text()) != json.loads(
-        plan.to_json()
+    if path.stat().st_size > 16 * 1024**2 or not same_manifest_document(
+        path.read_text(), plan.to_json()
     ):
         raise ValueError("output belongs to a different curriculum")
 

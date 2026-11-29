@@ -7,6 +7,7 @@ from contextlib import contextmanager
 from pathlib import Path
 
 from r0.modules.generation.lib.groups import write_record
+from r0.modules.generation.lib.manifest_identity import same_manifest_document
 
 
 @contextmanager
@@ -20,8 +21,8 @@ def coverage_writer(out: Path, document: str) -> Generator[None]:
             if not path.exists():
                 write_record(path, json.loads(document))
             fcntl.flock(lock, fcntl.LOCK_SH)
-        if path.stat().st_size > 8 * 1024**2 or json.loads(path.read_text()) != json.loads(
-            document
+        if path.stat().st_size > 8 * 1024**2 or not same_manifest_document(
+            path.read_text(), document
         ):
             raise ValueError("coverage output belongs to a different plan")
         if (out / "coverage-seal.json").exists():

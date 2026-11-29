@@ -11,6 +11,7 @@ from r0.modules.generation.lib.coverage import CoveragePlan, coverage_shard
 from r0.modules.generation.lib.coverage_empty import completed_empty_failure
 from r0.modules.generation.lib.failures import failure_bucket
 from r0.modules.generation.lib.groups import verify_group
+from r0.modules.generation.lib.manifest_identity import same_manifest_document
 from r0.modules.generation.lib.requests import record_matches, request_from_dict
 
 
@@ -25,7 +26,7 @@ def inspect_coverage_shard(plan: CoveragePlan, index: int, out: Path) -> dict[st
     manifest = out / "coverage-plan.json"
     if manifest.exists() and (
         manifest.stat().st_size > 8 * 1024**2
-        or json.loads(manifest.read_text()) != json.loads(plan.to_json())
+        or not same_manifest_document(manifest.read_text(), plan.to_json())
     ):
         raise ValueError("coverage output belongs to a different plan")
     root = out / "shards" / f"{index:08d}"
@@ -160,7 +161,7 @@ def inspect_coverage(plan: CoveragePlan, out: Path) -> dict[str, Any]:
     manifest = out / "coverage-plan.json"
     if manifest.exists() and (
         manifest.stat().st_size > 8 * 1024**2
-        or json.loads(manifest.read_text()) != json.loads(plan.to_json())
+        or not same_manifest_document(manifest.read_text(), plan.to_json())
     ):
         raise ValueError("coverage output belongs to a different plan")
     fields = (

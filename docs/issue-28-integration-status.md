@@ -4,15 +4,15 @@ Latest completed full check: `e9c41bdbe48009b9c21dfe9e9fe405d081cb9a02`,
 **6,396 passed, 1 skipped, 1 warning**, `make check` exit 0, 9,104.21
 pytest seconds. The local receipt and terminal log were rechecked on 2026-11-29.
 This is historical source evidence, not acceptance of the current branch.
-Earlier successful checks: `33938e1` passed 6,308 tests in 8,857.61 pytest seconds;
+Earlier passes: `33938e1` passed 6,308 tests in 8,857.61 pytest seconds;
 `504f0a1` passed 6,093 tests in 6,461.53 pytest seconds.
 
 Full checks at `16ef68b` and hosted `3333740` failed. Three stale explorer
 assertions were repaired by `7fa254c`; the hosted floating-point row-reference
 assertion was revised in `e9c41bd` with exact draw/full-batch checks and a bounded
-row-arithmetic tolerance. The original failures remain retained. Hosted run `46195047214` at `7cb6a73` remains separate.
+row-arithmetic tolerance. The original failures remain retained. Hosted `46195047214` passed at `7cb6a73`; PR #125 now checks `c2d704f`.
 The newer `55dfbde` full check failed Markdown example formatting;
-the corrected revision requires a fresh complete check.
+The corrected `1f87cb4` local full check is running.
 **Issue #28 remains incomplete; current-head full verification is pending.**
 
 Recent generator delivery now includes:

@@ -9,6 +9,7 @@ from r0.modules.generation.lib.coverage import coverage_shard, run_coverage_shar
 from r0.modules.generation.lib.coverage_report import inspect_coverage
 from r0.modules.generation.lib.groups import write_record
 from r0.modules.generation.lib.job import JobResult
+from r0.modules.generation.lib.manifest_identity import same_manifest_document
 from r0.modules.generation.lib.mixture_sampling import (
     SampledCoverageMixture,
     sampled_mixture_from_json,
@@ -31,10 +32,7 @@ def _check(record: SampledCoverageMixture, out: Path) -> None:
         return
     if path.stat().st_size > 32 * 1024**2:
         raise ValueError("output belongs to a different mixture sampling receipt")
-    stored = json.dumps(
-        json.loads(path.read_text()), sort_keys=True, separators=(",", ":"), allow_nan=False
-    )
-    if stored != record.to_json():
+    if not same_manifest_document(path.read_text(), record.to_json()):
         raise ValueError("output belongs to a different mixture sampling receipt")
 
 
