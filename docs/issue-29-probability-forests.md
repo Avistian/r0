@@ -73,6 +73,43 @@ uv run r0 generate --config configs/generation/probability-forest-cpu.json --out
 ```
 
 Repeat the command to resume. This does not close every T29-04/05 requirement:
-correlated probability leaves, shared fitting populations, broader split-family
+shared fitting populations, broader split-family
 compositions, explicit label-corruption portfolios, and a complete probability
 campaign/evidence census still require their own implementation or reconciliation.
+
+## Correlated probability leaves
+
+`generation.CorrelatedProbabilityLeafPrior` uses the explicit nested version
+`correlated-probability-leaf-r0-v2`. Existing v1 requests retain their draws,
+metadata and identities. The new prior supports logistic-normal leaves with
+`correlation=rho` in [0, 1] and one of four grouping scopes:
+
+| Scope | Leaves sharing a factor |
+| --- | --- |
+| `task` | All leaves, including across row-owned populations. |
+| `population` | All trees and leaves within one original population. |
+| `tree` | All leaves within one tree of one population. |
+| `leaf-rank` | Matching terminal ordinals across trees within one population. |
+
+Terminal ordinal follows left-to-right terminal traversal. Matching ordinals in
+unequal tree shapes do not imply matching feature partitions. For each class,
+the latent normal is `sqrt(rho) * shared + sqrt(1-rho) * independent`; location
+and scale are then applied before softmax. Classes have independent factors.
+For positive scale, rho specifies equal-class latent-logit correlation between
+distinct leaves in the same group. It does not specify final probability or
+pooled-output Pearson correlation. Negative correlation and correlated tree
+structures are separate, unsupported controls of this prior.
+
+At rho=0 the leaves are independent; at rho=1 leaves in the same group have
+identical probabilities. Both shared and individual draws are retained even at
+these endpoints and at scale=0. Sampling realizes unvisited leaves too. Factor
+and individual draws have separate owners, replay custody and conservative
+preflight budgets; failures leave the caller RNG unchanged.
+
+```bash
+uv run r0 generate --config configs/generation/correlated-probability-forest-cpu.json --out /tmp/r0-correlated-probability-forests
+```
+
+Repeat this command to resume the same run. This example supplies three classes,
+three trees, leaf-rank correlation 0.6 and sampled class emission. It is a small
+CPU example, not a 100M-dataset throughput measurement or paper reproduction.

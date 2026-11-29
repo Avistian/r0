@@ -8,7 +8,10 @@ from r0.modules.priors.lib.causal_limits import CausalLimits
 from r0.modules.priors.lib.direct_forest_decoding import direct_forest_from_dict
 from r0.modules.priors.lib.direct_forest_recipe import DirectForestRecipe
 from r0.modules.priors.lib.linear import LinearRecipe
-from r0.modules.priors.lib.probability_forest import ProbabilityLeafPrior
+from r0.modules.priors.lib.probability_forest import (
+    CorrelatedProbabilityLeafPrior,
+    ProbabilityLeafPrior,
+)
 from r0.modules.priors.lib.recursive_forest_plan import RecursiveForestPlan
 
 
@@ -27,7 +30,7 @@ class ProbabilityForestRecipe:
         if (
             self.version != "probability-forest-request-r0-v1"
             or type(self.structure) is not DirectForestRecipe
-            or type(self.leaves) is not ProbabilityLeafPrior
+            or type(self.leaves) not in (ProbabilityLeafPrior, CorrelatedProbabilityLeafPrior)
             or self.structure.plan.task != "regression"
             or self.structure.plan.leaf_mean != (0.0,)
             or self.structure.plan.leaf_scale != (0.0,)
@@ -62,6 +65,9 @@ class ProbabilityForestRecipe:
         )
         base = self.structure.admit(limits)
         leaf_numbers = self.structure.plan.worst_nodes * self.leaves.classes
+        # At most one shared class vector per leaf, independent of grouping.
+        factor = 2 if isinstance(self.leaves, CorrelatedProbabilityLeafPrior) else 1
+        leaf_numbers *= factor
         parameters = base["parameters"] + leaf_numbers
         working = (
             base["estimated_working_bytes"]
@@ -71,7 +77,7 @@ class ProbabilityForestRecipe:
         if parameters > limits.parameters or working > limits.working_bytes:
             raise ValueError("probability forest aggregate limits exceeded")
         if self.leaves.family != "fixed" and (
-            self.structure.plan.worst_nodes > self.structure.raw_limits.draws
+            factor * self.structure.plan.worst_nodes > self.structure.raw_limits.draws
             or leaf_numbers > self.structure.raw_limits.numbers
         ):
             raise ValueError("probability leaf raw limits exceeded")
@@ -89,7 +95,12 @@ def probability_forest_from_dict(
         fields["structure"] = structure
         leaf_fields = dict(fields["leaves"])
         leaf_fields["parameters"] = tuple(leaf_fields["parameters"])
-        fields["leaves"] = ProbabilityLeafPrior(**leaf_fields)
+        prior_type = (
+            CorrelatedProbabilityLeafPrior
+            if leaf_fields.get("version") == "correlated-probability-leaf-r0-v2"
+            else ProbabilityLeafPrior
+        )
+        fields["leaves"] = prior_type(**leaf_fields)
         if "weights" in fields:
             fields["weights"] = tuple(fields["weights"])
         result = ProbabilityForestRecipe(**fields)

@@ -26,7 +26,12 @@ class ProbabilityLeafPrior:
 
     def __post_init__(self) -> None:
         if (
-            self.version != "probability-leaf-prior-r0-v1"
+            self.version
+            != (
+                "correlated-probability-leaf-r0-v2"
+                if type(self) is CorrelatedProbabilityLeafPrior
+                else "probability-leaf-prior-r0-v1"
+            )
             or type(self.classes) is not int
             or not 2 <= self.classes <= 100
             or self.family not in ("dirichlet", "logistic-normal", "one-hot", "fixed")
@@ -46,6 +51,37 @@ class ProbabilityLeafPrior:
             or not math.isclose(math.fsum(self.parameters), 1, rel_tol=0, abs_tol=1e-12)
         ):
             raise ValueError("fixed/category leaf probabilities must sum to one")
+
+
+@dataclass(frozen=True, slots=True)
+class CorrelatedProbabilityLeafPrior(ProbabilityLeafPrior):
+    """Shared Gaussian factors specify logit correlation within declared groups."""
+
+    family: str = "logistic-normal"
+    parameters: tuple[float, ...] = (0.0, 0.0)
+    version: str = "correlated-probability-leaf-r0-v2"
+    correlation: float = 0.5
+    scope: str = "population"
+
+    def __post_init__(self) -> None:
+        ProbabilityLeafPrior.__post_init__(self)
+        if (
+            self.family != "logistic-normal"
+            or not finite_number(self.correlation)
+            or not 0 <= self.correlation <= 1
+            or self.scope not in ("task", "population", "tree", "leaf-rank")
+        ):
+            raise ValueError("invalid correlated probability leaf law or grouping")
+
+
+def _factor_key(scope: str, population: int, tree: int, rank: int) -> tuple[str, ...]:
+    if scope == "task":
+        return ("task",)
+    if scope == "population":
+        return ("population", str(population))
+    if scope == "tree":
+        return ("tree", str(population), str(tree))
+    return ("leaf-rank", str(population), str(rank))
 
 
 def pool_leaf_probabilities(
@@ -110,8 +146,9 @@ def probability_forest_values(
     """Sample every leaf once, including unvisited leaves; retain complete raw custody."""
     rows, trees, classes = len(inputs), structure.plan.estimators, prior.classes
     leaves = sum(n.left == -1 for f in structure.forests for t in f.trees for n in t.nodes)
+    factor_count = 2 if isinstance(prior, CorrelatedProbabilityLeafPrior) else 1
     if (
-        leaves * classes > limits.parameters
+        factor_count * leaves * classes > limits.parameters
         or (rows * trees + 8 * leaves) * classes * 8 > limits.working_bytes
     ):
         raise ValueError("probability leaf workspace exceeds limits")
@@ -120,12 +157,27 @@ def probability_forest_values(
     with capture.transaction(rng) as (staged, ledger):
         initial = snapshot_generator(staged)
         leaf_values: dict[tuple[int, int, int], NDArray[Any]] = {}
+        factors: dict[tuple[str, ...], NDArray[Any]] = {}
         for population, forest in enumerate(structure.forests):
             for tree_index, tree in enumerate(forest.trees):
+                rank = -1
                 for node_index, node in enumerate(tree.nodes):
                     if node.left != -1:
                         continue
+                    rank += 1
                     owner = ("probability-leaf", str(population), str(tree_index), str(node_index))
+                    shared = None
+                    if isinstance(prior, CorrelatedProbabilityLeafPrior):
+                        key = _factor_key(prior.scope, population, tree_index, rank)
+                        if key not in factors:
+                            factors[key] = ledger.draw(
+                                staged,
+                                owner=("probability-leaf-shared", *key),
+                                role="factor",
+                                distribution="normal",
+                                shape=(classes,),
+                            )
+                        shared = factors[key]
                     if prior.family == "fixed":
                         value = np.asarray(prior.parameters, dtype=np.float64)
                     elif prior.family == "one-hot":
@@ -159,6 +211,12 @@ def probability_forest_values(
                         if prior.family == "dirichlet":
                             value = np.asarray(raw, dtype=np.float64)
                         else:
+                            if isinstance(prior, CorrelatedProbabilityLeafPrior):
+                                assert shared is not None
+                                raw = (
+                                    math.sqrt(prior.correlation) * shared
+                                    + math.sqrt(1 - prior.correlation) * raw
+                                )
                             logits = np.asarray(prior.parameters) + prior.scale * raw
                             if not np.isfinite(logits).all():
                                 raise ValueError("nonfinite logistic-normal leaf; no retry")

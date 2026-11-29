@@ -179,6 +179,9 @@ from r0.modules.priors.lib.observation_hyperprior import (
 from r0.modules.priors.lib.observation_hyperprior import (
     sampled_observation_from_json as sampled_observation_from_json,
 )
+from r0.modules.priors.lib.probability_forest import (
+    CorrelatedProbabilityLeafPrior as CorrelatedProbabilityLeafPrior,
+)
 from r0.modules.priors.lib.probability_forest import ProbabilityLeafPrior as ProbabilityLeafPrior
 from r0.modules.priors.lib.probability_forest import (
     pool_leaf_probabilities as pool_leaf_probabilities,
