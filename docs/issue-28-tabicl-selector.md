@@ -97,3 +97,25 @@ assigns its group/subgroup lifetime. The new numerical primitive leaves that
 lifetime to its caller; the full generator still needs group/subgroup records.
 Pipelines retain realized numerical stages, not this separate choice record.
 This option is a source-law component, not complete source-prior acceptance.
+
+## Explicit first-population calibration
+
+The internal sequential compiler accepts `root_populations` and
+`calibration_lifecycle="first-population"`. This mode requires the complete
+original table row count and its single root binding. Prefix evaluation uses
+those external rows before evaluating each affine and innovation; it does not
+replace them with iid draws. Identity, geometry, finite values and aggregate
+metadata are admitted before tensor allocation. Calibration IDs include the
+retained population fingerprint.
+
+Both outer and inner Fourier standardization stages retain
+`tabicl-first-population-standardization-v1`, with the same sample-standard-
+deviation and epsilon convention but a distinct lifecycle from independent
+calibration. Stage JSON decoding preserves this distinction. Omitting these
+options preserves existing independent-calibration identities.
+
+The resulting internal graph does not itself store or enforce the external
+population at generation time. The enclosing constructor must retain that
+population and identity, supply it during generation and inspection, and prevent
+reusing the batch-bound recipe at another task identity. That enclosing wrapper
+and its fresh-dispatch integration remain required before source acceptance.

@@ -47,7 +47,12 @@ def realize_tabicl_layer(
         # outer standardization and random scale.
         inner = (
             calibrate_standardization(
-                value.numpy(), calibration_id=identifier, profile="tabicl", limits=limits
+                value.numpy(),
+                calibration_id=identifier,
+                profile="tabicl-first-population"
+                if standard.calibration_version == "tabicl-first-population-standardization-v1"
+                else "tabicl",
+                limits=limits,
             )
             if scale
             else standard

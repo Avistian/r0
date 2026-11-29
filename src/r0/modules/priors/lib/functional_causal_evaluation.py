@@ -84,7 +84,11 @@ class PrefixEvaluation:
 
 
 def evaluate_functional_prefix(
-    prefix: FunctionalPrefix, *, rng: Callable[..., np.random.Generator], device: str = "cpu"
+    prefix: FunctionalPrefix,
+    *,
+    rng: Callable[..., np.random.Generator],
+    device: str = "cpu",
+    root_populations: RootPopulations | None = None,
 ) -> PrefixEvaluation:
     """Evaluate admitted ancestors; the builder supplies fresh streams for each receiving fit."""
     if type(prefix) is not FunctionalPrefix:
@@ -94,9 +98,19 @@ def evaluate_functional_prefix(
     if device == "cuda" and not torch.cuda.is_available():
         raise ValueError("CUDA is unavailable; select CPU explicitly")
     prefix.admit()
+    if root_populations is not None:
+        from r0.modules.priors.lib.prefix_populations import admit_prefix_populations
+
+        admit_prefix_populations(prefix, root_populations)
     readouts: list[torch.Tensor] = []
     states = evaluate_functional_nodes(
-        prefix.nodes, prefix.rows, rng, device, readouts=readouts, limits=prefix.limits
+        prefix.nodes,
+        prefix.rows,
+        rng,
+        device,
+        readouts=readouts,
+        limits=prefix.limits,
+        root_populations=root_populations,
     )
     return PrefixEvaluation(tuple(states), tuple(readouts))
 

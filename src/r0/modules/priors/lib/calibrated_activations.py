@@ -19,6 +19,7 @@ _DEFAULT_LIMITS = CausalLimits()
 STANDARDIZATION_CONVENTIONS = {
     "independent-standardization-v1": (0, _EPSILON),
     "independent-tabicl-standardization-v1": (1, 1e-6),
+    "tabicl-first-population-standardization-v1": (1, 1e-6),
 }
 
 
@@ -219,11 +220,13 @@ def calibrate_standardization(
     profile: str = "population",
     limits: CausalLimits = _DEFAULT_LIMITS,
 ) -> CalibratedStandardization:
-    """Fit a caller-owned independent sample once; evaluation never refits constants."""
-    if profile not in ("population", "tabicl"):
-        raise ValueError("standardization profile must be population or tabicl")
+    """Fit a caller-owned population once; the profile records its calibration convention."""
+    if profile not in ("population", "tabicl", "tabicl-first-population"):
+        raise ValueError("unknown standardization profile")
     version = (
-        "independent-tabicl-standardization-v1"
+        "tabicl-first-population-standardization-v1"
+        if profile == "tabicl-first-population"
+        else "independent-tabicl-standardization-v1"
         if profile == "tabicl"
         else "independent-standardization-v1"
     )
@@ -383,6 +386,7 @@ def activation_from_dict(data: dict[str, Any]) -> CausalActivation:
     if fields.get("calibration_version") in (
         "independent-standardization-v1",
         "independent-tabicl-standardization-v1",
+        "tabicl-first-population-standardization-v1",
     ):
         for key in ("mean", "inverse_std"):
             fields[key] = tuple(fields.get(key, ()))

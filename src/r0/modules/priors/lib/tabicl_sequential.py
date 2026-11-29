@@ -4,7 +4,7 @@ This compiler supplies the activation-before-affine wiring. Architecture, roots,
 noise and readout selection remain caller-owned; it is not a full source prior.
 """
 
-from dataclasses import replace
+from dataclasses import asdict, replace
 
 import numpy as np
 
@@ -22,7 +22,10 @@ from r0.modules.priors.lib.joint_function_admission import function_record_cost
 from r0.modules.priors.lib.network_innovation_compile import compile_network_innovations
 from r0.modules.priors.lib.network_innovation_plan import NetworkInnovationPlan
 from r0.modules.priors.lib.network_recipe import NetworkRecipe
+from r0.modules.priors.lib.prefix_populations import admit_prefix_populations
 from r0.modules.priors.lib.raw_draw_capture import raw_transactions
+from r0.modules.priors.lib.representatives import record_fingerprint
+from r0.modules.priors.lib.root_populations import RootPopulations
 from r0.modules.priors.lib.tabicl_activation_choice import (
     TabICLActivationChoice,
     choose_tabicl_layer_types,
@@ -45,6 +48,8 @@ def compile_tabicl_calibrated_network(
     individual: bool = False,
     profile: str = "pinned-code",
     choice: TabICLActivationChoice | None = None,
+    root_populations: RootPopulations | None = None,
+    calibration_lifecycle: str = "independent",
 ) -> FunctionalCausalRecipe:
     """Fit later-block pipelines on one propagated, keyed calibration population.
 
@@ -80,6 +85,11 @@ def compile_tabicl_calibrated_network(
         or choice.diverse != diverse
     ):
         raise ValueError("TabICL activation choice differs from compiler catalog")
+    if calibration_lifecycle not in ("independent", "first-population") or (
+        calibration_lifecycle == "first-population"
+        and (root_populations is None or calibration_rows != source.task.rows)
+    ):
+        raise ValueError("first-population calibration requires complete original table roots")
     original, outputs = compile_network_innovations(source, plan)
     # The innovation compiler has checked sequential single-expert geometry and
     # first-affine/noise placement. Insert explicit identity/pipeline nodes before
@@ -100,6 +110,12 @@ def compile_tabicl_calibrated_network(
         nodes.append(replace(node, parents=parents))
     limits = source.limits
     FunctionalPrefix(tuple(nodes), calibration_rows, limits, retained=(source, plan))
+    if root_populations is not None:
+        admit_prefix_populations(
+            FunctionalPrefix(tuple(nodes), calibration_rows, limits), root_populations
+        )
+        if tuple(i for i, _ in root_populations.populations) != (0,):
+            raise ValueError("TabICL sequential calibration requires its single root population")
     widths = tuple(nodes[i].function.output_width for i in activation_ids)
     extra = sum(
         (4 * w + 2 if scale and random_functions else 2 * w + 1)
@@ -107,7 +123,10 @@ def compile_tabicl_calibrated_network(
         + (770 if random_functions else 0)
         for w in widths
     )
-    parameters, storage = function_record_cost((source, plan, tuple(nodes)), limits)
+    retained = (source, plan, tuple(nodes)) + (
+        (root_populations,) if root_populations is not None else ()
+    )
+    parameters, storage = function_record_cost(retained, limits)
     if parameters + extra > limits.parameters or (
         storage + 512 * extra + 128 * calibration_rows * max(widths, default=1)
         > limits.working_bytes
@@ -129,11 +148,19 @@ def compile_tabicl_calibrated_network(
             population = evaluate_functional_prefix(
                 prefix,
                 rng=lambda *keys: functional_rng(calibration_seed, calibration_task_id, *keys),
+                root_populations=root_populations,
             )
             sample = population.states[-1].numpy()
             identifier = f"tabicl-sequential:{calibration_seed}:{calibration_task_id}:{index}"
+            if root_populations is not None:
+                identifier += ":" + record_fingerprint(asdict(root_populations))
             standard = calibrate_standardization(
-                sample, calibration_id=identifier, profile="tabicl", limits=limits
+                sample,
+                calibration_id=identifier,
+                profile="tabicl-first-population"
+                if calibration_lifecycle == "first-population"
+                else "tabicl",
+                limits=limits,
             )
             pipeline = realize_tabicl_layer(
                 sample,
