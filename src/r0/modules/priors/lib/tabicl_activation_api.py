@@ -5,6 +5,8 @@ from r0.modules.priors.lib.tabicl_activation_choice import (
     sample_tabicl_activation_choice,
 )
 from r0.modules.priors.lib.tabicl_addressing import TabICLAddressing, TabICLTaskAddress
+from r0.modules.priors.lib.tabicl_causal_mlp import TabICLCausalMLP, sample_tabicl_causal_mlp
+from r0.modules.priors.lib.tabicl_causal_output import tabicl_causal_mlp_from_dict
 from r0.modules.priors.lib.tabicl_class_count import (
     TabICLClassCount,
     sample_tabicl_class_count_record,
@@ -49,6 +51,10 @@ from r0.modules.priors.lib.tabicl_random_scale import sample_tabicl_random_scale
 from r0.modules.priors.lib.tabicl_scalar_decoding import tabicl_scalar_mlp_from_dict
 from r0.modules.priors.lib.tabicl_scalar_mlp import TabICLScalarMLP, sample_tabicl_scalar_mlp
 from r0.modules.priors.lib.tabicl_selector import sample_tabicl_activation_pipelines
+from r0.modules.priors.lib.tabicl_shape_decoding import tabicl_shape_from_dict
+from r0.modules.priors.lib.tabicl_shape_options import TabICLShapeOptions
+from r0.modules.priors.lib.tabicl_shape_records import TabICLShapeRecord
+from r0.modules.priors.lib.tabicl_shape_sampling import sample_tabicl_shape
 from r0.modules.priors.lib.tabicl_sine import sample_tabicl_sine
 from r0.modules.priors.lib.tabicl_subgroup_tree import (
     TabICLSubgroupTree,
@@ -57,6 +63,13 @@ from r0.modules.priors.lib.tabicl_subgroup_tree import (
 from r0.modules.priors.lib.tabicl_subgroup_tree_output import tabicl_subgroup_tree_from_dict
 
 __all__ = [
+    "TabICLShapeOptions",
+    "TabICLShapeRecord",
+    "sample_tabicl_shape",
+    "tabicl_shape_from_dict",
+    "TabICLCausalMLP",
+    "sample_tabicl_causal_mlp",
+    "tabicl_causal_mlp_from_dict",
     "TabICLAddressedSCM",
     "TabICLFixedSCMRequest",
     "sample_tabicl_addressed_scm",

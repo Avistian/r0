@@ -26,6 +26,8 @@ from r0.modules.priors.lib.recursive_population_graph_intervention import (
 from r0.modules.priors.lib.recursive_population_graph_records import RecursivePopulationGraph
 from r0.modules.priors.lib.recursive_population_intervention import RecursivePopulationIntervention
 from r0.modules.priors.lib.recursive_population_records import RecursivePopulationRecipe
+from r0.modules.priors.lib.tabicl_causal_mlp import TabICLCausalMLP
+from r0.modules.priors.lib.tabicl_causal_output import generate_tabicl_causal_mlp
 from r0.modules.priors.lib.tabicl_converted_mlp import TabICLConvertedMLP
 from r0.modules.priors.lib.tabicl_converted_output import generate_tabicl_converted_mlp
 from r0.modules.priors.lib.tabicl_fixed_mlp import TabICLAddressedMLP
@@ -45,7 +47,8 @@ from r0.modules.priors.lib.xgboost_population_graph import XGBoostPopulationGrap
 from r0.modules.priors.lib.xgboost_population_output import generate_xgboost_population_graph
 
 type PopulationRecipe = (
-    TabICLAddressedSCM
+    TabICLCausalMLP
+    | TabICLAddressedSCM
     | TabICLSubgroupTree
     | TabICLAddressedMLP
     | TabICLConvertedMLP
@@ -71,6 +74,7 @@ type PopulationRecipe = (
 )
 
 POPULATION_RECIPE_TYPES = (
+    TabICLCausalMLP,
     TabICLAddressedSCM,
     TabICLSubgroupTree,
     TabICLAddressedMLP,
@@ -104,6 +108,8 @@ def generate_population_recipe(
     task_id: int,
     device: str,
 ) -> TrainingTask:
+    if isinstance(recipe, TabICLCausalMLP):
+        return generate_tabicl_causal_mlp(recipe, seed=seed, task_id=task_id, device=device)
     if isinstance(recipe, TabICLAddressedSCM):
         return generate_tabicl_addressed_scm(recipe, seed=seed, task_id=task_id, device=device)
     if isinstance(recipe, TabICLSubgroupTree):

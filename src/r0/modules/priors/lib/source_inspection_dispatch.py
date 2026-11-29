@@ -17,6 +17,12 @@ def source_inspection(
     component: int | None,
     limits: CausalLimits | None,
 ) -> dict[str, Any] | None:
+    if raw.get("version") == "tabicl-causal-mlp-v1":
+        from r0.modules.priors.lib.tabicl_causal_inspection import tabicl_causal_mlp_steps
+
+        if component is not None:
+            raise ValueError("causal MLP has no composite children")
+        return tabicl_causal_mlp_steps(task, indices, add, limits=limits)
     if raw.get("version") == "tabicl-addressed-noncausal-scm-r0-v1":
         from r0.modules.priors.lib.tabicl_fixed_scm_inspection import tabicl_addressed_scm_steps
 

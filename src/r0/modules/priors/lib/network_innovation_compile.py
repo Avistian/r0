@@ -3,12 +3,18 @@
 from dataclasses import replace
 
 from r0.modules.priors.lib.causal_activations import CausalActivation
+from r0.modules.priors.lib.causal_limits import CausalLimits
 from r0.modules.priors.lib.functional_causal_node import FunctionalCausalNode
 from r0.modules.priors.lib.joint_function_admission import function_record_cost
 from r0.modules.priors.lib.network_block_function import FrozenNetworkBlockFunction
 from r0.modules.priors.lib.network_innovation_plan import NetworkInnovationPlan
 from r0.modules.priors.lib.network_recipe import NetworkRecipe
-from r0.modules.priors.lib.structural_network import NetworkAffine, NetworkBlock, NetworkProjection
+from r0.modules.priors.lib.structural_network import (
+    FrozenNetworkFunction,
+    NetworkAffine,
+    NetworkBlock,
+    NetworkProjection,
+)
 
 
 def _importance(branch: NetworkAffine, factors: tuple[float, ...]) -> NetworkAffine:
@@ -37,7 +43,29 @@ def compile_network_innovations(
 ) -> tuple[tuple[FunctionalCausalNode, ...], tuple[int, ...]]:
     if type(source) is not NetworkRecipe or type(plan) is not NetworkInnovationPlan:
         raise ValueError("network innovations require a frozen standalone source and plan")
-    f = source.function
+    return compile_network_nodes(
+        source.function, plan, source.runtime.nodes[0], source.limits, retained=(source, plan)
+    )
+
+
+def compile_network_nodes(
+    f: FrozenNetworkFunction,
+    plan: NetworkInnovationPlan,
+    root: FunctionalCausalNode,
+    limits: CausalLimits,
+    *,
+    retained: tuple[object, ...],
+) -> tuple[tuple[FunctionalCausalNode, ...], tuple[int, ...]]:
+    """Compile latent geometry without imposing a task's feature/target widths."""
+    if (
+        type(f) is not FrozenNetworkFunction
+        or type(plan) is not NetworkInnovationPlan
+        or type(root) is not FunctionalCausalNode
+        or root.parents
+        or root.function.output_width != f.input_width
+        or type(limits) is not CausalLimits
+    ):
+        raise ValueError("network nodes require matching latent root geometry")
     if (
         len(plan.stages) != len(f.blocks)
         or plan.importance
@@ -45,15 +73,15 @@ def compile_network_innovations(
     ):
         raise ValueError("network innovation stages/importance must match source widths")
     # Bound generated identity matrices and retained duplicated source before building any.
-    parameters, storage = function_record_cost((source, plan), source.limits)
+    parameters, storage = function_record_cost(retained, limits)
     extra = sum(
         2 * b.output_width**2 + 8 * b.output_width
         for b, s in zip(f.blocks, plan.stages, strict=True)
         if s is not None
     )
     if (
-        3 * parameters + extra > source.limits.parameters
-        or 3 * storage + 256 * extra > source.limits.working_bytes
+        3 * parameters + extra > limits.parameters
+        or 3 * storage + 256 * extra > limits.working_bytes
     ):
         raise ValueError("compiled network innovation metadata exceeds declared admission")
     count = (
@@ -61,9 +89,9 @@ def compile_network_innovations(
         + len(f.blocks)
         + sum(1 + int(s.placement == "pre-activation") for s in plan.stages if s is not None)
     )
-    if count > source.limits.nodes:
+    if count > limits.nodes:
         raise ValueError("compiled network innovation node count exceeds declared admission")
-    nodes = [source.runtime.nodes[0]]
+    nodes = [root]
     mapping = [0]
     widths = [f.input_width]
     for index, (original, stage) in enumerate(zip(f.blocks, plan.stages, strict=True)):

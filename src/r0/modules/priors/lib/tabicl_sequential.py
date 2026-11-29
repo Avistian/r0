@@ -10,6 +10,7 @@ import numpy as np
 
 from r0.modules.priors.lib.calibrated_activations import calibrate_standardization
 from r0.modules.priors.lib.causal_activations import CausalActivation
+from r0.modules.priors.lib.causal_limits import CausalLimits
 from r0.modules.priors.lib.frozen_function_primitives import FrozenLinearFunction
 from r0.modules.priors.lib.functional_causal import FunctionalCausalRecipe
 from r0.modules.priors.lib.functional_causal_evaluation import (
@@ -91,6 +92,78 @@ def compile_tabicl_calibrated_network(
     ):
         raise ValueError("first-population calibration requires complete original table roots")
     original, outputs = compile_network_innovations(source, plan)
+    with raw_transactions({"activation": rng}, None) as (owned, _):
+        nodes, mapped_outputs = calibrate_tabicl_nodes(
+            original,
+            outputs,
+            source.limits,
+            retained=(source, plan),
+            calibration_seed=calibration_seed,
+            calibration_task_id=calibration_task_id,
+            calibration_rows=calibration_rows,
+            rng=owned["activation"],
+            random_functions=random_functions,
+            scale=scale,
+            diverse=diverse,
+            individual=individual,
+            profile=profile,
+            choice=choice,
+            root_populations=root_populations,
+            calibration_lifecycle=calibration_lifecycle,
+        )
+        return FunctionalCausalRecipe(
+            source.task,
+            nodes,
+            source.runtime.observed,
+            tuple((mapped_outputs[-1], j) for j in range(source.function.output_width)),
+            source.limits,
+        )
+
+
+def calibrate_tabicl_nodes(
+    original: tuple[FunctionalCausalNode, ...],
+    outputs: tuple[int, ...],
+    limits: CausalLimits,
+    *,
+    retained: tuple[object, ...],
+    calibration_seed: int,
+    calibration_task_id: int,
+    calibration_rows: int,
+    rng: np.random.Generator,
+    random_functions: bool = True,
+    scale: bool = True,
+    diverse: bool = True,
+    individual: bool = False,
+    profile: str = "pinned-code",
+    choice: TabICLActivationChoice | None = None,
+    root_populations: RootPopulations | None = None,
+    calibration_lifecycle: str = "independent",
+) -> tuple[tuple[FunctionalCausalNode, ...], tuple[int, ...]]:
+    """Calibrate compiled layer outputs before choosing causal readouts."""
+    if (
+        any(
+            type(v) is not int or not 0 <= v < 2**63
+            for v in (calibration_seed, calibration_task_id)
+        )
+        or type(calibration_rows) is not int
+        or not 2 <= calibration_rows < 2**63
+        or any(type(v) is not bool for v in (random_functions, scale, diverse, individual))
+        or profile not in ("pinned-code", "paper")
+        or calibration_lifecycle not in ("independent", "first-population")
+        or calibration_lifecycle == "first-population"
+        and root_populations is None
+        or not outputs
+        or outputs[0] != 0
+        or any(type(i) is not int or not 0 <= i < len(original) for i in outputs)
+        or tuple(sorted(set(outputs))) != outputs
+    ):
+        raise ValueError("invalid latent TabICL calibration controls")
+    if choice is not None and (
+        type(choice) is not TabICLActivationChoice
+        or choice.random_functions != random_functions
+        or choice.diverse != diverse
+    ):
+        raise ValueError("TabICL activation choice differs from compiler catalog")
     # The innovation compiler has checked sequential single-expert geometry and
     # first-affine/noise placement. Insert explicit identity/pipeline nodes before
     # later affines; this avoids storing an entire pipeline as a scalar activation.
@@ -108,8 +181,7 @@ def compile_tabicl_calibrated_network(
             parents = (len(nodes) - 1,)
         mapped[old_id] = len(nodes)
         nodes.append(replace(node, parents=parents))
-    limits = source.limits
-    FunctionalPrefix(tuple(nodes), calibration_rows, limits, retained=(source, plan))
+    FunctionalPrefix(tuple(nodes), calibration_rows, limits, retained=retained)
     if root_populations is not None:
         admit_prefix_populations(
             FunctionalPrefix(tuple(nodes), calibration_rows, limits), root_populations
@@ -123,7 +195,7 @@ def compile_tabicl_calibrated_network(
         + (770 if random_functions else 0)
         for w in widths
     )
-    retained = (source, plan, tuple(nodes)) + (
+    retained = (*retained, tuple(nodes)) + (
         (root_populations,) if root_populations is not None else ()
     )
     parameters, storage = function_record_cost(retained, limits)
@@ -174,10 +246,4 @@ def compile_tabicl_calibrated_network(
                 limits=limits,
             )
             nodes[index] = replace(nodes[index], pipeline=pipeline)
-        return FunctionalCausalRecipe(
-            source.task,
-            tuple(nodes),
-            source.runtime.observed,
-            tuple((mapped[outputs[-1]], j) for j in range(source.function.output_width)),
-            limits,
-        )
+        return tuple(nodes), tuple(mapped[i] for i in outputs)
