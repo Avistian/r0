@@ -14,6 +14,7 @@ from r0.modules.priors.lib.fitted_population_plan import MixedFitPopulation, Pop
 from r0.modules.priors.lib.functional_causal import FunctionalCausalRecipe
 from r0.modules.priors.lib.functional_prefix import FunctionalPrefix
 from r0.modules.priors.lib.joint_point_realization import frozen_matrix
+from r0.modules.priors.lib.population_forest_sampling import PopulationForestSamplingPlan
 from r0.modules.priors.lib.raw_draw_capture import raw_transactions
 from r0.modules.priors.lib.representatives import record_fingerprint
 
@@ -169,7 +170,7 @@ def fit_population_graph(
             type(index) is not int
             or not 0 < index < len(recipe.nodes)
             or index in selected
-            or type(plan) is not PopulationTreePlan
+            or type(plan) not in (PopulationTreePlan, PopulationForestSamplingPlan)
         ):
             raise ValueError("invalid population node or plan")
         node = recipe.nodes[index]

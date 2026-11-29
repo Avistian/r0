@@ -21,23 +21,24 @@ class ForestSamplingPlan(FittedTreePlan):
             values.pop(name)
         values["version"] = "independent-fitted-tree-plan-v1"
         FittedTreePlan(**values)
-        if (
-            self.version != "explicit-forest-resampling-r0-v1"
-            or self.family not in ("rf", "extra_trees")
-            or type(self.bootstrap) is not bool
-        ):
-            raise ValueError(
-                "explicit forest sampling requires RF/ExtraTrees and boolean bootstrap"
-            )
-        if self.max_samples is not None and (
-            not self.bootstrap or not _size(self.max_samples, self.rows)
-        ):
-            raise ValueError("max_samples requires bootstrap and a valid row count or fraction")
-        feature = self.max_features
-        if feature is not None and not (
-            type(feature) is str and feature in ("sqrt", "log2") or _size(feature, self.input_width)
-        ):
-            raise ValueError("max_features requires a count, fraction, sqrt, log2 or None")
+        if self.version != "explicit-forest-resampling-r0-v1":
+            raise ValueError("invalid explicit forest sampling version")
+        validate_forest_sampling(self)
+
+
+def validate_forest_sampling(plan: Any) -> None:
+    """Validate controls against actual fitting rows, including one-row support."""
+    if plan.family not in ("rf", "extra_trees") or type(plan.bootstrap) is not bool:
+        raise ValueError("explicit forest sampling requires RF/ExtraTrees and boolean bootstrap")
+    if plan.max_samples is not None and (
+        not plan.bootstrap or not _size(plan.max_samples, plan.rows)
+    ):
+        raise ValueError("max_samples requires bootstrap and a valid row count or fraction")
+    feature = plan.max_features
+    if feature is not None and not (
+        type(feature) is str and feature in ("sqrt", "log2") or _size(feature, plan.input_width)
+    ):
+        raise ValueError("max_features requires a count, fraction, sqrt, log2 or None")
 
 
 def _size(value: Any, maximum: int) -> bool:

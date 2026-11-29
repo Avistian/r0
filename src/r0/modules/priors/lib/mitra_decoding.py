@@ -4,11 +4,11 @@ from typing import Any, cast
 
 from r0.modules.priors.lib.causal_limits import CausalLimits
 from r0.modules.priors.lib.fitted_population_decoding import mixed_population_from_dict
-from r0.modules.priors.lib.fitted_population_plan import PopulationTreePlan
 from r0.modules.priors.lib.fitted_tree_decoding import fitted_object
 from r0.modules.priors.lib.function_metadata import admit_function_metadata
 from r0.modules.priors.lib.mitra_population import mitra_population_from_dict
 from r0.modules.priors.lib.mitra_recipe import MitraRecipe, RealizedMitraRecipe
+from r0.modules.priors.lib.population_forest_sampling import population_plan_from_dict
 
 
 def mitra_from_dict(data: Any, *, limits: CausalLimits) -> MitraRecipe | RealizedMitraRecipe:
@@ -18,7 +18,7 @@ def mitra_from_dict(data: Any, *, limits: CausalLimits) -> MitraRecipe | Realize
     data = cast(dict[str, Any], data)
     if data.get("version") == "mitra-task-request-r0-v1":
         raw = fitted_object(data, MitraRecipe)
-        raw["plan"] = PopulationTreePlan(**fitted_object(raw.get("plan", {}), PopulationTreePlan))
+        raw["plan"] = population_plan_from_dict(raw.get("plan", {}))
         raw["mixed"] = mixed_population_from_dict(raw.get("mixed", {}))
         raw["limits"] = CausalLimits(**fitted_object(raw.get("limits", {}), CausalLimits))
         request = MitraRecipe(**raw)

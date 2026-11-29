@@ -17,6 +17,7 @@ from r0.modules.priors.lib.fitted_tree_evaluation import evaluate_fitted_tree
 from r0.modules.priors.lib.function_metadata import admit_function_metadata
 from r0.modules.priors.lib.generator_snapshot import GeneratorSnapshot, snapshot_generator
 from r0.modules.priors.lib.joint_point_realization import frozen_matrix
+from r0.modules.priors.lib.population_forest_sampling import PopulationForestSamplingPlan
 from r0.modules.priors.lib.raw_draw_capture import RawDrawLedger, raw_transactions, recorded_draw
 from r0.modules.priors.lib.raw_draw_records import RawDrawRecord
 from r0.modules.priors.lib.weight_geometry import Matrix, matrix_shape
@@ -161,7 +162,10 @@ def generate_mitra_population(
     Backend settings and shared fitting/prediction feature laws are explicit r0
     choices where the paper does not fully specify parameter or lifecycle laws.
     """
-    if type(plan) is not PopulationTreePlan or type(limits) is not CausalLimits:
+    if (
+        type(plan) not in (PopulationTreePlan, PopulationForestSamplingPlan)
+        or type(limits) is not CausalLimits
+    ):
         raise ValueError("Mitra generation requires its fitting plan and caller limits")
     admit_mitra_population(plan, rows, limits)
     with raw_transactions(

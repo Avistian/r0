@@ -11,11 +11,17 @@ from r0.modules.priors.lib.fitted_population_graph import (
     fit_population_graph,
 )
 from r0.modules.priors.lib.fitted_population_plan import MixedFitPopulation, PopulationTreePlan
+from r0.modules.priors.lib.population_forest_sampling import (
+    PopulationForestSamplingPlan,
+    population_plan_from_dict,
+)
 
 __all__ = [
     "SupportPopulationFunctionalRecipe",
     "MixedFitPopulation",
     "PopulationTreePlan",
+    "PopulationForestSamplingPlan",
+    "population_plan_from_dict",
     "PopulationTreeFit",
     "fit_population_tree",
     "PopulationFittedGraph",

@@ -57,9 +57,8 @@ Retained numerical examples include actual bootstrap indices and predictions;
 they do not establish downstream training benefit or production throughput.
 
 `ForestSamplingPlan` supplies fixed controls; the versioned prior below samples
-them per task. Shared populations across separately configured fitted nodes and
-extending these controls to support-only/batch-refit population plans remain
-separate generator work. No original paper's undisclosed distribution is inferred
+them per task. Shared populations across separately configured fitted nodes remain separate
+generator work. Actual support/batch/mixed population controls are described below. No original paper's undisclosed distribution is inferred
 from this r0 extension, and no backend option is transferred to UI issue #126.
 
 ## Per-task parameter laws
@@ -109,3 +108,38 @@ frozen fit across the run. Coverage admission rejects a per-task fitted source
 whose selected fit cannot reach any observed/target readout; this necessary
 structural check is not proof of functional diversity. Repeat it to resume. Four draws are a workflow
 example, not evidence of complete distribution coverage or training benefit.
+
+
+## Actual fitting populations
+
+`priors.PopulationForestSamplingPlan` exposes the same fixed bootstrap and feature
+controls with version `population-forest-resampling-r0-v1`. It accepts 1..1024
+actual fitting rows, including one-row support. Integer sample counts are checked
+against those actual rows, never against a padded independent-fit population.
+The original `PopulationTreePlan` defaults and serialized identity are unchanged.
+
+Use `fit_population_tree` or `fit_population_graph` with `support-only`,
+`batch-refit-reference`, or `mixed-independent`. The standalone `MitraRecipe`
+also accepts this plan. `population_plan_from_dict` decodes both plan versions;
+fit receipts retain and verify the three controls against backend parameters.
+These are explicit r0 controls, not an assertion that every source paper used them.
+
+```bash
+uv run r0 generate --config configs/generation/population-forest-resampling-cpu.json --out /tmp/r0-population-forest
+```
+
+This example fits each task on its actual 16 support rows. The query rows are not
+used for fitting; repeating the command resumes saved tasks. Batch-reference mode
+instead fits all declared episode rows and must remain explicitly identified as
+that reference lifecycle. Mixed-independent mode fits an independent synthetic
+table. Each mode retains the selected full table even when individual component
+trees bootstrap fewer rows. Backend-version rules determine fractional rounding,
+including their one-row minimum and small-bootstrap warnings.
+
+The focused oracle matrix covers both backends, regression and five declared
+classes (including missing classes), all three population modes, one-row support,
+integer subsampling and bootstrap disabled. Public archive/resume cases cover all
+three modes; the standalone mixed recipe also round-trips. Population-specific
+sampled hyperpriors and shared tables across distinct fitted graph nodes are still
+separate work. The independent `ForestSamplingParameterPrior` is not silently
+accepted as a population hyperprior.

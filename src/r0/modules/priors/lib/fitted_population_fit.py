@@ -14,6 +14,7 @@ from r0.modules.priors.lib.fitted_tree_records import FrozenFittedTreeFunction
 from r0.modules.priors.lib.function_metadata import admit_function_metadata
 from r0.modules.priors.lib.generator_snapshot import GeneratorSnapshot, snapshot_generator
 from r0.modules.priors.lib.joint_point_realization import frozen_matrix
+from r0.modules.priors.lib.population_forest_sampling import PopulationForestSamplingPlan
 from r0.modules.priors.lib.raw_draw_capture import RawDrawLedger
 from r0.modules.priors.lib.raw_draw_records import RawDrawRecord
 from r0.modules.priors.lib.weight_geometry import Matrix, matrix_shape
@@ -51,7 +52,7 @@ class PopulationTreeFit:
             self.version != "population-fitted-tree-realization-v1"
             or self.source_contract != _POPULATION_SOURCES.get(self.population)
             or self.backend_semantics != "sklearn-independent-output-r0-v1"
-            or type(self.plan) is not PopulationTreePlan
+            or type(self.plan) not in (PopulationTreePlan, PopulationForestSamplingPlan)
             or type(self.function) is not FrozenFittedTreeFunction
             or self.population not in ("support-only", "batch-refit-reference", "mixed-independent")
             or (self.mixed is not None) != (self.population == "mixed-independent")
@@ -142,7 +143,10 @@ def fit_population_tree(
     limits: CausalLimits = _DEFAULT_LIMITS,
 ) -> PopulationTreeFit:
     """Fit exactly the selected synthetic rows; never pad, clip, retry or add classes."""
-    if type(plan) is not PopulationTreePlan or type(limits) is not CausalLimits:
+    if (
+        type(plan) not in (PopulationTreePlan, PopulationForestSamplingPlan)
+        or type(limits) is not CausalLimits
+    ):
         raise ValueError("population fitting requires its plan and caller limits")
     if population not in ("support-only", "batch-refit-reference", "mixed-independent"):
         raise ValueError("unknown fitting lifecycle")

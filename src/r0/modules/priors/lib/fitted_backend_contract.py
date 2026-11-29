@@ -4,6 +4,7 @@ from typing import Any
 
 from r0.modules.priors.lib.fitted_tree_plan import FittedTreePlan
 from r0.modules.priors.lib.forest_sampling_plan import ForestSamplingPlan
+from r0.modules.priors.lib.population_forest_sampling import PopulationForestSamplingPlan
 
 
 def fitted_backend_contract(plan: FittedTreePlan, seed: int) -> dict[str, Any]:
@@ -24,7 +25,7 @@ def fitted_backend_contract(plan: FittedTreePlan, seed: int) -> dict[str, Any]:
         settings.update(
             n_jobs=1, bootstrap=plan.family == "rf", max_features="sqrt" if classifier else 1.0
         )
-    if isinstance(plan, ForestSamplingPlan):
+    if isinstance(plan, (ForestSamplingPlan, PopulationForestSamplingPlan)):
         settings.update(
             bootstrap=plan.bootstrap, max_samples=plan.max_samples, max_features=plan.max_features
         )

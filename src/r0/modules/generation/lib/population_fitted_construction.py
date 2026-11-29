@@ -41,7 +41,7 @@ def construct_population_fitted(
             if "rows" in plan_fields and plan_fields["rows"] != rows:
                 raise ValueError("declared fit rows differ from actual selected population")
             plan_fields["rows"] = rows
-        plan = priors.PopulationTreePlan(**plan_fields)
+        plan = priors.population_plan_from_dict(plan_fields)
         selected.append((entry["node"], plan))
     streams = [
         np.random.default_rng(s)

@@ -15,6 +15,7 @@ from r0.modules.priors.lib.mitra_population import (
     admit_mitra_population,
     generate_mitra_population,
 )
+from r0.modules.priors.lib.population_forest_sampling import PopulationForestSamplingPlan
 from r0.modules.priors.lib.representatives import record_fingerprint
 
 
@@ -39,7 +40,7 @@ class MitraRecipe:
     def __post_init__(self) -> None:
         if (
             self.version != "mitra-task-request-r0-v1"
-            or type(self.plan) is not PopulationTreePlan
+            or type(self.plan) not in (PopulationTreePlan, PopulationForestSamplingPlan)
             or type(self.mixed) is not MixedFitPopulation
             or type(self.limits) is not CausalLimits
             or self.plan.output_width != 1
