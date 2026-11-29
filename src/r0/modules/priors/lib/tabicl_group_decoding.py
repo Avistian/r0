@@ -13,6 +13,7 @@ from r0.modules.priors.lib.tabicl_group_prior import (
     TabICLSubgroup,
     sample_tabicl_group_prior,
     sample_tabicl_subgroup,
+    subgroup_mechanism_policy,
 )
 from r0.modules.priors.lib.tabicl_population_network import TabICLActivationOptions
 
@@ -45,10 +46,14 @@ def tabicl_subgroup_from_dict(
 ) -> TabICLSubgroup:
     admit_function_metadata(data, limits)
     fields = fitted_object(data, TabICLSubgroup)
+    policy = subgroup_mechanism_policy(fields["version"])
     group = tabicl_group_prior_from_dict(fields["group"], limits=limits)
     initial = GeneratorSnapshot(**fitted_object(fields["initial"], GeneratorSnapshot))
     result = sample_tabicl_subgroup(
-        group, fields["subgroup_id"], rng=initial.restore(byte_limit=group.raw_limits.state_bytes)
+        group,
+        fields["subgroup_id"],
+        rng=initial.restore(byte_limit=group.raw_limits.state_bytes),
+        mechanism_policy=policy,
     )
     if not construction_matches(result, data):
         raise ValueError("TabICL subgroup archive differs from shared-law replay")

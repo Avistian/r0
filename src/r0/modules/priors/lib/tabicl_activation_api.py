@@ -4,6 +4,11 @@ from r0.modules.priors.lib.tabicl_activation_choice import (
     TabICLActivationChoice,
     sample_tabicl_activation_choice,
 )
+from r0.modules.priors.lib.tabicl_addressing import TabICLAddressing, TabICLTaskAddress
+from r0.modules.priors.lib.tabicl_class_count import (
+    TabICLClassCount,
+    sample_tabicl_class_count_record,
+)
 from r0.modules.priors.lib.tabicl_conversion_decoding import tabicl_conversion_from_dict
 from r0.modules.priors.lib.tabicl_conversion_options import TabICLConversionOptions
 from r0.modules.priors.lib.tabicl_conversion_record import (
@@ -13,6 +18,11 @@ from r0.modules.priors.lib.tabicl_conversion_record import (
 from r0.modules.priors.lib.tabicl_converted_mlp import (
     TabICLConvertedMLP,
     convert_tabicl_scalar_mlp,
+)
+from r0.modules.priors.lib.tabicl_fixed_mlp import (
+    TabICLAddressedMLP,
+    TabICLFixedMLPRequest,
+    sample_tabicl_addressed_mlp,
 )
 from r0.modules.priors.lib.tabicl_fourier import sample_tabicl_fourier_activation
 from r0.modules.priors.lib.tabicl_group_decoding import (
@@ -37,6 +47,13 @@ from r0.modules.priors.lib.tabicl_selector import sample_tabicl_activation_pipel
 from r0.modules.priors.lib.tabicl_sine import sample_tabicl_sine
 
 __all__ = [
+    "TabICLAddressing",
+    "TabICLTaskAddress",
+    "TabICLClassCount",
+    "sample_tabicl_class_count_record",
+    "TabICLFixedMLPRequest",
+    "TabICLAddressedMLP",
+    "sample_tabicl_addressed_mlp",
     "TabICLConvertedMLP",
     "convert_tabicl_scalar_mlp",
     "TabICLConversionOptions",

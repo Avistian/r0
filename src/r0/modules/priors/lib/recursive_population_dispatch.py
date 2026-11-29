@@ -28,6 +28,8 @@ from r0.modules.priors.lib.recursive_population_intervention import RecursivePop
 from r0.modules.priors.lib.recursive_population_records import RecursivePopulationRecipe
 from r0.modules.priors.lib.tabicl_converted_mlp import TabICLConvertedMLP
 from r0.modules.priors.lib.tabicl_converted_output import generate_tabicl_converted_mlp
+from r0.modules.priors.lib.tabicl_fixed_mlp import TabICLAddressedMLP
+from r0.modules.priors.lib.tabicl_fixed_output import generate_tabicl_addressed_mlp
 from r0.modules.priors.lib.tabicl_population_network import TabICLPopulationNetwork
 from r0.modules.priors.lib.tabicl_population_output import generate_tabicl_population_network
 from r0.modules.priors.lib.tabicl_scalar_mlp import TabICLScalarMLP
@@ -39,7 +41,8 @@ from r0.modules.priors.lib.xgboost_population_graph import XGBoostPopulationGrap
 from r0.modules.priors.lib.xgboost_population_output import generate_xgboost_population_graph
 
 type PopulationRecipe = (
-    TabICLConvertedMLP
+    TabICLAddressedMLP
+    | TabICLConvertedMLP
     | TabICLScalarMLP
     | TabICLPopulationNetwork
     | ClassFrequencyRecipe
@@ -62,6 +65,7 @@ type PopulationRecipe = (
 )
 
 POPULATION_RECIPE_TYPES = (
+    TabICLAddressedMLP,
     TabICLConvertedMLP,
     TabICLScalarMLP,
     TabICLPopulationNetwork,
@@ -92,6 +96,8 @@ def generate_population_recipe(
     task_id: int,
     device: str,
 ) -> TrainingTask:
+    if isinstance(recipe, TabICLAddressedMLP):
+        return generate_tabicl_addressed_mlp(recipe, seed=seed, task_id=task_id, device=device)
     if isinstance(recipe, TabICLConvertedMLP):
         return generate_tabicl_converted_mlp(recipe, seed=seed, task_id=task_id, device=device)
     if isinstance(recipe, TabICLScalarMLP):

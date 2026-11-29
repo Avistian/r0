@@ -86,6 +86,10 @@ def tabicl_spec(
 def construct_tabicl(
     construction: GraphConstruction, limits: p.CausalLimits, *, seed: int, task_id: int
 ):
+    if json.loads(construction.controls_json).get("topology") == "tabicl-fixed-mlp":
+        from r0.modules.generation.lib.tabicl_fixed_construction import construct_fixed_mlp
+
+        return construct_fixed_mlp(construction, limits, seed=seed, task_id=task_id)
     _, task, options, _, _, _, fit_seed = tabicl_spec(
         construction, limits, seed=seed, task_id=task_id
     )
@@ -103,6 +107,14 @@ def construct_tabicl(
 
 
 def validate_tabicl_request(request: Any) -> None:
+    if (
+        request.construction is not None
+        and json.loads(request.construction.controls_json).get("topology") == "tabicl-fixed-mlp"
+    ):
+        from r0.modules.generation.lib.tabicl_fixed_construction import fixed_mlp_controls
+
+        fixed_mlp_controls(request.construction, request.causal_limits or p.CausalLimits())
+        return
     if (
         request.construction is None
         or json.loads(request.construction.controls_json).get("topology")

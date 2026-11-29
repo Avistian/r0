@@ -123,7 +123,15 @@ def group_values(options: TabICLActivationOptions, rng: np.random.Generator, led
     return tuple(switches), activation, laws, shapes
 
 
-def subgroup_values(group: "TabICLGroupPrior", rng: np.random.Generator, ledger: RawDrawLedger):
+def subgroup_values(
+    group: "TabICLGroupPrior",
+    rng: np.random.Generator,
+    ledger: RawDrawLedger,
+    *,
+    mechanism_policy: str = "mix",
+):
+    if mechanism_policy not in ("mix", "mlp", "tree"):
+        raise ValueError("unknown TabICL subgroup mechanism policy")
     values = tuple(realize_scalar(law, rng, ledger, role) for role, law in group.scalar_laws)
     a, b = group.dropout_shapes
     ga = float(draw(ledger, rng, "dropout-gamma-a", "gamma", parameters=(("concentration", a),)))
@@ -131,6 +139,8 @@ def subgroup_values(group: "TabICLGroupPrior", rng: np.random.Generator, ledger:
     if not np.isfinite(ga + gb) or ga + gb <= 0:
         raise ValueError("degenerate TabICL subgroup Beta draw; no retry")
     dropout = 0.9 * ga / (ga + gb)
+    if mechanism_policy != "mix":
+        return values, dropout, mechanism_policy
     slot = int(
         draw(
             ledger,

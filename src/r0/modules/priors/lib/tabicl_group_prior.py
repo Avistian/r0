@@ -15,6 +15,18 @@ from r0.modules.priors.lib.tabicl_population_network import TabICLActivationOpti
 
 _OPTIONS = TabICLActivationOptions()
 _RAW = RawDrawLimits()
+_SUBGROUP_VERSIONS = {
+    "tabicl-9530bd6-subgroup-v1": "mix",
+    "tabicl-9530bd6-subgroup-fixed-mlp-v1": "mlp",
+    "tabicl-9530bd6-subgroup-fixed-tree-v1": "tree",
+}
+
+
+def subgroup_mechanism_policy(version: str) -> str:
+    """Decode only explicit versions; legacy mixed archives keep their original fields."""
+    if type(version) is not str or version not in _SUBGROUP_VERSIONS:
+        raise ValueError("unknown TabICL subgroup version")
+    return _SUBGROUP_VERSIONS[version]
 
 
 def _identity(value: int) -> None:
@@ -99,11 +111,16 @@ class TabICLSubgroup:
 
     def __post_init__(self) -> None:
         _identity(self.subgroup_id)
-        if type(self.group) is not TabICLGroupPrior or self.version != "tabicl-9530bd6-subgroup-v1":
+        if type(self.group) is not TabICLGroupPrior:
             raise ValueError("invalid TabICL subgroup controls")
         self.validate_replay()
 
+    @property
+    def mechanism_policy(self) -> str:
+        return subgroup_mechanism_policy(self.version)
+
     def validate_replay(self) -> None:
+        policy = self.mechanism_policy
         self.group.validate_replay()
         _raw(self.raw)
         if type(self.initial) is not GeneratorSnapshot or type(self.final) is not GeneratorSnapshot:
@@ -111,7 +128,9 @@ class TabICLSubgroup:
         rng = self.initial.restore(byte_limit=self.group.raw_limits.state_bytes)
         ledger = RawDrawLedger(limits=self.group.raw_limits)
         with ledger.transactions({"subgroup": rng}) as (streams, capture):
-            actual = subgroup_values(self.group, streams["subgroup"], capture)
+            actual = subgroup_values(
+                self.group, streams["subgroup"], capture, mechanism_policy=policy
+            )
             final = snapshot_generator(
                 streams["subgroup"], byte_limit=self.group.raw_limits.state_bytes
             )
@@ -161,9 +180,17 @@ def sample_tabicl_group_prior(
 
 
 def sample_tabicl_subgroup(
-    group: TabICLGroupPrior, subgroup_id: int, *, rng: np.random.Generator
+    group: TabICLGroupPrior,
+    subgroup_id: int,
+    *,
+    rng: np.random.Generator,
+    mechanism_policy: str = "mix",
 ) -> TabICLSubgroup:
+    """Realize shared laws; fixed policies skip the family draw without conditioning."""
     _identity(subgroup_id)
+    if type(mechanism_policy) is not str or mechanism_policy not in ("mix", "mlp", "tree"):
+        raise ValueError("unknown TabICL subgroup mechanism policy")
+    version = next(v for v, policy in _SUBGROUP_VERSIONS.items() if policy == mechanism_policy)
     if type(group) is not TabICLGroupPrior:
         raise ValueError("TabICL subgroup requires its retained group hyperlaws")
     group.validate_replay()
@@ -171,7 +198,9 @@ def sample_tabicl_subgroup(
     with ledger.transactions({"subgroup": rng}) as (streams, capture):
         active = streams["subgroup"]
         initial = snapshot_generator(active, byte_limit=group.raw_limits.state_bytes)
-        values, dropout, mechanism = subgroup_values(group, active, capture)
+        values, dropout, mechanism = subgroup_values(
+            group, active, capture, mechanism_policy=mechanism_policy
+        )
         return TabICLSubgroup(
             group,
             subgroup_id,
@@ -181,4 +210,5 @@ def sample_tabicl_subgroup(
             initial,
             snapshot_generator(active, byte_limit=group.raw_limits.state_bytes),
             capture.freeze(),
+            version,
         )

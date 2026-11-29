@@ -59,8 +59,8 @@ number of occupied labels.
 This conversion component is now integrated through
 [the converted MLP recipe](issue-28-tabicl-converted-mlp.md), which binds the group
 mode and preserves source and conversion custody through generated tasks,
-archives and inspection. Table-owned class sampling before fresh construction
-remains to be integrated. Source constant-feature removal, split class-presence checks,
+archives and inspection. The [fixed-shape fresh MLP constructor](issue-28-tabicl-addressed-mlp.md)
+also retains table-owned class sampling before mechanism construction. Source constant-feature removal, split class-presence checks,
 row-permutation repair and table retries are separate later dataset behaviors;
 this component does not silently perform them. Causal MLP construction and the
 complete MLP/tree mixture also remain unfinished.

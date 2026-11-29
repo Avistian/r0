@@ -101,6 +101,10 @@ def _source_matches(record: dict[str, Any], request: RunRequest, task_id: int) -
                 limits=request.causal_limits or CausalLimits(),
             ):
                 return False
+        if controls.get("topology") == "tabicl-fixed-mlp":
+            from r0.modules.generation.lib.tabicl_fixed_construction import fixed_mlp_record_matches
+
+            return fixed_mlp_record_matches(record, request, task_id)
         if controls.get("topology") == "tabicl-population-tree":
             from r0.modules.generation.lib.tabicl_construction import tabicl_record_matches
 

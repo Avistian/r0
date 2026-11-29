@@ -334,7 +334,7 @@ class GraphConstruction:
         self, limits: priors.CausalLimits, *, episode_seed: int = 0, task_id: int = 0
     ) -> priors.Recipe:
         fields = json.loads(self.controls_json)
-        if fields.get("topology") == "tabicl-population-tree":
+        if str(fields.get("topology")).startswith("tabicl-"):
             from r0.modules.generation.lib.tabicl_construction import construct_tabicl
 
             return construct_tabicl(self, limits, seed=episode_seed, task_id=task_id)

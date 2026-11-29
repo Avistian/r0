@@ -31,10 +31,11 @@ nodes; source scalar errors and converted target errors are reported separately.
 Only original table row indices may be inspected, including repeated selections.
 
 This composition uses an **already selected table class count** in `options`.
-The class-count mixture still needs integration before fresh mechanism
-construction. The fresh group/subgroup-addressed constructor, causal MLP geometry,
-complete tree binding, full MLP/tree mixture, constant-feature removal, split
-repair and whole-table retry policies are not supplied by this wrapper. Conversion
+The [fixed-shape addressed constructor](issue-28-tabicl-addressed-mlp.md) now
+samples that count before fresh mechanism construction and retains logical
+group/subgroup identities. Sampled shape laws, causal MLP geometry, complete tree
+binding, the full MLP/tree mixture, constant-feature removal, split repair and
+whole-table retry policies remain separate requirements. Conversion
 remains a finite-input float64 adaptation; see
 [the conversion contract](issue-28-tabicl-conversion.md) for exact qualifications.
 
