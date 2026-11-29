@@ -86,6 +86,10 @@ def tabicl_spec(
 def construct_tabicl(
     construction: GraphConstruction, limits: p.CausalLimits, *, seed: int, task_id: int
 ):
+    if json.loads(construction.controls_json).get("topology") == "tabicl-fixed-scm":
+        from r0.modules.generation.lib.tabicl_scm_construction import construct_fixed_scm
+
+        return construct_fixed_scm(construction, limits, seed=seed, task_id=task_id)
     if json.loads(construction.controls_json).get("topology") == "tabicl-fixed-mlp":
         from r0.modules.generation.lib.tabicl_fixed_construction import construct_fixed_mlp
 
@@ -107,6 +111,16 @@ def construct_tabicl(
 
 
 def validate_tabicl_request(request: Any) -> None:
+    if (
+        request.construction is not None
+        and json.loads(request.construction.controls_json).get("topology") == "tabicl-fixed-scm"
+    ):
+        from r0.modules.generation.lib.tabicl_scm_construction import fixed_scm_controls
+
+        if request.device != "cpu":
+            raise ValueError("TabICL tree/mixed fitting requires CPU")
+        fixed_scm_controls(request.construction, request.causal_limits or p.CausalLimits())
+        return
     if (
         request.construction is not None
         and json.loads(request.construction.controls_json).get("topology") == "tabicl-fixed-mlp"

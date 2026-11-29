@@ -24,6 +24,11 @@ from r0.modules.priors.lib.tabicl_fixed_mlp import (
     TabICLFixedMLPRequest,
     sample_tabicl_addressed_mlp,
 )
+from r0.modules.priors.lib.tabicl_fixed_scm import (
+    TabICLAddressedSCM,
+    TabICLFixedSCMRequest,
+    sample_tabicl_addressed_scm,
+)
 from r0.modules.priors.lib.tabicl_fourier import sample_tabicl_fourier_activation
 from r0.modules.priors.lib.tabicl_group_decoding import (
     tabicl_group_prior_from_dict,
@@ -52,6 +57,9 @@ from r0.modules.priors.lib.tabicl_subgroup_tree import (
 from r0.modules.priors.lib.tabicl_subgroup_tree_output import tabicl_subgroup_tree_from_dict
 
 __all__ = [
+    "TabICLAddressedSCM",
+    "TabICLFixedSCMRequest",
+    "sample_tabicl_addressed_scm",
     "TabICLSubgroupTree",
     "sample_tabicl_subgroup_tree",
     "tabicl_subgroup_tree_from_dict",
