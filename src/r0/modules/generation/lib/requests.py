@@ -284,6 +284,9 @@ def generate_requested(request: RunRequest, task_id: int) -> TrainingTask:
     try:
         return request.observation.apply(source, request.causal_limits or CausalLimits())
     except (ValueError, RuntimeError, MemoryError) as error:
+        from r0.modules.generation.lib.observation_failure_evidence import capture_source
+
+        capture_source(error, source.recipe_json)
         mark_failure_stage(error, "observation")
         raise
 
