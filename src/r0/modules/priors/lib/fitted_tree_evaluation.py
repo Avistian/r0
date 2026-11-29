@@ -64,6 +64,11 @@ def fitted_output_scores(output: FittedTreeOutput, inputs: torch.Tensor) -> torc
     return scores
 
 
+# Split tables can have shared multichannel leaves even when the higher-level
+# ensemble's regression adapter expects one channel per output.
+evaluate_fitted_split_table = _tree
+
+
 def evaluate_fitted_tree(function: FrozenFittedTreeFunction, inputs: torch.Tensor) -> torch.Tensor:
     values = inputs.to(torch.float32)
     if not torch.isfinite(values).all():

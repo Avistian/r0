@@ -38,6 +38,8 @@ from r0.modules.priors.lib.tabicl_fixed_scm import TabICLAddressedSCM
 from r0.modules.priors.lib.tabicl_fixed_scm_output import generate_tabicl_addressed_scm
 from r0.modules.priors.lib.tabicl_population_network import TabICLPopulationNetwork
 from r0.modules.priors.lib.tabicl_population_output import generate_tabicl_population_network
+from r0.modules.priors.lib.tabicl_retry_output import generate_tabicl_retried_source
+from r0.modules.priors.lib.tabicl_retry_records import TabICLRetriedSource
 from r0.modules.priors.lib.tabicl_scalar_mlp import TabICLScalarMLP
 from r0.modules.priors.lib.tabicl_scalar_output import generate_tabicl_scalar_mlp
 from r0.modules.priors.lib.tabicl_subgroup_tree import TabICLSubgroupTree
@@ -49,7 +51,8 @@ from r0.modules.priors.lib.xgboost_population_graph import XGBoostPopulationGrap
 from r0.modules.priors.lib.xgboost_population_output import generate_xgboost_population_graph
 
 type PopulationRecipe = (
-    TabICLAddressedSource
+    TabICLRetriedSource
+    | TabICLAddressedSource
     | TabICLCausalMLP
     | TabICLAddressedSCM
     | TabICLSubgroupTree
@@ -77,6 +80,7 @@ type PopulationRecipe = (
 )
 
 POPULATION_RECIPE_TYPES = (
+    TabICLRetriedSource,
     TabICLAddressedSource,
     TabICLCausalMLP,
     TabICLAddressedSCM,
@@ -112,6 +116,8 @@ def generate_population_recipe(
     task_id: int,
     device: str,
 ) -> TrainingTask:
+    if isinstance(recipe, TabICLRetriedSource):
+        return generate_tabicl_retried_source(recipe, seed=seed, task_id=task_id, device=device)
     if isinstance(recipe, TabICLAddressedSource):
         return generate_tabicl_addressed_source(recipe, seed=seed, task_id=task_id, device=device)
     if isinstance(recipe, TabICLCausalMLP):

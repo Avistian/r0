@@ -25,6 +25,7 @@ from r0.modules.priors.lib.tabicl_converted_mlp import (
     TabICLConvertedMLP,
     convert_tabicl_scalar_mlp,
 )
+from r0.modules.priors.lib.tabicl_filter import TabICLFilterOptions
 from r0.modules.priors.lib.tabicl_fixed_mlp import (
     TabICLAddressedMLP,
     TabICLFixedMLPRequest,
@@ -52,6 +53,9 @@ from r0.modules.priors.lib.tabicl_population_network import (
     sample_tabicl_population_network,
 )
 from r0.modules.priors.lib.tabicl_random_scale import sample_tabicl_random_scale
+from r0.modules.priors.lib.tabicl_retry_records import TabICLRetriedSource
+from r0.modules.priors.lib.tabicl_retry_request import TabICLRetryRequest
+from r0.modules.priors.lib.tabicl_retry_sampling import sample_tabicl_retried_source
 from r0.modules.priors.lib.tabicl_scalar_decoding import tabicl_scalar_mlp_from_dict
 from r0.modules.priors.lib.tabicl_scalar_mlp import TabICLScalarMLP, sample_tabicl_scalar_mlp
 from r0.modules.priors.lib.tabicl_selector import sample_tabicl_activation_pipelines
@@ -68,6 +72,10 @@ from r0.modules.priors.lib.tabicl_subgroup_tree import (
 from r0.modules.priors.lib.tabicl_subgroup_tree_output import tabicl_subgroup_tree_from_dict
 
 __all__ = [
+    "TabICLRetriedSource",
+    "TabICLRetryRequest",
+    "sample_tabicl_retried_source",
+    "TabICLFilterOptions",
     "TabICLSourceRequest",
     "TabICLAddressedSource",
     "sample_tabicl_addressed_source",

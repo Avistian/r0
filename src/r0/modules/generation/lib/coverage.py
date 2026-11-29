@@ -48,6 +48,7 @@ def fresh_source_request(request: RunRequest) -> bool:
             "tabicl-fixed-mlp",
             "tabicl-fixed-scm",
             "tabicl-source",
+            "tabicl-retried-source",
         ):
             return True
         if json.loads(request.construction.controls_json).get("topology") == "categorical-source":
