@@ -41,6 +41,9 @@ class SourceRootProfile:
                 "p1-code-normal",
                 "p1-code-uniform",
                 "p1-code-mixed",
+                "tabicl-code-normal",
+                "tabicl-code-uniform",
+                "tabicl-code-mixed",
                 "p2-node-mixture-r0",
                 "forced-r0",
             )
@@ -54,8 +57,8 @@ class SourceRootProfile:
                 raise ValueError("forced root requires one named family per coordinate")
         elif self.families:
             raise ValueError("unused forced root families")
-        if self.presample_gaussian and not self.selector.startswith("p1-code-"):
-            raise ValueError("presampling flag belongs to P1 code profiles")
+        if self.presample_gaussian and not self.selector.startswith(("p1-code-", "tabicl-code-")):
+            raise ValueError("presampling flag belongs to P1 or TabICL code profiles")
         if not finite_number(self.unbounded_exponent) or self.unbounded_exponent <= 1:
             raise ValueError("unbounded Zipf exponent must exceed one")
         if "zipf_unbounded" not in self.families and self.unbounded_exponent != 2.5:
@@ -69,6 +72,28 @@ class SourceRootProfile:
             raise ValueError("unused P2 reconstruction probability")
 
     @property
+    def is_mixed(self) -> bool:
+        return self.selector in ("p1-code-mixed", "tabicl-code-mixed")
+
+    @property
+    def category_count_high(self) -> int:
+        return 19 if self.selector.startswith("tabicl-code-") else 9
+
+    @property
+    def threshold_roles(self) -> tuple[str, ...]:
+        return (
+            (
+                "zipf_threshold"
+                if self.selector == "tabicl-code-mixed"
+                else "zipf_threshold_unused",
+                "categorical_threshold",
+                "normal_threshold",
+            )
+            if self.is_mixed
+            else ()
+        )
+
+    @property
     def gaussian_width(self) -> int:
         return self.width if self.presample_gaussian else self.families.count("presampled_gaussian")
 
@@ -76,35 +101,47 @@ class SourceRootProfile:
     def source(self) -> str:
         if self.selector.startswith("p1-code-"):
             return "tabpfn-mlp-778f0d0-law-selection"
+        if self.selector.startswith("tabicl-code-"):
+            return "tabicl-9530bd6-law-selection"
         if self.selector == "p2-node-mixture-r0":
             return "tabpfn2-node-normal-uniform-r0-probability"
         return "r0-forced-coordinate-laws"
 
     def worst_draws(self) -> tuple[RawDrawSpec, ...]:
-        """Bound every conditional branch before sampling, including maximum K=10."""
+        """Bound conditional draws before sampling, using the profile-specific category cap."""
         specs: list[RawDrawSpec] = []
         if self.gaussian_width:
             for role in ("gaussian_means", "gaussian_scale_factors"):
                 specs.append(
                     RawDrawSpec(("root-profile", "model"), role, "normal", (self.gaussian_width,))
                 )
-        if self.selector == "p1-code-mixed":
-            for role in ("zipf_threshold_unused", "categorical_threshold", "normal_threshold"):
+        if self.is_mixed:
+            for role in self.threshold_roles:
                 specs.append(RawDrawSpec(("root-profile", "selection"), role, "random", ()))
         if self.selector == "p2-node-mixture-r0":
             specs.append(RawDrawSpec(("root-profile", "selection"), "node_family", "random", ()))
         for i in range(self.width):
             owner = ("root-profile", f"coordinate:{i}")
             family = self.families[i] if self.families else ""
-            mixed = self.selector == "p1-code-mixed"
+            mixed = self.is_mixed
             if mixed:
                 for role in ("normal_test", "categorical_test"):
                     specs.append(RawDrawSpec(owner, role, "random", ()))
+            if self.selector == "tabicl-code-mixed":
+                specs.append(RawDrawSpec(owner, "zipf_test", "random", ()))
             if mixed or family == "categorical":
                 specs.extend(
                     (
-                        RawDrawSpec(owner, "category_count", "integers", (), (("high", 9),)),
-                        RawDrawSpec(owner, "category_weights", "random", (10,)),
+                        RawDrawSpec(
+                            owner,
+                            "category_count",
+                            "integers",
+                            (),
+                            (("high", self.category_count_high),),
+                        ),
+                        RawDrawSpec(
+                            owner, "category_weights", "random", (self.category_count_high + 1,)
+                        ),
                     )
                 )
             if mixed or family == "zipf_clipped":

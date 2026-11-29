@@ -52,15 +52,14 @@ def realize_root_profile(
             for mu, z in zip(means, factors, strict=True)
         )
     thresholds: tuple[float, ...] = ()
-    normal_threshold, categorical_threshold = 0.0, 0.0
+    normal_threshold, categorical_threshold, zipf_threshold = 0.0, 0.0, 0.0
     owner = ("root-profile", "selection")
-    if profile.selector == "p1-code-mixed":
+    if profile.is_mixed:
         thresholds = tuple(
-            0.66 * float(draw(selection, owner, role))
-            for role in ("zipf_threshold_unused", "categorical_threshold", "normal_threshold")
+            0.66 * float(draw(selection, owner, role)) for role in profile.threshold_roles
         )
     if thresholds:
-        categorical_threshold, normal_threshold = thresholds[1], thresholds[2]
+        zipf_threshold, categorical_threshold, normal_threshold = thresholds
     node_family = ""
     if profile.selector == "p2-node-mixture-r0":
         u = float(draw(selection, owner, "node_family"))
@@ -73,15 +72,20 @@ def realize_root_profile(
             family = profile.families[i]
         elif profile.selector == "p2-node-mixture-r0":
             family = node_family
-        elif profile.selector == "p1-code-uniform":
+        elif profile.selector in ("p1-code-uniform", "tabicl-code-uniform"):
             family = "unit_uniform"
         elif (
-            profile.selector == "p1-code-normal"
+            profile.selector in ("p1-code-normal", "tabicl-code-normal")
             or float(draw(selection, owner, "normal_test")) > normal_threshold
         ):
             family = "gaussian"
         elif float(draw(selection, owner, "categorical_test")) > categorical_threshold:
             family = "categorical"
+        elif (
+            profile.selector == "tabicl-code-mixed"
+            and float(draw(selection, owner, "zipf_test")) <= zipf_threshold
+        ):
+            family = "unit_uniform"
         else:
             family = "zipf_clipped"
         if family == "gaussian" and profile.presample_gaussian:
@@ -91,7 +95,13 @@ def realize_root_profile(
             gaussian_index += 1
         elif family == "categorical":
             count = 2 + int(
-                draw(selection, owner, "category_count", "integers", parameters=(("high", 9),))
+                draw(
+                    selection,
+                    owner,
+                    "category_count",
+                    "integers",
+                    parameters=(("high", profile.category_count_high),),
+                )
             )
             weights = draw(selection, owner, "category_weights", shape=(count,))
             total = float(cast(Any, np.sum(weights)))

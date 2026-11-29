@@ -41,7 +41,9 @@ def sampled_source_root_profile_from_dict(
     for coordinate in cast(dict[str, Any], law)["coordinates"]:
         if type(coordinate) is not dict:
             raise ValueError("root coordinate must be a JSON object")
-        fitted_array(cast(dict[str, Any], coordinate).get("probabilities"), 10)
+        fitted_array(
+            cast(dict[str, Any], coordinate).get("probabilities"), profile.category_count_high + 1
+        )
     fields["law"] = source_root_from_dict(cast(dict[str, Any], law))
     gaussian = fitted_array(fields["model_gaussians"], profile.gaussian_width)
     for coordinate in gaussian:
@@ -79,7 +81,7 @@ def sampled_source_root_profile_from_dict(
             if len(values) != 2:
                 raise ValueError("root raw parameter pair differs")
             if type(values[1]) in (list, tuple):
-                fitted_array(values[1], 10)
+                fitted_array(values[1], profile.category_count_high + 1)
     if sum(len(record["values"]) for record in raw) > sum(s.numbers for s in specs):
         raise ValueError("root raw record total exceeds profile bound")
     fields["raw"] = tuple(decode_fitted_raw_draw(record) for record in raw)

@@ -61,7 +61,9 @@ def _decode(data: dict[str, Any], limits: CausalLimits) -> SampledSourceRootBase
     for coordinate in coordinates:
         if type(coordinate) is not dict:
             raise ValueError("sampled root coordinate must be an object")
-        fitted_array(cast(dict[str, Any], coordinate).get("probabilities"), 10)
+        fitted_array(
+            cast(dict[str, Any], coordinate).get("probabilities"), request.category_count_high + 1
+        )
     law = source_root_from_dict(law_record)
     modes = fitted_array(record["modes"], request.width)
     rows = record["calibration_rows"]

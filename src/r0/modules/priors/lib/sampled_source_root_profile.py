@@ -39,7 +39,7 @@ class SampledSourceRootProfile:
             or len(self.model_gaussians) != self.profile.gaussian_width
             or any(type(v) is not SourceRootCoordinate for v in self.model_gaussians)
             or type(self.thresholds) is not tuple
-            or len(self.thresholds) != (3 if self.profile.selector == "p1-code-mixed" else 0)
+            or len(self.thresholds) != (3 if self.profile.is_mixed else 0)
             or self.source != self.profile.source
             or type(self.raw) is not tuple
             or any(type(v) is not RawDrawRecord for v in self.raw)
@@ -85,7 +85,7 @@ class SampledSourceRootProfile:
     @property
     def source_normalization(self) -> tuple[str, ...]:
         """Required source operations, not transforms applied by this frozen law."""
-        if self.profile.selector != "p1-code-mixed":
+        if not self.profile.is_mixed:
             return ("none",) * self.law.width
         return tuple(
             "batch-sample-standardization"
