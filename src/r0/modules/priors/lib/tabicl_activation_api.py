@@ -21,10 +21,15 @@ from r0.modules.priors.lib.tabicl_population_network import (
     sample_tabicl_population_network,
 )
 from r0.modules.priors.lib.tabicl_random_scale import sample_tabicl_random_scale
+from r0.modules.priors.lib.tabicl_scalar_decoding import tabicl_scalar_mlp_from_dict
+from r0.modules.priors.lib.tabicl_scalar_mlp import TabICLScalarMLP, sample_tabicl_scalar_mlp
 from r0.modules.priors.lib.tabicl_selector import sample_tabicl_activation_pipelines
 from r0.modules.priors.lib.tabicl_sine import sample_tabicl_sine
 
 __all__ = [
+    "tabicl_scalar_mlp_from_dict",
+    "TabICLScalarMLP",
+    "sample_tabicl_scalar_mlp",
     "TabICLGroupPrior",
     "TabICLSubgroup",
     "sample_tabicl_group_prior",

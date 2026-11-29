@@ -82,7 +82,16 @@ def _product(left: ChannelCertificate, right: ChannelCertificate) -> ChannelCert
 def _activation(
     channels: list[ChannelCertificate], activation: CausalActivation
 ) -> list[ChannelCertificate]:
-    normalized = isinstance(activation, CalibratedActivation | CalibratedStandardization)
+    # Finite first-table statistics define a frozen affine map, not an estimate
+    # asserting that the source distribution has a finite second moment. Keep
+    # the incoming moment order below; this exception certifies no new moments.
+    first_table = (
+        isinstance(activation, CalibratedStandardization)
+        and activation.calibration_version == "tabicl-first-population-standardization-v1"
+    )
+    normalized = (
+        isinstance(activation, CalibratedActivation | CalibratedStandardization) and not first_table
+    )
     if (normalized or activation.kind == "l2_normalize") and any(c.order <= 2 for c in channels):
         raise MomentCertificationError(
             "functional normalization requires certified finite input second moments"
