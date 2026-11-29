@@ -307,3 +307,5 @@ class-balance outcomes and exact-content audit are recorded in the
 [frequency report](issue-30-frequency-campaign.md). Evidence is gitignored under
 `docs/evidence/issue-30-colab-curriculum-pin/` for the updated pin. Existing V1–V5 plan identities remain
 unchanged; use a new directory when selecting a different campaign or source pin.
+
+Newer observation, probability-forest and mixing examples are in the [policy notebook](../notebooks/generation-policies.ipynb); see its [usage guide](generation-policies-guide.md).

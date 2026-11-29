@@ -36,7 +36,4 @@ are unchanged, and exercise saved archive loading and zero-generation resume.
 RED/GREEN and CLI evidence is ignored under
 `docs/evidence/issue-29-coupled-ensembles/`.
 
-This adds one correlated ensemble family. Continuous correlations between distinct
-leaf parameters, structure-only coupling, shared bootstrap/fitting populations,
-probability-leaf/vote policies and the complete source-specific forest audit
-remain open in #29. These requirements are not replaced by common-stream coupling.
+This adds one correlated ensemble family. Distinct probability leaves now also support [grouped latent-logit correlation](issue-29-probability-forests.md), alongside standalone probability pooling and vote policies. Structure-only coupling, shared bootstrap/fitting populations and the complete source-specific forest audit remain open in #29. These requirements are not replaced by common-stream coupling.

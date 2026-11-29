@@ -80,3 +80,21 @@ Ignored `docs/evidence/issue-28-completion-audit/` retains issue snapshots and
 fingerprints of inspected source files. This document adds no new scope exclusions.
 The next implementation priority is G01, while G04/G05 require careful reuse of
 existing tree/native-output machinery rather than duplicate evaluators.
+
+## Later implementation checkpoints
+
+The baseline queue above is historical. Since that audit, sampled observation
+hyperpriors and simulator-driver binding have public request/CLI/archive paths
+(G01/G02), including sampled policies composed with GP, population and intervention
+lifecycles. Standalone probability-leaf forests supply Dirichlet, logistic-normal,
+fixed and one-hot distributions with arithmetic/geometric/vote pooling (G04).
+Commit `b9208f1` adds four shared-factor scopes for continuous nonnegative
+latent-logit correlation (part of G05). See the current option-progress documents
+for remaining composition, fitting and calibration qualifications.
+
+The supplementary [policy notebook](../notebooks/generation-policies.ipynb)
+and [guide](generation-policies-guide.md) expose these newer request examples and
+cost/adaptive policies at that pinned source (part of G08). They supplement the
+V9 campaign; they do not extend its joint quotas automatically. The complete
+atomic ledger, combined checks, production-scale evidence and hosted Colab
+qualification remain open. No queue item is closed solely by this checkpoint.
