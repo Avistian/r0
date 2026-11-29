@@ -4,9 +4,10 @@ This component advances P1.graph.02–.09 in issue #28. It constructs a bounded
 channel catalog and an immutable selection receipt, with strict archive replay.
 The versioned observation recipe now retains this receipt through the generation
 dispatcher, task archives, traces and interventions. A guarded local workbench and shared notebook callback now expose these
-workflows; actual hosted Colab verification remains required. Variable-width networks and nonsequential architectures remain explicit
-future extensions; this first source profile requires equal-width sequential,
-single-expert blocks without gates or skips. No failed request enlarges layers,
+workflows; actual hosted Colab verification remains required. The P1 source
+profiles require equal-width sequential, single-expert blocks without gates or
+skips. The implemented `r0-propagated-block-v1` extension supports variable widths
+and all seven architecture families, as detailed below. No failed request enlarges layers,
 resamples a network, substitutes a policy, or retries a selection.
 
 ## Source contracts
