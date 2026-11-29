@@ -4,7 +4,7 @@ import json
 from dataclasses import asdict, replace
 
 from r0.modules.priors.lib.representatives import encode, record_fingerprint
-from r0.modules.priors.lib.tabicl_population_output import generate_tabicl_population_network
+from r0.modules.priors.lib.tabicl_population_output import emit_validated_tabicl_population
 from r0.modules.priors.lib.tabicl_scalar_mlp import TabICLScalarMLP
 from r0.modules.priors.lib.training_task import TrainingTask
 
@@ -13,7 +13,14 @@ def generate_tabicl_scalar_mlp(
     recipe: TabICLScalarMLP, *, seed: int, task_id: int, device: str = "cpu"
 ) -> TrainingTask:
     recipe.validate_custody()
-    task = generate_tabicl_population_network(
+    return emit_validated_tabicl_scalar(recipe, seed=seed, task_id=task_id, device=device)
+
+
+def emit_validated_tabicl_scalar(
+    recipe: TabICLScalarMLP, *, seed: int, task_id: int, device: str
+) -> TrainingTask:
+    """Internal emission after source custody was validated in this operation."""
+    task = emit_validated_tabicl_population(
         recipe.population, seed=seed, task_id=task_id, device=device
     )
     config = asdict(recipe)

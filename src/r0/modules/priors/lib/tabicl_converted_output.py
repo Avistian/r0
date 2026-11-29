@@ -13,7 +13,10 @@ from r0.modules.priors.lib.representatives import encode, record_fingerprint
 from r0.modules.priors.lib.tabicl_conversion_decoding import tabicl_conversion_from_dict
 from r0.modules.priors.lib.tabicl_converted_mlp import TabICLConvertedMLP
 from r0.modules.priors.lib.tabicl_scalar_decoding import tabicl_scalar_mlp_from_dict
-from r0.modules.priors.lib.tabicl_scalar_output import generate_tabicl_scalar_mlp
+from r0.modules.priors.lib.tabicl_scalar_output import (
+    emit_validated_tabicl_scalar,
+    generate_tabicl_scalar_mlp,
+)
 from r0.modules.priors.lib.training_features import TrainingFeature
 from r0.modules.priors.lib.training_task import TrainingTask
 
@@ -36,8 +39,25 @@ def tabicl_converted_mlp_from_dict(
 def generate_tabicl_converted_mlp(
     recipe: TabICLConvertedMLP, *, seed: int, task_id: int, device: str = "cpu"
 ) -> TrainingTask:
-    recipe.validate_custody()
-    original = generate_tabicl_scalar_mlp(recipe.source, seed=seed, task_id=task_id, device=device)
+    if any(type(v) is not int for v in (seed, task_id)) or (seed, task_id) != (
+        recipe.source.population.seed,
+        recipe.source.population.task_id,
+    ):
+        raise ValueError("converted MLP requires its retained table identity")
+    original = recipe.validated_source_task()
+    if device != "cpu":
+        original = emit_validated_tabicl_scalar(
+            recipe.source, seed=seed, task_id=task_id, device=device
+        )
+    return emit_validated_tabicl_conversion(
+        recipe, original, seed=seed, task_id=task_id, device=device
+    )
+
+
+def emit_validated_tabicl_conversion(
+    recipe: TabICLConvertedMLP, original: TrainingTask, *, seed: int, task_id: int, device: str
+) -> TrainingTask:
+    """Internal transport assembly using source tensors validated in this operation."""
     config = asdict(recipe)
     record = json.loads(original.recipe_json)
     record["recipe"] = config

@@ -64,12 +64,19 @@ def tabicl_population_network_from_dict(
 def generate_tabicl_population_network(
     recipe: TabICLPopulationNetwork, *, seed: int, task_id: int, device: str = "cpu"
 ) -> TrainingTask:
+    recipe.validate_custody()
+    return emit_validated_tabicl_population(recipe, seed=seed, task_id=task_id, device=device)
+
+
+def emit_validated_tabicl_population(
+    recipe: TabICLPopulationNetwork, *, seed: int, task_id: int, device: str
+) -> TrainingTask:
+    """Internal emission after this operation has validated population custody."""
     if any(type(v) is not int for v in (seed, task_id)) or (seed, task_id) != (
         recipe.seed,
         recipe.task_id,
     ):
         raise ValueError("TabICL population network requires its retained table identity")
-    recipe.validate_custody()
     task = generate_functional_causal(
         recipe.base, seed=seed, task_id=task_id, device=device, root_populations=recipe.context()
     )

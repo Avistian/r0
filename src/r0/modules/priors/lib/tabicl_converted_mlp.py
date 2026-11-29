@@ -12,6 +12,7 @@ from r0.modules.priors.lib.tabicl_conversion_record import (
 )
 from r0.modules.priors.lib.tabicl_scalar_mlp import TabICLScalarMLP
 from r0.modules.priors.lib.tabicl_scalar_output import generate_tabicl_scalar_mlp
+from r0.modules.priors.lib.training_task import TrainingTask
 
 
 @dataclass(frozen=True, slots=True)
@@ -38,6 +39,10 @@ class TabICLConvertedMLP:
         self.validate_custody()
 
     def validate_custody(self) -> None:
+        self.validated_source_task()
+
+    def validated_source_task(self) -> TrainingTask:
+        """Validate completely and return fresh local source tensors for this operation."""
         if (
             self.version != "tabicl-converted-mlp-v1"
             or type(self.source) is not TabICLScalarMLP
@@ -63,6 +68,7 @@ class TabICLConvertedMLP:
         )
         self.conversion.validate_replay(original.inputs.numpy(), original.scores.numpy())
         _ = self.task  # Validate the emitted task geometry, including padded feature count.
+        return original
 
 
 def convert_tabicl_scalar_mlp(

@@ -22,6 +22,7 @@ from r0.modules.priors.lib.tabicl_group_prior import (
 )
 from r0.modules.priors.lib.tabicl_population_network import TabICLActivationOptions
 from r0.modules.priors.lib.tabicl_scalar_mlp import sample_tabicl_scalar_mlp
+from r0.modules.priors.lib.training_task import TrainingTask
 
 
 @dataclass(frozen=True, slots=True)
@@ -84,6 +85,10 @@ class TabICLAddressedMLP:
         self.validate_custody()
 
     def validate_custody(self) -> None:
+        self.validated_source_task()
+
+    def validated_source_task(self) -> TrainingTask:
+        """Validate this envelope and return only operation-local source tensors."""
         if (
             self.version != "tabicl-addressed-mlp-r0-v1"
             or type(self.request) is not TabICLFixedMLPRequest
@@ -141,7 +146,7 @@ class TabICLAddressedMLP:
         ):
             raise ValueError("addressed MLP exceeds aggregate limits")
         self.class_count.validate_replay()
-        self.recipe.validate_custody()
+        return self.recipe.validated_source_task()
 
 
 def sample_tabicl_addressed_mlp(

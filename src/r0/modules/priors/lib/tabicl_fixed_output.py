@@ -13,11 +13,12 @@ from r0.modules.priors.lib.representatives import encode, record_fingerprint
 from r0.modules.priors.lib.tabicl_addressing import TabICLAddressing
 from r0.modules.priors.lib.tabicl_class_count import tabicl_class_count_from_dict
 from r0.modules.priors.lib.tabicl_converted_output import (
-    generate_tabicl_converted_mlp,
+    emit_validated_tabicl_conversion,
     tabicl_converted_mlp_from_dict,
 )
 from r0.modules.priors.lib.tabicl_fixed_mlp import TabICLAddressedMLP, TabICLFixedMLPRequest
 from r0.modules.priors.lib.tabicl_population_network import TabICLActivationOptions
+from r0.modules.priors.lib.tabicl_scalar_output import emit_validated_tabicl_scalar
 from r0.modules.priors.lib.training_task import TrainingTask
 
 
@@ -61,8 +62,14 @@ def generate_tabicl_addressed_mlp(
         or (seed, task_id) != (recipe.episode_seed, recipe.task_id)
     ):
         raise ValueError("addressed MLP requires its retained global task identity")
-    recipe.validate_custody()
-    task = generate_tabicl_converted_mlp(recipe.recipe, seed=seed, task_id=task_id, device=device)
+    original = recipe.validated_source_task()
+    if device != "cpu":
+        original = emit_validated_tabicl_scalar(
+            recipe.recipe.source, seed=seed, task_id=task_id, device=device
+        )
+    task = emit_validated_tabicl_conversion(
+        recipe.recipe, original, seed=seed, task_id=task_id, device=device
+    )
     config = asdict(recipe)
     record = json.loads(task.recipe_json)
     record["recipe"] = config
