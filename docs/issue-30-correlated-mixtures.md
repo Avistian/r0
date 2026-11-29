@@ -34,11 +34,14 @@ import numpy as np
 from r0.modules import generation as g
 
 # template is a CoveragePlan containing these named strata.
-prior = g.CorrelatedCoverageMixturePrior(template, (
-    ("linear", 0.0, (1.0, 0.0)),
-    ("polynomial", 0.0, (1.0, 0.5)),
-    ("rff", 0.0, (-1.0, 0.5)),
-))
+prior = g.CorrelatedCoverageMixturePrior(
+    template,
+    (
+        ("linear", 0.0, (1.0, 0.0)),
+        ("polynomial", 0.0, (1.0, 0.5)),
+        ("rff", 0.0, (-1.0, 0.5)),
+    ),
+)
 record = g.sample_coverage_mixture(prior, rng=np.random.default_rng(30))
 # Persist record.to_json() before executing any shard. Resume that same receipt.
 ```

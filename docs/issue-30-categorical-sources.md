@@ -37,7 +37,10 @@ from r0.modules import generation as g
 # a and b are existing one-task RunRequests with fresh source generation.
 request = g.categorical_source_request(
     (("family-a", 7, a), ("family-b", 3, b)),
-    seed=57, selector_seed=30, count=12, group_size=4,
+    seed=57,
+    selector_seed=30,
+    count=12,
+    group_size=4,
 )
 result = g.run_generation(request, Path("categorical-data"))
 # Repeat with the identical request/output to verify and skip committed archives.
