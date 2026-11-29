@@ -17,6 +17,7 @@ from r0.modules.priors.lib.joint_sampling import JointSamplingContext
 from r0.modules.priors.lib.joint_sampling_records import JointSamplingRecord, validate_path
 from r0.modules.priors.lib.joint_weight_plans import JointWeightPlan, sample_joint_weights
 from r0.modules.priors.lib.parameter_preferences import NumericalParameter
+from r0.modules.priors.lib.prototype_converter_prior import PrototypeConverterPrior
 
 _ALL_FEATURES = CategoricalParameter("cat_use_all_features", ("false", "true"))
 
@@ -86,7 +87,7 @@ def converter_parameter(role: str, cardinality: int) -> NumericalParameter:
 @dataclass(frozen=True, slots=True)
 class CategoricalConverterPlan:
     operation: tuple[str, ...]
-    prior: CategoricalConverterPrior
+    prior: CategoricalConverterPrior | PrototypeConverterPrior
     vocabulary: tuple[str, ...]
     mode: str
     width: int
@@ -103,7 +104,7 @@ class CategoricalConverterPlan:
         validate_path(self.operation)
         if (
             self.version != "independent-category-converter-plan-v1"
-            or type(self.prior) is not CategoricalConverterPrior
+            or type(self.prior) not in (CategoricalConverterPrior, PrototypeConverterPrior)
             or self.mode not in self.prior.modes
             or type(self.width) is not int
             or not 1 <= self.width < 2**63
@@ -117,6 +118,16 @@ class CategoricalConverterPlan:
             raise ValueError(
                 "converter plan requires version, vocabulary, geometry and enabled mode"
             )
+        if isinstance(self.prior, PrototypeConverterPrior):
+            if (
+                self.width != self.prior.width
+                or self.all_features is not None
+                or self.exponent != 2.0
+                or self.factor != 1.0
+                or any(v is not None for v in (self.embeddings, self.weights, self.function))
+            ):
+                raise ValueError("prototype plan must retain its direct vector law and width")
+            return
         if self.mode.startswith("softmax_"):
             if (
                 self.width != len(self.vocabulary)
@@ -171,6 +182,14 @@ class CategoricalConverterPlan:
     def validate(self, decisions: JointSamplingRecord) -> None:
         events = operation_events(decisions, self.operation)
         own = tuple(e for e in events if e.operation == self.operation)
+        if isinstance(self.prior, PrototypeConverterPrior):
+            if (
+                len(events) != 1
+                or tuple(e.role for e in own) != ("mode",)
+                or categorical_binding(own[0], decisions, self.prior.request()).value != self.mode
+            ):
+                raise ValueError("prototype plan mode ownership differs")
+            return
         roles = (
             ("mode", "factor")
             if self.mode.startswith("softmax_")
@@ -216,10 +235,16 @@ def sample_categorical_converter(
     *,
     vocabulary: tuple[str, ...],
     calibration_rows: int,
-    prior: CategoricalConverterPrior,
+    prior: CategoricalConverterPrior | PrototypeConverterPrior,
 ) -> CategoricalConverterPlan:
     with context.transaction(name) as operation:
         mode = operation.categorical("mode", prior.request()).value
+        if isinstance(prior, PrototypeConverterPrior):
+            result = CategoricalConverterPlan(
+                operation.operation, prior, vocabulary, mode, prior.width, calibration_rows, None
+            )
+            result.validate(operation.freeze())
+            return result
         all_features = None
         width = len(vocabulary)
         exponent, factor = 2.0, 1.0

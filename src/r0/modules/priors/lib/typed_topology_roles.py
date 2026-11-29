@@ -4,6 +4,7 @@ from dataclasses import dataclass, replace
 
 from r0.modules.priors.lib.categorical_converter_plans import CategoricalConverterPrior
 from r0.modules.priors.lib.native_domain_prior import AsymmetricNativeDomainPrior, NativeDomainPrior
+from r0.modules.priors.lib.prototype_converter_prior import PrototypeConverterPrior
 
 _CONTINUOUS = NativeDomainPrior(kinds=("continuous",))
 
@@ -56,7 +57,7 @@ class NativeTopologyRoles:
 class ConvertedTopologyRoles:
     vocabularies: tuple[tuple[str, ...], ...]
     target_vocabulary: tuple[str, ...] = ()
-    converter: CategoricalConverterPrior = CategoricalConverterPrior()
+    converter: CategoricalConverterPrior | PrototypeConverterPrior = CategoricalConverterPrior()
     version: str = "converted-topology-roles-r0-v1"
 
     def __post_init__(self) -> None:
@@ -64,7 +65,7 @@ class ConvertedTopologyRoles:
             self.version != "converted-topology-roles-r0-v1"
             or type(self.vocabularies) is not tuple
             or not self.vocabularies
-            or type(self.converter) is not CategoricalConverterPrior
+            or type(self.converter) not in (CategoricalConverterPrior, PrototypeConverterPrior)
         ):
             raise ValueError("converted topology roles require explicit feature vocabularies")
         for vocabulary in (*self.vocabularies, self.target_vocabulary):

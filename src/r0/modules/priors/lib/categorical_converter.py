@@ -50,13 +50,22 @@ class CategoricalConverter:
     def __post_init__(self) -> None:
         if (
             self.version
-            not in ("categorical-converter-v1", "categorical-converter-source-logits-v1")
+            not in (
+                ("independent-prototype-converter-r0-v1",)
+                if type(self) is PrototypeCategoricalConverter
+                else ("categorical-converter-v1", "categorical-converter-source-logits-v1")
+            )
             or type(self.name) is not str
             or not self.name
             or type(self.start) is not int
             or type(self.stop) is not int
             or not 0 <= self.start < self.stop < 2**63
-            or self.mode not in CONVERTER_MODES
+            or self.mode
+            not in (
+                ("prototype_embed",)
+                if type(self) is PrototypeCategoricalConverter
+                else CONVERTER_MODES
+            )
             or type(self.vocabulary) is not tuple
             or len(self.vocabulary) < 2
             or any(type(v) is not str or not v for v in self.vocabulary)
@@ -173,6 +182,8 @@ class CategoricalConverter:
                 values.dtype
             )
         state = values.clone() if self.mode.endswith("_id") else representatives[categories]
+        if isinstance(self, PrototypeCategoricalConverter):
+            state = values.new_tensor(self.embeddings)[categories]
         if self.mode.endswith("_int"):
             state = categories[:, None].expand(-1, self.width).to(values.dtype).clone()
         if self.post_function is not None:
@@ -180,3 +191,17 @@ class CategoricalConverter:
         if not torch.isfinite(state).all():
             raise ValueError("nonfinite converter representation; no replacement or retry")
         return CategoricalEmission(categories, state, probabilities, scores)
+
+
+@dataclass(frozen=True, slots=True)
+class PrototypeCategoricalConverter(CategoricalConverter):
+    embeddings: Matrix = ()
+    version: str = "independent-prototype-converter-r0-v1"
+
+    def __post_init__(self) -> None:
+        CategoricalConverter.__post_init__(self)
+        if self.exponent != 2.0 or matrix_shape(self.embeddings) != (
+            len(self.vocabulary),
+            self.width,
+        ):
+            raise ValueError("prototype embeddings must match the Euclidean center geometry")

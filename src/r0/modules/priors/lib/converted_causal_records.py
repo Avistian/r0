@@ -2,7 +2,10 @@
 
 from dataclasses import dataclass
 
-from r0.modules.priors.lib.categorical_converter import CategoricalConverter
+from r0.modules.priors.lib.categorical_converter import (
+    CategoricalConverter,
+    PrototypeCategoricalConverter,
+)
 from r0.modules.priors.lib.causal_limits import CausalLimits
 from r0.modules.priors.lib.frozen_function_evaluation import (
     admit_frozen_function,
@@ -53,7 +56,10 @@ class ConvertedCausalNode:
             self.version != "converted-causal-node-v1"
             or type(self.equation) is not FunctionalCausalNode
             or type(self.converters) is not tuple
-            or any(type(c) is not CategoricalConverter for c in self.converters)
+            or any(
+                type(c) not in (CategoricalConverter, PrototypeCategoricalConverter)
+                for c in self.converters
+            )
             or len({c.name for c in self.converters}) != len(self.converters)
         ):
             raise ValueError(

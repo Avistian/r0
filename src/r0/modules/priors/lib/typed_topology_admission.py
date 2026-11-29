@@ -8,6 +8,7 @@ from r0.modules.priors.lib.joint_function_admission import function_record_cost
 from r0.modules.priors.lib.joint_hyperprior_request import JointHyperpriorGraphRequest
 from r0.modules.priors.lib.joint_hyperprior_support import function_support
 from r0.modules.priors.lib.joint_pipeline_plans import JointInnovationPipelinePrior
+from r0.modules.priors.lib.prototype_converter_prior import PrototypeConverterPrior
 from r0.modules.priors.lib.structural_topology_request import StructuralTopologyRequest
 
 if TYPE_CHECKING:
@@ -20,6 +21,11 @@ def maximum_typed_width(request: "TypedTopologyRequest") -> int:
         k = request.native.maximum_cardinality()
         return latent * k if request.family == "native-vector" else max(latent, k)
     if request.converted is not None:
+        if isinstance(request.converted.converter, PrototypeConverterPrior):
+            return latent + sum(
+                request.converted.converter.width if v else 1
+                for v in (*request.converted.vocabularies, request.converted.target_vocabulary)
+            )
         return latent + sum(
             max(1, len(v))
             for v in (*request.converted.vocabularies, request.converted.target_vocabulary)
@@ -76,6 +82,11 @@ def admit_typed_topology(request: "TypedTopologyRequest") -> dict[str, int]:
             if not vocabulary:
                 continue
             prior = request.converted.converter
+            if isinstance(prior, PrototypeConverterPrior):
+                numbers += 16 * len(vocabulary) * prior.width + 8 * rows * prior.width
+                draws += 2
+                calls += 16
+                continue
             # Category transforms and embeddings are separately owned functions.
             # Both supports are retained even though individual modes use a subset.
             for support in (

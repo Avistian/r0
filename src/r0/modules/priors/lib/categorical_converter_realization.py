@@ -7,7 +7,10 @@ import torch
 from numpy.typing import NDArray
 
 from r0.modules.priors.lib.calibrated_activations import calibrate_standardization
-from r0.modules.priors.lib.categorical_converter import CategoricalConverter
+from r0.modules.priors.lib.categorical_converter import (
+    CategoricalConverter,
+    PrototypeCategoricalConverter,
+)
 from r0.modules.priors.lib.categorical_converter_plans import CategoricalConverterPlan
 from r0.modules.priors.lib.causal_limits import CausalLimits
 from r0.modules.priors.lib.joint_function_admission import function_record_cost
@@ -24,6 +27,8 @@ from r0.modules.priors.lib.joint_root_realization import (
 )
 from r0.modules.priors.lib.joint_sampling_records import JointSamplingRecord
 from r0.modules.priors.lib.joint_weight_plans import materialize_joint_weights
+from r0.modules.priors.lib.prototype_converter_prior import PrototypeConverterPrior
+from r0.modules.priors.lib.prototype_converter_sampling import prototype_vectors
 from r0.modules.priors.lib.raw_draw_capture import RawDrawLedger, recorded_draw
 from r0.modules.priors.lib.weight_vectors import WeightVector
 
@@ -71,6 +76,31 @@ def fit_categorical_converter(
     sample = frozen_matrix(values)
     calibration = FunctionCalibrationSample(sample, identity, function_calibration_digest(sample))
     raw_start = len(capture.freeze())
+    if isinstance(plan.prior, PrototypeConverterPrior):
+        centers, independent = prototype_vectors(
+            plan.prior,
+            len(plan.vocabulary),
+            owner=plan.operation,
+            rng=streams["raw"],
+            capture=capture,
+        )
+        converter = PrototypeCategoricalConverter(
+            name,
+            start,
+            start + plan.width,
+            plan.vocabulary,
+            "prototype_embed",
+            centers,
+            embeddings=independent,
+        )
+        return CategoricalConverterRealization(
+            plan,
+            calibration,
+            converter,
+            raw_start=raw_start,
+            raw_stop=len(capture.freeze()),
+            version="independent-prototype-realization-r0-v1",
+        )
     permutation: tuple[int, ...] = ()
     embeddings, weights, function = None, None, None
     mean, scale, bias = (), (), ()

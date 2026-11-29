@@ -47,7 +47,8 @@ resplits retain the source identity, draws and vocabulary sizes.
 This composition exposes the existing nearest-center and softmax converter
 catalogs. It does **not** relabel their independently fitted centers or descendant
 representations as the paper's separately sampled prototype/embedding law.
-Those `P2.edge.03`/`.05` source distinctions remain separate audit obligations.
+The separate [prototype prior](issue-28-independent-prototypes.md) implements
+`P2.edge.03`/`.05` with explicit reconstructed vector laws.
 Nor does the count prior guarantee that every class appears in a finite table.
 
 ## CLI, resume and Colab

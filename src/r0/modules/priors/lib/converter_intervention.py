@@ -4,7 +4,11 @@ from dataclasses import dataclass
 
 import torch
 
-from r0.modules.priors.lib.categorical_converter import CategoricalConverter, CategoricalEmission
+from r0.modules.priors.lib.categorical_converter import (
+    CategoricalConverter,
+    CategoricalEmission,
+    PrototypeCategoricalConverter,
+)
 from r0.modules.priors.lib.converted_causal_records import ConvertedCausalNode
 from r0.modules.priors.lib.frozen_function_evaluation import evaluate_admitted_function
 
@@ -45,7 +49,7 @@ class ConverterSoftIntervention:
             or self.node < 0
             or type(self.capture) is not str
             or not self.capture
-            or type(self.converter) is not CategoricalConverter
+            or type(self.converter) not in (CategoricalConverter, PrototypeCategoricalConverter)
         ):
             raise ValueError("converter replacement requires a frozen converter and capture")
 
@@ -86,7 +90,12 @@ def forced_emission(
     elif converter.mode.endswith("_int"):
         state = categories[:, None].expand(-1, converter.width).to(values.dtype).clone()
     else:
-        state = values.new_tensor(converter.representatives)[categories]
+        representatives = (
+            converter.embeddings
+            if isinstance(converter, PrototypeCategoricalConverter)
+            else converter.representatives
+        )
+        state = values.new_tensor(representatives)[categories]
         if converter.post_function is not None:
             state = evaluate_admitted_function(converter.post_function, state)
     if not torch.isfinite(state).all():

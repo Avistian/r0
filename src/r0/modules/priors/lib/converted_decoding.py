@@ -1,9 +1,12 @@
 """Strict, metadata-bounded decoding for typed converter graph records."""
 
 from dataclasses import fields
-from typing import Any
+from typing import Any, cast
 
-from r0.modules.priors.lib.categorical_converter import CategoricalConverter
+from r0.modules.priors.lib.categorical_converter import (
+    CategoricalConverter,
+    PrototypeCategoricalConverter,
+)
 from r0.modules.priors.lib.causal_limits import CausalLimits
 from r0.modules.priors.lib.converted_causal_records import (
     ConvertedCausalNode,
@@ -21,16 +24,25 @@ from r0.modules.priors.lib.linear import LinearRecipe
 
 
 def categorical_converter_from_dict(data: object, *, limits: CausalLimits) -> CategoricalConverter:
-    args = functional_record(data, CategoricalConverter)
+    prototype = (
+        type(data) is dict
+        and cast(dict[str, Any], data).get("version") == "independent-prototype-converter-r0-v1"
+    )
+    kind = PrototypeCategoricalConverter if prototype else CategoricalConverter
+    args = functional_record(data, kind)
     for key in ("vocabulary", "mean", "scale", "bias"):
         if key in args:
             args[key] = functional_array(args[key])
     args["representatives"] = tuple(
         functional_array(row) for row in functional_array(args["representatives"])
     )
+    if prototype:
+        args["embeddings"] = tuple(
+            functional_array(row) for row in functional_array(args["embeddings"])
+        )
     if args.get("post_function") is not None:
         args["post_function"] = frozen_function_from_dict(args["post_function"], limits=limits)
-    return CategoricalConverter(**args)
+    return kind(**args)
 
 
 def converted_recipe_from_dict(data: object, *, limits: CausalLimits) -> ConvertedCausalRecipe:

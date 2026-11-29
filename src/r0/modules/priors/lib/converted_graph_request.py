@@ -15,6 +15,7 @@ from r0.modules.priors.lib.joint_root_plans import JointRootPrior
 from r0.modules.priors.lib.joint_width_plans import JointWidthPrior
 from r0.modules.priors.lib.linear import LinearRecipe
 from r0.modules.priors.lib.parent_composition_plans import ParentCompositionPrior
+from r0.modules.priors.lib.prototype_converter_prior import PrototypeConverterPrior
 from r0.modules.priors.lib.raw_draw_records import RawDrawLimits
 
 
@@ -32,7 +33,9 @@ class ConvertedGraphRequest:
     root_prior: JointRootPrior = JointRootPrior()
     function_prior: JointFunctionPrior = JointFunctionPrior()
     pipeline_prior: JointPipelinePrior = JointPipelinePrior()
-    converter_prior: CategoricalConverterPrior = CategoricalConverterPrior()
+    converter_prior: CategoricalConverterPrior | PrototypeConverterPrior = (
+        CategoricalConverterPrior()
+    )
     composition: ParentCompositionPrior | None = None
     mode: str = "meta"
     categorical_policy: str = "shared"
@@ -46,7 +49,8 @@ class ConvertedGraphRequest:
             self.version != "converted-graph-request-v1"
             or type(self.vocabularies) is not tuple
             or not self.vocabularies
-            or type(self.converter_prior) is not CategoricalConverterPrior
+            or type(self.converter_prior)
+            not in (CategoricalConverterPrior, PrototypeConverterPrior)
             or type(self.pipeline_prior) not in (JointPipelinePrior, JointInnovationPipelinePrior)
             or self.composition is not None
             and type(self.composition) is not ParentCompositionPrior

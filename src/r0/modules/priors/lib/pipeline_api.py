@@ -55,6 +55,9 @@ from r0.modules.priors.lib.batch_typed_graph import (
     sample_typed_batch_graph_pass as sample_typed_batch_graph_pass,
 )
 from r0.modules.priors.lib.categorical_converter import CategoricalConverter as CategoricalConverter
+from r0.modules.priors.lib.categorical_converter import (
+    PrototypeCategoricalConverter as PrototypeCategoricalConverter,
+)
 from r0.modules.priors.lib.categorical_converter_plans import (
     CategoricalConverterPlan as CategoricalConverterPlan,
 )
@@ -131,6 +134,9 @@ from r0.modules.priors.lib.pipeline_redraw import (
 from r0.modules.priors.lib.pipeline_redraw import (
     redraw_node_pipeline as redraw_node_pipeline,
 )
+from r0.modules.priors.lib.prototype_converter_prior import (
+    PrototypeConverterPrior as PrototypeConverterPrior,
+)
 from r0.modules.priors.lib.sampled_converted_graph import (
     SampledConvertedGraph as SampledConvertedGraph,
 )
@@ -157,6 +163,8 @@ from r0.modules.priors.lib.warmup_batch_task import (
 )
 
 __all__ = [
+    "PrototypeConverterPrior",
+    "PrototypeCategoricalConverter",
     "ClassFrequencyRecipe",
     "class_frequency_diagnostics",
     "validate_class_frequency_task",

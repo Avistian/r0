@@ -12,10 +12,9 @@ from r0.modules.priors.lib.batch_categorical_fit import (
 )
 from r0.modules.priors.lib.categorical_converter_plans import (
     CategoricalConverterPlan,
-    CategoricalConverterPrior,
 )
 from r0.modules.priors.lib.causal_limits import CausalLimits
-from r0.modules.priors.lib.converted_graph_decoding import root_prior
+from r0.modules.priors.lib.converted_graph_decoding import converter_prior_from_dict
 from r0.modules.priors.lib.function_metadata import admit_function_metadata
 from r0.modules.priors.lib.functional_causal_decoding import functional_record
 from r0.modules.priors.lib.generator_snapshot import GeneratorSnapshot
@@ -27,7 +26,6 @@ from r0.modules.priors.lib.joint_weight_plans import joint_weight_plan_from_dict
 from r0.modules.priors.lib.raw_draw_records import RawDrawLimits
 from r0.modules.priors.lib.sampled_graph_decoding import (
     construction_matches,
-    decode_joint_function_prior,
 )
 
 _LIMITS = CausalLimits()
@@ -46,11 +44,7 @@ def _decode(data: dict[str, Any], limits: CausalLimits) -> BatchCategoricalFit:
     decisions = joint_sampling_from_dict(fields["decisions"])
     realization = fields["realization"]
     plan_data = functional_record(realization["plan"], CategoricalConverterPlan)
-    prior = functional_record(plan_data["prior"], CategoricalConverterPrior)
-    prior["modes"] = tuple(prior["modes"])
-    prior["function"] = decode_joint_function_prior(prior["function"])
-    prior["embeddings"] = root_prior(prior["embeddings"])
-    plan_data["prior"] = CategoricalConverterPrior(**prior)
+    plan_data["prior"] = converter_prior_from_dict(plan_data["prior"])
     plan_data["operation"] = tuple(plan_data["operation"])
     plan_data["vocabulary"] = tuple(plan_data["vocabulary"])
     plan_data["embeddings"] = (

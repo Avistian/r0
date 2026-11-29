@@ -1,6 +1,7 @@
 """Bounded complete replay decoding of independently fitted categorical pipelines."""
 
 from dataclasses import fields
+from typing import Any, cast
 
 from r0.modules.priors.lib.categorical_converter_plans import CategoricalConverterPrior
 from r0.modules.priors.lib.causal_limits import CausalLimits
@@ -14,6 +15,7 @@ from r0.modules.priors.lib.joint_pipeline_decoding import pipeline_prior_from_di
 from r0.modules.priors.lib.joint_root_plans import JointRootPrior
 from r0.modules.priors.lib.joint_width_plans import JointWidthPrior
 from r0.modules.priors.lib.parent_composition_plans import ParentCompositionPrior
+from r0.modules.priors.lib.prototype_converter_prior import PrototypeConverterPrior
 from r0.modules.priors.lib.raw_draw_records import RawDrawLimits
 from r0.modules.priors.lib.sampled_converted_graph import SampledConvertedGraph
 from r0.modules.priors.lib.sampled_graph_decoding import (
@@ -57,14 +59,7 @@ def converted_request_from_dict(data: object, *, limits: CausalLimits) -> Conver
         if "pipeline_prior" in args:
             args["pipeline_prior"] = pipeline_prior_from_dict(args["pipeline_prior"])
         if "converter_prior" in args:
-            prior = functional_record(args["converter_prior"], CategoricalConverterPrior)
-            if "modes" in prior:
-                prior["modes"] = functional_array(prior["modes"])
-            if "function" in prior:
-                prior["function"] = decode_joint_function_prior(prior["function"])
-            if "embeddings" in prior:
-                prior["embeddings"] = root_prior(prior["embeddings"])
-            args["converter_prior"] = CategoricalConverterPrior(**prior)
+            args["converter_prior"] = converter_prior_from_dict(args["converter_prior"])
         if args.get("composition") is not None:
             args["composition"] = ParentCompositionPrior(
                 **functional_record(args["composition"], ParentCompositionPrior)
@@ -72,6 +67,20 @@ def converted_request_from_dict(data: object, *, limits: CausalLimits) -> Conver
         return ConvertedGraphRequest(**args)
     except (KeyError, TypeError, RecursionError, OverflowError) as error:
         raise ValueError("malformed converted graph request") from error
+
+
+def converter_prior_from_dict(data: object) -> CategoricalConverterPrior | PrototypeConverterPrior:
+    if (
+        type(data) is dict
+        and cast(dict[str, Any], data).get("version")
+        == "independent-prototype-converter-prior-r0-v1"
+    ):
+        return PrototypeConverterPrior(**functional_record(data, PrototypeConverterPrior))
+    prior = functional_record(data, CategoricalConverterPrior)
+    prior["modes"] = functional_array(prior["modes"])
+    prior["function"] = decode_joint_function_prior(prior["function"])
+    prior["embeddings"] = root_prior(prior["embeddings"])
+    return CategoricalConverterPrior(**prior)
 
 
 def converted_graph_from_dict(data: object, *, limits: CausalLimits) -> SampledConvertedGraph:

@@ -3,8 +3,8 @@
 from dataclasses import asdict, fields
 from typing import Any, cast
 
-from r0.modules.priors.lib.categorical_converter_plans import CategoricalConverterPrior
 from r0.modules.priors.lib.causal_limits import CausalLimits
+from r0.modules.priors.lib.converted_graph_decoding import converter_prior_from_dict
 from r0.modules.priors.lib.fixed_parent_topology import FixedParentTopology, RetainedParentTopology
 from r0.modules.priors.lib.function_metadata import admit_function_metadata
 from r0.modules.priors.lib.generator_snapshot import GeneratorSnapshot
@@ -91,11 +91,7 @@ def typed_topology_request_from_dict(data: Any, *, limits: CausalLimits) -> Type
         roles = record(raw["converted"], ConvertedTopologyRoles)
         roles["vocabularies"] = tuple(tuple(v) for v in roles["vocabularies"])
         roles["target_vocabulary"] = tuple(roles["target_vocabulary"])
-        prior = record(roles["converter"], CategoricalConverterPrior)
-        prior["modes"] = tuple(prior["modes"])
-        prior["function"] = decode_joint_function_prior(prior["function"])
-        prior["embeddings"] = root_prior(prior["embeddings"])
-        roles["converter"] = CategoricalConverterPrior(**prior)
+        roles["converter"] = converter_prior_from_dict(roles["converter"])
         raw["converted"] = ConvertedTopologyRoles(**roles)
     return kind(**raw)
 
