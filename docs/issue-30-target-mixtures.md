@@ -36,14 +36,18 @@ operation with RNG rollback; no clipping, retry or task filtering is implicit.
 import numpy as np
 from r0.modules import priors as p
 
-plan = p.TargetMixtureNoisePlan((
-    p.TargetNoiseComponent(weight=0.8, scale=0.1),
-    p.TargetNoiseComponent(weight=0.15, location=2., scale=0.5,
-                          family="student-t", df=2.),
-    p.TargetNoiseComponent(weight=0.05, scale=0., family="point"),
-))
+plan = p.TargetMixtureNoisePlan(
+    (
+        p.TargetNoiseComponent(weight=0.8, scale=0.1),
+        p.TargetNoiseComponent(weight=0.15, location=2.0, scale=0.5, family="student-t", df=2.0),
+        p.TargetNoiseComponent(weight=0.05, scale=0.0, family="point"),
+    )
+)
 values, probabilities, receipt = p.draw_target_noise(
-    plan, np.zeros(20), classes=0, probabilities=None,
+    plan,
+    np.zeros(20),
+    classes=0,
+    probabilities=None,
     rng=np.random.default_rng(17),
 )
 assert probabilities is None

@@ -40,14 +40,20 @@ import torch
 from r0.modules import priors as p
 
 plan = p.LatentConfoundingPlan(
-    columns=(0, 1), feature_loadings=((0.3, -0.2), (0.1, 0.4)),
-    target_loadings=(0.5, -0.2), relative_to_support=False,
+    columns=(0, 1),
+    feature_loadings=((0.3, -0.2), (0.1, 0.4)),
+    target_loadings=(0.5, -0.2),
+    relative_to_support=False,
 )
 inputs = torch.zeros((8, 2), dtype=torch.float64)
 targets = torch.zeros(8, dtype=torch.float64)
 x, y, receipt = p.apply_latent_confounding(
-    plan, inputs, targets, torch.tensor([0, 1, 2, 3]),
-    rng=np.random.default_rng(17), task_type="regression",
+    plan,
+    inputs,
+    targets,
+    torch.tensor([0, 1, 2, 3]),
+    rng=np.random.default_rng(17),
+    task_type="regression",
 )
 assert x.shape == inputs.shape and y.shape == targets.shape
 assert len(receipt["raw_latent"]) == 8

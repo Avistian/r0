@@ -32,14 +32,16 @@ uses nor changes labels, including for binary and multiclass source tasks.
 import torch
 from r0.modules import priors as p
 
-inputs = torch.tensor([[1.], [10.], [5.], [-2.]], dtype=torch.float64)
+inputs = torch.tensor([[1.0], [10.0], [5.0], [-2.0]], dtype=torch.float64)
 shifted, receipt = p.apply_query_shifts(
-    (p.QueryShiftSpec(0, multiplier=2., offset=1.),), inputs,
-    torch.tensor([0, 2]), torch.tensor([1, 3]),
+    (p.QueryShiftSpec(0, multiplier=2.0, offset=1.0),),
+    inputs,
+    torch.tensor([0, 2]),
+    torch.tensor([1, 3]),
 )
-assert shifted[:, 0].tolist() == [1., 22., 5., -2.]
-assert receipt["fits"][0]["mean"] == 3.
-assert receipt["fits"][0]["population_std"] == 2.
+assert shifted[:, 0].tolist() == [1.0, 22.0, 5.0, -2.0]
+assert receipt["fits"][0]["mean"] == 3.0
+assert receipt["fits"][0]["population_std"] == 2.0
 ```
 
 Use `ObservationRequest(..., query_shifts=(...))` for saved generation. Shifts run

@@ -27,11 +27,11 @@ from r0.modules import priors as p
 plan = p.SupportTargetTransformPlan()
 labels, fit = p.apply_support_target_transform(
     plan,
-    torch.tensor([1., 9., 5., -3.], dtype=torch.float64),
+    torch.tensor([1.0, 9.0, 5.0, -3.0], dtype=torch.float64),
     torch.tensor([0, 2]),
     task_type="regression",
 )
-assert labels.tolist() == [-1., 3., 1., -3.]
+assert labels.tolist() == [-1.0, 3.0, 1.0, -3.0]
 assert fit["calibration_rows"] == [0, 2]
 ```
 

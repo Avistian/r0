@@ -54,24 +54,33 @@ import numpy as np
 from r0.modules import priors as p
 
 population = p.realize_gp_columns(p.GPColumnRequest(rows=16), seed=47, task_id=59)
-task = p.LinearRecipe(rows=16, context_rows=8, features=2,
-                      signal_features=2, active_features=2)
+task = p.LinearRecipe(rows=16, context_rows=8, features=2, signal_features=2, active_features=2)
 root = p.FunctionalCausalNode(
-    (), p.FrozenLinearFunction(((1.0, 0.0), (0.0, 1.0))),
+    (),
+    p.FrozenLinearFunction(((1.0, 0.0), (0.0, 1.0))),
     p.JointRootBase("gaussian", 2),
 )
 child = p.FunctionalCausalNode((0,), p.FrozenLinearFunction(((2.0, -1.0),)))
 base = p.FunctionalCausalRecipe(task, (root, child), ((0, 0), (0, 1)), ((1, 0),))
 source = p.GPRootDAGRecipe(population, base, (p.GPRootBinding(0, (0, 1)),))
 request = p.TypedInterventionPolicyRequest(
-    base, (1,), (p.InterventionPolicyLocation(0, channels=(0, 1)),),
-    eligibility=(0,), count=1, mode="matched", reference_rows=16,
-    reference_seed=47, reference_task_id=59,
+    base,
+    (1,),
+    (p.InterventionPolicyLocation(0, channels=(0, 1)),),
+    eligibility=(0,),
+    count=1,
+    mode="matched",
+    reference_rows=16,
+    reference_seed=47,
+    reference_task_id=59,
     bounds_lifecycle="source-reference-population",
 )
 policy = p.sample_gp_intervention_policy(
-    source, request, selection_rng=np.random.default_rng(1),
-    value_rng=np.random.default_rng(2), calibration_rng=np.random.default_rng(3),
+    source,
+    request,
+    selection_rng=np.random.default_rng(1),
+    value_rng=np.random.default_rng(2),
+    calibration_rng=np.random.default_rng(3),
 )
 generated = p.generate_task(policy, seed=47, task_id=59)
 p.validate_gp_policy_task(generated, limits=policy.limits)
