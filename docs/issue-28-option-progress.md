@@ -6,12 +6,21 @@ and requirements remain in scope. These are component-level mappings, not claims
 that a paper prior, its hyperparameter distribution or its trained checkpoint has
 been reproduced. Unlisted options remain NOT_AUDITED.
 
-## Current delivery status (2026-11-28)
+## Current scope and evidence
 
-The implementation branch has advanced through `d5c5e0a`, including target noise,
+Generator implementation and verification remain active. Use the
+[atomic delivery map](issue-28-atomic-delivery.md) and
+[integration status](issue-28-integration-status.md) for newer component evidence.
+The user moved all UI/explorer work to **#126**; workbench/UI gaps in historical
+sections below are not current generator blockers. Local/Colab generation,
+persistence, resume and generator documentation remain in scope.
+
+## Historical delivery checkpoint (2026-11-28)
+
+At that checkpoint, the implementation branch had advanced through `d5c5e0a`, including target noise,
 censoring, exponential-moment certification and explicit campaign resource
-profiles. Draft PR #125 remains at the earlier `2acf615` checkpoint while its
-hosted check runs. The latest completed local full `make check` is exact source
+profiles. Draft PR #125 was at the earlier `2acf615` checkpoint while its
+hosted check ran. The latest completed local full `make check` is exact source
 `680cbf4`: 5,968 passed, one skipped, one warning. That result excludes subsequent
 changes. A new isolated full check at `d5c5e0a` is pending, as is independent review
 of newer deltas. Focused results do not establish full generator acceptance.

@@ -10,8 +10,10 @@ import pytest
 from r0.modules import priors
 
 
-def test_cauchy_topology_matches_scalar_source_equations_and_generator_tail() -> None:
-    rng, oracle = np.random.default_rng(42), np.random.default_rng(42)
+@pytest.mark.parametrize("engine", ["PCG64", "PCG64DXSM", "Philox", "SFC64", "MT19937"])
+def test_cauchy_topology_matches_scalar_source_equations_and_generator_tail(engine: str) -> None:
+    rng = np.random.Generator(getattr(np.random, engine)(42))
+    oracle = np.random.Generator(getattr(np.random, engine)(42))
     prior = priors.CauchyGraphPrior(nodes=5, offset=-1.0)
     result = priors.sample_cauchy_graph(prior, rng=rng)
     offset = float(oracle.standard_cauchy()) - 1.0
