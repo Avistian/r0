@@ -11,6 +11,17 @@ from r0.modules.generation.lib.config import load_request_document as load_reque
 from r0.modules.generation.lib.construction import GraphConstruction as GraphConstruction
 from r0.modules.generation.lib.content_audit import index_coverage_shard as index_coverage_shard
 from r0.modules.generation.lib.content_audit import task_content_signature as task_content_signature
+from r0.modules.generation.lib.cost_allocation import CostAwareAllocation as CostAwareAllocation
+from r0.modules.generation.lib.cost_allocation import (
+    GenerationCostEstimate as GenerationCostEstimate,
+)
+from r0.modules.generation.lib.cost_allocation import allocate_cost_aware as allocate_cost_aware
+from r0.modules.generation.lib.cost_allocation import (
+    cost_allocation_from_json as cost_allocation_from_json,
+)
+from r0.modules.generation.lib.cost_runs import inspect_cost_allocation as inspect_cost_allocation
+from r0.modules.generation.lib.cost_runs import load_cost_allocation as load_cost_allocation
+from r0.modules.generation.lib.cost_runs import run_cost_aware_shard as run_cost_aware_shard
 from r0.modules.generation.lib.coverage import (
     CoverageAllocation as CoverageAllocation,
 )
