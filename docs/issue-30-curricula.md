@@ -75,3 +75,32 @@ Adaptive feedback, sampled mixture weights, cost-aware schedule optimization,
 actual consumption order and downstream benefit remain separate requirements.
 The fixed schedule never reads development outcomes or protected milestone data,
 and does not use TabPFN predictions, probabilities or embeddings as signals.
+
+## From the pinned Colab setup
+
+The campaign notebook pins `c9bd39d20eb49ce976d5390fac56e936d962497f`, which
+includes these APIs and commands. After its setup and persistent-output cells,
+use a separate sibling output directory for a curriculum:
+
+```python
+CURRICULUM_OUTPUT = OUTPUT.parent / "curriculum-demo-c9bd39d"
+subprocess.run(
+    [
+        str(REPO / ".venv/bin/r0"),
+        "generate-curriculum",
+        "--config",
+        str(REPO / "configs/generation/curriculum-cpu.json"),
+        "--out",
+        str(CURRICULUM_OUTPUT),
+        "--shard",
+        "0",
+    ],
+    cwd=REPO,
+    check=True,
+)
+```
+
+Repeat for shard indices 1–3, then use `inspect-curriculum` with the same config
+and output path and without `--shard`. Preserve that path on reconnect. This
+example is a separate small curriculum, not an implicit change to any existing
+campaign's mixture or sealed output directory.

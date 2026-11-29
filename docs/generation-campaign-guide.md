@@ -2,12 +2,13 @@
 
 Use [generation-campaign.ipynb](../notebooks/generation-campaign.ipynb) for headless
 CPU generation. The notebook pins generator source to
-`e4ceb07ebdf703faab7134c062b5d1c6718af327` and installs that checkout's `uv.lock`
+`c9bd39d20eb49ce976d5390fac56e936d962497f` and installs that checkout's `uv.lock`
 with Python 3.12 in a separate environment. Data cells invoke that environment,
 not the notebook kernel's installed ML packages. This pin also includes the
 [numerical and typed warm-up generators](issue-28-warmup-datasets.md); they are
 available as standalone CLI configurations. The typed path is also included in
-the optional V5 campaign.
+the optional V5 campaign. The pin also supports [resumable curricula](issue-30-curricula.md)
+and [sampled GP interventions](issue-28-gp-sampled-policies.md).
 Select `PILOT = "broad-with-batch"` in a new output directory for 488 attempts
 across 244 cells; the default V4 preset still has 196 cells. See the
 [actual-row campaign contract](issue-30-batch-campaign.md) for coverage and limits.
@@ -297,12 +298,13 @@ that can correct a previously wrong hard prediction on replay. Do not upgrade
 an older run's source in place; use its original notebook/revision to reproduce
 that run and a new directory for this version.
 
-The V6 notebook pin is `e4ceb07ebdf703faab7134c062b5d1c6718af327`.
+The V6 notebook pin is `c9bd39d20eb49ce976d5390fac56e936d962497f`.
 All six profile selectors passed local plan creation, repeated creation and
 saved-plan reload; each identity matched the direct generator API. All code cells
-compiled. This check did not execute hosted setup, Drive mounts or all 744 proposals.
+compiled. The four-stratum data-cell pilot also saved eight tasks and resumed
+without new generation. Hosted setup, Drive mounts and all 744 proposals were not run.
 The 256-task pilot of V6's added cells was executed separately and its scope,
 class-balance outcomes and exact-content audit are recorded in the
 [frequency report](issue-30-frequency-campaign.md). Evidence is gitignored under
-`docs/evidence/issue-30-latent-confounding/` for the updated pin. Existing V1–V5 plan identities remain
+`docs/evidence/issue-30-colab-curriculum-pin/` for the updated pin. Existing V1–V5 plan identities remain
 unchanged; use a new directory when selecting a different campaign or source pin.
