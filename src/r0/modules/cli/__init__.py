@@ -9,10 +9,13 @@ from typing import TYPE_CHECKING, NoReturn, TextIO, cast
 from r0.modules.generation import (
     curriculum_shard,
     inspect_curriculum,
+    inspect_mixture,
     load_curriculum_plan,
     load_request_document,
+    load_sampled_mixture,
     run_curriculum_shard,
     run_guarded_document,
+    run_mixture_shard,
 )
 from r0.modules.replay import write_oracle_report, write_prior_diagnostics, write_report
 
@@ -69,19 +72,21 @@ def run(argv: list[str], *, stdout: TextIO, stderr: TextIO) -> None:
             "generate",
             "generate-curriculum",
             "inspect-curriculum",
+            "generate-mixture",
+            "inspect-mixture",
         ),
     )
-    parser.add_argument("--shard", type=int, help="one global curriculum shard index")
+    parser.add_argument("--shard", type=int, help="one curriculum or sampled-mixture shard index")
     parser.add_argument("--config", type=Path)
     parser.add_argument("--out", type=Path)
     parser.add_argument(
         "--expected", type=Path, help="independent numeric reference card for oracle"
     )
     args = parser.parse_args(argv)
-    if args.command != "generate-curriculum" and args.shard is not None:
-        parser.error("--shard requires generate-curriculum")
-    if args.command == "generate-curriculum" and args.shard is None:
-        parser.error("generate-curriculum requires --shard")
+    if args.command not in ("generate-curriculum", "generate-mixture") and args.shard is not None:
+        parser.error("--shard requires generate-curriculum or generate-mixture")
+    if args.command in ("generate-curriculum", "generate-mixture") and args.shard is None:
+        parser.error(f"{args.command} requires --shard")
     if args.command in (
         "replay",
         "oracle",
@@ -89,6 +94,8 @@ def run(argv: list[str], *, stdout: TextIO, stderr: TextIO) -> None:
         "generate",
         "generate-curriculum",
         "inspect-curriculum",
+        "generate-mixture",
+        "inspect-mixture",
     ):
         if args.version or args.hello:
             parser.error(f"{args.command} cannot be combined with --version or --hello")
@@ -97,12 +104,17 @@ def run(argv: list[str], *, stdout: TextIO, stderr: TextIO) -> None:
         if args.command != "oracle" and args.expected is not None:
             parser.error("--expected requires oracle")
         try:
+            if args.command == "inspect-mixture":
+                mixture_report = inspect_mixture(load_sampled_mixture(args.config), args.out)
+                if not args.quiet:
+                    print(json.dumps(mixture_report, sort_keys=True), file=stdout)
+                return
             if args.command == "inspect-curriculum":
                 curriculum_report = inspect_curriculum(load_curriculum_plan(args.config), args.out)
                 if not args.quiet:
                     print(json.dumps(curriculum_report, sort_keys=True), file=stdout)
                 return
-            if args.command in ("generate", "generate-curriculum"):
+            if args.command in ("generate", "generate-curriculum", "generate-mixture"):
                 if args.command == "generate-curriculum":
                     assert args.shard is not None
                     curriculum = load_curriculum_plan(args.config)
@@ -115,6 +127,12 @@ def run(argv: list[str], *, stdout: TextIO, stderr: TextIO) -> None:
                             phase=selected.phase_key,
                             stratum=selected.stratum,
                         )
+                elif args.command == "generate-mixture":
+                    assert args.shard is not None
+                    mixture = load_sampled_mixture(args.config)
+                    result = run_mixture_shard(mixture, args.shard, args.out)
+                    if result.summary is not None:
+                        result.summary.update(mixture_id=mixture.identity, mixture_shard=args.shard)
                 else:
                     result = run_guarded_document(load_request_document(args.config), args.out)
                 if not args.quiet and result.summary is not None:

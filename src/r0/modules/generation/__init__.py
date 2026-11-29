@@ -69,6 +69,19 @@ from r0.modules.generation.lib.job import run_guarded as run_guarded
 from r0.modules.generation.lib.job import run_guarded_document as run_guarded_document
 from r0.modules.generation.lib.loading import load_group as load_group
 from r0.modules.generation.lib.missingness_request import ObservationRequest as ObservationRequest
+from r0.modules.generation.lib.mixture_runs import inspect_mixture as inspect_mixture
+from r0.modules.generation.lib.mixture_runs import load_sampled_mixture as load_sampled_mixture
+from r0.modules.generation.lib.mixture_runs import run_mixture_shard as run_mixture_shard
+from r0.modules.generation.lib.mixture_sampling import CoverageMixturePrior as CoverageMixturePrior
+from r0.modules.generation.lib.mixture_sampling import (
+    SampledCoverageMixture as SampledCoverageMixture,
+)
+from r0.modules.generation.lib.mixture_sampling import (
+    sample_coverage_mixture as sample_coverage_mixture,
+)
+from r0.modules.generation.lib.mixture_sampling import (
+    sampled_mixture_from_json as sampled_mixture_from_json,
+)
 from r0.modules.generation.lib.near_duplicates import near_duplicate_report as near_duplicate_report
 from r0.modules.generation.lib.requests import RecipeSampling as RecipeSampling
 from r0.modules.generation.lib.requests import RunRequest as RunRequest
