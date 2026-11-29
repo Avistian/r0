@@ -32,7 +32,11 @@ class NetworkHyperpriorRequest:
 
     def __post_init__(self) -> None:
         if (
-            self.version != "network-hyperprior-request-v1"
+            (type(self), self.version)
+            not in (
+                (NetworkHyperpriorRequest, "network-hyperprior-request-v1"),
+                (NetworkDropoutHyperpriorRequest, "network-dropout-hyperprior-request-v1"),
+            )
             or type(self.template) is not NetworkSamplingRequest
             or any(
                 type(v) not in (NetworkScalarPrior, NetworkBetaPrior)
@@ -70,7 +74,9 @@ class NetworkHyperpriorRequest:
         report = maximum.admit()
         numbers, draws = network_construction_cost(maximum)
         rawbytes = 1024 * draws + 512 * numbers + 2 * self.template.raw_limits.state_bytes
-        scalar_count = self.max_hidden_blocks + 3
+        scalar_count = (
+            self.max_hidden_blocks + 3 + int(type(self) is NetworkDropoutHyperpriorRequest)
+        )
         extra = 16384 * scalar_count + 4 * self.template.raw_limits.state_bytes
         if (
             report["estimated_working_bytes"] + rawbytes + extra + 4 * storage
@@ -85,6 +91,30 @@ class NetworkHyperpriorRequest:
             > self.template.limits.parameters
         ):
             raise ValueError("hyperprior scalar raw budget exceeded before draws")
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class NetworkDropoutHyperpriorRequest(NetworkHyperpriorRequest):
+    """One authored unscaled Beta rate per network, with frozen individual-edge masks."""
+
+    dropout: NetworkBetaPrior
+    version: str = "network-dropout-hyperprior-request-v1"
+
+    def __post_init__(self) -> None:
+        if (
+            type(self.dropout) is not NetworkBetaPrior
+            or (self.dropout.low, self.dropout.high, self.dropout.offset) != (0.0, 1.0, 0.0)
+            or self.dropout.rounded
+            or type(self.template) is not NetworkSamplingRequest
+            or self.template.families != ("individual-sparse",)
+            or self.template.mask_profile != "generic"
+            or self.template.dropout_profile != "fixed"
+            or self.template.dropout != 0
+        ):
+            raise ValueError(
+                "Beta dropout requires unscaled law and unused individual-edge template rate"
+            )
+        NetworkHyperpriorRequest.__post_init__(self)
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
