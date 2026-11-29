@@ -63,3 +63,12 @@ per-table component draw; generic family availability or matching quota totals
 cannot close that contract. I1's exact selector lifecycle and F1's weights and
 selector remain unverified by this bounded inspection. Complete paper-prior
 reproduction remains a separate, stronger claim.
+
+## Later selector implementation
+
+The [categorical source runner](../issue-30-categorical-sources.md) now records
+one task-addressed component draw and binds it to the selected source request,
+using the existing grouped archives and resume checks. This supplies the missing
+selector primitive and runnable integration. It does not resolve I1's exact
+historical selector lifecycle, F1's undisclosed weights, or the complete named
+component profiles required for the three paper-mixture fixtures above.

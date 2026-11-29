@@ -219,9 +219,16 @@ class RunRequest:
                 raise ValueError("sampling needs RecipeSampling and LinearRecipe task controls")
             # Validate family/profile and fixed geometry before creating a run directory.
             selected_recipe(self, self.start)
+        from r0.modules.generation.lib.categorical_source import validate_categorical_request
+
+        validate_categorical_request(self)
 
 
 def selected_recipe(request: RunRequest, task_id: int) -> Recipe:
+    if is_categorical_request(request):
+        from r0.modules.generation.lib.categorical_source import select_categorical_request
+
+        return selected_recipe(select_categorical_request(request, task_id)[0], task_id)
     if request.construction is not None:
         return request.construction.build(
             request.causal_limits or CausalLimits(), episode_seed=request.seed, task_id=task_id
@@ -245,6 +252,10 @@ def sampling_record(request: RunRequest) -> dict[str, Any] | None:
 
 
 def generate_requested(request: RunRequest, task_id: int) -> TrainingTask:
+    if is_categorical_request(request):
+        from r0.modules.generation.lib.categorical_source import generate_categorical
+
+        return generate_categorical(request, task_id)
     from r0.modules.generation.lib.failures import mark_failure_stage
 
     try:
@@ -441,4 +452,11 @@ def request_from_dict(data: dict[str, Any]) -> RunRequest:
         causal_limits=limits,
         construction=construction,
         **fields,
+    )
+
+
+def is_categorical_request(request: RunRequest) -> bool:
+    return (
+        request.construction is not None
+        and json.loads(request.construction.controls_json).get("topology") == "categorical-source"
     )

@@ -24,7 +24,7 @@ def _canonical(value: Any) -> str:
     return json.dumps(value, sort_keys=True, separators=(",", ":"), allow_nan=False)
 
 
-def _fresh(request: RunRequest) -> bool:
+def fresh_source_request(request: RunRequest) -> bool:
     from r0.modules.priors import CausalLimits, DirectForestRecipe, MitraRecipe, TabForestRecipe
 
     if isinstance(request.recipe, (TabForestRecipe, MitraRecipe, DirectForestRecipe)):
@@ -43,6 +43,11 @@ def _fresh(request: RunRequest) -> bool:
     if request.sampling is not None:
         return True
     if request.construction is not None:
+        if json.loads(request.construction.controls_json).get("topology") == "categorical-source":
+            from r0.modules.generation.lib.categorical_source import categorical_controls
+
+            raw, _ = categorical_controls(request.construction)
+            return raw["require_fresh"]
         if json.loads(request.construction.controls_json).get("topology") in (
             "population-fitted",
             "sampled-population-fitted",
@@ -166,7 +171,7 @@ class CoveragePlan:
         dimensions = {k for k, _ in self.strata[0].tags}
         if any({k for k, _ in s.tags} != dimensions for s in self.strata):
             raise ValueError("every stratum must declare the same coverage dimensions")
-        if self.require_fresh and any(not _fresh(s.request) for s in self.strata):
+        if self.require_fresh and any(not fresh_source_request(s.request) for s in self.strata):
             raise ValueError(
                 "independent-source plan requires per-task sampling or sampled tree construction"
             )

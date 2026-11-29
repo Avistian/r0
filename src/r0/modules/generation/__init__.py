@@ -33,6 +33,12 @@ from r0.modules.generation.lib.adaptive_runs import (
     write_next_adaptive_coverage as write_next_adaptive_coverage,
 )
 from r0.modules.generation.lib.campaign import generator_campaign as generator_campaign
+from r0.modules.generation.lib.categorical_source import (
+    categorical_source_request as categorical_source_request,
+)
+from r0.modules.generation.lib.categorical_source import (
+    select_categorical_request as select_categorical_request,
+)
 from r0.modules.generation.lib.causal_pairs import load_causal_pair as load_causal_pair
 from r0.modules.generation.lib.causal_pairs import save_causal_pair as save_causal_pair
 from r0.modules.generation.lib.class_frequency_construction import (

@@ -115,3 +115,9 @@ complementarity, verified measured-cost feedback and paper-specific per-table
 categorical selection remain separate work. The [source mixture review](research/0028-outer-mixture-contracts.md)
 distinguishes fixed finite quotas from the source selection laws and preserves
 unknown or unverified details instead of inventing them.
+
+The [per-table categorical source runner](issue-30-categorical-sources.md) now
+provides lazy task-addressed choices, grouped archives, selected-component
+custody and retry/resume without redrawing the family. Paper-specific component
+profiles and source mixture fixtures remain pending; matching weights alone is
+not their completion criterion.

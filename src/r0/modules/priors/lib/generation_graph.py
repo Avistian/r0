@@ -42,6 +42,9 @@ def explain_generation(
     """
     if limits is not None and type(limits) is not CausalLimits:
         raise ValueError("inspection requires caller-owned causal limits")
+    from r0.modules.priors.lib.outer_selection import unwrap_source_selection
+
+    task = unwrap_source_selection(task)
     record = json.loads(task.recipe_json)
     raw = record.get("recipe", {})
     if raw.get("version") in ("population-xgboost-graph-v1", "sampled-population-xgboost-graph-v1"):

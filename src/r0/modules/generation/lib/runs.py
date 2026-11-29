@@ -75,9 +75,15 @@ def _previous(group: Path, request: RunRequest) -> tuple[set[int], set[int]]:
                     record = json.loads(data.read(f"{task_id}/card.json"))["recipe"]
                     if not record_matches(record, request, task_id):
                         raise ValueError("saved group belongs to a different recipe or task")
-            if request.observation is not None:
+            from r0.modules.generation.lib.requests import is_categorical_request
+
+            if request.observation is not None or is_categorical_request(request):
+                from r0.modules.generation.lib.categorical_source import source_for_validation
+
                 for observed in load_group(archive):
-                    request.observation.validate(observed, request.causal_limits or CausalLimits())
+                    source_for_validation(
+                        observed, request, json.loads(observed.recipe_json)["task_id"]
+                    )
             completed.update(receipt.task_ids)
     failed.difference_update(completed)
     return completed, failed
@@ -242,13 +248,11 @@ def _run(
                             or task.inputs.device.type != request.device
                         ):
                             raise ValueError("producer returned a different task or recipe")
-                        source_task = (
-                            request.observation.validate(
-                                task, request.causal_limits or CausalLimits()
-                            )
-                            if request.observation is not None
-                            else task
+                        from r0.modules.generation.lib.categorical_source import (
+                            source_for_validation,
                         )
+
+                        source_task = source_for_validation(task, request, task_id)
                         if record["recipe"].get("version") == "sampled-gp-root-policy-v1":
                             from r0.modules.priors import validate_gp_policy_task
 

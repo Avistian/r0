@@ -239,6 +239,8 @@ class GraphConstruction:
     def task_record(self) -> dict[str, Any]:
         """Return preconstruction row geometry; sampled native target type is not yet known."""
         controls = json.loads(self.controls_json)
+        if controls.get("topology") == "categorical-source":
+            return controls["task"]
         if controls.get("topology") == "edge-innovations":
             return controls["source"]["task"]
         if controls.get("topology") == "gamma-converted":

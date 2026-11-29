@@ -1,0 +1,112 @@
+"""Task-addressed categorical source choices, independent of mechanism RNG streams."""
+
+import json
+import re
+from dataclasses import replace
+from typing import Any, cast
+
+import numpy as np
+
+from r0.modules.priors.lib.training_task import TrainingTask
+
+_VERSION = "categorical-source-selection-r0-v1"
+
+
+def source_selection(
+    weights: tuple[tuple[str, int], ...],
+    *,
+    policy_id: str,
+    construction_seed: int,
+    seed: int,
+    task_id: int,
+) -> dict[str, Any]:
+    if (
+        type(weights) is not tuple
+        or not 1 <= len(weights) <= 64
+        or any(
+            type(e) is not tuple
+            or len(e) != 2
+            or type(e[0]) is not str
+            or re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9_.-]{0,95}", e[0]) is None
+            or type(e[1]) is not int
+            or not 0 <= e[1] <= 10**9
+            for e in weights
+        )
+        or len({k for k, _ in weights}) != len(weights)
+        or sum(v for _, v in weights) == 0
+    ):
+        raise ValueError("categorical source requires unique keys and nonnegative integer weights")
+    if type(policy_id) is not str or re.fullmatch(r"[0-9a-f]{64}", policy_id) is None:
+        raise ValueError("categorical source requires a policy digest")
+    if any(type(v) is not int or not 0 <= v < 2**63 for v in (construction_seed, seed, task_id)):
+        raise ValueError("categorical source requires exact integer identities")
+    ordered = sorted(weights)
+    rng = np.random.Generator(
+        np.random.PCG64(
+            np.random.SeedSequence(
+                [
+                    0x4F55544552,
+                    construction_seed,
+                    seed,
+                    task_id,
+                ]
+            )
+        )
+    )
+    ticket = int(rng.integers(sum(v for _, v in ordered)))
+    stop = 0
+    selected = ""
+    for key, weight in ordered:
+        stop += weight
+        if ticket < stop:
+            selected = key
+            break
+    return {
+        "version": _VERSION,
+        "policy_id": policy_id,
+        "weights": ordered,
+        "construction_seed": construction_seed,
+        "seed": seed,
+        "task_id": task_id,
+        "ticket": ticket,
+        "selected": selected,
+        "numpy_version": np.__version__,
+    }
+
+
+def unwrap_source_selection(task: TrainingTask) -> TrainingTask:
+    """Verify the draw; the generation manifest additionally binds component requests."""
+    record = json.loads(task.recipe_json)
+    if "outer_selection" not in record:
+        return task
+    receipt = record.pop("outer_selection")
+    if type(receipt) is not dict or set(cast(dict[str, Any], receipt)) != {
+        "version",
+        "policy_id",
+        "weights",
+        "construction_seed",
+        "seed",
+        "task_id",
+        "ticket",
+        "selected",
+        "numpy_version",
+    }:
+        raise ValueError("categorical source receipt fields differ")
+    receipt = cast(dict[str, Any], receipt)
+    weights = receipt["weights"]
+    if (
+        type(weights) is not list
+        or not 1 <= len(cast(list[Any], weights)) <= 64
+        or any(type(e) is not list or len(e) != 2 for e in cast(list[Any], weights))
+    ):
+        raise ValueError("categorical source weights must be bounded arrays")
+    expected = source_selection(
+        tuple((e[0], e[1]) for e in cast(list[Any], weights)),
+        policy_id=receipt["policy_id"],
+        construction_seed=receipt["construction_seed"],
+        seed=record["seed"],
+        task_id=record["task_id"],
+    )
+    if json.dumps(receipt, sort_keys=True) != json.dumps(expected, sort_keys=True):
+        raise ValueError("categorical source receipt differs from replay")
+    return replace(task, recipe_json=json.dumps(record, sort_keys=True, separators=(",", ":")))

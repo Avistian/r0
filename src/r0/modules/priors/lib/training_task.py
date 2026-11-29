@@ -32,6 +32,17 @@ class TrainingTask:
     observation_truth: ObservationTruth | None = None
 
     def __post_init__(self) -> None:
+        if (
+            type(self.recipe_json) is str
+            and '"outer_selection"' in self.recipe_json
+            and "outer_selection" in json.loads(self.recipe_json)
+        ):
+            from r0.modules.priors.lib.outer_selection import unwrap_source_selection
+
+            # The reconstructed task validates every tensor/schema and source invariant
+            # after checking the selection envelope.
+            unwrap_source_selection(self)
+            return
         if self.target_origin not in ("adapter-v1", "native-variable-v1", "observed-target-v1"):
             raise ValueError("unsupported training target origin")
         if type(self.feature_schema) is not tuple or (
