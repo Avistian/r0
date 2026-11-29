@@ -176,3 +176,78 @@ def test_authored_non_erasing_innovation_plan_keeps_sampled_network_fresh():
     )
     assert fresh_source_request(wrapped)
     assert generate_requested(wrapped, 0).inputs.shape == (32, 2)
+
+
+def test_scalar_softmax_before_source_is_not_fresh():
+    request = cells()[0].request
+    assert request.construction is not None
+    task = p.LinearRecipe(
+        rows=32,
+        context_rows=16,
+        features=1,
+        signal_features=1,
+        active_features=1,
+        task_type="multiclass",
+        classes=3,
+    )
+    prior = p.NetworkSamplingRequest(
+        1,
+        (8, 3),
+        families=("dense",),
+        activations=(p.CausalActivation("softmax"),),
+        placement="before",
+        dropout=0,
+        limits=LIMITS,
+    )
+    controls = json.loads(request.construction.controls_json)
+    controls["task"] = asdict(task)
+    controls["source"] = {
+        "topology": "network",
+        "task": asdict(task),
+        "network_prior": asdict(prior),
+        "root": asdict(p.JointRootBase("gaussian", 1)),
+    }
+    changed = replace(
+        request,
+        recipe=task,
+        construction=replace(request.construction, controls_json=json.dumps(controls)),
+    )
+    generated = generate_requested(changed, 0)
+    # Independent scalar-softmax identity: softmax([x]) == [1] for every root value.
+    assert torch.equal(generated.inputs, generated.inputs[:1].expand_as(generated.inputs))
+    assert not fresh_source_request(changed)
+
+
+@pytest.mark.parametrize("placement", ["before", "after"])
+def test_unused_scalar_output_activation_does_not_reject_valid_source(placement: str):
+    request = cells()[0].request
+    assert request.construction is not None
+    task = p.LinearRecipe(
+        rows=32, context_rows=16, features=3, signal_features=3, active_features=3
+    )
+    prior = p.NetworkSamplingRequest(
+        3,
+        (8, 1),
+        families=("dense",),
+        activations=(p.CausalActivation("softmax"),),
+        placement=placement,
+        output_activation=False,
+        dropout=0,
+        limits=LIMITS,
+    )
+    controls = json.loads(request.construction.controls_json)
+    controls["task"] = asdict(task)
+    controls["source"] = {
+        "topology": "network",
+        "task": asdict(task),
+        "network_prior": asdict(prior),
+        "root": asdict(p.JointRootBase("gaussian", 3)),
+    }
+    changed = replace(
+        request,
+        recipe=task,
+        construction=replace(request.construction, controls_json=json.dumps(controls)),
+    )
+    assert fresh_source_request(changed)
+    values = generate_requested(changed, 0).inputs
+    assert not torch.equal(values, values[:1].expand_as(values))
