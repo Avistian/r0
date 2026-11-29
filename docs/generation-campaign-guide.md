@@ -2,18 +2,16 @@
 
 Use [generation-campaign.ipynb](../notebooks/generation-campaign.ipynb) for headless
 CPU generation. The notebook pins generator source to
-`c9bd39d20eb49ce976d5390fac56e936d962497f` and installs that checkout's `uv.lock`
+`9f7dc933a35a182c38e0e7b5b8fd1c7b824491e4` and installs that checkout's `uv.lock`
 with Python 3.12 in a separate environment. Data cells invoke that environment,
 not the notebook kernel's installed ML packages. This pin also includes the
 [numerical and typed warm-up generators](issue-28-warmup-datasets.md); they are
 available as standalone CLI configurations. The typed path is also included in
 the optional V5 campaign. The pin also supports [resumable curricula](issue-30-curricula.md)
 and [sampled GP interventions](issue-28-gp-sampled-policies.md).
-Select `PILOT = "broad-with-batch"` in a new output directory for 488 attempts
-across 244 cells; the default V4 preset still has 196 cells. See the
-[actual-row campaign contract](issue-30-batch-campaign.md) for coverage and limits.
-For explicit class-balance variation, choose `PILOT = "broad-with-frequencies"`
-(V6, 372 cells/744 attempts). Its 128 added cells have a completed local
+The default `broad-with-frequencies` selects V6: 372 cells/744 attempts.
+V5 remains selectable as `broad-with-batch` (244 cells/488 attempts); see its
+[actual-row contract](issue-30-batch-campaign.md). V6’s 128 added cells have a local
 256-dataset pilot, exact-content audit and semantic balance report; see the
 [frequency campaign measurements](issue-30-frequency-campaign.md). The full
 372-cell combined pilot has not been rerun. Valid single-class and absent-class
@@ -32,10 +30,11 @@ The pin also provides standalone CLI configurations for
 observation combinations are not implicitly added to V6's quotas. Include them
 as explicit coverage strata when planning the intended training distribution.
 
-Setup downloads dependencies;
-local validation of the notebook does not prove hosted installation works.
+The current pin also includes Xavier networks, Gamma category counts, independent
+prototype embeddings and categorical edge noise. Their standalone configurations
+remain outside V6 quotas; add explicit strata for them. Hosted setup is unverified.
 
-The default notebook pilot covers 196 declared cells across analytic, causal,
+The default notebook pilot covers 372 declared cells across analytic, causal,
 network, structural-function, tree, ensemble and standalone TabForest, fitted Mitra and direct-forest sources.
 It uses the explicit 8M-parameter / 1 GiB construction allowance. The V4 local pilot and cost measurements are documented in the
 [direct-forest campaign report](issue-30-direct-forest-campaign.md). The older 172-, 140- and 132-cell candidates and four-stratum
@@ -56,7 +55,7 @@ measurements.
 1. Open the notebook in Colab and run its pinned setup in a fresh runtime.
 2. Mount Drive and choose a named campaign directory under `MyDrive`. Keep that
    exact path after reconnecting. `/content` outside the mounted Drive is temporary.
-3. Run the plan cell. It freezes 392 requested attempts across 196 cells, with
+3. Run the plan cell. It freezes 744 requested attempts across 372 cells, with
    two attempts per cell and two tasks per shard. Inspect group × shape and
    family × missingness allocations before generation. Use a new directory
    when changing the pilot selector or resource profile.
@@ -66,7 +65,7 @@ measurements.
    process errors do. A zero process return code is not proof every task succeeded:
    inspect the outcome counts and retained failure records.
    The first window commits only eight tasks; advance the explicit window to
-   cover the remaining 192 shards. Broad-pilot shard guards are 120 seconds and
+   cover the remaining 368 shards. Broad-pilot shard guards are 120 seconds and
    mostly 256 MiB of archives each (2 GiB for source-batch TabForest), not
    campaign-wide limits.
 5. Run verification/reload. Check committed, failed and pending counts; verify a
@@ -298,7 +297,7 @@ that can correct a previously wrong hard prediction on replay. Do not upgrade
 an older run's source in place; use its original notebook/revision to reproduce
 that run and a new directory for this version.
 
-The V6 notebook pin is `c9bd39d20eb49ce976d5390fac56e936d962497f`.
+Historical validation at `c9bd39d20eb49ce976d5390fac56e936d962497f`:
 All six profile selectors passed local plan creation, repeated creation and
 saved-plan reload; each identity matched the direct generator API. All code cells
 compiled. The four-stratum data-cell pilot also saved eight tasks and resumed

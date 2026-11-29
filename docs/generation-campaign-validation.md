@@ -4,7 +4,33 @@ Historical evidence for the [current generation guide](generation-campaign-guide
 The newest profile checks are recorded in that guide. Earlier results retain
 their original source and execution boundaries.
 
-## Validation status
+## Current pinned notebook walkthrough
+
+The notebook now pins `9f7dc933a35a182c38e0e7b5b8fd1c7b824491e4` and defaults
+to V6 (372 cells, 744 proposals). Its four-stratum local walkthrough saved eight
+tasks in four archives, reopened the saved plan in a fresh interpreter, resumed
+with zero new tasks and unchanged archive SHA256 values, verified/reloaded data,
+wrote the 100M plan without generation, and sealed the completed pilot.
+Logs remain outside the sealed campaign directory. Source files match the pin.
+
+Reproduce using an existing compatible environment and a fresh evidence directory:
+
+```sh
+python scripts/campaign_notebook_walkthrough.py --out /tmp/r0-campaign-walkthrough
+```
+
+The script executes the notebook's actual helper/data cells with local paths and
+the four-stratum selection. It compiles every code cell but skips installation
+and Drive mounting. Evidence is gitignored under
+`docs/evidence/issue-30-colab-current-pin/`, including the notebook SHA256 and
+archive checksums. This is local fresh-process resume evidence, not a hosted
+runtime-reset or Drive-durability test. It does not execute all 744 V6 proposals.
+
+All six V1–V6 selectors also passed actual notebook plan creation, repeated
+creation and saved-plan reload with matching identities and expected cell/proposal
+counts. Evidence is under `docs/evidence/issue-30-colab-current-profiles/`.
+
+## Historical validation status
 
 The earlier five-data-cell notebook passed locally on the existing Python 3.12.3 CPU
 environment: the first four broad-candidate shards committed eight tasks, and
