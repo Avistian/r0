@@ -108,3 +108,10 @@ from a fresh Python namespace, repeated resume, archive reload and a complete
 four-stratum generation/seal cycle. This is not hosted runtime-reset evidence or
 a full V10 generation run. The policy notebook uses the same source pin and adds
 structure coupling and fixed/sampled forest resampling examples.
+
+G06 now additionally has a [correlated outer-preference prior](issue-30-correlated-mixtures.md)
+with shared Gaussian factors and retained replay/CLI custody. Difficulty,
+complementarity, verified measured-cost feedback and paper-specific per-table
+categorical selection remain separate work. The [source mixture review](research/0028-outer-mixture-contracts.md)
+distinguishes fixed finite quotas from the source selection laws and preserves
+unknown or unverified details instead of inventing them.

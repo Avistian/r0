@@ -9,6 +9,11 @@ from typing import Any, cast
 
 import numpy as np
 
+from r0.modules.generation.lib.correlated_mixture import (
+    CorrelatedCoverageMixturePrior,
+    correlated_prior_from_dict,
+    sample_correlated_mixture,
+)
 from r0.modules.generation.lib.coverage import CoveragePlan, coverage_plan_from_json
 from r0.modules.priors import RawDrawLedger, RawDrawLimits, RawDrawRecord
 from r0.modules.priors.lib.generator_snapshot import GeneratorSnapshot, snapshot_generator
@@ -62,7 +67,7 @@ class CoverageMixturePrior:
 
 @dataclass(frozen=True, slots=True)
 class SampledCoverageMixture:
-    prior: CoverageMixturePrior
+    prior: CoverageMixturePrior | CorrelatedCoverageMixturePrior
     masses: tuple[float, ...]
     probabilities: tuple[float, ...]
     counts: tuple[tuple[str, int], ...]
@@ -96,7 +101,7 @@ class SampledCoverageMixture:
 
 
 def sample_coverage_mixture(
-    prior: CoverageMixturePrior, *, rng: np.random.Generator
+    prior: CoverageMixturePrior | CorrelatedCoverageMixturePrior, *, rng: np.random.Generator
 ) -> SampledCoverageMixture:
     """Draw once, reserve minimums, then apportion residual quota without retries.
 
@@ -104,6 +109,8 @@ def sample_coverage_mixture(
     an explicit excluded residual component; its minimum quota remains reserved.
     A numerically undefined Gamma/normalization draw fails atomically.
     """
+    if type(prior) is CorrelatedCoverageMixturePrior:
+        return sample_correlated_mixture(prior, rng=rng)
     if type(prior) is not CoverageMixturePrior:
         raise ValueError("mixture sampling requires a frozen prior")
     ordered = sorted(prior.template.strata, key=lambda s: s.key)
@@ -130,27 +137,12 @@ def sample_coverage_mixture(
             raise ValueError("Dirichlet normalization underflow; no repair")
         # Fractions preserve each finite binary64 Gamma mass exactly. Do not
         # quantize weights to an arbitrary integer grid before apportionment.
-        rational = [Fraction(mass) for mass in masses]
-        residual = prior.template.total - sum(s.minimum for s in ordered)
-        total_mass = sum(rational)
-        quotas = [residual * mass / total_mass for mass in rational]
-        counts = [s.minimum + int(q) for s, q in zip(ordered, quotas, strict=True)]
-        remainder = prior.template.total - sum(counts)
-        for i in sorted(
-            range(len(ordered)), key=lambda i: (-(quotas[i] - int(quotas[i])), ordered[i].key)
-        )[:remainder]:
-            counts[i] += 1
-        plan = replace(
-            prior.template,
-            strata=tuple(
-                replace(s, minimum=n, weight=0) for s, n in zip(ordered, counts, strict=True)
-            ),
-        )
+        counts, plan = allocate_masses(prior.template, masses)
         result = SampledCoverageMixture(
             prior,
             masses,
             tuple(map(float, probabilities)),
-            tuple((s.key, n) for s, n in zip(ordered, counts, strict=True)),
+            counts,
             initial,
             snapshot_generator(staged),
             ledger.freeze(),
@@ -159,6 +151,26 @@ def sample_coverage_mixture(
         if len(result.to_json().encode()) > _MAX_DOCUMENT:
             raise ValueError("sampled mixture receipt exceeds 32 MiB")
     return result
+
+
+def allocate_masses(template: CoveragePlan, masses: tuple[float, ...]):
+    """Allocate already validated canonical masses using exact binary64 fractions."""
+    ordered = sorted(template.strata, key=lambda s: s.key)
+    rational = [Fraction(mass) for mass in masses]
+    residual = template.total - sum(s.minimum for s in ordered)
+    total_mass = sum(rational)
+    quotas = [residual * mass / total_mass for mass in rational]
+    counts = [s.minimum + int(q) for s, q in zip(ordered, quotas, strict=True)]
+    remainder = template.total - sum(counts)
+    for i in sorted(
+        range(len(ordered)), key=lambda i: (-(quotas[i] - int(quotas[i])), ordered[i].key)
+    )[:remainder]:
+        counts[i] += 1
+    plan = replace(
+        template,
+        strata=tuple(replace(s, minimum=n, weight=0) for s, n in zip(ordered, counts, strict=True)),
+    )
+    return tuple((s.key, n) for s, n in zip(ordered, counts, strict=True)), plan
 
 
 def _object(value: Any, keys: set[str]) -> dict[str, Any]:
@@ -186,19 +198,29 @@ def sampled_mixture_from_json(document: str) -> SampledCoverageMixture:
     )
     if raw["version"] != "sampled-coverage-mixture-v1":
         raise ValueError("unknown sampled mixture version")
-    request = _object(raw["prior"], {"template", "concentrations", "version"})
-    concentrations = request["concentrations"]
+    prior: CoverageMixturePrior | CorrelatedCoverageMixturePrior
     if (
-        type(concentrations) is not list
-        or not 1 <= len(cast(list[Any], concentrations)) <= 4096
-        or any(type(item) is not list or len(item) != 2 for item in cast(list[Any], concentrations))
+        type(raw["prior"]) is dict
+        and cast(dict[str, Any], raw["prior"]).get("version")
+        == "correlated-logistic-normal-coverage-mixture-r0-v1"
     ):
-        raise ValueError("mixture concentrations must be bounded key/value arrays")
-    prior = CoverageMixturePrior(
-        coverage_plan_from_json(json.dumps(request["template"])),
-        tuple((item[0], item[1]) for item in cast(list[Any], concentrations)),
-        request["version"],
-    )
+        prior = correlated_prior_from_dict(raw["prior"])
+    else:
+        request = _object(raw["prior"], {"template", "concentrations", "version"})
+        concentrations = request["concentrations"]
+        if (
+            type(concentrations) is not list
+            or not 1 <= len(cast(list[Any], concentrations)) <= 4096
+            or any(
+                type(item) is not list or len(item) != 2 for item in cast(list[Any], concentrations)
+            )
+        ):
+            raise ValueError("mixture concentrations must be bounded key/value arrays")
+        prior = CoverageMixturePrior(
+            coverage_plan_from_json(json.dumps(request["template"])),
+            tuple((item[0], item[1]) for item in cast(list[Any], concentrations)),
+            request["version"],
+        )
     initial = GeneratorSnapshot(
         **_object(raw["initial"], {"engine", "payload", "digest", "numpy_version", "version"})
     )

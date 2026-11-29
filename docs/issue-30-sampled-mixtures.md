@@ -92,3 +92,8 @@ remaining policy portfolio or full generator acceptance.
 The checked CLI example committed all eight requested tasks with counts 1 linear,
 6 polynomial and 1 reserved RFF task, zero failed or pending IDs, and 38,882 archive
 bytes. These are local pilot measurements, not a production-throughput forecast.
+
+The separate [correlated logistic-normal option](issue-30-correlated-mixtures.md)
+uses shared Gaussian factors for outer preferences and the same saved mixture
+runner. Its law is explicit in the receipt; the Gamma prior keeps its existing
+version and identities. Neither option is an IID per-table categorical selector.
