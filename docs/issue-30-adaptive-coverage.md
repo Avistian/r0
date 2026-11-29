@@ -81,5 +81,42 @@ input to selection arithmetic. Dataset values are never feedback features.
 The policy does not silently filter valid weak or rare tasks. Accepted counts mean
 archive integrity and request binding, not numerical replay, learnability,
 mechanism diversity, actual training consumption, or downstream benefit. The
-latter two remain NOT_MEASURED. CLI/notebook controls and other adaptive signal
-families remain outstanding; this component does not close all of #30.
+latter two remain NOT_MEASURED. Notebook controls and other adaptive signal families remain outstanding; this
+component does not close all of #30.
+
+## Command-line rounds
+
+`configs/generation/adaptive-coverage-example.json` declares a tiny two-family
+policy: four proposals per round, two shards, and at most two updates (12 total
+proposals). Its JSON contains exactly `version: adaptive-request-v1` and `policy`.
+The policy declares the template and all five controls explicitly; there are no
+implicit omitted policy choices. Request reads are bounded to 16 MiB.
+
+```bash
+r0 plan-adaptive --config configs/generation/adaptive-coverage-example.json --out state-0.json
+r0 generate-adaptive --config state-0.json --out round-0 --shard 0
+r0 generate-adaptive --config state-0.json --out round-0 --shard 1
+r0 inspect-adaptive --config state-0.json --out round-0
+r0 advance-adaptive --config state-0.json --source round-0 --out state-1.json
+r0 generate-adaptive --config state-1.json --out round-1 --shard 0
+r0 generate-adaptive --config state-1.json --out round-1 --shard 1
+```
+
+Resume unfinished shards by repeating their generate command **before** advancing.
+`advance-adaptive` checks terminal outcomes, seals the old round, and atomically
+writes the next state under a destination lock. Keep state files outside source
+round directories. The command rejects overwriting the predecessor or writing
+inside the sealed source tree. It does not start the next round automatically.
+
+If execution stops after sealing but before publishing the next file, repeat the
+same advance command with the same old state, source directory, and destination.
+The retained seal makes that recovery deterministic. Repeating a successful
+advance preserves the same next state. A different policy or successor is not
+silently overwritten. Keep the old state and round directories for provenance
+verification. `--source` is specific to advancing; `--shard` is specific to sharded
+generation. `--quiet` suppresses successful output and retains errors.
+
+The corresponding public file APIs are `write_adaptive_coverage(config, out)` and
+`write_next_adaptive_coverage(config, source, out)`. The CLI does not verify all
+historical source directories on every generation call; use
+`verify_adaptive_feedback` when authenticating the full retained history.

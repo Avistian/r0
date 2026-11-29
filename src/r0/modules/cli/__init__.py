@@ -8,18 +8,23 @@ from typing import TYPE_CHECKING, NoReturn, TextIO, cast
 
 from r0.modules.generation import (
     curriculum_shard,
+    inspect_adaptive_coverage,
     inspect_cost_allocation,
     inspect_curriculum,
     inspect_mixture,
+    load_adaptive_coverage,
     load_cost_allocation,
     load_curriculum_plan,
     load_request_document,
     load_sampled_mixture,
+    run_adaptive_shard,
     run_cost_aware_shard,
     run_curriculum_shard,
     run_guarded_document,
     run_mixture_shard,
+    write_adaptive_coverage,
     write_cost_allocation,
+    write_next_adaptive_coverage,
 )
 from r0.modules.replay import write_oracle_report, write_prior_diagnostics, write_report
 
@@ -81,26 +86,40 @@ def run(argv: list[str], *, stdout: TextIO, stderr: TextIO) -> None:
             "plan-cost-aware",
             "generate-cost-aware",
             "inspect-cost-aware",
+            "plan-adaptive",
+            "generate-adaptive",
+            "inspect-adaptive",
+            "advance-adaptive",
         ),
     )
     parser.add_argument(
-        "--shard", type=int, help="one curriculum, mixture, or cost-aware shard index"
+        "--shard", type=int, help="one curriculum, mixture, cost-aware, or adaptive shard index"
     )
+    parser.add_argument("--source", type=Path, help="terminal round directory for advance-adaptive")
     parser.add_argument("--config", type=Path)
     parser.add_argument("--out", type=Path)
     parser.add_argument(
         "--expected", type=Path, help="independent numeric reference card for oracle"
     )
     args = parser.parse_args(argv)
+    if args.command == "advance-adaptive" and args.source is None:
+        parser.error("advance-adaptive requires --source")
+    if args.command != "advance-adaptive" and args.source is not None:
+        parser.error("--source requires advance-adaptive")
     if (
-        args.command not in ("generate-curriculum", "generate-mixture", "generate-cost-aware")
+        args.command
+        not in (
+            "generate-curriculum",
+            "generate-mixture",
+            "generate-cost-aware",
+            "generate-adaptive",
+        )
         and args.shard is not None
     ):
-        parser.error(
-            "--shard requires generate-curriculum, generate-mixture, or generate-cost-aware"
-        )
+        parser.error("--shard requires a sharded generation command")
     if (
-        args.command in ("generate-curriculum", "generate-mixture", "generate-cost-aware")
+        args.command
+        in ("generate-curriculum", "generate-mixture", "generate-cost-aware", "generate-adaptive")
         and args.shard is None
     ):
         parser.error(f"{args.command} requires --shard")
@@ -116,6 +135,10 @@ def run(argv: list[str], *, stdout: TextIO, stderr: TextIO) -> None:
         "plan-cost-aware",
         "generate-cost-aware",
         "inspect-cost-aware",
+        "plan-adaptive",
+        "generate-adaptive",
+        "inspect-adaptive",
+        "advance-adaptive",
     ):
         if args.version or args.hello:
             parser.error(f"{args.command} cannot be combined with --version or --hello")
@@ -124,6 +147,33 @@ def run(argv: list[str], *, stdout: TextIO, stderr: TextIO) -> None:
         if args.command != "oracle" and args.expected is not None:
             parser.error("--expected requires oracle")
         try:
+            if args.command in ("plan-adaptive", "advance-adaptive"):
+                if args.command == "plan-adaptive":
+                    adaptive = write_adaptive_coverage(args.config, args.out)
+                else:
+                    assert args.source is not None
+                    adaptive = write_next_adaptive_coverage(args.config, args.source, args.out)
+                if not args.quiet:
+                    print(
+                        json.dumps(
+                            {
+                                "adaptive_state_id": adaptive.identity,
+                                "round": len(adaptive.feedback),
+                                "start": adaptive.plan.start,
+                                "total": adaptive.plan.total,
+                            },
+                            sort_keys=True,
+                        ),
+                        file=stdout,
+                    )
+                return
+            if args.command == "inspect-adaptive":
+                adaptive_report = inspect_adaptive_coverage(
+                    load_adaptive_coverage(args.config), args.out
+                )
+                if not args.quiet:
+                    print(json.dumps(adaptive_report, sort_keys=True), file=stdout)
+                return
             if args.command == "plan-cost-aware":
                 allocation = write_cost_allocation(args.config, args.out)
                 if not args.quiet:
@@ -159,6 +209,7 @@ def run(argv: list[str], *, stdout: TextIO, stderr: TextIO) -> None:
                 "generate-curriculum",
                 "generate-mixture",
                 "generate-cost-aware",
+                "generate-adaptive",
             ):
                 if args.command == "generate-curriculum":
                     assert args.shard is not None
@@ -171,6 +222,16 @@ def run(argv: list[str], *, stdout: TextIO, stderr: TextIO) -> None:
                             curriculum_shard=args.shard,
                             phase=selected.phase_key,
                             stratum=selected.stratum,
+                        )
+                elif args.command == "generate-adaptive":
+                    assert args.shard is not None
+                    adaptive = load_adaptive_coverage(args.config)
+                    result = run_adaptive_shard(adaptive, args.shard, args.out)
+                    if result.summary is not None:
+                        result.summary.update(
+                            adaptive_state_id=adaptive.identity,
+                            adaptive_shard=args.shard,
+                            adaptive_round=len(adaptive.feedback),
                         )
                 elif args.command == "generate-cost-aware":
                     assert args.shard is not None

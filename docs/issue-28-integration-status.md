@@ -1,8 +1,8 @@
 # Issue 28 integration status
 
-Latest completed full check: `1f87cb4ce62120038ddd1d86f7983b5d73b22af1`,
-**6,611 passed, 1 skipped, 2 warnings**, `make check` exit 0, 7,796.41
-pytest seconds. This verifies that checkpoint, not the current branch.
+Latest full-check PASS: `6cdd80676a08dc7ae796b2f7983ee51b79b9ae19`,
+**6,697 passed, 1 skipped, 2 warnings**, `make check` exit 0, 7,136.58
+pytest seconds. This verifies that checkpoint, not current HEAD.
 `e9c41bd` previously passed 6,396 tests (9,104.21 pytest seconds).
 Earlier passes: `33938e1` passed 6,308 tests in 8,857.61 pytest seconds;
 `504f0a1` passed 6,093 tests in 6,461.53 pytest seconds.
@@ -10,7 +10,7 @@ Earlier passes: `33938e1` passed 6,308 tests in 8,857.61 pytest seconds;
 Full checks at `16ef68b` and hosted `3333740` failed. Three stale explorer
 assertions were repaired by `7fa254c`; the hosted floating-point row-reference
 assertion was revised in `e9c41bd` with exact draw/full-batch checks and a bounded
-row-arithmetic tolerance. The original failures remain retained. Hosted `46195047214` passed at `7cb6a73`; PR #125 now checks `c2d704f`.
+row-arithmetic tolerance. Original failures retained. Hosted `46195047214` (`7cb6a73`) and `46206283473` (`c2d704f`) passed; PR #125 checks `42ae1d0`.
 The newer `55dfbde` full check failed Markdown example formatting;
 The corrected `1f87cb4` check passed; newer immutable checks are running.
 **Issue #28 remains incomplete; current-head full verification is pending.**
