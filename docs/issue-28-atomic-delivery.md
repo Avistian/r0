@@ -21,6 +21,10 @@ with explicit reconstructed vector distributions and bounded replay checks; full
 `P2.edge.07` has [Gaussian innovations before parent reduction](issue-28-edge-innovations.md),
 with explicit r0 scale laws and graph-expansion custody; broader typed compositions remain qualified.
 
+The [P2 mechanism/readout audit](issue-28-p2-mechanism-readout-audit.md) maps
+`P2.edge.01`, `P2.edge.06` and `P2.readout.01`–`.03`, including a retained
+15-case node-placement/archive census and explicit tree-law distinctions.
+
 `SCOPED` means that the named component exists with bounded independent checks;
 it does not establish its entire paper's sampling law, every composition, hosted
 execution, resource envelope or predictive quality. `PARTIAL` identifies an
