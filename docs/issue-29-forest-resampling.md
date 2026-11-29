@@ -35,8 +35,9 @@ of distinct columns used anywhere in a realized tree.
 uv run r0 generate --config configs/generation/forest-resampling-cpu.json --out /tmp/r0-forest-resampling
 ```
 
-This example creates two tasks with ExtraTrees fitted on independent synthetic
-ancestor rows, bootstrap enabled, and a half-table sample per tree. Repeat the
+This fixed-construction example creates two episodes of one ExtraTrees mechanism
+fitted on independent synthetic ancestor rows, with bootstrap enabled and a
+half-table sample per tree. Use the per-task example below for fresh mechanisms. Repeat the
 command to resume the same output. The fit table is independent of the episode's
 context/query rows. Loading the archive restores the exported frozen model and
 validates request/fit metadata without fitting again.
@@ -55,10 +56,56 @@ receipt reopening. The public guarded run also checks saved archives and resume.
 Retained numerical examples include actual bootstrap indices and predictions;
 they do not establish downstream training benefit or production throughput.
 
-This plan supplies explicit fixed controls. Sampling laws for these new fields,
-shared populations across separately configured fitted nodes, and extending the
-controls to support-only/batch-refit population plans remain separate generator
-work. Existing parameter hyperpriors do not silently accept or ignore these new
-fields. A finite mixture of authored plans can be expressed through campaign
-strata. No original paper's undisclosed distribution is inferred from this r0
-extension, and no remaining backend option is transferred to UI issue #126.
+`ForestSamplingPlan` supplies fixed controls; the versioned prior below samples
+them per task. Shared populations across separately configured fitted nodes and
+extending these controls to support-only/batch-refit population plans remain
+separate generator work. No original paper's undisclosed distribution is inferred
+from this r0 extension, and no backend option is transferred to UI issue #126.
+
+## Per-task parameter laws
+
+`priors.ForestSamplingParameterPrior` uses version
+`forest-sampling-parameter-prior-r0-v1` and a `ForestSamplingPlan` base. It composes
+with existing family/depth/tree-count/fit-row/class/tie controls that are actually
+used by RF/ExtraTrees. It uses the existing `sample_fitted_tree_plan` API,
+`sampled-fitted` graph construction, archive decoding and guarded CLI.
+
+| Field | Law values |
+| --- | --- |
+| `bootstrap` | Fixed or categorical names `on` and `off`, mapped to actual booleans. Categorical probabilities may be supplied explicitly. |
+| `max_samples` | Integer counts, floating fractions, or `all` mapped to None. |
+| `max_features` | Integer counts, floating fractions, `sqrt`, `log2`, or `all` mapped to None. |
+
+For both size controls, laws include fixed values, categorical mixtures, inclusive
+or exclusive integer-uniform counts, capped-exponential counts, uniform fractions
+and log-uniform fractions. Continuous supports must lie in (0, 1], integer count
+supports must fit the smallest admitted row count or input width, and symbolic
+values require fixed/categorical laws. A degenerate continuous interval [1, 1]
+means fraction 1.0, not integer count 1. Integer 1 in a fixed/categorical law still
+means one row or feature.
+
+Every declared combination must be valid before any draw. Bootstrap-off support
+cannot coexist with non-`all` max_samples support, even if the incompatible choice
+has zero declared mass. Use separate valid regimes in a campaign mixture for
+conditional policies. There is no rejection loop or silent normalization of
+invalid combinations. Admission uses the full-table fit envelope, so smaller
+bootstrap samples do not silently expand the memory budget.
+
+The parameter stream is separate from fitting inputs, targets and backend seeds.
+Raw scalar draws, their order, requested laws and realized plan stay in the
+sampled fit receipt; reopening verifies the plan against those draws. Legacy
+parameter priors retain their old version, support and draw order. The new law
+names are explicit r0 choices, not a pinned paper hyperprior.
+
+```bash
+uv run r0 generate --config configs/generation/sampled-forest-resampling-cpu.json --out /tmp/r0-sampled-forest-resampling
+```
+
+This four-task example wraps `sampled-fitted` with `per_task_construction`, so
+each global task ID selects a fresh parameter/input/target/backend construction
+stream. It varies RF/ExtraTrees family, estimator count, sample fraction and
+feature choice. Without this wrapper, ordinary graph construction keeps one
+frozen fit across the run. Coverage admission rejects a per-task fitted source
+whose selected fit cannot reach any observed/target readout; this necessary
+structural check is not proof of functional diversity. Repeat it to resume. Four draws are a workflow
+example, not evidence of complete distribution coverage or training benefit.

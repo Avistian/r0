@@ -10,6 +10,11 @@ from r0.modules.priors.lib.causal_limits import CausalLimits
 from r0.modules.priors.lib.fitted_parameter_laws import PINNED_SOURCE, FittedParameterLaw
 from r0.modules.priors.lib.fitted_parameter_prior import FittedTreeParameterPrior
 from r0.modules.priors.lib.fitted_tree_plan import FittedTreePlan
+from r0.modules.priors.lib.forest_sampling_plan import ForestSamplingPlan
+from r0.modules.priors.lib.forest_sampling_prior import (
+    ForestSamplingParameterPrior,
+    forest_parameter_value,
+)
 from r0.modules.priors.lib.generator_snapshot import GeneratorSnapshot, snapshot_generator
 from r0.modules.priors.lib.raw_draw_capture import RawDrawLedger
 from r0.modules.priors.lib.raw_draw_records import RawDrawRecord
@@ -63,7 +68,15 @@ def realize_fitted_parameter_plan(
         raw = float(draw(name, "uniform", (("low", low), ("high", high))))
         return math.exp(raw) if law.kind == "log-uniform" else raw
 
-    return replace(prior.base, **{name: value(name, law) for name, law in prior.effective_laws})
+    return replace(
+        prior.base,
+        **{
+            name: forest_parameter_value(name, value(name, law), law.kind)
+            if isinstance(prior, ForestSamplingParameterPrior)
+            else value(name, law)
+            for name, law in prior.effective_laws
+        },
+    )
 
 
 @dataclass(frozen=True, slots=True)
@@ -82,8 +95,13 @@ class SampledFittedTreePlan:
     def __post_init__(self) -> None:
         if (
             self.version != "sampled-fitted-tree-plan-v1"
-            or type(self.prior) is not FittedTreeParameterPrior
-            or type(self.plan) is not FittedTreePlan
+            or type(self.prior) not in (FittedTreeParameterPrior, ForestSamplingParameterPrior)
+            or type(self.plan)
+            is not (
+                ForestSamplingPlan
+                if type(self.prior) is ForestSamplingParameterPrior
+                else FittedTreePlan
+            )
             or type(self.initial_rng) is not GeneratorSnapshot
             or type(self.final_rng) is not GeneratorSnapshot
             or type(self.raw) is not tuple
@@ -117,7 +135,10 @@ def sample_fitted_tree_plan(
     rng: np.random.Generator,
     limits: CausalLimits = _DEFAULT_LIMITS,
 ) -> SampledFittedTreePlan:
-    if type(prior) is not FittedTreeParameterPrior or type(limits) is not CausalLimits:
+    if (
+        type(prior) not in (FittedTreeParameterPrior, ForestSamplingParameterPrior)
+        or type(limits) is not CausalLimits
+    ):
         raise ValueError("fitted parameter sampling requires frozen prior and caller limits")
     prior.admit(limits)
     ledger = RawDrawLedger(limits=prior.raw_limits)

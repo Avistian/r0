@@ -19,6 +19,7 @@ _QUALIFIED = frozenset(
         "network-hyperprior",
         "gamma-converted",
         "edge-innovations",
+        "sampled-fitted",
     }
 )
 
@@ -69,12 +70,26 @@ def resolve_task_construction(
 
 
 def task_construction_is_fresh(construction: GraphConstruction, *, limits: p.CausalLimits) -> bool:
-    """Require a varying edge parameter on a readout path, not just a new seed.
+    """Require a potential stochastic fit or edge effect on a readout path.
 
     Other qualified constructors keep their existing contracts. This necessary
-    edge-law check is not a general proof of output diversity or identifiability.
+    structural/law check is not a general proof of output diversity or identifiability.
     """
     source = task_construction_source(construction)
+    if source["topology"] == "sampled-fitted":
+        if set(source) != {"topology", "skeleton", "fits"}:
+            raise ValueError("sampled fit construction requires skeleton and priors")
+        recipe = p.recipe_from_dict(source["skeleton"], limits=limits)
+        if not isinstance(recipe, p.FunctionalCausalRecipe):
+            raise ValueError("sampled fitting requires a functional skeleton")
+        reachable = {i for i, _ in (*recipe.observed, *recipe.target)}
+        pending = list(reachable)
+        while pending:
+            for parent in recipe.nodes[pending.pop()].parents:
+                if parent not in reachable:
+                    reachable.add(parent)
+                    pending.append(parent)
+        return any(entry["node"] in reachable for entry in source["fits"])
     if source["topology"] != "edge-innovations":
         return True
     if set(source) != {"topology", "source", "prior"}:

@@ -10,6 +10,7 @@ from r0.modules.priors.lib.fitted_parameter_sampling import (
     SampledFittedTreePlan,
     sample_fitted_tree_plan,
 )
+from r0.modules.priors.lib.forest_sampling_prior import ForestSamplingParameterPrior
 from r0.modules.priors.lib.sampled_fitted_graph import (
     SampledFittedFunctionalCausalRecipe,
     sample_parameterized_fitted_graph,
@@ -44,6 +45,7 @@ __all__ = [
     "sampled_xgboost_plan_from_dict",
     "FittedParameterLaw",
     "FittedTreeParameterPrior",
+    "ForestSamplingParameterPrior",
     "SampledFittedTreePlan",
     "sample_fitted_tree_plan",
     "fitted_parameter_prior_from_dict",

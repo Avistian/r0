@@ -10,6 +10,7 @@ from r0.modules.priors.lib.fitted_parameter_sampling import (
     SampledFittedTreePlan,
     sample_fitted_tree_plan,
 )
+from r0.modules.priors.lib.forest_sampling_prior import ForestSamplingParameterPrior
 from r0.modules.priors.lib.functional_causal import FunctionalCausalRecipe
 from r0.modules.priors.lib.functional_prefix import FunctionalPrefix
 from r0.modules.priors.lib.raw_draw_capture import raw_transactions
@@ -71,7 +72,7 @@ def sample_parameterized_fitted_graph(
             type(index) is not int
             or not 0 < index < len(recipe.nodes)
             or index in selected
-            or type(prior) is not FittedTreeParameterPrior
+            or type(prior) not in (FittedTreeParameterPrior, ForestSamplingParameterPrior)
         ):
             raise ValueError("invalid or repeated sampled fit selection")
         node = recipe.nodes[index]
