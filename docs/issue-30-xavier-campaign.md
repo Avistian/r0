@@ -55,9 +55,9 @@ context indices and query indices. This is a bounded direct-execution census,
 not guarded throughput or a statistical diversity study. Raw program, records and
 archives are gitignored under `docs/evidence/issue-30-xavier-campaign/`.
 
-Latest-source full verification remains pending. The Colab notebook currently
-pins V6-capable source `9f7dc93`; this V7 extension requires a newer checkout and
-is not silently included in that pin. Gamma-category, independent-prototype,
-edge-noise and newer observation variants still need separate campaign allocations.
+Latest-source full verification remains pending. The notebook now pins `e483627`
+and offers V7–V9. [V8](issue-30-gamma-campaign.md) and
+[V9](issue-30-edge-campaign.md) add Gamma/prototype and edge-noise allocations;
+newer observation variants still need explicit coverage.
 All 428 cells have not been rerun together. Hosted Colab, large-scale resource
 qualification and downstream model benefit are not established by these checks.

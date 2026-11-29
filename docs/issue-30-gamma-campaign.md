@@ -74,7 +74,6 @@ guarded throughput measurement or a guarantee about future tail rejections.
 All seven earlier campaign factories produced exactly unchanged plan JSON against
 the committed V7 factory; their identities are retained in the same packet.
 
-Full-suite acceptance remains pending. The Colab notebook's current `9f7dc93`
-pin supports V6; V8 requires a newer checkout and is not silently added to that
-pin. Edge innovations and newer observation families still need explicit broad
-campaign allocations. Hosted Colab and 100M capacity remain unqualified.
+Full-suite acceptance remains pending. The notebook now pins `e483627` and offers
+V8 and [V9's edge-noise allocations](issue-30-edge-campaign.md). Newer observation
+families still need explicit coverage. Hosted Colab and 100M capacity remain unqualified.

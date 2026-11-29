@@ -4,9 +4,39 @@ Historical evidence for the [current generation guide](generation-campaign-guide
 The newest profile checks are recorded in that guide. Earlier results retain
 their original source and execution boundaries.
 
-## Current pinned notebook walkthrough
+## V9 pinned notebook validation
 
-The notebook now pins `9f7dc933a35a182c38e0e7b5b8fd1c7b824491e4` and defaults
+The current notebook pins `e48362731ce5d9fbe26b8511158d30a0e2672ed0` and defaults
+to V9: 1,376 cells / 2,752 proposals. All code cells compiled. All nine V1–V9
+selectors passed actual notebook plan creation, repeated creation and saved-plan
+reload; serialized plans matched the direct API with the same resource limits.
+The retained script and receipts are under ignored
+`docs/evidence/issue-30-colab-v9-profiles/`.
+
+The portable four-stratum walkthrough saved eight tasks, resumed in fresh
+processes with zero new tasks and unchanged archive SHA256 values, reloaded data,
+wrote the 100M plan without generation and sealed the completed demo. Run
+`scripts/campaign_notebook_walkthrough.py --out /tmp/fresh-campaign-walkthrough`
+with the existing compatible environment to reproduce it. Evidence is under
+`docs/evidence/issue-30-colab-v9/`.
+
+The actual V9 data cells also generated six tasks in three selected shards:
+Xavier gated/uniform binary, Gamma Student-t-center/Laplace-embedding
+classification, and typed MLP edge-noise multiclass. Repeating each window
+reported zero new tasks and two completed tasks; all three archives retained
+their hashes and passed verification/reload. The 100M cell planned the complete
+V9 allocation without executing it. This leaves 2,746 original proposals outside
+that selected-window check. The plan stays unsealed because those proposals are
+pending. Evidence is under `docs/evidence/issue-30-colab-v9-integrated/`.
+
+Each packet records the notebook SHA256 and source identity. Local paths and an
+existing CPU environment replace installation and Drive cells. Hosted setup,
+Drive persistence and real runtime-reset recovery remain NOT_RUN. These checks
+do not qualify 100M capacity, cross-platform bit identity or model-training value.
+
+## V6 pinned notebook checkpoint
+
+This checkpoint pinned `9f7dc933a35a182c38e0e7b5b8fd1c7b824491e4` and defaulted
 to V6 (372 cells, 744 proposals). Its four-stratum local walkthrough saved eight
 tasks in four archives, reopened the saved plan in a fresh interpreter, resumed
 with zero new tasks and unchanged archive SHA256 values, verified/reloaded data,

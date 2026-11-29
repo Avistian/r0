@@ -41,7 +41,7 @@ def main() -> None:
     def execute(index: int, *, selection: str | None = None, name: str = "") -> None:
         code = cells[index]
         if selection is not None:
-            original = 'PILOT = "broad-with-frequencies"'
+            original = 'PILOT = "broad-with-edge-noise"'
             if code.count(original) != 1:
                 raise ValueError("Notebook selection contract changed")
             code = code.replace(original, f"PILOT = {selection!r}")

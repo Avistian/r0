@@ -2,14 +2,13 @@
 
 Use [generation-campaign.ipynb](../notebooks/generation-campaign.ipynb) for headless
 CPU generation. The notebook pins generator source to
-`9f7dc933a35a182c38e0e7b5b8fd1c7b824491e4` and installs that checkout's `uv.lock`
+`e48362731ce5d9fbe26b8511158d30a0e2672ed0` and installs that checkout's `uv.lock`
 with Python 3.12 in a separate environment. Data cells invoke that environment,
-not the notebook kernel's installed ML packages. This pin also includes the
-[numerical and typed warm-up generators](issue-28-warmup-datasets.md); they are
-available as standalone CLI configurations. The typed path is also included in
-the optional V5 campaign. The pin also supports [resumable curricula](issue-30-curricula.md)
-and [sampled GP interventions](issue-28-gp-sampled-policies.md).
-The default `broad-with-frequencies` selects V6: 372 cells/744 attempts.
+not the notebook kernel's packages. It includes [warm-up generators](issue-28-warmup-datasets.md),
+[resumable curricula](issue-30-curricula.md) and
+[sampled GP interventions](issue-28-gp-sampled-policies.md).
+The default `broad-with-edge-noise` selects V9: 1,376 cells/2,752 attempts.
+V1–V8 remain selectable, including V6's `broad-with-frequencies` (372 cells/744 attempts).
 V5 remains selectable as `broad-with-batch` (244 cells/488 attempts); see its
 [actual-row contract](issue-30-batch-campaign.md). V6’s 128 added cells have a local
 256-dataset pilot, exact-content audit and semantic balance report; see the
@@ -27,14 +26,15 @@ The pin also provides standalone CLI configurations for
 [target mixtures](issue-30-target-mixtures.md),
 [query covariate shifts](issue-30-query-shifts.md), and
 [shared latent confounding](issue-30-latent-confounding.md). These newer
-observation combinations are not implicitly added to V6's quotas. Include them
+observation combinations are not implicitly added to V9's quotas. Include them
 as explicit coverage strata when planning the intended training distribution.
 
-The current pin also includes Xavier networks, Gamma category counts, independent
-prototype embeddings and categorical edge noise. Their standalone configurations
-remain outside V6 quotas; add explicit strata for them. Hosted setup is unverified.
+V9 adds [56 Xavier cells](issue-30-xavier-campaign.md),
+[276 Gamma/prototype cells](issue-30-gamma-campaign.md) and
+[672 edge-noise cells](issue-30-edge-campaign.md). These have separate bounded
+censuses; the combined V9 pilot and hosted setup remain unverified.
 
-The default notebook pilot covers 372 declared cells across analytic, causal,
+The default notebook pilot covers 1,376 declared cells across analytic, causal,
 network, structural-function, tree, ensemble and standalone TabForest, fitted Mitra and direct-forest sources.
 It uses the explicit 8M-parameter / 1 GiB construction allowance. The V4 local pilot and cost measurements are documented in the
 [direct-forest campaign report](issue-30-direct-forest-campaign.md). The older 172-, 140- and 132-cell candidates and four-stratum
@@ -47,7 +47,7 @@ Read the [measured scale limits](generation-scale-measurements.md) before planni
 100M: allocation-weighting the small V4 pilot gives about 63 TB for its original
 stored archives, or 32.17 TB after lossless compression, and 414 local single-worker
 CPU-days. These are sensitivity estimates, not validated production capacity or
-forecasts for V5/V6. A several-hours, single-Colab run is not supported by these
+forecasts for V5–V9. A several-hours, single-Colab run is not supported by these
 measurements.
 
 ## First run
@@ -55,7 +55,7 @@ measurements.
 1. Open the notebook in Colab and run its pinned setup in a fresh runtime.
 2. Mount Drive and choose a named campaign directory under `MyDrive`. Keep that
    exact path after reconnecting. `/content` outside the mounted Drive is temporary.
-3. Run the plan cell. It freezes 744 requested attempts across 372 cells, with
+3. Run the plan cell. It freezes 2,752 requested attempts across 1,376 cells, with
    two attempts per cell and two tasks per shard. Inspect group × shape and
    family × missingness allocations before generation. Use a new directory
    when changing the pilot selector or resource profile.
@@ -65,7 +65,7 @@ measurements.
    process errors do. A zero process return code is not proof every task succeeded:
    inspect the outcome counts and retained failure records.
    The first window commits only eight tasks; advance the explicit window to
-   cover the remaining 368 shards. Broad-pilot shard guards are 120 seconds and
+   cover the remaining 1,372 shards. Broad-pilot shard guards are 120 seconds and
    mostly 256 MiB of archives each (2 GiB for source-batch TabForest), not
    campaign-wide limits.
 5. Run verification/reload. Check committed, failed and pending counts; verify a

@@ -78,6 +78,7 @@ throughput benchmark or a statistical diversity study. All eight older campaign
 factories produced unchanged plan JSON against the committed pre-change factory.
 
 Latest-source full checks, the full 1,376-cell combined run, hosted Colab and 100M
-capacity remain pending. The notebook's current `9f7dc93` pin supports V6; it must
-be updated before selecting V9 there. Newer observation families still need
-explicit campaign allocations. This does not close the full #28–#30 scope.
+capacity remain pending. The notebook now pins `e483627` and selects V9 by
+default. See [notebook validation](generation-campaign-validation.md) for its
+execution scope. Newer observation families still need explicit allocations.
+This does not close the full #28–#30 scope.
