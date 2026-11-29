@@ -29,9 +29,12 @@ def _check(record: SampledCoverageMixture, out: Path) -> None:
         if (out / "coverage-plan.json").exists() or (out / "shards").exists():
             raise ValueError("refusing unbound sampled mixture output")
         return
-    if path.stat().st_size > 32 * 1024**2 or json.loads(path.read_text()) != json.loads(
-        record.to_json()
-    ):
+    if path.stat().st_size > 32 * 1024**2:
+        raise ValueError("output belongs to a different mixture sampling receipt")
+    stored = json.dumps(
+        json.loads(path.read_text()), sort_keys=True, separators=(",", ":"), allow_nan=False
+    )
+    if stored != record.to_json():
         raise ValueError("output belongs to a different mixture sampling receipt")
 
 

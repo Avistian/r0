@@ -113,3 +113,11 @@ def test_saved_mixture_resume_binds_full_sampling_receipt(tmp_path: Path) -> Non
     assert other.plan.identity == result.plan.identity
     with pytest.raises(ValueError, match="different mixture"):
         g.run_mixture_shard(other, 0, tmp_path)
+    # JSON numeric equality must not let a boolean replace an integer quota in
+    # the persisted receipt while the inspector reports the original identity.
+    receipt = tmp_path / "mixture-sampling.json"
+    altered = json.loads(receipt.read_text())
+    altered["counts"][0][1] = True
+    receipt.write_text(json.dumps(altered))
+    with pytest.raises(ValueError, match="different mixture"):
+        g.inspect_mixture(result, tmp_path)
