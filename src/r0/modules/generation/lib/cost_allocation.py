@@ -35,7 +35,7 @@ class GenerationCostEstimate:
             )
 
 
-def _compute_shares(template: CoveragePlan) -> dict[str, Fraction]:
+def coverage_weight_shares(template: CoveragePlan) -> dict[str, Fraction]:
     """Interpret existing branch/leaf weights as residual compute shares."""
     hierarchy = template.hierarchy
     branches = dict(hierarchy.weights) if hierarchy is not None else {}
@@ -128,7 +128,7 @@ def allocate_cost_aware(
     ordered = sorted(template.strata, key=lambda s: s.key)
     costs = {e.key: e.microseconds for e in estimates}
     residual = template.total - sum(s.minimum for s in ordered)
-    shares = _compute_shares(template) if residual else {s.key: Fraction(0) for s in ordered}
+    shares = coverage_weight_shares(template) if residual else {s.key: Fraction(0) for s in ordered}
     masses = [shares[s.key] / costs[s.key] for s in ordered]
     denominator = sum(masses)
     probabilities = [m / denominator if denominator else Fraction(0) for m in masses]

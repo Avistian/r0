@@ -1,5 +1,31 @@
 """Persistent generation outputs shared by local and hosted run entrypoints."""
 
+from r0.modules.generation.lib.adaptive_coverage import (
+    AdaptiveCoveragePolicy as AdaptiveCoveragePolicy,
+)
+from r0.modules.generation.lib.adaptive_coverage import (
+    AdaptiveCoverageState as AdaptiveCoverageState,
+)
+from r0.modules.generation.lib.adaptive_coverage import (
+    SealedCoverageFeedback as SealedCoverageFeedback,
+)
+from r0.modules.generation.lib.adaptive_coverage import (
+    adaptive_coverage_from_json as adaptive_coverage_from_json,
+)
+from r0.modules.generation.lib.adaptive_coverage import (
+    advance_adaptive_coverage as advance_adaptive_coverage,
+)
+from r0.modules.generation.lib.adaptive_coverage import (
+    replay_adaptive_coverage as replay_adaptive_coverage,
+)
+from r0.modules.generation.lib.adaptive_coverage import (
+    verify_adaptive_feedback as verify_adaptive_feedback,
+)
+from r0.modules.generation.lib.adaptive_runs import (
+    inspect_adaptive_coverage as inspect_adaptive_coverage,
+)
+from r0.modules.generation.lib.adaptive_runs import load_adaptive_coverage as load_adaptive_coverage
+from r0.modules.generation.lib.adaptive_runs import run_adaptive_shard as run_adaptive_shard
 from r0.modules.generation.lib.campaign import generator_campaign as generator_campaign
 from r0.modules.generation.lib.causal_pairs import load_causal_pair as load_causal_pair
 from r0.modules.generation.lib.causal_pairs import save_causal_pair as save_causal_pair
