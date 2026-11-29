@@ -8,6 +8,30 @@ from r0.modules.generation.lib.construction import GraphConstruction
 from r0.modules.priors.lib.network_decoding import decode_network_request
 
 
+def _activation_widths(prior: p.NetworkSamplingRequest) -> tuple[int, ...]:
+    # The last expert uses identity when output_activation is disabled. Gates
+    # and skip projections also use identity, irrespective of this activation catalog.
+    active = len(prior.widths) - int(not prior.output_activation)
+    if prior.placement == "after":
+        return prior.widths[:active]
+    widths: set[int] = set()
+    previous = (prior.input_width, *prior.widths)
+    for index in range(active):
+        if any(family != "irregular" for family in prior.families):
+            widths.add(previous[index])
+        if "irregular" in prior.families:
+            parents = previous[: index + 1]
+            if prior.skip_probability == 1:
+                widths.add(sum(parents))
+            else:
+                # Every singleton is possible, and an empty selection falls back
+                # to root width. uses_input distinguishes width one from larger
+                # sums, so singleton widths plus the full sum cover that predicate.
+                widths.update(parents)
+                widths.add(sum(parents))
+    return tuple(sorted(widths))
+
+
 def _network(source: dict[str, Any], limits: p.CausalLimits) -> p.NetworkSamplingRequest | None:
     if source.get("topology") != "network" or set(source) - {
         "topology",
@@ -34,7 +58,7 @@ def _network(source: dict[str, Any], limits: p.CausalLimits) -> p.NetworkSamplin
     if any(
         not activation.uses_input(width)
         for activation in prior.activations
-        for width in prior.widths
+        for width in _activation_widths(prior)
     ):
         return None
     if "irregular" in prior.families and prior.skip_probability <= 0:
