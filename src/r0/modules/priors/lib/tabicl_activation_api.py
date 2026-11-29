@@ -5,6 +5,16 @@ from r0.modules.priors.lib.tabicl_activation_choice import (
     sample_tabicl_activation_choice,
 )
 from r0.modules.priors.lib.tabicl_fourier import sample_tabicl_fourier_activation
+from r0.modules.priors.lib.tabicl_group_decoding import (
+    tabicl_group_prior_from_dict,
+    tabicl_subgroup_from_dict,
+)
+from r0.modules.priors.lib.tabicl_group_prior import (
+    TabICLGroupPrior,
+    TabICLSubgroup,
+    sample_tabicl_group_prior,
+    sample_tabicl_subgroup,
+)
 from r0.modules.priors.lib.tabicl_population_network import (
     TabICLActivationOptions,
     TabICLPopulationNetwork,
@@ -15,6 +25,12 @@ from r0.modules.priors.lib.tabicl_selector import sample_tabicl_activation_pipel
 from r0.modules.priors.lib.tabicl_sine import sample_tabicl_sine
 
 __all__ = [
+    "TabICLGroupPrior",
+    "TabICLSubgroup",
+    "sample_tabicl_group_prior",
+    "sample_tabicl_subgroup",
+    "tabicl_group_prior_from_dict",
+    "tabicl_subgroup_from_dict",
     "TabICLActivationChoice",
     "sample_tabicl_activation_choice",
     "TabICLActivationOptions",
