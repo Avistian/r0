@@ -1,0 +1,177 @@
+{
+  "baseline": "d2d6569616b960d73184b295d8322ec272dbd7f4",
+  "scope": "Evidence references and component contracts; no whole-option acceptance implied",
+  "bundles": {
+    "fitted": {
+      "entry_points": [
+        "fit_fitted_tree",
+        "fit_population_tree",
+        "generate_mitra_population"
+      ],
+      "implementation": [
+        "src/r0/modules/priors/lib/fitted_tree_fitting.py",
+        "src/r0/modules/priors/lib/fitted_population_fit.py",
+        "src/r0/modules/priors/lib/fitted_tree_backend.py"
+      ],
+      "checks": [
+        "tests/priors/test_fitted_trees.py",
+        "tests/priors/test_fitted_lifecycles.py",
+        "tests/priors/test_mitra_population.py",
+        "tests/priors/test_mitra_task.py"
+      ],
+      "contracts": [
+        "docs/issue-28-fitted-population-lifecycles.md",
+        "docs/issue-28-mitra-option-audit.md",
+        "docs/issue-29-forest-resampling.md"
+      ],
+      "examples": [
+        "configs/generation/mitra-cpu.json",
+        "configs/generation/sampled-forest-resampling-cpu.json"
+      ]
+    },
+    "recursive": {
+      "entry_points": [
+        "sample_recursive_forest",
+        "evaluate_recursive_forest",
+        "DirectForestRecipe"
+      ],
+      "implementation": [
+        "src/r0/modules/priors/lib/recursive_forest_plan.py",
+        "src/r0/modules/priors/lib/recursive_forest_sampling.py",
+        "src/r0/modules/priors/lib/recursive_forest_evaluation.py",
+        "src/r0/modules/priors/lib/direct_forest_recipe.py"
+      ],
+      "checks": [
+        "tests/priors/test_recursive_forest.py",
+        "tests/priors/test_recursive_forest_graphs.py",
+        "tests/priors/test_recursive_population_semantics.py",
+        "tests/priors/test_recursive_population_dags.py"
+      ],
+      "contracts": [
+        "docs/issue-28-mitra-recursive-forests.md",
+        "docs/issue-28-direct-forest-tasks.md",
+        "docs/issue-28-mitra-option-audit.md"
+      ],
+      "examples": [
+        "configs/generation/direct-forest-cpu.json"
+      ]
+    },
+    "oblivious": {
+      "entry_points": [
+        "materialize_joint_tree",
+        "JointTreeFunctionRealization"
+      ],
+      "implementation": [
+        "src/r0/modules/priors/lib/joint_tree_realization.py",
+        "src/r0/modules/priors/lib/joint_function_requests.py"
+      ],
+      "checks": [
+        "tests/priors/test_joint_tree_realization.py",
+        "tests/priors/test_joint_function_plans.py"
+      ],
+      "contracts": [
+        "docs/issue-28-i2-function-audit.md",
+        "docs/issue-28-joint-function-realization.md",
+        "docs/research/0028-joint-root-function-plans.md"
+      ],
+      "examples": []
+    },
+    "tabforest": {
+      "entry_points": [
+        "TabForestRecipe",
+        "fit_fitted_tree"
+      ],
+      "implementation": [
+        "src/r0/modules/priors/lib/tabforest_recipe.py",
+        "src/r0/modules/priors/lib/tabforest_realization.py",
+        "src/r0/modules/priors/lib/tabforest_output.py",
+        "src/r0/modules/priors/lib/fitted_tree_plan.py"
+      ],
+      "checks": [
+        "tests/priors/test_tabforest_task.py",
+        "tests/priors/test_tabforest_fitted_profile.py",
+        "tests/priors/test_tabforest_script_base.py",
+        "tests/priors/test_fitted_deep_trees.py",
+        "tests/priors/test_fitted_exclusive_parameters.py"
+      ],
+      "contracts": [
+        "docs/issue-28-tabforest-option-audit.md",
+        "docs/issue-28-tabforest-tasks.md"
+      ],
+      "examples": [
+        "configs/generation/tabforest-batch-cpu.json"
+      ]
+    },
+    "xgboost": {
+      "entry_points": [
+        "fit_xgboost",
+        "XGBoostFitPlan"
+      ],
+      "implementation": [
+        "src/r0/modules/priors/lib/xgboost_fitting.py",
+        "src/r0/modules/priors/lib/xgboost_vector.py",
+        "src/r0/modules/priors/lib/xgboost_parameter_sampling.py"
+      ],
+      "checks": [
+        "tests/priors/test_xgboost_fitting.py",
+        "tests/priors/test_xgboost_vector.py",
+        "tests/priors/test_xgboost_population_fit.py",
+        "tests/priors/test_population_xgboost_parameters.py"
+      ],
+      "contracts": [
+        "docs/issue-28-xgboost-vector.md",
+        "docs/issue-28-xgboost-population.md",
+        "docs/issue-28-population-xgboost-parameters.md"
+      ],
+      "examples": []
+    },
+    "direct-edge": {
+      "entry_points": [
+        "sample_recursive_forest",
+        "sample_tree_extension"
+      ],
+      "implementation": [
+        "src/r0/modules/priors/lib/recursive_forest_sampling.py",
+        "src/r0/modules/priors/lib/tree_extension_sampling.py"
+      ],
+      "checks": [
+        "tests/priors/test_recursive_forest_graphs.py",
+        "tests/priors/test_tree_extension_sampling.py"
+      ],
+      "contracts": [
+        "docs/issue-28-p2-mechanism-readout-audit.md",
+        "docs/issue-28-recursive-forest-graphs.md"
+      ],
+      "examples": [
+        "configs/generation/per-task-tree-extension-cpu.json"
+      ]
+    },
+    "product": {
+      "entry_points": [
+        "FrozenKumoProductFunction"
+      ],
+      "implementation": [
+        "src/r0/modules/priors/lib/frozen_kumo_product.py"
+      ],
+      "checks": [
+        "tests/priors/test_kumo_products.py",
+        "tests/priors/test_kumo_product_graphs.py"
+      ],
+      "contracts": [
+        "docs/issue-28-i2-function-audit.md"
+      ],
+      "examples": []
+    },
+    "source-boundary": {
+      "entry_points": [],
+      "implementation": [],
+      "checks": [],
+      "contracts": [
+        "docs/research/0028-fitted-tree-source-laws.md",
+        "docs/issue-28-tabicl-option-audit.md",
+        "docs/issue-30-coverage-plans.md"
+      ],
+      "examples": []
+    }
+  }
+}

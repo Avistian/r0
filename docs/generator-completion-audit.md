@@ -98,3 +98,5 @@ cost/adaptive policies at that pinned source (part of G08). They supplement the
 V9 campaign; they do not extend its joint quotas automatically. The complete
 atomic ledger, combined checks, production-scale evidence and hosted Colab
 qualification remain open. No queue item is closed solely by this checkpoint.
+
+The [tree/fitting atomic crosswalk](research/0028-tree-delivery-crosswalk.md) now reconciles 63 existing inventory records. Its component mappings do not close G09 or the remaining 660 records.

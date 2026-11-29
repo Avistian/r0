@@ -253,3 +253,5 @@ label-range/schema checks and independent saved-probability calculations; see
 [the measured configurations](issue-28-network-resource-measurements.md#bounded-100-class-typed-configurations).
 This maps the many-class capability, not the peer's complete sampling distribution.
 Empty classes remain legal; no sample-dependent merging is introduced.
+
+The [tree/fitting crosswalk](research/0028-tree-delivery-crosswalk.md) consolidates 63 inventory IDs at `d2d6569`, separating component presence, source qualifications and pending final acceptance.
