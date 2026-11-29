@@ -28,6 +28,7 @@ from r0.modules.priors.lib.tabicl_shape_records import TabICLShapeRecord
 from r0.modules.priors.lib.tabicl_shape_sampling import sample_tabicl_shape
 from r0.modules.priors.lib.tabicl_source_binding import SourceInner, inner_binding, source_subgroup
 from r0.modules.priors.lib.tabicl_subgroup_tree import TabICLSubgroupTree
+from r0.modules.priors.lib.training_task import TrainingTask
 
 
 def retry_stage_limits(retained: tuple[object, ...], limits: CausalLimits) -> CausalLimits:
@@ -97,7 +98,7 @@ class TabICLRetriedSource:
     def __post_init__(self) -> None:
         self.validate_custody()
 
-    def validate_custody(self) -> None:
+    def validate_custody(self) -> TrainingTask:
         if (
             self.version != "tabicl-retried-source-r0-v1"
             or type(self.request) is not TabICLRetryRequest
@@ -119,6 +120,7 @@ class TabICLRetriedSource:
             raise ValueError("retry shared shape/classes differ from original identity")
         subgroup = source_subgroup(source, address)
         maximum_graph_parameters = maximum_graph_bytes = 0
+        selected_task: TrainingTask | None = None
         for index, attempt in enumerate(self.attempts):
             if type(attempt) is not TabICLRetryAttempt:
                 raise ValueError("invalid retry attempt record")
@@ -158,6 +160,7 @@ class TabICLRetriedSource:
             task = generate_source_inner(
                 attempt.inner, seed=mechanism.episode_seed, task_id=self.task_id
             )
+            selected_task = task
             inputs, targets = task.inputs.numpy(), task.targets.numpy()
             post = attempt.postprocess
             post_cap = retry_stage_limits((*retained, attempt.inner), self.limits)
@@ -199,3 +202,5 @@ class TabICLRetriedSource:
             or 4 * (storage + maximum_graph_bytes) > self.limits.working_bytes
         ):
             raise ValueError("retry aggregate resource limit exceeded")
+        assert selected_task is not None
+        return selected_task

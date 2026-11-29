@@ -43,12 +43,24 @@ def fresh_source_request(request: RunRequest) -> bool:
     if request.sampling is not None:
         return True
     if request.construction is not None:
+        if (
+            json.loads(request.construction.controls_json).get("topology")
+            == "shared-population-fit"
+        ):
+            from r0.modules.generation.lib.shared_fit_freshness import (
+                shared_fit_construction_is_fresh,
+            )
+
+            return shared_fit_construction_is_fresh(
+                request.construction, limits=request.causal_limits or CausalLimits()
+            )
         if json.loads(request.construction.controls_json).get("topology") in (
             "tabicl-population-tree",
             "tabicl-fixed-mlp",
             "tabicl-fixed-scm",
             "tabicl-source",
             "tabicl-retried-source",
+            "tabicl-i2-geometry",
         ):
             return True
         if json.loads(request.construction.controls_json).get("topology") == "categorical-source":
@@ -203,6 +215,7 @@ class CoveragePlan:
             if observation is not None and observation.get("version") in (
                 "sampled-observation-request-v1",
                 "simulator-observation-request-v1",
+                "ordered-observation-request-v1",
             ):
                 stratum["tags"] = sorted(stratum["tags"])
                 continue

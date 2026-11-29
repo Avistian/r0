@@ -384,6 +384,7 @@ from .lib.network_api import *  # noqa: F403
 from .lib.network_observation_api import *  # noqa: F403
 from .lib.node_pipeline import CausalNodePipeline as CausalNodePipeline
 from .lib.node_pipeline import NumericalConverter as NumericalConverter
+from .lib.observation_sequence_api import *  # noqa: F403
 from .lib.pairs import TaskPair as TaskPair
 from .lib.pairs import compare_pair as compare_pair
 from .lib.pairs import generate_pair as generate_pair

@@ -15,6 +15,10 @@ from r0.modules.priors.lib.direct_forest_recipe import (
     DirectForestRecipe,
     RealizedDirectForestRecipe,
 )
+from r0.modules.priors.lib.diverse_observation import (
+    DiverseObservationRecipe,
+    diverse_observation_with_task,
+)
 from r0.modules.priors.lib.generate import Recipe, generate_task, recipe_from_dict
 from r0.modules.priors.lib.linear import LinearRecipe
 from r0.modules.priors.lib.mitra_recipe import MitraRecipe, RealizedMitraRecipe
@@ -35,6 +39,7 @@ from r0.modules.priors.lib.sampled_native_graph import SampledNativeGraph
 from r0.modules.priors.lib.sampled_native_vector_graph import SampledNativeVectorGraph
 from r0.modules.priors.lib.sampled_parent_graph import SampledParentGraph
 from r0.modules.priors.lib.sampled_topology_graph import SampledTopologyGraph
+from r0.modules.priors.lib.shared_fit_graph import SharedPopulationGraph
 from r0.modules.priors.lib.tabforest_realization import RealizedTabForestRecipe
 from r0.modules.priors.lib.tabforest_recipe import TabForestRecipe
 from r0.modules.priors.lib.training_task import TrainingTask
@@ -87,6 +92,10 @@ def paired_recipe(
     if value == getattr(controls, field):
         raise ValueError("pair intervention must change the selected value")
     changed = replace(controls, **{field: value})
+    if isinstance(recipe, DiverseObservationRecipe):
+        return diverse_observation_with_task(recipe, changed)
+    if isinstance(recipe, SharedPopulationGraph):
+        return replace(recipe, source=replace(recipe.source, task=changed))
     from r0.modules.priors.lib.network_innovation_recipe import NetworkInnovationRecipe
     from r0.modules.priors.lib.prototype_batch_network import (
         PrototypeBatchNetworkRecipe,

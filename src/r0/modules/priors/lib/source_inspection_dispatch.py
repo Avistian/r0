@@ -17,6 +17,12 @@ def source_inspection(
     component: int | None,
     limits: CausalLimits | None,
 ) -> dict[str, Any] | None:
+    if raw.get("version") == "sampled-i2-proposed-geometry-v1":
+        from r0.modules.priors.lib.i2_geometry_inspection import i2_geometry_steps
+
+        if component is not None:
+            raise ValueError("I2 geometry has no composite children")
+        return i2_geometry_steps(task, indices, add, limits=limits)
     if raw.get("version") == "tabicl-retried-source-r0-v1":
         from r0.modules.priors.lib.tabicl_retry_inspection import tabicl_retried_source_steps
 

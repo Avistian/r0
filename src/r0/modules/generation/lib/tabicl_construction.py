@@ -86,6 +86,10 @@ def tabicl_spec(
 def construct_tabicl(
     construction: GraphConstruction, limits: p.CausalLimits, *, seed: int, task_id: int
 ):
+    if json.loads(construction.controls_json).get("topology") == "tabicl-i2-geometry":
+        from r0.modules.generation.lib.i2_geometry_construction import construct_i2_geometry
+
+        return construct_i2_geometry(construction, limits, seed=seed, task_id=task_id)
     if json.loads(construction.controls_json).get("topology") == "tabicl-retried-source":
         from r0.modules.generation.lib.tabicl_retry_construction import construct_tabicl_retry
 
@@ -119,6 +123,16 @@ def construct_tabicl(
 
 
 def validate_tabicl_request(request: Any) -> None:
+    if (
+        request.construction is not None
+        and json.loads(request.construction.controls_json).get("topology") == "tabicl-i2-geometry"
+    ):
+        from r0.modules.generation.lib.i2_geometry_construction import i2_controls
+
+        if request.device != "cpu":
+            raise ValueError("I2 geometry generation currently requires CPU")
+        i2_controls(request.construction, request.causal_limits or p.CausalLimits())
+        return
     if (
         request.construction is not None
         and json.loads(request.construction.controls_json).get("topology")

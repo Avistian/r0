@@ -31,14 +31,11 @@ def explain_generation(
     column_start: int = 0,
     limits: CausalLimits | None = None,
 ) -> dict[str, Any]:
-    """Return selectable graph nodes for 1..16 original rows, without altering the task.
+    """Inspect 1..16 original rows on CPU, without changing the task.
 
-    Expand a composite's child with ``component``. Values show up to 32 columns
-    starting at ``column_start`` (clamped for narrower nodes), with explicit indices
-    and full shapes. Parameter lists show their first 32 items at each level; full
-    parameters remain in mechanism_json. For frozen functional graphs, pass caller-owned
-    limits to authorize exploration caps above the defaults. GP nodes reconstruct the original joint
-    draw, not an interpolation or a newly sampled extension. All work runs on CPU.
+    Component expansion, column windows (up to 32), and parameter previews are
+    bounded. Caller limits authorize larger frozen graphs. GP replay uses the
+    original joint draw rather than interpolation or a new extension.
     """
     if limits is not None and type(limits) is not CausalLimits:
         raise ValueError("inspection requires caller-owned causal limits")
@@ -46,6 +43,14 @@ def explain_generation(
 
     task = unwrap_source_selection(task)
     record = json.loads(task.recipe_json)
+    if record.get("observation", {}).get("version") == "r0-observation-sequence-v1":
+        from r0.modules.priors.lib.observation_sequence_inspection import (
+            explain_observation_sequence,
+        )
+
+        return explain_observation_sequence(
+            task, indices, component=component, column_start=column_start, limits=limits
+        )
     raw = record.get("recipe", {})
     if raw.get("version") in ("population-xgboost-graph-v1", "sampled-population-xgboost-graph-v1"):
         from r0.modules.priors.lib.xgboost_population_inspection import explain_xgboost_population

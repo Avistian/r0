@@ -10,6 +10,7 @@ from r0.modules.priors.lib.direct_forest_recipe import (
     DirectForestRecipe,
     RealizedDirectForestRecipe,
 )
+from r0.modules.priors.lib.diverse_observation import DiverseObservationRecipe
 from r0.modules.priors.lib.dual_targets import (
     DualTargetRecipe,
 )
@@ -52,13 +53,16 @@ from r0.modules.priors.lib.sampled_native_vector_graph import SampledNativeVecto
 from r0.modules.priors.lib.sampled_parent_graph import SampledParentGraph
 from r0.modules.priors.lib.sampled_topology_graph import SampledTopologyGraph
 from r0.modules.priors.lib.sampling import BaseRecipe
+from r0.modules.priors.lib.shared_fit_graph import SharedPopulationGraph
 from r0.modules.priors.lib.tabforest_realization import RealizedTabForestRecipe
 from r0.modules.priors.lib.tabforest_recipe import TabForestRecipe
 from r0.modules.priors.lib.typed_policy_records import SampledTypedInterventionPolicy
 from r0.modules.priors.lib.typed_topology_graph import TypedTopologyGraph
 
 type Recipe = (
-    ProbabilityForestRecipe
+    DiverseObservationRecipe
+    | SharedPopulationGraph
+    | ProbabilityForestRecipe
     | SampledEdgeInnovations
     | GammaConvertedGraph
     | PopulationRecipe

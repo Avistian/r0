@@ -32,6 +32,24 @@ from r0.modules.generation.lib.adaptive_runs import (
 from r0.modules.generation.lib.adaptive_runs import (
     write_next_adaptive_coverage as write_next_adaptive_coverage,
 )
+from r0.modules.generation.lib.adaptive_signals import (
+    AdaptiveSignalPolicy as AdaptiveSignalPolicy,
+)
+from r0.modules.generation.lib.adaptive_signals import (
+    AdaptiveSignalState as AdaptiveSignalState,
+)
+from r0.modules.generation.lib.adaptive_signals import (
+    adaptive_signals_from_json as adaptive_signals_from_json,
+)
+from r0.modules.generation.lib.adaptive_signals import (
+    advance_adaptive_signals as advance_adaptive_signals,
+)
+from r0.modules.generation.lib.adaptive_signals import (
+    replay_adaptive_signals as replay_adaptive_signals,
+)
+from r0.modules.generation.lib.adaptive_signals import (
+    verify_adaptive_signals as verify_adaptive_signals,
+)
 from r0.modules.generation.lib.campaign import generator_campaign as generator_campaign
 from r0.modules.generation.lib.categorical_source import (
     categorical_source_request as categorical_source_request,
@@ -114,6 +132,9 @@ from r0.modules.generation.lib.curriculum import planned_curriculum as planned_c
 from r0.modules.generation.lib.curriculum_runs import inspect_curriculum as inspect_curriculum
 from r0.modules.generation.lib.curriculum_runs import load_curriculum_plan as load_curriculum_plan
 from r0.modules.generation.lib.curriculum_runs import run_curriculum_shard as run_curriculum_shard
+from r0.modules.generation.lib.failure_evidence import (
+    verify_failure_evidence as verify_failure_evidence,
+)
 from r0.modules.generation.lib.groups import GroupReceipt as GroupReceipt
 from r0.modules.generation.lib.groups import save_group as save_group
 from r0.modules.generation.lib.groups import verify_group as verify_group
@@ -121,6 +142,15 @@ from r0.modules.generation.lib.job import JobResult as JobResult
 from r0.modules.generation.lib.job import run_guarded as run_guarded
 from r0.modules.generation.lib.job import run_guarded_document as run_guarded_document
 from r0.modules.generation.lib.loading import load_group as load_group
+from r0.modules.generation.lib.measured_feedback import (
+    collect_synthetic_feedback as collect_synthetic_feedback,
+)
+from r0.modules.generation.lib.measured_feedback import (
+    run_measured_coverage_pilot as run_measured_coverage_pilot,
+)
+from r0.modules.generation.lib.measured_feedback import (
+    verify_synthetic_feedback as verify_synthetic_feedback,
+)
 from r0.modules.generation.lib.missingness_request import ObservationRequest as ObservationRequest
 from r0.modules.generation.lib.mixture_runs import inspect_mixture as inspect_mixture
 from r0.modules.generation.lib.mixture_runs import load_sampled_mixture as load_sampled_mixture
@@ -151,6 +181,11 @@ from r0.modules.generation.lib.observation_sampling import (
 from r0.modules.generation.lib.observation_sampling import (
     sample_observation_request as sample_observation_request,
 )
+from r0.modules.generation.lib.online_coverage import OnlineCoverageItem as OnlineCoverageItem
+from r0.modules.generation.lib.online_coverage import OnlineCoverageStream as OnlineCoverageStream
+from r0.modules.generation.lib.online_coverage_state import (
+    OnlineCoverageState as OnlineCoverageState,
+)
 from r0.modules.generation.lib.online_state import OnlineStreamState as OnlineStreamState
 from r0.modules.generation.lib.online_stream import OnlineDatasetItem as OnlineDatasetItem
 from r0.modules.generation.lib.online_stream import OnlineDatasetStream as OnlineDatasetStream
@@ -164,6 +199,12 @@ from r0.modules.generation.lib.simulator_observation import (
 )
 from r0.modules.generation.lib.simulator_observation import (
     bind_simulator_observation as bind_simulator_observation,
+)
+from r0.modules.generation.lib.synthetic_probes import (
+    SyntheticProbeProtocol as SyntheticProbeProtocol,
+)
+from r0.modules.generation.lib.synthetic_probes import (
+    probe_context as probe_context,
 )
 from r0.modules.generation.lib.task_construction import (
     per_task_construction as per_task_construction,
@@ -209,4 +250,11 @@ from r0.modules.priors.lib.simulator_driver import (
 )
 from r0.modules.priors.lib.simulator_driver import (
     validate_simulator_driver as validate_simulator_driver,
+)
+
+from .lib.ordered_observation_request import (
+    OrderedObservationRequest as OrderedObservationRequest,
+)
+from .lib.ordered_observation_request import (
+    ordered_observation_request_from_dict as ordered_observation_request_from_dict,
 )

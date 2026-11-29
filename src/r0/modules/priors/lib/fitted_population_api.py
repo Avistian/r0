@@ -16,6 +16,25 @@ from r0.modules.priors.lib.population_forest_sampling import (
     PopulationForestSamplingPlan,
     population_plan_from_dict,
 )
+from r0.modules.priors.lib.shared_fit_decoding import (
+    shared_fit_plan_from_dict,
+    shared_fit_population_from_dict,
+    shared_population_graph_from_dict,
+)
+from r0.modules.priors.lib.shared_fit_graph import (
+    SharedPopulationGraph,
+    SharedPopulationNodeFit,
+    fit_shared_population_graph,
+    shared_fit_parent_identity,
+)
+from r0.modules.priors.lib.shared_fit_population import (
+    SharedFitPopulation,
+    sample_shared_fit_population,
+)
+from r0.modules.priors.lib.shared_fit_resampling import (
+    SharedFitResampling,
+    SharedFitResamplingPrior,
+)
 
 __all__ = [
     "SupportPopulationFunctionalRecipe",
@@ -54,4 +73,18 @@ __all__ += [
     "sampled_population_plan_from_dict",
     "SampledPopulationFittedGraph",
     "sample_parameterized_population_graph",
+]
+
+__all__ += [
+    "SharedFitPopulation",
+    "SharedFitResampling",
+    "SharedFitResamplingPrior",
+    "SharedPopulationGraph",
+    "SharedPopulationNodeFit",
+    "sample_shared_fit_population",
+    "fit_shared_population_graph",
+    "shared_fit_parent_identity",
+    "shared_fit_population_from_dict",
+    "shared_population_graph_from_dict",
+    "shared_fit_plan_from_dict",
 ]

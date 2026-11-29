@@ -9,7 +9,14 @@ from collections.abc import Callable
 from contextlib import closing
 from dataclasses import asdict, dataclass
 from pathlib import Path
+from typing import Any
 
+from r0.modules.generation.lib.failure_evidence import (
+    i2_evidence_request,
+    verify_failure_evidence,
+    verify_failure_summary,
+    write_failure_evidence,
+)
 from r0.modules.generation.lib.groups import (
     EmptyGroupError,
     GroupLimitError,
@@ -57,12 +64,15 @@ def _previous(group: Path, request: RunRequest) -> tuple[set[int], set[int]]:
     completed: set[int] = set()
     failed: set[int] = set()
     for record in sorted(group.glob("attempt-*.json")):
+        verify_failure_summary(record, request)
         data = json.loads(record.read_text())
         failed.update(int(i) for i in data["failed"])
     for record in group.glob("failures-*.jsonl"):
         with record.open() as handle:
             for line in handle:
-                failed.add(int(json.loads(line)["task_id"]))
+                event = json.loads(line)
+                verify_failure_evidence(event, record, request)
+                failed.add(int(event["task_id"]))
     # The archive receipt is the completion oracle, including a saved archive whose
     # process was interrupted before writing its separate attempt summary.
     for archive in sorted(group.glob("data-*.zip")):
@@ -89,7 +99,14 @@ def _previous(group: Path, request: RunRequest) -> tuple[set[int], set[int]]:
     return completed, failed
 
 
-def _record_failure(path: Path, task_id: int, error: Exception, stage: str) -> str:
+def _record_failure(
+    path: Path,
+    task_id: int,
+    error: Exception,
+    stage: str,
+    *,
+    evidence: dict[str, Any] | None = None,
+) -> str:
     from r0.modules.generation.lib.failures import failure_details
 
     message = f"{type(error).__name__}: {error}"
@@ -98,7 +115,14 @@ def _record_failure(path: Path, task_id: int, error: Exception, stage: str) -> s
         message = message[: len(message) // 2] + "... [truncated]"
     with path.open("a") as handle:
         handle.write(
-            json.dumps({"task_id": task_id, "error": message, **failure_details(error, stage)})
+            json.dumps(
+                {
+                    "task_id": task_id,
+                    "error": message,
+                    **failure_details(error, stage),
+                    **({"evidence": evidence} if evidence is not None else {}),
+                }
+            )
             + "\n"
         )
         handle.flush()
@@ -224,6 +248,11 @@ def _run(
                 write_record(group / f"start-{attempt}.json", start_record)
                 if request.sampling is not None and persist is not None:
                     persist()
+                # I2 failures may carry their complete rejected proposal envelope.
+                # Reserve half the post-metadata space before the archive writer
+                # admits bytes, increasing with the caller's max_bytes budget.
+                evidence_reserve = (remaining - reserve) // 2 if i2_evidence_request(request) else 0
+                evidence_remaining = evidence_reserve
                 errors: dict[str, str] = {}
                 yielded: list[int] = []
 
@@ -234,7 +263,7 @@ def _run(
                     emitted: list[int] = yielded,
                     failure_log: Path = group / f"failures-{attempt}.jsonl",
                 ) -> TrainingTask | None:
-                    nonlocal attempted
+                    nonlocal attempted, evidence_remaining
                     attempted += 1
                     stage = "producer"
                     try:
@@ -334,7 +363,18 @@ def _run(
                                     limits=request.causal_limits or selected.limits,
                                 )
                     except (ValueError, RuntimeError, MemoryError) as error:
-                        failures[str(task_id)] = _record_failure(failure_log, task_id, error, stage)
+                        evidence = write_failure_evidence(
+                            error,
+                            failure_log,
+                            request,
+                            task_id=task_id,
+                            max_bytes=evidence_remaining,
+                        )
+                        if evidence is not None:
+                            evidence_remaining -= evidence["size_bytes"]
+                        failures[str(task_id)] = _record_failure(
+                            failure_log, task_id, error, stage, evidence=evidence
+                        )
                         if persist is not None:
                             persist()
                         return None
@@ -349,7 +389,9 @@ def _run(
                             pending, factory, workers=workers, deadline=deadline, observe=observe
                         )
                     ) as tasks:
-                        receipt = save_group(archive, tasks, max_bytes=remaining - reserve)
+                        receipt = save_group(
+                            archive, tasks, max_bytes=remaining - reserve - evidence_reserve
+                        )
                         saved = receipt.task_ids
                 except GroupLimitError:
                     status = "STORAGE_LIMIT"

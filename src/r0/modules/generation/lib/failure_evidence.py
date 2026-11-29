@@ -1,0 +1,183 @@
+"""Bounded atomic failed-source sidecars and request-bound integrity verification."""
+
+import hashlib
+import json
+import os
+import tempfile
+from dataclasses import asdict
+from pathlib import Path
+from typing import Any, cast
+
+from r0.modules.generation.lib.groups import GroupLimitError
+from r0.modules.generation.lib.requests import RunRequest
+from r0.modules.priors.lib.causal_limits import CausalLimits
+from r0.modules.priors.lib.i2_exhaustion import I2ProposalExhaustedError
+from r0.modules.priors.lib.i2_geometry import SampledI2Geometry
+from r0.modules.priors.lib.i2_geometry_output import i2_geometry_from_dict
+
+
+def i2_evidence_request(request: RunRequest) -> bool:
+    return (
+        request.construction is not None
+        and json.loads(request.construction.controls_json).get("topology") == "tabicl-i2-geometry"
+    )
+
+
+def _bound(record: dict[str, Any], request: RunRequest, task_id: int) -> None:
+    from r0.modules.generation.lib.i2_geometry_construction import i2_record_matches
+
+    if (
+        not i2_evidence_request(request)
+        or not request.start <= task_id < request.start + request.count
+        or not i2_record_matches(record, request, task_id)
+    ):
+        raise ValueError("failed I2 envelope differs from requested source identity")
+
+
+def write_failure_evidence(
+    error: Exception, failure_log: Path, request: RunRequest, *, task_id: int, max_bytes: int
+) -> dict[str, Any] | None:
+    """Stream at most the caller's reserved bytes; no fixed unresolvable file cap.
+
+    Existing envelope metadata admission precedes asdict/JSON copies. The byte
+    reserve is an encoded-storage limit, not a strict process RSS guarantee.
+    """
+    if not isinstance(error, I2ProposalExhaustedError):
+        return None
+    if type(max_bytes) is not int or max_bytes <= 0:
+        raise GroupLimitError("no reserved storage remains for exhausted I2 evidence")
+    if error.task_id != task_id or error.seed != request.seed:
+        raise ValueError("failed I2 exception carries another task identity")
+    error.recipe.validate_custody()
+    source = {"recipe": asdict(error.recipe), "seed": error.seed, "task_id": task_id}
+    _bound(source, request, task_id)
+    payload = {"version": "i2-exhausted-candidate-evidence-v1", **source}
+    path = failure_log.with_name(f"{failure_log.stem}-task-{task_id}-i2.json")
+    if path.exists() or path.is_symlink():
+        raise ValueError("refusing to overwrite exhausted I2 evidence")
+    digest = hashlib.sha256()
+    size = 0
+    temporary: Path | None = None
+    try:
+        with tempfile.NamedTemporaryFile(
+            mode="wb", dir=path.parent, prefix=path.name + ".", suffix=".pending", delete=False
+        ) as handle:
+            temporary = Path(handle.name)
+            encoder = json.JSONEncoder(sort_keys=True, separators=(",", ":"), allow_nan=False)
+            for part in encoder.iterencode(payload):
+                chunk = part.encode()
+                if size + len(chunk) > max_bytes:
+                    raise GroupLimitError("exhausted I2 evidence exceeds reserved storage")
+                handle.write(chunk)
+                digest.update(chunk)
+                size += len(chunk)
+            handle.flush()
+            os.fsync(handle.fileno())
+        os.replace(temporary, path)
+        temporary = None
+        # Persist directory entry before appending its reference to the failure log.
+        descriptor = os.open(path.parent, os.O_RDONLY | os.O_DIRECTORY)
+        try:
+            os.fsync(descriptor)
+        finally:
+            os.close(descriptor)
+    except GroupLimitError:
+        if temporary is not None:
+            temporary.unlink(missing_ok=True)
+        raise
+    return {
+        "version": "failed-candidate-sidecar-v1",
+        "path": path.name,
+        "sha256": digest.hexdigest(),
+        "size_bytes": size,
+    }
+
+
+def verify_failure_evidence(
+    event: dict[str, Any], failure_log: Path, request: RunRequest
+) -> SampledI2Geometry | None:
+    """Verify a failure's sidecar before treating its task ID as terminal.
+
+    Legacy failures without evidence retain their existing behavior. Local runner
+    custody is checked; this does not authenticate an externally fabricated run.
+    """
+    from r0.modules.generation.lib.failures import failure_bucket
+
+    reference = event.get("evidence")
+    if reference is None:
+        if event.get("failure_version") == "generation-failure-v4":
+            raise ValueError("I2 exhaustion failure is missing its retained evidence")
+        return None
+    failure_bucket(event)
+    if type(reference) is not dict:
+        raise ValueError("failed-candidate evidence reference must be an object")
+    reference = cast(dict[str, Any], reference)
+    task_id = event.get("task_id")
+    if (
+        type(task_id) is not int
+        or not request.start <= task_id < request.start + request.count
+        or event.get("failure_version") != "generation-failure-v4"
+        or event.get("reason") != "proposal-exhausted"
+        or event.get("exception_type") != "I2ProposalExhaustedError"
+        or set(reference) != {"version", "path", "sha256", "size_bytes"}
+        or reference["version"] != "failed-candidate-sidecar-v1"
+        or reference["path"] != f"{failure_log.stem}-task-{task_id}-i2.json"
+    ):
+        raise ValueError("invalid request-bound exhausted I2 evidence reference")
+    size, token = reference["size_bytes"], reference["sha256"]
+    if (
+        type(size) is not int
+        or not 0 < size <= request.max_bytes
+        or type(token) is not str
+        or len(token) != 64
+        or any(c not in "0123456789abcdef" for c in token)
+    ):
+        raise ValueError("failed-candidate evidence has invalid bounded size/hash")
+    path = failure_log.with_name(reference["path"])
+    if path.is_symlink() or not path.is_file() or path.stat().st_size != size:
+        raise ValueError("failed-candidate evidence is absent or changed")
+    with path.open("rb") as handle:
+        if hashlib.file_digest(handle, "sha256").hexdigest() != token:
+            raise ValueError("failed-candidate evidence checksum differs")
+    payload = json.loads(path.read_bytes())
+    if type(payload) is not dict:
+        raise ValueError("failed-candidate evidence must be an object")
+    payload = cast(dict[str, Any], payload)
+    if (
+        set(payload) != {"version", "recipe", "seed", "task_id"}
+        or payload["version"] != "i2-exhausted-candidate-evidence-v1"
+    ):
+        raise ValueError("failed-candidate evidence schema differs")
+    _bound(payload, request, task_id)
+    recipe = i2_geometry_from_dict(
+        payload["recipe"], limits=request.causal_limits or CausalLimits()
+    )
+    if not recipe.exhausted or recipe.graph is not None:
+        raise ValueError("failed-candidate evidence contains an accepted mechanism")
+    return recipe
+
+
+def verify_failure_summary(summary_path: Path, request: RunRequest) -> None:
+    """An exhausted attempt summary cannot replace its missing durable event."""
+    summary = json.loads(summary_path.read_text())
+    required = {
+        int(task_id)
+        for task_id, message in summary["failed"].items()
+        if type(message) is str and message.startswith("I2ProposalExhaustedError:")
+    }
+    if not required:
+        return
+    attempt = summary_path.stem.removeprefix("attempt-")
+    log = summary_path.with_name(f"failures-{attempt}.jsonl")
+    if not log.is_file() or log.is_symlink():
+        raise ValueError("exhausted I2 summary has no retained failure event")
+    observed: set[int] = set()
+    with log.open() as handle:
+        for line in handle:
+            event = json.loads(line)
+            if event.get("task_id") in required:
+                if verify_failure_evidence(event, log, request) is None:
+                    raise ValueError("exhausted I2 summary has no retained evidence")
+                observed.add(event["task_id"])
+    if observed != required:
+        raise ValueError("exhausted I2 summary differs from retained failure events")

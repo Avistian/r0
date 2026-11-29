@@ -15,6 +15,10 @@ from r0.modules.generation.lib.observation_sampling import (
     SampledObservationRequest,
     sampled_observation_request_from_dict,
 )
+from r0.modules.generation.lib.ordered_observation_request import (
+    OrderedObservationRequest,
+    ordered_observation_request_from_dict,
+)
 from r0.modules.generation.lib.simulator_observation import (
     SimulatorObservationRequest,
     simulator_observation_request_from_dict,
@@ -62,7 +66,11 @@ class RunRequest:
     causal_limits: CausalLimits | None = None
     construction: GraphConstruction | None = None
     observation: (
-        ObservationRequest | SampledObservationRequest | SimulatorObservationRequest | None
+        ObservationRequest
+        | SampledObservationRequest
+        | SimulatorObservationRequest
+        | OrderedObservationRequest
+        | None
     ) = None
 
     def __post_init__(self) -> None:
@@ -77,7 +85,12 @@ class RunRequest:
             self.recipe.admit(self.causal_limits)
         if self.observation is not None and (
             type(self.observation)
-            not in (ObservationRequest, SampledObservationRequest, SimulatorObservationRequest)
+            not in (
+                ObservationRequest,
+                SampledObservationRequest,
+                SimulatorObservationRequest,
+                OrderedObservationRequest,
+            )
             or self.device != "cpu"
         ):
             raise ValueError("observation runs require ObservationRequest and CPU")
@@ -331,7 +344,9 @@ def request_from_dict(data: dict[str, Any]) -> RunRequest:
             raise ValueError("observation request must be an object")
         raw_observation = cast(dict[str, Any], raw_observation)
         fields["observation"] = (
-            sampled_observation_request_from_dict(raw_observation)
+            ordered_observation_request_from_dict(raw_observation)
+            if raw_observation.get("version") == "ordered-observation-request-v1"
+            else sampled_observation_request_from_dict(raw_observation)
             if raw_observation.get("version") == "sampled-observation-request-v1"
             else simulator_observation_request_from_dict(raw_observation)
             if raw_observation.get("version") == "simulator-observation-request-v1"

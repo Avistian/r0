@@ -54,6 +54,19 @@ def _source_matches(record: dict[str, Any], request: RunRequest, task_id: int) -
         return False
     if request.construction is not None:
         controls = json.loads(request.construction.controls_json)
+        if controls.get("topology") == "diverse-network-observations":
+            from r0.modules.generation.lib.diverse_observation_construction import (
+                diverse_network_matches,
+            )
+
+            return diverse_network_matches(
+                record,
+                controls,
+                construction_seed=request.construction.seed,
+                seed=request.seed,
+                task_id=task_id,
+                limits=request.causal_limits or CausalLimits(),
+            )
         if controls.get("topology") == "per-task":
             from r0.modules.generation.lib.task_construction import resolve_task_construction
 
@@ -101,6 +114,23 @@ def _source_matches(record: dict[str, Any], request: RunRequest, task_id: int) -
                 limits=request.causal_limits or CausalLimits(),
             ):
                 return False
+        if controls.get("topology") == "tabicl-i2-geometry":
+            from r0.modules.generation.lib.i2_geometry_construction import i2_record_matches
+
+            return i2_record_matches(record, request, task_id)
+        if controls.get("topology") == "shared-population-fit":
+            from r0.modules.generation.lib.shared_fit_construction import (
+                shared_fit_construction_matches,
+            )
+
+            return shared_fit_construction_matches(
+                record,
+                controls,
+                construction_seed=request.construction.seed,
+                seed=request.seed,
+                task_id=task_id,
+                limits=request.causal_limits or CausalLimits(),
+            )
         if controls.get("topology") == "tabicl-retried-source":
             from r0.modules.generation.lib.tabicl_retry_construction import retry_record_matches
 

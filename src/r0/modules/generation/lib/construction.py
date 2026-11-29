@@ -237,103 +237,36 @@ class GraphConstruction:
             raise ValueError("construction controls must be an object")
 
     def task_record(self) -> dict[str, Any]:
-        """Return preconstruction task controls."""
-        controls = json.loads(self.controls_json)
-        if controls.get("topology") == "categorical-source":
-            return controls["task"]
-        if controls.get("topology") == "edge-innovations":
-            return controls["source"]["task"]
-        if controls.get("topology") == "gamma-converted":
-            raw = controls["request"]
-            request = priors.gamma_converted_request_from_dict(
-                raw, limits=priors.CausalLimits(**raw["template"]["limits"])
-            )
-            return asdict(request.template.task())
-        if controls.get("topology") == "class-frequency":
-            from r0.modules.generation.lib.class_frequency_construction import frequency_task_record
+        from r0.modules.generation.lib.construction_task_record import construction_task_record
 
-            return frequency_task_record(self)
-        if controls.get("topology") == "per-task":
-            from r0.modules.generation.lib.task_construction import task_construction_source
-
-            return GraphConstruction(
-                json.dumps(task_construction_source(self)), self.seed
-            ).task_record()
-        while controls.get("topology") in (
-            "source-root-network",
-            "network-innovations",
-            "prototype-root-network",
-        ):
-            controls = controls["source"]
-        if controls.get("topology") == "tree-ensemble":
-            return controls["members"][0]["task"]
-        if controls.get("topology") == "tree-extension":
-            return controls["request"]["task"]
-        if controls.get("topology") == "query-calibrated-gp-root":
-            return controls["source"]["original"]["base"]["task"]
-        if controls.get("topology") == "calibrate-gp-root":
-            return controls["source"]["base"]["task"]
-        if controls.get("topology") in ("gp-root-dag", "xgboost-population"):
-            return controls["base"]["task"]
-        if controls.get("topology") in ("calibrate-population", "calibrated-population-query"):
-            source = controls["source"]
-            original = (
-                source if controls["topology"] == "calibrate-population" else source["original"]
-            )
-            return original["request"]["base"]["task"]
-        if controls.get("topology") == "recursive-population-dag":
-            return controls["request"]["base"]["task"]
-        if controls.get("topology") in (
-            "typed-topology-hyperprior",
-            "joint-topology-hyperprior",
-            "authored-topology-hyperprior",
-        ):
-            return controls["request"]["task"]
-        if controls.get("topology") == "actual-typed-batch-graph":
-            return asdict(
-                priors.converted_request_from_dict(
-                    controls["request"],
-                    limits=priors.CausalLimits(**controls["request"].get("limits", {})),
-                ).task()
-            )
-        if controls.get("topology") == "actual-batch-graph":
-            return controls["request"]["task"]
-        if controls.get("topology") == "sampled-converted":
-            request = priors.converted_request_from_dict(
-                controls["request"],
-                limits=priors.CausalLimits(**controls["request"].get("limits", {})),
-            )
-            return asdict(request.task())
-        if controls.get("topology") in (
-            "fitted",
-            "xgboost-fitted",
-            "feature-convolution",
-            "sampled-fitted",
-            "population-fitted",
-            "sampled-population-fitted",
-        ):
-            return controls["skeleton"]["task"]
-        if controls.get("topology") not in ("sampled-native", "sampled-native-vector"):
-            return controls["task"]
-        observed = controls["observed"]
-        if type(observed) is not list:
-            raise ValueError("sampled native observed channels must be an array")
-        count = len(cast(list[Any], observed))
-        return asdict(
-            priors.LinearRecipe(
-                rows=controls.get("rows", 64),
-                context_rows=controls.get("context_rows", 48),
-                split=controls.get("split", 0),
-                features=count,
-                signal_features=count,
-                active_features=count,
-            )
-        )
+        return construction_task_record(self)
 
     def build(
         self, limits: priors.CausalLimits, *, episode_seed: int = 0, task_id: int = 0
     ) -> priors.Recipe:
         fields = json.loads(self.controls_json)
+        if fields.get("topology") == "diverse-network-observations":
+            from r0.modules.generation.lib.diverse_observation_construction import (
+                construct_diverse_network,
+            )
+
+            return construct_diverse_network(
+                fields,
+                construction_seed=self.seed,
+                seed=episode_seed,
+                task_id=task_id,
+                limits=limits,
+            )
+        if fields.get("topology") == "shared-population-fit":
+            from r0.modules.generation.lib.shared_fit_construction import construct_shared_fit
+
+            return construct_shared_fit(
+                fields,
+                construction_seed=self.seed,
+                seed=episode_seed,
+                task_id=task_id,
+                limits=limits,
+            )
         if str(fields.get("topology")).startswith("tabicl-"):
             from r0.modules.generation.lib.tabicl_construction import construct_tabicl
 

@@ -19,6 +19,22 @@ def construction_envelope_trace(
     component: int | None,
     column_start: int,
 ) -> dict[str, Any] | None:
+    if version == "diverse-observation-recipe-r0-v1":
+        from r0.modules.priors.lib.diverse_observation_output import diverse_observation_trace
+
+        if component is not None:
+            raise ValueError("diverse observation envelope has no composite child")
+        return diverse_observation_trace(
+            task, indices, limits=limits or CausalLimits(), column_start=column_start
+        )
+    if version == "shared-population-graph-r0-v1":
+        from r0.modules.priors.lib.shared_fit_output import shared_population_trace
+
+        if component is not None:
+            raise ValueError("shared fit envelope has no composite child")
+        return shared_population_trace(
+            task, indices, limits=limits or CausalLimits(), column_start=column_start
+        )
     if version == "probability-forest-request-r0-v1":
         from r0.modules.priors.lib.probability_forest_inspection import probability_forest_trace
 

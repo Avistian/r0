@@ -19,6 +19,10 @@ def restore_observation_buffers(task: "TrainingTask") -> "TrainingTask":
     truth = task.observation_truth
     assert truth is not None
     record = json.loads(truth.record_json)
+    if record.get("version") == "r0-observation-sequence-v1":
+        from r0.modules.priors.lib.observation_sequence_output import restore_sequence_buffers
+
+        return restore_sequence_buffers(task)
     source = json.loads(task.recipe_json)
     source.pop("observation")
     return replace(
@@ -36,3 +40,11 @@ def restore_observation_buffers(task: "TrainingTask") -> "TrainingTask":
         episode_id=record["episode_id"],
         recipe_json=encode(source),
     )
+
+
+def restore_observation_source(task: "TrainingTask") -> "TrainingTask":
+    """Restore retained source buffers after verifying all observation stages."""
+    from r0.modules.priors.lib.missing_observation import validate_missing_observation
+
+    validate_missing_observation(task)
+    return restore_observation_buffers(task)

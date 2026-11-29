@@ -5,6 +5,7 @@ from r0.modules.priors import (
     MomentCertificationError,
     NumericalGenerationError,
 )
+from r0.modules.priors.lib.i2_exhaustion import I2ProposalExhaustedError
 
 
 def mark_failure_stage(error: Exception, stage: str) -> None:
@@ -20,7 +21,9 @@ def failure_details(error: Exception, fallback_stage: str) -> dict[str, str]:
         else fallback_stage
     )
     reason = (
-        "resource-limit"
+        "proposal-exhausted"
+        if isinstance(error, I2ProposalExhaustedError)
+        else "resource-limit"
         if isinstance(error, (GenerationResourceError, MemoryError))
         else "uncertified-moments"
         if isinstance(error, MomentCertificationError)
@@ -29,7 +32,9 @@ def failure_details(error: Exception, fallback_stage: str) -> dict[str, str]:
         else "unclassified"
     )
     return {
-        "failure_version": "generation-failure-v3"
+        "failure_version": "generation-failure-v4"
+        if reason == "proposal-exhausted"
+        else "generation-failure-v3"
         if reason == "numerical-nonfinite"
         else "generation-failure-v2",
         "stage": stage,
@@ -43,11 +48,14 @@ def failure_bucket(record: dict[str, object]) -> str:
     if not fields.intersection(record):
         return "unknown:unclassified"
     reasons = ("resource-limit", "uncertified-moments", "unclassified")
+    if record.get("failure_version") == "generation-failure-v4":
+        reasons = ("proposal-exhausted",)
     if record.get("failure_version") == "generation-failure-v3":
         reasons += ("numerical-nonfinite",)
     if (
         not fields <= record.keys()
-        or record["failure_version"] not in ("generation-failure-v2", "generation-failure-v3")
+        or record["failure_version"]
+        not in ("generation-failure-v2", "generation-failure-v3", "generation-failure-v4")
         or record["stage"]
         not in ("source-generation", "observation", "producer", "producer-validation")
         or record["reason"] not in reasons

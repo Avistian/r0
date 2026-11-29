@@ -9,6 +9,10 @@ from typing import Any
 
 from r0.modules.generation.lib.coverage import CoveragePlan, coverage_shard
 from r0.modules.generation.lib.coverage_empty import completed_empty_failure
+from r0.modules.generation.lib.failure_evidence import (
+    verify_failure_evidence,
+    verify_failure_summary,
+)
 from r0.modules.generation.lib.failures import failure_bucket
 from r0.modules.generation.lib.groups import verify_group
 from r0.modules.generation.lib.manifest_identity import same_manifest_document
@@ -82,6 +86,7 @@ def inspect_coverage_shard(plan: CoveragePlan, index: int, out: Path) -> dict[st
             with path.open() as handle:
                 for line in handle:
                     event = json.loads(line)
+                    verify_failure_evidence(event, path, shard.request)
                     failed.add(valid(event["task_id"]))
                     bucket = failure_bucket(event)
                     failure_counts[bucket] = failure_counts.get(bucket, 0) + 1
@@ -89,6 +94,7 @@ def inspect_coverage_shard(plan: CoveragePlan, index: int, out: Path) -> dict[st
         # Completion summaries can survive without a failure log (older runs).
         # They supplement failed IDs, but do not invent additional failure events.
         for path in root.glob("groups/*/*/attempt-*.json"):
+            verify_failure_summary(path, shard.request)
             for task_id in json.loads(path.read_text())["failed"]:
                 failed.add(valid(int(task_id)))
         for path in root.glob("groups/*/*/data-*.zip"):

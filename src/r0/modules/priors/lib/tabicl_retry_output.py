@@ -6,8 +6,6 @@ from dataclasses import asdict, replace
 import torch
 
 from r0.modules.priors.lib.representatives import encode, record_fingerprint
-from r0.modules.priors.lib.tabicl_addressed_source_output import generate_source_inner
-from r0.modules.priors.lib.tabicl_retry_addressing import retry_mechanism_address
 from r0.modules.priors.lib.tabicl_retry_records import TabICLRetriedSource
 from r0.modules.priors.lib.training_features import TrainingFeature
 from r0.modules.priors.lib.training_task import TrainingTask
@@ -25,11 +23,9 @@ def generate_tabicl_retried_source(
         raise ValueError("retried source requires its retained global identity")
     if device != "cpu":
         raise ValueError("retried source currently supports CPU replay only")
-    recipe.validate_custody()
+    raw = recipe.validate_custody()
     index = len(recipe.attempts) - 1
     selected = recipe.attempts[index]
-    address = retry_mechanism_address(recipe.address, index)
-    raw = generate_source_inner(selected.inner, seed=address.episode_seed, task_id=task_id)
     x, y = selected.postprocess.apply(raw.inputs.numpy(), raw.targets.numpy())
     order = torch.tensor(selected.postprocess.row_permutation, dtype=torch.int64)
     schema = ()

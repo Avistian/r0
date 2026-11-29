@@ -38,7 +38,9 @@ from r0.modules.priors.lib.observation_encoding import (
 )
 from r0.modules.priors.lib.observation_identities import observation_identities as _identities
 from r0.modules.priors.lib.observation_record_schema import observation_fields
-from r0.modules.priors.lib.observation_restore import restore_observation_buffers
+from r0.modules.priors.lib.observation_restore import (
+    restore_observation_source as restore_observation_source,
+)
 from r0.modules.priors.lib.observation_source_schema import (
     observation_source_schema as _source_schema,
 )
@@ -306,12 +308,16 @@ def observe_missingness(
 def validate_missing_observation(task: TrainingTask) -> None:
     """Check stored inputs, probabilities, drivers, identities and draw replay.
 
-    This verifies the observation layer against retained source values. Re-running
-    the underlying generator is a separate source-replay check.
+    Checks retained source values; generator replay remains a separate check.
     """
     truth = task.observation_truth
     if type(truth) is not ObservationTruth or task.missing_mask is None:
         raise ValueError("observation task requires privileged truth and explicit mask")
+    if json.loads(truth.record_json).get("version") == "r0-observation-sequence-v1":
+        from r0.modules.priors.lib.observation_sequence_output import validate_observation_sequence
+
+        validate_observation_sequence(task)
+        return
     raw = truth.raw_inputs
     if (
         raw.device.type != "cpu"
@@ -480,9 +486,3 @@ def validate_missing_observation(task: TrainingTask) -> None:
         or not torch.equal(task.inputs[~task.missing_mask], measured[~task.missing_mask])
     ):
         raise ValueError("observation values or mask differ from retained replay")
-
-
-def restore_observation_source(task: TrainingTask) -> TrainingTask:
-    """Restore retained source buffers after verifying all observation stages."""
-    validate_missing_observation(task)
-    return restore_observation_buffers(task)
