@@ -4,6 +4,12 @@ from r0.modules.priors.lib.tabicl_activation_choice import (
     TabICLActivationChoice,
     sample_tabicl_activation_choice,
 )
+from r0.modules.priors.lib.tabicl_conversion_decoding import tabicl_conversion_from_dict
+from r0.modules.priors.lib.tabicl_conversion_options import TabICLConversionOptions
+from r0.modules.priors.lib.tabicl_conversion_record import (
+    SampledTabICLConversion,
+    sample_tabicl_conversion,
+)
 from r0.modules.priors.lib.tabicl_fourier import sample_tabicl_fourier_activation
 from r0.modules.priors.lib.tabicl_group_decoding import (
     tabicl_group_prior_from_dict,
@@ -27,6 +33,10 @@ from r0.modules.priors.lib.tabicl_selector import sample_tabicl_activation_pipel
 from r0.modules.priors.lib.tabicl_sine import sample_tabicl_sine
 
 __all__ = [
+    "TabICLConversionOptions",
+    "SampledTabICLConversion",
+    "sample_tabicl_conversion",
+    "tabicl_conversion_from_dict",
     "tabicl_scalar_mlp_from_dict",
     "TabICLScalarMLP",
     "sample_tabicl_scalar_mlp",
