@@ -7,6 +7,10 @@ from r0.modules.priors.lib.causal_limits import CausalLimits
 
 def population_recipe_from_dict(fields: dict[str, Any], *, limits: CausalLimits):
     version = fields.get("version", "linear-v1")
+    if version == "tabicl-converted-mlp-v1":
+        from r0.modules.priors.lib.tabicl_converted_output import tabicl_converted_mlp_from_dict
+
+        return tabicl_converted_mlp_from_dict(fields, limits=limits)
     if version == "tabicl-subgroup-scalar-mlp-v1":
         from r0.modules.priors.lib.tabicl_scalar_decoding import tabicl_scalar_mlp_from_dict
 

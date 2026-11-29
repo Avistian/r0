@@ -27,8 +27,9 @@ scalar values before classification conversion. JSON and ZIP archives retain
 the full subgroup and sampled innovation records. Inspection validates the
 outer identity, metadata and tensors before tracing the canonical population. This carrier requires regression
 controls and zero adapter noise. This does **not** yet implement TabICL's
-Reg2Cls conversion, causal geometry/readouts, per-task group addressing, or the
-full MLP/tree mixture. Pass the outer construction to `generate_task` to retain
+causal geometry/readouts, per-task group addressing, or the full MLP/tree mixture.
+The [converted MLP wrapper](issue-28-tabicl-converted-mlp.md) supplies retained
+finite-table regression/classification conversion for this scalar source. Pass the outer construction to `generate_task` to retain
 its group/subgroup provenance; passing `.population` intentionally emits only
 the standalone population record.
 

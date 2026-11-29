@@ -56,11 +56,11 @@ under caller limits. Sampling rolls back the RNG on errors, including late
 retained-record admission failure. Requested classes are not reduced to the
 number of occupied labels.
 
-This is a conversion component, not yet a complete converted dataset recipe.
-The remaining integration must bind `multiclass_type` to the retained group,
-perform table-owned class sampling before construction, emit the converted
-`TrainingTask`, and preserve both source and conversion custody in its archive
-and inspection. Source constant-feature removal, split class-presence checks,
+This conversion component is now integrated through
+[the converted MLP recipe](issue-28-tabicl-converted-mlp.md), which binds the group
+mode and preserves source and conversion custody through generated tasks,
+archives and inspection. Table-owned class sampling before fresh construction
+remains to be integrated. Source constant-feature removal, split class-presence checks,
 row-permutation repair and table retries are separate later dataset behaviors;
 this component does not silently perform them. Causal MLP construction and the
 complete MLP/tree mixture also remain unfinished.
