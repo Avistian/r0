@@ -82,5 +82,5 @@ generated values.
 
 These focused results do not replace a full check of the new source. Hosted
 Colab, broad campaigns, GPU and downstream predictive effects are not measured.
-Gamma-offset category cardinality (`P2.edge.04`) is a separate option and is not
-closed by this change.
+Gamma-offset category cardinality (`P2.edge.04`) is now available through a
+[separate typed graph envelope](issue-28-gamma-cardinality.md).

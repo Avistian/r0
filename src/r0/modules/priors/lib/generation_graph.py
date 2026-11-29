@@ -10,6 +10,7 @@ import torch
 from r0.modules.priors.lib.causal import causal_rng
 from r0.modules.priors.lib.causal_inspection import causal_steps
 from r0.modules.priors.lib.causal_limits import CausalLimits
+from r0.modules.priors.lib.construction_envelope_trace import construction_envelope_trace
 from r0.modules.priors.lib.functional_causal_evaluation import functional_rng
 from r0.modules.priors.lib.functional_steps import functional_steps
 from r0.modules.priors.lib.graph_functions import analytic_steps, composite_steps, gp_steps
@@ -67,17 +68,16 @@ def explain_generation(
         raise ValueError("invalid original row index")
     if type(column_start) is not int or not 0 <= column_start <= 4095:
         raise ValueError("column_start must be 0..4095")
-    if raw.get("version") in (
-        "sampled-typed-topology-r0-v1",
-        "sampled-typed-parent-topology-r0-v1",
-    ):
-        from r0.modules.priors.lib.typed_topology_output import typed_topology_trace
-
-        if component is not None:
-            raise ValueError("typed topology has no composite children")
-        return typed_topology_trace(
-            task, indices, limits=limits or CausalLimits(), column_start=column_start
-        )
+    envelope = construction_envelope_trace(
+        raw.get("version"),
+        task,
+        indices,
+        limits=limits,
+        component=component,
+        column_start=column_start,
+    )
+    if envelope is not None:
+        return envelope
     card = json.loads(task.mechanism_json)
     nodes: list[dict[str, Any]] = []
 

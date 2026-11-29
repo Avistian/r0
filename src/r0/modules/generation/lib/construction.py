@@ -29,6 +29,19 @@ def construct_graph(
         raise ValueError("construction seed must be an integer in [0, 2**63)")
     fields = _tuples(controls)
     topology = fields.pop("topology")
+    if topology == "gamma-converted":
+        if set(fields) != {"request"}:
+            raise ValueError("Gamma converted construction requires its complete request")
+        request = priors.gamma_converted_request_from_dict(fields["request"], limits=limits)
+        streams = [np.random.default_rng(s) for s in np.random.SeedSequence(seed).spawn(5)]
+        return priors.sample_gamma_converted_graph(
+            request,
+            cardinality_rng=streams[0],
+            named_rng=streams[1],
+            raw_rng=streams[2],
+            calibration_rng=streams[3],
+            fit_rng=streams[4],
+        )
     if topology == "gp-columns":
         if set(fields) != {"request", "task"}:
             raise ValueError("GP construction requires complete request and task controls")
@@ -217,6 +230,12 @@ class GraphConstruction:
     def task_record(self) -> dict[str, Any]:
         """Return preconstruction row geometry; sampled native target type is not yet known."""
         controls = json.loads(self.controls_json)
+        if controls.get("topology") == "gamma-converted":
+            raw = controls["request"]
+            request = priors.gamma_converted_request_from_dict(
+                raw, limits=priors.CausalLimits(**raw["template"]["limits"])
+            )
+            return asdict(request.template.task())
         if controls.get("topology") == "class-frequency":
             from r0.modules.generation.lib.class_frequency_construction import frequency_task_record
 

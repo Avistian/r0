@@ -30,6 +30,9 @@ from r0.modules.priors.lib.dual_targets import (
 from r0.modules.priors.lib.functional_causal import FunctionalCausalRecipe
 from r0.modules.priors.lib.functional_causal_decoding import functional_recipe_from_dict
 from r0.modules.priors.lib.functional_causal_evaluation import generate_functional_causal
+from r0.modules.priors.lib.gamma_converted import GammaConvertedGraph
+from r0.modules.priors.lib.gamma_converted_decoding import gamma_converted_from_dict
+from r0.modules.priors.lib.gamma_converted_output import generate_gamma_converted
 from r0.modules.priors.lib.geometry_graph_decoding import geometry_graph_from_dict
 from r0.modules.priors.lib.gp_column_output import GPColumnRecipe, generate_gp_columns
 from r0.modules.priors.lib.gp_target_environment import (
@@ -142,6 +145,8 @@ def recipe_from_dict(data: object, *, limits: CausalLimits | None = None) -> Rec
         return network_recipe_from_dict(fields, limits=limits)
     if version == "sampled-converted-graph-v1":
         return converted_graph_from_dict(fields, limits=limits)
+    if version == "sampled-gamma-converted-r0-v1":
+        return gamma_converted_from_dict(fields, limits=limits)
     if version == "converted-causal-v1":
         return converted_recipe_from_dict(fields, limits=limits)
     if version == "sampled-typed-intervention-policy-v1":
@@ -309,6 +314,8 @@ def generate_task(recipe: Recipe, *, seed: int, task_id: int, device: str = "cpu
         return generate_population_recipe(recipe, seed=seed, task_id=task_id, device=device)
     if isinstance(recipe, SampledConvertedGraph):
         return generate_sampled_converted(recipe, seed=seed, task_id=task_id, device=device)
+    if isinstance(recipe, GammaConvertedGraph):
+        return generate_gamma_converted(recipe, seed=seed, task_id=task_id, device=device)
     if isinstance(recipe, ConvertedCausalRecipe):
         return generate_converted(recipe, seed=seed, task_id=task_id, device=device)
     if isinstance(recipe, NetworkInputView):

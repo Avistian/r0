@@ -13,6 +13,8 @@ The [P2 topology audit](issue-28-p2-topology-audit.md) maps all five graph entri
 with explicit reconstruction limits and a reproducible task/archive census.
 `P2.edge.02` has [explicit Xavier normal/uniform laws](issue-28-xavier-networks.md),
 including rectangular matrices and saved generation requests.
+`P2.edge.04` has [Gamma-offset counts with typed graph integration](issue-28-gamma-cardinality.md),
+retaining explicit rounding, rejection caps and the unresolved prototype/embedding distinction.
 
 `SCOPED` means that the named component exists with bounded independent checks;
 it does not establish its entire paper's sampling law, every composition, hosted

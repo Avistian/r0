@@ -1,12 +1,12 @@
 """Explicit per-task construction streams for qualified sampled graph/network paths."""
 
-import hashlib
 import json
 from typing import Any, cast
 
 from r0.modules.generation.lib.construction import GraphConstruction
+from r0.modules.priors.lib.construction_identity import VERSION, construction_identity
 
-_VERSION = "per-task-construction-v1"
+_VERSION = VERSION
 _QUALIFIED = frozenset(
     {
         "explicit",
@@ -16,6 +16,7 @@ _QUALIFIED = frozenset(
         "motif-geometry",
         "network",
         "network-hyperprior",
+        "gamma-converted",
     }
 )
 
@@ -58,22 +59,8 @@ def resolve_task_construction(
     construction: GraphConstruction, *, episode_seed: int, task_id: int
 ) -> tuple[GraphConstruction, dict[str, Any]]:
     source = task_construction_source(construction)
-    if any(type(v) is not int or not 0 <= v < 2**63 for v in (episode_seed, task_id)):
-        raise ValueError("per-task construction identities must be exact bounded integers")
-    # An odd affine map permutes 63-bit IDs, so seeds cannot collide within one
-    # master/run-seed pair. Downstream constructors split this seed into streams.
-    key = json.dumps([_VERSION, construction.seed, episode_seed], separators=(",", ":")).encode()
-    digest = hashlib.sha256(key).digest()
-    mask = 2**63 - 1
-    multiplier = (int.from_bytes(digest[:8], "little") & mask) | 1
-    offset = int.from_bytes(digest[8:16], "little") & mask
-    derived = (multiplier * task_id + offset) & mask
+    receipt = construction_identity(
+        source, construction_seed=construction.seed, episode_seed=episode_seed, task_id=task_id
+    )
     document = json.dumps(source, sort_keys=True, separators=(",", ":"), allow_nan=False)
-    return GraphConstruction(document, derived), {
-        "version": _VERSION,
-        "construction_seed": construction.seed,
-        "episode_seed": episode_seed,
-        "task_id": task_id,
-        "derived_seed": derived,
-        "source_sha256": hashlib.sha256(document.encode()).hexdigest(),
-    }
+    return GraphConstruction(document, receipt["derived_seed"]), receipt
