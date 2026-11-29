@@ -7,6 +7,10 @@ from r0.modules.priors.lib.causal_limits import CausalLimits
 
 def population_recipe_from_dict(fields: dict[str, Any], *, limits: CausalLimits):
     version = fields.get("version", "linear-v1")
+    if version == "tabicl-subgroup-tree-v1":
+        from r0.modules.priors.lib.tabicl_subgroup_tree_output import tabicl_subgroup_tree_from_dict
+
+        return tabicl_subgroup_tree_from_dict(fields, limits=limits)
     if version == "tabicl-addressed-mlp-r0-v1":
         from r0.modules.priors.lib.tabicl_fixed_output import tabicl_addressed_mlp_from_dict
 

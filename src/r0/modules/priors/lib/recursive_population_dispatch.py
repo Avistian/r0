@@ -34,6 +34,8 @@ from r0.modules.priors.lib.tabicl_population_network import TabICLPopulationNetw
 from r0.modules.priors.lib.tabicl_population_output import generate_tabicl_population_network
 from r0.modules.priors.lib.tabicl_scalar_mlp import TabICLScalarMLP
 from r0.modules.priors.lib.tabicl_scalar_output import generate_tabicl_scalar_mlp
+from r0.modules.priors.lib.tabicl_subgroup_tree import TabICLSubgroupTree
+from r0.modules.priors.lib.tabicl_subgroup_tree_output import generate_tabicl_subgroup_tree
 from r0.modules.priors.lib.training_task import TrainingTask
 from r0.modules.priors.lib.typed_batch_task import TypedBatchGraphRecipe, generate_typed_batch_task
 from r0.modules.priors.lib.warmup_batch_task import WarmupBatchRecipe, generate_warmup_batch_task
@@ -41,7 +43,8 @@ from r0.modules.priors.lib.xgboost_population_graph import XGBoostPopulationGrap
 from r0.modules.priors.lib.xgboost_population_output import generate_xgboost_population_graph
 
 type PopulationRecipe = (
-    TabICLAddressedMLP
+    TabICLSubgroupTree
+    | TabICLAddressedMLP
     | TabICLConvertedMLP
     | TabICLScalarMLP
     | TabICLPopulationNetwork
@@ -65,6 +68,7 @@ type PopulationRecipe = (
 )
 
 POPULATION_RECIPE_TYPES = (
+    TabICLSubgroupTree,
     TabICLAddressedMLP,
     TabICLConvertedMLP,
     TabICLScalarMLP,
@@ -96,6 +100,8 @@ def generate_population_recipe(
     task_id: int,
     device: str,
 ) -> TrainingTask:
+    if isinstance(recipe, TabICLSubgroupTree):
+        return generate_tabicl_subgroup_tree(recipe, seed=seed, task_id=task_id, device=device)
     if isinstance(recipe, TabICLAddressedMLP):
         return generate_tabicl_addressed_mlp(recipe, seed=seed, task_id=task_id, device=device)
     if isinstance(recipe, TabICLConvertedMLP):

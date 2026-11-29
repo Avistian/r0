@@ -45,8 +45,16 @@ from r0.modules.priors.lib.tabicl_scalar_decoding import tabicl_scalar_mlp_from_
 from r0.modules.priors.lib.tabicl_scalar_mlp import TabICLScalarMLP, sample_tabicl_scalar_mlp
 from r0.modules.priors.lib.tabicl_selector import sample_tabicl_activation_pipelines
 from r0.modules.priors.lib.tabicl_sine import sample_tabicl_sine
+from r0.modules.priors.lib.tabicl_subgroup_tree import (
+    TabICLSubgroupTree,
+    sample_tabicl_subgroup_tree,
+)
+from r0.modules.priors.lib.tabicl_subgroup_tree_output import tabicl_subgroup_tree_from_dict
 
 __all__ = [
+    "TabICLSubgroupTree",
+    "sample_tabicl_subgroup_tree",
+    "tabicl_subgroup_tree_from_dict",
     "TabICLAddressing",
     "TabICLTaskAddress",
     "TabICLClassCount",

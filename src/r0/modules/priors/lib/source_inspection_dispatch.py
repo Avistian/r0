@@ -17,6 +17,12 @@ def source_inspection(
     component: int | None,
     limits: CausalLimits | None,
 ) -> dict[str, Any] | None:
+    if raw.get("version") == "tabicl-subgroup-tree-v1":
+        from r0.modules.priors.lib.tabicl_subgroup_tree_inspection import tabicl_subgroup_tree_steps
+
+        if component is not None:
+            raise ValueError("TabICL subgroup tree has no composite children")
+        return tabicl_subgroup_tree_steps(task, indices, add, limits=limits)
     if raw.get("version") == "tabicl-addressed-mlp-r0-v1":
         from r0.modules.priors.lib.tabicl_fixed_inspection import tabicl_addressed_steps
 
