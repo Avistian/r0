@@ -14,7 +14,12 @@ The original logical node's own noise and pipeline remain after reduction.
 These reducer/joint choices are explicit r0 composition options, not a claim
 that the paper used every combination.
 
-The source must be an authored `FunctionalCausalRecipe` with version one.
+The source must be an authored `FunctionalCausalRecipe` or
+`ConvertedCausalRecipe` with version one. Categorical converters stay on the
+remapped logical nodes. Inserted edge nodes have no category captures; their
+noise enters the parent reducer before the logical node selects its categories.
+Descendants continue to receive the selected converter representations, including
+independently sampled embeddings.
 A single-parent function needs no composition wrapper. A multi-parent node
 must provide explicit parent-aligned transforms: an undivided joint function
 cannot be silently reinterpreted as separate edge mappings. Original logical
@@ -64,6 +69,17 @@ vector graph distinguishes sharing across nodes, edges and output channels.
 Tests also cover post-draw rollback, invalid scales, node caps, recipe tampering,
 archive replay, traces and resplits. Logs and pilot archives are ignored under
 `docs/evidence/issue-28-edge-innovations/`. Full-suite acceptance remains pending.
-Typed converted/native envelopes and arbitrary fitted-graph source envelopes
+Native-domain and arbitrary fitted-graph source envelopes
 are not accepted by this constructor; this does not assert every composition
 required by the broader issue has been completed.
+
+The categorical example is `configs/generation/categorical-edge-innovations-cpu.json`.
+It retains prototype captures on root and receiving nodes, a binary captured
+target, and a numeric descendant of the selected embedding. Four independent
+forward-equation cases cover max/product reductions and classification/regression;
+seven more cases cover the existing converter modes. Combined with the earlier
+edge checks, 92 focused tests pass. The categorical CLI pilot generated two tasks
+without failures and resumed with zero new tasks; all arrays, splits, archive
+hashes and selected-row traces replay exactly. Twelve complete functional-only
+construction hashes match pre-extension commit `2506038` across all three scale
+laws and four sharing scopes. Full-suite acceptance remains pending.

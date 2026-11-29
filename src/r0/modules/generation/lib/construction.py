@@ -33,8 +33,8 @@ def construct_graph(
         if set(fields) != {"source", "prior"}:
             raise ValueError("edge construction requires source and prior")
         source = priors.recipe_from_dict(fields["source"], limits=limits)
-        if type(source) is not priors.FunctionalCausalRecipe:
-            raise ValueError("edge construction requires authored functional source")
+        if not isinstance(source, (priors.FunctionalCausalRecipe, priors.ConvertedCausalRecipe)):
+            raise ValueError("edge construction requires authored functional or converted source")
         return priors.sample_edge_innovations(
             source, priors.EdgeInnovationPrior(**fields["prior"]), rng=np.random.default_rng(seed)
         )

@@ -9,6 +9,8 @@ import numpy as np
 
 from r0.modules.priors.lib.causal_limits import CausalLimits
 from r0.modules.priors.lib.construction_identity import construction_identity
+from r0.modules.priors.lib.converted_causal_records import ConvertedCausalRecipe
+from r0.modules.priors.lib.converted_output import generate_converted
 from r0.modules.priors.lib.edge_innovation_sampling import (
     SampledEdgeInnovations,
     sampled_edge_innovations_from_dict,
@@ -24,7 +26,11 @@ def generate_edge_innovations(
     graph: SampledEdgeInnovations, *, seed: int, task_id: int, device: str = "cpu"
 ) -> TrainingTask:
     graph.validate_replay()
-    task = generate_functional_causal(graph.runtime, seed=seed, task_id=task_id, device=device)
+    task = (
+        generate_converted(graph.runtime, seed=seed, task_id=task_id, device=device)
+        if isinstance(graph.runtime, ConvertedCausalRecipe)
+        else generate_functional_causal(graph.runtime, seed=seed, task_id=task_id, device=device)
+    )
     record, card = json.loads(task.recipe_json), json.loads(task.mechanism_json)
     record["recipe"] = asdict(graph)
     record["execution"]["implementation"] = graph.version
@@ -76,8 +82,12 @@ def edge_innovation_trace(
         record = {k: v for k, v in record.items() if k != "construction_sampling"}
         task = replace(task, recipe_json=encode(record))
     validate_hyperprior_task(task, record, limits=limits)
-    child = generate_functional_causal(
-        graph.runtime, seed=record["seed"], task_id=record["task_id"]
+    child = (
+        generate_converted(graph.runtime, seed=record["seed"], task_id=record["task_id"])
+        if isinstance(graph.runtime, ConvertedCausalRecipe)
+        else generate_functional_causal(
+            graph.runtime, seed=record["seed"], task_id=record["task_id"]
+        )
     )
     result = explain_generation(child, indices, limits=limits, column_start=column_start)
     result["episode_id"] = task.episode_id

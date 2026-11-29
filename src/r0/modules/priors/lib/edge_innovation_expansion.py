@@ -3,24 +3,38 @@
 from dataclasses import dataclass, replace
 
 from r0.modules.priors.lib.activation_sampling import finite_number
+from r0.modules.priors.lib.converted_causal_records import (
+    ConvertedCausalNode,
+    ConvertedCausalRecipe,
+)
 from r0.modules.priors.lib.frozen_function_primitives import FrozenLinearFunction
 from r0.modules.priors.lib.frozen_parent_function import FrozenParentFunction
 from r0.modules.priors.lib.functional_causal import FunctionalCausalRecipe
 from r0.modules.priors.lib.functional_causal_node import FunctionalCausalNode
 
+type EdgeSource = FunctionalCausalRecipe | ConvertedCausalRecipe
+
+
+def edge_source_nodes(source: EdgeSource) -> tuple[FunctionalCausalNode, ...]:
+    return (
+        tuple(n.equation for n in source.nodes)
+        if isinstance(source, ConvertedCausalRecipe)
+        else source.nodes
+    )
+
 
 @dataclass(frozen=True, slots=True)
 class EdgeInnovationExpansion:
-    source: FunctionalCausalRecipe
+    source: EdgeSource
     scales: tuple[tuple[tuple[float, ...], ...], ...]
-    runtime: FunctionalCausalRecipe
+    runtime: EdgeSource
     logical_nodes: tuple[int, ...]
     edge_nodes: tuple[tuple[int, ...], ...]
     version: str = "edge-innovation-expansion-r0-v1"
 
 
 def expand_edge_innovations(
-    source: FunctionalCausalRecipe,
+    source: EdgeSource,
     scales: tuple[tuple[tuple[float, ...], ...], ...],
 ) -> EdgeInnovationExpansion:
     """Each child transform receives its own noise before the original reducer.
@@ -31,15 +45,19 @@ def expand_edge_innovations(
     needs no explicit parent-composition wrapper. Multi-parent joint-only
     functions cannot be interpreted as separate edge mappings and are rejected.
     """
-    if type(source) is not FunctionalCausalRecipe or source.version != "functional-causal-v1":
-        raise ValueError("edge expansion requires an authored functional-v1 recipe")
+    if type(source) not in (
+        FunctionalCausalRecipe,
+        ConvertedCausalRecipe,
+    ) or source.version not in ("functional-causal-v1", "converted-causal-v1"):
+        raise ValueError("edge expansion requires an authored functional or converted recipe")
+    equations = edge_source_nodes(source)
     if type(scales) is not tuple or len(scales) != len(source.nodes):
         raise ValueError("edge scales must align with all logical nodes")
     source.admit()
     added = sum(
         len(n.parents)
         + int(isinstance(n.function, FrozenParentFunction) and n.function.joint is not None)
-        for n in source.nodes
+        for n in equations
         if n.parents
     )
     if len(source.nodes) + added > source.limits.nodes:
@@ -50,7 +68,7 @@ def expand_edge_innovations(
             len(n.parents)
             + int(isinstance(n.function, FrozenParentFunction) and n.function.joint is not None)
         )
-        for n in source.nodes
+        for n in equations
         if n.parents
     )
     if (
@@ -61,7 +79,7 @@ def expand_edge_innovations(
     nodes: list[FunctionalCausalNode] = []
     logical: list[int] = []
     edges: list[tuple[int, ...]] = []
-    for node, factors in zip(source.nodes, scales, strict=True):
+    for node, factors in zip(equations, scales, strict=True):
         width = node.function.output_width
         if (
             type(factors) is not tuple
@@ -83,7 +101,7 @@ def expand_edge_innovations(
         function = node.function
         if isinstance(function, FrozenParentFunction):
             if len(function.children) != len(parents) or any(
-                child.input_width != source.nodes[parent].function.output_width
+                child.input_width != equations[parent].function.output_width
                 for child, parent in zip(function.children, node.parents, strict=True)
             ):
                 raise ValueError("edge mappings must align with individual parent spans")
@@ -117,10 +135,22 @@ def expand_edge_innovations(
         edges.append(tuple(edge_indices))
         logical.append(len(nodes))
         nodes.append(replace(node, parents=tuple(member_nodes), function=reduction))
-    runtime = replace(
-        source,
-        nodes=tuple(nodes),
-        observed=tuple((logical[n], c) for n, c in source.observed),
-        target=tuple((logical[n], c) for n, c in source.target),
-    )
+    runtime: EdgeSource
+    if isinstance(source, ConvertedCausalRecipe):
+        converted = [ConvertedCausalNode(n) for n in nodes]
+        for old, new in enumerate(logical):
+            converted[new] = replace(source.nodes[old], equation=nodes[new])
+        runtime = replace(
+            source,
+            nodes=tuple(converted),
+            observed=tuple(replace(ref, node=logical[ref.node]) for ref in source.observed),
+            target=replace(source.target, node=logical[source.target.node]),
+        )
+    else:
+        runtime = replace(
+            source,
+            nodes=tuple(nodes),
+            observed=tuple((logical[n], c) for n, c in source.observed),
+            target=tuple((logical[n], c) for n, c in source.target),
+        )
     return EdgeInnovationExpansion(source, scales, runtime, tuple(logical), tuple(edges))

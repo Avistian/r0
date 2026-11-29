@@ -51,6 +51,7 @@ def test_independent_edge_values_precede_reducer_and_replay(aggregation: str, jo
     first_edge = 3 if joint else 2
     assert expansion.logical_nodes == (0, 1, final)
     assert expansion.edge_nodes == ((), (), (first_edge, first_edge + 1))
+    assert isinstance(expansion.runtime, p.FunctionalCausalRecipe)
     values = functional_values(
         expansion.runtime, lambda *keys: np.random.default_rng(19 + 100 * int(keys[1])), "cpu"
     )

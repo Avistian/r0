@@ -8,8 +8,12 @@ import numpy as np
 
 from r0.modules.priors.lib.activation_sampling import finite_number
 from r0.modules.priors.lib.causal_limits import CausalLimits
+from r0.modules.priors.lib.converted_causal_records import ConvertedCausalRecipe
+from r0.modules.priors.lib.converted_decoding import converted_recipe_from_dict
 from r0.modules.priors.lib.edge_innovation_expansion import (
     EdgeInnovationExpansion,
+    EdgeSource,
+    edge_source_nodes,
     expand_edge_innovations,
 )
 from r0.modules.priors.lib.function_metadata import admit_function_metadata
@@ -68,7 +72,7 @@ class SampledEdgeInnovations:
         return self.expansion.runtime.task
 
     @property
-    def runtime(self) -> FunctionalCausalRecipe:
+    def runtime(self) -> EdgeSource:
         return self.expansion.runtime
 
     def with_task(self, task: LinearRecipe) -> "SampledEdgeInnovations":
@@ -80,7 +84,7 @@ class SampledEdgeInnovations:
 
 
 def sample_edge_innovations(
-    source: FunctionalCausalRecipe,
+    source: EdgeSource,
     prior: EdgeInnovationPrior,
     *,
     rng: np.random.Generator,
@@ -88,9 +92,12 @@ def sample_edge_innovations(
 ) -> SampledEdgeInnovations:
     if type(prior) is not EdgeInnovationPrior or type(raw_limits) is not RawDrawLimits:
         raise ValueError("edge innovations require frozen prior and raw limits")
-    if type(source) is not FunctionalCausalRecipe:
-        raise ValueError("edge innovations require an authored functional recipe")
-    zeros = tuple(tuple((0.0,) * n.function.output_width for _ in n.parents) for n in source.nodes)
+    if type(source) not in (FunctionalCausalRecipe, ConvertedCausalRecipe):
+        raise ValueError("edge innovations require an authored functional or converted recipe")
+    zeros = tuple(
+        tuple((0.0,) * n.function.output_width for _ in n.parents)
+        for n in edge_source_nodes(source)
+    )
     baseline = expand_edge_innovations(source, zeros)
     numbers, storage = function_record_cost((prior, baseline), source.limits)
     if storage + 2 * raw_limits.state_bytes >= source.limits.working_bytes:
@@ -106,7 +113,7 @@ def sample_edge_innovations(
         stream = streams["edge-scales"]
         retained: dict[tuple[int, ...], tuple[float, ...]] = {}
         scales: list[tuple[tuple[float, ...], ...]] = []
-        for i, node in enumerate(source.nodes):
+        for i, node in enumerate(edge_source_nodes(source)):
             edges: list[tuple[float, ...]] = []
             for j, _ in enumerate(node.parents):
                 key = () if prior.scope == "shared" else (i,) if prior.scope == "node" else (i, j)
@@ -157,8 +164,12 @@ def sampled_edge_innovations_from_dict(
         if fields.get("version") != "sampled-edge-innovations-r0-v1":
             raise ValueError("unsupported edge innovation envelope")
         expansion = functional_record(fields["expansion"], EdgeInnovationExpansion)
-        source = functional_recipe_from_dict(expansion["source"], limits=limits)
-        if type(source) is not FunctionalCausalRecipe:
+        source = (
+            converted_recipe_from_dict(expansion["source"], limits=limits)
+            if expansion["source"].get("version") == "converted-causal-v1"
+            else functional_recipe_from_dict(expansion["source"], limits=limits)
+        )
+        if type(source) not in (FunctionalCausalRecipe, ConvertedCausalRecipe):
             raise ValueError("unsupported edge innovation source")
         admit_function_metadata(data, source.limits)
         prior = EdgeInnovationPrior(**functional_record(fields["prior"], EdgeInnovationPrior))
