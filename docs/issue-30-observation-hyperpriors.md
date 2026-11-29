@@ -95,8 +95,9 @@ missingness/target-noise severity. Eight tasks demonstrate the workflow; they do
 not guarantee all four regimes or establish statistical coverage. Exact regime
 quotas require explicit campaign strata rather than probabilistic selection.
 
-Automatic latent-driver extraction, a complete observation composition campaign,
-and hosted Colab verification remain separate unfinished requirements. This
+Simulator-derived latent drivers can now be selected in regime templates; see
+[simulator driver custody](issue-30-simulator-drivers.md). A complete observation
+composition campaign and hosted Colab verification remain unfinished. This
 integration does not establish whole-generator acceptance.
 
 Focused verification independently reconstructs regime/scalar draws across five

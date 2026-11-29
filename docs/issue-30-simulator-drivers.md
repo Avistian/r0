@@ -43,16 +43,38 @@ across independently generated source tasks. `extract_simulator_driver` and
 Current dispatch covers functional graphs and their sampled functional/parent/
 topology/geometry/hyperprior envelopes; native scalar/vector graphs and sampled
 native envelopes; converted graphs and their sampled envelope; standalone frozen
-networks. Other envelopes, population/intervention paths, GP-specific traces and
-plain analytic families fail explicitly rather than substituting an observed
-column or target. Extending these paths remains part of the generator queue.
+networks. Lifecycle dispatch additionally uses the existing population, causal
+intervention, sampled intervention and GP inspection replayers. Addresses retain
+their lifecycle-specific meanings: `population-state-N` is an ancestor's encoded
+state, `intervention-N-state` is its intervened state, and `gp-binding-N` selects
+retained GP columns. `gp-population` refers to the original query population, not
+the separate calibration population. Unsupported envelopes or absent stages fail
+explicitly; no observed column or target is substituted. Direct tests cover four
+GP-root runtime families, calibrated/uncalibrated matched and population GP
+interventions, a hard causal intervention and row-owned forest ancestors. These
+tests do not establish every combination in the lifecycle dispatchers.
 
 Extraction requires an unobserved CPU source, at most 20,000 rows, a finite scalar
 channel and caller-owned causal limits. Existing simulator admission still applies.
 This path reconstructs the source during validation; no production throughput or
-100M feasibility is claimed. Combining simulator-driver policies with sampled
-observation-regime policies remains to be integrated; they currently occupy
-separate `RunRequest.observation` alternatives.
+100M feasibility is claimed.
+
+## Sampled observation regimes
+
+An `ObservationRegime` template may include `simulator_driver` containing the
+serialized `SimulatorDriver`. Regimes can choose different addresses or mix
+simulator-derived MNAR with ordinary missingness. Numeric priors can sample mask
+controls and other pipeline parameters; the driver descriptor itself is not a
+numeric sampling target. Selection reads only seed/task identity, then driver
+reconstruction uses the selected source. Authored latent values cannot override it.
+
+Use `sample_observation_policy` and `observation_policy_from_sample` for these
+source-dependent templates, or pass the prior to `SampledObservationRequest` for
+automatic per-task application. The older `sample_observation_request` still
+returns a frozen request and rejects source-dependent templates before consuming
+randomness. The archive checks both the complete sampled receipt and the applied
+source-derived driver. A CLI example is
+`configs/generation/sampled-simulator-mnar-cpu.json`.
 
 ## Example
 

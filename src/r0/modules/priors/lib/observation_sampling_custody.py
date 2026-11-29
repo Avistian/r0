@@ -99,7 +99,22 @@ def validate_observation_sampling(
         observation_selection_rng(sampling["selection_seed"], source)
     ):
         raise ValueError("observation draw does not belong to this source identity")
-    request = json.loads(receipt.realized_json)
+    request: dict[str, Any] = json.loads(receipt.realized_json)
+    if "simulator_driver" in request:
+        from r0.modules.priors.lib.causal_limits import CausalLimits
+        from r0.modules.priors.lib.observation_restore import restore_observation_buffers
+        from r0.modules.priors.lib.simulator_driver import SimulatorDriver, extract_simulator_driver
+
+        if request.get("latent") or request.get("latent_provenance") is not None:
+            raise ValueError("sampled simulator template must not supply a driver")
+        try:
+            driver = SimulatorDriver(**request.pop("simulator_driver"))
+        except TypeError as error:
+            raise ValueError("invalid sampled simulator driver") from error
+        values, provenance = extract_simulator_driver(
+            restore_observation_buffers(task), driver, limits=CausalLimits(**record["limits"])
+        )
+        request = {**request, "latent": cast(Any, values).tolist(), "latent_provenance": provenance}
     for key, expected in _controls(request).items():
         actual = base.get(key)
         if key in ("plan", "seed", "driver_provenance") or expected is None:

@@ -26,6 +26,7 @@ _FIELDS = {
     "seed",
     "latent",
     "latent_provenance",
+    "simulator_driver",
     "measurements",
     "encodings",
     "quantiles",
@@ -36,7 +37,7 @@ _FIELDS = {
     "moments",
     "imputations",
 }
-_SAMPLED_FIELDS = _FIELDS - {"seed", "latent", "latent_provenance"}
+_SAMPLED_FIELDS = _FIELDS - {"seed", "latent", "latent_provenance", "simulator_driver"}
 _RAW_LIMITS = RawDrawLimits(draws=1024, numbers=8192, working_bytes=8 * 1024**2)
 
 

@@ -10,6 +10,7 @@ from r0.modules.generation.lib.missingness_request import (
     ObservationRequest,
     observation_request_from_dict,
 )
+from r0.modules.generation.lib.simulator_observation import SimulatorObservationRequest
 from r0.modules.priors import CausalLimits, TrainingTask, restore_observation_source
 from r0.modules.priors.lib.observation_hyperprior import (
     ObservationHyperprior,
@@ -24,11 +25,12 @@ from r0.modules.priors.lib.observation_sampling_custody import (
     unsampled_observation_record,
 )
 from r0.modules.priors.lib.raw_draw_capture import raw_transactions
+from r0.modules.priors.lib.simulator_driver import SimulatorDriver
 
 
-def sample_observation_request(
+def sample_observation_policy(
     prior: ObservationHyperprior, *, rng: np.random.Generator
-) -> tuple[ObservationRequest, SampledObservationRegime]:
+) -> tuple[ObservationRequest | SimulatorObservationRequest, SampledObservationRegime]:
     """Validate all authored templates, draw once, then validate the realized one.
 
     Invalid combinations reject without retry or committing the caller's RNG.
@@ -38,17 +40,59 @@ def sample_observation_request(
     if type(prior) is not ObservationHyperprior:
         raise ValueError("observation request sampling requires a frozen hyperprior")
     for regime in prior.regimes:
-        observation_request_from_dict(json.loads(regime.template_json))
+        _compile_observation_policy(json.loads(regime.template_json))
     with raw_transactions({"observation": rng}, None) as (streams, _):
         sampled = sample_observation_regime(prior, rng=streams["observation"])
-        request = observation_request_from_dict(json.loads(sampled.realized_json))
+        request = _compile_observation_policy(json.loads(sampled.realized_json))
     return request, sampled
+
+
+def _compile_observation_policy(
+    data: dict[str, Any],
+) -> ObservationRequest | SimulatorObservationRequest:
+    if "simulator_driver" not in data:
+        return observation_request_from_dict(data)
+    fields = dict(data)
+    try:
+        driver = SimulatorDriver(**fields.pop("simulator_driver"))
+    except TypeError as error:
+        raise ValueError("invalid sampled simulator driver") from error
+    return SimulatorObservationRequest(
+        driver, json.dumps(fields, sort_keys=True, separators=(",", ":"))
+    )
+
+
+def sample_observation_request(
+    prior: ObservationHyperprior, *, rng: np.random.Generator
+) -> tuple[ObservationRequest, SampledObservationRegime]:
+    """Compile a frozen request; source-dependent templates require the policy API."""
+    if type(prior) is not ObservationHyperprior:
+        raise ValueError("observation request sampling requires a frozen hyperprior")
+    for regime in prior.regimes:
+        if isinstance(
+            _compile_observation_policy(json.loads(regime.template_json)),
+            SimulatorObservationRequest,
+        ):
+            raise ValueError("source-dependent observation requires sample_observation_policy")
+    request, receipt = sample_observation_policy(prior, rng=rng)
+    assert isinstance(request, ObservationRequest)
+    return request, receipt
+
+
+def observation_policy_from_sample(
+    sampled: SampledObservationRegime,
+) -> ObservationRequest | SimulatorObservationRequest:
+    """Replay the complete receipt and compile its source-independent policy."""
+    sampled = sampled_observation_from_json(sampled.to_json())
+    return _compile_observation_policy(json.loads(sampled.realized_json))
 
 
 def observation_request_from_sample(sampled: SampledObservationRegime) -> ObservationRequest:
     """Replay the draw receipt and compile its exact realized observation request."""
-    sampled = sampled_observation_from_json(sampled.to_json())
-    return observation_request_from_dict(json.loads(sampled.realized_json))
+    policy = observation_policy_from_sample(sampled)
+    if not isinstance(policy, ObservationRequest):
+        raise ValueError("source-dependent observation requires observation_policy_from_sample")
+    return policy
 
 
 @dataclass(frozen=True, slots=True)
@@ -66,11 +110,11 @@ class SampledObservationRequest:
         ):
             raise ValueError("invalid sampled observation request")
         for regime in self.prior.regimes:
-            observation_request_from_dict(json.loads(regime.template_json))
+            _compile_observation_policy(json.loads(regime.template_json))
 
     def apply(self, task: TrainingTask, limits: CausalLimits) -> TrainingTask:
         source = json.loads(task.recipe_json)
-        request, receipt = sample_observation_request(
+        request, receipt = sample_observation_policy(
             self.prior, rng=observation_selection_rng(self.selection_seed, source)
         )
         observed = request.apply(task, limits)
@@ -91,7 +135,7 @@ class SampledObservationRequest:
                 or sampling["selection_seed"] != self.selection_seed
             ):
                 return False
-            request, receipt = sample_observation_request(
+            request, receipt = sample_observation_policy(
                 self.prior, rng=observation_selection_rng(self.selection_seed, record)
             )
             if receipt.to_json() != json.dumps(

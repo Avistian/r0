@@ -13,6 +13,7 @@ from r0.modules.priors.lib.native_inspection import native_steps
 from r0.modules.priors.lib.native_vector_inspection import native_vector_steps
 from r0.modules.priors.lib.network_inspection import standalone_network_steps
 from r0.modules.priors.lib.representatives import encode, record_fingerprint
+from r0.modules.priors.lib.simulator_driver_dispatch import replay_driver_envelope
 from r0.modules.priors.lib.training_task import TrainingTask
 
 
@@ -30,7 +31,18 @@ class SimulatorDriver:
             or type(self.node) is not str
             or not 1 <= len(self.node) <= 256
             or not self.node.startswith(
-                ("root-", "function-", "causal-", "readout-", "network-", "pipeline-")
+                (
+                    "root-",
+                    "function-",
+                    "causal-",
+                    "readout-",
+                    "network-",
+                    "pipeline-",
+                    "gp-binding-",
+                    "gp-population",
+                    "population-state-",
+                    "intervention-",
+                )
             )
             or type(self.channel) is not int
             or not 0 <= self.channel < 8192
@@ -82,6 +94,11 @@ def extract_simulator_driver(
         values: torch.Tensor,
         parameters: dict[str, Any],
     ) -> None:
+        required = key == driver.node or (functional and key.startswith("readout-"))
+        if not required:
+            return
+        if values.ndim == 0 or len(values) != rows:
+            raise ValueError("simulator driver stage does not preserve original source rows")
         matrix = values.reshape(rows, -1)
         if key == driver.node:
             if driver.channel >= matrix.shape[1] or selected:
@@ -94,7 +111,9 @@ def extract_simulator_driver(
                     observed[i, j] = matrix[:, j].detach().clone()
 
     indices = range(rows)
-    if functional:
+    if replay_driver_envelope(task, record, card, indices, capture, limits=limits):
+        pass
+    elif functional:
         functional_steps(record, card, indices, capture, limits=limits)
         inputs = torch.stack([observed[i, j] for i, j in observed_channels], dim=1)
         if not torch.equal(inputs, task.inputs):

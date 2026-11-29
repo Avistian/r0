@@ -131,7 +131,13 @@ from r0.modules.generation.lib.observation_sampling import (
     SampledObservationRequest as SampledObservationRequest,
 )
 from r0.modules.generation.lib.observation_sampling import (
+    observation_policy_from_sample as observation_policy_from_sample,
+)
+from r0.modules.generation.lib.observation_sampling import (
     observation_request_from_sample as observation_request_from_sample,
+)
+from r0.modules.generation.lib.observation_sampling import (
+    sample_observation_policy as sample_observation_policy,
 )
 from r0.modules.generation.lib.observation_sampling import (
     sample_observation_request as sample_observation_request,
