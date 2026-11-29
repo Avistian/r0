@@ -9,7 +9,7 @@ from r0.modules.priors.lib.fitted_tree_decoding import (
     fitted_object,
 )
 from r0.modules.priors.lib.fitted_tree_fitting import FittedTreeRealization
-from r0.modules.priors.lib.fitted_tree_plan import FittedTreePlan
+from r0.modules.priors.lib.forest_sampling_plan import fitted_plan_from_dict
 from r0.modules.priors.lib.generator_snapshot import GeneratorSnapshot
 from r0.modules.priors.lib.raw_draw_records import RawDrawRecord
 
@@ -41,7 +41,7 @@ def decode_node_fit(data: Any) -> FittedNodeFit:
 
 def decode_fitted_realization(data: Any) -> FittedTreeRealization:
     fit = fitted_object(data, FittedTreeRealization)
-    fit["plan"] = FittedTreePlan(**fitted_object(fit.get("plan"), FittedTreePlan))
+    fit["plan"] = fitted_plan_from_dict(fit.get("plan"))
     fit["function"] = decode_fitted_tree(fit["function"])
     for key in ("inputs", "targets"):
         fit[key] = tuple(

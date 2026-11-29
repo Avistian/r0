@@ -29,7 +29,7 @@ def construct_fitted(
         if type(raw) is not dict or set(cast(dict[str, Any], raw)) != {"node", "plan"}:
             raise ValueError("each fitted selection requires its node and plan")
         entry = cast(dict[str, Any], raw)
-        plans.append((entry["node"], priors.FittedTreePlan(**entry["plan"])))
+        plans.append((entry["node"], priors.fitted_plan_from_dict(entry["plan"])))
     streams = [np.random.default_rng(s) for s in np.random.SeedSequence(seed).spawn(4)]
     return priors.sample_fitted_graph(
         skeleton,

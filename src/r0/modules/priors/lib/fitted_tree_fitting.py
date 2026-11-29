@@ -10,6 +10,7 @@ from r0.modules.priors.lib.fitted_fit_validation import validate_fitted_custody
 from r0.modules.priors.lib.fitted_tree_backend import fit_backend
 from r0.modules.priors.lib.fitted_tree_plan import FittedTreePlan
 from r0.modules.priors.lib.fitted_tree_records import FrozenFittedTreeFunction
+from r0.modules.priors.lib.forest_sampling_plan import ForestSamplingPlan
 from r0.modules.priors.lib.generator_snapshot import GeneratorSnapshot, snapshot_generator
 from r0.modules.priors.lib.joint_point_realization import frozen_matrix
 from r0.modules.priors.lib.raw_draw_capture import RawDrawLedger, recorded_draw
@@ -40,7 +41,7 @@ class FittedTreeRealization:
         if (
             self.version != "independent-fitted-tree-realization-v1"
             or self.adaptation != "r0-independent-synthetic-fit-normal-or-uniform-class-targets-v1"
-            or type(self.plan) is not FittedTreePlan
+            or type(self.plan) not in (FittedTreePlan, ForestSamplingPlan)
             or type(self.function) is not FrozenFittedTreeFunction
             or self.input_law not in ("iid-standard-normal", "independent-frozen-ancestor-prefix")
             or matrix_shape(self.inputs) != (self.plan.rows, self.plan.input_width)
@@ -87,7 +88,7 @@ def fit_fitted_tree(
     Callers must not pass episode/query rows. The sampled graph constructor owns
     this boundary. Backend seeds describe sklearn randomness, not captured internal draws.
     """
-    if type(plan) is not FittedTreePlan or type(limits) is not CausalLimits:
+    if type(plan) not in (FittedTreePlan, ForestSamplingPlan) or type(limits) is not CausalLimits:
         raise ValueError("fitting requires its frozen plan and caller limits")
     plan.admit(limits)
     if inputs is not None and (

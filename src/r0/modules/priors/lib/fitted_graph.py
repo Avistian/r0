@@ -7,6 +7,7 @@ import torch
 
 from r0.modules.priors.lib.fitted_tree_fitting import FittedTreeRealization, fit_fitted_tree
 from r0.modules.priors.lib.fitted_tree_plan import FittedTreePlan
+from r0.modules.priors.lib.forest_sampling_plan import ForestSamplingPlan
 from r0.modules.priors.lib.functional_causal import FunctionalCausalRecipe
 from r0.modules.priors.lib.functional_prefix import FunctionalPrefix
 from r0.modules.priors.lib.generator_snapshot import GeneratorSnapshot, snapshot_generator
@@ -128,7 +129,7 @@ def sample_fitted_graph(
             type(index) is not int
             or not 0 < index < len(recipe.nodes)
             or index in selected
-            or type(plan) is not FittedTreePlan
+            or type(plan) not in (FittedTreePlan, ForestSamplingPlan)
         ):
             raise ValueError("invalid or duplicate fitted node plan")
         node = recipe.nodes[index]

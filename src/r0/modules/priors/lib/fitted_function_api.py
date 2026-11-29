@@ -43,6 +43,7 @@ from r0.modules.priors.lib.fitted_tree_records import (
 from r0.modules.priors.lib.fitted_tree_records import (
     FrozenFittedTreeFunction as FrozenFittedTreeFunction,
 )
+from r0.modules.priors.lib.forest_sampling_plan import ForestSamplingPlan, fitted_plan_from_dict
 from r0.modules.priors.lib.frozen_function_composites import (
     FrozenDiscretizationFunction as FrozenDiscretizationFunction,
 )
@@ -235,6 +236,8 @@ from r0.modules.priors.lib.xgboost_vector_export import (
 )
 
 __all__ = [
+    "ForestSamplingPlan",
+    "fitted_plan_from_dict",
     "sampled_tree_extension_from_dict",
     "TreeExtensionRequest",
     "SampledTreeExtension",
