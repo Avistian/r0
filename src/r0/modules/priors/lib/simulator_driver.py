@@ -76,6 +76,8 @@ def extract_simulator_driver(
     functional = version in (
         "functional-causal-v1",
         "functional-causal-v2",
+        "population-fitted-functional-causal-v1",
+        "sampled-population-fitted-functional-causal-v1",
         "sampled-functional-graph-v1",
         "sampled-parent-graph-v1",
         "sampled-topology-graph-v1",
