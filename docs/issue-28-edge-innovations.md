@@ -83,3 +83,30 @@ without failures and resumed with zero new tasks; all arrays, splits, archive
 hashes and selected-row traces replay exactly. Twelve complete functional-only
 construction hashes match pre-extension commit `2506038` across all three scale
 laws and four sharing scopes. Full-suite acceptance remains pending.
+
+## Independent-source campaign admission
+
+Per-task seed receipts alone do not establish fresh mechanisms. Coverage plans
+with `require_fresh=True` now reject an edge-only construction when its scale law
+is constant, its low/high bounds are equal, or every declared feature/target
+readout is on a root node. In the last case, random scales on unused descendant
+edges cannot alter the observed source task. The check applies to authored
+functional and converted graphs, including named categorical captures.
+
+These constructions remain available through ordinary generation, and coverage
+plans can explicitly choose `require_fresh=False` for repeated row episodes.
+No sampling record, equation or archive format changes. A nonconstant uniform or
+log-uniform law on edges into a readout remains eligible for fresh-source plans.
+This necessary check does not prove output identifiability, a diversity threshold,
+or useful model-training coverage; downstream functions can still collapse values.
+
+The regression case generates different input/target rows from two seeds while
+showing that constant-law runtime mechanisms are exactly equal and consume no
+scale draws. Six pre-fix probes reproduced erroneous 100M-plan acceptance.
+The repair checks degenerate laws and unused edges in numerical and categorical
+sources, exact fixed-plan JSON reconstruction, and fresh-law replay. Raw evidence
+is gitignored under `docs/evidence/issue-30-edge-freshness/`.
+Forty-five distinct focused checks passed (43 regression cases, then a 19-case
+freshness rerun including two new feature-only variation probes). Those probes
+keep targets identical under common row randomness while feature mechanisms vary.
+Latest-source full-suite acceptance remains pending.

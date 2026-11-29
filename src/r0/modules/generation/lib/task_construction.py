@@ -3,6 +3,7 @@
 import json
 from typing import Any, cast
 
+from r0.modules import priors as p
 from r0.modules.generation.lib.construction import GraphConstruction
 from r0.modules.priors.lib.construction_identity import VERSION, construction_identity
 
@@ -65,3 +66,36 @@ def resolve_task_construction(
     )
     document = json.dumps(source, sort_keys=True, separators=(",", ":"), allow_nan=False)
     return GraphConstruction(document, receipt["derived_seed"]), receipt
+
+
+def task_construction_is_fresh(construction: GraphConstruction, *, limits: p.CausalLimits) -> bool:
+    """Require a varying edge parameter on a readout path, not just a new seed.
+
+    Other qualified constructors keep their existing contracts. This necessary
+    edge-law check is not a general proof of output diversity or identifiability.
+    """
+    source = task_construction_source(construction)
+    if source["topology"] != "edge-innovations":
+        return True
+    if set(source) != {"topology", "source", "prior"}:
+        raise ValueError("edge construction requires source and prior")
+    try:
+        prior = p.EdgeInnovationPrior(**source["prior"])
+    except TypeError as error:
+        raise ValueError("edge construction requires a valid scale prior") from error
+    recipe = p.recipe_from_dict(source["source"], limits=limits)
+    if isinstance(recipe, p.FunctionalCausalRecipe):
+        nodes = recipe.nodes
+        readouts = {i for i, _ in (*recipe.observed, *recipe.target)}
+    elif isinstance(recipe, p.ConvertedCausalRecipe):
+        nodes = tuple(node.equation for node in recipe.nodes)
+        readouts = {readout.node for readout in (*recipe.observed, recipe.target)}
+    else:
+        raise ValueError("edge construction requires an authored functional or converted source")
+    # Every parent edge into a readout receives this prior. If all readouts are
+    # roots, random scales elsewhere cannot alter the observed source task.
+    return (
+        prior.law != "constant"
+        and prior.low < prior.high
+        and any(nodes[i].parents for i in readouts)
+    )
