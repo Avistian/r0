@@ -86,3 +86,33 @@ def test_missing_shard_remains_pending_not_zero_requested(tmp_path: Path) -> Non
     assert report["coverage"][0]["requested"] == report["coverage"][0]["pending"] == 2
     assert report["agreement"]["eligible_pairs"] == 0
     assert report["joint_cells"] == []
+
+
+def test_shard_created_after_missing_snapshot_stays_pending(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import shutil
+
+    source = tmp_path / "source"
+    source.mkdir()
+    plan = saved(source)
+    target = tmp_path / "target"
+    target.mkdir()
+    shutil.copyfile(source / "coverage-plan.json", target / "coverage-plan.json")
+    root = target / "shards/00000000"
+    original_exists = Path.exists
+    created = False
+
+    def concurrent_create(path: Path) -> bool:
+        nonlocal created
+        if path == root and not created:
+            created = True
+            shutil.copytree(source / "shards", target / "shards")
+            return False
+        return original_exists(path)
+
+    monkeypatch.setattr(Path, "exists", concurrent_create)
+    report = g.inspect_coverage_pilot(plan, target, (0,), max_bytes=1)
+    assert created
+    assert report["tasks"] == 0
+    assert report["coverage"][0]["pending"] == 2
