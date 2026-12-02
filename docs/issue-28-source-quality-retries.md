@@ -49,11 +49,12 @@ it again would fail identically.
   the existing public `RecipeSampling` families. The default 20K row and existing
   function/forest budgets still apply; retained retry evidence has an additional
   aggregate encoded-byte guard.
-- Nested dynamic `GraphConstruction`, observation wrappers and identity-bound
+- Version1 refuses nested dynamic `GraphConstruction`, observation wrappers and identity-bound
   emitted populations are explicitly refused. Generic construction archive
   matching can refit mechanisms; this wrapper does not introduce that behavior.
-  Fresh Kumo/Attic full-mixture construction plus this filter remains an assembly
-  gap. This is not a full reproduction of either paper's prior.
+  [Version2](issue-28-dynamic-source-quality.md) adds bounded fresh converted/native
+  construction and retained ordered observations. Full Kumo/Attic mixture acceptance
+  remains separately qualified. This is not a full reproduction of either paper's prior.
 - Kumo's source-level redraw after arbitrary generator failure is not implemented
   by the abort contract. Structural and signal rejections do redraw; unexpected
   execution errors stop with evidence. This distinction is a remaining source

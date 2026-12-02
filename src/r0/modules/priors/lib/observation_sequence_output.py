@@ -104,6 +104,7 @@ def restore_sequence_buffers(task: TrainingTask) -> TrainingTask:
         schema.append(TrainingFeature(**values))
     source = json.loads(task.recipe_json)
     source.pop("observation", None)
+    source.pop("quality_retry", None)  # Bound separately by the generation request.
     return replace(
         task,
         inputs=truth.raw_inputs.clone(),
