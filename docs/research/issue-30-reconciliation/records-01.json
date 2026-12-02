@@ -210,7 +210,7 @@
     "owners": [
       28
     ],
-    "semantic_review": "REVIEW_REQUIRED",
+    "semantic_review": "SCOPED_EVIDENCE_PROPOSED",
     "source_acceptance": "NOT_VERIFIED",
     "final_acceptance": "PENDING",
     "action": "RECONCILE_EXACT_REQUIREMENT",
@@ -226,7 +226,7 @@
     "owners": [
       28
     ],
-    "semantic_review": "REVIEW_REQUIRED",
+    "semantic_review": "SCOPED_EVIDENCE_PROPOSED",
     "source_acceptance": "NOT_VERIFIED",
     "final_acceptance": "PENDING",
     "action": "RECONCILE_EXACT_REQUIREMENT",
