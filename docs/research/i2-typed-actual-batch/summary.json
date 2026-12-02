@@ -1,0 +1,20 @@
+{
+  "rng_seeds": [
+    8,
+    2,
+    5,
+    6
+  ],
+  "seed": 19,
+  "task_id": 23,
+  "fixture": "tests/priors/test_i2_typed_batch.py:controls/sample",
+  "source_sha256": {
+    "src/r0/modules/priors/lib/i2_typed_batch_decoding.py": "b86fc01c2a596f4af30dc46b2db5ae96055be5c932343fef5095ecd93dfe5a2f",
+    "src/r0/modules/priors/lib/i2_typed_batch_output.py": "9c51a49b3684ebc459251bc36e6061baf026f3c546110386803e93feacc299e9",
+    "src/r0/modules/priors/lib/i2_typed_batch_geometry.py": "063a0c674b4864bae2e5668c15224a88f0c087d0eed612f81f9357720f7e44b6",
+    "src/r0/modules/priors/lib/i2_typed_batch_inspection.py": "03dbe76884739d0459b7dfcb566b72ffb10e7b6aa6fc92249b264ed829ec340a",
+    "src/r0/modules/priors/lib/typed_batch_materialization.py": "e2fbf24572e5f98a099ed7afa3b31aacc772743e475bcebec9118908ead4728d",
+    "tests/priors/test_i2_typed_batch.py": "4535d199414e969c73b76289ee58e771ea5cb86b1d528809197553f6789db138"
+  },
+  "qualification": "Independent category formulas conditional on existing pipeline reconstruction; first-population NumPy calibration statistics. First functions decoded frozen; later root redraw law replayed, converter/descendant fits retained. No full source/checkpoint claim."
+}
