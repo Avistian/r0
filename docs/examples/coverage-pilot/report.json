@@ -1,0 +1,133 @@
+{
+  "version": "coverage-pilot-v1",
+  "plan_id": "0e49c95144201f9992fc15b1fd1acfede19a7ff65ceff1f18244458dd0bed20c",
+  "shards": [
+    0
+  ],
+  "scope": "all committed tasks in selected finite shards; not a population estimate",
+  "tasks": 2,
+  "coverage": [
+    {
+      "plan_id": "0e49c95144201f9992fc15b1fd1acfede19a7ff65ceff1f18244458dd0bed20c",
+      "shard": 0,
+      "stratum": "linear",
+      "requested": 2,
+      "committed": 2,
+      "failed_unresolved": 0,
+      "failed_then_committed": 0,
+      "pending": 0,
+      "admitted_unique": 2,
+      "admission_events": 2,
+      "recorded_failure_events": 0,
+      "failure_events_by_stage_reason": {},
+      "admitted_without_outcome": 0,
+      "verified_archive_bytes": 3938,
+      "incomplete_archives": 0,
+      "status": "COMPLETE",
+      "evidence": "archive integrity and request binding; numerical replay not performed",
+      "mechanism_diversity": "NOT_MEASURED",
+      "accepted_by_source": 0,
+      "exhausted_by_source": 0,
+      "source_acceptance_unassessed": 2,
+      "source_attempts": 0,
+      "source_rejected_attempts": 0,
+      "accepted_target_remaining": 2,
+      "source_acceptance_status": "UNPROVEN",
+      "source_acceptance_basis": "validated retained source decisions; other recipes unassessed; not scientific usefulness or downstream training acceptance"
+    }
+  ],
+  "archives": [
+    {
+      "path": "shards/00000000/groups/0/0/data-0.zip",
+      "tasks": 2
+    }
+  ],
+  "joint_cells": [
+    {
+      "observed": {
+        "context_rows": 8,
+        "declared_classes": 0,
+        "feature_kinds": [],
+        "features": 2,
+        "missing_cells": 0,
+        "query_rows": 8,
+        "rows": 16,
+        "task_type": "regression"
+      },
+      "tags": {
+        "family": "linear"
+      },
+      "tasks": 2
+    }
+  ],
+  "agreement": {
+    "version": "observed-task-agreement-v1",
+    "scope": "supplied tasks only; offline query-label audit, not a population estimate",
+    "tasks": 2,
+    "candidate_pairs": 1,
+    "eligible_pairs": 0,
+    "ineligible_pairs": 1,
+    "ineligible_reasons": {
+      "undeclared-feature-schema": 1,
+      "context-row-alignment": 1,
+      "query-row-alignment": 1,
+      "observed-inputs": 1
+    },
+    "measured_pairs": 0,
+    "regression_measured_pairs": 0,
+    "classification_measured_pairs": 0,
+    "undefined_reasons": {},
+    "pairs": [
+      {
+        "left": 0,
+        "right": 1,
+        "status": "INELIGIBLE",
+        "reasons": [
+          "undeclared-feature-schema",
+          "context-row-alignment",
+          "query-row-alignment",
+          "observed-inputs"
+        ],
+        "correlation": null,
+        "query_rows": null
+      }
+    ],
+    "signatures": [
+      "ec09b9b92e4f91393d305dbc69e49c775aab502a847b6abb1e65562611c5abc7",
+      "cd48c8efb9733048d5b34c94751a9e6ef60cfc067673d41e1c39f149b09d3510"
+    ],
+    "estimated_numeric_working_bytes": 5120,
+    "mechanism_equivalence": "NOT_MEASURED",
+    "downstream_benefit": "NOT_MEASURED"
+  },
+  "near_duplicates": {
+    "version": "observed-near-duplicates-v1",
+    "atol": 1e-08,
+    "rtol": 1e-05,
+    "scope": "supplied ordered tasks only; includes query labels; no population extrapolation",
+    "tasks": 2,
+    "compared_pairs": 1,
+    "compatible_pairs": 0,
+    "near_duplicate_pairs": 0,
+    "exact_duplicate_pairs": 0,
+    "tasks_with_near_neighbor": 0,
+    "pairs": [],
+    "signatures": [
+      "ec09b9b92e4f91393d305dbc69e49c775aab502a847b6abb1e65562611c5abc7",
+      "cd48c8efb9733048d5b34c94751a9e6ef60cfc067673d41e1c39f149b09d3510"
+    ],
+    "estimated_numeric_working_bytes": 3840,
+    "max_tasks": 256,
+    "max_bytes": 67108864,
+    "mechanism_equivalence": "NOT_MEASURED",
+    "clustering": "NOT_PERFORMED: tolerance matching is not transitive"
+  },
+  "disk_bytes": 4566,
+  "expanded_archive_bytes": 5576,
+  "audit_seconds": 0.006459012000050279,
+  "generation_phase_costs": "NOT_MEASURED",
+  "queued": "NOT_MEASURED",
+  "consumed": "NOT_MEASURED",
+  "equal_compute_comparison": "NOT_MEASURED",
+  "downstream_benefit": "NOT_MEASURED"
+}
