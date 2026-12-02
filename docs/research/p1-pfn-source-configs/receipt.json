@@ -1,0 +1,72 @@
+{
+  "runtime_commit": "604b3f3",
+  "training": "NOT_RUN",
+  "qualifications": "Bounded configured examples, not full source-prior fidelity or throughput qualification",
+  "cases": [
+    {
+      "config": "configs/generation/p1-source-readout-cpu.json",
+      "sha256": "5026109f101fdda2d51d7b7bc92636c5f8f96160fb980255c27a77b0dfe3dee9",
+      "archives": [
+        {
+          "name": "groups/0/0/data-0.zip",
+          "sha256": "0cce66d0d986f8ceb340aa798717731f780af84765bb5b8ee8d4652e2e2590b8"
+        }
+      ],
+      "online_equal_ids": [
+        0
+      ],
+      "online_failure": {
+        "task_id": 1,
+        "message": "sampled hidden width exceeds operational cap or is not integer; no retry"
+      },
+      "stream_state": {
+        "request_id": "4e50525a9d656c97e746f1c25c6ddad7f7a58d8e602490d314fae82b4223ae05",
+        "rank": 0,
+        "world_size": 1,
+        "acknowledged": 1,
+        "trained": 0,
+        "accepted_by_source": 0,
+        "exhausted_by_source": 0,
+        "source_acceptance_unassessed": 1,
+        "version": "online-stream-state-v1"
+      },
+      "offline_failures": [
+        {
+          "task_id": 1,
+          "error": "ValueError: sampled hidden width exceeds operational cap or is not integer; no retry",
+          "failure_version": "generation-failure-v2",
+          "stage": "source-generation",
+          "reason": "unclassified",
+          "exception_type": "ValueError"
+        }
+      ]
+    },
+    {
+      "config": "configs/generation/pfn-original-order-cpu.json",
+      "sha256": "04b49cc325dd7ecd4c11752f093b97bd1c2e54f83be83f99edf116395f39ad39",
+      "archives": [
+        {
+          "name": "groups/0/0/data-0.zip",
+          "sha256": "06e6dfd792d11033191105172b8e3bff0c0f59ad9e14148737df7571af2180fa"
+        }
+      ],
+      "online_equal_ids": [
+        0,
+        1
+      ],
+      "online_failure": null,
+      "stream_state": {
+        "request_id": "94adeb9c95746f1d76c8ee3642ae37b046ede234e0748acf67e85f754386e1c3",
+        "rank": 0,
+        "world_size": 1,
+        "acknowledged": 2,
+        "trained": 0,
+        "accepted_by_source": 0,
+        "exhausted_by_source": 0,
+        "source_acceptance_unassessed": 2,
+        "version": "online-stream-state-v1"
+      },
+      "offline_failures": []
+    }
+  ]
+}
