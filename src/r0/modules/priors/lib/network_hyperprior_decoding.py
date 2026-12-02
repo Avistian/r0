@@ -11,7 +11,7 @@ from r0.modules.priors.lib.network_hyperprior_records import (
     SampledHyperpriorNetwork,
 )
 from r0.modules.priors.lib.network_hyperprior_sampling import sample_hyperprior_network
-from r0.modules.priors.lib.network_scalar_priors import NetworkScalarPrior
+from r0.modules.priors.lib.network_scalar_priors import NetworkBetaPrior, NetworkScalarPrior
 from r0.modules.priors.lib.sampled_graph_decoding import construction_matches
 
 
@@ -22,9 +22,16 @@ def hyperprior_request_from_dict(data: Any, *, limits: CausalLimits) -> NetworkH
     for name in ("depth", "width", "weight_scale", "bias_scale"):
         if values[name] is None and name == "bias_scale":
             continue
-        prior = record(values[name], NetworkScalarPrior)
+        if type(values[name]) is not dict:
+            raise ValueError("network scalar prior must be a record")
+        cls = (
+            NetworkBetaPrior
+            if values[name].get("version") == "network-beta-prior-v1"
+            else NetworkScalarPrior
+        )
+        prior = record(values[name], cls)
         prior["choices"] = array(prior["choices"])
-        values[name] = NetworkScalarPrior(**prior)
+        values[name] = cls(**prior)
     return NetworkHyperpriorRequest(**values)
 
 
