@@ -22,12 +22,14 @@ from r0.modules.priors.lib.observation_sequence import (
     ObservationStage,
     QuantileObservationStage,
     QueryShiftObservationStage,
+    SubgroupObservationStage,
     TargetNoiseObservationStage,
     TargetTransformObservationStage,
 )
 from r0.modules.priors.lib.quantile_observation import quantile_specs_from_dict
 from r0.modules.priors.lib.query_shift import query_shift_specs_from_dict
 from r0.modules.priors.lib.representatives import encode
+from r0.modules.priors.lib.subgroup_observation import subgroup_observation_from_dict
 from r0.modules.priors.lib.support_moments import support_moment_specs_from_dict
 from r0.modules.priors.lib.target_noise import target_noise_from_dict
 from r0.modules.priors.lib.target_transform import target_transform_from_dict
@@ -73,6 +75,8 @@ def _decode_sequence(
             stage = MeasurementObservationStage(measurement_stages_from_dict(control.get("specs")))
         elif kind == "confounding":
             stage = ConfoundingObservationStage(latent_confounding_from_dict(control.get("plan")))
+        elif kind == "subgroup":
+            stage = SubgroupObservationStage(subgroup_observation_from_dict(control.get("plan")))
         elif kind == "query-shifts":
             stage = QueryShiftObservationStage(query_shift_specs_from_dict(control.get("specs")))
         elif kind == "encoding":
