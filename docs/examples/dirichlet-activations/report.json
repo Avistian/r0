@@ -1,0 +1,622 @@
+{
+  "version": "dirichlet-activation-witness-v1",
+  "completed": 4,
+  "saved_online": "EXACT",
+  "resume_new_attempts": 0,
+  "trained_tasks": 0,
+  "tasks": [
+    {
+      "task_id": 0,
+      "activation_catalogs": [
+        {
+          "name": "act_type",
+          "weights": {
+            "concentration": 7.0,
+            "draws": [
+              2.409400032165131,
+              0.511511296970847,
+              0.2768716801069492,
+              0.17245329973923026,
+              0.148379661130625,
+              0.5690370800877829
+            ],
+            "version": "dirichlet-catalog-weights-v1"
+          },
+          "choices": [
+            "fixed-0",
+            "fixed-1",
+            "fixed-2",
+            "fixed-3",
+            "relu_power",
+            "signed_power"
+          ],
+          "selections": [
+            {
+              "unit": 0.7623514687892444,
+              "index": 2,
+              "value": "fixed-2"
+            },
+            {
+              "unit": 0.2883619290593662,
+              "index": 0,
+              "value": "fixed-0"
+            }
+          ]
+        },
+        {
+          "name": "acts_torch",
+          "weights": {
+            "concentration": 7.0,
+            "draws": [
+              0.00047108299301388987,
+              0.10753610583525772,
+              0.28234721077212316,
+              0.008314360985343988,
+              0.0005873832627745308,
+              0.1897586687153962,
+              0.019401737612185055,
+              0.11216898534500476,
+              1.0343912821383223,
+              8.304492715301954e-06,
+              0.01887921839167926,
+              0.00041500311843069054,
+              1.3117110680222109e-06,
+              0.23583201908658377,
+              0.01593288008014841,
+              1.350488303101364,
+              0.06225624685479877,
+              7.676852354148197e-06,
+              0.027221374475673688,
+              0.00040176891984946693,
+              0.009561498582118057,
+              0.01038646249255724,
+              0.01063389634261821,
+              0.055788922807058466,
+              0.18905174457431909,
+              0.6012881089656481,
+              1.0903775031050105
+            ],
+            "version": "dirichlet-catalog-weights-v1"
+          },
+          "choices": [
+            "tanh",
+            "leaky_relu",
+            "elu",
+            "identity",
+            "selu",
+            "silu",
+            "relu",
+            "softplus",
+            "relu6",
+            "hardtanh",
+            "sign_positive",
+            "heaviside_positive",
+            "gaussian_bump",
+            "exp",
+            "interval_abs_le_1",
+            "sin",
+            "square",
+            "abs",
+            "log_clip_abs",
+            "rank",
+            "sigmoid",
+            "round",
+            "modulo",
+            "softmax",
+            "tied_max",
+            "argsort",
+            "log_sigmoid"
+          ],
+          "selections": [
+            {
+              "unit": 0.05984729541409828,
+              "index": 2,
+              "value": "elu"
+            },
+            {
+              "unit": 0.5071959094258115,
+              "index": 15,
+              "value": "sin"
+            }
+          ]
+        }
+      ],
+      "function_versions": [
+        "frozen-mlp-function-v1",
+        "frozen-mlp-function-v1",
+        "frozen-mlp-function-v1"
+      ],
+      "functions_sha256": "4bbb3a9ad55ee771c3e6033857e72f6eb78e8a5c008e02edae5c8a358469038b"
+    },
+    {
+      "task_id": 1,
+      "activation_catalogs": [
+        {
+          "name": "act_type",
+          "weights": {
+            "concentration": 7.0,
+            "draws": [
+              1.1399777492536922,
+              1.2735143741656003,
+              0.04690106405394004,
+              0.40962915464600635,
+              0.3368276195021753,
+              4.302353380217645
+            ],
+            "version": "dirichlet-catalog-weights-v1"
+          },
+          "choices": [
+            "fixed-0",
+            "fixed-1",
+            "fixed-2",
+            "fixed-3",
+            "relu_power",
+            "signed_power"
+          ],
+          "selections": [
+            {
+              "unit": 0.04255805135838853,
+              "index": 0,
+              "value": "fixed-0"
+            },
+            {
+              "unit": 0.3324045054263123,
+              "index": 3,
+              "value": "fixed-3"
+            },
+            {
+              "unit": 0.40037432656363514,
+              "index": 4,
+              "value": "relu_power"
+            },
+            {
+              "unit": 0.359174167484144,
+              "index": 3,
+              "value": "fixed-3"
+            },
+            {
+              "unit": 0.8450135966697443,
+              "index": 5,
+              "value": "signed_power"
+            },
+            {
+              "unit": 0.9962005727791797,
+              "index": 5,
+              "value": "signed_power"
+            },
+            {
+              "unit": 0.6965732526911699,
+              "index": 5,
+              "value": "signed_power"
+            },
+            {
+              "unit": 0.7989008478929117,
+              "index": 5,
+              "value": "signed_power"
+            }
+          ]
+        },
+        {
+          "name": "acts_torch",
+          "weights": {
+            "concentration": 7.0,
+            "draws": [
+              0.0049145997986810965,
+              0.0056915522929400966,
+              0.008280317355710607,
+              0.027009014179457093,
+              0.6853527771480875,
+              0.9254578624631141,
+              0.013935997374353807,
+              0.1697577866038223,
+              0.00016872194952985878,
+              0.019796909555296626,
+              0.37368065518332794,
+              0.0004934522700557218,
+              0.39875222057332776,
+              1.1076317364522276e-06,
+              0.2572490800002371,
+              0.08011400779523388,
+              0.00179272575475657,
+              0.07348480176363376,
+              0.0007475589287806287,
+              0.0005293387719586118,
+              0.12924453477316894,
+              8.786083577168966e-05,
+              0.8635661147113105,
+              0.0811349016188873,
+              0.00010342616141355376,
+              0.03678325866265761,
+              0.6884057829476056
+            ],
+            "version": "dirichlet-catalog-weights-v1"
+          },
+          "choices": [
+            "tanh",
+            "leaky_relu",
+            "elu",
+            "identity",
+            "selu",
+            "silu",
+            "relu",
+            "softplus",
+            "relu6",
+            "hardtanh",
+            "sign_positive",
+            "heaviside_positive",
+            "gaussian_bump",
+            "exp",
+            "interval_abs_le_1",
+            "sin",
+            "square",
+            "abs",
+            "log_clip_abs",
+            "rank",
+            "sigmoid",
+            "round",
+            "modulo",
+            "softmax",
+            "tied_max",
+            "argsort",
+            "log_sigmoid"
+          ],
+          "selections": [
+            {
+              "unit": 0.3162460181458664,
+              "index": 5,
+              "value": "silu"
+            },
+            {
+              "unit": 0.592818900172707,
+              "index": 14,
+              "value": "interval_abs_le_1"
+            },
+            {
+              "unit": 0.7079699367341581,
+              "index": 22,
+              "value": "modulo"
+            }
+          ]
+        }
+      ],
+      "function_versions": [
+        "frozen-mlp-function-v1",
+        "frozen-mlp-function-v1",
+        "frozen-mlp-function-v1"
+      ],
+      "functions_sha256": "d4b68db5e9963b43b888efbae12d64becb7d299b573bd0dde37021ba66151d50"
+    },
+    {
+      "task_id": 2,
+      "activation_catalogs": [
+        {
+          "name": "act_type",
+          "weights": {
+            "concentration": 7.0,
+            "draws": [
+              0.806431734024305,
+              0.43302454970817916,
+              0.4660876715374585,
+              1.3699690075764446,
+              0.0638187339894783,
+              1.4955199858182846
+            ],
+            "version": "dirichlet-catalog-weights-v1"
+          },
+          "choices": [
+            "fixed-0",
+            "fixed-1",
+            "fixed-2",
+            "fixed-3",
+            "relu_power",
+            "signed_power"
+          ],
+          "selections": [
+            {
+              "unit": 0.8897115888735331,
+              "index": 5,
+              "value": "signed_power"
+            },
+            {
+              "unit": 0.48246323258440915,
+              "index": 3,
+              "value": "fixed-3"
+            },
+            {
+              "unit": 0.7131598366030859,
+              "index": 5,
+              "value": "signed_power"
+            },
+            {
+              "unit": 0.5166060061165285,
+              "index": 3,
+              "value": "fixed-3"
+            },
+            {
+              "unit": 0.10390000982901537,
+              "index": 0,
+              "value": "fixed-0"
+            },
+            {
+              "unit": 0.09592208411210801,
+              "index": 0,
+              "value": "fixed-0"
+            },
+            {
+              "unit": 0.727399787792804,
+              "index": 5,
+              "value": "signed_power"
+            },
+            {
+              "unit": 0.795922002204214,
+              "index": 5,
+              "value": "signed_power"
+            },
+            {
+              "unit": 0.8631009970640039,
+              "index": 5,
+              "value": "signed_power"
+            },
+            {
+              "unit": 0.9771283450326118,
+              "index": 5,
+              "value": "signed_power"
+            }
+          ]
+        },
+        {
+          "name": "acts_torch",
+          "weights": {
+            "concentration": 7.0,
+            "draws": [
+              1.7936796646483273e-06,
+              0.97147619833052,
+              0.004946604361028246,
+              0.35019686552893425,
+              0.29680677728194915,
+              0.0027041867952757805,
+              0.5525638631286774,
+              3.675793086791249e-06,
+              5.17948306618074e-05,
+              8.743075257262274e-05,
+              0.0011484389091344076,
+              0.12257948848057251,
+              0.15058026200289212,
+              0.09915516068802725,
+              0.20796631232718304,
+              1.873830485480629e-06,
+              0.11236218812417706,
+              0.09856972912123221,
+              0.6003553439730595,
+              0.02203204663534436,
+              0.19822616869894166,
+              0.3221690335109252,
+              0.5957136082141731,
+              0.013911725878677656,
+              4.597165130705519e-09,
+              0.014518473638151178,
+              0.0029700058748847688
+            ],
+            "version": "dirichlet-catalog-weights-v1"
+          },
+          "choices": [
+            "tanh",
+            "leaky_relu",
+            "elu",
+            "identity",
+            "selu",
+            "silu",
+            "relu",
+            "softplus",
+            "relu6",
+            "hardtanh",
+            "sign_positive",
+            "heaviside_positive",
+            "gaussian_bump",
+            "exp",
+            "interval_abs_le_1",
+            "sin",
+            "square",
+            "abs",
+            "log_clip_abs",
+            "rank",
+            "sigmoid",
+            "round",
+            "modulo",
+            "softmax",
+            "tied_max",
+            "argsort",
+            "log_sigmoid"
+          ],
+          "selections": [
+            {
+              "unit": 0.5667569546502709,
+              "index": 14,
+              "value": "interval_abs_le_1"
+            },
+            {
+              "unit": 0.3869907666412763,
+              "index": 6,
+              "value": "relu"
+            },
+            {
+              "unit": 0.5460189061931572,
+              "index": 14,
+              "value": "interval_abs_le_1"
+            },
+            {
+              "unit": 0.5949632886846605,
+              "index": 16,
+              "value": "square"
+            }
+          ]
+        }
+      ],
+      "function_versions": [
+        "frozen-mlp-function-v1",
+        "frozen-mlp-function-v1",
+        "frozen-mlp-function-v1"
+      ],
+      "functions_sha256": "3e8b45d2a95125203c338078492986b24bedf73e85d5ed0a7212a839129c6095"
+    },
+    {
+      "task_id": 3,
+      "activation_catalogs": [
+        {
+          "name": "act_type",
+          "weights": {
+            "concentration": 7.0,
+            "draws": [
+              0.4213038217355247,
+              3.896095895578684,
+              2.374219050206679,
+              0.5013268908307269,
+              3.8083524018711055,
+              0.5453518848910924
+            ],
+            "version": "dirichlet-catalog-weights-v1"
+          },
+          "choices": [
+            "fixed-0",
+            "fixed-1",
+            "fixed-2",
+            "fixed-3",
+            "relu_power",
+            "signed_power"
+          ],
+          "selections": [
+            {
+              "unit": 0.8450490518339681,
+              "index": 4,
+              "value": "relu_power"
+            },
+            {
+              "unit": 0.2891085374107414,
+              "index": 1,
+              "value": "fixed-1"
+            },
+            {
+              "unit": 0.07793783012142619,
+              "index": 1,
+              "value": "fixed-1"
+            },
+            {
+              "unit": 0.09833683729186848,
+              "index": 1,
+              "value": "fixed-1"
+            },
+            {
+              "unit": 0.37414700502025866,
+              "index": 2,
+              "value": "fixed-2"
+            },
+            {
+              "unit": 0.9965751061985085,
+              "index": 5,
+              "value": "signed_power"
+            },
+            {
+              "unit": 0.7742458281702339,
+              "index": 4,
+              "value": "relu_power"
+            }
+          ]
+        },
+        {
+          "name": "acts_torch",
+          "weights": {
+            "concentration": 7.0,
+            "draws": [
+              9.22011413334278e-05,
+              0.1586938951044624,
+              0.4596281929089884,
+              0.003411636339089506,
+              0.40042473470545387,
+              0.00019957867454938616,
+              1.952659937312408,
+              0.0688203692306716,
+              0.001579934054727805,
+              0.39744378377734735,
+              0.6622112674288971,
+              0.19938714334588084,
+              0.0459578558326771,
+              0.2939477231588777,
+              0.12695016021995784,
+              0.0008040382692511446,
+              3.900161358152494e-05,
+              4.513248708497881e-06,
+              0.009940643846823975,
+              0.0017860262223691784,
+              0.013106576750567239,
+              0.5739439789772973,
+              0.21645355493969634,
+              0.34142258003129144,
+              0.01448533451914445,
+              1.866990294975556,
+              0.011032504439440071
+            ],
+            "version": "dirichlet-catalog-weights-v1"
+          },
+          "choices": [
+            "tanh",
+            "leaky_relu",
+            "elu",
+            "identity",
+            "selu",
+            "silu",
+            "relu",
+            "softplus",
+            "relu6",
+            "hardtanh",
+            "sign_positive",
+            "heaviside_positive",
+            "gaussian_bump",
+            "exp",
+            "interval_abs_le_1",
+            "sin",
+            "square",
+            "abs",
+            "log_clip_abs",
+            "rank",
+            "sigmoid",
+            "round",
+            "modulo",
+            "softmax",
+            "tied_max",
+            "argsort",
+            "log_sigmoid"
+          ],
+          "selections": [
+            {
+              "unit": 0.7194261506221479,
+              "index": 23,
+              "value": "softmax"
+            },
+            {
+              "unit": 0.6315770199889164,
+              "index": 21,
+              "value": "round"
+            },
+            {
+              "unit": 0.44513239342732713,
+              "index": 10,
+              "value": "sign_positive"
+            },
+            {
+              "unit": 0.45535796227822234,
+              "index": 10,
+              "value": "sign_positive"
+            }
+          ]
+        }
+      ],
+      "function_versions": [
+        "frozen-mlp-function-v1",
+        "frozen-mlp-function-v1",
+        "frozen-mlp-function-v1"
+      ],
+      "functions_sha256": "094227d7d768dd4050edef324dbea61372768f3ff1b71397f9b7d0f8242f63b6"
+    }
+  ],
+  "scope": "Actual fresh graph/MLP choices; independent exact-CDF reconstruction. Source concentrations and activation catalog coupling remain qualified."
+}

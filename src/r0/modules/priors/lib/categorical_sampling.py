@@ -44,7 +44,9 @@ class CategoricalSampler:
         self._preferences: list[CategoricalPreference] = []
         self._draws: list[CategoricalDraw] = []
         self._keys: dict[tuple[str, str], int] = {}
-        self._parameters = 2 if self._catalog_policy is not None else 0
+        self._parameters = (
+            self._catalog_policy.parameter_count if self._catalog_policy is not None else 0
+        )
         self._draw_count = 0
         self._value_count = 0
 
