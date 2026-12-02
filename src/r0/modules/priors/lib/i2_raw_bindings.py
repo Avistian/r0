@@ -11,13 +11,14 @@ from r0.modules.priors.lib.joint_matrix_realization import materialize_joint_mat
 from r0.modules.priors.lib.joint_rff_realization import materialize_joint_rff
 from r0.modules.priors.lib.joint_weight_plans import materialize_joint_weights
 from r0.modules.priors.lib.materialized_joint_graph import MaterializedJointGraph
+from r0.modules.priors.lib.materialized_parent_graph import MaterializedParentGraph
 from r0.modules.priors.lib.raw_draw_capture import RawDrawLedger
 
 
 class FrozenRawBindings:
     """Every graph draw must serve a retained construction or a parent population."""
 
-    def __init__(self, graph: MaterializedJointGraph):
+    def __init__(self, graph: MaterializedJointGraph | MaterializedParentGraph):
         self.graph = graph
         self.covered: set[int] = set()
         self.primitives: dict[int, tuple[str, Any, Any]] = {}
@@ -64,7 +65,36 @@ class FrozenRawBindings:
         plan = realization.plan
         owner = plan.operation
         version = realization.version
-        if version == "joint-root-realization-v1":
+        if version == "parent-function-realization-v1":
+            for member in (
+                *((realization.joint,) if realization.joint else ()),
+                *realization.children,
+                *((realization.reducer,) if realization.reducer else ()),
+            ):
+                self._visit(member)
+            if plan.aggregation == "weighted":
+                matches = [
+                    (i, r)
+                    for i, r in enumerate(self.graph.raw)
+                    if r.owner == owner and r.role == "r0-softmax-gaussian-logits-v1"
+                ]
+                if len(matches) != 1:
+                    raise ValueError("parent weights lack raw logits")
+                index, draw = matches[0]
+                logits = np.asarray(draw.values, dtype=np.float64)
+                weights = np.exp(logits - logits.max())
+                weights = weights / weights.sum()
+                if (
+                    draw.stream != "raw"
+                    or draw.distribution != "normal"
+                    or draw.parameters != ()
+                    or draw.shape
+                    != (len(realization.children) + int(realization.joint is not None),)
+                    or not np.array_equal(weights, np.asarray(realization.function.weights))
+                ):
+                    raise ValueError("parent frozen weights differ from raw logits")
+                self.covered.add(index)
+        elif version == "joint-root-realization-v1":
             base = realization.calibration.base
             if plan.family == "covariance":
                 self._field(owner, "root-covariance-factor", base.gaussian_factor, "raw", "normal")

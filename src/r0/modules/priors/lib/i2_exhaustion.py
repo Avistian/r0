@@ -1,15 +1,21 @@
 """Typed failed-candidate evidence, never a fabricated training task."""
 
-from r0.modules.priors.lib.i2_geometry import SampledI2Geometry, SampledI2PipelineGeometry
+from r0.modules.priors.lib.i2_geometry import (
+    SampledI2Geometry,
+    SampledI2ParentGeometry,
+    SampledI2PipelineGeometry,
+)
 
 
 class I2ProposalExhaustedError(ValueError):
     """Retain the validated proposal envelope for bounded failure persistence."""
 
     def __init__(self, recipe: SampledI2Geometry, *, seed: int, task_id: int) -> None:
-        if type(recipe) not in (SampledI2Geometry, SampledI2PipelineGeometry) or any(
-            type(value) is not int or not 0 <= value < 2**63 for value in (seed, task_id)
-        ):
+        if type(recipe) not in (
+            SampledI2Geometry,
+            SampledI2PipelineGeometry,
+            SampledI2ParentGeometry,
+        ) or any(type(value) is not int or not 0 <= value < 2**63 for value in (seed, task_id)):
             raise ValueError("I2 exhaustion requires an exact envelope and task identity")
         recipe.validate_custody()
         if not recipe.exhausted or recipe.graph is not None:
