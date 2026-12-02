@@ -138,23 +138,6 @@
     "independent_final_acceptance": "PENDING",
     "remaining_kind": "source_assembly_and_qualification"
   },
-  "Seaf57a112181": {
-    "public_interfaces": [
-      "TabICLRetryRequest",
-      "TabICLFilterOptions"
-    ],
-    "documentation": [
-      "docs/research/issue-28-tabicl-retries.md"
-    ],
-    "verified_scope": "Named source retry/filter policy retains attempts and exhaustion; valid weak tasks remain available outside opt-in policy.",
-    "remaining": "Source OP/A1/K1 filter metrics and thresholds are not replaced by the I1 policy; root owns generic usefulness protocol.",
-    "evidence": [],
-    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
-    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
-    "next_owner": "issue30",
-    "independent_final_acceptance": "PENDING",
-    "remaining_kind": "source_assembly_and_qualification"
-  },
   "S872925172e83": {
     "public_interfaces": [],
     "verified_scope": "Accepted temporal/sequence generator boundary assigned to issue39; IID graph/feature convolution does not establish row/time dynamics.",
@@ -165,46 +148,6 @@
     "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
     "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
     "remaining_kind": "outside_current_scope",
-    "independent_final_acceptance": "PENDING"
-  },
-  "Sf9102d0d6492": {
-    "public_interfaces": [
-      "InterventionPolicyRequest",
-      "sample_intervention_policy"
-    ],
-    "verified_scope": "Existing configurable component; exact source-option semantics and complete assembly need final reconciliation, not inferred from family availability.",
-    "remaining": "Hard/select/count source profile exists; soft parameter groups are explicit r0 laws, not full hyperparameter-prior resampling; reweighting/environment boundaries owned by root.",
-    "documentation": [
-      "docs/issue-28-option-progress.md",
-      "docs/issue-28-sampled-convolution-policies.md",
-      "docs/issue-28-sampled-intervention-policies.md"
-    ],
-    "evidence": [
-      "https://github.com/Avistian/r0/blob/18705837f3e88a09e99d8e93ae9d986f2f26790c/docs/research/issue-28-semantic-status/options-03.csv"
-    ],
-    "next_owner": "issue28",
-    "implementation_reference": "main:4a5083c plus explicitly named proposed PRs",
-    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
-    "remaining_kind": "source_assembly_and_qualification",
-    "independent_final_acceptance": "PENDING"
-  },
-  "S896e69b23d8a": {
-    "public_interfaces": [
-      "InterventionPolicyRequest",
-      "sample_intervention_policy"
-    ],
-    "verified_scope": "Existing configurable component; exact source-option semantics and complete assembly need final reconciliation, not inferred from family availability.",
-    "remaining": "Hard/select/count source profile exists; soft parameter groups are explicit r0 laws, not full hyperparameter-prior resampling; reweighting/environment boundaries owned by root.",
-    "documentation": [
-      "docs/issue-28-sampled-intervention-policies.md"
-    ],
-    "evidence": [
-      "https://github.com/Avistian/r0/blob/18705837f3e88a09e99d8e93ae9d986f2f26790c/docs/research/issue-28-semantic-status/options-03.csv"
-    ],
-    "next_owner": "issue28",
-    "implementation_reference": "main:4a5083c plus explicitly named proposed PRs",
-    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
-    "remaining_kind": "source_assembly_and_qualification",
     "independent_final_acceptance": "PENDING"
   },
   "S45dab440d5d8": {
@@ -224,22 +167,6 @@
     "remaining_kind": "source_assembly_and_qualification",
     "independent_final_acceptance": "PENDING"
   },
-  "S0226c0c7e54f": {
-    "public_interfaces": [
-      "EnvironmentAssemblyRecipe"
-    ],
-    "verified_scope": "Finite declared environment quotas compose intervention and reweighted members; six real tasks across three target types retain literal quotas, member identities, replay and online delivery.",
-    "remaining": "The full random source policy (single versus multi environment, environment counts and five-operator selection) is not established by this finite authored assembly.",
-    "documentation": [],
-    "evidence": [
-      "https://github.com/Avistian/r0/blob/bc331d0cbd1881fb2b3a8fa696af9362e837a7a0/docs/issue-30-environment-assembly.md"
-    ],
-    "next_owner": "root",
-    "implementation_reference": "proposed PR216:bc331d0cbd1881fb2b3a8fa696af9362e837a7a0",
-    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
-    "remaining_kind": "source_assembly_and_qualification",
-    "independent_final_acceptance": "PENDING"
-  },
   "Saf2e3430f85a": {
     "public_interfaces": [
       "CausalActivation",
@@ -255,6 +182,66 @@
     "implementation_reference": "main4a5083c implementation; proposed PR173 finite arithmetic witness",
     "source_fidelity": "Named equation at the retained finite inputs and authored parameters, not a sampled source law.",
     "remaining_kind": "source_assembly_and_qualification",
+    "independent_final_acceptance": "PENDING"
+  },
+  "Sbc5e00a1e344": {
+    "public_interfaces": [
+      "EnvironmentMixtureRecipe"
+    ],
+    "verified_scope": "Finite multi-environment support/query assembly retains members, quotas and replay (PR216). EnvironmentMixtureRecipe additionally implements disclosed P(single)=0.5, otherwise uniform D in2..4, and uniform selection among five operators;24 tasks and three focused checks retain sampled choices.",
+    "remaining": "Caller must supply explicit hard/soft recipes and weighting plans. Undisclosed intervention hyperprior redraw and original RNG trajectory remain unverified; this is not a full TAFFY source-prior reconstruction.",
+    "documentation": [
+      "https://github.com/Avistian/r0/blob/1dfb930/docs/issue-30-environment-count-mixture.md"
+    ],
+    "evidence": [],
+    "next_owner": "root",
+    "implementation_reference": "proposed PR229:1dfb930",
+    "source_fidelity": "qualified finite component/adaptation; no complete source-paper equivalence",
+    "remaining_kind": "source_assembly_and_qualification",
+    "independent_final_acceptance": "PENDING"
+  },
+  "Saaaca175510b": {
+    "public_interfaces": [
+      "InterventionPolicyRequest",
+      "sample_intervention_policy",
+      "generate_policy_pair",
+      "SampledInterventionPolicy"
+    ],
+    "verified_scope": "Existing taffy-selection-r0-laws-v1 retains shared scalar graph/order/readout, uniformly selects non-label observed or hidden nodes without replacement at ceil(.05*(m-1)), draws one hard value per environment from retained source-population extrema, and uses fresh keyed exogenous populations. Existing five-engine independent keyed-root/permutation/uniform oracle checks exact bounds, values and RNG continuation; a22-node case checks count2 and label exclusion. PR171 adds independent hard-state-cut/fresh-population Gaussian SCM arithmetic;213/216/229 retain finite multi-environment composition.",
+    "remaining": "These are finite scalar-functional source-selection/hard/population components, not every native/converter/fitted graph law. Source-reference bounds and independent calibration are distinct lifecycles; independent calibration is an r0 adaptation. Full same-family hyperprior resampling is separately missing at TA.intervention.07 until root delivery. Full undisclosed joint priors and downstream results remain unclaimed.",
+    "documentation": [
+      "https://github.com/Avistian/r0/blob/4a5083c/docs/issue-28-sampled-intervention-policies.md"
+    ],
+    "evidence": [
+      "tests/priors/test_intervention_policy.py::test_keyed_reference_oracle_five_engines_and_source_bounds",
+      "tests/priors/test_intervention_policy.py::test_large_source_count_and_matched_vector_pipeline",
+      "tests/priors/test_intervention_policy.py::test_source_policy_retains_hard_population_and_exact_archive",
+      "PR171 independent nonzero-noise semantic claims; existing checks inspected, not newly executed"
+    ],
+    "next_owner": "root",
+    "implementation_reference": "main:4a5083c policy; scoped later PR171/213/216/229 evidence",
+    "source_fidelity": "qualified finite component/adaptation; no complete source-paper equivalence",
+    "remaining_kind": "source_assembly_and_qualification",
+    "independent_final_acceptance": "PENDING"
+  },
+  "S884c23827709": {
+    "public_interfaces": [
+      "SourceQualityPolicy",
+      "QualityRetryRequest"
+    ],
+    "verified_scope": "Explicit authored A1 OOB signal-quality contract bound to fixed-source bounded saved/online retries; private source thresholds remain unknown. PR251 core4, PR253 lifecycle7 and PR250 decoder4 tests; six retained Kumo/A1/OP controls verify exact saved/online/resume and zero training. PR261 3fb8945f341cb1b0cc3059ca342546199b09dbd3 adds fresh sampled-converted/frozen and non-fitted native linear/quadratic/GP-RFF construction, with ordered observation before quality decisions; six exact-prefix checks and retained delivery receipt. PR262 dc51c45a33f52404cb8ec2873a99ca3df1388e75 closes retained post-observation physical projection in admitted v3 paths: same previously refused32x2 candidate delivers32x1 saved/online/resume, with masks/schema/original truth preserved and exposed probabilities cleared; seven prefix tests. PR269 59363bde71f53217ae0bb5b8349ac29dbda3963d extends fresh native quality to all eight existing lin/quad/GP-RFF/disc/tree/EM/MLP/product families and native-parent child/joint/reducer frozen functions. Eight exact-prefix checks plus a two-parent82-raw-draw32x2 accepted saved/online/resume fixture preserve zero pretraining acknowledgements.",
+    "remaining": "Native-vector fresh construction is a separate lifecycle; nested categorical-quality outer failure binding remains explicitly unsupported. Arbitrary backend failures abort with retained prefixes rather than inventing a redraw law. Source-specific reliability defaults and full private joint priors remain qualified; no statistical downstream benefit is established.",
+    "documentation": [
+      "https://github.com/Avistian/r0/blob/cc3d138ffce665da4d392c43680694a45c676137/docs/issue-28-source-quality-retries.md",
+      "https://github.com/Avistian/r0/blob/3fb8945f341cb1b0cc3059ca342546199b09dbd3/docs/issue-28-dynamic-source-quality.md",
+      "https://github.com/Avistian/r0/blob/dc51c45a33f52404cb8ec2873a99ca3df1388e75/docs/issue-28-quality-column-projection.md",
+      "https://github.com/Avistian/r0/blob/59363bde71f53217ae0bb5b8349ac29dbda3963d/docs/issue-28-frozen-native-quality.md"
+    ],
+    "evidence": [],
+    "next_owner": "issue28",
+    "implementation_reference": "proposed PR253:cc3d138ffce665da4d392c43680694a45c676137",
+    "source_fidelity": "qualified finite component/adaptation; no complete source-paper equivalence",
+    "remaining_kind": "supported_family_boundary_and_source_qualification",
     "independent_final_acceptance": "PENDING"
   }
 }

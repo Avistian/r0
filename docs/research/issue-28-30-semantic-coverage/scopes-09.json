@@ -259,23 +259,5 @@
     "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
     "remaining_kind": "source_assembly_and_qualification",
     "independent_final_acceptance": "PENDING"
-  },
-  "S86389212cfc4": {
-    "public_interfaces": [
-      "FixedParentTopology",
-      "ParentCompositionPrior"
-    ],
-    "verified_scope": "A caller can author chain-plus-skip DAGs and apply Mitra2 residual parent composition; a named sampled chain-backbone/skip law was not found in the baseline topology union.",
-    "remaining": "Implement and verify a named chain-plus-skip topology sampler with explicit source/adapted skip probability and retained raw topology decisions; standalone residual networks are not this graph prior.",
-    "documentation": [
-      "docs/research/0028-parent-composition.md",
-      "docs/issue-28-typed-parent-topology.md"
-    ],
-    "evidence": [],
-    "next_owner": "issue28",
-    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
-    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
-    "remaining_kind": "implementation",
-    "independent_final_acceptance": "PENDING"
   }
 }

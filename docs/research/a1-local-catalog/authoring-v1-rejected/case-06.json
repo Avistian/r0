@@ -1,0 +1,8 @@
+{
+  "id": 6,
+  "kind": "binary",
+  "construction_seed": 6100024,
+  "episode_seed": 6200006,
+  "status": "FAIL",
+  "error": "ValueError('categorical choice contract changed for a cached name')"
+}

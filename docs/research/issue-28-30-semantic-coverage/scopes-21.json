@@ -1,0 +1,22 @@
+{
+  "Sdc4df8aa5497": {
+    "public_interfaces": [
+      "JointNumericalConverterPrior",
+      "sample_joint_converter",
+      "fit_joint_converter"
+    ],
+    "verified_scope": "The explicit disallow_target_warping policy returns identity for exact target group y without consuming RNG or selecting a converter, retains a target-warp-disabled event and leaves feature converter catalogs intact. Existing targeted test checks identity, unchanged RNG, exact group matching and serialized plans.",
+    "remaining": "This is existing finite component evidence, inspected rather than newly executed. Exact full source-profile joint law and every converter/parent/population composition remain unclaimed; omitting posthoc transforms is not a named complete A1 generator.",
+    "documentation": [
+      "https://github.com/Avistian/r0/blob/4a5083c/docs/issue-28-root-input-converters.md"
+    ],
+    "evidence": [
+      "tests/priors/test_joint_converter_plans.py::test_joint_target_identity_preserves_shared_converter_catalog_and_rng"
+    ],
+    "next_owner": "issue30",
+    "implementation_reference": "main:4a5083c",
+    "source_fidelity": "qualified finite component/adaptation; no complete source-paper equivalence",
+    "remaining_kind": "source_assembly_and_qualification",
+    "independent_final_acceptance": "PENDING"
+  }
+}

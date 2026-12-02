@@ -49,7 +49,7 @@
       "sample_tabicl_population_tree_graph"
     ],
     "verified_scope": "Scoped existing component arithmetic, replay and admission evidence described by the linked option audits; historical author checks, not a new independent full-prior verdict.",
-    "remaining": "Complete source assembly, selected joint sampling law and all meaningful compositions are not implied by component verification.",
+    "remaining": "Component evidence does not establish the source joint sampling law; source-specific parameter distributions and complete named-paper profile equivalence remain unverified.",
     "documentation": [
       "docs/issue-28-tabicl-mask-profiles.md",
       "docs/issue-28-tabicl-option-audit.md"
@@ -78,23 +78,6 @@
       "configs/generation/tabicl-source-mix-cpu.json",
       "https://github.com/Avistian/r0/pull/165"
     ],
-    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
-    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
-    "next_owner": "issue30",
-    "independent_final_acceptance": "PENDING",
-    "remaining_kind": "source_assembly_and_qualification"
-  },
-  "S02f50c6a24c5": {
-    "public_interfaces": [
-      "CurriculumPlan",
-      "CurriculumPhase"
-    ],
-    "documentation": [
-      "docs/issue-30-curricula.md"
-    ],
-    "verified_scope": "Explicit phase-specific row controls and global task ranges are implemented.",
-    "remaining": "Retain the exact source three-stage lengths/row laws as a named source fixture; a generic phase list is not that fixture.",
-    "evidence": [],
     "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
     "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
     "next_owner": "issue30",
@@ -187,23 +170,6 @@
     "remaining_kind": "source_assembly_and_qualification",
     "independent_final_acceptance": "PENDING"
   },
-  "Sd95c768c40e2": {
-    "public_interfaces": [
-      "categorical_source_request",
-      "task_agreement_report"
-    ],
-    "documentation": [
-      "docs/issue-30-categorical-sources.md"
-    ],
-    "verified_scope": "Generic categorical mixtures and proposed agreement reports support declared cross-family experiments.",
-    "remaining": "Whole source component profiles and distinctiveness/benefit claims need separate fixed-budget evidence, not generic family availability.",
-    "evidence": [],
-    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
-    "implementation_reference": "main categorical selection; proposed PR161 agreement report",
-    "next_owner": "issue30",
-    "independent_final_acceptance": "PENDING",
-    "remaining_kind": "source_assembly_and_qualification"
-  },
   "S7c9ec6813a54": {
     "public_interfaces": [
       "MitraRecipe",
@@ -245,7 +211,7 @@
   "Sf62e6bf3eb2f": {
     "public_interfaces": [],
     "verified_scope": "Single/multiple-parent DAG nodes and forward recursive graph assembly are supported. Authored topology distributions are not the undisclosed LimiX LCS mixing law.",
-    "remaining": "Source-specific assembly, unspecified distributions and independent whole-requirement acceptance remain unverified; inspect the retained component scope.",
+    "remaining": "The LimiX LCS topology/parent-count/recursive-assembly mixing law is undisclosed. Existing single/multiple-parent DAG and forward recursive components are executable; a fixed authored graph is not independent proof of a sampled source topology law.",
     "documentation": [],
     "evidence": [
       "src/r0/modules/priors/lib/functional_causal_node.py",
@@ -253,9 +219,45 @@
       "src/r0/modules/priors/lib/sampled_parent_graph.py"
     ],
     "next_owner": "issue29",
-    "implementation_reference": "main4a5083c components; sibling author draft, proposed PR208/212 where explicitly stated",
+    "implementation_reference": "Published PR231:4e10539 author component inspection; later component PRs override only their explicit scopes",
     "source_fidelity": "UNKNOWN_UNDISCLOSED_DETAILS",
+    "remaining_kind": "source_underspecified_or_source_profile_qualification",
+    "independent_final_acceptance": "PENDING",
+    "finite_profile_boundary": "Component equations/tests and separately named finite fixtures constrain supported behavior; no complete named LimiX source-prior distribution is established."
+  },
+  "S2c52cf6577b5": {
+    "public_interfaces": [
+      "TabICL source-shape large-row versions",
+      "actual-population XGBoost plan"
+    ],
+    "verified_scope": "Exact three-phase manifest retains 51,200,000/1,024,000/25,600 task allocations and fixed/log-uniform/uniform row laws. PR245 adds explicit opt-in 60K carrier/source-shape and actual-population XGBoost versions; actual 60,000-by-2 MLP and tree tasks passed saved/online/archive/resume checks under explicit 3/4 GiB budgets, without subsampling.",
+    "remaining": "Historical PR239 six-ID receipt remains two successes and four cap failures. PR245 closes bounded large-row carrier/backend limits, not every sampled architecture under fixed memory, the 52,249,600-task campaign, training optimizer schedule or full source-mixture equivalence. Legacy 20K/1024 caps remain unchanged.",
+    "documentation": [
+      "https://github.com/Avistian/r0/blob/774ec33c226693bddfcfb39b54bc834fddc11937/docs/issue-28-tabicl-large-rows.md"
+    ],
+    "evidence": [],
+    "next_owner": "issue28",
+    "implementation_reference": "proposed PR245:774ec33c226693bddfcfb39b54bc834fddc11937",
+    "source_fidelity": "qualified finite component/adaptation; no complete source-paper equivalence",
     "remaining_kind": "source_assembly_and_qualification",
+    "independent_final_acceptance": "PENDING"
+  },
+  "Sc817ab6384e3": {
+    "public_interfaces": [
+      "categorical_source_request",
+      "select_categorical_request",
+      "OnlineDatasetStream"
+    ],
+    "verified_scope": "Named M1 six-role50:10:10:10:10:10 categorical mixture binds explicit finite SCM/DT/ET/GB/RF/DSRF profiles. Independent integer tickets match every inspected selection prefix; first addressed ID per role yields six actual saved/online/frozen-replay/resume witnesses. The complete request is retained; stratified branch coverage is not measured mixture frequencies.",
+    "remaining": "Component profiles remain finite caller-authored choices, not full source-prior reconstruction. Scientific diversity/distinctiveness uses separately pretrained-model cross-prior G and real-data P; these matrices, sample efficiency and downstream benefit remain NOT_MEASURED. Raw-task agreement is not a substitute.",
+    "documentation": [
+      "https://github.com/Avistian/r0/blob/d986faf5e3997e53a86e3743c2c2665aa22780ea/docs/issue-30-m1-mixture-evidence.md"
+    ],
+    "evidence": [],
+    "next_owner": "issue30",
+    "implementation_reference": "proposed PR267:d986faf5e3997e53a86e3743c2c2665aa22780ea",
+    "source_fidelity": "qualified finite component/adaptation; no complete source-paper equivalence",
+    "remaining_kind": "source_component_profile_and_downstream_scientific_work",
     "independent_final_acceptance": "PENDING"
   }
 }

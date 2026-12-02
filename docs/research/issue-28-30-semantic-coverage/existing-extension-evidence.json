@@ -1,0 +1,188 @@
+{
+  "inspection": "Existing code/tests and retained numeric walkthroughs inspected; no new runtime campaign performed for this reconciliation. Test-file hashes are navigation/integrity, not themselves numerical proof.",
+  "groups": [
+    {
+      "ids": [
+        "R0.extension.01"
+      ],
+      "scope": "Forward Bernoulli construction retains disconnected components and literal p=0/p=1 endpoints; existing public graph tests validate sampled topology and archived provenance.",
+      "files": [
+        {
+          "path": "tests/priors/test_causal_graph.py",
+          "sha256": "dbe8a622bb6b9a6c275a51837216fdbf6f6164b87ef0b04e2d26dcf246cb6197"
+        }
+      ]
+    },
+    {
+      "ids": [
+        "R0.extension.02"
+      ],
+      "scope": "Degree-based preferential attachment is independently checked against dynamic candidate weights and degree updates; this is explicitly separate from growing redirection. The current chain PR also replayed these existing tests.",
+      "files": [
+        {
+          "path": "tests/priors/test_structural_topologies.py",
+          "sha256": "5551a230ac413db414768696e732dfed9f1cdf5b89c262585193ea27e6aea4f4"
+        }
+      ]
+    },
+    {
+      "ids": [
+        "R0.extension.03",
+        "R0.extension.04",
+        "R0.extension.05",
+        "R0.extension.06",
+        "R0.extension.07"
+      ],
+      "scope": "Dense/skip/residual/irregular/gated standalone paths have existing sampled construction/archive checks. A literal NumPy fixture independently evaluates masked branches, softmax expert gates and projected skip addition; this qualifies the frozen computation and retained sampled paths, not all architecture priors.",
+      "files": [
+        {
+          "path": "tests/priors/test_structural_networks.py",
+          "sha256": "711bd147f494fe13b58b86f82d9cdc8f202da47090485278b63faf5368b7d0c3"
+        }
+      ]
+    },
+    {
+      "ids": [
+        "R0.extension.08"
+      ],
+      "scope": "The authored forward cause-to-effect path is checked against the literal three-node equations A=1,B=2A+0.5,C=-A+3B-1=5.5, including observed source channels and emitted targets.",
+      "files": [
+        {
+          "path": "tests/priors/test_causal_generation.py",
+          "sha256": "817eec479ad394ca82c2087d5ebeb7fe8f17f4d0f58c2ee5a47c195b21e638b8"
+        }
+      ]
+    },
+    {
+      "ids": [
+        "R0.extension.12"
+      ],
+      "scope": "Partial vector/channel observation preserves actual selected channel values and independent one-hot descendant equations; typed sibling readouts and forbidden direct target exposure have literal tests.",
+      "files": [
+        {
+          "path": "tests/priors/test_native_vectors.py",
+          "sha256": "3a58b5908383b8bd9cf74b35c5928db8fa3a8cfdfd47f307de9038f255ef7fb9"
+        },
+        {
+          "path": "tests/priors/test_network_observations.py",
+          "sha256": "3e5ae48f31dc59e215b2a2eb3d493fab8f114065dea1b2bca2881cf5a5f23d07"
+        }
+      ]
+    },
+    {
+      "ids": [
+        "R0.extension.13"
+      ],
+      "scope": "Dimension-changing linear edges have an independent basis-row oracle exposing output-by-input matrix orientation; graph integration preserves explicit node widths rather than requiring scalar edges.",
+      "files": [
+        {
+          "path": "tests/priors/test_joint_function_realization.py",
+          "sha256": "abb0b4e0efa8b91a3c58d488019f6e17a7a76be574369aed8047f37dfba8c235"
+        }
+      ]
+    },
+    {
+      "ids": [
+        "R0.extension.14",
+        "R0.extension.15"
+      ],
+      "scope": "Named categorical global/meta/local preference modes retain shared law ownership or refreshed local draws with strict changed-contract refusal. Existing categorical preference tests check shared polynomial law custody and independent local outcomes; scope is ownership/realization, not source mixture tuning.",
+      "files": [
+        {
+          "path": "tests/priors/test_categorical_preferences.py",
+          "sha256": "9c971f2cf6fa6f4222a1eddd287b1f60756c16d89702f4a1819099bfa3905dce"
+        },
+        {
+          "path": "tests/priors/test_parameter_preferences.py",
+          "sha256": "170d688b37b4e02ffc44ac51ba15e79f70fdabcf68cbbadfdd7f05b28b86d7cc"
+        }
+      ]
+    },
+    {
+      "ids": [
+        "R0.extension.16"
+      ],
+      "scope": "Independent fixed calibration is checked against a worked two-point standardization equation and reused unchanged when task rows/context sizes change; task-row refitting is not substituted.",
+      "files": [
+        {
+          "path": "tests/priors/test_calibrated_activations.py",
+          "sha256": "2547353ed7170b177fa87e86e0c4673ce739d823bde7e0210a5f77e8e424cd2e"
+        }
+      ]
+    },
+    {
+      "ids": [
+        "R0.extension.17",
+        "R0.extension.18",
+        "R0.extension.19"
+      ],
+      "scope": "Explicit heavy-tailed Student/Zipf, symmetric Gaussian-mixture and bounded uniform/ball root components retain their distinct laws. Existing source-root tests use five-engine direct NumPy channel equations; causal root tests check actual affine-input moments, bounded draws and prefix replay. Symmetric mixtures are not general multivariate source mixtures.",
+      "files": [
+        {
+          "path": "tests/priors/test_source_root_laws.py",
+          "sha256": "427e306ef181161cfd5e249355525637ad4afb8fbc83cdce271e7c3b6e29db73"
+        },
+        {
+          "path": "tests/priors/test_causal_root_input.py",
+          "sha256": "036003b5d990c12476e5088d2b4a3362fd12db63496c949ac7faa4e21a85914c"
+        },
+        {
+          "path": "tests/priors/test_causal_exogenous.py",
+          "sha256": "cfc7a4584d67341421faa2eab35c84847fe411ac20eef9089b0b2ba43a093659"
+        }
+      ]
+    },
+    {
+      "ids": [
+        "R0.extension.20"
+      ],
+      "scope": "Signal-dependent noise is checked using actual affine inputs and preserved exogenous draws, with explicit zero-response and unproven-moment refusal controls; root/pipeline transforms are not confused with additive innovation.",
+      "files": [
+        {
+          "path": "tests/priors/test_causal_exogenous.py",
+          "sha256": "cfc7a4584d67341421faa2eab35c84847fe411ac20eef9089b0b2ba43a093659"
+        },
+        {
+          "path": "tests/priors/test_causal_root_input.py",
+          "sha256": "036003b5d990c12476e5088d2b4a3362fd12db63496c949ac7faa4e21a85914c"
+        }
+      ]
+    },
+    {
+      "ids": [
+        "R0.extension.21"
+      ],
+      "scope": "Matched-noise intervention component has retained independent three-node Gaussian SCM algebra and conditional moments in171, plus original pair/archive tests. Soft source hyperprior-redraw distributions are separately qualified.",
+      "files": [
+        {
+          "path": "tests/priors/test_causal_interventions.py",
+          "sha256": "f1b43c03087a47762b30899324edccef27e5008e55ebe329e99fee123d4be6ee"
+        }
+      ]
+    },
+    {
+      "ids": [
+        "R0.extension.22"
+      ],
+      "scope": "Partial channel clamps preserve joint siblings and encoded descendants; full-clamp bypass, source-stage custody and independent native-category numeric witnesses qualify channel intervention behavior.",
+      "files": [
+        {
+          "path": "tests/priors/test_native_vector_interventions.py",
+          "sha256": "d2cf876339e0a81c7f251453c3d79855b2cf3505d853e2610c1a773fa32b7c22"
+        }
+      ]
+    },
+    {
+      "ids": [
+        "R0.extension.11"
+      ],
+      "scope": "Literal mixed node/channel input and target equations with saved replay.",
+      "files": [
+        {
+          "path": "tests/priors/test_causal_generation.py",
+          "sha256": "817eec479ad394ca82c2087d5ebeb7fe8f17f4d0f58c2ee5a47c195b21e638b8"
+        }
+      ]
+    }
+  ]
+}

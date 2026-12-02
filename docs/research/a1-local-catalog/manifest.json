@@ -1,0 +1,84 @@
+{
+  "version": "a1-local-lin-quad-witness-r0-v1",
+  "catalog": "lin,quad",
+  "mode": "local",
+  "matrix_law": "gaussian",
+  "rows": 32,
+  "context_rows": 16,
+  "cases": [
+    {
+      "id": 0,
+      "kind": "regression",
+      "construction_seed": 6100000,
+      "episode_seed": 6200000
+    },
+    {
+      "id": 1,
+      "kind": "regression",
+      "construction_seed": 6100004,
+      "episode_seed": 6200001
+    },
+    {
+      "id": 2,
+      "kind": "regression",
+      "construction_seed": 6100008,
+      "episode_seed": 6200002
+    },
+    {
+      "id": 3,
+      "kind": "regression",
+      "construction_seed": 6100012,
+      "episode_seed": 6200003
+    },
+    {
+      "id": 4,
+      "kind": "binary",
+      "construction_seed": 6100016,
+      "episode_seed": 6200004
+    },
+    {
+      "id": 5,
+      "kind": "binary",
+      "construction_seed": 6100020,
+      "episode_seed": 6200005
+    },
+    {
+      "id": 6,
+      "kind": "binary",
+      "construction_seed": 6100024,
+      "episode_seed": 6200006
+    },
+    {
+      "id": 7,
+      "kind": "binary",
+      "construction_seed": 6100028,
+      "episode_seed": 6200007
+    },
+    {
+      "id": 8,
+      "kind": "multiclass",
+      "construction_seed": 6100032,
+      "episode_seed": 6200008
+    },
+    {
+      "id": 9,
+      "kind": "multiclass",
+      "construction_seed": 6100036,
+      "episode_seed": 6200009
+    },
+    {
+      "id": 10,
+      "kind": "multiclass",
+      "construction_seed": 6100040,
+      "episode_seed": 6200010
+    },
+    {
+      "id": 11,
+      "kind": "multiclass",
+      "construction_seed": 6100044,
+      "episode_seed": 6200011
+    }
+  ],
+  "source_catalog_equivalence": "UNKNOWN_UNDISCLOSED",
+  "training": "NOT_RUN"
+}

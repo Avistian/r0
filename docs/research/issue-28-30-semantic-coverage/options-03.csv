@@ -18,7 +18,7 @@ I1.code.12,Variance-preserving block-mask scaling,I1A _activations.py; I1T _tree
 I1.code.13,Noncausal default recipe,I1A _activations.py; I1T _tree_scm.py; I1M _mlp_scm.py; I1C _prior_config.py,REQUIRED_28,is_causal=False in pinned config; paper SCM and causal source branch retained.,implemented_verified,S8c5d535f4178
 I1.code.14,NaN-to-zero source tree inputs,I1A _activations.py; I1T _tree_scm.py; I1M _mlp_scm.py; I1C _prior_config.py,REQUIRED_28,Explicit source behavior; training-ready r0 rejects invalid inputs.,implemented_verified,S8c5d535f4178
 I1.boundary.01,70/30 MLP/tree table mixture,I1 4.1/4.2/D.1; I1C _prior_config.py,INTERFACE_30,,implemented_verified,See3eaad4958d
-I1.boundary.02,Three-stage row-count curriculum,I1 4.1/4.2/D.1; I1C _prior_config.py,INTERFACE_30,,implemented_unverified,S02f50c6a24c5
+I1.boundary.02,Three-stage row-count curriculum,I1 4.1/4.2/D.1; I1C _prior_config.py,INTERFACE_30,,implemented_verified,S2c52cf6577b5
 I1.boundary.03,Value-threshold class adapter,I1 4.1/4.2/D.1; I1C _prior_config.py,INTERFACE_30,,implemented_verified,S8856681ea7f8
 I1.boundary.04,Rank class adapter,I1 4.1/4.2/D.1; I1C _prior_config.py,INTERFACE_30,,implemented_verified,S8856681ea7f8
 M1.tree.01,Fitted DT classifier,M1 A.2.2/Algorithms2-5,REQUIRED_28,,implemented_verified,Sd6d16d1876a5

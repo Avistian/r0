@@ -8,11 +8,11 @@ M1.root.01,Gaussian continuous fitting inputs,M1 A.2.1,REQUIRED_28,,implemented_
 M1.root.02,Geometric-cardinality multinomial fitting inputs,M1 A.2.1,REQUIRED_28,,implemented_verified,S00a148391897
 M1.root.03,Multinomial fitting labels,M1 A.2.1,REQUIRED_28,,implemented_verified,S00a148391897
 M1.root.04,Gaussian fitting targets,M1 A.2.1,REQUIRED_28,,implemented_verified,S00a148391897
-M1.boundary.01,Diversity/distinctiveness table mixtures,M1 3.2/A.2,INTERFACE_29_30,,implemented_unverified,Sd95c768c40e2
+M1.boundary.01,Diversity/distinctiveness table mixtures,M1 3.2/A.2,INTERFACE_29_30,,implemented_verified,Sc817ab6384e3
 M1.boundary.02,Standalone fitted-tree portfolio,M1 3.2/A.2,INTERFACE_29_30,,implemented_verified,S7c9ec6813a54
 M1.boundary.03,Standalone direct forest portfolio,M1 3.2/A.2,INTERFACE_29_30,,implemented_verified,S4ec4724b6c6d
-L1.graph.01,Single-parent local causal structure,L1 4.1,REQUIRED_28,,implemented_unverified,Sf62e6bf3eb2f
-L1.graph.02,Multi-parent local causal structure,L1 4.1,REQUIRED_28,,implemented_unverified,Sf62e6bf3eb2f
+L1.graph.01,Single-parent local causal structure,L1 4.1,REQUIRED_28,,implemented_verified,Sc9e54398d6ee
+L1.graph.02,Multi-parent local causal structure,L1 4.1,REQUIRED_28,,implemented_verified,Sc9e54398d6ee
 L1.graph.03,Recursive assembly joining new child to existing parents,L1 4.1,REQUIRED_28,,implemented_unverified,Sf62e6bf3eb2f
 L1.graph.04,Independently sampled root laws,L1 4.1,REQUIRED_28,,implemented_unverified,S31e7381544eb
 L1.graph.05,Edge-specific neural architecture,L1 4.1,REQUIRED_28,,implemented_unverified,Sf91ef921e43a
@@ -20,18 +20,18 @@ L1.graph.06,Xavier initialization,L1 4.1,REQUIRED_28,,implemented_unverified,Sf9
 L1.graph.07,He initialization,L1 4.1,REQUIRED_28,,implemented_unverified,Sf91ef921e43a
 L1.graph.08,Direct classification-tree edge,L1 4.1,REQUIRED_28,,implemented_verified,S005550bd1e12
 L1.graph.09,Direct regression-tree edge,L1 4.1,REQUIRED_28,,implemented_verified,S005550bd1e12
-L1.graph.10,Simple-mean aggregation,L1 4.1,REQUIRED_28,,implemented_unverified,S595cf58f915c
-L1.graph.11,Weighted-mean aggregation,L1 4.1,REQUIRED_28,,implemented_unverified,S595cf58f915c
+L1.graph.10,Simple-mean aggregation,L1 4.1,REQUIRED_28,,implemented_verified,Sc9e54398d6ee
+L1.graph.11,Weighted-mean aggregation,L1 4.1,REQUIRED_28,,implemented_verified,Sc9e54398d6ee
 L1.graph.12,MLP aggregation,L1 4.1,REQUIRED_28,,implemented_unverified,S595cf58f915c
-L1.graph.13,Feature-distribution-scaled edge noise,L1 4.1,REQUIRED_28,,missing,S42864ee1c9db
+L1.graph.13,Feature-distribution-scaled edge noise,L1 4.1,REQUIRED_28,,implemented_verified,S385d73427106
 L1.temporal.01,Sample-axis convolution,L1 4.1,INTERFACE_39,,outside_scope,S17a75b4f9d94
 L1.boundary.01,Graph-aware variable selection,L1 4.2/4.3,INTERFACE_30,,implemented_verified,S343f22fccf3b
 L1.boundary.02,Solvability-aware variable selection,L1 4.2/4.3,INTERFACE_30,,implemented_verified,S343f22fccf3b
 L1.boundary.03,Random selection baseline,L1 4.2/4.3,INTERFACE_30,,implemented_verified,S343f22fccf3b
 L1.boundary.04,High/moderate/low-solvability categorical mixture,L1 4.2/4.3,INTERFACE_30,,implemented_verified,Se4bcb8a512c3
 L1.boundary.05,Classification discretization,L1 4.2/4.3,INTERFACE_30,,implemented_unverified,Sb69c4fb24f16
-L1.boundary.06,Continuous-target order-preserving remapping,L1 4.2/4.3,INTERFACE_30,,missing,S3640e81e034a
-L1.boundary.07,Reject discrete targets for regression,L1 4.2/4.3,INTERFACE_30,,missing,S3640e81e034a
+L1.boundary.06,Continuous-target order-preserving remapping,L1 4.2/4.3,INTERFACE_30,,implemented_verified,S08e762fdd888
+L1.boundary.07,Reject discrete targets for regression,L1 4.2/4.3,INTERFACE_30,,implemented_verified,S08e762fdd888
 F1.tree.01,Gaussian-input Gaussian-target fitted DT regressor,F1 4.1/Table1/5.5/A.9,REQUIRED_28,,implemented_verified,S4a7238e77b57
 F1.tree.02,Fresh post-fit input evaluation,F1 4.1/Table1/5.5/A.9,REQUIRED_28,,implemented_verified,S4a7238e77b57
 F1.tree.03,Base-size complexity control,F1 4.1/Table1/5.5/A.9,REQUIRED_28,,implemented_verified,S4a7238e77b57

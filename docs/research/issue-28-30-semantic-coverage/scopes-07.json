@@ -40,24 +40,6 @@
     "independent_final_acceptance": "PENDING",
     "remaining_kind": "source_assembly_and_qualification"
   },
-  "S4ebde721ba07": {
-    "public_interfaces": [
-      "QuantileColumnSpec",
-      "ColumnEncoding"
-    ],
-    "documentation": [
-      "docs/issue-30-quantile-maps.md",
-      "docs/issue-30-column-encodings.md"
-    ],
-    "verified_scope": "Context-fitted uniform/normal/rank-like numerical maps and explicit ordinal encodings exist.",
-    "remaining": "Exact high-cardinality or source empirical-rank discretization law and source fitting scope need binding; interpolation conventions are explicit r0 choices.",
-    "evidence": [],
-    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
-    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
-    "next_owner": "issue30",
-    "independent_final_acceptance": "PENDING",
-    "remaining_kind": "source_assembly_and_qualification"
-  },
   "Sdf5917bd56e7": {
     "public_interfaces": [
       "MissingnessPlan",
@@ -283,5 +265,24 @@
     "next_owner": "issue30",
     "independent_final_acceptance": "PENDING",
     "remaining_kind": "source_assembly_and_qualification"
+  },
+  "S60daf59a5f06": {
+    "public_interfaces": [
+      "QuantileColumnSpec",
+      "SupportMomentSpec",
+      "ColumnEncoding",
+      "ObservationSequence"
+    ],
+    "verified_scope": "Three named support-only compositions now retain six actual outputs: skewed feature to empirical normal map, standardized/clipped feature to equal-width ordinal cuts, and empirical-uniform feature map to quantile ordinal cuts. Independent NumPy/NormalDist output errors are<=4.44e-16 for normal and zero for ordinal; query-only changes preserve fitted support statistics, with exact saved/online/replay/resume.",
+    "remaining": "These are explicit r0 adaptations, not recovered source transform probabilities, skew-correction selection or bin-count laws. Uniform bins are equal width in the chosen standardized/clipped coordinate; neither mode guarantees equal finite category occupancy, and absent levels remain declared.",
+    "documentation": [
+      "https://github.com/Avistian/r0/blob/3abf65f/docs/issue-30-op-support-maps.md"
+    ],
+    "evidence": [],
+    "next_owner": "issue30",
+    "implementation_reference": "proposed PR240:3abf65f",
+    "source_fidelity": "qualified finite component/adaptation; no complete source-paper equivalence",
+    "remaining_kind": "source_assembly_and_qualification",
+    "independent_final_acceptance": "PENDING"
   }
 }

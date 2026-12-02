@@ -13,7 +13,7 @@ OP.selection.05,Louvain community variable selection,OP 2.1,INTERFACE_30,,implem
 OP.observation.01,Support-only standardization,OP 2.2/2.3/2.4,INTERFACE_30,,implemented_verified,Se780c4590d48
 OP.observation.02,Support-derived clipping,OP 2.2/2.3/2.4,INTERFACE_30,,implemented_verified,Se780c4590d48
 OP.observation.03,Power transformation,OP 2.2/2.3/2.4,INTERFACE_30,,implemented_verified,Sc13784946a7b
-OP.observation.04,Skew correction,OP 2.2/2.3/2.4,INTERFACE_30,,implemented_unverified,S24e11bf6de50
+OP.observation.04,Skew correction,OP 2.2/2.3/2.4,INTERFACE_30,,implemented_verified,S60daf59a5f06
 OP.observation.05,Log-type shift,OP 2.2/2.3/2.4,INTERFACE_30,,implemented_verified,Sc13784946a7b
 OP.observation.06,Rank Gaussianization,OP 2.2/2.3/2.4,INTERFACE_30,,implemented_verified,Sf0a0a6cf5b8f
 OP.observation.07,Polynomial feature augmentation,OP 2.2/2.3/2.4,INTERFACE_30,,implemented_verified,S4e2b40af943f
@@ -26,8 +26,8 @@ OP.observation.13,Beta bounded values,OP 2.2/2.3/2.4,INTERFACE_30,,implemented_v
 OP.observation.14,Sigmoid bounded values,OP 2.2/2.3/2.4,INTERFACE_30,,implemented_verified,Sa870d6f90930
 OP.observation.15,Poisson counts,OP 2.2/2.3/2.4,INTERFACE_30,,implemented_verified,S4c41ffd1e70a
 OP.observation.16,Negative-binomial counts,OP 2.2/2.3/2.4,INTERFACE_30,,implemented_verified,S4c41ffd1e70a
-OP.observation.17,Uniform ordinal bins,OP 2.2/2.3/2.4,INTERFACE_30,,implemented_unverified,S4ebde721ba07
-OP.observation.18,Quantile ordinal bins,OP 2.2/2.3/2.4,INTERFACE_30,,implemented_unverified,S4ebde721ba07
+OP.observation.17,Uniform ordinal bins,OP 2.2/2.3/2.4,INTERFACE_30,,implemented_verified,S60daf59a5f06
+OP.observation.18,Quantile ordinal bins,OP 2.2/2.3/2.4,INTERFACE_30,,implemented_verified,S60daf59a5f06
 OP.observation.19,Kumaraswamy morphing,OP 2.2/2.3/2.4,INTERFACE_30,,implemented_verified,Sa870d6f90930
 OP.observation.20,Heteroscedastic observation noise,OP 2.2/2.3/2.4,INTERFACE_30,,implemented_verified,Sa0abc8a9526e
 OP.observation.21,Sparse gross outliers,OP 2.2/2.3/2.4,INTERFACE_30,,implemented_verified,Sa0abc8a9526e

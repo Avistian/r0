@@ -1,0 +1,8 @@
+{
+  "id": 2,
+  "kind": "regression",
+  "construction_seed": 6100008,
+  "episode_seed": 6200002,
+  "status": "FAIL",
+  "error": "ValueError('categorical choice contract changed for a cached name')"
+}

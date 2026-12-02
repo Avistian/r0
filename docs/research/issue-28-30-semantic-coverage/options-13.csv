@@ -1,26 +1,26 @@
 id,option,source,disposition,notes,status,scope_group
-R0.extension.04,Skip-connected standalone network,Accepted specification decisions4-19,REQUIRED_28,,implemented_unverified,S9ad71efd1a5d
-R0.extension.05,Residual standalone network,Accepted specification decisions4-19,REQUIRED_28,,implemented_unverified,S9ad71efd1a5d
-R0.extension.06,Irregular feedforward network,Accepted specification decisions4-19,REQUIRED_28,,implemented_unverified,S9ad71efd1a5d
-R0.extension.07,Gated-mixture standalone network,Accepted specification decisions4-19,REQUIRED_28,,implemented_unverified,S9ad71efd1a5d
-R0.extension.08,Cause-to-effect readout,Accepted specification decisions4-19,REQUIRED_28,,implemented_unverified,S9ad71efd1a5d
-R0.extension.09,Effect-to-cause readout,Accepted specification decisions4-19,REQUIRED_28,,implemented_unverified,S9ad71efd1a5d
-R0.extension.10,Common-hidden-cause readout,Accepted specification decisions4-19,REQUIRED_28,,implemented_unverified,S9ad71efd1a5d
-R0.extension.11,Mixed observed-subset readout,Accepted specification decisions4-19,REQUIRED_28,,implemented_unverified,S9ad71efd1a5d
-R0.extension.12,Vector-node partial channel observation,Accepted specification decisions4-19,REQUIRED_28,,implemented_unverified,S9ad71efd1a5d
-R0.extension.13,Dimension-changing edges,Accepted specification decisions4-19,REQUIRED_28,,implemented_unverified,S9ad71efd1a5d
-R0.extension.14,Shared per-task family preferences,Accepted specification decisions4-19,REQUIRED_28,,implemented_unverified,S9ad71efd1a5d
-R0.extension.15,Independent node family preferences,Accepted specification decisions4-19,REQUIRED_28,,implemented_unverified,S9ad71efd1a5d
-R0.extension.16,Fixed independent calibration,Accepted specification decisions4-19,REQUIRED_28,,implemented_unverified,S9ad71efd1a5d
-R0.extension.17,Heavy-tailed roots,Accepted specification decisions4-19,REQUIRED_28,,implemented_unverified,Sdfb190af8ec1
-R0.extension.18,Multimodal roots,Accepted specification decisions4-19,REQUIRED_28,,implemented_unverified,S9ad71efd1a5d
-R0.extension.19,Bounded roots,Accepted specification decisions4-19,REQUIRED_28,,implemented_unverified,S9ad71efd1a5d
-R0.extension.20,Signal-dependent structural noise,Accepted specification decisions4-19,REQUIRED_28,,implemented_unverified,S855ee35cc299
-R0.extension.21,Matched-noise interventions,Accepted specification decisions4-19,REQUIRED_28,,implemented_unverified,S58e977875707
-R0.extension.22,Channel interventions,Accepted specification decisions4-19,REQUIRED_28,,implemented_unverified,S9ad71efd1a5d
-R0.extension.23,Mechanism edits,Accepted specification decisions4-19,REQUIRED_28,,implemented_unverified,S806c5f306bbd
-R0.extension.24,Acyclic graph edits,Accepted specification decisions4-19,REQUIRED_28,,implemented_unverified,S806c5f306bbd
-R0.extension.25,Readout edits,Accepted specification decisions4-19,REQUIRED_28,,implemented_unverified,S806c5f306bbd
+R0.extension.04,Skip-connected standalone network,Accepted specification decisions4-19,REQUIRED_28,,implemented_verified,Sc87a12ec904c
+R0.extension.05,Residual standalone network,Accepted specification decisions4-19,REQUIRED_28,,implemented_verified,Sc87a12ec904c
+R0.extension.06,Irregular feedforward network,Accepted specification decisions4-19,REQUIRED_28,,implemented_verified,Sc87a12ec904c
+R0.extension.07,Gated-mixture standalone network,Accepted specification decisions4-19,REQUIRED_28,,implemented_verified,Sc87a12ec904c
+R0.extension.08,Cause-to-effect readout,Accepted specification decisions4-19,REQUIRED_28,,implemented_verified,S033f3433a93e
+R0.extension.09,Effect-to-cause readout,Accepted specification decisions4-19,REQUIRED_28,,implemented_verified,S8f7ff170b6cc
+R0.extension.10,Common-hidden-cause readout,Accepted specification decisions4-19,REQUIRED_28,,implemented_verified,S8f7ff170b6cc
+R0.extension.11,Mixed observed-subset readout,Accepted specification decisions4-19,REQUIRED_28,,implemented_verified,Seb9077408874
+R0.extension.12,Vector-node partial channel observation,Accepted specification decisions4-19,REQUIRED_28,,implemented_verified,S0c84afcb2de3
+R0.extension.13,Dimension-changing edges,Accepted specification decisions4-19,REQUIRED_28,,implemented_verified,Sb845fa416580
+R0.extension.14,Shared per-task family preferences,Accepted specification decisions4-19,REQUIRED_28,,implemented_verified,Scfa01acacb39
+R0.extension.15,Independent node family preferences,Accepted specification decisions4-19,REQUIRED_28,,implemented_verified,Scfa01acacb39
+R0.extension.16,Fixed independent calibration,Accepted specification decisions4-19,REQUIRED_28,,implemented_verified,S702226724b5b
+R0.extension.17,Heavy-tailed roots,Accepted specification decisions4-19,REQUIRED_28,,implemented_verified,S725ab6bd64f9
+R0.extension.18,Multimodal roots,Accepted specification decisions4-19,REQUIRED_28,,implemented_verified,S725ab6bd64f9
+R0.extension.19,Bounded roots,Accepted specification decisions4-19,REQUIRED_28,,implemented_verified,S725ab6bd64f9
+R0.extension.20,Signal-dependent structural noise,Accepted specification decisions4-19,REQUIRED_28,,implemented_verified,S4f27356d2f1d
+R0.extension.21,Matched-noise interventions,Accepted specification decisions4-19,REQUIRED_28,,implemented_verified,Sa2c90bbb402f
+R0.extension.22,Channel interventions,Accepted specification decisions4-19,REQUIRED_28,,implemented_verified,Sd57833734570
+R0.extension.23,Mechanism edits,Accepted specification decisions4-19,REQUIRED_28,,implemented_verified,S8f7ff170b6cc
+R0.extension.24,Acyclic graph edits,Accepted specification decisions4-19,REQUIRED_28,,implemented_verified,S8f7ff170b6cc
+R0.extension.25,Readout edits,Accepted specification decisions4-19,REQUIRED_28,,implemented_verified,S8f7ff170b6cc
 I2.graph.01,Forward order DAG,I2 E; I2S _graph.py,REQUIRED_28,,implemented_verified,S9e900ddd2d5a
 I2.graph.02,Global Cauchy connectivity,I2 E; I2S _graph.py,REQUIRED_28,,implemented_verified,S6337fc7bf75c
 I2.graph.03,Per-node Cauchy connectivity,I2 E; I2S _graph.py,REQUIRED_28,,implemented_verified,S6337fc7bf75c

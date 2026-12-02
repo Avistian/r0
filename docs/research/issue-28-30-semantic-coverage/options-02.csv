@@ -1,11 +1,11 @@
 id,option,source,disposition,notes,status,scope_group
 P1.code.15,Uniform arbitrary target source index range,P1C mlp.py,REQUIRED_28,Source excludes final flattened position; paper general random node selection differs.,implemented_verified,S53f85a073a93
 P1.code.16,Nonfinite sentinel behavior,P1C mlp.py,REQUIRED_28,"Source zeroes features and sets y=-100; r0 rejects explicitly, never emits fake-valid sentinel.",implemented_verified,S53f85a073a93
-P1.boundary.01,Equal SCM/BNN table mixture,P1 4.5/C.2/Table5,INTERFACE_30,,implemented_unverified,Sb215563f9826
-P1.boundary.02,Sampled class boundaries,P1 4.5/C.2/Table5,INTERFACE_30,,implemented_unverified,S2e5992334664
-P1.boundary.03,Class permutation,P1 4.5/C.2/Table5,INTERFACE_30,,implemented_unverified,S2e5992334664
-P1.boundary.04,Categorical-column binning,P1 4.5/C.2/Table5,INTERFACE_30,,implemented_unverified,S2e5992334664
-P1.boundary.05,Categorical-label shuffling,P1 4.5/C.2/Table5,INTERFACE_30,,implemented_unverified,S2e5992334664
+P1.boundary.01,Equal SCM/BNN table mixture,P1 4.5/C.2/Table5,INTERFACE_30,,implemented_verified,Sc7a65ab1d493
+P1.boundary.02,Sampled class boundaries,P1 4.5/C.2/Table5,INTERFACE_30,,implemented_verified,S27b5185598e5
+P1.boundary.03,Class permutation,P1 4.5/C.2/Table5,INTERFACE_30,,implemented_verified,S27b5185598e5
+P1.boundary.04,Categorical-column binning,P1 4.5/C.2/Table5,INTERFACE_30,,implemented_verified,S27b5185598e5
+P1.boundary.05,Categorical-label shuffling,P1 4.5/C.2/Table5,INTERFACE_30,,implemented_verified,S27b5185598e5
 P1.boundary.06,Feature-index rotation,P1 4.5/C.2/Table5,INTERFACE_30,,implemented_verified,S71a7142f75f2
 P1.boundary.07,Support-only preprocessing,P1 4.5/C.2/Table5,INTERFACE_30,,implemented_verified,Se780c4590d48
 P1.boundary.08,Inference-only power scaling,P1 4.5/C.2/Table5,INTERFACE_30,,implemented_unverified,S1d666394570e
@@ -29,7 +29,7 @@ P2.readout.01,Random feature-node readout,P2 Synthetic data based on causal mode
 P2.readout.02,Continuous target-node readout,P2 Synthetic data based on causal models,REQUIRED_28,,implemented_verified,S891899afb692
 P2.readout.03,Categorical target-node readout,P2 Synthetic data based on causal models,REQUIRED_28,,implemented_verified,S891899afb692
 P2.boundary.01,Kumaraswamy observation warp,P2 Methods Post-processing,INTERFACE_30,,implemented_verified,Sa870d6f90930
-P2.boundary.02,Random-cardinality quantization,P2 Methods Post-processing,INTERFACE_30,,implemented_unverified,S9185c9c2f5a8
+P2.boundary.02,Random-cardinality quantization,P2 Methods Post-processing,INTERFACE_30,,implemented_verified,S8f2689ba2010
 P2.boundary.03,MCAR masking,P2 Methods Post-processing,INTERFACE_30,,implemented_verified,S3ebb25c5a989
 I1.function.01,Paper Fourier-GP activation,I1 B.1/B.2,REQUIRED_28,"256 sine terms; frequency U[0,256], phase U[0,2pi], Gaussian coefficients, normalized frequency weights a**(-exp(u)), u~U[.7,3].",implemented_verified,S838b712b7708
 I1.function.02,Batch standardization before activation,I1 B.1/B.2,REQUIRED_28,,implemented_verified,S8c5d535f4178

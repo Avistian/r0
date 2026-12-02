@@ -1,117 +1,4 @@
 {
-  "Sf0196055607b": {
-    "public_interfaces": [
-      "FrozenKumoProductFunction",
-      "JointSamplingContext",
-      "NativeCausalRecipe"
-    ],
-    "verified_scope": "Existing configurable component; exact source-option semantics and complete assembly need final reconciliation, not inferred from family availability.",
-    "remaining": "Product/cluster/preferences/argmax components exist; posthoc target-recompute assembly boundary08 is missing and assigned to issue28.",
-    "documentation": [
-      "docs/issue-28-activation-priors.md",
-      "docs/issue-28-atomic-delivery.md"
-    ],
-    "evidence": [
-      "https://github.com/Avistian/r0/blob/18705837f3e88a09e99d8e93ae9d986f2f26790c/docs/research/issue-28-semantic-status/options-07.csv"
-    ],
-    "next_owner": "issue28",
-    "implementation_reference": "main:4a5083c plus explicitly named proposed PRs",
-    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
-    "remaining_kind": "source_assembly_and_qualification",
-    "independent_final_acceptance": "PENDING"
-  },
-  "S2a5cbf8df8f1": {
-    "public_interfaces": [
-      "FrozenKumoProductFunction",
-      "JointSamplingContext",
-      "NativeCausalRecipe"
-    ],
-    "verified_scope": "Existing configurable component; exact source-option semantics and complete assembly need final reconciliation, not inferred from family availability.",
-    "remaining": "Product/cluster/preferences/argmax components exist; posthoc target-recompute assembly boundary08 is missing and assigned to issue28.",
-    "documentation": [
-      "docs/issue-28-atomic-delivery.md"
-    ],
-    "evidence": [
-      "https://github.com/Avistian/r0/blob/18705837f3e88a09e99d8e93ae9d986f2f26790c/docs/research/issue-28-semantic-status/options-07.csv"
-    ],
-    "next_owner": "issue28",
-    "implementation_reference": "main:4a5083c plus explicitly named proposed PRs",
-    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
-    "remaining_kind": "source_assembly_and_qualification",
-    "independent_final_acceptance": "PENDING"
-  },
-  "S6e5b8b2ac987": {
-    "public_interfaces": [
-      "FunctionalCausalRecipe",
-      "FittedTreePlan",
-      "PopulationTreePlan",
-      "FrozenTreeFunction"
-    ],
-    "verified_scope": "Frozen product with tree child; full source-portfolio evidence remains separate.",
-    "remaining": "Kumo product selector tests include a tree child on common inputs; unknown source hyperparameters are not inferred. Full source assembly and production/hosted qualification remain separate.",
-    "documentation": [
-      "docs/issue-28-i2-function-audit.md"
-    ],
-    "evidence": [
-      "https://github.com/Avistian/r0/blob/e9603a7/docs/research/0028-tree-scoped-acceptance.json"
-    ],
-    "next_owner": "issue29",
-    "implementation_reference": "main4a5083c components; proposed PR182/183/185 finite evidence",
-    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
-    "remaining_kind": "source_assembly_and_qualification",
-    "independent_final_acceptance": "PENDING"
-  },
-  "S110b4c34159a": {
-    "public_interfaces": [
-      "FrozenKumoProductFunction",
-      "JointSamplingContext",
-      "NativeCausalRecipe"
-    ],
-    "verified_scope": "Existing configurable component; exact source-option semantics and complete assembly need final reconciliation, not inferred from family availability.",
-    "remaining": "Product/cluster/preferences/argmax components exist; posthoc target-recompute assembly boundary08 is missing and assigned to issue28.",
-    "documentation": [
-      "docs/issue-28-atomic-delivery.md"
-    ],
-    "evidence": [
-      "https://github.com/Avistian/r0/blob/18705837f3e88a09e99d8e93ae9d986f2f26790c/docs/research/issue-28-semantic-status/options-08.csv"
-    ],
-    "next_owner": "issue28",
-    "implementation_reference": "main:4a5083c plus explicitly named proposed PRs",
-    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
-    "remaining_kind": "source_assembly_and_qualification",
-    "independent_final_acceptance": "PENDING"
-  },
-  "Sbc853746cf72": {
-    "public_interfaces": [],
-    "documentation": [],
-    "verified_scope": "No named KernelSynth posthoc target recomputation policy was found; ordinary observation transforms preserve original source targets.",
-    "remaining": "Implement/qualify recomputation only from declared source state; distinguish changed target mechanism from label measurement and forbid query-trained feedback.",
-    "evidence": [],
-    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
-    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
-    "next_owner": "issue28",
-    "independent_final_acceptance": "PENDING",
-    "remaining_kind": "implementation"
-  },
-  "S25ea8ce8386c": {
-    "public_interfaces": [
-      "DualTargetRecipe",
-      "generate_dual_targets"
-    ],
-    "verified_scope": "Existing configurable component; exact source-option semantics and complete assembly need final reconciliation, not inferred from family availability.",
-    "remaining": "Review the exact documented adaptation and option-specific evidence; no whole-paper/checkpoint acceptance.",
-    "documentation": [
-      "docs/issue-28-atomic-delivery.md"
-    ],
-    "evidence": [
-      "https://github.com/Avistian/r0/blob/18705837f3e88a09e99d8e93ae9d986f2f26790c/docs/research/issue-28-semantic-status/options-08.csv"
-    ],
-    "next_owner": "issue28",
-    "implementation_reference": "main:4a5083c plus explicitly named proposed PRs",
-    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
-    "remaining_kind": "source_assembly_and_qualification",
-    "independent_final_acceptance": "PENDING"
-  },
   "S78b5a4f29c85": {
     "public_interfaces": [
       "ClassFrequencyPrior",
@@ -127,26 +14,7 @@
     "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
     "next_owner": "issue30",
     "independent_final_acceptance": "PENDING",
-    "remaining_kind": "source_assembly_and_qualification"
-  },
-  "Sf19fd7bdae7e": {
-    "public_interfaces": [
-      "NativeVectorRecipe",
-      "ConvertedCausalRecipe"
-    ],
-    "verified_scope": "Existing configurable component; exact source-option semantics and complete assembly need final reconciliation, not inferred from family availability.",
-    "remaining": "Review the exact documented adaptation and option-specific evidence; no whole-paper/checkpoint acceptance.",
-    "documentation": [
-      "docs/issue-28-network-resource-measurements.md"
-    ],
-    "evidence": [
-      "https://github.com/Avistian/r0/blob/18705837f3e88a09e99d8e93ae9d986f2f26790c/docs/research/issue-28-semantic-status/options-08.csv"
-    ],
-    "next_owner": "issue28",
-    "implementation_reference": "main:4a5083c plus explicitly named proposed PRs",
-    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
-    "remaining_kind": "source_assembly_and_qualification",
-    "independent_final_acceptance": "PENDING"
+    "remaining_kind": "source_underspecified_or_source_profile_qualification"
   },
   "Sfc3e805e65f7": {
     "public_interfaces": [],
@@ -193,47 +61,6 @@
     "implementation_reference": "main:4a5083c plus explicitly named proposed PRs",
     "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
     "remaining_kind": "source_disclosure",
-    "independent_final_acceptance": "PENDING"
-  },
-  "S375a5cf83909": {
-    "public_interfaces": [
-      "FrozenRFFFunction",
-      "FrozenEMFunction",
-      "NativeVectorRecipe"
-    ],
-    "verified_scope": "Existing configurable component; exact source-option semantics and complete assembly need final reconciliation, not inferred from family availability.",
-    "remaining": "Review the exact documented adaptation and option-specific evidence; no whole-paper/checkpoint acceptance.",
-    "documentation": [
-      "docs/issue-28-atomic-delivery.md"
-    ],
-    "evidence": [
-      "https://github.com/Avistian/r0/blob/18705837f3e88a09e99d8e93ae9d986f2f26790c/docs/research/issue-28-semantic-status/options-08.csv"
-    ],
-    "next_owner": "issue28",
-    "implementation_reference": "main:4a5083c plus explicitly named proposed PRs",
-    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
-    "remaining_kind": "source_assembly_and_qualification",
-    "independent_final_acceptance": "PENDING"
-  },
-  "Seff995084c8b": {
-    "public_interfaces": [
-      "FrozenRFFFunction",
-      "FrozenEMFunction",
-      "NativeVectorRecipe"
-    ],
-    "verified_scope": "Existing configurable component; exact source-option semantics and complete assembly need final reconciliation, not inferred from family availability.",
-    "remaining": "Review the exact documented adaptation and option-specific evidence; no whole-paper/checkpoint acceptance.",
-    "documentation": [
-      "docs/issue-28-atomic-delivery.md",
-      "docs/issue-28-spatial-functions.md"
-    ],
-    "evidence": [
-      "https://github.com/Avistian/r0/blob/18705837f3e88a09e99d8e93ae9d986f2f26790c/docs/research/issue-28-semantic-status/options-08.csv"
-    ],
-    "next_owner": "issue28",
-    "implementation_reference": "main:4a5083c plus explicitly named proposed PRs",
-    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
-    "remaining_kind": "source_assembly_and_qualification",
     "independent_final_acceptance": "PENDING"
   },
   "S1075a7b9b04a": {
@@ -286,6 +113,160 @@
     "next_owner": "root",
     "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
     "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "remaining_kind": "inference_or_downstream_scientific_boundary",
+    "independent_final_acceptance": "PENDING"
+  },
+  "S4a62cb980a8a": {
+    "public_interfaces": [
+      "KumoRelabelObservationStage"
+    ],
+    "verified_scope": "KumoRelabelObservationStage consumes current transformed features, applies the stage2+ 0.10 gate and chooses 1..min(4,d) inputs for explicit linear/tanh-MLP/finite RBF-GP recomputation. Twenty frozen tasks (three active), archive/online/resume and27 focused checks passed; changed posterior is cleared and following target-dependent masks use new labels.",
+    "remaining": "Family probabilities, finite GP nugget, parameter ranges, thresholds and optional rank jitter are explicit adaptations where source settings are undisclosed. This verifies the named policy component, not the complete Kumo generator.",
+    "documentation": [
+      "https://github.com/Avistian/r0/blob/6ac1697/docs/issue-28-kumo-target-recomputation.md"
+    ],
+    "evidence": [],
+    "next_owner": "issue28",
+    "implementation_reference": "proposed PR230:6ac1697",
+    "source_fidelity": "qualified finite component/adaptation; no complete source-paper equivalence",
+    "remaining_kind": "source_assembly_and_qualification",
+    "independent_final_acceptance": "PENDING"
+  },
+  "S28491c20bfa0": {
+    "public_interfaces": [
+      "FrozenEMFunction"
+    ],
+    "verified_scope": "Named r0 normalized spatial basis FrozenEMFunction has two128-row saved regression/classification configurations and independent NumPy radial-basis/output and threshold checks, with identical paired features.",
+    "remaining": "Peer spatial activation is undisclosed. This verifies the explicitly required named reconstruction, not peer algorithm equivalence; retained historical evidence was inspected without a new runtime campaign.",
+    "documentation": [
+      "https://github.com/Avistian/r0/blob/4a5083cb604c0276b1cf0eb6a2ada02cc152f577/docs/issue-28-spatial-functions.md"
+    ],
+    "evidence": [],
+    "next_owner": "issue28",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577; inspected retained older scoped evidence",
+    "source_fidelity": "qualified finite component/adaptation; no complete source-paper equivalence",
+    "remaining_kind": "source_assembly_and_qualification",
+    "independent_final_acceptance": "PENDING"
+  },
+  "S3fae4b378b86": {
+    "public_interfaces": [
+      "FunctionalCausalRecipe",
+      "NativeCausalRecipe",
+      "NativeVectorRecipe",
+      "ConvertedCausalRecipe"
+    ],
+    "verified_scope": "Existing512-row/eight-feature/100-class configurations for functional/native/native-vector/converted targets generated, saved and reloaded. Retained independent NumPy matrix/softmax probability errors range8.327e-17..2.220e-16; labels and declared schemas were checked.",
+    "remaining": "Finite many-class capability does not establish peer sampling law or larger simultaneous workload. Empty classes remain valid; probability arithmetic does not independently verify random categorical draws. Historical receipt source8a1ac39, inspected without rerun.",
+    "documentation": [
+      "https://github.com/Avistian/r0/blob/4a5083cb604c0276b1cf0eb6a2ada02cc152f577/docs/issue-28-network-resource-measurements.md"
+    ],
+    "evidence": [],
+    "next_owner": "issue28",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577; inspected retained older scoped evidence",
+    "source_fidelity": "qualified finite component/adaptation; no complete source-paper equivalence",
+    "remaining_kind": "source_assembly_and_qualification",
+    "independent_final_acceptance": "PENDING"
+  },
+  "S526fcb398c1c": {
+    "public_interfaces": [
+      "NetworkRecipe"
+    ],
+    "verified_scope": "A documented16-row/256-feature standalone-network case generated finite arrays, saved/loaded and regenerated identical values, partitions and recipe JSON at historical source343f3f1.",
+    "remaining": "P35 specifies emphasis on large feature counts without a concrete synthetic count law/bound. This is a bounded r0 configuration, not the paper synthetic prior; inference-supported feature counts must not be reinterpreted as synthetic requirements. No combined-maxima or hosted/throughput claim.",
+    "documentation": [
+      "https://github.com/Avistian/r0/blob/4a5083c/docs/issue-28-network-resource-measurements.md"
+    ],
+    "evidence": [],
+    "next_owner": "issue28",
+    "implementation_reference": "main:4a5083c; inspected retained bounded resource/probability evidence",
+    "source_fidelity": "bounded r0 capability; P35 synthetic distribution and bound source_undisclosed",
+    "remaining_kind": "source_assembly_and_qualification",
+    "independent_final_acceptance": "PENDING"
+  },
+  "Sd3cc44fee4d8": {
+    "public_interfaces": [
+      "NativeVectorRecipe",
+      "ConvertedCausalRecipe"
+    ],
+    "verified_scope": "NativeVectorRecipe retained PR178 witness exposes continuous, binary and categorical siblings; independent NumPy one-hot/descendant equations, typed schema, probabilities and archive/online/intervention checks establish finite mixed-column generation.",
+    "remaining": "G1 specific categorical mechanisms, transform/aggregation catalog and joint profile are unspecified. This is scoped mixed-column capability; DualTargetRecipe alone is not used as evidence for mixed inputs.",
+    "documentation": [
+      "https://github.com/Avistian/r0/blob/0600d2a/docs/native-category-numerical-witness.md"
+    ],
+    "evidence": [],
+    "next_owner": "issue28",
+    "implementation_reference": "proposed PR178:0600d2a",
+    "source_fidelity": "qualified finite component/adaptation; no complete source-paper equivalence",
+    "remaining_kind": "source_assembly_and_qualification",
+    "independent_final_acceptance": "PENDING"
+  },
+  "Sb8664242bc57": {
+    "public_interfaces": [
+      "FrozenKumoProductFunction",
+      "JointFunctionPrior"
+    ],
+    "verified_scope": "FrozenKumoProductFunction implements two nonrecursive same-input children from the seven-family linear/quadratic/RFF/oblivious-tree/discretization/cluster/MLP catalog. Retained older contract records independent NumPy MLP-times-cluster arithmetic, fixtures for all seven child families and both MLP/EM orders, nine public graph paths, mixed-catalog replay and legacy-byte comparisons.",
+    "remaining": "This is bounded product-composition evidence, not independent derivation of every child algorithm or complete source joint sampler. RFF is the explicit finite kernel-feature child, not an asserted exact arbitrary GP; correlated Dirichlet preferences, cluster-scale laws and source hyperparameters remain separately qualified.",
+    "documentation": [
+      "https://github.com/Avistian/r0/blob/4a5083c/docs/research/0028-kumo-products.md"
+    ],
+    "evidence": [
+      "tests/priors/test_kumo_products.py",
+      "tests/priors/test_kumo_product_graphs.py",
+      "tests/priors/test_kumo_mixtures.py"
+    ],
+    "next_owner": "issue28",
+    "implementation_reference": "main:4a5083c; inspected older product contract and test fixtures",
+    "source_fidelity": "qualified finite component/adaptation; no complete source-paper equivalence",
+    "remaining_kind": "source_assembly_and_qualification",
+    "independent_final_acceptance": "PENDING"
+  },
+  "Sbef0831ccf80": {
+    "public_interfaces": [
+      "KumoRelabelObservationStage"
+    ],
+    "verified_scope": "PR230 posthoc relabeling supports the explicit linear, tanh-MLP and finite exact RBF-GP target-reconstruction mechanisms within the named stage2+ policy, with27 focused checks and20 frozen public tasks/three active gates plus saved/online/resume.",
+    "remaining": "Family probabilities, finite GP nugget, parameter ranges, random classification thresholds and optional rank jitter are explicit adaptations to undisclosed source settings. This does not claim complete KernelSynth prior or training usefulness.",
+    "documentation": [
+      "https://github.com/Avistian/r0/blob/6ac1697/docs/issue-28-kumo-target-recomputation.md"
+    ],
+    "evidence": [],
+    "next_owner": "issue28",
+    "implementation_reference": "proposed PR230:6ac1697",
+    "source_fidelity": "qualified finite component/adaptation; no complete source-paper equivalence",
+    "remaining_kind": "source_assembly_and_qualification",
+    "independent_final_acceptance": "PENDING"
+  },
+  "S4ae56e31c98b": {
+    "public_interfaces": [
+      "KumoClusterSpec"
+    ],
+    "verified_scope": "K1-described historical I2 log-width spread0.1 is expressible as explicit fixed lower=upper spread bounds in KumoClusterSpec. The published mixed-profile public test asserts each selected slot retains exactly0.1 versus the separate variable-spread slot; existing scalar EM equations verify exponential widths. This corrects the former unrelated generic Kumo assembly mapping.",
+    "remaining": "This verifies the fixed-width-spread component only. The profile separately restricts norm to explicit L1/L2; it does not recreate the whole historical I2 norm/q/catalog distribution. Pinned current I2 variable spread remains a separate preserved law, as recorded in0028-newer-source-check.md197.",
+    "documentation": [
+      "https://github.com/Avistian/r0/blob/2a1a20b44ee4328381aadad2826f87146f4c788d/docs/issue-30-kumo-cluster-profile.md"
+    ],
+    "evidence": [],
+    "next_owner": "issue30",
+    "implementation_reference": "proposed PR254:2a1a20b44ee4328381aadad2826f87146f4c788d",
+    "source_fidelity": "qualified finite component/adaptation; no complete source-paper equivalence",
+    "remaining_kind": "source_assembly_and_qualification",
+    "independent_final_acceptance": "PENDING"
+  },
+  "Sff97c1452bb9": {
+    "public_interfaces": [
+      "DirichletCatalogPolicy",
+      "JointSamplingContext"
+    ],
+    "verified_scope": "Optional v2 DirichletCatalogPolicy activation concentration binds separate act_type/act_type_plain/acts_torch Gamma vectors to actual JointSamplingContext graph/MLP construction. Fifteen focused/new/legacy cases and four fresh MLP tasks check exact retained-CDF choices, varying masses/functions, saved/online/archive/resume. Complete actual v1 task remains109487byte-identical (SHA841d067867e5e883ee09c24acaf5c3b016e2ad691efd6183e31b5be8a72bf862).",
+    "remaining": "Caller concentrations are TOTAL concentration per named catalog, split symmetrically among its choices. Exact source concentrations and catalog coupling remain undisclosed; no full Kumo joint-prior equivalence. Retained initial inconsistent-catalog refusals are not erased.",
+    "documentation": [
+      "https://github.com/Avistian/r0/blob/98d94a25228fe40471e49051ae24d1df34079c3a/docs/issue-30-dirichlet-activation-catalogs.md"
+    ],
+    "evidence": [],
+    "next_owner": "issue30",
+    "implementation_reference": "proposed PR263:98d94a25228fe40471e49051ae24d1df34079c3a",
+    "source_fidelity": "qualified finite component/adaptation; no complete source-paper equivalence",
     "remaining_kind": "source_assembly_and_qualification",
     "independent_final_acceptance": "PENDING"
   }

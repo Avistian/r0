@@ -1,0 +1,39 @@
+{
+  "requested": 6,
+  "passed": 6,
+  "failed": 0,
+  "pending": 0,
+  "cases": [
+    {
+      "id": 0,
+      "reducer": "mean",
+      "status": "PASS"
+    },
+    {
+      "id": 1,
+      "reducer": "mean",
+      "status": "PASS"
+    },
+    {
+      "id": 2,
+      "reducer": "weighted",
+      "status": "PASS"
+    },
+    {
+      "id": 3,
+      "reducer": "weighted",
+      "status": "PASS"
+    },
+    {
+      "id": 4,
+      "reducer": "product",
+      "status": "PASS"
+    },
+    {
+      "id": 5,
+      "reducer": "product",
+      "status": "PASS"
+    }
+  ],
+  "scope": "finite graph/edge/reducer/observation assembly only; full L1/L2 catalogs and source-law equivalence not verified"
+}
