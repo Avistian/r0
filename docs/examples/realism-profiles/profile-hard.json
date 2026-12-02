@@ -1,0 +1,207 @@
+{
+  "version": "r0-realism-realization-v1",
+  "profile": {
+    "name": "HARD",
+    "missing_rate": [
+      0.0,
+      0.1
+    ],
+    "tail_scale": [
+      0.0,
+      0.2
+    ],
+    "confounding": [
+      0.0,
+      0.2
+    ],
+    "shortcut_fraction": [
+      0.0,
+      0.3333333333333333
+    ],
+    "shortcut_strength": [
+      0.0,
+      0.5
+    ],
+    "shift": [
+      0.0,
+      1.0
+    ],
+    "version": "r0-realism-profile-v1"
+  },
+  "layout": {
+    "columns": [
+      0,
+      1
+    ],
+    "shortcut_columns": [
+      2
+    ],
+    "student_df": 3.0,
+    "query_multiplier": -0.5,
+    "shortcut_noise": 0.1,
+    "version": "r0-realism-layout-v1"
+  },
+  "seed": 19,
+  "batch_index": 0,
+  "uniforms": [
+    0.21189430355054883,
+    0.48407134418525455,
+    0.0017383187644907094,
+    0.7242880966835189,
+    0.2078821310725374,
+    0.49624258299513013
+  ],
+  "sampled": {
+    "missing_rate": 0.021189430355054883,
+    "tail_scale": 0.09681426883705091,
+    "confounding": 0.0003476637528981419,
+    "shortcut_fraction": 0.24142936556117295,
+    "shortcut_strength": 0.1039410655362687,
+    "shift": 0.49624258299513013
+  },
+  "shortcut_tickets": [
+    0.9290557845497909
+  ],
+  "shortcut_columns": [],
+  "initial": {
+    "engine": "PCG64",
+    "payload": "{\"bit_generator\":\"PCG64\",\"state\":{\"state\":147707646359390020522746926666495827314,\"inc\":248658193730929862198014072387151118561},\"has_uint32\":0,\"uinteger\":0}",
+    "digest": "00ca380b987cdafd852dc45730ee5511cbd5b8876431dcc81e386c9afc128475",
+    "numpy_version": "2.5.5",
+    "version": "numpy-generator-json-v1"
+  },
+  "final": {
+    "engine": "PCG64",
+    "payload": "{\"bit_generator\":\"PCG64\",\"state\":{\"state\":13639147258905191996326389317402409397,\"inc\":248658193730929862198014072387151118561},\"has_uint32\":0,\"uinteger\":0}",
+    "digest": "8e254a26d1b2f5baa6f4b89ffafb53cc356c67e9a9b34e0c50f7fd7a3137de70",
+    "numpy_version": "2.5.5",
+    "version": "numpy-generator-json-v1"
+  },
+  "sequence": {
+    "version": "r0-observation-sequence-plan-v1",
+    "limits": {
+      "nodes": 1024,
+      "node_channels": 1024,
+      "total_channels": 8192,
+      "parameters": 1000000,
+      "working_bytes": 268435456
+    },
+    "stages": [
+      {
+        "kind": "moments",
+        "controls": {
+          "specs": [
+            {
+              "column": 0,
+              "standardize": true,
+              "clip_sigma": null,
+              "scale_floor": 1e-08,
+              "version": "support-moment-spec-v1"
+            },
+            {
+              "column": 1,
+              "standardize": true,
+              "clip_sigma": null,
+              "scale_floor": 1e-08,
+              "version": "support-moment-spec-v1"
+            }
+          ]
+        }
+      },
+      {
+        "kind": "measurements",
+        "controls": {
+          "specs": [
+            {
+              "kind": "student-noise",
+              "columns": [
+                0,
+                1
+              ],
+              "parameters": [
+                [
+                  "df",
+                  3.0
+                ],
+                [
+                  "scale",
+                  0.09681426883705091
+                ]
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "kind": "confounding",
+        "controls": {
+          "plan": {
+            "columns": [
+              0,
+              1
+            ],
+            "feature_loadings": [
+              [
+                0.0003476637528981419,
+                0.0003476637528981419
+              ]
+            ],
+            "target_loadings": [
+              0.0003476637528981419
+            ],
+            "latent_family": "gaussian",
+            "df": 3.0,
+            "relative_to_support": true,
+            "scale_floor": 1e-08,
+            "version": "latent-confounding-plan-v1"
+          }
+        }
+      },
+      {
+        "kind": "query-shifts",
+        "controls": {
+          "specs": [
+            {
+              "column": 0,
+              "multiplier": 1.0,
+              "offset": 0.49624258299513013,
+              "coordinates": "support-scaled-offset",
+              "scale_floor": 1e-08,
+              "version": "query-affine-shift-spec-v1"
+            },
+            {
+              "column": 1,
+              "multiplier": 1.0,
+              "offset": 0.49624258299513013,
+              "coordinates": "support-scaled-offset",
+              "scale_floor": 1e-08,
+              "version": "query-affine-shift-spec-v1"
+            }
+          ]
+        }
+      },
+      {
+        "kind": "mask",
+        "controls": {
+          "plan": {
+            "mode": "mcar",
+            "columns": [
+              0,
+              1
+            ],
+            "probability": 0.021189430355054883,
+            "drivers": [],
+            "coefficients": [],
+            "intercept": 0.0,
+            "slope": 1.0,
+            "block_rows": 1,
+            "version": "r0-missingness-plan-v1",
+            "censoring": null
+          }
+        }
+      }
+    ]
+  },
+  "source_law": "AUTHORED_UNIFORM_RANGES_NOT_SOURCE_DEFAULTS",
+  "identity": "6eb43e850d7857316290ab1331383bda86b9cfdc03a24dc50fd6f3b79d5f045c"
+}

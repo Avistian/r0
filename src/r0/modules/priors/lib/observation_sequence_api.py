@@ -21,10 +21,17 @@ from .observation_sequence_decoding import (
     observation_sequence_record,
 )
 from .observation_sequence_output import observe_sequence, validate_observation_sequence
+from .realism_profile_realization import realize_realism_profile, validate_realism_realization
+from .realism_profiles import RealismLayout, RealismProfile, RealismProfiles
 from .subgroup_observation import SubgroupObservationPlan, apply_subgroup_observation
 from .support_shortcuts import SupportShortcutPlan, apply_support_shortcuts
 
 __all__ = [
+    "RealismProfile",
+    "RealismProfiles",
+    "RealismLayout",
+    "realize_realism_profile",
+    "validate_realism_realization",
     "SupportShortcutPlan",
     "apply_support_shortcuts",
     "SubgroupObservationPlan",
