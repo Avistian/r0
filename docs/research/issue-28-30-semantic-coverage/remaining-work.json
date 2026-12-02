@@ -255,7 +255,7 @@
     }
   ],
   "supported_boundaries": [
-    "Fresh native quality construction supports non-fitted linear/quadratic/GP-RFF families; backend errors abort with retained prefixes instead of invented retries.",
+    "Fresh native quality supports all eight existing function families and native-parent frozen functions after PR269. Native-vector fresh construction and nested categorical-quality outer failure binding remain separate unsupported lifecycles; backend errors abort with retained prefixes instead of invented retries.",
     "Full-hyperprior interventions support scalar functional one-label graphs without node pipelines; caller supplies same-family priors.",
     "Finite fixtures do not establish all topology/converter/backend/observation/intervention Cartesian compositions.",
     "Hosted/GPU/100M throughput, browser behavior and foundation-model training benefits retain their own NOT_RUN/NOT_MEASURED boundaries."

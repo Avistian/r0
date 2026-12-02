@@ -41,9 +41,11 @@ measurement family/ordering choices, and interval/class-frequency laws. Generic
 checks and the finite fork/collider fixture do not reconstruct an undisclosed
 complete LimiX prior.
 
-Supported boundaries remain visible: fresh native quality construction admits
-non-fitted linear/quadratic/GP-RFF families; arbitrary backend failures abort with
-retained prefixes. Full-hyperprior interventions admit scalar one-label functional
+Supported boundaries remain visible: PR269 extends fresh native quality to all
+eight existing function families and native-parent frozen functions. Fresh
+native-vector construction and nested categorical-quality outer failure binding
+remain separate unsupported lifecycles; backend failures abort with retained
+prefixes. Full-hyperprior interventions admit scalar one-label functional
 graphs without node pipelines. These boundaries are not reclassified as source
 proof or silently expanded to unsupported families.
 
@@ -57,7 +59,7 @@ proof or silently expanded to unsupported families.
 - PR252 supplies paper target-boundary and P1/M2 categorical-feature components;
   PR238/243 supply Kumo coarsening/high-cardinality policies; PR265 supplies literal
   positive log while preserving signed-log1p as a separate adaptation.
-- PR253/261/262 supply fixed and fresh quality policies, bounded retries and retained
+- PR253/261/262/269 supply fixed and fresh quality policies, bounded retries and retained
   physical projection after ordered observation. Historical refused candidates are
   preserved rather than rewritten as successes.
 - PR255 supplies full declared same-family hyperprior resampling. PR248/256 retain
