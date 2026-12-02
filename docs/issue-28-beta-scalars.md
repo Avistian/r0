@@ -30,6 +30,7 @@ The separate `network-beta-prior-v1` record leaves existing scalar records and
 random-draw paths unchanged. Full recipe serialization, strict decoding and
 replay use the same network archive machinery. Changing shapes changes the
 request identity; do not reuse an old run directory for a changed profile.
+Large-sample law contracts for these shapes live in `docs/contracts/`.
 
 [Original PFN v1 Table 5](https://arxiv.org/html/2112.10510v1) lists scaled Beta
 width/depth alternatives and unscaled Beta dropout alternatives in a searched

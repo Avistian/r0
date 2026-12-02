@@ -1,0 +1,85 @@
+{
+  "id": "network-beta-2-2-unit",
+  "law": "network-beta-prior-v1",
+  "prior": {
+    "family": "beta",
+    "alpha": 2.0,
+    "beta": 2.0,
+    "low": 0.0,
+    "high": 1.0,
+    "offset": 0.0,
+    "rounded": false,
+    "version": "network-beta-prior-v1"
+  },
+  "observe": "unrounded",
+  "n": 20000,
+  "seed": 20261202,
+  "engine": "PCG64",
+  "moments": {
+    "mean": {
+      "value": 0.5,
+      "source": "closed form: low + (high-low) * alpha / (alpha+beta) = 0 + 1 * 2 / 4"
+    },
+    "variance": {
+      "value": 0.04999999999999999,
+      "source": "closed form: (high-low)^2 * alpha*beta / ((alpha+beta)^2 * (alpha+beta+1)) = 1^2 * 4 / (4^2 * 5)"
+    },
+    "mu4": {
+      "value": 0.005357142857142838,
+      "source": "closed form: (high-low)^4 * E[(U-E[U])^4] from Beta raw moments E[U^k] = prod_{r<k} (alpha+r)/(alpha+beta+r)"
+    }
+  },
+  "range": {
+    "low": 0.0,
+    "high": 1.0,
+    "source": "affine image of Beta support on [0,1]; observed before rounding and offset"
+  },
+  "quantiles": {
+    "0.05": {
+      "value": 0.1353503621715838,
+      "source": "closed form: u = 1/2 + sin(asin(2p-1)/3), inverting F(u) = 3u^2-2u^3; low + (high-low) * u with low=0, high=1"
+    },
+    "0.25": {
+      "value": 0.32635182233306964,
+      "source": "closed form: u = 1/2 + sin(asin(2p-1)/3), inverting F(u) = 3u^2-2u^3; low + (high-low) * u with low=0, high=1"
+    },
+    "0.50": {
+      "value": 0.5,
+      "source": "closed form: u = 1/2 + sin(asin(2p-1)/3), inverting F(u) = 3u^2-2u^3; low + (high-low) * u with low=0, high=1"
+    },
+    "0.75": {
+      "value": 0.6736481776669303,
+      "source": "closed form: u = 1/2 + sin(asin(2p-1)/3), inverting F(u) = 3u^2-2u^3; low + (high-low) * u with low=0, high=1"
+    },
+    "0.95": {
+      "value": 0.8646496378284161,
+      "source": "closed form: u = 1/2 + sin(asin(2p-1)/3), inverting F(u) = 3u^2-2u^3; low + (high-low) * u with low=0, high=1"
+    }
+  },
+  "tests": {
+    "mean": {
+      "method": "moment",
+      "tolerance": "5 * sqrt(variance / n)",
+      "tolerance_note": "sampling SE of the mean under the contract variance, times 5"
+    },
+    "variance": {
+      "method": "moment",
+      "tolerance": "5 * sqrt(mu4/n - variance^2 * (n-3)/(n*(n-1)))",
+      "tolerance_note": "sampling SE of the unbiased sample variance, with mu4 the contract fourth central moment, times 5"
+    },
+    "range": {
+      "method": "all samples lie in [range.low, range.high]"
+    },
+    "quantiles": {
+      "method": "sample quantile vs contract quantile",
+      "tolerance": "5 * sqrt(p * (1-p) / n) / f_hat",
+      "tolerance_note": "normal SE of the p-quantile times 5; f_hat is the closed-form Beta density of the affine draw at the contract quantile"
+    },
+    "ks": {
+      "method": "one-sample Kolmogorov-Smirnov against the contract CDF",
+      "alpha": 0.001,
+      "critical_value": "1.94947 / sqrt(n)",
+      "critical_value_source": "asymptotic two-sided KS critical value at level 0.001 (Smirnov); about 0.01378 for n=20000. Compared directly; no Monte-Carlo p-value."
+    }
+  }
+}
