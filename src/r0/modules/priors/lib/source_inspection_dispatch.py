@@ -29,6 +29,12 @@ def source_inspection(
         if component is not None:
             raise ValueError("environment selection has no composite children")
         return environment_steps(task, indices, add, limits=limits)
+    if raw.get("version") == "distribution-scaled-edge-r0-v1":
+        from r0.modules.priors.lib.distribution_edge_inspection import distribution_edge_steps
+
+        if component is not None:
+            raise ValueError("distribution-scaled edges have no composite children")
+        return distribution_edge_steps(task, indices, add, limits=limits)
     if raw.get("version") == "mitra-task-realized-r0-v1":
         from r0.modules.priors.lib.mitra_inspection import mitra_steps
 
