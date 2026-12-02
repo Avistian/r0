@@ -16,6 +16,7 @@ from r0.modules.priors.lib.i2_batch_geometry import SampledI2BatchGeometry
 from r0.modules.priors.lib.i2_converted_geometry import SampledI2ConvertedGeometry
 from r0.modules.priors.lib.i2_exhaustion import I2ProposalExhaustedError
 from r0.modules.priors.lib.i2_geometry import SampledI2Geometry
+from r0.modules.priors.lib.i2_typed_batch_geometry import SampledI2TypedBatch
 
 
 def i2_evidence_request(request: RunRequest) -> bool:
@@ -97,7 +98,13 @@ def write_failure_evidence(
 
 def verify_failure_evidence(
     event: dict[str, Any], failure_log: Path, request: RunRequest
-) -> SampledI2Geometry | SampledI2BatchGeometry | SampledI2ConvertedGeometry | None:
+) -> (
+    SampledI2Geometry
+    | SampledI2BatchGeometry
+    | SampledI2ConvertedGeometry
+    | SampledI2TypedBatch
+    | None
+):
     """Verify a failure's sidecar before treating its task ID as terminal.
 
     Legacy failures without evidence retain their existing behavior. Local runner

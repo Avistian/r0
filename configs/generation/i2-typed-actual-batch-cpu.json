@@ -1,0 +1,30 @@
+{
+  "recipe": {
+    "rows": 24,
+    "features": 2,
+    "signal_features": 2,
+    "active_features": 2,
+    "context_rows": 8,
+    "split": 0,
+    "noise_ratio": 0.0,
+    "task_type": "binary",
+    "classes": 2,
+    "separation": 1.0,
+    "class_offsets": [],
+    "version": "linear-v1"
+  },
+  "seed": 19,
+  "count": 1,
+  "max_seconds": 60,
+  "max_bytes": 32000000,
+  "start": 0,
+  "group_size": 64,
+  "device": "cpu",
+  "sampling": null,
+  "causal_limits": null,
+  "construction": {
+    "controls_json": "{\"topology\": \"tabicl-i2-geometry\", \"version\": \"i2-geometry-construction-r0-v1\", \"task\": {\"rows\": 24, \"features\": 2, \"signal_features\": 2, \"active_features\": 2, \"context_rows\": 8, \"split\": 0, \"noise_ratio\": 0.0, \"task_type\": \"binary\", \"classes\": 2, \"separation\": 1.0, \"class_offsets\": [], \"version\": \"linear-v1\"}, \"request\": {\"source\": {\"proposals\": {\"min_nodes\": 2, \"max_nodes\": 2, \"groups\": [{\"name\": \"x\", \"count\": 2}, {\"name\": \"y\", \"count\": 1}], \"offset\": 1e+100, \"subsample\": false, \"filter_unpredictable_graphs\": true, \"proposal_limit\": 3, \"mode\": \"meta\", \"global_policy\": \"scalar-quantile-v1\", \"limits\": {\"nodes\": 1024, \"node_channels\": 1024, \"total_channels\": 8192, \"parameters\": 1000000, \"working_bytes\": 268435456}, \"raw_limits\": {\"draws\": 100000, \"numbers\": 1000000, \"working_bytes\": 268435456, \"state_bytes\": 1048576}, \"version\": \"i2-9530bd6-graph-proposal-request-v1\"}, \"geometry\": {\"topology\": {\"nodes\": 2, \"offset\": 1e+100, \"version\": \"cauchy-graph-prior-v1\"}, \"vocabularies\": [[\"a\", \"b\", \"c\"], []], \"target_vocabulary\": [\"n\", \"y\"], \"rows\": 16, \"context_rows\": 8, \"split\": 0, \"subsample\": false, \"width_prior\": {\"low\": 1, \"high\": 2, \"version\": \"joint-width-prior-v1\"}, \"calibration_rows\": 16, \"root_prior\": {\"families\": [\"gaussian\"], \"function\": {\"functions\": \"disc\", \"matrix\": {\"families\": [\"gaussian\", \"importance\", \"factorized\", \"kernel\", \"transformed\"], \"simple_families\": [\"gaussian\", \"importance\", \"factorized\", \"kernel\"], \"vector_family\": \"polynomial\", \"scalarization\": \"scalarized-weight-batches-v1\", \"version\": \"joint-matrix-prior-v1\"}, \"frequencies\": 256, \"max_discretization_cardinality\": 256, \"discretization_centers\": 2, \"version\": \"joint-function-prior-v1\"}, \"version\": \"joint-root-prior-v1\"}, \"function_prior\": {\"functions\": \"disc\", \"matrix\": {\"families\": [\"gaussian\", \"importance\", \"factorized\", \"kernel\", \"transformed\"], \"simple_families\": [\"gaussian\", \"importance\", \"factorized\", \"kernel\"], \"vector_family\": \"polynomial\", \"scalarization\": \"scalarized-weight-batches-v1\", \"version\": \"joint-matrix-prior-v1\"}, \"frequencies\": 256, \"max_discretization_cardinality\": 256, \"discretization_centers\": 2, \"version\": \"joint-function-prior-v1\"}, \"pipeline_prior\": {\"channel_importance\": true, \"l2_normalization\": true, \"node_importance\": true, \"gaussian_noise\": true, \"weight_family\": \"polynomial\", \"scalarization\": \"scalarized-weight-batches-v1\", \"converter\": {\"allow_kumaraswamy\": true, \"allow_activation\": true, \"disallow_target_warping\": false, \"variant\": \"readout-only\", \"version\": \"joint-numerical-converter-prior-v1\"}, \"version\": \"independent-node-pipeline-prior-v1\"}, \"converter_prior\": {\"modes\": [\"neighbor_func\"], \"function\": {\"functions\": \"disc\", \"matrix\": {\"families\": [\"gaussian\", \"importance\", \"factorized\", \"kernel\", \"transformed\"], \"simple_families\": [\"gaussian\", \"importance\", \"factorized\", \"kernel\"], \"vector_family\": \"polynomial\", \"scalarization\": \"scalarized-weight-batches-v1\", \"version\": \"joint-matrix-prior-v1\"}, \"frequencies\": 256, \"max_discretization_cardinality\": 256, \"discretization_centers\": 2, \"version\": \"joint-function-prior-v1\"}, \"embeddings\": {\"families\": [\"gaussian\"], \"function\": {\"functions\": \"disc\", \"matrix\": {\"families\": [\"gaussian\", \"importance\", \"factorized\", \"kernel\", \"transformed\"], \"simple_families\": [\"gaussian\", \"importance\", \"factorized\", \"kernel\"], \"vector_family\": \"polynomial\", \"scalarization\": \"scalarized-weight-batches-v1\", \"version\": \"joint-matrix-prior-v1\"}, \"frequencies\": 256, \"max_discretization_cardinality\": 256, \"discretization_centers\": 2, \"version\": \"joint-function-prior-v1\"}, \"version\": \"joint-root-prior-v1\"}, \"weight_family\": \"polynomial\", \"scalarization\": \"scalarized-weight-batches-v1\", \"version\": \"independent-category-converter-prior-v1\"}, \"composition\": {\"source\": \"tabiclv2\", \"mode\": \"aggregate\", \"aggregation\": \"sum\", \"version\": \"parent-composition-prior-v1\"}, \"mode\": \"meta\", \"categorical_policy\": \"shared\", \"global_policy\": \"scalar-quantile-v1\", \"limits\": {\"nodes\": 1024, \"node_channels\": 1024, \"total_channels\": 8192, \"parameters\": 1000000, \"working_bytes\": 268435456}, \"raw_limits\": {\"draws\": 100000, \"numbers\": 1000000, \"working_bytes\": 268435456, \"state_bytes\": 1048576}, \"version\": \"converted-graph-request-v1\"}, \"version\": \"i2-converted-geometry-request-v1\"}, \"later_rows\": [24], \"version\": \"i2-typed-actual-batch-request-v1\"}, \"engine\": \"PCG64\"}",
+    "seed": 31
+  },
+  "observation": null
+}
