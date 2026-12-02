@@ -14,7 +14,7 @@ modules:      ; $(VERIFY) python scripts/check_module_tests.py
 tokens:       ; $(VERIFY) python scripts/check_file_tokens.py
 # Fast default targets under five minutes; exhaustive shards remain explicit.
 TEST_OUT ?= $(or $(TMPDIR),/tmp)/r0-test-shards$(subst /,-,$(CURDIR))
-test:         ; $(VERIFY) pytest @tests/fast-suite.txt --durations=10
+test:         ; OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 $(VERIFY) pytest @tests/fast-suite.txt $(addprefix @,$(wildcard tests/fast-suites/*.txt)) --durations=10
 test-all:     ; $(VERIFY) python scripts/test_shards.py --parallel --out $(TEST_OUT) $(if $(TEST_JOBS),--count $(TEST_JOBS))
 test-serial:  ; $(VERIFY) pytest
 preflight:    ; $(VERIFY) python scripts/check_checkout.py && $(VERIFY) python scripts/check_hooks.py
