@@ -4,6 +4,7 @@ from dataclasses import asdict, fields
 from typing import Any, cast
 
 from r0.modules.priors.lib.causal_limits import CausalLimits
+from r0.modules.priors.lib.feature_rotation import FeatureRotationPlan
 from r0.modules.priors.lib.gp_column_decoding import gp_fields
 from r0.modules.priors.lib.imputation import imputation_specs_from_dict
 from r0.modules.priors.lib.latent_confounding import latent_confounding_from_dict
@@ -14,6 +15,7 @@ from r0.modules.priors.lib.observation_envelope_admission import observation_met
 from r0.modules.priors.lib.observation_sequence import (
     ConfoundingObservationStage,
     EncodingObservationStage,
+    FeatureRotationObservationStage,
     ImputationObservationStage,
     MaskObservationStage,
     MeasurementObservationStage,
@@ -69,7 +71,11 @@ def _decode_sequence(
             raise ValueError("observation stage controls must be object")
         control = cast(dict[str, Any], control)
         stage: ObservationStage
-        if kind == "moments":
+        if kind == "feature-rotation":
+            stage = FeatureRotationObservationStage(
+                FeatureRotationPlan(**gp_fields(control.get("plan"), FeatureRotationPlan))
+            )
+        elif kind == "moments":
             stage = MomentObservationStage(support_moment_specs_from_dict(control.get("specs")))
         elif kind == "quantiles":
             stage = QuantileObservationStage(quantile_specs_from_dict(control.get("specs")))

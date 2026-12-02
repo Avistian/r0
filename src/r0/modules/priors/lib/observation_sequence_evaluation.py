@@ -17,6 +17,7 @@ from r0.modules.priors.lib.observation_envelope_admission import observation_met
 from r0.modules.priors.lib.observation_sequence import (
     ConfoundingObservationStage,
     EncodingObservationStage,
+    FeatureRotationObservationStage,
     ImputationObservationStage,
     MaskObservationStage,
     MeasurementObservationStage,
@@ -155,7 +156,21 @@ def evaluate_observation_sequence(
         before = state.binding()
         schema_before = state.schema
         fit: dict[str, Any]
-        if isinstance(stage, ImputationObservationStage):
+        if isinstance(stage, FeatureRotationObservationStage):
+            width = state.inputs.shape[1]
+            shift = (
+                int(rng.integers(width)) if stage.plan.shift is None else stage.plan.shift % width
+            )
+            order = [(i - shift) % width for i in range(width)]
+            state.inputs = state.inputs[:, order]
+            state.mask = state.mask[:, order]
+            state.mask_probabilities = state.mask_probabilities[:, order]
+            if state.schema:
+                state.schema = tuple(state.schema[i] for i in order)
+            if private_mask_input is not None:
+                private_mask_input = private_mask_input[:, order]
+            fit = {"shift": shift, "output_to_input": order, "fit_scope": "none"}
+        elif isinstance(stage, ImputationObservationStage):
             assert private_mask_input is not None
             state.inputs, state.mask, fit = impute_observation(
                 stage.specs,
