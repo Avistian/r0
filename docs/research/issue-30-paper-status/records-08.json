@@ -1,0 +1,207 @@
+[
+  {
+    "original": {
+      "id": "OP.observation.35",
+      "option": "Target censoring",
+      "source": "OP 2.2/2.3/2.4",
+      "disposition": "INTERFACE_30",
+      "notes": ""
+    },
+    "status": "implemented_unverified",
+    "public_interfaces": [
+      "TargetTransformPlan"
+    ],
+    "documentation": [
+      "docs/issue-30-target-transforms.md"
+    ],
+    "verified_scope": "Recorded deterministic regression maps support power/log/bounded/clip transformations and original-unit restoration.",
+    "remaining": "Censoring here is clipping-style transformation, not a fully modeled survival/event indicator process; exact source tail law needs qualification.",
+    "evidence": [],
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "next_owner": "issue30"
+  },
+  {
+    "original": {
+      "id": "OP.observation.36",
+      "option": "Support-quantile classes",
+      "source": "OP 2.2/2.3/2.4",
+      "disposition": "INTERFACE_30",
+      "notes": ""
+    },
+    "status": "missing",
+    "public_interfaces": [
+      "ClassFrequencyRecipe",
+      "TabICLConversionOptions"
+    ],
+    "documentation": [
+      "docs/issue-28-class-frequencies.md",
+      "docs/research/issue-28-tabicl-conversion.md"
+    ],
+    "verified_scope": "Independent-calibration ClassFrequencyRecipe and full-batch I1 class conversions exist, but no integrated support-only observation target adapter.",
+    "remaining": "Add a support-scoped class-adapter wrapper with exact target-type/vocabulary/original-source restoration, fixed support boundaries and query-invariance checks.",
+    "evidence": [],
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "next_owner": "issue30"
+  },
+  {
+    "original": {
+      "id": "OP.observation.37",
+      "option": "Rank classes",
+      "source": "OP 2.2/2.3/2.4",
+      "disposition": "INTERFACE_30",
+      "notes": ""
+    },
+    "status": "missing",
+    "public_interfaces": [
+      "ClassFrequencyRecipe",
+      "TabICLConversionOptions"
+    ],
+    "documentation": [
+      "docs/issue-28-class-frequencies.md",
+      "docs/research/issue-28-tabicl-conversion.md"
+    ],
+    "verified_scope": "Independent-calibration ClassFrequencyRecipe and full-batch I1 class conversions exist, but no integrated support-only observation target adapter.",
+    "remaining": "Add a support-scoped class-adapter wrapper with exact target-type/vocabulary/original-source restoration, fixed support boundaries and query-invariance checks.",
+    "evidence": [],
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "next_owner": "issue30"
+  },
+  {
+    "original": {
+      "id": "OP.observation.38",
+      "option": "Label permutation",
+      "source": "OP 2.2/2.3/2.4",
+      "disposition": "INTERFACE_30",
+      "notes": ""
+    },
+    "status": "implemented_unverified",
+    "public_interfaces": [
+      "TabICLConversionOptions",
+      "sample_tabicl_conversion"
+    ],
+    "documentation": [
+      "docs/research/issue-28-tabicl-conversion.md"
+    ],
+    "verified_scope": "Pinned I1 conversion includes value/rank boundaries, occupied-label permutations and feature categorization.",
+    "remaining": "I1 full-batch generative conversion is not automatically P1 or support-only OP preprocessing; source-specific wrapper/fit scopes require qualification.",
+    "evidence": [],
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "next_owner": "issue30"
+  },
+  {
+    "original": {
+      "id": "OP.observation.39",
+      "option": "Label flips",
+      "source": "OP 2.2/2.3/2.4",
+      "disposition": "INTERFACE_30",
+      "notes": ""
+    },
+    "status": "implemented_unverified",
+    "public_interfaces": [
+      "TargetNoisePlan"
+    ],
+    "documentation": [
+      "docs/issue-30-target-noise.md"
+    ],
+    "verified_scope": "Explicit Gaussian/Laplace/Student target noise, symmetric label flips and transition matrices are implemented.",
+    "remaining": "Source task-level law and hyperparameters remain unspecified; avoid conflating label noise with structural intervention.",
+    "evidence": [],
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "next_owner": "issue30"
+  },
+  {
+    "original": {
+      "id": "OP.observation.40",
+      "option": "Balanced subgroups",
+      "source": "OP 2.2/2.3/2.4",
+      "disposition": "INTERFACE_30",
+      "notes": ""
+    },
+    "status": "missing",
+    "public_interfaces": [],
+    "documentation": [],
+    "verified_scope": "No observational subgroup draw/intercept/projection/interaction or volatility stage exists; source-owned TabICL subgroups are different.",
+    "remaining": "Implement explicit optional stage with retained group draws, source/observed distinction and authored undisclosed controls; integrate saved/online APIs.",
+    "evidence": [],
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "next_owner": "issue30"
+  },
+  {
+    "original": {
+      "id": "OP.observation.41",
+      "option": "Imbalanced subgroups",
+      "source": "OP 2.2/2.3/2.4",
+      "disposition": "INTERFACE_30",
+      "notes": ""
+    },
+    "status": "missing",
+    "public_interfaces": [],
+    "documentation": [],
+    "verified_scope": "No observational subgroup draw/intercept/projection/interaction or volatility stage exists; source-owned TabICL subgroups are different.",
+    "remaining": "Implement explicit optional stage with retained group draws, source/observed distinction and authored undisclosed controls; integrate saved/online APIs.",
+    "evidence": [],
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "next_owner": "issue30"
+  },
+  {
+    "original": {
+      "id": "OP.observation.42",
+      "option": "Subgroup intercepts",
+      "source": "OP 2.2/2.3/2.4",
+      "disposition": "INTERFACE_30",
+      "notes": ""
+    },
+    "status": "missing",
+    "public_interfaces": [],
+    "documentation": [],
+    "verified_scope": "No observational subgroup draw/intercept/projection/interaction or volatility stage exists; source-owned TabICL subgroups are different.",
+    "remaining": "Implement explicit optional stage with retained group draws, source/observed distinction and authored undisclosed controls; integrate saved/online APIs.",
+    "evidence": [],
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "next_owner": "issue30"
+  },
+  {
+    "original": {
+      "id": "OP.observation.43",
+      "option": "Subgroup one-hot projections",
+      "source": "OP 2.2/2.3/2.4",
+      "disposition": "INTERFACE_30",
+      "notes": ""
+    },
+    "status": "missing",
+    "public_interfaces": [],
+    "documentation": [],
+    "verified_scope": "No observational subgroup draw/intercept/projection/interaction or volatility stage exists; source-owned TabICL subgroups are different.",
+    "remaining": "Implement explicit optional stage with retained group draws, source/observed distinction and authored undisclosed controls; integrate saved/online APIs.",
+    "evidence": [],
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "next_owner": "issue30"
+  },
+  {
+    "original": {
+      "id": "OP.observation.44",
+      "option": "Subgroup-continuous interactions",
+      "source": "OP 2.2/2.3/2.4",
+      "disposition": "INTERFACE_30",
+      "notes": ""
+    },
+    "status": "missing",
+    "public_interfaces": [],
+    "documentation": [],
+    "verified_scope": "No observational subgroup draw/intercept/projection/interaction or volatility stage exists; source-owned TabICL subgroups are different.",
+    "remaining": "Implement explicit optional stage with retained group draws, source/observed distinction and authored undisclosed controls; integrate saved/online APIs.",
+    "evidence": [],
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "next_owner": "issue30"
+  }
+]

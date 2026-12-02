@@ -1,0 +1,279 @@
+[
+  {
+    "original": {
+      "id": "OP.observation.15",
+      "option": "Poisson counts",
+      "source": "OP 2.2/2.3/2.4",
+      "disposition": "INTERFACE_30",
+      "notes": ""
+    },
+    "status": "implemented_unverified",
+    "public_interfaces": [
+      "MeasurementStage",
+      "draw_measurements",
+      "ObservationRequest"
+    ],
+    "documentation": [
+      "docs/issue-30-measurements.md",
+      "docs/issue-30-marginal-observations.md",
+      "docs/issue-30-count-observations.md"
+    ],
+    "verified_scope": "Named affine/power/log/exp/mix/quadratic/noise/outlier/count/bounded/tail kernels are implemented with explicit controls and provenance.",
+    "remaining": "Validate the exact per-record source parameter, sampling and dimensionality contract; fixed-width linear mixing is not arbitrary feature-count augmentation.",
+    "evidence": [
+      "tests/priors/test_measurement_pipeline.py",
+      "tests/priors/test_linear_measurement.py",
+      "tests/priors/test_marginal_measurement.py",
+      "tests/priors/test_count_measurement.py"
+    ],
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "next_owner": "issue30"
+  },
+  {
+    "original": {
+      "id": "OP.observation.16",
+      "option": "Negative-binomial counts",
+      "source": "OP 2.2/2.3/2.4",
+      "disposition": "INTERFACE_30",
+      "notes": ""
+    },
+    "status": "implemented_unverified",
+    "public_interfaces": [
+      "MeasurementStage",
+      "draw_measurements",
+      "ObservationRequest"
+    ],
+    "documentation": [
+      "docs/issue-30-measurements.md",
+      "docs/issue-30-marginal-observations.md",
+      "docs/issue-30-count-observations.md"
+    ],
+    "verified_scope": "Named affine/power/log/exp/mix/quadratic/noise/outlier/count/bounded/tail kernels are implemented with explicit controls and provenance.",
+    "remaining": "Validate the exact per-record source parameter, sampling and dimensionality contract; fixed-width linear mixing is not arbitrary feature-count augmentation.",
+    "evidence": [
+      "tests/priors/test_measurement_pipeline.py",
+      "tests/priors/test_linear_measurement.py",
+      "tests/priors/test_marginal_measurement.py",
+      "tests/priors/test_count_measurement.py"
+    ],
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "next_owner": "issue30"
+  },
+  {
+    "original": {
+      "id": "OP.observation.17",
+      "option": "Uniform ordinal bins",
+      "source": "OP 2.2/2.3/2.4",
+      "disposition": "INTERFACE_30",
+      "notes": ""
+    },
+    "status": "implemented_unverified",
+    "public_interfaces": [
+      "QuantileColumnSpec",
+      "ColumnEncoding"
+    ],
+    "documentation": [
+      "docs/issue-30-quantile-maps.md",
+      "docs/issue-30-column-encodings.md"
+    ],
+    "verified_scope": "Context-fitted uniform/normal/rank-like numerical maps and explicit ordinal encodings exist.",
+    "remaining": "Exact high-cardinality or source empirical-rank discretization law and source fitting scope need binding; interpolation conventions are explicit r0 choices.",
+    "evidence": [],
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "next_owner": "issue30"
+  },
+  {
+    "original": {
+      "id": "OP.observation.18",
+      "option": "Quantile ordinal bins",
+      "source": "OP 2.2/2.3/2.4",
+      "disposition": "INTERFACE_30",
+      "notes": ""
+    },
+    "status": "implemented_unverified",
+    "public_interfaces": [
+      "QuantileColumnSpec",
+      "ColumnEncoding"
+    ],
+    "documentation": [
+      "docs/issue-30-quantile-maps.md",
+      "docs/issue-30-column-encodings.md"
+    ],
+    "verified_scope": "Context-fitted uniform/normal/rank-like numerical maps and explicit ordinal encodings exist.",
+    "remaining": "Exact high-cardinality or source empirical-rank discretization law and source fitting scope need binding; interpolation conventions are explicit r0 choices.",
+    "evidence": [],
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "next_owner": "issue30"
+  },
+  {
+    "original": {
+      "id": "OP.observation.19",
+      "option": "Kumaraswamy morphing",
+      "source": "OP 2.2/2.3/2.4",
+      "disposition": "INTERFACE_30",
+      "notes": ""
+    },
+    "status": "implemented_unverified",
+    "public_interfaces": [
+      "MeasurementStage"
+    ],
+    "documentation": [
+      "docs/issue-30-marginal-observations.md"
+    ],
+    "verified_scope": "Readout Kumaraswamy CDF on explicit bounded values is implemented separately from structural equations.",
+    "remaining": "Verify exact source input normalization/domain and a/b distributions; current authored controls are not all paper settings.",
+    "evidence": [
+      "tests/priors/test_marginal_measurement.py"
+    ],
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "next_owner": "issue30"
+  },
+  {
+    "original": {
+      "id": "OP.observation.20",
+      "option": "Heteroscedastic observation noise",
+      "source": "OP 2.2/2.3/2.4",
+      "disposition": "INTERFACE_30",
+      "notes": ""
+    },
+    "status": "implemented_unverified",
+    "public_interfaces": [
+      "MeasurementStage",
+      "draw_measurements",
+      "ObservationRequest"
+    ],
+    "documentation": [
+      "docs/issue-30-measurements.md",
+      "docs/issue-30-marginal-observations.md",
+      "docs/issue-30-count-observations.md"
+    ],
+    "verified_scope": "Named affine/power/log/exp/mix/quadratic/noise/outlier/count/bounded/tail kernels are implemented with explicit controls and provenance.",
+    "remaining": "Validate the exact per-record source parameter, sampling and dimensionality contract; fixed-width linear mixing is not arbitrary feature-count augmentation.",
+    "evidence": [
+      "tests/priors/test_measurement_pipeline.py",
+      "tests/priors/test_linear_measurement.py",
+      "tests/priors/test_marginal_measurement.py",
+      "tests/priors/test_count_measurement.py"
+    ],
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "next_owner": "issue30"
+  },
+  {
+    "original": {
+      "id": "OP.observation.21",
+      "option": "Sparse gross outliers",
+      "source": "OP 2.2/2.3/2.4",
+      "disposition": "INTERFACE_30",
+      "notes": ""
+    },
+    "status": "implemented_unverified",
+    "public_interfaces": [
+      "MeasurementStage",
+      "draw_measurements",
+      "ObservationRequest"
+    ],
+    "documentation": [
+      "docs/issue-30-measurements.md",
+      "docs/issue-30-marginal-observations.md",
+      "docs/issue-30-count-observations.md"
+    ],
+    "verified_scope": "Named affine/power/log/exp/mix/quadratic/noise/outlier/count/bounded/tail kernels are implemented with explicit controls and provenance.",
+    "remaining": "Validate the exact per-record source parameter, sampling and dimensionality contract; fixed-width linear mixing is not arbitrary feature-count augmentation.",
+    "evidence": [
+      "tests/priors/test_measurement_pipeline.py",
+      "tests/priors/test_linear_measurement.py",
+      "tests/priors/test_marginal_measurement.py",
+      "tests/priors/test_count_measurement.py"
+    ],
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "next_owner": "issue30"
+  },
+  {
+    "original": {
+      "id": "OP.observation.22",
+      "option": "MCAR missingness",
+      "source": "OP 2.2/2.3/2.4",
+      "disposition": "INTERFACE_30",
+      "notes": ""
+    },
+    "status": "implemented_verified",
+    "public_interfaces": [
+      "MissingnessPlan",
+      "draw_missingness",
+      "ObservationRequest"
+    ],
+    "documentation": [
+      "docs/issue-30-missingness.md"
+    ],
+    "verified_scope": "MCAR independent uniforms and mask replay are checked by retained cross-family observation packet.",
+    "remaining": "Source missingness probability law remains caller supplied; finite mask rate is not guaranteed.",
+    "evidence": [
+      "https://github.com/Avistian/r0/pull/170",
+      "tests/priors/test_missingness.py"
+    ],
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "next_owner": "issue30"
+  },
+  {
+    "original": {
+      "id": "OP.observation.23",
+      "option": "MAR missingness",
+      "source": "OP 2.2/2.3/2.4",
+      "disposition": "INTERFACE_30",
+      "notes": ""
+    },
+    "status": "implemented_unverified",
+    "public_interfaces": [
+      "MissingnessPlan",
+      "SimulatorObservationRequest"
+    ],
+    "documentation": [
+      "docs/issue-30-missingness.md",
+      "docs/issue-30-simulator-drivers.md"
+    ],
+    "verified_scope": "Observed-column logistic MAR and explicit self/target/latent MNAR drivers are integrated with saved replay.",
+    "remaining": "Full source mask-mixture laws and indicator policy are not inferred from generic support; retain generative target-dependence distinctions.",
+    "evidence": [
+      "tests/priors/test_missingness.py",
+      "tests/priors/test_missingness_censor.py"
+    ],
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "next_owner": "issue30"
+  },
+  {
+    "original": {
+      "id": "OP.observation.24",
+      "option": "MNAR missingness",
+      "source": "OP 2.2/2.3/2.4",
+      "disposition": "INTERFACE_30",
+      "notes": ""
+    },
+    "status": "implemented_unverified",
+    "public_interfaces": [
+      "MissingnessPlan",
+      "SimulatorObservationRequest"
+    ],
+    "documentation": [
+      "docs/issue-30-missingness.md",
+      "docs/issue-30-simulator-drivers.md"
+    ],
+    "verified_scope": "Observed-column logistic MAR and explicit self/target/latent MNAR drivers are integrated with saved replay.",
+    "remaining": "Full source mask-mixture laws and indicator policy are not inferred from generic support; retain generative target-dependence distinctions.",
+    "evidence": [
+      "tests/priors/test_missingness.py",
+      "tests/priors/test_missingness_censor.py"
+    ],
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "next_owner": "issue30"
+  }
+]

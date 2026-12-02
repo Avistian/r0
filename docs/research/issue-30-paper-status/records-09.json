@@ -1,0 +1,212 @@
+[
+  {
+    "original": {
+      "id": "OP.observation.45",
+      "option": "Volatility shock module",
+      "source": "OP 2.2/2.3/2.4",
+      "disposition": "INTERFACE_30",
+      "notes": ""
+    },
+    "status": "missing",
+    "public_interfaces": [],
+    "documentation": [],
+    "verified_scope": "No observational subgroup draw/intercept/projection/interaction or volatility stage exists; source-owned TabICL subgroups are different.",
+    "remaining": "Implement explicit optional stage with retained group draws, source/observed distinction and authored undisclosed controls; integrate saved/online APIs.",
+    "evidence": [],
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "next_owner": "issue30"
+  },
+  {
+    "original": {
+      "id": "OP.observation.46",
+      "option": "Posthoc shared latent confounding",
+      "source": "OP 2.2/2.3/2.4",
+      "disposition": "INTERFACE_30",
+      "notes": ""
+    },
+    "status": "implemented_unverified",
+    "public_interfaces": [
+      "LatentConfoundingPlan"
+    ],
+    "documentation": [
+      "docs/issue-30-latent-confounding.md"
+    ],
+    "verified_scope": "Joint support-normalized latent additions to selected features and regression targets are integrated.",
+    "remaining": "Source strength/gate distributions and complete profile assembly remain unverified; numeric equation capability is present.",
+    "evidence": [],
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "next_owner": "issue30"
+  },
+  {
+    "original": {
+      "id": "OP.observation.47",
+      "option": "Spurious support shortcuts",
+      "source": "OP 2.2/2.3/2.4",
+      "disposition": "INTERFACE_30",
+      "notes": ""
+    },
+    "status": "missing",
+    "public_interfaces": [],
+    "documentation": [],
+    "verified_scope": "No explicit source-scoped label-conditioned shortcut observation stage exists.",
+    "remaining": "Implement synthetic Y-to-X support/query stress law with support-only normalization, preserved original labels/driver custody and clear separation from learner preprocessing or selection feedback.",
+    "evidence": [],
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "next_owner": "issue30"
+  },
+  {
+    "original": {
+      "id": "OP.observation.48",
+      "option": "Affine query covariate shift",
+      "source": "OP 2.2/2.3/2.4",
+      "disposition": "INTERFACE_30",
+      "notes": ""
+    },
+    "status": "implemented_unverified",
+    "public_interfaces": [
+      "QueryShiftSpec"
+    ],
+    "documentation": [
+      "docs/issue-30-query-shifts.md"
+    ],
+    "verified_scope": "Explicit query-only affine shifts with raw/support-scaled/support-centered units and retained moments are integrated.",
+    "remaining": "Source sampled shift-strength and gate laws require separate named configuration.",
+    "evidence": [],
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "next_owner": "issue30"
+  },
+  {
+    "original": {
+      "id": "OP.observation.49",
+      "option": "Low/mild/hard profiles",
+      "source": "OP 2.2/2.3/2.4",
+      "disposition": "INTERFACE_30",
+      "notes": ""
+    },
+    "status": "missing",
+    "public_interfaces": [
+      "ObservationHyperprior"
+    ],
+    "documentation": [
+      "docs/issue-30-observation-hyperpriors.md"
+    ],
+    "verified_scope": "Numeric observation hyperpriors exist; no source LOW/MILD/HARD full-profile bundle is established.",
+    "remaining": "Create explicit qualified profile bundles with complete source parameters where disclosed; preserve undisclosed fields.",
+    "evidence": [],
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "next_owner": "issue30"
+  },
+  {
+    "original": {
+      "id": "OP.observation.50",
+      "option": "Linear curriculum",
+      "source": "OP 2.2/2.3/2.4",
+      "disposition": "INTERFACE_30",
+      "notes": ""
+    },
+    "status": "missing",
+    "public_interfaces": [
+      "CurriculumPlan"
+    ],
+    "documentation": [
+      "docs/issue-30-curricula.md"
+    ],
+    "verified_scope": "Piecewise constant phase quotas exist, not continuous linear/cosine mixing schedules.",
+    "remaining": "Add versioned deterministic task-addressed linear/cosine schedule probabilities with exact retained phase/progress provenance.",
+    "evidence": [],
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "next_owner": "issue30"
+  },
+  {
+    "original": {
+      "id": "OP.observation.51",
+      "option": "Cosine curriculum",
+      "source": "OP 2.2/2.3/2.4",
+      "disposition": "INTERFACE_30",
+      "notes": ""
+    },
+    "status": "missing",
+    "public_interfaces": [
+      "CurriculumPlan"
+    ],
+    "documentation": [
+      "docs/issue-30-curricula.md"
+    ],
+    "verified_scope": "Piecewise constant phase quotas exist, not continuous linear/cosine mixing schedules.",
+    "remaining": "Add versioned deterministic task-addressed linear/cosine schedule probabilities with exact retained phase/progress provenance.",
+    "evidence": [],
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "next_owner": "issue30"
+  },
+  {
+    "original": {
+      "id": "OP.observation.52",
+      "option": "Step curriculum",
+      "source": "OP 2.2/2.3/2.4",
+      "disposition": "INTERFACE_30",
+      "notes": ""
+    },
+    "status": "implemented_unverified",
+    "public_interfaces": [
+      "CurriculumPlan",
+      "CurriculumPhase"
+    ],
+    "documentation": [
+      "docs/issue-30-curricula.md"
+    ],
+    "verified_scope": "Explicit finite step phases and global ID ranges are implemented.",
+    "remaining": "Bind source realism profile endpoints and task-count versus training-step schedule semantics.",
+    "evidence": [],
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "next_owner": "issue30"
+  },
+  {
+    "original": {
+      "id": "OP.observation.53",
+      "option": "Task rejection/resampling",
+      "source": "OP 2.2/2.3/2.4",
+      "disposition": "INTERFACE_30",
+      "notes": ""
+    },
+    "status": "implemented_unverified",
+    "public_interfaces": [
+      "TabICLRetryRequest",
+      "TabICLFilterOptions"
+    ],
+    "documentation": [
+      "docs/research/issue-28-tabicl-retries.md"
+    ],
+    "verified_scope": "Named source retry/filter policy retains attempts and exhaustion; valid weak tasks remain available outside opt-in policy.",
+    "remaining": "Source OP/A1/K1 filter metrics and thresholds are not replaced by the I1 policy; root owns generic usefulness protocol.",
+    "evidence": [],
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "next_owner": "issue30"
+  },
+  {
+    "original": {
+      "id": "TA.boundary.01",
+      "option": "Label-frequency reweighting",
+      "source": "TA A.2/A.4",
+      "disposition": "INTERFACE_30",
+      "notes": ""
+    },
+    "status": "missing",
+    "public_interfaces": [],
+    "documentation": [],
+    "verified_scope": "Intervention environments exist, but TAFFY label/covariate/within-class reweighting, KL strength calibration and reweighted support/query assembly do not.",
+    "remaining": "Implement explicit source-qualified environment weighting and assembly; generic intervention pairs are not these statistical shifts.",
+    "evidence": [],
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "next_owner": "root"
+  }
+]

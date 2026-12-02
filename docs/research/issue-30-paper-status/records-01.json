@@ -1,0 +1,235 @@
+[
+  {
+    "original": {
+      "id": "P1.boundary.01",
+      "option": "Equal SCM/BNN table mixture",
+      "source": "P1 4.5/C.2/Table5",
+      "disposition": "INTERFACE_30",
+      "notes": ""
+    },
+    "status": "implemented_unverified",
+    "public_interfaces": [
+      "categorical_source_request"
+    ],
+    "documentation": [
+      "docs/issue-30-categorical-sources.md"
+    ],
+    "verified_scope": "Explicit 1:1 table-level categorical mixture is expressible; SCM and standalone network components exist.",
+    "remaining": "A pinned complete original P1 SCM/BNN assembled profile and saved qualified mixture fixture remain unverified.",
+    "evidence": [],
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "next_owner": "issue30"
+  },
+  {
+    "original": {
+      "id": "P1.boundary.02",
+      "option": "Sampled class boundaries",
+      "source": "P1 4.5/C.2/Table5",
+      "disposition": "INTERFACE_30",
+      "notes": ""
+    },
+    "status": "implemented_unverified",
+    "public_interfaces": [
+      "TabICLConversionOptions",
+      "sample_tabicl_conversion"
+    ],
+    "documentation": [
+      "docs/research/issue-28-tabicl-conversion.md"
+    ],
+    "verified_scope": "Pinned I1 conversion includes value/rank boundaries, occupied-label permutations and feature categorization.",
+    "remaining": "I1 full-batch generative conversion is not automatically P1 or support-only OP preprocessing; source-specific wrapper/fit scopes require qualification.",
+    "evidence": [],
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "next_owner": "issue30"
+  },
+  {
+    "original": {
+      "id": "P1.boundary.03",
+      "option": "Class permutation",
+      "source": "P1 4.5/C.2/Table5",
+      "disposition": "INTERFACE_30",
+      "notes": ""
+    },
+    "status": "implemented_unverified",
+    "public_interfaces": [
+      "TabICLConversionOptions",
+      "sample_tabicl_conversion"
+    ],
+    "documentation": [
+      "docs/research/issue-28-tabicl-conversion.md"
+    ],
+    "verified_scope": "Pinned I1 conversion includes value/rank boundaries, occupied-label permutations and feature categorization.",
+    "remaining": "I1 full-batch generative conversion is not automatically P1 or support-only OP preprocessing; source-specific wrapper/fit scopes require qualification.",
+    "evidence": [],
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "next_owner": "issue30"
+  },
+  {
+    "original": {
+      "id": "P1.boundary.04",
+      "option": "Categorical-column binning",
+      "source": "P1 4.5/C.2/Table5",
+      "disposition": "INTERFACE_30",
+      "notes": ""
+    },
+    "status": "implemented_unverified",
+    "public_interfaces": [
+      "TabICLConversionOptions",
+      "sample_tabicl_conversion"
+    ],
+    "documentation": [
+      "docs/research/issue-28-tabicl-conversion.md"
+    ],
+    "verified_scope": "Pinned I1 conversion includes value/rank boundaries, occupied-label permutations and feature categorization.",
+    "remaining": "I1 full-batch generative conversion is not automatically P1 or support-only OP preprocessing; source-specific wrapper/fit scopes require qualification.",
+    "evidence": [],
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "next_owner": "issue30"
+  },
+  {
+    "original": {
+      "id": "P1.boundary.05",
+      "option": "Categorical-label shuffling",
+      "source": "P1 4.5/C.2/Table5",
+      "disposition": "INTERFACE_30",
+      "notes": ""
+    },
+    "status": "implemented_unverified",
+    "public_interfaces": [
+      "TabICLConversionOptions",
+      "sample_tabicl_conversion"
+    ],
+    "documentation": [
+      "docs/research/issue-28-tabicl-conversion.md"
+    ],
+    "verified_scope": "Pinned I1 conversion includes value/rank boundaries, occupied-label permutations and feature categorization.",
+    "remaining": "I1 full-batch generative conversion is not automatically P1 or support-only OP preprocessing; source-specific wrapper/fit scopes require qualification.",
+    "evidence": [],
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "next_owner": "issue30"
+  },
+  {
+    "original": {
+      "id": "P1.boundary.06",
+      "option": "Feature-index rotation",
+      "source": "P1 4.5/C.2/Table5",
+      "disposition": "INTERFACE_30",
+      "notes": ""
+    },
+    "status": "missing",
+    "public_interfaces": [
+      "MeasurementStage"
+    ],
+    "documentation": [
+      "docs/issue-30-measurements.md"
+    ],
+    "verified_scope": "Authored linear-mix can encode a column permutation, but there is no distinct source feature-index rotation sampler/custody profile.",
+    "remaining": "Implement a source-qualified cyclic rotation control and retained sampled offset; do not call an arbitrary permutation equivalent.",
+    "evidence": [],
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "next_owner": "issue28"
+  },
+  {
+    "original": {
+      "id": "P1.boundary.07",
+      "option": "Support-only preprocessing",
+      "source": "P1 4.5/C.2/Table5",
+      "disposition": "INTERFACE_30",
+      "notes": ""
+    },
+    "status": "implemented_verified",
+    "public_interfaces": [
+      "SupportMomentSpec",
+      "ObservationRequest"
+    ],
+    "documentation": [
+      "docs/issue-30-support-moments.md"
+    ],
+    "verified_scope": "Context-only moments and support-derived clipping are available with frozen fits and replay; constant support preserved.",
+    "remaining": "Original-source variance/floor and clipping defaults remain qualified; no query calibration.",
+    "evidence": [
+      "tests/priors/test_support_moments.py",
+      "configs/generation/support-moments-cpu.json",
+      "https://github.com/Avistian/r0/pull/170"
+    ],
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "next_owner": "issue30"
+  },
+  {
+    "original": {
+      "id": "P1.boundary.08",
+      "option": "Inference-only power scaling",
+      "source": "P1 4.5/C.2/Table5",
+      "disposition": "INTERFACE_30",
+      "notes": ""
+    },
+    "status": "implemented_unverified",
+    "public_interfaces": [
+      "MeasurementStage"
+    ],
+    "documentation": [
+      "docs/issue-30-measurements.md"
+    ],
+    "verified_scope": "Explicit signed-power transforms are available.",
+    "remaining": "Inference-only source ensemble policy belongs to inference delivery, not implicit pretraining; no source ensemble reproduction asserted.",
+    "evidence": [],
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "next_owner": "issue30"
+  },
+  {
+    "original": {
+      "id": "P2.boundary.01",
+      "option": "Kumaraswamy observation warp",
+      "source": "P2 Methods Post-processing",
+      "disposition": "INTERFACE_30",
+      "notes": ""
+    },
+    "status": "implemented_unverified",
+    "public_interfaces": [
+      "MeasurementStage"
+    ],
+    "documentation": [
+      "docs/issue-30-marginal-observations.md"
+    ],
+    "verified_scope": "Readout Kumaraswamy CDF on explicit bounded values is implemented separately from structural equations.",
+    "remaining": "Verify exact source input normalization/domain and a/b distributions; current authored controls are not all paper settings.",
+    "evidence": [
+      "tests/priors/test_marginal_measurement.py"
+    ],
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "next_owner": "issue30"
+  },
+  {
+    "original": {
+      "id": "P2.boundary.02",
+      "option": "Random-cardinality quantization",
+      "source": "P2 Methods Post-processing",
+      "disposition": "INTERFACE_30",
+      "notes": ""
+    },
+    "status": "implemented_unverified",
+    "public_interfaces": [
+      "ColumnEncoding",
+      "TabICLConversionOptions"
+    ],
+    "documentation": [
+      "docs/issue-30-column-encodings.md",
+      "docs/research/issue-28-tabicl-conversion.md"
+    ],
+    "verified_scope": "Fixed cutpoints and independently source-sampled categorical conversion exist.",
+    "remaining": "Pin P2 random cardinality law and link it to public observed-column conversion without substituting I1 laws.",
+    "evidence": [],
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "next_owner": "issue30"
+  }
+]
