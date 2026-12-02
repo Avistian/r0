@@ -50,3 +50,24 @@ def test_changed_original_inventory_is_not_silently_accepted(tmp_path: Path) -> 
     path.write_text(json.dumps(rows))
     with pytest.raises(ValueError, match="723 distinct"):
         module.build()
+
+
+def test_scoped_claim_cannot_silently_complete_an_inventory_row(tmp_path: Path) -> None:
+    module = load(tmp_path)
+    path = module.OUT / "semantic-claims-171.json"
+    packet = json.loads(path.read_text())
+    packet["payload"]["claims"][0]["inventory_row_complete"] = True
+    path.write_text(json.dumps(packet))
+    with pytest.raises(ValueError, match="incomplete rows"):
+        module.build()
+
+
+def test_frozen_chunk_partition_does_not_allow_duplicate_ids(tmp_path: Path) -> None:
+    module = load(tmp_path)
+    path = module.OUT / "record-partition.json"
+    partition = json.loads(path.read_text())
+    first = next(iter(partition.values()))
+    first[1] = first[0]
+    path.write_text(json.dumps(partition))
+    with pytest.raises(ValueError, match="every inventory ID"):
+        module.build()

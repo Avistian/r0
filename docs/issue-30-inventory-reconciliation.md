@@ -11,7 +11,8 @@ the concrete requirement and its original stable ID and disposition.
 This completes accounting, **not semantic acceptance**. The ledger does not
 turn a document reference, existing module, successful test or inspected path
 into proof that an option is implemented correctly. All final acceptances remain
-PENDING. There are 712 REVIEW_REQUIRED records and 11 UNKNOWN_SOURCE_LAW records.
+PENDING. The initial snapshot had 712 REVIEW_REQUIRED records and 11 UNKNOWN_SOURCE_LAW
+records. Explicit scoped evidence updates are counted separately in the summary.
 Review-required does not mean missing code: existing evidence must be reconciled
 against the exact requirement before claiming closure or adding duplicate code.
 
@@ -80,3 +81,25 @@ snapshots and the main-tree snapshot are frozen at `4a5083c`; the proposed tree
 snapshot is frozen at `eec7308`. Updating those inputs is an explicit reviewed
 reconciliation, not an automatic promotion to main evidence. For an immutable
 navigation link use `https://github.com/Avistian/r0/blob/4a5083cb604c0276b1cf0eb6a2ada02cc152f577/<path>#L<line>`.
+
+## Scoped semantic evidence increments
+
+`semantic-claims-*.json` retains explicitly reviewed author-evidence packets by
+inventory ID, source PR and immutable commit. This is separate from navigation
+pointers. Rows with such a packet become `SCOPED_EVIDENCE_PROPOSED`; they do not
+become complete or source-equivalent. Every claim must say
+`inventory_row_complete: false`, retain its precise scope and list remaining work.
+Unknown source laws remain UNKNOWN even if a useful r0 component has evidence.
+The current noise packet is #171 at `3a30096`, with five bounded claims for
+P1.net.05/.06, PFN.function.08 and TA.intervention.05/.08. Its independent numerical
+oracle was executed by the author; that is not independent reviewer acceptance.
+The #173 activation packet at `807c961` adds 27 scoped ACT equation claims with
+108 scalar/vector float32/64 checks. Each original field is retained; `status` is
+additionally normalized to `claim_status`. Its rank, step/heaviside-at-zero and
+authored smooth-ReLU parameter qualifications remain explicit. This is new
+inspectable evidence for existing components, not 27 new algorithms.
+
+The `record-partition.json` snapshot fixes the inventory IDs in each output chunk.
+Adding an explicit semantic packet changes only affected rows and the summary,
+rather than shifting every subsequent chunk. An oversized chunk fails visibly
+and requires an explicit local repartition; records are never silently dropped.
