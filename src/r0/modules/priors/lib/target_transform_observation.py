@@ -8,6 +8,10 @@ import torch
 from r0.modules.priors.lib.causal_limits import CausalLimits
 from r0.modules.priors.lib.generation_errors import GenerationResourceError
 from r0.modules.priors.lib.representatives import record_fingerprint
+from r0.modules.priors.lib.support_quantile_target import (
+    SupportQuantileTargetPlan,
+    apply_support_quantile_target,
+)
 from r0.modules.priors.lib.support_target_transform import apply_support_target_transform
 from r0.modules.priors.lib.target_transform import (
     SupportTargetTransformPlan,
@@ -17,7 +21,7 @@ from r0.modules.priors.lib.target_transform import (
 
 
 def transform_observed_targets(
-    plan: TargetTransformPlan | SupportTargetTransformPlan,
+    plan: TargetTransformPlan | SupportTargetTransformPlan | SupportQuantileTargetPlan,
     targets: torch.Tensor,
     *,
     task_type: str,
@@ -35,16 +39,25 @@ def transform_observed_targets(
         raise ValueError("target transform requires CPU float64 source regression targets")
     if 65536 + 128 * targets.numel() * (feature_width + 1) > limits.working_bytes:
         raise GenerationResourceError("combined target transform workspace exceeds limits")
-    if isinstance(plan, SupportTargetTransformPlan):
+    if isinstance(plan, (SupportTargetTransformPlan, SupportQuantileTargetPlan)):
         if context_indices is None:
             raise ValueError("support target transform requires explicit support indices")
-        output, calibration = apply_support_target_transform(
-            plan,
-            targets,
-            context_indices,
-            task_type=task_type,
-            limits=limits,
-        )
+        if isinstance(plan, SupportQuantileTargetPlan):
+            output, calibration = apply_support_quantile_target(
+                plan,
+                targets,
+                context_indices,
+                task_type=task_type,
+                limits=limits,
+            )
+        else:
+            output, calibration = apply_support_target_transform(
+                plan,
+                targets,
+                context_indices,
+                task_type=task_type,
+                limits=limits,
+            )
         return output, {
             "plan": asdict(plan),
             "calibration": calibration,

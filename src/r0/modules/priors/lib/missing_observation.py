@@ -70,7 +70,7 @@ from r0.modules.priors.lib.target_noise_observation import (
     replay_target_observation,
     validate_observed_targets,
 )
-from r0.modules.priors.lib.target_transform import SupportTargetTransformPlan, TargetTransformPlan
+from r0.modules.priors.lib.target_transform import RegressionTargetPlan
 from r0.modules.priors.lib.training_features import TrainingFeature
 
 if TYPE_CHECKING:
@@ -109,7 +109,7 @@ def observe_missingness(
     confounding: LatentConfoundingPlan | None = None,
     imputations: tuple[ImputationSpec, ...] = (),
     target_noise: TargetNoisePlan | TargetMixtureNoisePlan | None = None,
-    target_transform: TargetTransformPlan | SupportTargetTransformPlan | None = None,
+    target_transform: RegressionTargetPlan | None = None,
     latent: torch.Tensor | None = None,
     latent_provenance: str | None = None,
     limits: CausalLimits = _DEFAULT,
