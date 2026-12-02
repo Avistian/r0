@@ -210,32 +210,89 @@
     "remaining_kind": "source_assembly_and_qualification",
     "independent_final_acceptance": "PENDING"
   },
-  "Sef13e2c435c2": {
-    "public_interfaces": [],
-    "verified_scope": "Generic quantile and fixed-step numerical primitives exist; the named stage2+ source-gated coarsening policy is not yet in this published snapshot.",
-    "remaining": "Issue29 is binding the disclosed 10% table gate, random feature subset and 2–8-level equal-frequency or rounding choice. Source subset law, rounding steps and fit/tie conventions require explicit adaptation.",
+  "S750dd32f898f": {
+    "public_interfaces": [
+      "KumoCoarseningObservationStage"
+    ],
+    "verified_scope": "Named stage2+ Kumo coarsening binds the disclosed10% table gate to explicitly configured feature-share selection and2–8-level equal-frequency or rounding choices. Nine focused checks and14 independent scalar cases pass with retained public transport.",
+    "remaining": "Source feature-share/level/mode/round-step and fitting conventions remain explicit adaptations. A gate probability is not the observed activity rate; constants and ties may produce fewer occupied levels.",
     "documentation": [
-      "https://github.com/Avistian/r0/blob/4a5083c/docs/issue-28-30-paper-coverage.md"
+      "https://github.com/Avistian/r0/blob/78c665f/docs/issue-30-kumo-coarsening.md"
     ],
     "evidence": [],
     "next_owner": "issue29",
-    "implementation_reference": "baseline components main:4a5083c; named binding in progress, not published",
+    "implementation_reference": "proposed PR238:78c665f",
     "source_fidelity": "qualified finite component/adaptation; no complete source-paper equivalence",
-    "remaining_kind": "missing_source_binding",
+    "remaining_kind": "source_assembly_and_qualification",
     "independent_final_acceptance": "PENDING"
   },
-  "Se057810be18d": {
-    "public_interfaces": [],
-    "verified_scope": "Generic rank/ordinal primitives exist; the named source-gated power-law high-cardinality policy is not yet in this published snapshot.",
-    "remaining": "Issue29 is binding the 5% table gate,1–3 selected columns,>=201 rows and >200 declared categories. Power-law parameters/ties/fitting conventions must remain explicit; absent categories are preserved.",
+  "Sc5483f0f1344": {
+    "public_interfaces": [
+      "KumoHighCardinalityPlan",
+      "KumoHighCardinalityObservationStage"
+    ],
+    "verified_scope": "KumoHighCardinalityPlan binds stage2/3, the0.05 table gate,>=201 rows and1–3 selected numerical columns to explicitly configured power-law rank buckets with>200 occupied fit categories. Nine focused checks and four-shape/12-column independent scalar allocation witnesses pass, including retained fit/observed counts and public transport.",
+    "remaining": "Category/exponent choices, positive integer largest-remainder allocation, row-index tie rule and context/population scope are explicit source-undisclosed adaptations. All-tied rows may receive different row-order codes; gate probability is not realized application rate; infeasible chosen columns are retained rather than rerolled.",
     "documentation": [
-      "https://github.com/Avistian/r0/blob/4a5083c/docs/issue-28-30-paper-coverage.md"
+      "https://github.com/Avistian/r0/blob/c7c5cb9/docs/issue-30-kumo-high-cardinality.md"
     ],
     "evidence": [],
     "next_owner": "issue29",
-    "implementation_reference": "baseline components main:4a5083c; named binding in progress, not published",
+    "implementation_reference": "proposed PR243:c7c5cb9",
     "source_fidelity": "qualified finite component/adaptation; no complete source-paper equivalence",
-    "remaining_kind": "missing_source_binding",
+    "remaining_kind": "source_assembly_and_qualification",
+    "independent_final_acceptance": "PENDING"
+  },
+  "Sf6648d813366": {
+    "public_interfaces": [
+      "generate_dual_targets",
+      "DualTargetRecipe"
+    ],
+    "verified_scope": "Existing generate_dual_targets/DualTargetRecipe retains continuous and fixed-threshold categorical views of the identical underlying table and split. Runnable dual-target config, focused mapping checks, JSON recipe replay and ZIP roundtrip are documented on the pinned main baseline.",
+    "remaining": "Named r0 reconstruction uses explicit fixed cutpoints and upper ties without query fitting; G1 exact class mapping and whole source profile remain undisclosed/unverified.",
+    "documentation": [
+      "https://github.com/Avistian/r0/blob/4a5083cb604c0276b1cf0eb6a2ada02cc152f577/docs/issue-28-atomic-delivery.md"
+    ],
+    "evidence": [],
+    "next_owner": "issue28",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577; inspected retained older scoped evidence",
+    "source_fidelity": "qualified finite component/adaptation; no complete source-paper equivalence",
+    "remaining_kind": "source_assembly_and_qualification",
+    "independent_final_acceptance": "PENDING"
+  },
+  "Sbe673a1c0907": {
+    "public_interfaces": [
+      "CausalActivation",
+      "FrozenRFFFunction"
+    ],
+    "verified_scope": "Existing frozen sinusoidal/RFF configuration retains two256-row independent NumPy sine-equation checks (max errors9.548e-15/7.744e-15), deterministic regeneration and numerical trace inspection on the documented historical baseline.",
+    "remaining": "These are inspected retained historical results, not a fresh run in this reconciliation. Peer frequency distribution/full prior remain undisclosed; no GPU or scaling claim.",
+    "documentation": [
+      "https://github.com/Avistian/r0/blob/4a5083cb604c0276b1cf0eb6a2ada02cc152f577/docs/issue-28-atomic-delivery.md"
+    ],
+    "evidence": [],
+    "next_owner": "issue28",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577; inspected retained older scoped evidence",
+    "source_fidelity": "qualified finite component/adaptation; no complete source-paper equivalence",
+    "remaining_kind": "source_assembly_and_qualification",
+    "independent_final_acceptance": "PENDING"
+  },
+  "Sdf393a03a0f8": {
+    "public_interfaces": [
+      "NativeCausalRecipe",
+      "NativeVectorRecipe",
+      "ConvertedCausalRecipe"
+    ],
+    "verified_scope": "Existing bounded100-class native/native-vector/converted configurations generated512-row/eight-feature tasks, retained declared vocabularies and saved/loaded outputs, with independent matrix/softmax probability checks.",
+    "remaining": "P35 specifies emphasis on high-cardinality variables but no synthetic cardinality law/bound. The bounded r0 capability is verified; peer distribution remains undisclosed and empty classes stay legal.",
+    "documentation": [
+      "https://github.com/Avistian/r0/blob/4a5083c/docs/issue-28-network-resource-measurements.md"
+    ],
+    "evidence": [],
+    "next_owner": "issue28",
+    "implementation_reference": "main:4a5083c; inspected retained bounded resource/probability evidence",
+    "source_fidelity": "bounded r0 capability; P35 synthetic distribution and bound source_undisclosed",
+    "remaining_kind": "source_assembly_and_qualification",
     "independent_final_acceptance": "PENDING"
   }
 }

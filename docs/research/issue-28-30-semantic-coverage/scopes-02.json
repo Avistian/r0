@@ -43,39 +43,6 @@
     "remaining_kind": "source_assembly_and_qualification",
     "independent_final_acceptance": "PENDING"
   },
-  "Sb215563f9826": {
-    "public_interfaces": [
-      "categorical_source_request"
-    ],
-    "documentation": [
-      "docs/issue-30-categorical-sources.md"
-    ],
-    "verified_scope": "Explicit 1:1 table-level categorical mixture is expressible; SCM and standalone network components exist.",
-    "remaining": "A pinned complete original P1 SCM/BNN assembled profile and saved qualified mixture fixture remain unverified.",
-    "evidence": [],
-    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
-    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
-    "next_owner": "issue30",
-    "independent_final_acceptance": "PENDING",
-    "remaining_kind": "source_assembly_and_qualification"
-  },
-  "S2e5992334664": {
-    "public_interfaces": [
-      "TabICLConversionOptions",
-      "sample_tabicl_conversion"
-    ],
-    "documentation": [
-      "docs/research/issue-28-tabicl-conversion.md"
-    ],
-    "verified_scope": "Pinned I1 conversion includes value/rank boundaries, occupied-label permutations and feature categorization.",
-    "remaining": "I1 full-batch generative conversion is not automatically P1 or support-only OP preprocessing; source-specific wrapper/fit scopes require qualification.",
-    "evidence": [],
-    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
-    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
-    "next_owner": "issue30",
-    "independent_final_acceptance": "PENDING",
-    "remaining_kind": "source_assembly_and_qualification"
-  },
   "S71a7142f75f2": {
     "public_interfaces": [
       "FeatureRotationPlan"
@@ -127,7 +94,7 @@
     "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
     "next_owner": "issue30",
     "independent_final_acceptance": "PENDING",
-    "remaining_kind": "source_assembly_and_qualification"
+    "remaining_kind": "inference_or_downstream_scientific_boundary"
   },
   "S411014ac81da": {
     "public_interfaces": [
@@ -267,6 +234,22 @@
     "next_owner": "issue28",
     "implementation_reference": "main:4a5083c plus explicitly named proposed PRs",
     "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "remaining_kind": "source_assembly_and_qualification",
+    "independent_final_acceptance": "PENDING"
+  },
+  "Sc7a65ab1d493": {
+    "public_interfaces": [
+      "SourceMixture equal SCM/BNN profile"
+    ],
+    "verified_scope": "PR247 retains a named equal SCM/standalone-BNN composition with independent selection-ticket oracle, twelve actual saved tasks and twelve exact online matches, six tasks from each branch, zero failures/pending/resume attempts and zero training. Historical preflight refusals remain retained.",
+    "remaining": "Finite caller-profile 1:1 mixture and transport evidence do not establish all original P1 joint hyperparameters, source RNG trajectory, useful foundation-model training or every sampled composition.",
+    "documentation": [
+      "https://github.com/Avistian/r0/blob/ad53651/docs/issue-28-p1-equal-mixture.md"
+    ],
+    "evidence": [],
+    "next_owner": "root",
+    "implementation_reference": "proposed PR247:ad53651",
+    "source_fidelity": "qualified finite component/adaptation; no complete source-paper equivalence",
     "remaining_kind": "source_assembly_and_qualification",
     "independent_final_acceptance": "PENDING"
   }

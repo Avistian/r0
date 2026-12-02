@@ -2,18 +2,16 @@
   "version": "semantic-source-coverage-v1",
   "baseline_implementation": "4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
   "rows": 723,
-  "scope_groups": 235,
+  "scope_groups": 246,
   "counts": {
-    "implemented_unverified": 118,
-    "implemented_verified": 566,
-    "missing": 3,
+    "implemented_unverified": 33,
+    "implemented_verified": 654,
     "outside_scope": 22,
     "source_undisclosed": 14
   },
   "by_prefix": {
     "A1": {
-      "implemented_unverified": 4,
-      "implemented_verified": 7,
+      "implemented_verified": 11,
       "source_undisclosed": 3
     },
     "ACT": {
@@ -28,86 +26,76 @@
       "implemented_verified": 15
     },
     "G1": {
-      "implemented_unverified": 5,
-      "implemented_verified": 2
+      "implemented_unverified": 1,
+      "implemented_verified": 6
     },
     "I1": {
-      "implemented_unverified": 1,
-      "implemented_verified": 25
+      "implemented_verified": 26
     },
     "I2": {
-      "implemented_unverified": 3,
-      "implemented_verified": 127
+      "implemented_verified": 130
     },
     "K1": {
-      "implemented_unverified": 20,
-      "implemented_verified": 6,
-      "missing": 2
+      "implemented_verified": 28
     },
     "L1": {
-      "implemented_unverified": 11,
-      "implemented_verified": 9,
+      "implemented_unverified": 7,
+      "implemented_verified": 13,
       "outside_scope": 1
     },
     "L2": {
-      "implemented_unverified": 25,
-      "implemented_verified": 7,
+      "implemented_unverified": 14,
+      "implemented_verified": 18,
       "source_undisclosed": 3
     },
     "M1": {
-      "implemented_unverified": 1,
-      "implemented_verified": 25
+      "implemented_verified": 26
     },
     "M2": {
-      "implemented_unverified": 3,
-      "implemented_verified": 24,
+      "implemented_unverified": 1,
+      "implemented_verified": 26,
       "outside_scope": 2
     },
     "OP": {
-      "implemented_unverified": 4,
-      "implemented_verified": 71,
+      "implemented_verified": 75,
       "outside_scope": 4
     },
     "P1": {
-      "implemented_unverified": 6,
-      "implemented_verified": 39,
+      "implemented_unverified": 1,
+      "implemented_verified": 44,
       "source_undisclosed": 1
     },
     "P2": {
-      "implemented_verified": 21,
-      "missing": 1
+      "implemented_verified": 22
     },
     "P25": {
       "outside_scope": 3,
       "source_undisclosed": 1
     },
     "P3": {
-      "implemented_unverified": 3,
+      "implemented_verified": 3,
       "outside_scope": 2,
       "source_undisclosed": 3
     },
     "P35": {
-      "implemented_unverified": 2,
+      "implemented_verified": 2,
       "outside_scope": 1,
       "source_undisclosed": 1
     },
     "PFN": {
-      "implemented_unverified": 10,
-      "implemented_verified": 1,
+      "implemented_unverified": 8,
+      "implemented_verified": 3,
       "outside_scope": 2
     },
     "R0": {
-      "implemented_unverified": 5,
-      "implemented_verified": 20
+      "implemented_verified": 25
     },
     "SPEC": {
-      "implemented_unverified": 5,
-      "implemented_verified": 133,
+      "implemented_verified": 138,
       "source_undisclosed": 2
     },
     "TA": {
-      "implemented_unverified": 9,
-      "implemented_verified": 5
+      "implemented_verified": 14
     }
   },
   "original_inputs": [

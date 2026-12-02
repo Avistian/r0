@@ -11,8 +11,8 @@ F1.boundary.03,Categorical feature quantile/bucket mapping,F1 4.1; F1C synthetic
 F1.boundary.04,Geometric feature cardinality,F1 4.1; F1C synthetic_generator_forest.py,INTERFACE_29_30,,implemented_verified,Sf5b83c2d73fa
 F1.boundary.05,Standalone tree table generator,F1 4.1; F1C synthetic_generator_forest.py,INTERFACE_29_30,,implemented_verified,Sf5b83c2d73fa
 F1.boundary.06,TabPFN/forest outer mixture,F1 4.1; F1C synthetic_generator_forest.py,INTERFACE_29_30,,implemented_verified,S1c7bca814655
-PFN.function.01,Fixed RBF GP,PFN 5/6/E/F/Table5,SHARED_27_28,"length.6, output1, diagonal1e-4; plot-only length.1 distinct.",implemented_unverified,S6f281ae1b6d1
-PFN.function.02,Matern5/2 GP hyperprior,PFN 5/6/E/F/Table5,SHARED_27_28,"Gamma noise(.0001,1), output(2,.15), length(3,6), shape/rate convention.",implemented_unverified,S796ce05100fe
+PFN.function.01,Fixed RBF GP,PFN 5/6/E/F/Table5,SHARED_27_28,"length.6, output1, diagonal1e-4; plot-only length.1 distinct.",implemented_verified,Sb47293ed6b03
+PFN.function.02,Matern5/2 GP hyperprior,PFN 5/6/E/F/Table5,SHARED_27_28,"Gamma noise(.0001,1), output(2,.15), length(3,6), shape/rate convention.",implemented_verified,Sb47293ed6b03
 PFN.function.03,Gaussian-weight random BNN,PFN 5/6/E/F/Table5,SHARED_27_28,,implemented_unverified,S796ce05100fe
 PFN.function.04,Gaussian input BNN,PFN 5/6/E/F/Table5,SHARED_27_28,,implemented_unverified,S796ce05100fe
 PFN.function.05,Depth hyperprior,PFN 5/6/E/F/Table5,SHARED_27_28,,implemented_unverified,S796ce05100fe

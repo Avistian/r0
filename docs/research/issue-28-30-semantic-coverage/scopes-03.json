@@ -245,18 +245,21 @@
     "remaining_kind": "source_assembly_and_qualification",
     "independent_final_acceptance": "PENDING"
   },
-  "S87ce119babe8": {
-    "public_interfaces": [],
-    "verified_scope": "Fixed-cutpoint and source conversion primitives exist; sampled K+1 feature-value edges with random explicit cardinality are not yet in this published snapshot.",
-    "remaining": "Root is publishing SampledBinsPlan/ObservationStage. Cardinality catalog, replacement, support/population fit, ties and tail behavior are explicit adaptations to source omissions.",
+  "S8f2689ba2010": {
+    "public_interfaces": [
+      "SampledBinsPlan",
+      "SampledBinsObservationStage"
+    ],
+    "verified_scope": "SampledBinsPlan binds random explicit cardinality to K+1 edges sampled from actual selected feature values. Ordered observation retains sampled row indices/raw values/sorted edges, declared buckets including empty buckets, and clears observed posterior after lossy conversion. Five focused checks and24 actual tasks across three target types/two fit scopes pass scalar membership, source-value provenance and archive/online/resume.",
+    "remaining": "Uniform caller cardinality catalog, replacement, context(default)/population fit, right ties and saturated tails are explicit adaptations to source omissions. Duplicate edges do not trigger redraw or category injection; full source joint profile is not inferred.",
     "documentation": [
-      "https://github.com/Avistian/r0/blob/4a5083c/docs/issue-28-30-paper-coverage.md"
+      "https://github.com/Avistian/r0/blob/9fc476f/docs/issue-30-sampled-feature-bins.md"
     ],
     "evidence": [],
     "next_owner": "root",
-    "implementation_reference": "baseline components main:4a5083c; named binding in progress, not published",
+    "implementation_reference": "proposed PR242:9fc476f",
     "source_fidelity": "qualified finite component/adaptation; no complete source-paper equivalence",
-    "remaining_kind": "missing_source_binding",
+    "remaining_kind": "source_assembly_and_qualification",
     "independent_final_acceptance": "PENDING"
   }
 }

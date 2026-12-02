@@ -22,7 +22,7 @@ SPEC.G07.01,Chain-plus-skip topology,Accepted audit G07,SPEC_REQUIREMENT_ANCHOR,
 SPEC.G07.02,vector nodes,Accepted audit G07,SPEC_REQUIREMENT_ANCHOR,M2; REQUIRED,implemented_verified,S692de1aa6fbb
 SPEC.G07.03,nonlinear path plus direct parent projections,Accepted audit G07,SPEC_REQUIREMENT_ANCHOR,M2; REQUIRED,implemented_verified,S692de1aa6fbb
 SPEC.G08.01,Arbitrary forward Bernoulli DAGs,Accepted audit G08,SPEC_REQUIREMENT_ANCHOR,"r0 extensions; REQUIRED, not falsely attributed to a peer",implemented_verified,S27bbad48d6f5
-SPEC.G08.02,broad graph/network families accepted in interview,Accepted audit G08,SPEC_REQUIREMENT_ANCHOR,"r0 extensions; REQUIRED, not falsely attributed to a peer",implemented_unverified,Sd17d755475a1
+SPEC.G08.02,broad graph/network families accepted in interview,Accepted audit G08,SPEC_REQUIREMENT_ANCHOR,"r0 extensions; REQUIRED, not falsely attributed to a peer",implemented_verified,S3c339663bd89
 SPEC.N01.01,Standalone BNN/MLP distinct from neural SCM,Accepted audit N01,SPEC_REQUIREMENT_ANCHOR,P1; REQUIRED,implemented_verified,Sd28263d6911a
 SPEC.N01.02,"architecture, weight, bias, sparsity hyperpriors",Accepted audit N01,SPEC_REQUIREMENT_ANCHOR,P1; REQUIRED,implemented_verified,Sd28263d6911a
 SPEC.N02.01,Dense,Accepted audit N02,SPEC_REQUIREMENT_ANCHOR,P1 masks/M2 residual ideas plus accepted r0 extensions; REQUIRED,implemented_verified,Sd28263d6911a

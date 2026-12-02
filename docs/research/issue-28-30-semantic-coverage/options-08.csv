@@ -1,9 +1,9 @@
 id,option,source,disposition,notes,status,scope_group
-TA.intervention.05,Hard constant intervention,TA A.1/A.3,REQUIRED_28,Remove incoming edges; retain outgoing effects and non-target equations.,implemented_unverified,S896e69b23d8a
-TA.intervention.06,Uniform base-range hard value,TA A.1/A.3,REQUIRED_28,One value per environment; independent fixed calibration is r0 adaptation.,implemented_unverified,S896e69b23d8a
-TA.intervention.07,Same-family soft parameter resampling,TA A.1/A.3,REQUIRED_28,"Retain graph, parent sets, exogenous distribution and other mechanisms.",implemented_unverified,S896e69b23d8a
-TA.intervention.08,Fresh-noise population comparison,TA A.1/A.3,REQUIRED_28,Paper does not claim matched counterfactuals; matched mode separately accepted r0 extension.,implemented_unverified,S896e69b23d8a
-TA.intervention.09,Five-percent non-label node budget,TA A.1/A.3,REQUIRED_28,ceil(.05*(m-1)); no label intervention in paper recipe.,implemented_unverified,S896e69b23d8a
+TA.intervention.05,Hard constant intervention,TA A.1/A.3,REQUIRED_28,Remove incoming edges; retain outgoing effects and non-target equations.,implemented_verified,Saaaca175510b
+TA.intervention.06,Uniform base-range hard value,TA A.1/A.3,REQUIRED_28,One value per environment; independent fixed calibration is r0 adaptation.,implemented_verified,Saaaca175510b
+TA.intervention.07,Same-family soft parameter resampling,TA A.1/A.3,REQUIRED_28,"Retain graph, parent sets, exogenous distribution and other mechanisms.",implemented_verified,Sd0379f4dfcaa
+TA.intervention.08,Fresh-noise population comparison,TA A.1/A.3,REQUIRED_28,Paper does not claim matched counterfactuals; matched mode separately accepted r0 extension.,implemented_verified,Saaaca175510b
+TA.intervention.09,Five-percent non-label node budget,TA A.1/A.3,REQUIRED_28,ceil(.05*(m-1)); no label intervention in paper recipe.,implemented_verified,Saaaca175510b
 TA.boundary.01,Label-frequency reweighting,TA A.2/A.4,INTERFACE_30,,implemented_verified,S45dab440d5d8
 TA.boundary.02,Covariate-distance reweighting,TA A.2/A.4,INTERFACE_30,,implemented_verified,S45dab440d5d8
 TA.boundary.03,Within-class conditional reweighting,TA A.2/A.4,INTERFACE_30,,implemented_verified,S45dab440d5d8

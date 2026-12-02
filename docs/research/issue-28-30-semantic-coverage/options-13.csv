@@ -4,8 +4,8 @@ R0.extension.05,Residual standalone network,Accepted specification decisions4-19
 R0.extension.06,Irregular feedforward network,Accepted specification decisions4-19,REQUIRED_28,,implemented_verified,Sc87a12ec904c
 R0.extension.07,Gated-mixture standalone network,Accepted specification decisions4-19,REQUIRED_28,,implemented_verified,Sc87a12ec904c
 R0.extension.08,Cause-to-effect readout,Accepted specification decisions4-19,REQUIRED_28,,implemented_verified,S033f3433a93e
-R0.extension.09,Effect-to-cause readout,Accepted specification decisions4-19,REQUIRED_28,,implemented_unverified,S9ad71efd1a5d
-R0.extension.10,Common-hidden-cause readout,Accepted specification decisions4-19,REQUIRED_28,,implemented_unverified,S9ad71efd1a5d
+R0.extension.09,Effect-to-cause readout,Accepted specification decisions4-19,REQUIRED_28,,implemented_verified,S8f7ff170b6cc
+R0.extension.10,Common-hidden-cause readout,Accepted specification decisions4-19,REQUIRED_28,,implemented_verified,S8f7ff170b6cc
 R0.extension.11,Mixed observed-subset readout,Accepted specification decisions4-19,REQUIRED_28,,implemented_verified,Seb9077408874
 R0.extension.12,Vector-node partial channel observation,Accepted specification decisions4-19,REQUIRED_28,,implemented_verified,S0c84afcb2de3
 R0.extension.13,Dimension-changing edges,Accepted specification decisions4-19,REQUIRED_28,,implemented_verified,Sb845fa416580
@@ -18,9 +18,9 @@ R0.extension.19,Bounded roots,Accepted specification decisions4-19,REQUIRED_28,,
 R0.extension.20,Signal-dependent structural noise,Accepted specification decisions4-19,REQUIRED_28,,implemented_verified,S4f27356d2f1d
 R0.extension.21,Matched-noise interventions,Accepted specification decisions4-19,REQUIRED_28,,implemented_verified,Sa2c90bbb402f
 R0.extension.22,Channel interventions,Accepted specification decisions4-19,REQUIRED_28,,implemented_verified,Sd57833734570
-R0.extension.23,Mechanism edits,Accepted specification decisions4-19,REQUIRED_28,,implemented_unverified,S806c5f306bbd
-R0.extension.24,Acyclic graph edits,Accepted specification decisions4-19,REQUIRED_28,,implemented_unverified,S806c5f306bbd
-R0.extension.25,Readout edits,Accepted specification decisions4-19,REQUIRED_28,,implemented_unverified,S806c5f306bbd
+R0.extension.23,Mechanism edits,Accepted specification decisions4-19,REQUIRED_28,,implemented_verified,S8f7ff170b6cc
+R0.extension.24,Acyclic graph edits,Accepted specification decisions4-19,REQUIRED_28,,implemented_verified,S8f7ff170b6cc
+R0.extension.25,Readout edits,Accepted specification decisions4-19,REQUIRED_28,,implemented_verified,S8f7ff170b6cc
 I2.graph.01,Forward order DAG,I2 E; I2S _graph.py,REQUIRED_28,,implemented_verified,S9e900ddd2d5a
 I2.graph.02,Global Cauchy connectivity,I2 E; I2S _graph.py,REQUIRED_28,,implemented_verified,S6337fc7bf75c
 I2.graph.03,Per-node Cauchy connectivity,I2 E; I2S _graph.py,REQUIRED_28,,implemented_verified,S6337fc7bf75c

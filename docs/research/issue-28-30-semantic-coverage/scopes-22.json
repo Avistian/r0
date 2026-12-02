@@ -1,0 +1,228 @@
+{
+  "S46d259b88765": {
+    "public_interfaces": [
+      "ConverterSpec",
+      "ConvertedCausalRecipe"
+    ],
+    "verified_scope": "Existing nearest-prototype ConverterSpec neighbor modes have independent retained Euclidean-distance category/state/descendant arithmetic in PR178, alongside archive/online and state-versus-capture intervention checks.",
+    "remaining": "This is a named nearest-prototype discretization component/adaptation; exact TabAbax discretizer and parameter law are not recovered, and every I2 mode is not automatically attributed to A1.",
+    "documentation": [
+      "https://github.com/Avistian/r0/blob/0600d2a/docs/native-category-numerical-witness.md"
+    ],
+    "evidence": [],
+    "next_owner": "issue28",
+    "implementation_reference": "proposed PR178:0600d2a",
+    "source_fidelity": "qualified finite component/adaptation; no complete source-paper equivalence",
+    "remaining_kind": "source_assembly_and_qualification",
+    "independent_final_acceptance": "PENDING"
+  },
+  "S045e38e7d4f8": {
+    "public_interfaces": [
+      "CausalRecipe",
+      "ActivatedCausalNode",
+      "CausalActivation"
+    ],
+    "verified_scope": "Existing scalar-reference activation equations survive actual causal task JSON decoding and generation, including nonlinear and boundary conventions; PR173 independently expands 27 activation equations. This is finite nonlinear SCM capability, not a reconstruction of G1 sampling laws.",
+    "remaining": "G1 transform/aggregation selection laws and a complete named source-equivalent profile remain undisclosed or unestablished. Existing evidence was inspected, not rerun in this reconciliation; no fresh whole-paper execution claim.",
+    "documentation": [
+      "https://github.com/Avistian/r0/blob/4a5083c/tests/priors/test_causal_activations.py"
+    ],
+    "evidence": [
+      "tests/priors/test_causal_activations.py::test_fixed_activation_equations_survive_task_serialization (existing retained independent equation check; inspected, not newly executed)"
+    ],
+    "next_owner": "issue28",
+    "implementation_reference": "main:4a5083c component tests; later scoped numerical packets PR173/209",
+    "source_fidelity": "qualified finite component/adaptation; no complete source-paper equivalence",
+    "remaining_kind": "source_assembly_and_qualification",
+    "independent_final_acceptance": "PENDING"
+  },
+  "S76677c39439e": {
+    "public_interfaces": [
+      "FrozenParentFunction",
+      "ParentCompositionPrior"
+    ],
+    "verified_scope": "Existing parent composition tests independently reconstruct distinct parent slices and joint member values with NumPy for sum/product/mean/max/logsumexp/weighted/MLP reducers and round-trip the frozen function. PR209 additionally retains six reducer equations in actual proposal-parent composition.",
+    "remaining": "G1 transform/aggregation selection laws and a complete named source-equivalent profile remain undisclosed or unestablished. Existing evidence was inspected, not rerun in this reconciliation; no fresh whole-paper execution claim.",
+    "documentation": [
+      "https://github.com/Avistian/r0/blob/4a5083c/tests/priors/test_parent_composition.py"
+    ],
+    "evidence": [
+      "tests/priors/test_parent_composition.py::test_distinct_slices_and_joint_member_equation (existing retained independent equation check; inspected, not newly executed)"
+    ],
+    "next_owner": "issue28",
+    "implementation_reference": "main:4a5083c component tests; later scoped numerical packets PR173/209",
+    "source_fidelity": "qualified finite component/adaptation; no complete source-paper equivalence",
+    "remaining_kind": "source_assembly_and_qualification",
+    "independent_final_acceptance": "PENDING"
+  },
+  "S2645e1bbb0ff": {
+    "public_interfaces": [
+      "I2GraphProposalRequest.filter_unpredictable_graphs"
+    ],
+    "verified_scope": "Existing public I2 proposal request can disable unpredictable-graph filtering. The retained regression test compares filtered exhaustion with the unfiltered accepted identical topology and observation candidate and asserts identical final RNG states; disconnected candidates are retained when explicitly requested.",
+    "remaining": "This proves the explicit connectivity-filter switch, not Kumo stage-aware table-quality rejection, full Kumo proposal laws or a complete training profile. Existing test inspected rather than newly executed.",
+    "documentation": [
+      "https://github.com/Avistian/r0/blob/4a5083c/tests/priors/test_i2_graph_proposals.py"
+    ],
+    "evidence": [
+      "test_explicit_exhaustion_and_disabled_filter_keeps_same_candidate (existing retained comparison, inspected)"
+    ],
+    "next_owner": "issue28",
+    "implementation_reference": "main:4a5083c",
+    "source_fidelity": "qualified finite component/adaptation; no complete source-paper equivalence",
+    "remaining_kind": "source_assembly_and_qualification",
+    "independent_final_acceptance": "PENDING"
+  },
+  "S9fa71645e328": {
+    "public_interfaces": [
+      "JointNumericalConverterPrior",
+      "sample_joint_converter",
+      "fit_joint_converter"
+    ],
+    "verified_scope": "Corrected readout-only Kumaraswamy conversion is implemented. Existing parameterized actual pipeline task test uses an independent scalar Kumaraswamy equation, distinguishes historical state-mutating variants from readout-only descendants, and decodes the serialized task.",
+    "remaining": "This is existing finite component evidence, inspected rather than newly executed. Exact full source-profile joint law and every converter/parent/population composition remain unclaimed; omitting posthoc transforms is not a named complete A1 generator.",
+    "documentation": [
+      "https://github.com/Avistian/r0/blob/4a5083c/docs/issue-28-root-input-converters.md"
+    ],
+    "evidence": [
+      "tests/priors/test_joint_converter_plans.py::test_fitted_joint_converter_drives_declared_state_and_readout_paths"
+    ],
+    "next_owner": "issue30",
+    "implementation_reference": "main:4a5083c",
+    "source_fidelity": "qualified finite component/adaptation; no complete source-paper equivalence",
+    "remaining_kind": "source_assembly_and_qualification",
+    "independent_final_acceptance": "PENDING"
+  },
+  "S57a79082ceaf": {
+    "public_interfaces": [
+      "JointNumericalConverterPrior",
+      "sample_joint_converter",
+      "fit_joint_converter"
+    ],
+    "verified_scope": "Standard activation converter is implemented with frozen independently calibrated transforms and explicit state/readout variants. Existing NumPy scalar/vector calibration equations check leaky-ReLU standardize-shift-scale-activate-standardize output without resampling frozen choices. Converter wiring is covered separately by retained variant tests.",
+    "remaining": "This is existing finite component evidence, inspected rather than newly executed. Exact full source-profile joint law and every converter/parent/population composition remain unclaimed; omitting posthoc transforms is not a named complete A1 generator.",
+    "documentation": [
+      "https://github.com/Avistian/r0/blob/4a5083c/docs/issue-28-root-input-converters.md"
+    ],
+    "evidence": [
+      "tests/priors/test_joint_activation_plans.py::test_joint_standard_activation_fits_the_planned_function_without_resampling; tests/priors/test_activation_converter.py"
+    ],
+    "next_owner": "issue30",
+    "implementation_reference": "main:4a5083c",
+    "source_fidelity": "qualified finite component/adaptation; no complete source-paper equivalence",
+    "remaining_kind": "source_assembly_and_qualification",
+    "independent_final_acceptance": "PENDING"
+  },
+  "S392cb6e7d56d": {
+    "public_interfaces": [
+      "DirichletCatalogPolicy",
+      "JointSamplingContext",
+      "GeometryGraphRequest",
+      "ConvertedGraphRequest",
+      "TaskConstruction per-task sampled-converted"
+    ],
+    "verified_scope": "DirichletCatalogPolicy binds explicit total symmetric concentrations to one retained Gamma vector per named function/converter catalog, with fresh choice uniforms and versioned replay/admission. Four actual per-task converted tables have distinct function/converter Gamma vectors and frozen functions; exact saved/online/archive/resume passed.58 focused checks and 98,778-byte legacy snapshot equality retain finite compatibility; fast+static check passed3706 plus one skip.",
+    "remaining": "Concentrations, symmetric law, independent named catalog scopes and NumPy Gamma addressing are explicit choices; exact source concentration/hyperprior and cross-catalog coupling remain undisclosed. Activation policy is separate; only the tested sampled-converted route is newly qualified for fresh task construction, not every generator or complete Kumo prior.",
+    "documentation": [
+      "https://github.com/Avistian/r0/blob/fc89f078f1bc4692e9b768cfac068663c7d330f4/docs/issue-30-dirichlet-catalogs.md"
+    ],
+    "evidence": [],
+    "next_owner": "issue30",
+    "implementation_reference": "proposed PR246:fc89f078f1bc4692e9b768cfac068663c7d330f4",
+    "source_fidelity": "qualified finite component/adaptation; no complete source-paper equivalence",
+    "remaining_kind": "source_assembly_and_qualification",
+    "independent_final_acceptance": "PENDING"
+  },
+  "Sb47293ed6b03": {
+    "public_interfaces": [
+      "PFNGPHyperpriorRecipe(task, inputs, prior=\"fixed-rbf\")",
+      "PFNGPHyperpriorRecipe(task, inputs)",
+      "generate_task",
+      "OnlineDatasetStream"
+    ],
+    "verified_scope": "PR249 binds disclosed fixed RBF length0.6/output1/diagonal1e-4 and Gamma-noise/output/length-scale Matérn5/2 covariance profiles.24 retained independent scalar covariance and saved/online/replay witnesses plus14 focused public checks pass; strict inspection validates the binding. Tiny Gamma draws retain log-noise and an explicit binary64 zero-noise limit without survivor conditioning.",
+    "remaining": "Regression-only, all input features active, rows bounded at1024 and caller-explicit input law. Binary64 zero-noise limiting behavior and roundoff-eigenvalue tolerance are retained rather than redrawn; finite generator covariance/lifecycle proof does not establish a trained PFN posterior/model, every source architecture or downstream training benefit.",
+    "documentation": [
+      "https://github.com/Avistian/r0/blob/c77b101/docs/issue-29-pfn-gp-hyperprior.md"
+    ],
+    "evidence": [],
+    "next_owner": "issue29",
+    "implementation_reference": "proposed PR249:c77b101a97c53ce277a096aabfb0e86a8b731866",
+    "source_fidelity": "qualified finite component/adaptation; no complete source-paper equivalence",
+    "remaining_kind": "source_assembly_and_qualification",
+    "independent_final_acceptance": "PENDING"
+  },
+  "Sdd2d99400fa4": {
+    "public_interfaces": [
+      "SourceQualityPolicy",
+      "QualityRetryRequest"
+    ],
+    "verified_scope": "Kumo first-five-feature screening with stage1 rejection and stage2/3 50-percent retention; fixed source recipes and RecipeSampling retry through saved/online generation. PR251 core4, PR253 lifecycle7 and PR250 decoder4 tests; six retained Kumo/A1/OP controls verify exact saved/online/resume and zero training. PR261 3fb8945f341cb1b0cc3059ca342546199b09dbd3 adds fresh sampled-converted/frozen and non-fitted native linear/quadratic/GP-RFF construction, with ordered observation before quality decisions; six exact-prefix checks and retained delivery receipt. PR262 dc51c45a33f52404cb8ec2873a99ca3df1388e75 closes retained post-observation physical projection in admitted v3 paths: same previously refused32x2 candidate delivers32x1 saved/online/resume, with masks/schema/original truth preserved and exposed probabilities cleared; seven prefix tests.",
+    "remaining": "Fresh native quality construction is limited to declared non-fitted linear/quadratic/GP-RFF families. Arbitrary backend failures abort with retained prefixes rather than inventing a redraw law. Source-specific reliability defaults and full private joint priors remain qualified; no statistical downstream benefit is established.",
+    "documentation": [
+      "https://github.com/Avistian/r0/blob/cc3d138ffce665da4d392c43680694a45c676137/docs/issue-28-source-quality-retries.md",
+      "https://github.com/Avistian/r0/blob/3fb8945f341cb1b0cc3059ca342546199b09dbd3/docs/issue-28-dynamic-source-quality.md",
+      "https://github.com/Avistian/r0/blob/dc51c45a33f52404cb8ec2873a99ca3df1388e75/docs/issue-28-quality-column-projection.md"
+    ],
+    "evidence": [],
+    "next_owner": "issue28",
+    "implementation_reference": "proposed PR253:cc3d138ffce665da4d392c43680694a45c676137",
+    "source_fidelity": "qualified finite component/adaptation; no complete source-paper equivalence",
+    "remaining_kind": "supported_family_boundary_and_source_qualification",
+    "independent_final_acceptance": "PENDING"
+  },
+  "S3ecfcafcef61": {
+    "public_interfaces": [
+      "SourceQualityPolicy",
+      "QualityRetryRequest"
+    ],
+    "verified_scope": "Configurable OP structural quality gates and fixed-source bounded retries with retained rejected/exhausted attempts. PR251 core4, PR253 lifecycle7 and PR250 decoder4 tests; six retained Kumo/A1/OP controls verify exact saved/online/resume and zero training. PR261 3fb8945f341cb1b0cc3059ca342546199b09dbd3 adds fresh sampled-converted/frozen and non-fitted native linear/quadratic/GP-RFF construction, with ordered observation before quality decisions; six exact-prefix checks and retained delivery receipt. PR262 dc51c45a33f52404cb8ec2873a99ca3df1388e75 closes retained post-observation physical projection in admitted v3 paths: same previously refused32x2 candidate delivers32x1 saved/online/resume, with masks/schema/original truth preserved and exposed probabilities cleared; seven prefix tests.",
+    "remaining": "Fresh native quality construction is limited to declared non-fitted linear/quadratic/GP-RFF families. Arbitrary backend failures abort with retained prefixes rather than inventing a redraw law. Source-specific reliability defaults and full private joint priors remain qualified; no statistical downstream benefit is established.",
+    "documentation": [
+      "https://github.com/Avistian/r0/blob/cc3d138ffce665da4d392c43680694a45c676137/docs/issue-28-source-quality-retries.md",
+      "https://github.com/Avistian/r0/blob/3fb8945f341cb1b0cc3059ca342546199b09dbd3/docs/issue-28-dynamic-source-quality.md",
+      "https://github.com/Avistian/r0/blob/dc51c45a33f52404cb8ec2873a99ca3df1388e75/docs/issue-28-quality-column-projection.md"
+    ],
+    "evidence": [],
+    "next_owner": "issue28",
+    "implementation_reference": "proposed PR253:cc3d138ffce665da4d392c43680694a45c676137",
+    "source_fidelity": "qualified finite component/adaptation; no complete source-paper equivalence",
+    "remaining_kind": "supported_family_boundary_and_source_qualification",
+    "independent_final_acceptance": "PENDING"
+  },
+  "Sa56a4910b8e1": {
+    "public_interfaces": [
+      "KumoClusterSpec",
+      "JointFunctionPrior"
+    ],
+    "verified_scope": "KumoClusterSpec selects exact L1/L2 distances and caller-declared uniform log-width spread/q through actual function catalog slots, including Kumo product children. Thirty focused/legacy checks and four fresh tasks with twelve independent kernel equations (maximum error1.57e-16), saved/online/archive/resume witnesses; configured fullcheck3710 passed+one skip.",
+    "remaining": "Norm mixture weights, spread bounds/distribution and q remain caller-declared source qualifications. Existing frozen normalized-EM reconstruction and finite product-child binding do not establish full source joint-prior equivalence.",
+    "documentation": [
+      "https://github.com/Avistian/r0/blob/2a1a20b44ee4328381aadad2826f87146f4c788d/docs/issue-30-kumo-cluster-profile.md"
+    ],
+    "evidence": [],
+    "next_owner": "issue30",
+    "implementation_reference": "proposed PR254:2a1a20b44ee4328381aadad2826f87146f4c788d",
+    "source_fidelity": "qualified finite component/adaptation; no complete source-paper equivalence",
+    "remaining_kind": "source_assembly_and_qualification",
+    "independent_final_acceptance": "PENDING"
+  },
+  "Sd0379f4dfcaa": {
+    "public_interfaces": [
+      "FullHyperpriorInterventionRecipe",
+      "sample_full_hyperprior_intervention",
+      "GraphConstruction"
+    ],
+    "verified_scope": "FullHyperpriorInterventionRecipe resamples the complete declared same-family JointFunctionPrior for uniformly selected non-label nodes, including internal architecture; preserves roots, parents, label and exogenous/noise laws. Eleven public checks,54 existing custody checks and16 actual tasks across8families retain strict raw/plan custody, independent replay and saved/online identity.",
+    "remaining": "Caller hyperprior catalogs, global sampling mode, independent node streams and Gaussian calibration are explicit adaptations. Supported scalar functional graphs have one label and no node pipelines; frozen input/output widths remain fixed. Authored bases do not establish historical hyperprior provenance or full TAFFY joint-prior equivalence.",
+    "documentation": [
+      "https://github.com/Avistian/r0/blob/a6590263b4be54bf2355877340f8dd3198b95584/docs/issue-28-full-hyperprior-interventions.md"
+    ],
+    "evidence": [],
+    "next_owner": "root",
+    "implementation_reference": "proposed PR255:a6590263b4be54bf2355877340f8dd3198b95584",
+    "source_fidelity": "qualified finite component/adaptation; no complete source-paper equivalence",
+    "remaining_kind": "source_assembly_and_qualification",
+    "independent_final_acceptance": "PENDING"
+  }
+}

@@ -20,26 +20,6 @@
     "remaining_kind": "source_assembly_and_qualification",
     "independent_final_acceptance": "PENDING"
   },
-  "Sd17d755475a1": {
-    "public_interfaces": [
-      "TypedTopologyRequest",
-      "NetworkSamplingRequest",
-      "GeometryGraphRequest"
-    ],
-    "verified_scope": "Broad accepted graph/network catalog has separate layered/forward/redirection/Cauchy/attachment/motif and network pathways. Catalog availability does not verify every cross-product or unnamed source graph law.",
-    "remaining": "Join finite family-specific qualifications and named source profile assemblies; no broad all-family acceptance follows from interface coverage.",
-    "documentation": [
-      "docs/issue-28-option-progress.md",
-      "docs/issue-28-geometry-topologies.md",
-      "docs/issue-28-structural-networks.md"
-    ],
-    "evidence": [],
-    "next_owner": "issue28",
-    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
-    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
-    "remaining_kind": "source_assembly_and_qualification",
-    "independent_final_acceptance": "PENDING"
-  },
   "Sd28263d6911a": {
     "public_interfaces": [
       "NetworkSamplingRequest",
@@ -267,6 +247,24 @@
     "next_owner": "issue28",
     "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
     "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "remaining_kind": "source_assembly_and_qualification",
+    "independent_final_acceptance": "PENDING"
+  },
+  "S3c339663bd89": {
+    "public_interfaces": [
+      "TypedTopologyRequest",
+      "NetworkSamplingRequest",
+      "GeometryGraphRequest"
+    ],
+    "verified_scope": "PR264 joins inspected finite graph/network evidence: forward/layered/redirection, Cauchy, attachment, motifs/acyclic rewrites, disconnected/typed topologies and seven network presets, plus named numerical/lifecycle/source-profile packets. Explicitly separates all-preset initializer multipliers from independent forward oracles, and existing tests from fresh execution.",
+    "remaining": "This is a documentation/source-inspection join, not a new experiment or universal Cartesian acceptance. Family-specific supported boundaries and exact combined-head execution remain separate; no full source-prior, hosted-throughput, UI or downstream-benefit claim.",
+    "documentation": [
+      "https://github.com/Avistian/r0/blob/a67801f08052af393c88125418f9c07975cdd57c/docs/graph-network-qualification.md"
+    ],
+    "evidence": [],
+    "next_owner": "root",
+    "implementation_reference": "proposed PR264:a67801f08052af393c88125418f9c07975cdd57c",
+    "source_fidelity": "qualified finite component/adaptation; no complete source-paper equivalence",
     "remaining_kind": "source_assembly_and_qualification",
     "independent_final_acceptance": "PENDING"
   }

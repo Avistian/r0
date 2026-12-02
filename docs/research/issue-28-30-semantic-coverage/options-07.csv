@@ -26,12 +26,12 @@ OP.observation.49,Low/mild/hard profiles,OP 2.2/2.3/2.4,INTERFACE_30,,implemente
 OP.observation.50,Linear curriculum,OP 2.2/2.3/2.4,INTERFACE_30,,implemented_verified,S4084260ba7b4
 OP.observation.51,Cosine curriculum,OP 2.2/2.3/2.4,INTERFACE_30,,implemented_verified,S4084260ba7b4
 OP.observation.52,Step curriculum,OP 2.2/2.3/2.4,INTERFACE_30,,implemented_verified,S4084260ba7b4
-OP.observation.53,Task rejection/resampling,OP 2.2/2.3/2.4,INTERFACE_30,,implemented_unverified,Seaf57a112181
+OP.observation.53,Task rejection/resampling,OP 2.2/2.3/2.4,INTERFACE_30,,implemented_verified,S3ecfcafcef61
 OP.temporal.01,Nonlinear VAR structural mechanism,OP 2.1/2.3,INTERFACE_39,,outside_scope,S872925172e83
 OP.temporal.02,Seasonal target drift,OP 2.1/2.3,INTERFACE_39,,outside_scope,S872925172e83
 OP.temporal.03,Abrupt regime drift,OP 2.1/2.3,INTERFACE_39,,outside_scope,S872925172e83
 OP.temporal.04,Sigmoid regime drift,OP 2.1/2.3,INTERFACE_39,,outside_scope,S872925172e83
-TA.intervention.01,Shared graph/order/readout environments,TA A.1/A.3,REQUIRED_28,,implemented_unverified,Sf9102d0d6492
-TA.intervention.02,Uniform non-label intervention selection,TA A.1/A.3,REQUIRED_28,,implemented_unverified,S896e69b23d8a
-TA.intervention.03,Observed-node intervention,TA A.1/A.3,REQUIRED_28,,implemented_unverified,S896e69b23d8a
-TA.intervention.04,Hidden-node intervention,TA A.1/A.3,REQUIRED_28,,implemented_unverified,S896e69b23d8a
+TA.intervention.01,Shared graph/order/readout environments,TA A.1/A.3,REQUIRED_28,,implemented_verified,Saaaca175510b
+TA.intervention.02,Uniform non-label intervention selection,TA A.1/A.3,REQUIRED_28,,implemented_verified,Saaaca175510b
+TA.intervention.03,Observed-node intervention,TA A.1/A.3,REQUIRED_28,,implemented_verified,Saaaca175510b
+TA.intervention.04,Hidden-node intervention,TA A.1/A.3,REQUIRED_28,,implemented_verified,Saaaca175510b

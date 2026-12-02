@@ -2,7 +2,7 @@
   "S31e7381544eb": {
     "public_interfaces": [],
     "verified_scope": "Per-root law records/parameters and independently keyed sampling are supported; unnamed LimiX root catalog and mixture weights remain undisclosed.",
-    "remaining": "Source-specific assembly, unspecified distributions and independent whole-requirement acceptance remain unverified; inspect the retained component scope.",
+    "remaining": "Exact source root-family catalog, parameter ranges and cross-root/global-profile coupling remain undisclosed. Independently keyed explicit per-root laws exist.",
     "documentation": [],
     "evidence": [
       "src/r0/modules/priors/lib/joint_root_base.py",
@@ -12,13 +12,14 @@
     "next_owner": "issue29",
     "implementation_reference": "Published PR231:4e10539 author component inspection; later component PRs override only their explicit scopes",
     "source_fidelity": "UNKNOWN_UNDISCLOSED_DETAILS",
-    "remaining_kind": "source_assembly_and_qualification",
-    "independent_final_acceptance": "PENDING"
+    "remaining_kind": "source_underspecified_or_source_profile_qualification",
+    "independent_final_acceptance": "PENDING",
+    "finite_profile_boundary": "Component equations/tests and separately named finite fixtures constrain supported behavior; no complete named LimiX source-prior distribution is established."
   },
   "Sf91ef921e43a": {
     "public_interfaces": [],
     "verified_scope": "Per-edge frozen neural functions support explicit architectures and Xavier/He initialization alternatives; paper architectural ranges/mixture coupling are not recovered.",
-    "remaining": "Source-specific assembly, unspecified distributions and independent whole-requirement acceptance remain unverified; inspect the retained component scope.",
+    "remaining": "Exact source neural architecture ranges, parameter/init mixtures and cross-edge coupling are undisclosed. Explicit sampled/frozen neural edges exist; a complete named LimiX neural-prior distribution is not established by component tests.",
     "documentation": [],
     "evidence": [
       "src/r0/modules/priors/lib/network_sampling_records.py",
@@ -28,13 +29,14 @@
     "next_owner": "issue29",
     "implementation_reference": "Published PR231:4e10539 author component inspection; later component PRs override only their explicit scopes",
     "source_fidelity": "UNKNOWN_UNDISCLOSED_DETAILS",
-    "remaining_kind": "source_assembly_and_qualification",
-    "independent_final_acceptance": "PENDING"
+    "remaining_kind": "source_underspecified_or_source_profile_qualification",
+    "independent_final_acceptance": "PENDING",
+    "finite_profile_boundary": "Component equations/tests and separately named finite fixtures constrain supported behavior; no complete named LimiX source-prior distribution is established."
   },
   "S595cf58f915c": {
     "public_interfaces": [],
     "verified_scope": "Separate parent transforms and simple mean, frozen normalized weighted mean, and neural reducers exist; neural law and reduction mixture are caller-authored.",
-    "remaining": "Source-specific assembly, unspecified distributions and independent whole-requirement acceptance remain unverified; inspect the retained component scope.",
+    "remaining": "Exact source reducer-family probabilities, weight distributions and neural reducer architectures are undisclosed. Mean, normalized weighted mean and neural reducers remain separately executable; no full source joint mixture is inferred.",
     "documentation": [],
     "evidence": [
       "src/r0/modules/priors/lib/frozen_parent_function.py",
@@ -43,8 +45,9 @@
     "next_owner": "issue29",
     "implementation_reference": "Published PR231:4e10539 author component inspection; later component PRs override only their explicit scopes",
     "source_fidelity": "UNKNOWN_UNDISCLOSED_DETAILS",
-    "remaining_kind": "source_assembly_and_qualification",
-    "independent_final_acceptance": "PENDING"
+    "remaining_kind": "source_underspecified_or_source_profile_qualification",
+    "independent_final_acceptance": "PENDING",
+    "finite_profile_boundary": "Component equations/tests and separately named finite fixtures constrain supported behavior; no complete named LimiX source-prior distribution is established."
   },
   "S17a75b4f9d94": {
     "public_interfaces": [],
@@ -91,7 +94,7 @@
   "Sb69c4fb24f16": {
     "public_interfaces": [],
     "verified_scope": "Continuous-to-class adapters and explicit threshold/class-frequency recipes exist; exact LimiX discretization law remains undisclosed.",
-    "remaining": "Source-specific assembly, unspecified distributions and independent whole-requirement acceptance remain unverified; inspect the retained component scope.",
+    "remaining": "Exact LimiX discretization thresholds, class-count and frequency laws remain undisclosed; caller-declared continuous-to-class threshold/frequency recipes are implemented.",
     "documentation": [],
     "evidence": [
       "src/r0/modules/priors/lib/class_frequency_task.py",
@@ -100,8 +103,9 @@
     "next_owner": "issue29",
     "implementation_reference": "Published PR231:4e10539 author component inspection; later component PRs override only their explicit scopes",
     "source_fidelity": "UNKNOWN_UNDISCLOSED_DETAILS",
-    "remaining_kind": "source_assembly_and_qualification",
-    "independent_final_acceptance": "PENDING"
+    "remaining_kind": "source_underspecified_or_source_profile_qualification",
+    "independent_final_acceptance": "PENDING",
+    "finite_profile_boundary": "Component equations/tests and separately named finite fixtures constrain supported behavior; no complete named LimiX source-prior distribution is established."
   },
   "S4a7238e77b57": {
     "public_interfaces": [
@@ -141,26 +145,6 @@
     "independent_final_acceptance": "PENDING",
     "remaining_kind": "source_assembly_and_qualification"
   },
-  "S6f281ae1b6d1": {
-    "public_interfaces": [
-      "GPColumnRequest",
-      "NetworkSamplingRequest",
-      "NetworkHyperpriorRequest"
-    ],
-    "verified_scope": "GP or network components exist; source scalar/initializer promotions146/149/158/160/162 and correct-order configuration190 are proposed, not merged main.",
-    "remaining": "Exact undisclosed chosen settings and full source joint law remain unknown; inspect source-specific integer-bin and initializer receipts.",
-    "documentation": [
-      "docs/issue-28-atomic-delivery.md"
-    ],
-    "evidence": [
-      "https://github.com/Avistian/r0/blob/18705837f3e88a09e99d8e93ae9d986f2f26790c/docs/research/issue-28-semantic-status/options-02.csv"
-    ],
-    "next_owner": "issue28",
-    "implementation_reference": "main:4a5083c plus explicitly named proposed PRs",
-    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
-    "remaining_kind": "source_assembly_and_qualification",
-    "independent_final_acceptance": "PENDING"
-  },
   "S796ce05100fe": {
     "public_interfaces": [
       "GPColumnRequest",
@@ -178,7 +162,7 @@
     "next_owner": "issue28",
     "implementation_reference": "main:4a5083c plus explicitly named proposed PRs",
     "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
-    "remaining_kind": "source_assembly_and_qualification",
+    "remaining_kind": "source_underspecified_or_source_profile_qualification",
     "independent_final_acceptance": "PENDING"
   },
   "S346b0cec0b64": {

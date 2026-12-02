@@ -1,10 +1,10 @@
 id,option,source,disposition,notes,status,scope_group
 A1.structure.01,Cauchy graph base,A1 3.3,REQUIRED_28,,implemented_verified,S5ada6f9d7207
 A1.structure.02,Vector-node base,A1 3.3,REQUIRED_28,,implemented_verified,S5ada6f9d7207
-A1.structure.03,Independent node-function choice,A1 3.3,REQUIRED_28,,implemented_unverified,Sc3055651f08a
-A1.structure.04,Conditional function-parameter choice,A1 3.3,REQUIRED_28,,implemented_unverified,Sc3055651f08a
+A1.structure.03,Independent node-function choice,A1 3.3,REQUIRED_28,,implemented_verified,S1e0811129322
+A1.structure.04,Conditional function-parameter choice,A1 3.3,REQUIRED_28,,implemented_verified,S1e0811129322
 A1.structure.05,Partial-channel observation,A1 3.3,REQUIRED_28,,implemented_verified,S5ada6f9d7207
-A1.structure.06,Discretization categoricals,A1 3.3,REQUIRED_28,,implemented_unverified,Sc3055651f08a
+A1.structure.06,Discretization categoricals,A1 3.3,REQUIRED_28,,implemented_verified,S46d259b88765
 A1.structure.07,Stochastic-softmax categoricals,A1 3.3,REQUIRED_28,,implemented_verified,S5ada6f9d7207
 A1.structure.08,Cardinality/emission/one-hot consistency,A1 3.3,REQUIRED_28,,implemented_verified,S5ada6f9d7207
 A1.structure.09,Dirichlet class frequencies,A1 3.3,REQUIRED_28,,implemented_verified,S5ada6f9d7207
@@ -12,26 +12,26 @@ A1.unknown.01,Unnamed richer function catalog,A1 3.3,UNDISCLOSED,,source_undiscl
 A1.unknown.02,Unnamed additional frequency-distribution catalog,A1 3.3,UNDISCLOSED,,source_undisclosed,Sbe2066ada443
 A1.unknown.03,Converter-versus-function description ambiguity,A1 3.3,UNDISCLOSED,,source_undisclosed,Sbe2066ada443
 A1.boundary.01,No posthoc target warp,A1 3.3,INTERFACE_30,,implemented_verified,S61ddf75cf661
-A1.boundary.02,Final signal rejection,A1 3.3,INTERFACE_30,,implemented_unverified,Seaf57a112181
-K1.structure.01,Per-table Dirichlet function preferences,K1 A,REQUIRED_28,,implemented_unverified,Sf0196055607b
-K1.structure.02,Per-table Dirichlet activation preferences,K1 A,REQUIRED_28,,implemented_unverified,Sf0196055607b
-K1.structure.03,Per-table Dirichlet converter preferences,K1 A,REQUIRED_28,,implemented_unverified,S2a5cbf8df8f1
-K1.structure.04,Retain target-disconnected graph,K1 A,REQUIRED_28,,implemented_unverified,S2a5cbf8df8f1
-K1.structure.05,L1 cluster distance,K1 A,REQUIRED_28,,implemented_unverified,S2a5cbf8df8f1
-K1.structure.06,L2 cluster distance,K1 A,REQUIRED_28,,implemented_unverified,S2a5cbf8df8f1
-K1.structure.07,Variable cluster log-width spread,K1 A,REQUIRED_28,,implemented_unverified,S2a5cbf8df8f1
-K1.structure.08,K1-described historical I2 fixed-width spread,K1 A,REQUIRED_28,,implemented_unverified,S2a5cbf8df8f1
-K1.structure.09,Product with MLP child,K1 A,REQUIRED_28,,implemented_unverified,S2a5cbf8df8f1
-K1.structure.10,Product with cluster child,K1 A,REQUIRED_28,,implemented_unverified,S2a5cbf8df8f1
-K1.structure.11,Product with tree child,K1 A,REQUIRED_28,,implemented_unverified,S6e5b8b2ac987
-K1.structure.12,Product with discretization child,K1 A,REQUIRED_28,,implemented_unverified,S2a5cbf8df8f1
-K1.structure.13,Product with GP child,K1 A,REQUIRED_28,,implemented_unverified,S2a5cbf8df8f1
-K1.structure.14,Product with linear child,K1 A,REQUIRED_28,,implemented_unverified,S2a5cbf8df8f1
-K1.structure.15,Product with quadratic child,K1 A,REQUIRED_28,,implemented_unverified,S2a5cbf8df8f1
-K1.structure.16,Deterministic argmax categories,K1 A,REQUIRED_28,,implemented_unverified,S2a5cbf8df8f1
-K1.structure.17,Linear target reconstruction mechanism,K1 A,REQUIRED_28,,implemented_unverified,S2a5cbf8df8f1
-K1.structure.18,MLP target reconstruction mechanism,K1 A,REQUIRED_28,,implemented_unverified,S2a5cbf8df8f1
-K1.structure.19,GP target reconstruction mechanism,K1 A,REQUIRED_28,,implemented_unverified,S110b4c34159a
+A1.boundary.02,Final signal rejection,A1 3.3,INTERFACE_30,,implemented_verified,S884c23827709
+K1.structure.01,Per-table Dirichlet function preferences,K1 A,REQUIRED_28,,implemented_verified,S392cb6e7d56d
+K1.structure.02,Per-table Dirichlet activation preferences,K1 A,REQUIRED_28,,implemented_verified,Sff97c1452bb9
+K1.structure.03,Per-table Dirichlet converter preferences,K1 A,REQUIRED_28,,implemented_verified,S392cb6e7d56d
+K1.structure.04,Retain target-disconnected graph,K1 A,REQUIRED_28,,implemented_verified,S2645e1bbb0ff
+K1.structure.05,L1 cluster distance,K1 A,REQUIRED_28,,implemented_verified,Sa56a4910b8e1
+K1.structure.06,L2 cluster distance,K1 A,REQUIRED_28,,implemented_verified,Sa56a4910b8e1
+K1.structure.07,Variable cluster log-width spread,K1 A,REQUIRED_28,,implemented_verified,Sa56a4910b8e1
+K1.structure.08,K1-described historical I2 fixed-width spread,K1 A,REQUIRED_28,,implemented_verified,S4ae56e31c98b
+K1.structure.09,Product with MLP child,K1 A,REQUIRED_28,,implemented_verified,Sb8664242bc57
+K1.structure.10,Product with cluster child,K1 A,REQUIRED_28,,implemented_verified,Sb8664242bc57
+K1.structure.11,Product with tree child,K1 A,REQUIRED_28,,implemented_verified,Sb8664242bc57
+K1.structure.12,Product with discretization child,K1 A,REQUIRED_28,,implemented_verified,Sb8664242bc57
+K1.structure.13,Product with GP child,K1 A,REQUIRED_28,,implemented_verified,Sb8664242bc57
+K1.structure.14,Product with linear child,K1 A,REQUIRED_28,,implemented_verified,Sb8664242bc57
+K1.structure.15,Product with quadratic child,K1 A,REQUIRED_28,,implemented_verified,Sb8664242bc57
+K1.structure.16,Deterministic argmax categories,K1 A,REQUIRED_28,,implemented_verified,S0b58963459f9
+K1.structure.17,Linear target reconstruction mechanism,K1 A,REQUIRED_28,,implemented_verified,Sbef0831ccf80
+K1.structure.18,MLP target reconstruction mechanism,K1 A,REQUIRED_28,,implemented_verified,Sbef0831ccf80
+K1.structure.19,GP target reconstruction mechanism,K1 A,REQUIRED_28,,implemented_verified,Sbef0831ccf80
 K1.boundary.01,Readout-only Kumaraswamy warp,K1 A,INTERFACE_30,,implemented_verified,Sa870d6f90930
 K1.boundary.02,Numerical measurement noise,K1 A,INTERFACE_30,,implemented_verified,Sa0abc8a9526e
 K1.boundary.03,Shared-noise column blocks,K1 A,INTERFACE_30,,implemented_verified,Sa0abc8a9526e

@@ -1,77 +1,81 @@
 # Paper and specification coverage after the implementation follow-ups
 
 The [723-record ledger](research/issue-28-30-semantic-coverage/summary.json)
-reconciles the original paper options and accepted specification anchors with
-actual public components, retained numerical/source checks, and proposed PRs.
-Every original ID, option, source link, disposition and note is preserved.
-This replaces neither the accepted requirements nor the historical frozen
-navigation snapshot. It adds semantic implementation dispositions.
-
-The implementation baseline is `4a5083c`. Later delivered work is explicitly
-identified as a proposed PR or immutable commit; publication is not merging.
-Published PR231 supplies the56-row L1/L2 author inspection; later PR223
-overrides its historical edge-noise WIP. Published delivery overlays establish
-only their stated component scopes; source equivalence remains qualified. The ledger does not update automatically when unrelated
-files change.
+reconciles every original paper option and accepted specification anchor with
+actual public components, finite evidence and explicit remaining qualifications.
+Original IDs, options, source references, dispositions and notes are preserved
+verbatim. The baseline is `4a5083c`; later deliveries name proposed PRs and
+immutable commits. Publication is not merging.
 
 | Status | Records | Meaning |
 | --- | ---: | --- |
-| `implemented_verified` | 566 | Stated component has finite retained evidence; whole requirement and full source assembly remain qualified. |
-| `implemented_unverified` | 118 | Implemented component or authored construction exists; specified assembly, source or operational evidence is incomplete. |
-| `missing` | 3 | Required capability is not yet delivered in a published reviewable change in this snapshot. |
-| `source_undisclosed` | 14 | Source law/catalog is undisclosed; no silent substitute. |
-| `outside_scope` | 22 | Accepted temporal, learner, real-data or training boundary remains separately owned. |
+| `implemented_verified` | 654 | Only the stated component scope has retained finite evidence. |
+| `implemented_unverified` | 33 | Component exists; its exact remaining source/profile or external qualification is named. |
+| `missing` | 0 | No currently identified disclosed primitive remains unpublished; finite evidence publication is tracked separately below. |
+| `source_undisclosed` | 14 | Original law/catalog is undisclosed; no silent substitute. |
+| `outside_scope` | 22 | Accepted temporal, learner, real-data or training boundary remains separate. |
 
-These are requirement records, not distinct generators or a completion
-percentage. A `verified` component does not imply a verified sampling law,
-complete paper reproduction, independently accepted whole requirement,
-hosted throughput, or useful foundation-model training. All whole-requirement
-acceptance remains `PENDING`; downstream foundation-model training remains
-`NOT_MEASURED`.
+These are requirement records, not distinct generators or a completion percentage.
+Every whole-requirement acceptance remains `PENDING`; full paper-prior replication
+is `NOT_ESTABLISHED`. A verified component does not imply a verified complete
+sampling law, useful foundation-model training, hosted throughput or every
+Cartesian composition.
 
-## Remaining work by evidence boundary
+## Remaining work, separated by what would resolve it
 
-| Records | Concrete remaining work | Owner and current boundary |
-| --- | --- | --- |
-| `P2.boundary.02` | Bind sampled K+1 feature-value edges and explicit cardinality to ordered observed-column conversion. | Root; local implementation/witness exists, publication pending in this snapshot. Source replacement/tie/fit conventions remain explicit adaptations. |
-| `K1.boundary.04` | Bind stage2+10% coarsening gate, feature selection and2–8-level quantile/rounding choices. | Issue29; generic primitives exist, named source policy publication pending. |
-| `K1.boundary.05` | Bind5% high-cardinality gate,1–3 columns and power-law rank buckets with >200 declared categories. | Issue29; source parameter/tie/fit details remain caller-authored. |
-| `M2.outer.06` | Retain a runnable seven-role caller-profile composition fixture. | Issue30; role weights154 are implemented, exact source caller profiles remain unverified. |
-| `I1.boundary.02` | Retain the named source three-phase row-count schedule and its interpretation. | Issue28; generic curriculum controls exist. Training-step versus generated-task indexing must be explicit. |
-| `R0.extension.09–10` and the broad edit portfolio | Independently qualify the named inverse/common-cause readouts and stated edit combinations. | Existing APIs are implemented; current ledger does not claim a retained literal oracle for every listed readout/edit combination. This is an evidence gap, not an absent generator. |
-| Source-profile and catalog qualifications | Establish exact private/undisclosed joint laws only when primary evidence becomes available. | PFN/P1/G1/K1/L1/L2 and richer A1 catalogs retain per-row qualifications; no guessed defaults count as source equivalence. |
-| Scientific and operational acceptance | Matched-budget foundation-model training, held-out benefit and large/hosted generation proofs. | `NOT_MEASURED`/`NOT_RUN`; local scalar, replay and diagnostic-learner evidence do not establish these outcomes. |
+The [machine-readable residual list](research/issue-28-30-semantic-coverage/remaining-work.json)
+separates concrete delivery from source knowledge and scientific acceptance.
 
-PR234 now supplies accepted I2 proposal/typed converter/actual-first/later-population
-composition. This spans node/converter/function requirements; `I2.node.13` is
-specifically the aggregation-only selector, not the name of the lifecycle.
-The retained three converter modes do not establish every variant combination.
-PR230 supplies K1 posthoc target recomputation; PR229 supplies TA environment-count
-and operator selection. P1 cyclic feature rotation is delivered in PR218.
+| Boundary | Current state and concrete next requirement |
+| --- | --- |
+| Disclosed implementation gaps | The identified function/converter/activation catalogs, cluster profiles, argmax gate, literal log, full same-family interventions and observed-column projection have published implementations. Exact combined-head integration validation remains a separate receipt. |
+| Finite profile evidence | M1's six-role mixture witness is published in PR267. A1/LimiX fixtures are published in PR266; broad graph/network qualification is joined in PR264. |
+| Source/profile qualifications | Thirty-one implemented rows retain exact unknown catalog/probability/range/coupling laws. Fourteen separate rows explicitly name undisclosed source algorithms/catalogs. These need primary-source disclosure or a deliberately named authored adaptation, not another path-existence check. |
+| Scientific work | M1 pretrained-model cross-prior generalization and real-data performance matrices, mixture benefit, sample efficiency and CORPUS fixed-protocol foundation-model comparison remain `NOT_MEASURED`. Raw-task agreement and local diagnostic learners do not substitute for them. |
+| Inference/operational work | P1 inference-only power scaling belongs to inference delivery. Browser execution, hosted/GPU throughput and production-scale campaigns retain their own `NOT_RUN`/`NOT_MEASURED` boundaries. |
 
-PR236 supplies12 P2 component-composition tasks across three target types and
-four root modes, with redirection/readout and MLP/tree/discretization mechanisms.
-The frozen prototype bank is not an actual-batch prototype policy; unknown source
-branch weights and the separately owned sampled-bin policy remain qualified.
+The remaining L1/L2 qualifications specify motif/rewrite probabilities, neural
+architecture/init ranges, root/kernel/reducer catalogs and parameter coupling,
+measurement family/ordering choices, and interval/class-frequency laws. Generic
+“all meaningful compositions” is not an acceptance criterion. Existing component
+checks and the finite fork/collider fixture do not reconstruct an undisclosed
+complete LimiX prior.
 
-PR235 supplies six named native Cauchy/vector/Dirichlet composition tasks with
-independent Gamma normalization and softmax/CDF arithmetic. Dirichlet masses are
-softmax bias parameters, not guaranteed marginal frequencies. PR226 supplies a
-finite named TabForest companion fixture; its authored mixture does not establish
-source-equivalent companion and outer-profile laws.
+Supported boundaries remain visible: fresh native quality construction admits
+non-fitted linear/quadratic/GP-RFF families; arbitrary backend failures abort with
+retained prefixes. Full-hyperprior interventions admit scalar one-label functional
+graphs without node pipelines. These boundaries are not reclassified as source
+proof or silently expanded to unsupported families.
 
-PR227 supplies the source-conditional chain/skip topology law, with25 literal cases
-and two saved/online constructions; its node-count distribution remains
-undisclosed. Twenty authored R0 extension records now link inspected existing
-literal/scalar/NumPy checks and retained numeric walkthroughs. The
-[inspection receipt](research/issue-28-30-semantic-coverage/existing-extension-evidence.json)
-records exact files and scope. No new runtime campaign was performed for that
-reconciliation. The118 unverified records count requirement scopes, not118 absent
-generators; each scope distinguishes implementation from remaining source,
-assembly or numerical evidence. Source-undisclosed laws and temporal/group
-boundaries remain separately identified.
+## What the later evidence adds
 
-## Reading and checking the snapshot
+- PR249 supplies fixed-RBF and Gamma/Matérn covariance profiles; PFN integer-bin,
+  initializer and nonzero-noise packets constrain separate source components.
+- PR246/263 bind actual per-table function/converter/activation Dirichlet catalogs;
+  PR254 binds L1/L2/log-width cluster profiles, including the fixed 0.1 spread
+  component; PR258/260 bind argmax and typed emission custody.
+- PR252 supplies paper target-boundary and P1/M2 categorical-feature components;
+  PR238/243 supply Kumo coarsening/high-cardinality policies; PR265 supplies literal
+  positive log while preserving signed-log1p as a separate adaptation.
+- PR253/261/262 supply fixed and fresh quality policies, bounded retries and retained
+  physical projection after ordered observation. Historical refused candidates are
+  preserved rather than rewritten as successes.
+- PR255 supplies full declared same-family hyperprior resampling. PR248/256 retain
+  literal causal/edit/channel equations, fixed calibration and actual saved-array
+  identity binding. Browser execution is not inferred.
+- PR235/236/237/247/267 and PR266 retain named A1/P2/M2/P1 and richer A1/LimiX finite
+  assemblies. Their authored component settings remain distinct from source laws.
+- PR245 supplies two actual 60K-row source branches under explicit budgets. It does
+  not erase PR239's historical failures or establish every architecture under a
+  fixed budget, or execution of the 52,249,600-task source campaign.
+
+Historical exact scalar/NumPy checks and source inspections are reused where
+applicable. They are labeled as retained evidence, not rerun or relabeled as fresh
+whole-paper acceptance. The [existing-extension inspection receipt](research/issue-28-30-semantic-coverage/existing-extension-evidence.json)
+records those mappings. Fit-row occupancy remains distinct from unseen-query
+occupancy; source probabilities remain distinct from transformed-task posteriors.
+
+## Read and check the snapshot
 
 ```sh
 python3 scripts/check_semantic_source_coverage.py
@@ -80,16 +84,10 @@ python3 scripts/check_semantic_source_coverage.py --id M2.mechanism.01
 ```
 
 The checker verifies exact inventory preservation, unique IDs, scope references,
-status counts and required qualifications. It performs no numerical experiments,
+counts and required qualifications. It performs no numerical experiments,
 path-based semantic acceptance or source-equivalence judgment. Each CSV points
-to one retained `scopes-*.json` entry containing actual interfaces, component
-scope, evidence, remaining work, owner, implementation reference and source
-qualification. [Provenance](research/issue-28-30-semantic-coverage/provenance.json)
-identifies source-ledger hashes and commit snapshots; later overlays name their
-own published commits in their scopes.
-
-Notable distinctions preserved include actual Fourier-derived activation wiring
-versus generic GP-family availability; fit-row versus unseen-query tree occupancy;
-full-batch source conversion versus support-only rank fitting; original-source
-probabilities versus a changed label-conditioned shortcut joint distribution;
-and archive/online identity versus actual optimizer consumption.
+to a retained `scopes-*.json` entry with interfaces, verified scope, evidence,
+remaining work, owner, implementation reference and source qualification.
+[Provenance](research/issue-28-30-semantic-coverage/provenance.json) identifies the
+source-ledger snapshots; later overlays name their own immutable commits.
+Unrelated document edits do not silently regenerate this snapshot.
