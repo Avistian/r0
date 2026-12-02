@@ -1,0 +1,487 @@
+[
+  {
+    "id": "K1.boundary.07",
+    "requirement": "Missingness",
+    "disposition": "INTERFACE_30",
+    "owners": [
+      30
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": []
+  },
+  {
+    "id": "K1.boundary.08",
+    "requirement": "Posthoc target recomputation policy",
+    "disposition": "INTERFACE_30",
+    "owners": [
+      30
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": []
+  },
+  {
+    "id": "K1.boundary.09",
+    "requirement": "Learnability rejection",
+    "disposition": "INTERFACE_30",
+    "owners": [
+      30
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": []
+  },
+  {
+    "id": "G1.structure.01",
+    "requirement": "Dual regression/classification target table",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [
+      "docs/issue-28-atomic-delivery.md:196"
+    ]
+  },
+  {
+    "id": "G1.structure.02",
+    "requirement": "SCM nonlinear mapping",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": []
+  },
+  {
+    "id": "G1.structure.03",
+    "requirement": "Algebraic aggregation",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": []
+  },
+  {
+    "id": "G1.structure.04",
+    "requirement": "Mixed-type readout",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": []
+  },
+  {
+    "id": "G1.boundary.01",
+    "requirement": "Missingness",
+    "disposition": "INTERFACE_30",
+    "owners": [
+      30
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": []
+  },
+  {
+    "id": "G1.boundary.02",
+    "requirement": "Observation noise",
+    "disposition": "INTERFACE_30",
+    "owners": [
+      30
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": []
+  },
+  {
+    "id": "G1.boundary.03",
+    "requirement": "Class balance policy",
+    "disposition": "INTERFACE_30",
+    "owners": [
+      30
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": []
+  },
+  {
+    "id": "P35.structure.01",
+    "requirement": "High-cardinality typed variables",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": []
+  },
+  {
+    "id": "P35.structure.02",
+    "requirement": "Large observed-feature sets",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": []
+  },
+  {
+    "id": "P35.boundary.01",
+    "requirement": "Train/test grouped shifts",
+    "disposition": "INTERFACE_30_39",
+    "owners": [
+      30,
+      39
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": []
+  },
+  {
+    "id": "P35.unknown.01",
+    "requirement": "Unnamed expanded generator algorithms",
+    "disposition": "UNDISCLOSED",
+    "owners": [
+      28,
+      30
+    ],
+    "semantic_review": "UNKNOWN_SOURCE_LAW",
+    "source_acceptance": "UNKNOWN",
+    "final_acceptance": "PENDING",
+    "action": "QUALIFY_EXPLICIT_ADAPTATION",
+    "navigation_only": []
+  },
+  {
+    "id": "P25.unknown.01",
+    "requirement": "Unnamed broadened synthetic distributions",
+    "disposition": "UNDISCLOSED",
+    "owners": [
+      28,
+      30
+    ],
+    "semantic_review": "UNKNOWN_SOURCE_LAW",
+    "source_acceptance": "UNKNOWN",
+    "final_acceptance": "PENDING",
+    "action": "QUALIFY_EXPLICIT_ADAPTATION",
+    "navigation_only": []
+  },
+  {
+    "id": "P25.boundary.01",
+    "requirement": "Real-data continued pretraining",
+    "disposition": "OUTSIDE_28",
+    "owners": [
+      30
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": []
+  },
+  {
+    "id": "P25.boundary.02",
+    "requirement": "TabPFN surrogate prior tuning",
+    "disposition": "OUTSIDE_28",
+    "owners": [
+      30
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": []
+  },
+  {
+    "id": "P25.boundary.03",
+    "requirement": "Model distillation",
+    "disposition": "OUTSIDE_28",
+    "owners": [
+      30
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": []
+  },
+  {
+    "id": "P3.structure.01",
+    "requirement": "High-frequency sinusoidal mechanism",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [
+      "docs/issue-28-atomic-delivery.md:217"
+    ]
+  },
+  {
+    "id": "P3.structure.02",
+    "requirement": "Spatial activation",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [
+      "docs/issue-28-atomic-delivery.md:207",
+      "docs/issue-28-spatial-functions.md:3"
+    ]
+  },
+  {
+    "id": "P3.structure.03",
+    "requirement": "Many-class typed generation",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [
+      "docs/issue-28-atomic-delivery.md:247"
+    ]
+  },
+  {
+    "id": "P3.unknown.01",
+    "requirement": "Unnamed graph algorithms",
+    "disposition": "UNDISCLOSED",
+    "owners": [
+      28,
+      30
+    ],
+    "semantic_review": "UNKNOWN_SOURCE_LAW",
+    "source_acceptance": "UNKNOWN",
+    "final_acceptance": "PENDING",
+    "action": "QUALIFY_EXPLICIT_ADAPTATION",
+    "navigation_only": []
+  },
+  {
+    "id": "P3.unknown.02",
+    "requirement": "Unnamed combiner algorithms",
+    "disposition": "UNDISCLOSED",
+    "owners": [
+      28,
+      30
+    ],
+    "semantic_review": "UNKNOWN_SOURCE_LAW",
+    "source_acceptance": "UNKNOWN",
+    "final_acceptance": "PENDING",
+    "action": "QUALIFY_EXPLICIT_ADAPTATION",
+    "navigation_only": []
+  },
+  {
+    "id": "P3.unknown.03",
+    "requirement": "Unnamed categorical variants",
+    "disposition": "UNDISCLOSED",
+    "owners": [
+      28,
+      30
+    ],
+    "semantic_review": "UNKNOWN_SOURCE_LAW",
+    "source_acceptance": "UNKNOWN",
+    "final_acceptance": "PENDING",
+    "action": "QUALIFY_EXPLICIT_ADAPTATION",
+    "navigation_only": []
+  },
+  {
+    "id": "P3.boundary.01",
+    "requirement": "Discrete-time dynamic SCM",
+    "disposition": "INTERFACE_30_39",
+    "owners": [
+      30,
+      39
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": []
+  },
+  {
+    "id": "P3.boundary.02",
+    "requirement": "Out-of-distribution task generation",
+    "disposition": "INTERFACE_30_39",
+    "owners": [
+      30,
+      39
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": []
+  },
+  {
+    "id": "CORPUS.boundary.01",
+    "requirement": "APT adaptive adversarial prior",
+    "disposition": "OUTSIDE_28",
+    "owners": [
+      30
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": []
+  },
+  {
+    "id": "CORPUS.boundary.02",
+    "requirement": "RAD-TFM adaptive adversarial prior",
+    "disposition": "OUTSIDE_28",
+    "owners": [
+      30
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": []
+  },
+  {
+    "id": "CORPUS.boundary.03",
+    "requirement": "Two Is Enough binary-to-multiclass learner",
+    "disposition": "OUTSIDE_28",
+    "owners": [
+      30
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": []
+  },
+  {
+    "id": "CORPUS.boundary.04",
+    "requirement": "Curriculum Matters relational curriculum",
+    "disposition": "OUTSIDE_28",
+    "owners": [
+      30
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": []
+  },
+  {
+    "id": "CORPUS.boundary.05",
+    "requirement": "Coverage/density measurement",
+    "disposition": "OUTSIDE_28",
+    "owners": [
+      30
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": []
+  },
+  {
+    "id": "CORPUS.boundary.06",
+    "requirement": "Playing with priors fixed-protocol comparison",
+    "disposition": "OUTSIDE_28",
+    "owners": [
+      30
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": []
+  },
+  {
+    "id": "CORPUS.boundary.07",
+    "requirement": "TabDPT real-data pretraining",
+    "disposition": "OUTSIDE_28",
+    "owners": [
+      30
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": []
+  },
+  {
+    "id": "CORPUS.boundary.08",
+    "requirement": "Real-TabPFN continued real-data pretraining",
+    "disposition": "OUTSIDE_28",
+    "owners": [
+      30
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": []
+  },
+  {
+    "id": "CORPUS.boundary.09",
+    "requirement": "Streaming/shards/cache execution",
+    "disposition": "OUTSIDE_28",
+    "owners": [
+      30
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": []
+  },
+  {
+    "id": "CORPUS.boundary.10",
+    "requirement": "Learner tokenization/output heads",
+    "disposition": "OUTSIDE_28",
+    "owners": [
+      30
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": []
+  }
+]

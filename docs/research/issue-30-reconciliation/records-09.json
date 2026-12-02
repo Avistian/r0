@@ -1,0 +1,743 @@
+[
+  {
+    "id": "ACT.modulo",
+    "requirement": "modulo",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": []
+  },
+  {
+    "id": "ACT.heaviside",
+    "requirement": "heaviside",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": []
+  },
+  {
+    "id": "ACT.gelu",
+    "requirement": "gelu",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": []
+  },
+  {
+    "id": "SPEC.P25.01",
+    "requirement": "[TabPFN-2.5, 2511.08667v1](https://arxiv.org/html/2511.08667v1), \u00a73",
+    "disposition": "SPEC_REQUIREMENT_ANCHOR",
+    "owners": [
+      28,
+      29,
+      30
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": []
+  },
+  {
+    "id": "SPEC.P35.01",
+    "requirement": "[TabPFN-3.5, 2609.17895v1](https://arxiv.org/html/2609.17895v1), \u00a73.3",
+    "disposition": "SPEC_REQUIREMENT_ANCHOR",
+    "owners": [
+      28,
+      29,
+      30
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": []
+  },
+  {
+    "id": "SPEC.G01.01",
+    "requirement": "Layered sparse neural DAGs",
+    "disposition": "SPEC_REQUIREMENT_ANCHOR",
+    "owners": [
+      28,
+      29,
+      30
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [
+      "docs/issue-28-topology-sampling.md:125"
+    ]
+  },
+  {
+    "id": "SPEC.G01.02",
+    "requirement": "observed/hidden variable selections",
+    "disposition": "SPEC_REQUIREMENT_ANCHOR",
+    "owners": [
+      28,
+      29,
+      30
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": []
+  },
+  {
+    "id": "SPEC.G01.03",
+    "requirement": "sparse connectivity",
+    "disposition": "SPEC_REQUIREMENT_ANCHOR",
+    "owners": [
+      28,
+      29,
+      30
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": []
+  },
+  {
+    "id": "SPEC.G02.01",
+    "requirement": "Growing network with redirection",
+    "disposition": "SPEC_REQUIREMENT_ANCHOR",
+    "owners": [
+      28,
+      29,
+      30
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": []
+  },
+  {
+    "id": "SPEC.G02.02",
+    "requirement": "potentially disjoint components",
+    "disposition": "SPEC_REQUIREMENT_ANCHOR",
+    "owners": [
+      28,
+      29,
+      30
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": []
+  },
+  {
+    "id": "SPEC.G03.01",
+    "requirement": "Cauchy global/per-node connectivity propensities with forward DAG ordering",
+    "disposition": "SPEC_REQUIREMENT_ANCHOR",
+    "owners": [
+      28,
+      29,
+      30
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": []
+  },
+  {
+    "id": "SPEC.G04.01",
+    "requirement": "Chains",
+    "disposition": "SPEC_REQUIREMENT_ANCHOR",
+    "owners": [
+      28,
+      29,
+      30
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": []
+  },
+  {
+    "id": "SPEC.G04.02",
+    "requirement": "common-cause/fork motifs",
+    "disposition": "SPEC_REQUIREMENT_ANCHOR",
+    "owners": [
+      28,
+      29,
+      30
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": []
+  },
+  {
+    "id": "SPEC.G04.03",
+    "requirement": "colliders",
+    "disposition": "SPEC_REQUIREMENT_ANCHOR",
+    "owners": [
+      28,
+      29,
+      30
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": []
+  },
+  {
+    "id": "SPEC.G04.04",
+    "requirement": "recursive/hierarchical motif assembly",
+    "disposition": "SPEC_REQUIREMENT_ANCHOR",
+    "owners": [
+      28,
+      29,
+      30
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": []
+  },
+  {
+    "id": "SPEC.G05.01",
+    "requirement": "Acyclic edge redirection",
+    "disposition": "SPEC_REQUIREMENT_ANCHOR",
+    "owners": [
+      28,
+      29,
+      30
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": []
+  },
+  {
+    "id": "SPEC.G05.02",
+    "requirement": "local-path replacement",
+    "disposition": "SPEC_REQUIREMENT_ANCHOR",
+    "owners": [
+      28,
+      29,
+      30
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": []
+  },
+  {
+    "id": "SPEC.G05.03",
+    "requirement": "node structural transformations",
+    "disposition": "SPEC_REQUIREMENT_ANCHOR",
+    "owners": [
+      28,
+      29,
+      30
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": []
+  },
+  {
+    "id": "SPEC.G06.01",
+    "requirement": "Disconnected nuisance components",
+    "disposition": "SPEC_REQUIREMENT_ANCHOR",
+    "owners": [
+      28,
+      29,
+      30
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": []
+  },
+  {
+    "id": "SPEC.G06.02",
+    "requirement": "target disconnected from observed inputs",
+    "disposition": "SPEC_REQUIREMENT_ANCHOR",
+    "owners": [
+      28,
+      29,
+      30
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": []
+  },
+  {
+    "id": "SPEC.G06.03",
+    "requirement": "hidden ancestors",
+    "disposition": "SPEC_REQUIREMENT_ANCHOR",
+    "owners": [
+      28,
+      29,
+      30
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": []
+  },
+  {
+    "id": "SPEC.G07.01",
+    "requirement": "Chain-plus-skip topology",
+    "disposition": "SPEC_REQUIREMENT_ANCHOR",
+    "owners": [
+      28,
+      29,
+      30
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": []
+  },
+  {
+    "id": "SPEC.G07.02",
+    "requirement": "vector nodes",
+    "disposition": "SPEC_REQUIREMENT_ANCHOR",
+    "owners": [
+      28,
+      29,
+      30
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": []
+  },
+  {
+    "id": "SPEC.G07.03",
+    "requirement": "nonlinear path plus direct parent projections",
+    "disposition": "SPEC_REQUIREMENT_ANCHOR",
+    "owners": [
+      28,
+      29,
+      30
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": []
+  },
+  {
+    "id": "SPEC.G08.01",
+    "requirement": "Arbitrary forward Bernoulli DAGs",
+    "disposition": "SPEC_REQUIREMENT_ANCHOR",
+    "owners": [
+      28,
+      29,
+      30
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [
+      "docs/issue-28-topology-sampling.md:124"
+    ]
+  },
+  {
+    "id": "SPEC.G08.02",
+    "requirement": "broad graph/network families accepted in interview",
+    "disposition": "SPEC_REQUIREMENT_ANCHOR",
+    "owners": [
+      28,
+      29,
+      30
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": []
+  },
+  {
+    "id": "SPEC.N01.01",
+    "requirement": "Standalone BNN/MLP distinct from neural SCM",
+    "disposition": "SPEC_REQUIREMENT_ANCHOR",
+    "owners": [
+      28,
+      29,
+      30
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [
+      "docs/issue-28-structural-networks.md:72"
+    ]
+  },
+  {
+    "id": "SPEC.N01.02",
+    "requirement": "architecture, weight, bias, sparsity hyperpriors",
+    "disposition": "SPEC_REQUIREMENT_ANCHOR",
+    "owners": [
+      28,
+      29,
+      30
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [
+      "docs/issue-28-structural-networks.md:73"
+    ]
+  },
+  {
+    "id": "SPEC.N02.01",
+    "requirement": "Dense",
+    "disposition": "SPEC_REQUIREMENT_ANCHOR",
+    "owners": [
+      28,
+      29,
+      30
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [
+      "docs/issue-28-structural-networks.md:71"
+    ]
+  },
+  {
+    "id": "SPEC.N02.02",
+    "requirement": "individual sparse",
+    "disposition": "SPEC_REQUIREMENT_ANCHOR",
+    "owners": [
+      28,
+      29,
+      30
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": []
+  },
+  {
+    "id": "SPEC.N02.03",
+    "requirement": "block sparse",
+    "disposition": "SPEC_REQUIREMENT_ANCHOR",
+    "owners": [
+      28,
+      29,
+      30
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": []
+  },
+  {
+    "id": "SPEC.N02.04",
+    "requirement": "skip",
+    "disposition": "SPEC_REQUIREMENT_ANCHOR",
+    "owners": [
+      28,
+      29,
+      30
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": []
+  },
+  {
+    "id": "SPEC.N02.05",
+    "requirement": "residual",
+    "disposition": "SPEC_REQUIREMENT_ANCHOR",
+    "owners": [
+      28,
+      29,
+      30
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": []
+  },
+  {
+    "id": "SPEC.N02.06",
+    "requirement": "irregular feedforward",
+    "disposition": "SPEC_REQUIREMENT_ANCHOR",
+    "owners": [
+      28,
+      29,
+      30
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": []
+  },
+  {
+    "id": "SPEC.N02.07",
+    "requirement": "gated subnetworks",
+    "disposition": "SPEC_REQUIREMENT_ANCHOR",
+    "owners": [
+      28,
+      29,
+      30
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": []
+  },
+  {
+    "id": "SPEC.N03.01",
+    "requirement": "Optional activations before/after neural mappings",
+    "disposition": "SPEC_REQUIREMENT_ANCHOR",
+    "owners": [
+      28,
+      29,
+      30
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [
+      "docs/issue-28-structural-networks.md:74"
+    ]
+  },
+  {
+    "id": "SPEC.N03.02",
+    "requirement": "layer-specific choices",
+    "disposition": "SPEC_REQUIREMENT_ANCHOR",
+    "owners": [
+      28,
+      29,
+      30
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": []
+  },
+  {
+    "id": "SPEC.N03.03",
+    "requirement": "scalar/vector outputs",
+    "disposition": "SPEC_REQUIREMENT_ANCHOR",
+    "owners": [
+      28,
+      29,
+      30
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": []
+  },
+  {
+    "id": "SPEC.W01.01",
+    "requirement": "Gaussian weights",
+    "disposition": "SPEC_REQUIREMENT_ANCHOR",
+    "owners": [
+      28,
+      29,
+      30
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": []
+  },
+  {
+    "id": "SPEC.W01.02",
+    "requirement": "feature-importance weighting",
+    "disposition": "SPEC_REQUIREMENT_ANCHOR",
+    "owners": [
+      28,
+      29,
+      30
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": []
+  },
+  {
+    "id": "SPEC.W01.03",
+    "requirement": "random-factor matrices",
+    "disposition": "SPEC_REQUIREMENT_ANCHOR",
+    "owners": [
+      28,
+      29,
+      30
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": []
+  },
+  {
+    "id": "SPEC.W01.04",
+    "requirement": "signed kernel matrices",
+    "disposition": "SPEC_REQUIREMENT_ANCHOR",
+    "owners": [
+      28,
+      29,
+      30
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": []
+  },
+  {
+    "id": "SPEC.W01.05",
+    "requirement": "activation-transformed matrices",
+    "disposition": "SPEC_REQUIREMENT_ANCHOR",
+    "owners": [
+      28,
+      29,
+      30
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": []
+  },
+  {
+    "id": "SPEC.W02.01",
+    "requirement": "Weight scales",
+    "disposition": "SPEC_REQUIREMENT_ANCHOR",
+    "owners": [
+      28,
+      29,
+      30
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": []
+  },
+  {
+    "id": "SPEC.W02.02",
+    "requirement": "fan-in conventions",
+    "disposition": "SPEC_REQUIREMENT_ANCHOR",
+    "owners": [
+      28,
+      29,
+      30
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": []
+  },
+  {
+    "id": "SPEC.W02.03",
+    "requirement": "bias distributions",
+    "disposition": "SPEC_REQUIREMENT_ANCHOR",
+    "owners": [
+      28,
+      29,
+      30
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": []
+  },
+  {
+    "id": "SPEC.W02.04",
+    "requirement": "per-edge projections",
+    "disposition": "SPEC_REQUIREMENT_ANCHOR",
+    "owners": [
+      28,
+      29,
+      30
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": []
+  },
+  {
+    "id": "SPEC.W02.05",
+    "requirement": "masks and blocks",
+    "disposition": "SPEC_REQUIREMENT_ANCHOR",
+    "owners": [
+      28,
+      29,
+      30
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": []
+  },
+  {
+    "id": "SPEC.W03.01",
+    "requirement": "Independent choices versus shared task preferences",
+    "disposition": "SPEC_REQUIREMENT_ANCHOR",
+    "owners": [
+      28,
+      29,
+      30
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": []
+  }
+]

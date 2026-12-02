@@ -1,0 +1,168 @@
+{
+  "source_head": "1fb9c29",
+  "scope": "bounded CPU delivery equivalence; no difficulty, training, paper-wide or production qualification",
+  "results": [
+    {
+      "config": "configs/generation/tabicl-retried-mix-cpu.json",
+      "config_sha256": "e0c3786afa6ce5a86504eb3087dd7c40365e0a12c29fb63458825c916268a727",
+      "archive_sha256": [
+        "c328eb2ad72a150144365dd720134eb47d60b74eb212b2199d2c363d4c85cefa",
+        "b446d36ae67ccb0afdf35d377ea17153deb6182771fdd70a531e39dadc7ac84f",
+        "94d6dbec89e0b292e982b2da4b0c28f1780bc62adee02eb4b4f82c731091bd2e",
+        "5361d62cd7a28bcc2a5766470265040da1f058a6dbec2ffd690f3aaea8ede31a"
+      ],
+      "online_matches_saved": true,
+      "compared_fields": [
+        "recipe_json",
+        "mechanism_json",
+        "inputs",
+        "targets",
+        "scores",
+        "context_indices",
+        "query_indices"
+      ],
+      "source_acceptance": {
+        "true": 4,
+        "false": 0,
+        "unassessed": 0
+      },
+      "acknowledged": 4,
+      "trained": 0,
+      "resume_generated": 0,
+      "resume_completed": 4
+    },
+    {
+      "config": "configs/generation/i2-proposed-geometry-cpu.json",
+      "config_sha256": "04a3fe8f83bee9b77ee065dd0f866861c57bd4309a1ac9470e8b483627eee394",
+      "archive_sha256": [
+        "046d7b20499b7a1dbbf058292cc8f770661472f999c70770886e2c907b4d8f6e"
+      ],
+      "online_matches_saved": true,
+      "compared_fields": [
+        "recipe_json",
+        "mechanism_json",
+        "inputs",
+        "targets",
+        "scores",
+        "context_indices",
+        "query_indices"
+      ],
+      "source_acceptance": {
+        "true": 0,
+        "false": 0,
+        "unassessed": 2
+      },
+      "acknowledged": 2,
+      "trained": 0,
+      "resume_generated": 0,
+      "resume_completed": 2
+    },
+    {
+      "config": "configs/generation/mitra-cpu.json",
+      "config_sha256": "538f08b9436c4c9ed3c71b7bc20a28a4f8c66067b7b0235b7ee9b3efbfaa9263",
+      "archive_sha256": [
+        "f982fae57bab5ca920a91ed8e04414aa1e9ddd96dbc5c470a3feda4591ba05c6",
+        "233633a710039b6e42c1a86b84ad4f3d57a2c316654c0077e75872d2a50b9dae"
+      ],
+      "online_matches_saved": true,
+      "compared_fields": [
+        "recipe_json",
+        "mechanism_json",
+        "inputs",
+        "targets",
+        "scores",
+        "context_indices",
+        "query_indices"
+      ],
+      "source_acceptance": {
+        "true": 0,
+        "false": 0,
+        "unassessed": 4
+      },
+      "acknowledged": 4,
+      "trained": 0,
+      "resume_generated": 0,
+      "resume_completed": 4
+    },
+    {
+      "config": "configs/generation/tabforest-batch-cpu.json",
+      "config_sha256": "9d899796acd474c14a2a095de0850f4c01bf134674aecf3d424a0e43df6e52cb",
+      "archive_sha256": [
+        "fba3098694b94d982495fe35282aecf106910fab2befbda41a5100bf1c8ac56a",
+        "6cda9330e94337818c2346fb2df5332992df9a34d1e291687f552a821b965560"
+      ],
+      "online_matches_saved": true,
+      "compared_fields": [
+        "recipe_json",
+        "mechanism_json",
+        "inputs",
+        "targets",
+        "scores",
+        "context_indices",
+        "query_indices"
+      ],
+      "source_acceptance": {
+        "true": 0,
+        "false": 0,
+        "unassessed": 4
+      },
+      "acknowledged": 4,
+      "trained": 0,
+      "resume_generated": 0,
+      "resume_completed": 4
+    },
+    {
+      "config": "configs/generation/actual-typed-batch-graph-cpu.json",
+      "config_sha256": "ce9bb681ecd44cd54cbb591076eaa576eedee19dbc2d4cb9d11bc221abc126c2",
+      "archive_sha256": [
+        "19a3501fd2de1ac47b9d5372fe32881afc17d3c0c39d3398ea2bcc7cca54156f",
+        "1be1748a72bce9be549b7da6a29eb9d82ced391d0ebef59a7d3db64c40172aef"
+      ],
+      "online_matches_saved": true,
+      "compared_fields": [
+        "recipe_json",
+        "mechanism_json",
+        "inputs",
+        "targets",
+        "scores",
+        "context_indices",
+        "query_indices"
+      ],
+      "source_acceptance": {
+        "true": 0,
+        "false": 0,
+        "unassessed": 2
+      },
+      "acknowledged": 2,
+      "trained": 0,
+      "resume_generated": 0,
+      "resume_completed": 2
+    },
+    {
+      "config": "configs/generation/network-pfn-initializer-cpu.json",
+      "config_sha256": "439384aaff82a64e32dbb8358f3d05e9f3513c71645bf3239b60f913eb7048b2",
+      "archive_sha256": [
+        "5ff4a8bdc2f4c8a8648f331bfb7fe1b81a71f9d56a8141248bc3b88b3ab994d3"
+      ],
+      "online_matches_saved": true,
+      "compared_fields": [
+        "recipe_json",
+        "mechanism_json",
+        "inputs",
+        "targets",
+        "scores",
+        "context_indices",
+        "query_indices"
+      ],
+      "source_acceptance": {
+        "true": 0,
+        "false": 0,
+        "unassessed": 2
+      },
+      "acknowledged": 2,
+      "trained": 0,
+      "resume_generated": 0,
+      "resume_completed": 2
+    }
+  ]
+}

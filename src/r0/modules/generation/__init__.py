@@ -110,6 +110,9 @@ from r0.modules.generation.lib.coverage import (
     run_coverage_shard as run_coverage_shard,
 )
 from r0.modules.generation.lib.coverage_hierarchy import CoverageHierarchy as CoverageHierarchy
+from r0.modules.generation.lib.coverage_pilot import (
+    inspect_coverage_pilot as inspect_coverage_pilot,
+)
 from r0.modules.generation.lib.coverage_replacements import (
     replacement_coverage as replacement_coverage,
 )
@@ -215,6 +218,7 @@ from r0.modules.generation.lib.synthetic_probes import (
 from r0.modules.generation.lib.synthetic_probes import (
     probe_context as probe_context,
 )
+from r0.modules.generation.lib.task_agreement import task_agreement_report as task_agreement_report
 from r0.modules.generation.lib.task_construction import (
     per_task_construction as per_task_construction,
 )
