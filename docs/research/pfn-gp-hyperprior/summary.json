@@ -1,0 +1,14 @@
+{
+  "requested": 12,
+  "completed": 12,
+  "failed": 0,
+  "pending": 0,
+  "resume_attempted": 0,
+  "variance_underflow": 8,
+  "std_underflow": 7,
+  "max_covariance_error": 3.552713678800501e-15,
+  "training": "NOT_RUN",
+  "source_scope": "Appendix E GP laws only; caller-explicit uniform inputs",
+  "prior": "gamma-matern52",
+  "records": "task-00.json through task-11.json"
+}

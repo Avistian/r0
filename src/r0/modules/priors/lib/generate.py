@@ -248,7 +248,7 @@ def recipe_from_dict(data: object, *, limits: CausalLimits | None = None) -> Rec
         fields["components"] = tuple(components)
         fields["expression"] = expression_from_dict(fields.get("expression", 0))
         return CompositeRecipe(**fields)
-    return base_recipe_from_dict(fields)
+    return base_recipe_from_dict(fields, limits=limits)
 
 
 def generate_task(recipe: Recipe, *, seed: int, task_id: int, device: str = "cpu") -> TrainingTask:
