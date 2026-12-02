@@ -1,0 +1,42 @@
+{
+  "environment": {
+    "numpy": "2.5.5",
+    "python": "3.12.3",
+    "sklearn": "1.9.1",
+    "torch": "2.15.0+cpu"
+  },
+  "protocol": {
+    "forest_depth": 6,
+    "forest_trees": 32,
+    "max_encoded_features": 128,
+    "max_features": 32,
+    "max_rows": 512,
+    "repeats": 3,
+    "ridge": 1.0,
+    "seed": 2800099,
+    "train_sizes": [
+      8,
+      32,
+      128
+    ],
+    "validation_rows": 64,
+    "version": "context-learning-curve-v1"
+  },
+  "qualifications": [
+    "Common 3 features; 256 rows, 192 context; namespaces distinct from controls/old corpus",
+    "TabICL reference: noncausal MLP, fixed class count, cat_prob0; not complete causal/70-30 prior",
+    "Authored finite profiles are not whole-source/paper reproduction",
+    "No training/GPU/query-label filtering; all failures/unavailable curves retained"
+  ],
+  "source_files": {
+    "/tmp/r0-fresh-candidate-screen/scripts/fresh_candidate_screen/recipes.py": "2e7d4e6eecaa176e01cce74a53fa5241a415cabe25d1dea8679c1cd149bf0e17",
+    "/tmp/r0-fresh-candidate-screen/scripts/fresh_candidate_screen/run.py": "3c82ff6719930a1b9ca448ee85c11ef4e2475bf04558fb79cd84de55ed7e873a",
+    "/tmp/r0-fresh-candidate-screen/src/r0/modules/generation/lib/learning_curves.py": "4987d7c9f259a17ea2f51d64181fabc147d2d10a3be3dff69c85a35ebc9d4bb6"
+  },
+  "source_revision": "d759b3f1d0d4cd817054458fd1de71d7d1cbfd5a",
+  "version": "fresh-candidate-screen-r0-v1",
+  "entry_rule": "8 families in recipes.py order; TASKS order; low-noise/higher-noise except reference source-sampled; i=0..11; seed/task_id=3000000+family_index*10000+type_index*1000+regime_index*100+i",
+  "observed_driver_retained_locally": "/tmp/issue29-fresh-candidates-540/observed-source",
+  "published_driver_sha256": "4696e4c77d6133329e294a23a71d8d98494c5f19ae8ced0ffaff7d1c5d101145",
+  "formatting_note": "Observed run.py differs only in adjacent literal string line wrapping. No numeric rerun."
+}
