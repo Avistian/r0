@@ -1,10 +1,10 @@
 {
   "protocol": "r0-tree-compatibility-v1",
-  "source": "4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+  "source": "00e86eab7eed4dc438a0ca100ce99567785272f3",
   "verifier_sha256": {
     "cases.py": "a68021c9a926cc5aa0783e8c841931c7a06a12bd8b2fc16875daa290b9873c52",
-    "oracle.py": "0c8c140e830697363a187229354519130550528c40858f9b36ef33425e6ed912",
-    "run.py": "8a1bf2ac15abc1ed1cd6fe8a69f7d2e301441bfaa5ce6cce9a524db30d9ca6e1"
+    "oracle.py": "74915c8a31944b34d4bc256e9d4773d823bb22838c7230248017368ef90cdfaf",
+    "run.py": "134c7582f33a05098a4e1fe47178720ddbe430bd19abbd5244c0d3418651093b"
   },
   "python": "3.12.3",
   "platform": "Linux-6.6.87.2-microsoft-standard-WSL2-aarch64-with-glibc2.39",

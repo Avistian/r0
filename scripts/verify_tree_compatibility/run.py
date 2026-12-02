@@ -61,9 +61,27 @@ def run_case(case, out):
     outputs = [p.evaluate_frozen_function(fit.function, common).numpy() for fit in graph.fits]
     left, right = (value.flatten() for value in outputs)
     correlation = float(np.corrcoef(left, right)[0, 1]) if left.std() and right.std() else None
+    output_semantics = "regression-values"
+    labels = None
+    if task != "regression":
+        output_semantics = "class-labels"
+        labels = outputs
+        if backend == "xgboost":
+            output_semantics = "binary-probability" if task == "binary" else "class-probabilities"
+            labels = [
+                (value >= 0.5).astype(int) if task == "binary" else value.argmax(axis=1)
+                for value in outputs
+            ]
     write(
         directory / "joint-probes.json",
         {
+            "output_semantics": output_semantics,
+            "correlation_semantics": "Pearson of flattened numeric outputs; not label agreement",
+            "equality_semantics": "fraction of exactly equal emitted scalar coordinates",
+            "class_label_disagreement": None
+            if labels is None
+            else float(np.mean(labels[0] != labels[1])),
+            "label_rule": "native sklearn labels; XGBoost binary >= 0.5 or multiclass argmax",
             "inputs": common.tolist(),
             "outputs": [v.tolist() for v in outputs],
             "correlation": correlation,

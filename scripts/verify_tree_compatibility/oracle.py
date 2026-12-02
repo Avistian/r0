@@ -79,7 +79,7 @@ def compare(fit):
                     float(np.max(np.abs(actual_scores[channel].numpy() - model.predict_proba(x))))
                 )
         expected = np.stack(expected, axis=1)
-        model_matches, tolerance = True, 1e-12
+        model_matches, tolerance = None, 1e-12
     error = float(np.max(np.abs(expected - emitted)))
     permuted = p.evaluate_frozen_function(fit.function, torch.tensor(x[::-1].copy())).numpy()
     chunked = np.concatenate(
@@ -91,7 +91,7 @@ def compare(fit):
     passed = (
         error <= tolerance
         and all(e <= tolerance for e in probability_errors)
-        and model_matches
+        and model_matches is not False
         and np.array_equal(permuted, emitted[::-1])
         and np.array_equal(chunked, emitted)
     )
