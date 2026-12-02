@@ -1,0 +1,42 @@
+[
+  {
+    "preflight": 1,
+    "task_id": 10,
+    "error": "NumericalGenerationError: nonfinite signed_power activation output; task was not retried"
+  },
+  {
+    "preflight": 1,
+    "task_id": 0,
+    "error": "MomentCertificationError: functional normalization requires certified finite output second moments"
+  },
+  {
+    "preflight": 2,
+    "task_id": 10,
+    "error": "ValueError: profiled network limits must match caller exploration limits"
+  },
+  {
+    "preflight": 2,
+    "task_id": 8,
+    "error": "ValueError: profiled network limits must match caller exploration limits"
+  },
+  {
+    "preflight": 2,
+    "task_id": 4,
+    "error": "ValueError: profiled network limits must match caller exploration limits"
+  },
+  {
+    "preflight": 2,
+    "task_id": 5,
+    "error": "ValueError: profiled network limits must match caller exploration limits"
+  },
+  {
+    "preflight": 2,
+    "task_id": 0,
+    "error": "ValueError: profiled network limits must match caller exploration limits"
+  },
+  {
+    "preflight": 2,
+    "task_id": 3,
+    "error": "ValueError: profiled network limits must match caller exploration limits"
+  }
+]
