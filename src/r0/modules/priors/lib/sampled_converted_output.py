@@ -13,6 +13,13 @@ def generate_sampled_converted(
     graph: SampledConvertedGraph, *, seed: int, task_id: int, device: str = "cpu"
 ) -> TrainingTask:
     graph.validate_replay()
+    return emit_validated_converted_graph(graph, seed=seed, task_id=task_id, device=device)
+
+
+def emit_validated_converted_graph(
+    graph: SampledConvertedGraph, *, seed: int, task_id: int, device: str
+) -> TrainingTask:
+    """Shared emission algebra; callers own complete construction validation."""
     task = generate_converted(graph.recipe, seed=seed, task_id=task_id, device=device)
     config = asdict(graph)
     source = {
