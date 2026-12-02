@@ -72,7 +72,15 @@ The first attempt caught embedded Python formatting in the guide; its
 [failure log](research/generator-delivery-final/make-check-format-failure.log) is
 retained and PR #214 contains the fix. No tests ran during that failed attempt.
 
-The exhaustive eight-shard run is PENDING. Independent execution on the exact
+The exhaustive `make check-all TEST_JOBS=8` passed in **1,248.39 seconds total
+wall time** (20m48s): **8,753 passed, one skipped**. Its verifier accounted for all
+8,754 collected cases exactly once across eight successful shards. See the
+[complete aggregate log](research/generator-delivery-final/make-check-all-pass.log)
+and [shard receipt summary](research/generator-delivery-final/exhaustive-receipt.json).
+Full raw node-ID receipts remain in the recorded local directory and are bound by
+SHA256; bounded shard logs are published beside the summary.
+
+Independent execution on the exact
 frozen head passed 59 focused intervention, environment and quality-lifecycle
 tests, plus literal typed-emission checks and exact frozen replay for eight actual
 populations. See the [independent receipt](research/generator-delivery-final/frozen-integration-receipt.json).
