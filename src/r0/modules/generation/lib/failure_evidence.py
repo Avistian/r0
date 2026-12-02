@@ -19,6 +19,10 @@ from r0.modules.priors.lib.i2_geometry import SampledI2Geometry
 
 
 def i2_evidence_request(request: RunRequest) -> bool:
+    from r0.modules.generation.lib.quality_failure import quality_request
+
+    if quality_request(request):
+        return True
     return (
         request.construction is not None
         and json.loads(request.construction.controls_json).get("topology") == "tabicl-i2-geometry"
@@ -44,6 +48,12 @@ def write_failure_evidence(
     Existing envelope metadata admission precedes asdict/JSON copies. The byte
     reserve is an encoded-storage limit, not a strict process RSS guarantee.
     """
+    from r0.modules.generation.lib.quality_failure import QualityRetryAborted, write_quality_failure
+
+    if isinstance(error, QualityRetryAborted):
+        return write_quality_failure(
+            error, failure_log, request, task_id=task_id, max_bytes=max_bytes
+        )
     if not isinstance(error, I2ProposalExhaustedError):
         return None
     if type(max_bytes) is not int or max_bytes <= 0:
@@ -107,6 +117,8 @@ def verify_failure_evidence(
 
     reference = event.get("evidence")
     if reference is None:
+        if event.get("exception_type") == "QualityRetryAborted":
+            raise ValueError("quality abort is missing its retained evidence")
         if event.get("failure_version") == "generation-failure-v4":
             raise ValueError("I2 exhaustion failure is missing its retained evidence")
         return None
@@ -114,6 +126,11 @@ def verify_failure_evidence(
     if type(reference) is not dict:
         raise ValueError("failed-candidate evidence reference must be an object")
     reference = cast(dict[str, Any], reference)
+    if reference.get("version") == "quality-aborted-sidecar-v1":
+        from r0.modules.generation.lib.quality_failure import verify_quality_failure
+
+        verify_quality_failure(event, failure_log, request)
+        return None
     task_id = event.get("task_id")
     if (
         type(task_id) is not int
@@ -159,6 +176,9 @@ def verify_failure_evidence(
 
 def verify_failure_summary(summary_path: Path, request: RunRequest) -> None:
     """An exhausted attempt summary cannot replace its missing durable event."""
+    from r0.modules.generation.lib.quality_failure import verify_quality_summary
+
+    verify_quality_summary(summary_path, request)
     summary = json.loads(summary_path.read_text())
     required = {
         int(task_id)
