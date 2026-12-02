@@ -1,0 +1,34 @@
+{
+  "stage": 1,
+  "classes": 2,
+  "completed": 4,
+  "active_converters": 0,
+  "tasks": [
+    {
+      "task_id": 0,
+      "gate_draws": [],
+      "active_converters": 0,
+      "target_argmax": false
+    },
+    {
+      "task_id": 1,
+      "gate_draws": [],
+      "active_converters": 0,
+      "target_argmax": false
+    },
+    {
+      "task_id": 2,
+      "gate_draws": [],
+      "active_converters": 0,
+      "target_argmax": false
+    },
+    {
+      "task_id": 3,
+      "gate_draws": [],
+      "active_converters": 0,
+      "target_argmax": false
+    }
+  ],
+  "saved_online": "EXACT",
+  "resume_new_attempts": 0
+}

@@ -176,7 +176,7 @@ def fit_categorical_converter(
         bias,
         plan.factor,
         function.function if function is not None else None,
-        version=plan.prior.converter_version(plan.mode),
+        version=plan.converter_version(),
     )
     return CategoricalConverterRealization(
         plan,

@@ -80,7 +80,7 @@ class ConvertedPipelineEvaluation(PipelineEvaluation):
             needs_original = clamp is None or (
                 clamp.location == "capture" and not converter.mode.endswith("_id")
             )
-            if converter.stochastic and needs_original:
+            if converter.uses_uniforms and needs_original:
                 uniform = torch.tensor(
                     recorded_draw(
                         self.rng("converter-emission", self.node, converter.name),

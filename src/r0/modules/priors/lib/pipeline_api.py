@@ -65,6 +65,9 @@ from r0.modules.priors.lib.categorical_converter_plans import (
     CategoricalConverterPrior as CategoricalConverterPrior,
 )
 from r0.modules.priors.lib.categorical_converter_plans import (
+    kumo_categorical_converter_prior as kumo_categorical_converter_prior,
+)
+from r0.modules.priors.lib.categorical_converter_plans import (
     sample_categorical_converter as sample_categorical_converter,
 )
 from r0.modules.priors.lib.class_frequency import ClassFrequencyFit as ClassFrequencyFit
@@ -263,6 +266,7 @@ __all__ = [
     "ConvertedCausalNode",
     "ConvertedCausalRecipe",
     "CategoricalConverterPrior",
+    "kumo_categorical_converter_prior",
     "ConvertedGraphRequest",
     "sample_converted_graph",
     "converted_graph_from_dict_frozen",

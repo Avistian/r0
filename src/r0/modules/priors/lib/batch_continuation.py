@@ -236,7 +236,7 @@ def append_batch_pass(
                 for retained in (c for c in first.categories if c.node == i):
                     converter = retained.fitted.converter
                     uniforms = None
-                    if converter.stochastic:
+                    if converter.uses_uniforms:
                         uniforms = torch.tensor(
                             recorded_draw(
                                 streams["raw"],
