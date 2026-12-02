@@ -1,0 +1,180 @@
+{
+  "scope": "seven-role finite caller-profile composition",
+  "weights": {
+    "base-scm": 35,
+    "hybrid-scm": 35,
+    "decision-tree": 6,
+    "extra-trees": 6,
+    "gradient-boosting": 6,
+    "random-forest": 6,
+    "direct-random-forest": 6
+  },
+  "selection_oracle": [
+    {
+      "task_id": 0,
+      "ticket": 3,
+      "role": "base-scm"
+    },
+    {
+      "task_id": 1,
+      "ticket": 65,
+      "role": "hybrid-scm"
+    },
+    {
+      "task_id": 2,
+      "ticket": 21,
+      "role": "base-scm"
+    },
+    {
+      "task_id": 3,
+      "ticket": 88,
+      "role": "hybrid-scm"
+    },
+    {
+      "task_id": 4,
+      "ticket": 68,
+      "role": "hybrid-scm"
+    },
+    {
+      "task_id": 5,
+      "ticket": 53,
+      "role": "gradient-boosting"
+    },
+    {
+      "task_id": 6,
+      "ticket": 45,
+      "role": "direct-random-forest"
+    },
+    {
+      "task_id": 7,
+      "ticket": 94,
+      "role": "random-forest"
+    },
+    {
+      "task_id": 8,
+      "ticket": 9,
+      "role": "base-scm"
+    },
+    {
+      "task_id": 9,
+      "ticket": 94,
+      "role": "random-forest"
+    },
+    {
+      "task_id": 10,
+      "ticket": 89,
+      "role": "hybrid-scm"
+    },
+    {
+      "task_id": 11,
+      "ticket": 22,
+      "role": "base-scm"
+    },
+    {
+      "task_id": 12,
+      "ticket": 44,
+      "role": "direct-random-forest"
+    },
+    {
+      "task_id": 13,
+      "ticket": 9,
+      "role": "base-scm"
+    },
+    {
+      "task_id": 14,
+      "ticket": 27,
+      "role": "base-scm"
+    },
+    {
+      "task_id": 15,
+      "ticket": 51,
+      "role": "extra-trees"
+    },
+    {
+      "task_id": 16,
+      "ticket": 46,
+      "role": "direct-random-forest"
+    },
+    {
+      "task_id": 17,
+      "ticket": 44,
+      "role": "direct-random-forest"
+    },
+    {
+      "task_id": 18,
+      "ticket": 75,
+      "role": "hybrid-scm"
+    },
+    {
+      "task_id": 19,
+      "ticket": 4,
+      "role": "base-scm"
+    },
+    {
+      "task_id": 20,
+      "ticket": 36,
+      "role": "decision-tree"
+    }
+  ],
+  "cases": [
+    {
+      "role": "base-scm",
+      "task_id": 0,
+      "saved_online": "PASS",
+      "frozen_replay": "PASS",
+      "resume_new_attempts": 0,
+      "source_profile": "CALLER_DECLARED_UNVERIFIED"
+    },
+    {
+      "role": "hybrid-scm",
+      "task_id": 1,
+      "saved_online": "PASS",
+      "frozen_replay": "PASS",
+      "resume_new_attempts": 0,
+      "source_profile": "CALLER_DECLARED_UNVERIFIED"
+    },
+    {
+      "role": "gradient-boosting",
+      "task_id": 5,
+      "saved_online": "PASS",
+      "frozen_replay": "PASS",
+      "resume_new_attempts": 0,
+      "source_profile": "CALLER_DECLARED_UNVERIFIED"
+    },
+    {
+      "role": "direct-random-forest",
+      "task_id": 6,
+      "saved_online": "PASS",
+      "frozen_replay": "PASS",
+      "resume_new_attempts": 0,
+      "source_profile": "CALLER_DECLARED_UNVERIFIED"
+    },
+    {
+      "role": "random-forest",
+      "task_id": 7,
+      "saved_online": "PASS",
+      "frozen_replay": "PASS",
+      "resume_new_attempts": 0,
+      "source_profile": "CALLER_DECLARED_UNVERIFIED"
+    },
+    {
+      "role": "extra-trees",
+      "task_id": 15,
+      "saved_online": "PASS",
+      "frozen_replay": "PASS",
+      "resume_new_attempts": 0,
+      "source_profile": "CALLER_DECLARED_UNVERIFIED"
+    },
+    {
+      "role": "decision-tree",
+      "task_id": 20,
+      "saved_online": "PASS",
+      "frozen_replay": "PASS",
+      "resume_new_attempts": 0,
+      "source_profile": "CALLER_DECLARED_UNVERIFIED"
+    }
+  ],
+  "selection_design": "first addressed task ID per role; not an unbiased campaign quota",
+  "source_profile_equivalence": "NOT_VERIFIED",
+  "training": "NOT_RUN"
+}
