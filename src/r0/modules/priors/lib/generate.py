@@ -26,6 +26,11 @@ from r0.modules.priors.lib.dual_targets import (
     decode_dual_target,
     generate_dual_target,
 )
+from r0.modules.priors.lib.full_hyperprior_intervention import FullHyperpriorInterventionRecipe
+from r0.modules.priors.lib.full_hyperprior_output import (
+    full_hyperprior_from_dict,
+    generate_full_hyperprior,
+)
 from r0.modules.priors.lib.functional_causal import FunctionalCausalRecipe
 from r0.modules.priors.lib.functional_causal_decoding import functional_recipe_from_dict
 from r0.modules.priors.lib.functional_causal_evaluation import generate_functional_causal
@@ -134,6 +139,8 @@ def recipe_from_dict(data: object, *, limits: CausalLimits | None = None) -> Rec
         from r0.modules.priors.lib.prototype_batch_decoding import prototype_batch_network_from_dict
 
         return prototype_batch_network_from_dict(data, limits=limits)
+    if version == "full-hyperprior-intervention-r0-v1":
+        return full_hyperprior_from_dict(fields, limits=limits)
     if version == "reweighted-environment-r0-v1":
         return reweighted_environment_from_dict(fields, limits=limits)
     if version == "standalone-network-v1":
@@ -232,6 +239,8 @@ def recipe_from_dict(data: object, *, limits: CausalLimits | None = None) -> Rec
 
 def generate_task(recipe: Recipe, *, seed: int, task_id: int, device: str = "cpu") -> TrainingTask:
     """Generate the selected family without substituting another mechanism."""
+    if isinstance(recipe, FullHyperpriorInterventionRecipe):
+        return generate_full_hyperprior(recipe, seed=seed, task_id=task_id, device=device)
     if isinstance(recipe, ReweightedEnvironmentRecipe):
         return generate_reweighted_environment(recipe, seed=seed, task_id=task_id, device=device)
     if isinstance(recipe, STANDALONE_TREES):

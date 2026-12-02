@@ -2,22 +2,49 @@
 
 import copy
 from dataclasses import replace
-from typing import Any
+from typing import Any, Protocol
 
 import numpy as np
 
+from r0.modules.priors.lib.causal_limits import CausalLimits
 from r0.modules.priors.lib.exact_frozen_record import exact_frozen_equal
 from r0.modules.priors.lib.joint_matrix_realization import materialize_joint_matrix
+from r0.modules.priors.lib.joint_operation_registry import JointOperationRegistry
 from r0.modules.priors.lib.joint_rff_realization import materialize_joint_rff
 from r0.modules.priors.lib.joint_weight_plans import materialize_joint_weights
-from r0.modules.priors.lib.materialized_joint_graph import MaterializedJointGraph
 from r0.modules.priors.lib.raw_draw_capture import RawDrawLedger
+from r0.modules.priors.lib.raw_draw_records import RawDrawLimits, RawDrawRecord
+
+
+class _BindingRequest(Protocol):
+    @property
+    def limits(self) -> CausalLimits: ...
+
+
+class _BindingAdmission(Protocol):
+    @property
+    def raw_limits(self) -> RawDrawLimits: ...
+
+
+class RawBindingSource(Protocol):
+    """Only frozen realizations and their owned primitive-stream context are needed."""
+
+    @property
+    def realizations(self) -> tuple[Any, ...]: ...
+    @property
+    def raw(self) -> tuple[RawDrawRecord, ...]: ...
+    @property
+    def registry(self) -> JointOperationRegistry: ...
+    @property
+    def request(self) -> _BindingRequest: ...
+    @property
+    def admission(self) -> _BindingAdmission: ...
 
 
 class FrozenRawBindings:
     """Every graph draw must serve a retained construction or a parent population."""
 
-    def __init__(self, graph: MaterializedJointGraph):
+    def __init__(self, graph: RawBindingSource):
         self.graph = graph
         self.covered: set[int] = set()
         self.primitives: dict[int, tuple[str, Any, Any]] = {}

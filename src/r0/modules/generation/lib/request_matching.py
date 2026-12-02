@@ -54,6 +54,18 @@ def _source_matches(record: dict[str, Any], request: RunRequest, task_id: int) -
         return False
     if request.construction is not None:
         controls = json.loads(request.construction.controls_json)
+        if controls.get("topology") == "full-hyperprior-intervention":
+            from r0.modules.generation.lib.full_hyperprior_construction import (
+                full_hyperprior_matches,
+            )
+
+            return full_hyperprior_matches(
+                record,
+                request.construction,
+                limits=request.causal_limits or CausalLimits(),
+                seed=request.seed,
+                task_id=task_id,
+            )
         if controls.get("topology") == "diverse-network-observations":
             from r0.modules.generation.lib.diverse_observation_construction import (
                 diverse_network_matches,

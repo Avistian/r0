@@ -273,3 +273,4 @@ tests/explorer/test_inspection.py
 tests/explorer/test_curves.py
 tests/explorer/test_native_calibration_notice.py
 tests/priors/test_reweighted_environment.py
+tests/priors/test_full_hyperprior_intervention.py
