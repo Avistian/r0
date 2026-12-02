@@ -1,6 +1,8 @@
 """Public typed ordered observation composition and strict replay."""
 
+from .column_projection import ColumnProjectionPlan, project_observation_columns
 from .observation_sequence import (
+    ColumnProjectionObservationStage,
     ConfoundingObservationStage,
     EncodingObservationStage,
     ImputationObservationStage,
@@ -21,6 +23,9 @@ from .observation_sequence_decoding import (
 from .observation_sequence_output import observe_sequence, validate_observation_sequence
 
 __all__ = [
+    "ColumnProjectionPlan",
+    "ColumnProjectionObservationStage",
+    "project_observation_columns",
     "ConfoundingObservationStage",
     "EncodingObservationStage",
     "ImputationObservationStage",

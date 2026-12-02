@@ -1,0 +1,54 @@
+{
+  "archive_sha256": "18821deb37455932edf6e0ad8a826ddf67816647b587b025531cb49b0bd51361",
+  "config_sha256": "158b8a4962214ed5437cfdbdd67af25bc8deec91412c0f23782181f4ee570e86",
+  "exposed_probabilities": null,
+  "final_frozen_replay": {
+    "fresh_generation": false,
+    "request_bound_record_match": true,
+    "source_hashes": {
+      "src/r0/modules/generation/lib/quality_failure.py": "22c9dead0664c660a4f612b84c6f1b32d18805e71e6edaf50eb1aec111f14fc9",
+      "src/r0/modules/generation/lib/quality_retry.py": "00859121adc0d82bcc3d68a14fc28eac53ea747fbe9e9ba6e8e4a70527b8ac1e",
+      "src/r0/modules/priors/lib/column_projection.py": "8a50ab24a532fc1972e6d411be56484f28e5bff38d2d23ef908b9471889af84e",
+      "src/r0/modules/priors/lib/observation_sequence_evaluation.py": "c28edf4a9c4ca23faba0c61be314cda58a6891fd80b9fd3b9a17544206eaf36a"
+    }
+  },
+  "historical_refusal_comparison": {
+    "canonical_source_sha256": "90a24eca0284bf6580f49b690272c7a60fdecca9663392f4c312fdd30782530e",
+    "method": "Compare canonical JSON of quality_retry.attempts[0].source in retained v2 sidecar and v3 saved archive; no regeneration.",
+    "same_complete_attempt_source": true,
+    "v2_sidecar_sha256": "875f22598695e0c4b1a80e77d635c20d458a7677ac4f3055c77391cfa5e634b4"
+  },
+  "original_shape": [
+    32,
+    2
+  ],
+  "projection": {
+    "columns": [
+      0
+    ],
+    "posterior_cleared": true,
+    "source_width": 2
+  },
+  "quality": true,
+  "resume_attempts": 0,
+  "saved_online_equal": true,
+  "scientific_benefit": "NOT_MEASURED",
+  "source_hashes": {
+    "scripts/inspect_quality_projection.py": "684f888ef828de4406b65056af77824ea641c1bb1396714f9410bdf6b065835d",
+    "src/r0/modules/generation/lib/quality_retry.py": "19bc3b539d98b67d75c0daecb562754c8b0437c4cd9a57c62087f0fe748e87ae",
+    "src/r0/modules/priors/lib/column_projection.py": "fc7ea1a48a737765ce87cdffbcc994a6a072c606ed8fc75e926b9e81c6b8297b",
+    "src/r0/modules/priors/lib/observation_sequence_evaluation.py": "98e348a24ae3cca47e878543691b63f04f1258327f64df47296eb5b22de9142d",
+    "src/r0/modules/priors/lib/observation_sequence_output.py": "12bf96efe56686fae37a9086c1701dfd4eb1c06e147ae193d5632805be2153e0"
+  },
+  "target_counts": [
+    16,
+    16
+  ],
+  "targets_equal_original_flip": true,
+  "trained": 0,
+  "version": "quality-projection-observation-v1",
+  "visible_shape": [
+    32,
+    1
+  ]
+}

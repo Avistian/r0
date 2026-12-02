@@ -97,8 +97,11 @@ def bound_abort(payload: dict[str, Any], request: "RunRequest", task_id: int) ->
         last = receipt["attempts"][-1]
         source, _ = effective_source(request, task_id, index)
         task = replay_quality_source(last["source"], source, task_id)
-        if task.observation_truth is None or len(last["columns"]) == task.inputs.shape[1]:
-            raise ValueError("projection refusal does not require physical projection")
+        if task.observation_truth is None or (
+            len(last["columns"]) == task.inputs.shape[1]
+            and receipt["version"] != "source-quality-retry-r0-v3"
+        ):
+            raise ValueError("projection refusal does not require physical or posterior projection")
 
 
 def write_quality_failure(
