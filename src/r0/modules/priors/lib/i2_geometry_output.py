@@ -12,7 +12,9 @@ from r0.modules.priors.lib.geometry_graph_decoding import decode_geometry_graph_
 from r0.modules.priors.lib.gp_column_decoding import gp_fields
 from r0.modules.priors.lib.i2_geometry import (
     I2GeometryRequest,
+    I2PipelineGeometryRequest,
     SampledI2Geometry,
+    SampledI2PipelineGeometry,
     plan_i2_geometry_tail,
 )
 from r0.modules.priors.lib.i2_graph_proposal_decoding import (
@@ -31,8 +33,13 @@ def i2_geometry_request_from_dict(
     data: dict[str, Any], *, limits: CausalLimits = _DEFAULT
 ) -> I2GeometryRequest:
     admit_function_metadata(data, limits)
-    values = gp_fields(data, I2GeometryRequest)
-    return I2GeometryRequest(
+    cls = (
+        I2PipelineGeometryRequest
+        if data.get("version") == "i2-pipeline-geometry-request-v2"
+        else I2GeometryRequest
+    )
+    values = gp_fields(data, cls)
+    return cls(
         i2_graph_proposal_request_from_dict(values["proposals"], limits=limits),
         decode_geometry_graph_request(values["geometry"], limits),
         values["version"],
@@ -44,8 +51,12 @@ def i2_geometry_from_dict(
 ) -> SampledI2Geometry:
     admit_function_metadata(data, limits)
     try:
-        values = gp_fields(data, SampledI2Geometry)
-        if values["version"] != "sampled-i2-proposed-geometry-v1":
+        extended = data.get("version") == "sampled-i2-pipeline-geometry-v2"
+        values = gp_fields(data, SampledI2PipelineGeometry if extended else SampledI2Geometry)
+        if values["version"] not in (
+            "sampled-i2-proposed-geometry-v1",
+            "sampled-i2-pipeline-geometry-v2",
+        ):
             raise ValueError("unknown I2 geometry version")
         request = i2_geometry_request_from_dict(values["request"], limits=limits)
         proposals = i2_graph_proposals_from_dict(values["proposals"], limits=request.limits)
@@ -59,20 +70,49 @@ def i2_geometry_from_dict(
             )
         initial, final = snapshots
         layout = widths = graph = None
+        pipelines = ()
         if proposals.accepted:
-            layout, widths, graph_request, plan, registry, _ = plan_i2_geometry_tail(
-                request, proposals, initial
+            layout, widths, graph_request, plan, registry, _, pipeline_plans = (
+                plan_i2_geometry_tail(request, proposals, initial)
             )
-            graph = materialized_joint_graph_from_dict(
-                values["graph"],
-                expected_request=graph_request,
-                expected_plan=plan,
-                expected_registry=registry,
-                initial=(*proposals.final, *initial[2:]),
-                final=final,
+            if extended:
+                from r0.modules.priors.lib.i2_pipeline_frozen import restore_pipeline_graph
+
+                graph, pipelines = restore_pipeline_graph(
+                    values["graph"],
+                    values["pipelines"],
+                    pipeline_plans=pipeline_plans,
+                    expected_request=graph_request,
+                    expected_plan=plan,
+                    expected_registry=registry,
+                    initial=(*proposals.final, *initial[2:]),
+                    final=final,
+                )
+            else:
+                graph = materialized_joint_graph_from_dict(
+                    values["graph"],
+                    expected_request=graph_request,
+                    expected_plan=plan,
+                    expected_registry=registry,
+                    initial=(*proposals.final, *initial[2:]),
+                    final=final,
+                )
+        result = (
+            SampledI2PipelineGeometry(
+                request,
+                proposals,
+                layout,
+                widths,
+                graph,
+                initial,
+                final,
+                values["version"],
+                pipelines=pipelines,
             )
-        result = SampledI2Geometry(
-            request, proposals, layout, widths, graph, initial, final, values["version"]
+            if extended
+            else SampledI2Geometry(
+                request, proposals, layout, widths, graph, initial, final, values["version"]
+            )
         )
         if not construction_matches(result, data):
             raise ValueError("I2 geometry archive differs from retained reconstruction")
@@ -103,7 +143,7 @@ def generate_i2_geometry(
         "filter_unpredictable_graphs": recipe.request.proposals.filter_unpredictable_graphs,
         "qualification": (
             "Pinned I2 proposal law with r0 named/raw stream separation and finite proposal cap; "
-            "authored plain r0 geometry mechanisms/calibration; inclusive ancestor overlap "
+            "authored r0 geometry mechanisms/calibration; inclusive ancestor overlap "
             "does not establish predictive usefulness or complete GraphSCM reproduction"
         ),
         "geometry": json.loads(task.mechanism_json),
