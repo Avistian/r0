@@ -21,6 +21,11 @@ from r0.modules.priors.lib.converted_causal_records import ConvertedCausalRecipe
 from r0.modules.priors.lib.converted_decoding import converted_recipe_from_dict
 from r0.modules.priors.lib.converted_graph_decoding import converted_graph_from_dict
 from r0.modules.priors.lib.converted_output import generate_converted
+from r0.modules.priors.lib.distribution_edge_noise import (
+    DistributionScaledEdgeRecipe,
+    distribution_edge_from_dict,
+    generate_distribution_edges,
+)
 from r0.modules.priors.lib.dual_targets import (
     DualTargetRecipe,
     decode_dual_target,
@@ -136,6 +141,8 @@ def recipe_from_dict(data: object, *, limits: CausalLimits | None = None) -> Rec
         return prototype_batch_network_from_dict(data, limits=limits)
     if version == "reweighted-environment-r0-v1":
         return reweighted_environment_from_dict(fields, limits=limits)
+    if version == "distribution-scaled-edge-r0-v1":
+        return distribution_edge_from_dict(fields, limits=limits)
     if version == "standalone-network-v1":
         return network_recipe_from_dict(fields, limits=limits)
     if version == "sampled-converted-graph-v1":
@@ -236,6 +243,8 @@ def generate_task(recipe: Recipe, *, seed: int, task_id: int, device: str = "cpu
         return generate_reweighted_environment(recipe, seed=seed, task_id=task_id, device=device)
     if isinstance(recipe, STANDALONE_TREES):
         return generate_standalone_tree(recipe, seed=seed, task_id=task_id, device=device)
+    if isinstance(recipe, DistributionScaledEdgeRecipe):
+        return generate_distribution_edges(recipe, seed=seed, task_id=task_id, device=device)
     if isinstance(recipe, DualTargetRecipe):
         return generate_dual_target(recipe, seed=seed, task_id=task_id, device=device)
     if isinstance(recipe, GPColumnTargetLink):
