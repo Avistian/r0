@@ -474,7 +474,7 @@
   }
  },
  "engine": "PCG64",
- "git_head": "14944d66f237cf5484154ee36b91afa712713c2f",
+ "git_head": "61b299c76abce65810ca133a6f6dda06e4d7c9d8",
  "law": "network-beta-prior-v1",
  "n": 20000,
  "schema_version": 1,

@@ -5,7 +5,7 @@
   "python": "3.12.3",
   "torch": "2.15.0+cpu"
  },
- "git_head": "0bc1f2a0392ea6bb93049d2566f7fde31382931c",
+ "git_head": "61b299c76abce65810ca133a6f6dda06e4d7c9d8",
  "notes": {
   "class_balance": "observed_counts / total_rows for every declared class, including zeros",
   "failures": "n_failed counts refusals (sample_recipe) and generation or inspection failures; failed seeds are not resampled",
