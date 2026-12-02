@@ -4,9 +4,9 @@
   "scope": "All original INTERFACE_30, INTERFACE_29_30 and INTERFACE_30_39 records; neighboring temporal obligations remain explicit.",
   "records": 133,
   "statuses": {
+    "implemented_verified": 31,
     "implemented_unverified": 80,
-    "missing": 27,
-    "implemented_verified": 24,
+    "missing": 20,
     "source_undisclosed": 2
   },
   "papers": {
@@ -16,8 +16,8 @@
       "implemented_verified": 1
     },
     "P2": {
-      "implemented_unverified": 2,
-      "implemented_verified": 1
+      "implemented_verified": 1,
+      "implemented_unverified": 2
     },
     "I1": {
       "implemented_verified": 1,
@@ -33,13 +33,13 @@
       "source_undisclosed": 1
     },
     "F1": {
-      "implemented_verified": 5,
-      "source_undisclosed": 1
+      "source_undisclosed": 1,
+      "implemented_verified": 5
     },
     "OP": {
-      "implemented_verified": 7,
-      "missing": 14,
-      "implemented_unverified": 37
+      "implemented_verified": 14,
+      "implemented_unverified": 37,
+      "missing": 7
     },
     "TA": {
       "missing": 5

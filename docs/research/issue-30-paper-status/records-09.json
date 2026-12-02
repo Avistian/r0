@@ -7,14 +7,22 @@
       "disposition": "INTERFACE_30",
       "notes": ""
     },
-    "status": "missing",
-    "public_interfaces": [],
-    "documentation": [],
-    "verified_scope": "No observational subgroup draw/intercept/projection/interaction or volatility stage exists; source-owned TabICL subgroups are different.",
-    "remaining": "Implement explicit optional stage with retained group draws, source/observed distinction and authored undisclosed controls; integrate saved/online APIs.",
-    "evidence": [],
+    "status": "implemented_verified",
+    "public_interfaces": [
+      "SubgroupObservationPlan",
+      "SubgroupObservationStage",
+      "apply_subgroup_observation"
+    ],
+    "documentation": [
+      "https://github.com/Avistian/r0/pull/191"
+    ],
+    "verified_scope": "Published PR191 adds explicit regression subgroup weights, intercepts, one-hot Gaussian projection, continuous interactions and Gaussian volatility, with literal/stochastic arithmetic, absent groups, source replay and two saved/online tasks. A reserved continuous column becomes categorical; no append-width claim.",
+    "remaining": "Paper parameter and mixture laws remain undisclosed. Classification subgroup target effects, full source assembly and training usefulness are not verified.",
+    "evidence": [
+      "https://github.com/Avistian/r0/blob/41326ef41cf93832f49879ca63d6198b8c5da70f/docs/examples/subgroup-observations/report.json"
+    ],
     "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
-    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "implementation_reference": "proposed PR191:41326ef41cf93832f49879ca63d6198b8c5da70f",
     "next_owner": "issue30"
   },
   {

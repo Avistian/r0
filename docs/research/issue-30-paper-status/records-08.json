@@ -29,18 +29,24 @@
       "disposition": "INTERFACE_30",
       "notes": ""
     },
-    "status": "missing",
+    "status": "implemented_verified",
     "public_interfaces": [
       "ClassFrequencyRecipe",
-      "TabICLConversionOptions"
+      "ClassFrequencyPrior",
+      "fit_class_frequencies",
+      "validate_class_frequency_task"
     ],
     "documentation": [
       "docs/issue-28-class-frequencies.md",
-      "docs/research/issue-28-tabicl-conversion.md"
+      "docs/issue-30-frequency-campaign.md"
     ],
-    "verified_scope": "Independent-calibration ClassFrequencyRecipe and full-batch I1 class conversions exist, but no integrated support-only observation target adapter.",
-    "remaining": "Add a support-scoped class-adapter wrapper with exact target-type/vocabulary/original-source restoration, fixed support boundaries and query-invariance checks.",
-    "evidence": [],
+    "verified_scope": "Existing ClassFrequencyRecipe(population='support') fits only original context labels, retains original targets/fit rows and uses frozen linear empirical quantiles for queries. Independent Gamma/quantile arithmetic and saved 256-task support/population campaign are documented. This corrects the earlier erroneous independent-calibration-only description.",
+    "remaining": "O’Prior concentrations/threshold law and whole source profile remain undisclosed; the existing Dirichlet-mass quantile adapter is an explicit adaptation, not exact O’Prior reproduction.",
+    "evidence": [
+      "tests/generation/test_class_frequency_datasets.py",
+      "tests/priors/test_class_frequency.py",
+      "docs/issue-30-frequency-campaign.md"
+    ],
     "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
     "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
     "next_owner": "issue30"
@@ -122,14 +128,22 @@
       "disposition": "INTERFACE_30",
       "notes": ""
     },
-    "status": "missing",
-    "public_interfaces": [],
-    "documentation": [],
-    "verified_scope": "No observational subgroup draw/intercept/projection/interaction or volatility stage exists; source-owned TabICL subgroups are different.",
-    "remaining": "Implement explicit optional stage with retained group draws, source/observed distinction and authored undisclosed controls; integrate saved/online APIs.",
-    "evidence": [],
+    "status": "implemented_verified",
+    "public_interfaces": [
+      "SubgroupObservationPlan",
+      "SubgroupObservationStage",
+      "apply_subgroup_observation"
+    ],
+    "documentation": [
+      "https://github.com/Avistian/r0/pull/191"
+    ],
+    "verified_scope": "Published PR191 adds explicit regression subgroup weights, intercepts, one-hot Gaussian projection, continuous interactions and Gaussian volatility, with literal/stochastic arithmetic, absent groups, source replay and two saved/online tasks. A reserved continuous column becomes categorical; no append-width claim.",
+    "remaining": "Paper parameter and mixture laws remain undisclosed. Classification subgroup target effects, full source assembly and training usefulness are not verified.",
+    "evidence": [
+      "https://github.com/Avistian/r0/blob/41326ef41cf93832f49879ca63d6198b8c5da70f/docs/examples/subgroup-observations/report.json"
+    ],
     "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
-    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "implementation_reference": "proposed PR191:41326ef41cf93832f49879ca63d6198b8c5da70f",
     "next_owner": "issue30"
   },
   {
@@ -140,14 +154,22 @@
       "disposition": "INTERFACE_30",
       "notes": ""
     },
-    "status": "missing",
-    "public_interfaces": [],
-    "documentation": [],
-    "verified_scope": "No observational subgroup draw/intercept/projection/interaction or volatility stage exists; source-owned TabICL subgroups are different.",
-    "remaining": "Implement explicit optional stage with retained group draws, source/observed distinction and authored undisclosed controls; integrate saved/online APIs.",
-    "evidence": [],
+    "status": "implemented_verified",
+    "public_interfaces": [
+      "SubgroupObservationPlan",
+      "SubgroupObservationStage",
+      "apply_subgroup_observation"
+    ],
+    "documentation": [
+      "https://github.com/Avistian/r0/pull/191"
+    ],
+    "verified_scope": "Published PR191 adds explicit regression subgroup weights, intercepts, one-hot Gaussian projection, continuous interactions and Gaussian volatility, with literal/stochastic arithmetic, absent groups, source replay and two saved/online tasks. A reserved continuous column becomes categorical; no append-width claim.",
+    "remaining": "Paper parameter and mixture laws remain undisclosed. Classification subgroup target effects, full source assembly and training usefulness are not verified.",
+    "evidence": [
+      "https://github.com/Avistian/r0/blob/41326ef41cf93832f49879ca63d6198b8c5da70f/docs/examples/subgroup-observations/report.json"
+    ],
     "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
-    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "implementation_reference": "proposed PR191:41326ef41cf93832f49879ca63d6198b8c5da70f",
     "next_owner": "issue30"
   },
   {
@@ -158,14 +180,22 @@
       "disposition": "INTERFACE_30",
       "notes": ""
     },
-    "status": "missing",
-    "public_interfaces": [],
-    "documentation": [],
-    "verified_scope": "No observational subgroup draw/intercept/projection/interaction or volatility stage exists; source-owned TabICL subgroups are different.",
-    "remaining": "Implement explicit optional stage with retained group draws, source/observed distinction and authored undisclosed controls; integrate saved/online APIs.",
-    "evidence": [],
+    "status": "implemented_verified",
+    "public_interfaces": [
+      "SubgroupObservationPlan",
+      "SubgroupObservationStage",
+      "apply_subgroup_observation"
+    ],
+    "documentation": [
+      "https://github.com/Avistian/r0/pull/191"
+    ],
+    "verified_scope": "Published PR191 adds explicit regression subgroup weights, intercepts, one-hot Gaussian projection, continuous interactions and Gaussian volatility, with literal/stochastic arithmetic, absent groups, source replay and two saved/online tasks. A reserved continuous column becomes categorical; no append-width claim.",
+    "remaining": "Paper parameter and mixture laws remain undisclosed. Classification subgroup target effects, full source assembly and training usefulness are not verified.",
+    "evidence": [
+      "https://github.com/Avistian/r0/blob/41326ef41cf93832f49879ca63d6198b8c5da70f/docs/examples/subgroup-observations/report.json"
+    ],
     "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
-    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "implementation_reference": "proposed PR191:41326ef41cf93832f49879ca63d6198b8c5da70f",
     "next_owner": "issue30"
   },
   {
@@ -176,14 +206,22 @@
       "disposition": "INTERFACE_30",
       "notes": ""
     },
-    "status": "missing",
-    "public_interfaces": [],
-    "documentation": [],
-    "verified_scope": "No observational subgroup draw/intercept/projection/interaction or volatility stage exists; source-owned TabICL subgroups are different.",
-    "remaining": "Implement explicit optional stage with retained group draws, source/observed distinction and authored undisclosed controls; integrate saved/online APIs.",
-    "evidence": [],
+    "status": "implemented_verified",
+    "public_interfaces": [
+      "SubgroupObservationPlan",
+      "SubgroupObservationStage",
+      "apply_subgroup_observation"
+    ],
+    "documentation": [
+      "https://github.com/Avistian/r0/pull/191"
+    ],
+    "verified_scope": "Published PR191 adds explicit regression subgroup weights, intercepts, one-hot Gaussian projection, continuous interactions and Gaussian volatility, with literal/stochastic arithmetic, absent groups, source replay and two saved/online tasks. A reserved continuous column becomes categorical; no append-width claim.",
+    "remaining": "Paper parameter and mixture laws remain undisclosed. Classification subgroup target effects, full source assembly and training usefulness are not verified.",
+    "evidence": [
+      "https://github.com/Avistian/r0/blob/41326ef41cf93832f49879ca63d6198b8c5da70f/docs/examples/subgroup-observations/report.json"
+    ],
     "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
-    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "implementation_reference": "proposed PR191:41326ef41cf93832f49879ca63d6198b8c5da70f",
     "next_owner": "issue30"
   },
   {
@@ -194,14 +232,22 @@
       "disposition": "INTERFACE_30",
       "notes": ""
     },
-    "status": "missing",
-    "public_interfaces": [],
-    "documentation": [],
-    "verified_scope": "No observational subgroup draw/intercept/projection/interaction or volatility stage exists; source-owned TabICL subgroups are different.",
-    "remaining": "Implement explicit optional stage with retained group draws, source/observed distinction and authored undisclosed controls; integrate saved/online APIs.",
-    "evidence": [],
+    "status": "implemented_verified",
+    "public_interfaces": [
+      "SubgroupObservationPlan",
+      "SubgroupObservationStage",
+      "apply_subgroup_observation"
+    ],
+    "documentation": [
+      "https://github.com/Avistian/r0/pull/191"
+    ],
+    "verified_scope": "Published PR191 adds explicit regression subgroup weights, intercepts, one-hot Gaussian projection, continuous interactions and Gaussian volatility, with literal/stochastic arithmetic, absent groups, source replay and two saved/online tasks. A reserved continuous column becomes categorical; no append-width claim.",
+    "remaining": "Paper parameter and mixture laws remain undisclosed. Classification subgroup target effects, full source assembly and training usefulness are not verified.",
+    "evidence": [
+      "https://github.com/Avistian/r0/blob/41326ef41cf93832f49879ca63d6198b8c5da70f/docs/examples/subgroup-observations/report.json"
+    ],
     "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
-    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "implementation_reference": "proposed PR191:41326ef41cf93832f49879ca63d6198b8c5da70f",
     "next_owner": "issue30"
   }
 ]

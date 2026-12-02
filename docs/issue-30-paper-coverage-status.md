@@ -25,7 +25,7 @@ updated when concrete feature PRs and evidence change a row.
 - **source_undisclosed:** the specified source does not identify a required law.
   An explicit authored adaptation can be implemented without inventing that law.
 
-There are 24 verified components, 80 unverified bindings/proofs, 27 missing
+There are 31 verified components, 80 unverified bindings/proofs, 20 missing
 operators/profiles and two source-undisclosed contracts in this slice. These are
 requirements, not 133 distinct generators, and not a completion percentage.
 Paper names and pinned sections resolve through the
@@ -39,7 +39,7 @@ Paper names and pinned sections resolve through the
 | Mitra | 2 | 1 | 0 | 0 |
 | LimiX | 0 | 4 | 2 | 1 |
 | TabForestPFN | 5 | 0 | 0 | 1 |
-| O’Prior | 7 | 37 | 14 | 0 |
+| O’Prior | 14 | 37 | 7 | 0 |
 | TAFFY | 0 | 0 | 5 | 0 |
 | TabICLv2 | 0 | 3 | 0 | 0 |
 | Mitra v2 | 7 | 4 | 0 | 0 |
@@ -96,3 +96,12 @@ python scripts/run_check.py python scripts/check_cross_family_paper_status.py
 The checker enforces exact original requirement preservation, unique complete
 133-row accounting and local-reference validity. It does **not** certify the
 semantic claims; those remain reviewer-visible scoped judgments.
+
+## Corrections and delivered follow-ups
+
+Direct code inspection corrected OP.observation.36: the existing class-frequency
+wrapper already has a support-only fitting policy. Its empirical-quantile
+capability is verified within its named adaptation; no new wrapper is required.
+PR191 supplies the six subgroup regression components with explicit Gaussian
+projection/volatility choices and reserved-column binding. These are proposed
+changes, not merged source-profile equivalence.
