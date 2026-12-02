@@ -1,0 +1,85 @@
+{
+  "version": "issue-28-scoped-semantic-claims-v1",
+  "generator_source_base": "4a5083c",
+  "verification_kind": "Independent numerical oracle executed by author; not independent review",
+  "evidence_script": "scripts/inspect_innovation_semantics.py",
+  "evidence_receipt": "docs/research/issue-28-nonzero-noise-receipt.json",
+  "claims": [
+    {
+      "id": "P1.net.05",
+      "claim_status": "VERIFIED_WITHIN_SCOPE",
+      "inventory_row_complete": false,
+      "claim": "Shared authored uniform noise means/scales preserve independent oracle draws, exact RNG state and runtime affine/noise outputs.",
+      "evidence_cases": [
+        "scoped statistics: shared"
+      ],
+      "remaining": [
+        "Full source distribution assembly",
+        "Undisclosed mean/importance laws",
+        "Broad supported ranges"
+      ]
+    },
+    {
+      "id": "P1.net.06",
+      "claim_status": "VERIFIED_WITHIN_SCOPE",
+      "inventory_row_complete": false,
+      "claim": "Per-block and per-channel authored uniform noise statistics preserve independent oracle draws, exact RNG state and runtime consumption.",
+      "evidence_cases": [
+        "scoped statistics: per-block",
+        "scoped statistics: per-channel"
+      ],
+      "remaining": [
+        "All cross-scope combinations",
+        "Non-Gaussian/signal-dependent extensions",
+        "Full source BNN composition"
+      ]
+    },
+    {
+      "id": "PFN.function.08",
+      "claim_status": "VERIFIED_WITHIN_SCOPE",
+      "inventory_row_complete": false,
+      "claim": "Per-unit nonzero Gaussian innovation capability with explicit fixed and half-normal scale choices.",
+      "evidence_cases": [
+        "p1-paper-placement",
+        "p1-778f0d0-placement",
+        "tabicl-9530bd6-placement",
+        "pinned-half-normal"
+      ],
+      "remaining": [
+        "Original PFN selected noise hyperpriors",
+        "Complete source root/activation/readout assembly",
+        "Source RNG trajectory"
+      ]
+    },
+    {
+      "id": "TA.intervention.05",
+      "claim_status": "VERIFIED_WITHIN_SCOPE",
+      "inventory_row_complete": false,
+      "claim": "Matched hard state cut obeys rowwise linear-SCM causal algebra; readout-only edit leaves the target unchanged; pair archive replays.",
+      "evidence_cases": [
+        "linear_scm: matched_cut_max_error",
+        "linear_scm: readout_only_target_unchanged",
+        "linear_scm: matched_pair_archive"
+      ],
+      "remaining": [
+        "Nonlinear/native/converted graphs",
+        "Selection and five-percent count policy",
+        "Complete environment assembly"
+      ]
+    },
+    {
+      "id": "TA.intervention.08",
+      "claim_status": "VERIFIED_WITHIN_SCOPE",
+      "inventory_row_complete": false,
+      "claim": "Fresh Gaussian populations after a hard state cut match declared finite-sample conditional moment bands.",
+      "evidence_cases": [
+        "linear_scm: fresh_cut_variance"
+      ],
+      "remaining": [
+        "Other exogenous laws",
+        "Full TAFFY policy/distribution",
+        "Downstream shift effects"
+      ]
+    }
+  ]
+}
