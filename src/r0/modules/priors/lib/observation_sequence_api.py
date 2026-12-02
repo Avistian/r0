@@ -2,6 +2,7 @@
 
 from .feature_rotation import FeatureRotationPlan
 from .kumo_coarsening import KumoCoarseningPlan
+from .kumo_high_cardinality import KumoHighCardinalityPlan
 from .kumo_relabel import KumoRelabelPlan
 from .observation_sequence import (
     ConfoundingObservationStage,
@@ -9,6 +10,7 @@ from .observation_sequence import (
     FeatureRotationObservationStage,
     ImputationObservationStage,
     KumoCoarseningObservationStage,
+    KumoHighCardinalityObservationStage,
     KumoRelabelObservationStage,
     MaskObservationStage,
     MeasurementObservationStage,
@@ -36,6 +38,8 @@ from .subgroup_observation import SubgroupObservationPlan, apply_subgroup_observ
 from .support_shortcuts import SupportShortcutPlan, apply_support_shortcuts
 
 __all__ = [
+    "KumoHighCardinalityPlan",
+    "KumoHighCardinalityObservationStage",
     "KumoCoarseningPlan",
     "KumoCoarseningObservationStage",
     "SampledBinsPlan",

@@ -8,6 +8,7 @@ from r0.modules.priors.lib.feature_rotation import FeatureRotationPlan
 from r0.modules.priors.lib.imputation import ImputationSpec
 from r0.modules.priors.lib.joint_function_admission import function_record_cost
 from r0.modules.priors.lib.kumo_coarsening import KumoCoarseningPlan
+from r0.modules.priors.lib.kumo_high_cardinality import KumoHighCardinalityPlan
 from r0.modules.priors.lib.kumo_relabel import KumoRelabelPlan
 from r0.modules.priors.lib.latent_confounding import LatentConfoundingPlan
 from r0.modules.priors.lib.measurement_pipeline import MeasurementStage
@@ -53,6 +54,11 @@ class SampledBinsObservationStage(_Stage):
 @dataclass(frozen=True, slots=True)
 class KumoCoarseningObservationStage(_Stage):
     plan: KumoCoarseningPlan
+
+
+@dataclass(frozen=True, slots=True)
+class KumoHighCardinalityObservationStage(_Stage):
+    plan: KumoHighCardinalityPlan
 
 
 @dataclass(frozen=True, slots=True)
@@ -126,7 +132,8 @@ class ImputationObservationStage(_Stage):
 
 
 type ObservationStage = (
-    KumoCoarseningObservationStage
+    KumoHighCardinalityObservationStage
+    | KumoCoarseningObservationStage
     | SampledBinsObservationStage
     | FeatureRotationObservationStage
     | MomentObservationStage
@@ -147,6 +154,11 @@ type ObservationStage = (
 _STAGES: dict[type[_Stage], tuple[str, str, tuple[type[Any], ...]]] = {
     SampledBinsObservationStage: ("sampled-bins", "plan", (SampledBinsPlan,)),
     KumoCoarseningObservationStage: ("kumo-coarsening", "plan", (KumoCoarseningPlan,)),
+    KumoHighCardinalityObservationStage: (
+        "kumo-high-cardinality",
+        "plan",
+        (KumoHighCardinalityPlan,),
+    ),
     FeatureRotationObservationStage: ("feature-rotation", "plan", (FeatureRotationPlan,)),
     MomentObservationStage: ("moments", "specs", (SupportMomentSpec,)),
     QuantileObservationStage: ("quantiles", "specs", (QuantileColumnSpec,)),

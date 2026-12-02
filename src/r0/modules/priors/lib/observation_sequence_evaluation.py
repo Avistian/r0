@@ -10,6 +10,7 @@ import torch
 from r0.modules.priors.lib.generator_snapshot import snapshot_generator
 from r0.modules.priors.lib.imputation import impute_observation
 from r0.modules.priors.lib.kumo_coarsening import apply_kumo_coarsening
+from r0.modules.priors.lib.kumo_high_cardinality import apply_kumo_high_cardinality
 from r0.modules.priors.lib.kumo_relabel_evaluation import recompute_kumo_targets
 from r0.modules.priors.lib.latent_confounding import apply_latent_confounding
 from r0.modules.priors.lib.measurement_pipeline import draw_measurements
@@ -22,6 +23,7 @@ from r0.modules.priors.lib.observation_sequence import (
     FeatureRotationObservationStage,
     ImputationObservationStage,
     KumoCoarseningObservationStage,
+    KumoHighCardinalityObservationStage,
     KumoRelabelObservationStage,
     MaskObservationStage,
     MeasurementObservationStage,
@@ -241,6 +243,17 @@ def evaluate_observation_sequence(
                     state.probabilities = None
             elif isinstance(stage, KumoCoarseningObservationStage):
                 state.inputs, fit = apply_kumo_coarsening(
+                    stage.plan,
+                    state.inputs,
+                    source.context_indices,
+                    state.schema,
+                    rng=rng,
+                    limits=limits,
+                )
+                if fit["applied"]:
+                    state.probabilities = None
+            elif isinstance(stage, KumoHighCardinalityObservationStage):
+                state.inputs, state.schema, fit = apply_kumo_high_cardinality(
                     stage.plan,
                     state.inputs,
                     source.context_indices,
