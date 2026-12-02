@@ -106,6 +106,7 @@ def restore_sequence_buffers(task: TrainingTask) -> TrainingTask:
         schema.append(TrainingFeature(**values))
     source = json.loads(task.recipe_json)
     source.pop("observation", None)
+    source.pop("quality_retry", None)  # Bound separately by the generation request.
     return replace(
         task,
         inputs=truth.raw_inputs.clone(),
@@ -259,7 +260,9 @@ def validate_observation_sequence(
     if not 2 <= rows <= 20000 or not 1 <= width <= 256:
         raise ValueError("ordered observation source dimensions exceed limits")
     if (
-        truth.raw_inputs.shape != task.inputs.shape
+        truth.raw_inputs.ndim != 2
+        or truth.raw_inputs.shape[0] != rows
+        or not width <= truth.raw_inputs.shape[1] <= 256
         or truth.raw_inputs.dtype != torch.float64
         or truth.raw_inputs.device.type != "cpu"
         or truth.raw_inputs.layout != torch.strided
@@ -275,7 +278,8 @@ def validate_observation_sequence(
                 or truth.source_probabilities.device.type != "cpu"
             )
         )
-        or 512 * rows * width * len(sequence.stages) + 131072 > sequence.limits.working_bytes
+        or 512 * truth.raw_inputs.numel() * len(sequence.stages) + 131072
+        > sequence.limits.working_bytes
     ):
         raise ValueError("ordered observation source buffers or workspace differ")
     source = restore_sequence_buffers(task)

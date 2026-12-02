@@ -18,6 +18,7 @@ from r0.modules.priors.lib.missingness import draw_missingness
 from r0.modules.priors.lib.observation_encoding import encode_observation_columns
 from r0.modules.priors.lib.observation_envelope_admission import observation_metadata_cost
 from r0.modules.priors.lib.observation_sequence import (
+    ColumnProjectionObservationStage,
     ConfoundingObservationStage,
     EncodingObservationStage,
     FeatureRotationObservationStage,
@@ -181,6 +182,22 @@ def evaluate_observation_sequence(
             if private_mask_input is not None:
                 private_mask_input = private_mask_input[:, order]
             fit = {"shift": shift, "output_to_input": order, "fit_scope": "none"}
+        elif isinstance(stage, ColumnProjectionObservationStage):
+            columns = list(stage.plan.columns)
+            width = state.inputs.shape[1]
+            if any(c >= width for c in columns):
+                raise ValueError("projection index exceeds current observation width")
+            state.inputs = state.inputs[:, columns].clone()
+            state.mask = state.mask[:, columns].clone()
+            state.mask_probabilities = state.mask_probabilities[:, columns].clone()
+            state.schema = tuple(state.schema[c] for c in columns) if state.schema else ()
+            # Conservatively omit a conditional after any explicit projection.
+            state.probabilities = None
+            fit = {
+                "source_width": width,
+                "columns": columns,
+                "posterior_cleared": True,
+            }
         elif isinstance(stage, ImputationObservationStage):
             assert private_mask_input is not None
             state.inputs, state.mask, fit = impute_observation(

@@ -1,0 +1,158 @@
+{
+  "causal_limits": null,
+  "construction": {
+    "controls_json": "{\"policy\":{\"constant_tolerance\":0.0,\"max_attempts\":2,\"minimum_active_features\":1,\"minimum_context_class_fraction\":0.0,\"minimum_regression_std\":0.0,\"profile\":\"a1\",\"require_class_match\":true,\"signal_check\":true,\"stage\":1,\"version\":\"source-quality-policy-r0-v1\"},\"source\":{\"causal_limits\":null,\"construction\":null,\"count\":1,\"device\":\"cpu\",\"group_size\":64,\"max_bytes\":16777216,\"max_seconds\":180,\"observation\":null,\"recipe\":{\"limits\":{\"node_channels\":1024,\"nodes\":1024,\"parameters\":1000000,\"total_channels\":8192,\"working_bytes\":268435456},\"nodes\":[{\"domain\":{\"emission\":\"identity\",\"kind\":\"continuous\",\"temperature\":1.0,\"thresholds\":[],\"version\":\"native-variable-domain-v1\",\"vocabulary\":[]},\"equation\":{\"exogenous\":{\"factor\":[],\"geometry\":\"independent\",\"inputs\":{\"bound\":null,\"df\":5.0,\"distribution\":\"gaussian\",\"location\":0.0,\"mixture_gap\":2.0,\"scale\":1.0,\"version\":\"inputs-v1\"},\"version\":\"exogenous-v1\"},\"function\":{\"matrix\":[[1.0]],\"version\":\"frozen-linear-function-v1\"},\"noise_response\":{\"offset\":1.0,\"power\":1.0,\"strength\":0.0},\"noise_scale\":[],\"parents\":[],\"pipeline\":null,\"root\":{\"covariance_base\":null,\"factor\":null,\"family\":\"gaussian\",\"gaussian_factor\":null,\"version\":\"joint-root-base-v1\",\"weights\":null,\"width\":1},\"version\":\"functional-causal-node-v1\"},\"version\":\"native-causal-node-v1\"},{\"domain\":{\"emission\":\"identity\",\"kind\":\"continuous\",\"temperature\":1.0,\"thresholds\":[],\"version\":\"native-variable-domain-v1\",\"vocabulary\":[]},\"equation\":{\"exogenous\":{\"factor\":[],\"geometry\":\"independent\",\"inputs\":{\"bound\":null,\"df\":5.0,\"distribution\":\"gaussian\",\"location\":0.0,\"mixture_gap\":2.0,\"scale\":1.0,\"version\":\"inputs-v1\"},\"version\":\"exogenous-v1\"},\"function\":{\"matrix\":[[1.0]],\"version\":\"frozen-linear-function-v1\"},\"noise_response\":{\"offset\":1.0,\"power\":1.0,\"strength\":0.0},\"noise_scale\":[],\"parents\":[],\"pipeline\":null,\"root\":{\"covariance_base\":null,\"factor\":null,\"family\":\"gaussian\",\"gaussian_factor\":null,\"version\":\"joint-root-base-v1\",\"weights\":null,\"width\":1},\"version\":\"functional-causal-node-v1\"},\"version\":\"native-causal-node-v1\"}],\"observed\":[[0,0]],\"target\":[1,0],\"task\":{\"active_features\":1,\"class_offsets\":[],\"classes\":0,\"context_rows\":64,\"features\":1,\"noise_ratio\":0.0,\"rows\":128,\"separation\":1.0,\"signal_features\":1,\"split\":0,\"task_type\":\"regression\",\"version\":\"linear-v1\"},\"version\":\"native-causal-v1\"},\"sampling\":null,\"seed\":202,\"start\":0},\"task\":{\"limits\":{\"node_channels\":1024,\"nodes\":1024,\"parameters\":1000000,\"total_channels\":8192,\"working_bytes\":268435456},\"nodes\":[{\"domain\":{\"emission\":\"identity\",\"kind\":\"continuous\",\"temperature\":1.0,\"thresholds\":[],\"version\":\"native-variable-domain-v1\",\"vocabulary\":[]},\"equation\":{\"exogenous\":{\"factor\":[],\"geometry\":\"independent\",\"inputs\":{\"bound\":null,\"df\":5.0,\"distribution\":\"gaussian\",\"location\":0.0,\"mixture_gap\":2.0,\"scale\":1.0,\"version\":\"inputs-v1\"},\"version\":\"exogenous-v1\"},\"function\":{\"matrix\":[[1.0]],\"version\":\"frozen-linear-function-v1\"},\"noise_response\":{\"offset\":1.0,\"power\":1.0,\"strength\":0.0},\"noise_scale\":[],\"parents\":[],\"pipeline\":null,\"root\":{\"covariance_base\":null,\"factor\":null,\"family\":\"gaussian\",\"gaussian_factor\":null,\"version\":\"joint-root-base-v1\",\"weights\":null,\"width\":1},\"version\":\"functional-causal-node-v1\"},\"version\":\"native-causal-node-v1\"},{\"domain\":{\"emission\":\"identity\",\"kind\":\"continuous\",\"temperature\":1.0,\"thresholds\":[],\"version\":\"native-variable-domain-v1\",\"vocabulary\":[]},\"equation\":{\"exogenous\":{\"factor\":[],\"geometry\":\"independent\",\"inputs\":{\"bound\":null,\"df\":5.0,\"distribution\":\"gaussian\",\"location\":0.0,\"mixture_gap\":2.0,\"scale\":1.0,\"version\":\"inputs-v1\"},\"version\":\"exogenous-v1\"},\"function\":{\"matrix\":[[1.0]],\"version\":\"frozen-linear-function-v1\"},\"noise_response\":{\"offset\":1.0,\"power\":1.0,\"strength\":0.0},\"noise_scale\":[],\"parents\":[],\"pipeline\":null,\"root\":{\"covariance_base\":null,\"factor\":null,\"family\":\"gaussian\",\"gaussian_factor\":null,\"version\":\"joint-root-base-v1\",\"weights\":null,\"width\":1},\"version\":\"functional-causal-node-v1\"},\"version\":\"native-causal-node-v1\"}],\"observed\":[[0,0]],\"target\":[1,0],\"task\":{\"active_features\":1,\"class_offsets\":[],\"classes\":0,\"context_rows\":64,\"features\":1,\"noise_ratio\":0.0,\"rows\":128,\"separation\":1.0,\"signal_features\":1,\"split\":0,\"task_type\":\"regression\",\"version\":\"linear-v1\"},\"version\":\"native-causal-v1\"},\"topology\":\"source-quality-retry\",\"version\":\"source-quality-retry-r0-v1\"}",
+    "seed": 73
+  },
+  "count": 1,
+  "device": "cpu",
+  "group_size": 64,
+  "max_bytes": 16777216,
+  "max_seconds": 180,
+  "observation": null,
+  "recipe": {
+    "limits": {
+      "node_channels": 1024,
+      "nodes": 1024,
+      "parameters": 1000000,
+      "total_channels": 8192,
+      "working_bytes": 268435456
+    },
+    "nodes": [
+      {
+        "domain": {
+          "emission": "identity",
+          "kind": "continuous",
+          "temperature": 1.0,
+          "thresholds": [],
+          "version": "native-variable-domain-v1",
+          "vocabulary": []
+        },
+        "equation": {
+          "exogenous": {
+            "factor": [],
+            "geometry": "independent",
+            "inputs": {
+              "bound": null,
+              "df": 5.0,
+              "distribution": "gaussian",
+              "location": 0.0,
+              "mixture_gap": 2.0,
+              "scale": 1.0,
+              "version": "inputs-v1"
+            },
+            "version": "exogenous-v1"
+          },
+          "function": {
+            "matrix": [
+              [
+                1.0
+              ]
+            ],
+            "version": "frozen-linear-function-v1"
+          },
+          "noise_response": {
+            "offset": 1.0,
+            "power": 1.0,
+            "strength": 0.0
+          },
+          "noise_scale": [],
+          "parents": [],
+          "pipeline": null,
+          "root": {
+            "covariance_base": null,
+            "factor": null,
+            "family": "gaussian",
+            "gaussian_factor": null,
+            "version": "joint-root-base-v1",
+            "weights": null,
+            "width": 1
+          },
+          "version": "functional-causal-node-v1"
+        },
+        "version": "native-causal-node-v1"
+      },
+      {
+        "domain": {
+          "emission": "identity",
+          "kind": "continuous",
+          "temperature": 1.0,
+          "thresholds": [],
+          "version": "native-variable-domain-v1",
+          "vocabulary": []
+        },
+        "equation": {
+          "exogenous": {
+            "factor": [],
+            "geometry": "independent",
+            "inputs": {
+              "bound": null,
+              "df": 5.0,
+              "distribution": "gaussian",
+              "location": 0.0,
+              "mixture_gap": 2.0,
+              "scale": 1.0,
+              "version": "inputs-v1"
+            },
+            "version": "exogenous-v1"
+          },
+          "function": {
+            "matrix": [
+              [
+                1.0
+              ]
+            ],
+            "version": "frozen-linear-function-v1"
+          },
+          "noise_response": {
+            "offset": 1.0,
+            "power": 1.0,
+            "strength": 0.0
+          },
+          "noise_scale": [],
+          "parents": [],
+          "pipeline": null,
+          "root": {
+            "covariance_base": null,
+            "factor": null,
+            "family": "gaussian",
+            "gaussian_factor": null,
+            "version": "joint-root-base-v1",
+            "weights": null,
+            "width": 1
+          },
+          "version": "functional-causal-node-v1"
+        },
+        "version": "native-causal-node-v1"
+      }
+    ],
+    "observed": [
+      [
+        0,
+        0
+      ]
+    ],
+    "target": [
+      1,
+      0
+    ],
+    "task": {
+      "active_features": 1,
+      "class_offsets": [],
+      "classes": 0,
+      "context_rows": 64,
+      "features": 1,
+      "noise_ratio": 0.0,
+      "rows": 128,
+      "separation": 1.0,
+      "signal_features": 1,
+      "split": 0,
+      "task_type": "regression",
+      "version": "linear-v1"
+    },
+    "version": "native-causal-v1"
+  },
+  "sampling": null,
+  "seed": 202,
+  "start": 0
+}

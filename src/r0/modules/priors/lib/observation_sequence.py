@@ -4,6 +4,7 @@ from dataclasses import dataclass
 from typing import Any, cast
 
 from r0.modules.priors.lib.causal_limits import CausalLimits
+from r0.modules.priors.lib.column_projection import ColumnProjectionPlan
 from r0.modules.priors.lib.feature_rotation import FeatureRotationPlan
 from r0.modules.priors.lib.imputation import ImputationSpec
 from r0.modules.priors.lib.joint_function_admission import function_record_cost
@@ -70,6 +71,11 @@ class FeatureRotationObservationStage(_Stage):
 @dataclass(frozen=True, slots=True)
 class PaperCategorizationObservationStage(_Stage):
     plan: PaperCategorizationPlan
+
+
+@dataclass(frozen=True, slots=True)
+class ColumnProjectionObservationStage(_Stage):
+    plan: ColumnProjectionPlan
 
 
 @dataclass(frozen=True, slots=True)
@@ -143,6 +149,7 @@ type ObservationStage = (
     | SampledBinsObservationStage
     | FeatureRotationObservationStage
     | PaperCategorizationObservationStage
+    | ColumnProjectionObservationStage
     | MomentObservationStage
     | QuantileObservationStage
     | MeasurementObservationStage
@@ -172,6 +179,7 @@ _STAGES: dict[type[_Stage], tuple[str, str, tuple[type[Any], ...]]] = {
         "plan",
         (PaperCategorizationPlan,),
     ),
+    ColumnProjectionObservationStage: ("column-projection", "plan", (ColumnProjectionPlan,)),
     MomentObservationStage: ("moments", "specs", (SupportMomentSpec,)),
     QuantileObservationStage: ("quantiles", "specs", (QuantileColumnSpec,)),
     MeasurementObservationStage: ("measurements", "specs", (MeasurementStage,)),
@@ -214,6 +222,11 @@ class ObservationSequence:
         self.limits.__post_init__()
         for stage in self.stages:
             stage.__post_init__()
+        projections = [
+            i for i, s in enumerate(self.stages) if type(s) is ColumnProjectionObservationStage
+        ]
+        if projections and projections != [len(self.stages) - 1]:
+            raise ValueError("column projection must be one terminal observation stage")
         masks = [i for i, s in enumerate(self.stages) if type(s) is MaskObservationStage]
         fills = [i for i, s in enumerate(self.stages) if type(s) is ImputationObservationStage]
         if len(masks) > 1 or len(fills) > 1 or fills and (not masks or fills[0] != masks[0] + 1):
@@ -228,6 +241,7 @@ class ObservationSequence:
                         TargetNoiseObservationStage,
                         TargetTransformObservationStage,
                         FeatureRotationObservationStage,
+                        ColumnProjectionObservationStage,
                     ),
                 )
                 for s in self.stages[masks[0] + 1 :]

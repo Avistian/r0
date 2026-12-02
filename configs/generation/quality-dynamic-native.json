@@ -1,0 +1,30 @@
+{
+  "causal_limits": null,
+  "construction": {
+    "controls_json": "{\"policy\":{\"constant_tolerance\":0.0,\"max_attempts\":2,\"minimum_active_features\":1,\"minimum_context_class_fraction\":0.0,\"minimum_regression_std\":0.0,\"profile\":\"a1\",\"require_class_match\":true,\"signal_check\":true,\"stage\":1,\"version\":\"source-quality-policy-r0-v1\"},\"source\":{\"causal_limits\":null,\"construction\":{\"controls_json\":\"{\\\"topology\\\": \\\"sampled-native\\\", \\\"parents\\\": [[], [0]], \\\"domains\\\": [{\\\"kinds\\\": [\\\"continuous\\\"], \\\"cardinalities\\\": [2, 3, 4, 8], \\\"emissions\\\": [\\\"softmax\\\", \\\"argmax\\\", \\\"threshold\\\"], \\\"frequency_laws\\\": [\\\"uniform\\\", \\\"dirichlet\\\", \\\"logistic-normal\\\"], \\\"threshold_laws\\\": [\\\"normal-quantile\\\", \\\"uniform-quantile\\\", \\\"sorted-normal\\\"], \\\"continuous_width\\\": 1, \\\"concentration\\\": [0.1, 10.0], \\\"temperature\\\": [0.1, 3.0], \\\"threshold_scale\\\": [0.1, 3.0], \\\"version\\\": \\\"native-domain-prior-v1\\\"}, {\\\"kinds\\\": [\\\"categorical\\\"], \\\"cardinalities\\\": [2], \\\"emissions\\\": [\\\"softmax\\\"], \\\"frequency_laws\\\": [\\\"dirichlet\\\"], \\\"threshold_laws\\\": [\\\"normal-quantile\\\", \\\"uniform-quantile\\\", \\\"sorted-normal\\\"], \\\"continuous_width\\\": 1, \\\"concentration\\\": [0.1, 10.0], \\\"temperature\\\": [0.1, 3.0], \\\"threshold_scale\\\": [0.1, 3.0], \\\"version\\\": \\\"native-domain-prior-v1\\\"}], \\\"observed\\\": [[0, 0]], \\\"target\\\": [1, 0], \\\"rows\\\": 32, \\\"context_rows\\\": 16, \\\"split\\\": 0, \\\"calibration_rows\\\": 16, \\\"root_prior\\\": {\\\"families\\\": [\\\"gaussian\\\"], \\\"function\\\": {\\\"functions\\\": \\\"lin,gp\\\", \\\"matrix\\\": {\\\"families\\\": [\\\"gaussian\\\", \\\"importance\\\", \\\"factorized\\\", \\\"kernel\\\", \\\"transformed\\\"], \\\"simple_families\\\": [\\\"gaussian\\\", \\\"importance\\\", \\\"factorized\\\", \\\"kernel\\\"], \\\"vector_family\\\": \\\"polynomial\\\", \\\"scalarization\\\": \\\"scalarized-weight-batches-v1\\\", \\\"version\\\": \\\"joint-matrix-prior-v1\\\"}, \\\"frequencies\\\": 4, \\\"max_discretization_cardinality\\\": 256, \\\"discretization_centers\\\": null, \\\"version\\\": \\\"joint-function-prior-v1\\\"}, \\\"version\\\": \\\"joint-root-prior-v1\\\"}, \\\"function_prior\\\": {\\\"functions\\\": \\\"lin,gp\\\", \\\"matrix\\\": {\\\"families\\\": [\\\"gaussian\\\", \\\"importance\\\", \\\"factorized\\\", \\\"kernel\\\", \\\"transformed\\\"], \\\"simple_families\\\": [\\\"gaussian\\\", \\\"importance\\\", \\\"factorized\\\", \\\"kernel\\\"], \\\"vector_family\\\": \\\"polynomial\\\", \\\"scalarization\\\": \\\"scalarized-weight-batches-v1\\\", \\\"version\\\": \\\"joint-matrix-prior-v1\\\"}, \\\"frequencies\\\": 4, \\\"max_discretization_cardinality\\\": 256, \\\"discretization_centers\\\": null, \\\"version\\\": \\\"joint-function-prior-v1\\\"}, \\\"mode\\\": \\\"local\\\", \\\"categorical_policy\\\": \\\"shared\\\", \\\"global_policy\\\": \\\"scalar-quantile-v1\\\", \\\"raw_limits\\\": {\\\"draws\\\": 100000, \\\"numbers\\\": 1000000, \\\"working_bytes\\\": 268435456, \\\"state_bytes\\\": 1048576}, \\\"version\\\": \\\"native-graph-request-v1\\\"}\",\"seed\":8},\"count\":1,\"device\":\"cpu\",\"group_size\":64,\"max_bytes\":16777216,\"max_seconds\":120,\"observation\":null,\"recipe\":{\"active_features\":1,\"class_offsets\":[],\"classes\":0,\"context_rows\":16,\"features\":1,\"noise_ratio\":0.0,\"rows\":32,\"separation\":1.0,\"signal_features\":1,\"split\":0,\"task_type\":\"regression\",\"version\":\"linear-v1\"},\"sampling\":null,\"seed\":202,\"start\":0},\"task\":{\"active_features\":1,\"class_offsets\":[],\"classes\":0,\"context_rows\":16,\"features\":1,\"noise_ratio\":0.0,\"rows\":32,\"separation\":1.0,\"signal_features\":1,\"split\":0,\"task_type\":\"regression\",\"version\":\"linear-v1\"},\"topology\":\"source-quality-retry\",\"version\":\"source-quality-retry-r0-v2\"}",
+    "seed": 73
+  },
+  "count": 1,
+  "device": "cpu",
+  "group_size": 64,
+  "max_bytes": 16777216,
+  "max_seconds": 120,
+  "observation": null,
+  "recipe": {
+    "active_features": 1,
+    "class_offsets": [],
+    "classes": 0,
+    "context_rows": 16,
+    "features": 1,
+    "noise_ratio": 0.0,
+    "rows": 32,
+    "separation": 1.0,
+    "signal_features": 1,
+    "split": 0,
+    "task_type": "regression",
+    "version": "linear-v1"
+  },
+  "sampling": null,
+  "seed": 202,
+  "start": 0
+}

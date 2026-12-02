@@ -4,6 +4,7 @@ from dataclasses import asdict, fields
 from typing import Any, cast
 
 from r0.modules.priors.lib.causal_limits import CausalLimits
+from r0.modules.priors.lib.column_projection import ColumnProjectionPlan
 from r0.modules.priors.lib.feature_rotation import FeatureRotationPlan
 from r0.modules.priors.lib.gp_column_decoding import gp_fields
 from r0.modules.priors.lib.imputation import imputation_specs_from_dict
@@ -16,6 +17,7 @@ from r0.modules.priors.lib.missingness import missingness_plan_from_dict
 from r0.modules.priors.lib.observation_encoding import column_encodings_from_dict
 from r0.modules.priors.lib.observation_envelope_admission import observation_metadata_cost
 from r0.modules.priors.lib.observation_sequence import (
+    ColumnProjectionObservationStage,
     ConfoundingObservationStage,
     EncodingObservationStage,
     FeatureRotationObservationStage,
@@ -103,6 +105,12 @@ def _decode_sequence(
             for key in ("columns", "cardinalities", "fraction", "shuffle_fraction"):
                 plan[key] = tuple(plan[key])
             stage = PaperCategorizationObservationStage(PaperCategorizationPlan(**plan))
+        elif kind == "column-projection":
+            projection = gp_fields(control.get("plan"), ColumnProjectionPlan)
+            if type(projection["columns"]) not in (list, tuple):
+                raise ValueError("projection columns must be an array")
+            projection["columns"] = tuple(projection["columns"])
+            stage = ColumnProjectionObservationStage(ColumnProjectionPlan(**projection))
         elif kind == "moments":
             stage = MomentObservationStage(support_moment_specs_from_dict(control.get("specs")))
         elif kind == "quantiles":

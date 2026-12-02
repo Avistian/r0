@@ -94,6 +94,12 @@ from r0.modules.priors.lib.converted_causal_records import (
 from r0.modules.priors.lib.converted_causal_records import (
     ConvertedReadout as ConvertedReadout,
 )
+from r0.modules.priors.lib.converted_frozen_custody import (
+    converted_graph_from_dict_frozen as converted_graph_from_dict_frozen,
+)
+from r0.modules.priors.lib.converted_frozen_custody import (
+    generate_frozen_converted as generate_frozen_converted,
+)
 from r0.modules.priors.lib.converted_graph_decoding import (
     converted_request_from_dict as converted_request_from_dict,
 )
@@ -159,6 +165,18 @@ from r0.modules.priors.lib.sampled_converted_graph import (
 from r0.modules.priors.lib.sampled_pipeline_geometry import (
     SampledPipelineGeometry as SampledPipelineGeometry,
 )
+from r0.modules.priors.lib.source_quality import (
+    SourceQualityPolicy as SourceQualityPolicy,
+)
+from r0.modules.priors.lib.source_quality import (
+    SourceQualityResult as SourceQualityResult,
+)
+from r0.modules.priors.lib.source_quality import (
+    assess_source_quality as assess_source_quality,
+)
+from r0.modules.priors.lib.source_quality import (
+    quality_decision as quality_decision,
+)
 from r0.modules.priors.lib.typed_batch_task import (
     TypedBatchGraphRecipe as TypedBatchGraphRecipe,
 )
@@ -179,6 +197,10 @@ from r0.modules.priors.lib.warmup_batch_task import (
 )
 
 __all__ = [
+    "SourceQualityPolicy",
+    "SourceQualityResult",
+    "assess_source_quality",
+    "quality_decision",
     "EdgeInnovationPrior",
     "SampledEdgeInnovations",
     "sample_edge_innovations",
@@ -243,5 +265,7 @@ __all__ = [
     "CategoricalConverterPrior",
     "ConvertedGraphRequest",
     "sample_converted_graph",
+    "converted_graph_from_dict_frozen",
+    "generate_frozen_converted",
     "SampledConvertedGraph",
 ]

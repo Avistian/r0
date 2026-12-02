@@ -1,10 +1,12 @@
 """Public typed ordered observation composition and strict replay."""
 
+from .column_projection import ColumnProjectionPlan, project_observation_columns
 from .feature_rotation import FeatureRotationPlan
 from .kumo_coarsening import KumoCoarseningPlan
 from .kumo_high_cardinality import KumoHighCardinalityPlan
 from .kumo_relabel import KumoRelabelPlan
 from .observation_sequence import (
+    ColumnProjectionObservationStage,
     ConfoundingObservationStage,
     EncodingObservationStage,
     FeatureRotationObservationStage,
@@ -60,6 +62,9 @@ __all__ = [
     "KumoRelabelPlan",
     "KumoRelabelObservationStage",
     "PaperCategorizationObservationStage",
+    "ColumnProjectionPlan",
+    "ColumnProjectionObservationStage",
+    "project_observation_columns",
     "ConfoundingObservationStage",
     "SubgroupObservationStage",
     "SupportShortcutObservationStage",

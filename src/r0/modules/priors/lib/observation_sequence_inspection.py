@@ -99,6 +99,11 @@ def explain_observation_sequence(
                     "schema_before": receipt["schema_before"],
                     "schema_after": receipt["schema_after"],
                     "targets": _values(targets),
+                    **(
+                        {"projection": receipt["fit"]}
+                        if receipt["kind"] == "column-projection"
+                        else {}
+                    ),
                 },
             }
         )

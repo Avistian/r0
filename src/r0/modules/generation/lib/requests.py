@@ -2,9 +2,12 @@
 
 import json
 import math
-from dataclasses import asdict, dataclass, replace
+from dataclasses import asdict, dataclass
 from typing import Any, cast
 
+from r0.modules.generation.lib.categorical_source import (
+    is_categorical_request as is_categorical_request,
+)
 from r0.modules.generation.lib.construction import GraphConstruction
 from r0.modules.generation.lib.gp_root_run_identity import validate_gp_root_run_identity
 from r0.modules.generation.lib.missingness_request import (
@@ -19,10 +22,12 @@ from r0.modules.generation.lib.ordered_observation_request import (
     OrderedObservationRequest,
     ordered_observation_request_from_dict,
 )
+from r0.modules.generation.lib.recipe_sampling_record import sampling_record as sampling_record
 from r0.modules.generation.lib.simulator_observation import (
     SimulatorObservationRequest,
     simulator_observation_request_from_dict,
 )
+from r0.modules.generation.lib.source_generation import generate_source as _generate_source
 from r0.modules.priors import (
     CalibratedPopulationGraph,
     CalibratedPopulationIntervention,
@@ -35,10 +40,12 @@ from r0.modules.priors import (
     Recipe,
     SampledGPRootPolicy,
     TrainingTask,
-    generate_task,
     preflight_calibrated_generation,
     recipe_from_dict,
     sample_recipe,
+)
+from r0.modules.priors import (
+    generate_task as generate_task,
 )
 
 
@@ -204,6 +211,10 @@ class RunRequest:
             if type(self.construction) is not GraphConstruction or self.sampling is not None:
                 raise ValueError("graph construction cannot also use recipe sampling")
             controls = json.loads(self.construction.controls_json)
+            if controls.get("topology") == "source-quality-retry":
+                from r0.modules.generation.lib.quality_retry import quality_controls
+
+                quality_controls(self)
             if controls.get("topology") == "query-calibrated-gp-root" and (
                 self.device != "cpu" or self.count != 1
             ):
@@ -261,13 +272,14 @@ def selected_recipe(request: RunRequest, task_id: int) -> Recipe:
     )
 
 
-def sampling_record(request: RunRequest) -> dict[str, Any] | None:
-    if request.sampling is None:
-        return None
-    return json.loads(json.dumps({**asdict(request.sampling), "task": asdict(request.recipe)}))
-
-
 def generate_requested(request: RunRequest, task_id: int) -> TrainingTask:
+    if (
+        request.construction is not None
+        and json.loads(request.construction.controls_json).get("topology") == "source-quality-retry"
+    ):
+        from r0.modules.generation.lib.quality_retry import generate_quality_retry
+
+        return generate_quality_retry(request, task_id)
     if is_categorical_request(request):
         from r0.modules.generation.lib.categorical_source import generate_categorical
 
@@ -289,48 +301,6 @@ def generate_requested(request: RunRequest, task_id: int) -> TrainingTask:
         capture_source(error, source.recipe_json)
         mark_failure_stage(error, "observation")
         raise
-
-
-def _generate_source(request: RunRequest, task_id: int) -> TrainingTask:
-    if (
-        request.construction is not None
-        and json.loads(request.construction.controls_json).get("topology") == "per-task"
-    ):
-        from r0.modules.generation.lib.task_construction import resolve_task_construction
-
-        effective, receipt = resolve_task_construction(
-            request.construction, episode_seed=request.seed, task_id=task_id
-        )
-        task = _generate_source(replace(request, construction=effective), task_id)
-        record = json.loads(task.recipe_json)
-        record["construction_sampling"] = receipt
-        return replace(
-            task,
-            recipe_json=json.dumps(record, sort_keys=True, separators=(",", ":"), allow_nan=False),
-        )
-    if request.construction is not None and json.loads(request.construction.controls_json).get(
-        "topology"
-    ) in ("tree-extension", "tree-ensemble"):
-        from r0.modules.generation.lib.tree_extension_construction import generate_tree_extension
-
-        return generate_tree_extension(
-            request.construction,
-            limits=request.causal_limits or CausalLimits(),
-            seed=request.seed,
-            task_id=task_id,
-            device=request.device,
-        )
-    task = generate_task(
-        selected_recipe(request, task_id), seed=request.seed, task_id=task_id, device=request.device
-    )
-    sampling = sampling_record(request)
-    if sampling is None:
-        return task
-    record = json.loads(task.recipe_json)
-    record["sampling"] = sampling
-    return replace(
-        task, recipe_json=json.dumps(record, sort_keys=True, separators=(",", ":"), allow_nan=False)
-    )
 
 
 def record_matches(record: dict[str, Any], request: RunRequest, task_id: int) -> bool:
@@ -473,11 +443,4 @@ def request_from_dict(data: dict[str, Any]) -> RunRequest:
         causal_limits=limits,
         construction=construction,
         **fields,
-    )
-
-
-def is_categorical_request(request: RunRequest) -> bool:
-    return (
-        request.construction is not None
-        and json.loads(request.construction.controls_json).get("topology") == "categorical-source"
     )
