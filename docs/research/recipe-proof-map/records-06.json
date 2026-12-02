@@ -1,0 +1,264 @@
+[
+  {
+    "recipe_type": "SampledI2Geometry",
+    "direct_request": "NOT_RETAINED_IN_MAPPED_PACKETS",
+    "nested_realization": "NOT_ASSESSED",
+    "nested_numeric": "NOT_ASSESSED",
+    "archive_replay": "NOT_RETAINED_IN_MAPPED_PACKETS",
+    "online_identity": "NOT_RETAINED_IN_MAPPED_PACKETS",
+    "conditional_numeric": "NOT_ESTABLISHED_BY_MAPPED_PACKETS",
+    "numeric_scope": "",
+    "source_law": "NOT_ESTABLISHED_BY_MAPPED_PACKETS",
+    "difficulty": "NOT_ASSESSED",
+    "remaining": [
+      "Reconcile existing evidence, then fill uncovered direct SampledI2Geometry archive/decode/online identity and independent numerical witnesses; existing tests or other packets may supply evidence after explicit review.",
+      "Confirm complete source-law and configuration semantics separately; these packets do not establish paper equivalence.",
+      "Add type-specific useful-difficulty evidence or an explicit inapplicability rationale."
+    ],
+    "evidence": [],
+    "existing_evidence": {
+      "review_status": "NOT_YET_RECONCILED",
+      "current_replay": "NOT_RUN",
+      "scope": "No assertion that older proof is absent; inspect retained scripts and source-qualified notes before adding new verification."
+    }
+  },
+  {
+    "recipe_type": "SampledInterventionPolicy",
+    "direct_request": "NOT_RETAINED_IN_MAPPED_PACKETS",
+    "nested_realization": "NOT_ASSESSED",
+    "nested_numeric": "NOT_ASSESSED",
+    "archive_replay": "NOT_RETAINED_IN_MAPPED_PACKETS",
+    "online_identity": "NOT_RETAINED_IN_MAPPED_PACKETS",
+    "conditional_numeric": "NOT_ESTABLISHED_BY_MAPPED_PACKETS",
+    "numeric_scope": "",
+    "source_law": "NOT_ESTABLISHED_BY_MAPPED_PACKETS",
+    "difficulty": "NOT_ASSESSED",
+    "remaining": [
+      "Reconcile existing evidence, then fill uncovered direct SampledInterventionPolicy archive/decode/online identity and independent numerical witnesses; existing tests or other packets may supply evidence after explicit review.",
+      "Confirm complete source-law and configuration semantics separately; these packets do not establish paper equivalence.",
+      "Add type-specific useful-difficulty evidence or an explicit inapplicability rationale."
+    ],
+    "evidence": [],
+    "existing_evidence": {
+      "document": "docs/issue-28-sampled-intervention-policies.md",
+      "document_sha256": "6b184e7a1593191e4e281fc783cea722a81803e9b3924d4689cc94b6b7722015",
+      "documentation_baseline": "4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+      "reported_execution_source": "NOT_IDENTIFIED_IN_INSPECTED_SECTION",
+      "scope": "Retained sampled scalar policy/environment boundary with source-qualified selection; no broad TAFFY mixture or complete resource proof.",
+      "review_status": "HISTORICAL_DOCUMENTED_CLAIM",
+      "current_replay": "NOT_RUN",
+      "limitation": "Historical author claim is retained, not newly accepted; ignored raw artifacts were not reopened by this map."
+    }
+  },
+  {
+    "recipe_type": "SampledNativeGraph",
+    "direct_request": "NOT_RETAINED_IN_MAPPED_PACKETS",
+    "nested_realization": "NOT_ASSESSED",
+    "nested_numeric": "NOT_ASSESSED",
+    "archive_replay": "NOT_RETAINED_IN_MAPPED_PACKETS",
+    "online_identity": "NOT_RETAINED_IN_MAPPED_PACKETS",
+    "conditional_numeric": "NOT_ESTABLISHED_BY_MAPPED_PACKETS",
+    "numeric_scope": "",
+    "source_law": "NOT_ESTABLISHED_BY_MAPPED_PACKETS",
+    "difficulty": "NOT_ASSESSED",
+    "remaining": [
+      "Reconcile existing evidence, then fill uncovered direct SampledNativeGraph archive/decode/online identity and independent numerical witnesses; existing tests or other packets may supply evidence after explicit review.",
+      "Confirm complete source-law and configuration semantics separately; these packets do not establish paper equivalence.",
+      "Add type-specific useful-difficulty evidence or an explicit inapplicability rationale."
+    ],
+    "evidence": [],
+    "existing_evidence": {
+      "review_status": "NOT_YET_RECONCILED",
+      "current_replay": "NOT_RUN",
+      "scope": "No assertion that older proof is absent; inspect retained scripts and source-qualified notes before adding new verification."
+    }
+  },
+  {
+    "recipe_type": "SampledNativeVectorGraph",
+    "direct_request": "NOT_RETAINED_IN_MAPPED_PACKETS",
+    "nested_realization": "NOT_ASSESSED",
+    "nested_numeric": "NOT_ASSESSED",
+    "archive_replay": "NOT_RETAINED_IN_MAPPED_PACKETS",
+    "online_identity": "NOT_RETAINED_IN_MAPPED_PACKETS",
+    "conditional_numeric": "NOT_ESTABLISHED_BY_MAPPED_PACKETS",
+    "numeric_scope": "",
+    "source_law": "NOT_ESTABLISHED_BY_MAPPED_PACKETS",
+    "difficulty": "NOT_ASSESSED",
+    "remaining": [
+      "Reconcile existing evidence, then fill uncovered direct SampledNativeVectorGraph archive/decode/online identity and independent numerical witnesses; existing tests or other packets may supply evidence after explicit review.",
+      "Confirm complete source-law and configuration semantics separately; these packets do not establish paper equivalence.",
+      "Add type-specific useful-difficulty evidence or an explicit inapplicability rationale."
+    ],
+    "evidence": [],
+    "existing_evidence": {
+      "review_status": "NOT_YET_RECONCILED",
+      "current_replay": "NOT_RUN",
+      "scope": "No assertion that older proof is absent; inspect retained scripts and source-qualified notes before adding new verification."
+    }
+  },
+  {
+    "recipe_type": "SampledParentGraph",
+    "direct_request": "NOT_RETAINED_IN_MAPPED_PACKETS",
+    "nested_realization": "NOT_ASSESSED",
+    "nested_numeric": "NOT_ASSESSED",
+    "archive_replay": "NOT_RETAINED_IN_MAPPED_PACKETS",
+    "online_identity": "NOT_RETAINED_IN_MAPPED_PACKETS",
+    "conditional_numeric": "NOT_ESTABLISHED_BY_MAPPED_PACKETS",
+    "numeric_scope": "",
+    "source_law": "NOT_ESTABLISHED_BY_MAPPED_PACKETS",
+    "difficulty": "NOT_ASSESSED",
+    "remaining": [
+      "Reconcile existing evidence, then fill uncovered direct SampledParentGraph archive/decode/online identity and independent numerical witnesses; existing tests or other packets may supply evidence after explicit review.",
+      "Confirm complete source-law and configuration semantics separately; these packets do not establish paper equivalence.",
+      "Add type-specific useful-difficulty evidence or an explicit inapplicability rationale."
+    ],
+    "evidence": [],
+    "existing_evidence": {
+      "document": "docs/issue-28-typed-parent-topology.md",
+      "document_sha256": "2dd9904bf15eab3a027f0acccb91549f33ac048f9c6f8b9dd0eccdc2af8ed042",
+      "documentation_baseline": "4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+      "reported_execution_source": "NOT_IDENTIFIED_IN_INSPECTED_SECTION",
+      "scope": "Typed parent composition over fixed/redirection/structural topology; inspected boundary description only, numerical proof not inferred.",
+      "review_status": "HISTORICAL_DOCUMENTED_CLAIM",
+      "current_replay": "NOT_RUN",
+      "limitation": "Historical author claim is retained, not newly accepted; ignored raw artifacts were not reopened by this map."
+    }
+  },
+  {
+    "recipe_type": "SampledTopologyGraph",
+    "direct_request": "NOT_RETAINED_IN_MAPPED_PACKETS",
+    "nested_realization": "NOT_ASSESSED",
+    "nested_numeric": "NOT_ASSESSED",
+    "archive_replay": "NOT_RETAINED_IN_MAPPED_PACKETS",
+    "online_identity": "NOT_RETAINED_IN_MAPPED_PACKETS",
+    "conditional_numeric": "NOT_ESTABLISHED_BY_MAPPED_PACKETS",
+    "numeric_scope": "",
+    "source_law": "NOT_ESTABLISHED_BY_MAPPED_PACKETS",
+    "difficulty": "NOT_ASSESSED",
+    "remaining": [
+      "Reconcile existing evidence, then fill uncovered direct SampledTopologyGraph archive/decode/online identity and independent numerical witnesses; existing tests or other packets may supply evidence after explicit review.",
+      "Confirm complete source-law and configuration semantics separately; these packets do not establish paper equivalence.",
+      "Add type-specific useful-difficulty evidence or an explicit inapplicability rationale."
+    ],
+    "evidence": [],
+    "existing_evidence": {
+      "document": "docs/issue-28-topology-assembly.md",
+      "document_sha256": "01188dea70e92855af0436573e6aef0f2fa4b3d2194176e70130e76a5e459cbe",
+      "documentation_baseline": "4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+      "reported_execution_source": "NOT_IDENTIFIED_IN_INSPECTED_SECTION",
+      "scope": "Frozen Cauchy topology plus mechanisms, original-row inspection and public workflow; no complete topology-law or full-family claim.",
+      "review_status": "HISTORICAL_DOCUMENTED_CLAIM",
+      "current_replay": "NOT_RUN",
+      "limitation": "Historical author claim is retained, not newly accepted; ignored raw artifacts were not reopened by this map."
+    }
+  },
+  {
+    "recipe_type": "SampledTypedInterventionPolicy",
+    "direct_request": "NOT_RETAINED_IN_MAPPED_PACKETS",
+    "nested_realization": "NOT_ASSESSED",
+    "nested_numeric": "NOT_ASSESSED",
+    "archive_replay": "NOT_RETAINED_IN_MAPPED_PACKETS",
+    "online_identity": "NOT_RETAINED_IN_MAPPED_PACKETS",
+    "conditional_numeric": "NOT_ESTABLISHED_BY_MAPPED_PACKETS",
+    "numeric_scope": "",
+    "source_law": "NOT_ESTABLISHED_BY_MAPPED_PACKETS",
+    "difficulty": "NOT_ASSESSED",
+    "remaining": [
+      "Reconcile existing evidence, then fill uncovered direct SampledTypedInterventionPolicy archive/decode/online identity and independent numerical witnesses; existing tests or other packets may supply evidence after explicit review.",
+      "Confirm complete source-law and configuration semantics separately; these packets do not establish paper equivalence.",
+      "Add type-specific useful-difficulty evidence or an explicit inapplicability rationale."
+    ],
+    "evidence": [],
+    "existing_evidence": {
+      "document": "docs/issue-28-typed-intervention-policies.md",
+      "document_sha256": "3b7fab4e517f454a2ddf6176f7e6d3398ec1ca8500a8a5c5df9bf28e748ecd04",
+      "documentation_baseline": "4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+      "reported_execution_source": "0b7aaa4b2229174919d8480c888fcf5ca16f4180 (historical rejected head)",
+      "scope": "Typed numerical acceptance plus historical receipt preflight rejection/repair; original author/browser claims remain qualified.",
+      "review_status": "HISTORICAL_DOCUMENTED_CLAIM",
+      "current_replay": "NOT_RUN",
+      "limitation": "Historical author claim is retained, not newly accepted; ignored raw artifacts were not reopened by this map."
+    }
+  },
+  {
+    "recipe_type": "SharedPopulationGraph",
+    "direct_request": "NOT_RETAINED_IN_MAPPED_PACKETS",
+    "nested_realization": "NOT_ASSESSED",
+    "nested_numeric": "NOT_ASSESSED",
+    "archive_replay": "NOT_RETAINED_IN_MAPPED_PACKETS",
+    "online_identity": "NOT_RETAINED_IN_MAPPED_PACKETS",
+    "conditional_numeric": "NOT_ESTABLISHED_BY_MAPPED_PACKETS",
+    "numeric_scope": "",
+    "source_law": "NOT_ESTABLISHED_BY_MAPPED_PACKETS",
+    "difficulty": "NOT_ASSESSED",
+    "remaining": [
+      "Reconcile existing evidence, then fill uncovered direct SharedPopulationGraph archive/decode/online identity and independent numerical witnesses; existing tests or other packets may supply evidence after explicit review.",
+      "Confirm complete source-law and configuration semantics separately; these packets do not establish paper equivalence.",
+      "Add type-specific useful-difficulty evidence or an explicit inapplicability rationale."
+    ],
+    "evidence": [],
+    "existing_evidence": {
+      "document": "docs/issue-28-fitted-population-lifecycles.md",
+      "document_sha256": "4e9ae934ee79ec416e3c14e223c2f2ff94d65b3fdf65622661d66d7af8da392c",
+      "documentation_baseline": "4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+      "reported_execution_source": "NOT_IDENTIFIED_IN_INSPECTED_SECTION",
+      "scope": "Independent fresh-input fitted backend parity and no-refit records; historical RF probability-tie defect and correction retained. Scope depends on particular fit event.",
+      "review_status": "HISTORICAL_DOCUMENTED_CLAIM",
+      "current_replay": "NOT_RUN",
+      "limitation": "Historical author claim is retained, not newly accepted; ignored raw artifacts were not reopened by this map."
+    }
+  },
+  {
+    "recipe_type": "SmoothRecipe",
+    "direct_request": "PASS_WITHIN_PACKET",
+    "nested_realization": "NOT_ASSESSED",
+    "nested_numeric": "NOT_ASSESSED",
+    "archive_replay": "PASS_WITHIN_PACKET",
+    "online_identity": "PASS_WITHIN_PACKET",
+    "conditional_numeric": "NOT_ESTABLISHED_BY_MAPPED_PACKETS",
+    "numeric_scope": "",
+    "source_law": "NOT_ESTABLISHED_BY_MAPPED_PACKETS",
+    "difficulty": "NOT_ASSESSED",
+    "remaining": [
+      "Retain an independent base-generator numerical oracle; observation arithmetic is not base-function validation.",
+      "Confirm complete source-law and configuration semantics separately; these packets do not establish paper equivalence.",
+      "Add type-specific useful-difficulty evidence or an explicit inapplicability rationale."
+    ],
+    "evidence": [
+      "https://github.com/Avistian/r0/pull/170"
+    ],
+    "existing_evidence": {
+      "review_status": "NOT_YET_RECONCILED",
+      "current_replay": "NOT_RUN",
+      "scope": "No assertion that older proof is absent; inspect retained scripts and source-qualified notes before adding new verification."
+    }
+  },
+  {
+    "recipe_type": "TabForestRecipe",
+    "direct_request": "NOT_RETAINED_IN_MAPPED_PACKETS",
+    "nested_realization": "NOT_ASSESSED",
+    "nested_numeric": "NOT_ASSESSED",
+    "archive_replay": "NOT_RETAINED_IN_MAPPED_PACKETS",
+    "online_identity": "NOT_RETAINED_IN_MAPPED_PACKETS",
+    "conditional_numeric": "NOT_ESTABLISHED_BY_MAPPED_PACKETS",
+    "numeric_scope": "",
+    "source_law": "NOT_ESTABLISHED_BY_MAPPED_PACKETS",
+    "difficulty": "NOT_ASSESSED",
+    "remaining": [
+      "Reconcile existing evidence, then fill uncovered direct TabForestRecipe archive/decode/online identity and independent numerical witnesses; existing tests or other packets may supply evidence after explicit review.",
+      "Confirm complete source-law and configuration semantics separately; these packets do not establish paper equivalence.",
+      "Add type-specific useful-difficulty evidence or an explicit inapplicability rationale."
+    ],
+    "evidence": [],
+    "existing_evidence": {
+      "document": "docs/issue-28-tabforest-tasks.md",
+      "document_sha256": "c21d8895e4730b9613e04896c17e8e4439c9e5b77423e9280b72636afb07a3a8",
+      "documentation_baseline": "4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+      "reported_execution_source": "NOT_IDENTIFIED_IN_INSPECTED_SECTION",
+      "scope": "Independent sklearn tree plus literal bucket oracle, feature conversion order and no-fit replay; reported 10000-row example has zero label/prediction differences.",
+      "review_status": "HISTORICAL_DOCUMENTED_CLAIM",
+      "current_replay": "NOT_RUN",
+      "limitation": "Historical author claim is retained, not newly accepted; ignored raw artifacts were not reopened by this map."
+    }
+  }
+]
