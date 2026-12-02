@@ -61,7 +61,10 @@ example uses `require_fresh=True`, sampled-family requests and fresh direct-fore
 requests. For supported graph constructors, `per_task_construction(construction)`
 explicitly requests new mechanism draws. This admission contract does not prove
 that two outputs differ or that a task is useful. A fixed mechanism is appropriate
-for controlled interventions or repeated sampling when named as such.
+for controlled interventions or repeated sampling when named as such. The public
+recipe catalog is broader than the `require_fresh` mixture whitelist: a declared
+source family is not automatically admitted to that opt-in mixture contract.
+Use its documented standalone saved/online path when the whitelist does not admit it.
 
 ## Offline: retain and load successful datasets
 
@@ -172,8 +175,10 @@ for each item:
     atomically checkpoint model/optimizer/scheduler/scaler/RNGs + stream.state_dict()
 ```
 
-Query labels are training supervision here; they remain excluded from generation
-selection and context-only difficulty probes. Acknowledge only after the optimizer
+Query labels are training supervision here; they remain excluded from this
+walkthrough's selection and context-only difficulty probes. Separately named
+source quality filters may use full synthetic tables; this walkthrough does not
+activate those policies. Acknowledge only after the optimizer
 update succeeds. If the process crashes before a consistent checkpoint is committed,
 restore the old model **and** old stream cursor so the uncommitted update is replayed.
 Saving only the cursor can lose training work; saving only the model can duplicate
@@ -203,3 +208,77 @@ exploratory, not simultaneous confidence bounds or independent post-selection
 validation; downstream training benefit has not been measured. Keep the saved
 manifest and distinguish a frozen mechanism from newly sampled mechanisms when
 implementing the training loop above.
+
+## Add explicit GP and categorical profiles
+
+The raw PFN GP binding supports the disclosed fixed RBF and Gamma Matérn profiles.
+Both preserve output variance instead of normalizing it away. Start with the
+bounded constructor below, then use the same offline and online loops above:
+
+```python
+from r0.modules import priors as p
+from r0.modules import generation as g
+
+controls = p.LinearRecipe(
+    rows=16, context_rows=8, features=2, signal_features=2, active_features=2
+)
+gp = p.PFNGPHyperpriorRecipe(
+    controls,
+    p.InputDistribution(distribution="uniform"),  # Explicit authored input law.
+    prior="gamma-matern52",  # Or "fixed-rbf".
+)
+request = g.RunRequest(
+    gp, seed=7, count=2, group_size=2, max_seconds=120, max_bytes=16_000_000
+)
+```
+
+[GP binding and retained witness](https://github.com/Avistian/r0/pull/249) documents covariance units and
+numerics. The tiny Gamma shape produces many near-zero noise variances. Log-space
+sampling preserves them; an unrepresentable noise standard deviation is recorded
+as a numerical zero-noise limit, never silently replaced or resampled. Near-zero
+noise does not prove a task is easy. These standalone GP requests generate fresh
+finite joint draws; the general `require_fresh` mixture whitelist is a separate
+admission contract and is not expanded by this PR.
+
+For declared categorical targets, wrap a regression source with
+`PaperClassBoundaryRecipe(base, classes=4, replacement=True, fit_scope="population")`.
+It samples actual target rows as boundaries and permutes the declared class labels.
+For categorical features, attach an ordered observation request:
+
+```python
+plan = p.PaperCategorizationPlan(
+    profile="p1", columns=(0, 1), cardinalities=(3, 5),
+    fraction=(1.0, 1.0), shuffle_fraction=(1.0, 1.0),
+    fit_scope="population", replacement=True,
+)
+observation = g.OrderedObservationRequest.from_sequence(
+    p.ObservationSequence((p.PaperCategorizationObservationStage(plan),))
+)
+request = g.RunRequest(
+    p.PaperClassBoundaryRecipe(controls, 4, True, "population"),
+    seed=13, count=2, group_size=2, max_seconds=120,
+    max_bytes=16_000_000, observation=observation,
+)
+```
+
+The P1 profile has a 20% table gate: two requested tasks may contain no converted
+feature table. Keep those valid outcomes. The M2 profile converts its declared
+selected columns every table and requires fraction `(1, 1)`. Counts, inclusion,
+shuffle and replacement policies remain explicit authored controls; these examples
+are not complete paper priors. Population fit is a synthetic generation policy;
+choose the separately named context policy when fitting boundaries only on support
+rows. Missing/absent classes remain declared instead of being forced into every table.
+The [categorical binding witness](https://github.com/Avistian/r0/pull/252) uses actual authored network and
+Mitra tree sources and checks all saved/online outcomes.
+
+These bindings add source operations, not evidence of downstream training benefit.
+The fresh screen above found excess probe evidence in **18 of 42 authored cells**;
+its other cells and incomplete reference remain part of the denominator. This is
+exploratory evidence under those budgets, not a universal hard-enough designation.
+TFM training advantage remains **NOT_MEASURED**.
+
+The [finite A1/LimiX profile witness](https://github.com/Avistian/r0/pull/266)
+also demonstrates local linear/quadratic native catalogs and explicit graph,
+reducer and observation compositions through saved/online paths. Its 18 tasks
+verify finite equations and delivery; they do not establish full source catalog
+coverage, useful difficulty or model-training benefit.
