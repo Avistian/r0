@@ -141,6 +141,8 @@ from r0.modules.generation.lib.groups import verify_group as verify_group
 from r0.modules.generation.lib.job import JobResult as JobResult
 from r0.modules.generation.lib.job import run_guarded as run_guarded
 from r0.modules.generation.lib.job import run_guarded_document as run_guarded_document
+from r0.modules.generation.lib.learning_curves import LearningCurveProtocol as LearningCurveProtocol
+from r0.modules.generation.lib.learning_curves import probe_learning_curve as probe_learning_curve
 from r0.modules.generation.lib.loading import load_group as load_group
 from r0.modules.generation.lib.m2_classification import (
     M2ComponentBinding as M2ComponentBinding,
