@@ -35,6 +35,9 @@ archive that it reloads and regenerates.
 | cancelling-ensemble | Four trees in order: A = `x0 <= 0` ? 1e16 : 1, C = constant 1, B = `x0 <= 0` ? -1e16 : -1, D = constant 0. At -1 and at the tie 0 the leaves are 1e16, 1, -1e16, 0: the quotients 2.5e15, 0.25, -2.5e15 and 0 add exactly to 0.25. Adding them left to right in float64 would give 0, because 2.5e15 + 0.25 rounds back to 2.5e15. At 1 the leaves are 1, 1, -1, 0, which also give 0.25. |
 | identical-trees-three | Three copies of the stump `x0 <= 0.5` with leaves 0.9 and 2. A forest of identical trees has paths identical to one tree's, but its mean need not equal the leaf: fl(0.9/3) = 5404319552844595/2^54 ≈ 0.29999999999999998890, and three of those add exactly to 16212958658533785/2^54 ≈ 0.89999999999999991118. That sum lies exactly halfway between the float64 values 0.8999999999999999 and 0.9; ties-to-even rounding picks 0.8999999999999999. 2/3 rounds to 0.66666666666666662966, and three of those round back to exactly 2. |
 | identical-trees-four | Four copies of the same stump. Division by a power of two is exact for normal numbers, so the forest returns exactly 0.9 and 2, the single tree's values. |
+| deep-sparse-tree | Three features; every split uses only x2, so x0 and x1 are nuisance features. Split k (k = 0..9, node 2k) is `x2 <= 2^-(k+1)`; its right leaf (node 2k+1) has value k+1 and its left child is the next split. After split 9 the left leaf is node 20, at depth 10 (the record's maximum), with value 100. 0.75 > 1/2 gives path (0, 1) and value 1. 0.5 ties 1/2, goes left, then 0.5 > 1/4 gives (0, 2, 3) and value 2, as does 0.3. 0.001 is at most 2^-9 = 0.001953125 but greater than 2^-10 = 0.0009765625, so it walks all ten splits and ends at node 19 with value 10. 2^-10 itself ties the last split and reaches node 20 (value 100), as do 0 (with nuisance values ±1e9) and -3, which lies outside the declared interval. |
+| rare-branch | Root `x0 <= 0`: left leaf -1. Right child `x0 <= 5e-324` over (0, 1]: its left leaf (node 3, value 7) needs 0 < x0 <= 5e-324, which only the single float64 value 5e-324 satisfies; its right leaf has value 1. -0.5, 0 and -0.0 (which compares equal to 0) give -1; 5e-324 gives 7; 1e-323 and 1 give 1. The generated task never reaches node 3, though the leaf is reachable. |
+| imbalanced-classes | Three classes. Root `x0 <= 1` gives class 0. Its right child `x0 <= 5` gives class 1, else class 2. 0 and the tie 1 give 0; 1.0000000000000002 (the next float64 above 1) and the tie 5 give 1; 6 gives 2. In the generated standard-normal task, class 0 has 12 rows, class 1 has 4 and class 2 has none. Generation accepts this absent class without retrying, and the task's class vocabulary still lists all three classes. `task_class_counts` records the exact counts. |
 
 `empty_leaves` lists leaves no finite row can reach; generated tasks must never
 reach them. `task_occupied_leaves` lists, per tree, exactly which leaves the
@@ -45,8 +48,8 @@ on the rounded quotients.
 
 These cards cover the T29-08 boundary, tie, constant-stump, one-occupied-leaf,
 empty-leaf, repeated-split, extreme finite leaf, subnormal, cancelling-ensemble,
-perfectly correlated (identical-tree) and multi-way vote-tie cases. Rare
-branches, class imbalance, deep sparse trees, probability-average versus
-hard-vote ensembles, boosting decompositions and fitted-backend export parity
-are separate follow-up work. Passing these checks says nothing about downstream
-learner benefit.
+perfectly correlated (identical-tree), multi-way vote-tie, deep sparse tree,
+vanishingly rare branch and imbalanced or absent-class cases.
+Probability-average versus hard-vote ensembles, boosting decompositions and
+fitted-backend export parity are separate follow-up work. Passing these checks
+says nothing about downstream learner benefit.

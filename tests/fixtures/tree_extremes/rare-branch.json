@@ -1,0 +1,34 @@
+{
+  "case": "rare-branch",
+  "forest": {
+    "input_width": 1,
+    "trees": [
+      {
+        "nodes": [
+          {"feature": 0, "threshold": 0.0, "interval": [-1.0, 1.0], "depth": 0, "left": 1, "right": 2, "value": [], "label": null},
+          {"feature": 0, "threshold": -1.0, "interval": [-1.0, 0.0], "depth": 1, "left": -1, "right": -1, "value": [-1.0], "label": null},
+          {"feature": 0, "threshold": 5e-324, "interval": [0.0, 1.0], "depth": 1, "left": 3, "right": 4, "value": [], "label": null},
+          {"feature": 0, "threshold": 0.0, "interval": [0.0, 5e-324], "depth": 2, "left": -1, "right": -1, "value": [7.0], "label": null},
+          {"feature": 0, "threshold": 5e-324, "interval": [5e-324, 1.0], "depth": 2, "left": -1, "right": -1, "value": [1.0], "label": null}
+        ]
+      }
+    ],
+    "task": "regression",
+    "output_width": 1,
+    "classes": 0,
+    "tie_break": "none",
+    "version": "frozen-recursive-forest-v1"
+  },
+  "probes": [[-0.5], [0.0], [-0.0], [5e-324], [1e-323], [1.0]],
+  "expected_paths": [
+    [[0, 1]],
+    [[0, 1]],
+    [[0, 1]],
+    [[0, 2, 3]],
+    [[0, 2, 4]],
+    [[0, 2, 4]]
+  ],
+  "expected_outputs": [[-1.0], [-1.0], [-1.0], [7.0], [1.0], [1.0]],
+  "empty_leaves": [[]],
+  "task_occupied_leaves": [[1, 4]]
+}
