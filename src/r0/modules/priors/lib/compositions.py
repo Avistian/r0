@@ -13,6 +13,7 @@ from r0.modules.priors.lib.exact_gp import GaussianProcessRecipe
 from r0.modules.priors.lib.fourier import FourierRecipe
 from r0.modules.priors.lib.inputs import InputDistribution, sample_inputs
 from r0.modules.priors.lib.linear import LinearRecipe
+from r0.modules.priors.lib.pfn_gp_hyperprior import PFNGPHyperpriorRecipe
 from r0.modules.priors.lib.polynomial import PolynomialRecipe
 from r0.modules.priors.lib.quadratic import QuadraticRecipe
 from r0.modules.priors.lib.representatives import record_fingerprint
@@ -34,7 +35,7 @@ class FunctionComponent:
     strength: float = 1.0
 
     def __post_init__(self) -> None:
-        if isinstance(self.recipe, GaussianProcessRecipe):
+        if isinstance(self.recipe, (GaussianProcessRecipe, PFNGPHyperpriorRecipe)):
             raise ValueError(
                 "function compositions require analytic components; direct GP is a reference"
             )
