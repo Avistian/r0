@@ -1,0 +1,2 @@
+tests/priors/test_batch_typed_graph.py
+tests/priors/test_i2_typed_batch.py

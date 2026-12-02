@@ -162,7 +162,7 @@ def materialize_typed_batch_tail(
                 )
                 converter = fitted_category.converter
                 uniforms = None
-                if converter.stochastic:
+                if converter.uses_uniforms:
                     uniforms = torch.tensor(
                         recorded_draw(
                             streams["raw"],

@@ -129,6 +129,10 @@ class CategoricalConverter:
     def stochastic(self) -> bool:
         return self.mode.startswith("softmax_")
 
+    @property
+    def uses_uniforms(self) -> bool:
+        return self.stochastic and self.version != "categorical-converter-source-argmax-v1"
+
     def apply(
         self, values: torch.Tensor, *, uniforms: torch.Tensor | None = None
     ) -> CategoricalEmission:
