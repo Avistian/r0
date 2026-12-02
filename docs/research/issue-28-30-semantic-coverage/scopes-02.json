@@ -1,0 +1,267 @@
+{
+  "S3d7388e5c247": {
+    "public_interfaces": [
+      "NetworkSamplingRequest",
+      "NetworkObservationRequest",
+      "NetworkInnovationRequest",
+      "SourceRootProfile"
+    ],
+    "verified_scope": "Scoped existing component arithmetic, replay and admission evidence described by the linked option audits; historical author checks, not a new independent full-prior verdict.",
+    "remaining": "Complete source assembly, selected joint sampling law and all meaningful compositions are not implied by component verification. Shared sampled output width integration is PR188; qualified runnable assembly is PR190; cyclic feature rotation remains assigned.",
+    "documentation": [
+      "docs/issue-28-p1-option-audit.md",
+      "docs/issue-28-root-option-audit.md"
+    ],
+    "evidence": [
+      "https://github.com/Avistian/r0/blob/18705837f3e88a09e99d8e93ae9d986f2f26790c/docs/research/issue-28-semantic-status/options-01.csv"
+    ],
+    "next_owner": "issue28",
+    "implementation_reference": "main:4a5083c plus explicitly named proposed PRs",
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "remaining_kind": "source_assembly_and_qualification",
+    "independent_final_acceptance": "PENDING"
+  },
+  "S3a254bd76244": {
+    "public_interfaces": [
+      "NetworkSamplingRequest",
+      "NetworkObservationRequest",
+      "NetworkInnovationRequest",
+      "SourceRootProfile"
+    ],
+    "verified_scope": "Scoped existing component arithmetic, replay and admission evidence described by the linked option audits; historical author checks, not a new independent full-prior verdict.",
+    "remaining": "Complete source assembly, selected joint sampling law and all meaningful compositions are not implied by component verification. Shared sampled output width integration is PR188; qualified runnable assembly is PR190; cyclic feature rotation remains assigned.",
+    "documentation": [
+      "docs/issue-28-p1-option-audit.md",
+      "docs/issue-28-structural-networks.md"
+    ],
+    "evidence": [
+      "https://github.com/Avistian/r0/blob/18705837f3e88a09e99d8e93ae9d986f2f26790c/docs/research/issue-28-semantic-status/options-01.csv"
+    ],
+    "next_owner": "issue28",
+    "implementation_reference": "main:4a5083c plus explicitly named proposed PRs",
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "remaining_kind": "source_assembly_and_qualification",
+    "independent_final_acceptance": "PENDING"
+  },
+  "Sb215563f9826": {
+    "public_interfaces": [
+      "categorical_source_request"
+    ],
+    "documentation": [
+      "docs/issue-30-categorical-sources.md"
+    ],
+    "verified_scope": "Explicit 1:1 table-level categorical mixture is expressible; SCM and standalone network components exist.",
+    "remaining": "A pinned complete original P1 SCM/BNN assembled profile and saved qualified mixture fixture remain unverified.",
+    "evidence": [],
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "next_owner": "issue30",
+    "independent_final_acceptance": "PENDING",
+    "remaining_kind": "source_assembly_and_qualification"
+  },
+  "S2e5992334664": {
+    "public_interfaces": [
+      "TabICLConversionOptions",
+      "sample_tabicl_conversion"
+    ],
+    "documentation": [
+      "docs/research/issue-28-tabicl-conversion.md"
+    ],
+    "verified_scope": "Pinned I1 conversion includes value/rank boundaries, occupied-label permutations and feature categorization.",
+    "remaining": "I1 full-batch generative conversion is not automatically P1 or support-only OP preprocessing; source-specific wrapper/fit scopes require qualification.",
+    "evidence": [],
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "next_owner": "issue30",
+    "independent_final_acceptance": "PENDING",
+    "remaining_kind": "source_assembly_and_qualification"
+  },
+  "S71a7142f75f2": {
+    "public_interfaces": [
+      "FeatureIndexRotationPlan"
+    ],
+    "verified_scope": "Cyclic feature-index shift permutes schema, category vocabularies, masks and mask probabilities together, preserving targets and splits. Six real tasks across three target types have literal-column and archive/online checks.",
+    "remaining": "Fixed shift or uniform authored PCG64 selection qualifies the column-rotation component only; source RNG trajectory and whole TabICL profile are separate.",
+    "documentation": [],
+    "evidence": [
+      "https://github.com/Avistian/r0/blob/26d15f4/docs/issue-30-feature-index-rotation.md"
+    ],
+    "next_owner": "root",
+    "implementation_reference": "proposed PR218:26d15f4",
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "remaining_kind": "source_assembly_and_qualification",
+    "independent_final_acceptance": "PENDING"
+  },
+  "Se780c4590d48": {
+    "public_interfaces": [
+      "SupportMomentSpec",
+      "ObservationRequest"
+    ],
+    "documentation": [
+      "docs/issue-30-support-moments.md"
+    ],
+    "verified_scope": "Context-only moments and support-derived clipping are available with frozen fits and replay; constant support preserved.",
+    "remaining": "Original-source variance/floor and clipping defaults remain qualified; no query calibration.",
+    "evidence": [
+      "tests/priors/test_support_moments.py",
+      "configs/generation/support-moments-cpu.json",
+      "https://github.com/Avistian/r0/pull/170"
+    ],
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "next_owner": "issue30",
+    "independent_final_acceptance": "PENDING",
+    "remaining_kind": "source_assembly_and_qualification"
+  },
+  "S1d666394570e": {
+    "public_interfaces": [
+      "MeasurementStage"
+    ],
+    "documentation": [
+      "docs/issue-30-measurements.md"
+    ],
+    "verified_scope": "Explicit signed-power transforms are available.",
+    "remaining": "Inference-only source ensemble policy belongs to inference delivery, not implicit pretraining; no source ensemble reproduction asserted.",
+    "evidence": [],
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "next_owner": "issue30",
+    "independent_final_acceptance": "PENDING",
+    "remaining_kind": "source_assembly_and_qualification"
+  },
+  "S411014ac81da": {
+    "public_interfaces": [
+      "TypedTopologyRequest",
+      "TypedParentTopologyRequest",
+      "SourceRootProfile",
+      "PrototypeRootBase"
+    ],
+    "verified_scope": "Scoped existing component arithmetic, replay and admission evidence described by the linked option audits; historical author checks, not a new independent full-prior verdict.",
+    "remaining": "Complete source assembly, selected joint sampling law and all meaningful compositions are not implied by component verification. Gamma redirection, allocation, cardinality rounding and prototype laws retain named r0 adaptations; complete runnable source mixture is not verified.",
+    "documentation": [
+      "docs/issue-28-p2-topology-audit.md",
+      "docs/issue-28-topology-sampling.md",
+      "docs/issue-28-p2-mechanism-readout-audit.md"
+    ],
+    "evidence": [
+      "https://github.com/Avistian/r0/blob/18705837f3e88a09e99d8e93ae9d986f2f26790c/docs/research/issue-28-semantic-status/options-01.csv"
+    ],
+    "next_owner": "issue28",
+    "implementation_reference": "main:4a5083c plus explicitly named proposed PRs",
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "remaining_kind": "source_assembly_and_qualification",
+    "independent_final_acceptance": "PENDING"
+  },
+  "S3698d9cf0538": {
+    "public_interfaces": [
+      "TypedTopologyRequest",
+      "TypedParentTopologyRequest",
+      "SourceRootProfile",
+      "PrototypeRootBase"
+    ],
+    "verified_scope": "Scoped existing component arithmetic, replay and admission evidence described by the linked option audits; historical author checks, not a new independent full-prior verdict.",
+    "remaining": "Complete source assembly, selected joint sampling law and all meaningful compositions are not implied by component verification. Gamma redirection, allocation, cardinality rounding and prototype laws retain named r0 adaptations; complete runnable source mixture is not verified.",
+    "documentation": [
+      "docs/issue-28-p2-topology-audit.md",
+      "docs/issue-28-p2-mechanism-readout-audit.md"
+    ],
+    "evidence": [
+      "https://github.com/Avistian/r0/blob/18705837f3e88a09e99d8e93ae9d986f2f26790c/docs/research/issue-28-semantic-status/options-01.csv"
+    ],
+    "next_owner": "issue28",
+    "implementation_reference": "main:4a5083c plus explicitly named proposed PRs",
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "remaining_kind": "source_assembly_and_qualification",
+    "independent_final_acceptance": "PENDING"
+  },
+  "S15a37de38f81": {
+    "public_interfaces": [
+      "TypedTopologyRequest",
+      "TypedParentTopologyRequest",
+      "SourceRootProfile",
+      "PrototypeRootBase"
+    ],
+    "verified_scope": "Scoped existing component arithmetic, replay and admission evidence described by the linked option audits; historical author checks, not a new independent full-prior verdict.",
+    "remaining": "Complete source assembly, selected joint sampling law and all meaningful compositions are not implied by component verification. Gamma redirection, allocation, cardinality rounding and prototype laws retain named r0 adaptations; complete runnable source mixture is not verified.",
+    "documentation": [
+      "docs/issue-28-p2-topology-audit.md",
+      "docs/issue-28-p2-mechanism-readout-audit.md"
+    ],
+    "evidence": [
+      "https://github.com/Avistian/r0/blob/18705837f3e88a09e99d8e93ae9d986f2f26790c/docs/research/issue-28-semantic-status/options-02.csv"
+    ],
+    "next_owner": "issue28",
+    "implementation_reference": "main:4a5083c plus explicitly named proposed PRs",
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "remaining_kind": "source_assembly_and_qualification",
+    "independent_final_acceptance": "PENDING"
+  },
+  "Sb895cc060838": {
+    "public_interfaces": [
+      "TypedTopologyRequest",
+      "TypedParentTopologyRequest",
+      "SourceRootProfile",
+      "PrototypeRootBase"
+    ],
+    "verified_scope": "Scoped existing component arithmetic, replay and admission evidence described by the linked option audits; historical author checks, not a new independent full-prior verdict.",
+    "remaining": "Complete source assembly, selected joint sampling law and all meaningful compositions are not implied by component verification. Gamma redirection, allocation, cardinality rounding and prototype laws retain named r0 adaptations; complete runnable source mixture is not verified.",
+    "documentation": [
+      "docs/issue-28-atomic-delivery.md",
+      "docs/issue-28-p2-mechanism-readout-audit.md"
+    ],
+    "evidence": [
+      "https://github.com/Avistian/r0/blob/18705837f3e88a09e99d8e93ae9d986f2f26790c/docs/research/issue-28-semantic-status/options-02.csv"
+    ],
+    "next_owner": "issue28",
+    "implementation_reference": "main:4a5083c plus explicitly named proposed PRs",
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "remaining_kind": "source_assembly_and_qualification",
+    "independent_final_acceptance": "PENDING"
+  },
+  "Sbeedcb132b11": {
+    "public_interfaces": [
+      "TypedTopologyRequest",
+      "TypedParentTopologyRequest",
+      "SourceRootProfile",
+      "PrototypeRootBase"
+    ],
+    "verified_scope": "Scoped existing component arithmetic, replay and admission evidence described by the linked option audits; historical author checks, not a new independent full-prior verdict.",
+    "remaining": "Complete source assembly, selected joint sampling law and all meaningful compositions are not implied by component verification. Gamma redirection, allocation, cardinality rounding and prototype laws retain named r0 adaptations; complete runnable source mixture is not verified.",
+    "documentation": [
+      "docs/issue-28-atomic-delivery.md",
+      "docs/issue-28-xavier-networks.md",
+      "docs/issue-28-p2-mechanism-readout-audit.md"
+    ],
+    "evidence": [
+      "https://github.com/Avistian/r0/blob/18705837f3e88a09e99d8e93ae9d986f2f26790c/docs/research/issue-28-semantic-status/options-02.csv"
+    ],
+    "next_owner": "issue28",
+    "implementation_reference": "main:4a5083c plus explicitly named proposed PRs",
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "remaining_kind": "source_assembly_and_qualification",
+    "independent_final_acceptance": "PENDING"
+  },
+  "S1715ad1a1253": {
+    "public_interfaces": [
+      "TypedTopologyRequest",
+      "TypedParentTopologyRequest",
+      "SourceRootProfile",
+      "PrototypeRootBase"
+    ],
+    "verified_scope": "Scoped existing component arithmetic, replay and admission evidence described by the linked option audits; historical author checks, not a new independent full-prior verdict.",
+    "remaining": "Complete source assembly, selected joint sampling law and all meaningful compositions are not implied by component verification. Gamma redirection, allocation, cardinality rounding and prototype laws retain named r0 adaptations; complete runnable source mixture is not verified.",
+    "documentation": [
+      "docs/issue-28-atomic-delivery.md",
+      "docs/issue-28-gamma-cardinality.md",
+      "docs/issue-28-p2-mechanism-readout-audit.md"
+    ],
+    "evidence": [
+      "https://github.com/Avistian/r0/blob/18705837f3e88a09e99d8e93ae9d986f2f26790c/docs/research/issue-28-semantic-status/options-02.csv"
+    ],
+    "next_owner": "issue28",
+    "implementation_reference": "main:4a5083c plus explicitly named proposed PRs",
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "remaining_kind": "source_assembly_and_qualification",
+    "independent_final_acceptance": "PENDING"
+  }
+}

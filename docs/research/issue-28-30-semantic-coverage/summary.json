@@ -1,0 +1,158 @@
+{
+  "version": "semantic-source-coverage-v1",
+  "baseline_implementation": "4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+  "rows": 723,
+  "scope_groups": 224,
+  "counts": {
+    "implemented_unverified": 151,
+    "implemented_verified": 528,
+    "missing": 7,
+    "outside_scope": 22,
+    "source_undisclosed": 15
+  },
+  "by_prefix": {
+    "A1": {
+      "implemented_unverified": 11,
+      "source_undisclosed": 3
+    },
+    "ACT": {
+      "implemented_verified": 27
+    },
+    "CORPUS": {
+      "implemented_unverified": 1,
+      "implemented_verified": 2,
+      "outside_scope": 7
+    },
+    "F1": {
+      "implemented_verified": 14,
+      "source_undisclosed": 1
+    },
+    "G1": {
+      "implemented_unverified": 5,
+      "implemented_verified": 2
+    },
+    "I1": {
+      "implemented_unverified": 1,
+      "implemented_verified": 25
+    },
+    "I2": {
+      "implemented_unverified": 3,
+      "implemented_verified": 127
+    },
+    "K1": {
+      "implemented_unverified": 22,
+      "implemented_verified": 5,
+      "missing": 1
+    },
+    "L1": {
+      "implemented_unverified": 11,
+      "implemented_verified": 6,
+      "missing": 3,
+      "outside_scope": 1
+    },
+    "L2": {
+      "implemented_unverified": 25,
+      "implemented_verified": 4,
+      "missing": 3,
+      "source_undisclosed": 3
+    },
+    "M1": {
+      "implemented_unverified": 1,
+      "implemented_verified": 25
+    },
+    "M2": {
+      "implemented_unverified": 5,
+      "implemented_verified": 22,
+      "outside_scope": 2
+    },
+    "OP": {
+      "implemented_unverified": 4,
+      "implemented_verified": 71,
+      "outside_scope": 4
+    },
+    "P1": {
+      "implemented_unverified": 6,
+      "implemented_verified": 39,
+      "source_undisclosed": 1
+    },
+    "P2": {
+      "implemented_unverified": 1,
+      "implemented_verified": 21
+    },
+    "P25": {
+      "outside_scope": 3,
+      "source_undisclosed": 1
+    },
+    "P3": {
+      "implemented_unverified": 3,
+      "outside_scope": 2,
+      "source_undisclosed": 3
+    },
+    "P35": {
+      "implemented_unverified": 2,
+      "outside_scope": 1,
+      "source_undisclosed": 1
+    },
+    "PFN": {
+      "implemented_unverified": 10,
+      "implemented_verified": 1,
+      "outside_scope": 2
+    },
+    "R0": {
+      "implemented_unverified": 25
+    },
+    "SPEC": {
+      "implemented_unverified": 6,
+      "implemented_verified": 132,
+      "source_undisclosed": 2
+    },
+    "TA": {
+      "implemented_unverified": 9,
+      "implemented_verified": 5
+    }
+  },
+  "original_inputs": [
+    {
+      "path": "docs/research/0028-source-options-01.json",
+      "sha256": "a5ad17dbaba26ab907558ff6271dcee99d3e800f01f26a68d85008691b5f5a11"
+    },
+    {
+      "path": "docs/research/0028-source-options-02.json",
+      "sha256": "12161fe35d28fbe59711f31575761beb2de0f0ef227609cabe78e4e3312149f2"
+    },
+    {
+      "path": "docs/research/0028-source-options-03.json",
+      "sha256": "2c4325d64978ef457306b6d22f9991bb5f8002f756417a77bc183fc502f7390b"
+    },
+    {
+      "path": "docs/research/0028-source-options-04.json",
+      "sha256": "09ea3221591a759a31a2eaa05b2ba840c3b128b08a2ee56dd8237c145ad15cb3"
+    },
+    {
+      "path": "docs/research/0028-source-options-05.json",
+      "sha256": "00e79ff2341b8ba4650ca717549a23ed161a2baf3e76c6f57a8b9bc2aef11d02"
+    },
+    {
+      "path": "docs/research/0028-source-options-06.json",
+      "sha256": "7e5ca5138c03d15084a669b074405f097ba9f9880d6b7be5e28b01f7d1342e08"
+    },
+    {
+      "path": "docs/research/0028-source-options-07.json",
+      "sha256": "6e8630dcfee120bf3992e75a4002cea267f5f2f63663f01be26313f083cdb3e8"
+    },
+    {
+      "path": "docs/research/0028-source-options-08.json",
+      "sha256": "ba8c2f1f331699dfc75e0dc19c3db06c840c1d722cf5c136d1e2dbaa08c89c5b"
+    }
+  ],
+  "semantics": {
+    "implemented_verified": "Only the explicitly stated component scope has existing finite numerical/source/lifecycle evidence; not the entire row, sampled prior or paper.",
+    "implemented_unverified": "Implementation/component exists, but the stated remaining assembly, numerical, source or operational qualification is not established.",
+    "missing": "Concrete required capability is not delivered in a published reviewable change at this snapshot; WIP is named.",
+    "source_undisclosed": "The original law or algorithm is undisclosed; no silent authored replacement.",
+    "outside_scope": "Original learner/temporal/real-data/training boundary remains outside this implementation scope."
+  },
+  "all_whole_requirement_acceptance": "PENDING",
+  "all_full_paper_replication": "NOT_ESTABLISHED",
+  "downstream_foundation_model_training": "NOT_MEASURED"
+}

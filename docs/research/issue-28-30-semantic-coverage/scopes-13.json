@@ -1,0 +1,257 @@
+{
+  "Sb6d9de5fee8d": {
+    "public_interfaces": [
+      "FunctionalCausalRecipe",
+      "FittedTreePlan",
+      "PopulationTreePlan",
+      "FrozenTreeFunction"
+    ],
+    "verified_scope": "Retained weighted features, calibration thresholds, Gaussian leaves, strict traversal and mean; historical independent numerical audit.",
+    "remaining": "Variance-weighted level features, calibration-row thresholds, Gaussian vector leaves and mean reduction are retained. Complete source task sampler acceptance is separate. Full source assembly and production/hosted qualification remain separate.",
+    "documentation": [
+      "docs/issue-28-i2-function-audit.md"
+    ],
+    "evidence": [
+      "https://github.com/Avistian/r0/blob/e9603a7/docs/research/0028-tree-scoped-acceptance.json"
+    ],
+    "next_owner": "issue29",
+    "implementation_reference": "main4a5083c components; proposed PR182/183/185 finite evidence",
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "remaining_kind": "source_assembly_and_qualification",
+    "independent_final_acceptance": "PENDING"
+  },
+  "Sc4222de278c8": {
+    "public_interfaces": [
+      "JointFunctionPrior",
+      "sample_joint_function",
+      "materialize_joint_function",
+      "GeometryGraphRequest",
+      "JointPipelinePrior",
+      "ParentCompositionPrior",
+      "ConvertedCausalRecipe"
+    ],
+    "verified_scope": "Scoped existing component arithmetic, replay and admission evidence described by the linked option audits; historical author checks, not a new independent full-prior verdict.",
+    "remaining": "Complete source assembly, selected joint sampling law and all meaningful compositions are not implied by component verification. Proposal→pipeline integration is PR196; proposal→parent integration is in progress; categorical/actual-batch proposal continuation remains missing.",
+    "documentation": [
+      "docs/issue-28-i2-matrix-audit.md",
+      "docs/issue-28-matrix-families.md",
+      "docs/issue-28-i2-structure-audit.md"
+    ],
+    "evidence": [
+      "https://github.com/Avistian/r0/blob/18705837f3e88a09e99d8e93ae9d986f2f26790c/docs/research/issue-28-semantic-status/options-04.csv"
+    ],
+    "next_owner": "issue28",
+    "implementation_reference": "main:4a5083c plus explicitly named proposed PRs",
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "remaining_kind": "source_assembly_and_qualification",
+    "independent_final_acceptance": "PENDING"
+  },
+  "Sd5d99cfeb4d6": {
+    "public_interfaces": [
+      "JointFunctionPrior",
+      "sample_joint_function",
+      "materialize_joint_function",
+      "GeometryGraphRequest",
+      "JointPipelinePrior",
+      "ParentCompositionPrior",
+      "ConvertedCausalRecipe"
+    ],
+    "verified_scope": "Scoped existing component arithmetic, replay and admission evidence described by the linked option audits; historical author checks, not a new independent full-prior verdict.",
+    "remaining": "Complete source assembly, selected joint sampling law and all meaningful compositions are not implied by component verification. Proposal→pipeline integration is PR196; proposal→parent integration is in progress; categorical/actual-batch proposal continuation remains missing.",
+    "documentation": [
+      "docs/issue-28-i2-matrix-audit.md",
+      "docs/issue-28-i2-structure-audit.md"
+    ],
+    "evidence": [
+      "https://github.com/Avistian/r0/blob/18705837f3e88a09e99d8e93ae9d986f2f26790c/docs/research/issue-28-semantic-status/options-05.csv"
+    ],
+    "next_owner": "issue28",
+    "implementation_reference": "main:4a5083c plus explicitly named proposed PRs",
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "remaining_kind": "source_assembly_and_qualification",
+    "independent_final_acceptance": "PENDING"
+  },
+  "S70607dca1f1d": {
+    "public_interfaces": [
+      "JointFunctionPrior",
+      "sample_joint_function",
+      "materialize_joint_function",
+      "GeometryGraphRequest",
+      "JointPipelinePrior",
+      "ParentCompositionPrior",
+      "ConvertedCausalRecipe"
+    ],
+    "verified_scope": "Scoped existing component arithmetic, replay and admission evidence described by the linked option audits; historical author checks, not a new independent full-prior verdict.",
+    "remaining": "Complete source assembly, selected joint sampling law and all meaningful compositions are not implied by component verification. Proposal→pipeline integration is PR196; proposal→parent integration is in progress; categorical/actual-batch proposal continuation remains missing.",
+    "documentation": [
+      "docs/issue-28-i2-matrix-audit.md",
+      "docs/issue-28-factorized-weights.md",
+      "docs/issue-28-i2-structure-audit.md"
+    ],
+    "evidence": [
+      "https://github.com/Avistian/r0/blob/18705837f3e88a09e99d8e93ae9d986f2f26790c/docs/research/issue-28-semantic-status/options-05.csv"
+    ],
+    "next_owner": "issue28",
+    "implementation_reference": "main:4a5083c plus explicitly named proposed PRs",
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "remaining_kind": "source_assembly_and_qualification",
+    "independent_final_acceptance": "PENDING"
+  },
+  "S25915e17510b": {
+    "public_interfaces": [
+      "JointFunctionPrior",
+      "sample_joint_function",
+      "materialize_joint_function",
+      "GeometryGraphRequest",
+      "JointPipelinePrior",
+      "ParentCompositionPrior",
+      "ConvertedCausalRecipe"
+    ],
+    "verified_scope": "Scoped existing component arithmetic, replay and admission evidence described by the linked option audits; historical author checks, not a new independent full-prior verdict.",
+    "remaining": "Complete source assembly, selected joint sampling law and all meaningful compositions are not implied by component verification. Proposal→pipeline integration is PR196; proposal→parent integration is in progress; categorical/actual-batch proposal continuation remains missing.",
+    "documentation": [
+      "docs/issue-28-root-option-audit.md",
+      "docs/issue-28-exogenous-laws.md",
+      "docs/issue-28-root-input-converters.md",
+      "docs/issue-28-i2-structure-audit.md"
+    ],
+    "evidence": [
+      "https://github.com/Avistian/r0/blob/18705837f3e88a09e99d8e93ae9d986f2f26790c/docs/research/issue-28-semantic-status/options-05.csv"
+    ],
+    "next_owner": "issue28",
+    "implementation_reference": "main:4a5083c plus explicitly named proposed PRs",
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "remaining_kind": "source_assembly_and_qualification",
+    "independent_final_acceptance": "PENDING"
+  },
+  "S640d3fa8457f": {
+    "public_interfaces": [
+      "JointFunctionPrior",
+      "sample_joint_function",
+      "materialize_joint_function",
+      "GeometryGraphRequest",
+      "JointPipelinePrior",
+      "ParentCompositionPrior",
+      "ConvertedCausalRecipe"
+    ],
+    "verified_scope": "Scoped existing component arithmetic, replay and admission evidence described by the linked option audits; historical author checks, not a new independent full-prior verdict.",
+    "remaining": "Complete source assembly, selected joint sampling law and all meaningful compositions are not implied by component verification. Proposal→pipeline integration is PR196; proposal→parent integration is in progress; categorical/actual-batch proposal continuation remains missing.",
+    "documentation": [
+      "docs/issue-28-root-option-audit.md",
+      "docs/issue-28-i2-structure-audit.md"
+    ],
+    "evidence": [
+      "https://github.com/Avistian/r0/blob/18705837f3e88a09e99d8e93ae9d986f2f26790c/docs/research/issue-28-semantic-status/options-05.csv"
+    ],
+    "next_owner": "issue28",
+    "implementation_reference": "main:4a5083c plus explicitly named proposed PRs",
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "remaining_kind": "source_assembly_and_qualification",
+    "independent_final_acceptance": "PENDING"
+  },
+  "S713970e2b0c5": {
+    "public_interfaces": [
+      "JointFunctionPrior",
+      "sample_joint_function",
+      "materialize_joint_function",
+      "GeometryGraphRequest",
+      "JointPipelinePrior",
+      "ParentCompositionPrior",
+      "ConvertedCausalRecipe"
+    ],
+    "verified_scope": "Scoped existing component arithmetic, replay and admission evidence described by the linked option audits; historical author checks, not a new independent full-prior verdict.",
+    "remaining": "Complete source assembly, selected joint sampling law and all meaningful compositions are not implied by component verification. Proposal→pipeline integration is PR196; proposal→parent integration is in progress; categorical/actual-batch proposal continuation remains missing.",
+    "documentation": [
+      "docs/issue-28-root-option-audit.md",
+      "docs/issue-28-root-input-converters.md",
+      "docs/issue-28-i2-structure-audit.md"
+    ],
+    "evidence": [
+      "https://github.com/Avistian/r0/blob/18705837f3e88a09e99d8e93ae9d986f2f26790c/docs/research/issue-28-semantic-status/options-05.csv"
+    ],
+    "next_owner": "issue28",
+    "implementation_reference": "main:4a5083c plus explicitly named proposed PRs",
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "remaining_kind": "source_assembly_and_qualification",
+    "independent_final_acceptance": "PENDING"
+  },
+  "S312e5740e38c": {
+    "public_interfaces": [
+      "JointFunctionPrior",
+      "sample_joint_function",
+      "materialize_joint_function",
+      "GeometryGraphRequest",
+      "JointPipelinePrior",
+      "ParentCompositionPrior",
+      "ConvertedCausalRecipe"
+    ],
+    "verified_scope": "Scoped existing component arithmetic, replay and admission evidence described by the linked option audits; historical author checks, not a new independent full-prior verdict.",
+    "remaining": "Complete source assembly, selected joint sampling law and all meaningful compositions are not implied by component verification. Proposal→pipeline integration is PR196; proposal→parent integration is in progress; categorical/actual-batch proposal continuation remains missing.",
+    "documentation": [
+      "docs/issue-28-i2-graph-node-audit.md",
+      "docs/issue-28-i2-structure-audit.md"
+    ],
+    "evidence": [
+      "https://github.com/Avistian/r0/blob/18705837f3e88a09e99d8e93ae9d986f2f26790c/docs/research/issue-28-semantic-status/options-05.csv"
+    ],
+    "next_owner": "issue28",
+    "implementation_reference": "main:4a5083c plus explicitly named proposed PRs",
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "remaining_kind": "source_assembly_and_qualification",
+    "independent_final_acceptance": "PENDING"
+  },
+  "S82080ba07ee4": {
+    "public_interfaces": [
+      "JointFunctionPrior",
+      "sample_joint_function",
+      "materialize_joint_function",
+      "GeometryGraphRequest",
+      "JointPipelinePrior",
+      "ParentCompositionPrior",
+      "ConvertedCausalRecipe"
+    ],
+    "verified_scope": "Scoped existing component arithmetic, replay and admission evidence described by the linked option audits; historical author checks, not a new independent full-prior verdict.",
+    "remaining": "Complete source assembly, selected joint sampling law and all meaningful compositions are not implied by component verification. Proposal→pipeline integration is PR196; proposal→parent integration is in progress; categorical/actual-batch proposal continuation remains missing.",
+    "documentation": [
+      "docs/issue-28-i2-graph-node-audit.md",
+      "docs/issue-28-i2-structure-audit.md",
+      "docs/issue-28-sampled-numerical-pipelines.md",
+      "docs/issue-28-standardization.md"
+    ],
+    "evidence": [
+      "https://github.com/Avistian/r0/blob/18705837f3e88a09e99d8e93ae9d986f2f26790c/docs/research/issue-28-semantic-status/options-05.csv"
+    ],
+    "next_owner": "issue28",
+    "implementation_reference": "main:4a5083c plus explicitly named proposed PRs",
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "remaining_kind": "source_assembly_and_qualification",
+    "independent_final_acceptance": "PENDING"
+  },
+  "S49f2d5f0c798": {
+    "public_interfaces": [
+      "JointFunctionPrior",
+      "sample_joint_function",
+      "materialize_joint_function",
+      "GeometryGraphRequest",
+      "JointPipelinePrior",
+      "ParentCompositionPrior",
+      "ConvertedCausalRecipe"
+    ],
+    "verified_scope": "Scoped existing component arithmetic, replay and admission evidence described by the linked option audits; historical author checks, not a new independent full-prior verdict.",
+    "remaining": "Complete source assembly, selected joint sampling law and all meaningful compositions are not implied by component verification. Proposal→pipeline integration is PR196; proposal→parent integration is in progress; categorical/actual-batch proposal continuation remains missing.",
+    "documentation": [
+      "docs/issue-28-i2-graph-node-audit.md",
+      "docs/issue-28-i2-structure-audit.md",
+      "docs/issue-28-pipeline-family-plan.md",
+      "docs/issue-28-sampled-innovations.md"
+    ],
+    "evidence": [
+      "https://github.com/Avistian/r0/blob/18705837f3e88a09e99d8e93ae9d986f2f26790c/docs/research/issue-28-semantic-status/options-05.csv"
+    ],
+    "next_owner": "issue28",
+    "implementation_reference": "main:4a5083c plus explicitly named proposed PRs",
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "remaining_kind": "source_assembly_and_qualification",
+    "independent_final_acceptance": "PENDING"
+  }
+}

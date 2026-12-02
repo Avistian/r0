@@ -1,0 +1,37 @@
+id,option,source,disposition,notes,status,scope_group
+K1.boundary.04,Feature coarsening,K1 A,INTERFACE_30,,implemented_unverified,S24e11bf6de50
+K1.boundary.05,Rank-based high-cardinality coding,K1 A,INTERFACE_30,,implemented_unverified,S4ebde721ba07
+K1.boundary.06,Heavy-tail target transform,K1 A,INTERFACE_30,,implemented_verified,S312695b76489
+K1.boundary.07,Missingness,K1 A,INTERFACE_30,,implemented_verified,Sdf5917bd56e7
+K1.boundary.08,Posthoc target recomputation policy,K1 A,INTERFACE_30,,missing,Sbc853746cf72
+K1.boundary.09,Learnability rejection,K1 A,INTERFACE_30,,implemented_unverified,Seaf57a112181
+G1.structure.01,Dual regression/classification target table,G1 3.2,REQUIRED_28,Document named independent r0 mapping; exact peer algorithm undisclosed.,implemented_unverified,S25ea8ce8386c
+G1.structure.02,SCM nonlinear mapping,G1 3.2,REQUIRED_28,,implemented_unverified,S25ea8ce8386c
+G1.structure.03,Algebraic aggregation,G1 3.2,REQUIRED_28,,implemented_unverified,S25ea8ce8386c
+G1.structure.04,Mixed-type readout,G1 3.2,REQUIRED_28,,implemented_unverified,S25ea8ce8386c
+G1.boundary.01,Missingness,G1 3.2,INTERFACE_30,,implemented_verified,Sdf5917bd56e7
+G1.boundary.02,Observation noise,G1 3.2,INTERFACE_30,,implemented_verified,Sa0abc8a9526e
+G1.boundary.03,Class balance policy,G1 3.2,INTERFACE_30,,implemented_unverified,S78b5a4f29c85
+P35.structure.01,High-cardinality typed variables,P35 3.3,REQUIRED_28,,implemented_unverified,Sf19fd7bdae7e
+P35.structure.02,Large observed-feature sets,P35 3.3,REQUIRED_28,,implemented_unverified,Sf19fd7bdae7e
+P35.boundary.01,Train/test grouped shifts,P35 3.3,INTERFACE_30_39,,outside_scope,Sfc3e805e65f7
+P35.unknown.01,Unnamed expanded generator algorithms,P35 3.3,UNDISCLOSED,,source_undisclosed,S25e788f44e47
+P25.unknown.01,Unnamed broadened synthetic distributions,P25 3 Data,UNDISCLOSED,,source_undisclosed,S6933a49a7335
+P25.boundary.01,Real-data continued pretraining,P25 3,OUTSIDE_28,,outside_scope,S006dd6fb3cca
+P25.boundary.02,TabPFN surrogate prior tuning,P25 3,OUTSIDE_28,,outside_scope,S006dd6fb3cca
+P25.boundary.03,Model distillation,P25 3,OUTSIDE_28,,outside_scope,S006dd6fb3cca
+P3.structure.01,High-frequency sinusoidal mechanism,P3 2.5,REQUIRED_28,,implemented_unverified,S375a5cf83909
+P3.structure.02,Spatial activation,P3 2.5,REQUIRED_28,Exact peer form undisclosed; named r0 spatial reconstruction required.,implemented_unverified,Seff995084c8b
+P3.structure.03,Many-class typed generation,P3 2.5,REQUIRED_28,,implemented_unverified,S375a5cf83909
+P3.unknown.01,Unnamed graph algorithms,P3 2.5,UNDISCLOSED,,source_undisclosed,S1075a7b9b04a
+P3.unknown.02,Unnamed combiner algorithms,P3 2.5,UNDISCLOSED,,source_undisclosed,S1075a7b9b04a
+P3.unknown.03,Unnamed categorical variants,P3 2.5,UNDISCLOSED,,source_undisclosed,S1075a7b9b04a
+P3.boundary.01,Discrete-time dynamic SCM,P3 2.5,INTERFACE_30_39,,outside_scope,Sfc3e805e65f7
+P3.boundary.02,Out-of-distribution task generation,P3 2.5,INTERFACE_30_39,,outside_scope,Sfc3e805e65f7
+CORPUS.boundary.01,APT adaptive adversarial prior,Audit0023 C17/C19/C22-C26,OUTSIDE_28,,outside_scope,S006dd6fb3cca
+CORPUS.boundary.02,RAD-TFM adaptive adversarial prior,Audit0023 C17/C19/C22-C26,OUTSIDE_28,,outside_scope,S006dd6fb3cca
+CORPUS.boundary.03,Two Is Enough binary-to-multiclass learner,Audit0023 C17/C19/C22-C26,OUTSIDE_28,,outside_scope,S006dd6fb3cca
+CORPUS.boundary.04,Curriculum Matters relational curriculum,Audit0023 C17/C19/C22-C26,OUTSIDE_28,,outside_scope,S006dd6fb3cca
+CORPUS.boundary.05,Coverage/density measurement,Audit0023 C17/C19/C22-C26,OUTSIDE_28,,implemented_verified,Sc59d0823f098
+CORPUS.boundary.06,Playing with priors fixed-protocol comparison,Audit0023 C17/C19/C22-C26,OUTSIDE_28,,implemented_unverified,S4854d6494ddd
+CORPUS.boundary.07,TabDPT real-data pretraining,Audit0023 C17/C19/C22-C26,OUTSIDE_28,,outside_scope,S006dd6fb3cca

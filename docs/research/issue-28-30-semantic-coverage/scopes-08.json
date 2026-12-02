@@ -1,0 +1,260 @@
+{
+  "S831f3581ea54": {
+    "public_interfaces": [
+      "SupportRankClassPrior",
+      "ClassFrequencyRecipe"
+    ],
+    "documentation": [
+      "https://github.com/Avistian/r0/pull/206"
+    ],
+    "verified_scope": "Versioned support-only inverse-empirical-CDF rank boundaries inside existing class wrapper and fresh-source construction. Independent scalar order-statistic labels/thresholds, context indices, two saved/online tasks and legacy conversion checks.",
+    "remaining": "Exact source rank/tie rules and concentration law remain undisclosed; chosen upper ties and order statistic policy are an explicit adaptation.",
+    "evidence": [
+      "https://github.com/Avistian/r0/blob/9d15a2ea596afac786c72bf8d743017faea486dc/docs/examples/support-rank-classes/report.json"
+    ],
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "implementation_reference": "proposed PR206:9d15a2ea596afac786c72bf8d743017faea486dc",
+    "next_owner": "issue30",
+    "independent_final_acceptance": "PENDING",
+    "remaining_kind": "source_assembly_and_qualification"
+  },
+  "S531f18a5c666": {
+    "public_interfaces": [
+      "SubgroupObservationPlan",
+      "SubgroupObservationStage",
+      "apply_subgroup_observation"
+    ],
+    "documentation": [
+      "https://github.com/Avistian/r0/pull/191"
+    ],
+    "verified_scope": "Published PR191 adds explicit regression subgroup weights, intercepts, one-hot Gaussian projection, continuous interactions and Gaussian volatility, with literal/stochastic arithmetic, absent groups, source replay and two saved/online tasks. A reserved continuous column becomes categorical; no append-width claim.",
+    "remaining": "Paper parameter and mixture laws remain undisclosed. Classification subgroup target effects, full source assembly and training usefulness are not verified.",
+    "evidence": [
+      "https://github.com/Avistian/r0/blob/41326ef41cf93832f49879ca63d6198b8c5da70f/docs/examples/subgroup-observations/report.json"
+    ],
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "implementation_reference": "proposed PR191:41326ef41cf93832f49879ca63d6198b8c5da70f",
+    "next_owner": "issue30",
+    "independent_final_acceptance": "PENDING",
+    "remaining_kind": "source_assembly_and_qualification"
+  },
+  "S247df672568e": {
+    "public_interfaces": [
+      "LatentConfoundingPlan",
+      "apply_latent_confounding"
+    ],
+    "documentation": [
+      "docs/issue-30-latent-confounding.md"
+    ],
+    "verified_scope": "Independent two-factor scalar equations for Gaussian/Laplace/Student latent draws, context-only normalization, optional support-relative feature/target scales, archive and joint-effect custody are verified.",
+    "remaining": "Regression component only; source strength/gate distributions, classification latent-target mapping and full profile assembly remain qualified.",
+    "evidence": [
+      "tests/priors/test_latent_confounding.py",
+      "docs/research/issue-30-paper-status/existing-operator-proof.json"
+    ],
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "next_owner": "issue30",
+    "independent_final_acceptance": "PENDING",
+    "remaining_kind": "source_assembly_and_qualification"
+  },
+  "Sacf052243c22": {
+    "public_interfaces": [
+      "SupportShortcutPlan",
+      "SupportShortcutObservationStage"
+    ],
+    "documentation": [
+      "https://github.com/Avistian/r0/pull/202"
+    ],
+    "verified_scope": "Declared eq9/10 synthetic original-label-conditioned feature law with context-only normalization, query attenuation/sign and Gaussian noise. Regression and explicit numeric class-code adaptation, original-label custody and cleared observed classification probabilities; literal equations and saved/online witnesses.",
+    "remaining": "Source defaults/mixture and exact classification coding convention remain undisclosed. This is intentionally synthetic Y-to-X generation, never a learner/filter/adaptation signal; blanket leakage-safe equivalence not claimed.",
+    "evidence": [
+      "https://github.com/Avistian/r0/blob/aac2a13/docs/examples/support-shortcuts/report.json"
+    ],
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "implementation_reference": "proposed PR202:aac2a13",
+    "next_owner": "issue30",
+    "independent_final_acceptance": "PENDING",
+    "remaining_kind": "source_assembly_and_qualification"
+  },
+  "S81c4b428063f": {
+    "public_interfaces": [
+      "QueryShiftSpec",
+      "apply_query_shifts"
+    ],
+    "documentation": [
+      "docs/issue-30-query-shifts.md"
+    ],
+    "verified_scope": "Literal raw/support-scaled/support-centered query affine equations and support invariance, zero-scale collapse, reversal, archive/resume are verified.",
+    "remaining": "Source sampled shift-strength and gate laws remain unverified; the explicit conditional operator is implemented.",
+    "evidence": [
+      "tests/priors/test_query_shift.py",
+      "docs/research/issue-30-paper-status/existing-operator-proof.json"
+    ],
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "next_owner": "issue30",
+    "independent_final_acceptance": "PENDING",
+    "remaining_kind": "source_assembly_and_qualification"
+  },
+  "Se1e6e1aaf94a": {
+    "public_interfaces": [
+      "RealismProfile",
+      "RealismProfiles",
+      "RealismLayout",
+      "realize_realism_profile"
+    ],
+    "documentation": [
+      "https://github.com/Avistian/r0/pull/210"
+    ],
+    "verified_scope": "Explicit caller-declared nested LOW/MILD/HARD parameter supports compile to existing observation stages with retained uniform/Bernoulli draws, exact sidecar replay, three runnable configs and actual archive/online/resume. Zero profiles and valid weak draws retained.",
+    "remaining": "Authored range distributions and regression target-confounding composition, not undisclosed source defaults or empirically verified difficulty ordering. Full family mixture and training benefit remain unverified.",
+    "evidence": [
+      "https://github.com/Avistian/r0/blob/6e08f20320e2f8ccdda66ae3954724e31c4615ec/docs/examples/realism-profiles/report.json"
+    ],
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "implementation_reference": "proposed PR210:6e08f20320e2f8ccdda66ae3954724e31c4615ec",
+    "next_owner": "issue30",
+    "independent_final_acceptance": "PENDING",
+    "remaining_kind": "source_assembly_and_qualification"
+  },
+  "S4084260ba7b4": {
+    "public_interfaces": [
+      "RealismSchedule",
+      "realize_realism_schedule",
+      "validate_realism_schedule"
+    ],
+    "documentation": [
+      "https://github.com/Avistian/r0/pull/211"
+    ],
+    "verified_scope": "Explicit linear/cosine/step alpha on synthetic batch index and horizon, with whole-profile mixture and numeric-range interpolation kept distinct. Independent quarter-horizon/endpoints, receipt replay and four linear/cosine by coupling archive/online/resume cases.",
+    "remaining": "Warmup horizon and profile bounds remain explicit caller declarations; generation count does not establish consumed training steps or downstream curriculum benefit.",
+    "evidence": [
+      "https://github.com/Avistian/r0/blob/01b992a3fef8eab9872c716904d335f8abb52966/docs/examples/realism-schedules/report.json"
+    ],
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "implementation_reference": "proposed PR211:01b992a3fef8eab9872c716904d335f8abb52966",
+    "next_owner": "issue30",
+    "independent_final_acceptance": "PENDING",
+    "remaining_kind": "source_assembly_and_qualification"
+  },
+  "Seaf57a112181": {
+    "public_interfaces": [
+      "TabICLRetryRequest",
+      "TabICLFilterOptions"
+    ],
+    "documentation": [
+      "docs/research/issue-28-tabicl-retries.md"
+    ],
+    "verified_scope": "Named source retry/filter policy retains attempts and exhaustion; valid weak tasks remain available outside opt-in policy.",
+    "remaining": "Source OP/A1/K1 filter metrics and thresholds are not replaced by the I1 policy; root owns generic usefulness protocol.",
+    "evidence": [],
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "next_owner": "issue30",
+    "independent_final_acceptance": "PENDING",
+    "remaining_kind": "source_assembly_and_qualification"
+  },
+  "S872925172e83": {
+    "public_interfaces": [],
+    "verified_scope": "Accepted temporal/sequence generator boundary assigned to issue39; IID graph/feature convolution does not establish row/time dynamics.",
+    "remaining": "Implement/qualify the dedicated temporal lifecycle under issue39; no IID substitution.",
+    "documentation": [],
+    "evidence": [],
+    "next_owner": "issue39",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "remaining_kind": "outside_current_scope",
+    "independent_final_acceptance": "PENDING"
+  },
+  "Sf9102d0d6492": {
+    "public_interfaces": [
+      "InterventionPolicyRequest",
+      "sample_intervention_policy"
+    ],
+    "verified_scope": "Existing configurable component; exact source-option semantics and complete assembly need final reconciliation, not inferred from family availability.",
+    "remaining": "Hard/select/count source profile exists; soft parameter groups are explicit r0 laws, not full hyperparameter-prior resampling; reweighting/environment boundaries owned by root.",
+    "documentation": [
+      "docs/issue-28-option-progress.md",
+      "docs/issue-28-sampled-convolution-policies.md",
+      "docs/issue-28-sampled-intervention-policies.md"
+    ],
+    "evidence": [
+      "https://github.com/Avistian/r0/blob/18705837f3e88a09e99d8e93ae9d986f2f26790c/docs/research/issue-28-semantic-status/options-03.csv"
+    ],
+    "next_owner": "issue28",
+    "implementation_reference": "main:4a5083c plus explicitly named proposed PRs",
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "remaining_kind": "source_assembly_and_qualification",
+    "independent_final_acceptance": "PENDING"
+  },
+  "S896e69b23d8a": {
+    "public_interfaces": [
+      "InterventionPolicyRequest",
+      "sample_intervention_policy"
+    ],
+    "verified_scope": "Existing configurable component; exact source-option semantics and complete assembly need final reconciliation, not inferred from family availability.",
+    "remaining": "Hard/select/count source profile exists; soft parameter groups are explicit r0 laws, not full hyperparameter-prior resampling; reweighting/environment boundaries owned by root.",
+    "documentation": [
+      "docs/issue-28-sampled-intervention-policies.md"
+    ],
+    "evidence": [
+      "https://github.com/Avistian/r0/blob/18705837f3e88a09e99d8e93ae9d986f2f26790c/docs/research/issue-28-semantic-status/options-03.csv"
+    ],
+    "next_owner": "issue28",
+    "implementation_reference": "main:4a5083c plus explicitly named proposed PRs",
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "remaining_kind": "source_assembly_and_qualification",
+    "independent_final_acceptance": "PENDING"
+  },
+  "S45dab440d5d8": {
+    "public_interfaces": [
+      "EnvironmentWeightPlan",
+      "ReweightedEnvironmentRecipe"
+    ],
+    "verified_scope": "Finite-pool label/covariate/within-class weights and empirical KL calibration retain all scores/weights/indices. Nine tasks across three target types have independent scalar/SciPy equations, replay and online delivery.",
+    "remaining": "Equal-width10regression bins and bounded unattainable-KL refusal are explicit adaptations; no source-redraw or complete TAFFY prior claim.",
+    "documentation": [],
+    "evidence": [
+      "https://github.com/Avistian/r0/blob/bf5193092cb5ac97923b7ce9e645b3a3b840d833/docs/examples/reweighted-environments/report.json"
+    ],
+    "next_owner": "root",
+    "implementation_reference": "proposed PR213:bf5193092cb5ac97923b7ce9e645b3a3b840d833",
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "remaining_kind": "source_assembly_and_qualification",
+    "independent_final_acceptance": "PENDING"
+  },
+  "S0226c0c7e54f": {
+    "public_interfaces": [
+      "EnvironmentAssemblyRecipe"
+    ],
+    "verified_scope": "Finite declared environment quotas compose intervention and reweighted members; six real tasks across three target types retain literal quotas, member identities, replay and online delivery.",
+    "remaining": "The full random source policy (single versus multi environment, environment counts and five-operator selection) is not established by this finite authored assembly.",
+    "documentation": [],
+    "evidence": [
+      "https://github.com/Avistian/r0/blob/bc331d0cbd1881fb2b3a8fa696af9362e837a7a0/docs/issue-30-environment-assembly.md"
+    ],
+    "next_owner": "root",
+    "implementation_reference": "proposed PR216:bc331d0cbd1881fb2b3a8fa696af9362e837a7a0",
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "remaining_kind": "source_assembly_and_qualification",
+    "independent_final_acceptance": "PENDING"
+  },
+  "Saf2e3430f85a": {
+    "public_interfaces": [
+      "CausalActivation",
+      "CausalActivation"
+    ],
+    "verified_scope": "Public r0 activation values in float32/64 scalar-column/vector shapes; dtype, row chunk/permutation invariance.",
+    "remaining": "Source parameter distributions, calibration and graph-assembly compositions are outside this finite component packet.",
+    "documentation": [],
+    "evidence": [
+      "https://github.com/Avistian/r0/blob/807c961/docs/research/activation-numerics/activation-cases-01.json"
+    ],
+    "next_owner": "issue28",
+    "implementation_reference": "main4a5083c implementation; proposed PR173 finite arithmetic witness",
+    "source_fidelity": "Named equation at the retained finite inputs and authored parameters, not a sampled source law.",
+    "remaining_kind": "source_assembly_and_qualification",
+    "independent_final_acceptance": "PENDING"
+  }
+}

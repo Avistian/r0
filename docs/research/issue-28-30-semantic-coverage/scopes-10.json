@@ -1,0 +1,273 @@
+{
+  "S692de1aa6fbb": {
+    "public_interfaces": [
+      "GeometryParentRequest",
+      "ParentCompositionPrior",
+      "FrozenParentFunction"
+    ],
+    "verified_scope": "Variable-width vector nodes and joint nonlinear member plus separate linear parent projections are integrated through geometry/native/converted parent composition; reduction includes the joint member.",
+    "remaining": "Conditional operator/lifecycle evidence, not all shapes, distributions, source mixtures, hosted runtime or downstream usefulness. Source-specific qualifications remain in the corresponding paper rows.",
+    "documentation": [
+      "docs/research/0028-parent-composition.md",
+      "docs/research/0028-parent-integration.md"
+    ],
+    "evidence": [
+      "tests/priors/test_parent_composition.py"
+    ],
+    "next_owner": "issue28",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "remaining_kind": "source_assembly_and_qualification",
+    "independent_final_acceptance": "PENDING"
+  },
+  "Sd17d755475a1": {
+    "public_interfaces": [
+      "TypedTopologyRequest",
+      "NetworkSamplingRequest",
+      "GeometryGraphRequest"
+    ],
+    "verified_scope": "Broad accepted graph/network catalog has separate layered/forward/redirection/Cauchy/attachment/motif and network pathways. Catalog availability does not verify every cross-product or unnamed source graph law.",
+    "remaining": "Join finite family-specific qualifications and named source profile assemblies; no broad all-family acceptance follows from interface coverage.",
+    "documentation": [
+      "docs/issue-28-option-progress.md",
+      "docs/issue-28-geometry-topologies.md",
+      "docs/issue-28-structural-networks.md"
+    ],
+    "evidence": [],
+    "next_owner": "issue28",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "remaining_kind": "source_assembly_and_qualification",
+    "independent_final_acceptance": "PENDING"
+  },
+  "Sd28263d6911a": {
+    "public_interfaces": [
+      "NetworkSamplingRequest",
+      "NetworkRecipe",
+      "FrozenNetworkFunction"
+    ],
+    "verified_scope": "Standalone sampled BNN/MLP architectures are distinct from SCMs: dense, individual/block sparse, skip, residual, irregular and gated variants retain weights/biases/masks and explicit laws. Source shape/profile assembly has dedicated later qualified PRs.",
+    "remaining": "Conditional operator/lifecycle evidence, not all shapes, distributions, source mixtures, hosted runtime or downstream usefulness. Source-specific qualifications remain in the corresponding paper rows.",
+    "documentation": [
+      "docs/issue-28-structural-networks.md",
+      "docs/issue-28-p1-network-option-audit.md"
+    ],
+    "evidence": [],
+    "next_owner": "issue28",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "remaining_kind": "source_assembly_and_qualification",
+    "independent_final_acceptance": "PENDING"
+  },
+  "S5e621009e978": {
+    "public_interfaces": [
+      "NetworkAffine",
+      "CausalActivation",
+      "ActivatedCausalNode"
+    ],
+    "verified_scope": "Before/after affine activation placement, per-layer independent/shared choices and scalar/vector outputs have explicit frozen semantics and archived network/causal paths.",
+    "remaining": "Conditional operator/lifecycle evidence, not all shapes, distributions, source mixtures, hosted runtime or downstream usefulness. Source-specific qualifications remain in the corresponding paper rows.",
+    "documentation": [
+      "docs/issue-28-nonlinear-mechanisms.md",
+      "docs/issue-28-structural-networks.md"
+    ],
+    "evidence": [
+      "tests/priors/test_network_activation_scope.py"
+    ],
+    "next_owner": "issue28",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "remaining_kind": "source_assembly_and_qualification",
+    "independent_final_acceptance": "PENDING"
+  },
+  "Sb071d20b0a60": {
+    "public_interfaces": [
+      "GaussianWeights",
+      "ImportanceWeights",
+      "FactorizedWeights",
+      "LaplaceKernelWeights",
+      "TransformedWeights",
+      "NetworkSamplingRequest"
+    ],
+    "verified_scope": "Gaussian, importance-weighted, random-factor, signed Laplace cross-kernel and activation-transformed matrices have retained equations. Explicit scale/fan-in/bias/projection/mask conventions are independent controls; signed kernels are not PSD claims.",
+    "remaining": "Conditional operator/lifecycle evidence, not all shapes, distributions, source mixtures, hosted runtime or downstream usefulness. Source-specific qualifications remain in the corresponding paper rows.",
+    "documentation": [
+      "docs/issue-28-matrix-families.md",
+      "docs/issue-28-i2-matrix-audit.md",
+      "docs/issue-28-structural-networks.md"
+    ],
+    "evidence": [],
+    "next_owner": "issue28",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "remaining_kind": "source_assembly_and_qualification",
+    "independent_final_acceptance": "PENDING"
+  },
+  "S12eceb0d861d": {
+    "public_interfaces": [
+      "JointSamplingContext",
+      "JointMatrixPrior",
+      "JointRootPrior"
+    ],
+    "verified_scope": "Shared named categorical preferences and correlated numeric hyperprior decisions are retained alongside positive-weight-vector laws. Independent versus shared controls remain explicit and source-owned; no general empirical independence proof is implied.",
+    "remaining": "Conditional operator/lifecycle evidence, not all shapes, distributions, source mixtures, hosted runtime or downstream usefulness. Source-specific qualifications remain in the corresponding paper rows.",
+    "documentation": [
+      "docs/issue-28-shared-matrix-preferences.md",
+      "docs/issue-28-importance-weights.md",
+      "docs/research/0028-joint-matrix-plans.md"
+    ],
+    "evidence": [],
+    "next_owner": "issue28",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "remaining_kind": "source_assembly_and_qualification",
+    "independent_final_acceptance": "PENDING"
+  },
+  "Se6f1d94c13f0": {
+    "public_interfaces": [
+      "CausalActivation",
+      "CausalActivation"
+    ],
+    "verified_scope": "Actual primitive registry includes the accepted named equation and parameterized power/log variants. Scalar/vector numerical oracles cover explicit authored parameters; rank/argsort are within-row stable ordinal operations, not population CDFs.",
+    "remaining": "Conditional operator/lifecycle evidence, not all shapes, distributions, source mixtures, hosted runtime or downstream usefulness. Source-specific qualifications remain in the corresponding paper rows.",
+    "documentation": [
+      "docs/issue-28-nonlinear-mechanisms.md",
+      "docs/issue-28-i2-activation-audit.md"
+    ],
+    "evidence": [
+      "tests/priors/test_causal_activations.py",
+      "https://github.com/Avistian/r0/blob/807c961/docs/research/activation-numerics/semantic-claims.json"
+    ],
+    "next_owner": "issue28",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "remaining_kind": "source_assembly_and_qualification",
+    "independent_final_acceptance": "PENDING"
+  },
+  "S1e372a35558c": {
+    "public_interfaces": [
+      "sample_tabicl_fourier_activation",
+      "CausalActivation",
+      "NetworkAffine"
+    ],
+    "verified_scope": "Finite Gaussian-coefficient Fourier/GP-derived activation actually plugs into network affine and causal-node pipeline stages, with independent NumPy and end-to-end archive checks. Paper and pinned-code exponent profiles are distinct; exact-GP activation is not claimed.",
+    "remaining": "Conditional operator/lifecycle evidence, not all shapes, distributions, source mixtures, hosted runtime or downstream usefulness. Source-specific qualifications remain in the corresponding paper rows.",
+    "documentation": [
+      "docs/issue-28-tabicl-fourier.md"
+    ],
+    "evidence": [
+      "tests/priors/test_tabicl_fourier_activation.py"
+    ],
+    "next_owner": "issue28",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "remaining_kind": "source_assembly_and_qualification",
+    "independent_final_acceptance": "PENDING"
+  },
+  "S5aacd549d1d4": {
+    "public_interfaces": [
+      "CausalActivation",
+      "CalibratedActivation",
+      "JointActivationPlan"
+    ],
+    "verified_scope": "Domain/nonfinite rejection and explicit activation input/output shifts/scales are implemented; independent calibration descriptors preserve their population identity and declared conventions.",
+    "remaining": "Conditional operator/lifecycle evidence, not all shapes, distributions, source mixtures, hosted runtime or downstream usefulness. Source-specific qualifications remain in the corresponding paper rows.",
+    "documentation": [
+      "docs/issue-28-nonlinear-mechanisms.md",
+      "docs/issue-28-i2-activation-audit.md"
+    ],
+    "evidence": [
+      "tests/priors/test_activation_numerical_failures.py",
+      "tests/priors/test_calibrated_activations.py"
+    ],
+    "next_owner": "issue28",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "remaining_kind": "source_assembly_and_qualification",
+    "independent_final_acceptance": "PENDING"
+  },
+  "S3b9f3681b6a0": {
+    "public_interfaces": [
+      "ParentCompositionPrior",
+      "FrozenParentFunction",
+      "GeometryParentRequest"
+    ],
+    "verified_scope": "Concatenate-then-transform and per-parent transforms use explicit sum/product/max/logsumexp/mean/weighted/neural reductions. Mitra2 nonlinear joint output and linear projections are all reduction members; Gaussian-logit weights/neural laws are named adaptations.",
+    "remaining": "Conditional operator/lifecycle evidence, not all shapes, distributions, source mixtures, hosted runtime or downstream usefulness. Source-specific qualifications remain in the corresponding paper rows.",
+    "documentation": [
+      "docs/research/0028-parent-composition.md",
+      "docs/research/0028-parent-integration.md"
+    ],
+    "evidence": [
+      "tests/priors/test_parent_composition.py"
+    ],
+    "next_owner": "issue28",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "remaining_kind": "source_assembly_and_qualification",
+    "independent_final_acceptance": "PENDING"
+  },
+  "S71d983e609d3": {
+    "public_interfaces": [
+      "FrozenLinearFunction",
+      "FrozenQuadraticFunction",
+      "FrozenRFFFunction",
+      "FunctionalCausalRecipe"
+    ],
+    "verified_scope": "Literal frozen linear/quadratic/RFF and piecewise tree equations compose as structural functions; standalone linear/quadratic recipes and causal graph inspection/archive preserve their source controls.",
+    "remaining": "Conditional operator/lifecycle evidence, not all shapes, distributions, source mixtures, hosted runtime or downstream usefulness. Source-specific qualifications remain in the corresponding paper rows.",
+    "documentation": [
+      "docs/issue-28-frozen-functions.md",
+      "docs/issue-28-functional-graph-integration.md"
+    ],
+    "evidence": [
+      "tests/priors/test_frozen_functions.py"
+    ],
+    "next_owner": "issue28",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "remaining_kind": "source_assembly_and_qualification",
+    "independent_final_acceptance": "PENDING"
+  },
+  "Sf8008a1fb763": {
+    "public_interfaces": [
+      "GPColumnRecipe",
+      "FrozenRFFFunction",
+      "FunctionalCausalRecipe"
+    ],
+    "verified_scope": "Exact finite RBF GP-column generation and finite Fourier structural approximation are separate supported paths; finite covariance/factor/draw and target-function equations have retained independent witnesses.",
+    "remaining": "Conditional operator/lifecycle evidence, not all shapes, distributions, source mixtures, hosted runtime or downstream usefulness. Source-specific qualifications remain in the corresponding paper rows.",
+    "documentation": [
+      "docs/issue-28-gp-column-populations.md"
+    ],
+    "evidence": [
+      "https://github.com/Avistian/r0/blob/4bef0cfeed54d427ab468ced7b9dac6c92abde90/docs/issue-30-gp-lifecycle-readiness.md"
+    ],
+    "next_owner": "issue28",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "remaining_kind": "source_assembly_and_qualification",
+    "independent_final_acceptance": "PENDING"
+  },
+  "Sd0aa886d0137": {
+    "public_interfaces": [
+      "SmoothRecipe",
+      "CausalActivation",
+      "FrozenRFFFunction"
+    ],
+    "verified_scope": "Sinusoidal standalone functions, finite Fourier functions and per-channel sine activation are executable; frequencies/phases and activation-versus-function roles remain explicit.",
+    "remaining": "Conditional operator/lifecycle evidence, not all shapes, distributions, source mixtures, hosted runtime or downstream usefulness. Source-specific qualifications remain in the corresponding paper rows.",
+    "documentation": [
+      "docs/issue-28-tabicl-fourier.md",
+      "docs/issue-28-frozen-functions.md"
+    ],
+    "evidence": [
+      "tests/priors/test_tabicl_fourier_activation.py"
+    ],
+    "next_owner": "issue28",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "remaining_kind": "source_assembly_and_qualification",
+    "independent_final_acceptance": "PENDING"
+  }
+}

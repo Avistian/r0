@@ -1,0 +1,261 @@
+{
+  "S3141a3508ab1": {
+    "public_interfaces": [
+      "ClassFrequencyRecipe",
+      "TabICLConversionOptions"
+    ],
+    "documentation": [
+      "docs/issue-28-class-frequencies.md",
+      "docs/research/issue-28-tabicl-conversion.md"
+    ],
+    "verified_scope": "Frozen calibration-quantile class conversion and I1 rank/value conversion are available.",
+    "remaining": "OP support-only label discretization needs a dedicated wrapper; independent calibration and complete-batch I1 fitting are not equivalent to support-only calibration.",
+    "evidence": [],
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "next_owner": "issue30",
+    "independent_final_acceptance": "PENDING",
+    "remaining_kind": "source_assembly_and_qualification"
+  },
+  "S77ab9e93db62": {
+    "public_interfaces": [
+      "ColumnEncoding"
+    ],
+    "documentation": [
+      "docs/issue-30-column-encodings.md"
+    ],
+    "verified_scope": "Post-selection fixed-bin category observation is composable.",
+    "remaining": "Bind the source category-count/threshold selection law to the chosen channels; generic encodings alone do not prove source sampling.",
+    "evidence": [],
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "next_owner": "issue30",
+    "independent_final_acceptance": "PENDING",
+    "remaining_kind": "source_assembly_and_qualification"
+  },
+  "Sd93952533485": {
+    "public_interfaces": [
+      "mitra_v2_classification_request"
+    ],
+    "documentation": [
+      "https://github.com/Avistian/r0/pull/154"
+    ],
+    "verified_scope": "Proposed named classification-only seven-role 35:35:6:6:6:6:6 categorical contract exists.",
+    "remaining": "Verify concrete caller source profiles and retained mixed fixture; role validation is not component source-equivalence.",
+    "evidence": [
+      "https://github.com/Avistian/r0/pull/154"
+    ],
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "implementation_reference": "proposed:PR154:d66908da070ef1cc668ac7efbc81af043f4f33ee",
+    "next_owner": "issue30",
+    "independent_final_acceptance": "PENDING",
+    "remaining_kind": "source_assembly_and_qualification"
+  },
+  "S220cbf2fcf42": {
+    "public_interfaces": [],
+    "verified_scope": "Primary §4.1 concerns GLOBAL dataset hyperparameters: sample size/dimensions/task type then evaluation position. Existing internal beta/meta or network-specific law is not generic geometry-law selection.",
+    "remaining": "Explicit normal/uniform/beta dataset geometry sampler in progress; source ranges/tasktype conversion undisclosed.",
+    "documentation": [],
+    "evidence": [
+      "src/r0/modules/priors/lib/parameter_preferences.py"
+    ],
+    "next_owner": "issue29",
+    "implementation_reference": "main4a5083c components; sibling author draft, proposed PR208/212 where explicitly stated",
+    "source_fidelity": "UNKNOWN_UNDISCLOSED_DETAILS",
+    "remaining_kind": "implementation",
+    "independent_final_acceptance": "PENDING"
+  },
+  "S18fd4ffeb57c": {
+    "public_interfaces": [],
+    "verified_scope": "MotifGraphPrior admits chain/fork/collider, recursive expansion and acyclic redirect/path/bypass rewrites. Exact motif/rewrite probability laws are explicit r0 adaptations; docs/issue-28-structural-topologies.md and tests/priors/test_structural_topologies.py retain component contract.",
+    "remaining": "Source-specific assembly, unspecified distributions and independent whole-requirement acceptance remain unverified; inspect the retained component scope.",
+    "documentation": [],
+    "evidence": [
+      "src/r0/modules/priors/lib/structural_graph_prior.py",
+      "src/r0/modules/priors/lib/structural_graph_algorithm.py"
+    ],
+    "next_owner": "issue29",
+    "implementation_reference": "main4a5083c components; sibling author draft, proposed PR208/212 where explicitly stated",
+    "source_fidelity": "UNKNOWN_UNDISCLOSED_DETAILS",
+    "remaining_kind": "source_assembly_and_qualification",
+    "independent_final_acceptance": "PENDING"
+  },
+  "S4e58863f0c78": {
+    "public_interfaces": [],
+    "verified_scope": "FrozenLinearFunction provides explicit linear edge equations; sampled matrix law remains caller/source-profile specific.",
+    "remaining": "Source-specific assembly, unspecified distributions and independent whole-requirement acceptance remain unverified; inspect the retained component scope.",
+    "documentation": [],
+    "evidence": [
+      "src/r0/modules/priors/lib/frozen_function_primitives.py"
+    ],
+    "next_owner": "issue29",
+    "implementation_reference": "main4a5083c components; sibling author draft, proposed PR208/212 where explicitly stated",
+    "source_fidelity": "UNKNOWN_UNDISCLOSED_DETAILS",
+    "remaining_kind": "source_assembly_and_qualification",
+    "independent_final_acceptance": "PENDING"
+  },
+  "Sb6babf35371b": {
+    "public_interfaces": [],
+    "verified_scope": "FrozenRFFFunction exposes kernel/random-feature edge mechanisms. This is a finite supported kernel representation, not proof of an unnamed full source kernel catalog.",
+    "remaining": "Source-specific assembly, unspecified distributions and independent whole-requirement acceptance remain unverified; inspect the retained component scope.",
+    "documentation": [],
+    "evidence": [
+      "src/r0/modules/priors/lib/frozen_function_primitives.py",
+      "src/r0/modules/priors/lib/frozen_function_evaluation.py"
+    ],
+    "next_owner": "issue29",
+    "implementation_reference": "main4a5083c components; sibling author draft, proposed PR208/212 where explicitly stated",
+    "source_fidelity": "UNKNOWN_UNDISCLOSED_DETAILS",
+    "remaining_kind": "source_assembly_and_qualification",
+    "independent_final_acceptance": "PENDING"
+  },
+  "Sbbde84e79b79": {
+    "public_interfaces": [],
+    "verified_scope": "Frozen neural edge composition with explicit piecewise activations and sine realizes piecewise/periodic mappings. This is capability coverage, not an asserted L2 standalone sampling prior.",
+    "remaining": "Source-specific assembly, unspecified distributions and independent whole-requirement acceptance remain unverified; inspect the retained component scope.",
+    "documentation": [],
+    "evidence": [
+      "src/r0/modules/priors/lib/causal_activations.py",
+      "src/r0/modules/priors/lib/structural_network.py",
+      "src/r0/modules/priors/lib/frozen_function_evaluation.py"
+    ],
+    "next_owner": "issue29",
+    "implementation_reference": "main4a5083c components; sibling author draft, proposed PR208/212 where explicitly stated",
+    "source_fidelity": "UNKNOWN_UNDISCLOSED_DETAILS",
+    "remaining_kind": "source_assembly_and_qualification",
+    "independent_final_acceptance": "PENDING"
+  },
+  "S7acfd7072f0a": {
+    "public_interfaces": [],
+    "verified_scope": "FrozenProductFunction and composed parent/neural functions provide explicit multiplicative/composed equations; arbitrary recursive composition and unknown source distribution are not claimed.",
+    "remaining": "Source-specific assembly, unspecified distributions and independent whole-requirement acceptance remain unverified; inspect the retained component scope.",
+    "documentation": [],
+    "evidence": [
+      "src/r0/modules/priors/lib/frozen_function_composites.py",
+      "src/r0/modules/priors/lib/frozen_parent_function.py"
+    ],
+    "next_owner": "issue29",
+    "implementation_reference": "main4a5083c components; sibling author draft, proposed PR208/212 where explicitly stated",
+    "source_fidelity": "UNKNOWN_UNDISCLOSED_DETAILS",
+    "remaining_kind": "source_assembly_and_qualification",
+    "independent_final_acceptance": "PENDING"
+  },
+  "Se7dfbe5a1e25": {
+    "public_interfaces": [],
+    "verified_scope": "PR208 af208b2: explicit subgraph edge-density/depth and independently calibrated redundancy/constant descriptors, Pareto fronts plus weighted scores; retains all candidates and replay. Source descriptor definitions/objectives undisclosed.",
+    "remaining": "Source-specific assembly, unspecified distributions and independent whole-requirement acceptance remain unverified; inspect the retained component scope.",
+    "documentation": [],
+    "evidence": [],
+    "next_owner": "issue29",
+    "implementation_reference": "main4a5083c components; sibling author draft, proposed PR208/212 where explicitly stated",
+    "source_fidelity": "UNKNOWN_UNDISCLOSED_DETAILS",
+    "remaining_kind": "source_assembly_and_qualification",
+    "independent_final_acceptance": "PENDING"
+  },
+  "S9bdc752527c8": {
+    "public_interfaces": [],
+    "verified_scope": "Source does not disclose CNN axis / full root-law catalog / full kernel catalog respectively. Keep unknown rather than invent defaults.",
+    "remaining": "Source-specific assembly, unspecified distributions and independent whole-requirement acceptance remain unverified; inspect the retained component scope.",
+    "documentation": [],
+    "evidence": [],
+    "next_owner": "issue29",
+    "implementation_reference": "main4a5083c components; sibling author draft, proposed PR208/212 where explicitly stated",
+    "source_fidelity": "UNKNOWN_UNDISCLOSED_DETAILS",
+    "remaining_kind": "source_disclosure",
+    "independent_final_acceptance": "PENDING"
+  },
+  "S29b570931663": {
+    "public_interfaces": [],
+    "verified_scope": "Ordered affine/linear-mix, monotone signed-power/tanh, signed-log1p, exponential and composed observation stages exist with replay. Signed-log domain and chosen monotone family are explicit adaptations, not unnamed L2 exact laws.",
+    "remaining": "Source-specific assembly, unspecified distributions and independent whole-requirement acceptance remain unverified; inspect the retained component scope.",
+    "documentation": [],
+    "evidence": [
+      "src/r0/modules/priors/lib/measurement_pipeline.py",
+      "src/r0/modules/priors/lib/measurement_observation.py"
+    ],
+    "next_owner": "issue29",
+    "implementation_reference": "main4a5083c components; sibling author draft, proposed PR208/212 where explicitly stated",
+    "source_fidelity": "UNKNOWN_UNDISCLOSED_DETAILS",
+    "remaining_kind": "source_assembly_and_qualification",
+    "independent_final_acceptance": "PENDING"
+  },
+  "S061f0ee449b0": {
+    "public_interfaces": [],
+    "verified_scope": "Explicit class-frequency recipes draw Dirichlet masses/frozen quantile thresholds with support or population lifecycle; TabICL value/rank adapters supply finite interval alternatives. L2 interval/frequency mixture laws remain undisclosed; PR206 adds support rank mode.",
+    "remaining": "Source-specific assembly, unspecified distributions and independent whole-requirement acceptance remain unverified; inspect the retained component scope.",
+    "documentation": [],
+    "evidence": [
+      "src/r0/modules/priors/lib/class_frequency_task.py",
+      "src/r0/modules/priors/lib/class_frequency.py"
+    ],
+    "next_owner": "issue29",
+    "implementation_reference": "main4a5083c components; sibling author draft, proposed PR208/212 where explicitly stated",
+    "source_fidelity": "UNKNOWN_UNDISCLOSED_DETAILS",
+    "remaining_kind": "source_assembly_and_qualification",
+    "independent_final_acceptance": "PENDING"
+  },
+  "Sc3055651f08a": {
+    "public_interfaces": [
+      "NativeCausalRecipe",
+      "NativeVectorRecipe",
+      "NativeDomainPrior",
+      "ClassFrequencyRecipe"
+    ],
+    "verified_scope": "Existing configurable component; exact source-option semantics and complete assembly need final reconciliation, not inferred from family availability.",
+    "remaining": "Review the exact documented adaptation and option-specific evidence; no whole-paper/checkpoint acceptance.",
+    "documentation": [
+      "docs/issue-28-atomic-delivery.md"
+    ],
+    "evidence": [
+      "https://github.com/Avistian/r0/blob/18705837f3e88a09e99d8e93ae9d986f2f26790c/docs/research/issue-28-semantic-status/options-07.csv"
+    ],
+    "next_owner": "issue28",
+    "implementation_reference": "main:4a5083c plus explicitly named proposed PRs",
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "remaining_kind": "source_assembly_and_qualification",
+    "independent_final_acceptance": "PENDING"
+  },
+  "S79e9ee452c73": {
+    "public_interfaces": [
+      "NativeCausalRecipe",
+      "NativeVectorRecipe",
+      "NativeDomainPrior",
+      "ClassFrequencyRecipe"
+    ],
+    "verified_scope": "Existing configurable component; exact source-option semantics and complete assembly need final reconciliation, not inferred from family availability.",
+    "remaining": "Review the exact documented adaptation and option-specific evidence; no whole-paper/checkpoint acceptance.",
+    "documentation": [
+      "docs/issue-28-atomic-delivery.md",
+      "docs/issue-28-class-frequencies.md"
+    ],
+    "evidence": [
+      "https://github.com/Avistian/r0/blob/18705837f3e88a09e99d8e93ae9d986f2f26790c/docs/research/issue-28-semantic-status/options-07.csv"
+    ],
+    "next_owner": "issue28",
+    "implementation_reference": "main:4a5083c plus explicitly named proposed PRs",
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "remaining_kind": "source_assembly_and_qualification",
+    "independent_final_acceptance": "PENDING"
+  },
+  "Sbe2066ada443": {
+    "public_interfaces": [
+      "NativeCausalRecipe",
+      "NativeVectorRecipe",
+      "NativeDomainPrior",
+      "ClassFrequencyRecipe"
+    ],
+    "verified_scope": "Source does not name a uniquely implementable algorithm; named alternatives do not resolve source fidelity.",
+    "remaining": "Requires source disclosure or explicit accepted disposition; do not invent a private law.",
+    "documentation": [
+      "docs/issue-28-atomic-delivery.md"
+    ],
+    "evidence": [
+      "https://github.com/Avistian/r0/blob/18705837f3e88a09e99d8e93ae9d986f2f26790c/docs/research/issue-28-semantic-status/options-07.csv"
+    ],
+    "next_owner": "issue28",
+    "implementation_reference": "main:4a5083c plus explicitly named proposed PRs",
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "remaining_kind": "source_disclosure",
+    "independent_final_acceptance": "PENDING"
+  }
+}

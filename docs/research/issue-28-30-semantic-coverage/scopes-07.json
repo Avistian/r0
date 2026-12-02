@@ -1,0 +1,287 @@
+{
+  "Sa0abc8a9526e": {
+    "public_interfaces": [
+      "MeasurementStage",
+      "draw_measurements"
+    ],
+    "documentation": [
+      "docs/issue-30-measurements.md"
+    ],
+    "verified_scope": "Independent raw-draw/formula checks verify declared Student-t, Gaussian, shared Gaussian, heteroscedastic and sparse gated-outlier measurement components. Only the law corresponding to the original option is claimed.",
+    "remaining": "The component equations are verified within declared controls; source parameter/gate distributions and complete paper assembly remain unverified.",
+    "evidence": [
+      "tests/priors/test_measurement_pipeline.py",
+      "docs/research/issue-30-paper-status/existing-operator-proof.json"
+    ],
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "next_owner": "issue30",
+    "independent_final_acceptance": "PENDING",
+    "remaining_kind": "source_assembly_and_qualification"
+  },
+  "S4c41ffd1e70a": {
+    "public_interfaces": [
+      "MeasurementStage",
+      "draw_measurements",
+      "ColumnEncoding"
+    ],
+    "documentation": [
+      "docs/issue-30-count-observations.md"
+    ],
+    "verified_scope": "Independent NumPy Poisson/negative-binomial draws from the explicit exponential rate link across three RNG engines, typed count/archive/resume and failure rollback are verified.",
+    "remaining": "Exponential link/dispersion controls are authored choices; source rate/dispersion hyperpriors and full profile remain undisclosed/unverified.",
+    "evidence": [
+      "tests/priors/test_count_measurement.py",
+      "docs/research/issue-30-paper-status/existing-operator-proof.json"
+    ],
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "next_owner": "issue30",
+    "independent_final_acceptance": "PENDING",
+    "remaining_kind": "source_assembly_and_qualification"
+  },
+  "S4ebde721ba07": {
+    "public_interfaces": [
+      "QuantileColumnSpec",
+      "ColumnEncoding"
+    ],
+    "documentation": [
+      "docs/issue-30-quantile-maps.md",
+      "docs/issue-30-column-encodings.md"
+    ],
+    "verified_scope": "Context-fitted uniform/normal/rank-like numerical maps and explicit ordinal encodings exist.",
+    "remaining": "Exact high-cardinality or source empirical-rank discretization law and source fitting scope need binding; interpolation conventions are explicit r0 choices.",
+    "evidence": [],
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "next_owner": "issue30",
+    "independent_final_acceptance": "PENDING",
+    "remaining_kind": "source_assembly_and_qualification"
+  },
+  "Sdf5917bd56e7": {
+    "public_interfaces": [
+      "MissingnessPlan",
+      "draw_missingness"
+    ],
+    "documentation": [
+      "docs/issue-30-missingness.md"
+    ],
+    "verified_scope": "Independent probability/raw-draw oracles verify MAR observed-feature and MNAR self/target/latent laws and structured masks. Zero/full masks and failure RNG custody are retained.",
+    "remaining": "Source mixture weights, sampled severity and observation-indicator policy remain unverified; generative target dependence is not described as learner preprocessing.",
+    "evidence": [
+      "tests/priors/test_missingness.py",
+      "docs/research/issue-30-paper-status/existing-operator-proof.json"
+    ],
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "next_owner": "issue30",
+    "independent_final_acceptance": "PENDING",
+    "remaining_kind": "source_assembly_and_qualification"
+  },
+  "Sc3642d4708ae": {
+    "public_interfaces": [
+      "ImputationSpec",
+      "impute_observation"
+    ],
+    "documentation": [
+      "docs/issue-30-imputation.md"
+    ],
+    "verified_scope": "Existing mean imputation has literal observed-context-only fit/fill oracles, hidden/query-value invariance, typed fill validation, archive replay and original source custody.",
+    "remaining": "Source strategy-mixture/severity laws remain unverified. Empty support fails explicitly for fitted strategies; no query fallback or strategy repair is claimed.",
+    "evidence": [
+      "tests/priors/test_imputation.py",
+      "docs/research/issue-30-paper-status/existing-operator-proof.json"
+    ],
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "next_owner": "issue30",
+    "independent_final_acceptance": "PENDING",
+    "remaining_kind": "source_assembly_and_qualification"
+  },
+  "S64f5bef52d85": {
+    "public_interfaces": [
+      "ImputationSpec",
+      "impute_observation"
+    ],
+    "documentation": [
+      "docs/issue-30-imputation.md"
+    ],
+    "verified_scope": "Existing median imputation has literal observed-context-only fit/fill oracles, hidden/query-value invariance, typed fill validation, archive replay and original source custody.",
+    "remaining": "Source strategy-mixture/severity laws remain unverified. Empty support fails explicitly for fitted strategies; no query fallback or strategy repair is claimed.",
+    "evidence": [
+      "tests/priors/test_imputation.py",
+      "docs/research/issue-30-paper-status/existing-operator-proof.json"
+    ],
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "next_owner": "issue30",
+    "independent_final_acceptance": "PENDING",
+    "remaining_kind": "source_assembly_and_qualification"
+  },
+  "S2ace94127ccb": {
+    "public_interfaces": [
+      "ImputationSpec",
+      "impute_observation"
+    ],
+    "documentation": [
+      "docs/issue-30-imputation.md"
+    ],
+    "verified_scope": "Existing constant imputation has literal observed-context-only fit/fill oracles, hidden/query-value invariance, typed fill validation, archive replay and original source custody.",
+    "remaining": "Source strategy-mixture/severity laws remain unverified. Empty support fails explicitly for fitted strategies; no query fallback or strategy repair is claimed.",
+    "evidence": [
+      "tests/priors/test_imputation.py",
+      "docs/research/issue-30-paper-status/existing-operator-proof.json"
+    ],
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "next_owner": "issue30",
+    "independent_final_acceptance": "PENDING",
+    "remaining_kind": "source_assembly_and_qualification"
+  },
+  "S71e534dd0065": {
+    "public_interfaces": [
+      "ImputationSpec",
+      "impute_observation"
+    ],
+    "documentation": [
+      "docs/issue-30-imputation.md"
+    ],
+    "verified_scope": "Existing sampled-support imputation has literal observed-context-only fit/fill oracles, hidden/query-value invariance, typed fill validation, archive replay and original source custody.",
+    "remaining": "Source strategy-mixture/severity laws remain unverified. Empty support fails explicitly for fitted strategies; no query fallback or strategy repair is claimed.",
+    "evidence": [
+      "tests/priors/test_imputation.py",
+      "docs/research/issue-30-paper-status/existing-operator-proof.json"
+    ],
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "next_owner": "issue30",
+    "independent_final_acceptance": "PENDING",
+    "remaining_kind": "source_assembly_and_qualification"
+  },
+  "S2ee0e5b2b80c": {
+    "public_interfaces": [
+      "ImputationSpec",
+      "impute_observation"
+    ],
+    "documentation": [
+      "docs/issue-30-imputation.md"
+    ],
+    "verified_scope": "Existing Gaussian-around-observed-support-mean imputation has literal observed-context-only fit/fill oracles, hidden/query-value invariance, typed fill validation, archive replay and original source custody.",
+    "remaining": "Source strategy-mixture/severity laws remain unverified. Empty support fails explicitly for fitted strategies; no query fallback or strategy repair is claimed.",
+    "evidence": [
+      "tests/priors/test_imputation.py",
+      "docs/research/issue-30-paper-status/existing-operator-proof.json"
+    ],
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "next_owner": "issue30",
+    "independent_final_acceptance": "PENDING",
+    "remaining_kind": "source_assembly_and_qualification"
+  },
+  "S89824588c01c": {
+    "public_interfaces": [
+      "SupportTargetTransformPlan",
+      "apply_support_target_transform"
+    ],
+    "documentation": [
+      "docs/issue-30-support-targets.md"
+    ],
+    "verified_scope": "Context-label normalization with retained support moments is implemented; literal documented example [1,9,5,-3] maps to [-1,3,1,-3].",
+    "remaining": "Floor/ddof conventions are named r0 settings; source normalization parameters are not inferred.",
+    "evidence": [
+      "tests/priors/test_support_target_transform.py",
+      "configs/generation/support-targets-cpu.json"
+    ],
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "next_owner": "issue30",
+    "independent_final_acceptance": "PENDING",
+    "remaining_kind": "source_assembly_and_qualification"
+  },
+  "S312695b76489": {
+    "public_interfaces": [
+      "TargetTransformPlan",
+      "TargetTransformObservationStage"
+    ],
+    "documentation": [
+      "docs/issue-30-target-transforms.md"
+    ],
+    "verified_scope": "Eight explicit deterministic regression maps are checked against literal formulas, order and row-locality; original values/units, masks, archive restoration and transform-before-noise custody are retained.",
+    "remaining": "Only the matching explicit map is verified: power/log for skew/tail transformations, bounded tanh, and clipping-style censoring. No source transform hyperprior, guaranteed skew correction, population tail law or survival/event process is inferred.",
+    "evidence": [
+      "tests/priors/test_target_transforms.py",
+      "docs/research/issue-30-paper-status/existing-operator-proof.json"
+    ],
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "next_owner": "issue30",
+    "independent_final_acceptance": "PENDING",
+    "remaining_kind": "source_assembly_and_qualification"
+  },
+  "S9d53e550ba0c": {
+    "public_interfaces": [
+      "TargetNoisePlan",
+      "draw_target_noise",
+      "TargetNoiseObservationStage"
+    ],
+    "documentation": [
+      "docs/issue-30-target-noise.md"
+    ],
+    "verified_scope": "Independent Gaussian/Laplace/Student and categorical transition oracles verify the matching option. A one-hot permutation transition already implements label permutation, with exact corresponding probability-column permutation. The documented saved-task NumPy replay covers source buffers and raw RNG.",
+    "remaining": "Paper noise/severity/permutation distributions and full assembly remain unverified. Realized transition probabilities are conditional on retained source semantics, not an invented model-based quality signal.",
+    "evidence": [
+      "tests/priors/test_target_noise.py",
+      "docs/research/issue-30-paper-status/existing-operator-proof.json"
+    ],
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "next_owner": "issue30",
+    "independent_final_acceptance": "PENDING",
+    "remaining_kind": "source_assembly_and_qualification"
+  },
+  "S64f61d64d4ba": {
+    "public_interfaces": [
+      "TargetMixtureNoisePlan",
+      "TargetNoiseComponent",
+      "draw_target_noise"
+    ],
+    "documentation": [
+      "docs/issue-30-target-mixtures.md"
+    ],
+    "verified_scope": "Literal independent mixture cutpoints and Gaussian/Laplace/Student/point innovations across three engines, zero weights, archive replay and failure custody are verified.",
+    "remaining": "Source component weights/families and hyperprior are not disclosed by the source option; the API exposes an explicit authored additive mixture.",
+    "evidence": [
+      "tests/priors/test_target_mixture_noise.py",
+      "docs/research/issue-30-paper-status/existing-operator-proof.json"
+    ],
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "next_owner": "issue30",
+    "independent_final_acceptance": "PENDING",
+    "remaining_kind": "source_assembly_and_qualification"
+  },
+  "Se45f3828b15d": {
+    "public_interfaces": [
+      "ClassFrequencyRecipe",
+      "ClassFrequencyPrior",
+      "fit_class_frequencies",
+      "validate_class_frequency_task"
+    ],
+    "documentation": [
+      "docs/issue-28-class-frequencies.md",
+      "docs/issue-30-frequency-campaign.md"
+    ],
+    "verified_scope": "Existing ClassFrequencyRecipe(population='support') fits only original context labels, retains original targets/fit rows and uses frozen linear empirical quantiles for queries. Independent Gamma/quantile arithmetic and saved 256-task support/population campaign are documented. This corrects the earlier erroneous independent-calibration-only description.",
+    "remaining": "O’Prior concentrations/threshold law and whole source profile remain undisclosed; the existing Dirichlet-mass quantile adapter is an explicit adaptation, not exact O’Prior reproduction.",
+    "evidence": [
+      "tests/generation/test_class_frequency_datasets.py",
+      "tests/priors/test_class_frequency.py",
+      "docs/issue-30-frequency-campaign.md"
+    ],
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "next_owner": "issue30",
+    "independent_final_acceptance": "PENDING",
+    "remaining_kind": "source_assembly_and_qualification"
+  }
+}

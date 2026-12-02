@@ -1,0 +1,37 @@
+id,option,source,disposition,notes,status,scope_group
+OP.function.12,Ordered hybrid mechanism DAG,OP 2.1,REQUIRED_28,,implemented_verified,S91981804b592
+OP.function.13,Mean aggregation,OP 2.1,REQUIRED_28,,implemented_verified,S91981804b592
+OP.function.14,Softmax-weighted aggregation,OP 2.1,REQUIRED_28,,implemented_verified,S91981804b592
+OP.function.15,MLP aggregation,OP 2.1,REQUIRED_28,,implemented_verified,S91981804b592
+OP.function.16,Product aggregation,OP 2.1,REQUIRED_28,,implemented_verified,S91981804b592
+OP.function.17,Maximum aggregation,OP 2.1,REQUIRED_28,,implemented_verified,S91981804b592
+OP.selection.01,K-means variable selection,OP 2.1,INTERFACE_30,,implemented_verified,Sbe3ba2adc25b
+OP.selection.02,Farthest-point variable selection,OP 2.1,INTERFACE_30,,implemented_verified,Sbe3ba2adc25b
+OP.selection.03,KNN-entropy variable ranking,OP 2.1,INTERFACE_30,,implemented_verified,S9e6d78874d91
+OP.selection.04,Leiden community variable selection,OP 2.1,INTERFACE_30,,implemented_verified,S3dd5427c09f1
+OP.selection.05,Louvain community variable selection,OP 2.1,INTERFACE_30,,implemented_verified,S5fe7266bc6b7
+OP.observation.01,Support-only standardization,OP 2.2/2.3/2.4,INTERFACE_30,,implemented_verified,Se780c4590d48
+OP.observation.02,Support-derived clipping,OP 2.2/2.3/2.4,INTERFACE_30,,implemented_verified,Se780c4590d48
+OP.observation.03,Power transformation,OP 2.2/2.3/2.4,INTERFACE_30,,implemented_verified,Sc13784946a7b
+OP.observation.04,Skew correction,OP 2.2/2.3/2.4,INTERFACE_30,,implemented_unverified,S24e11bf6de50
+OP.observation.05,Log-type shift,OP 2.2/2.3/2.4,INTERFACE_30,,implemented_verified,Sc13784946a7b
+OP.observation.06,Rank Gaussianization,OP 2.2/2.3/2.4,INTERFACE_30,,implemented_verified,Sf0a0a6cf5b8f
+OP.observation.07,Polynomial feature augmentation,OP 2.2/2.3/2.4,INTERFACE_30,,implemented_verified,S4e2b40af943f
+OP.observation.08,Low-rank feature projection,OP 2.2/2.3/2.4,INTERFACE_30,,implemented_verified,S1265b380f374
+OP.observation.09,Noisy duplicate features,OP 2.2/2.3/2.4,INTERFACE_30,,implemented_verified,S1265b380f374
+OP.observation.10,Random linear features,OP 2.2/2.3/2.4,INTERFACE_30,,implemented_verified,S1265b380f374
+OP.observation.11,Student-t tails,OP 2.2/2.3/2.4,INTERFACE_30,,implemented_verified,Sa0abc8a9526e
+OP.observation.12,Pareto-like tails,OP 2.2/2.3/2.4,INTERFACE_30,,implemented_verified,Sa870d6f90930
+OP.observation.13,Beta bounded values,OP 2.2/2.3/2.4,INTERFACE_30,,implemented_verified,Sa870d6f90930
+OP.observation.14,Sigmoid bounded values,OP 2.2/2.3/2.4,INTERFACE_30,,implemented_verified,Sa870d6f90930
+OP.observation.15,Poisson counts,OP 2.2/2.3/2.4,INTERFACE_30,,implemented_verified,S4c41ffd1e70a
+OP.observation.16,Negative-binomial counts,OP 2.2/2.3/2.4,INTERFACE_30,,implemented_verified,S4c41ffd1e70a
+OP.observation.17,Uniform ordinal bins,OP 2.2/2.3/2.4,INTERFACE_30,,implemented_unverified,S4ebde721ba07
+OP.observation.18,Quantile ordinal bins,OP 2.2/2.3/2.4,INTERFACE_30,,implemented_unverified,S4ebde721ba07
+OP.observation.19,Kumaraswamy morphing,OP 2.2/2.3/2.4,INTERFACE_30,,implemented_verified,Sa870d6f90930
+OP.observation.20,Heteroscedastic observation noise,OP 2.2/2.3/2.4,INTERFACE_30,,implemented_verified,Sa0abc8a9526e
+OP.observation.21,Sparse gross outliers,OP 2.2/2.3/2.4,INTERFACE_30,,implemented_verified,Sa0abc8a9526e
+OP.observation.22,MCAR missingness,OP 2.2/2.3/2.4,INTERFACE_30,,implemented_verified,S3ebb25c5a989
+OP.observation.23,MAR missingness,OP 2.2/2.3/2.4,INTERFACE_30,,implemented_verified,Sdf5917bd56e7
+OP.observation.24,MNAR missingness,OP 2.2/2.3/2.4,INTERFACE_30,,implemented_verified,Sdf5917bd56e7
+OP.observation.25,Mean imputation,OP 2.2/2.3/2.4,INTERFACE_30,,implemented_verified,Sc3642d4708ae
