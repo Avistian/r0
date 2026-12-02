@@ -80,7 +80,14 @@ class NetworkSamplingRequest:
             or self.skip_probability > 1
             or self.dropout_profile not in ("fixed", "p1-beta")
             or self.mask_profile
-            not in ("generic", "p1-individual", "p1-block", "tabicl-individual", "tabicl-block")
+            not in (
+                "generic",
+                "p1-individual",
+                "p1-block",
+                "tabicl-individual",
+                "tabicl-block",
+                "pfn-original-individual",
+            )
             or self.scale_exponent
             not in ((0.0, 0.5) if self.mask_profile.startswith("tabicl-") else (0.5, 1.0))
             or any(type(v) is not int or v < 1 for v in (self.block_limit, self.experts))
@@ -107,6 +114,15 @@ class NetworkSamplingRequest:
             raise ValueError(
                 "Source mask profiles require their matching sparse family, Gaussian weights "
                 "and no generic fan-in scaling"
+            )
+        if self.mask_profile == "pfn-original-individual" and (
+            self.bias_scale != 0
+            or self.scale_exponent != 1
+            or self.dropout_profile != "fixed"
+            or self.dropout >= 1
+        ):
+            raise ValueError(
+                "Original PFN requires unused bias scale, exponent 1 and fixed dropout < 1"
             )
         if self.dropout_profile == "p1-beta" and any(
             f != "individual-sparse" for f in self.families
@@ -175,4 +191,7 @@ def network_construction_cost(request: NetworkSamplingRequest) -> tuple[int, int
         )
         numbers += incoming * out + (i + 1) * out
     draws = 32 + len(request.widths) * (16 * request.experts + 8 * len(widths))
+    if request.mask_profile == "pfn-original-individual":
+        numbers += sum(request.widths)
+        draws += len(request.widths)
     return numbers, draws
