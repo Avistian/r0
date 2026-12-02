@@ -47,7 +47,7 @@ denominator or invalid task marked accepted makes this gate `FAIL`. A legitimate
 declared resource/source refusal is retained and assessed against the frozen
 acceptance-rate/cost budget; it is not automatically a numerical defect.
 
-## Gate 2: learnable difficulty on fresh tasks
+## Gate 2: learnable difficulty on fresh tasks (revised control-relative screen)
 
 Start with 12 independently seeded tasks per enabled family × task-type cell.
 Freeze dimensions/noise/settings within that cell in advance; report each regime
@@ -84,8 +84,12 @@ Classify each cell as follows, without filtering individual tasks:
 - **Learnable signal observed:** a learner's paired improvement over constant has
   a lower interval bound above 0.02. Retain the learner and actual gap.
 - **Nontrivial evidence observed:** learnability is observed and either the context
-  gain or stronger-versus-linear gap also clears 0.02. This is probe-relative
-  evidence, not intrinsic problem complexity.
+  gain or stronger-versus-linear gap exceeds the corresponding easy-control
+  quantity by more than 0.02 at its lower interval bound. Bootstrap candidate
+  tasks and independent easy-control tasks separately within each replicate.
+  Absolute gains alone are insufficient: easy tasks can benefit from more context
+  and one baseline can outperform another even on a simple decision rule.
+  This is probe-relative evidence, not intrinsic problem complexity.
 - **Easy under these probes:** already-small-context performance approaches the
   larger-context performance and the independent easy-control distribution. For
   the predeclared linear learner, require the entire context-gain interval inside
@@ -193,3 +197,30 @@ reveal defects, but alone establish neither learnability nor useful difficulty.
 
 For runnable diverse sampling, saved data and online consumption examples, see
 [the practical guide](diverse-datasets-training.md) (delivery PR #214).
+
+## Retained first control experiment and fixed follow-up
+
+The first analytic-control run used 12 tasks per control/type cell (108 total)
+and the predeclared 0.02 margin. Easy and nonlinear controls behaved as expected,
+but binary pure-noise improvements were too uncertain to exclude a 0.02 gain:
+linear 95% interval [-0.0035, 0.0382], forest [-0.0048, 0.0447]. The overall screen
+was `INVALID`; these intervals do not establish signal in the noise fixture.
+
+The run also exposed a design weakness: absolute context gains or forest/linear
+gaps can appear for easy controls. The revised nontriviality criterion above
+requires excess over independent easy controls. This is a declared protocol change,
+not a retrospective PASS under the first protocol.
+
+A single fixed follow-up used 100 fresh tasks in **every** control/type cell
+(900 total), starting seed namespace 2,910,000, with unchanged analytic equations,
+learners, context sizes, bootstrap method and margin. It is not a loop that keeps
+sampling until a favorable result appears. Preserve the first result and report
+the follow-up outcome whether PASS or INVALID. Candidate screening must use the
+revised frozen protocol and remains separate from this control validation.
+
+The fixed follow-up completed: all nine control/type cells passed their declared
+control checks. Both experiments and per-task receipts are retained in
+[PR #228](https://github.com/Avistian/r0/pull/228). This validates the selected
+probes against these analytic controls; it does not certify every generator or
+establish downstream training benefit. The first INVALID result remains part
+of the evidence.
