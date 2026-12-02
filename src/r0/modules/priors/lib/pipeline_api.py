@@ -69,9 +69,13 @@ from r0.modules.priors.lib.categorical_converter_plans import (
 )
 from r0.modules.priors.lib.class_frequency import ClassFrequencyFit as ClassFrequencyFit
 from r0.modules.priors.lib.class_frequency import ClassFrequencyPrior as ClassFrequencyPrior
+from r0.modules.priors.lib.class_frequency import SupportRankClassPrior as SupportRankClassPrior
 from r0.modules.priors.lib.class_frequency import apply_class_frequencies as apply_class_frequencies
 from r0.modules.priors.lib.class_frequency import (
     class_frequency_fit_from_dict as class_frequency_fit_from_dict,
+)
+from r0.modules.priors.lib.class_frequency import (
+    class_frequency_prior_from_dict as class_frequency_prior_from_dict,
 )
 from r0.modules.priors.lib.class_frequency import fit_class_frequencies as fit_class_frequencies
 from r0.modules.priors.lib.class_frequency_diagnostics import (
@@ -185,6 +189,8 @@ __all__ = [
     "class_frequency_diagnostics",
     "validate_class_frequency_task",
     "ClassFrequencyPrior",
+    "SupportRankClassPrior",
+    "class_frequency_prior_from_dict",
     "ClassFrequencyFit",
     "fit_class_frequencies",
     "class_frequency_fit_from_dict",
