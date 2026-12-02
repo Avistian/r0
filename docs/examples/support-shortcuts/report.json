@@ -1,0 +1,109 @@
+{
+  "scope": "OP.observation.47 synthetic law eq9/10; classification uses explicit source class codes",
+  "classification": [
+    {
+      "task_type": "binary",
+      "class_vocabulary": [
+        "class-0",
+        "class-1"
+      ],
+      "source_probabilities_custody": "PASS",
+      "labels_unchanged": "PASS",
+      "saved_online": "PASS"
+    },
+    {
+      "task_type": "multiclass",
+      "class_vocabulary": [
+        "class-0",
+        "class-1",
+        "class-2"
+      ],
+      "source_probabilities_custody": "PASS",
+      "labels_unchanged": "PASS",
+      "saved_online": "PASS"
+    }
+  ],
+  "source_law": "UNDISCLOSED",
+  "literal_expected": [
+    -2.0,
+    2.0,
+    -3.0,
+    -5.0
+  ],
+  "literal_actual": [
+    -2.0,
+    2.0,
+    -3.0,
+    -5.0
+  ],
+  "receipt": {
+    "plan": {
+      "columns": [
+        1
+      ],
+      "strength": 2.0,
+      "query_multiplier": -0.5,
+      "noise_scale": 0.0,
+      "scale_floor": 1e-08,
+      "version": "r0-support-shortcut-v1"
+    },
+    "calibration": {
+      "mean": 2.0,
+      "population_std": 1.0,
+      "effective_scale": 1.0,
+      "indices": [
+        0,
+        1
+      ],
+      "sha256": "df05c72cdcfe99ccd882da2c3bc3baa09f168f62109ccac2298e4a99a086828f"
+    },
+    "binding": "2738c7b9eb2aa5049695b1a2497484b4d2e9d44296b36573c45a4f10307f35fb",
+    "driver": "original-source-targets",
+    "class_convention": null,
+    "raw_noise": [
+      [
+        0.0
+      ],
+      [
+        0.0
+      ],
+      [
+        0.0
+      ],
+      [
+        0.0
+      ]
+    ],
+    "initial": {
+      "engine": "PCG64",
+      "payload": "{\"bit_generator\":\"PCG64\",\"state\":{\"state\":208745520555909116978795849195383758904,\"inc\":261136684632268670825940853076396136793},\"has_uint32\":0,\"uinteger\":0}",
+      "digest": "04b6ae893e623da739f684028dbcb4840848c8e1dc2f81a49c49590e5d126fc3",
+      "numpy_version": "2.5.5",
+      "version": "numpy-generator-json-v1"
+    },
+    "final": {
+      "engine": "PCG64",
+      "payload": "{\"bit_generator\":\"PCG64\",\"state\":{\"state\":208745520555909116978795849195383758904,\"inc\":261136684632268670825940853076396136793},\"has_uint32\":0,\"uinteger\":0}",
+      "digest": "04b6ae893e623da739f684028dbcb4840848c8e1dc2f81a49c49590e5d126fc3",
+      "numpy_version": "2.5.5",
+      "version": "numpy-generator-json-v1"
+    }
+  },
+  "delivery": [
+    {
+      "task_id": 7,
+      "archive_sha256": "b4fe4e39f0a8545423d96e5e4fc43a1c89b67b73c4218b136ade69dfdb86e77a",
+      "saved_online_identity": "PASS",
+      "source_restore": "PASS"
+    },
+    {
+      "task_id": 8,
+      "archive_sha256": "db98faf88516ae02e61a76939ae6cc12d5eebea8d0ab76fa9b4ef80b388b76b6",
+      "saved_online_identity": "PASS",
+      "source_restore": "PASS"
+    }
+  ],
+  "resume": "PASS",
+  "trained": 0,
+  "difficulty": "NOT_MEASURED"
+}
