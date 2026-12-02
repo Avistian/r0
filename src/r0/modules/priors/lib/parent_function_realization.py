@@ -2,6 +2,7 @@
 
 from collections.abc import Callable
 from dataclasses import dataclass
+from typing import Any
 
 import numpy as np
 import torch
@@ -86,11 +87,12 @@ def materialize_parent_function(
     capture: RawDrawLedger,
     population: Callable[[str], NDArray[np.float64]],
     limits: CausalLimits,
+    frozen_function: Any = None,
 ) -> ParentFunctionRealization:
     def fit(
         part: JointFunctionPlan, values: NDArray[np.float64] | None, identity: str
     ) -> RootFunctionRealization:
-        return materialize_joint_function(
+        return (frozen_function or materialize_joint_function)(
             part,
             decisions,
             rng=streams["raw"],

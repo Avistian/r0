@@ -69,3 +69,13 @@ class SampledConvertedGraph:
             request=replace(self.request, context_rows=task.context_rows, split=task.split),
             recipe=replace(self.recipe, task=task),
         )
+
+
+@dataclass(frozen=True, slots=True)
+class MaterializedConvertedGraph(SampledConvertedGraph):
+    """Typed construction whose named scope belongs to its outer I2 envelope."""
+
+    version: str = "materialized-converted-graph-v1"
+
+    def validate_replay(self) -> None:
+        raise ValueError("materialized converted graph requires enclosing source custody")

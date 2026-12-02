@@ -70,6 +70,30 @@ def plan_converted_graph(
     observations = materialize_joint_observations(
         observation_plan, context.freeze(), rng=raw_rng, raw_limits=request.raw_limits
     )
+    return plan_converted_tail(request, context, topology, observations, categories)
+
+
+def plan_converted_tail(
+    request: ConvertedGraphRequest,
+    context: JointSamplingContext,
+    topology: GeometryTopology,
+    observations: JointObservationRealization,
+    categories: tuple[CategoricalConverterPlan | None, ...] | None = None,
+) -> ConvertedGraphPlan:
+    """Continue supplied topology/observations without a second proposal scope."""
+    if categories is None:
+        categories = tuple(
+            sample_categorical_converter(
+                context,
+                f"category:{i}",
+                vocabulary=vocabulary,
+                calibration_rows=request.calibration_rows,
+                prior=request.converter_prior,
+            )
+            if vocabulary
+            else None
+            for i, vocabulary in enumerate((*request.vocabularies, request.target_vocabulary))
+        )
     converter_widths = tuple(c.width if c is not None else 1 for c in categories)
     layout = allocate_observation_channels(
         observations,
