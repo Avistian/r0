@@ -206,6 +206,7 @@ from r0.modules.generation.lib.synthetic_probes import (
 from r0.modules.generation.lib.synthetic_probes import (
     probe_context as probe_context,
 )
+from r0.modules.generation.lib.task_agreement import task_agreement_report as task_agreement_report
 from r0.modules.generation.lib.task_construction import (
     per_task_construction as per_task_construction,
 )
