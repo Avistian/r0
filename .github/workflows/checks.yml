@@ -13,11 +13,9 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  checks:
+  quality:
     runs-on: ubuntu-latest
-    # The 120-minute hosted run reached 95% before cancellation; a recent local
-    # full check took 108 minutes. Retain all tests and allow time for walkthroughs.
-    timeout-minutes: 180
+    timeout-minutes: 20
     env:
       OMP_NUM_THREADS: "1"
       OPENBLAS_NUM_THREADS: "1"
@@ -29,7 +27,7 @@ jobs:
           fetch-depth: 0
       - uses: astral-sh/setup-uv@v6
       - run: UV_PROJECT_ENVIRONMENT=.venv uv sync --frozen
-      - run: make check
+      - run: make check-static
       - name: Oracle reference walkthrough
         run: python3 scripts/run_check.py python scripts/oracle_walkthrough.py --out "${{ runner.temp }}/oracle-reference-evidence"
       - name: Retain oracle reference evidence
@@ -99,3 +97,62 @@ jobs:
             ${{ runner.temp }}/qualification-preflight/
           if-no-files-found: ignore
           retention-days: 14
+
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5]
+    env:
+      OMP_NUM_THREADS: "1"
+      OPENBLAS_NUM_THREADS: "1"
+      MKL_NUM_THREADS: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: astral-sh/setup-uv@v6
+      - run: UV_PROJECT_ENVIRONMENT=.venv uv sync --frozen
+      - name: Run complete suite partition
+        run: >-
+          python3 scripts/run_check.py python scripts/test_shards.py
+          --count 6 --index ${{ matrix.shard }}
+          --out "${{ runner.temp }}/test-shards"
+      - name: Retain test timings and execution receipts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-shard-${{ matrix.shard }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/test-shards/
+          if-no-files-found: error
+          retention-days: 14
+
+  checks:
+    # Preserve the existing required-check name and fail closed on missing jobs.
+    if: always()
+    needs: [quality, tests]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Require every verification job
+        env:
+          QUALITY_RESULT: ${{ needs.quality.result }}
+          TEST_RESULT: ${{ needs.tests.result }}
+        run: test "$QUALITY_RESULT" = success && test "$TEST_RESULT" = success
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v6
+      - run: UV_PROJECT_ENVIRONMENT=.venv uv sync --frozen
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: test-shard-*-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/test-shards/
+          merge-multiple: true
+      - name: Verify complete exactly-once test execution
+        run: >-
+          python3 scripts/run_check.py python scripts/test_shards.py
+          --verify --count 6 --out "${{ runner.temp }}/test-shards"

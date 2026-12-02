@@ -1,4 +1,4 @@
-.PHONY: setup format format-check lint typecheck boundaries modules tokens test check preflight tracked-files hooks artifact-sizes \
+.PHONY: setup format format-check lint typecheck boundaries modules tokens test check check-static preflight tracked-files hooks artifact-sizes \
         smoke eval-smoke ratchet data train eval mutation
 
 setup:        ; UV_PROJECT_ENVIRONMENT=.venv uv sync && $(MAKE) hooks
@@ -16,7 +16,8 @@ test:         ; $(VERIFY) pytest
 preflight:    ; $(VERIFY) python scripts/check_checkout.py && $(VERIFY) python scripts/check_hooks.py
 tracked-files: ; $(VERIFY) python scripts/check_tracked_files.py
 artifact-sizes: ; $(VERIFY) python scripts/check_artifact_sizes.py
-check:        preflight tracked-files artifact-sizes format-check lint typecheck boundaries modules tokens test   # T13 appends: ratchet
+check-static: preflight tracked-files artifact-sizes format-check lint typecheck boundaries modules tokens
+check:        check-static test   # T13 appends: ratchet
 
 # ML targets. They start working with the ticket in brackets.
 smoke:        ; $(VERIFY) r0 train --config configs/ci/smoke.toml --out /tmp/r0-smoke              # [T7]
