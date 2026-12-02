@@ -15,6 +15,7 @@ from .observation_sequence import (
     ObservationStage,
     QuantileObservationStage,
     QueryShiftObservationStage,
+    SampledBinsObservationStage,
     SubgroupObservationStage,
     SupportShortcutObservationStage,
     TargetNoiseObservationStage,
@@ -28,10 +29,13 @@ from .observation_sequence_output import observe_sequence, validate_observation_
 from .realism_profile_realization import realize_realism_profile, validate_realism_realization
 from .realism_profiles import RealismLayout, RealismProfile, RealismProfiles
 from .realism_schedule import RealismSchedule, realize_realism_schedule, validate_realism_schedule
+from .sampled_bins import SampledBinsPlan
 from .subgroup_observation import SubgroupObservationPlan, apply_subgroup_observation
 from .support_shortcuts import SupportShortcutPlan, apply_support_shortcuts
 
 __all__ = [
+    "SampledBinsPlan",
+    "SampledBinsObservationStage",
     "RealismSchedule",
     "realize_realism_schedule",
     "validate_realism_schedule",

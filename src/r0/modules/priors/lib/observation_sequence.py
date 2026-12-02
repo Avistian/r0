@@ -14,6 +14,7 @@ from r0.modules.priors.lib.missingness import MissingnessPlan
 from r0.modules.priors.lib.observation_encoding import ColumnEncoding
 from r0.modules.priors.lib.quantile_observation import QuantileColumnSpec
 from r0.modules.priors.lib.query_shift import QueryShiftSpec
+from r0.modules.priors.lib.sampled_bins import SampledBinsPlan
 from r0.modules.priors.lib.subgroup_observation import SubgroupObservationPlan
 from r0.modules.priors.lib.support_moments import SupportMomentSpec
 from r0.modules.priors.lib.support_quantile_target import SupportQuantileTargetPlan
@@ -41,6 +42,11 @@ class _Stage:
     @property
     def kind(self) -> str:
         return _STAGES[type(self)][0]
+
+
+@dataclass(frozen=True, slots=True)
+class SampledBinsObservationStage(_Stage):
+    plan: SampledBinsPlan
 
 
 @dataclass(frozen=True, slots=True)
@@ -114,7 +120,8 @@ class ImputationObservationStage(_Stage):
 
 
 type ObservationStage = (
-    FeatureRotationObservationStage
+    SampledBinsObservationStage
+    | FeatureRotationObservationStage
     | MomentObservationStage
     | QuantileObservationStage
     | MeasurementObservationStage
@@ -131,6 +138,7 @@ type ObservationStage = (
 )
 
 _STAGES: dict[type[_Stage], tuple[str, str, tuple[type[Any], ...]]] = {
+    SampledBinsObservationStage: ("sampled-bins", "plan", (SampledBinsPlan,)),
     FeatureRotationObservationStage: ("feature-rotation", "plan", (FeatureRotationPlan,)),
     MomentObservationStage: ("moments", "specs", (SupportMomentSpec,)),
     QuantileObservationStage: ("quantiles", "specs", (QuantileColumnSpec,)),

@@ -27,6 +27,7 @@ from r0.modules.priors.lib.observation_sequence import (
     ObservationSequence,
     QuantileObservationStage,
     QueryShiftObservationStage,
+    SampledBinsObservationStage,
     SubgroupObservationStage,
     SupportShortcutObservationStage,
     TargetNoiseObservationStage,
@@ -35,6 +36,7 @@ from r0.modules.priors.lib.observation_sequence import (
 from r0.modules.priors.lib.quantile_observation import quantile_observation
 from r0.modules.priors.lib.query_shift import apply_query_shifts
 from r0.modules.priors.lib.representatives import encode
+from r0.modules.priors.lib.sampled_bins import apply_sampled_bins
 from r0.modules.priors.lib.subgroup_observation import apply_subgroup_observation
 from r0.modules.priors.lib.support_moments import apply_support_moments
 from r0.modules.priors.lib.support_shortcuts import apply_support_shortcuts
@@ -222,6 +224,19 @@ def evaluate_observation_sequence(
                     limits=limits,
                 )
                 recomputed_target = recomputed_target or fit["active"]
+            elif isinstance(stage, SampledBinsObservationStage):
+                state.inputs, state.schema, fit = apply_sampled_bins(
+                    stage.plan,
+                    state.inputs,
+                    source.context_indices,
+                    state.schema,
+                    rng=rng,
+                    limits=limits,
+                )
+                # Lossy feature buckets do not preserve the source posterior conditional
+                # on the newly observed features; source values remain in private truth.
+                if source.task_type != "regression":
+                    state.probabilities = None
             elif isinstance(stage, MomentObservationStage):
                 state.inputs, fit = apply_support_moments(
                     stage.specs, state.inputs, source.context_indices, state.schema, limits=limits

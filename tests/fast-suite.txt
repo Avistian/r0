@@ -278,3 +278,4 @@ tests/priors/test_environment_assembly.py
 tests/priors/test_feature_rotation.py
 tests/priors/test_distribution_edge_noise.py
 tests/priors/test_environment_mixture.py
+tests/priors/test_sampled_feature_bins.py

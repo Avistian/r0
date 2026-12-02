@@ -1,0 +1,326 @@
+{
+  "inventory_ids": [
+    "P2.boundary.02"
+  ],
+  "tasks": [
+    {
+      "task_type": "regression",
+      "fit_scope": "context",
+      "task_id": 0,
+      "cardinalities": [
+        2,
+        2
+      ],
+      "scalar_membership": "PASS",
+      "sampled_value_provenance": "PASS",
+      "saved_online": "PASS",
+      "unchanged_targets_and_unselected_column": "PASS"
+    },
+    {
+      "task_type": "regression",
+      "fit_scope": "context",
+      "task_id": 1,
+      "cardinalities": [
+        3,
+        2
+      ],
+      "scalar_membership": "PASS",
+      "sampled_value_provenance": "PASS",
+      "saved_online": "PASS",
+      "unchanged_targets_and_unselected_column": "PASS"
+    },
+    {
+      "task_type": "regression",
+      "fit_scope": "context",
+      "task_id": 2,
+      "cardinalities": [
+        3,
+        3
+      ],
+      "scalar_membership": "PASS",
+      "sampled_value_provenance": "PASS",
+      "saved_online": "PASS",
+      "unchanged_targets_and_unselected_column": "PASS"
+    },
+    {
+      "task_type": "regression",
+      "fit_scope": "context",
+      "task_id": 3,
+      "cardinalities": [
+        2,
+        2
+      ],
+      "scalar_membership": "PASS",
+      "sampled_value_provenance": "PASS",
+      "saved_online": "PASS",
+      "unchanged_targets_and_unselected_column": "PASS"
+    },
+    {
+      "task_type": "regression",
+      "fit_scope": "population",
+      "task_id": 0,
+      "cardinalities": [
+        2,
+        2
+      ],
+      "scalar_membership": "PASS",
+      "sampled_value_provenance": "PASS",
+      "saved_online": "PASS",
+      "unchanged_targets_and_unselected_column": "PASS"
+    },
+    {
+      "task_type": "regression",
+      "fit_scope": "population",
+      "task_id": 1,
+      "cardinalities": [
+        3,
+        2
+      ],
+      "scalar_membership": "PASS",
+      "sampled_value_provenance": "PASS",
+      "saved_online": "PASS",
+      "unchanged_targets_and_unselected_column": "PASS"
+    },
+    {
+      "task_type": "regression",
+      "fit_scope": "population",
+      "task_id": 2,
+      "cardinalities": [
+        3,
+        3
+      ],
+      "scalar_membership": "PASS",
+      "sampled_value_provenance": "PASS",
+      "saved_online": "PASS",
+      "unchanged_targets_and_unselected_column": "PASS"
+    },
+    {
+      "task_type": "regression",
+      "fit_scope": "population",
+      "task_id": 3,
+      "cardinalities": [
+        2,
+        2
+      ],
+      "scalar_membership": "PASS",
+      "sampled_value_provenance": "PASS",
+      "saved_online": "PASS",
+      "unchanged_targets_and_unselected_column": "PASS"
+    },
+    {
+      "task_type": "binary",
+      "fit_scope": "context",
+      "task_id": 0,
+      "cardinalities": [
+        2,
+        2
+      ],
+      "scalar_membership": "PASS",
+      "sampled_value_provenance": "PASS",
+      "saved_online": "PASS",
+      "unchanged_targets_and_unselected_column": "PASS"
+    },
+    {
+      "task_type": "binary",
+      "fit_scope": "context",
+      "task_id": 1,
+      "cardinalities": [
+        3,
+        2
+      ],
+      "scalar_membership": "PASS",
+      "sampled_value_provenance": "PASS",
+      "saved_online": "PASS",
+      "unchanged_targets_and_unselected_column": "PASS"
+    },
+    {
+      "task_type": "binary",
+      "fit_scope": "context",
+      "task_id": 2,
+      "cardinalities": [
+        3,
+        3
+      ],
+      "scalar_membership": "PASS",
+      "sampled_value_provenance": "PASS",
+      "saved_online": "PASS",
+      "unchanged_targets_and_unselected_column": "PASS"
+    },
+    {
+      "task_type": "binary",
+      "fit_scope": "context",
+      "task_id": 3,
+      "cardinalities": [
+        2,
+        2
+      ],
+      "scalar_membership": "PASS",
+      "sampled_value_provenance": "PASS",
+      "saved_online": "PASS",
+      "unchanged_targets_and_unselected_column": "PASS"
+    },
+    {
+      "task_type": "binary",
+      "fit_scope": "population",
+      "task_id": 0,
+      "cardinalities": [
+        2,
+        2
+      ],
+      "scalar_membership": "PASS",
+      "sampled_value_provenance": "PASS",
+      "saved_online": "PASS",
+      "unchanged_targets_and_unselected_column": "PASS"
+    },
+    {
+      "task_type": "binary",
+      "fit_scope": "population",
+      "task_id": 1,
+      "cardinalities": [
+        3,
+        2
+      ],
+      "scalar_membership": "PASS",
+      "sampled_value_provenance": "PASS",
+      "saved_online": "PASS",
+      "unchanged_targets_and_unselected_column": "PASS"
+    },
+    {
+      "task_type": "binary",
+      "fit_scope": "population",
+      "task_id": 2,
+      "cardinalities": [
+        3,
+        3
+      ],
+      "scalar_membership": "PASS",
+      "sampled_value_provenance": "PASS",
+      "saved_online": "PASS",
+      "unchanged_targets_and_unselected_column": "PASS"
+    },
+    {
+      "task_type": "binary",
+      "fit_scope": "population",
+      "task_id": 3,
+      "cardinalities": [
+        2,
+        2
+      ],
+      "scalar_membership": "PASS",
+      "sampled_value_provenance": "PASS",
+      "saved_online": "PASS",
+      "unchanged_targets_and_unselected_column": "PASS"
+    },
+    {
+      "task_type": "multiclass",
+      "fit_scope": "context",
+      "task_id": 0,
+      "cardinalities": [
+        2,
+        2
+      ],
+      "scalar_membership": "PASS",
+      "sampled_value_provenance": "PASS",
+      "saved_online": "PASS",
+      "unchanged_targets_and_unselected_column": "PASS"
+    },
+    {
+      "task_type": "multiclass",
+      "fit_scope": "context",
+      "task_id": 1,
+      "cardinalities": [
+        3,
+        2
+      ],
+      "scalar_membership": "PASS",
+      "sampled_value_provenance": "PASS",
+      "saved_online": "PASS",
+      "unchanged_targets_and_unselected_column": "PASS"
+    },
+    {
+      "task_type": "multiclass",
+      "fit_scope": "context",
+      "task_id": 2,
+      "cardinalities": [
+        3,
+        3
+      ],
+      "scalar_membership": "PASS",
+      "sampled_value_provenance": "PASS",
+      "saved_online": "PASS",
+      "unchanged_targets_and_unselected_column": "PASS"
+    },
+    {
+      "task_type": "multiclass",
+      "fit_scope": "context",
+      "task_id": 3,
+      "cardinalities": [
+        2,
+        2
+      ],
+      "scalar_membership": "PASS",
+      "sampled_value_provenance": "PASS",
+      "saved_online": "PASS",
+      "unchanged_targets_and_unselected_column": "PASS"
+    },
+    {
+      "task_type": "multiclass",
+      "fit_scope": "population",
+      "task_id": 0,
+      "cardinalities": [
+        2,
+        2
+      ],
+      "scalar_membership": "PASS",
+      "sampled_value_provenance": "PASS",
+      "saved_online": "PASS",
+      "unchanged_targets_and_unselected_column": "PASS"
+    },
+    {
+      "task_type": "multiclass",
+      "fit_scope": "population",
+      "task_id": 1,
+      "cardinalities": [
+        3,
+        2
+      ],
+      "scalar_membership": "PASS",
+      "sampled_value_provenance": "PASS",
+      "saved_online": "PASS",
+      "unchanged_targets_and_unselected_column": "PASS"
+    },
+    {
+      "task_type": "multiclass",
+      "fit_scope": "population",
+      "task_id": 2,
+      "cardinalities": [
+        3,
+        3
+      ],
+      "scalar_membership": "PASS",
+      "sampled_value_provenance": "PASS",
+      "saved_online": "PASS",
+      "unchanged_targets_and_unselected_column": "PASS"
+    },
+    {
+      "task_type": "multiclass",
+      "fit_scope": "population",
+      "task_id": 3,
+      "cardinalities": [
+        2,
+        2
+      ],
+      "scalar_membership": "PASS",
+      "sampled_value_provenance": "PASS",
+      "saved_online": "PASS",
+      "unchanged_targets_and_unselected_column": "PASS"
+    }
+  ],
+  "trained_tasks": 0,
+  "resume_new_tasks": 0,
+  "files": {
+    "scripts/sampled_feature_bins_walkthrough.py": "a3c114fd122cd2a180996097f86d0307c0ca7108147089e9fb55c928caf6bcfe",
+    "src/r0/modules/priors/lib/sampled_bins.py": "7661492d75787d9e256a5bc7a561eb5555775f4880a1a8dbe6c6cf8af6c876a6",
+    "src/r0/modules/priors/lib/observation_sequence_evaluation.py": "390c106d9152edf39ee58d3f8bda730a6ce561b76818e8ed4de93981f0904ab3"
+  }
+}
