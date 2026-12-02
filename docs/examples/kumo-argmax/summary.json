@@ -1,0 +1,80 @@
+{
+  "version": "kumo-argmax-gate-witness-v1",
+  "completed": 36,
+  "cells": [
+    {
+      "stage": 1,
+      "classes": 0,
+      "completed": 4,
+      "active_converters": 0,
+      "saved_online": "EXACT",
+      "resume_new_attempts": 0
+    },
+    {
+      "stage": 1,
+      "classes": 2,
+      "completed": 4,
+      "active_converters": 0,
+      "saved_online": "EXACT",
+      "resume_new_attempts": 0
+    },
+    {
+      "stage": 1,
+      "classes": 3,
+      "completed": 4,
+      "active_converters": 0,
+      "saved_online": "EXACT",
+      "resume_new_attempts": 0
+    },
+    {
+      "stage": 2,
+      "classes": 0,
+      "completed": 4,
+      "active_converters": 3,
+      "saved_online": "EXACT",
+      "resume_new_attempts": 0
+    },
+    {
+      "stage": 2,
+      "classes": 2,
+      "completed": 4,
+      "active_converters": 4,
+      "saved_online": "EXACT",
+      "resume_new_attempts": 0
+    },
+    {
+      "stage": 2,
+      "classes": 3,
+      "completed": 4,
+      "active_converters": 4,
+      "saved_online": "EXACT",
+      "resume_new_attempts": 0
+    },
+    {
+      "stage": 3,
+      "classes": 0,
+      "completed": 4,
+      "active_converters": 3,
+      "saved_online": "EXACT",
+      "resume_new_attempts": 0
+    },
+    {
+      "stage": 3,
+      "classes": 2,
+      "completed": 4,
+      "active_converters": 4,
+      "saved_online": "EXACT",
+      "resume_new_attempts": 0
+    },
+    {
+      "stage": 3,
+      "classes": 3,
+      "completed": 4,
+      "active_converters": 4,
+      "saved_online": "EXACT",
+      "resume_new_attempts": 0
+    }
+  ],
+  "trained_tasks": 0,
+  "scope": "Fixed addressed stage/type fixture; gate frequency is not an estimate of .15. Caller converter catalogs and joint source profile remain qualified."
+}

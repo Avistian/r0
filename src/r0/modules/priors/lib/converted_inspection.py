@@ -93,7 +93,7 @@ def converted_steps(
                     f"{i}:{converter.name}": converter.logit_policy
                     for i, node in enumerate(recipe.nodes)
                     for converter in node.converters
-                    if converter.version == "categorical-converter-source-logits-v1"
+                    if converter.logit_policy == "source-zero-nonfinite"
                 }
             )
             else {}
