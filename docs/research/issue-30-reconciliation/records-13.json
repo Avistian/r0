@@ -1,0 +1,635 @@
+[
+  {
+    "id": "I2.function.15",
+    "requirement": "Optional beginning activation",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [
+      "docs/issue-28-i2-function-audit.md:28"
+    ]
+  },
+  {
+    "id": "I2.function.16",
+    "requirement": "Optional ending activation",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [
+      "docs/issue-28-i2-function-audit.md:29"
+    ]
+  },
+  {
+    "id": "I2.function.17",
+    "requirement": "Bias-free linear maps",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [
+      "docs/issue-28-i2-function-audit.md:30"
+    ]
+  },
+  {
+    "id": "I2.function.18",
+    "requirement": "Variance-weighted split dimensions",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [
+      "docs/issue-28-i2-function-audit.md:31"
+    ],
+    "main_documented_component": {
+      "id": "I2.function.18",
+      "component_state": "IMPLEMENTED",
+      "bundle": "oblivious",
+      "qualification": "Variance-weighted level features, calibration-row thresholds, Gaussian vector leaves and mean reduction are retained. Complete source task sampler acceptance is separate.",
+      "final_acceptance": "PENDING"
+    },
+    "proposed_tree_component": {
+      "pr": 159,
+      "commit": "eec730868ca092cf4f7152fd5a88a89f157e063a",
+      "disposition": {
+        "id": "I2.function.18",
+        "component_state": "IMPLEMENTED",
+        "bundle": "oblivious",
+        "qualification": "Variance-weighted level features, calibration-row thresholds, Gaussian vector leaves and mean reduction are retained. Complete source task sampler acceptance is separate.",
+        "final_acceptance": "PENDING"
+      }
+    }
+  },
+  {
+    "id": "I2.function.19",
+    "requirement": "Calibration-row tree thresholds",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [
+      "docs/issue-28-i2-function-audit.md:32"
+    ],
+    "main_documented_component": {
+      "id": "I2.function.19",
+      "component_state": "IMPLEMENTED",
+      "bundle": "oblivious",
+      "qualification": "Variance-weighted level features, calibration-row thresholds, Gaussian vector leaves and mean reduction are retained. Complete source task sampler acceptance is separate.",
+      "final_acceptance": "PENDING"
+    },
+    "proposed_tree_component": {
+      "pr": 159,
+      "commit": "eec730868ca092cf4f7152fd5a88a89f157e063a",
+      "disposition": {
+        "id": "I2.function.19",
+        "component_state": "IMPLEMENTED",
+        "bundle": "oblivious",
+        "qualification": "Variance-weighted level features, calibration-row thresholds, Gaussian vector leaves and mean reduction are retained. Complete source task sampler acceptance is separate.",
+        "final_acceptance": "PENDING"
+      }
+    }
+  },
+  {
+    "id": "I2.function.20",
+    "requirement": "Gaussian leaf vectors",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [
+      "docs/issue-28-i2-function-audit.md:33"
+    ],
+    "main_documented_component": {
+      "id": "I2.function.20",
+      "component_state": "IMPLEMENTED",
+      "bundle": "oblivious",
+      "qualification": "Variance-weighted level features, calibration-row thresholds, Gaussian vector leaves and mean reduction are retained. Complete source task sampler acceptance is separate.",
+      "final_acceptance": "PENDING"
+    },
+    "proposed_tree_component": {
+      "pr": 159,
+      "commit": "eec730868ca092cf4f7152fd5a88a89f157e063a",
+      "disposition": {
+        "id": "I2.function.20",
+        "component_state": "IMPLEMENTED",
+        "bundle": "oblivious",
+        "qualification": "Variance-weighted level features, calibration-row thresholds, Gaussian vector leaves and mean reduction are retained. Complete source task sampler acceptance is separate.",
+        "final_acceptance": "PENDING"
+      }
+    }
+  },
+  {
+    "id": "I2.function.21",
+    "requirement": "Tree ensemble mean",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [
+      "docs/issue-28-i2-function-audit.md:34"
+    ],
+    "main_documented_component": {
+      "id": "I2.function.21",
+      "component_state": "IMPLEMENTED",
+      "bundle": "oblivious",
+      "qualification": "Variance-weighted level features, calibration-row thresholds, Gaussian vector leaves and mean reduction are retained. Complete source task sampler acceptance is separate.",
+      "final_acceptance": "PENDING"
+    },
+    "proposed_tree_component": {
+      "pr": 159,
+      "commit": "eec730868ca092cf4f7152fd5a88a89f157e063a",
+      "disposition": {
+        "id": "I2.function.21",
+        "component_state": "IMPLEMENTED",
+        "bundle": "oblivious",
+        "qualification": "Variance-weighted level features, calibration-row thresholds, Gaussian vector leaves and mean reduction are retained. Complete source task sampler acceptance is separate.",
+        "final_acceptance": "PENDING"
+      }
+    }
+  },
+  {
+    "id": "I2.function.22",
+    "requirement": "Observed prototype centers",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [
+      "docs/issue-28-i2-function-audit.md:35"
+    ]
+  },
+  {
+    "id": "I2.function.23",
+    "requirement": "Linear-projected prototype outputs",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [
+      "docs/issue-28-i2-function-audit.md:36"
+    ]
+  },
+  {
+    "id": "I2.function.24",
+    "requirement": "Lp prototype distances",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [
+      "docs/issue-28-i2-function-audit.md:37"
+    ]
+  },
+  {
+    "id": "I2.function.25",
+    "requirement": "Random GP input projection",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [
+      "docs/issue-28-i2-function-audit.md:38"
+    ]
+  },
+  {
+    "id": "I2.function.26",
+    "requirement": "Quadratic20-input source limit",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [
+      "docs/issue-28-i2-function-audit.md:39"
+    ]
+  },
+  {
+    "id": "I2.function.27",
+    "requirement": "EM distance exponent",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [
+      "docs/issue-28-i2-function-audit.md:40"
+    ]
+  },
+  {
+    "id": "I2.function.28",
+    "requirement": "EM powered-distance exponent",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [
+      "docs/issue-28-i2-function-audit.md:41"
+    ]
+  },
+  {
+    "id": "I2.function.29",
+    "requirement": "EM variable log-width spread",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [
+      "docs/issue-28-i2-function-audit.md:42"
+    ]
+  },
+  {
+    "id": "I2.function.30",
+    "requirement": "Restricted product children",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [
+      "docs/issue-28-i2-function-audit.md:43"
+    ]
+  },
+  {
+    "id": "I2.matrix.01",
+    "requirement": "Gaussian matrix",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [
+      "docs/issue-28-i2-matrix-audit.md:10",
+      "docs/issue-28-matrix-families.md:131"
+    ]
+  },
+  {
+    "id": "I2.matrix.02",
+    "requirement": "Importance-weighted Gaussian matrix",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [
+      "docs/issue-28-i2-matrix-audit.md:11"
+    ]
+  },
+  {
+    "id": "I2.matrix.03",
+    "requirement": "Gaussian-factor product matrix",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [
+      "docs/issue-28-factorized-weights.md:76",
+      "docs/issue-28-i2-matrix-audit.md:12"
+    ]
+  },
+  {
+    "id": "I2.matrix.04",
+    "requirement": "Signed Laplace-kernel matrix",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [
+      "docs/issue-28-i2-matrix-audit.md:13"
+    ]
+  },
+  {
+    "id": "I2.matrix.05",
+    "requirement": "Activation-transformed matrix",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [
+      "docs/issue-28-i2-matrix-audit.md:14"
+    ]
+  },
+  {
+    "id": "I2.matrix.06",
+    "requirement": "Default matrix-family selector",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [
+      "docs/issue-28-i2-matrix-audit.md:15"
+    ]
+  },
+  {
+    "id": "I2.matrix.07",
+    "requirement": "Gaussian-only selector",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [
+      "docs/issue-28-i2-matrix-audit.md:16"
+    ]
+  },
+  {
+    "id": "I2.matrix.08",
+    "requirement": "Gaussian-mixture kernel points source variant",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [
+      "docs/issue-28-i2-matrix-audit.md:17"
+    ]
+  },
+  {
+    "id": "I2.matrix.09",
+    "requirement": "Random-covariance kernel points paper variant",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [
+      "docs/issue-28-i2-matrix-audit.md:18"
+    ]
+  },
+  {
+    "id": "I2.matrix.10",
+    "requirement": "Independent matrix entry signs",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [
+      "docs/issue-28-i2-matrix-audit.md:19"
+    ]
+  },
+  {
+    "id": "I2.matrix.11",
+    "requirement": "Nonrecursive activation-matrix children",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [
+      "docs/issue-28-i2-matrix-audit.md:20"
+    ]
+  },
+  {
+    "id": "I2.matrix.12",
+    "requirement": "Activation-matrix Gaussian jitter",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [
+      "docs/issue-28-i2-matrix-audit.md:21"
+    ]
+  },
+  {
+    "id": "I2.matrix.13",
+    "requirement": "Top-level matrix Gaussian jitter",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [
+      "docs/issue-28-i2-matrix-audit.md:22"
+    ]
+  },
+  {
+    "id": "I2.matrix.14",
+    "requirement": "Row normalization",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [
+      "docs/issue-28-i2-matrix-audit.md:23"
+    ]
+  },
+  {
+    "id": "I2.matrix.15",
+    "requirement": "Shuffled polynomial-decay positive weights",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [
+      "docs/issue-28-i2-matrix-audit.md:24"
+    ]
+  },
+  {
+    "id": "I2.matrix.16",
+    "requirement": "Log-Gaussian positive-weight perturbations",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [
+      "docs/issue-28-i2-matrix-audit.md:25"
+    ]
+  },
+  {
+    "id": "I2.matrix.17",
+    "requirement": "Uniform positive weights",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [
+      "docs/issue-28-i2-matrix-audit.md:26"
+    ]
+  },
+  {
+    "id": "I2.matrix.18",
+    "requirement": "Gaussian-factor interpretation",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [
+      "docs/issue-28-factorized-weights.md:76",
+      "docs/issue-28-i2-matrix-audit.md:27"
+    ]
+  },
+  {
+    "id": "I2.root.01",
+    "requirement": "Uniform hypercube roots",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [
+      "docs/issue-28-exogenous-laws.md:152",
+      "docs/issue-28-root-input-converters.md:94",
+      "docs/issue-28-root-option-audit.md:4",
+      "docs/issue-28-root-option-audit.md:35"
+    ]
+  },
+  {
+    "id": "I2.root.02",
+    "requirement": "Uniform-volume ball roots",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [
+      "docs/issue-28-root-option-audit.md:36"
+    ]
+  },
+  {
+    "id": "I2.root.03",
+    "requirement": "Gaussian roots",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [
+      "docs/issue-28-root-option-audit.md:37"
+    ]
+  }
+]
