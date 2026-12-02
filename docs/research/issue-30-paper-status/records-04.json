@@ -114,14 +114,21 @@
       "disposition": "INTERFACE_30",
       "notes": ""
     },
-    "status": "missing",
-    "public_interfaces": [],
-    "documentation": [],
-    "verified_scope": "No public community-selection algorithm was present at baseline.",
-    "remaining": "Implement explicit graph construction, community algorithm, representative/role selection, retained provenance and generation integration; source defaults remain undisclosed.",
-    "evidence": [],
+    "status": "implemented_verified",
+    "public_interfaces": [
+      "CommunitySelectionPlan",
+      "select_diverse_columns"
+    ],
+    "documentation": [
+      "https://github.com/Avistian/r0/pull/189"
+    ],
+    "verified_scope": "Deterministic r0 Leiden-inspired positive-gain local moves, connected refinement and aggregation over declared calibration correlation graph; retained modularity/partition/selection and archive/online witness.",
+    "remaining": "Graph threshold, resolution, tie rules and exact upstream implementation remain authored; no claim exact source RNG/partition parity.",
+    "evidence": [
+      "https://github.com/Avistian/r0/blob/a4e6dd5dd7e7b541ac3ec21e4a15c968119b7837/docs/examples/community-selection/report.json"
+    ],
     "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
-    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "implementation_reference": "proposed PR189:a4e6dd5dd7e7b541ac3ec21e4a15c968119b7837",
     "next_owner": "root"
   },
   {
@@ -132,14 +139,21 @@
       "disposition": "INTERFACE_30",
       "notes": ""
     },
-    "status": "missing",
-    "public_interfaces": [],
-    "documentation": [],
-    "verified_scope": "No public community-selection algorithm was present at baseline.",
-    "remaining": "Implement explicit graph construction, community algorithm, representative/role selection, retained provenance and generation integration; source defaults remain undisclosed.",
-    "evidence": [],
+    "status": "implemented_verified",
+    "public_interfaces": [
+      "CommunitySelectionPlan",
+      "select_diverse_columns"
+    ],
+    "documentation": [
+      "https://github.com/Avistian/r0/pull/189"
+    ],
+    "verified_scope": "Deterministic r0 Louvain local-move and aggregation selector over declared calibration correlation graph; retained modularity/partition/selection and archive/online witness.",
+    "remaining": "Graph threshold, resolution, tie rules and exact upstream implementation remain authored; no claim exact source RNG/partition parity.",
+    "evidence": [
+      "https://github.com/Avistian/r0/blob/a4e6dd5dd7e7b541ac3ec21e4a15c968119b7837/docs/examples/community-selection/report.json"
+    ],
     "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
-    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "implementation_reference": "proposed PR189:a4e6dd5dd7e7b541ac3ec21e4a15c968119b7837",
     "next_owner": "root"
   },
   {

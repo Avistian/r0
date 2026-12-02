@@ -25,7 +25,7 @@ updated when concrete feature PRs and evidence change a row.
 - **source_undisclosed:** the specified source does not identify a required law.
   An explicit authored adaptation can be implemented without inventing that law.
 
-There are 31 verified components, 80 unverified bindings/proofs, 20 missing
+There are 35 verified components, 80 unverified bindings/proofs, 16 missing
 operators/profiles and two source-undisclosed contracts in this slice. These are
 requirements, not 133 distinct generators, and not a completion percentage.
 Paper names and pinned sections resolve through the
@@ -39,7 +39,7 @@ Paper names and pinned sections resolve through the
 | Mitra | 2 | 1 | 0 | 0 |
 | LimiX | 0 | 4 | 2 | 1 |
 | TabForestPFN | 5 | 0 | 0 | 1 |
-| O’Prior | 14 | 37 | 7 | 0 |
+| O’Prior | 18 | 37 | 3 | 0 |
 | TAFFY | 0 | 0 | 5 | 0 |
 | TabICLv2 | 0 | 3 | 0 | 0 |
 | Mitra v2 | 7 | 4 | 0 | 0 |
@@ -105,3 +105,8 @@ capability is verified within its named adaptation; no new wrapper is required.
 PR191 supplies the six subgroup regression components with explicit Gaussian
 projection/volatility choices and reserved-column binding. These are proposed
 changes, not merged source-profile equivalence.
+
+PR189 supplies scoped community selectors, PR206 adds the genuinely separate
+support-rank conversion mode, and PR202 supplies the explicit synthetic shortcut
+law across regression and classification with original-probability custody. Exact
+source defaults and full family assembly remain qualified in each row.

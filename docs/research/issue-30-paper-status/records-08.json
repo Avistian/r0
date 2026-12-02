@@ -59,20 +59,21 @@
       "disposition": "INTERFACE_30",
       "notes": ""
     },
-    "status": "missing",
+    "status": "implemented_verified",
     "public_interfaces": [
-      "ClassFrequencyRecipe",
-      "TabICLConversionOptions"
+      "SupportRankClassPrior",
+      "ClassFrequencyRecipe"
     ],
     "documentation": [
-      "docs/issue-28-class-frequencies.md",
-      "docs/research/issue-28-tabicl-conversion.md"
+      "https://github.com/Avistian/r0/pull/206"
     ],
-    "verified_scope": "Independent-calibration ClassFrequencyRecipe and full-batch I1 class conversions exist, but no integrated support-only observation target adapter.",
-    "remaining": "Add a support-scoped class-adapter wrapper with exact target-type/vocabulary/original-source restoration, fixed support boundaries and query-invariance checks.",
-    "evidence": [],
+    "verified_scope": "Versioned support-only inverse-empirical-CDF rank boundaries inside existing class wrapper and fresh-source construction. Independent scalar order-statistic labels/thresholds, context indices, two saved/online tasks and legacy conversion checks.",
+    "remaining": "Exact source rank/tie rules and concentration law remain undisclosed; chosen upper ties and order statistic policy are an explicit adaptation.",
+    "evidence": [
+      "https://github.com/Avistian/r0/blob/9d15a2ea596afac786c72bf8d743017faea486dc/docs/examples/support-rank-classes/report.json"
+    ],
     "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
-    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "implementation_reference": "proposed PR206:9d15a2ea596afac786c72bf8d743017faea486dc",
     "next_owner": "issue30"
   },
   {

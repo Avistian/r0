@@ -55,14 +55,21 @@
       "disposition": "INTERFACE_30",
       "notes": ""
     },
-    "status": "missing",
-    "public_interfaces": [],
-    "documentation": [],
-    "verified_scope": "No explicit source-scoped label-conditioned shortcut observation stage exists.",
-    "remaining": "Implement synthetic Y-to-X support/query stress law with support-only normalization, preserved original labels/driver custody and clear separation from learner preprocessing or selection feedback.",
-    "evidence": [],
+    "status": "implemented_verified",
+    "public_interfaces": [
+      "SupportShortcutPlan",
+      "SupportShortcutObservationStage"
+    ],
+    "documentation": [
+      "https://github.com/Avistian/r0/pull/202"
+    ],
+    "verified_scope": "Declared eq9/10 synthetic original-label-conditioned feature law with context-only normalization, query attenuation/sign and Gaussian noise. Regression and explicit numeric class-code adaptation, original-label custody and cleared observed classification probabilities; literal equations and saved/online witnesses.",
+    "remaining": "Source defaults/mixture and exact classification coding convention remain undisclosed. This is intentionally synthetic Y-to-X generation, never a learner/filter/adaptation signal; blanket leakage-safe equivalence not claimed.",
+    "evidence": [
+      "https://github.com/Avistian/r0/blob/aac2a13/docs/examples/support-shortcuts/report.json"
+    ],
     "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
-    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "implementation_reference": "proposed PR202:aac2a13",
     "next_owner": "issue30"
   },
   {
