@@ -187,3 +187,19 @@ completed datasets, zero newly attempted on resume, 12 archive/online matches an
 zero trained datasets. The tested walkthrough verifies generation, archive/online equality, cursor replay
 and shared context probes on CPU. Model-adapter correctness, GPU training, downstream
 benefit, hosted durability and production throughput remain NOT_MEASURED.
+
+## Choosing profiles from measured evidence
+
+The [fresh 540-task screen](https://github.com/Avistian/r0/pull/233) supplies exact
+finite profile configurations, task-ID ranges, noise levels, per-task metrics and
+all failures. Its 504 authored tasks produced 18 cells with excess evidence under
+context-only probes, 16 learnable without demonstrated excess and eight unresolved.
+The qualified TabICL-shaped reference remained incomplete (23/36 reports).
+
+Use those configurations as explicitly declared candidate mixture components,
+not optimal weights or intrinsically hard tasks. Do not silently drop valid weak
+or unresolved samples from a claimed source prior. The per-cell intervals are
+exploratory, not simultaneous confidence bounds or independent post-selection
+validation; downstream training benefit has not been measured. Keep the saved
+manifest and distinguish a frozen mechanism from newly sampled mechanisms when
+implementing the training loop above.
