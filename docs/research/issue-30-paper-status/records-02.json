@@ -84,7 +84,7 @@
       "disposition": "INTERFACE_30",
       "notes": ""
     },
-    "status": "implemented_unverified",
+    "status": "implemented_verified",
     "public_interfaces": [
       "TabICLConversionOptions",
       "sample_tabicl_conversion"
@@ -92,9 +92,12 @@
     "documentation": [
       "docs/research/issue-28-tabicl-conversion.md"
     ],
-    "verified_scope": "Pinned I1 conversion includes value/rank boundaries, occupied-label permutations and feature categorization.",
-    "remaining": "I1 full-batch generative conversion is not automatically P1 or support-only OP preprocessing; source-specific wrapper/fit scopes require qualification.",
-    "evidence": [],
+    "verified_scope": "Pinned9530bd6 TabICL value/rank conversion contract is implemented: Gaussian value cutpoints or sampled full-batch row rank cutpoints, strict exceedances and occupied-label permutation/reversal. Literal boundary arithmetic and converted-MLP archive integration are documented.",
+    "remaining": "NumPy float64/RNG is an explicit adaptation, not upstream bitwise identity. Full-batch generative fit is intentional for I1; it is not OP context-only preprocessing. Whole source profile/retry-mixture acceptance remains separate.",
+    "evidence": [
+      "tests/priors/test_tabicl_conversion_math.py",
+      "docs/research/issue-30-paper-status/existing-operator-proof.json"
+    ],
     "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
     "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
     "next_owner": "issue30"
@@ -107,7 +110,7 @@
       "disposition": "INTERFACE_30",
       "notes": ""
     },
-    "status": "implemented_unverified",
+    "status": "implemented_verified",
     "public_interfaces": [
       "TabICLConversionOptions",
       "sample_tabicl_conversion"
@@ -115,9 +118,12 @@
     "documentation": [
       "docs/research/issue-28-tabicl-conversion.md"
     ],
-    "verified_scope": "Pinned I1 conversion includes value/rank boundaries, occupied-label permutations and feature categorization.",
-    "remaining": "I1 full-batch generative conversion is not automatically P1 or support-only OP preprocessing; source-specific wrapper/fit scopes require qualification.",
-    "evidence": [],
+    "verified_scope": "Pinned9530bd6 TabICL value/rank conversion contract is implemented: Gaussian value cutpoints or sampled full-batch row rank cutpoints, strict exceedances and occupied-label permutation/reversal. Literal boundary arithmetic and converted-MLP archive integration are documented.",
+    "remaining": "NumPy float64/RNG is an explicit adaptation, not upstream bitwise identity. Full-batch generative fit is intentional for I1; it is not OP context-only preprocessing. Whole source profile/retry-mixture acceptance remains separate.",
+    "evidence": [
+      "tests/priors/test_tabicl_conversion_math.py",
+      "docs/research/issue-30-paper-status/existing-operator-proof.json"
+    ],
     "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
     "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
     "next_owner": "issue30"

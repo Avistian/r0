@@ -7,7 +7,7 @@
       "disposition": "INTERFACE_30",
       "notes": ""
     },
-    "status": "implemented_unverified",
+    "status": "implemented_verified",
     "public_interfaces": [
       "ImputationSpec",
       "impute_observation"
@@ -15,10 +15,11 @@
     "documentation": [
       "docs/issue-30-imputation.md"
     ],
-    "verified_scope": "Mean, median, constant, sampled observed-support and Gaussian support fills are implemented with original-mask custody.",
-    "remaining": "Source selection weights/hyperpriors remain caller supplied; inspect complete source composition beyond component arithmetic.",
+    "verified_scope": "Existing mean imputation has literal observed-context-only fit/fill oracles, hidden/query-value invariance, typed fill validation, archive replay and original source custody.",
+    "remaining": "Source strategy-mixture/severity laws remain unverified. Empty support fails explicitly for fitted strategies; no query fallback or strategy repair is claimed.",
     "evidence": [
-      "tests/priors/test_imputation.py"
+      "tests/priors/test_imputation.py",
+      "docs/research/issue-30-paper-status/existing-operator-proof.json"
     ],
     "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
     "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
@@ -32,7 +33,7 @@
       "disposition": "INTERFACE_30",
       "notes": ""
     },
-    "status": "implemented_unverified",
+    "status": "implemented_verified",
     "public_interfaces": [
       "ImputationSpec",
       "impute_observation"
@@ -40,10 +41,11 @@
     "documentation": [
       "docs/issue-30-imputation.md"
     ],
-    "verified_scope": "Mean, median, constant, sampled observed-support and Gaussian support fills are implemented with original-mask custody.",
-    "remaining": "Source selection weights/hyperpriors remain caller supplied; inspect complete source composition beyond component arithmetic.",
+    "verified_scope": "Existing median imputation has literal observed-context-only fit/fill oracles, hidden/query-value invariance, typed fill validation, archive replay and original source custody.",
+    "remaining": "Source strategy-mixture/severity laws remain unverified. Empty support fails explicitly for fitted strategies; no query fallback or strategy repair is claimed.",
     "evidence": [
-      "tests/priors/test_imputation.py"
+      "tests/priors/test_imputation.py",
+      "docs/research/issue-30-paper-status/existing-operator-proof.json"
     ],
     "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
     "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
@@ -57,7 +59,7 @@
       "disposition": "INTERFACE_30",
       "notes": ""
     },
-    "status": "implemented_unverified",
+    "status": "implemented_verified",
     "public_interfaces": [
       "ImputationSpec",
       "impute_observation"
@@ -65,10 +67,11 @@
     "documentation": [
       "docs/issue-30-imputation.md"
     ],
-    "verified_scope": "Mean, median, constant, sampled observed-support and Gaussian support fills are implemented with original-mask custody.",
-    "remaining": "Source selection weights/hyperpriors remain caller supplied; inspect complete source composition beyond component arithmetic.",
+    "verified_scope": "Existing constant imputation has literal observed-context-only fit/fill oracles, hidden/query-value invariance, typed fill validation, archive replay and original source custody.",
+    "remaining": "Source strategy-mixture/severity laws remain unverified. Empty support fails explicitly for fitted strategies; no query fallback or strategy repair is claimed.",
     "evidence": [
-      "tests/priors/test_imputation.py"
+      "tests/priors/test_imputation.py",
+      "docs/research/issue-30-paper-status/existing-operator-proof.json"
     ],
     "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
     "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
@@ -82,7 +85,7 @@
       "disposition": "INTERFACE_30",
       "notes": ""
     },
-    "status": "implemented_unverified",
+    "status": "implemented_verified",
     "public_interfaces": [
       "ImputationSpec",
       "impute_observation"
@@ -90,10 +93,11 @@
     "documentation": [
       "docs/issue-30-imputation.md"
     ],
-    "verified_scope": "Mean, median, constant, sampled observed-support and Gaussian support fills are implemented with original-mask custody.",
-    "remaining": "Source selection weights/hyperpriors remain caller supplied; inspect complete source composition beyond component arithmetic.",
+    "verified_scope": "Existing sampled-support imputation has literal observed-context-only fit/fill oracles, hidden/query-value invariance, typed fill validation, archive replay and original source custody.",
+    "remaining": "Source strategy-mixture/severity laws remain unverified. Empty support fails explicitly for fitted strategies; no query fallback or strategy repair is claimed.",
     "evidence": [
-      "tests/priors/test_imputation.py"
+      "tests/priors/test_imputation.py",
+      "docs/research/issue-30-paper-status/existing-operator-proof.json"
     ],
     "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
     "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
@@ -107,7 +111,7 @@
       "disposition": "INTERFACE_30",
       "notes": ""
     },
-    "status": "implemented_unverified",
+    "status": "implemented_verified",
     "public_interfaces": [
       "ImputationSpec",
       "impute_observation"
@@ -115,10 +119,11 @@
     "documentation": [
       "docs/issue-30-imputation.md"
     ],
-    "verified_scope": "Mean, median, constant, sampled observed-support and Gaussian support fills are implemented with original-mask custody.",
-    "remaining": "Source selection weights/hyperpriors remain caller supplied; inspect complete source composition beyond component arithmetic.",
+    "verified_scope": "Existing Gaussian-around-observed-support-mean imputation has literal observed-context-only fit/fill oracles, hidden/query-value invariance, typed fill validation, archive replay and original source custody.",
+    "remaining": "Source strategy-mixture/severity laws remain unverified. Empty support fails explicitly for fitted strategies; no query fallback or strategy repair is claimed.",
     "evidence": [
-      "tests/priors/test_imputation.py"
+      "tests/priors/test_imputation.py",
+      "docs/research/issue-30-paper-status/existing-operator-proof.json"
     ],
     "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
     "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
@@ -158,16 +163,20 @@
       "disposition": "INTERFACE_30",
       "notes": ""
     },
-    "status": "implemented_unverified",
+    "status": "implemented_verified",
     "public_interfaces": [
-      "TargetTransformPlan"
+      "TargetTransformPlan",
+      "TargetTransformObservationStage"
     ],
     "documentation": [
       "docs/issue-30-target-transforms.md"
     ],
-    "verified_scope": "Recorded deterministic regression maps support power/log/bounded/clip transformations and original-unit restoration.",
-    "remaining": "Censoring here is clipping-style transformation, not a fully modeled survival/event indicator process; exact source tail law needs qualification.",
-    "evidence": [],
+    "verified_scope": "Eight explicit deterministic regression maps are checked against literal formulas, order and row-locality; original values/units, masks, archive restoration and transform-before-noise custody are retained.",
+    "remaining": "Only the matching explicit map is verified: power/log for skew/tail transformations, bounded tanh, and clipping-style censoring. No source transform hyperprior, guaranteed skew correction, population tail law or survival/event process is inferred.",
+    "evidence": [
+      "tests/priors/test_target_transforms.py",
+      "docs/research/issue-30-paper-status/existing-operator-proof.json"
+    ],
     "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
     "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
     "next_owner": "issue30"
@@ -180,16 +189,21 @@
       "disposition": "INTERFACE_30",
       "notes": ""
     },
-    "status": "implemented_unverified",
+    "status": "implemented_verified",
     "public_interfaces": [
-      "TargetNoisePlan"
+      "TargetNoisePlan",
+      "draw_target_noise",
+      "TargetNoiseObservationStage"
     ],
     "documentation": [
       "docs/issue-30-target-noise.md"
     ],
-    "verified_scope": "Explicit Gaussian/Laplace/Student target noise, symmetric label flips and transition matrices are implemented.",
-    "remaining": "Source task-level law and hyperparameters remain unspecified; avoid conflating label noise with structural intervention.",
-    "evidence": [],
+    "verified_scope": "Independent Gaussian/Laplace/Student and categorical transition oracles verify the matching option. A one-hot permutation transition already implements label permutation, with exact corresponding probability-column permutation. The documented saved-task NumPy replay covers source buffers and raw RNG.",
+    "remaining": "Paper noise/severity/permutation distributions and full assembly remain unverified. Realized transition probabilities are conditional on retained source semantics, not an invented model-based quality signal.",
+    "evidence": [
+      "tests/priors/test_target_noise.py",
+      "docs/research/issue-30-paper-status/existing-operator-proof.json"
+    ],
     "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
     "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
     "next_owner": "issue30"
@@ -202,16 +216,21 @@
       "disposition": "INTERFACE_30",
       "notes": ""
     },
-    "status": "implemented_unverified",
+    "status": "implemented_verified",
     "public_interfaces": [
-      "TargetMixtureNoisePlan"
+      "TargetMixtureNoisePlan",
+      "TargetNoiseComponent",
+      "draw_target_noise"
     ],
     "documentation": [
       "docs/issue-30-target-mixtures.md"
     ],
-    "verified_scope": "Explicit weighted Gaussian/Laplace/Student/point target perturbations and replay are implemented.",
-    "remaining": "Published source component distributions/weights are not recovered by this authored API.",
-    "evidence": [],
+    "verified_scope": "Literal independent mixture cutpoints and Gaussian/Laplace/Student/point innovations across three engines, zero weights, archive replay and failure custody are verified.",
+    "remaining": "Source component weights/families and hyperprior are not disclosed by the source option; the API exposes an explicit authored additive mixture.",
+    "evidence": [
+      "tests/priors/test_target_mixture_noise.py",
+      "docs/research/issue-30-paper-status/existing-operator-proof.json"
+    ],
     "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
     "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
     "next_owner": "issue30"
@@ -224,16 +243,20 @@
       "disposition": "INTERFACE_30",
       "notes": ""
     },
-    "status": "implemented_unverified",
+    "status": "implemented_verified",
     "public_interfaces": [
-      "TargetTransformPlan"
+      "TargetTransformPlan",
+      "TargetTransformObservationStage"
     ],
     "documentation": [
       "docs/issue-30-target-transforms.md"
     ],
-    "verified_scope": "Recorded deterministic regression maps support power/log/bounded/clip transformations and original-unit restoration.",
-    "remaining": "Censoring here is clipping-style transformation, not a fully modeled survival/event indicator process; exact source tail law needs qualification.",
-    "evidence": [],
+    "verified_scope": "Eight explicit deterministic regression maps are checked against literal formulas, order and row-locality; original values/units, masks, archive restoration and transform-before-noise custody are retained.",
+    "remaining": "Only the matching explicit map is verified: power/log for skew/tail transformations, bounded tanh, and clipping-style censoring. No source transform hyperprior, guaranteed skew correction, population tail law or survival/event process is inferred.",
+    "evidence": [
+      "tests/priors/test_target_transforms.py",
+      "docs/research/issue-30-paper-status/existing-operator-proof.json"
+    ],
     "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
     "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
     "next_owner": "issue30"

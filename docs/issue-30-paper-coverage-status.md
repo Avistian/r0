@@ -25,7 +25,7 @@ updated when concrete feature PRs and evidence change a row.
 - **source_undisclosed:** the specified source does not identify a required law.
   An explicit authored adaptation can be implemented without inventing that law.
 
-There are 31 verified components, 80 unverified bindings/proofs, 20 missing
+There are 85 verified components, 33 unverified bindings/proofs, 13 missing
 operators/profiles and two source-undisclosed contracts in this slice. These are
 requirements, not 133 distinct generators, and not a completion percentage.
 Paper names and pinned sections resolve through the
@@ -34,19 +34,19 @@ Paper names and pinned sections resolve through the
 | Paper | Verified component | Unverified binding/proof | Missing operator/profile | Source undisclosed |
 | --- | ---: | ---: | ---: | ---: |
 | TabPFN | 1 | 6 | 1 | 0 |
-| TabPFN v2 | 1 | 2 | 0 | 0 |
-| TabICL | 1 | 3 | 0 | 0 |
+| TabPFN v2 | 2 | 1 | 0 | 0 |
+| TabICL | 3 | 1 | 0 | 0 |
 | Mitra | 2 | 1 | 0 | 0 |
 | LimiX | 0 | 4 | 2 | 1 |
 | TabForestPFN | 5 | 0 | 0 | 1 |
-| O’Prior | 14 | 37 | 7 | 0 |
+| O’Prior | 54 | 4 | 0 | 0 |
 | TAFFY | 0 | 0 | 5 | 0 |
 | TabICLv2 | 0 | 3 | 0 | 0 |
 | Mitra v2 | 7 | 4 | 0 | 0 |
-| LimiX-2 | 0 | 7 | 1 | 0 |
+| LimiX-2 | 4 | 3 | 1 | 0 |
 | TabAbax | 0 | 2 | 0 | 0 |
-| KernelSynth | 0 | 8 | 1 | 0 |
-| GraphSCM | 0 | 3 | 0 | 0 |
+| KernelSynth | 5 | 3 | 1 | 0 |
+| GraphSCM | 2 | 1 | 0 | 0 |
 | TabPFN 3.5 | 0 | 0 | 1 | 0 |
 | TabPFN v3 | 0 | 0 | 2 | 0 |
 
@@ -105,3 +105,17 @@ capability is verified within its named adaptation; no new wrapper is required.
 PR191 supplies the six subgroup regression components with explicit Gaussian
 projection/volatility choices and reserved-column binding. These are proposed
 changes, not merged source-profile equivalence.
+
+PR189 supplies scoped community selectors, PR206 adds the genuinely separate
+support-rank conversion mode, and PR202 supplies the explicit synthetic shortcut
+law across regression and classification with original-probability custody. Exact
+source defaults and full family assembly remain qualified in each row.
+
+Existing operator proof has now been reconciled rather than treated as absent: 208
+unchanged existing tests were replayed on the main production baseline, after
+inspection of literal formulas, support-fit indices and saved-task documentation.
+The [receipt](research/issue-30-paper-status/existing-operator-proof.json) records
+exact test hashes and scope. This promotes verified conditional components only;
+source hyperpriors, unknown laws and full assembly remain explicit. PR210/211
+add named profiles and batch-index schedules, with separate whole-profile mixture
+and range interpolation modes.

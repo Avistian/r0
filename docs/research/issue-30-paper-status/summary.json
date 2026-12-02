@@ -4,9 +4,9 @@
   "scope": "All original INTERFACE_30, INTERFACE_29_30 and INTERFACE_30_39 records; neighboring temporal obligations remain explicit.",
   "records": 133,
   "statuses": {
-    "implemented_verified": 31,
-    "implemented_unverified": 80,
-    "missing": 20,
+    "implemented_verified": 85,
+    "implemented_unverified": 33,
+    "missing": 13,
     "source_undisclosed": 2
   },
   "papers": {
@@ -16,12 +16,12 @@
       "implemented_verified": 1
     },
     "P2": {
-      "implemented_verified": 1,
-      "implemented_unverified": 2
+      "implemented_verified": 2,
+      "implemented_unverified": 1
     },
     "I1": {
-      "implemented_verified": 1,
-      "implemented_unverified": 3
+      "implemented_verified": 3,
+      "implemented_unverified": 1
     },
     "M1": {
       "implemented_unverified": 1,
@@ -37,9 +37,8 @@
       "implemented_verified": 5
     },
     "OP": {
-      "implemented_verified": 14,
-      "implemented_unverified": 37,
-      "missing": 7
+      "implemented_verified": 54,
+      "implemented_unverified": 4
     },
     "TA": {
       "missing": 5
@@ -53,17 +52,20 @@
     },
     "L2": {
       "missing": 1,
-      "implemented_unverified": 7
+      "implemented_verified": 4,
+      "implemented_unverified": 3
     },
     "A1": {
       "implemented_unverified": 2
     },
     "K1": {
-      "implemented_unverified": 8,
+      "implemented_verified": 5,
+      "implemented_unverified": 3,
       "missing": 1
     },
     "G1": {
-      "implemented_unverified": 3
+      "implemented_verified": 2,
+      "implemented_unverified": 1
     },
     "P35": {
       "missing": 1

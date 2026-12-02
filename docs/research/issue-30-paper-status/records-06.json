@@ -7,24 +7,20 @@
       "disposition": "INTERFACE_30",
       "notes": ""
     },
-    "status": "implemented_unverified",
+    "status": "implemented_verified",
     "public_interfaces": [
       "MeasurementStage",
       "draw_measurements",
-      "ObservationRequest"
+      "ColumnEncoding"
     ],
     "documentation": [
-      "docs/issue-30-measurements.md",
-      "docs/issue-30-marginal-observations.md",
       "docs/issue-30-count-observations.md"
     ],
-    "verified_scope": "Named affine/power/log/exp/mix/quadratic/noise/outlier/count/bounded/tail kernels are implemented with explicit controls and provenance.",
-    "remaining": "Validate the exact per-record source parameter, sampling and dimensionality contract; fixed-width linear mixing is not arbitrary feature-count augmentation.",
+    "verified_scope": "Independent NumPy Poisson/negative-binomial draws from the explicit exponential rate link across three RNG engines, typed count/archive/resume and failure rollback are verified.",
+    "remaining": "Exponential link/dispersion controls are authored choices; source rate/dispersion hyperpriors and full profile remain undisclosed/unverified.",
     "evidence": [
-      "tests/priors/test_measurement_pipeline.py",
-      "tests/priors/test_linear_measurement.py",
-      "tests/priors/test_marginal_measurement.py",
-      "tests/priors/test_count_measurement.py"
+      "tests/priors/test_count_measurement.py",
+      "docs/research/issue-30-paper-status/existing-operator-proof.json"
     ],
     "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
     "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
@@ -38,24 +34,20 @@
       "disposition": "INTERFACE_30",
       "notes": ""
     },
-    "status": "implemented_unverified",
+    "status": "implemented_verified",
     "public_interfaces": [
       "MeasurementStage",
       "draw_measurements",
-      "ObservationRequest"
+      "ColumnEncoding"
     ],
     "documentation": [
-      "docs/issue-30-measurements.md",
-      "docs/issue-30-marginal-observations.md",
       "docs/issue-30-count-observations.md"
     ],
-    "verified_scope": "Named affine/power/log/exp/mix/quadratic/noise/outlier/count/bounded/tail kernels are implemented with explicit controls and provenance.",
-    "remaining": "Validate the exact per-record source parameter, sampling and dimensionality contract; fixed-width linear mixing is not arbitrary feature-count augmentation.",
+    "verified_scope": "Independent NumPy Poisson/negative-binomial draws from the explicit exponential rate link across three RNG engines, typed count/archive/resume and failure rollback are verified.",
+    "remaining": "Exponential link/dispersion controls are authored choices; source rate/dispersion hyperpriors and full profile remain undisclosed/unverified.",
     "evidence": [
-      "tests/priors/test_measurement_pipeline.py",
-      "tests/priors/test_linear_measurement.py",
-      "tests/priors/test_marginal_measurement.py",
-      "tests/priors/test_count_measurement.py"
+      "tests/priors/test_count_measurement.py",
+      "docs/research/issue-30-paper-status/existing-operator-proof.json"
     ],
     "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
     "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
@@ -117,17 +109,19 @@
       "disposition": "INTERFACE_30",
       "notes": ""
     },
-    "status": "implemented_unverified",
+    "status": "implemented_verified",
     "public_interfaces": [
-      "MeasurementStage"
+      "MeasurementStage",
+      "draw_measurements"
     ],
     "documentation": [
       "docs/issue-30-marginal-observations.md"
     ],
-    "verified_scope": "Readout Kumaraswamy CDF on explicit bounded values is implemented separately from structural equations.",
-    "remaining": "Verify exact source input normalization/domain and a/b distributions; current authored controls are not all paper settings.",
+    "verified_scope": "Literal and RNG oracles verify Pareto inverse-CDF, conditional Beta draws, sigmoid and Kumaraswamy CDF on explicit domains. Beta conditional mixtures are not a single Beta marginal; Kumaraswamy CDF is not its inverse, and Pareto needs a uniform driver.",
+    "remaining": "Exact source input normalization, a/b/shape distributions and pipeline placement remain qualified. The matching conditional numeric map exists; no unconditional marginal-law or full-paper equivalence claim.",
     "evidence": [
-      "tests/priors/test_marginal_measurement.py"
+      "tests/priors/test_marginal_measurement.py",
+      "docs/research/issue-30-paper-status/existing-operator-proof.json"
     ],
     "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
     "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
@@ -141,24 +135,19 @@
       "disposition": "INTERFACE_30",
       "notes": ""
     },
-    "status": "implemented_unverified",
+    "status": "implemented_verified",
     "public_interfaces": [
       "MeasurementStage",
-      "draw_measurements",
-      "ObservationRequest"
+      "draw_measurements"
     ],
     "documentation": [
-      "docs/issue-30-measurements.md",
-      "docs/issue-30-marginal-observations.md",
-      "docs/issue-30-count-observations.md"
+      "docs/issue-30-measurements.md"
     ],
-    "verified_scope": "Named affine/power/log/exp/mix/quadratic/noise/outlier/count/bounded/tail kernels are implemented with explicit controls and provenance.",
-    "remaining": "Validate the exact per-record source parameter, sampling and dimensionality contract; fixed-width linear mixing is not arbitrary feature-count augmentation.",
+    "verified_scope": "Independent raw-draw/formula checks verify declared Student-t, Gaussian, shared Gaussian, heteroscedastic and sparse gated-outlier measurement components. Only the law corresponding to the original option is claimed.",
+    "remaining": "The component equations are verified within declared controls; source parameter/gate distributions and complete paper assembly remain unverified.",
     "evidence": [
       "tests/priors/test_measurement_pipeline.py",
-      "tests/priors/test_linear_measurement.py",
-      "tests/priors/test_marginal_measurement.py",
-      "tests/priors/test_count_measurement.py"
+      "docs/research/issue-30-paper-status/existing-operator-proof.json"
     ],
     "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
     "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
@@ -172,24 +161,19 @@
       "disposition": "INTERFACE_30",
       "notes": ""
     },
-    "status": "implemented_unverified",
+    "status": "implemented_verified",
     "public_interfaces": [
       "MeasurementStage",
-      "draw_measurements",
-      "ObservationRequest"
+      "draw_measurements"
     ],
     "documentation": [
-      "docs/issue-30-measurements.md",
-      "docs/issue-30-marginal-observations.md",
-      "docs/issue-30-count-observations.md"
+      "docs/issue-30-measurements.md"
     ],
-    "verified_scope": "Named affine/power/log/exp/mix/quadratic/noise/outlier/count/bounded/tail kernels are implemented with explicit controls and provenance.",
-    "remaining": "Validate the exact per-record source parameter, sampling and dimensionality contract; fixed-width linear mixing is not arbitrary feature-count augmentation.",
+    "verified_scope": "Independent raw-draw/formula checks verify declared Student-t, Gaussian, shared Gaussian, heteroscedastic and sparse gated-outlier measurement components. Only the law corresponding to the original option is claimed.",
+    "remaining": "The component equations are verified within declared controls; source parameter/gate distributions and complete paper assembly remain unverified.",
     "evidence": [
       "tests/priors/test_measurement_pipeline.py",
-      "tests/priors/test_linear_measurement.py",
-      "tests/priors/test_marginal_measurement.py",
-      "tests/priors/test_count_measurement.py"
+      "docs/research/issue-30-paper-status/existing-operator-proof.json"
     ],
     "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
     "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
@@ -230,20 +214,19 @@
       "disposition": "INTERFACE_30",
       "notes": ""
     },
-    "status": "implemented_unverified",
+    "status": "implemented_verified",
     "public_interfaces": [
       "MissingnessPlan",
-      "SimulatorObservationRequest"
+      "draw_missingness"
     ],
     "documentation": [
-      "docs/issue-30-missingness.md",
-      "docs/issue-30-simulator-drivers.md"
+      "docs/issue-30-missingness.md"
     ],
-    "verified_scope": "Observed-column logistic MAR and explicit self/target/latent MNAR drivers are integrated with saved replay.",
-    "remaining": "Full source mask-mixture laws and indicator policy are not inferred from generic support; retain generative target-dependence distinctions.",
+    "verified_scope": "Independent probability/raw-draw oracles verify MAR observed-feature and MNAR self/target/latent laws and structured masks. Zero/full masks and failure RNG custody are retained.",
+    "remaining": "Source mixture weights, sampled severity and observation-indicator policy remain unverified; generative target dependence is not described as learner preprocessing.",
     "evidence": [
       "tests/priors/test_missingness.py",
-      "tests/priors/test_missingness_censor.py"
+      "docs/research/issue-30-paper-status/existing-operator-proof.json"
     ],
     "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
     "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
@@ -257,20 +240,19 @@
       "disposition": "INTERFACE_30",
       "notes": ""
     },
-    "status": "implemented_unverified",
+    "status": "implemented_verified",
     "public_interfaces": [
       "MissingnessPlan",
-      "SimulatorObservationRequest"
+      "draw_missingness"
     ],
     "documentation": [
-      "docs/issue-30-missingness.md",
-      "docs/issue-30-simulator-drivers.md"
+      "docs/issue-30-missingness.md"
     ],
-    "verified_scope": "Observed-column logistic MAR and explicit self/target/latent MNAR drivers are integrated with saved replay.",
-    "remaining": "Full source mask-mixture laws and indicator policy are not inferred from generic support; retain generative target-dependence distinctions.",
+    "verified_scope": "Independent probability/raw-draw oracles verify MAR observed-feature and MNAR self/target/latent laws and structured masks. Zero/full masks and failure RNG custody are retained.",
+    "remaining": "Source mixture weights, sampled severity and observation-indicator policy remain unverified; generative target dependence is not described as learner preprocessing.",
     "evidence": [
       "tests/priors/test_missingness.py",
-      "tests/priors/test_missingness_censor.py"
+      "docs/research/issue-30-paper-status/existing-operator-proof.json"
     ],
     "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
     "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
