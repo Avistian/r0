@@ -1,0 +1,105 @@
+{
+  "case": "simulator-mnar-cpu-configured-28",
+  "config": "simulator-mnar-cpu.json",
+  "profile": "configured",
+  "seed": 28,
+  "request_recipe_type": "FunctionalCausalRecipe",
+  "status": "PASS",
+  "emitted_source_recipe_version": "functional-causal-v1",
+  "task_type": "regression",
+  "rows": 32,
+  "features": 1,
+  "observation_oracle": {
+    "status": "NOT_MEASURED",
+    "scope": "configured observation numerical law not independently checked"
+  },
+  "archive_replay": "PASS",
+  "online_identity": "PASS",
+  "resume_no_new_tasks": "PASS",
+  "nonfinite_refusal": "PASS",
+  "query_label_invariance": "NOT_MEASURED",
+  "source_numerical_oracle": "NOT_RUN",
+  "source_distribution_equivalence": "NOT_VERIFIED",
+  "difficulty": "NOT_MEASURED",
+  "trained": 0,
+  "phase_groups": {
+    "clean_online_generation_seconds": 0.0018156510004700976,
+    "offline_generate_save_load_resume_seconds": 0.03669795299992984,
+    "observed_online_generation_seconds": 0.005490120999638748,
+    "independent_observation_oracle_seconds": 8.489996616845019e-07
+  },
+  "archive_sha256": "01b6f459402ebd0bea3cf001a810999ba249f1ec7b834bc316af66db48919f97",
+  "excerpt": {
+    "scope": "first eight rows only; full task checked",
+    "clean_inputs": [
+      [
+        0.028652926207216888
+      ],
+      [
+        -0.0025685739720142675
+      ],
+      [
+        -0.9127816046544885
+      ],
+      [
+        -0.25537786242553717
+      ],
+      [
+        2.024818165519895
+      ],
+      [
+        0.0967191128314674
+      ],
+      [
+        -0.33267567543622534
+      ],
+      [
+        0.2649712746411396
+      ]
+    ],
+    "observed_inputs": [
+      [
+        0.028652926207216888
+      ],
+      [
+        -0.0025685739720142675
+      ],
+      [
+        null
+      ],
+      [
+        -0.25537786242553717
+      ],
+      [
+        2.024818165519895
+      ],
+      [
+        null
+      ],
+      [
+        -0.33267567543622534
+      ],
+      [
+        null
+      ]
+    ],
+    "context_indices": [
+      17,
+      31,
+      19,
+      22,
+      6,
+      2,
+      15,
+      29,
+      27,
+      30,
+      13,
+      24,
+      4,
+      28,
+      5,
+      26
+    ]
+  }
+}
