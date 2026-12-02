@@ -41,6 +41,12 @@ def source_inspection(
         if component is not None:
             raise ValueError("Mitra sources have no composite children")
         return mitra_steps(task, indices, add, limits=limits)
+    if raw.get("version") == "sampled-i2-converted-geometry-v1":
+        from r0.modules.priors.lib.i2_converted_inspection import i2_converted_steps
+
+        if component is not None:
+            raise ValueError("typed I2 has no composite children")
+        return i2_converted_steps(task, indices, add, limits=limits)
     if raw.get("version") == "sampled-i2-actual-batch-v1":
         from r0.modules.priors.lib.i2_batch_inspection import i2_batch_steps
 

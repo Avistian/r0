@@ -13,6 +13,7 @@ from r0.modules.generation.lib.i2_geometry_construction import decode_i2_candida
 from r0.modules.generation.lib.requests import RunRequest
 from r0.modules.priors.lib.causal_limits import CausalLimits
 from r0.modules.priors.lib.i2_batch_geometry import SampledI2BatchGeometry
+from r0.modules.priors.lib.i2_converted_geometry import SampledI2ConvertedGeometry
 from r0.modules.priors.lib.i2_exhaustion import I2ProposalExhaustedError
 from r0.modules.priors.lib.i2_geometry import SampledI2Geometry
 
@@ -120,7 +121,7 @@ def write_failure_evidence(
 
 def verify_failure_evidence(
     event: dict[str, Any], failure_log: Path, request: RunRequest
-) -> SampledI2Geometry | SampledI2BatchGeometry | None:
+) -> SampledI2Geometry | SampledI2BatchGeometry | SampledI2ConvertedGeometry | None:
     """Verify a failure's sidecar before treating its task ID as terminal.
 
     Legacy failures without evidence retain their existing behavior. Local runner
