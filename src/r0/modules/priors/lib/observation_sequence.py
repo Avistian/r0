@@ -6,6 +6,7 @@ from typing import Any, cast
 from r0.modules.priors.lib.causal_limits import CausalLimits
 from r0.modules.priors.lib.imputation import ImputationSpec
 from r0.modules.priors.lib.joint_function_admission import function_record_cost
+from r0.modules.priors.lib.kumo_relabel import KumoRelabelPlan
 from r0.modules.priors.lib.latent_confounding import LatentConfoundingPlan
 from r0.modules.priors.lib.measurement_pipeline import MeasurementStage
 from r0.modules.priors.lib.missingness import MissingnessPlan
@@ -74,6 +75,11 @@ class TargetTransformObservationStage(_Stage):
 
 
 @dataclass(frozen=True, slots=True)
+class KumoRelabelObservationStage(_Stage):
+    plan: KumoRelabelPlan
+
+
+@dataclass(frozen=True, slots=True)
 class TargetNoiseObservationStage(_Stage):
     plan: TargetNoisePlan | TargetMixtureNoisePlan
 
@@ -96,6 +102,7 @@ type ObservationStage = (
     | QueryShiftObservationStage
     | EncodingObservationStage
     | TargetTransformObservationStage
+    | KumoRelabelObservationStage
     | TargetNoiseObservationStage
     | MaskObservationStage
     | ImputationObservationStage
@@ -113,6 +120,7 @@ _STAGES: dict[type[_Stage], tuple[str, str, tuple[type[Any], ...]]] = {
         "plan",
         (TargetTransformPlan, SupportTargetTransformPlan),
     ),
+    KumoRelabelObservationStage: ("kumo-relabel", "plan", (KumoRelabelPlan,)),
     TargetNoiseObservationStage: (
         "target-noise",
         "plan",
