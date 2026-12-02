@@ -1,4 +1,4 @@
-# Issue 29 tree extreme-case cards (T29-08, boundary and structure)
+# Issue 29 tree extreme-case cards (T29-08)
 
 Each card is an authored `RecursiveForest` record with probe rows and answers
 derived by hand from the rules below, not copied from generator output. Feature
@@ -6,7 +6,9 @@ indices are zero-based, so "x0" is the issue's "x1". Paths list visited node
 indices from the root to the leaf, one path per tree. Routing is float64 and
 inclusive: a row goes left when `x[feature] <= threshold`, otherwise right.
 Declared node intervals record the region a node owns; they do not clip inputs.
-Regression forests return the mean of the reached leaf values. Classification
+Regression forests divide each reached leaf value by the tree count, rounding
+each quotient to float64, then add the quotients exactly (`math.fsum`), so the
+result is the correctly rounded sum of the rounded quotients. Classification
 forests return the majority label, with the forest's declared tie policy.
 
 Check every card through the public API, a generated task and a saved archive:
@@ -27,13 +29,24 @@ archive that it reloads and regenerates.
 | empty-leaf-depth-two | Root `x0 <= 0.25`. Left child `x1 <= 0.5`: leaves -2 and -1. Right child repeats `x0 <= 0.25` over the interval (0.25, 1]. Its left leaf (node 5, value 99) needs x0 <= 0.25 and x0 > 0.25 at once, so no finite row can reach it: it stays empty and 99 never appears. (0.1, 0.5) ties x1 and goes to -2; (0.25, 0.9) ties x0 and goes left, then to -1; 0.25000000000000006 goes right twice, to 3. |
 | one-occupied-leaf | Root `x0 <= 1e6`: left leaf 4, right leaf -4. Standard-normal task rows and the probes -3, 0, 3 and 1e6 all go left, so a generated task occupies one leaf. The next float64 above 1e6, 1000000.0000000001, reaches the right leaf, so that leaf is rare, not structurally empty. |
 | class-tie | Tree A: `x0 <= 0.25` gives label 0, else 1. Tree B: `x0 <= 0.5` gives label 1, else 0. Votes (A, B) for 0.1, 0.25, 0.3, 0.5, 0.6 are (0,1), (0,1), (1,1), (1,1), (1,0). The tied rows 0.1, 0.25 and 0.6 resolve to the smaller label under `smallest`, the larger under `largest`, and tree A's vote under `first-tree`: 0, 0, 0 / 1, 1, 1 / 0, 0, 1. Rows 0.3 and 0.5 are unanimous 1. |
+| three-way-vote-tie | Three classes. Tree A: `x0 <= 0.25` gives 0, else 1. Tree B: `x0 <= 0.5` gives 1, else 2. Tree C: `x0 <= 0.75` gives 2, else 0. Votes for 0.1, 0.25, 0.4, 0.6, 0.9 are (0,1,2), (0,1,2), (1,1,2), (1,2,2), (1,2,0). Three-way ties at 0.1, 0.25 and 0.9 give 0, 0, 0 under `smallest`, 2, 2, 2 under `largest` and tree A's vote 0, 0, 1 under `first-tree`. 0.4 and 0.6 are 2-to-1 majorities, 1 and 2. |
+| extreme-finite-leaves | Two stumps, `x0 <= 0` and `x0 <= 1`, each with leaves +M (left) and -M (right), where M = 1.7976931348623157e308 is the largest float64. At -1 both trees give M: M/2 + M/2 = M, with no overflow, although M + M would overflow. At 0.5 the votes are -M and M, so the mean is exactly 0. At 2 both give -M. A generated task keeps targets of ±M and 0. |
+| subnormal-leaves | Two identical stumps `x0 <= 0` with leaves 5e-324 (the smallest subnormal) and 1e-323 (twice it). At -1, 5e-324/2 rounds to 0 in float64 (ties to even), so the forest returns 0.0, not 5e-324. At 1, 1e-323/2 = 5e-324 exactly and the sum is 1e-323. This records a precision limit of the current divide-then-sum mean, not a desired property. |
+| cancelling-ensemble | Four trees in order: A = `x0 <= 0` ? 1e16 : 1, C = constant 1, B = `x0 <= 0` ? -1e16 : -1, D = constant 0. At -1 and at the tie 0 the leaves are 1e16, 1, -1e16, 0: the quotients 2.5e15, 0.25, -2.5e15 and 0 add exactly to 0.25. Adding them left to right in float64 would give 0, because 2.5e15 + 0.25 rounds back to 2.5e15. At 1 the leaves are 1, 1, -1, 0, which also give 0.25. |
+| identical-trees-three | Three copies of the stump `x0 <= 0.5` with leaves 0.9 and 2. A forest of identical trees has paths identical to one tree's, but its mean need not equal the leaf: fl(0.9/3) = 5404319552844595/2^54 ≈ 0.29999999999999998890, and three of those add exactly to 16212958658533785/2^54 ≈ 0.89999999999999991118. That sum lies exactly halfway between the float64 values 0.8999999999999999 and 0.9; ties-to-even rounding picks 0.8999999999999999. 2/3 rounds to 0.66666666666666662966, and three of those round back to exactly 2. |
+| identical-trees-four | Four copies of the same stump. Division by a power of two is exact for normal numbers, so the forest returns exactly 0.9 and 2, the single tree's values. |
 
 `empty_leaves` lists leaves no finite row can reach; generated tasks must never
 reach them. `task_occupied_leaves` lists, per tree, exactly which leaves the
 generated standard-normal task rows reach.
 
+The test also recomputes every regression answer with exact rational arithmetic
+on the rounded quotients.
+
 These cards cover the T29-08 boundary, tie, constant-stump, one-occupied-leaf,
-empty-leaf and repeated-split cases. Rare branches, class imbalance, extreme
-finite leaf scores, deep sparse trees, cancelling ensembles and fitted-backend
-export parity are separate follow-up work. Passing these checks says nothing
-about downstream learner benefit.
+empty-leaf, repeated-split, extreme finite leaf, subnormal, cancelling-ensemble,
+perfectly correlated (identical-tree) and multi-way vote-tie cases. Rare
+branches, class imbalance, deep sparse trees, probability-average versus
+hard-vote ensembles, boosting decompositions and fitted-backend export parity
+are separate follow-up work. Passing these checks says nothing about downstream
+learner benefit.

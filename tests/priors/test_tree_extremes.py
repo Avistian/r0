@@ -3,6 +3,7 @@
 import json
 import math
 from dataclasses import replace
+from fractions import Fraction
 from pathlib import Path
 from typing import Any
 
@@ -103,6 +104,22 @@ def test_task_leaf_occupancy_and_archive_replay(path: Path, tmp_path: Path):
     replay = p.generate_task(reopened, seed=7, task_id=29)
     assert torch.equal(replay.inputs, task.inputs)
     assert torch.equal(replay.targets, task.targets)
+
+
+def test_regression_answers_equal_exact_sum_of_rounded_quotients():
+    for path in CARDS:
+        data = card(path)
+        forest = p.recursive_forest_from_dict(data["forest"])
+        if forest.task != "regression":
+            continue
+        x = np.array(data["probes"], dtype=np.float64)
+        for row, expected in zip(
+            p.inspect_recursive_forest(forest, x), data["expected_outputs"], strict=True
+        ):
+            leaves = [
+                t.nodes[route[-1]].value[0] for t, route in zip(forest.trees, row, strict=True)
+            ]
+            assert float(sum(Fraction(v / len(leaves)) for v in leaves)) == expected[0]
 
 
 def test_repeated_split_leaf_is_unreachable_on_boundary_grid():
