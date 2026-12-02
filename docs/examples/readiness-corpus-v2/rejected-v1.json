@@ -1,0 +1,79 @@
+{
+  "status": "REJECTED_CORPUS_AUTHORING",
+  "pilot": {
+    "requested": 252,
+    "counts": {
+      "SAVED": 240,
+      "FAILED": 12
+    },
+    "training_consumed": 0,
+    "source_equivalence": "NOT_VERIFIED"
+  },
+  "v1": {
+    "requested": 1000,
+    "counts": {
+      "SAVED": 953,
+      "FAILED": 47
+    },
+    "training_consumed": 0,
+    "source_equivalence": "NOT_VERIFIED"
+  },
+  "reason": "Vector direct leaves requested under scalar-only mitra-prose-v1; generator correctly refused. Explicit v2 uses r0-extension-v1. No source guard weakened.",
+  "failed_ids": [
+    "task-0014",
+    "task-0035",
+    "task-0056",
+    "task-0077",
+    "task-0098",
+    "task-0119",
+    "task-0140",
+    "task-0161",
+    "task-0182",
+    "task-0203",
+    "task-0224",
+    "task-0245",
+    "task-0266",
+    "task-0287",
+    "task-0308",
+    "task-0329",
+    "task-0350",
+    "task-0371",
+    "task-0392",
+    "task-0413",
+    "task-0434",
+    "task-0455",
+    "task-0476",
+    "task-0497",
+    "task-0518",
+    "task-0539",
+    "task-0560",
+    "task-0581",
+    "task-0602",
+    "task-0623",
+    "task-0644",
+    "task-0665",
+    "task-0686",
+    "task-0707",
+    "task-0728",
+    "task-0749",
+    "task-0770",
+    "task-0791",
+    "task-0812",
+    "task-0833",
+    "task-0854",
+    "task-0875",
+    "task-0896",
+    "task-0917",
+    "task-0938",
+    "task-0959",
+    "task-0980"
+  ],
+  "errors": {
+    "ValueError: source profile requires disclosed scalar/uniform/cyclic controls": 47
+  },
+  "v1_driver_sha256": {
+    "recipes.py": "a62b2086a9c3e08a9065f39e4f7467ec55f6058c94f49773290a56dd639edf75",
+    "run.py": "8844137baf662a714a25fefb2d46076e0c824ac9d839d5072ad6d68bdc9d56bb"
+  },
+  "v1_core_source": "f07e7bfd5b8e23e7a6268233033ef8e9359536dd"
+}
