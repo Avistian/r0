@@ -219,17 +219,13 @@ bounded constructor below, then use the same offline and online loops above:
 from r0.modules import priors as p
 from r0.modules import generation as g
 
-controls = p.LinearRecipe(
-    rows=16, context_rows=8, features=2, signal_features=2, active_features=2
-)
+controls = p.LinearRecipe(rows=16, context_rows=8, features=2, signal_features=2, active_features=2)
 gp = p.PFNGPHyperpriorRecipe(
     controls,
     p.InputDistribution(distribution="uniform"),  # Explicit authored input law.
     prior="gamma-matern52",  # Or "fixed-rbf".
 )
-request = g.RunRequest(
-    gp, seed=7, count=2, group_size=2, max_seconds=120, max_bytes=16_000_000
-)
+request = g.RunRequest(gp, seed=7, count=2, group_size=2, max_seconds=120, max_bytes=16_000_000)
 ```
 
 [GP binding and retained witness](https://github.com/Avistian/r0/pull/249) documents covariance units and
@@ -247,17 +243,25 @@ For categorical features, attach an ordered observation request:
 
 ```python
 plan = p.PaperCategorizationPlan(
-    profile="p1", columns=(0, 1), cardinalities=(3, 5),
-    fraction=(1.0, 1.0), shuffle_fraction=(1.0, 1.0),
-    fit_scope="population", replacement=True,
+    profile="p1",
+    columns=(0, 1),
+    cardinalities=(3, 5),
+    fraction=(1.0, 1.0),
+    shuffle_fraction=(1.0, 1.0),
+    fit_scope="population",
+    replacement=True,
 )
 observation = g.OrderedObservationRequest.from_sequence(
     p.ObservationSequence((p.PaperCategorizationObservationStage(plan),))
 )
 request = g.RunRequest(
     p.PaperClassBoundaryRecipe(controls, 4, True, "population"),
-    seed=13, count=2, group_size=2, max_seconds=120,
-    max_bytes=16_000_000, observation=observation,
+    seed=13,
+    count=2,
+    group_size=2,
+    max_seconds=120,
+    max_bytes=16_000_000,
+    observation=observation,
 )
 ```
 
