@@ -1,0 +1,37 @@
+id,option,source,disposition,notes,status,scope_group
+SPEC.A04.01,softmax across channels,Accepted audit A04,SPEC_REQUIREMENT_ANCHOR,"I2 activation source; REQUIRED. These are vector operations, not scalar activations",implemented_verified,Se6f1d94c13f0
+SPEC.A04.02,maximum indicator,Accepted audit A04,SPEC_REQUIREMENT_ANCHOR,"I2 activation source; REQUIRED. These are vector operations, not scalar activations",implemented_verified,Se6f1d94c13f0
+SPEC.A04.03,rank,Accepted audit A04,SPEC_REQUIREMENT_ANCHOR,"I2 activation source; REQUIRED. These are vector operations, not scalar activations",implemented_verified,Se6f1d94c13f0
+SPEC.A04.04,argsort,Accepted audit A04,SPEC_REQUIREMENT_ANCHOR,"I2 activation source; REQUIRED. These are vector operations, not scalar activations",implemented_verified,Se6f1d94c13f0
+SPEC.A05.01,positive powers of ReLU,Accepted audit A05,SPEC_REQUIREMENT_ANCHOR,I2 activation source; REQUIRED. Domains and sampler placement explicit,implemented_verified,Se6f1d94c13f0
+SPEC.A05.02,signed absolute powers,Accepted audit A05,SPEC_REQUIREMENT_ANCHOR,I2 activation source; REQUIRED. Domains and sampler placement explicit,implemented_verified,Se6f1d94c13f0
+SPEC.A05.03,reciprocal absolute powers,Accepted audit A05,SPEC_REQUIREMENT_ANCHOR,I2 activation source; REQUIRED. Domains and sampler placement explicit,implemented_verified,Se6f1d94c13f0
+SPEC.A05.04,integer powers,Accepted audit A05,SPEC_REQUIREMENT_ANCHOR,I2 activation source; REQUIRED. Domains and sampler placement explicit,implemented_verified,Se6f1d94c13f0
+SPEC.A06.01,GP-derived activation/function option,Accepted audit A06,SPEC_REQUIREMENT_ANCHOR,I1/I2; SHARED #27 with #28 composition/inspection,implemented_verified,S1e372a35558c
+SPEC.A06.02,numerical domain safeguards,Accepted audit A06,SPEC_REQUIREMENT_ANCHOR,I1/I2; SHARED #27 with #28 composition/inspection,implemented_verified,S5aacd549d1d4
+SPEC.A06.03,activation shifts/scales,Accepted audit A06,SPEC_REQUIREMENT_ANCHOR,I1/I2; SHARED #27 with #28 composition/inspection,implemented_verified,S5aacd549d1d4
+SPEC.C01.01,Concatenate parents then transform,Accepted audit C01,SPEC_REQUIREMENT_ANCHOR,I2; REQUIRED,implemented_verified,S3b9f3681b6a0
+SPEC.C01.02,transform each parent separately,Accepted audit C01,SPEC_REQUIREMENT_ANCHOR,I2; REQUIRED,implemented_verified,S3b9f3681b6a0
+SPEC.C02.01,Sum,Accepted audit C02,SPEC_REQUIREMENT_ANCHOR,I2/L1/L2; REQUIRED,implemented_verified,S3b9f3681b6a0
+SPEC.C02.02,product,Accepted audit C02,SPEC_REQUIREMENT_ANCHOR,I2/L1/L2; REQUIRED,implemented_verified,S3b9f3681b6a0
+SPEC.C02.03,maximum,Accepted audit C02,SPEC_REQUIREMENT_ANCHOR,I2/L1/L2; REQUIRED,implemented_verified,S3b9f3681b6a0
+SPEC.C02.04,logsumexp,Accepted audit C02,SPEC_REQUIREMENT_ANCHOR,I2/L1/L2; REQUIRED,implemented_verified,S3b9f3681b6a0
+SPEC.C02.05,average,Accepted audit C02,SPEC_REQUIREMENT_ANCHOR,I2/L1/L2; REQUIRED,implemented_verified,S3b9f3681b6a0
+SPEC.C02.06,weighted aggregation,Accepted audit C02,SPEC_REQUIREMENT_ANCHOR,I2/L1/L2; REQUIRED,implemented_verified,S3b9f3681b6a0
+SPEC.C02.07,neural aggregation,Accepted audit C02,SPEC_REQUIREMENT_ANCHOR,I2/L1/L2; REQUIRED,implemented_verified,S3b9f3681b6a0
+SPEC.C03.01,Softmax-weighted aggregation,Accepted audit C03,SPEC_REQUIREMENT_ANCHOR,M2; REQUIRED,implemented_verified,S3b9f3681b6a0
+SPEC.C03.02,nonlinear mechanism plus linearly projected parents,Accepted audit C03,SPEC_REQUIREMENT_ANCHOR,M2; REQUIRED,implemented_verified,S3b9f3681b6a0
+SPEC.F01.01,Linear/sparse,Accepted audit F01,SPEC_REQUIREMENT_ANCHOR,I2/P3/L2/M2; SHARED #27/#28. Composition and trace support required,implemented_verified,S71d983e609d3
+SPEC.F01.02,quadratic,Accepted audit F01,SPEC_REQUIREMENT_ANCHOR,I2/P3/L2/M2; SHARED #27/#28. Composition and trace support required,implemented_verified,S71d983e609d3
+SPEC.F01.03,GP/kernel,Accepted audit F01,SPEC_REQUIREMENT_ANCHOR,I2/P3/L2/M2; SHARED #27/#28. Composition and trace support required,implemented_verified,Sf8008a1fb763
+SPEC.F01.04,RFF,Accepted audit F01,SPEC_REQUIREMENT_ANCHOR,I2/P3/L2/M2; SHARED #27/#28. Composition and trace support required,implemented_verified,S71d983e609d3
+SPEC.F01.05,periodic,Accepted audit F01,SPEC_REQUIREMENT_ANCHOR,I2/P3/L2/M2; SHARED #27/#28. Composition and trace support required,implemented_verified,Sd0aa886d0137
+SPEC.F01.06,spatial,Accepted audit F01,SPEC_REQUIREMENT_ANCHOR,I2/P3/L2/M2; SHARED #27/#28. Composition and trace support required,implemented_verified,S1d15866bad74
+SPEC.F01.07,piecewise,Accepted audit F01,SPEC_REQUIREMENT_ANCHOR,I2/P3/L2/M2; SHARED #27/#28. Composition and trace support required,implemented_verified,S71d983e609d3
+SPEC.F01.08,multiplicative functions,Accepted audit F01,SPEC_REQUIREMENT_ANCHOR,I2/P3/L2/M2; SHARED #27/#28. Composition and trace support required,implemented_verified,Sf19330d750ae
+SPEC.F02.01,Nearest-prototype discretization,Accepted audit F02,SPEC_REQUIREMENT_ANCHOR,I2/K1; REQUIRED,implemented_verified,S169121490da4
+SPEC.F02.02,clustering/EM-like plateau assignments,Accepted audit F02,SPEC_REQUIREMENT_ANCHOR,I2/K1; REQUIRED,implemented_verified,S169121490da4
+SPEC.F02.03,distance/width/power variations,Accepted audit F02,SPEC_REQUIREMENT_ANCHOR,I2/K1; REQUIRED,implemented_verified,S169121490da4
+SPEC.F03.01,"Products over eligible child functions, including neural and cluster children",Accepted audit F03,SPEC_REQUIREMENT_ANCHOR,I2/K1; REQUIRED. Preserve source-specific restrictions and broader r0 recipes,implemented_verified,Sf19330d750ae
+SPEC.T01.01,Direct random split/threshold/leaf trees,Accepted audit T01,SPEC_REQUIREMENT_ANCHOR,P2/I2/M1; REQUIRED reusable SCM components; standalone portfolio #29,implemented_verified,Sd59ccafd7250
+SPEC.T01.02,symmetric/oblivious tree components,Accepted audit T01,SPEC_REQUIREMENT_ANCHOR,P2/I2/M1; REQUIRED reusable SCM components; standalone portfolio #29,implemented_verified,Sd8c01a986977

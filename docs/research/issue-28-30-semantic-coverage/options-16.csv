@@ -1,0 +1,37 @@
+id,option,source,disposition,notes,status,scope_group
+I2.category.09,Neighbor-only selector,I2 E; I2S _converter.py,REQUIRED_28,,implemented_verified,Sd10ee6e5ee14
+I2.category.10,Softmax-only selector,I2 E; I2S _converter.py,REQUIRED_28,,implemented_verified,Sd10ee6e5ee14
+I2.category.11,All-converter selector,I2 E; I2S _converter.py,REQUIRED_28,,implemented_verified,Sd10ee6e5ee14
+I2.category.12,All-channel nearest-prototype input,I2 E; I2S _converter.py,REQUIRED_28,,implemented_verified,Sd10ee6e5ee14
+I2.category.13,Subset-channel nearest-prototype input,I2 E; I2S _converter.py,REQUIRED_28,,implemented_verified,Sd10ee6e5ee14
+I2.category.14,Unchanged downstream latent vector,I2 E; I2S _converter.py,REQUIRED_28,,implemented_verified,Sd10ee6e5ee14
+I2.category.15,Selected category center,I2 E; I2S _converter.py,REQUIRED_28,,implemented_verified,Sd10ee6e5ee14
+I2.category.16,Transformed category center,I2 E; I2S _converter.py,REQUIRED_28,,implemented_verified,Sd10ee6e5ee14
+I2.category.17,Broadcast category index,I2 E; I2S _converter.py,REQUIRED_28,,implemented_verified,Sd10ee6e5ee14
+I2.category.18,Standardized stochastic softmax logits,I2 E; I2S _converter.py,REQUIRED_28,,implemented_verified,Sd10ee6e5ee14
+I2.category.19,Log-positive-weight class biases,I2 E; I2S _converter.py,REQUIRED_28,,implemented_verified,Sd10ee6e5ee14
+I2.category.20,Nonfinite-logit source replacement,I2 E; I2S _converter.py,REQUIRED_28,r0 numerical failures explicit; no silent repair.,implemented_verified,Sd10ee6e5ee14
+I2.converter.01,Numerical identity converter,I2 E; I2S _converter.py,REQUIRED_28,,implemented_verified,Sc521df651ac5
+I2.converter.02,Historical hidden-state Kumaraswamy converter,I2 E; I2S _converter.py,REQUIRED_28,Historical tuple intent retains a copied raw readout in r0; actual pinned graph alias behavior is separately recorded as I2.converter.02.graph. See 0028-wrapper-source-laws.md and 0028-node-pipeline-sampling-laws.md.,implemented_verified,S86228b85fa7a
+I2.converter.03,Historical hidden-state activation converter,I2 E; I2S _converter.py,REQUIRED_28,Historical tuple intent retains a copied raw readout in r0; actual pinned graph alias behavior is separately recorded as I2.converter.03.graph. See 0028-wrapper-source-laws.md and 0028-node-pipeline-sampling-laws.md.,implemented_verified,S02ddc2b7664e
+I2.converter.02.graph,Historical graph Kumaraswamy converter alias behavior,I2S _converter.py historical branch; _node_function.py slice replacement at commit 9530bd65a7b806f6ad4f9f4335af745577e9d3cc,REQUIRED_28,Propagated state and extracted column both receive transformed values before later innovation and node importance. Preserve by value as a named variant; distinguish from copied-raw historical tuple reconstruction. Source contradiction discovered during implementation; sampled source integration and full evidence remain required.,implemented_verified,S46c4a03ecf9f
+I2.converter.03.graph,Historical graph activation converter alias behavior,I2S _converter.py historical branch; _node_function.py slice replacement at commit 9530bd65a7b806f6ad4f9f4335af745577e9d3cc,REQUIRED_28,Propagated state and extracted column both receive transformed values before later innovation and node importance. Preserve by value as a named variant; distinguish from copied-raw historical tuple reconstruction. Source contradiction discovered during implementation; sampled source integration and full evidence remain required.,implemented_verified,S75dcf66d1c1e
+I2.measurement.01,Corrected readout Kumaraswamy converter,I2S _converter.py,INTERFACE_30,,implemented_unverified,Sa6b84dbb721c
+I2.measurement.02,Corrected readout activation converter,I2S _converter.py,INTERFACE_30,,implemented_unverified,Sa6b84dbb721c
+I2.measurement.03,Disable target warp,I2S _converter.py,INTERFACE_30,,implemented_unverified,Sa6b84dbb721c
+I2.activation.01,Log-absolute stabilized,I2 E; I2S _activation.py,REQUIRED_28,,implemented_verified,S38b63a66d87e
+I2.activation.02,Log-sigmoid,I2 E; I2S _activation.py,REQUIRED_28,,implemented_verified,Saa493bab1319
+I2.activation.03,Rounding,I2 E; I2S _activation.py,REQUIRED_28,,implemented_verified,Saa493bab1319
+I2.activation.04,Softmax across channels,I2 E; I2S _activation.py,REQUIRED_28,,implemented_verified,Saa493bab1319
+I2.activation.05,Tied-maximum indicator,I2 E; I2S _activation.py,REQUIRED_28,,implemented_verified,Saa493bab1319
+I2.activation.06,One-hot argmax paper variant,I2 E; I2S _activation.py,REQUIRED_28,,implemented_verified,Saa493bab1319
+I2.activation.07,Channel rank,I2 E; I2S _activation.py,REQUIRED_28,,implemented_verified,Saa493bab1319
+I2.activation.08,Channel argsort,I2 E; I2S _activation.py,REQUIRED_28,,implemented_verified,Saa493bab1319
+I2.activation.09,Positive ReLU powers,I2 E; I2S _activation.py,REQUIRED_28,,implemented_verified,S38b63a66d87e
+I2.activation.10,Signed absolute powers,I2 E; I2S _activation.py,REQUIRED_28,,implemented_verified,Saa493bab1319
+I2.activation.11,Stabilized reciprocal absolute powers,I2 E; I2S _activation.py,REQUIRED_28,,implemented_verified,Saa493bab1319
+I2.activation.12,Integer powers,I2 E; I2S _activation.py,REQUIRED_28,,implemented_verified,Saa493bab1319
+I2.activation.13,"Paper interval[0,1] indicator",I2 E; I2S _activation.py,REQUIRED_28,,implemented_verified,S38b63a66d87e
+I2.activation.14,Source abs(x)<=1 indicator,I2 E; I2S _activation.py,REQUIRED_28,,implemented_verified,Saa493bab1319
+I2.activation.15,Source sign(0)=1,I2 E; I2S _activation.py,REQUIRED_28,,implemented_verified,S3b09a3af49af
+I2.activation.16,Source Heaviside(0)=1,I2 E; I2S _activation.py,REQUIRED_28,,implemented_verified,S3b09a3af49af

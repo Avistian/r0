@@ -1,0 +1,22 @@
+{
+  "S5039fba46755": {
+    "public_interfaces": [
+      "run_generation",
+      "load_group",
+      "OnlineDatasetStream"
+    ],
+    "verified_scope": "Actual archive/resume and online identity are retained in numerous finite public-family witnesses; trained=False acknowledgements are not training consumption evidence.",
+    "remaining": "Large-scale throughput/RSS, hosted/GPU behavior and consumed training batches remain unmeasured.",
+    "documentation": [],
+    "evidence": [
+      "https://github.com/Avistian/r0/pull/170",
+      "https://github.com/Avistian/r0/pull/175",
+      "https://github.com/Avistian/r0/pull/179"
+    ],
+    "next_owner": "root",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "remaining_kind": "source_assembly_and_qualification",
+    "independent_final_acceptance": "PENDING"
+  }
+}

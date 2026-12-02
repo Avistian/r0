@@ -1,0 +1,261 @@
+{
+  "S367e347fac2e": {
+    "public_interfaces": [
+      "FunctionalCausalRecipe",
+      "FittedTreePlan",
+      "PopulationTreePlan",
+      "FrozenTreeFunction"
+    ],
+    "verified_scope": "Five backend families have finite native-output and replay evidence; named source law/lifetime qualifications remain per record. Retained90-cell/660-tree fitted structural audit reports1741 boundary crossings and fit-row occupancy; not unseen-query occupancy.",
+    "remaining": "Named independent-output backend exists; batch-fit lifecycle, source architecture and historical backend defaults must remain distinguished. Full source assembly and production/hosted qualification remain separate.",
+    "documentation": [
+      "https://github.com/Avistian/r0/blob/00e86ea/docs/issue-29-backend-compatibility.md"
+    ],
+    "evidence": [
+      "https://github.com/Avistian/r0/blob/e9603a7/docs/research/0028-tree-scoped-acceptance.json",
+      "https://github.com/Avistian/r0/blob/d3968e2/docs/issue-29-fitted-structure.md"
+    ],
+    "next_owner": "issue29",
+    "implementation_reference": "main4a5083c components; proposed PR182/183/185 finite evidence",
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "remaining_kind": "source_assembly_and_qualification",
+    "independent_final_acceptance": "PENDING"
+  },
+  "S049d6544b45d": {
+    "public_interfaces": [
+      "FunctionalCausalRecipe",
+      "FittedTreePlan",
+      "PopulationTreePlan",
+      "FrozenTreeFunction"
+    ],
+    "verified_scope": "Five backend families have finite native-output and replay evidence; named source law/lifetime qualifications remain per record. Retained90-cell/660-tree fitted structural audit reports1741 boundary crossings and fit-row occupancy; not unseen-query occupancy.",
+    "remaining": "Explicit batch-refit-reference construction exists. A new batch creates a new fit; replay stays frozen rather than refitting on every evaluation. Full source assembly and production/hosted qualification remain separate.",
+    "documentation": [
+      "https://github.com/Avistian/r0/blob/00e86ea/docs/issue-29-backend-compatibility.md"
+    ],
+    "evidence": [
+      "https://github.com/Avistian/r0/blob/e9603a7/docs/research/0028-tree-scoped-acceptance.json",
+      "https://github.com/Avistian/r0/blob/d3968e2/docs/issue-29-fitted-structure.md"
+    ],
+    "next_owner": "issue29",
+    "implementation_reference": "main4a5083c components; proposed PR182/183/185 finite evidence",
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "remaining_kind": "source_assembly_and_qualification",
+    "independent_final_acceptance": "PENDING"
+  },
+  "S17ba058859d4": {
+    "public_interfaces": [
+      "sample_tabicl_activation_pipelines",
+      "sample_tabicl_population_tree_graph"
+    ],
+    "verified_scope": "Scoped existing component arithmetic, replay and admission evidence described by the linked option audits; historical author checks, not a new independent full-prior verdict.",
+    "remaining": "Complete source assembly, selected joint sampling law and all meaningful compositions are not implied by component verification.",
+    "documentation": [
+      "docs/issue-28-tabicl-mask-profiles.md",
+      "docs/issue-28-tabicl-option-audit.md"
+    ],
+    "evidence": [
+      "https://github.com/Avistian/r0/blob/18705837f3e88a09e99d8e93ae9d986f2f26790c/docs/research/issue-28-semantic-status/options-02.csv"
+    ],
+    "next_owner": "issue28",
+    "implementation_reference": "main:4a5083c plus explicitly named proposed PRs",
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "remaining_kind": "source_assembly_and_qualification",
+    "independent_final_acceptance": "PENDING"
+  },
+  "See3eaad4958d": {
+    "public_interfaces": [
+      "TabICLAddressedSource",
+      "TabICLRetriedSource"
+    ],
+    "documentation": [
+      "docs/research/issue-28-tabicl-dynamic-source.md",
+      "docs/research/issue-28-tabicl-retries.md"
+    ],
+    "verified_scope": "Actual source mixed MLP/tree subgroup composition and logical source selection exist; old missing-MLP/70:30 claims are superseded.",
+    "remaining": "Whole historical training-checkpoint reproduction is separate; preserve source subgroup lifecycle rather than substituting generic quotas.",
+    "evidence": [
+      "configs/generation/tabicl-source-mix-cpu.json",
+      "https://github.com/Avistian/r0/pull/165"
+    ],
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "next_owner": "issue30",
+    "independent_final_acceptance": "PENDING",
+    "remaining_kind": "source_assembly_and_qualification"
+  },
+  "S02f50c6a24c5": {
+    "public_interfaces": [
+      "CurriculumPlan",
+      "CurriculumPhase"
+    ],
+    "documentation": [
+      "docs/issue-30-curricula.md"
+    ],
+    "verified_scope": "Explicit phase-specific row controls and global task ranges are implemented.",
+    "remaining": "Retain the exact source three-stage lengths/row laws as a named source fixture; a generic phase list is not that fixture.",
+    "evidence": [],
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "next_owner": "issue30",
+    "independent_final_acceptance": "PENDING",
+    "remaining_kind": "source_assembly_and_qualification"
+  },
+  "S8856681ea7f8": {
+    "public_interfaces": [
+      "TabICLConversionOptions",
+      "sample_tabicl_conversion"
+    ],
+    "documentation": [
+      "docs/research/issue-28-tabicl-conversion.md"
+    ],
+    "verified_scope": "Pinned9530bd6 TabICL value/rank conversion contract is implemented: Gaussian value cutpoints or sampled full-batch row rank cutpoints, strict exceedances and occupied-label permutation/reversal. Literal boundary arithmetic and converted-MLP archive integration are documented.",
+    "remaining": "NumPy float64/RNG is an explicit adaptation, not upstream bitwise identity. Full-batch generative fit is intentional for I1; it is not OP context-only preprocessing. Whole source profile/retry-mixture acceptance remains separate.",
+    "evidence": [
+      "tests/priors/test_tabicl_conversion_math.py",
+      "docs/research/issue-30-paper-status/existing-operator-proof.json"
+    ],
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "next_owner": "issue30",
+    "independent_final_acceptance": "PENDING",
+    "remaining_kind": "source_assembly_and_qualification"
+  },
+  "Sd6d16d1876a5": {
+    "public_interfaces": [
+      "FunctionalCausalRecipe",
+      "FittedTreePlan",
+      "PopulationTreePlan",
+      "FrozenTreeFunction"
+    ],
+    "verified_scope": "Five backend families have finite native-output and replay evidence; named source law/lifetime qualifications remain per record. Retained90-cell/660-tree fitted structural audit reports1741 boundary crossings and fit-row occupancy; not unseen-query occupancy.",
+    "remaining": "Classifier/regressor family implemented; undisclosed numeric laws and fit/predict feature-layout lifetime use explicit r0 settings. Full source assembly and production/hosted qualification remain separate.",
+    "documentation": [
+      "https://github.com/Avistian/r0/blob/00e86ea/docs/issue-29-backend-compatibility.md"
+    ],
+    "evidence": [
+      "https://github.com/Avistian/r0/blob/e9603a7/docs/research/0028-tree-scoped-acceptance.json",
+      "https://github.com/Avistian/r0/blob/d3968e2/docs/issue-29-fitted-structure.md"
+    ],
+    "next_owner": "issue29",
+    "implementation_reference": "main4a5083c components; proposed PR182/183/185 finite evidence",
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "remaining_kind": "source_assembly_and_qualification",
+    "independent_final_acceptance": "PENDING"
+  },
+  "S7399917cba20": {
+    "public_interfaces": [
+      "FunctionalCausalRecipe",
+      "FittedTreePlan",
+      "PopulationTreePlan",
+      "FrozenTreeFunction"
+    ],
+    "verified_scope": "Named topology/output/lifetime variants; finite independent extreme cards do not measure the whole sampled portfolio. Direct-family structural evidence covers48 finite cases/144 trees/181 eligible boundary crossings; this does not prove every sampled hyperprior setting.",
+    "remaining": "Both prose and pseudocode variants exist; interval ownership, zero-based depth, tie choices and unspecified hyperpriors remain named reconstructions. Full source assembly and production/hosted qualification remain separate.",
+    "documentation": [
+      "docs/issue-28-mitra-recursive-forests.md"
+    ],
+    "evidence": [
+      "https://github.com/Avistian/r0/blob/e9603a7/docs/research/0028-tree-scoped-acceptance.json",
+      "https://github.com/Avistian/r0/blob/d87d977/docs/issue-29-tree-diversity.md"
+    ],
+    "next_owner": "issue29",
+    "implementation_reference": "main4a5083c components; proposed PR182/183/185 finite evidence",
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "remaining_kind": "source_assembly_and_qualification",
+    "independent_final_acceptance": "PENDING"
+  },
+  "S00a148391897": {
+    "public_interfaces": [
+      "MixedFitPopulation",
+      "PopulationTreePlan",
+      "MitraRecipe",
+      "generate_mitra_population"
+    ],
+    "verified_scope": "Mixed fitting populations retain Gaussian continuous inputs/targets, geometric categorical cardinalities and multinomial feature/classification-target draws. Existing lifecycle tests verify explicit scales/category support and independent backend predictions on fresh rows.",
+    "remaining": "Gaussian parameters, geometric probability, category masses and shared fit/prediction layout lifetime are explicit r0 settings; source full hyperprior and all settings are not certified.",
+    "documentation": [
+      "docs/issue-28-mitra-option-audit.md"
+    ],
+    "evidence": [
+      "tests/priors/test_fitted_lifecycles.py",
+      "tests/priors/test_mitra_population.py"
+    ],
+    "next_owner": "issue29",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "remaining_kind": "source_assembly_and_qualification",
+    "independent_final_acceptance": "PENDING"
+  },
+  "Sd95c768c40e2": {
+    "public_interfaces": [
+      "categorical_source_request",
+      "task_agreement_report"
+    ],
+    "documentation": [
+      "docs/issue-30-categorical-sources.md"
+    ],
+    "verified_scope": "Generic categorical mixtures and proposed agreement reports support declared cross-family experiments.",
+    "remaining": "Whole source component profiles and distinctiveness/benefit claims need separate fixed-budget evidence, not generic family availability.",
+    "evidence": [],
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "implementation_reference": "main categorical selection; proposed PR161 agreement report",
+    "next_owner": "issue30",
+    "independent_final_acceptance": "PENDING",
+    "remaining_kind": "source_assembly_and_qualification"
+  },
+  "S7c9ec6813a54": {
+    "public_interfaces": [
+      "MitraRecipe",
+      "RealizedMitraRecipe"
+    ],
+    "documentation": [
+      "docs/issue-28-mitra-populations.md",
+      "https://github.com/Avistian/r0/pull/157"
+    ],
+    "verified_scope": "DT/ET/RF/GBDT standalone fitting/prediction available; separate tree agent supplies native parity qualification.",
+    "remaining": "Use tree ownership ledger for exact fit-law caveats; whole M2 source component presets remain unverified.",
+    "evidence": [
+      "https://github.com/Avistian/r0/pull/157",
+      "https://github.com/Avistian/r0/pull/159"
+    ],
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "next_owner": "issue30",
+    "independent_final_acceptance": "PENDING",
+    "remaining_kind": "source_assembly_and_qualification"
+  },
+  "S4ec4724b6c6d": {
+    "public_interfaces": [
+      "DirectForestRecipe",
+      "RealizedDirectForestRecipe"
+    ],
+    "documentation": [
+      "docs/issue-28-direct-forest-tasks.md"
+    ],
+    "verified_scope": "Direct recursive forest portfolio and task/archive delivery exist; no fitting backend substituted.",
+    "remaining": "Exact M2 direct-RF source parameter profile remains caller qualified; see tree ownership ledger.",
+    "evidence": [],
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "next_owner": "issue30",
+    "independent_final_acceptance": "PENDING",
+    "remaining_kind": "source_assembly_and_qualification"
+  },
+  "Sf62e6bf3eb2f": {
+    "public_interfaces": [],
+    "verified_scope": "Single/multiple-parent DAG nodes and forward recursive graph assembly are supported. Authored topology distributions are not the undisclosed LimiX LCS mixing law.",
+    "remaining": "Source-specific assembly, unspecified distributions and independent whole-requirement acceptance remain unverified; inspect the retained component scope.",
+    "documentation": [],
+    "evidence": [
+      "src/r0/modules/priors/lib/functional_causal_node.py",
+      "src/r0/modules/priors/lib/structural_graph_algorithm.py",
+      "src/r0/modules/priors/lib/sampled_parent_graph.py"
+    ],
+    "next_owner": "issue29",
+    "implementation_reference": "main4a5083c components; sibling author draft, proposed PR208/212 where explicitly stated",
+    "source_fidelity": "UNKNOWN_UNDISCLOSED_DETAILS",
+    "remaining_kind": "source_assembly_and_qualification",
+    "independent_final_acceptance": "PENDING"
+  }
+}

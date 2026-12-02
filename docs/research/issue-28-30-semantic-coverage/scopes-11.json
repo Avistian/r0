@@ -1,0 +1,258 @@
+{
+  "S1d15866bad74": {
+    "public_interfaces": [
+      "FrozenEMFunction",
+      "FunctionalCausalRecipe"
+    ],
+    "verified_scope": "Named r0 normalized spatial basis uses explicit centers, widths, p/q and signed output map. Two128-row saved datasets were independently checked in NumPy; not undisclosed TabPFN3 peer-function parity.",
+    "remaining": "Conditional operator/lifecycle evidence, not all shapes, distributions, source mixtures, hosted runtime or downstream usefulness. Source-specific qualifications remain in the corresponding paper rows.",
+    "documentation": [
+      "docs/issue-28-spatial-functions.md"
+    ],
+    "evidence": [],
+    "next_owner": "issue28",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "remaining_kind": "source_assembly_and_qualification",
+    "independent_final_acceptance": "PENDING"
+  },
+  "Sf19330d750ae": {
+    "public_interfaces": [
+      "FrozenProductFunction",
+      "FrozenKumoProductFunction",
+      "JointFunctionPrior"
+    ],
+    "verified_scope": "Ordinary cheap-child products remain distinct from the broader Kumo product supporting neural and cluster children. Actual frozen-product evaluation and sampled child construction are present.",
+    "remaining": "Conditional operator/lifecycle evidence, not all shapes, distributions, source mixtures, hosted runtime or downstream usefulness. Source-specific qualifications remain in the corresponding paper rows.",
+    "documentation": [
+      "docs/issue-28-frozen-functions.md",
+      "docs/issue-28-i2-function-audit.md"
+    ],
+    "evidence": [
+      "src/r0/modules/priors/lib/frozen_kumo_product.py"
+    ],
+    "next_owner": "issue28",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "remaining_kind": "source_assembly_and_qualification",
+    "independent_final_acceptance": "PENDING"
+  },
+  "S169121490da4": {
+    "public_interfaces": [
+      "FrozenDiscretizationFunction",
+      "FrozenEMFunction",
+      "JointFunctionPrior"
+    ],
+    "verified_scope": "Nearest-prototype and soft EM-like plateau maps have literal distance/width/power equations, deterministic tie rules and retained center/output maps; they are not fitted mixture-density claims.",
+    "remaining": "Conditional operator/lifecycle evidence, not all shapes, distributions, source mixtures, hosted runtime or downstream usefulness. Source-specific qualifications remain in the corresponding paper rows.",
+    "documentation": [
+      "docs/issue-28-i2-function-audit.md",
+      "docs/issue-28-frozen-functions.md"
+    ],
+    "evidence": [
+      "tests/priors/test_frozen_functions.py"
+    ],
+    "next_owner": "issue28",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "remaining_kind": "source_assembly_and_qualification",
+    "independent_final_acceptance": "PENDING"
+  },
+  "Sd59ccafd7250": {
+    "public_interfaces": [
+      "FunctionalCausalRecipe",
+      "FittedTreePlan",
+      "PopulationTreePlan",
+      "FrozenTreeFunction"
+    ],
+    "verified_scope": "Reusable direct structural tree operation; source-specific whole-graph equivalence not implied. Direct-family structural evidence covers48 finite cases/144 trees/181 eligible boundary crossings; this does not prove every sampled hyperprior setting.",
+    "remaining": "Grouped anchor: direct laws exist; complete source-specific composition and extreme-case matrix remain to reconcile. Full source assembly and production/hosted qualification remain separate.",
+    "documentation": [
+      "docs/research/0028-tree-delivery-bundles.json"
+    ],
+    "evidence": [
+      "https://github.com/Avistian/r0/blob/e9603a7/docs/research/0028-tree-scoped-acceptance.json",
+      "https://github.com/Avistian/r0/blob/d87d977/docs/issue-29-tree-diversity.md"
+    ],
+    "next_owner": "issue29",
+    "implementation_reference": "main4a5083c components; proposed PR182/183/185 finite evidence",
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "remaining_kind": "source_assembly_and_qualification",
+    "independent_final_acceptance": "PENDING"
+  },
+  "Sd8c01a986977": {
+    "public_interfaces": [
+      "FunctionalCausalRecipe",
+      "FittedTreePlan",
+      "PopulationTreePlan",
+      "FrozenTreeFunction"
+    ],
+    "verified_scope": "Retained weighted features, calibration thresholds, Gaussian leaves, strict traversal and mean; historical independent numerical audit.",
+    "remaining": "Grouped anchor: oblivious component exists; standalone source-specific portfolio acceptance remains separate. Full source assembly and production/hosted qualification remain separate.",
+    "documentation": [
+      "docs/issue-28-i2-function-audit.md"
+    ],
+    "evidence": [
+      "https://github.com/Avistian/r0/blob/e9603a7/docs/research/0028-tree-scoped-acceptance.json"
+    ],
+    "next_owner": "issue29",
+    "implementation_reference": "main4a5083c components; proposed PR182/183/185 finite evidence",
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "remaining_kind": "source_assembly_and_qualification",
+    "independent_final_acceptance": "PENDING"
+  },
+  "S6740f9b942f2": {
+    "public_interfaces": [
+      "FunctionalCausalRecipe",
+      "FittedTreePlan",
+      "PopulationTreePlan",
+      "FrozenTreeFunction"
+    ],
+    "verified_scope": "Five backend families have finite native-output and replay evidence; named source law/lifetime qualifications remain per record. Retained90-cell/660-tree fitted structural audit reports1741 boundary crossings and fit-row occupancy; not unseen-query occupancy.",
+    "remaining": "Grouped anchor also requires the xgboost bundle. Five families exist; this row does not close their complete lifecycle and source-law matrix. Full source assembly and production/hosted qualification remain separate.",
+    "documentation": [
+      "https://github.com/Avistian/r0/blob/00e86ea/docs/issue-29-backend-compatibility.md"
+    ],
+    "evidence": [
+      "https://github.com/Avistian/r0/blob/e9603a7/docs/research/0028-tree-scoped-acceptance.json",
+      "https://github.com/Avistian/r0/blob/d3968e2/docs/issue-29-fitted-structure.md"
+    ],
+    "next_owner": "issue29",
+    "implementation_reference": "main4a5083c components; proposed PR182/183/185 finite evidence",
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "remaining_kind": "source_assembly_and_qualification",
+    "independent_final_acceptance": "PENDING"
+  },
+  "S2e9b9394b531": {
+    "public_interfaces": [
+      "ExogenousDistribution",
+      "InputDistribution",
+      "JointRootBase",
+      "PrototypeRootBase",
+      "JointRootPrior"
+    ],
+    "verified_scope": "Gaussian/uniform/truncated and mixture draws, bounded-ball/covariance and prototype roots and transformed root functions retain declared laws and snapshots. Explicit multivariate/prototype cases differ from unnamed source root catalogs.",
+    "remaining": "Conditional operator/lifecycle evidence, not all shapes, distributions, source mixtures, hosted runtime or downstream usefulness. Source-specific qualifications remain in the corresponding paper rows.",
+    "documentation": [
+      "docs/issue-28-exogenous-laws.md",
+      "docs/issue-28-joint-root-realization.md",
+      "docs/issue-28-prototype-roots.md",
+      "docs/issue-28-root-option-audit.md"
+    ],
+    "evidence": [],
+    "next_owner": "issue28",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "remaining_kind": "source_assembly_and_qualification",
+    "independent_final_acceptance": "PENDING"
+  },
+  "Se9987d4e62af": {
+    "public_interfaces": [
+      "NetworkInnovationRequest",
+      "NoiseResponse",
+      "ExogenousDistribution",
+      "FunctionalCausalRecipe"
+    ],
+    "verified_scope": "Internal Gaussian/Laplace/Student and declared exogenous innovations, hidden channels and noise placement/scope are implemented. The171/176 packets independently check stated nonzero Gaussian/network/SCM components; no universal moment or undisclosed prior claim.",
+    "remaining": "Conditional operator/lifecycle evidence, not all shapes, distributions, source mixtures, hosted runtime or downstream usefulness. Source-specific qualifications remain in the corresponding paper rows.",
+    "documentation": [
+      "docs/issue-28-network-innovations.md",
+      "docs/issue-28-sampled-innovations.md"
+    ],
+    "evidence": [
+      "https://github.com/Avistian/r0/blob/3a30096/docs/research/issue-28-noise-semantic-claims.json"
+    ],
+    "next_owner": "issue28",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "remaining_kind": "source_assembly_and_qualification",
+    "independent_final_acceptance": "PENDING"
+  },
+  "S3e33238d16e9": {
+    "public_interfaces": [
+      "TargetNoisePlan",
+      "TargetNoiseObservationStage"
+    ],
+    "verified_scope": "Observation target noise is retained separately from structural innovations with original targets and raw streams; independent regression/categorical noise oracles and archived examples are documented.",
+    "remaining": "Conditional operator/lifecycle evidence, not all shapes, distributions, source mixtures, hosted runtime or downstream usefulness. Source-specific qualifications remain in the corresponding paper rows.",
+    "documentation": [
+      "docs/issue-30-target-noise.md"
+    ],
+    "evidence": [
+      "tests/priors/test_target_noise.py"
+    ],
+    "next_owner": "issue28",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "remaining_kind": "source_assembly_and_qualification",
+    "independent_final_acceptance": "PENDING"
+  },
+  "S9c7c6cc7e038": {
+    "public_interfaces": [
+      "NetworkObservationRequest",
+      "GeometryGraphRequest",
+      "NativeVectorRecipe",
+      "CausalRecipe"
+    ],
+    "verified_scope": "Scalar/vector state and channel-level observation roles, hidden/unobserved nodes and explicit ancestor/descendant/common-cause/collider/disconnected designs are supported. Role choices and target-feature overlap are explicit retained metadata.",
+    "remaining": "Conditional operator/lifecycle evidence, not all shapes, distributions, source mixtures, hosted runtime or downstream usefulness. Source-specific qualifications remain in the corresponding paper rows.",
+    "documentation": [
+      "docs/issue-28-network-observations.md",
+      "docs/issue-28-native-vectors.md",
+      "docs/issue-28-sampled-geometry-archive.md"
+    ],
+    "evidence": [],
+    "next_owner": "issue28",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "remaining_kind": "source_assembly_and_qualification",
+    "independent_final_acceptance": "PENDING"
+  },
+  "S8f3a819fd4fc": {
+    "public_interfaces": [
+      "NativeCausalRecipe",
+      "NativeVectorRecipe",
+      "ConvertedCausalRecipe",
+      "VariableDomain",
+      "CategoricalConverter"
+    ],
+    "verified_scope": "Native continuous/discrete emissions, one-hot descendant state and categorical readout/state conversion modes have explicit vocabularies and independent primitive-conditional numeric witnesses. Authored Gaussian/softmax/prototype equations do not certify every sampled domain law.",
+    "remaining": "Conditional operator/lifecycle evidence, not all shapes, distributions, source mixtures, hosted runtime or downstream usefulness. Source-specific qualifications remain in the corresponding paper rows.",
+    "documentation": [
+      "docs/native-causal-variables.md",
+      "docs/issue-28-native-vectors.md",
+      "docs/issue-28-categorical-converters.md"
+    ],
+    "evidence": [
+      "https://github.com/Avistian/r0/blob/0600d2a/docs/research/native-category-numerics/semantic-claims.json"
+    ],
+    "next_owner": "issue28",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "remaining_kind": "source_assembly_and_qualification",
+    "independent_final_acceptance": "PENDING"
+  },
+  "S8bda1228fbb8": {
+    "public_interfaces": [
+      "HardIntervention",
+      "SoftIntervention",
+      "CausalInterventionRecipe",
+      "generate_causal_pair"
+    ],
+    "verified_scope": "Hard state/readout/native clamps and explicit soft replacements support matched-noise and fresh-population pairs. Finite independent matched-sample/moment witnesses supplement lifecycle archive/replay; source soft-prior redraw distributions remain qualified.",
+    "remaining": "Conditional operator/lifecycle evidence, not all shapes, distributions, source mixtures, hosted runtime or downstream usefulness. Source-specific qualifications remain in the corresponding paper rows.",
+    "documentation": [
+      "docs/issue-28-causal-interventions.md",
+      "docs/issue-28-vector-interventions.md",
+      "docs/issue-28-sampled-intervention-policies.md"
+    ],
+    "evidence": [
+      "https://github.com/Avistian/r0/blob/3a30096/docs/research/issue-28-noise-semantic-claims.json"
+    ],
+    "next_owner": "issue28",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "remaining_kind": "source_assembly_and_qualification",
+    "independent_final_acceptance": "PENDING"
+  }
+}

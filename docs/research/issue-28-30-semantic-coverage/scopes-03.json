@@ -1,0 +1,258 @@
+{
+  "S03798b60cc62": {
+    "public_interfaces": [
+      "TypedTopologyRequest",
+      "TypedParentTopologyRequest",
+      "SourceRootProfile",
+      "PrototypeRootBase"
+    ],
+    "verified_scope": "Scoped existing component arithmetic, replay and admission evidence described by the linked option audits; historical author checks, not a new independent full-prior verdict.",
+    "remaining": "Complete source assembly, selected joint sampling law and all meaningful compositions are not implied by component verification. Gamma redirection, allocation, cardinality rounding and prototype laws retain named r0 adaptations; complete runnable source mixture is not verified.",
+    "documentation": [
+      "docs/issue-28-atomic-delivery.md",
+      "docs/issue-28-gamma-cardinality.md",
+      "docs/issue-28-xavier-networks.md",
+      "docs/issue-28-p2-mechanism-readout-audit.md"
+    ],
+    "evidence": [
+      "https://github.com/Avistian/r0/blob/18705837f3e88a09e99d8e93ae9d986f2f26790c/docs/research/issue-28-semantic-status/options-02.csv"
+    ],
+    "next_owner": "issue28",
+    "implementation_reference": "main:4a5083c plus explicitly named proposed PRs",
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "remaining_kind": "source_assembly_and_qualification",
+    "independent_final_acceptance": "PENDING"
+  },
+  "S005550bd1e12": {
+    "public_interfaces": [
+      "FunctionalCausalRecipe",
+      "FittedTreePlan",
+      "PopulationTreePlan",
+      "FrozenTreeFunction"
+    ],
+    "verified_scope": "Reusable direct structural tree operation; source-specific whole-graph equivalence not implied. Direct-family structural evidence covers48 finite cases/144 trees/181 eligible boundary crossings; this does not prove every sampled hyperprior setting.",
+    "remaining": "Reusable direct tree mappings exist. The inventory does not disclose enough law detail to identify one exact upstream tree prior from these alternatives. Full source assembly and production/hosted qualification remain separate.",
+    "documentation": [
+      "docs/research/0028-tree-delivery-bundles.json"
+    ],
+    "evidence": [
+      "https://github.com/Avistian/r0/blob/e9603a7/docs/research/0028-tree-scoped-acceptance.json",
+      "https://github.com/Avistian/r0/blob/d87d977/docs/issue-29-tree-diversity.md"
+    ],
+    "next_owner": "issue29",
+    "implementation_reference": "main4a5083c components; proposed PR182/183/185 finite evidence",
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "remaining_kind": "source_assembly_and_qualification",
+    "independent_final_acceptance": "PENDING"
+  },
+  "Sfbc7b317900a": {
+    "public_interfaces": [
+      "TypedTopologyRequest",
+      "TypedParentTopologyRequest",
+      "SourceRootProfile",
+      "PrototypeRootBase"
+    ],
+    "verified_scope": "Scoped existing component arithmetic, replay and admission evidence described by the linked option audits; historical author checks, not a new independent full-prior verdict.",
+    "remaining": "Complete source assembly, selected joint sampling law and all meaningful compositions are not implied by component verification. Gamma redirection, allocation, cardinality rounding and prototype laws retain named r0 adaptations; complete runnable source mixture is not verified.",
+    "documentation": [
+      "docs/issue-28-atomic-delivery.md",
+      "docs/issue-28-edge-innovations.md",
+      "docs/issue-28-pipeline-family-plan.md",
+      "docs/issue-28-p2-mechanism-readout-audit.md"
+    ],
+    "evidence": [
+      "https://github.com/Avistian/r0/blob/18705837f3e88a09e99d8e93ae9d986f2f26790c/docs/research/issue-28-semantic-status/options-02.csv"
+    ],
+    "next_owner": "issue28",
+    "implementation_reference": "main:4a5083c plus explicitly named proposed PRs",
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "remaining_kind": "source_assembly_and_qualification",
+    "independent_final_acceptance": "PENDING"
+  },
+  "S0a71cc228e0f": {
+    "public_interfaces": [
+      "TypedTopologyRequest",
+      "TypedParentTopologyRequest",
+      "SourceRootProfile",
+      "PrototypeRootBase"
+    ],
+    "verified_scope": "Scoped existing component arithmetic, replay and admission evidence described by the linked option audits; historical author checks, not a new independent full-prior verdict.",
+    "remaining": "Complete source assembly, selected joint sampling law and all meaningful compositions are not implied by component verification. Gamma redirection, allocation, cardinality rounding and prototype laws retain named r0 adaptations; complete runnable source mixture is not verified.",
+    "documentation": [
+      "docs/issue-28-exogenous-laws.md",
+      "docs/issue-28-root-option-audit.md",
+      "docs/issue-28-p2-mechanism-readout-audit.md"
+    ],
+    "evidence": [
+      "https://github.com/Avistian/r0/blob/18705837f3e88a09e99d8e93ae9d986f2f26790c/docs/research/issue-28-semantic-status/options-02.csv"
+    ],
+    "next_owner": "issue28",
+    "implementation_reference": "main:4a5083c plus explicitly named proposed PRs",
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "remaining_kind": "source_assembly_and_qualification",
+    "independent_final_acceptance": "PENDING"
+  },
+  "S0bfd1159d298": {
+    "public_interfaces": [
+      "TypedTopologyRequest",
+      "TypedParentTopologyRequest",
+      "SourceRootProfile",
+      "PrototypeRootBase"
+    ],
+    "verified_scope": "Scoped existing component arithmetic, replay and admission evidence described by the linked option audits; historical author checks, not a new independent full-prior verdict.",
+    "remaining": "Complete source assembly, selected joint sampling law and all meaningful compositions are not implied by component verification. Gamma redirection, allocation, cardinality rounding and prototype laws retain named r0 adaptations; complete runnable source mixture is not verified.",
+    "documentation": [
+      "docs/issue-28-root-option-audit.md",
+      "docs/issue-28-p2-mechanism-readout-audit.md"
+    ],
+    "evidence": [
+      "https://github.com/Avistian/r0/blob/18705837f3e88a09e99d8e93ae9d986f2f26790c/docs/research/issue-28-semantic-status/options-02.csv"
+    ],
+    "next_owner": "issue28",
+    "implementation_reference": "main:4a5083c plus explicitly named proposed PRs",
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "remaining_kind": "source_assembly_and_qualification",
+    "independent_final_acceptance": "PENDING"
+  },
+  "S891899afb692": {
+    "public_interfaces": [
+      "TypedTopologyRequest",
+      "TypedParentTopologyRequest",
+      "SourceRootProfile",
+      "PrototypeRootBase"
+    ],
+    "verified_scope": "Scoped existing component arithmetic, replay and admission evidence described by the linked option audits; historical author checks, not a new independent full-prior verdict.",
+    "remaining": "Complete source assembly, selected joint sampling law and all meaningful compositions are not implied by component verification. Gamma redirection, allocation, cardinality rounding and prototype laws retain named r0 adaptations; complete runnable source mixture is not verified.",
+    "documentation": [
+      "docs/issue-28-p2-mechanism-readout-audit.md"
+    ],
+    "evidence": [
+      "https://github.com/Avistian/r0/blob/18705837f3e88a09e99d8e93ae9d986f2f26790c/docs/research/issue-28-semantic-status/options-02.csv"
+    ],
+    "next_owner": "issue28",
+    "implementation_reference": "main:4a5083c plus explicitly named proposed PRs",
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "remaining_kind": "source_assembly_and_qualification",
+    "independent_final_acceptance": "PENDING"
+  },
+  "Sa870d6f90930": {
+    "public_interfaces": [
+      "MeasurementStage",
+      "draw_measurements"
+    ],
+    "documentation": [
+      "docs/issue-30-marginal-observations.md"
+    ],
+    "verified_scope": "Literal and RNG oracles verify Pareto inverse-CDF, conditional Beta draws, sigmoid and Kumaraswamy CDF on explicit domains. Beta conditional mixtures are not a single Beta marginal; Kumaraswamy CDF is not its inverse, and Pareto needs a uniform driver.",
+    "remaining": "Exact source input normalization, a/b/shape distributions and pipeline placement remain qualified. The matching conditional numeric map exists; no unconditional marginal-law or full-paper equivalence claim.",
+    "evidence": [
+      "tests/priors/test_marginal_measurement.py",
+      "docs/research/issue-30-paper-status/existing-operator-proof.json"
+    ],
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "next_owner": "issue30",
+    "independent_final_acceptance": "PENDING",
+    "remaining_kind": "source_assembly_and_qualification"
+  },
+  "S9185c9c2f5a8": {
+    "public_interfaces": [
+      "ColumnEncoding",
+      "TabICLConversionOptions"
+    ],
+    "documentation": [
+      "docs/issue-30-column-encodings.md",
+      "docs/research/issue-28-tabicl-conversion.md"
+    ],
+    "verified_scope": "Fixed cutpoints and independently source-sampled categorical conversion exist.",
+    "remaining": "Pin P2 random cardinality law and link it to public observed-column conversion without substituting I1 laws.",
+    "evidence": [],
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "next_owner": "issue30",
+    "independent_final_acceptance": "PENDING",
+    "remaining_kind": "source_assembly_and_qualification"
+  },
+  "S3ebb25c5a989": {
+    "public_interfaces": [
+      "MissingnessPlan",
+      "draw_missingness",
+      "ObservationRequest"
+    ],
+    "documentation": [
+      "docs/issue-30-missingness.md"
+    ],
+    "verified_scope": "MCAR independent uniforms and mask replay are checked by retained cross-family observation packet.",
+    "remaining": "Source missingness probability law remains caller supplied; finite mask rate is not guaranteed.",
+    "evidence": [
+      "https://github.com/Avistian/r0/pull/170",
+      "tests/priors/test_missingness.py"
+    ],
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "next_owner": "issue30",
+    "independent_final_acceptance": "PENDING",
+    "remaining_kind": "source_assembly_and_qualification"
+  },
+  "S838b712b7708": {
+    "public_interfaces": [
+      "sample_tabicl_activation_pipelines",
+      "sample_tabicl_population_tree_graph"
+    ],
+    "verified_scope": "Scoped existing component arithmetic, replay and admission evidence described by the linked option audits; historical author checks, not a new independent full-prior verdict.",
+    "remaining": "Complete source assembly, selected joint sampling law and all meaningful compositions are not implied by component verification.",
+    "documentation": [
+      "docs/issue-28-tabicl-fourier.md",
+      "docs/issue-28-tabicl-option-audit.md"
+    ],
+    "evidence": [
+      "https://github.com/Avistian/r0/blob/18705837f3e88a09e99d8e93ae9d986f2f26790c/docs/research/issue-28-semantic-status/options-02.csv"
+    ],
+    "next_owner": "issue28",
+    "implementation_reference": "main:4a5083c plus explicitly named proposed PRs",
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "remaining_kind": "source_assembly_and_qualification",
+    "independent_final_acceptance": "PENDING"
+  },
+  "S8c5d535f4178": {
+    "public_interfaces": [
+      "sample_tabicl_activation_pipelines",
+      "sample_tabicl_population_tree_graph"
+    ],
+    "verified_scope": "Scoped existing component arithmetic, replay and admission evidence described by the linked option audits; historical author checks, not a new independent full-prior verdict.",
+    "remaining": "Complete source assembly, selected joint sampling law and all meaningful compositions are not implied by component verification.",
+    "documentation": [
+      "docs/issue-28-tabicl-option-audit.md"
+    ],
+    "evidence": [
+      "https://github.com/Avistian/r0/blob/18705837f3e88a09e99d8e93ae9d986f2f26790c/docs/research/issue-28-semantic-status/options-02.csv"
+    ],
+    "next_owner": "issue28",
+    "implementation_reference": "main:4a5083c plus explicitly named proposed PRs",
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "remaining_kind": "source_assembly_and_qualification",
+    "independent_final_acceptance": "PENDING"
+  },
+  "S5cf57a42c790": {
+    "public_interfaces": [
+      "FunctionalCausalRecipe",
+      "FittedTreePlan",
+      "PopulationTreePlan",
+      "FrozenTreeFunction"
+    ],
+    "verified_scope": "Actual native backend prediction/export/replay for authored finite cells; source multioutput/parameter laws retain separate audit. Retained90-cell/660-tree fitted structural audit reports1741 boundary crossings and fit-row occupancy; not unseen-query occupancy.",
+    "remaining": "Actual CPU histogram joint-vector backend and fit custody exist. Numerical split layouts only; no complete upstream checkpoint or GPU acceptance claim. Full source assembly and production/hosted qualification remain separate.",
+    "documentation": [
+      "https://github.com/Avistian/r0/blob/00e86ea/docs/issue-29-backend-compatibility.md"
+    ],
+    "evidence": [
+      "https://github.com/Avistian/r0/blob/e9603a7/docs/research/0028-tree-scoped-acceptance.json",
+      "https://github.com/Avistian/r0/blob/d3968e2/docs/issue-29-fitted-structure.md"
+    ],
+    "next_owner": "issue29",
+    "implementation_reference": "main4a5083c components; proposed PR182/183/185 finite evidence",
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "remaining_kind": "source_assembly_and_qualification",
+    "independent_final_acceptance": "PENDING"
+  }
+}

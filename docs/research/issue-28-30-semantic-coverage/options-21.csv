@@ -1,0 +1,4 @@
+id,option,source,disposition,notes,status,scope_group
+CORPUS.boundary.08,Real-TabPFN continued real-data pretraining,Audit0023 C17/C19/C22-C26,OUTSIDE_28,,outside_scope,S006dd6fb3cca
+CORPUS.boundary.09,Streaming/shards/cache execution,Audit0023 C17/C19/C22-C26,OUTSIDE_28,,implemented_verified,S5039fba46755
+CORPUS.boundary.10,Learner tokenization/output heads,Audit0023 C17/C19/C22-C26,OUTSIDE_28,,outside_scope,S006dd6fb3cca

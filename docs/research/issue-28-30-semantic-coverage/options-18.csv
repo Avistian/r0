@@ -1,0 +1,37 @@
+id,option,source,disposition,notes,status,scope_group
+M2.outer.06,Base/hybrid/tree table mixture,M2 2.2,INTERFACE_29_30,,implemented_unverified,Sd93952533485
+L2.structure.01,Normal parameter hyperpriors,L2 4.1-4.5,REQUIRED_28,,missing,S220cbf2fcf42
+L2.structure.02,Uniform parameter hyperpriors,L2 4.1-4.5,REQUIRED_28,,missing,S220cbf2fcf42
+L2.structure.03,Beta parameter hyperpriors,L2 4.1-4.5,REQUIRED_28,,missing,S220cbf2fcf42
+L2.structure.04,Chain motif,L2 4.1-4.5,REQUIRED_28,,implemented_unverified,S18fd4ffeb57c
+L2.structure.05,Common-cause motif,L2 4.1-4.5,REQUIRED_28,,implemented_unverified,S18fd4ffeb57c
+L2.structure.06,Collider motif,L2 4.1-4.5,REQUIRED_28,,implemented_unverified,S18fd4ffeb57c
+L2.structure.07,Recursive motif expansion,L2 4.1-4.5,REQUIRED_28,,implemented_unverified,S18fd4ffeb57c
+L2.structure.08,Acyclic edge redirection,L2 4.1-4.5,REQUIRED_28,,implemented_unverified,S18fd4ffeb57c
+L2.structure.09,Local-path replacement,L2 4.1-4.5,REQUIRED_28,,implemented_unverified,S18fd4ffeb57c
+L2.structure.10,Node structural transformation,L2 4.1-4.5,REQUIRED_28,,implemented_unverified,S18fd4ffeb57c
+L2.structure.11,MLP edge,L2 4.1-4.5,REQUIRED_28,,implemented_unverified,Sf91ef921e43a
+L2.structure.12,Decision-tree edge,L2 4.1-4.5,REQUIRED_28,,implemented_verified,S005550bd1e12
+L2.structure.13,Linear edge,L2 4.1-4.5,REQUIRED_28,,implemented_unverified,S4e58863f0c78
+L2.structure.14,Kernel edge,L2 4.1-4.5,REQUIRED_28,,implemented_unverified,Sb6babf35371b
+L2.structure.15,Piecewise edge,L2 4.1-4.5,REQUIRED_28,,implemented_unverified,Sbbde84e79b79
+L2.structure.16,Periodic edge,L2 4.1-4.5,REQUIRED_28,,implemented_unverified,Sbbde84e79b79
+L2.structure.17,Multiplicative edge,L2 4.1-4.5,REQUIRED_28,,implemented_unverified,S7acfd7072f0a
+L2.structure.18,Composite edge,L2 4.1-4.5,REQUIRED_28,,implemented_unverified,S7acfd7072f0a
+L2.structure.19,Mean aggregation,L2 4.1-4.5,REQUIRED_28,,implemented_unverified,S595cf58f915c
+L2.structure.20,Weighted aggregation,L2 4.1-4.5,REQUIRED_28,,implemented_unverified,S595cf58f915c
+L2.structure.21,Neural aggregation,L2 4.1-4.5,REQUIRED_28,,implemented_unverified,S595cf58f915c
+L2.structure.22,Root-law parameter variation,L2 4.1-4.5,REQUIRED_28,,implemented_unverified,S31e7381544eb
+L2.structure.23,Subgraph descriptors,L2 4.1-4.5,REQUIRED_28,,implemented_verified,Se7dfbe5a1e25
+L2.structure.24,Redundancy descriptors,L2 4.1-4.5,REQUIRED_28,,implemented_verified,Se7dfbe5a1e25
+L2.unknown.01,CNN axis,L2 4.1-4.5,UNDISCLOSED,"CNN documented; feature-axis r0 reconstruction allowed, temporal interpretation belongs #39.",source_undisclosed,S9bdc752527c8
+L2.unknown.02,Unnamed root-law catalog,L2 4.1-4.5,UNDISCLOSED,Sample explicit r0 families; do not attribute undisclosed complete peer catalog.,source_undisclosed,S9bdc752527c8
+L2.unknown.03,Unnamed kernel catalog,L2 4.1-4.5,UNDISCLOSED,Generic kernel composition required; exact peer kernel list unknown.,source_undisclosed,S9bdc752527c8
+L2.boundary.01,Multi-objective descriptor selection,L2 4.1-4.5,INTERFACE_30,,implemented_verified,Se7dfbe5a1e25
+L2.boundary.02,Linear observation warp,L2 4.1-4.5,INTERFACE_30,,implemented_unverified,S29b570931663
+L2.boundary.03,Monotone observation warp,L2 4.1-4.5,INTERFACE_30,,implemented_unverified,S29b570931663
+L2.boundary.04,Log observation warp,L2 4.1-4.5,INTERFACE_30,,implemented_unverified,S29b570931663
+L2.boundary.05,Exponential observation warp,L2 4.1-4.5,INTERFACE_30,,implemented_unverified,S29b570931663
+L2.boundary.06,Composed observation warp,L2 4.1-4.5,INTERFACE_30,,implemented_unverified,S29b570931663
+L2.boundary.07,Random-interval classification,L2 4.1-4.5,INTERFACE_30,,implemented_unverified,S061f0ee449b0
+L2.boundary.08,Varied class frequencies,L2 4.1-4.5,INTERFACE_30,,implemented_unverified,S061f0ee449b0

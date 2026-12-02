@@ -1,0 +1,37 @@
+id,option,source,disposition,notes,status,scope_group
+I2.matrix.15,Shuffled polynomial-decay positive weights,I2 E.10; I2S _matrix.py/_weights.py,REQUIRED_28,,implemented_verified,Sd5d99cfeb4d6
+I2.matrix.16,Log-Gaussian positive-weight perturbations,I2 E.10; I2S _matrix.py/_weights.py,REQUIRED_28,,implemented_verified,Sd5d99cfeb4d6
+I2.matrix.17,Uniform positive weights,I2 E.10; I2S _matrix.py/_weights.py,REQUIRED_28,,implemented_verified,Sd5d99cfeb4d6
+I2.matrix.18,Gaussian-factor interpretation,I2 E.10; I2S _matrix.py/_weights.py,REQUIRED_28,Inner weights are not exact singular values; no orthogonality claim.,implemented_verified,S70607dca1f1d
+I2.root.01,Uniform hypercube roots,I2 E; I2S _points.py,REQUIRED_28,,implemented_verified,S25915e17510b
+I2.root.02,Uniform-volume ball roots,I2 E; I2S _points.py,REQUIRED_28,,implemented_verified,S640d3fa8457f
+I2.root.03,Gaussian roots,I2 E; I2S _points.py,REQUIRED_28,,implemented_verified,S640d3fa8457f
+I2.root.04,Random-covariance roots,I2 E; I2S _points.py,REQUIRED_28,,implemented_verified,S640d3fa8457f
+I2.root.05,Random-function transformed roots,I2 E; I2S _points.py,REQUIRED_28,,implemented_verified,S640d3fa8457f
+I2.root.06,Uniform-base covariance roots,I2 E; I2S _points.py,REQUIRED_28,,implemented_verified,S640d3fa8457f
+I2.root.07,Gaussian-base covariance roots,I2 E; I2S _points.py,REQUIRED_28,,implemented_verified,S640d3fa8457f
+I2.root.08,Gaussian-mixture center sampling,I2 E; I2S _points.py,REQUIRED_28,,implemented_verified,S713970e2b0c5
+I2.root.09,Gaussian-mixture component weights,I2 E; I2S _points.py,REQUIRED_28,,implemented_verified,S640d3fa8457f
+I2.root.10,Gaussian-mixture component matrices,I2 E; I2S _points.py,REQUIRED_28,,implemented_verified,S640d3fa8457f
+I2.root.11,Gaussian-mixture component scales,I2 E; I2S _points.py,REQUIRED_28,,implemented_verified,S640d3fa8457f
+I2.node.01,Reserved converter channels,I2 E; I2S _node_function.py/_multi_function.py,REQUIRED_28,,implemented_verified,S312e5740e38c
+I2.node.02,Per-channel importance,I2 E; I2S _node_function.py/_multi_function.py,REQUIRED_28,,implemented_verified,S82080ba07ee4
+I2.node.03,Whole-node RMS normalization,I2 E; I2S _node_function.py/_multi_function.py,REQUIRED_28,,implemented_verified,S312e5740e38c
+I2.node.04,Whole-node importance,I2 E; I2S _node_function.py/_multi_function.py,REQUIRED_28,,implemented_verified,S312e5740e38c
+I2.node.05,Post-readout internal Gaussian noise,I2 E; I2S _node_function.py/_multi_function.py,REQUIRED_28,,implemented_verified,S49f2d5f0c798
+I2.node.06,Joint-parent concatenation,I2 E; I2S _node_function.py/_multi_function.py,REQUIRED_28,,implemented_verified,S6573d0f723b2
+I2.node.07,Separate-parent transformation,I2 E; I2S _node_function.py/_multi_function.py,REQUIRED_28,,implemented_verified,S6573d0f723b2
+I2.node.08,Sum aggregation,I2 E; I2S _node_function.py/_multi_function.py,REQUIRED_28,,implemented_verified,S6573d0f723b2
+I2.node.09,Product aggregation,I2 E; I2S _node_function.py/_multi_function.py,REQUIRED_28,,implemented_verified,S6573d0f723b2
+I2.node.10,Maximum aggregation,I2 E; I2S _node_function.py/_multi_function.py,REQUIRED_28,,implemented_verified,S6573d0f723b2
+I2.node.11,Logsumexp aggregation,I2 E; I2S _node_function.py/_multi_function.py,REQUIRED_28,,implemented_verified,S6573d0f723b2
+I2.node.12,Concatenation-only selector,I2 E; I2S _node_function.py/_multi_function.py,REQUIRED_28,,implemented_verified,S312e5740e38c
+I2.node.13,Aggregation-only selector,I2 E; I2S _node_function.py/_multi_function.py,REQUIRED_28,,implemented_verified,Se18fe30c352b
+I2.category.01,neighbor_id,I2 E; I2S _converter.py,REQUIRED_28,,implemented_verified,S72c47f71329d
+I2.category.02,neighbor_disc,I2 E; I2S _converter.py,REQUIRED_28,,implemented_verified,Sf76fe6c75d11
+I2.category.03,neighbor_func,I2 E; I2S _converter.py,REQUIRED_28,,implemented_verified,Sf76fe6c75d11
+I2.category.04,neighbor_int,I2 E; I2S _converter.py,REQUIRED_28,,implemented_verified,Sf76fe6c75d11
+I2.category.05,softmax_id,I2 E; I2S _converter.py,REQUIRED_28,,implemented_verified,Sf76fe6c75d11
+I2.category.06,softmax_disc,I2 E; I2S _converter.py,REQUIRED_28,,implemented_verified,Sf76fe6c75d11
+I2.category.07,softmax_int,I2 E; I2S _converter.py,REQUIRED_28,,implemented_verified,Sf76fe6c75d11
+I2.category.08,Single-converter selector,I2 E; I2S _converter.py,REQUIRED_28,,implemented_verified,Sd10ee6e5ee14

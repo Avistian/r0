@@ -1,0 +1,281 @@
+{
+  "S1eae576bd2b4": {
+    "public_interfaces": [
+      "CausalActivation",
+      "CausalActivation"
+    ],
+    "verified_scope": "Public r0 activation values in float32/64 scalar-column/vector shapes; dtype, row chunk/permutation invariance.",
+    "remaining": "Source parameter distributions, calibration and graph-assembly compositions are outside this finite component packet.",
+    "documentation": [],
+    "evidence": [
+      "https://github.com/Avistian/r0/blob/807c961/docs/research/activation-numerics/activation-cases-02.json"
+    ],
+    "next_owner": "issue28",
+    "implementation_reference": "main4a5083c implementation; proposed PR173 finite arithmetic witness",
+    "source_fidelity": "Named equation at the retained finite inputs and authored parameters, not a sampled source law.",
+    "remaining_kind": "source_assembly_and_qualification",
+    "independent_final_acceptance": "PENDING"
+  },
+  "S804f9e1a8030": {
+    "public_interfaces": [
+      "CausalActivation",
+      "CausalActivation"
+    ],
+    "verified_scope": "Public r0 activation values in float32/64 scalar-column/vector shapes; dtype, row chunk/permutation invariance.",
+    "remaining": "Source parameter distributions, calibration and graph-assembly compositions are outside this finite component packet.",
+    "documentation": [],
+    "evidence": [
+      "https://github.com/Avistian/r0/blob/807c961/docs/research/activation-numerics/activation-cases-03.json"
+    ],
+    "next_owner": "issue28",
+    "implementation_reference": "main4a5083c implementation; proposed PR173 finite arithmetic witness",
+    "source_fidelity": "Named equation at the retained finite inputs and authored parameters, not a sampled source law.",
+    "remaining_kind": "source_assembly_and_qualification",
+    "independent_final_acceptance": "PENDING"
+  },
+  "Sfd6d71755212": {
+    "public_interfaces": [
+      "CausalActivation",
+      "CausalActivation"
+    ],
+    "verified_scope": "Public r0 activation values in float32/64 scalar-column/vector shapes; dtype, row chunk/permutation invariance.",
+    "remaining": "Source parameter distributions, calibration and graph-assembly compositions are outside this finite component packet.",
+    "documentation": [],
+    "evidence": [
+      "https://github.com/Avistian/r0/blob/807c961/docs/research/activation-numerics/activation-cases-04.json"
+    ],
+    "next_owner": "issue28",
+    "implementation_reference": "main4a5083c implementation; proposed PR173 finite arithmetic witness",
+    "source_fidelity": "Named equation at the retained finite inputs and authored parameters, not a sampled source law.",
+    "remaining_kind": "source_assembly_and_qualification",
+    "independent_final_acceptance": "PENDING"
+  },
+  "S5eaa94c7de31": {
+    "public_interfaces": [
+      "CausalActivation",
+      "CausalActivation"
+    ],
+    "verified_scope": "Public r0 activation values in float32/64 scalar-column/vector shapes; dtype, row chunk/permutation invariance.",
+    "remaining": "Source parameter distributions, calibration and graph-assembly compositions are outside this finite component packet.",
+    "documentation": [],
+    "evidence": [
+      "https://github.com/Avistian/r0/blob/807c961/docs/research/activation-numerics/activation-cases-05.json"
+    ],
+    "next_owner": "issue28",
+    "implementation_reference": "main4a5083c implementation; proposed PR173 finite arithmetic witness",
+    "source_fidelity": "Named equation at the retained finite inputs and authored parameters, not a sampled source law.",
+    "remaining_kind": "source_assembly_and_qualification",
+    "independent_final_acceptance": "PENDING"
+  },
+  "S53c5bf1738a0": {
+    "public_interfaces": [
+      "CausalActivation",
+      "CausalActivation"
+    ],
+    "verified_scope": "Public r0 activation values in float32/64 scalar-column/vector shapes; dtype, row chunk/permutation invariance.",
+    "remaining": "Source parameter distributions, calibration and graph-assembly compositions are outside this finite component packet.",
+    "documentation": [],
+    "evidence": [
+      "https://github.com/Avistian/r0/blob/807c961/docs/research/activation-numerics/activation-cases-06.json"
+    ],
+    "next_owner": "issue28",
+    "implementation_reference": "main4a5083c implementation; proposed PR173 finite arithmetic witness",
+    "source_fidelity": "Stable within-row ordinal ranks; P2 axis and population normalization not established.",
+    "remaining_kind": "source_assembly_and_qualification",
+    "independent_final_acceptance": "PENDING"
+  },
+  "S31a0642c9233": {
+    "public_interfaces": [
+      "CausalActivation",
+      "CausalActivation"
+    ],
+    "verified_scope": "Public r0 activation values in float32/64 scalar-column/vector shapes; dtype, row chunk/permutation invariance.",
+    "remaining": "Source parameter distributions, calibration and graph-assembly compositions are outside this finite component packet.",
+    "documentation": [],
+    "evidence": [
+      "https://github.com/Avistian/r0/blob/807c961/docs/research/activation-numerics/activation-cases-06.json"
+    ],
+    "next_owner": "issue28",
+    "implementation_reference": "main4a5083c implementation; proposed PR173 finite arithmetic witness",
+    "source_fidelity": "Authored exponent3; not all supported exponents.",
+    "remaining_kind": "source_assembly_and_qualification",
+    "independent_final_acceptance": "PENDING"
+  },
+  "S35e7185d26bb": {
+    "public_interfaces": [
+      "CausalActivation",
+      "CausalActivation"
+    ],
+    "verified_scope": "Public r0 activation values in float32/64 scalar-column/vector shapes; dtype, row chunk/permutation invariance.",
+    "remaining": "Source parameter distributions, calibration and graph-assembly compositions are outside this finite component packet.",
+    "documentation": [],
+    "evidence": [
+      "https://github.com/Avistian/r0/blob/807c961/docs/research/activation-numerics/activation-cases-06.json"
+    ],
+    "next_owner": "issue28",
+    "implementation_reference": "main4a5083c implementation; proposed PR173 finite arithmetic witness",
+    "source_fidelity": "Authored Softplus beta=2; peer smoothing law not established.",
+    "remaining_kind": "source_assembly_and_qualification",
+    "independent_final_acceptance": "PENDING"
+  },
+  "S2da69bcba980": {
+    "public_interfaces": [
+      "CausalActivation",
+      "CausalActivation"
+    ],
+    "verified_scope": "Public r0 activation values in float32/64 scalar-column/vector shapes; dtype, row chunk/permutation invariance.",
+    "remaining": "Source parameter distributions, calibration and graph-assembly compositions are outside this finite component packet.",
+    "documentation": [],
+    "evidence": [
+      "https://github.com/Avistian/r0/blob/807c961/docs/research/activation-numerics/activation-cases-06.json"
+    ],
+    "next_owner": "issue28",
+    "implementation_reference": "main4a5083c implementation; proposed PR173 finite arithmetic witness",
+    "source_fidelity": "Strict-positive threshold; zero tie maps to zero.",
+    "remaining_kind": "source_assembly_and_qualification",
+    "independent_final_acceptance": "PENDING"
+  },
+  "S475cb3e6d0ff": {
+    "public_interfaces": [
+      "CausalActivation",
+      "CausalActivation"
+    ],
+    "verified_scope": "Public r0 activation values in float32/64 scalar-column/vector shapes; dtype, row chunk/permutation invariance.",
+    "remaining": "Source parameter distributions, calibration and graph-assembly compositions are outside this finite component packet.",
+    "documentation": [],
+    "evidence": [
+      "https://github.com/Avistian/r0/blob/807c961/docs/research/activation-numerics/activation-cases-07.json"
+    ],
+    "next_owner": "issue28",
+    "implementation_reference": "main4a5083c implementation; proposed PR173 finite arithmetic witness",
+    "source_fidelity": "Named equation at the retained finite inputs and authored parameters, not a sampled source law.",
+    "remaining_kind": "source_assembly_and_qualification",
+    "independent_final_acceptance": "PENDING"
+  },
+  "S7c4e6615a0c5": {
+    "public_interfaces": [
+      "CausalActivation",
+      "CausalActivation"
+    ],
+    "verified_scope": "Public r0 activation values in float32/64 scalar-column/vector shapes; dtype, row chunk/permutation invariance.",
+    "remaining": "Source parameter distributions, calibration and graph-assembly compositions are outside this finite component packet.",
+    "documentation": [],
+    "evidence": [
+      "https://github.com/Avistian/r0/blob/807c961/docs/research/activation-numerics/activation-cases-07.json"
+    ],
+    "next_owner": "issue28",
+    "implementation_reference": "main4a5083c implementation; proposed PR173 finite arithmetic witness",
+    "source_fidelity": "Strict-positive threshold; zero tie maps to zero.",
+    "remaining_kind": "source_assembly_and_qualification",
+    "independent_final_acceptance": "PENDING"
+  },
+  "S68b262da297f": {
+    "public_interfaces": [],
+    "verified_scope": "Original accepted audit says new mechanism algorithms are unresolved/undisclosed; existing generic diversity cannot certify private algorithms.",
+    "remaining": "Primary source disclosure or an explicitly accepted named reconstruction is required; do not infer an undisclosed catalog from broad prose.",
+    "documentation": [
+      "docs/specs/0028-causal-network-generators.md"
+    ],
+    "evidence": [],
+    "next_owner": "issue28",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "remaining_kind": "source_disclosure",
+    "independent_final_acceptance": "PENDING"
+  },
+  "S27bbad48d6f5": {
+    "public_interfaces": [
+      "TopologyGraphRequest",
+      "TopologyHyperprior",
+      "TypedTopologyRequest"
+    ],
+    "verified_scope": "Layered/forward-Bernoulli/redirection topologies, observed/hidden assignments and disjoint components have sampled receipts and typed construction integration. Paper-specific size/connectivity distributions remain separately named.",
+    "remaining": "Conditional operator/lifecycle evidence, not all shapes, distributions, source mixtures, hosted runtime or downstream usefulness. Source-specific qualifications remain in the corresponding paper rows.",
+    "documentation": [
+      "docs/issue-28-topology-sampling.md",
+      "docs/issue-28-topology-hyperpriors.md",
+      "docs/issue-28-typed-topology-envelope.md"
+    ],
+    "evidence": [],
+    "next_owner": "issue28",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "remaining_kind": "source_assembly_and_qualification",
+    "independent_final_acceptance": "PENDING"
+  },
+  "S85b90e0abc9b": {
+    "public_interfaces": [
+      "CauchyGraphPrior",
+      "GeometryGraphRequest"
+    ],
+    "verified_scope": "Global/per-node Cauchy propensities use a forward-order DAG construction with retained raw proposals; source input ordering and numeric laws are explicit.",
+    "remaining": "Conditional operator/lifecycle evidence, not all shapes, distributions, source mixtures, hosted runtime or downstream usefulness. Source-specific qualifications remain in the corresponding paper rows.",
+    "documentation": [
+      "docs/issue-28-cauchy-topology.md",
+      "docs/issue-28-sampled-geometry-archive.md"
+    ],
+    "evidence": [],
+    "next_owner": "issue28",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "remaining_kind": "source_assembly_and_qualification",
+    "independent_final_acceptance": "PENDING"
+  },
+  "S2d7a97e75d48": {
+    "public_interfaces": [
+      "MotifGraphPrior",
+      "StructuralTopologyRequest",
+      "TypedParentTopologyRequest"
+    ],
+    "verified_scope": "Recursive chain/fork/collider motifs and forward-acyclic redirect/path/bypass rewrites have actual sampled geometry/typed integration. Rewrite algorithms and sampling weights are named r0 adaptations to underspecified L2 descriptions.",
+    "remaining": "Conditional operator/lifecycle evidence, not all shapes, distributions, source mixtures, hosted runtime or downstream usefulness. Source-specific qualifications remain in the corresponding paper rows.",
+    "documentation": [
+      "docs/issue-28-structural-topologies.md",
+      "docs/issue-28-geometry-topologies.md",
+      "docs/issue-28-typed-parent-topology.md"
+    ],
+    "evidence": [],
+    "next_owner": "issue28",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "remaining_kind": "source_assembly_and_qualification",
+    "independent_final_acceptance": "PENDING"
+  },
+  "S037c2adf63e9": {
+    "public_interfaces": [
+      "CausalRecipe",
+      "FunctionalCausalRecipe",
+      "NetworkObservationRequest"
+    ],
+    "verified_scope": "Explicit disconnected/nuisance/hidden-ancestor constructions remain valid and retain potential ancestry diagnostics; observations are not repaired to force signal.",
+    "remaining": "Conditional operator/lifecycle evidence, not all shapes, distributions, source mixtures, hosted runtime or downstream usefulness. Source-specific qualifications remain in the corresponding paper rows.",
+    "documentation": [
+      "docs/issue-28-network-observations.md",
+      "docs/issue-28-functional-graph-integration.md"
+    ],
+    "evidence": [],
+    "next_owner": "issue28",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "remaining_kind": "source_assembly_and_qualification",
+    "independent_final_acceptance": "PENDING"
+  },
+  "S86389212cfc4": {
+    "public_interfaces": [
+      "FixedParentTopology",
+      "ParentCompositionPrior"
+    ],
+    "verified_scope": "A caller can author chain-plus-skip DAGs and apply Mitra2 residual parent composition; a named sampled chain-backbone/skip law was not found in the baseline topology union.",
+    "remaining": "Implement and verify a named chain-plus-skip topology sampler with explicit source/adapted skip probability and retained raw topology decisions; standalone residual networks are not this graph prior.",
+    "documentation": [
+      "docs/research/0028-parent-composition.md",
+      "docs/issue-28-typed-parent-topology.md"
+    ],
+    "evidence": [],
+    "next_owner": "issue28",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "remaining_kind": "implementation",
+    "independent_final_acceptance": "PENDING"
+  }
+}

@@ -1,0 +1,37 @@
+id,option,source,disposition,notes,status,scope_group
+SPEC.T02.01,"Trees/forests fitted on random data: DT, XGBoost, RF, ExtraTrees, GBDT",Accepted audit T02,SPEC_REQUIREMENT_ANCHOR,I1/F1/M1/M2; REQUIRED #28 structural components under the final all-paper-options requirement. Standalone portfolio #29. Distinct from direct random trees,implemented_verified,S6740f9b942f2
+SPEC.R01.01,Gaussian,Accepted audit R01,SPEC_REQUIREMENT_ANCHOR,"P2/I2; REQUIRED where structural, with existing #27 inputs reused",implemented_verified,S2e9b9394b531
+SPEC.R01.02,uniform,Accepted audit R01,SPEC_REQUIREMENT_ANCHOR,"P2/I2; REQUIRED where structural, with existing #27 inputs reused",implemented_verified,S2e9b9394b531
+SPEC.R01.03,mixed/prototype roots,Accepted audit R01,SPEC_REQUIREMENT_ANCHOR,"P2/I2; REQUIRED where structural, with existing #27 inputs reused",implemented_verified,S2e9b9394b531
+SPEC.R01.04,bounded-ball/correlated roots,Accepted audit R01,SPEC_REQUIREMENT_ANCHOR,"P2/I2; REQUIRED where structural, with existing #27 inputs reused",implemented_verified,S2e9b9394b531
+SPEC.R01.05,transformed roots,Accepted audit R01,SPEC_REQUIREMENT_ANCHOR,"P2/I2; REQUIRED where structural, with existing #27 inputs reused",implemented_verified,S2e9b9394b531
+SPEC.R02.01,Internal innovations,Accepted audit R02,SPEC_REQUIREMENT_ANCHOR,P1/P2/I2 and accepted extensions; REQUIRED,implemented_verified,Se9987d4e62af
+SPEC.R02.02,hidden channels,Accepted audit R02,SPEC_REQUIREMENT_ANCHOR,P1/P2/I2 and accepted extensions; REQUIRED,implemented_verified,Se9987d4e62af
+SPEC.R02.03,broad accepted root/noise laws,Accepted audit R02,SPEC_REQUIREMENT_ANCHOR,P1/P2/I2 and accepted extensions; REQUIRED,implemented_verified,Se9987d4e62af
+SPEC.R02.04,added target noise separately recorded,Accepted audit R02,SPEC_REQUIREMENT_ANCHOR,P1/P2/I2 and accepted extensions; REQUIRED,implemented_verified,S3e33238d16e9
+SPEC.O01.01,Scalar/vector nodes,Accepted audit O01,SPEC_REQUIREMENT_ANCHOR,I2/M2/A1; REQUIRED,implemented_verified,S9c7c6cc7e038
+SPEC.O01.02,partially observed channels,Accepted audit O01,SPEC_REQUIREMENT_ANCHOR,I2/M2/A1; REQUIRED,implemented_verified,S9c7c6cc7e038
+SPEC.O01.03,features/target sharing nodes,Accepted audit O01,SPEC_REQUIREMENT_ANCHOR,I2/M2/A1; REQUIRED,implemented_verified,S9c7c6cc7e038
+SPEC.O01.04,hidden channels,Accepted audit O01,SPEC_REQUIREMENT_ANCHOR,I2/M2/A1; REQUIRED,implemented_verified,S9c7c6cc7e038
+SPEC.O02.01,Ancestor/descendant/common-cause/collider/disconnected observation profiles,Accepted audit O02,SPEC_REQUIREMENT_ANCHOR,"Accepted role profiles, supported by graph families; REQUIRED",implemented_verified,S9c7c6cc7e038
+SPEC.D01.01,Mixed continuous/discrete endogenous variables,Accepted audit D01,SPEC_REQUIREMENT_ANCHOR,P2/I2/A1 and accepted scope; REQUIRED typed schema throughout,implemented_verified,S8f3a819fd4fc
+SPEC.D01.02,native categorical targets,Accepted audit D01,SPEC_REQUIREMENT_ANCHOR,P2/I2/A1 and accepted scope; REQUIRED typed schema throughout,implemented_verified,S8f3a819fd4fc
+SPEC.D01.03,shared sigmoid/softmax adapters,Accepted audit D01,SPEC_REQUIREMENT_ANCHOR,P2/I2/A1 and accepted scope; REQUIRED typed schema throughout,implemented_verified,S8f3a819fd4fc
+SPEC.D02.01,Neighbor/prototype-based categories,Accepted audit D02,SPEC_REQUIREMENT_ANCHOR,I2; REQUIRED endogenous mechanisms. Calibration uses accepted independent fixed sample,implemented_verified,S8f3a819fd4fc
+SPEC.D02.02,stochastic softmax categories,Accepted audit D02,SPEC_REQUIREMENT_ANCHOR,I2; REQUIRED endogenous mechanisms. Calibration uses accepted independent fixed sample,implemented_verified,S8f3a819fd4fc
+SPEC.D02.03,node readout versus state transformation,Accepted audit D02,SPEC_REQUIREMENT_ANCHOR,I2; REQUIRED endogenous mechanisms. Calibration uses accepted independent fixed sample,implemented_verified,S8f3a819fd4fc
+SPEC.D03.01,Categorical-state representations: unchanged latent vector,Accepted audit D03,SPEC_REQUIREMENT_ANCHOR,I2; REQUIRED distinction for effects on children,implemented_verified,S8f3a819fd4fc
+SPEC.D03.02,repeated index,Accepted audit D03,SPEC_REQUIREMENT_ANCHOR,I2; REQUIRED distinction for effects on children,implemented_verified,S8f3a819fd4fc
+SPEC.D03.03,selected center,Accepted audit D03,SPEC_REQUIREMENT_ANCHOR,I2; REQUIRED distinction for effects on children,implemented_verified,S8f3a819fd4fc
+SPEC.D03.04,transformed center,Accepted audit D03,SPEC_REQUIREMENT_ANCHOR,I2; REQUIRED distinction for effects on children,implemented_verified,S8f3a819fd4fc
+SPEC.D03.05,sampled category embedding,Accepted audit D03,SPEC_REQUIREMENT_ANCHOR,I2; REQUIRED distinction for effects on children,implemented_verified,S8f3a819fd4fc
+SPEC.I01.01,Hard interventions,Accepted audit I01,SPEC_REQUIREMENT_ANCHOR,TAFFY plus accepted scope; REQUIRED within declared non-temporal SCM contract,implemented_verified,S8bda1228fbb8
+SPEC.I01.02,soft interventions,Accepted audit I01,SPEC_REQUIREMENT_ANCHOR,TAFFY plus accepted scope; REQUIRED within declared non-temporal SCM contract,implemented_verified,S8bda1228fbb8
+SPEC.I01.03,matched-noise and fresh-population comparisons,Accepted audit I01,SPEC_REQUIREMENT_ANCHOR,TAFFY plus accepted scope; REQUIRED within declared non-temporal SCM contract,implemented_verified,S8bda1228fbb8
+SPEC.I02.01,Graph edits,Accepted audit I02,SPEC_REQUIREMENT_ANCHOR,Accepted workbench scope; REQUIRED replayable versions,implemented_unverified,S55a7de73d800
+SPEC.I02.02,mechanism edits,Accepted audit I02,SPEC_REQUIREMENT_ANCHOR,Accepted workbench scope; REQUIRED replayable versions,implemented_unverified,S55a7de73d800
+SPEC.I02.03,channel edits,Accepted audit I02,SPEC_REQUIREMENT_ANCHOR,Accepted workbench scope; REQUIRED replayable versions,implemented_unverified,S55a7de73d800
+SPEC.I02.04,preserved/new identity and fixed calibration semantics,Accepted audit I02,SPEC_REQUIREMENT_ANCHOR,Accepted workbench scope; REQUIRED replayable versions,implemented_unverified,S55a7de73d800
+R0.extension.01,Forward Bernoulli DAG,Accepted specification decisions4-19,REQUIRED_28,,implemented_unverified,S9ad71efd1a5d
+R0.extension.02,Preferential attachment distinct from redirection,Accepted specification decisions4-19,REQUIRED_28,,implemented_unverified,S43ffdbb334cb
+R0.extension.03,Dense standalone network,Accepted specification decisions4-19,REQUIRED_28,,implemented_unverified,S9ad71efd1a5d
