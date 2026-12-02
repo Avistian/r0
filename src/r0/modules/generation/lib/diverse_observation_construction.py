@@ -38,9 +38,15 @@ def construct_diverse_network(
         target="internal",
         feature_order="preserved",
     )
-    return p.select_diverse_network_observations(
-        request, task, p.DiversitySelectionPlan(**controls["selector"]), seed=derived
+    selector: dict[str, Any] = controls["selector"]
+    if type(selector) is not dict:
+        raise ValueError("selector controls must be an explicit object")
+    plan_type = (
+        p.EntropySelectionPlan
+        if selector.get("version") == "knn-entropy-selector-r0-v1"
+        else p.DiversitySelectionPlan
     )
+    return p.select_diverse_network_observations(request, task, plan_type(**selector), seed=derived)
 
 
 def diverse_network_matches(
