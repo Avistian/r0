@@ -211,9 +211,16 @@ gaps can appear for easy controls. The revised nontriviality criterion above
 requires excess over independent easy controls. This is a declared protocol change,
 not a retrospective PASS under the first protocol.
 
-A single fixed follow-up reserves 100 fresh tasks in **every** control/type cell
+A single fixed follow-up used 100 fresh tasks in **every** control/type cell
 (900 total), starting seed namespace 2,910,000, with unchanged analytic equations,
 learners, context sizes, bootstrap method and margin. It is not a loop that keeps
 sampling until a favorable result appears. Preserve the first result and report
 the follow-up outcome whether PASS or INVALID. Candidate screening must use the
 revised frozen protocol and remains separate from this control validation.
+
+The fixed follow-up completed: all nine control/type cells passed their declared
+control checks. Both experiments and per-task receipts are retained in
+[PR #228](https://github.com/Avistian/r0/pull/228). This validates the selected
+probes against these analytic controls; it does not certify every generator or
+establish downstream training benefit. The first INVALID result remains part
+of the evidence.
