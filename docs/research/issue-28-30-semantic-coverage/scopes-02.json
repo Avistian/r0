@@ -78,7 +78,7 @@
   },
   "S71a7142f75f2": {
     "public_interfaces": [
-      "FeatureIndexRotationPlan"
+      "FeatureRotationPlan"
     ],
     "verified_scope": "Cyclic feature-index shift permutes schema, category vocabularies, masks and mask probabilities together, preserving targets and splits. Six real tasks across three target types have literal-column and archive/online checks.",
     "remaining": "Fixed shift or uniform authored PCG64 selection qualifies the column-rotation component only; source RNG trajectory and whole TabICL profile are separate.",

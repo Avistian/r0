@@ -9,17 +9,17 @@ navigation snapshot. It adds semantic implementation dispositions.
 
 The implementation baseline is `4a5083c`. Later delivered work is explicitly
 identified as a proposed PR or immutable commit; publication is not merging.
-The sibling L1/L2 draft is retained as author inspection, with unpublished work
-still marked missing. The named published overlays supersede only their stated
-component scopes. The ledger does not update automatically when unrelated
+The sibling L1/L2 draft is retained as author inspection. Published PRs219,222
+and225 supersede only their stated component scopes; source equivalence remains
+qualified. The ledger does not update automatically when unrelated
 files change.
 
 | Status | Records | Meaning |
 | --- | ---: | --- |
-| `implemented_verified` | 528 | Stated component has finite retained evidence; whole requirement and full source assembly remain qualified. |
-| `implemented_unverified` | 151 | Implemented component or authored construction exists; specified assembly, source or operational evidence is incomplete. |
-| `missing` | 7 | Required capability is not yet delivered in a published reviewable change in this snapshot. |
-| `source_undisclosed` | 15 | Source law/catalog is undisclosed; no silent substitute. |
+| `implemented_verified` | 557 | Stated component has finite retained evidence; whole requirement and full source assembly remain qualified. |
+| `implemented_unverified` | 129 | Implemented component or authored construction exists; specified assembly, source or operational evidence is incomplete. |
+| `missing` | 1 | Required capability is not yet delivered in a published reviewable change in this snapshot. |
+| `source_undisclosed` | 14 | Source law/catalog is undisclosed; no silent substitute. |
 | `outside_scope` | 22 | Accepted temporal, learner, real-data or training boundary remains separately owned. |
 
 These are requirement records, not distinct generators or a completion
@@ -33,18 +33,28 @@ acceptance remains `PENDING`; downstream foundation-model training remains
 
 | Records | Capability | Owner and current boundary |
 | --- | --- | --- |
-| `M2.mechanism.01`, `SPEC.G07.01` | Named chain-backbone plus skip-edge sampler | Issue30; authored fixed DAGs already work, but the sampled law is missing. These partial rows are `implemented_unverified`. |
-| `L1.graph.13` | Feature-distribution-scaled edge noise | Root; existing absolute scales do not supply this calibration. |
-| `L1.boundary.06–07` | Support-fitted near-uniform continuous-target map and declared-origin gate | Issue29; unpublished implementation is named in the snapshot. Float dtype alone cannot establish continuous origin. |
-| `L2.structure.01–03` | Normal/uniform/beta global dataset-geometry hyperpriors | Issue29; internal network Beta laws do not satisfy the source's global dataset-geometry requirement. |
+| `I2.node.13` and typed composition | Accepted proposals plus typed converters plus actual-batch/later-pass lifecycle | Issue28; numeric actual batches217 and typed independent-population continuation224 are separate deliveries. |
 | `K1.boundary.08` | Declared-state posthoc target recomputation | Issue28; retain its changed-mechanism versus label-measurement distinction. |
 
-The 151 unverified records also retain their specific assembly and qualification
-work. For example, TabForest's tree inputs do not establish its unnamed synthetic
-companion and outer profile; published Mitra2 role weights do not establish the
-caller's source-equivalent generators. Source-undisclosed laws remain distinct
+Published PR223 supplies the independently calibrated edge-noise adaptation;
+PR222 supplies the declared-origin support-quantile target adapter; PR225 supplies
+explicit global numeric dataset-geometry laws. Their exact remaining source
+qualifications are retained in the corresponding records.
+
+The 129 unverified records also retain their specific assembly and qualification
+work. For example, the finite named TabForest companion fixture in PR226 does not
+establish source-equivalent companion and outer-profile laws; published Mitra2
+role weights do not establish the caller's source-equivalent generators. Source-undisclosed laws remain distinct
 from missing code. Temporal/group boundaries assigned jointly with issue39 are
 not replaced by IID feature convolutions or ordinary query shifts.
+
+PR227 now supplies the source-conditional chain/skip topology law, with25 literal
+cases and two saved/online constructions; its node-count distribution remains
+undisclosed. Twenty authored R0 extension records now link inspected existing
+literal/scalar/NumPy checks and retained numeric walkthroughs instead of generic
+pending text. The [inspection receipt](research/issue-28-30-semantic-coverage/existing-extension-evidence.json)
+records exact files and scope; no new runtime campaign was performed for that
+reconciliation. Readout and broad edit portfolio qualifications remain explicit.
 
 ## Reading and checking the snapshot
 

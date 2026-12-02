@@ -32,6 +32,6 @@ SPEC.I02.01,Graph edits,Accepted audit I02,SPEC_REQUIREMENT_ANCHOR,Accepted work
 SPEC.I02.02,mechanism edits,Accepted audit I02,SPEC_REQUIREMENT_ANCHOR,Accepted workbench scope; REQUIRED replayable versions,implemented_unverified,S55a7de73d800
 SPEC.I02.03,channel edits,Accepted audit I02,SPEC_REQUIREMENT_ANCHOR,Accepted workbench scope; REQUIRED replayable versions,implemented_unverified,S55a7de73d800
 SPEC.I02.04,preserved/new identity and fixed calibration semantics,Accepted audit I02,SPEC_REQUIREMENT_ANCHOR,Accepted workbench scope; REQUIRED replayable versions,implemented_unverified,S55a7de73d800
-R0.extension.01,Forward Bernoulli DAG,Accepted specification decisions4-19,REQUIRED_28,,implemented_unverified,S9ad71efd1a5d
-R0.extension.02,Preferential attachment distinct from redirection,Accepted specification decisions4-19,REQUIRED_28,,implemented_unverified,S43ffdbb334cb
-R0.extension.03,Dense standalone network,Accepted specification decisions4-19,REQUIRED_28,,implemented_unverified,S9ad71efd1a5d
+R0.extension.01,Forward Bernoulli DAG,Accepted specification decisions4-19,REQUIRED_28,,implemented_verified,S9a3d95ae7a2f
+R0.extension.02,Preferential attachment distinct from redirection,Accepted specification decisions4-19,REQUIRED_28,,implemented_verified,S36f9fb6c223f
+R0.extension.03,Dense standalone network,Accepted specification decisions4-19,REQUIRED_28,,implemented_verified,Sc87a12ec904c

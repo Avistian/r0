@@ -41,96 +41,6 @@
     "remaining_kind": "source_assembly_and_qualification",
     "independent_final_acceptance": "PENDING"
   },
-  "S43ffdbb334cb": {
-    "public_interfaces": [
-      "CausalRecipe",
-      "NetworkRecipe",
-      "FunctionalCausalRecipe",
-      "InterventionPolicyRequest"
-    ],
-    "verified_scope": "Existing configurable component; exact source-option semantics and complete assembly need final reconciliation, not inferred from family availability.",
-    "remaining": "Review the exact documented adaptation and option-specific evidence; no whole-paper/checkpoint acceptance.",
-    "documentation": [
-      "docs/issue-28-structural-topologies.md",
-      "docs/issue-28-option-progress.md"
-    ],
-    "evidence": [
-      "https://github.com/Avistian/r0/blob/18705837f3e88a09e99d8e93ae9d986f2f26790c/docs/research/issue-28-semantic-status/options-03.csv"
-    ],
-    "next_owner": "issue28",
-    "implementation_reference": "main:4a5083c plus explicitly named proposed PRs",
-    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
-    "remaining_kind": "source_assembly_and_qualification",
-    "independent_final_acceptance": "PENDING"
-  },
-  "Sdfb190af8ec1": {
-    "public_interfaces": [
-      "CausalRecipe",
-      "NetworkRecipe",
-      "FunctionalCausalRecipe",
-      "InterventionPolicyRequest"
-    ],
-    "verified_scope": "Existing configurable component; exact source-option semantics and complete assembly need final reconciliation, not inferred from family availability.",
-    "remaining": "Review the exact documented adaptation and option-specific evidence; no whole-paper/checkpoint acceptance.",
-    "documentation": [
-      "docs/issue-28-exogenous-laws.md",
-      "docs/issue-28-pipeline-family-plan.md",
-      "docs/issue-28-option-progress.md"
-    ],
-    "evidence": [
-      "https://github.com/Avistian/r0/blob/18705837f3e88a09e99d8e93ae9d986f2f26790c/docs/research/issue-28-semantic-status/options-03.csv"
-    ],
-    "next_owner": "issue28",
-    "implementation_reference": "main:4a5083c plus explicitly named proposed PRs",
-    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
-    "remaining_kind": "source_assembly_and_qualification",
-    "independent_final_acceptance": "PENDING"
-  },
-  "S855ee35cc299": {
-    "public_interfaces": [
-      "CausalRecipe",
-      "NetworkRecipe",
-      "FunctionalCausalRecipe",
-      "InterventionPolicyRequest"
-    ],
-    "verified_scope": "Existing configurable component; exact source-option semantics and complete assembly need final reconciliation, not inferred from family availability.",
-    "remaining": "Review the exact documented adaptation and option-specific evidence; no whole-paper/checkpoint acceptance.",
-    "documentation": [
-      "docs/issue-28-sampled-innovations.md",
-      "docs/issue-28-option-progress.md"
-    ],
-    "evidence": [
-      "https://github.com/Avistian/r0/blob/18705837f3e88a09e99d8e93ae9d986f2f26790c/docs/research/issue-28-semantic-status/options-03.csv"
-    ],
-    "next_owner": "issue28",
-    "implementation_reference": "main:4a5083c plus explicitly named proposed PRs",
-    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
-    "remaining_kind": "source_assembly_and_qualification",
-    "independent_final_acceptance": "PENDING"
-  },
-  "S58e977875707": {
-    "public_interfaces": [
-      "CausalRecipe",
-      "NetworkRecipe",
-      "FunctionalCausalRecipe",
-      "InterventionPolicyRequest"
-    ],
-    "verified_scope": "Existing configurable component; exact source-option semantics and complete assembly need final reconciliation, not inferred from family availability.",
-    "remaining": "Review the exact documented adaptation and option-specific evidence; no whole-paper/checkpoint acceptance.",
-    "documentation": [
-      "docs/issue-28-sampled-convolution-policies.md",
-      "docs/issue-28-sampled-intervention-policies.md",
-      "docs/issue-28-option-progress.md"
-    ],
-    "evidence": [
-      "https://github.com/Avistian/r0/blob/18705837f3e88a09e99d8e93ae9d986f2f26790c/docs/research/issue-28-semantic-status/options-03.csv"
-    ],
-    "next_owner": "issue28",
-    "implementation_reference": "main:4a5083c plus explicitly named proposed PRs",
-    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
-    "remaining_kind": "source_assembly_and_qualification",
-    "independent_final_acceptance": "PENDING"
-  },
   "S806c5f306bbd": {
     "public_interfaces": [
       "CausalRecipe",
@@ -163,7 +73,7 @@
       "ConvertedCausalRecipe"
     ],
     "verified_scope": "Scoped existing component arithmetic, replay and admission evidence described by the linked option audits; historical author checks, not a new independent full-prior verdict.",
-    "remaining": "Complete source assembly, selected joint sampling law and all meaningful compositions are not implied by component verification. Proposal→pipeline integration is PR196; proposal→parent integration is in progress; categorical/actual-batch proposal continuation remains missing.",
+    "remaining": "Complete source assembly and joint sampling equivalence are not implied by component checks. Proposal→numeric pipeline is PR196, parent composition PR209, numeric actual-first/later batches PR217, typed independent-population continuation PR224. Their typed-converter + accepted-proposal + actual-batch/later-pass conjunction is still missing (issue28 WIP); neither separate path establishes it.",
     "documentation": [
       "docs/issue-28-cauchy-topology.md",
       "docs/issue-28-i2-graph-node-audit.md",
@@ -175,7 +85,7 @@
     "next_owner": "issue28",
     "implementation_reference": "main:4a5083c plus explicitly named proposed PRs",
     "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
-    "remaining_kind": "source_assembly_and_qualification",
+    "remaining_kind": "implementation_composition_and_source_qualification",
     "independent_final_acceptance": "PENDING"
   },
   "S6337fc7bf75c": {
@@ -189,7 +99,7 @@
       "ConvertedCausalRecipe"
     ],
     "verified_scope": "Scoped existing component arithmetic, replay and admission evidence described by the linked option audits; historical author checks, not a new independent full-prior verdict.",
-    "remaining": "Complete source assembly, selected joint sampling law and all meaningful compositions are not implied by component verification. Proposal→pipeline integration is PR196; proposal→parent integration is in progress; categorical/actual-batch proposal continuation remains missing.",
+    "remaining": "Complete source assembly and joint sampling equivalence are not implied by component checks. Proposal→numeric pipeline is PR196, parent composition PR209, numeric actual-first/later batches PR217, typed independent-population continuation PR224. Their typed-converter + accepted-proposal + actual-batch/later-pass conjunction is still missing (issue28 WIP); neither separate path establishes it.",
     "documentation": [
       "docs/issue-28-i2-graph-node-audit.md",
       "docs/issue-28-i2-structure-audit.md"
@@ -200,7 +110,7 @@
     "next_owner": "issue28",
     "implementation_reference": "main:4a5083c plus explicitly named proposed PRs",
     "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
-    "remaining_kind": "source_assembly_and_qualification",
+    "remaining_kind": "implementation_composition_and_source_qualification",
     "independent_final_acceptance": "PENDING"
   },
   "S790edd285838": {
@@ -214,7 +124,7 @@
       "ConvertedCausalRecipe"
     ],
     "verified_scope": "Scoped existing component arithmetic, replay and admission evidence described by the linked option audits; historical author checks, not a new independent full-prior verdict.",
-    "remaining": "Complete source assembly, selected joint sampling law and all meaningful compositions are not implied by component verification. Proposal→pipeline integration is PR196; proposal→parent integration is in progress; categorical/actual-batch proposal continuation remains missing.",
+    "remaining": "Complete source assembly and joint sampling equivalence are not implied by component checks. Proposal→numeric pipeline is PR196, parent composition PR209, numeric actual-first/later batches PR217, typed independent-population continuation PR224. Their typed-converter + accepted-proposal + actual-batch/later-pass conjunction is still missing (issue28 WIP); neither separate path establishes it.",
     "documentation": [
       "docs/issue-28-cauchy-topology.md",
       "docs/issue-28-i2-graph-node-audit.md",
@@ -227,7 +137,7 @@
     "next_owner": "issue28",
     "implementation_reference": "main:4a5083c plus explicitly named proposed PRs",
     "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
-    "remaining_kind": "source_assembly_and_qualification",
+    "remaining_kind": "implementation_composition_and_source_qualification",
     "independent_final_acceptance": "PENDING"
   },
   "Sc4e3633c92b7": {
@@ -241,7 +151,7 @@
       "ConvertedCausalRecipe"
     ],
     "verified_scope": "Scoped existing component arithmetic, replay and admission evidence described by the linked option audits; historical author checks, not a new independent full-prior verdict.",
-    "remaining": "Complete source assembly, selected joint sampling law and all meaningful compositions are not implied by component verification. Proposal→pipeline integration is PR196; proposal→parent integration is in progress; categorical/actual-batch proposal continuation remains missing.",
+    "remaining": "Complete source assembly and joint sampling equivalence are not implied by component checks. Proposal→numeric pipeline is PR196, parent composition PR209, numeric actual-first/later batches PR217, typed independent-population continuation PR224. Their typed-converter + accepted-proposal + actual-batch/later-pass conjunction is still missing (issue28 WIP); neither separate path establishes it.",
     "documentation": [
       "docs/issue-28-i2-graph-node-audit.md",
       "docs/issue-28-i2-structure-audit.md",
@@ -253,7 +163,7 @@
     "next_owner": "issue28",
     "implementation_reference": "main:4a5083c plus explicitly named proposed PRs",
     "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
-    "remaining_kind": "source_assembly_and_qualification",
+    "remaining_kind": "implementation_composition_and_source_qualification",
     "independent_final_acceptance": "PENDING"
   },
   "S9f17fa16a09f": {
@@ -267,7 +177,7 @@
       "ConvertedCausalRecipe"
     ],
     "verified_scope": "Scoped existing component arithmetic, replay and admission evidence described by the linked option audits; historical author checks, not a new independent full-prior verdict.",
-    "remaining": "Complete source assembly, selected joint sampling law and all meaningful compositions are not implied by component verification. Proposal→pipeline integration is PR196; proposal→parent integration is in progress; categorical/actual-batch proposal continuation remains missing.",
+    "remaining": "Complete source assembly and joint sampling equivalence are not implied by component checks. Proposal→numeric pipeline is PR196, parent composition PR209, numeric actual-first/later batches PR217, typed independent-population continuation PR224. Their typed-converter + accepted-proposal + actual-batch/later-pass conjunction is still missing (issue28 WIP); neither separate path establishes it.",
     "documentation": [
       "docs/issue-28-i2-function-audit.md",
       "docs/issue-28-i2-structure-audit.md"
@@ -278,6 +188,88 @@
     "next_owner": "issue28",
     "implementation_reference": "main:4a5083c plus explicitly named proposed PRs",
     "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "remaining_kind": "implementation_composition_and_source_qualification",
+    "independent_final_acceptance": "PENDING"
+  },
+  "S36f9fb6c223f": {
+    "public_interfaces": [
+      "AttachmentGraphPrior",
+      "sample_structural_graph"
+    ],
+    "verified_scope": "Degree-based preferential attachment is independently checked against dynamic candidate weights and degree updates; this is explicitly separate from growing redirection. The current chain PR also replayed these existing tests.",
+    "remaining": "Scoped authored r0 capability with the stated existing finite evidence; no universal numeric range, whole source-paper assembly, hosted scale or downstream usefulness acceptance.",
+    "documentation": [
+      "https://github.com/Avistian/r0/blob/4a5083cb604c0276b1cf0eb6a2ada02cc152f577/docs/issue-28-structural-topologies.md"
+    ],
+    "evidence": [
+      "tests/priors/test_structural_topologies.py"
+    ],
+    "next_owner": "issue30",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "source_fidelity": "Explicit authored r0 extension; source-paper equivalence is not asserted",
+    "remaining_kind": "source_assembly_and_qualification",
+    "independent_final_acceptance": "PENDING"
+  },
+  "S725ab6bd64f9": {
+    "public_interfaces": [
+      "ExogenousDistribution",
+      "InputDistribution",
+      "SourceRootLaw"
+    ],
+    "verified_scope": "Explicit heavy-tailed Student/Zipf, symmetric Gaussian-mixture and bounded uniform/ball root components retain their distinct laws. Existing source-root tests use five-engine direct NumPy channel equations; causal root tests check actual affine-input moments, bounded draws and prefix replay. Symmetric mixtures are not general multivariate source mixtures.",
+    "remaining": "Scoped authored r0 capability with the stated existing finite evidence; no universal numeric range, whole source-paper assembly, hosted scale or downstream usefulness acceptance.",
+    "documentation": [
+      "https://github.com/Avistian/r0/blob/4a5083cb604c0276b1cf0eb6a2ada02cc152f577/docs/issue-28-exogenous-laws.md"
+    ],
+    "evidence": [
+      "tests/priors/test_source_root_laws.py",
+      "tests/priors/test_causal_root_input.py",
+      "tests/priors/test_causal_exogenous.py"
+    ],
+    "next_owner": "issue30",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "source_fidelity": "Explicit authored r0 extension; source-paper equivalence is not asserted",
+    "remaining_kind": "source_assembly_and_qualification",
+    "independent_final_acceptance": "PENDING"
+  },
+  "S4f27356d2f1d": {
+    "public_interfaces": [
+      "NoiseResponse",
+      "ExogenousDistribution"
+    ],
+    "verified_scope": "Signal-dependent noise is checked using actual affine inputs and preserved exogenous draws, with explicit zero-response and unproven-moment refusal controls; root/pipeline transforms are not confused with additive innovation.",
+    "remaining": "Scoped authored r0 capability with the stated existing finite evidence; no universal numeric range, whole source-paper assembly, hosted scale or downstream usefulness acceptance.",
+    "documentation": [
+      "https://github.com/Avistian/r0/blob/4a5083cb604c0276b1cf0eb6a2ada02cc152f577/docs/issue-28-exogenous-laws.md"
+    ],
+    "evidence": [
+      "tests/priors/test_causal_exogenous.py",
+      "tests/priors/test_causal_root_input.py"
+    ],
+    "next_owner": "issue30",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "source_fidelity": "Explicit authored r0 extension; source-paper equivalence is not asserted",
+    "remaining_kind": "source_assembly_and_qualification",
+    "independent_final_acceptance": "PENDING"
+  },
+  "Sa2c90bbb402f": {
+    "public_interfaces": [
+      "HardIntervention",
+      "SoftIntervention",
+      "generate_causal_pair"
+    ],
+    "verified_scope": "Matched-noise intervention component has retained independent three-node Gaussian SCM algebra and conditional moments in171, plus original pair/archive tests. Soft source hyperprior-redraw distributions are separately qualified.",
+    "remaining": "Scoped authored r0 capability with the stated existing finite evidence; no universal numeric range, whole source-paper assembly, hosted scale or downstream usefulness acceptance.",
+    "documentation": [
+      "https://github.com/Avistian/r0/blob/4a5083cb604c0276b1cf0eb6a2ada02cc152f577/docs/issue-28-causal-interventions.md"
+    ],
+    "evidence": [
+      "https://github.com/Avistian/r0/blob/3a30096/docs/research/issue-28-noise-semantic-claims.json",
+      "tests/priors/test_causal_interventions.py"
+    ],
+    "next_owner": "issue30",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "source_fidelity": "Explicit authored r0 extension; source-paper equivalence is not asserted",
     "remaining_kind": "source_assembly_and_qualification",
     "independent_final_acceptance": "PENDING"
   }

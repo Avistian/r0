@@ -18,7 +18,7 @@ SPEC.G05.03,node structural transformations,Accepted audit G05,SPEC_REQUIREMENT_
 SPEC.G06.01,Disconnected nuisance components,Accepted audit G06,SPEC_REQUIREMENT_ANCHOR,P2/K1; REQUIRED. Retain valid draws and diagnose,implemented_verified,S037c2adf63e9
 SPEC.G06.02,target disconnected from observed inputs,Accepted audit G06,SPEC_REQUIREMENT_ANCHOR,P2/K1; REQUIRED. Retain valid draws and diagnose,implemented_verified,S037c2adf63e9
 SPEC.G06.03,hidden ancestors,Accepted audit G06,SPEC_REQUIREMENT_ANCHOR,P2/K1; REQUIRED. Retain valid draws and diagnose,implemented_verified,S037c2adf63e9
-SPEC.G07.01,Chain-plus-skip topology,Accepted audit G07,SPEC_REQUIREMENT_ANCHOR,M2; REQUIRED,implemented_unverified,S86389212cfc4
+SPEC.G07.01,Chain-plus-skip topology,Accepted audit G07,SPEC_REQUIREMENT_ANCHOR,M2; REQUIRED,implemented_verified,S515b131c1b9f
 SPEC.G07.02,vector nodes,Accepted audit G07,SPEC_REQUIREMENT_ANCHOR,M2; REQUIRED,implemented_verified,S692de1aa6fbb
 SPEC.G07.03,nonlinear path plus direct parent projections,Accepted audit G07,SPEC_REQUIREMENT_ANCHOR,M2; REQUIRED,implemented_verified,S692de1aa6fbb
 SPEC.G08.01,Arbitrary forward Bernoulli DAGs,Accepted audit G08,SPEC_REQUIREMENT_ANCHOR,"r0 extensions; REQUIRED, not falsely attributed to a peer",implemented_verified,S27bbad48d6f5

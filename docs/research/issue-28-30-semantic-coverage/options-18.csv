@@ -1,8 +1,8 @@
 id,option,source,disposition,notes,status,scope_group
 M2.outer.06,Base/hybrid/tree table mixture,M2 2.2,INTERFACE_29_30,,implemented_unverified,Sd93952533485
-L2.structure.01,Normal parameter hyperpriors,L2 4.1-4.5,REQUIRED_28,,missing,S220cbf2fcf42
-L2.structure.02,Uniform parameter hyperpriors,L2 4.1-4.5,REQUIRED_28,,missing,S220cbf2fcf42
-L2.structure.03,Beta parameter hyperpriors,L2 4.1-4.5,REQUIRED_28,,missing,S220cbf2fcf42
+L2.structure.01,Normal parameter hyperpriors,L2 4.1-4.5,REQUIRED_28,,implemented_verified,S0326b39454e3
+L2.structure.02,Uniform parameter hyperpriors,L2 4.1-4.5,REQUIRED_28,,implemented_verified,S0326b39454e3
+L2.structure.03,Beta parameter hyperpriors,L2 4.1-4.5,REQUIRED_28,,implemented_verified,S0326b39454e3
 L2.structure.04,Chain motif,L2 4.1-4.5,REQUIRED_28,,implemented_unverified,S18fd4ffeb57c
 L2.structure.05,Common-cause motif,L2 4.1-4.5,REQUIRED_28,,implemented_unverified,S18fd4ffeb57c
 L2.structure.06,Collider motif,L2 4.1-4.5,REQUIRED_28,,implemented_unverified,S18fd4ffeb57c

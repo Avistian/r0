@@ -27,7 +27,7 @@
       "ConvertedCausalRecipe"
     ],
     "verified_scope": "Scoped existing component arithmetic, replay and admission evidence described by the linked option audits; historical author checks, not a new independent full-prior verdict.",
-    "remaining": "Complete source assembly, selected joint sampling law and all meaningful compositions are not implied by component verification. Proposal→pipeline integration is PR196; proposal→parent integration is in progress; categorical/actual-batch proposal continuation remains missing.",
+    "remaining": "Complete source assembly and joint sampling equivalence are not implied by component checks. Proposal→numeric pipeline is PR196, parent composition PR209, numeric actual-first/later batches PR217, typed independent-population continuation PR224. Their typed-converter + accepted-proposal + actual-batch/later-pass conjunction is still missing (issue28 WIP); neither separate path establishes it.",
     "documentation": [
       "docs/issue-28-i2-activation-audit.md",
       "docs/issue-28-nonlinear-mechanisms.md",
@@ -39,7 +39,7 @@
     "next_owner": "issue28",
     "implementation_reference": "main:4a5083c plus explicitly named proposed PRs",
     "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
-    "remaining_kind": "source_assembly_and_qualification",
+    "remaining_kind": "implementation_composition_and_source_qualification",
     "independent_final_acceptance": "PENDING"
   },
   "Saa493bab1319": {
@@ -53,7 +53,7 @@
       "ConvertedCausalRecipe"
     ],
     "verified_scope": "Scoped existing component arithmetic, replay and admission evidence described by the linked option audits; historical author checks, not a new independent full-prior verdict.",
-    "remaining": "Complete source assembly, selected joint sampling law and all meaningful compositions are not implied by component verification. Proposal→pipeline integration is PR196; proposal→parent integration is in progress; categorical/actual-batch proposal continuation remains missing.",
+    "remaining": "Complete source assembly and joint sampling equivalence are not implied by component checks. Proposal→numeric pipeline is PR196, parent composition PR209, numeric actual-first/later batches PR217, typed independent-population continuation PR224. Their typed-converter + accepted-proposal + actual-batch/later-pass conjunction is still missing (issue28 WIP); neither separate path establishes it.",
     "documentation": [
       "docs/issue-28-i2-activation-audit.md",
       "docs/issue-28-i2-structure-audit.md"
@@ -64,7 +64,7 @@
     "next_owner": "issue28",
     "implementation_reference": "main:4a5083c plus explicitly named proposed PRs",
     "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
-    "remaining_kind": "source_assembly_and_qualification",
+    "remaining_kind": "implementation_composition_and_source_qualification",
     "independent_final_acceptance": "PENDING"
   },
   "S3b09a3af49af": {
@@ -78,7 +78,7 @@
       "ConvertedCausalRecipe"
     ],
     "verified_scope": "Scoped existing component arithmetic, replay and admission evidence described by the linked option audits; historical author checks, not a new independent full-prior verdict.",
-    "remaining": "Complete source assembly, selected joint sampling law and all meaningful compositions are not implied by component verification. Proposal→pipeline integration is PR196; proposal→parent integration is in progress; categorical/actual-batch proposal continuation remains missing.",
+    "remaining": "Complete source assembly and joint sampling equivalence are not implied by component checks. Proposal→numeric pipeline is PR196, parent composition PR209, numeric actual-first/later batches PR217, typed independent-population continuation PR224. Their typed-converter + accepted-proposal + actual-batch/later-pass conjunction is still missing (issue28 WIP); neither separate path establishes it.",
     "documentation": [
       "docs/issue-28-i2-activation-audit.md",
       "docs/issue-28-i2-structure-audit.md"
@@ -89,7 +89,7 @@
     "next_owner": "issue28",
     "implementation_reference": "main:4a5083c plus explicitly named proposed PRs",
     "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
-    "remaining_kind": "source_assembly_and_qualification",
+    "remaining_kind": "implementation_composition_and_source_qualification",
     "independent_final_acceptance": "PENDING"
   },
   "Sc2e6e0e95387": {
@@ -103,7 +103,7 @@
       "ConvertedCausalRecipe"
     ],
     "verified_scope": "Scoped existing component arithmetic, replay and admission evidence described by the linked option audits; historical author checks, not a new independent full-prior verdict.",
-    "remaining": "Complete source assembly, selected joint sampling law and all meaningful compositions are not implied by component verification. Proposal→pipeline integration is PR196; proposal→parent integration is in progress; categorical/actual-batch proposal continuation remains missing.",
+    "remaining": "Complete source assembly and joint sampling equivalence are not implied by component checks. Proposal→numeric pipeline is PR196, parent composition PR209, numeric actual-first/later batches PR217, typed independent-population continuation PR224. Their typed-converter + accepted-proposal + actual-batch/later-pass conjunction is still missing (issue28 WIP); neither separate path establishes it.",
     "documentation": [
       "docs/issue-28-i2-activation-audit.md",
       "docs/issue-28-activation-priors.md",
@@ -116,7 +116,7 @@
     "next_owner": "issue28",
     "implementation_reference": "main:4a5083c plus explicitly named proposed PRs",
     "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
-    "remaining_kind": "source_assembly_and_qualification",
+    "remaining_kind": "implementation_composition_and_source_qualification",
     "independent_final_acceptance": "PENDING"
   },
   "S4cbd16d2f04b": {
@@ -130,7 +130,7 @@
       "ConvertedCausalRecipe"
     ],
     "verified_scope": "Scoped existing component arithmetic, replay and admission evidence described by the linked option audits; historical author checks, not a new independent full-prior verdict.",
-    "remaining": "Complete source assembly, selected joint sampling law and all meaningful compositions are not implied by component verification. Proposal→pipeline integration is PR196; proposal→parent integration is in progress; categorical/actual-batch proposal continuation remains missing.",
+    "remaining": "Complete source assembly and joint sampling equivalence are not implied by component checks. Proposal→numeric pipeline is PR196, parent composition PR209, numeric actual-first/later batches PR217, typed independent-population continuation PR224. Their typed-converter + accepted-proposal + actual-batch/later-pass conjunction is still missing (issue28 WIP); neither separate path establishes it.",
     "documentation": [
       "docs/issue-28-i2-activation-audit.md",
       "docs/issue-28-nonlinear-mechanisms.md",
@@ -143,7 +143,7 @@
     "next_owner": "issue28",
     "implementation_reference": "main:4a5083c plus explicitly named proposed PRs",
     "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
-    "remaining_kind": "source_assembly_and_qualification",
+    "remaining_kind": "implementation_composition_and_source_qualification",
     "independent_final_acceptance": "PENDING"
   },
   "Scfc0573848ed": {
@@ -157,7 +157,7 @@
       "ConvertedCausalRecipe"
     ],
     "verified_scope": "Scoped existing component arithmetic, replay and admission evidence described by the linked option audits; historical author checks, not a new independent full-prior verdict.",
-    "remaining": "Complete source assembly, selected joint sampling law and all meaningful compositions are not implied by component verification. Proposal→pipeline integration is PR196; proposal→parent integration is in progress; categorical/actual-batch proposal continuation remains missing.",
+    "remaining": "Complete source assembly and joint sampling equivalence are not implied by component checks. Proposal→numeric pipeline is PR196, parent composition PR209, numeric actual-first/later batches PR217, typed independent-population continuation PR224. Their typed-converter + accepted-proposal + actual-batch/later-pass conjunction is still missing (issue28 WIP); neither separate path establishes it.",
     "documentation": [
       "docs/issue-28-i2-activation-audit.md",
       "docs/issue-28-standardization.md",
@@ -169,25 +169,7 @@
     "next_owner": "issue28",
     "implementation_reference": "main:4a5083c plus explicitly named proposed PRs",
     "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
-    "remaining_kind": "source_assembly_and_qualification",
-    "independent_final_acceptance": "PENDING"
-  },
-  "S50be00cf41ab": {
-    "public_interfaces": [
-      "FixedParentTopology",
-      "ParentCompositionPrior"
-    ],
-    "verified_scope": "A caller can author chain-plus-skip DAGs and apply Mitra2 residual parent composition; a named sampled chain-backbone/skip law was not found in the baseline topology union.",
-    "remaining": "Implement and verify a named chain-plus-skip topology sampler with explicit source/adapted skip probability and retained raw topology decisions; standalone residual networks are not this graph prior.",
-    "documentation": [
-      "docs/research/0028-parent-composition.md",
-      "docs/issue-28-typed-parent-topology.md"
-    ],
-    "evidence": [],
-    "next_owner": "issue30",
-    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
-    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
-    "remaining_kind": "implementation",
+    "remaining_kind": "implementation_composition_and_source_qualification",
     "independent_final_acceptance": "PENDING"
   },
   "Sb6f8d5c2e717": {
@@ -270,5 +252,23 @@
     "next_owner": "issue30",
     "independent_final_acceptance": "PENDING",
     "remaining_kind": "source_assembly_and_qualification"
+  },
+  "S515b131c1b9f": {
+    "public_interfaces": [
+      "ChainSkipGraphPrior",
+      "StructuralTopologyRequest",
+      "GeometryGraphRequest"
+    ],
+    "verified_scope": "ChainSkipGraphPrior retains the mandatory predecessor backbone and independent skip decisions for every earlier parent. Source probability0.4 and fixed caller count3–7 are explicit;25 literal topology cases and two real per-task archive/online constructions pass, plus four typed families across five RNG engines.",
+    "remaining": "The source node-count distribution is not stated; no default count sampler is invented. Nondefault skip probabilities are authored controls. Full Hybrid SCM function/observation/profile assembly remains separate.",
+    "documentation": [
+      "https://github.com/Avistian/r0/blob/8d0863384b11db56541af14b3e04a7a725ef1b6b/docs/issue-30-chain-skip-topology.md"
+    ],
+    "evidence": [],
+    "next_owner": "issue30",
+    "implementation_reference": "proposed PR227:8d0863384b11db56541af14b3e04a7a725ef1b6b",
+    "source_fidelity": "qualified finite component/adaptation; no complete source-paper equivalence",
+    "remaining_kind": "source_assembly_and_qualification",
+    "independent_final_acceptance": "PENDING"
   }
 }

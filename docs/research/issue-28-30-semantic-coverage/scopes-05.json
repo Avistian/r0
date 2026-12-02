@@ -46,21 +46,6 @@
     "remaining_kind": "source_assembly_and_qualification",
     "independent_final_acceptance": "PENDING"
   },
-  "S42864ee1c9db": {
-    "public_interfaces": [],
-    "verified_scope": "Absolute edge scales exist; feature-distribution calibration is a distinct concrete missing capability.",
-    "remaining": "Root implementing distribution-scaled edge noise; do not close from absolute scale API.",
-    "documentation": [],
-    "evidence": [
-      "src/r0/modules/priors/lib/edge_innovation_sampling.py",
-      "src/r0/modules/priors/lib/edge_innovation_expansion.py"
-    ],
-    "next_owner": "root",
-    "implementation_reference": "main4a5083c components; sibling author draft, proposed PR208/212 where explicitly stated",
-    "source_fidelity": "UNKNOWN_UNDISCLOSED_DETAILS",
-    "remaining_kind": "implementation",
-    "independent_final_acceptance": "PENDING"
-  },
   "S17a75b4f9d94": {
     "public_interfaces": [],
     "verified_scope": "Existing feature-axis convolution is not sample-axis convolution. Accepted inventory assigns sample-axis semantics to issue39.",
@@ -118,18 +103,6 @@
     "remaining_kind": "source_assembly_and_qualification",
     "independent_final_acceptance": "PENDING"
   },
-  "S3640e81e034a": {
-    "public_interfaces": [],
-    "verified_scope": "SupportQuantileTargetPlan WIP /tmp/r0-l1-target-adaptation: context-only empirical quantile remap with declared continuous/discrete/unknown domain, refuses discrete/unknown; preserves source targets and archive/online replay.11combinedfocused passed.",
-    "remaining": "Plan requires truthful explicit domain declaration; does not infer arbitrary source-domain semantics from float dtype. Finalchecks/PR pending.",
-    "documentation": [],
-    "evidence": [],
-    "next_owner": "issue29",
-    "implementation_reference": "main4a5083c components; sibling author draft, proposed PR208/212 where explicitly stated",
-    "source_fidelity": "UNKNOWN_UNDISCLOSED_DETAILS",
-    "remaining_kind": "implementation",
-    "independent_final_acceptance": "PENDING"
-  },
   "S4a7238e77b57": {
     "public_interfaces": [
       "FunctionalCausalRecipe",
@@ -167,23 +140,6 @@
     "next_owner": "issue30",
     "independent_final_acceptance": "PENDING",
     "remaining_kind": "source_assembly_and_qualification"
-  },
-  "Sc81a974be9ec": {
-    "public_interfaces": [
-      "categorical_source_request",
-      "TabForestRecipe"
-    ],
-    "documentation": [
-      "docs/research/0028-outer-mixture-contracts.md"
-    ],
-    "verified_scope": "Tree and categorical outer primitives exist; specified source does not disclose outer weights/selector.",
-    "remaining": "A named caller-supplied synthetic companion and explicitly authored mixture fixture can verify assembly, never recover undisclosed source probabilities.",
-    "evidence": [],
-    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
-    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
-    "next_owner": "issue30",
-    "independent_final_acceptance": "PENDING",
-    "remaining_kind": "source_disclosure"
   },
   "S6f281ae1b6d1": {
     "public_interfaces": [
@@ -254,6 +210,52 @@
     "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
     "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
     "remaining_kind": "outside_current_scope",
+    "independent_final_acceptance": "PENDING"
+  },
+  "S08e762fdd888": {
+    "public_interfaces": [
+      "SupportQuantileTargetPlan"
+    ],
+    "verified_scope": "SupportQuantileTargetPlan fits a near-uniform order-preserving empirical quantile map on context targets only, reuses it on queries, and refuses explicitly declared discrete/unknown target origins. Six new plus five existing focused checks and zero-error scalar/archive/online witness passed.",
+    "remaining": "Truthful caller declaration of continuous origin is required; float dtype does not prove origin. Full source-specific map/tie laws and paper assembly remain qualified.",
+    "documentation": [
+      "https://github.com/Avistian/r0/blob/ef7fd2e/docs/issue-30-support-quantile-target.md"
+    ],
+    "evidence": [],
+    "next_owner": "issue29",
+    "implementation_reference": "proposed PR222:ef7fd2e",
+    "source_fidelity": "qualified finite component/adaptation; no complete source-paper equivalence",
+    "remaining_kind": "source_assembly_and_qualification",
+    "independent_final_acceptance": "PENDING"
+  },
+  "S385d73427106": {
+    "public_interfaces": [
+      "DistributionScaledEdgeRecipe"
+    ],
+    "verified_scope": "Independent frozen source-population edge-output standard deviation (ddof0) multiplies explicit relative-noise draws per channel before parent reduction. Four tests and six real scalar/saved-online witnesses cover finite functional and converted paths; constants have zero scale.",
+    "remaining": "Empirical statistic, independent calibration population and relative-noise hyperprior are explicit adaptations to undisclosed source details; no universal moment or full LimiX assembly claim.",
+    "documentation": [
+      "https://github.com/Avistian/r0/blob/3c2b095/docs/issue-28-distribution-scaled-edge-noise.md"
+    ],
+    "evidence": [],
+    "next_owner": "root",
+    "implementation_reference": "proposed PR223:3c2b095",
+    "source_fidelity": "qualified finite component/adaptation; no complete source-paper equivalence",
+    "remaining_kind": "source_assembly_and_qualification",
+    "independent_final_acceptance": "PENDING"
+  },
+  "S1c7bca814655": {
+    "public_interfaces": [],
+    "verified_scope": "Finite named-companion composition combines available forest inputs with an explicitly named P1-weight-law MLP under declared1:1 weights. Twelve real saved/online tasks include six forest/six companion selections, no failed/pending tasks and zero new resume attempts.",
+    "remaining": "Authored1:1 weights and finite MLP architecture are not the complete TabPFN prior or source-equivalent TabForest outer mixture; undisclosed companion/profile/weight laws remain qualified.",
+    "documentation": [
+      "https://github.com/Avistian/r0/blob/31936a2/docs/issue-29-f1-composition.md"
+    ],
+    "evidence": [],
+    "next_owner": "issue29",
+    "implementation_reference": "proposed PR226:31936a2",
+    "source_fidelity": "qualified finite component/adaptation; no complete source-paper equivalence",
+    "remaining_kind": "source_assembly_and_qualification",
     "independent_final_acceptance": "PENDING"
   }
 }

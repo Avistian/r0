@@ -7,7 +7,7 @@ I2.activation.21,Input random rescaling,I2 E; I2S _activation.py,REQUIRED_28,,im
 I2.activation.22,Input sample-derived shifts,I2 E; I2S _activation.py,REQUIRED_28,,implemented_verified,S3b09a3af49af
 I2.activation.23,Output standardization,I2 E; I2S _activation.py,REQUIRED_28,,implemented_verified,Scfc0573848ed
 I2.activation.24,Batch-scalar L2 normalization,I2 E; I2S _activation.py,REQUIRED_28,,implemented_verified,S3b09a3af49af
-M2.mechanism.01,Chain-plus-skip graph,M2 2.3,REQUIRED_28,,implemented_unverified,S50be00cf41ab
+M2.mechanism.01,Chain-plus-skip graph,M2 2.3,REQUIRED_28,,implemented_verified,S515b131c1b9f
 M2.mechanism.02,Variable-width vector nodes,M2 2.3,REQUIRED_28,,implemented_verified,Sb6f8d5c2e717
 M2.mechanism.03,MLP structural mapping,M2 2.3,REQUIRED_28,,implemented_verified,Sb6f8d5c2e717
 M2.mechanism.04,Decision-tree structural mapping,M2 2.3,REQUIRED_28,,implemented_verified,S1d81f9715997

@@ -51,20 +51,6 @@
     "independent_final_acceptance": "PENDING",
     "remaining_kind": "source_assembly_and_qualification"
   },
-  "S220cbf2fcf42": {
-    "public_interfaces": [],
-    "verified_scope": "Primary §4.1 concerns GLOBAL dataset hyperparameters: sample size/dimensions/task type then evaluation position. Existing internal beta/meta or network-specific law is not generic geometry-law selection.",
-    "remaining": "Explicit normal/uniform/beta dataset geometry sampler in progress; source ranges/tasktype conversion undisclosed.",
-    "documentation": [],
-    "evidence": [
-      "src/r0/modules/priors/lib/parameter_preferences.py"
-    ],
-    "next_owner": "issue29",
-    "implementation_reference": "main4a5083c components; sibling author draft, proposed PR208/212 where explicitly stated",
-    "source_fidelity": "UNKNOWN_UNDISCLOSED_DETAILS",
-    "remaining_kind": "implementation",
-    "independent_final_acceptance": "PENDING"
-  },
   "S18fd4ffeb57c": {
     "public_interfaces": [],
     "verified_scope": "MotifGraphPrior admits chain/fork/collider, recursive expansion and acyclic redirect/path/bypass rewrites. Exact motif/rewrite probability laws are explicit r0 adaptations; docs/issue-28-structural-topologies.md and tests/priors/test_structural_topologies.py retain component contract.",
@@ -256,6 +242,20 @@
     "implementation_reference": "main:4a5083c plus explicitly named proposed PRs",
     "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
     "remaining_kind": "source_disclosure",
+    "independent_final_acceptance": "PENDING"
+  },
+  "S0326b39454e3": {
+    "public_interfaces": [],
+    "verified_scope": "Normal/uniform/beta global numeric dataset-geometry laws sample rows, feature width and context fraction with explicit integer conversion. Nine focused checks,192 independent scalar draws and nine archive/online matches provide finite evidence.",
+    "remaining": "Task type/classes remain caller template and categorical-feature counts are separate. Source law weights/ranges/discrete task-type conversion remain qualified; internal network Beta laws are not substituted for dataset geometry.",
+    "documentation": [
+      "https://github.com/Avistian/r0/blob/e601e40/docs/issue-30-dataset-geometry-hyperpriors.md"
+    ],
+    "evidence": [],
+    "next_owner": "issue29",
+    "implementation_reference": "proposed PR225:e601e40",
+    "source_fidelity": "qualified finite component/adaptation; no complete source-paper equivalence",
+    "remaining_kind": "source_assembly_and_qualification",
     "independent_final_acceptance": "PENDING"
   }
 }
