@@ -1,0 +1,39 @@
+{
+  "requested_candidates": 7,
+  "available": 6,
+  "unavailable": 1,
+  "requested_draws": 12,
+  "selected": 5,
+  "unfilled": 7,
+  "categories": [
+    "high",
+    "moderate",
+    "low",
+    "low",
+    "high",
+    "low",
+    null
+  ],
+  "reasons": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    "learning_curve_unavailable"
+  ],
+  "weights_oracle": true,
+  "skill_oracle": true,
+  "saved_online_curve_equal": true,
+  "source_equivalence": "UNKNOWN_THRESHOLDS_AND_GAUSSIAN_LAWS_R0_ADAPTATION",
+  "source": "https://arxiv.org/html/2509.03505v1#S4.SS2",
+  "driver_sha256": "6f74e9047ed90793e8965de6b663808c2dc6384835a6eacb264f9946d333c7b5",
+  "source_baseline": "d759b3f1d0d4cd817054458fd1de71d7d1cbfd5a",
+  "report_parser_sha256": "45ca4904c3c8a1eb4fc802c69ec0c1cae9869f60e0e152ed70537923b6a6af44",
+  "implementation_sha256": {
+    "solvability_records.py": "3f99ee237486c11047ee0428c1df09b1d7400e53ef00f9e85325564ba5533d4c",
+    "solvability_selection.py": "a0f2cbd22f4ea08edfdf7968a903cde889c0be29fc7d4fb865144565032b5ac0",
+    "learning_curves.py": "4987d7c9f259a17ea2f51d64181fabc147d2d10a3be3dff69c85a35ebc9d4bb6"
+  }
+}
