@@ -1,0 +1,30 @@
+{
+  "recipe": {
+    "rows": 24,
+    "features": 1,
+    "signal_features": 1,
+    "active_features": 1,
+    "context_rows": 8,
+    "split": 0,
+    "noise_ratio": 0.0,
+    "task_type": "regression",
+    "classes": 0,
+    "separation": 1.0,
+    "class_offsets": [],
+    "version": "linear-v1"
+  },
+  "seed": 19,
+  "count": 1,
+  "max_seconds": 60,
+  "max_bytes": 32000000,
+  "start": 0,
+  "group_size": 64,
+  "device": "cpu",
+  "sampling": null,
+  "causal_limits": null,
+  "construction": {
+    "controls_json": "{\"engine\": \"PCG64\", \"request\": {\"later_rows\": [24], \"source\": {\"geometry\": {\"calibration_rows\": 16, \"categorical_policy\": \"shared\", \"composition\": {\"aggregation\": \"sum\", \"mode\": \"aggregate\", \"source\": \"tabiclv2\", \"version\": \"parent-composition-prior-v1\"}, \"function_prior\": {\"discretization_centers\": 2, \"frequencies\": 256, \"functions\": \"disc\", \"matrix\": {\"families\": [\"gaussian\", \"importance\", \"factorized\", \"kernel\", \"transformed\"], \"scalarization\": \"scalarized-weight-batches-v1\", \"simple_families\": [\"gaussian\", \"importance\", \"factorized\", \"kernel\"], \"vector_family\": \"polynomial\", \"version\": \"joint-matrix-prior-v1\"}, \"max_discretization_cardinality\": 256, \"version\": \"joint-function-prior-v1\"}, \"global_policy\": \"scalar-quantile-v1\", \"limits\": {\"node_channels\": 1024, \"nodes\": 1024, \"parameters\": 1000000, \"total_channels\": 8192, \"working_bytes\": 268435456}, \"mode\": \"meta\", \"noise_scale\": 0.0, \"pipeline_prior\": {\"channel_importance\": true, \"converter\": {\"allow_activation\": true, \"allow_kumaraswamy\": true, \"disallow_target_warping\": false, \"variant\": \"readout-only\", \"version\": \"joint-numerical-converter-prior-v1\"}, \"gaussian_noise\": true, \"l2_normalization\": true, \"node_importance\": true, \"scalarization\": \"scalarized-weight-batches-v1\", \"version\": \"independent-node-pipeline-prior-v1\", \"weight_family\": \"polynomial\"}, \"raw_limits\": {\"draws\": 100000, \"numbers\": 1000000, \"state_bytes\": 1048576, \"working_bytes\": 268435456}, \"root_prior\": {\"families\": [\"gaussian\"], \"function\": {\"discretization_centers\": 2, \"frequencies\": 256, \"functions\": \"disc\", \"matrix\": {\"families\": [\"gaussian\", \"importance\", \"factorized\", \"kernel\", \"transformed\"], \"scalarization\": \"scalarized-weight-batches-v1\", \"simple_families\": [\"gaussian\", \"importance\", \"factorized\", \"kernel\"], \"vector_family\": \"polynomial\", \"version\": \"joint-matrix-prior-v1\"}, \"max_discretization_cardinality\": 256, \"version\": \"joint-function-prior-v1\"}, \"version\": \"joint-root-prior-v1\"}, \"subsample\": false, \"task\": {\"active_features\": 1, \"class_offsets\": [], \"classes\": 0, \"context_rows\": 8, \"features\": 1, \"noise_ratio\": 0.0, \"rows\": 16, \"separation\": 1.0, \"signal_features\": 1, \"split\": 0, \"task_type\": \"regression\", \"version\": \"linear-v1\"}, \"topology\": {\"nodes\": 2, \"offset\": 1e+100, \"version\": \"cauchy-graph-prior-v1\"}, \"version\": \"geometry-parent-request-v1\", \"width_prior\": {\"high\": 2, \"low\": 1, \"version\": \"joint-width-prior-v1\"}}, \"proposals\": {\"filter_unpredictable_graphs\": true, \"global_policy\": \"scalar-quantile-v1\", \"groups\": [{\"count\": 1, \"name\": \"x\"}, {\"count\": 1, \"name\": \"y\"}], \"limits\": {\"node_channels\": 1024, \"nodes\": 1024, \"parameters\": 1000000, \"total_channels\": 8192, \"working_bytes\": 268435456}, \"max_nodes\": 2, \"min_nodes\": 2, \"mode\": \"meta\", \"offset\": 1e+100, \"proposal_limit\": 3, \"raw_limits\": {\"draws\": 100000, \"numbers\": 1000000, \"state_bytes\": 1048576, \"working_bytes\": 268435456}, \"subsample\": false, \"version\": \"i2-9530bd6-graph-proposal-request-v1\"}, \"version\": \"i2-parent-geometry-request-v3\"}, \"version\": \"i2-actual-batch-request-v1\"}, \"task\": {\"active_features\": 1, \"class_offsets\": [], \"classes\": 0, \"context_rows\": 8, \"features\": 1, \"noise_ratio\": 0.0, \"rows\": 24, \"separation\": 1.0, \"signal_features\": 1, \"split\": 0, \"task_type\": \"regression\", \"version\": \"linear-v1\"}, \"topology\": \"tabicl-i2-geometry\", \"version\": \"i2-geometry-construction-r0-v1\"}",
+    "seed": 31
+  },
+  "observation": null
+}
