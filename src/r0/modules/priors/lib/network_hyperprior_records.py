@@ -10,6 +10,7 @@ from r0.modules.priors.lib.network_sampling_records import (
     network_construction_cost,
 )
 from r0.modules.priors.lib.network_scalar_priors import (
+    NetworkBetaIntegerPrior,
     NetworkBetaPrior,
     NetworkGammaPrior,
     NetworkScalarPrior,
@@ -40,9 +41,17 @@ class NetworkHyperpriorRequest:
             )
             or type(self.template) is not NetworkSamplingRequest
             or any(
-                type(v) not in (NetworkScalarPrior, NetworkBetaPrior, NetworkGammaPrior)
-                for v in (self.depth, self.width, self.weight_scale)
+                type(v)
+                not in (
+                    NetworkScalarPrior,
+                    NetworkBetaPrior,
+                    NetworkBetaIntegerPrior,
+                    NetworkGammaPrior,
+                )
+                for v in (self.depth, self.width)
             )
+            or type(self.weight_scale)
+            not in (NetworkScalarPrior, NetworkBetaPrior, NetworkGammaPrior)
             or self.bias_scale is not None
             and type(self.bias_scale)
             not in (NetworkScalarPrior, NetworkBetaPrior, NetworkGammaPrior)
@@ -59,10 +68,10 @@ class NetworkHyperpriorRequest:
                 "network hyperprior requires a fixed-output template and explicit laws/caps"
             )
         if self.bias_scale is not None and self.template.mask_profile.startswith(
-            ("p1-", "tabicl-")
+            ("p1-", "tabicl-", "pfn-original-")
         ):
             raise ValueError(
-                "Source mask profiles use uniform biases; a bias-scale draw would be unused"
+                "Source mask profiles own their bias law; a bias-scale draw would be unused"
             )
         self.admit()
 
@@ -109,7 +118,7 @@ class NetworkDropoutHyperpriorRequest(NetworkHyperpriorRequest):
             or self.dropout.rounded
             or type(self.template) is not NetworkSamplingRequest
             or self.template.families != ("individual-sparse",)
-            or self.template.mask_profile != "generic"
+            or self.template.mask_profile not in ("generic", "pfn-original-individual")
             or self.template.dropout_profile != "fixed"
             or self.template.dropout != 0
         ):
