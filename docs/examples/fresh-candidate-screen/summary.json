@@ -1,0 +1,76 @@
+{
+  "authored_diagnostics": {
+    "learnable but no demonstrated excess": 16,
+    "nontrivial evidence under probes": 18,
+    "unresolved/invalid": 8
+  },
+  "bootstrap": {
+    "control_sampling": "independent",
+    "interval": "percentile95",
+    "multiplicity_adjustment": "none; exploratory per-profile diagnostics",
+    "replicates": 2000,
+    "seed": 2800099,
+    "unit": "whole task"
+  },
+  "cells": 45,
+  "control_status": "PASS",
+  "diagnostics": {
+    "learnable but no demonstrated excess": 16,
+    "nontrivial evidence under probes": 18,
+    "unresolved/invalid": 11
+  },
+  "downstream_benefit": "NOT_MEASURED",
+  "failed": 13,
+  "margin": 0.02,
+  "pending": 0,
+  "protocol": {
+    "forest_depth": 6,
+    "forest_trees": 32,
+    "max_encoded_features": 128,
+    "max_features": 32,
+    "max_rows": 512,
+    "repeats": 3,
+    "ridge": 1.0,
+    "seed": 2800099,
+    "train_sizes": [
+      8,
+      32,
+      128
+    ],
+    "validation_rows": 64,
+    "version": "context-learning-curve-v1"
+  },
+  "reference_diagnostics": [
+    {
+      "available": 7,
+      "diagnostic": "unresolved/invalid",
+      "reported": 7,
+      "requested": 12,
+      "task_type": "binary"
+    },
+    {
+      "available": 7,
+      "diagnostic": "unresolved/invalid",
+      "reported": 7,
+      "requested": 12,
+      "task_type": "multiclass"
+    },
+    {
+      "available": 9,
+      "diagnostic": "unresolved/invalid",
+      "reported": 9,
+      "requested": 12,
+      "task_type": "regression"
+    }
+  ],
+  "reported": 527,
+  "requested": 540,
+  "source_files": {
+    "/tmp/issue29-fresh-candidates-540/manifest.json": "f2c4d0e64639db80892a14751cedd03de7da41bc9193953b4a275507f1335623",
+    "/tmp/issue29-fresh-candidates-540/outcomes.json": "076a4d9b28a801c3b240078e979c6cfbd4aada7eb504ef0123c70b133e7273a2",
+    "/tmp/r0-fresh-candidate-screen/scripts/fresh_candidate_screen/summarize.py": "6650740c773a42826a9ae2be84894482eee70e0a172a3e1a4e83a8ce86a43a94",
+    "/tmp/r0-fresh-controls-v2/manifest.json": "08178406a1f86f8ef872b8f98a7be75c38496b15e6623f0170c7d59c764a2c84",
+    "/tmp/r0-fresh-controls-v2/summary.json": "b0e910935fd6b865e326dbd9121bde13f675e270a69a704f024b28cce9acc96f"
+  },
+  "whole_catalog_acceptance": "NOT_ASSESSED"
+}

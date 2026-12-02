@@ -1,0 +1,215 @@
+[
+  {
+    "available": 7,
+    "complete": false,
+    "diagnostic": "unresolved/invalid",
+    "excess_over_easy": {
+      "forest_context_gain": {
+        "candidate_tasks": 7,
+        "control_tasks": 100,
+        "lower": -0.19085714285714284,
+        "mean": -0.1677306547619047,
+        "upper": -0.14376618303571434
+      },
+      "forest_over_linear": {
+        "candidate_tasks": 7,
+        "control_tasks": 100,
+        "lower": -0.06715978422619048,
+        "mean": -0.04217261904761904,
+        "upper": -0.014841517857142847
+      },
+      "linear_context_gain": {
+        "candidate_tasks": 7,
+        "control_tasks": 100,
+        "lower": -0.1290254836309524,
+        "mean": -0.06717261904761901,
+        "upper": -0.0073124999999999735
+      }
+    },
+    "failed": 5,
+    "family": "tabicl-mlp-reference",
+    "metrics": {
+      "forest_context_gain": {
+        "candidate_tasks": 7,
+        "control_tasks": 0,
+        "lower": 0.003720238095238099,
+        "mean": 0.022321428571428565,
+        "upper": 0.041666666666666664
+      },
+      "forest_gain_over_constant": {
+        "candidate_tasks": 7,
+        "control_tasks": 0,
+        "lower": -0.042410714285714295,
+        "mean": -0.018601190476190483,
+        "upper": 0.004464285714285712
+      },
+      "forest_over_linear": {
+        "candidate_tasks": 7,
+        "control_tasks": 0,
+        "lower": -0.040922619047619055,
+        "mean": -0.014880952380952378,
+        "upper": 0.012648809523809538
+      },
+      "linear_context_gain": {
+        "candidate_tasks": 7,
+        "control_tasks": 0,
+        "lower": 0.008184523809523798,
+        "mean": 0.06845238095238096,
+        "upper": 0.12725074404761896
+      },
+      "linear_gain_over_constant": {
+        "candidate_tasks": 7,
+        "control_tasks": 0,
+        "lower": -0.009672619047619065,
+        "mean": -0.003720238095238102,
+        "upper": 0.0
+      }
+    },
+    "regime": "source-sampled",
+    "reported": 7,
+    "requested": 12,
+    "task_type": "binary"
+  },
+  {
+    "available": 7,
+    "complete": false,
+    "diagnostic": "unresolved/invalid",
+    "excess_over_easy": {
+      "forest_context_gain": {
+        "candidate_tasks": 7,
+        "control_tasks": 100,
+        "lower": -0.26236365327380956,
+        "mean": -0.21060267857142853,
+        "upper": -0.1479019717261905
+      },
+      "forest_over_linear": {
+        "candidate_tasks": 7,
+        "control_tasks": 100,
+        "lower": -0.0002979910714285773,
+        "mean": 0.03698660714285714,
+        "upper": 0.0892862723214285
+      },
+      "linear_context_gain": {
+        "candidate_tasks": 7,
+        "control_tasks": 100,
+        "lower": -0.17546298363095236,
+        "mean": -0.13486607142857143,
+        "upper": -0.0951039806547619
+      }
+    },
+    "failed": 5,
+    "family": "tabicl-mlp-reference",
+    "metrics": {
+      "forest_context_gain": {
+        "candidate_tasks": 7,
+        "control_tasks": 0,
+        "lower": 0.037202380952380945,
+        "mean": 0.08705357142857142,
+        "upper": 0.15029761904761907
+      },
+      "forest_gain_over_constant": {
+        "candidate_tasks": 7,
+        "control_tasks": 0,
+        "lower": -0.04017857142857143,
+        "mean": -0.008184523809523817,
+        "upper": 0.03422619047619047
+      },
+      "forest_over_linear": {
+        "candidate_tasks": 7,
+        "control_tasks": 0,
+        "lower": -0.0386904761904762,
+        "mean": -0.002232142857142857,
+        "upper": 0.0505952380952381
+      },
+      "linear_context_gain": {
+        "candidate_tasks": 7,
+        "control_tasks": 0,
+        "lower": 0.04761904761904763,
+        "mean": 0.08482142857142859,
+        "upper": 0.12351190476190478
+      },
+      "linear_gain_over_constant": {
+        "candidate_tasks": 7,
+        "control_tasks": 0,
+        "lower": -0.016369047619047637,
+        "mean": -0.005952380952380959,
+        "upper": 0.0
+      }
+    },
+    "regime": "source-sampled",
+    "reported": 7,
+    "requested": 12,
+    "task_type": "multiclass"
+  },
+  {
+    "available": 9,
+    "complete": false,
+    "diagnostic": "unresolved/invalid",
+    "excess_over_easy": {
+      "forest_context_gain": {
+        "candidate_tasks": 9,
+        "control_tasks": 100,
+        "lower": -0.13828177128414243,
+        "mean": -0.11715942626452905,
+        "upper": -0.0926221092249868
+      },
+      "forest_over_linear": {
+        "candidate_tasks": 9,
+        "control_tasks": 100,
+        "lower": -0.010240185768512006,
+        "mean": 0.004499914202644318,
+        "upper": 0.02119011195173414
+      },
+      "linear_context_gain": {
+        "candidate_tasks": 9,
+        "control_tasks": 100,
+        "lower": 0.03484762704243792,
+        "mean": 0.05985863957980089,
+        "upper": 0.08597283348075963
+      }
+    },
+    "failed": 3,
+    "family": "tabicl-mlp-reference",
+    "metrics": {
+      "forest_context_gain": {
+        "candidate_tasks": 9,
+        "control_tasks": 0,
+        "lower": 0.03203846410841425,
+        "mean": 0.05206017713878594,
+        "upper": 0.07605686198231079
+      },
+      "forest_gain_over_constant": {
+        "candidate_tasks": 9,
+        "control_tasks": 0,
+        "lower": -0.021531284764694264,
+        "mean": 0.003050461790347881,
+        "upper": 0.039502131865935354
+      },
+      "forest_over_linear": {
+        "candidate_tasks": 9,
+        "control_tasks": 0,
+        "lower": -0.01554933808910494,
+        "mean": -0.000963262956187267,
+        "upper": 0.01575340486099014
+      },
+      "linear_context_gain": {
+        "candidate_tasks": 9,
+        "control_tasks": 0,
+        "lower": 0.07067621266755861,
+        "mean": 0.0958132060914576,
+        "upper": 0.12181996190442779
+      },
+      "linear_gain_over_constant": {
+        "candidate_tasks": 9,
+        "control_tasks": 0,
+        "lower": -0.009490346002871861,
+        "mean": 0.004013724746535148,
+        "upper": 0.02617959864250026
+      }
+    },
+    "regime": "source-sampled",
+    "reported": 9,
+    "requested": 12,
+    "task_type": "regression"
+  }
+]
