@@ -56,6 +56,40 @@ unlearnability. Preserve these valid tasks in any stated sampling policy; changi
 weights or choosing profiles from this screen needs fresh confirmation for a
 scientific claim. The earlier dimensional GP study has a different protocol.
 
+## Exact profiles with excess evidence
+
+These are candidate starting profiles for a declared mixture, not validated optimal
+weights or intrinsically hard tasks. Outcome-based profile choice needs independent
+post-selection confirmation. These intervals are not simultaneous confidence bounds.
+
+| Family | Task type | Regime | Exact task IDs (inclusive) |
+| --- | --- | --- | --- |
+| direct | multiclass | low-noise | 3042000–3042011 |
+| direct | regression | higher-noise | 3040100–3040111 |
+| direct | regression | low-noise | 3040000–3040011 |
+| fitted | multiclass | low-noise | 3062000–3062011 |
+| fitted | regression | low-noise | 3060000–3060011 |
+| gp | multiclass | higher-noise | 3022100–3022111 |
+| gp | multiclass | low-noise | 3022000–3022011 |
+| gp | regression | higher-noise | 3020100–3020111 |
+| gp | regression | low-noise | 3020000–3020011 |
+| network | regression | higher-noise | 3030100–3030111 |
+| oblivious | binary | low-noise | 3051000–3051011 |
+| oblivious | multiclass | higher-noise | 3052100–3052111 |
+| oblivious | multiclass | low-noise | 3052000–3052011 |
+| oblivious | regression | higher-noise | 3050100–3050111 |
+| oblivious | regression | low-noise | 3050000–3050011 |
+| polynomial | multiclass | low-noise | 3012000–3012011 |
+| polynomial | regression | higher-noise | 3010100–3010111 |
+| polynomial | regression | low-noise | 3010000–3010011 |
+
+Each row uses the exact recipe in `scripts/fresh_candidate_screen/recipes.py`:
+linear-all-features; polynomial degree 3; GP defaults with 32 calibration rows;
+dense tanh network width 16; direct and oblivious trees depth 4; fitted DT depth 4
+with 128 independent fit rows. Every profile uses the fixed three-feature task
+geometry above. Regression low/higher noise is 0/0.5; classification separation
+is 3/1. No random recipe parameter is silently replaced by the cell label.
+
 ## Reference operational limits
 
 The 13 reference refusals divide into four raw-network working-budget refusals,
