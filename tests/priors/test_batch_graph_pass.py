@@ -141,7 +141,7 @@ def test_batch_graph_full_replay_rejects_tampering(field: str) -> None:
 def test_late_batch_graph_failure_rolls_back_all_four_streams(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    from r0.modules.priors.lib import batch_graph_pass as implementation
+    from r0.modules.priors.lib import batch_graph_materialization as implementation
 
     original = implementation.fit_pipeline_population
     calls = 0
