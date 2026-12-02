@@ -10,6 +10,7 @@ from r0.modules.priors.lib.network_sampling_records import (
     network_construction_cost,
 )
 from r0.modules.priors.lib.network_scalar_priors import (
+    NetworkBetaIntegerPrior,
     NetworkBetaPrior,
     NetworkGammaPrior,
     NetworkScalarPrior,
@@ -40,9 +41,17 @@ class NetworkHyperpriorRequest:
             )
             or type(self.template) is not NetworkSamplingRequest
             or any(
-                type(v) not in (NetworkScalarPrior, NetworkBetaPrior, NetworkGammaPrior)
-                for v in (self.depth, self.width, self.weight_scale)
+                type(v)
+                not in (
+                    NetworkScalarPrior,
+                    NetworkBetaPrior,
+                    NetworkBetaIntegerPrior,
+                    NetworkGammaPrior,
+                )
+                for v in (self.depth, self.width)
             )
+            or type(self.weight_scale)
+            not in (NetworkScalarPrior, NetworkBetaPrior, NetworkGammaPrior)
             or self.bias_scale is not None
             and type(self.bias_scale)
             not in (NetworkScalarPrior, NetworkBetaPrior, NetworkGammaPrior)
