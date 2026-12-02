@@ -7,7 +7,11 @@ from r0.modules.priors.lib.causal_limits import CausalLimits
 
 def population_recipe_from_dict(fields: dict[str, Any], *, limits: CausalLimits):
     version = fields.get("version", "linear-v1")
-    if version in ("sampled-i2-proposed-geometry-v1", "sampled-i2-pipeline-geometry-v2"):
+    if version in (
+        "sampled-i2-proposed-geometry-v1",
+        "sampled-i2-pipeline-geometry-v2",
+        "sampled-i2-parent-geometry-v3",
+    ):
         from r0.modules.priors.lib.i2_geometry_output import i2_geometry_from_dict
 
         return i2_geometry_from_dict(fields, limits=limits)

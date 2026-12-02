@@ -23,7 +23,11 @@ def source_inspection(
         if component is not None:
             raise ValueError("Mitra sources have no composite children")
         return mitra_steps(task, indices, add, limits=limits)
-    if raw.get("version") in ("sampled-i2-proposed-geometry-v1", "sampled-i2-pipeline-geometry-v2"):
+    if raw.get("version") in (
+        "sampled-i2-proposed-geometry-v1",
+        "sampled-i2-pipeline-geometry-v2",
+        "sampled-i2-parent-geometry-v3",
+    ):
         from r0.modules.priors.lib.i2_geometry_inspection import i2_geometry_steps
 
         if component is not None:
