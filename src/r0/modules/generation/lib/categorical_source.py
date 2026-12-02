@@ -18,9 +18,17 @@ def _canonical(value: Any) -> str:
 
 def categorical_controls(construction: GraphConstruction):
     raw = json.loads(construction.controls_json)
-    if set(raw) != {"topology", "version", "task", "components", "require_fresh"} or (
+    from r0.modules.priors.lib.m2_outer_contract import VERSION, validate_contract
+
+    qualified = raw.get("version") == VERSION
+    if qualified:
+        validate_contract(raw)
+    expected_fields = {"topology", "version", "task", "components", "require_fresh"}
+    if qualified:
+        expected_fields.add("source_contract")
+    if set(raw) != expected_fields or (
         raw["topology"] != "categorical-source"
-        or raw["version"] != _VERSION
+        or raw["version"] not in (_VERSION, VERSION)
         or type(raw["require_fresh"]) is not bool
     ):
         raise ValueError("categorical source requires complete versioned controls")
@@ -105,7 +113,7 @@ def validate_categorical_request(request: Any) -> None:
             raise ValueError("categorical component must generate fresh source mechanisms")
 
 
-def select_categorical_request(request: Any, task_id: int):
+def select_categorical_request(request: Any, task_id: int) -> tuple[Any, dict[str, Any]]:
     raw, policy_id = categorical_controls(request.construction)
     receipt = source_selection(
         tuple((e["key"], e["weight"]) for e in raw["components"]),
@@ -114,6 +122,10 @@ def select_categorical_request(request: Any, task_id: int):
         seed=request.seed,
         task_id=task_id,
     )
+    from r0.modules.priors.lib.m2_outer_contract import RECEIPT_VERSION, VERSION
+
+    if raw["version"] == VERSION:
+        receipt = {**receipt, "version": RECEIPT_VERSION, "policy": raw}
     chosen = next(e for e in raw["components"] if e["key"] == receipt["selected"])
     return component_request(request, chosen["request"], task_id=task_id), receipt
 
