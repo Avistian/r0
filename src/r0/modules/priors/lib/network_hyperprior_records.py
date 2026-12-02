@@ -9,7 +9,11 @@ from r0.modules.priors.lib.network_sampling_records import (
     SampledNetwork,
     network_construction_cost,
 )
-from r0.modules.priors.lib.network_scalar_priors import NetworkScalarPrior, NetworkScalarValue
+from r0.modules.priors.lib.network_scalar_priors import (
+    NetworkBetaPrior,
+    NetworkScalarPrior,
+    NetworkScalarValue,
+)
 from r0.modules.priors.lib.raw_draw_records import RawDrawRecord
 
 
@@ -31,11 +35,11 @@ class NetworkHyperpriorRequest:
             self.version != "network-hyperprior-request-v1"
             or type(self.template) is not NetworkSamplingRequest
             or any(
-                type(v) is not NetworkScalarPrior
+                type(v) not in (NetworkScalarPrior, NetworkBetaPrior)
                 for v in (self.depth, self.width, self.weight_scale)
             )
             or self.bias_scale is not None
-            and type(self.bias_scale) is not NetworkScalarPrior
+            and type(self.bias_scale) not in (NetworkScalarPrior, NetworkBetaPrior)
             or self.width_scope not in ("shared", "per-hidden-block")
             or self.depth_semantics not in ("hidden-blocks-plus-output", "total-blocks")
             or type(self.max_hidden_blocks) is not int
