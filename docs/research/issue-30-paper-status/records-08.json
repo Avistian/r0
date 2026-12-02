@@ -7,16 +7,20 @@
       "disposition": "INTERFACE_30",
       "notes": ""
     },
-    "status": "implemented_unverified",
+    "status": "implemented_verified",
     "public_interfaces": [
-      "TargetTransformPlan"
+      "TargetTransformPlan",
+      "TargetTransformObservationStage"
     ],
     "documentation": [
       "docs/issue-30-target-transforms.md"
     ],
-    "verified_scope": "Recorded deterministic regression maps support power/log/bounded/clip transformations and original-unit restoration.",
-    "remaining": "Censoring here is clipping-style transformation, not a fully modeled survival/event indicator process; exact source tail law needs qualification.",
-    "evidence": [],
+    "verified_scope": "Eight explicit deterministic regression maps are checked against literal formulas, order and row-locality; original values/units, masks, archive restoration and transform-before-noise custody are retained.",
+    "remaining": "Only the matching explicit map is verified: power/log for skew/tail transformations, bounded tanh, and clipping-style censoring. No source transform hyperprior, guaranteed skew correction, population tail law or survival/event process is inferred.",
+    "evidence": [
+      "tests/priors/test_target_transforms.py",
+      "docs/research/issue-30-paper-status/existing-operator-proof.json"
+    ],
     "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
     "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
     "next_owner": "issue30"
@@ -84,17 +88,21 @@
       "disposition": "INTERFACE_30",
       "notes": ""
     },
-    "status": "implemented_unverified",
+    "status": "implemented_verified",
     "public_interfaces": [
-      "TabICLConversionOptions",
-      "sample_tabicl_conversion"
+      "TargetNoisePlan",
+      "draw_target_noise",
+      "TargetNoiseObservationStage"
     ],
     "documentation": [
-      "docs/research/issue-28-tabicl-conversion.md"
+      "docs/issue-30-target-noise.md"
     ],
-    "verified_scope": "Pinned I1 conversion includes value/rank boundaries, occupied-label permutations and feature categorization.",
-    "remaining": "I1 full-batch generative conversion is not automatically P1 or support-only OP preprocessing; source-specific wrapper/fit scopes require qualification.",
-    "evidence": [],
+    "verified_scope": "Independent Gaussian/Laplace/Student and categorical transition oracles verify the matching option. A one-hot permutation transition already implements label permutation, with exact corresponding probability-column permutation. The documented saved-task NumPy replay covers source buffers and raw RNG.",
+    "remaining": "Paper noise/severity/permutation distributions and full assembly remain unverified. Realized transition probabilities are conditional on retained source semantics, not an invented model-based quality signal.",
+    "evidence": [
+      "tests/priors/test_target_noise.py",
+      "docs/research/issue-30-paper-status/existing-operator-proof.json"
+    ],
     "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
     "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
     "next_owner": "issue30"
@@ -107,16 +115,21 @@
       "disposition": "INTERFACE_30",
       "notes": ""
     },
-    "status": "implemented_unverified",
+    "status": "implemented_verified",
     "public_interfaces": [
-      "TargetNoisePlan"
+      "TargetNoisePlan",
+      "draw_target_noise",
+      "TargetNoiseObservationStage"
     ],
     "documentation": [
       "docs/issue-30-target-noise.md"
     ],
-    "verified_scope": "Explicit Gaussian/Laplace/Student target noise, symmetric label flips and transition matrices are implemented.",
-    "remaining": "Source task-level law and hyperparameters remain unspecified; avoid conflating label noise with structural intervention.",
-    "evidence": [],
+    "verified_scope": "Independent Gaussian/Laplace/Student and categorical transition oracles verify the matching option. A one-hot permutation transition already implements label permutation, with exact corresponding probability-column permutation. The documented saved-task NumPy replay covers source buffers and raw RNG.",
+    "remaining": "Paper noise/severity/permutation distributions and full assembly remain unverified. Realized transition probabilities are conditional on retained source semantics, not an invented model-based quality signal.",
+    "evidence": [
+      "tests/priors/test_target_noise.py",
+      "docs/research/issue-30-paper-status/existing-operator-proof.json"
+    ],
     "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
     "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
     "next_owner": "issue30"

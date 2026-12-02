@@ -192,17 +192,19 @@
       "disposition": "INTERFACE_30",
       "notes": ""
     },
-    "status": "implemented_unverified",
+    "status": "implemented_verified",
     "public_interfaces": [
-      "MeasurementStage"
+      "MeasurementStage",
+      "draw_measurements"
     ],
     "documentation": [
       "docs/issue-30-marginal-observations.md"
     ],
-    "verified_scope": "Readout Kumaraswamy CDF on explicit bounded values is implemented separately from structural equations.",
-    "remaining": "Verify exact source input normalization/domain and a/b distributions; current authored controls are not all paper settings.",
+    "verified_scope": "Literal and RNG oracles verify Pareto inverse-CDF, conditional Beta draws, sigmoid and Kumaraswamy CDF on explicit domains. Beta conditional mixtures are not a single Beta marginal; Kumaraswamy CDF is not its inverse, and Pareto needs a uniform driver.",
+    "remaining": "Exact source input normalization, a/b/shape distributions and pipeline placement remain qualified. The matching conditional numeric map exists; no unconditional marginal-law or full-paper equivalence claim.",
     "evidence": [
-      "tests/priors/test_marginal_measurement.py"
+      "tests/priors/test_marginal_measurement.py",
+      "docs/research/issue-30-paper-status/existing-operator-proof.json"
     ],
     "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
     "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",

@@ -33,16 +33,20 @@
       "disposition": "INTERFACE_30",
       "notes": ""
     },
-    "status": "implemented_unverified",
+    "status": "implemented_verified",
     "public_interfaces": [
-      "LatentConfoundingPlan"
+      "LatentConfoundingPlan",
+      "apply_latent_confounding"
     ],
     "documentation": [
       "docs/issue-30-latent-confounding.md"
     ],
-    "verified_scope": "Joint support-normalized latent additions to selected features and regression targets are integrated.",
-    "remaining": "Source strength/gate distributions and complete profile assembly remain unverified; numeric equation capability is present.",
-    "evidence": [],
+    "verified_scope": "Independent two-factor scalar equations for Gaussian/Laplace/Student latent draws, context-only normalization, optional support-relative feature/target scales, archive and joint-effect custody are verified.",
+    "remaining": "Regression component only; source strength/gate distributions, classification latent-target mapping and full profile assembly remain qualified.",
+    "evidence": [
+      "tests/priors/test_latent_confounding.py",
+      "docs/research/issue-30-paper-status/existing-operator-proof.json"
+    ],
     "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
     "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
     "next_owner": "issue30"
@@ -80,16 +84,20 @@
       "disposition": "INTERFACE_30",
       "notes": ""
     },
-    "status": "implemented_unverified",
+    "status": "implemented_verified",
     "public_interfaces": [
-      "QueryShiftSpec"
+      "QueryShiftSpec",
+      "apply_query_shifts"
     ],
     "documentation": [
       "docs/issue-30-query-shifts.md"
     ],
-    "verified_scope": "Explicit query-only affine shifts with raw/support-scaled/support-centered units and retained moments are integrated.",
-    "remaining": "Source sampled shift-strength and gate laws require separate named configuration.",
-    "evidence": [],
+    "verified_scope": "Literal raw/support-scaled/support-centered query affine equations and support invariance, zero-scale collapse, reversal, archive/resume are verified.",
+    "remaining": "Source sampled shift-strength and gate laws remain unverified; the explicit conditional operator is implemented.",
+    "evidence": [
+      "tests/priors/test_query_shift.py",
+      "docs/research/issue-30-paper-status/existing-operator-proof.json"
+    ],
     "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
     "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
     "next_owner": "issue30"
@@ -102,18 +110,23 @@
       "disposition": "INTERFACE_30",
       "notes": ""
     },
-    "status": "missing",
+    "status": "implemented_verified",
     "public_interfaces": [
-      "ObservationHyperprior"
+      "RealismProfile",
+      "RealismProfiles",
+      "RealismLayout",
+      "realize_realism_profile"
     ],
     "documentation": [
-      "docs/issue-30-observation-hyperpriors.md"
+      "https://github.com/Avistian/r0/pull/210"
     ],
-    "verified_scope": "Numeric observation hyperpriors exist; no source LOW/MILD/HARD full-profile bundle is established.",
-    "remaining": "Create explicit qualified profile bundles with complete source parameters where disclosed; preserve undisclosed fields.",
-    "evidence": [],
+    "verified_scope": "Explicit caller-declared nested LOW/MILD/HARD parameter supports compile to existing observation stages with retained uniform/Bernoulli draws, exact sidecar replay, three runnable configs and actual archive/online/resume. Zero profiles and valid weak draws retained.",
+    "remaining": "Authored range distributions and regression target-confounding composition, not undisclosed source defaults or empirically verified difficulty ordering. Full family mixture and training benefit remain unverified.",
+    "evidence": [
+      "https://github.com/Avistian/r0/blob/6e08f20320e2f8ccdda66ae3954724e31c4615ec/docs/examples/realism-profiles/report.json"
+    ],
     "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
-    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "implementation_reference": "proposed PR210:6e08f20320e2f8ccdda66ae3954724e31c4615ec",
     "next_owner": "issue30"
   },
   {
@@ -124,18 +137,22 @@
       "disposition": "INTERFACE_30",
       "notes": ""
     },
-    "status": "missing",
+    "status": "implemented_verified",
     "public_interfaces": [
-      "CurriculumPlan"
+      "RealismSchedule",
+      "realize_realism_schedule",
+      "validate_realism_schedule"
     ],
     "documentation": [
-      "docs/issue-30-curricula.md"
+      "https://github.com/Avistian/r0/pull/211"
     ],
-    "verified_scope": "Piecewise constant phase quotas exist, not continuous linear/cosine mixing schedules.",
-    "remaining": "Add versioned deterministic task-addressed linear/cosine schedule probabilities with exact retained phase/progress provenance.",
-    "evidence": [],
+    "verified_scope": "Explicit linear/cosine/step alpha on synthetic batch index and horizon, with whole-profile mixture and numeric-range interpolation kept distinct. Independent quarter-horizon/endpoints, receipt replay and four linear/cosine by coupling archive/online/resume cases.",
+    "remaining": "Warmup horizon and profile bounds remain explicit caller declarations; generation count does not establish consumed training steps or downstream curriculum benefit.",
+    "evidence": [
+      "https://github.com/Avistian/r0/blob/01b992a3fef8eab9872c716904d335f8abb52966/docs/examples/realism-schedules/report.json"
+    ],
     "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
-    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "implementation_reference": "proposed PR211:01b992a3fef8eab9872c716904d335f8abb52966",
     "next_owner": "issue30"
   },
   {
@@ -146,18 +163,22 @@
       "disposition": "INTERFACE_30",
       "notes": ""
     },
-    "status": "missing",
+    "status": "implemented_verified",
     "public_interfaces": [
-      "CurriculumPlan"
+      "RealismSchedule",
+      "realize_realism_schedule",
+      "validate_realism_schedule"
     ],
     "documentation": [
-      "docs/issue-30-curricula.md"
+      "https://github.com/Avistian/r0/pull/211"
     ],
-    "verified_scope": "Piecewise constant phase quotas exist, not continuous linear/cosine mixing schedules.",
-    "remaining": "Add versioned deterministic task-addressed linear/cosine schedule probabilities with exact retained phase/progress provenance.",
-    "evidence": [],
+    "verified_scope": "Explicit linear/cosine/step alpha on synthetic batch index and horizon, with whole-profile mixture and numeric-range interpolation kept distinct. Independent quarter-horizon/endpoints, receipt replay and four linear/cosine by coupling archive/online/resume cases.",
+    "remaining": "Warmup horizon and profile bounds remain explicit caller declarations; generation count does not establish consumed training steps or downstream curriculum benefit.",
+    "evidence": [
+      "https://github.com/Avistian/r0/blob/01b992a3fef8eab9872c716904d335f8abb52966/docs/examples/realism-schedules/report.json"
+    ],
     "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
-    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "implementation_reference": "proposed PR211:01b992a3fef8eab9872c716904d335f8abb52966",
     "next_owner": "issue30"
   },
   {
@@ -168,19 +189,22 @@
       "disposition": "INTERFACE_30",
       "notes": ""
     },
-    "status": "implemented_unverified",
+    "status": "implemented_verified",
     "public_interfaces": [
-      "CurriculumPlan",
-      "CurriculumPhase"
+      "RealismSchedule",
+      "realize_realism_schedule",
+      "validate_realism_schedule"
     ],
     "documentation": [
-      "docs/issue-30-curricula.md"
+      "https://github.com/Avistian/r0/pull/211"
     ],
-    "verified_scope": "Explicit finite step phases and global ID ranges are implemented.",
-    "remaining": "Bind source realism profile endpoints and task-count versus training-step schedule semantics.",
-    "evidence": [],
+    "verified_scope": "Explicit linear/cosine/step alpha on synthetic batch index and horizon, with whole-profile mixture and numeric-range interpolation kept distinct. Independent quarter-horizon/endpoints, receipt replay and four linear/cosine by coupling archive/online/resume cases.",
+    "remaining": "Warmup horizon and profile bounds remain explicit caller declarations; generation count does not establish consumed training steps or downstream curriculum benefit.",
+    "evidence": [
+      "https://github.com/Avistian/r0/blob/01b992a3fef8eab9872c716904d335f8abb52966/docs/examples/realism-schedules/report.json"
+    ],
     "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
-    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "implementation_reference": "proposed PR211:01b992a3fef8eab9872c716904d335f8abb52966",
     "next_owner": "issue30"
   },
   {

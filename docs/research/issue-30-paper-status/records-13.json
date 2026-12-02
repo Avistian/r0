@@ -7,24 +7,19 @@
       "disposition": "INTERFACE_30",
       "notes": ""
     },
-    "status": "implemented_unverified",
+    "status": "implemented_verified",
     "public_interfaces": [
       "MeasurementStage",
-      "draw_measurements",
-      "ObservationRequest"
+      "draw_measurements"
     ],
     "documentation": [
-      "docs/issue-30-measurements.md",
-      "docs/issue-30-marginal-observations.md",
-      "docs/issue-30-count-observations.md"
+      "docs/issue-30-measurements.md"
     ],
-    "verified_scope": "Named affine/power/log/exp/mix/quadratic/noise/outlier/count/bounded/tail kernels are implemented with explicit controls and provenance.",
-    "remaining": "Validate the exact per-record source parameter, sampling and dimensionality contract; fixed-width linear mixing is not arbitrary feature-count augmentation.",
+    "verified_scope": "Independent raw-draw/formula checks verify declared Student-t, Gaussian, shared Gaussian, heteroscedastic and sparse gated-outlier measurement components. Only the law corresponding to the original option is claimed.",
+    "remaining": "The component equations are verified within declared controls; source parameter/gate distributions and complete paper assembly remain unverified.",
     "evidence": [
       "tests/priors/test_measurement_pipeline.py",
-      "tests/priors/test_linear_measurement.py",
-      "tests/priors/test_marginal_measurement.py",
-      "tests/priors/test_count_measurement.py"
+      "docs/research/issue-30-paper-status/existing-operator-proof.json"
     ],
     "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
     "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
@@ -93,16 +88,20 @@
       "disposition": "INTERFACE_30",
       "notes": ""
     },
-    "status": "implemented_unverified",
+    "status": "implemented_verified",
     "public_interfaces": [
-      "TargetTransformPlan"
+      "TargetTransformPlan",
+      "TargetTransformObservationStage"
     ],
     "documentation": [
       "docs/issue-30-target-transforms.md"
     ],
-    "verified_scope": "Recorded deterministic regression maps support power/log/bounded/clip transformations and original-unit restoration.",
-    "remaining": "Censoring here is clipping-style transformation, not a fully modeled survival/event indicator process; exact source tail law needs qualification.",
-    "evidence": [],
+    "verified_scope": "Eight explicit deterministic regression maps are checked against literal formulas, order and row-locality; original values/units, masks, archive restoration and transform-before-noise custody are retained.",
+    "remaining": "Only the matching explicit map is verified: power/log for skew/tail transformations, bounded tanh, and clipping-style censoring. No source transform hyperprior, guaranteed skew correction, population tail law or survival/event process is inferred.",
+    "evidence": [
+      "tests/priors/test_target_transforms.py",
+      "docs/research/issue-30-paper-status/existing-operator-proof.json"
+    ],
     "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
     "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
     "next_owner": "issue30"
@@ -115,20 +114,19 @@
       "disposition": "INTERFACE_30",
       "notes": ""
     },
-    "status": "implemented_unverified",
+    "status": "implemented_verified",
     "public_interfaces": [
       "MissingnessPlan",
-      "SimulatorObservationRequest"
+      "draw_missingness"
     ],
     "documentation": [
-      "docs/issue-30-missingness.md",
-      "docs/issue-30-simulator-drivers.md"
+      "docs/issue-30-missingness.md"
     ],
-    "verified_scope": "Observed-column logistic MAR and explicit self/target/latent MNAR drivers are integrated with saved replay.",
-    "remaining": "Full source mask-mixture laws and indicator policy are not inferred from generic support; retain generative target-dependence distinctions.",
+    "verified_scope": "Independent probability/raw-draw oracles verify MAR observed-feature and MNAR self/target/latent laws and structured masks. Zero/full masks and failure RNG custody are retained.",
+    "remaining": "Source mixture weights, sampled severity and observation-indicator policy remain unverified; generative target dependence is not described as learner preprocessing.",
     "evidence": [
       "tests/priors/test_missingness.py",
-      "tests/priors/test_missingness_censor.py"
+      "docs/research/issue-30-paper-status/existing-operator-proof.json"
     ],
     "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
     "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
@@ -183,20 +181,19 @@
       "disposition": "INTERFACE_30",
       "notes": ""
     },
-    "status": "implemented_unverified",
+    "status": "implemented_verified",
     "public_interfaces": [
       "MissingnessPlan",
-      "SimulatorObservationRequest"
+      "draw_missingness"
     ],
     "documentation": [
-      "docs/issue-30-missingness.md",
-      "docs/issue-30-simulator-drivers.md"
+      "docs/issue-30-missingness.md"
     ],
-    "verified_scope": "Observed-column logistic MAR and explicit self/target/latent MNAR drivers are integrated with saved replay.",
-    "remaining": "Full source mask-mixture laws and indicator policy are not inferred from generic support; retain generative target-dependence distinctions.",
+    "verified_scope": "Independent probability/raw-draw oracles verify MAR observed-feature and MNAR self/target/latent laws and structured masks. Zero/full masks and failure RNG custody are retained.",
+    "remaining": "Source mixture weights, sampled severity and observation-indicator policy remain unverified; generative target dependence is not described as learner preprocessing.",
     "evidence": [
       "tests/priors/test_missingness.py",
-      "tests/priors/test_missingness_censor.py"
+      "docs/research/issue-30-paper-status/existing-operator-proof.json"
     ],
     "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
     "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
@@ -210,16 +207,20 @@
       "disposition": "INTERFACE_30",
       "notes": ""
     },
-    "status": "implemented_unverified",
+    "status": "implemented_verified",
     "public_interfaces": [
-      "TargetNoisePlan"
+      "MeasurementStage",
+      "draw_measurements"
     ],
     "documentation": [
-      "docs/issue-30-target-noise.md"
+      "docs/issue-30-measurements.md"
     ],
-    "verified_scope": "Explicit Gaussian/Laplace/Student target noise, symmetric label flips and transition matrices are implemented.",
-    "remaining": "Source task-level law and hyperparameters remain unspecified; avoid conflating label noise with structural intervention.",
-    "evidence": [],
+    "verified_scope": "Independent raw-draw/formula checks verify declared Student-t, Gaussian, shared Gaussian, heteroscedastic and sparse gated-outlier measurement components. Only the law corresponding to the original option is claimed.",
+    "remaining": "The component equations are verified within declared controls; source parameter/gate distributions and complete paper assembly remain unverified.",
+    "evidence": [
+      "tests/priors/test_measurement_pipeline.py",
+      "docs/research/issue-30-paper-status/existing-operator-proof.json"
+    ],
     "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
     "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
     "next_owner": "issue30"
