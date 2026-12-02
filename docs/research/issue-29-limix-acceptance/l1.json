@@ -1,0 +1,329 @@
+[
+  {
+    "id": "L1.boundary.01",
+    "requirement": "Graph-aware variable selection",
+    "status": "VERIFIED_FINITE_ADAPTATION",
+    "implementation": [],
+    "scope": "Actual readout-variable subset assembly: random baseline, explicit undirected target-hop constrained candidates and independent-calibration shared-curve solvability. Every candidate/refusal and unfilled draw is retained. Returned recipes preserve original task controls; exact source proposal/constraint/proxy laws remain unspecified.",
+    "remaining": null,
+    "source_acceptance": "SOURCE_PROFILE_NOT_VERIFIED",
+    "assessed_code_baseline": "4a5083c",
+    "delivery_status": "OPEN_PR",
+    "delivery_pr": "https://github.com/Avistian/r0/pull/219",
+    "delivery_head": "c6192dc",
+    "evidence": "docs/issue-30-variable-subsets.md",
+    "validation": "9 focused; literal graph paths/scalar skill/archive/online; staged check3719+1skip178.14s",
+    "integration_acceptance": "NOT_MERGED_OR_COMBINED_HEAD_VERIFIED_BY_THIS_LEDGER"
+  },
+  {
+    "id": "L1.boundary.02",
+    "requirement": "Solvability-aware variable selection",
+    "status": "VERIFIED_FINITE_ADAPTATION",
+    "implementation": [],
+    "scope": "Actual readout-variable subset assembly: random baseline, explicit undirected target-hop constrained candidates and independent-calibration shared-curve solvability. Every candidate/refusal and unfilled draw is retained. Returned recipes preserve original task controls; exact source proposal/constraint/proxy laws remain unspecified.",
+    "remaining": null,
+    "source_acceptance": "SOURCE_PROFILE_NOT_VERIFIED",
+    "assessed_code_baseline": "4a5083c",
+    "delivery_status": "OPEN_PR",
+    "delivery_pr": "https://github.com/Avistian/r0/pull/219",
+    "delivery_head": "c6192dc",
+    "evidence": "docs/issue-30-variable-subsets.md",
+    "validation": "9 focused; literal graph paths/scalar skill/archive/online; staged check3719+1skip178.14s",
+    "integration_acceptance": "NOT_MERGED_OR_COMBINED_HEAD_VERIFIED_BY_THIS_LEDGER"
+  },
+  {
+    "id": "L1.boundary.03",
+    "requirement": "Random selection baseline",
+    "status": "VERIFIED_FINITE_ADAPTATION",
+    "implementation": [],
+    "scope": "Actual readout-variable subset assembly: random baseline, explicit undirected target-hop constrained candidates and independent-calibration shared-curve solvability. Every candidate/refusal and unfilled draw is retained. Returned recipes preserve original task controls; exact source proposal/constraint/proxy laws remain unspecified.",
+    "remaining": null,
+    "source_acceptance": "SOURCE_PROFILE_NOT_VERIFIED",
+    "assessed_code_baseline": "4a5083c",
+    "delivery_status": "OPEN_PR",
+    "delivery_pr": "https://github.com/Avistian/r0/pull/219",
+    "delivery_head": "c6192dc",
+    "evidence": "docs/issue-30-variable-subsets.md",
+    "validation": "9 focused; literal graph paths/scalar skill/archive/online; staged check3719+1skip178.14s",
+    "integration_acceptance": "NOT_MERGED_OR_COMBINED_HEAD_VERIFIED_BY_THIS_LEDGER"
+  },
+  {
+    "id": "L1.boundary.04",
+    "requirement": "High/moderate/low-solvability categorical mixture",
+    "status": "VERIFIED_FINITE_ADAPTATION",
+    "implementation": [],
+    "scope": "PR212 ef15a4f: explicit Gaussian-logit/softmax category mixture, required caller cutoffs/means/scales; shared context-only probe reports, all unavailable and unfilled draws retained.",
+    "remaining": null,
+    "source_acceptance": "SOURCE_PROFILE_NOT_VERIFIED",
+    "assessed_code_baseline": "4a5083c",
+    "delivery_status": "OPEN_PR",
+    "delivery_pr": "https://github.com/Avistian/r0/pull/212",
+    "delivery_head": "ef15a4f",
+    "evidence": "docs/issue-30-solvability-selection.md",
+    "validation": "11 focused; seven-candidate scalar-loss/softmax witness; staged check3719+1skip171.69s",
+    "integration_acceptance": "NOT_MERGED_OR_COMBINED_HEAD_VERIFIED_BY_THIS_LEDGER"
+  },
+  {
+    "id": "L1.boundary.05",
+    "requirement": "Classification discretization",
+    "status": "IMPLEMENTED_COMPONENT",
+    "implementation": [
+      "src/r0/modules/priors/lib/class_frequency_task.py",
+      "src/r0/modules/priors/lib/tabicl_conversion_math.py"
+    ],
+    "scope": "Continuous-to-class adapters and explicit threshold/class-frequency recipes exist; exact LimiX discretization law remains undisclosed.",
+    "remaining": null,
+    "source_acceptance": "SOURCE_PROFILE_NOT_VERIFIED",
+    "assessed_code_baseline": "4a5083c",
+    "delivery_status": "EXISTING_COMPONENT",
+    "integration_acceptance": "NOT_MERGED_OR_COMBINED_HEAD_VERIFIED_BY_THIS_LEDGER"
+  },
+  {
+    "id": "L1.boundary.06",
+    "requirement": "Continuous-target order-preserving remapping",
+    "status": "VERIFIED_FINITE_ADAPTATION",
+    "implementation": [],
+    "scope": "Context-only empirical quantile regression-target remap and declared continuous/discrete/unknown domain gate. Discrete and unknown domains refuse; archive/online source-target custody verified. Truthful declaration is caller-owned; arbitrary source-domain inference and automatic clustered-target detection are not implemented.",
+    "remaining": null,
+    "source_acceptance": "SOURCE_PROFILE_NOT_VERIFIED",
+    "assessed_code_baseline": "4a5083c",
+    "delivery_status": "OPEN_PR",
+    "delivery_pr": "https://github.com/Avistian/r0/pull/222",
+    "delivery_head": "ef7fd2e",
+    "evidence": "docs/issue-30-support-quantile-target.md",
+    "validation": "6 new+5 existing focused; zero-error interpolation/archive/online; staged check3704+1skip176.61s",
+    "integration_acceptance": "NOT_MERGED_OR_COMBINED_HEAD_VERIFIED_BY_THIS_LEDGER"
+  },
+  {
+    "id": "L1.boundary.07",
+    "requirement": "Reject discrete targets for regression",
+    "status": "VERIFIED_FINITE_ADAPTATION",
+    "implementation": [],
+    "scope": "Context-only empirical quantile regression-target remap and declared continuous/discrete/unknown domain gate. Discrete and unknown domains refuse; archive/online source-target custody verified. Truthful declaration is caller-owned; arbitrary source-domain inference and automatic clustered-target detection are not implemented.",
+    "remaining": null,
+    "source_acceptance": "SOURCE_PROFILE_NOT_VERIFIED",
+    "assessed_code_baseline": "4a5083c",
+    "delivery_status": "OPEN_PR",
+    "delivery_pr": "https://github.com/Avistian/r0/pull/222",
+    "delivery_head": "ef7fd2e",
+    "evidence": "docs/issue-30-support-quantile-target.md",
+    "validation": "6 new+5 existing focused; zero-error interpolation/archive/online; staged check3704+1skip176.61s",
+    "integration_acceptance": "NOT_MERGED_OR_COMBINED_HEAD_VERIFIED_BY_THIS_LEDGER"
+  },
+  {
+    "id": "L1.graph.01",
+    "requirement": "Single-parent local causal structure",
+    "status": "IMPLEMENTED_COMPONENT",
+    "implementation": [
+      "src/r0/modules/priors/lib/functional_causal_node.py",
+      "src/r0/modules/priors/lib/structural_graph_algorithm.py",
+      "src/r0/modules/priors/lib/sampled_parent_graph.py"
+    ],
+    "scope": "Single/multiple-parent DAG nodes and forward recursive graph assembly are supported. Authored topology distributions are not the undisclosed LimiX LCS mixing law.",
+    "remaining": null,
+    "source_acceptance": "SOURCE_PROFILE_NOT_VERIFIED",
+    "assessed_code_baseline": "4a5083c",
+    "delivery_status": "EXISTING_COMPONENT",
+    "integration_acceptance": "NOT_MERGED_OR_COMBINED_HEAD_VERIFIED_BY_THIS_LEDGER"
+  },
+  {
+    "id": "L1.graph.02",
+    "requirement": "Multi-parent local causal structure",
+    "status": "IMPLEMENTED_COMPONENT",
+    "implementation": [
+      "src/r0/modules/priors/lib/functional_causal_node.py",
+      "src/r0/modules/priors/lib/structural_graph_algorithm.py",
+      "src/r0/modules/priors/lib/sampled_parent_graph.py"
+    ],
+    "scope": "Single/multiple-parent DAG nodes and forward recursive graph assembly are supported. Authored topology distributions are not the undisclosed LimiX LCS mixing law.",
+    "remaining": null,
+    "source_acceptance": "SOURCE_PROFILE_NOT_VERIFIED",
+    "assessed_code_baseline": "4a5083c",
+    "delivery_status": "EXISTING_COMPONENT",
+    "integration_acceptance": "NOT_MERGED_OR_COMBINED_HEAD_VERIFIED_BY_THIS_LEDGER"
+  },
+  {
+    "id": "L1.graph.03",
+    "requirement": "Recursive assembly joining new child to existing parents",
+    "status": "IMPLEMENTED_COMPONENT",
+    "implementation": [
+      "src/r0/modules/priors/lib/functional_causal_node.py",
+      "src/r0/modules/priors/lib/structural_graph_algorithm.py",
+      "src/r0/modules/priors/lib/sampled_parent_graph.py"
+    ],
+    "scope": "Single/multiple-parent DAG nodes and forward recursive graph assembly are supported. Authored topology distributions are not the undisclosed LimiX LCS mixing law.",
+    "remaining": null,
+    "source_acceptance": "SOURCE_PROFILE_NOT_VERIFIED",
+    "assessed_code_baseline": "4a5083c",
+    "delivery_status": "EXISTING_COMPONENT",
+    "integration_acceptance": "NOT_MERGED_OR_COMBINED_HEAD_VERIFIED_BY_THIS_LEDGER"
+  },
+  {
+    "id": "L1.graph.04",
+    "requirement": "Independently sampled root laws",
+    "status": "IMPLEMENTED_COMPONENT",
+    "implementation": [
+      "src/r0/modules/priors/lib/joint_root_base.py",
+      "src/r0/modules/priors/lib/source_root_base.py",
+      "src/r0/modules/priors/lib/joint_root_realization.py"
+    ],
+    "scope": "Per-root law records/parameters and independently keyed sampling are supported; unnamed LimiX root catalog and mixture weights remain undisclosed.",
+    "remaining": null,
+    "source_acceptance": "SOURCE_PROFILE_NOT_VERIFIED",
+    "assessed_code_baseline": "4a5083c",
+    "delivery_status": "EXISTING_COMPONENT",
+    "integration_acceptance": "NOT_MERGED_OR_COMBINED_HEAD_VERIFIED_BY_THIS_LEDGER"
+  },
+  {
+    "id": "L1.graph.05",
+    "requirement": "Edge-specific neural architecture",
+    "status": "IMPLEMENTED_COMPONENT",
+    "implementation": [
+      "src/r0/modules/priors/lib/network_sampling_records.py",
+      "src/r0/modules/priors/lib/network_sampling.py",
+      "src/r0/modules/priors/lib/frozen_parent_function.py"
+    ],
+    "scope": "Per-edge frozen neural functions support explicit architectures and Xavier/He initialization alternatives; paper architectural ranges/mixture coupling are not recovered.",
+    "remaining": null,
+    "source_acceptance": "SOURCE_PROFILE_NOT_VERIFIED",
+    "assessed_code_baseline": "4a5083c",
+    "delivery_status": "EXISTING_COMPONENT",
+    "integration_acceptance": "NOT_MERGED_OR_COMBINED_HEAD_VERIFIED_BY_THIS_LEDGER"
+  },
+  {
+    "id": "L1.graph.06",
+    "requirement": "Xavier initialization",
+    "status": "IMPLEMENTED_COMPONENT",
+    "implementation": [
+      "src/r0/modules/priors/lib/network_sampling_records.py",
+      "src/r0/modules/priors/lib/network_sampling.py",
+      "src/r0/modules/priors/lib/frozen_parent_function.py"
+    ],
+    "scope": "Per-edge frozen neural functions support explicit architectures and Xavier/He initialization alternatives; paper architectural ranges/mixture coupling are not recovered.",
+    "remaining": null,
+    "source_acceptance": "SOURCE_PROFILE_NOT_VERIFIED",
+    "assessed_code_baseline": "4a5083c",
+    "delivery_status": "EXISTING_COMPONENT",
+    "integration_acceptance": "NOT_MERGED_OR_COMBINED_HEAD_VERIFIED_BY_THIS_LEDGER"
+  },
+  {
+    "id": "L1.graph.07",
+    "requirement": "He initialization",
+    "status": "IMPLEMENTED_COMPONENT",
+    "implementation": [
+      "src/r0/modules/priors/lib/network_sampling_records.py",
+      "src/r0/modules/priors/lib/network_sampling.py",
+      "src/r0/modules/priors/lib/frozen_parent_function.py"
+    ],
+    "scope": "Per-edge frozen neural functions support explicit architectures and Xavier/He initialization alternatives; paper architectural ranges/mixture coupling are not recovered.",
+    "remaining": null,
+    "source_acceptance": "SOURCE_PROFILE_NOT_VERIFIED",
+    "assessed_code_baseline": "4a5083c",
+    "delivery_status": "EXISTING_COMPONENT",
+    "integration_acceptance": "NOT_MERGED_OR_COMBINED_HEAD_VERIFIED_BY_THIS_LEDGER"
+  },
+  {
+    "id": "L1.graph.08",
+    "requirement": "Direct classification-tree edge",
+    "status": "VERIFIED_FINITE_COMPONENT",
+    "implementation": [
+      "src/r0/modules/priors/lib/recursive_forest_function.py",
+      "src/r0/modules/priors/lib/frozen_function_primitives.py"
+    ],
+    "scope": "Direct classification/regression tree functions have independent finite construction/routing/aggregation evidence in PR183/185 and scoped tree ledger182; LimiX tree law remains undisclosed.",
+    "remaining": null,
+    "source_acceptance": "SOURCE_PROFILE_NOT_VERIFIED",
+    "assessed_code_baseline": "4a5083c",
+    "delivery_status": "EXISTING_COMPONENT",
+    "integration_acceptance": "NOT_MERGED_OR_COMBINED_HEAD_VERIFIED_BY_THIS_LEDGER"
+  },
+  {
+    "id": "L1.graph.09",
+    "requirement": "Direct regression-tree edge",
+    "status": "VERIFIED_FINITE_COMPONENT",
+    "implementation": [
+      "src/r0/modules/priors/lib/recursive_forest_function.py",
+      "src/r0/modules/priors/lib/frozen_function_primitives.py"
+    ],
+    "scope": "Direct classification/regression tree functions have independent finite construction/routing/aggregation evidence in PR183/185 and scoped tree ledger182; LimiX tree law remains undisclosed.",
+    "remaining": null,
+    "source_acceptance": "SOURCE_PROFILE_NOT_VERIFIED",
+    "assessed_code_baseline": "4a5083c",
+    "delivery_status": "EXISTING_COMPONENT",
+    "integration_acceptance": "NOT_MERGED_OR_COMBINED_HEAD_VERIFIED_BY_THIS_LEDGER"
+  },
+  {
+    "id": "L1.graph.10",
+    "requirement": "Simple-mean aggregation",
+    "status": "IMPLEMENTED_COMPONENT",
+    "implementation": [
+      "src/r0/modules/priors/lib/frozen_parent_function.py",
+      "src/r0/modules/priors/lib/parent_function_realization.py"
+    ],
+    "scope": "Separate parent transforms and simple mean, frozen normalized weighted mean, and neural reducers exist; neural law and reduction mixture are caller-authored.",
+    "remaining": null,
+    "source_acceptance": "SOURCE_PROFILE_NOT_VERIFIED",
+    "assessed_code_baseline": "4a5083c",
+    "delivery_status": "EXISTING_COMPONENT",
+    "integration_acceptance": "NOT_MERGED_OR_COMBINED_HEAD_VERIFIED_BY_THIS_LEDGER"
+  },
+  {
+    "id": "L1.graph.11",
+    "requirement": "Weighted-mean aggregation",
+    "status": "IMPLEMENTED_COMPONENT",
+    "implementation": [
+      "src/r0/modules/priors/lib/frozen_parent_function.py",
+      "src/r0/modules/priors/lib/parent_function_realization.py"
+    ],
+    "scope": "Separate parent transforms and simple mean, frozen normalized weighted mean, and neural reducers exist; neural law and reduction mixture are caller-authored.",
+    "remaining": null,
+    "source_acceptance": "SOURCE_PROFILE_NOT_VERIFIED",
+    "assessed_code_baseline": "4a5083c",
+    "delivery_status": "EXISTING_COMPONENT",
+    "integration_acceptance": "NOT_MERGED_OR_COMBINED_HEAD_VERIFIED_BY_THIS_LEDGER"
+  },
+  {
+    "id": "L1.graph.12",
+    "requirement": "MLP aggregation",
+    "status": "IMPLEMENTED_COMPONENT",
+    "implementation": [
+      "src/r0/modules/priors/lib/frozen_parent_function.py",
+      "src/r0/modules/priors/lib/parent_function_realization.py"
+    ],
+    "scope": "Separate parent transforms and simple mean, frozen normalized weighted mean, and neural reducers exist; neural law and reduction mixture are caller-authored.",
+    "remaining": null,
+    "source_acceptance": "SOURCE_PROFILE_NOT_VERIFIED",
+    "assessed_code_baseline": "4a5083c",
+    "delivery_status": "EXISTING_COMPONENT",
+    "integration_acceptance": "NOT_MERGED_OR_COMBINED_HEAD_VERIFIED_BY_THIS_LEDGER"
+  },
+  {
+    "id": "L1.graph.13",
+    "requirement": "Feature-distribution-scaled edge noise",
+    "status": "IN_PROGRESS_ROOT",
+    "implementation": [
+      "src/r0/modules/priors/lib/edge_innovation_sampling.py",
+      "src/r0/modules/priors/lib/edge_innovation_expansion.py"
+    ],
+    "scope": "Absolute edge scales exist; feature-distribution calibration is a distinct concrete missing capability.",
+    "remaining": "Root owns feature-distribution-scaled edge noise; absolute edge scales alone do not satisfy this requirement.",
+    "source_acceptance": "SOURCE_PROFILE_NOT_VERIFIED",
+    "assessed_code_baseline": "4a5083c",
+    "delivery_status": "ROOT_IMPLEMENTATION_IN_PROGRESS",
+    "integration_acceptance": "NOT_MERGED_OR_COMBINED_HEAD_VERIFIED_BY_THIS_LEDGER"
+  },
+  {
+    "id": "L1.temporal.01",
+    "requirement": "Sample-axis convolution",
+    "status": "DEFERRED_39",
+    "implementation": [
+      "src/r0/modules/priors/lib/feature_conv_records.py"
+    ],
+    "scope": "Existing feature-axis convolution is not sample-axis convolution. Accepted inventory assigns sample-axis semantics to issue39.",
+    "remaining": "Retain issue39 boundary; not part of28/29/30 acceptance.",
+    "source_acceptance": "DEFERRED_39",
+    "assessed_code_baseline": "4a5083c",
+    "delivery_status": "OUTSIDE_CURRENT_TICKET_BOUNDARY",
+    "integration_acceptance": "NOT_MERGED_OR_COMBINED_HEAD_VERIFIED_BY_THIS_LEDGER"
+  }
+]

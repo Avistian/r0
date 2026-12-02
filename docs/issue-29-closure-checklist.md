@@ -18,15 +18,15 @@ original source scope; reading their reports is not a new experiment.
 | Selectable beyond-paper trees (T29-06) | IMPLEMENTED: hard/soft, oblique, categorical and mixed splits; constant/linear/tanh/sine leaves; balanced/pruned shapes; sampled ensembles and coupling. [Sampling contract](issue-29-tree-extension-sampling.md), [categorical models](issue-29-categorical-model-trees.md), [ensemble priors](issue-29-ensemble-priors.md), [coupling](issue-29-coupled-ensembles.md). Earlier documents' forward-looking categorical/ensemble gaps are superseded by these later implementations. |
 | Readiness evidence (additional user request) | VERIFIED finite evidence: #163 fixed context probes; #169 saved-task harness; #172/#174 varied 1,000-task corpus with all requested IDs accounted for; #181 controlled GP geometry. These do not replace tree arithmetic correctness. |
 
-## Remaining concrete closure work
+## Cross-ticket and integration boundaries
 
 | Carryover | Remaining action and owner |
 | --- | --- |
 | All 63 source records | Preserve each source/version and qualification; use [scoped acceptance groups](research/0028-tree-scoped-acceptance.json) to distinguish verified operations from implemented but incompletely measured portfolios. Complete-source `final_acceptance` is distinct from these operation statuses. #29 owns this reconciliation. |
-| F1.boundary.06 | Tree-side `TabForestRecipe` and native parity inputs are available. #30 owns a named synthetic companion plus declared selector/profile and saved composition fixture. Undisclosed exact source weights/profile remain UNKNOWN; do not generate targets with TabPFN predictions. |
+| F1.boundary.06 | DELIVERED finite composition in [#226](https://github.com/Avistian/r0/pull/226), `31936a2`:12 saved/online matches using a named P1-weight-law synthetic MLP companion and bounded TabForest with authored1:1 weights. Source-profile/weight equivalence remains UNKNOWN/NOT_VERIFIED; no TabPFN model predictions participate. |
 | M2.outer.06 | Tree inputs are available. #154 supplies seven named classification roles and published weights; #30 owns composition evidence and caller-profile qualification. Undisclosed profile details are UNKNOWN, not absent tree algorithms. |
-| I1.boundary.01 | Existing 70/30 finite quotas are an authored allocation, not proof of the original IID selector or component law. #30 owns its final selector disposition. |
-| Tree diversity report | Existing matrix retains sibling correlation, equality/function duplication, phase costs and failure denominator. It does not aggregate requested/realized depth, leaf count, split-feature use, path/leaf entropy, empty leaves and boundary-crossing bins across a declared tree portfolio. This is a concrete local reporting gap under #29, not a need for a new paper algorithm or paid training. |
+| I1.boundary.01 | Source selection/retry interfaces are implemented; [dynamic-source contract](research/issue-28-tabicl-dynamic-source.md) records the table/group addressing. Earlier authored70/30 finite quotas are distinct from source selection, not evidence that the latter API is absent. #30 retains the full profile qualification. |
+| Tree diversity report | DELIVERED finite evidence: [#183](https://github.com/Avistian/r0/pull/183) `d87d977` retains48 direct cases/144 trees/181 eligible boundary crossings; [#185](https://github.com/Avistian/r0/pull/185) `d3968e2` adds90 fitted cells/660 trees/1741 crossings from the retained native packets. Depth, occupancy, entropy, split-use and phase scopes are explicit. Fitted occupancy uses fit rows, not unseen query rows. |
 | Final integration | #143/#145/#148/#157 and later report changes need integration and checks at the resulting head. Parent's combined-runtime `a1c9d89` run passed 8,384 tests plus one expected skip, but excludes later script-only evidence; it is not every PR's exact-head acceptance. Merge remains a separate authorized-maintainer action. |
 
 ## Explicit non-blocking qualifications and external work
@@ -36,9 +36,13 @@ refit-on-forward behavior. I1.code.14 is the accepted finite-input rejection
 adaptation; source NaN-to-zero is not implemented. These are visible dispositions,
 not missing implementations secretly counted as source-equivalent.
 
+The later [LimiX row reconciliation](issue-29-limix-reconciliation.md) adds56 exact
+L1/L2 IDs, including three already present in the tree63. It distinguishes existing
+components, newly verified finite adaptations, source-unknown laws and issue39.
+
 Undisclosed paper laws require source disclosure to establish exact reproduction;
 additional CPU runs cannot recover them. Hosted Colab/Drive durability needs an
 actual hosted run; 100M storage/throughput and downstream learner benefit need
 separate operational/training work under #30 and #33/#36. They are NOT_MEASURED.
-UI and interactive teaching remain #126. These boundaries do not waive the local
-tree report and integration actions above.
+UI and interactive teaching remain #126. The finite local tree report is now delivered; integration remains an exact-head
+maintainer responsibility.

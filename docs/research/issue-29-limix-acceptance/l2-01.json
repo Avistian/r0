@@ -1,0 +1,282 @@
+[
+  {
+    "id": "L2.boundary.01",
+    "requirement": "Multi-objective descriptor selection",
+    "status": "VERIFIED_FINITE_ADAPTATION",
+    "implementation": [],
+    "scope": "PR208 af208b2: explicit subgraph edge-density/depth and independently calibrated redundancy/constant descriptors, Pareto fronts plus weighted scores; retains all candidates and replay. Source descriptor definitions/objectives undisclosed.",
+    "remaining": null,
+    "source_acceptance": "SOURCE_PROFILE_NOT_VERIFIED",
+    "assessed_code_baseline": "4a5083c",
+    "delivery_status": "OPEN_PR",
+    "delivery_pr": "https://github.com/Avistian/r0/pull/208",
+    "delivery_head": "af208b2",
+    "evidence": "docs/issue-30-task-descriptor-selection.md",
+    "validation": "12 focused; independent graph/covariance/Pareto/archive/online witness; staged check3704+1skip182.24s",
+    "integration_acceptance": "NOT_MERGED_OR_COMBINED_HEAD_VERIFIED_BY_THIS_LEDGER"
+  },
+  {
+    "id": "L2.boundary.02",
+    "requirement": "Linear observation warp",
+    "status": "IMPLEMENTED_COMPONENT",
+    "implementation": [
+      "src/r0/modules/priors/lib/measurement_pipeline.py",
+      "src/r0/modules/priors/lib/measurement_observation.py"
+    ],
+    "scope": "Ordered affine/linear-mix, monotone signed-power/tanh, signed-log1p, exponential and composed observation stages exist with replay. Signed-log domain and chosen monotone family are explicit adaptations, not unnamed L2 exact laws.",
+    "remaining": null,
+    "source_acceptance": "SOURCE_PROFILE_NOT_VERIFIED",
+    "assessed_code_baseline": "4a5083c",
+    "delivery_status": "EXISTING_COMPONENT",
+    "integration_acceptance": "NOT_MERGED_OR_COMBINED_HEAD_VERIFIED_BY_THIS_LEDGER"
+  },
+  {
+    "id": "L2.boundary.03",
+    "requirement": "Monotone observation warp",
+    "status": "IMPLEMENTED_COMPONENT",
+    "implementation": [
+      "src/r0/modules/priors/lib/measurement_pipeline.py",
+      "src/r0/modules/priors/lib/measurement_observation.py"
+    ],
+    "scope": "Ordered affine/linear-mix, monotone signed-power/tanh, signed-log1p, exponential and composed observation stages exist with replay. Signed-log domain and chosen monotone family are explicit adaptations, not unnamed L2 exact laws.",
+    "remaining": null,
+    "source_acceptance": "SOURCE_PROFILE_NOT_VERIFIED",
+    "assessed_code_baseline": "4a5083c",
+    "delivery_status": "EXISTING_COMPONENT",
+    "integration_acceptance": "NOT_MERGED_OR_COMBINED_HEAD_VERIFIED_BY_THIS_LEDGER"
+  },
+  {
+    "id": "L2.boundary.04",
+    "requirement": "Log observation warp",
+    "status": "IMPLEMENTED_COMPONENT",
+    "implementation": [
+      "src/r0/modules/priors/lib/measurement_pipeline.py",
+      "src/r0/modules/priors/lib/measurement_observation.py"
+    ],
+    "scope": "Ordered affine/linear-mix, monotone signed-power/tanh, signed-log1p, exponential and composed observation stages exist with replay. Signed-log domain and chosen monotone family are explicit adaptations, not unnamed L2 exact laws.",
+    "remaining": null,
+    "source_acceptance": "SOURCE_PROFILE_NOT_VERIFIED",
+    "assessed_code_baseline": "4a5083c",
+    "delivery_status": "EXISTING_COMPONENT",
+    "integration_acceptance": "NOT_MERGED_OR_COMBINED_HEAD_VERIFIED_BY_THIS_LEDGER"
+  },
+  {
+    "id": "L2.boundary.05",
+    "requirement": "Exponential observation warp",
+    "status": "IMPLEMENTED_COMPONENT",
+    "implementation": [
+      "src/r0/modules/priors/lib/measurement_pipeline.py",
+      "src/r0/modules/priors/lib/measurement_observation.py"
+    ],
+    "scope": "Ordered affine/linear-mix, monotone signed-power/tanh, signed-log1p, exponential and composed observation stages exist with replay. Signed-log domain and chosen monotone family are explicit adaptations, not unnamed L2 exact laws.",
+    "remaining": null,
+    "source_acceptance": "SOURCE_PROFILE_NOT_VERIFIED",
+    "assessed_code_baseline": "4a5083c",
+    "delivery_status": "EXISTING_COMPONENT",
+    "integration_acceptance": "NOT_MERGED_OR_COMBINED_HEAD_VERIFIED_BY_THIS_LEDGER"
+  },
+  {
+    "id": "L2.boundary.06",
+    "requirement": "Composed observation warp",
+    "status": "IMPLEMENTED_COMPONENT",
+    "implementation": [
+      "src/r0/modules/priors/lib/measurement_pipeline.py",
+      "src/r0/modules/priors/lib/measurement_observation.py"
+    ],
+    "scope": "Ordered affine/linear-mix, monotone signed-power/tanh, signed-log1p, exponential and composed observation stages exist with replay. Signed-log domain and chosen monotone family are explicit adaptations, not unnamed L2 exact laws.",
+    "remaining": null,
+    "source_acceptance": "SOURCE_PROFILE_NOT_VERIFIED",
+    "assessed_code_baseline": "4a5083c",
+    "delivery_status": "EXISTING_COMPONENT",
+    "integration_acceptance": "NOT_MERGED_OR_COMBINED_HEAD_VERIFIED_BY_THIS_LEDGER"
+  },
+  {
+    "id": "L2.boundary.07",
+    "requirement": "Random-interval classification",
+    "status": "IMPLEMENTED_COMPONENT",
+    "implementation": [
+      "src/r0/modules/priors/lib/class_frequency_task.py",
+      "src/r0/modules/priors/lib/class_frequency.py"
+    ],
+    "scope": "Explicit class-frequency recipes draw Dirichlet masses/frozen quantile thresholds with support or population lifecycle; TabICL value/rank adapters supply finite interval alternatives. L2 interval/frequency mixture laws remain undisclosed; PR206 adds support rank mode.",
+    "remaining": null,
+    "source_acceptance": "SOURCE_PROFILE_NOT_VERIFIED",
+    "assessed_code_baseline": "4a5083c",
+    "delivery_status": "EXISTING_COMPONENT",
+    "integration_acceptance": "NOT_MERGED_OR_COMBINED_HEAD_VERIFIED_BY_THIS_LEDGER"
+  },
+  {
+    "id": "L2.boundary.08",
+    "requirement": "Varied class frequencies",
+    "status": "IMPLEMENTED_COMPONENT",
+    "implementation": [
+      "src/r0/modules/priors/lib/class_frequency_task.py",
+      "src/r0/modules/priors/lib/class_frequency.py"
+    ],
+    "scope": "Explicit class-frequency recipes draw Dirichlet masses/frozen quantile thresholds with support or population lifecycle; TabICL value/rank adapters supply finite interval alternatives. L2 interval/frequency mixture laws remain undisclosed; PR206 adds support rank mode.",
+    "remaining": null,
+    "source_acceptance": "SOURCE_PROFILE_NOT_VERIFIED",
+    "assessed_code_baseline": "4a5083c",
+    "delivery_status": "EXISTING_COMPONENT",
+    "integration_acceptance": "NOT_MERGED_OR_COMBINED_HEAD_VERIFIED_BY_THIS_LEDGER"
+  },
+  {
+    "id": "L2.structure.01",
+    "requirement": "Normal parameter hyperpriors",
+    "status": "VERIFIED_FINITE_ADAPTATION",
+    "implementation": [
+      "src/r0/modules/priors/lib/parameter_preferences.py"
+    ],
+    "scope": "Global numeric rows/features/context-fraction sampling with explicit normal/uniform/beta law catalogs, weights and conversions. Invalid proposals retained without clip/retry. Task type/classes remain in caller template; categorical feature count and arbitrary graph-width rewrite are separate interfaces.",
+    "remaining": null,
+    "source_acceptance": "SOURCE_PROFILE_NOT_VERIFIED",
+    "assessed_code_baseline": "4a5083c",
+    "delivery_status": "OPEN_PR",
+    "delivery_pr": "https://github.com/Avistian/r0/pull/225",
+    "delivery_head": "e601e40",
+    "evidence": "docs/issue-30-dataset-geometry-hyperpriors.md",
+    "validation": "9 focused;192 scalar records/analytic moments/nine archive-online cases; staged check3704+1skip208.56s",
+    "integration_acceptance": "NOT_MERGED_OR_COMBINED_HEAD_VERIFIED_BY_THIS_LEDGER"
+  },
+  {
+    "id": "L2.structure.02",
+    "requirement": "Uniform parameter hyperpriors",
+    "status": "VERIFIED_FINITE_ADAPTATION",
+    "implementation": [
+      "src/r0/modules/priors/lib/parameter_preferences.py"
+    ],
+    "scope": "Global numeric rows/features/context-fraction sampling with explicit normal/uniform/beta law catalogs, weights and conversions. Invalid proposals retained without clip/retry. Task type/classes remain in caller template; categorical feature count and arbitrary graph-width rewrite are separate interfaces.",
+    "remaining": null,
+    "source_acceptance": "SOURCE_PROFILE_NOT_VERIFIED",
+    "assessed_code_baseline": "4a5083c",
+    "delivery_status": "OPEN_PR",
+    "delivery_pr": "https://github.com/Avistian/r0/pull/225",
+    "delivery_head": "e601e40",
+    "evidence": "docs/issue-30-dataset-geometry-hyperpriors.md",
+    "validation": "9 focused;192 scalar records/analytic moments/nine archive-online cases; staged check3704+1skip208.56s",
+    "integration_acceptance": "NOT_MERGED_OR_COMBINED_HEAD_VERIFIED_BY_THIS_LEDGER"
+  },
+  {
+    "id": "L2.structure.03",
+    "requirement": "Beta parameter hyperpriors",
+    "status": "VERIFIED_FINITE_ADAPTATION",
+    "implementation": [
+      "src/r0/modules/priors/lib/parameter_preferences.py"
+    ],
+    "scope": "Global numeric rows/features/context-fraction sampling with explicit normal/uniform/beta law catalogs, weights and conversions. Invalid proposals retained without clip/retry. Task type/classes remain in caller template; categorical feature count and arbitrary graph-width rewrite are separate interfaces.",
+    "remaining": null,
+    "source_acceptance": "SOURCE_PROFILE_NOT_VERIFIED",
+    "assessed_code_baseline": "4a5083c",
+    "delivery_status": "OPEN_PR",
+    "delivery_pr": "https://github.com/Avistian/r0/pull/225",
+    "delivery_head": "e601e40",
+    "evidence": "docs/issue-30-dataset-geometry-hyperpriors.md",
+    "validation": "9 focused;192 scalar records/analytic moments/nine archive-online cases; staged check3704+1skip208.56s",
+    "integration_acceptance": "NOT_MERGED_OR_COMBINED_HEAD_VERIFIED_BY_THIS_LEDGER"
+  },
+  {
+    "id": "L2.structure.04",
+    "requirement": "Chain motif",
+    "status": "IMPLEMENTED_COMPONENT",
+    "implementation": [
+      "src/r0/modules/priors/lib/structural_graph_prior.py",
+      "src/r0/modules/priors/lib/structural_graph_algorithm.py"
+    ],
+    "scope": "MotifGraphPrior admits chain/fork/collider, recursive expansion and acyclic redirect/path/bypass rewrites. Exact motif/rewrite probability laws are explicit r0 adaptations; docs/issue-28-structural-topologies.md and tests/priors/test_structural_topologies.py retain component contract.",
+    "remaining": null,
+    "source_acceptance": "SOURCE_PROFILE_NOT_VERIFIED",
+    "assessed_code_baseline": "4a5083c",
+    "delivery_status": "EXISTING_COMPONENT",
+    "integration_acceptance": "NOT_MERGED_OR_COMBINED_HEAD_VERIFIED_BY_THIS_LEDGER"
+  },
+  {
+    "id": "L2.structure.05",
+    "requirement": "Common-cause motif",
+    "status": "IMPLEMENTED_COMPONENT",
+    "implementation": [
+      "src/r0/modules/priors/lib/structural_graph_prior.py",
+      "src/r0/modules/priors/lib/structural_graph_algorithm.py"
+    ],
+    "scope": "MotifGraphPrior admits chain/fork/collider, recursive expansion and acyclic redirect/path/bypass rewrites. Exact motif/rewrite probability laws are explicit r0 adaptations; docs/issue-28-structural-topologies.md and tests/priors/test_structural_topologies.py retain component contract.",
+    "remaining": null,
+    "source_acceptance": "SOURCE_PROFILE_NOT_VERIFIED",
+    "assessed_code_baseline": "4a5083c",
+    "delivery_status": "EXISTING_COMPONENT",
+    "integration_acceptance": "NOT_MERGED_OR_COMBINED_HEAD_VERIFIED_BY_THIS_LEDGER"
+  },
+  {
+    "id": "L2.structure.06",
+    "requirement": "Collider motif",
+    "status": "IMPLEMENTED_COMPONENT",
+    "implementation": [
+      "src/r0/modules/priors/lib/structural_graph_prior.py",
+      "src/r0/modules/priors/lib/structural_graph_algorithm.py"
+    ],
+    "scope": "MotifGraphPrior admits chain/fork/collider, recursive expansion and acyclic redirect/path/bypass rewrites. Exact motif/rewrite probability laws are explicit r0 adaptations; docs/issue-28-structural-topologies.md and tests/priors/test_structural_topologies.py retain component contract.",
+    "remaining": null,
+    "source_acceptance": "SOURCE_PROFILE_NOT_VERIFIED",
+    "assessed_code_baseline": "4a5083c",
+    "delivery_status": "EXISTING_COMPONENT",
+    "integration_acceptance": "NOT_MERGED_OR_COMBINED_HEAD_VERIFIED_BY_THIS_LEDGER"
+  },
+  {
+    "id": "L2.structure.07",
+    "requirement": "Recursive motif expansion",
+    "status": "IMPLEMENTED_COMPONENT",
+    "implementation": [
+      "src/r0/modules/priors/lib/structural_graph_prior.py",
+      "src/r0/modules/priors/lib/structural_graph_algorithm.py"
+    ],
+    "scope": "MotifGraphPrior admits chain/fork/collider, recursive expansion and acyclic redirect/path/bypass rewrites. Exact motif/rewrite probability laws are explicit r0 adaptations; docs/issue-28-structural-topologies.md and tests/priors/test_structural_topologies.py retain component contract.",
+    "remaining": null,
+    "source_acceptance": "SOURCE_PROFILE_NOT_VERIFIED",
+    "assessed_code_baseline": "4a5083c",
+    "delivery_status": "EXISTING_COMPONENT",
+    "integration_acceptance": "NOT_MERGED_OR_COMBINED_HEAD_VERIFIED_BY_THIS_LEDGER"
+  },
+  {
+    "id": "L2.structure.08",
+    "requirement": "Acyclic edge redirection",
+    "status": "IMPLEMENTED_COMPONENT",
+    "implementation": [
+      "src/r0/modules/priors/lib/structural_graph_prior.py",
+      "src/r0/modules/priors/lib/structural_graph_algorithm.py"
+    ],
+    "scope": "MotifGraphPrior admits chain/fork/collider, recursive expansion and acyclic redirect/path/bypass rewrites. Exact motif/rewrite probability laws are explicit r0 adaptations; docs/issue-28-structural-topologies.md and tests/priors/test_structural_topologies.py retain component contract.",
+    "remaining": null,
+    "source_acceptance": "SOURCE_PROFILE_NOT_VERIFIED",
+    "assessed_code_baseline": "4a5083c",
+    "delivery_status": "EXISTING_COMPONENT",
+    "integration_acceptance": "NOT_MERGED_OR_COMBINED_HEAD_VERIFIED_BY_THIS_LEDGER"
+  },
+  {
+    "id": "L2.structure.09",
+    "requirement": "Local-path replacement",
+    "status": "IMPLEMENTED_COMPONENT",
+    "implementation": [
+      "src/r0/modules/priors/lib/structural_graph_prior.py",
+      "src/r0/modules/priors/lib/structural_graph_algorithm.py"
+    ],
+    "scope": "MotifGraphPrior admits chain/fork/collider, recursive expansion and acyclic redirect/path/bypass rewrites. Exact motif/rewrite probability laws are explicit r0 adaptations; docs/issue-28-structural-topologies.md and tests/priors/test_structural_topologies.py retain component contract.",
+    "remaining": null,
+    "source_acceptance": "SOURCE_PROFILE_NOT_VERIFIED",
+    "assessed_code_baseline": "4a5083c",
+    "delivery_status": "EXISTING_COMPONENT",
+    "integration_acceptance": "NOT_MERGED_OR_COMBINED_HEAD_VERIFIED_BY_THIS_LEDGER"
+  },
+  {
+    "id": "L2.structure.10",
+    "requirement": "Node structural transformation",
+    "status": "IMPLEMENTED_COMPONENT",
+    "implementation": [
+      "src/r0/modules/priors/lib/structural_graph_prior.py",
+      "src/r0/modules/priors/lib/structural_graph_algorithm.py"
+    ],
+    "scope": "MotifGraphPrior admits chain/fork/collider, recursive expansion and acyclic redirect/path/bypass rewrites. Exact motif/rewrite probability laws are explicit r0 adaptations; docs/issue-28-structural-topologies.md and tests/priors/test_structural_topologies.py retain component contract.",
+    "remaining": null,
+    "source_acceptance": "SOURCE_PROFILE_NOT_VERIFIED",
+    "assessed_code_baseline": "4a5083c",
+    "delivery_status": "EXISTING_COMPONENT",
+    "integration_acceptance": "NOT_MERGED_OR_COMBINED_HEAD_VERIFIED_BY_THIS_LEDGER"
+  }
+]
