@@ -10,6 +10,7 @@ from r0.modules.priors.lib.latent_confounding import LatentConfoundingPlan
 from r0.modules.priors.lib.measurement_pipeline import MeasurementStage
 from r0.modules.priors.lib.missingness import MissingnessPlan
 from r0.modules.priors.lib.observation_encoding import ColumnEncoding
+from r0.modules.priors.lib.paper_categorization import PaperCategorizationPlan
 from r0.modules.priors.lib.quantile_observation import QuantileColumnSpec
 from r0.modules.priors.lib.query_shift import QueryShiftSpec
 from r0.modules.priors.lib.support_moments import SupportMomentSpec
@@ -36,6 +37,11 @@ class _Stage:
     @property
     def kind(self) -> str:
         return _STAGES[type(self)][0]
+
+
+@dataclass(frozen=True, slots=True)
+class PaperCategorizationObservationStage(_Stage):
+    plan: PaperCategorizationPlan
 
 
 @dataclass(frozen=True, slots=True)
@@ -89,7 +95,8 @@ class ImputationObservationStage(_Stage):
 
 
 type ObservationStage = (
-    MomentObservationStage
+    PaperCategorizationObservationStage
+    | MomentObservationStage
     | QuantileObservationStage
     | MeasurementObservationStage
     | ConfoundingObservationStage
@@ -102,6 +109,11 @@ type ObservationStage = (
 )
 
 _STAGES: dict[type[_Stage], tuple[str, str, tuple[type[Any], ...]]] = {
+    PaperCategorizationObservationStage: (
+        "paper-categorization",
+        "plan",
+        (PaperCategorizationPlan,),
+    ),
     MomentObservationStage: ("moments", "specs", (SupportMomentSpec,)),
     QuantileObservationStage: ("quantiles", "specs", (QuantileColumnSpec,)),
     MeasurementObservationStage: ("measurements", "specs", (MeasurementStage,)),

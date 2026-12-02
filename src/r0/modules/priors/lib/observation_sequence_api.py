@@ -9,6 +9,7 @@ from .observation_sequence import (
     MomentObservationStage,
     ObservationSequence,
     ObservationStage,
+    PaperCategorizationObservationStage,
     QuantileObservationStage,
     QueryShiftObservationStage,
     TargetNoiseObservationStage,
@@ -21,6 +22,7 @@ from .observation_sequence_decoding import (
 from .observation_sequence_output import observe_sequence, validate_observation_sequence
 
 __all__ = [
+    "PaperCategorizationObservationStage",
     "ConfoundingObservationStage",
     "EncodingObservationStage",
     "ImputationObservationStage",

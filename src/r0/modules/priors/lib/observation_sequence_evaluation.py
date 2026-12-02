@@ -22,11 +22,13 @@ from r0.modules.priors.lib.observation_sequence import (
     MeasurementObservationStage,
     MomentObservationStage,
     ObservationSequence,
+    PaperCategorizationObservationStage,
     QuantileObservationStage,
     QueryShiftObservationStage,
     TargetNoiseObservationStage,
     TargetTransformObservationStage,
 )
+from r0.modules.priors.lib.paper_categorization import apply_paper_categorization
 from r0.modules.priors.lib.quantile_observation import quantile_observation
 from r0.modules.priors.lib.query_shift import apply_query_shifts
 from r0.modules.priors.lib.representatives import encode
@@ -189,7 +191,18 @@ def evaluate_observation_sequence(
                 raise ValueError(
                     "feature stages after masking require complete immediate imputation"
                 )
-            if isinstance(stage, MomentObservationStage):
+            if isinstance(stage, PaperCategorizationObservationStage):
+                state.inputs, state.schema, fit = apply_paper_categorization(
+                    stage.plan,
+                    state.inputs,
+                    source.context_indices,
+                    state.schema,
+                    rng=rng,
+                    limits=limits,
+                )
+                if fit["applied"]:
+                    state.probabilities = None
+            elif isinstance(stage, MomentObservationStage):
                 state.inputs, fit = apply_support_moments(
                     stage.specs, state.inputs, source.context_indices, state.schema, limits=limits
                 )
