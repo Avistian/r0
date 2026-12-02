@@ -7,6 +7,10 @@ from r0.modules.priors.lib.causal_limits import CausalLimits
 
 def population_recipe_from_dict(fields: dict[str, Any], *, limits: CausalLimits):
     version = fields.get("version", "linear-v1")
+    if version == "sampled-i2-converted-geometry-v1":
+        from r0.modules.priors.lib.i2_converted_output import i2_converted_from_dict
+
+        return i2_converted_from_dict(fields, limits=limits)
     if version == "sampled-i2-actual-batch-v1":
         from r0.modules.priors.lib.i2_batch_output import i2_batch_from_dict
 
@@ -175,6 +179,10 @@ def population_recipe_from_dict(fields: dict[str, Any], *, limits: CausalLimits)
     ) != "recursive-population-graph-intervention-v1":
         raise ValueError("population DAG intervention requires its explicit version")
     version = fields.get("version", "linear-v1")
+    if version == "sampled-i2-converted-geometry-v1":
+        from r0.modules.priors.lib.i2_converted_output import i2_converted_from_dict
+
+        return i2_converted_from_dict(fields, limits=limits)
     if version == "sampled-i2-actual-batch-v1":
         from r0.modules.priors.lib.i2_batch_output import i2_batch_from_dict
 

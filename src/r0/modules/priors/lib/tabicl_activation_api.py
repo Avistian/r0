@@ -5,6 +5,11 @@ from r0.modules.priors.lib.i2_batch_geometry import (
     SampledI2BatchGeometry,
     sample_i2_batch_geometry,
 )
+from r0.modules.priors.lib.i2_converted_geometry import (
+    I2ConvertedGeometryRequest,
+    SampledI2ConvertedGeometry,
+    sample_i2_converted_geometry,
+)
 from r0.modules.priors.lib.i2_exhaustion import I2ProposalExhaustedError
 from r0.modules.priors.lib.i2_geometry import (
     I2GeometryRequest,
@@ -91,6 +96,9 @@ from r0.modules.priors.lib.tabicl_subgroup_tree_output import tabicl_subgroup_tr
 __all__ = [
     "I2ProposalExhaustedError",
     "I2GeometryRequest",
+    "I2ConvertedGeometryRequest",
+    "SampledI2ConvertedGeometry",
+    "sample_i2_converted_geometry",
     "I2BatchGeometryRequest",
     "SampledI2BatchGeometry",
     "sample_i2_batch_geometry",

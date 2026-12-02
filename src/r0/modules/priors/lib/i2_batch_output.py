@@ -45,6 +45,8 @@ def i2_batch_from_dict(
     admit_function_metadata(data, limits)
     try:
         fields = gp_fields(data, SampledI2BatchGeometry)
+        if fields["version"] != "sampled-i2-actual-batch-v1":
+            raise ValueError("unsupported I2 actual-batch envelope version")
         request = i2_batch_request_from_dict(fields["request"], limits=limits)
         proposals = i2_graph_proposals_from_dict(fields["proposals"], limits=request.limits)
         if type(fields["initial"]) not in (tuple, list) or len(fields["initial"]) != 4:
