@@ -17,19 +17,22 @@ from r0.modules.priors.lib.i2_geometry_output import i2_geometry_from_dict
 
 
 def i2_evidence_request(request: RunRequest) -> bool:
-    return (
-        request.construction is not None
-        and json.loads(request.construction.controls_json).get("topology") == "tabicl-i2-geometry"
-    )
+    from r0.modules.generation.lib.nested_failure_request import reserves_i2_evidence
+
+    return reserves_i2_evidence(request)
 
 
 def _bound(record: dict[str, Any], request: RunRequest, task_id: int) -> None:
     from r0.modules.generation.lib.i2_geometry_construction import i2_record_matches
+    from r0.modules.generation.lib.nested_failure_request import failure_source
 
+    effective, selection = failure_source(request, task_id)
     if (
-        not i2_evidence_request(request)
+        not i2_evidence_request(effective)
         or not request.start <= task_id < request.start + request.count
-        or not i2_record_matches(record, request, task_id)
+        or json.dumps(record.get("outer_selection"), sort_keys=True, allow_nan=False)
+        != json.dumps(selection, sort_keys=True, allow_nan=False)
+        or not i2_record_matches(record, effective, task_id)
     ):
         raise ValueError("failed I2 envelope differs from requested source identity")
 
@@ -50,8 +53,18 @@ def write_failure_evidence(
         raise ValueError("failed I2 exception carries another task identity")
     error.recipe.validate_custody()
     source = {"recipe": asdict(error.recipe), "seed": error.seed, "task_id": task_id}
+    from r0.modules.generation.lib.nested_failure_request import failure_source
+
+    _, selection = failure_source(request, task_id)
+    if selection is not None:
+        source["outer_selection"] = selection
     _bound(source, request, task_id)
-    payload = {"version": "i2-exhausted-candidate-evidence-v1", **source}
+    version = (
+        "categorical-i2-exhausted-candidate-evidence-v1"
+        if selection is not None
+        else "i2-exhausted-candidate-evidence-v1"
+    )
+    payload = {"version": version, **source}
     path = failure_log.with_name(f"{failure_log.stem}-task-{task_id}-i2.json")
     if path.exists() or path.is_symlink():
         raise ValueError("refusing to overwrite exhausted I2 evidence")
@@ -143,10 +156,15 @@ def verify_failure_evidence(
     if type(payload) is not dict:
         raise ValueError("failed-candidate evidence must be an object")
     payload = cast(dict[str, Any], payload)
-    if (
-        set(payload) != {"version", "recipe", "seed", "task_id"}
-        or payload["version"] != "i2-exhausted-candidate-evidence-v1"
-    ):
+    from r0.modules.generation.lib.nested_failure_request import failure_source
+
+    _, selection = failure_source(request, task_id)
+    fields = {"version", "recipe", "seed", "task_id"}
+    version = "i2-exhausted-candidate-evidence-v1"
+    if selection is not None:
+        fields.add("outer_selection")
+        version = "categorical-i2-exhausted-candidate-evidence-v1"
+    if set(payload) != fields or payload["version"] != version:
         raise ValueError("failed-candidate evidence schema differs")
     _bound(payload, request, task_id)
     recipe = i2_geometry_from_dict(
