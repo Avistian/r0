@@ -1,0 +1,461 @@
+{
+  "binary|depth=2": [
+    "task-0037",
+    "task-0058",
+    "task-0181",
+    "task-0394",
+    "task-0772",
+    "task-0811",
+    "task-0916",
+    "task-0919"
+  ],
+  "binary|depth=4": [
+    "task-0202",
+    "task-0334",
+    "task-0457",
+    "task-0586",
+    "task-0625",
+    "task-0979"
+  ],
+  "binary|family=direct": [
+    "task-0181",
+    "task-0202",
+    "task-0811",
+    "task-0916",
+    "task-0979"
+  ],
+  "binary|family=fitted": [
+    "task-0334",
+    "task-0586"
+  ],
+  "binary|family=gp": [
+    "task-0196",
+    "task-0658",
+    "task-0763",
+    "task-0784",
+    "task-0889",
+    "task-0994"
+  ],
+  "binary|family=linear": [
+    "task-0127",
+    "task-0400"
+  ],
+  "binary|family=network": [
+    "task-0199",
+    "task-0535",
+    "task-0724",
+    "task-0787",
+    "task-0871"
+  ],
+  "binary|family=oblivious": [
+    "task-0037",
+    "task-0058",
+    "task-0394",
+    "task-0457",
+    "task-0625",
+    "task-0772",
+    "task-0919"
+  ],
+  "binary|family=polynomial": [
+    "task-0046",
+    "task-0130",
+    "task-0277",
+    "task-0487",
+    "task-0886"
+  ],
+  "binary|features=2": [
+    "task-0127",
+    "task-0130",
+    "task-0196",
+    "task-0199",
+    "task-0202",
+    "task-0334",
+    "task-0394",
+    "task-0457",
+    "task-0487",
+    "task-0586",
+    "task-0763",
+    "task-0772",
+    "task-0886",
+    "task-0889"
+  ],
+  "binary|features=32": [
+    "task-0046",
+    "task-0058",
+    "task-0181",
+    "task-0625",
+    "task-0811",
+    "task-0871",
+    "task-0994"
+  ],
+  "binary|features=8": [
+    "task-0037",
+    "task-0277",
+    "task-0400",
+    "task-0535",
+    "task-0658",
+    "task-0724",
+    "task-0784",
+    "task-0787",
+    "task-0916",
+    "task-0919",
+    "task-0979"
+  ],
+  "binary|hidden_width=16": [
+    "task-0199",
+    "task-0724",
+    "task-0871"
+  ],
+  "binary|hidden_width=8": [
+    "task-0535",
+    "task-0787"
+  ],
+  "binary|regime=higher-noise": [
+    "task-0127",
+    "task-0130",
+    "task-0181",
+    "task-0196",
+    "task-0199",
+    "task-0202",
+    "task-0394",
+    "task-0400",
+    "task-0457",
+    "task-0487",
+    "task-0658",
+    "task-0724",
+    "task-0886",
+    "task-0889",
+    "task-0916",
+    "task-0919",
+    "task-0979",
+    "task-0994"
+  ],
+  "binary|regime=lower-noise": [
+    "task-0037",
+    "task-0046",
+    "task-0058",
+    "task-0277",
+    "task-0334",
+    "task-0535",
+    "task-0586",
+    "task-0625",
+    "task-0763",
+    "task-0772",
+    "task-0784",
+    "task-0787",
+    "task-0811",
+    "task-0871"
+  ],
+  "multiclass|depth=2": [
+    "task-0266",
+    "task-0419",
+    "task-0644",
+    "task-0665",
+    "task-0692",
+    "task-0770",
+    "task-0899",
+    "task-0920"
+  ],
+  "multiclass|depth=4": [
+    "task-0206",
+    "task-0248",
+    "task-0476",
+    "task-0482",
+    "task-0980"
+  ],
+  "multiclass|family=direct": [
+    "task-0266",
+    "task-0476",
+    "task-0644",
+    "task-0665",
+    "task-0770",
+    "task-0980"
+  ],
+  "multiclass|family=fitted": [
+    "task-0419",
+    "task-0482",
+    "task-0692"
+  ],
+  "multiclass|family=gp": [
+    "task-0218",
+    "task-0260",
+    "task-0344",
+    "task-0407",
+    "task-0533",
+    "task-0848",
+    "task-0890"
+  ],
+  "multiclass|family=linear": [
+    "task-0254",
+    "task-0359",
+    "task-0506"
+  ],
+  "multiclass|family=network": [
+    "task-0011",
+    "task-0200",
+    "task-0305",
+    "task-0389",
+    "task-0641",
+    "task-0809"
+  ],
+  "multiclass|family=oblivious": [
+    "task-0206",
+    "task-0248",
+    "task-0899",
+    "task-0920"
+  ],
+  "multiclass|family=polynomial": [
+    "task-0131",
+    "task-0299",
+    "task-0446",
+    "task-0782",
+    "task-0971"
+  ],
+  "multiclass|features=2": [
+    "task-0011",
+    "task-0131",
+    "task-0200",
+    "task-0206",
+    "task-0254",
+    "task-0260",
+    "task-0266",
+    "task-0389",
+    "task-0446",
+    "task-0506",
+    "task-0533",
+    "task-0641",
+    "task-0644",
+    "task-0770",
+    "task-0890",
+    "task-0899"
+  ],
+  "multiclass|features=32": [
+    "task-0248",
+    "task-0299",
+    "task-0305",
+    "task-0359",
+    "task-0692",
+    "task-0809"
+  ],
+  "multiclass|features=8": [
+    "task-0218",
+    "task-0344",
+    "task-0407",
+    "task-0419",
+    "task-0476",
+    "task-0482",
+    "task-0665",
+    "task-0782",
+    "task-0848",
+    "task-0920",
+    "task-0971",
+    "task-0980"
+  ],
+  "multiclass|hidden_width=16": [
+    "task-0200"
+  ],
+  "multiclass|hidden_width=8": [
+    "task-0011",
+    "task-0305",
+    "task-0389",
+    "task-0641",
+    "task-0809"
+  ],
+  "multiclass|regime=higher-noise": [
+    "task-0131",
+    "task-0200",
+    "task-0206",
+    "task-0218",
+    "task-0248",
+    "task-0389",
+    "task-0407",
+    "task-0419",
+    "task-0446",
+    "task-0476",
+    "task-0482",
+    "task-0641",
+    "task-0644",
+    "task-0665",
+    "task-0692",
+    "task-0890",
+    "task-0899",
+    "task-0920",
+    "task-0971",
+    "task-0980"
+  ],
+  "multiclass|regime=lower-noise": [
+    "task-0011",
+    "task-0254",
+    "task-0260",
+    "task-0266",
+    "task-0299",
+    "task-0305",
+    "task-0344",
+    "task-0359",
+    "task-0506",
+    "task-0533",
+    "task-0770",
+    "task-0782",
+    "task-0809",
+    "task-0848"
+  ],
+  "regression|depth=2": [
+    "task-0036",
+    "task-0039",
+    "task-0057",
+    "task-0393",
+    "task-0411",
+    "task-0435",
+    "task-0438",
+    "task-0540",
+    "task-0669",
+    "task-0789",
+    "task-0894"
+  ],
+  "regression|depth=4": [
+    "task-0102",
+    "task-0225",
+    "task-0243",
+    "task-0333",
+    "task-0453",
+    "task-0480",
+    "task-0627",
+    "task-0705",
+    "task-0732",
+    "task-0876"
+  ],
+  "regression|family=direct": [
+    "task-0243",
+    "task-0411",
+    "task-0453",
+    "task-0705",
+    "task-0789",
+    "task-0894"
+  ],
+  "regression|family=fitted": [
+    "task-0039",
+    "task-0102",
+    "task-0333",
+    "task-0438",
+    "task-0480",
+    "task-0627",
+    "task-0669",
+    "task-0732"
+  ],
+  "regression|family=gp": [
+    "task-0993"
+  ],
+  "regression|family=linear": [
+    "task-0315",
+    "task-0357",
+    "task-0462",
+    "task-0504",
+    "task-0672",
+    "task-0882",
+    "task-0945"
+  ],
+  "regression|family=network": [
+    "task-0366",
+    "task-0471",
+    "task-0534",
+    "task-0660"
+  ],
+  "regression|family=oblivious": [
+    "task-0036",
+    "task-0057",
+    "task-0225",
+    "task-0393",
+    "task-0435",
+    "task-0540",
+    "task-0876"
+  ],
+  "regression|family=polynomial": [
+    "task-0780"
+  ],
+  "regression|features=2": [
+    "task-0039",
+    "task-0315",
+    "task-0333",
+    "task-0393",
+    "task-0453",
+    "task-0504",
+    "task-0705",
+    "task-0780",
+    "task-0882",
+    "task-0894",
+    "task-0945"
+  ],
+  "regression|features=32": [
+    "task-0057",
+    "task-0243",
+    "task-0357",
+    "task-0366",
+    "task-0435",
+    "task-0438",
+    "task-0627",
+    "task-0672",
+    "task-0876",
+    "task-0993"
+  ],
+  "regression|features=8": [
+    "task-0036",
+    "task-0102",
+    "task-0225",
+    "task-0411",
+    "task-0462",
+    "task-0471",
+    "task-0480",
+    "task-0534",
+    "task-0540",
+    "task-0660",
+    "task-0669",
+    "task-0732",
+    "task-0789"
+  ],
+  "regression|hidden_width=16": [
+    "task-0366",
+    "task-0471"
+  ],
+  "regression|hidden_width=8": [
+    "task-0534",
+    "task-0660"
+  ],
+  "regression|regime=higher-noise": [
+    "task-0225",
+    "task-0243",
+    "task-0393",
+    "task-0411",
+    "task-0435",
+    "task-0438",
+    "task-0453",
+    "task-0462",
+    "task-0471",
+    "task-0480",
+    "task-0660",
+    "task-0669",
+    "task-0672",
+    "task-0705",
+    "task-0732",
+    "task-0882",
+    "task-0894",
+    "task-0945",
+    "task-0993"
+  ],
+  "regression|regime=lower-noise": [
+    "task-0036",
+    "task-0039",
+    "task-0057",
+    "task-0102",
+    "task-0315",
+    "task-0333",
+    "task-0357",
+    "task-0366",
+    "task-0504",
+    "task-0534",
+    "task-0540",
+    "task-0627",
+    "task-0780",
+    "task-0789",
+    "task-0876"
+  ]
+}
