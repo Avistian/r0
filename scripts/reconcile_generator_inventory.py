@@ -72,6 +72,24 @@ def build() -> dict[str, str]:
         seen.update(part)
         pointers.update(part)
     snapshots += [OUT / "main-tree-baseline.json", OUT / "tree-proposal-159.json"]
+    scoped_ids: set[str] = set()
+    claim_packets = sorted(OUT.glob("semantic-claims-*.json"))
+    for path in claim_packets:
+        packet = json.loads(path.read_text())
+        if packet["integration_status"] != "PROPOSED_EVIDENCE":
+            raise ValueError("retained claim packet must not silently promote integration status")
+        for claim in packet["payload"]["claims"]:
+            if (
+                claim["id"] not in ids
+                or claim["inventory_row_complete"] is not False
+                or claim["claim_status"] != "VERIFIED_WITHIN_SCOPE"
+                or not claim["remaining"]
+            ):
+                raise ValueError(
+                    "semantic claims require known IDs, explicit scope and incomplete rows"
+                )
+            scoped_ids.add(claim["id"])
+    snapshots += claim_packets + [OUT / "record-partition.json"]
     records: list[dict[str, Any]] = []
     for original in inventory:
         identity = original["id"]
@@ -89,6 +107,8 @@ def build() -> dict[str, str]:
             else "RECONCILE_EXACT_REQUIREMENT",
             "navigation_only": pointers[identity],
         }
+        if identity in scoped_ids and not undisclosed:
+            row["semantic_review"] = "SCOPED_EVIDENCE_PROPOSED"
         if identity in tree:
             row["main_documented_component"] = tree[identity]
         if identity in proposed:
@@ -103,14 +123,18 @@ def build() -> dict[str, str]:
             ]
         records.append(row)
     files: dict[str, str] = {}
-    chunk: list[dict[str, Any]] = []
-    for row in records:
-        if chunk and len(json.dumps(chunk + [row], indent=2).encode()) > 18500:
-            files[f"records-{len(files) + 1:02d}.json"] = json.dumps(chunk, indent=2) + "\n"
-            chunk = []
-        chunk.append(row)
-    if chunk:
-        files[f"records-{len(files) + 1:02d}.json"] = json.dumps(chunk, indent=2) + "\n"
+    partition = json.loads((OUT / "record-partition.json").read_text())
+    partition_ids = [identity for chunk in partition.values() for identity in chunk]
+    if len(partition_ids) != len(ids) or set(partition_ids) != set(ids):
+        raise ValueError("frozen record partition must contain every inventory ID exactly once")
+    by_id = {row["id"]: row for row in records}
+    for name, identities in partition.items():
+        body = json.dumps([by_id[identity] for identity in identities], indent=2) + "\n"
+        if len(body.encode()) > 20000:
+            raise ValueError(
+                "updated record chunk exceeds size policy; explicitly repartition that chunk"
+            )
+        files[name] = body
     summary = {
         "version": "generator-inventory-reconciliation-v1",
         "implementation_baseline": "4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
@@ -125,6 +149,7 @@ def build() -> dict[str, str]:
         "proposed_tree_mappings": len(proposed),
         "records_with_navigation_pointers": sum(bool(row["navigation_only"]) for row in records),
         "final_acceptance": {"PENDING": len(records)},
+        "scoped_semantic_claim_ids": sorted(scoped_ids),
         "qualification": (
             "Complete accounting only; navigation and component mappings "
             "are not semantic acceptance."
