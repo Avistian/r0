@@ -11,7 +11,7 @@ from pathlib import Path
 from typing import Any
 
 from r0.modules.generation.lib.coverage import CoveragePlan, coverage_shard
-from r0.modules.generation.lib.coverage_report import inspect_coverage_shard
+from r0.modules.generation.lib.coverage_report import inspect_coverage_shard, pending_coverage_shard
 from r0.modules.generation.lib.loading import load_group
 from r0.modules.generation.lib.near_duplicates import near_duplicate_report
 from r0.modules.generation.lib.task_agreement import task_agreement_report
@@ -47,10 +47,12 @@ def inspect_coverage_pilot(
     cells: Counter[str] = Counter()
     archives: list[dict[str, Any]] = []
     disk_bytes = expanded_bytes = 0
+    missing: set[int] = set()
     with ExitStack() as stack:
         for index in shards:
             root = out / "shards" / f"{index:08d}"
             if not root.exists():
+                missing.add(index)
                 continue
             lock = stack.enter_context((root / ".writer.lock").open("r"))
             try:
@@ -63,6 +65,9 @@ def inspect_coverage_pilot(
                     if disk_bytes > max_bytes:
                         raise ValueError("pilot disk byte limit exceeded before inspection")
         for index, shard in zip(shards, selected, strict=True):
+            if index in missing:
+                coverage.append(pending_coverage_shard(plan, index))
+                continue
             report = inspect_coverage_shard(plan, index, out)
             coverage.append(report)
             stratum = next(s for s in plan.strata if s.key == shard.stratum)
