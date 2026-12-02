@@ -58,7 +58,9 @@ recording an unverifiable terminal failure. Increase the configured budget in a
 fresh output directory (existing run configuration remains immutable). Serialization
 uses admitted envelope metadata and a bounded streaming encoder; the encoded byte
 limit is not a strict RSS guarantee. Non-I2 failures retain their old event format.
-Nested selection wrappers are outside this direct-request retention contract.
+Categorical outer selection uses a separate versioned payload described in
+[categorical I2 exhaustion evidence](issue-30-nested-i2-failure-evidence.md).
+Nested categorical-within-categorical mixtures remain unsupported.
 
 Graph acceptance does not establish statistical dataset quality. Source
 acceptance accounting therefore remains unassessed for this recipe rather than
