@@ -1,9 +1,9 @@
 {
   "protocol": "tree-context-difficulty-v1",
-  "source": "4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+  "source": "fd6586343e76bf27eca3ef898d8ff66104e1fb77",
   "verifier_sha256": {
-    "run.py": "d0bb99f459509e852498918eed4744c1751a3f4c8b3dcabdfc3be515c00ce3a4",
-    "probe.py": "4db25350d4ebf2e528a5ae42ed338025ee9b304b0ed6b4f4a74f714f6be7ee37",
+    "run.py": "d881d01c59512211ed93c10439ddac806a9ffbc1f497a097d6923af7ac3b6f4e",
+    "probe.py": "be69952fbf721675f4039a3e350454f37c6e11ddfbb414d91157f3e7c0c35eab",
     "cases.py": "7b49bf8759362f1efe31ea12f7ecd28d257c1a1f50abe127db32fdc0073a4864",
     "view.py": "4422b5d0d1bb9fd49e3b24f61e4af897bd1dde2ed0b1462fc968d105dd930f24"
   },
@@ -24,6 +24,7 @@
   "families": {
     "easy-linear": {
       "available": 8,
+      "skill_available": 8,
       "mean_tree_context_skill": 0.9858714688615049,
       "min_tree_context_skill": 0.9818100245759841,
       "max_tree_context_skill": 0.9908675752932197,
@@ -31,6 +32,7 @@
     },
     "oblivious-xor": {
       "available": 8,
+      "skill_available": 8,
       "mean_tree_context_skill": 0.8070485548556976,
       "min_tree_context_skill": 0.26023001168940274,
       "max_tree_context_skill": 0.9960525504225005,
@@ -38,6 +40,7 @@
     },
     "direct": {
       "available": 8,
+      "skill_available": 8,
       "mean_tree_context_skill": 0.9153665393913948,
       "min_tree_context_skill": 0.7474051227885825,
       "max_tree_context_skill": 0.9882727733573546,
@@ -45,6 +48,7 @@
     },
     "oblivious": {
       "available": 8,
+      "skill_available": 8,
       "mean_tree_context_skill": 0.9865047451698794,
       "min_tree_context_skill": 0.935334797150595,
       "max_tree_context_skill": 1.0,
@@ -52,6 +56,7 @@
     },
     "fitted": {
       "available": 8,
+      "skill_available": 8,
       "mean_tree_context_skill": 0.9198600040054933,
       "min_tree_context_skill": 0.7604932509028168,
       "max_tree_context_skill": 1.0,
@@ -59,6 +64,7 @@
     },
     "pure-noise": {
       "available": 8,
+      "skill_available": 8,
       "mean_tree_context_skill": -0.14697702868147608,
       "min_tree_context_skill": -0.2616299847039558,
       "max_tree_context_skill": -0.036183789213889206,

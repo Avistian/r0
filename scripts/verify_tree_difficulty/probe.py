@@ -45,3 +45,18 @@ def verify_query_independence(task, report):
     )
     if measure(poisoned) != report:
         raise AssertionError("context-only report changed after query/privileged-score mutation")
+
+
+def summarize(rows):
+    """Keep successful reports with undefined skill in the availability denominator."""
+    skills = [r["tree_context_skill"] for r in rows if r["tree_context_skill"] is not None]
+    return {
+        "available": len(rows),
+        "skill_available": len(skills),
+        "mean_tree_context_skill": float(np.mean(skills)) if skills else None,
+        "min_tree_context_skill": min(skills) if skills else None,
+        "max_tree_context_skill": max(skills) if skills else None,
+        "mean_difficulty_ppm": float(np.mean([r["difficulty_ppm"] for r in rows]))
+        if rows
+        else None,
+    }

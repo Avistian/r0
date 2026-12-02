@@ -10,10 +10,9 @@ import subprocess
 import time
 from pathlib import Path
 
-import numpy as np
 import torch
 from cases import FAMILIES, construct
-from probe import measure, verify_query_independence
+from probe import measure, summarize, verify_query_independence
 from view import surface_view
 
 from r0.modules import generation as g
@@ -126,19 +125,10 @@ def main():
         "source_equivalence": "NOT_VERIFIED",
         "downstream_benefit": "NOT_MEASURED",
         "families": {
-            family: {
-                "available": len(rows),
-                "mean_tree_context_skill": float(np.mean([r["tree_context_skill"] for r in rows]))
-                if rows
-                else None,
-                "min_tree_context_skill": min(r["tree_context_skill"] for r in rows),
-                "max_tree_context_skill": max(r["tree_context_skill"] for r in rows),
-                "mean_difficulty_ppm": float(np.mean([r["difficulty_ppm"] for r in rows]))
-                if rows
-                else None,
-            }
+            family: summarize(
+                [r for r in results if r["family"] == family and r["status"] == "PASS"]
+            )
             for family in FAMILIES
-            if (rows := [r for r in results if r["family"] == family and r["status"] == "PASS"])
         },
     }
     write(args.out / "summary.json", summary)

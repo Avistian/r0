@@ -36,3 +36,12 @@ def test_fixed_controls_do_not_equate_weak_probe_difficulty_with_noise():
     assert learned["difficulty_ppm"] > irreducible["difficulty_ppm"]
     assert learned["tree_comparator"]["skill_over_context_mean"] > 0.5
     assert irreducible["tree_comparator"]["skill_over_context_mean"] < 0
+
+
+def test_undefined_skill_keeps_its_report_denominator():
+    probe = load("probe")
+    result = probe.summarize([{"tree_context_skill": None, "difficulty_ppm": 0}])
+    assert result["available"] == 1
+    assert result["skill_available"] == 0
+    assert result["mean_tree_context_skill"] is None
+    assert probe.summarize([])["available"] == 0
