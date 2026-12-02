@@ -1,0 +1,25 @@
+{
+  "case": "one-occupied-leaf",
+  "forest": {
+    "input_width": 1,
+    "trees": [
+      {
+        "nodes": [
+          {"feature": 0, "threshold": 1000000.0, "interval": [-1000000.0, 1000000.0], "depth": 0, "left": 1, "right": 2, "value": [], "label": null},
+          {"feature": 0, "threshold": -1000000.0, "interval": [-1000000.0, 1000000.0], "depth": 1, "left": -1, "right": -1, "value": [4.0], "label": null},
+          {"feature": 0, "threshold": 1000000.0, "interval": [1000000.0, 1000000.0], "depth": 1, "left": -1, "right": -1, "value": [-4.0], "label": null}
+        ]
+      }
+    ],
+    "task": "regression",
+    "output_width": 1,
+    "classes": 0,
+    "tie_break": "none",
+    "version": "frozen-recursive-forest-v1"
+  },
+  "probes": [[-3.0], [0.0], [3.0], [1000000.0], [1000000.0000000001]],
+  "expected_paths": [[[0, 1]], [[0, 1]], [[0, 1]], [[0, 1]], [[0, 2]]],
+  "expected_outputs": [[4.0], [4.0], [4.0], [4.0], [-4.0]],
+  "empty_leaves": [],
+  "task_occupied_leaves": [[1]]
+}

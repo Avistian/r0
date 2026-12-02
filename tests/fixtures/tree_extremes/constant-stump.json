@@ -1,0 +1,23 @@
+{
+  "case": "constant-stump",
+  "forest": {
+    "input_width": 1,
+    "trees": [
+      {
+        "nodes": [
+          {"feature": 0, "threshold": 0.0, "interval": [-1.0, 1.0], "depth": 0, "left": -1, "right": -1, "value": [1.5], "label": null}
+        ]
+      }
+    ],
+    "task": "regression",
+    "output_width": 1,
+    "classes": 0,
+    "tie_break": "none",
+    "version": "frozen-recursive-forest-v1"
+  },
+  "probes": [[-1e300], [-1.0], [0.0], [1.0], [1e300]],
+  "expected_paths": [[[0]], [[0]], [[0]], [[0]], [[0]]],
+  "expected_outputs": [[1.5], [1.5], [1.5], [1.5], [1.5]],
+  "empty_leaves": [],
+  "task_occupied_leaves": [[0]]
+}
