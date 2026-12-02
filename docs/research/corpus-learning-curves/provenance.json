@@ -1,0 +1,13 @@
+{
+  "request_sha256": "99674082aa5d385b976e7222bef644a0a65e92c6d3d683e9dc738a64c8db725f",
+  "request_path": "/tmp/issue29-readiness-report-v2/request.json",
+  "corpus": "finite-r0-readiness-v2",
+  "source": "f07e7bfd5b8e23e7a6268233033ef8e9359536dd",
+  "driver_sha256": {
+    "recipes.py": "d052f1183cefc313b1665aa3835260ef84274bbe352bdab7987695f3d590499c",
+    "run.py": "fa31ac4e17f723ab3b4f956d43ef008ad4d73759bc2b1f17a6f179c35cbc6d2e"
+  },
+  "script_sha256": "2c9cb8cc9359313b00cda5a8718941953c76ccc460d14313c7f1af7713ec51ef",
+  "probe_source_sha256": "4987d7c9f259a17ea2f51d64181fabc147d2d10a3be3dff69c85a35ebc9d4bb6",
+  "selection": "Python random.Random(202).sample(sorted(tasks,key=id),100)"
+}

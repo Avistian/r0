@@ -1,0 +1,12 @@
+{
+  "sample": 100,
+  "population": 1000,
+  "status_counts": {
+    "available": 100
+  },
+  "selection_sha256": "62f615abcc54ff989e73cbb64f64dc209ee5dc952c39dd5b001c5438a2010d5b",
+  "foundation_model_training_tasks": 0,
+  "selection_policy_applied": false,
+  "source_equivalence": "NOT_VERIFIED",
+  "downstream_benefit": "NOT_MEASURED"
+}
