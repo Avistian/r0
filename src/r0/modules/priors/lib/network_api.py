@@ -20,6 +20,9 @@ from r0.modules.priors.lib.network_hyperprior_decoding import (
     hyperprior_request_from_dict as hyperprior_request_from_dict,
 )
 from r0.modules.priors.lib.network_hyperprior_records import (
+    NetworkDropoutHyperpriorRequest as NetworkDropoutHyperpriorRequest,
+)
+from r0.modules.priors.lib.network_hyperprior_records import (
     NetworkHyperpriorRequest as NetworkHyperpriorRequest,
 )
 from r0.modules.priors.lib.network_hyperprior_records import (
@@ -103,6 +106,7 @@ __all__ = [
     "NetworkScalarLaw",
     "NetworkScalarPrior",
     "NetworkBetaPrior",
+    "NetworkDropoutHyperpriorRequest",
     "NetworkScalarValue",
     "NetworkVarianceMatch",
     "SampledHyperpriorNetwork",

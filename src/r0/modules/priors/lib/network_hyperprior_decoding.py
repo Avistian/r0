@@ -1,12 +1,13 @@
 """Strict profile request decoding and replay of both scalar and network custody."""
 
-from typing import Any
+from typing import Any, cast
 
 from r0.modules.priors.lib.causal_limits import CausalLimits
 from r0.modules.priors.lib.function_metadata import admit_function_metadata
 from r0.modules.priors.lib.generator_snapshot import GeneratorSnapshot
 from r0.modules.priors.lib.network_decoding import array, decode_network_request, record
 from r0.modules.priors.lib.network_hyperprior_records import (
+    NetworkDropoutHyperpriorRequest,
     NetworkHyperpriorRequest,
     SampledHyperpriorNetwork,
 )
@@ -17,22 +18,30 @@ from r0.modules.priors.lib.sampled_graph_decoding import construction_matches
 
 def hyperprior_request_from_dict(data: Any, *, limits: CausalLimits) -> NetworkHyperpriorRequest:
     admit_function_metadata(data, limits)
-    values = record(data, NetworkHyperpriorRequest)
+    cls = (
+        NetworkDropoutHyperpriorRequest
+        if type(data) is dict
+        and cast(dict[str, Any], data).get("version") == "network-dropout-hyperprior-request-v1"
+        else NetworkHyperpriorRequest
+    )
+    values = record(data, cls)
     values["template"] = decode_network_request(values["template"], limits)
-    for name in ("depth", "width", "weight_scale", "bias_scale"):
+    for name in ("depth", "width", "weight_scale", "bias_scale") + (
+        ("dropout",) if cls is NetworkDropoutHyperpriorRequest else ()
+    ):
         if values[name] is None and name == "bias_scale":
             continue
         if type(values[name]) is not dict:
             raise ValueError("network scalar prior must be a record")
-        cls = (
+        prior_cls = (
             NetworkBetaPrior
             if values[name].get("version") == "network-beta-prior-v1"
             else NetworkScalarPrior
         )
-        prior = record(values[name], cls)
+        prior = record(values[name], prior_cls)
         prior["choices"] = array(prior["choices"])
-        values[name] = cls(**prior)
-    return NetworkHyperpriorRequest(**values)
+        values[name] = prior_cls(**prior)
+    return cls(**values)
 
 
 def decode_hyperprior_network(data: Any, limits: CausalLimits) -> SampledHyperpriorNetwork:
