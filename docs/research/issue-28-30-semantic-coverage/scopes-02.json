@@ -7,7 +7,7 @@
       "SourceRootProfile"
     ],
     "verified_scope": "Scoped existing component arithmetic, replay and admission evidence described by the linked option audits; historical author checks, not a new independent full-prior verdict.",
-    "remaining": "Complete source assembly, selected joint sampling law and all meaningful compositions are not implied by component verification. Shared sampled output width integration is PR188; qualified runnable assembly is PR190; cyclic feature rotation remains assigned.",
+    "remaining": "Component evidence does not establish the source joint sampling law; source-specific parameter distributions and complete named-paper profile equivalence remain unverified. Shared sampled output width integration is PR188; qualified runnable assembly is PR190; cyclic feature rotation is delivered in PR218. Its parameter law remains an explicit fixed/uniform adaptation.",
     "documentation": [
       "docs/issue-28-p1-option-audit.md",
       "docs/issue-28-root-option-audit.md"
@@ -29,7 +29,7 @@
       "SourceRootProfile"
     ],
     "verified_scope": "Scoped existing component arithmetic, replay and admission evidence described by the linked option audits; historical author checks, not a new independent full-prior verdict.",
-    "remaining": "Complete source assembly, selected joint sampling law and all meaningful compositions are not implied by component verification. Shared sampled output width integration is PR188; qualified runnable assembly is PR190; cyclic feature rotation remains assigned.",
+    "remaining": "Component evidence does not establish the source joint sampling law; source-specific parameter distributions and complete named-paper profile equivalence remain unverified. Shared sampled output width integration is PR188; qualified runnable assembly is PR190; cyclic feature rotation is delivered in PR218. Its parameter law remains an explicit fixed/uniform adaptation.",
     "documentation": [
       "docs/issue-28-p1-option-audit.md",
       "docs/issue-28-structural-networks.md"
@@ -137,11 +137,12 @@
       "PrototypeRootBase"
     ],
     "verified_scope": "Scoped existing component arithmetic, replay and admission evidence described by the linked option audits; historical author checks, not a new independent full-prior verdict.",
-    "remaining": "Complete source assembly, selected joint sampling law and all meaningful compositions are not implied by component verification. Gamma redirection, allocation, cardinality rounding and prototype laws retain named r0 adaptations; complete runnable source mixture is not verified.",
+    "remaining": "Component evidence does not establish the source joint sampling law; source-specific parameter distributions and complete named-paper profile equivalence remain unverified. Gamma redirection, allocation, cardinality rounding and prototype laws retain named r0 adaptations; complete runnable source mixture is not verified. PR236 supplies12 finite component-composition tasks across three target types and normal/uniform/mixed/frozen-prototype root modes, with redirection/readout and MLP/tree/discretization mechanisms. It does not establish source branch weights/hyperpriors or sampled-column-bin postprocessing.",
     "documentation": [
       "docs/issue-28-p2-topology-audit.md",
       "docs/issue-28-topology-sampling.md",
-      "docs/issue-28-p2-mechanism-readout-audit.md"
+      "docs/issue-28-p2-mechanism-readout-audit.md",
+      "https://github.com/Avistian/r0/blob/73fbf78/docs/issue-30-p2-component-assembly.md"
     ],
     "evidence": [
       "https://github.com/Avistian/r0/blob/18705837f3e88a09e99d8e93ae9d986f2f26790c/docs/research/issue-28-semantic-status/options-01.csv"
@@ -160,10 +161,11 @@
       "PrototypeRootBase"
     ],
     "verified_scope": "Scoped existing component arithmetic, replay and admission evidence described by the linked option audits; historical author checks, not a new independent full-prior verdict.",
-    "remaining": "Complete source assembly, selected joint sampling law and all meaningful compositions are not implied by component verification. Gamma redirection, allocation, cardinality rounding and prototype laws retain named r0 adaptations; complete runnable source mixture is not verified.",
+    "remaining": "Component evidence does not establish the source joint sampling law; source-specific parameter distributions and complete named-paper profile equivalence remain unverified. Gamma redirection, allocation, cardinality rounding and prototype laws retain named r0 adaptations; complete runnable source mixture is not verified. PR236 supplies12 finite component-composition tasks across three target types and normal/uniform/mixed/frozen-prototype root modes, with redirection/readout and MLP/tree/discretization mechanisms. It does not establish source branch weights/hyperpriors or sampled-column-bin postprocessing.",
     "documentation": [
       "docs/issue-28-p2-topology-audit.md",
-      "docs/issue-28-p2-mechanism-readout-audit.md"
+      "docs/issue-28-p2-mechanism-readout-audit.md",
+      "https://github.com/Avistian/r0/blob/73fbf78/docs/issue-30-p2-component-assembly.md"
     ],
     "evidence": [
       "https://github.com/Avistian/r0/blob/18705837f3e88a09e99d8e93ae9d986f2f26790c/docs/research/issue-28-semantic-status/options-01.csv"
@@ -182,10 +184,11 @@
       "PrototypeRootBase"
     ],
     "verified_scope": "Scoped existing component arithmetic, replay and admission evidence described by the linked option audits; historical author checks, not a new independent full-prior verdict.",
-    "remaining": "Complete source assembly, selected joint sampling law and all meaningful compositions are not implied by component verification. Gamma redirection, allocation, cardinality rounding and prototype laws retain named r0 adaptations; complete runnable source mixture is not verified.",
+    "remaining": "Component evidence does not establish the source joint sampling law; source-specific parameter distributions and complete named-paper profile equivalence remain unverified. Gamma redirection, allocation, cardinality rounding and prototype laws retain named r0 adaptations; complete runnable source mixture is not verified. PR236 supplies12 finite component-composition tasks across three target types and normal/uniform/mixed/frozen-prototype root modes, with redirection/readout and MLP/tree/discretization mechanisms. It does not establish source branch weights/hyperpriors or sampled-column-bin postprocessing.",
     "documentation": [
       "docs/issue-28-p2-topology-audit.md",
-      "docs/issue-28-p2-mechanism-readout-audit.md"
+      "docs/issue-28-p2-mechanism-readout-audit.md",
+      "https://github.com/Avistian/r0/blob/73fbf78/docs/issue-30-p2-component-assembly.md"
     ],
     "evidence": [
       "https://github.com/Avistian/r0/blob/18705837f3e88a09e99d8e93ae9d986f2f26790c/docs/research/issue-28-semantic-status/options-02.csv"
@@ -204,10 +207,11 @@
       "PrototypeRootBase"
     ],
     "verified_scope": "Scoped existing component arithmetic, replay and admission evidence described by the linked option audits; historical author checks, not a new independent full-prior verdict.",
-    "remaining": "Complete source assembly, selected joint sampling law and all meaningful compositions are not implied by component verification. Gamma redirection, allocation, cardinality rounding and prototype laws retain named r0 adaptations; complete runnable source mixture is not verified.",
+    "remaining": "Component evidence does not establish the source joint sampling law; source-specific parameter distributions and complete named-paper profile equivalence remain unverified. Gamma redirection, allocation, cardinality rounding and prototype laws retain named r0 adaptations; complete runnable source mixture is not verified. PR236 supplies12 finite component-composition tasks across three target types and normal/uniform/mixed/frozen-prototype root modes, with redirection/readout and MLP/tree/discretization mechanisms. It does not establish source branch weights/hyperpriors or sampled-column-bin postprocessing.",
     "documentation": [
       "docs/issue-28-atomic-delivery.md",
-      "docs/issue-28-p2-mechanism-readout-audit.md"
+      "docs/issue-28-p2-mechanism-readout-audit.md",
+      "https://github.com/Avistian/r0/blob/73fbf78/docs/issue-30-p2-component-assembly.md"
     ],
     "evidence": [
       "https://github.com/Avistian/r0/blob/18705837f3e88a09e99d8e93ae9d986f2f26790c/docs/research/issue-28-semantic-status/options-02.csv"
@@ -226,11 +230,12 @@
       "PrototypeRootBase"
     ],
     "verified_scope": "Scoped existing component arithmetic, replay and admission evidence described by the linked option audits; historical author checks, not a new independent full-prior verdict.",
-    "remaining": "Complete source assembly, selected joint sampling law and all meaningful compositions are not implied by component verification. Gamma redirection, allocation, cardinality rounding and prototype laws retain named r0 adaptations; complete runnable source mixture is not verified.",
+    "remaining": "Component evidence does not establish the source joint sampling law; source-specific parameter distributions and complete named-paper profile equivalence remain unverified. Gamma redirection, allocation, cardinality rounding and prototype laws retain named r0 adaptations; complete runnable source mixture is not verified. PR236 supplies12 finite component-composition tasks across three target types and normal/uniform/mixed/frozen-prototype root modes, with redirection/readout and MLP/tree/discretization mechanisms. It does not establish source branch weights/hyperpriors or sampled-column-bin postprocessing.",
     "documentation": [
       "docs/issue-28-atomic-delivery.md",
       "docs/issue-28-xavier-networks.md",
-      "docs/issue-28-p2-mechanism-readout-audit.md"
+      "docs/issue-28-p2-mechanism-readout-audit.md",
+      "https://github.com/Avistian/r0/blob/73fbf78/docs/issue-30-p2-component-assembly.md"
     ],
     "evidence": [
       "https://github.com/Avistian/r0/blob/18705837f3e88a09e99d8e93ae9d986f2f26790c/docs/research/issue-28-semantic-status/options-02.csv"
@@ -249,11 +254,12 @@
       "PrototypeRootBase"
     ],
     "verified_scope": "Scoped existing component arithmetic, replay and admission evidence described by the linked option audits; historical author checks, not a new independent full-prior verdict.",
-    "remaining": "Complete source assembly, selected joint sampling law and all meaningful compositions are not implied by component verification. Gamma redirection, allocation, cardinality rounding and prototype laws retain named r0 adaptations; complete runnable source mixture is not verified.",
+    "remaining": "Component evidence does not establish the source joint sampling law; source-specific parameter distributions and complete named-paper profile equivalence remain unverified. Gamma redirection, allocation, cardinality rounding and prototype laws retain named r0 adaptations; complete runnable source mixture is not verified. PR236 supplies12 finite component-composition tasks across three target types and normal/uniform/mixed/frozen-prototype root modes, with redirection/readout and MLP/tree/discretization mechanisms. It does not establish source branch weights/hyperpriors or sampled-column-bin postprocessing.",
     "documentation": [
       "docs/issue-28-atomic-delivery.md",
       "docs/issue-28-gamma-cardinality.md",
-      "docs/issue-28-p2-mechanism-readout-audit.md"
+      "docs/issue-28-p2-mechanism-readout-audit.md",
+      "https://github.com/Avistian/r0/blob/73fbf78/docs/issue-30-p2-component-assembly.md"
     ],
     "evidence": [
       "https://github.com/Avistian/r0/blob/18705837f3e88a09e99d8e93ae9d986f2f26790c/docs/research/issue-28-semantic-status/options-02.csv"

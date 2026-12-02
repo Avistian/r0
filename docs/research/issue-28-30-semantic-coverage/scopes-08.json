@@ -224,22 +224,6 @@
     "remaining_kind": "source_assembly_and_qualification",
     "independent_final_acceptance": "PENDING"
   },
-  "S0226c0c7e54f": {
-    "public_interfaces": [
-      "EnvironmentAssemblyRecipe"
-    ],
-    "verified_scope": "Finite declared environment quotas compose intervention and reweighted members; six real tasks across three target types retain literal quotas, member identities, replay and online delivery.",
-    "remaining": "The full random source policy (single versus multi environment, environment counts and five-operator selection) is not established by this finite authored assembly.",
-    "documentation": [],
-    "evidence": [
-      "https://github.com/Avistian/r0/blob/bc331d0cbd1881fb2b3a8fa696af9362e837a7a0/docs/issue-30-environment-assembly.md"
-    ],
-    "next_owner": "root",
-    "implementation_reference": "proposed PR216:bc331d0cbd1881fb2b3a8fa696af9362e837a7a0",
-    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
-    "remaining_kind": "source_assembly_and_qualification",
-    "independent_final_acceptance": "PENDING"
-  },
   "Saf2e3430f85a": {
     "public_interfaces": [
       "CausalActivation",
@@ -254,6 +238,22 @@
     "next_owner": "issue28",
     "implementation_reference": "main4a5083c implementation; proposed PR173 finite arithmetic witness",
     "source_fidelity": "Named equation at the retained finite inputs and authored parameters, not a sampled source law.",
+    "remaining_kind": "source_assembly_and_qualification",
+    "independent_final_acceptance": "PENDING"
+  },
+  "Sbc5e00a1e344": {
+    "public_interfaces": [
+      "EnvironmentMixtureRecipe"
+    ],
+    "verified_scope": "Finite multi-environment support/query assembly retains members, quotas and replay (PR216). EnvironmentMixtureRecipe additionally implements disclosed P(single)=0.5, otherwise uniform D in2..4, and uniform selection among five operators;24 tasks and three focused checks retain sampled choices.",
+    "remaining": "Caller must supply explicit hard/soft recipes and weighting plans. Undisclosed intervention hyperprior redraw and original RNG trajectory remain unverified; this is not a full TAFFY source-prior reconstruction.",
+    "documentation": [
+      "https://github.com/Avistian/r0/blob/1dfb930/docs/issue-30-environment-count-mixture.md"
+    ],
+    "evidence": [],
+    "next_owner": "root",
+    "implementation_reference": "proposed PR229:1dfb930",
+    "source_fidelity": "qualified finite component/adaptation; no complete source-paper equivalence",
     "remaining_kind": "source_assembly_and_qualification",
     "independent_final_acceptance": "PENDING"
   }

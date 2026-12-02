@@ -49,7 +49,7 @@
       "sample_tabicl_population_tree_graph"
     ],
     "verified_scope": "Scoped existing component arithmetic, replay and admission evidence described by the linked option audits; historical author checks, not a new independent full-prior verdict.",
-    "remaining": "Complete source assembly, selected joint sampling law and all meaningful compositions are not implied by component verification.",
+    "remaining": "Component evidence does not establish the source joint sampling law; source-specific parameter distributions and complete named-paper profile equivalence remain unverified.",
     "documentation": [
       "docs/issue-28-tabicl-mask-profiles.md",
       "docs/issue-28-tabicl-option-audit.md"
@@ -253,7 +253,7 @@
       "src/r0/modules/priors/lib/sampled_parent_graph.py"
     ],
     "next_owner": "issue29",
-    "implementation_reference": "main4a5083c components; sibling author draft, proposed PR208/212 where explicitly stated",
+    "implementation_reference": "Published PR231:4e10539 author component inspection; later component PRs override only their explicit scopes",
     "source_fidelity": "UNKNOWN_UNDISCLOSED_DETAILS",
     "remaining_kind": "source_assembly_and_qualification",
     "independent_final_acceptance": "PENDING"

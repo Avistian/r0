@@ -1,22 +1,4 @@
 {
-  "S3141a3508ab1": {
-    "public_interfaces": [
-      "ClassFrequencyRecipe",
-      "TabICLConversionOptions"
-    ],
-    "documentation": [
-      "docs/issue-28-class-frequencies.md",
-      "docs/research/issue-28-tabicl-conversion.md"
-    ],
-    "verified_scope": "Frozen calibration-quantile class conversion and I1 rank/value conversion are available.",
-    "remaining": "OP support-only label discretization needs a dedicated wrapper; independent calibration and complete-batch I1 fitting are not equivalent to support-only calibration.",
-    "evidence": [],
-    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
-    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
-    "next_owner": "issue30",
-    "independent_final_acceptance": "PENDING",
-    "remaining_kind": "source_assembly_and_qualification"
-  },
   "S77ab9e93db62": {
     "public_interfaces": [
       "ColumnEncoding"
@@ -61,7 +43,7 @@
       "src/r0/modules/priors/lib/structural_graph_algorithm.py"
     ],
     "next_owner": "issue29",
-    "implementation_reference": "main4a5083c components; sibling author draft, proposed PR208/212 where explicitly stated",
+    "implementation_reference": "Published PR231:4e10539 author component inspection; later component PRs override only their explicit scopes",
     "source_fidelity": "UNKNOWN_UNDISCLOSED_DETAILS",
     "remaining_kind": "source_assembly_and_qualification",
     "independent_final_acceptance": "PENDING"
@@ -75,7 +57,7 @@
       "src/r0/modules/priors/lib/frozen_function_primitives.py"
     ],
     "next_owner": "issue29",
-    "implementation_reference": "main4a5083c components; sibling author draft, proposed PR208/212 where explicitly stated",
+    "implementation_reference": "Published PR231:4e10539 author component inspection; later component PRs override only their explicit scopes",
     "source_fidelity": "UNKNOWN_UNDISCLOSED_DETAILS",
     "remaining_kind": "source_assembly_and_qualification",
     "independent_final_acceptance": "PENDING"
@@ -90,7 +72,7 @@
       "src/r0/modules/priors/lib/frozen_function_evaluation.py"
     ],
     "next_owner": "issue29",
-    "implementation_reference": "main4a5083c components; sibling author draft, proposed PR208/212 where explicitly stated",
+    "implementation_reference": "Published PR231:4e10539 author component inspection; later component PRs override only their explicit scopes",
     "source_fidelity": "UNKNOWN_UNDISCLOSED_DETAILS",
     "remaining_kind": "source_assembly_and_qualification",
     "independent_final_acceptance": "PENDING"
@@ -106,7 +88,7 @@
       "src/r0/modules/priors/lib/frozen_function_evaluation.py"
     ],
     "next_owner": "issue29",
-    "implementation_reference": "main4a5083c components; sibling author draft, proposed PR208/212 where explicitly stated",
+    "implementation_reference": "Published PR231:4e10539 author component inspection; later component PRs override only their explicit scopes",
     "source_fidelity": "UNKNOWN_UNDISCLOSED_DETAILS",
     "remaining_kind": "source_assembly_and_qualification",
     "independent_final_acceptance": "PENDING"
@@ -121,7 +103,7 @@
       "src/r0/modules/priors/lib/frozen_parent_function.py"
     ],
     "next_owner": "issue29",
-    "implementation_reference": "main4a5083c components; sibling author draft, proposed PR208/212 where explicitly stated",
+    "implementation_reference": "Published PR231:4e10539 author component inspection; later component PRs override only their explicit scopes",
     "source_fidelity": "UNKNOWN_UNDISCLOSED_DETAILS",
     "remaining_kind": "source_assembly_and_qualification",
     "independent_final_acceptance": "PENDING"
@@ -133,7 +115,7 @@
     "documentation": [],
     "evidence": [],
     "next_owner": "issue29",
-    "implementation_reference": "main4a5083c components; sibling author draft, proposed PR208/212 where explicitly stated",
+    "implementation_reference": "Published PR231:4e10539 author component inspection; later component PRs override only their explicit scopes",
     "source_fidelity": "UNKNOWN_UNDISCLOSED_DETAILS",
     "remaining_kind": "source_assembly_and_qualification",
     "independent_final_acceptance": "PENDING"
@@ -145,7 +127,7 @@
     "documentation": [],
     "evidence": [],
     "next_owner": "issue29",
-    "implementation_reference": "main4a5083c components; sibling author draft, proposed PR208/212 where explicitly stated",
+    "implementation_reference": "Published PR231:4e10539 author component inspection; later component PRs override only their explicit scopes",
     "source_fidelity": "UNKNOWN_UNDISCLOSED_DETAILS",
     "remaining_kind": "source_disclosure",
     "independent_final_acceptance": "PENDING"
@@ -160,7 +142,7 @@
       "src/r0/modules/priors/lib/measurement_observation.py"
     ],
     "next_owner": "issue29",
-    "implementation_reference": "main4a5083c components; sibling author draft, proposed PR208/212 where explicitly stated",
+    "implementation_reference": "Published PR231:4e10539 author component inspection; later component PRs override only their explicit scopes",
     "source_fidelity": "UNKNOWN_UNDISCLOSED_DETAILS",
     "remaining_kind": "source_assembly_and_qualification",
     "independent_final_acceptance": "PENDING"
@@ -175,7 +157,7 @@
       "src/r0/modules/priors/lib/class_frequency.py"
     ],
     "next_owner": "issue29",
-    "implementation_reference": "main4a5083c components; sibling author draft, proposed PR208/212 where explicitly stated",
+    "implementation_reference": "Published PR231:4e10539 author component inspection; later component PRs override only their explicit scopes",
     "source_fidelity": "UNKNOWN_UNDISCLOSED_DETAILS",
     "remaining_kind": "source_assembly_and_qualification",
     "independent_final_acceptance": "PENDING"
@@ -191,28 +173,6 @@
     "remaining": "Review the exact documented adaptation and option-specific evidence; no whole-paper/checkpoint acceptance.",
     "documentation": [
       "docs/issue-28-atomic-delivery.md"
-    ],
-    "evidence": [
-      "https://github.com/Avistian/r0/blob/18705837f3e88a09e99d8e93ae9d986f2f26790c/docs/research/issue-28-semantic-status/options-07.csv"
-    ],
-    "next_owner": "issue28",
-    "implementation_reference": "main:4a5083c plus explicitly named proposed PRs",
-    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
-    "remaining_kind": "source_assembly_and_qualification",
-    "independent_final_acceptance": "PENDING"
-  },
-  "S79e9ee452c73": {
-    "public_interfaces": [
-      "NativeCausalRecipe",
-      "NativeVectorRecipe",
-      "NativeDomainPrior",
-      "ClassFrequencyRecipe"
-    ],
-    "verified_scope": "Existing configurable component; exact source-option semantics and complete assembly need final reconciliation, not inferred from family availability.",
-    "remaining": "Review the exact documented adaptation and option-specific evidence; no whole-paper/checkpoint acceptance.",
-    "documentation": [
-      "docs/issue-28-atomic-delivery.md",
-      "docs/issue-28-class-frequencies.md"
     ],
     "evidence": [
       "https://github.com/Avistian/r0/blob/18705837f3e88a09e99d8e93ae9d986f2f26790c/docs/research/issue-28-semantic-status/options-07.csv"
@@ -254,6 +214,40 @@
     "evidence": [],
     "next_owner": "issue29",
     "implementation_reference": "proposed PR225:e601e40",
+    "source_fidelity": "qualified finite component/adaptation; no complete source-paper equivalence",
+    "remaining_kind": "source_assembly_and_qualification",
+    "independent_final_acceptance": "PENDING"
+  },
+  "S5ada6f9d7207": {
+    "public_interfaces": [
+      "NativeVectorGraphRequest",
+      "NativeDomainPrior",
+      "NativeVectorRecipe"
+    ],
+    "verified_scope": "Named frozen Cauchy/vector-node composition observes partial channels and samples native Dirichlet masses with stochastic-softmax categorical emissions. Six tasks across regression/binary/multiclass retain independent Gamma normalization, softmax/CDF arithmetic, exact archive/online identity and zero-new-attempt resume.",
+    "remaining": "The retained masses are softmax bias parameters, not guaranteed marginal frequencies. Symmetric alpha0.7, affine function catalog and frozen mechanism are explicit authored choices; richer source catalog, source coupling parameters and full A1 profile remain undisclosed/unverified.",
+    "documentation": [
+      "https://github.com/Avistian/r0/blob/261aa4d/docs/issue-30-a1-native-assembly.md"
+    ],
+    "evidence": [],
+    "next_owner": "issue30",
+    "implementation_reference": "proposed PR235:261aa4d",
+    "source_fidelity": "qualified finite component/adaptation; no complete source-paper equivalence",
+    "remaining_kind": "source_assembly_and_qualification",
+    "independent_final_acceptance": "PENDING"
+  },
+  "Sdc3dc9386728": {
+    "public_interfaces": [
+      "ClassFrequencyRecipe"
+    ],
+    "verified_scope": "Existing ClassFrequencyRecipe with population=\"support\" fits class cutpoints only on support targets and reuses them on query targets; the explicit versioned support-rank mode in PR206 preserves this custody. Existing class-frequency tests and the retained support-rank witness establish finite calibration behavior.",
+    "remaining": "Exact MITRA-v2 source class-count law and tie convention remain qualified. Independent-population and full-batch converters are not used as evidence for support-only fitting.",
+    "documentation": [
+      "https://github.com/Avistian/r0/blob/9d15a2e/docs/issue-30-support-rank-classes.md"
+    ],
+    "evidence": [],
+    "next_owner": "issue30",
+    "implementation_reference": "proposed PR206:9d15a2e",
     "source_fidelity": "qualified finite component/adaptation; no complete source-paper equivalence",
     "remaining_kind": "source_assembly_and_qualification",
     "independent_final_acceptance": "PENDING"

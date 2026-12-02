@@ -9,16 +9,16 @@ navigation snapshot. It adds semantic implementation dispositions.
 
 The implementation baseline is `4a5083c`. Later delivered work is explicitly
 identified as a proposed PR or immutable commit; publication is not merging.
-The sibling L1/L2 draft is retained as author inspection. Published PRs219,222
-and225 supersede only their stated component scopes; source equivalence remains
-qualified. The ledger does not update automatically when unrelated
+Published PR231 supplies the56-row L1/L2 author inspection; later PR223
+overrides its historical edge-noise WIP. Published delivery overlays establish
+only their stated component scopes; source equivalence remains qualified. The ledger does not update automatically when unrelated
 files change.
 
 | Status | Records | Meaning |
 | --- | ---: | --- |
-| `implemented_verified` | 557 | Stated component has finite retained evidence; whole requirement and full source assembly remain qualified. |
-| `implemented_unverified` | 129 | Implemented component or authored construction exists; specified assembly, source or operational evidence is incomplete. |
-| `missing` | 1 | Required capability is not yet delivered in a published reviewable change in this snapshot. |
+| `implemented_verified` | 566 | Stated component has finite retained evidence; whole requirement and full source assembly remain qualified. |
+| `implemented_unverified` | 118 | Implemented component or authored construction exists; specified assembly, source or operational evidence is incomplete. |
+| `missing` | 3 | Required capability is not yet delivered in a published reviewable change in this snapshot. |
 | `source_undisclosed` | 14 | Source law/catalog is undisclosed; no silent substitute. |
 | `outside_scope` | 22 | Accepted temporal, learner, real-data or training boundary remains separately owned. |
 
@@ -29,32 +29,47 @@ hosted throughput, or useful foundation-model training. All whole-requirement
 acceptance remains `PENDING`; downstream foundation-model training remains
 `NOT_MEASURED`.
 
-## Remaining concrete implementation work
+## Remaining work by evidence boundary
 
-| Records | Capability | Owner and current boundary |
+| Records | Concrete remaining work | Owner and current boundary |
 | --- | --- | --- |
-| `I2.node.13` and typed composition | Accepted proposals plus typed converters plus actual-batch/later-pass lifecycle | Issue28; numeric actual batches217 and typed independent-population continuation224 are separate deliveries. |
-| `K1.boundary.08` | Declared-state posthoc target recomputation | Issue28; retain its changed-mechanism versus label-measurement distinction. |
+| `P2.boundary.02` | Bind sampled K+1 feature-value edges and explicit cardinality to ordered observed-column conversion. | Root; local implementation/witness exists, publication pending in this snapshot. Source replacement/tie/fit conventions remain explicit adaptations. |
+| `K1.boundary.04` | Bind stage2+10% coarsening gate, feature selection and2–8-level quantile/rounding choices. | Issue29; generic primitives exist, named source policy publication pending. |
+| `K1.boundary.05` | Bind5% high-cardinality gate,1–3 columns and power-law rank buckets with >200 declared categories. | Issue29; source parameter/tie/fit details remain caller-authored. |
+| `M2.outer.06` | Retain a runnable seven-role caller-profile composition fixture. | Issue30; role weights154 are implemented, exact source caller profiles remain unverified. |
+| `I1.boundary.02` | Retain the named source three-phase row-count schedule and its interpretation. | Issue28; generic curriculum controls exist. Training-step versus generated-task indexing must be explicit. |
+| `R0.extension.09–10` and the broad edit portfolio | Independently qualify the named inverse/common-cause readouts and stated edit combinations. | Existing APIs are implemented; current ledger does not claim a retained literal oracle for every listed readout/edit combination. This is an evidence gap, not an absent generator. |
+| Source-profile and catalog qualifications | Establish exact private/undisclosed joint laws only when primary evidence becomes available. | PFN/P1/G1/K1/L1/L2 and richer A1 catalogs retain per-row qualifications; no guessed defaults count as source equivalence. |
+| Scientific and operational acceptance | Matched-budget foundation-model training, held-out benefit and large/hosted generation proofs. | `NOT_MEASURED`/`NOT_RUN`; local scalar, replay and diagnostic-learner evidence do not establish these outcomes. |
 
-Published PR223 supplies the independently calibrated edge-noise adaptation;
-PR222 supplies the declared-origin support-quantile target adapter; PR225 supplies
-explicit global numeric dataset-geometry laws. Their exact remaining source
-qualifications are retained in the corresponding records.
+PR234 now supplies accepted I2 proposal/typed converter/actual-first/later-population
+composition. This spans node/converter/function requirements; `I2.node.13` is
+specifically the aggregation-only selector, not the name of the lifecycle.
+The retained three converter modes do not establish every variant combination.
+PR230 supplies K1 posthoc target recomputation; PR229 supplies TA environment-count
+and operator selection. P1 cyclic feature rotation is delivered in PR218.
 
-The 129 unverified records also retain their specific assembly and qualification
-work. For example, the finite named TabForest companion fixture in PR226 does not
-establish source-equivalent companion and outer-profile laws; published Mitra2
-role weights do not establish the caller's source-equivalent generators. Source-undisclosed laws remain distinct
-from missing code. Temporal/group boundaries assigned jointly with issue39 are
-not replaced by IID feature convolutions or ordinary query shifts.
+PR236 supplies12 P2 component-composition tasks across three target types and
+four root modes, with redirection/readout and MLP/tree/discretization mechanisms.
+The frozen prototype bank is not an actual-batch prototype policy; unknown source
+branch weights and the separately owned sampled-bin policy remain qualified.
 
-PR227 now supplies the source-conditional chain/skip topology law, with25 literal
-cases and two saved/online constructions; its node-count distribution remains
+PR235 supplies six named native Cauchy/vector/Dirichlet composition tasks with
+independent Gamma normalization and softmax/CDF arithmetic. Dirichlet masses are
+softmax bias parameters, not guaranteed marginal frequencies. PR226 supplies a
+finite named TabForest companion fixture; its authored mixture does not establish
+source-equivalent companion and outer-profile laws.
+
+PR227 supplies the source-conditional chain/skip topology law, with25 literal cases
+and two saved/online constructions; its node-count distribution remains
 undisclosed. Twenty authored R0 extension records now link inspected existing
-literal/scalar/NumPy checks and retained numeric walkthroughs instead of generic
-pending text. The [inspection receipt](research/issue-28-30-semantic-coverage/existing-extension-evidence.json)
-records exact files and scope; no new runtime campaign was performed for that
-reconciliation. Readout and broad edit portfolio qualifications remain explicit.
+literal/scalar/NumPy checks and retained numeric walkthroughs. The
+[inspection receipt](research/issue-28-30-semantic-coverage/existing-extension-evidence.json)
+records exact files and scope. No new runtime campaign was performed for that
+reconciliation. The118 unverified records count requirement scopes, not118 absent
+generators; each scope distinguishes implementation from remaining source,
+assembly or numerical evidence. Source-undisclosed laws and temporal/group
+boundaries remain separately identified.
 
 ## Reading and checking the snapshot
 

@@ -1,17 +1,17 @@
 id,option,source,disposition,notes,status,scope_group
-A1.structure.01,Cauchy graph base,A1 3.3,REQUIRED_28,,implemented_unverified,Sc3055651f08a
-A1.structure.02,Vector-node base,A1 3.3,REQUIRED_28,,implemented_unverified,Sc3055651f08a
+A1.structure.01,Cauchy graph base,A1 3.3,REQUIRED_28,,implemented_verified,S5ada6f9d7207
+A1.structure.02,Vector-node base,A1 3.3,REQUIRED_28,,implemented_verified,S5ada6f9d7207
 A1.structure.03,Independent node-function choice,A1 3.3,REQUIRED_28,,implemented_unverified,Sc3055651f08a
 A1.structure.04,Conditional function-parameter choice,A1 3.3,REQUIRED_28,,implemented_unverified,Sc3055651f08a
-A1.structure.05,Partial-channel observation,A1 3.3,REQUIRED_28,,implemented_unverified,Sc3055651f08a
+A1.structure.05,Partial-channel observation,A1 3.3,REQUIRED_28,,implemented_verified,S5ada6f9d7207
 A1.structure.06,Discretization categoricals,A1 3.3,REQUIRED_28,,implemented_unverified,Sc3055651f08a
-A1.structure.07,Stochastic-softmax categoricals,A1 3.3,REQUIRED_28,,implemented_unverified,Sc3055651f08a
-A1.structure.08,Cardinality/emission/one-hot consistency,A1 3.3,REQUIRED_28,,implemented_unverified,Sc3055651f08a
-A1.structure.09,Dirichlet class frequencies,A1 3.3,REQUIRED_28,,implemented_unverified,S79e9ee452c73
+A1.structure.07,Stochastic-softmax categoricals,A1 3.3,REQUIRED_28,,implemented_verified,S5ada6f9d7207
+A1.structure.08,Cardinality/emission/one-hot consistency,A1 3.3,REQUIRED_28,,implemented_verified,S5ada6f9d7207
+A1.structure.09,Dirichlet class frequencies,A1 3.3,REQUIRED_28,,implemented_verified,S5ada6f9d7207
 A1.unknown.01,Unnamed richer function catalog,A1 3.3,UNDISCLOSED,,source_undisclosed,Sbe2066ada443
 A1.unknown.02,Unnamed additional frequency-distribution catalog,A1 3.3,UNDISCLOSED,,source_undisclosed,Sbe2066ada443
 A1.unknown.03,Converter-versus-function description ambiguity,A1 3.3,UNDISCLOSED,,source_undisclosed,Sbe2066ada443
-A1.boundary.01,No posthoc target warp,A1 3.3,INTERFACE_30,,implemented_unverified,Sa6b84dbb721c
+A1.boundary.01,No posthoc target warp,A1 3.3,INTERFACE_30,,implemented_verified,S61ddf75cf661
 A1.boundary.02,Final signal rejection,A1 3.3,INTERFACE_30,,implemented_unverified,Seaf57a112181
 K1.structure.01,Per-table Dirichlet function preferences,K1 A,REQUIRED_28,,implemented_unverified,Sf0196055607b
 K1.structure.02,Per-table Dirichlet activation preferences,K1 A,REQUIRED_28,,implemented_unverified,Sf0196055607b

@@ -31,7 +31,7 @@
       "ConvertedCausalRecipe"
     ],
     "verified_scope": "Scoped existing component arithmetic, replay and admission evidence described by the linked option audits; historical author checks, not a new independent full-prior verdict.",
-    "remaining": "Complete source assembly and joint sampling equivalence are not implied by component checks. Proposal→numeric pipeline is PR196, parent composition PR209, numeric actual-first/later batches PR217, typed independent-population continuation PR224. Their typed-converter + accepted-proposal + actual-batch/later-pass conjunction is still missing (issue28 WIP); neither separate path establishes it.",
+    "remaining": "Complete source assembly and joint sampling equivalence are not implied by component checks. Proposal→numeric pipeline is PR196, parent composition PR209, numeric actual-first/later batches PR217, typed independent-population continuation PR224. PR234 now supplies the typed-converter + accepted-proposal + actual-first/later-population conjunction with three retained converter-mode witnesses. This is lifecycle composition across graph01–06, node01–13 and categorical components, not the meaning of I2.node.13 (aggregation-only selector), nor exhaustive verification of every variant. Source mixtures/RNG remain qualified.",
     "documentation": [
       "docs/issue-28-i2-matrix-audit.md",
       "docs/issue-28-matrix-families.md",
@@ -57,7 +57,7 @@
       "ConvertedCausalRecipe"
     ],
     "verified_scope": "Scoped existing component arithmetic, replay and admission evidence described by the linked option audits; historical author checks, not a new independent full-prior verdict.",
-    "remaining": "Complete source assembly and joint sampling equivalence are not implied by component checks. Proposal→numeric pipeline is PR196, parent composition PR209, numeric actual-first/later batches PR217, typed independent-population continuation PR224. Their typed-converter + accepted-proposal + actual-batch/later-pass conjunction is still missing (issue28 WIP); neither separate path establishes it.",
+    "remaining": "Complete source assembly and joint sampling equivalence are not implied by component checks. Proposal→numeric pipeline is PR196, parent composition PR209, numeric actual-first/later batches PR217, typed independent-population continuation PR224. PR234 now supplies the typed-converter + accepted-proposal + actual-first/later-population conjunction with three retained converter-mode witnesses. This is lifecycle composition across graph01–06, node01–13 and categorical components, not the meaning of I2.node.13 (aggregation-only selector), nor exhaustive verification of every variant. Source mixtures/RNG remain qualified.",
     "documentation": [
       "docs/issue-28-i2-matrix-audit.md",
       "docs/issue-28-i2-structure-audit.md"
@@ -82,7 +82,7 @@
       "ConvertedCausalRecipe"
     ],
     "verified_scope": "Scoped existing component arithmetic, replay and admission evidence described by the linked option audits; historical author checks, not a new independent full-prior verdict.",
-    "remaining": "Complete source assembly and joint sampling equivalence are not implied by component checks. Proposal→numeric pipeline is PR196, parent composition PR209, numeric actual-first/later batches PR217, typed independent-population continuation PR224. Their typed-converter + accepted-proposal + actual-batch/later-pass conjunction is still missing (issue28 WIP); neither separate path establishes it.",
+    "remaining": "Complete source assembly and joint sampling equivalence are not implied by component checks. Proposal→numeric pipeline is PR196, parent composition PR209, numeric actual-first/later batches PR217, typed independent-population continuation PR224. PR234 now supplies the typed-converter + accepted-proposal + actual-first/later-population conjunction with three retained converter-mode witnesses. This is lifecycle composition across graph01–06, node01–13 and categorical components, not the meaning of I2.node.13 (aggregation-only selector), nor exhaustive verification of every variant. Source mixtures/RNG remain qualified.",
     "documentation": [
       "docs/issue-28-i2-matrix-audit.md",
       "docs/issue-28-factorized-weights.md",
@@ -108,7 +108,7 @@
       "ConvertedCausalRecipe"
     ],
     "verified_scope": "Scoped existing component arithmetic, replay and admission evidence described by the linked option audits; historical author checks, not a new independent full-prior verdict.",
-    "remaining": "Complete source assembly and joint sampling equivalence are not implied by component checks. Proposal→numeric pipeline is PR196, parent composition PR209, numeric actual-first/later batches PR217, typed independent-population continuation PR224. Their typed-converter + accepted-proposal + actual-batch/later-pass conjunction is still missing (issue28 WIP); neither separate path establishes it.",
+    "remaining": "Complete source assembly and joint sampling equivalence are not implied by component checks. Proposal→numeric pipeline is PR196, parent composition PR209, numeric actual-first/later batches PR217, typed independent-population continuation PR224. PR234 now supplies the typed-converter + accepted-proposal + actual-first/later-population conjunction with three retained converter-mode witnesses. This is lifecycle composition across graph01–06, node01–13 and categorical components, not the meaning of I2.node.13 (aggregation-only selector), nor exhaustive verification of every variant. Source mixtures/RNG remain qualified.",
     "documentation": [
       "docs/issue-28-root-option-audit.md",
       "docs/issue-28-exogenous-laws.md",
@@ -135,7 +135,7 @@
       "ConvertedCausalRecipe"
     ],
     "verified_scope": "Scoped existing component arithmetic, replay and admission evidence described by the linked option audits; historical author checks, not a new independent full-prior verdict.",
-    "remaining": "Complete source assembly and joint sampling equivalence are not implied by component checks. Proposal→numeric pipeline is PR196, parent composition PR209, numeric actual-first/later batches PR217, typed independent-population continuation PR224. Their typed-converter + accepted-proposal + actual-batch/later-pass conjunction is still missing (issue28 WIP); neither separate path establishes it.",
+    "remaining": "Complete source assembly and joint sampling equivalence are not implied by component checks. Proposal→numeric pipeline is PR196, parent composition PR209, numeric actual-first/later batches PR217, typed independent-population continuation PR224. PR234 now supplies the typed-converter + accepted-proposal + actual-first/later-population conjunction with three retained converter-mode witnesses. This is lifecycle composition across graph01–06, node01–13 and categorical components, not the meaning of I2.node.13 (aggregation-only selector), nor exhaustive verification of every variant. Source mixtures/RNG remain qualified.",
     "documentation": [
       "docs/issue-28-root-option-audit.md",
       "docs/issue-28-i2-structure-audit.md"
@@ -160,7 +160,7 @@
       "ConvertedCausalRecipe"
     ],
     "verified_scope": "Scoped existing component arithmetic, replay and admission evidence described by the linked option audits; historical author checks, not a new independent full-prior verdict.",
-    "remaining": "Complete source assembly and joint sampling equivalence are not implied by component checks. Proposal→numeric pipeline is PR196, parent composition PR209, numeric actual-first/later batches PR217, typed independent-population continuation PR224. Their typed-converter + accepted-proposal + actual-batch/later-pass conjunction is still missing (issue28 WIP); neither separate path establishes it.",
+    "remaining": "Complete source assembly and joint sampling equivalence are not implied by component checks. Proposal→numeric pipeline is PR196, parent composition PR209, numeric actual-first/later batches PR217, typed independent-population continuation PR224. PR234 now supplies the typed-converter + accepted-proposal + actual-first/later-population conjunction with three retained converter-mode witnesses. This is lifecycle composition across graph01–06, node01–13 and categorical components, not the meaning of I2.node.13 (aggregation-only selector), nor exhaustive verification of every variant. Source mixtures/RNG remain qualified.",
     "documentation": [
       "docs/issue-28-root-option-audit.md",
       "docs/issue-28-root-input-converters.md",
@@ -186,7 +186,7 @@
       "ConvertedCausalRecipe"
     ],
     "verified_scope": "Scoped existing component arithmetic, replay and admission evidence described by the linked option audits; historical author checks, not a new independent full-prior verdict.",
-    "remaining": "Complete source assembly and joint sampling equivalence are not implied by component checks. Proposal→numeric pipeline is PR196, parent composition PR209, numeric actual-first/later batches PR217, typed independent-population continuation PR224. Their typed-converter + accepted-proposal + actual-batch/later-pass conjunction is still missing (issue28 WIP); neither separate path establishes it.",
+    "remaining": "Complete source assembly and joint sampling equivalence are not implied by component checks. Proposal→numeric pipeline is PR196, parent composition PR209, numeric actual-first/later batches PR217, typed independent-population continuation PR224. PR234 now supplies the typed-converter + accepted-proposal + actual-first/later-population conjunction with three retained converter-mode witnesses. This is lifecycle composition across graph01–06, node01–13 and categorical components, not the meaning of I2.node.13 (aggregation-only selector), nor exhaustive verification of every variant. Source mixtures/RNG remain qualified.",
     "documentation": [
       "docs/issue-28-i2-graph-node-audit.md",
       "docs/issue-28-i2-structure-audit.md"
@@ -211,7 +211,7 @@
       "ConvertedCausalRecipe"
     ],
     "verified_scope": "Scoped existing component arithmetic, replay and admission evidence described by the linked option audits; historical author checks, not a new independent full-prior verdict.",
-    "remaining": "Complete source assembly and joint sampling equivalence are not implied by component checks. Proposal→numeric pipeline is PR196, parent composition PR209, numeric actual-first/later batches PR217, typed independent-population continuation PR224. Their typed-converter + accepted-proposal + actual-batch/later-pass conjunction is still missing (issue28 WIP); neither separate path establishes it.",
+    "remaining": "Complete source assembly and joint sampling equivalence are not implied by component checks. Proposal→numeric pipeline is PR196, parent composition PR209, numeric actual-first/later batches PR217, typed independent-population continuation PR224. PR234 now supplies the typed-converter + accepted-proposal + actual-first/later-population conjunction with three retained converter-mode witnesses. This is lifecycle composition across graph01–06, node01–13 and categorical components, not the meaning of I2.node.13 (aggregation-only selector), nor exhaustive verification of every variant. Source mixtures/RNG remain qualified.",
     "documentation": [
       "docs/issue-28-i2-graph-node-audit.md",
       "docs/issue-28-i2-structure-audit.md",
@@ -238,7 +238,7 @@
       "ConvertedCausalRecipe"
     ],
     "verified_scope": "Scoped existing component arithmetic, replay and admission evidence described by the linked option audits; historical author checks, not a new independent full-prior verdict.",
-    "remaining": "Complete source assembly and joint sampling equivalence are not implied by component checks. Proposal→numeric pipeline is PR196, parent composition PR209, numeric actual-first/later batches PR217, typed independent-population continuation PR224. Their typed-converter + accepted-proposal + actual-batch/later-pass conjunction is still missing (issue28 WIP); neither separate path establishes it.",
+    "remaining": "Complete source assembly and joint sampling equivalence are not implied by component checks. Proposal→numeric pipeline is PR196, parent composition PR209, numeric actual-first/later batches PR217, typed independent-population continuation PR224. PR234 now supplies the typed-converter + accepted-proposal + actual-first/later-population conjunction with three retained converter-mode witnesses. This is lifecycle composition across graph01–06, node01–13 and categorical components, not the meaning of I2.node.13 (aggregation-only selector), nor exhaustive verification of every variant. Source mixtures/RNG remain qualified.",
     "documentation": [
       "docs/issue-28-i2-graph-node-audit.md",
       "docs/issue-28-i2-structure-audit.md",

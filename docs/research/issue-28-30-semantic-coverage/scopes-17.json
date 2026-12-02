@@ -6,7 +6,7 @@
       "NativeCausalRecipe"
     ],
     "verified_scope": "Existing configurable component; exact source-option semantics and complete assembly need final reconciliation, not inferred from family availability.",
-    "remaining": "Product/cluster/preferences/argmax components exist; posthoc target-recompute assembly boundary08 is missing and assigned to issue28.",
+    "remaining": "Product/cluster/preferences/argmax components exist and posthoc target recomputation is delivered in PR230. Source-gated feature coarsening and high-cardinality binding remain separate boundary04/05 work assigned to issue29; full source joint settings remain unverified.",
     "documentation": [
       "docs/issue-28-activation-priors.md",
       "docs/issue-28-atomic-delivery.md"
@@ -27,7 +27,7 @@
       "NativeCausalRecipe"
     ],
     "verified_scope": "Existing configurable component; exact source-option semantics and complete assembly need final reconciliation, not inferred from family availability.",
-    "remaining": "Product/cluster/preferences/argmax components exist; posthoc target-recompute assembly boundary08 is missing and assigned to issue28.",
+    "remaining": "Product/cluster/preferences/argmax components exist and posthoc target recomputation is delivered in PR230. Source-gated feature coarsening and high-cardinality binding remain separate boundary04/05 work assigned to issue29; full source joint settings remain unverified.",
     "documentation": [
       "docs/issue-28-atomic-delivery.md"
     ],
@@ -68,7 +68,7 @@
       "NativeCausalRecipe"
     ],
     "verified_scope": "Existing configurable component; exact source-option semantics and complete assembly need final reconciliation, not inferred from family availability.",
-    "remaining": "Product/cluster/preferences/argmax components exist; posthoc target-recompute assembly boundary08 is missing and assigned to issue28.",
+    "remaining": "Product/cluster/preferences/argmax components exist and posthoc target recomputation is delivered in PR230. Source-gated feature coarsening and high-cardinality binding remain separate boundary04/05 work assigned to issue29; full source joint settings remain unverified.",
     "documentation": [
       "docs/issue-28-atomic-delivery.md"
     ],
@@ -80,18 +80,6 @@
     "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
     "remaining_kind": "source_assembly_and_qualification",
     "independent_final_acceptance": "PENDING"
-  },
-  "Sbc853746cf72": {
-    "public_interfaces": [],
-    "documentation": [],
-    "verified_scope": "No named KernelSynth posthoc target recomputation policy was found; ordinary observation transforms preserve original source targets.",
-    "remaining": "Implement/qualify recomputation only from declared source state; distinguish changed target mechanism from label measurement and forbid query-trained feedback.",
-    "evidence": [],
-    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
-    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
-    "next_owner": "issue28",
-    "independent_final_acceptance": "PENDING",
-    "remaining_kind": "implementation"
   },
   "S25ea8ce8386c": {
     "public_interfaces": [
@@ -286,6 +274,22 @@
     "next_owner": "root",
     "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
     "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "remaining_kind": "source_assembly_and_qualification",
+    "independent_final_acceptance": "PENDING"
+  },
+  "S4a62cb980a8a": {
+    "public_interfaces": [
+      "KumoRelabelObservationStage"
+    ],
+    "verified_scope": "KumoRelabelObservationStage consumes current transformed features, applies the stage2+ 0.10 gate and chooses 1..min(4,d) inputs for explicit linear/tanh-MLP/finite RBF-GP recomputation. Twenty frozen tasks (three active), archive/online/resume and27 focused checks passed; changed posterior is cleared and following target-dependent masks use new labels.",
+    "remaining": "Family probabilities, finite GP nugget, parameter ranges, thresholds and optional rank jitter are explicit adaptations where source settings are undisclosed. This verifies the named policy component, not the complete Kumo generator.",
+    "documentation": [
+      "https://github.com/Avistian/r0/blob/6ac1697/docs/issue-28-kumo-target-recomputation.md"
+    ],
+    "evidence": [],
+    "next_owner": "issue28",
+    "implementation_reference": "proposed PR230:6ac1697",
+    "source_fidelity": "qualified finite component/adaptation; no complete source-paper equivalence",
     "remaining_kind": "source_assembly_and_qualification",
     "independent_final_acceptance": "PENDING"
   }

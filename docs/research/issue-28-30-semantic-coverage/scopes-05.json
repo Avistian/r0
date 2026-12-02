@@ -10,7 +10,7 @@
       "src/r0/modules/priors/lib/joint_root_realization.py"
     ],
     "next_owner": "issue29",
-    "implementation_reference": "main4a5083c components; sibling author draft, proposed PR208/212 where explicitly stated",
+    "implementation_reference": "Published PR231:4e10539 author component inspection; later component PRs override only their explicit scopes",
     "source_fidelity": "UNKNOWN_UNDISCLOSED_DETAILS",
     "remaining_kind": "source_assembly_and_qualification",
     "independent_final_acceptance": "PENDING"
@@ -26,7 +26,7 @@
       "src/r0/modules/priors/lib/frozen_parent_function.py"
     ],
     "next_owner": "issue29",
-    "implementation_reference": "main4a5083c components; sibling author draft, proposed PR208/212 where explicitly stated",
+    "implementation_reference": "Published PR231:4e10539 author component inspection; later component PRs override only their explicit scopes",
     "source_fidelity": "UNKNOWN_UNDISCLOSED_DETAILS",
     "remaining_kind": "source_assembly_and_qualification",
     "independent_final_acceptance": "PENDING"
@@ -41,7 +41,7 @@
       "src/r0/modules/priors/lib/parent_function_realization.py"
     ],
     "next_owner": "issue29",
-    "implementation_reference": "main4a5083c components; sibling author draft, proposed PR208/212 where explicitly stated",
+    "implementation_reference": "Published PR231:4e10539 author component inspection; later component PRs override only their explicit scopes",
     "source_fidelity": "UNKNOWN_UNDISCLOSED_DETAILS",
     "remaining_kind": "source_assembly_and_qualification",
     "independent_final_acceptance": "PENDING"
@@ -55,7 +55,7 @@
       "src/r0/modules/priors/lib/feature_conv_records.py"
     ],
     "next_owner": "issue29",
-    "implementation_reference": "main4a5083c components; sibling author draft, proposed PR208/212 where explicitly stated",
+    "implementation_reference": "Published PR231:4e10539 author component inspection; later component PRs override only their explicit scopes",
     "source_fidelity": "DEFERRED",
     "remaining_kind": "outside_current_scope",
     "independent_final_acceptance": "PENDING"
@@ -83,7 +83,7 @@
     "documentation": [],
     "evidence": [],
     "next_owner": "issue29",
-    "implementation_reference": "main4a5083c components; sibling author draft, proposed PR208/212 where explicitly stated",
+    "implementation_reference": "Published PR231:4e10539 author component inspection; later component PRs override only their explicit scopes",
     "source_fidelity": "UNKNOWN_UNDISCLOSED_DETAILS",
     "remaining_kind": "source_assembly_and_qualification",
     "independent_final_acceptance": "PENDING"
@@ -98,7 +98,7 @@
       "src/r0/modules/priors/lib/tabicl_conversion_math.py"
     ],
     "next_owner": "issue29",
-    "implementation_reference": "main4a5083c components; sibling author draft, proposed PR208/212 where explicitly stated",
+    "implementation_reference": "Published PR231:4e10539 author component inspection; later component PRs override only their explicit scopes",
     "source_fidelity": "UNKNOWN_UNDISCLOSED_DETAILS",
     "remaining_kind": "source_assembly_and_qualification",
     "independent_final_acceptance": "PENDING"

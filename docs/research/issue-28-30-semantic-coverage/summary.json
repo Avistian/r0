@@ -2,17 +2,18 @@
   "version": "semantic-source-coverage-v1",
   "baseline_implementation": "4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
   "rows": 723,
-  "scope_groups": 232,
+  "scope_groups": 235,
   "counts": {
-    "implemented_unverified": 129,
-    "implemented_verified": 557,
-    "missing": 1,
+    "implemented_unverified": 118,
+    "implemented_verified": 566,
+    "missing": 3,
     "outside_scope": 22,
     "source_undisclosed": 14
   },
   "by_prefix": {
     "A1": {
-      "implemented_unverified": 11,
+      "implemented_unverified": 4,
+      "implemented_verified": 7,
       "source_undisclosed": 3
     },
     "ACT": {
@@ -39,9 +40,9 @@
       "implemented_verified": 127
     },
     "K1": {
-      "implemented_unverified": 22,
-      "implemented_verified": 5,
-      "missing": 1
+      "implemented_unverified": 20,
+      "implemented_verified": 6,
+      "missing": 2
     },
     "L1": {
       "implemented_unverified": 11,
@@ -58,8 +59,8 @@
       "implemented_verified": 25
     },
     "M2": {
-      "implemented_unverified": 4,
-      "implemented_verified": 23,
+      "implemented_unverified": 3,
+      "implemented_verified": 24,
       "outside_scope": 2
     },
     "OP": {
@@ -73,8 +74,8 @@
       "source_undisclosed": 1
     },
     "P2": {
-      "implemented_unverified": 1,
-      "implemented_verified": 21
+      "implemented_verified": 21,
+      "missing": 1
     },
     "P25": {
       "outside_scope": 3,

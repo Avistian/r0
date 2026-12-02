@@ -1,9 +1,9 @@
 id,option,source,disposition,notes,status,scope_group
-K1.boundary.04,Feature coarsening,K1 A,INTERFACE_30,,implemented_unverified,S24e11bf6de50
-K1.boundary.05,Rank-based high-cardinality coding,K1 A,INTERFACE_30,,implemented_unverified,S4ebde721ba07
+K1.boundary.04,Feature coarsening,K1 A,INTERFACE_30,,missing,Sef13e2c435c2
+K1.boundary.05,Rank-based high-cardinality coding,K1 A,INTERFACE_30,,missing,Se057810be18d
 K1.boundary.06,Heavy-tail target transform,K1 A,INTERFACE_30,,implemented_verified,S312695b76489
 K1.boundary.07,Missingness,K1 A,INTERFACE_30,,implemented_verified,Sdf5917bd56e7
-K1.boundary.08,Posthoc target recomputation policy,K1 A,INTERFACE_30,,missing,Sbc853746cf72
+K1.boundary.08,Posthoc target recomputation policy,K1 A,INTERFACE_30,,implemented_verified,S4a62cb980a8a
 K1.boundary.09,Learnability rejection,K1 A,INTERFACE_30,,implemented_unverified,Seaf57a112181
 G1.structure.01,Dual regression/classification target table,G1 3.2,REQUIRED_28,Document named independent r0 mapping; exact peer algorithm undisclosed.,implemented_unverified,S25ea8ce8386c
 G1.structure.02,SCM nonlinear mapping,G1 3.2,REQUIRED_28,,implemented_unverified,S25ea8ce8386c

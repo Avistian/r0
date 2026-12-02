@@ -193,5 +193,49 @@
     "source_fidelity": "Explicit authored r0 observation; no complete source-paper equivalence",
     "remaining_kind": "source_assembly_and_qualification",
     "independent_final_acceptance": "PENDING"
+  },
+  "S61ddf75cf661": {
+    "public_interfaces": [
+      "NativeVectorRecipe"
+    ],
+    "verified_scope": "The three named A1 component configs deliver regression/binary/multiclass without any posthoc target observation transform; six-task replay/archive/online witness retains the frozen native target mechanism.",
+    "remaining": "This verifies absence of a posthoc warp in these explicit configs; it does not enforce all caller-built A1-like compositions or establish the paper final signal filter.",
+    "documentation": [
+      "https://github.com/Avistian/r0/blob/261aa4d/docs/issue-30-a1-native-assembly.md"
+    ],
+    "evidence": [],
+    "next_owner": "issue30",
+    "implementation_reference": "proposed PR235:261aa4d",
+    "source_fidelity": "qualified finite component/adaptation; no complete source-paper equivalence",
+    "remaining_kind": "source_assembly_and_qualification",
+    "independent_final_acceptance": "PENDING"
+  },
+  "Sef13e2c435c2": {
+    "public_interfaces": [],
+    "verified_scope": "Generic quantile and fixed-step numerical primitives exist; the named stage2+ source-gated coarsening policy is not yet in this published snapshot.",
+    "remaining": "Issue29 is binding the disclosed 10% table gate, random feature subset and 2–8-level equal-frequency or rounding choice. Source subset law, rounding steps and fit/tie conventions require explicit adaptation.",
+    "documentation": [
+      "https://github.com/Avistian/r0/blob/4a5083c/docs/issue-28-30-paper-coverage.md"
+    ],
+    "evidence": [],
+    "next_owner": "issue29",
+    "implementation_reference": "baseline components main:4a5083c; named binding in progress, not published",
+    "source_fidelity": "qualified finite component/adaptation; no complete source-paper equivalence",
+    "remaining_kind": "missing_source_binding",
+    "independent_final_acceptance": "PENDING"
+  },
+  "Se057810be18d": {
+    "public_interfaces": [],
+    "verified_scope": "Generic rank/ordinal primitives exist; the named source-gated power-law high-cardinality policy is not yet in this published snapshot.",
+    "remaining": "Issue29 is binding the 5% table gate,1–3 selected columns,>=201 rows and >200 declared categories. Power-law parameters/ties/fitting conventions must remain explicit; absent categories are preserved.",
+    "documentation": [
+      "https://github.com/Avistian/r0/blob/4a5083c/docs/issue-28-30-paper-coverage.md"
+    ],
+    "evidence": [],
+    "next_owner": "issue29",
+    "implementation_reference": "baseline components main:4a5083c; named binding in progress, not published",
+    "source_fidelity": "qualified finite component/adaptation; no complete source-paper equivalence",
+    "remaining_kind": "missing_source_binding",
+    "independent_final_acceptance": "PENDING"
   }
 }

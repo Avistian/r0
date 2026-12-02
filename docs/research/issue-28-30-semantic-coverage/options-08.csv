@@ -8,7 +8,7 @@ TA.boundary.01,Label-frequency reweighting,TA A.2/A.4,INTERFACE_30,,implemented_
 TA.boundary.02,Covariate-distance reweighting,TA A.2/A.4,INTERFACE_30,,implemented_verified,S45dab440d5d8
 TA.boundary.03,Within-class conditional reweighting,TA A.2/A.4,INTERFACE_30,,implemented_verified,S45dab440d5d8
 TA.boundary.04,KL0.1 shift-strength calibration,TA A.2/A.4,INTERFACE_30,,implemented_verified,S45dab440d5d8
-TA.boundary.05,Environment support/query assembly,TA A.2/A.4,INTERFACE_30,,implemented_verified,S0226c0c7e54f
+TA.boundary.05,Environment support/query assembly,TA A.2/A.4,INTERFACE_30,,implemented_verified,Sbc5e00a1e344
 ACT.tanh,tanh,P1 C.1; I1 B.1; L1 4.1,REQUIRED_28,Scalar/vector semantics and mathematical domain must be explicit; fixed calibration if needed.,implemented_verified,Saf2e3430f85a
 ACT.leaky_relu,leaky_relu,P1 C.1; I1 B.1,REQUIRED_28,Scalar/vector semantics and mathematical domain must be explicit; fixed calibration if needed.,implemented_verified,Saf2e3430f85a
 ACT.elu,elu,P1 C.1; I1 B.1,REQUIRED_28,Scalar/vector semantics and mathematical domain must be explicit; fixed calibration if needed.,implemented_verified,Saf2e3430f85a

@@ -29,7 +29,7 @@ P2.readout.01,Random feature-node readout,P2 Synthetic data based on causal mode
 P2.readout.02,Continuous target-node readout,P2 Synthetic data based on causal models,REQUIRED_28,,implemented_verified,S891899afb692
 P2.readout.03,Categorical target-node readout,P2 Synthetic data based on causal models,REQUIRED_28,,implemented_verified,S891899afb692
 P2.boundary.01,Kumaraswamy observation warp,P2 Methods Post-processing,INTERFACE_30,,implemented_verified,Sa870d6f90930
-P2.boundary.02,Random-cardinality quantization,P2 Methods Post-processing,INTERFACE_30,,implemented_unverified,S9185c9c2f5a8
+P2.boundary.02,Random-cardinality quantization,P2 Methods Post-processing,INTERFACE_30,,missing,S87ce119babe8
 P2.boundary.03,MCAR masking,P2 Methods Post-processing,INTERFACE_30,,implemented_verified,S3ebb25c5a989
 I1.function.01,Paper Fourier-GP activation,I1 B.1/B.2,REQUIRED_28,"256 sine terms; frequency U[0,256], phase U[0,2pi], Gaussian coefficients, normalized frequency weights a**(-exp(u)), u~U[.7,3].",implemented_verified,S838b712b7708
 I1.function.02,Batch standardization before activation,I1 B.1/B.2,REQUIRED_28,,implemented_verified,S8c5d535f4178

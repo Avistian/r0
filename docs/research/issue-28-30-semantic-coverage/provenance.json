@@ -1,5 +1,5 @@
 {
-  "note": "Pinned source ledgers and explicitly named later PR overlays. Hashes identify author snapshots; they are not independent semantic verification. Unpublished sibling draft states are retained as unverified/missing unless a named published overlay establishes a narrower component.",
+  "note": "Pinned published author ledgers and explicitly named later PR overlays. Hashes identify snapshots; they are not independent semantic verification. Earlier L1/L2 draft provenance is superseded by published PR231; later PR223 overrides its historical edge-noise WIP.",
   "inputs": [
     {
       "path": "summary.json",
@@ -127,9 +127,19 @@
       "sha256": "599c5b78dfdbd75b178f40064b412859242ff7a17e6c3f1970cca0f88727f23a"
     },
     {
-      "path": "issue29-l1-l2-audit-draft.json",
-      "commit": "unpublished author draft; exact retained hash",
-      "sha256": "17bf8c9644b648fc565df4548f39a2bfa08d691e46e122485bf0d70906d1b467"
+      "path": "docs/research/issue-29-limix-acceptance/l1.json",
+      "commit": "4e10539",
+      "sha256": "7f855a8e00d989a6342d8b4364dbea3e683aeee2d725060fa63890c05564682d"
+    },
+    {
+      "path": "docs/research/issue-29-limix-acceptance/l2-01.json",
+      "commit": "4e10539",
+      "sha256": "485003d9524c41ff68566e24887325e0443bd49f9a4c894ff89d640cac9b22ef"
+    },
+    {
+      "path": "docs/research/issue-29-limix-acceptance/l2-02.json",
+      "commit": "4e10539",
+      "sha256": "f64bd0a033c734537e44dd607b9b13b2aabc228dd0f32e7e4250f798942d3d3e"
     }
   ]
 }
