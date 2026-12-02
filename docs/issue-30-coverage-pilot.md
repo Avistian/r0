@@ -51,6 +51,7 @@ Reproduce from the retained plan with the public runner, then invoke the report:
 ```python
 from pathlib import Path
 from r0.modules import generation as g
+
 plan = g.coverage_plan_from_json(Path("docs/examples/coverage-pilot/plan.json").read_text())
 g.run_coverage_shard(plan, 0, Path("/tmp/r0-coverage-pilot"))
 ```
