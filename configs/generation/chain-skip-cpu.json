@@ -1,0 +1,11 @@
+{
+  "construction": {
+    "controls_json": "{\"source\": {\"calibration_rows\": 4, \"function_prior\": {\"discretization_centers\": null, \"frequencies\": 256, \"functions\": \"lin\", \"matrix\": {\"families\": [\"gaussian\"], \"scalarization\": \"scalarized-weight-batches-v1\", \"simple_families\": [\"gaussian\", \"importance\", \"factorized\", \"kernel\"], \"vector_family\": \"polynomial\", \"version\": \"joint-matrix-prior-v1\"}, \"max_discretization_cardinality\": 256, \"version\": \"joint-function-prior-v1\"}, \"noise_scale\": 0.0, \"root_families\": [\"gaussian\"], \"task\": {\"active_features\": 2, \"class_offsets\": [], \"classes\": 0, \"context_rows\": 8, \"features\": 2, \"noise_ratio\": 0.0, \"rows\": 16, \"separation\": 1.0, \"signal_features\": 2, \"split\": 0, \"task_type\": \"regression\", \"version\": \"linear-v1\"}, \"topology\": \"chain-skip-geometry\", \"topology_prior\": {\"nodes\": 5, \"skip_probability\": 0.4, \"version\": \"chain-skip-graph-r0-v1\"}, \"width_prior\": {\"high\": 2, \"low\": 1, \"version\": \"joint-width-prior-v1\"}}, \"topology\": \"per-task\", \"version\": \"per-task-construction-v1\"}",
+    "seed": 31
+  },
+  "seed": 19,
+  "count": 2,
+  "group_size": 1,
+  "max_seconds": 180,
+  "max_bytes": 32000000
+}

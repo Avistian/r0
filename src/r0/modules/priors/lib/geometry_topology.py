@@ -6,6 +6,7 @@ import numpy as np
 
 from r0.modules.priors.lib.cauchy_graph import CauchyGraph, CauchyGraphPrior, sample_cauchy_graph
 from r0.modules.priors.lib.causal_limits import CausalLimits
+from r0.modules.priors.lib.chain_skip_graph import ChainSkipGraphPrior
 from r0.modules.priors.lib.fixed_parent_topology import (
     FixedParentTopology,
     RetainedParentTopology,
@@ -17,7 +18,11 @@ from r0.modules.priors.lib.structural_graph import StructuralGraph, sample_struc
 from r0.modules.priors.lib.structural_graph_prior import AttachmentGraphPrior, MotifGraphPrior
 
 type GeometryTopologyPrior = (
-    CauchyGraphPrior | AttachmentGraphPrior | MotifGraphPrior | FixedParentTopology
+    CauchyGraphPrior
+    | AttachmentGraphPrior
+    | MotifGraphPrior
+    | FixedParentTopology
+    | ChainSkipGraphPrior
 )
 type GeometryTopology = CauchyGraph | StructuralGraph | RetainedParentTopology
 
@@ -30,6 +35,8 @@ def decode_geometry_topology(data: Any) -> GeometryTopologyPrior:
         raw = functional_record(data, FixedParentTopology)
         raw["parents"] = tuple(functional_array(row) for row in functional_array(raw["parents"]))
         return FixedParentTopology(**raw)
+    if version == "chain-skip-graph-r0-v1":
+        return ChainSkipGraphPrior(**functional_record(data, ChainSkipGraphPrior))
     if version == "cauchy-graph-prior-v1":
         return CauchyGraphPrior(**functional_record(data, CauchyGraphPrior))
     if version == "degree-attachment-dag-v1":
@@ -81,6 +88,9 @@ def geometry_topology_raw_reservation(prior: GeometryTopologyPrior) -> tuple[int
     """
     if isinstance(prior, FixedParentTopology):
         return 0, 0, 256 * (prior.nodes + sum(map(len, prior.parents)) + 1)
+    if isinstance(prior, ChainSkipGraphPrior):
+        calls = (prior.nodes - 1) * (prior.nodes - 2) // 2
+        return calls, calls, 256 * calls
     if isinstance(prior, CauchyGraphPrior):
         n = prior.nodes
         return 4, n * n + 2 * n + 1, 0

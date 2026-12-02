@@ -172,9 +172,12 @@ def construct_graph(
     rngs = dict(
         named_rng=streams[0], raw_rng=streams[1], calibration_rng=streams[2], fit_rng=streams[3]
     )
-    if topology in ("geometry", "attachment-geometry", "motif-geometry"):
+    if topology in ("geometry", "attachment-geometry", "motif-geometry", "chain-skip-geometry"):
         geometry_prior: (
-            priors.CauchyGraphPrior | priors.AttachmentGraphPrior | priors.MotifGraphPrior
+            priors.CauchyGraphPrior
+            | priors.AttachmentGraphPrior
+            | priors.MotifGraphPrior
+            | priors.ChainSkipGraphPrior
         )
         if topology == "geometry":
             geometry_prior = priors.CauchyGraphPrior(
@@ -182,6 +185,8 @@ def construct_graph(
             )
         elif topology == "attachment-geometry":
             geometry_prior = priors.AttachmentGraphPrior(**fields.pop("topology_prior"))
+        elif topology == "chain-skip-geometry":
+            geometry_prior = priors.ChainSkipGraphPrior(**fields.pop("topology_prior"))
         else:
             geometry_prior = priors.MotifGraphPrior(**fields.pop("topology_prior"))
         widths = priors.JointWidthPrior(**fields.pop("width_prior"))
