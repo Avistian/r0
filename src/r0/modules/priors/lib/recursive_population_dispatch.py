@@ -24,6 +24,10 @@ from r0.modules.priors.lib.i2_geometry import SampledI2Geometry
 from r0.modules.priors.lib.i2_geometry_output import generate_i2_geometry
 from r0.modules.priors.lib.i2_typed_batch_geometry import SampledI2TypedBatch
 from r0.modules.priors.lib.i2_typed_batch_output import generate_i2_typed_batch
+from r0.modules.priors.lib.paper_class_boundaries import (
+    PaperClassBoundaryRecipe,
+    generate_paper_boundaries,
+)
 from r0.modules.priors.lib.population_recipe_decoding import (
     population_recipe_from_dict as population_recipe_from_dict,
 )
@@ -73,6 +77,7 @@ type PopulationRecipe = (
     | TabICLScalarMLP
     | TabICLPopulationNetwork
     | ClassFrequencyRecipe
+    | PaperClassBoundaryRecipe
     | WarmupBatchRecipe
     | TypedBatchGraphRecipe
     | BatchGraphRecipe
@@ -106,6 +111,7 @@ POPULATION_RECIPE_TYPES = (
     TabICLScalarMLP,
     TabICLPopulationNetwork,
     ClassFrequencyRecipe,
+    PaperClassBoundaryRecipe,
     WarmupBatchRecipe,
     TypedBatchGraphRecipe,
     BatchGraphRecipe,
@@ -158,6 +164,8 @@ def generate_population_recipe(
         return generate_tabicl_scalar_mlp(recipe, seed=seed, task_id=task_id, device=device)
     if isinstance(recipe, TabICLPopulationNetwork):
         return generate_tabicl_population_network(recipe, seed=seed, task_id=task_id, device=device)
+    if isinstance(recipe, PaperClassBoundaryRecipe):
+        return generate_paper_boundaries(recipe, seed=seed, task_id=task_id, device=device)
     if isinstance(recipe, ClassFrequencyRecipe):
         return generate_class_frequency_task(recipe, seed=seed, task_id=task_id, device=device)
     if isinstance(recipe, WarmupBatchRecipe):

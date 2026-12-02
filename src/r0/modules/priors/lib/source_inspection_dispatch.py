@@ -17,6 +17,13 @@ def source_inspection(
     component: int | None,
     limits: CausalLimits | None,
 ) -> dict[str, Any] | None:
+    if raw.get("version") == "p1-sampled-class-boundaries-r0-v1":
+        from r0.modules.priors.lib.paper_boundary_inspection import paper_boundary_steps
+
+        if component is not None:
+            raise ValueError("paper boundary adapter has no composite children")
+        return paper_boundary_steps(task, indices, add, limits=limits)
+
     if raw.get("version") == "pfn-gp-gamma-hyperprior-v1":
         from r0.modules.priors.lib.pfn_gp_inspection import pfn_gp_steps
 

@@ -14,6 +14,7 @@ from r0.modules.priors.lib.latent_confounding import LatentConfoundingPlan
 from r0.modules.priors.lib.measurement_pipeline import MeasurementStage
 from r0.modules.priors.lib.missingness import MissingnessPlan
 from r0.modules.priors.lib.observation_encoding import ColumnEncoding
+from r0.modules.priors.lib.paper_categorization import PaperCategorizationPlan
 from r0.modules.priors.lib.quantile_observation import QuantileColumnSpec
 from r0.modules.priors.lib.query_shift import QueryShiftSpec
 from r0.modules.priors.lib.sampled_bins import SampledBinsPlan
@@ -64,6 +65,11 @@ class KumoHighCardinalityObservationStage(_Stage):
 @dataclass(frozen=True, slots=True)
 class FeatureRotationObservationStage(_Stage):
     plan: FeatureRotationPlan
+
+
+@dataclass(frozen=True, slots=True)
+class PaperCategorizationObservationStage(_Stage):
+    plan: PaperCategorizationPlan
 
 
 @dataclass(frozen=True, slots=True)
@@ -136,6 +142,7 @@ type ObservationStage = (
     | KumoCoarseningObservationStage
     | SampledBinsObservationStage
     | FeatureRotationObservationStage
+    | PaperCategorizationObservationStage
     | MomentObservationStage
     | QuantileObservationStage
     | MeasurementObservationStage
@@ -160,6 +167,11 @@ _STAGES: dict[type[_Stage], tuple[str, str, tuple[type[Any], ...]]] = {
         (KumoHighCardinalityPlan,),
     ),
     FeatureRotationObservationStage: ("feature-rotation", "plan", (FeatureRotationPlan,)),
+    PaperCategorizationObservationStage: (
+        "paper-categorization",
+        "plan",
+        (PaperCategorizationPlan,),
+    ),
     MomentObservationStage: ("moments", "specs", (SupportMomentSpec,)),
     QuantileObservationStage: ("quantiles", "specs", (QuantileColumnSpec,)),
     MeasurementObservationStage: ("measurements", "specs", (MeasurementStage,)),

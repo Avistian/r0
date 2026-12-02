@@ -67,6 +67,10 @@ def population_recipe_from_dict(fields: dict[str, Any], *, limits: CausalLimits)
         )
 
         return tabicl_population_network_from_dict(fields, limits=limits)
+    if version == "p1-sampled-class-boundaries-r0-v1":
+        from r0.modules.priors.lib.paper_class_boundaries import paper_boundaries_from_dict
+
+        return paper_boundaries_from_dict(fields, limits)
     if version == "class-frequency-task-r0-v1":
         from r0.modules.priors.lib.class_frequency_task import class_frequency_recipe_from_dict
 
