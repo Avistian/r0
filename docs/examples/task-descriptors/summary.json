@@ -1,0 +1,46 @@
+{
+  "requested_candidates": 3,
+  "retained_candidates": 3,
+  "selected": [
+    2,
+    1
+  ],
+  "pareto_ranks": [
+    2,
+    1,
+    0
+  ],
+  "weighted_scores": [
+    0.33333333333333326,
+    1.1181639352004844,
+    1.80160748447085
+  ],
+  "oracle": true,
+  "archives": [
+    {
+      "candidate": 2,
+      "archive_replay": true,
+      "online": true,
+      "resume": true
+    },
+    {
+      "candidate": 1,
+      "archive_replay": true,
+      "online": true,
+      "resume": true
+    }
+  ],
+  "source_equivalence": "UNKNOWN_OBJECTIVES_R0_ADAPTATION",
+  "source": "https://arxiv.org/html/2609.17488v1#S4.SS4",
+  "driver_sha256": "05ac2f99676ee105b107b0aac876c834ce54de60976cb756167682db045ceaad",
+  "source_baseline": "2411e24e0f2ac7d07437ec4d296c505838cc77ae",
+  "implementation_sha256": {
+    "task_descriptor_selection.py": "287db8765503b4db1da9eca84cdcad44b0569f3209be1d0a4d09b4eb07d92238",
+    "task_descriptor_measurement.py": "71dedd82e706a46f212296d7e9d5c066829b8fc8a11d41245d4e4ccb21330ae0"
+  },
+  "environment": {
+    "python": "3.12.3",
+    "numpy": "2.5.5",
+    "torch": "2.15.0+cpu"
+  }
+}
