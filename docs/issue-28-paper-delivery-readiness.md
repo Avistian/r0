@@ -150,3 +150,37 @@ The accepted [#28 specification](specs/0028-causal-network-generators.md) remain
 the authority. This audit introduces no scope exclusion. UI/explorer work is #126;
 core generation, source fidelity/adaptations, numerical inspection and required
 backend intervention semantics remain generator obligations.
+
+## Supplied research guide: additional leads, not verified source coverage
+
+The user subsequently supplied `r0-research-implementation (2).html`
+(SHA256 `99dd8bd3445bfc667dc98a99cce771fd42a84bb651ff92938a33347245953bd3`).
+Sections 2.10, 3.3 and 3.12 were compared with the corpus and the #23 audit.
+Its paper summaries, claimed measurements and recommendations are secondary
+reference material. This addendum has not independently checked the primary
+sources linked below, reproduced their results or adopted the guide's commands,
+older workflow instructions or proposed production settings.
+
+| Guide item | Current disposition and next action |
+| --- | --- |
+| Phase 2 APT and newest-paper RAD-TFM | Already tracked as `CORPUS.boundary.01/.02`, with #30/#36 adaptive-selection ownership. The guide adds no verified structural algorithm here. Investigate the exact adversary separately; real-domain alignment is not authorization for real-data training. |
+| Newest-paper Two Is Enough | Already `CORPUS.boundary.03`, learner/architecture-dependent. It does not justify removing multiclass generator coverage. |
+| Phase 2 [TFM-Playground](https://arxiv.org/abs/2606.29241) and [structural coverage](https://arxiv.org/abs/2609.06912) | Already `CORPUS.boundary.06/.05` and #23 C23. Apply the fixed-protocol and descriptor ideas to qualification after checking their primary definitions; reported descriptor/task counts are not r0 evidence. |
+| Phase 2 [single-table task diversity](https://arxiv.org/abs/2511.09665) and [generalization/redundancy](https://arxiv.org/abs/2608.17957) | These titles are not named in the current #28 finite records. Treat as qualification leads: check whether multiple feature-target tasks per latent table and redundant-column diagnostics expose requirements beyond existing readout/diversity accounting. No additional algorithm or benchmark finding is accepted from the summary alone. |
+| Newest-paper [Seldon model card](https://huggingface.co/Neuralk-AI/seldon) | Not found in the current #23/#28 source register. Primary-source extraction is pending: identify actual disclosed generator variations and immutable model-card/source revision, then map duplicates or add concrete new in-scope options. A model card's claimed performance is not generator proof. |
+| Newest-paper [TabOmics](https://arxiv.org/abs/2611.15329) | Not found in the current #23/#28 source register. Check the paper's synthetic-prior construction and wide-feature sampling for concrete additional options; distinguish domain/architecture settings from new generators. Do not infer implemented wide-table source fidelity from generic dimensional limits. |
+| Relational curriculum, RDB-PFN and PluRel references elsewhere in the guide | Relational schemas/connectivity/joins need the separately scoped relational work; the current flat-table witnesses do not demonstrate them. The existing corpus boundary points to #39–42. Their inclusion in the guide does not make the 18-source single-table map a complete project research map. |
+
+The guide also highlights assembled shape, root, mechanism, readout,
+postprocessing and filtering laws; that strengthens the assembly queue above,
+not an assertion that the primitives are absent. Its short pseudocode rejects
+valid easy/degenerate tasks by default. The accepted #28 contract instead
+preserves valid weak/saturated/disconnected draws with diagnostics, and makes
+selection an explicit #30 policy. Its redirection/preferential-attachment
+shorthand must not erase the named distinction in the P2 audit. Older fixed
+size/class limits and suggested probe counts remain reference settings or
+experiment proposals, not new r0 caps or executed measurements.
+
+Until these new leads receive primary-source extraction, the map remains coverage
+of the recorded 18-source corpus with explicit additions pending. It is not a
+claim that every generator mentioned in the supplied guide has been covered.
