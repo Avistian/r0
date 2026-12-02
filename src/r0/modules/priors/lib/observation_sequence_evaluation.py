@@ -9,6 +9,7 @@ import torch
 
 from r0.modules.priors.lib.generator_snapshot import snapshot_generator
 from r0.modules.priors.lib.imputation import impute_observation
+from r0.modules.priors.lib.kumo_relabel_evaluation import recompute_kumo_targets
 from r0.modules.priors.lib.latent_confounding import apply_latent_confounding
 from r0.modules.priors.lib.measurement_pipeline import draw_measurements
 from r0.modules.priors.lib.missingness import draw_missingness
@@ -19,6 +20,7 @@ from r0.modules.priors.lib.observation_sequence import (
     EncodingObservationStage,
     FeatureRotationObservationStage,
     ImputationObservationStage,
+    KumoRelabelObservationStage,
     MaskObservationStage,
     MeasurementObservationStage,
     MomentObservationStage,
@@ -150,6 +152,7 @@ def evaluate_observation_sequence(
     )
     receipts: list[dict[str, Any]] = []
     private_mask_input: torch.Tensor | None = None
+    recomputed_target = False
     for index, stage in enumerate(sequence.stages):
         rng = observation_stage_rng(seed, source_seed, task_id, index)
         initial = snapshot_generator(rng)
@@ -208,7 +211,18 @@ def evaluate_observation_sequence(
                 raise ValueError(
                     "feature stages after masking require complete immediate imputation"
                 )
-            if isinstance(stage, MomentObservationStage):
+            if isinstance(stage, KumoRelabelObservationStage):
+                state.targets, state.probabilities, fit = recompute_kumo_targets(
+                    stage.plan,
+                    state.inputs,
+                    state.targets,
+                    state.probabilities,
+                    classes=len(source.classes),
+                    rng=rng,
+                    limits=limits,
+                )
+                recomputed_target = recomputed_target or fit["active"]
+            elif isinstance(stage, MomentObservationStage):
                 state.inputs, fit = apply_support_moments(
                     stage.specs, state.inputs, source.context_indices, state.schema, limits=limits
                 )
@@ -297,7 +311,9 @@ def evaluate_observation_sequence(
                     state.inputs.numpy(),
                     rng=rng,
                     limits=limits,
-                    target=source.targets.to(torch.float64).numpy()
+                    target=(state.targets if recomputed_target else source.targets)
+                    .to(torch.float64)
+                    .numpy()
                     if stage.plan.mode == "mnar-target"
                     else None,
                     latent=None if latent is None else latent.numpy(),
@@ -310,10 +326,14 @@ def evaluate_observation_sequence(
                     "binding": sampled.binding,
                     "initial": asdict(sampled.initial),
                     "final": asdict(sampled.final),
-                    "driver": "original-target"
+                    "driver": (
+                        "current-recomputed-target" if recomputed_target else "original-target"
+                    )
                     if stage.plan.mode == "mnar-target"
                     else latent_provenance,
                 }
+                if recomputed_target and stage.plan.mode == "mnar-target":
+                    fit["target_driver_values"] = [float(v) for v in state.targets]
         receipts.append(
             {
                 "index": index,
