@@ -240,6 +240,21 @@ from r0.modules.generation.lib.tree_ensemble_coupling import (
     TreeEnsembleCoupling as TreeEnsembleCoupling,
 )
 from r0.modules.generation.lib.tree_ensemble_prior import TreeEnsemblePrior as TreeEnsemblePrior
+from r0.modules.generation.lib.variable_subsets import (
+    VariableSubsetCandidate as VariableSubsetCandidate,
+)
+from r0.modules.generation.lib.variable_subsets import (
+    VariableSubsetPlan as VariableSubsetPlan,
+)
+from r0.modules.generation.lib.variable_subsets import (
+    VariableSubsetSelection as VariableSubsetSelection,
+)
+from r0.modules.generation.lib.variable_subsets import (
+    select_variable_subsets as select_variable_subsets,
+)
+from r0.modules.generation.lib.variable_subsets import (
+    verify_variable_subset_selection as verify_variable_subset_selection,
+)
 from r0.modules.priors.lib.observation_hyperprior import (
     ObservationHyperprior as ObservationHyperprior,
 )
