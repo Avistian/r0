@@ -6,6 +6,11 @@ from typing import overload
 import numpy as np
 from numpy.typing import NDArray
 
+from r0.modules.priors.lib.community_selector import (
+    CommunitySelection,
+    CommunitySelectionPlan,
+    select_community_columns,
+)
 from r0.modules.priors.lib.entropy_selector import (
     EntropySelection,
     EntropySelectionPlan,
@@ -77,6 +82,12 @@ def _farthest(points: NDArray[np.float64], count: int, first: int) -> tuple[int,
 
 @overload
 def select_diverse_columns(
+    values: Matrix, count: int, plan: CommunitySelectionPlan, *, seed: int, kinds: tuple[str, ...]
+) -> CommunitySelection: ...
+
+
+@overload
+def select_diverse_columns(
     values: Matrix, count: int, plan: DiversitySelectionPlan, *, seed: int, kinds: tuple[str, ...]
 ) -> DiversitySelection: ...
 
@@ -90,11 +101,13 @@ def select_diverse_columns(
 def select_diverse_columns(
     values: Matrix,
     count: int,
-    plan: DiversitySelectionPlan | EntropySelectionPlan,
+    plan: DiversitySelectionPlan | EntropySelectionPlan | CommunitySelectionPlan,
     *,
     seed: int,
     kinds: tuple[str, ...],
-) -> DiversitySelection | EntropySelection:
+) -> DiversitySelection | EntropySelection | CommunitySelection:
+    if type(plan) is CommunitySelectionPlan:
+        return select_community_columns(values, count, plan, seed=seed, kinds=kinds)
     if type(plan) is EntropySelectionPlan:
         return select_entropy_columns(values, count, plan, seed=seed, kinds=kinds)
     rows, columns = matrix_shape(values)
