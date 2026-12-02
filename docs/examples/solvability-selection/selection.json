@@ -1,0 +1,144 @@
+{
+  "plan": {
+    "protocol": {
+      "train_sizes": [
+        16,
+        32
+      ],
+      "validation_rows": 16,
+      "repeats": 2,
+      "max_rows": 128,
+      "max_features": 32,
+      "max_encoded_features": 128,
+      "forest_trees": 8,
+      "forest_depth": 4,
+      "ridge": 1.0,
+      "seed": 0,
+      "version": "context-learning-curve-v1"
+    },
+    "model": "forest",
+    "train_size": 32,
+    "cutoffs": [
+      0.1,
+      0.5
+    ],
+    "logit_means": [
+      -0.2,
+      0.0,
+      0.2
+    ],
+    "logit_scales": [
+      0.2,
+      0.3,
+      0.4
+    ],
+    "draws": 12,
+    "version": "solvability-gaussian-logits-r0-v1"
+  },
+  "seed": 19,
+  "logits": [
+    -0.1901500755611458,
+    0.14621437074197627,
+    0.3480461127780926
+  ],
+  "probabilities": [
+    0.24314552104408468,
+    0.34036703921290284,
+    0.41648743974301244
+  ],
+  "draws": [
+    {
+      "draw": 0,
+      "category": "moderate",
+      "status": "selected",
+      "candidate_index": 1,
+      "candidate_id": "candidate-1"
+    },
+    {
+      "draw": 1,
+      "category": "high",
+      "status": "selected",
+      "candidate_index": 4,
+      "candidate_id": "candidate-4"
+    },
+    {
+      "draw": 2,
+      "category": "moderate",
+      "status": "unfilled-category",
+      "candidate_index": null,
+      "candidate_id": null
+    },
+    {
+      "draw": 3,
+      "category": "high",
+      "status": "selected",
+      "candidate_index": 0,
+      "candidate_id": "candidate-0"
+    },
+    {
+      "draw": 4,
+      "category": "low",
+      "status": "selected",
+      "candidate_index": 5,
+      "candidate_id": "candidate-5"
+    },
+    {
+      "draw": 5,
+      "category": "moderate",
+      "status": "unfilled-category",
+      "candidate_index": null,
+      "candidate_id": null
+    },
+    {
+      "draw": 6,
+      "category": "high",
+      "status": "unfilled-category",
+      "candidate_index": null,
+      "candidate_id": null
+    },
+    {
+      "draw": 7,
+      "category": "high",
+      "status": "unfilled-category",
+      "candidate_index": null,
+      "candidate_id": null
+    },
+    {
+      "draw": 8,
+      "category": "moderate",
+      "status": "unfilled-category",
+      "candidate_index": null,
+      "candidate_id": null
+    },
+    {
+      "draw": 9,
+      "category": "high",
+      "status": "unfilled-category",
+      "candidate_index": null,
+      "candidate_id": null
+    },
+    {
+      "draw": 10,
+      "category": "moderate",
+      "status": "unfilled-category",
+      "candidate_index": null,
+      "candidate_id": null
+    },
+    {
+      "draw": 11,
+      "category": "low",
+      "status": "selected",
+      "candidate_index": 2,
+      "candidate_id": "candidate-2"
+    }
+  ],
+  "selected_indices": [
+    1,
+    4,
+    0,
+    5,
+    2
+  ],
+  "status": "partial",
+  "version": "solvability-selection-receipt-r0-v1"
+}

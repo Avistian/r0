@@ -214,6 +214,18 @@ from r0.modules.generation.lib.simulator_observation import (
 from r0.modules.generation.lib.simulator_observation import (
     bind_simulator_observation as bind_simulator_observation,
 )
+from r0.modules.generation.lib.solvability_records import (
+    SolvabilitySelection as SolvabilitySelection,
+)
+from r0.modules.generation.lib.solvability_records import (
+    SolvabilitySelectionPlan as SolvabilitySelectionPlan,
+)
+from r0.modules.generation.lib.solvability_selection import (
+    select_solvability_reports as select_solvability_reports,
+)
+from r0.modules.generation.lib.solvability_selection import (
+    solvability_selection_from_dict as solvability_selection_from_dict,
+)
 from r0.modules.generation.lib.synthetic_probes import (
     SyntheticProbeProtocol as SyntheticProbeProtocol,
 )
