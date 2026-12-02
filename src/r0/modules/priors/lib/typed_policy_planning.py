@@ -153,7 +153,10 @@ def _plan(request: dict[str, Any], limits: CausalLimits) -> dict[str, int]:
         realization = fit["realization"]
         plan = realization["plan"]
         fit_rows = max(fit_rows, plan["rows"])
-        if plan["version"] == "independent-xgboost-hist-fit-plan-v1":
+        if plan["version"] in (
+            "independent-xgboost-hist-fit-plan-v1",
+            "independent-xgboost-hist-large-rows-v1",
+        ):
             fit_work += XGBoostFitPlan(**plan).admit(
                 effective, RawDrawLimits(**realization["raw_limits"])
             ) + 12 * len(realization["model_json"])

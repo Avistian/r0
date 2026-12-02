@@ -26,7 +26,11 @@ def tabicl_shape_from_dict(
     admit_function_metadata(data, limits)
     try:
         values = gp_fields(data, TabICLShapeRecord)
-        options = gp_fields(values["options"], TabICLShapeOptions)
+        options = gp_fields(
+            values["options"],
+            TabICLShapeOptions,
+            versions=("tabicl-9530bd6-shape-options-v1", "tabicl-9530bd6-shape-large-rows-v1"),
+        )
         options["raw_limits"] = RawDrawLimits(**gp_fields(options["raw_limits"], RawDrawLimits))
         values["options"] = TabICLShapeOptions(**options)
         address = gp_fields(values["address"], TabICLTaskAddress)

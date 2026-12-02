@@ -18,7 +18,7 @@ def base_recipe_from_dict(fields: dict[str, Any]) -> BaseRecipe:
     from r0.modules.priors.lib.generate import recipe_from_dict
 
     version = fields.get("version", "linear-v1")
-    if version == "linear-v1":
+    if version in ("linear-v1", "tabicl-large-row-carrier-v1"):
         if "class_offsets" in fields:
             fields["class_offsets"] = tuple(fields["class_offsets"])
         return LinearRecipe(**fields)
