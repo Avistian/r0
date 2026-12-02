@@ -11,10 +11,11 @@ from r0.modules.priors.lib.network_hyperprior_decoding import hyperprior_request
 from r0.modules.priors.lib.network_hyperprior_records import (
     NetworkDropoutHyperpriorRequest,
     NetworkHyperpriorRequest,
+    NetworkSharedOutputHyperpriorRequest,
 )
 from r0.modules.priors.lib.network_innovation_decoding import decode_innovation_plan
 from r0.modules.priors.lib.network_innovation_plan import NetworkInnovationPlan
-from r0.modules.priors.lib.network_recipe import NetworkRecipe
+from r0.modules.priors.lib.network_recipe import LatentNetworkSource, NetworkRecipe
 from r0.modules.priors.lib.network_sampling_records import (
     NetworkSamplingRequest,
     network_construction_cost,
@@ -54,7 +55,12 @@ def network_replay_work(network: Any, limits: CausalLimits) -> tuple[int, int]:
         raw = field(network, "profile")
         profile = (
             raw
-            if type(raw) in (NetworkHyperpriorRequest, NetworkDropoutHyperpriorRequest)
+            if type(raw)
+            in (
+                NetworkHyperpriorRequest,
+                NetworkDropoutHyperpriorRequest,
+                NetworkSharedOutputHyperpriorRequest,
+            )
             else hyperprior_request_from_dict(raw, limits=limits)
         )
         if any(
@@ -66,7 +72,11 @@ def network_replay_work(network: Any, limits: CausalLimits) -> tuple[int, int]:
         maximum = replace(
             profile.template,
             widths=(profile.max_hidden_width,) * profile.max_hidden_blocks
-            + profile.template.widths,
+            + (
+                (profile.max_hidden_width,)
+                if type(profile) is NetworkSharedOutputHyperpriorRequest
+                else profile.template.widths
+            ),
         )
         n, d = network_construction_cost(maximum)
         metadata, storage = function_record_cost(profile, limits)
@@ -208,7 +218,12 @@ def observation_source_preview(
 
     noisy = field(source, "version") == "standalone-network-innovations-v1"
     base = field(source, "source") if noisy else source
-    data = values(base, NetworkRecipe)
+    kind = (
+        LatentNetworkSource
+        if field(base, "version") == "latent-network-source-v1"
+        else NetworkRecipe
+    )
+    data = values(base, kind)
     declared = (
         data["limits"]
         if type(data["limits"]) is CausalLimits
@@ -230,7 +245,7 @@ def observation_source_preview(
     task = data["task"] if type(data["task"]) is LinearRecipe else recipe_from_dict(data["task"])
     if type(task) is not LinearRecipe:
         raise ValueError("observation source task controls differ")
-    preview = NetworkRecipe(task, function, root, declared)
+    preview = kind(task, function, root, declared)
     if not noisy:
         return (
             preview,

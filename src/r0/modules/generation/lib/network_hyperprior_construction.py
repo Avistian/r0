@@ -9,7 +9,7 @@ from r0.modules import priors
 
 
 def construct_hyperprior_network(
-    fields: dict[str, Any], *, seed: int, limits: priors.CausalLimits
+    fields: dict[str, Any], *, seed: int, limits: priors.CausalLimits, latent: bool = False
 ) -> priors.NetworkRecipe:
     if set(fields) != {"task", "root", "hyperprior"}:
         raise ValueError("profiled network construction requires task, root and hyperprior")
@@ -27,6 +27,8 @@ def construct_hyperprior_network(
     task = priors.recipe_from_dict(fields["task"])
     if type(task) is not priors.LinearRecipe:
         raise ValueError("profiled network requires ordinary task controls")
+    if latent != isinstance(request, priors.NetworkSharedOutputHyperpriorRequest):
+        raise ValueError("shared-output prior requires explicit latent-source construction")
     outputs = task.classes if task.task_type == "multiclass" else 1
     if request.template.input_width != task.features or request.template.widths != (outputs,):
         raise ValueError("profiled network fixed input/output geometry differs from task")
@@ -38,7 +40,7 @@ def construct_hyperprior_network(
     )
     result = priors.recipe_from_dict(
         {
-            "version": "standalone-network-v1",
+            "version": "latent-network-source-v1" if latent else "standalone-network-v1",
             "task": asdict(task),
             "network": asdict(network),
             "root": fields["root"],

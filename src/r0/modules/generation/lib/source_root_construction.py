@@ -21,7 +21,7 @@ def construct_source_root_network(
     if (
         type(source_controls) is not dict
         or source_controls.get("topology")
-        not in ("network", "network-authored", "network-hyperprior")
+        not in ("network", "network-authored", "network-hyperprior", "network-latent-hyperprior")
         or source_controls.get("root") is not None
     ):
         raise ValueError("source-root wrapper requires a standalone architecture with root=null")
@@ -48,13 +48,15 @@ def construct_source_root_network(
             "identity requires zero calibration rows; independent modes require explicit rows"
         )
     root_seed = fields["root_seed"]
+    if root_seed == "construction":
+        root_seed = seed
     if type(root_seed) is str and root_seed.isascii() and root_seed.isdecimal():
         root_seed = int(root_seed)
     if type(root_seed) is not int or not 0 <= root_seed < 2**63:
         raise ValueError("root seed must be an exact integer in [0,2**63)")
     raw_limits = priors.RawDrawLimits(**fields["raw_limits"])
     source = construct_graph(source_controls, seed=seed, limits=limits)
-    if type(source) is not priors.NetworkRecipe:
+    if not isinstance(source, priors.NetworkRecipe):
         raise ValueError("source-root wrapper requires a standalone network recipe")
     model, selection, calibration = (
         np.random.default_rng(s) for s in np.random.SeedSequence(root_seed).spawn(3)

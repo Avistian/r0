@@ -16,7 +16,7 @@ from r0.modules.priors.lib.network_innovation_sampling_records import (
     NetworkInnovationRequest,
     SampledNetworkInnovations,
 )
-from r0.modules.priors.lib.network_recipe import NetworkRecipe
+from r0.modules.priors.lib.network_recipe import LatentNetworkSource, NetworkRecipe
 from r0.modules.priors.lib.network_scalar_priors import (
     NetworkScalarValue,
     realize_scalar,
@@ -28,7 +28,10 @@ from r0.modules.priors.lib.raw_draw_capture import RawDrawLedger, raw_transactio
 def sample_innovation_record(
     source: NetworkRecipe, request: NetworkInnovationRequest, rng: np.random.Generator
 ) -> SampledNetworkInnovations:
-    if type(source) is not NetworkRecipe or type(request) is not NetworkInnovationRequest:
+    if (
+        type(source) not in (NetworkRecipe, LatentNetworkSource)
+        or type(request) is not NetworkInnovationRequest
+    ):
         raise ValueError("statistics sampling requires frozen source and request")
     selected = [
         (i, b.output_width)

@@ -23,12 +23,13 @@ def construct_network_innovations(
         "network",
         "network-authored",
         "network-hyperprior",
+        "network-latent-hyperprior",
         "source-root-network",
         "prototype-root-network",
     ):
         raise ValueError("network innovations wrap an explicit standalone network construction")
     source = construct_graph(source_controls, seed=seed, limits=limits)
-    if type(source) is not priors.NetworkRecipe:
+    if not isinstance(source, priors.NetworkRecipe):
         raise ValueError("network innovation source must be a standalone network")
     if fields["statistics"] is not None:
         request = priors.network_innovation_request_from_dict(fields["statistics"], limits=limits)
