@@ -1,0 +1,257 @@
+{
+  "version": "pfn-initializer-numerical-witness-v1",
+  "generator_source_base": "1fb9c29",
+  "numpy": "2.5.5",
+  "torch": "2.15.0+cpu",
+  "cpu_threads": 1,
+  "seeds": {
+    "raw": 42,
+    "named": 7,
+    "task": 7,
+    "task_id": 11
+  },
+  "weight_scale": 0.4,
+  "arithmetic": "float64",
+  "scope": "original PFN parameter/activation assembly; zero innovations",
+  "request_geometry": [
+    3,
+    8,
+    5,
+    1
+  ],
+  "literal_inputs": [
+    [
+      -2.0,
+      0.0,
+      1.0
+    ],
+    [
+      0.0,
+      0.0,
+      0.0
+    ],
+    [
+      1.0,
+      -1.0,
+      2.0
+    ],
+    [
+      3.0,
+      1.0,
+      -2.0
+    ]
+  ],
+  "cases": [
+    {
+      "engine": "PCG64",
+      "dropout": 0.2,
+      "activation": "tanh",
+      "expected_outputs": [
+        0.8958396875169701,
+        1.0085054449903452,
+        1.1609536826236955,
+        1.1358625900264852
+      ],
+      "max_forward_error": 0.0,
+      "max_task_score_error": 1.1102230246251565e-16,
+      "wrong_unmasked_bias_max_error": 0.014617972951410207,
+      "constant_task_scores": false,
+      "archive_sha256": "8a8ffc3c2cbb3f26e6b221626086464fa9636998bf0a6e1468e02dd875fa2b9c",
+      "nonfinite_input_rejected": true
+    },
+    {
+      "engine": "PCG64",
+      "dropout": 0.2,
+      "activation": "relu",
+      "expected_outputs": [
+        0.9848973393474127,
+        1.0642348662175822,
+        1.062869011263041,
+        1.0642348662175822
+      ],
+      "max_forward_error": 0.0,
+      "max_task_score_error": 0.0,
+      "wrong_unmasked_bias_max_error": 0.0020423510015883384,
+      "constant_task_scores": false,
+      "archive_sha256": "65e932b6ee2ae282441a52209c8277f4ce9b4625afc1a47d4acf590cd154bbcf",
+      "nonfinite_input_rejected": true
+    },
+    {
+      "engine": "PCG64",
+      "dropout": 0.7,
+      "activation": "tanh",
+      "expected_outputs": [
+        2.3062705143954263,
+        2.6158638155377676,
+        3.128630699865311,
+        3.0212970408193174
+      ],
+      "max_forward_error": 0.0,
+      "max_task_score_error": 4.440892098500626e-16,
+      "wrong_unmasked_bias_max_error": 0.4665645550781208,
+      "constant_task_scores": false,
+      "archive_sha256": "0ee825baae719d36ba29a8103e752ece000e9e84e8b780fb682098a2c7fe4388",
+      "nonfinite_input_rejected": true
+    },
+    {
+      "engine": "PCG64",
+      "dropout": 0.7,
+      "activation": "relu",
+      "expected_outputs": [
+        1.9815369440360273,
+        2.606510396158184,
+        2.606510396158184,
+        2.5872860276193927
+      ],
+      "max_forward_error": 0.0,
+      "max_task_score_error": 0.0,
+      "wrong_unmasked_bias_max_error": 0.5886656839757314,
+      "constant_task_scores": false,
+      "archive_sha256": "5798d3fc40b586bd36c206d23f1d1450af00e4e927949d9676704bd9c8964b56",
+      "nonfinite_input_rejected": true
+    },
+    {
+      "engine": "Philox",
+      "dropout": 0.2,
+      "activation": "tanh",
+      "expected_outputs": [
+        -0.2543917394767435,
+        -0.2258743909294494,
+        0.0213176024601483,
+        -0.5131598724369898
+      ],
+      "max_forward_error": 2.7755575615628914e-17,
+      "max_task_score_error": 5.551115123125783e-17,
+      "wrong_unmasked_bias_max_error": 0.08741929761681,
+      "constant_task_scores": false,
+      "archive_sha256": "afa0c88f49b319adcf624311758ead799b531bd5219960bffeb1a6e03b25b7e2",
+      "nonfinite_input_rejected": true
+    },
+    {
+      "engine": "Philox",
+      "dropout": 0.2,
+      "activation": "relu",
+      "expected_outputs": [
+        -0.33609276401913263,
+        -0.3014430029994627,
+        -0.33609276401913263,
+        -0.53126584371346
+      ],
+      "max_forward_error": 0.0,
+      "max_task_score_error": 0.0,
+      "wrong_unmasked_bias_max_error": 0.034649761019669933,
+      "constant_task_scores": false,
+      "archive_sha256": "12c2d96a1db8f336da778826cc67881f08f834bd2ed4479657620c71c3fef643",
+      "nonfinite_input_rejected": true
+    },
+    {
+      "engine": "Philox",
+      "dropout": 0.7,
+      "activation": "tanh",
+      "expected_outputs": [
+        1.1228621253703555,
+        0.719685368796284,
+        -0.2297974729478778,
+        -0.29922423960819433
+      ],
+      "max_forward_error": 0.0,
+      "max_task_score_error": 2.706168622523819e-16,
+      "wrong_unmasked_bias_max_error": 1.3975667417740554,
+      "constant_task_scores": false,
+      "archive_sha256": "c6fb8b97fed8d821b0dfd3c3405bae743ee803148911794486db1ed538b85df2",
+      "nonfinite_input_rejected": true
+    },
+    {
+      "engine": "Philox",
+      "dropout": 0.7,
+      "activation": "relu",
+      "expected_outputs": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "max_forward_error": 0.0,
+      "max_task_score_error": 0.0,
+      "wrong_unmasked_bias_max_error": 2.2841448263217927,
+      "constant_task_scores": false,
+      "archive_sha256": "a1180df9c8e0107855b943e51d2abbc379022839faff7885691ddaa2b1d9ed23",
+      "nonfinite_input_rejected": true
+    },
+    {
+      "engine": "MT19937",
+      "dropout": 0.2,
+      "activation": "tanh",
+      "expected_outputs": [
+        0.021361508457258593,
+        0.0006900976239141518,
+        -0.03482247027655022,
+        -0.03330101864172735
+      ],
+      "max_forward_error": 6.938893903907228e-18,
+      "max_task_score_error": 5.204170427930421e-18,
+      "wrong_unmasked_bias_max_error": 0.6310486604283527,
+      "constant_task_scores": false,
+      "archive_sha256": "d623175352e4d51c9692131f836361c54069184e46b55c88cf38160ab0dcf989",
+      "nonfinite_input_rejected": true
+    },
+    {
+      "engine": "MT19937",
+      "dropout": 0.2,
+      "activation": "relu",
+      "expected_outputs": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "max_forward_error": 0.0,
+      "max_task_score_error": 0.0,
+      "wrong_unmasked_bias_max_error": 0.6310486604283527,
+      "constant_task_scores": false,
+      "archive_sha256": "6aa08cbbf00b2ec215ac1c24f588dba574f1bf232c3e1523e9fff7eafba98d1a",
+      "nonfinite_input_rejected": true
+    },
+    {
+      "engine": "MT19937",
+      "dropout": 0.7,
+      "activation": "tanh",
+      "expected_outputs": [
+        0.021658375766865884,
+        -0.07721681285932748,
+        0.061193960276442354,
+        -0.16451184815044395
+      ],
+      "max_forward_error": 0.0,
+      "max_task_score_error": 3.469446951953614e-17,
+      "wrong_unmasked_bias_max_error": 1.6749411924962294,
+      "constant_task_scores": false,
+      "archive_sha256": "0905bfc35c99b6036be1517d6a248bc81cc14dd1ae2de69287f69796c9807d95",
+      "nonfinite_input_rejected": true
+    },
+    {
+      "engine": "MT19937",
+      "dropout": 0.7,
+      "activation": "relu",
+      "expected_outputs": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "max_forward_error": 0.0,
+      "max_task_score_error": 0.0,
+      "wrong_unmasked_bias_max_error": 1.6827964278089405,
+      "constant_task_scores": true,
+      "archive_sha256": "db3716b092a9927cfe4e92d7fd61e9c307e5e5159726399a35e754cc32925e24",
+      "nonfinite_input_rejected": true
+    }
+  ],
+  "guards": {
+    "construction_failure": "network affine requires finite aligned bias/mask and explicit activation",
+    "both_streams_restored": true,
+    "singular_dropout_rejected": true
+  },
+  "full_paper_prior": "UNKNOWN",
+  "learning_difficulty": "NOT_MEASURED"
+}

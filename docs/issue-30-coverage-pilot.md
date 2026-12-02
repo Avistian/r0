@@ -14,7 +14,9 @@ observed properties. Retained source-acceptance states are not promoted merely
 because archives load or a task contributes to a cell.
 
 Shared locks on every existing selected shard span inspection and loading; an
-active writer is refused. Missing shards retain requested/pending denominators.
+active writer is refused. Initially missing shards retain requested/pending
+denominators and are never reopened during that audit, even if a writer creates
+them after the initial snapshot.
 The report applies only to these selected shards, not the whole campaign.
 Requested slots are capped before inspection (even if some remain pending).
 On-disk files and expanded ZIP members are capped before materialization. Local
