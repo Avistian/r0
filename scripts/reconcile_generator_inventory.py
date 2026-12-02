@@ -3,7 +3,6 @@
 import argparse
 import hashlib
 import json
-import re
 from collections import Counter
 from pathlib import Path
 from typing import Any
@@ -55,26 +54,24 @@ def build() -> dict[str, str]:
         raise ValueError("inventory must retain exactly 723 distinct source records")
     tree = {
         row["id"]: row
-        for row in json.loads(
-            (ROOT / "docs/research/0028-tree-delivery-crosswalk.json").read_text()
-        )["records"]
+        for row in json.loads((OUT / "main-tree-baseline.json").read_text())["records"]
     }
     proposed = {
         row["id"]: row
         for row in json.loads((OUT / "tree-proposal-159.json").read_text())["records"]
     }
-    # Exact ID mentions are navigation pointers ONLY. No word/path match changes
-    # semantic_review or source_law, and ranges are deliberately not inferred.
-    documents = sorted((ROOT / "docs").glob("issue-28-*.md"))
+    # Navigation and component claims are retained snapshots at the named commits.
+    # Later documentation edits must not rewrite this historical qualification.
     pointers: dict[str, list[str]] = {identity: [] for identity in ids}
-    patterns = {
-        identity: re.compile(r"(?<![\w.])" + re.escape(identity) + r"(?![\w.])") for identity in ids
-    }
-    for path in documents:
-        for number, line in enumerate(path.read_text().splitlines(), 1):
-            for identity in ids:
-                if patterns[identity].search(line):
-                    pointers[identity].append(f"{path.relative_to(ROOT)}:{number}")
+    snapshots = sorted(OUT.glob("navigation-*.json"))
+    seen: set[str] = set()
+    for path in snapshots:
+        part = json.loads(path.read_text())
+        if set(part) - set(ids) or set(part) & seen:
+            raise ValueError("navigation snapshot has unknown or duplicate IDs")
+        seen.update(part)
+        pointers.update(part)
+    snapshots += [OUT / "main-tree-baseline.json", OUT / "tree-proposal-159.json"]
     records: list[dict[str, Any]] = []
     for original in inventory:
         identity = original["id"]
@@ -119,6 +116,9 @@ def build() -> dict[str, str]:
         "implementation_baseline": "4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
         "records": len(records),
         "original_inventory_sha256": inputs,
+        "retained_snapshot_sha256": {
+            path.name: hashlib.sha256(path.read_bytes()).hexdigest() for path in snapshots
+        },
         "dispositions": dict(Counter(row["disposition"] for row in records)),
         "semantic_review": dict(Counter(row["semantic_review"] for row in records)),
         "main_documented_tree_mappings": len(tree),

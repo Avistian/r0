@@ -12,6 +12,12 @@
     "docs/research/0028-source-options-07.json": "6e8630dcfee120bf3992e75a4002cea267f5f2f63663f01be26313f083cdb3e8",
     "docs/research/0028-source-options-08.json": "ba8c2f1f331699dfc75e0dc19c3db06c840c1d722cf5c136d1e2dbaa08c89c5b"
   },
+  "retained_snapshot_sha256": {
+    "navigation-01.json": "eca919c441d2ecdc613c9e954c8eed64a1bf08f0db5439076b0645b89bd8b827",
+    "navigation-02.json": "d240df50511b83189f4bd88d393040a6ae9f8a5af4b5e2504a26cef1675c011f",
+    "main-tree-baseline.json": "d24fbd0c4e3f1356616ca523ab01e750e27a77763e4a272e2ec418b3493f4253",
+    "tree-proposal-159.json": "a306d313fd339f2e160e38940bf92ecc77c9d7c9125920769b76ef259917de3d"
+  },
   "dispositions": {
     "REQUIRED_28": 406,
     "INTERFACE_30": 115,

@@ -18,7 +18,8 @@ against the exact requirement before claiming closure or adding duplicate code.
 ## What the row fields mean
 
 - `navigation_only`: exact-ID mentions in existing #28 documentation. These are
-  search aids, not extracted implementation judgments. ID ranges are not silently
+  search aids, not extracted implementation judgments. Locations refer to the
+  immutable `4a5083c` baseline, not potentially shifted lines in a later checkout. ID ranges are not silently
   expanded; rows without pointers can still have existing implementations.
 - `main_documented_component`: the existing 63-row tree delivery mapping, retaining
   its historical qualifications verbatim. This is a documented component claim,
@@ -61,8 +62,8 @@ normal review and integration. No PR is merged and no issue is closed here.
 ## Reproduction and mechanical verification
 
 Run `python scripts/reconcile_generator_inventory.py --check` to verify every
-retained generated record against the source inventory, explicit proposal inputs
-and navigation pointers. Run without `--check` to regenerate the bounded files.
+retained generated record against the source inventory and explicit retained proposal, baseline-tree and
+navigation snapshots. Snapshot hashes are retained in the summary. Run without `--check` to regenerate the bounded files.
 The script checks exactly 723 unique inventory IDs and compares the full retained
 outputs; its success is an accounting check, never a semantic/source acceptance.
 
@@ -71,3 +72,11 @@ then follow its qualified component evidence. The summary retains original
 counts: 406 REQUIRED_28, 140 anchors, 115 INTERFACE_30, 15 INTERFACE_29_30,
 11 UNDISCLOSED, 16 OUTSIDE_28, 10 SHARED_27_28, seven INTERFACE_39 and three
 INTERFACE_30_39 records. No option is dropped or silently deferred.
+
+The checker deliberately does not rescan current documentation or read the current
+tree crosswalk. Merging #159 or later audit documentation therefore does not
+rewrite earlier main/proposed claims or regenerate 18 record files. Navigation
+snapshots and the main-tree snapshot are frozen at `4a5083c`; the proposed tree
+snapshot is frozen at `eec7308`. Updating those inputs is an explicit reviewed
+reconciliation, not an automatic promotion to main evidence. For an immutable
+navigation link use `https://github.com/Avistian/r0/blob/4a5083cb604c0276b1cf0eb6a2ada02cc152f577/<path>#L<line>`.
