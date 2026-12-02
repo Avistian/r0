@@ -1,12 +1,14 @@
 """Public typed ordered observation composition and strict replay."""
 
 from .feature_rotation import FeatureRotationPlan
+from .kumo_coarsening import KumoCoarseningPlan
 from .kumo_relabel import KumoRelabelPlan
 from .observation_sequence import (
     ConfoundingObservationStage,
     EncodingObservationStage,
     FeatureRotationObservationStage,
     ImputationObservationStage,
+    KumoCoarseningObservationStage,
     KumoRelabelObservationStage,
     MaskObservationStage,
     MeasurementObservationStage,
@@ -34,6 +36,8 @@ from .subgroup_observation import SubgroupObservationPlan, apply_subgroup_observ
 from .support_shortcuts import SupportShortcutPlan, apply_support_shortcuts
 
 __all__ = [
+    "KumoCoarseningPlan",
+    "KumoCoarseningObservationStage",
     "SampledBinsPlan",
     "SampledBinsObservationStage",
     "RealismSchedule",
