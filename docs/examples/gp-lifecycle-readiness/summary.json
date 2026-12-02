@@ -1,0 +1,30 @@
+{
+  "production_head": "4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+  "verifier_sha256": {
+    "cases.py": "d691e4679cda7e436df8f08cd48454db26d551e80fb51a0298ddf99a22bdfc55",
+    "oracle.py": "a4b5fe6c8eeeebd84275a73078c8ca6c663fba91397f021927cc3a8289d0024b",
+    "run.py": "c572706db2df03cf6f265580b775733754039c3d7860d4947a95f2dd165c2c7e"
+  },
+  "planned_cases": 86,
+  "executed": 86,
+  "passed": 86,
+  "recipe_types": [
+    "GPColumnRecipe",
+    "GPColumnTargetLink",
+    "GPColumnTargetRecipe",
+    "GPRootCalibration",
+    "GPRootCalibrationQuery",
+    "GPRootDAGRecipe",
+    "GPRootIntervention"
+  ],
+  "negative_and_literal_probes": {
+    "singular": true,
+    "nonfinite_covariance": true,
+    "two_row_analytic_values": true
+  },
+  "scope": "finite regression GP equations and lifecycles; not every generator",
+  "timing_qualification": "contended CPU run; not a throughput qualification",
+  "source_distribution_equivalence": "NOT_VERIFIED",
+  "difficulty": "NOT_MEASURED",
+  "training_updates": 0
+}
