@@ -25,9 +25,11 @@ draws `n` values per contract with `r0.modules.priors.sample_network_scalar` on
 rounding and before `offset`. The rounded discrete law has no stated moments.
 
 Sources are `closed form: ...`, the parameter choices in `docs/issue-28-beta-scalars.md`, or
-the numerical inverse of the regularized incomplete beta implemented in the test file, which
-is itself checked against the closed-form CDFs of Beta(1,1), (1,2), (2,1) and (2,2). Do not
-cite a paper number the paper does not state, and do not cite draft ADRs.
+the numerical inverse of the regularized incomplete beta in `tests/priors/beta_law_contracts.py`,
+which the contract test checks against the closed-form CDFs of Beta(1,1), (1,2), (2,1) and
+(2,2). Do not cite a paper number the paper does not state, and do not cite draft ADRs.
+
+The same checker writes the committed run summary in `docs/verification/`.
 
 ## Adding a contract
 

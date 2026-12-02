@@ -20,6 +20,7 @@ refer to those historical revisions; the current checkout does not publish them.
 Reproduction commands that consume those artifacts require the retained local
 files. A fresh clone alone cannot reproduce such historical checks.
 
-Code, authored contracts and concise verification outcomes remain versioned.
+Code, authored contracts and concise verification outcomes remain versioned;
+the outcomes live in [docs/verification/](verification/README.md).
 The cleanup does not turn missing hosted/GPU/resource evidence into acceptance,
 and it does not erase any earlier rejection. No history rewrite was performed.
