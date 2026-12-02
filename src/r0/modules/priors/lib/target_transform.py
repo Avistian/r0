@@ -11,6 +11,7 @@ from r0.modules.priors.lib.generation_errors import GenerationResourceError
 from r0.modules.priors.lib.measurement_observation import measurement_stages_from_dict
 from r0.modules.priors.lib.measurement_pipeline import MeasurementStage, draw_measurements
 from r0.modules.priors.lib.support_moments import SupportMomentSpec
+from r0.modules.priors.lib.support_quantile_target import SupportQuantileTargetPlan
 
 _DEFAULT = CausalLimits()
 _KINDS = frozenset(
@@ -64,10 +65,22 @@ class SupportTargetTransformPlan:
         SupportMomentSpec(0, clip_sigma=self.clip_sigma, scale_floor=self.scale_floor)
 
 
-def target_transform_from_dict(data: Any) -> TargetTransformPlan | SupportTargetTransformPlan:
+# Shared target-stage contract used by observation request/evaluation seams.
+type RegressionTargetPlan = (
+    TargetTransformPlan | SupportTargetTransformPlan | SupportQuantileTargetPlan
+)
+
+
+def target_transform_from_dict(
+    data: Any,
+) -> RegressionTargetPlan:
     if type(data) is not dict:
         raise ValueError("target transform requires object fields")
     raw = dict(cast(dict[str, Any], data))
+    if raw.get("version") == "support-quantile-target-r0-v1":
+        if set(raw) - {"version", "source_domain", "declaration", "source_units"}:
+            raise ValueError("quantile target fields differ")
+        return SupportQuantileTargetPlan(**raw)
     if raw.get("version") == "support-regression-target-transform-v1":
         if raw.keys() - {"version", "scale_floor", "clip_sigma", "post", "source_units"}:
             raise ValueError("support target transform fields differ")

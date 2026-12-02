@@ -93,10 +93,9 @@ def replay_target_observation(
         transform = cast(dict[str, Any], transform)
         expected_fields = {"plan", "binding", "source_target_origin"}
         transform_plan = transform.get("plan")
-        if (
-            type(transform_plan) is dict
-            and cast(dict[str, Any], transform_plan).get("version")
-            == "support-regression-target-transform-v1"
+        if type(transform_plan) is dict and cast(dict[str, Any], transform_plan).get("version") in (
+            "support-regression-target-transform-v1",
+            "support-quantile-target-r0-v1",
         ):
             expected_fields.add("calibration")
         if set(transform) != expected_fields:
