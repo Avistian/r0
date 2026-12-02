@@ -1,0 +1,47 @@
+{
+  "version": "fresh-analytic-controls-v2",
+  "tasks_per_cell": 100,
+  "seed_base": 2910000,
+  "protocol": {
+    "train_sizes": [
+      8,
+      32,
+      128
+    ],
+    "validation_rows": 64,
+    "repeats": 3,
+    "max_rows": 512,
+    "max_features": 32,
+    "max_encoded_features": 128,
+    "forest_trees": 32,
+    "forest_depth": 6,
+    "ridge": 1.0,
+    "seed": 2800099,
+    "version": "context-learning-curve-v1"
+  },
+  "margin": 0.02,
+  "bootstrap": "2000 whole-task resamples; seed2800099; percentile95%",
+  "control_equations": {
+    "regression": [
+      "x0",
+      "x0 squared",
+      "independent normal"
+    ],
+    "binary": [
+      "x0>0",
+      "xor(x0>0,x1>0)",
+      "independent uniform class"
+    ],
+    "multiclass": [
+      "argmax(x0,x1,x2)",
+      "abs(x0) bins .43/.97",
+      "independent uniform class"
+    ]
+  },
+  "files": {
+    "/tmp/r0-fresh-probe-controls/scripts/confirm_probe_controls.py": "df1d09c0a29bee14682d826305038f5236c9a60d5ba42a25b20bcd252f1f761a",
+    "/tmp/r0-fresh-probe-controls/src/r0/modules/generation/lib/learning_curves.py": "4987d7c9f259a17ea2f51d64181fabc147d2d10a3be3dff69c85a35ebc9d4bb6"
+  },
+  "original_manifest_sha256": "08178406a1f86f8ef872b8f98a7be75c38496b15e6623f0170c7d59c764a2c84",
+  "raw_artifact_root": "/tmp/r0-fresh-controls-v2"
+}

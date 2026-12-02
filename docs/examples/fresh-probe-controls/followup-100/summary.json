@@ -1,0 +1,361 @@
+{
+  "status": "PASS",
+  "cells": [
+    {
+      "task_type": "regression",
+      "kind": "easy",
+      "requested": 100,
+      "available": 100,
+      "status": "PASS",
+      "metrics": {
+        "linear_gain_over_constant": {
+          "tasks": 100,
+          "mean": 0.34761670813082474,
+          "lower": 0.3449276022566507,
+          "upper": 0.35038397435882784
+        },
+        "linear_context_gain": {
+          "tasks": 100,
+          "mean": 0.03595456651165671,
+          "lower": 0.03243253856185574,
+          "upper": 0.03984698567043937
+        },
+        "forest_gain_over_constant": {
+          "tasks": 100,
+          "mean": 0.34215353097199325,
+          "lower": 0.33921792106947696,
+          "upper": 0.345188310740788
+        },
+        "forest_context_gain": {
+          "tasks": 100,
+          "mean": 0.169219603403315,
+          "lower": 0.16400445636219096,
+          "upper": 0.1749091940778128
+        },
+        "forest_over_linear": {
+          "tasks": 100,
+          "mean": -0.005463177158831585,
+          "lower": -0.006091899267715603,
+          "upper": -0.004871575137294334
+        }
+      }
+    },
+    {
+      "task_type": "regression",
+      "kind": "nonlinear",
+      "requested": 100,
+      "available": 100,
+      "status": "PASS",
+      "metrics": {
+        "linear_gain_over_constant": {
+          "tasks": 100,
+          "mean": -0.0036170755733256534,
+          "lower": -0.005238872128305482,
+          "upper": -0.0020837917253994343
+        },
+        "linear_context_gain": {
+          "tasks": 100,
+          "mean": 0.04700196289713228,
+          "lower": 0.03649273202198637,
+          "upper": 0.05773857751453904
+        },
+        "forest_gain_over_constant": {
+          "tasks": 100,
+          "mean": 0.26782140687272404,
+          "lower": 0.25952611410789583,
+          "upper": 0.2760149707330125
+        },
+        "forest_context_gain": {
+          "tasks": 100,
+          "mean": 0.18253390793525623,
+          "lower": 0.17537419211632313,
+          "upper": 0.19065359465134477
+        },
+        "forest_over_linear": {
+          "tasks": 100,
+          "mean": 0.2714384824460496,
+          "lower": 0.2634658961989796,
+          "upper": 0.27975875239606773
+        }
+      }
+    },
+    {
+      "task_type": "regression",
+      "kind": "noise",
+      "requested": 100,
+      "available": 100,
+      "status": "PASS",
+      "metrics": {
+        "linear_gain_over_constant": {
+          "tasks": 100,
+          "mean": -0.003247827361764885,
+          "lower": -0.004522545009031664,
+          "upper": -0.0019377492337768582
+        },
+        "linear_context_gain": {
+          "tasks": 100,
+          "mean": 0.07517433512938566,
+          "lower": 0.0682074482642257,
+          "upper": 0.08256494678874186
+        },
+        "forest_gain_over_constant": {
+          "tasks": 100,
+          "mean": -0.02064131709981873,
+          "lower": -0.022948591963203122,
+          "upper": -0.018201687609224464
+        },
+        "forest_context_gain": {
+          "tasks": 100,
+          "mean": 0.02598039590516633,
+          "lower": 0.021938872265116396,
+          "upper": 0.030106715531465034
+        },
+        "forest_over_linear": {
+          "tasks": 100,
+          "mean": -0.01739348973805385,
+          "lower": -0.019680016394163755,
+          "upper": -0.015084734200902672
+        }
+      }
+    },
+    {
+      "task_type": "binary",
+      "kind": "easy",
+      "requested": 100,
+      "available": 100,
+      "status": "PASS",
+      "metrics": {
+        "linear_gain_over_constant": {
+          "tasks": 100,
+          "mean": 0.46375,
+          "lower": 0.4545807291666668,
+          "upper": 0.47297135416666664
+        },
+        "linear_context_gain": {
+          "tasks": 100,
+          "mean": 0.13562499999999997,
+          "lower": 0.12395833333333334,
+          "upper": 0.14713671875
+        },
+        "forest_gain_over_constant": {
+          "tasks": 100,
+          "mean": 0.49104166666666665,
+          "lower": 0.48218750000000005,
+          "upper": 0.4995312500000001
+        },
+        "forest_context_gain": {
+          "tasks": 100,
+          "mean": 0.1900520833333333,
+          "lower": 0.1759895833333334,
+          "upper": 0.20422526041666664
+        },
+        "forest_over_linear": {
+          "tasks": 100,
+          "mean": 0.027291666666666665,
+          "lower": 0.023958333333333335,
+          "upper": 0.030626302083333324
+        }
+      }
+    },
+    {
+      "task_type": "binary",
+      "kind": "nonlinear",
+      "requested": 100,
+      "available": 100,
+      "status": "PASS",
+      "metrics": {
+        "linear_gain_over_constant": {
+          "tasks": 100,
+          "mean": 0.01046875,
+          "lower": -0.00047005208333333746,
+          "upper": 0.022239583333333333
+        },
+        "linear_context_gain": {
+          "tasks": 100,
+          "mean": -0.026979166666666665,
+          "lower": -0.03974088541666667,
+          "upper": -0.014946614583333344
+        },
+        "forest_gain_over_constant": {
+          "tasks": 100,
+          "mean": 0.39984374999999994,
+          "lower": 0.3897916666666667,
+          "upper": 0.40916796874999994
+        },
+        "forest_context_gain": {
+          "tasks": 100,
+          "mean": 0.37234375,
+          "lower": 0.36145833333333344,
+          "upper": 0.38286588541666666
+        },
+        "forest_over_linear": {
+          "tasks": 100,
+          "mean": 0.3893750000000001,
+          "lower": 0.37567447916666674,
+          "upper": 0.4034895833333333
+        }
+      }
+    },
+    {
+      "task_type": "binary",
+      "kind": "noise",
+      "requested": 100,
+      "available": 100,
+      "status": "PASS",
+      "metrics": {
+        "linear_gain_over_constant": {
+          "tasks": 100,
+          "mean": -0.0053124999999999934,
+          "lower": -0.014010416666666654,
+          "upper": 0.0034908854166666664
+        },
+        "linear_context_gain": {
+          "tasks": 100,
+          "mean": -0.013177083333333325,
+          "lower": -0.023489583333333328,
+          "upper": -0.003123697916666668
+        },
+        "forest_gain_over_constant": {
+          "tasks": 100,
+          "mean": 0.00046875000000000557,
+          "lower": -0.008492187499999993,
+          "upper": 0.00979296875
+        },
+        "forest_context_gain": {
+          "tasks": 100,
+          "mean": -0.0016145833333333303,
+          "lower": -0.011303385416666667,
+          "upper": 0.007917968749999994
+        },
+        "forest_over_linear": {
+          "tasks": 100,
+          "mean": 0.005781249999999998,
+          "lower": -0.004324218749999998,
+          "upper": 0.016406249999999997
+        }
+      }
+    },
+    {
+      "task_type": "multiclass",
+      "kind": "easy",
+      "requested": 100,
+      "available": 100,
+      "status": "PASS",
+      "metrics": {
+        "linear_gain_over_constant": {
+          "tasks": 100,
+          "mean": 0.5868229166666666,
+          "lower": 0.5767695312499999,
+          "upper": 0.5963554687500001
+        },
+        "linear_context_gain": {
+          "tasks": 100,
+          "mean": 0.21968750000000004,
+          "lower": 0.20676822916666665,
+          "upper": 0.23365234375
+        },
+        "forest_gain_over_constant": {
+          "tasks": 100,
+          "mean": 0.5476041666666667,
+          "lower": 0.5379687500000001,
+          "upper": 0.5568242187500001
+        },
+        "forest_context_gain": {
+          "tasks": 100,
+          "mean": 0.29765624999999996,
+          "lower": 0.28489192708333333,
+          "upper": 0.3105208333333333
+        },
+        "forest_over_linear": {
+          "tasks": 100,
+          "mean": -0.03921875,
+          "lower": -0.04520963541666667,
+          "upper": -0.03296875
+        }
+      }
+    },
+    {
+      "task_type": "multiclass",
+      "kind": "nonlinear",
+      "requested": 100,
+      "available": 100,
+      "status": "PASS",
+      "metrics": {
+        "linear_gain_over_constant": {
+          "tasks": 100,
+          "mean": 0.01578125,
+          "lower": 0.004425781249999993,
+          "upper": 0.027291666666666665
+        },
+        "linear_context_gain": {
+          "tasks": 100,
+          "mean": -0.016770833333333332,
+          "lower": -0.030315104166666662,
+          "upper": -0.003591145833333343
+        },
+        "forest_gain_over_constant": {
+          "tasks": 100,
+          "mean": 0.5371354166666666,
+          "lower": 0.5247395833333334,
+          "upper": 0.548125
+        },
+        "forest_context_gain": {
+          "tasks": 100,
+          "mean": 0.4071874999999999,
+          "lower": 0.3938528645833334,
+          "upper": 0.41979296874999994
+        },
+        "forest_over_linear": {
+          "tasks": 100,
+          "mean": 0.5213541666666667,
+          "lower": 0.5080195312499999,
+          "upper": 0.5345325520833335
+        }
+      }
+    },
+    {
+      "task_type": "multiclass",
+      "kind": "noise",
+      "requested": 100,
+      "available": 100,
+      "status": "PASS",
+      "metrics": {
+        "linear_gain_over_constant": {
+          "tasks": 100,
+          "mean": 0.00046875000000000443,
+          "lower": -0.009063802083333327,
+          "upper": 0.008959635416666665
+        },
+        "linear_context_gain": {
+          "tasks": 100,
+          "mean": 0.0014583333333333403,
+          "lower": -0.007291666666666651,
+          "upper": 0.01088671875
+        },
+        "forest_gain_over_constant": {
+          "tasks": 100,
+          "mean": 0.001927083333333336,
+          "lower": -0.007501302083333329,
+          "upper": 0.011667968750000006
+        },
+        "forest_context_gain": {
+          "tasks": 100,
+          "mean": -0.0028645833333333292,
+          "lower": -0.011511718750000002,
+          "upper": 0.005990885416666671
+        },
+        "forest_over_linear": {
+          "tasks": 100,
+          "mean": 0.0014583333333333314,
+          "lower": -0.00823177083333334,
+          "upper": 0.011355468749999984
+        }
+      }
+    }
+  ],
+  "tasks": 900,
+  "learner_fits": 16200,
+  "tfm_updates": 0,
+  "downstream_benefit": "NOT_MEASURED",
+  "candidate_screen": "NOT_RUN"
+}
