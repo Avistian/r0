@@ -117,7 +117,14 @@ def tabicl_population_blueprint(
     ):
         raise ValueError("TabICL fit rows differ from the selected population")
     outputs = task.classes if task.task_type == "multiclass" else 1
-    PopulationXGBoostPlan(input_width=task.features, output_width=outputs, rows=actual_rows)
+    plan_version = (
+        "population-xgboost-hist-large-rows-v1"
+        if task.version == "tabicl-large-row-carrier-v1"
+        else "population-xgboost-hist-fit-plan-v1"
+    )
+    PopulationXGBoostPlan(
+        input_width=task.features, output_width=outputs, rows=actual_rows, version=plan_version
+    )
     base = sample_tabicl_tree_architecture(
         task,
         active=architecture_rng,
@@ -135,6 +142,7 @@ def tabicl_population_blueprint(
                     input_width=node.function.input_width,
                     output_width=node.function.output_width,
                     rows=actual_rows,
+                    version=plan_version,
                 ),
                 raw_limits=raw_limits,
                 version="population-xgboost-parameter-prior-v1",

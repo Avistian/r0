@@ -28,7 +28,11 @@ class TabICLShapeOptions:
 
     def __post_init__(self) -> None:
         if (
-            self.version != "tabicl-9530bd6-shape-options-v1"
+            self.version
+            not in (
+                "tabicl-9530bd6-shape-options-v1",
+                "tabicl-9530bd6-shape-large-rows-v1",
+            )
             or any(
                 type(v) is not int or not 1 <= v <= 2**31
                 for v in (

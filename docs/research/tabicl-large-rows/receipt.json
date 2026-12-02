@@ -1,0 +1,220 @@
+{
+  "initial_3g_packet": {
+    "manifest": {
+      "cases": [
+        [
+          "mlp",
+          2
+        ],
+        [
+          "tree",
+          0
+        ]
+      ],
+      "rows": 60000,
+      "features": 2,
+      "seed": 33,
+      "construction_seed": 0,
+      "limits": {
+        "nodes": 1024,
+        "node_channels": 1024,
+        "total_channels": 8192,
+        "parameters": 40000000,
+        "working_bytes": 3221225472
+      },
+      "raw_limits": {
+        "draws": 100000,
+        "numbers": 4000000,
+        "working_bytes": 536870912,
+        "state_bytes": 1048576
+      },
+      "selection": "Authored bounded cases, MLP ID2 chosen after read-only architecture inspection of IDs0..7 (hidden7x4); not a distribution sample or source-mixture acceptance. TreeID0 fixed before fit."
+    },
+    "cases": [
+      {
+        "family": "mlp",
+        "task_id": 2,
+        "config_sha256": "063726a00d17c27607be72df9c2230eb89930aaab4b340e717b1a1678ec88661",
+        "saved": {
+          "attempted": 1,
+          "completed": 1,
+          "failed": 0,
+          "pending": 0,
+          "status": "COMPLETE"
+        },
+        "shape": [
+          60000,
+          2
+        ],
+        "archive_sha256": "14b7d79211437653b7959caddc12ce6da49e6b9c04f2148ea7c4609954991935",
+        "decoded_version": "tabicl-addressed-source-r0-v1",
+        "default_caller_refusal": "source request exceeds caller limits",
+        "trained": 0,
+        "online_equal": true,
+        "resume": {
+          "attempted": 0,
+          "completed": 1,
+          "failed": 0,
+          "pending": 0,
+          "status": "COMPLETE"
+        },
+        "seconds": 203.97288147200015,
+        "process_peak_rss_kib": 668488,
+        "independent_array_checks": {
+          "context_shape": [
+            30000,
+            2
+          ],
+          "query_shape": [
+            30000,
+            2
+          ],
+          "labels": [
+            0,
+            1
+          ],
+          "label_counts": [
+            58852,
+            1148
+          ],
+          "all_features_finite": true
+        }
+      },
+      {
+        "family": "tree",
+        "task_id": 0,
+        "config_sha256": "3cdf1dc2882fcdbca2e2d04929f785584a9e7f944f9e123a155a25569ab50ef3",
+        "saved": {
+          "attempted": 1,
+          "completed": 0,
+          "failed": 1,
+          "pending": 0,
+          "status": "FAILED_TASKS"
+        },
+        "failures": [
+          {
+            "completed": [],
+            "failed": {
+              "0": "ValueError: population XGBoost complete graph/fit aggregate exceeds limits"
+            },
+            "status": "COMPLETE",
+            "uncommitted": []
+          }
+        ],
+        "seconds": 0.03532090400040033,
+        "process_peak_rss_kib": 668488
+      }
+    ]
+  },
+  "same_tree_4g_packet": {
+    "manifest": {
+      "cases": [
+        [
+          "tree",
+          0
+        ]
+      ],
+      "rows": 60000,
+      "features": 2,
+      "seed": 33,
+      "construction_seed": 0,
+      "limits": {
+        "nodes": 1024,
+        "node_channels": 1024,
+        "total_channels": 8192,
+        "parameters": 40000000,
+        "working_bytes": 4294967296
+      },
+      "raw_limits": {
+        "draws": 100000,
+        "numbers": 4000000,
+        "working_bytes": 536870912,
+        "state_bytes": 1048576
+      },
+      "selection": "Authored bounded cases, MLP ID2 chosen after read-only architecture inspection of IDs0..7 (hidden7x4); not a distribution sample or source-mixture acceptance. TreeID0 fixed before fit."
+    },
+    "cases": [
+      {
+        "family": "tree",
+        "task_id": 0,
+        "config_sha256": "98cf1cd54d1657ce80d53b0db4275df680284517f2461598538091713a0eba68",
+        "saved": {
+          "attempted": 1,
+          "completed": 1,
+          "failed": 0,
+          "pending": 0,
+          "status": "COMPLETE"
+        },
+        "shape": [
+          60000,
+          2
+        ],
+        "archive_sha256": "816bfee5b1c40bbd669e20a3ba760f536983d0d52614bb6241f8d20a958d83a0",
+        "decoded_version": "tabicl-addressed-source-r0-v1",
+        "default_caller_refusal": "function raw parameter or estimated storage limit exceeded",
+        "trained": 0,
+        "online_equal": true,
+        "resume": {
+          "attempted": 0,
+          "completed": 1,
+          "failed": 0,
+          "pending": 0,
+          "status": "COMPLETE"
+        },
+        "seconds": 211.1071020160016,
+        "process_peak_rss_kib": 1337360,
+        "independent_array_checks": {
+          "context_shape": [
+            30000,
+            2
+          ],
+          "query_shape": [
+            30000,
+            2
+          ],
+          "labels": [
+            0,
+            1
+          ],
+          "label_counts": [
+            19158,
+            40842
+          ],
+          "all_features_finite": true
+        }
+      }
+    ]
+  },
+  "qualification": "Authored selected fixtures, not a random mixture acceptance campaign. Process peakRSS excludes aggregate simultaneous workerRSS. Source hashes captured after run; existing20K/1024versions unchanged. Zero training.",
+  "source_sha256": {
+    "src/r0/modules/priors/lib/tabicl_addressed_source_output.py": "6f1c25396d20b262a65f94d602166a06f5e70819ae614c1a8febab19c8322973",
+    "src/r0/modules/priors/lib/typed_policy_planning.py": "9cd91788143d8f5762d74db525d604517cb197dfdcf4365f6bc866f4586b1c9a",
+    "src/r0/modules/priors/lib/linear.py": "165658c394ac0dc62f3efa3f4e161208b54f7bfc63a3795353f9870f5f45ef00",
+    "src/r0/modules/priors/lib/xgboost_population_plan.py": "19195cbc7092f80f4a6ecccb3a1140bec699e92d1b13b0833c9cdfce23ef72dc",
+    "src/r0/modules/priors/lib/tabicl_shape_records.py": "61bf2d48557a7cec568c6ef4729fb7ca4cdf9404a9983dc1d1cd0a58fa4cd4c7",
+    "src/r0/modules/priors/lib/xgboost_fit_plan.py": "7906be959ca842b1338daea87d501cadf8fea567f270d4c633995b1eb315c5f4",
+    "src/r0/modules/priors/lib/xgboost_population_decoding.py": "73965920459c2a6e9a32feff2ec550b3f5b262c8034c8e07cebdc199af21885d",
+    "src/r0/modules/priors/lib/tabicl_shape_options.py": "def3654120183e9d0818e7cc3f483a51b84fd9bbb68be69c056010abfa53b067",
+    "src/r0/modules/priors/lib/base_recipe_decoding.py": "b2127d6a8082f4e9bff414910c3f75add3c4df0f2b0b2197125498286ea213a0",
+    "src/r0/modules/priors/lib/tabicl_shape_decoding.py": "568b9b4634a7d21f828eab499c8042dd04118a957d9f87859a5be9e566882db1",
+    "src/r0/modules/priors/lib/tabicl_population_tree.py": "fca613f871ca616ecdeea3f2647c012baf2ff0316aa2b75f303f6d7cf9ae32e0",
+    "src/r0/modules/priors/lib/gp_column_decoding.py": "f73731459a6d71a85ea4ac2766a2ac87572c44b5148ee23be23c8d97bc313954",
+    "src/r0/modules/priors/lib/xgboost_population_construction.py": "bf28f7fdac0f2bb25323e07067920552ba36c0802e4b0ab43232f97ac4623543"
+  },
+  "scripts": {
+    "/tmp/retain-large-tabicl.py": "855c40784b7cd43ce314498d62d5c8f76e96c9184f1a43ed4c2062e3a050e399",
+    "/tmp/retain-large-tabicl-tree-4g.py": "fe9ad47adee72f439845052cf1f659d43e9d8066bac8f63e5733c9d3b1f7d3eb"
+  },
+  "tree_admission_3g": {
+    "ancestor_bytes": 147941728,
+    "fit_bytes": 3734810591,
+    "metadata_bytes_times4": 78032,
+    "parameter_reservation_bytes": 25237892,
+    "sum_bytes": 3908068243
+  },
+  "post_run_error_message_compatibility": {
+    "file": "src/r0/modules/priors/lib/xgboost_population_plan.py",
+    "final_sha256": "67e00512ba5e9e634b4f2468cda8be34046aeea3e4c7504278038a3249fa979e",
+    "change": "Restore legacy1..1024 refusal text and name60000 for opt-in; successful numeric paths unchanged. Original post-run source hash remains above."
+  }
+}
