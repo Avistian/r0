@@ -87,8 +87,8 @@
         "F1.boundary.06",
         "M2.outer.06"
       ],
-      "scoped_status": "PENDING",
-      "verified_or_implemented_scope": "Outer assembly owned by #30; I1.code.14 separately implements the accepted finite-input rejection adaptation.",
+      "scoped_status": "IMPLEMENTED",
+      "verified_or_implemented_scope": "F1 finite authored composition verified in PR226; M2 named seven-role weights/interfaces in PR154; I1 source selector/retry API exists. Whole source profiles remain qualified by #30; I1.code.14 retains accepted finite-input rejection adaptation.",
       "evidence": "docs/issue-29-closure-checklist.md"
     },
     {
@@ -101,9 +101,9 @@
         "L2.structure.12",
         "SPEC.T01.01"
       ],
-      "scoped_status": "IMPLEMENTED",
-      "verified_or_implemented_scope": "Reusable direct structural tree operation; source-specific whole-graph equivalence not implied.",
-      "evidence": "docs/research/0028-tree-delivery-bundles.json"
+      "scoped_status": "VERIFIED",
+      "verified_or_implemented_scope": "Reusable direct structural tree operation with finite independent topology/routing/occupancy/boundary evidence in PR183; source-specific whole-graph equivalence not implied.",
+      "evidence": "https://github.com/Avistian/r0/pull/183"
     },
     {
       "bundle": "oblivious",
