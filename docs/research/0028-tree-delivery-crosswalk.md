@@ -59,3 +59,12 @@ is not numerical verification or source equivalence.
 The other 660 records remain outside this tree slice. Issue #30 owns the complete
 cross-family reconciliation and outer-mixture qualification. These boundaries
 remain generator work, not a transfer to UI issue #126.
+
+## Scoped acceptance update
+
+[Operation-level acceptance groups](0028-tree-scoped-acceptance.json) now record
+VERIFIED versus IMPLEMENTED operations with precise evidence scopes for every
+original ID. [The current closure checklist](../issue-29-closure-checklist.md)
+identifies concrete remaining reporting and composition work. The original
+`final_acceptance=PENDING` field concerns complete source/composition acceptance;
+it must not be interpreted as all reusable operations being unverified.
