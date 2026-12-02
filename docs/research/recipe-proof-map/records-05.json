@@ -1,0 +1,265 @@
+[
+  {
+    "recipe_type": "RealizedTabForestRecipe",
+    "direct_request": "NOT_RETAINED_IN_MAPPED_PACKETS",
+    "nested_realization": "NOT_ASSESSED",
+    "nested_numeric": "NOT_ASSESSED",
+    "archive_replay": "NOT_RETAINED_IN_MAPPED_PACKETS",
+    "online_identity": "NOT_RETAINED_IN_MAPPED_PACKETS",
+    "conditional_numeric": "NOT_ESTABLISHED_BY_MAPPED_PACKETS",
+    "numeric_scope": "",
+    "source_law": "NOT_ESTABLISHED_BY_MAPPED_PACKETS",
+    "difficulty": "NOT_ASSESSED",
+    "remaining": [
+      "Reconcile existing evidence, then fill uncovered direct RealizedTabForestRecipe archive/decode/online identity and independent numerical witnesses; existing tests or other packets may supply evidence after explicit review.",
+      "Confirm complete source-law and configuration semantics separately; these packets do not establish paper equivalence.",
+      "Add type-specific useful-difficulty evidence or an explicit inapplicability rationale."
+    ],
+    "evidence": [],
+    "existing_evidence": {
+      "document": "docs/issue-28-tabforest-tasks.md",
+      "document_sha256": "c21d8895e4730b9613e04896c17e8e4439c9e5b77423e9280b72636afb07a3a8",
+      "documentation_baseline": "4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+      "reported_execution_source": "NOT_IDENTIFIED_IN_INSPECTED_SECTION",
+      "scope": "Independent sklearn tree plus literal bucket oracle, feature conversion order and no-fit replay; reported 10000-row example has zero label/prediction differences.",
+      "review_status": "HISTORICAL_DOCUMENTED_CLAIM",
+      "current_replay": "NOT_RUN",
+      "limitation": "Historical author claim is retained, not newly accepted; ignored raw artifacts were not reopened by this map."
+    }
+  },
+  {
+    "recipe_type": "RecursivePopulationGraph",
+    "direct_request": "PASS_WITHIN_PACKET",
+    "nested_realization": "NOT_ASSESSED",
+    "nested_numeric": "NOT_ASSESSED",
+    "archive_replay": "PASS_WITHIN_PACKET",
+    "online_identity": "PASS_WITHIN_PACKET",
+    "conditional_numeric": "PASS_WITHIN_PACKET",
+    "numeric_scope": "Conditional row-owned leaf traversal, first-tree voting and continuous descendant/calibration equations; zero output noise.",
+    "source_law": "NOT_ESTABLISHED_BY_MAPPED_PACKETS",
+    "difficulty": "NOT_ASSESSED",
+    "remaining": [
+      "Extend beyond the finite recorded parameter, output-type and lifecycle cases; audit remaining branches.",
+      "Confirm complete source-law and configuration semantics separately; these packets do not establish paper equivalence.",
+      "Add type-specific useful-difficulty evidence or an explicit inapplicability rationale."
+    ],
+    "evidence": [
+      "https://github.com/Avistian/r0/pull/179"
+    ],
+    "existing_evidence": {
+      "review_status": "NOT_YET_RECONCILED",
+      "current_replay": "NOT_RUN",
+      "scope": "No assertion that older proof is absent; inspect retained scripts and source-qualified notes before adding new verification."
+    }
+  },
+  {
+    "recipe_type": "RecursivePopulationGraphIntervention",
+    "direct_request": "PASS_WITHIN_PACKET",
+    "nested_realization": "NOT_ASSESSED",
+    "nested_numeric": "NOT_ASSESSED",
+    "archive_replay": "PASS_WITHIN_PACKET",
+    "online_identity": "PASS_WITHIN_PACKET",
+    "conditional_numeric": "PASS_WITHIN_PACKET",
+    "numeric_scope": "Conditional row-owned leaf traversal, first-tree voting and continuous descendant/calibration equations; zero output noise.",
+    "source_law": "NOT_ESTABLISHED_BY_MAPPED_PACKETS",
+    "difficulty": "NOT_ASSESSED",
+    "remaining": [
+      "Extend beyond the finite recorded parameter, output-type and lifecycle cases; audit remaining branches.",
+      "Confirm complete source-law and configuration semantics separately; these packets do not establish paper equivalence.",
+      "Add type-specific useful-difficulty evidence or an explicit inapplicability rationale."
+    ],
+    "evidence": [
+      "https://github.com/Avistian/r0/pull/179"
+    ],
+    "existing_evidence": {
+      "review_status": "NOT_YET_RECONCILED",
+      "current_replay": "NOT_RUN",
+      "scope": "No assertion that older proof is absent; inspect retained scripts and source-qualified notes before adding new verification."
+    }
+  },
+  {
+    "recipe_type": "RecursivePopulationIntervention",
+    "direct_request": "PASS_WITHIN_PACKET",
+    "nested_realization": "NOT_ASSESSED",
+    "nested_numeric": "NOT_ASSESSED",
+    "archive_replay": "PASS_WITHIN_PACKET",
+    "online_identity": "PASS_WITHIN_PACKET",
+    "conditional_numeric": "PASS_WITHIN_PACKET",
+    "numeric_scope": "Conditional row-owned leaf traversal, first-tree voting and continuous descendant/calibration equations; zero output noise.",
+    "source_law": "NOT_ESTABLISHED_BY_MAPPED_PACKETS",
+    "difficulty": "NOT_ASSESSED",
+    "remaining": [
+      "Extend beyond the finite recorded parameter, output-type and lifecycle cases; audit remaining branches.",
+      "Confirm complete source-law and configuration semantics separately; these packets do not establish paper equivalence.",
+      "Add type-specific useful-difficulty evidence or an explicit inapplicability rationale."
+    ],
+    "evidence": [
+      "https://github.com/Avistian/r0/pull/179"
+    ],
+    "existing_evidence": {
+      "review_status": "NOT_YET_RECONCILED",
+      "current_replay": "NOT_RUN",
+      "scope": "No assertion that older proof is absent; inspect retained scripts and source-qualified notes before adding new verification."
+    }
+  },
+  {
+    "recipe_type": "RecursivePopulationRecipe",
+    "direct_request": "PASS_WITHIN_PACKET",
+    "nested_realization": "NOT_ASSESSED",
+    "nested_numeric": "NOT_ASSESSED",
+    "archive_replay": "PASS_WITHIN_PACKET",
+    "online_identity": "PASS_WITHIN_PACKET",
+    "conditional_numeric": "PASS_WITHIN_PACKET",
+    "numeric_scope": "Conditional row-owned leaf traversal, first-tree voting and continuous descendant/calibration equations; zero output noise.",
+    "source_law": "NOT_ESTABLISHED_BY_MAPPED_PACKETS",
+    "difficulty": "NOT_ASSESSED",
+    "remaining": [
+      "Extend beyond the finite recorded parameter, output-type and lifecycle cases; audit remaining branches.",
+      "Confirm complete source-law and configuration semantics separately; these packets do not establish paper equivalence.",
+      "Add type-specific useful-difficulty evidence or an explicit inapplicability rationale."
+    ],
+    "evidence": [
+      "https://github.com/Avistian/r0/pull/179"
+    ],
+    "existing_evidence": {
+      "review_status": "NOT_YET_RECONCILED",
+      "current_replay": "NOT_RUN",
+      "scope": "No assertion that older proof is absent; inspect retained scripts and source-qualified notes before adding new verification."
+    }
+  },
+  {
+    "recipe_type": "SampledConvertedGraph",
+    "direct_request": "NOT_RETAINED_IN_MAPPED_PACKETS",
+    "nested_realization": "NOT_ASSESSED",
+    "nested_numeric": "NOT_ASSESSED",
+    "archive_replay": "NOT_RETAINED_IN_MAPPED_PACKETS",
+    "online_identity": "NOT_RETAINED_IN_MAPPED_PACKETS",
+    "conditional_numeric": "NOT_ESTABLISHED_BY_MAPPED_PACKETS",
+    "numeric_scope": "",
+    "source_law": "NOT_ESTABLISHED_BY_MAPPED_PACKETS",
+    "difficulty": "NOT_ASSESSED",
+    "remaining": [
+      "Reconcile existing evidence, then fill uncovered direct SampledConvertedGraph archive/decode/online identity and independent numerical witnesses; existing tests or other packets may supply evidence after explicit review.",
+      "Confirm complete source-law and configuration semantics separately; these packets do not establish paper equivalence.",
+      "Add type-specific useful-difficulty evidence or an explicit inapplicability rationale."
+    ],
+    "evidence": [],
+    "existing_evidence": {
+      "review_status": "NOT_YET_RECONCILED",
+      "current_replay": "NOT_RUN",
+      "scope": "No assertion that older proof is absent; inspect retained scripts and source-qualified notes before adding new verification."
+    }
+  },
+  {
+    "recipe_type": "SampledEdgeInnovations",
+    "direct_request": "NOT_RETAINED_IN_MAPPED_PACKETS",
+    "nested_realization": "NOT_ASSESSED",
+    "nested_numeric": "NOT_ASSESSED",
+    "archive_replay": "NOT_RETAINED_IN_MAPPED_PACKETS",
+    "online_identity": "NOT_RETAINED_IN_MAPPED_PACKETS",
+    "conditional_numeric": "NOT_ESTABLISHED_BY_MAPPED_PACKETS",
+    "numeric_scope": "",
+    "source_law": "NOT_ESTABLISHED_BY_MAPPED_PACKETS",
+    "difficulty": "NOT_ASSESSED",
+    "remaining": [
+      "Reconcile existing evidence, then fill uncovered direct SampledEdgeInnovations archive/decode/online identity and independent numerical witnesses; existing tests or other packets may supply evidence after explicit review.",
+      "Confirm complete source-law and configuration semantics separately; these packets do not establish paper equivalence.",
+      "Add type-specific useful-difficulty evidence or an explicit inapplicability rationale."
+    ],
+    "evidence": [],
+    "existing_evidence": {
+      "document": "docs/issue-28-edge-innovations.md",
+      "document_sha256": "d06f89ee8221f328b024fb2cdbecc197e6e97341c5f5dbedac00c457ee0fb9fe",
+      "documentation_baseline": "4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+      "reported_execution_source": "NOT_IDENTIFIED_IN_INSPECTED_SECTION",
+      "scope": "Seven reducer equation checks with/without joint parent members; five-engine scale laws and four scopes; converted categorical equations, archive and CLI resume; scales are authored reconstructions.",
+      "review_status": "HISTORICAL_DOCUMENTED_CLAIM",
+      "current_replay": "NOT_RUN",
+      "limitation": "Historical author claim is retained, not newly accepted; ignored raw artifacts were not reopened by this map."
+    }
+  },
+  {
+    "recipe_type": "SampledFunctionalGraph",
+    "direct_request": "NOT_RETAINED_IN_MAPPED_PACKETS",
+    "nested_realization": "NOT_ASSESSED",
+    "nested_numeric": "NOT_ASSESSED",
+    "archive_replay": "NOT_RETAINED_IN_MAPPED_PACKETS",
+    "online_identity": "NOT_RETAINED_IN_MAPPED_PACKETS",
+    "conditional_numeric": "NOT_ESTABLISHED_BY_MAPPED_PACKETS",
+    "numeric_scope": "",
+    "source_law": "NOT_ESTABLISHED_BY_MAPPED_PACKETS",
+    "difficulty": "NOT_ASSESSED",
+    "remaining": [
+      "Reconcile existing evidence, then fill uncovered direct SampledFunctionalGraph archive/decode/online identity and independent numerical witnesses; existing tests or other packets may supply evidence after explicit review.",
+      "Confirm complete source-law and configuration semantics separately; these packets do not establish paper equivalence.",
+      "Add type-specific useful-difficulty evidence or an explicit inapplicability rationale."
+    ],
+    "evidence": [],
+    "existing_evidence": {
+      "document": "docs/issue-28-sampled-graph-archive.md",
+      "document_sha256": "8adec6796245128ac8504689727323f36cbe7b348569e9631590359fd2aa5896",
+      "documentation_baseline": "4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+      "reported_execution_source": "d56da97",
+      "scope": "Shared decoder and generation/archive/provenance integration; historical section reports 32 combinations. A transport receipt alone is not independent numeric law verification.",
+      "review_status": "HISTORICAL_DOCUMENTED_CLAIM",
+      "current_replay": "NOT_RUN",
+      "limitation": "Historical author claim is retained, not newly accepted; ignored raw artifacts were not reopened by this map."
+    }
+  },
+  {
+    "recipe_type": "SampledGPRootPolicy",
+    "direct_request": "NOT_RETAINED_IN_MAPPED_PACKETS",
+    "nested_realization": "NOT_ASSESSED",
+    "nested_numeric": "NOT_ASSESSED",
+    "archive_replay": "NOT_RETAINED_IN_MAPPED_PACKETS",
+    "online_identity": "NOT_RETAINED_IN_MAPPED_PACKETS",
+    "conditional_numeric": "NOT_ESTABLISHED_BY_MAPPED_PACKETS",
+    "numeric_scope": "",
+    "source_law": "NOT_ESTABLISHED_BY_MAPPED_PACKETS",
+    "difficulty": "NOT_ASSESSED",
+    "remaining": [
+      "Reconcile existing evidence, then fill uncovered direct SampledGPRootPolicy archive/decode/online identity and independent numerical witnesses; existing tests or other packets may supply evidence after explicit review.",
+      "Confirm complete source-law and configuration semantics separately; these packets do not establish paper equivalence.",
+      "Add type-specific useful-difficulty evidence or an explicit inapplicability rationale."
+    ],
+    "evidence": [],
+    "existing_evidence": {
+      "document": "docs/issue-28-gp-sampled-policies.md",
+      "document_sha256": "83f538d2a81c0a79b53f6ea1b2af471e389c3bfb9a74d55ce37d2a0cbccdd966",
+      "documentation_baseline": "4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+      "reported_execution_source": "NOT_IDENTIFIED_IN_INSPECTED_SECTION",
+      "scope": "Retained GP root, calibration and query policy lifecycle; focused checks reported, complete campaign qualification not established.",
+      "review_status": "HISTORICAL_DOCUMENTED_CLAIM",
+      "current_replay": "NOT_RUN",
+      "limitation": "Historical author claim is retained, not newly accepted; ignored raw artifacts were not reopened by this map."
+    }
+  },
+  {
+    "recipe_type": "SampledGeometryGraph",
+    "direct_request": "NOT_RETAINED_IN_MAPPED_PACKETS",
+    "nested_realization": "NOT_ASSESSED",
+    "nested_numeric": "NOT_ASSESSED",
+    "archive_replay": "NOT_RETAINED_IN_MAPPED_PACKETS",
+    "online_identity": "NOT_RETAINED_IN_MAPPED_PACKETS",
+    "conditional_numeric": "NOT_ESTABLISHED_BY_MAPPED_PACKETS",
+    "numeric_scope": "",
+    "source_law": "NOT_ESTABLISHED_BY_MAPPED_PACKETS",
+    "difficulty": "NOT_ASSESSED",
+    "remaining": [
+      "Reconcile existing evidence, then fill uncovered direct SampledGeometryGraph archive/decode/online identity and independent numerical witnesses; existing tests or other packets may supply evidence after explicit review.",
+      "Confirm complete source-law and configuration semantics separately; these packets do not establish paper equivalence.",
+      "Add type-specific useful-difficulty evidence or an explicit inapplicability rationale."
+    ],
+    "evidence": [],
+    "existing_evidence": {
+      "document": "docs/issue-28-sampled-geometry-archive.md",
+      "document_sha256": "24326d6a8619c96746b64bde33f10485923fe02029760377a57be71564a8a46c",
+      "documentation_baseline": "4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+      "reported_execution_source": "60f13bafee12d03f6b26001e96c9db2b489b046c (comparison base)",
+      "scope": "Eight-family old/new complete serialized graph and stream-tail equivalence; geometry task adapters, observation modes, fitted families, custody and rollback. Equivalence is not an independent mathematical oracle.",
+      "review_status": "HISTORICAL_DOCUMENTED_CLAIM",
+      "current_replay": "NOT_RUN",
+      "limitation": "Historical author claim is retained, not newly accepted; ignored raw artifacts were not reopened by this map."
+    }
+  }
+]
