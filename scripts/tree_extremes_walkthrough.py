@@ -75,6 +75,9 @@ def run_card(card: dict, out: Path) -> dict:
             dict(sorted(Counter(row[t][-1] for row in task_paths).items()))
             for t in range(len(forest.trees))
         ],
+        "task_class_counts": np.bincount(task.targets.numpy(), minlength=forest.classes).tolist()
+        if forest.classes
+        else None,
         "archive": archive.name,
         "archive_episode_matches": loaded.episode() == task.episode(),
         "archive_replay_matches": torch.equal(replay.inputs, task.inputs)
@@ -88,7 +91,8 @@ def main(out: Path) -> None:
     out.mkdir(parents=True, exist_ok=False)
     results = [run_card(json.loads(path.read_text()), out) for path in sorted(CARDS.glob("*.json"))]
     checks = ("paths_match", "outputs_match", "archive_episode_matches", "archive_replay_matches")
-    summary = {r["case"]: {k: r[k] for k in (*checks, "task_leaf_counts")} for r in results}
+    kept = (*checks, "task_leaf_counts", "task_class_counts")
+    summary = {r["case"]: {k: r[k] for k in kept} for r in results}
     (out / "summary.json").write_text(json.dumps(summary, indent=2) + "\n")
     print(json.dumps(summary, indent=2))
     if not all(r[k] for r in results for k in checks):
