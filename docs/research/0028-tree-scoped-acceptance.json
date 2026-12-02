@@ -1,0 +1,132 @@
+{
+  "scope": "Operation-level evidence, not whole-record/source acceptance. All 63 original IDs and their qualifications remain unchanged in the crosswalk.",
+  "groups": [
+    {
+      "bundle": "fitted",
+      "ids": [
+        "M1.tree.01",
+        "M1.tree.02",
+        "M1.tree.03",
+        "M1.tree.04",
+        "M1.tree.05",
+        "M1.tree.06",
+        "M1.tree.07",
+        "M1.tree.08",
+        "I1.code.06",
+        "I1.code.07",
+        "I1.code.08",
+        "I1.code.10",
+        "OP.function.03",
+        "OP.function.04",
+        "OP.function.05",
+        "M2.mechanism.04",
+        "M2.mechanism.05",
+        "M2.mechanism.06",
+        "M2.outer.02",
+        "M1.boundary.02",
+        "SPEC.T02.01"
+      ],
+      "scoped_status": "VERIFIED",
+      "verified_or_implemented_scope": "Five backend families have finite native-output and replay evidence; named source law/lifetime qualifications remain per record.",
+      "evidence": "docs/issue-29-backend-compatibility.md"
+    },
+    {
+      "bundle": "recursive",
+      "ids": [
+        "M1.tree.09",
+        "M1.tree.10",
+        "M1.tree.11",
+        "M1.tree.12",
+        "M1.tree.13",
+        "M1.tree.14",
+        "M1.tree.15",
+        "M1.tree.16",
+        "M1.tree.17",
+        "M1.tree.18",
+        "M1.tree.19",
+        "M1.boundary.03"
+      ],
+      "scoped_status": "IMPLEMENTED",
+      "verified_or_implemented_scope": "Named topology/output/lifetime variants; finite independent extreme cards do not measure the whole sampled portfolio.",
+      "evidence": "docs/issue-28-mitra-recursive-forests.md"
+    },
+    {
+      "bundle": "tabforest",
+      "ids": [
+        "F1.tree.01",
+        "F1.tree.02",
+        "F1.tree.03",
+        "F1.tree.04",
+        "F1.tree.05",
+        "F1.code.01",
+        "F1.code.02",
+        "F1.code.03",
+        "F1.code.04",
+        "F1.boundary.05"
+      ],
+      "scoped_status": "VERIFIED",
+      "verified_or_implemented_scope": "Named numeric base/depth envelope, split search and native prediction checks; not exact outer-source mixture.",
+      "evidence": "docs/issue-28-tabforest-option-audit.md"
+    },
+    {
+      "bundle": "xgboost",
+      "ids": [
+        "I1.function.07",
+        "I1.code.09",
+        "OP.function.02"
+      ],
+      "scoped_status": "VERIFIED",
+      "verified_or_implemented_scope": "Actual native backend prediction/export/replay for authored finite cells; source multioutput/parameter laws retain separate audit.",
+      "evidence": "docs/issue-29-backend-compatibility.md"
+    },
+    {
+      "bundle": "source-boundary",
+      "ids": [
+        "I1.code.14",
+        "I1.boundary.01",
+        "F1.boundary.06",
+        "M2.outer.06"
+      ],
+      "scoped_status": "PENDING",
+      "verified_or_implemented_scope": "Outer assembly owned by #30; I1.code.14 separately implements the accepted finite-input rejection adaptation.",
+      "evidence": "docs/issue-29-closure-checklist.md"
+    },
+    {
+      "bundle": "direct-edge",
+      "ids": [
+        "P2.edge.06",
+        "L1.graph.08",
+        "L1.graph.09",
+        "OP.function.06",
+        "L2.structure.12",
+        "SPEC.T01.01"
+      ],
+      "scoped_status": "IMPLEMENTED",
+      "verified_or_implemented_scope": "Reusable direct structural tree operation; source-specific whole-graph equivalence not implied.",
+      "evidence": "docs/research/0028-tree-delivery-bundles.json"
+    },
+    {
+      "bundle": "oblivious",
+      "ids": [
+        "I2.function.02",
+        "I2.function.18",
+        "I2.function.19",
+        "I2.function.20",
+        "I2.function.21",
+        "SPEC.T01.02"
+      ],
+      "scoped_status": "VERIFIED",
+      "verified_or_implemented_scope": "Retained weighted features, calibration thresholds, Gaussian leaves, strict traversal and mean; historical independent numerical audit.",
+      "evidence": "docs/issue-28-i2-function-audit.md"
+    },
+    {
+      "bundle": "product",
+      "ids": [
+        "K1.structure.11"
+      ],
+      "scoped_status": "IMPLEMENTED",
+      "verified_or_implemented_scope": "Frozen product with tree child; full source-portfolio evidence remains separate.",
+      "evidence": "docs/issue-28-i2-function-audit.md"
+    }
+  ]
+}
