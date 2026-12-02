@@ -226,6 +226,20 @@ from .lib.structural_graph_algorithm import GraphRewrite as GraphRewrite
 from .lib.structural_graph_prior import AttachmentGraphPrior as AttachmentGraphPrior
 from .lib.structural_graph_prior import MotifGraphPrior as MotifGraphPrior
 from .lib.tabicl_activation_api import *  # noqa: F403
+from .lib.task_descriptor_measurement import (
+    MeasuredTaskSelection as MeasuredTaskSelection,
+)
+from .lib.task_descriptor_measurement import (
+    TaskDescriptorMeasurement as TaskDescriptorMeasurement,
+)
+from .lib.task_descriptor_measurement import (
+    measured_task_selection_from_dict as measured_task_selection_from_dict,
+)
+from .lib.task_descriptor_measurement import select_descriptor_tasks as select_descriptor_tasks
+from .lib.task_descriptor_selection import TaskDescriptor as TaskDescriptor
+from .lib.task_descriptor_selection import TaskDescriptorPlan as TaskDescriptorPlan
+from .lib.task_descriptor_selection import TaskDescriptorSelection as TaskDescriptorSelection
+from .lib.task_descriptor_selection import select_task_descriptors as select_task_descriptors
 from .lib.topology_graph_decoding import (
     topology_graph_from_dict as topology_graph_from_dict,
 )
