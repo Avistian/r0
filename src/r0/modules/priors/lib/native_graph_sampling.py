@@ -1,5 +1,7 @@
 """One shared preference scope for native domains and all structural mechanisms."""
 
+from typing import Any, cast
+
 import numpy as np
 import torch
 
@@ -55,6 +57,24 @@ def sample_native_graph(
     calibration_rng: np.random.Generator,
     fit_rng: np.random.Generator,
 ) -> SampledNativeGraph:
+    return replayable_native_graph(
+        request,
+        named_rng=named_rng,
+        raw_rng=raw_rng,
+        calibration_rng=calibration_rng,
+        fit_rng=fit_rng,
+    )
+
+
+def replayable_native_graph(
+    request: NativeGraphRequest,
+    *,
+    named_rng: np.random.Generator,
+    raw_rng: np.random.Generator,
+    calibration_rng: np.random.Generator,
+    fit_rng: np.random.Generator,
+    _retained: dict[str, Any] | None = None,
+) -> SampledNativeGraph:
     if type(request) not in (NativeGraphRequest, NativeParentGraphRequest):
         raise ValueError("native graph sampling requires its frozen request")
     callers = {"named": named_rng, "raw": raw_rng, "calibration": calibration_rng, "fit": fit_rng}
@@ -107,6 +127,13 @@ def sample_native_graph(
         for domain in domains:
             validate_native_domain(domain, registry.decisions)
         raw_limits = admit_native_construction(request, tuple(domains), tuple(mechanisms), registry)
+        frozen = None
+        if _retained is not None:
+            from r0.modules.priors.lib.native_frozen_custody import FrozenNativeFunctions
+
+            frozen = FrozenNativeFunctions(
+                _retained, request, tuple(mechanisms), registry, raw_limits
+            )
         ledger = RawDrawLedger(limits=raw_limits)
         nodes: list[NativeCausalNode] = []
         realizations: list[
@@ -124,7 +151,7 @@ def sample_native_graph(
                     JointRootRealization | RootFunctionRealization | ParentFunctionRealization
                 )
                 if isinstance(mechanism, JointRootPlan):
-                    realization = materialize_joint_root(
+                    realization = (materialize_joint_root if frozen is None else frozen.root)(
                         mechanism,
                         registry.decisions,
                         rng=streams["raw"],
@@ -134,6 +161,7 @@ def sample_native_graph(
                         limits=request.limits,
                         capture=capture,
                     )
+                    realization = cast(JointRootRealization, realization)
                     function, root = realization.function.function, realization.calibration.base
                 elif isinstance(mechanism, ParentFunctionPlan):
 
@@ -168,6 +196,7 @@ def sample_native_graph(
                         streams=streams,
                         capture=capture,
                         population=parent_population,
+                        frozen_function=frozen.function if frozen else None,
                         limits=request.limits,
                     )
                     function, root = realization.function, None
@@ -187,7 +216,9 @@ def sample_native_graph(
                         calibration = torch.cat(
                             [population.states[p] for p in request.parents[i]], dim=1
                         ).numpy()
-                    realization = materialize_joint_function(
+                    realization = (
+                        materialize_joint_function if frozen is None else frozen.function
+                    )(
                         mechanism,
                         registry.decisions,
                         rng=streams["raw"],
@@ -197,6 +228,7 @@ def sample_native_graph(
                         limits=request.limits,
                         capture=capture,
                     )
+                    realization = cast(RootFunctionRealization, realization)
                     function, root = realization.function, None
                 nodes.append(
                     NativeCausalNode(
@@ -218,7 +250,7 @@ def sample_native_graph(
             for rng in staged.values()
         )
         if isinstance(request, NativeParentGraphRequest):
-            return SampledNativeParentGraph(
+            result = SampledNativeParentGraph(
                 request,
                 tuple(domains),
                 tuple(mechanisms),
@@ -231,15 +263,21 @@ def sample_native_graph(
                 raw_limits,
                 calibrations=tuple(receipts),
             )
-        return SampledNativeGraph(
-            request,
-            tuple(domains),
-            tuple(mechanisms),
-            registry,
-            tuple(realizations),
-            raw,
-            recipe,
-            initial,
-            final,
-            raw_limits,
-        )
+        else:
+            result = SampledNativeGraph(
+                request,
+                tuple(domains),
+                tuple(mechanisms),
+                registry,
+                tuple(realizations),
+                raw,
+                recipe,
+                initial,
+                final,
+                raw_limits,
+            )
+
+        if frozen is not None:
+            assert _retained is not None
+            frozen.finish(result, _retained)
+        return result

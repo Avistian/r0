@@ -49,6 +49,10 @@ def categorical_controls(construction: GraphConstruction):
             nested = json.loads(cast(dict[str, Any], controls)["controls_json"])
             if type(nested) is not dict:
                 raise ValueError("categorical component construction controls must be an object")
+            if cast(dict[str, Any], nested).get("topology") == "source-quality-retry":
+                raise ValueError(
+                    "categorical quality sources require outer failure-custody binding"
+                )
             if cast(dict[str, Any], nested).get("topology") == "categorical-source":
                 raise ValueError("nested categorical source mixtures are not supported")
         if (

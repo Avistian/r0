@@ -33,34 +33,8 @@ def native_graph_from_dict(data: object, *, limits: CausalLimits) -> SampledNati
             and cast(dict[str, Any], raw_request).get("version") == "native-parent-graph-request-v1"
         )
         record = functional_record(data, SampledNativeParentGraph if parent else SampledNativeGraph)
-        kind = NativeParentGraphRequest if parent else NativeGraphRequest
-        request = functional_record(record["request"], kind)
-        if parent:
-            request["composition"] = ParentCompositionPrior(
-                **functional_record(request["composition"], ParentCompositionPrior)
-            )
-        declared = CausalLimits(**functional_record(request["limits"], CausalLimits))
-        if any(
-            getattr(declared, f.name) > getattr(limits, f.name) for f in dataclass_fields(limits)
-        ):
-            raise ValueError("native construction declared limits exceed caller limits")
-        admit_function_metadata(data, declared)
-        request["limits"] = declared
-        request["raw_limits"] = RawDrawLimits(
-            **functional_record(request["raw_limits"], RawDrawLimits)
-        )
-        request["domains"] = tuple(
-            native_domain_prior_from_dict(raw) for raw in functional_array(request["domains"])
-        )
-        for key in ("parents", "observed"):
-            request[key] = tuple(functional_array(row) for row in functional_array(request[key]))
-        request["target"] = functional_array(request["target"])
-        request["function_prior"] = decode_joint_function_prior(request["function_prior"])
-        root = functional_record(request["root_prior"], JointRootPrior)
-        root["families"] = functional_array(root["families"])
-        root["function"] = decode_joint_function_prior(root["function"])
-        request["root_prior"] = JointRootPrior(**root)
-        frozen = kind(**request)
+        frozen = native_request_from_dict(record["request"], limits=limits)
+        admit_function_metadata(data, frozen.limits)
         initial = functional_array(record["initial"])
         if len(initial) != 4:
             raise ValueError("native construction requires four initial streams")
@@ -110,3 +84,42 @@ def native_domain_prior_from_dict(data: object) -> NativeDomainPrior:
             functional_array(row) for row in functional_array(domain["concentration_vectors"])
         )
     return kind(**domain)
+
+
+def native_request_from_dict(data: object, *, limits: CausalLimits) -> NativeGraphRequest:
+    """Strict request-only decoding shared by complete and frozen construction replay."""
+    try:
+        parent = (
+            type(data) is dict
+            and cast(dict[str, Any], data).get("version") == "native-parent-graph-request-v1"
+        )
+        kind = NativeParentGraphRequest if parent else NativeGraphRequest
+        request = functional_record(data, kind)
+        if parent:
+            request["composition"] = ParentCompositionPrior(
+                **functional_record(request["composition"], ParentCompositionPrior)
+            )
+        declared = CausalLimits(**functional_record(request["limits"], CausalLimits))
+        if any(
+            getattr(declared, f.name) > getattr(limits, f.name) for f in dataclass_fields(limits)
+        ):
+            raise ValueError("native construction declared limits exceed caller limits")
+        admit_function_metadata(data, declared)
+        request["limits"] = declared
+        request["raw_limits"] = RawDrawLimits(
+            **functional_record(request["raw_limits"], RawDrawLimits)
+        )
+        request["domains"] = tuple(
+            native_domain_prior_from_dict(raw) for raw in functional_array(request["domains"])
+        )
+        for key in ("parents", "observed"):
+            request[key] = tuple(functional_array(row) for row in functional_array(request[key]))
+        request["target"] = functional_array(request["target"])
+        request["function_prior"] = decode_joint_function_prior(request["function_prior"])
+        root = functional_record(request["root_prior"], JointRootPrior)
+        root["families"] = functional_array(root["families"])
+        root["function"] = decode_joint_function_prior(root["function"])
+        request["root_prior"] = JointRootPrior(**root)
+        return kind(**request)
+    except (TypeError, KeyError, OverflowError, RecursionError) as error:
+        raise ValueError("malformed native request") from error
