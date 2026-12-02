@@ -17,7 +17,7 @@ def source_inspection(
     component: int | None,
     limits: CausalLimits | None,
 ) -> dict[str, Any] | None:
-    if raw.get("version") == "sampled-i2-proposed-geometry-v1":
+    if raw.get("version") in ("sampled-i2-proposed-geometry-v1", "sampled-i2-pipeline-geometry-v2"):
         from r0.modules.priors.lib.i2_geometry_inspection import i2_geometry_steps
 
         if component is not None:
