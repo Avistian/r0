@@ -1,0 +1,41 @@
+id,option,disposition,status,scope_group,documentation
+P1.graph.01,Layered sparse neural DAG,REQUIRED_28,implemented_verified,P1-implemented_verified,docs/issue-28-p1-option-audit.md;docs/issue-28-topology-sampling.md
+P1.graph.02,Random observed feature nodes,REQUIRED_28,implemented_verified,P1-implemented_verified,docs/issue-28-network-observations.md;docs/issue-28-option-progress.md;docs/issue-28-p1-option-audit.md
+P1.graph.03,Random internal target node,REQUIRED_28,implemented_verified,P1-implemented_verified,docs/issue-28-option-progress.md;docs/issue-28-p1-option-audit.md
+P1.graph.04,Final-layer target node,REQUIRED_28,implemented_verified,P1-implemented_verified,docs/issue-28-option-progress.md;docs/issue-28-p1-option-audit.md
+P1.graph.05,Hidden unobserved nodes,REQUIRED_28,implemented_verified,P1-implemented_verified,docs/issue-28-option-progress.md;docs/issue-28-p1-option-audit.md
+P1.graph.06,Contiguous block feature selection,REQUIRED_28,implemented_verified,P1-implemented_verified,docs/issue-28-option-progress.md;docs/issue-28-p1-option-audit.md
+P1.graph.07,Unrestricted feature selection,REQUIRED_28,implemented_verified,P1-implemented_verified,docs/issue-28-option-progress.md;docs/issue-28-p1-option-audit.md
+P1.graph.08,Preserved feature order,REQUIRED_28,implemented_verified,P1-implemented_verified,docs/issue-28-option-progress.md;docs/issue-28-p1-option-audit.md
+P1.graph.09,Permuted feature order,REQUIRED_28,implemented_verified,P1-implemented_verified,docs/issue-28-option-progress.md;docs/issue-28-p1-option-audit.md
+P1.net.01,Standalone random BNN,REQUIRED_28,implemented_verified,P1-implemented_verified,docs/issue-28-option-progress.md;docs/issue-28-p1-network-option-audit.md;docs/issue-28-p1-option-audit.md;docs/issue-28-structural-networks.md
+P1.net.02,Individual edge masks,REQUIRED_28,implemented_verified,P1-implemented_verified,docs/issue-28-p1-network-option-audit.md;docs/issue-28-p1-option-audit.md
+P1.net.03,Block weight masks,REQUIRED_28,implemented_verified,P1-implemented_verified,docs/issue-28-p1-network-option-audit.md;docs/issue-28-p1-option-audit.md
+P1.net.04,Input importance multipliers,REQUIRED_28,implemented_verified,P1-implemented_verified,docs/issue-28-network-hyperpriors.md;docs/issue-28-p1-network-option-audit.md;docs/issue-28-p1-option-audit.md
+P1.net.05,Shared node-noise statistics,REQUIRED_28,implemented_verified,P1-implemented_verified,docs/issue-28-p1-network-option-audit.md;docs/issue-28-pipeline-family-plan.md;docs/issue-28-p1-option-audit.md
+P1.net.06,Per-node noise statistics,REQUIRED_28,implemented_verified,P1-implemented_verified,docs/issue-28-p1-network-option-audit.md;docs/issue-28-p1-option-audit.md
+P1.net.07,Architecture TNLU hyperprior,REQUIRED_28,implemented_verified,P1-implemented_verified,docs/issue-28-p1-network-option-audit.md;docs/issue-28-p1-option-audit.md
+P1.net.08,Weight-scale TNLU hyperprior,REQUIRED_28,implemented_verified,P1-implemented_verified,docs/issue-28-p1-network-option-audit.md;docs/issue-28-p1-option-audit.md
+P1.net.09,Noise-scale TNLU hyperprior,REQUIRED_28,implemented_verified,P1-implemented_verified,docs/issue-28-network-hyperpriors.md;docs/issue-28-p1-network-option-audit.md;docs/issue-28-p1-option-audit.md
+P1.net.10,Beta dropout hyperprior,REQUIRED_28,implemented_verified,P1-implemented_verified,docs/issue-28-p1-network-option-audit.md;docs/issue-28-p1-option-audit.md
+P1.root.01,Gaussian roots,REQUIRED_28,implemented_verified,P1-implemented_verified,docs/issue-28-exogenous-laws.md;docs/issue-28-p1-option-audit.md;docs/issue-28-root-option-audit.md;docs/issue-28-source-root-laws.md
+P1.root.02,Zipfian roots,REQUIRED_28,implemented_verified,P1-implemented_verified,docs/issue-28-root-option-audit.md;docs/issue-28-p1-option-audit.md
+P1.root.03,Multivariate-distribution roots,REQUIRED_28,source_undisclosed,P1-source_undisclosed,docs/issue-28-option-progress.md;docs/issue-28-p1-option-audit.md;docs/issue-28-root-option-audit.md
+P1.code.01,Activation-linear-noise ordering,REQUIRED_28,implemented_verified,P1-implemented_verified,docs/issue-28-p1-option-audit.md
+P1.code.02,"Uniform[0,1] roots",REQUIRED_28,implemented_verified,P1-implemented_verified,docs/issue-28-exogenous-laws.md;docs/issue-28-p1-option-audit.md;docs/issue-28-root-option-audit.md;docs/issue-28-source-root-laws.md
+P1.code.03,Pre-sampled root means and scales,REQUIRED_28,implemented_verified,P1-implemented_verified,docs/issue-28-root-option-audit.md;docs/issue-28-p1-option-audit.md
+P1.code.04,Standard-normal roots,REQUIRED_28,implemented_verified,P1-implemented_verified,docs/issue-28-root-option-audit.md;docs/issue-28-p1-option-audit.md
+P1.code.05,Multinomial root categories,REQUIRED_28,implemented_verified,P1-implemented_verified,docs/issue-28-p1-option-audit.md;docs/issue-28-root-option-audit.md
+P1.code.06,Clipped Zipf roots,REQUIRED_28,implemented_verified,P1-implemented_verified,docs/issue-28-root-option-audit.md;docs/issue-28-p1-option-audit.md
+P1.code.07,Individual-mask source scaling,REQUIRED_28,implemented_verified,P1-implemented_verified,docs/issue-28-p1-option-audit.md;docs/issue-28-structural-networks.md
+P1.code.08,Block-mask source scaling,REQUIRED_28,implemented_verified,P1-implemented_verified,docs/issue-28-p1-option-audit.md
+P1.code.09,First layer exempt from individual dropout,REQUIRED_28,implemented_verified,P1-implemented_verified,docs/issue-28-p1-option-audit.md
+P1.code.10,Framework-default affine biases,REQUIRED_28,implemented_verified,P1-implemented_verified,docs/issue-28-p1-option-audit.md
+P1.code.11,Homogeneous activations,REQUIRED_28,implemented_verified,P1-implemented_verified,docs/issue-28-p1-option-audit.md
+P1.code.12,Mixed layer activations,REQUIRED_28,implemented_verified,P1-implemented_verified,docs/issue-28-p1-option-audit.md
+P1.code.13,Per-channel half-normal innovation scales,REQUIRED_28,implemented_verified,P1-implemented_verified,docs/issue-28-p1-option-audit.md
+P1.code.14,Multi-node class readout,REQUIRED_28,implemented_verified,P1-implemented_verified,docs/issue-28-p1-option-audit.md
+P1.code.15,Uniform arbitrary target source index range,REQUIRED_28,implemented_verified,P1-implemented_verified,docs/issue-28-p1-option-audit.md
+P1.code.16,Nonfinite sentinel behavior,REQUIRED_28,implemented_verified,P1-implemented_verified,docs/issue-28-p1-option-audit.md
+P2.graph.01,Growing-network redirection,REQUIRED_28,implemented_verified,P2-implemented_verified,docs/issue-28-p2-topology-audit.md;docs/issue-28-topology-sampling.md;docs/issue-28-p2-mechanism-readout-audit.md
+P2.graph.02,Single connected graph,REQUIRED_28,implemented_verified,P2-implemented_verified,docs/issue-28-p2-topology-audit.md;docs/issue-28-p2-mechanism-readout-audit.md

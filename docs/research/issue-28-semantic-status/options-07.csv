@@ -1,0 +1,41 @@
+id,option,disposition,status,scope_group,documentation
+I2.activation.15,Source sign(0)=1,REQUIRED_28,implemented_verified,I2-implemented_verified,docs/issue-28-i2-activation-audit.md;docs/issue-28-i2-structure-audit.md
+I2.activation.16,Source Heaviside(0)=1,REQUIRED_28,implemented_verified,I2-implemented_verified,docs/issue-28-i2-activation-audit.md;docs/issue-28-i2-structure-audit.md
+I2.activation.17,Fractional-part modulo,REQUIRED_28,implemented_verified,I2-implemented_verified,docs/issue-28-i2-activation-audit.md;docs/issue-28-i2-structure-audit.md
+I2.activation.18,Standard fixed/Relu-power/signed-power selector,REQUIRED_28,implemented_verified,I2-implemented_verified,docs/issue-28-i2-activation-audit.md;docs/issue-28-activation-priors.md;docs/issue-28-nonlinear-mechanisms.md;docs/issue-28-i2-structure-audit.md
+I2.activation.19,Plain activation selector including reciprocal/integer powers,REQUIRED_28,implemented_verified,I2-implemented_verified,docs/issue-28-i2-activation-audit.md;docs/issue-28-i2-structure-audit.md
+I2.activation.20,Input standardization,REQUIRED_28,implemented_verified,I2-implemented_verified,docs/issue-28-i2-activation-audit.md;docs/issue-28-nonlinear-mechanisms.md;docs/issue-28-standardization.md;docs/issue-28-i2-structure-audit.md
+I2.activation.21,Input random rescaling,REQUIRED_28,implemented_verified,I2-implemented_verified,docs/issue-28-i2-activation-audit.md;docs/issue-28-i2-structure-audit.md
+I2.activation.22,Input sample-derived shifts,REQUIRED_28,implemented_verified,I2-implemented_verified,docs/issue-28-i2-activation-audit.md;docs/issue-28-i2-structure-audit.md
+I2.activation.23,Output standardization,REQUIRED_28,implemented_verified,I2-implemented_verified,docs/issue-28-i2-activation-audit.md;docs/issue-28-standardization.md;docs/issue-28-i2-structure-audit.md
+I2.activation.24,Batch-scalar L2 normalization,REQUIRED_28,implemented_verified,I2-implemented_verified,docs/issue-28-i2-activation-audit.md;docs/issue-28-i2-structure-audit.md
+A1.structure.01,Cauchy graph base,REQUIRED_28,implemented_unverified,A1-implemented_unverified,docs/issue-28-atomic-delivery.md
+A1.structure.02,Vector-node base,REQUIRED_28,implemented_unverified,A1-implemented_unverified,docs/issue-28-atomic-delivery.md
+A1.structure.03,Independent node-function choice,REQUIRED_28,implemented_unverified,A1-implemented_unverified,docs/issue-28-atomic-delivery.md
+A1.structure.04,Conditional function-parameter choice,REQUIRED_28,implemented_unverified,A1-implemented_unverified,docs/issue-28-atomic-delivery.md
+A1.structure.05,Partial-channel observation,REQUIRED_28,implemented_unverified,A1-implemented_unverified,docs/issue-28-atomic-delivery.md
+A1.structure.06,Discretization categoricals,REQUIRED_28,implemented_unverified,A1-implemented_unverified,docs/issue-28-atomic-delivery.md
+A1.structure.07,Stochastic-softmax categoricals,REQUIRED_28,implemented_unverified,A1-implemented_unverified,docs/issue-28-atomic-delivery.md
+A1.structure.08,Cardinality/emission/one-hot consistency,REQUIRED_28,implemented_unverified,A1-implemented_unverified,docs/issue-28-atomic-delivery.md
+A1.structure.09,Dirichlet class frequencies,REQUIRED_28,implemented_unverified,A1-implemented_unverified,docs/issue-28-atomic-delivery.md;docs/issue-28-class-frequencies.md
+A1.unknown.01,Unnamed richer function catalog,UNDISCLOSED,source_undisclosed,A1-source_undisclosed,docs/issue-28-atomic-delivery.md
+A1.unknown.02,Unnamed additional frequency-distribution catalog,UNDISCLOSED,source_undisclosed,A1-source_undisclosed,docs/issue-28-atomic-delivery.md
+A1.unknown.03,Converter-versus-function description ambiguity,UNDISCLOSED,source_undisclosed,A1-source_undisclosed,docs/issue-28-atomic-delivery.md
+K1.structure.01,Per-table Dirichlet function preferences,REQUIRED_28,implemented_unverified,K1-implemented_unverified,docs/issue-28-activation-priors.md;docs/issue-28-atomic-delivery.md
+K1.structure.02,Per-table Dirichlet activation preferences,REQUIRED_28,implemented_unverified,K1-implemented_unverified,docs/issue-28-activation-priors.md;docs/issue-28-atomic-delivery.md
+K1.structure.03,Per-table Dirichlet converter preferences,REQUIRED_28,implemented_unverified,K1-implemented_unverified,docs/issue-28-atomic-delivery.md
+K1.structure.04,Retain target-disconnected graph,REQUIRED_28,implemented_unverified,K1-implemented_unverified,docs/issue-28-atomic-delivery.md
+K1.structure.05,L1 cluster distance,REQUIRED_28,implemented_unverified,K1-implemented_unverified,docs/issue-28-atomic-delivery.md
+K1.structure.06,L2 cluster distance,REQUIRED_28,implemented_unverified,K1-implemented_unverified,docs/issue-28-atomic-delivery.md
+K1.structure.07,Variable cluster log-width spread,REQUIRED_28,implemented_unverified,K1-implemented_unverified,docs/issue-28-atomic-delivery.md
+K1.structure.08,K1-described historical I2 fixed-width spread,REQUIRED_28,implemented_unverified,K1-implemented_unverified,docs/issue-28-atomic-delivery.md
+K1.structure.09,Product with MLP child,REQUIRED_28,implemented_unverified,K1-implemented_unverified,docs/issue-28-atomic-delivery.md
+K1.structure.10,Product with cluster child,REQUIRED_28,implemented_unverified,K1-implemented_unverified,docs/issue-28-atomic-delivery.md
+K1.structure.11,Product with tree child,REQUIRED_28,implemented_unverified,K1-implemented_unverified,docs/issue-28-atomic-delivery.md
+K1.structure.12,Product with discretization child,REQUIRED_28,implemented_unverified,K1-implemented_unverified,docs/issue-28-atomic-delivery.md
+K1.structure.13,Product with GP child,REQUIRED_28,implemented_unverified,K1-implemented_unverified,docs/issue-28-atomic-delivery.md
+K1.structure.14,Product with linear child,REQUIRED_28,implemented_unverified,K1-implemented_unverified,docs/issue-28-atomic-delivery.md
+K1.structure.15,Product with quadratic child,REQUIRED_28,implemented_unverified,K1-implemented_unverified,docs/issue-28-atomic-delivery.md
+K1.structure.16,Deterministic argmax categories,REQUIRED_28,implemented_unverified,K1-implemented_unverified,docs/issue-28-atomic-delivery.md
+K1.structure.17,Linear target reconstruction mechanism,REQUIRED_28,implemented_unverified,K1-implemented_unverified,docs/issue-28-atomic-delivery.md
+K1.structure.18,MLP target reconstruction mechanism,REQUIRED_28,implemented_unverified,K1-implemented_unverified,docs/issue-28-atomic-delivery.md
