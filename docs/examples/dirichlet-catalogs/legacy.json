@@ -1,0 +1,11 @@
+{
+  "status": "PASS",
+  "baseline_checkout": "3abf65fe84aa68e05131ad2b2f6c97d35f48297e",
+  "baseline_production_source": "4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+  "baseline_src_diff": "EMPTY",
+  "snapshot_bytes": 98778,
+  "snapshot_sha256": "7041fb7516c2cd17b5054708ccda83fb51c0f254e24ffb96730c047aa1701408",
+  "scope": "six legacy meta/global/local x shared/refresh records and RNG states plus full sampled graph/recipe/mechanism/arrays",
+  "new_default_fields": "NONE",
+  "full_source_equivalence": "NOT_CLAIMED"
+}
