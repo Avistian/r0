@@ -26,6 +26,9 @@ def function_requests(
     outputs: int,
     prior: JointFunctionPrior,
     parameters: FunctionParameters = (),
+    *,
+    slot: str | None = None,
+    cheap: bool = False,
 ) -> FunctionRequests:
     if family == "tree":
         return tree_requests()
@@ -74,6 +77,8 @@ def function_requests(
             )
         return (*requests, ("distance_p", NumericalParameter("cat_disc_p", 0.5, 4.0, scale="log")))
     if family == "em":
+        profile = prior.cluster_profile(slot, cheap=cheap) if slot is not None else None
+        suffix = profile.token() if profile is not None else ""
         return (
             (
                 "components",
@@ -85,9 +90,33 @@ def function_requests(
                     integer="source-clip-floor-v1",
                 ),
             ),
-            ("spread_factor", NumericalParameter("gen_em_assignment_std_factor", 0.0, 1.0)),
-            ("distance_p", NumericalParameter("gen_em_assignment_p_inv", 1.0, 4.0, scale="log")),
-            ("distance_q", NumericalParameter("gen_em_assignment_q", 1.0, 2.0)),
+            (
+                "spread_factor",
+                NumericalParameter(
+                    "kumo_log_width_spread/" + suffix,
+                    profile.spread_low,
+                    profile.spread_high,
+                    mode="local",
+                )
+                if profile is not None
+                else NumericalParameter("gen_em_assignment_std_factor", 0.0, 1.0),
+            ),
+            (
+                "distance_p",
+                NumericalParameter(
+                    "kumo_distance_p/" + suffix, profile.distance_p, profile.distance_p
+                )
+                if profile is not None
+                else NumericalParameter("gen_em_assignment_p_inv", 1.0, 4.0, scale="log"),
+            ),
+            (
+                "distance_q",
+                NumericalParameter(
+                    "kumo_distance_q/" + suffix, profile.distance_q, profile.distance_q
+                )
+                if profile is not None
+                else NumericalParameter("gen_em_assignment_q", 1.0, 2.0),
+            ),
         )
     return ()
 

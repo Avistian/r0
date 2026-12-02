@@ -81,7 +81,9 @@ def sample_joint_function(
             raise ValueError("unsupported function plan branch")
         parameters = tuple(
             (role, _parameter(operation, role, request))
-            for role, request in function_requests(family, calibration_rows, output_width, prior)
+            for role, request in function_requests(
+                family, calibration_rows, output_width, prior, slot=slot, cheap=cheap
+            )
         )
         weights = None
         if family == "gp" and dict(parameters)["product_kernel"] is False:
