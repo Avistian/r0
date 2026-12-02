@@ -168,3 +168,28 @@ Current known blockers to Gate 4 are the unfinished training runtime/selected le
 frozen development evaluation, practical training margins and authorized execution
 budget. These do not excuse missing generator implementation options. Missing
 generator code stays in #28–#30 and receives its own implementation PR.
+
+## Connection to published evaluation methods
+
+[TabICL §5.3 and Figure 9](https://openreview.net/pdf/c8aab432ba86c6c4c025525580fc90720bc26d64.pdf#page=9)
+compare pretraining with and without tree-based SCMs under the same stage-one
+training setup, then measure performance across real datasets. This motivates
+Gate 4's controlled generator ablation; it does not certify our implementation.
+
+[MITRA](https://proceedings.nips.cc/paper_files/paper/2025/file/177d68f4adef163b7b123b5c5adb3c60-Paper-Conference.pdf)
+separates individual-prior effectiveness, within-prior diversity/overfitting and
+cross-prior distinctiveness. Once the learner and execution budget are available,
+extend Gate 4 with a cross-prior matrix: train the same learner on each candidate
+prior, evaluate fresh held-out tasks from every prior, and retain the diagonal
+versus cross-prior losses alongside real-data generalization. A prior that only
+creates unpredictable noise must not earn credit for high cross-prior loss.
+These are training experiments, not substitutes for numerical generator checks.
+They remain `NOT_MEASURED` until actually run.
+
+Our constant/linear/tree context-learning-curve screen is an explicitly authored
+lower-cost diagnostic. It neither reproduces MITRA's trained-TFM comparisons nor
+proves foundation-model benefit. Visual galleries and marginal distributions can
+reveal defects, but alone establish neither learnability nor useful difficulty.
+
+For runnable diverse sampling, saved data and online consumption examples, see
+[the practical guide](diverse-datasets-training.md) (delivery PR #214).
