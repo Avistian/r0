@@ -1,0 +1,189 @@
+{
+  "inventory_ids": [
+    "TA.boundary.01",
+    "TA.boundary.02",
+    "TA.boundary.03",
+    "TA.boundary.04"
+  ],
+  "tasks": [
+    {
+      "reference_tau": 2.0542875514751304,
+      "actual_tau": 2.054287552833557,
+      "scalar_kl": 0.10000000013018061,
+      "max_weight_error": 9.416273316631418e-12,
+      "stratum_masses": {
+        "0": 0.02356615955929475,
+        "1": 0.05574139662121595,
+        "2": 0.0447193803632312,
+        "3": 0.06736849497164492,
+        "4": 0.08889217637366371,
+        "5": 0.2276386472022093,
+        "6": 0.1154470643291284,
+        "7": 0.12499178598757953,
+        "8": 0.16838432006444937,
+        "9": 0.08325057452758275
+      },
+      "task_type": "regression",
+      "method": "label",
+      "config_sha256": "98c18702a18f23faf7f90d3c7838fa4009f78fdd48e916ff1b1c55807d5f364e",
+      "archive_sha256": "00f014cba31f8997e50173bdd1e7422af60f6ee2d05de7fc4f7a9825927c6ef7",
+      "duplicates": 4,
+      "saved_online_identity": "PASS"
+    },
+    {
+      "reference_tau": 0.4639482688540244,
+      "actual_tau": 0.46394824981689453,
+      "scalar_kl": 0.09999999199438475,
+      "max_weight_error": 7.559923520528145e-10,
+      "stratum_masses": {
+        "0": 0.004291110898714015,
+        "1": 0.0083846489558429,
+        "2": 0.01938899605633184,
+        "3": 0.06411305100432979,
+        "4": 0.09287716070471827,
+        "5": 0.15311294886316731,
+        "6": 0.24043590729839237,
+        "7": 0.18589085274766434,
+        "8": 0.13775567915012338,
+        "9": 0.0937496443207158
+      },
+      "task_type": "regression",
+      "method": "covariate",
+      "config_sha256": "13c7fe1a2a5f96ded2bf129bad6611e655a9a3741471eb47758e0296589e0155",
+      "archive_sha256": "6907bc996e6a405d5efcf4559446d1e7826b92cb6bcd6447ef2fefbb3f2a12d3",
+      "duplicates": 3,
+      "saved_online_identity": "PASS"
+    },
+    {
+      "reference_tau": 0.9903930739404364,
+      "actual_tau": 0.9903930425643921,
+      "scalar_kl": 0.09999999448783989,
+      "max_weight_error": 7.88848170812928e-10,
+      "stratum_masses": {
+        "0": 0.015625,
+        "1": 0.023437500000000003,
+        "2": 0.0390625,
+        "3": 0.10937499999999999,
+        "4": 0.125,
+        "5": 0.17968749999999994,
+        "6": 0.21874999999999997,
+        "7": 0.14062499999999997,
+        "8": 0.09374999999999999,
+        "9": 0.0546875
+      },
+      "task_type": "regression",
+      "method": "conditional",
+      "config_sha256": "d0f730eac6cccbd90e746e0c12da255f0f6d063d850eea871210aeb9474caacd",
+      "archive_sha256": "37e0201e708f31a6452e1a0c562fb1613deb031e0bc47a7dabf75d04d18b2522",
+      "duplicates": 1,
+      "saved_online_identity": "PASS"
+    },
+    {
+      "reference_tau": 4.214329043999986,
+      "actual_tau": 4.214329242706299,
+      "scalar_kl": 0.10000000855848355,
+      "max_weight_error": 1.4774093233527186e-10,
+      "stratum_masses": {
+        "0": 0.2948760944025051,
+        "1": 0.7051239055974949
+      },
+      "task_type": "binary",
+      "method": "label",
+      "config_sha256": "0e388b043bd5debbb3bbe68cfe3a04770f5e44c7e3310a512e65f1920a7d800c",
+      "archive_sha256": "a46a5209ad1a92afe40f1e301f64d61f999590ded5c66eefec32e78bae0eec00",
+      "duplicates": 1,
+      "saved_online_identity": "PASS"
+    },
+    {
+      "reference_tau": 0.4639482688540244,
+      "actual_tau": 0.46394824981689453,
+      "scalar_kl": 0.09999999199438475,
+      "max_weight_error": 7.559923520528145e-10,
+      "stratum_masses": {
+        "0": 0.4378821848886584,
+        "1": 0.5621178151113416
+      },
+      "task_type": "binary",
+      "method": "covariate",
+      "config_sha256": "99b3ba082d22e267dbe6157a2e8c7d1ac46d8f27752e4c6c100fd296851c83b3",
+      "archive_sha256": "8dba05cfe20be2a256f94aa103b51a80bc62554273cccbce3cf2edf9429a5303",
+      "duplicates": 3,
+      "saved_online_identity": "PASS"
+    },
+    {
+      "reference_tau": 0.5351423813843332,
+      "actual_tau": 0.5351423621177673,
+      "scalar_kl": 0.09999999332048327,
+      "max_weight_error": 4.723404688211641e-10,
+      "stratum_masses": {
+        "0": 0.515625,
+        "1": 0.48437500000000006
+      },
+      "task_type": "binary",
+      "method": "conditional",
+      "config_sha256": "52f415f3c9028c3ef751e96b6ebd1f03171ce7e0f27292015ee68a3ee3e1629b",
+      "archive_sha256": "a571ed669637003f0934ca35f7d316e40560370f35b79ec91036d10eb1cda83e",
+      "duplicates": 2,
+      "saved_online_identity": "PASS"
+    },
+    {
+      "reference_tau": 3.083101133253553,
+      "actual_tau": 3.083101272583008,
+      "scalar_kl": 0.10000000916536136,
+      "max_weight_error": 3.0596838083984945e-10,
+      "stratum_masses": {
+        "0": 0.3322378567349121,
+        "1": 0.4340806262631161,
+        "2": 0.23368151700197143
+      },
+      "task_type": "multiclass",
+      "method": "label",
+      "config_sha256": "13c232fa120432c0d485a25182da5dde45844010e95279bda8a4d7db1a943660",
+      "archive_sha256": "9c03477016ac9fda71c272448f5c55a2d9b2c3a31fdfb78b3af96dac0549e129",
+      "duplicates": 2,
+      "saved_online_identity": "PASS"
+    },
+    {
+      "reference_tau": 0.4639482688540244,
+      "actual_tau": 0.46394824981689453,
+      "scalar_kl": 0.09999999199438475,
+      "max_weight_error": 7.559923520528145e-10,
+      "stratum_masses": {
+        "0": 0.4001978844825371,
+        "1": 0.3272790715759998,
+        "2": 0.27252304394146315
+      },
+      "task_type": "multiclass",
+      "method": "covariate",
+      "config_sha256": "8310535ddad7a9d8f27303f1353e6f1ece4fa055ab20f96968d1ec5c6a0b3c1e",
+      "archive_sha256": "4fb56db8e889be32bc16e802644cac4b15e4ca541fb7c94e767c00dabbb74f29",
+      "duplicates": 3,
+      "saved_online_identity": "PASS"
+    },
+    {
+      "reference_tau": 0.6199841481562329,
+      "actual_tau": 0.6199841499328613,
+      "scalar_kl": 0.10000000053972083,
+      "max_weight_error": 3.652839836165711e-11,
+      "stratum_masses": {
+        "0": 0.3671875,
+        "1": 0.24218749999999997,
+        "2": 0.390625
+      },
+      "task_type": "multiclass",
+      "method": "conditional",
+      "config_sha256": "ee0d9ee78b13833f1f64f62d40b2945caa1af5dbd4b3bf9ad374ffae6ab10b98",
+      "archive_sha256": "ebb0b3116cc7faea52d76e6497f7fff6a46594c055470df6c9f3d4a72ce64ded",
+      "duplicates": 4,
+      "saved_online_identity": "PASS"
+    }
+  ],
+  "trained_tasks": 0,
+  "resume_new_tasks": 0,
+  "files": {
+    "scripts/reweighted_environment_walkthrough.py": "76a7404ebd083b790166ca323418cba822633c44e9aa3d5e27850fb154639f3b",
+    "src/r0/modules/priors/lib/environment_weights.py": "11b3a5ea5d23a97cde65c034fdf26dd4c9192b61e977bda6f090ac3a6e686d9e",
+    "src/r0/modules/priors/lib/reweighted_environment.py": "900d83aa83719914cd7d89e409d0f05decc365775e17246a965861a533e01309",
+    "src/r0/modules/priors/lib/environment_inspection.py": "fd422cc2de5eb4ba855ec139dcbd23db99ddfc284df93393227b2e4e56b6cc82"
+  }
+}
