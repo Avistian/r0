@@ -32,8 +32,38 @@ def generator_campaign(
     V9 adds 672 fresh edge-noise scale cells.
     V10 adds 56 joint source/observation-policy cells.
     V11 adds 180 fresh I1 retry and I2 graph-proposal cells.
+    V12 adds 24 k-means/farthest-point observation cells over fresh networks.
     See docs/generator-campaign-preset.md for omissions and pilot requirements.
     """
+    if version == "generator-campaign-candidate-v12":
+        from r0.modules.generation.lib.campaign_diverse_observations import (
+            diverse_observation_campaign_strata,
+        )
+
+        previous = generator_campaign(
+            total=total,
+            seed=seed,
+            shard_size=shard_size,
+            minimum_per_stratum=minimum_per_stratum,
+            causal_limits=causal_limits,
+            version="generator-campaign-candidate-v11",
+        )
+        preserved = tuple(
+            replace(
+                cell,
+                tags=tuple(
+                    (key, version if key == "campaign" else value) for key, value in cell.tags
+                ),
+            )
+            for cell in previous.strata
+        )
+        return replace(
+            previous,
+            strata=preserved
+            + diverse_observation_campaign_strata(
+                seed=seed, minimum=minimum_per_stratum, limits=causal_limits, version=version
+            ),
+        )
     if version not in (
         "generator-campaign-candidate-v1",
         "generator-campaign-candidate-v2",

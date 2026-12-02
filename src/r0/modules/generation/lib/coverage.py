@@ -45,6 +45,17 @@ def fresh_source_request(request: RunRequest) -> bool:
     if request.construction is not None:
         if (
             json.loads(request.construction.controls_json).get("topology")
+            == "diverse-network-observations"
+        ):
+            from r0.modules.generation.lib.diverse_observation_freshness import (
+                diverse_construction_is_fresh,
+            )
+
+            return diverse_construction_is_fresh(
+                request.construction, limits=request.causal_limits or CausalLimits()
+            )
+        if (
+            json.loads(request.construction.controls_json).get("topology")
             == "shared-population-fit"
         ):
             from r0.modules.generation.lib.shared_fit_freshness import (
