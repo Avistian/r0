@@ -3,6 +3,7 @@
 import argparse
 import hashlib
 import json
+from dataclasses import replace
 from pathlib import Path
 
 import numpy as np
@@ -58,8 +59,37 @@ def main() -> None:
                 }
             )
     assert g.run_generation(request, args.out / "archives").attempted == 0
+    classification = []
+    assert isinstance(request.recipe, p.LinearRecipe)
+    for task_type, classes in (("binary", 2), ("multiclass", 3)):
+        concrete = replace(
+            request, recipe=replace(request.recipe, task_type=task_type, classes=classes), count=1
+        )
+        folder = args.out / task_type
+        run = g.run_generation(concrete, folder)
+        assert run.completed == 1
+        task = next(g.load_group(next(folder.rglob("data-*.zip"))))
+        restored = p.restore_observation_source(task)
+        assert task.probabilities is None
+        assert restored.probabilities is not None
+        torch.testing.assert_close(task.targets, restored.targets, rtol=0, atol=0)
+        with g.OnlineDatasetStream(concrete) as stream:
+            item = next(stream)
+            torch.testing.assert_close(item.task.inputs, task.inputs, rtol=0, atol=0)
+            assert item.task.probabilities is None
+            stream.acknowledge(item.task_id, used_for_training=False)
+        classification.append(
+            {
+                "task_type": task_type,
+                "class_vocabulary": task.classes,
+                "source_probabilities_custody": "PASS",
+                "labels_unchanged": "PASS",
+                "saved_online": "PASS",
+            }
+        )
     report = {
-        "scope": "OP.observation.47 synthetic regression law eq9/10",
+        "scope": "OP.observation.47 eq9/10; classification uses source class codes",
+        "classification": classification,
         "source_law": "UNDISCLOSED",
         "literal_expected": expected,
         "literal_actual": actual,

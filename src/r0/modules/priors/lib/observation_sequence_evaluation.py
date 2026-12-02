@@ -233,6 +233,10 @@ def evaluate_observation_sequence(
                     schema=state.schema,
                     limits=limits,
                 )
+                # Y-conditioned features change the joint conditional. Source probabilities
+                # remain only in observation truth, not a posterior for new observations.
+                if source.task_type != "regression":
+                    state.probabilities = None
             elif isinstance(stage, SubgroupObservationStage):
                 state.inputs, state.targets, state.schema, fit = apply_subgroup_observation(
                     stage.plan,

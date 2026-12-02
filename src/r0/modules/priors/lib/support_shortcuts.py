@@ -66,7 +66,7 @@ def apply_support_shortcuts(
         type(plan) is not SupportShortcutPlan
         or type(limits) is not CausalLimits
         or type(rng) is not np.random.Generator
-        or task_type != "regression"
+        or task_type not in ("regression", "binary", "multiclass")
         or type(inputs) is not torch.Tensor
         or inputs.device.type != "cpu"
         or inputs.dtype != torch.float64
@@ -75,7 +75,7 @@ def apply_support_shortcuts(
         or not 1 <= inputs.shape[1] <= 256
         or type(original_targets) is not torch.Tensor
         or original_targets.device.type != "cpu"
-        or original_targets.dtype != torch.float64
+        or original_targets.dtype != (torch.float64 if task_type == "regression" else torch.int64)
         or original_targets.shape != (len(inputs),)
         or type(schema) is not tuple
         or any(type(f) is not TrainingFeature for f in schema)
@@ -85,7 +85,9 @@ def apply_support_shortcuts(
             c >= inputs.shape[1] or schema and schema[c].kind != "continuous" for c in plan.columns
         )
     ):
-        raise ValueError("shortcuts require bounded CPU float64 regression and continuous columns")
+        raise ValueError(
+            "shortcuts require bounded CPU inputs, typed original labels and continuous columns"
+        )
     for indices in (context_indices, query_indices):
         if (
             type(indices) is not torch.Tensor
@@ -106,7 +108,12 @@ def apply_support_shortcuts(
         raise ValueError("shortcut support/query must partition every original row")
     if not torch.isfinite(inputs).all() or not torch.isfinite(original_targets).all():
         raise ValueError("shortcuts require complete finite inputs and original labels")
-    x, y = inputs.detach().numpy().copy(), original_targets.detach().numpy().copy()
+    if task_type != "regression" and (
+        (original_targets < 0).any() or (original_targets >= 1024).any()
+    ):
+        raise ValueError("shortcut class codes require original vocabulary order in 0..1023")
+    x = inputs.detach().numpy().copy()
+    y = original_targets.detach().numpy().astype(np.float64, copy=True)
     sample = y[context]
     mean, std, scale = support_location_scale(sample, plan.scale_floor)
     calibration = {
@@ -119,6 +126,7 @@ def apply_support_shortcuts(
     binding = record_fingerprint(
         (
             asdict(plan),
+            task_type,
             [asdict(f) for f in schema],
             context,
             query,
@@ -147,6 +155,7 @@ def apply_support_shortcuts(
             "calibration": calibration,
             "binding": binding,
             "driver": "original-source-targets",
+            "class_convention": "source-vocabulary-index" if task_type != "regression" else None,
             "raw_noise": noise.tolist(),
             "initial": asdict(initial),
             "final": asdict(snapshot_generator(active)),

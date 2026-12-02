@@ -29,8 +29,13 @@ The sequence always uses original source labels, even after a target-transform,
 subgroup or noise stage changes observed targets. Original labels/inputs and the
 fit indices/statistics, raw noise and driver binding remain in privileged observation
 truth. The stage modifies only the reserved columns, preserves labels and schemas,
-and composes with existing observation encoding/masking. CPU regression is the
-current supported domain; classification shortcut law is not inferred.
+and composes with existing observation encoding/masking. CPU regression and
+binary/multiclass tasks are supported. Classification uses integer indices in the
+source class-vocabulary order as the explicit numeric driver; labels and vocabulary
+stay unchanged. Source probabilities remain only in privileged observation truth
+and restore with the source. Observed-task probabilities are cleared because the
+new Y-conditioned features change the conditional distribution. This code-order
+convention is an explicit adaptation, not recovered source semantics.
 
 Run `scripts/support_shortcut_walkthrough.py --out /tmp/shortcut-demo` through
 `scripts/run_check.py python`. The retained [receipt](examples/support-shortcuts/report.json)

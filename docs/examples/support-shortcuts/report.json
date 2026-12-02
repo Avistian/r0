@@ -1,5 +1,28 @@
 {
-  "scope": "OP.observation.47 synthetic regression law eq9/10",
+  "scope": "OP.observation.47 synthetic law eq9/10; classification uses explicit source class codes",
+  "classification": [
+    {
+      "task_type": "binary",
+      "class_vocabulary": [
+        "class-0",
+        "class-1"
+      ],
+      "source_probabilities_custody": "PASS",
+      "labels_unchanged": "PASS",
+      "saved_online": "PASS"
+    },
+    {
+      "task_type": "multiclass",
+      "class_vocabulary": [
+        "class-0",
+        "class-1",
+        "class-2"
+      ],
+      "source_probabilities_custody": "PASS",
+      "labels_unchanged": "PASS",
+      "saved_online": "PASS"
+    }
+  ],
   "source_law": "UNDISCLOSED",
   "literal_expected": [
     -2.0,
@@ -34,8 +57,9 @@
       ],
       "sha256": "df05c72cdcfe99ccd882da2c3bc3baa09f168f62109ccac2298e4a99a086828f"
     },
-    "binding": "601f953247e170dd6fd050fd63dcf2e5ba3b13949062be32462e3d8dfb693c1f",
+    "binding": "2738c7b9eb2aa5049695b1a2497484b4d2e9d44296b36573c45a4f10307f35fb",
     "driver": "original-source-targets",
+    "class_convention": null,
     "raw_noise": [
       [
         0.0
@@ -68,13 +92,13 @@
   "delivery": [
     {
       "task_id": 7,
-      "archive_sha256": "d417733aa8fce0bc83d5b648d21400fbbac3317ed2a6f7832dbc683a40d29c37",
+      "archive_sha256": "b4fe4e39f0a8545423d96e5e4fc43a1c89b67b73c4218b136ade69dfdb86e77a",
       "saved_online_identity": "PASS",
       "source_restore": "PASS"
     },
     {
       "task_id": 8,
-      "archive_sha256": "af89b9d3b4dada064ce6e4594441866f31e419f3ad28d923bc148f675c55d8d6",
+      "archive_sha256": "db98faf88516ae02e61a76939ae6cc12d5eebea8d0ab76fa9b4ef80b388b76b6",
       "saved_online_identity": "PASS",
       "source_restore": "PASS"
     }

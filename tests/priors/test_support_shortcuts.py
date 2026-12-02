@@ -104,3 +104,37 @@ def test_bad_partition_and_late_overflow_leave_rng_unchanged():
             plan, x, y, torch.tensor([0, 1]), torch.tensor([2, 3]), rng=rng, task_type="regression"
         )
     assert rng.bit_generator.state == initial
+
+
+def test_classification_shortcuts_keep_labels_and_restore_source_probabilities():
+    from dataclasses import replace
+
+    import pytest
+
+    for task_type, classes in (("binary", 2), ("multiclass", 3)):
+        source = p.generate_linear(
+            p.LinearRecipe(
+                rows=16,
+                context_rows=8,
+                features=2,
+                signal_features=2,
+                active_features=2,
+                task_type="binary" if task_type == "binary" else "multiclass",
+                classes=classes,
+            ),
+            seed=3,
+            task_id=1,
+        )
+        plan = p.SupportShortcutPlan(columns=(1,), noise_scale=0.0)
+        sequence = p.ObservationSequence((p.SupportShortcutObservationStage(plan),))
+        observed = p.observe_sequence(source, sequence, seed=7)
+        assert observed.task_type == source.task_type
+        assert observed.classes == source.classes
+        torch.testing.assert_close(observed.targets, source.targets, rtol=0, atol=0)
+        assert observed.probabilities is None
+        restored = p.restore_observation_source(observed)
+        assert restored.probabilities is not None
+        assert source.probabilities is not None
+        torch.testing.assert_close(restored.probabilities, source.probabilities, rtol=0, atol=0)
+        with pytest.raises(ValueError, match="output tensors"):
+            replace(observed, probabilities=source.probabilities)
