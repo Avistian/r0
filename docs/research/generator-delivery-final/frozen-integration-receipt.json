@@ -1,0 +1,42 @@
+{
+  "version": "issue30-frozen-integration-verification-v1",
+  "source_head": "dffdeba4736dae6c726df916072349031287f77a",
+  "isolated_checkout": "/tmp/r0-issue30-frozen-verification",
+  "tracked_worktree_clean": true,
+  "environment": {
+    "OMP_NUM_THREADS": "1",
+    "MKL_NUM_THREADS": "1",
+    "OPENBLAS_NUM_THREADS": "1"
+  },
+  "focused_tests": {
+    "status": "PASS",
+    "passed": 59,
+    "skipped": 0,
+    "reported_seconds": 38.59,
+    "timing_qualification": "Contended with root exhaustive shards; not the isolated fast benchmark.",
+    "files": [
+      "tests/priors/test_full_hyperprior_intervention.py",
+      "tests/priors/test_reweighted_environment.py",
+      "tests/priors/test_environment_assembly.py",
+      "tests/priors/test_environment_mixture.py",
+      "tests/priors/test_environment_inspection_contract.py",
+      "tests/generation/test_quality_retry.py",
+      "tests/generation/test_quality_dynamic_sources.py",
+      "tests/generation/test_quality_projection.py",
+      "tests/generation/test_quality_native_frozen.py"
+    ],
+    "log": "frozen-independent-pytest.log"
+  },
+  "typed_gate_probe": {
+    "status": "PASS",
+    "script": "scripts/inspect_kumo_typed_uniforms.py",
+    "populations": 8,
+    "active_deterministic_converters": 2,
+    "checks": "Literal argmax categories, no emission uniforms for active converters, exact decoder replay for every population.",
+    "report": "frozen-typed-gate-report.json",
+    "sha256": "cb0b8b216d649cf5aac0e9be617c9fc4f1bba125b92674ff757f268dec42c796"
+  },
+  "evidence_boundary": "Independent execution on assembled source; existing tests and retained literal probe are not independent source-law discovery, full Cartesian acceptance or downstream training proof.",
+  "training": "NOT_RUN",
+  "cloud": "NOT_RUN"
+}

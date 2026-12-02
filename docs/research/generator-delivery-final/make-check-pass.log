@@ -1,0 +1,117 @@
+python3 scripts/run_check.py python scripts/check_checkout.py && python3 scripts/run_check.py python scripts/check_hooks.py
+Interpreter: /home/avist/Projects/r0/.venv/bin/python3
+r0 source: /tmp/r0-combined-review/src/r0/__init__.py
+Expected package: /tmp/r0-combined-review/src/r0
+Active commit hook: /tmp/r0-combined-review/.githooks/pre-commit
+python3 scripts/run_check.py python scripts/check_tracked_files.py
+python3 scripts/run_check.py python scripts/check_artifact_sizes.py
+python3 scripts/run_check.py ruff format --check .
+2434 files already formatted
+python3 scripts/run_check.py ruff check .
+All checks passed!
+python3 scripts/run_check.py pyright
+0 errors, 0 warnings, 0 informations
+python3 scripts/run_check.py lint-imports
+
+╔══╗─────────▶╔╗ ╔╗      ╔╗◀───┐
+╚╣╠╝◀─────┐  ╔╝╚╗║║────▶╔╝╚╗   │
+ ║║   ╔══╦══╦╩╗╔╝║║  ╔╦═╩╗╔╝╔═╦══╗
+ ║║╔══╣╔╗║╔╗║╔╣║ ║║ ╔╬╣╔╗║║ ║│║╔═╝
+╔╣╠╣║║║╚╝║╚╝║║║╚╗║╚═╝║║║║║╚╗║═╣║
+╚══╩╩╩╣╔═╩══╩╝╚═╝╚═══╩╩╝╚╩═╩╩═╩╝
+  └──▶║║                    ▲ 
+      ╚╝────────────────────┘
+
+
+---------
+Contracts
+---------
+
+Analyzed 1082 files, 10542 dependencies.
+----------------------------------------
+
+Layers KEPT
+ADR 0002: the training path never sees real data KEPT
+Only the adapter imports relbench KEPT
+Comparison stays isolated from training and real-data adapters KEPT
+
+Contracts: 4 kept, 0 broken.
+python3 scripts/run_check.py python scripts/check_module_tests.py
+python3 scripts/run_check.py python scripts/check_file_tokens.py
+OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 python3 scripts/run_check.py pytest @tests/fast-suite.txt @tests/fast-suites/dirichlet-activation.txt @tests/fast-suites/kumo-argmax.txt @tests/fast-suites/kumo-cluster.txt @tests/fast-suites/native-quality.txt @tests/fast-suites/paper-categorical.txt @tests/fast-suites/pfn-gp.txt @tests/fast-suites/positive-log.txt @tests/fast-suites/quality-projection.txt @tests/fast-suites/source-quality.txt @tests/fast-suites/typed-uniform.txt --durations=10
+........................................................................ [  1%]
+........................................................................ [  3%]
+........................................................................ [  5%]
+........................................................................ [  7%]
+........................................................................ [  9%]
+........................................................................ [ 11%]
+........................................................................ [ 12%]
+........................................................................ [ 14%]
+........................................................................ [ 16%]
+........................................................................ [ 18%]
+........................................................................ [ 20%]
+........................................................................ [ 22%]
+........................................................................ [ 24%]
+........................................................................ [ 25%]
+........................................................................ [ 27%]
+........................................................................ [ 29%]
+........................................................................ [ 31%]
+........................................................................ [ 33%]
+........................................................................ [ 35%]
+........................................................................ [ 36%]
+........................................................................ [ 38%]
+........................................................................ [ 40%]
+.................................................................s...... [ 42%]
+........................................................................ [ 44%]
+........................................................................ [ 46%]
+........................................................................ [ 48%]
+........................................................................ [ 49%]
+........................................................................ [ 51%]
+........................................................................ [ 53%]
+........................................................................ [ 55%]
+........................................................................ [ 57%]
+........................................................................ [ 59%]
+........................................................................ [ 60%]
+........................................................................ [ 62%]
+........................................................................ [ 64%]
+........................................................................ [ 66%]
+........................................................................ [ 68%]
+........................................................................ [ 70%]
+........................................................................ [ 72%]
+........................................................................ [ 73%]
+........................................................................ [ 75%]
+........................................................................ [ 77%]
+........................................................................ [ 79%]
+........................................................................ [ 81%]
+........................................................................ [ 83%]
+........................................................................ [ 84%]
+........................................................................ [ 86%]
+........................................................................ [ 88%]
+........................................................................ [ 90%]
+........................................................................ [ 92%]
+........................................................................ [ 94%]
+........................................................................ [ 96%]
+........................................................................ [ 97%]
+........................................................................ [ 99%]
+..........                                                               [100%]
+=============================== warnings summary ===============================
+tests/priors/test_fitted_tree_contract.py::test_observed_classes_match_retained_targets
+  /home/avist/Projects/r0/.venv/lib/python3.12/site-packages/sklearn/tree/_classes.py:289: UserWarning: The number of unique classes is greater than 50% of the number of samples. `y` could represent a regression problem, not a classification problem.
+    check_classification_targets(y)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+============================= slowest 10 durations =============================
+13.92s call     tests/cli/test_adaptive_cli.py::test_cli_round_resume_interrupted_advance_recovery
+9.09s call     tests/comparison/test_external.py::test_learner_backend_is_integrated_into_saved_comparison
+8.88s call     tests/comparison/test_external.py::test_compare_reports_fixture_gaps_and_quality
+8.56s call     tests/comparison/test_comparison.py::test_offline_smoke
+5.46s call     tests/generation/test_guarded_job.py::test_guarded_job_completes_and_reports_saved_tasks
+5.24s call     tests/cli/test_curriculum_cli.py::test_cli_curriculum_generation_inspection_and_resume
+5.24s call     tests/cli/test_generate.py::test_generate_save_reload_resume
+5.06s call     tests/cli/test_cost_cli.py::test_create_generate_resume_and_inspect_cost_cli
+5.05s call     tests/cli/test_mixture_cli.py::test_mixture_cli_generation_resume_and_inspection
+3.85s call     tests/priors/test_i2_typed_batch.py::test_later_populations_preserve_fits_and_reject_mutations
+3897 passed, 1 skipped, 1 warning in 188.16s (0:03:08)
+real 238.30
+user 231.11
+sys 25.97

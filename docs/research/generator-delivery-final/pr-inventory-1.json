@@ -1,0 +1,253 @@
+[
+  {
+    "baseRefName": "feat/issue-28-beta-scalars",
+    "headRefName": "feat/issue-28-gamma-network-laws",
+    "headRefOid": "327af2575f9e195d3f917b8fc1cc02b143f6284e",
+    "number": 137,
+    "state": "MERGED",
+    "title": "Add authored Gamma laws for network weight and innovation scales",
+    "url": "https://github.com/Avistian/r0/pull/137",
+    "integration_relation": "historical_feature_base_merge_delivered_by_pr158",
+    "delivery_note": "PR137 merged into feat/issue-28-beta-scalars as 9f8d70a60bc0a9a86818b4460c975e71acbe9f4f. PR158 fe9ccd771f524da9171cf671c67dfe1acac868c9 delivers its Gamma laws and reviewed conflict resolution; that head is an integration ancestor. No whole-patch identity is claimed for137."
+  },
+  {
+    "baseRefName": "main",
+    "headRefName": "feat/issue-29-tree-extremes",
+    "headRefOid": "e85e6a52490219b7a1b0f91ba9bf15f05692b9c9",
+    "number": 138,
+    "state": "MERGED",
+    "title": "Add hand-derived tree boundary and structure extreme cards (T29-08)",
+    "url": "https://github.com/Avistian/r0/pull/138",
+    "integration_relation": "ancestor"
+  },
+  {
+    "baseRefName": "feat/issue-29-tree-extremes",
+    "headRefName": "feat/issue-29-tree-ensemble-extremes",
+    "headRefOid": "b527c7baf79883bbaf062c8037db774b199709e2",
+    "number": 139,
+    "state": "MERGED",
+    "title": "Add tree ensemble and extreme leaf-score cards (T29-08)",
+    "url": "https://github.com/Avistian/r0/pull/139",
+    "integration_relation": "historical_promoted_stack_see_patch_audit"
+  },
+  {
+    "baseRefName": "feat/issue-29-tree-ensemble-extremes",
+    "headRefName": "feat/issue-29-tree-rare-deep",
+    "headRefOid": "6b3a556a090652cafe7478aba5ac72d989e02d3d",
+    "number": 140,
+    "state": "MERGED",
+    "title": "Add deep sparse, rare-branch and imbalanced tree cards (T29-08)",
+    "url": "https://github.com/Avistian/r0/pull/140",
+    "integration_relation": "historical_promoted_stack_see_patch_audit"
+  },
+  {
+    "baseRefName": "feat/issue-29-tree-rare-deep",
+    "headRefName": "feat/issue-29-tree-aggregation-cards",
+    "headRefOid": "815cceddf49c1d23ce8c2184ec3b7cdfd2a7b489",
+    "number": 141,
+    "state": "MERGED",
+    "title": "T29-08 part 4: probability-vs-vote and boosting decomposition cards",
+    "url": "https://github.com/Avistian/r0/pull/141",
+    "integration_relation": "historical_promoted_stack_see_patch_audit"
+  },
+  {
+    "baseRefName": "perf/ci-test-shards",
+    "headRefName": "perf/ci-balanced-shards",
+    "headRefOid": "7b3ad91626889b5d6f31ebfd574a1360be9bf2a0",
+    "number": 142,
+    "state": "MERGED",
+    "title": "perf(ci): duration-balanced test shards, 12 in CI, parallel local make test",
+    "url": "https://github.com/Avistian/r0/pull/142",
+    "integration_relation": "historical_promoted_stack_see_patch_audit"
+  },
+  {
+    "baseRefName": "main",
+    "headRefName": "delivery/issue29-ensemble-cards-main",
+    "headRefOid": "a3e6451f7440ce5b1bf2101161e72fe6ef7626c0",
+    "number": 143,
+    "state": "MERGED",
+    "title": "Deliver reviewed tree ensemble extreme cards to main",
+    "url": "https://github.com/Avistian/r0/pull/143",
+    "integration_relation": "ancestor"
+  },
+  {
+    "baseRefName": "main",
+    "headRefName": "delivery/ci-balanced-shards",
+    "headRefOid": "a6ec22754d9d0917603778eb08ede0a06f292624",
+    "number": 144,
+    "state": "MERGED",
+    "title": "Deliver balanced exhaustive test sharding to main",
+    "url": "https://github.com/Avistian/r0/pull/144",
+    "integration_relation": "ancestor"
+  },
+  {
+    "baseRefName": "delivery/issue29-ensemble-cards-main",
+    "headRefName": "delivery/issue29-rare-deep-cards",
+    "headRefOid": "45ee462149f8beb93af64ab8243c1a8ab9743311",
+    "number": 145,
+    "state": "MERGED",
+    "title": "Deliver reviewed rare and deep tree cards",
+    "url": "https://github.com/Avistian/r0/pull/145",
+    "integration_relation": "ancestor"
+  },
+  {
+    "baseRefName": "main",
+    "headRefName": "feat/promote-beta-scalars",
+    "headRefOid": "754fe3d5ece2753afe901d3fd142fb787c6012a1",
+    "number": 146,
+    "state": "MERGED",
+    "title": "Deliver reviewed Beta network scalar laws to main",
+    "url": "https://github.com/Avistian/r0/pull/146",
+    "integration_relation": "ancestor"
+  },
+  {
+    "baseRefName": "main",
+    "headRefName": "promote/issue30-nested-i2",
+    "headRefOid": "146b7c7739c52de288d6749a876d1b12937c74f5",
+    "number": 147,
+    "state": "MERGED",
+    "title": "Promote nested I2 failure custody to main",
+    "url": "https://github.com/Avistian/r0/pull/147",
+    "integration_relation": "ancestor"
+  },
+  {
+    "baseRefName": "delivery/issue29-rare-deep-cards",
+    "headRefName": "delivery/issue29-aggregation-cards",
+    "headRefOid": "7dfdaf9ffd2fbaecf148f65883ff029c0f902ddf",
+    "number": 148,
+    "state": "MERGED",
+    "title": "Deliver reviewed tree aggregation and boosting cards",
+    "url": "https://github.com/Avistian/r0/pull/148",
+    "integration_relation": "ancestor"
+  },
+  {
+    "baseRefName": "main",
+    "headRefName": "feat/promote-beta-dropout",
+    "headRefOid": "ec05608639f2a6459d1d0e7ecd810698f1c08a65",
+    "number": 149,
+    "state": "OPEN",
+    "title": "Deliver reviewed authored Beta dropout and CLI workflow",
+    "url": "https://github.com/Avistian/r0/pull/149",
+    "integration_relation": "ancestor"
+  },
+  {
+    "baseRefName": "main",
+    "headRefName": "promote/issue30-observation-custody",
+    "headRefOid": "9a587d1043a1d48cc86f90e30839d717b3fcdb3c",
+    "number": 150,
+    "state": "OPEN",
+    "title": "Promote frozen observation-failure source custody",
+    "url": "https://github.com/Avistian/r0/pull/150",
+    "integration_relation": "patch_equivalent"
+  },
+  {
+    "baseRefName": "main",
+    "headRefName": "promote/issue30-selector-coverage",
+    "headRefOid": "54c4ea7e088747e9736c89a473bda7d456e378e3",
+    "number": 151,
+    "state": "OPEN",
+    "title": "Promote fresh selectors and V12 coverage to main",
+    "url": "https://github.com/Avistian/r0/pull/151",
+    "integration_relation": "ancestor"
+  },
+  {
+    "baseRefName": "promote/issue30-selector-coverage",
+    "headRefName": "promote/issue30-composition-coverage",
+    "headRefOid": "cb9f92621a40b4170583bba56fe7a666613dcc93",
+    "number": 152,
+    "state": "OPEN",
+    "title": "Promote V13 shared-fit observation coverage",
+    "url": "https://github.com/Avistian/r0/pull/152",
+    "integration_relation": "ancestor"
+  },
+  {
+    "baseRefName": "main",
+    "headRefName": "promote/issue30-numerical-failures",
+    "headRefOid": "d79fe99d62c812941c99be4d52654eae3c29470f",
+    "number": 153,
+    "state": "OPEN",
+    "title": "Promote observation overflow failure typing to main",
+    "url": "https://github.com/Avistian/r0/pull/153",
+    "integration_relation": "ancestor"
+  },
+  {
+    "baseRefName": "main",
+    "headRefName": "promote/issue30-m2-contract",
+    "headRefOid": "d66908da070ef1cc668ac7efbc81af043f4f33ee",
+    "number": 154,
+    "state": "OPEN",
+    "title": "Promote the named M2 classification contract to main",
+    "url": "https://github.com/Avistian/r0/pull/154",
+    "integration_relation": "ancestor"
+  },
+  {
+    "baseRefName": "main",
+    "headRefName": "promote/issue30-mitra-inspection",
+    "headRefOid": "9f92065abd969a055a3c5c65c38d757f04051857",
+    "number": 155,
+    "state": "OPEN",
+    "title": "Promote frozen Mitra inspection to main",
+    "url": "https://github.com/Avistian/r0/pull/155",
+    "integration_relation": "ancestor"
+  },
+  {
+    "baseRefName": "main",
+    "headRefName": "test/fast-default-suite",
+    "headRefOid": "40675dd9e239cd77ba1c19a3336abf9d031e161c",
+    "number": 156,
+    "state": "OPEN",
+    "title": "Make fast local checks default; preserve exhaustive verification",
+    "url": "https://github.com/Avistian/r0/pull/156",
+    "integration_relation": "ancestor"
+  },
+  {
+    "baseRefName": "main",
+    "headRefName": "feat/issue29-backend-compatibility",
+    "headRefOid": "e79809c3ec5768032233c019f3bb5a00939b9e5f",
+    "number": 157,
+    "state": "OPEN",
+    "title": "Retain finite fitted-backend compatibility evidence",
+    "url": "https://github.com/Avistian/r0/pull/157",
+    "integration_relation": "ancestor"
+  },
+  {
+    "baseRefName": "feat/promote-beta-dropout",
+    "headRefName": "feat/promote-gamma-laws",
+    "headRefOid": "fe9ccd771f524da9171cf671c67dfe1acac868c9",
+    "number": 158,
+    "state": "OPEN",
+    "title": "feat: deliver reviewed Gamma network laws",
+    "url": "https://github.com/Avistian/r0/pull/158",
+    "integration_relation": "ancestor"
+  },
+  {
+    "baseRefName": "feat/issue29-backend-compatibility",
+    "headRefName": "docs/issue29-delivery-dispositions",
+    "headRefOid": "eec730868ca092cf4f7152fd5a88a89f157e063a",
+    "number": 159,
+    "state": "OPEN",
+    "title": "Reconcile tree delivery and qualified source dispositions",
+    "url": "https://github.com/Avistian/r0/pull/159",
+    "integration_relation": "ancestor"
+  },
+  {
+    "baseRefName": "feat/promote-gamma-laws",
+    "headRefName": "feat/pfn-beta-integer-bins",
+    "headRefOid": "ccd49e82c7e8601856779cb4653b36484acdf952",
+    "number": 160,
+    "state": "OPEN",
+    "title": "feat(priors): preserve original PFN scaled-Beta integer bins",
+    "url": "https://github.com/Avistian/r0/pull/160",
+    "integration_relation": "patch_equivalent"
+  },
+  {
+    "baseRefName": "main",
+    "headRefName": "feat/issue30-joint-diversity",
+    "headRefOid": "080f48f7b7d5820895fb52ce8b27819ea7f8ef93",
+    "number": 161,
+    "state": "OPEN",
+    "title": "feat(generation): report aligned task agreement offline",
+    "url": "https://github.com/Avistian/r0/pull/161",
+    "integration_relation": "ancestor"
+  }
+]

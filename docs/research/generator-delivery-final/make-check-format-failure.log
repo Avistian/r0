@@ -1,0 +1,57 @@
+python3 scripts/run_check.py python scripts/check_checkout.py && python3 scripts/run_check.py python scripts/check_hooks.py
+Interpreter: /home/avist/Projects/r0/.venv/bin/python3
+r0 source: /tmp/r0-combined-review/src/r0/__init__.py
+Expected package: /tmp/r0-combined-review/src/r0
+Active commit hook: /tmp/r0-combined-review/.githooks/pre-commit
+python3 scripts/run_check.py python scripts/check_tracked_files.py
+python3 scripts/run_check.py python scripts/check_artifact_sizes.py
+python3 scripts/run_check.py ruff format --check .
+unformatted: File would be reformatted
+   --> docs/diverse-datasets-training.md:222:27
+    |
+221 |
+    - controls = p.LinearRecipe(
+    -     rows=16, context_rows=8, features=2, signal_features=2, active_features=2
+    - )
+222 + controls = p.LinearRecipe(rows=16, context_rows=8, features=2, signal_features=2, active_features=2)
+223 | gp = p.PFNGPHyperpriorRecipe(
+224 |     controls,
+225 |     p.InputDistribution(distribution="uniform"),  # Explicit authored input law.
+226 |     prior="gamma-matern52",  # Or "fixed-rbf".
+    - )
+    - request = g.RunRequest(
+    -     gp, seed=7, count=2, group_size=2, max_seconds=120, max_bytes=16_000_000
+227 | )
+228 + request = g.RunRequest(gp, seed=7, count=2, group_size=2, max_seconds=120, max_bytes=16_000_000)
+229 | ```
+--------------------------------------------------------------------------------
+245 | plan = p.PaperCategorizationPlan(
+    -     profile="p1", columns=(0, 1), cardinalities=(3, 5),
+    -     fraction=(1.0, 1.0), shuffle_fraction=(1.0, 1.0),
+    -     fit_scope="population", replacement=True,
+246 +     profile="p1",
+247 +     columns=(0, 1),
+248 +     cardinalities=(3, 5),
+249 +     fraction=(1.0, 1.0),
+250 +     shuffle_fraction=(1.0, 1.0),
+251 +     fit_scope="population",
+252 +     replacement=True,
+253 | )
+--------------------------------------------------------------------------------
+258 |     p.PaperClassBoundaryRecipe(controls, 4, True, "population"),
+    -     seed=13, count=2, group_size=2, max_seconds=120,
+    -     max_bytes=16_000_000, observation=observation,
+259 +     seed=13,
+260 +     count=2,
+261 +     group_size=2,
+262 +     max_seconds=120,
+263 +     max_bytes=16_000_000,
+264 +     observation=observation,
+265 | )
+    |
+
+1 file would be reformatted, 2433 files already formatted
+make: *** [Makefile:9: format-check] Error 1
+real 0.59
+user 0.36
+sys 0.60
