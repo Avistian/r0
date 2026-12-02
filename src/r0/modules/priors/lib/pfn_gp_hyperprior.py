@@ -2,7 +2,7 @@
 
 import math
 from dataclasses import asdict, dataclass, replace
-from typing import Any
+from typing import Any, cast
 
 import numpy as np
 import torch
@@ -91,7 +91,10 @@ def pfn_gp_from_dict(data: dict[str, Any], limits: CausalLimits) -> PFNGPHyperpr
     task_fields["class_offsets"] = tuple(task_fields.get("class_offsets", ()))
     raw["task"] = LinearRecipe(**task_fields)
     raw["inputs"] = InputDistribution(**raw["inputs"])
-    raw["draws"] = tuple(raw.get("draws", ()))
+    retained = raw.get("draws", ())
+    if type(retained) not in (tuple, list) or len(retained) not in (0, 4):
+        raise ValueError("PFN archive requires zero or four scalar hyperparameter draws")
+    raw["draws"] = tuple(cast(list[Any] | tuple[Any, ...], retained))
     raw["limits"] = CausalLimits(**raw.get("limits", {}))
     recipe = PFNGPHyperpriorRecipe(**raw)
     recipe.admit(limits)

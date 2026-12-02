@@ -4,10 +4,12 @@ import json
 from collections.abc import Callable, Sequence
 from typing import Any
 
-import torch
-
 from r0.modules.priors.lib.causal_limits import CausalLimits
 from r0.modules.priors.lib.pfn_gp_hyperprior import generate_pfn_gp, pfn_gp_from_dict
+from r0.modules.priors.lib.population_task_semantics import (
+    population_task_record,
+    validate_population_task,
+)
 from r0.modules.priors.lib.training_task import TrainingTask
 
 
@@ -18,19 +20,10 @@ def pfn_gp_steps(
     *,
     limits: CausalLimits | None,
 ) -> dict[str, Any]:
-    record = json.loads(task.recipe_json)
+    record = population_task_record(task)
     recipe = pfn_gp_from_dict(record["recipe"], limits or CausalLimits())
     expected = generate_pfn_gp(recipe, seed=record["seed"], task_id=record["task_id"])
-    if (
-        task.mechanism_json != expected.mechanism_json
-        or any(
-            not torch.equal(getattr(task, name).detach().cpu(), getattr(expected, name))
-            for name in ("inputs", "scores", "targets", "context_indices", "query_indices")
-        )
-        or task.source_task_id != expected.source_task_id
-        or task.episode_id != expected.episode_id
-    ):
-        raise ValueError("PFN GP task differs from retained keyed draw")
+    validate_population_task(task, expected, record)
     selected = list(indices)
     card = json.loads(expected.mechanism_json)
     add(

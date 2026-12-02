@@ -66,3 +66,7 @@ parity and zero-attempt resume. Both profiles retain scalar noise reconstruction
 from latent score plus recorded standard-normal innovation. The earlier Gamma
 witness predates the explicit prior discriminator; the refreshed manifest adds
 it without changing the existing Gamma random stream.
+
+Inspection validates the population task envelope as well as deterministic tensors.
+A retained RED/GREEN regression covers forged task-type metadata; archive-loaded
+tasks pass the same validator. This does not claim posterior correctness.

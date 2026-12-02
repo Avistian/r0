@@ -89,6 +89,7 @@ def test_saved_online_decode_resume(tmp_path: Path):
     saved = list(g.load_group(next(tmp_path.rglob("data-*.zip"))))
     with g.OnlineDatasetStream(run) as stream:
         for task in saved:
+            p.explain_generation(task, [0])
             item = next(stream)
             assert item.task.recipe_json == task.recipe_json
             assert torch.equal(item.task.targets, task.targets)
@@ -102,7 +103,7 @@ def test_inspection_and_underflow_are_explicit():
     assert trace["kind"] == "pfn_gp_gamma"
     assert trace["nodes"][-1]["values"] == task.targets[[0, 3], None].numpy().tolist()
     assert json.loads(task.mechanism_json)["noise_augmentation"]["std_underflow"]
-    with pytest.raises(ValueError, match="retained"):
+    with pytest.raises(ValueError, match="semantic replay"):
         p.explain_generation(replace(task, scores=task.scores + 1), [0])
 
 
@@ -161,3 +162,15 @@ def test_disclosed_fixed_rbf_covariance_and_diagonal_noise():
     assert torch.equal(task.targets, expected)
     assert p.explain_generation(task, [0])["prior"] == "fixed-rbf"
     assert p.recipe_from_dict(asdict(fixed)) == fixed
+
+
+def test_inspection_rejects_forged_target_metadata():
+    task = p.generate_task(recipe(), seed=42, task_id=0)
+    changed = (
+        replace(task, task_type="binary"),
+        replace(task, classes=("forged",)),
+        replace(task, probabilities=torch.ones((16, 1), dtype=torch.float64)),
+    )
+    for forged in changed:
+        with pytest.raises(ValueError, match="semantic replay"):
+            p.explain_generation(forged, [0])
