@@ -1,0 +1,88 @@
+{
+ "atlas_id": "seed-atlas-v1",
+ "environment": {
+  "numpy": "2.5.5",
+  "python": "3.12.3",
+  "torch": "2.15.0+cpu"
+ },
+ "git_head": "0bc1f2a0392ea6bb93049d2566f7fde31382931c",
+ "notes": {
+  "class_balance": "observed_counts / total_rows for every declared class, including zeros",
+  "failures": "n_failed counts refusals (sample_recipe) and generation or inspection failures; failed seeds are not resampled",
+  "feature_correlation": "mean absolute off-diagonal Pearson correlation over all rows; zero-variance columns skipped",
+  "feature_target_correlation": "mean absolute Pearson correlation of each feature with the target; classification uses the integer label",
+  "seeds": "seed = seed_base + i and task_id = i for i in 0..n-1",
+  "stats": "std uses ddof=1; quantiles use numpy linear interpolation; values rounded to 6 significant digits in this summary",
+  "target_variance": "inspect_task target.std squared: population variance over all rows"
+ },
+ "request": {
+  "atlas_id": "seed-atlas-v1",
+  "controls": {
+   "binary": {
+    "active_features": 4,
+    "classes": 2,
+    "context_rows": 96,
+    "features": 8,
+    "noise_ratio": 0.0,
+    "rows": 128,
+    "signal_features": 8,
+    "task_type": "binary"
+   },
+   "regression": {
+    "active_features": 4,
+    "context_rows": 96,
+    "features": 8,
+    "noise_ratio": 0.5,
+    "rows": 128,
+    "signal_features": 8
+   }
+  },
+  "device": "cpu",
+  "families": [
+   "linear",
+   "grouped",
+   "polynomial",
+   "quadratic",
+   "rff",
+   "periodic",
+   "radial",
+   "sinusoidal"
+  ],
+  "n": 50,
+  "profile": "broad-v1",
+  "seed_base": 100000,
+  "task_types": [
+   "regression",
+   "binary"
+  ],
+  "timeout_seconds": 120.0
+ },
+ "schema_version": 1,
+ "stats_order": [
+  "mean",
+  "std",
+  "min",
+  "q25",
+  "q50",
+  "q75",
+  "max"
+ ],
+ "groups": [
+  {"family": "linear", "mean_class_balance": null, "metrics": {"features": [8.0, 0.0, 8.0, 8.0, 8.0, 8.0, 8.0], "majority_class_share": null, "mean_abs_feature_correlation": [0.0703566, 0.00870605, 0.0522804, 0.0650116, 0.0719408, 0.0763507, 0.0842879], "mean_abs_feature_target_correlation": [0.235221, 0.024634, 0.169933, 0.22109, 0.237469, 0.252329, 0.293234], "rows": [128.0, 0.0, 128.0, 128.0, 128.0, 128.0, 128.0], "target_variance": [1.23966, 0.151955, 1.00475, 1.13348, 1.22996, 1.3362, 1.61733]}, "n_failed": 0, "n_refused": 0, "n_requested": 50, "n_succeeded": 50, "task_type": "regression"},
+  {"family": "grouped", "mean_class_balance": null, "metrics": {"features": [8.0, 0.0, 8.0, 8.0, 8.0, 8.0, 8.0], "majority_class_share": null, "mean_abs_feature_correlation": [0.0742013, 0.0121261, 0.049783, 0.0647916, 0.0747502, 0.082691, 0.103763], "mean_abs_feature_target_correlation": [0.235236, 0.0258073, 0.166989, 0.219085, 0.241242, 0.255116, 0.280651], "rows": [128.0, 0.0, 128.0, 128.0, 128.0, 128.0, 128.0], "target_variance": [1.27807, 0.194114, 0.962825, 1.12572, 1.29415, 1.41093, 1.76188]}, "n_failed": 0, "n_refused": 0, "n_requested": 50, "n_succeeded": 50, "task_type": "regression"},
+  {"family": "polynomial", "mean_class_balance": null, "metrics": {"features": [8.0, 0.0, 8.0, 8.0, 8.0, 8.0, 8.0], "majority_class_share": null, "mean_abs_feature_correlation": [0.0707189, 0.0111281, 0.0462356, 0.0628998, 0.070679, 0.0773951, 0.0941586], "mean_abs_feature_target_correlation": [0.130424, 0.0545656, 0.0374914, 0.0928268, 0.118015, 0.170928, 0.239361], "rows": [128.0, 0.0, 128.0, 128.0, 128.0, 128.0, 128.0], "target_variance": [1.36098, 2.00194, 0.248792, 0.435166, 1.0351, 1.32514, 13.786]}, "n_failed": 0, "n_refused": 0, "n_requested": 50, "n_succeeded": 50, "task_type": "regression"},
+  {"family": "quadratic", "mean_class_balance": null, "metrics": {"features": [8.0, 0.0, 8.0, 8.0, 8.0, 8.0, 8.0], "majority_class_share": null, "mean_abs_feature_correlation": [0.0696947, 0.010658, 0.0473423, 0.0633325, 0.0680164, 0.076614, 0.0955513], "mean_abs_feature_target_correlation": [0.166101, 0.0597648, 0.0548572, 0.11403, 0.174953, 0.218724, 0.266022], "rows": [128.0, 0.0, 128.0, 128.0, 128.0, 128.0, 128.0], "target_variance": [1.20601, 0.157711, 0.808212, 1.10363, 1.22804, 1.28699, 1.58668]}, "n_failed": 0, "n_refused": 0, "n_requested": 50, "n_succeeded": 50, "task_type": "regression"},
+  {"family": "rff", "mean_class_balance": null, "metrics": {"features": [8.0, 0.0, 8.0, 8.0, 8.0, 8.0, 8.0], "majority_class_share": null, "mean_abs_feature_correlation": [0.0712425, 0.00941359, 0.0534603, 0.0653465, 0.0709585, 0.0764277, 0.0941443], "mean_abs_feature_target_correlation": [0.144229, 0.0627101, 0.0406243, 0.0847153, 0.138566, 0.20387, 0.249633], "rows": [128.0, 0.0, 128.0, 128.0, 128.0, 128.0, 128.0], "target_variance": [1.24754, 0.149813, 0.985029, 1.13197, 1.24934, 1.32036, 1.72739]}, "n_failed": 0, "n_refused": 0, "n_requested": 50, "n_succeeded": 50, "task_type": "regression"},
+  {"family": "periodic", "mean_class_balance": null, "metrics": {"features": [8.0, 0.0, 8.0, 8.0, 8.0, 8.0, 8.0], "majority_class_share": null, "mean_abs_feature_correlation": [0.0730606, 0.0108942, 0.0546619, 0.0654013, 0.0717004, 0.0798913, 0.0996585], "mean_abs_feature_target_correlation": [0.100608, 0.0523581, 0.0340742, 0.0648218, 0.0806129, 0.131318, 0.227955], "rows": [128.0, 0.0, 128.0, 128.0, 128.0, 128.0, 128.0], "target_variance": [1.25167, 0.151976, 1.02101, 1.14087, 1.23589, 1.32688, 1.64234]}, "n_failed": 0, "n_refused": 0, "n_requested": 50, "n_succeeded": 50, "task_type": "regression"},
+  {"family": "radial", "mean_class_balance": null, "metrics": {"features": [8.0, 0.0, 8.0, 8.0, 8.0, 8.0, 8.0], "majority_class_share": null, "mean_abs_feature_correlation": [0.0713942, 0.010523, 0.0529408, 0.0631589, 0.0723799, 0.0766911, 0.0976961], "mean_abs_feature_target_correlation": [0.138152, 0.0495415, 0.0598703, 0.0952917, 0.138186, 0.17401, 0.262229], "rows": [128.0, 0.0, 128.0, 128.0, 128.0, 128.0, 128.0], "target_variance": [1.27391, 0.331296, 0.870506, 1.06055, 1.21905, 1.39167, 2.9902]}, "n_failed": 0, "n_refused": 0, "n_requested": 50, "n_succeeded": 50, "task_type": "regression"},
+  {"family": "sinusoidal", "mean_class_balance": null, "metrics": {"features": [8.0, 0.0, 8.0, 8.0, 8.0, 8.0, 8.0], "majority_class_share": null, "mean_abs_feature_correlation": [0.0695017, 0.0103665, 0.0495036, 0.0618639, 0.0676352, 0.0765001, 0.0967385], "mean_abs_feature_target_correlation": [0.12709, 0.0661332, 0.040927, 0.0771065, 0.0921832, 0.183476, 0.284127], "rows": [128.0, 0.0, 128.0, 128.0, 128.0, 128.0, 128.0], "target_variance": [1.20743, 0.174195, 0.855819, 1.09541, 1.19374, 1.30156, 1.59864]}, "n_failed": 0, "n_refused": 0, "n_requested": 50, "n_succeeded": 50, "task_type": "regression"},
+  {"family": "linear", "mean_class_balance": [0.498594, 0.501406], "metrics": {"features": [8.0, 0.0, 8.0, 8.0, 8.0, 8.0, 8.0], "majority_class_share": [0.533281, 0.022971, 0.5, 0.515625, 0.53125, 0.546875, 0.59375], "mean_abs_feature_correlation": [0.0703566, 0.00870605, 0.0522804, 0.0650116, 0.0719408, 0.0763507, 0.0842879], "mean_abs_feature_target_correlation": [0.131866, 0.0282657, 0.0745697, 0.114027, 0.130736, 0.151639, 0.187166], "rows": [128.0, 0.0, 128.0, 128.0, 128.0, 128.0, 128.0], "target_variance": [0.248375, 0.00193717, 0.241211, 0.247803, 0.249023, 0.249756, 0.25]}, "n_failed": 0, "n_refused": 0, "n_requested": 50, "n_succeeded": 50, "task_type": "binary"},
+  {"family": "grouped", "mean_class_balance": [0.495469, 0.504531], "metrics": {"features": [8.0, 0.0, 8.0, 8.0, 8.0, 8.0, 8.0], "majority_class_share": [0.537031, 0.0303936, 0.5, 0.515625, 0.53125, 0.546875, 0.632812], "mean_abs_feature_correlation": [0.0718015, 0.0105749, 0.0501254, 0.0658466, 0.0704895, 0.0761831, 0.101702], "mean_abs_feature_target_correlation": [0.131754, 0.0203302, 0.0891462, 0.11345, 0.131953, 0.1467, 0.177395], "rows": [128.0, 0.0, 128.0, 128.0, 128.0, 128.0, 128.0], "target_variance": [0.247723, 0.0038569, 0.232361, 0.247803, 0.249023, 0.249756, 0.25]}, "n_failed": 0, "n_refused": 0, "n_requested": 50, "n_succeeded": 50, "task_type": "binary"},
+  {"family": "polynomial", "mean_class_balance": [0.496875, 0.503125], "metrics": {"features": [8.0, 0.0, 8.0, 8.0, 8.0, 8.0, 8.0], "majority_class_share": [0.53875, 0.0312882, 0.5, 0.515625, 0.53125, 0.554688, 0.609375], "mean_abs_feature_correlation": [0.0726492, 0.00879465, 0.0600403, 0.065443, 0.0705301, 0.0786994, 0.0901169], "mean_abs_feature_target_correlation": [0.0898232, 0.0276275, 0.0344668, 0.0710196, 0.0821434, 0.106468, 0.145563], "rows": [128.0, 0.0, 128.0, 128.0, 128.0, 128.0, 128.0], "target_variance": [0.247539, 0.00317597, 0.238037, 0.247009, 0.249023, 0.249756, 0.25]}, "n_failed": 0, "n_refused": 0, "n_requested": 50, "n_succeeded": 50, "task_type": "binary"},
+  {"family": "quadratic", "mean_class_balance": [0.501719, 0.498281], "metrics": {"features": [8.0, 0.0, 8.0, 8.0, 8.0, 8.0, 8.0], "majority_class_share": [0.534219, 0.0273786, 0.5, 0.515625, 0.527344, 0.546875, 0.625], "mean_abs_feature_correlation": [0.0701438, 0.00931618, 0.050396, 0.0636924, 0.0702166, 0.0773514, 0.0879238], "mean_abs_feature_target_correlation": [0.109001, 0.0347553, 0.0283784, 0.085148, 0.113863, 0.130096, 0.184054], "rows": [128.0, 0.0, 128.0, 128.0, 128.0, 128.0, 128.0], "target_variance": [0.248094, 0.00321376, 0.234375, 0.247803, 0.249237, 0.249756, 0.25]}, "n_failed": 0, "n_refused": 0, "n_requested": 50, "n_succeeded": 50, "task_type": "binary"},
+  {"family": "rff", "mean_class_balance": [0.502812, 0.497188], "metrics": {"features": [8.0, 0.0, 8.0, 8.0, 8.0, 8.0, 8.0], "majority_class_share": [0.535312, 0.0255597, 0.5, 0.515625, 0.53125, 0.554688, 0.59375], "mean_abs_feature_correlation": [0.0712425, 0.00941359, 0.0534603, 0.0653465, 0.0709585, 0.0764277, 0.0941443], "mean_abs_feature_target_correlation": [0.0952832, 0.0314615, 0.0410102, 0.0706815, 0.0915443, 0.110128, 0.179198], "rows": [128.0, 0.0, 128.0, 128.0, 128.0, 128.0, 128.0], "target_variance": [0.248113, 0.00222559, 0.241211, 0.247009, 0.249023, 0.249756, 0.25]}, "n_failed": 0, "n_refused": 0, "n_requested": 50, "n_succeeded": 50, "task_type": "binary"},
+  {"family": "periodic", "mean_class_balance": [0.488594, 0.511406], "metrics": {"features": [8.0, 0.0, 8.0, 8.0, 8.0, 8.0, 8.0], "majority_class_share": [0.531719, 0.0273567, 0.5, 0.507812, 0.527344, 0.544922, 0.609375], "mean_abs_feature_correlation": [0.0730606, 0.0108942, 0.0546619, 0.0654013, 0.0717004, 0.0798913, 0.0996585], "mean_abs_feature_target_correlation": [0.0740954, 0.0220191, 0.0325223, 0.056996, 0.0743382, 0.085121, 0.124899], "rows": [128.0, 0.0, 128.0, 128.0, 128.0, 128.0, 128.0], "target_variance": [0.24826, 0.00258939, 0.238037, 0.247971, 0.249237, 0.249939, 0.25]}, "n_failed": 0, "n_refused": 0, "n_requested": 50, "n_succeeded": 50, "task_type": "binary"},
+  {"family": "radial", "mean_class_balance": [0.482187, 0.517813], "metrics": {"features": [8.0, 0.0, 8.0, 8.0, 8.0, 8.0, 8.0], "majority_class_share": [0.54, 0.0264412, 0.5, 0.523438, 0.539062, 0.554688, 0.625], "mean_abs_feature_correlation": [0.0679739, 0.0104755, 0.0382372, 0.0622996, 0.0681146, 0.0739844, 0.0959754], "mean_abs_feature_target_correlation": [0.0915673, 0.0274121, 0.037607, 0.0728236, 0.0935516, 0.111093, 0.175949], "rows": [128.0, 0.0, 128.0, 128.0, 128.0, 128.0, 128.0], "target_variance": [0.247715, 0.00291664, 0.234375, 0.247009, 0.248474, 0.249451, 0.25]}, "n_failed": 0, "n_refused": 0, "n_requested": 50, "n_succeeded": 50, "task_type": "binary"},
+  {"family": "sinusoidal", "mean_class_balance": [0.505781, 0.494219], "metrics": {"features": [8.0, 0.0, 8.0, 8.0, 8.0, 8.0, 8.0], "majority_class_share": [0.537656, 0.0269568, 0.5, 0.523438, 0.53125, 0.552734, 0.609375], "mean_abs_feature_correlation": [0.0691948, 0.00786989, 0.0510148, 0.0632884, 0.0691043, 0.0753918, 0.0887125], "mean_abs_feature_target_correlation": [0.0938976, 0.0291413, 0.0403866, 0.071379, 0.0932104, 0.113856, 0.158305], "rows": [128.0, 0.0, 128.0, 128.0, 128.0, 128.0, 128.0], "target_variance": [0.24787, 0.00287188, 0.238037, 0.247208, 0.249023, 0.249451, 0.25]}, "n_failed": 0, "n_refused": 0, "n_requested": 50, "n_succeeded": 50, "task_type": "binary"}
+ ]
+}

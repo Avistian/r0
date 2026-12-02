@@ -27,6 +27,7 @@ cannot link to them as proof.
 | File | Written by | Checked by |
 | --- | --- | --- |
 | `laws/network-beta-prior-v1.summary.json` | `scripts/write_verification_summary.py` | `tests/priors/test_verification_summaries.py` |
+| `seed-atlas/summary.json` | `scripts/build_seed_atlas.py` (see `seed-atlas/README.md`) | `tests/generation/test_seed_atlas.py` (tiny runs) |
 
 The Beta summary re-runs every `docs/contracts/laws/network-beta-*.json` contract
 (see `docs/contracts/README.md`) with the same checker as the contract tests:

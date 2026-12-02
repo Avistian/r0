@@ -9,6 +9,7 @@ Fill every row. Link `Evidence file` to a committed path (`docs/verification/...
 | Claim | Status | Evidence file | Notes |
 | --- | --- | --- | --- |
 | Beta network scalar contracts (moments / range / KS at n=20k) | verified / not verified / not run | docs/verification/laws/network-beta-prior-v1.summary.json | |
+| Generator seed atlas (N=50 fixed seeds, cheap `broad-v1` families; diff vs base) | verified / not verified / not run | docs/verification/seed-atlas/summary.json | paste the diff status; the HTML stays in docs/evidence/ |
 | Existing Beta wiring and replay tests | verified / not verified / not run | tests/priors/test_network_beta_scalars.py | |
 | Focused pytest for this change | verified / not verified / not run | | paste the command; raw logs stay in docs/evidence/ and are not the evidence file |
 | `make check` (static + full sharded tests) | verified / not verified / not run | | |
