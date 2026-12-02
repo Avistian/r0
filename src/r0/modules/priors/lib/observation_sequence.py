@@ -14,6 +14,7 @@ from r0.modules.priors.lib.quantile_observation import QuantileColumnSpec
 from r0.modules.priors.lib.query_shift import QueryShiftSpec
 from r0.modules.priors.lib.subgroup_observation import SubgroupObservationPlan
 from r0.modules.priors.lib.support_moments import SupportMomentSpec
+from r0.modules.priors.lib.support_shortcuts import SupportShortcutPlan
 from r0.modules.priors.lib.target_mixture_noise import TargetMixtureNoisePlan
 from r0.modules.priors.lib.target_noise import TargetNoisePlan
 from r0.modules.priors.lib.target_transform import SupportTargetTransformPlan, TargetTransformPlan
@@ -65,6 +66,11 @@ class SubgroupObservationStage(_Stage):
 
 
 @dataclass(frozen=True, slots=True)
+class SupportShortcutObservationStage(_Stage):
+    plan: SupportShortcutPlan
+
+
+@dataclass(frozen=True, slots=True)
 class QueryShiftObservationStage(_Stage):
     specs: tuple[QueryShiftSpec, ...]
 
@@ -100,6 +106,7 @@ type ObservationStage = (
     | MeasurementObservationStage
     | ConfoundingObservationStage
     | SubgroupObservationStage
+    | SupportShortcutObservationStage
     | QueryShiftObservationStage
     | EncodingObservationStage
     | TargetTransformObservationStage
@@ -114,6 +121,7 @@ _STAGES: dict[type[_Stage], tuple[str, str, tuple[type[Any], ...]]] = {
     MeasurementObservationStage: ("measurements", "specs", (MeasurementStage,)),
     ConfoundingObservationStage: ("confounding", "plan", (LatentConfoundingPlan,)),
     SubgroupObservationStage: ("subgroup", "plan", (SubgroupObservationPlan,)),
+    SupportShortcutObservationStage: ("support-shortcut", "plan", (SupportShortcutPlan,)),
     QueryShiftObservationStage: ("query-shifts", "specs", (QueryShiftSpec,)),
     EncodingObservationStage: ("encoding", "specs", (ColumnEncoding,)),
     TargetTransformObservationStage: (

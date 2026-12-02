@@ -12,6 +12,7 @@ from .observation_sequence import (
     QuantileObservationStage,
     QueryShiftObservationStage,
     SubgroupObservationStage,
+    SupportShortcutObservationStage,
     TargetNoiseObservationStage,
     TargetTransformObservationStage,
 )
@@ -21,12 +22,16 @@ from .observation_sequence_decoding import (
 )
 from .observation_sequence_output import observe_sequence, validate_observation_sequence
 from .subgroup_observation import SubgroupObservationPlan, apply_subgroup_observation
+from .support_shortcuts import SupportShortcutPlan, apply_support_shortcuts
 
 __all__ = [
+    "SupportShortcutPlan",
+    "apply_support_shortcuts",
     "SubgroupObservationPlan",
     "apply_subgroup_observation",
     "ConfoundingObservationStage",
     "SubgroupObservationStage",
+    "SupportShortcutObservationStage",
     "EncodingObservationStage",
     "ImputationObservationStage",
     "MaskObservationStage",

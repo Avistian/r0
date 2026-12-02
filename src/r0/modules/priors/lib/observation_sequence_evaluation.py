@@ -25,6 +25,7 @@ from r0.modules.priors.lib.observation_sequence import (
     QuantileObservationStage,
     QueryShiftObservationStage,
     SubgroupObservationStage,
+    SupportShortcutObservationStage,
     TargetNoiseObservationStage,
     TargetTransformObservationStage,
 )
@@ -33,6 +34,7 @@ from r0.modules.priors.lib.query_shift import apply_query_shifts
 from r0.modules.priors.lib.representatives import encode
 from r0.modules.priors.lib.subgroup_observation import apply_subgroup_observation
 from r0.modules.priors.lib.support_moments import apply_support_moments
+from r0.modules.priors.lib.support_shortcuts import apply_support_shortcuts
 from r0.modules.priors.lib.target_noise import draw_target_noise
 from r0.modules.priors.lib.target_transform_observation import transform_observed_targets
 from r0.modules.priors.lib.training_features import TrainingFeature
@@ -214,6 +216,18 @@ def evaluate_observation_sequence(
                     state.inputs,
                     state.targets,
                     source.context_indices,
+                    rng=rng,
+                    task_type=source.task_type,
+                    schema=state.schema,
+                    limits=limits,
+                )
+            elif isinstance(stage, SupportShortcutObservationStage):
+                state.inputs, fit = apply_support_shortcuts(
+                    stage.plan,
+                    state.inputs,
+                    source.targets,
+                    source.context_indices,
+                    source.query_indices,
                     rng=rng,
                     task_type=source.task_type,
                     schema=state.schema,
