@@ -31,6 +31,11 @@ from r0.modules.priors.lib.environment_assembly import (
     environment_assembly_from_dict,
     generate_environment_assembly,
 )
+from r0.modules.priors.lib.environment_mixture import (
+    EnvironmentMixtureRecipe,
+    environment_mixture_from_dict,
+    generate_environment_mixture,
+)
 from r0.modules.priors.lib.functional_causal import FunctionalCausalRecipe
 from r0.modules.priors.lib.functional_causal_decoding import functional_recipe_from_dict
 from r0.modules.priors.lib.functional_causal_evaluation import generate_functional_causal
@@ -143,6 +148,8 @@ def recipe_from_dict(data: object, *, limits: CausalLimits | None = None) -> Rec
         return environment_assembly_from_dict(fields, limits=limits)
     if version == "reweighted-environment-r0-v1":
         return reweighted_environment_from_dict(fields, limits=limits)
+    if version == "environment-count-mixture-r0-v1":
+        return environment_mixture_from_dict(fields, limits=limits)
     if version == "standalone-network-v1":
         return network_recipe_from_dict(fields, limits=limits)
     if version == "sampled-converted-graph-v1":
@@ -245,6 +252,8 @@ def generate_task(recipe: Recipe, *, seed: int, task_id: int, device: str = "cpu
         return generate_reweighted_environment(recipe, seed=seed, task_id=task_id, device=device)
     if isinstance(recipe, STANDALONE_TREES):
         return generate_standalone_tree(recipe, seed=seed, task_id=task_id, device=device)
+    if isinstance(recipe, EnvironmentMixtureRecipe):
+        return generate_environment_mixture(recipe, seed=seed, task_id=task_id, device=device)
     if isinstance(recipe, DualTargetRecipe):
         return generate_dual_target(recipe, seed=seed, task_id=task_id, device=device)
     if isinstance(recipe, GPColumnTargetLink):
