@@ -9,6 +9,7 @@ from r0.modules.priors.lib.network_decoding import array, decode_network_request
 from r0.modules.priors.lib.network_hyperprior_records import (
     NetworkDropoutHyperpriorRequest,
     NetworkHyperpriorRequest,
+    NetworkSharedOutputHyperpriorRequest,
     SampledHyperpriorNetwork,
 )
 from r0.modules.priors.lib.network_hyperprior_sampling import sample_hyperprior_network
@@ -23,12 +24,13 @@ from r0.modules.priors.lib.sampled_graph_decoding import construction_matches
 
 def hyperprior_request_from_dict(data: Any, *, limits: CausalLimits) -> NetworkHyperpriorRequest:
     admit_function_metadata(data, limits)
-    cls = (
-        NetworkDropoutHyperpriorRequest
-        if type(data) is dict
-        and cast(dict[str, Any], data).get("version") == "network-dropout-hyperprior-request-v1"
-        else NetworkHyperpriorRequest
-    )
+    cls: type[NetworkHyperpriorRequest] = NetworkHyperpriorRequest
+    if type(data) is dict:
+        version = cast(dict[str, Any], data).get("version")
+        if version == "network-dropout-hyperprior-request-v1":
+            cls = NetworkDropoutHyperpriorRequest
+        elif version == "network-shared-output-hyperprior-v1":
+            cls = NetworkSharedOutputHyperpriorRequest
     values = record(data, cls)
     values["template"] = decode_network_request(values["template"], limits)
     for name in ("depth", "width", "weight_scale", "bias_scale") + (

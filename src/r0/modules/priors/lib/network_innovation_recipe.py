@@ -31,8 +31,7 @@ class NetworkInnovationRecipe(FunctionalCausalRecipe):
             or self.limits != self.source.limits
             or self.nodes != expected
             or self.observed != tuple((0, j) for j in range(self.source.function.input_width))
-            or self.target
-            != tuple((mapping[-1], j) for j in range(self.source.function.output_width))
+            or self.target != tuple((mapping[-1], j) for j in self.source.target_channels)
         ):
             raise ValueError("stochastic network runtime differs from retained source and plan")
         FunctionalCausalRecipe(self.task, self.nodes, self.observed, self.target, self.limits)
@@ -79,7 +78,7 @@ def with_network_innovations(
         source.task,
         nodes,
         tuple((0, j) for j in range(source.function.input_width)),
-        tuple((mapping[-1], j) for j in range(source.function.output_width)),
+        tuple((mapping[-1], j) for j in source.target_channels),
         source.limits,
         source=source,
         plan=plan,

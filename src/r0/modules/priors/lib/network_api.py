@@ -26,6 +26,9 @@ from r0.modules.priors.lib.network_hyperprior_records import (
     NetworkHyperpriorRequest as NetworkHyperpriorRequest,
 )
 from r0.modules.priors.lib.network_hyperprior_records import (
+    NetworkSharedOutputHyperpriorRequest as NetworkSharedOutputHyperpriorRequest,
+)
+from r0.modules.priors.lib.network_hyperprior_records import (
     SampledHyperpriorNetwork as SampledHyperpriorNetwork,
 )
 from r0.modules.priors.lib.network_hyperprior_records import (
@@ -68,6 +71,7 @@ from r0.modules.priors.lib.network_innovation_sampling_records import (
 )
 from r0.modules.priors.lib.network_input_view import NetworkInputView as NetworkInputView
 from r0.modules.priors.lib.network_input_view import view_signal as view_signal
+from r0.modules.priors.lib.network_recipe import LatentNetworkSource as LatentNetworkSource
 from r0.modules.priors.lib.network_scalar_priors import (
     NetworkBetaIntegerPrior as NetworkBetaIntegerPrior,
 )
@@ -103,6 +107,8 @@ __all__ = [
     "NetworkAffine",
     "NetworkBlock",
     "NetworkHyperpriorRequest",
+    "NetworkSharedOutputHyperpriorRequest",
+    "LatentNetworkSource",
     "NetworkInputView",
     "NetworkProjection",
     "NetworkRecipe",

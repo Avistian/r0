@@ -98,12 +98,14 @@ def construct_graph(
         )
 
         return construct_network_innovations(fields, seed=seed, limits=limits)
-    if topology == "network-hyperprior":
+    if topology in ("network-hyperprior", "network-latent-hyperprior"):
         from r0.modules.generation.lib.network_hyperprior_construction import (
             construct_hyperprior_network,
         )
 
-        return construct_hyperprior_network(fields, seed=seed, limits=limits)
+        return construct_hyperprior_network(
+            fields, seed=seed, limits=limits, latent=topology == "network-latent-hyperprior"
+        )
     if topology in ("network", "network-authored"):
         return construct_network(
             fields, seed=seed, limits=limits, authored=topology == "network-authored"

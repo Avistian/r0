@@ -7,7 +7,7 @@ from r0.modules.priors.lib.joint_function_admission import function_record_cost
 from r0.modules.priors.lib.network_innovation_compile import compile_network_innovations
 from r0.modules.priors.lib.network_innovation_plan import NetworkInnovationPlan
 from r0.modules.priors.lib.network_innovation_recipe import NetworkInnovationRecipe
-from r0.modules.priors.lib.network_recipe import NetworkRecipe
+from r0.modules.priors.lib.network_recipe import LatentNetworkSource, NetworkRecipe
 from r0.modules.priors.lib.raw_draw_capture import RawDrawLedger
 from r0.modules.priors.lib.raw_draw_records import RawDrawLimits
 from r0.modules.priors.lib.raw_draw_spec import RawDrawSpec
@@ -28,7 +28,8 @@ class NetworkObservationRequest:
     def __post_init__(self) -> None:
         if (
             self.version != "network-observation-request-v1"
-            or type(self.source) not in (NetworkRecipe, NetworkInnovationRecipe)
+            or type(self.source)
+            not in (NetworkRecipe, LatentNetworkSource, NetworkInnovationRecipe)
             or type(self.features) is not int
             or self.features < 1
             or type(self.outputs) is not int

@@ -17,6 +17,7 @@ _QUALIFIED = frozenset(
         "motif-geometry",
         "network",
         "network-hyperprior",
+        "network-observations",
         "gamma-converted",
         "edge-innovations",
         "sampled-fitted",
@@ -35,6 +36,22 @@ def task_construction_source(construction: GraphConstruction) -> dict[str, Any]:
     source = cast(dict[str, Any], data["source"])
     if type(source.get("topology")) is not str or source["topology"] not in _QUALIFIED:
         raise ValueError("source construction is not qualified for per-task resampling")
+    if source["topology"] == "network-observations":
+        nested: Any = source.get("source")
+        while type(nested) is dict and cast(dict[str, Any], nested).get("topology") in (
+            "source-root-network",
+            "network-innovations",
+            "prototype-root-network",
+        ):
+            nested = cast(dict[str, Any], nested).get("source")
+        if type(cast(Any, nested)) is not dict or cast(dict[str, Any], nested).get(
+            "topology"
+        ) not in (
+            "network",
+            "network-hyperprior",
+            "network-latent-hyperprior",
+        ):
+            raise ValueError("per-task observations require a sampled network source")
     return source
 
 

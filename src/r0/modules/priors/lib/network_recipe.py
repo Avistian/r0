@@ -2,6 +2,7 @@
 
 import json
 from dataclasses import asdict, dataclass, replace
+from typing import Any, cast
 
 from r0.modules.priors.lib.causal_limits import CausalLimits
 from r0.modules.priors.lib.frozen_function_primitives import FrozenLinearFunction
@@ -30,7 +31,11 @@ class NetworkRecipe:
 
     def __post_init__(self) -> None:
         if (
-            self.version != "standalone-network-v1"
+            (type(self), self.version)
+            not in (
+                (NetworkRecipe, "standalone-network-v1"),
+                (LatentNetworkSource, "latent-network-source-v1"),
+            )
             or type(self.task) is not LinearRecipe
             or type(self.network)
             not in (FrozenNetworkFunction, SampledNetwork, SampledHyperpriorNetwork)
@@ -44,7 +49,9 @@ class NetworkRecipe:
 
         admit_frozen_function(function, self.task.rows, self.limits)
         expected = self.task.classes if self.task.task_type == "multiclass" else 1
-        if function.input_width != self.task.features or function.output_width != expected:
+        if function.input_width != self.task.features or (
+            type(self) is NetworkRecipe and function.output_width != expected
+        ):
             raise ValueError("standalone network input/output widths differ from task controls")
         if self.root is not None and (
             type(self.root)
@@ -76,14 +83,34 @@ class NetworkRecipe:
                 FunctionalCausalNode((0,), self.function),
             ),
             tuple((0, j) for j in range(width)),
-            tuple((1, j) for j in range(self.function.output_width)),
+            tuple((1, j) for j in self.target_channels),
             self.limits,
         )
+
+    @property
+    def target_channels(self) -> tuple[int, ...]:
+        return (
+            (0,) if type(self) is LatentNetworkSource else tuple(range(self.function.output_width))
+        )
+
+
+@dataclass(frozen=True, slots=True)
+class LatentNetworkSource(NetworkRecipe):
+    """Latent vector source; channel-zero scaffolding is never a public training target."""
+
+    version: str = "latent-network-source-v1"
+
+    def __post_init__(self) -> None:
+        if self.task.task_type != "regression" or self.task.noise_ratio != 0:
+            raise ValueError("latent network source requires noise-free regression scaffolding")
+        NetworkRecipe.__post_init__(self)
 
 
 def generate_network(
     recipe: NetworkRecipe, *, seed: int, task_id: int, device: str = "cpu"
 ) -> TrainingTask:
+    if type(recipe) is LatentNetworkSource:
+        raise ValueError("latent network source requires an explicit observation readout")
     if isinstance(recipe.network, SampledNetwork):
         recipe.network.validate_replay()
     task = generate_functional_causal(recipe.runtime, seed=seed, task_id=task_id, device=device)
@@ -127,7 +154,13 @@ def network_recipe_from_dict(data: object, *, limits: CausalLimits) -> NetworkRe
 
     admit_function_metadata(data, limits)
     try:
-        fields = record(data, NetworkRecipe)
+        cls = (
+            LatentNetworkSource
+            if isinstance(data, dict)
+            and cast(dict[str, Any], data).get("version") == "latent-network-source-v1"
+            else NetworkRecipe
+        )
+        fields = record(data, cls)
         declared = CausalLimits(**record(fields["limits"], CausalLimits))
         if any(
             getattr(declared, f.name) > getattr(limits, f.name) for f in dataclass_fields(limits)
@@ -150,6 +183,16 @@ def network_recipe_from_dict(data: object, *, limits: CausalLimits) -> NetworkRe
             if fields["root"] is not None
             else None
         )
-        return NetworkRecipe(**fields)
+        return cls(**fields)
     except (TypeError, KeyError, AttributeError, OverflowError, RecursionError) as error:
         raise ValueError("malformed standalone network archive") from error
+
+
+def require_observation_readout(recipe: object) -> None:
+    """Keep latent source scaffolding out of public generated tasks."""
+    from r0.modules.priors.lib.network_innovation_recipe import NetworkInnovationRecipe
+
+    if isinstance(recipe, NetworkInnovationRecipe) and isinstance(
+        recipe.source, LatentNetworkSource
+    ):
+        raise ValueError("latent network innovations require an explicit observation readout")
