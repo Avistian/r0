@@ -1,0 +1,46 @@
+{
+  "requested": 192,
+  "reported": 192,
+  "failed": 0,
+  "pending": 0,
+  "binding": {
+    "source": "f07e7bfd5b8e23e7a6268233033ef8e9359536dd",
+    "driver_sha256": {
+      "curves.py": "bb5ebc2ac0b6bf94740b5b9d3c7217b0d643bae0b5f57b06f4a523c767090134",
+      "run.py": "f108b8b9e630a408984beb1a454df75764c4b19f97138bb8142768786e30bf21",
+      "geometry.py": "79b17fec72cb4cc9a8a882ccc86d3cbcac966da311a5ac3b6fb650b00b9cc9f1"
+    },
+    "baseline_sha256": "5b80543a2e9f068cd6fd927979f56ec832f58ce3e2c9544cf0c59817fefd951c"
+  },
+  "python": "3.12.3",
+  "platform": "Linux-6.6.87.2-microsoft-standard-WSL2-aarch64-with-glibc2.39",
+  "versions": {
+    "numpy": "2.5.5",
+    "torch": "2.15.0+cpu",
+    "scikit-learn": "1.9.1",
+    "lightgbm": "4.7.0"
+  },
+  "model_metric_counts": {
+    "constant": {
+      "model_available": 192,
+      "metric_defined": 192,
+      "metric_undefined": 0
+    },
+    "linear": {
+      "model_available": 192,
+      "metric_defined": 192,
+      "metric_undefined": 0
+    },
+    "lightgbm": {
+      "model_available": 192,
+      "metric_defined": 192,
+      "metric_undefined": 0
+    }
+  },
+  "training_consumed": 0,
+  "selection_applied": false,
+  "generator_defaults_changed": false,
+  "source_equivalence": "NOT_VERIFIED",
+  "downstream_benefit": "NOT_MEASURED",
+  "timing_context": "Local CPU diagnostic; throughput NOT_MEASURED"
+}
