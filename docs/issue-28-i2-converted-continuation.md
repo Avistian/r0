@@ -52,8 +52,9 @@ frozen-custody paths; it was not an independent execution or every-kernel audit.
 ## Source qualification
 
 This closes the missing accepted-proposal assembly for the existing categorical
-modes (I2.category.01–07) and typed span reservation (I2.category.18), together with
-the I2.graph.01–10 proposal machinery. Those are scoped integration claims, not
+modes (I2.category.01–07), standardized softmax logits (I2.category.18), and
+typed span reservation (I2.node.01), together with
+the I2.graph.01–06 proposal machinery. Those are scoped integration claims, not
 blanket semantic completion of every option in those rows. The supplied converter
 modes, calibration lifecycle, width limits and priors remain explicitly authored.
 Prototype converters and innovation-extended pipelines use existing components;
