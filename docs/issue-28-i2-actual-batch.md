@@ -36,10 +36,11 @@ have maximum errors 1.67e-16 and 7.11e-15. Reconstructed inspection signals and
 targets have zero error for both populations. These are bounded numerical examples,
 not a claim that every admitted mechanism has an independent numerical oracle.
 
-This integrates the actual-batch/later-pass portion of I2.node.13 into accepted
-proposal construction (I2.graph.01–10); existing parent reducers and numerical
+This integrates the actual-batch/later-pass lifecycle into accepted
+proposal construction (I2.graph.01–06); existing parent reducers and numerical
 pipelines remain their own component qualifications. Numeric `JointPipelinePrior`
 is supported. Categorical converters and innovation-extended pipeline requests
-are explicitly outside this envelope; categorical proposal continuation remains
-a separate assembly gap. No complete source/checkpoint prior or downstream
+are explicitly outside this numeric envelope. Categorical proposal continuation
+and its actual/later populations are now connected by the separate
+[typed I2 envelope](issue-28-i2-typed-actual-batch.md). No complete source/checkpoint prior or downstream
 usefulness claim follows from this integration.

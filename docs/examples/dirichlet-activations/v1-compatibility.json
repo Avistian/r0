@@ -1,0 +1,9 @@
+{
+  "version": "dirichlet-v1-compatibility-v1",
+  "baseline_commit": "fc89f078f1bc4692e9b768cfac068663c7d330f4",
+  "scope": "one actual fresh v1 sampled-converted task; complete recipe_json, inputs, targets, scores and probabilities",
+  "equal_bytes": 109487,
+  "sha256": "841d067867e5e883ee09c24acaf5c3b016e2ad691efd6183e31b5be8a72bf862",
+  "result": "EXACT",
+  "activation_v2_enabled": false
+}

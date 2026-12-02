@@ -55,8 +55,11 @@ extraction, recorded in [the tail receipt](issue-28-typed-batch-tail.md).
 A separate limited read-only review found no concrete blocker in the inspected
 custody/output joins; it was not independent test execution or every-kernel review.
 
-This completes the scoped I2.node.13 actual-population/later-pass composition with
-the existing I2.category.01–07/18 modes and accepted I2.graph.01–10 scope. It does
+This connects the actual-population/later-pass lifecycle to the existing
+I2.category.01–07/18 modes and accepted I2.graph.01–06 scope. Node capture/noise/
+importance and parent choices retain their existing I2.node.01–13 component
+contracts; I2.node.13 specifically denotes the aggregation-only selector, not
+the batch lifecycle. The bounded cases do not exhaust every component variant. It does
 not imply each source inventory row is fully semantically verified. Standard
 numeric preprocessing with declared Gaussian structural noise is supported;
 innovation-extended pipeline requests remain explicitly inadmissible here.
