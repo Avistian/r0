@@ -8,7 +8,10 @@ from r0.modules.priors.lib.functional_causal_decoding import functional_root
 from r0.modules.priors.lib.joint_function_admission import function_record_cost
 from r0.modules.priors.lib.network_decoding import decode_network, decode_network_request, record
 from r0.modules.priors.lib.network_hyperprior_decoding import hyperprior_request_from_dict
-from r0.modules.priors.lib.network_hyperprior_records import NetworkHyperpriorRequest
+from r0.modules.priors.lib.network_hyperprior_records import (
+    NetworkDropoutHyperpriorRequest,
+    NetworkHyperpriorRequest,
+)
 from r0.modules.priors.lib.network_innovation_decoding import decode_innovation_plan
 from r0.modules.priors.lib.network_innovation_plan import NetworkInnovationPlan
 from r0.modules.priors.lib.network_recipe import NetworkRecipe
@@ -51,7 +54,7 @@ def network_replay_work(network: Any, limits: CausalLimits) -> tuple[int, int]:
         raw = field(network, "profile")
         profile = (
             raw
-            if type(raw) is NetworkHyperpriorRequest
+            if type(raw) in (NetworkHyperpriorRequest, NetworkDropoutHyperpriorRequest)
             else hyperprior_request_from_dict(raw, limits=limits)
         )
         if any(
@@ -67,9 +70,12 @@ def network_replay_work(network: Any, limits: CausalLimits) -> tuple[int, int]:
         )
         n, d = network_construction_cost(maximum)
         metadata, storage = function_record_cost(profile, limits)
+        scalar_count = (
+            profile.max_hidden_blocks + 3 + int(type(profile) is NetworkDropoutHyperpriorRequest)
+        )
         parameters = max(
             parameters,
-            maximum.admit()["parameters"] + (profile.max_hidden_blocks + 3) * 256 + metadata,
+            maximum.admit()["parameters"] + scalar_count * 256 + metadata,
         )
         work = max(
             work,
@@ -77,7 +83,7 @@ def network_replay_work(network: Any, limits: CausalLimits) -> tuple[int, int]:
             + 1024 * d
             + 512 * n
             + 6 * maximum.raw_limits.state_bytes
-            + 16384 * (profile.max_hidden_blocks + 3)
+            + 16384 * scalar_count
             + 4 * storage,
         )
     return parameters, work

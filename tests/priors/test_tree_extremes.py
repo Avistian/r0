@@ -3,6 +3,7 @@
 import json
 import math
 from dataclasses import replace
+from fractions import Fraction
 from pathlib import Path
 from typing import Any
 
@@ -87,6 +88,10 @@ def test_task_leaf_occupancy_and_archive_replay(path: Path, tmp_path: Path):
     task = p.generate_task(recipe, seed=7, task_id=29)
     x = task.inputs.numpy()
     np.testing.assert_array_equal(task.targets.numpy(), outputs(forest, x))
+    if "task_class_counts" in data:
+        assert len(task.classes) == forest.classes
+        counts = np.bincount(task.targets.numpy(), minlength=forest.classes)
+        assert counts.tolist() == data["task_class_counts"]
     paths = p.inspect_recursive_forest(forest, x)
     for t, tree in enumerate(forest.trees):
         reached = sorted({row[t][-1] for row in paths})
@@ -103,6 +108,22 @@ def test_task_leaf_occupancy_and_archive_replay(path: Path, tmp_path: Path):
     replay = p.generate_task(reopened, seed=7, task_id=29)
     assert torch.equal(replay.inputs, task.inputs)
     assert torch.equal(replay.targets, task.targets)
+
+
+def test_regression_answers_equal_exact_sum_of_rounded_quotients():
+    for path in CARDS:
+        data = card(path)
+        forest = p.recursive_forest_from_dict(data["forest"])
+        if forest.task != "regression":
+            continue
+        x = np.array(data["probes"], dtype=np.float64)
+        for row, expected in zip(
+            p.inspect_recursive_forest(forest, x), data["expected_outputs"], strict=True
+        ):
+            leaves = [
+                t.nodes[route[-1]].value[0] for t, route in zip(forest.trees, row, strict=True)
+            ]
+            assert float(sum(Fraction(v / len(leaves)) for v in leaves)) == expected[0]
 
 
 def test_repeated_split_leaf_is_unreachable_on_boundary_grid():
