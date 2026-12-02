@@ -17,6 +17,12 @@ def source_inspection(
     component: int | None,
     limits: CausalLimits | None,
 ) -> dict[str, Any] | None:
+    if raw.get("version") == "environment-assembly-r0-v1":
+        from r0.modules.priors.lib.environment_inspection import assembly_steps
+
+        if component is not None:
+            raise ValueError("environment assembly has no composite children")
+        return assembly_steps(task, indices, add, limits=limits)
     if raw.get("version") == "reweighted-environment-r0-v1":
         from r0.modules.priors.lib.environment_inspection import environment_steps
 

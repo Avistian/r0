@@ -87,3 +87,73 @@ def environment_steps(
         "sampling": "with-replacement",
         "fit_scope": card["fit_scope"],
     }
+
+
+def assembly_steps(
+    task: TrainingTask,
+    indices: Sequence[int],
+    add: Callable[..., None],
+    *,
+    limits: CausalLimits | None,
+) -> dict[str, Any]:
+    from r0.modules.priors.lib.environment_assembly import (
+        environment_assembly_from_dict,
+        generate_environment_assembly,
+    )
+
+    record = json.loads(task.recipe_json)
+    recipe = environment_assembly_from_dict(record["recipe"], limits=limits or CausalLimits())
+    expected = generate_environment_assembly(recipe, seed=record["seed"], task_id=record["task_id"])
+    if (
+        json.loads(task.mechanism_json) != json.loads(expected.mechanism_json)
+        or any(
+            not torch.equal(getattr(task, key).cpu(), getattr(expected, key))
+            for key in ("inputs", "targets", "scores", "context_indices", "query_indices")
+        )
+        or task.probabilities is not None
+        or task.classes != expected.classes
+        or task.task_type != expected.task_type
+        or task.feature_schema != expected.feature_schema
+        or task.source_task_id != expected.source_task_id
+        or task.episode_id != expected.episode_id
+    ):
+        raise ValueError("environment assembly record or selected rows differ from replay")
+    card = json.loads(expected.mechanism_json)
+    ids = torch.tensor([card["row_sources"][i][0] for i in indices], dtype=torch.float64)
+    add(
+        "environment-id",
+        "Diagnostic environment identity",
+        [],
+        "privileged provenance; not a predictor feature",
+        ids,
+        {
+            "environment_seeds": card["environment_seeds"],
+            "support_counts": card["support_counts"],
+            "query_counts": card["query_counts"],
+        },
+    )
+    for key, title in (
+        ("inputs", "Assembled inputs"),
+        ("scores", "Underlying member scores"),
+        ("targets", "Assembled targets"),
+    ):
+        add(
+            key,
+            title,
+            ["environment-id"],
+            "copy selected rows without changing values",
+            getattr(expected, key)[list(indices)],
+            {},
+        )
+    return {
+        "version": "generation-graph-v1",
+        "episode_id": task.episode_id,
+        "rows": list(indices),
+        "component": None,
+        "component_count": 0,
+        "signal_max_error": 0.0,
+        "target_max_error": 0.0,
+        "environment_count": len(recipe.environments) + 1,
+        "support_counts": card["support_counts"],
+        "query_counts": card["query_counts"],
+    }
