@@ -1,0 +1,127 @@
+{
+  "profiles": {
+    "low": {
+      "name": "LOW",
+      "missing_rate": [
+        0.0,
+        0.01
+      ],
+      "tail_scale": [
+        0.0,
+        0.02
+      ],
+      "confounding": [
+        0.0,
+        0.02
+      ],
+      "shortcut_fraction": [
+        0.0,
+        0.03333333333333333
+      ],
+      "shortcut_strength": [
+        0.0,
+        0.05
+      ],
+      "shift": [
+        0.0,
+        0.1
+      ],
+      "version": "r0-realism-profile-v1"
+    },
+    "mild": {
+      "name": "MILD",
+      "missing_rate": [
+        0.0,
+        0.05
+      ],
+      "tail_scale": [
+        0.0,
+        0.1
+      ],
+      "confounding": [
+        0.0,
+        0.1
+      ],
+      "shortcut_fraction": [
+        0.0,
+        0.16666666666666666
+      ],
+      "shortcut_strength": [
+        0.0,
+        0.25
+      ],
+      "shift": [
+        0.0,
+        0.5
+      ],
+      "version": "r0-realism-profile-v1"
+    },
+    "hard": {
+      "name": "HARD",
+      "missing_rate": [
+        0.0,
+        0.1
+      ],
+      "tail_scale": [
+        0.0,
+        0.2
+      ],
+      "confounding": [
+        0.0,
+        0.2
+      ],
+      "shortcut_fraction": [
+        0.0,
+        0.3333333333333333
+      ],
+      "shortcut_strength": [
+        0.0,
+        0.5
+      ],
+      "shift": [
+        0.0,
+        1.0
+      ],
+      "version": "r0-realism-profile-v1"
+    }
+  },
+  "layout": {
+    "columns": [
+      0,
+      1
+    ],
+    "shortcut_columns": [
+      2
+    ],
+    "student_df": 3.0,
+    "query_multiplier": -0.5,
+    "shortcut_noise": 0.1,
+    "version": "r0-realism-layout-v1"
+  },
+  "delivery": [
+    {
+      "profile": "LOW",
+      "saved_online": "PASS",
+      "resume": "PASS",
+      "valid_weak_tasks": "RETAINED",
+      "receipt_file": "profile-low.json"
+    },
+    {
+      "profile": "MILD",
+      "saved_online": "PASS",
+      "resume": "PASS",
+      "valid_weak_tasks": "RETAINED",
+      "receipt_file": "profile-mild.json"
+    },
+    {
+      "profile": "HARD",
+      "saved_online": "PASS",
+      "resume": "PASS",
+      "valid_weak_tasks": "RETAINED",
+      "receipt_file": "profile-hard.json"
+    }
+  ],
+  "source_defaults": "UNDISCLOSED; all numeric ranges in this example are authored",
+  "difficulty_ordering": "NOT_MEASURED",
+  "trained": 0
+}
