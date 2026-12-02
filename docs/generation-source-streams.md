@@ -1,5 +1,8 @@
 # Save or stream fresh synthetic datasets
 
+For a runnable mixed-family CPU example and a step-by-step training adapter sketch,
+see [diverse datasets and training](diverse-datasets-training.md).
+
 Open [generation-source-streams.ipynb](../notebooks/generation-source-streams.ipynb)
 for small CPU examples of both workflows, pinned to source revision
 `79715ee3503f664bebf9f1a9532270306fe05b09`. It uses the same dynamic source
