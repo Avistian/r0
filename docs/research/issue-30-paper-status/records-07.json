@@ -1,0 +1,241 @@
+[
+  {
+    "original": {
+      "id": "OP.observation.25",
+      "option": "Mean imputation",
+      "source": "OP 2.2/2.3/2.4",
+      "disposition": "INTERFACE_30",
+      "notes": ""
+    },
+    "status": "implemented_unverified",
+    "public_interfaces": [
+      "ImputationSpec",
+      "impute_observation"
+    ],
+    "documentation": [
+      "docs/issue-30-imputation.md"
+    ],
+    "verified_scope": "Mean, median, constant, sampled observed-support and Gaussian support fills are implemented with original-mask custody.",
+    "remaining": "Source selection weights/hyperpriors remain caller supplied; inspect complete source composition beyond component arithmetic.",
+    "evidence": [
+      "tests/priors/test_imputation.py"
+    ],
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "next_owner": "issue30"
+  },
+  {
+    "original": {
+      "id": "OP.observation.26",
+      "option": "Median imputation",
+      "source": "OP 2.2/2.3/2.4",
+      "disposition": "INTERFACE_30",
+      "notes": ""
+    },
+    "status": "implemented_unverified",
+    "public_interfaces": [
+      "ImputationSpec",
+      "impute_observation"
+    ],
+    "documentation": [
+      "docs/issue-30-imputation.md"
+    ],
+    "verified_scope": "Mean, median, constant, sampled observed-support and Gaussian support fills are implemented with original-mask custody.",
+    "remaining": "Source selection weights/hyperpriors remain caller supplied; inspect complete source composition beyond component arithmetic.",
+    "evidence": [
+      "tests/priors/test_imputation.py"
+    ],
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "next_owner": "issue30"
+  },
+  {
+    "original": {
+      "id": "OP.observation.27",
+      "option": "Constant imputation",
+      "source": "OP 2.2/2.3/2.4",
+      "disposition": "INTERFACE_30",
+      "notes": ""
+    },
+    "status": "implemented_unverified",
+    "public_interfaces": [
+      "ImputationSpec",
+      "impute_observation"
+    ],
+    "documentation": [
+      "docs/issue-30-imputation.md"
+    ],
+    "verified_scope": "Mean, median, constant, sampled observed-support and Gaussian support fills are implemented with original-mask custody.",
+    "remaining": "Source selection weights/hyperpriors remain caller supplied; inspect complete source composition beyond component arithmetic.",
+    "evidence": [
+      "tests/priors/test_imputation.py"
+    ],
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "next_owner": "issue30"
+  },
+  {
+    "original": {
+      "id": "OP.observation.28",
+      "option": "Sampled-support imputation",
+      "source": "OP 2.2/2.3/2.4",
+      "disposition": "INTERFACE_30",
+      "notes": ""
+    },
+    "status": "implemented_unverified",
+    "public_interfaces": [
+      "ImputationSpec",
+      "impute_observation"
+    ],
+    "documentation": [
+      "docs/issue-30-imputation.md"
+    ],
+    "verified_scope": "Mean, median, constant, sampled observed-support and Gaussian support fills are implemented with original-mask custody.",
+    "remaining": "Source selection weights/hyperpriors remain caller supplied; inspect complete source composition beyond component arithmetic.",
+    "evidence": [
+      "tests/priors/test_imputation.py"
+    ],
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "next_owner": "issue30"
+  },
+  {
+    "original": {
+      "id": "OP.observation.29",
+      "option": "Gaussian-around-mean imputation",
+      "source": "OP 2.2/2.3/2.4",
+      "disposition": "INTERFACE_30",
+      "notes": ""
+    },
+    "status": "implemented_unverified",
+    "public_interfaces": [
+      "ImputationSpec",
+      "impute_observation"
+    ],
+    "documentation": [
+      "docs/issue-30-imputation.md"
+    ],
+    "verified_scope": "Mean, median, constant, sampled observed-support and Gaussian support fills are implemented with original-mask custody.",
+    "remaining": "Source selection weights/hyperpriors remain caller supplied; inspect complete source composition beyond component arithmetic.",
+    "evidence": [
+      "tests/priors/test_imputation.py"
+    ],
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "next_owner": "issue30"
+  },
+  {
+    "original": {
+      "id": "OP.observation.30",
+      "option": "Target normalization",
+      "source": "OP 2.2/2.3/2.4",
+      "disposition": "INTERFACE_30",
+      "notes": ""
+    },
+    "status": "implemented_verified",
+    "public_interfaces": [
+      "SupportTargetTransformPlan",
+      "apply_support_target_transform"
+    ],
+    "documentation": [
+      "docs/issue-30-support-targets.md"
+    ],
+    "verified_scope": "Context-label normalization with retained support moments is implemented; literal documented example [1,9,5,-3] maps to [-1,3,1,-3].",
+    "remaining": "Floor/ddof conventions are named r0 settings; source normalization parameters are not inferred.",
+    "evidence": [
+      "tests/priors/test_support_target_transform.py",
+      "configs/generation/support-targets-cpu.json"
+    ],
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "next_owner": "issue30"
+  },
+  {
+    "original": {
+      "id": "OP.observation.31",
+      "option": "Target skew",
+      "source": "OP 2.2/2.3/2.4",
+      "disposition": "INTERFACE_30",
+      "notes": ""
+    },
+    "status": "implemented_unverified",
+    "public_interfaces": [
+      "TargetTransformPlan"
+    ],
+    "documentation": [
+      "docs/issue-30-target-transforms.md"
+    ],
+    "verified_scope": "Recorded deterministic regression maps support power/log/bounded/clip transformations and original-unit restoration.",
+    "remaining": "Censoring here is clipping-style transformation, not a fully modeled survival/event indicator process; exact source tail law needs qualification.",
+    "evidence": [],
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "next_owner": "issue30"
+  },
+  {
+    "original": {
+      "id": "OP.observation.32",
+      "option": "Target heavy-tail noise",
+      "source": "OP 2.2/2.3/2.4",
+      "disposition": "INTERFACE_30",
+      "notes": ""
+    },
+    "status": "implemented_unverified",
+    "public_interfaces": [
+      "TargetNoisePlan"
+    ],
+    "documentation": [
+      "docs/issue-30-target-noise.md"
+    ],
+    "verified_scope": "Explicit Gaussian/Laplace/Student target noise, symmetric label flips and transition matrices are implemented.",
+    "remaining": "Source task-level law and hyperparameters remain unspecified; avoid conflating label noise with structural intervention.",
+    "evidence": [],
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "next_owner": "issue30"
+  },
+  {
+    "original": {
+      "id": "OP.observation.33",
+      "option": "Target mixture perturbation",
+      "source": "OP 2.2/2.3/2.4",
+      "disposition": "INTERFACE_30",
+      "notes": ""
+    },
+    "status": "implemented_unverified",
+    "public_interfaces": [
+      "TargetMixtureNoisePlan"
+    ],
+    "documentation": [
+      "docs/issue-30-target-mixtures.md"
+    ],
+    "verified_scope": "Explicit weighted Gaussian/Laplace/Student/point target perturbations and replay are implemented.",
+    "remaining": "Published source component distributions/weights are not recovered by this authored API.",
+    "evidence": [],
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "next_owner": "issue30"
+  },
+  {
+    "original": {
+      "id": "OP.observation.34",
+      "option": "Target bounded reparameterization",
+      "source": "OP 2.2/2.3/2.4",
+      "disposition": "INTERFACE_30",
+      "notes": ""
+    },
+    "status": "implemented_unverified",
+    "public_interfaces": [
+      "TargetTransformPlan"
+    ],
+    "documentation": [
+      "docs/issue-30-target-transforms.md"
+    ],
+    "verified_scope": "Recorded deterministic regression maps support power/log/bounded/clip transformations and original-unit restoration.",
+    "remaining": "Censoring here is clipping-style transformation, not a fully modeled survival/event indicator process; exact source tail law needs qualification.",
+    "evidence": [],
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "next_owner": "issue30"
+  }
+]

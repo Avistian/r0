@@ -1,0 +1,234 @@
+[
+  {
+    "original": {
+      "id": "P2.boundary.03",
+      "option": "MCAR masking",
+      "source": "P2 Methods Post-processing",
+      "disposition": "INTERFACE_30",
+      "notes": ""
+    },
+    "status": "implemented_verified",
+    "public_interfaces": [
+      "MissingnessPlan",
+      "draw_missingness",
+      "ObservationRequest"
+    ],
+    "documentation": [
+      "docs/issue-30-missingness.md"
+    ],
+    "verified_scope": "MCAR independent uniforms and mask replay are checked by retained cross-family observation packet.",
+    "remaining": "Source missingness probability law remains caller supplied; finite mask rate is not guaranteed.",
+    "evidence": [
+      "https://github.com/Avistian/r0/pull/170",
+      "tests/priors/test_missingness.py"
+    ],
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "next_owner": "issue30"
+  },
+  {
+    "original": {
+      "id": "I1.boundary.01",
+      "option": "70/30 MLP/tree table mixture",
+      "source": "I1 4.1/4.2/D.1; I1C _prior_config.py",
+      "disposition": "INTERFACE_30",
+      "notes": ""
+    },
+    "status": "implemented_verified",
+    "public_interfaces": [
+      "TabICLAddressedSource",
+      "TabICLRetriedSource"
+    ],
+    "documentation": [
+      "docs/research/issue-28-tabicl-dynamic-source.md",
+      "docs/research/issue-28-tabicl-retries.md"
+    ],
+    "verified_scope": "Actual source mixed MLP/tree subgroup composition and logical source selection exist; old missing-MLP/70:30 claims are superseded.",
+    "remaining": "Whole historical training-checkpoint reproduction is separate; preserve source subgroup lifecycle rather than substituting generic quotas.",
+    "evidence": [
+      "configs/generation/tabicl-source-mix-cpu.json",
+      "https://github.com/Avistian/r0/pull/165"
+    ],
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "next_owner": "issue30"
+  },
+  {
+    "original": {
+      "id": "I1.boundary.02",
+      "option": "Three-stage row-count curriculum",
+      "source": "I1 4.1/4.2/D.1; I1C _prior_config.py",
+      "disposition": "INTERFACE_30",
+      "notes": ""
+    },
+    "status": "implemented_unverified",
+    "public_interfaces": [
+      "CurriculumPlan",
+      "CurriculumPhase"
+    ],
+    "documentation": [
+      "docs/issue-30-curricula.md"
+    ],
+    "verified_scope": "Explicit phase-specific row controls and global task ranges are implemented.",
+    "remaining": "Retain the exact source three-stage lengths/row laws as a named source fixture; a generic phase list is not that fixture.",
+    "evidence": [],
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "next_owner": "issue30"
+  },
+  {
+    "original": {
+      "id": "I1.boundary.03",
+      "option": "Value-threshold class adapter",
+      "source": "I1 4.1/4.2/D.1; I1C _prior_config.py",
+      "disposition": "INTERFACE_30",
+      "notes": ""
+    },
+    "status": "implemented_unverified",
+    "public_interfaces": [
+      "TabICLConversionOptions",
+      "sample_tabicl_conversion"
+    ],
+    "documentation": [
+      "docs/research/issue-28-tabicl-conversion.md"
+    ],
+    "verified_scope": "Pinned I1 conversion includes value/rank boundaries, occupied-label permutations and feature categorization.",
+    "remaining": "I1 full-batch generative conversion is not automatically P1 or support-only OP preprocessing; source-specific wrapper/fit scopes require qualification.",
+    "evidence": [],
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "next_owner": "issue30"
+  },
+  {
+    "original": {
+      "id": "I1.boundary.04",
+      "option": "Rank class adapter",
+      "source": "I1 4.1/4.2/D.1; I1C _prior_config.py",
+      "disposition": "INTERFACE_30",
+      "notes": ""
+    },
+    "status": "implemented_unverified",
+    "public_interfaces": [
+      "TabICLConversionOptions",
+      "sample_tabicl_conversion"
+    ],
+    "documentation": [
+      "docs/research/issue-28-tabicl-conversion.md"
+    ],
+    "verified_scope": "Pinned I1 conversion includes value/rank boundaries, occupied-label permutations and feature categorization.",
+    "remaining": "I1 full-batch generative conversion is not automatically P1 or support-only OP preprocessing; source-specific wrapper/fit scopes require qualification.",
+    "evidence": [],
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "next_owner": "issue30"
+  },
+  {
+    "original": {
+      "id": "M1.boundary.01",
+      "option": "Diversity/distinctiveness table mixtures",
+      "source": "M1 3.2/A.2",
+      "disposition": "INTERFACE_29_30",
+      "notes": ""
+    },
+    "status": "implemented_unverified",
+    "public_interfaces": [
+      "categorical_source_request",
+      "task_agreement_report"
+    ],
+    "documentation": [
+      "docs/issue-30-categorical-sources.md"
+    ],
+    "verified_scope": "Generic categorical mixtures and proposed agreement reports support declared cross-family experiments.",
+    "remaining": "Whole source component profiles and distinctiveness/benefit claims need separate fixed-budget evidence, not generic family availability.",
+    "evidence": [],
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "implementation_reference": "main categorical selection; proposed PR161 agreement report",
+    "next_owner": "issue30"
+  },
+  {
+    "original": {
+      "id": "M1.boundary.02",
+      "option": "Standalone fitted-tree portfolio",
+      "source": "M1 3.2/A.2",
+      "disposition": "INTERFACE_29_30",
+      "notes": ""
+    },
+    "status": "implemented_verified",
+    "public_interfaces": [
+      "MitraRecipe",
+      "RealizedMitraRecipe"
+    ],
+    "documentation": [
+      "docs/issue-28-mitra-populations.md",
+      "https://github.com/Avistian/r0/pull/157"
+    ],
+    "verified_scope": "DT/ET/RF/GBDT standalone fitting/prediction available; separate tree agent supplies native parity qualification.",
+    "remaining": "Use tree ownership ledger for exact fit-law caveats; whole M2 source component presets remain unverified.",
+    "evidence": [
+      "https://github.com/Avistian/r0/pull/157",
+      "https://github.com/Avistian/r0/pull/159"
+    ],
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "next_owner": "issue30"
+  },
+  {
+    "original": {
+      "id": "M1.boundary.03",
+      "option": "Standalone direct forest portfolio",
+      "source": "M1 3.2/A.2",
+      "disposition": "INTERFACE_29_30",
+      "notes": ""
+    },
+    "status": "implemented_verified",
+    "public_interfaces": [
+      "DirectForestRecipe",
+      "RealizedDirectForestRecipe"
+    ],
+    "documentation": [
+      "docs/issue-28-direct-forest-tasks.md"
+    ],
+    "verified_scope": "Direct recursive forest portfolio and task/archive delivery exist; no fitting backend substituted.",
+    "remaining": "Exact M2 direct-RF source parameter profile remains caller qualified; see tree ownership ledger.",
+    "evidence": [],
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "next_owner": "issue30"
+  },
+  {
+    "original": {
+      "id": "L1.boundary.01",
+      "option": "Graph-aware variable selection",
+      "source": "L1 4.2/4.3",
+      "disposition": "INTERFACE_30",
+      "notes": ""
+    },
+    "status": "missing",
+    "public_interfaces": [],
+    "documentation": [],
+    "verified_scope": "Source-specific graph-aware/solvability or multi-objective selection policy is absent; generic random/kmeans policies are not equivalent.",
+    "remaining": "Implement explicitly qualified policy with retained graph/statistical descriptors and objectives; exact source scoring and thresholds are undisclosed.",
+    "evidence": [],
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "next_owner": "issue29"
+  },
+  {
+    "original": {
+      "id": "L1.boundary.02",
+      "option": "Solvability-aware variable selection",
+      "source": "L1 4.2/4.3",
+      "disposition": "INTERFACE_30",
+      "notes": ""
+    },
+    "status": "missing",
+    "public_interfaces": [],
+    "documentation": [],
+    "verified_scope": "Source-specific graph-aware/solvability or multi-objective selection policy is absent; generic random/kmeans policies are not equivalent.",
+    "remaining": "Implement explicitly qualified policy with retained graph/statistical descriptors and objectives; exact source scoring and thresholds are undisclosed.",
+    "evidence": [],
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "next_owner": "issue29"
+  }
+]

@@ -1,0 +1,85 @@
+{
+  "version": "cross-family-paper-status-v1",
+  "baseline": "4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+  "scope": "All original INTERFACE_30, INTERFACE_29_30 and INTERFACE_30_39 records; neighboring temporal obligations remain explicit.",
+  "records": 133,
+  "statuses": {
+    "implemented_verified": 31,
+    "implemented_unverified": 80,
+    "missing": 20,
+    "source_undisclosed": 2
+  },
+  "papers": {
+    "P1": {
+      "implemented_unverified": 6,
+      "missing": 1,
+      "implemented_verified": 1
+    },
+    "P2": {
+      "implemented_verified": 1,
+      "implemented_unverified": 2
+    },
+    "I1": {
+      "implemented_verified": 1,
+      "implemented_unverified": 3
+    },
+    "M1": {
+      "implemented_unverified": 1,
+      "implemented_verified": 2
+    },
+    "L1": {
+      "missing": 2,
+      "implemented_unverified": 4,
+      "source_undisclosed": 1
+    },
+    "F1": {
+      "source_undisclosed": 1,
+      "implemented_verified": 5
+    },
+    "OP": {
+      "implemented_verified": 14,
+      "implemented_unverified": 37,
+      "missing": 7
+    },
+    "TA": {
+      "missing": 5
+    },
+    "I2": {
+      "implemented_unverified": 3
+    },
+    "M2": {
+      "implemented_verified": 7,
+      "implemented_unverified": 4
+    },
+    "L2": {
+      "missing": 1,
+      "implemented_unverified": 7
+    },
+    "A1": {
+      "implemented_unverified": 2
+    },
+    "K1": {
+      "implemented_unverified": 8,
+      "missing": 1
+    },
+    "G1": {
+      "implemented_unverified": 3
+    },
+    "P35": {
+      "missing": 1
+    },
+    "P3": {
+      "missing": 2
+    }
+  },
+  "original_inventory_sha256": {
+    "docs/research/0028-source-options-01.json": "a5ad17dbaba26ab907558ff6271dcee99d3e800f01f26a68d85008691b5f5a11",
+    "docs/research/0028-source-options-02.json": "12161fe35d28fbe59711f31575761beb2de0f0ef227609cabe78e4e3312149f2",
+    "docs/research/0028-source-options-03.json": "2c4325d64978ef457306b6d22f9991bb5f8002f756417a77bc183fc502f7390b",
+    "docs/research/0028-source-options-04.json": "09ea3221591a759a31a2eaa05b2ba840c3b128b08a2ee56dd8237c145ad15cb3",
+    "docs/research/0028-source-options-05.json": "00e79ff2341b8ba4650ca717549a23ed161a2baf3e76c6f57a8b9bc2aef11d02",
+    "docs/research/0028-source-options-06.json": "7e5ca5138c03d15084a669b074405f097ba9f9880d6b7be5e28b01f7d1342e08",
+    "docs/research/0028-source-options-07.json": "6e8630dcfee120bf3992e75a4002cea267f5f2f63663f01be26313f083cdb3e8",
+    "docs/research/0028-source-options-08.json": "ba8c2f1f331699dfc75e0dc19c3db06c840c1d722cf5c136d1e2dbaa08c89c5b"
+  }
+}
