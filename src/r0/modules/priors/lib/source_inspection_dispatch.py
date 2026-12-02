@@ -17,6 +17,12 @@ def source_inspection(
     component: int | None,
     limits: CausalLimits | None,
 ) -> dict[str, Any] | None:
+    if raw.get("version") == "reweighted-environment-r0-v1":
+        from r0.modules.priors.lib.environment_inspection import environment_steps
+
+        if component is not None:
+            raise ValueError("environment selection has no composite children")
+        return environment_steps(task, indices, add, limits=limits)
     if raw.get("version") == "mitra-task-realized-r0-v1":
         from r0.modules.priors.lib.mitra_inspection import mitra_steps
 
