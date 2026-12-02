@@ -9,22 +9,12 @@ import numpy as np
 from r0.modules.priors.lib.causal_limits import CausalLimits
 from r0.modules.priors.lib.exact_frozen_record import exact_frozen_equal
 from r0.modules.priors.lib.joint_graph_admission import JointGraphAdmission
-from r0.modules.priors.lib.joint_graph_request import JointGraphRequest
 from r0.modules.priors.lib.joint_matrix_realization import materialize_joint_matrix
 from r0.modules.priors.lib.joint_operation_registry import JointOperationRegistry
 from r0.modules.priors.lib.joint_rff_realization import materialize_joint_rff
 from r0.modules.priors.lib.joint_weight_plans import materialize_joint_weights
 from r0.modules.priors.lib.raw_draw_capture import RawDrawLedger
 from r0.modules.priors.lib.raw_draw_records import RawDrawLimits, RawDrawRecord
-
-
-@dataclass(frozen=True, slots=True)
-class FrozenRawSource:
-    request: JointGraphRequest
-    registry: JointOperationRegistry
-    admission: JointGraphAdmission
-    realizations: tuple[Any, ...]
-    raw: tuple[RawDrawRecord, ...]
 
 
 class _BindingRequest(Protocol):
@@ -50,6 +40,15 @@ class RawBindingSource(Protocol):
     def request(self) -> _BindingRequest: ...
     @property
     def admission(self) -> _BindingAdmission: ...
+
+
+@dataclass(frozen=True, slots=True)
+class FrozenRawSource:
+    request: _BindingRequest
+    registry: JointOperationRegistry
+    admission: JointGraphAdmission
+    realizations: tuple[Any, ...]
+    raw: tuple[RawDrawRecord, ...]
 
 
 class FrozenRawBindings:
