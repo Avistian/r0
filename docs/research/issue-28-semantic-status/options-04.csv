@@ -1,0 +1,41 @@
+id,option,disposition,status,scope_group,documentation
+R0.extension.23,Mechanism edits,REQUIRED_28,implemented_unverified,R0-implemented_unverified,docs/issue-28-option-progress.md
+R0.extension.24,Acyclic graph edits,REQUIRED_28,implemented_unverified,R0-implemented_unverified,docs/issue-28-option-progress.md
+R0.extension.25,Readout edits,REQUIRED_28,implemented_unverified,R0-implemented_unverified,docs/issue-28-option-progress.md
+I2.graph.01,Forward order DAG,REQUIRED_28,implemented_verified,I2-implemented_verified,docs/issue-28-cauchy-topology.md;docs/issue-28-i2-graph-node-audit.md;docs/issue-28-i2-structure-audit.md
+I2.graph.02,Global Cauchy connectivity,REQUIRED_28,implemented_verified,I2-implemented_verified,docs/issue-28-i2-graph-node-audit.md;docs/issue-28-i2-structure-audit.md
+I2.graph.03,Per-node Cauchy connectivity,REQUIRED_28,implemented_verified,I2-implemented_verified,docs/issue-28-i2-graph-node-audit.md;docs/issue-28-i2-structure-audit.md
+I2.graph.04,Vector latent widths,REQUIRED_28,implemented_verified,I2-implemented_verified,docs/issue-28-cauchy-topology.md;docs/issue-28-i2-graph-node-audit.md;docs/issue-28-i2-structure-audit.md;docs/issue-28-observation-channels.md
+I2.graph.05,Partially observed channels,REQUIRED_28,implemented_verified,I2-implemented_verified,docs/issue-28-i2-graph-node-audit.md;docs/issue-28-i2-structure-audit.md;docs/issue-28-latent-widths.md
+I2.graph.06,Hidden-channel uncertainty,REQUIRED_28,implemented_verified,I2-implemented_verified,docs/issue-28-i2-graph-node-audit.md;docs/issue-28-i2-structure-audit.md
+I2.function.01,MLP,REQUIRED_28,implemented_verified,I2-implemented_verified,docs/issue-28-i2-function-audit.md;docs/issue-28-i2-structure-audit.md
+I2.function.02,Oblivious-tree ensemble,REQUIRED_28,implemented_verified,I2-implemented_verified,docs/issue-28-i2-function-audit.md;docs/issue-28-i2-structure-audit.md
+I2.function.03,Nearest-prototype discretization,REQUIRED_28,implemented_verified,I2-implemented_verified,docs/issue-28-i2-function-audit.md;docs/issue-28-i2-structure-audit.md
+I2.function.04,Linear,REQUIRED_28,implemented_verified,I2-implemented_verified,docs/issue-28-i2-function-audit.md;docs/issue-28-i2-structure-audit.md
+I2.function.05,Quadratic constant term,REQUIRED_28,implemented_verified,I2-implemented_verified,docs/issue-28-i2-function-audit.md;docs/issue-28-i2-structure-audit.md
+I2.function.06,Quadratic linear term,REQUIRED_28,implemented_verified,I2-implemented_verified,docs/issue-28-i2-function-audit.md;docs/issue-28-i2-structure-audit.md
+I2.function.07,Quadratic pair interactions,REQUIRED_28,implemented_verified,I2-implemented_verified,docs/issue-28-i2-function-audit.md;docs/issue-28-i2-structure-audit.md
+I2.function.08,GP product spectrum,REQUIRED_28,implemented_verified,I2-implemented_verified,docs/issue-28-i2-function-audit.md;docs/issue-28-i2-structure-audit.md
+I2.function.09,GP radial spectrum,REQUIRED_28,implemented_verified,I2-implemented_verified,docs/issue-28-i2-function-audit.md;docs/issue-28-i2-structure-audit.md
+I2.function.10,EM soft cluster assignment,REQUIRED_28,implemented_verified,I2-implemented_verified,docs/issue-28-i2-function-audit.md;docs/issue-28-i2-structure-audit.md
+I2.function.11,Two-child product,REQUIRED_28,implemented_verified,I2-implemented_verified,docs/issue-28-i2-function-audit.md;docs/issue-28-i2-structure-audit.md
+I2.function.12,Default all-eight selector,REQUIRED_28,implemented_verified,I2-implemented_verified,docs/issue-28-i2-function-audit.md;docs/issue-28-i2-structure-audit.md
+I2.function.13,TabPFNv2 three-family selector,REQUIRED_28,implemented_verified,I2-implemented_verified,docs/issue-28-i2-function-audit.md;docs/issue-28-i2-structure-audit.md
+I2.function.14,Explicit function-family selector,REQUIRED_28,implemented_verified,I2-implemented_verified,docs/issue-28-i2-function-audit.md;docs/issue-28-i2-structure-audit.md
+I2.function.15,Optional beginning activation,REQUIRED_28,implemented_verified,I2-implemented_verified,docs/issue-28-i2-function-audit.md;docs/issue-28-i2-structure-audit.md
+I2.function.16,Optional ending activation,REQUIRED_28,implemented_verified,I2-implemented_verified,docs/issue-28-i2-function-audit.md;docs/issue-28-i2-structure-audit.md
+I2.function.17,Bias-free linear maps,REQUIRED_28,implemented_verified,I2-implemented_verified,docs/issue-28-i2-function-audit.md;docs/issue-28-i2-structure-audit.md
+I2.function.18,Variance-weighted split dimensions,REQUIRED_28,implemented_verified,I2-implemented_verified,docs/issue-28-i2-function-audit.md;docs/issue-28-i2-structure-audit.md
+I2.function.19,Calibration-row tree thresholds,REQUIRED_28,implemented_verified,I2-implemented_verified,docs/issue-28-i2-function-audit.md;docs/issue-28-i2-structure-audit.md
+I2.function.20,Gaussian leaf vectors,REQUIRED_28,implemented_verified,I2-implemented_verified,docs/issue-28-i2-function-audit.md;docs/issue-28-i2-structure-audit.md
+I2.function.21,Tree ensemble mean,REQUIRED_28,implemented_verified,I2-implemented_verified,docs/issue-28-i2-function-audit.md;docs/issue-28-i2-structure-audit.md
+I2.function.22,Observed prototype centers,REQUIRED_28,implemented_verified,I2-implemented_verified,docs/issue-28-i2-function-audit.md;docs/issue-28-i2-structure-audit.md
+I2.function.23,Linear-projected prototype outputs,REQUIRED_28,implemented_verified,I2-implemented_verified,docs/issue-28-i2-function-audit.md;docs/issue-28-i2-structure-audit.md
+I2.function.24,Lp prototype distances,REQUIRED_28,implemented_verified,I2-implemented_verified,docs/issue-28-i2-function-audit.md;docs/issue-28-i2-structure-audit.md
+I2.function.25,Random GP input projection,REQUIRED_28,implemented_verified,I2-implemented_verified,docs/issue-28-i2-function-audit.md;docs/issue-28-i2-structure-audit.md
+I2.function.26,Quadratic20-input source limit,REQUIRED_28,implemented_verified,I2-implemented_verified,docs/issue-28-i2-function-audit.md;docs/issue-28-i2-structure-audit.md
+I2.function.27,EM distance exponent,REQUIRED_28,implemented_verified,I2-implemented_verified,docs/issue-28-i2-function-audit.md;docs/issue-28-i2-structure-audit.md
+I2.function.28,EM powered-distance exponent,REQUIRED_28,implemented_verified,I2-implemented_verified,docs/issue-28-i2-function-audit.md;docs/issue-28-i2-structure-audit.md
+I2.function.29,EM variable log-width spread,REQUIRED_28,implemented_verified,I2-implemented_verified,docs/issue-28-i2-function-audit.md;docs/issue-28-i2-structure-audit.md
+I2.function.30,Restricted product children,REQUIRED_28,implemented_verified,I2-implemented_verified,docs/issue-28-i2-function-audit.md;docs/issue-28-i2-structure-audit.md
+I2.matrix.01,Gaussian matrix,REQUIRED_28,implemented_verified,I2-implemented_verified,docs/issue-28-i2-matrix-audit.md;docs/issue-28-matrix-families.md;docs/issue-28-i2-structure-audit.md

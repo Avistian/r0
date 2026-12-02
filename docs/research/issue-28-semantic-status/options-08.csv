@@ -1,0 +1,16 @@
+id,option,disposition,status,scope_group,documentation
+K1.structure.19,GP target reconstruction mechanism,REQUIRED_28,implemented_unverified,K1-implemented_unverified,docs/issue-28-atomic-delivery.md
+G1.structure.01,Dual regression/classification target table,REQUIRED_28,implemented_unverified,G1-implemented_unverified,docs/issue-28-atomic-delivery.md
+G1.structure.02,SCM nonlinear mapping,REQUIRED_28,implemented_unverified,G1-implemented_unverified,docs/issue-28-atomic-delivery.md
+G1.structure.03,Algebraic aggregation,REQUIRED_28,implemented_unverified,G1-implemented_unverified,docs/issue-28-atomic-delivery.md
+G1.structure.04,Mixed-type readout,REQUIRED_28,implemented_unverified,G1-implemented_unverified,docs/issue-28-atomic-delivery.md
+P35.structure.01,High-cardinality typed variables,REQUIRED_28,implemented_unverified,P35-implemented_unverified,docs/issue-28-network-resource-measurements.md
+P35.structure.02,Large observed-feature sets,REQUIRED_28,implemented_unverified,P35-implemented_unverified,docs/issue-28-network-resource-measurements.md
+P35.unknown.01,Unnamed expanded generator algorithms,UNDISCLOSED,source_undisclosed,P35-source_undisclosed,docs/issue-28-network-resource-measurements.md
+P25.unknown.01,Unnamed broadened synthetic distributions,UNDISCLOSED,source_undisclosed,P25-source_undisclosed,docs/research/0028-newer-source-check.md
+P3.structure.01,High-frequency sinusoidal mechanism,REQUIRED_28,implemented_unverified,P3-implemented_unverified,docs/issue-28-atomic-delivery.md
+P3.structure.02,Spatial activation,REQUIRED_28,implemented_unverified,P3-implemented_unverified,docs/issue-28-atomic-delivery.md;docs/issue-28-spatial-functions.md
+P3.structure.03,Many-class typed generation,REQUIRED_28,implemented_unverified,P3-implemented_unverified,docs/issue-28-atomic-delivery.md
+P3.unknown.01,Unnamed graph algorithms,UNDISCLOSED,source_undisclosed,P3-source_undisclosed,docs/issue-28-atomic-delivery.md
+P3.unknown.02,Unnamed combiner algorithms,UNDISCLOSED,source_undisclosed,P3-source_undisclosed,docs/issue-28-atomic-delivery.md
+P3.unknown.03,Unnamed categorical variants,UNDISCLOSED,source_undisclosed,P3-source_undisclosed,docs/issue-28-atomic-delivery.md
