@@ -1,4 +1,5 @@
 "use strict";
+let requestPresets = {};
 const constructionPrefix = "construction:";
 const constructionDrafts = new Map();
 const shapeEditableTopologies = new Set(["explicit", "cauchy", "geometry", "attachment-geometry", "motif-geometry", "network", "network-authored", "native"]);
@@ -24,6 +25,9 @@ function refreshGeneratorCatalog() {
     if (!groups.has(label)) {const group = document.createElement("optgroup"); group.label = label; groups.set(label, group);}
     groups.get(label).append(new Option(name, constructionPrefix + name));
   }
+  const requests = document.createElement("optgroup"); requests.label = "Trees and forests";
+  for (const [key, preset] of Object.entries(requestPresets)) requests.append(new Option(preset.label, "request:" + key));
+  if (requests.children.length) groups.set(requests.label, requests);
   $("family").replaceChildren(...groups.values());
   $("family").value = selected || Object.keys(examples)[0];
 }

@@ -1,5 +1,6 @@
 "use strict";
 function show(result) {
+  const coverageDraft = captureCoverageDraft();
   clearGPRootCapabilities();
   clearXGBPopulationCapabilities();
   current = result; const view = result.view;
@@ -33,5 +34,9 @@ function show(result) {
   fillControls(view.recipe.recipe); charts(); clearCurve(); resetGraph(); resetPair(); resetWorkbench(); nativeViewControls(view); resetIntervention(); specialPopulationViews(view); xgbPopulationView(view);
   if (isCatalogConstruction()) constructionCommonSettings();
   $("training-request-download").hidden = !result.training_request_json;
+  $("sampling-receipt-download").hidden = !result.sampling_receipt_json;
+  $("coverage-preview").hidden = !result.coverage_preview;
+  $("coverage-preview-record").textContent = pretty(result.coverage_preview || {});
   if (isTrainingSampler()) trainingCommonSettings();
+  restoreCoverageDraft(result, coverageDraft);
 }

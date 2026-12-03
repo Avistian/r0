@@ -1,0 +1,319 @@
+[
+  {
+    "name": "categorical-model-tree-cpu",
+    "status": "PASS",
+    "episode": "b2ab6ca902eec098c78b619d528cf57c2c1abfba4716e182d5a9c6ef3903733f",
+    "rows": 64,
+    "family": "causal",
+    "archive": "84daef044a3183bdb3f9a31a98e88a7a9476e341a72766dc9d8f92c360097626/groups/0/0/data-0.zip",
+    "classes": []
+  },
+  {
+    "name": "category-subset-tree-cpu",
+    "status": "PASS",
+    "episode": "789e724c7aafe52b20c523ec455ae80f81bcae5c5346117ddd68ffcf830d4705",
+    "rows": 64,
+    "family": "causal",
+    "archive": "47127820460515ec567cf3ccc62b5c37e3eaef5ca7eb808399d23ef2e99aa79b/groups/0/0/data-0.zip",
+    "classes": []
+  },
+  {
+    "name": "correlated-probability-forest-cpu",
+    "status": "PASS",
+    "episode": "f6e4b0a988f8a65db9365f77d7d374480b3e01381bcb38e0b66606ef76a8a68b",
+    "rows": 32,
+    "family": "probability-forest",
+    "archive": "14f7b088743f5647e6ce1afbb9d21ebb59563bde9783e04256640c64620070d8/groups/0/0/data-0.zip",
+    "classes": [
+      "0",
+      "1",
+      "2"
+    ]
+  },
+  {
+    "name": "coupled-tree-ensemble-cpu",
+    "status": "PASS",
+    "episode": "254bfbe99f35697b0fbf395063e84bd4943f254c1ec83ef6c33ccfe88dedc33c",
+    "rows": 32,
+    "family": "causal",
+    "archive": "04335c3e1fecce54d62aa5dcd00fc28e1620c59f6b0b70cad39b71f5181da80b/groups/0/0/data-0.zip",
+    "classes": []
+  },
+  {
+    "name": "direct-forest-cpu",
+    "status": "PASS",
+    "episode": "659f8b25e1b327cb24f5db104a6553caeb959a591adfbf48396455658c8c724f",
+    "rows": 16,
+    "family": "direct-forest",
+    "archive": "ff14544c1cbf14620a1a2d687152edeff8cc950f970c1ffa2f4f7edf8eae9b12/groups/0/0/data-0.zip",
+    "classes": [
+      "0",
+      "1",
+      "2"
+    ]
+  },
+  {
+    "name": "forest-resampling-cpu",
+    "status": "PASS",
+    "episode": "8444e38a24807b58fbebabca536f61dc8b8683f04d689f75606aa8cb071d500d",
+    "rows": 32,
+    "family": "causal",
+    "archive": "470e28ff84992776073517bfaf7000e613877aaea4cfbe3c15b8b3134aec54a7/groups/0/0/data-0.zip",
+    "classes": []
+  },
+  {
+    "name": "hard-oblique-tree-cpu",
+    "status": "PASS",
+    "episode": "e0e51a1619f27b0b4f51f663572b4677691cc761b5007506bb854a216c0b9d10",
+    "rows": 64,
+    "family": "causal",
+    "archive": "7c2e5645ab0cd570718a656f070f03d1f09136eb7107595100f4ca71c54a0b22/groups/0/0/data-0.zip",
+    "classes": []
+  },
+  {
+    "name": "measured-tree-ensemble-cpu",
+    "status": "PASS",
+    "episode": "observed-3170df33e799be1c420ad5113a21318667655748dbf1258cbaf625135deff32f",
+    "rows": 32,
+    "family": "causal",
+    "archive": "26c5c8502ba7a58ddd5f59f6822dc60cd358060d5284afaa9309a7ab15fa6ece/groups/0/0/data-0.zip",
+    "classes": []
+  },
+  {
+    "name": "mixed-population-model-tree-cpu",
+    "status": "PASS",
+    "episode": "8acb18b7fe3bdb040fe0ac8581d2c0ae9786b52a2320cb0178f3630e26ee70fd",
+    "rows": 64,
+    "family": "causal",
+    "archive": "3cf223a320009da1b214a4286e72437ef0085c08711b37f9eaf3ae9270d49f1d/groups/0/0/data-0.zip",
+    "classes": []
+  },
+  {
+    "name": "mlp-population-forest-mixture-cpu",
+    "status": "PASS",
+    "episode": "4593438f8c741261e52cc634b3586081b228bcf591ef04e0f377618975a6b16c",
+    "rows": 32,
+    "family": "standalone_network",
+    "archive": "24ad8e8090ac9b1eb3fce7b57e50d989c3defab0a5d8699740b7fc595f9ac65c/groups/0/6/data-0.zip",
+    "classes": []
+  },
+  {
+    "name": "model-leaf-tree-cpu",
+    "status": "PASS",
+    "episode": "86a593fe19a8b68e8cc8c8144e8d0749392629dc43be3905c4148fda8be7f428",
+    "rows": 64,
+    "family": "causal",
+    "archive": "690f31f3f5efdfd571dc8633cbb7df352d7e8f3bc0a38f33ae1cf4aeac5def6c/groups/0/0/data-0.zip",
+    "classes": []
+  },
+  {
+    "name": "observed-tree-ensemble-cpu",
+    "status": "PASS",
+    "episode": "observed-65ede70fd75aaa1b6a9946ee1bdcebcc1a6bc52ce054e421f1fe80e201e68ddc",
+    "rows": 32,
+    "family": "causal",
+    "archive": "4a99eafceb7ec801fd4abcc2dbc0ae0c730599779c9b6f67b44e14eddf62dab4/groups/0/0/data-0.zip",
+    "classes": []
+  },
+  {
+    "name": "per-task-tree-extension-cpu",
+    "status": "PASS",
+    "episode": "62cf0322cd335370526c5b61ee5446ee006162de8068d8174d923461947938a6",
+    "rows": 64,
+    "family": "standalone_network",
+    "archive": "329234c54bf8c8cf67c962075b396658835cbc311f643104cf116f3891438af6/groups/0/0/data-0.zip",
+    "classes": []
+  },
+  {
+    "name": "population-forest-resampling-cpu",
+    "status": "PASS",
+    "episode": "ad5cdc162e885d07a626ec9efbe7f099b33ce44dfeeceb677b0e2d11bd34c01e",
+    "rows": 32,
+    "family": "causal",
+    "archive": "10a33d7c8fc0bc97907dd7e528e15593ff366360323ef4f6a1c1f8d84bf02809/groups/0/0/data-0.zip",
+    "classes": []
+  },
+  {
+    "name": "prior-tree-ensemble-cpu",
+    "status": "PASS",
+    "episode": "7f89a79a4d6e65e30cd4f17adadb9374a5bddd76224f48caa345fcd73172d29d",
+    "rows": 32,
+    "family": "causal",
+    "archive": "029162fbcc024374b06137b1bde95879eb7eea628fc8a4bc85358dda8d206678/groups/0/0/data-0.zip",
+    "classes": []
+  },
+  {
+    "name": "probability-forest-cpu",
+    "status": "PASS",
+    "episode": "092566b1619761a1d92313ae40257099b2ea4cea80b8cd8f974729427dcb8b5d",
+    "rows": 32,
+    "family": "probability-forest",
+    "archive": "8451f958347814d416f7b25eeb88bc364e1d6ce8fed85b1f3d89b906b8d7d962/groups/0/0/data-0.zip",
+    "classes": [
+      "0",
+      "1",
+      "2"
+    ]
+  },
+  {
+    "name": "pruned-tree-extension-cpu",
+    "status": "PASS",
+    "episode": "5a241344b5c843407615f6a411be836be5c5269879877ba0fba31c5e9169e2a6",
+    "rows": 64,
+    "family": "standalone_network",
+    "archive": "d1c9c5060a6a81a9311c44d5189d8d7881b0b622cd88459abcc30cda9a9aa163/groups/0/0/data-0.zip",
+    "classes": []
+  },
+  {
+    "name": "quantile-tree-ensemble-cpu",
+    "status": "PASS",
+    "episode": "observed-bfac35def8af4aa10e4ea1f74283d2f578c6a8e7484f8512e5312f805f9b35f5",
+    "rows": 32,
+    "family": "causal",
+    "archive": "1063ca7500cd904a30d8f1ccf5843342131788632a91a73b468582578b13f1f0/groups/0/0/data-0.zip",
+    "classes": []
+  },
+  {
+    "name": "sampled-categorical-tree-cpu",
+    "status": "PASS",
+    "episode": "4c2f5da3050ec944d043f1c91362637c8b2ada0bcd5c32c209eea0a0f5999326",
+    "rows": 64,
+    "family": "causal",
+    "archive": "57d603b4c62c76de9eaf8fe14a129d5664756a3c037eeea1ab6b533766d46d4a/groups/0/0/data-0.zip",
+    "classes": []
+  },
+  {
+    "name": "sampled-forest-resampling-cpu",
+    "status": "PASS",
+    "episode": "963220f9986331d39eba17e9c3ebe2302698a73d3d1eda3cfee36e1d25b3641f",
+    "rows": 32,
+    "family": "causal",
+    "archive": "6148b999eff26595c3f50f72436fddcea9bd5b9934a6de8e55b75d38da2a2cb7/groups/0/0/data-0.zip",
+    "classes": []
+  },
+  {
+    "name": "sampled-mixed-tree-cpu",
+    "status": "PASS",
+    "episode": "daabf82bd90abe728ae5b032734bbb5307ff50e445be057a5044ed236d30bc1d",
+    "rows": 64,
+    "family": "causal",
+    "archive": "fe2df676d0838e7af8650ed48dc3efd85378105a2d1285cdd605d90810fa348e/groups/0/0/data-0.zip",
+    "classes": []
+  },
+  {
+    "name": "sampled-population-forest-cpu",
+    "status": "PASS",
+    "episode": "fa790d914e51948992c1b531052d29fcc4ff4e3a804bdc79d99d93134b91a97b",
+    "rows": 32,
+    "family": "causal",
+    "archive": "4ca27356330d19b4292101fd1fcafb23b6a666ddf922a44eb187c80ae51ca4a6/groups/0/0/data-0.zip",
+    "classes": []
+  },
+  {
+    "name": "sampled-tree-ensemble-cpu",
+    "status": "PASS",
+    "episode": "802afd6d33075dda49f07b7e11334d44e1655fcd303df1c0d85024fac3dcda56",
+    "rows": 32,
+    "family": "causal",
+    "archive": "4bb7ae89f6029535346dcc4c9c554e16926359d462809a02d6975dc2addb8fad/groups/0/0/data-0.zip",
+    "classes": []
+  },
+  {
+    "name": "sampled-tree-extension-cpu",
+    "status": "PASS",
+    "episode": "2bf6dc727f4ec0ac83a6150c8572c752393d24ac23c837f6fd6177d7c85282b7",
+    "rows": 64,
+    "family": "standalone_network",
+    "archive": "e7ba6ad1d0d5d982f46a56001bc5cca791016ee8b3b05ae16b849b8426456a78/groups/0/0/data-0.zip",
+    "classes": []
+  },
+  {
+    "name": "soft-oblique-tree-cpu",
+    "status": "PASS",
+    "episode": "0ae5516ffb86e177375b6a1ca89b43857e3d27fdbec907dfbfda8e1c6e6cc10d",
+    "rows": 64,
+    "family": "standalone_network",
+    "archive": "36ba67a1ffb8c9fbfd740c955793b1140a80b48a234ca3611ad00a0393665b65/groups/0/0/data-0.zip",
+    "classes": []
+  },
+  {
+    "name": "structure-coupled-tree-ensemble-cpu",
+    "status": "PASS",
+    "episode": "74522aaa1763353b4f5ba38426a5cc70a48854a9dbd92f64cdd22111b371fa33",
+    "rows": 32,
+    "family": "causal",
+    "archive": "c7370ff19cffdf6eec856baa803b4c454abafaeb1184aad93c45906f642f78fc/groups/0/0/data-0.zip",
+    "classes": []
+  },
+  {
+    "name": "tabforest-batch-cpu",
+    "status": "PASS",
+    "episode": "9706c0b5d2d3ef665410e87092313da9f72182ef44deb837adfa9fd74e71922e",
+    "rows": 256,
+    "family": "tabforest",
+    "archive": "4ca9bee6244c13c13b2ef384553309e655fc367b52ec7b6222d079d2d6e94b25/groups/0/0/data-0.zip",
+    "classes": [
+      "0",
+      "1",
+      "2"
+    ]
+  },
+  {
+    "name": "tabicl-fixed-tree-cpu",
+    "status": "PASS",
+    "episode": "ccb524f8b86825bcfe287ac3042f53c4b46755e038997e1dcb22dbdb53056f19",
+    "rows": 16,
+    "family": "tabicl_addressed_scm",
+    "archive": "67a6b97f510a1a4a1a445438ed18c37f761f3cc8f0c50dd22974e9686407abf6/groups/0/0/data-0.zip",
+    "classes": [
+      "0",
+      "1"
+    ]
+  },
+  {
+    "name": "tabicl-population-tree-cpu",
+    "status": "PASS",
+    "episode": "841a8d55deb60a7625979581e8b96663b6a3b093320a0239f8dab09a597fa1d7",
+    "rows": 32,
+    "family": "population_xgboost",
+    "archive": "003de903ca33bf41f228c4ff418c9fd2899e5950d440cac4be067845254e7faf/groups/0/0/data-0.zip",
+    "classes": []
+  },
+  {
+    "name": "tabicl-retried-tree-cpu",
+    "status": "PASS",
+    "episode": "c2107e0492a9876fbf6211d06e1c5b23ea34b56ee242bec1b1e8472054edfd7f",
+    "rows": 20,
+    "family": "tabicl_retried_source",
+    "archive": "8f560a6ab32b39ef3ab85d851575b8444fd7692220d9fa52aa7c5e0c7fc98749/groups/0/0/data-0.zip",
+    "classes": [
+      "0",
+      "1",
+      "2",
+      "3"
+    ]
+  },
+  {
+    "name": "tabicl-source-tree-cpu",
+    "status": "PASS",
+    "episode": "404c11f40a847060c6a4a382d74449ade70f69d3438403f469c9dad777fec413",
+    "rows": 20,
+    "family": "tabicl_addressed_source",
+    "archive": "68929a8ce42f2b5409b4a105647bf10721f2779661dba42390e02535b328d684/groups/0/0/data-0.zip",
+    "classes": [
+      "0",
+      "1",
+      "2",
+      "3"
+    ]
+  },
+  {
+    "name": "typed-tree-ensemble-cpu",
+    "status": "PASS",
+    "episode": "observed-0c2a6c6a4b76710599f948e6598042c29cf5ec60fe0bbea87f102e77f79a41a0",
+    "rows": 32,
+    "family": "causal",
+    "archive": "cca6cf31f46432c2f189399f80454350bcf2310f6434754ae7ef7ec6e81150f4/groups/0/0/data-0.zip",
+    "classes": []
+  }
+]
