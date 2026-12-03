@@ -1,0 +1,21 @@
+{
+  "accounting": {
+    "acknowledged": "NOT_MEASURED",
+    "attempted": 204,
+    "saved": 204,
+    "skipped": 0,
+    "source_acceptance": "UNASSESSED",
+    "trained": 0,
+    "yielded": "NOT_MEASURED"
+  },
+  "filter": {
+    "discarded_archives": 0,
+    "kind": "report-only inspection view",
+    "production_selection": false,
+    "rule": "max score-channel population std >1e-8 and no saturation/disconnected diagnostic flag"
+  },
+  "gpu_agreement": "NOT_RUN",
+  "process_peak_rss_bytes": 422068224,
+  "scientific_benefit": "NOT_MEASURED",
+  "timing_qualification": "Per-phase monotonic readings on a shared host; no throughput benchmark. Peak is whole process, not per-case."
+}
