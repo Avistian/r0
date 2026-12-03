@@ -5,6 +5,14 @@ function show(result) {
   clearGPRootCapabilities();
   clearXGBPopulationCapabilities();
   current = result; const view = result.view;
+  editingObservedRecord = Boolean(view.recipe.observation);
+  if (editingObservedRecord) {
+    if (!Array.from($("family").options).some(option => option.value === "observed:current")) {
+      const option = new Option("Current observed dataset — replay", "observed:current");
+      option.disabled = true; $("family").append(option);
+    }
+    $("family").value = "observed:current";
+  }
   resetRejectionView();
   resetTreeWorkbench(); resetObservationView(); resetDifficultyView(); resetTreeResponse(); resetObservationCompare(); resetDualTargetView();
   $("empty").hidden = true; $("results").hidden = false;
