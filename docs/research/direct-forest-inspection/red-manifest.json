@@ -1,0 +1,9 @@
+{
+  "sha256": "a46576e2e701239baae16529fa7f1fa7a27229f494095dc858d62e0c4d910ce3",
+  "concatenate_in_order": [
+    "red-0.log",
+    "red-1.log",
+    "red-2.log",
+    "red-3.log"
+  ]
+}

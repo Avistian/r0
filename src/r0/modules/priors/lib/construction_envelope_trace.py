@@ -19,6 +19,12 @@ def construction_envelope_trace(
     component: int | None,
     column_start: int,
 ) -> dict[str, Any] | None:
+    if version == "direct-forest-task-realized-r0-v1":
+        from r0.modules.priors.lib.direct_forest_inspection import explain_direct_forest
+
+        return explain_direct_forest(
+            task, indices, component=component, column_start=column_start, limits=limits
+        )
     if version == "diverse-observation-recipe-r0-v1":
         from r0.modules.priors.lib.diverse_observation_output import diverse_observation_trace
 
