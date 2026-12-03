@@ -11,12 +11,22 @@ if TYPE_CHECKING:
 def workbench_action(
     session: "ExplorerSession", action: str, data: dict[str, Any]
 ) -> dict[str, Any] | None:
-    if action not in ("tree_workbench", "observation_view", "difficulty_view"):
+    if action not in (
+        "tree_workbench",
+        "observation_view",
+        "difficulty_view",
+        "dual_target_view",
+        "dual_target_export",
+    ):
         return None
     if session.task is None:
         raise ValueError("generate or open a dataset before inspecting it")
     if data.get("expected_episode_id", session.task.episode_id) != session.task.episode_id:
         raise ValueError("active dataset changed; refresh the displayed dataset")
+    if action in ("dual_target_view", "dual_target_export"):
+        from r0.modules.explorer.lib.dual_target_actions import dual_target_action
+
+        return dual_target_action(session.task, action, data)
     if action == "difficulty_view":
         from r0.modules.explorer.lib.difficulty_view import inspect_difficulty_view
 

@@ -142,7 +142,10 @@ def inspect_task(task: TrainingTask, *, sample_rows: int = 512) -> dict[str, Any
     if type(sample_rows) is not int or not 1 <= sample_rows <= 2048:
         raise ValueError("sample_rows must be 1..2048")
     record = json.loads(task.recipe_json)
-    mechanism = json.loads(task.mechanism_json)
+    mechanism: dict[str, Any] = json.loads(task.mechanism_json)
+    dual_target = mechanism.get("version") == "dual-target-fixed-boundaries-r0-v1"
+    if dual_target:
+        mechanism = {**mechanism, "family": "dual-target-fixed-boundaries"}
     x = _inspection_inputs(task)
     y = np.asarray(task.targets.detach().cpu().numpy(), dtype=np.float64)
     scores = np.asarray(task.scores.detach().cpu().numpy(), dtype=np.float64)
@@ -150,9 +153,9 @@ def inspect_task(task: TrainingTask, *, sample_rows: int = 512) -> dict[str, Any
         record_fingerprint(("explorer-rows-v1", record["seed"], record["task_id"], len(x))), 16
     )
     indices = _sample_rows(len(x), sample_rows, np.random.default_rng(sample_seed))
-    runtime_mechanism = mechanism
-    if mechanism["family"] in ("gp_root_calibration", "gp_root_intervention"):
-        runtime_mechanism = mechanism["original"]
+    runtime_mechanism = mechanism["base"] if dual_target else mechanism
+    if runtime_mechanism["family"] in ("gp_root_calibration", "gp_root_intervention"):
+        runtime_mechanism = runtime_mechanism["original"]
     if runtime_mechanism["family"] == "gp_root_dag":
         runtime_mechanism = runtime_mechanism["runtime"]
     if runtime_mechanism["family"] == "population_xgboost":
@@ -193,6 +196,15 @@ def inspect_task(task: TrainingTask, *, sample_rows: int = 512) -> dict[str, Any
         "classification": None,
         "noise": None,
     }
+    if dual_target:
+        view["target_emission"] = (
+            "fixed boundaries on emitted regression targets; equality upper-class"
+        )
+        view["dual_target"] = {
+            "boundaries": mechanism["boundaries"],
+            "equality": mechanism["equality"],
+            "regression_source_task_id": mechanism["regression_source_task_id"],
+        }
     if task.feature_schema:
         view["feature_schema"] = [asdict(f) for f in task.feature_schema]
         view["target_origin"] = task.target_origin

@@ -1,0 +1,10 @@
+{
+  "status": "pass",
+  "paired_source_ids": [
+    "da17ab941ec61aad74544b17c7be356663b3c2f7ce2130b29f94f09e78d3d9df",
+    "fdf343e102a6218068e7d872eaa397b7a6cd67f58a77ab80ec18f204ab07c0fb"
+  ],
+  "same_original_row_indices": true,
+  "same_query_inputs": true,
+  "query_labels_not_in_predictors": true
+}

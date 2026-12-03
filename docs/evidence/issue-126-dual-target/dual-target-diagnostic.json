@@ -1,0 +1,53 @@
+{
+  "version": "explorer-dual-target-mapping-v1",
+  "boundaries": [
+    -1.3147764384509912
+  ],
+  "effective_boundaries": [
+    -1.3147764384509912
+  ],
+  "target_dtype": "torch.float64",
+  "equality": "upper-class",
+  "rule": "class = number of effective cutpoints <= emitted regression target",
+  "interval_rule": "lower boundary inclusive; upper boundary exclusive",
+  "classes": [
+    "class-0",
+    "class-1"
+  ],
+  "class_counts": [
+    9,
+    55
+  ],
+  "count_scope": "all original rows; diagnostic labels include query rows",
+  "regression_source_task_id": "da17ab941ec61aad74544b17c7be356663b3c2f7ce2130b29f94f09e78d3d9df",
+  "regression_episode_id": "748639858f6d328fbecd9cae3e95e26cf47990539463678f62fc855c4ee7e024",
+  "classification_source_task_id": "fdf343e102a6218068e7d872eaa397b7a6cd67f58a77ab80ec18f204ab07c0fb",
+  "classification_episode_id": "878df5bc45398fdf7f14fe73a49301d7d81958f9d354b4f4e4a7f49d08b607b2",
+  "total_rows": 64,
+  "provenance": "named r0 fixed-boundary mapping; not a claim about an undisclosed peer method",
+  "meaning": "Fixed boundaries on emitted regression targets; no fitting or class balancing.",
+  "episode_id": "748639858f6d328fbecd9cae3e95e26cf47990539463678f62fc855c4ee7e024",
+  "source_task_id": "da17ab941ec61aad74544b17c7be356663b3c2f7ce2130b29f94f09e78d3d9df",
+  "mode": "paired diagnostic from regression",
+  "visibility": "privileged paired targets; query labels are not predictor inputs",
+  "rows": [
+    0,
+    1
+  ],
+  "row_roles": [
+    "context",
+    "query"
+  ],
+  "regression_values": [
+    -1.3147764384509912,
+    -0.07957610583799996
+  ],
+  "class_indices": [
+    1,
+    1
+  ],
+  "class_labels": [
+    "class-1",
+    "class-1"
+  ]
+}
