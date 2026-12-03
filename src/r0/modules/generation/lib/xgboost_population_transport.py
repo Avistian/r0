@@ -4,7 +4,12 @@ import json
 from dataclasses import asdict
 from typing import TYPE_CHECKING, Any, cast
 
-from r0.modules.priors import CausalLimits, LinearRecipe, XGBoostPopulationGraph
+from r0.modules.priors import (
+    CausalLimits,
+    LinearRecipe,
+    SampledPopulationXGBoostPolicy,
+    XGBoostPopulationGraph,
+)
 from r0.modules.priors.lib.xgboost_population_task import (
     preflight_xgboost_population_generation,
     preflight_xgboost_population_record,
@@ -15,9 +20,14 @@ if TYPE_CHECKING:
 
 
 def validate_xgboost_population_run(request: "RunRequest") -> None:
-    if isinstance(request.recipe, XGBoostPopulationGraph):
+    if isinstance(request.recipe, (XGBoostPopulationGraph, SampledPopulationXGBoostPolicy)):
+        source = (
+            request.recipe.source
+            if isinstance(request.recipe, SampledPopulationXGBoostPolicy)
+            else request.recipe
+        )
         preflight_xgboost_population_generation(
-            asdict(request.recipe),
+            asdict(source),
             seed=request.seed,
             task_id=request.start,
             count=request.count,
@@ -35,9 +45,13 @@ def preflight_xgboost_population_run(
     if type(raw) is dict and cast(dict[str, Any], raw).get("version") in (
         "population-xgboost-graph-v1",
         "sampled-population-xgboost-graph-v1",
+        "sampled-population-xgboost-policy-r0-v1",
     ):
+        source = cast(dict[str, Any], raw)
+        if source["version"] == "sampled-population-xgboost-policy-r0-v1":
+            source = source.get("source", {})
         preflight_xgboost_population_generation(
-            cast(dict[str, Any], raw),
+            source,
             seed=fields.get("seed"),
             task_id=fields.get("start", 0),
             count=fields.get("count"),
@@ -51,9 +65,14 @@ def preflight_xgboost_population_run(
 def xgboost_population_record_matches(
     record: dict[str, Any], request: "RunRequest", selected: Any, task_id: int
 ) -> bool | None:
-    if not isinstance(selected, XGBoostPopulationGraph):
+    if not isinstance(selected, (XGBoostPopulationGraph, SampledPopulationXGBoostPolicy)):
         return None
-    preflight_xgboost_population_record(record)
+    if isinstance(selected, SampledPopulationXGBoostPolicy):
+        preflight_xgboost_population_generation(
+            record["recipe"].get("source", {}), seed=record["seed"], task_id=record["task_id"]
+        )
+    else:
+        preflight_xgboost_population_record(record)
     return (
         json.dumps(record["recipe"], sort_keys=True, allow_nan=False)
         == json.dumps(asdict(selected), sort_keys=True, allow_nan=False)

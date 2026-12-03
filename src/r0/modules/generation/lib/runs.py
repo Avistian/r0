@@ -318,6 +318,17 @@ def _run(
                             validate_batch_graph_task(
                                 source_task, limits=request.causal_limits or CausalLimits()
                             )
+                        if (
+                            record["recipe"].get("version")
+                            == "sampled-population-xgboost-policy-r0-v1"
+                        ):
+                            from r0.modules.priors.lib.population_xgboost_policy_output import (
+                                validate_population_xgboost_policy_task,
+                            )
+
+                            validate_population_xgboost_policy_task(
+                                source_task, limits=request.causal_limits or CausalLimits()
+                            )
                         if record["recipe"].get("version") in (
                             "population-xgboost-graph-v1",
                             "sampled-population-xgboost-graph-v1",

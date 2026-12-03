@@ -7,6 +7,13 @@ from r0.modules.priors.lib.causal_limits import CausalLimits
 
 def population_recipe_from_dict(fields: dict[str, Any], *, limits: CausalLimits):
     version = fields.get("version", "linear-v1")
+    if version == "sampled-population-xgboost-policy-r0-v1":
+        from r0.modules.priors.lib.population_xgboost_policy_sampling import (
+            population_xgboost_policy_from_dict,
+        )
+
+        return population_xgboost_policy_from_dict(fields, limits=limits)
+
     if version == "sampled-i2-proposed-geometry-v1":
         from r0.modules.priors.lib.i2_geometry_output import i2_geometry_from_dict
 
