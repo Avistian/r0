@@ -52,6 +52,14 @@ try {
   await pointer("#open"); await waitFor("!busy");
   assert.equal(await evaluate("current.view.episode_id"),identity);
   await screenshot("04-reopened.png");
+  await enter("#rows","48");
+  await pointer("#open"); await waitFor("!busy");
+  assert.equal(await evaluate("Number(document.getElementById('rows').value)"),32);
+  await pointer("#family"); await key("ArrowDown"); await key("Enter"); await key("Tab");
+  await waitFor("!busy");
+  await pointer("#family"); await key("ArrowUp"); await key("Enter"); await key("Tab");
+  await waitFor("!busy");
+  assert.equal(await evaluate("Number(document.getElementById('rows').value)"),48);
   assert.equal(browser.exceptions.length,0);
   console.log("PASS: visible generation, shape defaults, exploration navigation, family draft restoration, comparison, download and saved reopen");
 } finally {browser.close();}

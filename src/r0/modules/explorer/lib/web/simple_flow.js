@@ -12,13 +12,13 @@ for (const button of document.querySelectorAll("#explore-navigation button")) {
 
 // A family switch is navigation, not a request to discard an edited recipe.
 const familyDrafts = new Map();
-let selectedFamily = null;
-$("family").addEventListener("focus", () => { selectedFamily ??= $("family").value; });
+$("generator").addEventListener("change", event => {
+  // Saved/archive views can replace the displayed recipe without editing a draft.
+  if (event.target !== $("family")) familyDrafts.set($("family").value, $("recipe").value);
+});
 $("family").onchange = () => act("Loading generator settings…", async () => {
   const next = $("family").value;
-  if (selectedFamily !== null) familyDrafts.set(selectedFamily, $("recipe").value);
   fillControls(JSON.parse(familyDrafts.get(next) || JSON.stringify(examples[next])));
-  selectedFamily = next;
 });
 
 // Common shape changes keep dependent defaults valid; expert edits stay explicit.
