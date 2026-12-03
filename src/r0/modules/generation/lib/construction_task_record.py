@@ -29,6 +29,13 @@ def construction_task_record(construction: "GraphConstruction") -> dict[str, Any
         return original["base"]["task"]
     if controls.get("topology") == "intervention-chain":
         parent = controls["parent_record"]["recipe"]
+        if parent["version"] == "population-xgboost-intervention-chain-r0-v1":
+            parent = parent["source"]
+        if parent["version"] in (
+            "population-xgboost-graph-v1",
+            "sampled-population-xgboost-graph-v1",
+        ):
+            return parent["base"]["task"]
         return parent.get("origin", parent)["task"]
     if controls.get("topology") == "full-hyperprior-intervention":
         return controls["base"]["task"]
