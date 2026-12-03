@@ -35,6 +35,10 @@ def workbench_action(
     if data.get("expected_episode_id", session.task.episode_id) != session.task.episode_id:
         raise ValueError("active dataset changed; refresh the displayed dataset")
     if action == "rejection_view":
+        if "cohort" in data:
+            from r0.modules.explorer.lib.rejection_cohort import inspect_rejection_cohort
+
+            return inspect_rejection_cohort(session.output_dir, data)
         from r0.modules.explorer.lib.rejection_view import inspect_rejection_view
 
         return {action: inspect_rejection_view(session.task, data)}
