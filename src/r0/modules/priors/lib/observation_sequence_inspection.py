@@ -13,6 +13,7 @@ from r0.modules.priors.lib.observation_sequence_output import (
     restore_sequence_buffers,
     validate_observation_sequence,
 )
+from r0.modules.priors.lib.observed_class_probabilities import observed_class_probabilities
 from r0.modules.priors.lib.tabicl_task_validation import validate_tabicl_task
 from r0.modules.priors.lib.training_task import TrainingTask
 
@@ -118,4 +119,7 @@ def explain_observation_sequence(
             (task.targets[list(indices)] - final.targets[list(indices)]).abs().max()
         ),
         "nodes": nodes,
+        "observed_class_probabilities": observed_class_probabilities(
+            task, source, sequence, indices, limits=cap
+        ),
     }
