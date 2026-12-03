@@ -142,12 +142,12 @@
     },
     {
       "id": "SPEC.P25.01",
-      "option": "[TabPFN-2.5, 2511.08667v1](https://arxiv.org/html/2511.08667v1), §3",
+      "option": "[TabPFN-2.5, 2511.08667v1](https://arxiv.org/html/2511.08667v1), \u00a73",
       "remaining": "Primary source disclosure or an explicitly accepted named reconstruction is required; do not infer an undisclosed catalog from broad prose."
     },
     {
       "id": "SPEC.P35.01",
-      "option": "[TabPFN-3.5, 2609.17895v1](https://arxiv.org/html/2609.17895v1), §3.3",
+      "option": "[TabPFN-3.5, 2609.17895v1](https://arxiv.org/html/2609.17895v1), \u00a73.3",
       "remaining": "Primary source disclosure or an explicitly accepted named reconstruction is required; do not infer an undisclosed catalog from broad prose."
     },
     {
@@ -255,8 +255,8 @@
     }
   ],
   "supported_boundaries": [
-    "Fresh native quality supports all eight existing function families and native-parent frozen functions after PR269. Native-vector fresh construction and nested categorical-quality outer failure binding remain separate unsupported lifecycles; backend errors abort with retained prefixes instead of invented retries.",
-    "Full-hyperprior interventions support scalar functional one-label graphs without node pipelines; caller supplies same-family priors.",
+    "Fresh native and native-vector quality construction now retain all eight existing function families and parent-composed frozen functions (PR269, PR271). Categorical mixtures may contain quality-retry components with bound outer/inner custody and addressed-source freshness (PR273). This does not admit arbitrary nesting in both orders; backend errors abort with retained prefixes instead of invented retries.",
+    "Full-hyperprior v1 retains scalar, single-label, pipeline-free admission. Opt-in v2 supports vector functional equations, frozen node pipelines and multiple target nodes (PR272); all target nodes are protected, pipeline calibration is retained, and caller supplies same-family priors. Native/converted graph classes are not admitted by this functional-graph constructor.",
     "Finite fixtures do not establish all topology/converter/backend/observation/intervention Cartesian compositions.",
     "Hosted/GPU/100M throughput, browser behavior and foundation-model training benefits retain their own NOT_RUN/NOT_MEASURED boundaries."
   ],
@@ -265,5 +265,24 @@
     "A1_LimiX": "PR266:7b93dcb3c5f87f44ed383f5cde06e4be1413eca8",
     "M1_mixture": "PR267:d986faf5e3997e53a86e3743c2c2665aa22780ea",
     "graph_network_join": "PR264:a67801f08052af393c88125418f9c07975cdd57c"
+  },
+  "remaining_implementation_capabilities": [
+    {
+      "capability": "General observed-feature class probabilities after latent-variable marginalization, noise, missingness or unsupported observation transforms",
+      "status": "UNSUPPORTED",
+      "delivered_subset": "PR274 adds a frozen-mechanism conditional-law report for fixed linear and directly observed native-logit sources with supported affine/projection controls. It does not populate general task probabilities or infer a Bayesian parameter posterior."
+    },
+    {
+      "capability": "Quality-selected v3 probability inspection with verified selection conditioning",
+      "status": "UNSUPPORTED",
+      "reason": "Quality selection can depend on query labels; selected-source custody is verified by generation, while ordinary priors inspection cannot authenticate it. Existing v3 inspection refusal remains; no weaker report bypasses that boundary."
+    }
+  ],
+  "followup_review_units": {
+    "native_vector_quality": 271,
+    "full_hyperprior_vector_pipeline": 272,
+    "categorical_quality_custody": 273,
+    "bounded_observed_class_laws": 274,
+    "combined_verification": "make check PASS at03c2c74 in243.06s; exhaustive PENDING; see docs/generator-gap-followup.md"
   }
 }

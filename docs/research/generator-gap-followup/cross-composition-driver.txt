@@ -1,0 +1,37 @@
+import hashlib,json,pathlib,subprocess
+from dataclasses import asdict
+import torch
+from r0.modules import generation as g
+
+source_head=subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip()
+assert not subprocess.check_output(['git','status','--porcelain'],text=True).strip()
+out=pathlib.Path('/tmp/r0-gap-crosscomposition-evidence')
+out.mkdir(exist_ok=False)
+source=g.request_from_dict(json.loads(pathlib.Path('configs/generation/quality-native-vector-cpu.json').read_text()))
+request=g.categorical_source_request((('native-vector-quality',1,source),),seed=202,count=2,selector_seed=7700001,max_seconds=120,max_bytes=32_000_000)
+(out/'request.json').write_text(json.dumps(asdict(request),indent=2)+'\n')
+result=g.run_generation(request,out/'saved')
+assert result.completed==2 and result.failed==0
+saved=[t for path in sorted((out/'saved').rglob('*.zip')) for t in g.load_group(path)]
+rows=[]
+with g.OnlineDatasetStream(request) as stream:
+ for item,task in zip(stream,saved,strict=True):
+  assert item.task.recipe_json==task.recipe_json
+  assert torch.equal(item.task.inputs,task.inputs)
+  assert torch.equal(item.task.targets,task.targets)
+  record=json.loads(task.recipe_json)
+  assert record['outer_selection']['selected']=='native-vector-quality'
+  quality=record['quality_retry']
+  assert quality['version']=='source-quality-retry-r0-v2'
+  initial=quality['attempts'][0]['source']['recipe']['initial']
+  rows.append({'task_id':item.task_id,'source_task_id':task.source_task_id,'accepted':quality['accepted'],'initial_sha256':hashlib.sha256(json.dumps(initial,sort_keys=True).encode()).hexdigest(),'saved_online':'PASS','rows':list(task.inputs.shape)})
+  stream.acknowledge(item.task_id,used_for_training=False)
+ assert stream.state_dict()['trained']==0
+assert len(rows)==2
+assert rows[0]['source_task_id']!=rows[1]['source_task_id']
+assert rows[0]['initial_sha256']!=rows[1]['initial_sha256']
+resume=g.run_generation(request,out/'saved')
+assert resume.attempted==0
+report={'source_head':source_head,'status':'PASS','scope':'categorical default-fresh mixture containing fresh native-vector quality source; two fixed task IDs; no replacements or training','driver_sha256':hashlib.sha256(pathlib.Path(__file__).read_bytes()).hexdigest(),'run':asdict(result),'tasks':rows,'resume_attempts':resume.attempted,'training_updates':0}
+(out/'report.json').write_text(json.dumps(report,indent=2)+'\n')
+print(json.dumps(report))

@@ -1,0 +1,39 @@
+{
+  "source_head": "03c2c74a84506778842373dc7fbc873216fb5d4e",
+  "status": "PASS",
+  "scope": "categorical default-fresh mixture containing fresh native-vector quality source; two fixed task IDs; no replacements or training",
+  "driver_sha256": "287c0edc557702b368fda25132edb5d45d595b008ecd6ba00ddf805a2fd6c3ca",
+  "run": {
+    "attempted": 2,
+    "completed": 2,
+    "failed": 0,
+    "pending": 0,
+    "status": "COMPLETE"
+  },
+  "tasks": [
+    {
+      "task_id": 0,
+      "source_task_id": "8a477039447fdec3f18d96af82bb48bcaf35be72937308afe8516da5b5e2e701",
+      "accepted": true,
+      "initial_sha256": "ae7d01a7cd3a3967d742e3c4b7e30a2a866e76db3b6c3f5cf1cd0e1875b5424b",
+      "saved_online": "PASS",
+      "rows": [
+        32,
+        2
+      ]
+    },
+    {
+      "task_id": 1,
+      "source_task_id": "9d6f151efc184d4b551e79fef017a8a686855aedca491b49d2902e8a49f187bd",
+      "accepted": true,
+      "initial_sha256": "1e13a7e27d2580a36197dc18cdd0fb99dee9d76014a1a24b68fe106f635e1a28",
+      "saved_online": "PASS",
+      "rows": [
+        32,
+        2
+      ]
+    }
+  ],
+  "resume_attempts": 0,
+  "training_updates": 0
+}
