@@ -1,12 +1,13 @@
 "use strict";
 let constructionExamples = {}, mechanismDraft = null, mechanismInfo = null;
+let mechanismGeometrySnapshot = null;
 function explorationLimits() {
   const caps = JSON.parse($("exploration-limits").value);
   if (!caps || Array.isArray(caps) || typeof caps !== "object") throw new Error("Exploration caps must be a JSON object.");
   return Object.keys(caps).length ? {causal_limits: caps} : {};
 }
 function resetWorkbench() {
-  mechanismDraft = null; mechanismInfo = null;
+  mechanismDraft = null; mechanismInfo = null; mechanismGeometrySnapshot = null;
   resetNetworkWorkbench(); resetObservationDrafts();
   $("workbench-content").hidden = true;
   $("workbench-note").textContent = "The original dataset remains active while you create a linked mechanism edit.";
@@ -28,6 +29,16 @@ function resetWorkbench() {
   }
 }
 function mechanismEquation(node) { return node.equation || node; }
+function mechanismChannelGeometry(index) {
+  if (pretty(mechanismDraft.nodes) !== mechanismGeometrySnapshot) return {status:"unvalidated-draft", note:"Generate the linked edit to validate changed channel geometry."};
+  const info = mechanismInfo.nodes[index];
+  let offset = 0;
+  const spans = mechanismEquation(mechanismDraft.nodes[index]).parents.map(parent => {
+    const source = mechanismInfo.nodes[parent], width = source.encoded_width ?? source.width;
+    const span = {node:parent,start:offset,stop:offset+width,width}; offset += width; return span;
+  });
+  return {status:"retained-original",value_width:info.width,encoded_width:info.encoded_width ?? info.width,score_width:info.score_width ?? info.width,parent_input_width:offset,parent_input_spans:spans,note:"Half-open input spans follow declared parent order. Native categories feed encoded states, not displayed category codes. Root inputs come from their declared root law."};
+}
 function causalStructure() {
   const nodes = mechanismDraft.nodes, width = Math.max(540, nodes.length * 180), height = 210;
   const svg = element("svg", {viewBox:`0 0 ${width} ${height}`, role:"img", "aria-label":"Causal structure and channel assignments"});
@@ -36,7 +47,10 @@ function causalStructure() {
   for (let i = selected; i >= 0; i--) if (ancestors.has(i)) mechanismEquation(nodes[i]).parents.forEach(p => ancestors.add(p));
   nodes.forEach((node, i) => mechanismEquation(node).parents.forEach(parent => {
     const edge = element("path", {d:`M ${50+parent*180} 105 Q ${50+(parent+i)*90} ${20+10*(i-parent)} ${50+i*180} 105`, stroke:ancestors.has(i)&&ancestors.has(parent)?"#17826b":"#b4c0c8", fill:"none", "stroke-width":2});
-    edge.append(element("title", {}, `Node ${parent} → node ${i}`)); svg.append(edge);
+    const span = mechanismChannelGeometry(i).parent_input_spans?.find(item => item.node === parent);
+    const dimensions = span ? `${span.width} encoded → input [${span.start},${span.stop})` : "Draft geometry awaits validation";
+    edge.append(element("title", {}, `Node ${parent} → node ${i}: ${dimensions}`)); svg.append(edge);
+    if (i === selected) svg.append(element("text", {x:50+(parent+i)*90,y:60+5*(i-parent),"text-anchor":"middle","font-size":10,fill:"#23443b"}, dimensions));
     svg.append(element("path", {d:`M ${44+i*180} 95 L ${50+i*180} 105 L ${54+i*180} 94`, stroke:"#637482", fill:"none"}));
   }));
   nodes.forEach((node,i) => {
@@ -76,7 +90,7 @@ function selectMechanismNode() {
   $("mechanism-parents").value = pretty(node.parents);
   $("mechanism-noise").value = pretty(node.noise_scale);
   $("mechanism-function").value = pretty(node.function);
-  $("mechanism-node-info").textContent = pretty({...mechanismInfo.nodes[index], geometry:mechanismInfo.geometry, observation_selection:mechanismInfo.observation_selection, note:"Green highlights the selected node and its ancestors. Hidden channels are not selected as observed features or targets. Values and equations are available in the generation-process drill-down below."});
+  $("mechanism-node-info").textContent = pretty({...mechanismInfo.nodes[index], channel_geometry:mechanismChannelGeometry(index), geometry:mechanismInfo.geometry, observation_selection:mechanismInfo.observation_selection, note:"Green highlights the selected node and its ancestors. Hidden channels are not selected as observed features or targets. Values and equations are available in the generation-process drill-down below."});
   if(observationDraft)for(const [id,value] of Object.entries(observationDraft))$(id).value=value;
   causalStructure();
 }
@@ -88,6 +102,7 @@ $("mechanism-load").onclick = () => act("Verifying mechanism archive…", async 
   if (mechanismInfo.network) {showNetworkEditor(mechanismInfo); return;}
   resetObservationDrafts();
   mechanismDraft = mechanismInfo.editable_recipe;
+  mechanismGeometrySnapshot = pretty(mechanismDraft.nodes);
   $("workbench-content").hidden = false; $("workbench-note").textContent = mechanismInfo.notice;
   $("mechanism-node").replaceChildren(...mechanismInfo.nodes.map(n=>new Option(`Node ${n.index} · ${n.function}`,n.index)));
   $("mechanism-recipe").value=pretty(mechanismDraft); $("mechanism-observed").value=pretty(mechanismDraft.observed); $("mechanism-target").value=pretty(mechanismDraft.target);
