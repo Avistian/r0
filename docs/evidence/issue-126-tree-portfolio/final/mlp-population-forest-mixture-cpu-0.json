@@ -1,0 +1,89 @@
+{
+  "name": "mlp-population-forest-mixture-cpu",
+  "position_or_task_id": 0,
+  "stratum": "mlp",
+  "seed_override": 0,
+  "inspection_caps": {
+    "nodes": 4096,
+    "node_channels": 1024,
+    "total_channels": 8192,
+    "parameters": 1000000,
+    "working_bytes": 1073741824
+  },
+  "stages": {
+    "generation": {
+      "status": "available"
+    },
+    "tree_inspection": {
+      "status": "unavailable",
+      "trees": 0,
+      "notice": "No explicit recursive, oblivious or fitted split table was retained. A compiled soft-tree network has no uniquely recoverable tree topology; inspect its architecture instead.",
+      "selection": {
+        "total_retained_trees": 0,
+        "shown_trees": 0,
+        "truncated": false,
+        "scope": "requested original-row owners for large row-owned populations; otherwise all retained trees"
+      }
+    },
+    "response_inventory": {
+      "status": "unavailable",
+      "components": [],
+      "reason": "Unbound nested functions and bare historical soft networks have no proven component binding/source receipt."
+    }
+  },
+  "episode_id": "8f62162b4182a10d4e52a3ce8fbb721f85d568851de917d68357d78dca0d0938",
+  "recipe_version": "standalone-network-v1",
+  "schedule_receipt": {
+    "version": "explorer-coverage-preview-v1",
+    "original_plan_id": "d9da2bd3f39f1040c7c644dbe6260781a3e5ca2fadde3f12d718fe0da743b3ee",
+    "effective_plan_id": "469b10eaac7c93cc4ee58e6f08f41d6b555926f117ce983edf3e9eccf92b5aed",
+    "selection_law": "online-coverage-midpoint-merge-v1",
+    "selection_note": "Exact finite quotas and midpoint interleaving; not iid weights.",
+    "position": 0,
+    "stratum": "mlp",
+    "task_id": 6,
+    "source_seed": 0,
+    "seed_override": 0,
+    "planned_total": 20,
+    "allocations": [
+      {
+        "key": "forest-batch-refit-reference",
+        "start": 0,
+        "count": 2,
+        "first_shard": 0,
+        "shards": 1
+      },
+      {
+        "key": "forest-mixed-independent",
+        "start": 2,
+        "count": 2,
+        "first_shard": 1,
+        "shards": 1
+      },
+      {
+        "key": "forest-support-only",
+        "start": 4,
+        "count": 2,
+        "first_shard": 2,
+        "shards": 1
+      },
+      {
+        "key": "mlp",
+        "start": 6,
+        "count": 14,
+        "first_shard": 3,
+        "shards": 7
+      }
+    ],
+    "planned_prefix": {
+      "forest-batch-refit-reference": 0,
+      "forest-mixed-independent": 0,
+      "forest-support-only": 0,
+      "mlp": 1
+    },
+    "counts_scope": "Planned candidate positions; not generated, accepted or consumed counts.",
+    "accepted_by_source": null,
+    "training_consumed": 0
+  },
+  "seconds": 2.547
+}

@@ -1,0 +1,56 @@
+{
+  "name": "observed-tree-ensemble-cpu",
+  "position_or_task_id": 0,
+  "stratum": null,
+  "seed_override": 0,
+  "inspection_caps": {
+    "nodes": 4096,
+    "node_channels": 1024,
+    "total_channels": 8192,
+    "parameters": 1000000,
+    "working_bytes": 1073741824
+  },
+  "stages": {
+    "generation": {
+      "status": "available"
+    },
+    "tree_inspection": {
+      "status": "available",
+      "trees": 3,
+      "notice": "Privileged clean-source tree inspection. Paths and occupancy use restored source values, not masked, encoded or transformed learner inputs. Frozen tree mechanisms; leaf values and ensemble scores are distinct from final task targets. Zero-occupancy leaves remain visible.",
+      "selection": {
+        "total_retained_trees": 3,
+        "shown_trees": 3,
+        "truncated": false,
+        "scope": "requested original-row owners for large row-owned populations; otherwise all retained trees"
+      }
+    },
+    "response_inventory": {
+      "status": "available",
+      "components": [
+        "recipe.nodes[2].function",
+        "recipe.nodes[12].function",
+        "construction.members[1] / soft source"
+      ],
+      "reason": null
+    },
+    "response_0": {
+      "status": "available",
+      "component": "recipe.nodes[2].function",
+      "samples": 3
+    },
+    "response_1": {
+      "status": "available",
+      "component": "recipe.nodes[12].function",
+      "samples": 3
+    },
+    "response_2": {
+      "status": "available",
+      "component": "construction.members[1] / soft source",
+      "samples": 3
+    }
+  },
+  "episode_id": "observed-e131adfece269d9d483db0f4f17b96bc449f8f181fa253b0b8920d886fec4d59",
+  "recipe_version": "functional-causal-v1",
+  "seconds": 3.692
+}

@@ -27,11 +27,16 @@ def inspect_soft_trees(
             p.sampled_tree_extension_from_dict(raw, limits=limits) for raw in receipt["members"]
         ]
         weights, reduction = receipt["weights"], receipt["reduction"]
+        # Caller caps admit the archived source; they must not rewrite its
+        # embedded limits when reconstructing the receipt identity.
+        retained = p.recipe_from_dict(record["recipe"], limits=limits)
+        if not isinstance(retained, p.FunctionalCausalRecipe):
+            raise ValueError("soft ensemble requires its retained functional recipe")
         expected = p.score_ensemble_recipe(
             tuple(member.recipe for member in members),
             weights=tuple(weights),
             reduction=reduction,
-            limits=limits,
+            limits=p.CausalLimits(**record["recipe"].get("limits", {})),
         )
     else:
         return []

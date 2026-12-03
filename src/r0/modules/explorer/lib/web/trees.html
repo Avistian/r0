@@ -5,6 +5,7 @@
 <p id="tree-notice" class="muted"></p>
 <div id="tree-content" hidden>
 <div class="chart-controls"><label>Retained tree<select id="tree-choice"></select></label><label>Highlight original row<select id="tree-row-choice"></select></label><button id="tree-print">Print tree</button><button id="tree-json">Download tree inspection</button></div>
+<label class="tree-toggle"><input id="tree-full-topology" type="checkbox">Show full topology for large trees (scroll to inspect)</label>
 <p id="tree-scope" class="muted"></p><div id="tree-diagram" class="graph-scroll"></div>
 <p class="muted">Green follows the selected original row. Soft trees send probability mass through both edges; p is the right sigmoid gate and occupancy sums mass, not hard assignments. Select any node for its exact threshold, retained leaf values and occupancy. Split annotations state the input precision and equality rule.</p>
 <pre id="tree-node-details"></pre><details><summary>Reduction, class order and selected scores</summary><pre id="tree-semantics"></pre></details>
@@ -12,3 +13,5 @@
 </div>
 </article>
 <style>@media print {body:has(#tree-workbench.printing) header,body:has(#tree-workbench.printing) aside,body:has(#tree-workbench.printing) .workspace > :not(#results),body:has(#tree-workbench.printing) #results > :not(#view-mechanism),body:has(#tree-workbench.printing) #view-mechanism > :not(#tree-workbench) {display:none!important} #tree-workbench.printing button,#tree-workbench.printing input,#tree-workbench.printing select {display:none} #tree-workbench.printing .graph-scroll {overflow:visible} #tree-workbench.printing svg {width:100%;height:auto}}</style>
+
+<style>#tree-diagram {max-height:600px;overflow:auto}.tree-toggle {display:flex;align-items:center;gap:8px}.tree-toggle input {width:auto}</style>

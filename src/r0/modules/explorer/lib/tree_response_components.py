@@ -10,7 +10,7 @@ import torch
 from r0.modules import priors as p
 from r0.modules.explorer.lib import tree_workbench as workbench
 from r0.modules.explorer.lib.soft_tree_workbench import inspect_soft_trees
-from r0.modules.explorer.lib.tree_runtime_source import tree_runtime_source
+from r0.modules.explorer.lib.tree_runtime_source import tree_runtime_source, tree_source_rows
 from r0.modules.priors.lib.direct_forest_decoding import direct_forest_from_dict
 from r0.modules.priors.lib.frozen_function_evaluation import evaluate_frozen_function
 from r0.modules.priors.lib.probability_forest import pool_leaf_probabilities
@@ -107,6 +107,7 @@ def response_components(task: p.TrainingTask, row: int, limits: p.CausalLimits) 
             "function": function,
             "semantics": {
                 "version": frozen["version"],
+                "source_row_mapping": tree_source_rows(recipe, [row]),
                 "output": (
                     "exact frozen component output before downstream graph and target adapter"
                 ),

@@ -1,0 +1,44 @@
+{
+  "name": "pruned-tree-extension-cpu",
+  "position_or_task_id": 0,
+  "stratum": null,
+  "seed_override": 0,
+  "inspection_caps": {
+    "nodes": 4096,
+    "node_channels": 1024,
+    "total_channels": 8192,
+    "parameters": 1000000,
+    "working_bytes": 1073741824
+  },
+  "stages": {
+    "generation": {
+      "status": "available"
+    },
+    "tree_inspection": {
+      "status": "available",
+      "trees": 1,
+      "notice": "Frozen tree mechanisms; leaf values and ensemble scores are distinct from final task targets. Zero-occupancy leaves remain visible.",
+      "selection": {
+        "total_retained_trees": 1,
+        "shown_trees": 1,
+        "truncated": false,
+        "scope": "requested original-row owners for large row-owned populations; otherwise all retained trees"
+      }
+    },
+    "response_inventory": {
+      "status": "available",
+      "components": [
+        "construction.members[0] / soft-pruned source"
+      ],
+      "reason": null
+    },
+    "response_0": {
+      "status": "available",
+      "component": "construction.members[0] / soft-pruned source",
+      "samples": 3
+    }
+  },
+  "episode_id": "7a8d626ac876eb0e5e75b2634ecb5e1dadb5b1f2854a01b7eb00773c189aa9c7",
+  "recipe_version": "standalone-network-v1",
+  "seconds": 2.642
+}

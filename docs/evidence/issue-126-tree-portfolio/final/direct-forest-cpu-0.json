@@ -1,0 +1,44 @@
+{
+  "name": "direct-forest-cpu",
+  "position_or_task_id": 0,
+  "stratum": null,
+  "seed_override": 0,
+  "inspection_caps": {
+    "nodes": 4096,
+    "node_channels": 1024,
+    "total_channels": 8192,
+    "parameters": 1000000,
+    "working_bytes": 1073741824
+  },
+  "stages": {
+    "generation": {
+      "status": "available"
+    },
+    "tree_inspection": {
+      "status": "available",
+      "trees": 32,
+      "notice": "Frozen tree mechanisms; leaf values and ensemble scores are distinct from final task targets. Zero-occupancy leaves remain visible.",
+      "selection": {
+        "total_retained_trees": 32,
+        "shown_trees": 32,
+        "truncated": false,
+        "scope": "requested original-row owners for large row-owned populations; otherwise all retained trees"
+      }
+    },
+    "response_inventory": {
+      "status": "available",
+      "components": [
+        "direct forest"
+      ],
+      "reason": null
+    },
+    "response_0": {
+      "status": "available",
+      "component": "direct forest",
+      "samples": 3
+    }
+  },
+  "episode_id": "c755ae86020df32dc5da20a3cb477a6922ea1b3085232b4becead9a47f37f52f",
+  "recipe_version": "direct-forest-task-realized-r0-v1",
+  "seconds": 4.128
+}
