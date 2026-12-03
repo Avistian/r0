@@ -1,0 +1,31 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_ test_frozen_support_chain_uses_current_partition_and_preserves_saved_origin __
+
+tmp_path = PosixPath('/tmp/pytest-of-avist/pytest-681/test_frozen_support_chain_uses0')
+
+    def test_frozen_support_chain_uses_current_partition_and_preserves_saved_origin(tmp_path: Path):
+        source = population_source()
+        request = p.TypedInterventionPolicyRequest(
+            source, (2,), kind="soft", eligibility=(0,), count=1, mode="matched",
+            bounds_lifecycle="source-reference-population", reference_rows=16,
+            reference_seed=43, reference_task_id=47,
+            parameter_laws=(p.InterventionParameterLaw(0, ("matrix",), "choice-r0", choices=(5.0,)),),
+        )
+        first = append(source, request)
+        before = p.generate_task(source, seed=43, task_id=47)
+        changed = p.generate_task(first, seed=43, task_id=47)
+        torch.testing.assert_close(changed.inputs[:, 0], before.inputs[:, 0] * 5, rtol=0, atol=0)
+        hard = replace(request, kind="hard", parameter_laws=(),
+                       locations=(p.InterventionPolicyLocation(0, channels=(0,)),))
+        current = append(first, hard)
+        origin = append(first, hard, "origin")
+>       assert current.steps[-1].policy.bounds[0].minimum == (float(changed.inputs[:, 0].min()),)
+E       assert (-6.084259060072768,) == (-7.5018889673364075,)
+E         
+E         At index 0 diff: -6.084259060072768 != -7.5018889673364075
+E         Use -v to get more diff
+
+tests/priors/test_frozen_fitted_chains.py:68: AssertionError
+=========================== short test summary info ============================
+FAILED tests/priors/test_frozen_fitted_chains.py::test_frozen_support_chain_uses_current_partition_and_preserves_saved_origin

@@ -9,6 +9,7 @@ from r0.modules.priors.lib.causal_intervention_records import (
     SoftIntervention,
 )
 from r0.modules.priors.lib.converter_intervention import ConverterHardIntervention
+from r0.modules.priors.lib.fitted_population_graph import SupportPopulationFunctionalRecipe
 from r0.modules.priors.lib.functional_causal import FunctionalCausalRecipe
 from r0.modules.priors.lib.intervention_chain_parameters import apply_policy_parameters
 from r0.modules.priors.lib.intervention_chain_records import (
@@ -75,6 +76,15 @@ def fold_chain_runtime(
                 clamps[change.node, "capture", change.capture] = change
             else:
                 raise ValueError("chain policy contains an unsupported operation")
+    # Edited equations are not a new fit. Retain the origin separately and carry
+    # its support/query stream contract into subsequent current-basis references.
+    if (
+        isinstance(graph, FunctionalCausalRecipe)
+        and getattr(origin, "population", None) == "support-only"
+    ):
+        graph = SupportPopulationFunctionalRecipe(
+            graph.task, graph.nodes, graph.observed, graph.target, graph.limits
+        )
     # A soft-only prefix still needs the population execution namespace.
     if not clamps:
         function = (
