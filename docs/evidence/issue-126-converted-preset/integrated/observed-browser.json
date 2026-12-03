@@ -1,0 +1,7 @@
+{
+  "status": "PASS",
+  "url": "http://127.0.0.1:8797/",
+  "setup": "Public learning_flows and generate requests; replay uses visible Generate button",
+  "episode": "observed-sequence-43c6e3dc8c552d40383e3984b366756f2f6a315245fb14d9ef1c937ce0783577",
+  "identityEdit": "refused, active episode retained"
+}
