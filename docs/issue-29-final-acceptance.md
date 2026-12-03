@@ -98,11 +98,11 @@ Timing is local bounded CPU evidence, not uncontended production throughput.
 No additional tree primitive is known missing within the reconciled scope after
 the direct-inspection repair. Required next gates are review/integration of the
 small follow-ups and exact combined-head validation; no claim is made that an
-unmerged draft is already on main. Root records the fast/exhaustive results for
-that head. Historical test counts are not substituted for them.
+unmerged draft is already on main. Root records the exact-head required checks and any remaining validation
+qualifications. Historical test counts are not substituted for them.
 
 Source priors with undisclosed laws keep UNKNOWN/NOT_ESTABLISHED dispositions.
 UI and interactive teaching are #126; downstream foundation-model benefit is
 #33/#36 and NOT_MEASURED. Hosted/GPU/100M operations require separate evidence and
-are not established by this tree packet. Generic or quality-selected posterior
-inference belongs to the remaining #30 scope, not tree arithmetic acceptance.
+are not established by this tree packet. Optional unsupported generic or quality-selected posterior capabilities are
+tracked separately and do not block these generator tickets.
