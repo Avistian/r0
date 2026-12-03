@@ -68,6 +68,7 @@ async function selectCatalogConstruction() {
     $("construction-controls").value = recipeJSONStringify(controls);
     fillInnovationControls(controls); fillConverterControls(controls);
   }
+  selectXGBPopulationPreset(parseRecipeJSON($("construction-controls").value));
   await constructionCommonSettings();
 }
 function rememberConstruction() {
