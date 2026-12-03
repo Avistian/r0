@@ -12,11 +12,21 @@ from r0.modules.priors.lib.intervention_chain_records import ORIGIN_TYPES
 from r0.modules.priors.lib.intervention_chain_runtime import chain_runtime
 
 
-def construct_chain(fields: dict[str, Any], *, limits: p.CausalLimits) -> p.InterventionChain:
+def construct_chain(
+    fields: dict[str, Any], *, limits: p.CausalLimits
+) -> p.InterventionChain | p.PopulationXGBoostInterventionChain:
     if set(fields) != {"parent_record", "policy_json", "basis"}:
         raise ValueError("chain construction requires its retained parent, policy and basis")
     record = json.loads(json.dumps(fields["parent_record"], allow_nan=False))
     parent = p.recipe_from_dict(record["recipe"], limits=limits)
+    if isinstance(parent, (p.XGBoostPopulationGraph, p.PopulationXGBoostInterventionChain)):
+        from r0.modules.generation.lib.population_xgboost_chain_construction import (
+            construct_population_xgboost_chain,
+        )
+
+        return construct_population_xgboost_chain(
+            record, parent, fields["policy_json"], fields["basis"], limits=limits
+        )
     if not isinstance(parent, (*ORIGIN_TYPES, p.InterventionChain)):
         raise ValueError(
             "nested policies require an ordinary causal source; source wrappers remain unsupported"
