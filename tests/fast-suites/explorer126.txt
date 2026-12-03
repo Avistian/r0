@@ -21,3 +21,4 @@ tests/explorer/test_tree_response_view.py::test_two_axis_grid_rejects_boundary_o
 tests/explorer/test_observation_compare.py
 tests/explorer/test_mixture_comparison.py
 tests/explorer/test_seed_diversity.py::test_seed_campaign_admission_preserves_session_without_starting_workers
+tests/explorer/test_population_tree_bindings.py::test_population_fit_response_uses_original_inputs_and_retained_trees[population-forest-resampling-cpu]

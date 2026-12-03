@@ -1,0 +1,818 @@
+{
+  "episode_id": "fa790d914e51948992c1b531052d29fcc4ff4e3a804bdc79d99d93134b91a97b",
+  "source_task_id": "7b9df4a6a99973ecd6d209b11bb5bfa7204abb8a1d8e6d42e1672f39c79eefa0",
+  "clean_source_episode_id": null,
+  "clean_source_task_id": null,
+  "row": 0,
+  "notice": "Exact component-input samples, not observed-feature interventions or interpolated surfaces. All other component channels stay at the original row. No downstream graph or task adapter is evaluated.",
+  "components": [
+    {
+      "name": "recipe.nodes[1].function",
+      "input_width": 1,
+      "baseline_input": [
+        1.425705304691291
+      ],
+      "kind": "component output",
+      "semantics": {
+        "version": "frozen-fitted-tree-function-v1",
+        "output": "exact frozen component output before downstream graph and target adapter",
+        "outputs": [
+          {
+            "combiner": "mean",
+            "classes": [],
+            "initial": [
+              0
+            ],
+            "learning_rate": 1
+          }
+        ]
+      }
+    }
+  ],
+  "unavailable": null,
+  "component": "recipe.nodes[1].function",
+  "axes": [
+    {
+      "index": 0,
+      "low": -1,
+      "high": 1
+    }
+  ],
+  "coordinates": [
+    [
+      -1,
+      -0.9742404222488403,
+      -0.9742403626441956,
+      -0.9742403030395508,
+      -0.9701234102249146,
+      -0.9701233506202698,
+      -0.970123291015625,
+      -0.9394859671592712,
+      -0.9394859373569489,
+      -0.9394858479499817,
+      -0.9306474328041077,
+      -0.9306473731994629,
+      -0.9306473135948181,
+      -0.6576136946678162,
+      -0.6576136350631714,
+      -0.6576135754585266,
+      -0.6269763112068176,
+      -0.6269762217998505,
+      -0.6269761919975281,
+      -0.44363805651664734,
+      -0.44363801181316376,
+      -0.44363799691200256,
+      -0.1753227859735489,
+      -0.1753227710723877,
+      -0.1753227561712265,
+      0,
+      0.09359394758939743,
+      0.09359395503997803,
+      0.09359396249055862,
+      0.19719965755939484,
+      0.19719967246055603,
+      0.19719968736171722,
+      0.6271973252296448,
+      0.6271973550319672,
+      0.6271974444389343,
+      0.6794905066490173,
+      0.6794905364513397,
+      0.6794906258583069,
+      0.7308030128479004,
+      0.7308030724525452,
+      0.7308031320571899,
+      0.8842460513114929,
+      0.8842461407184601,
+      0.8842461705207825,
+      1
+    ]
+  ],
+  "grid": [
+    [
+      -1
+    ],
+    [
+      -0.9742404222488403
+    ],
+    [
+      -0.9742403626441956
+    ],
+    [
+      -0.9742403030395508
+    ],
+    [
+      -0.9701234102249146
+    ],
+    [
+      -0.9701233506202698
+    ],
+    [
+      -0.970123291015625
+    ],
+    [
+      -0.9394859671592712
+    ],
+    [
+      -0.9394859373569489
+    ],
+    [
+      -0.9394858479499817
+    ],
+    [
+      -0.9306474328041077
+    ],
+    [
+      -0.9306473731994629
+    ],
+    [
+      -0.9306473135948181
+    ],
+    [
+      -0.6576136946678162
+    ],
+    [
+      -0.6576136350631714
+    ],
+    [
+      -0.6576135754585266
+    ],
+    [
+      -0.6269763112068176
+    ],
+    [
+      -0.6269762217998505
+    ],
+    [
+      -0.6269761919975281
+    ],
+    [
+      -0.44363805651664734
+    ],
+    [
+      -0.44363801181316376
+    ],
+    [
+      -0.44363799691200256
+    ],
+    [
+      -0.1753227859735489
+    ],
+    [
+      -0.1753227710723877
+    ],
+    [
+      -0.1753227561712265
+    ],
+    [
+      0
+    ],
+    [
+      0.09359394758939743
+    ],
+    [
+      0.09359395503997803
+    ],
+    [
+      0.09359396249055862
+    ],
+    [
+      0.19719965755939484
+    ],
+    [
+      0.19719967246055603
+    ],
+    [
+      0.19719968736171722
+    ],
+    [
+      0.6271973252296448
+    ],
+    [
+      0.6271973550319672
+    ],
+    [
+      0.6271974444389343
+    ],
+    [
+      0.6794905066490173
+    ],
+    [
+      0.6794905364513397
+    ],
+    [
+      0.6794906258583069
+    ],
+    [
+      0.7308030128479004
+    ],
+    [
+      0.7308030724525452
+    ],
+    [
+      0.7308031320571899
+    ],
+    [
+      0.8842460513114929
+    ],
+    [
+      0.8842461407184601
+    ],
+    [
+      0.8842461705207825
+    ],
+    [
+      1
+    ]
+  ],
+  "outputs": [
+    [
+      -1.0831562158246872
+    ],
+    [
+      -1.0831562158246872
+    ],
+    [
+      -1.0831562158246872
+    ],
+    [
+      -0.98230468880356
+    ],
+    [
+      -0.98230468880356
+    ],
+    [
+      -0.98230468880356
+    ],
+    [
+      -0.456610693420155
+    ],
+    [
+      -0.456610693420155
+    ],
+    [
+      -0.5127263504921425
+    ],
+    [
+      -0.5127263504921425
+    ],
+    [
+      -0.5127263504921425
+    ],
+    [
+      -0.5127263504921425
+    ],
+    [
+      0.9756639606074864
+    ],
+    [
+      0.9756639606074864
+    ],
+    [
+      0.9756639606074864
+    ],
+    [
+      1.0891321398435716
+    ],
+    [
+      1.0891321398435716
+    ],
+    [
+      1.0891321398435716
+    ],
+    [
+      1.8484354393058402
+    ],
+    [
+      1.8484354393058402
+    ],
+    [
+      1.8484354393058402
+    ],
+    [
+      2.0259290863127166
+    ],
+    [
+      2.0259290863127166
+    ],
+    [
+      2.0259290863127166
+    ],
+    [
+      1.8309729784209718
+    ],
+    [
+      1.8309729784209718
+    ],
+    [
+      1.8309729784209718
+    ],
+    [
+      1.8309729784209718
+    ],
+    [
+      1.2141244041653116
+    ],
+    [
+      1.2141244041653116
+    ],
+    [
+      1.2141244041653116
+    ],
+    [
+      0.7848439493732153
+    ],
+    [
+      0.7848439493732153
+    ],
+    [
+      -0.37611872763585924
+    ],
+    [
+      -0.37611872763585924
+    ],
+    [
+      -0.37611872763585924
+    ],
+    [
+      -0.7935912625882009
+    ],
+    [
+      -0.7935912625882009
+    ],
+    [
+      -0.7935912625882009
+    ],
+    [
+      -0.7935912625882009
+    ],
+    [
+      0.1365269122124649
+    ],
+    [
+      0.1365269122124649
+    ],
+    [
+      0.1365269122124649
+    ],
+    [
+      -0.00017374625476343497
+    ],
+    [
+      -0.00017374625476343497
+    ]
+  ],
+  "fitted_output_scores": [
+    [
+      [
+        -1.0831562158246872
+      ],
+      [
+        -1.0831562158246872
+      ],
+      [
+        -1.0831562158246872
+      ],
+      [
+        -0.98230468880356
+      ],
+      [
+        -0.98230468880356
+      ],
+      [
+        -0.98230468880356
+      ],
+      [
+        -0.456610693420155
+      ],
+      [
+        -0.456610693420155
+      ],
+      [
+        -0.5127263504921425
+      ],
+      [
+        -0.5127263504921425
+      ],
+      [
+        -0.5127263504921425
+      ],
+      [
+        -0.5127263504921425
+      ],
+      [
+        0.9756639606074864
+      ],
+      [
+        0.9756639606074864
+      ],
+      [
+        0.9756639606074864
+      ],
+      [
+        1.0891321398435716
+      ],
+      [
+        1.0891321398435716
+      ],
+      [
+        1.0891321398435716
+      ],
+      [
+        1.8484354393058402
+      ],
+      [
+        1.8484354393058402
+      ],
+      [
+        1.8484354393058402
+      ],
+      [
+        2.0259290863127166
+      ],
+      [
+        2.0259290863127166
+      ],
+      [
+        2.0259290863127166
+      ],
+      [
+        1.8309729784209718
+      ],
+      [
+        1.8309729784209718
+      ],
+      [
+        1.8309729784209718
+      ],
+      [
+        1.8309729784209718
+      ],
+      [
+        1.2141244041653116
+      ],
+      [
+        1.2141244041653116
+      ],
+      [
+        1.2141244041653116
+      ],
+      [
+        0.7848439493732153
+      ],
+      [
+        0.7848439493732153
+      ],
+      [
+        -0.37611872763585924
+      ],
+      [
+        -0.37611872763585924
+      ],
+      [
+        -0.37611872763585924
+      ],
+      [
+        -0.7935912625882009
+      ],
+      [
+        -0.7935912625882009
+      ],
+      [
+        -0.7935912625882009
+      ],
+      [
+        -0.7935912625882009
+      ],
+      [
+        0.1365269122124649
+      ],
+      [
+        0.1365269122124649
+      ],
+      [
+        0.1365269122124649
+      ],
+      [
+        -0.00017374625476343497
+      ],
+      [
+        -0.00017374625476343497
+      ]
+    ]
+  ],
+  "boundaries": [
+    {
+      "tree": "recipe.nodes[1].function / output 0 / tree 0",
+      "node": 0,
+      "axis": 0,
+      "threshold": -0.9306473731994629,
+      "probes": [
+        -0.9306474328041077,
+        -0.9306473731994629,
+        -0.9306473135948181
+      ],
+      "outside_range_probes": [],
+      "routing": "float32 input cast before <= comparison",
+      "scope": "other coordinates fixed at original row; soft oblique crossing can move on a two-axis grid"
+    },
+    {
+      "tree": "recipe.nodes[1].function / output 0 / tree 0",
+      "node": 1,
+      "axis": 0,
+      "threshold": -0.9742403626441956,
+      "probes": [
+        -0.9742404222488403,
+        -0.9742403626441956,
+        -0.9742403030395508
+      ],
+      "outside_range_probes": [],
+      "routing": "float32 input cast before <= comparison",
+      "scope": "other coordinates fixed at original row; soft oblique crossing can move on a two-axis grid"
+    },
+    {
+      "tree": "recipe.nodes[1].function / output 0 / tree 0",
+      "node": 6,
+      "axis": 0,
+      "threshold": 0.6271973550319672,
+      "probes": [
+        0.6271973252296448,
+        0.6271973550319672,
+        0.6271974444389343
+      ],
+      "outside_range_probes": [],
+      "routing": "float32 input cast before <= comparison",
+      "scope": "other coordinates fixed at original row; soft oblique crossing can move on a two-axis grid"
+    },
+    {
+      "tree": "recipe.nodes[1].function / output 0 / tree 0",
+      "node": 7,
+      "axis": 0,
+      "threshold": -0.1753227710723877,
+      "probes": [
+        -0.1753227859735489,
+        -0.1753227710723877,
+        -0.1753227561712265
+      ],
+      "outside_range_probes": [],
+      "routing": "float32 input cast before <= comparison",
+      "scope": "other coordinates fixed at original row; soft oblique crossing can move on a two-axis grid"
+    },
+    {
+      "tree": "recipe.nodes[1].function / output 0 / tree 0",
+      "node": 10,
+      "axis": 0,
+      "threshold": 0.7308030724525452,
+      "probes": [
+        0.7308030128479004,
+        0.7308030724525452,
+        0.7308031320571899
+      ],
+      "outside_range_probes": [],
+      "routing": "float32 input cast before <= comparison",
+      "scope": "other coordinates fixed at original row; soft oblique crossing can move on a two-axis grid"
+    },
+    {
+      "tree": "recipe.nodes[1].function / output 0 / tree 1",
+      "node": 0,
+      "axis": 0,
+      "threshold": -0.6269762217998505,
+      "probes": [
+        -0.6269763112068176,
+        -0.6269762217998505,
+        -0.6269761919975281
+      ],
+      "outside_range_probes": [],
+      "routing": "float32 input cast before <= comparison",
+      "scope": "other coordinates fixed at original row; soft oblique crossing can move on a two-axis grid"
+    },
+    {
+      "tree": "recipe.nodes[1].function / output 0 / tree 1",
+      "node": 1,
+      "axis": 0,
+      "threshold": -0.9394859373569489,
+      "probes": [
+        -0.9394859671592712,
+        -0.9394859373569489,
+        -0.9394858479499817
+      ],
+      "outside_range_probes": [],
+      "routing": "float32 input cast before <= comparison",
+      "scope": "other coordinates fixed at original row; soft oblique crossing can move on a two-axis grid"
+    },
+    {
+      "tree": "recipe.nodes[1].function / output 0 / tree 1",
+      "node": 4,
+      "axis": 0,
+      "threshold": 0.6271973550319672,
+      "probes": [
+        0.6271973252296448,
+        0.6271973550319672,
+        0.6271974444389343
+      ],
+      "outside_range_probes": [],
+      "routing": "float32 input cast before <= comparison",
+      "scope": "other coordinates fixed at original row; soft oblique crossing can move on a two-axis grid"
+    },
+    {
+      "tree": "recipe.nodes[1].function / output 0 / tree 1",
+      "node": 5,
+      "axis": 0,
+      "threshold": 0.09359395503997803,
+      "probes": [
+        0.09359394758939743,
+        0.09359395503997803,
+        0.09359396249055862
+      ],
+      "outside_range_probes": [],
+      "routing": "float32 input cast before <= comparison",
+      "scope": "other coordinates fixed at original row; soft oblique crossing can move on a two-axis grid"
+    },
+    {
+      "tree": "recipe.nodes[1].function / output 0 / tree 1",
+      "node": 8,
+      "axis": 0,
+      "threshold": 0.7308030724525452,
+      "probes": [
+        0.7308030128479004,
+        0.7308030724525452,
+        0.7308031320571899
+      ],
+      "outside_range_probes": [],
+      "routing": "float32 input cast before <= comparison",
+      "scope": "other coordinates fixed at original row; soft oblique crossing can move on a two-axis grid"
+    },
+    {
+      "tree": "recipe.nodes[1].function / output 0 / tree 2",
+      "node": 0,
+      "axis": 0,
+      "threshold": -0.9701233506202698,
+      "probes": [
+        -0.9701234102249146,
+        -0.9701233506202698,
+        -0.970123291015625
+      ],
+      "outside_range_probes": [],
+      "routing": "float32 input cast before <= comparison",
+      "scope": "other coordinates fixed at original row; soft oblique crossing can move on a two-axis grid"
+    },
+    {
+      "tree": "recipe.nodes[1].function / output 0 / tree 2",
+      "node": 6,
+      "axis": 0,
+      "threshold": 0.09359395503997803,
+      "probes": [
+        0.09359394758939743,
+        0.09359395503997803,
+        0.09359396249055862
+      ],
+      "outside_range_probes": [],
+      "routing": "float32 input cast before <= comparison",
+      "scope": "other coordinates fixed at original row; soft oblique crossing can move on a two-axis grid"
+    },
+    {
+      "tree": "recipe.nodes[1].function / output 0 / tree 2",
+      "node": 7,
+      "axis": 0,
+      "threshold": -0.44363801181316376,
+      "probes": [
+        -0.44363805651664734,
+        -0.44363801181316376,
+        -0.44363799691200256
+      ],
+      "outside_range_probes": [],
+      "routing": "float32 input cast before <= comparison",
+      "scope": "other coordinates fixed at original row; soft oblique crossing can move on a two-axis grid"
+    },
+    {
+      "tree": "recipe.nodes[1].function / output 0 / tree 2",
+      "node": 10,
+      "axis": 0,
+      "threshold": 0.6794905364513397,
+      "probes": [
+        0.6794905066490173,
+        0.6794905364513397,
+        0.6794906258583069
+      ],
+      "outside_range_probes": [],
+      "routing": "float32 input cast before <= comparison",
+      "scope": "other coordinates fixed at original row; soft oblique crossing can move on a two-axis grid"
+    },
+    {
+      "tree": "recipe.nodes[1].function / output 0 / tree 3",
+      "node": 0,
+      "axis": 0,
+      "threshold": -0.9306473731994629,
+      "probes": [
+        -0.9306474328041077,
+        -0.9306473731994629,
+        -0.9306473135948181
+      ],
+      "outside_range_probes": [],
+      "routing": "float32 input cast before <= comparison",
+      "scope": "other coordinates fixed at original row; soft oblique crossing can move on a two-axis grid"
+    },
+    {
+      "tree": "recipe.nodes[1].function / output 0 / tree 3",
+      "node": 5,
+      "axis": 0,
+      "threshold": 0.6794905364513397,
+      "probes": [
+        0.6794905066490173,
+        0.6794905364513397,
+        0.6794906258583069
+      ],
+      "outside_range_probes": [],
+      "routing": "float32 input cast before <= comparison",
+      "scope": "other coordinates fixed at original row; soft oblique crossing can move on a two-axis grid"
+    },
+    {
+      "tree": "recipe.nodes[1].function / output 0 / tree 4",
+      "node": 0,
+      "axis": 0,
+      "threshold": -0.9306473731994629,
+      "probes": [
+        -0.9306474328041077,
+        -0.9306473731994629,
+        -0.9306473135948181
+      ],
+      "outside_range_probes": [],
+      "routing": "float32 input cast before <= comparison",
+      "scope": "other coordinates fixed at original row; soft oblique crossing can move on a two-axis grid"
+    },
+    {
+      "tree": "recipe.nodes[1].function / output 0 / tree 4",
+      "node": 5,
+      "axis": 0,
+      "threshold": -0.9742403626441956,
+      "probes": [
+        -0.9742404222488403,
+        -0.9742403626441956,
+        -0.9742403030395508
+      ],
+      "outside_range_probes": [],
+      "routing": "float32 input cast before <= comparison",
+      "scope": "other coordinates fixed at original row; soft oblique crossing can move on a two-axis grid"
+    },
+    {
+      "tree": "recipe.nodes[1].function / output 0 / tree 4",
+      "node": 8,
+      "axis": 0,
+      "threshold": 0.19719967246055603,
+      "probes": [
+        0.19719965755939484,
+        0.19719967246055603,
+        0.19719968736171722
+      ],
+      "outside_range_probes": [],
+      "routing": "float32 input cast before <= comparison",
+      "scope": "other coordinates fixed at original row; soft oblique crossing can move on a two-axis grid"
+    },
+    {
+      "tree": "recipe.nodes[1].function / output 0 / tree 4",
+      "node": 9,
+      "axis": 0,
+      "threshold": -0.6576136350631714,
+      "probes": [
+        -0.6576136946678162,
+        -0.6576136350631714,
+        -0.6576135754585266
+      ],
+      "outside_range_probes": [],
+      "routing": "float32 input cast before <= comparison",
+      "scope": "other coordinates fixed at original row; soft oblique crossing can move on a two-axis grid"
+    },
+    {
+      "tree": "recipe.nodes[1].function / output 0 / tree 4",
+      "node": 12,
+      "axis": 0,
+      "threshold": 0.8842461407184601,
+      "probes": [
+        0.8842460513114929,
+        0.8842461407184601,
+        0.8842461705207825
+      ],
+      "outside_range_probes": [],
+      "routing": "float32 input cast before <= comparison",
+      "scope": "other coordinates fixed at original row; soft oblique crossing can move on a two-axis grid"
+    }
+  ],
+  "baseline_input": [
+    1.425705304691291
+  ],
+  "semantics": {
+    "version": "frozen-fitted-tree-function-v1",
+    "output": "exact frozen component output before downstream graph and target adapter",
+    "outputs": [
+      {
+        "combiner": "mean",
+        "classes": [],
+        "initial": [
+          0
+        ],
+        "learning_rate": 1
+      }
+    ]
+  },
+  "kind": "component output",
+  "interpolation": "none"
+}

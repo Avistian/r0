@@ -1,0 +1,6 @@
+..                                                                       [100%]
+============================= slowest 3 durations ==============================
+2.97s call     tests/explorer/test_population_tree_bindings.py::test_population_fit_response_uses_original_inputs_and_retained_trees[population-forest-resampling-cpu]
+2.91s call     tests/explorer/test_population_tree_bindings.py::test_population_fit_response_uses_original_inputs_and_retained_trees[sampled-population-forest-cpu]
+
+(1 durations < 0.005s hidden.  Use -vv to show these durations.)
