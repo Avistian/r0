@@ -1,0 +1,144 @@
+{
+  "episode_id": "c2042355f80493f40e469546ed38858eab7cbd2f889e1db3247d9b22edc36813",
+  "source_task_id": "5af2fc4d2f73f1093e6220f0bde612313d410e58167e602cd7d5cbeed6f2533d",
+  "clean_source_episode_id": null,
+  "clean_source_task_id": null,
+  "row": 0,
+  "notice": "Exact component-input samples, not observed-feature interventions or interpolated surfaces. All other component channels stay at the original row. No downstream graph or task adapter is evaluated.",
+  "components": [
+    {
+      "name": "recipe.fit.function",
+      "input_width": 3,
+      "baseline_input": [
+        -0.1767502286433785,
+        0.5946032044543244,
+        0
+      ],
+      "kind": "component output",
+      "semantics": {
+        "version": "frozen-fitted-tree-function-v1",
+        "source_row_mapping": {},
+        "output": "exact frozen component output before downstream graph and target adapter",
+        "outputs": [
+          {
+            "combiner": "mean",
+            "classes": [],
+            "initial": [
+              0
+            ],
+            "learning_rate": 1
+          }
+        ]
+      }
+    }
+  ],
+  "unavailable": null,
+  "component": "recipe.fit.function",
+  "axes": [
+    {
+      "index": 1,
+      "low": -1.2119500501251221,
+      "high": -1.211930050125122
+    }
+  ],
+  "coordinates": [
+    [
+      -1.2119500501251221,
+      -1.2119401693344116,
+      -1.211940050125122,
+      -1.2119399309158325,
+      -1.211930050125122
+    ]
+  ],
+  "grid": [
+    [
+      -1.2119500501251221
+    ],
+    [
+      -1.2119401693344116
+    ],
+    [
+      -1.211940050125122
+    ],
+    [
+      -1.2119399309158325
+    ],
+    [
+      -1.211930050125122
+    ]
+  ],
+  "outputs": [
+    [
+      -1.1935329806258552
+    ],
+    [
+      -1.1935329806258552
+    ],
+    [
+      -1.1935329806258552
+    ],
+    [
+      2.0816717590432514
+    ],
+    [
+      2.0816717590432514
+    ]
+  ],
+  "fitted_output_scores": [
+    [
+      [
+        -1.1935329806258552
+      ],
+      [
+        -1.1935329806258552
+      ],
+      [
+        -1.1935329806258552
+      ],
+      [
+        2.0816717590432514
+      ],
+      [
+        2.0816717590432514
+      ]
+    ]
+  ],
+  "boundaries": [
+    {
+      "tree": "recipe.fit.function / output 0 / tree 0",
+      "node": 0,
+      "axis": 1,
+      "threshold": -1.211940050125122,
+      "probes": [
+        -1.2119401693344116,
+        -1.211940050125122,
+        -1.2119399309158325
+      ],
+      "outside_range_probes": [],
+      "routing": "float32 input cast before <= comparison",
+      "scope": "other coordinates fixed at original row; soft oblique crossing can move on a two-axis grid"
+    }
+  ],
+  "baseline_input": [
+    -0.1767502286433785,
+    0.5946032044543244,
+    0
+  ],
+  "semantics": {
+    "version": "frozen-fitted-tree-function-v1",
+    "source_row_mapping": {},
+    "output": "exact frozen component output before downstream graph and target adapter",
+    "outputs": [
+      {
+        "combiner": "mean",
+        "classes": [],
+        "initial": [
+          0
+        ],
+        "learning_rate": 1
+      }
+    ]
+  },
+  "kind": "component output",
+  "interpolation": "none"
+}

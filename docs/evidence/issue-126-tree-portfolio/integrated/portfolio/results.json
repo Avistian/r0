@@ -1,0 +1,26 @@
+[
+  {
+    "name": "soft-oblique-tree-cpu",
+    "note": "Generate this saved preset. Optional settings expose its complete request; seed and task ID make each dataset reproducible. Retained compiled network only: source tree splits and probability-mass paths were not archived. Inspect its network architecture and exact response curve. For source tree inspection, choose receipt backed soft tree.",
+    "episode_id": "0ae5516ffb86e177375b6a1ca89b43857e3d27fdbec907dfbfda8e1c6e6cc10d",
+    "trees": 0,
+    "components": 0,
+    "compiled_graph_and_curve": true
+  },
+  {
+    "name": "sampled-tree-extension-cpu",
+    "note": "Generate this saved preset. Optional settings expose its complete request; seed and task ID make each dataset reproducible. This historical sampled result retains compiled network weights, not the sampling receipt/source topology. Network inspection and exact curves remain available. Choose receipt backed soft tree for retained source tree paths.",
+    "episode_id": "2bf6dc727f4ec0ac83a6150c8572c752393d24ac23c837f6fd6177d7c85282b7",
+    "trees": 0,
+    "components": 0,
+    "compiled_graph_and_curve": true
+  },
+  {
+    "name": "receipt-backed-soft-tree-cpu",
+    "note": "Generate this saved preset. Optional settings expose its complete request; seed and task ID make each dataset reproducible. Samples only the soft family through the existing tree-extension constructor and retains its exact receipt. Inspect source gates, leaf models and probability-mass paths; component responses evaluate the compiled member.",
+    "episode_id": "2bb39632269f526901182bed7151d141e9c37baf06d6fbf7c98b4020a383975d",
+    "trees": 1,
+    "components": 1,
+    "compiled_graph_and_curve": false
+  }
+]

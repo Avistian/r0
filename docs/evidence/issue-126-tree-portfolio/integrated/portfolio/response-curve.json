@@ -1,0 +1,35 @@
+{
+  "episode_id": "2bf6dc727f4ec0ac83a6150c8572c752393d24ac23c837f6fd6177d7c85282b7",
+  "feature": 0,
+  "feature_role": "active",
+  "anchor_row": 0,
+  "anchor_inputs": [
+    -0.4513093965570093,
+    1.6286485440773781
+  ],
+  "bounds": [
+    -1.9248365564371073,
+    1.6219898970252515
+  ],
+  "range_source": "observed_min_max",
+  "points": 3,
+  "values": [
+    -1.9248365564371073,
+    -0.15142332970592787,
+    1.6219898970252515
+  ],
+  "scores": [
+    [
+      -2.2324868878669704
+    ],
+    [
+      -2.2324911240004464
+    ],
+    [
+      -2.232493923616284
+    ]
+  ],
+  "version": "response-curve-v1",
+  "kind": "analytic_response",
+  "score_semantics": "frozen latent network channels, including retained matching; not class probabilities"
+}
