@@ -53,6 +53,44 @@ def _summary(values: NDArray[np.float64]) -> dict[str, Any]:
     }
 
 
+def _inspection_inputs(task: TrainingTask) -> NDArray[np.float64]:
+    values = np.asarray(task.inputs.detach().cpu().numpy(), dtype=np.float64)
+    missing = np.isnan(values)
+    if (
+        np.isinf(values).any()
+        or (missing.any() and task.missing_mask is None)
+        or (
+            task.missing_mask is not None
+            and not np.array_equal(missing, task.missing_mask.detach().cpu().numpy())
+        )
+    ):
+        raise ValueError("inspection requires finite inputs or explicitly masked missing cells")
+    return values
+
+
+def _feature_summary(values: NDArray[np.float64]) -> dict[str, Any]:
+    observed = values[~np.isnan(values)]
+    summary: dict[str, Any] = (
+        _summary(observed)
+        if len(observed)
+        else {
+            "count": 0,
+            "min": None,
+            "max": None,
+            "mean": None,
+            "std": None,
+            "quantiles": [None] * 5,
+            "histogram": {"counts": [], "edges": []},
+        }
+    )
+    return {
+        **summary,
+        "observed_count": len(observed),
+        "missing_count": len(values) - len(observed),
+        "total_count": len(values),
+    }
+
+
 def inspect_rows(task: TrainingTask, indices: Sequence[int]) -> list[dict[str, Any]]:
     """Inspect original row identities, including diagnostic truth and split membership."""
     if not 1 <= len(indices) <= 2048 or any(
@@ -60,7 +98,7 @@ def inspect_rows(task: TrainingTask, indices: Sequence[int]) -> list[dict[str, A
     ):
         raise ValueError("select 1..2048 valid integer row indices")
     context = set(np.asarray(task.context_indices.detach().cpu().numpy(), dtype=np.int64).tolist())
-    inputs = np.asarray(task.inputs.detach().cpu().numpy(), dtype=np.float64)
+    inputs = _inspection_inputs(task)
     targets = np.asarray(task.targets.detach().cpu().numpy(), dtype=np.float64)
     scores = np.asarray(task.scores.detach().cpu().numpy(), dtype=np.float64)
     probabilities = (
@@ -68,15 +106,19 @@ def inspect_rows(task: TrainingTask, indices: Sequence[int]) -> list[dict[str, A
         if task.probabilities is None
         else np.asarray(task.probabilities.detach().cpu().numpy(), dtype=np.float64)
     )
+    if any(not np.isfinite(values).all() for values in (targets, scores)) or (
+        probabilities is not None and not np.isfinite(probabilities).all()
+    ):
+        raise ValueError("inspection requires finite targets, scores and probabilities")
     return [
         {
             "index": i,
             "role": "context" if i in context else "query",
-            "inputs": inputs[i].tolist(),
+            "inputs": [None if np.isnan(v) else float(v) for v in inputs[i]],
             **(
                 {
                     "display_inputs": [
-                        f.decode(float(v))
+                        None if np.isnan(v) else f.decode(float(v))
                         for f, v in zip(task.feature_schema, inputs[i], strict=True)
                     ],
                     "target_label": task.classes[int(targets[i])]
@@ -101,7 +143,7 @@ def inspect_task(task: TrainingTask, *, sample_rows: int = 512) -> dict[str, Any
         raise ValueError("sample_rows must be 1..2048")
     record = json.loads(task.recipe_json)
     mechanism = json.loads(task.mechanism_json)
-    x = np.asarray(task.inputs.detach().cpu().numpy(), dtype=np.float64)
+    x = _inspection_inputs(task)
     y = np.asarray(task.targets.detach().cpu().numpy(), dtype=np.float64)
     scores = np.asarray(task.scores.detach().cpu().numpy(), dtype=np.float64)
     sample_seed = int(
@@ -141,7 +183,7 @@ def inspect_task(task: TrainingTask, *, sample_rows: int = 512) -> dict[str, Any
                 else "active"
                 if i in active
                 else "irrelevant",
-                "summary": _summary(x[:, i]),
+                "summary": _feature_summary(x[:, i]),
             }
             for i in range(x.shape[1])
         ],
@@ -203,44 +245,59 @@ def inspect_task(task: TrainingTask, *, sample_rows: int = 512) -> dict[str, Any
                     "sampled-native-vector-graph-v1",
                 ):
                     native = native["recipe"]
-                target_node = native["nodes"][native["target"][0]]
-                domain = (
-                    target_node["domains"][native["target"][1]]
-                    if native["version"] == "native-vector-causal-v1"
-                    else target_node["domain"]
-                )
-                original_domain = domain
-                changes = native_record["recipe"].get("interventions", ())
-                target_node_index, target_variable = native["target"]
-                relevant = [
-                    c
-                    for c in changes
-                    if c["node"] == target_node_index
-                    and ("variable" not in c or c["variable"] == target_variable)
-                ]
-                for change in relevant:
-                    if change.get("domain") is not None:
-                        domain = change["domain"]
-                view["target_emission"] = domain["emission"]
-                if domain != original_domain:
-                    view["original_target_emission"] = original_domain["emission"]
-                    view["original_target_frequency_weights"] = original_domain.get("frequencies")
-                    view["original_target_domain"] = original_domain
-                    view["effective_target_domain"] = domain
-                if any(c.get("category") is not None for c in relevant):
-                    view["original_target_emission"] = original_domain["emission"]
-                    view["target_emission"] = "forced-category indicator"
-                view["target_frequency_weights"] = domain.get("frequencies")
+                if native["version"] not in ("native-causal-v1", "native-vector-causal-v1"):
+                    view["source_observations"] = True
+                    view["target_emission"] = "retained source targets"
+                else:
+                    target_node = native["nodes"][native["target"][0]]
+                    domain = (
+                        target_node["domains"][native["target"][1]]
+                        if native["version"] == "native-vector-causal-v1"
+                        else target_node["domain"]
+                    )
+                    original_domain = domain
+                    changes = native_record["recipe"].get("interventions", ())
+                    target_node_index, target_variable = native["target"]
+                    relevant = [
+                        c
+                        for c in changes
+                        if c["node"] == target_node_index
+                        and ("variable" not in c or c["variable"] == target_variable)
+                    ]
+                    for change in relevant:
+                        if change.get("domain") is not None:
+                            domain = change["domain"]
+                    view["target_emission"] = domain["emission"]
+                    if domain != original_domain:
+                        view["original_target_emission"] = original_domain["emission"]
+                        view["original_target_frequency_weights"] = original_domain.get(
+                            "frequencies"
+                        )
+                        view["original_target_domain"] = original_domain
+                        view["effective_target_domain"] = domain
+                    if any(c.get("category") is not None for c in relevant):
+                        view["original_target_emission"] = original_domain["emission"]
+                        view["target_emission"] = "forced-category indicator"
+                    view["target_frequency_weights"] = domain.get("frequencies")
         for feature, schema in zip(view["features"], task.feature_schema, strict=True):
             feature["kind"] = schema.kind
-            feature["role"] = "native observed variable"
-            if schema.kind != "continuous":
+            feature["role"] = (
+                "source observed variable"
+                if view.get("source_observations")
+                else "native observed variable"
+            )
+            if schema.kind in ("binary", "categorical", "ordinal"):
+                values = x[:, feature["index"]]
+                observed = values[~np.isnan(values)]
                 feature["summary"] = {
                     "categories": list(schema.vocabulary),
                     "counts": np.bincount(
-                        x[:, feature["index"]].astype(np.int64), minlength=len(schema.vocabulary)
+                        observed.astype(np.int64), minlength=len(schema.vocabulary)
                     ).tolist(),
-                    "count": len(x),
+                    "count": len(observed),
+                    "observed_count": len(observed),
+                    "missing_count": len(x) - len(observed),
+                    "total_count": len(x),
                 }
     if task.classes and task.probabilities is None:
         view["classification"] = {

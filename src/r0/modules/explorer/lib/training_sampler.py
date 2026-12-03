@@ -14,12 +14,17 @@ if TYPE_CHECKING:
 def training_action(
     session: "ExplorerSession", action: str, data: dict[str, Any]
 ) -> dict[str, Any] | None:
+    if action == "request_presets":
+        from r0.modules.explorer.lib.request_presets import request_presets
+
+        return {"presets": request_presets()}
     if action == "training_defaults":
         return {
             "request": json.loads(
                 (Path(__file__).parent / "web/training_request.json").read_text()
             ),
             "source": "configs/generation/tabicl-source-mix-cpu.json",
+            "request_json": (Path(__file__).parent / "web/training_request.json").read_text(),
         }
     if action != "generate_training":
         return None
@@ -28,20 +33,57 @@ def training_action(
         raise ValueError("training request must be a JSON object")
     document = cast(dict[str, Any], document)
     controls = identity_numbers(data, for_browser=False)
-    # Keep the source law intact; only select a single global task address and
-    # apply the explorer's explicit execution limits. No retry/filter is added.
-    document.update(
-        seed=controls["seed"],
-        start=controls["task_id"],
-        count=1,
-        group_size=1,
-        device=data.get("device", "cpu"),
-        max_seconds=data.get("max_seconds", 60),
-        max_bytes=data.get("max_bytes", 256 * 1024**2),
+    coverage = None
+    if document.get("version") == "coverage-plan-v1":
+        from r0.modules.explorer.lib.coverage_preview import preview_coverage_request
+
+        document, coverage = preview_coverage_request(
+            document,
+            position=controls["task_id"],
+            seed=controls["seed"],
+            device=data.get("device", "cpu"),
+            max_seconds=data.get("max_seconds", 60),
+            max_bytes=data.get("max_bytes", 256 * 1024**2),
+        )
+    else:
+        # Keep the source law intact; only select a single global task address and
+        # apply the explorer's explicit execution limits. No retry/filter is added.
+        document.update(
+            seed=controls["seed"],
+            start=controls["task_id"],
+            count=1,
+            group_size=1,
+            device=data.get("device", "cpu"),
+            max_seconds=data.get("max_seconds", 60),
+            max_bytes=data.get("max_bytes", 256 * 1024**2),
+        )
+    previous = (
+        session.task,
+        session.archive,
+        session.run,
+        session.pair,
+        session.edit,
+        session.intervention,
     )
     session.task, session.archive, session.run = run_saved_document(session.output_dir, document)
     session.pair, session.edit, session.intervention = None, None, None
+    try:
+        view = session.request("view", {})
+    except Exception:
+        (
+            session.task,
+            session.archive,
+            session.run,
+            session.pair,
+            session.edit,
+            session.intervention,
+        ) = previous
+        raise
     return {
-        **session.request("view", {}),
+        **view,
         "training_request_json": json.dumps(document, sort_keys=True),
+        "coverage_preview": identity_numbers(coverage, for_browser=True),
+        "sampling_receipt_json": json.dumps(
+            {"source_request_json": data["request_json"], "selection": coverage}, sort_keys=True
+        ),
     }

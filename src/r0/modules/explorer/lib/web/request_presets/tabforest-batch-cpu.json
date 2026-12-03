@@ -1,0 +1,21 @@
+{
+  "recipe": {
+    "version": "tabforest-batch-request-r0-v1",
+    "rows": 256,
+    "context_rows": 128,
+    "min_features": 3,
+    "max_features": 20,
+    "max_classes": 10,
+    "min_depth": 1,
+    "max_depth": 25,
+    "base_size": 1000,
+    "categorical_x": true,
+    "estimators": 1
+  },
+  "seed": 28,
+  "count": 4,
+  "max_seconds": 120,
+  "max_bytes": 67108864,
+  "group_size": 2,
+  "device": "cpu"
+}

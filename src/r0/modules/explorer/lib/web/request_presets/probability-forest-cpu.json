@@ -1,0 +1,98 @@
+{
+  "recipe": {
+    "structure": {
+      "plan": {
+        "input_width": 2,
+        "estimators": 3,
+        "min_depth": 1,
+        "max_depth": 3,
+        "terminal_probability": 0.2,
+        "intervals": [
+          [
+            -3.0,
+            3.0
+          ],
+          [
+            -3.0,
+            3.0
+          ]
+        ],
+        "task": "regression",
+        "leaf_mean": [
+          0.0
+        ],
+        "leaf_scale": [
+          0.0
+        ],
+        "classes": 0,
+        "class_assignment": "none",
+        "tie_break": "none",
+        "split_probabilities": [],
+        "source": "r0-extension-v1",
+        "lifecycle": "frozen-function",
+        "populations": 1,
+        "version": "recursive-forest-plan-v1"
+      },
+      "features": {
+        "categorical_fraction": [
+          0.0,
+          1.0
+        ],
+        "gaussian_mean": 0.0,
+        "gaussian_scale": 1.0,
+        "geometric_probability": 0.5,
+        "maximum_cardinality": 100,
+        "probabilities": "uniform",
+        "concentration": 1.0,
+        "version": "mitra-mixed-feature-plan-r0-v1"
+      },
+      "rows": 32,
+      "context_rows": 16,
+      "split": 0,
+      "limits": {
+        "nodes": 1024,
+        "node_channels": 1024,
+        "total_channels": 8192,
+        "parameters": 1000000,
+        "working_bytes": 268435456
+      },
+      "raw_limits": {
+        "draws": 100000,
+        "numbers": 1000000,
+        "working_bytes": 268435456,
+        "state_bytes": 1048576
+      },
+      "version": "direct-forest-task-request-r0-v1"
+    },
+    "leaves": {
+      "classes": 3,
+      "family": "dirichlet",
+      "parameters": [
+        0.2,
+        1.0,
+        2.0
+      ],
+      "scale": 1.0,
+      "version": "probability-leaf-prior-r0-v1"
+    },
+    "weights": [
+      1.0,
+      2.0,
+      1.0
+    ],
+    "reduction": "probability-mean",
+    "emission": "sample",
+    "version": "probability-forest-request-r0-v1"
+  },
+  "seed": 29,
+  "count": 4,
+  "max_seconds": 60,
+  "max_bytes": 16000000,
+  "start": 0,
+  "group_size": 2,
+  "device": "cpu",
+  "sampling": null,
+  "causal_limits": null,
+  "construction": null,
+  "observation": null
+}
