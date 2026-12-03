@@ -16,6 +16,8 @@ from r0.modules.priors.lib.gp_query_construction import (
     gp_query_construction_matches as gp_query_construction_matches,
 )
 
+from .gp_chain_records import GPInterventionChain as GPInterventionChain
+from .gp_chain_sampling import sample_gp_intervention_chain as sample_gp_intervention_chain
 from .gp_column_comparison import GPColumnComparison as GPColumnComparison
 from .gp_column_comparison import compare_gp_columns as compare_gp_columns
 from .gp_column_comparison import gp_column_comparison_from_dict as gp_column_comparison_from_dict

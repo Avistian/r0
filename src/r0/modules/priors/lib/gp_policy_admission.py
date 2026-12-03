@@ -16,8 +16,16 @@ from r0.modules.priors.lib.typed_policy_planning import admit_typed_record
 from r0.modules.priors.lib.typed_policy_request_decoding import typed_request_metadata
 
 
-def admit_gp_policy(source: Any, request: dict[str, Any], limits: CausalLimits):
-    held = retained_cost((source, request), limits)
+def admit_gp_policy(
+    source: Any,
+    request: dict[str, Any],
+    limits: CausalLimits,
+    *,
+    retained_prefix: object | None = None,
+):
+    held = retained_cost(
+        (source, request) if retained_prefix is None else (source, request, retained_prefix), limits
+    )
     cap = CausalLimits(**request["limits"])
     if any(getattr(cap, f.name) > getattr(limits, f.name) for f in fields(CausalLimits)):
         raise ValueError("GP policy declared limits exceed caller limits")

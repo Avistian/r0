@@ -9,6 +9,8 @@ from r0.modules.priors.lib.class_frequency_task import (
     ClassFrequencyRecipe,
     generate_class_frequency_task,
 )
+from r0.modules.priors.lib.gp_chain_output import generate_gp_chain
+from r0.modules.priors.lib.gp_chain_records import GPInterventionChain
 from r0.modules.priors.lib.gp_policy_output import generate_gp_policy
 from r0.modules.priors.lib.gp_policy_records import SampledGPRootPolicy
 from r0.modules.priors.lib.gp_root_calibration import GPRootCalibration, generate_calibrated_gp_root
@@ -84,6 +86,7 @@ type PopulationRecipe = (
     | TypedBatchGraphRecipe
     | BatchGraphRecipe
     | SampledPopulationPolicy
+    | GPInterventionChain
     | SampledGPRootPolicy
     | GPRootIntervention
     | GPRootCalibrationQuery
@@ -119,6 +122,7 @@ POPULATION_RECIPE_TYPES = (
     TypedBatchGraphRecipe,
     BatchGraphRecipe,
     SampledPopulationPolicy,
+    GPInterventionChain,
     SampledGPRootPolicy,
     GPRootIntervention,
     GPRootCalibrationQuery,
@@ -182,6 +186,8 @@ def generate_population_recipe(
         return generate_xgboost_population_graph(recipe, seed=seed, task_id=task_id, device=device)
     if isinstance(recipe, SampledPopulationPolicy):
         return generate_population_policy(recipe, seed=seed, task_id=task_id, device=device)
+    if isinstance(recipe, GPInterventionChain):
+        return generate_gp_chain(recipe, seed=seed, task_id=task_id, device=device)
     if isinstance(recipe, SampledGPRootPolicy):
         return generate_gp_policy(recipe, seed=seed, task_id=task_id, device=device)
     if isinstance(recipe, GPRootIntervention):
