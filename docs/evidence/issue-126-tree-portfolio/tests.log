@@ -1,0 +1,5 @@
+.....                                                                    [100%]
+============================= slowest 3 durations ==============================
+4.68s call     tests/explorer/test_request_presets.py::test_failed_preview_readout_keeps_previous_active_dataset
+2.45s call     tests/explorer/test_tree_presentation.py::test_new_soft_choice_retains_receipt_and_source_mass_paths
+2.37s call     tests/explorer/test_request_presets.py::test_coverage_receipt_preserves_large_browser_identities

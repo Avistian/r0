@@ -1,0 +1,452 @@
+[
+  {
+    "name": "categorical-model-tree-cpu",
+    "position": 0,
+    "stratum": null,
+    "file": "categorical-model-tree-cpu-0.json",
+    "statuses": {
+      "generation": "available",
+      "tree_inspection": "available",
+      "response_inventory": "available",
+      "response_0": "available"
+    }
+  },
+  {
+    "name": "category-subset-tree-cpu",
+    "position": 0,
+    "stratum": null,
+    "file": "category-subset-tree-cpu-0.json",
+    "statuses": {
+      "generation": "available",
+      "tree_inspection": "available",
+      "response_inventory": "available",
+      "response_0": "available"
+    }
+  },
+  {
+    "name": "correlated-probability-forest-cpu",
+    "position": 0,
+    "stratum": null,
+    "file": "correlated-probability-forest-cpu-0.json",
+    "statuses": {
+      "generation": "available",
+      "tree_inspection": "available",
+      "response_inventory": "available",
+      "response_0": "available"
+    }
+  },
+  {
+    "name": "coupled-tree-ensemble-cpu",
+    "position": 0,
+    "stratum": null,
+    "file": "coupled-tree-ensemble-cpu-0.json",
+    "statuses": {
+      "generation": "available",
+      "tree_inspection": "available",
+      "response_inventory": "available",
+      "response_0": "available"
+    }
+  },
+  {
+    "name": "direct-forest-cpu",
+    "position": 0,
+    "stratum": null,
+    "file": "direct-forest-cpu-0.json",
+    "statuses": {
+      "generation": "available",
+      "tree_inspection": "available",
+      "response_inventory": "available",
+      "response_0": "available"
+    }
+  },
+  {
+    "name": "forest-resampling-cpu",
+    "position": 0,
+    "stratum": null,
+    "file": "forest-resampling-cpu-0.json",
+    "statuses": {
+      "generation": "available",
+      "tree_inspection": "available",
+      "response_inventory": "available",
+      "response_0": "available"
+    }
+  },
+  {
+    "name": "hard-oblique-tree-cpu",
+    "position": 0,
+    "stratum": null,
+    "file": "hard-oblique-tree-cpu-0.json",
+    "statuses": {
+      "generation": "available",
+      "tree_inspection": "available",
+      "response_inventory": "available",
+      "response_0": "available"
+    }
+  },
+  {
+    "name": "measured-tree-ensemble-cpu",
+    "position": 0,
+    "stratum": null,
+    "file": "measured-tree-ensemble-cpu-0.json",
+    "statuses": {
+      "generation": "available",
+      "tree_inspection": "available",
+      "response_inventory": "available",
+      "response_0": "available",
+      "response_1": "available",
+      "response_2": "available"
+    }
+  },
+  {
+    "name": "mixed-population-model-tree-cpu",
+    "position": 0,
+    "stratum": null,
+    "file": "mixed-population-model-tree-cpu-0.json",
+    "statuses": {
+      "generation": "available",
+      "tree_inspection": "available",
+      "response_inventory": "available",
+      "response_0": "available"
+    }
+  },
+  {
+    "name": "mlp-population-forest-mixture-cpu",
+    "position": 0,
+    "stratum": "mlp",
+    "file": "mlp-population-forest-mixture-cpu-0.json",
+    "statuses": {
+      "generation": "available",
+      "tree_inspection": "unavailable",
+      "response_inventory": "unavailable"
+    }
+  },
+  {
+    "name": "mlp-population-forest-mixture-cpu",
+    "position": 3,
+    "stratum": "forest-batch-refit-reference",
+    "file": "mlp-population-forest-mixture-cpu-3.json",
+    "statuses": {
+      "generation": "available",
+      "tree_inspection": "available",
+      "response_inventory": "available",
+      "response_0": "available"
+    }
+  },
+  {
+    "name": "mlp-population-forest-mixture-cpu",
+    "position": 4,
+    "stratum": "forest-mixed-independent",
+    "file": "mlp-population-forest-mixture-cpu-4.json",
+    "statuses": {
+      "generation": "available",
+      "tree_inspection": "available",
+      "response_inventory": "available",
+      "response_0": "available"
+    }
+  },
+  {
+    "name": "mlp-population-forest-mixture-cpu",
+    "position": 5,
+    "stratum": "forest-support-only",
+    "file": "mlp-population-forest-mixture-cpu-5.json",
+    "statuses": {
+      "generation": "available",
+      "tree_inspection": "available",
+      "response_inventory": "available",
+      "response_0": "available"
+    }
+  },
+  {
+    "name": "model-leaf-tree-cpu",
+    "position": 0,
+    "stratum": null,
+    "file": "model-leaf-tree-cpu-0.json",
+    "statuses": {
+      "generation": "available",
+      "tree_inspection": "available",
+      "response_inventory": "available",
+      "response_0": "available"
+    }
+  },
+  {
+    "name": "observed-tree-ensemble-cpu",
+    "position": 0,
+    "stratum": null,
+    "file": "observed-tree-ensemble-cpu-0.json",
+    "statuses": {
+      "generation": "available",
+      "tree_inspection": "available",
+      "response_inventory": "available",
+      "response_0": "available",
+      "response_1": "available",
+      "response_2": "available"
+    }
+  },
+  {
+    "name": "per-task-tree-extension-cpu",
+    "position": 0,
+    "stratum": null,
+    "file": "per-task-tree-extension-cpu-0.json",
+    "statuses": {
+      "generation": "available",
+      "tree_inspection": "available",
+      "response_inventory": "available",
+      "response_0": "available"
+    }
+  },
+  {
+    "name": "population-forest-resampling-cpu",
+    "position": 0,
+    "stratum": null,
+    "file": "population-forest-resampling-cpu-0.json",
+    "statuses": {
+      "generation": "available",
+      "tree_inspection": "available",
+      "response_inventory": "available",
+      "response_0": "available"
+    }
+  },
+  {
+    "name": "prior-tree-ensemble-cpu",
+    "position": 0,
+    "stratum": null,
+    "file": "prior-tree-ensemble-cpu-0.json",
+    "statuses": {
+      "generation": "available",
+      "tree_inspection": "available",
+      "response_inventory": "available",
+      "response_0": "available"
+    }
+  },
+  {
+    "name": "probability-forest-cpu",
+    "position": 0,
+    "stratum": null,
+    "file": "probability-forest-cpu-0.json",
+    "statuses": {
+      "generation": "available",
+      "tree_inspection": "available",
+      "response_inventory": "available",
+      "response_0": "available"
+    }
+  },
+  {
+    "name": "pruned-tree-extension-cpu",
+    "position": 0,
+    "stratum": null,
+    "file": "pruned-tree-extension-cpu-0.json",
+    "statuses": {
+      "generation": "available",
+      "tree_inspection": "available",
+      "response_inventory": "available",
+      "response_0": "available"
+    }
+  },
+  {
+    "name": "quantile-tree-ensemble-cpu",
+    "position": 0,
+    "stratum": null,
+    "file": "quantile-tree-ensemble-cpu-0.json",
+    "statuses": {
+      "generation": "available",
+      "tree_inspection": "available",
+      "response_inventory": "available",
+      "response_0": "available",
+      "response_1": "available",
+      "response_2": "available"
+    }
+  },
+  {
+    "name": "receipt-backed-soft-tree-cpu",
+    "position": 0,
+    "stratum": null,
+    "file": "receipt-backed-soft-tree-cpu-0.json",
+    "statuses": {
+      "generation": "available",
+      "tree_inspection": "available",
+      "response_inventory": "available",
+      "response_0": "available"
+    }
+  },
+  {
+    "name": "sampled-categorical-tree-cpu",
+    "position": 0,
+    "stratum": null,
+    "file": "sampled-categorical-tree-cpu-0.json",
+    "statuses": {
+      "generation": "available",
+      "tree_inspection": "available",
+      "response_inventory": "available",
+      "response_0": "available"
+    }
+  },
+  {
+    "name": "sampled-forest-resampling-cpu",
+    "position": 0,
+    "stratum": null,
+    "file": "sampled-forest-resampling-cpu-0.json",
+    "statuses": {
+      "generation": "available",
+      "tree_inspection": "available",
+      "response_inventory": "available",
+      "response_0": "available"
+    }
+  },
+  {
+    "name": "sampled-mixed-tree-cpu",
+    "position": 0,
+    "stratum": null,
+    "file": "sampled-mixed-tree-cpu-0.json",
+    "statuses": {
+      "generation": "available",
+      "tree_inspection": "available",
+      "response_inventory": "available",
+      "response_0": "available"
+    }
+  },
+  {
+    "name": "sampled-population-forest-cpu",
+    "position": 0,
+    "stratum": null,
+    "file": "sampled-population-forest-cpu-0.json",
+    "statuses": {
+      "generation": "available",
+      "tree_inspection": "available",
+      "response_inventory": "available",
+      "response_0": "available"
+    }
+  },
+  {
+    "name": "sampled-tree-ensemble-cpu",
+    "position": 0,
+    "stratum": null,
+    "file": "sampled-tree-ensemble-cpu-0.json",
+    "statuses": {
+      "generation": "available",
+      "tree_inspection": "available",
+      "response_inventory": "available",
+      "response_0": "available",
+      "response_1": "available",
+      "response_2": "available"
+    }
+  },
+  {
+    "name": "sampled-tree-extension-cpu",
+    "position": 0,
+    "stratum": null,
+    "file": "sampled-tree-extension-cpu-0.json",
+    "statuses": {
+      "generation": "available",
+      "tree_inspection": "unavailable",
+      "response_inventory": "unavailable",
+      "compiled_mechanism": "available",
+      "compiled_graph": "available",
+      "compiled_curve": "available"
+    }
+  },
+  {
+    "name": "soft-oblique-tree-cpu",
+    "position": 0,
+    "stratum": null,
+    "file": "soft-oblique-tree-cpu-0.json",
+    "statuses": {
+      "generation": "available",
+      "tree_inspection": "unavailable",
+      "response_inventory": "unavailable",
+      "compiled_mechanism": "available",
+      "compiled_graph": "available",
+      "compiled_curve": "available"
+    }
+  },
+  {
+    "name": "structure-coupled-tree-ensemble-cpu",
+    "position": 0,
+    "stratum": null,
+    "file": "structure-coupled-tree-ensemble-cpu-0.json",
+    "statuses": {
+      "generation": "available",
+      "tree_inspection": "available",
+      "response_inventory": "available",
+      "response_0": "available"
+    }
+  },
+  {
+    "name": "tabforest-batch-cpu",
+    "position": 0,
+    "stratum": null,
+    "file": "tabforest-batch-cpu-0.json",
+    "statuses": {
+      "generation": "available",
+      "tree_inspection": "available",
+      "response_inventory": "available",
+      "response_0": "available"
+    }
+  },
+  {
+    "name": "tabicl-fixed-tree-cpu",
+    "position": 0,
+    "stratum": null,
+    "file": "tabicl-fixed-tree-cpu-0.json",
+    "statuses": {
+      "generation": "available",
+      "tree_inspection": "available",
+      "response_inventory": "available",
+      "response_0": "available",
+      "response_1": "available",
+      "response_2": "available"
+    }
+  },
+  {
+    "name": "tabicl-population-tree-cpu",
+    "position": 0,
+    "stratum": null,
+    "file": "tabicl-population-tree-cpu-0.json",
+    "statuses": {
+      "generation": "available",
+      "tree_inspection": "available",
+      "response_inventory": "available",
+      "response_0": "available",
+      "response_1": "available"
+    }
+  },
+  {
+    "name": "tabicl-retried-tree-cpu",
+    "position": 0,
+    "stratum": null,
+    "file": "tabicl-retried-tree-cpu-0.json",
+    "statuses": {
+      "generation": "available",
+      "tree_inspection": "available",
+      "response_inventory": "available",
+      "response_0": "available",
+      "response_1": "available"
+    }
+  },
+  {
+    "name": "tabicl-source-tree-cpu",
+    "position": 0,
+    "stratum": null,
+    "file": "tabicl-source-tree-cpu-0.json",
+    "statuses": {
+      "generation": "available",
+      "tree_inspection": "available",
+      "response_inventory": "available",
+      "response_0": "available",
+      "response_1": "available"
+    }
+  },
+  {
+    "name": "typed-tree-ensemble-cpu",
+    "position": 0,
+    "stratum": null,
+    "file": "typed-tree-ensemble-cpu-0.json",
+    "statuses": {
+      "generation": "available",
+      "tree_inspection": "available",
+      "response_inventory": "available",
+      "response_0": "available",
+      "response_1": "available",
+      "response_2": "available"
+    }
+  }
+]

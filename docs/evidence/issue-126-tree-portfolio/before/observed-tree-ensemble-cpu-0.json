@@ -1,0 +1,29 @@
+{
+  "name": "observed-tree-ensemble-cpu",
+  "position_or_task_id": 0,
+  "stratum": null,
+  "seed_override": 0,
+  "inspection_caps": {
+    "nodes": 4096,
+    "node_channels": 1024,
+    "total_channels": 8192,
+    "parameters": 1000000,
+    "working_bytes": 1073741824
+  },
+  "stages": {
+    "generation": {
+      "status": "available"
+    },
+    "tree_inspection": {
+      "status": "refused",
+      "reason": "soft tree construction does not match the retained task recipe"
+    },
+    "response_inventory": {
+      "status": "refused",
+      "reason": "soft tree construction does not match the retained task recipe"
+    }
+  },
+  "episode_id": "observed-e131adfece269d9d483db0f4f17b96bc449f8f181fa253b0b8920d886fec4d59",
+  "recipe_version": "functional-causal-v1",
+  "seconds": 2.925
+}

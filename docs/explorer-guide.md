@@ -40,6 +40,38 @@ device and resource bounds. Training presets disable unrelated manual shape
 controls; edit their request JSON instead. **Advanced mechanism settings** is for
 explicit mechanism construction, separate from previewing a training request.
 
+## Choose a source tree or a compiled snapshot
+
+The historical **soft oblique tree — compiled network snapshot** and **sampled
+tree extension — compiled network snapshot** choices preserve their original
+requests and archives. They retain a network, not the sampling receipt or unique
+source tree topology. **Build generation graph** and **Evaluate response curve**
+inspect the actual compiled network. **Inspect trees** and matched tree-component
+responses correctly report source topology unavailable; weights are not reverse
+engineered into guessed splits.
+
+Choose **receipt backed soft tree — sampled source topology** for a guaranteed
+soft-family draw through the existing tree-extension constructor. Its retained
+receipt proves source gates and leaf models. **Inspect trees** shows probability
+mass through both edges; matched component responses evaluate the exact compiled
+member. **per task tree extension — sampled hard or soft, retained receipt** keeps
+its original mixed family law. These alternatives sample new datasets; they do
+not recover a missing receipt for an old archive.
+
+**Inspection resource limits** is available for every generator selection. Caps
+are explicit caller authorization; switching generators does not raise them.
+For example, the retry source preset requires `working_bytes: 1073741824`; a large
+TabForest tree may require `nodes: 4096`. Keep the other fields at their defaults
+unless the retained source needs more. These are inspection/construction caps,
+separate from generation time and output archive limits. Narrow response ranges
+when exact split-neighbor probes exceed the grid bound; no probes are silently
+removed.
+
+Large row-owned forests show retained/shown totals and only the requested
+original owners' trees. Large individual diagrams collapse off-path subtrees by
+default; **Show full topology for large trees** expands them. Complete returned
+nodes remain in tree JSON. Neither display choice changes the component evaluator.
+
 ## Inspect how it works
 
 Open **How it works** after generating or opening a task.
