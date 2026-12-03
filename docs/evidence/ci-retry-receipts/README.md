@@ -19,3 +19,11 @@ attempt artifacts remain retained; none are overwritten.
 
 This replay qualifies receipt reconciliation, not a fresh execution of those
 8132 tests. A new pushed-head GitHub run remains the final hosted gate.
+
+## PR180 live-base conflict resolution
+
+Merged main `bc82c09a` normally into PR180 to remove the conflict blocking new CI.
+The two shard-file conflicts retain main's duration-balanced assignment, timing
+records and parallel runner, together with the latest-attempt receipt selection
+and both test groups. Twelve workflow/shard tests pass after resolution. No
+production generator code was conflict-edited; hosted fresh-head CI is pending.
