@@ -166,6 +166,9 @@ from r0.modules.generation.lib.mixture_sampling import (
     sampled_mixture_from_json as sampled_mixture_from_json,
 )
 from r0.modules.generation.lib.near_duplicates import near_duplicate_report as near_duplicate_report
+from r0.modules.generation.lib.observation_failure_evidence import (
+    load_observation_failure_source as load_observation_failure_source,
+)
 from r0.modules.generation.lib.observation_sampling import (
     SampledObservationRequest as SampledObservationRequest,
 )
