@@ -1,0 +1,42 @@
+import hashlib,json,math,subprocess
+from pathlib import Path
+from r0.modules import generation as g
+
+ROOT=Path('/tmp/issue30-joint-preflight3')
+OUT=Path('/tmp/r0-original-network-inspection')
+def sha(path):return hashlib.sha256(path.read_bytes()).hexdigest()
+def write(name,value):(OUT/name).write_text(json.dumps(value,indent=2,sort_keys=True,allow_nan=False)+'\n')
+head=subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip()
+assert head=='8a3e2dd114662bf31a560b1a2f583c5f4b79c5e7'
+status=subprocess.check_output(['git','status','--porcelain=v1'],text=True)
+assert not status
+selected=json.loads((OUT/'selected.json').read_text())
+previous=json.loads((ROOT/'results.json').read_text())
+results=[]
+for entry in selected:
+    path=Path(entry['archive']);reqpath=path.parent/'request.json'
+    row=dict(entry)
+    try:
+        assert sha(path)==entry['archive_sha256'] and sha(reqpath)==entry['request_sha256']
+        request=g.load_request(reqpath)
+        tasks=list(g.load_group(path));assert len(tasks)==1
+        task=tasks[0];indices=[0,7,len(task.inputs)-1]
+        original=task.recipe_json
+        report=g.explain_requested_task(request,task,indices)
+        stages=[n for n in report['nodes'] if n['id'].startswith('observation-stage-')]
+        last=stages[-1]
+        columns=last['column_indices']
+        expected=[[None if math.isnan(float(task.inputs[i,j])) else float(task.inputs[i,j]) for j in columns] for i in indices]
+        assert last['values']==expected
+        assert last['parameters']['targets']==[[float(task.targets[i])] for i in indices]
+        assert report['episode_id']==task.episode_id
+        assert report['signal_max_error']==report['target_max_error']==0
+        assert task.recipe_json==original and sha(path)==entry['archive_sha256']
+        write(path.parent.name+'-trace.json',report)
+        old=next(r for r in previous if r['index']==int(path.parent.name.split('-')[0]))
+        row.update(status='PASS',indices=indices,source_task_id=task.source_task_id,episode_id=task.episode_id,trace_sha256=sha(OUT/(path.parent.name+'-trace.json')),previous_status=old.get('status'),previous_error=old.get('error',old.get('reason')),nodes=len(report['nodes']))
+    except Exception as error:
+        row.update(status='FAIL',error=f'{type(error).__name__}: {error}')
+    results.append(row);write('results.json',results)
+    print(path.parent.name,row['status'],row.get('error',''),flush=True)
+write('receipt.json',dict(head=head,clean_before=True,clean_after=not subprocess.check_output(['git','status','--porcelain=v1'],text=True),requested=len(selected),passed=sum(r['status']=='PASS' for r in results),failed=sum(r['status']=='FAIL' for r in results),original_results_sha256=sha(ROOT/'results.json'),selected_sha256=sha(OUT/'selected.json'),driver_sha256=sha(OUT/'replay.py'),scope='Original saved archives only; deterministic authenticated inspection replay; no new candidate draws, rerolls, training or source fitting. Prior rejected preflight is retained unchanged.'))

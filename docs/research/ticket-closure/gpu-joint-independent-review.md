@@ -1,0 +1,9 @@
+# Limited independent read-only GPU and joint-packet review
+
+One reporting correction: PR284 documentation says there were no automatic retries, while the retained first-app log contains eight Runner failed with exception startup/import failures before explicit stop. Narrow this to no function/case retries or additional corrected submissions, and distinguish observed platform startup retry/restart behavior. Cost must remain NOT_MEASURED.
+
+No numerical or denominator blocker found in the inspected artifacts. Independently counted all22 PASS reports, all reported input/target/score devices CUDA, maximum CPU/CUDA absolute error1.609823385706477e-15, and zero same-device replay/archive array errors. Verified22 raw ZIP hashes against reports and complete returned tar SHA6cde43203644ed7950da44ba3d1a95e3b654791a2c1e031b1b8c1641d0bb9b4f. All1127 payload file hashes match the frozen03c2c74 source plus qualification driver. Script scope preserves exact-GP CPU computation followed by CUDA transport; no all-generator GPU or GPU-GP acceleration claim is made. Actual cost, hosted reset/Drive and100M qualification remain unmeasured/notrun.
+
+Joint packet manifest has202 ordered unique entries, all exactly joined to results:8 predeclared exclusions,194 proposed,192 committed,2 domain/schema rejections. Verified192 actual data commit JSON files,192 manual archive SHA values and online states acknowledging one inspection skip each with trained0. Failure sidecars are retained for the two rejected cases; their empty/uncommitted ZIP presence is not counted as commitment.92 cells have literal equation oracle PASS and100 candidly retain NOT_MEASURED composition-level numerical oracle scope.
+
+This review used existing local files only. No cloud calls, generation, fitting, numerical reruns or heavy tests were performed; no reviewed worktree was modified.
