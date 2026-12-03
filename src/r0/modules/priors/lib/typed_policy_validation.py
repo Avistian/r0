@@ -40,11 +40,21 @@ def validate_typed_policy_values(
             "sampled-population-fitted-functional-causal-v1",
         )
         and (
-            getattr(base, "population", None) not in ("batch-refit-reference", "mixed-independent")
+            getattr(base, "population", None)
+            not in ("batch-refit-reference", "mixed-independent", "support-only")
             or getattr(base, "lifecycle", None) != "explicit-population-freeze-r0-v1"
         )
     ):
         raise ValueError("support population policies require a separate split-aware reference")
+    if (
+        getattr(base, "population", None) == "support-only"
+        and options["kind"] == "hard"
+        and (
+            options["bounds_lifecycle"] != "source-reference-population"
+            or options["reference_rows"] != graph.task.rows
+        )
+    ):
+        raise ValueError("support policies require the complete source-reference episode")
     if isinstance(graph, ConvertedCausalRecipe):
         targets = {graph.target.node}
     elif isinstance(graph, (NativeCausalRecipe, NativeVectorRecipe)):

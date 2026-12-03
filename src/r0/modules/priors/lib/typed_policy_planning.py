@@ -59,11 +59,22 @@ def _plan(request: dict[str, Any], limits: CausalLimits) -> dict[str, int]:
             "sampled-population-fitted-functional-causal-v1",
         )
         and (
-            graph.get("population") not in ("batch-refit-reference", "mixed-independent")
+            graph.get("population")
+            not in ("batch-refit-reference", "mixed-independent", "support-only")
             or graph.get("lifecycle") != "explicit-population-freeze-r0-v1"
         )
     ):
         raise ValueError("support population policies require a separate split-aware reference")
+    support = graph.get("population") == "support-only"
+    if (
+        support
+        and request["kind"] == "hard"
+        and (
+            request["bounds_lifecycle"] != "source-reference-population"
+            or request["reference_rows"] != graph["task"]["rows"]
+        )
+    ):
+        raise ValueError("support policies require the complete source-reference episode")
     graph_limits = CausalLimits(**graph["limits"])
     effective = CausalLimits(
         **{
@@ -103,6 +114,10 @@ def _plan(request: dict[str, Any], limits: CausalLimits) -> dict[str, int]:
     )
     numbers += len(eligible) + 1 + sum(len(a["channels"]) or 1 for a in locations)
     draws = 64 * (len(nodes) + widths + len(locations)) + len(laws) + 2 + 256 * bounded_noise
+    if support and request["kind"] == "hard":
+        # Two independently keyed partitions plus the retained split permutation.
+        numbers = 2 * numbers + rows
+        draws = 2 * draws + 1
     _, storage = function_record_cost(_frozen(request), limits)
     graph_numbers, graph_storage = function_record_cost(_frozen(graph), effective)
     forest: list[dict[str, Any]] = []

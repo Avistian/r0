@@ -8,6 +8,7 @@ from numpy.typing import NDArray
 from r0.modules.priors.lib.causal_limits import CausalLimits
 from r0.modules.priors.lib.exogenous import sample_exogenous
 from r0.modules.priors.lib.functional_causal_node import FunctionalCausalNode
+from r0.modules.priors.lib.raw_draw_capture import RawDrawLedger
 from r0.modules.priors.lib.source_root_base import functional_root_values
 
 _DEFAULT_LIMITS = CausalLimits()
@@ -22,6 +23,8 @@ def population_exogenous(
     *,
     root: bool,
     limits: CausalLimits = _DEFAULT_LIMITS,
+    capture: RawDrawLedger | None = None,
+    owner: tuple[str, ...] = (),
 ) -> NDArray[np.float64]:
     """Each split owns a keyed stream; query size cannot move support draw offsets."""
     width = node.root.width if root and node.root else node.function.output_width
@@ -35,10 +38,23 @@ def population_exogenous(
             assert node.root is not None
             values = np.asarray(
                 functional_root_values(
-                    node.root, len(indices), stream("root-base", index), limits=limits
+                    node.root,
+                    len(indices),
+                    stream("root-base", index),
+                    limits=limits,
+                    capture=capture,
+                    owner=(*owner, label),
                 )
             )
         else:
-            values = sample_exogenous(node.exogenous, len(indices), width, stream, index)
+            values = sample_exogenous(
+                node.exogenous,
+                len(indices),
+                width,
+                stream,
+                index,
+                capture=capture,
+                owner=(*owner, label),
+            )
         result[list(indices)] = values
     return result
