@@ -17,19 +17,22 @@ from r0.modules.priors.lib.i2_geometry_output import i2_geometry_from_dict
 
 
 def i2_evidence_request(request: RunRequest) -> bool:
-    return (
-        request.construction is not None
-        and json.loads(request.construction.controls_json).get("topology") == "tabicl-i2-geometry"
-    )
+    from r0.modules.generation.lib.nested_failure_request import reserves_i2_evidence
+
+    return reserves_i2_evidence(request)
 
 
 def _bound(record: dict[str, Any], request: RunRequest, task_id: int) -> None:
     from r0.modules.generation.lib.i2_geometry_construction import i2_record_matches
+    from r0.modules.generation.lib.nested_failure_request import failure_source
 
+    effective, selection = failure_source(request, task_id)
     if (
-        not i2_evidence_request(request)
+        not i2_evidence_request(effective)
         or not request.start <= task_id < request.start + request.count
-        or not i2_record_matches(record, request, task_id)
+        or json.dumps(record.get("outer_selection"), sort_keys=True, allow_nan=False)
+        != json.dumps(selection, sort_keys=True, allow_nan=False)
+        or not i2_record_matches(record, effective, task_id)
     ):
         raise ValueError("failed I2 envelope differs from requested source identity")
 
@@ -43,15 +46,36 @@ def write_failure_evidence(
     reserve is an encoded-storage limit, not a strict process RSS guarantee.
     """
     if not isinstance(error, I2ProposalExhaustedError):
-        return None
+        from r0.modules.generation.lib.observation_failure_evidence import (
+            has_source,
+            write_observation_failure_source,
+        )
+
+        return (
+            write_observation_failure_source(
+                error, failure_log, request, task_id=task_id, max_bytes=max_bytes
+            )
+            if has_source(error)
+            else None
+        )
     if type(max_bytes) is not int or max_bytes <= 0:
         raise GroupLimitError("no reserved storage remains for exhausted I2 evidence")
     if error.task_id != task_id or error.seed != request.seed:
         raise ValueError("failed I2 exception carries another task identity")
     error.recipe.validate_custody()
     source = {"recipe": asdict(error.recipe), "seed": error.seed, "task_id": task_id}
+    from r0.modules.generation.lib.nested_failure_request import failure_source
+
+    _, selection = failure_source(request, task_id)
+    if selection is not None:
+        source["outer_selection"] = selection
     _bound(source, request, task_id)
-    payload = {"version": "i2-exhausted-candidate-evidence-v1", **source}
+    version = (
+        "categorical-i2-exhausted-candidate-evidence-v1"
+        if selection is not None
+        else "i2-exhausted-candidate-evidence-v1"
+    )
+    payload = {"version": version, **source}
     path = failure_log.with_name(f"{failure_log.stem}-task-{task_id}-i2.json")
     if path.exists() or path.is_symlink():
         raise ValueError("refusing to overwrite exhausted I2 evidence")
@@ -102,7 +126,17 @@ def verify_failure_evidence(
     custody is checked; this does not authenticate an externally fabricated run.
     """
     from r0.modules.generation.lib.failures import failure_bucket
+    from r0.modules.generation.lib.observation_failure_evidence import (
+        VERSION,
+        load_observation_failure_source,
+    )
 
+    reference = event.get("evidence")
+    if "source_evidence_version" in event or (
+        type(reference) is dict and cast(dict[str, Any], reference).get("version") == VERSION
+    ):
+        load_observation_failure_source(event, failure_log, request)
+        return None
     reference = event.get("evidence")
     if reference is None:
         if event.get("failure_version") == "generation-failure-v4":
@@ -143,10 +177,15 @@ def verify_failure_evidence(
     if type(payload) is not dict:
         raise ValueError("failed-candidate evidence must be an object")
     payload = cast(dict[str, Any], payload)
-    if (
-        set(payload) != {"version", "recipe", "seed", "task_id"}
-        or payload["version"] != "i2-exhausted-candidate-evidence-v1"
-    ):
+    from r0.modules.generation.lib.nested_failure_request import failure_source
+
+    _, selection = failure_source(request, task_id)
+    fields = {"version", "recipe", "seed", "task_id"}
+    version = "i2-exhausted-candidate-evidence-v1"
+    if selection is not None:
+        fields.add("outer_selection")
+        version = "categorical-i2-exhausted-candidate-evidence-v1"
+    if set(payload) != fields or payload["version"] != version:
         raise ValueError("failed-candidate evidence schema differs")
     _bound(payload, request, task_id)
     recipe = i2_geometry_from_dict(
@@ -165,6 +204,19 @@ def verify_failure_summary(summary_path: Path, request: RunRequest) -> None:
         for task_id, message in summary["failed"].items()
         if type(message) is str and message.startswith("I2ProposalExhaustedError:")
     }
+    observation_required: Any = summary.get("observation_source_evidence", {})
+    if type(observation_required) is not dict:
+        raise ValueError("invalid observation source evidence summary")
+    observation_required = cast(dict[str, str], observation_required)
+    if any(
+        type(i) is not str
+        or i not in summary["failed"]
+        or type(token) is not str
+        or len(token) != 64
+        for i, token in observation_required.items()
+    ):
+        raise ValueError("invalid observation source evidence summary")
+    required.update(int(i) for i in observation_required)
     if not required:
         return
     attempt = summary_path.stem.removeprefix("attempt-")
@@ -176,7 +228,15 @@ def verify_failure_summary(summary_path: Path, request: RunRequest) -> None:
         for line in handle:
             event = json.loads(line)
             if event.get("task_id") in required:
-                if verify_failure_evidence(event, log, request) is None:
+                if str(event["task_id"]) in observation_required:
+                    from r0.modules.generation.lib.observation_failure_evidence import (
+                        load_observation_failure_source,
+                    )
+
+                    if event.get("source_sha256") != observation_required[str(event["task_id"])]:
+                        raise ValueError("observation failure source differs from attempt receipt")
+                    load_observation_failure_source(event, log, request)
+                elif verify_failure_evidence(event, log, request) is None:
                     raise ValueError("exhausted I2 summary has no retained evidence")
                 observed.add(event["task_id"])
     if observed != required:

@@ -1,4 +1,4 @@
-.PHONY: setup format format-check lint typecheck boundaries modules tokens test check check-static preflight tracked-files hooks artifact-sizes \
+.PHONY: setup format format-check lint typecheck boundaries modules tokens test test-serial check check-static preflight tracked-files hooks artifact-sizes \
         smoke eval-smoke ratchet data train eval mutation
 
 setup:        ; UV_PROJECT_ENVIRONMENT=.venv uv sync && $(MAKE) hooks
@@ -12,7 +12,10 @@ typecheck:    ; $(VERIFY) pyright
 boundaries:   ; $(VERIFY) lint-imports
 modules:      ; $(VERIFY) python scripts/check_module_tests.py
 tokens:       ; $(VERIFY) python scripts/check_file_tokens.py
-test:         ; $(VERIFY) pytest
+# Duration-balanced local shards in parallel; TEST_JOBS overrides the process count.
+TEST_OUT ?= $(or $(TMPDIR),/tmp)/r0-test-shards$(subst /,-,$(CURDIR))
+test:         ; $(VERIFY) python scripts/test_shards.py --parallel --out $(TEST_OUT) $(if $(TEST_JOBS),--count $(TEST_JOBS))
+test-serial:  ; $(VERIFY) pytest
 preflight:    ; $(VERIFY) python scripts/check_checkout.py && $(VERIFY) python scripts/check_hooks.py
 tracked-files: ; $(VERIFY) python scripts/check_tracked_files.py
 artifact-sizes: ; $(VERIFY) python scripts/check_artifact_sizes.py
