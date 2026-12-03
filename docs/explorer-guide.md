@@ -185,3 +185,32 @@ For integration beyond the explorer, use the
 [Random preview details](explorer-random-training.md) explain replaying a downloaded
 one-task training request through `OnlineDatasetStream`. Increasing its count
 extends that source request; it does not reconstruct a complete coverage mixture.
+
+## Inspect source rejection decisions
+
+Open **Source rejection and returned-candidate diagnostics** under **How it
+works**, then **Inspect retained decisions**. A task created through the training
+sampler supplies its effective request automatically. For a reopened archive,
+paste or load the original **Training request JSON** under **Original effective
+request**. This request is validated against all retained attempts and the whole
+returned task before diagnostics are disclosed; a different request is refused.
+
+The table lists real decision reasons, retained columns and whether a frozen
+filter record exists. **Privileged retained filter statistics and decision
+policy** exposes recorded baseline/forest error, reliability p-value and OOB row
+count. Legacy policy versions use all rows and may depend on query labels;
+context-version policies use only context rows. Source acceptance does not prove
+training usefulness. An exhausted final candidate is labeled **not accepted**.
+
+The four charts compare the replayed first attempted candidate with the returned
+candidate, using context rows only. These are whole-candidate retries, not row
+filtering; the mechanisms, row draws and axis ranges may differ. If an original
+feature was removed, its returned chart is explicitly unavailable rather than
+filled with another feature. Other rejected arrays are not shown. Download the
+report to retain request identity, candidate identities, decisions and scope.
+
+The panel currently handles source-quality retry receipts. Plain tasks, TabICL
+retry-specific records and aborted-run sidecars are explicitly unsupported here.
+Inspection uses the supplied request's resource caps and runs synchronously,
+outside the generation timeout. Uploading a request changes only the diagnostic
+draft, never the active dataset or a training stream.

@@ -1,0 +1,65 @@
+.F.                                                                      [100%]
+=================================== FAILURES ===================================
+______ test_retained_filter_scope_request_and_full_task_validation[True] _______
+
+tmp_path = PosixPath('/tmp/pytest-of-avist/pytest-538/test_retained_filter_scope_req1')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xfc86eaa82450>
+context = True
+
+    @pytest.mark.parametrize("context", [False, True])
+    def test_retained_filter_scope_request_and_full_task_validation(tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch, context: bool) -> None:
+        session = ExplorerSession(tmp_path)
+        req = quality_request(context=context)
+>       created = session.request("generate_training", {"request_json": json.dumps(asdict(req)),
+            "seed": 3, "task_id": 0})
+
+tests/explorer/test_rejection_view.py:29: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/r0/modules/explorer/lib/session.py:123: in request
+    training = training_action(self, action, data)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/r0/modules/explorer/lib/training_sampler.py:78: in training_action
+    session.task, session.archive, session.run = run_saved_document(session.output_dir, document)
+                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+output_dir = PosixPath('/tmp/pytest-of-avist/pytest-538/test_retained_filter_scope_req1')
+request = {'recipe': {'rows': 64, 'features': 2, 'signal_features': 2, 'active_features': 2, ...}, 'seed': 3, 'count': 1, 'max_seconds': 60, ...}
+
+    def run_saved_document(
+        output_dir: Path, request: dict[str, Any]
+    ) -> tuple[TrainingTask, str, dict[str, Any]]:
+        config: dict[str, Any] = {"start": 0, "group_size": 64, "device": "cpu", **request}
+        for optional in ("sampling", "causal_limits", "construction"):
+            if config.get(optional) is None:
+                config.pop(optional, None)
+        out = output_dir / record_fingerprint(config)
+        attempts = output_dir / ".attempts" / out.name
+        attempts.mkdir(parents=True, exist_ok=True)
+        attempt = uuid.uuid4().hex
+        record = {"attempt": attempt, "request": config, "output": str(out)}
+        retain_record(attempts / f"{attempt}-started.json", {**record, "status": "STARTED"})
+        try:
+            run = run_guarded_document(config, out)
+        except (OSError, RuntimeError, ValueError, KeyboardInterrupt) as error:
+            retain_record(
+                attempts / f"{attempt}-failed.json",
+                {**record, "status": "FAILED", "error": repr(error)},
+            )
+            raise
+        failed = run.timed_out or bool(run.returncode) or run.summary is None
+        retain_record(
+            attempts / f"{attempt}-result.json",
+            {**record, "status": "FAILED" if failed else "COMPLETE", "result": asdict(run)},
+        )
+        if failed:
+>           raise ValueError(
+                f"Generation failed; attempt records retained in {attempts}. "
+                f"Timed out: {run.timed_out}. {run.stderr[-2000:]} {run.summary}"
+            )
+E           ValueError: Generation failed; attempt records retained in /tmp/pytest-of-avist/pytest-538/test_retained_filter_scope_req1/.attempts/aef1bffde5b72ddccaefc982614ee1d2e3b54a3044a5ccc6bc3ae02af5b8a4fc. Timed out: False.  {'attempted': 1, 'completed': 0, 'cuda': None, 'device': 'cpu', 'failed': 1, 'generated': 1, 'generated_per_second': 7.541932522031904, 'generation_seconds': 0.1325920110102743, 'gpu_peak_allocated_bytes': None, 'hardware': 'aarch64', 'numpy': '2.5.5', 'peak_rss_bytes': 426684416, 'pending': 0, 'python': '3.12.3', 'status': 'FAILED_TASKS', 'torch': '2.15.0+cpu'}
+
+src/r0/modules/explorer/lib/saved.py:103: ValueError
+=========================== short test summary info ============================
+FAILED tests/explorer/test_rejection_view.py::test_retained_filter_scope_request_and_full_task_validation[True]

@@ -12,6 +12,7 @@ def workbench_action(
     session: "ExplorerSession", action: str, data: dict[str, Any]
 ) -> dict[str, Any] | None:
     if action not in (
+        "rejection_view",
         "observation_compare",
         "tree_response",
         "tree_workbench",
@@ -25,6 +26,10 @@ def workbench_action(
         raise ValueError("generate or open a dataset before inspecting it")
     if data.get("expected_episode_id", session.task.episode_id) != session.task.episode_id:
         raise ValueError("active dataset changed; refresh the displayed dataset")
+    if action == "rejection_view":
+        from r0.modules.explorer.lib.rejection_view import inspect_rejection_view
+
+        return {action: inspect_rejection_view(session.task, data)}
     if action in ("dual_target_view", "dual_target_export"):
         from r0.modules.explorer.lib.dual_target_actions import dual_target_action
 

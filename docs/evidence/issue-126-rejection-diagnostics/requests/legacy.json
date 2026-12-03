@@ -1,0 +1,30 @@
+{
+  "recipe": {
+    "rows": 64,
+    "features": 2,
+    "signal_features": 2,
+    "active_features": 2,
+    "context_rows": 32,
+    "split": 0,
+    "noise_ratio": 0.0,
+    "task_type": "regression",
+    "classes": 0,
+    "separation": 1.0,
+    "class_offsets": [],
+    "version": "linear-v1"
+  },
+  "seed": 3,
+  "count": 1,
+  "max_seconds": 30,
+  "max_bytes": 8388608,
+  "start": 0,
+  "group_size": 64,
+  "device": "cpu",
+  "sampling": null,
+  "causal_limits": null,
+  "construction": {
+    "controls_json": "{\"policy\":{\"constant_tolerance\":0.0,\"max_attempts\":2,\"minimum_active_features\":1,\"minimum_context_class_fraction\":0.0,\"minimum_regression_std\":0.0,\"profile\":\"op\",\"require_class_match\":true,\"signal_check\":true,\"stage\":1,\"version\":\"source-quality-policy-r0-v1\"},\"source\":{\"causal_limits\":null,\"construction\":null,\"count\":1,\"device\":\"cpu\",\"group_size\":64,\"max_bytes\":8388608,\"max_seconds\":30,\"observation\":null,\"recipe\":{\"active_features\":2,\"class_offsets\":[],\"classes\":0,\"context_rows\":32,\"features\":2,\"noise_ratio\":0.0,\"rows\":64,\"separation\":1.0,\"signal_features\":2,\"split\":0,\"task_type\":\"regression\",\"version\":\"linear-v1\"},\"sampling\":null,\"seed\":3,\"start\":0},\"task\":{\"active_features\":2,\"class_offsets\":[],\"classes\":0,\"context_rows\":32,\"features\":2,\"noise_ratio\":0.0,\"rows\":64,\"separation\":1.0,\"signal_features\":2,\"split\":0,\"task_type\":\"regression\",\"version\":\"linear-v1\"},\"topology\":\"source-quality-retry\",\"version\":\"source-quality-retry-r0-v1\"}",
+    "seed": 42
+  },
+  "observation": null
+}
