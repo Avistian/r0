@@ -1,0 +1,182 @@
+[
+  {
+    "id": "M1.tree.09",
+    "option": "Direct recursive split intervals",
+    "source": "M1 A.2.2/Algorithms2-5",
+    "status": "VERIFIED",
+    "acceptance_scope": "finite executable component and declared lifecycle; not complete paper-prior equivalence",
+    "evidence": [
+      "PR143/145/148 independent cards",
+      "PR183 direct48task structural report",
+      "standalone direct inspection follow-up"
+    ],
+    "qualification": "Both prose and pseudocode variants exist; interval ownership, zero-based depth, tie choices and unspecified hyperpriors remain named reconstructions.",
+    "historical_final_acceptance": "PENDING",
+    "final_ticket_disposition": "delivered with explicit source/lifetime qualification; final integration check required"
+  },
+  {
+    "id": "M1.tree.10",
+    "option": "Minimum tree depth",
+    "source": "M1 A.2.2/Algorithms2-5",
+    "status": "VERIFIED",
+    "acceptance_scope": "finite executable component and declared lifecycle; not complete paper-prior equivalence",
+    "evidence": [
+      "PR143/145/148 independent cards",
+      "PR183 direct48task structural report",
+      "standalone direct inspection follow-up"
+    ],
+    "qualification": "Both prose and pseudocode variants exist; interval ownership, zero-based depth, tie choices and unspecified hyperpriors remain named reconstructions.",
+    "historical_final_acceptance": "PENDING",
+    "final_ticket_disposition": "delivered with explicit source/lifetime qualification; final integration check required"
+  },
+  {
+    "id": "M1.tree.11",
+    "option": "Maximum tree depth",
+    "source": "M1 A.2.2/Algorithms2-5",
+    "status": "VERIFIED",
+    "acceptance_scope": "finite executable component and declared lifecycle; not complete paper-prior equivalence",
+    "evidence": [
+      "PR143/145/148 independent cards",
+      "PR183 direct48task structural report",
+      "standalone direct inspection follow-up"
+    ],
+    "qualification": "Both prose and pseudocode variants exist; interval ownership, zero-based depth, tie choices and unspecified hyperpriors remain named reconstructions.",
+    "historical_final_acceptance": "PENDING",
+    "final_ticket_disposition": "delivered with explicit source/lifetime qualification; final integration check required"
+  },
+  {
+    "id": "M1.tree.12",
+    "option": "Random early-terminal probability",
+    "source": "M1 A.2.2/Algorithms2-5",
+    "status": "VERIFIED",
+    "acceptance_scope": "finite executable component and declared lifecycle; not complete paper-prior equivalence",
+    "evidence": [
+      "PR143/145/148 independent cards",
+      "PR183 direct48task structural report",
+      "standalone direct inspection follow-up"
+    ],
+    "qualification": "Both prose and pseudocode variants exist; interval ownership, zero-based depth, tie choices and unspecified hyperpriors remain named reconstructions.",
+    "historical_final_acceptance": "PENDING",
+    "final_ticket_disposition": "delivered with explicit source/lifetime qualification; final integration check required"
+  },
+  {
+    "id": "M1.tree.13",
+    "option": "Cyclic class leaves with random start",
+    "source": "M1 A.2.2/Algorithms2-5",
+    "status": "VERIFIED",
+    "acceptance_scope": "finite executable component and declared lifecycle; not complete paper-prior equivalence",
+    "evidence": [
+      "PR143/145/148 independent cards",
+      "PR183 direct48task structural report",
+      "standalone direct inspection follow-up"
+    ],
+    "qualification": "Both prose and pseudocode variants exist; interval ownership, zero-based depth, tie choices and unspecified hyperpriors remain named reconstructions.",
+    "historical_final_acceptance": "PENDING",
+    "final_ticket_disposition": "delivered with explicit source/lifetime qualification; final integration check required"
+  },
+  {
+    "id": "M1.tree.14",
+    "option": "Cyclic class leaves starting zero",
+    "source": "M1 A.2.2/Algorithms2-5",
+    "status": "VERIFIED",
+    "acceptance_scope": "finite executable component and declared lifecycle; not complete paper-prior equivalence",
+    "evidence": [
+      "PR143/145/148 independent cards",
+      "PR183 direct48task structural report",
+      "standalone direct inspection follow-up"
+    ],
+    "qualification": "Both prose and pseudocode variants exist; interval ownership, zero-based depth, tie choices and unspecified hyperpriors remain named reconstructions.",
+    "historical_final_acceptance": "PENDING",
+    "final_ticket_disposition": "delivered with explicit source/lifetime qualification; final integration check required"
+  },
+  {
+    "id": "M1.tree.15",
+    "option": "Gaussian regression leaves",
+    "source": "M1 A.2.2/Algorithms2-5",
+    "status": "VERIFIED",
+    "acceptance_scope": "finite executable component and declared lifecycle; not complete paper-prior equivalence",
+    "evidence": [
+      "PR143/145/148 independent cards",
+      "PR183 direct48task structural report",
+      "standalone direct inspection follow-up"
+    ],
+    "qualification": "Both prose and pseudocode variants exist; interval ownership, zero-based depth, tie choices and unspecified hyperpriors remain named reconstructions.",
+    "historical_final_acceptance": "PENDING",
+    "final_ticket_disposition": "delivered with explicit source/lifetime qualification; final integration check required"
+  },
+  {
+    "id": "M1.tree.16",
+    "option": "Forest majority vote",
+    "source": "M1 A.2.2/Algorithms2-5",
+    "status": "VERIFIED",
+    "acceptance_scope": "finite executable component and declared lifecycle; not complete paper-prior equivalence",
+    "evidence": [
+      "PR143/145/148 independent cards",
+      "PR183 direct48task structural report",
+      "standalone direct inspection follow-up"
+    ],
+    "qualification": "Both prose and pseudocode variants exist; interval ownership, zero-based depth, tie choices and unspecified hyperpriors remain named reconstructions.",
+    "historical_final_acceptance": "PENDING",
+    "final_ticket_disposition": "delivered with explicit source/lifetime qualification; final integration check required"
+  },
+  {
+    "id": "M1.tree.17",
+    "option": "Forest regression mean",
+    "source": "M1 A.2.2/Algorithms2-5",
+    "status": "VERIFIED",
+    "acceptance_scope": "finite executable component and declared lifecycle; not complete paper-prior equivalence",
+    "evidence": [
+      "PR143/145/148 independent cards",
+      "PR183 direct48task structural report",
+      "standalone direct inspection follow-up"
+    ],
+    "qualification": "Both prose and pseudocode variants exist; interval ownership, zero-based depth, tie choices and unspecified hyperpriors remain named reconstructions.",
+    "historical_final_acceptance": "PENDING",
+    "final_ticket_disposition": "delivered with explicit source/lifetime qualification; final integration check required"
+  },
+  {
+    "id": "M1.tree.18",
+    "option": "Frozen forest for all rows",
+    "source": "M1 A.2.2/Algorithms2-5",
+    "status": "VERIFIED",
+    "acceptance_scope": "finite executable component and declared lifecycle; not complete paper-prior equivalence",
+    "evidence": [
+      "PR143/145/148 independent cards",
+      "PR183 direct48task structural report",
+      "standalone direct inspection follow-up"
+    ],
+    "qualification": "Both prose and pseudocode variants exist; interval ownership, zero-based depth, tie choices and unspecified hyperpriors remain named reconstructions.",
+    "historical_final_acceptance": "PENDING",
+    "final_ticket_disposition": "delivered with explicit source/lifetime qualification; final integration check required"
+  },
+  {
+    "id": "M1.tree.19",
+    "option": "Fresh forest per row",
+    "source": "M1 A.2.2/Algorithms2-5",
+    "status": "VERIFIED",
+    "acceptance_scope": "finite executable component and declared lifecycle; not complete paper-prior equivalence",
+    "evidence": [
+      "PR143/145/148 independent cards",
+      "PR183 direct48task structural report",
+      "standalone direct inspection follow-up"
+    ],
+    "qualification": "Both prose and pseudocode variants exist; interval ownership, zero-based depth, tie choices and unspecified hyperpriors remain named reconstructions.",
+    "historical_final_acceptance": "PENDING",
+    "final_ticket_disposition": "delivered with explicit source/lifetime qualification; final integration check required"
+  },
+  {
+    "id": "M1.boundary.03",
+    "option": "Standalone direct forest portfolio",
+    "source": "M1 3.2/A.2",
+    "status": "VERIFIED",
+    "acceptance_scope": "finite executable component and declared lifecycle; not complete paper-prior equivalence",
+    "evidence": [
+      "PR143/145/148 independent cards",
+      "PR183 direct48task structural report",
+      "standalone direct inspection follow-up"
+    ],
+    "qualification": "Standalone DirectForestRecipe supports both row lifecycles; full campaign combination/diversity acceptance remains separate.",
+    "historical_final_acceptance": "PENDING",
+    "final_ticket_disposition": "delivered with explicit source/lifetime qualification; final integration check required"
+  }
+]

@@ -1,0 +1,13 @@
+{
+  "source": "03c2c74a84506778842373dc7fbc873216fb5d4e",
+  "local_packet": "/tmp/issue29-final-fitted-cards",
+  "files": {
+    "probability-vs-vote.zip": "99041e36590510d5e237eef305d8e77982f6b01a45c0fd8df2f50369cf26f48b",
+    "probability-vs-vote.json": "6b7db6c9ecbc8af535df3f29a5b8ac3ce48cdeb6d758d78aa3eb15c23cf3d187",
+    "boosting-softmax.json": "576d91583e8fbb95b48b4d85376d59682d4dfca93f8ef4dc86d326957219087b",
+    "boosting-softmax.zip": "2b72457f45f06b82e74beaac3ae8de223940eeb17e7595c3163ce1b595c5616a",
+    "summary.json": "2b37da17931d4a4bc9bfe87f22855cec6e9f0954e58af80f6d0164ba3cd0f19d",
+    "boosting-sigmoid.json": "4929c67b889ec29ed4d2edeb2722c0d76b50bf100c5a4798568e2368a020f611",
+    "boosting-sigmoid.zip": "ea7f5069469d622de2c0c9052972dc48892b13e91d213369ceefa904703f8085"
+  }
+}

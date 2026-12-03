@@ -1,0 +1,86 @@
+[
+  {
+    "id": "I2.function.02",
+    "option": "Oblivious-tree ensemble",
+    "source": "I2 E; I2S _function.py",
+    "status": "VERIFIED",
+    "acceptance_scope": "finite executable component and declared lifecycle; not complete paper-prior equivalence",
+    "evidence": [
+      "PR278 18source-plan cells",
+      "issue-28-i2-function-audit"
+    ],
+    "qualification": "Variance-weighted level features, calibration-row thresholds, Gaussian vector leaves and mean reduction are retained. Complete source task sampler acceptance is separate.",
+    "historical_final_acceptance": "PENDING",
+    "final_ticket_disposition": "delivered with explicit source/lifetime qualification; final integration check required"
+  },
+  {
+    "id": "I2.function.18",
+    "option": "Variance-weighted split dimensions",
+    "source": "I2 E; I2S _function.py",
+    "status": "VERIFIED",
+    "acceptance_scope": "finite executable component and declared lifecycle; not complete paper-prior equivalence",
+    "evidence": [
+      "PR278 18source-plan cells",
+      "issue-28-i2-function-audit"
+    ],
+    "qualification": "Variance-weighted level features, calibration-row thresholds, Gaussian vector leaves and mean reduction are retained. Complete source task sampler acceptance is separate.",
+    "historical_final_acceptance": "PENDING",
+    "final_ticket_disposition": "delivered with explicit source/lifetime qualification; final integration check required"
+  },
+  {
+    "id": "I2.function.19",
+    "option": "Calibration-row tree thresholds",
+    "source": "I2 E; I2S _function.py",
+    "status": "VERIFIED",
+    "acceptance_scope": "finite executable component and declared lifecycle; not complete paper-prior equivalence",
+    "evidence": [
+      "PR278 18source-plan cells",
+      "issue-28-i2-function-audit"
+    ],
+    "qualification": "Variance-weighted level features, calibration-row thresholds, Gaussian vector leaves and mean reduction are retained. Complete source task sampler acceptance is separate.",
+    "historical_final_acceptance": "PENDING",
+    "final_ticket_disposition": "delivered with explicit source/lifetime qualification; final integration check required"
+  },
+  {
+    "id": "I2.function.20",
+    "option": "Gaussian leaf vectors",
+    "source": "I2 E; I2S _function.py",
+    "status": "VERIFIED",
+    "acceptance_scope": "finite executable component and declared lifecycle; not complete paper-prior equivalence",
+    "evidence": [
+      "PR278 18source-plan cells",
+      "issue-28-i2-function-audit"
+    ],
+    "qualification": "Variance-weighted level features, calibration-row thresholds, Gaussian vector leaves and mean reduction are retained. Complete source task sampler acceptance is separate.",
+    "historical_final_acceptance": "PENDING",
+    "final_ticket_disposition": "delivered with explicit source/lifetime qualification; final integration check required"
+  },
+  {
+    "id": "I2.function.21",
+    "option": "Tree ensemble mean",
+    "source": "I2 E; I2S _function.py",
+    "status": "VERIFIED",
+    "acceptance_scope": "finite executable component and declared lifecycle; not complete paper-prior equivalence",
+    "evidence": [
+      "PR278 18source-plan cells",
+      "issue-28-i2-function-audit"
+    ],
+    "qualification": "Variance-weighted level features, calibration-row thresholds, Gaussian vector leaves and mean reduction are retained. Complete source task sampler acceptance is separate.",
+    "historical_final_acceptance": "PENDING",
+    "final_ticket_disposition": "delivered with explicit source/lifetime qualification; final integration check required"
+  },
+  {
+    "id": "SPEC.T01.02",
+    "option": "symmetric/oblivious tree components",
+    "source": "Accepted audit T01",
+    "status": "VERIFIED",
+    "acceptance_scope": "finite executable component and declared lifecycle; not complete paper-prior equivalence",
+    "evidence": [
+      "PR278 18source-plan cells",
+      "issue-28-i2-function-audit"
+    ],
+    "qualification": "Grouped anchor: oblivious component exists; standalone source-specific portfolio acceptance remains separate.",
+    "historical_final_acceptance": "PENDING",
+    "final_ticket_disposition": "delivered with explicit source/lifetime qualification; final integration check required"
+  }
+]

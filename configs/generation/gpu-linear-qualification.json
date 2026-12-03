@@ -1,0 +1,18 @@
+{
+  "recipe": {
+    "version": "linear-v1",
+    "rows": 2048,
+    "context_rows": 1024,
+    "features": 32,
+    "signal_features": 16,
+    "active_features": 8,
+    "noise_ratio": 0.1
+  },
+  "seed": 31,
+  "start": 0,
+  "count": 64,
+  "group_size": 4,
+  "max_seconds": 300,
+  "max_bytes": 268435456,
+  "device": "cuda"
+}

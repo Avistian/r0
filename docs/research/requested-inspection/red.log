@@ -1,0 +1,17 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_____ test_fresh_network_ordered_trace_keeps_original_identity_and_values ______
+
+    def test_fresh_network_ordered_trace_keeps_original_identity_and_values() -> None:
+        run = request()
+        with g.OnlineDatasetStream(run) as stream:
+            item = next(stream)
+            task = item.task
+            original = task.recipe_json
+>           trace = g.explain_requested_task(run, task, [7, 0, 7])
+                    ^^^^^^^^^^^^^^^^^^^^^^^^
+E           AttributeError: module 'r0.modules.generation' has no attribute 'explain_requested_task'
+
+tests/generation/test_requested_inspection.py:32: AttributeError
+=========================== short test summary info ============================
+FAILED tests/generation/test_requested_inspection.py::test_fresh_network_ordered_trace_keeps_original_identity_and_values

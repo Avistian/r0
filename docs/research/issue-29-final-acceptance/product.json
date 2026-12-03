@@ -1,0 +1,16 @@
+[
+  {
+    "id": "K1.structure.11",
+    "option": "Product with tree child",
+    "source": "K1 A",
+    "status": "VERIFIED",
+    "acceptance_scope": "finite executable component and declared lifecycle; not complete paper-prior equivalence",
+    "evidence": [
+      "scripts/verify_tree_product_component.py: literal tree-times-linear saved/online witness",
+      "Actual FrozenKumoProductFunction tree-child saved/online witness: kumo-tree-product-report.json"
+    ],
+    "qualification": "Both cheap and actual Kumo frozen product records retain a tree child. Literal boundary probes, complete saved row equations, online equality and zero-attempt resume verified for each. Full source child selection and numerical-law priors remain source-qualified.",
+    "historical_final_acceptance": "PENDING",
+    "final_ticket_disposition": "delivered with explicit source/lifetime qualification; final integration check required"
+  }
+]

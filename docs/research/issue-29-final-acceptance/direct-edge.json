@@ -1,0 +1,86 @@
+[
+  {
+    "id": "P2.edge.06",
+    "option": "Direct sampled decision trees",
+    "source": "P2 Methods Computational edge mappings",
+    "status": "VERIFIED",
+    "acceptance_scope": "finite executable component and declared lifecycle; not complete paper-prior equivalence",
+    "evidence": [
+      "PR183 independent scalar traversal48tasks",
+      "PR278 extension384cells"
+    ],
+    "qualification": "Reusable direct tree mappings exist. The inventory does not disclose enough law detail to identify one exact upstream tree prior from these alternatives.",
+    "historical_final_acceptance": "PENDING",
+    "final_ticket_disposition": "delivered with explicit source/lifetime qualification; final integration check required"
+  },
+  {
+    "id": "L1.graph.08",
+    "option": "Direct classification-tree edge",
+    "source": "L1 4.1",
+    "status": "VERIFIED",
+    "acceptance_scope": "finite executable component and declared lifecycle; not complete paper-prior equivalence",
+    "evidence": [
+      "PR183 independent scalar traversal48tasks",
+      "PR278 extension384cells"
+    ],
+    "qualification": "Reusable direct tree mappings exist. The inventory does not disclose enough law detail to identify one exact upstream tree prior from these alternatives.",
+    "historical_final_acceptance": "PENDING",
+    "final_ticket_disposition": "delivered with explicit source/lifetime qualification; final integration check required"
+  },
+  {
+    "id": "L1.graph.09",
+    "option": "Direct regression-tree edge",
+    "source": "L1 4.1",
+    "status": "VERIFIED",
+    "acceptance_scope": "finite executable component and declared lifecycle; not complete paper-prior equivalence",
+    "evidence": [
+      "PR183 independent scalar traversal48tasks",
+      "PR278 extension384cells"
+    ],
+    "qualification": "Reusable direct tree mappings exist. The inventory does not disclose enough law detail to identify one exact upstream tree prior from these alternatives.",
+    "historical_final_acceptance": "PENDING",
+    "final_ticket_disposition": "delivered with explicit source/lifetime qualification; final integration check required"
+  },
+  {
+    "id": "OP.function.06",
+    "option": "Direct sampled structural tree",
+    "source": "OP 2.1",
+    "status": "VERIFIED",
+    "acceptance_scope": "finite executable component and declared lifecycle; not complete paper-prior equivalence",
+    "evidence": [
+      "PR183 independent scalar traversal48tasks",
+      "PR278 extension384cells"
+    ],
+    "qualification": "Reusable direct tree mappings exist. The inventory does not disclose enough law detail to identify one exact upstream tree prior from these alternatives.",
+    "historical_final_acceptance": "PENDING",
+    "final_ticket_disposition": "delivered with explicit source/lifetime qualification; final integration check required"
+  },
+  {
+    "id": "L2.structure.12",
+    "option": "Decision-tree edge",
+    "source": "L2 4.1-4.5",
+    "status": "VERIFIED",
+    "acceptance_scope": "finite executable component and declared lifecycle; not complete paper-prior equivalence",
+    "evidence": [
+      "PR183 independent scalar traversal48tasks",
+      "PR278 extension384cells"
+    ],
+    "qualification": "Reusable direct tree mappings exist. The inventory does not disclose enough law detail to identify one exact upstream tree prior from these alternatives.",
+    "historical_final_acceptance": "PENDING",
+    "final_ticket_disposition": "delivered with explicit source/lifetime qualification; final integration check required"
+  },
+  {
+    "id": "SPEC.T01.01",
+    "option": "Direct random split/threshold/leaf trees",
+    "source": "Accepted audit T01",
+    "status": "VERIFIED",
+    "acceptance_scope": "finite executable component and declared lifecycle; not complete paper-prior equivalence",
+    "evidence": [
+      "PR183 independent scalar traversal48tasks",
+      "PR278 extension384cells"
+    ],
+    "qualification": "Grouped anchor: direct laws exist; complete source-specific composition and extreme-case matrix remain to reconcile.",
+    "historical_final_acceptance": "PENDING",
+    "final_ticket_disposition": "delivered with explicit source/lifetime qualification; final integration check required"
+  }
+]

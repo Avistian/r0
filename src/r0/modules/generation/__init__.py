@@ -227,6 +227,9 @@ from r0.modules.generation.lib.online_coverage_state import (
 from r0.modules.generation.lib.online_state import OnlineStreamState as OnlineStreamState
 from r0.modules.generation.lib.online_stream import OnlineDatasetItem as OnlineDatasetItem
 from r0.modules.generation.lib.online_stream import OnlineDatasetStream as OnlineDatasetStream
+from r0.modules.generation.lib.requested_inspection import (
+    explain_requested_task as explain_requested_task,
+)
 from r0.modules.generation.lib.requests import RecipeSampling as RecipeSampling
 from r0.modules.generation.lib.requests import RunRequest as RunRequest
 from r0.modules.generation.lib.requests import request_from_dict as request_from_dict

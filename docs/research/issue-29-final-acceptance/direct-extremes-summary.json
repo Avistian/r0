@@ -1,0 +1,245 @@
+{
+  "boundary-stump": {
+    "paths_match": true,
+    "outputs_match": true,
+    "archive_episode_matches": true,
+    "archive_replay_matches": true,
+    "task_leaf_counts": [
+      {
+        "1": 12,
+        "2": 4
+      }
+    ],
+    "task_class_counts": null
+  },
+  "cancelling-ensemble": {
+    "paths_match": true,
+    "outputs_match": true,
+    "archive_episode_matches": true,
+    "archive_replay_matches": true,
+    "task_leaf_counts": [
+      {
+        "1": 5,
+        "2": 11
+      },
+      {
+        "0": 16
+      },
+      {
+        "1": 5,
+        "2": 11
+      },
+      {
+        "0": 16
+      }
+    ],
+    "task_class_counts": null
+  },
+  "class-tie": {
+    "paths_match": true,
+    "outputs_match": true,
+    "archive_episode_matches": true,
+    "archive_replay_matches": true,
+    "task_leaf_counts": [
+      {
+        "1": 8,
+        "2": 8
+      },
+      {
+        "1": 10,
+        "2": 6
+      }
+    ],
+    "task_class_counts": [
+      14,
+      2
+    ]
+  },
+  "constant-stump": {
+    "paths_match": true,
+    "outputs_match": true,
+    "archive_episode_matches": true,
+    "archive_replay_matches": true,
+    "task_leaf_counts": [
+      {
+        "0": 16
+      }
+    ],
+    "task_class_counts": null
+  },
+  "deep-sparse-tree": {
+    "paths_match": true,
+    "outputs_match": true,
+    "archive_episode_matches": true,
+    "archive_replay_matches": true,
+    "task_leaf_counts": [
+      {
+        "1": 2,
+        "7": 2,
+        "20": 12
+      }
+    ],
+    "task_class_counts": null
+  },
+  "empty-leaf-depth-two": {
+    "paths_match": true,
+    "outputs_match": true,
+    "archive_episode_matches": true,
+    "archive_replay_matches": true,
+    "task_leaf_counts": [
+      {
+        "3": 9,
+        "4": 3,
+        "6": 4
+      }
+    ],
+    "task_class_counts": null
+  },
+  "extreme-finite-leaves": {
+    "paths_match": true,
+    "outputs_match": true,
+    "archive_episode_matches": true,
+    "archive_replay_matches": true,
+    "task_leaf_counts": [
+      {
+        "1": 5,
+        "2": 11
+      },
+      {
+        "1": 12,
+        "2": 4
+      }
+    ],
+    "task_class_counts": null
+  },
+  "identical-trees-four": {
+    "paths_match": true,
+    "outputs_match": true,
+    "archive_episode_matches": true,
+    "archive_replay_matches": true,
+    "task_leaf_counts": [
+      {
+        "1": 10,
+        "2": 6
+      },
+      {
+        "1": 10,
+        "2": 6
+      },
+      {
+        "1": 10,
+        "2": 6
+      },
+      {
+        "1": 10,
+        "2": 6
+      }
+    ],
+    "task_class_counts": null
+  },
+  "identical-trees-three": {
+    "paths_match": true,
+    "outputs_match": true,
+    "archive_episode_matches": true,
+    "archive_replay_matches": true,
+    "task_leaf_counts": [
+      {
+        "1": 10,
+        "2": 6
+      },
+      {
+        "1": 10,
+        "2": 6
+      },
+      {
+        "1": 10,
+        "2": 6
+      }
+    ],
+    "task_class_counts": null
+  },
+  "imbalanced-classes": {
+    "paths_match": true,
+    "outputs_match": true,
+    "archive_episode_matches": true,
+    "archive_replay_matches": true,
+    "task_leaf_counts": [
+      {
+        "1": 12,
+        "3": 4
+      }
+    ],
+    "task_class_counts": [
+      12,
+      4,
+      0
+    ]
+  },
+  "one-occupied-leaf": {
+    "paths_match": true,
+    "outputs_match": true,
+    "archive_episode_matches": true,
+    "archive_replay_matches": true,
+    "task_leaf_counts": [
+      {
+        "1": 16
+      }
+    ],
+    "task_class_counts": null
+  },
+  "rare-branch": {
+    "paths_match": true,
+    "outputs_match": true,
+    "archive_episode_matches": true,
+    "archive_replay_matches": true,
+    "task_leaf_counts": [
+      {
+        "1": 5,
+        "4": 11
+      }
+    ],
+    "task_class_counts": null
+  },
+  "subnormal-leaves": {
+    "paths_match": true,
+    "outputs_match": true,
+    "archive_episode_matches": true,
+    "archive_replay_matches": true,
+    "task_leaf_counts": [
+      {
+        "1": 5,
+        "2": 11
+      },
+      {
+        "1": 5,
+        "2": 11
+      }
+    ],
+    "task_class_counts": null
+  },
+  "three-way-vote-tie": {
+    "paths_match": true,
+    "outputs_match": true,
+    "archive_episode_matches": true,
+    "archive_replay_matches": true,
+    "task_leaf_counts": [
+      {
+        "1": 8,
+        "2": 8
+      },
+      {
+        "1": 10,
+        "2": 6
+      },
+      {
+        "1": 11,
+        "2": 5
+      }
+    ],
+    "task_class_counts": [
+      13,
+      2,
+      1
+    ]
+  }
+}

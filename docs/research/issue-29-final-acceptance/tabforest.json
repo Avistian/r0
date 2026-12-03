@@ -1,0 +1,142 @@
+[
+  {
+    "id": "F1.tree.01",
+    "option": "Gaussian-input Gaussian-target fitted DT regressor",
+    "source": "F1 4.1/Table1/5.5/A.9",
+    "status": "VERIFIED",
+    "acceptance_scope": "finite executable component and declared lifecycle; not complete paper-prior equivalence",
+    "evidence": [
+      "issue-28-tabforest-option-audit",
+      "PR226 finite F1 companion composition"
+    ],
+    "qualification": "Paper base1024/depth1-25 and code base1000/exclusive bounds remain distinct; whole-batch quantiles are a reference lifecycle, not context-only preprocessing.",
+    "historical_final_acceptance": "PENDING",
+    "final_ticket_disposition": "delivered with explicit source/lifetime qualification; final integration check required"
+  },
+  {
+    "id": "F1.tree.02",
+    "option": "Fresh post-fit input evaluation",
+    "source": "F1 4.1/Table1/5.5/A.9",
+    "status": "VERIFIED",
+    "acceptance_scope": "finite executable component and declared lifecycle; not complete paper-prior equivalence",
+    "evidence": [
+      "issue-28-tabforest-option-audit",
+      "PR226 finite F1 companion composition"
+    ],
+    "qualification": "Paper base1024/depth1-25 and code base1000/exclusive bounds remain distinct; whole-batch quantiles are a reference lifecycle, not context-only preprocessing.",
+    "historical_final_acceptance": "PENDING",
+    "final_ticket_disposition": "delivered with explicit source/lifetime qualification; final integration check required"
+  },
+  {
+    "id": "F1.tree.03",
+    "option": "Base-size complexity control",
+    "source": "F1 4.1/Table1/5.5/A.9",
+    "status": "VERIFIED",
+    "acceptance_scope": "finite executable component and declared lifecycle; not complete paper-prior equivalence",
+    "evidence": [
+      "issue-28-tabforest-option-audit",
+      "PR226 finite F1 companion composition"
+    ],
+    "qualification": "Paper base1024/depth1-25 and code base1000/exclusive bounds remain distinct; whole-batch quantiles are a reference lifecycle, not context-only preprocessing.",
+    "historical_final_acceptance": "PENDING",
+    "final_ticket_disposition": "delivered with explicit source/lifetime qualification; final integration check required"
+  },
+  {
+    "id": "F1.tree.04",
+    "option": "Tree-depth complexity control",
+    "source": "F1 4.1/Table1/5.5/A.9",
+    "status": "VERIFIED",
+    "acceptance_scope": "finite executable component and declared lifecycle; not complete paper-prior equivalence",
+    "evidence": [
+      "issue-28-tabforest-option-audit",
+      "PR226 finite F1 companion composition"
+    ],
+    "qualification": "Paper base1024/depth1-25 and code base1000/exclusive bounds remain distinct; whole-batch quantiles are a reference lifecycle, not context-only preprocessing.",
+    "historical_final_acceptance": "PENDING",
+    "final_ticket_disposition": "delivered with explicit source/lifetime qualification; final integration check required"
+  },
+  {
+    "id": "F1.tree.05",
+    "option": "Paper reference base1024/depth1-25",
+    "source": "F1 4.1/Table1/5.5/A.9",
+    "status": "VERIFIED",
+    "acceptance_scope": "finite executable component and declared lifecycle; not complete paper-prior equivalence",
+    "evidence": [
+      "issue-28-tabforest-option-audit",
+      "PR226 finite F1 companion composition"
+    ],
+    "qualification": "Paper base1024/depth1-25 and code base1000/exclusive bounds remain distinct; whole-batch quantiles are a reference lifecycle, not context-only preprocessing.",
+    "historical_final_acceptance": "PENDING",
+    "final_ticket_disposition": "delivered with explicit source/lifetime qualification; final integration check required"
+  },
+  {
+    "id": "F1.code.01",
+    "option": "Sqrt-feature-subset split search",
+    "source": "F1C synthetic_generator_forest.py",
+    "status": "VERIFIED",
+    "acceptance_scope": "finite executable component and declared lifecycle; not complete paper-prior equivalence",
+    "evidence": [
+      "issue-28-tabforest-option-audit",
+      "PR226 finite F1 companion composition"
+    ],
+    "qualification": "Paper base1024/depth1-25 and code base1000/exclusive bounds remain distinct; whole-batch quantiles are a reference lifecycle, not context-only preprocessing.",
+    "historical_final_acceptance": "PENDING",
+    "final_ticket_disposition": "delivered with explicit source/lifetime qualification; final integration check required"
+  },
+  {
+    "id": "F1.code.02",
+    "option": "Exclusive integer upper bounds",
+    "source": "F1C synthetic_generator_forest.py",
+    "status": "VERIFIED",
+    "acceptance_scope": "finite executable component and declared lifecycle; not complete paper-prior equivalence",
+    "evidence": [
+      "issue-28-tabforest-option-audit",
+      "PR226 finite F1 companion composition"
+    ],
+    "qualification": "Paper base1024/depth1-25 and code base1000/exclusive bounds remain distinct; whole-batch quantiles are a reference lifecycle, not context-only preprocessing.",
+    "historical_final_acceptance": "PENDING",
+    "final_ticket_disposition": "delivered with explicit source/lifetime qualification; final integration check required"
+  },
+  {
+    "id": "F1.code.03",
+    "option": "Base1000 default",
+    "source": "F1C synthetic_generator_forest.py",
+    "status": "VERIFIED",
+    "acceptance_scope": "finite executable component and declared lifecycle; not complete paper-prior equivalence",
+    "evidence": [
+      "issue-28-tabforest-option-audit",
+      "PR226 finite F1 companion composition"
+    ],
+    "qualification": "Paper base1024/depth1-25 and code base1000/exclusive bounds remain distinct; whole-batch quantiles are a reference lifecycle, not context-only preprocessing.",
+    "historical_final_acceptance": "PENDING",
+    "final_ticket_disposition": "delivered with explicit source/lifetime qualification; final integration check required"
+  },
+  {
+    "id": "F1.code.04",
+    "option": "Unused n_estimators argument",
+    "source": "F1C synthetic_generator_forest.py",
+    "status": "VERIFIED",
+    "acceptance_scope": "finite executable component and declared lifecycle; not complete paper-prior equivalence",
+    "evidence": [
+      "issue-28-tabforest-option-audit",
+      "PR226 finite F1 companion composition"
+    ],
+    "qualification": "Paper base1024/depth1-25 and code base1000/exclusive bounds remain distinct; whole-batch quantiles are a reference lifecycle, not context-only preprocessing.",
+    "historical_final_acceptance": "PENDING",
+    "final_ticket_disposition": "delivered with explicit source/lifetime qualification; final integration check required"
+  },
+  {
+    "id": "F1.boundary.05",
+    "option": "Standalone tree table generator",
+    "source": "F1 4.1; F1C synthetic_generator_forest.py",
+    "status": "VERIFIED",
+    "acceptance_scope": "finite executable component and declared lifecycle; not complete paper-prior equivalence",
+    "evidence": [
+      "issue-28-tabforest-option-audit",
+      "PR226 finite F1 companion composition"
+    ],
+    "qualification": "Paper base1024/depth1-25 and code base1000/exclusive bounds remain distinct; whole-batch quantiles are a reference lifecycle, not context-only preprocessing.",
+    "historical_final_acceptance": "PENDING",
+    "final_ticket_disposition": "delivered with explicit source/lifetime qualification; final integration check required"
+  }
+]
