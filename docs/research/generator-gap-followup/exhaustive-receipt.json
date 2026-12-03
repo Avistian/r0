@@ -1,0 +1,98 @@
+{
+  "source_head": "03c2c74a84506778842373dc7fbc873216fb5d4e",
+  "status": "PASS",
+  "command": "make check-all TEST_JOBS=8 TEST_OUT=/tmp/r0-gap-final-exhaustive-03c2c74",
+  "environment": {
+    "UV_PROJECT_ENVIRONMENT": "/home/avist/Projects/r0/.venv",
+    "UV_CACHE_DIR": "/tmp/r0-pr137-uv-cache",
+    "outer_OMP_MKL_OPENBLAS": "unset; runner supplies one thread"
+  },
+  "collected": 8793,
+  "executed_exactly_once": true,
+  "wall_seconds": 1171.33,
+  "raw_receipts_directory": "/tmp/r0-gap-final-exhaustive-03c2c74",
+  "receipt_scope": "Complete raw collected/selected/finished node IDs are retained locally and SHA256-bound here; bounded shard logs are published alongside this summary.",
+  "shards": [
+    {
+      "index": 0,
+      "selected": 1214,
+      "finished": 1214,
+      "exitstatus": 0,
+      "receipt_bytes": 1496285,
+      "receipt_sha256": "426e2ec96918145dc9a8403a9a367cff0aaed163e60944be69a9fb2299e503f9",
+      "log_sha256": "a8855841dc4db21eea3d5f09dc56dddf39efab2f299423b5cfab1548f7329b6e",
+      "summary": "1214 passed, 7579 deselected in 1178.80s (0:19:38)"
+    },
+    {
+      "index": 1,
+      "selected": 1068,
+      "finished": 1068,
+      "exitstatus": 0,
+      "receipt_bytes": 1429885,
+      "receipt_sha256": "43904d6602d62711dfbf03f85db0312fb7b5f97d45b6a05af027a9b56c301dc6",
+      "log_sha256": "ab4ea2cb5484fb578e047b7359b038a0f5c16825b98d19ac3b1cddf3fabb0c4b",
+      "summary": "1068 passed, 7725 deselected in 1211.50s (0:20:11)"
+    },
+    {
+      "index": 2,
+      "selected": 1126,
+      "finished": 1126,
+      "exitstatus": 0,
+      "receipt_bytes": 1465006,
+      "receipt_sha256": "fe059f3aba2db278af8c4bd45cd8b8ae2ac11dbaa69959491e49d6b45dd64845",
+      "log_sha256": "42eeeb3f574687630cb741e91528cd0c166835674fea82c954b685774513ae57",
+      "summary": "1126 passed, 7667 deselected in 1206.57s (0:20:06)"
+    },
+    {
+      "index": 3,
+      "selected": 1082,
+      "finished": 1082,
+      "exitstatus": 0,
+      "receipt_bytes": 1424622,
+      "receipt_sha256": "1efdcfda56bade994d4e137943dec0979668ec243992d56935c5a63a7986608d",
+      "log_sha256": "4bfcf318b17e0a84c67b54cd7daa09d33fc39a437c0f5d8b8a0bdd3b2d24444c",
+      "summary": "1082 passed, 7711 deselected, 27 warnings in 1225.21s (0:20:25)"
+    },
+    {
+      "index": 4,
+      "selected": 935,
+      "finished": 935,
+      "exitstatus": 0,
+      "receipt_bytes": 1374452,
+      "receipt_sha256": "f54575efab8611d28358e570d476cd369719fad62b3936db5e052857c696d0dc",
+      "log_sha256": "bcd97e0f795fba886b3b5b6eb61ed718ed5797da3b0f4f189d4f09274338c292",
+      "summary": "935 passed, 7858 deselected, 1 warning in 1176.84s (0:19:36)"
+    },
+    {
+      "index": 5,
+      "selected": 1026,
+      "finished": 1026,
+      "exitstatus": 0,
+      "receipt_bytes": 1402679,
+      "receipt_sha256": "d63098812965b95b18421d46cb49e76cfe6c7fa1f9c59d67c6e34221efcef4a5",
+      "log_sha256": "b65adf01f7e17f523c5bfcc577190a8d692d982d70db2f84ed5c5444795a50d5",
+      "summary": "1026 passed, 7767 deselected, 2 warnings in 1165.79s (0:19:25)"
+    },
+    {
+      "index": 6,
+      "selected": 1172,
+      "finished": 1172,
+      "exitstatus": 0,
+      "receipt_bytes": 1463234,
+      "receipt_sha256": "46b88659276a019c51a53c2428e3a50dced18acaa32c1d9504a4342a9ba71037",
+      "log_sha256": "77fbed28e4f79f77b422c9bde89d67e1848f076fd7de585b940e762245bd8cfe",
+      "summary": "1171 passed, 1 skipped, 7621 deselected, 28 warnings in 1217.72s (0:20:17)"
+    },
+    {
+      "index": 7,
+      "selected": 1170,
+      "finished": 1170,
+      "exitstatus": 0,
+      "receipt_bytes": 1453371,
+      "receipt_sha256": "b39571ab870dba4de80b0ee2596db23c24ed1c12a4b00cec1d0a6aec9015dfdc",
+      "log_sha256": "b1f24676950f6f48f7a43dfe226422b42ef67d419cce34171ce6798f9cd35da1",
+      "summary": "1170 passed, 7623 deselected in 1186.74s (0:19:46)"
+    }
+  ],
+  "timing_qualification": "Aggregate /usr/bin/time reports1171.33 seconds, while the largest per-shard pytest elapsed report is1225.21 seconds. These clocks are inconsistent; both raw readings are preserved and no coherent exhaustive wall-time benchmark is claimed. Test exits and coverage verification passed. The separate default-suite timing is not replaced by this result."
+}

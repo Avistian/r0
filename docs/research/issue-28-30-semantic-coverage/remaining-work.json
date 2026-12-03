@@ -283,6 +283,6 @@
     "full_hyperprior_vector_pipeline": 272,
     "categorical_quality_custody": 273,
     "bounded_observed_class_laws": 274,
-    "combined_verification": "make check PASS at03c2c74 in243.06s; exhaustive PENDING; see docs/generator-gap-followup.md"
+    "combined_verification": "PASS at03c2c74: make check3,936passed/1skip in243.06s; exhaustive8,792passed/1skip with8,793cases exactly once; exhaustive clocks inconsistent, see retained logs and docs/generator-gap-followup.md"
   }
 }

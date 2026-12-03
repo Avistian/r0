@@ -44,5 +44,13 @@
       "url": "https://github.com/Avistian/r0/pull/274",
       "integration_relation": "ancestor"
     }
-  ]
+  ],
+  "merge_resolution": {
+    "file": "src/r0/modules/priors/lib/generate.py",
+    "preserved": [
+      "environment-assembly-r0-v1 dispatch",
+      "full-hyperprior-intervention-r0-v1 and v2 dispatch"
+    ],
+    "scope": "One textual conflict joining PR272 to the previously assembled source; both dispatch branches retained."
+  }
 }

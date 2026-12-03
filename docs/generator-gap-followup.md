@@ -37,7 +37,20 @@ wall time** (4m03s), including static checks: **3,936 passed, one skipped**;
 pytest time was 213.65 seconds. Outer thread variables were unset and the
 Makefile supplied its bounds. No other coordinated heavy job ran during this
 measurement. The [complete log](research/generator-gap-followup/make-check-pass.log)
-is retained. Exhaustive acceptance is PENDING.
+is retained.
+
+The exhaustive `make check-all TEST_JOBS=8` passed: **8,792 passed, one skipped**,
+with all **8,793 collected cases accounted for exactly once** across eight
+successful shards. The [aggregate log](research/generator-gap-followup/make-check-all-pass.log)
+and [receipt summary](research/generator-gap-followup/exhaustive-receipt.json)
+retain the exact results and SHA256 bindings for complete local raw receipts.
+The aggregate `/usr/bin/time` reading (1,171.33 seconds) is smaller than the
+largest shard's pytest elapsed reading (1,225.21 seconds). Both are retained;
+this inconsistent exhaustive timing is not presented as a wall-time benchmark.
+It does not replace the separately measured default-suite result. An
+[independent reconciliation](research/generator-gap-followup/exhaustive-independent-review.md)
+confirmed all receipt/log bindings and counts, while retaining that timing
+qualification.
 
 Independent execution in an isolated checkout of that same head passed all
 30 public cases for interventions, categorical quality and observed class laws
