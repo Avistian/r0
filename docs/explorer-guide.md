@@ -251,3 +251,16 @@ retry-specific records and aborted-run sidecars are explicitly unsupported here.
 Inspection uses the supplied request's resource caps and runs synchronously,
 outside the generation timeout. Uploading a request changes only the diagnostic
 draft, never the active dataset or a training stream.
+
+When inspecting a causal node, incoming edge labels show the ordered input spans
+consumed by that node. `[0,2)` means channels0 and1; the next two-channel parent
+occupies `[2,4)`. Native categories can display one category value while passing
+several one-hot channels to descendants. The node details distinguish value,
+encoded-state and score widths. Changing the mechanism draft hides retained
+geometry until the linked edit is validated, so old widths are not presented as
+proof that a new shape is valid.
+
+Network block edges distinguish ordered concatenated input spans from projected
+skip dimensions. A skip maps into the block output separately; it does not add
+columns to the concatenated parent input. These labels describe declared geometry,
+not activation strength or empirical importance.

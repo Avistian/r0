@@ -41,6 +41,12 @@ function showNetworkEditor(info) {
   $("network-recipe").value = pretty(networkDraft);
   selectNetworkBlock();
 }
+function networkChannelGeometry(index) {
+  const fn=networkArchitecture(networkDraft), block=fn.blocks[index], widths=[fn.input_width,...fn.blocks.map(b=>b.experts[0].bias.length)];
+  let offset=0;
+  const spans=block.parents.map(state=>{const width=widths[state],span={state,start:offset,stop:offset+width,width};offset+=width;return span;});
+  return {parent_input_spans:spans,input_width:offset,output_width:widths[index+1],projected_skips:block.skips.map(skip=>({state:skip.source,input_width:widths[skip.source],output_width:skip.affine.bias.length})),note:"Ordered states concatenate into half-open input spans. Projected skips map separately into the block output and are not concatenated inputs."};
+}
 function networkStructure() {
   const fn = networkArchitecture(networkDraft), widths = [fn.input_width,...fn.blocks.map(b=>b.experts[0].bias.length)];
   const width = Math.max(640,widths.length*190), height=250, selected=Number($("network-block").value)+1;
@@ -54,7 +60,10 @@ function networkStructure() {
     const destination=i+1;
     for(const [source,skip] of [...block.parents.map(p=>[p,false]),...block.skips.map(s=>[s.source,true])]) {
       const edge=element("path",{d:`M ${75+source*190} 140 Q ${75+(source+destination)*95} ${skip?28:65} ${75+destination*190} 140`,fill:"none",stroke:skip?"#a7632a":"#17826b","stroke-width":2,"stroke-dasharray":skip?"6 4":""});
-      edge.append(element("title",{},`${skip?"Projected skip":"Ordered input"}: state ${source} → block ${destination}`));svg.append(edge);
+      const geometry=networkChannelGeometry(i), span=geometry.parent_input_spans.find(item=>item.state===source);
+      const dimensions=skip ? `${widths[source]} → ${widths[destination]} projected` : `${widths[source]} → input [${span.start},${span.stop})`;
+      edge.append(element("title",{},`${skip?"Projected skip":"Ordered input"}: state ${source} → block ${destination}: ${dimensions}`));svg.append(edge);
+      if(destination===selected)svg.append(element("text",{x:75+(source+destination)*95,y:skip?77:98,"text-anchor":"middle","font-size":10,fill:"#23443b"},dimensions));
     }
   });
   widths.forEach((units,state)=>{
@@ -74,7 +83,7 @@ function selectNetworkBlock() {
   networkSelectedBlock=index;
   $("network-block-json").value=networkBlockDrafts.get(index) ?? pretty(block);
   const masks=block.experts.map((e,i)=>({expert:i,weight_shape:[e.matrix.length,e.matrix[0].length],zero_weights:e.matrix.flat().filter(v=>v===0).length,masked_edges:e.mask.length?e.mask.flat().filter(v=>!v).length:0,total_edges:e.matrix.length*e.matrix[0].length,placement:e.placement,activation:e.activation.kind}));
-  $("network-block-info").textContent=pretty({state:index+1,ordered_input_states:block.parents,projected_skip_states:block.skips.map(s=>s.source),gating:block.gate?"input-dependent softmax":"none",masks,note:"Masks and weights are frozen. Zero or disconnected paths are valid; inspect channel ancestry and values in the generation trace below. Orange dashed paths are projected skips, green paths are ordered inputs."});
+  $("network-block-info").textContent=pretty({channel_geometry:networkChannelGeometry(index),state:index+1,ordered_input_states:block.parents,projected_skip_states:block.skips.map(s=>s.source),gating:block.gate?"input-dependent softmax":"none",masks,note:"Masks and weights are frozen. Zero or disconnected paths are valid; inspect channel ancestry and values in the generation trace below. Orange dashed paths are projected skips, green paths are ordered inputs."});
   networkStructure();
   networkDraftStatus();
 }
