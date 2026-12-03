@@ -13,4 +13,11 @@
 <details><summary>Per-stratum outcomes and declared configuration versions</summary><div id="mixture-view-strata" class="graph-scroll"></div><div id="mixture-view-versions" class="graph-scroll"></div></details>
 <details><summary>Exact reports, evidence scope and checkpoint</summary><pre id="mixture-view-record"></pre></details>
 <button id="mixture-view-download">Download mixture accounting JSON</button>
-</div></article></details>
+</div><details id="mixture-comparison"><summary>Compare before and after plans (optional)</summary>
+<p>Use the coverage plan above as Before. Paste a proposed After plan below. This compares declared allocations only; it does not install a policy or generate, filter or train on data.</p>
+<label>After coverage plan JSON<textarea id="mixture-comparison-plan" rows="6" spellcheck="false"></textarea></label>
+<button id="mixture-comparison-run" type="button">Compare declared plans</button>
+<p id="mixture-comparison-notice" aria-live="polite"></p>
+<div id="mixture-comparison-table"></div>
+<button id="mixture-comparison-download" type="button">Download comparison and exact plans</button>
+</details></article></details>
