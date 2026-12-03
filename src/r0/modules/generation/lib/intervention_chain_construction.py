@@ -18,6 +18,8 @@ def construct_chain(
     if set(fields) != {"parent_record", "policy_json", "basis"}:
         raise ValueError("chain construction requires its retained parent, policy and basis")
     record = json.loads(json.dumps(fields["parent_record"], allow_nan=False))
+    if set(record) != {"recipe", "seed", "task_id", "execution"}:
+        raise ValueError("Nested policies cannot discard observation or other source receipts.")
     parent = p.recipe_from_dict(record["recipe"], limits=limits)
     if isinstance(parent, (p.XGBoostPopulationGraph, p.PopulationXGBoostInterventionChain)):
         from r0.modules.generation.lib.population_xgboost_chain_construction import (
