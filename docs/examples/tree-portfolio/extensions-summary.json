@@ -1,0 +1,66 @@
+{
+  "source": "03c2c74a84506778842373dc7fbc873216fb5d4e",
+  "runtime": "/tmp/r0-gap-followup-review/src/r0/modules/priors/__init__.py",
+  "python": "3.12.3",
+  "driver_hashes": {
+    "controls.py": "5f673417da44b772856f1ca44098d8fa36ab00d45581d805a74d43347e34a7c9",
+    "run.py": "336a199c2ffbb6b875f44daaa50f8f6c7b2fd1c7c5a78cd3b6c9674ece9963a2",
+    "oracle.py": "fab65d94f28744825e2ff6efc3307cc8c83e20792fd3d73fc5ce9a3aa5d0401a"
+  },
+  "requested": 384,
+  "terminal_counts": {
+    "VERIFIED": 384,
+    "FAILED": 0,
+    "PENDING": 0
+  },
+  "pairs": 192,
+  "timing_qualification": "bounded local diagnostic; may be contended, not production throughput",
+  "downstream_benefit": "NOT_MEASURED",
+  "packet_hash_manifest_sha256": "15bb612d92fafabb348e1f6e91989bd2dbc7ea119d3c784e84e847b608fa3c68",
+  "packet_local_path": "/tmp/issue29-extension-final",
+  "marginals": {
+    "family": {
+      "categorical": 48,
+      "categorical-pruned": 48,
+      "hard": 48,
+      "hard-pruned": 48,
+      "mixed": 48,
+      "mixed-pruned": 48,
+      "soft": 48,
+      "soft-pruned": 48
+    },
+    "depth": {
+      "0": 192,
+      "3": 192
+    },
+    "leaf": {
+      "constant": 96,
+      "linear": 96,
+      "sin": 96,
+      "tanh": 96
+    },
+    "task": {
+      "binary": 128,
+      "multiclass": 128,
+      "regression": 128
+    },
+    "seed": {
+      "7100100": 192,
+      "7100101": 192
+    }
+  },
+  "duplicate_mechanism_records": 96,
+  "duplicate_five_probe_outputs": 240,
+  "joint_cells": "Complete family x depth x leaf x task x seed Cartesian table retained in cells.csv; 384 requested, 384 verified.",
+  "empty_leaf_total": 571,
+  "score_max_error": 8.881784197001252e-16,
+  "phase_seconds_totals": {
+    "construction": 1.2927824751095613,
+    "fitting": null,
+    "generation": 2.8324146071536234,
+    "independent_evaluation": 0.1478937159263296,
+    "save": 3.878061701936531,
+    "load": 0.857713848046842,
+    "replay": 5.157752808925579
+  }
+}

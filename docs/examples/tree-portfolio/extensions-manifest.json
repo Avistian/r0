@@ -1,0 +1,25 @@
+{
+  "source": "03c2c74a84506778842373dc7fbc873216fb5d4e",
+  "runtime": "/tmp/r0-gap-followup-review/src/r0/modules/priors/__init__.py",
+  "python": "3.12.3",
+  "driver_hashes": {
+    "controls.py": "5f673417da44b772856f1ca44098d8fa36ab00d45581d805a74d43347e34a7c9",
+    "run.py": "336a199c2ffbb6b875f44daaa50f8f6c7b2fd1c7c5a78cd3b6c9674ece9963a2",
+    "oracle.py": "fab65d94f28744825e2ff6efc3307cc8c83e20792fd3d73fc5ce9a3aa5d0401a"
+  },
+  "scope": "finite authored extension portfolio; not source priors",
+  "rows": 64,
+  "context_rows": 48,
+  "retries": 0,
+  "pilot": false,
+  "case_files": [
+    "extension-manifests/categorical.json",
+    "extension-manifests/categorical-pruned.json",
+    "extension-manifests/hard.json",
+    "extension-manifests/hard-pruned.json",
+    "extension-manifests/mixed.json",
+    "extension-manifests/mixed-pruned.json",
+    "extension-manifests/soft.json",
+    "extension-manifests/soft-pruned.json"
+  ]
+}

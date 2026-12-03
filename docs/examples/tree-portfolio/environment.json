@@ -1,0 +1,9 @@
+{
+  "timing": "captured after runs; same unchanged shared environment",
+  "versions": {
+    "numpy": "2.5.5",
+    "torch": "2.15.0+cpu",
+    "scikit-learn": "1.9.1",
+    "xgboost-cpu": "3.4.1"
+  }
+}

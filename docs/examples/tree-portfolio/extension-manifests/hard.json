@@ -1,0 +1,386 @@
+[
+  {
+    "id": 0,
+    "family": "hard",
+    "depth": 0,
+    "leaf": "constant",
+    "task": "regression",
+    "seed": 7100100
+  },
+  {
+    "id": 1,
+    "family": "hard",
+    "depth": 0,
+    "leaf": "constant",
+    "task": "regression",
+    "seed": 7100101
+  },
+  {
+    "id": 2,
+    "family": "hard",
+    "depth": 0,
+    "leaf": "constant",
+    "task": "binary",
+    "seed": 7100100
+  },
+  {
+    "id": 3,
+    "family": "hard",
+    "depth": 0,
+    "leaf": "constant",
+    "task": "binary",
+    "seed": 7100101
+  },
+  {
+    "id": 4,
+    "family": "hard",
+    "depth": 0,
+    "leaf": "constant",
+    "task": "multiclass",
+    "seed": 7100100
+  },
+  {
+    "id": 5,
+    "family": "hard",
+    "depth": 0,
+    "leaf": "constant",
+    "task": "multiclass",
+    "seed": 7100101
+  },
+  {
+    "id": 6,
+    "family": "hard",
+    "depth": 0,
+    "leaf": "linear",
+    "task": "regression",
+    "seed": 7100100
+  },
+  {
+    "id": 7,
+    "family": "hard",
+    "depth": 0,
+    "leaf": "linear",
+    "task": "regression",
+    "seed": 7100101
+  },
+  {
+    "id": 8,
+    "family": "hard",
+    "depth": 0,
+    "leaf": "linear",
+    "task": "binary",
+    "seed": 7100100
+  },
+  {
+    "id": 9,
+    "family": "hard",
+    "depth": 0,
+    "leaf": "linear",
+    "task": "binary",
+    "seed": 7100101
+  },
+  {
+    "id": 10,
+    "family": "hard",
+    "depth": 0,
+    "leaf": "linear",
+    "task": "multiclass",
+    "seed": 7100100
+  },
+  {
+    "id": 11,
+    "family": "hard",
+    "depth": 0,
+    "leaf": "linear",
+    "task": "multiclass",
+    "seed": 7100101
+  },
+  {
+    "id": 12,
+    "family": "hard",
+    "depth": 0,
+    "leaf": "tanh",
+    "task": "regression",
+    "seed": 7100100
+  },
+  {
+    "id": 13,
+    "family": "hard",
+    "depth": 0,
+    "leaf": "tanh",
+    "task": "regression",
+    "seed": 7100101
+  },
+  {
+    "id": 14,
+    "family": "hard",
+    "depth": 0,
+    "leaf": "tanh",
+    "task": "binary",
+    "seed": 7100100
+  },
+  {
+    "id": 15,
+    "family": "hard",
+    "depth": 0,
+    "leaf": "tanh",
+    "task": "binary",
+    "seed": 7100101
+  },
+  {
+    "id": 16,
+    "family": "hard",
+    "depth": 0,
+    "leaf": "tanh",
+    "task": "multiclass",
+    "seed": 7100100
+  },
+  {
+    "id": 17,
+    "family": "hard",
+    "depth": 0,
+    "leaf": "tanh",
+    "task": "multiclass",
+    "seed": 7100101
+  },
+  {
+    "id": 18,
+    "family": "hard",
+    "depth": 0,
+    "leaf": "sin",
+    "task": "regression",
+    "seed": 7100100
+  },
+  {
+    "id": 19,
+    "family": "hard",
+    "depth": 0,
+    "leaf": "sin",
+    "task": "regression",
+    "seed": 7100101
+  },
+  {
+    "id": 20,
+    "family": "hard",
+    "depth": 0,
+    "leaf": "sin",
+    "task": "binary",
+    "seed": 7100100
+  },
+  {
+    "id": 21,
+    "family": "hard",
+    "depth": 0,
+    "leaf": "sin",
+    "task": "binary",
+    "seed": 7100101
+  },
+  {
+    "id": 22,
+    "family": "hard",
+    "depth": 0,
+    "leaf": "sin",
+    "task": "multiclass",
+    "seed": 7100100
+  },
+  {
+    "id": 23,
+    "family": "hard",
+    "depth": 0,
+    "leaf": "sin",
+    "task": "multiclass",
+    "seed": 7100101
+  },
+  {
+    "id": 24,
+    "family": "hard",
+    "depth": 3,
+    "leaf": "constant",
+    "task": "regression",
+    "seed": 7100100
+  },
+  {
+    "id": 25,
+    "family": "hard",
+    "depth": 3,
+    "leaf": "constant",
+    "task": "regression",
+    "seed": 7100101
+  },
+  {
+    "id": 26,
+    "family": "hard",
+    "depth": 3,
+    "leaf": "constant",
+    "task": "binary",
+    "seed": 7100100
+  },
+  {
+    "id": 27,
+    "family": "hard",
+    "depth": 3,
+    "leaf": "constant",
+    "task": "binary",
+    "seed": 7100101
+  },
+  {
+    "id": 28,
+    "family": "hard",
+    "depth": 3,
+    "leaf": "constant",
+    "task": "multiclass",
+    "seed": 7100100
+  },
+  {
+    "id": 29,
+    "family": "hard",
+    "depth": 3,
+    "leaf": "constant",
+    "task": "multiclass",
+    "seed": 7100101
+  },
+  {
+    "id": 30,
+    "family": "hard",
+    "depth": 3,
+    "leaf": "linear",
+    "task": "regression",
+    "seed": 7100100
+  },
+  {
+    "id": 31,
+    "family": "hard",
+    "depth": 3,
+    "leaf": "linear",
+    "task": "regression",
+    "seed": 7100101
+  },
+  {
+    "id": 32,
+    "family": "hard",
+    "depth": 3,
+    "leaf": "linear",
+    "task": "binary",
+    "seed": 7100100
+  },
+  {
+    "id": 33,
+    "family": "hard",
+    "depth": 3,
+    "leaf": "linear",
+    "task": "binary",
+    "seed": 7100101
+  },
+  {
+    "id": 34,
+    "family": "hard",
+    "depth": 3,
+    "leaf": "linear",
+    "task": "multiclass",
+    "seed": 7100100
+  },
+  {
+    "id": 35,
+    "family": "hard",
+    "depth": 3,
+    "leaf": "linear",
+    "task": "multiclass",
+    "seed": 7100101
+  },
+  {
+    "id": 36,
+    "family": "hard",
+    "depth": 3,
+    "leaf": "tanh",
+    "task": "regression",
+    "seed": 7100100
+  },
+  {
+    "id": 37,
+    "family": "hard",
+    "depth": 3,
+    "leaf": "tanh",
+    "task": "regression",
+    "seed": 7100101
+  },
+  {
+    "id": 38,
+    "family": "hard",
+    "depth": 3,
+    "leaf": "tanh",
+    "task": "binary",
+    "seed": 7100100
+  },
+  {
+    "id": 39,
+    "family": "hard",
+    "depth": 3,
+    "leaf": "tanh",
+    "task": "binary",
+    "seed": 7100101
+  },
+  {
+    "id": 40,
+    "family": "hard",
+    "depth": 3,
+    "leaf": "tanh",
+    "task": "multiclass",
+    "seed": 7100100
+  },
+  {
+    "id": 41,
+    "family": "hard",
+    "depth": 3,
+    "leaf": "tanh",
+    "task": "multiclass",
+    "seed": 7100101
+  },
+  {
+    "id": 42,
+    "family": "hard",
+    "depth": 3,
+    "leaf": "sin",
+    "task": "regression",
+    "seed": 7100100
+  },
+  {
+    "id": 43,
+    "family": "hard",
+    "depth": 3,
+    "leaf": "sin",
+    "task": "regression",
+    "seed": 7100101
+  },
+  {
+    "id": 44,
+    "family": "hard",
+    "depth": 3,
+    "leaf": "sin",
+    "task": "binary",
+    "seed": 7100100
+  },
+  {
+    "id": 45,
+    "family": "hard",
+    "depth": 3,
+    "leaf": "sin",
+    "task": "binary",
+    "seed": 7100101
+  },
+  {
+    "id": 46,
+    "family": "hard",
+    "depth": 3,
+    "leaf": "sin",
+    "task": "multiclass",
+    "seed": 7100100
+  },
+  {
+    "id": 47,
+    "family": "hard",
+    "depth": 3,
+    "leaf": "sin",
+    "task": "multiclass",
+    "seed": 7100101
+  }
+]
