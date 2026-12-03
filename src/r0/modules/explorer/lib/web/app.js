@@ -97,6 +97,12 @@ async function generate() {
   const batch=["prototype-batch-network-realized-v1","gp-column-recipe-v1"].includes(stored?.version) && $("recipe").value===pretty(stored);
   const frozen=stored && !isPrototypeBatch(stored) && (stored.version?.startsWith("sampled-") || ["intervention-chain-r0-v1","gp-intervention-chain-r0-v1", "row-population-chain-r0-v1","fitted-functional-causal-v1","population-fitted-functional-causal-v1","xgboost-fitted-functional-causal-v1"].includes(stored.version) || isStandaloneNetwork(stored) || isObservation(stored) || isConvolutionRecipe(stored)) && $("recipe").value===pretty(stored);
   const identity={seed:$("seed").value,task_id:$("task-id").value};
+  if (current?.view?.recipe?.observation) {
+    const record = current.view.recipe;
+    if ($("recipe").value !== pretty(stored) || String(record.seed) !== identity.seed || String(record.task_id) !== identity.task_id) throw new Error("Observed records replay their original source and identity. Select a new generator to author a different dataset.");
+    show(await request("generate", {record_json:current.recipe_json,...limits()}));
+    return;
+  }
   const candidate=parseRecipe();
   let taskOverride=false;
   if(stored?.version==="prototype-batch-network-realized-v1" && candidate.version==="prototype-batch-network-request-v1") {

@@ -28,6 +28,7 @@ from r0.modules.explorer.lib.interventions import (
     intervention_download,
     saved_intervention,
 )
+from r0.modules.explorer.lib.observed_record import run_observed_record
 from r0.modules.explorer.lib.saved import load_saved, run_saved, run_saved_document
 from r0.modules.generation import RecipeSampling, RunRequest
 from r0.modules.priors import (
@@ -208,6 +209,12 @@ class ExplorerSession:
                     )
                 record = {**record, **cast(dict[str, Any], identity)}
             record = _identity_numbers(record, for_browser=False)
+            if "observation" in record:
+                self.task, self.archive, self.run = run_observed_record(
+                    self.output_dir, record, data
+                )
+                self.pair, self.edit, self.intervention = None, None, None
+                return self._view()
             device = data.get("device", record.get("execution", {}).get("device", "cpu"))
             if (
                 "sampling" not in record
