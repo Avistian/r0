@@ -18,7 +18,9 @@ recipe = p.BatchGraphIntervention(
     (p.HardIntervention(0, channels=(0,), values=(2.0,), location="state"),),
 )
 pair = p.generate_batch_intervention_pair(
-    recipe, seed=source.seed, task_id=source.task_id,
+    recipe,
+    seed=source.seed,
+    task_id=source.task_id,
 )
 ```
 
