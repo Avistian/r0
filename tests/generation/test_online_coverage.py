@@ -252,7 +252,8 @@ def test_actual_mlp_tree_coverage_matches_offline_archives(tmp_path: Path):
         for item in stream:
             same_tensors(item.task, saved[item.task_id])
             assert item.accepted_by_source is True
-            stream.acknowledge(item.task_id)
+            assert item.training_eligible is False  # legacy source-law diagnostics
+            stream.acknowledge(item.task_id, used_for_training=False)
         data = stream.state_dict()
     assert [s["accepted_by_source"] for s in data["strata"]] == [1, 1]
 

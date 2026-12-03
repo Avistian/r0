@@ -16,7 +16,7 @@ class TabICLRetryRequest:
 
     def __post_init__(self) -> None:
         if (
-            self.version != "tabicl-retry-request-r0-v1"
+            self.version not in ("tabicl-retry-request-r0-v1", "tabicl-retry-request-context-v2")
             or type(self.source) is not TabICLSourceRequest
             or type(self.max_attempts) is not int
             or not 1 <= self.max_attempts <= 100
@@ -31,6 +31,18 @@ class TabICLRetryRequest:
             self.filters.__post_init__()
             if self.filters.limits != self.source.limits:
                 raise ValueError("filter and source resource budgets must agree")
+
+    @property
+    def context_only(self) -> bool:
+        return self.version == "tabicl-retry-request-context-v2"
+
+    @property
+    def postprocess_version(self) -> str:
+        return (
+            "tabicl-postprocess-options-context-v2"
+            if self.context_only
+            else "tabicl-postprocess-options-v1"
+        )
 
     @property
     def filter_options(self) -> TabICLFilterOptions:

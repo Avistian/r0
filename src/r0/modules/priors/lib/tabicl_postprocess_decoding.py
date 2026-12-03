@@ -1,7 +1,7 @@
 """Bounded replay decoder for constant-feature removal and split repair."""
 
 from dataclasses import fields
-from typing import Any
+from typing import Any, cast
 
 import numpy as np
 from numpy.typing import NDArray
@@ -31,7 +31,18 @@ def tabicl_postprocess_from_dict(
 ) -> TabICLPostprocessRecord:
     admit_function_metadata(data, limits)
     values = gp_fields(data, TabICLPostprocessRecord)
-    settings = gp_fields(values["options"], TabICLPostprocessOptions)
+    raw_options = values["options"]
+    if (
+        type(raw_options) is dict
+        and cast(dict[str, Any], raw_options).get("version")
+        == "tabicl-postprocess-options-context-v2"
+    ):
+        settings = gp_fields(
+            {**raw_options, "version": "tabicl-postprocess-options-v1"}, TabICLPostprocessOptions
+        )
+        settings["version"] = "tabicl-postprocess-options-context-v2"
+    else:
+        settings = gp_fields(raw_options, TabICLPostprocessOptions)
     cap = CausalLimits(**gp_fields(settings["limits"], CausalLimits))
     if any(getattr(cap, f.name) > getattr(limits, f.name) for f in fields(limits)):
         raise ValueError("postprocess declared limits exceed caller cap")

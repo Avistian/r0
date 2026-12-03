@@ -18,11 +18,11 @@ an accelerator after receiving them.
 from pathlib import Path
 from r0.modules.generation import OnlineDatasetStream, load_request
 
-request = load_request(Path("configs/generation/tabicl-retried-mix-cpu.json"))
+request = load_request(Path("configs/generation/tabicl-context-mix-cpu.json"))
 
 with OnlineDatasetStream(request, workers=1) as stream:
     for item in stream:
-        if item.accepted_by_source is False:
+        if not item.training_eligible:
             # Save or inspect item.task before explicitly skipping this candidate.
             inspect_rejected_candidate(item.task)
             stream.acknowledge(item.task_id, used_for_training=False)
@@ -109,3 +109,8 @@ Close and recreate from the last state to retry that identity. The context manag
 cancels queued work and waits for already-running generation to finish; it does
 not kill a fitting backend mid-call. Unconsumed prefetched results are discarded
 on close and regenerated if needed after resume.
+
+Before a model update, check `item.training_eligible`. It refuses exhausted or
+legacy query-selected source candidates; explicit skips remain replayable. This
+is a selection boundary, not a usefulness score. Use the context-only policies
+in [the quality guide](context-only-source-quality.md).

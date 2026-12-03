@@ -170,6 +170,7 @@ class TabICLRetriedSource:
                 classes.classes == 0,
                 limits=post_cap,
                 raw_limits=source.raw_limits,
+                version=self.request.postprocess_version,
             )
             if type(post) is not TabICLPostprocessRecord or not exact_frozen_equal(
                 (post.options, post.initial),
@@ -177,6 +178,8 @@ class TabICLRetriedSource:
             ):
                 raise ValueError("retry postprocess options or stream differ")
             x, y = post.apply(inputs, targets)
+            if self.request.context_only:
+                x, y = x[: shape.context_rows], y[: shape.context_rows]
             eligible = post.valid and index <= 5
             if eligible:
                 filtered = attempt.filter_record
