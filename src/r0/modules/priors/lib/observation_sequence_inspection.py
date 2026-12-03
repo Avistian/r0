@@ -58,7 +58,12 @@ def explain_observation_sequence(
         task_id=original["task_id"],
     )
     implementation = json.loads(rebuilt.recipe_json)["execution"]["implementation"]
-    validate_tabicl_task(source, rebuilt, implementation)
+    if original["recipe"].get("version") == "direct-forest-task-realized-r0-v1":
+        from r0.modules.priors.lib.direct_forest_inspection import validate_direct_forest_task
+
+        validate_direct_forest_task(source, rebuilt)
+    else:
+        validate_tabicl_task(source, rebuilt, implementation)
     graph = explain_generation(
         source, indices, component=component, column_start=column_start, limits=cap
     )
