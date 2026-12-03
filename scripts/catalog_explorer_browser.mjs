@@ -29,7 +29,7 @@ async function choose(value) {
 }
 try {
   await waitFor("document.getElementById('family').options.length > 10");
-  assert.equal(await evaluate("document.getElementById('family').options.length"), await evaluate("Object.keys(examples).length + Object.keys(constructionExamples).length"));
+  assert.equal(await evaluate("document.getElementById('family').options.length"), await evaluate("1 + Object.keys(examples).length + Object.keys(constructionExamples).length"));
   for (const name of ["Explicit causal graph", "Standalone network: dense"]) {
     await choose("construction:"+name);
     assert.equal(await evaluate("document.getElementById('construction-panel').open"),false);

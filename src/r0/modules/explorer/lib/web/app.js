@@ -92,6 +92,7 @@ function updateRecipe(changed) {
 }
 function limits() { return {...explorationLimits(), device: $("device").value, max_seconds: number("seconds"), max_bytes: number("bytes") * 1024 ** 2}; }
 async function generate() {
+  if (isTrainingSampler()) return generateTrainingSample();
   if (isCatalogConstruction()) return generateCatalogConstruction();
   const stored=current?.view?.recipe?.recipe;
   const batch=["prototype-batch-network-realized-v1","gp-column-recipe-v1"].includes(stored?.version) && $("recipe").value===pretty(stored);
@@ -236,5 +237,6 @@ $("export").onclick = () => act("Exporting every row…", async () => {
 });
 request("examples").then(result => {
   examples = result.examples; $("family").replaceChildren(...Object.keys(examples).map(name => new Option(name, name)));
-  $("output-dir").textContent = `Output folder: ${result.output_dir}`; fillControls(examples[$("family").value]); refreshGeneratorCatalog();
+  $("output-dir").textContent = `Output folder: ${result.output_dir}`; fillControls(examples[$("family").value]);
+  if (typeof refreshGeneratorCatalog === "function") refreshGeneratorCatalog();
 }).catch(error => {$("status").className = "error"; $("status").textContent = error.message;});

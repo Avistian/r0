@@ -13,6 +13,9 @@ function catalogGroup(controls) {
 function refreshGeneratorCatalog() {
   if (!Object.keys(examples).length || !Object.keys(constructionExamples).length) return;
   const selected = $("family").value, groups = new Map();
+  const training = document.createElement("optgroup"); training.label = "Training sampler";
+  training.append(new Option("Random â€” training sampler", "training:random"));
+  groups.set(training.label, training);
   const basic = document.createElement("optgroup"); basic.label = "Functions and combinations";
   for (const name of Object.keys(examples)) basic.append(new Option(name, name));
   groups.set(basic.label, basic);
@@ -101,3 +104,5 @@ $("construct").onclick = () => act("Constructing, generating and saving datasetâ
   $("family").value = constructionPrefix + $("construction-family").value;
   await generateCatalogConstruction();
 });
+
+refreshGeneratorCatalog();

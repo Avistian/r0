@@ -7,6 +7,10 @@
 <div class="fields"><label>Total rows<input id="rows" type="number" min="16" max="20000" value="64"></label></div>
 <div class="fields"><label>Features<input id="features" type="number" min="1" max="256" value="8"></label></div>
 <label>Prediction task<select id="task-type"><option value="regression">Regression</option><option value="binary">Binary classification</option><option value="multiclass">Multiclass classification</option></select></label>
+<details id="training-settings" hidden><summary>Training sampling settings</summary>
+<p class="muted">Uses the shared online-training generator. The default is the repository’s small TabICL source mixture example, not a finalized production mixture. Paste your training RunRequest JSON to preview that exact sampler.</p>
+<label>Training request JSON<textarea id="training-request" rows="12" spellcheck="false"></textarea></label>
+</details>
 <details id="manual-settings"><summary>Adjust generation settings</summary>
 <div class="fields"><label>Seed<input id="seed" type="text" inputmode="numeric" min="0" value="27"></label><label>Task identifier<input id="task-id" type="text" inputmode="numeric" min="0" value="0"></label></div>
 <div class="fields"><label>Context rows<input id="context" type="number" min="1" value="48"></label><label>Active features<input id="active" type="number" min="1" max="256" value="4"></label></div>

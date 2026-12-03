@@ -32,4 +32,6 @@ function show(result) {
   $("construction-detail-record").textContent=pretty(view.construction_details || {});
   fillControls(view.recipe.recipe); charts(); clearCurve(); resetGraph(); resetPair(); resetWorkbench(); nativeViewControls(view); resetIntervention(); specialPopulationViews(view); xgbPopulationView(view);
   if (isCatalogConstruction()) constructionCommonSettings();
+  $("training-request-download").hidden = !result.training_request_json;
+  if (isTrainingSampler()) trainingCommonSettings();
 }

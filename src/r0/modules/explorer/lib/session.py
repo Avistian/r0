@@ -133,6 +133,11 @@ class ExplorerSession:
         self.intervention = None
 
     def request(self, action: str, data: dict[str, Any]) -> dict[str, Any]:
+        from r0.modules.explorer.lib.training_sampler import training_action
+
+        training = training_action(self, action, data)
+        if training is not None:
+            return training
         from r0.modules.explorer.lib.population_workbench import population_action
 
         population = population_action(self, action, data)
