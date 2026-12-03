@@ -4,6 +4,17 @@
 <label>Request JSON<textarea id="rejection-request" rows="6" spellcheck="false"></textarea></label>
 <label>Load request JSON file<input id="rejection-request-file" type="file" accept=".json,application/json"></label>
 <p class="muted">Use Training request JSON exported when this task was created, not a coverage plan or a different task's request. Upload only changes this diagnostic draft. Replay uses the supplied request’s resource caps; synchronous inspection is outside the generation timeout.</p></details>
+<details id="rejection-cohort-panel"><summary>Compare an explicit saved task cohort (optional)</summary>
+<p>Use the effective request above for up to four saved tasks. Enter archive paths relative to the output folder and exact task IDs. Each task keeps its own first/returned context histograms; categories, feature values and histogram axes are never pooled.</p>
+<label>Saved task addresses JSON<textarea id="rejection-cohort-addresses" rows="4" spellcheck="false" placeholder='[{"archive":"run/groups/0/0/data-0.zip","task_id":"0"}]'></textarea></label>
+<button id="rejection-cohort-load" type="button">Inspect saved cohort</button>
+<p id="rejection-cohort-notice"></p><div id="rejection-cohort-content" hidden>
+<div id="rejection-cohort-counts" class="table-wrap"></div><div id="rejection-cohort-tasks" class="table-wrap"></div>
+<div id="rejection-cohort-reasons" class="table-wrap"></div>
+<label>Saved task to display in the charts below<select id="rejection-cohort-selected"></select></label>
+<p id="rejection-cohort-selected-note"></p>
+<button id="rejection-cohort-download" type="button">Download cohort reports and exact request</button>
+</div></details>
 <div class="chart-controls"><label>Original candidate feature column<input id="rejection-column" type="number" value="0" min="0" max="4095"></label><button id="rejection-load">Inspect retained decisions</button><button id="rejection-download" disabled>Download rejection diagnostics</button></div>
 <p id="rejection-status" class="muted"></p><div id="rejection-content" hidden>
 <p id="rejection-scope"></p><div id="rejection-attempts" class="table-wrap"></div>

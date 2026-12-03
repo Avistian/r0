@@ -1,0 +1,37 @@
+{
+  "status": "PASS",
+  "active_episode": "60f17faa551dd648dc931fd55ac791a198d70a3bda259f7652fcaf3b4b117a05",
+  "first_report": "60f17faa551dd648dc931fd55ac791a198d70a3bda259f7652fcaf3b4b117a05",
+  "selected_report": "81e34932b6403c948c5681829d942170040eca9370dcc1b5a9e158ed1f6bffb3",
+  "tasks": {
+    "accepted": 0,
+    "exhausted": 2,
+    "inspected": 2,
+    "requested": 3,
+    "unavailable": 1
+  },
+  "attempts": {
+    "accepted": 0,
+    "reasons": {
+      "few-active-features": 4
+    },
+    "rejected": 4,
+    "total": 4
+  },
+  "rows": {
+    "basis": "sum across inspected tasks; no pooled value histogram",
+    "first_context": 16,
+    "returned_context": 16
+  },
+  "refusal": "saved path must be inside the explorer output directory",
+  "exceptions": [],
+  "downloads": [
+    {
+      "frameId": "14C8DA66DBC0D8E22451A6CF54B58BF1",
+      "guid": "a695fc04-9878-4c61-b067-dc933d4dee93",
+      "url": "blob:http://127.0.0.1:8789/cd0ca219-5bdd-4484-92df-abcefa079320",
+      "suggestedFilename": "rejection-cohort.json",
+      "state": "completed"
+    }
+  ]
+}
