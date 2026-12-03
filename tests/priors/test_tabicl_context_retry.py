@@ -46,7 +46,7 @@ def test_context_retry_never_repairs_collapsed_context_from_query_rows() -> None
     replay = p.generate_task(restored, seed=33, task_id=3)
     assert replay.recipe_json == emitted.recipe_json
     assert torch.equal(replay.targets, emitted.targets)
-    with pytest.raises(ValueError, match="postprocess options"):
+    with pytest.raises(ValueError, match="retry .* differ"):
         replace(recipe, request=replace(recipe.request, version="tabicl-retry-request-r0-v1"))
 
 
