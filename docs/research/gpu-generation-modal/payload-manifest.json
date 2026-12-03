@@ -1,0 +1,30 @@
+{
+  "actual_cost_usd": "NOT_MEASURED",
+  "budget_authority": "user authorized bounded Modal qualification via parent, well under $5",
+  "cpu_max": 2,
+  "estimated_compute_ceiling_usd": 0.1,
+  "function_timeout_seconds": 300,
+  "gpu": "T4",
+  "image_build_cost": "separate, NOT_MEASURED",
+  "max_containers": 1,
+  "memory_max_mib": 4096,
+  "price_source": "https://modal.com/pricing",
+  "retries": 0,
+  "source": "03c2c74",
+  "startup_timeout_seconds": 180,
+  "status": "READY_SINGLE_SUBMISSION",
+  "file_hash_chunks": [
+    "payload-files-01.json",
+    "payload-files-02.json",
+    "payload-files-03.json",
+    "payload-files-04.json",
+    "payload-files-05.json",
+    "payload-files-06.json",
+    "payload-files-07.json",
+    "payload-files-08.json",
+    "payload-files-09.json",
+    "payload-files-10.json",
+    "payload-files-11.json",
+    "payload-files-12.json"
+  ]
+}

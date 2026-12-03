@@ -1,0 +1,15 @@
+{
+  "cpu_threads": 1,
+  "cuda_available": false,
+  "driver_sha256": {
+    "cases.py": "1f8081244202bdefbcd7e9efcf66487a086605015332715a5a98613cf5d85fd3",
+    "run.py": "f6fbbe305253a88a2494a9dbf1ec9477549393e026f724a18a458983efd74ca9"
+  },
+  "gpu_name": null,
+  "platform": "Linux-6.6.87.2-microsoft-standard-WSL2-aarch64-with-glibc2.39",
+  "python": "3.12.3",
+  "requested_device": "cpu",
+  "source_head": "03c2c74a84506778842373dc7fbc873216fb5d4e",
+  "torch": "2.15.0+cpu",
+  "torch_cuda_build": null
+}

@@ -1,0 +1,184 @@
+{
+  "archive_bytes": 3862,
+  "archive_sha256": "6dfee28899b9598d27bd2bd8a793bf67a55c61f49ee4f52e1ecae6de42a2c43c",
+  "cpu_device_agreement": {
+    "context_indices": {
+      "dtype": "torch.int64",
+      "maximum_absolute_error": 0,
+      "shape": [
+        16
+      ]
+    },
+    "inputs": {
+      "dtype": "torch.float64",
+      "maximum_absolute_error": 0.0,
+      "shape": [
+        32,
+        4
+      ]
+    },
+    "probabilities": null,
+    "query_indices": {
+      "dtype": "torch.int64",
+      "maximum_absolute_error": 0,
+      "shape": [
+        16
+      ]
+    },
+    "scores": {
+      "dtype": "torch.float64",
+      "maximum_absolute_error": 1.3322676295501878e-15,
+      "shape": [
+        32,
+        1
+      ]
+    },
+    "targets": {
+      "dtype": "torch.float64",
+      "maximum_absolute_error": 1.3322676295501878e-15,
+      "shape": [
+        32
+      ]
+    }
+  },
+  "execution_scope": "torch-numerics-with-cpu-construction",
+  "family": "fourier",
+  "first_four_rows": {
+    "inputs": [
+      [
+        2.2435314056999087,
+        -0.13182923847032288,
+        -0.3134880078963193,
+        1.2506269689800062
+      ],
+      [
+        -0.606045874379321,
+        -1.3674890834785314,
+        1.685614918751565,
+        -1.0066067665948655
+      ],
+      [
+        -1.4728446186608828,
+        1.942980755707303,
+        -0.8214223352197603,
+        -0.19814432957321265
+      ],
+      [
+        1.412372165497431,
+        1.7370016750751094,
+        -1.3172030646257133,
+        -0.8313274487434233
+      ]
+    ],
+    "scores": [
+      [
+        0.7699426687184567
+      ],
+      [
+        -0.9004914688067155
+      ],
+      [
+        -0.7175616328284293
+      ],
+      [
+        1.602898386655363
+      ]
+    ],
+    "targets": [
+      0.7699426687184567,
+      -0.9004914688067155,
+      -0.7175616328284293,
+      1.602898386655363
+    ]
+  },
+  "generation_replay_archive_resume_seconds": 0.02255542700000035,
+  "same_device_replay": {
+    "context_indices": {
+      "dtype": "torch.int64",
+      "maximum_absolute_error": 0,
+      "shape": [
+        16
+      ]
+    },
+    "inputs": {
+      "dtype": "torch.float64",
+      "maximum_absolute_error": 0.0,
+      "shape": [
+        32,
+        4
+      ]
+    },
+    "probabilities": null,
+    "query_indices": {
+      "dtype": "torch.int64",
+      "maximum_absolute_error": 0,
+      "shape": [
+        16
+      ]
+    },
+    "scores": {
+      "dtype": "torch.float64",
+      "maximum_absolute_error": 0.0,
+      "shape": [
+        32,
+        1
+      ]
+    },
+    "targets": {
+      "dtype": "torch.float64",
+      "maximum_absolute_error": 0.0,
+      "shape": [
+        32
+      ]
+    }
+  },
+  "saved_archive": {
+    "context_indices": {
+      "dtype": "torch.int64",
+      "maximum_absolute_error": 0,
+      "shape": [
+        16
+      ]
+    },
+    "inputs": {
+      "dtype": "torch.float64",
+      "maximum_absolute_error": 0.0,
+      "shape": [
+        32,
+        4
+      ]
+    },
+    "probabilities": null,
+    "query_indices": {
+      "dtype": "torch.int64",
+      "maximum_absolute_error": 0,
+      "shape": [
+        16
+      ]
+    },
+    "scores": {
+      "dtype": "torch.float64",
+      "maximum_absolute_error": 0.0,
+      "shape": [
+        32,
+        1
+      ]
+    },
+    "targets": {
+      "dtype": "torch.float64",
+      "maximum_absolute_error": 0.0,
+      "shape": [
+        32
+      ]
+    }
+  },
+  "seed": 31,
+  "source_task_id": "708315f88833e4acf6f4494cac6f317417c211ff7b600e2dac201ce56a2b5fe2",
+  "status": "PASS",
+  "task_id": 1,
+  "tensor_devices": {
+    "inputs": "cuda",
+    "scores": "cuda",
+    "targets": "cuda"
+  }
+}
