@@ -1,6 +1,6 @@
 # Tree and forest request presets
 
-All 32 tree/forest JSON configurations in `configs/generation` are included in
+The 32 small tree/forest JSON configurations in `configs/generation` are included in
 the primary generator picker, packaged unchanged for the shared local/Colab page.
 Source file attribution and the complete original request remain in optional
 preset settings. Frozen requests retain their mechanism; sampled requests keep
@@ -43,3 +43,9 @@ Existing inspection/native tests also passed during missing-value qualification.
 These captures verify dataset creation and exploration, not full rendered tree
 workbench coverage. Tree diagrams/paths, deeper observation-stage views and the
 rest of #126 remain tracked separately. Hosted interactive Colab remains PENDING.
+
+The later full-stack `tabicl-large-tree-cpu.json` qualification request (up to
+60,000 rows, 900-second budget) is excluded from the quick-start picker. It can
+be supplied manually through request settings on a backend supporting it.
+Coverage open/replay/next browser checks pass; large integer receipt identities
+are retained exactly as strings for browser display.
