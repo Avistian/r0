@@ -1,0 +1,186 @@
+FFFF                                                                     [100%]
+=================================== FAILURES ===================================
+_ test_source_chain_refuses_observation_envelope_before_construction[False-gp-intervention-chain] _
+
+tmp_path = PosixPath('/tmp/pytest-of-avist/pytest-694/test_source_chain_refuses_obse0')
+topology = 'gp-intervention-chain', ordered = False
+
+    @pytest.mark.parametrize("topology", ["gp-intervention-chain", "row-population-chain"])
+    @pytest.mark.parametrize("ordered", [False, True])
+    def test_source_chain_refuses_observation_envelope_before_construction(
+        tmp_path: Path, topology: str, ordered: bool
+    ):
+        recipe, seed, task_id = source(topology)
+        mask = p.MissingnessPlan("mcar", (0,), probability=1.0)
+        observation = (
+            g.OrderedObservationRequest.from_sequence(
+                p.ObservationSequence((p.MaskObservationStage(mask),)), seed=19
+            )
+            if ordered else g.ObservationRequest(mask)
+        )
+        run = g.run_generation(g.RunRequest(
+            recipe, seed=seed, start=task_id, count=1, group_size=1,
+            observation=observation, max_seconds=30, max_bytes=8_000_000,
+        ), tmp_path)
+        assert run.completed == 1, run
+        task = next(iter(g.load_group(next(tmp_path.rglob("data-*.zip")))))
+        assert task.observation_truth is not None
+        assert task.missing_mask is not None
+        assert task.missing_mask[:, 0].all()
+        record = json.loads(task.recipe_json)
+        assert record["recipe"]["version"] == recipe.version
+        assert set(record) != {"recipe", "seed", "task_id", "execution"}
+        draft = {
+            "profile": "explicit-typed-policy-r0-v1", "streams": ["3", "5", "7"],
+            "kind": "hard", "mode": "matched", "bounds_lifecycle": "source-reference-population",
+            "count": 1, "eligibility": [0], "locations": [{"node": 0, "channels": [0]}],
+        }
+        controls = {"topology": topology, "parent_record": record,
+                    "policy_json": json.dumps(draft), "basis": "current"}
+        before = {str(path): (path.read_bytes(), path.stat().st_mtime_ns)
+                  for path in tmp_path.rglob("*") if path.is_file()}
+>       with pytest.raises(ValueError, match="observed|wrapped|observation"):
+E       Failed: DID NOT RAISE ValueError
+
+tests/generation/test_source_chain_observation_boundary.py:73: Failed
+_ test_source_chain_refuses_observation_envelope_before_construction[False-row-population-chain] _
+
+tmp_path = PosixPath('/tmp/pytest-of-avist/pytest-694/test_source_chain_refuses_obse1')
+topology = 'row-population-chain', ordered = False
+
+    @pytest.mark.parametrize("topology", ["gp-intervention-chain", "row-population-chain"])
+    @pytest.mark.parametrize("ordered", [False, True])
+    def test_source_chain_refuses_observation_envelope_before_construction(
+        tmp_path: Path, topology: str, ordered: bool
+    ):
+        recipe, seed, task_id = source(topology)
+        mask = p.MissingnessPlan("mcar", (0,), probability=1.0)
+        observation = (
+            g.OrderedObservationRequest.from_sequence(
+                p.ObservationSequence((p.MaskObservationStage(mask),)), seed=19
+            )
+            if ordered else g.ObservationRequest(mask)
+        )
+        run = g.run_generation(g.RunRequest(
+            recipe, seed=seed, start=task_id, count=1, group_size=1,
+            observation=observation, max_seconds=30, max_bytes=8_000_000,
+        ), tmp_path)
+        assert run.completed == 1, run
+        task = next(iter(g.load_group(next(tmp_path.rglob("data-*.zip")))))
+        assert task.observation_truth is not None
+        assert task.missing_mask is not None
+        assert task.missing_mask[:, 0].all()
+        record = json.loads(task.recipe_json)
+        assert record["recipe"]["version"] == recipe.version
+        assert set(record) != {"recipe", "seed", "task_id", "execution"}
+        draft = {
+            "profile": "explicit-typed-policy-r0-v1", "streams": ["3", "5", "7"],
+            "kind": "hard", "mode": "matched", "bounds_lifecycle": "source-reference-population",
+            "count": 1, "eligibility": [0], "locations": [{"node": 0, "channels": [0]}],
+        }
+        controls = {"topology": topology, "parent_record": record,
+                    "policy_json": json.dumps(draft), "basis": "current"}
+        before = {str(path): (path.read_bytes(), path.stat().st_mtime_ns)
+                  for path in tmp_path.rglob("*") if path.is_file()}
+>       with pytest.raises(ValueError, match="observed|wrapped|observation"):
+E       Failed: DID NOT RAISE ValueError
+
+tests/generation/test_source_chain_observation_boundary.py:73: Failed
+_ test_source_chain_refuses_observation_envelope_before_construction[True-gp-intervention-chain] _
+
+tmp_path = PosixPath('/tmp/pytest-of-avist/pytest-694/test_source_chain_refuses_obse2')
+topology = 'gp-intervention-chain', ordered = True
+
+    @pytest.mark.parametrize("topology", ["gp-intervention-chain", "row-population-chain"])
+    @pytest.mark.parametrize("ordered", [False, True])
+    def test_source_chain_refuses_observation_envelope_before_construction(
+        tmp_path: Path, topology: str, ordered: bool
+    ):
+        recipe, seed, task_id = source(topology)
+        mask = p.MissingnessPlan("mcar", (0,), probability=1.0)
+        observation = (
+            g.OrderedObservationRequest.from_sequence(
+                p.ObservationSequence((p.MaskObservationStage(mask),)), seed=19
+            )
+            if ordered else g.ObservationRequest(mask)
+        )
+        run = g.run_generation(g.RunRequest(
+            recipe, seed=seed, start=task_id, count=1, group_size=1,
+            observation=observation, max_seconds=30, max_bytes=8_000_000,
+        ), tmp_path)
+        assert run.completed == 1, run
+        task = next(iter(g.load_group(next(tmp_path.rglob("data-*.zip")))))
+        assert task.observation_truth is not None
+        assert task.missing_mask is not None
+        assert task.missing_mask[:, 0].all()
+        record = json.loads(task.recipe_json)
+        assert record["recipe"]["version"] == recipe.version
+        assert set(record) != {"recipe", "seed", "task_id", "execution"}
+        draft = {
+            "profile": "explicit-typed-policy-r0-v1", "streams": ["3", "5", "7"],
+            "kind": "hard", "mode": "matched", "bounds_lifecycle": "source-reference-population",
+            "count": 1, "eligibility": [0], "locations": [{"node": 0, "channels": [0]}],
+        }
+        controls = {"topology": topology, "parent_record": record,
+                    "policy_json": json.dumps(draft), "basis": "current"}
+        before = {str(path): (path.read_bytes(), path.stat().st_mtime_ns)
+                  for path in tmp_path.rglob("*") if path.is_file()}
+>       with pytest.raises(ValueError, match="observed|wrapped|observation"):
+E       Failed: DID NOT RAISE ValueError
+
+tests/generation/test_source_chain_observation_boundary.py:73: Failed
+_ test_source_chain_refuses_observation_envelope_before_construction[True-row-population-chain] _
+
+tmp_path = PosixPath('/tmp/pytest-of-avist/pytest-694/test_source_chain_refuses_obse3')
+topology = 'row-population-chain', ordered = True
+
+    @pytest.mark.parametrize("topology", ["gp-intervention-chain", "row-population-chain"])
+    @pytest.mark.parametrize("ordered", [False, True])
+    def test_source_chain_refuses_observation_envelope_before_construction(
+        tmp_path: Path, topology: str, ordered: bool
+    ):
+        recipe, seed, task_id = source(topology)
+        mask = p.MissingnessPlan("mcar", (0,), probability=1.0)
+        observation = (
+            g.OrderedObservationRequest.from_sequence(
+                p.ObservationSequence((p.MaskObservationStage(mask),)), seed=19
+            )
+            if ordered else g.ObservationRequest(mask)
+        )
+        run = g.run_generation(g.RunRequest(
+            recipe, seed=seed, start=task_id, count=1, group_size=1,
+            observation=observation, max_seconds=30, max_bytes=8_000_000,
+        ), tmp_path)
+        assert run.completed == 1, run
+        task = next(iter(g.load_group(next(tmp_path.rglob("data-*.zip")))))
+        assert task.observation_truth is not None
+        assert task.missing_mask is not None
+        assert task.missing_mask[:, 0].all()
+        record = json.loads(task.recipe_json)
+        assert record["recipe"]["version"] == recipe.version
+        assert set(record) != {"recipe", "seed", "task_id", "execution"}
+        draft = {
+            "profile": "explicit-typed-policy-r0-v1", "streams": ["3", "5", "7"],
+            "kind": "hard", "mode": "matched", "bounds_lifecycle": "source-reference-population",
+            "count": 1, "eligibility": [0], "locations": [{"node": 0, "channels": [0]}],
+        }
+        controls = {"topology": topology, "parent_record": record,
+                    "policy_json": json.dumps(draft), "basis": "current"}
+        before = {str(path): (path.read_bytes(), path.stat().st_mtime_ns)
+                  for path in tmp_path.rglob("*") if path.is_file()}
+>       with pytest.raises(ValueError, match="observed|wrapped|observation"):
+E       Failed: DID NOT RAISE ValueError
+
+tests/generation/test_source_chain_observation_boundary.py:73: Failed
+============================= slowest 5 durations ==============================
+0.26s call     tests/generation/test_source_chain_observation_boundary.py::test_source_chain_refuses_observation_envelope_before_construction[True-row-population-chain]
+0.25s call     tests/generation/test_source_chain_observation_boundary.py::test_source_chain_refuses_observation_envelope_before_construction[False-row-population-chain]
+0.25s call     tests/generation/test_source_chain_observation_boundary.py::test_source_chain_refuses_observation_envelope_before_construction[False-gp-intervention-chain]
+0.24s call     tests/generation/test_source_chain_observation_boundary.py::test_source_chain_refuses_observation_envelope_before_construction[True-gp-intervention-chain]
+
+(1 durations < 0.005s hidden.  Use -vv to show these durations.)
+=========================== short test summary info ============================
+FAILED tests/generation/test_source_chain_observation_boundary.py::test_source_chain_refuses_observation_envelope_before_construction[False-gp-intervention-chain]
+FAILED tests/generation/test_source_chain_observation_boundary.py::test_source_chain_refuses_observation_envelope_before_construction[False-row-population-chain]
+FAILED tests/generation/test_source_chain_observation_boundary.py::test_source_chain_refuses_observation_envelope_before_construction[True-gp-intervention-chain]
+FAILED tests/generation/test_source_chain_observation_boundary.py::test_source_chain_refuses_observation_envelope_before_construction[True-row-population-chain]

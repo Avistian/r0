@@ -19,8 +19,10 @@ function resetChainView() {
   $("chain-controls").hidden = true;
   $("chain-policy").value = "";
   const recipe = current?.view.recipe.recipe;
-  const chained = retainedChainVersions.has(recipe?.version);
-  const supported = chained || ordinaryChainSources.has(recipe?.version);
+  const recordKeys = Object.keys(current?.view.recipe || {});
+  const plain = recordKeys.length === 4 && recordKeys.every(key => ["recipe", "seed", "task_id", "execution"].includes(key));
+  const chained = plain && retainedChainVersions.has(recipe?.version);
+  const supported = plain && (chained || ordinaryChainSources.has(recipe?.version));
   chainButton("chain-load", supported);
   for (const id of ["chain-replay", "chain-reset", "chain-download"]) chainButton(id, chained);
   $("chain-notice").textContent = supported

@@ -40,6 +40,8 @@ VERSIONS = {
 
 
 def chain_controls(record: dict[str, Any]) -> dict[str, Any]:
+    if set(record) != {"recipe", "seed", "task_id", "execution"}:
+        raise ValueError("Nested policies cannot discard observation or other source receipts.")
     recipe = record["recipe"]
     if recipe.get("version") not in VERSIONS | GP_VERSIONS | ROW_VERSIONS:
         raise ValueError(

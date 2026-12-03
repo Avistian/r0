@@ -16,6 +16,8 @@ def construct_chain(fields: dict[str, Any], *, limits: p.CausalLimits) -> p.Inte
     if set(fields) != {"parent_record", "policy_json", "basis"}:
         raise ValueError("chain construction requires its retained parent, policy and basis")
     record = json.loads(json.dumps(fields["parent_record"], allow_nan=False))
+    if set(record) != {"recipe", "seed", "task_id", "execution"}:
+        raise ValueError("Nested policies cannot discard observation or other source receipts.")
     parent = p.recipe_from_dict(record["recipe"], limits=limits)
     if not isinstance(parent, (*ORIGIN_TYPES, p.InterventionChain)):
         raise ValueError(
