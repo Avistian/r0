@@ -1,0 +1,26 @@
+[
+  {
+    "name": "direct-forest-cpu",
+    "trees": 32,
+    "soft": false
+  },
+  {
+    "name": "probability-forest-cpu",
+    "trees": 3,
+    "soft": false
+  },
+  {
+    "name": "forest-resampling-cpu",
+    "trees": 4,
+    "soft": false
+  },
+  {
+    "name": "sampled-tree-ensemble-cpu",
+    "trees": 3,
+    "soft": true
+  },
+  {
+    "difficulty": "context_learning_curve",
+    "status": "partial"
+  }
+]
