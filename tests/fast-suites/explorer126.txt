@@ -6,3 +6,4 @@ tests/explorer/test_tree_workbench.py
 tests/explorer/test_observation_view.py
 tests/explorer/test_difficulty_view.py
 tests/priors/test_tree_extension_source_inspection.py
+tests/explorer/test_mixture_view.py

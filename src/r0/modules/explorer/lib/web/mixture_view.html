@@ -1,0 +1,16 @@
+<details id="mixture-view"><summary>Mixture accounting (optional)</summary><article>
+<h3>Planned quotas and recorded outcomes</h3>
+<p class="muted">Inspect an explicit coverage plan. Saved campaign outcomes and online checkpoint counts remain separate: they may describe overlapping datasets. This does not generate, resume, consume or filter tasks.</p>
+<label>Coverage plan JSON<textarea id="mixture-view-plan" rows="6" spellcheck="false" placeholder="Paste the complete coverage-plan document"></textarea></label>
+<label>Saved campaign path within output folder (optional)<input id="mixture-view-path" placeholder="campaign-name"></label>
+<label>Online coverage checkpoint JSON (optional)<textarea id="mixture-view-checkpoint" rows="3" spellcheck="false" placeholder="Paste OnlineCoverageStream.state_dict()"></textarea></label>
+<button id="mixture-view-load">Inspect mixture accounting</button><p id="mixture-view-notice" class="muted" aria-live="polite"></p>
+<div id="mixture-view-content" hidden>
+<h4>Planned candidate quotas</h4><p class="muted">These are declared allocations, not evidence that candidates were generated or accepted.</p><div id="mixture-view-planned" class="graph-scroll"></div>
+<h4>Saved campaign outcomes</h4><p id="mixture-view-saved-note" class="muted"></p><div id="mixture-view-saved" class="graph-scroll"></div><div id="mixture-view-attempts" class="graph-scroll"></div>
+<h4>Online checkpoint records</h4><p id="mixture-view-online-note" class="muted"></p><div id="mixture-view-online" class="graph-scroll"></div>
+<p id="mixture-view-unavailable" class="muted"></p>
+<details><summary>Per-stratum outcomes and declared configuration versions</summary><div id="mixture-view-strata" class="graph-scroll"></div><div id="mixture-view-versions" class="graph-scroll"></div></details>
+<details><summary>Exact reports, evidence scope and checkpoint</summary><pre id="mixture-view-record"></pre></details>
+<button id="mixture-view-download">Download mixture accounting JSON</button>
+</div></article></details>
