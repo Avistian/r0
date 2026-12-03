@@ -1,6 +1,7 @@
 "use strict";
 let chainDraftEpisode = null, chainControlFamily = null;
-const ordinaryChainSources = new Set(["functional-causal-v1", "functional-causal-v2", "native-causal-v1", "native-vector-causal-v1", "converted-causal-v1"]);
+const ordinaryChainSources = new Set(["functional-causal-v1", "functional-causal-v2", "native-causal-v1", "native-vector-causal-v1", "converted-causal-v1", "gp-root-dag-v1", "gp-root-calibration-v1", "gp-root-calibration-query-v1"]);
+const retainedChainVersions = new Set(["intervention-chain-r0-v1", "gp-intervention-chain-r0-v1"]);
 function chainButton(id, enabled) {
   $(id).disabled = !enabled;
   $(id).dataset.unavailable = String(!enabled);
@@ -18,18 +19,18 @@ function resetChainView() {
   $("chain-controls").hidden = true;
   $("chain-policy").value = "";
   const recipe = current?.view.recipe.recipe;
-  const chained = recipe?.version === "intervention-chain-r0-v1";
+  const chained = retainedChainVersions.has(recipe?.version);
   const supported = chained || ordinaryChainSources.has(recipe?.version);
   chainButton("chain-load", supported);
   for (const id of ["chain-replay", "chain-reset", "chain-download"]) chainButton(id, chained);
   $("chain-notice").textContent = supported
-    ? `${chained ? recipe.steps.length : 0} retained policy steps. Each append is saved with its immediate parent and original source.`
-    : "Nested policies need an ordinary causal graph. GP, population, sampled-graph and observation wrappers remain unsupported.";
+    ? `${chained ? recipe.steps.length : 0} retained policy steps. Each append is saved with its immediate parent and original source. GP chains retain actual root draws and the original target calibration.`
+    : "Nested policies support ordinary and retained GP causal sources. Row-population, sampled-graph and observation wrappers remain unsupported.";
   table("chain-steps", ["Order", "Sampling basis", "Selected nodes", "Immediate parent"],
     (chained ? recipe.steps : []).map((step, index) => [index + 1, step.basis, step.policy.selected.join(", "), step.parent_id]));
   chainControlFamily = chained ? $("family").value : null;
   if (chained) {
-    for (const id of ["mechanism-load", "intervention-load", "policy-create", "pair-create", "curve", "tree-load", "difficulty-view-curve"]) {
+    for (const id of ["mechanism-load", "intervention-load", "policy-create", "pair-create", "curve", "tree-load", "difficulty-view-curve", "gp-root-load", "gp-root-replay", "gp-query-create", "gp-fit-create", "policy-draft", "policy-add-location", "intervention-add", "intervention-create"]) {
       chainButton(id, false);
       $(id).dataset.chainPending = "true";
       $(id).title = "This inspector does not yet support retained chains. Use chain receipts, replay, or reset to the original graph.";
@@ -59,14 +60,14 @@ $("chain-append").onclick = () => act("Appending, replaying and saving the next 
 $("chain-replay").onclick = () => act("Replaying the complete retained chain…", async () => show(await request("chain_replay", limits())));
 $("chain-reset").onclick = () => act("Opening and saving the original graph…", async () => show(await request("chain_reset", limits())));
 $("chain-download").onclick = () => {
-  if (current?.view.recipe.recipe.version === "intervention-chain-r0-v1") download("intervention-chain-record.json", new Blob([current.recipe_json], {type:"application/json"}));
+  if (retainedChainVersions.has(current?.view.recipe.recipe.version)) download("intervention-chain-record.json", new Blob([current.recipe_json], {type:"application/json"}));
 };
 $("family").addEventListener("change", () => {
   if ($("next").dataset.chainPending === "true" && $("family").value !== chainControlFamily) {
     delete $("next").dataset.chainPending;
     chainButton("next", true);
     $("next").textContent = "Next task";
-  } else if (chainControlFamily !== null && $("family").value === chainControlFamily && current?.view.recipe.recipe.version === "intervention-chain-r0-v1") {
+  } else if (chainControlFamily !== null && $("family").value === chainControlFamily && retainedChainVersions.has(current?.view.recipe.recipe.version)) {
     chainButton("next", false);
     $("next").dataset.chainPending = "true";
     $("next").textContent = "Retained chain — use replay below";

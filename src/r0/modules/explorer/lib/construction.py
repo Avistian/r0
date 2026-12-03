@@ -1,5 +1,6 @@
 """Workbench controls adapt to public sampled-graph construction APIs."""
 
+import json
 from dataclasses import asdict, replace
 from pathlib import Path
 from typing import Any, cast
@@ -10,6 +11,7 @@ from r0.modules.explorer.lib.converted import converted_editor, converted_exampl
 from r0.modules.explorer.lib.convolution_examples import convolution_examples
 from r0.modules.explorer.lib.gp_column_examples import gp_column_examples
 from r0.modules.explorer.lib.gp_root_examples import gp_root_examples
+from r0.modules.explorer.lib.identities import identity_numbers
 from r0.modules.explorer.lib.innovation_examples import innovation_examples
 from r0.modules.explorer.lib.native import (
     native_example,
@@ -320,3 +322,38 @@ def guarded_archive_version(version: object) -> bool:
         "prototype-batch-network-request-v1",
         "prototype-batch-network-realized-v1",
     )
+
+
+def construction_examples_payload() -> dict[str, Any]:
+    """Keep authored numeric tokens alongside the display-friendly example mapping."""
+    examples = construction_examples()
+    return {
+        "examples": examples,
+        "examples_json": {key: json.dumps(value) for key, value in examples.items()},
+    }
+
+
+def construction_request(data: dict[str, Any]) -> dict[str, Any]:
+    """Build the guarded one-task request without rounding authored control tokens."""
+    normalized = identity_numbers(data, for_browser=False)
+    seed = normalized["construction_seed"]
+    if isinstance(seed, str) and seed.isdecimal():
+        seed = int(seed)
+    if type(seed) is not int:
+        raise ValueError("construction seed must be an integer")
+    return {
+        "construction": {
+            "controls_json": normalized["controls_json"]
+            if "controls_json" in normalized
+            else json.dumps(normalized["controls"], allow_nan=False),
+            "seed": seed,
+        },
+        "seed": normalized["seed"],
+        "start": normalized["task_id"],
+        "count": 1,
+        "group_size": 1,
+        "max_seconds": data.get("max_seconds", 60),
+        "max_bytes": data.get("max_bytes", 256 * 1024**2),
+        "device": data.get("device", "cpu"),
+        "causal_limits": asdict(caller_limits(data)),
+    }

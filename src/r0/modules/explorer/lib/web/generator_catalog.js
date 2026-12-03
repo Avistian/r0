@@ -35,7 +35,7 @@ function refreshGeneratorCatalog() {
   $("family").value = selected || Object.keys(examples)[0];
 }
 function constructionCommonSettings() {
-  const controls = JSON.parse($("construction-controls").value);
+  const controls = parseRecipeJSON($("construction-controls").value);
   const task = controls.task || controls.skeleton?.task || controls.source?.task || controls;
   const editable = Boolean(controls.task && shapeEditableTopologies.has(controls.topology));
   for (const [id, field] of Object.entries({rows:"rows",context:"context_rows",features:"features",active:"active_features","task-type":"task_type",classes:"classes"})) {
@@ -53,8 +53,8 @@ function selectCatalogConstruction() {
   $("construction-family").value = name;
   originalConstructionChange();
   if (constructionDrafts.has(name)) {
-    const controls = JSON.parse(constructionDrafts.get(name));
-    $("construction-controls").value = pretty(controls);
+    const controls = parseRecipeJSON(constructionDrafts.get(name));
+    $("construction-controls").value = recipeJSONStringify(controls);
     fillInnovationControls(controls); fillConverterControls(controls);
   }
   constructionCommonSettings();
@@ -64,7 +64,7 @@ function rememberConstruction() {
 }
 async function generateCatalogConstruction() {
   rememberConstruction();
-  const result = await request("construct", {controls:JSON.parse($("construction-controls").value), construction_seed:$("construction-seed").value, seed:$("seed").value, task_id:$("task-id").value, ...limits()});
+  const result = await request("construct", {controls_json:$("construction-controls").value, construction_seed:$("construction-seed").value, seed:$("seed").value, task_id:$("task-id").value, ...limits()});
   catalogConstructionOrigins.set(JSON.stringify(result.view.recipe.recipe), $("family").value);
   show(result);
 }
@@ -90,7 +90,7 @@ for (const id of ["rows", "context"]) {
   $(id).onchange = () => {
     if (!isCatalogConstruction()) return original();
     act("Updating preset size…", async () => {
-      const controls = JSON.parse($("construction-controls").value), task = controls.task;
+      const controls = parseRecipeJSON($("construction-controls").value), task = controls.task;
       if (!task || !shapeEditableTopologies.has(controls.topology)) throw new Error("Use this preset's mechanism settings to change its population.");
       if (id === "rows") {
         const rows = number("rows");
@@ -102,7 +102,7 @@ for (const id of ["rows", "context"]) {
         if (!Number.isInteger(context) || context < 1 || context >= task.rows) throw new Error("Context rows must leave at least one query row.");
         task.context_rows = context;
       }
-      $("construction-controls").value = pretty(controls);
+      $("construction-controls").value = recipeJSONStringify(controls);
       rememberConstruction(); constructionCommonSettings();
     });
   };

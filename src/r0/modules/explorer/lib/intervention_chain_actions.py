@@ -12,6 +12,13 @@ from r0.modules.priors.lib.representatives import record_fingerprint
 if TYPE_CHECKING:
     from r0.modules.explorer.lib.session import ExplorerSession
 
+GP_VERSIONS = {
+    "gp-root-dag-v1",
+    "gp-root-calibration-v1",
+    "gp-root-calibration-query-v1",
+    "gp-intervention-chain-r0-v1",
+}
+CHAIN_VERSIONS = {"intervention-chain-r0-v1", "gp-intervention-chain-r0-v1"}
 VERSIONS = {
     "functional-causal-v1",
     "functional-causal-v2",
@@ -24,12 +31,15 @@ VERSIONS = {
 
 def chain_controls(record: dict[str, Any]) -> dict[str, Any]:
     recipe = record["recipe"]
-    if recipe.get("version") not in VERSIONS:
+    if recipe.get("version") not in VERSIONS | GP_VERSIONS:
         raise ValueError(
             "Nested policies support ordinary causal graphs. "
-            "GP, population and sampled graph wrappers remain unsupported."
+            "Row-population and sampled graph wrappers remain unsupported."
         )
-    origin = recipe.get("origin", recipe)
+    gp = recipe["version"] in GP_VERSIONS
+    source = recipe["source"] if recipe["version"] == "gp-intervention-chain-r0-v1" else recipe
+    gp_original = source if source["version"] == "gp-root-dag-v1" else source.get("original")
+    origin = gp_original["base"] if gp else recipe.get("origin", recipe)
     target = origin["target"]
     version = origin["version"]
     labels = (
@@ -72,7 +82,15 @@ def chain_controls(record: dict[str, Any]) -> dict[str, Any]:
         "eligibility": [node],
         "locations": [address],
     }
+    if gp:
+        draft.update(
+            bounds_lifecycle="source-reference-population",
+            reference_rows=origin["task"]["rows"],
+            reference_seed=str(gp_original["source"]["seed"]),
+            reference_task_id=str(gp_original["source"]["task_id"]),
+        )
     return {
+        "kind": "gp" if gp else "ordinary",
         "policy_json": json.dumps(draft, indent=2),
         "steps": [
             {
@@ -121,7 +139,9 @@ def chain_action(
         request["construction"] = {
             "controls_json": json.dumps(
                 {
-                    "topology": "intervention-chain",
+                    "topology": "gp-intervention-chain"
+                    if controls["kind"] == "gp"
+                    else "intervention-chain",
                     "parent_record": record,
                     "policy_json": data["policy_json"],
                     "basis": data["basis"],
@@ -131,10 +151,12 @@ def chain_action(
             "seed": 0,
         }
     else:
-        if record["recipe"]["version"] != "intervention-chain-r0-v1":
+        if record["recipe"]["version"] not in CHAIN_VERSIONS:
             raise ValueError("Append a policy step before replaying or resetting a chain.")
         request["recipe"] = (
-            record["recipe"]["origin"] if action == "chain_reset" else record["recipe"]
+            record["recipe"]["source" if controls["kind"] == "gp" else "origin"]
+            if action == "chain_reset"
+            else record["recipe"]
         )
     previous = (
         session.task,

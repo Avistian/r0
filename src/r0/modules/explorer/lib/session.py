@@ -9,7 +9,8 @@ from typing import Any, cast
 from r0.modules.explorer.lib.comparisons import SavedPair, create_pair, open_pair, pair_bundle
 from r0.modules.explorer.lib.construction import (
     caller_limits,
-    construction_examples,
+    construction_examples_payload,
+    construction_request,
     frozen_archive_version,
     guarded_archive_version,
     population_identity,
@@ -134,28 +135,9 @@ class ExplorerSession:
         if population is not None:
             return _identity_numbers(population, for_browser=True)
         if action == "construction_examples":
-            return {"examples": construction_examples()}
+            return construction_examples_payload()
         if action == "construct":
-            normalized = _identity_numbers(data, for_browser=False)
-            seed = normalized["construction_seed"]
-            if isinstance(seed, str) and seed.isdecimal():
-                seed = int(seed)
-            if type(seed) is not int:
-                raise ValueError("construction seed must be an integer")
-            request = {
-                "construction": {
-                    "controls_json": json.dumps(normalized["controls"], allow_nan=False),
-                    "seed": seed,
-                },
-                "seed": normalized["seed"],
-                "start": normalized["task_id"],
-                "count": 1,
-                "group_size": 1,
-                "max_seconds": data.get("max_seconds", 60),
-                "max_bytes": data.get("max_bytes", 256 * 1024**2),
-                "device": data.get("device", "cpu"),
-                "causal_limits": asdict(caller_limits(data)),
-            }
+            request = construction_request(data)
             self.task, self.archive, self.run = run_saved_document(self.output_dir, request)
             self.pair, self.edit = None, None
             self.intervention = None

@@ -153,6 +153,15 @@ def explain_generation(
             raise ValueError("standalone networks do not have composite children")
         return {**standalone_network_steps(task, indices, add, limits=limits), "nodes": nodes}
 
+    if record["recipe"].get("version") == "gp-intervention-chain-r0-v1":
+        from r0.modules.priors.lib.gp_chain_inspection import gp_chain_steps
+
+        if component is not None:
+            raise ValueError("GP chains do not have composite children")
+        return {
+            **gp_chain_steps(task, indices, add, nodes, column_start=column_start, limits=limits),
+            "nodes": nodes,
+        }
     if record["recipe"].get("version") == "intervention-chain-r0-v1":
         from r0.modules.priors.lib.intervention_chain_inspection import chain_steps
 

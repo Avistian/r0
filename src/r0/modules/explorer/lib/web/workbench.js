@@ -80,7 +80,7 @@ function selectMechanismNode() {
   if(observationDraft)for(const [id,value] of Object.entries(observationDraft))$(id).value=value;
   causalStructure();
 }
-function fillConstructionPreset() {const example=constructionExamples[$("construction-family").value]; fillInnovationControls(example); fillConverterControls(example); $("construction-controls").value=pretty(example); $("construction-seed").disabled=["native","network-authored"].includes(example.topology); $("sampled-native-controls-note").hidden=!["sampled-native","sampled-native-vector"].includes(example.topology); $("parent-controls-note").hidden=!example.composition; $("fitted-controls-note").hidden=!["fitted","sampled-fitted"].includes(example.topology); $("sampled-fitted-controls-note").hidden=example.topology!=="sampled-fitted"; networkConstructionNote(example); $("xgboost-controls-note").hidden=example.topology!=="xgboost-fitted"; $("population-fitted-controls-note").hidden=!["population-fitted","sampled-population-fitted"].includes(example.topology); $("sampled-population-controls-note").hidden=example.topology!=="sampled-population-fitted";}
+function fillConstructionPreset() {const example=constructionExamples[$("construction-family").value]; fillInnovationControls(example); fillConverterControls(example); $("construction-controls").value=recipeJSONStringify(example); $("construction-seed").disabled=["native","network-authored"].includes(example.topology); $("sampled-native-controls-note").hidden=!["sampled-native","sampled-native-vector"].includes(example.topology); $("parent-controls-note").hidden=!example.composition; $("fitted-controls-note").hidden=!["fitted","sampled-fitted"].includes(example.topology); $("sampled-fitted-controls-note").hidden=example.topology!=="sampled-fitted"; networkConstructionNote(example); $("xgboost-controls-note").hidden=example.topology!=="xgboost-fitted"; $("population-fitted-controls-note").hidden=!["population-fitted","sampled-population-fitted"].includes(example.topology); $("sampled-population-controls-note").hidden=example.topology!=="sampled-population-fitted";}
 $("construction-family").onchange = fillConstructionPreset;
 $("construct").onclick = () => act("Constructing, generating and saving mechanism…", async () => show(await request("construct", {controls:JSON.parse($("construction-controls").value), construction_seed:$("construction-seed").value, seed:$("seed").value, task_id:$("task-id").value, ...limits()})));
 $("mechanism-load").onclick = () => act("Verifying mechanism archive…", async () => {
@@ -114,7 +114,7 @@ $("edit-export").onclick=()=>act("Exporting mechanism edit…",async()=>{
   download(result.name,new Blob([Uint8Array.from(atob(result.data),c=>c.charCodeAt(0))],{type:result.mime}));
 });
 request("construction_examples").then(result=>{
-  constructionExamples=result.examples;
+  constructionExamples=Object.fromEntries(Object.entries(result.examples_json).map(([key,text])=>[key,parseRecipeJSON(text)]));
   $("construction-family").replaceChildren(...Object.keys(constructionExamples).map(name=>new Option(name,name)));
   fillConstructionPreset();
   if (typeof refreshGeneratorCatalog === "function") refreshGeneratorCatalog();
