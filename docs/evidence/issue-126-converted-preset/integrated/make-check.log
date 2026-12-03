@@ -1,0 +1,117 @@
+python3 scripts/run_check.py python scripts/check_checkout.py && python3 scripts/run_check.py python scripts/check_hooks.py
+Interpreter: /home/avist/Projects/r0/.venv/bin/python3
+r0 source: /tmp/r0-explorer126-integrated-final/src/r0/__init__.py
+Expected package: /tmp/r0-explorer126-integrated-final/src/r0
+Active commit hook: /tmp/r0-explorer126-integrated-final/.githooks/pre-commit
+python3 scripts/run_check.py python scripts/check_tracked_files.py
+python3 scripts/run_check.py python scripts/check_artifact_sizes.py
+python3 scripts/run_check.py ruff format --check .
+2642 files already formatted
+python3 scripts/run_check.py ruff check .
+All checks passed!
+python3 scripts/run_check.py pyright
+0 errors, 0 warnings, 0 informations
+python3 scripts/run_check.py lint-imports
+
+╔══╗─────────▶╔╗ ╔╗      ╔╗◀───┐
+╚╣╠╝◀─────┐  ╔╝╚╗║║────▶╔╝╚╗   │
+ ║║   ╔══╦══╦╩╗╔╝║║  ╔╦═╩╗╔╝╔═╦══╗
+ ║║╔══╣╔╗║╔╗║╔╣║ ║║ ╔╬╣╔╗║║ ║│║╔═╝
+╔╣╠╣║║║╚╝║╚╝║║║╚╗║╚═╝║║║║║╚╗║═╣║
+╚══╩╩╩╣╔═╩══╩╝╚═╝╚═══╩╩╝╚╩═╩╩═╩╝
+  └──▶║║                    ▲ 
+      ╚╝────────────────────┘
+
+
+---------
+Contracts
+---------
+
+Analyzed 1172 files, 11463 dependencies.
+----------------------------------------
+
+Layers KEPT
+ADR 0002: the training path never sees real data KEPT
+Only the adapter imports relbench KEPT
+Comparison stays isolated from training and real-data adapters KEPT
+
+Contracts: 4 kept, 0 broken.
+python3 scripts/run_check.py python scripts/check_module_tests.py
+python3 scripts/run_check.py python scripts/check_file_tokens.py
+OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 python3 scripts/run_check.py pytest @tests/fast-suite.txt @tests/fast-suites/categorical-quality.txt @tests/fast-suites/causal-archive-limits.txt @tests/fast-suites/comparison-subprocess-budget.txt @tests/fast-suites/context-quality.txt @tests/fast-suites/direct-forest-inspection.txt @tests/fast-suites/dirichlet-activation.txt @tests/fast-suites/expensive-workflows.txt @tests/fast-suites/explorer126.txt @tests/fast-suites/full-hyperprior-vector.txt @tests/fast-suites/kumo-argmax.txt @tests/fast-suites/kumo-cluster.txt @tests/fast-suites/native-quality.txt @tests/fast-suites/native-vector-quality.txt @tests/fast-suites/observed-class-probabilities.txt @tests/fast-suites/ordered-direct-forest-inspection.txt @tests/fast-suites/ordinary-chains.txt @tests/fast-suites/paper-categorical.txt @tests/fast-suites/pfn-gp.txt @tests/fast-suites/positive-log.txt @tests/fast-suites/quality-projection.txt @tests/fast-suites/requested-inspection.txt @tests/fast-suites/source-quality.txt @tests/fast-suites/tabicl-context.txt @tests/fast-suites/typed-uniform.txt --durations=10
+........................................................................ [  1%]
+........................................................................ [  3%]
+........................................................................ [  5%]
+........................................................................ [  7%]
+........................................................................ [  8%]
+........................................................................ [ 10%]
+........................................................................ [ 12%]
+........................................................................ [ 14%]
+........................................................................ [ 15%]
+........................................................................ [ 17%]
+........................................................................ [ 19%]
+........................................................................ [ 21%]
+........................................................................ [ 22%]
+........................................................................ [ 24%]
+........................................................................ [ 26%]
+........................................................................ [ 28%]
+........................................................................ [ 29%]
+........................................................................ [ 31%]
+........................................................................ [ 33%]
+........................................................................ [ 35%]
+........................................................................ [ 36%]
+........................................................................ [ 38%]
+............................................................s........... [ 40%]
+........................................................................ [ 42%]
+........................................................................ [ 43%]
+........................................................................ [ 45%]
+........................................................................ [ 47%]
+........................................................................ [ 49%]
+........................................................................ [ 50%]
+........................................................................ [ 52%]
+........................................................................ [ 54%]
+........................................................................ [ 56%]
+........................................................................ [ 57%]
+........................................................................ [ 59%]
+........................................................................ [ 61%]
+........................................................................ [ 63%]
+........................................................................ [ 64%]
+........................................................................ [ 66%]
+........................................................................ [ 68%]
+........................................................................ [ 70%]
+........................................................................ [ 71%]
+........................................................................ [ 73%]
+........................................................................ [ 75%]
+........................................................................ [ 77%]
+........................................................................ [ 78%]
+........................................................................ [ 80%]
+........................................................................ [ 82%]
+........................................................................ [ 84%]
+........................................................................ [ 85%]
+........................................................................ [ 87%]
+........................................................................ [ 89%]
+........................................................................ [ 91%]
+........................................................................ [ 92%]
+........................................................................ [ 94%]
+........................................................................ [ 96%]
+........................................................................ [ 98%]
+........................................................................ [ 99%]
+....                                                                     [100%]
+=============================== warnings summary ===============================
+tests/priors/test_fitted_tree_contract.py::test_observed_classes_match_retained_targets
+  /home/avist/Projects/r0/.venv/lib/python3.12/site-packages/sklearn/tree/_classes.py:289: UserWarning: The number of unique classes is greater than 50% of the number of samples. `y` could represent a regression problem, not a classification problem.
+    check_classification_targets(y)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+============================= slowest 10 durations =============================
+7.92s call     tests/explorer/test_sampled_xgboost_construction.py::test_sampled_xgboost_create_save_open_replay_retains_actual_fit[pinned]
+7.42s call     tests/explorer/test_training_sampler.py::test_training_preview_matches_online_stream_and_saved_reopen
+7.32s call     tests/explorer/test_mixture_view.py::test_saved_acceptance_rejection_pending_and_retry_denominators
+6.11s call     tests/explorer/test_typed_parent_topology_workbench.py::test_parent_topology_workbench_retains_composition[tabiclv2-functional]
+5.78s call     tests/explorer/test_gp_sampled_policy_workbench.py::test_gp_policy_session_saves_json_native_pair
+5.54s call     tests/generation/test_categorical_quality.py::test_default_fresh_mixture_delivers_distinct_addressed_quality_mechanisms[converted]
+5.15s call     tests/cli/test_mixture_cli.py::test_mixture_cli_generation_resume_and_inspection
+5.04s call     tests/cli/test_generate.py::test_generate_save_reload_resume
+4.97s call     tests/explorer/test_dual_target_view.py::test_spatial_dual_target_generates_opens_and_replays_in_explorer
+4.94s call     tests/explorer/test_request_presets.py::test_failed_preview_readout_keeps_previous_active_dataset
+4107 passed, 1 skipped, 6 deselected, 1 warning in 252.03s (0:04:12)

@@ -1,0 +1,24 @@
+{
+  "status": "PASS",
+  "active_episode": "71d6d9292d6bf71ba880649f4fae199d49694c65bb4fcf73b7570d75a2bfa70e",
+  "arithmetic_state": "7310b6fcbd5d8628e5517bdb7f810f2efc1524439b10d8f287589583f3f69354",
+  "verified_state": "154087cd90e5ff0d07c375af99fc56b60fb15576a7ab8ed2822079bec8754cab",
+  "refusal": "saved path must be inside the explorer output directory",
+  "exceptions": [],
+  "downloads": [
+    {
+      "frameId": "7CB8D42AA0E75BC0A04BEE5FB851F13D",
+      "guid": "268316e3-7ba8-45ca-bd3e-dcf222633c5c",
+      "url": "blob:http://127.0.0.1:8797/712fe6d6-ff60-42d0-9070-d682638d2703",
+      "suggestedFilename": "adaptive-policy-history.json",
+      "state": "completed"
+    },
+    {
+      "frameId": "7CB8D42AA0E75BC0A04BEE5FB851F13D",
+      "guid": "09946918-4922-43de-80cd-dd5597c328dc",
+      "url": "blob:http://127.0.0.1:8797/e9ad85d3-720f-46d3-9129-f2c51d8fb5fc",
+      "suggestedFilename": "adaptive-policy-history.json",
+      "state": "completed"
+    }
+  ]
+}

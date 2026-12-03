@@ -1,0 +1,59 @@
+F..............                                                          [100%]
+=================================== FAILURES ===================================
+___________ test_batch_guarded_comparison_sampling_and_stale_refusal ___________
+
+tmp_path = PosixPath('/tmp/pytest-of-avist/pytest-661/test_batch_guarded_comparison_0')
+
+    def test_batch_guarded_comparison_sampling_and_stale_refusal(tmp_path: Path):
+        session = ExplorerSession(tmp_path)
+        source, baseline = original(session)
+        explicit = session.request(
+            "intervene",
+            {
+                "interventions_json": json.dumps([asdict(p.HardIntervention(0, (0,), (2.0,)))]),
+                "mode": "matched",
+                "population": 1,
+                "max_seconds": 30,
+            },
+        )
+        assert explicit["recipe_json"] == baseline["recipe_json"]
+        draft = {
+            "streams": ["9007199254740997", "9007199254740999"],
+            "count": 1,
+            "locations": [{"node": 0, "channels": [0], "location": "readout"}],
+        }
+        sampled = session.request(
+            "sample_intervention_policy", {"policy_json": json.dumps(draft), "max_seconds": 30}
+        )
+        pair = sampled["intervention"]
+        loaded = g.load_causal_pair(tmp_path / pair["path"])
+        policy = p.recipe_from_dict(json.loads(loaded.after.recipe_json)["recipe"])
+        assert isinstance(policy, p.SampledBatchPolicy)
+        assert asdict(policy.source) == asdict(source)
+        expected = p.sample_batch_intervention_policy(
+            p.BatchInterventionPolicyRequest(
+                source,
+                (p.InterventionPolicyLocation(0, channels=(0,), location="readout"),),
+                eligibility=(0,),
+                count=1,
+            ),
+            selection_rng=np.random.default_rng(9007199254740997),
+            value_rng=np.random.default_rng(9007199254740999),
+        )
+        assert policy.initial == expected.initial
+        assert policy.interventions == expected.interventions
+        assert session.task is not None
+        assert loaded.before.recipe_json == session.task.recipe_json
+        reopened = ExplorerSession(tmp_path).request(
+            "open_intervention", {"path": pair["path"], "max_seconds": 30}
+        )
+        assert reopened["intervention"] == pair
+        files = sorted(str(path) for path in tmp_path.rglob("*"))
+>       with pytest.raises(ValueError, match="changed in another view"):
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'changed in another view'
+E         Actual message: 'The active dataset changed; reload its controls'
+
+tests/explorer/test_batch_policy_workbench.py:85: AssertionError
+=========================== short test summary info ============================
+FAILED tests/explorer/test_batch_policy_workbench.py::test_batch_guarded_comparison_sampling_and_stale_refusal

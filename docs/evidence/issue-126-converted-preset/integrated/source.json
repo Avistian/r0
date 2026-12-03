@@ -1,0 +1,8 @@
+{
+  "source": "1f5c3e0b16025dfa0fc3a8fe85d3c7163d1cf667",
+  "r0_file": "/tmp/r0-explorer126-integrated-final/src/r0/__init__.py",
+  "server": "scripts/run_check.py python -u -c serve_explorer",
+  "url": "http://127.0.0.1:8797/",
+  "chrome_port": 9253,
+  "make_check_exit": 0
+}
