@@ -1,0 +1,8 @@
+...............                                                          [100%]
+============================= slowest 6 durations ==============================
+5.40s call     tests/explorer/test_rejection_view.py::test_exhausted_return_is_not_acceptance_and_unassessed_filter_not_invented
+3.06s call     tests/explorer/test_rejection_view.py::test_retained_filter_scope_request_and_full_task_validation[False]
+3.01s call     tests/explorer/test_rejection_view.py::test_retained_filter_scope_request_and_full_task_validation[True]
+0.21s call     tests/generation/test_quality_retry.py::test_native_fixed_source_and_frozen_filter_custody
+0.14s call     tests/generation/test_requested_inspection.py::test_saved_and_cursor_resumed_networks_inspect_without_mutating_archives
+0.04s call     tests/generation/test_requested_inspection.py::test_fresh_network_ordered_trace_keeps_original_identity_and_values

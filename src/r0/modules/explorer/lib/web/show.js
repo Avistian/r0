@@ -5,6 +5,7 @@ function show(result) {
   clearGPRootCapabilities();
   clearXGBPopulationCapabilities();
   current = result; const view = result.view;
+  resetRejectionView();
   resetTreeWorkbench(); resetObservationView(); resetDifficultyView(); resetTreeResponse(); resetObservationCompare(); resetDualTargetView();
   $("empty").hidden = true; $("results").hidden = false;
   $("next").textContent=view.recipe.recipe.version==="gp-column-recipe-v1" ? "Next GP population + target" : isPrototypeBatch(view.recipe.recipe) ? "Next population" : "Next task";

@@ -354,7 +354,12 @@ def quality_record_matches(
             None
             if attempt["filter"] is None
             else tabicl_filter_from_dict(
-                attempt["filter"], x[:, attempt["columns"]].copy(), y, limits=limits
+                attempt["filter"],
+                x[c][:, attempt["columns"]].copy()
+                if policy.context_only
+                else x[:, attempt["columns"]].copy(),
+                y[c] if policy.context_only else y,
+                limits=limits,
             )
         )
         result = assess_source_quality(
