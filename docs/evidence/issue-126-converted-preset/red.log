@@ -1,0 +1,129 @@
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+_ test_converter_picker_presets_generate_and_replay_seed17[Typed categorical converter pipelines] _
+
+tmp_path = PosixPath('/tmp/pytest-of-avist/pytest-658/test_converter_picker_presets_0')
+name = 'Typed categorical converter pipelines'
+
+    @pytest.mark.parametrize("name", [
+        "Typed categorical converter pipelines",
+        "Typed converters + innovations (r0 extension)",
+    ])
+    def test_converter_picker_presets_generate_and_replay_seed17(tmp_path: Path, name: str) -> None:
+        session = ExplorerSession(tmp_path)
+        examples = session.request("construction_examples", {})["examples_json"]
+        controls = json.loads(examples[name])
+>       source = g.GraphConstruction(json.dumps(controls), 17).build(p.CausalLimits())
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/explorer/test_converted_preset_generation.py:22: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/r0/modules/generation/lib/construction.py:422: in build
+    return construct_graph(fields, seed=self.seed, limits=limits)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/r0/modules/generation/lib/construction.py:134: in construct_graph
+    return priors.sample_converted_graph(
+src/r0/modules/priors/lib/converted_graph_sampling.py:36: in sample_converted_graph
+    plan = plan_converted_graph(request, context, staged["raw"])
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/r0/modules/priors/lib/converted_graph_planning.py:73: in plan_converted_graph
+    return plan_converted_tail(request, context, topology, observations, categories)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/r0/modules/priors/lib/converted_graph_planning.py:110: in plan_converted_tail
+    mechanisms = sample_joint_graph_plan(
+src/r0/modules/priors/lib/joint_graph_plans.py:207: in sample_joint_graph_plan
+    mechanism = sample_joint_root(
+src/r0/modules/priors/lib/joint_root_plans.py:154: in sample_joint_root
+    function = sample_joint_function(
+src/r0/modules/priors/lib/joint_function_sampling.py:135: in sample_joint_function
+    sample_joint_matrix(
+src/r0/modules/priors/lib/joint_matrix_plans.py:226: in sample_joint_matrix
+    selected = operation.categorical("family", prior.request(simple=simple)).value
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/r0/modules/priors/lib/joint_sampling.py:258: in categorical
+    draw = sampler.categorical(request)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <r0.modules.priors.lib.categorical_sampling.CategoricalSampler object at 0xf5a84606d5b0>
+request = CategoricalParameter(name='random_matrix_type', choices=('gaussian-weights-v1',), mode='meta')
+
+    def categorical(self, request: CategoricalParameter) -> CategoricalDraw:
+        if type(request) is not CategoricalParameter:
+            raise ValueError("categorical sampling requires a frozen request")
+        mode = self._default_mode if request.mode == "meta" else request.mode
+        key = (request.name, mode)
+        reference = self._keys.get(key)
+        if (
+            reference is not None
+            and self._preferences[reference].request.choices != request.choices
+        ):
+>           raise ValueError("categorical choice contract changed for a cached name")
+E           ValueError: categorical choice contract changed for a cached name
+
+src/r0/modules/priors/lib/categorical_sampling.py:103: ValueError
+_ test_converter_picker_presets_generate_and_replay_seed17[Typed converters + innovations (r0 extension)] _
+
+tmp_path = PosixPath('/tmp/pytest-of-avist/pytest-658/test_converter_picker_presets_1')
+name = 'Typed converters + innovations (r0 extension)'
+
+    @pytest.mark.parametrize("name", [
+        "Typed categorical converter pipelines",
+        "Typed converters + innovations (r0 extension)",
+    ])
+    def test_converter_picker_presets_generate_and_replay_seed17(tmp_path: Path, name: str) -> None:
+        session = ExplorerSession(tmp_path)
+        examples = session.request("construction_examples", {})["examples_json"]
+        controls = json.loads(examples[name])
+>       source = g.GraphConstruction(json.dumps(controls), 17).build(p.CausalLimits())
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/explorer/test_converted_preset_generation.py:22: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/r0/modules/generation/lib/construction.py:422: in build
+    return construct_graph(fields, seed=self.seed, limits=limits)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/r0/modules/generation/lib/construction.py:134: in construct_graph
+    return priors.sample_converted_graph(
+src/r0/modules/priors/lib/converted_graph_sampling.py:36: in sample_converted_graph
+    plan = plan_converted_graph(request, context, staged["raw"])
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/r0/modules/priors/lib/converted_graph_planning.py:73: in plan_converted_graph
+    return plan_converted_tail(request, context, topology, observations, categories)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/r0/modules/priors/lib/converted_graph_planning.py:110: in plan_converted_tail
+    mechanisms = sample_joint_graph_plan(
+src/r0/modules/priors/lib/joint_graph_plans.py:207: in sample_joint_graph_plan
+    mechanism = sample_joint_root(
+src/r0/modules/priors/lib/joint_root_plans.py:154: in sample_joint_root
+    function = sample_joint_function(
+src/r0/modules/priors/lib/joint_function_sampling.py:135: in sample_joint_function
+    sample_joint_matrix(
+src/r0/modules/priors/lib/joint_matrix_plans.py:226: in sample_joint_matrix
+    selected = operation.categorical("family", prior.request(simple=simple)).value
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/r0/modules/priors/lib/joint_sampling.py:258: in categorical
+    draw = sampler.categorical(request)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <r0.modules.priors.lib.categorical_sampling.CategoricalSampler object at 0xf5a845ef8c20>
+request = CategoricalParameter(name='random_matrix_type', choices=('gaussian-weights-v1',), mode='meta')
+
+    def categorical(self, request: CategoricalParameter) -> CategoricalDraw:
+        if type(request) is not CategoricalParameter:
+            raise ValueError("categorical sampling requires a frozen request")
+        mode = self._default_mode if request.mode == "meta" else request.mode
+        key = (request.name, mode)
+        reference = self._keys.get(key)
+        if (
+            reference is not None
+            and self._preferences[reference].request.choices != request.choices
+        ):
+>           raise ValueError("categorical choice contract changed for a cached name")
+E           ValueError: categorical choice contract changed for a cached name
+
+src/r0/modules/priors/lib/categorical_sampling.py:103: ValueError
+=========================== short test summary info ============================
+FAILED tests/explorer/test_converted_preset_generation.py::test_converter_picker_presets_generate_and_replay_seed17[Typed categorical converter pipelines]
+FAILED tests/explorer/test_converted_preset_generation.py::test_converter_picker_presets_generate_and_replay_seed17[Typed converters + innovations (r0 extension)]
