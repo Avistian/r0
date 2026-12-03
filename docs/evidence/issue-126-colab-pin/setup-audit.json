@@ -1,0 +1,16 @@
+{
+  "revision": "7b1785643b8c4f0f02a71072f1d65f4e5a7aadff",
+  "setup_pins_to_existing_project_declarations": {
+    "numpy==2.5.5": "numpy>=2.5.5",
+    "torch==2.15.0": "torch>=2.15.0",
+    "scikit-learn==1.9.1": "scikit-learn>=1.9.1",
+    "xgboost-cpu==3.4.1": "xgboost-cpu==3.4.1"
+  },
+  "code_cells_compile": true,
+  "committed_outputs_empty": true,
+  "generator_source_and_pyproject_unchanged": true,
+  "hosted_installation": "NOT_RUN",
+  "hosted_browser": "NOT_RUN",
+  "Drive_resume": "NOT_RUN",
+  "GPU_agreement": "NOT_RUN"
+}

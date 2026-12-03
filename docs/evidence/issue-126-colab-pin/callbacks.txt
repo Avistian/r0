@@ -1,0 +1,10 @@
+.......                                                                  [100%]
+============================= slowest 8 durations ==============================
+15.12s call     tests/explorer/test_notebook.py::test_notebook_registers_callback_and_returns_structured_errors[Explicit causal graph]
+11.80s call     tests/explorer/test_notebook.py::test_notebook_registers_callback_and_returns_structured_errors[Typed categorical converter pipelines]
+5.66s call     tests/explorer/test_notebook.py::test_notebook_registers_callback_and_returns_structured_errors[Numerical pipeline: readout-only]
+5.64s call     tests/explorer/test_notebook.py::test_notebook_registers_callback_and_returns_structured_errors[Pipeline innovations: uniform (r0 extension)]
+5.31s call     tests/explorer/test_notebook.py::test_notebook_registers_callback_and_returns_structured_errors[Attachment geometry (r0 extension)]
+5.24s call     tests/explorer/test_notebook.py::test_notebook_registers_callback_and_returns_structured_errors[Motif geometry (r0 adaptation)]
+5.13s call     tests/explorer/test_notebook.py::test_notebook_registers_callback_and_returns_structured_errors[Native mixed graph (authored)]
+0.01s setup    tests/explorer/test_notebook.py::test_notebook_registers_callback_and_returns_structured_errors[Typed categorical converter pipelines]
