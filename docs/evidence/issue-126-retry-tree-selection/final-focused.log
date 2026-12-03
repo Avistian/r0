@@ -1,0 +1,6 @@
+....                                                                     [100%]
+============================= slowest 4 durations ==============================
+7.51s call     tests/explorer/test_retry_tree_selection.py::test_actual_retry_archive_binds_permuted_raw_rows_and_preserves_admission
+3.69s call     tests/explorer/test_retry_tree_selection.py::test_large_row_owned_forest_selects_original_owner_not_slice_position[300]
+2.92s call     tests/explorer/test_retry_tree_selection.py::test_actual_tabforest_uses_retained_fit_and_explicit_node_cap
+0.92s call     tests/explorer/test_retry_tree_selection.py::test_large_row_owned_forest_selects_original_owner_not_slice_position[80]
