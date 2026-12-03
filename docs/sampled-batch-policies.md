@@ -21,7 +21,9 @@ policy = p.sample_batch_intervention_policy(
     value_rng=np.random.default_rng(13),
 )
 pair = p.generate_sampled_batch_policy_pair(
-    policy, seed=source.seed, task_id=source.task_id,
+    policy,
+    seed=source.seed,
+    task_id=source.task_id,
 )
 ```
 
