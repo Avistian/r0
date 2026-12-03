@@ -1,0 +1,6 @@
+{
+  "status": "FAIL",
+  "url": "http://127.0.0.1:8801/",
+  "setup": "Public learning_flows and generate requests; replay uses visible Generate button",
+  "error": "AssertionError [ERR_ASSERTION]: Observed records replay their original source and identity. Select a new generator to author a different dataset.\n\n'error' !== ''\n"
+}

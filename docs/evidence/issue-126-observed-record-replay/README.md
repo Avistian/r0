@@ -16,3 +16,10 @@ require their saved archive; Generate no longer silently drops their observation
 The bounded worker can retain a failed or rejected attempt on disk. A regenerated
 record is adopted only after full receipt equality. Full integrated checks are
 pending; no new tests were added to the fast default manifest.
+
+Follow-up review found that selecting Linear after an observed dataset still
+entered the replay guard. The actual browser reproducer is retained in
+`family-switch-before.json`. Observed records now display a distinct current-record
+picker entry; a new family selection exits replay editing state. This also handles
+selecting the same family that was selected before the observed record was shown.
+The final browser result covers replay, identity-edit refusal, then Linear Generate.

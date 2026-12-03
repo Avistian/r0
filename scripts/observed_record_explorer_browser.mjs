@@ -41,6 +41,9 @@ try {
   assert.match(await evaluate("document.getElementById('status').textContent"),/original source and identity/);
   assert.equal(await evaluate("current.view.episode_id"),before.id);
   await screenshot("observed-replay.png");
+  await choose("#family","Linear");await action("#generate");
+  assert.notEqual(await evaluate("current.view.episode_id"),before.id);
+  assert.equal(await evaluate("Boolean(current.view.recipe.observation)"),false);
   results.status="PASS";results.episode=before.id;results.identityEdit="refused, active episode retained";
 } catch(error){results.status="FAIL";results.error=String(error);throw error;}
 finally{await fs.writeFile(path.join(directory,"results.json"),JSON.stringify(results,null,2));await browser.close();}
