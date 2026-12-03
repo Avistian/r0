@@ -50,18 +50,25 @@ from r0.modules import priors as p
 
 # base is an ordinary functional/native/vector/converted causal recipe.
 request = p.TypedInterventionPolicyRequest(
-    base, label_nodes=(1,),
+    base,
+    label_nodes=(1,),
     locations=(p.InterventionPolicyLocation(0, channels=(0,)),),
-    eligibility=(0,), count=1, mode="matched",
+    eligibility=(0,),
+    count=1,
+    mode="matched",
 )
 first = p.sample_intervention_chain(
-    base, request, basis="origin",
+    base,
+    request,
+    basis="origin",
     selection_rng=np.random.default_rng(1),
     value_rng=np.random.default_rng(2),
     calibration_rng=np.random.default_rng(3),
 )
 second = p.sample_intervention_chain(
-    first, request, basis="current",
+    first,
+    request,
+    basis="current",
     selection_rng=np.random.default_rng(4),
     value_rng=np.random.default_rng(5),
     calibration_rng=np.random.default_rng(6),
