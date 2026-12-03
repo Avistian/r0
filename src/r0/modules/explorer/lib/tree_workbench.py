@@ -11,13 +11,26 @@ import torch
 from r0.modules import priors as p
 from r0.modules.explorer.lib.soft_tree_workbench import inspect_soft_trees
 from r0.modules.explorer.lib.tree_observation_workbench import inspect_observed_trees
+from r0.modules.explorer.lib.tree_runtime_source import tree_runtime_source
+from r0.modules.explorer.lib.tree_workbench_sizes import (
+    admit_tree_diagrams as _admit_diagrams,
+)
+from r0.modules.explorer.lib.tree_workbench_sizes import (
+    recursive_tree_size as _recursive_size,
+)
+from r0.modules.explorer.lib.tree_workbench_sizes import (
+    tree_function_size as _function_size,
+)
+from r0.modules.explorer.lib.xgboost_tree_workbench import inspect_xgboost_trees
 from r0.modules.priors.lib.direct_forest_decoding import direct_forest_from_dict
 from r0.modules.priors.lib.probability_forest_recipe import ProbabilityForestRecipe
+from r0.modules.priors.lib.xgboost_vector import FrozenXGBoostVector
 
 _TREE_VERSIONS = {
     "frozen-recursive-forest-function-v1",
     "frozen-oblivious-tree-function-v1",
     "frozen-fitted-tree-function-v1",
+    "frozen-xgboost-vector-v1",
 }
 
 
@@ -269,6 +282,8 @@ def _bound_inputs(
     if raw.get("version") not in (
         "functional-causal-v1",
         "functional-causal-v2",
+        "xgboost-fitted-functional-causal-v1",
+        "sampled-xgboost-functional-causal-v1",
         "fitted-functional-causal-v1",
         "sampled-fitted-functional-causal-v1",
         "population-fitted-functional-causal-v1",
@@ -306,28 +321,6 @@ def _bound_inputs(
         for i, rows in collected.items()
         if len(rows) == len(indices)
     }
-
-
-def _admit_diagrams(trees: int, nodes: int, limits: p.CausalLimits) -> None:
-    if trees > 64 or nodes > min(4096, limits.nodes) or nodes * 1024 > limits.working_bytes:
-        raise ValueError("tree workbench diagram exceeds 64 trees, caller node or response limits")
-
-
-def _recursive_size(source: Any) -> tuple[int, int]:
-    forests = source.forests if isinstance(source, p.SampledRecursiveForest) else (source,)
-    trees = [tree for forest in forests for tree in forest.trees]
-    return len(trees), sum(len(tree.nodes) for tree in trees)
-
-
-def _function_size(function: Any) -> tuple[int, int]:
-    if isinstance(function, p.FrozenRecursiveForestFunction):
-        return _recursive_size(function.source)
-    if isinstance(function, p.FrozenTreeFunction):
-        return len(function.features), sum(2 ** (len(row) + 1) - 1 for row in function.features)
-    return (
-        sum(len(output.trees) for output in function.outputs),
-        sum(len(tree.features) for output in function.outputs for tree in output.trees),
-    )
 
 
 def inspect_tree_workbench(
@@ -388,13 +381,17 @@ def inspect_tree_workbench(
             values = None
         trees = _recursive(recipe.forest, values, selected, "direct forest", cap)
     else:
+        function_raw, prefix = tree_runtime_source(recipe, raw)
         functions = [
             (path, p.frozen_function_from_dict(frozen, limits=cap))
-            for path, frozen in _functions(raw)
+            for path, frozen in _functions(function_raw, prefix)
         ]
         sizes = [_function_size(function) for _, function in functions]
         _admit_diagrams(sum(size[0] for size in sizes), sum(size[1] for size in sizes), cap)
-        bound = _bound_inputs(task, raw, binding_rows, cap)
+        bound = {
+            key.replace("recipe", prefix, 1): value
+            for key, value in _bound_inputs(task, function_raw, binding_rows, cap).items()
+        }
         for path, function in functions:
             values = bound.get(path)
             if isinstance(function, p.FrozenRecursiveForestFunction):
@@ -409,6 +406,8 @@ def inspect_tree_workbench(
                 trees.extend(_oblivious(function, values, selected, path))
             elif isinstance(function, p.FrozenFittedTreeFunction):
                 trees.extend(_fitted(function, values, selected, path))
+            elif isinstance(function, FrozenXGBoostVector):
+                trees.extend(inspect_xgboost_trees(function, values, selected, path))
     trees.extend(inspect_soft_trees(task, binding_rows, selected, cap))
     if not complete:
         for tree in trees:

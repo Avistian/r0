@@ -11,7 +11,7 @@ function drawTreeWorkbench() {
   const tree = treeWorkbench?.trees[number("tree-choice")];
   if (!tree) return;
   const chosen = Number($("tree-row-choice").value), path = new Set(tree.paths.find(item=>item.row===chosen)?.nodes || []);
-  const flow = tree.flows?.find(item=>item.row===chosen), soft = tree.semantics.kind === "soft";
+  const flow = tree.flows?.find(item=>item.row===chosen), soft = tree.semantics.kind === "soft", strict = tree.semantics.kind === "xgboost vector";
   const positions = new Map(); let leaves = 0, depthMax = 0;
   function place(index, depth) {
     const node=tree.nodes[index]; depthMax=Math.max(depthMax,depth);
@@ -24,7 +24,7 @@ function drawTreeWorkbench() {
   svg.append(element("title",{},tree.name),element("rect",{width,height,fill:"white"}));
   tree.nodes.forEach((node,index)=>{
     const a=positions.get(index);
-    for (const [child,label] of [[node.left,soft?"1 − p":"≤"],[node.right,soft?"p":">"]]) {
+    for (const [child,label] of [[node.left,soft?"1 − p":strict?"<":"≤"],[node.right,soft?"p":strict?"≥":">"]]) {
       if(child===-1)continue;
       const b=positions.get(child), highlighted=soft ? (flow?.masses[child] || 0)>0 : path.has(index)&&path.has(child);
       svg.append(element("path",{d:`M${a.x} ${a.y+24} L${b.x} ${b.y-22}`,fill:"none",stroke:highlighted?"#17826b":"#a0adb7","stroke-width":soft&&flow?1+5*flow.masses[child]:highlighted?3:1}));
@@ -35,7 +35,7 @@ function drawTreeWorkbench() {
     const pos=positions.get(index), leaf=node.left===-1;
     const group=element("g",{tabindex:0,role:"button","aria-label":`Inspect ${leaf?"leaf":"split"} ${index}`,style:"cursor:pointer"});
     group.append(element("rect",{x:pos.x-66,y:pos.y-24,width:132,height:58,rx:7,fill:path.has(index)?"#d9eee7":leaf&&node.occupancy===0?"#fff2e4":"#f1f4f6",stroke:path.has(index)||soft&&flow?.masses[index]>0?"#17826b":"#a0adb7"}));
-    const title=leaf?`Leaf ${node.leaf_code ?? index}`:soft?`w · x gate / τ ${format(node.temperature)}`:`input[${node.feature}] ≤ ${format(node.threshold)}`;
+    const title=leaf?`Leaf ${node.leaf_code ?? index}`:soft?`w · x gate / τ ${format(node.temperature)}`:`input[${node.feature}] ${strict?"<":"≤"} ${format(node.threshold)}`;
     group.append(element("text",{x:pos.x,y:pos.y-3,"text-anchor":"middle","font-size":12,fill:"#243344"},title));
     group.append(element("text",{x:pos.x,y:pos.y+17,"text-anchor":"middle","font-size":11,fill:"#637482"},node.occupancy===null?"Occupancy unavailable":`${format(node.occupancy)} ${soft?"mass":"rows"}`));
     group.append(element("title",{},pretty(node)));
