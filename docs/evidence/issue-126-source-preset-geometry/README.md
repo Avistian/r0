@@ -18,3 +18,11 @@ task or output files are created. The browser checks one preset in each of the 3
 constructor topologies. These are geometry checks, not generation qualification
 for all 687 presets. Sampled native target domains remain visibly pending until
 generation; the generator's provisional regression task is not shown as final.
+
+The main picker also skipped the population-XGBoost initialization listener used
+by the optional construction picker. Support/batch recipes retained fit identity
+71/73 while the main form still submitted 27/0, triggering the correct backend
+identity refusal. Both pickers now reuse the same existing initialization helper.
+The browser regression checks exact 71/73 then successfully generates an actual
+`population-xgboost-graph-v1` support-only task. Independent-ancestor fitting retains
+its distinct authored fit identity; this change does not weaken backend guards.
