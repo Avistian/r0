@@ -1,0 +1,28 @@
+{
+  "status": "PASS",
+  "episode_id": "e1ac1c379bebc83cf3ae53345126eeceed581035c91803d23a2b08238c755b25",
+  "archive": "9de4cd1d8ba374fe2863e3d2ba4f3ce51d57b0384b2dfd88e637458d1909ed6e/groups/0/29/data-0.zip",
+  "network_keys": [
+    "choices",
+    "final",
+    "function",
+    "hyper_final",
+    "hyper_initial",
+    "hyper_raw",
+    "initial",
+    "parameters",
+    "profile",
+    "raw",
+    "request",
+    "version"
+  ],
+  "scalar_values": null,
+  "realized_widths": [
+    8,
+    126,
+    144,
+    1
+  ],
+  "graph": "PASS",
+  "mechanism": "PASS"
+}

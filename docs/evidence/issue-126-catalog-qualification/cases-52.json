@@ -1,0 +1,508 @@
+[
+  {
+    "index": 555,
+    "name": "Noisy Source root: p1-code-uniform / presampled Gaussian parameters / block-sparse",
+    "topology": "network-innovations",
+    "controls_sha256": "f5c23b2d2c744e58aac4f8ec42fe1eea865c568d50dcc6a02788891662b7da3b",
+    "stages": {
+      "generate": {
+        "status": "PASS",
+        "seconds": 2.927247401996283
+      },
+      "graph": {
+        "status": "PASS",
+        "seconds": 2.8105550930049503,
+        "nodes": 77
+      },
+      "mechanism": {
+        "status": "PASS",
+        "seconds": 2.856448164995527,
+        "nodes": 0
+      }
+    },
+    "status": "PASS",
+    "evidence_source": "86279249139d5946e4ac80f1e065bfc55808fb29",
+    "identity": {
+      "construction_seed": 17,
+      "seed": 23,
+      "task_id": 29
+    },
+    "recipe_version": "standalone-network-innovations-v1",
+    "episode_id": "e470bd97c7fb6c908160cc233aa7eab605a97e2ea6a1cbd2a99b0dbb45e96317",
+    "archive": "7b82c441f35e242f37f64b8f539398a82e28985b04458a7f094ec2bd22556854/groups/0/29/data-0.zip",
+    "retained_artifacts": {
+      "audit-graph.json": {
+        "bytes": 42300,
+        "sha256": "6e905f9208de272c260d3592cdf98df5b3d6fea5b411fab0cce810caef6230c6"
+      },
+      "audit-mechanism.json": {
+        "bytes": 62950,
+        "sha256": "d716da1c3e950d78a1a7122ba8a5f15662115665c7f581b559ef03647aa1e0c6"
+      },
+      "7b82c441f35e242f37f64b8f539398a82e28985b04458a7f094ec2bd22556854/groups/0/29/data-0.zip": {
+        "bytes": 13804,
+        "sha256": "498111d01b8f1734d7aaa5bca4e0a1d036d8e2d6aa151bed92d9a2f2cf7688ed"
+      }
+    }
+  },
+  {
+    "index": 556,
+    "name": "Noisy Source root: p1-code-uniform / presampled Gaussian parameters / skip",
+    "topology": "network-innovations",
+    "controls_sha256": "eae7943ac09314aad254461c1d8e57ccb7e999730508327a20a719eed84dd60b",
+    "stages": {
+      "generate": {
+        "status": "PASS",
+        "seconds": 2.921839356989949
+      },
+      "graph": {
+        "status": "PASS",
+        "seconds": 2.8822513350023655,
+        "nodes": 80
+      },
+      "mechanism": {
+        "status": "PASS",
+        "seconds": 2.7260645520000253,
+        "nodes": 0
+      }
+    },
+    "status": "PASS",
+    "evidence_source": "86279249139d5946e4ac80f1e065bfc55808fb29",
+    "identity": {
+      "construction_seed": 17,
+      "seed": 23,
+      "task_id": 29
+    },
+    "recipe_version": "standalone-network-innovations-v1",
+    "episode_id": "d93588429485b5c1c6c1edadf7b75bb22f25c7faa8bc1472f6d415a2f9db40d5",
+    "archive": "cb4380941054a76601b90cabb2f15715423afb79d6f30111235666e5b18ce480/groups/0/29/data-0.zip",
+    "retained_artifacts": {
+      "audit-graph.json": {
+        "bytes": 43719,
+        "sha256": "3457befeaeac644371a36f458859014e2ac093f8231c9b48c74455a832cb6300"
+      },
+      "audit-mechanism.json": {
+        "bytes": 66384,
+        "sha256": "51b0c94f85c2ae78bce8bc2b93174cea942c58e0b4234f4620d6b98f3d2076dc"
+      },
+      "cb4380941054a76601b90cabb2f15715423afb79d6f30111235666e5b18ce480/groups/0/29/data-0.zip": {
+        "bytes": 14187,
+        "sha256": "00d950d6fbad619a8b0c7035e458554cbdfef88221d57e39ea764cb1f856b401"
+      }
+    }
+  },
+  {
+    "index": 557,
+    "name": "Noisy Source root: p1-code-uniform / presampled Gaussian parameters / residual",
+    "topology": "network-innovations",
+    "controls_sha256": "5d4f74c215fbecad4c88eb77d2154ab806211c2638c1a59b52276f2f17dc539d",
+    "stages": {
+      "generate": {
+        "status": "PASS",
+        "seconds": 2.850812054995913
+      },
+      "graph": {
+        "status": "PASS",
+        "seconds": 2.8895618120004656,
+        "nodes": 83
+      },
+      "mechanism": {
+        "status": "PASS",
+        "seconds": 2.8176683799974853,
+        "nodes": 0
+      }
+    },
+    "status": "PASS",
+    "evidence_source": "86279249139d5946e4ac80f1e065bfc55808fb29",
+    "identity": {
+      "construction_seed": 17,
+      "seed": 23,
+      "task_id": 29
+    },
+    "recipe_version": "standalone-network-innovations-v1",
+    "episode_id": "f032e589004d4781e53d913c49c481aae07b772e0d4fa5dc1057d88cbddcd5d8",
+    "archive": "12b4f69dc62c65263edea75ee4a4460b519e0ddcb53167b21c7944e1d8a983c1/groups/0/29/data-0.zip",
+    "retained_artifacts": {
+      "audit-graph.json": {
+        "bytes": 48417,
+        "sha256": "8120e8ff3dbf44222006d2978eafcca015d3b90a52f8b487123eea47d4ae0598"
+      },
+      "audit-mechanism.json": {
+        "bytes": 74885,
+        "sha256": "7d3f64d426263c9765586ce8f81a5c1a7e6d2d4e00717d60a98db7ff84ea178e"
+      },
+      "12b4f69dc62c65263edea75ee4a4460b519e0ddcb53167b21c7944e1d8a983c1/groups/0/29/data-0.zip": {
+        "bytes": 15708,
+        "sha256": "ddffc67a3acc1acc67905dbd015126f2f7461e0abbbedf308e7507ef0abe8ad1"
+      }
+    }
+  },
+  {
+    "index": 558,
+    "name": "Noisy Source root: p1-code-uniform / presampled Gaussian parameters / irregular",
+    "topology": "network-innovations",
+    "controls_sha256": "5487f2935c1bca830b7268877bb5f1bb9459f272b71d77d91669f3ef5bc02626",
+    "stages": {
+      "generate": {
+        "status": "PASS",
+        "seconds": 2.967799161997391
+      },
+      "graph": {
+        "status": "PASS",
+        "seconds": 2.7794362119893776,
+        "nodes": 77
+      },
+      "mechanism": {
+        "status": "PASS",
+        "seconds": 2.7962836559891002,
+        "nodes": 0
+      }
+    },
+    "status": "PASS",
+    "evidence_source": "86279249139d5946e4ac80f1e065bfc55808fb29",
+    "identity": {
+      "construction_seed": 17,
+      "seed": 23,
+      "task_id": 29
+    },
+    "recipe_version": "standalone-network-innovations-v1",
+    "episode_id": "8e9675e9e44725283a5e2d1b4325b56d752fdc96df27befff34d3176aa2306ac",
+    "archive": "44075b86fbebafd376816ec34486ca4a81b8260acb8fd7f3e035b9f4c057feb6/groups/0/29/data-0.zip",
+    "retained_artifacts": {
+      "audit-graph.json": {
+        "bytes": 41279,
+        "sha256": "5e05bcfdedc5240f6a36f75344878ec3207311a8a46a763172fb4be85e59c92d"
+      },
+      "audit-mechanism.json": {
+        "bytes": 62473,
+        "sha256": "b5296d0b619b1f19c718141705ff181001dab11fc566b582c5a58d55cdf94807"
+      },
+      "44075b86fbebafd376816ec34486ca4a81b8260acb8fd7f3e035b9f4c057feb6/groups/0/29/data-0.zip": {
+        "bytes": 13967,
+        "sha256": "29c372f794679c5d28ff3d44d26c3c16d058415176adfb2466aa709795fadf9c"
+      }
+    }
+  },
+  {
+    "index": 559,
+    "name": "Noisy Source root: p1-code-uniform / presampled Gaussian parameters / gated",
+    "topology": "network-innovations",
+    "controls_sha256": "6489871bf85c25073b8b2fb6c08a3050e6268af74c45e3356a35cd5e9bf03b24",
+    "stages": {
+      "generate": {
+        "status": "PASS",
+        "seconds": 3.006979377998505
+      },
+      "graph": {
+        "status": "PASS",
+        "seconds": 2.8231283229979454,
+        "nodes": 98
+      },
+      "mechanism": {
+        "status": "PASS",
+        "seconds": 2.950762571999803,
+        "nodes": 0
+      }
+    },
+    "status": "PASS",
+    "evidence_source": "86279249139d5946e4ac80f1e065bfc55808fb29",
+    "identity": {
+      "construction_seed": 17,
+      "seed": 23,
+      "task_id": 29
+    },
+    "recipe_version": "standalone-network-innovations-v1",
+    "episode_id": "a40cdfce3f0b97a8a1f8fa18287997961e953a56cffb05bf4f805955d1796779",
+    "archive": "bc6c495abfaa632fb1de3ec88c5d445e0899e5f4411685786bdf10f071abda1f/groups/0/29/data-0.zip",
+    "retained_artifacts": {
+      "audit-graph.json": {
+        "bytes": 62399,
+        "sha256": "caa1f0a5a88792d61e0f62f4103d54b140e9af42b3e29dbc4584dff8195cca87"
+      },
+      "audit-mechanism.json": {
+        "bytes": 99027,
+        "sha256": "58ca07911e68b1122d63a876090a06bb6f3c2e1e63442ab773b82777e0cf64e4"
+      },
+      "bc6c495abfaa632fb1de3ec88c5d445e0899e5f4411685786bdf10f071abda1f/groups/0/29/data-0.zip": {
+        "bytes": 19828,
+        "sha256": "2c5eeefd3515f1a7503b640fb2e83b750cbe815a7b62eb8a7a9e085b6120672c"
+      }
+    }
+  },
+  {
+    "index": 560,
+    "name": "Noisy Source root: p1-code-mixed / standard Gaussian parameters / dense",
+    "topology": "network-innovations",
+    "controls_sha256": "c972136e1f50462766b7f14ed1e8b7a535fec95ce397f2f26598099c7ee05313",
+    "stages": {
+      "generate": {
+        "status": "PASS",
+        "seconds": 2.8499347729957663
+      },
+      "graph": {
+        "status": "PASS",
+        "seconds": 2.7704002549871802,
+        "nodes": 77
+      },
+      "mechanism": {
+        "status": "PASS",
+        "seconds": 2.766236196999671,
+        "nodes": 0
+      }
+    },
+    "status": "PASS",
+    "evidence_source": "86279249139d5946e4ac80f1e065bfc55808fb29",
+    "identity": {
+      "construction_seed": 17,
+      "seed": 23,
+      "task_id": 29
+    },
+    "recipe_version": "standalone-network-innovations-v1",
+    "episode_id": "a07203146b806c8dda3cb13c46b497447400e04b5d629641ea6a699068be8edd",
+    "archive": "d156df58ad0d5c24442024957ea0b8ddd14915791344acc3278e628ae3ae1b3f/groups/0/29/data-0.zip",
+    "retained_artifacts": {
+      "audit-graph.json": {
+        "bytes": 44654,
+        "sha256": "f796fd521d2338003574ca19ad5cbdf20f1545aff956a2a2f624444ecba4cdf0"
+      },
+      "audit-mechanism.json": {
+        "bytes": 74019,
+        "sha256": "3ff1f2c55a041e644e5144f7bd4a4dd46a920244ccd0465a99c5075c391353d9"
+      },
+      "d156df58ad0d5c24442024957ea0b8ddd14915791344acc3278e628ae3ae1b3f/groups/0/29/data-0.zip": {
+        "bytes": 14830,
+        "sha256": "ac03f53fa0f56931a7d3c6c8daf1b35a7de8cd541474378e0be31bdd7bb0d6ff"
+      }
+    }
+  },
+  {
+    "index": 561,
+    "name": "Noisy Source root: p1-code-mixed / standard Gaussian parameters / individual-sparse",
+    "topology": "network-innovations",
+    "controls_sha256": "f7e84176a6475aae4ebc23449ad25c5dcd88142d48e8b90c247f57001bfb45e1",
+    "stages": {
+      "generate": {
+        "status": "PASS",
+        "seconds": 3.024099037007545
+      },
+      "graph": {
+        "status": "PASS",
+        "seconds": 2.699609404007788,
+        "nodes": 77
+      },
+      "mechanism": {
+        "status": "PASS",
+        "seconds": 2.768095097009791,
+        "nodes": 0
+      }
+    },
+    "status": "PASS",
+    "evidence_source": "86279249139d5946e4ac80f1e065bfc55808fb29",
+    "identity": {
+      "construction_seed": 17,
+      "seed": 23,
+      "task_id": 29
+    },
+    "recipe_version": "standalone-network-innovations-v1",
+    "episode_id": "580c06ef85140714d4d34680ef078a7dabe15aa1f10d3689b8ff5d5df58e721a",
+    "archive": "7a2129159cc6133ac5a76fc25b4db97d61840858dfeb1c0a718af6836d85aa3a/groups/0/29/data-0.zip",
+    "retained_artifacts": {
+      "audit-graph.json": {
+        "bytes": 44640,
+        "sha256": "eb05a773ec57df9b17b63491317da90903b1a6793d98d60cdbf2323738ac075e"
+      },
+      "audit-mechanism.json": {
+        "bytes": 76085,
+        "sha256": "d8fd709343c60dd2fe75396673033e52820aaac132f33ffe85c4a46ce9adfeec"
+      },
+      "7a2129159cc6133ac5a76fc25b4db97d61840858dfeb1c0a718af6836d85aa3a/groups/0/29/data-0.zip": {
+        "bytes": 15685,
+        "sha256": "60339b17102daff75c4ae0059b8977e48035424337e0500e0b197dd656d01165"
+      }
+    }
+  },
+  {
+    "index": 562,
+    "name": "Noisy Source root: p1-code-mixed / standard Gaussian parameters / block-sparse",
+    "topology": "network-innovations",
+    "controls_sha256": "5f68f884a2e8df38f3b34dab7896e53bfdfa059c266710ef7f65911c59da344e",
+    "stages": {
+      "generate": {
+        "status": "PASS",
+        "seconds": 3.2020863790094154
+      },
+      "graph": {
+        "status": "PASS",
+        "seconds": 3.060814829004812,
+        "nodes": 77
+      },
+      "mechanism": {
+        "status": "PASS",
+        "seconds": 2.886056811999879,
+        "nodes": 0
+      }
+    },
+    "status": "PASS",
+    "evidence_source": "86279249139d5946e4ac80f1e065bfc55808fb29",
+    "identity": {
+      "construction_seed": 17,
+      "seed": 23,
+      "task_id": 29
+    },
+    "recipe_version": "standalone-network-innovations-v1",
+    "episode_id": "f2b523d3f46addb1815f6e468c8cfacb42776d92e9f23c923558c089aa3a8917",
+    "archive": "f94421a58e9071e06ebe4b639b9127a8ccf29ebe1d23cdd1e643d1b56c282eb8/groups/0/29/data-0.zip",
+    "retained_artifacts": {
+      "audit-graph.json": {
+        "bytes": 44668,
+        "sha256": "706efd1c9289901f0770cdec955821143fddd287f68ff2fdf3a576bbb6739f81"
+      },
+      "audit-mechanism.json": {
+        "bytes": 74098,
+        "sha256": "0f3903f9b67563b0c9d25165a68b03e200f6d8b3a4a99b8c06e76170cdb71f11"
+      },
+      "f94421a58e9071e06ebe4b639b9127a8ccf29ebe1d23cdd1e643d1b56c282eb8/groups/0/29/data-0.zip": {
+        "bytes": 15116,
+        "sha256": "b340ce4930a013adefa4778d06a9e935d62dbaf5815c733e37365b28d0fd1f88"
+      }
+    }
+  },
+  {
+    "index": 563,
+    "name": "Noisy Source root: p1-code-mixed / standard Gaussian parameters / skip",
+    "topology": "network-innovations",
+    "controls_sha256": "89dc206d75e1a6f371844d32a551d4e9a6c311d10634ab2d58ee0f0607d4d07c",
+    "stages": {
+      "generate": {
+        "status": "PASS",
+        "seconds": 3.2450181759923
+      },
+      "graph": {
+        "status": "PASS",
+        "seconds": 2.791842809994705,
+        "nodes": 80
+      },
+      "mechanism": {
+        "status": "PASS",
+        "seconds": 2.6842579649965046,
+        "nodes": 0
+      }
+    },
+    "status": "PASS",
+    "evidence_source": "86279249139d5946e4ac80f1e065bfc55808fb29",
+    "identity": {
+      "construction_seed": 17,
+      "seed": 23,
+      "task_id": 29
+    },
+    "recipe_version": "standalone-network-innovations-v1",
+    "episode_id": "4fd5639726c4f1e8c2a04d02a3587104d7d5fce267e7aa5f229b43e1bd9f5427",
+    "archive": "aac8aadb08d11c603177c878743f044105471c92e23909c09159beef6e990a9f/groups/0/29/data-0.zip",
+    "retained_artifacts": {
+      "audit-graph.json": {
+        "bytes": 46109,
+        "sha256": "2ce7732c5bbefaca834abbe061e1cd528b76ed1670e766b0a19d81615f7e6408"
+      },
+      "audit-mechanism.json": {
+        "bytes": 77532,
+        "sha256": "16e8cb2b6b9fb6718f6dfcc290620987b9783c0f22d2465053fe0bc98dd1fc01"
+      },
+      "aac8aadb08d11c603177c878743f044105471c92e23909c09159beef6e990a9f/groups/0/29/data-0.zip": {
+        "bytes": 15366,
+        "sha256": "9d70d17ad524ffc4a0bbbb90bce6f05e8d14ea487b4bf2a49c59e027a09fb65a"
+      }
+    }
+  },
+  {
+    "index": 564,
+    "name": "Noisy Source root: p1-code-mixed / standard Gaussian parameters / residual",
+    "topology": "network-innovations",
+    "controls_sha256": "2a4cf4593a7d3e26f09f0bf2720c79d20d621d558e264cac8a9930f461e95cd8",
+    "stages": {
+      "generate": {
+        "status": "PASS",
+        "seconds": 3.0672617939999327
+      },
+      "graph": {
+        "status": "PASS",
+        "seconds": 2.9213061229966115,
+        "nodes": 83
+      },
+      "mechanism": {
+        "status": "PASS",
+        "seconds": 2.7717937380075455,
+        "nodes": 0
+      }
+    },
+    "status": "PASS",
+    "evidence_source": "86279249139d5946e4ac80f1e065bfc55808fb29",
+    "identity": {
+      "construction_seed": 17,
+      "seed": 23,
+      "task_id": 29
+    },
+    "recipe_version": "standalone-network-innovations-v1",
+    "episode_id": "c1ea4de337977768e9201453f2abd757d29bbde21830f7394ceaddd17924d6bb",
+    "archive": "55018c3f77b4828093672873eacc60fd488ea0d44357c43906cfa56cdb989029/groups/0/29/data-0.zip",
+    "retained_artifacts": {
+      "audit-graph.json": {
+        "bytes": 50925,
+        "sha256": "944b9cf23af30313e0f0886e045536f8dbded29af3704c67b438786d9c0963e1"
+      },
+      "audit-mechanism.json": {
+        "bytes": 86033,
+        "sha256": "b17c077212ef8860ef8ad3632e457e4b1f3770291fa6d673e0672b6e5477f579"
+      },
+      "55018c3f77b4828093672873eacc60fd488ea0d44357c43906cfa56cdb989029/groups/0/29/data-0.zip": {
+        "bytes": 17069,
+        "sha256": "91b8d2e477fef923285ea9c6cc327680d8bab7de17339f71a6263489291a73a8"
+      }
+    }
+  },
+  {
+    "index": 565,
+    "name": "Noisy Source root: p1-code-mixed / standard Gaussian parameters / irregular",
+    "topology": "network-innovations",
+    "controls_sha256": "15944da673e804b212c02bf5968ef4141cae1b3a1c7d2c6a719174820e545d84",
+    "stages": {
+      "generate": {
+        "status": "PASS",
+        "seconds": 3.136437720997492
+      },
+      "graph": {
+        "status": "PASS",
+        "seconds": 2.7846496880083578,
+        "nodes": 77
+      },
+      "mechanism": {
+        "status": "PASS",
+        "seconds": 2.9586936099949526,
+        "nodes": 0
+      }
+    },
+    "status": "PASS",
+    "evidence_source": "86279249139d5946e4ac80f1e065bfc55808fb29",
+    "identity": {
+      "construction_seed": 17,
+      "seed": 23,
+      "task_id": 29
+    },
+    "recipe_version": "standalone-network-innovations-v1",
+    "episode_id": "327f780b765fd82b6cb8c8777e84cd16991a7f6faa4c1e62d3ea6741b5693f02",
+    "archive": "eab92f91aeef8503a62225897ca182d4f5bea49bcf4e1f18cd12d3ea4d42b001/groups/0/29/data-0.zip",
+    "retained_artifacts": {
+      "audit-graph.json": {
+        "bytes": 43747,
+        "sha256": "50599a30a3b456551c012271be9d8c7794554b4a33183198a9ec46d75278ce40"
+      },
+      "audit-mechanism.json": {
+        "bytes": 73621,
+        "sha256": "f057c290df866c63f82fbbde1161a5191455f145f2987de225d7afe09f54f82b"
+      },
+      "eab92f91aeef8503a62225897ca182d4f5bea49bcf4e1f18cd12d3ea4d42b001/groups/0/29/data-0.zip": {
+        "bytes": 15124,
+        "sha256": "390a0f39121ec80ef1723dc3ccb408615745390b061ef11b8f409faa1d036745"
+      }
+    }
+  }
+]

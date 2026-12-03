@@ -1,0 +1,293 @@
+{
+  "method": "Exact scalar helpers/seed spawning from network_hyperprior_sampling; stops before weight sampling, not successful generation",
+  "source_seed": 0,
+  "violation": {
+    "kind": "hidden-width",
+    "value": 35.0,
+    "cap": 32
+  },
+  "scalars": [
+    {
+      "role": "depth",
+      "law": {
+        "prior": {
+          "family": "p1-paper-tnlu-v1",
+          "low": 1.0,
+          "high": 6.0,
+          "offset": 2.0,
+          "rounded": true,
+          "choices": [],
+          "version": "network-scalar-prior-v1"
+        },
+        "mean": 5.416865294930451,
+        "sigma": 1.762617796307527,
+        "version": "network-scalar-law-v1"
+      },
+      "quantile": 0.7223425886498254,
+      "unrounded": 6.458029559732062,
+      "value": 8.0,
+      "version": "network-scalar-value-v1"
+    },
+    {
+      "role": "width:0",
+      "law": {
+        "prior": {
+          "family": "p1-paper-tnlu-v1",
+          "low": 5.0,
+          "high": 130.0,
+          "offset": 4.0,
+          "rounded": true,
+          "choices": [],
+          "version": "network-scalar-prior-v1"
+        },
+        "mean": 7.528267158134138,
+        "sigma": 19.836739225763218,
+        "version": "network-scalar-law-v1"
+      },
+      "quantile": 0.6480380975872828,
+      "unrounded": 22.314434457556537,
+      "value": 26.0,
+      "version": "network-scalar-value-v1"
+    },
+    {
+      "role": "width:1",
+      "law": {
+        "prior": {
+          "family": "p1-paper-tnlu-v1",
+          "low": 5.0,
+          "high": 130.0,
+          "offset": 4.0,
+          "rounded": true,
+          "choices": [],
+          "version": "network-scalar-prior-v1"
+        },
+        "mean": 7.528267158134138,
+        "sigma": 19.836739225763218,
+        "version": "network-scalar-law-v1"
+      },
+      "quantile": 0.05667724203060187,
+      "unrounded": 1.9291564051741545,
+      "value": 6.0,
+      "version": "network-scalar-value-v1"
+    },
+    {
+      "role": "width:2",
+      "law": {
+        "prior": {
+          "family": "p1-paper-tnlu-v1",
+          "low": 5.0,
+          "high": 130.0,
+          "offset": 4.0,
+          "rounded": true,
+          "choices": [],
+          "version": "network-scalar-prior-v1"
+        },
+        "mean": 7.528267158134138,
+        "sigma": 19.836739225763218,
+        "version": "network-scalar-law-v1"
+      },
+      "quantile": 0.8189170364051791,
+      "unrounded": 31.104673477933744,
+      "value": 35.0,
+      "version": "network-scalar-value-v1"
+    }
+  ],
+  "raw": [
+    {
+      "owner": [
+        "network-hyperprior",
+        "depth"
+      ],
+      "role": "log-mean",
+      "stream": "hyper",
+      "sequence": 0,
+      "distribution": "uniform",
+      "shape": [],
+      "parameters": [
+        [
+          "low",
+          0.0
+        ],
+        [
+          "high",
+          1.791759469228055
+        ]
+      ],
+      "dtype": "<f8",
+      "values": [
+        1.689517289268629
+      ],
+      "generator": "PCG64",
+      "state_before": "37dccbe2f30e12f7ccaf10f3a6ebb64ac4d537a8b6b1070f1f6c23fcdea9b599",
+      "state_after": "1d432a9cbb5fde9e80b380019977d6fba93ad4f19685d7e4d8b134afd1aad236",
+      "version": "raw-draw-v1"
+    },
+    {
+      "owner": [
+        "network-hyperprior",
+        "depth"
+      ],
+      "role": "log-sigma",
+      "stream": "hyper",
+      "sequence": 1,
+      "distribution": "uniform",
+      "shape": [],
+      "parameters": [
+        [
+          "low",
+          0.0
+        ],
+        [
+          "high",
+          1.791759469228055
+        ]
+      ],
+      "dtype": "<f8",
+      "values": [
+        0.5668000882553544
+      ],
+      "generator": "PCG64",
+      "state_before": "1d432a9cbb5fde9e80b380019977d6fba93ad4f19685d7e4d8b134afd1aad236",
+      "state_after": "d55ab06558fca5a2e6cdc56687b6e56829c5d190c9be106a1418dacfaf5dbfbe",
+      "version": "raw-draw-v1"
+    },
+    {
+      "owner": [
+        "network-hyperprior",
+        "depth"
+      ],
+      "role": "quantile",
+      "stream": "hyper",
+      "sequence": 2,
+      "distribution": "random",
+      "shape": [],
+      "parameters": [],
+      "dtype": "<f8",
+      "values": [
+        0.7223425886498254
+      ],
+      "generator": "PCG64",
+      "state_before": "d55ab06558fca5a2e6cdc56687b6e56829c5d190c9be106a1418dacfaf5dbfbe",
+      "state_after": "c2fbee6ad5ef5c099353b6b8673ce786a5d6833edb6baaccb19e4d9480ec4e25",
+      "version": "raw-draw-v1"
+    },
+    {
+      "owner": [
+        "network-hyperprior",
+        "width"
+      ],
+      "role": "log-mean",
+      "stream": "hyper",
+      "sequence": 3,
+      "distribution": "uniform",
+      "shape": [],
+      "parameters": [
+        [
+          "low",
+          1.6094379124341003
+        ],
+        [
+          "high",
+          4.867534450455582
+        ]
+      ],
+      "dtype": "<f8",
+      "values": [
+        2.018664890247175
+      ],
+      "generator": "PCG64",
+      "state_before": "c2fbee6ad5ef5c099353b6b8673ce786a5d6833edb6baaccb19e4d9480ec4e25",
+      "state_after": "fa3b752e0291dc75e7f31ad041bcce184f80dab5b6d5a654e7f2a23b15e27dd9",
+      "version": "raw-draw-v1"
+    },
+    {
+      "owner": [
+        "network-hyperprior",
+        "width"
+      ],
+      "role": "log-sigma",
+      "stream": "hyper",
+      "sequence": 4,
+      "distribution": "uniform",
+      "shape": [],
+      "parameters": [
+        [
+          "low",
+          1.6094379124341003
+        ],
+        [
+          "high",
+          4.867534450455582
+        ]
+      ],
+      "dtype": "<f8",
+      "values": [
+        2.987535734809043
+      ],
+      "generator": "PCG64",
+      "state_before": "fa3b752e0291dc75e7f31ad041bcce184f80dab5b6d5a654e7f2a23b15e27dd9",
+      "state_after": "d59cf068617cb57bed305001a2adc570160cb9057d2e011db7fbc60066de8326",
+      "version": "raw-draw-v1"
+    },
+    {
+      "owner": [
+        "network-hyperprior",
+        "width:0"
+      ],
+      "role": "quantile",
+      "stream": "hyper",
+      "sequence": 5,
+      "distribution": "random",
+      "shape": [],
+      "parameters": [],
+      "dtype": "<f8",
+      "values": [
+        0.6480380975872828
+      ],
+      "generator": "PCG64",
+      "state_before": "d59cf068617cb57bed305001a2adc570160cb9057d2e011db7fbc60066de8326",
+      "state_after": "ec6db55cb32711dd99387f27bce1d04cb7217dda7b9e0bf8dae91769cea865dd",
+      "version": "raw-draw-v1"
+    },
+    {
+      "owner": [
+        "network-hyperprior",
+        "width:1"
+      ],
+      "role": "quantile",
+      "stream": "hyper",
+      "sequence": 6,
+      "distribution": "random",
+      "shape": [],
+      "parameters": [],
+      "dtype": "<f8",
+      "values": [
+        0.05667724203060187
+      ],
+      "generator": "PCG64",
+      "state_before": "ec6db55cb32711dd99387f27bce1d04cb7217dda7b9e0bf8dae91769cea865dd",
+      "state_after": "a40b5cc4f1e78676f2678f9686ba299c7b9a7a204940023e2920e51a29301bd5",
+      "version": "raw-draw-v1"
+    },
+    {
+      "owner": [
+        "network-hyperprior",
+        "width:2"
+      ],
+      "role": "quantile",
+      "stream": "hyper",
+      "sequence": 7,
+      "distribution": "random",
+      "shape": [],
+      "parameters": [],
+      "dtype": "<f8",
+      "values": [
+        0.8189170364051791
+      ],
+      "generator": "PCG64",
+      "state_before": "a40b5cc4f1e78676f2678f9686ba299c7b9a7a204940023e2920e51a29301bd5",
+      "state_after": "daf184649fbb592fc45fa63246dd8501fceb62a2f5277c69a201bcca56cb66b2",
+      "version": "raw-draw-v1"
+    }
+  ]
+}

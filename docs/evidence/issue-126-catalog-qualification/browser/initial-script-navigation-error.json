@@ -1,0 +1,8 @@
+{
+  "status": "FAIL",
+  "source": "15c883059e74d7739cd1686e2fa98d8408a809a8",
+  "cases": [],
+  "url": "http://127.0.0.1:8801/",
+  "error": "AssertionError [ERR_ASSERTION]: #mechanism-load",
+  "exceptions": []
+}

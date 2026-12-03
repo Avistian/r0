@@ -1,0 +1,346 @@
+[
+  {
+    "index": 677,
+    "name": "Parent topology: extension / native-vector",
+    "topology": "typed-topology-hyperprior",
+    "controls_sha256": "32b3d310334f386c3246aecfdb694417ebb11ff4bc3a099cd318dad8254e5c6f",
+    "stages": {
+      "generate": {
+        "status": "PASS",
+        "seconds": 5.707095108009526
+      },
+      "graph": {
+        "status": "PASS",
+        "seconds": 0.1680401140038157,
+        "nodes": 16
+      },
+      "mechanism": {
+        "status": "PASS",
+        "seconds": 0.03115980699658394,
+        "nodes": 3
+      }
+    },
+    "status": "PASS",
+    "evidence_source": "86279249139d5946e4ac80f1e065bfc55808fb29",
+    "identity": {
+      "construction_seed": 17,
+      "seed": 23,
+      "task_id": 29
+    },
+    "default_cap_refusal": {
+      "error": "{\"task_id\": 29, \"error\": \"ValueError: typed topology declared limits exceed caller limits\", \"failure_version\": \"generation-failure-v2\", \"stage\": \"source-generation\", \"reason\": \"unclassified\", \"exception_type\": \"ValueError\"}\n",
+      "seconds": 2.8848239470098633
+    },
+    "explicit_admission_caps": {
+      "nodes": 1024,
+      "node_channels": 1024,
+      "total_channels": 8192,
+      "parameters": 24000000,
+      "working_bytes": 2147483648
+    },
+    "recipe_version": "sampled-typed-parent-topology-r0-v1",
+    "episode_id": "db98bf31c378090e7c80bdc01cde58f6b0cc9ef51a557b3d52e0083a0e126112",
+    "archive": "21af3404f1cbea83aab76d09b5e4a58d286eb76609cadb4834b975f984897f85/groups/0/29/data-0.zip",
+    "retained_artifacts": {
+      "audit-graph.json": {
+        "bytes": 8710,
+        "sha256": "58529cc961b8341101e0618d66161d4de06dc414abbc90e115bde72c1a11576a"
+      },
+      "audit-mechanism.json": {
+        "bytes": 4288,
+        "sha256": "54f30de22fe05249102ccb1fc7863389b37ccd2aad804eb60521c92f2e10566f"
+      },
+      "21af3404f1cbea83aab76d09b5e4a58d286eb76609cadb4834b975f984897f85/groups/0/29/data-0.zip": {
+        "bytes": 10195,
+        "sha256": "c9d3d95f67d767dbe4cdf969af2d35a14e41811d58a9d3cc8b50faf84acb67ac"
+      }
+    }
+  },
+  {
+    "index": 678,
+    "name": "Parent topology: extension / converted",
+    "topology": "typed-topology-hyperprior",
+    "controls_sha256": "31b0f4b7c7b6c0295b06a1073790d694b4325f335365057434525755326a87bf",
+    "stages": {
+      "generate": {
+        "status": "PASS",
+        "seconds": 5.903869237998151
+      },
+      "graph": {
+        "status": "PASS",
+        "seconds": 0.47764459099562373,
+        "nodes": 36
+      },
+      "mechanism": {
+        "status": "PASS",
+        "seconds": 0.09565676499914844,
+        "nodes": 3
+      }
+    },
+    "status": "PASS",
+    "evidence_source": "86279249139d5946e4ac80f1e065bfc55808fb29",
+    "identity": {
+      "construction_seed": 17,
+      "seed": 23,
+      "task_id": 29
+    },
+    "default_cap_refusal": {
+      "error": "{\"task_id\": 29, \"error\": \"ValueError: typed topology declared limits exceed caller limits\", \"failure_version\": \"generation-failure-v2\", \"stage\": \"source-generation\", \"reason\": \"unclassified\", \"exception_type\": \"ValueError\"}\n",
+      "seconds": 2.7736002019955777
+    },
+    "explicit_admission_caps": {
+      "nodes": 1024,
+      "node_channels": 1024,
+      "total_channels": 8192,
+      "parameters": 24000000,
+      "working_bytes": 9663676416
+    },
+    "recipe_version": "sampled-typed-parent-topology-r0-v1",
+    "episode_id": "8fcf104392d5ea322c2e077e1b941a879f4e2defc20ff9ec7992559d7387b95f",
+    "archive": "56c249592fcbf12a017780eb5f542007d57ea8da425b59077fd91b89f59adb11/groups/0/29/data-0.zip",
+    "retained_artifacts": {
+      "audit-graph.json": {
+        "bytes": 15304,
+        "sha256": "c884cbead7c6fcd372b21a6f803495aff93f5165fdf01f6d33ecb4b7214b5181"
+      },
+      "audit-mechanism.json": {
+        "bytes": 5188,
+        "sha256": "3d6a4386a8ddeb2f0dc7e458210a9ab37936b8bdc4e75454b20860865d23de05"
+      },
+      "56c249592fcbf12a017780eb5f542007d57ea8da425b59077fd91b89f59adb11/groups/0/29/data-0.zip": {
+        "bytes": 19144,
+        "sha256": "18677c62c92f6f5d68a5ba811e489f6bf9df7c4b8e7b470883d3e7f1ee4e6f2b"
+      }
+    }
+  },
+  {
+    "index": 679,
+    "name": "XGBoost sampled depth/count (pinned law)",
+    "topology": "sampled-xgboost-fitted",
+    "controls_sha256": "8b5635804b68226586d084c412fc231b365cfa5ad6d985fba3c05ebdde7d594c",
+    "stages": {
+      "generate": {
+        "status": "PASS",
+        "seconds": 2.8905995350069134
+      },
+      "graph": {
+        "status": "PASS",
+        "seconds": 0.01505936800094787,
+        "nodes": 16
+      },
+      "mechanism": {
+        "status": "PASS",
+        "seconds": 0.015706749996752478,
+        "nodes": 2
+      }
+    },
+    "status": "PASS",
+    "evidence_source": "86279249139d5946e4ac80f1e065bfc55808fb29",
+    "identity": {
+      "construction_seed": 17,
+      "seed": 23,
+      "task_id": 29
+    },
+    "recipe_version": "sampled-xgboost-functional-causal-v1",
+    "episode_id": "e8a5dcbc289a5de688ead439e654f796975181f25f508ddad60b405b9f948481",
+    "archive": "f9493d773c43e811521a8497a3df752d46690f9c927264c1679dd71e9535bc55/groups/0/29/data-0.zip",
+    "retained_artifacts": {
+      "audit-graph.json": {
+        "bytes": 8001,
+        "sha256": "18ce6604bf17a565f2f52ea3485aafa4828d72961c21cc1b103a2c4802514b78"
+      },
+      "audit-mechanism.json": {
+        "bytes": 4706,
+        "sha256": "74162c0fe2b35f36b334df51ac9a8dac378ed7b71b0fcd1548fb820d01ccd0a9"
+      },
+      "f9493d773c43e811521a8497a3df752d46690f9c927264c1679dd71e9535bc55/groups/0/29/data-0.zip": {
+        "bytes": 8152,
+        "sha256": "372f52232a9d531f68a28bfdb9fa1529fb6aaa7539a1c6468cf51d27b62c6dc6"
+      }
+    }
+  },
+  {
+    "index": 680,
+    "name": "XGBoost sampled depth/count (r0 law)",
+    "topology": "sampled-xgboost-fitted",
+    "controls_sha256": "32d86f9ead3cd4376ea756a6d3a505e1b7965721334bf0f3c932df297bea6399",
+    "stages": {
+      "generate": {
+        "status": "PASS",
+        "seconds": 2.9647910030034836
+      },
+      "graph": {
+        "status": "PASS",
+        "seconds": 0.011740129993995652,
+        "nodes": 16
+      },
+      "mechanism": {
+        "status": "PASS",
+        "seconds": 0.00816108300932683,
+        "nodes": 2
+      }
+    },
+    "status": "PASS",
+    "evidence_source": "86279249139d5946e4ac80f1e065bfc55808fb29",
+    "identity": {
+      "construction_seed": 17,
+      "seed": 23,
+      "task_id": 29
+    },
+    "recipe_version": "sampled-xgboost-functional-causal-v1",
+    "episode_id": "dbbfc6fd1947604adc68bb49adbe11b9b8766dab04e5fa92e31568763cb725b8",
+    "archive": "e0f97f06db57e76ec7d6540ec15c9f7c87e0d2058d9a67a810dfd008972db25b/groups/0/29/data-0.zip",
+    "retained_artifacts": {
+      "audit-graph.json": {
+        "bytes": 6440,
+        "sha256": "8f51efd40a9bc614e354a0de04bb3967c0a515688c953207b8708d547251aac8"
+      },
+      "audit-mechanism.json": {
+        "bytes": 3150,
+        "sha256": "041cdf980a488f688e484b22672a697e99dfaa12dd426b282e5e19dfe25912c9"
+      },
+      "e0f97f06db57e76ec7d6540ec15c9f7c87e0d2058d9a67a810dfd008972db25b/groups/0/29/data-0.zip": {
+        "bytes": 7255,
+        "sha256": "76c07189aa6217aff3821e0e746ec010db9f0dc16236e2bc7fb1147f617e604f"
+      }
+    }
+  },
+  {
+    "index": 681,
+    "name": "Numerical pipeline: historical-tuple",
+    "topology": "geometry",
+    "controls_sha256": "ef6b463c94475ac0e303e8dd3036881f2ca896362e58ef63a8e07a0d24a25537",
+    "stages": {
+      "generate": {
+        "status": "PASS",
+        "seconds": 3.100858245001291
+      },
+      "graph": {
+        "status": "PASS",
+        "seconds": 0.11474581199581735,
+        "nodes": 40
+      },
+      "mechanism": {
+        "status": "PASS",
+        "seconds": 0.1155279810045613,
+        "nodes": 3
+      }
+    },
+    "status": "PASS",
+    "evidence_source": "86279249139d5946e4ac80f1e065bfc55808fb29",
+    "identity": {
+      "construction_seed": 17,
+      "seed": 23,
+      "task_id": 29
+    },
+    "recipe_version": "sampled-geometry-graph-v1",
+    "episode_id": "5db4ea8aff45f65686acabe7b300e1278e5d2a42537df911d1cd539f1d637dff",
+    "archive": "c4fcdae1e983cdc08d2ccad4ce7f74c1e72da7a70c52cee68e4a60a65cadbb92/groups/0/29/data-0.zip",
+    "retained_artifacts": {
+      "audit-graph.json": {
+        "bytes": 19135,
+        "sha256": "97ddeee11e009a452855a08fb8179577530b2a4ed1a79e800cf98cca05fb3b30"
+      },
+      "audit-mechanism.json": {
+        "bytes": 7350,
+        "sha256": "94c0603e6100770f0afe6fd3ea758da13c9fb580cb7aab9f1d64ce4aba7ceea1"
+      },
+      "c4fcdae1e983cdc08d2ccad4ce7f74c1e72da7a70c52cee68e4a60a65cadbb92/groups/0/29/data-0.zip": {
+        "bytes": 29771,
+        "sha256": "683283b78bf629b35f02296e8e01a02063f7d7105758104857170a078573a301"
+      }
+    }
+  },
+  {
+    "index": 682,
+    "name": "Numerical pipeline: historical-graph",
+    "topology": "geometry",
+    "controls_sha256": "fcad19616cbcab70bf70cb9692e6dd969d91e9c6e814c7df1b79ca008eba788b",
+    "stages": {
+      "generate": {
+        "status": "PASS",
+        "seconds": 3.297941733006155
+      },
+      "graph": {
+        "status": "PASS",
+        "seconds": 0.13108622400613967,
+        "nodes": 40
+      },
+      "mechanism": {
+        "status": "PASS",
+        "seconds": 0.12755909700354096,
+        "nodes": 3
+      }
+    },
+    "status": "PASS",
+    "evidence_source": "86279249139d5946e4ac80f1e065bfc55808fb29",
+    "identity": {
+      "construction_seed": 17,
+      "seed": 23,
+      "task_id": 29
+    },
+    "recipe_version": "sampled-geometry-graph-v1",
+    "episode_id": "021127a8b00607d6739cf131ac7fe7166f428bbaa470975219ce5f23cffdc7d7",
+    "archive": "4494bdc1107efb1f9651c6c84ab1e74bced4a736a21e823a2b76d5198b41f8ab/groups/0/29/data-0.zip",
+    "retained_artifacts": {
+      "audit-graph.json": {
+        "bytes": 18996,
+        "sha256": "8ad7a0bbc9675ab34fb4d3e9a5403c944abdd92e62f12405356dab3797eecc6f"
+      },
+      "audit-mechanism.json": {
+        "bytes": 7350,
+        "sha256": "c2edd688c0503daa2c03f52a888f2649bcf64bf6df15c0d3a2a1d9c5827bde5c"
+      },
+      "4494bdc1107efb1f9651c6c84ab1e74bced4a736a21e823a2b76d5198b41f8ab/groups/0/29/data-0.zip": {
+        "bytes": 29465,
+        "sha256": "06b24a70421d0e03d548869a0ad775b2717655e7079e053c85d85ea7ba35605e"
+      }
+    }
+  },
+  {
+    "index": 683,
+    "name": "Numerical pipeline: readout-only",
+    "topology": "geometry",
+    "controls_sha256": "c7572f2450ce0651b7c975167e3a237c8b008decf9b96be3393c7818cfd4097a",
+    "stages": {
+      "generate": {
+        "status": "PASS",
+        "seconds": 3.192808622989105
+      },
+      "graph": {
+        "status": "PASS",
+        "seconds": 0.10731236700667068,
+        "nodes": 40
+      },
+      "mechanism": {
+        "status": "PASS",
+        "seconds": 0.11228054400999099,
+        "nodes": 3
+      }
+    },
+    "status": "PASS",
+    "evidence_source": "86279249139d5946e4ac80f1e065bfc55808fb29",
+    "identity": {
+      "construction_seed": 17,
+      "seed": 23,
+      "task_id": 29
+    },
+    "recipe_version": "sampled-geometry-graph-v1",
+    "episode_id": "35d8d568ab1286751b0168d8805ea26f28bd9ad2bb7b74aae1205fd1cb0a858c",
+    "archive": "c5afb8ca69a041d7b721d27467c91272e3279827971b53db3c95c8174c443f98/groups/0/29/data-0.zip",
+    "retained_artifacts": {
+      "audit-graph.json": {
+        "bytes": 19100,
+        "sha256": "c789679cb86627a63c814fee2c0918a99fde10720ff550a2a1095100b0a6215b"
+      },
+      "audit-mechanism.json": {
+        "bytes": 7343,
+        "sha256": "8f4a1950c09c30e16a4483742ce606792d11530c39ddf30adb934a6c39ae812a"
+      },
+      "c5afb8ca69a041d7b721d27467c91272e3279827971b53db3c95c8174c443f98/groups/0/29/data-0.zip": {
+        "bytes": 29539,
+        "sha256": "0aaff03df2303b883b8146f0e99b4bbdbd81037e06aa4e9cc9396db745a116df"
+      }
+    }
+  }
+]

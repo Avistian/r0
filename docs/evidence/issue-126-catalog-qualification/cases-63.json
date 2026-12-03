@@ -1,0 +1,458 @@
+[
+  {
+    "index": 669,
+    "name": "Parent topology: tabiclv2 / native-vector",
+    "topology": "typed-topology-hyperprior",
+    "controls_sha256": "356cd17f8b3d3a895d8a828b372d9b2c6aa1a6edff833a3db25367dda1db4e8a",
+    "stages": {
+      "generate": {
+        "status": "PASS",
+        "seconds": 5.437013850998483
+      },
+      "graph": {
+        "status": "PASS",
+        "seconds": 0.16958338298718445,
+        "nodes": 16
+      },
+      "mechanism": {
+        "status": "PASS",
+        "seconds": 0.03690988199377898,
+        "nodes": 3
+      }
+    },
+    "status": "PASS",
+    "evidence_source": "86279249139d5946e4ac80f1e065bfc55808fb29",
+    "identity": {
+      "construction_seed": 17,
+      "seed": 23,
+      "task_id": 29
+    },
+    "default_cap_refusal": {
+      "error": "{\"task_id\": 29, \"error\": \"ValueError: typed topology declared limits exceed caller limits\", \"failure_version\": \"generation-failure-v2\", \"stage\": \"source-generation\", \"reason\": \"unclassified\", \"exception_type\": \"ValueError\"}\n",
+      "seconds": 2.675314032996539
+    },
+    "explicit_admission_caps": {
+      "nodes": 1024,
+      "node_channels": 1024,
+      "total_channels": 8192,
+      "parameters": 24000000,
+      "working_bytes": 2147483648
+    },
+    "recipe_version": "sampled-typed-parent-topology-r0-v1",
+    "episode_id": "6dbfd0a76d71eb9a9f4cc1101fb317d349beb1a853a03466596ca726d5a808e3",
+    "archive": "3af3a734fc83ffa706bcae491e8b4405638f202679cabac1536fd17a3c571f7e/groups/0/29/data-0.zip",
+    "retained_artifacts": {
+      "audit-graph.json": {
+        "bytes": 8710,
+        "sha256": "38ab85b3079100eeb4c441776d28642f19204d8956c297b73fa25deed7926686"
+      },
+      "audit-mechanism.json": {
+        "bytes": 4288,
+        "sha256": "2bce7162b1bb0b4905916d3f33a6570ff40c0374feeff677ac545c0225f2118a"
+      },
+      "3af3a734fc83ffa706bcae491e8b4405638f202679cabac1536fd17a3c571f7e/groups/0/29/data-0.zip": {
+        "bytes": 10212,
+        "sha256": "34b45747100617d0454fbca6a3b193cb863af40fd322b51a99f641dd9750674b"
+      }
+    }
+  },
+  {
+    "index": 670,
+    "name": "Parent topology: tabiclv2 / converted",
+    "topology": "typed-topology-hyperprior",
+    "controls_sha256": "4ed87d0d35027a098d22c9ab1b81a6fd59bea9efc17d75cf4a3c7679ffeb80b6",
+    "stages": {
+      "generate": {
+        "status": "PASS",
+        "seconds": 5.828803523996612
+      },
+      "graph": {
+        "status": "PASS",
+        "seconds": 0.464621626000735,
+        "nodes": 36
+      },
+      "mechanism": {
+        "status": "PASS",
+        "seconds": 0.0998509410128463,
+        "nodes": 3
+      }
+    },
+    "status": "PASS",
+    "evidence_source": "86279249139d5946e4ac80f1e065bfc55808fb29",
+    "identity": {
+      "construction_seed": 17,
+      "seed": 23,
+      "task_id": 29
+    },
+    "default_cap_refusal": {
+      "error": "{\"task_id\": 29, \"error\": \"ValueError: typed topology declared limits exceed caller limits\", \"failure_version\": \"generation-failure-v2\", \"stage\": \"source-generation\", \"reason\": \"unclassified\", \"exception_type\": \"ValueError\"}\n",
+      "seconds": 2.739883321002708
+    },
+    "explicit_admission_caps": {
+      "nodes": 1024,
+      "node_channels": 1024,
+      "total_channels": 8192,
+      "parameters": 24000000,
+      "working_bytes": 9663676416
+    },
+    "recipe_version": "sampled-typed-parent-topology-r0-v1",
+    "episode_id": "ef4064816e9b37ff8e821c0fff6cd15cc2d327ca6aa321c1637e159b2ced0b89",
+    "archive": "b85e934af693a8f0d10cc078b9bfe7101ee65e31eb6a7d020dc80c8afe5370c9/groups/0/29/data-0.zip",
+    "retained_artifacts": {
+      "audit-graph.json": {
+        "bytes": 15304,
+        "sha256": "b05d57f7b829e20f00fc193683266c2c8dc2559f54a54b3931e2db2ce5a5f946"
+      },
+      "audit-mechanism.json": {
+        "bytes": 5188,
+        "sha256": "6a899dcda64eb109b3364b54868d6af70ca3edfbc9fd8a44eaabd41b2f36d534"
+      },
+      "b85e934af693a8f0d10cc078b9bfe7101ee65e31eb6a7d020dc80c8afe5370c9/groups/0/29/data-0.zip": {
+        "bytes": 19092,
+        "sha256": "52e1cb238c25d5b6a240885520c25c776ced14d74145cc6ec4535614f2614c97"
+      }
+    }
+  },
+  {
+    "index": 671,
+    "name": "Parent topology: mitra2 / functional",
+    "topology": "typed-topology-hyperprior",
+    "controls_sha256": "2c35349e4713487c9fdb26f484d20e56dc874289489c7e0480c6bb71797074bf",
+    "stages": {
+      "generate": {
+        "status": "PASS",
+        "seconds": 5.949245816009352
+      },
+      "graph": {
+        "status": "PASS",
+        "seconds": 0.6793328380008461,
+        "nodes": 35
+      },
+      "mechanism": {
+        "status": "PASS",
+        "seconds": 0.10248374599905219,
+        "nodes": 3
+      }
+    },
+    "status": "PASS",
+    "evidence_source": "86279249139d5946e4ac80f1e065bfc55808fb29",
+    "identity": {
+      "construction_seed": 17,
+      "seed": 23,
+      "task_id": 29
+    },
+    "default_cap_refusal": {
+      "error": "{\"task_id\": 29, \"error\": \"ValueError: typed topology declared limits exceed caller limits\", \"failure_version\": \"generation-failure-v2\", \"stage\": \"source-generation\", \"reason\": \"unclassified\", \"exception_type\": \"ValueError\"}\n",
+      "seconds": 2.7221517080033664
+    },
+    "explicit_admission_caps": {
+      "nodes": 1024,
+      "node_channels": 1024,
+      "total_channels": 8192,
+      "parameters": 24000000,
+      "working_bytes": 3221225472
+    },
+    "recipe_version": "sampled-typed-parent-topology-r0-v1",
+    "episode_id": "81dce05379abec256755cd6276845808edf8ac2997ac6f2cfd1515e27d603f40",
+    "archive": "7484f4e14940021db54deac8db7d87c318b6d0485fa19146134806a6e47ff03f/groups/0/29/data-0.zip",
+    "retained_artifacts": {
+      "audit-graph.json": {
+        "bytes": 13999,
+        "sha256": "e08cece4b1346602acb27405bb41223b7d9ff1a236beea02200f3b11c66c6edc"
+      },
+      "audit-mechanism.json": {
+        "bytes": 4145,
+        "sha256": "d27eb64ace77a438432e405c1d95114f2cde0e8202e4fad76a6b0bf8387cfeb1"
+      },
+      "7484f4e14940021db54deac8db7d87c318b6d0485fa19146134806a6e47ff03f/groups/0/29/data-0.zip": {
+        "bytes": 13435,
+        "sha256": "747976b1af6499606b33ab9cd229279b552107ca820f12ba968e6366f530901c"
+      }
+    }
+  },
+  {
+    "index": 672,
+    "name": "Parent topology: mitra2 / native",
+    "topology": "typed-topology-hyperprior",
+    "controls_sha256": "7f90c23a2a5db89a5bc31fa8026cc597a07fd2fc56e0def7b8593aa35980dd82",
+    "stages": {
+      "generate": {
+        "status": "PASS",
+        "seconds": 5.74768200100516
+      },
+      "graph": {
+        "status": "PASS",
+        "seconds": 0.2347459529992193,
+        "nodes": 14
+      },
+      "mechanism": {
+        "status": "PASS",
+        "seconds": 0.12791600600758102,
+        "nodes": 3
+      }
+    },
+    "status": "PASS",
+    "evidence_source": "86279249139d5946e4ac80f1e065bfc55808fb29",
+    "identity": {
+      "construction_seed": 17,
+      "seed": 23,
+      "task_id": 29
+    },
+    "default_cap_refusal": {
+      "error": "{\"task_id\": 29, \"error\": \"ValueError: typed topology declared limits exceed caller limits\", \"failure_version\": \"generation-failure-v2\", \"stage\": \"source-generation\", \"reason\": \"unclassified\", \"exception_type\": \"ValueError\"}\n",
+      "seconds": 2.8447184859978734
+    },
+    "explicit_admission_caps": {
+      "nodes": 1024,
+      "node_channels": 1024,
+      "total_channels": 8192,
+      "parameters": 24000000,
+      "working_bytes": 2147483648
+    },
+    "recipe_version": "sampled-typed-parent-topology-r0-v1",
+    "episode_id": "f24d62db3a72dcbbe61c730bdf6797de4ad0915023fd16593396f638b3c27b21",
+    "archive": "adf6c44b6bc8e1d617dc9f598fd95779adfdb0b3bda5c51ebe189a1e330810bf/groups/0/29/data-0.zip",
+    "retained_artifacts": {
+      "audit-graph.json": {
+        "bytes": 7583,
+        "sha256": "ab274c09836aa97f700c7945a77c4b732888e9376fb53251bf0307f80c0882d2"
+      },
+      "audit-mechanism.json": {
+        "bytes": 4358,
+        "sha256": "af1f720fed89929bcaa68da2f2eed064f332d70afab5a8b41a6be8977ac9ba7c"
+      },
+      "adf6c44b6bc8e1d617dc9f598fd95779adfdb0b3bda5c51ebe189a1e330810bf/groups/0/29/data-0.zip": {
+        "bytes": 11004,
+        "sha256": "5cf70472360448a45311e7205f26d3d2bd37377e8bcacb9a6bf583f232dac82c"
+      }
+    }
+  },
+  {
+    "index": 673,
+    "name": "Parent topology: mitra2 / native-vector",
+    "topology": "typed-topology-hyperprior",
+    "controls_sha256": "dc7b8ea8c01df96474005aa0abcaec259af981f46714850f122bb2cd01d56f1a",
+    "stages": {
+      "generate": {
+        "status": "PASS",
+        "seconds": 5.777965070999926
+      },
+      "graph": {
+        "status": "PASS",
+        "seconds": 0.24019666299864184,
+        "nodes": 17
+      },
+      "mechanism": {
+        "status": "PASS",
+        "seconds": 0.0518998269981239,
+        "nodes": 3
+      }
+    },
+    "status": "PASS",
+    "evidence_source": "86279249139d5946e4ac80f1e065bfc55808fb29",
+    "identity": {
+      "construction_seed": 17,
+      "seed": 23,
+      "task_id": 29
+    },
+    "default_cap_refusal": {
+      "error": "{\"task_id\": 29, \"error\": \"ValueError: typed topology declared limits exceed caller limits\", \"failure_version\": \"generation-failure-v2\", \"stage\": \"source-generation\", \"reason\": \"unclassified\", \"exception_type\": \"ValueError\"}\n",
+      "seconds": 2.808924568002112
+    },
+    "explicit_admission_caps": {
+      "nodes": 1024,
+      "node_channels": 1024,
+      "total_channels": 8192,
+      "parameters": 24000000,
+      "working_bytes": 2147483648
+    },
+    "recipe_version": "sampled-typed-parent-topology-r0-v1",
+    "episode_id": "bde8d0a5c83e8e160a2d712219bbf5438998af451d4914b49585bd7522f5ca2e",
+    "archive": "33afca15ea468b0a999887c1bd8e4c426ee51cfbd18fc51bd685f189b3aa9af9/groups/0/29/data-0.zip",
+    "retained_artifacts": {
+      "audit-graph.json": {
+        "bytes": 9161,
+        "sha256": "c32750cee3eedd475a220100ac52335627c7ec584700cf12796b8393484a7297"
+      },
+      "audit-mechanism.json": {
+        "bytes": 4379,
+        "sha256": "706d1b718c3a1e4f6ad8c474852948b41d4a0276abc8c82fa42d56a6f33504c6"
+      },
+      "33afca15ea468b0a999887c1bd8e4c426ee51cfbd18fc51bd685f189b3aa9af9/groups/0/29/data-0.zip": {
+        "bytes": 11052,
+        "sha256": "17f300075f88ea4a0eef43598bd9a624b3be8d20e0feceeef941d719d47ad603"
+      }
+    }
+  },
+  {
+    "index": 674,
+    "name": "Parent topology: mitra2 / converted",
+    "topology": "typed-topology-hyperprior",
+    "controls_sha256": "8f5debb0c89ccaa1fbfdc2385d818ddd2e298437a2aeeb6a4ea42f03fb9f7ecb",
+    "stages": {
+      "generate": {
+        "status": "PASS",
+        "seconds": 5.954588724998757
+      },
+      "graph": {
+        "status": "PASS",
+        "seconds": 0.6177371719968505,
+        "nodes": 37
+      },
+      "mechanism": {
+        "status": "PASS",
+        "seconds": 0.10633509300532751,
+        "nodes": 3
+      }
+    },
+    "status": "PASS",
+    "evidence_source": "86279249139d5946e4ac80f1e065bfc55808fb29",
+    "identity": {
+      "construction_seed": 17,
+      "seed": 23,
+      "task_id": 29
+    },
+    "default_cap_refusal": {
+      "error": "{\"task_id\": 29, \"error\": \"ValueError: typed topology declared limits exceed caller limits\", \"failure_version\": \"generation-failure-v2\", \"stage\": \"source-generation\", \"reason\": \"unclassified\", \"exception_type\": \"ValueError\"}\n",
+      "seconds": 2.6996057069918606
+    },
+    "explicit_admission_caps": {
+      "nodes": 1024,
+      "node_channels": 1024,
+      "total_channels": 8192,
+      "parameters": 24000000,
+      "working_bytes": 9663676416
+    },
+    "recipe_version": "sampled-typed-parent-topology-r0-v1",
+    "episode_id": "263734f8b2dc7b05f0afb3e0be66cfe463a22656f3d7f375702302fa0695f546",
+    "archive": "d02cf9d983dbafe4d3243f858077fbf4ba108ba351877aca524c42178255d10f/groups/0/29/data-0.zip",
+    "retained_artifacts": {
+      "audit-graph.json": {
+        "bytes": 15884,
+        "sha256": "9f92d726af60cf5f7bab93c5e6c3b5a8d04fffa69cbcd92c1ee682a90b74d909"
+      },
+      "audit-mechanism.json": {
+        "bytes": 5342,
+        "sha256": "845b00ea018fc94ef349159a3276b187e13f1d970be1436ea250e39960d3359a"
+      },
+      "d02cf9d983dbafe4d3243f858077fbf4ba108ba351877aca524c42178255d10f/groups/0/29/data-0.zip": {
+        "bytes": 20058,
+        "sha256": "dadde9cd6bc3ca36490cac04f886629e57c63575324bf3e68c2829eb8009c11b"
+      }
+    }
+  },
+  {
+    "index": 675,
+    "name": "Parent topology: extension / functional",
+    "topology": "typed-topology-hyperprior",
+    "controls_sha256": "74e8458bbbe533071cd2ab68023e61e204868b6be4f7595725544bbc5b1023d3",
+    "stages": {
+      "generate": {
+        "status": "PASS",
+        "seconds": 5.861167543000192
+      },
+      "graph": {
+        "status": "PASS",
+        "seconds": 0.45864501199685037,
+        "nodes": 34
+      },
+      "mechanism": {
+        "status": "PASS",
+        "seconds": 0.08283676000428386,
+        "nodes": 3
+      }
+    },
+    "status": "PASS",
+    "evidence_source": "86279249139d5946e4ac80f1e065bfc55808fb29",
+    "identity": {
+      "construction_seed": 17,
+      "seed": 23,
+      "task_id": 29
+    },
+    "default_cap_refusal": {
+      "error": "{\"task_id\": 29, \"error\": \"ValueError: typed topology declared limits exceed caller limits\", \"failure_version\": \"generation-failure-v2\", \"stage\": \"source-generation\", \"reason\": \"unclassified\", \"exception_type\": \"ValueError\"}\n",
+      "seconds": 2.8342628340033116
+    },
+    "explicit_admission_caps": {
+      "nodes": 1024,
+      "node_channels": 1024,
+      "total_channels": 8192,
+      "parameters": 24000000,
+      "working_bytes": 3221225472
+    },
+    "recipe_version": "sampled-typed-parent-topology-r0-v1",
+    "episode_id": "7024da65c03b49b2c9d4e3e95609460fb201061ae2d35c008ca08fe12e1d27b0",
+    "archive": "bc4cda98bb188989d65bfd6845bb8c6026eb2d4ea984764e6e5ff4d32051c80a/groups/0/29/data-0.zip",
+    "retained_artifacts": {
+      "audit-graph.json": {
+        "bytes": 13454,
+        "sha256": "7286912389cf1d2ff83fab2c2db06cf503632bcbfd4cbde2b90aa189274fafd3"
+      },
+      "audit-mechanism.json": {
+        "bytes": 4014,
+        "sha256": "fc2ab0b639e57ab91611babb36a3ec9d6852e768e998e15d7e0c8c11b6cfb4f4"
+      },
+      "bc4cda98bb188989d65bfd6845bb8c6026eb2d4ea984764e6e5ff4d32051c80a/groups/0/29/data-0.zip": {
+        "bytes": 12493,
+        "sha256": "e997497027b1b9d4cabab50c01dafe8c2ef3d96636ec921ae1fa149e69a91e69"
+      }
+    }
+  },
+  {
+    "index": 676,
+    "name": "Parent topology: extension / native",
+    "topology": "typed-topology-hyperprior",
+    "controls_sha256": "caf3781e568336ea3db8ed499647d0d82f169714982f88d529d04a10fbc941cb",
+    "stages": {
+      "generate": {
+        "status": "PASS",
+        "seconds": 5.754685412000981
+      },
+      "graph": {
+        "status": "PASS",
+        "seconds": 0.20187076799629722,
+        "nodes": 13
+      },
+      "mechanism": {
+        "status": "PASS",
+        "seconds": 0.046743209997657686,
+        "nodes": 3
+      }
+    },
+    "status": "PASS",
+    "evidence_source": "86279249139d5946e4ac80f1e065bfc55808fb29",
+    "identity": {
+      "construction_seed": 17,
+      "seed": 23,
+      "task_id": 29
+    },
+    "default_cap_refusal": {
+      "error": "{\"task_id\": 29, \"error\": \"ValueError: typed topology declared limits exceed caller limits\", \"failure_version\": \"generation-failure-v2\", \"stage\": \"source-generation\", \"reason\": \"unclassified\", \"exception_type\": \"ValueError\"}\n",
+      "seconds": 2.8450938680034596
+    },
+    "explicit_admission_caps": {
+      "nodes": 1024,
+      "node_channels": 1024,
+      "total_channels": 8192,
+      "parameters": 24000000,
+      "working_bytes": 2147483648
+    },
+    "recipe_version": "sampled-typed-parent-topology-r0-v1",
+    "episode_id": "4b8745f5f7fad57495368701c302ad4b8b4d120e49ea5cf545c6768b613f2fe3",
+    "archive": "c8dec433ac5e25836411e308f53ecbbdeaa5bf65109a5c83438da2e877110672/groups/0/29/data-0.zip",
+    "retained_artifacts": {
+      "audit-graph.json": {
+        "bytes": 7134,
+        "sha256": "addda9fbda7f1b75f109279e0c1dd4c212fc4042bf9360dce384a786d95dc4c7"
+      },
+      "audit-mechanism.json": {
+        "bytes": 4267,
+        "sha256": "d9b7048b2a45f358c3bdd1dc3d6ec1a3a3655e88aa4613996045e3dbeacc1989"
+      },
+      "c8dec433ac5e25836411e308f53ecbbdeaa5bf65109a5c83438da2e877110672/groups/0/29/data-0.zip": {
+        "bytes": 10171,
+        "sha256": "f7537f663c7ae1cb5c2f47f5028f8c4c60d6c8c33612f4a3c464c8521c68a8eb"
+      }
+    }
+  }
+]

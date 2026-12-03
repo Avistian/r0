@@ -1,0 +1,519 @@
+[
+  {
+    "index": 22,
+    "name": "Fitted structural tree: dt",
+    "topology": "fitted",
+    "controls_sha256": "90eee3a1750be04d89b6d70bed3f0fa0ebce36045d88120fa67ef9f57f0e66cc",
+    "stages": {
+      "generate": {
+        "status": "PASS",
+        "seconds": 2.9014238730014767
+      },
+      "graph": {
+        "status": "PASS",
+        "seconds": 0.01611584099009633,
+        "nodes": 21
+      },
+      "mechanism": {
+        "status": "PASS",
+        "seconds": 0.015474244995857589,
+        "nodes": 3
+      }
+    },
+    "status": "PASS",
+    "identity": {
+      "construction_seed": 17,
+      "seed": 23,
+      "task_id": 29
+    },
+    "recipe_version": "fitted-functional-causal-v1",
+    "episode_id": "1e95ff697263d1473b963e82e137124821528b76d065e15d9376c3929808f0ca",
+    "archive": "8227572428b2629bdab8235219ccd786b84a4bd80321d5c62e7be856d9e403c2/groups/0/29/data-0.zip",
+    "evidence_source": "b0a861e9b6242198b81a2116f60117b622c4fe8b",
+    "retained_from": "/tmp/r0-mechanism-full-b0a861e9/022",
+    "retained_artifacts": {
+      "audit-graph.json": {
+        "bytes": 8810,
+        "sha256": "391648470ec9ed85de4753433ae21a06b5f5a28bd7f092b8d3156775681afd9d"
+      },
+      "audit-mechanism.json": {
+        "bytes": 4468,
+        "sha256": "8cf9554e7e5e80453f3253465d7e5680f9f9e4f5acfae2bb94df3bc1892a9b43"
+      },
+      "8227572428b2629bdab8235219ccd786b84a4bd80321d5c62e7be856d9e403c2/groups/0/29/data-0.zip": {
+        "bytes": 17656,
+        "sha256": "80cda9c4029e7546d4367c59df25e52bd632eef25faef2b319853037e167db28"
+      }
+    }
+  },
+  {
+    "index": 23,
+    "name": "Fitted structural tree: extra_trees",
+    "topology": "fitted",
+    "controls_sha256": "d97c08dc5bd5a2d284ea29615b4d5057c4c008db66fa5f1cf62d9089bb695e10",
+    "stages": {
+      "generate": {
+        "status": "PASS",
+        "seconds": 2.905014640011359
+      },
+      "graph": {
+        "status": "PASS",
+        "seconds": 0.03105771700211335,
+        "nodes": 21
+      },
+      "mechanism": {
+        "status": "PASS",
+        "seconds": 0.02376850000291597,
+        "nodes": 3
+      }
+    },
+    "status": "PASS",
+    "identity": {
+      "construction_seed": 17,
+      "seed": 23,
+      "task_id": 29
+    },
+    "recipe_version": "fitted-functional-causal-v1",
+    "episode_id": "6371f37ed1c1150120d34c95db369f51a4b3f426e31d4bd554b7ea534c7d1972",
+    "archive": "8c3ea03e809fae5ac10bd935e06a2e4c931c0cdcacc117e56fa504efce0665f2/groups/0/29/data-0.zip",
+    "evidence_source": "b0a861e9b6242198b81a2116f60117b622c4fe8b",
+    "retained_from": "/tmp/r0-mechanism-full-b0a861e9/023",
+    "retained_artifacts": {
+      "audit-graph.json": {
+        "bytes": 13028,
+        "sha256": "2a9b5eedc1dc3e3b82902e13e041f7587638dde4dbc235e681459a3039287588"
+      },
+      "audit-mechanism.json": {
+        "bytes": 8692,
+        "sha256": "99a052fc333d2fc1234967e0e46f4481f24dfee0c0d8fb84640973ebf0780323"
+      },
+      "8c3ea03e809fae5ac10bd935e06a2e4c931c0cdcacc117e56fa504efce0665f2/groups/0/29/data-0.zip": {
+        "bytes": 22119,
+        "sha256": "2aa3f6d012dc2a51aa409061603ccb54eb84eafbf4428e4cb650032817c75b4c"
+      }
+    }
+  },
+  {
+    "index": 24,
+    "name": "Fitted structural tree: rf",
+    "topology": "fitted",
+    "controls_sha256": "5d6e3a2796752105b9cc0c389831e8001b2732c6349bec1e30489292625db66d",
+    "stages": {
+      "generate": {
+        "status": "PASS",
+        "seconds": 2.947573451005155
+      },
+      "graph": {
+        "status": "PASS",
+        "seconds": 0.021624454006087035,
+        "nodes": 21
+      },
+      "mechanism": {
+        "status": "PASS",
+        "seconds": 0.021743878998677246,
+        "nodes": 3
+      }
+    },
+    "status": "PASS",
+    "identity": {
+      "construction_seed": 17,
+      "seed": 23,
+      "task_id": 29
+    },
+    "recipe_version": "fitted-functional-causal-v1",
+    "episode_id": "3056a9bfa340c9305495a447e96958e3b3865dc7e19d632f02d255948c607a95",
+    "archive": "facd9fcceebcdf0700a1fc598ef28b396e5fafe7b431a09f548b49962b9c7f60/groups/0/29/data-0.zip",
+    "evidence_source": "b0a861e9b6242198b81a2116f60117b622c4fe8b",
+    "retained_from": "/tmp/r0-mechanism-full-b0a861e9/024",
+    "retained_artifacts": {
+      "audit-graph.json": {
+        "bytes": 12893,
+        "sha256": "d0a9b7218b1c1073bc72067467e806ce9d8e136cf6a72ca2973a9cb3d668f61c"
+      },
+      "audit-mechanism.json": {
+        "bytes": 8562,
+        "sha256": "c87665fa689f69072946fb62d1131bc7721f04602e39477ed46ed867b9f10421"
+      },
+      "facd9fcceebcdf0700a1fc598ef28b396e5fafe7b431a09f548b49962b9c7f60/groups/0/29/data-0.zip": {
+        "bytes": 22299,
+        "sha256": "d6e400c3276fa2f545a505c4f01c40b95aa05c8f2b0db118366356b83d762eba"
+      }
+    }
+  },
+  {
+    "index": 25,
+    "name": "Fitted structural tree: gbdt",
+    "topology": "fitted",
+    "controls_sha256": "40b4f55211e1f90c12e24074e4341a4c5163b646f97454cb8504417c2ec8e6fc",
+    "stages": {
+      "generate": {
+        "status": "PASS",
+        "seconds": 2.869557950994931
+      },
+      "graph": {
+        "status": "PASS",
+        "seconds": 0.021278704996802844,
+        "nodes": 21
+      },
+      "mechanism": {
+        "status": "PASS",
+        "seconds": 0.01980649700271897,
+        "nodes": 3
+      }
+    },
+    "status": "PASS",
+    "identity": {
+      "construction_seed": 17,
+      "seed": 23,
+      "task_id": 29
+    },
+    "recipe_version": "fitted-functional-causal-v1",
+    "episode_id": "e33d23771b1c7eaa478963cc62e80bae88fc25078f81c1b3ba0ffe4b16512ccc",
+    "archive": "1e9f3682ced1c406659b469f8496ed6f1c86357070a08e25dbda1db3cde6f74d/groups/0/29/data-0.zip",
+    "evidence_source": "b0a861e9b6242198b81a2116f60117b622c4fe8b",
+    "retained_from": "/tmp/r0-mechanism-full-b0a861e9/025",
+    "retained_artifacts": {
+      "audit-graph.json": {
+        "bytes": 13062,
+        "sha256": "07ddd5ffa38a93ecb321fb7a214ec714ac25282b008ab8e1f38493b009e0ea7c"
+      },
+      "audit-mechanism.json": {
+        "bytes": 8713,
+        "sha256": "5dc63fe2594b73fabef93f46c0aa4499dc7dc8d42c184593ffb885802429593c"
+      },
+      "1e9f3682ced1c406659b469f8496ed6f1c86357070a08e25dbda1db3cde6f74d/groups/0/29/data-0.zip": {
+        "bytes": 21542,
+        "sha256": "f31b42aba387005e2b032cc6b97c75673d39b1f6668f1afb1cef8d015f9369bc"
+      }
+    }
+  },
+  {
+    "index": 26,
+    "name": "Sampled fitted parameters: dt regression (r0)",
+    "topology": "sampled-fitted",
+    "controls_sha256": "96c6724d48b0a82b8354724358c194de29a9d7f9b3ce1d93a38fa6ccab5621de",
+    "stages": {
+      "generate": {
+        "status": "PASS",
+        "seconds": 2.913291331002256
+      },
+      "graph": {
+        "status": "PASS",
+        "seconds": 0.03321654400497209,
+        "nodes": 21
+      },
+      "mechanism": {
+        "status": "PASS",
+        "seconds": 0.0371649150038138,
+        "nodes": 3
+      }
+    },
+    "status": "PASS",
+    "identity": {
+      "construction_seed": 17,
+      "seed": 23,
+      "task_id": 29
+    },
+    "recipe_version": "sampled-fitted-functional-causal-v1",
+    "episode_id": "4d454cc4b80bc9a07e4f17a9ec5abf02d4e4c33eb9b4632c54878df52ff93333",
+    "archive": "d65cb2a909b42cbd8e9a4b6c8ed4d0778b8b38d9f5f677d5207eb9540374af49/groups/0/29/data-0.zip",
+    "evidence_source": "b0a861e9b6242198b81a2116f60117b622c4fe8b",
+    "retained_from": "/tmp/r0-mechanism-full-b0a861e9/026",
+    "retained_artifacts": {
+      "audit-graph.json": {
+        "bytes": 10611,
+        "sha256": "2d074fb099583179ed44ab9e44f604e1fa44d528b9f1b97907533262ed781481"
+      },
+      "audit-mechanism.json": {
+        "bytes": 6273,
+        "sha256": "cd03f64c4c55096932ca6ed55d684e9b1ff47bac33d49cf2fa312e3b0c66e8fc"
+      },
+      "d65cb2a909b42cbd8e9a4b6c8ed4d0778b8b38d9f5f677d5207eb9540374af49/groups/0/29/data-0.zip": {
+        "bytes": 33615,
+        "sha256": "1a55b68e190c18acac91066a66f35c3268dd0a79a8e6b72d6531f835327d828c"
+      }
+    }
+  },
+  {
+    "index": 27,
+    "name": "Sampled fitted parameters: dt classification (r0)",
+    "topology": "sampled-fitted",
+    "controls_sha256": "16ececaadb2e11c4b1414debba169486eb744fcd3af41f8a36cd26ba6cc35526",
+    "stages": {
+      "generate": {
+        "status": "PASS",
+        "seconds": 2.9583097379945684
+      },
+      "graph": {
+        "status": "PASS",
+        "seconds": 0.027617068000836298,
+        "nodes": 21
+      },
+      "mechanism": {
+        "status": "PASS",
+        "seconds": 0.02753190099610947,
+        "nodes": 3
+      }
+    },
+    "status": "PASS",
+    "identity": {
+      "construction_seed": 17,
+      "seed": 23,
+      "task_id": 29
+    },
+    "recipe_version": "sampled-fitted-functional-causal-v1",
+    "episode_id": "bc98a0fc90530889168687ad68930ed09f0354b7b6586ec0df7dd2ce73ba5304",
+    "archive": "2173b63b4a1c2781bd61001aa8ceca54ad5062c2d6af7c675630a559fbcae5a9/groups/0/29/data-0.zip",
+    "evidence_source": "b0a861e9b6242198b81a2116f60117b622c4fe8b",
+    "retained_from": "/tmp/r0-mechanism-full-b0a861e9/027",
+    "retained_artifacts": {
+      "audit-graph.json": {
+        "bytes": 9351,
+        "sha256": "4fe6eb9b27b17c29665590d7161c9d27aa654bc3c54dc3e34db082bfab45a125"
+      },
+      "audit-mechanism.json": {
+        "bytes": 5282,
+        "sha256": "78bb324f4626b73cd98fed6e04915061a28ce41d91f09b316c7253667402669c"
+      },
+      "2173b63b4a1c2781bd61001aa8ceca54ad5062c2d6af7c675630a559fbcae5a9/groups/0/29/data-0.zip": {
+        "bytes": 22326,
+        "sha256": "f2c89c4809d367691c903ae5bee155836221ff6890b889ae1729b36e6869f93d"
+      }
+    }
+  },
+  {
+    "index": 28,
+    "name": "TabICL depth/count laws: dt independent fit (r0)",
+    "topology": "sampled-fitted",
+    "controls_sha256": "92c76e23a2fc7797f7c1f7f11321a3ca6c37f5c40a3440152e565ebfe011fd9b",
+    "stages": {
+      "generate": {
+        "status": "PASS",
+        "seconds": 2.771710578992497
+      },
+      "graph": {
+        "status": "PASS",
+        "seconds": 0.02303164399927482,
+        "nodes": 21
+      },
+      "mechanism": {
+        "status": "PASS",
+        "seconds": 0.02149457999621518,
+        "nodes": 3
+      }
+    },
+    "status": "PASS",
+    "identity": {
+      "construction_seed": 17,
+      "seed": 23,
+      "task_id": 29
+    },
+    "recipe_version": "sampled-fitted-functional-causal-v1",
+    "episode_id": "74a68228db349028ab82f28e109aea8f1363053b2714fc6541a799ad12870b77",
+    "archive": "50261affc294aaa4a4c3425099b5e507b7c53dd7eba2bdedf55597d32a32df53/groups/0/29/data-0.zip",
+    "evidence_source": "b0a861e9b6242198b81a2116f60117b622c4fe8b",
+    "retained_from": "/tmp/r0-mechanism-full-b0a861e9/028",
+    "retained_artifacts": {
+      "audit-graph.json": {
+        "bytes": 8529,
+        "sha256": "46470df5dd4df8429978f5add4d2550e58e886883cbc29ebda7e820297037597"
+      },
+      "audit-mechanism.json": {
+        "bytes": 4195,
+        "sha256": "8cf40b7e80bb6eae5b67e0eacd6a588c42d2ab098bb938007b9e5f98203897ee"
+      },
+      "50261affc294aaa4a4c3425099b5e507b7c53dd7eba2bdedf55597d32a32df53/groups/0/29/data-0.zip": {
+        "bytes": 18359,
+        "sha256": "9de5acd0410617cc907845be5d08b9b6bd83c7c9486c7ede31510ffe76339e65"
+      }
+    }
+  },
+  {
+    "index": 29,
+    "name": "Sampled fitted parameters: extra_trees regression (r0)",
+    "topology": "sampled-fitted",
+    "controls_sha256": "bda1ec94c9d77ddd150307c6aa209908ed67043179ee025f52083c199f848911",
+    "stages": {
+      "generate": {
+        "status": "PASS",
+        "seconds": 2.8577986909949686
+      },
+      "graph": {
+        "status": "PASS",
+        "seconds": 0.04891532500914764,
+        "nodes": 21
+      },
+      "mechanism": {
+        "status": "PASS",
+        "seconds": 0.047892664006212726,
+        "nodes": 3
+      }
+    },
+    "status": "PASS",
+    "identity": {
+      "construction_seed": 17,
+      "seed": 23,
+      "task_id": 29
+    },
+    "recipe_version": "sampled-fitted-functional-causal-v1",
+    "episode_id": "fc9b8195489a9ed0c6c3cbe7ba1b3450036f38f6f3196c96048654611d836ee4",
+    "archive": "05c404b36708665fd2fa551d3e7c731e10bd53d9a4c5c5f3869bba1d37a1b1ab/groups/0/29/data-0.zip",
+    "evidence_source": "b0a861e9b6242198b81a2116f60117b622c4fe8b",
+    "retained_from": "/tmp/r0-mechanism-full-b0a861e9/029",
+    "retained_artifacts": {
+      "audit-graph.json": {
+        "bytes": 22741,
+        "sha256": "3ea6d8bb62cf0eeb51ddcb264109c39675fb5281daff32a7c9324dd29a8848cf"
+      },
+      "audit-mechanism.json": {
+        "bytes": 18410,
+        "sha256": "bbb0afb898c874aaf6a13552aabec3e14ce209df67239fcc0ed3bb6572d0fa6f"
+      },
+      "05c404b36708665fd2fa551d3e7c731e10bd53d9a4c5c5f3869bba1d37a1b1ab/groups/0/29/data-0.zip": {
+        "bytes": 47958,
+        "sha256": "14377ec09f75af1228b5287295eb002f45b4729e3373e980bde807870ba51d93"
+      }
+    }
+  },
+  {
+    "index": 30,
+    "name": "Sampled fitted parameters: extra_trees classification (r0)",
+    "topology": "sampled-fitted",
+    "controls_sha256": "3201b7bfd38356e9e4ee2ca7b8695d916e84d6d5c2a081367e9f16517b93a12b",
+    "stages": {
+      "generate": {
+        "status": "PASS",
+        "seconds": 2.948722297005588
+      },
+      "graph": {
+        "status": "PASS",
+        "seconds": 0.05868178899982013,
+        "nodes": 21
+      },
+      "mechanism": {
+        "status": "PASS",
+        "seconds": 0.054144964000443,
+        "nodes": 3
+      }
+    },
+    "status": "PASS",
+    "identity": {
+      "construction_seed": 17,
+      "seed": 23,
+      "task_id": 29
+    },
+    "recipe_version": "sampled-fitted-functional-causal-v1",
+    "episode_id": "78fcdaa4b6ddb4a871f84a911e22c65387ccc4bbb68d58bf4f3b55239548f12a",
+    "archive": "ec804fdc8c1edaca739d02707ea0a98570c19c0536096f9f7095950235eb7438/groups/0/29/data-0.zip",
+    "evidence_source": "b0a861e9b6242198b81a2116f60117b622c4fe8b",
+    "retained_from": "/tmp/r0-mechanism-full-b0a861e9/030",
+    "retained_artifacts": {
+      "audit-graph.json": {
+        "bytes": 28042,
+        "sha256": "85dced0d3403065a3b08155ac2cdcc978abf0448083f41f087eba17361fecade"
+      },
+      "audit-mechanism.json": {
+        "bytes": 23970,
+        "sha256": "70e2ce17fcc3539c27515d107564eeb2b78ccad27b2d166ab6dd4ea73da5552e"
+      },
+      "ec804fdc8c1edaca739d02707ea0a98570c19c0536096f9f7095950235eb7438/groups/0/29/data-0.zip": {
+        "bytes": 40719,
+        "sha256": "c2c7cb937f3e56e73259ab6a3362dfbff2a7cd12dd41d411316a7e642852e139"
+      }
+    }
+  },
+  {
+    "index": 31,
+    "name": "TabICL depth/count laws: extra_trees independent fit (r0)",
+    "topology": "sampled-fitted",
+    "controls_sha256": "bc1c025a55a069ff1fb39ef9dcb5e8f0f8468190f1be13e00d955537885af8a5",
+    "stages": {
+      "generate": {
+        "status": "PASS",
+        "seconds": 2.7763308839930687
+      },
+      "graph": {
+        "status": "PASS",
+        "seconds": 0.027392649004468694,
+        "nodes": 21
+      },
+      "mechanism": {
+        "status": "PASS",
+        "seconds": 0.02414362800482195,
+        "nodes": 3
+      }
+    },
+    "status": "PASS",
+    "identity": {
+      "construction_seed": 17,
+      "seed": 23,
+      "task_id": 29
+    },
+    "recipe_version": "sampled-fitted-functional-causal-v1",
+    "episode_id": "016f97ff6df5b6b1f1ef7d7687c93aa5e5e333b555f7498e248116081d1ebd69",
+    "archive": "d1c37c7649e0b8a9e2d64b7fe2fa6e07517ecde975890a2bc1058e8794c472a1/groups/0/29/data-0.zip",
+    "evidence_source": "b0a861e9b6242198b81a2116f60117b622c4fe8b",
+    "retained_from": "/tmp/r0-mechanism-full-b0a861e9/031",
+    "retained_artifacts": {
+      "audit-graph.json": {
+        "bytes": 11699,
+        "sha256": "c75e645772dca0c484965fd2a21536b09b8d43f9a8c6ac6bd936c565f5c14878"
+      },
+      "audit-mechanism.json": {
+        "bytes": 7368,
+        "sha256": "6a3db288228b847346520d635d420e43830419034e949efdcffdc6347785b7cb"
+      },
+      "d1c37c7649e0b8a9e2d64b7fe2fa6e07517ecde975890a2bc1058e8794c472a1/groups/0/29/data-0.zip": {
+        "bytes": 21984,
+        "sha256": "19a6f135f8964c53cef74ee7e62932b448f22181355c9c80ad0c28e8ba52b254"
+      }
+    }
+  },
+  {
+    "index": 32,
+    "name": "Sampled fitted parameters: rf regression (r0)",
+    "topology": "sampled-fitted",
+    "controls_sha256": "988793b72481bb17bf0309add614fa38d34c429179482ae7d719298ee7bef741",
+    "stages": {
+      "generate": {
+        "status": "PASS",
+        "seconds": 2.807207707010093
+      },
+      "graph": {
+        "status": "PASS",
+        "seconds": 0.05078143801074475,
+        "nodes": 21
+      },
+      "mechanism": {
+        "status": "PASS",
+        "seconds": 0.047235367994289845,
+        "nodes": 3
+      }
+    },
+    "status": "PASS",
+    "identity": {
+      "construction_seed": 17,
+      "seed": 23,
+      "task_id": 29
+    },
+    "recipe_version": "sampled-fitted-functional-causal-v1",
+    "episode_id": "7716680a10230384a62ec7cdfcbc3c7d055b1f766d30dc2ed6bd99220d28b4fb",
+    "archive": "2032cc5bb0b4f9e3dc9f5601cb296078387c235671b409b1013dc66d688f7a06/groups/0/29/data-0.zip",
+    "evidence_source": "b0a861e9b6242198b81a2116f60117b622c4fe8b",
+    "retained_from": "/tmp/r0-mechanism-full-b0a861e9/032",
+    "retained_artifacts": {
+      "audit-graph.json": {
+        "bytes": 21959,
+        "sha256": "4c2bed99b99b184f1ab064f63276ff571f69736bc71ddecf71ce189e6032fd35"
+      },
+      "audit-mechanism.json": {
+        "bytes": 17633,
+        "sha256": "966377b6bff85e385512b656ad9645fd654d385ec27268729b104789f97fe480"
+      },
+      "2032cc5bb0b4f9e3dc9f5601cb296078387c235671b409b1013dc66d688f7a06/groups/0/29/data-0.zip": {
+        "bytes": 46093,
+        "sha256": "da2f99aedbef7b1c23bf173e82da40ba0fae4896d17314b7711e9a6caac8c057"
+      }
+    }
+  }
+]

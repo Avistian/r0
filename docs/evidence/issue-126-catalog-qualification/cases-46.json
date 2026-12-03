@@ -1,0 +1,481 @@
+[
+  {
+    "index": 489,
+    "name": "Neural hyperpriors: I1 pinned code / residual / individual widths (r0 architecture)",
+    "topology": "network-hyperprior",
+    "controls_sha256": "95814b15b70fa6e35cfa95a48ceb27c6ec00daace64523188576843098abb3b4",
+    "stages": {
+      "generate": {
+        "status": "DECLARED_OPERATIONAL_REJECTION",
+        "error": "{\"task_id\": 29, \"error\": \"ValueError: sampled hidden width exceeds operational cap or is not integer; no retry\", \"failure_version\": \"generation-failure-v2\", \"stage\": \"source-generation\", \"reason\": \"unclassified\", \"exception_type\": \"ValueError\"}\n"
+      },
+      "graph": {
+        "status": "NOT_RUN_AFTER_REJECTION"
+      },
+      "mechanism": {
+        "status": "NOT_RUN_AFTER_REJECTION"
+      }
+    },
+    "status": "DECLARED_OPERATIONAL_REJECTION",
+    "evidence_source": "86279249139d5946e4ac80f1e065bfc55808fb29",
+    "identity": {
+      "construction_seed": 17,
+      "seed": 23,
+      "task_id": 29
+    },
+    "failed_stage": "generate",
+    "error": "{\"task_id\": 29, \"error\": \"ValueError: sampled hidden width exceeds operational cap or is not integer; no retry\", \"failure_version\": \"generation-failure-v2\", \"stage\": \"source-generation\", \"reason\": \"unclassified\", \"exception_type\": \"ValueError\"}\n",
+    "boundary_receipt": {
+      "path": "/tmp/r0-mechanism-full-final/489/operational-boundary.json",
+      "sha256": "ef5cb2c798a79e5e0163643aeee49b36f41c08ba9460f0f8a989cca10b802876",
+      "violation": {
+        "kind": "hidden-width",
+        "value": 92.0,
+        "cap": 32
+      }
+    },
+    "retained_artifacts": {}
+  },
+  {
+    "index": 490,
+    "name": "Neural hyperpriors: I1 pinned code / irregular / shared width (r0 architecture)",
+    "topology": "network-hyperprior",
+    "controls_sha256": "9c763f70a42c5bdcc86d69423c442b75727994b453828a8b8b89fcedf681224d",
+    "stages": {
+      "generate": {
+        "status": "PASS",
+        "seconds": 3.1162141079985304
+      },
+      "graph": {
+        "status": "PASS",
+        "seconds": 3.049675450005452,
+        "nodes": 30
+      },
+      "mechanism": {
+        "status": "PASS",
+        "seconds": 2.8810952930070926,
+        "nodes": 6
+      }
+    },
+    "status": "PASS",
+    "evidence_source": "86279249139d5946e4ac80f1e065bfc55808fb29",
+    "identity": {
+      "construction_seed": 17,
+      "seed": 23,
+      "task_id": 29
+    },
+    "recipe_version": "standalone-network-v1",
+    "episode_id": "0b35040792e8aebc6878b59f91dd45679106e02e707452a1b816dca380308c2d",
+    "archive": "ea5d2031006e5b2f4eb2e58b2568dd1d8da79b5af8196577d2a1284eff2c27fe/groups/0/29/data-0.zip",
+    "retained_artifacts": {
+      "audit-graph.json": {
+        "bytes": 83477,
+        "sha256": "e0fc7b7b90cf1a7d6378860f4d302a1bf687f069635abed80b880007f82232ce"
+      },
+      "audit-mechanism.json": {
+        "bytes": 56596,
+        "sha256": "3d9fc641e94aaf864022e2d7562d35a5b91fb9e3e87d5bebcfab14a4de4fb290"
+      },
+      "ea5d2031006e5b2f4eb2e58b2568dd1d8da79b5af8196577d2a1284eff2c27fe/groups/0/29/data-0.zip": {
+        "bytes": 75244,
+        "sha256": "175840d4b01756c3444fab3c989d10f036652a8deb8d730d1b6163874ec48c53"
+      }
+    }
+  },
+  {
+    "index": 491,
+    "name": "Neural hyperpriors: I1 pinned code / irregular / individual widths (r0 architecture)",
+    "topology": "network-hyperprior",
+    "controls_sha256": "1b989e5dcfab54c0757e176cac90713405c2d42661c2f5dc55f2eaa010e03cac",
+    "stages": {
+      "generate": {
+        "status": "DECLARED_OPERATIONAL_REJECTION",
+        "error": "{\"task_id\": 29, \"error\": \"ValueError: sampled hidden width exceeds operational cap or is not integer; no retry\", \"failure_version\": \"generation-failure-v2\", \"stage\": \"source-generation\", \"reason\": \"unclassified\", \"exception_type\": \"ValueError\"}\n"
+      },
+      "graph": {
+        "status": "NOT_RUN_AFTER_REJECTION"
+      },
+      "mechanism": {
+        "status": "NOT_RUN_AFTER_REJECTION"
+      }
+    },
+    "status": "DECLARED_OPERATIONAL_REJECTION",
+    "evidence_source": "86279249139d5946e4ac80f1e065bfc55808fb29",
+    "identity": {
+      "construction_seed": 17,
+      "seed": 23,
+      "task_id": 29
+    },
+    "failed_stage": "generate",
+    "error": "{\"task_id\": 29, \"error\": \"ValueError: sampled hidden width exceeds operational cap or is not integer; no retry\", \"failure_version\": \"generation-failure-v2\", \"stage\": \"source-generation\", \"reason\": \"unclassified\", \"exception_type\": \"ValueError\"}\n",
+    "boundary_receipt": {
+      "path": "/tmp/r0-mechanism-full-final/491/operational-boundary.json",
+      "sha256": "ef5cb2c798a79e5e0163643aeee49b36f41c08ba9460f0f8a989cca10b802876",
+      "violation": {
+        "kind": "hidden-width",
+        "value": 92.0,
+        "cap": 32
+      }
+    },
+    "retained_artifacts": {}
+  },
+  {
+    "index": 492,
+    "name": "Neural hyperpriors: I1 pinned code / gated / shared width (r0 architecture)",
+    "topology": "network-hyperprior",
+    "controls_sha256": "506b94922a99f77581cdfb5b8e390b290f0a5f04b88497e575d560c150ab1576",
+    "stages": {
+      "generate": {
+        "status": "PASS",
+        "seconds": 3.3648273819999304
+      },
+      "graph": {
+        "status": "PASS",
+        "seconds": 3.2777198900002986,
+        "nodes": 72
+      },
+      "mechanism": {
+        "status": "PASS",
+        "seconds": 3.183566725012497,
+        "nodes": 6
+      }
+    },
+    "status": "PASS",
+    "evidence_source": "86279249139d5946e4ac80f1e065bfc55808fb29",
+    "identity": {
+      "construction_seed": 17,
+      "seed": 23,
+      "task_id": 29
+    },
+    "recipe_version": "standalone-network-v1",
+    "episode_id": "dd17f3ffd3084044a165c60f3b536a95d134aa731c5abee868a3152ac81bb44e",
+    "archive": "a88be5bf9a93c455690c3acb99455259494992fe181bc819086f30cfbe5ddc1e/groups/0/29/data-0.zip",
+    "retained_artifacts": {
+      "audit-graph.json": {
+        "bytes": 263791,
+        "sha256": "22478387316e3e0a466cd4e4bed364b3e51defc38bf8ed290d7db5f91543bda8"
+      },
+      "audit-mechanism.json": {
+        "bytes": 198419,
+        "sha256": "ef42dbbde168ef023005862061f3399d941ad075de26434236fb9b5e7bb25dee"
+      },
+      "a88be5bf9a93c455690c3acb99455259494992fe181bc819086f30cfbe5ddc1e/groups/0/29/data-0.zip": {
+        "bytes": 243252,
+        "sha256": "71eb068a7444c30695233ae79d8872149dbaeabbd516dc830cc2ab49d2fe4d39"
+      }
+    }
+  },
+  {
+    "index": 493,
+    "name": "Neural hyperpriors: I1 pinned code / gated / individual widths (r0 architecture)",
+    "topology": "network-hyperprior",
+    "controls_sha256": "2fdbc7a783107558d80d945cd42358a3bfe00f2da61089a7038d6530d1c942cb",
+    "stages": {
+      "generate": {
+        "status": "DECLARED_OPERATIONAL_REJECTION",
+        "error": "{\"task_id\": 29, \"error\": \"ValueError: sampled hidden width exceeds operational cap or is not integer; no retry\", \"failure_version\": \"generation-failure-v2\", \"stage\": \"source-generation\", \"reason\": \"unclassified\", \"exception_type\": \"ValueError\"}\n"
+      },
+      "graph": {
+        "status": "NOT_RUN_AFTER_REJECTION"
+      },
+      "mechanism": {
+        "status": "NOT_RUN_AFTER_REJECTION"
+      }
+    },
+    "status": "DECLARED_OPERATIONAL_REJECTION",
+    "evidence_source": "86279249139d5946e4ac80f1e065bfc55808fb29",
+    "identity": {
+      "construction_seed": 17,
+      "seed": 23,
+      "task_id": 29
+    },
+    "failed_stage": "generate",
+    "error": "{\"task_id\": 29, \"error\": \"ValueError: sampled hidden width exceeds operational cap or is not integer; no retry\", \"failure_version\": \"generation-failure-v2\", \"stage\": \"source-generation\", \"reason\": \"unclassified\", \"exception_type\": \"ValueError\"}\n",
+    "boundary_receipt": {
+      "path": "/tmp/r0-mechanism-full-final/493/operational-boundary.json",
+      "sha256": "ef5cb2c798a79e5e0163643aeee49b36f41c08ba9460f0f8a989cca10b802876",
+      "violation": {
+        "kind": "hidden-width",
+        "value": 92.0,
+        "cap": 32
+      }
+    },
+    "retained_artifacts": {}
+  },
+  {
+    "index": 494,
+    "name": "Noisy network: dense",
+    "topology": "network-innovations",
+    "controls_sha256": "036044b3fa7c2cf7db88954a8a443a48d9bd055e418d502df40bd8712605043e",
+    "stages": {
+      "generate": {
+        "status": "PASS",
+        "seconds": 3.124221823993139
+      },
+      "graph": {
+        "status": "PASS",
+        "seconds": 3.196627894998528,
+        "nodes": 77
+      },
+      "mechanism": {
+        "status": "PASS",
+        "seconds": 2.993584652998834,
+        "nodes": 0
+      }
+    },
+    "status": "PASS",
+    "evidence_source": "86279249139d5946e4ac80f1e065bfc55808fb29",
+    "identity": {
+      "construction_seed": 17,
+      "seed": 23,
+      "task_id": 29
+    },
+    "recipe_version": "standalone-network-innovations-v1",
+    "episode_id": "b2802c287e124d3ee2ee317d31fbd723ef892676f59a1c9143480561f41ff23d",
+    "archive": "19d6c5f10bcfd1d4ec5ec4c9910f21c9bd87f2fbd1234f9260830d7e032216ee/groups/0/29/data-0.zip",
+    "retained_artifacts": {
+      "audit-graph.json": {
+        "bytes": 38141,
+        "sha256": "4e7526c600a15accd318485f390f2767d5437ab6f198f8b2ec654d4d0b7b35e8"
+      },
+      "audit-mechanism.json": {
+        "bytes": 45289,
+        "sha256": "233125732f6c2e586f199715dca1bbc3bdf47e63fb0e5399fb5b2fb73af57768"
+      },
+      "19d6c5f10bcfd1d4ec5ec4c9910f21c9bd87f2fbd1234f9260830d7e032216ee/groups/0/29/data-0.zip": {
+        "bytes": 11518,
+        "sha256": "f30aa433aea04c666aa233c823603353239e6a091fbfcf7c9fba6b243dca9ef5"
+      }
+    }
+  },
+  {
+    "index": 495,
+    "name": "Noisy network: individual-sparse",
+    "topology": "network-innovations",
+    "controls_sha256": "6ba488aebfffc670265239de430f3fd6ae5419471b77bab521b83ebe0489ad58",
+    "stages": {
+      "generate": {
+        "status": "PASS",
+        "seconds": 3.5533394399972167
+      },
+      "graph": {
+        "status": "PASS",
+        "seconds": 3.1038041970023187,
+        "nodes": 77
+      },
+      "mechanism": {
+        "status": "PASS",
+        "seconds": 3.002238282992039,
+        "nodes": 0
+      }
+    },
+    "status": "PASS",
+    "evidence_source": "86279249139d5946e4ac80f1e065bfc55808fb29",
+    "identity": {
+      "construction_seed": 17,
+      "seed": 23,
+      "task_id": 29
+    },
+    "recipe_version": "standalone-network-innovations-v1",
+    "episode_id": "44521272330d50e98feaf863a16378259161187c833a861cd05e2e9dba0d71f1",
+    "archive": "1e6c133f9df16b35a7b7a55b1b43d232d18cfc47a166060c1e1df23e14caf615/groups/0/29/data-0.zip",
+    "retained_artifacts": {
+      "audit-graph.json": {
+        "bytes": 38038,
+        "sha256": "bb679540559489032b6f15dc6ba5e25ba025e4a8623806a5bbb868b24f9ce187"
+      },
+      "audit-mechanism.json": {
+        "bytes": 47355,
+        "sha256": "2f7be06beaf8be116a7a2df6c8c6b04bf6820798eaf6fdefe1ee43a8c7e5f58d"
+      },
+      "1e6c133f9df16b35a7b7a55b1b43d232d18cfc47a166060c1e1df23e14caf615/groups/0/29/data-0.zip": {
+        "bytes": 12250,
+        "sha256": "4ee67033a8e57fa35ac622f8fba7aa11580d7504e71703587fd432fecd88cb05"
+      }
+    }
+  },
+  {
+    "index": 496,
+    "name": "Noisy network: block-sparse",
+    "topology": "network-innovations",
+    "controls_sha256": "29515575a11112e04a9774322dd8761b378d4a979b7efc67caad29bf6885a154",
+    "stages": {
+      "generate": {
+        "status": "PASS",
+        "seconds": 3.2537095669977134
+      },
+      "graph": {
+        "status": "PASS",
+        "seconds": 2.886917473995709,
+        "nodes": 77
+      },
+      "mechanism": {
+        "status": "PASS",
+        "seconds": 3.293652710999595,
+        "nodes": 0
+      }
+    },
+    "status": "PASS",
+    "evidence_source": "86279249139d5946e4ac80f1e065bfc55808fb29",
+    "identity": {
+      "construction_seed": 17,
+      "seed": 23,
+      "task_id": 29
+    },
+    "recipe_version": "standalone-network-innovations-v1",
+    "episode_id": "3bfcbb8800033105a81cb6eef41bc5f6d7d111a22bd33c9c8758ac098dfe0dc5",
+    "archive": "4b90b70c19a30b94b665eb7d84765cf97a0548deebfa57399c5ca40acc87a894/groups/0/29/data-0.zip",
+    "retained_artifacts": {
+      "audit-graph.json": {
+        "bytes": 38109,
+        "sha256": "54d147a6cfeedd1bdcc7cc92870bce4dea5f743d9c2152de54fee170c00a859d"
+      },
+      "audit-mechanism.json": {
+        "bytes": 45368,
+        "sha256": "aeeba3fcd26978e42a60ac770ca1aace57c5429a8593a46be987413b8a503e9a"
+      },
+      "4b90b70c19a30b94b665eb7d84765cf97a0548deebfa57399c5ca40acc87a894/groups/0/29/data-0.zip": {
+        "bytes": 11684,
+        "sha256": "a8a3d87d093fcb97068ed4475062c0bb95d08a62e1ba00cb7bd01a72bd0ae4d5"
+      }
+    }
+  },
+  {
+    "index": 497,
+    "name": "Noisy network: skip",
+    "topology": "network-innovations",
+    "controls_sha256": "11b0eca253061ea23cb6c46e4bc293261419aa73715bea3afb089d36096e7a9c",
+    "stages": {
+      "generate": {
+        "status": "PASS",
+        "seconds": 3.0602228000061586
+      },
+      "graph": {
+        "status": "PASS",
+        "seconds": 3.187824136999552,
+        "nodes": 80
+      },
+      "mechanism": {
+        "status": "PASS",
+        "seconds": 2.691662983997958,
+        "nodes": 0
+      }
+    },
+    "status": "PASS",
+    "evidence_source": "86279249139d5946e4ac80f1e065bfc55808fb29",
+    "identity": {
+      "construction_seed": 17,
+      "seed": 23,
+      "task_id": 29
+    },
+    "recipe_version": "standalone-network-innovations-v1",
+    "episode_id": "4857b30d7475755f995577cba80085c47691d240d4ab8244b372695bcf397881",
+    "archive": "112a41cc8456bfe58d9d0823fad991bf1abc7826b099e6345547618ec6d75c13/groups/0/29/data-0.zip",
+    "retained_artifacts": {
+      "audit-graph.json": {
+        "bytes": 39684,
+        "sha256": "cfc9cce3d9a9a1624187779787c2dc3ddbef38e356018f8d698e645fc40c92a2"
+      },
+      "audit-mechanism.json": {
+        "bytes": 48802,
+        "sha256": "0085752f22220f06c4939d5db1b588538c080590426ea35457e406800f193f8b"
+      },
+      "112a41cc8456bfe58d9d0823fad991bf1abc7826b099e6345547618ec6d75c13/groups/0/29/data-0.zip": {
+        "bytes": 12058,
+        "sha256": "020a7774858f94e9bf8232e7fbe9e36a79811603cbedfc758d9ff395235c6056"
+      }
+    }
+  },
+  {
+    "index": 498,
+    "name": "Noisy network: residual",
+    "topology": "network-innovations",
+    "controls_sha256": "eec4c10e3e6698fbd6303e33b2232ca9b0bbd41d2ee48b8e76d49ae13800d82c",
+    "stages": {
+      "generate": {
+        "status": "PASS",
+        "seconds": 2.703205497993622
+      },
+      "graph": {
+        "status": "PASS",
+        "seconds": 2.704744312999537,
+        "nodes": 83
+      },
+      "mechanism": {
+        "status": "PASS",
+        "seconds": 2.9128047469857847,
+        "nodes": 0
+      }
+    },
+    "status": "PASS",
+    "evidence_source": "86279249139d5946e4ac80f1e065bfc55808fb29",
+    "identity": {
+      "construction_seed": 17,
+      "seed": 23,
+      "task_id": 29
+    },
+    "recipe_version": "standalone-network-innovations-v1",
+    "episode_id": "7c44b29c196078681160f914b1139168857a169f220c46962e202717735d1b2b",
+    "archive": "64d9236c1c78a8d549f4ccf930db4214b0a34e499d2e615f55bf3c62f6a92b9d/groups/0/29/data-0.zip",
+    "retained_artifacts": {
+      "audit-graph.json": {
+        "bytes": 44231,
+        "sha256": "adf077b83816cda49f4f21e983be8dcbb736c439bc6362715e38fad021947e6e"
+      },
+      "audit-mechanism.json": {
+        "bytes": 57303,
+        "sha256": "b7e7c2c55cfc8a0f5a2854408d07d75631ed9f5829cf0c26cfe7783dee1fdc35"
+      },
+      "64d9236c1c78a8d549f4ccf930db4214b0a34e499d2e615f55bf3c62f6a92b9d/groups/0/29/data-0.zip": {
+        "bytes": 13644,
+        "sha256": "c46a982c9d29048a1f6f0afc7d19fe43e67adaf924262c040d6a59931450c854"
+      }
+    }
+  },
+  {
+    "index": 499,
+    "name": "Noisy network: irregular",
+    "topology": "network-innovations",
+    "controls_sha256": "96fd70f684cf7c89df930b7f5307ea2f04da65f042a2b0c2e292055c749c3907",
+    "stages": {
+      "generate": {
+        "status": "PASS",
+        "seconds": 2.70636181300506
+      },
+      "graph": {
+        "status": "PASS",
+        "seconds": 2.6198001169977942,
+        "nodes": 77
+      },
+      "mechanism": {
+        "status": "PASS",
+        "seconds": 2.6104366139916237,
+        "nodes": 0
+      }
+    },
+    "status": "PASS",
+    "evidence_source": "86279249139d5946e4ac80f1e065bfc55808fb29",
+    "identity": {
+      "construction_seed": 17,
+      "seed": 23,
+      "task_id": 29
+    },
+    "recipe_version": "standalone-network-innovations-v1",
+    "episode_id": "c9477b7390857ce1221e3480055ccae340b10f838f07e7bcac01507f9be4a022",
+    "archive": "e5863f7e4d8851519ec3b14ccc9baea5121b689f256b275cad74ce0fb40d1e4c/groups/0/29/data-0.zip",
+    "retained_artifacts": {
+      "audit-graph.json": {
+        "bytes": 37116,
+        "sha256": "c89edbe971dfce24d75bc8195ef75c13602a93d1068fc219d6f66dc3f2dfae0f"
+      },
+      "audit-mechanism.json": {
+        "bytes": 44891,
+        "sha256": "af6fb0c9758ff69ef6ee2cdc0d0276200e41a95a7fd9a3b2e3d2abc3784dc240"
+      },
+      "e5863f7e4d8851519ec3b14ccc9baea5121b689f256b275cad74ce0fb40d1e4c/groups/0/29/data-0.zip": {
+        "bytes": 11834,
+        "sha256": "fe465eea9605bd45f28f983a073401fe2c511b63d4f97d86070fd3f3b3e86bd5"
+      }
+    }
+  }
+]

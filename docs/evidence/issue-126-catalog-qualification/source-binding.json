@@ -1,0 +1,11 @@
+{
+  "audit_source": "86279249139d5946e4ac80f1e065bfc55808fb29",
+  "r0": "/tmp/r0-explorer-mechanism-coverage/src/r0/__init__.py",
+  "session": "/tmp/r0-explorer-mechanism-coverage/src/r0/modules/explorer/lib/session.py",
+  "environment": "/home/avist/Projects/r0/.venv",
+  "OMP_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "worker_seconds": 30,
+  "worker_archive_bytes": 67108864
+}
