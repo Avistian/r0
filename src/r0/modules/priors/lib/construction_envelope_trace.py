@@ -19,6 +19,12 @@ def construction_envelope_trace(
     component: int | None,
     column_start: int,
 ) -> dict[str, Any] | None:
+    if version == "sampled-batch-intervention-policy-v1":
+        from r0.modules.priors.lib.batch_policy_output import explain_sampled_batch_policy
+
+        return explain_sampled_batch_policy(
+            task, indices, component=component, column_start=column_start, limits=limits
+        )
     if version == "matched-batch-graph-intervention-v1":
         from r0.modules.priors.lib.batch_intervention_inspection import explain_batch_intervention
 

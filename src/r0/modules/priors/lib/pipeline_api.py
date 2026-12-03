@@ -51,6 +51,16 @@ from r0.modules.priors.lib.batch_pipeline_fit import (
 from r0.modules.priors.lib.batch_pipeline_fit import (
     fit_batch_node_pipeline as fit_batch_node_pipeline,
 )
+from r0.modules.priors.lib.batch_policy_output import (
+    generate_sampled_batch_policy_pair as generate_sampled_batch_policy_pair,
+)
+from r0.modules.priors.lib.batch_policy_records import (
+    BatchInterventionPolicyRequest as BatchInterventionPolicyRequest,
+)
+from r0.modules.priors.lib.batch_policy_records import SampledBatchPolicy as SampledBatchPolicy
+from r0.modules.priors.lib.batch_policy_sampling import (
+    sample_batch_intervention_policy as sample_batch_intervention_policy,
+)
 from r0.modules.priors.lib.batch_typed_decoding import (
     typed_batch_graph_pass_from_dict as typed_batch_graph_pass_from_dict,
 )
@@ -181,6 +191,10 @@ from r0.modules.priors.lib.warmup_batch_task import (
 )
 
 __all__ = [
+    "BatchInterventionPolicyRequest",
+    "SampledBatchPolicy",
+    "sample_batch_intervention_policy",
+    "generate_sampled_batch_policy_pair",
     "BatchGraphIntervention",
     "generate_batch_intervention_pair",
     "EdgeInnovationPrior",

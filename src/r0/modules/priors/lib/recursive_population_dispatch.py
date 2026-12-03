@@ -3,6 +3,8 @@
 from r0.modules.priors.lib.batch_graph_task import BatchGraphRecipe, generate_batch_graph_task
 from r0.modules.priors.lib.batch_intervention_output import generate_batch_intervention
 from r0.modules.priors.lib.batch_intervention_records import BatchGraphIntervention
+from r0.modules.priors.lib.batch_policy_output import generate_sampled_batch_policy
+from r0.modules.priors.lib.batch_policy_records import SampledBatchPolicy
 from r0.modules.priors.lib.calibrated_population_intervention import (
     CalibratedPopulationIntervention,
 )
@@ -68,6 +70,7 @@ type PopulationRecipe = (
     | ClassFrequencyRecipe
     | WarmupBatchRecipe
     | TypedBatchGraphRecipe
+    | SampledBatchPolicy
     | BatchGraphIntervention
     | BatchGraphRecipe
     | SampledGPRootPolicy
@@ -99,6 +102,7 @@ POPULATION_RECIPE_TYPES = (
     ClassFrequencyRecipe,
     WarmupBatchRecipe,
     TypedBatchGraphRecipe,
+    SampledBatchPolicy,
     BatchGraphIntervention,
     BatchGraphRecipe,
     SampledGPRootPolicy,
@@ -124,6 +128,8 @@ def generate_population_recipe(
     task_id: int,
     device: str,
 ) -> TrainingTask:
+    if isinstance(recipe, SampledBatchPolicy):
+        return generate_sampled_batch_policy(recipe, seed=seed, task_id=task_id, device=device)
     if isinstance(recipe, BatchGraphIntervention):
         return generate_batch_intervention(recipe, seed=seed, task_id=task_id, device=device)
     if isinstance(recipe, SampledI2Geometry):
