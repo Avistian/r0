@@ -6,16 +6,16 @@ Nothing here closes the issue or substitutes UI tests for generator correctness.
 
 | Requirement | Current disposition |
 | --- | --- |
-| Simple create → explore → save/export | First slice implemented; local browser checks in `evidence/issue-126-simple-flow/`; existing construction catalog connected in the next slice |
-| Every family and meaningful composition; source/adaptation attribution | Existing construction presets connected to the main picker; new tree/observation/mixture portfolios and full coverage audit pending |
+| Simple create → explore → save/export | Implemented in #289/#290; visible local creation, draft restoration, random training sampling and archive checks retained in `evidence/issue-126-simple-flow/` and `evidence/issue-126-generator-catalog/` |
+| Every family and meaningful composition; source/adaptation attribution | Existing construction presets connected to the main picker; 32 small tree/forest request presets verified in #291; full composition coverage audit pending |
 | Local and Colab create/open/replay/export and original rows | Existing shared session retained; first slice local checks; interactive Colab pending |
 | Mechanism nodes, equations, innovations, calibration, ancestry, hidden/inactive/saturated overlays and dimensional edges | Existing graph/network workbenches retained; portfolio audit and missing views pending |
 | Edits, hard/soft matched/population interventions, fixed fit/query/reference and saved comparisons | Existing controls retained in Edit & compare; full combination audit pending |
-| Across-seed diversity, valid extremes, rejection/filter effects and requested/realized/resource diagnostics | Pending integrated dashboard |
-| T29-01–08: trees, ensembles, paths, boundaries, occupancy, probabilities, disagreement, boosting and matched surfaces | Pending full explorer integration and examples |
-| O30-01–06: clean/transformed/masked tables, types, category maps, calibrated values and visibility | Existing partial observation controls; full pipeline/missingness views pending |
+| Across-seed diversity, valid extremes, rejection/filter effects and requested/realized/resource diagnostics | Bounded context learning curves in #293; across-seed diversity and distribution/filter dashboard pending |
+| T29-01–08: trees, ensembles, paths, boundaries, occupancy, probabilities, disagreement, boosting and matched surfaces | Retained tree diagrams, exact paths, occupancy, fitted/soft reductions and observed clean-source views in #292/#293; matched response surfaces and complete portfolio walkthroughs pending |
+| O30-01–06: clean/transformed/masked tables, types, category maps, calibrated values and visibility | Clean/final and retained intermediate tables, masks, category maps and privileged separation in #293; severity comparisons and full portfolio walkthroughs pending |
 | M30-01–04: proposed/accepted/rejected/queued/consumed, retries, cache, policies, coverage and displaced mixture | Pending dashboard with actual denominators |
-| Learning examples, failure modes, exercises/answers; 60/40 proposed vs 30/40 accepted | Pending; retain primary-paper attribution and unmeasured downstream outcomes |
+| Learning examples, failure modes, exercises/answers; 60/40 proposed vs 30/40 accepted | Stump/depth-two routing, mean-probability versus vote, and 60/40 → 30/40 accounting exercises implemented; other transferred flows still need examples. Downstream benefit remains unmeasured |
 | Saved views, task cards, diagrams, downloads and visible family-state restoration | First slice navigation/draft checks; full portfolio evidence pending |
 | Nested intervention environments: original/parent lineage, basis and overlap precedence | Pending implementation/verification audit |
 | Sampled GP-root population policies: four runtimes, references, calibration, typed addresses and meaningful hard/soft changes | Existing helper is not delivery; sampler/decoder/saved UI pending |

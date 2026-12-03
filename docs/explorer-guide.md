@@ -75,6 +75,19 @@ These diagnostics do not establish downstream foundation-model benefit or
 performance against Mitra. Query labels are excluded from probe fitting and
 scoring. Use broader held-out experiments before changing a training distribution.
 
+## Learn with worked examples
+
+In **How it works**, expand **Learn with small worked examples**. The first card
+lets you evaluate a row through a stump and a depth-two tree. Try `x0 = 0.25`
+and then `0.26`: equality goes left, and the repeated-split leaf remains
+unreachable. These authored examples are separate from your current dataset.
+
+The next cards show a probability-average versus hard-vote counterexample and
+how 60/40 proposals become 30/40 accepted tasks. Expand each exercise for its
+answer. Accepted shares use 70 as their denominator; per-source acceptance rates
+use 60 and 40. Neither proves which tasks training consumed. These examples
+explain semantics, rather than claiming that filtering improves training.
+
 ## Save, reopen and train
 
 Generation automatically writes an archive under the output directory.
