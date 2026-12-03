@@ -1,0 +1,7 @@
+................                                                         [100%]
+============================= slowest 5 durations ==============================
+11.37s call     tests/explorer/test_intervention_chain_workbench.py::test_chain_append_save_open_replay_and_reset
+3.34s call     tests/priors/test_sampled_population_policy.py::test_calibration_and_query_source_lineage_survive_policy[True-matched]
+3.14s call     tests/priors/test_sampled_population_policy.py::test_calibration_and_query_source_lineage_survive_policy[True-population]
+3.02s call     tests/explorer/test_population_tree_bindings.py::test_population_fit_response_uses_original_inputs_and_retained_trees[sampled-population-forest-cpu]
+2.82s call     tests/explorer/test_population_tree_bindings.py::test_population_fit_response_uses_original_inputs_and_retained_trees[population-forest-resampling-cpu]
