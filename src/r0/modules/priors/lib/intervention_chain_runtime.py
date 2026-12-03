@@ -1,5 +1,6 @@
 """Fold equation edits and retain last writes to explicit clamp locations."""
 
+from collections.abc import Sequence
 from dataclasses import replace
 
 from r0.modules.priors.lib.causal_intervention_records import (
@@ -10,17 +11,27 @@ from r0.modules.priors.lib.causal_intervention_records import (
 from r0.modules.priors.lib.converter_intervention import ConverterHardIntervention
 from r0.modules.priors.lib.functional_causal import FunctionalCausalRecipe
 from r0.modules.priors.lib.intervention_chain_parameters import apply_policy_parameters
-from r0.modules.priors.lib.intervention_chain_records import ChainOrigin, InterventionChain
+from r0.modules.priors.lib.intervention_chain_records import (
+    ChainOrigin,
+    ChainPolicyReceipt,
+    InterventionChain,
+)
 from r0.modules.priors.lib.native_vector_intervention import NativeVectorHardIntervention
 from r0.modules.priors.lib.typed_policy_locations import PolicyClamp
 
 
 def chain_runtime(chain: InterventionChain) -> tuple[ChainOrigin, CausalInterventionRecipe | None]:
-    graph = chain.origin
+    return fold_chain_runtime(chain.origin, tuple(step.policy for step in chain.steps))
+
+
+def fold_chain_runtime(
+    origin: ChainOrigin, policies: Sequence[ChainPolicyReceipt]
+) -> tuple[ChainOrigin, CausalInterventionRecipe]:
+    """Fold ordered numerical/capture changes; source adapters keep their own lineage."""
+    graph = origin
     clamps: dict[tuple[object, ...], PolicyClamp] = {}
     mode, population = "matched", 1
-    for step in chain.steps:
-        policy = step.policy
+    for policy in policies:
         if policy.request.mode == "population":
             mode, population = "population", policy.request.population
         for change in policy.runtime.interventions:

@@ -1,5 +1,6 @@
 """Atomic typed selection, categorical choices and frozen reference-bound realization."""
 
+from collections.abc import Callable
 from dataclasses import asdict
 
 import numpy as np
@@ -11,6 +12,7 @@ from r0.modules.priors.lib.causal_intervention_records import (
 )
 from r0.modules.priors.lib.generator_snapshot import snapshot_generator
 from r0.modules.priors.lib.raw_draw_capture import RawDrawLedger, raw_transactions, recorded_draw
+from r0.modules.priors.lib.root_populations import RootPopulations
 from r0.modules.priors.lib.sampled_graph_decoding import construction_matches
 from r0.modules.priors.lib.typed_policy_admission import admit_typed_policy
 from r0.modules.priors.lib.typed_policy_locations import PolicyClamp
@@ -30,6 +32,7 @@ def sample_typed_policy_with_execution(
     value_rng: np.random.Generator,
     calibration_rng: np.random.Generator,
     reference_execution: InterventionExecution | None = None,
+    reference_roots: Callable[[int], RootPopulations] | None = None,
 ) -> SampledTypedInterventionPolicy:
     from r0.modules.priors.lib.generate import recipe_from_dict
     from r0.modules.priors.lib.typed_policy_decoding import restore_typed_base
@@ -81,7 +84,10 @@ def sample_typed_policy_with_execution(
                         )[0]
                     )
                 arrays, reference_raw = typed_reference(
-                    request, seed, execution=reference_execution
+                    request,
+                    seed,
+                    execution=reference_execution,
+                    root_populations=None if reference_roots is None else reference_roots(seed),
                 )
             for i, address in enumerate(request.locations):
                 if address.node not in selected:
