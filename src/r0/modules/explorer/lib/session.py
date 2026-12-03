@@ -109,6 +109,10 @@ class ExplorerSession:
             from r0.modules.explorer.lib.mixture_actions import mixture_action
 
             return mixture_action(self.output_dir, data)
+        if action == "seed_diversity":
+            from r0.modules.explorer.lib.seed_diversity import run_seed_diversity
+
+            return {action: run_seed_diversity(self.output_dir, data)}
         from r0.modules.explorer.lib.training_sampler import training_action
 
         training = training_action(self, action, data)

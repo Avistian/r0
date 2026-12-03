@@ -23,6 +23,7 @@ window.r0request = async (action, data) => {
         .replace("<!-- CREATE FORM -->", (assets / "create_form.html").read_text())
         .replace("<!-- LEARNING EXAMPLES -->", (assets / "learning_examples.html").read_text())
         .replace("<!-- MIXTURE VIEW -->", (assets / "mixture_view.html").read_text())
+        .replace("<!-- SEED DIVERSITY -->", (assets / "seed_diversity.html").read_text())
         .replace("<!-- DUAL TARGET VIEW -->", (assets / "dual_target_view.html").read_text())
         .replace("<!-- SAMPLED XGBOOST -->", (assets / "sampled_xgboost.html").read_text())
         .replace("<!-- OBSERVATION COMPARE -->", (assets / "observation_compare.html").read_text())
@@ -150,7 +151,9 @@ window.r0request = async (action, data) => {
             + "\n"
             + (assets / "tree_response.js").read_text()
             + "\n"
-            + (assets / "observation_compare.js").read_text(),
+            + (assets / "observation_compare.js").read_text()
+            + "\n"
+            + (assets / "seed_diversity.js").read_text(),
         )
         .replace("/* TRANSPORT */", transport)
         .replace("<!-- RUNTIME -->", "Colab generation" if callback_name else "local generation")

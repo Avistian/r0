@@ -20,3 +20,4 @@ tests/explorer/test_tree_response_view.py::test_soft_receipt_two_axes_matches_or
 tests/explorer/test_tree_response_view.py::test_two_axis_grid_rejects_boundary_overflow_instead_of_dropping_probes
 tests/explorer/test_observation_compare.py
 tests/explorer/test_mixture_comparison.py
+tests/explorer/test_seed_diversity.py::test_seed_campaign_admission_preserves_session_without_starting_workers
