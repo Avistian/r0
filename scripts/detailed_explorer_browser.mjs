@@ -62,7 +62,7 @@ try {
   await pointer("#tree-load"); await waitFor("!busy");
   assert.ok(await evaluate("treeWorkbench.clean_source && treeWorkbench.trees.every(t=>t.occupancy_scope.includes('privileged clean source'))"));
   await screenshot("observed-clean-source-trees.png");
-  await choose("request:direct-forest-cpu"); await pointer("#generate"); await waitFor("!busy");
+  await choose("request:sampled-tree-ensemble-cpu"); await pointer("#generate"); await waitFor("!busy");
   await pointer('[data-view="mechanism"]');
   const identity = await evaluate("current.view.episode_id");
   await pointer("#difficulty-view-run"); await waitFor("!busy");

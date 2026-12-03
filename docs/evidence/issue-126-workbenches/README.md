@@ -32,3 +32,21 @@ newer repeated learning-curve backend or downstream foundation-model performance
 The focused tests ran through `scripts/run_check.py` against the existing r0
 virtual environment with CPU thread counts set to one. Integrated repository
 checks are coordinated separately by the parent delivery task.
+
+## Integrated learning-curve backend
+
+A second actual-browser walkthrough ran against integrated snapshot `263119f`
+(`/tmp/r0-explorer126-integrated-final`) on port 8784, without mutating that checkout.
+The final probe fixture uses `sampled-tree-ensemble-cpu` (16 context rows), so the
+same walkthrough supports both backends. All previous tree and observation
+assertions passed again; the temporary runner additionally required capability
+`context_learning_curve`.
+
+The full backend produced two completed repeats for training sizes 4 and 8 with
+8 held-out context rows. Sizes 16 and 32 are explicitly unavailable, so status is
+`partial`, not complete. The [screenshot](full-stack/difficulty-diagnostics.png),
+[exact downloaded protocol and results](full-stack/context-probe-diagnostics.json),
+[run summary](full-stack/results.json) and [browser result](full-stack/browser-check.txt)
+retain this separately from the earlier fallback evidence. Query rows were excluded;
+the probe left episode identity unchanged. This establishes UI/protocol execution,
+not downstream training usefulness or performance against Mitra.
