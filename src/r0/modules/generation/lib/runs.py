@@ -310,6 +310,13 @@ def _run(
                             validate_typed_batch_task(
                                 source_task, limits=request.causal_limits or CausalLimits()
                             )
+                        from r0.modules.generation.lib.batch_graph_transport import (
+                            validate_batch_policy_producer,
+                        )
+
+                        validate_batch_policy_producer(
+                            source_task, request.causal_limits or CausalLimits()
+                        )
                         if record["recipe"].get("version") == "actual-batch-graph-recipe-v1":
                             from r0.modules.priors.lib.batch_graph_task import (
                                 validate_batch_graph_task,

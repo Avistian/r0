@@ -7,6 +7,11 @@ from r0.modules.priors.lib.causal_limits import CausalLimits
 
 def population_recipe_from_dict(fields: dict[str, Any], *, limits: CausalLimits):
     version = fields.get("version", "linear-v1")
+    if version == "matched-batch-graph-intervention-v1":
+        from r0.modules.priors.lib.batch_intervention_decoding import batch_intervention_from_dict
+
+        return batch_intervention_from_dict(fields, limits=limits)
+
     if version == "sampled-i2-proposed-geometry-v1":
         from r0.modules.priors.lib.i2_geometry_output import i2_geometry_from_dict
 
