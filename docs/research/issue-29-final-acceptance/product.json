@@ -1,0 +1,15 @@
+[
+  {
+    "id": "K1.structure.11",
+    "option": "Product with tree child",
+    "source": "K1 A",
+    "status": "VERIFIED",
+    "acceptance_scope": "finite executable component and declared lifecycle; not complete paper-prior equivalence",
+    "evidence": [
+      "scripts/verify_tree_product_component.py: literal tree-times-linear saved/online witness"
+    ],
+    "qualification": "Finite tree-child multiplication, exact boundary probes, complete saved row numerical equations, online equality and zero-attempt resume verified. Complete source product-child catalog probabilities remain source-qualified.",
+    "historical_final_acceptance": "PENDING",
+    "final_ticket_disposition": "delivered with explicit source/lifetime qualification; final integration check required"
+  }
+]
