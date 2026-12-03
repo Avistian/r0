@@ -2,6 +2,7 @@
 
 import argparse
 import json
+import re
 from pathlib import Path
 from typing import Any
 
@@ -48,8 +49,42 @@ class Shard:
         )
 
 
+def receipt_paths(root: Path, count: int) -> list[Path]:
+    """Keep successful earlier shards, but never supersede a newer failed attempt."""
+    flat = sorted(root.glob("shard-*.json"))
+    artifacts = sorted(root.glob("test-shard-*"))
+    if not artifacts:
+        return flat
+    if flat:
+        raise ValueError("cannot mix flat receipts and workflow artifact directories")
+    run_ids: set[str] = set()
+    latest: dict[int, tuple[int, Path]] = {}
+    for artifact in artifacts:
+        match = re.fullmatch(r"test-shard-(\d+)-(\d+)-(\d+)", artifact.name)
+        if match is None or not artifact.is_dir():
+            raise ValueError("invalid workflow shard artifact directory")
+        index, run_id, attempt = match.groups()
+        shard, revision = int(index), int(attempt)
+        if not 0 <= shard < count or revision < 1:
+            raise ValueError("invalid shard index or workflow attempt")
+        run_ids.add(run_id)
+        if shard not in latest or revision > latest[shard][0]:
+            latest[shard] = (revision, artifact)
+        elif revision == latest[shard][0]:
+            raise ValueError("duplicate shard attempt")
+    if len(run_ids) != 1 or sorted(latest) != list(range(count)):
+        raise ValueError("mixed workflow runs or missing shard artifacts")
+    paths = []
+    for index, (_, artifact) in sorted(latest.items()):
+        expected = artifact / f"shard-{index}.json"
+        if sorted(artifact.glob("shard-*.json")) != [expected]:
+            raise ValueError("latest shard attempt has missing or extra receipts")
+        paths.append(expected)
+    return paths
+
+
 def verify(root: Path, count: int) -> int:
-    records = [json.loads(path.read_text()) for path in sorted(root.glob("shard-*.json"))]
+    records = [json.loads(path.read_text()) for path in receipt_paths(root, count)]
     if len(records) != count or sorted(r["index"] for r in records) != list(range(count)):
         raise ValueError("missing or duplicate shard receipts")
     expected = records[0]["collected"]

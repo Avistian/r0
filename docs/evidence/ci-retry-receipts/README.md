@@ -1,0 +1,21 @@
+# Partial CI rerun receipt reconciliation
+
+PR155 source `9f92065a`, run `46901748294`: quality and all six test shards
+passed. The aggregate first failed downloading PyTorch. Its authorized failed-job
+retry then failed because it downloaded only attempt2 artifacts, while all six
+successful shards belonged to attempt1.
+
+The workflow now downloads every attempt from the same immutable run into separate
+artifact directories. Verification selects the newest attempt per shard, rejects
+mixed runs, and refuses a failed/incomplete newest receipt rather than falling
+back to an older success. Existing flat local receipts remain supported. Original
+attempt artifacts remain retained; none are overwritten.
+
+- RED: the existing CLI rejects two valid shard artifacts from an earlier attempt.
+- GREEN: eight workflow/shard tests pass, including successful earlier shards,
+  failed latest attempts, missing latest receipts and mixed-run refusal.
+- Actual retained GitHub artifacts from the affected run pass the changed public
+  verifier: 8132 test cases executed exactly once across six shards.
+
+This replay qualifies receipt reconciliation, not a fresh execution of those
+8132 tests. A new pushed-head GitHub run remains the final hosted gate.
