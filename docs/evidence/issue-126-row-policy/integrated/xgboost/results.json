@@ -1,0 +1,23 @@
+[
+  {
+    "name": "tabicl-fixed-tree-cpu",
+    "episode_id": "ccb524f8b86825bcfe287ac3042f53c4b46755e038997e1dcb22dbdb53056f19",
+    "trees": 7,
+    "component": "recipe.retained_runtime.nodes[1].function",
+    "samples": 21
+  },
+  {
+    "name": "tabicl-source-tree-cpu",
+    "episode_id": "404c11f40a847060c6a4a382d74449ade70f69d3438403f469c9dad777fec413",
+    "trees": 3,
+    "component": "recipe.retained_runtime.nodes[1].function",
+    "samples": 9
+  },
+  {
+    "name": "tabicl-population-tree-cpu",
+    "episode_id": "841a8d55deb60a7625979581e8b96663b6a3b093320a0239f8dab09a597fa1d7",
+    "trees": 6,
+    "component": "recipe.retained_runtime.nodes[1].function",
+    "samples": 39
+  }
+]
