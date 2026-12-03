@@ -23,3 +23,11 @@ entered the replay guard. The actual browser reproducer is retained in
 picker entry; a new family selection exits replay editing state. This also handles
 selecting the same family that was selected before the observed record was shown.
 The final browser result covers replay, identity-edit refusal, then Linear Generate.
+
+A second actual-browser regression covered an opened standalone network while the
+picker still displayed Linear. Selecting Linear previously left the frozen network
+active (`standalone-network-v1` after Generate). Noncatalog/nontraining records that
+differ from the selected basic family now also display the retained-record entry.
+The after check asserts the actual newly generated recipe is `linear-v1`, not just
+that the selector value changed. Catalog and training selection semantics remain
+bound to their existing controls.
