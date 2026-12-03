@@ -1,0 +1,12 @@
+........................                                                 [100%]
+============================= slowest 10 durations =============================
+1.19s call     tests/priors/test_frozen_fitted_chains.py::test_frozen_support_chain_uses_current_partition_and_preserves_saved_origin
+0.74s call     tests/priors/test_intervention_chains.py::test_typed_categories_last_write_and_soft_clamp_custody
+0.69s call     tests/priors/test_frozen_fitted_chains.py::test_frozen_fitted_chain_keeps_hard_clamp_through_exported_parameter_edits[xgboost]
+0.64s call     tests/priors/test_frozen_fitted_chains.py::test_frozen_fitted_chain_keeps_hard_clamp_through_exported_parameter_edits[sampled-xgboost]
+0.61s call     tests/priors/test_frozen_fitted_chains.py::test_frozen_fitted_chain_keeps_hard_clamp_through_exported_parameter_edits[sampled-independent]
+0.60s call     tests/priors/test_frozen_fitted_chains.py::test_frozen_fitted_chain_keeps_hard_clamp_through_exported_parameter_edits[sampled-population]
+0.58s call     tests/priors/test_frozen_fitted_chains.py::test_frozen_fitted_chain_keeps_hard_clamp_through_exported_parameter_edits[independent]
+0.50s call     tests/priors/test_support_fit_policy_reference.py::test_support_reference_matches_partitioned_source_and_retains_fit[population]
+0.47s call     tests/priors/test_support_fit_policy_reference.py::test_support_reference_matches_partitioned_source_and_retains_fit[matched]
+0.46s call     tests/priors/test_frozen_fitted_chains.py::test_frozen_fitted_chain_keeps_hard_clamp_through_exported_parameter_edits[population]

@@ -4,6 +4,8 @@ from dataclasses import asdict, dataclass
 
 from r0.modules.priors.lib.causal_intervention_records import CausalInterventionRecipe
 from r0.modules.priors.lib.converted_causal_records import ConvertedCausalRecipe
+from r0.modules.priors.lib.fitted_graph import FittedFunctionalCausalRecipe
+from r0.modules.priors.lib.fitted_population_graph import PopulationFittedGraph
 from r0.modules.priors.lib.functional_causal import (
     CalibratedFunctionalCausalRecipe,
     FunctionalCausalRecipe,
@@ -13,13 +15,23 @@ from r0.modules.priors.lib.native_causal import NativeCausalRecipe
 from r0.modules.priors.lib.native_vector_records import NativeVectorRecipe
 from r0.modules.priors.lib.raw_draw_records import RawDrawRecord
 from r0.modules.priors.lib.representatives import record_fingerprint
+from r0.modules.priors.lib.sampled_fitted_graph import SampledFittedFunctionalCausalRecipe
+from r0.modules.priors.lib.sampled_population_graph import SampledPopulationFittedGraph
+from r0.modules.priors.lib.sampled_xgboost_graph import SampledXGBoostGraph
 from r0.modules.priors.lib.typed_policy_records import TypedInterventionBounds
 from r0.modules.priors.lib.typed_policy_request import TypedInterventionPolicyRequest
+from r0.modules.priors.lib.xgboost_fit_graph import XGBoostFittedGraph
 
 type ChainOrigin = (
     FunctionalCausalRecipe | NativeCausalRecipe | NativeVectorRecipe | ConvertedCausalRecipe
 )
 ORIGIN_TYPES = (
+    FittedFunctionalCausalRecipe,
+    SampledFittedFunctionalCausalRecipe,
+    PopulationFittedGraph,
+    SampledPopulationFittedGraph,
+    XGBoostFittedGraph,
+    SampledXGBoostGraph,
     CalibratedFunctionalCausalRecipe,
     FunctionalCausalRecipe,
     NativeCausalRecipe,
