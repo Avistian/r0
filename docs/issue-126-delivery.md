@@ -104,3 +104,5 @@ batch-reference prototypes, internal network innovations and GP-column processes
 Batch-reference prototypes composed with internal innovations remain unavailable;
 frozen independent prototype banks with innovations and batch prototypes without
 those innovations are available alternatives. This combination is explicitly unsupported.
+
+Final source `278ce71de1a16110305f79d7e0e4cfce8b75b463` passed all static gates and 4,107 default tests in 280.13 seconds (4m40s). [Final local qualification](evidence/issue-126-catalog-qualification/integrated/README.md) also records independent verification of all case chunks and 1,950 retained artifact hashes. Hosted acceptance remains NOT_RUN.
