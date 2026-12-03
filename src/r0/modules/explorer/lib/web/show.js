@@ -1,5 +1,6 @@
 "use strict";
 function show(result) {
+  const coverageDraft = captureCoverageDraft();
   clearGPRootCapabilities();
   clearXGBPopulationCapabilities();
   current = result; const view = result.view;
@@ -37,4 +38,5 @@ function show(result) {
   $("coverage-preview").hidden = !result.coverage_preview;
   $("coverage-preview-record").textContent = pretty(result.coverage_preview || {});
   if (isTrainingSampler()) trainingCommonSettings();
+  restoreCoverageDraft(result, coverageDraft);
 }

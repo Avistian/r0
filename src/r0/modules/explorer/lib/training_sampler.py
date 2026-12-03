@@ -11,6 +11,16 @@ if TYPE_CHECKING:
     from r0.modules.explorer.lib.session import ExplorerSession
 
 
+def _browser_receipt(value: Any) -> Any:
+    if type(value) is int and abs(value) > 2**53 - 1:
+        return str(value)
+    if isinstance(value, dict):
+        return {key: _browser_receipt(item) for key, item in cast(dict[str, Any], value).items()}
+    if isinstance(value, list):
+        return [_browser_receipt(item) for item in cast(list[Any], value)]
+    return value
+
+
 def training_action(
     session: "ExplorerSession", action: str, data: dict[str, Any]
 ) -> dict[str, Any] | None:
@@ -82,7 +92,7 @@ def training_action(
     return {
         **view,
         "training_request_json": json.dumps(document, sort_keys=True),
-        "coverage_preview": identity_numbers(coverage, for_browser=True),
+        "coverage_preview": _browser_receipt(coverage),
         "sampling_receipt_json": json.dumps(
             {"source_request_json": data["request_json"], "selection": coverage}, sort_keys=True
         ),

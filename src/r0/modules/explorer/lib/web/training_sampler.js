@@ -67,3 +67,16 @@ request("request_presets").then(result => {
 }).catch(error => {$("status").className="error"; $("status").textContent=error.message;});
 
 $("sampling-receipt-download").onclick = () => download("sampling-receipt.json", new Blob([current.sampling_receipt_json], {type:"application/json"}));
+
+function captureCoverageDraft() {
+  if (!isTrainingSampler()) return null;
+  try {
+    if (JSON.parse($("training-request").value).version !== "coverage-plan-v1") return null;
+    return {seed:$("seed").value, position:$("task-id").value};
+  } catch { return null; }
+}
+function restoreCoverageDraft(result, draft) {
+  if (!draft) return;
+  $("seed").value = draft.seed;
+  $("task-id").value = String(result.coverage_preview?.position ?? draft.position);
+}

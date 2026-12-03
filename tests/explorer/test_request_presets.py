@@ -6,6 +6,8 @@ from typing import Any
 
 import pytest
 
+from r0.modules import generation as g
+from r0.modules import priors as p
 from r0.modules.explorer import ExplorerSession
 
 
@@ -48,3 +50,30 @@ def test_failed_preview_readout_keeps_previous_active_dataset(tmp_path: Path) ->
         )
     session.fail = False
     assert session.request("view", {}) == original
+
+
+def test_coverage_receipt_preserves_large_browser_identities(tmp_path: Path) -> None:
+    source_id = 2**53 + 4
+    seed = 2**60 + 3
+    request = g.RunRequest(
+        p.LinearRecipe(rows=16, context_rows=8),
+        27,
+        1,
+        30,
+        2_000_000,
+        sampling=g.RecipeSampling("polynomial"),
+    )
+    plan = g.CoveragePlan(
+        (g.CoverageStratum("only", request, weight=1),), total=3, start=source_id, shard_size=1
+    )
+    result = ExplorerSession(tmp_path).request(
+        "generate_training", {"request_json": plan.to_json(), "seed": str(seed), "task_id": "0"}
+    )
+    receipt = result["coverage_preview"]
+    assert receipt["source_seed"] == str(seed)
+    assert receipt["seed_override"] == str(seed)
+    assert receipt["task_id"] == str(source_id)
+    assert receipt["allocations"][0]["start"] == str(source_id)
+    effective = json.loads(result["training_request_json"])
+    assert effective["seed"] == seed
+    assert effective["start"] == source_id
