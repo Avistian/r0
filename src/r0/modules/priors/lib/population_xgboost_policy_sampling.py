@@ -1,13 +1,16 @@
 """Whole-source typed composition; exported parameter edits never refit XGBoost."""
 
 from dataclasses import asdict
-from typing import Any, cast
+from typing import Any, cast, overload
 
 import numpy as np
 
 from r0.modules.priors.lib.causal_limits import CausalLimits
 from r0.modules.priors.lib.gp_column_decoding import gp_fields
 from r0.modules.priors.lib.observation_envelope_admission import observation_metadata_cost
+from r0.modules.priors.lib.population_xgboost_chain_records import (
+    PopulationXGBoostInterventionChain,
+)
 from r0.modules.priors.lib.population_xgboost_policy_admission import (
     admit_population_xgboost_policy,
 )
@@ -22,14 +25,64 @@ from r0.modules.priors.lib.xgboost_population_graph_decoding import (
 )
 
 
+@overload
 def sample_population_xgboost_policy(
     source: XGBoostPopulationGraph,
     request: TypedInterventionPolicyRequest,
     *,
+    basis: None = None,
     selection_rng: np.random.Generator,
     value_rng: np.random.Generator,
     calibration_rng: np.random.Generator,
-) -> SampledPopulationXGBoostPolicy:
+) -> SampledPopulationXGBoostPolicy: ...
+
+
+@overload
+def sample_population_xgboost_policy(
+    source: XGBoostPopulationGraph | PopulationXGBoostInterventionChain,
+    request: TypedInterventionPolicyRequest,
+    *,
+    basis: str,
+    selection_rng: np.random.Generator,
+    value_rng: np.random.Generator,
+    calibration_rng: np.random.Generator,
+) -> PopulationXGBoostInterventionChain: ...
+
+
+@overload
+def sample_population_xgboost_policy(
+    source: PopulationXGBoostInterventionChain,
+    request: TypedInterventionPolicyRequest,
+    *,
+    basis: None = None,
+    selection_rng: np.random.Generator,
+    value_rng: np.random.Generator,
+    calibration_rng: np.random.Generator,
+) -> PopulationXGBoostInterventionChain: ...
+
+
+def sample_population_xgboost_policy(
+    source: XGBoostPopulationGraph | PopulationXGBoostInterventionChain,
+    request: TypedInterventionPolicyRequest,
+    *,
+    basis: str | None = None,
+    selection_rng: np.random.Generator,
+    value_rng: np.random.Generator,
+    calibration_rng: np.random.Generator,
+) -> SampledPopulationXGBoostPolicy | PopulationXGBoostInterventionChain:
+    if basis is not None or isinstance(source, PopulationXGBoostInterventionChain):
+        from r0.modules.priors.lib.population_xgboost_chain_sampling import (
+            sample_population_xgboost_chain,
+        )
+
+        return sample_population_xgboost_chain(
+            source,
+            request,
+            basis="current" if basis is None else basis,
+            selection_rng=selection_rng,
+            value_rng=value_rng,
+            calibration_rng=calibration_rng,
+        )
     if (
         not isinstance(cast(object, source), XGBoostPopulationGraph)
         or type(request) is not TypedInterventionPolicyRequest

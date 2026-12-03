@@ -7,6 +7,7 @@ from typing import TYPE_CHECKING, Any, cast
 from r0.modules.priors import (
     CausalLimits,
     LinearRecipe,
+    PopulationXGBoostInterventionChain,
     SampledPopulationXGBoostPolicy,
     TrainingTask,
     XGBoostPopulationGraph,
@@ -21,10 +22,19 @@ if TYPE_CHECKING:
 
 
 def validate_xgboost_population_run(request: "RunRequest") -> None:
-    if isinstance(request.recipe, (XGBoostPopulationGraph, SampledPopulationXGBoostPolicy)):
+    if isinstance(
+        request.recipe,
+        (
+            XGBoostPopulationGraph,
+            SampledPopulationXGBoostPolicy,
+            PopulationXGBoostInterventionChain,
+        ),
+    ):
         source = (
             request.recipe.source
-            if isinstance(request.recipe, SampledPopulationXGBoostPolicy)
+            if isinstance(
+                request.recipe, (SampledPopulationXGBoostPolicy, PopulationXGBoostInterventionChain)
+            )
             else request.recipe
         )
         preflight_xgboost_population_generation(
@@ -47,9 +57,13 @@ def preflight_xgboost_population_run(
         "population-xgboost-graph-v1",
         "sampled-population-xgboost-graph-v1",
         "sampled-population-xgboost-policy-r0-v1",
+        "population-xgboost-intervention-chain-r0-v1",
     ):
         source = cast(dict[str, Any], raw)
-        if source["version"] == "sampled-population-xgboost-policy-r0-v1":
+        if source["version"] in (
+            "sampled-population-xgboost-policy-r0-v1",
+            "population-xgboost-intervention-chain-r0-v1",
+        ):
             source = source.get("source", {})
         preflight_xgboost_population_generation(
             source,
@@ -66,9 +80,16 @@ def preflight_xgboost_population_run(
 def xgboost_population_record_matches(
     record: dict[str, Any], request: "RunRequest", selected: Any, task_id: int
 ) -> bool | None:
-    if not isinstance(selected, (XGBoostPopulationGraph, SampledPopulationXGBoostPolicy)):
+    if not isinstance(
+        selected,
+        (
+            XGBoostPopulationGraph,
+            SampledPopulationXGBoostPolicy,
+            PopulationXGBoostInterventionChain,
+        ),
+    ):
         return None
-    if isinstance(selected, SampledPopulationXGBoostPolicy):
+    if isinstance(selected, (SampledPopulationXGBoostPolicy, PopulationXGBoostInterventionChain)):
         preflight_xgboost_population_generation(
             record["recipe"].get("source", {}), seed=record["seed"], task_id=record["task_id"]
         )
@@ -87,6 +108,12 @@ def validate_xgboost_population_source(
 ) -> None:
     """Validate loaded source buffers before accepting a saved run group."""
     version = record["recipe"].get("version")
+    if version == "population-xgboost-intervention-chain-r0-v1":
+        from r0.modules.priors.lib.population_xgboost_chain_output import (
+            validate_population_xgboost_chain_task,
+        )
+
+        validate_population_xgboost_chain_task(task, limits=limits)
     if version == "sampled-population-xgboost-policy-r0-v1":
         from r0.modules.priors.lib.population_xgboost_policy_output import (
             validate_population_xgboost_policy_task,
