@@ -17,6 +17,12 @@ def source_inspection(
     component: int | None,
     limits: CausalLimits | None,
 ) -> dict[str, Any] | None:
+    if raw.get("version") == "row-population-chain-r0-v1":
+        from r0.modules.priors.lib.population_chain_inspection import population_chain_steps
+
+        if component is not None:
+            raise ValueError("Row chains do not have composite children")
+        return population_chain_steps(task, indices, add, limits=limits)
     if raw.get("version") == "sampled-typed-intervention-policy-v1":
         from r0.modules.priors.lib.typed_policy_output import typed_policy_steps
 

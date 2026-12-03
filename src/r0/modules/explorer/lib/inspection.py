@@ -158,6 +158,7 @@ def inspect_task(task: TrainingTask, *, sample_rows: int = 512) -> dict[str, Any
         "gp_root_calibration",
         "gp_root_intervention",
         "gp_intervention_chain",
+        "row_population_intervention_chain",
     ):
         runtime_mechanism = runtime_mechanism["original"]
     if runtime_mechanism["family"] == "gp_root_dag":
