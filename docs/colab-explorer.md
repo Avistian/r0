@@ -1,13 +1,24 @@
 # Explorer inside a hosted Colab notebook
 
-[The generation notebook](../notebooks/generation.ipynb) installs the pinned adapter
-revision `597958f877809836adeef26c11c5ce4a24286650`. It offers all ten starting recipes
-for bounded generation, measurement and larger resumable runs, followed by the
-embedded explorer. The explorer uses the same controls, charts and session actions
-as the local application, including saved side-by-side comparisons with common axes,
-matched rows, explicit variance policy and complete pair downloads. Its CPU/CUDA
-selector is independent of the bulk-run cell. Comparisons reuse the base dataset's
-original generation device.
+[The generation notebook](../notebooks/generation.ipynb) installs qualified source
+`7b1785643b8c4f0f02a71072f1d65f4e5a7aadff`. This is a published local integration
+checkpoint, not a claim that the work is merged into main. Its local qualification
+passed all static gates, 4,107 default tests in 270.16 seconds, 12 focused checks,
+and fresh fitted/whole-source XGBoost chain browser workflows. Hosted Colab
+installation, interaction, Drive resume and CPU/GPU agreement remain **NOT_RUN**.
+
+Setup installs `numpy==2.5.5`, `torch==2.15.0`, `scikit-learn==1.9.1` and
+`xgboost-cpu==3.4.1`, using only dependencies already declared in the pinned
+`pyproject.toml`. The latter two enable fitted-tree and CPU XGBoost generator
+families. The package is installed with `--no-deps` to omit the unrelated evaluation
+stack. Python 3.12+ is required. Restart the runtime after installation if any of
+these libraries or r0 were already imported; this document does not establish that
+installation succeeds on a particular hosted image.
+
+The notebook offers bounded generation, fresh-run measurement and resumable bulk
+runs, followed by the embedded shared Explorer. Its CPU/CUDA selector is independent
+of the bulk-run cell. Comparisons reuse the base dataset's original generation
+device; CPU fitted and fixed-source operations retain their explicit restrictions.
 
 ```python
 from pathlib import Path
@@ -43,13 +54,40 @@ to choose a new seed explicitly; it never regenerates completed tasks silently.
 The [local notebook walkthrough](https://github.com/Avistian/r0/blob/5313fd70c163fa02fcf77312574fd0154c6f99fc/docs/evidence/issue-27-colab-explorer/README.md) covers
 this cell boundary for linear and composed recipes.
 
-The shared page now also contains the [sampled causal workbench](issue-28-workbench.md).
-Its construction, mechanism editing, linked comparisons and save/reopen actions
-use the same session through the Colab callback. Local callback tests cover these
-flows; hosted execution and updating the notebook's installation pin to the
-integrated published revision remain required before claiming Colab delivery.
+## Create, explore, save and reopen
 
-Attachment and recursive-motif geometry are available through that same shared
-construction menu. Their explicit r0 extension/adaptation labels and all prior
-controls are described in the workbench guide. Local callback tests cover both;
-this does not change the pending hosted Colab and installation-pin gates.
+1. Run setup and choose an output root. Mount Drive for persistence across runtime
+   replacement; temporary `/content` storage is not a durable archive.
+2. Run the embedded Explorer cell. Choose **Linear** under **Generator** and click
+   **Generate dataset**. Each result is saved automatically under the selected root.
+3. Inspect **Dataset** and **How it works**. Hidden truth and fitted-source receipts
+   are diagnostic data, not learner input. **Download dataset** exports the complete
+   dataset, while **Recipe JSON** retains its replay record.
+4. Open **Identity, saved location and run measurements** and copy the relative
+   archive path and task identifier. Under **Replay or open saved data**, enter both
+   and choose **Open saved dataset**. Confirm the same episode identity and values.
+5. For random previews, choose **Random — training sampler**. Its default example
+   mixture is not a finalized production training distribution. Paste an actual
+   training request under **Training sampling settings** to preview that sampler.
+6. Try a small **Fitted structural tree: dt** and a CPU XGBoost preset. Inspect retained
+   fits; a policy's exported parameter edit does not mean the backend was refitted.
+   Use only the replay, Next or nested-policy operations enabled for that source.
+
+The [Explorer guide](explorer-guide.md) covers diverse sampling, observation views,
+source-bound comparisons and diagnostic limitations. The [training/dataset guide](diverse-datasets-training.md)
+explains saved and online generation. These shared controls reach the same session
+through the Colab callback; local callback checks do not replace hosted acceptance.
+
+## Manual hosted packet — NOT_RUN
+
+Record the pinned revision, Python/library versions, hardware and output root, then
+retain results for each notebook checklist item: basic generation and row/graph
+inspection; binary/multiclass behavior; exact replay and save/reopen; dataset and
+chart downloads; fitted-tree/XGBoost generation; eligible GPU generation and honest
+unsupported-operation errors; runtime interruption and exact-request Drive resume;
+conditional GP views and matched saved comparisons. Keep kernel generation,
+browser behavior, Drive durability and CPU/GPU agreement as separate evidence.
+
+Do not infer hosted success from the updated source pin, local tests or empty
+committed notebook outputs. Interrupted groups and explicitly retained failures
+must remain visible; only the user choosing `retry_failed=True` requests retries.

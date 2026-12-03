@@ -1,0 +1,80 @@
+{
+  "scope": "local notebook generation cells, not hosted Colab/UI/Drive proof",
+  "pinned_source": "7b1785643b8c4f0f02a71072f1d65f4e5a7aadff",
+  "family": "Linear",
+  "first": {
+    "returncode": 0,
+    "timed_out": false,
+    "elapsed_seconds": 2.502062093000859,
+    "summary": {
+      "attempted": 8,
+      "completed": 8,
+      "cuda": null,
+      "device": "cpu",
+      "failed": 0,
+      "generated": 8,
+      "generated_per_second": 135.0140672064691,
+      "generation_seconds": 0.05925308499718085,
+      "gpu_peak_allocated_bytes": null,
+      "hardware": "aarch64",
+      "numpy": "2.5.5",
+      "peak_rss_bytes": 411504640,
+      "pending": 0,
+      "python": "3.12.3",
+      "status": "COMPLETE",
+      "torch": "2.15.0+cpu"
+    },
+    "stdout": "{\"attempted\": 8, \"completed\": 8, \"cuda\": null, \"device\": \"cpu\", \"failed\": 0, \"generated\": 8, \"generated_per_second\": 135.0140672064691, \"generation_seconds\": 0.05925308499718085, \"gpu_peak_allocated_bytes\": null, \"hardware\": \"aarch64\", \"numpy\": \"2.5.5\", \"peak_rss_bytes\": 411504640, \"pending\": 0, \"python\": \"3.12.3\", \"status\": \"COMPLETE\", \"torch\": \"2.15.0+cpu\"}\n",
+    "stderr": ""
+  },
+  "resume": {
+    "returncode": 0,
+    "timed_out": false,
+    "elapsed_seconds": 2.4332379260013113,
+    "summary": {
+      "attempted": 0,
+      "completed": 8,
+      "cuda": null,
+      "device": "cpu",
+      "failed": 0,
+      "generated": 0,
+      "generated_per_second": 0.0,
+      "generation_seconds": 0.0034611579903867096,
+      "gpu_peak_allocated_bytes": null,
+      "hardware": "aarch64",
+      "numpy": "2.5.5",
+      "peak_rss_bytes": 402952192,
+      "pending": 0,
+      "python": "3.12.3",
+      "status": "COMPLETE",
+      "torch": "2.15.0+cpu"
+    },
+    "stdout": "{\"attempted\": 0, \"completed\": 8, \"cuda\": null, \"device\": \"cpu\", \"failed\": 0, \"generated\": 0, \"generated_per_second\": 0.0, \"generation_seconds\": 0.0034611579903867096, \"gpu_peak_allocated_bytes\": null, \"hardware\": \"aarch64\", \"numpy\": \"2.5.5\", \"peak_rss_bytes\": 402952192, \"pending\": 0, \"python\": \"3.12.3\", \"status\": \"COMPLETE\", \"torch\": \"2.15.0+cpu\"}\n",
+    "stderr": ""
+  },
+  "groups": [
+    {
+      "sha256": "2a829fb209916cbb4f2fc0305c99365fcdca21963d4e399886bdfca0b6ce925e",
+      "size_bytes": 46945,
+      "task_ids": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "version": "task-group-v1"
+    },
+    {
+      "sha256": "28c112713122d255a90410a05fb6f4fdae5573d21413cbcae50d237a6750e0b2",
+      "size_bytes": 46925,
+      "task_ids": [
+        4,
+        5,
+        6,
+        7
+      ],
+      "version": "task-group-v1"
+    }
+  ],
+  "larger_run": "NOT_RUN"
+}
