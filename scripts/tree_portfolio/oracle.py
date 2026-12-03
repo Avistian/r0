@@ -50,6 +50,54 @@ def entropy(counts: np.ndarray) -> float:
     return float(-sum(v * math.log2(v) for v in p))
 
 
+def validate_soft_geometry(function: dict[str, Any], width: int) -> None:
+    """Refuse networks whose gate weights are not literal binary-tree path mass."""
+    widths = [width]
+    for index, block in enumerate(function["blocks"], start=1):
+        parents = block["parents"]
+        experts = block["experts"]
+        output = len(experts[0]["bias"])
+        if block["skips"] or parents[0] != 0:
+            raise ValueError("unsupported soft-tree skip or input ownership")
+        if block["gate"] is None:
+            if parents != (0,) and parents != [0] or len(experts) != 1:
+                raise ValueError("soft-tree leaf must read original inputs only")
+        else:
+            if (
+                len(parents) != 3
+                or len(experts) != 2
+                or any(
+                    type(i) is not int or not 0 < i < index or widths[i] != output
+                    for i in parents[1:]
+                )
+            ):
+                raise ValueError("soft-tree branches need two earlier equal-width child states")
+            gate = block["gate"]
+            matrix = np.asarray(gate["matrix"])
+            if (
+                matrix.shape != (2, width + 2 * output)
+                or np.any(matrix[:, width:] != 0)
+                or gate["activation"]["kind"] != "identity"
+                or gate["mask"]
+                or gate["multiplier"] != 1
+                or gate["placement"] != "after"
+            ):
+                raise ValueError("soft-tree gate must depend only on original inputs")
+            for side, expert in enumerate(experts):
+                selector = np.zeros((output, width + 2 * output))
+                selector[:, width + side * output : width + (side + 1) * output] = np.eye(output)
+                if (
+                    not np.array_equal(expert["matrix"], selector)
+                    or np.any(np.asarray(expert["bias"]) != 0)
+                    or expert["activation"]["kind"] != "identity"
+                    or expert["mask"]
+                    or expert["multiplier"] != 1
+                    or expert["placement"] != "after"
+                ):
+                    raise ValueError("soft-tree experts must select their child state unchanged")
+        widths.append(output)
+
+
 def inspect(recipe: dict[str, Any], rows: np.ndarray) -> tuple[np.ndarray, dict[str, Any]]:
     if (
         recipe.get("nodes")
@@ -60,6 +108,7 @@ def inspect(recipe: dict[str, Any], rows: np.ndarray) -> tuple[np.ndarray, dict[
         return inspect_oblivious(recipe, rows)
     if recipe["version"] == "standalone-network-v1":
         function = recipe["network"]
+        validate_soft_geometry(function, rows.shape[1])
         blocks = function["blocks"]
         leaves = [i + 1 for i, b in enumerate(blocks) if b["gate"] is None]
         masses = {len(blocks): np.ones(len(rows))}

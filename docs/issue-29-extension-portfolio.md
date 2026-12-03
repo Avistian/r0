@@ -32,7 +32,10 @@ normalized exponentials and path mass. Oblivious routes use the literal integer
 The oracle does not call the generator's function or label evaluator. A separate
 literal calibration checks -2/3 hard-stump answers at .24/.25/.26, soft equality
 mass .5/.5 and score .5, affine answers, and correlation -1. Unsupported network
-controls are refused by this deliberately bounded interpreter.
+controls are refused by this deliberately bounded interpreter. A subsequent source
+review added explicit binary-gate geometry, zero child-input coefficients and
+unchanged child-selector checks; all 96 retained soft records satisfy them, and
+a forged child-conditioned gate is refused. No numerical campaign was repeated.
 
 Every generated score agrees within tolerance `atol=rtol=1e-12`. Observed maximum
 absolute errors were `8.88e-16` for extensions and `1.11e-16` for oblivious trees.
