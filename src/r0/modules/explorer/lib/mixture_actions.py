@@ -9,6 +9,10 @@ from r0.modules.explorer.lib.saved import inside
 
 
 def mixture_action(output_dir: Path, data: dict[str, Any]) -> dict[str, Any]:
+    if "adaptive_state_json" in data:
+        from r0.modules.explorer.lib.mixture_adaptive import inspect_adaptive_history
+
+        return inspect_adaptive_history(output_dir, data)
     plan_json = data.get("plan_json")
     if type(plan_json) is not str:
         raise ValueError("mixture accounting requires plan_json text")
