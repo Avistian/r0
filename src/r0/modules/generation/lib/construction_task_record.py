@@ -84,6 +84,7 @@ def construction_task_record(construction: "GraphConstruction") -> dict[str, Any
         "fitted",
         "shared-population-fit",
         "xgboost-fitted",
+        "sampled-xgboost-fitted",
         "feature-convolution",
         "sampled-fitted",
         "population-fitted",

@@ -239,7 +239,15 @@ async function inspectRow(index) {
   });
 }
 $("generator").onsubmit = event => {event.preventDefault(); act("Generating and saving dataset…", generate);};
-$("next").onclick = () => act("Generating next task…", async () => {$("task-id").value = String(BigInt($("task-id").value) + 1n); await generate();});
+$("next").onclick = () => act("Generating next task…", async () => {
+  $("task-id").value = String(BigInt($("task-id").value) + 1n);
+  const keepFitted = current?.view?.recipe?.recipe?.version === "sampled-xgboost-functional-causal-v1" && isCatalogConstruction() && ["sampled-xgboost-fitted", "xgboost-fitted"].includes(JSON.parse($("construction-controls").value).topology);
+  if (keepFitted) {
+    show(await request("generate", {record_json:current.recipe_json, frozen_identity:{seed:$("seed").value, task_id:$("task-id").value}, ...limits()}));
+    return;
+  }
+  await generate();
+});
 $("family").onchange = () => fillControls(examples[$("family").value]);
 for (const id of ["rows", "context", "features", "active", "classes", "difficulty"]) $(id).onchange = () => act("Updating recipe…", async () => updateRecipe(id));
 $("recipe").onchange = () => act("Updating controls…", async () => fillControls(parseRecipe()));

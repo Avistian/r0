@@ -24,6 +24,7 @@ window.r0request = async (action, data) => {
         .replace("<!-- LEARNING EXAMPLES -->", (assets / "learning_examples.html").read_text())
         .replace("<!-- MIXTURE VIEW -->", (assets / "mixture_view.html").read_text())
         .replace("<!-- DUAL TARGET VIEW -->", (assets / "dual_target_view.html").read_text())
+        .replace("<!-- SAMPLED XGBOOST -->", (assets / "sampled_xgboost.html").read_text())
         .replace("<!-- TREE WORKBENCH -->", (assets / "trees.html").read_text())
         .replace("<!-- OBSERVATION VIEW -->", (assets / "observation_view.html").read_text())
         .replace("<!-- DIFFICULTY VIEW -->", (assets / "difficulty_view.html").read_text())
@@ -141,7 +142,9 @@ window.r0request = async (action, data) => {
             + "\n"
             + (assets / "mixture_view.js").read_text()
             + "\n"
-            + (assets / "dual_target_view.js").read_text(),
+            + (assets / "dual_target_view.js").read_text()
+            + "\n"
+            + (assets / "sampled_xgboost.js").read_text(),
         )
         .replace("/* TRANSPORT */", transport)
         .replace("<!-- RUNTIME -->", "Colab generation" if callback_name else "local generation")
