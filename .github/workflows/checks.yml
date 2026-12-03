@@ -149,9 +149,11 @@ jobs:
       - run: UV_PROJECT_ENVIRONMENT=.venv uv sync --frozen
       - uses: actions/download-artifact@v4
         with:
-          pattern: test-shard-*-${{ github.run_id }}-${{ github.run_attempt }}
+          # Successful shards may belong to an earlier attempt of this same run.
+          # Keep each attempt separate; the verifier selects the latest per shard.
+          pattern: test-shard-*-${{ github.run_id }}-*
           path: ${{ runner.temp }}/test-shards/
-          merge-multiple: true
+          merge-multiple: false
       - name: Verify complete exactly-once test execution
         run: >-
           python3 scripts/run_check.py python scripts/test_shards.py
