@@ -7,3 +7,5 @@ tests/explorer/test_observation_view.py
 tests/explorer/test_difficulty_view.py
 tests/priors/test_tree_extension_source_inspection.py
 tests/explorer/test_dual_target_view.py
+tests/explorer/test_sampled_xgboost_construction.py::test_sampled_xgboost_create_save_open_replay_retains_actual_fit[pinned]
+tests/explorer/test_sampled_xgboost_construction.py::test_invalid_sampled_xgboost_prior_fails_before_backend_fit

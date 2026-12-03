@@ -22,6 +22,7 @@ from r0.modules.explorer.lib.networks import network_editor, network_examples
 from r0.modules.explorer.lib.observation_examples import observation_examples
 from r0.modules.explorer.lib.population_dag_examples import population_dag_examples
 from r0.modules.explorer.lib.prototype_root_examples import prototype_root_examples
+from r0.modules.explorer.lib.sampled_xgboost_examples import sampled_xgboost_examples
 from r0.modules.explorer.lib.source_root_examples import source_root_examples
 from r0.modules.explorer.lib.topology_hyperprior_examples import topology_hyperprior_examples
 from r0.modules.explorer.lib.typed_topology_examples import typed_topology_examples
@@ -104,6 +105,7 @@ def construction_examples() -> dict[str, Any]:
         **converted_examples(),
         **topology_hyperprior_examples(),
         **typed_topology_examples(),
+        **sampled_xgboost_examples(),
         **{
             f"Numerical pipeline: {variant}": {
                 **geometry,

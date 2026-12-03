@@ -33,7 +33,7 @@ function refreshGeneratorCatalog() {
 }
 function constructionCommonSettings() {
   const controls = JSON.parse($("construction-controls").value);
-  const task = controls.task || controls.source?.task || controls;
+  const task = controls.task || controls.skeleton?.task || controls.source?.task || controls;
   const editable = Boolean(controls.task && shapeEditableTopologies.has(controls.topology));
   for (const [id, field] of Object.entries({rows:"rows",context:"context_rows",features:"features",active:"active_features","task-type":"task_type",classes:"classes"})) {
     $(id).value = task[field] ?? "";
