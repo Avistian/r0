@@ -1,0 +1,822 @@
+{
+  "case_id": 168,
+  "source": "03c2c74",
+  "first_three_rows": {
+    "inputs": [
+      [
+        -0.20852761318549443,
+        3.0
+      ],
+      [
+        -1.2637268766467002,
+        3.0
+      ],
+      [
+        -0.5850745196241854,
+        3.0
+      ]
+    ],
+    "scores": [
+      [
+        -0.18926985383024422
+      ],
+      [
+        -0.5679033224651574
+      ],
+      [
+        -0.18926985383024422
+      ]
+    ],
+    "targets": [
+      -0.18926985383024422,
+      -0.5679033224651574,
+      -0.18926985383024422
+    ],
+    "independent_scores": [
+      [
+        -0.18926985383024422
+      ],
+      [
+        -0.5679033224651574
+      ],
+      [
+        -0.18926985383024422
+      ]
+    ],
+    "paths_or_masses": [
+      [
+        0,
+        2,
+        6,
+        14
+      ],
+      [
+        0,
+        2,
+        6,
+        13
+      ],
+      [
+        0,
+        2,
+        6,
+        14
+      ]
+    ]
+  },
+  "request": {
+    "task": {
+      "rows": 64,
+      "features": 2,
+      "signal_features": 2,
+      "active_features": 2,
+      "context_rows": 48,
+      "split": 0,
+      "noise_ratio": 0.0,
+      "task_type": "regression",
+      "classes": 0,
+      "separation": 1.0,
+      "class_offsets": [],
+      "version": "linear-v1"
+    },
+    "families": [
+      "mixed"
+    ],
+    "leaf_families": [
+      "constant"
+    ],
+    "min_depth": 3,
+    "max_depth": 3,
+    "split_density": 0.5,
+    "coefficient_scale": 1.0,
+    "threshold_bound": 3.0,
+    "temperature_bounds": [
+      0.05,
+      2.0
+    ],
+    "equality": "left",
+    "root": {
+      "law": {
+        "coordinates": [
+          {
+            "family": "gaussian",
+            "location": 0.0,
+            "scale": 1.0,
+            "probabilities": [],
+            "exponent": 2.0,
+            "clip": null,
+            "version": "source-root-coordinate-v1"
+          },
+          {
+            "family": "categorical",
+            "location": 0.0,
+            "scale": 1.0,
+            "probabilities": [
+              0.1,
+              0.2,
+              0.3,
+              0.4
+            ],
+            "exponent": 2.0,
+            "clip": null,
+            "version": "source-root-coordinate-v1"
+          }
+        ],
+        "version": "source-root-law-v1"
+      },
+      "calibration": null,
+      "version": "source-root-base-v1"
+    },
+    "version": "r0-tree-extension-request-v1"
+  },
+  "routing_projection": {
+    "input_width": 2,
+    "blocks": [
+      {
+        "parents": [
+          0
+        ],
+        "experts": [
+          {
+            "matrix": [
+              [
+                -0.23799281841007755,
+                0.0
+              ]
+            ],
+            "bias": [
+              0.0
+            ],
+            "mask": [],
+            "multiplier": 1.0,
+            "activation": {
+              "kind": "identity",
+              "parameters": []
+            },
+            "placement": "after"
+          }
+        ],
+        "gate": null,
+        "skips": []
+      },
+      {
+        "parents": [
+          0
+        ],
+        "experts": [
+          {
+            "matrix": [
+              [
+                -1.4363466545940184,
+                0.0
+              ]
+            ],
+            "bias": [
+              0.0
+            ],
+            "mask": [],
+            "multiplier": 1.0,
+            "activation": {
+              "kind": "identity",
+              "parameters": []
+            },
+            "placement": "after"
+          }
+        ],
+        "gate": null,
+        "skips": []
+      },
+      {
+        "parents": [
+          0
+        ],
+        "experts": [
+          {
+            "matrix": [
+              [
+                -0.7429360957286694,
+                0.0
+              ]
+            ],
+            "bias": [
+              0.0
+            ],
+            "mask": [],
+            "multiplier": 1.0,
+            "activation": {
+              "kind": "identity",
+              "parameters": []
+            },
+            "placement": "after"
+          }
+        ],
+        "gate": null,
+        "skips": []
+      },
+      {
+        "parents": [
+          0
+        ],
+        "experts": [
+          {
+            "matrix": [
+              [
+                0.0,
+                1.0
+              ]
+            ],
+            "bias": [
+              0.0
+            ],
+            "mask": [],
+            "multiplier": 1.0,
+            "activation": {
+              "kind": "category-subset-v1",
+              "parameters": [
+                [
+                  "count",
+                  2
+                ],
+                [
+                  "category_0",
+                  0
+                ],
+                [
+                  "category_1",
+                  3
+                ]
+              ]
+            },
+            "placement": "after"
+          }
+        ],
+        "gate": null,
+        "skips": []
+      },
+      {
+        "parents": [
+          0
+        ],
+        "experts": [
+          {
+            "matrix": [
+              [
+                0.0,
+                1.0
+              ]
+            ],
+            "bias": [
+              0.0
+            ],
+            "mask": [],
+            "multiplier": 1.0,
+            "activation": {
+              "kind": "category-subset-v1",
+              "parameters": [
+                [
+                  "count",
+                  1
+                ],
+                [
+                  "category_0",
+                  1
+                ]
+              ]
+            },
+            "placement": "after"
+          }
+        ],
+        "gate": null,
+        "skips": []
+      },
+      {
+        "parents": [
+          0
+        ],
+        "experts": [
+          {
+            "matrix": [
+              [
+                0.674191751688369,
+                0.0
+              ]
+            ],
+            "bias": [
+              0.0
+            ],
+            "mask": [],
+            "multiplier": 1.0,
+            "activation": {
+              "kind": "identity",
+              "parameters": []
+            },
+            "placement": "after"
+          }
+        ],
+        "gate": null,
+        "skips": []
+      },
+      {
+        "parents": [
+          0
+        ],
+        "experts": [
+          {
+            "matrix": [
+              [
+                0.5376651077572241,
+                0.0
+              ]
+            ],
+            "bias": [
+              0.0
+            ],
+            "mask": [],
+            "multiplier": 1.0,
+            "activation": {
+              "kind": "identity",
+              "parameters": []
+            },
+            "placement": "after"
+          }
+        ],
+        "gate": null,
+        "skips": []
+      },
+      {
+        "parents": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "experts": [
+          {
+            "matrix": [
+              [
+                1.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                1.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0,
+                1.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0,
+                0.0,
+                1.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                1.0,
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                1.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                1.0
+              ]
+            ],
+            "bias": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "mask": [],
+            "multiplier": 1.0,
+            "activation": {
+              "kind": "identity",
+              "parameters": []
+            },
+            "placement": "after"
+          }
+        ],
+        "gate": null,
+        "skips": []
+      }
+    ],
+    "version": "frozen-structural-network-v1"
+  },
+  "routing_tree": {
+    "source": {
+      "input_width": 7,
+      "trees": [
+        {
+          "nodes": [
+            {
+              "feature": 0,
+              "threshold": -0.6506475843182988,
+              "interval": [
+                -3.0,
+                3.0
+              ],
+              "depth": 0,
+              "left": 1,
+              "right": 2,
+              "value": [],
+              "label": null
+            },
+            {
+              "feature": 1,
+              "threshold": -1.2221558927415823,
+              "interval": [
+                -3.0,
+                3.0
+              ],
+              "depth": 1,
+              "left": 3,
+              "right": 4,
+              "value": [],
+              "label": null
+            },
+            {
+              "feature": 2,
+              "threshold": -0.9513886547030492,
+              "interval": [
+                -3.0,
+                3.0
+              ],
+              "depth": 1,
+              "left": 5,
+              "right": 6,
+              "value": [],
+              "label": null
+            },
+            {
+              "feature": 3,
+              "threshold": 0.5,
+              "interval": [
+                0.0,
+                1.0
+              ],
+              "depth": 2,
+              "left": 7,
+              "right": 8,
+              "value": [],
+              "label": null
+            },
+            {
+              "feature": 4,
+              "threshold": 0.5,
+              "interval": [
+                0.0,
+                1.0
+              ],
+              "depth": 2,
+              "left": 9,
+              "right": 10,
+              "value": [],
+              "label": null
+            },
+            {
+              "feature": 5,
+              "threshold": 2.477234980550941,
+              "interval": [
+                -3.0,
+                3.0
+              ],
+              "depth": 2,
+              "left": 11,
+              "right": 12,
+              "value": [],
+              "label": null
+            },
+            {
+              "feature": 6,
+              "threshold": -0.3215739111360323,
+              "interval": [
+                -3.0,
+                3.0
+              ],
+              "depth": 2,
+              "left": 13,
+              "right": 14,
+              "value": [],
+              "label": null
+            },
+            {
+              "feature": 0,
+              "threshold": -3.0,
+              "interval": [
+                -3.0,
+                -0.6506475843182988
+              ],
+              "depth": 3,
+              "left": -1,
+              "right": -1,
+              "value": [
+                0.0
+              ],
+              "label": null
+            },
+            {
+              "feature": 0,
+              "threshold": -3.0,
+              "interval": [
+                -3.0,
+                -0.6506475843182988
+              ],
+              "depth": 3,
+              "left": -1,
+              "right": -1,
+              "value": [
+                1.0
+              ],
+              "label": null
+            },
+            {
+              "feature": 0,
+              "threshold": -3.0,
+              "interval": [
+                -3.0,
+                -0.6506475843182988
+              ],
+              "depth": 3,
+              "left": -1,
+              "right": -1,
+              "value": [
+                2.0
+              ],
+              "label": null
+            },
+            {
+              "feature": 0,
+              "threshold": -3.0,
+              "interval": [
+                -3.0,
+                -0.6506475843182988
+              ],
+              "depth": 3,
+              "left": -1,
+              "right": -1,
+              "value": [
+                3.0
+              ],
+              "label": null
+            },
+            {
+              "feature": 0,
+              "threshold": -0.6506475843182988,
+              "interval": [
+                -0.6506475843182988,
+                3.0
+              ],
+              "depth": 3,
+              "left": -1,
+              "right": -1,
+              "value": [
+                4.0
+              ],
+              "label": null
+            },
+            {
+              "feature": 0,
+              "threshold": -0.6506475843182988,
+              "interval": [
+                -0.6506475843182988,
+                3.0
+              ],
+              "depth": 3,
+              "left": -1,
+              "right": -1,
+              "value": [
+                5.0
+              ],
+              "label": null
+            },
+            {
+              "feature": 0,
+              "threshold": -0.6506475843182988,
+              "interval": [
+                -0.6506475843182988,
+                3.0
+              ],
+              "depth": 3,
+              "left": -1,
+              "right": -1,
+              "value": [
+                6.0
+              ],
+              "label": null
+            },
+            {
+              "feature": 0,
+              "threshold": -0.6506475843182988,
+              "interval": [
+                -0.6506475843182988,
+                3.0
+              ],
+              "depth": 3,
+              "left": -1,
+              "right": -1,
+              "value": [
+                7.0
+              ],
+              "label": null
+            }
+          ]
+        }
+      ],
+      "task": "regression",
+      "output_width": 1,
+      "classes": 0,
+      "tie_break": "none",
+      "version": "frozen-recursive-forest-v1"
+    },
+    "version": "frozen-recursive-forest-function-v1"
+  },
+  "leaf_models": [
+    {
+      "matrix": [
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "bias": [
+        -0.21185142032263238
+      ],
+      "mask": [],
+      "multiplier": 1.0,
+      "activation": {
+        "kind": "identity",
+        "parameters": []
+      },
+      "placement": "after"
+    },
+    {
+      "matrix": [
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "bias": [
+        0.2768353564528709
+      ],
+      "mask": [],
+      "multiplier": 1.0,
+      "activation": {
+        "kind": "identity",
+        "parameters": []
+      },
+      "placement": "after"
+    },
+    {
+      "matrix": [
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "bias": [
+        -0.12873301769010728
+      ],
+      "mask": [],
+      "multiplier": 1.0,
+      "activation": {
+        "kind": "identity",
+        "parameters": []
+      },
+      "placement": "after"
+    },
+    {
+      "matrix": [
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "bias": [
+        1.0324618446917
+      ],
+      "mask": [],
+      "multiplier": 1.0,
+      "activation": {
+        "kind": "identity",
+        "parameters": []
+      },
+      "placement": "after"
+    },
+    {
+      "matrix": [
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "bias": [
+        -0.08797520487975992
+      ],
+      "mask": [],
+      "multiplier": 1.0,
+      "activation": {
+        "kind": "identity",
+        "parameters": []
+      },
+      "placement": "after"
+    },
+    {
+      "matrix": [
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "bias": [
+        -0.4611742446103342
+      ],
+      "mask": [],
+      "multiplier": 1.0,
+      "activation": {
+        "kind": "identity",
+        "parameters": []
+      },
+      "placement": "after"
+    },
+    {
+      "matrix": [
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "bias": [
+        -0.5679033224651574
+      ],
+      "mask": [],
+      "multiplier": 1.0,
+      "activation": {
+        "kind": "identity",
+        "parameters": []
+      },
+      "placement": "after"
+    },
+    {
+      "matrix": [
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "bias": [
+        -0.18926985383024422
+      ],
+      "mask": [],
+      "multiplier": 1.0,
+      "activation": {
+        "kind": "identity",
+        "parameters": []
+      },
+      "placement": "after"
+    }
+  ],
+  "compression": "Original numerical routing and leaf records only; compiler masks/reducers and RNG envelopes omitted. Full original construction is in the hash-bound local packet."
+}

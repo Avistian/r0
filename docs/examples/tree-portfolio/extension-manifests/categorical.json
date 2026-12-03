@@ -1,0 +1,386 @@
+[
+  {
+    "id": 96,
+    "family": "categorical",
+    "depth": 0,
+    "leaf": "constant",
+    "task": "regression",
+    "seed": 7100100
+  },
+  {
+    "id": 97,
+    "family": "categorical",
+    "depth": 0,
+    "leaf": "constant",
+    "task": "regression",
+    "seed": 7100101
+  },
+  {
+    "id": 98,
+    "family": "categorical",
+    "depth": 0,
+    "leaf": "constant",
+    "task": "binary",
+    "seed": 7100100
+  },
+  {
+    "id": 99,
+    "family": "categorical",
+    "depth": 0,
+    "leaf": "constant",
+    "task": "binary",
+    "seed": 7100101
+  },
+  {
+    "id": 100,
+    "family": "categorical",
+    "depth": 0,
+    "leaf": "constant",
+    "task": "multiclass",
+    "seed": 7100100
+  },
+  {
+    "id": 101,
+    "family": "categorical",
+    "depth": 0,
+    "leaf": "constant",
+    "task": "multiclass",
+    "seed": 7100101
+  },
+  {
+    "id": 102,
+    "family": "categorical",
+    "depth": 0,
+    "leaf": "linear",
+    "task": "regression",
+    "seed": 7100100
+  },
+  {
+    "id": 103,
+    "family": "categorical",
+    "depth": 0,
+    "leaf": "linear",
+    "task": "regression",
+    "seed": 7100101
+  },
+  {
+    "id": 104,
+    "family": "categorical",
+    "depth": 0,
+    "leaf": "linear",
+    "task": "binary",
+    "seed": 7100100
+  },
+  {
+    "id": 105,
+    "family": "categorical",
+    "depth": 0,
+    "leaf": "linear",
+    "task": "binary",
+    "seed": 7100101
+  },
+  {
+    "id": 106,
+    "family": "categorical",
+    "depth": 0,
+    "leaf": "linear",
+    "task": "multiclass",
+    "seed": 7100100
+  },
+  {
+    "id": 107,
+    "family": "categorical",
+    "depth": 0,
+    "leaf": "linear",
+    "task": "multiclass",
+    "seed": 7100101
+  },
+  {
+    "id": 108,
+    "family": "categorical",
+    "depth": 0,
+    "leaf": "tanh",
+    "task": "regression",
+    "seed": 7100100
+  },
+  {
+    "id": 109,
+    "family": "categorical",
+    "depth": 0,
+    "leaf": "tanh",
+    "task": "regression",
+    "seed": 7100101
+  },
+  {
+    "id": 110,
+    "family": "categorical",
+    "depth": 0,
+    "leaf": "tanh",
+    "task": "binary",
+    "seed": 7100100
+  },
+  {
+    "id": 111,
+    "family": "categorical",
+    "depth": 0,
+    "leaf": "tanh",
+    "task": "binary",
+    "seed": 7100101
+  },
+  {
+    "id": 112,
+    "family": "categorical",
+    "depth": 0,
+    "leaf": "tanh",
+    "task": "multiclass",
+    "seed": 7100100
+  },
+  {
+    "id": 113,
+    "family": "categorical",
+    "depth": 0,
+    "leaf": "tanh",
+    "task": "multiclass",
+    "seed": 7100101
+  },
+  {
+    "id": 114,
+    "family": "categorical",
+    "depth": 0,
+    "leaf": "sin",
+    "task": "regression",
+    "seed": 7100100
+  },
+  {
+    "id": 115,
+    "family": "categorical",
+    "depth": 0,
+    "leaf": "sin",
+    "task": "regression",
+    "seed": 7100101
+  },
+  {
+    "id": 116,
+    "family": "categorical",
+    "depth": 0,
+    "leaf": "sin",
+    "task": "binary",
+    "seed": 7100100
+  },
+  {
+    "id": 117,
+    "family": "categorical",
+    "depth": 0,
+    "leaf": "sin",
+    "task": "binary",
+    "seed": 7100101
+  },
+  {
+    "id": 118,
+    "family": "categorical",
+    "depth": 0,
+    "leaf": "sin",
+    "task": "multiclass",
+    "seed": 7100100
+  },
+  {
+    "id": 119,
+    "family": "categorical",
+    "depth": 0,
+    "leaf": "sin",
+    "task": "multiclass",
+    "seed": 7100101
+  },
+  {
+    "id": 120,
+    "family": "categorical",
+    "depth": 3,
+    "leaf": "constant",
+    "task": "regression",
+    "seed": 7100100
+  },
+  {
+    "id": 121,
+    "family": "categorical",
+    "depth": 3,
+    "leaf": "constant",
+    "task": "regression",
+    "seed": 7100101
+  },
+  {
+    "id": 122,
+    "family": "categorical",
+    "depth": 3,
+    "leaf": "constant",
+    "task": "binary",
+    "seed": 7100100
+  },
+  {
+    "id": 123,
+    "family": "categorical",
+    "depth": 3,
+    "leaf": "constant",
+    "task": "binary",
+    "seed": 7100101
+  },
+  {
+    "id": 124,
+    "family": "categorical",
+    "depth": 3,
+    "leaf": "constant",
+    "task": "multiclass",
+    "seed": 7100100
+  },
+  {
+    "id": 125,
+    "family": "categorical",
+    "depth": 3,
+    "leaf": "constant",
+    "task": "multiclass",
+    "seed": 7100101
+  },
+  {
+    "id": 126,
+    "family": "categorical",
+    "depth": 3,
+    "leaf": "linear",
+    "task": "regression",
+    "seed": 7100100
+  },
+  {
+    "id": 127,
+    "family": "categorical",
+    "depth": 3,
+    "leaf": "linear",
+    "task": "regression",
+    "seed": 7100101
+  },
+  {
+    "id": 128,
+    "family": "categorical",
+    "depth": 3,
+    "leaf": "linear",
+    "task": "binary",
+    "seed": 7100100
+  },
+  {
+    "id": 129,
+    "family": "categorical",
+    "depth": 3,
+    "leaf": "linear",
+    "task": "binary",
+    "seed": 7100101
+  },
+  {
+    "id": 130,
+    "family": "categorical",
+    "depth": 3,
+    "leaf": "linear",
+    "task": "multiclass",
+    "seed": 7100100
+  },
+  {
+    "id": 131,
+    "family": "categorical",
+    "depth": 3,
+    "leaf": "linear",
+    "task": "multiclass",
+    "seed": 7100101
+  },
+  {
+    "id": 132,
+    "family": "categorical",
+    "depth": 3,
+    "leaf": "tanh",
+    "task": "regression",
+    "seed": 7100100
+  },
+  {
+    "id": 133,
+    "family": "categorical",
+    "depth": 3,
+    "leaf": "tanh",
+    "task": "regression",
+    "seed": 7100101
+  },
+  {
+    "id": 134,
+    "family": "categorical",
+    "depth": 3,
+    "leaf": "tanh",
+    "task": "binary",
+    "seed": 7100100
+  },
+  {
+    "id": 135,
+    "family": "categorical",
+    "depth": 3,
+    "leaf": "tanh",
+    "task": "binary",
+    "seed": 7100101
+  },
+  {
+    "id": 136,
+    "family": "categorical",
+    "depth": 3,
+    "leaf": "tanh",
+    "task": "multiclass",
+    "seed": 7100100
+  },
+  {
+    "id": 137,
+    "family": "categorical",
+    "depth": 3,
+    "leaf": "tanh",
+    "task": "multiclass",
+    "seed": 7100101
+  },
+  {
+    "id": 138,
+    "family": "categorical",
+    "depth": 3,
+    "leaf": "sin",
+    "task": "regression",
+    "seed": 7100100
+  },
+  {
+    "id": 139,
+    "family": "categorical",
+    "depth": 3,
+    "leaf": "sin",
+    "task": "regression",
+    "seed": 7100101
+  },
+  {
+    "id": 140,
+    "family": "categorical",
+    "depth": 3,
+    "leaf": "sin",
+    "task": "binary",
+    "seed": 7100100
+  },
+  {
+    "id": 141,
+    "family": "categorical",
+    "depth": 3,
+    "leaf": "sin",
+    "task": "binary",
+    "seed": 7100101
+  },
+  {
+    "id": 142,
+    "family": "categorical",
+    "depth": 3,
+    "leaf": "sin",
+    "task": "multiclass",
+    "seed": 7100100
+  },
+  {
+    "id": 143,
+    "family": "categorical",
+    "depth": 3,
+    "leaf": "sin",
+    "task": "multiclass",
+    "seed": 7100101
+  }
+]

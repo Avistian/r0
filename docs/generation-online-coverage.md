@@ -17,7 +17,7 @@ with OnlineCoverageStream(plan, workers=1) as stream:
         # item.position is the global mixed ordering position.
         # item.task_id is the original offline source identity.
         # item.stratum identifies the authored coverage stratum.
-        if item.accepted_by_source is False:
+        if not item.training_eligible:
             inspect_rejected_candidate(item.task)
             stream.acknowledge(item.task_id, used_for_training=False)
             continue
@@ -113,3 +113,8 @@ retains a yielded candidate for inspection. Context-manager cleanup cancels
 queued work and waits for active backend calls. No scientific filtering benefit,
 100M throughput/storage qualification, hosted Colab reset, or actual model-training
 acceptance is claimed by the iterator tests.
+
+Before a model update, check `item.training_eligible`. It refuses exhausted or
+legacy query-selected source candidates; explicit skips remain replayable. This
+is a selection boundary, not a usefulness score. Use the context-only policies
+in [the quality guide](context-only-source-quality.md).

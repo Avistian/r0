@@ -1,0 +1,39 @@
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+__ test_legacy_query_selected_candidate_can_be_skipped_but_not_trained[False] __
+
+coverage = False
+
+    @pytest.mark.parametrize("coverage", [False, True])
+    def test_legacy_query_selected_candidate_can_be_skipped_but_not_trained(coverage: bool) -> None:
+        request = quality_request()
+        plan = g.CoveragePlan((g.CoverageStratum("legacy", request),), total=1, require_fresh=False)
+        stream = g.OnlineCoverageStream(plan) if coverage else g.OnlineDatasetStream(request)
+        with stream:
+            item = next(stream)
+            assert item.accepted_by_source is True
+            before = stream.state_dict()
+>           with pytest.raises(ValueError, match="query.*selection"):
+E           Failed: DID NOT RAISE ValueError
+
+tests/generation/test_quality_training_boundary.py:29: Failed
+__ test_legacy_query_selected_candidate_can_be_skipped_but_not_trained[True] ___
+
+coverage = True
+
+    @pytest.mark.parametrize("coverage", [False, True])
+    def test_legacy_query_selected_candidate_can_be_skipped_but_not_trained(coverage: bool) -> None:
+        request = quality_request()
+        plan = g.CoveragePlan((g.CoverageStratum("legacy", request),), total=1, require_fresh=False)
+        stream = g.OnlineCoverageStream(plan) if coverage else g.OnlineDatasetStream(request)
+        with stream:
+            item = next(stream)
+            assert item.accepted_by_source is True
+            before = stream.state_dict()
+>           with pytest.raises(ValueError, match="query.*selection"):
+E           Failed: DID NOT RAISE ValueError
+
+tests/generation/test_quality_training_boundary.py:29: Failed
+=========================== short test summary info ============================
+FAILED tests/generation/test_quality_training_boundary.py::test_legacy_query_selected_candidate_can_be_skipped_but_not_trained[False]
+FAILED tests/generation/test_quality_training_boundary.py::test_legacy_query_selected_candidate_can_be_skipped_but_not_trained[True]

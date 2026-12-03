@@ -36,7 +36,7 @@ class SourceQualityPolicy:
 
     def __post_init__(self) -> None:
         if (
-            self.version != "source-quality-policy-r0-v1"
+            self.version not in ("source-quality-policy-r0-v1", "source-quality-policy-context-v2")
             or self.profile not in ("kumo", "op", "a1")
             or type(self.stage) is not int
             or self.stage not in (1, 2, 3)
@@ -57,14 +57,21 @@ class SourceQualityPolicy:
                 raise ValueError("quality thresholds must be finite nonnegative numbers")
         if self.minimum_context_class_fraction > 0.5:
             raise ValueError("minimum class fraction cannot exceed one half")
+        if self.context_only and self.require_class_match:
+            raise ValueError("context-only quality cannot require query class matching")
         if self.profile == "kumo" and (
             self.constant_tolerance != 0
             or self.minimum_active_features != 1
             or self.minimum_context_class_fraction != 0
-            or not self.require_class_match
+            or (not self.context_only and not self.require_class_match)
             or not self.signal_check
         ):
             raise ValueError("Kumo requires constant removal, class matching and signal checks")
+
+    @property
+    def context_only(self) -> bool:
+        """Whether selection is isolated from episode query labels and values."""
+        return self.version == "source-quality-policy-context-v2"
 
 
 def quality_decision(
@@ -167,7 +174,7 @@ def assess_source_quality(
     # For finite endpoints an overflowing range is genuinely larger than every
     # finite allowed tolerance; suppress only this harmless subtraction overflow.
     with np.errstate(over="ignore"):
-        ranges = np.ptp(inputs, axis=0)
+        ranges = np.ptp(inputs[context] if policy.context_only else inputs, axis=0)
     columns = tuple(int(i) for i in np.flatnonzero(ranges > policy.constant_tolerance))
     reason = "accepted"
     if len(columns) < policy.minimum_active_features:
@@ -184,7 +191,7 @@ def assess_source_quality(
         not regression_variation(
             targets[rows].astype(np.float64, copy=False), policy.minimum_regression_std
         )
-        for rows in (context, query)
+        for rows in ((context,) if policy.context_only else (context, query))
     ):
         reason = "regression-variation"
     eligible = (
@@ -194,17 +201,20 @@ def assess_source_quality(
         if frozen_filter is not None:
             raise ValueError("ineligible quality attempt contains a filter")
         return SourceQualityResult(columns, reason, None)
-    x = inputs[:, columns].copy()
+    x = inputs[context][:, columns].copy() if policy.context_only else inputs[:, columns].copy()
+    signal_targets = targets[context] if policy.context_only else targets
     options = TabICLFilterOptions(filter_unpredictable_datasets=True, limits=limits)
     if replay:
         if frozen_filter is None or frozen_filter.options != options:
             raise ValueError("quality replay requires its exact frozen filter")
-        frozen_filter.validate_replay(x, targets)
+        frozen_filter.validate_replay(x, signal_targets)
         record = frozen_filter
     else:
         if frozen_filter is not None:
             raise ValueError("fresh quality assessment cannot supply a frozen filter")
-        record = sample_tabicl_filter(x, targets, options, is_classif=targets.dtype == np.int64)
+        record = sample_tabicl_filter(
+            x, signal_targets, options, is_classif=targets.dtype == np.int64
+        )
     assert record.statistics is not None
     stats = record.statistics
     reason = quality_decision(

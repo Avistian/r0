@@ -1,0 +1,180 @@
+{
+  "source": "03c2c74a84506778842373dc7fbc873216fb5d4e",
+  "runtime": "/tmp/r0-gap-followup-review/src/r0/modules/priors/__init__.py",
+  "python": "3.12.3",
+  "driver_hashes": {
+    "oblivious.py": "1eba68dcf9872843171894722ecdf421f9dfbb5556c311509bb9694782452c36",
+    "controls.py": "5f673417da44b772856f1ca44098d8fa36ab00d45581d805a74d43347e34a7c9",
+    "run.py": "03c894a0fdc9bc997686b9ef13fd57920eaefca7394eea11b84fcf71becde1cb",
+    "oracle.py": "94e6fcf79d00c15770d087960e0a14fbf03f474cc5205db0edfb013bddacdda5"
+  },
+  "scope": "finite authored extension portfolio; not source priors",
+  "cases": [
+    {
+      "id": 400,
+      "family": "oblivious",
+      "depth": "sampled-source-law",
+      "leaf": "Gaussian-vector",
+      "task": "regression",
+      "seed": 7200000,
+      "schema": "Gaussian"
+    },
+    {
+      "id": 401,
+      "family": "oblivious",
+      "depth": "sampled-source-law",
+      "leaf": "Gaussian-vector",
+      "task": "regression",
+      "seed": 7200000,
+      "schema": "constant-nuisance"
+    },
+    {
+      "id": 402,
+      "family": "oblivious",
+      "depth": "sampled-source-law",
+      "leaf": "Gaussian-vector",
+      "task": "regression",
+      "seed": 7200001,
+      "schema": "Gaussian"
+    },
+    {
+      "id": 403,
+      "family": "oblivious",
+      "depth": "sampled-source-law",
+      "leaf": "Gaussian-vector",
+      "task": "regression",
+      "seed": 7200001,
+      "schema": "constant-nuisance"
+    },
+    {
+      "id": 404,
+      "family": "oblivious",
+      "depth": "sampled-source-law",
+      "leaf": "Gaussian-vector",
+      "task": "regression",
+      "seed": 7200002,
+      "schema": "Gaussian"
+    },
+    {
+      "id": 405,
+      "family": "oblivious",
+      "depth": "sampled-source-law",
+      "leaf": "Gaussian-vector",
+      "task": "regression",
+      "seed": 7200002,
+      "schema": "constant-nuisance"
+    },
+    {
+      "id": 406,
+      "family": "oblivious",
+      "depth": "sampled-source-law",
+      "leaf": "Gaussian-vector",
+      "task": "binary",
+      "seed": 7200000,
+      "schema": "Gaussian"
+    },
+    {
+      "id": 407,
+      "family": "oblivious",
+      "depth": "sampled-source-law",
+      "leaf": "Gaussian-vector",
+      "task": "binary",
+      "seed": 7200000,
+      "schema": "constant-nuisance"
+    },
+    {
+      "id": 408,
+      "family": "oblivious",
+      "depth": "sampled-source-law",
+      "leaf": "Gaussian-vector",
+      "task": "binary",
+      "seed": 7200001,
+      "schema": "Gaussian"
+    },
+    {
+      "id": 409,
+      "family": "oblivious",
+      "depth": "sampled-source-law",
+      "leaf": "Gaussian-vector",
+      "task": "binary",
+      "seed": 7200001,
+      "schema": "constant-nuisance"
+    },
+    {
+      "id": 410,
+      "family": "oblivious",
+      "depth": "sampled-source-law",
+      "leaf": "Gaussian-vector",
+      "task": "binary",
+      "seed": 7200002,
+      "schema": "Gaussian"
+    },
+    {
+      "id": 411,
+      "family": "oblivious",
+      "depth": "sampled-source-law",
+      "leaf": "Gaussian-vector",
+      "task": "binary",
+      "seed": 7200002,
+      "schema": "constant-nuisance"
+    },
+    {
+      "id": 412,
+      "family": "oblivious",
+      "depth": "sampled-source-law",
+      "leaf": "Gaussian-vector",
+      "task": "multiclass",
+      "seed": 7200000,
+      "schema": "Gaussian"
+    },
+    {
+      "id": 413,
+      "family": "oblivious",
+      "depth": "sampled-source-law",
+      "leaf": "Gaussian-vector",
+      "task": "multiclass",
+      "seed": 7200000,
+      "schema": "constant-nuisance"
+    },
+    {
+      "id": 414,
+      "family": "oblivious",
+      "depth": "sampled-source-law",
+      "leaf": "Gaussian-vector",
+      "task": "multiclass",
+      "seed": 7200001,
+      "schema": "Gaussian"
+    },
+    {
+      "id": 415,
+      "family": "oblivious",
+      "depth": "sampled-source-law",
+      "leaf": "Gaussian-vector",
+      "task": "multiclass",
+      "seed": 7200001,
+      "schema": "constant-nuisance"
+    },
+    {
+      "id": 416,
+      "family": "oblivious",
+      "depth": "sampled-source-law",
+      "leaf": "Gaussian-vector",
+      "task": "multiclass",
+      "seed": 7200002,
+      "schema": "Gaussian"
+    },
+    {
+      "id": 417,
+      "family": "oblivious",
+      "depth": "sampled-source-law",
+      "leaf": "Gaussian-vector",
+      "task": "multiclass",
+      "seed": 7200002,
+      "schema": "constant-nuisance"
+    }
+  ],
+  "rows": 64,
+  "context_rows": 48,
+  "retries": 0,
+  "pilot": false
+}

@@ -65,12 +65,15 @@ def sample_tabicl_retried_source(
                 classes.classes == 0,
                 limits=post_cap,
                 raw_limits=source.raw_limits,
+                version=request.postprocess_version,
             ),
             rng=retry_postprocess_rng(address, index),
         )
         filtered = None
         if post.valid and filter_eligible:
             x, y = post.apply(raw.inputs.numpy(), raw.targets.numpy())
+            if request.context_only:
+                x, y = x[: shape.context_rows], y[: shape.context_rows]
             filter_cap = retry_stage_limits((*retained, inner, post), source.limits)
             filtered = sample_tabicl_filter(
                 x,

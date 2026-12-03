@@ -1,0 +1,2 @@
+tests/priors/test_tabicl_context_retry.py
+tests/generation/test_tabicl_training_boundary.py

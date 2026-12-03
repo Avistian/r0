@@ -1,0 +1,45 @@
+FF..                                                                     [100%]
+=================================== FAILURES ===================================
+_ test_tabicl_selection_eligibility_precedes_training_and_cursor_update[False-False] _
+
+coverage = False, context_only = False
+
+    @pytest.mark.parametrize("coverage", [False, True])
+    @pytest.mark.parametrize("context_only", [False, True])
+    def test_tabicl_selection_eligibility_precedes_training_and_cursor_update(
+        coverage: bool, context_only: bool,
+    ) -> None:
+        source = request(context_only=context_only)
+        plan = g.CoveragePlan((g.CoverageStratum("tabicl", replace(source, start=0)),), total=1, start=4)
+        stream = g.OnlineCoverageStream(plan) if coverage else g.OnlineDatasetStream(source)
+        with stream:
+            item = next(stream)
+            assert item.accepted_by_source is True
+>           assert item.training_eligible is context_only
+E           AssertionError: assert True is False
+E            +  where True = OnlineDatasetItem(task_id=4, task=TrainingTask(source_task_id='ce6c04067f9621b417b84d6ab50f7341bc8f87b1f4b2e01bc6ecbee...cabulary=())), target_origin='native-variable-v1', missing_mask=None, observation_truth=None), accepted_by_source=True).training_eligible
+
+tests/generation/test_tabicl_training_boundary.py:35: AssertionError
+_ test_tabicl_selection_eligibility_precedes_training_and_cursor_update[False-True] _
+
+coverage = True, context_only = False
+
+    @pytest.mark.parametrize("coverage", [False, True])
+    @pytest.mark.parametrize("context_only", [False, True])
+    def test_tabicl_selection_eligibility_precedes_training_and_cursor_update(
+        coverage: bool, context_only: bool,
+    ) -> None:
+        source = request(context_only=context_only)
+        plan = g.CoveragePlan((g.CoverageStratum("tabicl", replace(source, start=0)),), total=1, start=4)
+        stream = g.OnlineCoverageStream(plan) if coverage else g.OnlineDatasetStream(source)
+        with stream:
+            item = next(stream)
+            assert item.accepted_by_source is True
+>           assert item.training_eligible is context_only
+E           AssertionError: assert True is False
+E            +  where True = OnlineCoverageItem(position=0, stratum='tabicl', task_id=4, task=TrainingTask(source_task_id='ce6c04067f9621b417b84d6a...cabulary=())), target_origin='native-variable-v1', missing_mask=None, observation_truth=None), accepted_by_source=True).training_eligible
+
+tests/generation/test_tabicl_training_boundary.py:35: AssertionError
+=========================== short test summary info ============================
+FAILED tests/generation/test_tabicl_training_boundary.py::test_tabicl_selection_eligibility_precedes_training_and_cursor_update[False-False]
+FAILED tests/generation/test_tabicl_training_boundary.py::test_tabicl_selection_eligibility_precedes_training_and_cursor_update[False-True]
