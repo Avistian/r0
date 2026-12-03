@@ -1,23 +1,27 @@
 [
   {
+    "case": "switch pinned to r0 then Next constructs selected source; following Next retains exact fit",
+    "episode_id": "0b3f007512292dbb60086e479a794ac99a9e7d599baecb59ed59e2b6df78e1c0"
+  },
+  {
     "case": "Next preserves frozen fit despite fixed-plan draft, increments task and changes rows",
-    "episode_id": "9b8209496f9d4c00c558eeec77ea8f978b271ddbbcc744cc9de917d78c566a7e"
+    "episode_id": "6c4d2fc9e4bfca45976c329f41a308646788241a8a744f14d5d1eeb0592e1d6f"
   },
   {
     "case": "actual sampled fits, load/apply unchanged active dataset, pinned/r0 laws, fixed draft, archive/replay exact receipts",
     "pinned": {
-      "id": "c17425a764f43a12a86920d6fe82edc5369f36b168b052373e5179cf1a9c0ad1",
-      "archive": "db04d4179c88b94c0805efb026faf57ffdc66077d4b6c3d0b21b7035f5426ece/groups/0/0/data-0.zip",
-      "task_id": 0,
-      "record_file": "pinned-record.json",
-      "details_file": "pinned-details.json"
+      "id": "2fe5f25009cc707257564ca68e92c0585c0d5460cfe1a93333c051327aeea598",
+      "archive": "9580dfcfa795afb83b6db96f855ace96744f1c85ea3fbcbb885e0ac241bb0759/groups/0/2/data-0.zip",
+      "record": "pinned-record.json",
+      "details": "pinned-details.json",
+      "task_id": 2
     },
     "sampled": {
-      "id": "c09852e328f8e776eb6eb2caa22a13146ebac6927841080835cd0133a8ceaa86",
-      "archive": "2d82c8361eb783562dd0bf3c29325171149210e4d71082d559c3dc2120594f9e/groups/0/0/data-0.zip",
-      "task_id": 0,
-      "record_file": "sampled-record.json",
-      "details_file": "sampled-details.json"
+      "id": "ad192e9b9478d65ec33c5f9c53c4adf9317b25f8b7545165b4a87c7530b64292",
+      "archive": "94e1862da53712c122dbc770e7dec388ddb97abbc8a54243efa7248d7aea87cf/groups/0/2/data-0.zip",
+      "record": "sampled-record.json",
+      "details": "sampled-details.json",
+      "task_id": 2
     }
   }
 ]

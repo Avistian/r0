@@ -2,6 +2,7 @@
 let requestPresets = {};
 const constructionPrefix = "construction:";
 const constructionDrafts = new Map();
+const catalogConstructionOrigins = new Map();
 const shapeEditableTopologies = new Set(["explicit", "cauchy", "geometry", "attachment-geometry", "motif-geometry", "network", "network-authored", "native"]);
 function isCatalogConstruction() { return $("family").value.startsWith(constructionPrefix); }
 function selectedConstruction() { return $("family").value.slice(constructionPrefix.length); }
@@ -64,6 +65,7 @@ function rememberConstruction() {
 async function generateCatalogConstruction() {
   rememberConstruction();
   const result = await request("construct", {controls:JSON.parse($("construction-controls").value), construction_seed:$("construction-seed").value, seed:$("seed").value, task_id:$("task-id").value, ...limits()});
+  catalogConstructionOrigins.set(JSON.stringify(result.view.recipe.recipe), $("family").value);
   show(result);
 }
 const originalFamilyChange = $("family").onchange;

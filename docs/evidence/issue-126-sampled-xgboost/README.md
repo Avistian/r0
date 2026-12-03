@@ -12,3 +12,5 @@ The refreshed browser also clicks Next with a modified fixed-plan draft still pr
 
 The full browser result is split into linked record/detail files to retain every
 field while respecting repository per-file limits. `results.json` names them.
+
+The origin-switch regression is also covered: generate pinned, select the r0 preset, then click Next. This constructs the newly selected source instead of retaining the old pinned fit. A subsequent Next within that family preserves the complete frozen recipe while changing row identity and values. All JSON evidence files are under 20 kB.
