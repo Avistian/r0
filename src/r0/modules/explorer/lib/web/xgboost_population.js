@@ -10,6 +10,12 @@ function selectXGBPopulationPreset(draft){
   if(draft.topology!=="xgboost-population")return;
   fillXGBPopulationDraft(draft);
   if(draft.population!=="independent-ancestors"){$("seed").value=String(draft.fit_seed);$("task-id").value=String(draft.fit_task_id);}
+  else {
+    const query=[$("seed").value,$("task-id").value],fit=[String(draft.fit_seed),String(draft.fit_task_id)];
+    if([...query,...fit].every(value=>/^\d+$/.test(value)) && query.every((value,index)=>BigInt(value)===BigInt(fit[index]))) {
+      $("task-id").value=String(BigInt(fit[1])===9223372036854775807n?0n:BigInt(fit[1])+1n);
+    }
+  }
 }
 $("construction-family").addEventListener("change",()=>selectXGBPopulationPreset(JSON.parse($("construction-controls").value)));
 $("xgb-population-load").onclick=()=>act("Loading retained fitting controls…",async()=>{
@@ -35,6 +41,8 @@ function xgbPopulationView(view){
 }
 for(const id of ["generate","next"])$(id).addEventListener("click",event=>{
   const source=current?.view?.recipe?.recipe;if(!isPopulationXGBoost(source))return;
+  const ownsSource=$("family").value==="retained:current" || (isCatalogConstruction() && catalogConstructionOrigins.get(JSON.stringify(source))===$("family").value);
+  if(!ownsSource || (id==="generate" && isCatalogConstruction()))return;
   event.stopImmediatePropagation();event.preventDefault();
   act(id==="next"?"Constructing a query with frozen models…":"Replaying retained models…",async()=>{
     if($("recipe").value!==pretty(source))throw new Error("Unapplied edits retained. Use the fitting draft to construct another model.");
