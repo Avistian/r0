@@ -22,6 +22,10 @@ function batchView(view){
   if(!batchRecipe(recipe) || !plainBatchEnvelope(view.recipe))return;
   if(![...$("family").options].some(o=>o.value==="retained-batch"))$("family").add(new Option("Retained fitted batch (fixed replay)","retained-batch"));
   $("family").value="retained-batch";batchControlFamily="retained-batch";
+  for(const id of ["rows","features","task-type"])$(id).closest("label").hidden=false;
+  $("training-settings").hidden=true;$("construction-panel").hidden=true;
+  $("recipe").closest("label").hidden=false;$("recipe").closest("details").querySelector("p").hidden=false;
+  $("generator-note").textContent="Retained fitted batch: unchanged recipe and identity replay only.";
   $("batch-policy-panel").hidden=false;
   for(const id of ["next","rows","context","features","active","task-type","classes","difficulty","pair-create","mechanism-load","intervention-load","intervention-add","intervention-create","policy-draft","policy-add-location","policy-create"])disableBatchControl(id);
   const original=batchOriginalVersions.includes(recipe.version);
