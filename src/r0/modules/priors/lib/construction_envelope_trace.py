@@ -19,6 +19,14 @@ def construction_envelope_trace(
     component: int | None,
     column_start: int,
 ) -> dict[str, Any] | None:
+    if version == "sampled-population-xgboost-policy-r0-v1":
+        from r0.modules.priors.lib.population_xgboost_policy_inspection import (
+            explain_population_xgboost_policy,
+        )
+
+        return explain_population_xgboost_policy(
+            task, indices, component=component, column_start=column_start, limits=limits
+        )
     if version == "direct-forest-task-realized-r0-v1":
         from r0.modules.priors.lib.direct_forest_inspection import explain_direct_forest
 

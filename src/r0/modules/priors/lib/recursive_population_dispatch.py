@@ -36,6 +36,10 @@ from r0.modules.priors.lib.population_recipe_decoding import (
     population_recipe_from_dict as population_recipe_from_dict,
 )
 from r0.modules.priors.lib.population_target_calibration import CalibratedPopulationGraph
+from r0.modules.priors.lib.population_xgboost_policy_output import (
+    generate_population_xgboost_policy,
+)
+from r0.modules.priors.lib.population_xgboost_policy_records import SampledPopulationXGBoostPolicy
 from r0.modules.priors.lib.recursive_population_graph_intervention import (
     RecursivePopulationGraphIntervention,
 )
@@ -90,6 +94,7 @@ type PopulationRecipe = (
     | SampledGPRootPolicy
     | GPRootIntervention
     | GPRootCalibrationQuery
+    | SampledPopulationXGBoostPolicy
     | XGBoostPopulationGraph
     | GPRootCalibration
     | GPRootDAGRecipe
@@ -126,6 +131,7 @@ POPULATION_RECIPE_TYPES = (
     SampledGPRootPolicy,
     GPRootIntervention,
     GPRootCalibrationQuery,
+    SampledPopulationXGBoostPolicy,
     XGBoostPopulationGraph,
     GPRootCalibration,
     GPRootDAGRecipe,
@@ -182,6 +188,8 @@ def generate_population_recipe(
         return generate_typed_batch_task(recipe, seed=seed, task_id=task_id, device=device)
     if isinstance(recipe, BatchGraphRecipe):
         return generate_batch_graph_task(recipe, seed=seed, task_id=task_id, device=device)
+    if isinstance(recipe, SampledPopulationXGBoostPolicy):
+        return generate_population_xgboost_policy(recipe, seed=seed, task_id=task_id, device=device)
     if isinstance(recipe, XGBoostPopulationGraph):
         return generate_xgboost_population_graph(recipe, seed=seed, task_id=task_id, device=device)
     if isinstance(recipe, SampledPopulationPolicy):

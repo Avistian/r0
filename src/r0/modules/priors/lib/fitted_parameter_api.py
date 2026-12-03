@@ -11,6 +11,13 @@ from r0.modules.priors.lib.fitted_parameter_sampling import (
     sample_fitted_tree_plan,
 )
 from r0.modules.priors.lib.forest_sampling_prior import ForestSamplingParameterPrior
+from r0.modules.priors.lib.population_xgboost_policy_pairs import (
+    generate_population_xgboost_policy_pair,
+)
+from r0.modules.priors.lib.population_xgboost_policy_records import SampledPopulationXGBoostPolicy
+from r0.modules.priors.lib.population_xgboost_policy_sampling import (
+    sample_population_xgboost_policy,
+)
 from r0.modules.priors.lib.sampled_fitted_graph import (
     SampledFittedFunctionalCausalRecipe,
     sample_parameterized_fitted_graph,
@@ -33,6 +40,9 @@ from r0.modules.priors.lib.xgboost_parameter_sampling import (
 )
 
 __all__ = [
+    "SampledPopulationXGBoostPolicy",
+    "sample_population_xgboost_policy",
+    "generate_population_xgboost_policy_pair",
     "sample_tabicl_population_tree_graph",
     "SampledXGBoostPopulationGraph",
     "sample_parameterized_xgboost_population_graph",
