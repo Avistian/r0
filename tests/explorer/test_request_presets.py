@@ -11,15 +11,19 @@ from r0.modules import priors as p
 from r0.modules.explorer import ExplorerSession
 
 
-def test_tree_request_catalog_preserves_small_original_documents(tmp_path: Path) -> None:
+def test_request_catalog_preserves_small_original_documents_and_groups(tmp_path: Path) -> None:
     presets = ExplorerSession(tmp_path).request("request_presets", {})["presets"]
     root = Path("configs/generation")
     files = set(root.glob("*tree*.json")) | set(root.glob("*forest*.json"))
+    files |= set(root.glob("spatial-*.json"))
     # The 60,000-row/900-second qualification request is not a quick-start preset.
     files = {path for path in files if path.name != "tabicl-large-tree-cpu.json"}
     assert set(presets) == {path.stem for path in files}
     for path in files:
         preset = presets[path.stem]
+        assert preset["group"] == (
+            "Spatial tasks" if path.name.startswith("spatial-") else "Trees and forests"
+        )
         assert preset["source"] == str(path)
         assert preset["request_json"] == path.read_text()
         assert preset["request"] == json.loads(path.read_text())
