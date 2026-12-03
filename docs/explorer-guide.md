@@ -75,6 +75,20 @@ These diagnostics do not establish downstream foundation-model benefit or
 performance against Mitra. Query labels are excluded from probe fitting and
 scoring. Use broader held-out experiments before changing a training distribution.
 
+## Compare a small seed sample
+
+Expand **Compare datasets across seeds**, load your training request, and choose
+one to four seeds. Generate the comparison to see every outcome, including
+failures and constant or missing cases. Each successful task is saved separately;
+your active dataset stays unchanged. Structural adjacency, context-probe losses
+and realized shapes are shown separately. Use **Download exact seed comparison
+JSON** to keep the requests, outcomes and archive paths together.
+
+This is a small diagnostic sample, not proof of diversity or training usefulness.
+The [seed comparison guide](explorer-seed-diversity.md) explains the limits,
+metrics and replay workflow. For production online sampling, keep using the
+[training-loop guide](generation-online.md).
+
 ## Learn with worked examples
 
 In **How it works**, expand **Learn with small worked examples**. The first card
