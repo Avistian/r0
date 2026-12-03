@@ -1,0 +1,30 @@
+{
+  "source": "b0a861e9",
+  "reason": "Actual-parent XGBoost admission excludes root nodes; these planned combinations were invalid. Root-owned recursive forests are a different supported mechanism.",
+  "cases": [
+    {
+      "name": "Population XGBoost: support-only \u00b7 mixed vector root with numeric descendant",
+      "file": "unsupported-1.json"
+    },
+    {
+      "name": "Population XGBoost: batch-refit-reference \u00b7 mixed vector root with numeric descendant",
+      "file": "unsupported-2.json"
+    },
+    {
+      "name": "Population XGBoost: independent-ancestors \u00b7 mixed vector root with numeric descendant",
+      "file": "unsupported-3.json"
+    },
+    {
+      "name": "Population XGBoost: support-only \u00b7 mixed vector root and descendant populations",
+      "file": "unsupported-4.json"
+    },
+    {
+      "name": "Population XGBoost: batch-refit-reference \u00b7 mixed vector root and descendant populations",
+      "file": "unsupported-5.json"
+    },
+    {
+      "name": "Population XGBoost: independent-ancestors \u00b7 mixed vector root and descendant populations",
+      "file": "unsupported-6.json"
+    }
+  ]
+}

@@ -21,9 +21,17 @@ def xgboost_population_examples() -> dict[str, Any]:
                 p.ConvertedCausalRecipe,
             ),
         )
+        replacements = request["replacements"]
+        if any(binding["node"] == 0 for binding in replacements):
+            # Actual-parent fits do not own root populations. Retain the mixed root
+            # and offer its numeric descendant, once, as an explicit adaptation.
+            replacements = [binding for binding in replacements if binding["node"] != 0]
+            if not replacements:
+                continue
+            label = "Population DAG: mixed vector root → fitted numeric descendant"
         for population in ("support-only", "batch-refit-reference", "independent-ancestors"):
             plans: list[dict[str, Any]] = []
-            for binding in request["replacements"]:
+            for binding in replacements:
                 node = base.nodes[int(binding["node"])]
                 equation = node if isinstance(node, p.FunctionalCausalNode) else node.equation
                 rows = (
