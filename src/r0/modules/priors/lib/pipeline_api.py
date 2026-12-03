@@ -36,6 +36,12 @@ from r0.modules.priors.lib.batch_graph_task import (
 from r0.modules.priors.lib.batch_graph_task import (
     validate_batch_graph_task as validate_batch_graph_task,
 )
+from r0.modules.priors.lib.batch_intervention_pairs import (
+    generate_batch_intervention_pair as generate_batch_intervention_pair,
+)
+from r0.modules.priors.lib.batch_intervention_records import (
+    BatchGraphIntervention as BatchGraphIntervention,
+)
 from r0.modules.priors.lib.batch_pipeline_fit import (
     BatchPipelineFit as BatchPipelineFit,
 )
@@ -219,6 +225,8 @@ __all__ = [
     "SourceQualityResult",
     "assess_source_quality",
     "quality_decision",
+    "BatchGraphIntervention",
+    "generate_batch_intervention_pair",
     "EdgeInnovationPrior",
     "SampledEdgeInnovations",
     "sample_edge_innovations",

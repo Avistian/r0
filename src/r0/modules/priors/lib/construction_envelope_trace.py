@@ -27,6 +27,12 @@ def construction_envelope_trace(
         return explain_population_xgboost_policy(
             task, indices, component=component, column_start=column_start, limits=limits
         )
+    if version == "matched-batch-graph-intervention-v1":
+        from r0.modules.priors.lib.batch_intervention_inspection import explain_batch_intervention
+
+        return explain_batch_intervention(
+            task, indices, component=component, column_start=column_start, limits=limits
+        )
     if version == "direct-forest-task-realized-r0-v1":
         from r0.modules.priors.lib.direct_forest_inspection import explain_direct_forest
 

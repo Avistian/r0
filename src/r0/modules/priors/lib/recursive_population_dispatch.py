@@ -1,6 +1,8 @@
 """Dispatch retained per-row populations without reducing their lifecycle envelope."""
 
 from r0.modules.priors.lib.batch_graph_task import BatchGraphRecipe, generate_batch_graph_task
+from r0.modules.priors.lib.batch_intervention_output import generate_batch_intervention
+from r0.modules.priors.lib.batch_intervention_records import BatchGraphIntervention
 from r0.modules.priors.lib.calibrated_population_intervention import (
     CalibratedPopulationIntervention,
 )
@@ -88,6 +90,7 @@ type PopulationRecipe = (
     | PaperClassBoundaryRecipe
     | WarmupBatchRecipe
     | TypedBatchGraphRecipe
+    | BatchGraphIntervention
     | BatchGraphRecipe
     | SampledPopulationPolicy
     | GPInterventionChain
@@ -125,6 +128,7 @@ POPULATION_RECIPE_TYPES = (
     PaperClassBoundaryRecipe,
     WarmupBatchRecipe,
     TypedBatchGraphRecipe,
+    BatchGraphIntervention,
     BatchGraphRecipe,
     SampledPopulationPolicy,
     GPInterventionChain,
@@ -158,6 +162,8 @@ def generate_population_recipe(
         return generate_i2_converted(recipe, seed=seed, task_id=task_id, device=device)
     if isinstance(recipe, SampledI2BatchGeometry):
         return generate_i2_batch(recipe, seed=seed, task_id=task_id, device=device)
+    if isinstance(recipe, BatchGraphIntervention):
+        return generate_batch_intervention(recipe, seed=seed, task_id=task_id, device=device)
     if isinstance(recipe, SampledI2Geometry):
         return generate_i2_geometry(recipe, seed=seed, task_id=task_id, device=device)
     if isinstance(recipe, TabICLRetriedSource):

@@ -24,6 +24,7 @@ def network_graph(data: dict[str, Any]) -> dict[str, Any]:
             continue
         if task.episode_id != data["episode_id"] or record["recipe"].get("version") not in (
             "actual-batch-graph-recipe-v1",
+            "matched-batch-graph-intervention-v1",
             "actual-typed-batch-graph-recipe-v1",
             "warmup-batch-graph-recipe-v1",
             "class-frequency-task-r0-v1",

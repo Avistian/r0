@@ -224,6 +224,11 @@ def compare_causal_pair(
         )
 
         return compare_population_xgboost_policy_pair(before, after, limits=limits)
+    if a.get("recipe", {}).get("version") == "matched-batch-graph-intervention-v1":
+        from r0.modules.priors.lib.batch_intervention_pairs import compare_batch_intervention_pair
+
+        return compare_batch_intervention_pair(before, after, limits=limits)
+
     if a.get("recipe", {}).get("version") == "calibrated-population-intervention-v1":
         from r0.modules.priors.lib.calibrated_population_pairs import (
             compare_calibrated_population_pair,
