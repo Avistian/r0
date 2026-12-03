@@ -32,6 +32,7 @@ def network_graph(data: dict[str, Any]) -> dict[str, Any]:
             "population-xgboost-graph-v1",
             "sampled-population-xgboost-graph-v1",
             "sampled-population-xgboost-policy-r0-v1",
+            "population-xgboost-intervention-chain-r0-v1",
             "calibrated-population-graph-v1",
             "calibrated-population-query-v1",
             "calibrated-population-intervention-v1",
