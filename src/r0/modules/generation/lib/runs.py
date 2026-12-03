@@ -33,6 +33,9 @@ from r0.modules.generation.lib.requests import (
     record_matches,
     selected_recipe,
 )
+from r0.modules.generation.lib.xgboost_population_transport import (
+    validate_xgboost_population_source,
+)
 from r0.modules.priors import (
     CalibratedPopulationGraph,
     CalibratedPopulationIntervention,
@@ -318,28 +321,9 @@ def _run(
                             validate_batch_graph_task(
                                 source_task, limits=request.causal_limits or CausalLimits()
                             )
-                        if (
-                            record["recipe"].get("version")
-                            == "sampled-population-xgboost-policy-r0-v1"
-                        ):
-                            from r0.modules.priors.lib.population_xgboost_policy_output import (
-                                validate_population_xgboost_policy_task,
-                            )
-
-                            validate_population_xgboost_policy_task(
-                                source_task, limits=request.causal_limits or CausalLimits()
-                            )
-                        if record["recipe"].get("version") in (
-                            "population-xgboost-graph-v1",
-                            "sampled-population-xgboost-graph-v1",
-                        ):
-                            from r0.modules.priors.lib.xgboost_population_task import (
-                                validate_xgboost_population_task,
-                            )
-
-                            validate_xgboost_population_task(
-                                source_task, limits=request.causal_limits or CausalLimits()
-                            )
+                        validate_xgboost_population_source(
+                            record, source_task, limits=request.causal_limits or CausalLimits()
+                        )
                         if record["recipe"].get("version") in (
                             "gp-root-dag-v1",
                             "gp-root-calibration-v1",
