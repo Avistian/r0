@@ -3,8 +3,12 @@
 import json
 from dataclasses import asdict, replace
 
-from r0.modules.priors.lib.causal_intervention_execution import intervention_execution
+from r0.modules.priors.lib.causal_intervention_execution import (
+    InterventionExecution,
+    intervention_execution,
+)
 from r0.modules.priors.lib.causal_intervention_generation import generate_intervened
+from r0.modules.priors.lib.causal_intervention_records import CausalInterventionRecipe
 from r0.modules.priors.lib.gp_chain_decoding import gp_chain_from_dict
 from r0.modules.priors.lib.gp_chain_records import GPInterventionChain
 from r0.modules.priors.lib.gp_root_dags import GPRootDAGRecipe
@@ -17,6 +21,13 @@ from r0.modules.priors.lib.training_task import TrainingTask
 def generate_gp_chain(
     recipe: GPInterventionChain, *, seed: int, task_id: int, device: str = "cpu"
 ) -> TrainingTask:
+    return generate_gp_chain_with_trace(recipe, seed=seed, task_id=task_id, device=device)[0]
+
+
+def generate_gp_chain_with_trace(
+    recipe: GPInterventionChain, *, seed: int, task_id: int, device: str = "cpu"
+) -> tuple[TrainingTask, InterventionExecution, CausalInterventionRecipe]:
+    """Return the exact generation execution for retained-row inspection."""
     if (
         device != "cpu"
         or any(type(v) is not int for v in (seed, task_id))
@@ -36,7 +47,7 @@ def generate_gp_chain(
     record["recipe"] = config
     record["execution"]["implementation"] = valid.version
     identity = record_fingerprint((config, seed, task_id))
-    return replace(
+    result = replace(
         task,
         recipe_json=encode(record),
         source_task_id=identity,
@@ -73,3 +84,4 @@ def generate_gp_chain(
             }
         ),
     )
+    return result, execution, runtime

@@ -126,7 +126,11 @@ class ExplorerSession:
         if population is not None:
             return _identity_numbers(population, for_browser=True)
         if action == "construction_examples":
-            return {"examples": construction_examples()}
+            examples = construction_examples()
+            return {
+                "examples": examples,
+                "examples_json": {k: json.dumps(v) for k, v in examples.items()},
+            }
         if action == "construct":
             normalized = _identity_numbers(data, for_browser=False)
             seed = normalized["construction_seed"]
@@ -136,7 +140,9 @@ class ExplorerSession:
                 raise ValueError("construction seed must be an integer")
             request = {
                 "construction": {
-                    "controls_json": json.dumps(normalized["controls"], allow_nan=False),
+                    "controls_json": normalized["controls_json"]
+                    if "controls_json" in normalized
+                    else json.dumps(normalized["controls"], allow_nan=False),
                     "seed": seed,
                 },
                 "seed": normalized["seed"],
