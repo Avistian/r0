@@ -70,6 +70,7 @@ def _plan(
     priors: tuple[JointFunctionPrior, ...],
     seed: int,
     calibration_rows: int,
+    version: str,
 ) -> tuple[tuple[int, ...], tuple[JointFunctionPlan, ...], tuple[JointOperationRegistry, ...]]:
     if (
         type(base) is not FunctionalCausalRecipe
@@ -79,11 +80,17 @@ def _plan(
         or not 2 <= calibration_rows <= 20000
         or type(priors) is not tuple
         or any(type(p) is not JointFunctionPrior for p in priors)
-        or len({i for i, _ in base.target}) != 1
-        or any(n.function.output_width != 1 or n.pipeline is not None for n in base.nodes)
+        or version
+        not in ("full-hyperprior-intervention-r0-v1", "full-hyperprior-intervention-r0-v2")
+        or version == "full-hyperprior-intervention-r0-v1"
+        and (
+            len({i for i, _ in base.target}) != 1
+            or any(n.function.output_width != 1 or n.pipeline is not None for n in base.nodes)
+        )
     ):
         raise ValueError(
-            "full hyperprior policy requires scalar graph, one label and explicit priors"
+            "full hyperprior policy requires explicit priors and supported version; "
+            "v1 requires scalar graph, one label and no pipelines"
         )
     labels = {i for i, _ in base.target}
     eligible = tuple(i for i in range(len(base.nodes)) if i not in labels)
@@ -111,7 +118,7 @@ def _plan(
                 context,
                 f"node-{node}",
                 input_width=base.nodes[node].function.input_width,
-                output_width=1,
+                output_width=base.nodes[node].function.output_width,
                 calibration_rows=calibration_rows,
                 prior=priors[eligible.index(node)],
             )
@@ -151,7 +158,8 @@ class FullHyperpriorInterventionRecipe:
 
     def __post_init__(self) -> None:
         if (
-            self.version != "full-hyperprior-intervention-r0-v1"
+            self.version
+            not in ("full-hyperprior-intervention-r0-v1", "full-hyperprior-intervention-r0-v2")
             or self.calibration_law != "independent-standard-normal-r0-v1"
             or type(self.realizations) is not tuple
             or type(self.raw) is not tuple
@@ -161,7 +169,7 @@ class FullHyperpriorInterventionRecipe:
                 "full hyperprior receipt requires its explicit version and calibration law"
             )
         selected, plans, registries = _plan(
-            self.base, self.priors, self.seed, self.calibration_rows
+            self.base, self.priors, self.seed, self.calibration_rows, self.version
         )
         if (
             self.selected != selected
@@ -232,15 +240,19 @@ def sample_full_hyperprior_intervention(
     *,
     seed: int,
     calibration_rows: int = 16,
+    version: str = "full-hyperprior-intervention-r0-v1",
 ) -> FullHyperpriorInterventionRecipe:
     """Resample complete family priors; never infer or preserve the old architecture.
 
     Priors are ordered by non-label node index. TAFFY specifies selection/family
     retention, but not these distributions: supplied JointFunctionPrior laws and
     independent Gaussian calibration are explicit r0 choices, not TAFFY replicas.
+    Version one retains scalar, single-label, pipeline-free admission. Version two
+    preserves each equation width and frozen pipeline and protects all target
+    nodes. It changes only the same-family function, not pipeline calibration.
     No caller RNG is mutated. Refusals are final, with no retry or repair.
     """
-    selected, plans, registries = _plan(base, priors, seed, calibration_rows)
+    selected, plans, registries = _plan(base, priors, seed, calibration_rows, version)
     realized: list[FullRealization] = []
     raw: list[tuple[RawDrawRecord, ...]] = []
     remaining_numbers = base.limits.parameters
@@ -275,5 +287,13 @@ def sample_full_hyperprior_intervention(
         if min(remaining_numbers, remaining_bytes) <= 0:
             raise ValueError("full hyperprior cumulative raw custody exceeds limits")
     return FullHyperpriorInterventionRecipe(
-        base, priors, seed, calibration_rows, selected, registries, tuple(realized), tuple(raw)
+        base,
+        priors,
+        seed,
+        calibration_rows,
+        selected,
+        registries,
+        tuple(realized),
+        tuple(raw),
+        version=version,
     )

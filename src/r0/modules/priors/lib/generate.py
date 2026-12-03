@@ -139,7 +139,7 @@ def recipe_from_dict(data: object, *, limits: CausalLimits | None = None) -> Rec
         from r0.modules.priors.lib.prototype_batch_decoding import prototype_batch_network_from_dict
 
         return prototype_batch_network_from_dict(data, limits=limits)
-    if version == "full-hyperprior-intervention-r0-v1":
+    if version in ("full-hyperprior-intervention-r0-v1", "full-hyperprior-intervention-r0-v2"):
         return full_hyperprior_from_dict(fields, limits=limits)
     if version == "reweighted-environment-r0-v1":
         return reweighted_environment_from_dict(fields, limits=limits)

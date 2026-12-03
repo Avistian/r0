@@ -12,19 +12,23 @@ from r0.modules.priors.lib.representatives import record_fingerprint
 
 def _controls(construction: GraphConstruction, limits: p.CausalLimits):
     fields = json.loads(construction.controls_json)
-    if set(fields) != {"topology", "base", "priors", "calibration_rows"}:
+    if set(fields) not in (
+        {"topology", "base", "priors", "calibration_rows"},
+        {"topology", "base", "priors", "calibration_rows", "version"},
+    ):
         raise ValueError("full hyperprior construction requires base, priors and calibration count")
     if fields["topology"] != "full-hyperprior-intervention" or type(fields["priors"]) is not list:
         raise ValueError("invalid full hyperprior constructor")
     base = p.recipe_from_dict(fields["base"], limits=limits)
     if type(base) is not p.FunctionalCausalRecipe:
-        raise ValueError("full hyperprior source must be an authored scalar functional graph")
+        raise ValueError("full hyperprior source must be an authored functional graph")
     if len(fields["priors"]) > limits.nodes:
         raise ValueError("full hyperprior prior count exceeds limits")
     return (
         base,
         tuple(decode_function_prior(raw) for raw in fields["priors"]),
         fields["calibration_rows"],
+        fields.get("version", "full-hyperprior-intervention-r0-v1"),
     )
 
 
@@ -53,9 +57,13 @@ def construct_full_hyperprior(
     seed: int,
     task_id: int,
 ) -> p.FullHyperpriorInterventionRecipe:
-    base, priors, rows = _controls(construction, limits)
+    base, priors, rows, version = _controls(construction, limits)
     return p.sample_full_hyperprior_intervention(
-        base, priors, seed=_seed(construction, seed, task_id), calibration_rows=rows
+        base,
+        priors,
+        seed=_seed(construction, seed, task_id),
+        calibration_rows=rows,
+        version=version,
     )
 
 
@@ -67,7 +75,7 @@ def full_hyperprior_matches(
     seed: int,
     task_id: int,
 ) -> bool:
-    base, priors, rows = _controls(construction, limits)
+    base, priors, rows, version = _controls(construction, limits)
     recipe = p.recipe_from_dict(record["recipe"], limits=limits)
     return (
         set(record) == {"recipe", "seed", "task_id", "execution"}
@@ -80,5 +88,6 @@ def full_hyperprior_matches(
         and recipe.base == base
         and recipe.priors == priors
         and recipe.calibration_rows == rows
+        and recipe.version == version
         and json.loads(json.dumps(asdict(recipe))) == record["recipe"]
     )
