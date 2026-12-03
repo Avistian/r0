@@ -82,13 +82,13 @@ def test_batch_guarded_comparison_sampling_and_stale_refusal(tmp_path: Path):
     )
     assert reopened["intervention"] == pair
     files = sorted(str(path) for path in tmp_path.rglob("*"))
-    with pytest.raises(ValueError, match="changed in another view"):
+    with pytest.raises(ValueError, match="active dataset changed"):
         session.request(
             "sample_intervention_policy",
             {"expected_episode_id": "stale", "policy_json": json.dumps(draft)},
         )
     assert sorted(str(path) for path in tmp_path.rglob("*")) == files
-    with pytest.raises(ValueError, match="changed in another view"):
+    with pytest.raises(ValueError, match="active dataset changed"):
         session.request("batch_replay", {"expected_episode_id": "stale"})
     assert sorted(str(path) for path in tmp_path.rglob("*")) == files
     opened = session.request("open", {"archive": pair["path"] + "/after.zip", "task_id": "41"})
