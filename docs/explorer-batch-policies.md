@@ -52,3 +52,8 @@ See the [matched backend lifecycle](matched-batch-interventions.md) and
 [sampled policy contract](sampled-batch-policies.md). Hosted/GPU qualification,
 fresh refitting, categorical clamps and arbitrary nested batch interventions
 are not established by this UI slice.
+
+Observed or otherwise wrapped outer task receipts are refused by this narrow
+batch workflow before writes. The dedicated panel is hidden and does not capture
+Generate for those records. Use the complete observation-aware workflow rather
+than dropping its outer recipe, retained truth or missingness mask.

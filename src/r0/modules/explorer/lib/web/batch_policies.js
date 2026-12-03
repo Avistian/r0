@@ -2,6 +2,7 @@
 const batchOriginalVersions=["actual-batch-graph-recipe-v1","actual-typed-batch-graph-recipe-v1"];
 const batchResultVersions=["matched-batch-graph-intervention-v1","sampled-batch-intervention-policy-v1"];
 let batchControlFamily=null, batchMetadata=null;
+function plainBatchEnvelope(record){return record && Object.keys(record).sort().join(",")==="execution,recipe,seed,task_id";}
 function batchRecipe(recipe){return [...batchOriginalVersions,...batchResultVersions].includes(recipe?.version);}
 function releaseBatchControls(){
   document.querySelectorAll('[data-batch-disabled="true"]').forEach(control=>{control.disabled=false;control.dataset.unavailable="false";delete control.dataset.batchDisabled;});
@@ -18,7 +19,7 @@ function batchNodeSelected(){
 }
 function batchView(view){
   const recipe=view.recipe.recipe;
-  if(!batchRecipe(recipe))return;
+  if(!batchRecipe(recipe) || !plainBatchEnvelope(view.recipe))return;
   if(![...$("family").options].some(o=>o.value==="retained-batch"))$("family").add(new Option("Retained fitted batch (fixed replay)","retained-batch"));
   $("family").value="retained-batch";batchControlFamily="retained-batch";
   $("batch-policy-panel").hidden=false;
@@ -56,7 +57,7 @@ $("batch-create").onclick=()=>act("Saving matched batch comparison…",()=>batch
 $("batch-sample").onclick=()=>act("Sampling and saving batch policy…",()=>batchCompare("sample_intervention_policy",{policy_json:pretty({streams:[$("batch-selection-seed").value,$("batch-value-seed").value],locations:JSON.parse($("batch-addresses").value),[$("batch-selection").value]:number("batch-amount")})}));
 $("batch-open-result").onclick=()=>act("Opening retained batch result…",async()=>{const pair=current.intervention;show(await request("open",{archive:`${pair.path}/after.zip`,task_id:pair.after.recipe.task_id}));});
 $("generate").addEventListener("click",event=>{
-  if(!batchRecipe(current?.view?.recipe?.recipe)||batchControlFamily!==$("family").value)return;
+  if(!plainBatchEnvelope(current?.view?.recipe)||!batchRecipe(current?.view?.recipe?.recipe)||batchControlFamily!==$("family").value)return;
   event.preventDefault();event.stopImmediatePropagation();
   act("Replaying retained batch…",async()=>{if($("recipe").value!==pretty(current.view.recipe.recipe)||$("seed").value!==String(current.view.recipe.seed)||$("task-id").value!==String(current.view.recipe.task_id))throw new Error("Batch replay requires unchanged recipe, seed and task ID.");show(await request("batch_replay",limits()));});
 },true);

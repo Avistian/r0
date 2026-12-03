@@ -11,9 +11,15 @@ from r0.modules.priors.lib.batch_policy_admission import admit_batch_policy_requ
 BATCH_SOURCES = ("actual-batch-graph-recipe-v1", "actual-typed-batch-graph-recipe-v1")
 
 
+def _plain_record(record: dict[str, Any]) -> None:
+    if set(record) != {"recipe", "seed", "task_id", "execution"}:
+        raise ValueError("observed or wrapped batch archives require their complete outer workflow")
+
+
 def construct_batch_change(
     record: dict[str, Any], changes: Any, *, mode: Any, population: Any, limits: p.CausalLimits
 ):
+    _plain_record(record)
     if mode != "matched" or type(population) is not int or population != 1:
         raise ValueError("retained batch changes support matched original rows only")
     return p.recipe_from_dict(
@@ -38,6 +44,7 @@ def _seed(value: Any) -> int:
 def construct_batch_policy(
     record: dict[str, Any], fields: dict[str, Any], *, limits: p.CausalLimits
 ):
+    _plain_record(record)
     allowed = {"streams", "locations", "eligibility", "count", "fraction", "raw_limits"}
     if set(fields) - allowed:
         raise ValueError("batch policy draft cannot replace its source or unsupported lifecycle")

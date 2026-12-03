@@ -33,3 +33,11 @@ initially expected the lowercase family name in the select and later inspected
 the wrong recipe field for Linear; both assertions were corrected against the
 actual UI/schema and the entire walkthrough rerun. No product failure was
 concealed by those harness corrections.
+
+Independent review found an outer-envelope custody defect: observed batch replay
+reconstructed only the inner recipe and lost observations. `observed-red.txt`
+records the real saved observed-batch regression (expected refusal did not occur).
+The fix rejects observed/wrapped receipts before replay or pair-attempt writes,
+and hides the dedicated panel/capture for such receipts. `observed-green.txt`
+records that regression and the original plain-batch lifecycle passing after
+this change. The earlier pointer workflow covers plain sources only.

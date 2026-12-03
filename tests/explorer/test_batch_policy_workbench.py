@@ -144,3 +144,47 @@ def test_typed_batch_guarded_policy_and_unsupported_lifecycle(tmp_path: Path):
             )
         assert session.intervention is not None
         assert session.intervention.after.episode_id == pair.after.episode_id
+
+
+def test_observed_batch_refuses_plain_replay_and_policy_before_writes(tmp_path: Path):
+    session = ExplorerSession(tmp_path)
+    source, _ = original(session)
+    observed = g.RunRequest(
+        source,
+        seed=37,
+        start=41,
+        count=1,
+        group_size=1,
+        max_seconds=30,
+        max_bytes=8_000_000,
+        observation=g.ObservationRequest(p.MissingnessPlan("mcar", (0,), probability=1.0)),
+    )
+    run = g.run_guarded(observed, tmp_path / "observed")
+    assert run.returncode == 0, run.stderr
+    archive = next((tmp_path / "observed").rglob("data-*.zip"))
+    session.request("open", {"archive": str(archive.relative_to(tmp_path)), "task_id": "41"})
+    active = session.task
+    assert active is not None
+    assert active.observation_truth is not None
+    before = {str(path): path.read_bytes() for path in tmp_path.rglob("*") if path.is_file()}
+    for action, data in (
+        ("batch_replay", {}),
+        (
+            "intervene",
+            {"interventions_json": json.dumps([asdict(p.HardIntervention(0, (0,), (2.0,)))])},
+        ),
+        (
+            "sample_intervention_policy",
+            {
+                "policy_json": json.dumps(
+                    {"streams": [11, 13], "locations": [{"node": 0, "channels": [0]}]}
+                )
+            },
+        ),
+    ):
+        with pytest.raises(ValueError, match="observed|wrapped"):
+            session.request(action, data)
+        assert session.task is active
+        assert {
+            str(path): path.read_bytes() for path in tmp_path.rglob("*") if path.is_file()
+        } == before

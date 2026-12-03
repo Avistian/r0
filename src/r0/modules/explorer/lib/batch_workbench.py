@@ -10,8 +10,19 @@ from r0.modules.explorer.lib.saved import run_saved_document
 from r0.modules.priors import TrainingTask
 
 
-def replay_batch(output_dir: Path, task: TrainingTask, data: dict[str, Any]):
+def admit_plain_batch(task: TrainingTask):
     record = json.loads(task.recipe_json)
+    if (
+        set(record) != {"recipe", "seed", "task_id", "execution"}
+        or task.observation_truth is not None
+        or task.missing_mask is not None
+    ):
+        raise ValueError("observed or wrapped batch archives require their complete outer workflow")
+    return record
+
+
+def replay_batch(output_dir: Path, task: TrainingTask, data: dict[str, Any]):
+    record = admit_plain_batch(task)
     if record["recipe"].get("version") not in (
         "actual-batch-graph-recipe-v1",
         "actual-typed-batch-graph-recipe-v1",
