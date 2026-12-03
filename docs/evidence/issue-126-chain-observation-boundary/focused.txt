@@ -1,0 +1,10 @@
+........                                                                 [100%]
+============================= slowest 8 durations ==============================
+0.35s call     tests/generation/test_source_chain_observation_boundary.py::test_source_chain_refuses_observation_envelope_before_construction[True-row-population-chain]
+0.35s call     tests/generation/test_source_chain_observation_boundary.py::test_source_chain_refuses_observation_envelope_before_construction[False-row-population-chain]
+0.35s call     tests/generation/test_source_chain_observation_boundary.py::test_source_chain_refuses_observation_envelope_before_construction[True-gp-intervention-chain]
+0.34s call     tests/generation/test_source_chain_observation_boundary.py::test_source_chain_refuses_observation_envelope_before_construction[False-gp-intervention-chain]
+0.06s call     tests/explorer/test_chain_observation_boundary.py::test_observed_chain_source_is_refused_before_any_saved_attempt[chain_controls-False]
+0.03s call     tests/explorer/test_chain_observation_boundary.py::test_observed_chain_source_is_refused_before_any_saved_attempt[chain_controls-True]
+0.03s call     tests/explorer/test_chain_observation_boundary.py::test_observed_chain_source_is_refused_before_any_saved_attempt[chain_append-True]
+0.03s call     tests/explorer/test_chain_observation_boundary.py::test_observed_chain_source_is_refused_before_any_saved_attempt[chain_append-False]
