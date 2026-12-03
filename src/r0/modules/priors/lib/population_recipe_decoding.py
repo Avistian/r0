@@ -12,6 +12,10 @@ def population_recipe_from_dict(fields: dict[str, Any], *, limits: CausalLimits)
 
         return batch_intervention_from_dict(fields, limits=limits)
 
+    if version == "row-population-chain-r0-v1":
+        from r0.modules.priors.lib.population_chain_decoding import population_chain_from_dict
+
+        return population_chain_from_dict(fields, limits=limits)
     if version == "sampled-population-xgboost-policy-r0-v1":
         from r0.modules.priors.lib.population_xgboost_policy_sampling import (
             population_xgboost_policy_from_dict,

@@ -32,6 +32,8 @@ from r0.modules.priors.lib.paper_class_boundaries import (
     PaperClassBoundaryRecipe,
     generate_paper_boundaries,
 )
+from r0.modules.priors.lib.population_chain_output import generate_population_chain
+from r0.modules.priors.lib.population_chain_records import PopulationInterventionChain
 from r0.modules.priors.lib.population_policy_output import generate_population_policy
 from r0.modules.priors.lib.population_policy_records import SampledPopulationPolicy
 from r0.modules.priors.lib.population_recipe_decoding import (
@@ -93,6 +95,7 @@ type PopulationRecipe = (
     | BatchGraphIntervention
     | BatchGraphRecipe
     | SampledPopulationPolicy
+    | PopulationInterventionChain
     | GPInterventionChain
     | SampledGPRootPolicy
     | GPRootIntervention
@@ -131,6 +134,7 @@ POPULATION_RECIPE_TYPES = (
     BatchGraphIntervention,
     BatchGraphRecipe,
     SampledPopulationPolicy,
+    PopulationInterventionChain,
     GPInterventionChain,
     SampledGPRootPolicy,
     GPRootIntervention,
@@ -200,6 +204,8 @@ def generate_population_recipe(
         return generate_xgboost_population_graph(recipe, seed=seed, task_id=task_id, device=device)
     if isinstance(recipe, SampledPopulationPolicy):
         return generate_population_policy(recipe, seed=seed, task_id=task_id, device=device)
+    if isinstance(recipe, PopulationInterventionChain):
+        return generate_population_chain(recipe, seed=seed, task_id=task_id, device=device)
     if isinstance(recipe, GPInterventionChain):
         return generate_gp_chain(recipe, seed=seed, task_id=task_id, device=device)
     if isinstance(recipe, SampledGPRootPolicy):
