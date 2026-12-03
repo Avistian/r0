@@ -156,7 +156,7 @@ def recipe_from_dict(data: object, *, limits: CausalLimits | None = None) -> Rec
         return prototype_batch_network_from_dict(data, limits=limits)
     if version == "environment-assembly-r0-v1":
         return environment_assembly_from_dict(fields, limits=limits)
-    if version == "full-hyperprior-intervention-r0-v1":
+    if version in ("full-hyperprior-intervention-r0-v1", "full-hyperprior-intervention-r0-v2"):
         return full_hyperprior_from_dict(fields, limits=limits)
     if version == "reweighted-environment-r0-v1":
         return reweighted_environment_from_dict(fields, limits=limits)

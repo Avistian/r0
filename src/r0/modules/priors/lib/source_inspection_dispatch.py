@@ -17,7 +17,10 @@ def source_inspection(
     component: int | None,
     limits: CausalLimits | None,
 ) -> dict[str, Any] | None:
-    if raw.get("version") == "full-hyperprior-intervention-r0-v1":
+    if raw.get("version") in (
+        "full-hyperprior-intervention-r0-v1",
+        "full-hyperprior-intervention-r0-v2",
+    ):
         from r0.modules.priors.lib.full_hyperprior_inspection import full_hyperprior_steps
 
         if component is not None:

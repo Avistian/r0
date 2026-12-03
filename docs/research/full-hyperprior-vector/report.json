@@ -1,0 +1,242 @@
+{
+  "version": "full-hyperprior-vector-witness-v1",
+  "cases": [
+    {
+      "family": "lin",
+      "run": {
+        "attempted": 2,
+        "completed": 2,
+        "failed": 0,
+        "pending": 0,
+        "status": "COMPLETE"
+      },
+      "tasks": [
+        {
+          "task_id": 0,
+          "source_task_id": "a5554621ee7a2174d083a1972b3ed98d4f343ced1c3052dcf56f038daca3c55e",
+          "literal_score_max_error": 0.0,
+          "selected": [
+            0
+          ]
+        },
+        {
+          "task_id": 1,
+          "source_task_id": "2626c10e014da14b360f6ff80bf91471a00ea93d91e04c6c570bd3a683fd1918",
+          "literal_score_max_error": 0.0,
+          "selected": [
+            0
+          ]
+        }
+      ],
+      "status": "PASS"
+    },
+    {
+      "family": "quad",
+      "run": {
+        "attempted": 2,
+        "completed": 2,
+        "failed": 0,
+        "pending": 0,
+        "status": "COMPLETE"
+      },
+      "tasks": [
+        {
+          "task_id": 0,
+          "source_task_id": "32b180b54c89d717fdb7a0246fd79a994f297a6c3e850e983420c3fdca02afb4",
+          "literal_score_max_error": 0.0,
+          "selected": [
+            0
+          ]
+        },
+        {
+          "task_id": 1,
+          "source_task_id": "b0f0299569451b075f7de38f9b105f8597164eebea1f97deeb3ea04315782707",
+          "literal_score_max_error": 0.0,
+          "selected": [
+            0
+          ]
+        }
+      ],
+      "status": "PASS"
+    },
+    {
+      "family": "gp",
+      "run": {
+        "attempted": 2,
+        "completed": 2,
+        "failed": 0,
+        "pending": 0,
+        "status": "COMPLETE"
+      },
+      "tasks": [
+        {
+          "task_id": 0,
+          "source_task_id": "7a63b7a656a916b27c878366582b34b59a863854d7b6ee689d15eb4427e8c167",
+          "literal_score_max_error": 0.0,
+          "selected": [
+            0
+          ]
+        },
+        {
+          "task_id": 1,
+          "source_task_id": "5a05fe461c04e0906cc80820ae99bdabec3b3281ecce069e384f4048eb99c133",
+          "literal_score_max_error": 0.0,
+          "selected": [
+            0
+          ]
+        }
+      ],
+      "status": "PASS"
+    },
+    {
+      "family": "tree",
+      "run": {
+        "attempted": 2,
+        "completed": 2,
+        "failed": 0,
+        "pending": 0,
+        "status": "COMPLETE"
+      },
+      "tasks": [
+        {
+          "task_id": 0,
+          "source_task_id": "888a4e92e59cedf22c98409e28dcd720eca19ec47f37c4e9d793e3460f245e7b",
+          "literal_score_max_error": 0.0,
+          "selected": [
+            0
+          ]
+        },
+        {
+          "task_id": 1,
+          "source_task_id": "60aceb675231e6f141ffd6e86f0f7e860ba444ae0a64701dc25de9c539f8462c",
+          "literal_score_max_error": 0.0,
+          "selected": [
+            0
+          ]
+        }
+      ],
+      "status": "PASS"
+    },
+    {
+      "family": "disc",
+      "run": {
+        "attempted": 2,
+        "completed": 2,
+        "failed": 0,
+        "pending": 0,
+        "status": "COMPLETE"
+      },
+      "tasks": [
+        {
+          "task_id": 0,
+          "source_task_id": "4745b1917cc3784d87ba4341a8acdd51e9a0ba5c289d1b54d2955a219055eeb2",
+          "literal_score_max_error": 0.0,
+          "selected": [
+            0
+          ]
+        },
+        {
+          "task_id": 1,
+          "source_task_id": "fd4ec48473787e38ed21388fc9da2efcf409fcd81cf7e63a378ba2a9fc63c761",
+          "literal_score_max_error": 0.0,
+          "selected": [
+            0
+          ]
+        }
+      ],
+      "status": "PASS"
+    },
+    {
+      "family": "em",
+      "run": {
+        "attempted": 2,
+        "completed": 2,
+        "failed": 0,
+        "pending": 0,
+        "status": "COMPLETE"
+      },
+      "tasks": [
+        {
+          "task_id": 0,
+          "source_task_id": "ed23206b4a8b32411e5c8f23432a0dcad415f004a0eb43ff26b3cee97c5e5f30",
+          "literal_score_max_error": 0.0,
+          "selected": [
+            0
+          ]
+        },
+        {
+          "task_id": 1,
+          "source_task_id": "4d6f700acd06de0482943f0e6dc008d8aa3ea382e6deb995bd9f13dbf0fe295c",
+          "literal_score_max_error": 0.0,
+          "selected": [
+            0
+          ]
+        }
+      ],
+      "status": "PASS"
+    },
+    {
+      "family": "mlp",
+      "run": {
+        "attempted": 2,
+        "completed": 2,
+        "failed": 0,
+        "pending": 0,
+        "status": "COMPLETE"
+      },
+      "tasks": [
+        {
+          "task_id": 0,
+          "source_task_id": "0445a5e3f2fc72ae56ac6fd0e36b7c2e6f477cb75da426e2a8dd0fc7d81a40ab",
+          "literal_score_max_error": 0.0,
+          "selected": [
+            0
+          ]
+        },
+        {
+          "task_id": 1,
+          "source_task_id": "e275456686a891277eb7faea085261fb824379e14b6187dfa54bbb0ddadd2cdd",
+          "literal_score_max_error": 0.0,
+          "selected": [
+            0
+          ]
+        }
+      ],
+      "status": "PASS"
+    },
+    {
+      "family": "prod",
+      "run": {
+        "attempted": 2,
+        "completed": 2,
+        "failed": 0,
+        "pending": 0,
+        "status": "COMPLETE"
+      },
+      "tasks": [
+        {
+          "task_id": 0,
+          "source_task_id": "1b2a44d68410802539a90d7612d1be22c69af079785fa3a9a80ce9a5cf5581a9",
+          "literal_score_max_error": 0.0,
+          "selected": [
+            0
+          ]
+        },
+        {
+          "task_id": 1,
+          "source_task_id": "3cada2c487259bc31d2b07e3475bf69a5758f5601be88de23d1de7521ed7fe7a",
+          "literal_score_max_error": 0.0,
+          "selected": [
+            0
+          ]
+        }
+      ],
+      "status": "PASS"
+    }
+  ],
+  "driver_sha256": "5f4eac77acfa3cd05634f696b454776bb6b1ce06711294eeda7544c1acb62942",
+  "training_updates": 0,
+  "rerolls": 0,
+  "scope": "Eight finite same-family vector redraw profiles with retained tanh pipelines and three protected label nodes; caller-declared r0 laws, not full source-prior equivalence.",
+  "status": "PASS"
+}
