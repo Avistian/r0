@@ -30,10 +30,10 @@ async function action(selector) {
 const results={status:"RUNNING",url,cases:[]};
 try {
   await waitFor("Object.keys(constructionExamples).length>0");
-  const names=await evaluate("Object.entries(constructionExamples).filter(([n,c])=>['recursive-population-dag','gp-root-dag'].includes(c.topology)).map(([n])=>n)");
+  const names=await evaluate("Array.from(new Map(Object.entries(constructionExamples).map(([n,c])=>[c.topology,n])).values())");
   for(const name of names) {
     await choose("#family","Linear");await choose("#family","construction:"+name);
-    const state=await evaluate(`(()=>{const c=parseRecipeJSON(document.getElementById('construction-controls').value),t=c.topology==='recursive-population-dag'?c.request.base.task:c.base.task;return {expected:[t.rows,t.features,t.task_type].map(String),actual:['rows','features','task-type'].map(id=>document.getElementById(id).value)};})()`);
+    const state=await evaluate(`(async()=>{const m=await request('construction_task',{controls_json:document.getElementById('construction-controls').value}),t=m.task;return {expected:[t.rows,t.features,m.target_pending?'pending':t.task_type].map(String),actual:['rows','features','task-type'].map(id=>document.getElementById(id).value)};})()`);
     assert.deepEqual(state.actual,state.expected,name);results.cases.push(name);
   }
   await screenshot("source-preset-geometry.png");assert.equal(browser.exceptions.length,0);results.status="PASS";
