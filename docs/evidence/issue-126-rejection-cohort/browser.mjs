@@ -36,6 +36,7 @@ await fill('rejection-cohort-addresses','[{"archive":"../escape.zip","task_id":"
 const refusal=await b.evaluate(`$('status').textContent`);
 if(!refusal.includes('inside'))throw new Error('Path escape accepted');
 if(await b.evaluate('rejectionCohortJSON')!==null)throw new Error('Stale cohort download retained');
+if(!await b.evaluate(`$('rejection-download').disabled`))throw new Error('Unavailable diagnostic download enabled');
 if(await b.evaluate('current.view.episode_id')!==active)throw new Error('Active dataset changed');
 await fs.writeFile(dir+'/browser.json',JSON.stringify({status:'PASS',active_episode:active,first_report:first,selected_report:selected,tasks:report.tasks,attempts:report.attempts,rows:report.rows,refusal,exceptions:b.exceptions,downloads:b.downloads},null,2));
 b.close();

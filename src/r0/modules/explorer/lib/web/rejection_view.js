@@ -24,6 +24,7 @@ function rejectionDistribution(id,summary,label){
  else histogram(id,summary,label);
 }
 function renderRejectionReport(report){
+ $("rejection-download").dataset.unavailable=String(report.status!=="available");
  rejectionView=report;$("rejection-content").hidden=report.status!=="available";
  if(report.status!=="available"){$("rejection-status").textContent=report.reason;return;}
  $("rejection-status").textContent=report.accepted?`Accepted candidate returned after ${report.attempts.length} attempt(s).`:`EXHAUSTED: final candidate returned after ${report.attempts.length} rejected attempt(s); not accepted.`;
@@ -57,7 +58,7 @@ function selectRejectionCohort(){
 }
 $("rejection-cohort-selected").onchange=selectRejectionCohort;
 $("rejection-cohort-load").onclick=()=>act("Validating explicit saved cohort…",async()=>{
- clearRejectionCohort();rejectionView=null;$("rejection-content").hidden=true;
+ clearRejectionCohort();rejectionView=null;$("rejection-content").hidden=true;$("rejection-download").disabled=true;$("rejection-download").dataset.unavailable="true";
  const result=await request("rejection_view",{request_json:$("rejection-request").value,column:number("rejection-column"),cohort:JSON.parse($("rejection-cohort-addresses").value)});
  rejectionCohort=result.rejection_cohort;rejectionCohortJSON=result.rejection_cohort_json;
  const v=rejectionCohort,t=v.tasks,a=v.attempts;
