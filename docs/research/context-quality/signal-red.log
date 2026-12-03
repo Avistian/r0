@@ -1,0 +1,30 @@
+..F                                                                      [100%]
+=================================== FAILURES ===================================
+____ test_frozen_context_signal_evidence_replays_after_query_label_mutation ____
+
+    def test_frozen_context_signal_evidence_replays_after_query_label_mutation() -> None:
+        policy = p.SourceQualityPolicy(
+            "a1", require_class_match=False, version="source-quality-policy-context-v2",
+        )
+        x = np.arange(128.0).reshape(-1, 1)
+        y = (x[:, 0] > 63).astype(np.int64)
+        context, query = np.arange(0, 128, 2), np.arange(1, 128, 2)
+        original = p.assess_source_quality(x, y, context, query, policy, attempt=0, retain_coin=0.1)
+        assert original.accepted
+        y[query] = 1 - y[query]
+        changed = p.assess_source_quality(x, y, context, query, policy, attempt=0, retain_coin=0.1)
+>       assert changed == original
+E       AssertionError: assert SourceQuality...l-filter-v1')) == SourceQuality...l-filter-v1'))
+E         
+E         Omitting 1 identical items, use -vv to show
+E         Differing attributes:
+E         ['reason', 'filter_record']
+E         
+E         Drill down into differing attribute reason:
+E           reason: 'unlearnable' != 'accepted'...
+E         
+E         ...Full output truncated, use '-vv' to show
+
+tests/priors/test_context_quality.py:39: AssertionError
+=========================== short test summary info ============================
+FAILED tests/priors/test_context_quality.py::test_frozen_context_signal_evidence_replays_after_query_label_mutation

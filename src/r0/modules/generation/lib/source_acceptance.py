@@ -55,3 +55,14 @@ def acceptance_summary(counts: dict[str, int], requested: int) -> dict[str, Any]
             "not scientific usefulness or downstream training acceptance"
         ),
     }
+
+
+def selection_allows_training(record: dict[str, Any]) -> bool:
+    """Identify context-isolated selection in a request-bound source record.
+
+    Call only on a request-bound record. Legacy records remain replayable and
+    skippable; source acceptance alone does not make their selection trainable.
+    """
+    return "quality_retry" not in record or record["quality_retry"]["policy"]["version"] == (
+        "source-quality-policy-context-v2"
+    )
