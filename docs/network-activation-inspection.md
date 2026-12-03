@@ -27,8 +27,8 @@ identity and existing fitted parameters are unchanged.
 This view currently annotates retained structural-network activation steps,
 including those inside network input views and mechanisms using the same trace.
 Other mechanism families and activations without a supported diagnostic remain
-explicitly unassessed. Hidden-variable and structural-disconnection overlays are
-separate remaining work; no downstream training benefit is inferred here.
+explicitly unassessed. Hidden-variable and structural-disconnection views are separate; this overlay
+does not infer either. No downstream training benefit is inferred here.
 
 Evidence is under `docs/evidence/issue-126-network-diagnostics/`. The public test
 first failed on the missing diagnostic metadata, then passed. The focused run
