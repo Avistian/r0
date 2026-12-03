@@ -1,0 +1,57 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_____ test_ordered_direct_forest_retains_original_rows_and_replays_archive _____
+
+tmp_path = PosixPath('/tmp/pytest-of-avist/pytest-347/test_ordered_direct_forest_ret0')
+
+    def test_ordered_direct_forest_retains_original_rows_and_replays_archive(tmp_path: Path) -> None:
+        request = g.load_request(Path("configs/generation/direct-forest-cpu.json"))
+        recipe = replace(request.recipe, features=replace(request.recipe.features, categorical_fraction=(0.0, 0.0)))
+        source = p.generate_task(recipe, seed=31, task_id=0)
+        observed = p.observe_sequence(source, p.ObservationSequence((
+            p.MeasurementObservationStage((p.MeasurementStage("affine", (0,), (("scale", -2.0), ("shift", 3.0))),)),
+            p.MaskObservationStage(p.MissingnessPlan("mcar", (1,), probability=0.25)),
+        )), seed=103)
+>       graph = p.explain_generation(observed, [7, 2])
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/priors/test_ordered_direct_forest_inspection.py:21: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/r0/modules/priors/lib/generation_graph.py:52: in explain_generation
+    return explain_observation_sequence(
+src/r0/modules/priors/lib/observation_sequence_inspection.py:61: in explain_observation_sequence
+    validate_tabicl_task(source, rebuilt, implementation)
+src/r0/modules/priors/lib/tabicl_task_validation.py:25: in validate_tabicl_task
+    validate_execution_header(record["execution"], version)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+execution = {'device': 'cpu', 'implementation': 'direct-forest-task-realized-r0-v1'}
+version = 'direct-forest-task-realized-r0-v1'
+
+    def validate_gp_execution(execution: object, version: str) -> None:
+        """Reject malformed execution headers before numerical replay."""
+        if type(execution) is not dict:
+            raise ValueError("GP execution metadata schema differs")
+        execution = cast(dict[str, Any], execution)
+        if (
+            set(execution)
+            != {"implementation", "device", "python", "numpy", "torch", "cpu_threads", "cuda", "gpu"}
+            or execution.get("implementation") != version
+            or execution.get("device") not in ("cpu", "cuda")
+            or any(
+                type(execution[k]) is not str or not execution[k] for k in ("python", "numpy", "torch")
+            )
+            or type(execution["cpu_threads"]) is not int
+            or not 1 <= execution["cpu_threads"] < 2**63
+            or any(
+                execution[k] is not None and (type(execution[k]) is not str or not execution[k])
+                for k in ("cuda", "gpu")
+            )
+        ):
+>           raise ValueError("GP execution metadata schema differs")
+E           ValueError: GP execution metadata schema differs
+
+src/r0/modules/priors/lib/gp_task_validation.py:32: ValueError
+=========================== short test summary info ============================
+FAILED tests/priors/test_ordered_direct_forest_inspection.py::test_ordered_direct_forest_retains_original_rows_and_replays_archive
+1 failed in 3.67s
