@@ -1,5 +1,7 @@
 """One shared preference scope for native domains and all structural mechanisms."""
 
+from typing import Any, cast
+
 import numpy as np
 import torch
 
@@ -55,6 +57,24 @@ def sample_native_vector_graph(
     raw_rng: np.random.Generator,
     calibration_rng: np.random.Generator,
     fit_rng: np.random.Generator,
+) -> SampledNativeVectorGraph:
+    return replayable_native_vector_graph(
+        request,
+        named_rng=named_rng,
+        raw_rng=raw_rng,
+        calibration_rng=calibration_rng,
+        fit_rng=fit_rng,
+    )
+
+
+def replayable_native_vector_graph(
+    request: NativeVectorGraphRequest,
+    *,
+    named_rng: np.random.Generator,
+    raw_rng: np.random.Generator,
+    calibration_rng: np.random.Generator,
+    fit_rng: np.random.Generator,
+    _retained: dict[str, Any] | None = None,
 ) -> SampledNativeVectorGraph:
     if type(request) is not NativeVectorGraphRequest:
         raise ValueError("native graph sampling requires its frozen request")
@@ -114,6 +134,13 @@ def sample_native_vector_graph(
             for variable in domain.variables:
                 validate_native_domain(variable, registry.decisions)
         raw_limits = admit_native_construction(request, tuple(domains), tuple(mechanisms), registry)
+        frozen = None
+        if _retained is not None:
+            from r0.modules.priors.lib.native_frozen_custody import FrozenNativeFunctions
+
+            frozen = FrozenNativeFunctions(
+                _retained, request, tuple(mechanisms), registry, raw_limits
+            )
         ledger = RawDrawLedger(limits=raw_limits)
         nodes: list[NativeVectorNode] = []
         realizations: list[
@@ -134,7 +161,7 @@ def sample_native_vector_graph(
                     JointRootRealization | RootFunctionRealization | ParentFunctionRealization
                 )
                 if isinstance(mechanism, JointRootPlan):
-                    realization = materialize_joint_root(
+                    realization = (materialize_joint_root if frozen is None else frozen.root)(
                         mechanism,
                         registry.decisions,
                         rng=streams["raw"],
@@ -144,6 +171,7 @@ def sample_native_vector_graph(
                         limits=request.limits,
                         capture=capture,
                     )
+                    realization = cast(JointRootRealization, realization)
                     function, root = realization.function.function, realization.calibration.base
                 elif isinstance(mechanism, ParentFunctionPlan):
 
@@ -178,6 +206,7 @@ def sample_native_vector_graph(
                         streams=streams,
                         capture=capture,
                         population=parent_population,
+                        frozen_function=frozen.function if frozen else None,
                         limits=request.limits,
                     )
                     function, root = realization.function, None
@@ -197,7 +226,9 @@ def sample_native_vector_graph(
                         calibration = torch.cat(
                             [population.states[p] for p in request.parents[i]], dim=1
                         ).numpy()
-                    realization = materialize_joint_function(
+                    realization = (
+                        materialize_joint_function if frozen is None else frozen.function
+                    )(
                         mechanism,
                         registry.decisions,
                         rng=streams["raw"],
@@ -207,6 +238,7 @@ def sample_native_vector_graph(
                         limits=request.limits,
                         capture=capture,
                     )
+                    realization = cast(RootFunctionRealization, realization)
                     function, root = realization.function, None
                 nodes.append(
                     NativeVectorNode(
@@ -227,7 +259,7 @@ def sample_native_vector_graph(
             snapshot_generator(rng, byte_limit=request.raw_limits.state_bytes)
             for rng in staged.values()
         )
-        return SampledNativeVectorGraph(
+        result = SampledNativeVectorGraph(
             request,
             tuple(domains),
             tuple(mechanisms),
@@ -240,3 +272,7 @@ def sample_native_vector_graph(
             raw_limits,
             calibrations=tuple(receipts),
         )
+        if frozen is not None:
+            assert _retained is not None
+            frozen.finish(result, _retained)
+        return result
