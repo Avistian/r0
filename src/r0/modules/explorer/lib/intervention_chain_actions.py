@@ -28,6 +28,20 @@ CHAIN_VERSIONS = {
     "intervention-chain-r0-v1",
     "gp-intervention-chain-r0-v1",
     "row-population-chain-r0-v1",
+    "population-xgboost-intervention-chain-r0-v1",
+}
+XGB_VERSIONS = {
+    "population-xgboost-graph-v1",
+    "sampled-population-xgboost-graph-v1",
+    "population-xgboost-intervention-chain-r0-v1",
+}
+FITTED_VERSIONS = {
+    "fitted-functional-causal-v1",
+    "sampled-fitted-functional-causal-v1",
+    "population-fitted-functional-causal-v1",
+    "sampled-population-fitted-functional-causal-v1",
+    "xgboost-fitted-functional-causal-v1",
+    "sampled-xgboost-functional-causal-v1",
 }
 VERSIONS = {
     "functional-causal-v1",
@@ -43,16 +57,19 @@ def chain_controls(record: dict[str, Any]) -> dict[str, Any]:
     if set(record) != {"recipe", "seed", "task_id", "execution"}:
         raise ValueError("Nested policies cannot discard observation or other source receipts.")
     recipe = record["recipe"]
-    if recipe.get("version") not in VERSIONS | GP_VERSIONS | ROW_VERSIONS:
+    if recipe.get("version") not in (
+        VERSIONS | GP_VERSIONS | ROW_VERSIONS | FITTED_VERSIONS | XGB_VERSIONS
+    ):
         raise ValueError(
             "Nested policies support ordinary causal graphs. "
             "Sampled graph and observation wrappers remain unsupported."
         )
     row = recipe["version"] in ROW_VERSIONS
     gp = recipe["version"] in GP_VERSIONS
+    xgb = recipe["version"] in XGB_VERSIONS
     source = (
         recipe["source"]
-        if recipe["version"] in ("gp-intervention-chain-r0-v1", "row-population-chain-r0-v1")
+        if recipe["version"] in CHAIN_VERSIONS - {"intervention-chain-r0-v1"}
         else recipe
     )
     gp_original = source if source["version"] == "gp-root-dag-v1" else source.get("original")
@@ -62,6 +79,8 @@ def chain_controls(record: dict[str, Any]) -> dict[str, Any]:
     )
     if row:
         origin = row_original["request"]["base"]
+    if xgb:
+        origin = source["base"]
     target = origin["target"]
     version = origin["version"]
     labels = (
@@ -118,8 +137,15 @@ def chain_controls(record: dict[str, Any]) -> dict[str, Any]:
             reference_seed=str(row_original["seed"]),
             reference_task_id=str(row_original["task_id"]),
         )
+    if origin["version"] in FITTED_VERSIONS or xgb:
+        draft.update(
+            bounds_lifecycle="source-reference-population",
+            reference_rows=origin["task"]["rows"],
+            reference_seed=str(record["seed"]),
+            reference_task_id=str(record["task_id"]),
+        )
     return {
-        "kind": "row" if row else "gp" if gp else "ordinary",
+        "kind": "row" if row else "gp" if gp else "xgboost" if xgb else "ordinary",
         "policy_json": json.dumps(draft, indent=2),
         "steps": [
             {
@@ -185,7 +211,7 @@ def chain_action(
         if record["recipe"]["version"] not in CHAIN_VERSIONS:
             raise ValueError("Append a policy step before replaying or resetting a chain.")
         request["recipe"] = (
-            record["recipe"]["source" if controls["kind"] in ("gp", "row") else "origin"]
+            record["recipe"]["source" if controls["kind"] in ("gp", "row", "xgboost") else "origin"]
             if action == "chain_reset"
             else record["recipe"]
         )

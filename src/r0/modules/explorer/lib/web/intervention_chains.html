@@ -1,16 +1,16 @@
 <article class="card">
 <details id="chain-panel"><summary>Optional: build a nested policy chain</summary>
-<p id="chain-notice" class="muted">Generate or open an ordinary causal graph to append ordered policy steps.</p>
+<p id="chain-notice" class="muted">Generate or open a supported causal source to append ordered policy steps.</p>
 <p>Each step acts on the current parent. Choose whether its parameter laws and hard-value bounds use the original graph or the current parent, including earlier clamps. Later matching writes win; soft edits keep earlier clamps. Original rows and calibration remain fixed.</p>
 <button id="chain-load">Prepare nested policy settings</button>
 <section id="chain-controls" hidden>
 <label>Sampling basis<select id="chain-basis"><option value="current">Current parent, including earlier changes</option><option value="origin">Original graph</option></select></label>
 <label>Typed policy settings (JSON)<textarea id="chain-policy" rows="12"></textarea></label>
-<p class="muted">Edit eligibility, locations or soft parameter laws explicitly. Change the three stream seeds to sample another policy. Scope: CPU functional, native, native-vector and converted graphs. GP and population/source wrappers require separate adapters.</p>
+<p class="muted">Edit eligibility, locations or soft parameter laws explicitly. Change the three stream seeds to sample another policy. CPU graphs, frozen fitted sources, GP-root sources and row-owned populations retain their original source records. Exported parameter edits do not refit a model.</p>
 <button id="chain-append" class="primary">Append and save policy step</button>
 </section>
 <div class="table-wrap"><table id="chain-steps"></table></div>
 <div class="fields"><button id="chain-replay">Replay saved chain</button><button id="chain-reset">Reset to original graph</button><button id="chain-download">Download exact chain record</button></div>
-<p class="muted">Reset opens and saves the original graph; existing chain archives remain available. Chain graph/tree traces, response curves and single-step mechanism editors remain unavailable; reset to inspect the origin. These controls do not certify downstream training usefulness.</p>
+<p class="muted">Reset opens and saves the original source; existing chain archives remain available. The generation graph shows original, parent and current values for the same selected rows. Separate tree inspectors, response curves and single-step mechanism editors require resetting to the origin. These controls do not certify downstream training usefulness.</p>
 </details>
 </article>

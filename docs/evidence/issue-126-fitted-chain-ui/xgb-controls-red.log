@@ -1,0 +1,41 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_________ test_population_xgboost_chain_controls_use_original_episode __________
+
+tmp_path = PosixPath('/tmp/pytest-of-avist/pytest-687/test_population_xgboost_chain_0')
+
+    def test_population_xgboost_chain_controls_use_original_episode(tmp_path: Path):
+        session = ExplorerSession(tmp_path)
+        controls = session.request("construction_examples", {})["examples"][
+            "Population XGBoost: support-only · functional linear → row forest → linear"
+        ]
+        original = session.request(
+            "construct", dict(controls=controls, construction_seed=17, seed=71, task_id=73)
+        )
+>       prepared = session.request("chain_controls", {})["chain_controls"]
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/explorer/test_population_xgb_chain_workbench.py:17: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/r0/modules/explorer/lib/session.py:120: in request
+    chain = chain_action(self, action, data)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/r0/modules/explorer/lib/intervention_chain_actions.py:161: in chain_action
+    controls = chain_controls(record)
+               ^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+record = {'execution': {'cpu_threads': 1, 'cuda': None, 'device': 'cpu', 'gpu': None, ...}, 'recipe': {'base': {'limits': {'nod......}, 'initial_rng': [{...}, {...}], ...}, 'row_ids': [10, 4, 0, 3, 8, 7, ...], ...}], ...}, 'seed': 71, 'task_id': 73}
+
+    def chain_controls(record: dict[str, Any]) -> dict[str, Any]:
+        recipe = record["recipe"]
+        if recipe.get("version") not in VERSIONS | GP_VERSIONS | ROW_VERSIONS | FITTED_VERSIONS:
+>           raise ValueError(
+                "Nested policies support ordinary causal graphs. "
+                "Sampled graph and observation wrappers remain unsupported."
+            )
+E           ValueError: Nested policies support ordinary causal graphs. Sampled graph and observation wrappers remain unsupported.
+
+src/r0/modules/explorer/lib/intervention_chain_actions.py:53: ValueError
+=========================== short test summary info ============================
+FAILED tests/explorer/test_population_xgb_chain_workbench.py::test_population_xgboost_chain_controls_use_original_episode
