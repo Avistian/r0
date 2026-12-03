@@ -16,11 +16,19 @@ def construct_intervention_policy(
     | p.SampledTypedInterventionPolicy
     | p.SampledGPRootPolicy
     | p.SampledPopulationPolicy
+    | p.SampledBatchPolicy
 ):
     fields = json.loads(draft)
     if type(fields) is not dict:
         raise ValueError("sampled policy settings require an object")
     fields = dict(cast(dict[str, Any], fields))
+    from r0.modules.generation.lib.batch_policy_construction import (
+        BATCH_SOURCES,
+        construct_batch_policy,
+    )
+
+    if record["recipe"].get("version") in BATCH_SOURCES:
+        return construct_batch_policy(record, fields, limits=limits)
     if record["recipe"].get("version") in (
         "gp-root-dag-v1",
         "gp-root-calibration-v1",

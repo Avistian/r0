@@ -1,0 +1,32 @@
+<section id="batch-policy-panel" hidden>
+<h3>Retained batch interventions</h3>
+<p>Matched original rows only. Original fits, converter calibration, structural noise and split are retained. Source integrity replay may reconstruct original fitting history; changing an exported function does not refit it on changed parents. Fresh populations, categorical clamps and nested edits are unavailable here.</p>
+<p id="batch-policy-notice"></p>
+<div id="batch-policy-editors">
+<label>Batch node <select id="batch-node"></select></label>
+<label>Numerical channel <select id="batch-channel"></select></label>
+<label>Capture location <select id="batch-location"><option value="state">Final state (affects descendants)</option><option value="readout">Readout only</option><option value="state_and_readout">State and readout</option></select></label>
+<label>Clamp value <input id="batch-value" type="number" value="2" step="any"></label>
+<button id="batch-add-change">Add batch hard change</button>
+<button id="batch-add-address">Add batch policy address</button>
+<details><summary>Explicit exported function replacement</summary>
+<p>Descendant functions only, with unchanged input/output geometry. Original fit metadata remains retained.</p>
+<button id="batch-load-function">Load retained function</button>
+<label>Replacement function JSON <textarea id="batch-function" rows="6"></textarea></label>
+<button id="batch-add-function">Add batch function change</button>
+</details>
+<label>Reviewed changes JSON <textarea id="batch-changes" rows="5">[]</textarea></label>
+<button id="batch-create">Create matched batch comparison</button>
+<details><summary>Sample hard changes from original batch bounds</summary>
+<p>Selection is over eligible addressed nodes. Values use original final-state bounds, or original readout bounds for readout-only addresses. Constant bounds remain valid. No difficulty filtering occurs.</p>
+<label>Policy addresses JSON <textarea id="batch-addresses" rows="5">[]</textarea></label>
+<label>Selection law <select id="batch-selection"><option value="count">Exact node count</option><option value="fraction">Fraction, rounded up</option></select></label>
+<label>Count or fraction <input id="batch-amount" type="number" value="1" step="any"></label>
+<label>Selection stream seed <input id="batch-selection-seed" type="text" value="11"></label>
+<label>Value stream seed <input id="batch-value-seed" type="text" value="13"></label>
+<button id="batch-sample">Sample batch hard policy</button>
+</details>
+</div>
+<button id="batch-open-result">Open batch comparison result</button>
+<details><summary>Retained sampling receipt</summary><pre id="batch-receipt"></pre></details>
+</section>

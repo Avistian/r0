@@ -2,6 +2,7 @@
 function show(result) {
   const coverageDraft = captureCoverageDraft();
   clearChainCapabilities();
+  clearBatchControls();
   clearGPRootCapabilities();
   clearXGBPopulationCapabilities();
   current = result; const view = result.view;
@@ -53,4 +54,5 @@ function show(result) {
   if (isTrainingSampler()) trainingCommonSettings();
   restoreCoverageDraft(result, coverageDraft);
   resetChainView();
+  batchView(view);
 }

@@ -1,0 +1,98 @@
+{
+  "status": "PASS",
+  "hard_path": "interventions/7729d1b4e6f74a94aa2a618e936e1f1f/pair",
+  "hard_card": {
+    "after_episode": "828007d73d5cb2392037f46cc7eaeda6f4ee3037d62c0a5eba1e98f76f6282c3",
+    "base_mechanism_identity": "2429f53c316583569c5c896a2775001a137d7d48272fd4f6135cbebb886690af",
+    "before_episode": "b5d75b1cd7c6ba2b987fffccaa912780c27bb076bf3556917a03a125236c8a47",
+    "equal_inputs": false,
+    "equal_targets": false,
+    "mode": "matched",
+    "original_calibration_retained": true,
+    "original_fits_retained": true,
+    "original_rows": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15
+    ],
+    "query_refit": false,
+    "shared_category_uniforms": true,
+    "shared_root_rows": true,
+    "shared_structural_noise": true,
+    "version": "matched-batch-intervention-pair-v1"
+  },
+  "sampled_path": "interventions/8666738cc933461db9e75250c1df0ec0/pair",
+  "sampled_after": "761b6a473b82a40d6861019da7a30a93b096321bd7424f2559ee08d5b8859910",
+  "selected": [
+    0
+  ],
+  "bounds": [
+    {
+      "location": 0,
+      "maximum": [
+        1.2092941735306126
+      ],
+      "minimum": [
+        -1.100590899215413
+      ],
+      "reference_stage": "state"
+    }
+  ],
+  "soft": {
+    "path": "interventions/7c1fe6a304ef4700aceab8d3a5079291/pair",
+    "card": {
+      "after_episode": "10c0fb9596e4dd2678c87c06f02851ff77d4ffa32e8cbf90450339552b63f441",
+      "base_mechanism_identity": "2429f53c316583569c5c896a2775001a137d7d48272fd4f6135cbebb886690af",
+      "before_episode": "b5d75b1cd7c6ba2b987fffccaa912780c27bb076bf3556917a03a125236c8a47",
+      "equal_inputs": false,
+      "equal_targets": false,
+      "mode": "matched",
+      "original_calibration_retained": true,
+      "original_fits_retained": true,
+      "original_rows": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ],
+      "query_refit": false,
+      "shared_category_uniforms": true,
+      "shared_root_rows": true,
+      "shared_structural_noise": true,
+      "version": "matched-batch-intervention-pair-v1"
+    }
+  },
+  "exceptions": [],
+  "download": {
+    "name": "causal-intervention-pair.zip",
+    "bytes": 30854,
+    "sha256": "ab6d9d66bd78099e9fd300f87b33b944557134cf190da9bff62bd7b13d27ff44",
+    "all_five_saved_pair_members_byte_equal": true
+  },
+  "family_switch_and_linear_generation": "PASS (browser reached final assertion and wrote this report)"
+}

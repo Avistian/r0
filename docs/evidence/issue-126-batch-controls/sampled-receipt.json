@@ -1,0 +1,84 @@
+{
+  "initial": [
+    {
+      "digest": "ec1a3c6e9b1d96f7787280cae5f7156a21283f0d3a7859f5e942104e4d34689b",
+      "engine": "PCG64",
+      "numpy_version": "2.5.5",
+      "payload": "{\"bit_generator\":\"PCG64\",\"state\":{\"state\":25910656578368112541808195073120352636,\"inc\":111729847024782441154311652240897899451},\"has_uint32\":0,\"uinteger\":0}",
+      "version": "numpy-generator-json-v1"
+    },
+    {
+      "digest": "3c12eee2311e5cd874deaf33aa6d20538b43aa3d68b7d8439167758b7aa2af5a",
+      "engine": "PCG64",
+      "numpy_version": "2.5.5",
+      "payload": "{\"bit_generator\":\"PCG64\",\"state\":{\"state\":39619018610391813176325066187416347438,\"inc\":65503003676445833768474356158105504257},\"has_uint32\":0,\"uinteger\":0}",
+      "version": "numpy-generator-json-v1"
+    }
+  ],
+  "final": [
+    {
+      "digest": "ec1a3c6e9b1d96f7787280cae5f7156a21283f0d3a7859f5e942104e4d34689b",
+      "engine": "PCG64",
+      "numpy_version": "2.5.5",
+      "payload": "{\"bit_generator\":\"PCG64\",\"state\":{\"state\":25910656578368112541808195073120352636,\"inc\":111729847024782441154311652240897899451},\"has_uint32\":0,\"uinteger\":0}",
+      "version": "numpy-generator-json-v1"
+    },
+    {
+      "digest": "b13351c851ed56f2d0ec1ae8e4f4dd30e39cc0a9e23f8c70cbb5c43e3358cc68",
+      "engine": "PCG64",
+      "numpy_version": "2.5.5",
+      "payload": "{\"bit_generator\":\"PCG64\",\"state\":{\"state\":220374153196453227039002323233286027623,\"inc\":65503003676445833768474356158105504257},\"has_uint32\":0,\"uinteger\":0}",
+      "version": "numpy-generator-json-v1"
+    }
+  ],
+  "raw": [
+    {
+      "distribution": "permutation",
+      "dtype": "<i8",
+      "generator": "PCG64",
+      "owner": [
+        "batch-policy"
+      ],
+      "parameters": [
+        [
+          "count",
+          1
+        ]
+      ],
+      "role": "eligible-permutation",
+      "sequence": 0,
+      "shape": [
+        1
+      ],
+      "state_after": "ec1a3c6e9b1d96f7787280cae5f7156a21283f0d3a7859f5e942104e4d34689b",
+      "state_before": "ec1a3c6e9b1d96f7787280cae5f7156a21283f0d3a7859f5e942104e4d34689b",
+      "stream": "selection",
+      "values": [
+        0
+      ],
+      "version": "raw-draw-v1"
+    },
+    {
+      "distribution": "random",
+      "dtype": "<f8",
+      "generator": "PCG64",
+      "owner": [
+        "batch-policy",
+        "location:0"
+      ],
+      "parameters": [],
+      "role": "bound-quantile",
+      "sequence": 1,
+      "shape": [
+        1
+      ],
+      "state_after": "b13351c851ed56f2d0ec1ae8e4f4dd30e39cc0a9e23f8c70cbb5c43e3358cc68",
+      "state_before": "3c12eee2311e5cd874deaf33aa6d20538b43aa3d68b7d8439167758b7aa2af5a",
+      "stream": "values",
+      "values": [
+        0.9242440024726739
+      ],
+      "version": "raw-draw-v1"
+    }
+  ]
+}

@@ -77,6 +77,7 @@ window.r0request = async (action, data) => {
         .replace(
             "<!-- INTERVENTIONS -->",
             (assets / "intervention_chains.html").read_text()
+            + (assets / "batch_policies.html").read_text()
             + (assets / "gp_target_edits.html").read_text()
             + (assets / "interventions.html")
             .read_text()
@@ -86,7 +87,8 @@ window.r0request = async (action, data) => {
             "/* INTERVENTIONS */",
             (assets / "interventions.js").read_text()
             + (assets / "typed-policies.js").read_text()
-            + (assets / "intervention_chains.js").read_text(),
+            + (assets / "intervention_chains.js").read_text()
+            + (assets / "batch_policies.js").read_text(),
         )
         .replace(
             "<!-- NETWORK CONTROLS -->",
