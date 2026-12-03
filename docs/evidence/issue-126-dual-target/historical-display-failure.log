@@ -1,0 +1,19 @@
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: row.display_inputs is not iterable
+
+'error' !== ''
+
+    at ready (file:///tmp/r0-explorer-dual-target-ui/scripts/dual_target_explorer_browser.mjs:32:57)
+    at async file:///tmp/r0-explorer-dual-target-ui/scripts/dual_target_explorer_browser.mjs:51:31 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: 'error',
+  expected: '',
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.21.0
