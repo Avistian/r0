@@ -11,6 +11,9 @@ from r0.modules.priors.lib.fitted_parameter_sampling import (
     sample_fitted_tree_plan,
 )
 from r0.modules.priors.lib.forest_sampling_prior import ForestSamplingParameterPrior
+from r0.modules.priors.lib.population_xgboost_chain_records import (
+    PopulationXGBoostInterventionChain,
+)
 from r0.modules.priors.lib.population_xgboost_policy_pairs import (
     generate_population_xgboost_policy_pair,
 )
@@ -40,6 +43,7 @@ from r0.modules.priors.lib.xgboost_parameter_sampling import (
 )
 
 __all__ = [
+    "PopulationXGBoostInterventionChain",
     "SampledPopulationXGBoostPolicy",
     "sample_population_xgboost_policy",
     "generate_population_xgboost_policy_pair",
