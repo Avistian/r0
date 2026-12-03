@@ -4,7 +4,7 @@ function show(result) {
   clearGPRootCapabilities();
   clearXGBPopulationCapabilities();
   current = result; const view = result.view;
-  resetTreeWorkbench(); resetObservationView(); resetDifficultyView(); resetDualTargetView();
+  resetTreeWorkbench(); resetObservationView(); resetDifficultyView(); resetTreeResponse(); resetDualTargetView();
   $("empty").hidden = true; $("results").hidden = false;
   $("next").textContent=view.recipe.recipe.version==="gp-column-recipe-v1" ? "Next GP population + target" : isPrototypeBatch(view.recipe.recipe) ? "Next population" : "Next task";
   $("family-title").textContent = isPrototypeBatch(view.recipe.recipe) ? "standalone network · batch prototype population" : view.recipe.recipe.version === "standalone-network-innovations-v1" ? "standalone network · internal innovations" : isObservation(view.recipe.recipe) ? "network observations · selected channels" : view.family;
