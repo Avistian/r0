@@ -20,13 +20,33 @@ class QualityRetryAborted(ValueError):
 
 
 def quality_request(request: "RunRequest") -> bool:
-    return (
-        request.construction is not None
-        and json.loads(request.construction.controls_json).get("topology") == "source-quality-retry"
+    from r0.modules.generation.lib.categorical_source import (
+        categorical_controls,
+        component_request,
+    )
+
+    if request.construction is None:
+        return False
+    topology = json.loads(request.construction.controls_json).get("topology")
+    if topology == "source-quality-retry":
+        return True
+    if topology != "categorical-source":
+        return False
+    controls, _ = categorical_controls(request.construction)
+    return any(
+        entry["weight"] > 0
+        and quality_request(component_request(request, entry["request"], task_id=request.start))
+        for entry in controls["components"]
     )
 
 
 def bound_abort(payload: dict[str, Any], request: "RunRequest", task_id: int) -> None:
+    from r0.modules.generation.lib.categorical_quality_failure import bind_categorical_abort
+    from r0.modules.generation.lib.categorical_source import is_categorical_request
+
+    if is_categorical_request(request):
+        bind_categorical_abort(payload, request, task_id)
+        return
     from r0.modules.generation.lib.quality_retry import (
         attempt_identity,
         canonical,
@@ -112,11 +132,13 @@ def write_quality_failure(
     task_id: int,
     max_bytes: int,
 ) -> dict[str, Any]:
+    from r0.modules.generation.lib.categorical_quality_failure import categorical_abort
     from r0.modules.generation.lib.groups import GroupLimitError
     from r0.modules.generation.lib.quality_retry import canonical
 
-    bound_abort(error.evidence, request, task_id)
-    data = canonical(error.evidence).encode()
+    payload = categorical_abort(error.evidence, request, task_id)
+    bound_abort(payload, request, task_id)
+    data = canonical(payload).encode()
     if len(data) > max_bytes:
         raise GroupLimitError("quality abort evidence exceeds reserved storage")
     path = failure_log.with_name(f"{failure_log.stem}-task-{task_id}-quality.json")

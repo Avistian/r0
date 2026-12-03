@@ -106,12 +106,25 @@ def unwrap_source_selection(task: TrainingTask) -> TrainingTask:
         or any(type(e) is not list or len(e) != 2 for e in cast(list[Any], weights))
     ):
         raise ValueError("categorical source weights must be bounded arrays")
+    identity = record
+    if "quality_retry" in record:
+        quality = record["quality_retry"]
+        if type(quality) is not dict or cast(dict[str, Any], quality).get("version") not in (
+            "source-quality-retry-r0-v1",
+            "source-quality-retry-r0-v2",
+            "source-quality-retry-r0-v3",
+        ):
+            raise ValueError("categorical quality source identity is invalid")
+        # Observed quality outputs retain the inner source seed for truth replay.
+        # The quality wrapper owns the selector's episode identity; generation
+        # separately validates its complete receipt against the effective request.
+        identity = cast(dict[str, Any], quality)
     expected = source_selection(
         tuple((e[0], e[1]) for e in cast(list[Any], weights)),
         policy_id=receipt["policy_id"],
         construction_seed=receipt["construction_seed"],
-        seed=record["seed"],
-        task_id=record["task_id"],
+        seed=identity["seed"],
+        task_id=identity["task_id"],
     )
     if json.dumps(receipt, sort_keys=True) != json.dumps(expected, sort_keys=True):
         raise ValueError("categorical source receipt differs from replay")

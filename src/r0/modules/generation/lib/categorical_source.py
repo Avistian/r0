@@ -57,10 +57,6 @@ def categorical_controls(construction: GraphConstruction):
             nested = json.loads(cast(dict[str, Any], controls)["controls_json"])
             if type(nested) is not dict:
                 raise ValueError("categorical component construction controls must be an object")
-            if cast(dict[str, Any], nested).get("topology") == "source-quality-retry":
-                raise ValueError(
-                    "categorical quality sources require outer failure-custody binding"
-                )
             if cast(dict[str, Any], nested).get("topology") == "categorical-source":
                 raise ValueError("nested categorical source mixtures are not supported")
         if (
@@ -138,7 +134,15 @@ def generate_categorical(request: Any, task_id: int):
     from r0.modules.generation.lib.requests import generate_requested
 
     effective, receipt = select_categorical_request(request, task_id)
-    task = generate_requested(effective, task_id)
+    from r0.modules.generation.lib.categorical_quality_failure import categorical_abort
+    from r0.modules.generation.lib.quality_failure import QualityRetryAborted
+
+    try:
+        task = generate_requested(effective, task_id)
+    except QualityRetryAborted as error:
+        raise QualityRetryAborted(
+            str(error), categorical_abort(error.evidence, request, task_id)
+        ) from error
     record = json.loads(task.recipe_json)
     record["outer_selection"] = receipt
     return replace(task, recipe_json=_canonical(record))

@@ -24,9 +24,6 @@ def record_matches(record: dict[str, Any], request: RunRequest, task_id: int) ->
         from r0.modules.generation.lib.quality_retry import quality_record_matches
 
         return quality_record_matches(record, request, task_id)
-    if "quality_retry" in record:
-        return False
-
     if is_categorical_request(request):
         from r0.modules.generation.lib.categorical_source import select_categorical_request
 
@@ -38,7 +35,7 @@ def record_matches(record: dict[str, Any], request: RunRequest, task_id: int) ->
         return record_matches(
             {k: v for k, v in record.items() if k != "outer_selection"}, effective, task_id
         )
-    if "outer_selection" in record:
+    if "outer_selection" in record or "quality_retry" in record:
         return False
     if request.observation is None:
         if "observation" in record:
