@@ -1,0 +1,5 @@
+{
+  "status": "FAIL",
+  "url": "http://127.0.0.1:8801/",
+  "error": "AssertionError [ERR_ASSERTION]: The input did not match the regular expression /^Correct/. Input:\n\n'Try again: use the original center and scale, not a query refit.'\n"
+}

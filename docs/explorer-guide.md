@@ -165,6 +165,43 @@ answer. Accepted shares use 70 as their denominator; per-source acceptance rates
 use 60 and 40. Neither proves which tasks training consumed. These examples
 explain semantics, rather than claiming that filtering improves training.
 
+### Observations and interventions: generated comparisons
+
+In the same learning panel, select **Generate worked comparisons**. This read-only
+action creates tiny authored teaching cases without changing your active dataset.
+The four cards distinguish a real zero from a masked/imputed zero, compare affine
+then clip against the reverse order, show original versus current policy bounds
+and retained hard clamps, and reuse a real independent GP target fit after surgery.
+
+The first three answers are literal arithmetic: `[0, 0]` does not identify which
+zero was imputed; the ordered maps give `3` and `5`; current/original reference
+bounds give `4` and `2`; a later soft edit yields `[10, 4]` because the earlier
+hard clamp remains active. The fixed-fit card displays its full original center
+and scale, so its answer is checkable as `(6 - center) / scale`. Enter answers,
+select **Check my answers**, and expand each card's explanation.
+
+Learner tables show context labels and withhold query labels. The separate
+**Diagnostic truth and reproducible records** view includes clean values,
+query labels and complete generator records. It is not a training batch. Its
+download contains complete `run_request_json` strings that retain ordered
+observation controls, not just the clean source recipe. For example:
+
+```python
+import json
+from pathlib import Path
+
+from r0.modules import generation as g
+
+packet = json.loads(Path("r0-learning-flows-diagnostic.json").read_text())
+request = g.request_from_dict(json.loads(packet["cases"]["affine_clip"]["run_request_json"]))
+outcome = g.run_generation(request, Path("lesson-affine-clip"))
+assert outcome.completed == 1
+```
+
+The masks and constant sources are chosen to make the reasoning inspectable.
+They are illustrative r0 examples, not paper sampling laws, a recommended
+training distribution, or evidence that these generators improve a model.
+
 ## Save, reopen and train
 
 Generation automatically writes an archive under the output directory.

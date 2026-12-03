@@ -22,6 +22,7 @@ window.r0request = async (action, data) => {
         .read_text()
         .replace("<!-- CREATE FORM -->", (assets / "create_form.html").read_text())
         .replace("<!-- LEARNING EXAMPLES -->", (assets / "learning_examples.html").read_text())
+        .replace("<!-- LEARNING FLOWS -->", (assets / "learning_flows.html").read_text())
         .replace("<!-- MIXTURE VIEW -->", (assets / "mixture_view.html").read_text())
         .replace("<!-- SEED DIVERSITY -->", (assets / "seed_diversity.html").read_text())
         .replace("<!-- DUAL TARGET VIEW -->", (assets / "dual_target_view.html").read_text())
@@ -150,6 +151,7 @@ window.r0request = async (action, data) => {
             + (assets / "rejection_view.js").read_text()
             + "\n"
             + (assets / "learning_examples.js").read_text()
+            + (assets / "learning_flows.js").read_text()
             + "\n"
             + (assets / "mixture_view.js").read_text()
             + "\n"
