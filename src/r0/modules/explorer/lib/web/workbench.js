@@ -115,5 +115,5 @@ $("edit-export").onclick=()=>act("Exporting mechanism edit…",async()=>{
 request("construction_examples").then(result=>{
   constructionExamples=result.examples;
   $("construction-family").replaceChildren(...Object.keys(constructionExamples).map(name=>new Option(name,name)));
-  $("construction-family").onchange();
+  originalConstructionChange(); refreshGeneratorCatalog();
 }).catch(error=>{$("status").className="error";$("status").textContent=error.message;});

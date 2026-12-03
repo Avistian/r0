@@ -117,7 +117,12 @@ window.r0request = async (action, data) => {
             + (assets / "xgboost_population.js").read_text(),
         )
         .replace("<!-- CONVERTERS -->", (assets / "converters.html").read_text())
-        .replace("/* SIMPLE FLOW */", (assets / "simple_flow.js").read_text())
+        .replace(
+            "/* SIMPLE FLOW */",
+            (assets / "simple_flow.js").read_text()
+            + "\n"
+            + (assets / "generator_catalog.js").read_text(),
+        )
         .replace("/* TRANSPORT */", transport)
         .replace("<!-- RUNTIME -->", "Colab generation" if callback_name else "local generation")
     )

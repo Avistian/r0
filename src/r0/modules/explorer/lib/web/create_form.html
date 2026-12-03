@@ -3,6 +3,7 @@
 <p class="muted">Choose a generator and a dataset size. Generate, explore, and download your data.</p>
 <form id="generator">
 <label>Generator<select id="family"></select></label>
+<p id="generator-note" class="muted"></p>
 <div class="fields"><label>Total rows<input id="rows" type="number" min="16" max="20000" value="64"></label></div>
 <div class="fields"><label>Features<input id="features" type="number" min="1" max="256" value="8"></label></div>
 <label>Prediction task<select id="task-type"><option value="regression">Regression</option><option value="binary">Binary classification</option><option value="multiclass">Multiclass classification</option></select></label>
@@ -20,7 +21,7 @@
 <p class="muted">Each generated dataset is saved automatically. Download it from the dataset view.</p>
 <div class="actions"><button id="generate" type="submit" class="primary">Generate dataset</button><button id="next" type="button">Next task</button></div>
 </form>
-<details id="construction-panel"><summary>Construct a graph or standalone network</summary>
+<details id="construction-panel"><summary>Advanced mechanism settings</summary>
 <p class="muted">Sample frozen mechanisms and retain their construction draws, or author a native mixed-domain graph. Authored native equations/domains are fixed controls. Sampled native priors use the construction seed; emitted rows use the dataset seed. Construction and generation replay run under the selected timeout. Pair creation also guards preparation and comparison.</p>
 <label>Mechanism recipe<select id="construction-family"></select></label>
 <label>Construction seed<input id="construction-seed" value="28" inputmode="numeric"></label>

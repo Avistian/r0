@@ -64,6 +64,6 @@ export async function openBrowser(port, url, directory) {
   await send("Emulation.setDeviceMetricsOverride", {width: 1440, height: 1100, deviceScaleFactor: 1, mobile: false});
   await send("Browser.setDownloadBehavior", {behavior: "allow", eventsEnabled: true, downloadPath: path.resolve(directory)});
   await send("Page.navigate", {url});
-  await waitFor("document.getElementById('family')?.options.length === 10");
+  await waitFor("document.getElementById('family')?.options.length >= 10");
   return {send, evaluate, waitFor, downloaded, screenshot, click, exceptions, downloads, close: () => socket.close()};
 }

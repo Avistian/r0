@@ -14,7 +14,7 @@ for (const button of document.querySelectorAll("#explore-navigation button")) {
 const familyDrafts = new Map();
 $("generator").addEventListener("change", event => {
   // Saved/archive views can replace the displayed recipe without editing a draft.
-  if (event.target !== $("family")) familyDrafts.set($("family").value, $("recipe").value);
+  if (event.target !== $("family") && !isCatalogConstruction()) familyDrafts.set($("family").value, $("recipe").value);
 });
 $("family").onchange = () => act("Loading generator settings…", async () => {
   const next = $("family").value;
