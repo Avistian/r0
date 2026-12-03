@@ -43,16 +43,23 @@ try {
   await pointer("#tree-response-component");await key("Home");for(let i=0;i<index;i++)await key("ArrowDown");await key("Enter");await key("Tab");
   await enter("#tree-response-points","3");
   const soft=await evaluate("treeResponse.components["+index+"].kind==='soft component output'");
-  await enter("#tree-response-axes",JSON.stringify(soft?[{index:0,low:-1,high:1},{index:1,low:-1,high:1}]:[{index:0,low:-1,high:1}]));
+  if(await evaluate("$('tree-response-two-axes').checked")!==soft)await pointer("#tree-response-two-axes");
+  await enter("#tree-response-x-index","0");await enter("#tree-response-x-low","-1");await enter("#tree-response-x-high","1");
+  if(soft){await enter("#tree-response-y-index","1");await enter("#tree-response-y-low","-1");await enter("#tree-response-y-high","1");}
   await pointer("#tree-response-run");await ready();
   assert.equal(await evaluate("current.view.episode_id"),id);
   assert.ok(await evaluate("treeResponse.grid.length>0 && treeResponse.grid.length<=289"));
   assert.equal(await evaluate("$('tree-response-chart').querySelectorAll('circle').length"),await evaluate("treeResponse.grid.length"));
+  assert.ok(await evaluate("$('tree-response-chart').querySelector('svg').getBoundingClientRect().height<=360"));
+  assert.ok(await evaluate("$('tree-response-chart').querySelectorAll('text').length>=8"));
+  if(soft)assert.equal(await evaluate("$('tree-response-chart').querySelectorAll('rect').length"),32);
   if(name==='probability-forest-cpu')assert.ok(await evaluate("treeResponse.kind==='probabilities' && treeResponse.semantics.emission==='not resampled'"));
   if(name==='forest-resampling-cpu')assert.ok(await evaluate("treeResponse.fitted_output_scores!==null"));
   await pointer("#tree-response-download");await browser.downloaded("tree-component-response.json",results.length+1);
   await evaluate("$('tree-response').scrollIntoView({block:'start'})");
   const shot=await send("Page.captureScreenshot",{captureBeyondViewport:false});await fs.writeFile(directory+"/"+name+".png",Buffer.from(shot.data,"base64"));
+  await evaluate("$('tree-response-chart').scrollIntoView({block:'center'})");
+  const chartShot=await send("Page.captureScreenshot",{captureBeyondViewport:false});await fs.writeFile(directory+"/"+name+"-chart.png",Buffer.from(chartShot.data,"base64"));
   results.push({name,episode_id:id,component:await evaluate("treeResponse.component"),points:await evaluate("treeResponse.grid.length"),boundaries:await evaluate("treeResponse.boundaries.length"),soft});
  }
  assert.equal(browser.exceptions.length,0);
