@@ -6,6 +6,7 @@ from typing import Any
 
 import torch
 
+from r0.modules.priors.lib.causal_activations import activation_diagnostic
 from r0.modules.priors.lib.causal_limits import CausalLimits
 from r0.modules.priors.lib.network_block_function import FrozenNetworkBlockFunction
 from r0.modules.priors.lib.network_evaluation import evaluate_network, evaluate_network_block
@@ -28,6 +29,7 @@ def network_steps(
     input_parents: list[str] | None = None,
 ) -> list[str]:
     sliced = isinstance(function, FrozenNetworkBlockFunction)
+    selected = {prefix + "-input": inputs[list(indices)]}
 
     def state_parent(source: int) -> str:
         if sliced:
@@ -92,7 +94,18 @@ def network_steps(
                 if stage == "activation"
                 else "(frozen weight * fixed mask * scale) @ input + bias"
             )
-        add(f"{prefix}-{name}", name, parents, formula, value[list(indices)], parameters)
+            if stage == "activation":
+                diagnostic = activation_diagnostic(selected[parents[0]], e.activation)
+                if diagnostic is not None:
+                    parameters = {
+                        **parameters,
+                        "inspection_diagnostics": {
+                            "scope": "selected original rows only",
+                            "activation": diagnostic,
+                        },
+                    }
+        selected[f"{prefix}-{name}"] = value[list(indices)]
+        add(f"{prefix}-{name}", name, parents, formula, selected[f"{prefix}-{name}"], parameters)
 
     add(
         prefix + "-input",
@@ -110,6 +123,7 @@ def network_steps(
             )
         ]
         for i, value in enumerate(incoming):
+            selected[f"{prefix}-incoming-{i}"] = value[list(indices)]
             add(
                 f"{prefix}-incoming-{i}",
                 f"Incoming state {i}",
