@@ -1,0 +1,157 @@
+{
+  "recipe": {
+    "rows": 16,
+    "features": 3,
+    "signal_features": 2,
+    "active_features": 2,
+    "context_rows": 8,
+    "split": 0,
+    "noise_ratio": 0.0,
+    "task_type": "regression",
+    "classes": 0,
+    "separation": 1.0,
+    "class_offsets": [],
+    "version": "linear-v1"
+  },
+  "seed": 30,
+  "count": 1,
+  "max_seconds": 30,
+  "max_bytes": 8000000,
+  "start": 7,
+  "group_size": 1,
+  "device": "cpu",
+  "sampling": null,
+  "causal_limits": null,
+  "construction": null,
+  "observation": {
+    "seed": 42,
+    "latent": [],
+    "latent_provenance": null,
+    "version": "ordered-observation-request-v1",
+    "sequence": {
+      "version": "r0-observation-sequence-plan-v1",
+      "limits": {
+        "nodes": 1024,
+        "node_channels": 1024,
+        "total_channels": 8192,
+        "parameters": 1000000,
+        "working_bytes": 268435456
+      },
+      "stages": [
+        {
+          "kind": "moments",
+          "controls": {
+            "specs": [
+              {
+                "column": 0,
+                "standardize": true,
+                "clip_sigma": null,
+                "scale_floor": 1e-08,
+                "version": "support-moment-spec-v1"
+              },
+              {
+                "column": 1,
+                "standardize": true,
+                "clip_sigma": null,
+                "scale_floor": 1e-08,
+                "version": "support-moment-spec-v1"
+              }
+            ]
+          }
+        },
+        {
+          "kind": "measurements",
+          "controls": {
+            "specs": [
+              {
+                "kind": "student-noise",
+                "columns": [
+                  0,
+                  1
+                ],
+                "parameters": [
+                  [
+                    "df",
+                    3.0
+                  ],
+                  [
+                    "scale",
+                    0.009681426883705092
+                  ]
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "kind": "confounding",
+          "controls": {
+            "plan": {
+              "columns": [
+                0,
+                1
+              ],
+              "feature_loadings": [
+                [
+                  3.476637528981419e-05,
+                  3.476637528981419e-05
+                ]
+              ],
+              "target_loadings": [
+                3.476637528981419e-05
+              ],
+              "latent_family": "gaussian",
+              "df": 3.0,
+              "relative_to_support": true,
+              "scale_floor": 1e-08,
+              "version": "latent-confounding-plan-v1"
+            }
+          }
+        },
+        {
+          "kind": "query-shifts",
+          "controls": {
+            "specs": [
+              {
+                "column": 0,
+                "multiplier": 1.0,
+                "offset": 0.049624258299513016,
+                "coordinates": "support-scaled-offset",
+                "scale_floor": 1e-08,
+                "version": "query-affine-shift-spec-v1"
+              },
+              {
+                "column": 1,
+                "multiplier": 1.0,
+                "offset": 0.049624258299513016,
+                "coordinates": "support-scaled-offset",
+                "scale_floor": 1e-08,
+                "version": "query-affine-shift-spec-v1"
+              }
+            ]
+          }
+        },
+        {
+          "kind": "mask",
+          "controls": {
+            "plan": {
+              "mode": "mcar",
+              "columns": [
+                0,
+                1
+              ],
+              "probability": 0.0021189430355054886,
+              "drivers": [],
+              "coefficients": [],
+              "intercept": 0.0,
+              "slope": 1.0,
+              "block_rows": 1,
+              "version": "r0-missingness-plan-v1",
+              "censoring": null
+            }
+          }
+        }
+      ]
+    }
+  }
+}

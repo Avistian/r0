@@ -1,0 +1,60 @@
+{
+  "name": "kumo-relabel-cpu",
+  "seed": 0,
+  "task_id": 0,
+  "status": "PASS",
+  "episode_id": "observed-sequence-d0dabae9852523cb4c6032e97a6d4d38e8d9fc6d3caa19d712363379e6e4e1da",
+  "archive": "ca71d4119f1ce18224ca8342dfe740882b57afde4c209bfaf9d612f35c9507ac/groups/0/0/data-0.zip",
+  "rows": [
+    20,
+    30
+  ],
+  "schema": [
+    {
+      "column": 0,
+      "declared": false,
+      "kind": "continuous",
+      "categories": [],
+      "category_count": 0,
+      "categories_truncated": false
+    },
+    {
+      "column": 1,
+      "declared": false,
+      "kind": "continuous",
+      "categories": [],
+      "category_count": 0,
+      "categories_truncated": false
+    },
+    {
+      "column": 2,
+      "declared": false,
+      "kind": "continuous",
+      "categories": [],
+      "category_count": 0,
+      "categories_truncated": false
+    },
+    {
+      "column": 3,
+      "declared": false,
+      "kind": "continuous",
+      "categories": [],
+      "category_count": 0,
+      "categories_truncated": false
+    }
+  ],
+  "mask": {
+    "final_missing_cells": 0,
+    "total_cells": 128
+  },
+  "observation_version": "r0-observation-sequence-v1",
+  "stages": [
+    "kumo-relabel"
+  ],
+  "intermediate_tables": {
+    "available": true,
+    "reason": null,
+    "count": 1
+  },
+  "seconds": 2.928
+}

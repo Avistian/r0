@@ -1,0 +1,172 @@
+[
+  {
+    "name": "category-censor-polynomial-cpu",
+    "status": "PASS",
+    "seconds": 3.408
+  },
+  {
+    "name": "count-observations-cpu",
+    "status": "PASS",
+    "seconds": 2.859
+  },
+  {
+    "name": "exponential-noise-cpu",
+    "status": "PASS",
+    "seconds": 2.963
+  },
+  {
+    "name": "imputation-cpu",
+    "status": "PASS",
+    "seconds": 3.056
+  },
+  {
+    "name": "kumo-relabel-cpu",
+    "status": "PASS",
+    "seconds": 2.928
+  },
+  {
+    "name": "latent-confounding-cpu",
+    "status": "PASS",
+    "seconds": 2.9
+  },
+  {
+    "name": "linear-mix-polynomial-cpu",
+    "status": "PASS",
+    "seconds": 3.078
+  },
+  {
+    "name": "marginal-observations-cpu",
+    "status": "PASS",
+    "seconds": 2.919
+  },
+  {
+    "name": "measured-tree-ensemble-cpu",
+    "status": "PASS",
+    "seconds": 3.009
+  },
+  {
+    "name": "monotone-polynomial-cpu",
+    "status": "PASS",
+    "seconds": 2.781
+  },
+  {
+    "name": "noisy-label-ensemble-cpu",
+    "status": "PASS",
+    "seconds": 2.869
+  },
+  {
+    "name": "noisy-target-polynomial-cpu",
+    "status": "PASS",
+    "seconds": 2.928
+  },
+  {
+    "name": "observed-tree-ensemble-cpu",
+    "status": "PASS",
+    "seconds": 2.891
+  },
+  {
+    "name": "op-quantile-ordinal-cpu",
+    "status": "PASS",
+    "seconds": 2.803
+  },
+  {
+    "name": "op-skew-normal-cpu",
+    "status": "PASS",
+    "seconds": 2.715
+  },
+  {
+    "name": "op-uniform-ordinal-cpu",
+    "status": "PASS",
+    "seconds": 2.684
+  },
+  {
+    "name": "ordered-observation-cpu",
+    "status": "PASS",
+    "seconds": 2.793
+  },
+  {
+    "name": "positive-log-cpu",
+    "status": "PASS",
+    "seconds": 2.635
+  },
+  {
+    "name": "quadratic-mix-polynomial-cpu",
+    "status": "PASS",
+    "seconds": 2.544
+  },
+  {
+    "name": "quantile-tree-ensemble-cpu",
+    "status": "PASS",
+    "seconds": 2.697
+  },
+  {
+    "name": "query-shifts-cpu",
+    "status": "PASS",
+    "seconds": 2.667
+  },
+  {
+    "name": "realism-hard-cpu",
+    "status": "PASS",
+    "seconds": 2.536
+  },
+  {
+    "name": "realism-low-cpu",
+    "status": "PASS",
+    "seconds": 2.463
+  },
+  {
+    "name": "realism-mild-cpu",
+    "status": "PASS",
+    "seconds": 2.491
+  },
+  {
+    "name": "sampled-observations-cpu",
+    "status": "PASS",
+    "seconds": 2.437
+  },
+  {
+    "name": "sampled-simulator-mnar-cpu",
+    "status": "PASS",
+    "seconds": 2.517
+  },
+  {
+    "name": "simulator-mnar-cpu",
+    "status": "PASS",
+    "seconds": 2.407
+  },
+  {
+    "name": "subgroup-observations-cpu",
+    "status": "PASS",
+    "seconds": 2.576
+  },
+  {
+    "name": "support-moments-cpu",
+    "status": "PASS",
+    "seconds": 2.725
+  },
+  {
+    "name": "support-shortcuts-cpu",
+    "status": "PASS",
+    "seconds": 2.475
+  },
+  {
+    "name": "support-targets-cpu",
+    "status": "PASS",
+    "seconds": 2.661
+  },
+  {
+    "name": "target-mixture-cpu",
+    "status": "PASS",
+    "seconds": 2.532
+  },
+  {
+    "name": "transformed-target-polynomial-cpu",
+    "status": "PASS",
+    "seconds": 2.611
+  },
+  {
+    "name": "typed-tree-ensemble-cpu",
+    "status": "PASS",
+    "seconds": 2.714
+  }
+]

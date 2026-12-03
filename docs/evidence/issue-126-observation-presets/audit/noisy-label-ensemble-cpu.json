@@ -1,0 +1,45 @@
+{
+  "name": "noisy-label-ensemble-cpu",
+  "seed": 0,
+  "task_id": 0,
+  "status": "PASS",
+  "episode_id": "observed-fa27af66ecac552d0602e73f5cebac95d7f4aef9dd3e81e121566a3336c31070",
+  "archive": "acb2273be6fb15ef66202d3492b4f32e639e78769e9b99d6caf80b72c8b1eda8/groups/0/0/data-0.zip",
+  "rows": [
+    0,
+    25
+  ],
+  "schema": [
+    {
+      "column": 0,
+      "declared": false,
+      "kind": "continuous",
+      "categories": [],
+      "category_count": 0,
+      "categories_truncated": false
+    },
+    {
+      "column": 1,
+      "declared": false,
+      "kind": "continuous",
+      "categories": [],
+      "category_count": 0,
+      "categories_truncated": false
+    }
+  ],
+  "mask": {
+    "final_missing_cells": 9,
+    "total_cells": 64
+  },
+  "observation_version": "r0-missing-observation-v5",
+  "stages": [
+    "target_noise",
+    "plan"
+  ],
+  "intermediate_tables": {
+    "available": false,
+    "reason": "Clean/final buffers and receipts are retained; intermediate tables are not.",
+    "count": 0
+  },
+  "seconds": 2.869
+}

@@ -1,0 +1,73 @@
+{
+  "name": "support-targets-cpu",
+  "seed": 0,
+  "task_id": 0,
+  "status": "PASS",
+  "episode_id": "observed-2a35ca68d6fa7643ddc5b4e287077f39a86de1eda436ba460eecc3f90c1af08e",
+  "archive": "fc9b93c5eac34c4dc3321c05f5eca3a36e3ef0d1b094a28e27cc79c7f9c4508f/groups/0/0/data-0.zip",
+  "rows": [
+    20,
+    30
+  ],
+  "schema": [
+    {
+      "column": 0,
+      "declared": false,
+      "kind": "continuous",
+      "categories": [],
+      "category_count": 0,
+      "categories_truncated": false
+    },
+    {
+      "column": 1,
+      "declared": false,
+      "kind": "continuous",
+      "categories": [],
+      "category_count": 0,
+      "categories_truncated": false
+    },
+    {
+      "column": 2,
+      "declared": false,
+      "kind": "continuous",
+      "categories": [],
+      "category_count": 0,
+      "categories_truncated": false
+    },
+    {
+      "column": 3,
+      "declared": false,
+      "kind": "continuous",
+      "categories": [],
+      "category_count": 0,
+      "categories_truncated": false
+    },
+    {
+      "column": 4,
+      "declared": false,
+      "kind": "continuous",
+      "categories": [],
+      "category_count": 0,
+      "categories_truncated": false
+    }
+  ],
+  "mask": {
+    "final_missing_cells": 0,
+    "total_cells": 160
+  },
+  "observation_version": "r0-missing-observation-v8",
+  "stages": [
+    "target_transform",
+    "target_noise",
+    "moments",
+    "measurement",
+    "plan",
+    "imputation"
+  ],
+  "intermediate_tables": {
+    "available": false,
+    "reason": "Clean/final buffers and receipts are retained; intermediate tables are not.",
+    "count": 0
+  },
+  "seconds": 2.661
+}

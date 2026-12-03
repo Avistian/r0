@@ -1,0 +1,32 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+______ test_request_catalog_preserves_small_original_documents_and_groups ______
+
+tmp_path = PosixPath('/tmp/pytest-of-avist/pytest-548/test_request_catalog_preserves0')
+
+    def test_request_catalog_preserves_small_original_documents_and_groups(tmp_path: Path) -> None:
+        presets = ExplorerSession(tmp_path).request("request_presets", {})["presets"]
+        root = Path("configs/generation")
+        files = set(root.glob("*tree*.json")) | set(root.glob("*forest*.json"))
+        files |= set(root.glob("spatial-*.json"))
+        observations = {
+            path for path in root.glob("*.json") if json.loads(path.read_text()).get("observation")
+        }
+        files |= observations
+        # The 60,000-row/900-second qualification request is not a quick-start preset.
+        files = {path for path in files if path.name != "tabicl-large-tree-cpu.json"}
+>       assert set(presets) == {path.stem for path in files}
+E       AssertionError: assert {'categorical...ing-cpu', ...} == {'categorical...ble-cpu', ...}
+E         
+E         Extra items in the right set:
+E         'op-quantile-ordinal-cpu'
+E         'op-skew-normal-cpu'
+E         'linear-mix-polynomial-cpu'
+E         'support-targets-cpu'
+E         'noisy-target-polynomial-cpu'...
+E         
+E         ...Full output truncated, use '-vv' to show
+
+tests/explorer/test_request_presets.py:25: AssertionError
+=========================== short test summary info ============================
+FAILED tests/explorer/test_request_presets.py::test_request_catalog_preserves_small_original_documents_and_groups
