@@ -1,0 +1,45 @@
+{
+  "name": "sampled-observations-cpu",
+  "seed": 0,
+  "task_id": 0,
+  "status": "PASS",
+  "episode_id": "observed-0ae89b951d81b8aa95661f21ee3e89bb5d15773dec9ad48dcfdd6c500596d0fb",
+  "archive": "b9859826291d144050f3c10a1c633f9a0e22659d3df2e11f59a0abdcde97ecae/groups/0/0/data-0.zip",
+  "rows": [
+    24,
+    15
+  ],
+  "schema": [
+    {
+      "column": 0,
+      "declared": false,
+      "kind": "continuous",
+      "categories": [],
+      "category_count": 0,
+      "categories_truncated": false
+    },
+    {
+      "column": 1,
+      "declared": false,
+      "kind": "continuous",
+      "categories": [],
+      "category_count": 0,
+      "categories_truncated": false
+    }
+  ],
+  "mask": {
+    "final_missing_cells": 23,
+    "total_cells": 64
+  },
+  "observation_version": "r0-missing-observation-v11",
+  "stages": [
+    "target_noise",
+    "plan"
+  ],
+  "intermediate_tables": {
+    "available": false,
+    "reason": "Clean/final buffers and receipts are retained; intermediate tables are not.",
+    "count": 0
+  },
+  "seconds": 2.437
+}

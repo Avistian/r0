@@ -1,0 +1,93 @@
+{
+  "name": "quadratic-mix-polynomial-cpu",
+  "seed": 0,
+  "task_id": 0,
+  "status": "PASS",
+  "episode_id": "observed-be29e95e0897b2bb03715749ecd930c7c48458f4c412ebbcfec3810f20a414ef",
+  "archive": "512abd22ab8b0df6a33cf9b357b89cac6e9904fea20e33fe0604ffdb8a43f2db/groups/0/0/data-0.zip",
+  "rows": [
+    0,
+    35
+  ],
+  "schema": [
+    {
+      "column": 0,
+      "declared": false,
+      "kind": "continuous",
+      "categories": [],
+      "category_count": 0,
+      "categories_truncated": false
+    },
+    {
+      "column": 1,
+      "declared": false,
+      "kind": "continuous",
+      "categories": [],
+      "category_count": 0,
+      "categories_truncated": false
+    },
+    {
+      "column": 2,
+      "declared": false,
+      "kind": "continuous",
+      "categories": [],
+      "category_count": 0,
+      "categories_truncated": false
+    },
+    {
+      "column": 3,
+      "declared": false,
+      "kind": "continuous",
+      "categories": [],
+      "category_count": 0,
+      "categories_truncated": false
+    },
+    {
+      "column": 4,
+      "declared": false,
+      "kind": "continuous",
+      "categories": [],
+      "category_count": 0,
+      "categories_truncated": false
+    },
+    {
+      "column": 5,
+      "declared": false,
+      "kind": "continuous",
+      "categories": [],
+      "category_count": 0,
+      "categories_truncated": false
+    },
+    {
+      "column": 6,
+      "declared": false,
+      "kind": "continuous",
+      "categories": [],
+      "category_count": 0,
+      "categories_truncated": false
+    },
+    {
+      "column": 7,
+      "declared": false,
+      "kind": "continuous",
+      "categories": [],
+      "category_count": 0,
+      "categories_truncated": false
+    }
+  ],
+  "mask": {
+    "final_missing_cells": 0,
+    "total_cells": 1024
+  },
+  "observation_version": "r0-missing-observation-v2",
+  "stages": [
+    "measurement",
+    "plan"
+  ],
+  "intermediate_tables": {
+    "available": false,
+    "reason": "Clean/final buffers and receipts are retained; intermediate tables are not.",
+    "count": 0
+  },
+  "seconds": 2.544
+}

@@ -1,0 +1,51 @@
+{
+  "name": "quantile-tree-ensemble-cpu",
+  "seed": 0,
+  "task_id": 0,
+  "status": "PASS",
+  "episode_id": "observed-89219dca51aafc6fa9b44e4b0b97747f92c86c7ba1c2c09843140a3fc399786a",
+  "archive": "d166610d581f83a3f9ec8d79e15ad3e4e2bfaf5ebb9210ea31946a2057083ab5/groups/0/0/data-0.zip",
+  "rows": [
+    0,
+    25
+  ],
+  "schema": [
+    {
+      "column": 0,
+      "declared": true,
+      "kind": "ordinal",
+      "categories": [
+        "low",
+        "middle",
+        "high"
+      ],
+      "category_count": 3,
+      "categories_truncated": false
+    },
+    {
+      "column": 1,
+      "declared": true,
+      "kind": "continuous",
+      "categories": [],
+      "category_count": 0,
+      "categories_truncated": false
+    }
+  ],
+  "mask": {
+    "final_missing_cells": 26,
+    "total_cells": 64
+  },
+  "observation_version": "r0-missing-observation-v4",
+  "stages": [
+    "quantile",
+    "measurement",
+    "encoding",
+    "plan"
+  ],
+  "intermediate_tables": {
+    "available": false,
+    "reason": "Clean/final buffers and receipts are retained; intermediate tables are not.",
+    "count": 0
+  },
+  "seconds": 2.697
+}

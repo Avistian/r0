@@ -31,11 +31,19 @@ _PRESENTATION = {
 }
 
 
+def _group(name: str) -> str:
+    if name.startswith("spatial-"):
+        return "Spatial tasks"
+    if any(word in name for word in ("tree", "forest")):
+        return "Trees and forests"
+    return "Observations and missingness"
+
+
 def request_presets() -> dict[str, Any]:
     root = Path(__file__).parent / "web/request_presets"
     return {
         path.stem: {
-            "group": "Spatial tasks" if path.stem.startswith("spatial-") else "Trees and forests",
+            "group": _group(path.stem),
             "label": _PRESENTATION.get(
                 path.stem, (path.stem.removesuffix("-cpu").replace("-", " "), "")
             )[0],

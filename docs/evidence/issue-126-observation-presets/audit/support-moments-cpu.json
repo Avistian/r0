@@ -1,0 +1,55 @@
+{
+  "name": "support-moments-cpu",
+  "seed": 0,
+  "task_id": 0,
+  "status": "PASS",
+  "episode_id": "observed-f84293881ba389617dfb9609cbedcd1c80f6d5e5f294db3fe2f7383212bf8160",
+  "archive": "54aa00b9b78ce2a3cf0949f8039c0cae83f04a310be5adb47414c7fcea998354/groups/0/0/data-0.zip",
+  "rows": [
+    20,
+    30
+  ],
+  "schema": [
+    {
+      "column": 0,
+      "declared": true,
+      "kind": "count",
+      "categories": [],
+      "category_count": 0,
+      "categories_truncated": false
+    },
+    {
+      "column": 1,
+      "declared": true,
+      "kind": "count",
+      "categories": [],
+      "category_count": 0,
+      "categories_truncated": false
+    },
+    {
+      "column": 2,
+      "declared": true,
+      "kind": "continuous",
+      "categories": [],
+      "category_count": 0,
+      "categories_truncated": false
+    }
+  ],
+  "mask": {
+    "final_missing_cells": 7,
+    "total_cells": 96
+  },
+  "observation_version": "r0-missing-observation-v7",
+  "stages": [
+    "moments",
+    "measurement",
+    "encoding",
+    "plan"
+  ],
+  "intermediate_tables": {
+    "available": false,
+    "reason": "Clean/final buffers and receipts are retained; intermediate tables are not.",
+    "count": 0
+  },
+  "seconds": 2.725
+}

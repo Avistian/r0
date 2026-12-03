@@ -1,0 +1,56 @@
+{
+  "name": "realism-low-cpu",
+  "seed": 0,
+  "task_id": 0,
+  "status": "PASS",
+  "episode_id": "observed-sequence-9d1607e3480239b7c34f0db66a70545c422e674d250d639c3fff10540fd1ebc3",
+  "archive": "2ffd65c8d68233c2055c7feadc7e172b314347749acb3f3161fcfedbdf105e9e/groups/0/0/data-0.zip",
+  "rows": [
+    7,
+    10
+  ],
+  "schema": [
+    {
+      "column": 0,
+      "declared": false,
+      "kind": "continuous",
+      "categories": [],
+      "category_count": 0,
+      "categories_truncated": false
+    },
+    {
+      "column": 1,
+      "declared": false,
+      "kind": "continuous",
+      "categories": [],
+      "category_count": 0,
+      "categories_truncated": false
+    },
+    {
+      "column": 2,
+      "declared": false,
+      "kind": "continuous",
+      "categories": [],
+      "category_count": 0,
+      "categories_truncated": false
+    }
+  ],
+  "mask": {
+    "final_missing_cells": 0,
+    "total_cells": 48
+  },
+  "observation_version": "r0-observation-sequence-v1",
+  "stages": [
+    "moments",
+    "measurements",
+    "confounding",
+    "query-shifts",
+    "mask"
+  ],
+  "intermediate_tables": {
+    "available": true,
+    "reason": null,
+    "count": 5
+  },
+  "seconds": 2.463
+}
