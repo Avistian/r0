@@ -145,3 +145,34 @@ def test_recorded_durations_sum_each_file(tmp_path: Path, monkeypatch: pytest.Mo
     data = json.loads(record.read_text())
     assert data["seconds"] == {}
     assert data["unrecorded_seconds_per_test"] >= 0
+
+
+def test_verification_reuses_successful_shards_and_prefers_latest_attempt(tmp_path: Path) -> None:
+    suite = tmp_path / "test_sample.py"
+    suite.write_text("def test_a(): pass\ndef test_b(): pass\n")
+    out = tmp_path / "artifacts"
+    for index in range(2):
+        destination = out / f"test-shard-{index}-12345-1"
+        result = run("--count", "2", "--index", str(index), "--out", str(destination), str(suite))
+        assert result.returncode == 0, result.stdout + result.stderr
+    command = ("--verify", "--count", "2", "--out", str(out))
+    # An aggregate-only retry has no new shard artifacts; all first-attempt
+    # successes must remain eligible, without mixing another workflow run.
+    assert run(*command).returncode == 0
+    old = out / "test-shard-1-12345-1" / "shard-1.json"
+    latest = out / "test-shard-1-12345-2"
+    latest.mkdir()
+    record = json.loads(old.read_text())
+    record["exitstatus"] = 1
+    (latest / "shard-1.json").write_text(json.dumps(record))
+    assert run(*command).returncode != 0  # never fall back to an earlier success
+    record["exitstatus"] = 0
+    (latest / "shard-1.json").write_text(json.dumps(record))
+    assert run(*command).returncode == 0
+    (latest / "shard-1.json").unlink()
+    assert run(*command).returncode != 0  # interrupted latest upload is not success
+    latest.rmdir()
+    foreign = out / "test-shard-1-99999-2"
+    foreign.mkdir()
+    (foreign / "shard-1.json").write_text(json.dumps(record))
+    assert run(*command).returncode != 0
