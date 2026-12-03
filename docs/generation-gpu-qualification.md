@@ -122,7 +122,10 @@ The complete raw archive is retained locally as
 The first app failed during adapter import because a local mount-path environment
 variable was absent remotely. It was explicitly stopped and verified stopped
 before the single authorized corrected submission. Both app logs are retained;
-there were no automatic retries. The adapter now defaults the remote mount path
+the failed app log contains eight platform startup/import failures before stop.
+Function/case retries were configured to zero, but platform startup restarts did
+occur. There were exactly two submissions: the failed submission and the single
+authorized corrected submission. The adapter now defaults the remote mount path
 to `/opt/r0`, independently checked with a local remote-environment import probe.
 
 Resource limits were one T4, at most two CPU cores, 4 GiB memory and 300 seconds,
