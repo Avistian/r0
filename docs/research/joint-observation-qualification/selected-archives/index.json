@@ -1,0 +1,75 @@
+{
+  "selection": "fixed illustrative indices, not best-case selection",
+  "archives": [
+    {
+      "index": 0,
+      "path": "selected-archives/0000.zip",
+      "sha256": "5f1a07ee0e4a839c9fc1d74a813e38a4f8c8072dca0a2567b685dc7b7c6750f8"
+    },
+    {
+      "index": 1,
+      "path": "selected-archives/0001.zip",
+      "sha256": "512ab07a295be18be2850925d52eee499de4ab2727cbbf61d392b05a8e382495"
+    },
+    {
+      "index": 2,
+      "path": "selected-archives/0002.zip",
+      "sha256": "be075945207158eacfbd351fc71f633b18687ddb26109d52215bcae28cf0c95c"
+    },
+    {
+      "index": 3,
+      "path": "selected-archives/0003.zip",
+      "sha256": "c7d0dc79663486f8a45c2b73d459fde95df20a8662b6815de86aebd11a4074f5"
+    },
+    {
+      "index": 4,
+      "path": "selected-archives/0004.zip",
+      "sha256": "537615e5ef9b128ff11f8f828c42581bb3c7f6388ff2006719c2402f67d1186a"
+    },
+    {
+      "index": 5,
+      "path": "selected-archives/0005.zip",
+      "sha256": "a36b39d026be9b5958bd3cfef416a3f1ab9c580831198e1aaa89c4c4b35bf0b4"
+    },
+    {
+      "index": 6,
+      "path": "selected-archives/0006.zip",
+      "sha256": "a11bc3a50740296c29013a6b0e69167be9dc0a68f4aa54023ac84a4b9999829e"
+    },
+    {
+      "index": 7,
+      "path": "selected-archives/0007.zip",
+      "sha256": "2a420fb07f61bb9363b92d8ccb4da19dbb769af2ab04e41bf4104f3ce917e311"
+    },
+    {
+      "index": 8,
+      "path": "selected-archives/0008.zip",
+      "sha256": "c0063b773e9ed1313c7b047a4f0acbedaef58325be74a2a9df935a293e20f9e6"
+    },
+    {
+      "index": 9,
+      "path": "selected-archives/0009.zip",
+      "sha256": "2961a980576ebaaad2b57e959adef657870f05febeabc03e705c129697776efe"
+    },
+    {
+      "index": 64,
+      "path": "selected-archives/0064.zip",
+      "sha256": "dc07672b8437f5678517ed0b888fddc802a73c0a9866d0f09cecc5b1a42afcfb"
+    },
+    {
+      "index": 140,
+      "path": "selected-archives/0140.zip",
+      "sha256": "37f4d45630288e5083e116e41806be1f5896f9fdc727ff0443b40c12b20f5490"
+    },
+    {
+      "index": 164,
+      "path": "selected-archives/0164.zip",
+      "sha256": "42f680ac677a5c63074388d9dabdd6c4bd0d8ee5c575985d7336cf29ce70633c"
+    },
+    {
+      "index": 184,
+      "path": "selected-archives/0184.zip",
+      "sha256": "31eefb0b68b9b1542af31a4206adfefeb7501015e446c4d186ae8f228dab9f71"
+    }
+  ]
+}

@@ -1,0 +1,247 @@
+{
+  "agreement_denominators": {
+    "candidate_pairs": 828,
+    "eligible_pairs": 4,
+    "ineligible_pairs": 824,
+    "measured_pairs": 4
+  },
+  "committed_family_coverage": {
+    "concentration": 0.10026041666666667,
+    "counts": {
+      "binary-rare": 18,
+      "forest": 18,
+      "fourier": 20,
+      "linear": 20,
+      "multiclass-rare": 18,
+      "native": 18,
+      "network": 20,
+      "polynomial": 20,
+      "smooth": 20,
+      "wide-weak": 20
+    },
+    "denominator": 192,
+    "effective_families": 9.986890588864505,
+    "entropy_nats": 2.3012732918454755,
+    "shares": {
+      "binary-rare": 0.09375,
+      "forest": 0.09375,
+      "fourier": 0.10416666666666667,
+      "linear": 0.10416666666666667,
+      "multiclass-rare": 0.09375,
+      "native": 0.09375,
+      "network": 0.10416666666666667,
+      "polynomial": 0.10416666666666667,
+      "smooth": 0.10416666666666667,
+      "wide-weak": 0.10416666666666667
+    }
+  },
+  "counts": {
+    "acknowledged": 192,
+    "committed": 192,
+    "proposed": 194,
+    "queued": 192,
+    "rejected": 2,
+    "skipped": 192,
+    "trained": 0,
+    "transform_attempted": 194,
+    "transformed": 192,
+    "yielded": 192
+  },
+  "coverage_denominators": {
+    "committed": {
+      "by_family": {
+        "binary-rare": {
+          "measured_generation_save_seconds": 0.5451090099813882,
+          "query_targets": 864,
+          "rows": 1152,
+          "tasks": 18
+        },
+        "forest": {
+          "measured_generation_save_seconds": 7.0694992420467315,
+          "query_targets": 144,
+          "rows": 288,
+          "tasks": 18
+        },
+        "fourier": {
+          "measured_generation_save_seconds": 0.6485165710037109,
+          "query_targets": 960,
+          "rows": 1280,
+          "tasks": 20
+        },
+        "linear": {
+          "measured_generation_save_seconds": 0.5596943789714715,
+          "query_targets": 960,
+          "rows": 1280,
+          "tasks": 20
+        },
+        "multiclass-rare": {
+          "measured_generation_save_seconds": 0.5140548199851764,
+          "query_targets": 864,
+          "rows": 1152,
+          "tasks": 18
+        },
+        "native": {
+          "measured_generation_save_seconds": 0.7164765299821738,
+          "query_targets": 864,
+          "rows": 1152,
+          "tasks": 18
+        },
+        "network": {
+          "measured_generation_save_seconds": 1.4352675699774409,
+          "query_targets": 320,
+          "rows": 640,
+          "tasks": 20
+        },
+        "polynomial": {
+          "measured_generation_save_seconds": 0.6085585119435564,
+          "query_targets": 960,
+          "rows": 1280,
+          "tasks": 20
+        },
+        "smooth": {
+          "measured_generation_save_seconds": 0.6421558339498006,
+          "query_targets": 960,
+          "rows": 1280,
+          "tasks": 20
+        },
+        "wide-weak": {
+          "measured_generation_save_seconds": 0.9577490129886428,
+          "query_targets": 1240,
+          "rows": 1280,
+          "tasks": 20
+        }
+      },
+      "denominators": {
+        "measured_generation_save_seconds": 13.697081480830093,
+        "query_targets": 8136,
+        "rows": 10784,
+        "tasks": 192
+      }
+    },
+    "requested": {
+      "by_family": {
+        "binary-rare": {
+          "measured_generation_save_seconds": 0.5451090099813882,
+          "query_targets": 864,
+          "rows": 1152,
+          "tasks": 18
+        },
+        "forest": {
+          "measured_generation_save_seconds": 7.0694992420467315,
+          "query_targets": 144,
+          "rows": 288,
+          "tasks": 18
+        },
+        "fourier": {
+          "measured_generation_save_seconds": 0.6485165710037109,
+          "query_targets": 960,
+          "rows": 1280,
+          "tasks": 20
+        },
+        "linear": {
+          "measured_generation_save_seconds": 0.5596943789714715,
+          "query_targets": 1056,
+          "rows": 1408,
+          "tasks": 22
+        },
+        "multiclass-rare": {
+          "measured_generation_save_seconds": 0.5140548199851764,
+          "query_targets": 864,
+          "rows": 1152,
+          "tasks": 18
+        },
+        "native": {
+          "measured_generation_save_seconds": 0.7164765299821738,
+          "query_targets": 864,
+          "rows": 1152,
+          "tasks": 18
+        },
+        "network": {
+          "measured_generation_save_seconds": 1.4352675699774409,
+          "query_targets": 320,
+          "rows": 640,
+          "tasks": 20
+        },
+        "polynomial": {
+          "measured_generation_save_seconds": 0.6085585119435564,
+          "query_targets": 960,
+          "rows": 1280,
+          "tasks": 20
+        },
+        "smooth": {
+          "measured_generation_save_seconds": 0.6421558339498006,
+          "query_targets": 960,
+          "rows": 1280,
+          "tasks": 20
+        },
+        "wide-weak": {
+          "measured_generation_save_seconds": 0.9577490129886428,
+          "query_targets": 1240,
+          "rows": 1280,
+          "tasks": 20
+        }
+      },
+      "denominators": {
+        "measured_generation_save_seconds": 13.697081480830093,
+        "query_targets": 8232,
+        "rows": 10912,
+        "tasks": 194
+      }
+    }
+  },
+  "declared_cells": 202,
+  "exclusive_phase_seconds": {
+    "explicit_validation": 0.7379672929673688,
+    "load": 1.536238788990886,
+    "observation_and_internal_validation": 1.2315123019943712,
+    "offline_failure_and_evidence": 0.04748106001352426,
+    "offline_generate_and_save": 13.697081480830093,
+    "offline_resume": 5.82770211402385,
+    "online_generate_yield_ack_resume": 6.844526464919909,
+    "save": 2.98642917102552
+  },
+  "nonvacuous_query_mutation": {
+    "cases": 192,
+    "changed_labels": 8136,
+    "report": "query-probe/index.json"
+  },
+  "proposal_family_coverage": {
+    "concentration": 0.10043575300244446,
+    "counts": {
+      "binary-rare": 18,
+      "forest": 18,
+      "fourier": 20,
+      "linear": 22,
+      "multiclass-rare": 18,
+      "native": 18,
+      "network": 20,
+      "polynomial": 20,
+      "smooth": 20,
+      "wide-weak": 20
+    },
+    "denominator": 194,
+    "effective_families": 9.978376346878065,
+    "entropy_nats": 2.3004203863942254,
+    "shares": {
+      "binary-rare": 0.09278350515463918,
+      "forest": 0.09278350515463918,
+      "fourier": 0.10309278350515463,
+      "linear": 0.1134020618556701,
+      "multiclass-rare": 0.09278350515463918,
+      "native": 0.09278350515463918,
+      "network": 0.10309278350515463,
+      "polynomial": 0.10309278350515463,
+      "smooth": 0.10309278350515463,
+      "wide-weak": 0.10309278350515463
+    }
+  },
+  "query_label_input_invariance": 192,
+  "raw_results_sha256": "555a54ddb917078553903eefe7c6cb53252c48c795c06f7d16bd63eabd994699",
+  "source_acceptance": "UNASSESSED",
+  "statuses": {
+    "COMMITTED": 192,
+    "EXCLUDED": 8,
+    "REJECTED": 2
+  },
+  "training": 0
+}

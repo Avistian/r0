@@ -1,0 +1,56 @@
+{
+  "archive_bytes": 47097,
+  "archive_sha256": "00bad7c6298b299c63393ef0a6a4ae342abf97ea4a0d4269a59e0c7a5398f2af",
+  "caps": {
+    "archive_bytes": 67108864,
+    "subprocess_seconds": 90,
+    "task_ids": 4
+  },
+  "cpu_system_seconds": 0.01830599999999999,
+  "cpu_user_seconds": 0.007992999999999917,
+  "driver_sha256": "b5b72107ceae44bd601ebb5b2541f50835c6072bdc64958cc715311839790113",
+  "family": "linear",
+  "features": 8,
+  "generation_monotonic_raw_seconds": 0.01322339999023825,
+  "generation_realtime_seconds": 0.014515876770019531,
+  "generation_rows_per_second": 35283.11113439628,
+  "generation_save_tasks_per_second": 131.23864641959838,
+  "generation_tasks_per_second": 275.6493057374709,
+  "generation_yield_ack_seconds": 0.014511191999190487,
+  "ids": [
+    0,
+    1,
+    2,
+    3
+  ],
+  "load_and_fingerprint_seconds": 0.0033034819934982806,
+  "platform": "Linux-6.6.87.2-microsoft-standard-WSL2-aarch64-with-glibc2.39",
+  "pre_generation_peak_rss_kib": 388224,
+  "process_peak_rss_kib": 400316,
+  "python": "3.12.3",
+  "rows": 128,
+  "rss_scope": "Linux process high-water mark: imports, threads, save/load",
+  "save_seconds": 0.015967635001288727,
+  "seed": 31,
+  "source": "9ddfa4e0e87aac583a07c836482a7d1f0d0c9414",
+  "state": {
+    "accepted_by_source": 0,
+    "acknowledged": 4,
+    "exhausted_by_source": 0,
+    "rank": 0,
+    "request_id": "a2d4b03a51e0f5714842ca75b5bef1ac0af7fc1a73ca44c5edf66320fad36c1b",
+    "source_acceptance_unassessed": 4,
+    "trained": 0,
+    "version": "online-stream-state-v1",
+    "world_size": 1
+  },
+  "status": "PASS",
+  "subprocess_wall_seconds": 2.9108397959935246,
+  "task_fingerprints": [
+    "7f6a5769eff38897a8ca3d22a4d52339f3bab37532c045d4e80ce1de48fb4479",
+    "ac5aaeb41effbe93ab0cc426a6cf5f1a00ae7860321c1edb0e892658f24d28d9",
+    "ee0918f457460ecbbc3795035f081ca50de2f3e7cfeca8df271f6493cd31b7ee",
+    "926a6d86c8f1dfe52cb965d0178ceb176e948894eb295f469601d506b04cf2e4"
+  ],
+  "workers": 2
+}

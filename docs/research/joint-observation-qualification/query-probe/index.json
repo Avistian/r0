@@ -1,0 +1,12 @@
+{
+  "status": "PASS",
+  "cases": 192,
+  "changed_query_labels": 8136,
+  "chunks": [
+    "cases-01.json",
+    "cases-02.json",
+    "cases-03.json"
+  ],
+  "context_labels_unchanged": true,
+  "all_inputs_unchanged": true
+}

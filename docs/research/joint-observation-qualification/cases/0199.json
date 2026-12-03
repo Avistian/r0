@@ -1,0 +1,11 @@
+{
+  "counts": {
+    "proposed": 0
+  },
+  "family": "native",
+  "index": 199,
+  "profile": "constant-target",
+  "reason": "declared-regression-only-target-map",
+  "seed": 47,
+  "status": "EXCLUDED"
+}

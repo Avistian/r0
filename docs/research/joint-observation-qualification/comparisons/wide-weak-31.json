@@ -1,0 +1,78 @@
+{
+  "agreement": {
+    "candidate_pairs": 45,
+    "classification_measured_pairs": 0,
+    "downstream_benefit": "NOT_MEASURED",
+    "eligible_pairs": 0,
+    "estimated_numeric_working_bytes": 1198080,
+    "ineligible_pairs": 45,
+    "ineligible_reasons": {
+      "feature-schema": 17,
+      "missing-mask": 35,
+      "observed-inputs": 42,
+      "undeclared-feature-schema": 44
+    },
+    "measured_pairs": 0,
+    "mechanism_equivalence": "NOT_MEASURED",
+    "regression_measured_pairs": 0,
+    "scope": "supplied tasks only; offline query-label audit, not a population estimate",
+    "signatures": [
+      "a176ffd41fb450e9e69e0b32066e847a136e67a146d5c700e1a91a431ead4767",
+      "623ec54c83008fe5de45c4cddf492e13aace1c0035d916e53c60ef9a57507195",
+      "eb7898ee7f7b262ab54b9219307df268a2f9fb8856ce52f5f969958eeb62a59e",
+      "cdf4cc08027b73410e877d90278df5fa1477f60c728f43d4160da0e36bf594e5",
+      "ac9eb2fae03cc325e3cf7b332c783541c4f5523536eb197bea9f2a97ae2c3303",
+      "b2df7f758a6ec40fef25cea8ef08ef8873fdb8541df2bc69decf7a0e93c20fcb",
+      "dd94b9b328ffe1c49f06f67e9321651653cb78297a6316f090754c4d03fd23ff",
+      "3ea33bc387d6996aebd73a7d57d45037c9c97cad2fe6b80b1510cabb09fc92ae",
+      "f01c66f0fee799af4b17511aaf4171e36a3aa0993c70ef35b6a23c4001ee3551",
+      "80bf71223a9229dfb8927a1cc88752b2bfbcb271be96d99ad4471c1c7470a879"
+    ],
+    "tasks": 10,
+    "undefined_reasons": {},
+    "version": "observed-task-agreement-v1"
+  },
+  "duplicates": {
+    "atol": 1e-08,
+    "clustering": "NOT_PERFORMED: tolerance matching is not transitive",
+    "compared_pairs": 45,
+    "compatible_pairs": 10,
+    "estimated_numeric_working_bytes": 1188864,
+    "exact_duplicate_pairs": 0,
+    "max_bytes": 67108864,
+    "max_tasks": 256,
+    "mechanism_equivalence": "NOT_MEASURED",
+    "near_duplicate_pairs": 0,
+    "rtol": 1e-05,
+    "scope": "supplied ordered tasks only; includes query labels; no population extrapolation",
+    "signatures": [
+      "a176ffd41fb450e9e69e0b32066e847a136e67a146d5c700e1a91a431ead4767",
+      "623ec54c83008fe5de45c4cddf492e13aace1c0035d916e53c60ef9a57507195",
+      "eb7898ee7f7b262ab54b9219307df268a2f9fb8856ce52f5f969958eeb62a59e",
+      "cdf4cc08027b73410e877d90278df5fa1477f60c728f43d4160da0e36bf594e5",
+      "ac9eb2fae03cc325e3cf7b332c783541c4f5523536eb197bea9f2a97ae2c3303",
+      "b2df7f758a6ec40fef25cea8ef08ef8873fdb8541df2bc69decf7a0e93c20fcb",
+      "dd94b9b328ffe1c49f06f67e9321651653cb78297a6316f090754c4d03fd23ff",
+      "3ea33bc387d6996aebd73a7d57d45037c9c97cad2fe6b80b1510cabb09fc92ae",
+      "f01c66f0fee799af4b17511aaf4171e36a3aa0993c70ef35b6a23c4001ee3551",
+      "80bf71223a9229dfb8927a1cc88752b2bfbcb271be96d99ad4471c1c7470a879"
+    ],
+    "tasks": 10,
+    "tasks_with_near_neighbor": 0,
+    "version": "observed-near-duplicates-v1"
+  },
+  "family": "wide-weak",
+  "profiles": [
+    "identity",
+    "affine",
+    "heavy-noise-clip",
+    "duplicates-block",
+    "typed-self-mnar",
+    "near-empty",
+    "mar-outliers",
+    "count-block",
+    "target-corruption",
+    "constant-target"
+  ],
+  "seed": 31
+}
