@@ -226,6 +226,17 @@ def sample_tree_extension(
     limits: CausalLimits = _DEFAULT,
     leaf_rng: np.random.Generator | None = None,
 ) -> SampledTreeExtension:
+    sampled, _ = _sample_tree_extension_source(request, rng=rng, limits=limits, leaf_rng=leaf_rng)
+    return sampled
+
+
+def _sample_tree_extension_source(
+    request: TreeExtensionRequest,
+    *,
+    rng: np.random.Generator,
+    limits: CausalLimits = _DEFAULT,
+    leaf_rng: np.random.Generator | None = None,
+) -> tuple[SampledTreeExtension, tuple[SoftTreeBranch | NetworkAffine, ...]]:
     if type(request) is not TreeExtensionRequest:
         raise ValueError("tree extension requires frozen request")
     request.admit(limits)
@@ -311,6 +322,7 @@ def sample_tree_extension(
                 )
             )
         projection = tuple(tuple(float(v) for v in row) for row in weights)
+        soft: tuple[SoftTreeBranch | NetworkAffine, ...] = ()
         if family in ("soft", "soft-pruned"):
             soft = tuple(
                 SoftTreeBranch(
@@ -402,7 +414,34 @@ def sample_tree_extension(
                 limits,
                 leaf_initial=leaf_initial,
                 leaf_final=snapshot_generator(leaf_active),
-            )
+            ), soft
         return SampledTreeExtension(
             request, recipe, family, depth, initial, snapshot_generator(active), limits
-        )
+        ), soft
+
+
+def inspect_sampled_tree_source(
+    sampled: SampledTreeExtension,
+) -> tuple[SoftTreeBranch | NetworkAffine, ...]:
+    """Return original soft branches/leaves after validating the complete receipt.
+
+    Node zero is the root. Branches send sigmoid((weights @ x - threshold) /
+    temperature) mass right and its complement left; they do not have hard paths.
+    Leaves retain their affine matrix, bias and activation. Only restored private
+    streams are consumed, and no archived record or identity is changed.
+    """
+    if type(sampled) not in (SampledTreeExtension, SampledSplitStreamTreeExtension):
+        raise ValueError("soft source inspection requires a sampled tree receipt")
+    if sampled.family not in ("soft", "soft-pruned"):
+        raise ValueError("source inspection requires a soft tree receipt")
+    replay, source = _sample_tree_extension_source(
+        sampled.request,
+        rng=sampled.initial.restore(),
+        leaf_rng=sampled.leaf_initial.restore()
+        if isinstance(sampled, SampledSplitStreamTreeExtension)
+        else None,
+        limits=sampled.limits,
+    )
+    if replay != sampled:
+        raise ValueError("sampled soft tree differs from retained construction replay")
+    return source
