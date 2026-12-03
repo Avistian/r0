@@ -271,6 +271,9 @@ def _bound_inputs(
         "functional-causal-v2",
         "fitted-functional-causal-v1",
         "sampled-fitted-functional-causal-v1",
+        "population-fitted-functional-causal-v1",
+        "sampled-population-fitted-functional-causal-v1",
+        "support-population-functional-causal-v1",
     ):
         return {}
     nodes = raw["nodes"]
