@@ -35,4 +35,6 @@ first failed on the missing diagnostic metadata, then passed. The focused run
 covers 52 network diagnostic/target/inspection cases. The pointer/keyboard script
 `scripts/network_diagnostics_browser.mjs` replays the committed example record,
 checks flags, fractions, fading, identity, view reset and family switching.
-Hosted Colab and full combined qualification remain pending.
+Combined `make check` passed on source `62913039`: 4,107 default tests in
+267.72 seconds, plus all static gates. See the integrated evidence subdirectory.
+Hosted Colab remains pending.
