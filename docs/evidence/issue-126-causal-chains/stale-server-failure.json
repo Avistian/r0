@@ -1,0 +1,6 @@
+{
+  "status": "FAIL",
+  "url": "http://127.0.0.1:8801/",
+  "steps": [],
+  "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n\nfalse !== true\n"
+}

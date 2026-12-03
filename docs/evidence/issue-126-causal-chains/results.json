@@ -1,0 +1,31 @@
+{
+  "status": "PASS",
+  "url": "http://127.0.0.1:8801/",
+  "steps": [
+    {
+      "manual_integral_float": "preserved through textarea, row edit and generation"
+    },
+    {
+      "case": "functional_three_step_chain",
+      "original": "5d85138d718bf595a72ba7133dd79467703ee1568c471254ad74ce0b44842fa8",
+      "chain": "db6d23379636d1c3ea5bd34fc7a2be91c04ceaa16dc87222f91bacf3e2dae14b",
+      "ordered_basis": [
+        "origin",
+        "current",
+        "current"
+      ],
+      "failure_preserved_parent": true,
+      "exact_download": true,
+      "reopened": true,
+      "replayed": true,
+      "reset": true
+    },
+    {
+      "case": "native_authored_chain",
+      "original": "6be0e077fad91e100a5a227e8f9b041f5ae1e4b0ba5691480640c7b7c62535d9",
+      "chain": "6239d5db04a39de209e39d3754da22fb032e689f83597db7cf90c512b997cc4f"
+    }
+  ],
+  "family_switch_restored": true,
+  "browser_exceptions": 0
+}

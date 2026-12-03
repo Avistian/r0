@@ -29,6 +29,10 @@ def construct_graph(
         raise ValueError("construction seed must be an integer in [0, 2**63)")
     fields = _tuples(controls)
     topology = fields.pop("topology")
+    if topology == "intervention-chain":
+        from r0.modules.generation.lib.intervention_chain_construction import construct_chain
+
+        return construct_chain(fields, limits=limits)
     if topology == "edge-innovations":
         if set(fields) != {"source", "prior"}:
             raise ValueError("edge construction requires source and prior")

@@ -17,9 +17,9 @@ def _identity(value: Any) -> int:
     return value
 
 
-def construct_typed_policy(
+def typed_policy_inputs(
     record: dict[str, Any], draft: dict[str, Any], *, limits: p.CausalLimits
-) -> p.SampledTypedInterventionPolicy:
+) -> tuple[p.TypedInterventionPolicyRequest, tuple[int, ...]]:
     controls = dict(draft)
     raw_streams = controls.pop("streams", None)
     if type(raw_streams) is not list or len(cast(list[Any], raw_streams)) != 3:
@@ -83,6 +83,13 @@ def construct_typed_policy(
     request = p.typed_intervention_policy_request_from_dict(
         json.loads(json.dumps({**defaults, **controls}, allow_nan=False)), limits=limits
     )
+    return request, seeds
+
+
+def construct_typed_policy(
+    record: dict[str, Any], draft: dict[str, Any], *, limits: p.CausalLimits
+) -> p.SampledTypedInterventionPolicy:
+    request, seeds = typed_policy_inputs(record, draft, limits=limits)
     streams = [np.random.default_rng(seed) for seed in seeds]
     result = p.sample_typed_intervention_policy(
         request, selection_rng=streams[0], value_rng=streams[1], calibration_rng=streams[2]

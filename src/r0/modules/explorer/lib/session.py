@@ -113,6 +113,11 @@ class ExplorerSession:
             from r0.modules.explorer.lib.seed_diversity import run_seed_diversity
 
             return {action: run_seed_diversity(self.output_dir, data)}
+        from r0.modules.explorer.lib.intervention_chain_actions import chain_action
+
+        chain = chain_action(self, action, data)
+        if chain is not None:
+            return chain
         from r0.modules.explorer.lib.training_sampler import training_action
 
         training = training_action(self, action, data)
@@ -169,7 +174,12 @@ class ExplorerSession:
             self.intervention = None
             return self._view()
         if action == "examples":
-            return {"examples": recipe_examples(), "output_dir": str(self.output_dir)}
+            examples = recipe_examples()
+            return {
+                "examples": examples,
+                "examples_json": {key: json.dumps(value) for key, value in examples.items()},
+                "output_dir": str(self.output_dir),
+            }
         if action == "view":
             return self._view()
         if action == "open_pair":

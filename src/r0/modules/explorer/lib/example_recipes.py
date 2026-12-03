@@ -7,9 +7,13 @@ from r0.modules.priors import (
     Combination,
     CompositeRecipe,
     FourierRecipe,
+    FrozenLinearFunction,
+    FunctionalCausalNode,
+    FunctionalCausalRecipe,
     FunctionComponent,
     GaussianProcessRecipe,
     GroupedLinearRecipe,
+    JointRootBase,
     LinearRecipe,
     PolynomialRecipe,
     QuadraticRecipe,
@@ -21,6 +25,22 @@ def recipe_examples() -> dict[str, Any]:
     """Editable starting points; not a production mixture or throughput claim."""
     recipes = {
         "Linear": LinearRecipe(),
+        "Causal chain example (linear fork)": FunctionalCausalRecipe(
+            LinearRecipe(
+                rows=32, context_rows=16, features=2, signal_features=2, active_features=2
+            ),
+            (
+                FunctionalCausalNode(
+                    (), FrozenLinearFunction(((1.25,),)), JointRootBase("gaussian", 1)
+                ),
+                FunctionalCausalNode(
+                    (), FrozenLinearFunction(((1.75,),)), JointRootBase("gaussian", 1)
+                ),
+                FunctionalCausalNode((0, 1), FrozenLinearFunction(((2.25, 1.5),))),
+            ),
+            ((0, 0), (1, 0)),
+            ((2, 0),),
+        ),
         "Grouped linear": GroupedLinearRecipe(),
         "Polynomial": PolynomialRecipe(),
         "Quadratic": QuadraticRecipe(),
