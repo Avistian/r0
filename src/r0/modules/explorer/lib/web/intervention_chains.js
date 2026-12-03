@@ -1,7 +1,8 @@
 "use strict";
 let chainDraftEpisode = null, chainControlFamily = null;
 const ordinaryChainSources = new Set(["functional-causal-v1", "functional-causal-v2", "native-causal-v1", "native-vector-causal-v1", "converted-causal-v1", "gp-root-dag-v1", "gp-root-calibration-v1", "gp-root-calibration-query-v1", "recursive-population-graph-v1", "calibrated-population-graph-v1", "calibrated-population-query-v1"]);
-const retainedChainVersions = new Set(["intervention-chain-r0-v1", "gp-intervention-chain-r0-v1", "row-population-chain-r0-v1"]);
+for (const version of ["fitted-functional-causal-v1", "sampled-fitted-functional-causal-v1", "population-fitted-functional-causal-v1", "sampled-population-fitted-functional-causal-v1", "xgboost-fitted-functional-causal-v1", "sampled-xgboost-functional-causal-v1", "population-xgboost-graph-v1", "sampled-population-xgboost-graph-v1"]) ordinaryChainSources.add(version);
+const retainedChainVersions = new Set(["intervention-chain-r0-v1", "gp-intervention-chain-r0-v1", "row-population-chain-r0-v1", "population-xgboost-intervention-chain-r0-v1"]);
 function chainButton(id, enabled) {
   $(id).disabled = !enabled;
   $(id).dataset.unavailable = String(!enabled);
@@ -19,13 +20,15 @@ function resetChainView() {
   $("chain-controls").hidden = true;
   $("chain-policy").value = "";
   const recipe = current?.view.recipe.recipe;
-  const chained = retainedChainVersions.has(recipe?.version);
-  const supported = chained || ordinaryChainSources.has(recipe?.version);
+  const recordKeys = Object.keys(current?.view.recipe || {});
+  const plain = recordKeys.length === 4 && recordKeys.every(key => ["recipe", "seed", "task_id", "execution"].includes(key));
+  const chained = plain && retainedChainVersions.has(recipe?.version);
+  const supported = plain && (chained || ordinaryChainSources.has(recipe?.version));
   chainButton("chain-load", supported);
   for (const id of ["chain-replay", "chain-reset", "chain-download"]) chainButton(id, chained);
   $("chain-notice").textContent = supported
-    ? `${chained ? recipe.steps.length : 0} retained policy steps. Each append is saved with its immediate parent and original source. Source-bound chains retain actual GP roots or row-owned forests and the original target calibration.`
-    : "Nested policies support ordinary, retained GP and row-population causal sources. Sampled-graph and observation wrappers remain unsupported.";
+    ? `${chained ? recipe.steps.length : 0} retained policy steps. Each append is saved with its immediate parent and original source. Chains retain original fits, GP roots or row-owned forests and target calibration. Exported mechanism edits do not refit a model.`
+    : "Nested policies support ordinary, frozen fitted, retained GP and row-population causal sources. Other sampled-graph and observation wrappers remain unsupported.";
   table("chain-steps", ["Order", "Sampling basis", "Selected nodes", "Immediate parent"],
     (chained ? recipe.steps : []).map((step, index) => [index + 1, step.basis, step.policy.selected.join(", "), step.parent_id]));
   chainControlFamily = chained ? $("family").value : null;
