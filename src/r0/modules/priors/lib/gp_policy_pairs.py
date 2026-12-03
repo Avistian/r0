@@ -48,7 +48,7 @@ def compare_gp_policy_pair(
         "pair_id": record_fingerprint(
             ("sampled-gp-policy-pair-v1", before.episode_id, after.episode_id)
         ),
-        "selected": recipe.selected,
+        "selected": list(recipe.selected),
         "policy_kind": recipe.request.kind,
         "bounds_lifecycle": recipe.request.bounds_lifecycle,
         "reference_population_id": (

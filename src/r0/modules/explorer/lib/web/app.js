@@ -13,7 +13,7 @@ const format = value => {
 
 async function request(action, data = {}) {
   if(current && isObservation(current.view.recipe.recipe) && action === "graph") data={...limits(),...data};
-  if (current && ["dual_target_view", "dual_target_export", "tree_workbench", "observation_view", "difficulty_view", "row", "parameters", "export", "curve", "gp_curve", "graph", "pair", "pair_export", "mechanism", "network_draft", "observation_draft", "edit", "edit_export", "intervention_controls", "intervene", "intervention_graph", "intervention_export", "population_calibrate", "population_query", "population_dag_replay", "population_dag_controls"].includes(action)) data = {...data, expected_episode_id: current.view.episode_id};
+  if (current && ["dual_target_view", "dual_target_export", "tree_workbench", "observation_view", "difficulty_view", "row", "parameters", "export", "curve", "gp_curve", "graph", "pair", "pair_export", "mechanism", "network_draft", "observation_draft", "edit", "edit_export", "intervention_controls", "intervene", "sample_intervention_policy", "gp_root_replay", "gp_root_controls", "gp_root_query", "gp_root_calibrate", "intervention_graph", "intervention_export", "population_calibrate", "population_query", "population_dag_replay", "population_dag_controls"].includes(action)) data = {...data, expected_episode_id: current.view.episode_id};
   if (["graph", "pair", "open_pair", "mechanism", "network_draft", "observation_draft", "edit", "intervention_controls"].includes(action)) data = {...data, ...explorationLimits()};
   if (window.r0request) return window.r0request(action, data);
   const response = await fetch("/api", {
