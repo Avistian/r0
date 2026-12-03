@@ -25,6 +25,10 @@ from .calibrated_query_admission import preflight_calibrated_query as preflight_
 from .population_calibration_construction import (
     construct_calibrated_population as construct_calibrated_population,
 )
+from .population_chain_records import PopulationInterventionChain as PopulationInterventionChain
+from .population_chain_sampling import (
+    sample_population_intervention_chain as sample_population_intervention_chain,
+)
 from .population_generation_identity import (
     preflight_calibrated_generation as preflight_calibrated_generation,
 )
