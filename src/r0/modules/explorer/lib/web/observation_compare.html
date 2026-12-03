@@ -1,0 +1,25 @@
+<details id="observation-compare-panel">
+  <summary>Compare observation severity</summary>
+  <p>Compare a declared alternative on the same clean source. The active dataset stays unchanged. Counts describe visible distortion, not measured information or training usefulness.</p>
+  <button id="observation-compare-prepare" type="button">Load retained observation controls</button>
+  <p id="observation-compare-notice">Load controls before comparing. Clean values and labels are privileged diagnostics.</p>
+  <details><summary>Alternative observation controls</summary>
+    <label>Mask-only alternative <select id="observation-compare-mode"><option value="mcar">MCAR</option><option value="mar">MAR</option><option value="mnar-self">MNAR: own value</option><option value="mnar-target">MNAR: target (diagnostic)</option><option value="mnar-latent">MNAR: retained latent driver</option></select></label>
+    <button id="observation-compare-mask" type="button">Replace draft with mask-only controls</button>
+    <p>Mask-only replaces the draft pipeline explicitly. MAR initially masks x0 using x1; edit columns and coefficients for your source. MNAR latent requires retained driver truth.</p>
+    <label>Public observation sequence or missingness plan JSON<textarea id="observation-compare-document" rows="12"></textarea></label>
+  </details>
+  <label>Observation seed<input id="observation-compare-seed" value="0" inputmode="numeric"></label>
+  <label>Original row IDs<input id="observation-compare-rows" value="0,1"></label>
+  <label>First column<input id="observation-compare-column" type="number" min="0" value="0"></label>
+  <button id="observation-compare-run" type="button">Compare observation alternative</button>
+  <div id="observation-compare-result" hidden>
+    <p id="observation-compare-rng"></p><p id="observation-compare-count-note"></p>
+    <h4>Current learner-visible inputs</h4><div id="observation-compare-before"></div>
+    <h4>Alternative learner-visible inputs</h4><div id="observation-compare-after"></div>
+    <p id="observation-compare-mapping"></p><div id="observation-compare-counts"></div>
+    <details id="observation-compare-truth"><summary>Privileged clean source — diagnostic, not training input</summary><div id="observation-compare-clean"></div></details>
+    <details><summary>Feature schemas and declared controls</summary><pre id="observation-compare-record"></pre></details>
+    <button id="observation-compare-download" type="button">Download observation comparison JSON</button>
+  </div>
+</details>

@@ -1,6 +1,6 @@
 """Read-only workbenches and diagnostics bound to the active dataset."""
 
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, cast
 
 from r0.modules.explorer.lib.construction import caller_limits
 
@@ -12,6 +12,7 @@ def workbench_action(
     session: "ExplorerSession", action: str, data: dict[str, Any]
 ) -> dict[str, Any] | None:
     if action not in (
+        "observation_compare",
         "tree_response",
         "tree_workbench",
         "observation_view",
@@ -38,6 +39,32 @@ def workbench_action(
                 component=data.get("component"),
                 axes=data.get("axes"),
                 points=data.get("points", 9),
+                limits=caller_limits(data),
+            )
+        }
+    if action == "observation_compare":
+        from r0.modules.explorer.lib.observation_compare import (
+            compare_observation_view,
+            observation_compare_draft,
+        )
+
+        if data.get("draft") is True:
+            return {action: observation_compare_draft(session.task)}
+        seed = data.get("seed", 0)
+        if type(seed) is str and seed.isascii() and seed.isdecimal():
+            seed = int(seed)
+        if type(seed) is not int:
+            raise ValueError("Observation comparison requires valid column and seed")
+        document = data.get("document")
+        if type(document) is not dict:
+            raise ValueError("Observation comparison requires a JSON object of public controls")
+        return {
+            action: compare_observation_view(
+                session.task,
+                cast(dict[str, Any], document),
+                data.get("indices", [0]),
+                seed=seed,
+                column_start=data.get("column_start", 0),
                 limits=caller_limits(data),
             )
         }
