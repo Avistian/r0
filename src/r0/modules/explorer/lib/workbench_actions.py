@@ -1,0 +1,41 @@
+"""Read-only workbenches and diagnostics bound to the active dataset."""
+
+from typing import TYPE_CHECKING, Any
+
+from r0.modules.explorer.lib.construction import caller_limits
+
+if TYPE_CHECKING:
+    from r0.modules.explorer.lib.session import ExplorerSession
+
+
+def workbench_action(
+    session: "ExplorerSession", action: str, data: dict[str, Any]
+) -> dict[str, Any] | None:
+    if action not in ("tree_workbench", "observation_view", "difficulty_view"):
+        return None
+    if session.task is None:
+        raise ValueError("generate or open a dataset before inspecting it")
+    if data.get("expected_episode_id", session.task.episode_id) != session.task.episode_id:
+        raise ValueError("active dataset changed; refresh the displayed dataset")
+    if action == "difficulty_view":
+        from r0.modules.explorer.lib.difficulty_view import inspect_difficulty_view
+
+        return {action: inspect_difficulty_view(session.task)}
+    if action == "observation_view":
+        from r0.modules.explorer.lib.observation_view import inspect_observation_view
+
+        return {
+            action: inspect_observation_view(
+                session.task,
+                data.get("indices", [0]),
+                column_start=data.get("column_start", 0),
+                limits=caller_limits(data),
+            )
+        }
+    from r0.modules.explorer.lib.tree_workbench import inspect_tree_workbench
+
+    return {
+        action: inspect_tree_workbench(
+            session.task, data.get("indices", [0]), limits=caller_limits(data)
+        )
+    }

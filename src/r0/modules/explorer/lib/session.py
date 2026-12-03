@@ -17,6 +17,7 @@ from r0.modules.explorer.lib.construction import (
 )
 from r0.modules.explorer.lib.curves import inspect_gp_curve, inspect_response_curve
 from r0.modules.explorer.lib.edits import SavedEdit, create_edit, open_edit
+from r0.modules.explorer.lib.example_recipes import recipe_examples
 from r0.modules.explorer.lib.exports import replay_bundle
 from r0.modules.explorer.lib.identities import identity_numbers as _identity_numbers
 from r0.modules.explorer.lib.inspection import inspect_rows, inspect_task
@@ -29,40 +30,11 @@ from r0.modules.explorer.lib.interventions import (
 from r0.modules.explorer.lib.saved import load_saved, run_saved, run_saved_document
 from r0.modules.generation import RecipeSampling, RunRequest
 from r0.modules.priors import (
-    Combination,
-    CompositeRecipe,
-    FourierRecipe,
-    FunctionComponent,
-    GaussianProcessRecipe,
-    GroupedLinearRecipe,
     LinearRecipe,
-    PolynomialRecipe,
-    QuadraticRecipe,
-    SmoothRecipe,
     TrainingTask,
     recipe_from_dict,
     sample_recipe,
 )
-
-
-def recipe_examples() -> dict[str, Any]:
-    """Editable starting points; not a production mixture or throughput claim."""
-    recipes = {
-        "Linear": LinearRecipe(),
-        "Grouped linear": GroupedLinearRecipe(),
-        "Polynomial": PolynomialRecipe(),
-        "Quadratic": QuadraticRecipe(),
-        "Random Fourier features": FourierRecipe(),
-        "Periodic": FourierRecipe(family="periodic", terms=16),
-        "Smooth radial": SmoothRecipe(),
-        "Smooth sinusoidal": SmoothRecipe(family="sinusoidal"),
-        "Exact Gaussian process": GaussianProcessRecipe(),
-        "Composition": CompositeRecipe(
-            components=(FunctionComponent(LinearRecipe()), FunctionComponent(PolynomialRecipe())),
-            expression=Combination("product", (0, 1)),
-        ),
-    }
-    return {name: asdict(recipe) for name, recipe in recipes.items()}
 
 
 class ExplorerSession:
@@ -138,6 +110,11 @@ class ExplorerSession:
         training = training_action(self, action, data)
         if training is not None:
             return training
+        from r0.modules.explorer.lib.workbench_actions import workbench_action
+
+        workbench = workbench_action(self, action, data)
+        if workbench is not None:
+            return workbench
         from r0.modules.explorer.lib.population_workbench import population_action
 
         population = population_action(self, action, data)

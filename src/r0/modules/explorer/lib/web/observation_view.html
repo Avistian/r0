@@ -1,0 +1,20 @@
+<article id="observation-view">
+<p class="eyebrow">OBSERVATION PIPELINE</p><h3>From clean values to training inputs</h3>
+<p class="muted">Follow the same original rows through retained transformations. Missing cells are shown as Missing. Query labels and clean source values are diagnostic truth, not training inputs.</p>
+<div class="chart-controls"><label>Original row indices (up to 16)<input id="observation-view-rows" value="0,1"></label><label>First feature column<input id="observation-view-column" type="number" min="0" step="1" value="0"></label><button id="observation-view-load">Inspect observations</button></div>
+<p id="observation-view-notice" class="muted" aria-live="polite"></p>
+<div id="observation-view-content" hidden>
+<h4>Learner-visible final values</h4><p class="muted">Only context labels are shown. Up to 32 feature columns are displayed.</p><div id="observation-view-final" class="graph-scroll"></div>
+<h4>Feature types and category codes</h4><div id="observation-view-schema" class="graph-scroll"></div>
+<h4>Missingness in the final dataset</h4><p id="observation-view-mask-summary"></p><div id="observation-view-mask-counts" class="graph-scroll"></div>
+<details id="observation-view-diagnostics"><summary>Diagnostic truth and pipeline stages — not training input</summary>
+<p class="muted">These privileged views include clean source values, query labels, mask settings and intermediate targets. They are for inspecting generation, not predictor inputs.</p>
+<div class="chart-grid"><article><h4>Clean source</h4><p id="observation-view-clean-note" class="muted"></p><div id="observation-view-clean" class="graph-scroll"></div></article><article><h4>Final observed values</h4><div id="observation-view-observed" class="graph-scroll"></div></article></div>
+<h4>Retained transformation steps</h4><div id="observation-view-stage-list"></div><p id="observation-view-intermediate-note" class="muted"></p><div id="observation-view-stages"></div>
+<h4>Mask mechanism and requested severity</h4><div id="observation-view-mask-plans" class="graph-scroll"></div>
+<h4>Selected cells and mask probabilities</h4><p class="muted">Final missingness flags, after any imputation:</p><div id="observation-view-masks" class="graph-scroll"></div><p class="muted">Retained masking probabilities, not observed missingness rates:</p><div id="observation-view-probabilities" class="graph-scroll"></div><p id="observation-view-driver-note" class="muted"></p><div id="observation-view-driver" class="graph-scroll"></div>
+<details><summary>Exact retained controls and provenance</summary><pre id="observation-view-record"></pre></details>
+<button id="observation-view-download">Download diagnostic view JSON</button>
+</details>
+</div>
+</article>
