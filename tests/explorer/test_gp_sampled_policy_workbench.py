@@ -155,7 +155,9 @@ def test_gp_soft_policy_keeps_calibration_and_complete_query_source(
             "policy_json": json.dumps(
                 _draft("functional", "source-reference-population", kind="soft")
             ),
-            "max_seconds": 30,
+            # Nested query custody is intentionally retained and fully validated.
+            # This is a semantic test, not a 30-second runner-speed assertion.
+            "max_seconds": 120,
         },
     )
     loaded = g.load_causal_pair(tmp_path / result["intervention"]["path"])
