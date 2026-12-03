@@ -28,9 +28,9 @@ def fresh_source_request(request: RunRequest) -> bool:
     if request.construction is not None and (
         json.loads(request.construction.controls_json).get("topology") == "source-quality-retry"
     ):
-        from r0.modules.generation.lib.quality_retry import quality_controls
+        from r0.modules.generation.lib.quality_freshness import quality_request_is_fresh
 
-        return fresh_source_request(quality_controls(request)[0])
+        return quality_request_is_fresh(request)
 
     from r0.modules.priors import CausalLimits, DirectForestRecipe, MitraRecipe, TabForestRecipe
 

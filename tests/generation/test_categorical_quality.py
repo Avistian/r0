@@ -242,3 +242,25 @@ def test_online_abort_keeps_selector_evidence_and_unadvanced_cursor():
         with pytest.raises(ValueError, match="source quality run aborted") as again:
             next(resumed)
         assert again.value.__dict__["evidence"] == evidence
+
+
+@pytest.mark.parametrize("family", ["native", "converted"])
+def test_default_fresh_mixture_delivers_distinct_addressed_quality_mechanisms(
+    tmp_path: Path, family: str
+):
+    quality = g.request_from_dict(
+        json.loads(Path(f"configs/generation/quality-dynamic-{family}.json").read_text())
+    )
+    request = g.categorical_source_request(
+        (("quality", 1, quality),), seed=21, count=2, max_seconds=60, max_bytes=32_000_000
+    )
+    report = g.run_generation(request, tmp_path)
+    assert (report.completed, report.failed) == (2, 0)
+    saved = [task for path in sorted(tmp_path.rglob("data-*.zip")) for task in g.load_group(path)]
+    assert len({task.source_task_id for task in saved}) == 2
+    mechanisms = [
+        json.loads(task.recipe_json)["quality_retry"]["attempts"][0]["source"]["recipe"]
+        for task in saved
+    ]
+    assert mechanisms[0]["initial"] != mechanisms[1]["initial"]
+    assert g.run_generation(request, tmp_path).attempted == 0

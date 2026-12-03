@@ -10,7 +10,10 @@ receipt. Request matching verifies the selector before recursively validating
 its selected effective request. Exhausted valid tasks stay delivered with
 `accepted_by_source=False`; the online stream refuses to acknowledge them as
 trained. Fresh-mixture admission delegates to the underlying quality source;
-a fixed frozen source does not become fresh merely by adding retries.
+a fixed frozen recipe does not become fresh merely by adding retries. The admitted
+v2/v3 native, native-vector and converted construction paths are different: their
+controller explicitly re-addresses construction seeds per task and attempt, so
+these paths qualify as fresh once their source adapter admits them.
 
 Aborted quality candidates carry a `categorical-quality-aborted-v1` envelope in
 both online exceptions and durable saved failure sidecars. It includes the outer
