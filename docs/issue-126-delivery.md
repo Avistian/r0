@@ -11,18 +11,18 @@ Nothing here closes the issue or substitutes UI tests for generator correctness.
 | Local and Colab create/open/replay/export and original rows | Existing shared session retained; first slice local checks; interactive Colab pending |
 | Mechanism nodes, equations, innovations, calibration, ancestry, hidden/inactive/saturated overlays and dimensional edges | Existing graph/network workbenches retained; portfolio audit and missing views pending |
 | Edits, hard/soft matched/population interventions, fixed fit/query/reference and saved comparisons | Existing controls retained in Edit & compare; full combination audit pending |
-| Across-seed diversity, valid extremes, rejection/filter effects and requested/realized/resource diagnostics | Bounded context learning curves in #293; explicit seed campaigns with retained failures, actual adjacency, context probes and requests in #305. Broad diversity and original-versus-filtered distribution dashboard pending |
+| Across-seed diversity, valid extremes, rejection/filter effects and requested/realized/resource diagnostics | Bounded context learning curves in #293; explicit seed campaigns with retained failures, actual adjacency, context probes and requests in #305. Request-bound retry reasons/filter statistics and first-candidate versus returned context distributions are implemented in #320, including exhausted returns and legacy all-row scope. Broader population distributions remain pending |
 | T29-01–08: trees, ensembles, paths, boundaries, occupancy, probabilities, disagreement, boosting and matched surfaces | Retained tree diagrams, exact paths, occupancy, fitted/soft reductions and observed clean-source views in #292/#293; exact component-input responses and boundary probes in #301. The historical #306 audit remains retained. #306/#309/#313/#315 address fitted/XGBoost/retry bindings, selected original row owners and explicit caps. The final 36-case audit has 33 inspectable tree cases and three explicitly unavailable source-tree cases (two compiled snapshots and one MLP stratum); complete portfolio walkthroughs remain pending |
-| O30-01–06: clean/transformed/masked tables, types, category maps, calibrated values and visibility | Clean/final and retained intermediate tables, masks, category maps and privileged separation in #293; matched severity/pipeline alternatives and observable distortion counts in #302; full portfolio walkthroughs remain pending |
+| O30-01–06: clean/transformed/masked tables, types, category maps, calibrated values and visibility | Clean/final and retained intermediate tables, masks, category maps and privileged separation in #293; matched severity/pipeline alternatives and observable distortion counts in #302; all34 packaged observation requests generated/inspected/reopened through both the public session and visible browser in #319. Thirty newly discoverable presets preserve original requests. Further composition coverage remains pending |
 | M30-01–04: proposed/accepted/rejected/queued/consumed, retries, cache, policies, coverage and displaced mixture | Saved campaign and rank-checkpoint accounting with explicit denominators in #296. Before/after declared quotas, share displacement and changed source requests in #304. Queue/cache measurements remain unavailable; actual policy-update and filtered-distribution comparison remain pending |
 | Learning examples, failure modes, exercises/answers; 60/40 proposed vs 30/40 accepted | Stump/depth-two routing, mean-probability versus vote, and 60/40 → 30/40 accounting exercises implemented; other transferred flows still need examples. Downstream benefit remains unmeasured |
 | Saved views, task cards, diagrams, downloads and visible family-state restoration | First slice navigation/draft checks; full portfolio evidence pending |
-| Nested intervention environments: original/parent lineage, basis and overlap precedence | Ordinary functional/native/vector/converted origin/current policy chains, retained serialization and overlap precedence in #303. Explorer chain controls/save/replay in #307 and cumulative origin/parent/current traces in #311 are implemented. Population/GP nested adapters remain in progress |
+| Nested intervention environments: original/parent lineage, basis and overlap precedence | Ordinary functional/native/vector/converted origin/current policy chains, retained serialization and overlap precedence in #303. Explorer chain controls/save/replay in #307 and cumulative origin/parent/current traces in #311 are implemented. GP-bound backend chains and saved explorer controls/traces are implemented in #317/#321; row-population chains remain in progress |
 | Sampled GP-root population policies: four runtimes, references, calibration, typed addresses and meaningful hard/soft changes | Full generator integration has public sampler, recipe decoder, generation, replay, paired comparisons and traces. Guarded explorer dispatch, saved comparisons, activation and fixed-identity replay implemented in this increment. Four-runtime/reference backend matrix and local browser workflows verified; hosted Colab remains pending |
-| Independent/support/batch/row-owned fitted policy compositions and fit identity | Existing independent-fit admission checked in #312; frozen batch-reference/mixed-independent policies in #314 and exact split-aware support references in #316. Row-owned policies and UI in #308/#310. Actual batch passes, population XGBoost, automatic refitting and nested combinations remain pending |
+| Independent/support/batch/row-owned fitted policy compositions and fit identity | Existing independent-fit admission checked in #312; frozen batch-reference/mixed-independent policies in #314 and exact split-aware support references in #316. Row-owned policies and UI in #308/#310. Whole-source population XGBoost policies are implemented in #318. Actual batch passes, automatic refitting and remaining nested combinations are in progress |
 | Dual-target fixed-boundary diagnostic trace/view, equality routing and paired exports | Exact declared/effective cutpoints, equality routing, original rows and paired replay ZIPs implemented in #297; spatial picker integration verified with #295 |
 | Typed parent/topology/policy, spatial and dual-target advanced controls | Typed-policy/topology controls retained; spatial and dual-target entry points added in #295/#297. Typed-parent entry points in #298 and sampled-XGBoost priors in #299; complete composition audit pending |
-| Sampled XGBoost parameters, actual fitted plans, population-policy composition and rollback | Sampled independent XGBoost priors, actual fitted-plan inspection and frozen Next in #299. Frozen sampled fitted policies retain parameter samples in #312/#314/#316. Population XGBoost and automatic fitting compositions remain pending |
+| Sampled XGBoost parameters, actual fitted plans, population-policy composition and rollback | Sampled independent XGBoost priors, actual fitted-plan inspection and frozen Next in #299. Frozen sampled fitted policies retain parameter samples in #312/#314/#316. Whole-source population XGBoost policies retain original fits and parameter samples in #318; automatic fitting compositions remain pending |
 | Supporting serialization/replay/resources/environment checks | Extend only for actual delivered workflows; pending audit |
 | Local and interactive-Colab generation/edit/compare/save/reopen evidence | Local first-slice walkthrough; full family portfolio and hosted Colab PENDING |
 
@@ -31,7 +31,7 @@ synthetic generation and browser success do not establish training benefit.
 
 ## Current published increments
 
-PRs #289–#316 have been published as reviewable slices; none is merged by this
+PRs #289–#321 have been published as reviewable slices; none is merged by this
 work. PR draft/readiness states are maintained on GitHub, not frozen in this map.
 Combined source `fa0933c361253238b5c904415982c78975b39fb2` passed all `make check`
 gates: 4,091 passed, 1 skipped and 2 deselected. The default tests took 279.55
@@ -52,3 +52,14 @@ This evidence does not establish full family/composition coverage, hosted Colab
 acceptance or downstream training benefit. Training/evaluation smoke targets were
 previously attempted but their CLI commands are not implemented. Full focused
 matrices stay separate from representative fast-suite cases.
+
+The next combined source through #321 is
+`99fa3c7ebe0cda6926c878a2c8201b4aa7bca011`. Its
+[qualification packet](evidence/issue-126-observation-presets/integrated/README.md)
+retains 37 focused regressions and fresh GP-chain/rejection browser workflows.
+All 4,102 default tests and static gates passed; the contended 316.20s test time
+missed the five-minute target. Applying the documented fast/exhaustive selection
+follow-up to the same source passed 4,104 tests in 265.32s (4m25s); all complete
+workflow tests remain in the exhaustive suite.
+CI repairs are tracked independently from local qualification; review-ready does
+not imply every GitHub run or the entire issue has passed.
