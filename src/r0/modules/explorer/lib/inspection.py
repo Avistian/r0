@@ -156,74 +156,81 @@ def inspect_task(task: TrainingTask, *, sample_rows: int = 512) -> dict[str, Any
         view["target_origin"] = task.target_origin
         native = record["recipe"]
         view["native_construction"] = native["version"]
-        native_record = record
-        if native["version"] == "sampled-typed-topology-r0-v1":
-            native = native["graph"]
-            native_record = {**record, "recipe": native}
-        if native["version"] == "population-xgboost-graph-v1":
-            native = native["base"]
-            native_record = {**record, "recipe": native}
-        if native["version"] == "gp-root-intervention-v1":
-            native = native["change"]
-            native_record = {**record, "recipe": native}
-        if native["version"] in ("gp-root-calibration-v1", "gp-root-calibration-query-v1"):
-            native = native["original"]
-        if native["version"] == "gp-root-dag-v1":
-            native = native["base"]
-            native_record = {**record, "recipe": native}
-        if native["version"] in (
-            "calibrated-population-graph-v1",
-            "calibrated-population-query-v1",
-            "calibrated-population-intervention-v1",
-        ):
-            native = native["original"]
-            native_record = {**record, "recipe": native}
-        if native["version"] == "recursive-population-graph-v1":
-            native = native["request"]["base"]
-            native_record = {**record, "recipe": native}
-        elif native["version"] == "recursive-population-graph-intervention-v1":
-            native = native["change"]
-            native_record = {**record, "recipe": native}
-        if native["version"] == "sampled-typed-intervention-policy-v1":
-            native = native["runtime"]
-            native_record = {**record, "recipe": native}
-        if native["version"] == "causal-intervention-v1":
-            native = native["base"]
-        if native["version"] in ("converted-causal-v1", "sampled-converted-graph-v1"):
-            from r0.modules.explorer.lib.converted import converted_target_view
-
-            view.update(converted_target_view(native_record))
+        if native["version"].startswith("tabicl-"):
+            view["source_observations"] = True
+            view["target_emission"] = "retained training-source labels"
         else:
-            if native["version"] in ("sampled-native-graph-v1", "sampled-native-vector-graph-v1"):
-                native = native["recipe"]
-            target_node = native["nodes"][native["target"][0]]
-            domain = (
-                target_node["domains"][native["target"][1]]
-                if native["version"] == "native-vector-causal-v1"
-                else target_node["domain"]
-            )
-            original_domain = domain
-            changes = native_record["recipe"].get("interventions", ())
-            target_node_index, target_variable = native["target"]
-            relevant = [
-                c
-                for c in changes
-                if c["node"] == target_node_index
-                and ("variable" not in c or c["variable"] == target_variable)
-            ]
-            for change in relevant:
-                if change.get("domain") is not None:
-                    domain = change["domain"]
-            view["target_emission"] = domain["emission"]
-            if domain != original_domain:
-                view["original_target_emission"] = original_domain["emission"]
-                view["original_target_frequency_weights"] = original_domain.get("frequencies")
-                view["original_target_domain"] = original_domain
-                view["effective_target_domain"] = domain
-            if any(c.get("category") is not None for c in relevant):
-                view["original_target_emission"] = original_domain["emission"]
-                view["target_emission"] = "forced-category indicator"
-            view["target_frequency_weights"] = domain.get("frequencies")
+            native_record = record
+            if native["version"] == "sampled-typed-topology-r0-v1":
+                native = native["graph"]
+                native_record = {**record, "recipe": native}
+            if native["version"] == "population-xgboost-graph-v1":
+                native = native["base"]
+                native_record = {**record, "recipe": native}
+            if native["version"] == "gp-root-intervention-v1":
+                native = native["change"]
+                native_record = {**record, "recipe": native}
+            if native["version"] in ("gp-root-calibration-v1", "gp-root-calibration-query-v1"):
+                native = native["original"]
+            if native["version"] == "gp-root-dag-v1":
+                native = native["base"]
+                native_record = {**record, "recipe": native}
+            if native["version"] in (
+                "calibrated-population-graph-v1",
+                "calibrated-population-query-v1",
+                "calibrated-population-intervention-v1",
+            ):
+                native = native["original"]
+                native_record = {**record, "recipe": native}
+            if native["version"] == "recursive-population-graph-v1":
+                native = native["request"]["base"]
+                native_record = {**record, "recipe": native}
+            elif native["version"] == "recursive-population-graph-intervention-v1":
+                native = native["change"]
+                native_record = {**record, "recipe": native}
+            if native["version"] == "sampled-typed-intervention-policy-v1":
+                native = native["runtime"]
+                native_record = {**record, "recipe": native}
+            if native["version"] == "causal-intervention-v1":
+                native = native["base"]
+            if native["version"] in ("converted-causal-v1", "sampled-converted-graph-v1"):
+                from r0.modules.explorer.lib.converted import converted_target_view
+
+                view.update(converted_target_view(native_record))
+            else:
+                if native["version"] in (
+                    "sampled-native-graph-v1",
+                    "sampled-native-vector-graph-v1",
+                ):
+                    native = native["recipe"]
+                target_node = native["nodes"][native["target"][0]]
+                domain = (
+                    target_node["domains"][native["target"][1]]
+                    if native["version"] == "native-vector-causal-v1"
+                    else target_node["domain"]
+                )
+                original_domain = domain
+                changes = native_record["recipe"].get("interventions", ())
+                target_node_index, target_variable = native["target"]
+                relevant = [
+                    c
+                    for c in changes
+                    if c["node"] == target_node_index
+                    and ("variable" not in c or c["variable"] == target_variable)
+                ]
+                for change in relevant:
+                    if change.get("domain") is not None:
+                        domain = change["domain"]
+                view["target_emission"] = domain["emission"]
+                if domain != original_domain:
+                    view["original_target_emission"] = original_domain["emission"]
+                    view["original_target_frequency_weights"] = original_domain.get("frequencies")
+                    view["original_target_domain"] = original_domain
+                    view["effective_target_domain"] = domain
+                if any(c.get("category") is not None for c in relevant):
+                    view["original_target_emission"] = original_domain["emission"]
+                    view["target_emission"] = "forced-category indicator"
+                view["target_frequency_weights"] = domain.get("frequencies")
         for feature, schema in zip(view["features"], task.feature_schema, strict=True):
             feature["kind"] = schema.kind
             feature["role"] = "native observed variable"
@@ -235,7 +242,22 @@ def inspect_task(task: TrainingTask, *, sample_rows: int = 512) -> dict[str, Any
                     ).tolist(),
                     "count": len(x),
                 }
-    if task.probabilities is None:
+    if task.classes and task.probabilities is None:
+        view["classification"] = {
+            "observed_counts": np.bincount(
+                y.astype(np.int64), minlength=len(task.classes)
+            ).tolist(),
+            "context_counts": np.bincount(
+                y[task.context_indices.cpu().numpy()].astype(np.int64), minlength=len(task.classes)
+            ).tolist(),
+            "query_counts": np.bincount(
+                y[task.query_indices.cpu().numpy()].astype(np.int64), minlength=len(task.classes)
+            ).tolist(),
+            "expected_counts": [None] * len(task.classes),
+            "entropy": None,
+            "maximum_probability": None,
+        }
+    elif task.probabilities is None:
         view["noise"] = _summary(y - scores[:, 0])
     else:
         probabilities = np.asarray(task.probabilities.detach().cpu().numpy(), dtype=np.float64)
