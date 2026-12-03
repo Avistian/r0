@@ -1,0 +1,33 @@
+<section id="learn-flows">
+<h3>Generate and compare observation and intervention flows</h3>
+<p>These deliberately simple, authored r0 examples use the public generators. They explain semantics, not paper sampling laws or training usefulness. Running them leaves your active dataset unchanged.</p>
+<button id="learn-flows-run" type="button">Generate worked comparisons</button>
+<p id="learn-flows-status" role="status" aria-live="polite">Run the examples to see actual generated values.</p>
+<article><h4>1. A zero is not a missingness indicator</h4>
+<p>The clean source always emits <code>[0, 2]</code> with structural target <code>3 × x1 = 6</code>. Mask column 1, then compare leaving it missing with explicit zero imputation. This example masks every value in that column on purpose; it is not a realistic training distribution.</p>
+<div id="learn-mask-table"></div>
+<p>Tables show only learner-visible values, the remaining mask, and context labels. A query label is withheld. After imputation the remaining mask is clear; values alone do not preserve which zero was imputed. Keep any required missingness indicator explicitly in your training representation.</p>
+<label>Exercise: can you infer both original values from the imputed pair [0, 0]?<select id="learn-mask-answer"><option value="">Choose an answer</option><option value="both-zero">Both original values were zero</option><option value="unknown">No, values alone are insufficient</option></select></label>
+<p id="learn-mask-feedback" role="status"></p>
+<details><summary>Answer and reasoning</summary><p>No. The first zero is an actual source value. The second replaces a hidden value of 2. That 2 is diagnostic source truth, not a feature available to the learner. The before-imputation mask distinguishes the two cells.</p></details></article>
+<article><h4>2. Ordered observations need ordered reasoning</h4>
+<p>Hold the source and identities fixed. On column 1, compare <code>clip(2x + 1, −1, 3)</code> with <code>2 × clip(x, −1, 3) + 1</code>. For <code>x = 2</code>, the first flow is <code>2 → 5 → 3</code>; the second is <code>2 → 2 → 5</code>. Neither feature-only flow changes the structural target.</p>
+<div id="learn-order-table"></div>
+<label>Exercise: first flow / second flow?<select id="learn-order-answer"><option value="">Choose an answer</option><option value="same">3 / 3</option><option value="ordered">3 / 5</option><option value="reverse">5 / 3</option></select></label>
+<p id="learn-order-feedback" role="status"></p>
+<details><summary>Answer and reasoning</summary><p>3 / 5. The clip removes the affine map's large value only when it runs last. These are observation maps, not causal surgery: a learner sees altered measurements while the clean structural target remains 6.</p></details></article>
+<article><h4>3. Sampling basis is separate from the parent being edited</h4>
+<p>Start with the same constant source [0, 2]. A soft edit makes both source biases 4. Now sample a hard clamp for column 1: the current basis has bounds [4, 4], while the original basis has bounds [2, 2]. Both operations edit the immediate parent, so column 0 remains 4. Finally change the soft biases to 10 after the current-basis clamp: the earlier clamp still keeps column 1 at 4.</p>
+<div id="learn-basis-table"></div>
+<label>Exercise: current-basis / original-basis column 1?<select id="learn-basis-answer"><option value="">Choose an answer</option><option value="same">4 / 4</option><option value="basis">4 / 2</option><option value="reverse">2 / 4</option></select></label>
+<p id="learn-basis-feedback" role="status"></p>
+<details><summary>Answer and reasoning</summary><p>4 / 2. Choosing original reference bounds does not reset the parent graph. The later soft edit yields [10, 4], not [10, 10], because it retains the earlier hard clamp. The targets are 12, 6 and 12 respectively.</p></details></article>
+<article><h4>4. A counterfactual keeps the original independent fit</h4>
+<p>This comparison uses actual retained GP-root draws and a fit on 32 separately identified rows. The target equation is <code>raw y = 3 × x1</code>. Clamp x1 to 2, making raw y exactly 6, and apply the original center and scale. The table below is diagnostic target truth, not learner query labels.</p>
+<div id="learn-fit-table"></div>
+<label>Exercise: compute (6 − original center) / original scale<input id="learn-fit-answer" type="number" step="any" placeholder="Use the displayed fit"></label>
+<p id="learn-fit-feedback" role="status"></p>
+<details><summary>Answer and reasoning</summary><p id="learn-fit-solution">Generate the comparison to see its actual fitted constants.</p><p>Reuse the original fit. Fitting on the changed query targets would create a different experiment and expose query outcomes to preprocessing. No query refit is performed here.</p></details></article>
+<button id="learn-flows-check" type="button" disabled>Check my answers</button>
+<details id="learn-flow-truth"><summary>Diagnostic truth and reproducible records — never predictor inputs</summary><p>This separate view includes clean values and withheld query labels for checking the teaching examples. Full recipe records also reveal the generator. They are privileged diagnostics, not a learner batch.</p><pre id="learn-flow-truth-values"></pre><button id="learn-flows-download" type="button" disabled>Download diagnostic lesson records</button></details>
+</section>
