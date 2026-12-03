@@ -1,0 +1,6 @@
+{
+  "status": "FAIL",
+  "url": "http://127.0.0.1:8801/",
+  "cases": [],
+  "error": "AssertionError [ERR_ASSERTION]: Population DAG: functional linear → row forest → linear\n+ actual - expected\n\n  [\n+   '',\n+   '',\n+   ''\n-   '16',\n-   '2',\n-   'regression'\n  ]\n"
+}
