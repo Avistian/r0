@@ -3,9 +3,12 @@
   "url": "http://127.0.0.1:8801/",
   "steps": [
     {
+      "manual_integral_float": "preserved through textarea, row edit and generation"
+    },
+    {
       "case": "functional_three_step_chain",
-      "original": "8969ee313e96d6e2789104481d607b5c867deb63d843fb3e4ded15e60ef63e30",
-      "chain": "2649d9cfd63e037c100c9715b039caea2e91f948c2dbd5e60ae7717274923788",
+      "original": "5d85138d718bf595a72ba7133dd79467703ee1568c471254ad74ce0b44842fa8",
+      "chain": "db6d23379636d1c3ea5bd34fc7a2be91c04ceaa16dc87222f91bacf3e2dae14b",
       "ordered_basis": [
         "origin",
         "current",

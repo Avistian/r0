@@ -18,7 +18,7 @@ $("generator").addEventListener("change", event => {
 });
 $("family").onchange = () => act("Loading generator settings…", async () => {
   const next = $("family").value;
-  fillControls(JSON.parse(familyDrafts.get(next) || JSON.stringify(examples[next])));
+  fillControls(parseRecipeJSON(familyDrafts.get(next) || pretty(examples[next])));
 });
 
 // Common shape changes keep dependent defaults valid; expert edits stay explicit.

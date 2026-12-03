@@ -112,7 +112,9 @@ def test_invalid_policy_keeps_active_parent_and_saved_source(tmp_path: Path):
 
 def test_tiny_chain_example_and_unsupported_source_boundary(tmp_path: Path):
     session = ExplorerSession(tmp_path)
-    examples = session.request("examples", {})["examples"]
+    response = session.request("examples", {})
+    examples = response["examples"]
+    assert response["examples_json"] == {key: json.dumps(value) for key, value in examples.items()}
     recipe = p.recipe_from_dict(examples["Causal chain example (linear fork)"])
     assert isinstance(recipe, p.FunctionalCausalRecipe)
     assert recipe.task.rows == 32

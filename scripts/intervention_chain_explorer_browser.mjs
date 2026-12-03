@@ -30,7 +30,18 @@ async function action(selector) {
 const results={status:"RUNNING",url,steps:[]};
 try {
   await waitFor("Object.keys(constructionExamples).length>0");
-  await choose("#family","Causal chain example (linear fork)");await action("#generate");
+  await choose("#family","Causal chain example (linear fork)");
+  const authored=await evaluate("document.getElementById('recipe').value");
+  const integral=authored.replaceAll("1.25", "1.0").replaceAll("1.75", "2.0").replaceAll("2.25", "3.0").replaceAll("1.5", "2.0");
+  assert.notEqual(integral,authored);
+  await pointer("#manual-settings > summary");
+  await pointer("#manual-settings details > summary");
+  await enter("#recipe",integral);await waitFor("!busy");
+  await enter("#rows","40");await waitFor("!busy");
+  assert.match(await evaluate("document.getElementById('recipe').value"), /1\.0/);
+  await action("#generate");
+  assert.match(await evaluate("current.recipe_json"), /1\.0/);
+  results.steps.push({manual_integral_float:"preserved through textarea, row edit and generation"});
   const original=await evaluate("({id:current.view.episode_id,archive:current.archive,task:current.view.recipe.task_id})");
   await action('[data-view="compare"]');await pointer("#chain-panel > summary");
   await action("#chain-load");await choose("#chain-basis","origin");await action("#chain-append");

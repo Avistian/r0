@@ -16,8 +16,13 @@ training usefulness are NOT_MEASURED.
 The first failed result is retained. The initial tiny example used integral
 float matrix entries that generic browser JSON converted into integers. Hard
 policies worked, but the subsequent soft law correctly rejected a non-floating
-parameter group. The example now uses nonintegral float coefficients, without
-weakening sampler validation. A subsequent navigation check ran against a
+parameter group. The first workaround used nonintegral example coefficients. The follow-up fixes
+the general editor transport: exact example JSON and property-local number tokens
+preserve `1.0` through navigation and shape edits; generation sends raw recipe
+JSON. The final browser run manually changes the matrix to integral floats,
+generates it, and successfully appends a soft policy without weakening validation.
+The editor explicitly refuses browsers without `JSON.rawJSON`; compatibility was
+verified only in the retained Chromium run and Node 24 transport check. A subsequent navigation check ran against a
 server that still served the old cached page; final qualification restarted the
 owned server and verified its updated controls.
 

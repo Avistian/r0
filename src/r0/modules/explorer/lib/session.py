@@ -166,7 +166,12 @@ class ExplorerSession:
             self.intervention = None
             return self._view()
         if action == "examples":
-            return {"examples": recipe_examples(), "output_dir": str(self.output_dir)}
+            examples = recipe_examples()
+            return {
+                "examples": examples,
+                "examples_json": {key: json.dumps(value) for key, value in examples.items()},
+                "output_dir": str(self.output_dir),
+            }
         if action == "view":
             return self._view()
         if action == "open_pair":

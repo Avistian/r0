@@ -29,7 +29,8 @@ window.r0request = async (action, data) => {
         .replace("/* STYLES */", (assets / "style.css").read_text())
         .replace(
             "/* APPLICATION */",
-            (assets / "task_controls.js").read_text()
+            (assets / "recipe_json.js").read_text()
+            + (assets / "task_controls.js").read_text()
             + "\n"
             + (assets / "show.js").read_text()
             + "\n"

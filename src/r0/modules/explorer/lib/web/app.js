@@ -2,7 +2,7 @@
 const $ = id => document.getElementById(id);
 let examples = {}, current = null, busy = false;
 const number = id => Number($(id).value);
-const pretty = value => JSON.stringify(value, null, 2);
+const pretty = value => recipeJSONStringify(value);
 const format = value => {
   if (value === null) return "unavailable";
   const number = Number(value), magnitude = Math.abs(number);
@@ -47,12 +47,7 @@ async function act(message, work) {
   }
 }
 
-function parseRecipe() {
-  return JSON.parse($("recipe").value, (key, value) => {
-    if (key === "split" && typeof value === "number" && !Number.isSafeInteger(value)) throw new Error("Write large split identifiers as quoted decimal strings to preserve every digit.");
-    return value;
-  });
-}
+function parseRecipe() { return parseRecipeJSON($("recipe").value); }
 function fillControls(recipe) {
   const task = taskControls(recipe);
   const native=isCalibratedArchive(recipe) || ["native-causal-v1","sampled-native-graph-v1","native-vector-causal-v1","sampled-native-vector-graph-v1","converted-causal-v1","sampled-converted-graph-v1"].includes(recipe.version);
@@ -109,7 +104,7 @@ async function generate() {
     delete original.source.task;delete check.source.task;
     taskOverride=pretty(original)===pretty(check);
   }
-  const payload=taskOverride ? {record_json:current.recipe_json,population_identity:identity,population_task:taskControls(candidate)} : batch ? {record_json:current.recipe_json,population_identity:identity} : frozen ? {record_json:current.recipe_json,frozen_identity:identity} : {recipe:parseRecipe(),...identity};
+  const payload=taskOverride ? {record_json:current.recipe_json,population_identity:identity,population_task:taskControls(candidate)} : batch ? {record_json:current.recipe_json,population_identity:identity} : frozen ? {record_json:current.recipe_json,frozen_identity:identity} : {record_json:`{"recipe":${$("recipe").value},"seed":${JSON.stringify(identity.seed)},"task_id":${JSON.stringify(identity.task_id)}}`};
   const result = await request("generate", {...payload,...limits()});
   show(result);
 }
@@ -261,7 +256,7 @@ $("export").onclick = () => act("Exporting every row…", async () => {
   download(result.name, new Blob([Uint8Array.from(atob(result.data), c => c.charCodeAt(0))], {type: result.mime}));
 });
 request("examples").then(result => {
-  examples = result.examples; $("family").replaceChildren(...Object.keys(examples).map(name => new Option(name, name)));
+  examples = Object.fromEntries(Object.entries(result.examples_json).map(([name, text]) => [name, parseRecipeJSON(text)])); $("family").replaceChildren(...Object.keys(examples).map(name => new Option(name, name)));
   $("output-dir").textContent = `Output folder: ${result.output_dir}`; fillControls(examples[$("family").value]);
   if (typeof refreshGeneratorCatalog === "function") refreshGeneratorCatalog();
 }).catch(error => {$("status").className = "error"; $("status").textContent = error.message;});
