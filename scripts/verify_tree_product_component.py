@@ -14,10 +14,12 @@ from r0.modules import generation as g
 from r0.modules import priors as p
 
 
-def main(out: Path) -> None:
+def main(out: Path, kumo: bool = False) -> None:
     out.mkdir(parents=True, exist_ok=False)
     tree = p.FrozenTreeFunction(2, ((0,),), ((0.25,),), (((-2.0,), (3.0,)),))
-    product = p.FrozenProductFunction(tree, p.FrozenLinearFunction(((0.0, 1.0),)))
+    product = (p.FrozenKumoProductFunction if kumo else p.FrozenProductFunction)(
+        tree, p.FrozenLinearFunction(((0.0, 1.0),))
+    )
     root = p.FunctionalCausalNode(
         (), p.FrozenLinearFunction(((1.0, 0.0), (0.0, 1.0))), p.JointRootBase("gaussian", 2)
     )
@@ -33,7 +35,7 @@ def main(out: Path) -> None:
         "driver_sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
         "requested_ids": [0, 1],
         "request": asdict(request),
-        "construction": "authored fixed",
+        "construction": "authored fixed Kumo-product" if kumo else "authored fixed cheap-product",
         "source_prior_equivalence": "NOT_ESTABLISHED",
         "trained": 0,
     }
@@ -92,4 +94,6 @@ def main(out: Path) -> None:
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", type=Path, required=True)
-    main(parser.parse_args().out)
+    parser.add_argument("--kumo", action="store_true")
+    args = parser.parse_args()
+    main(args.out, args.kumo)

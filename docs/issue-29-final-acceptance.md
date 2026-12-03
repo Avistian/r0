@@ -80,7 +80,11 @@ saved/online episodes of one authored function. A stump gives-2 at `x0 <= .25`
 and3 otherwise, multiplied by `x1`; probes(.24,2),(.25,-1),(.26,2) give-4,2,6.
 Every generated row is independently checked with this equation, archives and
 online records agree, and resume attempts zero new tasks. This verifies the
-component required by K1.structure.11; it is not a sampled full Kumo product law.
+cheap-product component. A separate [actual Kumo product record](research/issue-29-final-acceptance/kumo-tree-product-report.json)
+passes the same literal equations and two saved/online episodes, verifying the
+K1.structure.11 tree-child binding without claiming a sampled full Kumo prior.
+The two constructor variants are deliberately matched controls, not four
+independently sampled mechanisms.
 
 The prior48direct and90fitted structural reports retain depth, split-use,
 leaf/path entropy, empty-leaf and boundary-probe denominators. #278 adds the
