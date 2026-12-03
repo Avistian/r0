@@ -1,0 +1,47 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_ test_frozen_support_chain_uses_current_partition_and_preserves_saved_origin __
+
+tmp_path = PosixPath('/tmp/pytest-of-avist/pytest-673/test_frozen_support_chain_uses0')
+
+    def test_frozen_support_chain_uses_current_partition_and_preserves_saved_origin(tmp_path: Path):
+        source = population_source()
+        request = p.TypedInterventionPolicyRequest(
+            source, (2,), kind="soft", eligibility=(0,), count=1, mode="matched",
+            bounds_lifecycle="source-reference-population", reference_rows=16,
+            reference_seed=43, reference_task_id=47,
+            parameter_laws=(p.InterventionParameterLaw(0, ("matrix",), "choice-r0", choices=(5.0,)),),
+        )
+>       first = append(source, request)
+                ^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/priors/test_frozen_fitted_chains.py:59: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/priors/test_frozen_fitted_chains.py:44: in append
+    return p.sample_intervention_chain(
+src/r0/modules/priors/lib/intervention_chain_sampling.py:100: in sample_intervention_chain
+    result = append_policy(parent, request, basis, staged)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+parent = SampledPopulationFittedGraph(task=LinearRecipe(rows=16, features=2, signal_features=2, active_features=2, context_rows...independent-output-r0-v1', lifecycle='explicit-population-freeze-r0-v1', version='sampled-population-tree-plan-v1')),))
+request = TypedInterventionPolicyRequest(base=SampledPopulationFittedGraph(task=LinearRecipe(rows=16, features=2, signal_feature...268435456, state_bytes=1048576), profile='explicit-typed-policy-r0-v1', version='typed-intervention-policy-request-v1')
+basis = 'current'
+streams = (Generator(PCG64) at 0xF0D37D4799A0, Generator(PCG64) at 0xF0D37D478BA0, Generator(PCG64) at 0xF0D37D47B4C0)
+
+    def append_policy(
+        parent: ChainOrigin | InterventionChain,
+        request: TypedInterventionPolicyRequest,
+        basis: str,
+        streams: tuple[np.random.Generator, ...],
+    ) -> InterventionChain:
+        origin = parent.origin if isinstance(parent, InterventionChain) else parent
+        if type(origin) not in ORIGIN_TYPES or basis not in ("origin", "current"):
+>           raise ValueError(
+                "chain requires an ordinary causal source and explicit origin/current basis"
+            )
+E           ValueError: chain requires an ordinary causal source and explicit origin/current basis
+
+src/r0/modules/priors/lib/intervention_chain_sampling.py:34: ValueError
+=========================== short test summary info ============================
+FAILED tests/priors/test_frozen_fitted_chains.py::test_frozen_support_chain_uses_current_partition_and_preserves_saved_origin
