@@ -45,3 +45,16 @@ saving, reopening, and training-loop links.
 [Local evidence](evidence/issue-126-observation-compare/README.md) distinguishes
 public interface tests from the actual browser walkthrough. No hosted run or
 training-benefit benchmark is claimed.
+
+## Try a controlled comparison
+
+Start with a two-feature Linear dataset. Load observation controls, choose MCAR,
+and set `probability` to `0`. Compare, then set it to `1` and compare again. The
+selected column should move from no missing values to all rows missing, while
+the active dataset identity stays unchanged. Download both records to retain the
+settings and counts.
+
+Exercise: does a 100% missing column mean the entire task is unlearnable? No:
+other columns may retain predictive information. Conversely, low missingness
+alone does not establish a useful training task. Use the context probes to check
+simple predictability and keep downstream training evaluation separate.
