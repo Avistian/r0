@@ -241,7 +241,7 @@ async function inspectRow(index) {
 $("generator").onsubmit = event => {event.preventDefault(); act("Generating and saving dataset…", generate);};
 $("next").onclick = () => act("Generating next task…", async () => {
   $("task-id").value = String(BigInt($("task-id").value) + 1n);
-  const keepFitted = current?.view?.recipe?.recipe?.version === "sampled-xgboost-functional-causal-v1" && isCatalogConstruction() && ["sampled-xgboost-fitted", "xgboost-fitted"].includes(JSON.parse($("construction-controls").value).topology);
+  const keepFitted = current?.view?.recipe?.recipe?.version === "sampled-xgboost-functional-causal-v1" && isCatalogConstruction() && catalogConstructionOrigins.get(JSON.stringify(current.view.recipe.recipe)) === $("family").value && ["sampled-xgboost-fitted", "xgboost-fitted"].includes(JSON.parse($("construction-controls").value).topology);
   if (keepFitted) {
     show(await request("generate", {record_json:current.recipe_json, frozen_identity:{seed:$("seed").value, task_id:$("task-id").value}, ...limits()}));
     return;

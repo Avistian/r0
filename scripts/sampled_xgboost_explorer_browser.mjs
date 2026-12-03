@@ -41,6 +41,20 @@ try {
  const pinned=await evaluate("({id:current.view.episode_id,archive:current.archive,record:current.recipe_json,details:current.view.construction_details,task_id:current.view.recipe.task_id})");
  assert.equal(JSON.parse(pinned.record).recipe.version,"sampled-xgboost-functional-causal-v1");
  assert.equal(pinned.details.fits[0].parameter_prior.profile,"tabicl-pinned-depth-count-v1");
+ await choose("construction:XGBoost sampled depth/count (r0 law)");
+ await pointer("#next"); await ready();
+ const switched=await evaluate("({record:current.recipe_json,id:current.view.episode_id,rows:current.view.rows,task:current.view.recipe.task_id})");
+ assert.equal(JSON.parse(switched.record).recipe.parameter_samples[0][1].prior.profile,"r0-capped-exponential-xgboost-v1");
+ assert.notDeepEqual(JSON.parse(switched.record).recipe,JSON.parse(pinned.record).recipe);
+ await pointer("#next"); await ready();
+ assert.deepEqual(await evaluate("JSON.parse(current.recipe_json).recipe"),JSON.parse(switched.record).recipe);
+ assert.equal(BigInt(await evaluate("current.view.recipe.task_id")),BigInt(switched.task)+1n);
+ assert.notDeepEqual(await evaluate("current.view.rows"),switched.rows);
+ results.push({case:"switch pinned to r0 then Next constructs selected source; following Next retains exact fit",episode_id:await evaluate("current.view.episode_id")});
+ await choose("construction:XGBoost sampled depth/count (pinned law)");
+ await pointer("#generate"); await ready();
+ Object.assign(pinned,await evaluate("({id:current.view.episode_id,archive:current.archive,record:current.recipe_json,details:current.view.construction_details,task_id:current.view.recipe.task_id})"));
+
  await pointer("#construction-panel > summary"); await pointer("#sampled-xgb-controls > summary"); await pointer("#sampled-xgb-load"); await ready();
  assert.equal(await evaluate("$('sampled-xgb-profile').value"),"tabicl-pinned-depth-count-v1");
  assert.equal(await evaluate("current.view.episode_id"),pinned.id);
@@ -77,6 +91,11 @@ try {
 
  results.push({case:"actual sampled fits, load/apply unchanged active dataset, pinned/r0 laws, fixed draft, archive/replay exact receipts",pinned,sampled});
  assert.equal(browser.exceptions.length,0);
+ for(const [name,value] of Object.entries({pinned,sampled})) {
+  await fs.writeFile(directory+"/"+name+"-record.json",value.record);
+  await fs.writeFile(directory+"/"+name+"-details.json",JSON.stringify(value.details,null,2));
+  value.record=name+"-record.json";value.details=name+"-details.json";
+ }
  await fs.writeFile(directory+"/results.json",JSON.stringify(results,null,2));
  console.log("PASS: sampled XGBoost actual fits, parameter controls read-only until construct, pinned/r0 laws, fixed draft, archive/open/replay preserved receipts; no browser exceptions");
 } finally {browser.close();}
