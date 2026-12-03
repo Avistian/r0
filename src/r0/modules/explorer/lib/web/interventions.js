@@ -158,7 +158,7 @@ $("policy-create").onclick=()=>act("Sampling, verifying and saving retained inte
 });
 
 $("policy-activate").onclick=()=>act("Opening retained sampled policy result…",async()=>{
-  if(!["sampled-intervention-policy-v1","sampled-typed-intervention-policy-v1"].includes(current?.intervention?.after?.recipe?.recipe?.version)) throw new Error("Create a sampled policy comparison first.");
+  if(!["sampled-intervention-policy-v1","sampled-typed-intervention-policy-v1","sampled-row-population-policy-r0-v1"].includes(current?.intervention?.after?.recipe?.recipe?.version)) throw new Error("Create a sampled policy comparison first.");
   const pair=current.intervention;
   show(await request("open",{archive:`${pair.path}/after.zip`,task_id:pair.after.recipe.task_id}));
 });

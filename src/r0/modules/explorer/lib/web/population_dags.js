@@ -40,7 +40,7 @@ $("population-dag-apply").onclick=()=>act("Updating population construction draf
 });
 $("population-dag-replay").onclick=()=>act("Replaying exact original-row population…",async()=>show(await request("population_dag_replay",limits())));
 $("next").addEventListener("click",event=>{
-  const stored=current?.view?.recipe?.recipe;if(!isPopulationDAG(stored))return;
+  const stored=current?.view?.recipe?.recipe;if(!isPopulationDAG(stored)||!populationPolicySelectionActive())return;
   event.stopImmediatePropagation();event.preventDefault();
   act("Constructing next original-row population…",async()=>{
     if($("recipe").value!==pretty(stored))throw new Error("Unapplied archive edits retained. Use population construction controls to create a new population.");

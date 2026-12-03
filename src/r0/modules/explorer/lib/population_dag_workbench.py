@@ -32,11 +32,29 @@ def population_dag_action(
         from r0.modules.explorer.lib.population_reference import population_reference_action
 
         return population_reference_action(session, data)
+    if (
+        action
+        in (
+            "population_dag_replay",
+            "population_dag_controls",
+            "population_calibrate",
+            "population_query",
+            "sample_intervention_policy",
+        )
+        and data.get("expected_episode_id", session.task.episode_id) != session.task.episode_id
+    ):
+        raise ValueError("The active dataset changed; reload its controls")
+    sampled = stored.get("version") == "sampled-row-population-policy-r0-v1"
     calibrated = stored.get("version") in CALIBRATED_VERSIONS
     retained = stored.get("version") == "calibrated-population-intervention-v1"
-    if stored.get("version") != POPULATION_VERSION and not calibrated and not retained:
+    if (
+        stored.get("version") != POPULATION_VERSION
+        and not calibrated
+        and not retained
+        and not sampled
+    ):
         return None
-    if retained:
+    if retained or sampled:
         if action in (
             "population_calibrate",
             "population_query",
@@ -56,7 +74,7 @@ def population_dag_action(
                 "population_dag": True,
                 "retained_comparison": True,
                 "original_version": stored["version"],
-                "calibration": _calibration_details(stored["base"]),
+                "calibration": None if sampled else _calibration_details(stored["base"]),
                 "notice": "Retained comparison: exact replay and export preserve its fixed fit.",
             }
     original = stored["original"] if calibrated else stored
@@ -146,7 +164,7 @@ def population_dag_action(
             "Use fixed-calibration causal comparisons; "
             "task-only adapter comparisons remain required"
         )
-    if action in ("sample_intervention_policy", "edit"):
+    if action == "edit":
         raise ValueError(
             "Population DAGs require original-row traces and explicit retained interventions; "
             "sampled policies and linked mechanism editing remain required "
