@@ -29,7 +29,7 @@ function resetChainView() {
     (chained ? recipe.steps : []).map((step, index) => [index + 1, step.basis, step.policy.selected.join(", "), step.parent_id]));
   chainControlFamily = chained ? $("family").value : null;
   if (chained) {
-    for (const id of ["mechanism-load", "intervention-load", "policy-create", "pair-create", "curve", "graph", "tree-load", "difficulty-view-curve"]) {
+    for (const id of ["mechanism-load", "intervention-load", "policy-create", "pair-create", "curve", "tree-load", "difficulty-view-curve"]) {
       chainButton(id, false);
       $(id).dataset.chainPending = "true";
       $(id).title = "This inspector does not yet support retained chains. Use chain receipts, replay, or reset to the original graph.";

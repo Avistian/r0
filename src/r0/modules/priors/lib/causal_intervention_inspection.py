@@ -8,9 +8,15 @@ from typing import Any
 import torch
 
 from r0.modules.priors.lib.causal_intervention_decoding import intervention_from_dict
-from r0.modules.priors.lib.causal_intervention_execution import intervention_execution
+from r0.modules.priors.lib.causal_intervention_execution import (
+    InterventionExecution,
+    intervention_execution,
+)
 from r0.modules.priors.lib.causal_intervention_generation import generate_intervened
-from r0.modules.priors.lib.causal_intervention_records import causal_runtime
+from r0.modules.priors.lib.causal_intervention_records import (
+    CausalInterventionRecipe,
+    causal_runtime,
+)
 from r0.modules.priors.lib.causal_limits import CausalLimits
 from r0.modules.priors.lib.converted_causal_records import ConvertedCausalNode
 from r0.modules.priors.lib.converter_intervention_execution import ConverterInterventionExecution
@@ -56,6 +62,18 @@ def intervention_steps(
         replay.targets, task.targets.cpu()
     ):
         raise ValueError("saved intervention task differs from original-row replay")
+    return retained_intervention_steps(task, indices, add, recipe=recipe, execution=execution)
+
+
+def retained_intervention_steps(
+    task: TrainingTask,
+    indices: Sequence[int],
+    add: Callable[..., None],
+    *,
+    recipe: CausalInterventionRecipe,
+    execution: InterventionExecution,
+) -> dict[str, Any]:
+    """Render already-validated traces from the execution that produced the task."""
     runtime = causal_runtime(recipe.base)
     selection: dict[str, Any] = {}
     if isinstance(recipe.base, NetworkObservationRecipe):
