@@ -1,0 +1,200 @@
+{
+  "census_identity_sha256": "3b7bd124112705bbc39ad52d15940c7173df936428e10b25a100271e897a871e",
+  "census_records_sha256": "688fcdd9a8694922de753cee8e0238bc29b5ce7f6b916dd3fcc81c411a2978de",
+  "driver_sha256": "eecd2efa9155609ab7f9664ea6c874ec594a31f9a73d2e3b6c4de3b93a7f9824",
+  "grid_sha256": "e3edccf0284b64a2b0e67ce8aa6c225a5ce6fb3bc070d3a81a6c38421265809b",
+  "groups": [
+    {
+      "compared_pairs": 6,
+      "defined_correlations": 6,
+      "exact_equal_pairs": 0,
+      "family": "network:block-sparse",
+      "requested_pairs": 6,
+      "task_type": "binary",
+      "tasks": 4
+    },
+    {
+      "compared_pairs": 6,
+      "defined_correlations": 6,
+      "exact_equal_pairs": 0,
+      "family": "network:block-sparse",
+      "requested_pairs": 6,
+      "task_type": "multiclass",
+      "tasks": 4
+    },
+    {
+      "compared_pairs": 6,
+      "defined_correlations": 6,
+      "exact_equal_pairs": 0,
+      "family": "network:block-sparse",
+      "requested_pairs": 6,
+      "task_type": "regression",
+      "tasks": 4
+    },
+    {
+      "compared_pairs": 6,
+      "defined_correlations": 6,
+      "exact_equal_pairs": 0,
+      "family": "network:dense",
+      "requested_pairs": 6,
+      "task_type": "binary",
+      "tasks": 4
+    },
+    {
+      "compared_pairs": 6,
+      "defined_correlations": 6,
+      "exact_equal_pairs": 0,
+      "family": "network:dense",
+      "requested_pairs": 6,
+      "task_type": "multiclass",
+      "tasks": 4
+    },
+    {
+      "compared_pairs": 6,
+      "defined_correlations": 6,
+      "exact_equal_pairs": 0,
+      "family": "network:dense",
+      "requested_pairs": 6,
+      "task_type": "regression",
+      "tasks": 4
+    },
+    {
+      "compared_pairs": 6,
+      "defined_correlations": 6,
+      "exact_equal_pairs": 0,
+      "family": "network:gated",
+      "requested_pairs": 6,
+      "task_type": "binary",
+      "tasks": 4
+    },
+    {
+      "compared_pairs": 6,
+      "defined_correlations": 6,
+      "exact_equal_pairs": 0,
+      "family": "network:gated",
+      "requested_pairs": 6,
+      "task_type": "multiclass",
+      "tasks": 4
+    },
+    {
+      "compared_pairs": 6,
+      "defined_correlations": 6,
+      "exact_equal_pairs": 0,
+      "family": "network:gated",
+      "requested_pairs": 6,
+      "task_type": "regression",
+      "tasks": 4
+    },
+    {
+      "compared_pairs": 6,
+      "defined_correlations": 6,
+      "exact_equal_pairs": 0,
+      "family": "network:individual-sparse",
+      "requested_pairs": 6,
+      "task_type": "binary",
+      "tasks": 4
+    },
+    {
+      "compared_pairs": 6,
+      "defined_correlations": 6,
+      "exact_equal_pairs": 0,
+      "family": "network:individual-sparse",
+      "requested_pairs": 6,
+      "task_type": "multiclass",
+      "tasks": 4
+    },
+    {
+      "compared_pairs": 6,
+      "defined_correlations": 6,
+      "exact_equal_pairs": 0,
+      "family": "network:individual-sparse",
+      "requested_pairs": 6,
+      "task_type": "regression",
+      "tasks": 4
+    },
+    {
+      "compared_pairs": 6,
+      "defined_correlations": 6,
+      "exact_equal_pairs": 0,
+      "family": "network:irregular",
+      "requested_pairs": 6,
+      "task_type": "binary",
+      "tasks": 4
+    },
+    {
+      "compared_pairs": 6,
+      "defined_correlations": 6,
+      "exact_equal_pairs": 0,
+      "family": "network:irregular",
+      "requested_pairs": 6,
+      "task_type": "multiclass",
+      "tasks": 4
+    },
+    {
+      "compared_pairs": 6,
+      "defined_correlations": 3,
+      "exact_equal_pairs": 0,
+      "family": "network:irregular",
+      "requested_pairs": 6,
+      "task_type": "regression",
+      "tasks": 4
+    },
+    {
+      "compared_pairs": 6,
+      "defined_correlations": 6,
+      "exact_equal_pairs": 0,
+      "family": "network:residual",
+      "requested_pairs": 6,
+      "task_type": "binary",
+      "tasks": 4
+    },
+    {
+      "compared_pairs": 6,
+      "defined_correlations": 6,
+      "exact_equal_pairs": 0,
+      "family": "network:residual",
+      "requested_pairs": 6,
+      "task_type": "multiclass",
+      "tasks": 4
+    },
+    {
+      "compared_pairs": 6,
+      "defined_correlations": 6,
+      "exact_equal_pairs": 0,
+      "family": "network:residual",
+      "requested_pairs": 6,
+      "task_type": "regression",
+      "tasks": 4
+    },
+    {
+      "compared_pairs": 6,
+      "defined_correlations": 6,
+      "exact_equal_pairs": 0,
+      "family": "network:skip",
+      "requested_pairs": 6,
+      "task_type": "binary",
+      "tasks": 4
+    },
+    {
+      "compared_pairs": 6,
+      "defined_correlations": 6,
+      "exact_equal_pairs": 0,
+      "family": "network:skip",
+      "requested_pairs": 6,
+      "task_type": "multiclass",
+      "tasks": 4
+    },
+    {
+      "compared_pairs": 6,
+      "defined_correlations": 6,
+      "exact_equal_pairs": 0,
+      "family": "network:skip",
+      "requested_pairs": 6,
+      "task_type": "regression",
+      "tasks": 4
+    }
+  ],
+  "responses_sha256": "1216833a34c98d10a52d530d85d3548e5c6ee86e9b9076172f4383b5c0844c57",
+  "scope": "Fixed generating functions on identical 49-point input grid; raw score coordinates, not labels or Bayesian posteriors. Constant responses have undefined correlation. No fresh mechanisms, labels or fitting; archive decoding validates retained construction RNG replay. Not a source-prior-equivalence or learnability result.",
+  "selected_tasks": 84
+}

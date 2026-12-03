@@ -6,6 +6,7 @@ from r0.modules.priors.lib.base_recipe_decoding import base_recipe_from_dict
 from r0.modules.priors.lib.causal import CausalRecipe, generate_causal
 from r0.modules.priors.lib.causal_intervention_records import CausalInterventionRecipe
 from r0.modules.priors.lib.causal_limits import CausalLimits
+from r0.modules.priors.lib.causal_recipe_decoding import causal_recipe_from_dict
 from r0.modules.priors.lib.composition_decoding import expression_from_dict
 from r0.modules.priors.lib.compositions import (
     CompositeRecipe,
@@ -218,9 +219,7 @@ def recipe_from_dict(data: object, *, limits: CausalLimits | None = None) -> Rec
     ):
         return functional_recipe_from_dict(fields, limits=limits)
     if version in ("causal-v1", "causal-v2"):
-        from r0.modules.priors.lib.authored_causal_decoding import decode_authored_causal
-
-        return decode_authored_causal(fields)
+        return causal_recipe_from_dict(fields, limits=limits)
     if version == "composite-v1":
         task = recipe_from_dict(fields.get("task", {}))
         if not isinstance(task, LinearRecipe):

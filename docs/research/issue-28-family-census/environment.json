@@ -1,0 +1,17 @@
+{
+  "cuda_available": false,
+  "head": "adbca61198a8ed92fb2ece473aa87e81dd1d67f9",
+  "numpy": "2.5.5",
+  "platform": "Linux-6.6.87.2-microsoft-standard-WSL2-aarch64-with-glibc2.39",
+  "python": "3.12.3",
+  "scope": "finite authored exploration; no paper mixture/source-law reproduction",
+  "scripts": {
+    "/tmp/r0-issue28-family-census/scripts/inspect_issue28_families.py": "7e00eb598e4188d8890ddce590da3c56ebdf9a67238a1b6c463ba2b9ed6c7e8c",
+    "/tmp/r0-issue28-family-census/scripts/issue28_family_census/candidates.py": "aa525cfcde97a24218095b35bf521beb5c2f6876a15bd82579d55f59c1509910",
+    "/tmp/r0-issue28-family-census/scripts/issue28_family_census/metrics.py": "e19856848aea8fadc6dbb521f4d3279213b473afcd6a5770f30814eee3bbd36d"
+  },
+  "selected_sha256": "9ccc59cfc1843acc3cc373d15e3068fe9cbd539d51b9681d1209c16746305daa",
+  "source_diff": "",
+  "torch": "2.15.0+cpu",
+  "torch_threads": 1
+}
