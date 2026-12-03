@@ -11,10 +11,12 @@ from r0.modules import priors as p
 from r0.modules.explorer import ExplorerSession
 
 
-def test_tree_request_catalog_preserves_all_original_documents(tmp_path: Path) -> None:
+def test_tree_request_catalog_preserves_small_original_documents(tmp_path: Path) -> None:
     presets = ExplorerSession(tmp_path).request("request_presets", {})["presets"]
     root = Path("configs/generation")
     files = set(root.glob("*tree*.json")) | set(root.glob("*forest*.json"))
+    # The 60,000-row/900-second qualification request is not a quick-start preset.
+    files = {path for path in files if path.name != "tabicl-large-tree-cpu.json"}
     assert set(presets) == {path.stem for path in files}
     for path in files:
         preset = presets[path.stem]
