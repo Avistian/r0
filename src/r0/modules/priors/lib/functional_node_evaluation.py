@@ -75,7 +75,6 @@ def evaluate_functional_nodes(
         len(population_partitions) != 2
         or any(not p for p in population_partitions)
         or sorted(i for p in population_partitions for i in p) != list(range(rows))
-        or capture is not None
     ):
         raise ValueError("support/query partitions must cover every row exactly once")
     values: list[torch.Tensor] = []
@@ -107,7 +106,15 @@ def evaluate_functional_nodes(
             elif population_partitions:
                 inputs = torch.tensor(
                     population_exogenous(
-                        node, index, rows, rng, population_partitions, root=True, limits=limits
+                        node,
+                        index,
+                        rows,
+                        rng,
+                        population_partitions,
+                        root=True,
+                        limits=limits,
+                        capture=capture,
+                        owner=(*owner, f"node:{index}", "root"),
                     ),
                     dtype=torch.float64,
                     device=device,
@@ -151,7 +158,16 @@ def evaluate_functional_nodes(
         _constant_diagnostic(output, index, "function", diagnostics)
         if population_partitions:
             raw = torch.tensor(
-                population_exogenous(node, index, rows, rng, population_partitions, root=False),
+                population_exogenous(
+                    node,
+                    index,
+                    rows,
+                    rng,
+                    population_partitions,
+                    root=False,
+                    capture=capture,
+                    owner=(*owner, f"node:{index}", "innovation"),
+                ),
                 dtype=torch.float64,
                 device=device,
             )

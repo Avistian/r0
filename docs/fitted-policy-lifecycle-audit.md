@@ -75,17 +75,38 @@ query retains the full original source and fit identity; altered fit inputs
 refuse. This preserves construction custody rather than treating an edited
 export as another backend fit.
 
+## Support-only frozen fits: complete declared source references
+
+Retained `PopulationFittedGraph` and `SampledPopulationFittedGraph` sources with
+`population="support-only"` now support hard source-reference and soft policies.
+The reference uses the declared complete query episode: its seed/task, split
+permutation and separately keyed support/query root and innovation streams.
+The original `fit_seed`/`fit_task_id`, fit tables, prefix digests and parameter
+samples remain untouched even when the declared query identity differs.
+
+The existing partition evaluator now accepts optional raw capture. Capture owners
+label support/query records but do not participate in RNG seed derivation.
+The typed receipt retains the split permutation and both partition draw streams;
+strict replay verifies all of them. The planner reserves both partitions before
+restoring any source snapshots. Hard references require the complete declared
+row count; independent policy references and alternate support geometries refuse.
+Soft policies do not evaluate a bounds reference and perturb only the separately
+realized exported equation. Neither path invokes a fit backend.
+
+`tests/priors/test_support_fit_policy_reference.py` checks an adversarial source
+whose ordinary functional RNG extrema differ from its true support extrema,
+actual fit context inputs, nonzero structural innovations, retained draw owners,
+matched/fresh comparisons, a distinct current query identity, saved pair/trace
+replay, tamper refusal and pre-restore budget/reference rejection. The soft case
+preserves the query root and original fit while changing the exported equation.
+`tests/explorer/test_support_fit_policy_session.py` verifies that the existing
+worker uses query 43/47 while retaining original fit 37/41 in the saved source.
+
 ## Still separate
 
-`support-population-functional-causal-v1` and both fitted versions when their
-`population` is `support-only` refuse before any fit snapshot is restored.
-Support generation partitions the declared split and uses separate
-`fit-population-v1/support` and `fit-population-v1/query` streams. The current
-ordinary typed reference does not implement that contract. A source-aware
-reference/capture path is required before admitting these sources.
-
-Actual `BatchGraphRecipe` fit-and-emit passes, population XGBoost and automatic
-refitting on new support/query populations remain separate. This frozen-policy
-extension does not establish those lifecycles. Row-owned recursive forest
-policies have their separate source-aware adapter and evidence in
-[sampled row population policies](https://github.com/Avistian/r0/pull/308).
+Authored `support-population-functional-causal-v1` recipes without retained fits,
+independent support-reference calibration, automatic refitting on new support
+rows, actual `BatchGraphRecipe` fit-and-emit passes and population XGBoost remain
+separate. Frozen-policy coverage does not establish those lifecycles. Row-owned
+recursive forest policies have their separate source-aware adapter and evidence
+in [sampled row population policies](https://github.com/Avistian/r0/pull/308).

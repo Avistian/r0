@@ -1,0 +1,284 @@
+[
+  {
+    "node": 1,
+    "prefix_digest": "50236e2beb358c0b76b7166dba4e141fbb7c919be105ba6b824c70e52c3444fb",
+    "realization": {
+      "backend_parameters": [
+        "{\"ccp_alpha\": 0.0, \"criterion\": \"squared_error\", \"max_depth\": 4, \"max_features\": null, \"max_leaf_nodes\": null, \"min_impurity_decrease\": 0.0, \"min_samples_leaf\": 1, \"min_samples_split\": 2, \"min_weight_fraction_leaf\": 0.0, \"monotonic_cst\": null, \"random_state\": 1560023975, \"splitter\": \"random\"}"
+      ],
+      "backend_seeds": [
+        1560023975
+      ],
+      "backend_semantics": "sklearn-independent-output-r0-v1",
+      "backend_version": "1.9.1",
+      "cardinalities": [
+        0
+      ],
+      "final_rng": [
+        {
+          "digest": "c3f1c0e7458cb218d54f57e07854be0e999e5d1b182cd735f733ef87a1cd6de5",
+          "engine": "PCG64",
+          "numpy_version": "2.5.5",
+          "payload": "{\"bit_generator\":\"PCG64\",\"state\":{\"state\":139756322654377766727085075210351969228,\"inc\":121863417007658695389390353187995180015},\"has_uint32\":0,\"uinteger\":0}",
+          "version": "numpy-generator-json-v1"
+        },
+        {
+          "digest": "d1bd4939c620bd7a8e56fe0934e7f56d50d2dcea345628417094efc8eb742f45",
+          "engine": "PCG64",
+          "numpy_version": "2.5.5",
+          "payload": "{\"bit_generator\":\"PCG64\",\"state\":{\"state\":294502102905489254895986158514376310847,\"inc\":222003063171874261427395693950637096479},\"has_uint32\":0,\"uinteger\":0}",
+          "version": "numpy-generator-json-v1"
+        },
+        {
+          "digest": "7e51598dddd1645553f72b119fe67047bd2655f6b08b4f2787be959766724ce0",
+          "engine": "PCG64",
+          "numpy_version": "2.5.5",
+          "payload": "{\"bit_generator\":\"PCG64\",\"state\":{\"state\":332806122749106136734401566509265957453,\"inc\":278272906083703887290699702293328866393},\"has_uint32\":1,\"uinteger\":4050395131}",
+          "version": "numpy-generator-json-v1"
+        }
+      ],
+      "function": {
+        "input_width": 1,
+        "outputs": [
+          {
+            "classes": [],
+            "combiner": "mean",
+            "initial": [
+              0
+            ],
+            "learning_rate": 1,
+            "trees": [
+              {
+                "features": [
+                  0,
+                  -2,
+                  0,
+                  0,
+                  0,
+                  -2,
+                  -2,
+                  -2,
+                  -2
+                ],
+                "left": [
+                  1,
+                  -1,
+                  3,
+                  4,
+                  5,
+                  -1,
+                  -1,
+                  -1,
+                  -1
+                ],
+                "right": [
+                  2,
+                  -1,
+                  8,
+                  7,
+                  6,
+                  -1,
+                  -1,
+                  -1,
+                  -1
+                ],
+                "thresholds": [
+                  -1.3075317985368142,
+                  -2,
+                  2.360659256628904,
+                  0.5872986376041325,
+                  -0.022348579522653678,
+                  -2,
+                  -2,
+                  -2,
+                  -2
+                ],
+                "values": [
+                  [
+                    -0.44807270391535026
+                  ],
+                  [
+                    -0.5677696061279298
+                  ],
+                  [
+                    -0.43097314645641027
+                  ],
+                  [
+                    -0.4273604555140711
+                  ],
+                  [
+                    -0.46971311399893223
+                  ],
+                  [
+                    -0.24889276252439618
+                  ],
+                  [
+                    -0.800943641210736
+                  ],
+                  [
+                    -0.2155971630897659
+                  ],
+                  [
+                    -0.45264929211044586
+                  ]
+                ]
+              }
+            ]
+          }
+        ],
+        "traversal": "finite-float32-leq-float64-v1",
+        "version": "frozen-fitted-tree-function-v1"
+      },
+      "initial_rng": [
+        {
+          "digest": "c3f1c0e7458cb218d54f57e07854be0e999e5d1b182cd735f733ef87a1cd6de5",
+          "engine": "PCG64",
+          "numpy_version": "2.5.5",
+          "payload": "{\"bit_generator\":\"PCG64\",\"state\":{\"state\":139756322654377766727085075210351969228,\"inc\":121863417007658695389390353187995180015},\"has_uint32\":0,\"uinteger\":0}",
+          "version": "numpy-generator-json-v1"
+        },
+        {
+          "digest": "a6ffd4a647e3401f778453c2e5665b2b753abf0e1002734cf70dcd2c222a4004",
+          "engine": "PCG64",
+          "numpy_version": "2.5.5",
+          "payload": "{\"bit_generator\":\"PCG64\",\"state\":{\"state\":323726261719206589602543583274561722519,\"inc\":222003063171874261427395693950637096479},\"has_uint32\":0,\"uinteger\":0}",
+          "version": "numpy-generator-json-v1"
+        },
+        {
+          "digest": "70823734a2ec9381e2df3a2b7c816e07f45b4a2efef8a3aacaa7e64fd675d51b",
+          "engine": "PCG64",
+          "numpy_version": "2.5.5",
+          "payload": "{\"bit_generator\":\"PCG64\",\"state\":{\"state\":157116866060131967321547722503970895716,\"inc\":278272906083703887290699702293328866393},\"has_uint32\":0,\"uinteger\":0}",
+          "version": "numpy-generator-json-v1"
+        }
+      ],
+      "inputs": [
+        [
+          -0.15404089296395979
+        ],
+        [
+          -0.8216530239829876
+        ],
+        [
+          0.24461330453659416
+        ],
+        [
+          -1.947629322093742
+        ],
+        [
+          2.9548852007968334
+        ],
+        [
+          1.0546341524086156
+        ],
+        [
+          0.4015987247437377
+        ],
+        [
+          -0.24690264573230455
+        ]
+      ],
+      "mixed": null,
+      "plan": {
+        "classes": 2,
+        "classification_rule": "probability_mean",
+        "depth": 4,
+        "estimators": 1,
+        "family": "dt",
+        "input_width": 1,
+        "learning_rate": 0.1,
+        "output_width": 1,
+        "rows": 8,
+        "splitter": "random",
+        "task": "regression",
+        "version": "population-fitted-tree-plan-v1"
+      },
+      "population": "support-only",
+      "raw_draws": [
+        {
+          "distribution": "normal",
+          "dtype": "<f8",
+          "generator": "PCG64",
+          "owner": [
+            "population-fit"
+          ],
+          "parameters": [],
+          "role": "targets",
+          "sequence": 0,
+          "shape": [
+            8,
+            1
+          ],
+          "state_after": "d1bd4939c620bd7a8e56fe0934e7f56d50d2dcea345628417094efc8eb742f45",
+          "state_before": "a6ffd4a647e3401f778453c2e5665b2b753abf0e1002734cf70dcd2c222a4004",
+          "stream": "target",
+          "values": [
+            2.0409191213851825,
+            -2.5556650313141818,
+            0.41809884672577885,
+            -0.5677696061279298,
+            -0.45264929211044586,
+            -0.2155971630897659,
+            -2.019986129147251,
+            -0.23193237764418947
+          ],
+          "version": "raw-draw-v1"
+        },
+        {
+          "distribution": "integers",
+          "dtype": "<i8",
+          "generator": "PCG64",
+          "owner": [
+            "population-fit"
+          ],
+          "parameters": [
+            [
+              "high",
+              2147483648
+            ]
+          ],
+          "role": "backend-seeds",
+          "sequence": 1,
+          "shape": [
+            1
+          ],
+          "state_after": "7e51598dddd1645553f72b119fe67047bd2655f6b08b4f2787be959766724ce0",
+          "state_before": "70823734a2ec9381e2df3a2b7c816e07f45b4a2efef8a3aacaa7e64fd675d51b",
+          "stream": "backend",
+          "values": [
+            1560023975
+          ],
+          "version": "raw-draw-v1"
+        }
+      ],
+      "source_contract": "oprior-v2-support-contract-r0-fit-settings-v1",
+      "targets": [
+        [
+          2.0409191213851825
+        ],
+        [
+          -2.5556650313141818
+        ],
+        [
+          0.41809884672577885
+        ],
+        [
+          -0.5677696061279298
+        ],
+        [
+          -0.45264929211044586
+        ],
+        [
+          -0.2155971630897659
+        ],
+        [
+          -2.019986129147251
+        ],
+        [
+          -0.23193237764418947
+        ]
+      ],
+      "version": "population-fitted-tree-realization-v1"
+    }
+  }
+]
