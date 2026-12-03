@@ -32,14 +32,19 @@ def validate_typed_policy_values(
         if isinstance(graph, FunctionalCausalRecipe)
         else tuple(n.equation for n in graph.nodes)
     )
-    if options["base"].version in (
-        "support-population-functional-causal-v1",
-        "population-fitted-functional-causal-v1",
-        "sampled-population-fitted-functional-causal-v1",
-    ):
-        raise ValueError(
-            "population/support refitting policies remain separate from frozen typed policies"
+    base = options["base"]
+    if base.version == "support-population-functional-causal-v1" or (
+        base.version
+        in (
+            "population-fitted-functional-causal-v1",
+            "sampled-population-fitted-functional-causal-v1",
         )
+        and (
+            getattr(base, "population", None) not in ("batch-refit-reference", "mixed-independent")
+            or getattr(base, "lifecycle", None) != "explicit-population-freeze-r0-v1"
+        )
+    ):
+        raise ValueError("support population policies require a separate split-aware reference")
     if isinstance(graph, ConvertedCausalRecipe):
         targets = {graph.target.node}
     elif isinstance(graph, (NativeCausalRecipe, NativeVectorRecipe)):
