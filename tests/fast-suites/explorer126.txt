@@ -22,3 +22,4 @@ tests/explorer/test_observation_compare.py
 tests/explorer/test_mixture_comparison.py
 tests/explorer/test_seed_diversity.py::test_seed_campaign_admission_preserves_session_without_starting_workers
 tests/explorer/test_population_tree_bindings.py::test_population_fit_response_uses_original_inputs_and_retained_trees[population-forest-resampling-cpu]
+tests/priors/test_sampled_population_policy.py::test_bounds_use_row_forests_not_authored_placeholders[functional]
