@@ -4,7 +4,6 @@ from typing import Any, cast
 
 from r0.modules.priors.lib.base_recipe_decoding import base_recipe_from_dict
 from r0.modules.priors.lib.causal import CausalRecipe, generate_causal
-from r0.modules.priors.lib.causal_intervention_records import CausalInterventionRecipe
 from r0.modules.priors.lib.causal_limits import CausalLimits
 from r0.modules.priors.lib.causal_recipe_decoding import causal_recipe_from_dict
 from r0.modules.priors.lib.composition_decoding import expression_from_dict
@@ -59,7 +58,10 @@ from r0.modules.priors.lib.gp_target_environment import (
 from r0.modules.priors.lib.gp_target_links import GPColumnTargetLink, generate_gp_link
 from r0.modules.priors.lib.hyperprior_graph import HyperpriorGraph, generate_hyperprior_graph
 from r0.modules.priors.lib.inputs import InputDistribution
-from r0.modules.priors.lib.intervention_policy_records import SampledInterventionPolicy
+from r0.modules.priors.lib.intervention_output_dispatch import (
+    INTERVENTION_TYPES,
+    generate_intervention_recipe,
+)
 from r0.modules.priors.lib.joint_hyperprior_graph import JointHyperpriorGraph
 from r0.modules.priors.lib.joint_hyperprior_output import generate_joint_hyperprior_graph
 from r0.modules.priors.lib.linear import LinearRecipe
@@ -120,7 +122,6 @@ from r0.modules.priors.lib.standalone_tree import (
 )
 from r0.modules.priors.lib.topology_graph_decoding import topology_graph_from_dict
 from r0.modules.priors.lib.training_task import TrainingTask
-from r0.modules.priors.lib.typed_policy_records import SampledTypedInterventionPolicy
 from r0.modules.priors.lib.typed_topology_graph import TypedTopologyGraph
 from r0.modules.priors.lib.typed_topology_output import generate_typed_topology
 
@@ -142,6 +143,10 @@ def recipe_from_dict(data: object, *, limits: CausalLimits | None = None) -> Rec
     standalone = standalone_tree_from_dict(fields, limits=limits)
     if standalone is not None:
         return standalone
+    if version == "intervention-chain-r0-v1":
+        from r0.modules.priors.lib.intervention_chain_decoding import intervention_chain_from_dict
+
+        return intervention_chain_from_dict(fields, limits=limits)
     if version == "dual-target-fixed-boundaries-r0-v1":
         return decode_dual_target(fields, limits=limits)
     population = population_recipe_from_dict(fields, limits=limits)
@@ -265,6 +270,8 @@ def generate_task(recipe: Recipe, *, seed: int, task_id: int, device: str = "cpu
         return generate_full_hyperprior(recipe, seed=seed, task_id=task_id, device=device)
     if isinstance(recipe, ReweightedEnvironmentRecipe):
         return generate_reweighted_environment(recipe, seed=seed, task_id=task_id, device=device)
+    if isinstance(recipe, INTERVENTION_TYPES):
+        return generate_intervention_recipe(recipe, seed=seed, task_id=task_id, device=device)
     if isinstance(recipe, STANDALONE_TREES):
         return generate_standalone_tree(recipe, seed=seed, task_id=task_id, device=device)
     if isinstance(recipe, DistributionScaledEdgeRecipe):
@@ -303,18 +310,6 @@ def generate_task(recipe: Recipe, *, seed: int, task_id: int, device: str = "cpu
         return generate_prototype_batch_network(recipe, seed=seed, task_id=task_id, device=device)
     if isinstance(recipe, NetworkRecipe):
         return generate_network(recipe, seed=seed, task_id=task_id, device=device)
-    if isinstance(recipe, SampledTypedInterventionPolicy):
-        from r0.modules.priors.lib.typed_policy_output import generate_typed_policy_task
-
-        return generate_typed_policy_task(recipe, seed=seed, task_id=task_id, device=device)
-    if isinstance(recipe, SampledInterventionPolicy):
-        from r0.modules.priors.lib.intervention_policy_output import generate_policy_task
-
-        return generate_policy_task(recipe, seed=seed, task_id=task_id, device=device)
-    if isinstance(recipe, CausalInterventionRecipe):
-        from r0.modules.priors.lib.causal_intervention_generation import generate_intervened
-
-        return generate_intervened(recipe, seed=seed, task_id=task_id, device=device)
     if isinstance(recipe, SampledNativeVectorGraph):
         return generate_sampled_native_vector(recipe, seed=seed, task_id=task_id, device=device)
     if isinstance(recipe, NativeVectorRecipe):

@@ -27,6 +27,7 @@ from r0.modules.priors.lib.gp_target_environment import (
 )
 from r0.modules.priors.lib.gp_target_links import GPColumnTargetLink
 from r0.modules.priors.lib.hyperprior_graph import HyperpriorGraph
+from r0.modules.priors.lib.intervention_chain_records import InterventionChain
 from r0.modules.priors.lib.intervention_policy_records import SampledInterventionPolicy
 from r0.modules.priors.lib.joint_hyperprior_graph import JointHyperpriorGraph
 from r0.modules.priors.lib.mitra_recipe import MitraRecipe, RealizedMitraRecipe
@@ -70,6 +71,7 @@ type Recipe = (
     | ReweightedEnvironmentRecipe
     | DistributionScaledEdgeRecipe
     | FullHyperpriorInterventionRecipe
+    | InterventionChain
     | DiverseObservationRecipe
     | SharedPopulationGraph
     | ProbabilityForestRecipe

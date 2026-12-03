@@ -1,0 +1,4 @@
+# Nested-policy custody and saved generation; complete matrix stays in test-all.
+tests/priors/test_intervention_chains.py::test_soft_edit_keeps_previous_hard_clamp
+tests/priors/test_intervention_chains.py::test_current_bounds_observe_parent_clamp_but_origin_bounds_do_not
+tests/priors/test_intervention_chains.py::test_saved_run_request_reopens_exact_chain
