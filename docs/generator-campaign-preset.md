@@ -316,3 +316,8 @@ The opt-in [V11 campaign](generation-campaign-v11.md) retains V10 and adds
 180 explicit I1 retry/I2 graph-proposal strata, for 1,612 total. It supports
 the same offline writer and online coverage stream. See its guide for class-count
 semantics, quotas, resource limits and remaining coverage qualifications.
+
+The opt-in [V12 campaign](generation-campaign-v12.md) retains all 1,612 V11
+source requests and adds 24 fresh-network k-means/farthest-point observation
+strata. Its 1,636-cell allocation remains an authored r0 portfolio, not an
+exhaustive paper-composition claim; use its separate plan identity and output.
