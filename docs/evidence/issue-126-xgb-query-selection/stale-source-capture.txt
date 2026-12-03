@@ -1,0 +1,19 @@
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: Unapplied edits retained. Use the fitting draft to construct another model.
+
+'error' !== ''
+
+    at action (file:///tmp/r0-explorer-browser-portfolio/scripts/xgb_query_identity_browser.mjs:28:10)
+    at async file:///tmp/r0-explorer-browser-portfolio/scripts/xgb_query_identity_browser.mjs:43:42 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: 'error',
+  expected: '',
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.21.0
