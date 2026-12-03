@@ -1,5 +1,12 @@
 "use strict";
 function taskControls(recipe) {
+  if(recipe.version==="sampled-batch-intervention-policy-v1")return taskControls(recipe.request.source);
+  if(recipe.version==="matched-batch-graph-intervention-v1")return taskControls(recipe.source);
+  if(recipe.version==="actual-batch-graph-recipe-v1")return recipe.batch.request.task;
+  if(recipe.version==="actual-typed-batch-graph-recipe-v1"){
+    const request=recipe.batch.request, width=request.vocabularies.length;
+    return {...request,features:width,active_features:width,signal_features:width,task_type:request.target_vocabulary.length?"classification":"regression",classes:request.target_vocabulary.length||2,noise_ratio:0,separation:1};
+  }
   if(recipe.version==="population-xgboost-graph-v1")return taskControls(recipe.base);
   if(isCalibratedArchive(recipe))return taskControls(recipe.original);
   if(recipe.version==="recursive-population-graph-intervention-v1")return taskControls(recipe.change.base);

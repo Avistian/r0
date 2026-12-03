@@ -1,6 +1,7 @@
 "use strict";
 function show(result) {
   const coverageDraft = captureCoverageDraft();
+  clearBatchControls();
   clearGPRootCapabilities();
   clearXGBPopulationCapabilities();
   current = result; const view = result.view;
@@ -40,4 +41,5 @@ function show(result) {
   $("coverage-preview-record").textContent = pretty(result.coverage_preview || {});
   if (isTrainingSampler()) trainingCommonSettings();
   restoreCoverageDraft(result, coverageDraft);
+  batchView(view);
 }
