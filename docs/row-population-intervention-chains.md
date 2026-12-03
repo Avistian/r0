@@ -34,6 +34,30 @@ calibration. Replay requires the original source identity and CPU execution.
 
 The public decoder bounds all records, replays the whole source and reconstructs
 each prefix before comparing every field, including parent links, policy draws
-and forest receipts. This backend slice does not yet add explorer controls or
-source-aware chain inspection. GP chains use their separate retained-source
-adapter; observation wrappers and arbitrary mixed-source nesting are unsupported.
+and forest receipts. GP chains use their separate retained-source adapter; observation wrappers and arbitrary mixed-source nesting are unsupported.
+
+## Explorer controls and execution traces
+
+Generate or open a row-population DAG, its independent calibration, or a retained
+fixed-fit query. In Compare, expand the nested policy panel and prepare settings.
+The policy JSON exposes explicit addresses and parameter laws; choose original
+or current basis and append. Hard references retain the complete original row
+identity. Soft edits to bound forest placeholders fail without changing the
+active dataset. Replay, exact JSON download, reopening saved data and reset to
+the complete original source use the same public recipe pipeline.
+
+How it works separates the original, immediate-parent and current executions.
+Each trace uses its actual row-owned forest receipts, original row indices,
+per-tree paths, structural stages and typed emissions. A skipped forest under a
+hard clamp is shown as bypassed execution, not as a fabricated forest path.
+Calibrated prefixes show their retained fitting constants and the actual target
+adapter. The fitting-statistics rows are labelled separately from dataset rows.
+All task values and identities are checked against replay before rendering;
+duplicate selected row indices remain duplicates.
+
+The current controls support functional, native, native-vector and converted
+sources. Generic Next and unrelated single-policy editors are disabled while a
+chain is active; selecting another generator restores that generator's controls.
+The real browser walkthrough and screenshot are retained under
+`docs/evidence/issue-126-row-chains/`. These are local workflow checks, not
+measurements of downstream training benefit.
