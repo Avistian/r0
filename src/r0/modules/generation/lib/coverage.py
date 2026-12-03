@@ -25,6 +25,13 @@ def _canonical(value: Any) -> str:
 
 
 def fresh_source_request(request: RunRequest) -> bool:
+    if request.construction is not None and (
+        json.loads(request.construction.controls_json).get("topology") == "source-quality-retry"
+    ):
+        from r0.modules.generation.lib.quality_retry import quality_controls
+
+        return fresh_source_request(quality_controls(request)[0])
+
     from r0.modules.priors import CausalLimits, DirectForestRecipe, MitraRecipe, TabForestRecipe
 
     if isinstance(request.recipe, (TabForestRecipe, MitraRecipe, DirectForestRecipe)):
