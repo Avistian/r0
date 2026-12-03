@@ -1,0 +1,176 @@
+{
+  "episode_id": "802afd6d33075dda49f07b7e11334d44e1655fcd303df1c0d85024fac3dcda56",
+  "source_task_id": "eeb2b10edca6e25b6201390a44e3fdb3526cf9e45508641585c40949f2ef2718",
+  "clean_source_episode_id": null,
+  "clean_source_task_id": null,
+  "row": 0,
+  "notice": "Exact component-input samples, not observed-feature interventions or interpolated surfaces. All other component channels stay at the original row. No downstream graph or task adapter is evaluated.",
+  "components": [
+    {
+      "name": "recipe.nodes[2].function",
+      "input_width": 1,
+      "baseline_input": [
+        0
+      ],
+      "kind": "component output",
+      "semantics": {
+        "version": "frozen-recursive-forest-function-v1",
+        "output": "exact frozen component output before downstream graph and target adapter"
+      }
+    },
+    {
+      "name": "recipe.nodes[12].function",
+      "input_width": 1,
+      "baseline_input": [
+        1
+      ],
+      "kind": "component output",
+      "semantics": {
+        "version": "frozen-recursive-forest-function-v1",
+        "output": "exact frozen component output before downstream graph and target adapter"
+      }
+    },
+    {
+      "name": "construction.members[1] / soft source",
+      "input_width": 2,
+      "baseline_input": [
+        -0.4513093965570093,
+        1
+      ],
+      "kind": "soft component output",
+      "semantics": {
+        "kind": "soft",
+        "family": "soft",
+        "member_index": 1,
+        "reduction": "mean",
+        "ensemble_weights": [
+          1,
+          2,
+          3
+        ],
+        "source_receipt_version": "r0-sampled-tree-extension-v1",
+        "source_recipe_fingerprint": "dc4cc750d85a06ffdbdec567cdfdfdf81f99f1d18e6ca796958a34aaaa5cef21",
+        "routing": "Both children receive probability mass; no hard leaf assignment.",
+        "leaf_output": "Retained affine model and activation, mixed by leaf probability mass.",
+        "output": "exact compiled source member before ensemble reduction; ensemble weights are metadata, not applied to this component"
+      }
+    }
+  ],
+  "unavailable": null,
+  "component": "construction.members[1] / soft source",
+  "axes": [
+    {
+      "index": 0,
+      "low": -1,
+      "high": 1
+    },
+    {
+      "index": 1,
+      "low": -1,
+      "high": 1
+    }
+  ],
+  "coordinates": [
+    [
+      -1,
+      0,
+      1
+    ],
+    [
+      -1,
+      0,
+      1
+    ]
+  ],
+  "grid": [
+    [
+      -1,
+      -1
+    ],
+    [
+      -1,
+      0
+    ],
+    [
+      -1,
+      1
+    ],
+    [
+      0,
+      -1
+    ],
+    [
+      0,
+      0
+    ],
+    [
+      0,
+      1
+    ],
+    [
+      1,
+      -1
+    ],
+    [
+      1,
+      0
+    ],
+    [
+      1,
+      1
+    ]
+  ],
+  "outputs": [
+    [
+      0.0034742066315130438
+    ],
+    [
+      0.17451993895871676
+    ],
+    [
+      -0.2427186686096014
+    ],
+    [
+      0.0783620861366146
+    ],
+    [
+      0.37304492599011463
+    ],
+    [
+      -0.011426141635084633
+    ],
+    [
+      0.1317223186507988
+    ],
+    [
+      0.536945856707232
+    ],
+    [
+      0.22493621666494096
+    ]
+  ],
+  "fitted_output_scores": null,
+  "boundaries": [],
+  "baseline_input": [
+    -0.4513093965570093,
+    1
+  ],
+  "semantics": {
+    "kind": "soft",
+    "family": "soft",
+    "member_index": 1,
+    "reduction": "mean",
+    "ensemble_weights": [
+      1,
+      2,
+      3
+    ],
+    "source_receipt_version": "r0-sampled-tree-extension-v1",
+    "source_recipe_fingerprint": "dc4cc750d85a06ffdbdec567cdfdfdf81f99f1d18e6ca796958a34aaaa5cef21",
+    "routing": "Both children receive probability mass; no hard leaf assignment.",
+    "leaf_output": "Retained affine model and activation, mixed by leaf probability mass.",
+    "output": "exact compiled source member before ensemble reduction; ensemble weights are metadata, not applied to this component"
+  },
+  "kind": "soft component output",
+  "interpolation": "none"
+}
