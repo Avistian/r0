@@ -166,7 +166,7 @@ function graphMatrix(container, node) {
 }
 function selectGraphNode(id) {
   graphNode = generationGraph.nodes.find(node => node.id === id);
-  const upstream = $("graph-connections").value === "ancestors", ancestors = new Set([id]);
+  const mode = $("graph-connections").value, upstream = mode === "ancestors", activationView = mode === "activation", ancestors = new Set([id]);
   const nodes = new Map(generationGraph.nodes.map(node => [node.id, node]));
   const pending = [...graphNode.parents];
   while (pending.length) {
@@ -177,10 +177,17 @@ function selectGraphNode(id) {
   $("graph-connections-note").textContent = upstream
     ? `${ancestors.size - 1} upstream generation steps for ${graphNode.label}. These are dependencies in the retained generation process, not a causal-effect estimate. Faded steps remain inspectable.`
     : "Immediate inputs and outputs of the selected step are highlighted.";
+  if (activationView) {
+    const inspected = generationGraph.nodes.filter(n => n.parameters.inspection_diagnostics?.activation);
+    const flagged = inspected.filter(n => n.parameters.inspection_diagnostics.activation.flags.length);
+    const diagnostic = graphNode.parameters.inspection_diagnostics?.activation;
+    $("graph-connections-note").textContent = `${flagged.length} flagged of ${inspected.length} network activation steps with supported diagnostics, on these selected original rows only. Other mechanisms are unassessed. Boundary flags use at least 95% of selected rows; sigmoid/tanh tail tolerance is 1e-6. No filtering or resampling. ` + (diagnostic ? `${graphNode.label}: ${diagnostic.flags.join(", ") || "no boundary flag"}; per-channel boundary fractions: ${pretty(diagnostic.boundary_fraction)}. ${diagnostic.meaning}` : "Select a highlighted activation to inspect its flags and fractions.");
+  }
   document.querySelectorAll("#generation-graph [data-node]").forEach(node => {
     const selected = node.getAttribute("data-node") === id;
     node.setAttribute("aria-pressed", String(selected));
-    node.setAttribute("opacity", upstream && !ancestors.has(node.getAttribute("data-node")) ? ".3" : "1");
+    const flagged = Boolean(nodes.get(node.getAttribute("data-node")).parameters.inspection_diagnostics?.activation?.flags.length);
+    node.setAttribute("opacity", (upstream && !ancestors.has(node.getAttribute("data-node"))) || (activationView && !flagged && !selected) ? ".3" : "1");
     const card=node.querySelector(".graph-card"), style=graphStyle(graphNode);
     card.setAttribute("stroke-width",selected?2.5:1);card.setAttribute("stroke",selected?style.color:"#dce4ec");card.setAttribute("fill",selected?style.light:"white");
   });
