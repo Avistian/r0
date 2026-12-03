@@ -142,6 +142,12 @@ from r0.modules.generation.lib.job import JobResult as JobResult
 from r0.modules.generation.lib.job import run_guarded as run_guarded
 from r0.modules.generation.lib.job import run_guarded_document as run_guarded_document
 from r0.modules.generation.lib.loading import load_group as load_group
+from r0.modules.generation.lib.m2_classification import (
+    M2ComponentBinding as M2ComponentBinding,
+)
+from r0.modules.generation.lib.m2_classification import (
+    mitra_v2_classification_request as mitra_v2_classification_request,
+)
 from r0.modules.generation.lib.measured_feedback import (
     collect_synthetic_feedback as collect_synthetic_feedback,
 )
@@ -166,6 +172,9 @@ from r0.modules.generation.lib.mixture_sampling import (
     sampled_mixture_from_json as sampled_mixture_from_json,
 )
 from r0.modules.generation.lib.near_duplicates import near_duplicate_report as near_duplicate_report
+from r0.modules.generation.lib.observation_failure_evidence import (
+    load_observation_failure_source as load_observation_failure_source,
+)
 from r0.modules.generation.lib.observation_sampling import (
     SampledObservationRequest as SampledObservationRequest,
 )
