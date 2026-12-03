@@ -25,10 +25,16 @@ leaves the active parent unchanged and retains the attempt evidence.
 record** preserves the original serialized values. The ordinary saved archive
 controls can reopen any step. **Reset to original graph** opens and saves the
 origin without deleting chain archives. Generic Next is disabled for an active
-chain; select a different generator to leave this workflow. Chain graph/tree
-traces, response curves and the single-step mechanism editors remain unavailable;
-reset to inspect the origin. Dataset summaries and the ordered chain receipts
-remain visible.
+chain; select a different generator to leave this workflow. In **How it works**,
+**Build generation graph** replays the origin, immediate parent and current chain
+for the selected original row indices. Prefixes and labels separate their
+values; the note identifies the final step's sampling basis. The current trace
+uses the cumulative runtime hooks, so earlier hard clamps remain visible after
+later soft edits. Saved task identities, metadata and arrays are checked before
+returning the trace. The bounded worker enforces time and output limits.
+
+Tree-specific paths, response curves and single-step mechanism editors remain
+unavailable for chains. Dataset summaries and ordered receipts remain visible.
 
 The current UI supports ordinary functional, native, native-vector and converted
 causal sources on CPU. It rejects GP, population, sampled-graph and observation

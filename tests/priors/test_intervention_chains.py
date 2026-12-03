@@ -260,6 +260,21 @@ def test_typed_categories_last_write_and_soft_clamp_custody():
         third = append(second, soft)
         task = p.generate_task(third, seed=13, task_id=17)
         assert torch.equal(task.targets, torch.full((16,), expected, dtype=torch.float64))
+        trace = p.explain_generation(task, [7, 0, 7])
+        nodes = {node["id"]: node for node in trace["nodes"]}
+        seen: set[str] = set()
+        for node in trace["nodes"]:
+            assert all(parent in seen for parent in node["parents"])
+            seen.add(node["id"])
+        assert nodes["current:targets"]["values"] == [[expected]] * 3
+        assert torch.equal(
+            torch.tensor(nodes["current:inputs"]["values"], dtype=task.inputs.dtype),
+            task.inputs[[7, 0, 7]],
+        )
+        assert torch.equal(
+            torch.tensor(nodes["parent:inputs"]["values"], dtype=task.inputs.dtype),
+            task.inputs[[7, 0, 7]],
+        )
         restored = p.recipe_from_dict(json.loads(json.dumps(asdict(third))))
         assert task.episode_id == p.generate_task(restored, seed=13, task_id=17).episode_id
 
@@ -283,6 +298,12 @@ def test_original_independent_target_calibration_is_retained():
     chain = append(base, request)
     before = p.generate_task(base, seed=13, task_id=17)
     after = p.generate_task(chain, seed=13, task_id=17)
+    trace = p.explain_generation(after, [2, 9])
+    nodes = {node["id"]: node for node in trace["nodes"]}
+    assert torch.equal(
+        torch.tensor(nodes["current:targets"]["values"], dtype=after.targets.dtype),
+        after.targets[[2, 9], None],
+    )
     assert (
         json.loads(before.mechanism_json)["calibration"]
         == json.loads(after.mechanism_json)["calibration"]

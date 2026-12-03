@@ -153,25 +153,15 @@ def explain_generation(
             raise ValueError("standalone networks do not have composite children")
         return {**standalone_network_steps(task, indices, add, limits=limits), "nodes": nodes}
 
-    if record["recipe"].get("version") == "sampled-typed-intervention-policy-v1":
-        from r0.modules.priors.lib.typed_policy_output import typed_policy_steps
+    if record["recipe"].get("version") == "intervention-chain-r0-v1":
+        from r0.modules.priors.lib.intervention_chain_inspection import chain_steps
 
         if component is not None:
-            raise ValueError("typed policies do not have composite children")
-        return {**typed_policy_steps(task, indices, add, limits=limits), "nodes": nodes}
-    if record["recipe"].get("version") == "sampled-intervention-policy-v1":
-        from r0.modules.priors.lib.intervention_policy_output import policy_steps
-
-        if component is not None:
-            raise ValueError("sampled policies do not have composite children")
-        return {**policy_steps(task, indices, add, limits=limits), "nodes": nodes}
-
-    if record["recipe"].get("version") == "causal-intervention-v1":
-        from r0.modules.priors.lib.causal_intervention_inspection import intervention_steps
-
-        if component is not None:
-            raise ValueError("interventions do not have composite children")
-        return {**intervention_steps(task, indices, add, limits=limits), "nodes": nodes}
+            raise ValueError("intervention chains do not have composite children")
+        return {
+            **chain_steps(task, indices, add, nodes, column_start=column_start, limits=limits),
+            "nodes": nodes,
+        }
     if record["recipe"].get("version") in (
         "native-vector-causal-v1",
         "sampled-native-vector-graph-v1",

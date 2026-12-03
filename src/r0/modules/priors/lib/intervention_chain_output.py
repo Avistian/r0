@@ -3,8 +3,12 @@
 import json
 from dataclasses import asdict, replace
 
-from r0.modules.priors.lib.causal_intervention_execution import intervention_execution
+from r0.modules.priors.lib.causal_intervention_execution import (
+    InterventionExecution,
+    intervention_execution,
+)
 from r0.modules.priors.lib.causal_intervention_generation import generate_intervened
+from r0.modules.priors.lib.causal_intervention_records import CausalInterventionRecipe
 from r0.modules.priors.lib.functional_causal import FunctionalCausalRecipe
 from r0.modules.priors.lib.functional_causal_evaluation import generate_functional_causal
 from r0.modules.priors.lib.intervention_chain_records import InterventionChain
@@ -16,6 +20,13 @@ from r0.modules.priors.lib.training_task import TrainingTask
 def generate_intervention_chain(
     chain: InterventionChain, *, seed: int, task_id: int, device: str = "cpu"
 ) -> TrainingTask:
+    return generate_chain_with_trace(chain, seed=seed, task_id=task_id, device=device)[0]
+
+
+def generate_chain_with_trace(
+    chain: InterventionChain, *, seed: int, task_id: int, device: str = "cpu"
+) -> tuple[TrainingTask, InterventionExecution, CausalInterventionRecipe]:
+    """Share the actual cumulative execution with retained-row inspection."""
     chain.validate_replay()
     graph, runtime = chain_runtime(chain)
     assert runtime is not None
@@ -56,10 +67,11 @@ def generate_intervention_chain(
         ],
         "precedence": "Later writes replace matching locations; equation edits retain clamps.",
     }
-    return replace(
+    result = replace(
         task,
         source_task_id=source,
         episode_id=record_fingerprint((source, chain.task.split, chain.task.context_rows)),
         recipe_json=encode(record),
         mechanism_json=encode(card),
     )
+    return result, execution, runtime

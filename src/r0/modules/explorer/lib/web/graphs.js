@@ -18,6 +18,7 @@ function graphRequest() {
   return {...limits(), population:$("graph-population").value, indices: parts.map(Number), component: $("graph-component").value === "" ? null : number("graph-component"), column_start: number("graph-column")};
 }
 function graphStyle(node) {
+  if (/^(origin|parent|current):/.test(node.id)) return graphStyle({...node,id:node.id.split(":").slice(1).join(":")});
   if (node.id === "inputs") return {color:"#3674c5",light:"#eef5ff",kind:"INPUTS",icon:"x"};
   if (["weights","normals","noise","labels"].includes(node.id)) return {color:"#b7791f",light:"#fff8e8",kind:node.id === "weights" ? "PARAMETERS" : "RANDOM DRAW",icon:node.id === "noise" ? "ε" : "z"};
   if (["signal","target","logits","probabilities"].includes(node.id)) return {color:"#138470",light:"#eaf8f3",kind:node.id === "target" ? "TARGET" : "SIGNAL",icon:node.id === "target" ? "y" : "s"};
@@ -42,6 +43,7 @@ function drawGenerationGraph(graph) {
   $("graph-component").replaceChildren(new Option("Whole task", ""), ...Array.from({length: graph.component_count}, (_, i) => new Option(`Component ${i}`, i)));
   $("graph-component").value = selected;
   $("graph-note").textContent = `${graph.nodes.length} steps · ${graph.population_role==="fit"?"independent fitting":"original query"} rows ${graph.rows.join(", ")} · select any step to follow its inputs and outputs. Values show at most 32 columns; parameter lists show their first 32 items. Full parameters are in the dataset export.`;
+  if(graph.kind === "intervention_chain") $("graph-note").textContent = `${graph.nodes.length} steps · original rows ${graph.rows.join(", ")} · Origin → immediate parent → current. Sampling basis: ${graph.chain.basis}; ${graph.chain.steps} retained steps. Earlier hard clamps remain active after soft edits. Select a step to inspect at most 32 columns and bounded parameter previews.`;
   const positions = new Map(), counts = new Map();
   for (const node of graph.nodes) {
     const level = node.parents.length ? Math.max(...node.parents.map(id => positions.get(id).level)) + 1 : 0;

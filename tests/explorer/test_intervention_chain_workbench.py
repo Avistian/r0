@@ -59,6 +59,18 @@ def test_chain_append_save_open_replay_and_reset(tmp_path: Path):
     assert recipe["steps"][0]["parent_id"] != recipe["steps"][1]["parent_id"]
     reopened = session.request("open", {"archive": second["archive"], "task_id": 17})
     assert reopened["view"]["episode_id"] == second["view"]["episode_id"]
+    trace = session.request(
+        "graph",
+        {
+            "expected_episode_id": second["view"]["episode_id"],
+            "indices": [9, 2, 9],
+            "max_seconds": 30,
+            "max_bytes": 8_000_000,
+        },
+    )["graph"]
+    assert trace["kind"] == "intervention_chain"
+    assert trace["rows"] == [9, 2, 9]
+    assert {node["id"].split(":")[0] for node in trace["nodes"]} == {"origin", "parent", "current"}
     replay = session.request(
         "chain_replay", {"expected_episode_id": second["view"]["episode_id"], "max_seconds": 30}
     )
