@@ -17,3 +17,14 @@ exceptions. These are local browser observations, not hosted or training evidenc
 The response plot screenshots expose sparse axis labelling; an additional UI
 follow-up is being prepared. Exact coordinate/output tables and JSON are already
 retained. Do not treat this historical screenshot as proof of that follow-up.
+
+## Combined checks
+
+`make check` passed on the source above: 4,081 passed, 1 skipped, 2 deselected
+in 276.71 seconds (4m36s pytest time). Static checks also passed. The full command
+includes additional static-check time; the under-five-minute result is the default
+test suite. See `make-check.log`.
+
+Following it, `make smoke` and `make eval-smoke` were attempted in order. Both
+exit 2 because `r0 train` and `r0 eval` are not implemented. Their retained logs
+are not training loss or evaluation results. Hosted Colab remains unrun.
