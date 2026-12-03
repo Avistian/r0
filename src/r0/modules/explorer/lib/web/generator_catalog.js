@@ -36,7 +36,9 @@ function refreshGeneratorCatalog() {
 }
 function constructionCommonSettings() {
   const controls = parseRecipeJSON($("construction-controls").value);
-  const task = controls.task || controls.skeleton?.task || controls.source?.task || controls;
+  const boundTask = controls.topology === "recursive-population-dag" ? controls.request?.base?.task
+    : controls.topology === "gp-root-dag" ? controls.base?.task : null;
+  const task = boundTask || controls.task || controls.skeleton?.task || controls.source?.task || controls;
   const editable = Boolean(controls.task && shapeEditableTopologies.has(controls.topology));
   for (const [id, field] of Object.entries({rows:"rows",context:"context_rows",features:"features",active:"active_features","task-type":"task_type",classes:"classes"})) {
     $(id).value = task[field] ?? "";
