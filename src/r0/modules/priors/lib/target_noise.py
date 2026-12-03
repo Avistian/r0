@@ -11,7 +11,10 @@ from numpy.typing import NDArray
 
 from r0.modules.priors.lib.activation_sampling import finite_number
 from r0.modules.priors.lib.causal_limits import CausalLimits
-from r0.modules.priors.lib.generation_errors import GenerationResourceError
+from r0.modules.priors.lib.generation_errors import (
+    GenerationResourceError,
+    NumericalGenerationError,
+)
 from r0.modules.priors.lib.generator_snapshot import snapshot_generator
 from r0.modules.priors.lib.raw_draw_capture import raw_transactions
 from r0.modules.priors.lib.target_mixture_noise import (
@@ -206,7 +209,7 @@ def draw_target_noise(
             if probabilities is not None:
                 result_probabilities = probabilities @ matrix
         if not np.isfinite(result).all():
-            raise ValueError("nonfinite observed targets; no clipping or retry")
+            raise NumericalGenerationError("nonfinite observed targets; no clipping or retry")
         return (
             result,
             result_probabilities,
