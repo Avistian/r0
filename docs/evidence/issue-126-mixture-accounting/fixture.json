@@ -1,0 +1,106 @@
+{
+  "plan_json": "{\"require_fresh\":false,\"shard_size\":1,\"start\":0,\"strata\":[{\"key\":\"a\",\"minimum\":1,\"request\":{\"causal_limits\":null,\"construction\":null,\"count\":1,\"device\":\"cpu\",\"group_size\":64,\"max_bytes\":8000000,\"max_seconds\":30,\"observation\":null,\"recipe\":{\"active_features\":2,\"class_offsets\":[],\"classes\":0,\"context_rows\":16,\"features\":2,\"noise_ratio\":0.0,\"rows\":32,\"separation\":1.0,\"signal_features\":2,\"split\":0,\"task_type\":\"regression\",\"version\":\"linear-v1\"},\"sampling\":null,\"seed\":7,\"start\":0},\"tags\":[],\"weight\":1},{\"key\":\"b\",\"minimum\":1,\"request\":{\"causal_limits\":null,\"construction\":null,\"count\":1,\"device\":\"cpu\",\"group_size\":64,\"max_bytes\":8000000,\"max_seconds\":30,\"observation\":null,\"recipe\":{\"active_features\":2,\"class_offsets\":[],\"classes\":0,\"context_rows\":16,\"features\":2,\"noise_ratio\":0.0,\"rows\":32,\"separation\":1.0,\"signal_features\":2,\"split\":0,\"task_type\":\"regression\",\"version\":\"linear-v1\"},\"sampling\":null,\"seed\":8,\"start\":0},\"tags\":[],\"weight\":1}],\"total\":6,\"version\":\"coverage-plan-v1\"}",
+  "checkpoint": {
+    "plan_id": "1ff3a0b7f92ba468a6b0fc85900acead124b9d7c3a72791df233df3c437992b9",
+    "strata": [
+      {
+        "key": "a",
+        "scheduled": 2,
+        "acknowledged": 0,
+        "trained": 0,
+        "accepted_by_source": 0,
+        "exhausted_by_source": 0,
+        "source_acceptance_unassessed": 0
+      },
+      {
+        "key": "b",
+        "scheduled": 2,
+        "acknowledged": 2,
+        "trained": 1,
+        "accepted_by_source": 0,
+        "exhausted_by_source": 0,
+        "source_acceptance_unassessed": 2
+      }
+    ],
+    "rank": 1,
+    "world_size": 2,
+    "acknowledged": 2,
+    "version": "online-coverage-midpoint-merge-v1"
+  },
+  "saved_report": {
+    "plan_id": "1ff3a0b7f92ba468a6b0fc85900acead124b9d7c3a72791df233df3c437992b9",
+    "status": "INCOMPLETE",
+    "snapshot": "per-shard locked; stop writers for a final campaign snapshot",
+    "inspected_shards": 2,
+    "failure_events_by_stage_reason": {},
+    "totals": {
+      "requested": 6,
+      "pending": 4,
+      "accepted_by_source": 0,
+      "exhausted_by_source": 0,
+      "source_acceptance_unassessed": 2,
+      "source_attempts": 0,
+      "source_rejected_attempts": 0,
+      "committed": 2,
+      "failed_unresolved": 0,
+      "failed_then_committed": 0,
+      "admitted_unique": 2,
+      "admission_events": 2,
+      "recorded_failure_events": 0,
+      "admitted_without_outcome": 0,
+      "verified_archive_bytes": 4990,
+      "incomplete_archives": 0
+    },
+    "strata": {
+      "a": {
+        "requested": 3,
+        "accepted_by_source": 0,
+        "exhausted_by_source": 0,
+        "source_acceptance_unassessed": 1,
+        "source_attempts": 0,
+        "source_rejected_attempts": 0,
+        "committed": 1,
+        "failed_unresolved": 0,
+        "failed_then_committed": 0,
+        "admitted_unique": 1,
+        "admission_events": 1,
+        "recorded_failure_events": 0,
+        "admitted_without_outcome": 0,
+        "verified_archive_bytes": 2498,
+        "incomplete_archives": 0,
+        "pending": 2
+      },
+      "b": {
+        "requested": 3,
+        "accepted_by_source": 0,
+        "exhausted_by_source": 0,
+        "source_acceptance_unassessed": 1,
+        "source_attempts": 0,
+        "source_rejected_attempts": 0,
+        "committed": 1,
+        "failed_unresolved": 0,
+        "failed_then_committed": 0,
+        "admitted_unique": 1,
+        "admission_events": 1,
+        "recorded_failure_events": 0,
+        "admitted_without_outcome": 0,
+        "verified_archive_bytes": 2492,
+        "incomplete_archives": 0,
+        "pending": 2
+      }
+    },
+    "committed_tag_marginals": {},
+    "accepted_by_source_tag_marginals": {},
+    "accepted_by_source": 0,
+    "exhausted_by_source": 0,
+    "source_acceptance_unassessed": 2,
+    "source_attempts": 0,
+    "source_rejected_attempts": 0,
+    "accepted_target_remaining": 6,
+    "source_acceptance_status": "UNPROVEN",
+    "source_acceptance_basis": "validated retained source decisions; other recipes unassessed; not scientific usefulness or downstream training acceptance",
+    "tag_basis": "caller-declared strata, not measured task properties",
+    "mechanism_diversity": "NOT_MEASURED",
+    "evidence": "archive integrity and request binding; numerical replay not performed"
+  }
+}
