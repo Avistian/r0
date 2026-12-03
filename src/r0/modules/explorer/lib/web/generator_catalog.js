@@ -34,23 +34,32 @@ function refreshGeneratorCatalog() {
   $("family").replaceChildren(...groups.values());
   $("family").value = selected || Object.keys(examples)[0];
 }
-function constructionCommonSettings() {
+async function constructionCommonSettings() {
   const controls = parseRecipeJSON($("construction-controls").value);
-  const boundTask = controls.topology === "recursive-population-dag" ? controls.request?.base?.task
-    : controls.topology === "gp-root-dag" ? controls.base?.task : null;
-  const task = boundTask || controls.task || controls.skeleton?.task || controls.source?.task || controls;
+  const raw = $("construction-controls").value;
+  const metadata = await request("construction_task", {controls_json:raw});
+  if ($("construction-controls").value !== raw) return;
+  const task = metadata.task;
+  if (!$('task-type').querySelector('option[value="pending"]')) {
+    const option = new Option("Determined when generated", "pending");
+    option.disabled = true; $("task-type").append(option);
+  }
   const editable = Boolean(controls.task && shapeEditableTopologies.has(controls.topology));
   for (const [id, field] of Object.entries({rows:"rows",context:"context_rows",features:"features",active:"active_features","task-type":"task_type",classes:"classes"})) {
     $(id).value = task[field] ?? "";
     $(id).disabled = !(editable && ["rows","context"].includes(id));
   }
+  if (metadata.target_pending) {
+    $("task-type").value = "pending"; $("classes").value = "";
+    $("classes").placeholder = "Determined when generated";
+  } else $("classes").placeholder = "";
   $("difficulty").disabled = true;
   $("difficulty").value = task.noise_ratio ?? "";
   $("generator-note").textContent = "This preset retains its feature geometry and target definition. Optional mechanism settings expose its source-specific controls.";
   $("recipe").closest("label").hidden = true;
   $("recipe").closest("details").querySelector("p").hidden = true;
 }
-function selectCatalogConstruction() {
+async function selectCatalogConstruction() {
   const name = selectedConstruction();
   $("construction-family").value = name;
   originalConstructionChange();
@@ -59,7 +68,7 @@ function selectCatalogConstruction() {
     $("construction-controls").value = recipeJSONStringify(controls);
     fillInnovationControls(controls); fillConverterControls(controls);
   }
-  constructionCommonSettings();
+  await constructionCommonSettings();
 }
 function rememberConstruction() {
   constructionDrafts.set($("construction-family").value, $("construction-controls").value);
@@ -82,7 +91,7 @@ $("family").onchange = () => {
 const originalConstructionChange = $("construction-family").onchange;
 $("construction-family").onchange = () => {
   $("family").value = constructionPrefix + $("construction-family").value;
-  selectCatalogConstruction();
+  act("Loading generator preset…", selectCatalogConstruction);
 };
 $("construction-panel").addEventListener("change", event => {
   if (event.target !== $("construction-family")) rememberConstruction();
@@ -105,7 +114,7 @@ for (const id of ["rows", "context"]) {
         task.context_rows = context;
       }
       $("construction-controls").value = recipeJSONStringify(controls);
-      rememberConstruction(); constructionCommonSettings();
+      rememberConstruction(); await constructionCommonSettings();
     });
   };
 }
