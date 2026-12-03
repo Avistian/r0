@@ -68,14 +68,17 @@ window.r0request = async (action, data) => {
         .replace("/* PAIRS */", (assets / "pairs.js").read_text())
         .replace(
             "<!-- INTERVENTIONS -->",
-            (assets / "gp_target_edits.html").read_text()
+            (assets / "intervention_chains.html").read_text()
+            + (assets / "gp_target_edits.html").read_text()
             + (assets / "interventions.html")
             .read_text()
             .replace("<!-- TYPED_POLICY_FIELDS -->", (assets / "typed-policies.html").read_text()),
         )
         .replace(
             "/* INTERVENTIONS */",
-            (assets / "interventions.js").read_text() + (assets / "typed-policies.js").read_text(),
+            (assets / "interventions.js").read_text()
+            + (assets / "typed-policies.js").read_text()
+            + (assets / "intervention_chains.js").read_text(),
         )
         .replace(
             "<!-- NETWORK CONTROLS -->",

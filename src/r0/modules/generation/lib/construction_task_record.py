@@ -15,6 +15,9 @@ def construction_task_record(construction: "GraphConstruction") -> dict[str, Any
     from r0.modules.generation.lib.construction import GraphConstruction
 
     controls = json.loads(construction.controls_json)
+    if controls.get("topology") == "intervention-chain":
+        parent = controls["parent_record"]["recipe"]
+        return parent.get("origin", parent)["task"]
     if controls.get("topology") == "categorical-source":
         return controls["task"]
     if controls.get("topology") == "edge-innovations":

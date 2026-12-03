@@ -1,0 +1,20 @@
+{
+  "base_head": "5859008f9be24a7376b9a9f9edf0295018a10bd6",
+  "scope": "source snapshot; browser HTML rebuilt after owned server restart",
+  "sha256": {
+    "scripts/intervention_chain_explorer_browser.mjs": "1824fc39161b472960eeb539efd552337e115d72c1abdc80306ee8d3d65639e7",
+    "src/r0/modules/explorer/lib/example_recipes.py": "b88550e3d4c4216fbdad201b9d2c316d35354007c0e7f342230e4999b274e131",
+    "src/r0/modules/explorer/lib/intervention_chain_actions.py": "722219b86083b3bd689e2a70c397096474a81d662246df59420c406426e3a543",
+    "src/r0/modules/explorer/lib/page.py": "743b584c49664fdd4ff401ba1f685481b34a208aa8bccce19e58cdf0b1e9b9ba",
+    "src/r0/modules/explorer/lib/session.py": "38444e7f4eb69be72bce347c9b84357e2847fd334adc923443eace6d83c957e6",
+    "src/r0/modules/explorer/lib/web/app.js": "b9ec81689cff7fd5e4f0bafeb027e11053583e95c5b867f6fc0bf34a36d6c50a",
+    "src/r0/modules/explorer/lib/web/intervention_chains.html": "10fe2881369edd0addf82fa1e014369560cca1693d5f6299256dda06b6e8ad8b",
+    "src/r0/modules/explorer/lib/web/intervention_chains.js": "9730550079e16e0db25a5182ae4bfdb11e6c80ea04500a53247802d343385cd9",
+    "src/r0/modules/explorer/lib/web/show.js": "eefeb0f6ee8fde6f186154fb882f6e799e41a7def98ba296443395567f5a83d4",
+    "src/r0/modules/explorer/lib/web/task_controls.js": "74677dba107450d7531d2c366bebaaf53cd264076753d7a28b1d0d6c95fa1613",
+    "src/r0/modules/generation/lib/construction.py": "c5afa34808a882fd4faf666d1d6e87748156eb0bb47ce9ccd7a032c0cdae1976",
+    "src/r0/modules/generation/lib/construction_task_record.py": "a2fc989ff9a659401a35c24e4b4cb23a5351edb848b51f7a6727d27364c1537c",
+    "src/r0/modules/generation/lib/intervention_chain_construction.py": "8a6e8db40ffa996aba48ce2319373b9bdd7843cfb8f1d0e5f51f93f3e44f724e",
+    "src/r0/modules/generation/lib/typed_policy_construction.py": "82939796823532b5bce086ecae35b99c0155ce3526845d899715e60cd88e3f14"
+  }
+}

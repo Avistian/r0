@@ -13,7 +13,7 @@ const format = value => {
 
 async function request(action, data = {}) {
   if(current && isObservation(current.view.recipe.recipe) && action === "graph") data={...limits(),...data};
-  if (current && ["dual_target_view", "dual_target_export", "tree_workbench", "observation_view", "difficulty_view", "row", "parameters", "export", "curve", "gp_curve", "graph", "pair", "pair_export", "mechanism", "network_draft", "observation_draft", "edit", "edit_export", "intervention_controls", "intervene", "sample_intervention_policy", "gp_root_replay", "gp_root_controls", "gp_root_query", "gp_root_calibrate", "intervention_graph", "intervention_export", "population_calibrate", "population_query", "population_dag_replay", "population_dag_controls"].includes(action)) data = {...data, expected_episode_id: current.view.episode_id};
+  if (current && ["chain_controls", "chain_append", "chain_reset", "chain_replay", "dual_target_view", "dual_target_export", "tree_workbench", "observation_view", "difficulty_view", "row", "parameters", "export", "curve", "gp_curve", "graph", "pair", "pair_export", "mechanism", "network_draft", "observation_draft", "edit", "edit_export", "intervention_controls", "intervene", "sample_intervention_policy", "gp_root_replay", "gp_root_controls", "gp_root_query", "gp_root_calibrate", "intervention_graph", "intervention_export", "population_calibrate", "population_query", "population_dag_replay", "population_dag_controls"].includes(action)) data = {...data, expected_episode_id: current.view.episode_id};
   if (["graph", "pair", "open_pair", "mechanism", "network_draft", "observation_draft", "edit", "intervention_controls"].includes(action)) data = {...data, ...explorationLimits()};
   if (window.r0request) return window.r0request(action, data);
   const response = await fetch("/api", {
@@ -71,7 +71,7 @@ function updateRecipe(changed) {
     recipe=recipe.request || recipe;
   }
   const task = taskControls(recipe);
-  if (isCalibratedArchive(recipe) || recipe.version?.startsWith("sampled-") || ["fitted-functional-causal-v1","population-fitted-functional-causal-v1","xgboost-fitted-functional-causal-v1"].includes(recipe.version) || isObservation(recipe) || isConvolutionRecipe(recipe) || (isStandaloneNetwork(recipe) && !isPrototypeBatch(recipe))) throw new Error("Frozen construction archives are immutable. Use the mechanism editor below to create a linked edit, or sample a new graph.");
+  if (recipe.version === "intervention-chain-r0-v1" || isCalibratedArchive(recipe) || recipe.version?.startsWith("sampled-") || ["fitted-functional-causal-v1","population-fitted-functional-causal-v1","xgboost-fitted-functional-causal-v1"].includes(recipe.version) || isObservation(recipe) || isConvolutionRecipe(recipe) || (isStandaloneNetwork(recipe) && !isPrototypeBatch(recipe))) throw new Error("Frozen construction archives are immutable. Use the mechanism editor below to create a linked edit, or sample a new graph.");
   const fields = {rows: "rows", context: "context_rows", features: "features", active: "active_features", classes: "classes"};
   if (fields[changed]) task[fields[changed]] = number(changed);
   if (changed === "difficulty") task[task.task_type === "regression" ? "noise_ratio" : "separation"] = number("difficulty");
@@ -100,7 +100,7 @@ async function generate() {
   if (isCatalogConstruction()) return generateCatalogConstruction();
   const stored=current?.view?.recipe?.recipe;
   const batch=["prototype-batch-network-realized-v1","gp-column-recipe-v1"].includes(stored?.version) && $("recipe").value===pretty(stored);
-  const frozen=stored && !isPrototypeBatch(stored) && (stored.version?.startsWith("sampled-") || ["fitted-functional-causal-v1","population-fitted-functional-causal-v1","xgboost-fitted-functional-causal-v1"].includes(stored.version) || isStandaloneNetwork(stored) || isObservation(stored) || isConvolutionRecipe(stored)) && $("recipe").value===pretty(stored);
+  const frozen=stored && !isPrototypeBatch(stored) && (stored.version?.startsWith("sampled-") || ["intervention-chain-r0-v1","fitted-functional-causal-v1","population-fitted-functional-causal-v1","xgboost-fitted-functional-causal-v1"].includes(stored.version) || isStandaloneNetwork(stored) || isObservation(stored) || isConvolutionRecipe(stored)) && $("recipe").value===pretty(stored);
   const identity={seed:$("seed").value,task_id:$("task-id").value};
   const candidate=parseRecipe();
   let taskOverride=false;

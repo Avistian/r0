@@ -105,6 +105,11 @@ class ExplorerSession:
         self.intervention = None
 
     def request(self, action: str, data: dict[str, Any]) -> dict[str, Any]:
+        from r0.modules.explorer.lib.intervention_chain_actions import chain_action
+
+        chain = chain_action(self, action, data)
+        if chain is not None:
+            return chain
         from r0.modules.explorer.lib.training_sampler import training_action
 
         training = training_action(self, action, data)
