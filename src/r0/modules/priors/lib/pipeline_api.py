@@ -161,6 +161,18 @@ from r0.modules.priors.lib.sampled_converted_graph import (
 from r0.modules.priors.lib.sampled_pipeline_geometry import (
     SampledPipelineGeometry as SampledPipelineGeometry,
 )
+from r0.modules.priors.lib.source_quality import (
+    SourceQualityPolicy as SourceQualityPolicy,
+)
+from r0.modules.priors.lib.source_quality import (
+    SourceQualityResult as SourceQualityResult,
+)
+from r0.modules.priors.lib.source_quality import (
+    assess_source_quality as assess_source_quality,
+)
+from r0.modules.priors.lib.source_quality import (
+    quality_decision as quality_decision,
+)
 from r0.modules.priors.lib.typed_batch_task import (
     TypedBatchGraphRecipe as TypedBatchGraphRecipe,
 )
@@ -181,6 +193,10 @@ from r0.modules.priors.lib.warmup_batch_task import (
 )
 
 __all__ = [
+    "SourceQualityPolicy",
+    "SourceQualityResult",
+    "assess_source_quality",
+    "quality_decision",
     "EdgeInnovationPrior",
     "SampledEdgeInnovations",
     "sample_edge_innovations",
