@@ -99,8 +99,14 @@ Additional bounded research passes:
   reconstructed moments and version-scoped original-unit behavior.
 - [Newer Kumo encoder source](../research/0031-kumo-encoder-source.md):
   typed periodic inputs, missing flags, repeated encoder stages and scaling.
-- [33-option research ledger](../research/0031-option-ledger.csv): separate stable
+- [38-option research ledger](../research/0031-option-ledger.csv): separate stable
   records for architecture/representation/head/flow alternatives. All implementation
   statuses remain PENDING; no configuration distributions or numeric support are
   silently selected. This is the initial design ledger, not the full generator
   compatibility or teaching acceptance inventory.
+
+The requested [Lattice and Seldon follow-up](../research/0031-lattice-seldon.md)
+adds current primary-source and released-code evidence. Lattice contributes
+separate ECDF rank, attention-output gate and residual-depth alternatives; the
+November Seldon family is distinguished from the earlier report and Seldon+ API.
+Architecture selection remains PENDING; these sources do not authorize implementation.

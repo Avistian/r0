@@ -24,6 +24,8 @@ the broader shortlist. Primary references for this narrower comparison are
 | TabICLv2 | Grouped inputs and early context labels; induced column encoding, row interaction with four CLS states, then row ICL. Quantile regression and bounded local class heads with many-class machinery. | Best starting point for the requested family. Preserve the three stages; inspect grouping, labels, QASSMax and output semantics individually. |
 | TabAbax | Fourier scalar encoding and two untied column–row passes before compression. | A concrete encoder alternative. Compare at matched dimensions; adding a second pass and richer inputs together would confound attribution. |
 | NVIDIA Kumo Tabular | Typed Fourier encoding, four/six interleaved column–row stages, context-only inducing summaries, revised scaling, optional Test-GQA. | A newer comparator for encoder interaction and stability. More stages and GQA are separate decisions, not necessary consequences of choosing a modern design. |
+| Lattice / Lattice-tiny | Value and context-rank inputs, interleaved encoding, gated ICL outputs and attention over residual depth sources. | Adds distinct representation, attention and residual choices to the shortlist. The published tiny model is not automatically an inexpensive hand-inspection profile. |
+| Seldon-Mini / Seldon | Interleaved column–row encoding and row ICL in the November 2026 family. | Compare the disclosed open-weight models. Seldon+ is a separate API-only classifier whose undisclosed architecture cannot anchor a faithful local implementation. |
 
 These are architectural descriptions, not an endorsement of cross-paper benchmark
 rankings. Model size, prior, training budget, ensembles and evaluation differ.
@@ -128,3 +130,24 @@ schema-declared classes absent from context. Both early target encodings and lat
 class outputs need the declared schema. For regression, reducing quantile count
 also changes default grid endpoints; retaining only point summaries would not
 establish distributional equivalence. These choices remain open.
+
+## Lattice and Seldon follow-up
+
+The requested [Lattice/Seldon source review](../research/0031-lattice-seldon.md)
+extends the comparison without selecting another architecture. Lattice provides
+three individually inspectable alternatives: context-relative ECDF feature ranks,
+a query-conditioned gate on the attention **output**, and learned mixing across
+**depth**. These differ from attention-logit scaling and attention across rows.
+They now have separate IDs in the [option ledger](../research/0031-option-ledger.csv).
+
+For r0, the rank channel must fit only context and preserve its tie/extrapolation
+rules. It complements raw values rather than proving that rank-only inputs retain
+all predictive information. Depth mixing adds intermediate-state storage even
+when it does not add query-to-query attention. Their benefit in a reduced CPU
+configuration remains NOT_MEASURED.
+
+Seldon's disclosed interleaved family is another relevant modern comparator;
+its availability does not resolve r0's absent-class, typed-input or output-unit
+contracts. Model sizes and reported benchmark results are not selection criteria
+without matching compute and evaluation. No weights, dependencies or model code
+are introduced by this follow-up.
