@@ -1,0 +1,19 @@
+{
+  "boosting-sigmoid": {
+    "labels_match": true,
+    "stages_match": true,
+    "archive_episode_matches": true,
+    "archive_replay_matches": true
+  },
+  "boosting-softmax": {
+    "labels_match": true,
+    "stages_match": true,
+    "archive_episode_matches": true,
+    "archive_replay_matches": true
+  },
+  "probability-vs-vote": {
+    "labels_match": true,
+    "archive_episode_matches": true,
+    "archive_replay_matches": true
+  }
+}

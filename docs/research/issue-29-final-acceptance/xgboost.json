@@ -1,0 +1,41 @@
+[
+  {
+    "id": "I1.function.07",
+    "option": "XGBoost multi-output fitted-noise layer",
+    "source": "I1 B.1/B.2",
+    "status": "VERIFIED",
+    "acceptance_scope": "finite executable component and declared lifecycle; not complete paper-prior equivalence",
+    "evidence": [
+      "PR157 native backend/export/replay"
+    ],
+    "qualification": "Actual CPU histogram joint-vector backend and fit custody exist. Numerical split layouts only; no complete upstream checkpoint or GPU acceptance claim.",
+    "historical_final_acceptance": "PENDING",
+    "final_ticket_disposition": "delivered with explicit source/lifetime qualification; final integration check required"
+  },
+  {
+    "id": "I1.code.09",
+    "option": "Fitted XGBoost histogram multi-output regressor",
+    "source": "I1A _activations.py; I1T _tree_scm.py; I1M _mlp_scm.py; I1C _prior_config.py",
+    "status": "VERIFIED",
+    "acceptance_scope": "finite executable component and declared lifecycle; not complete paper-prior equivalence",
+    "evidence": [
+      "PR157 native backend/export/replay"
+    ],
+    "qualification": "Actual CPU histogram joint-vector backend and fit custody exist. Numerical split layouts only; no complete upstream checkpoint or GPU acceptance claim.",
+    "historical_final_acceptance": "PENDING",
+    "final_ticket_disposition": "delivered with explicit source/lifetime qualification; final integration check required"
+  },
+  {
+    "id": "OP.function.02",
+    "option": "Fitted XGBoost structural regressor",
+    "source": "OP 2.1",
+    "status": "VERIFIED",
+    "acceptance_scope": "finite executable component and declared lifecycle; not complete paper-prior equivalence",
+    "evidence": [
+      "PR157 native backend/export/replay"
+    ],
+    "qualification": "Actual CPU histogram joint-vector backend and fit custody exist. Numerical split layouts only; no complete upstream checkpoint or GPU acceptance claim.",
+    "historical_final_acceptance": "PENDING",
+    "final_ticket_disposition": "delivered with explicit source/lifetime qualification; final integration check required"
+  }
+]

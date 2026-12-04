@@ -1,0 +1,5 @@
+{
+  "observed_sha256": "942180d6508489932313f3009af23f14fc3cafd844c4909a5550ba13ea07ad36",
+  "published_sha256": "16c2aedc4b59897fc55610bf786a79cbd9d74db613e62a3222d3ecd330c674fc",
+  "change": "Formatting, splitting a compound assertion and additive --kumo constructor option. Original cheap-product run not repeated; Kumo option has its own new packet."
+}
