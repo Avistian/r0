@@ -1,0 +1,93 @@
+{
+  "version": "activation-inventory-numeric-witness-v1",
+  "inventory_records": 27,
+  "numeric_checks": 108,
+  "files": [
+    {
+      "path": "activation-cases-01.json",
+      "sha256": "d518f4a0ff02ddce272ef9b483611293231692cdd476321e07d957c0970cdbcd"
+    },
+    {
+      "path": "activation-cases-02.json",
+      "sha256": "fb563d65d3b4b4e0388ca7e506e06e3419dfdd2b092450599ac73f2987d1ceb7"
+    },
+    {
+      "path": "activation-cases-03.json",
+      "sha256": "7d5d2dba8b32048f4ed1c631b237188ad215ca4c100281e660a2f57102417739"
+    },
+    {
+      "path": "activation-cases-04.json",
+      "sha256": "bcd6033265f58f434b0d9493b335f47a5fcf572ee148e6dfd255fa880cffba13"
+    },
+    {
+      "path": "activation-cases-05.json",
+      "sha256": "23b2308a514b5b8a613064c26e4f62f25e264dc526d524e7b0af3368bdd97326"
+    },
+    {
+      "path": "activation-cases-06.json",
+      "sha256": "61a38c53dbe0e0f383905ec555ce12a76f96ffe4fb21fd6cbecee6ffa5cb64dd"
+    },
+    {
+      "path": "activation-cases-07.json",
+      "sha256": "e8e91f0a7fd4d80d75391ac8bb26f71b521538923420a44a1bd176f70f250483"
+    }
+  ],
+  "refusals": [
+    {
+      "kind": "identity",
+      "input": "nan",
+      "error_type": "ValueError",
+      "message": "nonfinite causal activation input; task was not retried"
+    },
+    {
+      "kind": "identity",
+      "input": "inf",
+      "error_type": "ValueError",
+      "message": "nonfinite causal activation input; task was not retried"
+    },
+    {
+      "kind": "log",
+      "input": "0.0",
+      "error_type": "ValueError",
+      "message": "log activation requires strictly positive inputs; use log_abs explicitly"
+    },
+    {
+      "kind": "log",
+      "input": "-1.0",
+      "error_type": "ValueError",
+      "message": "log activation requires strictly positive inputs; use log_abs explicitly"
+    },
+    {
+      "kind": "exp",
+      "input": "1000.0",
+      "error_type": "NumericalGenerationError",
+      "message": "nonfinite exp activation output; task was not retried"
+    },
+    {
+      "kind": "square",
+      "input": "1e+308",
+      "error_type": "NumericalGenerationError",
+      "message": "nonfinite square activation output; task was not retried"
+    },
+    {
+      "kind": "power",
+      "input": "-1.0",
+      "error_type": "ValueError",
+      "message": "fractional power requires nonnegative inputs; use signed_power explicitly"
+    }
+  ],
+  "source_sha256": "d9d55bd37f7a5f846f23c73ef47437ea4448ab018f7a07cdcd437542bd452293",
+  "script_sha256": "8d7809096cf16934e3d4f5174515a06cc92542fe3a8d6cf78a7b5e6766aa0c2b",
+  "torch": "2.15.0+cpu",
+  "numpy": "2.5.5",
+  "rank_semantics": "stable ordinal rank within each row, not a population CDF",
+  "step_heaviside_at_zero": 0,
+  "fractional_power_positive_control": {
+    "exponent": 0.5,
+    "input": 4,
+    "observed": 2
+  },
+  "smooth_relu_semantics": "softplus with authored beta=2",
+  "generator_assembly": "NOT_ESTABLISHED",
+  "downstream_benefit": "NOT_MEASURED"
+}
