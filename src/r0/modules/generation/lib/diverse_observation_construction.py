@@ -42,7 +42,9 @@ def construct_diverse_network(
     if type(selector) is not dict:
         raise ValueError("selector controls must be an explicit object")
     plan_type = (
-        p.EntropySelectionPlan
+        p.CommunitySelectionPlan
+        if selector.get("version") == "community-selector-r0-v1"
+        else p.EntropySelectionPlan
         if selector.get("version") == "knn-entropy-selector-r0-v1"
         else p.DiversitySelectionPlan
     )
