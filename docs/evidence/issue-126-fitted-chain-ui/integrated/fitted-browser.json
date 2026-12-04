@@ -1,0 +1,87 @@
+{
+  "status": "PASS",
+  "url": "http://127.0.0.1:8797/",
+  "controls": [
+    {
+      "version": "fitted-functional-causal-v1",
+      "episode_id": "0a22613916c105c3d0bbe9139296e6a883799042df4d7bdb20e1a377ea70cfec",
+      "reference_seed": "43",
+      "reference_task_id": "47"
+    },
+    {
+      "version": "sampled-fitted-functional-causal-v1",
+      "episode_id": "ae8e6ea47d5c2e446d01e00b285571d02dee6681f8197477d4c5a0988a489edd",
+      "reference_seed": "43",
+      "reference_task_id": "47"
+    },
+    {
+      "version": "population-fitted-functional-causal-v1",
+      "episode_id": "b4c49104e78e29b10e44af0f389c8c391296f0544c5bc558bf0207b8cd18229e",
+      "reference_seed": "43",
+      "reference_task_id": "47"
+    },
+    {
+      "version": "sampled-population-fitted-functional-causal-v1",
+      "episode_id": "12b494a5cb7050e6eb1c86867ceef5bae1624a53e380fb5934a8c0e9df173718",
+      "reference_seed": "43",
+      "reference_task_id": "47"
+    },
+    {
+      "version": "xgboost-fitted-functional-causal-v1",
+      "episode_id": "ae5d99e607c287b2563a4addfc0f619b41b3efec0cca58a419208894e0203981",
+      "reference_seed": "43",
+      "reference_task_id": "47"
+    },
+    {
+      "version": "sampled-xgboost-functional-causal-v1",
+      "episode_id": "560bce4373f63eae513b4548fc6ddfdc05e1cee98990ead3abaa1d5abbec1824",
+      "reference_seed": "43",
+      "reference_task_id": "47"
+    }
+  ],
+  "steps": [
+    {
+      "case": "support_two_step_chain",
+      "original": "d1004f629fb4743d97f42c52a025a4635ca6b6e0aeadb68b46791f3f0e82da01",
+      "chain": "1566b13b2b27b240f2be111bd5b122eacc3f8ce3a01cf71bbf78f689bf47b8a0",
+      "complete_origin_retained": true,
+      "ordered_basis": [
+        "origin",
+        "current"
+      ],
+      "exact_download": true,
+      "reopened": true,
+      "replayed": true,
+      "reset": true
+    }
+  ],
+  "created": {
+    "preset": "Population fit: support-only dt regression (r0)",
+    "episode_id": "d1004f629fb4743d97f42c52a025a4635ca6b6e0aeadb68b46791f3f0e82da01"
+  },
+  "trace": {
+    "kind": "intervention_chain",
+    "rows": [
+      9,
+      2,
+      9
+    ],
+    "nodes": 63,
+    "scopes": [
+      "origin",
+      "parent",
+      "current"
+    ]
+  },
+  "distinct_fit_query": {
+    "fit": [
+      37,
+      41
+    ],
+    "query": [
+      "43",
+      "47"
+    ]
+  },
+  "browser_exceptions": 0
+}

@@ -1,0 +1,248 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_____ test_fitted_chain_binds_query_and_retains_source_across_saved_steps ______
+
+session = <r0.modules.explorer.lib.session.ExplorerSession object at 0xff65fcfeb830>
+action = 'chain_append'
+data = {'basis': 'origin', 'policy_json': '{\n  "profile": "explicit-typed-policy-r0-v1",\n  "streams": [\n    "3",\n    "5",...ls": [\n        0\n      ]\n    }\n  ],\n  "reference_seed": "43",\n  "reference_task_id": "47"\n}', 'max_seconds': 45}
+
+    def chain_action(
+        session: "ExplorerSession", action: str, data: dict[str, Any]
+    ) -> dict[str, Any] | None:
+        if action not in ("chain_controls", "chain_append", "chain_reset", "chain_replay"):
+            return None
+        if session.task is None:
+            raise ValueError("Generate or open a dataset before using nested policies.")
+        if data.get("expected_episode_id", session.task.episode_id) != session.task.episode_id:
+            raise ValueError(
+                "The active dataset changed. Reopen or replay the displayed dataset first."
+            )
+        record = json.loads(session.task.recipe_json)
+        controls = chain_controls(record)
+        if action == "chain_controls":
+            return {"chain_controls": controls}
+        if data.get("device", "cpu") != "cpu":
+            raise ValueError("Nested policy generation currently supports CPU only.")
+        request = {
+            "seed": record["seed"],
+            "start": record["task_id"],
+            "count": 1,
+            "group_size": 1,
+            "max_seconds": data.get("max_seconds", 60),
+            "max_bytes": data.get("max_bytes", 256 * 1024**2),
+            "device": "cpu",
+            "causal_limits": asdict(caller_limits(data)),
+        }
+        if action == "chain_append":
+            if data.get("basis") not in ("origin", "current"):
+                raise ValueError("Choose original or current parent as the sampling basis.")
+            if type(data.get("policy_json")) is not str:
+                raise ValueError("Policy settings must be JSON text.")
+            request["construction"] = {
+                "controls_json": json.dumps(
+                    {
+                        "topology": "row-population-chain"
+                        if controls["kind"] == "row"
+                        else "gp-intervention-chain"
+                        if controls["kind"] == "gp"
+                        else "intervention-chain",
+                        "parent_record": record,
+                        "policy_json": data["policy_json"],
+                        "basis": data["basis"],
+                    },
+                    allow_nan=False,
+                ),
+                "seed": 0,
+            }
+        else:
+            if record["recipe"]["version"] not in CHAIN_VERSIONS:
+                raise ValueError("Append a policy step before replaying or resetting a chain.")
+            request["recipe"] = (
+                record["recipe"]["source" if controls["kind"] in ("gp", "row") else "origin"]
+                if action == "chain_reset"
+                else record["recipe"]
+            )
+        previous = (
+            session.task,
+            session.archive,
+            session.run,
+            session.pair,
+            session.edit,
+            session.intervention,
+        )
+        try:
+>           session.task, session.archive, session.run = run_saved_document(session.output_dir, request)
+                                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+src/r0/modules/explorer/lib/intervention_chain_actions.py:214: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+output_dir = PosixPath('/tmp/pytest-of-avist/pytest-682/test_fitted_chain_binds_query_0')
+request = {'seed': 43, 'start': 47, 'count': 1, 'group_size': 1, ...}
+
+    def run_saved_document(
+        output_dir: Path, request: dict[str, Any]
+    ) -> tuple[TrainingTask, str, dict[str, Any]]:
+        config: dict[str, Any] = {"start": 0, "group_size": 64, "device": "cpu", **request}
+        for optional in ("sampling", "causal_limits", "construction"):
+            if config.get(optional) is None:
+                config.pop(optional, None)
+        out = output_dir / record_fingerprint(config)
+        attempts = output_dir / ".attempts" / out.name
+        attempts.mkdir(parents=True, exist_ok=True)
+        attempt = uuid.uuid4().hex
+        record = {"attempt": attempt, "request": config, "output": str(out)}
+        retain_record(attempts / f"{attempt}-started.json", {**record, "status": "STARTED"})
+        try:
+            run = run_guarded_document(config, out)
+        except (OSError, RuntimeError, ValueError, KeyboardInterrupt) as error:
+            retain_record(
+                attempts / f"{attempt}-failed.json",
+                {**record, "status": "FAILED", "error": repr(error)},
+            )
+            raise
+        failed = run.timed_out or bool(run.returncode) or run.summary is None
+        retain_record(
+            attempts / f"{attempt}-result.json",
+            {**record, "status": "FAILED" if failed else "COMPLETE", "result": asdict(run)},
+        )
+        if failed:
+>           raise ValueError(
+                f"Generation failed; attempt records retained in {attempts}. "
+                f"Timed out: {run.timed_out}. {run.stderr[-2000:]} {run.summary}"
+            )
+E           ValueError: Generation failed; attempt records retained in /tmp/pytest-of-avist/pytest-682/test_fitted_chain_binds_query_0/.attempts/332089a7d308f87512d4b962bd621a0b5989509c0db5df4d020e342762a12328. Timed out: False.  {'attempted': 1, 'completed': 0, 'cuda': None, 'device': 'cpu', 'failed': 1, 'generated': 0, 'generated_per_second': 0.0, 'generation_seconds': 0.05318241399072576, 'gpu_peak_allocated_bytes': None, 'hardware': 'aarch64', 'numpy': '2.5.5', 'peak_rss_bytes': 439607296, 'pending': 0, 'python': '3.12.3', 'status': 'FAILED_TASKS', 'torch': '2.15.0+cpu'}
+
+src/r0/modules/explorer/lib/saved.py:103: ValueError
+
+The above exception was the direct cause of the following exception:
+
+tmp_path = PosixPath('/tmp/pytest-of-avist/pytest-682/test_fitted_chain_binds_query_0')
+
+    def test_fitted_chain_binds_query_and_retains_source_across_saved_steps(tmp_path: Path):
+        session = ExplorerSession(tmp_path)
+        controls = session.request("construction_examples", {})["examples"][
+            "Population fit: support-only dt regression (r0)"
+        ]
+        controls["skeleton"]["task"].update(rows=16, context_rows=8)
+        controls["fits"][0]["plan"]["rows"] = 8
+        source = g.GraphConstruction(json.dumps(controls), 11).build(
+            p.CausalLimits(), episode_seed=37, task_id=41
+        )
+        task = p.generate_task(source, seed=43, task_id=47)
+        g.save_group(tmp_path / "query.zip", [(47, task)], max_bytes=8 * 1024**2)
+        session.request("open", {"archive": "query.zip", "task_id": "47"})
+        prepared = session.request("chain_controls", {})["chain_controls"]
+        policy = json.loads(prepared["policy_json"])
+        assert policy["bounds_lifecycle"] == "source-reference-population"
+        assert (policy["reference_seed"], policy["reference_task_id"]) == ("43", "47")
+        assert policy["reference_rows"] == 16
+        assert session.task is not None
+        assert session.task.recipe_json == task.recipe_json
+        original = json.loads(task.recipe_json)["recipe"]
+        assert (original["fit_seed"], original["fit_task_id"]) == (37, 41)
+        for basis in ("origin", "current"):
+>           result = session.request(
+                "chain_append",
+                {"basis": basis, "policy_json": prepared["policy_json"], "max_seconds": 45},
+            )
+
+tests/explorer/test_fitted_chain_workbench.py:34: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/r0/modules/explorer/lib/session.py:120: in request
+    chain = chain_action(self, action, data)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+session = <r0.modules.explorer.lib.session.ExplorerSession object at 0xff65fcfeb830>
+action = 'chain_append'
+data = {'basis': 'origin', 'policy_json': '{\n  "profile": "explicit-typed-policy-r0-v1",\n  "streams": [\n    "3",\n    "5",...ls": [\n        0\n      ]\n    }\n  ],\n  "reference_seed": "43",\n  "reference_task_id": "47"\n}', 'max_seconds': 45}
+
+    def chain_action(
+        session: "ExplorerSession", action: str, data: dict[str, Any]
+    ) -> dict[str, Any] | None:
+        if action not in ("chain_controls", "chain_append", "chain_reset", "chain_replay"):
+            return None
+        if session.task is None:
+            raise ValueError("Generate or open a dataset before using nested policies.")
+        if data.get("expected_episode_id", session.task.episode_id) != session.task.episode_id:
+            raise ValueError(
+                "The active dataset changed. Reopen or replay the displayed dataset first."
+            )
+        record = json.loads(session.task.recipe_json)
+        controls = chain_controls(record)
+        if action == "chain_controls":
+            return {"chain_controls": controls}
+        if data.get("device", "cpu") != "cpu":
+            raise ValueError("Nested policy generation currently supports CPU only.")
+        request = {
+            "seed": record["seed"],
+            "start": record["task_id"],
+            "count": 1,
+            "group_size": 1,
+            "max_seconds": data.get("max_seconds", 60),
+            "max_bytes": data.get("max_bytes", 256 * 1024**2),
+            "device": "cpu",
+            "causal_limits": asdict(caller_limits(data)),
+        }
+        if action == "chain_append":
+            if data.get("basis") not in ("origin", "current"):
+                raise ValueError("Choose original or current parent as the sampling basis.")
+            if type(data.get("policy_json")) is not str:
+                raise ValueError("Policy settings must be JSON text.")
+            request["construction"] = {
+                "controls_json": json.dumps(
+                    {
+                        "topology": "row-population-chain"
+                        if controls["kind"] == "row"
+                        else "gp-intervention-chain"
+                        if controls["kind"] == "gp"
+                        else "intervention-chain",
+                        "parent_record": record,
+                        "policy_json": data["policy_json"],
+                        "basis": data["basis"],
+                    },
+                    allow_nan=False,
+                ),
+                "seed": 0,
+            }
+        else:
+            if record["recipe"]["version"] not in CHAIN_VERSIONS:
+                raise ValueError("Append a policy step before replaying or resetting a chain.")
+            request["recipe"] = (
+                record["recipe"]["source" if controls["kind"] in ("gp", "row") else "origin"]
+                if action == "chain_reset"
+                else record["recipe"]
+            )
+        previous = (
+            session.task,
+            session.archive,
+            session.run,
+            session.pair,
+            session.edit,
+            session.intervention,
+        )
+        try:
+            session.task, session.archive, session.run = run_saved_document(session.output_dir, request)
+            session.pair, session.edit, session.intervention = None, None, None
+            return session.request("view", {})
+        except Exception as error:
+            (
+                session.task,
+                session.archive,
+                session.run,
+                session.pair,
+                session.edit,
+                session.intervention,
+            ) = previous
+            if isinstance(error, ValueError):
+                detail = chain_failure_detail(session.output_dir, request)
+                if detail:
+>                   raise ValueError(
+                        f"Policy generation failed: {detail}. The active parent is unchanged."
+                    ) from error
+E                   ValueError: Policy generation failed: ValueError: chain requires an ordinary causal source and explicit origin/current basis. The active parent is unchanged.
+
+src/r0/modules/explorer/lib/intervention_chain_actions.py:229: ValueError
+=========================== short test summary info ============================
+FAILED tests/explorer/test_fitted_chain_workbench.py::test_fitted_chain_binds_query_and_retains_source_across_saved_steps
