@@ -18,7 +18,7 @@ from r0.modules.priors.lib.native_vector_evaluation import (
     native_vector_rng,
 )
 from r0.modules.priors.lib.native_vector_records import NativeVectorRecipe
-from r0.modules.priors.lib.raw_draw_capture import RawDrawLedger, raw_transactions
+from r0.modules.priors.lib.raw_draw_capture import RawDrawLedger, raw_transactions, recorded_draw
 from r0.modules.priors.lib.raw_draw_records import RawDrawRecord
 from r0.modules.priors.lib.root_populations import RootPopulations
 from r0.modules.priors.lib.typed_policy_request import TypedInterventionPolicyRequest
@@ -47,6 +47,12 @@ def typed_reference(
             keys.extend(("native-emission", i, v) for v in range(len(graph.nodes[i].domains)))
         elif isinstance(graph, ConvertedCausalRecipe):
             keys.extend(("converter-emission", i, c.name) for c in graph.nodes[i].converters)
+    support = getattr(graph, "population", None) == "support-only"
+    if support:
+        keys = [
+            ("fit-population-v1", label, *key) for label in ("support", "query") for key in keys
+        ]
+        keys.append(("split", graph.task.split))
     make_rng: Callable[..., np.random.Generator] = functional_rng
     if isinstance(graph, NativeCausalRecipe):
         make_rng = native_rng
@@ -69,6 +75,23 @@ def typed_reference(
         def rng(*key: object):
             return staged[names[key]]
 
+        partitions: tuple[tuple[int, ...], ...] = ()
+        if support:
+            order = tuple(
+                map(
+                    int,
+                    recorded_draw(
+                        rng("split", graph.task.split),
+                        capture,
+                        owner=("support-reference",),
+                        role="support-query-split",
+                        distribution="permutation",
+                        shape=(request.reference_rows,),
+                        parameters=(("count", request.reference_rows),),
+                    ),
+                )
+            )
+            partitions = (order[: graph.task.context_rows], order[graph.task.context_rows :])
         arrays: list[torch.Tensor | None] = []
         if isinstance(graph, NativeCausalRecipe):
             scalar_result = evaluate_native_nodes(
@@ -128,6 +151,7 @@ def typed_reference(
                     rng,
                     "cpu",
                     readouts=readout_list,
+                    population_partitions=partitions,
                     capture=capture,
                     limits=graph.limits,
                     execution=execution,
