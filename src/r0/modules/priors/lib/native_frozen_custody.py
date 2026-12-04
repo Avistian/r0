@@ -17,6 +17,7 @@ from r0.modules.priors.lib.joint_operation_registry import JointOperationRegistr
 from r0.modules.priors.lib.native_graph_decoding import native_request_from_dict
 from r0.modules.priors.lib.native_graph_request import NativeGraphRequest
 from r0.modules.priors.lib.native_graph_sampling import replayable_native_graph
+from r0.modules.priors.lib.native_vector_request import NativeVectorGraphRequest
 from r0.modules.priors.lib.parent_composition_plans import ParentFunctionPlan
 from r0.modules.priors.lib.raw_draw_records import RawDrawLimits, RawDrawRecord
 from r0.modules.priors.lib.sampled_native_graph import SampledNativeGraph
@@ -32,7 +33,7 @@ class FrozenNativeFunctions(FrozenConvertedFunctions):
     def __init__(
         self,
         data: dict[str, Any],
-        request: NativeGraphRequest,
+        request: NativeGraphRequest | NativeVectorGraphRequest,
         mechanisms: tuple[Any, ...],
         registry: JointOperationRegistry,
         raw_limits: RawDrawLimits,

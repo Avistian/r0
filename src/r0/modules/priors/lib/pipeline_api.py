@@ -152,6 +152,12 @@ from r0.modules.priors.lib.native_frozen_custody import (
 from r0.modules.priors.lib.native_graph_decoding import (
     native_request_from_dict as native_request_from_dict,
 )
+from r0.modules.priors.lib.native_vector_frozen_custody import (
+    generate_frozen_native_vector as generate_frozen_native_vector,
+)
+from r0.modules.priors.lib.native_vector_frozen_custody import (
+    native_vector_graph_from_dict_frozen as native_vector_graph_from_dict_frozen,
+)
 from r0.modules.priors.lib.pipeline_redraw import (
     PipelineRedraw as PipelineRedraw,
 )
@@ -271,6 +277,8 @@ __all__ = [
     "converted_graph_from_dict_frozen",
     "generate_frozen_converted",
     "generate_frozen_native",
+    "generate_frozen_native_vector",
+    "native_vector_graph_from_dict_frozen",
     "native_graph_from_dict_frozen",
     "native_request_from_dict",
     "SampledConvertedGraph",

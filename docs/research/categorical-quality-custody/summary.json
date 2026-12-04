@@ -1,0 +1,12 @@
+{
+  "requested": 12,
+  "accepted": 6,
+  "exhausted_retained": 3,
+  "aborted_retained": 3,
+  "pending": 0,
+  "trained": 0,
+  "saved_online": "PASS",
+  "resume": "PASS",
+  "selector_intervals": "PASS",
+  "scope": "finite custody witness; not scientific usefulness"
+}

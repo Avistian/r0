@@ -1,0 +1,40 @@
+{
+  "task_id": 11,
+  "completed": 1,
+  "failed": 0,
+  "status": "EXHAUSTED_RETAINED",
+  "selection": {
+    "construction_seed": 7700001,
+    "numpy_version": "2.5.5",
+    "policy_id": "08b4f6a4aa20c6ed328018bf4e605467c1f5b6c0c01b9ea862426f6e44a65576",
+    "seed": 7700000,
+    "selected": "exhausted",
+    "task_id": 11,
+    "ticket": 2,
+    "version": "categorical-source-selection-r0-v1",
+    "weights": [
+      [
+        "abort",
+        1
+      ],
+      [
+        "accepted",
+        1
+      ],
+      [
+        "exhausted",
+        1
+      ]
+    ]
+  },
+  "attempts": 2,
+  "source_seeds": [
+    7481191890672510854,
+    854934303425082150
+  ],
+  "input_width": 2,
+  "online": "EXACT",
+  "selector_interval": "PASS",
+  "trained": 0,
+  "resume_attempts": 0
+}
