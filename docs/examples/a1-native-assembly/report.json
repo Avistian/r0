@@ -1,0 +1,295 @@
+{
+  "profile": "a1-native-components-r0-v1",
+  "cases": [
+    {
+      "task_type": "regression",
+      "task_id": 0,
+      "domain_draws": [
+        {
+          "node": 1,
+          "variable": 0,
+          "gamma": [
+            0.10183666354084757,
+            0.04434113972911297,
+            0.0025834852963658754
+          ],
+          "mass": [
+            0.6845642742294671,
+            0.29806907533839433,
+            0.017366650432138517
+          ],
+          "declared_width": 3
+        }
+      ],
+      "topology_parents": [
+        [],
+        [
+          0
+        ],
+        [
+          0
+        ],
+        []
+      ],
+      "construction_replay": "PASS",
+      "probability_max_error": null,
+      "categorical_labels_match": null,
+      "observed_class_counts": null,
+      "saved_online": "PASS"
+    },
+    {
+      "task_type": "regression",
+      "task_id": 1,
+      "domain_draws": [
+        {
+          "node": 1,
+          "variable": 0,
+          "gamma": [
+            0.10183666354084757,
+            0.04434113972911297,
+            0.0025834852963658754
+          ],
+          "mass": [
+            0.6845642742294671,
+            0.29806907533839433,
+            0.017366650432138517
+          ],
+          "declared_width": 3
+        }
+      ],
+      "topology_parents": [
+        [],
+        [
+          0
+        ],
+        [
+          0
+        ],
+        []
+      ],
+      "construction_replay": "PASS",
+      "probability_max_error": null,
+      "categorical_labels_match": null,
+      "observed_class_counts": null,
+      "saved_online": "PASS"
+    },
+    {
+      "task_type": "binary",
+      "task_id": 0,
+      "domain_draws": [
+        {
+          "node": 1,
+          "variable": 0,
+          "gamma": [
+            0.10183666354084757,
+            0.04434113972911297,
+            0.0025834852963658754
+          ],
+          "mass": [
+            0.6845642742294671,
+            0.29806907533839433,
+            0.017366650432138517
+          ],
+          "declared_width": 3
+        },
+        {
+          "node": 3,
+          "variable": 0,
+          "gamma": [
+            0.828073445039616,
+            0.09505473282977864
+          ],
+          "mass": [
+            0.8970297569627139,
+            0.10297024303728611
+          ],
+          "declared_width": 2
+        }
+      ],
+      "topology_parents": [
+        [],
+        [
+          0
+        ],
+        [
+          0
+        ],
+        []
+      ],
+      "construction_replay": "PASS",
+      "probability_max_error": 1.1102230246251565e-16,
+      "categorical_labels_match": true,
+      "observed_class_counts": [
+        28,
+        4
+      ],
+      "saved_online": "PASS"
+    },
+    {
+      "task_type": "binary",
+      "task_id": 1,
+      "domain_draws": [
+        {
+          "node": 1,
+          "variable": 0,
+          "gamma": [
+            0.10183666354084757,
+            0.04434113972911297,
+            0.0025834852963658754
+          ],
+          "mass": [
+            0.6845642742294671,
+            0.29806907533839433,
+            0.017366650432138517
+          ],
+          "declared_width": 3
+        },
+        {
+          "node": 3,
+          "variable": 0,
+          "gamma": [
+            0.828073445039616,
+            0.09505473282977864
+          ],
+          "mass": [
+            0.8970297569627139,
+            0.10297024303728611
+          ],
+          "declared_width": 2
+        }
+      ],
+      "topology_parents": [
+        [],
+        [
+          0
+        ],
+        [
+          0
+        ],
+        []
+      ],
+      "construction_replay": "PASS",
+      "probability_max_error": 1.1102230246251565e-16,
+      "categorical_labels_match": true,
+      "observed_class_counts": [
+        28,
+        4
+      ],
+      "saved_online": "PASS"
+    },
+    {
+      "task_type": "multiclass",
+      "task_id": 0,
+      "domain_draws": [
+        {
+          "node": 1,
+          "variable": 0,
+          "gamma": [
+            0.10183666354084757,
+            0.04434113972911297,
+            0.0025834852963658754
+          ],
+          "mass": [
+            0.6845642742294671,
+            0.29806907533839433,
+            0.017366650432138517
+          ],
+          "declared_width": 3
+        },
+        {
+          "node": 3,
+          "variable": 0,
+          "gamma": [
+            0.828073445039616,
+            0.09505473282977864,
+            0.7650537415065481
+          ],
+          "mass": [
+            0.49051197358263593,
+            0.05630597729948251,
+            0.4531820491178816
+          ],
+          "declared_width": 3
+        }
+      ],
+      "topology_parents": [
+        [],
+        [
+          0
+        ],
+        [
+          0
+        ],
+        []
+      ],
+      "construction_replay": "PASS",
+      "probability_max_error": 2.220446049250313e-16,
+      "categorical_labels_match": true,
+      "observed_class_counts": [
+        19,
+        4,
+        9
+      ],
+      "saved_online": "PASS"
+    },
+    {
+      "task_type": "multiclass",
+      "task_id": 1,
+      "domain_draws": [
+        {
+          "node": 1,
+          "variable": 0,
+          "gamma": [
+            0.10183666354084757,
+            0.04434113972911297,
+            0.0025834852963658754
+          ],
+          "mass": [
+            0.6845642742294671,
+            0.29806907533839433,
+            0.017366650432138517
+          ],
+          "declared_width": 3
+        },
+        {
+          "node": 3,
+          "variable": 0,
+          "gamma": [
+            0.828073445039616,
+            0.09505473282977864,
+            0.7650537415065481
+          ],
+          "mass": [
+            0.49051197358263593,
+            0.05630597729948251,
+            0.4531820491178816
+          ],
+          "declared_width": 3
+        }
+      ],
+      "topology_parents": [
+        [],
+        [
+          0
+        ],
+        [
+          0
+        ],
+        []
+      ],
+      "construction_replay": "PASS",
+      "probability_max_error": 2.220446049250313e-16,
+      "categorical_labels_match": true,
+      "observed_class_counts": [
+        18,
+        3,
+        11
+      ],
+      "saved_online": "PASS"
+    }
+  ],
+  "source_equivalence": "NOT_VERIFIED",
+  "frequency_semantics": "Dirichlet masses are logit bias parameters; realized marginal counts need not equal them",
+  "training": "NOT_RUN",
+  "resume": "PASS"
+}
