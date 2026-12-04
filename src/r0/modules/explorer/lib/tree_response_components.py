@@ -10,11 +10,13 @@ import torch
 from r0.modules import priors as p
 from r0.modules.explorer.lib import tree_workbench as workbench
 from r0.modules.explorer.lib.soft_tree_workbench import inspect_soft_trees
+from r0.modules.explorer.lib.tree_runtime_source import tree_runtime_source
 from r0.modules.priors.lib.direct_forest_decoding import direct_forest_from_dict
 from r0.modules.priors.lib.frozen_function_evaluation import evaluate_frozen_function
 from r0.modules.priors.lib.probability_forest import pool_leaf_probabilities
 from r0.modules.priors.lib.probability_forest_recipe import ProbabilityForestRecipe
 from r0.modules.priors.lib.recursive_forest_evaluation import evaluate_recursive_forest
+from r0.modules.priors.lib.xgboost_vector import FrozenXGBoostVector
 
 
 def _recursive_values(function: Any, limits: p.CausalLimits, values: torch.Tensor) -> Any:
@@ -81,8 +83,12 @@ def response_components(task: p.TrainingTask, row: int, limits: p.CausalLimits) 
                 else None,
             },
         }
-    bound = workbench._bound_inputs(task, raw, [row], limits)  # pyright: ignore[reportPrivateUsage]
-    for path, frozen in workbench._functions(raw):  # pyright: ignore[reportPrivateUsage]
+    function_raw, prefix = tree_runtime_source(recipe, raw)
+    bound = {
+        key.replace("recipe", prefix, 1): value
+        for key, value in workbench._bound_inputs(task, function_raw, [row], limits).items()  # pyright: ignore[reportPrivateUsage]
+    }  # pyright: ignore[reportPrivateUsage]
+    for path, frozen in workbench._functions(function_raw, prefix):  # pyright: ignore[reportPrivateUsage]
         if path not in bound:
             continue
         function = p.frozen_function_from_dict(frozen, limits=limits)
@@ -108,6 +114,16 @@ def response_components(task: p.TrainingTask, row: int, limits: p.CausalLimits) 
         }
     for item in result.values():
         function = item.get("function")
+        if isinstance(function, FrozenXGBoostVector):
+            item["semantics"].update(
+                objective=function.objective,
+                initial=list(function.initial),
+                routing="float32 input and threshold; strict < left, equality right",
+                reduction=(
+                    "initial plus retained vector leaves accumulated in float32; "
+                    "objective transform"
+                ),
+            )
         if isinstance(function, p.FrozenFittedTreeFunction):
             item["semantics"]["outputs"] = [
                 {

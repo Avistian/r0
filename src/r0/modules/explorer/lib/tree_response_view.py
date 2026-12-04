@@ -121,7 +121,8 @@ def inspect_tree_response(
                 if threshold is None or not low <= threshold <= high:
                     continue
                 fitted = "fitted" in selected.get("semantics", {}).get("version", "")
-                dtype = np.float32 if fitted else np.float64
+                xgboost = "xgboost" in selected.get("semantics", {}).get("version", "")
+                dtype = np.float32 if fitted or xgboost else np.float64
                 center = dtype(threshold)
                 probes = [
                     float(np.nextafter(center, dtype(-np.inf))),
@@ -147,7 +148,9 @@ def inspect_tree_response(
                             for value in probes
                             if not (low <= value <= high and math.isfinite(value))
                         ],
-                        "routing": "float32 input cast before <= comparison"
+                        "routing": "float32 input/threshold cast; < left, equality right"
+                        if xgboost
+                        else "float32 input cast before <= comparison"
                         if fitted
                         else node.get("comparison", "<= left; > right"),
                         "scope": (
