@@ -92,6 +92,14 @@ At float32 they occupy 640, 600 and 96 KiB for one such score array. This is not
 peak RSS or complete inference memory. Increasing encoder passes multiplies work
 and may alter cache/chunking strategy even when asymptotic complexity is unchanged.
 
+A two-layer output MLP with dimensions `w → 2w → O`, including biases, has
+`2w² + 2w + 2wO + O` parameters. At w=128, this is 33,281 for one scalar,
+35,594 for ten class logits, 58,724 for 100 logits, and 289,767 for 999 quantiles.
+The 999-output head alone stores about 1,132 KiB of float32 weights. These exact
+arithmetic counts exclude normalization and the backbone. A faithful quantile
+head is a material part of a tiny model, not just a negligible final projection.
+Reducing its quantile count would be another named adaptation.
+
 ## Research gates before implementation
 
 1. Trace pinned released source from preprocessing through column summaries,
@@ -109,5 +117,14 @@ and may alter cache/chunking strategy even when asymptotic complexity is unchang
 6. Publish one coherent architecture choice and its adaptations. Keep alternatives
    separately identified, without combining them into an unnamed hybrid by default.
 
+Further source evidence: [newer Kumo encoder](../research/0031-kumo-encoder-source.md).
+
 No learner code, model weights, training runs or new dependencies are introduced.
 The current preference identifies a family to research, not a fully agreed design.
+
+The [output-source audit](../research/0031-tabicl2-output-contracts.md) identifies
+an essential r0 adaptation: observed-label vocabulary inference cannot preserve
+schema-declared classes absent from context. Both early target encodings and late
+class outputs need the declared schema. For regression, reducing quantile count
+also changes default grid endpoints; retaining only point summaries would not
+establish distributional equivalence. These choices remain open.

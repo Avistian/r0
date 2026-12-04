@@ -32,6 +32,14 @@ thresholds. A stable algorithm still needs overflow checks on its final output.
 Rejecting values has a coverage cost; clipping changes information. Neither choice
 should be hidden inside a claim to support arbitrary finite episode inputs.
 
+These are not only hypothetical contract inputs. Existing
+[tree extreme-case cards](../../tests/fixtures/tree_extremes/README.md) include
+`extreme-finite-leaves` with targets at the largest finite float64, subnormal
+leaves, exact cancellation and an `imbalanced-classes` task with a declared class
+absent from generated rows. The cards describe generator arithmetic and saved
+replay; they do not establish that a future float32 learner can represent those
+tasks. A learner compatibility report must retain their disposition explicitly.
+
 ## Typed representation questions to settle
 
 | ID | Input state | Required distinction or decision | Concrete later fixture |

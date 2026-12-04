@@ -91,3 +91,16 @@ or implementation authorization is inferred from that preference.
 
 Research documents distinguish inspected code, source descriptions, derived
 consequences and unexecuted checks. No learned-quality claim follows from them.
+
+Additional bounded research passes:
+
+- [TabICLv2 output contracts](../research/0031-tabicl2-output-contracts.md):
+  declared-class mismatch, early radix versus late hierarchy, quantile grids,
+  reconstructed moments and version-scoped original-unit behavior.
+- [Newer Kumo encoder source](../research/0031-kumo-encoder-source.md):
+  typed periodic inputs, missing flags, repeated encoder stages and scaling.
+- [33-option research ledger](../research/0031-option-ledger.csv): separate stable
+  records for architecture/representation/head/flow alternatives. All implementation
+  statuses remain PENDING; no configuration distributions or numeric support are
+  silently selected. This is the initial design ledger, not the full generator
+  compatibility or teaching acceptance inventory.

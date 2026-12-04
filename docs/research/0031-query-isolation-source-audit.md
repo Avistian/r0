@@ -173,22 +173,12 @@ quantization error and numerical chunking equality. Cache helper completeness an
 
 ## Implications for a tiny TabICLv2-like candidate
 
-The user's preference is for a recent-paper/TabICLv2-like architecture. The
-following is **r0 design analysis, not an adopted design**. Preserve the staged
-path: grouped typed cell inputs and context target injection → context-only
-inducing column blocks → within-row feature interaction/CLS compression →
-context-only row ICL → task decoding. Reduce widths, block counts, heads and
-inducing count together, maintaining head divisibility and enough CLS capacity;
-these are capacity reductions within the same stage structure. Record every
-changed dimension and measure CPU cost before settling caps.
-
-Removing grouping, early target injection, QASSMax or the column stage would be
-an architectural ablation, not merely CPU scaling. Point regression replacing
-v2's quantile output is also a named output adaptation. Strict context-only
-preprocessing, declared absent classes, explicit typed missing/unknown/padding
-and cache identity checks are r0 contract adaptations requiring their own
-fixtures; they cannot be claimed as inherited checkpoint behavior. Neither
-reduced dimensions nor structural fidelity imply retained predictive quality.
+**r0 proposal only:** Preserve grouped cells/early context labels → inducing
+column blocks → row CLS compression → context-only ICL. Reduce widths, block
+counts, heads and inducing count with head divisibility intact. Removing grouping,
+early labels, QASSMax or the column stage is an ablation; point regression is an
+output adaptation. Declared absent classes, typed masks and cache identities need
+r0-specific contracts. No capacity reduction implies retained predictive quality.
 
 ## Concrete r0 counterexample fixtures to retain later
 
@@ -202,12 +192,22 @@ degenerate weights could otherwise hide a dependency.
 | Indirect context contamination | Same table; save every context layer state with and without companion queries. A mask allowing context to read queries can leak indirectly on the second layer even if queries never read query keys directly. |
 | Query-count temperature | Hold context and anchor fixed; add 1, 2, 8, 32 duplicate queries. Save attention key count, scaling factor and anchor attention weights. A factor based on C+Q must be detected even when added queries are excluded as values. |
 | Exceptional preprocessing | Fit a normalizer on context; retain anchor A outside context range but transformable alone. Add B that triggers the selected normalizer's documented failure. Compare A's transformed values alone/batched. A controlled failing-transform fixture can expose batch-wide fallback mechanics; a genuine numerical trigger must be retained separately and never fabricated. |
-| Categorical schema | Context `red/blue`, anchor `red`; add unseen `green` query and a missing query. Category vocabulary, rare-category threshold, selected feature width and anchor encoding must not change. Missing/unknown/padding stay distinct. |
 | Resource threshold | Hold context and encoded width fixed and add query copies across a declared size threshold. Inspect whether feature reduction, one-hot fallback or ensemble membership changes. For the LimiX helper, 100 encoded columns and total rows 9,999 versus 10,000 straddle its 1,000,000-element boundary when that option is enabled. No large fixture was generated here. |
 | Chunk/cache | Compare `[A,B,C]` with `[A] + [B,C]` and `[C,A] + [B]`, cached/uncached, under fixed dtype/threads/eval mode. Cache content must stay unchanged after query calls. Change context labels or schema with identical shapes: a cache must be rebuilt or rejected, not silently reused by shape alone. |
 | Padding and sentinel | Append masked rows/features containing extreme values; predictions and context summaries must stay fixed. Separately test observed zero, missing, unknown, and an observed value matching any numeric sentinel. Padding must not be inferred from coincidental observed values. |
-| Query targets / declared class | Keep query targets outside the forward input, then alter them in the held-out episode. Declare three classes with one absent from context. Outputs must preserve all three in declared order while remaining unchanged by held-out target changes. |
 
 Default TabICL context-key selection is confirmed in the inspected paths.
 Exceptional preprocessing and optional modes prevent a whole-pipeline guarantee.
 r0 fixtures and acceptance remain **PENDING**; execution is **NOT_RUN**.
+
+## Narrow v2.2.1 follow-up
+
+At latest inspected tag `5cbfd7911897f727e858bafab0ebc4eca513a97c`, the
+whole-query normalizer-error clipping fallback **remains**; a genuine numerical
+trigger is still NOT_RUN. `embed_with_test=True` still removes the column cutoff.
+Normal inducing aggregation and `MultiheadAttentionBlock` still slice keys to
+context. This checks only these paths, not all newer estimator/cache behavior.
+Sources: [transform fallback](https://github.com/soda-inria/tabicl/blob/5cbfd7911897f727e858bafab0ebc4eca513a97c/src/tabicl/_sklearn/preprocessing.py#L719),
+[column option](https://github.com/soda-inria/tabicl/blob/5cbfd7911897f727e858bafab0ebc4eca513a97c/src/tabicl/_model/embedding.py#L340),
+[inducing keys](https://github.com/soda-inria/tabicl/blob/5cbfd7911897f727e858bafab0ebc4eca513a97c/src/tabicl/_model/layers.py#L625),
+[attention keys](https://github.com/soda-inria/tabicl/blob/5cbfd7911897f727e858bafab0ebc4eca513a97c/src/tabicl/_model/layers.py#L432).
