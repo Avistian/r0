@@ -1,0 +1,6 @@
+{
+  "status": "FAIL",
+  "url": "http://127.0.0.1:8801/",
+  "steps": [],
+  "error": "AssertionError [ERR_ASSERTION]: Policy generation failed: ValueError: resampled groups must contain finite float parameters, never indices or flags. The active parent is unchanged.\n\n'error' !== ''\n"
+}

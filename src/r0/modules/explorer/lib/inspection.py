@@ -154,7 +154,11 @@ def inspect_task(task: TrainingTask, *, sample_rows: int = 512) -> dict[str, Any
     )
     indices = _sample_rows(len(x), sample_rows, np.random.default_rng(sample_seed))
     runtime_mechanism = mechanism["base"] if dual_target else mechanism
-    if runtime_mechanism["family"] in ("gp_root_calibration", "gp_root_intervention"):
+    if runtime_mechanism["family"] in (
+        "gp_root_calibration",
+        "gp_root_intervention",
+        "gp_intervention_chain",
+    ):
         runtime_mechanism = runtime_mechanism["original"]
     if runtime_mechanism["family"] == "gp_root_dag":
         runtime_mechanism = runtime_mechanism["runtime"]

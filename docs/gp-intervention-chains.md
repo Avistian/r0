@@ -111,3 +111,31 @@ This backend slice is CPU-only. Row-owned forest sources and non-GP wrappers
 remain unsupported here. Nested GP explorer controls and GP-bound chain traces
 are separate follow-ups; ordinary chain traces must not be used without the GP
 roots. Tests establish generation/replay semantics, not training usefulness.
+
+## Explorer
+
+Generate or open a plain GP-root dataset, independently calibrated source, or
+fixed-fit query source. In Compare, expand the nested policy panel, prepare
+settings, choose the original source or actual current parent as the sampling
+basis, and append. Every append retains the immediate parent and the complete
+original source. Replay, exact JSON download, reopening saved data and reset to
+that source preserve its identity. Geometry and generic Next are disabled for
+retained chains; choose another generator to create a different dataset.
+
+How it works displays separate original, immediate-parent and current traces.
+These execute the actual GP roots and cumulative surgery, with the original
+fixed target calibration and row order. Earlier hard clamps remain active after
+soft changes. Duplicate requested row indices remain duplicates. A fresh keyed
+population is shown under its own population identity, while the origin trace
+continues to show the original population. Inspection validates the complete
+task against replay before rendering.
+
+The constructor picker preserves authored JSON float tokens using the existing
+lossless editor helpers. This browser path requires `JSON.rawJSON` and JSON parse
+source support; it does not claim support for older browsers. Row-population,
+observation-wrapped and sampled graph chain origins remain unsupported.
+
+Browser evidence is retained in `docs/evidence/issue-126-gp-chains/`. The before
+failure records the discovered constructor float-token loss; the after record
+and screenshot show the corrected real browser flow. These are local workflow
+checks, not downstream model or scientific performance evidence.
