@@ -1,0 +1,43 @@
+{
+  "inventory": [
+    "SPEC.I02.03",
+    "SPEC.I02.04"
+  ],
+  "cases": [
+    {
+      "matching_policy": "raw",
+      "channel_edit": "active input 1 to 0",
+      "mechanism_edit": "2*x0+3*x1+.1 to 4*x0+5*x1+.1",
+      "rows": 16,
+      "calibration_rows": 37,
+      "scalar_error": 0.0,
+      "same_identity_inputs_preserved": true,
+      "edited_source_identity_changed": true,
+      "reopened_edit": "PASS",
+      "guarded_saved_arrays_match_scalar_checked_tasks": true,
+      "new_identity_same_frozen_recipe": true,
+      "new_identity_population_changed": true,
+      "status": "PASS"
+    },
+    {
+      "matching_policy": "recalibrate",
+      "channel_edit": "active input 1 to 0",
+      "mechanism_edit": "2*x0+3*x1+.1 to 4*x0+5*x1+.1",
+      "rows": 16,
+      "calibration_rows": 37,
+      "scalar_error": 1.7763568394002505e-15,
+      "same_identity_inputs_preserved": true,
+      "edited_source_identity_changed": true,
+      "reopened_edit": "PASS",
+      "guarded_saved_arrays_match_scalar_checked_tasks": true,
+      "new_identity_same_frozen_recipe": true,
+      "new_identity_population_changed": true,
+      "status": "PASS"
+    }
+  ],
+  "driver_sha256": "e1349c9a320a1027e351c68885a7993bf0d44cd071ead0ff326df2a69870558c",
+  "browser_evidence": "NOT_RUN",
+  "training_updates": 0,
+  "scope": "finite public workbench API channel edits and fixed calibration population",
+  "status": "PASS"
+}
