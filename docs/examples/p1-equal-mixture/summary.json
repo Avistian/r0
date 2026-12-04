@@ -1,0 +1,19 @@
+{
+  "inventory_ids": [
+    "P1.boundary.01"
+  ],
+  "requested": 12,
+  "saved": 12,
+  "failed": 0,
+  "pending": 0,
+  "online_matches": 12,
+  "resume_attempted": 0,
+  "observed_component_counts": {
+    "p1-scm-bounded-r0-v1": 6,
+    "p1-bnn-bounded-r0-v1": 6
+  },
+  "all_components_observed": true,
+  "trained": 0,
+  "no_tabpfn_predictions": true,
+  "driver_sha256": "4216910bf5c6e27bc2fe89bd303e8d13b5ceb1d7d1dbdad2097d241866627c40"
+}
