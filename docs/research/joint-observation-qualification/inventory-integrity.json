@@ -1,0 +1,12 @@
+{
+  "integrity": "PASS",
+  "records": 723,
+  "counts": {
+    "implemented_unverified": 33,
+    "implemented_verified": 654,
+    "outside_scope": 22,
+    "source_undisclosed": 14
+  },
+  "semantic_reverification": "NOT_PERFORMED_BY_THIS_CHECK",
+  "whole_requirement_acceptance": "PENDING"
+}

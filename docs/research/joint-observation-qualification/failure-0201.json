@@ -1,0 +1,48 @@
+[
+  {
+    "event": {
+      "error": "ValueError: measurements require continuous current columns",
+      "evidence": {
+        "path": "failures-0-task-0-observation.json",
+        "sha256": "7166a19d652f76871d55620939268c837ecd6c5c455fccfaa8b2931183f34989",
+        "size_bytes": 629,
+        "version": "observation-source-sidecar-v1"
+      },
+      "exception_type": "ValueError",
+      "failure_version": "generation-failure-v2",
+      "reason": "unclassified",
+      "source_evidence_version": "observation-source-sidecar-v1",
+      "source_sha256": "42497b746a4b881727e5b3eb5a07cb80457c098673a805b7335c002e4ca6b22f",
+      "stage": "observation",
+      "task_id": 0
+    },
+    "source_json": {
+      "execution": {
+        "cpu_threads": 1,
+        "cuda": null,
+        "device": "cpu",
+        "gpu": null,
+        "implementation": "r0.priors.linear-v1",
+        "numpy": "2.5.5",
+        "python": "3.12.3",
+        "torch": "2.15.0+cpu"
+      },
+      "recipe": {
+        "active_features": 2,
+        "class_offsets": [],
+        "classes": 0,
+        "context_rows": 16,
+        "features": 4,
+        "noise_ratio": 0.3,
+        "rows": 64,
+        "separation": 1.0,
+        "signal_features": 4,
+        "split": 0,
+        "task_type": "regression",
+        "version": "linear-v1"
+      },
+      "seed": 31,
+      "task_id": 0
+    }
+  }
+]
