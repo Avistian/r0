@@ -23,6 +23,7 @@ window.r0request = async (action, data) => {
         .replace("<!-- CREATE FORM -->", (assets / "create_form.html").read_text())
         .replace("<!-- LEARNING EXAMPLES -->", (assets / "learning_examples.html").read_text())
         .replace("<!-- DUAL TARGET VIEW -->", (assets / "dual_target_view.html").read_text())
+        .replace("<!-- OBSERVATION COMPARE -->", (assets / "observation_compare.html").read_text())
         .replace("<!-- TREE RESPONSE -->", (assets / "tree_response.html").read_text())
         .replace("<!-- SAMPLED XGBOOST -->", (assets / "sampled_xgboost.html").read_text())
         .replace("<!-- TREE WORKBENCH -->", (assets / "trees.html").read_text())
@@ -141,6 +142,8 @@ window.r0request = async (action, data) => {
             + (assets / "learning_examples.js").read_text()
             + "\n"
             + (assets / "dual_target_view.js").read_text()
+            + "\n"
+            + (assets / "observation_compare.js").read_text()
             + "\n"
             + (assets / "tree_response.js").read_text()
             + "\n"
