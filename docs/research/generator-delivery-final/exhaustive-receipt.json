@@ -1,0 +1,97 @@
+{
+  "source_head": "dffdeba4736dae6c726df916072349031287f77a",
+  "status": "PASS",
+  "command": "make check-all TEST_JOBS=8 TEST_OUT=/tmp/r0-final-exhaustive-dffdeba",
+  "environment": {
+    "UV_PROJECT_ENVIRONMENT": "/home/avist/Projects/r0/.venv",
+    "UV_CACHE_DIR": "/tmp/r0-pr137-uv-cache",
+    "outer_OMP_MKL_OPENBLAS": "unset; runner supplies one thread"
+  },
+  "collected": 8754,
+  "executed_exactly_once": true,
+  "wall_seconds": 1248.39,
+  "raw_receipts_directory": "/tmp/r0-final-exhaustive-dffdeba",
+  "receipt_scope": "Complete raw collected/selected/finished node IDs are retained locally and SHA256-bound here; bounded shard logs are published alongside this summary.",
+  "shards": [
+    {
+      "index": 0,
+      "selected": 1209,
+      "finished": 1209,
+      "exitstatus": 0,
+      "receipt_bytes": 1488685,
+      "receipt_sha256": "4706c05b116fb9309ba572ad8608d8a673a595d56c0e65704e47c36c2afb0a37",
+      "log_sha256": "b7c19b94dd76832bc298621b480e94ca5833dd82843507681e55450248a36c84",
+      "summary": "1209 passed, 7545 deselected in 1163.72s (0:19:23)"
+    },
+    {
+      "index": 1,
+      "selected": 1063,
+      "finished": 1063,
+      "exitstatus": 0,
+      "receipt_bytes": 1423156,
+      "receipt_sha256": "8bbc8b33239c1ebcd6d0a4b5ce36fad332c5c7c1c39c67d0b5e8aac0a197f502",
+      "log_sha256": "364587befdee84b26db1eb378224fbb0dda2fa5a0b4433222f39cbe97c33d2ac",
+      "summary": "1063 passed, 7691 deselected in 1115.86s (0:18:35)"
+    },
+    {
+      "index": 2,
+      "selected": 1122,
+      "finished": 1122,
+      "exitstatus": 0,
+      "receipt_bytes": 1458063,
+      "receipt_sha256": "07aff87d2bb6603c0f2cbcf8063d82414a2a4aad012a5419f272d56a4876a54a",
+      "log_sha256": "c9a2480c7e0486d262df3c768b31609dc428422a4807fa30128b294e94e52d23",
+      "summary": "1122 passed, 7632 deselected in 1183.24s (0:19:43)"
+    },
+    {
+      "index": 3,
+      "selected": 1077,
+      "finished": 1077,
+      "exitstatus": 0,
+      "receipt_bytes": 1415579,
+      "receipt_sha256": "6eafe104bc8c5bed288353b7a8a953a74d2bbe438b486ce5860dc04532ab8d98",
+      "log_sha256": "3c3d70b02a734537c563658d6cf1c27c94bc9902081aef634b4a0ec06a3ceaf4",
+      "summary": "1076 passed, 1 skipped, 7677 deselected, 26 warnings in 1215.27s (0:20:15)"
+    },
+    {
+      "index": 4,
+      "selected": 930,
+      "finished": 930,
+      "exitstatus": 0,
+      "receipt_bytes": 1366699,
+      "receipt_sha256": "2a214ea8c26bcf176338fec3c2c72f8e0a4fc7d9cb8fd136ac0a1aeb05e579f8",
+      "log_sha256": "a190902fc6d391176b76abfce16209b222d47b5bb1388dbf8f8356aebba40aa5",
+      "summary": "930 passed, 7824 deselected in 1178.47s (0:19:38)"
+    },
+    {
+      "index": 5,
+      "selected": 1021,
+      "finished": 1021,
+      "exitstatus": 0,
+      "receipt_bytes": 1394840,
+      "receipt_sha256": "197b892a0e62acdac4f4817efea989a9823ac780ea4490d9b6b7b012f4dcd29e",
+      "log_sha256": "568c42766bb70007532b5ae0cf4f7f9d78a0ce80d20b8dceb45b3204136c46f2",
+      "summary": "1021 passed, 7733 deselected, 3 warnings in 1161.90s (0:19:21)"
+    },
+    {
+      "index": 6,
+      "selected": 1167,
+      "finished": 1167,
+      "exitstatus": 0,
+      "receipt_bytes": 1457082,
+      "receipt_sha256": "0c9ebb4b19fba0529f634bf7640d3afc7c42e4e59d68f63a40afafab22de146a",
+      "log_sha256": "e247eea9fc1c2637b50602c7d5a461295233911dfef0ffc1983175d20bd0ed06",
+      "summary": "1167 passed, 7587 deselected, 28 warnings in 1163.58s (0:19:23)"
+    },
+    {
+      "index": 7,
+      "selected": 1165,
+      "finished": 1165,
+      "exitstatus": 0,
+      "receipt_bytes": 1450245,
+      "receipt_sha256": "fe1755a07f01d15cd476e72f0c05de41d4c8b519e658be38d7e9e903f6a8d62f",
+      "log_sha256": "519d550a565c41f8859a357c995a3baa7057f62639ce328936de1501a4c3336d",
+      "summary": "1165 passed, 7589 deselected, 1 warning in 1188.39s (0:19:48)"
+    }
+  ]
+}

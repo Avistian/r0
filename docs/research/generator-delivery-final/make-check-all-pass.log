@@ -1,0 +1,53 @@
+python3 scripts/run_check.py python scripts/check_checkout.py && python3 scripts/run_check.py python scripts/check_hooks.py
+Interpreter: /home/avist/Projects/r0/.venv/bin/python3
+r0 source: /tmp/r0-combined-review/src/r0/__init__.py
+Expected package: /tmp/r0-combined-review/src/r0
+Active commit hook: /tmp/r0-combined-review/.githooks/pre-commit
+python3 scripts/run_check.py python scripts/check_tracked_files.py
+python3 scripts/run_check.py python scripts/check_artifact_sizes.py
+python3 scripts/run_check.py ruff format --check .
+2434 files already formatted
+python3 scripts/run_check.py ruff check .
+All checks passed!
+python3 scripts/run_check.py pyright
+0 errors, 0 warnings, 0 informations
+python3 scripts/run_check.py lint-imports
+
+╔══╗─────────▶╔╗ ╔╗      ╔╗◀───┐
+╚╣╠╝◀─────┐  ╔╝╚╗║║────▶╔╝╚╗   │
+ ║║   ╔══╦══╦╩╗╔╝║║  ╔╦═╩╗╔╝╔═╦══╗
+ ║║╔══╣╔╗║╔╗║╔╣║ ║║ ╔╬╣╔╗║║ ║│║╔═╝
+╔╣╠╣║║║╚╝║╚╝║║║╚╗║╚═╝║║║║║╚╗║═╣║
+╚══╩╩╩╣╔═╩══╩╝╚═╝╚═══╩╩╝╚╩═╩╩═╩╝
+  └──▶║║                    ▲ 
+      ╚╝────────────────────┘
+
+
+---------
+Contracts
+---------
+
+Analyzed 1082 files, 10542 dependencies.
+----------------------------------------
+
+Layers KEPT
+ADR 0002: the training path never sees real data KEPT
+Only the adapter imports relbench KEPT
+Comparison stays isolated from training and real-data adapters KEPT
+
+Contracts: 4 kept, 0 broken.
+python3 scripts/run_check.py python scripts/check_module_tests.py
+python3 scripts/run_check.py python scripts/check_file_tokens.py
+python3 scripts/run_check.py python scripts/test_shards.py --parallel --out /tmp/r0-final-exhaustive-dffdeba --count 8
+shard 0: exit 0: 1209 passed, 7545 deselected in 1163.72s (0:19:23)
+shard 1: exit 0: 1063 passed, 7691 deselected in 1115.86s (0:18:35)
+shard 2: exit 0: 1122 passed, 7632 deselected in 1183.24s (0:19:43)
+shard 3: exit 0: 1076 passed, 1 skipped, 7677 deselected, 26 warnings in 1215.27s (0:20:15)
+shard 4: exit 0: 930 passed, 7824 deselected in 1178.47s (0:19:38)
+shard 5: exit 0: 1021 passed, 7733 deselected, 3 warnings in 1161.90s (0:19:21)
+shard 6: exit 0: 1167 passed, 7587 deselected, 28 warnings in 1163.58s (0:19:23)
+shard 7: exit 0: 1165 passed, 7589 deselected, 1 warning in 1188.39s (0:19:48)
+PASS: 8754 test cases executed exactly once across 8 shards
+real 1248.39
+user 8563.84
+sys 712.57

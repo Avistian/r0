@@ -1,0 +1,24 @@
+{
+  "integration_head": "dffdeba4736dae6c726df916072349031287f77a",
+  "integration_worktree_clean": true,
+  "checked_tree_sha256": "7f6cb57f2665d21eb29f9fd001084b06349cf762de57fe84b915a9f31246f1be",
+  "checked_tree_paths": 2276,
+  "fingerprint_scope": [
+    "src",
+    "tests",
+    "scripts",
+    "configs",
+    ".github",
+    ".githooks",
+    "Makefile",
+    "pyproject.toml",
+    "uv.lock"
+  ],
+  "inventory_pages": [
+    "pr-inventory-1.json",
+    "pr-inventory-2.json",
+    "pr-inventory-3.json",
+    "pr-inventory-4.json",
+    "pr-inventory-5.json"
+  ]
+}

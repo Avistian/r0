@@ -1,0 +1,252 @@
+[
+  {
+    "baseRefName": "feat/taffy-environment-weights",
+    "headRefName": "feat/distribution-scaled-edge-noise",
+    "headRefOid": "3c2b09568186ffcf7cca50208099e8e381283441",
+    "number": 223,
+    "state": "OPEN",
+    "title": "Scale edge noise by independently calibrated feature distributions",
+    "url": "https://github.com/Avistian/r0/pull/223",
+    "integration_relation": "ancestor"
+  },
+  {
+    "baseRefName": "refactor/planned-converted-materialization",
+    "headRefName": "feat/i2-categorical-continuation",
+    "headRefOid": "8ca41dfd1290f634ebcab58c8a4a796e9fe1e262",
+    "number": 224,
+    "state": "OPEN",
+    "title": "feat: continue accepted I2 proposals into typed converters",
+    "url": "https://github.com/Avistian/r0/pull/224",
+    "integration_relation": "ancestor"
+  },
+  {
+    "baseRefName": "refactor/priors-joint-facade",
+    "headRefName": "feat/dataset-geometry-hyperpriors",
+    "headRefOid": "e601e40a871243ae349e64df25579f885ce714ac",
+    "number": 225,
+    "state": "OPEN",
+    "title": "Sample dataset geometry with explicit normal uniform beta hyperlaws",
+    "url": "https://github.com/Avistian/r0/pull/225",
+    "integration_relation": "ancestor"
+  },
+  {
+    "baseRefName": "refactor/priors-joint-facade",
+    "headRefName": "docs/f1-mixture-witness",
+    "headRefOid": "31936a2e568654a51a563af066bd5409c7b3ab88",
+    "number": 226,
+    "state": "OPEN",
+    "title": "Retain forest and named synthetic companion composition evidence",
+    "url": "https://github.com/Avistian/r0/pull/226",
+    "integration_relation": "ancestor"
+  },
+  {
+    "baseRefName": "main",
+    "headRefName": "feat/issue30-chain-skip-topology",
+    "headRefOid": "8d0863384b11db56541af14b3e04a7a725ef1b6b",
+    "number": 227,
+    "state": "OPEN",
+    "title": "Add retained MITRA-v2 chain and independent skip topology law",
+    "url": "https://github.com/Avistian/r0/pull/227",
+    "integration_relation": "ancestor"
+  },
+  {
+    "baseRefName": "feat/context-learning-curves",
+    "headRefName": "docs/fresh-probe-controls",
+    "headRefOid": "1bb58421208b4629c9e165ddee92b980f77b4dc1",
+    "number": 228,
+    "state": "OPEN",
+    "title": "Validate difficulty probes with fresh controls and retain inconclusive first result",
+    "url": "https://github.com/Avistian/r0/pull/228",
+    "integration_relation": "ancestor"
+  },
+  {
+    "baseRefName": "feat/taffy-environment-assembly",
+    "headRefName": "feat/taffy-environment-mixture",
+    "headRefOid": "1dfb9307165158a3b80eac215bcc5cc6302f38b9",
+    "number": 229,
+    "state": "OPEN",
+    "title": "Sample TAFFY environment counts and operator choices with retained custody",
+    "url": "https://github.com/Avistian/r0/pull/229",
+    "integration_relation": "ancestor"
+  },
+  {
+    "baseRefName": "main",
+    "headRefName": "feat/kumo-posthoc-relabel",
+    "headRefOid": "6ac1697f440cc0878ea7d4e6dcb7f07f248cdf55",
+    "number": 230,
+    "state": "OPEN",
+    "title": "feat: recompute Kumo targets from current observed features",
+    "url": "https://github.com/Avistian/r0/pull/230",
+    "integration_relation": "ancestor"
+  },
+  {
+    "baseRefName": "docs/issue29-scoped-closure",
+    "headRefName": "docs/limix-source-reconciliation",
+    "headRefOid": "4e105396f532af2592702a7f5edba2efb2105086",
+    "number": 231,
+    "state": "OPEN",
+    "title": "docs: reconcile L1/L2 source requirements and delivered tree evidence",
+    "url": "https://github.com/Avistian/r0/pull/231",
+    "integration_relation": "ancestor"
+  },
+  {
+    "baseRefName": "feat/i2-categorical-continuation",
+    "headRefName": "refactor/planned-typed-batch-materialization",
+    "headRefOid": "97173b65284ad708dba4bede99d7b33629db73e0",
+    "number": 232,
+    "state": "OPEN",
+    "title": "refactor: reuse planned typed actual-batch materialization",
+    "url": "https://github.com/Avistian/r0/pull/232",
+    "integration_relation": "ancestor"
+  },
+  {
+    "baseRefName": "feat/context-learning-curves",
+    "headRefName": "feat/fresh-candidate-screen",
+    "headRefOid": "76a3110f83660c9d7bde511d4b5225cf12d347a7",
+    "number": 233,
+    "state": "OPEN",
+    "title": "docs: retain fresh candidate probe evidence with all refusals",
+    "url": "https://github.com/Avistian/r0/pull/233",
+    "integration_relation": "ancestor"
+  },
+  {
+    "baseRefName": "refactor/planned-typed-batch-materialization",
+    "headRefName": "feat/i2-typed-batch-continuation",
+    "headRefOid": "ff0c499812539d98bb35155cc94c76f43f53740c",
+    "number": 234,
+    "state": "OPEN",
+    "title": "Compose I2 categorical proposals with actual first and later populations",
+    "url": "https://github.com/Avistian/r0/pull/234",
+    "integration_relation": "ancestor"
+  },
+  {
+    "baseRefName": "main",
+    "headRefName": "docs/issue30-a1-native-assembly",
+    "headRefOid": "261aa4d7eb0c2840e63419d8545624831e7b3cfc",
+    "number": 235,
+    "state": "OPEN",
+    "title": "Retain runnable native Dirichlet composition profiles",
+    "url": "https://github.com/Avistian/r0/pull/235",
+    "integration_relation": "ancestor"
+  },
+  {
+    "baseRefName": "main",
+    "headRefName": "docs/issue30-p2-component-assembly",
+    "headRefOid": "73fbf78c7013714ec9502a62bf56b25a725b1254",
+    "number": 236,
+    "state": "OPEN",
+    "title": "Retain runnable P2 component composition profiles",
+    "url": "https://github.com/Avistian/r0/pull/236",
+    "integration_relation": "ancestor"
+  },
+  {
+    "baseRefName": "promote/issue30-m2-contract",
+    "headRefName": "docs/issue30-m2-composition",
+    "headRefOid": "571e34e18feff6cc47d6eee01dd215d6499f42c6",
+    "number": 237,
+    "state": "OPEN",
+    "title": "Retain seven-role M2 composition and delivery witness",
+    "url": "https://github.com/Avistian/r0/pull/237",
+    "integration_relation": "ancestor"
+  },
+  {
+    "baseRefName": "refactor/priors-joint-facade",
+    "headRefName": "feat/kumo-coarsening",
+    "headRefOid": "78c665faad195fb307d5d1e36cd41e902e019238",
+    "number": 238,
+    "state": "OPEN",
+    "title": "feat(priors): bind sampled Kumo-style feature coarsening",
+    "url": "https://github.com/Avistian/r0/pull/238",
+    "integration_relation": "ancestor"
+  },
+  {
+    "baseRefName": "main",
+    "headRefName": "feat/i1-row-curriculum",
+    "headRefOid": "f7f8fdac531b58379c370b22d937cc0516f76fe6",
+    "number": 239,
+    "state": "OPEN",
+    "title": "Bind TabICL three-phase row curriculum and retain bounded delivery outcomes",
+    "url": "https://github.com/Avistian/r0/pull/239",
+    "integration_relation": "ancestor"
+  },
+  {
+    "baseRefName": "main",
+    "headRefName": "docs/issue30-op-maps",
+    "headRefOid": "3abf65fe84aa68e05131ad2b2f6c97d35f48297e",
+    "number": 240,
+    "state": "OPEN",
+    "title": "Retain support-map and ordinal observation composition witnesses",
+    "url": "https://github.com/Avistian/r0/pull/240",
+    "integration_relation": "ancestor"
+  },
+  {
+    "baseRefName": "test/fast-default-suite",
+    "headRefName": "fix/token-guard-fast-fail",
+    "headRefOid": "6c0e74565a065b0fc13303fb85797488c06b7977",
+    "number": 241,
+    "state": "OPEN",
+    "title": "Fail oversized commit artifacts before launching expensive static checks",
+    "url": "https://github.com/Avistian/r0/pull/241",
+    "integration_relation": "ancestor"
+  },
+  {
+    "baseRefName": "feat/cyclic-feature-rotation",
+    "headRefName": "feat/sampled-feature-bins",
+    "headRefOid": "9fc476f9d59e34208b0bb0e7e4f2a1d34861388d",
+    "number": 242,
+    "state": "OPEN",
+    "title": "Sample feature bucket edges with explicit fitting and tie policies",
+    "url": "https://github.com/Avistian/r0/pull/242",
+    "integration_relation": "ancestor"
+  },
+  {
+    "baseRefName": "refactor/priors-joint-facade",
+    "headRefName": "feat/kumo-high-cardinality",
+    "headRefOid": "c7c5cb906437214336ee30f5c1d8bcdef132fab8",
+    "number": 243,
+    "state": "OPEN",
+    "title": "feat(priors): bind Kumo-style high-cardinality rank codes",
+    "url": "https://github.com/Avistian/r0/pull/243",
+    "integration_relation": "ancestor"
+  },
+  {
+    "baseRefName": "feat/taffy-environment-weights",
+    "headRefName": "fix/environment-inspection-contract",
+    "headRefOid": "00cf3d44cb68fd9675dd3b0f75faa84b3208e00c",
+    "number": 244,
+    "state": "OPEN",
+    "title": "Reject environment inspection with altered schema or task type",
+    "url": "https://github.com/Avistian/r0/pull/244",
+    "integration_relation": "ancestor"
+  },
+  {
+    "baseRefName": "main",
+    "headRefName": "feat/tabicl-large-row-carrier",
+    "headRefOid": "774ec33c226693bddfcfb39b54bc834fddc11937",
+    "number": 245,
+    "state": "OPEN",
+    "title": "feat: opt-in 60K TabICL source carriers and population tree fits",
+    "url": "https://github.com/Avistian/r0/pull/245",
+    "integration_relation": "ancestor"
+  },
+  {
+    "baseRefName": "main",
+    "headRefName": "feat/issue30-dirichlet-catalogs",
+    "headRefOid": "fc89f078f1bc4692e9b768cfac068663c7d330f4",
+    "number": 246,
+    "state": "OPEN",
+    "title": "feat(priors): bind per-table Dirichlet function and converter catalogs",
+    "url": "https://github.com/Avistian/r0/pull/246",
+    "integration_relation": "ancestor"
+  },
+  {
+    "baseRefName": "docs/p1-pfn-source-configs",
+    "headRefName": "docs/p1-mixture-bounded",
+    "headRefOid": "ad53651a8c8519539ce54513e4b387feeaecd82f",
+    "number": 247,
+    "state": "OPEN",
+    "title": "docs: verify bounded P1 equal SCM/BNN mixture",
+    "url": "https://github.com/Avistian/r0/pull/247",
+    "integration_relation": "ancestor"
+  }
+]

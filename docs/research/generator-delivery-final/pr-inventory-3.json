@@ -1,0 +1,252 @@
+[
+  {
+    "baseRefName": "main",
+    "headRefName": "docs/issue30-paper-status",
+    "headRefOid": "06cd54cc32bfbcd441c48b26a390e76db21ab163",
+    "number": 187,
+    "state": "OPEN",
+    "title": "docs: reconcile 133 cross-family paper requirements and assign gaps",
+    "url": "https://github.com/Avistian/r0/pull/187",
+    "integration_relation": "ancestor"
+  },
+  {
+    "baseRefName": "feat/pfn-original-initializer",
+    "headRefName": "feat/p1-shared-output-width",
+    "headRefOid": "604b3f3ad011951577471e3e83d17ed87310d944",
+    "number": 188,
+    "state": "OPEN",
+    "title": "Compose sampled shared-width latent networks with source readouts",
+    "url": "https://github.com/Avistian/r0/pull/188",
+    "integration_relation": "ancestor"
+  },
+  {
+    "baseRefName": "feat/issue30-entropy-selection",
+    "headRefName": "feat/community-observation-selection",
+    "headRefOid": "a4e6dd5dd7e7b541ac3ec21e4a15c968119b7837",
+    "number": 189,
+    "state": "OPEN",
+    "title": "Add bounded Leiden and Louvain variable selection",
+    "url": "https://github.com/Avistian/r0/pull/189",
+    "integration_relation": "ancestor"
+  },
+  {
+    "baseRefName": "feat/p1-shared-output-width",
+    "headRefName": "docs/p1-pfn-source-configs",
+    "headRefOid": "a86fc0cc1f63368598ab6b06749f4a9a4fb30394",
+    "number": 190,
+    "state": "OPEN",
+    "title": "Add qualified runnable P1 and original-PFN-order examples",
+    "url": "https://github.com/Avistian/r0/pull/190",
+    "integration_relation": "ancestor"
+  },
+  {
+    "baseRefName": "main",
+    "headRefName": "feat/issue30-subgroup-observations",
+    "headRefOid": "41326ef41cf93832f49879ca63d6198b8c5da70f",
+    "number": 191,
+    "state": "OPEN",
+    "title": "feat(priors): add explicit subgroup observation effects",
+    "url": "https://github.com/Avistian/r0/pull/191",
+    "integration_relation": "ancestor"
+  },
+  {
+    "baseRefName": "main",
+    "headRefName": "feat/i2-pipeline-continuation",
+    "headRefOid": "6ba51d0c774455fbbb56eda699b0f7f5cb235236",
+    "number": 196,
+    "state": "OPEN",
+    "title": "Continue I2 proposals into frozen numerical node pipelines",
+    "url": "https://github.com/Avistian/r0/pull/196",
+    "integration_relation": "ancestor"
+  },
+  {
+    "baseRefName": "feat/issue30-subgroup-observations",
+    "headRefName": "feat/issue30-support-shortcuts",
+    "headRefOid": "aac2a13582b5769b935b30a9d0ac3f1a39b83e26",
+    "number": 202,
+    "state": "OPEN",
+    "title": "feat(priors): add declared synthetic support shortcuts",
+    "url": "https://github.com/Avistian/r0/pull/202",
+    "integration_relation": "ancestor"
+  },
+  {
+    "baseRefName": "test/fast-default-suite",
+    "headRefName": "refactor/priors-joint-facade",
+    "headRefOid": "dac39b00a77154cd7e0398de8d7e867816ace4d4",
+    "number": 203,
+    "state": "OPEN",
+    "title": "Isolate existing joint-construction public aliases",
+    "url": "https://github.com/Avistian/r0/pull/203",
+    "integration_relation": "ancestor"
+  },
+  {
+    "baseRefName": "main",
+    "headRefName": "feat/issue30-support-rank-classes",
+    "headRefOid": "9d15a2ea596afac786c72bf8d743017faea486dc",
+    "number": 206,
+    "state": "OPEN",
+    "title": "feat(priors): add versioned support-rank class boundaries",
+    "url": "https://github.com/Avistian/r0/pull/206",
+    "integration_relation": "ancestor"
+  },
+  {
+    "baseRefName": "main",
+    "headRefName": "docs/issue28-semantic-status",
+    "headRefOid": "18705837f3e88a09e99d8e93ae9d986f2f26790c",
+    "number": 207,
+    "state": "OPEN",
+    "title": "Reconcile non-tree source components and remaining paper assemblies",
+    "url": "https://github.com/Avistian/r0/pull/207",
+    "integration_relation": "ancestor"
+  },
+  {
+    "baseRefName": "refactor/priors-joint-facade",
+    "headRefName": "feat/task-descriptor-selection",
+    "headRefOid": "af208b210947340f43d6b8264e3fad96f8ea3190",
+    "number": 208,
+    "state": "OPEN",
+    "title": "Select task designs using explicit structural and redundancy objectives",
+    "url": "https://github.com/Avistian/r0/pull/208",
+    "integration_relation": "ancestor"
+  },
+  {
+    "baseRefName": "feat/i2-pipeline-continuation",
+    "headRefName": "feat/i2-parent-continuation",
+    "headRefOid": "630fd2d6ec88c0e9ec0d4d97a7d849a9d66053a4",
+    "number": 209,
+    "state": "OPEN",
+    "title": "Continue I2 proposals into frozen parent compositions",
+    "url": "https://github.com/Avistian/r0/pull/209",
+    "integration_relation": "ancestor"
+  },
+  {
+    "baseRefName": "feat/issue30-support-shortcuts",
+    "headRefName": "feat/issue30-realism-profiles",
+    "headRefOid": "6e08f20320e2f8ccdda66ae3954724e31c4615ec",
+    "number": 210,
+    "state": "OPEN",
+    "title": "feat(priors): compile explicit LOW MILD HARD realism profiles",
+    "url": "https://github.com/Avistian/r0/pull/210",
+    "integration_relation": "ancestor"
+  },
+  {
+    "baseRefName": "feat/issue30-realism-profiles",
+    "headRefName": "feat/issue30-realism-schedules",
+    "headRefOid": "01b992a3fef8eab9872c716904d335f8abb52966",
+    "number": 211,
+    "state": "OPEN",
+    "title": "feat(priors): add explicit linear cosine and step realism schedules",
+    "url": "https://github.com/Avistian/r0/pull/211",
+    "integration_relation": "ancestor"
+  },
+  {
+    "baseRefName": "feat/context-learning-curves",
+    "headRefName": "feat/solvability-selection",
+    "headRefOid": "ef15a4f1a113642077d788fe37ce53280206e9b9",
+    "number": 212,
+    "state": "OPEN",
+    "title": "Add explicit solvability selection from shared context probes",
+    "url": "https://github.com/Avistian/r0/pull/212",
+    "integration_relation": "ancestor"
+  },
+  {
+    "baseRefName": "refactor/priors-joint-facade",
+    "headRefName": "feat/taffy-environment-weights",
+    "headRefOid": "bf5193092cb5ac97923b7ce9e645b3a3b840d833",
+    "number": 213,
+    "state": "OPEN",
+    "title": "Add KL-calibrated label, covariate and conditional environments",
+    "url": "https://github.com/Avistian/r0/pull/213",
+    "integration_relation": "ancestor"
+  },
+  {
+    "baseRefName": "feat/context-learning-curves",
+    "headRefName": "docs/diverse-training-guide",
+    "headRefOid": "9d2e23c5fbff455544a2f2f6cc86d0bdd93f6d48",
+    "number": 214,
+    "state": "OPEN",
+    "title": "Explain diverse sampling and a resumable training loop",
+    "url": "https://github.com/Avistian/r0/pull/214",
+    "integration_relation": "ancestor"
+  },
+  {
+    "baseRefName": "feat/i2-parent-continuation",
+    "headRefName": "refactor/planned-batch-materialization",
+    "headRefOid": "ea3f0c2423881bdfc9f25c9453a3764eea8b7dca",
+    "number": 215,
+    "state": "OPEN",
+    "title": "refactor: reuse planned actual-batch materialization",
+    "url": "https://github.com/Avistian/r0/pull/215",
+    "integration_relation": "ancestor"
+  },
+  {
+    "baseRefName": "feat/taffy-environment-weights",
+    "headRefName": "feat/taffy-environment-assembly",
+    "headRefOid": "bc331d0cbd1881fb2b3a8fa696af9362e837a7a0",
+    "number": 216,
+    "state": "OPEN",
+    "title": "Assemble balanced synthetic environments with retained source rows",
+    "url": "https://github.com/Avistian/r0/pull/216",
+    "integration_relation": "ancestor"
+  },
+  {
+    "baseRefName": "refactor/planned-batch-materialization",
+    "headRefName": "feat/i2-batch-continuation",
+    "headRefOid": "9fde7f79f21ab3271c8aa708fd5d1bce2a08ddfe",
+    "number": 217,
+    "state": "OPEN",
+    "title": "feat: continue I2 proposals into actual batch populations",
+    "url": "https://github.com/Avistian/r0/pull/217",
+    "integration_relation": "ancestor"
+  },
+  {
+    "baseRefName": "refactor/priors-joint-facade",
+    "headRefName": "feat/cyclic-feature-rotation",
+    "headRefOid": "26d15f431e91c778cb7f176a72aaa4405bbe773f",
+    "number": 218,
+    "state": "OPEN",
+    "title": "Rotate feature indices with categorical schema and missing-mask custody",
+    "url": "https://github.com/Avistian/r0/pull/218",
+    "integration_relation": "ancestor"
+  },
+  {
+    "baseRefName": "feat/solvability-selection",
+    "headRefName": "feat/variable-subset-selection",
+    "headRefOid": "c6192dc6acc033aca4b28a15b82784dffada5eb7",
+    "number": 219,
+    "state": "OPEN",
+    "title": "Select variable subsets with graph constraints and shared context probes",
+    "url": "https://github.com/Avistian/r0/pull/219",
+    "integration_relation": "ancestor"
+  },
+  {
+    "baseRefName": "feat/i2-batch-continuation",
+    "headRefName": "refactor/planned-converted-materialization",
+    "headRefOid": "f571aad1ad83dc01fef07f0d5976bc076f516148",
+    "number": 220,
+    "state": "OPEN",
+    "title": "refactor: reuse planned typed graph materialization",
+    "url": "https://github.com/Avistian/r0/pull/220",
+    "integration_relation": "ancestor"
+  },
+  {
+    "baseRefName": "docs/issue30-paper-status",
+    "headRefName": "docs/issue28-30-semantic-reconciliation",
+    "headRefOid": "07c6566c0ea8ad7be31e80b1be7f1d187d470455",
+    "number": 221,
+    "state": "OPEN",
+    "title": "Reconcile all 723 paper and specification requirements with scoped evidence",
+    "url": "https://github.com/Avistian/r0/pull/221",
+    "integration_relation": "ancestor"
+  },
+  {
+    "baseRefName": "refactor/priors-joint-facade",
+    "headRefName": "feat/support-quantile-target",
+    "headRefOid": "ef7fd2e2e5e52859c9a6b421063843c999f61956",
+    "number": 222,
+    "state": "OPEN",
+    "title": "Add context quantile targets with an explicit domain gate",
+    "url": "https://github.com/Avistian/r0/pull/222",
+    "integration_relation": "ancestor"
+  }
+]

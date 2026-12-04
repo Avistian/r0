@@ -1,0 +1,222 @@
+[
+  {
+    "baseRefName": "refactor/priors-joint-facade",
+    "headRefName": "docs/readout-edit-witness",
+    "headRefOid": "cc68d462d7d234c17d4ed6d8d207d215d0ac8d55",
+    "number": 248,
+    "state": "OPEN",
+    "title": "docs: verify causal readout and edit equations",
+    "url": "https://github.com/Avistian/r0/pull/248",
+    "integration_relation": "ancestor"
+  },
+  {
+    "baseRefName": "main",
+    "headRefName": "feat/pfn-gp-hyperprior",
+    "headRefOid": "91ceb264994a78ff29d86d5860bf1a1f52ec6325",
+    "number": 249,
+    "state": "OPEN",
+    "title": "Bind disclosed PFN GP covariance priors with retained numerical limits",
+    "url": "https://github.com/Avistian/r0/pull/249",
+    "integration_relation": "ancestor"
+  },
+  {
+    "baseRefName": "feat/i2-categorical-continuation",
+    "headRefName": "feat/converted-frozen-custody",
+    "headRefOid": "a7803a047047d607806461eca36bec9e1d4d5d13",
+    "number": 250,
+    "state": "OPEN",
+    "title": "feat: replay converted construction without refitting learned functions",
+    "url": "https://github.com/Avistian/r0/pull/250",
+    "integration_relation": "ancestor"
+  },
+  {
+    "baseRefName": "feat/converted-frozen-custody",
+    "headRefName": "feat/source-quality-policies",
+    "headRefOid": "9b4613aec9da45387bd1bd9a3c134d4585dc6ec6",
+    "number": 251,
+    "state": "OPEN",
+    "title": "feat: add explicit Kumo OP and Attic source quality policies",
+    "url": "https://github.com/Avistian/r0/pull/251",
+    "integration_relation": "ancestor"
+  },
+  {
+    "baseRefName": "refactor/priors-joint-facade",
+    "headRefName": "feat/paper-categorical-bindings",
+    "headRefOid": "69636d132d9f92ccea9bb9733d86f12cc73d2eb1",
+    "number": 252,
+    "state": "OPEN",
+    "title": "Bind P1 and Mitra categorical boundaries to public generation",
+    "url": "https://github.com/Avistian/r0/pull/252",
+    "integration_relation": "ancestor"
+  },
+  {
+    "baseRefName": "feat/source-quality-policies",
+    "headRefName": "feat/bound-source-quality-retries",
+    "headRefOid": "cc3d138ffce665da4d392c43680694a45c676137",
+    "number": 253,
+    "state": "OPEN",
+    "title": "feat: retain source quality retries across saved and online generation",
+    "url": "https://github.com/Avistian/r0/pull/253",
+    "integration_relation": "ancestor"
+  },
+  {
+    "baseRefName": "feat/issue30-dirichlet-catalogs",
+    "headRefName": "feat/issue30-kumo-cluster-profile",
+    "headRefOid": "2a1a20b44ee4328381aadad2826f87146f4c788d",
+    "number": 254,
+    "state": "OPEN",
+    "title": "Bind explicit Kumo cluster norm and log-width profiles",
+    "url": "https://github.com/Avistian/r0/pull/254",
+    "integration_relation": "ancestor"
+  },
+  {
+    "baseRefName": "feat/taffy-environment-weights",
+    "headRefName": "feat/full-hyperprior-intervention",
+    "headRefOid": "a6590263b4be54bf2355877340f8dd3198b95584",
+    "number": 255,
+    "state": "OPEN",
+    "title": "Freeze complete same-family hyperprior interventions",
+    "url": "https://github.com/Avistian/r0/pull/255",
+    "integration_relation": "ancestor"
+  },
+  {
+    "baseRefName": "docs/readout-edit-witness",
+    "headRefName": "docs/channel-calibration-witness",
+    "headRefOid": "e1b9c415a712926a7b6b9710de32b15c36fa89b6",
+    "number": 256,
+    "state": "OPEN",
+    "title": "Verify channel edits and fixed calibration against saved artifacts",
+    "url": "https://github.com/Avistian/r0/pull/256",
+    "integration_relation": "ancestor"
+  },
+  {
+    "baseRefName": "fix/token-guard-fast-fail",
+    "headRefName": "test/fast-default-thread-bounds",
+    "headRefOid": "8e1c4bd2faa897a99992a00172e1782762797be5",
+    "number": 257,
+    "state": "OPEN",
+    "title": "Bound default test threads and collect feature fast suites",
+    "url": "https://github.com/Avistian/r0/pull/257",
+    "integration_relation": "ancestor"
+  },
+  {
+    "baseRefName": "feat/issue30-dirichlet-catalogs",
+    "headRefName": "feat/issue30-kumo-argmax-gate",
+    "headRefOid": "ab471ab3a665fd75571a7197b2868b4e3a073346",
+    "number": 258,
+    "state": "OPEN",
+    "title": "Bind Kumo stage softmax argmax gate with exact emission custody",
+    "url": "https://github.com/Avistian/r0/pull/258",
+    "integration_relation": "ancestor"
+  },
+  {
+    "baseRefName": "main",
+    "headRefName": "feat/generator-verification-and-validation-plan",
+    "headRefOid": "402ca8fc24d0abad040266bc40bba567e2c4f0ee",
+    "number": 259,
+    "state": "OPEN",
+    "title": "Add generator law contracts, seed atlas, checked-in verification evidence and a validation plan",
+    "url": "https://github.com/Avistian/r0/pull/259",
+    "integration_relation": "separate_external_proposal_not_integrated"
+  },
+  {
+    "baseRefName": "feat/i2-typed-batch-continuation",
+    "headRefName": "refactor/typed-emission-uniform-contract",
+    "headRefOid": "c4e718d385fbf3f7d20ac4e77be22f3e349c5343",
+    "number": 260,
+    "state": "OPEN",
+    "title": "Preserve deterministic emission custody in typed batch materialization",
+    "url": "https://github.com/Avistian/r0/pull/260",
+    "integration_relation": "ancestor"
+  },
+  {
+    "baseRefName": "feat/bound-source-quality-retries",
+    "headRefName": "feat/source-quality-dynamic",
+    "headRefOid": "3fb8945f341cb1b0cc3059ca342546199b09dbd3",
+    "number": 261,
+    "state": "OPEN",
+    "title": "feat: replay fresh converted and native source quality retries without refitting",
+    "url": "https://github.com/Avistian/r0/pull/261",
+    "integration_relation": "ancestor"
+  },
+  {
+    "baseRefName": "feat/source-quality-dynamic",
+    "headRefName": "feat/quality-observation-projection",
+    "headRefOid": "dc51c45a33f52404cb8ec2873a99ca3df1388e75",
+    "number": 262,
+    "state": "OPEN",
+    "title": "feat: preserve observation custody when quality selection projects columns",
+    "url": "https://github.com/Avistian/r0/pull/262",
+    "integration_relation": "ancestor"
+  },
+  {
+    "baseRefName": "feat/issue30-dirichlet-catalogs",
+    "headRefName": "feat/issue30-dirichlet-activation-catalogs",
+    "headRefOid": "98d94a25228fe40471e49051ae24d1df34079c3a",
+    "number": 263,
+    "state": "OPEN",
+    "title": "Bind optional per-table activation Dirichlet catalog in actual graph construction",
+    "url": "https://github.com/Avistian/r0/pull/263",
+    "integration_relation": "ancestor"
+  },
+  {
+    "baseRefName": "main",
+    "headRefName": "docs/graph-network-qualification",
+    "headRefOid": "a67801f08052af393c88125418f9c07975cdd57c",
+    "number": 264,
+    "state": "OPEN",
+    "title": "Join finite graph and network qualification evidence",
+    "url": "https://github.com/Avistian/r0/pull/264",
+    "integration_relation": "ancestor"
+  },
+  {
+    "baseRefName": "feat/issue30-dirichlet-catalogs",
+    "headRefName": "feat/issue30-positive-log",
+    "headRefOid": "b089d39690c1e2a2029699f2522ed501500ca6aa",
+    "number": 265,
+    "state": "OPEN",
+    "title": "Add literal positive-domain log measurement with transactional refusals",
+    "url": "https://github.com/Avistian/r0/pull/265",
+    "integration_relation": "ancestor"
+  },
+  {
+    "baseRefName": "docs/issue30-a1-native-assembly",
+    "headRefName": "docs/a1-local-catalog-witness",
+    "headRefOid": "7b93dcb3c5f87f44ed383f5cde06e4be1413eca8",
+    "number": 266,
+    "state": "OPEN",
+    "title": "Retain finite A1 local-catalog and LimiX assembly witnesses",
+    "url": "https://github.com/Avistian/r0/pull/266",
+    "integration_relation": "ancestor"
+  },
+  {
+    "baseRefName": "docs/issue30-m2-composition",
+    "headRefName": "docs/issue30-m1-mixture",
+    "headRefOid": "d986faf5e3997e53a86e3743c2c2665aa22780ea",
+    "number": 267,
+    "state": "OPEN",
+    "title": "Retain six-role M1 mixture delivery and scientific distinctiveness boundary",
+    "url": "https://github.com/Avistian/r0/pull/267",
+    "integration_relation": "ancestor"
+  },
+  {
+    "baseRefName": "feat/quality-observation-projection",
+    "headRefName": "refactor/source-generation-seam",
+    "headRefOid": "eab23bda38fd54cfc5b9534c569c5b6145e93899",
+    "number": 268,
+    "state": "OPEN",
+    "title": "Isolate source generation from run request validation",
+    "url": "https://github.com/Avistian/r0/pull/268",
+    "integration_relation": "ancestor"
+  },
+  {
+    "baseRefName": "feat/quality-observation-projection",
+    "headRefName": "feat/quality-native-frozen",
+    "headRefOid": "59363bde71f53217ae0bb5b8349ac29dbda3963d",
+    "number": 269,
+    "state": "OPEN",
+    "title": "feat: replay learned native quality sources with frozen function custody",
+    "url": "https://github.com/Avistian/r0/pull/269",
+    "integration_relation": "ancestor"
+  }
+]
