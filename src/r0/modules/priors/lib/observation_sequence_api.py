@@ -1,9 +1,11 @@
 """Public typed ordered observation composition and strict replay."""
 
+from .kumo_relabel import KumoRelabelPlan
 from .observation_sequence import (
     ConfoundingObservationStage,
     EncodingObservationStage,
     ImputationObservationStage,
+    KumoRelabelObservationStage,
     MaskObservationStage,
     MeasurementObservationStage,
     MomentObservationStage,
@@ -23,6 +25,8 @@ from .observation_sequence_output import observe_sequence, validate_observation_
 from .subgroup_observation import SubgroupObservationPlan, apply_subgroup_observation
 
 __all__ = [
+    "KumoRelabelPlan",
+    "KumoRelabelObservationStage",
     "SubgroupObservationPlan",
     "apply_subgroup_observation",
     "ConfoundingObservationStage",

@@ -13,6 +13,7 @@ from r0.modules.priors.lib.missing_observation import ObservationTruth
 from r0.modules.priors.lib.observation_envelope_admission import observation_metadata_cost
 from r0.modules.priors.lib.observation_sequence import (
     ConfoundingObservationStage,
+    KumoRelabelObservationStage,
     MaskObservationStage,
     ObservationSequence,
     SubgroupObservationStage,
@@ -143,6 +144,20 @@ def _record(
     }
 
 
+def _mask_driver(
+    source: TrainingTask,
+    receipts: list[dict[str, Any]],
+    mask: MaskObservationStage | None,
+    latent: torch.Tensor | None,
+):
+    if mask is None or mask.plan.mode != "mnar-target":
+        return latent
+    for receipt in receipts:
+        if receipt["kind"] == "mask" and "target_driver_values" in receipt["fit"]:
+            return torch.tensor(receipt["fit"]["target_driver_values"], dtype=torch.float64)
+    return source.targets.to(torch.float64)
+
+
 def observe_sequence(
     task: TrainingTask,
     sequence: ObservationSequence,
@@ -172,11 +187,7 @@ def observe_sequence(
     record = _record(task, sequence, seed, latent_provenance, receipts)
     observation_metadata_cost(record, sequence.limits)
     mask = next((s for s in sequence.stages if isinstance(s, MaskObservationStage)), None)
-    driver = (
-        task.targets.to(torch.float64)
-        if mask is not None and mask.plan.mode == "mnar-target"
-        else latent
-    )
+    driver = _mask_driver(task, receipts, mask, latent)
     truth = ObservationTruth(
         task.inputs.clone(),
         state.mask_probabilities,
@@ -190,6 +201,7 @@ def observe_sequence(
             s,
             (
                 ConfoundingObservationStage,
+                KumoRelabelObservationStage,
                 SubgroupObservationStage,
                 TargetNoiseObservationStage,
                 TargetTransformObservationStage,
@@ -272,13 +284,6 @@ def validate_observation_sequence(
         raise ValueError("ordered observation source buffers or metadata differ")
     mask = next((s for s in sequence.stages if isinstance(s, MaskObservationStage)), None)
     latent = truth.driver if mask is not None and mask.plan.mode == "mnar-latent" else None
-    expected_driver = (
-        source.targets.to(torch.float64)
-        if mask is not None and mask.plan.mode == "mnar-target"
-        else latent
-    )
-    if not _equal(truth.driver, expected_driver):
-        raise ValueError("ordered observation mask driver differs")
     state, receipts = evaluate_observation_sequence(
         source,
         sequence,
@@ -288,6 +293,8 @@ def validate_observation_sequence(
         latent=latent,
         latent_provenance=record["latent_provenance"],
     )
+    if not _equal(truth.driver, _mask_driver(source, receipts, mask, latent)):
+        raise ValueError("ordered observation mask driver differs")
     expected = _record(source, sequence, record["seed"], record["latent_provenance"], receipts)
     if (
         encode(expected) != encode(record)
@@ -300,6 +307,7 @@ def validate_observation_sequence(
             s,
             (
                 ConfoundingObservationStage,
+                KumoRelabelObservationStage,
                 SubgroupObservationStage,
                 TargetNoiseObservationStage,
                 TargetTransformObservationStage,
