@@ -1,0 +1,72 @@
+........................................................................ [  6%]
+........................................................................ [ 12%]
+........................................................................ [ 18%]
+........................................................................ [ 24%]
+........................................................................ [ 30%]
+........................................................................ [ 37%]
+........................................................................ [ 43%]
+........................................................................ [ 49%]
+........................................................................ [ 55%]
+........................................................................ [ 61%]
+........................................................................ [ 67%]
+........................................................................ [ 74%]
+........................................................................ [ 80%]
+........................................................................ [ 86%]
+........................................................................ [ 92%]
+........................................................................ [ 98%]
+...............                                                          [100%]
+=============================== warnings summary ===============================
+tests/generation/test_observation_campaign.py::test_driver_replay_of_fixed_and_sampled_population_never_refits[True-support-only]
+  /home/avist/Projects/r0/.venv/lib/python3.12/site-packages/sklearn/ensemble/_bootstrap.py:64: UserWarning: Using the fractional value max_samples=0.7670232060895477 when the number of samples is 8 results in a low number (6) of bootstrap samples. We recommend passing `max_samples` as an integer instead.
+    warn(
+
+tests/generation/test_observation_campaign.py: 12 warnings
+  /home/avist/Projects/r0/.venv/lib/python3.12/site-packages/sklearn/ensemble/_bootstrap.py:64: UserWarning: Using the fractional value max_samples=0.9844747566391499 when the number of samples is 8 results in a low number (7) of bootstrap samples. We recommend passing `max_samples` as an integer instead.
+    warn(
+
+tests/generation/test_observation_campaign.py: 12 warnings
+  /home/avist/Projects/r0/.venv/lib/python3.12/site-packages/sklearn/ensemble/_bootstrap.py:64: UserWarning: Using the fractional value max_samples=0.9167746607667833 when the number of samples is 8 results in a low number (7) of bootstrap samples. We recommend passing `max_samples` as an integer instead.
+    warn(
+
+tests/priors/test_population_forest_prior.py::test_query_append_leaves_support_fit_and_parameter_laws_unchanged
+tests/priors/test_population_forest_prior.py::test_query_append_leaves_support_fit_and_parameter_laws_unchanged
+  /home/avist/Projects/r0/.venv/lib/python3.12/site-packages/sklearn/ensemble/_bootstrap.py:64: UserWarning: Using the fractional value max_samples=0.45234003532290273 when the number of samples is 16 results in a low number (7) of bootstrap samples. We recommend passing `max_samples` as an integer instead.
+    warn(
+
+tests/priors/test_population_forest_prior.py::test_valid_fraction_sample_cannot_bind_a_count_fitted_graph
+  /home/avist/Projects/r0/.venv/lib/python3.12/site-packages/sklearn/ensemble/_bootstrap.py:64: UserWarning: Using the fractional value max_samples=0.5 when the number of samples is 16 results in a low number (8) of bootstrap samples. We recommend passing `max_samples` as an integer instead.
+    warn(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+============================= slowest 30 durations =============================
+32.64s call     tests/explorer/test_gp_environment_workbench.py::test_gp_environment_references_linked_after_and_failure_preservation
+25.53s call     tests/explorer/test_network_noise_workbench.py::test_noisy_network_construct_replay_curve_and_authored_edit
+22.10s call     tests/explorer/test_parent_fitted_workbench.py::test_fitted_construction_freezes_edits_and_replays[True-extra_trees]
+19.94s call     tests/explorer/test_intervention_policy_workbench.py::test_sampled_policy_guarded_receipt_archive_and_failure_preservation
+18.96s call     tests/priors/test_sampled_graph_archive.py::test_sampled_graph_round_trips_through_shared_recipe_decoder[uniform-mlp]
+18.81s call     tests/priors/test_sampled_graph_archive.py::test_sampled_graph_round_trips_through_shared_recipe_decoder[gaussian-mlp]
+18.35s call     tests/priors/test_sampled_graph_archive.py::test_sampled_graph_round_trips_through_shared_recipe_decoder[ball-mlp]
+17.83s call     tests/explorer/test_xgboost_population_workbench.py::test_population_xgboost_session_custody[independent-ancestors-vector]
+17.77s call     tests/explorer/test_xgboost_population_workbench.py::test_population_xgboost_session_custody[independent-ancestors-native]
+17.51s call     tests/explorer/test_xgboost_population_workbench.py::test_population_xgboost_session_custody[independent-ancestors-converted]
+17.34s call     tests/explorer/test_xgboost_population_workbench.py::test_population_xgboost_session_custody[independent-ancestors-functional]
+14.35s call     tests/generation/test_nested_i2_failure_evidence.py::test_cli_nested_exhaustion_resume_and_saved_selection[True]
+14.14s call     tests/explorer/test_parent_fitted_workbench.py::test_fitted_construction_freezes_edits_and_replays[True-rf]
+13.53s call     tests/generation/test_nested_i2_failure_evidence.py::test_cli_nested_exhaustion_resume_and_saved_selection[False]
+13.37s call     tests/explorer/test_network_noise_workbench.py::test_noise_worker_boundaries_and_timeout_preserve_baseline
+12.53s call     tests/explorer/test_parent_fitted_workbench.py::test_fitted_construction_freezes_edits_and_replays[False-extra_trees]
+12.46s call     tests/explorer/test_parent_fitted_workbench.py::test_fitted_construction_freezes_edits_and_replays[True-gbdt]
+12.39s call     tests/explorer/test_parent_fitted_workbench.py::test_fitted_construction_freezes_edits_and_replays[False-dt]
+12.13s call     tests/explorer/test_parent_fitted_workbench.py::test_fitted_construction_freezes_edits_and_replays[False-rf]
+11.98s call     tests/explorer/test_parent_fitted_workbench.py::test_fitted_construction_freezes_edits_and_replays[False-gbdt]
+11.79s call     tests/explorer/test_parent_fitted_workbench.py::test_fitted_construction_freezes_edits_and_replays[True-dt]
+11.34s call     tests/explorer/test_xgboost_population_workbench.py::test_population_xgboost_session_custody[batch-refit-reference-functional]
+11.27s call     tests/explorer/test_network_curves.py::test_guarded_network_curve_caps_timeout_and_saved_baseline
+10.94s call     tests/explorer/test_sampled_native_workbench.py::test_sampled_native_construct_export_edit_and_reopen[dirichlet]
+10.75s call     tests/explorer/test_xgboost_population_workbench.py::test_population_xgboost_session_custody[support-only-vector]
+10.70s call     tests/explorer/test_sampled_native_workbench.py::test_sampled_native_construct_export_edit_and_reopen[uniform]
+10.64s call     tests/explorer/test_xgboost_population_workbench.py::test_population_xgboost_session_custody[support-only-native]
+10.60s call     tests/explorer/test_xgboost_population_workbench.py::test_population_xgboost_session_custody[support-only-functional]
+10.33s call     tests/explorer/test_xgboost_population_workbench.py::test_population_xgboost_session_custody[batch-refit-reference-vector]
+10.29s call     tests/explorer/test_session.py::test_session_generates_reopens_inspects_and_exports
+1167 passed, 7587 deselected, 28 warnings in 1163.58s (0:19:23)

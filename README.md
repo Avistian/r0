@@ -126,6 +126,89 @@ shared episode interface.
 See [direct GP kernel recipes](docs/gp-kernels.md) for RBF, Matérn, rational-quadratic
 and spectral-mixture configuration, numerical limits and saved-task walkthroughs.
 
+## Validation plan: checking the priors and the model
+
+How to tell whether the synthetic prior is good and, once a learner exists, whether a model
+trained on it is good. This is a design. Nothing in it has been run, and no number in it is
+a measured result. Each experiment (V0–V19) has a question, a setup, a metric, a pass/fail
+rule, a cost and its dependencies; the full cards are in
+[the validation plan](docs/validation-plan.md),
+[V0–V9 (priors)](docs/validation-priors.md) and
+[V10–V19 (learner and model)](docs/validation-model.md). A threshold marked **†** is a
+starting guess that the owner sets and freezes before the first run.
+
+Rules for every experiment:
+
+- Verdicts are `PASS`, `FAIL`, `INCONCLUSIVE` (the interval crosses the margin), `INVALID`
+  (a control failed) or `NOT_MEASURED`. A missing check is `UNVERIFIED`, never a pass.
+- Seeds, task lists, learners and margins are frozen and hashed first. Confirmation uses
+  fresh seeds. A changed margin is a new protocol version. No rerolling and no dropping
+  failed tasks; bootstrap over whole tasks and datasets, never over rows.
+- Real tables are used to measure and compare, never to pick generator settings
+  ([ADR 0002](docs/adr/0002-train-only-on-synthetic-relational-priors.md)). TabPFN is a
+  yardstick only ([AGENTS.md](AGENTS.md)); its prior code is not open source, so it is
+  compared through predictions.
+- Experiments marked CPU run locally. Paid Modal runs start only through the guarded lane in
+  [ADR 0004](docs/adr/0004-guarded-agent-compute-lane.md), after the owner approves the budget.
+
+### Stages
+
+Do not start a stage until the one before it is `PASS`, or the owner records why a `FAIL`
+or `INCONCLUSIVE` is accepted.
+
+| Stage | Experiments | Learner needed | Runs on |
+| --- | --- | --- | --- |
+| 0. Freeze | V0 | no | review |
+| 1. Generator correctness | V1–V3 | no | CPU |
+| 2. Task quality | V4–V8 | no | CPU |
+| 3. Prior pilot | V9 | external harness | Modal |
+| 4. Learner correctness | V10–V11 | yes, tiny | CPU or small GPU |
+| 5. Training behaviour | V12–V15 | yes | Modal |
+| 6. Decisive comparisons | V16–V19 | yes | Modal and CPU |
+
+### Experiments
+
+| ID | Question | Pass/fail rule (starting guesses marked †) | Cost |
+| --- | --- | --- | --- |
+| V0 | What do pass and fail mean? | Threshold register filled and hashed | none |
+| V1 | Does each scalar and noise law follow its stated distribution? | KS or chi-square p ≥ 0.001† at 20,000 draws on 3 seed sets; a law shifted by 5%† must be rejected | CPU |
+| V2 | Does every enabled profile have an independent witness, and do saved, replayed and online tasks agree? | Every profile `implemented-verified`; no mismatch or leaked query label | CPU |
+| V3 | What does each profile produce, and did this change alter it? | 50† seeds per profile; "no change" PRs give identical hashes | CPU |
+| V4 | Can the probes tell easy, nonlinear and noise tasks apart? | Easy and nonlinear gains have lower bound > 0.02†; noise gains have upper bound ≤ 0.02†; otherwise `INVALID` | CPU |
+| V5 | Are tasks learnable but not trivial? | Per cell: excess over easy controls with lower bound > 0.02†; no nontrivial cell means `NEEDS_WORK` | CPU |
+| V6 | Do real tables fall inside the prior's range? | ≥ 90%† of real tables covered per task type; ≥ 95%† inside each meta-feature range | CPU |
+| V7 | Are tasks different from each other and the mix as requested? | 0 exact duplicates; near-duplicates ≤ 1%†; effective clusters ≥ 50%† of k; share error ≤ 0.02† | CPU |
+| V8 | Does the open TabICL prior reach tables that r0's prior misses? | ≥ 90%† of TabICL tasks covered by r0 | CPU |
+| V9 | Which prior choices help at small scale (arms A0–A6)? | Arm gain > 2× A0 seed-to-seed gap and on ≥ 2/3 of tasks | Modal, $20–39 |
+| V10 | Does the model match exact answers (GP posterior, beta–Bernoulli, Dirichlet–categorical)? | Mean gap ≤ 0.02† nats; broken-mask control must fail the check | CPU, under $1 |
+| V11 | Does it ignore row and feature order and follow the right things? | Exact invariances within 1e-4†; approximate ones p95 change ≤ 0.02†; the four public challenges pass | CPU |
+| V12 | Is it learning the prior, family by family? | Held-out loss falls and flattens; seen–unseen gap < 5%†; no slice above the constant predictor | in every run |
+| V13 | How big is the difference between seeds? | No pass/fail; the result sets the noise floor | 5 runs, unknown |
+| V14 | Does loss keep falling with more tables and compute? | Each doubling beats the noise floor; last doubling ≥ 1%† | about 5.6× the largest run |
+| V15 | Is it calibrated on the prior itself? | ECE ≤ 0.02†; interval coverage within 0.03† of nominal | in every run |
+| V16 | Does prior B train a better model than prior A? | ≥ 5† paired seeds; lower bound of the gain above the frozen margin (1%† relative loss) | unknown, see card |
+| V17 | Does a prior's model do well on the other priors' tasks and real tables? | Credit only if both hold; noise-level loss earns none | unknown, see card |
+| V18 | How does r0 compare with baselines and TabPFN v2 on real tables? | Strictly beat class frequency or the mean; gap to TabPFN reported with no threshold | CPU, unknown |
+| V19 | Are real-data probabilities and intervals trustworthy? | ECE ≤ 0.01† above the best of TabPFN v2 and logistic regression | with V18 |
+
+Costs come from the project's prior build spec and research notes, which live outside this
+repo (R0 sanity stage under $1, R1-size runs $5–40, the A0–A6 pilot $20–39). The figures
+for V13, V14, V16 and V17 multiply those ranges and are estimates; the Modal timing smoke test
+replaces them with measurements. Checks V1–V8 cost no cloud money.
+
+### Planned tooling
+
+The experiments reuse existing code (the [oracle cards](tests/fixtures/oracles/README.md),
+[generator diagnostics](docs/specs/0023-generator-diagnostics.md),
+[`scripts/report_diversity.py`](scripts/report_diversity.py),
+[independent challenges](docs/specs/0024-challenges.md),
+the [offline comparison runner](docs/specs/0026-offline-comparison.md) and the
+[evaluation protocol](docs/specs/0025-evaluation-protocol.md)). Planned, not yet on `main`:
+law contracts under `docs/contracts/laws/`, checked-in summaries under `docs/verification/`
+with a PR template, a seed atlas (`scripts/build_seed_atlas.py`), the usefulness-gate design
+(`docs/generator-usefulness-final-check.md`, on branch `docs/generator-usefulness-gate`),
+and the model, training and evaluation code.
+
 ## Data attributions
 The planned benchmark suite uses RelBench databases, each under its own terms:
 rel-f1 (CC BY-NC-SA 3.0), rel-stack (CC BY-SA 4.0), rel-trial (ClinicalTrials.gov terms).
@@ -139,7 +222,8 @@ Apache-2.0 (see LICENSE).
 Keep generated logs, receipts, screenshots and run outputs under `docs/evidence/`,
 which is ignored by Git. PRs should include concise results and reproduction
 commands. Authored fixtures required by tests and walkthroughs remain versioned
-under `tests/fixtures/`; they are inputs, not generated run outputs.
+under `tests/fixtures/`; they are inputs, not generated run outputs. Compact committed
+summaries a reviewer can open live in [docs/verification/](docs/verification/README.md).
 
 Historical issue #28 artifacts formerly under `docs/research/` are retained locally
 in ignored `docs/evidence/issue-28/legacy-research/`. See the

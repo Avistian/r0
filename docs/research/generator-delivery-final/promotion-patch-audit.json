@@ -1,0 +1,93 @@
+[
+  {
+    "original_pr": 139,
+    "delivery_pr": 143,
+    "original_patch_id": "7e83d09facacf4a59e98d1331bb6a6ff9275f1c2",
+    "delivery_patch_id": "7e83d09facacf4a59e98d1331bb6a6ff9275f1c2",
+    "identical": true
+  },
+  {
+    "original_pr": 140,
+    "delivery_pr": 145,
+    "original_patch_id": "e8a2582a64b85ddbb959ea588a921f2cd27247b5",
+    "delivery_patch_id": "e8a2582a64b85ddbb959ea588a921f2cd27247b5",
+    "identical": true
+  },
+  {
+    "original_pr": 141,
+    "delivery_pr": 148,
+    "original_patch_id": "816fed98f0130e7cd4b890dc5fcd8e67603f0580",
+    "delivery_patch_id": "816fed98f0130e7cd4b890dc5fcd8e67603f0580",
+    "identical": true
+  },
+  {
+    "original_pr": 132,
+    "delivery_pr": 146,
+    "original_patch_id": "d80382c6e6639efeae83d306cba5d050aef5c9a9",
+    "delivery_patch_id": "d80382c6e6639efeae83d306cba5d050aef5c9a9",
+    "identical": true
+  },
+  {
+    "original_pr": 136,
+    "delivery_pr": 149,
+    "original_patch_id": "2b18e44614bbbdb9af8706505a88481d715d2aa3",
+    "delivery_patch_id": "2b18e44614bbbdb9af8706505a88481d715d2aa3",
+    "identical": true
+  },
+  {
+    "original_pr": 128,
+    "delivery_pr": 147,
+    "original_patch_id": "6caf3cad89df99d3a29638cdc2638c30c343caf9",
+    "delivery_patch_id": "6caf3cad89df99d3a29638cdc2638c30c343caf9",
+    "identical": true
+  },
+  {
+    "original_pr": 133,
+    "delivery_pr": 150,
+    "original_patch_id": "5da50345d872bc054aa23b52ac9e728c27133feb",
+    "delivery_patch_id": "5da50345d872bc054aa23b52ac9e728c27133feb",
+    "identical": true
+  },
+  {
+    "original_pr": 129,
+    "delivery_pr": 151,
+    "original_patch_id": "c8175839160a2ffdb27de8525deb96bc43e4d039",
+    "delivery_patch_id": "c8175839160a2ffdb27de8525deb96bc43e4d039",
+    "identical": true
+  },
+  {
+    "original_pr": 130,
+    "delivery_pr": 152,
+    "original_patch_id": "ee4cb8f82f509cf68d6d215427776e6798d36d32",
+    "delivery_patch_id": "ee4cb8f82f509cf68d6d215427776e6798d36d32",
+    "identical": true
+  },
+  {
+    "original_pr": 131,
+    "delivery_pr": 153,
+    "original_patch_id": "deb9bcc67ab565cdb1c56f52b318f3bf0b258b4a",
+    "delivery_patch_id": "deb9bcc67ab565cdb1c56f52b318f3bf0b258b4a",
+    "identical": true
+  },
+  {
+    "original_pr": 134,
+    "delivery_pr": 154,
+    "original_patch_id": "b0af361210ec01e3f64084f8f0faf051893c04f1",
+    "delivery_patch_id": "b0af361210ec01e3f64084f8f0faf051893c04f1",
+    "identical": true
+  },
+  {
+    "original_pr": 135,
+    "delivery_pr": 155,
+    "original_patch_id": "96cb3c720ac9919c56e1462613cf3fb4004923bd",
+    "delivery_patch_id": "96cb3c720ac9919c56e1462613cf3fb4004923bd",
+    "identical": true
+  },
+  {
+    "original_pr": 142,
+    "delivery_pr": 144,
+    "original_patch_id": "63d8da064fd77ed952a9f814047005681ba5d677",
+    "delivery_patch_id": "63d8da064fd77ed952a9f814047005681ba5d677",
+    "identical": true
+  }
+]

@@ -1,0 +1,483 @@
+{
+ "command": "python scripts/write_verification_summary.py",
+ "contracts": {
+  "network-beta-1-1-unit": {
+   "checks": {
+    "ks": {
+     "critical_value": 0.013784834567197387,
+     "passed": true,
+     "statistic": 0.007141124144476485
+    },
+    "mean": {
+     "expected": 0.5,
+     "observed": 0.49780707178550554,
+     "passed": true,
+     "tolerance": 0.010206207261596574
+    },
+    "offset": {
+     "mismatches": 0,
+     "passed": true
+    },
+    "quantile:0.05": {
+     "density": 1.0,
+     "expected": 0.05,
+     "observed": 0.05176843839651053,
+     "passed": true,
+     "tolerance": 0.007705517503711221
+    },
+    "quantile:0.25": {
+     "density": 1.0,
+     "expected": 0.25,
+     "observed": 0.24556945412167697,
+     "passed": true,
+     "tolerance": 0.015309310892394862
+    },
+    "quantile:0.50": {
+     "density": 1.0,
+     "expected": 0.5,
+     "observed": 0.4973802758124535,
+     "passed": true,
+     "tolerance": 0.017677669529663688
+    },
+    "quantile:0.75": {
+     "density": 1.0,
+     "expected": 0.75,
+     "observed": 0.7505444311159937,
+     "passed": true,
+     "tolerance": 0.015309310892394862
+    },
+    "quantile:0.95": {
+     "density": 1.0,
+     "expected": 0.95,
+     "observed": 0.9487939691841973,
+     "passed": true,
+     "tolerance": 0.007705517503711224
+    },
+    "range": {
+     "observed_max": 0.9997484275008903,
+     "observed_min": 1.2930459314324596e-05,
+     "passed": true
+    },
+    "variance": {
+     "expected": 0.08333333333333331,
+     "observed": 0.08378045394699135,
+     "passed": true,
+     "tolerance": 0.002635396088523501
+    }
+   },
+   "contract": "docs/contracts/laws/network-beta-1-1-unit.json",
+   "status": "PASS"
+  },
+  "network-beta-1-2-unit": {
+   "checks": {
+    "ks": {
+     "critical_value": 0.013784834567197387,
+     "passed": true,
+     "statistic": 0.005141429644034523
+    },
+    "mean": {
+     "expected": 0.3333333333333333,
+     "observed": 0.3332991731106555,
+     "passed": true,
+     "tolerance": 0.008333333333333333
+    },
+    "offset": {
+     "mismatches": 0,
+     "passed": true
+    },
+    "quantile:0.05": {
+     "density": 1.949358868961792,
+     "expected": 0.025320565519103666,
+     "observed": 0.026304299114063522,
+     "passed": true,
+     "tolerance": 0.003952847075210476
+    },
+    "quantile:0.25": {
+     "density": 1.7320508075688765,
+     "expected": 0.1339745962155614,
+     "observed": 0.1319792933817469,
+     "passed": true,
+     "tolerance": 0.008838834764831847
+    },
+    "quantile:0.50": {
+     "density": 1.4142135623730947,
+     "expected": 0.2928932188134524,
+     "observed": 0.29077222101158007,
+     "passed": true,
+     "tolerance": 0.012500000000000002
+    },
+    "quantile:0.75": {
+     "density": 0.9999999999999997,
+     "expected": 0.5,
+     "observed": 0.5007469042265474,
+     "passed": true,
+     "tolerance": 0.015309310892394868
+    },
+    "quantile:0.95": {
+     "density": 0.4472135954999579,
+     "expected": 0.776393202250021,
+     "observed": 0.7785328435378396,
+     "passed": true,
+     "tolerance": 0.017230060940112785
+    },
+    "range": {
+     "observed_max": 0.998318663968639,
+     "observed_min": 0.0001594499524002743,
+     "passed": true
+    },
+    "variance": {
+     "expected": 0.05555555555555555,
+     "observed": 0.0557897415098511,
+     "passed": true,
+     "tolerance": 0.0023241386339161183
+    }
+   },
+   "contract": "docs/contracts/laws/network-beta-1-2-unit.json",
+   "status": "PASS"
+  },
+  "network-beta-2-1-unit": {
+   "checks": {
+    "ks": {
+     "critical_value": 0.013784834567197387,
+     "passed": true,
+     "statistic": 0.007354033596395637
+    },
+    "mean": {
+     "expected": 0.6666666666666666,
+     "observed": 0.6661853157292021,
+     "passed": true,
+     "tolerance": 0.008333333333333335
+    },
+    "offset": {
+     "mismatches": 0,
+     "passed": true
+    },
+    "quantile:0.05": {
+     "density": 0.4472135954999578,
+     "expected": 0.22360679774997896,
+     "observed": 0.22653298613180156,
+     "passed": true,
+     "tolerance": 0.01723006094011278
+    },
+    "quantile:0.25": {
+     "density": 0.9999999999999997,
+     "expected": 0.5,
+     "observed": 0.4975974670748221,
+     "passed": true,
+     "tolerance": 0.015309310892394868
+    },
+    "quantile:0.50": {
+     "density": 1.4142135623730947,
+     "expected": 0.7071067811865476,
+     "observed": 0.7030682131248647,
+     "passed": true,
+     "tolerance": 0.012500000000000002
+    },
+    "quantile:0.75": {
+     "density": 1.7320508075688765,
+     "expected": 0.8660254037844386,
+     "observed": 0.8673003336450584,
+     "passed": true,
+     "tolerance": 0.008838834764831847
+    },
+    "quantile:0.95": {
+     "density": 1.949358868961792,
+     "expected": 0.9746794344808963,
+     "observed": 0.9746464292656477,
+     "passed": true,
+     "tolerance": 0.003952847075210477
+    },
+    "range": {
+     "observed_max": 0.9999038471807498,
+     "observed_min": 0.0025413361082514967,
+     "passed": true
+    },
+    "variance": {
+     "expected": 0.05555555555555558,
+     "observed": 0.055606660584777035,
+     "passed": true,
+     "tolerance": 0.0023241386339161456
+    }
+   },
+   "contract": "docs/contracts/laws/network-beta-2-1-unit.json",
+   "status": "PASS"
+  },
+  "network-beta-2-2-unit": {
+   "checks": {
+    "ks": {
+     "critical_value": 0.013784834567197387,
+     "passed": true,
+     "statistic": 0.004496304022913122
+    },
+    "mean": {
+     "expected": 0.5,
+     "observed": 0.5013666022670515,
+     "passed": true,
+     "tolerance": 0.007905694150420948
+    },
+    "offset": {
+     "mismatches": 0,
+     "passed": true
+    },
+    "quantile:0.05": {
+     "density": 0.7021838497896299,
+     "expected": 0.1353503621715838,
+     "observed": 0.13471964708047507,
+     "passed": true,
+     "tolerance": 0.01097364672516998
+    },
+    "quantile:0.25": {
+     "density": 1.3190778623577257,
+     "expected": 0.32635182233306964,
+     "observed": 0.3277430089789158,
+     "passed": true,
+     "tolerance": 0.011606070672000311
+    },
+    "quantile:0.50": {
+     "density": 1.5000000000000007,
+     "expected": 0.5,
+     "observed": 0.5008333816328954,
+     "passed": true,
+     "tolerance": 0.011785113019775787
+    },
+    "quantile:0.75": {
+     "density": 1.3190778623577257,
+     "expected": 0.6736481776669303,
+     "observed": 0.6752137531116695,
+     "passed": true,
+     "tolerance": 0.011606070672000311
+    },
+    "quantile:0.95": {
+     "density": 0.7021838497896301,
+     "expected": 0.8646496378284161,
+     "observed": 0.8664914946757821,
+     "passed": true,
+     "tolerance": 0.010973646725169981
+    },
+    "range": {
+     "observed_max": 0.9927548219125047,
+     "observed_min": 0.0008675900453858101,
+     "passed": true
+    },
+    "variance": {
+     "expected": 0.04999999999999999,
+     "observed": 0.050152046625293704,
+     "passed": true,
+     "tolerance": 0.001889905047100073
+    }
+   },
+   "contract": "docs/contracts/laws/network-beta-2-2-unit.json",
+   "status": "PASS"
+  },
+  "network-beta-depth-example": {
+   "checks": {
+    "ks": {
+     "critical_value": 0.013784834567197387,
+     "passed": true,
+     "statistic": 0.005127864067951321
+    },
+    "mean": {
+     "expected": 3.064516129032258,
+     "observed": 3.068509441654354,
+     "passed": true,
+     "tolerance": 0.025063053400781236
+    },
+    "quantile:0.05": {
+     "density": 0.5304096798773684,
+     "expected": 2.101984410210428,
+     "observed": 2.1068663255913567,
+     "passed": true,
+     "tolerance": 0.01452748280441026
+    },
+    "quantile:0.25": {
+     "density": 0.5396596479615889,
+     "expected": 2.468326096981687,
+     "observed": 2.473309075267351,
+     "passed": true,
+     "tolerance": 0.028368455841049887
+    },
+    "quantile:0.50": {
+     "density": 0.4668733372498521,
+     "expected": 2.961880671293229,
+     "observed": 2.964338766920829,
+     "passed": true,
+     "tolerance": 0.03786395178142996
+    },
+    "quantile:0.75": {
+     "density": 0.34256343182159776,
+     "expected": 3.576655690051128,
+     "observed": 3.573159942559972,
+     "passed": true,
+     "tolerance": 0.04469044115709273
+    },
+    "quantile:0.95": {
+     "density": 0.15767671418102408,
+     "expected": 4.371049965121825,
+     "observed": 4.396438215023951,
+     "passed": true,
+     "tolerance": 0.04886908979384706
+    },
+    "range": {
+     "observed_max": 4.982436072954947,
+     "observed_min": 2.000213491506303,
+     "passed": true
+    },
+    "rounding": {
+     "mismatches": 0,
+     "off_support": 0,
+     "passed": true
+    },
+    "variance": {
+     "expected": 0.5025253166163295,
+     "observed": 0.5045938064615187,
+     "passed": true,
+     "tolerance": 0.020316807610659023
+    }
+   },
+   "contract": "docs/contracts/laws/network-beta-depth-example.json",
+   "status": "PASS"
+  },
+  "network-beta-weight-unrounded": {
+   "checks": {
+    "ks": {
+     "critical_value": 0.013784834567197387,
+     "passed": true,
+     "statistic": 0.004496304022913122
+    },
+    "mean": {
+     "expected": 1.025,
+     "observed": 1.0276648744207506,
+     "passed": true,
+     "tolerance": 0.015416103593320846
+    },
+    "offset": {
+     "mismatches": 0,
+     "passed": true
+    },
+    "quantile:0.05": {
+     "density": 0.36009428194339993,
+     "expected": 0.3139332062345884,
+     "observed": 0.3127033118069264,
+     "passed": true,
+     "tolerance": 0.02139861111408146
+    },
+    "quantile:0.25": {
+     "density": 0.6764501858244747,
+     "expected": 0.6863860535494858,
+     "observed": 0.6890988675088858,
+     "passed": true,
+     "tolerance": 0.022631837810400606
+    },
+    "quantile:0.50": {
+     "density": 0.7692307692307696,
+     "expected": 1.025,
+     "observed": 1.0266250941841462,
+     "passed": true,
+     "tolerance": 0.022980970388562783
+    },
+    "quantile:0.75": {
+     "density": 0.6764501858244747,
+     "expected": 1.3636139464505141,
+     "observed": 1.3666668185677557,
+     "passed": true,
+     "tolerance": 0.022631837810400606
+    },
+    "quantile:0.95": {
+     "density": 0.36009428194340004,
+     "expected": 1.7360667937654113,
+     "observed": 1.7396584146177754,
+     "passed": true,
+     "tolerance": 0.021398611114081464
+    },
+    "range": {
+     "observed_max": 1.9858719027293843,
+     "observed_min": 0.05169180058850233,
+     "passed": true
+    },
+    "variance": {
+     "expected": 0.19012499999999993,
+     "observed": 0.1907031572926793,
+     "passed": true,
+     "tolerance": 0.007186363941598029
+    }
+   },
+   "contract": "docs/contracts/laws/network-beta-weight-unrounded.json",
+   "status": "PASS"
+  },
+  "network-beta-width-example": {
+   "checks": {
+    "ks": {
+     "critical_value": 0.013784834567197387,
+     "passed": true,
+     "statistic": 0.005784464888937246
+    },
+    "mean": {
+     "expected": 4.666666666666666,
+     "observed": 4.661798521852429,
+     "passed": true,
+     "tolerance": 0.031497039417435604
+    },
+    "quantile:0.05": {
+     "density": 0.24086721243058581,
+     "expected": 3.3822019570616444,
+     "observed": 3.3749874024310995,
+     "passed": true,
+     "tolerance": 0.03199072811095795
+    },
+    "quantile:0.25": {
+     "density": 0.40618080642893906,
+     "expected": 3.9688180477698562,
+     "observed": 3.9568680041160773,
+     "passed": true,
+     "tolerance": 0.03769087719085321
+    },
+    "quantile:0.50": {
+     "density": 0.40556440975417923,
+     "expected": 4.569050852278487,
+     "observed": 4.565137556551835,
+     "passed": true,
+     "tolerance": 0.04358782256159627
+    },
+    "quantile:0.75": {
+     "density": 0.2954170278852869,
+     "expected": 5.270902823868077,
+     "observed": 5.263819916246824,
+     "passed": true,
+     "tolerance": 0.051822709753682875
+    },
+    "quantile:0.95": {
+     "density": 0.10573666998694761,
+     "expected": 6.287041590005693,
+     "observed": 6.294243608897708,
+     "passed": true,
+     "tolerance": 0.07287459974540915
+    },
+    "range": {
+     "observed_max": 7.760169021399252,
+     "observed_min": 3.0149534025335405,
+     "passed": true
+    },
+    "rounding": {
+     "mismatches": 0,
+     "off_support": 0,
+     "passed": true
+    },
+    "variance": {
+     "expected": 0.7936507936507936,
+     "observed": 0.7996161066013325,
+     "passed": true,
+     "tolerance": 0.03577045852523446
+    }
+   },
+   "contract": "docs/contracts/laws/network-beta-width-example.json",
+   "status": "PASS"
+  }
+ },
+ "engine": "PCG64",
+ "git_head": "61b299c76abce65810ca133a6f6dda06e4d7c9d8",
+ "law": "network-beta-prior-v1",
+ "n": 20000,
+ "schema_version": 1,
+ "seed": 20261202,
+ "status": "PASS"
+}

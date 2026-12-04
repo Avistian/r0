@@ -303,3 +303,14 @@ def realize_scalar(
     if not math.isfinite(value):
         raise ValueError("nonfinite offset scalar realization; no retry")
     return NetworkScalarValue(role, law, quantile, float(raw), float(value))
+
+
+def sample_network_scalar(
+    prior: NetworkScalarPrior, rng: np.random.Generator, *, role: str
+) -> NetworkScalarValue:
+    """Resolve and realize one scalar law on `rng`, retaining the usual raw draws."""
+    with RawDrawLedger().transaction(rng) as (stream, capture):
+        value = realize_scalar(
+            resolve_scalar_law(prior, stream, capture, role), stream, capture, role
+        )
+    return value

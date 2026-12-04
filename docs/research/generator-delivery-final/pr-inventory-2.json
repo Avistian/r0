@@ -1,0 +1,252 @@
+[
+  {
+    "baseRefName": "feat/promote-gamma-laws",
+    "headRefName": "feat/pfn-original-initializer",
+    "headRefOid": "b097e29567752abc563192e8346de0636b0b0ec7",
+    "number": 162,
+    "state": "OPEN",
+    "title": "feat(priors): preserve original PFN parameter initialization",
+    "url": "https://github.com/Avistian/r0/pull/162",
+    "integration_relation": "ancestor"
+  },
+  {
+    "baseRefName": "main",
+    "headRefName": "feat/issue29-context-difficulty",
+    "headRefOid": "82e195ebb34fa4beedc30fcc846ce5f38c1b9291",
+    "number": 163,
+    "state": "OPEN",
+    "title": "Measure matched tree tasks with context-only learner controls",
+    "url": "https://github.com/Avistian/r0/pull/163",
+    "integration_relation": "ancestor"
+  },
+  {
+    "baseRefName": "main",
+    "headRefName": "docs/issue30-inventory-reconciliation",
+    "headRefOid": "29021bca6186992f644058ae6e1ad05233f3ca38",
+    "number": 164,
+    "state": "OPEN",
+    "title": "docs(generators): reconcile all 723 inventory records without inferring acceptance",
+    "url": "https://github.com/Avistian/r0/pull/164",
+    "integration_relation": "ancestor"
+  },
+  {
+    "baseRefName": "feat/pfn-original-initializer",
+    "headRefName": "docs/issue28-paper-delivery-audit",
+    "headRefOid": "5084be320230b10605eb6b5e7aecb401b6ad1fce",
+    "number": 165,
+    "state": "OPEN",
+    "title": "docs: map paper generator delivery and remaining issue 28 gaps",
+    "url": "https://github.com/Avistian/r0/pull/165",
+    "integration_relation": "ancestor"
+  },
+  {
+    "baseRefName": "feat/issue30-joint-diversity",
+    "headRefName": "feat/issue30-coverage-pilot",
+    "headRefOid": "606f3d7ea1cfe4c3e5545e4ee6d610d47e8f3b6a",
+    "number": 166,
+    "state": "OPEN",
+    "title": "feat(generation): inspect bounded saved coverage pilots",
+    "url": "https://github.com/Avistian/r0/pull/166",
+    "integration_relation": "ancestor"
+  },
+  {
+    "baseRefName": "feat/pfn-original-initializer",
+    "headRefName": "test/pfn-initializer-numerical-witness",
+    "headRefOid": "4c7b30b9df948949730070f3e3860cab1d0a3347",
+    "number": 167,
+    "state": "OPEN",
+    "title": "test: verify PFN initializer assembly with independent arithmetic",
+    "url": "https://github.com/Avistian/r0/pull/167",
+    "integration_relation": "ancestor"
+  },
+  {
+    "baseRefName": "test/fast-default-suite",
+    "headRefName": "feat/context-learning-curves",
+    "headRefOid": "2dfc14f7b9a17fe81c1a5201f2f30a9d9a8615be",
+    "number": 168,
+    "state": "OPEN",
+    "title": "Measure context-only learning curves for saved and online tasks",
+    "url": "https://github.com/Avistian/r0/pull/168",
+    "integration_relation": "ancestor"
+  },
+  {
+    "baseRefName": "main",
+    "headRefName": "feat/offline-task-readiness",
+    "headRefOid": "f07e7bfd5b8e23e7a6268233033ef8e9359536dd",
+    "number": 169,
+    "state": "OPEN",
+    "title": "Report offline task readiness with real context-only baselines",
+    "url": "https://github.com/Avistian/r0/pull/169",
+    "integration_relation": "ancestor"
+  },
+  {
+    "baseRefName": "main",
+    "headRefName": "test/issue30-observation-readiness",
+    "headRefOid": "0142b4a43801ce5e0989f4bdda3d418bddefeb8b",
+    "number": 170,
+    "state": "OPEN",
+    "title": "test(generation): retain cross-family observation readiness evidence",
+    "url": "https://github.com/Avistian/r0/pull/170",
+    "integration_relation": "ancestor"
+  },
+  {
+    "baseRefName": "main",
+    "headRefName": "test/nonzero-innovation-witness",
+    "headRefOid": "3a30096d19fa13cb76e8e2a05d613e381a3693c0",
+    "number": 171,
+    "state": "OPEN",
+    "title": "test: verify nonzero innovations and causal readout semantics",
+    "url": "https://github.com/Avistian/r0/pull/171",
+    "integration_relation": "ancestor"
+  },
+  {
+    "baseRefName": "feat/offline-task-readiness",
+    "headRefName": "feat/finite-readiness-corpus",
+    "headRefOid": "4a83eb38c1fcd179fa988be5ec3295e4f37fb2f5",
+    "number": 172,
+    "state": "OPEN",
+    "title": "Generate and account for a varied finite readiness corpus",
+    "url": "https://github.com/Avistian/r0/pull/172",
+    "integration_relation": "ancestor"
+  },
+  {
+    "baseRefName": "main",
+    "headRefName": "evidence/activation-inventory-numerics",
+    "headRefOid": "807c96158b893df1c5d14360df8f1c5955e0ea0b",
+    "number": 173,
+    "state": "OPEN",
+    "title": "Retain scoped numerical evidence for all activation inventory entries",
+    "url": "https://github.com/Avistian/r0/pull/173",
+    "integration_relation": "ancestor"
+  },
+  {
+    "baseRefName": "feat/finite-readiness-corpus",
+    "headRefName": "docs/finite-readiness-observation",
+    "headRefOid": "9ac7acdb22d102f0fcd71b5cc4dd2a80138e2007",
+    "number": 174,
+    "state": "OPEN",
+    "title": "Retain varied 1000-task readiness distributions and denominators",
+    "url": "https://github.com/Avistian/r0/pull/174",
+    "integration_relation": "ancestor"
+  },
+  {
+    "baseRefName": "main",
+    "headRefName": "test/issue30-gp-lifecycle-readiness",
+    "headRefOid": "4bef0cfeed54d427ab468ced7b9dac6c92abde90",
+    "number": 175,
+    "state": "OPEN",
+    "title": "test(priors): verify GP lifecycle numerics and saved-online delivery",
+    "url": "https://github.com/Avistian/r0/pull/175",
+    "integration_relation": "ancestor"
+  },
+  {
+    "baseRefName": "feat/context-learning-curves",
+    "headRefName": "evidence/corpus-learning-curves",
+    "headRefOid": "0dcf3f8a700f11ece284336d90b72ee11f766187",
+    "number": 176,
+    "state": "OPEN",
+    "title": "Retain paired context learning curves on 100 corpus problems",
+    "url": "https://github.com/Avistian/r0/pull/176",
+    "integration_relation": "ancestor"
+  },
+  {
+    "baseRefName": "docs/issue30-inventory-reconciliation",
+    "headRefName": "docs/issue30-scoped-evidence",
+    "headRefOid": "ce67a1b2b9a4d0cb882aa6cec0bc22571a4056cf",
+    "number": 177,
+    "state": "OPEN",
+    "title": "docs: retain 32 scoped numerical claims in generator inventory",
+    "url": "https://github.com/Avistian/r0/pull/177",
+    "integration_relation": "ancestor"
+  },
+  {
+    "baseRefName": "main",
+    "headRefName": "evidence/native-category-numerics",
+    "headRefOid": "0600d2a665994a0cee7344af79c6674534e266fd",
+    "number": 178,
+    "state": "OPEN",
+    "title": "Retain native category and converter numerical evidence",
+    "url": "https://github.com/Avistian/r0/pull/178",
+    "integration_relation": "ancestor"
+  },
+  {
+    "baseRefName": "main",
+    "headRefName": "test/issue30-population-lifecycle-readiness",
+    "headRefOid": "c9425670ea9a3708ee00dd12c521e037f675cca3",
+    "number": 179,
+    "state": "OPEN",
+    "title": "test: verify row-owned population lifecycle arithmetic and delivery",
+    "url": "https://github.com/Avistian/r0/pull/179",
+    "integration_relation": "ancestor"
+  },
+  {
+    "baseRefName": "main",
+    "headRefName": "docs/issue30-recipe-proof-map",
+    "headRefOid": "bc8414f1a7c8697fa42eed6cf0382f3adaef7c03",
+    "number": 180,
+    "state": "OPEN",
+    "title": "docs: reconcile public recipe proof dimensions and existing witnesses",
+    "url": "https://github.com/Avistian/r0/pull/180",
+    "integration_relation": "ancestor"
+  },
+  {
+    "baseRefName": "feat/offline-task-readiness",
+    "headRefName": "feat/gp-lengthscale-readiness",
+    "headRefOid": "40f8f57df756e4ae1fb8dd4abfcf22745d554dac",
+    "number": 181,
+    "state": "OPEN",
+    "title": "Explain GP readiness with matched length-scale evidence",
+    "url": "https://github.com/Avistian/r0/pull/181",
+    "integration_relation": "ancestor"
+  },
+  {
+    "baseRefName": "docs/issue29-delivery-dispositions",
+    "headRefName": "docs/issue29-scoped-closure",
+    "headRefOid": "e9603a7b867b6033c64c3116226c39141aac3e28",
+    "number": 182,
+    "state": "OPEN",
+    "title": "Reconcile scoped tree verification and concrete closure actions",
+    "url": "https://github.com/Avistian/r0/pull/182",
+    "integration_relation": "ancestor"
+  },
+  {
+    "baseRefName": "main",
+    "headRefName": "feat/tree-diversity-evidence",
+    "headRefOid": "d87d977a0370ffeec727ad698c67a59890a9659a",
+    "number": 183,
+    "state": "OPEN",
+    "title": "Report finite tree topology, occupancy and boundary diversity",
+    "url": "https://github.com/Avistian/r0/pull/183",
+    "integration_relation": "ancestor"
+  },
+  {
+    "baseRefName": "main",
+    "headRefName": "feat/issue30-entropy-selection",
+    "headRefOid": "becf379d12073417050d9091e0b0d503e9048aa5",
+    "number": 184,
+    "state": "OPEN",
+    "title": "feat: add explicit entropy-ranked observation selection",
+    "url": "https://github.com/Avistian/r0/pull/184",
+    "integration_relation": "ancestor"
+  },
+  {
+    "baseRefName": "feat/tree-diversity-evidence",
+    "headRefName": "feat/fitted-tree-structural-report",
+    "headRefOid": "d3968e28768f65926b3f2ec47688a8049203d21c",
+    "number": 185,
+    "state": "OPEN",
+    "title": "Measure retained backend tree structure without refitting",
+    "url": "https://github.com/Avistian/r0/pull/185",
+    "integration_relation": "ancestor"
+  },
+  {
+    "baseRefName": "main",
+    "headRefName": "docs/generator-usefulness-gate",
+    "headRefOid": "c3d764aa814a1625f2b6652c9b3b52057ed00470",
+    "number": 186,
+    "state": "OPEN",
+    "title": "Define final generator readiness and usefulness checks",
+    "url": "https://github.com/Avistian/r0/pull/186",
+    "integration_relation": "ancestor"
+  }
+]

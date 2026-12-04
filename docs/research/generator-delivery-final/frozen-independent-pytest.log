@@ -1,0 +1,13 @@
+...........................................................              [100%]
+============================= slowest 10 durations =============================
+15.71s call     tests/generation/test_quality_dynamic_sources.py::test_projection_abort_keeps_rejected_prefix
+2.94s call     tests/generation/test_quality_projection.py::test_projected_dynamic_saved_online_and_frozen_match
+2.50s call     tests/generation/test_quality_dynamic_sources.py::test_observed_pruning_refuses_with_current_candidate_custody
+2.31s call     tests/generation/test_quality_dynamic_sources.py::test_ordered_observation_before_quality_retains_truth_and_replay
+2.00s call     tests/generation/test_quality_projection.py::test_terminal_stage_limit_preserves_current_refused_candidate
+1.22s call     tests/generation/test_quality_dynamic_sources.py::test_converted_fresh_mechanisms_and_frozen_archive_matching
+1.17s call     tests/generation/test_quality_dynamic_sources.py::test_native_nonfitted_subset_and_saved_online
+1.01s call     tests/generation/test_quality_dynamic_sources.py::test_two_rejected_converted_attempts_have_distinct_constructions
+0.88s call     tests/generation/test_quality_native_frozen.py::test_learned_native_quality_saved_online_and_frozen_match
+0.76s call     tests/priors/test_full_hyperprior_intervention.py::test_soft_redraw_can_change_architecture_and_activation_not_only_weights
+59 passed in 38.59s
