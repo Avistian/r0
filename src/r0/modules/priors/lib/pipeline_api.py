@@ -90,6 +90,12 @@ from r0.modules.priors.lib.converted_causal_records import (
 from r0.modules.priors.lib.converted_causal_records import (
     ConvertedReadout as ConvertedReadout,
 )
+from r0.modules.priors.lib.converted_frozen_custody import (
+    converted_graph_from_dict_frozen as converted_graph_from_dict_frozen,
+)
+from r0.modules.priors.lib.converted_frozen_custody import (
+    generate_frozen_converted as generate_frozen_converted,
+)
 from r0.modules.priors.lib.converted_graph_decoding import (
     converted_request_from_dict as converted_request_from_dict,
 )
@@ -237,5 +243,7 @@ __all__ = [
     "CategoricalConverterPrior",
     "ConvertedGraphRequest",
     "sample_converted_graph",
+    "converted_graph_from_dict_frozen",
+    "generate_frozen_converted",
     "SampledConvertedGraph",
 ]
