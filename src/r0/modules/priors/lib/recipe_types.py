@@ -45,6 +45,7 @@ from r0.modules.priors.lib.prototype_batch_network import (
 from r0.modules.priors.lib.recursive_population_dispatch import (
     PopulationRecipe,
 )
+from r0.modules.priors.lib.reweighted_environment import ReweightedEnvironmentRecipe
 from r0.modules.priors.lib.sampled_converted_graph import SampledConvertedGraph
 from r0.modules.priors.lib.sampled_functional_graph import SampledFunctionalGraph
 from r0.modules.priors.lib.sampled_geometry_graph import SampledGeometryGraph
@@ -60,7 +61,8 @@ from r0.modules.priors.lib.typed_policy_records import SampledTypedInterventionP
 from r0.modules.priors.lib.typed_topology_graph import TypedTopologyGraph
 
 type Recipe = (
-    DiverseObservationRecipe
+    ReweightedEnvironmentRecipe
+    | DiverseObservationRecipe
     | SharedPopulationGraph
     | ProbabilityForestRecipe
     | SampledEdgeInnovations
