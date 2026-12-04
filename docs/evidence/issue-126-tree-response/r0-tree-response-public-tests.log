@@ -1,0 +1,11 @@
+.......                                                                  [100%]
+============================= slowest 10 durations =============================
+2.96s call     tests/explorer/test_tree_response_view.py::test_probability_forest_retained_probabilities_no_emission_resampling
+2.64s call     tests/explorer/test_tree_response_view.py::test_public_session_response_read_only_and_stale_guard
+0.18s call     tests/explorer/test_tree_response_view.py::test_row_owned_direct_uses_original_forest
+0.06s call     tests/explorer/test_tree_response_view.py::test_soft_receipt_two_axes_matches_original_component_and_bounds
+0.03s call     tests/explorer/test_tree_response_view.py::test_two_axis_grid_rejects_boundary_overflow_instead_of_dropping_probes
+0.03s call     tests/explorer/test_tree_response_view.py::test_oblivious_exact_boundary_and_saved_replay
+0.01s call     tests/explorer/test_tree_response_view.py::test_fitted_float32_routing_and_probabilities
+
+(3 durations < 0.005s hidden.  Use -vv to show these durations.)

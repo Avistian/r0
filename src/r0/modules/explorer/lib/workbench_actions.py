@@ -13,6 +13,7 @@ def workbench_action(
 ) -> dict[str, Any] | None:
     if action not in (
         "observation_compare",
+        "tree_response",
         "tree_workbench",
         "observation_view",
         "difficulty_view",
@@ -51,6 +52,19 @@ def workbench_action(
                 data.get("indices", [0]),
                 seed=seed,
                 column_start=data.get("column_start", 0),
+                limits=caller_limits(data),
+            )
+        }
+    if action == "tree_response":
+        from r0.modules.explorer.lib.tree_response_view import inspect_tree_response
+
+        return {
+            action: inspect_tree_response(
+                session.task,
+                row=data.get("row", 0),
+                component=data.get("component"),
+                axes=data.get("axes"),
+                points=data.get("points", 9),
                 limits=caller_limits(data),
             )
         }
