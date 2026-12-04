@@ -24,7 +24,7 @@ def preflight_population_parameters(
     plans: tuple[tuple[int, PopulationXGBoostPlan], ...],
     limits: CausalLimits,
     budget: RawDrawLimits,
-) -> None:
+) -> tuple[int, int]:
     pairs = raw["parameter_samples"]
     if type(pairs) not in (list, tuple) or len(pairs) != len(plans):
         raise ValueError("sampled population XGBoost parameter/fit binding count differs")
@@ -72,3 +72,5 @@ def preflight_population_parameters(
     numbers, storage = observation_metadata_cost(pairs, limits)
     if numbers > reserve_numbers or 4 * storage > reserve_bytes:
         raise ValueError("sampled population XGBoost parameter metadata exceeds reservation")
+
+    return reserve_numbers, reserve_bytes

@@ -4,6 +4,7 @@ from dataclasses import asdict
 
 import numpy as np
 
+from r0.modules.priors.lib.causal_intervention_execution import InterventionExecution
 from r0.modules.priors.lib.causal_intervention_records import (
     CausalInterventionRecipe,
     SoftIntervention,
@@ -22,12 +23,13 @@ from r0.modules.priors.lib.typed_policy_reference import typed_reference
 from r0.modules.priors.lib.typed_policy_request import TypedInterventionPolicyRequest
 
 
-def sample_typed_intervention_policy(
+def sample_typed_policy_with_execution(
     request: TypedInterventionPolicyRequest,
     *,
     selection_rng: np.random.Generator,
     value_rng: np.random.Generator,
     calibration_rng: np.random.Generator,
+    reference_execution: InterventionExecution | None = None,
 ) -> SampledTypedInterventionPolicy:
     from r0.modules.priors.lib.generate import recipe_from_dict
     from r0.modules.priors.lib.typed_policy_decoding import restore_typed_base
@@ -78,7 +80,9 @@ def sample_typed_intervention_policy(
                             parameters=(("high", 2**63 - 1),),
                         )[0]
                     )
-                arrays, reference_raw = typed_reference(request, seed)
+                arrays, reference_raw = typed_reference(
+                    request, seed, execution=reference_execution
+                )
             for i, address in enumerate(request.locations):
                 if address.node not in selected:
                     continue
@@ -149,3 +153,18 @@ def sample_typed_intervention_policy(
             reference_raw,
         )
     return result
+
+
+def sample_typed_intervention_policy(
+    request: TypedInterventionPolicyRequest,
+    *,
+    selection_rng: np.random.Generator,
+    value_rng: np.random.Generator,
+    calibration_rng: np.random.Generator,
+) -> SampledTypedInterventionPolicy:
+    return sample_typed_policy_with_execution(
+        request,
+        selection_rng=selection_rng,
+        value_rng=value_rng,
+        calibration_rng=calibration_rng,
+    )

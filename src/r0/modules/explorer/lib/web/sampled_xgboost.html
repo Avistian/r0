@@ -1,0 +1,10 @@
+<details id="sampled-xgb-controls">
+<summary>Optional XGBoost depth/count prior</summary>
+<p class="muted">For independent shared-vector XGBoost fits only. These controls edit the next construction draft, not the active dataset. All selected fit nodes receive the chosen law; edit JSON for per-node priors. Population, support and batch lifecycles are separate.</p>
+<button id="sampled-xgb-load" type="button">Load XGBoost draft controls</button>
+<label>Depth/count sampling<select id="sampled-xgb-profile"><option value="fixed">Off — fixed fit plan</option><option value="tabicl-pinned-depth-count-v1">Pinned depth/count law (regression only)</option><option value="r0-capped-exponential-xgboost-v1">r0 capped exponential law</option></select></label>
+<div class="fields"><label>Depth rate<input id="sampled-xgb-depth-rate" type="number" value="0.5" step="0.1" min="0.01"></label><label>Estimator-count rate<input id="sampled-xgb-count-rate" type="number" value="0.5" step="0.1" min="0.01"></label></div>
+<div class="fields"><label>Depth cap<input id="sampled-xgb-depth-cap" type="number" value="4" min="2" max="8"></label><label>Estimator-count cap<input id="sampled-xgb-count-cap" type="number" value="4" min="1" max="32"></label></div>
+<button id="sampled-xgb-apply" type="button">Apply to construction draft</button>
+<p id="sampled-xgb-notice" class="muted">Depth = min(cap, 2 + floor(Exponential(rate))); count = min(cap, 1 + floor(Exponential(rate))). Construct draws parameters and fits actual CPU histogram models once. Next/replay preserve them; reconstruct explicitly to refit.</p>
+</details>
