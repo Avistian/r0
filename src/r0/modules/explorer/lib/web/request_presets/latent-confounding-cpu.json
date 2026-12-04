@@ -1,0 +1,229 @@
+{
+  "recipe": {
+    "rows": 32,
+    "features": 5,
+    "signal_features": 5,
+    "active_features": 2,
+    "context_rows": 16,
+    "split": 0,
+    "noise_ratio": 0.5,
+    "task_type": "regression",
+    "classes": 0,
+    "separation": 1.0,
+    "class_offsets": [],
+    "version": "linear-v1"
+  },
+  "seed": 27,
+  "count": 2,
+  "max_seconds": 60,
+  "max_bytes": 10485760,
+  "start": 0,
+  "group_size": 1,
+  "device": "cpu",
+  "sampling": null,
+  "causal_limits": null,
+  "construction": null,
+  "observation": {
+    "plan": {
+      "mode": "mcar",
+      "columns": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "probability": 0.25,
+      "drivers": [],
+      "coefficients": [],
+      "intercept": 0.0,
+      "slope": 1.0,
+      "block_rows": 1,
+      "version": "r0-missingness-plan-v1"
+    },
+    "seed": 30,
+    "latent": [],
+    "latent_provenance": null,
+    "measurements": [
+      {
+        "kind": "exponential-heteroscedastic-noise",
+        "columns": [
+          0,
+          1
+        ],
+        "parameters": [
+          [
+            "scale",
+            0.1
+          ],
+          [
+            "slope",
+            0.5
+          ]
+        ]
+      }
+    ],
+    "encodings": [],
+    "quantiles": [],
+    "moments": [
+      {
+        "column": 0,
+        "standardize": true,
+        "clip_sigma": 3.0,
+        "scale_floor": 1e-08,
+        "version": "support-moment-spec-v1"
+      },
+      {
+        "column": 1,
+        "standardize": true,
+        "clip_sigma": 3.0,
+        "scale_floor": 1e-08,
+        "version": "support-moment-spec-v1"
+      }
+    ],
+    "imputations": [
+      {
+        "column": 0,
+        "strategy": "mean",
+        "value": 0.0,
+        "gaussian_scale": 1.0,
+        "version": "support-imputation-spec-v1"
+      },
+      {
+        "column": 1,
+        "strategy": "median",
+        "value": 0.0,
+        "gaussian_scale": 1.0,
+        "version": "support-imputation-spec-v1"
+      },
+      {
+        "column": 2,
+        "strategy": "constant",
+        "value": 7.0,
+        "gaussian_scale": 1.0,
+        "version": "support-imputation-spec-v1"
+      },
+      {
+        "column": 3,
+        "strategy": "sampled-support",
+        "value": 0.0,
+        "gaussian_scale": 1.0,
+        "version": "support-imputation-spec-v1"
+      },
+      {
+        "column": 4,
+        "strategy": "gaussian",
+        "value": 0.0,
+        "gaussian_scale": 1.0,
+        "version": "support-imputation-spec-v1"
+      }
+    ],
+    "target_transform": {
+      "scale_floor": 1e-08,
+      "clip_sigma": null,
+      "post": {
+        "stages": [
+          {
+            "kind": "tanh",
+            "columns": [
+              0
+            ],
+            "parameters": []
+          }
+        ],
+        "source_units": "support-standardized score",
+        "observed_units": "bounded normalized score",
+        "version": "r0-regression-target-transform-v1"
+      },
+      "source_units": "source score",
+      "version": "support-regression-target-transform-v1"
+    },
+    "target_noise": {
+      "version": "r0-target-mixture-noise-v1",
+      "components": [
+        {
+          "weight": 0.65,
+          "family": "gaussian",
+          "location": 0.0,
+          "scale": 0.1,
+          "df": 3.0
+        },
+        {
+          "weight": 0.2,
+          "family": "student-t",
+          "location": 1.0,
+          "scale": 0.5,
+          "df": 2.0
+        },
+        {
+          "weight": 0.1,
+          "family": "laplace",
+          "location": -1.0,
+          "scale": 0.3,
+          "df": 3.0
+        },
+        {
+          "weight": 0.05,
+          "family": "point",
+          "location": 0.0,
+          "scale": 0.0,
+          "df": 3.0
+        }
+      ]
+    },
+    "query_shifts": [
+      {
+        "column": 0,
+        "multiplier": 1.5,
+        "offset": 0.5,
+        "coordinates": "support-scaled-offset",
+        "scale_floor": 1e-08,
+        "version": "query-affine-shift-spec-v1"
+      },
+      {
+        "column": 1,
+        "multiplier": -1.0,
+        "offset": 0.0,
+        "coordinates": "support-centered",
+        "scale_floor": 1e-08,
+        "version": "query-affine-shift-spec-v1"
+      },
+      {
+        "column": 2,
+        "multiplier": 0.5,
+        "offset": 1.0,
+        "coordinates": "raw",
+        "scale_floor": 1e-08,
+        "version": "query-affine-shift-spec-v1"
+      }
+    ],
+    "confounding": {
+      "version": "latent-confounding-plan-v1",
+      "columns": [
+        0,
+        1,
+        2
+      ],
+      "feature_loadings": [
+        [
+          0.3,
+          -0.2,
+          0.1
+        ],
+        [
+          0.1,
+          0.4,
+          -0.3
+        ]
+      ],
+      "target_loadings": [
+        0.5,
+        -0.2
+      ],
+      "latent_family": "gaussian",
+      "df": 3.0,
+      "relative_to_support": true,
+      "scale_floor": 1e-08
+    }
+  }
+}

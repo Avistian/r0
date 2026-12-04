@@ -1,0 +1,50 @@
+{
+  "name": "typed-tree-ensemble-cpu",
+  "seed": 0,
+  "task_id": 0,
+  "status": "PASS",
+  "episode_id": "observed-4e55f62af074a4027af9022cc26b99d76634da514c8b3b1829be9ec374a98aa1",
+  "archive": "a6aa9ec636b91c46698fbde91e11957b160b693812fc02791b7b17b4e0edf178/groups/0/0/data-0.zip",
+  "rows": [
+    0,
+    25
+  ],
+  "schema": [
+    {
+      "column": 0,
+      "declared": true,
+      "kind": "ordinal",
+      "categories": [
+        "low",
+        "middle",
+        "high"
+      ],
+      "category_count": 3,
+      "categories_truncated": false
+    },
+    {
+      "column": 1,
+      "declared": true,
+      "kind": "continuous",
+      "categories": [],
+      "category_count": 0,
+      "categories_truncated": false
+    }
+  ],
+  "mask": {
+    "final_missing_cells": 26,
+    "total_cells": 64
+  },
+  "observation_version": "r0-missing-observation-v3",
+  "stages": [
+    "measurement",
+    "encoding",
+    "plan"
+  ],
+  "intermediate_tables": {
+    "available": false,
+    "reason": "Clean/final buffers and receipts are retained; intermediate tables are not.",
+    "count": 0
+  },
+  "seconds": 2.714
+}

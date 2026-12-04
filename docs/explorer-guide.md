@@ -40,6 +40,31 @@ device and resource bounds. Training presets disable unrelated manual shape
 controls; edit their request JSON instead. **Advanced mechanism settings** is for
 explicit mechanism construction, separate from previewing a training request.
 
+## Generate observations and missing values
+
+The **Observations and missingness** generator group exposes the repository's
+saved observation requests directly. Choose **count observations** for count
+features, **simulator mnar** for source-bound missingness, **sampled observations**
+for per-task masking/severity draws, or **ordered observation** for an explicit
+transformation sequence. Other choices cover imputation, confounding, query
+shifts, support-fitted moments/targets, category censoring, target noise and
+transforms, and the low/mild/hard realism examples. Their original requests are
+preserved; edit them only through optional **Preset generation settings**.
+Tree/forest observation presets remain in **Trees and forests**.
+
+Generate, open **How it works**, then **Inspect observations**. The first table
+shows final inputs and context labels. Expand **Diagnostic truth and pipeline
+stages** to compare clean values, masks, category mappings and retained stages.
+Ordered pipelines expose intermediate tables; older observation records retain
+clean/final values and receipts, and explicitly report intermediate tables
+unavailable. The missing-cell count describes the final table after imputation,
+not the number of originally drawn masks.
+
+Use **Replay or open saved data → Open saved dataset** to reopen the generated
+archive. Reinspection preserves source identity, original rows and masks. These
+small examples exercise generation and observation fidelity; their presence in
+the picker does not establish a useful training mixture or downstream benefit.
+
 ## Choose a source tree or a compiled snapshot
 
 The historical **soft oblique tree — compiled network snapshot** and **sampled

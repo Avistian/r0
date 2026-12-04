@@ -1,0 +1,56 @@
+{
+  "name": "realism-mild-cpu",
+  "seed": 0,
+  "task_id": 0,
+  "status": "PASS",
+  "episode_id": "observed-sequence-7cb3e8f0b39bbd72184ff02abf1cf4451d1c0c0ff9e95c235f73ba493b127895",
+  "archive": "68b516b6b8f9f6064acc29c825baf0a8e22cd2c3364529f1bc980b7070549ea8/groups/0/0/data-0.zip",
+  "rows": [
+    7,
+    10
+  ],
+  "schema": [
+    {
+      "column": 0,
+      "declared": false,
+      "kind": "continuous",
+      "categories": [],
+      "category_count": 0,
+      "categories_truncated": false
+    },
+    {
+      "column": 1,
+      "declared": false,
+      "kind": "continuous",
+      "categories": [],
+      "category_count": 0,
+      "categories_truncated": false
+    },
+    {
+      "column": 2,
+      "declared": false,
+      "kind": "continuous",
+      "categories": [],
+      "category_count": 0,
+      "categories_truncated": false
+    }
+  ],
+  "mask": {
+    "final_missing_cells": 1,
+    "total_cells": 48
+  },
+  "observation_version": "r0-observation-sequence-v1",
+  "stages": [
+    "moments",
+    "measurements",
+    "confounding",
+    "query-shifts",
+    "mask"
+  ],
+  "intermediate_tables": {
+    "available": true,
+    "reason": null,
+    "count": 5
+  },
+  "seconds": 2.491
+}
