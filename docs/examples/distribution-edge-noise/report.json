@@ -1,0 +1,56 @@
+{
+  "inventory_ids": [
+    "L1.graph.13"
+  ],
+  "tasks": [
+    {
+      "task_type": "regression",
+      "task_id": 0,
+      "max_scalar_std_error": 2.220446049250313e-16,
+      "saved_online": "PASS",
+      "inspection": "PASS"
+    },
+    {
+      "task_type": "regression",
+      "task_id": 1,
+      "max_scalar_std_error": 2.220446049250313e-16,
+      "saved_online": "PASS",
+      "inspection": "PASS"
+    },
+    {
+      "task_type": "binary",
+      "task_id": 0,
+      "max_scalar_std_error": 2.220446049250313e-16,
+      "saved_online": "PASS",
+      "inspection": "PASS"
+    },
+    {
+      "task_type": "binary",
+      "task_id": 1,
+      "max_scalar_std_error": 2.220446049250313e-16,
+      "saved_online": "PASS",
+      "inspection": "PASS"
+    },
+    {
+      "task_type": "multiclass",
+      "task_id": 0,
+      "max_scalar_std_error": 1.7763568394002505e-15,
+      "saved_online": "PASS",
+      "inspection": "PASS"
+    },
+    {
+      "task_type": "multiclass",
+      "task_id": 1,
+      "max_scalar_std_error": 1.7763568394002505e-15,
+      "saved_online": "PASS",
+      "inspection": "PASS"
+    }
+  ],
+  "trained_tasks": 0,
+  "resume_new_tasks": 0,
+  "files": {
+    "scripts/distribution_edge_walkthrough.py": "f38e36f71812e23ef76a6af860d816f71b961adea5879f787d0ef0114d551c15",
+    "src/r0/modules/priors/lib/distribution_edge_noise.py": "bc9d766bba66ccc8fe61016dcbb13aeafc0996ccf12ac65d873ee765ef8a205d",
+    "src/r0/modules/priors/lib/distribution_edge_inspection.py": "8aa83a9c2d0a3df8dc9911691b5a1626c49aeb684fc99054eeac76a8e49902ec"
+  }
+}
