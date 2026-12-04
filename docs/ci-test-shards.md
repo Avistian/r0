@@ -46,7 +46,12 @@ python3 scripts/run_check.py python scripts/test_shards.py \
 
 ## Local runs
 
-`make test` (and so `make check`) runs the same balanced shards as parallel
+`make test` and `make check` use the fast regression selection in
+`tests/fast-suite.txt`. The full suite remains a separate explicit command and is
+still required by CI. A fast-suite pass is not an exhaustive acceptance result.
+
+
+`make test-all` (and so `make check-all`) runs the same balanced shards as parallel
 local processes with one BLAS/OpenMP thread each, then verifies the receipts.
 It uses up to eight processes; set `TEST_JOBS=N` to change this. Each process
 has its own pytest temporary directory and no pytest cache. A failing shard

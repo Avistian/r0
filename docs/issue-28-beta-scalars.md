@@ -36,6 +36,8 @@ width/depth alternatives and unscaled Beta dropout alternatives in a searched
 hyperparameter grid. This supplies authored scalar capabilities relevant to
 `PFN.function.05–06`; it does not identify the selected paper configuration or
 reproduce a full paper prior. The increasing-endpoint affine convention and
-ties-to-even rounding above are explicit r0 semantics, pending reconciliation
-with pinned source helper code. Configurable Beta dropout (`PFN.function.07`)
-is separate remaining work. No mixture over grid entries is inferred.
+ties-to-even rounding above remain explicit r0 semantics. The separate
+[source integer-bin law](issue-28-pfn-beta-integer.md) implements the pinned
+helper without changing these records. Configurable authored Beta dropout is
+covered by [its own profile](issue-28-authored-beta-dropout.md); original PFN parameter
+initialization remains separate. No mixture over grid entries is inferred.

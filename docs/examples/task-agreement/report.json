@@ -1,0 +1,158 @@
+{
+  "fixture": "authored four-row labels; no generator or source equivalence",
+  "regression_targets": [
+    [
+      -3.0,
+      -1.0,
+      1.0,
+      3.0
+    ],
+    [
+      3.0,
+      1.0,
+      -1.0,
+      -3.0
+    ],
+    [
+      2.0,
+      2.0,
+      2.0,
+      2.0
+    ]
+  ],
+  "regression": {
+    "version": "observed-task-agreement-v1",
+    "scope": "supplied tasks only; offline query-label audit, not a population estimate",
+    "tasks": 3,
+    "candidate_pairs": 3,
+    "eligible_pairs": 3,
+    "ineligible_pairs": 0,
+    "ineligible_reasons": {},
+    "measured_pairs": 1,
+    "regression_measured_pairs": 1,
+    "classification_measured_pairs": 0,
+    "undefined_reasons": {
+      "constant-target": 2
+    },
+    "pairs": [
+      {
+        "left": 0,
+        "right": 1,
+        "query_rows": 4,
+        "correlation": -1.0,
+        "disagreement_count": null,
+        "disagreement_fraction": null,
+        "status": "MEASURED",
+        "reason": null
+      },
+      {
+        "left": 0,
+        "right": 2,
+        "query_rows": 4,
+        "correlation": null,
+        "disagreement_count": null,
+        "disagreement_fraction": null,
+        "status": "UNDEFINED",
+        "reason": "constant-target"
+      },
+      {
+        "left": 1,
+        "right": 2,
+        "query_rows": 4,
+        "correlation": null,
+        "disagreement_count": null,
+        "disagreement_fraction": null,
+        "status": "UNDEFINED",
+        "reason": "constant-target"
+      }
+    ],
+    "signatures": [
+      "0dbe3a9ff7597ca9f0511cf9ce3611d0c6e7291b82ef6a8349d22c401e58aaf2",
+      "7b44fa8d6180e9542b14cee82840e899bb50b7519967790b96025f4a277d3073",
+      "cae96c757b7303f93b21d2bc97ff6b7e71899710a3b123edd2ea55a7e3bcc523"
+    ],
+    "estimated_numeric_working_bytes": 1056,
+    "mechanism_equivalence": "NOT_MEASURED",
+    "downstream_benefit": "NOT_MEASURED"
+  },
+  "classification_targets": [
+    [
+      0.0,
+      0.0,
+      1.0,
+      1.0
+    ],
+    [
+      0.0,
+      1.0,
+      1.0,
+      1.0
+    ]
+  ],
+  "classification": {
+    "version": "observed-task-agreement-v1",
+    "scope": "supplied tasks only; offline query-label audit, not a population estimate",
+    "tasks": 2,
+    "candidate_pairs": 1,
+    "eligible_pairs": 1,
+    "ineligible_pairs": 0,
+    "ineligible_reasons": {},
+    "measured_pairs": 1,
+    "regression_measured_pairs": 0,
+    "classification_measured_pairs": 1,
+    "undefined_reasons": {},
+    "pairs": [
+      {
+        "left": 0,
+        "right": 1,
+        "query_rows": 4,
+        "correlation": null,
+        "disagreement_count": 1,
+        "disagreement_fraction": 0.25,
+        "status": "MEASURED",
+        "reason": null
+      }
+    ],
+    "signatures": [
+      "e93871b1d0ef671dac248e34955a0e777245b61d673d27c28313ec30bba423b2",
+      "e956f90659bbda0b62f872f8fad0303e1227578bcad78b0801ba68be419ab417"
+    ],
+    "estimated_numeric_working_bytes": 960,
+    "mechanism_equivalence": "NOT_MEASURED",
+    "downstream_benefit": "NOT_MEASURED"
+  },
+  "unaligned": {
+    "version": "observed-task-agreement-v1",
+    "scope": "supplied tasks only; offline query-label audit, not a population estimate",
+    "tasks": 2,
+    "candidate_pairs": 1,
+    "eligible_pairs": 0,
+    "ineligible_pairs": 1,
+    "ineligible_reasons": {
+      "observed-inputs": 1
+    },
+    "measured_pairs": 0,
+    "regression_measured_pairs": 0,
+    "classification_measured_pairs": 0,
+    "undefined_reasons": {},
+    "pairs": [
+      {
+        "left": 0,
+        "right": 1,
+        "status": "INELIGIBLE",
+        "reasons": [
+          "observed-inputs"
+        ],
+        "correlation": null,
+        "query_rows": null
+      }
+    ],
+    "signatures": [
+      "0dbe3a9ff7597ca9f0511cf9ce3611d0c6e7291b82ef6a8349d22c401e58aaf2",
+      "f481f400d442d2ca354b5da94b372568ebe378102087287462b9fba01d56ac97"
+    ],
+    "estimated_numeric_working_bytes": 960,
+    "mechanism_equivalence": "NOT_MEASURED",
+    "downstream_benefit": "NOT_MEASURED"
+  }
+}

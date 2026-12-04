@@ -1,0 +1,532 @@
+[
+  {
+    "id": "M1.tree.09",
+    "requirement": "Direct recursive split intervals",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [
+      "docs/issue-28-mitra-option-audit.md:54",
+      "docs/issue-28-mitra-recursive-forests.md:3",
+      "docs/issue-28-option-progress.md:113"
+    ],
+    "main_documented_component": {
+      "id": "M1.tree.09",
+      "component_state": "IMPLEMENTED",
+      "bundle": "recursive",
+      "qualification": "Both prose and pseudocode variants exist; interval ownership, zero-based depth, tie choices and unspecified hyperpriors remain named reconstructions.",
+      "final_acceptance": "PENDING"
+    },
+    "proposed_tree_component": {
+      "pr": 159,
+      "commit": "eec730868ca092cf4f7152fd5a88a89f157e063a",
+      "disposition": {
+        "id": "M1.tree.09",
+        "component_state": "IMPLEMENTED",
+        "bundle": "recursive",
+        "qualification": "Both prose and pseudocode variants exist; interval ownership, zero-based depth, tie choices and unspecified hyperpriors remain named reconstructions.",
+        "final_acceptance": "PENDING"
+      }
+    }
+  },
+  {
+    "id": "M1.tree.10",
+    "requirement": "Minimum tree depth",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [
+      "docs/issue-28-mitra-option-audit.md:55",
+      "docs/issue-28-option-progress.md:114"
+    ],
+    "main_documented_component": {
+      "id": "M1.tree.10",
+      "component_state": "IMPLEMENTED",
+      "bundle": "recursive",
+      "qualification": "Both prose and pseudocode variants exist; interval ownership, zero-based depth, tie choices and unspecified hyperpriors remain named reconstructions.",
+      "final_acceptance": "PENDING"
+    },
+    "proposed_tree_component": {
+      "pr": 159,
+      "commit": "eec730868ca092cf4f7152fd5a88a89f157e063a",
+      "disposition": {
+        "id": "M1.tree.10",
+        "component_state": "IMPLEMENTED",
+        "bundle": "recursive",
+        "qualification": "Both prose and pseudocode variants exist; interval ownership, zero-based depth, tie choices and unspecified hyperpriors remain named reconstructions.",
+        "final_acceptance": "PENDING"
+      }
+    }
+  },
+  {
+    "id": "M1.tree.11",
+    "requirement": "Maximum tree depth",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [
+      "docs/issue-28-mitra-option-audit.md:56",
+      "docs/issue-28-option-progress.md:115"
+    ],
+    "main_documented_component": {
+      "id": "M1.tree.11",
+      "component_state": "IMPLEMENTED",
+      "bundle": "recursive",
+      "qualification": "Both prose and pseudocode variants exist; interval ownership, zero-based depth, tie choices and unspecified hyperpriors remain named reconstructions.",
+      "final_acceptance": "PENDING"
+    },
+    "proposed_tree_component": {
+      "pr": 159,
+      "commit": "eec730868ca092cf4f7152fd5a88a89f157e063a",
+      "disposition": {
+        "id": "M1.tree.11",
+        "component_state": "IMPLEMENTED",
+        "bundle": "recursive",
+        "qualification": "Both prose and pseudocode variants exist; interval ownership, zero-based depth, tie choices and unspecified hyperpriors remain named reconstructions.",
+        "final_acceptance": "PENDING"
+      }
+    }
+  },
+  {
+    "id": "M1.tree.12",
+    "requirement": "Random early-terminal probability",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [
+      "docs/issue-28-mitra-option-audit.md:57",
+      "docs/issue-28-option-progress.md:116"
+    ],
+    "main_documented_component": {
+      "id": "M1.tree.12",
+      "component_state": "IMPLEMENTED",
+      "bundle": "recursive",
+      "qualification": "Both prose and pseudocode variants exist; interval ownership, zero-based depth, tie choices and unspecified hyperpriors remain named reconstructions.",
+      "final_acceptance": "PENDING"
+    },
+    "proposed_tree_component": {
+      "pr": 159,
+      "commit": "eec730868ca092cf4f7152fd5a88a89f157e063a",
+      "disposition": {
+        "id": "M1.tree.12",
+        "component_state": "IMPLEMENTED",
+        "bundle": "recursive",
+        "qualification": "Both prose and pseudocode variants exist; interval ownership, zero-based depth, tie choices and unspecified hyperpriors remain named reconstructions.",
+        "final_acceptance": "PENDING"
+      }
+    }
+  },
+  {
+    "id": "M1.tree.13",
+    "requirement": "Cyclic class leaves with random start",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [
+      "docs/issue-28-mitra-option-audit.md:58",
+      "docs/issue-28-option-progress.md:117"
+    ],
+    "main_documented_component": {
+      "id": "M1.tree.13",
+      "component_state": "IMPLEMENTED",
+      "bundle": "recursive",
+      "qualification": "Both prose and pseudocode variants exist; interval ownership, zero-based depth, tie choices and unspecified hyperpriors remain named reconstructions.",
+      "final_acceptance": "PENDING"
+    },
+    "proposed_tree_component": {
+      "pr": 159,
+      "commit": "eec730868ca092cf4f7152fd5a88a89f157e063a",
+      "disposition": {
+        "id": "M1.tree.13",
+        "component_state": "IMPLEMENTED",
+        "bundle": "recursive",
+        "qualification": "Both prose and pseudocode variants exist; interval ownership, zero-based depth, tie choices and unspecified hyperpriors remain named reconstructions.",
+        "final_acceptance": "PENDING"
+      }
+    }
+  },
+  {
+    "id": "M1.tree.14",
+    "requirement": "Cyclic class leaves starting zero",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [
+      "docs/issue-28-mitra-option-audit.md:59",
+      "docs/issue-28-option-progress.md:118"
+    ],
+    "main_documented_component": {
+      "id": "M1.tree.14",
+      "component_state": "IMPLEMENTED",
+      "bundle": "recursive",
+      "qualification": "Both prose and pseudocode variants exist; interval ownership, zero-based depth, tie choices and unspecified hyperpriors remain named reconstructions.",
+      "final_acceptance": "PENDING"
+    },
+    "proposed_tree_component": {
+      "pr": 159,
+      "commit": "eec730868ca092cf4f7152fd5a88a89f157e063a",
+      "disposition": {
+        "id": "M1.tree.14",
+        "component_state": "IMPLEMENTED",
+        "bundle": "recursive",
+        "qualification": "Both prose and pseudocode variants exist; interval ownership, zero-based depth, tie choices and unspecified hyperpriors remain named reconstructions.",
+        "final_acceptance": "PENDING"
+      }
+    }
+  },
+  {
+    "id": "M1.tree.15",
+    "requirement": "Gaussian regression leaves",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [
+      "docs/issue-28-mitra-option-audit.md:60",
+      "docs/issue-28-option-progress.md:119"
+    ],
+    "main_documented_component": {
+      "id": "M1.tree.15",
+      "component_state": "IMPLEMENTED",
+      "bundle": "recursive",
+      "qualification": "Both prose and pseudocode variants exist; interval ownership, zero-based depth, tie choices and unspecified hyperpriors remain named reconstructions.",
+      "final_acceptance": "PENDING"
+    },
+    "proposed_tree_component": {
+      "pr": 159,
+      "commit": "eec730868ca092cf4f7152fd5a88a89f157e063a",
+      "disposition": {
+        "id": "M1.tree.15",
+        "component_state": "IMPLEMENTED",
+        "bundle": "recursive",
+        "qualification": "Both prose and pseudocode variants exist; interval ownership, zero-based depth, tie choices and unspecified hyperpriors remain named reconstructions.",
+        "final_acceptance": "PENDING"
+      }
+    }
+  },
+  {
+    "id": "M1.tree.16",
+    "requirement": "Forest majority vote",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [
+      "docs/issue-28-mitra-option-audit.md:61",
+      "docs/issue-28-option-progress.md:120"
+    ],
+    "main_documented_component": {
+      "id": "M1.tree.16",
+      "component_state": "IMPLEMENTED",
+      "bundle": "recursive",
+      "qualification": "Both prose and pseudocode variants exist; interval ownership, zero-based depth, tie choices and unspecified hyperpriors remain named reconstructions.",
+      "final_acceptance": "PENDING"
+    },
+    "proposed_tree_component": {
+      "pr": 159,
+      "commit": "eec730868ca092cf4f7152fd5a88a89f157e063a",
+      "disposition": {
+        "id": "M1.tree.16",
+        "component_state": "IMPLEMENTED",
+        "bundle": "recursive",
+        "qualification": "Both prose and pseudocode variants exist; interval ownership, zero-based depth, tie choices and unspecified hyperpriors remain named reconstructions.",
+        "final_acceptance": "PENDING"
+      }
+    }
+  },
+  {
+    "id": "M1.tree.17",
+    "requirement": "Forest regression mean",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [
+      "docs/issue-28-mitra-option-audit.md:62",
+      "docs/issue-28-option-progress.md:121"
+    ],
+    "main_documented_component": {
+      "id": "M1.tree.17",
+      "component_state": "IMPLEMENTED",
+      "bundle": "recursive",
+      "qualification": "Both prose and pseudocode variants exist; interval ownership, zero-based depth, tie choices and unspecified hyperpriors remain named reconstructions.",
+      "final_acceptance": "PENDING"
+    },
+    "proposed_tree_component": {
+      "pr": 159,
+      "commit": "eec730868ca092cf4f7152fd5a88a89f157e063a",
+      "disposition": {
+        "id": "M1.tree.17",
+        "component_state": "IMPLEMENTED",
+        "bundle": "recursive",
+        "qualification": "Both prose and pseudocode variants exist; interval ownership, zero-based depth, tie choices and unspecified hyperpriors remain named reconstructions.",
+        "final_acceptance": "PENDING"
+      }
+    }
+  },
+  {
+    "id": "M1.tree.18",
+    "requirement": "Frozen forest for all rows",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [
+      "docs/issue-28-mitra-option-audit.md:63",
+      "docs/issue-28-option-progress.md:122"
+    ],
+    "main_documented_component": {
+      "id": "M1.tree.18",
+      "component_state": "IMPLEMENTED",
+      "bundle": "recursive",
+      "qualification": "Both prose and pseudocode variants exist; interval ownership, zero-based depth, tie choices and unspecified hyperpriors remain named reconstructions.",
+      "final_acceptance": "PENDING"
+    },
+    "proposed_tree_component": {
+      "pr": 159,
+      "commit": "eec730868ca092cf4f7152fd5a88a89f157e063a",
+      "disposition": {
+        "id": "M1.tree.18",
+        "component_state": "IMPLEMENTED",
+        "bundle": "recursive",
+        "qualification": "Both prose and pseudocode variants exist; interval ownership, zero-based depth, tie choices and unspecified hyperpriors remain named reconstructions.",
+        "final_acceptance": "PENDING"
+      }
+    }
+  },
+  {
+    "id": "M1.tree.19",
+    "requirement": "Fresh forest per row",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [
+      "docs/issue-28-mitra-option-audit.md:64",
+      "docs/issue-28-option-progress.md:123"
+    ],
+    "main_documented_component": {
+      "id": "M1.tree.19",
+      "component_state": "IMPLEMENTED",
+      "bundle": "recursive",
+      "qualification": "Both prose and pseudocode variants exist; interval ownership, zero-based depth, tie choices and unspecified hyperpriors remain named reconstructions.",
+      "final_acceptance": "PENDING"
+    },
+    "proposed_tree_component": {
+      "pr": 159,
+      "commit": "eec730868ca092cf4f7152fd5a88a89f157e063a",
+      "disposition": {
+        "id": "M1.tree.19",
+        "component_state": "IMPLEMENTED",
+        "bundle": "recursive",
+        "qualification": "Both prose and pseudocode variants exist; interval ownership, zero-based depth, tie choices and unspecified hyperpriors remain named reconstructions.",
+        "final_acceptance": "PENDING"
+      }
+    }
+  },
+  {
+    "id": "M1.root.01",
+    "requirement": "Gaussian continuous fitting inputs",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [
+      "docs/issue-28-mitra-option-audit.md:19"
+    ]
+  },
+  {
+    "id": "M1.root.02",
+    "requirement": "Geometric-cardinality multinomial fitting inputs",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [
+      "docs/issue-28-mitra-option-audit.md:20"
+    ]
+  },
+  {
+    "id": "M1.root.03",
+    "requirement": "Multinomial fitting labels",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [
+      "docs/issue-28-mitra-option-audit.md:21"
+    ]
+  },
+  {
+    "id": "M1.root.04",
+    "requirement": "Gaussian fitting targets",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [
+      "docs/issue-28-mitra-option-audit.md:22"
+    ]
+  },
+  {
+    "id": "M1.boundary.01",
+    "requirement": "Diversity/distinctiveness table mixtures",
+    "disposition": "INTERFACE_29_30",
+    "owners": [
+      29,
+      30
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [
+      "docs/issue-28-mitra-option-audit.md:82"
+    ]
+  },
+  {
+    "id": "M1.boundary.02",
+    "requirement": "Standalone fitted-tree portfolio",
+    "disposition": "INTERFACE_29_30",
+    "owners": [
+      29,
+      30
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [
+      "docs/issue-28-mitra-option-audit.md:77"
+    ],
+    "main_documented_component": {
+      "id": "M1.boundary.02",
+      "component_state": "IMPLEMENTED",
+      "bundle": "fitted",
+      "qualification": "Standalone MitraRecipe fit/predict/archive path exists; production mixture and full resource qualification remain separate.",
+      "final_acceptance": "PENDING"
+    },
+    "proposed_tree_component": {
+      "pr": 159,
+      "commit": "eec730868ca092cf4f7152fd5a88a89f157e063a",
+      "disposition": {
+        "id": "M1.boundary.02",
+        "component_state": "IMPLEMENTED",
+        "bundle": "fitted",
+        "qualification": "Standalone MitraRecipe fit/predict/archive path exists; production mixture and full resource qualification remain separate.",
+        "final_acceptance": "PENDING"
+      }
+    }
+  },
+  {
+    "id": "M1.boundary.03",
+    "requirement": "Standalone direct forest portfolio",
+    "disposition": "INTERFACE_29_30",
+    "owners": [
+      29,
+      30
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [],
+    "main_documented_component": {
+      "id": "M1.boundary.03",
+      "component_state": "IMPLEMENTED",
+      "bundle": "recursive",
+      "qualification": "Standalone DirectForestRecipe supports both row lifecycles; full campaign combination/diversity acceptance remains separate.",
+      "final_acceptance": "PENDING"
+    },
+    "proposed_tree_component": {
+      "pr": 159,
+      "commit": "eec730868ca092cf4f7152fd5a88a89f157e063a",
+      "disposition": {
+        "id": "M1.boundary.03",
+        "component_state": "IMPLEMENTED",
+        "bundle": "recursive",
+        "qualification": "Standalone DirectForestRecipe supports both row lifecycles; full campaign combination/diversity acceptance remains separate.",
+        "final_acceptance": "PENDING"
+      }
+    }
+  },
+  {
+    "id": "L1.graph.01",
+    "requirement": "Single-parent local causal structure",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": []
+  }
+]

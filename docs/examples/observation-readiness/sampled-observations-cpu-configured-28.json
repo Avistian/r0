@@ -1,0 +1,121 @@
+{
+  "case": "sampled-observations-cpu-configured-28",
+  "config": "sampled-observations-cpu.json",
+  "profile": "configured",
+  "seed": 28,
+  "request_recipe_type": "LinearRecipe",
+  "status": "PASS",
+  "emitted_source_recipe_version": "polynomial-v1",
+  "task_type": "regression",
+  "rows": 32,
+  "features": 2,
+  "observation_oracle": {
+    "status": "NOT_MEASURED",
+    "scope": "configured observation numerical law not independently checked"
+  },
+  "archive_replay": "PASS",
+  "online_identity": "PASS",
+  "resume_no_new_tasks": "PASS",
+  "nonfinite_refusal": "PASS",
+  "query_label_invariance": "NOT_MEASURED",
+  "source_numerical_oracle": "NOT_RUN",
+  "source_distribution_equivalence": "NOT_VERIFIED",
+  "difficulty": "NOT_MEASURED",
+  "trained": 0,
+  "phase_groups": {
+    "clean_online_generation_seconds": 0.0018646620001163683,
+    "offline_generate_save_load_resume_seconds": 0.03685516400037159,
+    "observed_online_generation_seconds": 0.007104735999746481,
+    "independent_observation_oracle_seconds": 9.429995770915411e-07
+  },
+  "archive_sha256": "ecdfb4cc9df0a621812f3f0e76f7851b0f01051c901b11f9e898057526d98c27",
+  "excerpt": {
+    "scope": "first eight rows only; full task checked",
+    "clean_inputs": [
+      [
+        -0.5777908787816131,
+        6.389346486568775
+      ],
+      [
+        3.1903819660556527,
+        1.2190959001463484
+      ],
+      [
+        4.562595388328968,
+        -3.2499862273492877
+      ],
+      [
+        1.6270577096415297,
+        2.0957486510727774
+      ],
+      [
+        5.180357680249527,
+        3.9690977839591426
+      ],
+      [
+        4.757841688236901,
+        -1.2129691165520224
+      ],
+      [
+        -1.3139412524817264,
+        1.4673526264520202
+      ],
+      [
+        -1.2613064954570512,
+        -4.0974956928864446
+      ]
+    ],
+    "observed_inputs": [
+      [
+        -0.5777908787816131,
+        6.389346486568775
+      ],
+      [
+        null,
+        1.2190959001463484
+      ],
+      [
+        4.562595388328968,
+        -3.2499862273492877
+      ],
+      [
+        1.6270577096415297,
+        null
+      ],
+      [
+        5.180357680249527,
+        3.9690977839591426
+      ],
+      [
+        4.757841688236901,
+        null
+      ],
+      [
+        -1.3139412524817264,
+        1.4673526264520202
+      ],
+      [
+        -1.2613064954570512,
+        -4.0974956928864446
+      ]
+    ],
+    "context_indices": [
+      25,
+      27,
+      30,
+      17,
+      5,
+      19,
+      21,
+      26,
+      22,
+      6,
+      7,
+      10,
+      29,
+      3,
+      0,
+      23
+    ]
+  }
+}

@@ -1,0 +1,640 @@
+[
+  {
+    "id": "P2.graph.01",
+    "requirement": "Growing-network redirection",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [
+      "docs/issue-28-p2-topology-audit.md:10",
+      "docs/issue-28-topology-sampling.md:125"
+    ]
+  },
+  {
+    "id": "P2.graph.02",
+    "requirement": "Single connected graph",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [
+      "docs/issue-28-p2-topology-audit.md:11"
+    ]
+  },
+  {
+    "id": "P2.graph.03",
+    "requirement": "Union of disconnected graphs",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [
+      "docs/issue-28-p2-topology-audit.md:12"
+    ]
+  },
+  {
+    "id": "P2.graph.04",
+    "requirement": "Log-uniform graph-size hyperprior",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [
+      "docs/issue-28-p2-topology-audit.md:13"
+    ]
+  },
+  {
+    "id": "P2.graph.05",
+    "requirement": "Gamma redirection hyperprior",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [
+      "docs/issue-28-p2-topology-audit.md:14"
+    ]
+  },
+  {
+    "id": "P2.edge.01",
+    "requirement": "Vector-valued nodes",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [
+      "docs/issue-28-atomic-delivery.md:25",
+      "docs/issue-28-p2-mechanism-readout-audit.md:11"
+    ]
+  },
+  {
+    "id": "P2.edge.02",
+    "requirement": "Xavier affine neural mapping",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [
+      "docs/issue-28-atomic-delivery.md:14",
+      "docs/issue-28-xavier-networks.md:5"
+    ]
+  },
+  {
+    "id": "P2.edge.03",
+    "requirement": "Nearest-prototype categories",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [
+      "docs/issue-28-atomic-delivery.md:18",
+      "docs/issue-28-gamma-cardinality.md:51"
+    ]
+  },
+  {
+    "id": "P2.edge.04",
+    "requirement": "Gamma-offset category cardinality",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [
+      "docs/issue-28-atomic-delivery.md:16",
+      "docs/issue-28-gamma-cardinality.md:4",
+      "docs/issue-28-xavier-networks.md:85"
+    ]
+  },
+  {
+    "id": "P2.edge.05",
+    "requirement": "Independent category embeddings for downstream state",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [
+      "docs/issue-28-atomic-delivery.md:18"
+    ]
+  },
+  {
+    "id": "P2.edge.06",
+    "requirement": "Direct sampled decision trees",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [
+      "docs/issue-28-atomic-delivery.md:25",
+      "docs/issue-28-p2-mechanism-readout-audit.md:12"
+    ],
+    "main_documented_component": {
+      "id": "P2.edge.06",
+      "component_state": "IMPLEMENTED",
+      "bundle": "direct-edge",
+      "qualification": "Reusable direct tree mappings exist. The inventory does not disclose enough law detail to identify one exact upstream tree prior from these alternatives.",
+      "final_acceptance": "PENDING"
+    },
+    "proposed_tree_component": {
+      "pr": 159,
+      "commit": "eec730868ca092cf4f7152fd5a88a89f157e063a",
+      "disposition": {
+        "id": "P2.edge.06",
+        "component_state": "IMPLEMENTED",
+        "bundle": "direct-edge",
+        "qualification": "Reusable direct tree mappings exist. The inventory does not disclose enough law detail to identify one exact upstream tree prior from these alternatives.",
+        "final_acceptance": "PENDING"
+      }
+    }
+  },
+  {
+    "id": "P2.edge.07",
+    "requirement": "Gaussian edge innovations",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [
+      "docs/issue-28-atomic-delivery.md:21",
+      "docs/issue-28-edge-innovations.md:4",
+      "docs/issue-28-pipeline-family-plan.md:19"
+    ]
+  },
+  {
+    "id": "P2.root.01",
+    "requirement": "Gaussian roots",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [
+      "docs/issue-28-exogenous-laws.md:156",
+      "docs/issue-28-root-option-audit.md:4",
+      "docs/issue-28-root-option-audit.md:31"
+    ]
+  },
+  {
+    "id": "P2.root.02",
+    "requirement": "Symmetric-uniform roots",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [
+      "docs/issue-28-root-option-audit.md:32"
+    ]
+  },
+  {
+    "id": "P2.root.03",
+    "requirement": "Per-root normal/uniform mixtures",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [
+      "docs/issue-28-root-option-audit.md:33"
+    ]
+  },
+  {
+    "id": "P2.root.04",
+    "requirement": "Prototype convex mixtures",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [
+      "docs/issue-28-root-option-audit.md:34"
+    ]
+  },
+  {
+    "id": "P2.readout.01",
+    "requirement": "Random feature-node readout",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [
+      "docs/issue-28-atomic-delivery.md:25",
+      "docs/issue-28-p2-mechanism-readout-audit.md:13"
+    ]
+  },
+  {
+    "id": "P2.readout.02",
+    "requirement": "Continuous target-node readout",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [
+      "docs/issue-28-p2-mechanism-readout-audit.md:14"
+    ]
+  },
+  {
+    "id": "P2.readout.03",
+    "requirement": "Categorical target-node readout",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [
+      "docs/issue-28-p2-mechanism-readout-audit.md:15"
+    ]
+  },
+  {
+    "id": "P2.boundary.01",
+    "requirement": "Kumaraswamy observation warp",
+    "disposition": "INTERFACE_30",
+    "owners": [
+      30
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": []
+  },
+  {
+    "id": "P2.boundary.02",
+    "requirement": "Random-cardinality quantization",
+    "disposition": "INTERFACE_30",
+    "owners": [
+      30
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": []
+  },
+  {
+    "id": "P2.boundary.03",
+    "requirement": "MCAR masking",
+    "disposition": "INTERFACE_30",
+    "owners": [
+      30
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": []
+  },
+  {
+    "id": "I1.function.01",
+    "requirement": "Paper Fourier-GP activation",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [
+      "docs/issue-28-tabicl-fourier.md:3",
+      "docs/issue-28-tabicl-option-audit.md:10"
+    ]
+  },
+  {
+    "id": "I1.function.02",
+    "requirement": "Batch standardization before activation",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [
+      "docs/issue-28-tabicl-option-audit.md:11"
+    ]
+  },
+  {
+    "id": "I1.function.03",
+    "requirement": "Lognormal random input rescaling",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [
+      "docs/issue-28-tabicl-option-audit.md:12"
+    ]
+  },
+  {
+    "id": "I1.function.04",
+    "requirement": "Gaussian random input shift",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [
+      "docs/issue-28-tabicl-option-audit.md:13"
+    ]
+  },
+  {
+    "id": "I1.function.05",
+    "requirement": "Shared activation type across layers",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [
+      "docs/issue-28-tabicl-option-audit.md:14"
+    ]
+  },
+  {
+    "id": "I1.function.06",
+    "requirement": "Independent activation types by layer",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [
+      "docs/issue-28-tabicl-option-audit.md:15"
+    ]
+  },
+  {
+    "id": "I1.function.07",
+    "requirement": "XGBoost multi-output fitted-noise layer",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [
+      "docs/issue-28-atomic-delivery.md:98",
+      "docs/issue-28-tabicl-option-audit.md:16",
+      "docs/issue-28-xgboost-parameter-laws.md:5",
+      "docs/issue-28-xgboost-population.md:3"
+    ],
+    "main_documented_component": {
+      "id": "I1.function.07",
+      "component_state": "IMPLEMENTED",
+      "bundle": "xgboost",
+      "qualification": "Actual CPU histogram joint-vector backend and fit custody exist. Numerical split layouts only; no complete upstream checkpoint or GPU acceptance claim.",
+      "final_acceptance": "PENDING"
+    },
+    "proposed_tree_component": {
+      "pr": 159,
+      "commit": "eec730868ca092cf4f7152fd5a88a89f157e063a",
+      "disposition": {
+        "id": "I1.function.07",
+        "component_state": "IMPLEMENTED",
+        "bundle": "xgboost",
+        "qualification": "Actual CPU histogram joint-vector backend and fit custody exist. Numerical split layouts only; no complete upstream checkpoint or GPU acceptance claim.",
+        "final_acceptance": "PENDING"
+      }
+    }
+  },
+  {
+    "id": "I1.function.08",
+    "requirement": "Tenfold weight for Fourier activation",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [
+      "docs/issue-28-tabicl-option-audit.md:17"
+    ]
+  },
+  {
+    "id": "I1.code.01",
+    "requirement": "Source Fourier-GP activation",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [
+      "docs/issue-28-tabicl-fourier.md:4",
+      "docs/issue-28-tabicl-option-audit.md:18"
+    ]
+  },
+  {
+    "id": "I1.code.02",
+    "requirement": "Source random-frequency sine activation",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [
+      "docs/issue-28-tabicl-option-audit.md:19"
+    ]
+  },
+  {
+    "id": "I1.code.03",
+    "requirement": "Source Heaviside activation",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [
+      "docs/issue-28-tabicl-option-audit.md:20"
+    ]
+  },
+  {
+    "id": "I1.code.04",
+    "requirement": "Shared random shift/scale",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [
+      "docs/issue-28-tabicl-option-audit.md:21"
+    ]
+  },
+  {
+    "id": "I1.code.05",
+    "requirement": "Per-channel random shift/scale",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [
+      "docs/issue-28-tabicl-option-audit.md:22"
+    ]
+  },
+  {
+    "id": "I1.code.06",
+    "requirement": "Fitted DT random-split regressor",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [
+      "docs/issue-28-tabicl-option-audit.md:23"
+    ],
+    "main_documented_component": {
+      "id": "I1.code.06",
+      "component_state": "IMPLEMENTED",
+      "bundle": "fitted",
+      "qualification": "Named independent-output backend exists; batch-fit lifecycle, source architecture and historical backend defaults must remain distinguished.",
+      "final_acceptance": "PENDING"
+    },
+    "proposed_tree_component": {
+      "pr": 159,
+      "commit": "eec730868ca092cf4f7152fd5a88a89f157e063a",
+      "disposition": {
+        "id": "I1.code.06",
+        "component_state": "IMPLEMENTED",
+        "bundle": "fitted",
+        "qualification": "Named independent-output backend exists; batch-fit lifecycle, source architecture and historical backend defaults must remain distinguished.",
+        "final_acceptance": "PENDING"
+      }
+    }
+  },
+  {
+    "id": "I1.code.07",
+    "requirement": "Fitted ExtraTrees regressor",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [
+      "docs/issue-28-tabicl-option-audit.md:24"
+    ],
+    "main_documented_component": {
+      "id": "I1.code.07",
+      "component_state": "IMPLEMENTED",
+      "bundle": "fitted",
+      "qualification": "Named independent-output backend exists; batch-fit lifecycle, source architecture and historical backend defaults must remain distinguished.",
+      "final_acceptance": "PENDING"
+    },
+    "proposed_tree_component": {
+      "pr": 159,
+      "commit": "eec730868ca092cf4f7152fd5a88a89f157e063a",
+      "disposition": {
+        "id": "I1.code.07",
+        "component_state": "IMPLEMENTED",
+        "bundle": "fitted",
+        "qualification": "Named independent-output backend exists; batch-fit lifecycle, source architecture and historical backend defaults must remain distinguished.",
+        "final_acceptance": "PENDING"
+      }
+    }
+  }
+]

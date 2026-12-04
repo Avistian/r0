@@ -40,7 +40,7 @@ def inspect_coverage_shard(plan: CoveragePlan, index: int, out: Path) -> dict[st
         raise ValueError("coverage output belongs to a different plan")
     root = out / "shards" / f"{index:08d}"
     if not root.exists():
-        return _report(plan, index, set(), set(), set(), 0, 0, 0, 0)
+        return pending_coverage_shard(plan, index)
     if not manifest.exists():
         raise ValueError("shard output has no coverage manifest")
     lock_path = root / ".writer.lock"
@@ -127,6 +127,11 @@ def inspect_coverage_shard(plan: CoveragePlan, index: int, out: Path) -> dict[st
             failure_counts,
             source_counts,
         )
+
+
+def pending_coverage_shard(plan: CoveragePlan, index: int) -> dict[str, Any]:
+    """Report an explicitly observed absent shard without reopening its path."""
+    return _report(plan, index, set(), set(), set(), 0, 0, 0, 0)
 
 
 def _report(

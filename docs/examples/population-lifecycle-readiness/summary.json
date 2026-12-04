@@ -1,0 +1,29 @@
+{
+  "production_head": "4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+  "verifier_sha256": {
+    "cases.py": "90329aad4aff99b83760befeda26dc0411c93c68f8841493598575727240832f",
+    "oracle.py": "253e2b86d432641c270d33dcd2635545694f13e1cfb420c2f766ea93455bda73",
+    "run.py": "89dc12dfa8010c61f3708a866ed887e5c0737e3889878d13894721e5efafc75b"
+  },
+  "negative_probes": {
+    "nonfinite_leaf": true,
+    "inverted_depth": true
+  },
+  "planned_cases": 90,
+  "executed": 90,
+  "passed": 90,
+  "recipe_types": [
+    "CalibratedPopulationGraph",
+    "CalibratedPopulationIntervention",
+    "CalibratedPopulationQuery",
+    "RecursivePopulationGraph",
+    "RecursivePopulationGraphIntervention",
+    "RecursivePopulationIntervention",
+    "RecursivePopulationRecipe"
+  ],
+  "scope": "finite conditional row-owned forest and calibrated lifecycle proof",
+  "timing_qualification": "contended CPU run; not a throughput qualification",
+  "source_distribution_equivalence": "NOT_VERIFIED",
+  "difficulty": "NOT_MEASURED",
+  "training_updates": 0
+}
