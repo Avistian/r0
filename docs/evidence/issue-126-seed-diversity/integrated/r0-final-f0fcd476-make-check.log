@@ -1,0 +1,49 @@
+python3 scripts/run_check.py python scripts/check_checkout.py && python3 scripts/run_check.py python scripts/check_hooks.py
+Interpreter: /home/avist/Projects/r0/.venv/bin/python3
+r0 source: /tmp/r0-explorer126-integrated-final/src/r0/__init__.py
+Expected package: /tmp/r0-explorer126-integrated-final/src/r0
+Active commit hook: /tmp/r0-explorer126-integrated-final/.githooks/pre-commit
+python3 scripts/run_check.py python scripts/check_tracked_files.py
+python3 scripts/run_check.py python scripts/check_artifact_sizes.py
+python3 scripts/run_check.py ruff format --check .
+2544 files already formatted
+python3 scripts/run_check.py ruff check .
+All checks passed!
+python3 scripts/run_check.py pyright
+0 errors, 0 warnings, 0 informations
+python3 scripts/run_check.py lint-imports
+
+╔══╗─────────▶╔╗ ╔╗      ╔╗◀───┐
+╚╣╠╝◀─────┐  ╔╝╚╗║║────▶╔╝╚╗   │
+ ║║   ╔══╦══╦╩╗╔╝║║  ╔╦═╩╗╔╝╔═╦══╗
+ ║║╔══╣╔╗║╔╗║╔╣║ ║║ ╔╬╣╔╗║║ ║│║╔═╝
+╔╣╠╣║║║╚╝║╚╝║║║╚╗║╚═╝║║║║║╚╗║═╣║
+╚══╩╩╩╣╔═╩══╩╝╚═╝╚═══╩╩╝╚╩═╩╩═╩╝
+  └──▶║║                    ▲ 
+      ╚╝────────────────────┘
+
+
+---------
+Contracts
+---------
+
+Analyzed 1121 files, 10859 dependencies.
+----------------------------------------
+
+Layers KEPT
+ADR 0002: the training path never sees real data KEPT
+Only the adapter imports relbench KEPT
+Comparison stays isolated from training and real-data adapters KEPT
+
+Contracts: 4 kept, 0 broken.
+python3 scripts/run_check.py python scripts/check_module_tests.py
+python3 scripts/run_check.py python scripts/check_file_tokens.py
+OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 python3 scripts/run_check.py pytest @tests/fast-suite.txt @tests/fast-suites/categorical-quality.txt @tests/fast-suites/causal-archive-limits.txt @tests/fast-suites/comparison-subprocess-budget.txt @tests/fast-suites/context-quality.txt @tests/fast-suites/direct-forest-inspection.txt @tests/fast-suites/dirichlet-activation.txt @tests/fast-suites/explorer126.txt @tests/fast-suites/full-hyperprior-vector.txt @tests/fast-suites/kumo-argmax.txt @tests/fast-suites/kumo-cluster.txt @tests/fast-suites/native-quality.txt @tests/fast-suites/native-vector-quality.txt @tests/fast-suites/observed-class-probabilities.txt @tests/fast-suites/ordered-direct-forest-inspection.txt @tests/fast-suites/ordinary-chains.txt @tests/fast-suites/paper-categorical.txt @tests/fast-suites/pfn-gp.txt @tests/fast-suites/positive-log.txt @tests/fast-suites/quality-projection.txt @tests/fast-suites/requested-inspection.txt @tests/fast-suites/source-quality.txt @tests/fast-suites/tabicl-context.txt @tests/fast-suites/typed-uniform.txt --durations=10
+ERROR: file or directory not found: # Nested-policy custody and saved generation; complete matrix stays in test-all.
+
+
+no tests ran in 0.07s
+make: *** [Makefile:17: test] Error 4
+real 45.06
+user 58.44
+sys 5.44

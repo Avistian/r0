@@ -1,0 +1,273 @@
+{
+  "version": "explorer-observation-compare-v1",
+  "episode_id": "748639858f6d328fbecd9cae3e95e26cf47990539463678f62fc855c4ee7e024",
+  "source_episode_id": "748639858f6d328fbecd9cae3e95e26cf47990539463678f62fc855c4ee7e024",
+  "rows": [
+    0,
+    1
+  ],
+  "row_roles": [
+    "context",
+    "query"
+  ],
+  "seed": "0",
+  "document": {
+    "mode": "mnar-target",
+    "columns": [
+      0
+    ],
+    "probability": null,
+    "drivers": [],
+    "coefficients": [],
+    "intercept": 1000,
+    "slope": 1,
+    "block_rows": 1,
+    "version": "r0-missingness-plan-v1",
+    "censoring": null
+  },
+  "rng_notice": "Same validated source and explicit observation seed. Different controls/stages can consume different auxiliary draws; common random numbers are not guaranteed.",
+  "counts_notice": "All original rows per feature. Missing counts final NaNs; finite changed counts compare finite final cells to clean values only where schema/column identity agrees. Observable distortion, not mutual information or training usefulness.",
+  "before": {
+    "episode_id": "748639858f6d328fbecd9cae3e95e26cf47990539463678f62fc855c4ee7e024",
+    "columns": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "total_columns": 8,
+    "inputs": [
+      [
+        -0.10970511290140347,
+        0.21346598079073092,
+        1.046199967811254,
+        0.7857380674098746,
+        1.2897867758388863,
+        -0.47970260393498076,
+        -0.741745864991375,
+        -0.5024678452767004
+      ],
+      [
+        0.38515788070662255,
+        0.7475257588462786,
+        0.24677473407983322,
+        -1.23045171281059,
+        -0.341769352500864,
+        -1.2262591769872022,
+        0.45856902864141047,
+        0.19876432875147795
+      ]
+    ],
+    "context_targets": [
+      -1.3147764384509912,
+      null
+    ],
+    "schema": [],
+    "counts": [
+      {
+        "column": 0,
+        "rows": 64,
+        "missing": 0,
+        "finite_changed": 0,
+        "finite_comparable": 64
+      },
+      {
+        "column": 1,
+        "rows": 64,
+        "missing": 0,
+        "finite_changed": 0,
+        "finite_comparable": 64
+      },
+      {
+        "column": 2,
+        "rows": 64,
+        "missing": 0,
+        "finite_changed": 0,
+        "finite_comparable": 64
+      },
+      {
+        "column": 3,
+        "rows": 64,
+        "missing": 0,
+        "finite_changed": 0,
+        "finite_comparable": 64
+      },
+      {
+        "column": 4,
+        "rows": 64,
+        "missing": 0,
+        "finite_changed": 0,
+        "finite_comparable": 64
+      },
+      {
+        "column": 5,
+        "rows": 64,
+        "missing": 0,
+        "finite_changed": 0,
+        "finite_comparable": 64
+      },
+      {
+        "column": 6,
+        "rows": 64,
+        "missing": 0,
+        "finite_changed": 0,
+        "finite_comparable": 64
+      },
+      {
+        "column": 7,
+        "rows": 64,
+        "missing": 0,
+        "finite_changed": 0,
+        "finite_comparable": 64
+      }
+    ],
+    "clean_comparison_available": true,
+    "clean_comparison_notice": "Same source column positions and declared feature schema."
+  },
+  "after": {
+    "episode_id": "observed-0d5ac9a5c9a465ce6a58bd27e7bea67bea76b604676b74209132d48d007d0a24",
+    "columns": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "total_columns": 8,
+    "inputs": [
+      [
+        null,
+        0.21346598079073092,
+        1.046199967811254,
+        0.7857380674098746,
+        1.2897867758388863,
+        -0.47970260393498076,
+        -0.741745864991375,
+        -0.5024678452767004
+      ],
+      [
+        null,
+        0.7475257588462786,
+        0.24677473407983322,
+        -1.23045171281059,
+        -0.341769352500864,
+        -1.2262591769872022,
+        0.45856902864141047,
+        0.19876432875147795
+      ]
+    ],
+    "context_targets": [
+      -1.3147764384509912,
+      null
+    ],
+    "schema": [],
+    "counts": [
+      {
+        "column": 0,
+        "rows": 64,
+        "missing": 64,
+        "finite_changed": 0,
+        "finite_comparable": 0
+      },
+      {
+        "column": 1,
+        "rows": 64,
+        "missing": 0,
+        "finite_changed": 0,
+        "finite_comparable": 64
+      },
+      {
+        "column": 2,
+        "rows": 64,
+        "missing": 0,
+        "finite_changed": 0,
+        "finite_comparable": 64
+      },
+      {
+        "column": 3,
+        "rows": 64,
+        "missing": 0,
+        "finite_changed": 0,
+        "finite_comparable": 64
+      },
+      {
+        "column": 4,
+        "rows": 64,
+        "missing": 0,
+        "finite_changed": 0,
+        "finite_comparable": 64
+      },
+      {
+        "column": 5,
+        "rows": 64,
+        "missing": 0,
+        "finite_changed": 0,
+        "finite_comparable": 64
+      },
+      {
+        "column": 6,
+        "rows": 64,
+        "missing": 0,
+        "finite_changed": 0,
+        "finite_comparable": 64
+      },
+      {
+        "column": 7,
+        "rows": 64,
+        "missing": 0,
+        "finite_changed": 0,
+        "finite_comparable": 64
+      }
+    ],
+    "clean_comparison_available": true,
+    "clean_comparison_notice": "Same source column positions and declared feature schema."
+  },
+  "privileged": {
+    "visibility": "Diagnostic only, not training input",
+    "clean_columns": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "clean_inputs": [
+      [
+        -0.10970511290140347,
+        0.21346598079073092,
+        1.046199967811254,
+        0.7857380674098746,
+        1.2897867758388863,
+        -0.47970260393498076,
+        -0.741745864991375,
+        -0.5024678452767004
+      ],
+      [
+        0.38515788070662255,
+        0.7475257588462786,
+        0.24677473407983322,
+        -1.23045171281059,
+        -0.341769352500864,
+        -1.2262591769872022,
+        0.45856902864141047,
+        0.19876432875147795
+      ]
+    ],
+    "clean_targets": [
+      -1.3147764384509912,
+      -0.07957610583799996
+    ],
+    "latent_driver_reused": false
+  },
+  "active_task_changed": false
+}

@@ -1,0 +1,37 @@
+{
+  "status": "PASS",
+  "url": "http://127.0.0.1:8789/",
+  "cases": [
+    {
+      "mode": "mcar",
+      "probability": 0,
+      "missing": 0,
+      "rows": 64,
+      "source": "748639858f6d328fbecd9cae3e95e26cf47990539463678f62fc855c4ee7e024"
+    },
+    {
+      "mode": "mcar",
+      "probability": 1,
+      "missing": 64,
+      "rows": 64,
+      "source": "748639858f6d328fbecd9cae3e95e26cf47990539463678f62fc855c4ee7e024"
+    },
+    {
+      "mode": "mar",
+      "missing": 64
+    },
+    {
+      "mode": "mnar-target",
+      "missing": 64
+    }
+  ],
+  "latent_driver_refused": true,
+  "pipeline": {
+    "replay_exact": true,
+    "edited_values_differ": true,
+    "source_unchanged": true,
+    "source": "3bd53a467da7625c7092c6749d6e2c2d03e857254d9fb8feebf9272a2b4c02b2"
+  },
+  "browser_exceptions": 0,
+  "download": true
+}
