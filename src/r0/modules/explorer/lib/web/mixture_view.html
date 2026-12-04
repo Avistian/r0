@@ -20,4 +20,22 @@
 <p id="mixture-comparison-notice" aria-live="polite"></p>
 <div id="mixture-comparison-table"></div>
 <button id="mixture-comparison-download" type="button">Download comparison and exact plans</button>
-</details></article></details>
+</details>
+<details id="mixture-adaptive"><summary>Retained adaptive policy history (optional)</summary>
+<p>Inspect an existing adaptive state. Arithmetic replay alone cannot authenticate its counters. Optionally provide every previous sealed source directory, in round order, to verify the retained artifacts. This never installs or advances a policy.</p>
+<label>Retained adaptive state JSON<textarea id="mixture-adaptive-state" rows="6" spellcheck="false"></textarea></label>
+<label>Prior sealed source paths JSON (optional)<textarea id="mixture-adaptive-paths" rows="2" spellcheck="false" placeholder='["round0", "round1"]'></textarea></label>
+<p>Paths must be within the Explorer output folder. Limit: 16 updates, 128 strata, 8 MiB state; source verification at most 4096 files and 64 MiB total.</p>
+<button id="mixture-adaptive-run" type="button">Inspect retained policy history</button>
+<p id="mixture-adaptive-notice" aria-live="polite"></p>
+<div id="mixture-adaptive-content" hidden>
+<h4>Exact probability history and realized quotas</h4>
+<p>Probabilities allocate remaining quota after configured minima. Rounded integer quotas and their shares are shown separately.</p>
+<div id="mixture-adaptive-probabilities" class="graph-scroll"></div>
+<h4>Previous-to-current quota displacement</h4><div id="mixture-adaptive-updates" class="graph-scroll"></div>
+<h4>Retained terminal feedback</h4>
+<p>Committed means a saved artifact, not source acceptance or training consumption. Terminal failures are runner outcomes. Queued work, cache hits and training benefit remain unmeasured.</p>
+<div id="mixture-adaptive-feedback" class="graph-scroll"></div>
+<details><summary>Exact retained state, policy parameters and evidence scope</summary><pre id="mixture-adaptive-record"></pre></details>
+<button id="mixture-adaptive-download" type="button">Download adaptive history and exact state</button>
+</div></details></article></details>

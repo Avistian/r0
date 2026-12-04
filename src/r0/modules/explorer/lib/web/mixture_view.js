@@ -60,3 +60,24 @@ $("mixture-comparison-run").onclick=()=>act("Comparing declared quota allocation
  table("mixture-comparison-table",["Stratum","Presence","Before quota","After quota","Quota change","Before share","After share","Share change (pp)","Source request changed"],view.strata.map(row=>[row.stratum,row.presence,row.before_count,row.after_count,row.count_delta,format(row.before_share*100)+"%",format(row.after_share*100)+"%",format(row.share_delta*100),row.presence!=="retained"?"Not comparable":row.request_changed?"Yes — inspect exact plans":"No"]));
 });
 $("mixture-comparison-download").onclick=()=>{if(mixtureComparisonJSON)download("mixture-plan-comparison.json",new Blob([mixtureComparisonJSON],{type:"application/json"}));};
+
+let mixtureAdaptiveJSON=null;
+$("mixture-adaptive-run").onclick=()=>act("Inspecting retained adaptive history…",async()=>{
+ mixtureAdaptiveJSON=null;$("mixture-adaptive-content").hidden=true;$("mixture-adaptive-notice").textContent="";
+ const paths=$("mixture-adaptive-paths").value.trim();
+ const result=await request("mixture_view",{adaptive_state_json:$("mixture-adaptive-state").value,...(paths?{adaptive_source_paths:JSON.parse(paths)}:{})});
+ const view=result.mixture_adaptive;mixtureAdaptiveJSON=result.mixture_adaptive_json;
+ $("mixture-adaptive-notice").textContent=`${view.evidence.status==="verified_sealed_sources"?"Verified sealed sources":"Arithmetic only"}: ${view.evidence.meaning} ${view.meaning} State ${view.state_id}.`;
+ const probabilityRows=[];
+ for(const round of view.rounds)for(let i=0;i<view.probability_keys.length;i++){
+   const key=view.probability_keys[i], quota=round.quotas.find(row=>row.stratum===key).count;
+   probabilityRows.push([round.round,key,view.probabilities[round.round][i],quota,round.total,format(100*quota/round.total)+"%",round.start]);
+ }
+ table("mixture-adaptive-probabilities",["Round","Stratum","Exact probability","Quota","Round total","Quota share","Global start"],probabilityRows);
+ const changes=[];
+ for(const update of view.updates)for(const row of update.strata){const index=view.probability_keys.indexOf(row.stratum);changes.push([update.round,row.stratum,update.probability_deltas[index],row.before_count,row.after_count,row.count_delta,format(100*row.share_delta),format(100*update.reallocated_share)]);}
+ table("mixture-adaptive-updates",["New round","Stratum","Exact probability change","Previous quota","Current quota","Quota change","Share change (pp)","Round positive displacement (pp)"],changes);
+ table("mixture-adaptive-feedback",["Completed round","Stratum","Committed artifacts","Terminal failures","Terminal proposal denominator"],view.feedback.flatMap(round=>round.counts.map(row=>[round.round,row.stratum,row.committed,row.terminal_failed,row.terminal_proposals])));
+ $("mixture-adaptive-record").textContent=mixtureAdaptiveJSON;$("mixture-adaptive-content").hidden=false;
+});
+$("mixture-adaptive-download").onclick=()=>{if(mixtureAdaptiveJSON)download("adaptive-policy-history.json",new Blob([mixtureAdaptiveJSON],{type:"application/json"}));};

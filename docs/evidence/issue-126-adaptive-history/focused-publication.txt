@@ -1,0 +1,4 @@
+..............                                                           [100%]
+============================= slowest 2 durations ==============================
+5.37s call     tests/explorer/test_mixture_adaptive.py::test_sealed_sources_verified_without_writes_or_active_task_changes
+0.02s call     tests/explorer/test_mixture_adaptive.py::test_adaptive_admission_and_tampered_probabilities
