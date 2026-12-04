@@ -1,0 +1,396 @@
+[
+  {
+    "node": 1,
+    "prefix_digest": "50236e2beb358c0b76b7166dba4e141fbb7c919be105ba6b824c70e52c3444fb",
+    "realization": {
+      "backend_parameters": [
+        "{\"ccp_alpha\": 0.0, \"criterion\": \"squared_error\", \"max_depth\": 4, \"max_features\": null, \"max_leaf_nodes\": null, \"min_impurity_decrease\": 0.0, \"min_samples_leaf\": 1, \"min_samples_split\": 2, \"min_weight_fraction_leaf\": 0.0, \"monotonic_cst\": null, \"random_state\": 1560023975, \"splitter\": \"random\"}"
+      ],
+      "backend_seeds": [
+        1560023975
+      ],
+      "backend_semantics": "sklearn-independent-output-r0-v1",
+      "backend_version": "1.9.1",
+      "cardinalities": [
+        0
+      ],
+      "final_rng": [
+        {
+          "digest": "c3f1c0e7458cb218d54f57e07854be0e999e5d1b182cd735f733ef87a1cd6de5",
+          "engine": "PCG64",
+          "numpy_version": "2.5.5",
+          "payload": "{\"bit_generator\":\"PCG64\",\"state\":{\"state\":139756322654377766727085075210351969228,\"inc\":121863417007658695389390353187995180015},\"has_uint32\":0,\"uinteger\":0}",
+          "version": "numpy-generator-json-v1"
+        },
+        {
+          "digest": "e439e4b94e0ec9da1bc3a7ef91210216f7313e8d0344f3c303807bb711059452",
+          "engine": "PCG64",
+          "numpy_version": "2.5.5",
+          "payload": "{\"bit_generator\":\"PCG64\",\"state\":{\"state\":184632201858030648096050059753392681703,\"inc\":222003063171874261427395693950637096479},\"has_uint32\":0,\"uinteger\":0}",
+          "version": "numpy-generator-json-v1"
+        },
+        {
+          "digest": "7e51598dddd1645553f72b119fe67047bd2655f6b08b4f2787be959766724ce0",
+          "engine": "PCG64",
+          "numpy_version": "2.5.5",
+          "payload": "{\"bit_generator\":\"PCG64\",\"state\":{\"state\":332806122749106136734401566509265957453,\"inc\":278272906083703887290699702293328866393},\"has_uint32\":1,\"uinteger\":4050395131}",
+          "version": "numpy-generator-json-v1"
+        }
+      ],
+      "function": {
+        "input_width": 1,
+        "outputs": [
+          {
+            "classes": [],
+            "combiner": "mean",
+            "initial": [
+              0
+            ],
+            "learning_rate": 1,
+            "trees": [
+              {
+                "features": [
+                  0,
+                  0,
+                  -2,
+                  -2,
+                  0,
+                  0,
+                  0,
+                  -2,
+                  -2,
+                  0,
+                  -2,
+                  -2,
+                  0,
+                  0,
+                  -2,
+                  -2,
+                  -2
+                ],
+                "left": [
+                  1,
+                  2,
+                  -1,
+                  -1,
+                  5,
+                  6,
+                  7,
+                  -1,
+                  -1,
+                  10,
+                  -1,
+                  -1,
+                  13,
+                  14,
+                  -1,
+                  -1,
+                  -1
+                ],
+                "right": [
+                  4,
+                  3,
+                  -1,
+                  -1,
+                  12,
+                  9,
+                  8,
+                  -1,
+                  -1,
+                  11,
+                  -1,
+                  -1,
+                  16,
+                  15,
+                  -1,
+                  -1,
+                  -1
+                ],
+                "thresholds": [
+                  -1.2557247573641923,
+                  -1.3398494855629168,
+                  -2,
+                  -2,
+                  1.3564141314163272,
+                  0.15376896557894404,
+                  -0.6702498346023905,
+                  -2,
+                  -2,
+                  0.5565388524510961,
+                  -2,
+                  -2,
+                  1.9203455553024291,
+                  1.6134010499107978,
+                  -2,
+                  -2,
+                  -2
+                ],
+                "values": [
+                  [
+                    -0.2280577915479132
+                  ],
+                  [
+                    -0.7229757642198881
+                  ],
+                  [
+                    -1.0551505512051214
+                  ],
+                  [
+                    -0.39080097723465473
+                  ],
+                  [
+                    -0.15735522402334537
+                  ],
+                  [
+                    0.11239412765327837
+                  ],
+                  [
+                    0.3930676612760737
+                  ],
+                  [
+                    0.20264547966077032
+                  ],
+                  [
+                    0.48827875208372534
+                  ],
+                  [
+                    -1.1506367736493006
+                  ],
+                  [
+                    -2.019986129147251
+                  ],
+                  [
+                    -0.2812874181513504
+                  ],
+                  [
+                    -1.146436180170966
+                  ],
+                  [
+                    -1.3856310972019739
+                  ],
+                  [
+                    -0.2155971630897659
+                  ],
+                  [
+                    -2.5556650313141818
+                  ],
+                  [
+                    -0.6680463461089501
+                  ]
+                ]
+              }
+            ]
+          }
+        ],
+        "traversal": "finite-float32-leq-float64-v1",
+        "version": "frozen-fitted-tree-function-v1"
+      },
+      "initial_rng": [
+        {
+          "digest": "c3f1c0e7458cb218d54f57e07854be0e999e5d1b182cd735f733ef87a1cd6de5",
+          "engine": "PCG64",
+          "numpy_version": "2.5.5",
+          "payload": "{\"bit_generator\":\"PCG64\",\"state\":{\"state\":139756322654377766727085075210351969228,\"inc\":121863417007658695389390353187995180015},\"has_uint32\":0,\"uinteger\":0}",
+          "version": "numpy-generator-json-v1"
+        },
+        {
+          "digest": "a6ffd4a647e3401f778453c2e5665b2b753abf0e1002734cf70dcd2c222a4004",
+          "engine": "PCG64",
+          "numpy_version": "2.5.5",
+          "payload": "{\"bit_generator\":\"PCG64\",\"state\":{\"state\":323726261719206589602543583274561722519,\"inc\":222003063171874261427395693950637096479},\"has_uint32\":0,\"uinteger\":0}",
+          "version": "numpy-generator-json-v1"
+        },
+        {
+          "digest": "70823734a2ec9381e2df3a2b7c816e07f45b4a2efef8a3aacaa7e64fd675d51b",
+          "engine": "PCG64",
+          "numpy_version": "2.5.5",
+          "payload": "{\"bit_generator\":\"PCG64\",\"state\":{\"state\":157116866060131967321547722503970895716,\"inc\":278272906083703887290699702293328866393},\"has_uint32\":0,\"uinteger\":0}",
+          "version": "numpy-generator-json-v1"
+        }
+      ],
+      "inputs": [
+        [
+          -1.1373919185306305
+        ],
+        [
+          1.629276683623048
+        ],
+        [
+          -0.55750935154469
+        ],
+        [
+          -1.0949389671175678
+        ],
+        [
+          -0.273177513561058
+        ],
+        [
+          1.5926688004174863
+        ],
+        [
+          0.2694084435276583
+        ],
+        [
+          -0.5447717786881908
+        ],
+        [
+          -0.9239224475358886
+        ],
+        [
+          -0.13973147195702998
+        ],
+        [
+          -0.2853390933342107
+        ],
+        [
+          0.07421663621938267
+        ],
+        [
+          0.8385946025451398
+        ],
+        [
+          2.183585154250254
+        ],
+        [
+          -1.7722143013895835
+        ],
+        [
+          -1.2591150291857178
+        ]
+      ],
+      "mixed": null,
+      "plan": {
+        "classes": 2,
+        "classification_rule": "probability_mean",
+        "depth": 4,
+        "estimators": 1,
+        "family": "dt",
+        "input_width": 1,
+        "learning_rate": 0.1,
+        "output_width": 1,
+        "rows": 16,
+        "splitter": "random",
+        "task": "regression",
+        "version": "population-fitted-tree-plan-v1"
+      },
+      "population": "batch-refit-reference",
+      "raw_draws": [
+        {
+          "distribution": "normal",
+          "dtype": "<f8",
+          "generator": "PCG64",
+          "owner": [
+            "population-fit"
+          ],
+          "parameters": [],
+          "role": "targets",
+          "sequence": 0,
+          "shape": [
+            16,
+            1
+          ],
+          "state_after": "e439e4b94e0ec9da1bc3a7ef91210216f7313e8d0344f3c303807bb711059452",
+          "state_before": "a6ffd4a647e3401f778453c2e5665b2b753abf0e1002734cf70dcd2c222a4004",
+          "stream": "target",
+          "values": [
+            2.0409191213851825,
+            -2.5556650313141818,
+            0.41809884672577885,
+            -0.5677696061279298,
+            -0.45264929211044586,
+            -0.2155971630897659,
+            -2.019986129147251,
+            -0.23193237764418947,
+            -0.8652130762749417,
+            3.3229995166448827,
+            0.22578661322792176,
+            -0.3526307943415954,
+            -0.2812874181513504,
+            -0.6680463461089501,
+            -1.0551505512051214,
+            -0.39080097723465473
+          ],
+          "version": "raw-draw-v1"
+        },
+        {
+          "distribution": "integers",
+          "dtype": "<i8",
+          "generator": "PCG64",
+          "owner": [
+            "population-fit"
+          ],
+          "parameters": [
+            [
+              "high",
+              2147483648
+            ]
+          ],
+          "role": "backend-seeds",
+          "sequence": 1,
+          "shape": [
+            1
+          ],
+          "state_after": "7e51598dddd1645553f72b119fe67047bd2655f6b08b4f2787be959766724ce0",
+          "state_before": "70823734a2ec9381e2df3a2b7c816e07f45b4a2efef8a3aacaa7e64fd675d51b",
+          "stream": "backend",
+          "values": [
+            1560023975
+          ],
+          "version": "raw-draw-v1"
+        }
+      ],
+      "source_contract": "tabicl-pinned-batch-refit-r0-backend-settings-v1",
+      "targets": [
+        [
+          2.0409191213851825
+        ],
+        [
+          -2.5556650313141818
+        ],
+        [
+          0.41809884672577885
+        ],
+        [
+          -0.5677696061279298
+        ],
+        [
+          -0.45264929211044586
+        ],
+        [
+          -0.2155971630897659
+        ],
+        [
+          -2.019986129147251
+        ],
+        [
+          -0.23193237764418947
+        ],
+        [
+          -0.8652130762749417
+        ],
+        [
+          3.3229995166448827
+        ],
+        [
+          0.22578661322792176
+        ],
+        [
+          -0.3526307943415954
+        ],
+        [
+          -0.2812874181513504
+        ],
+        [
+          -0.6680463461089501
+        ],
+        [
+          -1.0551505512051214
+        ],
+        [
+          -0.39080097723465473
+        ]
+      ],
+      "version": "population-fitted-tree-realization-v1"
+    }
+  }
+]

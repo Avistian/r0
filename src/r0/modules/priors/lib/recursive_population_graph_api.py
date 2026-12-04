@@ -31,6 +31,10 @@ from .population_generation_identity import (
 from .population_graph_change_construction import (
     construct_population_graph_change as construct_population_graph_change,
 )
+from .population_policy_records import SampledPopulationPolicy as SampledPopulationPolicy
+from .population_policy_sampling import (
+    sample_population_intervention_policy as sample_population_intervention_policy,
+)
 from .population_reference import PopulationGraphReference as PopulationGraphReference
 from .population_reference import (
     evaluate_population_graph_reference as evaluate_population_graph_reference,

@@ -18,6 +18,8 @@ from r0.modules.priors.lib.gp_root_intervention_output import generate_gp_root_i
 from r0.modules.priors.lib.gp_root_query import GPRootCalibrationQuery
 from r0.modules.priors.lib.i2_geometry import SampledI2Geometry
 from r0.modules.priors.lib.i2_geometry_output import generate_i2_geometry
+from r0.modules.priors.lib.population_policy_output import generate_population_policy
+from r0.modules.priors.lib.population_policy_records import SampledPopulationPolicy
 from r0.modules.priors.lib.population_recipe_decoding import (
     population_recipe_from_dict as population_recipe_from_dict,
 )
@@ -71,6 +73,7 @@ type PopulationRecipe = (
     | WarmupBatchRecipe
     | TypedBatchGraphRecipe
     | BatchGraphRecipe
+    | SampledPopulationPolicy
     | SampledGPRootPolicy
     | GPRootIntervention
     | GPRootCalibrationQuery
@@ -102,6 +105,7 @@ POPULATION_RECIPE_TYPES = (
     WarmupBatchRecipe,
     TypedBatchGraphRecipe,
     BatchGraphRecipe,
+    SampledPopulationPolicy,
     SampledGPRootPolicy,
     GPRootIntervention,
     GPRootCalibrationQuery,
@@ -158,6 +162,8 @@ def generate_population_recipe(
         return generate_population_xgboost_policy(recipe, seed=seed, task_id=task_id, device=device)
     if isinstance(recipe, XGBoostPopulationGraph):
         return generate_xgboost_population_graph(recipe, seed=seed, task_id=task_id, device=device)
+    if isinstance(recipe, SampledPopulationPolicy):
+        return generate_population_policy(recipe, seed=seed, task_id=task_id, device=device)
     if isinstance(recipe, SampledGPRootPolicy):
         return generate_gp_policy(recipe, seed=seed, task_id=task_id, device=device)
     if isinstance(recipe, GPRootIntervention):

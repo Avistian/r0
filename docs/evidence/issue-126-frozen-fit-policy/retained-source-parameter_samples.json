@@ -1,0 +1,119 @@
+[
+  [
+    1,
+    {
+      "backend_semantics": "sklearn-independent-output-r0-v1",
+      "final_rng": {
+        "digest": "39f4006478b3bee8c4ecc7f55a9c3b5fc4304da0b191688f628888a38c7f0151",
+        "engine": "PCG64",
+        "numpy_version": "2.5.5",
+        "payload": "{\"bit_generator\":\"PCG64\",\"state\":{\"state\":236658695069053534921881806884699931691,\"inc\":194290289479364712180083596243593368443},\"has_uint32\":0,\"uinteger\":0}",
+        "version": "numpy-generator-json-v1"
+      },
+      "initial_rng": {
+        "digest": "ac7faf8625854ec077b2e3cf0b2adc1cb4c17cce52d1d501d9e57b3b68b26440",
+        "engine": "PCG64",
+        "numpy_version": "2.5.5",
+        "payload": "{\"bit_generator\":\"PCG64\",\"state\":{\"state\":207833532711051698738587646355624148094,\"inc\":194290289479364712180083596243593368443},\"has_uint32\":0,\"uinteger\":0}",
+        "version": "numpy-generator-json-v1"
+      },
+      "lifecycle": "explicit-population-freeze-r0-v1",
+      "parameter_source": "soda-inria/tabicl@9530bd65a7b806f6ad4f9f4335af745577e9d3cc:_tree_scm.py",
+      "plan": {
+        "classes": 2,
+        "classification_rule": "probability_mean",
+        "depth": 4,
+        "estimators": 1,
+        "family": "dt",
+        "input_width": 1,
+        "learning_rate": 0.1,
+        "output_width": 1,
+        "rows": 16,
+        "splitter": "random",
+        "task": "regression",
+        "version": "population-fitted-tree-plan-v1"
+      },
+      "prior": {
+        "base": {
+          "classes": 2,
+          "classification_rule": "probability_mean",
+          "depth": 2,
+          "estimators": 4,
+          "family": "dt",
+          "input_width": 1,
+          "learning_rate": 0.1,
+          "output_width": 1,
+          "rows": 16,
+          "splitter": "random",
+          "task": "regression",
+          "version": "population-fitted-tree-plan-v1"
+        },
+        "laws": [],
+        "population": "batch-refit-reference",
+        "profile": "tabicl-pinned-depth-count-v1",
+        "raw_limits": {
+          "draws": 100000,
+          "numbers": 1000000,
+          "state_bytes": 1048576,
+          "working_bytes": 268435456
+        },
+        "version": "population-tree-parameter-prior-v1"
+      },
+      "raw": [
+        {
+          "distribution": "exponential",
+          "dtype": "<f8",
+          "generator": "PCG64",
+          "owner": [
+            "fitted-tree-parameters"
+          ],
+          "parameters": [
+            [
+              "scale",
+              2
+            ]
+          ],
+          "role": "depth",
+          "sequence": 0,
+          "shape": [],
+          "state_after": "caf8ef0242831108057196e41a0b56b24b808725c56de09caa5b3f3c82abf63f",
+          "state_before": "ac7faf8625854ec077b2e3cf0b2adc1cb4c17cce52d1d501d9e57b3b68b26440",
+          "stream": "parameters",
+          "values": [
+            2.1460580527450777
+          ],
+          "version": "raw-draw-v1"
+        },
+        {
+          "distribution": "exponential",
+          "dtype": "<f8",
+          "generator": "PCG64",
+          "owner": [
+            "fitted-tree-parameters"
+          ],
+          "parameters": [
+            [
+              "scale",
+              2
+            ]
+          ],
+          "role": "estimators",
+          "sequence": 1,
+          "shape": [],
+          "state_after": "39f4006478b3bee8c4ecc7f55a9c3b5fc4304da0b191688f628888a38c7f0151",
+          "state_before": "caf8ef0242831108057196e41a0b56b24b808725c56de09caa5b3f3c82abf63f",
+          "stream": "parameters",
+          "values": [
+            0.6169062882505687
+          ],
+          "version": "raw-draw-v1"
+        }
+      ],
+      "row_binding": "actual-episode-batch-rows-v1",
+      "unused_parameters": [
+        "estimators"
+      ],
+      "version": "sampled-population-tree-plan-v1"
+    }
+  ]
+]

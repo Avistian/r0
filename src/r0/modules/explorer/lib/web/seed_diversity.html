@@ -1,0 +1,21 @@
+<details id="seed-diversity-panel">
+ <summary>Compare datasets across seeds</summary>
+ <p>Generate one task per explicit seed using the actual training request. Every outcome stays visible, including failures and constant, missing or weak examples. Your active dataset stays unchanged.</p>
+ <button id="seed-diversity-load" type="button">Load training request</button>
+ <details><summary>Campaign request and limits</summary>
+  <label>Training RunRequest or coverage plan JSON<textarea id="seed-diversity-request" rows="10"></textarea></label>
+  <label>Seeds (1–4 exact integers, comma separated)<input id="seed-diversity-seeds" value="0,1"></label>
+  <label>Task position<input id="seed-diversity-position" value="0"></label>
+  <label>Seconds per seed (at most 10)<input id="seed-diversity-seconds" type="number" min="1" max="10" value="10"></label>
+ </details>
+ <button id="seed-diversity-run" type="button">Generate seed comparison</button>
+ <p id="seed-diversity-notice">Load a request to begin. This creates saved local tasks; it does not filter the training mixture.</p>
+ <div id="seed-diversity-output" hidden>
+  <div id="seed-diversity-summary"></div>
+  <p>Structural signatures describe explicit causal parent adjacency only. Recipe and episode identities are not structural diversity metrics. Functional losses use held-out context rows and fixed small learners, not foundation-model performance.</p>
+  <div id="seed-diversity-probes"></div>
+  <p>Regression loss is squared error divided by training variance plus squared error; classification loss is error rate. Lower is better. Probe preprocessing is internal and never changes saved datasets.</p>
+  <div id="seed-diversity-cases"></div>
+  <button id="seed-diversity-download" type="button">Download exact seed comparison JSON</button>
+ </div>
+</details>
