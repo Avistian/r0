@@ -1,0 +1,49 @@
+{
+  "profile": "authored-f1-composition-witness-r0-v1",
+  "request": {
+    "recipe": {
+      "rows": 64,
+      "features": 8,
+      "signal_features": 8,
+      "active_features": 4,
+      "context_rows": 48,
+      "split": 0,
+      "noise_ratio": 0.0,
+      "task_type": "regression",
+      "classes": 0,
+      "separation": 1.0,
+      "class_offsets": [],
+      "version": "linear-v1"
+    },
+    "seed": 87,
+    "count": 12,
+    "max_seconds": 180,
+    "max_bytes": 33554432,
+    "start": 0,
+    "group_size": 4,
+    "device": "cpu",
+    "sampling": null,
+    "causal_limits": null,
+    "construction": {
+      "controls_json": "{\"components\":[{\"key\":\"p1-tnlu-weight-mlp-companion-r0-v1\",\"request\":{\"causal_limits\":null,\"construction\":{\"controls_json\":\"{\\\"source\\\": {\\\"hyperprior\\\": {\\\"bias_scale\\\": null, \\\"depth\\\": {\\\"choices\\\": [], \\\"family\\\": \\\"fixed\\\", \\\"high\\\": 2.0, \\\"low\\\": 2.0, \\\"offset\\\": 0.0, \\\"rounded\\\": false, \\\"version\\\": \\\"network-scalar-prior-v1\\\"}, \\\"depth_semantics\\\": \\\"hidden-blocks-plus-output\\\", \\\"max_hidden_blocks\\\": 8, \\\"max_hidden_width\\\": 32, \\\"template\\\": {\\\"activations\\\": [{\\\"kind\\\": \\\"tanh\\\", \\\"parameters\\\": []}], \\\"bias_scale\\\": 0.2, \\\"block_limit\\\": 2, \\\"dropout\\\": 0.2, \\\"dropout_profile\\\": \\\"fixed\\\", \\\"experts\\\": 3, \\\"families\\\": [\\\"dense\\\"], \\\"fan_in\\\": true, \\\"homogeneous\\\": false, \\\"input_width\\\": 4, \\\"limits\\\": {\\\"node_channels\\\": 1024, \\\"nodes\\\": 1024, \\\"parameters\\\": 1000000, \\\"total_channels\\\": 8192, \\\"working_bytes\\\": 268435456}, \\\"mask_profile\\\": \\\"generic\\\", \\\"output_activation\\\": false, \\\"placement\\\": \\\"after\\\", \\\"raw_limits\\\": {\\\"draws\\\": 100000, \\\"numbers\\\": 1000000, \\\"state_bytes\\\": 1048576, \\\"working_bytes\\\": 268435456}, \\\"scale_exponent\\\": 0.5, \\\"skip_probability\\\": 0.5, \\\"version\\\": \\\"network-sampling-request-v1\\\", \\\"weight_laws\\\": [\\\"normal\\\"], \\\"weight_scale\\\": 1.0, \\\"widths\\\": [1]}, \\\"version\\\": \\\"network-hyperprior-request-v1\\\", \\\"weight_scale\\\": {\\\"choices\\\": [], \\\"family\\\": \\\"p1-paper-tnlu-v1\\\", \\\"high\\\": 10.0, \\\"low\\\": 0.01, \\\"offset\\\": 0.0, \\\"rounded\\\": false, \\\"version\\\": \\\"network-scalar-prior-v1\\\"}, \\\"width\\\": {\\\"choices\\\": [], \\\"family\\\": \\\"integer-uniform\\\", \\\"high\\\": 6.0, \\\"low\\\": 3.0, \\\"offset\\\": 0.0, \\\"rounded\\\": false, \\\"version\\\": \\\"network-scalar-prior-v1\\\"}, \\\"width_scope\\\": \\\"shared\\\"}, \\\"root\\\": null, \\\"task\\\": {\\\"active_features\\\": 4, \\\"class_offsets\\\": [], \\\"classes\\\": 2, \\\"context_rows\\\": 96, \\\"features\\\": 4, \\\"noise_ratio\\\": 0.0, \\\"rows\\\": 128, \\\"separation\\\": 1.0, \\\"signal_features\\\": 4, \\\"split\\\": 0, \\\"task_type\\\": \\\"binary\\\", \\\"version\\\": \\\"linear-v1\\\"}, \\\"topology\\\": \\\"network-hyperprior\\\"}, \\\"topology\\\": \\\"per-task\\\", \\\"version\\\": \\\"per-task-construction-v1\\\"}\",\"seed\":73},\"count\":1,\"device\":\"cpu\",\"group_size\":64,\"max_bytes\":8388608,\"max_seconds\":60,\"observation\":null,\"recipe\":{\"active_features\":4,\"class_offsets\":[],\"classes\":2,\"context_rows\":96,\"features\":4,\"noise_ratio\":0.0,\"rows\":128,\"separation\":1.0,\"signal_features\":4,\"split\":0,\"task_type\":\"binary\",\"version\":\"linear-v1\"},\"sampling\":null,\"seed\":31,\"start\":0},\"weight\":1},{\"key\":\"tabforest-bounded-companion-r0-v1\",\"request\":{\"causal_limits\":null,\"construction\":null,\"count\":1,\"device\":\"cpu\",\"group_size\":64,\"max_bytes\":8388608,\"max_seconds\":60,\"observation\":null,\"recipe\":{\"base_size\":32,\"categorical_x\":false,\"context_rows\":96,\"estimators\":1,\"limits\":{\"node_channels\":1024,\"nodes\":1024,\"parameters\":1000000,\"total_channels\":8192,\"working_bytes\":268435456},\"max_classes\":3,\"max_depth\":2,\"max_features\":4,\"min_depth\":2,\"min_features\":4,\"rows\":128,\"split\":0,\"version\":\"tabforest-batch-request-r0-v1\"},\"sampling\":null,\"seed\":31,\"start\":0},\"weight\":1}],\"require_fresh\":true,\"task\":{\"active_features\":4,\"class_offsets\":[],\"classes\":0,\"context_rows\":48,\"features\":8,\"noise_ratio\":0.0,\"rows\":64,\"separation\":1.0,\"signal_features\":8,\"split\":0,\"task_type\":\"regression\",\"version\":\"linear-v1\"},\"topology\":\"categorical-source\",\"version\":\"categorical-source-mixture-r0-v1\"}",
+      "seed": 29
+    },
+    "observation": null
+  },
+  "weights_status": "AUTHORED_1_TO_1_SOURCE_WEIGHTS_UNKNOWN",
+  "companion_status": "P1_WEIGHT_LAW_COMPONENT_NOT_FULL_TABPFN_PRIOR",
+  "requested_ids": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11
+  ]
+}
