@@ -97,3 +97,4 @@ from .gp_target_pairs import compare_gp_column_pair as compare_gp_column_pair
 from .gp_target_pairs import generate_gp_column_pair as generate_gp_column_pair
 from .gp_target_pairs import gp_column_target_from_dict as gp_column_target_from_dict
 from .gp_target_pairs import validate_gp_target_edit_controls as validate_gp_target_edit_controls
+from .pfn_gp_hyperprior import PFNGPHyperpriorRecipe as PFNGPHyperpriorRecipe

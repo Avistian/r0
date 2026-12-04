@@ -1,0 +1,65 @@
+{
+  "request": {
+    "recipe": {
+      "task": {
+        "rows": 16,
+        "features": 2,
+        "signal_features": 2,
+        "active_features": 2,
+        "context_rows": 8,
+        "split": 0,
+        "noise_ratio": 0.0,
+        "task_type": "regression",
+        "classes": 0,
+        "separation": 1.0,
+        "class_offsets": [],
+        "version": "linear-v1"
+      },
+      "inputs": {
+        "distribution": "uniform",
+        "location": 0.0,
+        "scale": 1.0,
+        "df": 5.0,
+        "mixture_gap": 2.0,
+        "bound": null,
+        "version": "inputs-v1"
+      },
+      "draws": [],
+      "prior": "fixed-rbf",
+      "limits": {
+        "nodes": 1024,
+        "node_channels": 1024,
+        "total_channels": 8192,
+        "parameters": 1000000,
+        "working_bytes": 268435456
+      },
+      "version": "pfn-gp-gamma-hyperprior-v1"
+    },
+    "seed": 5200100,
+    "count": 12,
+    "max_seconds": 120,
+    "max_bytes": 32000000,
+    "start": 0,
+    "group_size": 4,
+    "device": "cpu",
+    "sampling": null,
+    "causal_limits": null,
+    "construction": null,
+    "observation": null
+  },
+  "ids": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11
+  ],
+  "policy": "all outcomes; no retries or selection"
+}

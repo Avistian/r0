@@ -4,6 +4,7 @@ from r0.modules.priors.lib.exact_gp import GaussianProcessRecipe, generate_exact
 from r0.modules.priors.lib.fourier import FourierRecipe, generate_fourier
 from r0.modules.priors.lib.grouped_linear import GroupedLinearRecipe, generate_grouped_linear
 from r0.modules.priors.lib.linear import LinearRecipe, generate_linear
+from r0.modules.priors.lib.pfn_gp_hyperprior import PFNGPHyperpriorRecipe, generate_pfn_gp
 from r0.modules.priors.lib.polynomial import PolynomialRecipe, generate_polynomial
 from r0.modules.priors.lib.quadratic import QuadraticRecipe, generate_quadratic
 from r0.modules.priors.lib.smooth import SmoothRecipe, generate_smooth
@@ -17,6 +18,7 @@ type BaseRecipe = (
     | GroupedLinearRecipe
     | SmoothRecipe
     | GaussianProcessRecipe
+    | PFNGPHyperpriorRecipe
 )
 
 
@@ -24,6 +26,8 @@ def generate_base_task(
     recipe: BaseRecipe, *, seed: int, task_id: int, device: str = "cpu"
 ) -> TrainingTask:
     """Generate the selected family without substituting another mechanism."""
+    if isinstance(recipe, PFNGPHyperpriorRecipe):
+        return generate_pfn_gp(recipe, seed=seed, task_id=task_id, device=device)
     if isinstance(recipe, FourierRecipe):
         return generate_fourier(recipe, seed=seed, task_id=task_id, device=device)
     if isinstance(recipe, PolynomialRecipe):

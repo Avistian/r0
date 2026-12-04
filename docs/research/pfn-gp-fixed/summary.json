@@ -1,0 +1,14 @@
+{
+  "requested": 12,
+  "completed": 12,
+  "failed": 0,
+  "pending": 0,
+  "resume_attempted": 0,
+  "variance_underflow": 0,
+  "std_underflow": 0,
+  "max_covariance_error": 2.220446049250313e-16,
+  "training": "NOT_RUN",
+  "source_scope": "Appendix E GP laws only; caller-explicit uniform inputs",
+  "prior": "fixed-rbf",
+  "records": "task-00.json through task-11.json"
+}
