@@ -33,17 +33,13 @@ def validate_typed_policy_values(
         else tuple(n.equation for n in graph.nodes)
     )
     base = options["base"]
-    if base.version == "support-population-functional-causal-v1" or (
-        base.version
-        in (
-            "population-fitted-functional-causal-v1",
-            "sampled-population-fitted-functional-causal-v1",
-        )
-        and (
-            getattr(base, "population", None)
-            not in ("batch-refit-reference", "mixed-independent", "support-only")
-            or getattr(base, "lifecycle", None) != "explicit-population-freeze-r0-v1"
-        )
+    if base.version in (
+        "population-fitted-functional-causal-v1",
+        "sampled-population-fitted-functional-causal-v1",
+    ) and (
+        getattr(base, "population", None)
+        not in ("batch-refit-reference", "mixed-independent", "support-only")
+        or getattr(base, "lifecycle", None) != "explicit-population-freeze-r0-v1"
     ):
         raise ValueError("support population policies require a separate split-aware reference")
     if (
