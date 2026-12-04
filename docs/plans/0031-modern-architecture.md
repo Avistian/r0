@@ -1,5 +1,8 @@
 # Issue 31: TabICLv2 and newer encoder candidates
 
+Start with the [architecture picture gallery](0031-architecture-gallery.md) for
+a side-by-side candidate comparison and a shared information-flow diagram.
+
 Status: RESEARCH ONLY, architecture NOT APPROVED. On 2026-12-04 the user asked
 to keep researching without implementation, then expressed a preference for
 newer-paper architectures, such as TabICLv2. This replaces the earlier row-only

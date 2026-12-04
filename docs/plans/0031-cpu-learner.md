@@ -1,5 +1,7 @@
 # Issue 31: small CPU learner, one task at a time
 
+Visual decision aid: [architecture picture gallery](0031-architecture-gallery.md).
+
 Issue: [#31](https://github.com/Avistian/r0/issues/31).
 Baseline: `7575b74525d1594ebed8d7261c0daf139cfb5617`.
 First task: dependency and public-contract audit. No architecture is selected and

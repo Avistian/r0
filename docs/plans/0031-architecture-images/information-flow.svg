@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="850" viewBox="0 0 1400 850" role="img" aria-labelledby="title desc">
+<title id="title">Who can see which data?</title><desc id="desc">Shared independent-query contract: context creates shared state, and each query reads that state plus its own features. Query labels are absent.</desc>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#708798"/></marker></defs>
+<rect width="100%" height="100%" fill="#f4f7fa"/>
+<text x="55" y="57" font-family="Arial, sans-serif" font-size="34" font-weight="700" fill="#142d42">Who can see which data?</text>
+<text x="55" y="92" font-family="Arial, sans-serif" font-size="22" font-weight="400" fill="#526879">The same whole-pipeline contract applies to both architecture candidates.</text>
+<rect x="55" y="145" width="550" height="83" rx="14" fill="#eaf7f4" stroke="#dbe4eb"/>
+<rect x="55" y="157" width="5" height="59" rx="2" fill="#087f82"/>
+<text x="76" y="177" font-family="Arial, sans-serif" font-size="23" font-weight="700" fill="#142d42">Context: features + labels + schema</text>
+<text x="76" y="207" font-family="Arial, sans-serif" font-size="19" font-weight="400" fill="#526879">8 rows; the only rows allowed to fit shared state</text>
+<rect x="795" y="145" width="550" height="83" rx="14" fill="#edf3fc" stroke="#dbe4eb"/>
+<rect x="795" y="157" width="5" height="59" rx="2" fill="#3269bf"/>
+<text x="816" y="177" font-family="Arial, sans-serif" font-size="23" font-weight="700" fill="#142d42">Queries: features only</text>
+<text x="816" y="207" font-family="Arial, sans-serif" font-size="19" font-weight="400" fill="#526879">4 rows; no query targets in PredictorView</text>
+<rect x="55" y="295" width="550" height="83" rx="14" fill="#eaf7f4" stroke="#dbe4eb"/>
+<rect x="55" y="307" width="5" height="59" rx="2" fill="#087f82"/>
+<text x="76" y="327" font-family="Arial, sans-serif" font-size="23" font-weight="700" fill="#142d42">Fit and encode shared context state</text>
+<text x="76" y="357" font-family="Arial, sans-serif" font-size="19" font-weight="400" fill="#526879">Scales, ranks, category maps, inducing states, cache</text>
+<path d="M330 229 V290" stroke="#708798" stroke-width="2.5" marker-end="url(#arrow)"/>
+<rect x="795" y="295" width="550" height="83" rx="14" fill="#edf3fc" stroke="#dbe4eb"/>
+<rect x="795" y="307" width="5" height="59" rx="2" fill="#3269bf"/>
+<text x="816" y="327" font-family="Arial, sans-serif" font-size="23" font-weight="700" fill="#142d42">Transform each query independently</text>
+<text x="816" y="357" font-family="Arial, sans-serif" font-size="19" font-weight="400" fill="#526879">Use fixed context statistics and that query’s features</text>
+<path d="M1070 229 V290" stroke="#708798" stroke-width="2.5" marker-end="url(#arrow)"/>
+<path d="M605 336 H785" stroke="#708798" stroke-width="2.5" marker-end="url(#arrow)"/>
+<text x="625" y="321" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#526879">read only</text>
+<rect x="795" y="445" width="550" height="83" rx="14" fill="#edf3fc" stroke="#dbe4eb"/>
+<rect x="795" y="457" width="5" height="59" rx="2" fill="#3269bf"/>
+<text x="816" y="477" font-family="Arial, sans-serif" font-size="23" font-weight="700" fill="#142d42">Read context → decode prediction</text>
+<text x="816" y="507" font-family="Arial, sans-serif" font-size="19" font-weight="400" fill="#526879">One output per query; class schema / original units</text>
+<path d="M1070 379 V440" stroke="#708798" stroke-width="2.5" marker-end="url(#arrow)"/>
+<path d="M330 379 V487 H785" fill="none" stroke="#708798" stroke-width="2.5" marker-end="url(#arrow)"/>
+<text x="55" y="547" font-family="Arial, sans-serif" font-size="24" font-weight="700" fill="#142d42">Attention: reader → keys</text>
+<text x="55" y="582" font-family="Arial, sans-serif" font-size="22" font-weight="700" fill="#087f82">Context → context    |    Query → context</text>
+<text x="55" y="614" font-family="Arial, sans-serif" font-size="20" font-weight="400" fill="#526879">A query retains its own features through residual paths.</text>
+<rect x="55" y="652" width="1290" height="144" rx="14" fill="#fff6e9" stroke="#eed9b7"/>
+<text x="77" y="686" font-family="Arial, sans-serif" font-size="23" font-weight="700" fill="#ad5b17">No route from one query into another query’s prediction</text>
+<text x="77" y="720" font-family="Arial, sans-serif" font-size="20" font-weight="400" fill="#526879">This also excludes all-query normalization, query-fitted ranks and caches that append query states.</text>
+<text x="77" y="754" font-family="Arial, sans-serif" font-size="19" font-weight="400" fill="#526879">Reorder, duplicate or chunk queries: each corresponding prediction must remain equivalent within declared tolerances.</text>
+</svg>

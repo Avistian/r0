@@ -154,6 +154,13 @@ directories still run in exhaustive CI. `pytest` without the argument file also
 remains exhaustive. See [shard commands and receipts](docs/ci-test-shards.md) for
 `TEST_JOBS`, logs and full-suite verification.
 
+## Learner architecture candidates
+
+The [architecture picture gallery](docs/plans/0031-architecture-gallery.md) compares
+the proposed TabICLv2 and Lattice designs side by side, with tensor shapes and a
+diagram of context/query information flow. These are research candidates for #31;
+the learner architecture is not selected or implemented.
+
 ## Predictive reference walkthrough
 
 Issue #22 provides bounded CPU beta–Bernoulli, Dirichlet–categorical and linear/RBF GP
