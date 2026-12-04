@@ -1,0 +1,124 @@
+{
+  "kind": "sampled-independent-xgboost-shared-vector",
+  "notice": "Actual CPU histogram XGBoost fitted once on independent synthetic inputs/targets. Depth and estimator count are sampled before fitting; native fitted models and parameter/input/target/backend-seed receipts are archived. Next and replay keep the same fitted mechanisms. Construct again explicitly to draw and fit anew. This entry does not automatically nest mechanisms or select a population, support, ancestor or batch lifecycle. Backend internal random draws are not captured.",
+  "fits": [
+    {
+      "node": 1,
+      "actual_plan": {
+        "colsample_bytree": 1,
+        "depth": 2,
+        "estimators": 1,
+        "gamma": 0,
+        "input_width": 2,
+        "learning_rate": 0.1,
+        "max_bin": 16,
+        "min_child_weight": 1,
+        "objective": "reg:squarederror",
+        "output_width": 1,
+        "reg_alpha": 0,
+        "reg_lambda": 1,
+        "rows": 32,
+        "subsample": 1,
+        "version": "independent-xgboost-hist-fit-plan-v1"
+      },
+      "parameter_prior": {
+        "base": {
+          "colsample_bytree": 1,
+          "depth": 3,
+          "estimators": 4,
+          "gamma": 0,
+          "input_width": 2,
+          "learning_rate": 0.1,
+          "max_bin": 16,
+          "min_child_weight": 1,
+          "objective": "reg:squarederror",
+          "output_width": 1,
+          "reg_alpha": 0,
+          "reg_lambda": 1,
+          "rows": 32,
+          "subsample": 1,
+          "version": "independent-xgboost-hist-fit-plan-v1"
+        },
+        "count_cap": 2,
+        "count_rate": 1.3,
+        "depth_cap": 3,
+        "depth_rate": 1.2,
+        "profile": "r0-capped-exponential-xgboost-v1",
+        "raw_limits": {
+          "draws": 100000,
+          "numbers": 1000000,
+          "state_bytes": 1048576,
+          "working_bytes": 268435456
+        },
+        "version": "xgboost-parameter-prior-v1"
+      },
+      "parameter_source": "r0-capped-exponential-xgboost-v1",
+      "parameter_draws": [
+        {
+          "distribution": "exponential",
+          "dtype": "<f8",
+          "generator": "PCG64",
+          "owner": [
+            "xgboost-parameters"
+          ],
+          "parameters": [
+            [
+              "scale",
+              0.8333333333333334
+            ]
+          ],
+          "role": "depth",
+          "sequence": 0,
+          "shape": [],
+          "state_after": "5dd6d8cf92d6806f6be8dcc248b09baae76b83c87d67eac37d48f9c4845b3640",
+          "state_before": "a72311cf3c640d60b9fd4bb9de8db6c906a6bb62521e8bfd00ddaaeb5b8b79b2",
+          "stream": "parameters",
+          "values": [
+            0.0210000523806766
+          ],
+          "version": "raw-draw-v1"
+        },
+        {
+          "distribution": "exponential",
+          "dtype": "<f8",
+          "generator": "PCG64",
+          "owner": [
+            "xgboost-parameters"
+          ],
+          "parameters": [
+            [
+              "scale",
+              0.7692307692307692
+            ]
+          ],
+          "role": "estimators",
+          "sequence": 1,
+          "shape": [],
+          "state_after": "236548108014ac07332affee67b588022d59196df6e56b0dcfec9a304e1b61ed",
+          "state_before": "5dd6d8cf92d6806f6be8dcc248b09baae76b83c87d67eac37d48f9c4845b3640",
+          "stream": "parameters",
+          "values": [
+            0.5646827931108799
+          ],
+          "version": "raw-draw-v1"
+        }
+      ],
+      "parameter_initial_rng": {
+        "digest": "a72311cf3c640d60b9fd4bb9de8db6c906a6bb62521e8bfd00ddaaeb5b8b79b2",
+        "engine": "PCG64",
+        "numpy_version": "2.5.5",
+        "payload": "{\"bit_generator\":\"PCG64\",\"state\":{\"state\":65688318409005677638877267480607496801,\"inc\":313679347690667928934117634045454906881},\"has_uint32\":0,\"uinteger\":0}",
+        "version": "numpy-generator-json-v1"
+      },
+      "parameter_final_rng": {
+        "digest": "236548108014ac07332affee67b588022d59196df6e56b0dcfec9a304e1b61ed",
+        "engine": "PCG64",
+        "numpy_version": "2.5.5",
+        "payload": "{\"bit_generator\":\"PCG64\",\"state\":{\"state\":253706154799379232997903044338052131903,\"inc\":313679347690667928934117634045454906881},\"has_uint32\":0,\"uinteger\":0}",
+        "version": "numpy-generator-json-v1"
+      },
+      "backend_parameters": "{\"alpha\":0,\"colsample_bytree\":1,\"device\":\"cpu\",\"gamma\":0,\"lambda\":1,\"learning_rate\":0.1,\"max_bin\":16,\"max_depth\":2,\"min_child_weight\":1,\"multi_strategy\":\"multi_output_tree\",\"nthread\":1,\"objective\":\"reg:squarederror\",\"seed\":1967860179,\"subsample\":1,\"tree_method\":\"hist\"}",
+      "fit_raw_draw_count": 3
+    }
+  ]
+}

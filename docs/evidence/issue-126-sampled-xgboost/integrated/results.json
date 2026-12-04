@@ -1,0 +1,27 @@
+[
+  {
+    "case": "switch pinned to r0 then Next constructs selected source; following Next retains exact fit",
+    "episode_id": "0b3f007512292dbb60086e479a794ac99a9e7d599baecb59ed59e2b6df78e1c0"
+  },
+  {
+    "case": "Next preserves frozen fit despite fixed-plan draft, increments task and changes rows",
+    "episode_id": "6c4d2fc9e4bfca45976c329f41a308646788241a8a744f14d5d1eeb0592e1d6f"
+  },
+  {
+    "case": "actual sampled fits, load/apply unchanged active dataset, pinned/r0 laws, fixed draft, archive/replay exact receipts",
+    "pinned": {
+      "id": "2fe5f25009cc707257564ca68e92c0585c0d5460cfe1a93333c051327aeea598",
+      "archive": "9580dfcfa795afb83b6db96f855ace96744f1c85ea3fbcbb885e0ac241bb0759/groups/0/2/data-0.zip",
+      "record": "pinned-record.json",
+      "details": "pinned-details.json",
+      "task_id": 2
+    },
+    "sampled": {
+      "id": "ad192e9b9478d65ec33c5f9c53c4adf9317b25f8b7545165b4a87c7530b64292",
+      "archive": "94e1862da53712c122dbc770e7dec388ddb97abbc8a54243efa7248d7aea87cf/groups/0/2/data-0.zip",
+      "record": "sampled-record.json",
+      "details": "sampled-details.json",
+      "task_id": 2
+    }
+  }
+]
