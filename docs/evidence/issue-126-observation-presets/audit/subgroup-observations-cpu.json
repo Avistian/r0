@@ -1,0 +1,55 @@
+{
+  "name": "subgroup-observations-cpu",
+  "seed": 0,
+  "task_id": 0,
+  "status": "PASS",
+  "episode_id": "observed-sequence-605829a29d1dd42375da79310d8283c79c8153ea4cdb55743777149b15e5afe5",
+  "archive": "a3b37f4b7708b371bfa3e62557723755f9e5879d38e8e258270390496cae914a/groups/0/0/data-0.zip",
+  "rows": [
+    7,
+    10
+  ],
+  "schema": [
+    {
+      "column": 0,
+      "declared": true,
+      "kind": "continuous",
+      "categories": [],
+      "category_count": 0,
+      "categories_truncated": false
+    },
+    {
+      "column": 1,
+      "declared": true,
+      "kind": "continuous",
+      "categories": [],
+      "category_count": 0,
+      "categories_truncated": false
+    },
+    {
+      "column": 2,
+      "declared": true,
+      "kind": "categorical",
+      "categories": [
+        "group-0",
+        "group-1"
+      ],
+      "category_count": 2,
+      "categories_truncated": false
+    }
+  ],
+  "mask": {
+    "final_missing_cells": 0,
+    "total_cells": 48
+  },
+  "observation_version": "r0-observation-sequence-v1",
+  "stages": [
+    "subgroup"
+  ],
+  "intermediate_tables": {
+    "available": true,
+    "reason": null,
+    "count": 1
+  },
+  "seconds": 2.576
+}

@@ -1,0 +1,36 @@
+{
+  "name": "sampled-simulator-mnar-cpu",
+  "seed": 0,
+  "task_id": 0,
+  "status": "PASS",
+  "episode_id": "observed-30fbfa4debe19f0e79768b10a355abd6771b1f0c1c27e38bd5d1e1c5cd48c886",
+  "archive": "6a68c30fd1b2d52ef6a406a2aa7ef9d3928edb01acf65e0fa1555fa10cbf35cc/groups/0/0/data-0.zip",
+  "rows": [
+    0,
+    25
+  ],
+  "schema": [
+    {
+      "column": 0,
+      "declared": false,
+      "kind": "continuous",
+      "categories": [],
+      "category_count": 0,
+      "categories_truncated": false
+    }
+  ],
+  "mask": {
+    "final_missing_cells": 15,
+    "total_cells": 32
+  },
+  "observation_version": "r0-missing-observation-v11",
+  "stages": [
+    "plan"
+  ],
+  "intermediate_tables": {
+    "available": false,
+    "reason": "Clean/final buffers and receipts are retained; intermediate tables are not.",
+    "count": 0
+  },
+  "seconds": 2.517
+}

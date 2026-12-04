@@ -1,0 +1,52 @@
+{
+  "name": "op-uniform-ordinal-cpu",
+  "seed": 0,
+  "task_id": 0,
+  "status": "PASS",
+  "episode_id": "observed-sequence-2b87c81b6d93ef989416c7d3f278368e1e339679f9c69eada75c55dc4b047f29",
+  "archive": "41f570ef75c7ff3eec514b30dee21bfabc7c377f34ebee835e567e7dfc6f070c/groups/0/0/data-0.zip",
+  "rows": [
+    20,
+    30
+  ],
+  "schema": [
+    {
+      "column": 0,
+      "declared": true,
+      "kind": "ordinal",
+      "categories": [
+        "low",
+        "mid-low",
+        "mid-high",
+        "high"
+      ],
+      "category_count": 4,
+      "categories_truncated": false
+    },
+    {
+      "column": 1,
+      "declared": true,
+      "kind": "continuous",
+      "categories": [],
+      "category_count": 0,
+      "categories_truncated": false
+    }
+  ],
+  "mask": {
+    "final_missing_cells": 0,
+    "total_cells": 64
+  },
+  "observation_version": "r0-observation-sequence-v1",
+  "stages": [
+    "measurements",
+    "moments",
+    "encoding",
+    "mask"
+  ],
+  "intermediate_tables": {
+    "available": true,
+    "reason": null,
+    "count": 4
+  },
+  "seconds": 2.684
+}
