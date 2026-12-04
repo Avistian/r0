@@ -17,6 +17,7 @@ from r0.modules.priors.lib.joint_function_realization_decoding import (
 from r0.modules.priors.lib.joint_graph_admission import JointGraphAdmission
 from r0.modules.priors.lib.joint_operation_registry import JointOperationRegistry
 from r0.modules.priors.lib.joint_root_realization_decoding import joint_root_realization_from_dict
+from r0.modules.priors.lib.native_graph_request import NativeGraphRequest
 from r0.modules.priors.lib.parent_composition_plans import ParentFunctionPlan
 from r0.modules.priors.lib.raw_draw_capture import recorded_draw
 from r0.modules.priors.lib.raw_draw_records import RawDrawRecord
@@ -31,7 +32,8 @@ class FrozenConvertedFunctions:
         plan: ConvertedGraphPlan,
         registry: JointOperationRegistry,
     ):
-        self.request, self.registry = request, registry
+        self.request: ConvertedGraphRequest | NativeGraphRequest = request
+        self.registry = registry
         raw_limits = admit_converted_construction(request, plan, registry)
         self.raw = tuple(decode_fitted_raw_draw(gp_fields(d, RawDrawRecord)) for d in data["raw"])
         self.members: dict[tuple[str, ...], Any] = {}

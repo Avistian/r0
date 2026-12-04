@@ -21,10 +21,11 @@ explicit nonacceptance/abort behavior.
   states are checked against the effective per-attempt construction seed. Matching
   compares the complete emitted record, including execution metadata; it is not
   a migration guarantee across backend/version annotations.
-- `sampled-native` is deliberately limited to linear, quadratic and GP-RFF
-  node/root primitives. These regenerate primitive parameters without fitting a
-  learned function. Parent-composition reducers and fitted native families are
-  refused. The retained example uses native categorical softmax with Dirichlet
+- The initial `sampled-native` adapter covered only linear, quadratic and GP-RFF
+  primitives. The [frozen native follow-up](issue-28-frozen-native-quality.md) now
+  admits the full existing function catalog and native-parent composition without
+  refitting archived learned functions. Native-vector remains a separate lifecycle.
+  The earlier retained example uses native categorical softmax with Dirichlet
   frequencies; its exact paper joint hyperprior remains separately qualified.
 - A retained `OrderedObservationRequest` runs after raw construction and before
   the quality gate. Replay reconstructs the frozen raw source, reapplies the
@@ -36,7 +37,7 @@ explicit nonacceptance/abort behavior.
 - Quality requires finite observed inputs. Missingness therefore needs an admitted
   imputation stage before this gate. Other observation request types are refused.
 
-## Physical column projection remains explicit
+## Version2 physical column projection remains explicit
 
 An accepted observed candidate with constant columns cannot be sliced without a
 retained projection stage that also updates its observation schema, masks and
@@ -51,6 +52,10 @@ Unobserved candidates still use version1's supported column removal and posterio
 clearing. Fully observed candidates that need no removal preserve their complete
 observation custody. A lossy projection stage and arbitrary backend-error redraw
 remain concrete lifecycle gaps, not undisclosed source laws.
+
+The separate [v3 projection contract](issue-28-quality-column-projection.md)
+closes this operation when `project_observed_columns=True`; version2 retains its
+historical refusal.
 
 ## Reproduction and evidence
 

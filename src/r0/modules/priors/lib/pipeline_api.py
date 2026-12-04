@@ -143,6 +143,15 @@ from r0.modules.priors.lib.joint_pipeline_plans import (
 from r0.modules.priors.lib.joint_pipeline_realization import (
     JointPipelineRealization as JointPipelineRealization,
 )
+from r0.modules.priors.lib.native_frozen_custody import (
+    generate_frozen_native as generate_frozen_native,
+)
+from r0.modules.priors.lib.native_frozen_custody import (
+    native_graph_from_dict_frozen as native_graph_from_dict_frozen,
+)
+from r0.modules.priors.lib.native_graph_decoding import (
+    native_request_from_dict as native_request_from_dict,
+)
 from r0.modules.priors.lib.pipeline_redraw import (
     PipelineRedraw as PipelineRedraw,
 )
@@ -261,5 +270,8 @@ __all__ = [
     "sample_converted_graph",
     "converted_graph_from_dict_frozen",
     "generate_frozen_converted",
+    "generate_frozen_native",
+    "native_graph_from_dict_frozen",
+    "native_request_from_dict",
     "SampledConvertedGraph",
 ]

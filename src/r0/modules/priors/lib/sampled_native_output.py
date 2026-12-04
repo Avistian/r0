@@ -13,6 +13,12 @@ def generate_sampled_native(
     graph: SampledNativeGraph, *, seed: int, task_id: int, device: str = "cpu"
 ) -> TrainingTask:
     graph.validate_replay()
+    return emit_validated_native_graph(graph, seed=seed, task_id=task_id, device=device)
+
+
+def emit_validated_native_graph(
+    graph: SampledNativeGraph, *, seed: int, task_id: int, device: str = "cpu"
+) -> TrainingTask:
     task = generate_native_causal(graph.recipe, seed=seed, task_id=task_id, device=device)
     config = asdict(graph)
     source = {

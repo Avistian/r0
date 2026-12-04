@@ -144,8 +144,10 @@ def test_native_nonfitted_subset_and_saved_online(tmp_path: Path) -> None:
         stream.acknowledge(item.task_id, used_for_training=False)
         assert stream.state_dict()["trained"] == 0
     assert g.run_generation(request, tmp_path).attempted == 0
-    with pytest.raises(ValueError, match="fitted families require frozen adapter"):
-        g.source_quality_request(native_source("mlp"), p.SourceQualityPolicy("a1"))
+    assert (
+        g.source_quality_request(native_source("mlp"), p.SourceQualityPolicy("a1")).construction
+        is not None
+    )
 
 
 def observed_source(*, prune: bool = False) -> g.RunRequest:
