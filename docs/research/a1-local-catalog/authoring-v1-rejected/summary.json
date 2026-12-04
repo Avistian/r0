@@ -1,0 +1,69 @@
+{
+  "requested": 12,
+  "passed": 0,
+  "failed": 12,
+  "pending": 0,
+  "cases": [
+    {
+      "id": 0,
+      "kind": "regression",
+      "status": "FAIL"
+    },
+    {
+      "id": 1,
+      "kind": "regression",
+      "status": "FAIL"
+    },
+    {
+      "id": 2,
+      "kind": "regression",
+      "status": "FAIL"
+    },
+    {
+      "id": 3,
+      "kind": "regression",
+      "status": "FAIL"
+    },
+    {
+      "id": 4,
+      "kind": "binary",
+      "status": "FAIL"
+    },
+    {
+      "id": 5,
+      "kind": "binary",
+      "status": "FAIL"
+    },
+    {
+      "id": 6,
+      "kind": "binary",
+      "status": "FAIL"
+    },
+    {
+      "id": 7,
+      "kind": "binary",
+      "status": "FAIL"
+    },
+    {
+      "id": 8,
+      "kind": "multiclass",
+      "status": "FAIL"
+    },
+    {
+      "id": 9,
+      "kind": "multiclass",
+      "status": "FAIL"
+    },
+    {
+      "id": 10,
+      "kind": "multiclass",
+      "status": "FAIL"
+    },
+    {
+      "id": 11,
+      "kind": "multiclass",
+      "status": "FAIL"
+    }
+  ],
+  "scope": "finite independently addressed local lin/quad catalog capability; no private TabAbax law or training claim"
+}

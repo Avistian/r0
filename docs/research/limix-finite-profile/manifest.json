@@ -1,0 +1,700 @@
+{
+  "profile": "limix-fork-collider-r0-v1",
+  "cases": [
+    {
+      "id": 0,
+      "reducer": "mean",
+      "seed": 6300000
+    },
+    {
+      "id": 1,
+      "reducer": "mean",
+      "seed": 6300001
+    },
+    {
+      "id": 2,
+      "reducer": "weighted",
+      "seed": 6300002
+    },
+    {
+      "id": 3,
+      "reducer": "weighted",
+      "seed": 6300003
+    },
+    {
+      "id": 4,
+      "reducer": "product",
+      "seed": 6300004
+    },
+    {
+      "id": 5,
+      "reducer": "product",
+      "seed": 6300005
+    }
+  ],
+  "recipes": {
+    "mean": {
+      "task": {
+        "rows": 32,
+        "features": 1,
+        "signal_features": 1,
+        "active_features": 1,
+        "context_rows": 16,
+        "split": 0,
+        "noise_ratio": 0.0,
+        "task_type": "regression",
+        "classes": 0,
+        "separation": 1.0,
+        "class_offsets": [],
+        "version": "linear-v1"
+      },
+      "nodes": [
+        {
+          "parents": [],
+          "function": {
+            "matrix": [
+              [
+                1.0
+              ]
+            ],
+            "version": "frozen-linear-function-v1"
+          },
+          "root": {
+            "family": "uniform",
+            "width": 1,
+            "gaussian_factor": null,
+            "weights": null,
+            "factor": null,
+            "covariance_base": null,
+            "version": "joint-root-base-v1"
+          },
+          "noise_scale": [],
+          "exogenous": {
+            "inputs": {
+              "distribution": "gaussian",
+              "location": 0.0,
+              "scale": 1.0,
+              "df": 5.0,
+              "mixture_gap": 2.0,
+              "bound": null,
+              "version": "inputs-v1"
+            },
+            "version": "exogenous-v1",
+            "factor": [],
+            "geometry": "independent"
+          },
+          "noise_response": {
+            "offset": 1.0,
+            "strength": 0.0,
+            "power": 1.0
+          },
+          "pipeline": null,
+          "version": "functional-causal-node-v1"
+        },
+        {
+          "parents": [
+            0
+          ],
+          "function": {
+            "matrix": [
+              [
+                2.0
+              ]
+            ],
+            "version": "frozen-linear-function-v1"
+          },
+          "root": null,
+          "noise_scale": [],
+          "exogenous": {
+            "inputs": {
+              "distribution": "gaussian",
+              "location": 0.0,
+              "scale": 1.0,
+              "df": 5.0,
+              "mixture_gap": 2.0,
+              "bound": null,
+              "version": "inputs-v1"
+            },
+            "version": "exogenous-v1",
+            "factor": [],
+            "geometry": "independent"
+          },
+          "noise_response": {
+            "offset": 1.0,
+            "strength": 0.0,
+            "power": 1.0
+          },
+          "pipeline": null,
+          "version": "functional-causal-node-v1"
+        },
+        {
+          "parents": [
+            0
+          ],
+          "function": {
+            "input_width": 1,
+            "indices": [
+              0
+            ],
+            "matrices": [
+              [
+                [
+                  1.0,
+                  0.0
+                ],
+                [
+                  0.0,
+                  1.0
+                ]
+              ]
+            ],
+            "version": "frozen-quadratic-function-v1"
+          },
+          "root": null,
+          "noise_scale": [],
+          "exogenous": {
+            "inputs": {
+              "distribution": "gaussian",
+              "location": 0.0,
+              "scale": 1.0,
+              "df": 5.0,
+              "mixture_gap": 2.0,
+              "bound": null,
+              "version": "inputs-v1"
+            },
+            "version": "exogenous-v1",
+            "factor": [],
+            "geometry": "independent"
+          },
+          "noise_response": {
+            "offset": 1.0,
+            "strength": 0.0,
+            "power": 1.0
+          },
+          "pipeline": null,
+          "version": "functional-causal-node-v1"
+        },
+        {
+          "parents": [
+            1,
+            2
+          ],
+          "function": {
+            "children": [
+              {
+                "matrix": [
+                  [
+                    1.0
+                  ]
+                ],
+                "version": "frozen-linear-function-v1"
+              },
+              {
+                "matrix": [
+                  [
+                    1.0
+                  ]
+                ],
+                "version": "frozen-linear-function-v1"
+              }
+            ],
+            "aggregation": "mean",
+            "joint": null,
+            "weights": [],
+            "reducer": null,
+            "version": "frozen-parent-function-v1"
+          },
+          "root": null,
+          "noise_scale": [],
+          "exogenous": {
+            "inputs": {
+              "distribution": "gaussian",
+              "location": 0.0,
+              "scale": 1.0,
+              "df": 5.0,
+              "mixture_gap": 2.0,
+              "bound": null,
+              "version": "inputs-v1"
+            },
+            "version": "exogenous-v1",
+            "factor": [],
+            "geometry": "independent"
+          },
+          "noise_response": {
+            "offset": 1.0,
+            "strength": 0.0,
+            "power": 1.0
+          },
+          "pipeline": null,
+          "version": "functional-causal-node-v1"
+        }
+      ],
+      "observed": [
+        [
+          0,
+          0
+        ]
+      ],
+      "target": [
+        [
+          3,
+          0
+        ]
+      ],
+      "limits": {
+        "nodes": 1024,
+        "node_channels": 1024,
+        "total_channels": 8192,
+        "parameters": 1000000,
+        "working_bytes": 268435456
+      },
+      "version": "functional-causal-v1"
+    },
+    "weighted": {
+      "task": {
+        "rows": 32,
+        "features": 1,
+        "signal_features": 1,
+        "active_features": 1,
+        "context_rows": 16,
+        "split": 0,
+        "noise_ratio": 0.0,
+        "task_type": "regression",
+        "classes": 0,
+        "separation": 1.0,
+        "class_offsets": [],
+        "version": "linear-v1"
+      },
+      "nodes": [
+        {
+          "parents": [],
+          "function": {
+            "matrix": [
+              [
+                1.0
+              ]
+            ],
+            "version": "frozen-linear-function-v1"
+          },
+          "root": {
+            "family": "uniform",
+            "width": 1,
+            "gaussian_factor": null,
+            "weights": null,
+            "factor": null,
+            "covariance_base": null,
+            "version": "joint-root-base-v1"
+          },
+          "noise_scale": [],
+          "exogenous": {
+            "inputs": {
+              "distribution": "gaussian",
+              "location": 0.0,
+              "scale": 1.0,
+              "df": 5.0,
+              "mixture_gap": 2.0,
+              "bound": null,
+              "version": "inputs-v1"
+            },
+            "version": "exogenous-v1",
+            "factor": [],
+            "geometry": "independent"
+          },
+          "noise_response": {
+            "offset": 1.0,
+            "strength": 0.0,
+            "power": 1.0
+          },
+          "pipeline": null,
+          "version": "functional-causal-node-v1"
+        },
+        {
+          "parents": [
+            0
+          ],
+          "function": {
+            "matrix": [
+              [
+                2.0
+              ]
+            ],
+            "version": "frozen-linear-function-v1"
+          },
+          "root": null,
+          "noise_scale": [],
+          "exogenous": {
+            "inputs": {
+              "distribution": "gaussian",
+              "location": 0.0,
+              "scale": 1.0,
+              "df": 5.0,
+              "mixture_gap": 2.0,
+              "bound": null,
+              "version": "inputs-v1"
+            },
+            "version": "exogenous-v1",
+            "factor": [],
+            "geometry": "independent"
+          },
+          "noise_response": {
+            "offset": 1.0,
+            "strength": 0.0,
+            "power": 1.0
+          },
+          "pipeline": null,
+          "version": "functional-causal-node-v1"
+        },
+        {
+          "parents": [
+            0
+          ],
+          "function": {
+            "input_width": 1,
+            "indices": [
+              0
+            ],
+            "matrices": [
+              [
+                [
+                  1.0,
+                  0.0
+                ],
+                [
+                  0.0,
+                  1.0
+                ]
+              ]
+            ],
+            "version": "frozen-quadratic-function-v1"
+          },
+          "root": null,
+          "noise_scale": [],
+          "exogenous": {
+            "inputs": {
+              "distribution": "gaussian",
+              "location": 0.0,
+              "scale": 1.0,
+              "df": 5.0,
+              "mixture_gap": 2.0,
+              "bound": null,
+              "version": "inputs-v1"
+            },
+            "version": "exogenous-v1",
+            "factor": [],
+            "geometry": "independent"
+          },
+          "noise_response": {
+            "offset": 1.0,
+            "strength": 0.0,
+            "power": 1.0
+          },
+          "pipeline": null,
+          "version": "functional-causal-node-v1"
+        },
+        {
+          "parents": [
+            1,
+            2
+          ],
+          "function": {
+            "children": [
+              {
+                "matrix": [
+                  [
+                    1.0
+                  ]
+                ],
+                "version": "frozen-linear-function-v1"
+              },
+              {
+                "matrix": [
+                  [
+                    1.0
+                  ]
+                ],
+                "version": "frozen-linear-function-v1"
+              }
+            ],
+            "aggregation": "weighted",
+            "joint": null,
+            "weights": [
+              0.25,
+              0.75
+            ],
+            "reducer": null,
+            "version": "frozen-parent-function-v1"
+          },
+          "root": null,
+          "noise_scale": [],
+          "exogenous": {
+            "inputs": {
+              "distribution": "gaussian",
+              "location": 0.0,
+              "scale": 1.0,
+              "df": 5.0,
+              "mixture_gap": 2.0,
+              "bound": null,
+              "version": "inputs-v1"
+            },
+            "version": "exogenous-v1",
+            "factor": [],
+            "geometry": "independent"
+          },
+          "noise_response": {
+            "offset": 1.0,
+            "strength": 0.0,
+            "power": 1.0
+          },
+          "pipeline": null,
+          "version": "functional-causal-node-v1"
+        }
+      ],
+      "observed": [
+        [
+          0,
+          0
+        ]
+      ],
+      "target": [
+        [
+          3,
+          0
+        ]
+      ],
+      "limits": {
+        "nodes": 1024,
+        "node_channels": 1024,
+        "total_channels": 8192,
+        "parameters": 1000000,
+        "working_bytes": 268435456
+      },
+      "version": "functional-causal-v1"
+    },
+    "product": {
+      "task": {
+        "rows": 32,
+        "features": 1,
+        "signal_features": 1,
+        "active_features": 1,
+        "context_rows": 16,
+        "split": 0,
+        "noise_ratio": 0.0,
+        "task_type": "regression",
+        "classes": 0,
+        "separation": 1.0,
+        "class_offsets": [],
+        "version": "linear-v1"
+      },
+      "nodes": [
+        {
+          "parents": [],
+          "function": {
+            "matrix": [
+              [
+                1.0
+              ]
+            ],
+            "version": "frozen-linear-function-v1"
+          },
+          "root": {
+            "family": "uniform",
+            "width": 1,
+            "gaussian_factor": null,
+            "weights": null,
+            "factor": null,
+            "covariance_base": null,
+            "version": "joint-root-base-v1"
+          },
+          "noise_scale": [],
+          "exogenous": {
+            "inputs": {
+              "distribution": "gaussian",
+              "location": 0.0,
+              "scale": 1.0,
+              "df": 5.0,
+              "mixture_gap": 2.0,
+              "bound": null,
+              "version": "inputs-v1"
+            },
+            "version": "exogenous-v1",
+            "factor": [],
+            "geometry": "independent"
+          },
+          "noise_response": {
+            "offset": 1.0,
+            "strength": 0.0,
+            "power": 1.0
+          },
+          "pipeline": null,
+          "version": "functional-causal-node-v1"
+        },
+        {
+          "parents": [
+            0
+          ],
+          "function": {
+            "matrix": [
+              [
+                2.0
+              ]
+            ],
+            "version": "frozen-linear-function-v1"
+          },
+          "root": null,
+          "noise_scale": [],
+          "exogenous": {
+            "inputs": {
+              "distribution": "gaussian",
+              "location": 0.0,
+              "scale": 1.0,
+              "df": 5.0,
+              "mixture_gap": 2.0,
+              "bound": null,
+              "version": "inputs-v1"
+            },
+            "version": "exogenous-v1",
+            "factor": [],
+            "geometry": "independent"
+          },
+          "noise_response": {
+            "offset": 1.0,
+            "strength": 0.0,
+            "power": 1.0
+          },
+          "pipeline": null,
+          "version": "functional-causal-node-v1"
+        },
+        {
+          "parents": [
+            0
+          ],
+          "function": {
+            "input_width": 1,
+            "indices": [
+              0
+            ],
+            "matrices": [
+              [
+                [
+                  1.0,
+                  0.0
+                ],
+                [
+                  0.0,
+                  1.0
+                ]
+              ]
+            ],
+            "version": "frozen-quadratic-function-v1"
+          },
+          "root": null,
+          "noise_scale": [],
+          "exogenous": {
+            "inputs": {
+              "distribution": "gaussian",
+              "location": 0.0,
+              "scale": 1.0,
+              "df": 5.0,
+              "mixture_gap": 2.0,
+              "bound": null,
+              "version": "inputs-v1"
+            },
+            "version": "exogenous-v1",
+            "factor": [],
+            "geometry": "independent"
+          },
+          "noise_response": {
+            "offset": 1.0,
+            "strength": 0.0,
+            "power": 1.0
+          },
+          "pipeline": null,
+          "version": "functional-causal-node-v1"
+        },
+        {
+          "parents": [
+            1,
+            2
+          ],
+          "function": {
+            "children": [
+              {
+                "matrix": [
+                  [
+                    1.0
+                  ]
+                ],
+                "version": "frozen-linear-function-v1"
+              },
+              {
+                "matrix": [
+                  [
+                    1.0
+                  ]
+                ],
+                "version": "frozen-linear-function-v1"
+              }
+            ],
+            "aggregation": "product",
+            "joint": null,
+            "weights": [],
+            "reducer": null,
+            "version": "frozen-parent-function-v1"
+          },
+          "root": null,
+          "noise_scale": [],
+          "exogenous": {
+            "inputs": {
+              "distribution": "gaussian",
+              "location": 0.0,
+              "scale": 1.0,
+              "df": 5.0,
+              "mixture_gap": 2.0,
+              "bound": null,
+              "version": "inputs-v1"
+            },
+            "version": "exogenous-v1",
+            "factor": [],
+            "geometry": "independent"
+          },
+          "noise_response": {
+            "offset": 1.0,
+            "strength": 0.0,
+            "power": 1.0
+          },
+          "pipeline": null,
+          "version": "functional-causal-node-v1"
+        }
+      ],
+      "observed": [
+        [
+          0,
+          0
+        ]
+      ],
+      "target": [
+        [
+          3,
+          0
+        ]
+      ],
+      "limits": {
+        "nodes": 1024,
+        "node_channels": 1024,
+        "total_channels": 8192,
+        "parameters": 1000000,
+        "working_bytes": 268435456
+      },
+      "version": "functional-causal-v1"
+    }
+  },
+  "observation": {
+    "sequence_json": "{\"limits\":{\"node_channels\":1024,\"nodes\":1024,\"parameters\":1000000,\"total_channels\":8192,\"working_bytes\":268435456},\"stages\":[{\"controls\":{\"specs\":[{\"columns\":[0],\"kind\":\"affine\",\"parameters\":[[\"scale\",2.0],[\"shift\",1.0]]},{\"columns\":[0],\"kind\":\"signed-log1p\",\"parameters\":[]}]},\"kind\":\"measurements\"}],\"version\":\"r0-observation-sequence-plan-v1\"}",
+    "seed": 30,
+    "latent": [],
+    "latent_provenance": null,
+    "version": "ordered-observation-request-v1"
+  },
+  "source_laws": "authored finite constants; no LimiX mixture or unnamed catalogs inferred",
+  "training": "NOT_RUN"
+}
