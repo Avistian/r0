@@ -1,0 +1,6 @@
+{
+  "status": "FAIL",
+  "url": "http://127.0.0.1:8801/",
+  "steps": [],
+  "error": "AssertionError [ERR_ASSERTION]: Generation failed; attempt records retained in /tmp/r0-chain-ui-browser-data/.attempts/1d6fc999cef67761aeaf7d2a66c2556a6246026e92029a9dda559e9f0c9fe419. Timed out: False.  {'attempted': 1, 'completed': 0, 'cuda': None, 'device': 'cpu', 'failed': 1, 'generated': 0, 'generated_per_second': 0.0, 'generation_seconds': 0.05909509399498347, 'gpu_peak_allocated_bytes': None, 'hardware': 'aarch64', 'numpy': '2.5.5', 'peak_rss_bytes': 413396992, 'pending': 0, 'python': '3.12.3', 'status': 'FAILED_TASKS', 'torch': '2.15.0+cpu'}\n\n'error' !== ''\n"
+}

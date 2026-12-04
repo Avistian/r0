@@ -8,7 +8,7 @@ from typing import Any
 
 import pytest
 
-from r0.modules.explorer import show_colab_explorer
+from r0.modules.explorer import ExplorerSession, show_colab_explorer
 
 
 @pytest.mark.parametrize(
@@ -55,7 +55,9 @@ def test_notebook_registers_callback_and_returns_structured_errors(
     assert 'id="feature-hist"' in displayed[0]
     assert "window.r0token =" not in displayed[0]
     response = callbacks[name]("examples", {})["application/json"]
-    assert len(response["examples"]) == 10
+    assert response["examples"] == ExplorerSession(tmp_path).request("examples", {})["examples"]
+    assert "Linear" in response["examples"]
+    assert "Causal chain example (linear fork)" in response["examples"]
     assert response["output_dir"] == str(tmp_path)
     failure = callbacks[name]("row", {"index": 0})["application/json"]
     assert failure == {"error": "generate or open a dataset first"}
