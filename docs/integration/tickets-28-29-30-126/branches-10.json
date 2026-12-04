@@ -1,0 +1,202 @@
+[
+  {
+    "ref": "refs/remotes/origin/docs/explorer-catalog-final",
+    "tip": "f16a1aecf92ac9f5a77fa42cec0abf680cbccedc",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/remotes/origin/docs/f1-mixture-witness",
+    "tip": "31936a2e568654a51a563af066bd5409c7b3ab88",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/remotes/origin/docs/finite-readiness-observation",
+    "tip": "0c5da7c5b6264d2760c7e83514ea7dc56a865b5c",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/remotes/origin/docs/fresh-probe-controls",
+    "tip": "1bb58421208b4629c9e165ddee92b980f77b4dc1",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/remotes/origin/docs/generator-delivery-index",
+    "tip": "2314aecb898b0c27b2d16cd06e1af91f8f4fefe0",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/remotes/origin/docs/generator-gap-followup-status",
+    "tip": "c3104d57eb655ff07ab905c52bafeb20ce590c7b",
+    "state": "PATCH_EQUIVALENT"
+  },
+  {
+    "ref": "refs/remotes/origin/docs/generator-usefulness-gate",
+    "tip": "c3d764aa814a1625f2b6652c9b3b52057ed00470",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/remotes/origin/docs/gpu-generation-qualification",
+    "tip": "8b140722c87d1ef2e15b11e7bbc30f60ee5cf11f",
+    "state": "PATCH_EQUIVALENT"
+  },
+  {
+    "ref": "refs/remotes/origin/docs/graph-network-qualification",
+    "tip": "a67801f08052af393c88125418f9c07975cdd57c",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/remotes/origin/docs/issue-23-generators",
+    "tip": "ab01fbf3d68c274713dff7654c375d3235aca31f",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/remotes/origin/docs/issue28-30-semantic-reconciliation",
+    "tip": "ec896ee63a7529330717a89cb58ad98e1c280825",
+    "state": "PATCH_EQUIVALENT"
+  },
+  {
+    "ref": "refs/remotes/origin/docs/issue28-family-census",
+    "tip": "f1ee7541a910c08d797350d0e7c4f05fbe3787b5",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/remotes/origin/docs/issue28-paper-delivery-audit",
+    "tip": "e453bd4b5279eb2655fe10b7e7ec0f4dca85e248",
+    "state": "PATCH_EQUIVALENT"
+  },
+  {
+    "ref": "refs/remotes/origin/docs/issue28-semantic-status",
+    "tip": "18705837f3e88a09e99d8e93ae9d986f2f26790c",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/remotes/origin/docs/issue29-delivery-dispositions",
+    "tip": "6c4401acdd8683a73ceca8305d03fd75e738a5e8",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/remotes/origin/docs/issue29-scoped-closure",
+    "tip": "b8c05d8bdcb1b6600b863efd231ea50917a82fb8",
+    "state": "PATCH_EQUIVALENT"
+  },
+  {
+    "ref": "refs/remotes/origin/docs/issue30-a1-native-assembly",
+    "tip": "8973a14a9a1effadef7cd268d283279890eb714d",
+    "state": "PATCH_EQUIVALENT"
+  },
+  {
+    "ref": "refs/remotes/origin/docs/issue30-inventory-reconciliation",
+    "tip": "29021bca6186992f644058ae6e1ad05233f3ca38",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/remotes/origin/docs/issue30-m1-mixture",
+    "tip": "d986faf5e3997e53a86e3743c2c2665aa22780ea",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/remotes/origin/docs/issue30-m2-composition",
+    "tip": "91b95a8e4152cd212b4b4a4f73a97ab95052c0e8",
+    "state": "PATCH_EQUIVALENT"
+  },
+  {
+    "ref": "refs/remotes/origin/docs/issue30-op-maps",
+    "tip": "3abf65fe84aa68e05131ad2b2f6c97d35f48297e",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/remotes/origin/docs/issue30-p2-component-assembly",
+    "tip": "73fbf78c7013714ec9502a62bf56b25a725b1254",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/remotes/origin/docs/issue30-paper-status",
+    "tip": "24db4fb201d1dbc962e59dd6aaa01672740a53ef",
+    "state": "PATCH_EQUIVALENT"
+  },
+  {
+    "ref": "refs/remotes/origin/docs/issue30-recipe-proof-map",
+    "tip": "acf48e2c3d9ac41a00d370ce947cbecde1b7fa37",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/remotes/origin/docs/issue30-scoped-evidence",
+    "tip": "5f5992ef5049cc5bf1f52c16be5e138b980b1238",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/remotes/origin/docs/joint-observation-acceptance",
+    "tip": "2c5913309ce90eec54d59401bd91cbd36134ee1e",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/remotes/origin/docs/limix-source-reconciliation",
+    "tip": "043d13c5073c8bab70fd8959537fdf35b5c89d3e",
+    "state": "PATCH_EQUIVALENT"
+  },
+  {
+    "ref": "refs/remotes/origin/docs/p1-mixture-bounded",
+    "tip": "ad53651a8c8519539ce54513e4b387feeaecd82f",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/remotes/origin/docs/p1-pfn-source-configs",
+    "tip": "253df0d2ac13914177ed0c6d341047a5064978b6",
+    "state": "PATCH_EQUIVALENT"
+  },
+  {
+    "ref": "refs/remotes/origin/docs/qualified-colab-generator-pin",
+    "tip": "1e870b2a95f858a0040e14c3a1ea96d4e3088fa0",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/remotes/origin/docs/readout-edit-witness",
+    "tip": "92479841ade08ef7bed1deced6ffa16f561ab0da",
+    "state": "PATCH_EQUIVALENT"
+  },
+  {
+    "ref": "refs/remotes/origin/docs/ticket-closure-delivery",
+    "tip": "1b31343a43b4008d169790c31295a2af2d0990e9",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/remotes/origin/docs/tree-final-acceptance",
+    "tip": "c63f5b3b989efc0e42d595b23f1d9af2f7909d02",
+    "state": "PATCH_EQUIVALENT"
+  },
+  {
+    "ref": "refs/remotes/origin/docs/tree-ticket-closure",
+    "tip": "129f35e7e9531195ccbceafaec5164ae33cbff04",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/remotes/origin/evidence/activation-inventory-numerics",
+    "tip": "807c96158b893df1c5d14360df8f1c5955e0ea0b",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/remotes/origin/evidence/corpus-learning-curves",
+    "tip": "5710714125755930f7c6bd7225373e960db1d986",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/remotes/origin/evidence/issue-28-raw-capture",
+    "tip": "4f80f9cab590cacf88f1bc463ca939a6ccccfc16",
+    "state": "PATCH_EQUIVALENT"
+  },
+  {
+    "ref": "refs/remotes/origin/evidence/native-category-numerics",
+    "tip": "0600d2a665994a0cee7344af79c6674534e266fd",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/remotes/origin/feat/batch-matched-policy",
+    "tip": "c4157de15c93e6b88705ad4ae66a2a6ea84fa29f",
+    "state": "PATCH_EQUIVALENT"
+  },
+  {
+    "ref": "refs/remotes/origin/feat/bound-source-quality-retries",
+    "tip": "f58ad8b77cc0293c7b0a67e5c7d6e296eefc42f0",
+    "state": "PATCH_EQUIVALENT"
+  }
+]

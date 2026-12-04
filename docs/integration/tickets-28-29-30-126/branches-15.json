@@ -1,0 +1,57 @@
+[
+  {
+    "ref": "refs/remotes/origin/refactor/priors-joint-facade",
+    "tip": "74de50dd7ad194ebb0b8812c4169183fcccd4470",
+    "state": "PATCH_EQUIVALENT"
+  },
+  {
+    "ref": "refs/remotes/origin/refactor/source-generation-seam",
+    "tip": "eab23bda38fd54cfc5b9534c569c5b6145e93899",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/remotes/origin/refactor/typed-emission-uniform-contract",
+    "tip": "c4e718d385fbf3f7d20ac4e77be22f3e349c5343",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/remotes/origin/test/fast-comparison-subprocess-budget",
+    "tip": "0d6b423ed066add899eaf359035c4c9cfe798801",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/remotes/origin/test/fast-default-suite",
+    "tip": "0de9b4ef3e47cbd684c1c8debec4745128ebf3ec",
+    "state": "PATCH_EQUIVALENT"
+  },
+  {
+    "ref": "refs/remotes/origin/test/fast-default-thread-bounds",
+    "tip": "dafe717e5b5d63a47ee804e9818821b6da3f93a9",
+    "state": "PATCH_EQUIVALENT"
+  },
+  {
+    "ref": "refs/remotes/origin/test/issue30-gp-lifecycle-readiness",
+    "tip": "4bef0cfeed54d427ab468ced7b9dac6c92abde90",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/remotes/origin/test/issue30-observation-readiness",
+    "tip": "0142b4a43801ce5e0989f4bdda3d418bddefeb8b",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/remotes/origin/test/issue30-population-lifecycle-readiness",
+    "tip": "c9425670ea9a3708ee00dd12c521e037f675cca3",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/remotes/origin/test/nonzero-innovation-witness",
+    "tip": "3a30096d19fa13cb76e8e2a05d613e381a3693c0",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/remotes/origin/test/pfn-initializer-numerical-witness",
+    "tip": "4c7b30b9df948949730070f3e3860cab1d0a3347",
+    "state": "ANCESTOR"
+  }
+]

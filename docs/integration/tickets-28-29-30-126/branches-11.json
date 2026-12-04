@@ -1,0 +1,202 @@
+[
+  {
+    "ref": "refs/remotes/origin/feat/categorical-quality-custody",
+    "tip": "c0d61d4afd4ce2047fe2ba7060161bb6353679b2",
+    "state": "PATCH_EQUIVALENT"
+  },
+  {
+    "ref": "refs/remotes/origin/feat/chain-generation-traces",
+    "tip": "9547ecaf5d0f8e859571387ed114fe6fa0689bb2",
+    "state": "PATCH_EQUIVALENT"
+  },
+  {
+    "ref": "refs/remotes/origin/feat/community-observation-selection",
+    "tip": "72769f9c4f817ef8bf8f9dc2d6ba54a7b1d53eeb",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/remotes/origin/feat/context-learning-curves",
+    "tip": "46e99591cebc9d6ef935657b7bb776b74224a270",
+    "state": "PATCH_EQUIVALENT"
+  },
+  {
+    "ref": "refs/remotes/origin/feat/converted-frozen-custody",
+    "tip": "af097dc333e1c1a44f432d35bc51a1b190ddf8c7",
+    "state": "PATCH_EQUIVALENT"
+  },
+  {
+    "ref": "refs/remotes/origin/feat/cyclic-feature-rotation",
+    "tip": "ffefa013295794d6c527d1c1f7aeb9e3761fa54b",
+    "state": "PATCH_EQUIVALENT"
+  },
+  {
+    "ref": "refs/remotes/origin/feat/dataset-geometry-hyperpriors",
+    "tip": "e601e40a871243ae349e64df25579f885ce714ac",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/remotes/origin/feat/distribution-scaled-edge-noise",
+    "tip": "5630c5cf4b9163708e9fd1b94c262e55a18dd0d2",
+    "state": "PATCH_EQUIVALENT"
+  },
+  {
+    "ref": "refs/remotes/origin/feat/explorer-adaptive-history-ui",
+    "tip": "a9b23d42676721fd693f49bc69c9c902ca41facb",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/remotes/origin/feat/explorer-batch-policy",
+    "tip": "b6bb64777498804e1ac6dd422d1d464e1c4be5d2",
+    "state": "PATCH_EQUIVALENT"
+  },
+  {
+    "ref": "refs/remotes/origin/feat/explorer-causal-chains",
+    "tip": "9fabe06cb302bc585382a732e1a455b1121391cc",
+    "state": "PATCH_EQUIVALENT"
+  },
+  {
+    "ref": "refs/remotes/origin/feat/explorer-dual-target-ui",
+    "tip": "4b10d6d78f4bef5e6557e51a0be074d18ca4fa84",
+    "state": "PATCH_EQUIVALENT"
+  },
+  {
+    "ref": "refs/remotes/origin/feat/explorer-edge-geometry",
+    "tip": "7877e862d05d6e0d6ab03d8e374a6f2b1ff75f2c",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/remotes/origin/feat/explorer-frozen-chain-ui",
+    "tip": "80b0f6ef7acd47cb78c6f673c474e720eb134b98",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/remotes/origin/feat/explorer-generator-catalog",
+    "tip": "5abe95b444da9e3fb472ffd9e34f9f82a8dbeaa2",
+    "state": "PATCH_EQUIVALENT"
+  },
+  {
+    "ref": "refs/remotes/origin/feat/explorer-gp-chains",
+    "tip": "4fc07c16507abe272203df2453e1a84a197bc502",
+    "state": "PATCH_EQUIVALENT"
+  },
+  {
+    "ref": "refs/remotes/origin/feat/explorer-gp-policy-ui",
+    "tip": "1994ff3973af2503bf1fe622373f22cccc2604ae",
+    "state": "PATCH_EQUIVALENT"
+  },
+  {
+    "ref": "refs/remotes/origin/feat/explorer-learning-examples",
+    "tip": "5ea379377830f8494153d89a4c47fbb21ec16eac",
+    "state": "PATCH_EQUIVALENT"
+  },
+  {
+    "ref": "refs/remotes/origin/feat/explorer-mechanism-workbenches",
+    "tip": "6f8eeccd5c5ac33c412b9d9dfd37b79f96c39c72",
+    "state": "PATCH_EQUIVALENT"
+  },
+  {
+    "ref": "refs/remotes/origin/feat/explorer-mixture-comparison",
+    "tip": "e24da0bf32a7b2df78095fd91cbc8d19d2cca473",
+    "state": "PATCH_EQUIVALENT"
+  },
+  {
+    "ref": "refs/remotes/origin/feat/explorer-mixture-ui",
+    "tip": "ff2ca3c79e0c8bdab570ac5a2adee18c356c24c6",
+    "state": "PATCH_EQUIVALENT"
+  },
+  {
+    "ref": "refs/remotes/origin/feat/explorer-network-diagnostics",
+    "tip": "ac16a30e2ea8031a105875ca0288e38aba5b0acc",
+    "state": "PATCH_EQUIVALENT"
+  },
+  {
+    "ref": "refs/remotes/origin/feat/explorer-observation-compare-ui",
+    "tip": "bcd7ab25b7f92f374ff4254a70a7fd4481b08bfb",
+    "state": "PATCH_EQUIVALENT"
+  },
+  {
+    "ref": "refs/remotes/origin/feat/explorer-observation-intervention-lessons",
+    "tip": "06398f0ffdad585ac537b66bae5cf66e29c88b9b",
+    "state": "PATCH_EQUIVALENT"
+  },
+  {
+    "ref": "refs/remotes/origin/feat/explorer-observation-presets",
+    "tip": "71ec17d7f3f77800d35ae710f5cc51972c149bf9",
+    "state": "PATCH_EQUIVALENT"
+  },
+  {
+    "ref": "refs/remotes/origin/feat/explorer-population-tree-bindings",
+    "tip": "242d17008ade733eaaeb0469ae77dc64c82e21f1",
+    "state": "PATCH_EQUIVALENT"
+  },
+  {
+    "ref": "refs/remotes/origin/feat/explorer-rejection-cohort-ui",
+    "tip": "8eb7bfb4d23bc54956720b565224bd2272c189bc",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/remotes/origin/feat/explorer-rejection-ui",
+    "tip": "d2bff69ced1124af74564f19aecddc86d8cec493",
+    "state": "PATCH_EQUIVALENT"
+  },
+  {
+    "ref": "refs/remotes/origin/feat/explorer-retry-tree-selection",
+    "tip": "53b8aa42073b2a27015e2c18df84c56f31649813",
+    "state": "PATCH_EQUIVALENT"
+  },
+  {
+    "ref": "refs/remotes/origin/feat/explorer-row-chain-ui",
+    "tip": "c230642375e534e4b316b055dfdde0fef5bf11db",
+    "state": "PATCH_EQUIVALENT"
+  },
+  {
+    "ref": "refs/remotes/origin/feat/explorer-row-population-policy-ui",
+    "tip": "bb0fdde1b4627a08058545319dca125689da549b",
+    "state": "PATCH_EQUIVALENT"
+  },
+  {
+    "ref": "refs/remotes/origin/feat/explorer-sampled-xgboost-ui",
+    "tip": "841a3289bbfc777d3f0cc6d97680bc012691461d",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/remotes/origin/feat/explorer-seed-diversity-ui",
+    "tip": "eb5f962497cb9d23e2b8e850f692f6dcc3543636",
+    "state": "PATCH_EQUIVALENT"
+  },
+  {
+    "ref": "refs/remotes/origin/feat/explorer-simple-start",
+    "tip": "fd687c92ac353dd3698e06c2873b9f4c8c62a612",
+    "state": "PATCH_EQUIVALENT"
+  },
+  {
+    "ref": "refs/remotes/origin/feat/explorer-spatial-presets",
+    "tip": "a8220081fd96eaa6140564d958f2533ef78c0d85",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/remotes/origin/feat/explorer-trace-ancestry",
+    "tip": "5d5fcfc7921507f15d59b6b5e380c8c1a12edf60",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/remotes/origin/feat/explorer-tree-portfolio-labels",
+    "tip": "4787c5a7e8da39ade427243c69aabdc949081938",
+    "state": "PATCH_EQUIVALENT"
+  },
+  {
+    "ref": "refs/remotes/origin/feat/explorer-tree-presets",
+    "tip": "7d256619853af75be7d880cb441667238586de4a",
+    "state": "PATCH_EQUIVALENT"
+  },
+  {
+    "ref": "refs/remotes/origin/feat/explorer-tree-response-ui",
+    "tip": "a831f605050225c44919dda11262001402b2dc12",
+    "state": "PATCH_EQUIVALENT"
+  },
+  {
+    "ref": "refs/remotes/origin/feat/explorer-typed-parent-ui",
+    "tip": "f08f0c598fc2e5bafa1f8f0266a9422bafffca9c",
+    "state": "ANCESTOR"
+  }
+]

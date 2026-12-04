@@ -1,5 +1,9 @@
 # r0 — agents start here
 
+## Pull requests
+All PRs target `main`. Verify the PR base before publishing and confirm the delivered
+commit is reachable from `origin/main` before reporting it merged to main.
+
 ## Verification checks
 Environment setup and deliberate reuse: [README](README.md#verification-environments).
 Before you report a change to `src/` as complete, run in order:

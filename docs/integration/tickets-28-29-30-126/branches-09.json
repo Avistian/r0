@@ -1,0 +1,208 @@
+[
+  {
+    "ref": "refs/heads/review/issue-28-calibrated-query",
+    "tip": "4210709feed1aeba5e8e2e40499017fa9ce02383",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/heads/review/issue-28-calibrated-reference",
+    "tip": "26adfe62d5b9fe889b50a8e94924618e3b5fbf38",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/heads/review/issue-28-calibrated-workbench",
+    "tip": "0afa2cd1b2cec2d8201a32f70fcd9205593e0c23",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/heads/review/issue-28-calibration-core",
+    "tip": "87bcd2afb4505a2890f565667f75a7b1b1959685",
+    "state": "SUPERSEDED",
+    "replacements": {
+      "87bcd2afb4505a2890f565667f75a7b1b1959685": "3f2e84ccef6b32b612229e76c0d512785d1af62e"
+    }
+  },
+  {
+    "ref": "refs/heads/review/issue-28-calibration-merge",
+    "tip": "a19adab1c805a0d0338479201109f0a6624eeb64",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/heads/review/issue-28-gp-fit-continuation",
+    "tip": "759b5115721ac0f7bc41f19ad3b164cccc320d7b",
+    "state": "PATCH_EQUIVALENT"
+  },
+  {
+    "ref": "refs/heads/review/issue-28-gp-fit-final",
+    "tip": "d99863e4c69f3e6f6722a5d886a7731f020a6f2a",
+    "state": "PATCH_EQUIVALENT"
+  },
+  {
+    "ref": "refs/heads/review/issue-28-gp-fit-functional",
+    "tip": "5021a0f84f9ac90dad7b3a90e83840f8442eeb5c",
+    "state": "PATCH_EQUIVALENT"
+  },
+  {
+    "ref": "refs/heads/review/issue-28-gp-fit-inspection",
+    "tip": "418bcba3eb0716adb446f850189217360b98d7db",
+    "state": "PATCH_EQUIVALENT"
+  },
+  {
+    "ref": "refs/heads/review/issue-28-gp-fit-ui",
+    "tip": "f80c6a720d51f3ddd8266c73750c63d8ed88d503",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/heads/review/issue-28-gp-fit-ui-continuation",
+    "tip": "a03ad937b9689b1aa9b54bacb1afae5cf17598dc",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/heads/review/issue-28-gp-fixed-query",
+    "tip": "b3301449260361b2473a59aa7fb5c640a9fa86de",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/heads/review/issue-28-gp-intervention-notice",
+    "tip": "85b927822314a18a34a42ffea8305d7c72d3b23e",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/heads/review/issue-28-gp-intervention-ui",
+    "tip": "99f6198586fb43ec36afcef0d2ecbcdbc0b0e734",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/heads/review/issue-28-gp-intervention-ui-final",
+    "tip": "ab71ad1ef704c889e6a424a95df421828b0e633b",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/heads/review/issue-28-gp-query-continuation",
+    "tip": "0d72066306fc665a1ec5c5fb3cdccdae0cbb4371",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/heads/review/issue-28-gp-query-workbench",
+    "tip": "1b9217fea3bdaeeb9a7e513c18ee3e62eabc6c68",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/heads/review/issue-28-gp-root-continuation",
+    "tip": "b8e07b4ead550855439b31a13e013ab57b52ee7a",
+    "state": "PATCH_EQUIVALENT"
+  },
+  {
+    "ref": "refs/heads/review/issue-28-gp-root-interventions",
+    "tip": "f0f676a495b7a1287c49f9752b1b0e8717737747",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/heads/review/issue-28-gp-root-references",
+    "tip": "7e83ad00ad48c12cb8e8cff92ac95defa5d2817b",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/heads/review/issue-28-gp-root-ui",
+    "tip": "c214c0e641245cf766f19bfb6ea5fb8c8a746354",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/heads/review/issue-28-gp-root-ui-continuation",
+    "tip": "c9be161520d26a7ad341df7204e36978a3f8744c",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/heads/review/issue-28-population-reference-complete",
+    "tip": "c0f206cda24aa5560aa132eb8d9ed9b6f0d60ecc",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/heads/review/issue-28-population-reference-final",
+    "tip": "20c77bcc8a06a76775f417a652cd8b0094a30d28",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/heads/review/issue-28-population-reference-whole",
+    "tip": "7e16d3bd0a67d5dcc81f611c57c6c7b019acbcba",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/heads/review/issue-28-prototype-batch-ui",
+    "tip": "d71b8c54966d99d49876f1fb76c2be33873891e6",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/heads/review/issue-28-prototype-graphs",
+    "tip": "2df27e519a03b32e5d86922be01498e1b42b8e90",
+    "state": "PATCH_EQUIVALENT"
+  },
+  {
+    "ref": "refs/heads/review/issue-28-source-noise-ui",
+    "tip": "4c9a1e7757193ea06abeba5919e57b69a7520bba",
+    "state": "PATCH_EQUIVALENT"
+  },
+  {
+    "ref": "refs/heads/review/issue-28-topology-repairs",
+    "tip": "460c88b2fe39331468ae1b0570c76a66b6a40ea6",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/heads/review/issue-28-topology-target-reference",
+    "tip": "53ed4a6b8693e1e6637713cbd039dec1af7d4e69",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/heads/review/issue-28-xgboost-independent",
+    "tip": "be3312ea8844a0d3bb4be0892a9fde121c6979d2",
+    "state": "SUPERSEDED",
+    "replacements": {
+      "c6e72f5a21002a5fa9f923467e89e978a94d0bb9": "32953ab2c7f1569359515fd4e4f58cd9c8e95fef"
+    }
+  },
+  {
+    "ref": "refs/heads/test/issue-28-xgboost-public-tests",
+    "tip": "a05450f320227759dc3f68068079ea9e61110f8d",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/heads/verify/generator-followups",
+    "tip": "18aaf87c46a4f0b1f0fbb6be329ac632e45e038e",
+    "state": "PATCH_EQUIVALENT"
+  },
+  {
+    "ref": "refs/remotes/origin/delivery/ci-balanced-shards",
+    "tip": "a6ec22754d9d0917603778eb08ede0a06f292624",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/remotes/origin/delivery/issue29-aggregation-cards",
+    "tip": "7dfdaf9ffd2fbaecf148f65883ff029c0f902ddf",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/remotes/origin/delivery/issue29-ensemble-cards-main",
+    "tip": "7b8efd01d99d51343d69f1f67ebbf9dff7f35c88",
+    "state": "PATCH_EQUIVALENT"
+  },
+  {
+    "ref": "refs/remotes/origin/delivery/issue29-rare-deep-cards",
+    "tip": "b2cda692db8659b1d42ed10fa5e72e351d22b896",
+    "state": "PATCH_EQUIVALENT"
+  },
+  {
+    "ref": "refs/remotes/origin/docs/a1-local-catalog-witness",
+    "tip": "7b93dcb3c5f87f44ed383f5cde06e4be1413eca8",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/remotes/origin/docs/channel-calibration-witness",
+    "tip": "e1b9c415a712926a7b6b9710de32b15c36fa89b6",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/remotes/origin/docs/diverse-training-guide",
+    "tip": "9d2e23c5fbff455544a2f2f6cc86d0bdd93f6d48",
+    "state": "ANCESTOR"
+  }
+]

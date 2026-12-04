@@ -1,0 +1,215 @@
+[
+  {
+    "ref": "refs/heads/docs/28-fitted-tree-laws",
+    "tip": "bfb7abcfbe452bdca2e4fed9b2b7b472f5bf0f5b",
+    "state": "PATCH_EQUIVALENT"
+  },
+  {
+    "ref": "refs/heads/docs/issue-28-combined-publication",
+    "tip": "5a16ae32f60fe139fc85204f9d0bf0a647246df7",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/heads/docs/issue-28-current-status",
+    "tip": "7ca859b0064e470daa189fdfdbd06ce16fb08f0a",
+    "state": "PATCH_EQUIVALENT"
+  },
+  {
+    "ref": "refs/heads/docs/issue-28-fitted-converter-publication",
+    "tip": "8ede5fcae7c100b4002252e13a1e7f52f3b4fb1b",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/heads/docs/issue-28-network-noise-publication",
+    "tip": "da4c789ef03596e8b789e3224eafb5b290b231d4",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/heads/docs/issue-28-network-view-publication",
+    "tip": "a0210e1365f297c2f24ebf7536e1f91597df6039",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/heads/docs/issue-28-neural-noise-publication",
+    "tip": "766b2de708859402995536345c667e96ff95e91a",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/heads/docs/issue-28-next-structural-research",
+    "tip": "641183840d512ffb5f0ca54e54f522537f709936",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/heads/docs/issue-28-observation-checkpoint",
+    "tip": "bddeb73fd8602912c8776fff254c74c844902b48",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/heads/docs/issue-28-parent-tree-publication",
+    "tip": "5c48672e13e3f7606584d2e9873e427273f93295",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/heads/docs/issue-28-pipeline-publication",
+    "tip": "c15cd7e3ce814f5949faec3b3ad2a97c65758810",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/heads/docs/issue-28-population-converter-publication",
+    "tip": "8568cb0f481e9fef34ef1133944c075f9157a189",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/heads/docs/issue-28-prototype-publication",
+    "tip": "1fd2ab46b12641fea8bfabc4eb7012f81db0c1fb",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/heads/docs/issue-28-typed-convolution-checkpoint",
+    "tip": "0a421672d45a1d70cf38d487dc53c19eea04aade",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/heads/docs/issue-28-vector-network-status",
+    "tip": "066dc09c751d03d53e18eefcb80ca30610168111",
+    "state": "SUPERSEDED",
+    "replacements": {
+      "066dc09c751d03d53e18eefcb80ca30610168111": "later docs/issue-28-integration-status.md and docs/issue-28-atomic-delivery.md",
+      "aeafed6836fa28caf662d37538cb1ff1b7f768b3": "later docs/issue-28-integration-status.md and docs/issue-28-atomic-delivery.md"
+    }
+  },
+  {
+    "ref": "refs/heads/docs/issue-29-31-learning-scope",
+    "tip": "be241abe65cdc9f205271a8ade652c3ab8b5ac41",
+    "state": "PATCH_EQUIVALENT"
+  },
+  {
+    "ref": "refs/heads/feat/beta-scalar-law-contracts",
+    "tip": "14944d66f237cf5484154ee36b91afa712713c2f",
+    "state": "PATCH_EQUIVALENT"
+  },
+  {
+    "ref": "refs/heads/feat/generator-seed-atlas",
+    "tip": "cf7b8b60b6b6fd3bd5d4c774ba2c397181724cc1",
+    "state": "PATCH_EQUIVALENT"
+  },
+  {
+    "ref": "refs/heads/feat/generator-verification-and-validation-plan",
+    "tip": "402ca8fc24d0abad040266bc40bba567e2c4f0ee",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/heads/feat/issue-125-generator-branch-integration",
+    "tip": "4cb6986192b9b88ff94e097d8de3e948775c43d8",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/heads/feat/issue-126-explorer-deferred",
+    "tip": "d47e43a2c95efbbd06736607b58ea0f510a4d441",
+    "state": "SUPERSEDED",
+    "replacements": {
+      "d47e43a2c95efbbd06736607b58ea0f510a4d441": "PR298 typed parent topology controls, smaller bounds and archive/replay tests"
+    }
+  },
+  {
+    "ref": "refs/heads/feat/issue-27-generator-dispatch",
+    "tip": "bbce875c94a451c408d88be52fc3df0c1b7c8092",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/heads/feat/issue-28-asymmetric-native",
+    "tip": "91ef9f5edd8dbd1e4e52fc925d05c4202f313711",
+    "state": "PATCH_EQUIVALENT"
+  },
+  {
+    "ref": "refs/heads/feat/issue-28-authored-beta-dropout",
+    "tip": "35a979feae098fc59a4a6c01618b827b1cf59fbf",
+    "state": "PATCH_EQUIVALENT"
+  },
+  {
+    "ref": "refs/heads/feat/issue-28-beta-scalars",
+    "tip": "189353aca140e6b6dadcdaa4dbf2c91fb5315f19",
+    "state": "PATCH_EQUIVALENT"
+  },
+  {
+    "ref": "refs/heads/feat/issue-28-calibrated-population-pairs",
+    "tip": "1e6373c66182b0dbf084affbdb1c6110a97d086d",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/heads/feat/issue-28-calibrated-population-query",
+    "tip": "4210709feed1aeba5e8e2e40499017fa9ce02383",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/heads/feat/issue-28-calibrated-population-reference",
+    "tip": "26adfe62d5b9fe889b50a8e94924618e3b5fbf38",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/heads/feat/issue-28-calibrated-population-workbench",
+    "tip": "0afa2cd1b2cec2d8201a32f70fcd9205593e0c23",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/heads/feat/issue-28-categorical-converter-pipelines",
+    "tip": "f4bd521a07611bf6cccdbe748ce6ef977f906d75",
+    "state": "SUPERSEDED",
+    "replacements": {
+      "f4bd521a07611bf6cccdbe748ce6ef977f906d75": "5c8f6bcfb64862a8188f40096ef968f99c0fdeb7"
+    }
+  },
+  {
+    "ref": "refs/heads/feat/issue-28-cauchy-topology",
+    "tip": "557bec83aeb66ebb0fbed07634441bb532ad825b",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/heads/feat/issue-28-causal-interventions",
+    "tip": "27f26835dc560307ce21dbd885f085d2c538dcb3",
+    "state": "SUPERSEDED",
+    "replacements": {
+      "27f26835dc560307ce21dbd885f085d2c538dcb3": "5e521aa3e9d7d26046c1a87e64ab33b65d40b3ee"
+    }
+  },
+  {
+    "ref": "refs/heads/feat/issue-28-converter-population-integration",
+    "tip": "a65fbb9f5180fbd2b570399880d7c9f6b2369d8e",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/heads/feat/issue-28-convolution-typed-traces",
+    "tip": "ef64d081071e3897d5c611d0076344ec97eca955",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/heads/feat/issue-28-convolution-ui-integration",
+    "tip": "80c6d5d185df0a65f643f592fabdbec35a0f1568",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/heads/feat/issue-28-convolution-workbench",
+    "tip": "615745399804f9e5fb8a8cb4955ee20859fc502d",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/heads/feat/issue-28-current-integration",
+    "tip": "b8d823412afc2fb7e56cc85ca332352048f4240c",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/heads/feat/issue-28-explorer-release-integration",
+    "tip": "b7d14a35e661a99c2387ccb03d0e3fa678f2acad",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/heads/feat/issue-28-feature-convolution",
+    "tip": "3a8db85812a78aef7e4d3ecfba115f7acb0e9682",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/heads/feat/issue-28-feature-convolution-graphs",
+    "tip": "14ba6e37e1c91b7d136b5e1b21a695880c1d7e04",
+    "state": "ANCESTOR"
+  }
+]

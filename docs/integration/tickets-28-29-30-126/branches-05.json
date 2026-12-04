@@ -1,0 +1,229 @@
+[
+  {
+    "ref": "refs/heads/feat/issue-28-sampled-population-fits",
+    "tip": "2fbd4b5e08c9956ed83ba5b19695b4eab70e9863",
+    "state": "SUPERSEDED",
+    "replacements": {
+      "2fbd4b5e08c9956ed83ba5b19695b4eab70e9863": "f6f5f04c0c18a03836d6222823eeebda659e9f5b",
+      "52e9804cfa544104fe9b427f337c5360de273c02": "f987f792489279fca5a85dcabd85020cf49cf343",
+      "fe66402576269e33b77ebef13c7c40adb86478d3": "343f3f117a2aec5b92a5aeb50e409f9d4c8e2258"
+    }
+  },
+  {
+    "ref": "refs/heads/feat/issue-28-sampled-population-integration",
+    "tip": "f6f5f04c0c18a03836d6222823eeebda659e9f5b",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/heads/feat/issue-28-sampled-root-stages",
+    "tip": "b4d7d81d702b1b30d200a1ba858a6a3ed1ada199",
+    "state": "PATCH_EQUIVALENT"
+  },
+  {
+    "ref": "refs/heads/feat/issue-28-sampled-source-root-base",
+    "tip": "7bb8e2e5e81f523254b9bf470a824c07cfd2864a",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/heads/feat/issue-28-source-profile-integration",
+    "tip": "cc6dfe463aea100d2a32e12edb2f0a27f6f71e5d",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/heads/feat/issue-28-source-root-batch",
+    "tip": "78293c23a56aef22c72335c86bdfbe89e015578c",
+    "state": "SUPERSEDED",
+    "replacements": {
+      "2fcb847913132253d88d9a3b7061e68585305461": "03079e2690d929138fedfc0b67c8f604a3101a5e"
+    }
+  },
+  {
+    "ref": "refs/heads/feat/issue-28-source-root-calibration",
+    "tip": "2fcb847913132253d88d9a3b7061e68585305461",
+    "state": "SUPERSEDED",
+    "replacements": {
+      "2fcb847913132253d88d9a3b7061e68585305461": "03079e2690d929138fedfc0b67c8f604a3101a5e"
+    }
+  },
+  {
+    "ref": "refs/heads/feat/issue-28-source-root-core",
+    "tip": "53f1a09ab3bf03cf95c981de70283daa41a7374b",
+    "state": "PATCH_EQUIVALENT"
+  },
+  {
+    "ref": "refs/heads/feat/issue-28-source-root-graph",
+    "tip": "cb883a63dacc837f8591bbbdd7db619d5b0c4b31",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/heads/feat/issue-28-source-root-integration",
+    "tip": "8ded41f51e053d40ad51c288af65b1a1eb113000",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/heads/feat/issue-28-source-root-interventions",
+    "tip": "b1c3a1474edd182233581744988b2205950d1723",
+    "state": "PATCH_EQUIVALENT"
+  },
+  {
+    "ref": "refs/heads/feat/issue-28-source-root-laws",
+    "tip": "e4657ce77b7b3588a3ca9f7bc629ae336d7b029d",
+    "state": "PATCH_EQUIVALENT"
+  },
+  {
+    "ref": "refs/heads/feat/issue-28-source-root-noise-composition",
+    "tip": "7b405d9cf915d7c38e2d7985db9e7b7e61b0abcb",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/heads/feat/issue-28-source-root-profiles",
+    "tip": "b51252afad7e3fd0cc9823fdeaf043ef00a921d2",
+    "state": "SUPERSEDED",
+    "replacements": {
+      "b51252afad7e3fd0cc9823fdeaf043ef00a921d2": "cc6dfe463aea100d2a32e12edb2f0a27f6f71e5d"
+    }
+  },
+  {
+    "ref": "refs/heads/feat/issue-28-source-root-release",
+    "tip": "d7d9f99f1fa3f2a2e122e9257c0561523741a925",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/heads/feat/issue-28-source-root-workbench",
+    "tip": "bd19782e8ca82e4e764c1f9d52247d8f7abab7f5",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/heads/feat/issue-28-stage-interventions",
+    "tip": "dc95c607e1960b08b2c2bd361c25b71d8a8d4cd4",
+    "state": "PATCH_EQUIVALENT"
+  },
+  {
+    "ref": "refs/heads/feat/issue-28-structural-networks",
+    "tip": "71bf9e9354704a567bf5f153f2a55ec1c156ed00",
+    "state": "SUPERSEDED",
+    "replacements": {
+      "71bf9e9354704a567bf5f153f2a55ec1c156ed00": "864b9c2d75eda97a8757c8402650c358132735b7"
+    }
+  },
+  {
+    "ref": "refs/heads/feat/issue-28-topology-assembly",
+    "tip": "7bbb60859edd82c3fb60cb0b0ad37e2d95f61609",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/heads/feat/issue-28-topology-hyperprior",
+    "tip": "8000a1fb9c40bdd8453b4dfce1e83646a22479f5",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/heads/feat/issue-28-topology-options",
+    "tip": "35a856ade669a575904ccde1ef3083c58e8f7fdd",
+    "state": "PATCH_EQUIVALENT"
+  },
+  {
+    "ref": "refs/heads/feat/issue-28-topology-target-reference",
+    "tip": "53ed4a6b8693e1e6637713cbd039dec1af7d4e69",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/heads/feat/issue-28-topology-workbench",
+    "tip": "b15b2f5841640ed3e05c5c1e2fb69b592854bd5d",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/heads/feat/issue-28-typed-converter-integration",
+    "tip": "66a09ee61c9760009d5a1bb0a9291b5979f6bc9f",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/heads/feat/issue-28-typed-converter-pipelines",
+    "tip": "c53d5ad7cb3dd9b78eabcade0f0b7f3d1c172174",
+    "state": "PATCH_EQUIVALENT"
+  },
+  {
+    "ref": "refs/heads/feat/issue-28-typed-converter-workflows",
+    "tip": "a67e8f06dbf2cf09adc25e11a9b26410b7741130",
+    "state": "SUPERSEDED",
+    "replacements": {
+      "a67e8f06dbf2cf09adc25e11a9b26410b7741130": "b5405421e0542dd86708a8f1eaa7ca96fd262563"
+    }
+  },
+  {
+    "ref": "refs/heads/feat/issue-28-typed-intervention-policies",
+    "tip": "6c6770225e8dc5bca3d5208c8b2547e19e722986",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/heads/feat/issue-28-typed-parent-topology",
+    "tip": "4cb6986192b9b88ff94e097d8de3e948775c43d8",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/heads/feat/issue-28-typed-policy-workbench",
+    "tip": "91e96c09f3c572d05832bef2a6a94360faa69270",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/heads/feat/issue-28-typed-topology-envelope",
+    "tip": "c439e120c760fae8bdb6d047fe703e26f88ad2af",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/heads/feat/issue-28-vector-interventions",
+    "tip": "3b4c6d6a37fa3a058bbc4863cf8666dffca599c8",
+    "state": "SUPERSEDED",
+    "replacements": {
+      "ee74da609b795e76b7cd40b20c45c1a5bddf1e11": "5e521aa3e9d7d26046c1a87e64ab33b65d40b3ee",
+      "7746ea7191a23c1950457ade770b9f202898a65a": "beb252f7ceec84bb1575a3c112f110c36662f795"
+    }
+  },
+  {
+    "ref": "refs/heads/feat/issue-28-vector-interventions-integrated",
+    "tip": "a33db61d5804d317a663c2bc33025530ef9686e0",
+    "state": "SUPERSEDED",
+    "replacements": {
+      "5cd1b7ee8c00b2c7326aae7a6c8715d7372f53a1": "c1743276396941634742fdad0ce5501167ea9531"
+    }
+  },
+  {
+    "ref": "refs/heads/feat/issue-28-vector-interventions-release",
+    "tip": "26352a21928170973904813cbc96fec9eaa97e17",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/heads/feat/issue-28-vector-network-integration",
+    "tip": "31f6fd0a1f7c209654c14c325209461a7acbdcb5",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/heads/feat/issue-28-workbench",
+    "tip": "46a90c4439fabe2e365bd31a9ddb330b6dd23f6e",
+    "state": "PATCH_EQUIVALENT"
+  },
+  {
+    "ref": "refs/heads/feat/issue-28-workbench-integration",
+    "tip": "103db8b10d072f13531b33d4a09a182c99f3e24b",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/heads/feat/issue-28-xgboost-curves",
+    "tip": "59b11a9d18dc7ad671bb176f74d70a0a3d1fe1ea",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/heads/feat/issue-28-xgboost-editor-custody",
+    "tip": "30b02dc8f29a499bc4c3f8ef9089fa32952be93f",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/heads/feat/issue-28-xgboost-fit",
+    "tip": "b40b96f9d519e65b7af9c5b7a9649bc2a40aa7ba",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/heads/feat/issue-28-xgboost-fit-graphs",
+    "tip": "2ca2a409ba6862d333207d6c06cf598fc9d58380",
+    "state": "ANCESTOR"
+  }
+]

@@ -1,0 +1,202 @@
+[
+  {
+    "ref": "refs/remotes/origin/feat/support-quantile-target",
+    "tip": "ef7fd2e2e5e52859c9a6b421063843c999f61956",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/remotes/origin/feat/tabicl-large-row-carrier",
+    "tip": "774ec33c226693bddfcfb39b54bc834fddc11937",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/remotes/origin/feat/taffy-environment-assembly",
+    "tip": "b77d4a123d37fd8030cef3431a50be582ca95325",
+    "state": "PATCH_EQUIVALENT"
+  },
+  {
+    "ref": "refs/remotes/origin/feat/taffy-environment-mixture",
+    "tip": "1dfb9307165158a3b80eac215bcc5cc6302f38b9",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/remotes/origin/feat/taffy-environment-weights",
+    "tip": "d4a38ed1880df1aa2bc8a833b8fa8cd664599f57",
+    "state": "PATCH_EQUIVALENT"
+  },
+  {
+    "ref": "refs/remotes/origin/feat/task-descriptor-selection",
+    "tip": "af208b210947340f43d6b8264e3fad96f8ea3190",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/remotes/origin/feat/tree-diversity-evidence",
+    "tip": "d87d977a0370ffeec727ad698c67a59890a9659a",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/remotes/origin/feat/variable-subset-selection",
+    "tip": "c6192dc6acc033aca4b28a15b82784dffada5eb7",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/remotes/origin/fix/causal-archive-caller-limits",
+    "tip": "60390e228f977f658c11e671f535b3042dbdb568",
+    "state": "PATCH_EQUIVALENT"
+  },
+  {
+    "ref": "refs/remotes/origin/fix/chain-observation-receipts",
+    "tip": "81310e4e644ff7da665908a8e01ad35b12b15360",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/remotes/origin/fix/context-only-source-quality",
+    "tip": "dfadb6b4b1073006e2163ceb94babfd050af6574",
+    "state": "PATCH_EQUIVALENT"
+  },
+  {
+    "ref": "refs/remotes/origin/fix/context-only-tabicl-retry",
+    "tip": "a2485a6ed22ba7482da1e78ff3c521a3cb99e506",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/remotes/origin/fix/converted-matrix-choice-scope",
+    "tip": "0acdc2048ac7c32215ac0bcb5c92d8481fdb3fd0",
+    "state": "PATCH_EQUIVALENT"
+  },
+  {
+    "ref": "refs/remotes/origin/fix/direct-forest-inspection",
+    "tip": "18ad057f418b034309530ff1da769fc650529e4b",
+    "state": "PATCH_EQUIVALENT"
+  },
+  {
+    "ref": "refs/remotes/origin/fix/environment-inspection-contract",
+    "tip": "1e194bcca6b6d8575b0803aee18b1e53f37a5065",
+    "state": "PATCH_EQUIVALENT"
+  },
+  {
+    "ref": "refs/remotes/origin/fix/explorer-observed-record-replay",
+    "tip": "ac2e0288c916830c442d1fc77d6d98fc5754db92",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/remotes/origin/fix/explorer-source-preset-geometry",
+    "tip": "a8e3ab7140df6df9612edb3998f3dadeb018199c",
+    "state": "PATCH_EQUIVALENT"
+  },
+  {
+    "ref": "refs/remotes/origin/fix/explorer-xgb-query-selection",
+    "tip": "5e598ba9aced352dea3d25dba29508169414d1ed",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/remotes/origin/fix/explorer-xgb-root-presets",
+    "tip": "02f02014cace3a5e5fc9c253e4625438e7d6658c",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/remotes/origin/fix/issue-30-mitra-inspection",
+    "tip": "0ed26f4c45f50eefa023e58a8ae2558ffe0cc2d4",
+    "state": "PATCH_EQUIVALENT"
+  },
+  {
+    "ref": "refs/remotes/origin/fix/issue-30-nested-i2-ready",
+    "tip": "52925efca18a75d821a48e3f9223b16d6994b360",
+    "state": "PATCH_EQUIVALENT"
+  },
+  {
+    "ref": "refs/remotes/origin/fix/issue-30-numerical-failures",
+    "tip": "3b979224ff4994e2a76b9907aa021a33236ff9a3",
+    "state": "PATCH_EQUIVALENT"
+  },
+  {
+    "ref": "refs/remotes/origin/fix/issue-30-observation-failure-evidence",
+    "tip": "6d7416cc6602bdd0e3b904aee04493ad1dc94bbb",
+    "state": "PATCH_EQUIVALENT"
+  },
+  {
+    "ref": "refs/remotes/origin/fix/observed-network-inspection",
+    "tip": "76116b4d7c3a6ba6172ce21e003f16716e49d306",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/remotes/origin/fix/ordered-forest-inspection",
+    "tip": "4c18bf3f43c5ed87e3b0539c9b69bb9f90c308d0",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/remotes/origin/fix/sampled-xgboost-policy-admission",
+    "tip": "3147dc3277a70e03f23af744dfabf603f07bd82d",
+    "state": "PATCH_EQUIVALENT"
+  },
+  {
+    "ref": "refs/remotes/origin/fix/token-guard-fast-fail",
+    "tip": "3aa8256d42d889e09d2122f265cdde25ed68d369",
+    "state": "PATCH_EQUIVALENT"
+  },
+  {
+    "ref": "refs/remotes/origin/perf/ci-balanced-shards",
+    "tip": "7b3ad91626889b5d6f31ebfd574a1360be9bf2a0",
+    "state": "PATCH_EQUIVALENT"
+  },
+  {
+    "ref": "refs/remotes/origin/perf/ci-test-shards",
+    "tip": "e24392b60e52aeb1e297180f80c14424560123d6",
+    "state": "PATCH_EQUIVALENT"
+  },
+  {
+    "ref": "refs/remotes/origin/perf/explorer-default-suite-budget",
+    "tip": "61f5dd5b0ef5c9157b63ec83ce5ff83e5debe2d9",
+    "state": "PATCH_EQUIVALENT"
+  },
+  {
+    "ref": "refs/remotes/origin/promote/issue30-composition-coverage",
+    "tip": "8b0fcc1c6d9fd76457163a3c6b5f7117ed2dc0ec",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/remotes/origin/promote/issue30-m2-contract",
+    "tip": "dcbbd5c253ba1f8f1971eba87cef3e5db28fee95",
+    "state": "PATCH_EQUIVALENT"
+  },
+  {
+    "ref": "refs/remotes/origin/promote/issue30-mitra-inspection",
+    "tip": "e8d4ba41f236c76dda9bf86edcfb5c1b3e9f82d1",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/remotes/origin/promote/issue30-nested-i2",
+    "tip": "146b7c7739c52de288d6749a876d1b12937c74f5",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/remotes/origin/promote/issue30-numerical-failures",
+    "tip": "d79fe99d62c812941c99be4d52654eae3c29470f",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/remotes/origin/promote/issue30-observation-custody",
+    "tip": "9a587d1043a1d48cc86f90e30839d717b3fcdb3c",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/remotes/origin/promote/issue30-selector-coverage",
+    "tip": "54c4ea7e088747e9736c89a473bda7d456e378e3",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/remotes/origin/refactor/planned-batch-materialization",
+    "tip": "5c1ade1ea5dcacda3d55fa07318e5e5c7c6589d4",
+    "state": "PATCH_EQUIVALENT"
+  },
+  {
+    "ref": "refs/remotes/origin/refactor/planned-converted-materialization",
+    "tip": "38f797907614562fb40f17c6e0ff353bd1bd667f",
+    "state": "PATCH_EQUIVALENT"
+  },
+  {
+    "ref": "refs/remotes/origin/refactor/planned-typed-batch-materialization",
+    "tip": "933d31136f344ef23be207c5bbe4add5aafcd180",
+    "state": "PATCH_EQUIVALENT"
+  }
+]

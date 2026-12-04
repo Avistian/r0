@@ -28,8 +28,8 @@ async function choose(value) {
   assert.equal(await evaluate("document.getElementById('family').value"),value);
 }
 try {
-  await waitFor("document.getElementById('family').options.length > 10");
-  assert.equal(await evaluate("document.getElementById('family').options.length"), await evaluate("1 + Object.keys(examples).length + Object.keys(constructionExamples).length"));
+  await waitFor("Object.keys(constructionExamples).length > 0 && Object.keys(requestPresets).length > 0");
+  assert.equal(await evaluate("document.getElementById('family').options.length"), await evaluate("1 + Object.keys(examples).length + Object.keys(constructionExamples).length + Object.keys(requestPresets).length"));
   for (const name of ["Explicit causal graph", "Standalone network: dense"]) {
     await choose("construction:"+name);
     assert.equal(await evaluate("document.getElementById('construction-panel').open"),false);

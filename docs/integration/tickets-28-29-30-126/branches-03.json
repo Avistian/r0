@@ -1,0 +1,272 @@
+[
+  {
+    "ref": "refs/heads/feat/issue-28-hyperprior-graphs",
+    "tip": "20332375b166de6e5fd41b3b18c19731bcdad5f4",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/heads/feat/issue-28-hyperprior-zipf-integration",
+    "tip": "4acdf653044049393c58217502d5cd3ae34646eb",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/heads/feat/issue-28-innovation-integration",
+    "tip": "09304749e2ec4abe6b5be0fc4d12a34303547593",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/heads/feat/issue-28-intervention-explorer",
+    "tip": "a29bcbe5d96de79818e47be0885c38930aed60f5",
+    "state": "SUPERSEDED",
+    "replacements": {
+      "a29bcbe5d96de79818e47be0885c38930aed60f5": "4fd0ce5f6f53012f5d2069794316d13700a7f738"
+    }
+  },
+  {
+    "ref": "refs/heads/feat/issue-28-intervention-policies",
+    "tip": "ea71379d7e9d25fce0f1d077e371054b859a153e",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/heads/feat/issue-28-intervention-policy-workbench",
+    "tip": "0e90911297713c52eb1958423cff8d8f96370d37",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/heads/feat/issue-28-joint-hyperprior-graphs",
+    "tip": "2791d266b3125a6ea83626aee8abfff614a88e83",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/heads/feat/issue-28-joint-hyperprior-workbench",
+    "tip": "06e984c7b09528bf007ff6a87fdcfa67cc4f689e",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/heads/feat/issue-28-kumo-explorer-integration",
+    "tip": "01a4a4c7dc20a43381c5b35070c49acea15a9d31",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/heads/feat/issue-28-kumo-mixtures",
+    "tip": "3521f7a8aacd0a0837eaa1cd3115f01cb7d5808f",
+    "state": "PATCH_EQUIVALENT"
+  },
+  {
+    "ref": "refs/heads/feat/issue-28-kumo-products",
+    "tip": "df9ceafb22c51cb14c35eefb0723f5043d7f01a0",
+    "state": "PATCH_EQUIVALENT"
+  },
+  {
+    "ref": "refs/heads/feat/issue-28-latent-widths",
+    "tip": "c03f8bcfffa65253f0b46dd40461f3109405036c",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/heads/feat/issue-28-mitra-public-tests",
+    "tip": "461f299ffd39071a9357d99c4a5165a684be8116",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/heads/feat/issue-28-mitra-recursive-forest",
+    "tip": "d4fe35e189db21b710f4887d9f1f50dc5596ec5f",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/heads/feat/issue-28-native-categorical",
+    "tip": "83501d5849051bc3b8ccb208d0d6ca3ee514adbd",
+    "state": "PATCH_EQUIVALENT"
+  },
+  {
+    "ref": "refs/heads/feat/issue-28-native-explorer",
+    "tip": "30468e77fb6bab65feca841c6a3c62b1fd60df82",
+    "state": "PATCH_EQUIVALENT"
+  },
+  {
+    "ref": "refs/heads/feat/issue-28-native-integration",
+    "tip": "5330c88ab4b4428d1c15d8999b1d315a6271d6db",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/heads/feat/issue-28-native-vectors",
+    "tip": "7746ea7191a23c1950457ade770b9f202898a65a",
+    "state": "SUPERSEDED",
+    "replacements": {
+      "7746ea7191a23c1950457ade770b9f202898a65a": "beb252f7ceec84bb1575a3c112f110c36662f795"
+    }
+  },
+  {
+    "ref": "refs/heads/feat/issue-28-network-explorer",
+    "tip": "4557a2487501f759fb8365ac6e0ed159ff28d7c5",
+    "state": "SUPERSEDED",
+    "replacements": {
+      "4557a2487501f759fb8365ac6e0ed159ff28d7c5": "aeaf8c6d29d36b48ad2db558c9a1cf02978dd86c",
+      "7696ae6644ecb4f895d7051a098968d5a9bc1bd8": "864b9c2d75eda97a8757c8402650c358132735b7"
+    }
+  },
+  {
+    "ref": "refs/heads/feat/issue-28-network-hyperprior-workbench",
+    "tip": "2defb93570759d9907bafd463bf99aa3f66a26b2",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/heads/feat/issue-28-network-hyperpriors",
+    "tip": "79d68076cdf256b704a5234c6dcf36de53eb972d",
+    "state": "SUPERSEDED",
+    "replacements": {
+      "79d68076cdf256b704a5234c6dcf36de53eb972d": "d0f9f31e234861e72d50ff9c6eac397c1865eb5d",
+      "2bd72cbb0462fd1438850556fa3780aa328ce6e7": "b05f5832fb94708bde3d8934ae6330c6c4e414a0",
+      "49114a3924412d43a290d24788d9510e9ad9bd4b": "ea11955156725d74613e83b9f99959340ecea8b2",
+      "32e995f4a18f0cc9bc76c2e5061aed1903f58035": "eb8e59362c56deb320c695e95fb8540c4b839ad6",
+      "1bbf904f67d871b1766174b5ad2dce178f9d21d7": "1aedff5af4ec5c5b05c3d55a4142ac7fa1122e85"
+    }
+  },
+  {
+    "ref": "refs/heads/feat/issue-28-network-innovation-workbench",
+    "tip": "c37fb5890b7bc374528fcc6cb5eed85e4e21ad47",
+    "state": "SUPERSEDED",
+    "replacements": {
+      "c37fb5890b7bc374528fcc6cb5eed85e4e21ad47": "2defb93570759d9907bafd463bf99aa3f66a26b2",
+      "c8a84f4e36f3a35d6f9fabb0359bdb06ce2aa1a0": "2f89bd06c3c42c588177825d1c7c898cc6514545",
+      "79d68076cdf256b704a5234c6dcf36de53eb972d": "d0f9f31e234861e72d50ff9c6eac397c1865eb5d",
+      "2bd72cbb0462fd1438850556fa3780aa328ce6e7": "b05f5832fb94708bde3d8934ae6330c6c4e414a0",
+      "49114a3924412d43a290d24788d9510e9ad9bd4b": "ea11955156725d74613e83b9f99959340ecea8b2",
+      "32e995f4a18f0cc9bc76c2e5061aed1903f58035": "eb8e59362c56deb320c695e95fb8540c4b839ad6",
+      "1bbf904f67d871b1766174b5ad2dce178f9d21d7": "1aedff5af4ec5c5b05c3d55a4142ac7fa1122e85"
+    }
+  },
+  {
+    "ref": "refs/heads/feat/issue-28-network-innovations",
+    "tip": "c8a84f4e36f3a35d6f9fabb0359bdb06ce2aa1a0",
+    "state": "SUPERSEDED",
+    "replacements": {
+      "c8a84f4e36f3a35d6f9fabb0359bdb06ce2aa1a0": "2f89bd06c3c42c588177825d1c7c898cc6514545",
+      "79d68076cdf256b704a5234c6dcf36de53eb972d": "d0f9f31e234861e72d50ff9c6eac397c1865eb5d",
+      "2bd72cbb0462fd1438850556fa3780aa328ce6e7": "b05f5832fb94708bde3d8934ae6330c6c4e414a0",
+      "49114a3924412d43a290d24788d9510e9ad9bd4b": "ea11955156725d74613e83b9f99959340ecea8b2",
+      "32e995f4a18f0cc9bc76c2e5061aed1903f58035": "eb8e59362c56deb320c695e95fb8540c4b839ad6",
+      "1bbf904f67d871b1766174b5ad2dce178f9d21d7": "1aedff5af4ec5c5b05c3d55a4142ac7fa1122e85"
+    }
+  },
+  {
+    "ref": "refs/heads/feat/issue-28-network-input-views",
+    "tip": "9c22faebf90d5a7b98c935a59b1f2e0c7b8f4915",
+    "state": "SUPERSEDED",
+    "replacements": {
+      "1bbf904f67d871b1766174b5ad2dce178f9d21d7": "1aedff5af4ec5c5b05c3d55a4142ac7fa1122e85"
+    }
+  },
+  {
+    "ref": "refs/heads/feat/issue-28-network-matched-pairs",
+    "tip": "2bd72cbb0462fd1438850556fa3780aa328ce6e7",
+    "state": "SUPERSEDED",
+    "replacements": {
+      "2bd72cbb0462fd1438850556fa3780aa328ce6e7": "b05f5832fb94708bde3d8934ae6330c6c4e414a0",
+      "49114a3924412d43a290d24788d9510e9ad9bd4b": "ea11955156725d74613e83b9f99959340ecea8b2",
+      "32e995f4a18f0cc9bc76c2e5061aed1903f58035": "eb8e59362c56deb320c695e95fb8540c4b839ad6",
+      "1bbf904f67d871b1766174b5ad2dce178f9d21d7": "1aedff5af4ec5c5b05c3d55a4142ac7fa1122e85"
+    }
+  },
+  {
+    "ref": "refs/heads/feat/issue-28-network-matched-workbench",
+    "tip": "9caa14557d3edeec96d8d18936474c3b50110d52",
+    "state": "SUPERSEDED",
+    "replacements": {
+      "9caa14557d3edeec96d8d18936474c3b50110d52": "a99372ec84e74eb6e459362fc95055ab539ad1ae",
+      "efaf4ba110b801b035217160a968b8fdb45866c6": "dd32d43ff0c8e72c2beaca3f94fb69343e2e7383",
+      "2bd72cbb0462fd1438850556fa3780aa328ce6e7": "b05f5832fb94708bde3d8934ae6330c6c4e414a0",
+      "49114a3924412d43a290d24788d9510e9ad9bd4b": "ea11955156725d74613e83b9f99959340ecea8b2",
+      "32e995f4a18f0cc9bc76c2e5061aed1903f58035": "eb8e59362c56deb320c695e95fb8540c4b839ad6",
+      "1bbf904f67d871b1766174b5ad2dce178f9d21d7": "1aedff5af4ec5c5b05c3d55a4142ac7fa1122e85"
+    }
+  },
+  {
+    "ref": "refs/heads/feat/issue-28-network-noise-workbench",
+    "tip": "ceb5e4f66666fe90526640bd97c320d17ea95a5e",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/heads/feat/issue-28-network-observation-envelope",
+    "tip": "1be3438a84ab5e54b7fa5d93e82e3822edfb330e",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/heads/feat/issue-28-network-observation-workbench",
+    "tip": "7d44daeff1e295c284af9e4a79b886fc95c8c4f9",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/heads/feat/issue-28-network-observations",
+    "tip": "42b278630b81972a6230cf2a0c447ea59812fb70",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/heads/feat/issue-28-network-population-integration",
+    "tip": "0935822ab78cb7b49f803f5a68b4a521a38e4d87",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/heads/feat/issue-28-network-ui-integration",
+    "tip": "44ad4ec3d03bd8132884811c876a23a4ae4dbbb2",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/heads/feat/issue-28-network-variance-match",
+    "tip": "cd4e9c0abcdc00114d8f1d39a8f7a7aa244850e0",
+    "state": "SUPERSEDED",
+    "replacements": {
+      "cd4e9c0abcdc00114d8f1d39a8f7a7aa244850e0": "ea11955156725d74613e83b9f99959340ecea8b2",
+      "1bbf904f67d871b1766174b5ad2dce178f9d21d7": "1aedff5af4ec5c5b05c3d55a4142ac7fa1122e85"
+    }
+  },
+  {
+    "ref": "refs/heads/feat/issue-28-network-view-comparisons",
+    "tip": "32e995f4a18f0cc9bc76c2e5061aed1903f58035",
+    "state": "SUPERSEDED",
+    "replacements": {
+      "32e995f4a18f0cc9bc76c2e5061aed1903f58035": "eb8e59362c56deb320c695e95fb8540c4b839ad6",
+      "1bbf904f67d871b1766174b5ad2dce178f9d21d7": "1aedff5af4ec5c5b05c3d55a4142ac7fa1122e85"
+    }
+  },
+  {
+    "ref": "refs/heads/feat/issue-28-network-view-ui",
+    "tip": "9cf2131ba9b4057389008b163f8fcbed9009c930",
+    "state": "SUPERSEDED",
+    "replacements": {
+      "9cf2131ba9b4057389008b163f8fcbed9009c930": "8f39d8d66c3df88ea8fcdac5d0b761362ade1f0c",
+      "32e995f4a18f0cc9bc76c2e5061aed1903f58035": "eb8e59362c56deb320c695e95fb8540c4b839ad6",
+      "1bbf904f67d871b1766174b5ad2dce178f9d21d7": "1aedff5af4ec5c5b05c3d55a4142ac7fa1122e85"
+    }
+  },
+  {
+    "ref": "refs/heads/feat/issue-28-network-view-workbench",
+    "tip": "e112e19b7ae2c38ea85906b8fbba9c6002156da3",
+    "state": "SUPERSEDED",
+    "replacements": {
+      "e112e19b7ae2c38ea85906b8fbba9c6002156da3": "dd32d43ff0c8e72c2beaca3f94fb69343e2e7383",
+      "9cf2131ba9b4057389008b163f8fcbed9009c930": "8f39d8d66c3df88ea8fcdac5d0b761362ade1f0c",
+      "32e995f4a18f0cc9bc76c2e5061aed1903f58035": "eb8e59362c56deb320c695e95fb8540c4b839ad6",
+      "1bbf904f67d871b1766174b5ad2dce178f9d21d7": "1aedff5af4ec5c5b05c3d55a4142ac7fa1122e85"
+    }
+  },
+  {
+    "ref": "refs/heads/feat/issue-28-observation-architecture-workbench",
+    "tip": "ac5b8cc10b415a124c15e5424ca5287fd5b59607",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/heads/feat/issue-28-observation-architectures",
+    "tip": "0b7b87748bd04c3d03371aad1f18aac357d561ac",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/heads/feat/issue-28-observation-channels",
+    "tip": "60f13bafee12d03f6b26001e96c9db2b489b046c",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/heads/feat/issue-28-observation-plans",
+    "tip": "a22eb632c23fbb3285b8a8255f9390bea8a89f3a",
+    "state": "ANCESTOR"
+  }
+]

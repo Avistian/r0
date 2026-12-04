@@ -1,0 +1,263 @@
+[
+  {
+    "ref": "refs/heads/fix/issue-28-graph-publication",
+    "tip": "d56da97cfbe8bba499c121373de49783f0709998",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/heads/fix/issue-28-guarded-edit-save",
+    "tip": "12358666c1653b7aa86b6cfe942004ea6d3aaea7",
+    "state": "SUPERSEDED",
+    "replacements": {
+      "12358666c1653b7aa86b6cfe942004ea6d3aaea7": "0935822ab78cb7b49f803f5a68b4a521a38e4d87",
+      "9caa14557d3edeec96d8d18936474c3b50110d52": "a99372ec84e74eb6e459362fc95055ab539ad1ae",
+      "efaf4ba110b801b035217160a968b8fdb45866c6": "dd32d43ff0c8e72c2beaca3f94fb69343e2e7383",
+      "2bd72cbb0462fd1438850556fa3780aa328ce6e7": "b05f5832fb94708bde3d8934ae6330c6c4e414a0",
+      "49114a3924412d43a290d24788d9510e9ad9bd4b": "ea11955156725d74613e83b9f99959340ecea8b2",
+      "32e995f4a18f0cc9bc76c2e5061aed1903f58035": "eb8e59362c56deb320c695e95fb8540c4b839ad6",
+      "1bbf904f67d871b1766174b5ad2dce178f9d21d7": "1aedff5af4ec5c5b05c3d55a4142ac7fa1122e85"
+    }
+  },
+  {
+    "ref": "refs/heads/fix/issue-28-hyperprior-preflight",
+    "tip": "3504119756a6b87b0bbf237c5ee050e7782a8eb9",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/heads/fix/issue-28-hyperprior-task-semantics",
+    "tip": "22a1742bf4ab97dd26fdff819aa868b9eadade92",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/heads/fix/issue-28-intervention-errors",
+    "tip": "ed62a610dfaea446b7f1a6ad9e087410ec43c43e",
+    "state": "SUPERSEDED",
+    "replacements": {
+      "a29bcbe5d96de79818e47be0885c38930aed60f5": "4fd0ce5f6f53012f5d2069794316d13700a7f738"
+    }
+  },
+  {
+    "ref": "refs/heads/fix/issue-28-intervention-task-metadata",
+    "tip": "69fb16998257164a7111b2faf32934c25de7dd1c",
+    "state": "SUPERSEDED",
+    "replacements": {
+      "27f26835dc560307ce21dbd885f085d2c538dcb3": "5e521aa3e9d7d26046c1a87e64ab33b65d40b3ee"
+    }
+  },
+  {
+    "ref": "refs/heads/fix/issue-28-joint-envelope-preflight",
+    "tip": "6fe0a40905e05f94d699f8b4bd5c4038b16988f2",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/heads/fix/issue-28-joint-source-contract",
+    "tip": "c26c80762e7b6a061fdc696810ab537a6dc17689",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/heads/fix/issue-28-native-calibration-notice",
+    "tip": "5021a0f84f9ac90dad7b3a90e83840f8442eeb5c",
+    "state": "PATCH_EQUIVALENT"
+  },
+  {
+    "ref": "refs/heads/fix/issue-28-native-construction-receipts",
+    "tip": "575d347dedbbae0f4d917a793dc8c0dc8fb5301b",
+    "state": "PATCH_EQUIVALENT"
+  },
+  {
+    "ref": "refs/heads/fix/issue-28-native-domain-decoding",
+    "tip": "c7495bdc20e128f25000f1eb4172530c67269ad3",
+    "state": "SUPERSEDED",
+    "replacements": {
+      "be03845f7bee651c6dfa30fda985e091c1c5287f": "2f15d812677a864bf560cb031b06195587e3b6e7"
+    }
+  },
+  {
+    "ref": "refs/heads/fix/issue-28-native-public-tests",
+    "tip": "eed48763451f42e47104ce994067a1c63221c938",
+    "state": "PATCH_EQUIVALENT"
+  },
+  {
+    "ref": "refs/heads/fix/issue-28-network-constant-dispersion",
+    "tip": "7363d3757298c76ad29644eaee2715264aee921a",
+    "state": "SUPERSEDED",
+    "replacements": {
+      "cd4e9c0abcdc00114d8f1d39a8f7a7aa244850e0": "ea11955156725d74613e83b9f99959340ecea8b2",
+      "1bbf904f67d871b1766174b5ad2dce178f9d21d7": "1aedff5af4ec5c5b05c3d55a4142ac7fa1122e85"
+    }
+  },
+  {
+    "ref": "refs/heads/fix/issue-28-network-curve-repair",
+    "tip": "67f3906ed0cfeaabd79764889cacdfcb1c9bfaad",
+    "state": "SUPERSEDED",
+    "replacements": {
+      "67f3906ed0cfeaabd79764889cacdfcb1c9bfaad": "94780deb8869884c3284703228eb1b546ba5e18f",
+      "bb5da1ae428ae584241ba34a634cea34b3daff4a": "6e108271a575a395f3323ed5b0b787e25f524082",
+      "4557a2487501f759fb8365ac6e0ed159ff28d7c5": "aeaf8c6d29d36b48ad2db558c9a1cf02978dd86c",
+      "7696ae6644ecb4f895d7051a098968d5a9bc1bd8": "864b9c2d75eda97a8757c8402650c358132735b7"
+    }
+  },
+  {
+    "ref": "refs/heads/fix/issue-28-network-draft-repair",
+    "tip": "bb5da1ae428ae584241ba34a634cea34b3daff4a",
+    "state": "SUPERSEDED",
+    "replacements": {
+      "bb5da1ae428ae584241ba34a634cea34b3daff4a": "6e108271a575a395f3323ed5b0b787e25f524082",
+      "4557a2487501f759fb8365ac6e0ed159ff28d7c5": "aeaf8c6d29d36b48ad2db558c9a1cf02978dd86c",
+      "7696ae6644ecb4f895d7051a098968d5a9bc1bd8": "864b9c2d75eda97a8757c8402650c358132735b7"
+    }
+  },
+  {
+    "ref": "refs/heads/fix/issue-28-network-innovation-admission",
+    "tip": "be30c96355b43b09325efb7da6b7990e6a344e5e",
+    "state": "SUPERSEDED",
+    "replacements": {
+      "c8a84f4e36f3a35d6f9fabb0359bdb06ce2aa1a0": "2f89bd06c3c42c588177825d1c7c898cc6514545",
+      "79d68076cdf256b704a5234c6dcf36de53eb972d": "d0f9f31e234861e72d50ff9c6eac397c1865eb5d",
+      "2bd72cbb0462fd1438850556fa3780aa328ce6e7": "b05f5832fb94708bde3d8934ae6330c6c4e414a0",
+      "49114a3924412d43a290d24788d9510e9ad9bd4b": "ea11955156725d74613e83b9f99959340ecea8b2",
+      "32e995f4a18f0cc9bc76c2e5061aed1903f58035": "eb8e59362c56deb320c695e95fb8540c4b839ad6",
+      "1bbf904f67d871b1766174b5ad2dce178f9d21d7": "1aedff5af4ec5c5b05c3d55a4142ac7fa1122e85"
+    }
+  },
+  {
+    "ref": "refs/heads/fix/issue-28-network-intervention-availability",
+    "tip": "076bc1369da7102ed10abc54df7ebc14760fdd91",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/heads/fix/issue-28-network-reference-admission",
+    "tip": "61b22e72ee82d15a91cb6173d14b0e33f39a4113",
+    "state": "SUPERSEDED",
+    "replacements": {
+      "c8a84f4e36f3a35d6f9fabb0359bdb06ce2aa1a0": "2f89bd06c3c42c588177825d1c7c898cc6514545",
+      "79d68076cdf256b704a5234c6dcf36de53eb972d": "d0f9f31e234861e72d50ff9c6eac397c1865eb5d",
+      "2bd72cbb0462fd1438850556fa3780aa328ce6e7": "b05f5832fb94708bde3d8934ae6330c6c4e414a0",
+      "49114a3924412d43a290d24788d9510e9ad9bd4b": "ea11955156725d74613e83b9f99959340ecea8b2",
+      "32e995f4a18f0cc9bc76c2e5061aed1903f58035": "eb8e59362c56deb320c695e95fb8540c4b839ad6",
+      "1bbf904f67d871b1766174b5ad2dce178f9d21d7": "1aedff5af4ec5c5b05c3d55a4142ac7fa1122e85"
+    }
+  },
+  {
+    "ref": "refs/heads/fix/issue-28-network-target-traces",
+    "tip": "32190b9cf731d92851b7c3e9d63faee7d19b4d7c",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/heads/fix/issue-28-network-view-custody",
+    "tip": "ee473cde0841aae93542b3c005ec72f08291a150",
+    "state": "SUPERSEDED",
+    "replacements": {
+      "1bbf904f67d871b1766174b5ad2dce178f9d21d7": "1aedff5af4ec5c5b05c3d55a4142ac7fa1122e85"
+    }
+  },
+  {
+    "ref": "refs/heads/fix/issue-28-observation-public-test",
+    "tip": "03ff89bee7adbbbf686175e1c2658351725ee398",
+    "state": "PATCH_EQUIVALENT"
+  },
+  {
+    "ref": "refs/heads/fix/issue-28-observation-task-validation",
+    "tip": "7d19e13bd9b9f9ba7407cf636bca75210971f7f2",
+    "state": "PATCH_EQUIVALENT"
+  },
+  {
+    "ref": "refs/heads/fix/issue-28-pair-admission",
+    "tip": "13cc069284964400f0910bc4b12911575967da13",
+    "state": "SUPERSEDED",
+    "replacements": {
+      "2bd72cbb0462fd1438850556fa3780aa328ce6e7": "b05f5832fb94708bde3d8934ae6330c6c4e414a0",
+      "49114a3924412d43a290d24788d9510e9ad9bd4b": "ea11955156725d74613e83b9f99959340ecea8b2",
+      "32e995f4a18f0cc9bc76c2e5061aed1903f58035": "eb8e59362c56deb320c695e95fb8540c4b839ad6",
+      "1bbf904f67d871b1766174b5ad2dce178f9d21d7": "1aedff5af4ec5c5b05c3d55a4142ac7fa1122e85"
+    }
+  },
+  {
+    "ref": "refs/heads/fix/issue-28-parent-intervention-trace",
+    "tip": "615745399804f9e5fb8a8cb4955ee20859fc502d",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/heads/fix/issue-28-pipeline-spans",
+    "tip": "d11390d376ea63ba148ae53553a5980739b049fe",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/heads/fix/issue-28-policy-nested-admission",
+    "tip": "084d730d7c19ae55303b14871254694e86a5efc3",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/heads/fix/issue-28-policy-pair-custody",
+    "tip": "6c0cd82d1456ff15c7109247814e2d99c023ae60",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/heads/fix/issue-28-policy-trace-rows",
+    "tip": "1a1208932b1916b7be715fdb28dbcf64469edff8",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/heads/fix/issue-28-population-dag-pairs",
+    "tip": "4487ae523e1d2b0ac3f7511396b5bfadd98b28c0",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/heads/fix/issue-28-population-dag-preflight",
+    "tip": "b6e39b1e6595f3adf580a47dc8112429c70f78f6",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/heads/fix/issue-28-population-dag-readouts",
+    "tip": "125734c2af9da3a02e53846598151e2632d82c6f",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/heads/fix/issue-28-population-reference-geometry",
+    "tip": "c0f206cda24aa5560aa132eb8d9ed9b6f0d60ecc",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/heads/fix/issue-28-population-reference-source-json",
+    "tip": "20c77bcc8a06a76775f417a652cd8b0094a30d28",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/heads/fix/issue-28-population-reference-worker-record",
+    "tip": "7e16d3bd0a67d5dcc81f611c57c6c7b019acbcba",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/heads/fix/issue-28-prototype-batch-identity",
+    "tip": "d5d9843af2213596076c99ad34829613ac9703e1",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/heads/fix/issue-28-prototype-batch-implementation",
+    "tip": "5b26cf40501b56a47e186c7f7bfb04aa3a9602e7",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/heads/fix/issue-28-prototype-batch-metadata",
+    "tip": "b462266da76633636108e3fee6d0c014bb52b90b",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/heads/fix/issue-28-prototype-batch-trace",
+    "tip": "2ac097cdfb550978461b0affe356ccc561dfe7f3",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/heads/fix/issue-28-prototype-decoder",
+    "tip": "e5f6b3bc661d7afb772b89ef96c20eefee0f9856",
+    "state": "PATCH_EQUIVALENT"
+  },
+  {
+    "ref": "refs/heads/fix/issue-28-prototype-nested-custody",
+    "tip": "bc851257d95e3fd1b742a88dcea21057b442ea05",
+    "state": "SUPERSEDED",
+    "replacements": {
+      "bc851257d95e3fd1b742a88dcea21057b442ea05": "a0f6d39df6653b36baa7990e78af139fa1121c17"
+    }
+  }
+]
