@@ -1,0 +1,30 @@
+{
+  "status": "FAIL",
+  "url": "http://127.0.0.1:8789/",
+  "cases": [
+    {
+      "mode": "mcar",
+      "probability": 0,
+      "missing": 0,
+      "rows": 64,
+      "source": "748639858f6d328fbecd9cae3e95e26cf47990539463678f62fc855c4ee7e024"
+    },
+    {
+      "mode": "mcar",
+      "probability": 1,
+      "missing": 64,
+      "rows": 64,
+      "source": "748639858f6d328fbecd9cae3e95e26cf47990539463678f62fc855c4ee7e024"
+    },
+    {
+      "mode": "mar",
+      "missing": 64
+    },
+    {
+      "mode": "mnar-target",
+      "missing": 64
+    }
+  ],
+  "latent_driver_refused": true,
+  "error": "AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:\n\n  assert.ok(preset)\n"
+}
