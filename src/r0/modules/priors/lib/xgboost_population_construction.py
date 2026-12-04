@@ -71,7 +71,16 @@ def population_xgboost_controls(
             plans.append(
                 (
                     entry["node"],
-                    PopulationXGBoostPlan(**gp_fields(entry["plan"], PopulationXGBoostPlan)),
+                    PopulationXGBoostPlan(
+                        **gp_fields(
+                            entry["plan"],
+                            PopulationXGBoostPlan,
+                            versions=(
+                                "population-xgboost-hist-fit-plan-v1",
+                                "population-xgboost-hist-large-rows-v1",
+                            ),
+                        )
+                    ),
                 )
             )
         preflight_calibration_custody(raw["base"], limits)

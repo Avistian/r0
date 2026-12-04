@@ -14,16 +14,33 @@ class PopulationXGBoostPlan(XGBoostFitPlan):
 
     def __post_init__(self) -> None:
         if (
-            self.version != "population-xgboost-hist-fit-plan-v1"
+            self.version
+            not in (
+                "population-xgboost-hist-fit-plan-v1",
+                "population-xgboost-hist-large-rows-v1",
+            )
             or type(self.rows) is not int
-            or not 1 <= self.rows <= 1024
+            or not 1
+            <= self.rows
+            <= (60000 if self.version == "population-xgboost-hist-large-rows-v1" else 1024)
         ):
-            raise ValueError("population XGBoost requires 1..1024 actual fit rows")
+            raise ValueError(
+                "population XGBoost requires 1..60000 actual fit rows"
+                if self.version == "population-xgboost-hist-large-rows-v1"
+                else "population XGBoost requires 1..1024 actual fit rows"
+            )
         self.independent_budget_plan()
 
     def independent_budget_plan(self) -> XGBoostFitPlan:
         values = asdict(self)
-        values.update(rows=max(32, self.rows), version="independent-xgboost-hist-fit-plan-v1")
+        values.update(
+            rows=max(32, self.rows),
+            version=(
+                "independent-xgboost-hist-large-rows-v1"
+                if self.version == "population-xgboost-hist-large-rows-v1"
+                else "independent-xgboost-hist-fit-plan-v1"
+            ),
+        )
         return XGBoostFitPlan(**values)
 
     def raw_specs(self) -> tuple[RawDrawSpec, ...]:

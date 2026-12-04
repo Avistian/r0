@@ -36,7 +36,16 @@ def population_xgboost_fit_metadata(
                 for f in fields(CausalLimits)
             }
         )
-        plan = PopulationXGBoostPlan(**_complete(raw["plan"], PopulationXGBoostPlan))
+        plan = PopulationXGBoostPlan(
+            **_complete(
+                raw["plan"],
+                PopulationXGBoostPlan,
+                versions=(
+                    "population-xgboost-hist-fit-plan-v1",
+                    "population-xgboost-hist-large-rows-v1",
+                ),
+            )
+        )
         budget = RawDrawLimits(**_complete(raw["raw_limits"], RawDrawLimits))
         cost = plan.admit(cap, budget)
         if (
