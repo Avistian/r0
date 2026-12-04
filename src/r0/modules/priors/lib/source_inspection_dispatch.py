@@ -23,6 +23,12 @@ def source_inspection(
         if component is not None:
             raise ValueError("environment assembly has no composite children")
         return assembly_steps(task, indices, add, limits=limits)
+    if raw.get("version") == "full-hyperprior-intervention-r0-v1":
+        from r0.modules.priors.lib.full_hyperprior_inspection import full_hyperprior_steps
+
+        if component is not None:
+            raise ValueError("full hyperprior intervention has no composite children")
+        return full_hyperprior_steps(task, indices, add, limits=limits)
     if raw.get("version") == "reweighted-environment-r0-v1":
         from r0.modules.priors.lib.environment_inspection import environment_steps
 

@@ -106,6 +106,12 @@ from .lib.fixture import SourceTask as SourceTask
 from .lib.fixture import sample_fixture as sample_fixture
 from .lib.fourier import FourierRecipe as FourierRecipe
 from .lib.fourier import generate_fourier as generate_fourier
+from .lib.full_hyperprior_intervention import (
+    FullHyperpriorInterventionRecipe as FullHyperpriorInterventionRecipe,
+)
+from .lib.full_hyperprior_intervention import (
+    sample_full_hyperprior_intervention as sample_full_hyperprior_intervention,
+)
 from .lib.functional_causal import (
     CalibratedFunctionalCausalRecipe as CalibratedFunctionalCausalRecipe,
 )
