@@ -1,5 +1,22 @@
 """Sampled intervention selection, explicit parameter laws and replay envelopes."""
 
+from .causal_intervention_generation import (
+    compare_causal_pair as compare_causal_pair,
+)
+from .causal_intervention_generation import (
+    generate_causal_pair as generate_causal_pair,
+)
+from .causal_intervention_records import (
+    CausalInterventionRecipe as CausalInterventionRecipe,
+)
+from .causal_intervention_records import (
+    HardIntervention as HardIntervention,
+)
+from .causal_intervention_records import (
+    SoftIntervention as SoftIntervention,
+)
+from .intervention_chain_records import InterventionChain as InterventionChain
+from .intervention_chain_sampling import sample_intervention_chain as sample_intervention_chain
 from .intervention_policy_decoding import (
     intervention_policy_from_dict as intervention_policy_from_dict,
 )
