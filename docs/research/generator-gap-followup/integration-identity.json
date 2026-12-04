@@ -1,0 +1,56 @@
+{
+  "source_head": "03c2c74a84506778842373dc7fbc873216fb5d4e",
+  "source_tree": "7c124b7023fb354b7ba872e213833ef4ddbe47df",
+  "source_clean": true,
+  "baseline_head": "dffdeba4736dae6c726df916072349031287f77a",
+  "main_unchanged": "b9a78206ef6ba77abc3021655e6f68da39795b67",
+  "integration_workspace": "/tmp/r0-gap-followup-review",
+  "integration_branch": "review/generator-gap-followup",
+  "integration_branch_published": false,
+  "prs": [
+    {
+      "baseRefName": "feat/quality-native-frozen",
+      "headRefName": "feat/quality-native-vector",
+      "headRefOid": "0706b2474479ba6233b93f4c7da02db7f730343f",
+      "number": 271,
+      "title": "feat: support fresh native-vector quality retries",
+      "url": "https://github.com/Avistian/r0/pull/271",
+      "integration_relation": "ancestor"
+    },
+    {
+      "baseRefName": "feat/full-hyperprior-intervention",
+      "headRefName": "feat/full-hyperprior-vector-pipelines",
+      "headRefOid": "9a7944e870093c7bfb0f35cdf1103452dd00154d",
+      "number": 272,
+      "title": "feat: extend whole-function redraws to vector pipelines and multiple targets",
+      "url": "https://github.com/Avistian/r0/pull/272",
+      "integration_relation": "ancestor"
+    },
+    {
+      "baseRefName": "feat/quality-native-frozen",
+      "headRefName": "feat/categorical-quality-custody",
+      "headRefOid": "4f599891d58f908eca6b38643bfb966558fb6d32",
+      "number": 273,
+      "title": "Bind categorical quality outcomes and aborts to both request layers",
+      "url": "https://github.com/Avistian/r0/pull/273",
+      "integration_relation": "ancestor"
+    },
+    {
+      "baseRefName": "feat/quality-native-frozen",
+      "headRefName": "feat/observed-linear-probabilities",
+      "headRefOid": "949a4dba099ed67c26a4c7eb7e7de7096f687093",
+      "number": 274,
+      "title": "Report bounded observed-input class laws in inspection",
+      "url": "https://github.com/Avistian/r0/pull/274",
+      "integration_relation": "ancestor"
+    }
+  ],
+  "merge_resolution": {
+    "file": "src/r0/modules/priors/lib/generate.py",
+    "preserved": [
+      "environment-assembly-r0-v1 dispatch",
+      "full-hyperprior-intervention-r0-v1 and v2 dispatch"
+    ],
+    "scope": "One textual conflict joining PR272 to the previously assembled source; both dispatch branches retained."
+  }
+}

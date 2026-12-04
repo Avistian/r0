@@ -1,0 +1,51 @@
+........................................................................ [  7%]
+........................................................................ [ 15%]
+........................................................................ [ 23%]
+........................................................................ [ 30%]
+........................................................................ [ 38%]
+........................................................................ [ 46%]
+........................................................................ [ 53%]
+........................................................................ [ 61%]
+........................................................................ [ 69%]
+........................................................................ [ 77%]
+........................................................................ [ 84%]
+........................................................................ [ 92%]
+.......................................................................  [100%]
+=============================== warnings summary ===============================
+tests/priors/test_fitted_tree_contract.py::test_observed_classes_match_retained_targets
+  /home/avist/Projects/r0/.venv/lib/python3.12/site-packages/sklearn/tree/_classes.py:289: UserWarning: The number of unique classes is greater than 50% of the number of samples. `y` could represent a regression problem, not a classification problem.
+    check_classification_targets(y)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+============================= slowest 30 durations =============================
+109.73s call     tests/priors/test_tabicl_addressed_mlp.py::test_fresh_tables_share_subgroup_but_keep_table_draws_and_archive
+78.63s call     tests/explorer/test_calibrated_population_workbench.py::test_calibrated_population_next_replay_and_pair
+74.39s call     tests/explorer/test_calibrated_reference_workbench.py::test_guarded_calibrated_active_and_after_references
+38.45s call     tests/generation/test_source_acceptance.py::test_accepted_and_exhausted_saved_artifacts_have_distinct_denominators
+30.95s call     tests/explorer/test_typed_policy_envelopes.py::test_retained_envelopes_through_guarded_policy_worker[source-reference-population-Typed categorical converter pipelines]
+30.15s call     tests/explorer/test_typed_policy_envelopes.py::test_retained_envelopes_through_guarded_policy_worker[independent-calibration-r0-Typed categorical converter pipelines]
+21.63s call     tests/explorer/test_vector_intervention_workbench.py::test_vector_intervention_session_domains_siblings_and_failed_receipt
+19.10s call     tests/explorer/test_interventions.py::test_invalid_timeout_caps_and_stale_actions_preserve_comparison
+19.01s call     tests/explorer/test_guarded_mechanism_edits.py::test_invalid_edit_is_guarded_and_preserves_previous_edit
+18.81s call     tests/explorer/test_typed_policy_envelopes.py::test_retained_envelopes_through_guarded_policy_worker[source-reference-population-Native mixed graph (sampled domains)]
+18.42s call     tests/explorer/test_typed_policy_envelopes.py::test_retained_envelopes_through_guarded_policy_worker[independent-calibration-r0-Native mixed graph (sampled domains)]
+17.65s call     tests/explorer/test_typed_policy_envelopes.py::test_retained_envelopes_through_guarded_policy_worker[independent-calibration-r0-Native heterogeneous vector graph]
+17.45s call     tests/explorer/test_typed_policy_envelopes.py::test_retained_envelopes_through_guarded_policy_worker[source-reference-population-Native heterogeneous vector graph]
+16.33s call     tests/explorer/test_typed_policy_envelopes.py::test_retained_envelopes_through_guarded_policy_worker[source-reference-population-Sampled fitted parameters: dt regression (r0)]
+16.18s call     tests/explorer/test_calibrated_pair_workbench.py::test_reopened_calibrated_pair_replay_details_and_unavailable_next[population]
+16.09s call     tests/explorer/test_typed_policy_envelopes.py::test_retained_envelopes_through_guarded_policy_worker[independent-calibration-r0-Sampled fitted parameters: dt regression (r0)]
+15.81s call     tests/explorer/test_interventions.py::test_session_causal_pair_reopen_traces_and_download
+15.66s call     tests/explorer/test_typed_policy_envelopes.py::test_retained_envelopes_through_guarded_policy_worker[source-reference-population-Fitted structural tree: dt]
+15.17s call     tests/explorer/test_typed_policy_envelopes.py::test_retained_envelopes_through_guarded_policy_worker[independent-calibration-r0-Fitted structural tree: dt]
+15.07s call     tests/explorer/test_typed_policy_envelopes.py::test_retained_envelopes_through_guarded_policy_worker[independent-calibration-r0-XGBoost shared-vector fit: reg:squarederror]
+14.94s call     tests/explorer/test_typed_policy_envelopes.py::test_retained_envelopes_through_guarded_policy_worker[source-reference-population-XGBoost shared-vector fit: reg:squarederror]
+14.06s call     tests/explorer/test_network_workbench.py::test_network_family_construct_trace_frozen_replay_export[individual-sparse]
+13.82s call     tests/explorer/test_calibrated_pair_workbench.py::test_reopened_calibrated_pair_replay_details_and_unavailable_next[matched]
+13.13s call     tests/priors/test_tabicl_retry_inspection.py::test_public_explain_retained_row_and_column_mapping[mlp-False-0-8-3]
+13.08s call     tests/explorer/test_network_workbench.py::test_network_family_construct_trace_frozen_replay_export[dense]
+13.03s call     tests/explorer/test_network_workbench.py::test_network_family_construct_trace_frozen_replay_export[skip]
+12.98s call     tests/explorer/test_network_workbench.py::test_invalid_and_timedout_network_actions_preserve_active_baseline
+12.89s call     tests/explorer/test_guarded_mechanism_edits.py::test_matched_edit_never_replays_calibration_in_parent[False]
+12.77s call     tests/explorer/test_network_workbench.py::test_network_family_construct_trace_frozen_replay_export[gated]
+12.72s call     tests/explorer/test_calibrated_population_workbench.py::test_calibration_shared_notebook_callback
+935 passed, 7858 deselected, 1 warning in 1176.84s (0:19:36)

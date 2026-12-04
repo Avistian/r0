@@ -1,0 +1,57 @@
+........................................................................ [  7%]
+........................................................................ [ 14%]
+........................................................................ [ 21%]
+........................................................................ [ 28%]
+........................................................................ [ 35%]
+........................................................................ [ 42%]
+........................................................................ [ 49%]
+........................................................................ [ 56%]
+........................................................................ [ 63%]
+........................................................................ [ 70%]
+........................................................................ [ 77%]
+........................................................................ [ 84%]
+........................................................................ [ 91%]
+........................................................................ [ 98%]
+..................                                                       [100%]
+=============================== warnings summary ===============================
+tests/generation/test_population_coverage.py::test_mixed_campaign_actual_functions_quotas_and_resume
+  /home/avist/Projects/r0/.venv/lib/python3.12/site-packages/sklearn/ensemble/_bootstrap.py:64: UserWarning: Using the fractional value max_samples=0.6191912029310913 when the number of samples is 16 results in a low number (9) of bootstrap samples. We recommend passing `max_samples` as an integer instead.
+    warn(
+
+tests/generation/test_population_coverage.py::test_mixed_campaign_actual_functions_quotas_and_resume
+  /home/avist/Projects/r0/.venv/lib/python3.12/site-packages/sklearn/ensemble/_bootstrap.py:64: UserWarning: Using the fractional value max_samples=0.32047950114558965 when the number of samples is 16 results in a low number (5) of bootstrap samples. We recommend passing `max_samples` as an integer instead.
+    warn(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+============================= slowest 30 durations =============================
+72.08s call     tests/generation/test_population_coverage.py::test_mixed_campaign_actual_functions_quotas_and_resume
+28.25s call     tests/explorer/test_network_draft_validation.py::test_network_draft_validation_preserves_state_and_enforces_guards
+27.59s call     tests/explorer/test_prototype_batch_workbench.py::test_batch_population_workbench[multinomial-trial-temperature-r0]
+26.82s call     tests/explorer/test_prototype_batch_workbench.py::test_batch_population_workbench[dirichlet-concentration-r0]
+26.49s call     tests/explorer/test_prototype_batch_workbench.py::test_batch_population_workbench[multinomial-probability-temperature-r0]
+25.06s call     tests/explorer/test_population_reference.py::test_population_reference_guarded_session_and_comparison
+23.14s call     tests/explorer/test_population_dag_workbench.py::test_guarded_population_session_replay_pair_and_export[population-functional]
+22.72s call     tests/explorer/test_observation_curves.py::test_observation_curve_decode_is_guarded_and_failures_preserve_state
+22.47s call     tests/explorer/test_population_dag_workbench.py::test_guarded_population_session_replay_pair_and_export[matched-native]
+22.28s call     tests/explorer/test_population_dag_workbench.py::test_guarded_population_session_replay_pair_and_export[population-vector]
+21.67s call     tests/explorer/test_population_dag_workbench.py::test_guarded_population_session_replay_pair_and_export[population-native]
+21.54s call     tests/explorer/test_population_dag_workbench.py::test_guarded_population_session_replay_pair_and_export[population-converted]
+21.35s call     tests/explorer/test_population_dag_workbench.py::test_guarded_population_session_replay_pair_and_export[matched-functional]
+21.19s call     tests/explorer/test_population_dag_workbench.py::test_guarded_population_session_replay_pair_and_export[matched-converted]
+20.85s call     tests/explorer/test_population_dag_workbench.py::test_guarded_population_session_replay_pair_and_export[matched-vector]
+19.02s call     tests/priors/test_population_dag_pairs.py::test_guarded_saved_pair_inspect_export_reopen[matched]
+18.07s call     tests/priors/test_population_dag_pairs.py::test_guarded_saved_pair_inspect_export_reopen[population]
+17.48s call     tests/explorer/test_network_hyperprior_workbench.py::test_profile_construct_frozen_replay_edit_and_limits[p1-paper]
+16.68s call     tests/explorer/test_network_hyperprior_workbench.py::test_profile_construct_frozen_replay_edit_and_limits[tabicl-9530bd6]
+16.32s call     tests/explorer/test_observation_architecture_workbench.py::test_guarded_general_observation_workflow_and_paper_rejection
+14.36s call     tests/explorer/test_sampled_population_workbench.py::test_sampled_population_transport_and_row_contract[explicit laws-batch-refit-reference]
+14.21s call     tests/explorer/test_sampled_population_workbench.py::test_sampled_population_transport_and_row_contract[pinned depth/count-mixed-independent]
+14.20s call     tests/explorer/test_sampled_population_workbench.py::test_sampled_population_transport_and_row_contract[explicit laws-mixed-independent]
+14.06s call     tests/explorer/test_sampled_population_workbench.py::test_sampled_population_transport_and_row_contract[pinned depth/count-batch-refit-reference]
+13.62s call     tests/generation/test_beta_dropout_workflow.py::test_per_task_beta_dropout_public_config_generation_archive_and_cli
+13.43s call     tests/explorer/test_sampled_population_workbench.py::test_sampled_population_transport_and_row_contract[explicit laws-support-only]
+13.41s call     tests/generation/test_i2_failure_evidence.py::test_real_cli_exhaustion_and_resume_retains_identical_evidence
+13.39s call     tests/explorer/test_sampled_population_workbench.py::test_sampled_population_transport_and_row_contract[pinned depth/count-support-only]
+13.30s call     tests/explorer/test_prototype_batch_workbench.py::test_batch_browser_number_spelling_restores_unchanged_custody
+12.39s call     tests/generation/test_online_coverage.py::test_actual_mlp_tree_coverage_matches_offline_archives
+1026 passed, 7767 deselected, 2 warnings in 1165.79s (0:19:25)
