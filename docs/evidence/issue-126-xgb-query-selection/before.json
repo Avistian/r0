@@ -1,0 +1,9 @@
+{
+  "before": [
+    "71",
+    "73"
+  ],
+  "status": "Generation failed; attempt records retained in /tmp/r0-portfolio-browser-data/.attempts/a6d646d6377f499b1cab4d61c395e7e97661006d41c487527e2c7358dbf2178c. Timed out: False.  {'attempted': 1, 'completed': 0, 'cuda': None, 'device': 'cpu', 'failed': 1, 'generated': 0, 'generated_per_second': 0.0, 'generation_seconds': 0.020830524998018518, 'gpu_peak_allocated_bytes': None, 'hardware': 'aarch64', 'numpy': '2.5.5', 'peak_rss_bytes': 430194688, 'pending': 0, 'python': '3.12.3', 'status': 'FAILED_TASKS', 'torch': '2.15.0+cpu'}",
+  "error": "error",
+  "exceptions": []
+}
