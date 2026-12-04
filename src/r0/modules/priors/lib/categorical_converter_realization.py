@@ -1,6 +1,7 @@
 """Independent fixed converter fits with center, embedding and post-function custody."""
 
 from dataclasses import dataclass
+from typing import Any
 
 import numpy as np
 import torch
@@ -59,6 +60,7 @@ def fit_categorical_converter(
     capture: RawDrawLedger,
     limits: CausalLimits,
     population: str = "independent",
+    frozen: Any = None,
 ) -> CategoricalConverterRealization:
     if population not in ("independent", "actual-batch"):
         raise ValueError("unsupported categorical fit population lifecycle")
@@ -105,7 +107,7 @@ def fit_categorical_converter(
     embeddings, weights, function = None, None, None
     mean, scale, bias = (), (), ()
     if plan.embeddings is not None:
-        embeddings = materialize_joint_root(
+        embeddings = (frozen.root if frozen else materialize_joint_root)(
             plan.embeddings,
             decisions,
             rng=streams["raw"],
@@ -151,7 +153,7 @@ def fit_categorical_converter(
                 exponent=plan.exponent,
             ).apply(torch.tensor(values, dtype=torch.float64))
             # Fitting population includes repeated selected centers with original row multiplicity.
-            function = materialize_joint_function(
+            function = (frozen.function if frozen else materialize_joint_function)(
                 plan.function,
                 decisions,
                 rng=streams["raw"],
