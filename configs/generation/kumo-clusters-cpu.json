@@ -1,0 +1,30 @@
+{
+  "recipe": {
+    "rows": 24,
+    "features": 2,
+    "signal_features": 2,
+    "active_features": 2,
+    "context_rows": 12,
+    "split": 0,
+    "noise_ratio": 0.0,
+    "task_type": "regression",
+    "classes": 0,
+    "separation": 1.0,
+    "class_offsets": [],
+    "version": "linear-v1"
+  },
+  "seed": 7,
+  "count": 4,
+  "max_seconds": 180,
+  "max_bytes": 32000000,
+  "start": 0,
+  "group_size": 4,
+  "device": "cpu",
+  "sampling": null,
+  "causal_limits": null,
+  "construction": {
+    "controls_json": "{\"source\": {\"request\": {\"calibration_rows\": 8, \"categorical_policy\": \"dirichlet-catalog-v1/[3.0,5.0]\", \"composition\": null, \"context_rows\": 12, \"converter_prior\": {\"embeddings\": {\"families\": [\"gaussian\"], \"function\": {\"discretization_centers\": null, \"frequencies\": 256, \"functions\": \"kumo-em-v1:1:0.2:0.8:2.0,kumo-em-v1:2:0.2:0.8:2.0\", \"matrix\": {\"families\": [\"gaussian\"], \"scalarization\": \"scalarized-weight-batches-v1\", \"simple_families\": [\"gaussian\", \"importance\", \"factorized\", \"kernel\"], \"vector_family\": \"polynomial\", \"version\": \"joint-matrix-prior-v1\"}, \"max_discretization_cardinality\": 256, \"version\": \"joint-function-prior-v1\"}, \"version\": \"joint-root-prior-v1\"}, \"function\": {\"discretization_centers\": null, \"frequencies\": 256, \"functions\": \"kumo-em-v1:1:0.2:0.8:2.0,kumo-em-v1:2:0.2:0.8:2.0\", \"matrix\": {\"families\": [\"gaussian\"], \"scalarization\": \"scalarized-weight-batches-v1\", \"simple_families\": [\"gaussian\", \"importance\", \"factorized\", \"kernel\"], \"vector_family\": \"polynomial\", \"version\": \"joint-matrix-prior-v1\"}, \"max_discretization_cardinality\": 256, \"version\": \"joint-function-prior-v1\"}, \"modes\": [\"neighbor_id\", \"softmax_id\"], \"scalarization\": \"scalarized-weight-batches-v1\", \"version\": \"independent-category-converter-prior-v1\", \"weight_family\": \"polynomial\"}, \"function_prior\": {\"discretization_centers\": null, \"frequencies\": 256, \"functions\": \"kumo-em-v1:1:0.2:0.8:2.0,kumo-em-v1:2:0.2:0.8:2.0\", \"matrix\": {\"families\": [\"gaussian\"], \"scalarization\": \"scalarized-weight-batches-v1\", \"simple_families\": [\"gaussian\", \"importance\", \"factorized\", \"kernel\"], \"vector_family\": \"polynomial\", \"version\": \"joint-matrix-prior-v1\"}, \"max_discretization_cardinality\": 256, \"version\": \"joint-function-prior-v1\"}, \"global_policy\": \"scalar-quantile-v1\", \"limits\": {\"node_channels\": 1024, \"nodes\": 1024, \"parameters\": 1000000, \"total_channels\": 8192, \"working_bytes\": 268435456}, \"mode\": \"meta\", \"pipeline_prior\": {\"channel_importance\": false, \"converter\": {\"allow_activation\": false, \"allow_kumaraswamy\": false, \"disallow_target_warping\": false, \"variant\": \"readout-only\", \"version\": \"joint-numerical-converter-prior-v1\"}, \"gaussian_noise\": false, \"l2_normalization\": false, \"node_importance\": true, \"scalarization\": \"scalarized-weight-batches-v1\", \"version\": \"independent-node-pipeline-prior-v1\", \"weight_family\": \"polynomial\"}, \"raw_limits\": {\"draws\": 100000, \"numbers\": 1000000, \"state_bytes\": 1048576, \"working_bytes\": 268435456}, \"root_prior\": {\"families\": [\"gaussian\"], \"function\": {\"discretization_centers\": null, \"frequencies\": 256, \"functions\": \"kumo-em-v1:1:0.2:0.8:2.0,kumo-em-v1:2:0.2:0.8:2.0\", \"matrix\": {\"families\": [\"gaussian\"], \"scalarization\": \"scalarized-weight-batches-v1\", \"simple_families\": [\"gaussian\", \"importance\", \"factorized\", \"kernel\"], \"vector_family\": \"polynomial\", \"version\": \"joint-matrix-prior-v1\"}, \"max_discretization_cardinality\": 256, \"version\": \"joint-function-prior-v1\"}, \"version\": \"joint-root-prior-v1\"}, \"rows\": 24, \"split\": 0, \"subsample\": true, \"target_vocabulary\": [], \"topology\": {\"attractiveness\": 1.0, \"components\": 1, \"edges_per_node\": 1, \"nodes\": 3, \"power\": 1.0, \"version\": \"degree-attachment-dag-v1\"}, \"version\": \"converted-graph-request-v1\", \"vocabularies\": [[\"a\", \"b\"], [\"c\", \"d\"]], \"width_prior\": {\"high\": 2, \"low\": 1, \"version\": \"joint-width-prior-v1\"}}, \"topology\": \"sampled-converted\"}, \"topology\": \"per-task\", \"version\": \"per-task-construction-v1\"}",
+    "seed": 13
+  },
+  "observation": null
+}

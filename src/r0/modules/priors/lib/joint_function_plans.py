@@ -57,7 +57,13 @@ class JointFunctionPlan:
         validate_parameters(
             self.parameters,
             function_requests(
-                self.family, self.calibration_rows, self.output_width, self.prior, self.parameters
+                self.family,
+                self.calibration_rows,
+                self.output_width,
+                self.prior,
+                self.parameters,
+                slot=self.slot,
+                cheap=self.cheap,
             ),
         )
         if self.family == "disc":
@@ -221,7 +227,13 @@ class JointFunctionPlan:
             raise ValueError("function slot differs from its recorded realization")
         expected = (events[0],)
         requests = function_requests(
-            self.family, self.calibration_rows, self.output_width, self.prior, self.parameters
+            self.family,
+            self.calibration_rows,
+            self.output_width,
+            self.prior,
+            self.parameters,
+            slot=self.slot,
+            cheap=self.cheap,
         )
         if len(events) < 1 + len(requests):
             raise ValueError("function branch is missing its scalar decisions")

@@ -5,6 +5,7 @@ from r0.modules.priors.lib.dual_targets import generate_dual_targets as generate
 from r0.modules.priors.lib.functional_reference import (
     evaluate_functional_reference as evaluate_functional_reference,
 )
+from r0.modules.priors.lib.kumo_cluster_profile import KumoClusterSpec as KumoClusterSpec
 from r0.modules.priors.lib.native_vector_intervention import (
     NativeVectorDomainIntervention as NativeVectorDomainIntervention,
 )

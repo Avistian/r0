@@ -1,0 +1,16 @@
+{
+  "version": "kumo-cluster-witness-v1",
+  "completed": 4,
+  "failed": 0,
+  "kernel_checks": 12,
+  "norms": [
+    1.0,
+    2.0
+  ],
+  "max_error": 1.5612511283791264e-16,
+  "saved_online": "EXACT",
+  "archive_decode": "PASS",
+  "resume_new_attempts": 0,
+  "trained_tasks": 0,
+  "scope": "Actual four fresh tables; independent fixed-query equations for their frozen EM functions. Source norm-mixture weights, spread distribution/ranges and q remain caller-declared; not full Kumo reproduction."
+}

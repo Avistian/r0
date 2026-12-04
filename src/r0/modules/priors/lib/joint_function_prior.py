@@ -6,6 +6,7 @@ from dataclasses import dataclass, replace
 
 from r0.modules.priors.lib.categorical_preferences import CategoricalParameter
 from r0.modules.priors.lib.joint_matrix_plans import JointMatrixPrior
+from r0.modules.priors.lib.kumo_cluster_profile import KumoClusterSpec, cluster_spec
 
 _DEFAULT = ("mlp", "tree", "disc", "lin", "quad", "gp", "em", "prod")
 _PRESETS = {"default": _DEFAULT, "tabpfnv2": ("mlp", "tree", "disc")}
@@ -27,7 +28,7 @@ def _expand(functions: str) -> tuple[str, ...]:
             families.append("kumo-prod" if mixed else "prod")
         elif token in _PRESETS:
             families.extend(_PRESETS[token])
-        elif token in _DEFAULT:
+        elif token in _DEFAULT or cluster_spec(token) is not None:
             families.append(token)
         else:
             raise ValueError("unsupported source function token; whitespace is not stripped")
@@ -70,7 +71,14 @@ class JointFunctionPrior:
 
     @property
     def product_children(self) -> tuple[str, ...]:
-        return _KUMO_NONPRODUCT if self.kumo_product else _CHEAP
+        if not self.kumo_product:
+            return _CHEAP
+        clusters = tuple(t for t in self.functions.split(",") if cluster_spec(t) is not None)
+        return tuple(
+            v
+            for family in _KUMO_NONPRODUCT
+            for v in (clusters if family == "em" and clusters else (family,))
+        )
 
     def is_kumo_slot(self, slot: str, *, cheap: bool = False) -> bool:
         request = self.request(cheap=cheap)
@@ -91,7 +99,11 @@ class JointFunctionPrior:
     def child_prior(self, slot: str) -> JointFunctionPrior:
         if not self.mixed_products:
             return self
-        return replace(self, functions="kumo-prod" if self.is_kumo_slot(slot) else "prod")
+        clusters = tuple(t for t in self.functions.split(",") if cluster_spec(t) is not None)
+        return replace(
+            self,
+            functions=",".join(("kumo-prod", *clusters)) if self.is_kumo_slot(slot) else "prod",
+        )
 
     def request(self, *, cheap: bool = False) -> CategoricalParameter:
         if type(cheap) is not bool:
@@ -116,4 +128,17 @@ class JointFunctionPrior:
             raise ValueError("function slot is absent from its declared selector")
         families = self.product_children if cheap else _expand(self.functions)
         family = families[request.choices.index(slot)]
-        return "prod" if family == "kumo-prod" else family
+        return (
+            "em"
+            if cluster_spec(family) is not None
+            else "prod"
+            if family == "kumo-prod"
+            else family
+        )
+
+    def cluster_profile(self, slot: str, *, cheap: bool = False) -> KumoClusterSpec | None:
+        request = self.request(cheap=cheap)
+        if slot not in request.choices:
+            raise ValueError("cluster slot differs from declared catalog")
+        families = self.product_children if cheap else _expand(self.functions)
+        return cluster_spec(families[request.choices.index(slot)])
