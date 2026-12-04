@@ -4,6 +4,7 @@ from collections.abc import Callable
 from dataclasses import asdict
 
 import numpy as np
+import torch
 
 from r0.modules.priors.lib.causal_intervention_execution import InterventionExecution
 from r0.modules.priors.lib.causal_intervention_records import (
@@ -33,6 +34,7 @@ def sample_typed_policy_with_execution(
     calibration_rng: np.random.Generator,
     reference_execution: InterventionExecution | None = None,
     reference_roots: Callable[[int], RootPopulations] | None = None,
+    reference_values: Callable[[], list[torch.Tensor | None]] | None = None,
 ) -> SampledTypedInterventionPolicy:
     from r0.modules.priors.lib.generate import recipe_from_dict
     from r0.modules.priors.lib.typed_policy_decoding import restore_typed_base
@@ -83,12 +85,15 @@ def sample_typed_policy_with_execution(
                             parameters=(("high", 2**63 - 1),),
                         )[0]
                     )
-                arrays, reference_raw = typed_reference(
-                    request,
-                    seed,
-                    execution=reference_execution,
-                    root_populations=None if reference_roots is None else reference_roots(seed),
-                )
+                if reference_values is not None:
+                    arrays = reference_values()
+                else:
+                    arrays, reference_raw = typed_reference(
+                        request,
+                        seed,
+                        execution=reference_execution,
+                        root_populations=None if reference_roots is None else reference_roots(seed),
+                    )
             for i, address in enumerate(request.locations):
                 if address.node not in selected:
                     continue
