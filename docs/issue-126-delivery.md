@@ -6,8 +6,8 @@ Nothing here closes the issue or substitutes UI tests for generator correctness.
 
 | Requirement | Current disposition |
 | --- | --- |
-| Simple create → explore → save/export | First slice implemented; local browser checks in `evidence/issue-126-simple-flow/`; expanded family picker still needed |
-| Every family and meaningful composition; source/adaptation attribution | Existing construction presets retained; catalog integration and full coverage audit pending |
+| Simple create → explore → save/export | First slice implemented; local browser checks in `evidence/issue-126-simple-flow/`; existing construction catalog connected in the next slice |
+| Every family and meaningful composition; source/adaptation attribution | Existing construction presets connected to the main picker; new tree/observation/mixture portfolios and full coverage audit pending |
 | Local and Colab create/open/replay/export and original rows | Existing shared session retained; first slice local checks; interactive Colab pending |
 | Mechanism nodes, equations, innovations, calibration, ancestry, hidden/inactive/saturated overlays and dimensional edges | Existing graph/network workbenches retained; portfolio audit and missing views pending |
 | Edits, hard/soft matched/population interventions, fixed fit/query/reference and saved comparisons | Existing controls retained in Edit & compare; full combination audit pending |

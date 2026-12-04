@@ -12,6 +12,7 @@ function categoryHistogram(container, labels, counts, title) {
   $(container).replaceChildren(svg); chartExports(container,svg,container,title);
 }
 function nativeCharts(view,feature,channel) {
+  if(view.source_observations) return trainingSourceCharts(view,feature,channel);
   const f=view.features[feature], summary=f.summary;
   if(summary.categories) categoryHistogram("feature-hist",summary.categories,summary.counts,f.name);
   else histogram("feature-hist",summary,f.name);
@@ -33,7 +34,8 @@ function nativeViewControls(view) {
   if(view.converted) $("native-notice").textContent="Typed converter captures · categories are extracted before structural noise and node importance. Descendants use the declared numeric representation, not an implicit one-hot category. Original-input modes preserve latent state. Frozen fitting and raw construction remain in the archive.";
   $("pair-panel").hidden=native;
   $("curve").closest("article").hidden=native&&!isPopulationReference(view.recipe.recipe)&&!isGPRootReference();
-  $("signal-title").textContent=native ? (view.target_calibration ? "Feature and fixed-calibrated target score" : "Feature and native equation score") : "Feature and latent signal";
+  if(view.source_observations) $("native-notice").textContent="Retained training-source observations and labels. Probabilities are shown only when supplied by the generator. Source task identities and recipes are preserved for replay.";
+  $("signal-title").textContent=view.source_observations ? "Feature and retained source score" : native ? (view.target_calibration ? "Feature and fixed-calibrated target score" : "Feature and native equation score") : "Feature and latent signal";
   $("difficulty-label").hidden=native;
   for(const id of ["features","active","task-type","classes"]) $(id).disabled=native;
 }
