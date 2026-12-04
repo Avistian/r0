@@ -1,0 +1,41 @@
+id,option,disposition,status,scope_group,documentation
+I2.matrix.02,Importance-weighted Gaussian matrix,REQUIRED_28,implemented_verified,I2-implemented_verified,docs/issue-28-i2-matrix-audit.md;docs/issue-28-i2-structure-audit.md
+I2.matrix.03,Gaussian-factor product matrix,REQUIRED_28,implemented_verified,I2-implemented_verified,docs/issue-28-i2-matrix-audit.md;docs/issue-28-factorized-weights.md;docs/issue-28-i2-structure-audit.md
+I2.matrix.04,Signed Laplace-kernel matrix,REQUIRED_28,implemented_verified,I2-implemented_verified,docs/issue-28-i2-matrix-audit.md;docs/issue-28-i2-structure-audit.md
+I2.matrix.05,Activation-transformed matrix,REQUIRED_28,implemented_verified,I2-implemented_verified,docs/issue-28-i2-matrix-audit.md;docs/issue-28-i2-structure-audit.md
+I2.matrix.06,Default matrix-family selector,REQUIRED_28,implemented_verified,I2-implemented_verified,docs/issue-28-i2-matrix-audit.md;docs/issue-28-i2-structure-audit.md
+I2.matrix.07,Gaussian-only selector,REQUIRED_28,implemented_verified,I2-implemented_verified,docs/issue-28-i2-matrix-audit.md;docs/issue-28-i2-structure-audit.md
+I2.matrix.08,Gaussian-mixture kernel points source variant,REQUIRED_28,implemented_verified,I2-implemented_verified,docs/issue-28-i2-matrix-audit.md;docs/issue-28-i2-structure-audit.md
+I2.matrix.09,Random-covariance kernel points paper variant,REQUIRED_28,implemented_verified,I2-implemented_verified,docs/issue-28-i2-matrix-audit.md;docs/issue-28-i2-structure-audit.md
+I2.matrix.10,Independent matrix entry signs,REQUIRED_28,implemented_verified,I2-implemented_verified,docs/issue-28-i2-matrix-audit.md;docs/issue-28-i2-structure-audit.md
+I2.matrix.11,Nonrecursive activation-matrix children,REQUIRED_28,implemented_verified,I2-implemented_verified,docs/issue-28-i2-matrix-audit.md;docs/issue-28-i2-structure-audit.md
+I2.matrix.12,Activation-matrix Gaussian jitter,REQUIRED_28,implemented_verified,I2-implemented_verified,docs/issue-28-i2-matrix-audit.md;docs/issue-28-i2-structure-audit.md
+I2.matrix.13,Top-level matrix Gaussian jitter,REQUIRED_28,implemented_verified,I2-implemented_verified,docs/issue-28-i2-matrix-audit.md;docs/issue-28-i2-structure-audit.md
+I2.matrix.14,Row normalization,REQUIRED_28,implemented_verified,I2-implemented_verified,docs/issue-28-i2-matrix-audit.md;docs/issue-28-i2-structure-audit.md
+I2.matrix.15,Shuffled polynomial-decay positive weights,REQUIRED_28,implemented_verified,I2-implemented_verified,docs/issue-28-i2-matrix-audit.md;docs/issue-28-i2-structure-audit.md
+I2.matrix.16,Log-Gaussian positive-weight perturbations,REQUIRED_28,implemented_verified,I2-implemented_verified,docs/issue-28-i2-matrix-audit.md;docs/issue-28-i2-structure-audit.md
+I2.matrix.17,Uniform positive weights,REQUIRED_28,implemented_verified,I2-implemented_verified,docs/issue-28-i2-matrix-audit.md;docs/issue-28-i2-structure-audit.md
+I2.matrix.18,Gaussian-factor interpretation,REQUIRED_28,implemented_verified,I2-implemented_verified,docs/issue-28-i2-matrix-audit.md;docs/issue-28-factorized-weights.md;docs/issue-28-i2-structure-audit.md
+I2.root.01,Uniform hypercube roots,REQUIRED_28,implemented_verified,I2-implemented_verified,docs/issue-28-root-option-audit.md;docs/issue-28-exogenous-laws.md;docs/issue-28-root-input-converters.md;docs/issue-28-i2-structure-audit.md
+I2.root.02,Uniform-volume ball roots,REQUIRED_28,implemented_verified,I2-implemented_verified,docs/issue-28-root-option-audit.md;docs/issue-28-i2-structure-audit.md
+I2.root.03,Gaussian roots,REQUIRED_28,implemented_verified,I2-implemented_verified,docs/issue-28-root-option-audit.md;docs/issue-28-i2-structure-audit.md
+I2.root.04,Random-covariance roots,REQUIRED_28,implemented_verified,I2-implemented_verified,docs/issue-28-root-option-audit.md;docs/issue-28-i2-structure-audit.md
+I2.root.05,Random-function transformed roots,REQUIRED_28,implemented_verified,I2-implemented_verified,docs/issue-28-root-option-audit.md;docs/issue-28-i2-structure-audit.md
+I2.root.06,Uniform-base covariance roots,REQUIRED_28,implemented_verified,I2-implemented_verified,docs/issue-28-root-option-audit.md;docs/issue-28-i2-structure-audit.md
+I2.root.07,Gaussian-base covariance roots,REQUIRED_28,implemented_verified,I2-implemented_verified,docs/issue-28-root-option-audit.md;docs/issue-28-i2-structure-audit.md
+I2.root.08,Gaussian-mixture center sampling,REQUIRED_28,implemented_verified,I2-implemented_verified,docs/issue-28-root-option-audit.md;docs/issue-28-root-input-converters.md;docs/issue-28-i2-structure-audit.md
+I2.root.09,Gaussian-mixture component weights,REQUIRED_28,implemented_verified,I2-implemented_verified,docs/issue-28-root-option-audit.md;docs/issue-28-i2-structure-audit.md
+I2.root.10,Gaussian-mixture component matrices,REQUIRED_28,implemented_verified,I2-implemented_verified,docs/issue-28-root-option-audit.md;docs/issue-28-i2-structure-audit.md
+I2.root.11,Gaussian-mixture component scales,REQUIRED_28,implemented_verified,I2-implemented_verified,docs/issue-28-root-option-audit.md;docs/issue-28-i2-structure-audit.md
+I2.node.01,Reserved converter channels,REQUIRED_28,implemented_verified,I2-implemented_verified,docs/issue-28-i2-graph-node-audit.md;docs/issue-28-i2-structure-audit.md
+I2.node.02,Per-channel importance,REQUIRED_28,implemented_verified,I2-implemented_verified,docs/issue-28-i2-graph-node-audit.md;docs/issue-28-i2-structure-audit.md;docs/issue-28-sampled-numerical-pipelines.md;docs/issue-28-standardization.md
+I2.node.03,Whole-node RMS normalization,REQUIRED_28,implemented_verified,I2-implemented_verified,docs/issue-28-i2-graph-node-audit.md;docs/issue-28-i2-structure-audit.md
+I2.node.04,Whole-node importance,REQUIRED_28,implemented_verified,I2-implemented_verified,docs/issue-28-i2-graph-node-audit.md;docs/issue-28-i2-structure-audit.md
+I2.node.05,Post-readout internal Gaussian noise,REQUIRED_28,implemented_verified,I2-implemented_verified,docs/issue-28-i2-graph-node-audit.md;docs/issue-28-i2-structure-audit.md;docs/issue-28-pipeline-family-plan.md;docs/issue-28-sampled-innovations.md
+I2.node.06,Joint-parent concatenation,REQUIRED_28,implemented_verified,I2-implemented_verified,docs/issue-28-atomic-delivery.md;docs/issue-28-i2-graph-node-audit.md;docs/issue-28-i2-structure-audit.md
+I2.node.07,Separate-parent transformation,REQUIRED_28,implemented_verified,I2-implemented_verified,docs/issue-28-atomic-delivery.md;docs/issue-28-i2-graph-node-audit.md;docs/issue-28-i2-structure-audit.md
+I2.node.08,Sum aggregation,REQUIRED_28,implemented_verified,I2-implemented_verified,docs/issue-28-atomic-delivery.md;docs/issue-28-i2-graph-node-audit.md;docs/issue-28-i2-structure-audit.md
+I2.node.09,Product aggregation,REQUIRED_28,implemented_verified,I2-implemented_verified,docs/issue-28-atomic-delivery.md;docs/issue-28-i2-graph-node-audit.md;docs/issue-28-i2-structure-audit.md
+I2.node.10,Maximum aggregation,REQUIRED_28,implemented_verified,I2-implemented_verified,docs/issue-28-atomic-delivery.md;docs/issue-28-i2-graph-node-audit.md;docs/issue-28-i2-structure-audit.md
+I2.node.11,Logsumexp aggregation,REQUIRED_28,implemented_verified,I2-implemented_verified,docs/issue-28-atomic-delivery.md;docs/issue-28-i2-graph-node-audit.md;docs/issue-28-i2-structure-audit.md
+I2.node.12,Concatenation-only selector,REQUIRED_28,implemented_verified,I2-implemented_verified,docs/issue-28-i2-graph-node-audit.md;docs/issue-28-i2-structure-audit.md

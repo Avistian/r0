@@ -1,0 +1,227 @@
+{
+  "version": "issue28-semantic-components-v1",
+  "record_count": 295,
+  "statuses": {
+    "implemented_verified": 205,
+    "source_undisclosed": 9,
+    "implemented_unverified": 81
+  },
+  "qualification": "Status is scoped component delivery, not complete paper assembly, latest-head independent verification or issue closure. Original requirements unchanged.",
+  "inventory_sha256": {
+    "0028-source-options-01.json": "a5ad17dbaba26ab907558ff6271dcee99d3e800f01f26a68d85008691b5f5a11",
+    "0028-source-options-02.json": "12161fe35d28fbe59711f31575761beb2de0f0ef227609cabe78e4e3312149f2",
+    "0028-source-options-03.json": "2c4325d64978ef457306b6d22f9991bb5f8002f756417a77bc183fc502f7390b",
+    "0028-source-options-04.json": "09ea3221591a759a31a2eaa05b2ba840c3b128b08a2ee56dd8237c145ad15cb3",
+    "0028-source-options-05.json": "00e79ff2341b8ba4650ca717549a23ed161a2baf3e76c6f57a8b9bc2aef11d02",
+    "0028-source-options-06.json": "7e5ca5138c03d15084a669b074405f097ba9f9880d6b7be5e28b01f7d1342e08",
+    "0028-source-options-07.json": "6e8630dcfee120bf3992e75a4002cea267f5f2f63663f01be26313f083cdb3e8",
+    "0028-source-options-08.json": "ba8c2f1f331699dfc75e0dc19c3db06c840c1d722cf5c136d1e2dbaa08c89c5b"
+  },
+  "group_definitions": {
+    "P1-implemented_verified": {
+      "public_interfaces": [
+        "NetworkSamplingRequest",
+        "NetworkObservationRequest",
+        "NetworkInnovationRequest",
+        "SourceRootProfile"
+      ],
+      "verified_scope": "Scoped existing component arithmetic, replay and admission evidence described by the linked option audits; historical author checks, not a new independent full-prior verdict.",
+      "remaining": "Complete source assembly, selected joint sampling law and all meaningful compositions are not implied by component verification. Shared sampled output width integration is PR188; qualified runnable assembly is PR190; cyclic feature rotation remains assigned.",
+      "implementation_reference": "main:4a5083c plus explicitly named proposed PRs",
+      "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+      "next_owner": "issue28"
+    },
+    "P1-source_undisclosed": {
+      "public_interfaces": [
+        "NetworkSamplingRequest",
+        "NetworkObservationRequest",
+        "NetworkInnovationRequest",
+        "SourceRootProfile"
+      ],
+      "verified_scope": "Source does not name a uniquely implementable algorithm; named alternatives do not resolve source fidelity.",
+      "remaining": "Requires source disclosure or explicit accepted disposition; do not invent a private law.",
+      "implementation_reference": "main:4a5083c plus explicitly named proposed PRs",
+      "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+      "next_owner": "issue28"
+    },
+    "P2-implemented_verified": {
+      "public_interfaces": [
+        "TypedTopologyRequest",
+        "TypedParentTopologyRequest",
+        "SourceRootProfile",
+        "PrototypeRootBase"
+      ],
+      "verified_scope": "Scoped existing component arithmetic, replay and admission evidence described by the linked option audits; historical author checks, not a new independent full-prior verdict.",
+      "remaining": "Complete source assembly, selected joint sampling law and all meaningful compositions are not implied by component verification. Gamma redirection, allocation, cardinality rounding and prototype laws retain named r0 adaptations; complete runnable source mixture is not verified.",
+      "implementation_reference": "main:4a5083c plus explicitly named proposed PRs",
+      "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+      "next_owner": "issue28"
+    },
+    "I1-implemented_verified": {
+      "public_interfaces": [
+        "sample_tabicl_activation_pipelines",
+        "sample_tabicl_population_tree_graph"
+      ],
+      "verified_scope": "Scoped existing component arithmetic, replay and admission evidence described by the linked option audits; historical author checks, not a new independent full-prior verdict.",
+      "remaining": "Complete source assembly, selected joint sampling law and all meaningful compositions are not implied by component verification.",
+      "implementation_reference": "main:4a5083c plus explicitly named proposed PRs",
+      "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+      "next_owner": "issue28"
+    },
+    "PFN-implemented_unverified": {
+      "public_interfaces": [
+        "GPColumnRequest",
+        "NetworkSamplingRequest",
+        "NetworkHyperpriorRequest"
+      ],
+      "verified_scope": "GP or network components exist; source scalar/initializer promotions146/149/158/160/162 and correct-order configuration190 are proposed, not merged main.",
+      "remaining": "Exact undisclosed chosen settings and full source joint law remain unknown; inspect source-specific integer-bin and initializer receipts.",
+      "implementation_reference": "main:4a5083c plus explicitly named proposed PRs",
+      "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+      "next_owner": "issue28"
+    },
+    "TA-implemented_unverified": {
+      "public_interfaces": [
+        "InterventionPolicyRequest",
+        "sample_intervention_policy"
+      ],
+      "verified_scope": "Existing configurable component; exact source-option semantics and complete assembly need final reconciliation, not inferred from family availability.",
+      "remaining": "Hard/select/count source profile exists; soft parameter groups are explicit r0 laws, not full hyperparameter-prior resampling; reweighting/environment boundaries owned by root.",
+      "implementation_reference": "main:4a5083c plus explicitly named proposed PRs",
+      "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+      "next_owner": "issue28"
+    },
+    "R0-implemented_unverified": {
+      "public_interfaces": [
+        "CausalRecipe",
+        "NetworkRecipe",
+        "FunctionalCausalRecipe",
+        "InterventionPolicyRequest"
+      ],
+      "verified_scope": "Existing configurable component; exact source-option semantics and complete assembly need final reconciliation, not inferred from family availability.",
+      "remaining": "Review the exact documented adaptation and option-specific evidence; no whole-paper/checkpoint acceptance.",
+      "implementation_reference": "main:4a5083c plus explicitly named proposed PRs",
+      "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+      "next_owner": "issue28"
+    },
+    "I2-implemented_verified": {
+      "public_interfaces": [
+        "JointFunctionPrior",
+        "sample_joint_function",
+        "materialize_joint_function",
+        "GeometryGraphRequest",
+        "JointPipelinePrior",
+        "ParentCompositionPrior",
+        "ConvertedCausalRecipe"
+      ],
+      "verified_scope": "Scoped existing component arithmetic, replay and admission evidence described by the linked option audits; historical author checks, not a new independent full-prior verdict.",
+      "remaining": "Complete source assembly, selected joint sampling law and all meaningful compositions are not implied by component verification. Proposal\u2192pipeline integration is PR196; proposal\u2192parent integration is in progress; categorical/actual-batch proposal continuation remains missing.",
+      "implementation_reference": "main:4a5083c plus explicitly named proposed PRs",
+      "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+      "next_owner": "issue28"
+    },
+    "A1-implemented_unverified": {
+      "public_interfaces": [
+        "NativeCausalRecipe",
+        "NativeVectorRecipe",
+        "NativeDomainPrior",
+        "ClassFrequencyRecipe"
+      ],
+      "verified_scope": "Existing configurable component; exact source-option semantics and complete assembly need final reconciliation, not inferred from family availability.",
+      "remaining": "Review the exact documented adaptation and option-specific evidence; no whole-paper/checkpoint acceptance.",
+      "implementation_reference": "main:4a5083c plus explicitly named proposed PRs",
+      "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+      "next_owner": "issue28"
+    },
+    "A1-source_undisclosed": {
+      "public_interfaces": [
+        "NativeCausalRecipe",
+        "NativeVectorRecipe",
+        "NativeDomainPrior",
+        "ClassFrequencyRecipe"
+      ],
+      "verified_scope": "Source does not name a uniquely implementable algorithm; named alternatives do not resolve source fidelity.",
+      "remaining": "Requires source disclosure or explicit accepted disposition; do not invent a private law.",
+      "implementation_reference": "main:4a5083c plus explicitly named proposed PRs",
+      "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+      "next_owner": "issue28"
+    },
+    "K1-implemented_unverified": {
+      "public_interfaces": [
+        "FrozenKumoProductFunction",
+        "JointSamplingContext",
+        "NativeCausalRecipe"
+      ],
+      "verified_scope": "Existing configurable component; exact source-option semantics and complete assembly need final reconciliation, not inferred from family availability.",
+      "remaining": "Product/cluster/preferences/argmax components exist; posthoc target-recompute assembly boundary08 is missing and assigned to issue28.",
+      "implementation_reference": "main:4a5083c plus explicitly named proposed PRs",
+      "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+      "next_owner": "issue28"
+    },
+    "G1-implemented_unverified": {
+      "public_interfaces": [
+        "DualTargetRecipe",
+        "generate_dual_targets"
+      ],
+      "verified_scope": "Existing configurable component; exact source-option semantics and complete assembly need final reconciliation, not inferred from family availability.",
+      "remaining": "Review the exact documented adaptation and option-specific evidence; no whole-paper/checkpoint acceptance.",
+      "implementation_reference": "main:4a5083c plus explicitly named proposed PRs",
+      "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+      "next_owner": "issue28"
+    },
+    "P35-implemented_unverified": {
+      "public_interfaces": [
+        "NativeVectorRecipe",
+        "ConvertedCausalRecipe"
+      ],
+      "verified_scope": "Existing configurable component; exact source-option semantics and complete assembly need final reconciliation, not inferred from family availability.",
+      "remaining": "Review the exact documented adaptation and option-specific evidence; no whole-paper/checkpoint acceptance.",
+      "implementation_reference": "main:4a5083c plus explicitly named proposed PRs",
+      "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+      "next_owner": "issue28"
+    },
+    "P35-source_undisclosed": {
+      "public_interfaces": [
+        "NativeVectorRecipe",
+        "ConvertedCausalRecipe"
+      ],
+      "verified_scope": "Source does not name a uniquely implementable algorithm; named alternatives do not resolve source fidelity.",
+      "remaining": "Requires source disclosure or explicit accepted disposition; do not invent a private law.",
+      "implementation_reference": "main:4a5083c plus explicitly named proposed PRs",
+      "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+      "next_owner": "issue28"
+    },
+    "P25-source_undisclosed": {
+      "public_interfaces": [],
+      "verified_scope": "Source does not name a uniquely implementable algorithm; named alternatives do not resolve source fidelity.",
+      "remaining": "Requires source disclosure or explicit accepted disposition; do not invent a private law.",
+      "implementation_reference": "main:4a5083c plus explicitly named proposed PRs",
+      "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+      "next_owner": "issue28"
+    },
+    "P3-implemented_unverified": {
+      "public_interfaces": [
+        "FrozenRFFFunction",
+        "FrozenEMFunction",
+        "NativeVectorRecipe"
+      ],
+      "verified_scope": "Existing configurable component; exact source-option semantics and complete assembly need final reconciliation, not inferred from family availability.",
+      "remaining": "Review the exact documented adaptation and option-specific evidence; no whole-paper/checkpoint acceptance.",
+      "implementation_reference": "main:4a5083c plus explicitly named proposed PRs",
+      "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+      "next_owner": "issue28"
+    },
+    "P3-source_undisclosed": {
+      "public_interfaces": [
+        "FrozenRFFFunction",
+        "FrozenEMFunction",
+        "NativeVectorRecipe"
+      ],
+      "verified_scope": "Source does not name a uniquely implementable algorithm; named alternatives do not resolve source fidelity.",
+      "remaining": "Requires source disclosure or explicit accepted disposition; do not invent a private law.",
+      "implementation_reference": "main:4a5083c plus explicitly named proposed PRs",
+      "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+      "next_owner": "issue28"
+    }
+  }
+}
