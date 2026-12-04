@@ -105,6 +105,10 @@ class ExplorerSession:
         self.intervention = None
 
     def request(self, action: str, data: dict[str, Any]) -> dict[str, Any]:
+        if action == "seed_diversity":
+            from r0.modules.explorer.lib.seed_diversity import run_seed_diversity
+
+            return {action: run_seed_diversity(self.output_dir, data)}
         from r0.modules.explorer.lib.training_sampler import training_action
 
         training = training_action(self, action, data)
