@@ -159,10 +159,15 @@ from .lib.network_observation_api import *  # noqa: F403
 from .lib.node_pipeline import CausalNodePipeline as CausalNodePipeline
 from .lib.node_pipeline import NumericalConverter as NumericalConverter
 from .lib.observation_sequence_api import *  # noqa: F403
+from .lib.observation_sequence_api import (
+    PaperCategorizationObservationStage as PaperCategorizationObservationStage,
+)
 from .lib.pairs import TaskPair as TaskPair
 from .lib.pairs import compare_pair as compare_pair
 from .lib.pairs import generate_pair as generate_pair
 from .lib.pairs import paired_recipe as paired_recipe
+from .lib.paper_categorization import PaperCategorizationPlan as PaperCategorizationPlan
+from .lib.paper_class_boundaries import PaperClassBoundaryRecipe as PaperClassBoundaryRecipe
 from .lib.parameter_preferences import NumericalDraw as NumericalDraw
 from .lib.parameter_preferences import NumericalParameter as NumericalParameter
 from .lib.parameter_preferences import NumericalPreference as NumericalPreference

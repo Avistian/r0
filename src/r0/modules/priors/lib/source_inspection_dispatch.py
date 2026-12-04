@@ -23,6 +23,12 @@ def source_inspection(
         if component is not None:
             raise ValueError("environment selection has no composite children")
         return environment_steps(task, indices, add, limits=limits)
+    if raw.get("version") == "p1-sampled-class-boundaries-r0-v1":
+        from r0.modules.priors.lib.paper_boundary_inspection import paper_boundary_steps
+
+        if component is not None:
+            raise ValueError("paper boundary adapter has no composite children")
+        return paper_boundary_steps(task, indices, add, limits=limits)
     if raw.get("version") == "sampled-i2-proposed-geometry-v1":
         from r0.modules.priors.lib.i2_geometry_inspection import i2_geometry_steps
 

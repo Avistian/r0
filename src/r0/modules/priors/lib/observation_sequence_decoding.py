@@ -26,11 +26,13 @@ from r0.modules.priors.lib.observation_sequence import (
     MomentObservationStage,
     ObservationSequence,
     ObservationStage,
+    PaperCategorizationObservationStage,
     QuantileObservationStage,
     QueryShiftObservationStage,
     TargetNoiseObservationStage,
     TargetTransformObservationStage,
 )
+from r0.modules.priors.lib.paper_categorization import PaperCategorizationPlan
 from r0.modules.priors.lib.quantile_observation import quantile_specs_from_dict
 from r0.modules.priors.lib.query_shift import query_shift_specs_from_dict
 from r0.modules.priors.lib.representatives import encode
@@ -71,7 +73,12 @@ def _decode_sequence(
             raise ValueError("observation stage controls must be object")
         control = cast(dict[str, Any], control)
         stage: ObservationStage
-        if kind == "kumo-high-cardinality":
+        if kind == "paper-categorization":
+            plan = dict(control["plan"])
+            for key in ("columns", "cardinalities", "fraction", "shuffle_fraction"):
+                plan[key] = tuple(plan[key])
+            stage = PaperCategorizationObservationStage(PaperCategorizationPlan(**plan))
+        elif kind == "kumo-high-cardinality":
             stage = KumoHighCardinalityObservationStage(
                 kumo_high_cardinality_from_dict(cast(dict[str, Any], control.get("plan")))
             )

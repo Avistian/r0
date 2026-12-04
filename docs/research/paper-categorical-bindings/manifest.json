@@ -1,0 +1,522 @@
+{
+  "p1": {
+    "recipe": {
+      "base": {
+        "task": {
+          "rows": 16,
+          "features": 2,
+          "signal_features": 2,
+          "active_features": 2,
+          "context_rows": 8,
+          "split": 0,
+          "noise_ratio": 0.0,
+          "task_type": "regression",
+          "classes": 0,
+          "separation": 1.0,
+          "class_offsets": [],
+          "version": "linear-v1"
+        },
+        "network": {
+          "request": {
+            "input_width": 2,
+            "widths": [
+              4,
+              1
+            ],
+            "families": [
+              "dense"
+            ],
+            "activations": [
+              {
+                "kind": "tanh",
+                "parameters": []
+              }
+            ],
+            "homogeneous": false,
+            "placement": "after",
+            "output_activation": false,
+            "weight_laws": [
+              "normal"
+            ],
+            "weight_scale": 1.0,
+            "fan_in": true,
+            "bias_scale": 0.2,
+            "dropout": 0.0,
+            "dropout_profile": "fixed",
+            "mask_profile": "generic",
+            "scale_exponent": 0.5,
+            "block_limit": 2,
+            "experts": 3,
+            "skip_probability": 0.5,
+            "limits": {
+              "nodes": 1024,
+              "node_channels": 1024,
+              "total_channels": 8192,
+              "parameters": 1000000,
+              "working_bytes": 268435456
+            },
+            "raw_limits": {
+              "draws": 100000,
+              "numbers": 1000000,
+              "working_bytes": 268435456,
+              "state_bytes": 1048576
+            },
+            "version": "network-sampling-request-v1"
+          },
+          "function": {
+            "input_width": 2,
+            "blocks": [
+              {
+                "parents": [
+                  0
+                ],
+                "experts": [
+                  {
+                    "matrix": [
+                      [
+                        0.9580274328645434,
+                        1.1502503702332494
+                      ],
+                      [
+                        0.5695769158690139,
+                        -0.44726612675433874
+                      ],
+                      [
+                        -0.793979985090967,
+                        -1.3684399197368426
+                      ],
+                      [
+                        -0.8105186404667495,
+                        0.7645087278015977
+                      ]
+                    ],
+                    "bias": [
+                      0.10881375087042905,
+                      -0.028297639500584056,
+                      0.18126692261144167,
+                      -0.19682380169802313
+                    ],
+                    "mask": [
+                      [
+                        true,
+                        true
+                      ],
+                      [
+                        true,
+                        true
+                      ],
+                      [
+                        true,
+                        true
+                      ],
+                      [
+                        true,
+                        true
+                      ]
+                    ],
+                    "multiplier": 0.7071067811865475,
+                    "activation": {
+                      "kind": "tanh",
+                      "parameters": []
+                    },
+                    "placement": "after"
+                  }
+                ],
+                "gate": null,
+                "skips": []
+              },
+              {
+                "parents": [
+                  1
+                ],
+                "experts": [
+                  {
+                    "matrix": [
+                      [
+                        0.06423089321859037,
+                        0.7835509246728727,
+                        1.483180709862663,
+                        0.6550053354324641
+                      ]
+                    ],
+                    "bias": [
+                      -0.046862654834442
+                    ],
+                    "mask": [
+                      [
+                        true,
+                        true,
+                        true,
+                        true
+                      ]
+                    ],
+                    "multiplier": 0.5,
+                    "activation": {
+                      "kind": "identity",
+                      "parameters": []
+                    },
+                    "placement": "after"
+                  }
+                ],
+                "gate": null,
+                "skips": []
+              }
+            ],
+            "version": "frozen-structural-network-v1"
+          },
+          "choices": [
+            [
+              "family",
+              "0"
+            ],
+            [
+              "dropout",
+              "0.0"
+            ],
+            [
+              "block:0-expert:0-activation",
+              "0"
+            ],
+            [
+              "block:0-expert:0-law",
+              "0"
+            ],
+            [
+              "block:1-expert:0-law",
+              "0"
+            ]
+          ],
+          "raw": [
+            {
+              "owner": [
+                "network"
+              ],
+              "role": "family",
+              "stream": "named",
+              "sequence": 0,
+              "distribution": "integers",
+              "shape": [],
+              "parameters": [
+                [
+                  "high",
+                  1
+                ]
+              ],
+              "dtype": "<i8",
+              "values": [
+                0
+              ],
+              "generator": "PCG64",
+              "state_before": "3af7781e2cbeee711e455f9fc62307d8f0cb42faf13d99589e55afdb378c960a",
+              "state_after": "3af7781e2cbeee711e455f9fc62307d8f0cb42faf13d99589e55afdb378c960a",
+              "version": "raw-draw-v1"
+            },
+            {
+              "owner": [
+                "network"
+              ],
+              "role": "block:0-expert:0-activation",
+              "stream": "named",
+              "sequence": 1,
+              "distribution": "integers",
+              "shape": [],
+              "parameters": [
+                [
+                  "high",
+                  1
+                ]
+              ],
+              "dtype": "<i8",
+              "values": [
+                0
+              ],
+              "generator": "PCG64",
+              "state_before": "3af7781e2cbeee711e455f9fc62307d8f0cb42faf13d99589e55afdb378c960a",
+              "state_after": "3af7781e2cbeee711e455f9fc62307d8f0cb42faf13d99589e55afdb378c960a",
+              "version": "raw-draw-v1"
+            },
+            {
+              "owner": [
+                "network"
+              ],
+              "role": "block:0-expert:0-law",
+              "stream": "named",
+              "sequence": 2,
+              "distribution": "integers",
+              "shape": [],
+              "parameters": [
+                [
+                  "high",
+                  1
+                ]
+              ],
+              "dtype": "<i8",
+              "values": [
+                0
+              ],
+              "generator": "PCG64",
+              "state_before": "3af7781e2cbeee711e455f9fc62307d8f0cb42faf13d99589e55afdb378c960a",
+              "state_after": "3af7781e2cbeee711e455f9fc62307d8f0cb42faf13d99589e55afdb378c960a",
+              "version": "raw-draw-v1"
+            },
+            {
+              "owner": [
+                "network"
+              ],
+              "role": "block:0-expert:0-weights",
+              "stream": "raw",
+              "sequence": 3,
+              "distribution": "normal",
+              "shape": [
+                4,
+                2
+              ],
+              "parameters": [],
+              "dtype": "<f8",
+              "values": [
+                0.9580274328645434,
+                1.1502503702332494,
+                0.5695769158690139,
+                -0.44726612675433874,
+                -0.793979985090967,
+                -1.3684399197368426,
+                -0.8105186404667495,
+                0.7645087278015977
+              ],
+              "generator": "PCG64",
+              "state_before": "e6d3755f3602e1bec1a8ad103cde6277afce8d26e307b4c361111ab2de3ef311",
+              "state_after": "cc4af828272709a364873d4a0f51bef6e4aa906bfed9f1f674dc4b9945a359fe",
+              "version": "raw-draw-v1"
+            },
+            {
+              "owner": [
+                "network"
+              ],
+              "role": "block:0-expert:0-bias",
+              "stream": "raw",
+              "sequence": 4,
+              "distribution": "normal",
+              "shape": [
+                4
+              ],
+              "parameters": [],
+              "dtype": "<f8",
+              "values": [
+                0.5440687543521452,
+                -0.14148819750292027,
+                0.9063346130572083,
+                -0.9841190084901156
+              ],
+              "generator": "PCG64",
+              "state_before": "cc4af828272709a364873d4a0f51bef6e4aa906bfed9f1f674dc4b9945a359fe",
+              "state_after": "5ab531789c642d4c3d38394d7ccbb87d7cd17962a8565f3ef1beb1e015fc0433",
+              "version": "raw-draw-v1"
+            },
+            {
+              "owner": [
+                "network"
+              ],
+              "role": "block:1-expert:0-law",
+              "stream": "named",
+              "sequence": 5,
+              "distribution": "integers",
+              "shape": [],
+              "parameters": [
+                [
+                  "high",
+                  1
+                ]
+              ],
+              "dtype": "<i8",
+              "values": [
+                0
+              ],
+              "generator": "PCG64",
+              "state_before": "3af7781e2cbeee711e455f9fc62307d8f0cb42faf13d99589e55afdb378c960a",
+              "state_after": "3af7781e2cbeee711e455f9fc62307d8f0cb42faf13d99589e55afdb378c960a",
+              "version": "raw-draw-v1"
+            },
+            {
+              "owner": [
+                "network"
+              ],
+              "role": "block:1-expert:0-weights",
+              "stream": "raw",
+              "sequence": 6,
+              "distribution": "normal",
+              "shape": [
+                1,
+                4
+              ],
+              "parameters": [],
+              "dtype": "<f8",
+              "values": [
+                0.06423089321859037,
+                0.7835509246728727,
+                1.483180709862663,
+                0.6550053354324641
+              ],
+              "generator": "PCG64",
+              "state_before": "5ab531789c642d4c3d38394d7ccbb87d7cd17962a8565f3ef1beb1e015fc0433",
+              "state_after": "b4bd044c6f32bcfcc077e3b24ff4fef8b59974a1697aae114e1a8a75f705b586",
+              "version": "raw-draw-v1"
+            },
+            {
+              "owner": [
+                "network"
+              ],
+              "role": "block:1-expert:0-bias",
+              "stream": "raw",
+              "sequence": 7,
+              "distribution": "normal",
+              "shape": [
+                1
+              ],
+              "parameters": [],
+              "dtype": "<f8",
+              "values": [
+                -0.23431327417220998
+              ],
+              "generator": "PCG64",
+              "state_before": "b4bd044c6f32bcfcc077e3b24ff4fef8b59974a1697aae114e1a8a75f705b586",
+              "state_after": "6f30ce9091d262fe08acd58c6102e4dbfadd45acdf64da811712ae65fa812d58",
+              "version": "raw-draw-v1"
+            }
+          ],
+          "initial": [
+            {
+              "engine": "PCG64",
+              "payload": "{\"bit_generator\":\"PCG64\",\"state\":{\"state\":238445352040922536363657034935714908598,\"inc\":231645446754100617353249885639037060313},\"has_uint32\":0,\"uinteger\":0}",
+              "digest": "3af7781e2cbeee711e455f9fc62307d8f0cb42faf13d99589e55afdb378c960a",
+              "numpy_version": "2.5.5",
+              "version": "numpy-generator-json-v1"
+            },
+            {
+              "engine": "PCG64",
+              "payload": "{\"bit_generator\":\"PCG64\",\"state\":{\"state\":315395258371378394635738217169292634957,\"inc\":118332422410825245007928703116528848187},\"has_uint32\":0,\"uinteger\":0}",
+              "digest": "e6d3755f3602e1bec1a8ad103cde6277afce8d26e307b4c361111ab2de3ef311",
+              "numpy_version": "2.5.5",
+              "version": "numpy-generator-json-v1"
+            }
+          ],
+          "final": [
+            {
+              "engine": "PCG64",
+              "payload": "{\"bit_generator\":\"PCG64\",\"state\":{\"state\":238445352040922536363657034935714908598,\"inc\":231645446754100617353249885639037060313},\"has_uint32\":0,\"uinteger\":0}",
+              "digest": "3af7781e2cbeee711e455f9fc62307d8f0cb42faf13d99589e55afdb378c960a",
+              "numpy_version": "2.5.5",
+              "version": "numpy-generator-json-v1"
+            },
+            {
+              "engine": "PCG64",
+              "payload": "{\"bit_generator\":\"PCG64\",\"state\":{\"state\":282233715947167095811580594485249995340,\"inc\":118332422410825245007928703116528848187},\"has_uint32\":0,\"uinteger\":0}",
+              "digest": "6f30ce9091d262fe08acd58c6102e4dbfadd45acdf64da811712ae65fa812d58",
+              "numpy_version": "2.5.5",
+              "version": "numpy-generator-json-v1"
+            }
+          ],
+          "version": "sampled-structural-network-v1"
+        },
+        "root": null,
+        "limits": {
+          "nodes": 1024,
+          "node_channels": 1024,
+          "total_channels": 8192,
+          "parameters": 1000000,
+          "working_bytes": 268435456
+        },
+        "version": "standalone-network-v1"
+      },
+      "classes": 4,
+      "replacement": true,
+      "fit_scope": "population",
+      "limits": {
+        "nodes": 1024,
+        "node_channels": 1024,
+        "total_channels": 8192,
+        "parameters": 1000000,
+        "working_bytes": 268435456
+      },
+      "version": "p1-sampled-class-boundaries-r0-v1"
+    },
+    "seed": 5300000,
+    "count": 12,
+    "max_seconds": 120,
+    "max_bytes": 32000000,
+    "start": 0,
+    "group_size": 4,
+    "device": "cpu",
+    "sampling": null,
+    "causal_limits": null,
+    "construction": null,
+    "observation": {
+      "sequence_json": "{\"limits\":{\"node_channels\":1024,\"nodes\":1024,\"parameters\":1000000,\"total_channels\":8192,\"working_bytes\":268435456},\"stages\":[{\"controls\":{\"plan\":{\"cardinalities\":[3,5],\"columns\":[0,1],\"fit_scope\":\"population\",\"fraction\":[1.0,1.0],\"profile\":\"p1\",\"replacement\":true,\"shuffle_fraction\":[1.0,1.0],\"version\":\"p1-m2-feature-categorization-r0-v1\"}},\"kind\":\"paper-categorization\"}],\"version\":\"r0-observation-sequence-plan-v1\"}",
+      "seed": 5300001,
+      "latent": [],
+      "latent_provenance": null,
+      "version": "ordered-observation-request-v1"
+    }
+  },
+  "m2": {
+    "recipe": {
+      "plan": {
+        "family": "dt",
+        "task": "classification",
+        "input_width": 2,
+        "output_width": 1,
+        "rows": 32,
+        "depth": 2,
+        "estimators": 1,
+        "classes": 2,
+        "splitter": "random",
+        "classification_rule": "probability_mean",
+        "learning_rate": 0.1,
+        "version": "population-fitted-tree-plan-v1"
+      },
+      "mixed": {
+        "categorical_fraction": [
+          0.0,
+          0.0
+        ],
+        "gaussian_mean": 0.0,
+        "gaussian_scale": 1.0,
+        "target_gaussian_mean": 0.0,
+        "target_gaussian_scale": 1.0,
+        "geometric_probability": 0.5,
+        "maximum_cardinality": 100,
+        "probabilities": "uniform",
+        "concentration": 1.0,
+        "target_cardinality": "declared",
+        "version": "mitra-inspired-explicit-mixed-fit-v1"
+      },
+      "rows": 16,
+      "context_rows": 8,
+      "split": 0,
+      "limits": {
+        "nodes": 1024,
+        "node_channels": 1024,
+        "total_channels": 8192,
+        "parameters": 1000000,
+        "working_bytes": 268435456
+      },
+      "version": "mitra-task-request-r0-v1"
+    },
+    "seed": 5300000,
+    "count": 12,
+    "max_seconds": 120,
+    "max_bytes": 32000000,
+    "start": 0,
+    "group_size": 4,
+    "device": "cpu",
+    "sampling": null,
+    "causal_limits": null,
+    "construction": null,
+    "observation": {
+      "sequence_json": "{\"limits\":{\"node_channels\":1024,\"nodes\":1024,\"parameters\":1000000,\"total_channels\":8192,\"working_bytes\":268435456},\"stages\":[{\"controls\":{\"plan\":{\"cardinalities\":[3,5],\"columns\":[0,1],\"fit_scope\":\"population\",\"fraction\":[1.0,1.0],\"profile\":\"m2\",\"replacement\":true,\"shuffle_fraction\":[1.0,1.0],\"version\":\"p1-m2-feature-categorization-r0-v1\"}},\"kind\":\"paper-categorization\"}],\"version\":\"r0-observation-sequence-plan-v1\"}",
+      "seed": 5300001,
+      "latent": [],
+      "latent_provenance": null,
+      "version": "ordered-observation-request-v1"
+    }
+  }
+}
