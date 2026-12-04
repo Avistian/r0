@@ -1,0 +1,1 @@
+tests/generation/test_categorical_quality.py

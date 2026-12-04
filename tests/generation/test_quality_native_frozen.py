@@ -107,11 +107,3 @@ def test_learned_native_quality_saved_online_and_frozen_match(
         stream.acknowledge(item.task_id, used_for_training=False)
         assert stream.state_dict()["trained"] == 0
     assert g.run_generation(request, tmp_path).attempted == 0
-
-
-def test_nested_categorical_quality_refuses_before_generation():
-    quality = g.source_quality_request(source("disc"), p.SourceQualityPolicy("a1", max_attempts=1))
-    with pytest.raises(ValueError, match="outer failure-custody binding"):
-        g.categorical_source_request(
-            (("quality", 1, quality),), seed=1, count=1, require_fresh=False
-        )

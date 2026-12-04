@@ -1,0 +1,51 @@
+{
+  "task_id": 3,
+  "completed": 0,
+  "failed": 1,
+  "status": "ABORT_RETAINED",
+  "evidence": {
+    "failure": {
+      "attempt": 0,
+      "attempt_seed": 2966123874826645690,
+      "exception_type": "ValueError",
+      "message": "nonfinite generated targets; task was not retried",
+      "prefix": null,
+      "request_sha256": "4ea81c440b2c3ee7a71b45656e07c54b1431ab289144608ddf5d6ae65585c2dd",
+      "seed": 7700000,
+      "task_id": 3,
+      "version": "quality-aborted-attempts-v1"
+    },
+    "outer_selection": {
+      "construction_seed": 7700001,
+      "numpy_version": "2.5.5",
+      "policy_id": "08b4f6a4aa20c6ed328018bf4e605467c1f5b6c0c01b9ea862426f6e44a65576",
+      "seed": 7700000,
+      "selected": "abort",
+      "task_id": 3,
+      "ticket": 0,
+      "version": "categorical-source-selection-r0-v1",
+      "weights": [
+        [
+          "abort",
+          1
+        ],
+        [
+          "accepted",
+          1
+        ],
+        [
+          "exhausted",
+          1
+        ]
+      ]
+    },
+    "request_sha256": "14de96c8cb5f6a4a7b1c4171cd7800100f1c9bcacf8b69b9fd4d1e5da5943f90",
+    "seed": 7700000,
+    "task_id": 3,
+    "version": "categorical-quality-aborted-v1"
+  },
+  "online_cursor": "UNCHANGED",
+  "selector_interval": "PASS",
+  "trained": 0,
+  "resume_attempts": 0
+}
