@@ -68,6 +68,9 @@ from r0.modules.priors.lib.network_innovation_sampling_records import (
 )
 from r0.modules.priors.lib.network_input_view import NetworkInputView as NetworkInputView
 from r0.modules.priors.lib.network_input_view import view_signal as view_signal
+from r0.modules.priors.lib.network_scalar_priors import (
+    NetworkBetaIntegerPrior as NetworkBetaIntegerPrior,
+)
 from r0.modules.priors.lib.network_scalar_priors import NetworkBetaPrior as NetworkBetaPrior
 from r0.modules.priors.lib.network_scalar_priors import NetworkGammaPrior as NetworkGammaPrior
 from r0.modules.priors.lib.network_scalar_priors import NetworkScalarLaw as NetworkScalarLaw
@@ -107,6 +110,7 @@ __all__ = [
     "NetworkScalarLaw",
     "NetworkScalarPrior",
     "NetworkBetaPrior",
+    "NetworkBetaIntegerPrior",
     "NetworkGammaPrior",
     "NetworkDropoutHyperpriorRequest",
     "NetworkScalarValue",

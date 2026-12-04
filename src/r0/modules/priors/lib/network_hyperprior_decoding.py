@@ -13,6 +13,7 @@ from r0.modules.priors.lib.network_hyperprior_records import (
 )
 from r0.modules.priors.lib.network_hyperprior_sampling import sample_hyperprior_network
 from r0.modules.priors.lib.network_scalar_priors import (
+    NetworkBetaIntegerPrior,
     NetworkBetaPrior,
     NetworkGammaPrior,
     NetworkScalarPrior,
@@ -39,6 +40,7 @@ def hyperprior_request_from_dict(data: Any, *, limits: CausalLimits) -> NetworkH
             raise ValueError("network scalar prior must be a record")
         prior_cls = {
             "network-beta-prior-v1": NetworkBetaPrior,
+            "network-beta-integer-prior-v1": NetworkBetaIntegerPrior,
             "network-gamma-prior-v1": NetworkGammaPrior,
         }.get(values[name].get("version"), NetworkScalarPrior)
         prior = record(values[name], prior_cls)
