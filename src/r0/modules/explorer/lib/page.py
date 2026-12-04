@@ -20,6 +20,7 @@ window.r0request = async (action, data) => {
     return (
         (assets / "index.html")
         .read_text()
+        .replace("<!-- CREATE FORM -->", (assets / "create_form.html").read_text())
         .replace("/* STYLES */", (assets / "style.css").read_text())
         .replace(
             "/* APPLICATION */",
@@ -116,6 +117,7 @@ window.r0request = async (action, data) => {
             + (assets / "xgboost_population.js").read_text(),
         )
         .replace("<!-- CONVERTERS -->", (assets / "converters.html").read_text())
+        .replace("/* SIMPLE FLOW */", (assets / "simple_flow.js").read_text())
         .replace("/* TRANSPORT */", transport)
         .replace("<!-- RUNTIME -->", "Colab generation" if callback_name else "local generation")
     )

@@ -1,0 +1,47 @@
+<aside>
+<p class="eyebrow">CREATE A DATASET</p><h1>Explore the data<br>behind the model.</h1>
+<p class="muted">Choose a generator and a dataset size. Generate, explore, and download your data.</p>
+<form id="generator">
+<label>Generator<select id="family"></select></label>
+<div class="fields"><label>Total rows<input id="rows" type="number" min="16" max="20000" value="64"></label></div>
+<div class="fields"><label>Features<input id="features" type="number" min="1" max="256" value="8"></label></div>
+<label>Prediction task<select id="task-type"><option value="regression">Regression</option><option value="binary">Binary classification</option><option value="multiclass">Multiclass classification</option></select></label>
+<details id="manual-settings"><summary>Adjust generation settings</summary>
+<div class="fields"><label>Seed<input id="seed" type="text" inputmode="numeric" min="0" value="27"></label><label>Task identifier<input id="task-id" type="text" inputmode="numeric" min="0" value="0"></label></div>
+<div class="fields"><label>Context rows<input id="context" type="number" min="1" value="48"></label><label>Active features<input id="active" type="number" min="1" max="256" value="4"></label></div>
+<div class="fields"><label>Classes<input id="classes" type="number" value="0" min="0" max="100"></label><label id="difficulty-label">Noise / signal<input id="difficulty" type="number" value="0" min="0" step="0.1"></label></div>
+<details><summary>Recipe and run limits</summary>
+<p class="muted">The JSON recipe is editable. Field changes above update it; edits below are used as written.</p>
+<label>Full recipe<textarea id="recipe" rows="15" spellcheck="false"></textarea></label>
+<div class="fields"><label>Device<select id="device"><option value="cpu">CPU</option><option value="cuda">CUDA GPU</option></select></label><label>Time limit (s)<input id="seconds" type="number" value="60" min="1"></label></div>
+<label>Output limit (MiB)<input id="bytes" type="number" value="256" min="1"></label>
+</details>
+</details>
+<p class="muted">Each generated dataset is saved automatically. Download it from the dataset view.</p>
+<div class="actions"><button id="generate" type="submit" class="primary">Generate dataset</button><button id="next" type="button">Next task</button></div>
+</form>
+<details id="construction-panel"><summary>Construct a graph or standalone network</summary>
+<p class="muted">Sample frozen mechanisms and retain their construction draws, or author a native mixed-domain graph. Authored native equations/domains are fixed controls. Sampled native priors use the construction seed; emitted rows use the dataset seed. Construction and generation replay run under the selected timeout. Pair creation also guards preparation and comparison.</p>
+<label>Mechanism recipe<select id="construction-family"></select></label>
+<label>Construction seed<input id="construction-seed" value="28" inputmode="numeric"></label>
+<p id="sampled-native-controls-note" class="muted" hidden>Sample native variable kinds, cardinalities, frequency laws, emissions and cutpoints on an explicit DAG. Edit each domains entry: kinds (continuous, binary, categorical), cardinalities, emissions (softmax, argmax, threshold), frequency_laws (uniform, dirichlet, logistic-normal), threshold_laws (normal-quantile, uniform-quantile, sorted-normal), concentration, temperature and threshold_scale bounds. Uniform is an r0 baseline; configurable symmetric Dirichlet hyperpriors, frequency-logit offsets and reference cutpoints are adaptations; logistic-normal is an extension. Frequency weights do not guarantee marginal class frequencies. Sorted-normal cutpoints ignore frequency weights. Observed channels and target are explicit; target type/classes follow its sampled domain, with at most 100 target classes. Scalar native nodes contain one continuous vector or discrete variable. The heterogeneous vector presets use an ordered domains array per node: one joint score equation, then per-variable emissions. Readout indices select logical variables; children receive concatenated continuous and one-hot blocks. Additional source laws remain required work. For asymmetric Dirichlet, set a domain version to native-asymmetric-domain-prior-v1, select asymmetric-dirichlet, and supply concentration_vectors with one positive vector per reachable cardinality. Vector entries are absolute concentrations; scalar concentration is unused for this r0 extension. Root and child function catalogs must share compatible named contracts. Rows, context_rows and split here control this construction; dataset shape settings above do not override them.</p>
+<p id="parent-controls-note" class="muted" hidden>Parent composition controls: source tabiclv2 selects concat or per-parent aggregate with sum, product, max or logsumexp. Source mitra2 reduces the joint nonlinear output together with independent parent projections for multi-parent nodes; mode must remain sample. Mean, weighted, MLP, product and max are available; weighted/neural sampling laws are explicit r0 adaptations. Source extension offers the broader catalog. Optional numerical pipelines operate after the frozen parent function; native variants retain typed node domains.</p>
+<!-- FITTED CONTROLS -->
+<!-- INNOVATIONS -->
+<!-- CONVERTERS -->
+<!-- NETWORK CONTROLS -->
+<label>Construction controls<textarea id="construction-controls" rows="18" spellcheck="false"></textarea></label>
+<p class="muted">Explicit/Cauchy controls edit parents, widths and channel pairs. Geometry sampling chooses widths and feature-node assignments. Attachment is an r0 extension; recursive motifs and rewrites are r0 adaptations, not exact published prior reproductions. Edit all topology controls in the topology_prior object. Choose root families and function priors. Plain geometry defaults to identity numerical readouts and adapter-score targets. An optional pipeline_prior object enables channel importance, L2, Gaussian noise, node importance and numerical converters for any geometry topology. Pipeline presets expose all switches, weight/scalarization choices and converter restrictions. Historical tuple transforms descendant state but captures the raw readout; historical graph transforms both; readout-only transforms the readout and preserves descendant state. Readouts precede innovation and node importance. Readout-only and frozen independent fitting are explicit adaptations; these are numerical pipelines, not native categorical variables. Keep noise_scale zero when using the sampled pipeline noise prior. These controls are separate from the dataset settings above.</p>
+<label>Exploration caps (JSON)<textarea id="exploration-limits" rows="3" spellcheck="false">{}</textarea></label>
+<p class="muted">Empty uses default causal limits. Explicit larger caps also authorize replay and inspection. Standalone network trace and editor preparation use the timeout guard. Other graph inspection, mechanism editors and pair reopening run synchronously under these caps, outside the generation timeout. Workloads are not promised at every combination of maxima.</p>
+<button id="construct" type="button">Construct mechanism and save dataset</button>
+</details>
+<details id="saved-data"><summary>Replay or open saved data</summary>
+<label>Paste exported recipe.json<textarea id="replay-record" rows="5" spellcheck="false"></textarea></label><button id="replay" type="button">Replay recipe</button>
+<label>Archive path within output folder<input id="archive-path" placeholder="…/groups/0/0/attempt-0.zip"></label>
+<label>Saved task identifier<input id="saved-id" type="text" inputmode="numeric" value="0" min="0"></label><button id="open" type="button">Open saved dataset</button>
+<label>Saved comparison path<input id="pair-path" placeholder="pairs/….json"></label><button id="pair-open" type="button">Open saved comparison</button>
+<label>Saved mechanism edit path<input id="edit-path" placeholder="edits/….json"></label><button id="edit-open" type="button">Open saved mechanism edit</button>
+<p id="output-dir" class="muted path"></p>
+</details>
+</aside>
