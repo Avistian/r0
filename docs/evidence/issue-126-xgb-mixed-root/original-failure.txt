@@ -1,0 +1,10 @@
+Traceback (most recent call last):
+  File "/tmp/r0-mechanism-full-audit.py", line 29, in <module>
+    reply=session.request('construct',data)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/r0-explorer-mechanism-coverage/src/r0/modules/explorer/lib/session.py", line 141, in request
+    self.task, self.archive, self.run = run_saved_document(self.output_dir, request)
+                                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/r0-explorer-mechanism-coverage/src/r0/modules/explorer/lib/saved.py", line 103, in run_saved_document
+    raise ValueError(
+ValueError: Generation failed; attempt records retained in /tmp/r0-mechanism-full-b0a861e9/173/.attempts/290322c839f6c69b481742974d097a0b209f195446bdb49a4b52c67318f843c4. Timed out: False.  {'attempted': 1, 'completed': 0, 'cuda': None, 'device': 'cpu', 'failed': 1, 'generated': 0, 'generated_per_second': 0.0, 'generation_seconds': 0.02225624398852233, 'gpu_peak_allocated_bytes': None, 'hardware': 'aarch64', 'numpy': '2.5.5', 'peak_rss_bytes': 424603648, 'pending': 0, 'python': '3.12.3', 'status': 'FAILED_TASKS', 'torch': '2.15.0+cpu'}
