@@ -14,7 +14,17 @@ def current_path(source: Any, target: Any, path: tuple[str, ...]) -> tuple[str, 
     result: list[str] = []
     for token in path:
         if (
-            type(source) is dict
+            type(cast(object, source)) is dict
+            and cast(dict[str, Any], source).get("version") == "frozen-feature-conv1d-r0-v1"
+            and type(cast(object, target)) is dict
+            and cast(dict[str, Any], target).get("version") == "sampled-feature-conv1d-r0-v1"
+        ):
+            # Admission against retained source custody uses the inverse of the
+            # authored runtime path; it never edits the sampled envelope itself.
+            result.append("function")
+            target = cast(dict[str, Any], target)["function"]
+        if (
+            type(cast(object, source)) is dict
             and cast(dict[str, Any], source).get("version") == "sampled-feature-conv1d-r0-v1"
             and type(cast(object, target)) is dict
             and cast(dict[str, Any], target).get("version") == "frozen-feature-conv1d-r0-v1"

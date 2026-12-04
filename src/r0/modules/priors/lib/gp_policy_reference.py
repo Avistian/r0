@@ -50,6 +50,23 @@ def realize_gp_policy_reference(
     Fixed coordinate arrays cannot be silently resized; their original row count is
     required. Random/grid coordinate laws can use a different reference row count.
     """
+    valid, population, context, limits = realize_gp_policy_population(source, policy, seed=seed)
+    arrays, raw = typed_reference(policy, seed, root_populations=context)
+    values = tuple(
+        None
+        if a is None
+        else tuple(
+            tuple(float(v) for v in row) for row in cast(list[list[float]], cast(Any, a).tolist())
+        )
+        for a in arrays
+    )
+    return GPPolicyReference(valid, policy, seed, population, values, raw, limits)
+
+
+def realize_gp_policy_population(
+    source: GPRootInterventionSource, policy: TypedInterventionPolicyRequest, *, seed: int
+) -> tuple[GPRootInterventionSource, GPColumnPopulation, RootPopulations, CausalLimits]:
+    """Admit and realize source-bound roots before evaluating a policy reference."""
     if type(policy) is not TypedInterventionPolicyRequest or policy.kind != "hard":
         raise ValueError("GP policy reference requires explicit hard-policy controls")
     if type(seed) is not int or not 0 <= seed < 2**63:
@@ -112,13 +129,4 @@ def realize_gp_policy_reference(
         population.row_ids,
         tuple((b.node, b.columns) for b in current.bindings),
     )
-    arrays, raw = typed_reference(policy, seed, root_populations=context)
-    values = tuple(
-        None
-        if a is None
-        else tuple(
-            tuple(float(v) for v in row) for row in cast(list[list[float]], cast(Any, a).tolist())
-        )
-        for a in arrays
-    )
-    return GPPolicyReference(valid, policy, seed, population, values, raw, metadata.limits)
+    return valid, population, context, metadata.limits
