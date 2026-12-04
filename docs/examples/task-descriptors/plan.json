@@ -1,0 +1,22 @@
+{
+  "count": 2,
+  "objectives": [
+    "subgraph-edge-density",
+    "mean-absolute-feature-correlation"
+  ],
+  "directions": [
+    "maximize",
+    "minimize"
+  ],
+  "weights": [
+    2.0,
+    1.0
+  ],
+  "scales": [
+    1.0,
+    1.0
+  ],
+  "calibration_rows": 16,
+  "ties": "lowest-candidate-index",
+  "version": "task-descriptor-selection-r0-v1"
+}

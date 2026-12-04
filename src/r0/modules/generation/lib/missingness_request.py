@@ -17,6 +17,7 @@ from r0.modules.priors import (
     QuantileColumnSpec,
     QueryShiftSpec,
     SupportMomentSpec,
+    SupportQuantileTargetPlan,
     SupportTargetTransformPlan,
     TargetMixtureNoisePlan,
     TargetNoisePlan,
@@ -48,7 +49,9 @@ class ObservationRequest:
     encodings: tuple[ColumnEncoding, ...] = ()
     quantiles: tuple[QuantileColumnSpec, ...] = ()
     target_noise: TargetNoisePlan | TargetMixtureNoisePlan | None = None
-    target_transform: TargetTransformPlan | SupportTargetTransformPlan | None = None
+    target_transform: (
+        TargetTransformPlan | SupportTargetTransformPlan | SupportQuantileTargetPlan | None
+    ) = None
 
     confounding: LatentConfoundingPlan | None = None
     query_shifts: tuple[QueryShiftSpec, ...] = ()
@@ -82,6 +85,7 @@ class ObservationRequest:
         if self.target_transform is not None and type(self.target_transform) not in (
             TargetTransformPlan,
             SupportTargetTransformPlan,
+            SupportQuantileTargetPlan,
         ):
             raise ValueError("target transform requires its explicit plan")
         if self.target_noise is not None and type(self.target_noise) not in (

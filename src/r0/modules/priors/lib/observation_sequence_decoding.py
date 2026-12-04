@@ -4,8 +4,10 @@ from dataclasses import asdict, fields
 from typing import Any, cast
 
 from r0.modules.priors.lib.causal_limits import CausalLimits
+from r0.modules.priors.lib.feature_rotation import FeatureRotationPlan
 from r0.modules.priors.lib.gp_column_decoding import gp_fields
 from r0.modules.priors.lib.imputation import imputation_specs_from_dict
+from r0.modules.priors.lib.kumo_coarsening import kumo_coarsening_from_dict
 from r0.modules.priors.lib.kumo_high_cardinality import kumo_high_cardinality_from_dict
 from r0.modules.priors.lib.latent_confounding import latent_confounding_from_dict
 from r0.modules.priors.lib.measurement_observation import measurement_stages_from_dict
@@ -15,7 +17,9 @@ from r0.modules.priors.lib.observation_envelope_admission import observation_met
 from r0.modules.priors.lib.observation_sequence import (
     ConfoundingObservationStage,
     EncodingObservationStage,
+    FeatureRotationObservationStage,
     ImputationObservationStage,
+    KumoCoarseningObservationStage,
     KumoHighCardinalityObservationStage,
     MaskObservationStage,
     MeasurementObservationStage,
@@ -70,6 +74,14 @@ def _decode_sequence(
         if kind == "kumo-high-cardinality":
             stage = KumoHighCardinalityObservationStage(
                 kumo_high_cardinality_from_dict(cast(dict[str, Any], control.get("plan")))
+            )
+        elif kind == "kumo-coarsening":
+            stage = KumoCoarseningObservationStage(
+                kumo_coarsening_from_dict(cast(dict[str, Any], control.get("plan")))
+            )
+        elif kind == "feature-rotation":
+            stage = FeatureRotationObservationStage(
+                FeatureRotationPlan(**gp_fields(control.get("plan"), FeatureRotationPlan))
             )
         elif kind == "moments":
             stage = MomentObservationStage(support_moment_specs_from_dict(control.get("specs")))

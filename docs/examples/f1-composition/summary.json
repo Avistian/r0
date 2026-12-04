@@ -1,0 +1,18 @@
+{
+  "requested": 12,
+  "saved": 12,
+  "failed": 0,
+  "pending": 0,
+  "online_matches": 12,
+  "resume_attempted": 0,
+  "observed_component_counts": {
+    "tabforest-bounded-companion-r0-v1": 6,
+    "p1-tnlu-weight-mlp-companion-r0-v1": 6
+  },
+  "all_components_observed": true,
+  "trained": 0,
+  "no_tabpfn_predictions": true,
+  "driver_sha256": "d85dca35469992129226f89d5e44f2a6d86fb7e8886dd9e756bb6c3f51651a77",
+  "published_driver_sha256": "79aa3f2e1ecda9ea3aff1bdd0f58f921fd6319800121b54e6ec01ec9f539b285",
+  "driver_change": "Import whitespace only after observation; original driver retained in local packet as observed-driver.py; numerical run not repeated."
+}

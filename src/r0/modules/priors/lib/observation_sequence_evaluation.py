@@ -9,6 +9,7 @@ import torch
 
 from r0.modules.priors.lib.generator_snapshot import snapshot_generator
 from r0.modules.priors.lib.imputation import impute_observation
+from r0.modules.priors.lib.kumo_coarsening import apply_kumo_coarsening
 from r0.modules.priors.lib.kumo_high_cardinality import apply_kumo_high_cardinality
 from r0.modules.priors.lib.latent_confounding import apply_latent_confounding
 from r0.modules.priors.lib.measurement_pipeline import draw_measurements
@@ -18,7 +19,9 @@ from r0.modules.priors.lib.observation_envelope_admission import observation_met
 from r0.modules.priors.lib.observation_sequence import (
     ConfoundingObservationStage,
     EncodingObservationStage,
+    FeatureRotationObservationStage,
     ImputationObservationStage,
+    KumoCoarseningObservationStage,
     KumoHighCardinalityObservationStage,
     MaskObservationStage,
     MeasurementObservationStage,
@@ -153,7 +156,21 @@ def evaluate_observation_sequence(
         before = state.binding()
         schema_before = state.schema
         fit: dict[str, Any]
-        if isinstance(stage, ImputationObservationStage):
+        if isinstance(stage, FeatureRotationObservationStage):
+            width = state.inputs.shape[1]
+            shift = (
+                int(rng.integers(width)) if stage.plan.shift is None else stage.plan.shift % width
+            )
+            order = [(i - shift) % width for i in range(width)]
+            state.inputs = state.inputs[:, order]
+            state.mask = state.mask[:, order]
+            state.mask_probabilities = state.mask_probabilities[:, order]
+            if state.schema:
+                state.schema = tuple(state.schema[i] for i in order)
+            if private_mask_input is not None:
+                private_mask_input = private_mask_input[:, order]
+            fit = {"shift": shift, "output_to_input": order, "fit_scope": "none"}
+        elif isinstance(stage, ImputationObservationStage):
             assert private_mask_input is not None
             state.inputs, state.mask, fit = impute_observation(
                 stage.specs,
@@ -193,6 +210,17 @@ def evaluate_observation_sequence(
                 )
             if isinstance(stage, KumoHighCardinalityObservationStage):
                 state.inputs, state.schema, fit = apply_kumo_high_cardinality(
+                    stage.plan,
+                    state.inputs,
+                    source.context_indices,
+                    state.schema,
+                    rng=rng,
+                    limits=limits,
+                )
+                if fit["applied"]:
+                    state.probabilities = None
+            elif isinstance(stage, KumoCoarseningObservationStage):
+                state.inputs, fit = apply_kumo_coarsening(
                     stage.plan,
                     state.inputs,
                     source.context_indices,
