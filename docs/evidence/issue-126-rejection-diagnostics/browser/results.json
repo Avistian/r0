@@ -1,0 +1,118 @@
+[
+  {
+    "name": "context",
+    "episode_id": "d1f506a7498e915c5b00ee00587c9e4627710e0f73ede508be85541f3b12034c",
+    "accepted": true,
+    "exhausted": false,
+    "attempts": [
+      {
+        "attempt": 0,
+        "reason": "accepted",
+        "accepted": true,
+        "returned": true,
+        "retention_coin": 0.7035230552489343,
+        "retained_columns": [
+          0,
+          1
+        ],
+        "source": {
+          "seed": "2583259173957872938",
+          "task_id": 0
+        },
+        "filter_statistics": {
+          "baseline_mse": 0.7830771207809448,
+          "forest_mse": 0.07286323824411987,
+          "pvalue": 0,
+          "filtered": false,
+          "reason": "keep",
+          "valid_oob_rows": 32,
+          "row_scope": "context positions"
+        }
+      }
+    ],
+    "counts": [
+      32,
+      32
+    ]
+  },
+  {
+    "name": "legacy",
+    "episode_id": "9749075f88b04f4a52a1ec4c68de1bf32f83165ec136c2222fc2b45f96a0fc77",
+    "accepted": true,
+    "exhausted": false,
+    "attempts": [
+      {
+        "attempt": 0,
+        "reason": "accepted",
+        "accepted": true,
+        "returned": true,
+        "retention_coin": 0.7035230552489343,
+        "retained_columns": [
+          0,
+          1
+        ],
+        "source": {
+          "seed": "2583259173957872938",
+          "task_id": 0
+        },
+        "filter_statistics": {
+          "baseline_mse": 0.7612882852554321,
+          "forest_mse": 0.04527401282631362,
+          "pvalue": 0,
+          "filtered": false,
+          "reason": "keep",
+          "valid_oob_rows": 64,
+          "row_scope": "all candidate rows"
+        }
+      }
+    ],
+    "counts": [
+      32,
+      32
+    ]
+  },
+  {
+    "name": "exhausted",
+    "episode_id": "5c1b4b0bc73c84d3886d63469eca2df3c038c6435a6806f506c65647e67a56dd",
+    "accepted": false,
+    "exhausted": true,
+    "attempts": [
+      {
+        "attempt": 0,
+        "reason": "few-active-features",
+        "accepted": false,
+        "returned": false,
+        "retention_coin": 0.7035230552489343,
+        "retained_columns": [
+          0,
+          1
+        ],
+        "source": {
+          "seed": "2583259173957872938",
+          "task_id": 0
+        },
+        "filter_statistics": null
+      },
+      {
+        "attempt": 1,
+        "reason": "few-active-features",
+        "accepted": false,
+        "returned": true,
+        "retention_coin": 0.43361144334710466,
+        "retained_columns": [
+          0,
+          1
+        ],
+        "source": {
+          "seed": "8115086174065466431",
+          "task_id": 0
+        },
+        "filter_statistics": null
+      }
+    ],
+    "counts": [
+      32,
+      32
+    ]
+  }
+]

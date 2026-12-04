@@ -41,7 +41,9 @@ def _equal(actual: Any, expected: Any) -> bool:
     return actual == expected
 
 
-def _compare(actual: p.TrainingTask, expected: p.TrainingTask, *, observed: bool) -> None:
+def validate_requested_replay(
+    actual: p.TrainingTask, expected: p.TrainingTask, *, observed: bool
+) -> None:
     for field in fields(actual):
         name = field.name
         if observed and name in ("source_task_id", "episode_id", "recipe_json"):
@@ -75,11 +77,18 @@ def explain_requested_task(
 
     This bounded adapter authenticates the request and all source/observed buffers
     before omitting the construction receipt from an inspection-only replay copy.
-    Caller archives and identities are unchanged. Other construction families and
-    outer quality/mixture wrappers require their own authenticated adapter.
+    Caller archives and identities are unchanged. Quality-retry wrappers use
+    their retained source/filter diagnostic adapter.
+    Other construction families and outer mixture wrappers remain unsupported.
     """
     if type(request) is not RunRequest or type(task) is not p.TrainingTask:
         raise ValueError("request inspection requires exact request and task types")
+    if "quality_retry" in json.loads(task.recipe_json):
+        from r0.modules.generation.lib.quality_requested_inspection import (
+            explain_quality_requested_task,
+        )
+
+        return explain_quality_requested_task(request, task, indices, column_start=column_start)
     if request.construction is None or type(request.observation) is not OrderedObservationRequest:
         raise ValueError("request inspection requires per-task network and ordered observations")
     source_controls = task_construction_source(request.construction)
@@ -117,9 +126,9 @@ def explain_requested_task(
     if type(recipe) is not p.NetworkRecipe:
         raise ValueError("request inspection requires a frozen standalone network")
     expected_source = p.generate_task(recipe, seed=record["seed"], task_id=record["task_id"])
-    _compare(normalized_source, expected_source, observed=False)
+    validate_requested_replay(normalized_source, expected_source, observed=False)
     normalized = request.observation.apply(expected_source, limits)
-    _compare(task, normalized, observed=True)
+    validate_requested_replay(task, normalized, observed=True)
     trace = p.explain_generation(normalized, indices, column_start=column_start, limits=limits)
     return {
         **trace,
