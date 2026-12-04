@@ -5,9 +5,11 @@ import zipfile
 from dataclasses import asdict
 from pathlib import Path
 
+import numpy as np
 import pytest
+import torch
 
-from r0.modules.generation import load_request, run_guarded
+from r0.modules.generation import load_group, load_request, run_guarded
 from r0.modules.priors import FourierRecipe, LinearRecipe, generate_task, recipe_from_dict
 
 
@@ -65,7 +67,24 @@ max_bytes = 1048576
         card = json.loads(group.read("0/card.json"))
     assert card["recipe"]["recipe"] == json.loads(json.dumps(asdict(request.recipe)))
     replay = generate_task(recipe_from_dict(card["recipe"]["recipe"]), seed=27, task_id=0)
-    assert json.loads(replay.mechanism_json) == card["mechanism"]
+    regenerated = json.loads(replay.mechanism_json)
+    archived = dict(card["mechanism"])
+    if regenerated.get("family") == "ridge_radial":
+        # CPU exp kernels can differ in their last bits between worker and parent.
+        # Only recomputed normalization is approximate; the archived frozen card,
+        # sampled directions/weights, recipe and split/label assignments stay exact.
+        for field in ("center", "scale"):
+            np.testing.assert_allclose(
+                regenerated.pop(field), archived.pop(field), rtol=1e-10, atol=1e-12
+            )
+    assert regenerated == archived
+    saved = next(load_group(archive))
+    assert json.loads(saved.mechanism_json) == card["mechanism"]
+    assert torch.equal(saved.inputs, replay.inputs)
+    assert torch.equal(saved.targets, replay.targets)
+    assert torch.equal(saved.context_indices, replay.context_indices)
+    assert torch.equal(saved.query_indices, replay.query_indices)
+    torch.testing.assert_close(saved.scores, replay.scores, rtol=1e-10, atol=1e-12)
     resumed = run_guarded(request, tmp_path / "run", workers=1)
     assert resumed.returncode == 0, resumed.stderr
     assert resumed.summary is not None
