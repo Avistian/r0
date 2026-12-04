@@ -21,6 +21,7 @@ from r0.modules.priors.lib.structural_topology_envelope import SampledStructural
         p.CauchyGraphPrior(4, 1.0),
         p.AttachmentGraphPrior(4, edges_per_node=2),
         p.MotifGraphPrior(1, rewrite_steps=2),
+        p.ChainSkipGraphPrior(4),
     ],
 )
 @pytest.mark.parametrize(
@@ -29,7 +30,7 @@ from r0.modules.priors.lib.structural_topology_envelope import SampledStructural
 )
 def test_structural_topology_typed_replay(
     family: str,
-    prior: p.CauchyGraphPrior | p.AttachmentGraphPrior | p.MotifGraphPrior,
+    prior: p.CauchyGraphPrior | p.AttachmentGraphPrior | p.MotifGraphPrior | p.ChainSkipGraphPrior,
     engine: type[Any],
 ):
     request = replace(

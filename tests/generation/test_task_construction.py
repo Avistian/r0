@@ -59,6 +59,8 @@ def controls(topology: str) -> dict[str, Any]:
     prior = (
         p.AttachmentGraphPrior(nodes=3)
         if topology == "attachment-geometry"
+        else p.ChainSkipGraphPrior(nodes=3)
+        if topology == "chain-skip-geometry"
         else p.MotifGraphPrior(depth=1)
     )
     return {**geometry, "topology_prior": asdict(prior)}
@@ -85,6 +87,7 @@ def request(topology: str, *, fresh: bool = True) -> g.RunRequest:
         "geometry",
         "attachment-geometry",
         "motif-geometry",
+        "chain-skip-geometry",
         "network",
         "network-hyperprior",
     ],
