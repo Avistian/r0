@@ -1,0 +1,18 @@
+[
+  {
+    "name": "population-forest-resampling-cpu",
+    "episode_id": "ad5cdc162e885d07a626ec9efbe7f099b33ce44dfeeceb677b0e2d11bd34c01e",
+    "component": "recipe.nodes[1].function",
+    "points": 39,
+    "boundaries": 12,
+    "soft": false
+  },
+  {
+    "name": "sampled-population-forest-cpu",
+    "episode_id": "fa790d914e51948992c1b531052d29fcc4ff4e3a804bdc79d99d93134b91a97b",
+    "component": "recipe.nodes[1].function",
+    "points": 45,
+    "boundaries": 21,
+    "soft": false
+  }
+]
