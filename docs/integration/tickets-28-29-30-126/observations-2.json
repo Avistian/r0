@@ -1,0 +1,154 @@
+[
+  {
+    "name": "observed-tree-ensemble-cpu",
+    "episode_id": "observed-65ede70fd75aaa1b6a9946ee1bdcebcc1a6bc52ce054e421f1fe80e201e68ddc",
+    "missing": 16,
+    "total": 64,
+    "stages": [
+      "plan"
+    ],
+    "reopened": true
+  },
+  {
+    "name": "op-quantile-ordinal-cpu",
+    "episode_id": "observed-sequence-52714fea6548fe9cdd80192e087a2bbdf98656f3be251d22416482947b2fda39",
+    "missing": 0,
+    "total": 64,
+    "stages": [
+      "measurements",
+      "quantiles",
+      "encoding",
+      "mask"
+    ],
+    "reopened": true
+  },
+  {
+    "name": "op-skew-normal-cpu",
+    "episode_id": "observed-sequence-2ed3847d846346b9706da86931adb6705eecd743d40985a9fc47ec8e87675ea4",
+    "missing": 0,
+    "total": 64,
+    "stages": [
+      "measurements",
+      "quantiles",
+      "mask"
+    ],
+    "reopened": true
+  },
+  {
+    "name": "op-uniform-ordinal-cpu",
+    "episode_id": "observed-sequence-aeb876c76c165996978d103248b36e7b9805472e8aca5c9ed3b3f3693a881702",
+    "missing": 0,
+    "total": 64,
+    "stages": [
+      "measurements",
+      "moments",
+      "encoding",
+      "mask"
+    ],
+    "reopened": true
+  },
+  {
+    "name": "ordered-observation-cpu",
+    "episode_id": "observed-sequence-fb509e9c8bcfca1d3aa4a953a6a1e9a2490571484037bb492faf8a9c1bad64df",
+    "missing": 0,
+    "total": 32,
+    "stages": [
+      "measurements",
+      "moments"
+    ],
+    "reopened": true
+  },
+  {
+    "name": "positive-log-cpu",
+    "episode_id": "observed-d637ab0e10284c8c1ad80a783ebd62a34a3a305688eee7ee6cafe1a06e71d3be",
+    "missing": 0,
+    "total": 32,
+    "stages": [
+      "measurement",
+      "plan"
+    ],
+    "reopened": true
+  },
+  {
+    "name": "quadratic-mix-polynomial-cpu",
+    "episode_id": "observed-7335bc66c241633bb574bb4c7f22a0cb4878680d8c954bb988bc6bca29c4e0b7",
+    "missing": 0,
+    "total": 1024,
+    "stages": [
+      "measurement",
+      "plan"
+    ],
+    "reopened": true
+  },
+  {
+    "name": "quantile-tree-ensemble-cpu",
+    "episode_id": "observed-bfac35def8af4aa10e4ea1f74283d2f578c6a8e7484f8512e5312f805f9b35f5",
+    "missing": 21,
+    "total": 64,
+    "stages": [
+      "quantile",
+      "measurement",
+      "encoding",
+      "plan"
+    ],
+    "reopened": true
+  },
+  {
+    "name": "query-shifts-cpu",
+    "episode_id": "observed-8dcf95aeaaf0e4b6bf7c9b9175fdc3d903ee625c58281af28d1315d2228abd1f",
+    "missing": 0,
+    "total": 160,
+    "stages": [
+      "target_transform",
+      "target_noise",
+      "moments",
+      "measurement",
+      "query_shift",
+      "plan",
+      "imputation"
+    ],
+    "reopened": true
+  },
+  {
+    "name": "realism-hard-cpu",
+    "episode_id": "observed-sequence-3a4b995d65d32d899f5b9f22108257679f8d051846cc234bcc2ad7b5feed8d02",
+    "missing": 0,
+    "total": 48,
+    "stages": [
+      "moments",
+      "measurements",
+      "confounding",
+      "query-shifts",
+      "mask"
+    ],
+    "reopened": true
+  },
+  {
+    "name": "realism-low-cpu",
+    "episode_id": "observed-sequence-66e12709572e6c62d7a33b71c659726bdefbe6f0a99fb69407c9419a730f4fe6",
+    "missing": 0,
+    "total": 48,
+    "stages": [
+      "moments",
+      "measurements",
+      "confounding",
+      "query-shifts",
+      "mask"
+    ],
+    "reopened": true
+  },
+  {
+    "name": "realism-mild-cpu",
+    "episode_id": "observed-sequence-0582593858ae0f0e1cd16946f3faf1560982d1b41f45cdcf235117ee7f03ee55",
+    "missing": 0,
+    "total": 48,
+    "stages": [
+      "moments",
+      "measurements",
+      "confounding",
+      "query-shifts",
+      "mask"
+    ],
+    "reopened": true
+  }
+]

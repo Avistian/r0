@@ -14,6 +14,89 @@ uv run r0 --version
 
 `uv run` runs `r0 --version` in the project's virtual environment.
 
+## Explorer tutorial
+
+Use the local explorer to generate synthetic datasets, understand their mechanisms,
+and save examples you can reopen. Start with this small CPU walkthrough.
+
+### 1. Start the explorer
+
+After the one-time `make setup` above, run from the repository root:
+
+```sh
+python3 scripts/run_check.py python scripts/explore.py --out outputs/explorer --port 8765
+```
+
+Open <http://127.0.0.1:8765/> in your browser. Keep the terminal running; press
+Ctrl+C to stop the server. Datasets remain in `outputs/explorer`. Restart with the
+same `--out` directory to reopen them. If the port is occupied, choose another
+`--port` and use that port in the URL.
+
+### 2. Generate your first dataset
+
+1. In **Generator**, select **Linear**.
+2. Set **Total rows** to **32**, **Features** to **2**, and **Prediction task** to
+   **Regression**. Keep the default CPU device and resource limits.
+3. Click **Generate dataset** and wait for **Ready**. Generation saves the dataset
+   automatically. The cards show its rows, features, context rows and query rows.
+4. Open **Adjust generation settings** to inspect the seed, task identifier,
+   context size, active features and noise level. **Next task** advances to another
+   task; fitted and frozen presets explain which mechanisms they retain.
+
+Context rows provide the labeled examples; query rows are the prediction targets.
+The explorer can show their synthetic ground truth for diagnosis.
+
+### 3. Understand what was generated
+
+In **Dataset**, choose a feature and inspect its distribution, target distribution,
+and scatter plots. Enter an original row index next to **Inspect row**, then click
+**Show row**. Charts may sample rows; the download contains the full dataset.
+
+Try these other paths from **Generator**, clicking **Generate dataset** each time:
+
+| Choose | Explore |
+| --- | --- |
+| **Explicit causal graph** or **Standalone network: dense** | Open **How it works**, click **Build generation graph**, and select a step to inspect its inputs, output and equation. |
+| **direct forest** | Under **How it works**, expand **Matched component responses and split crossings**, click **List bound tree components**, then **Evaluate exact response points**. The plot includes split-boundary probes. |
+| A preset under **Observations and missingness** | Under **How it works**, click **Inspect observations** to inspect final values, feature types, masks and retained transformation stages. |
+
+Some presets fix their feature geometry or target type, so those controls become
+read-only. Their notes describe available settings. **Advanced mechanism settings**
+exposes the detailed construction controls when you need them.
+
+![A generated causal dataset in the explorer](docs/integration/tickets-28-29-30-126/causal-browser.png)
+
+### 4. Compare a controlled change
+
+Return to **Linear** and generate a regression dataset. Open **Edit & compare**,
+find **Compare two versions of this dataset**, select **Noise / signal**, enter
+**0.5**, and click **Generate and save comparison**. Inspect the paired plots and
+use **Download both datasets** to export the pair. This comparison keeps the seed,
+shared input columns and context/query split fixed.
+
+Causal mechanism edits and interventions have their own controls and semantics;
+follow the selected family's notes. Unavailable controls disclose unsupported
+combinations.
+
+### 5. Download, reopen and replay
+
+- **Download dataset** exports a ZIP; **Recipe JSON** exports the retained generation
+  record. Charts also offer PNG/SVG downloads where supported.
+- To reopen the saved data, expand **Identity, saved location and run measurements**
+  and retain its archive path and task identifier. In **Replay or open saved data**,
+  enter them and click **Open saved dataset**. These fields are filled for the current
+  dataset. Archive paths must point inside the server's `--out` directory.
+- To regenerate from its record, paste the exported recipe JSON into **Paste exported
+  recipe.json** and click **Replay recipe**. Reopening reads the saved dataset;
+  replay reconstructs it from its recorded recipe and random state.
+
+If a request exceeds a time, memory or output limit, read the status message and
+try a smaller dataset or a simpler preset. Increase limits deliberately in
+**Recipe and run limits** or **Inspection resource limits**.
+
+For notebook use, see [generation.ipynb](notebooks/generation.ipynb). The local
+workflows above were browser-verified; hosted Colab validation remains separate.
+
 ## Verification environments
 
 `make setup` explicitly syncs this checkout's `.venv` and activates its commit hook.

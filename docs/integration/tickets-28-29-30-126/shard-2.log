@@ -1,0 +1,55 @@
+........................................................................ [  6%]
+........................................................................ [ 12%]
+........................................................................ [ 18%]
+........................................................................ [ 24%]
+........................................................................ [ 30%]
+........................................................................ [ 36%]
+........................................................................ [ 42%]
+........................................................................ [ 48%]
+........................................................................ [ 55%]
+........................................................................ [ 61%]
+...........................s............................................ [ 67%]
+........................................................................ [ 73%]
+........................................................................ [ 79%]
+........................................................................ [ 85%]
+........................................................................ [ 91%]
+........................................................................ [ 97%]
+..........................                                               [100%]
+=============================== warnings summary ===============================
+tests/priors/test_fitted_tree_contract.py::test_observed_classes_match_retained_targets
+  /home/avist/Projects/r0/.venv/lib/python3.12/site-packages/sklearn/tree/_classes.py:289: UserWarning: The number of unique classes is greater than 50% of the number of samples. `y` could represent a regression problem, not a classification problem.
+    check_classification_targets(y)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+============================= slowest 30 durations =============================
+83.91s call     tests/explorer/test_gp_intervention_workbench.py::test_gp_intervention_guarded_pair_and_reopen[native-True]
+76.32s call     tests/explorer/test_gp_intervention_workbench.py::test_gp_intervention_guarded_pair_and_reopen[converted-True]
+74.56s call     tests/explorer/test_gp_intervention_workbench.py::test_gp_intervention_guarded_pair_and_reopen[vector-True]
+71.02s call     tests/explorer/test_gp_intervention_workbench.py::test_gp_intervention_guarded_pair_and_reopen[functional-True]
+32.30s call     tests/explorer/test_population_chain_workbench.py::test_population_chain_saved_controls_trace_reopen_replay_reset
+32.02s call     tests/explorer/test_gp_intervention_workbench.py::test_gp_intervention_guarded_pair_and_reopen[native-False]
+30.39s call     tests/explorer/test_gp_intervention_workbench.py::test_gp_intervention_guarded_pair_and_reopen[functional-False]
+29.75s call     tests/explorer/test_gp_intervention_workbench.py::test_gp_intervention_guarded_pair_and_reopen[vector-False]
+29.59s call     tests/generation/test_gp_query_construction.py::test_guarded_query_keeps_fit_replay_and_failure_state
+29.10s call     tests/explorer/test_prototype_root_workbench.py::test_bank_construction_next_replay_trace_edit_and_reopen[dirichlet-concentration-r0]
+28.06s call     tests/explorer/test_gp_intervention_workbench.py::test_gp_intervention_guarded_pair_and_reopen[converted-False]
+25.10s call     tests/explorer/test_prototype_root_workbench.py::test_bank_construction_next_replay_trace_edit_and_reopen[multinomial-probability-temperature-r0]
+24.78s call     tests/priors/test_calibrated_population_query.py::test_query_trace_transport_and_intervention
+24.44s call     tests/explorer/test_prototype_root_workbench.py::test_bank_construction_next_replay_trace_edit_and_reopen[multinomial-trial-temperature-r0]
+22.02s call     tests/explorer/test_gp_chain_workbench.py::test_gp_chain_saved_controls_trace_reopen_replay_reset
+18.64s call     tests/explorer/test_population_chain_workbench.py::test_typed_population_chain_saved_view[vector]
+17.48s call     tests/explorer/test_prototype_root_workbench.py::test_prototype_source_normalization_and_internal_noise_compose
+14.81s call     tests/explorer/test_population_chain_workbench.py::test_typed_population_chain_saved_view[native]
+14.17s call     tests/explorer/test_fitted_parameter_workbench.py::test_sampled_parameter_workbench_frozen_records_and_edits[TabICL depth/count laws: rf independent fit (r0)]
+14.10s call     tests/explorer/test_fitted_parameter_workbench.py::test_sampled_parameter_workbench_frozen_records_and_edits[TabICL depth/count laws: dt independent fit (r0)]
+13.60s call     tests/explorer/test_fitted_parameter_workbench.py::test_sampled_parameter_workbench_frozen_records_and_edits[TabICL depth/count laws: extra_trees independent fit (r0)]
+13.52s call     tests/explorer/test_fitted_parameter_workbench.py::test_sampled_parameter_workbench_frozen_records_and_edits[Sampled fitted parameters: gbdt classification (r0)]
+13.45s call     tests/explorer/test_population_chain_workbench.py::test_typed_population_chain_saved_view[converted]
+13.33s call     tests/priors/test_calibrated_population_query.py::test_fresh_query_keeps_fit_and_full_lineage[MT19937]
+13.09s call     tests/generation/test_tabicl_construction.py::test_guarded_categorical_generation_resume
+12.50s call     tests/explorer/test_network_view_curves.py::test_guarded_view_curve_uses_mask_and_extra_columns[1]
+12.33s call     tests/priors/test_calibrated_population_query.py::test_fresh_query_keeps_fit_and_full_lineage[Philox]
+12.32s call     tests/comparison/test_external.py::test_compare_reports_fixture_gaps_and_quality
+11.54s call     tests/comparison/test_external.py::test_learner_backend_is_integrated_into_saved_comparison
+10.48s call     tests/generation/test_task_construction.py::test_guarded_observed_campaign_resumes
+1177 passed, 1 skipped, 8027 deselected, 1 warning in 1499.54s (0:24:59)

@@ -1,0 +1,123 @@
+[
+  {
+    "name": "sampled-observations-cpu",
+    "episode_id": "observed-2a941ab2fc69ec88be95da45d5621c237c14557f58e78aae34d5f20e3009593c",
+    "missing": 18,
+    "total": 64,
+    "stages": [
+      "target_noise",
+      "plan"
+    ],
+    "reopened": true
+  },
+  {
+    "name": "sampled-simulator-mnar-cpu",
+    "episode_id": "observed-78b8af6feba288ffe9017349517dddc1b3b02ce2862c2b6e742cdef671d3e44a",
+    "missing": 17,
+    "total": 32,
+    "stages": [
+      "plan"
+    ],
+    "reopened": true
+  },
+  {
+    "name": "simulator-mnar-cpu",
+    "episode_id": "observed-7a0a876cdd25d3c31428fa45f330946906bfc7f4846957c0df24d145f687d353",
+    "missing": 16,
+    "total": 32,
+    "stages": [
+      "plan"
+    ],
+    "reopened": true
+  },
+  {
+    "name": "subgroup-observations-cpu",
+    "episode_id": "observed-sequence-68d2d31ce9cf672dc2f87fb5456386b97112747d45b28609394d62947d291647",
+    "missing": 0,
+    "total": 48,
+    "stages": [
+      "subgroup"
+    ],
+    "reopened": true
+  },
+  {
+    "name": "support-moments-cpu",
+    "episode_id": "observed-1d8fcc572c201edaad5d19f2f255c788c0e6807c33f59f758b2ea6ec3f480c33",
+    "missing": 3,
+    "total": 96,
+    "stages": [
+      "moments",
+      "measurement",
+      "encoding",
+      "plan"
+    ],
+    "reopened": true
+  },
+  {
+    "name": "support-shortcuts-cpu",
+    "episode_id": "observed-sequence-7bbad19b30e0f10b2777c6b0c614423ac0ce4d9a04daa4c32e5babd558f19e45",
+    "missing": 0,
+    "total": 48,
+    "stages": [
+      "support-shortcut"
+    ],
+    "reopened": true
+  },
+  {
+    "name": "support-targets-cpu",
+    "episode_id": "observed-c812fc4b4d403cabd5254f64fe0653401d7eff405910de3d08cc951e1e0838b9",
+    "missing": 0,
+    "total": 160,
+    "stages": [
+      "target_transform",
+      "target_noise",
+      "moments",
+      "measurement",
+      "plan",
+      "imputation"
+    ],
+    "reopened": true
+  },
+  {
+    "name": "target-mixture-cpu",
+    "episode_id": "observed-714c0944ea7657a521c70c85e35f8e91a5b036308cda8cac39c31329798c350e",
+    "missing": 0,
+    "total": 160,
+    "stages": [
+      "target_transform",
+      "target_noise",
+      "moments",
+      "measurement",
+      "plan",
+      "imputation"
+    ],
+    "reopened": true
+  },
+  {
+    "name": "transformed-target-polynomial-cpu",
+    "episode_id": "observed-301e021f15728bcedab91a68a73a7d8721f115688273f58fae4e8c5a26d10c72",
+    "missing": 703,
+    "total": 1024,
+    "stages": [
+      "target_transform",
+      "target_noise",
+      "quantile",
+      "measurement",
+      "encoding",
+      "plan"
+    ],
+    "reopened": true
+  },
+  {
+    "name": "typed-tree-ensemble-cpu",
+    "episode_id": "observed-0c2a6c6a4b76710599f948e6598042c29cf5ec60fe0bbea87f102e77f79a41a0",
+    "missing": 20,
+    "total": 64,
+    "stages": [
+      "measurement",
+      "encoding",
+      "plan"
+    ],
+    "reopened": true
+  }
+]

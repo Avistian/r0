@@ -1,0 +1,144 @@
+[
+  {
+    "name": "category-censor-polynomial-cpu",
+    "episode_id": "observed-512a868d9f700423230684066af36928c8a599823469b2f3389b3f214e85d2d6",
+    "missing": 703,
+    "total": 1024,
+    "stages": [
+      "encoding",
+      "plan"
+    ],
+    "reopened": true
+  },
+  {
+    "name": "count-observations-cpu",
+    "episode_id": "observed-1b60566c3b22dae3917198e0be5ab09994f6749f3a6e114d3dd4a20df8b698cf",
+    "missing": 3,
+    "total": 96,
+    "stages": [
+      "measurement",
+      "encoding",
+      "plan"
+    ],
+    "reopened": true
+  },
+  {
+    "name": "exponential-noise-cpu",
+    "episode_id": "observed-fccd5e10a6d149219183207221feb4b553fc661416a57344801fac1254e64ece",
+    "missing": 3,
+    "total": 96,
+    "stages": [
+      "moments",
+      "measurement",
+      "plan"
+    ],
+    "reopened": true
+  },
+  {
+    "name": "imputation-cpu",
+    "episode_id": "observed-5af6e1a1933fc6f94ab40c6cdac9114e78746e98f6a5a4ecd897bff34b31fac0",
+    "missing": 0,
+    "total": 160,
+    "stages": [
+      "moments",
+      "measurement",
+      "plan",
+      "imputation"
+    ],
+    "reopened": true
+  },
+  {
+    "name": "kumo-relabel-cpu",
+    "episode_id": "observed-sequence-ae60c2417fbdc9b17bf79c9677b4f7a8295b9902ba6918ec8eb89db6565df64e",
+    "missing": 0,
+    "total": 128,
+    "stages": [
+      "kumo-relabel"
+    ],
+    "reopened": true
+  },
+  {
+    "name": "latent-confounding-cpu",
+    "episode_id": "observed-15d9835c262278b2dd3299cebf301759069ebfe005eb6a1e47c3a2091b23b9d0",
+    "missing": 0,
+    "total": 160,
+    "stages": [
+      "target_transform",
+      "target_noise",
+      "moments",
+      "measurement",
+      "confounding",
+      "query_shift",
+      "plan",
+      "imputation"
+    ],
+    "reopened": true
+  },
+  {
+    "name": "linear-mix-polynomial-cpu",
+    "episode_id": "observed-81179a48ad069ab2b2ead919fdd284444e840bf689c41da9d39f38a8b812ccda",
+    "missing": 0,
+    "total": 1024,
+    "stages": [
+      "measurement",
+      "plan"
+    ],
+    "reopened": true
+  },
+  {
+    "name": "marginal-observations-cpu",
+    "episode_id": "observed-0e4ece8684df1a35bd8fdb4dfa12f35a0535dd20edab97b711dbcb8a6eeb1b8f",
+    "missing": 1,
+    "total": 128,
+    "stages": [
+      "quantile",
+      "measurement",
+      "plan"
+    ],
+    "reopened": true
+  },
+  {
+    "name": "measured-tree-ensemble-cpu",
+    "episode_id": "observed-3170df33e799be1c420ad5113a21318667655748dbf1258cbaf625135deff32f",
+    "missing": 17,
+    "total": 64,
+    "stages": [
+      "measurement",
+      "plan"
+    ],
+    "reopened": true
+  },
+  {
+    "name": "monotone-polynomial-cpu",
+    "episode_id": "observed-d8338d69caa32640e23ec57fc7979184a977e6c4c52bbddf121669549682d13c",
+    "missing": 668,
+    "total": 1024,
+    "stages": [
+      "plan"
+    ],
+    "reopened": true
+  },
+  {
+    "name": "noisy-label-ensemble-cpu",
+    "episode_id": "observed-9b60aa93a2734580dcffb7d195b59d4527de0ff3b3e2aa50fffd556018def347",
+    "missing": 7,
+    "total": 64,
+    "stages": [
+      "target_noise",
+      "plan"
+    ],
+    "reopened": true
+  },
+  {
+    "name": "noisy-target-polynomial-cpu",
+    "episode_id": "observed-5c7658c223990ab4ee393560c3e917be2ab3e3874eeab7d6dafd982d11da9933",
+    "missing": 703,
+    "total": 1024,
+    "stages": [
+      "target_noise",
+      "encoding",
+      "plan"
+    ],
+    "reopened": true
+  }
+]
