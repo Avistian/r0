@@ -1,0 +1,128 @@
+{
+  "extension-pilot": {
+    "summary": {
+      "source": "03c2c74a84506778842373dc7fbc873216fb5d4e",
+      "runtime": "/tmp/r0-gap-followup-review/src/r0/modules/priors/__init__.py",
+      "python": "3.12.3",
+      "driver_hashes": {
+        "run.py": "9a47490ac9c8996110bf2d9440983a7c9a8066a18bcc48407d38455e77bd3845",
+        "oracle.py": "8d57417a5e8600e9dc66c8556bd00ad28e93f68de8f574ccf515cc764d436148"
+      },
+      "requested": 16,
+      "terminal_counts": {
+        "VERIFIED": 0,
+        "FAILED": 16,
+        "PENDING": 0
+      },
+      "pairs": 0,
+      "timing_qualification": "bounded local diagnostic; may be contended, not production throughput",
+      "downstream_benefit": "NOT_MEASURED"
+    },
+    "errors": {
+      "KeyError: 'forest'": [
+        6,
+        30,
+        102,
+        126,
+        150,
+        174,
+        198,
+        222,
+        294,
+        318,
+        342,
+        366
+      ],
+      "KeyError: 'function'": [
+        54,
+        78,
+        246,
+        270
+      ]
+    }
+  },
+  "extension-pilot-v2": {
+    "summary": {
+      "source": "03c2c74a84506778842373dc7fbc873216fb5d4e",
+      "runtime": "/tmp/r0-gap-followup-review/src/r0/modules/priors/__init__.py",
+      "python": "3.12.3",
+      "driver_hashes": {
+        "run.py": "9a47490ac9c8996110bf2d9440983a7c9a8066a18bcc48407d38455e77bd3845",
+        "oracle.py": "fab65d94f28744825e2ff6efc3307cc8c83e20792fd3d73fc5ce9a3aa5d0401a"
+      },
+      "requested": 16,
+      "terminal_counts": {
+        "VERIFIED": 16,
+        "FAILED": 0,
+        "PENDING": 0
+      },
+      "pairs": 0,
+      "timing_qualification": "bounded local diagnostic; may be contended, not production throughput",
+      "downstream_benefit": "NOT_MEASURED"
+    },
+    "errors": {
+      "VERIFIED": [
+        6,
+        30,
+        54,
+        78,
+        102,
+        126,
+        150,
+        174,
+        198,
+        222,
+        246,
+        270,
+        294,
+        318,
+        342,
+        366
+      ]
+    }
+  },
+  "oblivious-v1": {
+    "summary": {
+      "source": "03c2c74a84506778842373dc7fbc873216fb5d4e",
+      "runtime": "/tmp/r0-gap-followup-review/src/r0/modules/priors/__init__.py",
+      "python": "3.12.3",
+      "driver_hashes": {
+        "oblivious.py": "1eba68dcf9872843171894722ecdf421f9dfbb5556c311509bb9694782452c36",
+        "controls.py": "5f673417da44b772856f1ca44098d8fa36ab00d45581d805a74d43347e34a7c9",
+        "run.py": "03c894a0fdc9bc997686b9ef13fd57920eaefca7394eea11b84fcf71becde1cb",
+        "oracle.py": "80f827819f73f24c822d62345d5bfdd01bdaf2e65048086bb7b8346ed06236ac"
+      },
+      "requested": 18,
+      "terminal_counts": {
+        "VERIFIED": 0,
+        "FAILED": 18,
+        "PENDING": 0
+      },
+      "pairs": 0,
+      "timing_qualification": "bounded local diagnostic; may be contended, not production throughput",
+      "downstream_benefit": "NOT_MEASURED"
+    },
+    "errors": {
+      "KeyError: 'blocks'": [
+        400,
+        401,
+        402,
+        403,
+        404,
+        405,
+        406,
+        407,
+        408,
+        409,
+        410,
+        411,
+        412,
+        413,
+        414,
+        415,
+        416,
+        417
+      ]
+    }
+  }
+}

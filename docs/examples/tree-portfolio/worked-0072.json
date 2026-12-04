@@ -1,0 +1,407 @@
+{
+  "case_id": 72,
+  "source": "03c2c74",
+  "first_three_rows": {
+    "inputs": [
+      [
+        1.1874016022575324,
+        0.036333177026229964
+      ],
+      [
+        -0.24333013173054488,
+        0.9604708391342437
+      ],
+      [
+        0.18604207915529983,
+        0.32923747425303623
+      ]
+    ],
+    "scores": [
+      [
+        0.02572709868294213
+      ],
+      [
+        0.08692904401376766
+      ],
+      [
+        0.05470848275630572
+      ]
+    ],
+    "targets": [
+      0.02572709868294213,
+      0.08692904401376766,
+      0.05470848275630572
+    ],
+    "independent_scores": [
+      [
+        0.02572709868294213
+      ],
+      [
+        0.08692904401376766
+      ],
+      [
+        0.05470848275630572
+      ]
+    ],
+    "paths_or_masses": [
+      [
+        0.05323516751569281,
+        0.062315738458878125,
+        0.0011445810133421822,
+        0.8830257650634272,
+        0.00023298196545645596,
+        4.501214244829205e-06,
+        1.0508675733701856e-06,
+        4.021390138489672e-05
+      ],
+      [
+        0.010433280176558495,
+        0.01221293346280843,
+        0.00022503815253172363,
+        0.9768500002594418,
+        0.00011022454347931611,
+        1.5144371553224109e-05,
+        3.9060209700069414e-06,
+        0.00014947301265700488
+      ],
+      [
+        0.03234701815605569,
+        0.03786459998915467,
+        0.0003594741894317747,
+        0.9291501597166985,
+        0.00016293308523557257,
+        5.862003880049222e-06,
+        2.800110060252612e-06,
+        0.00010715274948367767
+      ]
+    ]
+  },
+  "request": {
+    "task": {
+      "rows": 64,
+      "features": 2,
+      "signal_features": 2,
+      "active_features": 2,
+      "context_rows": 48,
+      "split": 0,
+      "noise_ratio": 0.0,
+      "task_type": "regression",
+      "classes": 0,
+      "separation": 1.0,
+      "class_offsets": [],
+      "version": "linear-v1"
+    },
+    "families": [
+      "soft"
+    ],
+    "leaf_families": [
+      "constant"
+    ],
+    "min_depth": 3,
+    "max_depth": 3,
+    "split_density": 0.5,
+    "coefficient_scale": 1.0,
+    "threshold_bound": 3.0,
+    "temperature_bounds": [
+      0.05,
+      2.0
+    ],
+    "equality": "left",
+    "root": null,
+    "version": "r0-tree-extension-request-v1"
+  },
+  "soft_network_blocks": [
+    {
+      "parents": [
+        0
+      ],
+      "leaf_model": {
+        "matrix": [
+          [
+            0.0,
+            0.0
+          ]
+        ],
+        "bias": [
+          -0.8373687552320844
+        ],
+        "mask": [],
+        "multiplier": 1.0,
+        "activation": {
+          "kind": "identity",
+          "parameters": []
+        },
+        "placement": "after"
+      },
+      "right_logit_coefficients": null,
+      "right_logit_bias": null
+    },
+    {
+      "parents": [
+        0
+      ],
+      "leaf_model": {
+        "matrix": [
+          [
+            0.0,
+            0.0
+          ]
+        ],
+        "bias": [
+          -0.36558526579766487
+        ],
+        "mask": [],
+        "multiplier": 1.0,
+        "activation": {
+          "kind": "identity",
+          "parameters": []
+        },
+        "placement": "after"
+      },
+      "right_logit_coefficients": null,
+      "right_logit_bias": null
+    },
+    {
+      "parents": [
+        0
+      ],
+      "leaf_model": {
+        "matrix": [
+          [
+            0.0,
+            0.0
+          ]
+        ],
+        "bias": [
+          2.745229034260363
+        ],
+        "mask": [],
+        "multiplier": 1.0,
+        "activation": {
+          "kind": "identity",
+          "parameters": []
+        },
+        "placement": "after"
+      },
+      "right_logit_coefficients": null,
+      "right_logit_bias": null
+    },
+    {
+      "parents": [
+        0
+      ],
+      "leaf_model": {
+        "matrix": [
+          [
+            0.0,
+            0.0
+          ]
+        ],
+        "bias": [
+          0.10191641303692439
+        ],
+        "mask": [],
+        "multiplier": 1.0,
+        "activation": {
+          "kind": "identity",
+          "parameters": []
+        },
+        "placement": "after"
+      },
+      "right_logit_coefficients": null,
+      "right_logit_bias": null
+    },
+    {
+      "parents": [
+        0
+      ],
+      "leaf_model": {
+        "matrix": [
+          [
+            0.0,
+            0.0
+          ]
+        ],
+        "bias": [
+          -0.18926985383024422
+        ],
+        "mask": [],
+        "multiplier": 1.0,
+        "activation": {
+          "kind": "identity",
+          "parameters": []
+        },
+        "placement": "after"
+      },
+      "right_logit_coefficients": null,
+      "right_logit_bias": null
+    },
+    {
+      "parents": [
+        0
+      ],
+      "leaf_model": {
+        "matrix": [
+          [
+            0.0,
+            0.0
+          ]
+        ],
+        "bias": [
+          -0.5679033224651574
+        ],
+        "mask": [],
+        "multiplier": 1.0,
+        "activation": {
+          "kind": "identity",
+          "parameters": []
+        },
+        "placement": "after"
+      },
+      "right_logit_coefficients": null,
+      "right_logit_bias": null
+    },
+    {
+      "parents": [
+        0
+      ],
+      "leaf_model": {
+        "matrix": [
+          [
+            0.0,
+            0.0
+          ]
+        ],
+        "bias": [
+          -0.4611742446103342
+        ],
+        "mask": [],
+        "multiplier": 1.0,
+        "activation": {
+          "kind": "identity",
+          "parameters": []
+        },
+        "placement": "after"
+      },
+      "right_logit_coefficients": null,
+      "right_logit_bias": null
+    },
+    {
+      "parents": [
+        0
+      ],
+      "leaf_model": {
+        "matrix": [
+          [
+            0.0,
+            0.0
+          ]
+        ],
+        "bias": [
+          -0.08797520487975992
+        ],
+        "mask": [],
+        "multiplier": 1.0,
+        "activation": {
+          "kind": "identity",
+          "parameters": []
+        },
+        "placement": "after"
+      },
+      "right_logit_coefficients": null,
+      "right_logit_bias": null
+    },
+    {
+      "parents": [
+        0,
+        2,
+        1
+      ],
+      "leaf_model": null,
+      "right_logit_coefficients": [
+        0.0,
+        0.0
+      ],
+      "right_logit_bias": -0.15749479614479023
+    },
+    {
+      "parents": [
+        0,
+        4,
+        3
+      ],
+      "leaf_model": null,
+      "right_logit_coefficients": [
+        1.2074260018499092,
+        -0.0
+      ],
+      "right_logit_bias": -8.082015305563093
+    },
+    {
+      "parents": [
+        0,
+        6,
+        5
+      ],
+      "leaf_model": null,
+      "right_logit_coefficients": [
+        -0.0,
+        -2.1227608133915705
+      ],
+      "right_logit_bias": 4.023740500950528
+    },
+    {
+      "parents": [
+        0,
+        8,
+        7
+      ],
+      "leaf_model": null,
+      "right_logit_coefficients": [
+        0.0,
+        -0.0
+      ],
+      "right_logit_bias": -3.6445966580856277
+    },
+    {
+      "parents": [
+        0,
+        10,
+        9
+      ],
+      "leaf_model": null,
+      "right_logit_coefficients": [
+        -0.0,
+        -1.8716174972612205
+      ],
+      "right_logit_bias": -1.9669367561708675
+    },
+    {
+      "parents": [
+        0,
+        12,
+        11
+      ],
+      "leaf_model": null,
+      "right_logit_coefficients": [
+        1.2828332445484154,
+        -0.1259000447857618
+      ],
+      "right_logit_bias": 0.23142381321184022
+    },
+    {
+      "parents": [
+        0,
+        14,
+        13
+      ],
+      "leaf_model": null,
+      "right_logit_coefficients": [
+        -0.0,
+        -0.0
+      ],
+      "right_logit_bias": 8.184923807479805
+    }
+  ],
+  "compression": "Original numerical routing and leaf records only; compiler masks/reducers and RNG envelopes omitted. Full original construction is in the hash-bound local packet."
+}

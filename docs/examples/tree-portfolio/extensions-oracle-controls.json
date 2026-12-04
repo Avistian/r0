@@ -1,0 +1,49 @@
+{
+  "linear": [
+    -1,
+    1,
+    3
+  ],
+  "hard": [
+    [
+      -2.0
+    ],
+    [
+      -2.0
+    ],
+    [
+      3.0
+    ]
+  ],
+  "hard_paths": [
+    [
+      0,
+      1
+    ],
+    [
+      0,
+      1
+    ],
+    [
+      0,
+      2
+    ]
+  ],
+  "soft_at_tie": [
+    [
+      0.5
+    ]
+  ],
+  "soft_masses": [
+    [
+      0.5,
+      0.5
+    ]
+  ],
+  "opposite_correlation": {
+    "equal_output_fraction": 0.3333333333333333,
+    "pearson": -1.0,
+    "class_decision_disagreement": null
+  },
+  "status": "PASS"
+}

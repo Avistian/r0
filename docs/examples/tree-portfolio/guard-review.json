@@ -1,0 +1,7 @@
+{
+  "scope": "read retained construction only; no new generation or fits",
+  "soft_records_checked": 96,
+  "result": "PASS",
+  "adversary": "nonzero trailing child coefficient rejected for each branched soft record",
+  "oracle_sha256": "6a47bdd82279cbae803909a600e7c79ebd8dfb4a7668628ad82554cc8363d9d6"
+}

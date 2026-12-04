@@ -1,0 +1,202 @@
+{
+  "source": "03c2c74a84506778842373dc7fbc873216fb5d4e",
+  "runtime": "/tmp/r0-gap-followup-review/src/r0/modules/priors/__init__.py",
+  "python": "3.12.3",
+  "driver_hashes": {
+    "oblivious.py": "1eba68dcf9872843171894722ecdf421f9dfbb5556c311509bb9694782452c36",
+    "controls.py": "5f673417da44b772856f1ca44098d8fa36ab00d45581d805a74d43347e34a7c9",
+    "run.py": "03c894a0fdc9bc997686b9ef13fd57920eaefca7394eea11b84fcf71becde1cb",
+    "oracle.py": "94e6fcf79d00c15770d087960e0a14fbf03f474cc5205db0edfb013bddacdda5"
+  },
+  "requested": 18,
+  "terminal_counts": {
+    "VERIFIED": 18,
+    "FAILED": 0,
+    "PENDING": 0
+  },
+  "pairs": 45,
+  "timing_qualification": "bounded local diagnostic; may be contended, not production throughput",
+  "downstream_benefit": "NOT_MEASURED",
+  "packet_hash_manifest_sha256": "0ce2fe0ebb9b8c55b91c3943f65c382d41ca5a6070e725a514cd2af765d3ae6e",
+  "packet_local_path": "/tmp/issue29-oblivious-v2",
+  "marginals": {
+    "family": {
+      "oblivious": 18
+    },
+    "depth": {
+      "sampled-source-law": 18
+    },
+    "leaf": {
+      "Gaussian-vector": 18
+    },
+    "task": {
+      "binary": 6,
+      "multiclass": 6,
+      "regression": 6
+    },
+    "seed": {
+      "7200000": 6,
+      "7200001": 6,
+      "7200002": 6
+    }
+  },
+  "duplicate_mechanism_records": 0,
+  "duplicate_five_probe_outputs": 6,
+  "joint_cells": [
+    {
+      "family": "oblivious",
+      "depth": "sampled-source-law",
+      "leaf": "Gaussian-vector",
+      "task": "regression",
+      "seed": 7200000,
+      "status": "VERIFIED"
+    },
+    {
+      "family": "oblivious",
+      "depth": "sampled-source-law",
+      "leaf": "Gaussian-vector",
+      "task": "regression",
+      "seed": 7200000,
+      "status": "VERIFIED"
+    },
+    {
+      "family": "oblivious",
+      "depth": "sampled-source-law",
+      "leaf": "Gaussian-vector",
+      "task": "regression",
+      "seed": 7200001,
+      "status": "VERIFIED"
+    },
+    {
+      "family": "oblivious",
+      "depth": "sampled-source-law",
+      "leaf": "Gaussian-vector",
+      "task": "regression",
+      "seed": 7200001,
+      "status": "VERIFIED"
+    },
+    {
+      "family": "oblivious",
+      "depth": "sampled-source-law",
+      "leaf": "Gaussian-vector",
+      "task": "regression",
+      "seed": 7200002,
+      "status": "VERIFIED"
+    },
+    {
+      "family": "oblivious",
+      "depth": "sampled-source-law",
+      "leaf": "Gaussian-vector",
+      "task": "regression",
+      "seed": 7200002,
+      "status": "VERIFIED"
+    },
+    {
+      "family": "oblivious",
+      "depth": "sampled-source-law",
+      "leaf": "Gaussian-vector",
+      "task": "binary",
+      "seed": 7200000,
+      "status": "VERIFIED"
+    },
+    {
+      "family": "oblivious",
+      "depth": "sampled-source-law",
+      "leaf": "Gaussian-vector",
+      "task": "binary",
+      "seed": 7200000,
+      "status": "VERIFIED"
+    },
+    {
+      "family": "oblivious",
+      "depth": "sampled-source-law",
+      "leaf": "Gaussian-vector",
+      "task": "binary",
+      "seed": 7200001,
+      "status": "VERIFIED"
+    },
+    {
+      "family": "oblivious",
+      "depth": "sampled-source-law",
+      "leaf": "Gaussian-vector",
+      "task": "binary",
+      "seed": 7200001,
+      "status": "VERIFIED"
+    },
+    {
+      "family": "oblivious",
+      "depth": "sampled-source-law",
+      "leaf": "Gaussian-vector",
+      "task": "binary",
+      "seed": 7200002,
+      "status": "VERIFIED"
+    },
+    {
+      "family": "oblivious",
+      "depth": "sampled-source-law",
+      "leaf": "Gaussian-vector",
+      "task": "binary",
+      "seed": 7200002,
+      "status": "VERIFIED"
+    },
+    {
+      "family": "oblivious",
+      "depth": "sampled-source-law",
+      "leaf": "Gaussian-vector",
+      "task": "multiclass",
+      "seed": 7200000,
+      "status": "VERIFIED"
+    },
+    {
+      "family": "oblivious",
+      "depth": "sampled-source-law",
+      "leaf": "Gaussian-vector",
+      "task": "multiclass",
+      "seed": 7200000,
+      "status": "VERIFIED"
+    },
+    {
+      "family": "oblivious",
+      "depth": "sampled-source-law",
+      "leaf": "Gaussian-vector",
+      "task": "multiclass",
+      "seed": 7200001,
+      "status": "VERIFIED"
+    },
+    {
+      "family": "oblivious",
+      "depth": "sampled-source-law",
+      "leaf": "Gaussian-vector",
+      "task": "multiclass",
+      "seed": 7200001,
+      "status": "VERIFIED"
+    },
+    {
+      "family": "oblivious",
+      "depth": "sampled-source-law",
+      "leaf": "Gaussian-vector",
+      "task": "multiclass",
+      "seed": 7200002,
+      "status": "VERIFIED"
+    },
+    {
+      "family": "oblivious",
+      "depth": "sampled-source-law",
+      "leaf": "Gaussian-vector",
+      "task": "multiclass",
+      "seed": 7200002,
+      "status": "VERIFIED"
+    }
+  ],
+  "empty_leaf_total": 1461,
+  "score_max_error": 1.1102230246251565e-16,
+  "phase_seconds_totals": {
+    "construction": 0.032153440013644286,
+    "fitting": 0.02045405999524519,
+    "generation": 0.05489868999575265,
+    "independent_evaluation": 0.036390530003700405,
+    "save": 0.1550960399908945,
+    "load": 0.029629269993165508,
+    "replay": 0.0789230200171005
+  }
+}
