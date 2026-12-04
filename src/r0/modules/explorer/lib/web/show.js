@@ -5,6 +5,16 @@ function show(result) {
   clearGPRootCapabilities();
   clearXGBPopulationCapabilities();
   current = result; const view = result.view;
+  editingObservedRecord = Boolean(view.recipe.observation);
+  const retainedFamily = !isCatalogConstruction() && !isTrainingSampler()
+    && examples[$("family").value]?.version !== view.recipe.recipe.version;
+  if (editingObservedRecord || retainedFamily) {
+    if (!Array.from($("family").options).some(option => option.value === "retained:current")) {
+      const option = new Option("Current retained dataset — replay", "retained:current");
+      option.disabled = true; $("family").append(option);
+    }
+    $("family").value = "retained:current";
+  }
   resetRejectionView();
   resetTreeWorkbench(); resetObservationView(); resetDifficultyView(); resetTreeResponse(); resetObservationCompare(); resetDualTargetView();
   $("empty").hidden = true; $("results").hidden = false;
