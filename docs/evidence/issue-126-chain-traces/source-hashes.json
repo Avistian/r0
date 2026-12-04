@@ -1,0 +1,20 @@
+{
+  "base_head": "7133cb33f80e9d202c2b1df9be6ed168f04b0878",
+  "scope": "source snapshot; final browser uses current worker dispatch after module-size extraction",
+  "sha256": {
+    "docs/explorer-causal-chains.md": "8508aa9b7e77842273982532800c1d6cb8e0f35808e4acff2e9bb4393a1a7294",
+    "scripts/intervention_chain_explorer_browser.mjs": "30cac81f6432e6865c04cc552e45e257162b83760c38f5a9203e193ceef2ebc0",
+    "src/r0/modules/explorer/lib/network_graph.py": "a613af9727165fe2af8ea63879bc0ed8cb20615701bd99e5654bb0eb09401cfb",
+    "src/r0/modules/explorer/lib/web/graphs.js": "77895df462058af2f6c83e9ecf4fa6d2f969537914bbcaafa08a2a0651f4b95d",
+    "src/r0/modules/explorer/lib/web/intervention_chains.js": "757673774524787e9400cfaac6ada1affb946e86e9ad5e45d2ced404e534238c",
+    "src/r0/modules/generation/lib/network_graph.py": "16ae4bc9c2c8e2a4b2a92cb508bd2becd2216698f60315a6ba5bf096fdd84a31",
+    "src/r0/modules/priors/lib/causal_intervention_inspection.py": "977735324fc21e5b4c9c5eb6a792d25d6660aa87c9d844d2ce4d19fc3c002f59",
+    "src/r0/modules/priors/lib/generation_graph.py": "fa4d829f8bb201c3b919f1342964fb06706e92b97c670aca51b072cdedc82574",
+    "src/r0/modules/priors/lib/intervention_chain_inspection.py": "1c114ed71c96a981558d57fc6860342a2fe32cf423cd9888b4d4519c75b5bfbf",
+    "src/r0/modules/priors/lib/intervention_chain_output.py": "75c44accd021b1b1d7c0c53768e7e50d45b735d18486f00f22a8c5f7cc923746",
+    "src/r0/modules/priors/lib/source_inspection_dispatch.py": "37919af628f60193c3442a73e0d1f022daeac0d99339781b48bf8c6dc0eaa6df",
+    "tests/explorer/test_intervention_chain_workbench.py": "705ed4e6804c73a3e67b0e920d58dfeb021e662c9dd232359976a4bcc7e9d7ba",
+    "tests/priors/test_intervention_chain_inspection.py": "3f0c552bcc851ac1f32b2ab74ae8044bca543d23e3bd1a711b4c26736df51c26",
+    "tests/priors/test_intervention_chains.py": "813b30cb4ba42d80c14a48a350d0c71eb42dd25b445026892419f11af62540b3"
+  }
+}

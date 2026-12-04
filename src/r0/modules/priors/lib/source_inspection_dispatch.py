@@ -17,6 +17,25 @@ def source_inspection(
     component: int | None,
     limits: CausalLimits | None,
 ) -> dict[str, Any] | None:
+    if raw.get("version") == "sampled-typed-intervention-policy-v1":
+        from r0.modules.priors.lib.typed_policy_output import typed_policy_steps
+
+        if component is not None:
+            raise ValueError("typed policies do not have composite children")
+        return typed_policy_steps(task, indices, add, limits=limits)
+    if raw.get("version") == "sampled-intervention-policy-v1":
+        from r0.modules.priors.lib.intervention_policy_output import policy_steps
+
+        if component is not None:
+            raise ValueError("sampled policies do not have composite children")
+        return policy_steps(task, indices, add, limits=limits)
+
+    if raw.get("version") == "causal-intervention-v1":
+        from r0.modules.priors.lib.causal_intervention_inspection import intervention_steps
+
+        if component is not None:
+            raise ValueError("interventions do not have composite children")
+        return intervention_steps(task, indices, add, limits=limits)
     if raw.get("version") == "sampled-i2-proposed-geometry-v1":
         from r0.modules.priors.lib.i2_geometry_inspection import i2_geometry_steps
 
