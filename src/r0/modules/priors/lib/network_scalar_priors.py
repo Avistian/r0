@@ -52,6 +52,62 @@ class NetworkScalarPrior:
             raise ValueError("integer law bounds must be exactly representable integers")
 
 
+@dataclass(frozen=True, slots=True, kw_only=True)
+class NetworkBetaPrior(NetworkScalarPrior):
+    """Authored Beta shapes with increasing affine endpoints and round-before-offset."""
+
+    family: str = "beta"
+    low: float = 0.0
+    high: float = 1.0
+    alpha: float = 1.0
+    beta: float = 1.0
+    version: str = "network-beta-prior-v1"
+
+    def __post_init__(self) -> None:
+        if (
+            self.version != "network-beta-prior-v1"
+            or self.family != "beta"
+            or any(
+                not finite_number(v)
+                for v in (self.low, self.high, self.offset, self.alpha, self.beta)
+            )
+            or self.low >= self.high
+            or self.alpha <= 0
+            or self.beta <= 0
+            or type(self.rounded) is not bool
+            or type(self.choices) is not tuple
+            or self.choices
+        ):
+            raise ValueError("invalid network Beta prior")
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class NetworkGammaPrior(NetworkScalarPrior):
+    """Positive shape/scale Gamma draw, followed by optional rounding and offset."""
+
+    family: str = "gamma"
+    concentration: float = 1.0
+    scale: float = 1.0
+    version: str = "network-gamma-prior-v1"
+
+    def __post_init__(self) -> None:
+        if (
+            self.version != "network-gamma-prior-v1"
+            or self.family != "gamma"
+            or (self.low, self.high) != (1.0, 1.0)
+            or any(
+                not finite_number(v)
+                for v in (self.low, self.high, self.offset, self.concentration, self.scale)
+            )
+            or self.concentration <= 0
+            or self.scale <= 0
+            or type(self.rounded) is not bool
+            or type(self.choices) is not tuple
+            or self.choices
+        ):
+            raise ValueError("invalid network Gamma prior")
+
+
 @dataclass(frozen=True, slots=True)
 class NetworkScalarLaw:
     prior: NetworkScalarPrior
@@ -73,7 +129,7 @@ class NetworkScalarValue:
 def resolve_scalar_law(
     prior: NetworkScalarPrior, rng: np.random.Generator, capture: RawDrawLedger, role: str
 ) -> NetworkScalarLaw:
-    if type(prior) is not NetworkScalarPrior:
+    if type(prior) not in (NetworkScalarPrior, NetworkBetaPrior, NetworkGammaPrior):
         raise ValueError("scalar sampling requires a frozen prior")
     if prior.family not in _TNLU:
         return NetworkScalarLaw(prior, None, None)
@@ -106,7 +162,40 @@ def realize_scalar(
 ) -> NetworkScalarValue:
     prior = law.prior
     quantile = None
-    if prior.family == "fixed":
+    if type(prior) is NetworkGammaPrior:
+        raw = (
+            float(
+                capture.draw(
+                    rng,
+                    owner=("network-hyperprior", role),
+                    role="gamma-unit-scale",
+                    distribution="gamma",
+                    shape=(),
+                    parameters=(("concentration", prior.concentration),),
+                )
+            )
+            * prior.scale
+        )
+    elif type(prior) is NetworkBetaPrior:
+        gamma = [
+            float(
+                capture.draw(
+                    rng,
+                    owner=("network-hyperprior", role),
+                    role=name,
+                    distribution="gamma",
+                    shape=(),
+                    parameters=(("concentration", shape),),
+                )
+            )
+            for name, shape in (("beta-gamma-a", prior.alpha), ("beta-gamma-b", prior.beta))
+        ]
+        total = gamma[0] + gamma[1]
+        if not math.isfinite(total) or total <= 0:
+            raise ValueError("collapsed or nonfinite Beta gamma ratio; no retry")
+        fraction = gamma[0] / total
+        raw = (1 - fraction) * prior.low + fraction * prior.high
+    elif prior.family == "fixed":
         raw = prior.low
     elif prior.family in ("choice", "integer-uniform"):
         count = len(prior.choices) if prior.family == "choice" else int(prior.high - prior.low) + 1

@@ -29,6 +29,8 @@ float32/float64 probes, a saved task archive, phase timings and sibling outputs.
 `hashes.json` covers every packet file. Reviewers can independently refit the
 native model from retained rows/parameters and compare those raw arrays.
 The XGBoost JSON export is also compared with the independently refitted model.
+For sklearn, `native_model_matches` is null (not applicable): no serialized native
+model comparison is claimed. Prediction parity remains mandatory.
 Sklearn classification compares probabilities as well as predicted labels;
 XGBoost compares its emitted native output directly. Its separate sklearn
 probability-error field is zero by convention, not a second probability check.
@@ -39,7 +41,10 @@ preserve inputs, targets and recipe bytes while backend fitting entrypoints
 raise on use. A separate NumPy SeedSequence reconstruction checks bootstrap
 indices. `joint-probes.json` retains five common rows and both sibling outputs,
 correlation (null for constant outputs), equal-output fraction and exact frozen
-function duplication. Those five rows do not estimate distribution-wide
+function duplication. Output semantics distinguish regression values, sklearn
+class labels and XGBoost probabilities. Numeric correlation/equality are not
+classification agreement: a separate class-label disagreement uses native sklearn
+labels or XGBoost threshold 0.5/argmax, and is null for regression. Those five rows do not estimate distribution-wide
 correlation or downstream usefulness. The archive is a functional regression
 wrapper: the task axis describes fitted backend semantics, not an end-to-end
 classification training benchmark.

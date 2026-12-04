@@ -1,0 +1,25 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+____ test_verification_reuses_successful_shards_and_prefers_latest_attempt _____
+
+tmp_path = PosixPath('/tmp/pytest-of-avist/pytest-593/test_verification_reuses_succe0')
+
+    def test_verification_reuses_successful_shards_and_prefers_latest_attempt(tmp_path: Path) -> None:
+        suite = tmp_path / "test_sample.py"
+        suite.write_text("def test_a(): pass\ndef test_b(): pass\n")
+        out = tmp_path / "artifacts"
+        for index in range(2):
+            destination = out / f"test-shard-{index}-12345-1"
+            result = run("--count", "2", "--index", str(index), "--out", str(destination), str(suite))
+            assert result.returncode == 0, result.stdout + result.stderr
+        command = ("--verify", "--count", "2", "--out", str(out))
+        # An aggregate-only retry has no new shard artifacts; all first-attempt
+        # successes must remain eligible, without mixing another workflow run.
+>       assert run(*command).returncode == 0
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/home/avist/Projects/r0/.venv/bin/python', '/tmp/r0-ci-retry-receipts/scripts/test_shards.py',...erify\n    raise ValueError("missing or duplicate shard receipts")\nValueError: missing or duplicate shard receipts\n').returncode
+E        +    where CompletedProcess(args=['/home/avist/Projects/r0/.venv/bin/python', '/tmp/r0-ci-retry-receipts/scripts/test_shards.py',...erify\n    raise ValueError("missing or duplicate shard receipts")\nValueError: missing or duplicate shard receipts\n') = run(*('--verify', '--count', '2', '--out', '/tmp/pytest-of-avist/pytest-593/test_verification_reuses_succe0/artifacts'))
+
+tests/workflows/test_test_shards.py:75: AssertionError
+=========================== short test summary info ============================
+FAILED tests/workflows/test_test_shards.py::test_verification_reuses_successful_shards_and_prefers_latest_attempt
