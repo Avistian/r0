@@ -1,0 +1,82 @@
+{
+  "baseline_head": "59363bde71f53217ae0bb5b8349ac29dbda3963d",
+  "case_count": 9,
+  "legacy_emissions_equal": true,
+  "baseline_receipt_sha256": "78fc236f84b6924d912cca1da573e4aa24917cfc72959c46d030dbf0a69ff0fb",
+  "candidate_receipt_sha256": "78fc236f84b6924d912cca1da573e4aa24917cfc72959c46d030dbf0a69ff0fb",
+  "comparison_script_sha256": "9b84df4bcca3ae6c89288346c143c9d61fc6e685f7ca95f09af901239d7a32b0",
+  "cases": [
+    {
+      "family": "lin",
+      "parent": false,
+      "recipe_sha256": "4178670ea74b4fe8d2c56c7efc4875d18e07a34d34fcf795cc403aaa872ec3f4",
+      "mechanism_sha256": "07e4a4b1bcb12c6458965aee42b5d4c0839cdc59ebfa13bc445e0f716baf0dea",
+      "inputs_sha256": "8d0a736c733ce70580c4466cb69350cb02244cb6bace0db1646fdeebcfe985d3",
+      "targets_sha256": "14b3243d8c98f945d4d349138dc4b9b2d366fcd77aec59ad5c55d1360622a30a"
+    },
+    {
+      "family": "quad",
+      "parent": false,
+      "recipe_sha256": "8c5b0795ed6fd3f8971e98959b7fac840c3548f03aaf54eb3111db05c1213e91",
+      "mechanism_sha256": "917d53ba214b188e3d95dcc747c798bf3b6925f2bfd34b0b192d5275d3443db1",
+      "inputs_sha256": "81d0e3eed78b6a49e447a50feaae9cf3124e558e057d559179623a5b8458fd11",
+      "targets_sha256": "93437c1de379a4f1708f0d7405938356962bc39a7cef75186d65ab7304602412"
+    },
+    {
+      "family": "gp",
+      "parent": false,
+      "recipe_sha256": "5ae870cfa46fef1312887dc01c87b55e6f62979c0b43fed3669d5026d13fc01f",
+      "mechanism_sha256": "ed86aaaaae4523967012ecf2fff163aa303141a1bbf9104e7ef25d8be5893dec",
+      "inputs_sha256": "a17e5fd4fd6371d6597a048291eef850c2b62f19e9ca66a0a713fd4255457f00",
+      "targets_sha256": "6a616aba43a5a07bfa3116c9f55d9cbe7167a2e812bb150e668a612537708ac9"
+    },
+    {
+      "family": "disc",
+      "parent": false,
+      "recipe_sha256": "214ecc925538f6d28baf6fe73ac6df63106b63da0a520a81565b5714604d31f7",
+      "mechanism_sha256": "e75fc954ea82a47dd9c0d594318f49efc22a4fb374e54bce2f8557bcf17bf542",
+      "inputs_sha256": "cfef300e48bc930135daac8c73b9235824667c0e441a25aed41d9f7c3a3b1826",
+      "targets_sha256": "e059b4cc3ff78810125eabf29a37775b848fb85ef75bac0ea8545419fc462710"
+    },
+    {
+      "family": "tree",
+      "parent": false,
+      "recipe_sha256": "cd998a95291e8a11c863f7f68b471f73651fb1243d7d4aee5ca9adb035e046d8",
+      "mechanism_sha256": "715c1cf2d89bf14e1880b289637b7cfd875312229c7b7cebd7015045f95e004b",
+      "inputs_sha256": "f51f076258969b388d484c097a6b0aaf24445f031b9b8f15a13f87f51f8ce2d8",
+      "targets_sha256": "b0548a40f73bee6dd057f0770c62cb9f1a6d8ac217a272b5ae2d6eb284f0fad7"
+    },
+    {
+      "family": "em",
+      "parent": false,
+      "recipe_sha256": "7d23be5107b53388e97e73b8fd337fc892bc165a6826ac620de83eba6bded55e",
+      "mechanism_sha256": "15eb8b2d8f5011efdfa8872b8bb4d1908d968ce74f6fa15357c3126f27759861",
+      "inputs_sha256": "49ad7aa09140e107738a7181b9a33098e1c3c721f8aaefb09a30a109e844c3bb",
+      "targets_sha256": "8698b5cfe09a6bffa34747daa6597efb25b79cd2061cda795355c440988e3100"
+    },
+    {
+      "family": "mlp",
+      "parent": false,
+      "recipe_sha256": "ff53956f8fb4de6fd8080c28cab8eca16b41531ad04f17e86eaea20e268847f9",
+      "mechanism_sha256": "f89d10a5712e403ecd0a90621e822f7585fe7805519276ef37b86b2b0b916bbb",
+      "inputs_sha256": "1da9cfc8d58ba888a8bd1a146c3e1f0039fcc3d8360996f95240c2bef1d588ec",
+      "targets_sha256": "8114aae0f8e3f43c7375e41cc9cfa4a90e6bc745e46c55c8c72e0659138ff0ad"
+    },
+    {
+      "family": "prod",
+      "parent": false,
+      "recipe_sha256": "7cef830541c468a74442afcd854c3d44800c6c567f7a11de00031a167581400e",
+      "mechanism_sha256": "f6a0ec52a0b315a4742b61bc65f1e71b16d4a20eb01654b69f168a6697d3778e",
+      "inputs_sha256": "e08112cb2eed41457bf1841f53864cb029d4ecf2669033bcad35a80adb99cd89",
+      "targets_sha256": "ea8996af7fc5d0eb526646b3438b1e85b6af825cfde985453f1c7db95e4ae2d2"
+    },
+    {
+      "family": "disc",
+      "parent": true,
+      "recipe_sha256": "3cea1cde9da5525d6ecc03d435a14935cd089c9548829c34800f5b8cd10e426d",
+      "mechanism_sha256": "cb60dead2d2a9fc3c711c028b19e129348e607e95866fc9abf8b63b10c1e3010",
+      "inputs_sha256": "cfef300e48bc930135daac8c73b9235824667c0e441a25aed41d9f7c3a3b1826",
+      "targets_sha256": "2a4142f53c341cc10796e458191c66025aa67d1f29b8c9eb33a051a08ac15e85"
+    }
+  ]
+}
