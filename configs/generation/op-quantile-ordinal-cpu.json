@@ -1,0 +1,33 @@
+{
+  "recipe": {
+    "rows": 32,
+    "features": 2,
+    "signal_features": 2,
+    "active_features": 2,
+    "context_rows": 16,
+    "split": 0,
+    "noise_ratio": 0.0,
+    "task_type": "regression",
+    "classes": 0,
+    "separation": 1.0,
+    "class_offsets": [],
+    "version": "linear-v1"
+  },
+  "seed": 30,
+  "count": 2,
+  "max_seconds": 120,
+  "max_bytes": 16000000,
+  "start": 0,
+  "group_size": 2,
+  "device": "cpu",
+  "sampling": null,
+  "causal_limits": null,
+  "construction": null,
+  "observation": {
+    "sequence_json": "{\"limits\":{\"node_channels\":1024,\"nodes\":1024,\"parameters\":1000000,\"total_channels\":8192,\"working_bytes\":268435456},\"stages\":[{\"controls\":{\"specs\":[{\"columns\":[0],\"kind\":\"exp\",\"parameters\":[]}]},\"kind\":\"measurements\"},{\"controls\":{\"specs\":[{\"column\":0,\"kind\":\"quantile-uniform\",\"tail_probability\":null}]},\"kind\":\"quantiles\"},{\"controls\":{\"specs\":[{\"column\":0,\"count_rounding\":\"floor\",\"count_scale\":1.0,\"cutpoints\":[0.25,0.5,0.75],\"equality\":\"upper\",\"kind\":\"ordinal\",\"version\":\"r0-column-encoding-v1\",\"vocabulary\":[\"low\",\"mid-low\",\"mid-high\",\"high\"]}]},\"kind\":\"encoding\"},{\"controls\":{\"plan\":{\"block_rows\":1,\"censoring\":null,\"coefficients\":[],\"columns\":[0],\"drivers\":[],\"intercept\":0.0,\"mode\":\"mcar\",\"probability\":0.0,\"slope\":1.0,\"version\":\"r0-missingness-plan-v1\"}},\"kind\":\"mask\"}],\"version\":\"r0-observation-sequence-plan-v1\"}",
+    "seed": 42,
+    "latent": [],
+    "latent_provenance": null,
+    "version": "ordered-observation-request-v1"
+  }
+}
