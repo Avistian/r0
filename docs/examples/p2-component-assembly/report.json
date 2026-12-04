@@ -1,0 +1,749 @@
+{
+  "profile": "p2-component-assembly-r0-v1",
+  "cases": [
+    {
+      "root_mode": "normal",
+      "parents": [
+        [],
+        [
+          0
+        ],
+        [
+          1
+        ],
+        [
+          0
+        ]
+      ],
+      "observed": [
+        [
+          3,
+          0
+        ],
+        [
+          1,
+          0
+        ]
+      ],
+      "target": [
+        0,
+        0
+      ],
+      "functions": [
+        "FrozenLinearFunction",
+        "FrozenNetworkFunction",
+        "FrozenTreeFunction",
+        "FrozenDiscretizationFunction"
+      ],
+      "selected_root_law": {
+        "coordinates": [
+          {
+            "family": "gaussian",
+            "location": 0.0,
+            "scale": 1.0,
+            "probabilities": [],
+            "exponent": 2.0,
+            "clip": null,
+            "version": "source-root-coordinate-v1"
+          },
+          {
+            "family": "gaussian",
+            "location": 0.0,
+            "scale": 1.0,
+            "probabilities": [],
+            "exponent": 2.0,
+            "clip": null,
+            "version": "source-root-coordinate-v1"
+          }
+        ],
+        "version": "source-root-law-v1"
+      },
+      "root_lifetime": "frozen per-root law",
+      "per_edge_noise_std": 0.1,
+      "task_type": "regression",
+      "probability_max_error": null,
+      "saved_online": "PASS",
+      "frozen_replay": "PASS",
+      "resume": "PASS"
+    },
+    {
+      "root_mode": "uniform",
+      "parents": [
+        [],
+        [
+          0
+        ],
+        [
+          1
+        ],
+        [
+          0
+        ]
+      ],
+      "observed": [
+        [
+          3,
+          0
+        ],
+        [
+          1,
+          0
+        ]
+      ],
+      "target": [
+        0,
+        0
+      ],
+      "functions": [
+        "FrozenLinearFunction",
+        "FrozenNetworkFunction",
+        "FrozenTreeFunction",
+        "FrozenDiscretizationFunction"
+      ],
+      "selected_root_law": {
+        "coordinates": [
+          {
+            "family": "symmetric_uniform",
+            "location": 0.0,
+            "scale": 1.0,
+            "probabilities": [],
+            "exponent": 2.0,
+            "clip": null,
+            "version": "source-root-coordinate-v1"
+          },
+          {
+            "family": "symmetric_uniform",
+            "location": 0.0,
+            "scale": 1.0,
+            "probabilities": [],
+            "exponent": 2.0,
+            "clip": null,
+            "version": "source-root-coordinate-v1"
+          }
+        ],
+        "version": "source-root-law-v1"
+      },
+      "root_lifetime": "frozen per-root law",
+      "per_edge_noise_std": 0.1,
+      "task_type": "regression",
+      "probability_max_error": null,
+      "saved_online": "PASS",
+      "frozen_replay": "PASS",
+      "resume": "PASS"
+    },
+    {
+      "root_mode": "mixed",
+      "parents": [
+        [],
+        [
+          0
+        ],
+        [
+          1
+        ],
+        [
+          0
+        ]
+      ],
+      "observed": [
+        [
+          3,
+          0
+        ],
+        [
+          1,
+          0
+        ]
+      ],
+      "target": [
+        0,
+        0
+      ],
+      "functions": [
+        "FrozenLinearFunction",
+        "FrozenNetworkFunction",
+        "FrozenTreeFunction",
+        "FrozenDiscretizationFunction"
+      ],
+      "selected_root_law": {
+        "coordinates": [
+          {
+            "family": "gaussian",
+            "location": 0.0,
+            "scale": 1.0,
+            "probabilities": [],
+            "exponent": 2.0,
+            "clip": null,
+            "version": "source-root-coordinate-v1"
+          },
+          {
+            "family": "gaussian",
+            "location": 0.0,
+            "scale": 1.0,
+            "probabilities": [],
+            "exponent": 2.0,
+            "clip": null,
+            "version": "source-root-coordinate-v1"
+          }
+        ],
+        "version": "source-root-law-v1"
+      },
+      "root_lifetime": "frozen per-root law",
+      "per_edge_noise_std": 0.1,
+      "task_type": "regression",
+      "probability_max_error": null,
+      "saved_online": "PASS",
+      "frozen_replay": "PASS",
+      "resume": "PASS"
+    },
+    {
+      "root_mode": "prototype",
+      "parents": [
+        [],
+        [
+          0
+        ],
+        [
+          1
+        ],
+        [
+          0
+        ]
+      ],
+      "observed": [
+        [
+          3,
+          0
+        ],
+        [
+          1,
+          0
+        ]
+      ],
+      "target": [
+        0,
+        0
+      ],
+      "functions": [
+        "FrozenLinearFunction",
+        "FrozenNetworkFunction",
+        "FrozenTreeFunction",
+        "FrozenDiscretizationFunction"
+      ],
+      "selected_root_law": null,
+      "root_lifetime": "independent frozen bank",
+      "per_edge_noise_std": 0.1,
+      "task_type": "regression",
+      "probability_max_error": null,
+      "saved_online": "PASS",
+      "frozen_replay": "PASS",
+      "resume": "PASS"
+    },
+    {
+      "root_mode": "normal",
+      "parents": [
+        [],
+        [
+          0
+        ],
+        [
+          1
+        ],
+        [
+          0
+        ]
+      ],
+      "observed": [
+        [
+          3,
+          0
+        ],
+        [
+          1,
+          0
+        ]
+      ],
+      "target": [
+        0,
+        0
+      ],
+      "functions": [
+        "FrozenLinearFunction",
+        "FrozenNetworkFunction",
+        "FrozenTreeFunction",
+        "FrozenDiscretizationFunction"
+      ],
+      "selected_root_law": {
+        "coordinates": [
+          {
+            "family": "gaussian",
+            "location": 0.0,
+            "scale": 1.0,
+            "probabilities": [],
+            "exponent": 2.0,
+            "clip": null,
+            "version": "source-root-coordinate-v1"
+          },
+          {
+            "family": "gaussian",
+            "location": 0.0,
+            "scale": 1.0,
+            "probabilities": [],
+            "exponent": 2.0,
+            "clip": null,
+            "version": "source-root-coordinate-v1"
+          }
+        ],
+        "version": "source-root-law-v1"
+      },
+      "root_lifetime": "frozen per-root law",
+      "per_edge_noise_std": 0.1,
+      "task_type": "binary",
+      "probability_max_error": 5.551115123125783e-17,
+      "saved_online": "PASS",
+      "frozen_replay": "PASS",
+      "resume": "PASS"
+    },
+    {
+      "root_mode": "uniform",
+      "parents": [
+        [],
+        [
+          0
+        ],
+        [
+          1
+        ],
+        [
+          0
+        ]
+      ],
+      "observed": [
+        [
+          3,
+          0
+        ],
+        [
+          1,
+          0
+        ]
+      ],
+      "target": [
+        0,
+        0
+      ],
+      "functions": [
+        "FrozenLinearFunction",
+        "FrozenNetworkFunction",
+        "FrozenTreeFunction",
+        "FrozenDiscretizationFunction"
+      ],
+      "selected_root_law": {
+        "coordinates": [
+          {
+            "family": "symmetric_uniform",
+            "location": 0.0,
+            "scale": 1.0,
+            "probabilities": [],
+            "exponent": 2.0,
+            "clip": null,
+            "version": "source-root-coordinate-v1"
+          },
+          {
+            "family": "symmetric_uniform",
+            "location": 0.0,
+            "scale": 1.0,
+            "probabilities": [],
+            "exponent": 2.0,
+            "clip": null,
+            "version": "source-root-coordinate-v1"
+          }
+        ],
+        "version": "source-root-law-v1"
+      },
+      "root_lifetime": "frozen per-root law",
+      "per_edge_noise_std": 0.1,
+      "task_type": "binary",
+      "probability_max_error": 1.1102230246251565e-16,
+      "saved_online": "PASS",
+      "frozen_replay": "PASS",
+      "resume": "PASS"
+    },
+    {
+      "root_mode": "mixed",
+      "parents": [
+        [],
+        [
+          0
+        ],
+        [
+          1
+        ],
+        [
+          0
+        ]
+      ],
+      "observed": [
+        [
+          3,
+          0
+        ],
+        [
+          1,
+          0
+        ]
+      ],
+      "target": [
+        0,
+        0
+      ],
+      "functions": [
+        "FrozenLinearFunction",
+        "FrozenNetworkFunction",
+        "FrozenTreeFunction",
+        "FrozenDiscretizationFunction"
+      ],
+      "selected_root_law": {
+        "coordinates": [
+          {
+            "family": "gaussian",
+            "location": 0.0,
+            "scale": 1.0,
+            "probabilities": [],
+            "exponent": 2.0,
+            "clip": null,
+            "version": "source-root-coordinate-v1"
+          },
+          {
+            "family": "gaussian",
+            "location": 0.0,
+            "scale": 1.0,
+            "probabilities": [],
+            "exponent": 2.0,
+            "clip": null,
+            "version": "source-root-coordinate-v1"
+          }
+        ],
+        "version": "source-root-law-v1"
+      },
+      "root_lifetime": "frozen per-root law",
+      "per_edge_noise_std": 0.1,
+      "task_type": "binary",
+      "probability_max_error": 5.551115123125783e-17,
+      "saved_online": "PASS",
+      "frozen_replay": "PASS",
+      "resume": "PASS"
+    },
+    {
+      "root_mode": "prototype",
+      "parents": [
+        [],
+        [
+          0
+        ],
+        [
+          1
+        ],
+        [
+          0
+        ]
+      ],
+      "observed": [
+        [
+          3,
+          0
+        ],
+        [
+          1,
+          0
+        ]
+      ],
+      "target": [
+        0,
+        0
+      ],
+      "functions": [
+        "FrozenLinearFunction",
+        "FrozenNetworkFunction",
+        "FrozenTreeFunction",
+        "FrozenDiscretizationFunction"
+      ],
+      "selected_root_law": null,
+      "root_lifetime": "independent frozen bank",
+      "per_edge_noise_std": 0.1,
+      "task_type": "binary",
+      "probability_max_error": 1.1102230246251565e-16,
+      "saved_online": "PASS",
+      "frozen_replay": "PASS",
+      "resume": "PASS"
+    },
+    {
+      "root_mode": "normal",
+      "parents": [
+        [],
+        [
+          0
+        ],
+        [
+          1
+        ],
+        [
+          0
+        ]
+      ],
+      "observed": [
+        [
+          3,
+          0
+        ],
+        [
+          1,
+          0
+        ]
+      ],
+      "target": [
+        0,
+        0
+      ],
+      "functions": [
+        "FrozenLinearFunction",
+        "FrozenNetworkFunction",
+        "FrozenTreeFunction",
+        "FrozenDiscretizationFunction"
+      ],
+      "selected_root_law": {
+        "coordinates": [
+          {
+            "family": "gaussian",
+            "location": 0.0,
+            "scale": 1.0,
+            "probabilities": [],
+            "exponent": 2.0,
+            "clip": null,
+            "version": "source-root-coordinate-v1"
+          },
+          {
+            "family": "gaussian",
+            "location": 0.0,
+            "scale": 1.0,
+            "probabilities": [],
+            "exponent": 2.0,
+            "clip": null,
+            "version": "source-root-coordinate-v1"
+          },
+          {
+            "family": "gaussian",
+            "location": 0.0,
+            "scale": 1.0,
+            "probabilities": [],
+            "exponent": 2.0,
+            "clip": null,
+            "version": "source-root-coordinate-v1"
+          }
+        ],
+        "version": "source-root-law-v1"
+      },
+      "root_lifetime": "frozen per-root law",
+      "per_edge_noise_std": 0.1,
+      "task_type": "multiclass",
+      "probability_max_error": 1.1102230246251565e-16,
+      "saved_online": "PASS",
+      "frozen_replay": "PASS",
+      "resume": "PASS"
+    },
+    {
+      "root_mode": "uniform",
+      "parents": [
+        [],
+        [
+          0
+        ],
+        [
+          1
+        ],
+        [
+          0
+        ]
+      ],
+      "observed": [
+        [
+          3,
+          0
+        ],
+        [
+          1,
+          0
+        ]
+      ],
+      "target": [
+        0,
+        0
+      ],
+      "functions": [
+        "FrozenLinearFunction",
+        "FrozenNetworkFunction",
+        "FrozenTreeFunction",
+        "FrozenDiscretizationFunction"
+      ],
+      "selected_root_law": {
+        "coordinates": [
+          {
+            "family": "symmetric_uniform",
+            "location": 0.0,
+            "scale": 1.0,
+            "probabilities": [],
+            "exponent": 2.0,
+            "clip": null,
+            "version": "source-root-coordinate-v1"
+          },
+          {
+            "family": "symmetric_uniform",
+            "location": 0.0,
+            "scale": 1.0,
+            "probabilities": [],
+            "exponent": 2.0,
+            "clip": null,
+            "version": "source-root-coordinate-v1"
+          },
+          {
+            "family": "symmetric_uniform",
+            "location": 0.0,
+            "scale": 1.0,
+            "probabilities": [],
+            "exponent": 2.0,
+            "clip": null,
+            "version": "source-root-coordinate-v1"
+          }
+        ],
+        "version": "source-root-law-v1"
+      },
+      "root_lifetime": "frozen per-root law",
+      "per_edge_noise_std": 0.1,
+      "task_type": "multiclass",
+      "probability_max_error": 1.1102230246251565e-16,
+      "saved_online": "PASS",
+      "frozen_replay": "PASS",
+      "resume": "PASS"
+    },
+    {
+      "root_mode": "mixed",
+      "parents": [
+        [],
+        [
+          0
+        ],
+        [
+          1
+        ],
+        [
+          0
+        ]
+      ],
+      "observed": [
+        [
+          3,
+          0
+        ],
+        [
+          1,
+          0
+        ]
+      ],
+      "target": [
+        0,
+        0
+      ],
+      "functions": [
+        "FrozenLinearFunction",
+        "FrozenNetworkFunction",
+        "FrozenTreeFunction",
+        "FrozenDiscretizationFunction"
+      ],
+      "selected_root_law": {
+        "coordinates": [
+          {
+            "family": "gaussian",
+            "location": 0.0,
+            "scale": 1.0,
+            "probabilities": [],
+            "exponent": 2.0,
+            "clip": null,
+            "version": "source-root-coordinate-v1"
+          },
+          {
+            "family": "gaussian",
+            "location": 0.0,
+            "scale": 1.0,
+            "probabilities": [],
+            "exponent": 2.0,
+            "clip": null,
+            "version": "source-root-coordinate-v1"
+          },
+          {
+            "family": "gaussian",
+            "location": 0.0,
+            "scale": 1.0,
+            "probabilities": [],
+            "exponent": 2.0,
+            "clip": null,
+            "version": "source-root-coordinate-v1"
+          }
+        ],
+        "version": "source-root-law-v1"
+      },
+      "root_lifetime": "frozen per-root law",
+      "per_edge_noise_std": 0.1,
+      "task_type": "multiclass",
+      "probability_max_error": 1.1102230246251565e-16,
+      "saved_online": "PASS",
+      "frozen_replay": "PASS",
+      "resume": "PASS"
+    },
+    {
+      "root_mode": "prototype",
+      "parents": [
+        [],
+        [
+          0
+        ],
+        [
+          1
+        ],
+        [
+          0
+        ]
+      ],
+      "observed": [
+        [
+          3,
+          0
+        ],
+        [
+          1,
+          0
+        ]
+      ],
+      "target": [
+        0,
+        0
+      ],
+      "functions": [
+        "FrozenLinearFunction",
+        "FrozenNetworkFunction",
+        "FrozenTreeFunction",
+        "FrozenDiscretizationFunction"
+      ],
+      "selected_root_law": null,
+      "root_lifetime": "independent frozen bank",
+      "per_edge_noise_std": 0.1,
+      "task_type": "multiclass",
+      "probability_max_error": 5.551115123125783e-17,
+      "saved_online": "PASS",
+      "frozen_replay": "PASS",
+      "resume": "PASS"
+    }
+  ],
+  "training": "NOT_RUN",
+  "source_equivalence": "NOT_VERIFIED",
+  "weights_and_hyperpriors": "AUTHORED_EXPLICIT_CONTROLS"
+}
