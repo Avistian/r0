@@ -18,6 +18,8 @@ def construct_population_chain(
     if set(fields) != {"parent_record", "policy_json", "basis"}:
         raise ValueError("Row chain construction requires retained parent, policy and basis")
     record = json.loads(json.dumps(fields["parent_record"], allow_nan=False))
+    if set(record) != {"recipe", "seed", "task_id", "execution"}:
+        raise ValueError("Nested policies do not support observed or wrapped parent records")
     parent = p.recipe_from_dict(record["recipe"], limits=limits)
     if not isinstance(parent, (*SOURCE_TYPES, p.PopulationInterventionChain)):
         raise ValueError("Row chains require a complete row-owned source or retained Row chain")

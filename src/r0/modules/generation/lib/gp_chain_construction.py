@@ -16,6 +16,8 @@ def construct_gp_chain(fields: dict[str, Any], *, limits: p.CausalLimits) -> p.G
     if set(fields) != {"parent_record", "policy_json", "basis"}:
         raise ValueError("GP chain construction requires retained parent, policy and basis")
     record = json.loads(json.dumps(fields["parent_record"], allow_nan=False))
+    if set(record) != {"recipe", "seed", "task_id", "execution"}:
+        raise ValueError("Nested policies do not support observed or wrapped parent records")
     parent = p.recipe_from_dict(record["recipe"], limits=limits)
     if not isinstance(parent, (*GP_CHAIN_SOURCES, p.GPInterventionChain)):
         raise ValueError("GP chains require a complete GP source or retained GP chain")
