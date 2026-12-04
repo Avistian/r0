@@ -10,6 +10,7 @@ from r0.modules.priors.lib.frozen_function_evaluation import (
     evaluate_admitted_function,
     function_geometry,
 )
+from r0.modules.priors.lib.kumo_converter_policy import ARGMAX_CONVERTER
 from r0.modules.priors.lib.weight_geometry import Matrix, matrix_shape
 
 CONVERTER_MODES = (
@@ -53,7 +54,11 @@ class CategoricalConverter:
             not in (
                 ("independent-prototype-converter-r0-v1",)
                 if type(self) is PrototypeCategoricalConverter
-                else ("categorical-converter-v1", "categorical-converter-source-logits-v1")
+                else (
+                    "categorical-converter-v1",
+                    "categorical-converter-source-logits-v1",
+                    ARGMAX_CONVERTER,
+                )
             )
             or type(self.name) is not str
             or not self.name
@@ -74,7 +79,10 @@ class CategoricalConverter:
             raise ValueError(
                 "categorical converter requires its version, name, span, mode and vocabulary"
             )
-        if self.version == "categorical-converter-source-logits-v1" and not self.stochastic:
+        if (
+            self.version in ("categorical-converter-source-logits-v1", ARGMAX_CONVERTER)
+            and not self.stochastic
+        ):
             raise ValueError("source logit replacement requires a softmax converter")
         if matrix_shape(self.representatives) != (len(self.vocabulary), self.width):
             raise ValueError("converter representatives must match category count and span width")
@@ -117,7 +125,7 @@ class CategoricalConverter:
         """The version selects behavior without changing legacy serialized fields."""
         return (
             "source-zero-nonfinite"
-            if self.version == "categorical-converter-source-logits-v1"
+            if self.version in ("categorical-converter-source-logits-v1", ARGMAX_CONVERTER)
             else "reject-nonfinite"
         )
 
@@ -129,6 +137,10 @@ class CategoricalConverter:
     def stochastic(self) -> bool:
         return self.mode.startswith("softmax_")
 
+    @property
+    def uses_uniforms(self) -> bool:
+        return self.stochastic and self.version != "categorical-converter-source-argmax-v1"
+
     def apply(
         self, values: torch.Tensor, *, uniforms: torch.Tensor | None = None
     ) -> CategoricalEmission:
@@ -136,7 +148,7 @@ class CategoricalConverter:
             raise ValueError("converter input must be a finite matrix matching its span")
         representatives = values.new_tensor(self.representatives)
         if self.stochastic:
-            if (
+            if self.uses_uniforms and (
                 uniforms is None
                 or uniforms.shape != (len(values),)
                 or uniforms.device != values.device
@@ -144,6 +156,8 @@ class CategoricalConverter:
                 or not torch.all((uniforms >= 0) & (uniforms < 1))
             ):
                 raise ValueError("softmax converter requires one injected uniform in [0,1) per row")
+            if not self.uses_uniforms and uniforms is not None:
+                raise ValueError("argmax converter does not consume emission uniforms")
             if self.logit_policy == "source-zero-nonfinite":
                 # Source order matters near overflow: standardize, then multiply.
                 scores = (values - values.new_tensor(self.mean)) / values.new_tensor(self.scale)
@@ -161,11 +175,18 @@ class CategoricalConverter:
                 raise ValueError("nonfinite converter logits; no replacement or retry")
             probabilities = torch.softmax(scores, dim=1)
             # The last bucket absorbs floating-point CDF roundoff only.
-            categories = (
-                (uniforms[:, None] >= probabilities.cumsum(dim=1))
-                .sum(dim=1)
-                .clamp_max(len(self.vocabulary) - 1)
-            )
+            if self.uses_uniforms:
+                assert uniforms is not None
+                categories = (
+                    (uniforms[:, None] >= probabilities.cumsum(dim=1))
+                    .sum(dim=1)
+                    .clamp_max(len(self.vocabulary) - 1)
+                )
+            else:
+                categories = scores.argmax(dim=1)
+                probabilities = torch.nn.functional.one_hot(categories, len(self.vocabulary)).to(
+                    values.dtype
+                )
         else:
             if uniforms is not None:
                 raise ValueError("nearest converter does not consume emission uniforms")

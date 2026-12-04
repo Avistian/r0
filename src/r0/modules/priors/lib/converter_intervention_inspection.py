@@ -67,7 +67,7 @@ def converted_trace_parents(
         # Capture-only cuts leave the original representation mechanism unchanged.
         if clamp or converter.mode.endswith("_id"):
             parents = [prefix + "function"]
-            if clamp and converter.stochastic and not converter.mode.endswith("_id"):
+            if clamp and converter.uses_uniforms and not converter.mode.endswith("_id"):
                 # The forced capture is independent, but its unchanged representation
                 # still selects a category using the original emission uniform.
                 parents.append(prefix + "uniform:" + name)

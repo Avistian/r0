@@ -211,7 +211,7 @@ def converted_certificates(
                         "softmax standardization requires certified finite second moments"
                     )
                 sources = frozenset[tuple[int, int]]().union(*(c.sources for c in part))
-                if converter.stochastic:
+                if converter.uses_uniforms:
                     sources |= {
                         (
                             index,

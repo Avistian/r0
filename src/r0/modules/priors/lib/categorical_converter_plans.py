@@ -1,6 +1,6 @@
 """Source categorical mode/width decisions precede observation geometry allocation."""
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 from r0.modules.priors.lib.categorical_converter import CONVERTER_MODES
 from r0.modules.priors.lib.categorical_preferences import CategoricalParameter
@@ -16,6 +16,13 @@ from r0.modules.priors.lib.joint_root_plans import JointRootPlan, JointRootPrior
 from r0.modules.priors.lib.joint_sampling import JointSamplingContext
 from r0.modules.priors.lib.joint_sampling_records import JointSamplingRecord, validate_path
 from r0.modules.priors.lib.joint_weight_plans import JointWeightPlan, sample_joint_weights
+from r0.modules.priors.lib.kumo_converter_policy import (
+    ARGMAX_CONVERTER,
+    ARGMAX_PLAN,
+    KUMO_PRIOR_VERSIONS,
+    kumo_gate_request,
+    kumo_stage,
+)
 from r0.modules.priors.lib.parameter_preferences import NumericalParameter
 from r0.modules.priors.lib.prototype_converter_prior import PrototypeConverterPrior
 
@@ -37,6 +44,7 @@ class CategoricalConverterPrior:
             not in (
                 "independent-category-converter-prior-v1",
                 "independent-category-converter-source-logits-prior-v1",
+                *KUMO_PRIOR_VERSIONS,
             )
             or type(self.modes) is not tuple
             or not self.modes
@@ -59,7 +67,10 @@ class CategoricalConverterPrior:
         return (
             "categorical-converter-source-logits-v1"
             if mode.startswith("softmax_")
-            and self.version == "independent-category-converter-source-logits-prior-v1"
+            and (
+                self.version == "independent-category-converter-source-logits-prior-v1"
+                or kumo_stage(self.version) is not None
+            )
             else "categorical-converter-v1"
         )
 
@@ -103,7 +114,7 @@ class CategoricalConverterPlan:
     def __post_init__(self) -> None:
         validate_path(self.operation)
         if (
-            self.version != "independent-category-converter-plan-v1"
+            self.version not in ("independent-category-converter-plan-v1", ARGMAX_PLAN)
             or type(self.prior) not in (CategoricalConverterPrior, PrototypeConverterPrior)
             or self.mode not in self.prior.modes
             or type(self.width) is not int
@@ -118,6 +129,10 @@ class CategoricalConverterPlan:
             raise ValueError(
                 "converter plan requires version, vocabulary, geometry and enabled mode"
             )
+        if self.version == ARGMAX_PLAN and (
+            kumo_stage(self.prior.version) not in (2, 3) or not self.mode.startswith("softmax_")
+        ):
+            raise ValueError("argmax plan requires stage2+ Kumo softmax construction")
         if isinstance(self.prior, PrototypeConverterPrior):
             if (
                 self.width != self.prior.width
@@ -179,6 +194,13 @@ class CategoricalConverterPlan:
         elif self.function is not None:
             raise ValueError("only transformed-center mode can own a post function")
 
+    def converter_version(self) -> str:
+        return (
+            ARGMAX_CONVERTER
+            if self.version == ARGMAX_PLAN
+            else self.prior.converter_version(self.mode)
+        )
+
     def validate(self, decisions: JointSamplingRecord) -> None:
         events = operation_events(decisions, self.operation)
         own = tuple(e for e in events if e.operation == self.operation)
@@ -200,6 +222,10 @@ class CategoricalConverterPlan:
                 "exponent",
             )
         )
+        stage = kumo_stage(self.prior.version)
+        gated = stage in (2, 3) and self.mode.startswith("softmax_")
+        if gated:
+            roles += ("argmax_gate",)
         if (
             tuple(e.role for e in own) != roles
             or categorical_binding(own[0], decisions, self.prior.request()).value != self.mode
@@ -212,7 +238,12 @@ class CategoricalConverterPlan:
         ):
             raise ValueError("converter channel-width choice differs")
         for event in own[1:]:
-            if event.role != "all_features":
+            if event.role == "argmax_gate":
+                assert stage is not None
+                value = numerical_binding(event, decisions, kumo_gate_request(stage)).values[0]
+                if (self.version == ARGMAX_PLAN) != (value < 0.15):
+                    raise ValueError("Kumo argmax plan differs from retained gate")
+            elif event.role != "all_features":
                 value = numerical_binding(
                     event, decisions, converter_parameter(event.role, len(self.vocabulary))
                 ).values[0]
@@ -288,6 +319,12 @@ def sample_categorical_converter(
                 family=prior.weight_family,
                 scalarization=prior.scalarization,
             )
+        version = "independent-category-converter-plan-v1"
+        stage = kumo_stage(prior.version)
+        if mode.startswith("softmax_") and stage in (2, 3):
+            assert stage is not None
+            if operation.numerical("argmax_gate", kumo_gate_request(stage)).values[0] < 0.15:
+                version = ARGMAX_PLAN
         result = CategoricalConverterPlan(
             operation.operation,
             prior,
@@ -301,6 +338,20 @@ def sample_categorical_converter(
             embeddings,
             weights,
             function,
+            version=version,
         )
         result.validate(operation.freeze())
         return result
+
+
+def kumo_categorical_converter_prior(
+    prior: CategoricalConverterPrior, *, stage: int
+) -> CategoricalConverterPrior:
+    """Keep caller converter catalogs/parameters and add the disclosed stage2+ .15 gate."""
+    if (
+        type(prior) is not CategoricalConverterPrior
+        or type(stage) is not int
+        or stage not in (1, 2, 3)
+    ):
+        raise ValueError("Kumo converter requires a frozen categorical prior and stage1/2/3")
+    return replace(prior, version=KUMO_PRIOR_VERSIONS[stage - 1])

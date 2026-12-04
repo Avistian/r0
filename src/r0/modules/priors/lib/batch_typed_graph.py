@@ -223,7 +223,7 @@ def sample_typed_batch_graph_pass(
                     )
                     converter = fitted_category.converter
                     uniforms = None
-                    if converter.stochastic:
+                    if converter.uses_uniforms:
                         uniforms = torch.tensor(
                             recorded_draw(
                                 streams["raw"],
