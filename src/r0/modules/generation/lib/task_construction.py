@@ -21,6 +21,7 @@ _QUALIFIED = frozenset(
         "gamma-converted",
         "edge-innovations",
         "sampled-fitted",
+        "sampled-converted",
     }
 )
 

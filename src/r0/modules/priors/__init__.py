@@ -40,20 +40,21 @@ from .lib.calibrated_transforms import (
 from .lib.calibrated_transforms import (
     calibrate_l2_normalization as calibrate_l2_normalization,
 )
-from .lib.categorical_preferences import CategoricalDraw as CategoricalDraw
-from .lib.categorical_preferences import (
-    CategoricalParameter as CategoricalParameter,
-)
-from .lib.categorical_preferences import (
-    CategoricalPreference as CategoricalPreference,
-)
-from .lib.categorical_preferences import (
-    CategoricalPreferences as CategoricalPreferences,
-)
-from .lib.categorical_preferences import (
-    categorical_preferences_from_dict as categorical_preferences_from_dict,
-)
-from .lib.categorical_sampling import CategoricalSampler as CategoricalSampler
+from .lib.catalog_api import CategoricalDraw as CategoricalDraw
+from .lib.catalog_api import CategoricalParameter as CategoricalParameter
+from .lib.catalog_api import CategoricalPreference as CategoricalPreference
+from .lib.catalog_api import CategoricalPreferences as CategoricalPreferences
+from .lib.catalog_api import CategoricalSampler as CategoricalSampler
+from .lib.catalog_api import DirichletCatalogPolicy as DirichletCatalogPolicy
+from .lib.catalog_api import NumericalDraw as NumericalDraw
+from .lib.catalog_api import NumericalParameter as NumericalParameter
+from .lib.catalog_api import NumericalPreference as NumericalPreference
+from .lib.catalog_api import ParameterPreferences as ParameterPreferences
+from .lib.catalog_api import ParameterSampler as ParameterSampler
+from .lib.catalog_api import PolynomialWeightVector as PolynomialWeightVector
+from .lib.catalog_api import UniformWeightVector as UniformWeightVector
+from .lib.catalog_api import categorical_preferences_from_dict as categorical_preferences_from_dict
+from .lib.catalog_api import parameter_preferences_from_dict as parameter_preferences_from_dict
 from .lib.cauchy_graph import CauchyGraph as CauchyGraph
 from .lib.cauchy_graph import CauchyGraphPrior as CauchyGraphPrior
 from .lib.cauchy_graph import sample_cauchy_graph as sample_cauchy_graph
@@ -389,14 +390,6 @@ from .lib.pairs import TaskPair as TaskPair
 from .lib.pairs import compare_pair as compare_pair
 from .lib.pairs import generate_pair as generate_pair
 from .lib.pairs import paired_recipe as paired_recipe
-from .lib.parameter_preferences import NumericalDraw as NumericalDraw
-from .lib.parameter_preferences import NumericalParameter as NumericalParameter
-from .lib.parameter_preferences import NumericalPreference as NumericalPreference
-from .lib.parameter_preferences import ParameterPreferences as ParameterPreferences
-from .lib.parameter_preferences import ParameterSampler as ParameterSampler
-from .lib.parameter_preferences import (
-    parameter_preferences_from_dict as parameter_preferences_from_dict,
-)
 from .lib.parent_api import *  # noqa: F403
 from .lib.pipeline_api import *  # noqa: F403
 from .lib.polynomial import PolynomialRecipe as PolynomialRecipe
@@ -476,5 +469,3 @@ from .lib.weight_matrices import (
 )
 from .lib.weight_matrices import ImportanceWeights as ImportanceWeights
 from .lib.weight_matrices import LaplaceKernelWeights as LaplaceKernelWeights
-from .lib.weight_vectors import PolynomialWeightVector as PolynomialWeightVector
-from .lib.weight_vectors import UniformWeightVector as UniformWeightVector

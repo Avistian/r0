@@ -11,6 +11,7 @@ from r0.modules.priors.lib.categorical_preferences import (
     CategoricalPreferences,
     categorical_weight_requests,
 )
+from r0.modules.priors.lib.dirichlet_catalogs import DirichletCatalogWeights, catalog_policy
 from r0.modules.priors.lib.parameter_preferences import ParameterSampler
 from r0.modules.priors.lib.preference_limits import PreferenceLimits
 from r0.modules.priors.lib.weight_vectors import PolynomialWeightVector
@@ -33,8 +34,9 @@ class CategoricalSampler:
             )
         if type(limits) is not PreferenceLimits:
             raise ValueError("categorical sampler requires frozen limits")
-        if policy not in ("shared", "refresh"):
-            raise ValueError("unsupported categorical preference reuse policy")
+        self._catalog_policy = catalog_policy(policy)
+        if self._catalog_policy is not None and default_mode != "meta":
+            raise ValueError("Dirichlet catalog policy requires meta mode")
         self._policy = policy
         self._rng = rng
         self._default_mode = default_mode
@@ -42,7 +44,7 @@ class CategoricalSampler:
         self._preferences: list[CategoricalPreference] = []
         self._draws: list[CategoricalDraw] = []
         self._keys: dict[tuple[str, str], int] = {}
-        self._parameters = 0
+        self._parameters = 2 if self._catalog_policy is not None else 0
         self._draw_count = 0
         self._value_count = 0
 
@@ -99,19 +101,40 @@ class CategoricalSampler:
             raise ValueError("categorical choice contract changed for a cached name")
         if mode == "meta" and self._policy == "refresh":
             reference = None
+        concentration = (
+            self._catalog_policy.concentration(request.name)
+            if self._catalog_policy is not None and mode == "meta"
+            else None
+        )
         additional = 3 + int(reference is None and mode == "global")
         if reference is None and mode == "meta":
             # Two singleton Beta requests cost 22, the polynomial vector 2*n+2.
-            additional += 24 + 2 * len(request.choices)
-        new_hyper = 2 if reference is None and mode == "meta" else 0
+            additional += (
+                len(request.choices) + 1
+                if concentration is not None
+                else 24 + 2 * len(request.choices)
+            )
+        new_hyper = 2 if reference is None and mode == "meta" and concentration is None else 0
         self._limits.admit(
             draws=self._draw_count + 1 + new_hyper,
             values=self._value_count + 1 + new_hyper,
             parameters=self._parameters + additional,
         )
+        staged = copy.deepcopy(self._rng) if concentration is not None else self._rng
         if reference is None:
             reference = len(self._preferences)
-            if mode == "meta":
+            if concentration is not None:
+                masses = DirichletCatalogWeights(
+                    tuple(
+                        float(v)
+                        for v in staged.gamma(
+                            concentration / len(request.choices), size=len(request.choices)
+                        )
+                    ),
+                    concentration,
+                )
+                preference = CategoricalPreference(request, mode, weights=masses)
+            elif mode == "meta":
                 hyper = ParameterSampler(self._rng)
                 decay, scale = (
                     hyper.numerical(r).values[0]
@@ -132,10 +155,12 @@ class CategoricalSampler:
                 )
         else:
             preference = self._preferences[reference]
-        unit = preference.unit if mode == "global" else float(self._rng.random())
+        unit = preference.unit if mode == "global" else float(staged.random())
         assert unit is not None
         index = preference.choose(unit)
         draw = CategoricalDraw(request, reference, unit, index, request.choices[index])
+        if concentration is not None:
+            self._rng.bit_generator.state = copy.deepcopy(staged.bit_generator.state)
         if reference == len(self._preferences):
             self._keys[key] = reference
             self._preferences.append(preference)
@@ -152,4 +177,7 @@ class CategoricalSampler:
             self._default_mode,
             self._limits,
             policy=self._policy,
+            version="categorical-preferences-v2"
+            if self._catalog_policy is not None
+            else "categorical-preferences-v1",
         )

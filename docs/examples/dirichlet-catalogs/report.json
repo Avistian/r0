@@ -1,0 +1,282 @@
+{
+  "cases": [
+    {
+      "task_id": 0,
+      "catalogs": [
+        {
+          "name": "random_function_fct_type",
+          "gamma_draws": [
+            1.4833564496259795,
+            2.6294489679759163
+          ],
+          "total_concentration": 3.0,
+          "normalized_masses": [
+            0.3606677921784343,
+            0.6393322078215656
+          ],
+          "selections": [
+            {
+              "unit": 0.4602649460450956,
+              "index": 1,
+              "value": "function-slot-1-quad-v1"
+            },
+            {
+              "unit": 0.20005111627387795,
+              "index": 0,
+              "value": "function-slot-0-lin-v1"
+            },
+            {
+              "unit": 0.9893282288009166,
+              "index": 1,
+              "value": "function-slot-1-quad-v1"
+            },
+            {
+              "unit": 0.28886596519711083,
+              "index": 0,
+              "value": "function-slot-0-lin-v1"
+            },
+            {
+              "unit": 0.14531585413624626,
+              "index": 0,
+              "value": "function-slot-0-lin-v1"
+            }
+          ]
+        },
+        {
+          "name": "cat_mode",
+          "gamma_draws": [
+            1.0156983301724818,
+            0.7834829262879319
+          ],
+          "total_concentration": 5.0,
+          "normalized_masses": [
+            0.5645336324649676,
+            0.43546636753503243
+          ],
+          "selections": [
+            {
+              "unit": 0.8032853789619079,
+              "index": 1,
+              "value": "softmax_id"
+            },
+            {
+              "unit": 0.6445192544943619,
+              "index": 1,
+              "value": "softmax_id"
+            }
+          ]
+        }
+      ],
+      "frozen_functions_sha256": "665c869d5c5990829970f50e6e2417a6c0f2fa93ddaf8d29d74350ebd4878d79",
+      "saved_online": "PASS",
+      "archive_replay": "PASS"
+    },
+    {
+      "task_id": 1,
+      "catalogs": [
+        {
+          "name": "random_function_fct_type",
+          "gamma_draws": [
+            1.0448672986579803,
+            0.9935341279343515
+          ],
+          "total_concentration": 3.0,
+          "normalized_masses": [
+            0.5125915263926804,
+            0.4874084736073198
+          ],
+          "selections": [
+            {
+              "unit": 0.02816797288404871,
+              "index": 0,
+              "value": "function-slot-0-lin-v1"
+            },
+            {
+              "unit": 0.8966515712794396,
+              "index": 1,
+              "value": "function-slot-1-quad-v1"
+            },
+            {
+              "unit": 0.8529514800469347,
+              "index": 1,
+              "value": "function-slot-1-quad-v1"
+            },
+            {
+              "unit": 0.5107797213212125,
+              "index": 0,
+              "value": "function-slot-0-lin-v1"
+            },
+            {
+              "unit": 0.18835877602620932,
+              "index": 0,
+              "value": "function-slot-0-lin-v1"
+            }
+          ]
+        },
+        {
+          "name": "cat_mode",
+          "gamma_draws": [
+            2.011023313958038,
+            3.811481184671017
+          ],
+          "total_concentration": 5.0,
+          "normalized_masses": [
+            0.3453880223590288,
+            0.6546119776409711
+          ],
+          "selections": [
+            {
+              "unit": 0.35147270779829887,
+              "index": 1,
+              "value": "softmax_id"
+            },
+            {
+              "unit": 0.6408230264334335,
+              "index": 1,
+              "value": "softmax_id"
+            }
+          ]
+        }
+      ],
+      "frozen_functions_sha256": "990810bce3021ee7e405ba5b5d49049f3f0ced70dd28cba27ba8aaad3a4b18c0",
+      "saved_online": "PASS",
+      "archive_replay": "PASS"
+    },
+    {
+      "task_id": 2,
+      "catalogs": [
+        {
+          "name": "random_function_fct_type",
+          "gamma_draws": [
+            1.4134350475685384,
+            0.19425758709255256
+          ],
+          "total_concentration": 3.0,
+          "normalized_masses": [
+            0.8791699464782938,
+            0.12083005352170625
+          ],
+          "selections": [
+            {
+              "unit": 0.3739004565092551,
+              "index": 0,
+              "value": "function-slot-0-lin-v1"
+            },
+            {
+              "unit": 0.7652525377602857,
+              "index": 0,
+              "value": "function-slot-0-lin-v1"
+            },
+            {
+              "unit": 0.11662246080330452,
+              "index": 0,
+              "value": "function-slot-0-lin-v1"
+            },
+            {
+              "unit": 0.162163762101313,
+              "index": 0,
+              "value": "function-slot-0-lin-v1"
+            }
+          ]
+        },
+        {
+          "name": "cat_mode",
+          "gamma_draws": [
+            1.2772347404595026,
+            1.7559062350546013
+          ],
+          "total_concentration": 5.0,
+          "normalized_masses": [
+            0.4210931014319297,
+            0.5789068985680704
+          ],
+          "selections": [
+            {
+              "unit": 0.4491848333666687,
+              "index": 1,
+              "value": "softmax_id"
+            },
+            {
+              "unit": 0.132856388432528,
+              "index": 0,
+              "value": "neighbor_id"
+            }
+          ]
+        }
+      ],
+      "frozen_functions_sha256": "bf43050bc619a8c305aa0a339e85b336158ccbf25af0118e753d1b6876632866",
+      "saved_online": "PASS",
+      "archive_replay": "PASS"
+    },
+    {
+      "task_id": 3,
+      "catalogs": [
+        {
+          "name": "random_function_fct_type",
+          "gamma_draws": [
+            0.39889149859505,
+            1.7503459117011282
+          ],
+          "total_concentration": 3.0,
+          "normalized_masses": [
+            0.18559675942923415,
+            0.8144032405707659
+          ],
+          "selections": [
+            {
+              "unit": 0.9506576032822805,
+              "index": 1,
+              "value": "function-slot-1-quad-v1"
+            },
+            {
+              "unit": 0.16733137432203482,
+              "index": 0,
+              "value": "function-slot-0-lin-v1"
+            },
+            {
+              "unit": 0.46274927992713255,
+              "index": 1,
+              "value": "function-slot-1-quad-v1"
+            },
+            {
+              "unit": 0.18796625267154288,
+              "index": 1,
+              "value": "function-slot-1-quad-v1"
+            }
+          ]
+        },
+        {
+          "name": "cat_mode",
+          "gamma_draws": [
+            3.763993360570162,
+            0.3633014121554776
+          ],
+          "total_concentration": 5.0,
+          "normalized_masses": [
+            0.9119758989456537,
+            0.08802410105434648
+          ],
+          "selections": [
+            {
+              "unit": 0.5765882433308961,
+              "index": 0,
+              "value": "neighbor_id"
+            },
+            {
+              "unit": 0.9171754153050024,
+              "index": 1,
+              "value": "softmax_id"
+            }
+          ]
+        }
+      ],
+      "frozen_functions_sha256": "663faa9724fde8823f5e74e1c854ab910a68c81d1f9c15ca1f0ccbff81fa89db",
+      "saved_online": "PASS",
+      "archive_replay": "PASS"
+    }
+  ],
+  "resume_new_attempts": 0,
+  "training": "NOT_RUN",
+  "source_concentrations": "UNDISCLOSED; caller3.0/5.0 are explicit total concentrations",
+  "source_rng_trajectory": "NOT_CLAIMED"
+}
