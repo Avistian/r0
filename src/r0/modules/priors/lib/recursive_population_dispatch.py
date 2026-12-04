@@ -18,6 +18,8 @@ from r0.modules.priors.lib.gp_root_intervention_output import generate_gp_root_i
 from r0.modules.priors.lib.gp_root_query import GPRootCalibrationQuery
 from r0.modules.priors.lib.i2_batch_geometry import SampledI2BatchGeometry
 from r0.modules.priors.lib.i2_batch_output import generate_i2_batch
+from r0.modules.priors.lib.i2_converted_geometry import SampledI2ConvertedGeometry
+from r0.modules.priors.lib.i2_converted_output import generate_i2_converted
 from r0.modules.priors.lib.i2_geometry import SampledI2Geometry
 from r0.modules.priors.lib.i2_geometry_output import generate_i2_geometry
 from r0.modules.priors.lib.population_recipe_decoding import (
@@ -55,7 +57,8 @@ from r0.modules.priors.lib.xgboost_population_graph import XGBoostPopulationGrap
 from r0.modules.priors.lib.xgboost_population_output import generate_xgboost_population_graph
 
 type PopulationRecipe = (
-    SampledI2BatchGeometry
+    SampledI2ConvertedGeometry
+    | SampledI2BatchGeometry
     | SampledI2Geometry
     | TabICLRetriedSource
     | TabICLAddressedSource
@@ -87,6 +90,7 @@ type PopulationRecipe = (
 
 POPULATION_RECIPE_TYPES = (
     SampledI2Geometry,
+    SampledI2ConvertedGeometry,
     SampledI2BatchGeometry,
     TabICLRetriedSource,
     TabICLAddressedSource,
@@ -124,6 +128,8 @@ def generate_population_recipe(
     task_id: int,
     device: str,
 ) -> TrainingTask:
+    if isinstance(recipe, SampledI2ConvertedGeometry):
+        return generate_i2_converted(recipe, seed=seed, task_id=task_id, device=device)
     if isinstance(recipe, SampledI2BatchGeometry):
         return generate_i2_batch(recipe, seed=seed, task_id=task_id, device=device)
     if isinstance(recipe, SampledI2Geometry):
