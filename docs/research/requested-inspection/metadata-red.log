@@ -1,0 +1,25 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+____ test_numeric_boolean_mechanism_alias_cannot_pass_authenticated_replay _____
+
+    def test_numeric_boolean_mechanism_alias_cannot_pass_authenticated_replay() -> None:
+        from dataclasses import replace
+    
+        import pytest
+    
+        run = request()
+        assert isinstance(run.observation, g.OrderedObservationRequest)
+        with g.OnlineDatasetStream(run) as stream:
+            source = run.observation.validate(next(stream).task, p.CausalLimits())
+        # Add a different JSON primitive at a real numeric mechanism field, while
+        # retaining Python's equality (False == 0). Rebind observations consistently.
+        card = json.loads(source.mechanism_json)
+        assert type(card['task_id']) is int and card['task_id'] == 0
+        card['task_id'] = False
+        forged = run.observation.apply(replace(source, mechanism_json=json.dumps(card)), p.CausalLimits())
+>       with pytest.raises(ValueError, match='metadata differs'):
+E       Failed: DID NOT RAISE ValueError
+
+tests/generation/test_requested_inspection.py:134: Failed
+=========================== short test summary info ============================
+FAILED tests/generation/test_requested_inspection.py::test_numeric_boolean_mechanism_alias_cannot_pass_authenticated_replay
