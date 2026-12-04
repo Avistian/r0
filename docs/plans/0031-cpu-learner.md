@@ -70,3 +70,24 @@ Complete and report one task before moving to the next. Every PR targets `main`.
 This sequence does not narrow the issue's required variety. The full issue remains
 OPEN; option coverage, architecture agreement and every learner implementation
 step are PENDING. Forward compatibility will not establish predictive quality.
+
+## Task 2: research in progress — implementation withheld
+
+On 2026-12-04 the user chose “Keep researching; don't implement yet”, then
+preferred a recent-paper architecture such as TabICLv2. No architecture approval
+or implementation authorization is inferred from that preference.
+
+- [Modern architecture brief](0031-modern-architecture.md): current research
+  direction, stage-preserving CPU profiles and explicit adaptations.
+- [Earlier row-only candidate](0031-reference-design.md): retained comparison,
+  not selected.
+- [Primary architecture sources](../research/0031-reference-architecture-sources.md):
+  model-specific alternatives and actual pinned Curie inspection. This subsequent
+  task closes the earlier source-reading gap, not an implementation acceptance gate.
+- [Released-source isolation audit](../research/0031-query-isolation-source-audit.md):
+  pinned masks, preprocessing fallbacks, optional transductive paths and caches.
+- [Typed numerical contracts](../research/0031-typed-numerical-contracts.md):
+  representation choices and concrete overflow, precision and output counterexamples.
+
+Research documents distinguish inspected code, source descriptions, derived
+consequences and unexecuted checks. No learned-quality claim follows from them.
