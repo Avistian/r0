@@ -1,0 +1,48 @@
+{
+  "cases": [
+    {
+      "name": "plain",
+      "source": "7302c25943938f87ba7f98badfe7b627da69cd81ebb8d20bd3f87d49047803e9",
+      "after": "169b6b4f9c77306e74bacd896688cbff395ddc7049185779f6ab8578abc8323e",
+      "path": "interventions/fb3ae001ecbe4d18b964d56d960cb4e6/pair",
+      "receipt": [
+        {
+          "location": 0,
+          "maximum": [
+            5.133350863827499
+          ],
+          "minimum": [
+            4.831825029280942
+          ],
+          "version": "typed-intervention-bounds-v1"
+        }
+      ],
+      "sourceFingerprint": "5e62a03c8fd224cd62d0f605677fee639545357192ec135549ca543b9fd75427",
+      "replayExact": true,
+      "nextDisabled": true
+    },
+    {
+      "name": "query",
+      "source": "e4a9753fdb46fb7d005c90f328ff5cbda9231f49bd0dbb2d1f2d1363861749bc",
+      "after": "1d69b97c281afacee108d1073b1ba8ed320002bfd45808b338a6dfbe971ce634",
+      "path": "interventions/cdaed82d2fb04dfab907d92e13484fa3/pair",
+      "receipt": [
+        {
+          "location": 0,
+          "maximum": [
+            5.1554969663089425
+          ],
+          "minimum": [
+            4.9086505653673065
+          ],
+          "version": "typed-intervention-bounds-v1"
+        }
+      ],
+      "sourceFingerprint": "93e47ab317321b68332d4df6922072da104679169da4132a6871d28b9aa45518",
+      "replayExact": true,
+      "nextDisabled": true
+    }
+  ],
+  "exceptions": [],
+  "status": "PASS"
+}
