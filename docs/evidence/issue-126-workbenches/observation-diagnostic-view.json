@@ -1,0 +1,211 @@
+{
+  "version": "explorer-observation-view-v1",
+  "source_task_id": "observed-08a3c4b0e164b41b1d17bdfb7d1c3399a07d900569add3a4dcddc184a6bbba81",
+  "episode_id": "observed-65ede70fd75aaa1b6a9946ee1bdcebcc1a6bc52ce054e421f1fe80e201e68ddc",
+  "task_type": "regression",
+  "classes": [],
+  "rows": [
+    0,
+    2
+  ],
+  "row_roles": [
+    "context",
+    "query"
+  ],
+  "columns": [
+    0,
+    1
+  ],
+  "total_rows": 32,
+  "total_columns": 2,
+  "schema": [
+    {
+      "column": 0,
+      "declared": false,
+      "kind": "continuous",
+      "categories": [],
+      "category_count": 0,
+      "categories_truncated": false
+    },
+    {
+      "column": 1,
+      "declared": false,
+      "kind": "continuous",
+      "categories": [],
+      "category_count": 0,
+      "categories_truncated": false
+    }
+  ],
+  "learner_visible": {
+    "available": true,
+    "inputs": [
+      [
+        -0.4513093965570093,
+        1
+      ],
+      [
+        1.6219898970252515,
+        1
+      ]
+    ],
+    "context_targets": [
+      -0.14418141679108898,
+      null
+    ],
+    "target_visibility": "Context labels only; query labels are privileged truth."
+  },
+  "privileged": {
+    "observed_targets": [
+      [
+        -0.14418141679108898
+      ],
+      [
+        0.030769220941816312
+      ]
+    ],
+    "source_scores": [
+      [
+        -0.14418141679108898
+      ],
+      [
+        0.030769220941816312
+      ]
+    ],
+    "mask_probabilities": [
+      [
+        0.2269428599362414,
+        0.37754066879814546
+      ],
+      [
+        0.452888899165427,
+        0.37754066879814546
+      ]
+    ],
+    "driver": {
+      "available": false,
+      "reason": "No target/latent mask driver was retained."
+    }
+  },
+  "clean_source": {
+    "available": true,
+    "visibility": "privileged",
+    "inputs": [
+      [
+        -0.4513093965570093,
+        1
+      ],
+      [
+        1.6219898970252515,
+        1
+      ]
+    ],
+    "targets": [
+      [
+        -0.14418141679108898
+      ],
+      [
+        0.030769220941816312
+      ]
+    ],
+    "schema": [
+      {
+        "column": 0,
+        "declared": false,
+        "kind": "continuous",
+        "categories": [],
+        "category_count": 0,
+        "categories_truncated": false
+      },
+      {
+        "column": 1,
+        "declared": false,
+        "kind": "continuous",
+        "categories": [],
+        "category_count": 0,
+        "categories_truncated": false
+      }
+    ]
+  },
+  "stages": [
+    {
+      "kind": "plan",
+      "retained_controls": {
+        "available": true,
+        "value": {
+          "block_rows": 1,
+          "coefficients": [],
+          "columns": [
+            0,
+            1
+          ],
+          "drivers": [],
+          "intercept": -1,
+          "mode": "mnar-self",
+          "probability": null,
+          "slope": 0.5,
+          "version": "r0-missingness-plan-v1"
+        }
+      }
+    }
+  ],
+  "intermediate_tables": {
+    "available": false,
+    "reason": "Clean/final buffers and receipts are retained; intermediate tables are not."
+  },
+  "mask": {
+    "available": true,
+    "plans": [
+      {
+        "available": true,
+        "value": {
+          "block_rows": 1,
+          "coefficients": [],
+          "columns": [
+            0,
+            1
+          ],
+          "drivers": [],
+          "intercept": -1,
+          "mode": "mnar-self",
+          "probability": null,
+          "slope": 0.5,
+          "version": "r0-missingness-plan-v1"
+        }
+      }
+    ],
+    "selected_cells": [
+      [
+        false,
+        false
+      ],
+      [
+        false,
+        false
+      ]
+    ],
+    "final_missing_cells": 16,
+    "total_cells": 64,
+    "final_missing_fraction": 0.25,
+    "counts_scope": "All final output cells, after any imputation; not initial mask draws.",
+    "per_column": [
+      {
+        "column": 0,
+        "missing": 6,
+        "rows": 32
+      },
+      {
+        "column": 1,
+        "missing": 10,
+        "rows": 32
+      }
+    ]
+  },
+  "provenance": {
+    "observation_version": "r0-missing-observation-v1",
+    "observation_seed": 30,
+    "record_fingerprint": "bde21fae4cc7b1f6003dd42678714002a1f5f67091171eb7fa62bddd6fbad8b7",
+    "original_source_task_id": "eeb2b10edca6e25b6201390a44e3fdb3526cf9e45508641585c40949f2ef2718",
+    "original_episode_id": "802afd6d33075dda49f07b7e11334d44e1655fcd303df1c0d85024fac3dcda56",
+    "validation": "Retained observation replay validated; not a new source qualification."
+  }
+}
