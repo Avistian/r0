@@ -1,0 +1,268 @@
+{
+  "cases": [
+    {
+      "archive_report_exact": true,
+      "archived_probabilities": null,
+      "case": "linear",
+      "inspection": {
+        "bayesian_parameter_posterior": false,
+        "classes": [
+          "class-0",
+          "class-1"
+        ],
+        "conditioning": "frozen source mechanism and retained observation controls",
+        "numerics": "float64 evaluation of the ideal affine law; not quantization-aware inference",
+        "probabilities": [
+          [
+            0.29349422092174926,
+            0.7065057790782507
+          ],
+          [
+            0.47319715001161533,
+            0.5268028499883847
+          ],
+          [
+            0.2171402831612521,
+            0.7828597168387479
+          ],
+          [
+            0.7561550608819144,
+            0.24384493911808555
+          ]
+        ],
+        "reason": null,
+        "row_indices": [
+          7,
+          0,
+          8,
+          5
+        ],
+        "status": "EXACT_FROZEN_MECHANISM",
+        "version": "observed-class-probabilities-v1"
+      },
+      "literal_expected": [
+        [
+          0.29349422092174926,
+          0.7065057790782507
+        ],
+        [
+          0.47319715001161533,
+          0.5268028499883847
+        ],
+        [
+          0.2171402831612521,
+          0.7828597168387479
+        ],
+        [
+          0.7561550608819144,
+          0.24384493911808555
+        ]
+      ],
+      "maximum_absolute_error": 0.0,
+      "observed_task_id": "observed-sequence-3e7c80572e56cea3feb25def21455c7781871ddfae40fb03b25a17cc92d61835",
+      "observed_values": [
+        [
+          4.756946866204943
+        ],
+        [
+          3.214628541135823
+        ],
+        [
+          5.564819815923908
+        ],
+        [
+          0.7365721314561733
+        ]
+      ],
+      "rows": [
+        7,
+        0,
+        8,
+        5
+      ],
+      "source_task_id": "c19015bda8b6c553973093f4a6481a20648c13a1f87d5007a50ae034a6a44555"
+    },
+    {
+      "archive_report_exact": true,
+      "archived_probabilities": null,
+      "case": "native",
+      "inspection": {
+        "bayesian_parameter_posterior": false,
+        "classes": [
+          "no",
+          "yes"
+        ],
+        "conditioning": "frozen source mechanism and retained observation controls",
+        "numerics": "float64 evaluation of the ideal affine law; not quantization-aware inference",
+        "probabilities": [
+          [
+            0.28739238769460806,
+            0.7126076123053919
+          ],
+          [
+            0.6585662658330427,
+            0.34143373416695744
+          ],
+          [
+            0.07645699691442782,
+            0.9235430030855722
+          ],
+          [
+            0.42598112209643324,
+            0.5740188779035668
+          ]
+        ],
+        "reason": null,
+        "row_indices": [
+          6,
+          2,
+          3,
+          15
+        ],
+        "status": "EXACT_FROZEN_MECHANISM",
+        "version": "observed-class-probabilities-v1"
+      },
+      "literal_expected": [
+        [
+          0.28739238769460806,
+          0.7126076123053919
+        ],
+        [
+          0.6585662658330426,
+          0.34143373416695744
+        ],
+        [
+          0.07645699691442776,
+          0.9235430030855722
+        ],
+        [
+          0.42598112209643324,
+          0.5740188779035668
+        ]
+      ],
+      "maximum_absolute_error": 1.1102230246251565e-16,
+      "observed_task_id": "observed-sequence-9f4809f20bf9975ed3001f67f5ef8b054831201b0f86e93651cefdd414d592c5",
+      "observed_values": [
+        [
+          3.3810596792254013
+        ],
+        [
+          6.51104763905337
+        ],
+        [
+          0.2142467514379267
+        ],
+        [
+          4.600690071030906
+        ]
+      ],
+      "rows": [
+        6,
+        2,
+        3,
+        15
+      ],
+      "source_task_id": "a8b82bf5ac466442a868302c8f896a5baf909804835bde1c3e6e8e34610d0e33"
+    },
+    {
+      "archive_report_exact": true,
+      "archived_probabilities": null,
+      "case": "collapsed",
+      "inspection": {
+        "bayesian_parameter_posterior": false,
+        "classes": [
+          "class-0",
+          "class-1"
+        ],
+        "conditioning": "frozen source mechanism and retained observation controls",
+        "numerics": "float64 evaluation of the ideal affine law; not quantization-aware inference",
+        "probabilities": null,
+        "reason": "affine-roundtrip-loss",
+        "row_indices": [
+          7,
+          0,
+          8,
+          5
+        ],
+        "status": "UNAVAILABLE",
+        "version": "observed-class-probabilities-v1"
+      },
+      "literal_expected": null,
+      "maximum_absolute_error": null,
+      "observed_task_id": "observed-sequence-dcff270afe5e2a637bac05a0bc4ced1d29e5e2494bb1ac5a4c6f7e08a13835a0",
+      "observed_values": [
+        [
+          1.0
+        ],
+        [
+          1.0
+        ],
+        [
+          1.0
+        ],
+        [
+          1.0
+        ]
+      ],
+      "rows": [
+        7,
+        0,
+        8,
+        5
+      ],
+      "source_task_id": "c19015bda8b6c553973093f4a6481a20648c13a1f87d5007a50ae034a6a44555"
+    },
+    {
+      "archive_report_exact": true,
+      "archived_probabilities": null,
+      "case": "amplified",
+      "inspection": {
+        "bayesian_parameter_posterior": false,
+        "classes": [
+          "no",
+          "yes"
+        ],
+        "conditioning": "frozen source mechanism and retained observation controls",
+        "numerics": "float64 evaluation of the ideal affine law; not quantization-aware inference",
+        "probabilities": null,
+        "reason": "affine-logit-error-bound",
+        "row_indices": [
+          6,
+          2,
+          3,
+          15
+        ],
+        "status": "UNAVAILABLE",
+        "version": "observed-class-probabilities-v1"
+      },
+      "literal_expected": null,
+      "maximum_absolute_error": null,
+      "observed_task_id": "observed-sequence-bf06e33dce002528bf0a0210e83501585198dc915ea73ea1dfbff58bd222b098",
+      "observed_values": [
+        [
+          1.0
+        ],
+        [
+          1.0
+        ],
+        [
+          1.0
+        ],
+        [
+          1.0
+        ]
+      ],
+      "rows": [
+        6,
+        2,
+        3,
+        15
+      ],
+      "source_task_id": "8e3b8860711bcb812ec6ad73cc16764ff823363a00cd84e921f29d27475c1f65"
+    }
+  ],
+  "quality_v3": "UNAVAILABLE: existing public inspection custody refusal retained",
+  "scope": "frozen mechanism conditional law; not Bayesian parameter inference",
+  "trained": 0,
+  "version": "observed-class-law-witness-v1"
+}
