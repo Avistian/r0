@@ -1,0 +1,95 @@
+{
+  "inventory": [
+    "Parent topology: tabiclv2 / functional",
+    "Parent topology: tabiclv2 / native",
+    "Parent topology: tabiclv2 / native-vector",
+    "Parent topology: tabiclv2 / converted",
+    "Parent topology: mitra2 / functional",
+    "Parent topology: mitra2 / native",
+    "Parent topology: mitra2 / native-vector",
+    "Parent topology: mitra2 / converted",
+    "Parent topology: extension / functional",
+    "Parent topology: extension / native",
+    "Parent topology: extension / native-vector",
+    "Parent topology: extension / converted"
+  ],
+  "cases": [
+    {
+      "source": "tabiclv2",
+      "family": "functional",
+      "status": "PASS",
+      "episode_id": "8a025c638a5b1b018489916629d75ba5d9cf49910db5771c6f71fc85577fad64",
+      "archive": "e308f0f7f57ee87aad70b1809df752738d33e9c807fc8b4b8c062b17a525fed3/groups/0/0/data-0.zip",
+      "explicit_admission_cap_bytes": 3221225472,
+      "peak_memory": "NOT_MEASURED",
+      "operations": [
+        "visible picker",
+        "load controls",
+        "apply retained parents",
+        "explicit adopt caps",
+        "generate/save",
+        "inspect retained construction",
+        "open",
+        "replay"
+      ]
+    },
+    {
+      "source": "mitra2",
+      "family": "native",
+      "status": "PASS",
+      "episode_id": "562349187b8794a3bd4c1ca8adffcbb23b8f78a93a0870f28be6f7d23ae825ba",
+      "archive": "b7e386315d3d9812873727d36f8d5eb3686a81b8882086b94bcf1328f748d4e9/groups/0/0/data-0.zip",
+      "explicit_admission_cap_bytes": 2147483648,
+      "peak_memory": "NOT_MEASURED",
+      "operations": [
+        "visible picker",
+        "load controls",
+        "apply retained parents",
+        "explicit adopt caps",
+        "generate/save",
+        "inspect retained construction",
+        "open",
+        "replay"
+      ]
+    },
+    {
+      "source": "extension",
+      "family": "converted",
+      "status": "PASS",
+      "episode_id": "64ac60f2dd0246886ccc14f051d302a381ce1a09ca8eab5cb5eb0258e3d71984",
+      "archive": "ee9945f6421f4292287c1590ff8dec1bb417f2f11af3cb3e6b2f8217952a4a47/groups/0/0/data-0.zip",
+      "explicit_admission_cap_bytes": 9663676416,
+      "peak_memory": "NOT_MEASURED",
+      "operations": [
+        "visible picker",
+        "load controls",
+        "apply retained parents",
+        "explicit adopt caps",
+        "generate/save",
+        "inspect retained construction",
+        "open",
+        "replay"
+      ]
+    },
+    {
+      "source": "tabiclv2",
+      "family": "native-vector",
+      "status": "PASS",
+      "episode_id": "f477142d10cec287196c841edec2d5107b7fe79efe3814ee8bd192ea4e9c57be",
+      "archive": "40e30ae8b1332bcb8d219cb599f9c1f9df508a452ee1b2abf982da1421f59f83/groups/0/0/data-0.zip",
+      "explicit_admission_cap_bytes": 2147483648,
+      "peak_memory": "NOT_MEASURED",
+      "operations": [
+        "visible picker",
+        "load controls",
+        "apply retained parents",
+        "explicit adopt caps",
+        "generate/save",
+        "inspect retained construction",
+        "open",
+        "replay"
+      ]
+    }
+  ],
+  "exceptions": []
+}
