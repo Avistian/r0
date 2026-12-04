@@ -1,0 +1,26 @@
+{
+  "head": "03c2c74a84506778842373dc7fbc873216fb5d4e",
+  "checkout": "/tmp/r0-gap-independent-review",
+  "clean_before": true,
+  "clean_after": true,
+  "status": "PASS",
+  "exit_code": 0,
+  "passed": 30,
+  "skipped": 0,
+  "failed": 0,
+  "pytest_seconds": 14.22,
+  "timing_qualification": "Contended with root eight-shard exhaustive execution; not a benchmark.",
+  "independence": "Reviewer did not author the three executed feature test files. No tests or source modified.",
+  "command": "python3 scripts/run_check.py pytest tests/priors/test_full_hyperprior_vector.py tests/generation/test_categorical_quality.py tests/priors/test_observed_class_probabilities.py -v --junitxml=/tmp/r0-gap-independent-execution/junit.xml",
+  "environment": {
+    "UV_PROJECT_ENVIRONMENT": "/home/avist/Projects/r0/.venv",
+    "UV_CACHE_DIR": "/tmp/r0-pr137-uv-cache",
+    "OMP_NUM_THREADS": "1",
+    "MKL_NUM_THREADS": "1",
+    "OPENBLAS_NUM_THREADS": "1"
+  },
+  "artifacts": {
+    "pytest.log": "b8f0627c7eb0c5c56dc1669ae08270211075363d9a2374db42f7ee5bf91e2528",
+    "junit.xml": "725999660cdd536a9a9046e09e1d0150d6ef0119ae2a7d8b600dbb72f1ee5fd7"
+  }
+}

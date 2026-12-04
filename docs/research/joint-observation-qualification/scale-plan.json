@@ -1,0 +1,47 @@
+{
+  "accepted_count": "NOT_MEASURED",
+  "bounded_cpu_size_concurrency": {
+    "cells": 12,
+    "report": "cpu-sizes/summary.json",
+    "sizes": [
+      [
+        128,
+        8
+      ],
+      [
+        1024,
+        32
+      ],
+      [
+        8192,
+        64
+      ]
+    ],
+    "source": "9ddfa4e",
+    "status": "MEASURED",
+    "workers": [
+      1,
+      2
+    ]
+  },
+  "candidate_ids": 100000000,
+  "first": {
+    "count": 128,
+    "start": 0
+  },
+  "identity": "6a2688e46dae90ec833568b814cb14dfa7247eb2495209e39ca62d02bf7b3aeb",
+  "last": {
+    "count": 90,
+    "start": 99999910
+  },
+  "linear_tiny_fixture_extrapolation": {
+    "archive_bytes": 2621102083333.333,
+    "assumption": "tiny fixed mix, serial worker, fixed overhead; NOT capacity proof",
+    "production_concurrency_scaling": "NOT_MEASURED",
+    "seconds": 7133896.6045990065
+  },
+  "operational_100m": "NOT_RUN",
+  "scope": "exact candidate planning only; legacy source filters diagnostic-only",
+  "shards": 781876,
+  "strata": 1684
+}

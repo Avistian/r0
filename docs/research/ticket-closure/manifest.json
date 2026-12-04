@@ -1,0 +1,80 @@
+{
+  "files": {
+    "context-composition-driver.txt": {
+      "bytes": 2877,
+      "sha256": "c31b1c82a7c5db14290f14c2199f3c6c941efa4ec399235e96dee74cfc0bb698"
+    },
+    "context-composition-request.json": {
+      "bytes": 8147,
+      "sha256": "a8279e3c4fcecd1e78cb5b8aa6b3e8d67563801bae6823ca9cd57b26cb7705ca"
+    },
+    "context-composition.json": {
+      "bytes": 1232,
+      "sha256": "68c490890343c4153ff1b2974339e77fdcef89c7b0d3d67e581114103bf3e28d"
+    },
+    "context-independent.json": {
+      "bytes": 799,
+      "sha256": "ff113e5302ea0e55c483d60781eaaa05dff7009d7898decbebdedf22c58afa5d"
+    },
+    "decoder-join-tests.xml": {
+      "bytes": 12012,
+      "sha256": "8c47e88c537b3a332dbf5d7a4ab7fa0577804e212982f214d9121f55282e84b5"
+    },
+    "eval-smoke.log": {
+      "bytes": 897,
+      "sha256": "efea4adf674f37bf8ee2fb3cfc8d72511695e27795b638524404b5cef82f69c3"
+    },
+    "gpu-joint-independent-review.md": {
+      "bytes": 1861,
+      "sha256": "232d621415ffd8fe6da5acc008177191a171c5665b543b691f9f84b09bff0b61"
+    },
+    "integration-identity.json": {
+      "bytes": 1122,
+      "sha256": "690fed7e5bccc1c700dbe6633e619e54331cc4f588f73648a2477595864042f2"
+    },
+    "make-check-pass.log": {
+      "bytes": 9109,
+      "sha256": "4ea64656743e8b721cdbf2fd7d2d6c6a198c7fc6d299c551f1c42cec01654be6"
+    },
+    "original-network-driver.txt": {
+      "bytes": 3026,
+      "sha256": "3081fd00c7157c1d8de46a950c6c946f20dda1a38df2e6f06bc6769e58b02800"
+    },
+    "original-network-manifest.json": {
+      "bytes": 4975,
+      "sha256": "029a1f3dee61aa74bdcb600764cde9c6d1bcf27b2385ff84ca71ed210b94418b"
+    },
+    "original-network-receipt.json": {
+      "bytes": 627,
+      "sha256": "b35d76273465148e8df4b68f86e93d213ed13eeb3ea1e6c4df447ef23992baa9"
+    },
+    "original-network-results.json": {
+      "bytes": 14191,
+      "sha256": "5c093610ca609f6d4cd25ebb704d1ed56189052039e037417864b7caff39cd94"
+    },
+    "pre-budget-check.log": {
+      "bytes": 9012,
+      "sha256": "e824398c9ef2d08f4ab3ba4a39dcbb9267b53af690c12b653315470f8857f2ba"
+    },
+    "pre-budget-clocks.json": {
+      "bytes": 406,
+      "sha256": "a957495db23542ba3cd4b12abc5106dc7745f3de1f9a5bbafcb8f71dc6ce590d"
+    },
+    "smoke-status.json": {
+      "bytes": 121,
+      "sha256": "3cebb167b91714a3ab59344a4aa5fb3a53d3c4d5b4936e2db69249471428db36"
+    },
+    "smoke.log": {
+      "bytes": 890,
+      "sha256": "c6e17cf2d5e2e2dc7c2cfb47cc945694d7dddf375f21fd1469c025164fbc7196"
+    },
+    "timing-driver.txt": {
+      "bytes": 1064,
+      "sha256": "9e715be4931412e0a2bccb9689040dacbd4fef804c7ef6be443941cf4e9d280d"
+    },
+    "timing-receipt.json": {
+      "bytes": 410,
+      "sha256": "376a85ab7a25e8731430a59ab539610740e31194e2c20377423b7ce70969fa57"
+    }
+  }
+}

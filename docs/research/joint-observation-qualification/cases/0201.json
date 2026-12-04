@@ -1,0 +1,25 @@
+{
+  "counts": {
+    "acknowledged": 0,
+    "committed": 0,
+    "proposed": 1,
+    "queued": 0,
+    "rejected": 1,
+    "skipped": 0,
+    "trained": 0,
+    "transform_attempted": 1,
+    "transformed": 0,
+    "yielded": 0
+  },
+  "failure_custody": "PASS",
+  "family": "linear",
+  "index": 201,
+  "phase_seconds": {
+    "observation_and_internal_validation": 0.0009634900052333251,
+    "offline_failure_and_evidence": 0.021985480008879676
+  },
+  "profile": "invalid-schema",
+  "reason": "ValueError: measurements require continuous current columns",
+  "seed": 31,
+  "status": "REJECTED"
+}

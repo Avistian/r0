@@ -1,0 +1,75 @@
+{
+  "agreement": {
+    "candidate_pairs": 36,
+    "classification_measured_pairs": 0,
+    "downstream_benefit": "NOT_MEASURED",
+    "eligible_pairs": 0,
+    "estimated_numeric_working_bytes": 52224,
+    "ineligible_pairs": 36,
+    "ineligible_reasons": {
+      "feature-schema": 15,
+      "missing-mask": 30,
+      "observed-inputs": 35,
+      "undeclared-feature-schema": 35
+    },
+    "measured_pairs": 0,
+    "mechanism_equivalence": "NOT_MEASURED",
+    "regression_measured_pairs": 0,
+    "scope": "supplied tasks only; offline query-label audit, not a population estimate",
+    "signatures": [
+      "671b9d84a09dd49f93bf91fe44242caf2d08de934accb0991dfbcf43f1c08456",
+      "b0aa9d495eec6c6de13dc2801e2776b43efcac6a200d7715b280d256a269534d",
+      "2fa47fd3e2c78d712f6f628ceebc270e2b001bb915dac979c901be45441cdc56",
+      "c3d89941810ab9a4d6f14bae6ef6b718b85e5d5ad54cbb33c9f4221a416792ca",
+      "094cc2ceee3867e763755c08e75ca2d8ffe43a6d80401cc61db10ddbe4fe83fe",
+      "6f63920b6704f00e35dad273183cd6d323cea914a4cc86e21bfdc13f2e19115d",
+      "863979209a83b655e745ee100797e624ec55b2f632652974220a1c0760dff994",
+      "cb5fe0f48e586d2ca0604bf0f759b40f7f3b6b5b1f911933cddd3a0cdd6aaae0",
+      "ac8625638d2ea1c9aee2a7849a880f8cdafa1643e77ef5778f920e620928e1d6"
+    ],
+    "tasks": 9,
+    "undefined_reasons": {},
+    "version": "observed-task-agreement-v1"
+  },
+  "duplicates": {
+    "atol": 1e-08,
+    "clustering": "NOT_PERFORMED: tolerance matching is not transitive",
+    "compared_pairs": 36,
+    "compatible_pairs": 6,
+    "estimated_numeric_working_bytes": 43520,
+    "exact_duplicate_pairs": 0,
+    "max_bytes": 67108864,
+    "max_tasks": 256,
+    "mechanism_equivalence": "NOT_MEASURED",
+    "near_duplicate_pairs": 0,
+    "rtol": 1e-05,
+    "scope": "supplied ordered tasks only; includes query labels; no population extrapolation",
+    "signatures": [
+      "671b9d84a09dd49f93bf91fe44242caf2d08de934accb0991dfbcf43f1c08456",
+      "b0aa9d495eec6c6de13dc2801e2776b43efcac6a200d7715b280d256a269534d",
+      "2fa47fd3e2c78d712f6f628ceebc270e2b001bb915dac979c901be45441cdc56",
+      "c3d89941810ab9a4d6f14bae6ef6b718b85e5d5ad54cbb33c9f4221a416792ca",
+      "094cc2ceee3867e763755c08e75ca2d8ffe43a6d80401cc61db10ddbe4fe83fe",
+      "6f63920b6704f00e35dad273183cd6d323cea914a4cc86e21bfdc13f2e19115d",
+      "863979209a83b655e745ee100797e624ec55b2f632652974220a1c0760dff994",
+      "cb5fe0f48e586d2ca0604bf0f759b40f7f3b6b5b1f911933cddd3a0cdd6aaae0",
+      "ac8625638d2ea1c9aee2a7849a880f8cdafa1643e77ef5778f920e620928e1d6"
+    ],
+    "tasks": 9,
+    "tasks_with_near_neighbor": 0,
+    "version": "observed-near-duplicates-v1"
+  },
+  "family": "binary-rare",
+  "profiles": [
+    "identity",
+    "affine",
+    "heavy-noise-clip",
+    "duplicates-block",
+    "typed-self-mnar",
+    "near-empty",
+    "mar-outliers",
+    "count-block",
+    "target-corruption"
+  ],
+  "seed": 47
+}

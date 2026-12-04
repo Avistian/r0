@@ -1,0 +1,48 @@
+........................................................................ [  6%]
+........................................................................ [ 12%]
+........................................................................ [ 19%]
+........................................................................ [ 25%]
+........................................................................ [ 31%]
+........................................................................ [ 38%]
+........................................................................ [ 44%]
+........................................................................ [ 51%]
+........................................................................ [ 57%]
+........................................................................ [ 63%]
+........................................................................ [ 70%]
+........................................................................ [ 76%]
+........................................................................ [ 83%]
+........................................................................ [ 89%]
+........................................................................ [ 95%]
+..............................................                           [100%]
+============================= slowest 30 durations =============================
+74.76s call     tests/explorer/test_gp_intervention_workbench.py::test_gp_intervention_guarded_pair_and_reopen[converted-True]
+73.67s call     tests/explorer/test_gp_intervention_workbench.py::test_gp_intervention_guarded_pair_and_reopen[vector-True]
+70.41s call     tests/explorer/test_gp_intervention_workbench.py::test_gp_intervention_guarded_pair_and_reopen[functional-True]
+69.94s call     tests/explorer/test_gp_intervention_workbench.py::test_gp_intervention_guarded_pair_and_reopen[native-True]
+29.64s call     tests/explorer/test_gp_intervention_workbench.py::test_gp_intervention_guarded_pair_and_reopen[functional-False]
+28.54s call     tests/explorer/test_gp_intervention_workbench.py::test_gp_intervention_guarded_pair_and_reopen[vector-False]
+27.43s call     tests/explorer/test_gp_intervention_workbench.py::test_gp_intervention_guarded_pair_and_reopen[native-False]
+26.40s call     tests/explorer/test_gp_intervention_workbench.py::test_gp_intervention_guarded_pair_and_reopen[converted-False]
+24.01s call     tests/explorer/test_prototype_root_workbench.py::test_bank_construction_next_replay_trace_edit_and_reopen[multinomial-probability-temperature-r0]
+23.90s call     tests/priors/test_calibrated_population_query.py::test_query_trace_transport_and_intervention
+23.44s call     tests/explorer/test_prototype_root_workbench.py::test_bank_construction_next_replay_trace_edit_and_reopen[dirichlet-concentration-r0]
+23.23s call     tests/explorer/test_prototype_root_workbench.py::test_bank_construction_next_replay_trace_edit_and_reopen[multinomial-trial-temperature-r0]
+20.72s call     tests/generation/test_gp_query_construction.py::test_guarded_query_keeps_fit_replay_and_failure_state
+15.10s call     tests/generation/test_nested_i2_failure_evidence.py::test_cli_nested_exhaustion_resume_and_saved_selection[False]
+14.19s call     tests/generation/test_nested_i2_failure_evidence.py::test_cli_nested_exhaustion_resume_and_saved_selection[True]
+13.77s call     tests/explorer/test_prototype_root_workbench.py::test_prototype_source_normalization_and_internal_noise_compose
+13.09s call     tests/explorer/test_fitted_parameter_workbench.py::test_sampled_parameter_workbench_frozen_records_and_edits[Sampled fitted parameters: gbdt classification (r0)]
+13.09s call     tests/explorer/test_fitted_parameter_workbench.py::test_sampled_parameter_workbench_frozen_records_and_edits[TabICL depth/count laws: rf independent fit (r0)]
+13.02s call     tests/explorer/test_fitted_parameter_workbench.py::test_sampled_parameter_workbench_frozen_records_and_edits[TabICL depth/count laws: dt independent fit (r0)]
+12.60s call     tests/explorer/test_fitted_parameter_workbench.py::test_sampled_parameter_workbench_frozen_records_and_edits[TabICL depth/count laws: extra_trees independent fit (r0)]
+10.04s call     tests/explorer/test_network_view_curves.py::test_guarded_view_curve_uses_mask_and_extra_columns[1]
+9.70s call     tests/explorer/test_network_view_curves.py::test_guarded_view_curve_uses_mask_and_extra_columns[3]
+9.64s call     tests/priors/test_gp_intervention_targets.py::test_gp_intervention_class_adapter_keeps_fit_and_keyed_label[population-binary]
+9.58s call     tests/explorer/test_network_view_curves.py::test_guarded_view_curve_uses_mask_and_extra_columns[0]
+9.18s call     tests/comparison/test_external.py::test_compare_reports_fixture_gaps_and_quality
+9.07s call     tests/comparison/test_external.py::test_learner_backend_is_integrated_into_saved_comparison
+8.70s call     tests/generation/test_direct_forest_campaign.py::test_direct_reference_guarded_shard_and_resume
+7.77s call     tests/generation/test_tabicl_construction.py::test_guarded_categorical_generation_resume
+7.67s call     tests/generation/test_structure_stream_coupling.py::test_structure_coupling_archive_resume_and_leaf_receipt_tamper
+7.57s call     tests/priors/test_calibrated_population_query.py::test_fresh_query_keeps_fit_and_full_lineage[PCG64]
+1126 passed, 7667 deselected in 1206.57s (0:20:06)

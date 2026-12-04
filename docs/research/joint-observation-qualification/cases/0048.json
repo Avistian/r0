@@ -1,0 +1,159 @@
+{
+  "archive_bytes": 13236,
+  "archive_sha256": "409019a6f474e53cfb3b1238e2088632cf58c2a151518c7cfad03f7706afd6c8",
+  "counts": {
+    "acknowledged": 1,
+    "committed": 1,
+    "proposed": 1,
+    "queued": 1,
+    "rejected": 0,
+    "skipped": 1,
+    "trained": 0,
+    "transform_attempted": 1,
+    "transformed": 1,
+    "yielded": 1
+  },
+  "family": "multiclass-rare",
+  "first_four_rows_first_four_features": {
+    "context_indices": [
+      37,
+      19,
+      62,
+      26
+    ],
+    "observed": [
+      [
+        1.1307191324655497,
+        0.6231150973689649,
+        1.0166536091523006,
+        0.10459556638844375
+      ],
+      [
+        0.07769813665008712,
+        0.5448771225021124,
+        0.14758581487478903,
+        0.6697123259066186
+      ],
+      [
+        -0.7937753462839283,
+        -2.8013085336191317,
+        0.696125489472278,
+        -0.9314628643278405
+      ],
+      [
+        2.4997943594471423,
+        -0.3324202447972979,
+        0.891056337323147,
+        0.31123855991504035
+      ]
+    ],
+    "query_indices": [
+      15,
+      43,
+      40,
+      6
+    ],
+    "raw": [
+      [
+        1.1307191324655497,
+        0.6231150973689649,
+        1.0166536091523006,
+        0.10459556638844375
+      ],
+      [
+        0.07769813665008712,
+        0.5448771225021124,
+        0.14758581487478903,
+        0.6697123259066186
+      ],
+      [
+        -0.7937753462839283,
+        -2.8013085336191317,
+        0.696125489472278,
+        -0.9314628643278405
+      ],
+      [
+        2.4997943594471423,
+        -0.3324202447972979,
+        0.891056337323147,
+        0.31123855991504035
+      ]
+    ],
+    "targets": [
+      0,
+      1,
+      0,
+      1
+    ]
+  },
+  "index": 48,
+  "inspection": {
+    "nodes": 10,
+    "rows": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ]
+  },
+  "metrics": {
+    "cells": 256,
+    "class_counts": {
+      "0": 25,
+      "1": 19,
+      "2": 11,
+      "3": 9
+    },
+    "classes": [
+      "class-0",
+      "class-1",
+      "class-2",
+      "class-3"
+    ],
+    "context_missing_cells": 0,
+    "context_rows": 16,
+    "feature_kinds": [],
+    "features": 4,
+    "missing_cells": 0,
+    "observed_category_counts": {},
+    "query_rows": 48,
+    "rows": 64,
+    "target_std": 1.0588171466310885
+  },
+  "observed_task_id": "observed-sequence-9bb3b0d07862ed34a2604245ef5dad9c982106ab1620492d88ef8ac5ee3384ac",
+  "online_state": {
+    "accepted_by_source": 0,
+    "acknowledged": 1,
+    "exhausted_by_source": 0,
+    "rank": 0,
+    "request_id": "ea37e7eea02e9eb991599a9548f4eeda5216a87f3c87a1d416213b66b1b7a3b8",
+    "source_acceptance_unassessed": 1,
+    "trained": 0,
+    "version": "online-stream-state-v1",
+    "world_size": 1
+  },
+  "oracle": {
+    "scope": "composition transport/replay only; independent primitive proofs linked separately",
+    "status": "NOT_MEASURED"
+  },
+  "phase_seconds": {
+    "explicit_validation": 0.0008412570023210719,
+    "load": 0.0030601729959016666,
+    "observation_and_internal_validation": 0.002038068007095717,
+    "offline_generate_and_save": 0.025363576991367154,
+    "offline_resume": 0.0062417180015472695,
+    "online_generate_yield_ack_resume": 0.004694073009886779,
+    "save": 0.014631571000791155
+  },
+  "profile": "target-corruption",
+  "query_label_input_invariance": "PASS",
+  "requested_task_type": "multiclass",
+  "seed": 31,
+  "source_acceptance": "UNASSESSED",
+  "source_task_id": "19df7ab3bc0965f593f37a263af9df6af4d71619ef98638c62bd153ac1a0d9dd",
+  "status": "COMMITTED"
+}
