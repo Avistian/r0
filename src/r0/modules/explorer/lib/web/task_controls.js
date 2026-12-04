@@ -1,6 +1,6 @@
 "use strict";
 function taskControls(recipe) {
-  if(recipe.version==="gp-intervention-chain-r0-v1")return taskControls(recipe.source);
+  if(["gp-intervention-chain-r0-v1", "row-population-chain-r0-v1"].includes(recipe.version))return taskControls(recipe.source);
   if(recipe.version==="intervention-chain-r0-v1")return taskControls(recipe.origin);
   if(recipe.version==="population-xgboost-graph-v1")return taskControls(recipe.base);
   if(isCalibratedArchive(recipe))return taskControls(recipe.original);

@@ -15,6 +15,13 @@ def construction_task_record(construction: "GraphConstruction") -> dict[str, Any
     from r0.modules.generation.lib.construction import GraphConstruction
 
     controls = json.loads(construction.controls_json)
+    if controls.get("topology") == "row-population-chain":
+        parent = controls["parent_record"]["recipe"]
+        source = parent["source"] if parent["version"] == "row-population-chain-r0-v1" else parent
+        original = (
+            source if source["version"] == "recursive-population-graph-v1" else source["original"]
+        )
+        return original["request"]["base"]["task"]
     if controls.get("topology") == "gp-intervention-chain":
         parent = controls["parent_record"]["recipe"]
         source = parent["source"] if parent["version"] == "gp-intervention-chain-r0-v1" else parent

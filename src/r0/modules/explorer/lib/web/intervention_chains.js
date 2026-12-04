@@ -1,7 +1,7 @@
 "use strict";
 let chainDraftEpisode = null, chainControlFamily = null;
-const ordinaryChainSources = new Set(["functional-causal-v1", "functional-causal-v2", "native-causal-v1", "native-vector-causal-v1", "converted-causal-v1", "gp-root-dag-v1", "gp-root-calibration-v1", "gp-root-calibration-query-v1"]);
-const retainedChainVersions = new Set(["intervention-chain-r0-v1", "gp-intervention-chain-r0-v1"]);
+const ordinaryChainSources = new Set(["functional-causal-v1", "functional-causal-v2", "native-causal-v1", "native-vector-causal-v1", "converted-causal-v1", "gp-root-dag-v1", "gp-root-calibration-v1", "gp-root-calibration-query-v1", "recursive-population-graph-v1", "calibrated-population-graph-v1", "calibrated-population-query-v1"]);
+const retainedChainVersions = new Set(["intervention-chain-r0-v1", "gp-intervention-chain-r0-v1", "row-population-chain-r0-v1"]);
 function chainButton(id, enabled) {
   $(id).disabled = !enabled;
   $(id).dataset.unavailable = String(!enabled);
@@ -24,13 +24,13 @@ function resetChainView() {
   chainButton("chain-load", supported);
   for (const id of ["chain-replay", "chain-reset", "chain-download"]) chainButton(id, chained);
   $("chain-notice").textContent = supported
-    ? `${chained ? recipe.steps.length : 0} retained policy steps. Each append is saved with its immediate parent and original source. GP chains retain actual root draws and the original target calibration.`
-    : "Nested policies support ordinary and retained GP causal sources. Row-population, sampled-graph and observation wrappers remain unsupported.";
+    ? `${chained ? recipe.steps.length : 0} retained policy steps. Each append is saved with its immediate parent and original source. Source-bound chains retain actual GP roots or row-owned forests and the original target calibration.`
+    : "Nested policies support ordinary, retained GP and row-population causal sources. Sampled-graph and observation wrappers remain unsupported.";
   table("chain-steps", ["Order", "Sampling basis", "Selected nodes", "Immediate parent"],
     (chained ? recipe.steps : []).map((step, index) => [index + 1, step.basis, step.policy.selected.join(", "), step.parent_id]));
   chainControlFamily = chained ? $("family").value : null;
   if (chained) {
-    for (const id of ["mechanism-load", "intervention-load", "policy-create", "pair-create", "curve", "tree-load", "difficulty-view-curve", "gp-root-load", "gp-root-replay", "gp-query-create", "gp-fit-create", "policy-draft", "policy-add-location", "intervention-add", "intervention-create"]) {
+    for (const id of ["mechanism-load", "intervention-load", "policy-create", "pair-create", "curve", "tree-load", "difficulty-view-curve", "gp-root-load", "gp-root-replay", "gp-query-create", "gp-fit-create", "policy-draft", "policy-add-location", "intervention-add", "intervention-create", "population-dag-load", "population-dag-replay", "population-calibrate"]) {
       chainButton(id, false);
       $(id).dataset.chainPending = "true";
       $(id).title = "This inspector does not yet support retained chains. Use chain receipts, replay, or reset to the original graph.";
