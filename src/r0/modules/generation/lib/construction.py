@@ -126,6 +126,10 @@ def construct_graph(
         from r0.modules.generation.lib.convolution_construction import construct_convolution
 
         return construct_convolution(fields, seed=seed, limits=limits)
+    if topology == "sampled-xgboost-fitted":
+        from r0.modules.generation.lib.sampled_xgboost_construction import construct_sampled_xgboost
+
+        return construct_sampled_xgboost(fields, seed=seed, limits=limits)
     if topology == "xgboost-fitted":
         from r0.modules.generation.lib.xgboost_construction import construct_xgboost
 

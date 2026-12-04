@@ -1,0 +1,16 @@
+[
+  {
+    "case": "regression equality and export",
+    "episode_id": "748639858f6d328fbecd9cae3e95e26cf47990539463678f62fc855c4ee7e024",
+    "threshold": -1.3147764384509912,
+    "upper_class": 1
+  },
+  {
+    "case": "spatial dual saved/open/replay",
+    "episode_id": "eb89adbb6c011021343b8f3b395f28f8aa2e05c8fa0ee8f6949815e9100bea58"
+  },
+  {
+    "case": "spatial dual preset picker",
+    "episode_id": "a70c8437d4421090965b13e4a823d53aae19a47c24a17cdd157ae3bca7364db2"
+  }
+]

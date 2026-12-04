@@ -21,6 +21,12 @@ window.r0request = async (action, data) => {
         (assets / "index.html")
         .read_text()
         .replace("<!-- CREATE FORM -->", (assets / "create_form.html").read_text())
+        .replace("<!-- LEARNING EXAMPLES -->", (assets / "learning_examples.html").read_text())
+        .replace("<!-- DUAL TARGET VIEW -->", (assets / "dual_target_view.html").read_text())
+        .replace("<!-- SAMPLED XGBOOST -->", (assets / "sampled_xgboost.html").read_text())
+        .replace("<!-- TREE WORKBENCH -->", (assets / "trees.html").read_text())
+        .replace("<!-- OBSERVATION VIEW -->", (assets / "observation_view.html").read_text())
+        .replace("<!-- DIFFICULTY VIEW -->", (assets / "difficulty_view.html").read_text())
         .replace("/* STYLES */", (assets / "style.css").read_text())
         .replace(
             "/* APPLICATION */",
@@ -117,7 +123,26 @@ window.r0request = async (action, data) => {
             + (assets / "xgboost_population.js").read_text(),
         )
         .replace("<!-- CONVERTERS -->", (assets / "converters.html").read_text())
-        .replace("/* SIMPLE FLOW */", (assets / "simple_flow.js").read_text())
+        .replace(
+            "/* SIMPLE FLOW */",
+            (assets / "simple_flow.js").read_text()
+            + "\n"
+            + (assets / "generator_catalog.js").read_text()
+            + "\n"
+            + (assets / "training_sampler.js").read_text()
+            + "\n"
+            + (assets / "trees.js").read_text()
+            + "\n"
+            + (assets / "observation_view.js").read_text()
+            + "\n"
+            + (assets / "difficulty_view.js").read_text()
+            + "\n"
+            + (assets / "learning_examples.js").read_text()
+            + "\n"
+            + (assets / "dual_target_view.js").read_text()
+            + "\n"
+            + (assets / "sampled_xgboost.js").read_text(),
+        )
         .replace("/* TRANSPORT */", transport)
         .replace("<!-- RUNTIME -->", "Colab generation" if callback_name else "local generation")
     )

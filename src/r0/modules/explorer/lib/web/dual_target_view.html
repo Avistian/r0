@@ -1,0 +1,12 @@
+<article id="dual-target-view">
+<p class="eyebrow">PAIRED TARGET DIAGNOSTIC</p><h3>Continuous values and fixed-boundary classes</h3>
+<p class="muted">Create a paired diagnostic from a regression dataset, or inspect a retained dual-target mapping. This does not change the active dataset or fit new class boundaries. Query labels below are privileged diagnostic truth, not predictor inputs.</p>
+<div class="chart-controls"><label>Original row indices (up to 16)<input id="dual-target-rows" value="0,1"></label><label>Cutpoints (JSON array; blank uses retained mapping or [0])<input id="dual-target-boundaries" placeholder="[-1, 0, 1]"></label><button id="dual-target-load">Inspect paired targets</button></div>
+<p id="dual-target-notice" class="muted"></p>
+<div id="dual-target-content" hidden>
+<p id="dual-target-rule" class="muted"></p><div id="dual-target-cutpoints"></div><div id="dual-target-counts"></div>
+<h4>Privileged paired target values</h4><div id="dual-target-values"></div>
+<button id="dual-target-export">Download paired replay bundles</button><button id="dual-target-json">Download diagnostic JSON</button>
+<details><summary>Exact mapping and both source identities</summary><pre id="dual-target-record"></pre></details>
+</div>
+</article>

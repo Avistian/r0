@@ -1,0 +1,11 @@
+<article id="difficulty-view">
+<p class="eyebrow">CONTEXT-ONLY DIAGNOSTICS</p><h3>How do simple learners compare?</h3>
+<p class="muted">Compare small learners against a constant baseline using held-out context rows. When supported, repeated learning curves compare nested training sizes. This does not establish downstream foundation-model benefit or decide whether a dataset is hard enough. Running it never filters tasks or changes the mixture.</p>
+<button id="difficulty-view-run">Run bounded context probes</button><p id="difficulty-view-notice" class="muted" aria-live="polite"></p>
+<div id="difficulty-view-content" hidden>
+<p id="difficulty-view-metric"></p><div id="difficulty-view-scores" class="graph-scroll"></div>
+<p class="muted">Positive improvement means lower loss than the constant baseline on the same context holdouts. Small holdouts can be noisy; there is no acceptance threshold.</p>
+<p id="difficulty-view-curve" class="muted"></p><p id="difficulty-view-reproducibility" class="muted"></p>
+<details><summary>Protocol, original context rows and exact probe results</summary><pre id="difficulty-view-record"></pre><button id="difficulty-view-download">Download diagnostics JSON</button></details>
+</div>
+</article>

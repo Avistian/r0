@@ -13,7 +13,7 @@ const format = value => {
 
 async function request(action, data = {}) {
   if(current && isObservation(current.view.recipe.recipe) && action === "graph") data={...limits(),...data};
-  if (current && ["row", "parameters", "export", "curve", "gp_curve", "graph", "pair", "pair_export", "mechanism", "network_draft", "observation_draft", "edit", "edit_export", "intervention_controls", "intervene", "intervention_graph", "intervention_export", "population_calibrate", "population_query", "population_dag_replay", "population_dag_controls"].includes(action)) data = {...data, expected_episode_id: current.view.episode_id};
+  if (current && ["dual_target_view", "dual_target_export", "tree_workbench", "observation_view", "difficulty_view", "row", "parameters", "export", "curve", "gp_curve", "graph", "pair", "pair_export", "mechanism", "network_draft", "observation_draft", "edit", "edit_export", "intervention_controls", "intervene", "intervention_graph", "intervention_export", "population_calibrate", "population_query", "population_dag_replay", "population_dag_controls"].includes(action)) data = {...data, expected_episode_id: current.view.episode_id};
   if (["graph", "pair", "open_pair", "mechanism", "network_draft", "observation_draft", "edit", "intervention_controls"].includes(action)) data = {...data, ...explorationLimits()};
   if (window.r0request) return window.r0request(action, data);
   const response = await fetch("/api", {
@@ -31,6 +31,9 @@ async function act(message, work) {
   $("status").className = "";
   $("status").textContent = message;
   document.querySelectorAll("button").forEach(button => button.disabled = true);
+  const selectors = [$("family"), $("construction-family")];
+  const disabled = selectors.map(select => select.disabled);
+  selectors.forEach(select => select.disabled = true);
   try {
     await work();
     $("status").textContent = "Ready.";
@@ -39,6 +42,7 @@ async function act(message, work) {
     $("status").textContent = error.message;
   } finally {
     busy = false;
+    selectors.forEach((select, index) => select.disabled = disabled[index]);
     document.querySelectorAll("button").forEach(button => button.disabled = button.dataset.unavailable === "true");
   }
 }
@@ -92,6 +96,8 @@ function updateRecipe(changed) {
 }
 function limits() { return {...explorationLimits(), device: $("device").value, max_seconds: number("seconds"), max_bytes: number("bytes") * 1024 ** 2}; }
 async function generate() {
+  if (isTrainingSampler()) return generateTrainingSample();
+  if (isCatalogConstruction()) return generateCatalogConstruction();
   const stored=current?.view?.recipe?.recipe;
   const batch=["prototype-batch-network-realized-v1","gp-column-recipe-v1"].includes(stored?.version) && $("recipe").value===pretty(stored);
   const frozen=stored && !isPrototypeBatch(stored) && (stored.version?.startsWith("sampled-") || ["fitted-functional-causal-v1","population-fitted-functional-causal-v1","xgboost-fitted-functional-causal-v1"].includes(stored.version) || isStandaloneNetwork(stored) || isObservation(stored) || isConvolutionRecipe(stored)) && $("recipe").value===pretty(stored);
@@ -118,7 +124,7 @@ function table(container, columns, rows) {
   const body = table.createTBody();
   for (const values of rows) {
     const row = body.insertRow();
-    for (const value of values) { const cell = row.insertCell(); cell.textContent = typeof value === "number" ? format(value) : value; }
+    for (const value of values) { const cell = row.insertCell(); cell.textContent = value === null ? "Missing / unavailable" : typeof value === "number" ? format(value) : value; }
   }
   $(container).replaceChildren(table);
 }
@@ -169,7 +175,18 @@ function saveChart(svg, name, kind) {
   };
   image.src = url;
 }
+function missingSummary(container, summary) {
+  if (!summary.missing_count) return;
+  const note = document.createElement("p"); note.className = "muted";
+  note.textContent = `${summary.observed_count} observed / ${summary.total_count} total rows; ${summary.missing_count} missing. Distribution excludes missing cells.`;
+  $(container).append(note);
+}
 function histogram(container, summary, name) {
+  if (summary.count === 0) {
+    $(container).replaceChildren();
+    missingSummary(container, summary);
+    return;
+  }
   const {counts, edges} = summary.histogram, maximum = Math.max(...counts);
   const {svg} = plotFrame(container, `${name} distribution`, name, "Row count", summary.min, summary.max, 0, maximum);
   counts.forEach((count, i) => {
@@ -177,8 +194,18 @@ function histogram(container, summary, name) {
     const bar = element("rect", {x: 62 + i * 394 / counts.length, y: 210 - height, width: Math.max(1, 394 / counts.length - 1), height, fill: "#25836b", rx: 1});
     bar.append(element("title", {}, `${format(edges[i])} to ${format(edges[i + 1])}: ${count} rows`)); svg.append(bar);
   });
+  missingSummary(container, summary);
 }
 function scatter(container, points, xName, yName) {
+  const total = points.length;
+  points = points.filter(point => Number.isFinite(point.x) && Number.isFinite(point.y));
+  const omitted = total - points.length;
+  if (!points.length) {
+    const note = document.createElement("p"); note.className = "muted";
+    note.textContent = `No observed pairs to plot; ${omitted} of ${total} displayed rows have missing coordinates.`;
+    $(container).replaceChildren(note);
+    return;
+  }
   const xs = points.map(point => point.x), ys = points.map(point => point.y);
   const {svg, x, y} = plotFrame(container, `${yName} versus ${xName}`, xName, yName, Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys));
   for (const point of points) {
@@ -186,12 +213,12 @@ function scatter(container, points, xName, yName) {
     circle.append(element("title", {}, `Row ${point.index} · ${point.role}\n${xName}: ${point.x}\n${yName}: ${point.y}`));
     circle.onclick = () => inspectRow(point.index); svg.append(circle);
   }
-  const legend = document.createElement("p"); legend.className = "legend"; legend.textContent = "Green: context · orange: query · click a point to inspect its row"; $(container).append(legend);
+  const legend = document.createElement("p"); legend.className = "legend"; legend.textContent = "Green: context · orange: query · click a point to inspect its row" + (omitted ? ` · ${omitted} of ${total} displayed rows omitted because coordinates are missing` : ""); $(container).append(legend);
 }
 function charts() {
   if (!current) return;
   const view = current.view, feature = number("feature"), channel = number("channel");
-  if(view.target_origin === "native-variable-v1") {nativeCharts(view,feature,channel);return;}
+  if(view.source_observations || view.target_origin === "native-variable-v1") {nativeCharts(view,feature,channel);if(view.features[feature].summary.categories) missingSummary("feature-hist",view.features[feature].summary);return;}
   histogram("feature-hist", view.features[feature].summary, `x${feature}`);
   histogram("target-hist", view.target, "Target");
   scatter("signal-plot", view.rows.map(row => ({...row, x: row.inputs[feature], y: row.scores[Math.min(channel, row.scores.length - 1)]})), `x${feature}`, "Latent signal");
@@ -212,7 +239,15 @@ async function inspectRow(index) {
   });
 }
 $("generator").onsubmit = event => {event.preventDefault(); act("Generating and saving dataset…", generate);};
-$("next").onclick = () => act("Generating next task…", async () => {$("task-id").value = String(BigInt($("task-id").value) + 1n); await generate();});
+$("next").onclick = () => act("Generating next task…", async () => {
+  $("task-id").value = String(BigInt($("task-id").value) + 1n);
+  const keepFitted = current?.view?.recipe?.recipe?.version === "sampled-xgboost-functional-causal-v1" && isCatalogConstruction() && catalogConstructionOrigins.get(JSON.stringify(current.view.recipe.recipe)) === $("family").value && ["sampled-xgboost-fitted", "xgboost-fitted"].includes(JSON.parse($("construction-controls").value).topology);
+  if (keepFitted) {
+    show(await request("generate", {record_json:current.recipe_json, frozen_identity:{seed:$("seed").value, task_id:$("task-id").value}, ...limits()}));
+    return;
+  }
+  await generate();
+});
 $("family").onchange = () => fillControls(examples[$("family").value]);
 for (const id of ["rows", "context", "features", "active", "classes", "difficulty"]) $(id).onchange = () => act("Updating recipe…", async () => updateRecipe(id));
 $("recipe").onchange = () => act("Updating controls…", async () => fillControls(parseRecipe()));
@@ -236,4 +271,5 @@ $("export").onclick = () => act("Exporting every row…", async () => {
 request("examples").then(result => {
   examples = result.examples; $("family").replaceChildren(...Object.keys(examples).map(name => new Option(name, name)));
   $("output-dir").textContent = `Output folder: ${result.output_dir}`; fillControls(examples[$("family").value]);
+  if (typeof refreshGeneratorCatalog === "function") refreshGeneratorCatalog();
 }).catch(error => {$("status").className = "error"; $("status").textContent = error.message;});

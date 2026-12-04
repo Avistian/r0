@@ -1,0 +1,141 @@
+{
+  "version": "explorer-context-difficulty-v1",
+  "capability": "fixed_context_fallback",
+  "source_task_id": "e642f2b49718b3ca279221dc23c07ee05aaaca4813dc149cc37221999706c978",
+  "episode_id": "659f8b25e1b327cb24f5db104a6553caeb959a591adfbf48396455658c8c724f",
+  "task_type": "multiclass",
+  "protocol": {
+    "max_rows": 128,
+    "max_features": 32,
+    "max_encoded_features": 128,
+    "ridge": 1,
+    "version": "context-probes-v1"
+  },
+  "seed": null,
+  "reproducibility": "Deterministic alternating context split; no random probe seed.",
+  "scope": "Context-only diagnostic; query labels and hidden source scores are not read.",
+  "meaning": "Fixed-probe comparison; downstream foundation-model benefit NOT_MEASURED.",
+  "sampling_effect": "None: this diagnostic neither rejects tasks nor changes the mixture.",
+  "learning_curve": {
+    "available": false,
+    "reason": "Older backend: fixed context split; learning curve unavailable."
+  },
+  "metric": "Mean classification error; lower is better.",
+  "learners": [
+    {
+      "learner": "constant",
+      "label": "Constant baseline",
+      "fit_count": 4,
+      "holdout_count": 4,
+      "loss": 0.25,
+      "improvement_over_constant": 0
+    },
+    {
+      "learner": "linear",
+      "label": "Nearest class centroid",
+      "fit_count": 4,
+      "holdout_count": 4,
+      "loss": 0.25,
+      "improvement_over_constant": 0
+    },
+    {
+      "learner": "stump",
+      "label": "Single-split stump",
+      "fit_count": 4,
+      "holdout_count": 4,
+      "loss": 0.25,
+      "improvement_over_constant": 0
+    }
+  ],
+  "status": "available",
+  "reason": null,
+  "probe": {
+    "protocol": {
+      "max_rows": 128,
+      "max_features": 32,
+      "max_encoded_features": 128,
+      "ridge": 1,
+      "version": "context-probes-v1"
+    },
+    "context_rows": [
+      8,
+      0,
+      7,
+      15,
+      5,
+      1,
+      9,
+      10
+    ],
+    "status": "available",
+    "reason": null,
+    "fit_rows": [
+      8,
+      7,
+      5,
+      9
+    ],
+    "holdout_rows": [
+      0,
+      15,
+      1,
+      10
+    ],
+    "descriptors": {
+      "missing_fraction": 0,
+      "constant_feature_fraction": 0.3333333333333333,
+      "largest_class_share": 0.75,
+      "target_variance": null
+    },
+    "predictions": {
+      "constant": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "linear": [
+        1,
+        0,
+        0,
+        1
+      ],
+      "stump": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "losses": {
+      "constant": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "linear": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "stump": [
+        0,
+        0,
+        0,
+        1
+      ]
+    },
+    "difficulty_ppm": 250000,
+    "complementarity_ppm": 250000,
+    "union_loss": 0,
+    "directional_improvement": {
+      "linear": 0.25,
+      "stump": 0.25
+    },
+    "meaning": "context-heldout fixed-probe proxy; downstream benefit NOT_MEASURED"
+  },
+  "fit_count": 4,
+  "holdout_count": 4
+}
