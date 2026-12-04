@@ -1,0 +1,4 @@
+..                                                                       [100%]
+============================= slowest 2 durations ==============================
+2.80s call     tests/explorer/test_rejection_cohort.py::test_saved_cohort_retains_real_reports_and_denominators[False]
+2.64s call     tests/explorer/test_rejection_cohort.py::test_saved_cohort_retains_real_reports_and_denominators[True]
