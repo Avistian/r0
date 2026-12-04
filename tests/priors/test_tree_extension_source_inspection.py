@@ -3,6 +3,7 @@
 import hashlib
 import json
 from dataclasses import asdict, replace
+from pathlib import Path
 
 import numpy as np
 import pytest
@@ -34,9 +35,28 @@ def test_source_replay_preserves_legacy_receipt_and_soft_predictions(
     )
     rng, leaf_rng = np.random.default_rng(29), np.random.default_rng(71)
     sampled = p.sample_tree_extension(request, rng=rng, leaf_rng=leaf_rng if split else None)
-    # Digests captured from the unchanged public sampler before source inspection existed.
-    wire = json.dumps(asdict(sampled), sort_keys=True, separators=(",", ":"))
+    # Preserve the historical fixture digest, not a platform-specific hash of exp().
+    fixture = Path(__file__).parents[1] / "fixtures" / "soft_tree_legacy"
+    wire = (fixture / f"{family}-{str(split).lower()}.json").read_text().strip()
     assert hashlib.sha256(wire.encode()).hexdigest() == digest
+    expected = json.loads(wire)
+    actual = json.loads(json.dumps(asdict(sampled)))
+    expected_blocks = expected["recipe"]["network"]["blocks"]
+    actual_blocks = actual["recipe"]["network"]["blocks"]
+    assert len(actual_blocks) == len(expected_blocks)
+    for observed, historical in zip(actual_blocks, expected_blocks, strict=True):
+        if historical["gate"] is not None:
+            # exp/log implementations can differ by a few ULPs across CPU builds.
+            # Only derived gate coefficients get tolerance; topology, model leaves,
+            # requests, RNG snapshots and every other receipt field remain exact.
+            for field in ("matrix", "bias"):
+                np.testing.assert_allclose(
+                    observed["gate"].pop(field),
+                    historical["gate"].pop(field),
+                    rtol=1e-14,
+                    atol=0,
+                )
+    assert actual == expected
     before = json.dumps([rng.bit_generator.state, leaf_rng.bit_generator.state], sort_keys=True)
     source = inspect_sampled_tree_source(sampled)
     assert type(source) is tuple
