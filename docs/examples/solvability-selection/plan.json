@@ -1,0 +1,36 @@
+{
+  "protocol": {
+    "train_sizes": [
+      16,
+      32
+    ],
+    "validation_rows": 16,
+    "repeats": 2,
+    "max_rows": 128,
+    "max_features": 32,
+    "max_encoded_features": 128,
+    "forest_trees": 8,
+    "forest_depth": 4,
+    "ridge": 1.0,
+    "seed": 0,
+    "version": "context-learning-curve-v1"
+  },
+  "model": "forest",
+  "train_size": 32,
+  "cutoffs": [
+    0.1,
+    0.5
+  ],
+  "logit_means": [
+    -0.2,
+    0.0,
+    0.2
+  ],
+  "logit_scales": [
+    0.2,
+    0.3,
+    0.4
+  ],
+  "draws": 12,
+  "version": "solvability-gaussian-logits-r0-v1"
+}
