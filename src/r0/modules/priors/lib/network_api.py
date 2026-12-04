@@ -76,6 +76,9 @@ from r0.modules.priors.lib.network_scalar_priors import NetworkGammaPrior as Net
 from r0.modules.priors.lib.network_scalar_priors import NetworkScalarLaw as NetworkScalarLaw
 from r0.modules.priors.lib.network_scalar_priors import NetworkScalarPrior as NetworkScalarPrior
 from r0.modules.priors.lib.network_scalar_priors import NetworkScalarValue as NetworkScalarValue
+from r0.modules.priors.lib.network_scalar_priors import (
+    sample_network_scalar as sample_network_scalar,
+)
 from r0.modules.priors.lib.network_variance_match import (
     NetworkVarianceMatch as NetworkVarianceMatch,
 )
@@ -122,4 +125,5 @@ __all__ = [
     "network_source_hyperprior",
     "sample_hyperprior_network",
     "sample_network",
+    "sample_network_scalar",
 ]
