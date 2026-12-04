@@ -1,0 +1,63 @@
+{
+  "version": "generator-inventory-reconciliation-v1",
+  "implementation_baseline": "4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+  "records": 723,
+  "original_inventory_sha256": {
+    "docs/research/0028-source-options-01.json": "a5ad17dbaba26ab907558ff6271dcee99d3e800f01f26a68d85008691b5f5a11",
+    "docs/research/0028-source-options-02.json": "12161fe35d28fbe59711f31575761beb2de0f0ef227609cabe78e4e3312149f2",
+    "docs/research/0028-source-options-03.json": "2c4325d64978ef457306b6d22f9991bb5f8002f756417a77bc183fc502f7390b",
+    "docs/research/0028-source-options-04.json": "09ea3221591a759a31a2eaa05b2ba840c3b128b08a2ee56dd8237c145ad15cb3",
+    "docs/research/0028-source-options-05.json": "00e79ff2341b8ba4650ca717549a23ed161a2baf3e76c6f57a8b9bc2aef11d02",
+    "docs/research/0028-source-options-06.json": "7e5ca5138c03d15084a669b074405f097ba9f9880d6b7be5e28b01f7d1342e08",
+    "docs/research/0028-source-options-07.json": "6e8630dcfee120bf3992e75a4002cea267f5f2f63663f01be26313f083cdb3e8",
+    "docs/research/0028-source-options-08.json": "ba8c2f1f331699dfc75e0dc19c3db06c840c1d722cf5c136d1e2dbaa08c89c5b"
+  },
+  "retained_snapshot_sha256": {
+    "navigation-01.json": "eca919c441d2ecdc613c9e954c8eed64a1bf08f0db5439076b0645b89bd8b827",
+    "navigation-02.json": "d240df50511b83189f4bd88d393040a6ae9f8a5af4b5e2504a26cef1675c011f",
+    "main-tree-baseline.json": "d24fbd0c4e3f1356616ca523ab01e750e27a77763e4a272e2ec418b3493f4253",
+    "tree-proposal-159.json": "a306d313fd339f2e160e38940bf92ecc77c9d7c9125920769b76ef259917de3d"
+  },
+  "dispositions": {
+    "REQUIRED_28": 406,
+    "INTERFACE_30": 115,
+    "INTERFACE_29_30": 15,
+    "INTERFACE_39": 7,
+    "SHARED_27_28": 10,
+    "OUTSIDE_28": 16,
+    "SPEC_REQUIREMENT_ANCHOR": 140,
+    "UNDISCLOSED": 11,
+    "INTERFACE_30_39": 3
+  },
+  "semantic_review": {
+    "REVIEW_REQUIRED": 712,
+    "UNKNOWN_SOURCE_LAW": 11
+  },
+  "main_documented_tree_mappings": 63,
+  "proposed_tree_mappings": 63,
+  "records_with_navigation_pointers": 281,
+  "final_acceptance": {
+    "PENDING": 723
+  },
+  "qualification": "Complete accounting only; navigation and component mappings are not semantic acceptance.",
+  "record_files": [
+    "records-01.json",
+    "records-02.json",
+    "records-03.json",
+    "records-04.json",
+    "records-05.json",
+    "records-06.json",
+    "records-07.json",
+    "records-08.json",
+    "records-09.json",
+    "records-10.json",
+    "records-11.json",
+    "records-12.json",
+    "records-13.json",
+    "records-14.json",
+    "records-15.json",
+    "records-16.json",
+    "records-17.json",
+    "records-18.json"
+  ]
+}
