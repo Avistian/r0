@@ -1,0 +1,62 @@
+{
+  "case": "root-functional-calibrated-population-47",
+  "recipe_type": "GPRootIntervention",
+  "seed": 47,
+  "task_id": 59,
+  "status": "PASS",
+  "target_max_error": 4.163336342344337e-17,
+  "gp_draw_oracles": [
+    {
+      "passed": true,
+      "covariance_max_error": 0.0,
+      "factor_max_error": 1.1102230246251565e-16,
+      "values_max_error": 4.440892098500626e-16,
+      "scope": "RBF covariance and conditional linear algebra; not RNG distribution"
+    }
+  ],
+  "decode_archive_online_identity": "PASS",
+  "wrong_identity_refusal": "PASS",
+  "resume_no_new_tasks": "PASS",
+  "elapsed_seconds_contended": 1.252322694999748,
+  "archive_sha256": "a4b6de903e36448d845e5050f6e38bf179ec50087379df8e836a4a7ebf62e9a1",
+  "recipe_sha256": "8b46b0575d1419bde344ee805c5fd9352554c8da573e0af86076ff7bbe231a34",
+  "actual_targets": [
+    0.1832299697735146,
+    -1.587528596709029,
+    0.8530030745497992,
+    -5.981555180839951,
+    0.07149431547002098,
+    -0.22629502654850073,
+    2.6747901487820087,
+    3.9662114094633334,
+    4.186187330745874,
+    4.726756588885203,
+    3.3373345262887057,
+    2.9602559767139356,
+    4.139648299530969,
+    3.260035257824024,
+    1.028150915539138,
+    -4.606360491967826
+  ],
+  "expected_targets": [
+    0.18322996977351458,
+    -1.587528596709029,
+    0.8530030745497992,
+    -5.981555180839951,
+    0.07149431547002094,
+    -0.22629502654850076,
+    2.6747901487820087,
+    3.9662114094633334,
+    4.186187330745874,
+    4.726756588885203,
+    3.3373345262887057,
+    2.9602559767139356,
+    4.139648299530969,
+    3.260035257824024,
+    1.028150915539138,
+    -4.606360491967826
+  ],
+  "difficulty": "NOT_MEASURED",
+  "source_rng_distribution": "NOT_VERIFIED",
+  "trained": 0
+}
