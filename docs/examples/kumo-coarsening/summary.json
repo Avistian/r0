@@ -1,0 +1,8 @@
+{
+  "cases": 14,
+  "status": "PASS",
+  "driver_sha256": "5a67c2de9128f78d62cee09c6f06d2a276f379eb0504ef8c02df1f95c10852b3",
+  "scope": "14 finite scalar linear-order/rounding checks, not source calibration-law equivalence",
+  "published_driver_sha256": "a4fa808ced5222e9adc3f238a0378675de086a9e0509296d6902d419fda23dc9",
+  "driver_note": "Observed driver changed only its descriptive scope text and wrapping after execution; scalar computations unchanged. No numeric rerun."
+}

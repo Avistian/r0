@@ -7,6 +7,7 @@ from r0.modules.priors.lib.causal_limits import CausalLimits
 from r0.modules.priors.lib.feature_rotation import FeatureRotationPlan
 from r0.modules.priors.lib.imputation import ImputationSpec
 from r0.modules.priors.lib.joint_function_admission import function_record_cost
+from r0.modules.priors.lib.kumo_coarsening import KumoCoarseningPlan
 from r0.modules.priors.lib.latent_confounding import LatentConfoundingPlan
 from r0.modules.priors.lib.measurement_pipeline import MeasurementStage
 from r0.modules.priors.lib.missingness import MissingnessPlan
@@ -38,6 +39,11 @@ class _Stage:
     @property
     def kind(self) -> str:
         return _STAGES[type(self)][0]
+
+
+@dataclass(frozen=True, slots=True)
+class KumoCoarseningObservationStage(_Stage):
+    plan: KumoCoarseningPlan
 
 
 @dataclass(frozen=True, slots=True)
@@ -96,7 +102,8 @@ class ImputationObservationStage(_Stage):
 
 
 type ObservationStage = (
-    FeatureRotationObservationStage
+    KumoCoarseningObservationStage
+    | FeatureRotationObservationStage
     | MomentObservationStage
     | QuantileObservationStage
     | MeasurementObservationStage
@@ -110,6 +117,7 @@ type ObservationStage = (
 )
 
 _STAGES: dict[type[_Stage], tuple[str, str, tuple[type[Any], ...]]] = {
+    KumoCoarseningObservationStage: ("kumo-coarsening", "plan", (KumoCoarseningPlan,)),
     FeatureRotationObservationStage: ("feature-rotation", "plan", (FeatureRotationPlan,)),
     MomentObservationStage: ("moments", "specs", (SupportMomentSpec,)),
     QuantileObservationStage: ("quantiles", "specs", (QuantileColumnSpec,)),
