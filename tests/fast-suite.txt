@@ -274,3 +274,4 @@ tests/explorer/test_curves.py
 tests/explorer/test_native_calibration_notice.py
 tests/priors/test_reweighted_environment.py
 tests/priors/test_distribution_edge_noise.py
+tests/priors/test_environment_assembly.py

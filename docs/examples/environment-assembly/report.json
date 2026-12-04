@@ -1,0 +1,128 @@
+{
+  "inventory_ids": [
+    "TA.boundary.05"
+  ],
+  "tasks": [
+    {
+      "task_type": "regression",
+      "members": "reweighting",
+      "counts_per_split": [
+        4,
+        4,
+        4,
+        4
+      ],
+      "member_rows_generated": [
+        32,
+        32,
+        32,
+        32
+      ],
+      "selected_source_rows": "PASS",
+      "saved_online": "PASS",
+      "config_sha256": "914bf7566180a5dcc369a50db5cf7f7d0fe127ace1ccbc7c25795806281ed7cd",
+      "archive_sha256": "513fd38ac8979a873060b3bfaee9e4a3778721037773302ee4b05f6234993ccc"
+    },
+    {
+      "task_type": "regression",
+      "members": "interventions",
+      "counts_per_split": [
+        6,
+        5,
+        5
+      ],
+      "member_rows_generated": [
+        32,
+        32,
+        32
+      ],
+      "selected_source_rows": "PASS",
+      "saved_online": "PASS",
+      "config_sha256": "8d7b9cc126349f3c2b7cbe5b7f191b9fe8e7d74667a51f70392b9a73c80b46a8",
+      "archive_sha256": "b307aec19479e247b4e305f0099d1ce04e442d2376a6ed878d45844c3b2fcd22"
+    },
+    {
+      "task_type": "binary",
+      "members": "reweighting",
+      "counts_per_split": [
+        4,
+        4,
+        4,
+        4
+      ],
+      "member_rows_generated": [
+        32,
+        32,
+        32,
+        32
+      ],
+      "selected_source_rows": "PASS",
+      "saved_online": "PASS",
+      "config_sha256": "7357804e387dd5aedd9c1781b27921d69f160e9a24c074b87279cc7457ea4467",
+      "archive_sha256": "a79e47c391aa79a802b0e136b62f4d049f2b7217caa2e1540919454c4030fd3a"
+    },
+    {
+      "task_type": "binary",
+      "members": "interventions",
+      "counts_per_split": [
+        6,
+        5,
+        5
+      ],
+      "member_rows_generated": [
+        32,
+        32,
+        32
+      ],
+      "selected_source_rows": "PASS",
+      "saved_online": "PASS",
+      "config_sha256": "5d0c54adedd004673a60ae9b7796277bda62395d14456ffad5bf205ec7c037bd",
+      "archive_sha256": "2617933e6398e42cfdeb93fe80e158bef9089838b9fd3411ca000557d6d15d7e"
+    },
+    {
+      "task_type": "multiclass",
+      "members": "reweighting",
+      "counts_per_split": [
+        4,
+        4,
+        4,
+        4
+      ],
+      "member_rows_generated": [
+        32,
+        32,
+        32,
+        32
+      ],
+      "selected_source_rows": "PASS",
+      "saved_online": "PASS",
+      "config_sha256": "dbebd5b624e7ac7bf6acd4d7fd6ccafe843ca32e548e393fdfa916f1c1d56a89",
+      "archive_sha256": "9109fb1cc164d212645478c859efef4d0a9d0d82ef7e7c578aa95fd18563ac7b"
+    },
+    {
+      "task_type": "multiclass",
+      "members": "interventions",
+      "counts_per_split": [
+        6,
+        5,
+        5
+      ],
+      "member_rows_generated": [
+        32,
+        32,
+        32
+      ],
+      "selected_source_rows": "PASS",
+      "saved_online": "PASS",
+      "config_sha256": "00f59ab7e00a1039d0dc6d3e86184e6c8348e6051fcf6af6709e3c4bd2011971",
+      "archive_sha256": "fca1328ef3a6778d456bfd8079fa5f6884bb1c4320cbd88368852eac693f03af"
+    }
+  ],
+  "trained_tasks": 0,
+  "resume_new_tasks": 0,
+  "files": {
+    "scripts/environment_assembly_walkthrough.py": "ea15bb97f69bb7447a7400fba3aa43c95565d5f8744f10ce2481efe6ff438e5b",
+    "src/r0/modules/priors/lib/environment_assembly.py": "b9a7c171f053135407e201ac8621361d540edcd6725e062e353835a10bad3cdb",
+    "src/r0/modules/priors/lib/environment_inspection.py": "27afb2d2e6a0d41cf6fe08f02a97f2f1f20493c96ab1b2611dace029a01ec775"
+  }
+}

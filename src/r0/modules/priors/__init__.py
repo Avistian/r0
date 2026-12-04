@@ -93,6 +93,7 @@ from .lib.compositions import FunctionComponent as FunctionComponent
 from .lib.distribution_edge_noise import (
     DistributionScaledEdgeRecipe as DistributionScaledEdgeRecipe,
 )
+from .lib.environment_assembly import EnvironmentAssemblyRecipe as EnvironmentAssemblyRecipe
 from .lib.environment_weights import EnvironmentWeightPlan as EnvironmentWeightPlan
 from .lib.exact_gp import GaussianProcessRecipe as GaussianProcessRecipe
 from .lib.exogenous import ExogenousDistribution as ExogenousDistribution
