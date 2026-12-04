@@ -1,5 +1,10 @@
 # Generator gap follow-up
 
+Historical follow-up at `03c2c74`. The subsequent
+[ticket closure delivery](ticket-28-30-delivery.md) reconciles the actual issue scope
+and records the later selection, inspection, GPU and acceptance work. Optional
+general posterior capabilities below are not additional ticket-completion gates.
+
 This follow-up extends the December 2 delivery. It does not claim that every
 paper distribution or every combination of generators has been reproduced.
 

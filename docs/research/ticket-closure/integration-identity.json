@@ -1,0 +1,23 @@
+{
+  "head": "8a3e2dd114662bf31a560b1a2f583c5f4b79c5e7",
+  "runtime_pr_heads": {
+    "276": "adbca61198a8ed92fb2ece473aa87e81dd1d67f9",
+    "277": "c3d7eb1a6903eea850d696ce5926b1e9db0791b8",
+    "280": "a2485a6ed22ba7482da1e78ff3c521a3cb99e506",
+    "281": "ba7b17072247364d121373b50356fe824d5296f9",
+    "282": "4c18bf3f43c5ed87e3b0539c9b69bb9f90c308d0",
+    "285": "76116b4d7c3a6ba6172ce21e003f16716e49d306",
+    "286": "0d6b423ed066add899eaf359035c4c9cfe798801"
+  },
+  "source_tree": "4734c8aaf99c0d77de1e7d28947134c57f38f436",
+  "source_tree_before_fast_budget": "4734c8aaf99c0d77de1e7d28947134c57f38f436",
+  "clean": true,
+  "integration_branch_published": false,
+  "merge_resolution": "generate.py causal-v1/v2 dispatch uses caller-bounded causal_recipe_from_dict(fields, limits=limits), replacing the earlier unbounded authored decoder extraction.",
+  "remote_main_verified": "b9a78206ef6ba77abc3021655e6f68da39795b67",
+  "preserved_user_checkout": {
+    "branch": "docs/issue-20-reconciliation",
+    "head": "3f7d2be62791c805305c41aecb39ee1364ed6508",
+    "existing_modified_and_untracked_files": "preserved"
+  }
+}

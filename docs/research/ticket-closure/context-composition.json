@@ -1,0 +1,41 @@
+{
+  "source_head": "31d0ad828699ae0667e15ee084e55ce45318ff6a",
+  "status": "PASS",
+  "scope": "context-v2 quality selection inside categorical default-fresh mixture containing fresh native-vector quality source; two fixed task IDs; no replacements or training",
+  "driver_sha256": "c31b1c82a7c5db14290f14c2199f3c6c941efa4ec399235e96dee74cfc0bb698",
+  "run": {
+    "attempted": 2,
+    "completed": 2,
+    "failed": 0,
+    "pending": 0,
+    "status": "COMPLETE"
+  },
+  "tasks": [
+    {
+      "task_id": 0,
+      "source_task_id": "f4c6aba474b8fe48504867d34deeec9b64b6ab1bd8ce9e0081b73dd97508a98d",
+      "accepted": true,
+      "training_eligible": true,
+      "initial_sha256": "ae7d01a7cd3a3967d742e3c4b7e30a2a866e76db3b6c3f5cf1cd0e1875b5424b",
+      "saved_online": "PASS",
+      "rows": [
+        32,
+        1
+      ]
+    },
+    {
+      "task_id": 1,
+      "source_task_id": "716203be76e113261bae42979b9d168c7a74e136a3b2820d1de030a78e562e3e",
+      "accepted": true,
+      "training_eligible": true,
+      "initial_sha256": "1e13a7e27d2580a36197dc18cdd0fb99dee9d76014a1a24b68fe106f635e1a28",
+      "saved_online": "PASS",
+      "rows": [
+        32,
+        2
+      ]
+    }
+  ],
+  "resume_attempts": 0,
+  "training_updates": 0
+}

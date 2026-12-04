@@ -1,6 +1,6 @@
 {
   "version": "remaining-work-boundaries-v1",
-  "whole_requirement_acceptance": "PENDING",
+  "whole_requirement_acceptance": "PENDING_HOSTED_DURABILITY_AND_REVIEW_MERGE",
   "source_prior_equivalence": "NOT_ESTABLISHED",
   "concrete_unpublished_implementation": [],
   "finite_evidence_pending_publication": [],
@@ -142,12 +142,12 @@
     },
     {
       "id": "SPEC.P25.01",
-      "option": "[TabPFN-2.5, 2511.08667v1](https://arxiv.org/html/2511.08667v1), \u00a73",
+      "option": "[TabPFN-2.5, 2511.08667v1](https://arxiv.org/html/2511.08667v1), §3",
       "remaining": "Primary source disclosure or an explicitly accepted named reconstruction is required; do not infer an undisclosed catalog from broad prose."
     },
     {
       "id": "SPEC.P35.01",
-      "option": "[TabPFN-3.5, 2609.17895v1](https://arxiv.org/html/2609.17895v1), \u00a73.3",
+      "option": "[TabPFN-3.5, 2609.17895v1](https://arxiv.org/html/2609.17895v1), §3.3",
       "remaining": "Primary source disclosure or an explicitly accepted named reconstruction is required; do not infer an undisclosed catalog from broad prose."
     },
     {
@@ -237,21 +237,27 @@
         "M1.boundary.01"
       ],
       "work": "Separately pretrained foundation-model cross-prior G matrix and real-data P vector, matched-budget mixture benefit and sample efficiency; raw-task agreement is not a substitute.",
-      "status": "NOT_MEASURED"
+      "status": "NOT_MEASURED",
+      "blocks_ticket_28_29_30_completion": false,
+      "scope": "Separate scientific/training or inference-only work; not generator implementation acceptance."
     },
     {
       "ids": [
         "CORPUS.boundary.06"
       ],
       "work": "Named fixed-protocol foundation-model comparison.",
-      "status": "NOT_MEASURED"
+      "status": "NOT_MEASURED",
+      "blocks_ticket_28_29_30_completion": false,
+      "scope": "Separate scientific/training or inference-only work; not generator implementation acceptance."
     },
     {
       "ids": [
         "P1.boundary.08"
       ],
       "work": "Source inference-only ensemble/power-scaling delivery.",
-      "status": "OUTSIDE_PRETRAINING_IMPLEMENTATION"
+      "status": "OUTSIDE_PRETRAINING_IMPLEMENTATION",
+      "blocks_ticket_28_29_30_completion": false,
+      "scope": "Separate scientific/training or inference-only work; not generator implementation acceptance."
     }
   ],
   "supported_boundaries": [
@@ -270,12 +276,16 @@
     {
       "capability": "General observed-feature class probabilities after latent-variable marginalization, noise, missingness or unsupported observation transforms",
       "status": "UNSUPPORTED",
-      "delivered_subset": "PR274 adds a frozen-mechanism conditional-law report for fixed linear and directly observed native-logit sources with supported affine/projection controls. It does not populate general task probabilities or infer a Bayesian parameter posterior."
+      "delivered_subset": "PR274 adds a frozen-mechanism conditional-law report for fixed linear and directly observed native-logit sources with supported affine/projection controls. It does not populate general task probabilities or infer a Bayesian parameter posterior.",
+      "blocks_ticket_28_29_30_completion": false,
+      "scope": "Optional unsupported capability, not an explicit generator-ticket completion requirement."
     },
     {
       "capability": "Quality-selected v3 probability inspection with verified selection conditioning",
       "status": "UNSUPPORTED",
-      "reason": "Quality selection can depend on query labels; selected-source custody is verified by generation, while ordinary priors inspection cannot authenticate it. Existing v3 inspection refusal remains; no weaker report bypasses that boundary."
+      "reason": "Quality selection can depend on query labels; selected-source custody is verified by generation, while ordinary priors inspection cannot authenticate it. Existing v3 inspection refusal remains; no weaker report bypasses that boundary.",
+      "blocks_ticket_28_29_30_completion": false,
+      "scope": "Optional unsupported capability, not an explicit generator-ticket completion requirement."
     }
   ],
   "followup_review_units": {
@@ -283,6 +293,22 @@
     "full_hyperprior_vector_pipeline": 272,
     "categorical_quality_custody": 273,
     "bounded_observed_class_laws": 274,
-    "combined_verification": "PASS at03c2c74: make check3,936passed/1skip in243.06s; exhaustive8,792passed/1skip with8,793cases exactly once; exhaustive clocks inconsistent, see retained logs and docs/generator-gap-followup.md"
-  }
+    "combined_verification": "PASS at03c2c74: make check3,936passed/1skip in243.06s; exhaustive8,792passed/1skip with8,793cases exactly once; exhaustive clocks inconsistent, see retained logs and docs/generator-gap-followup.md",
+    "causal_caller_limits": 276,
+    "context_quality": 277,
+    "tree_portfolio": 278,
+    "causal_family_census": 279,
+    "context_tabicl_retry": 280,
+    "direct_forest_inspection": 281,
+    "ordered_forest_inspection": 282,
+    "request_bound_network_inspection": 285,
+    "fast_budget": 286,
+    "joint_cpu_inventory_acceptance": 287,
+    "final_runtime": "8a3e2dd114662bf31a560b1a2f583c5f4b79c5e7",
+    "final_default_check": "PASS:3995passed/1skip/2exhaustive-only; all3clocks<300s, slowest282.38s",
+    "actual_gpu": "PASS:22T4cases at frozen03c2c74; PR284",
+    "actual_hosted_colab_drive": "NOT_RUN: required external acceptance"
+  },
+  "completion_scope": "Tickets28–30 generator implementation and finite acceptance; review/merge and external hosted verification remain explicit. Source-undisclosed laws are permitted qualified dispositions. Generic posterior inference and downstream model benefit do not expand this ticket scope.",
+  "implementation_status": "COMPLETE_WITHIN_RECONCILED_TICKET_SCOPE"
 }

@@ -1,0 +1,7 @@
+python3 scripts/run_check.py r0 train --config configs/ci/smoke.toml --out /tmp/r0-smoke              # [T7]
+usage: r0 [--quiet] [-h] [--version] [--hello] [--shard SHARD]
+          [--source SOURCE] [--config CONFIG] [--out OUT]
+          [--expected EXPECTED]
+          [{replay,oracle,diagnose-priors,generate,generate-curriculum,inspect-curriculum,generate-mixture,inspect-mixture,plan-cost-aware,generate-cost-aware,inspect-cost-aware,plan-adaptive,generate-adaptive,inspect-adaptive,advance-adaptive}]
+r0: error: argument command: invalid choice: 'train' (choose from 'replay', 'oracle', 'diagnose-priors', 'generate', 'generate-curriculum', 'inspect-curriculum', 'generate-mixture', 'inspect-mixture', 'plan-cost-aware', 'generate-cost-aware', 'inspect-cost-aware', 'plan-adaptive', 'generate-adaptive', 'inspect-adaptive', 'advance-adaptive')
+make: *** [Makefile:28: smoke] Error 2
