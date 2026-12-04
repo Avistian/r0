@@ -116,3 +116,51 @@ target predictor would be a separate explicit behavior.
 These counterexamples should constrain a future typed adapter and named output
 contract once architecture research is agreed. No tests were added that presuppose
 an implementation. Model behavior, CPU timings and learned performance are NOT_RUN.
+
+## Executed normalizer counterexample: batch fallback can affect another row
+
+The [source-isolation audit](0031-query-isolation-source-audit.md) found a
+whole-query clipping fallback after a normalizer raises `ValueError`. A subsequent
+standalone dependency probe established a genuine normalizer trigger, without
+importing upstream code or constructing a learner. This is stronger than a
+monkeypatched exception, but remains narrower than full-estimator execution.
+
+Environment: NumPy 2.5.5, scikit-learn 1.9.1; CPU; OMP/OPENBLAS/MKL thread limits
+each one. Fit StandardScaler on context `[0,1,2,10]`, then fit a standardized
+Yeo–Johnson PowerTransformer on that scaled context. The following query values
+are explicitly **already in scaled coordinates**. Query A is 3; query B is the
+extreme negative value in the table.
+
+| dtype | B | fitted Yeo–Johnson lambda | A transformed alone | A after clipping to fitted context range |
+| --- | --- | --- | --- | --- |
+| float32 | -1e38 | -0.654090404510498 | 1.752816081047058 | 1.5294594764709473 |
+| float64 | -1e308 | -0.6540903426535256 | 1.752816407663055 | 1.5294595761755683 |
+
+Transforming `[A,B]` raised `ValueError` in both dtypes: input contains infinity
+or a value too large for the dtype. Both emitted `overflow encountered in expm1`.
+The admitted query inputs were finite; the overflow arose during transformation.
+Context upper bounds were about 1.70422494 and 1.70422489 respectively, so clipping
+also changes the unrelated extrapolating A. This gives a concrete local trigger
+for the source-audited fallback's batch coupling at the normalizer boundary.
+
+Minimal research reproduction, using installed dependencies only:
+
+```python
+import numpy as np
+from sklearn.preprocessing import PowerTransformer, StandardScaler
+
+context = np.array([0, 1, 2, 10], dtype=np.float64).reshape(-1, 1)
+scaled = StandardScaler().fit_transform(context)
+normalizer = PowerTransformer(method="yeo-johnson", standardize=True).fit(scaled)
+a = np.array([[3.0]])
+print(normalizer.transform(a))
+# This raises ValueError after overflow in the fitted power transform:
+normalizer.transform(np.array([[3.0], [-1e308]]))
+# Evaluate separately after observing the exception:
+# normalizer.transform(np.clip(a, scaled.min(axis=0), scaled.max(axis=0)))
+```
+
+Not established: upstream custom-scaler parity, full-estimator admission of this
+raw dataset, the effect of subsequent outlier handling, cache behavior, or any
+changed final prediction. Those remain NOT_RUN. The result motivates a row-local
+or predeclared context-only numerical policy; it does not authorize implementation.

@@ -7,6 +7,10 @@ No model, checkpoint, dependency installation, dataset, training or cloud execut
 was used. All numerical execution is **NOT_RUN**. This is a bounded static trace, not an
 end-to-end certification; external source was read, not copied into r0.
 
+A later [standalone normalizer probe](0031-typed-numerical-contracts.md#executed-normalizer-counterexample-batch-fallback-can-affect-another-row)
+reproduces a real dependency-level overflow and changed clipping output. No full
+upstream model was executed; the source trace below retains that boundary.
+
 ## Revision and evidence boundary
 
 | Scope | Pinned source | What this identifies |
