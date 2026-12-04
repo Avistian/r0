@@ -3,11 +3,13 @@ let generationGraph = null, graphNode = null, graphScale = 1;
 function clearGraph() {
   clearGPPopulationMatrices();
   generationGraph = null; graphNode = null;
+  $("graph-connections-note").textContent = "";
   $("generation-graph").replaceChildren(); $("graph-downloads").replaceChildren();
   $("graph-detail").hidden = true; $("graph-tools").hidden = true;
   $("graph-note").textContent = "Built on demand from saved parameters. Dataset values remain unchanged.";
 }
 function resetGraph() {
+  $("graph-connections").value = "neighbors";
   $("graph-population").value="query";
   $("graph-rows").value = "0,3"; $("graph-column").value = 0;
   $("graph-component").replaceChildren(new Option("Whole task", "")); clearGraph();
@@ -164,14 +166,27 @@ function graphMatrix(container, node) {
 }
 function selectGraphNode(id) {
   graphNode = generationGraph.nodes.find(node => node.id === id);
+  const upstream = $("graph-connections").value === "ancestors", ancestors = new Set([id]);
+  const nodes = new Map(generationGraph.nodes.map(node => [node.id, node]));
+  const pending = [...graphNode.parents];
+  while (pending.length) {
+    const parent = pending.pop();
+    if (ancestors.has(parent)) continue;
+    ancestors.add(parent); pending.push(...nodes.get(parent).parents);
+  }
+  $("graph-connections-note").textContent = upstream
+    ? `${ancestors.size - 1} upstream generation steps for ${graphNode.label}. These are dependencies in the retained generation process, not a causal-effect estimate. Faded steps remain inspectable.`
+    : "Immediate inputs and outputs of the selected step are highlighted.";
   document.querySelectorAll("#generation-graph [data-node]").forEach(node => {
     const selected = node.getAttribute("data-node") === id;
     node.setAttribute("aria-pressed", String(selected));
+    node.setAttribute("opacity", upstream && !ancestors.has(node.getAttribute("data-node")) ? ".3" : "1");
     const card=node.querySelector(".graph-card"), style=graphStyle(graphNode);
     card.setAttribute("stroke-width",selected?2.5:1);card.setAttribute("stroke",selected?style.color:"#dce4ec");card.setAttribute("fill",selected?style.light:"white");
   });
   document.querySelectorAll("#generation-graph [data-from]").forEach(edge=>{
-    const active=edge.getAttribute("data-from")===id||edge.getAttribute("data-to")===id;
+    const from=edge.getAttribute("data-from"), to=edge.getAttribute("data-to");
+    const active=upstream ? ancestors.has(from) && ancestors.has(to) : from===id || to===id;
     edge.setAttribute("opacity",active?1:.35);edge.setAttribute("stroke",active?graphStyle(graphNode).color:"#a7b8c6");edge.setAttribute("stroke-width",active?2:1.5);
   });
   $("graph-detail").hidden = false; $("graph-node-title").textContent = graphNode.label;
@@ -201,3 +216,5 @@ $("graph-fit").onclick=fitGraph;
 $("graph-zoom-in").onclick=()=>setGraphZoom(graphScale*1.25);
 $("graph-zoom-out").onclick=()=>setGraphZoom(graphScale/1.25);
 $("graph-zoom-label").onclick=()=>setGraphZoom(1);
+
+$("graph-connections").onchange=()=>{if(graphNode)selectGraphNode(graphNode.id);};
