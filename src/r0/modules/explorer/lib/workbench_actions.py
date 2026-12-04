@@ -11,6 +11,10 @@ if TYPE_CHECKING:
 def workbench_action(
     session: "ExplorerSession", action: str, data: dict[str, Any]
 ) -> dict[str, Any] | None:
+    if action == "learning_flows":
+        from r0.modules.explorer.lib.learning_flow_examples import learning_flow_examples
+
+        return {action: learning_flow_examples()}
     if action not in (
         "rejection_view",
         "observation_compare",
