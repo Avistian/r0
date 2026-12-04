@@ -35,7 +35,11 @@ def class_frequency_steps(
         "target",
         "Class-frequency labels",
         ["regression-target"],
-        "frozen quantile thresholds; ties to upper class",
+        (
+            "frozen support order-statistic thresholds; ties to upper class"
+            if card["frequency_fit"]["version"] == "dirichlet-support-rank-class-fit-r0-v1"
+            else "frozen quantile thresholds; ties to upper class"
+        ),
         task.targets[rows, None],
         {
             "thresholds": card["frequency_fit"]["thresholds"],
