@@ -324,6 +324,18 @@ def guarded_archive_version(version: object) -> bool:
     )
 
 
+def construction_task_metadata(data: dict[str, Any]) -> dict[str, Any]:
+    """Use the generator's preconstruction geometry without drawing a mechanism."""
+    from r0.modules.generation import GraphConstruction
+
+    construction = GraphConstruction(data["controls_json"], 0)
+    controls = json.loads(construction.controls_json)
+    return {
+        "task": construction.task_record(),
+        "target_pending": controls.get("topology") in ("sampled-native", "sampled-native-vector"),
+    }
+
+
 def construction_examples_payload() -> dict[str, Any]:
     """Keep authored numeric tokens alongside the display-friendly example mapping."""
     examples = construction_examples()

@@ -11,6 +11,10 @@ if TYPE_CHECKING:
 def workbench_action(
     session: "ExplorerSession", action: str, data: dict[str, Any]
 ) -> dict[str, Any] | None:
+    if action == "construction_task":
+        from r0.modules.explorer.lib.construction import construction_task_metadata
+
+        return construction_task_metadata(data)
     if action == "learning_flows":
         from r0.modules.explorer.lib.learning_flow_examples import learning_flow_examples
 

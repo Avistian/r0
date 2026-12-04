@@ -57,6 +57,7 @@ try {
   await choose("#family","construction:Population DAG: functional linear → row forest → linear");
   assert.equal(await evaluate("document.getElementById('next').disabled"),true);
   for(const id of ["mechanism-load","intervention-load","policy-create","pair-create","curve","tree-load","difficulty-view-curve"])assert.equal(await evaluate(`document.getElementById(${JSON.stringify(id)}).disabled`),true,id);
+  assert.deepEqual(await evaluate("['rows','features','task-type'].map(id=>document.getElementById(id).value)"),["16","2","regression"]);
   await screenshot("ordered-chain-controls.png");
   await action('[data-view="mechanism"]');
   await enter("#graph-rows","9,2,9");await action("#graph");

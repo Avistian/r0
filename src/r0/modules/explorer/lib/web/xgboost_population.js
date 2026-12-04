@@ -6,11 +6,12 @@ function fillXGBPopulationDraft(draft){
   $("xgb-population-mode").value=draft.population;$("xgb-population-engine").value=draft.engine;
   $("xgb-population-seed").value=String(draft.fit_seed);$("xgb-population-task").value=String(draft.fit_task_id);
 }
-$("construction-family").addEventListener("change",()=>{
-  const draft=JSON.parse($("construction-controls").value);if(draft.topology!=="xgboost-population")return;
+function selectXGBPopulationPreset(draft){
+  if(draft.topology!=="xgboost-population")return;
   fillXGBPopulationDraft(draft);
   if(draft.population!=="independent-ancestors"){$("seed").value=String(draft.fit_seed);$("task-id").value=String(draft.fit_task_id);}
-});
+}
+$("construction-family").addEventListener("change",()=>selectXGBPopulationPreset(JSON.parse($("construction-controls").value)));
 $("xgb-population-load").onclick=()=>act("Loading retained fitting controls…",async()=>{
   const info=await request("xgboost_population_controls",{});if(!info.xgboost_population)throw new Error("Open a population XGBoost dataset first.");
   $("construction-controls").value=pretty(info.controls);fillXGBPopulationDraft(info.controls);
