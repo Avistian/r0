@@ -1,0 +1,263 @@
+{
+  "S38b63a66d87e": {
+    "public_interfaces": [
+      "JointFunctionPrior",
+      "sample_joint_function",
+      "materialize_joint_function",
+      "GeometryGraphRequest",
+      "JointPipelinePrior",
+      "ParentCompositionPrior",
+      "ConvertedCausalRecipe"
+    ],
+    "verified_scope": "Scoped existing component arithmetic, replay and admission evidence described by the linked option audits; historical author checks, not a new independent full-prior verdict.",
+    "remaining": "Complete source assembly and joint sampling equivalence are not implied by component checks. Proposal→numeric pipeline is PR196, parent composition PR209, numeric actual-first/later batches PR217, typed independent-population continuation PR224. PR234 now supplies the typed-converter + accepted-proposal + actual-first/later-population conjunction with three retained converter-mode witnesses. This is lifecycle composition across graph01–06, node01–13 and categorical components, not the meaning of I2.node.13 (aggregation-only selector), nor exhaustive verification of every variant. Source mixtures/RNG remain qualified. Typed span reservation is node01; category18 is standardized stochastic-softmax logits. These are separate semantic requirements.",
+    "documentation": [
+      "docs/issue-28-i2-activation-audit.md",
+      "docs/issue-28-nonlinear-mechanisms.md",
+      "docs/issue-28-i2-structure-audit.md",
+      "https://github.com/Avistian/r0/blob/ff0c499812539d98bb35155cc94c76f43f53740c/docs/issue-28-i2-typed-actual-batch.md"
+    ],
+    "evidence": [
+      "https://github.com/Avistian/r0/blob/18705837f3e88a09e99d8e93ae9d986f2f26790c/docs/research/issue-28-semantic-status/options-06.csv"
+    ],
+    "next_owner": "issue28",
+    "implementation_reference": "main:4a5083c plus explicitly named proposed PRs",
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "remaining_kind": "implementation_composition_and_source_qualification",
+    "independent_final_acceptance": "PENDING"
+  },
+  "Saa493bab1319": {
+    "public_interfaces": [
+      "JointFunctionPrior",
+      "sample_joint_function",
+      "materialize_joint_function",
+      "GeometryGraphRequest",
+      "JointPipelinePrior",
+      "ParentCompositionPrior",
+      "ConvertedCausalRecipe"
+    ],
+    "verified_scope": "Scoped existing component arithmetic, replay and admission evidence described by the linked option audits; historical author checks, not a new independent full-prior verdict.",
+    "remaining": "Complete source assembly and joint sampling equivalence are not implied by component checks. Proposal→numeric pipeline is PR196, parent composition PR209, numeric actual-first/later batches PR217, typed independent-population continuation PR224. PR234 now supplies the typed-converter + accepted-proposal + actual-first/later-population conjunction with three retained converter-mode witnesses. This is lifecycle composition across graph01–06, node01–13 and categorical components, not the meaning of I2.node.13 (aggregation-only selector), nor exhaustive verification of every variant. Source mixtures/RNG remain qualified. Typed span reservation is node01; category18 is standardized stochastic-softmax logits. These are separate semantic requirements.",
+    "documentation": [
+      "docs/issue-28-i2-activation-audit.md",
+      "docs/issue-28-i2-structure-audit.md",
+      "https://github.com/Avistian/r0/blob/ff0c499812539d98bb35155cc94c76f43f53740c/docs/issue-28-i2-typed-actual-batch.md"
+    ],
+    "evidence": [
+      "https://github.com/Avistian/r0/blob/18705837f3e88a09e99d8e93ae9d986f2f26790c/docs/research/issue-28-semantic-status/options-06.csv"
+    ],
+    "next_owner": "issue28",
+    "implementation_reference": "main:4a5083c plus explicitly named proposed PRs",
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "remaining_kind": "implementation_composition_and_source_qualification",
+    "independent_final_acceptance": "PENDING"
+  },
+  "S3b09a3af49af": {
+    "public_interfaces": [
+      "JointFunctionPrior",
+      "sample_joint_function",
+      "materialize_joint_function",
+      "GeometryGraphRequest",
+      "JointPipelinePrior",
+      "ParentCompositionPrior",
+      "ConvertedCausalRecipe"
+    ],
+    "verified_scope": "Scoped existing component arithmetic, replay and admission evidence described by the linked option audits; historical author checks, not a new independent full-prior verdict.",
+    "remaining": "Complete source assembly and joint sampling equivalence are not implied by component checks. Proposal→numeric pipeline is PR196, parent composition PR209, numeric actual-first/later batches PR217, typed independent-population continuation PR224. PR234 now supplies the typed-converter + accepted-proposal + actual-first/later-population conjunction with three retained converter-mode witnesses. This is lifecycle composition across graph01–06, node01–13 and categorical components, not the meaning of I2.node.13 (aggregation-only selector), nor exhaustive verification of every variant. Source mixtures/RNG remain qualified. Typed span reservation is node01; category18 is standardized stochastic-softmax logits. These are separate semantic requirements.",
+    "documentation": [
+      "docs/issue-28-i2-activation-audit.md",
+      "docs/issue-28-i2-structure-audit.md",
+      "https://github.com/Avistian/r0/blob/ff0c499812539d98bb35155cc94c76f43f53740c/docs/issue-28-i2-typed-actual-batch.md"
+    ],
+    "evidence": [
+      "https://github.com/Avistian/r0/blob/18705837f3e88a09e99d8e93ae9d986f2f26790c/docs/research/issue-28-semantic-status/options-07.csv"
+    ],
+    "next_owner": "issue28",
+    "implementation_reference": "main:4a5083c plus explicitly named proposed PRs",
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "remaining_kind": "implementation_composition_and_source_qualification",
+    "independent_final_acceptance": "PENDING"
+  },
+  "Sc2e6e0e95387": {
+    "public_interfaces": [
+      "JointFunctionPrior",
+      "sample_joint_function",
+      "materialize_joint_function",
+      "GeometryGraphRequest",
+      "JointPipelinePrior",
+      "ParentCompositionPrior",
+      "ConvertedCausalRecipe"
+    ],
+    "verified_scope": "Scoped existing component arithmetic, replay and admission evidence described by the linked option audits; historical author checks, not a new independent full-prior verdict.",
+    "remaining": "Complete source assembly and joint sampling equivalence are not implied by component checks. Proposal→numeric pipeline is PR196, parent composition PR209, numeric actual-first/later batches PR217, typed independent-population continuation PR224. PR234 now supplies the typed-converter + accepted-proposal + actual-first/later-population conjunction with three retained converter-mode witnesses. This is lifecycle composition across graph01–06, node01–13 and categorical components, not the meaning of I2.node.13 (aggregation-only selector), nor exhaustive verification of every variant. Source mixtures/RNG remain qualified. Typed span reservation is node01; category18 is standardized stochastic-softmax logits. These are separate semantic requirements.",
+    "documentation": [
+      "docs/issue-28-i2-activation-audit.md",
+      "docs/issue-28-activation-priors.md",
+      "docs/issue-28-nonlinear-mechanisms.md",
+      "docs/issue-28-i2-structure-audit.md",
+      "https://github.com/Avistian/r0/blob/ff0c499812539d98bb35155cc94c76f43f53740c/docs/issue-28-i2-typed-actual-batch.md"
+    ],
+    "evidence": [
+      "https://github.com/Avistian/r0/blob/18705837f3e88a09e99d8e93ae9d986f2f26790c/docs/research/issue-28-semantic-status/options-07.csv"
+    ],
+    "next_owner": "issue28",
+    "implementation_reference": "main:4a5083c plus explicitly named proposed PRs",
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "remaining_kind": "implementation_composition_and_source_qualification",
+    "independent_final_acceptance": "PENDING"
+  },
+  "S4cbd16d2f04b": {
+    "public_interfaces": [
+      "JointFunctionPrior",
+      "sample_joint_function",
+      "materialize_joint_function",
+      "GeometryGraphRequest",
+      "JointPipelinePrior",
+      "ParentCompositionPrior",
+      "ConvertedCausalRecipe"
+    ],
+    "verified_scope": "Scoped existing component arithmetic, replay and admission evidence described by the linked option audits; historical author checks, not a new independent full-prior verdict.",
+    "remaining": "Complete source assembly and joint sampling equivalence are not implied by component checks. Proposal→numeric pipeline is PR196, parent composition PR209, numeric actual-first/later batches PR217, typed independent-population continuation PR224. PR234 now supplies the typed-converter + accepted-proposal + actual-first/later-population conjunction with three retained converter-mode witnesses. This is lifecycle composition across graph01–06, node01–13 and categorical components, not the meaning of I2.node.13 (aggregation-only selector), nor exhaustive verification of every variant. Source mixtures/RNG remain qualified. Typed span reservation is node01; category18 is standardized stochastic-softmax logits. These are separate semantic requirements.",
+    "documentation": [
+      "docs/issue-28-i2-activation-audit.md",
+      "docs/issue-28-nonlinear-mechanisms.md",
+      "docs/issue-28-standardization.md",
+      "docs/issue-28-i2-structure-audit.md",
+      "https://github.com/Avistian/r0/blob/ff0c499812539d98bb35155cc94c76f43f53740c/docs/issue-28-i2-typed-actual-batch.md"
+    ],
+    "evidence": [
+      "https://github.com/Avistian/r0/blob/18705837f3e88a09e99d8e93ae9d986f2f26790c/docs/research/issue-28-semantic-status/options-07.csv"
+    ],
+    "next_owner": "issue28",
+    "implementation_reference": "main:4a5083c plus explicitly named proposed PRs",
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "remaining_kind": "implementation_composition_and_source_qualification",
+    "independent_final_acceptance": "PENDING"
+  },
+  "Scfc0573848ed": {
+    "public_interfaces": [
+      "JointFunctionPrior",
+      "sample_joint_function",
+      "materialize_joint_function",
+      "GeometryGraphRequest",
+      "JointPipelinePrior",
+      "ParentCompositionPrior",
+      "ConvertedCausalRecipe"
+    ],
+    "verified_scope": "Scoped existing component arithmetic, replay and admission evidence described by the linked option audits; historical author checks, not a new independent full-prior verdict.",
+    "remaining": "Complete source assembly and joint sampling equivalence are not implied by component checks. Proposal→numeric pipeline is PR196, parent composition PR209, numeric actual-first/later batches PR217, typed independent-population continuation PR224. PR234 now supplies the typed-converter + accepted-proposal + actual-first/later-population conjunction with three retained converter-mode witnesses. This is lifecycle composition across graph01–06, node01–13 and categorical components, not the meaning of I2.node.13 (aggregation-only selector), nor exhaustive verification of every variant. Source mixtures/RNG remain qualified. Typed span reservation is node01; category18 is standardized stochastic-softmax logits. These are separate semantic requirements.",
+    "documentation": [
+      "docs/issue-28-i2-activation-audit.md",
+      "docs/issue-28-standardization.md",
+      "docs/issue-28-i2-structure-audit.md",
+      "https://github.com/Avistian/r0/blob/ff0c499812539d98bb35155cc94c76f43f53740c/docs/issue-28-i2-typed-actual-batch.md"
+    ],
+    "evidence": [
+      "https://github.com/Avistian/r0/blob/18705837f3e88a09e99d8e93ae9d986f2f26790c/docs/research/issue-28-semantic-status/options-07.csv"
+    ],
+    "next_owner": "issue28",
+    "implementation_reference": "main:4a5083c plus explicitly named proposed PRs",
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "remaining_kind": "implementation_composition_and_source_qualification",
+    "independent_final_acceptance": "PENDING"
+  },
+  "Sb6f8d5c2e717": {
+    "public_interfaces": [
+      "ParentCompositionPrior",
+      "GeometryParentRequest",
+      "JointFunctionPrior"
+    ],
+    "verified_scope": "Variable-width geometry and MLP/RFF nonlinear functions with explicit linear parent projections and mean/softmax-weighted/neural/product/max reductions are actual parent-graph paths. The selected original option determines the relevant component.",
+    "remaining": "Conditional operator/lifecycle evidence, not all shapes, distributions, source mixtures, hosted runtime or downstream usefulness. Source-specific qualifications remain in the corresponding paper rows.",
+    "documentation": [
+      "docs/research/0028-parent-composition.md",
+      "docs/research/0028-parent-integration.md"
+    ],
+    "evidence": [
+      "tests/priors/test_parent_composition.py"
+    ],
+    "next_owner": "issue30",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "remaining_kind": "source_assembly_and_qualification",
+    "independent_final_acceptance": "PENDING"
+  },
+  "S1d81f9715997": {
+    "public_interfaces": [
+      "FunctionalCausalRecipe",
+      "FittedTreePlan",
+      "PopulationTreePlan",
+      "FrozenTreeFunction"
+    ],
+    "verified_scope": "Five backend families have finite native-output and replay evidence; named source law/lifetime qualifications remain per record. Retained90-cell/660-tree fitted structural audit reports1741 boundary crossings and fit-row occupancy; not unseen-query occupancy.",
+    "remaining": "Structural and standalone backend families exist; this does not reconstruct the complete M2 hybrid/table sampling recipe. Full source assembly and production/hosted qualification remain separate.",
+    "documentation": [
+      "https://github.com/Avistian/r0/blob/00e86ea/docs/issue-29-backend-compatibility.md"
+    ],
+    "evidence": [
+      "https://github.com/Avistian/r0/blob/e9603a7/docs/research/0028-tree-scoped-acceptance.json",
+      "https://github.com/Avistian/r0/blob/d3968e2/docs/issue-29-fitted-structure.md"
+    ],
+    "next_owner": "issue29",
+    "implementation_reference": "main4a5083c components; proposed PR182/183/185 finite evidence",
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "remaining_kind": "source_assembly_and_qualification",
+    "independent_final_acceptance": "PENDING"
+  },
+  "S7aea50688265": {
+    "public_interfaces": [
+      "CausalNodePipeline",
+      "JointPipelinePrior",
+      "GeometryParentRequest"
+    ],
+    "verified_scope": "Node standardization, positive channel-importance weights and row L2 normalization are explicit ordered pipeline stages with calibration/lifetime custody and numerical replay.",
+    "remaining": "Conditional operator/lifecycle evidence, not all shapes, distributions, source mixtures, hosted runtime or downstream usefulness. Source-specific qualifications remain in the corresponding paper rows.",
+    "documentation": [
+      "docs/issue-28-node-pipelines.md",
+      "docs/issue-28-sampled-numerical-pipelines.md",
+      "docs/research/0028-pipeline-sampling-integration.md"
+    ],
+    "evidence": [],
+    "next_owner": "issue30",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "remaining_kind": "source_assembly_and_qualification",
+    "independent_final_acceptance": "PENDING"
+  },
+  "S2c23bb1f12c9": {
+    "public_interfaces": [
+      "sample_network_observations"
+    ],
+    "documentation": [
+      "docs/issue-28-network-observations.md"
+    ],
+    "verified_scope": "Random unrestricted channel selection is executable with complete source/catalog custody.",
+    "remaining": "Pin the paper-specific candidate catalog, role ordering and selection settings before source equivalence.",
+    "evidence": [
+      "tests/priors/test_network_observations.py"
+    ],
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "next_owner": "issue30",
+    "independent_final_acceptance": "PENDING",
+    "remaining_kind": "source_underspecified_or_source_profile_qualification"
+  },
+  "S515b131c1b9f": {
+    "public_interfaces": [
+      "ChainSkipGraphPrior",
+      "StructuralTopologyRequest",
+      "GeometryGraphRequest"
+    ],
+    "verified_scope": "ChainSkipGraphPrior retains the mandatory predecessor backbone and independent skip decisions for every earlier parent. Source probability0.4 and fixed caller count3–7 are explicit;25 literal topology cases and two real per-task archive/online constructions pass, plus four typed families across five RNG engines.",
+    "remaining": "The source node-count distribution is not stated; no default count sampler is invented. Nondefault skip probabilities are authored controls. Full Hybrid SCM function/observation/profile assembly remains separate.",
+    "documentation": [
+      "https://github.com/Avistian/r0/blob/8d0863384b11db56541af14b3e04a7a725ef1b6b/docs/issue-30-chain-skip-topology.md"
+    ],
+    "evidence": [],
+    "next_owner": "issue30",
+    "implementation_reference": "proposed PR227:8d0863384b11db56541af14b3e04a7a725ef1b6b",
+    "source_fidelity": "qualified finite component/adaptation; no complete source-paper equivalence",
+    "remaining_kind": "source_assembly_and_qualification",
+    "independent_final_acceptance": "PENDING"
+  }
+}

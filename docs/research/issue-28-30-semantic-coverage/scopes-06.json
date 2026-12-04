@@ -1,0 +1,244 @@
+{
+  "S91981804b592": {
+    "public_interfaces": [
+      "FunctionalCausalRecipe",
+      "GeometryParentRequest",
+      "ParentCompositionPrior",
+      "NetworkInnovationRequest"
+    ],
+    "verified_scope": "Ordered heterogeneous DAGs, noisy neural functions and explicit mean/weighted/neural/product/max reductions are composed through the existing sampled/authored geometry paths. This verifies component wiring, not undisclosed O’Prior family mixture defaults.",
+    "remaining": "Conditional operator/lifecycle evidence, not all shapes, distributions, source mixtures, hosted runtime or downstream usefulness. Source-specific qualifications remain in the corresponding paper rows.",
+    "documentation": [
+      "docs/issue-28-functional-graph-integration.md",
+      "docs/research/0028-parent-integration.md",
+      "docs/research/0028-parent-composition.md"
+    ],
+    "evidence": [],
+    "next_owner": "issue30",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "remaining_kind": "source_assembly_and_qualification",
+    "independent_final_acceptance": "PENDING"
+  },
+  "Sbc0f8f8b694b": {
+    "public_interfaces": [
+      "FunctionalCausalRecipe",
+      "FittedTreePlan",
+      "PopulationTreePlan",
+      "FrozenTreeFunction"
+    ],
+    "verified_scope": "Five backend families have finite native-output and replay evidence; named source law/lifetime qualifications remain per record. Retained90-cell/660-tree fitted structural audit reports1741 boundary crossings and fit-row occupancy; not unseen-query occupancy.",
+    "remaining": "Support-only fit events exist with retained fake targets and backend settings; repeated-call freezing and undisclosed O-prior defaults are r0 choices. Full source assembly and production/hosted qualification remain separate.",
+    "documentation": [
+      "https://github.com/Avistian/r0/blob/00e86ea/docs/issue-29-backend-compatibility.md"
+    ],
+    "evidence": [
+      "https://github.com/Avistian/r0/blob/e9603a7/docs/research/0028-tree-scoped-acceptance.json",
+      "https://github.com/Avistian/r0/blob/d3968e2/docs/issue-29-fitted-structure.md"
+    ],
+    "next_owner": "issue29",
+    "implementation_reference": "main4a5083c components; proposed PR182/183/185 finite evidence",
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "remaining_kind": "source_assembly_and_qualification",
+    "independent_final_acceptance": "PENDING"
+  },
+  "Sa5a556a2e366": {
+    "public_interfaces": [
+      "FrozenFeatureConv1D",
+      "FeatureConv1DRequest"
+    ],
+    "verified_scope": "Actual feature-axis shared-kernel convolution has retained bounded arithmetic/archive and source-axis qualification; row/time convolution remains outside this component.",
+    "remaining": "Conditional operator/lifecycle evidence, not all shapes, distributions, source mixtures, hosted runtime or downstream usefulness. Source-specific qualifications remain in the corresponding paper rows.",
+    "documentation": [
+      "docs/issue-28-feature-convolution.md",
+      "docs/issue-28-sampled-convolution-policies.md"
+    ],
+    "evidence": [],
+    "next_owner": "issue30",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "remaining_kind": "source_assembly_and_qualification",
+    "independent_final_acceptance": "PENDING"
+  },
+  "S2ed0cba075a4": {
+    "public_interfaces": [
+      "GPColumnRecipe",
+      "GPRootDAGRecipe"
+    ],
+    "verified_scope": "Finite RBF GP column draws and linear/quadratic/neural target combinations have separate calibration/lifecycle records, independent covariance/draw equations and saved/online replay; not simply a frozen pointwise GP substitute.",
+    "remaining": "Conditional operator/lifecycle evidence, not all shapes, distributions, source mixtures, hosted runtime or downstream usefulness. Source-specific qualifications remain in the corresponding paper rows.",
+    "documentation": [
+      "docs/issue-28-gp-column-populations.md",
+      "docs/issue-28-gp-root-dags.md"
+    ],
+    "evidence": [
+      "https://github.com/Avistian/r0/blob/4bef0cfeed54d427ab468ced7b9dac6c92abde90/docs/issue-30-gp-lifecycle-readiness.md"
+    ],
+    "next_owner": "issue30",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "remaining_kind": "source_assembly_and_qualification",
+    "independent_final_acceptance": "PENDING"
+  },
+  "Sbe3ba2adc25b": {
+    "public_interfaces": [
+      "DiversitySelectionPlan",
+      "select_diverse_observations",
+      "select_diverse_network_observations"
+    ],
+    "documentation": [
+      "docs/issue-30-diversity-observation-selection.md"
+    ],
+    "verified_scope": "Bounded kmeans/farthest independent-calibration selection, literal geometry, frozen replay and CLI are implemented.",
+    "remaining": "Source scaling/initialization/role defaults are undisclosed; caller settings are r0 adaptations.",
+    "evidence": [
+      "tests/priors/test_diversity_selection.py",
+      "tests/generation/test_diverse_observation_construction.py",
+      "configs/generation/kmeans-observations-cpu.json",
+      "configs/generation/farthest-point-observations-cpu.json"
+    ],
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "next_owner": "issue30",
+    "independent_final_acceptance": "PENDING",
+    "remaining_kind": "source_assembly_and_qualification"
+  },
+  "S9e6d78874d91": {
+    "public_interfaces": [
+      "EntropySelectionPlan",
+      "select_diverse_columns"
+    ],
+    "documentation": [
+      "https://github.com/Avistian/r0/pull/184"
+    ],
+    "verified_scope": "New separately versioned entropy ranking, undefined-radius retention, archive/online identity and independent scalar/SciPy oracle.",
+    "remaining": "Source k/scaling/tie policies remain undisclosed; feature is a proposed PR rather than main-integrated.",
+    "evidence": [
+      "https://github.com/Avistian/r0/pull/184",
+      "https://github.com/Avistian/r0/pull/184"
+    ],
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "implementation_reference": "proposed:PR184:becf379d12073417050d9091e0b0d503e9048aa5",
+    "next_owner": "issue30",
+    "independent_final_acceptance": "PENDING",
+    "remaining_kind": "source_assembly_and_qualification"
+  },
+  "S3dd5427c09f1": {
+    "public_interfaces": [
+      "CommunitySelectionPlan",
+      "select_diverse_columns"
+    ],
+    "documentation": [
+      "https://github.com/Avistian/r0/pull/189"
+    ],
+    "verified_scope": "Seeded r0 Leiden CPM selection: neighbor queue, stochastic well-connected refinement and aggregation retaining coarse initialization, on a declared independent-calibration absolute-Pearson graph. Retained CPM quality, graph/partition/refinement/selection and archive/online witness; no global-optimality claim.",
+    "remaining": "Graph threshold, resolution, tie rules and exact upstream implementation remain authored; no claim exact source RNG/partition parity.",
+    "evidence": [
+      "https://github.com/Avistian/r0/blob/a4e6dd5dd7e7b541ac3ec21e4a15c968119b7837/docs/examples/community-selection/report.json"
+    ],
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "implementation_reference": "proposed PR189:a4e6dd5dd7e7b541ac3ec21e4a15c968119b7837",
+    "next_owner": "root",
+    "independent_final_acceptance": "PENDING",
+    "remaining_kind": "source_assembly_and_qualification"
+  },
+  "S5fe7266bc6b7": {
+    "public_interfaces": [
+      "CommunitySelectionPlan",
+      "select_diverse_columns"
+    ],
+    "documentation": [
+      "https://github.com/Avistian/r0/pull/189"
+    ],
+    "verified_scope": "Seeded r0 Louvain improving CPM moves and community aggregation on a declared independent-calibration absolute-Pearson graph. Retained CPM quality, graph/partition/selection and archive/online witness; no global-optimality claim.",
+    "remaining": "Graph threshold, resolution, tie rules and exact upstream implementation remain authored; no claim exact source RNG/partition parity.",
+    "evidence": [
+      "https://github.com/Avistian/r0/blob/a4e6dd5dd7e7b541ac3ec21e4a15c968119b7837/docs/examples/community-selection/report.json"
+    ],
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "implementation_reference": "proposed PR189:a4e6dd5dd7e7b541ac3ec21e4a15c968119b7837",
+    "next_owner": "root",
+    "independent_final_acceptance": "PENDING",
+    "remaining_kind": "source_assembly_and_qualification"
+  },
+  "Sc13784946a7b": {
+    "public_interfaces": [
+      "MeasurementStage",
+      "draw_measurements"
+    ],
+    "documentation": [
+      "docs/issue-30-measurements.md"
+    ],
+    "verified_scope": "Existing signed-power, signed-log1p, affine and exponential stages have independently specified formula/order/RNG checks. Only the matching named equation is claimed for each row, not every monotone/skew correction procedure.",
+    "remaining": "The component equations are verified within declared controls; source parameter/gate distributions and complete paper assembly remain unverified.",
+    "evidence": [
+      "tests/priors/test_measurement_pipeline.py",
+      "docs/research/issue-30-paper-status/existing-operator-proof.json"
+    ],
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "next_owner": "issue30",
+    "independent_final_acceptance": "PENDING",
+    "remaining_kind": "source_assembly_and_qualification"
+  },
+  "Sf0a0a6cf5b8f": {
+    "public_interfaces": [
+      "QuantileColumnSpec",
+      "fit_quantile_map"
+    ],
+    "documentation": [
+      "docs/issue-30-quantile-maps.md"
+    ],
+    "verified_scope": "Existing context-fitted empirical-rank interpolation and normal-score transform have hand-value/tie/singleton/query-invariance checks and archived context-only composition. This is finite empirical Gaussianization, not exact population normality.",
+    "remaining": "The component equations are verified within declared controls; source parameter/gate distributions and complete paper assembly remain unverified.",
+    "evidence": [
+      "tests/priors/test_quantile_map.py",
+      "docs/research/issue-30-paper-status/existing-operator-proof.json"
+    ],
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "next_owner": "issue30",
+    "independent_final_acceptance": "PENDING",
+    "remaining_kind": "source_assembly_and_qualification"
+  },
+  "S4e2b40af943f": {
+    "public_interfaces": [
+      "MeasurementStage",
+      "draw_measurements"
+    ],
+    "documentation": [
+      "docs/issue-30-measurements.md"
+    ],
+    "verified_scope": "Sparse authored quadratic products/squares and cross-products are verified by literal polynomial equations and archive restoration. They replace selected/reserved columns at fixed width; arbitrary-degree or appended-width augmentation is not claimed.",
+    "remaining": "Degree-two fixed-width polynomial capability is delivered; sampled higher-degree laws and automatic feature-width expansion remain unverified/not supplied by this stage.",
+    "evidence": [
+      "tests/priors/test_quadratic_measurement.py",
+      "docs/research/issue-30-paper-status/existing-operator-proof.json"
+    ],
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "next_owner": "issue30",
+    "independent_final_acceptance": "PENDING",
+    "remaining_kind": "source_assembly_and_qualification"
+  },
+  "S1265b380f374": {
+    "public_interfaces": [
+      "MeasurementStage",
+      "draw_measurements"
+    ],
+    "documentation": [
+      "docs/issue-30-measurements.md"
+    ],
+    "verified_scope": "Existing fixed-width declared matrix maps cover low-rank/redundant projections and copied feature channels, composable with independent observation noise. Hand matrices, order, original-source restoration and archive checks are inspected.",
+    "remaining": "Random matrix/rank/source gate laws and automatic appended-feature allocation remain unverified. Fixed-width numeric mapping is the verified capability.",
+    "evidence": [
+      "tests/priors/test_linear_measurement.py",
+      "docs/research/issue-30-paper-status/existing-operator-proof.json"
+    ],
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "next_owner": "issue30",
+    "independent_final_acceptance": "PENDING",
+    "remaining_kind": "source_assembly_and_qualification"
+  }
+}

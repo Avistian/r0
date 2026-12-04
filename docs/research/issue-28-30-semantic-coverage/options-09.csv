@@ -1,0 +1,37 @@
+id,option,source,disposition,notes,status,scope_group
+ACT.gelu,gelu,L1 4.1,REQUIRED_28,Scalar/vector semantics and mathematical domain must be explicit; fixed calibration if needed.,implemented_verified,S475cb3e6d0ff
+SPEC.P25.01,"[TabPFN-2.5, 2511.08667v1](https://arxiv.org/html/2511.08667v1), §3",Accepted audit P25,SPEC_REQUIREMENT_ANCHOR,Broadening reported; exact new mechanisms unresolved,source_undisclosed,S68b262da297f
+SPEC.P35.01,"[TabPFN-3.5, 2609.17895v1](https://arxiv.org/html/2609.17895v1), §3.3",Accepted audit P35,SPEC_REQUIREMENT_ANCHOR,Broad diversity/high-cardinality/grouped extensions; algorithms undisclosed,source_undisclosed,S68b262da297f
+SPEC.G01.01,Layered sparse neural DAGs,Accepted audit G01,SPEC_REQUIREMENT_ANCHOR,P1; REQUIRED,implemented_verified,S27bbad48d6f5
+SPEC.G01.02,observed/hidden variable selections,Accepted audit G01,SPEC_REQUIREMENT_ANCHOR,P1; REQUIRED,implemented_verified,S27bbad48d6f5
+SPEC.G01.03,sparse connectivity,Accepted audit G01,SPEC_REQUIREMENT_ANCHOR,P1; REQUIRED,implemented_verified,S27bbad48d6f5
+SPEC.G02.01,Growing network with redirection,Accepted audit G02,SPEC_REQUIREMENT_ANCHOR,P2; REQUIRED. Ordinary preferential attachment is not automatically the same algorithm,implemented_verified,S27bbad48d6f5
+SPEC.G02.02,potentially disjoint components,Accepted audit G02,SPEC_REQUIREMENT_ANCHOR,P2; REQUIRED. Ordinary preferential attachment is not automatically the same algorithm,implemented_verified,S27bbad48d6f5
+SPEC.G03.01,Cauchy global/per-node connectivity propensities with forward DAG ordering,Accepted audit G03,SPEC_REQUIREMENT_ANCHOR,"I2 pinned graph; REQUIRED. Cauchy here is topology, not observation noise",implemented_verified,S85b90e0abc9b
+SPEC.G04.01,Chains,Accepted audit G04,SPEC_REQUIREMENT_ANCHOR,"L1/L2, P1/P2; REQUIRED",implemented_verified,S2d7a97e75d48
+SPEC.G04.02,common-cause/fork motifs,Accepted audit G04,SPEC_REQUIREMENT_ANCHOR,"L1/L2, P1/P2; REQUIRED",implemented_verified,S2d7a97e75d48
+SPEC.G04.03,colliders,Accepted audit G04,SPEC_REQUIREMENT_ANCHOR,"L1/L2, P1/P2; REQUIRED",implemented_verified,S2d7a97e75d48
+SPEC.G04.04,recursive/hierarchical motif assembly,Accepted audit G04,SPEC_REQUIREMENT_ANCHOR,"L1/L2, P1/P2; REQUIRED",implemented_verified,S2d7a97e75d48
+SPEC.G05.01,Acyclic edge redirection,Accepted audit G05,SPEC_REQUIREMENT_ANCHOR,L2; REQUIRED. Exact rewrite distributions are not disclosed,implemented_verified,S2d7a97e75d48
+SPEC.G05.02,local-path replacement,Accepted audit G05,SPEC_REQUIREMENT_ANCHOR,L2; REQUIRED. Exact rewrite distributions are not disclosed,implemented_verified,S2d7a97e75d48
+SPEC.G05.03,node structural transformations,Accepted audit G05,SPEC_REQUIREMENT_ANCHOR,L2; REQUIRED. Exact rewrite distributions are not disclosed,implemented_verified,S2d7a97e75d48
+SPEC.G06.01,Disconnected nuisance components,Accepted audit G06,SPEC_REQUIREMENT_ANCHOR,P2/K1; REQUIRED. Retain valid draws and diagnose,implemented_verified,S037c2adf63e9
+SPEC.G06.02,target disconnected from observed inputs,Accepted audit G06,SPEC_REQUIREMENT_ANCHOR,P2/K1; REQUIRED. Retain valid draws and diagnose,implemented_verified,S037c2adf63e9
+SPEC.G06.03,hidden ancestors,Accepted audit G06,SPEC_REQUIREMENT_ANCHOR,P2/K1; REQUIRED. Retain valid draws and diagnose,implemented_verified,S037c2adf63e9
+SPEC.G07.01,Chain-plus-skip topology,Accepted audit G07,SPEC_REQUIREMENT_ANCHOR,M2; REQUIRED,implemented_verified,S515b131c1b9f
+SPEC.G07.02,vector nodes,Accepted audit G07,SPEC_REQUIREMENT_ANCHOR,M2; REQUIRED,implemented_verified,S692de1aa6fbb
+SPEC.G07.03,nonlinear path plus direct parent projections,Accepted audit G07,SPEC_REQUIREMENT_ANCHOR,M2; REQUIRED,implemented_verified,S692de1aa6fbb
+SPEC.G08.01,Arbitrary forward Bernoulli DAGs,Accepted audit G08,SPEC_REQUIREMENT_ANCHOR,"r0 extensions; REQUIRED, not falsely attributed to a peer",implemented_verified,S27bbad48d6f5
+SPEC.G08.02,broad graph/network families accepted in interview,Accepted audit G08,SPEC_REQUIREMENT_ANCHOR,"r0 extensions; REQUIRED, not falsely attributed to a peer",implemented_verified,S3c339663bd89
+SPEC.N01.01,Standalone BNN/MLP distinct from neural SCM,Accepted audit N01,SPEC_REQUIREMENT_ANCHOR,P1; REQUIRED,implemented_verified,Sd28263d6911a
+SPEC.N01.02,"architecture, weight, bias, sparsity hyperpriors",Accepted audit N01,SPEC_REQUIREMENT_ANCHOR,P1; REQUIRED,implemented_verified,Sd28263d6911a
+SPEC.N02.01,Dense,Accepted audit N02,SPEC_REQUIREMENT_ANCHOR,P1 masks/M2 residual ideas plus accepted r0 extensions; REQUIRED,implemented_verified,Sd28263d6911a
+SPEC.N02.02,individual sparse,Accepted audit N02,SPEC_REQUIREMENT_ANCHOR,P1 masks/M2 residual ideas plus accepted r0 extensions; REQUIRED,implemented_verified,Sd28263d6911a
+SPEC.N02.03,block sparse,Accepted audit N02,SPEC_REQUIREMENT_ANCHOR,P1 masks/M2 residual ideas plus accepted r0 extensions; REQUIRED,implemented_verified,Sd28263d6911a
+SPEC.N02.04,skip,Accepted audit N02,SPEC_REQUIREMENT_ANCHOR,P1 masks/M2 residual ideas plus accepted r0 extensions; REQUIRED,implemented_verified,Sd28263d6911a
+SPEC.N02.05,residual,Accepted audit N02,SPEC_REQUIREMENT_ANCHOR,P1 masks/M2 residual ideas plus accepted r0 extensions; REQUIRED,implemented_verified,Sd28263d6911a
+SPEC.N02.06,irregular feedforward,Accepted audit N02,SPEC_REQUIREMENT_ANCHOR,P1 masks/M2 residual ideas plus accepted r0 extensions; REQUIRED,implemented_verified,Sd28263d6911a
+SPEC.N02.07,gated subnetworks,Accepted audit N02,SPEC_REQUIREMENT_ANCHOR,P1 masks/M2 residual ideas plus accepted r0 extensions; REQUIRED,implemented_verified,Sd28263d6911a
+SPEC.N03.01,Optional activations before/after neural mappings,Accepted audit N03,SPEC_REQUIREMENT_ANCHOR,I2 and accepted broad scope; REQUIRED,implemented_verified,S5e621009e978
+SPEC.N03.02,layer-specific choices,Accepted audit N03,SPEC_REQUIREMENT_ANCHOR,I2 and accepted broad scope; REQUIRED,implemented_verified,S5e621009e978
+SPEC.N03.03,scalar/vector outputs,Accepted audit N03,SPEC_REQUIREMENT_ANCHOR,I2 and accepted broad scope; REQUIRED,implemented_verified,S5e621009e978

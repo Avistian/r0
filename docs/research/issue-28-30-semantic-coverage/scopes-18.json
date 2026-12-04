@@ -1,0 +1,298 @@
+{
+  "S5039fba46755": {
+    "public_interfaces": [
+      "run_generation",
+      "load_group",
+      "OnlineDatasetStream"
+    ],
+    "verified_scope": "Actual archive/resume and online identity are retained in numerous finite public-family witnesses; trained=False acknowledgements are not training consumption evidence.",
+    "remaining": "Large-scale throughput/RSS, hosted/GPU behavior and consumed training batches remain unmeasured.",
+    "documentation": [],
+    "evidence": [
+      "https://github.com/Avistian/r0/pull/170",
+      "https://github.com/Avistian/r0/pull/175",
+      "https://github.com/Avistian/r0/pull/179"
+    ],
+    "next_owner": "root",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "remaining_kind": "source_assembly_and_qualification",
+    "independent_final_acceptance": "PENDING"
+  },
+  "S9a3d95ae7a2f": {
+    "public_interfaces": [
+      "CausalGraphPrior",
+      "sample_causal_graph"
+    ],
+    "verified_scope": "Forward Bernoulli construction retains disconnected components and literal p=0/p=1 endpoints; existing public graph tests validate sampled topology and archived provenance.",
+    "remaining": "Scoped authored r0 capability with the stated existing finite evidence; no universal numeric range, whole source-paper assembly, hosted scale or downstream usefulness acceptance.",
+    "documentation": [
+      "https://github.com/Avistian/r0/blob/4a5083cb604c0276b1cf0eb6a2ada02cc152f577/docs/issue-28-topology-sampling.md"
+    ],
+    "evidence": [
+      "tests/priors/test_causal_graph.py"
+    ],
+    "next_owner": "issue30",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "source_fidelity": "Explicit authored r0 extension; source-paper equivalence is not asserted",
+    "remaining_kind": "source_assembly_and_qualification",
+    "independent_final_acceptance": "PENDING"
+  },
+  "Sc87a12ec904c": {
+    "public_interfaces": [
+      "NetworkSamplingRequest",
+      "FrozenNetworkFunction",
+      "NetworkRecipe"
+    ],
+    "verified_scope": "Dense/skip/residual/irregular/gated standalone paths have existing sampled construction/archive checks. A literal NumPy fixture independently evaluates masked branches, softmax expert gates and projected skip addition; this qualifies the frozen computation and retained sampled paths, not all architecture priors.",
+    "remaining": "Scoped authored r0 capability with the stated existing finite evidence; no universal numeric range, whole source-paper assembly, hosted scale or downstream usefulness acceptance.",
+    "documentation": [
+      "https://github.com/Avistian/r0/blob/4a5083cb604c0276b1cf0eb6a2ada02cc152f577/docs/issue-28-structural-networks.md"
+    ],
+    "evidence": [
+      "tests/priors/test_structural_networks.py"
+    ],
+    "next_owner": "issue30",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "source_fidelity": "Explicit authored r0 extension; source-paper equivalence is not asserted",
+    "remaining_kind": "source_assembly_and_qualification",
+    "independent_final_acceptance": "PENDING"
+  },
+  "S033f3433a93e": {
+    "public_interfaces": [
+      "CausalRecipe",
+      "CausalNode"
+    ],
+    "verified_scope": "The authored forward cause-to-effect path is checked against the literal three-node equations A=1,B=2A+0.5,C=-A+3B-1=5.5, including observed source channels and emitted targets.",
+    "remaining": "Scoped authored r0 capability with the stated existing finite evidence; no universal numeric range, whole source-paper assembly, hosted scale or downstream usefulness acceptance.",
+    "documentation": [
+      "https://github.com/Avistian/r0/blob/4a5083cb604c0276b1cf0eb6a2ada02cc152f577/docs/research/0028-worked-mechanisms.md"
+    ],
+    "evidence": [
+      "tests/priors/test_causal_generation.py"
+    ],
+    "next_owner": "issue30",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "source_fidelity": "Explicit authored r0 extension; source-paper equivalence is not asserted",
+    "remaining_kind": "source_assembly_and_qualification",
+    "independent_final_acceptance": "PENDING"
+  },
+  "S0c84afcb2de3": {
+    "public_interfaces": [
+      "NativeVectorRecipe",
+      "NetworkObservationRequest"
+    ],
+    "verified_scope": "Partial vector/channel observation preserves actual selected channel values and independent one-hot descendant equations; typed sibling readouts and forbidden direct target exposure have literal tests.",
+    "remaining": "Scoped authored r0 capability with the stated existing finite evidence; no universal numeric range, whole source-paper assembly, hosted scale or downstream usefulness acceptance.",
+    "documentation": [
+      "https://github.com/Avistian/r0/blob/4a5083cb604c0276b1cf0eb6a2ada02cc152f577/docs/issue-28-native-vectors.md"
+    ],
+    "evidence": [
+      "tests/priors/test_native_vectors.py",
+      "tests/priors/test_network_observations.py"
+    ],
+    "next_owner": "issue30",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "source_fidelity": "Explicit authored r0 extension; source-paper equivalence is not asserted",
+    "remaining_kind": "source_assembly_and_qualification",
+    "independent_final_acceptance": "PENDING"
+  },
+  "Sb845fa416580": {
+    "public_interfaces": [
+      "JointFunctionPrior",
+      "materialize_joint_function"
+    ],
+    "verified_scope": "Dimension-changing linear edges have an independent basis-row oracle exposing output-by-input matrix orientation; graph integration preserves explicit node widths rather than requiring scalar edges.",
+    "remaining": "Scoped authored r0 capability with the stated existing finite evidence; no universal numeric range, whole source-paper assembly, hosted scale or downstream usefulness acceptance.",
+    "documentation": [
+      "https://github.com/Avistian/r0/blob/4a5083cb604c0276b1cf0eb6a2ada02cc152f577/docs/issue-28-functional-graph-integration.md"
+    ],
+    "evidence": [
+      "tests/priors/test_joint_function_realization.py"
+    ],
+    "next_owner": "issue30",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "source_fidelity": "Explicit authored r0 extension; source-paper equivalence is not asserted",
+    "remaining_kind": "source_assembly_and_qualification",
+    "independent_final_acceptance": "PENDING"
+  },
+  "Scfa01acacb39": {
+    "public_interfaces": [
+      "CategoricalSampler",
+      "CategoricalParameter"
+    ],
+    "verified_scope": "Named categorical global/meta/local preference modes retain shared law ownership or refreshed local draws with strict changed-contract refusal. Existing categorical preference tests check shared polynomial law custody and independent local outcomes; scope is ownership/realization, not source mixture tuning.",
+    "remaining": "Scoped authored r0 capability with the stated existing finite evidence; no universal numeric range, whole source-paper assembly, hosted scale or downstream usefulness acceptance.",
+    "documentation": [
+      "https://github.com/Avistian/r0/blob/4a5083cb604c0276b1cf0eb6a2ada02cc152f577/docs/issue-28-parameter-preferences.md"
+    ],
+    "evidence": [
+      "tests/priors/test_categorical_preferences.py",
+      "tests/priors/test_parameter_preferences.py"
+    ],
+    "next_owner": "issue30",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "source_fidelity": "Explicit authored r0 extension; source-paper equivalence is not asserted",
+    "remaining_kind": "source_assembly_and_qualification",
+    "independent_final_acceptance": "PENDING"
+  },
+  "S702226724b5b": {
+    "public_interfaces": [
+      "CalibratedActivation",
+      "calibrate_source_activation"
+    ],
+    "verified_scope": "Independent fixed calibration is checked against a worked two-point standardization equation and reused unchanged when task rows/context sizes change; task-row refitting is not substituted.",
+    "remaining": "Scoped authored r0 capability with the stated existing finite evidence; no universal numeric range, whole source-paper assembly, hosted scale or downstream usefulness acceptance.",
+    "documentation": [
+      "https://github.com/Avistian/r0/blob/4a5083cb604c0276b1cf0eb6a2ada02cc152f577/docs/issue-28-nonlinear-mechanisms.md"
+    ],
+    "evidence": [
+      "tests/priors/test_calibrated_activations.py"
+    ],
+    "next_owner": "issue30",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "source_fidelity": "Explicit authored r0 extension; source-paper equivalence is not asserted",
+    "remaining_kind": "source_assembly_and_qualification",
+    "independent_final_acceptance": "PENDING"
+  },
+  "Sd57833734570": {
+    "public_interfaces": [
+      "NativeVectorRecipe",
+      "HardIntervention"
+    ],
+    "verified_scope": "Partial channel clamps preserve joint siblings and encoded descendants; full-clamp bypass, source-stage custody and independent native-category numeric witnesses qualify channel intervention behavior.",
+    "remaining": "Scoped authored r0 capability with the stated existing finite evidence; no universal numeric range, whole source-paper assembly, hosted scale or downstream usefulness acceptance.",
+    "documentation": [
+      "https://github.com/Avistian/r0/blob/4a5083cb604c0276b1cf0eb6a2ada02cc152f577/docs/issue-28-vector-interventions.md"
+    ],
+    "evidence": [
+      "tests/priors/test_native_vector_interventions.py",
+      "https://github.com/Avistian/r0/blob/0600d2a/docs/research/native-category-numerics/semantic-claims.json"
+    ],
+    "next_owner": "issue30",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "source_fidelity": "Explicit authored r0 extension; source-paper equivalence is not asserted",
+    "remaining_kind": "source_assembly_and_qualification",
+    "independent_final_acceptance": "PENDING"
+  },
+  "Seb9077408874": {
+    "public_interfaces": [
+      "CausalRecipe",
+      "CausalNode"
+    ],
+    "verified_scope": "The literal three-vector-node fixture selects observations from different nodes/channels and independently expects inputs[1,-5.5] and target-6.5; inspected trace dependencies and frozen archive replay agree.",
+    "remaining": "This finite authored mixed-subset capability is not universal observation-policy, sampled selection-prior or downstream usefulness acceptance.",
+    "documentation": [
+      "https://github.com/Avistian/r0/blob/4a5083cb604c0276b1cf0eb6a2ada02cc152f577/docs/research/0028-worked-mechanisms.md"
+    ],
+    "evidence": [
+      "tests/priors/test_causal_generation.py"
+    ],
+    "next_owner": "issue30",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "source_fidelity": "Explicit authored r0 observation; no complete source-paper equivalence",
+    "remaining_kind": "source_assembly_and_qualification",
+    "independent_final_acceptance": "PENDING"
+  },
+  "S61ddf75cf661": {
+    "public_interfaces": [
+      "NativeVectorRecipe"
+    ],
+    "verified_scope": "The three named A1 component configs deliver regression/binary/multiclass without any posthoc target observation transform; six-task replay/archive/online witness retains the frozen native target mechanism.",
+    "remaining": "This verifies absence of a posthoc warp in these explicit configs; it does not enforce all caller-built A1-like compositions or establish the paper final signal filter.",
+    "documentation": [
+      "https://github.com/Avistian/r0/blob/261aa4d/docs/issue-30-a1-native-assembly.md"
+    ],
+    "evidence": [],
+    "next_owner": "issue30",
+    "implementation_reference": "proposed PR235:261aa4d",
+    "source_fidelity": "qualified finite component/adaptation; no complete source-paper equivalence",
+    "remaining_kind": "source_assembly_and_qualification",
+    "independent_final_acceptance": "PENDING"
+  },
+  "S750dd32f898f": {
+    "public_interfaces": [
+      "KumoCoarseningObservationStage"
+    ],
+    "verified_scope": "Named stage2+ Kumo coarsening binds the disclosed10% table gate to explicitly configured feature-share selection and2–8-level equal-frequency or rounding choices. Nine focused checks and14 independent scalar cases pass with retained public transport.",
+    "remaining": "Source feature-share/level/mode/round-step and fitting conventions remain explicit adaptations. A gate probability is not the observed activity rate; constants and ties may produce fewer occupied levels.",
+    "documentation": [
+      "https://github.com/Avistian/r0/blob/78c665f/docs/issue-30-kumo-coarsening.md"
+    ],
+    "evidence": [],
+    "next_owner": "issue29",
+    "implementation_reference": "proposed PR238:78c665f",
+    "source_fidelity": "qualified finite component/adaptation; no complete source-paper equivalence",
+    "remaining_kind": "source_assembly_and_qualification",
+    "independent_final_acceptance": "PENDING"
+  },
+  "Sc5483f0f1344": {
+    "public_interfaces": [
+      "KumoHighCardinalityPlan",
+      "KumoHighCardinalityObservationStage"
+    ],
+    "verified_scope": "KumoHighCardinalityPlan binds stage2/3, the0.05 table gate,>=201 rows and1–3 selected numerical columns to explicitly configured power-law rank buckets with>200 occupied fit categories. Nine focused checks and four-shape/12-column independent scalar allocation witnesses pass, including retained fit/observed counts and public transport.",
+    "remaining": "Category/exponent choices, positive integer largest-remainder allocation, row-index tie rule and context/population scope are explicit source-undisclosed adaptations. All-tied rows may receive different row-order codes; gate probability is not realized application rate; infeasible chosen columns are retained rather than rerolled.",
+    "documentation": [
+      "https://github.com/Avistian/r0/blob/c7c5cb9/docs/issue-30-kumo-high-cardinality.md"
+    ],
+    "evidence": [],
+    "next_owner": "issue29",
+    "implementation_reference": "proposed PR243:c7c5cb9",
+    "source_fidelity": "qualified finite component/adaptation; no complete source-paper equivalence",
+    "remaining_kind": "source_assembly_and_qualification",
+    "independent_final_acceptance": "PENDING"
+  },
+  "Sf6648d813366": {
+    "public_interfaces": [
+      "generate_dual_targets",
+      "DualTargetRecipe"
+    ],
+    "verified_scope": "Existing generate_dual_targets/DualTargetRecipe retains continuous and fixed-threshold categorical views of the identical underlying table and split. Runnable dual-target config, focused mapping checks, JSON recipe replay and ZIP roundtrip are documented on the pinned main baseline.",
+    "remaining": "Named r0 reconstruction uses explicit fixed cutpoints and upper ties without query fitting; G1 exact class mapping and whole source profile remain undisclosed/unverified.",
+    "documentation": [
+      "https://github.com/Avistian/r0/blob/4a5083cb604c0276b1cf0eb6a2ada02cc152f577/docs/issue-28-atomic-delivery.md"
+    ],
+    "evidence": [],
+    "next_owner": "issue28",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577; inspected retained older scoped evidence",
+    "source_fidelity": "qualified finite component/adaptation; no complete source-paper equivalence",
+    "remaining_kind": "source_assembly_and_qualification",
+    "independent_final_acceptance": "PENDING"
+  },
+  "Sbe673a1c0907": {
+    "public_interfaces": [
+      "CausalActivation",
+      "FrozenRFFFunction"
+    ],
+    "verified_scope": "Existing frozen sinusoidal/RFF configuration retains two256-row independent NumPy sine-equation checks (max errors9.548e-15/7.744e-15), deterministic regeneration and numerical trace inspection on the documented historical baseline.",
+    "remaining": "These are inspected retained historical results, not a fresh run in this reconciliation. Peer frequency distribution/full prior remain undisclosed; no GPU or scaling claim.",
+    "documentation": [
+      "https://github.com/Avistian/r0/blob/4a5083cb604c0276b1cf0eb6a2ada02cc152f577/docs/issue-28-atomic-delivery.md"
+    ],
+    "evidence": [],
+    "next_owner": "issue28",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577; inspected retained older scoped evidence",
+    "source_fidelity": "qualified finite component/adaptation; no complete source-paper equivalence",
+    "remaining_kind": "source_assembly_and_qualification",
+    "independent_final_acceptance": "PENDING"
+  },
+  "Sdf393a03a0f8": {
+    "public_interfaces": [
+      "NativeCausalRecipe",
+      "NativeVectorRecipe",
+      "ConvertedCausalRecipe"
+    ],
+    "verified_scope": "Existing bounded100-class native/native-vector/converted configurations generated512-row/eight-feature tasks, retained declared vocabularies and saved/loaded outputs, with independent matrix/softmax probability checks.",
+    "remaining": "P35 specifies emphasis on high-cardinality variables but no synthetic cardinality law/bound. The bounded r0 capability is verified; peer distribution remains undisclosed and empty classes stay legal.",
+    "documentation": [
+      "https://github.com/Avistian/r0/blob/4a5083c/docs/issue-28-network-resource-measurements.md"
+    ],
+    "evidence": [],
+    "next_owner": "issue28",
+    "implementation_reference": "main:4a5083c; inspected retained bounded resource/probability evidence",
+    "source_fidelity": "bounded r0 capability; P35 synthetic distribution and bound source_undisclosed",
+    "remaining_kind": "source_assembly_and_qualification",
+    "independent_final_acceptance": "PENDING"
+  }
+}

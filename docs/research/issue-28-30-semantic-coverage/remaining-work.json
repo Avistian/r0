@@ -1,0 +1,269 @@
+{
+  "version": "remaining-work-boundaries-v1",
+  "whole_requirement_acceptance": "PENDING",
+  "source_prior_equivalence": "NOT_ESTABLISHED",
+  "concrete_unpublished_implementation": [],
+  "finite_evidence_pending_publication": [],
+  "source_qualifications": [
+    {
+      "id": "G1.boundary.03",
+      "option": "Class balance policy",
+      "remaining": "Source concentrations and class-balance/target-coupling laws remain caller supplied; finite observed proportions are not guaranteed."
+    },
+    {
+      "id": "P35.unknown.01",
+      "option": "Unnamed expanded generator algorithms",
+      "remaining": "Requires source disclosure or explicit accepted disposition; do not invent a private law."
+    },
+    {
+      "id": "P25.unknown.01",
+      "option": "Unnamed broadened synthetic distributions",
+      "remaining": "Requires source disclosure or explicit accepted disposition; do not invent a private law."
+    },
+    {
+      "id": "P3.unknown.01",
+      "option": "Unnamed graph algorithms",
+      "remaining": "Requires source disclosure or explicit accepted disposition; do not invent a private law."
+    },
+    {
+      "id": "P3.unknown.02",
+      "option": "Unnamed combiner algorithms",
+      "remaining": "Requires source disclosure or explicit accepted disposition; do not invent a private law."
+    },
+    {
+      "id": "P3.unknown.03",
+      "option": "Unnamed categorical variants",
+      "remaining": "Requires source disclosure or explicit accepted disposition; do not invent a private law."
+    },
+    {
+      "id": "P1.root.03",
+      "option": "Multivariate-distribution roots",
+      "remaining": "Requires source disclosure or explicit accepted disposition; do not invent a private law."
+    },
+    {
+      "id": "L2.structure.07",
+      "option": "Recursive motif expansion",
+      "remaining": "Exact motif selection, recursive-expansion probabilities and redirect/path/bypass rewrite rates are undisclosed. Existing motif/edge-delta tests constrain the implemented adaptations; no complete LimiX topology distribution is reconstructed."
+    },
+    {
+      "id": "L2.structure.08",
+      "option": "Acyclic edge redirection",
+      "remaining": "Exact motif selection, recursive-expansion probabilities and redirect/path/bypass rewrite rates are undisclosed. Existing motif/edge-delta tests constrain the implemented adaptations; no complete LimiX topology distribution is reconstructed."
+    },
+    {
+      "id": "L2.structure.09",
+      "option": "Local-path replacement",
+      "remaining": "Exact motif selection, recursive-expansion probabilities and redirect/path/bypass rewrite rates are undisclosed. Existing motif/edge-delta tests constrain the implemented adaptations; no complete LimiX topology distribution is reconstructed."
+    },
+    {
+      "id": "L2.structure.10",
+      "option": "Node structural transformation",
+      "remaining": "Exact motif selection, recursive-expansion probabilities and redirect/path/bypass rewrite rates are undisclosed. Existing motif/edge-delta tests constrain the implemented adaptations; no complete LimiX topology distribution is reconstructed."
+    },
+    {
+      "id": "L2.structure.11",
+      "option": "MLP edge",
+      "remaining": "Exact source neural architecture ranges, parameter/init mixtures and cross-edge coupling are undisclosed. Explicit sampled/frozen neural edges exist; a complete named LimiX neural-prior distribution is not established by component tests."
+    },
+    {
+      "id": "L2.structure.14",
+      "option": "Kernel edge",
+      "remaining": "The exact source kernel catalog, spectrum/hyperparameter distributions and global-profile coupling remain undisclosed. Frozen random-feature kernels are an explicit finite representation, not an unnamed full source kernel prior."
+    },
+    {
+      "id": "L2.structure.15",
+      "option": "Piecewise edge",
+      "remaining": "Exact source piecewise/periodic family selection, breakpoints/frequencies and parameter distributions remain undisclosed. Existing neural/activation compositions supply the capability; no source-specific standalone sampled law is inferred."
+    },
+    {
+      "id": "L2.structure.16",
+      "option": "Periodic edge",
+      "remaining": "Exact source piecewise/periodic family selection, breakpoints/frequencies and parameter distributions remain undisclosed. Existing neural/activation compositions supply the capability; no source-specific standalone sampled law is inferred."
+    },
+    {
+      "id": "L2.structure.21",
+      "option": "Neural aggregation",
+      "remaining": "Exact source reducer-family probabilities, weight distributions and neural reducer architectures are undisclosed. Mean, normalized weighted mean and neural reducers remain separately executable; no full source joint mixture is inferred."
+    },
+    {
+      "id": "L2.structure.22",
+      "option": "Root-law parameter variation",
+      "remaining": "Exact source root-family catalog, parameter ranges and cross-root/global-profile coupling remain undisclosed. Independently keyed explicit per-root laws exist."
+    },
+    {
+      "id": "L2.unknown.01",
+      "option": "CNN axis",
+      "remaining": "Source-specific assembly, unspecified distributions and independent whole-requirement acceptance remain unverified; inspect the retained component scope."
+    },
+    {
+      "id": "L2.unknown.02",
+      "option": "Unnamed root-law catalog",
+      "remaining": "Source-specific assembly, unspecified distributions and independent whole-requirement acceptance remain unverified; inspect the retained component scope."
+    },
+    {
+      "id": "L2.unknown.03",
+      "option": "Unnamed kernel catalog",
+      "remaining": "Source-specific assembly, unspecified distributions and independent whole-requirement acceptance remain unverified; inspect the retained component scope."
+    },
+    {
+      "id": "L2.boundary.03",
+      "option": "Monotone observation warp",
+      "remaining": "Exact source measurement-family probabilities, parameters, column selections and composition ordering remain undisclosed. Explicit affine, signed-power/tanh, exponential and ordered maps exist; signed variants are named adaptations where the source omits domains."
+    },
+    {
+      "id": "L2.boundary.05",
+      "option": "Exponential observation warp",
+      "remaining": "Exact source measurement-family probabilities, parameters, column selections and composition ordering remain undisclosed. Explicit affine, signed-power/tanh, exponential and ordered maps exist; signed variants are named adaptations where the source omits domains."
+    },
+    {
+      "id": "L2.boundary.07",
+      "option": "Random-interval classification",
+      "remaining": "Exact source class-count, random-interval, frequency/concentration and fit-scope distributions remain undisclosed. Existing threshold, class-frequency and value/rank adapters provide explicit alternatives without asserting source equivalence."
+    },
+    {
+      "id": "L2.boundary.08",
+      "option": "Varied class frequencies",
+      "remaining": "Exact source class-count, random-interval, frequency/concentration and fit-scope distributions remain undisclosed. Existing threshold, class-frequency and value/rank adapters provide explicit alternatives without asserting source equivalence."
+    },
+    {
+      "id": "A1.unknown.01",
+      "option": "Unnamed richer function catalog",
+      "remaining": "Requires source disclosure or explicit accepted disposition; do not invent a private law."
+    },
+    {
+      "id": "A1.unknown.02",
+      "option": "Unnamed additional frequency-distribution catalog",
+      "remaining": "Requires source disclosure or explicit accepted disposition; do not invent a private law."
+    },
+    {
+      "id": "A1.unknown.03",
+      "option": "Converter-versus-function description ambiguity",
+      "remaining": "Requires source disclosure or explicit accepted disposition; do not invent a private law."
+    },
+    {
+      "id": "SPEC.P25.01",
+      "option": "[TabPFN-2.5, 2511.08667v1](https://arxiv.org/html/2511.08667v1), §3",
+      "remaining": "Primary source disclosure or an explicitly accepted named reconstruction is required; do not infer an undisclosed catalog from broad prose."
+    },
+    {
+      "id": "SPEC.P35.01",
+      "option": "[TabPFN-3.5, 2609.17895v1](https://arxiv.org/html/2609.17895v1), §3.3",
+      "remaining": "Primary source disclosure or an explicitly accepted named reconstruction is required; do not infer an undisclosed catalog from broad prose."
+    },
+    {
+      "id": "M2.selection.03",
+      "option": "Random variable selection",
+      "remaining": "Pin the paper-specific candidate catalog, role ordering and selection settings before source equivalence."
+    },
+    {
+      "id": "PFN.function.03",
+      "option": "Gaussian-weight random BNN",
+      "remaining": "Exact undisclosed chosen settings and full source joint law remain unknown; inspect source-specific integer-bin and initializer receipts."
+    },
+    {
+      "id": "PFN.function.04",
+      "option": "Gaussian input BNN",
+      "remaining": "Exact undisclosed chosen settings and full source joint law remain unknown; inspect source-specific integer-bin and initializer receipts."
+    },
+    {
+      "id": "PFN.function.05",
+      "option": "Depth hyperprior",
+      "remaining": "Exact undisclosed chosen settings and full source joint law remain unknown; inspect source-specific integer-bin and initializer receipts."
+    },
+    {
+      "id": "PFN.function.06",
+      "option": "Width hyperprior",
+      "remaining": "Exact undisclosed chosen settings and full source joint law remain unknown; inspect source-specific integer-bin and initializer receipts."
+    },
+    {
+      "id": "PFN.function.07",
+      "option": "Beta sparsity hyperprior",
+      "remaining": "Exact undisclosed chosen settings and full source joint law remain unknown; inspect source-specific integer-bin and initializer receipts."
+    },
+    {
+      "id": "PFN.function.08",
+      "option": "Per-unit Gaussian noise",
+      "remaining": "Exact undisclosed chosen settings and full source joint law remain unknown; inspect source-specific integer-bin and initializer receipts."
+    },
+    {
+      "id": "PFN.function.09",
+      "option": "Tanh BNN",
+      "remaining": "Exact undisclosed chosen settings and full source joint law remain unknown; inspect source-specific integer-bin and initializer receipts."
+    },
+    {
+      "id": "PFN.function.10",
+      "option": "ReLU BNN",
+      "remaining": "Exact undisclosed chosen settings and full source joint law remain unknown; inspect source-specific integer-bin and initializer receipts."
+    },
+    {
+      "id": "L1.graph.03",
+      "option": "Recursive assembly joining new child to existing parents",
+      "remaining": "The LimiX LCS topology/parent-count/recursive-assembly mixing law is undisclosed. Existing single/multiple-parent DAG and forward recursive components are executable; a fixed authored graph is not independent proof of a sampled source topology law."
+    },
+    {
+      "id": "L1.graph.04",
+      "option": "Independently sampled root laws",
+      "remaining": "Exact source root-family catalog, parameter ranges and cross-root/global-profile coupling remain undisclosed. Independently keyed explicit per-root laws exist."
+    },
+    {
+      "id": "L1.graph.05",
+      "option": "Edge-specific neural architecture",
+      "remaining": "Exact source neural architecture ranges, parameter/init mixtures and cross-edge coupling are undisclosed. Explicit sampled/frozen neural edges exist; a complete named LimiX neural-prior distribution is not established by component tests."
+    },
+    {
+      "id": "L1.graph.06",
+      "option": "Xavier initialization",
+      "remaining": "Exact source neural architecture ranges, parameter/init mixtures and cross-edge coupling are undisclosed. Explicit sampled/frozen neural edges exist; a complete named LimiX neural-prior distribution is not established by component tests."
+    },
+    {
+      "id": "L1.graph.07",
+      "option": "He initialization",
+      "remaining": "Exact source neural architecture ranges, parameter/init mixtures and cross-edge coupling are undisclosed. Explicit sampled/frozen neural edges exist; a complete named LimiX neural-prior distribution is not established by component tests."
+    },
+    {
+      "id": "L1.graph.12",
+      "option": "MLP aggregation",
+      "remaining": "Exact source reducer-family probabilities, weight distributions and neural reducer architectures are undisclosed. Mean, normalized weighted mean and neural reducers remain separately executable; no full source joint mixture is inferred."
+    },
+    {
+      "id": "L1.boundary.05",
+      "option": "Classification discretization",
+      "remaining": "Exact LimiX discretization thresholds, class-count and frequency laws remain undisclosed; caller-declared continuous-to-class threshold/frequency recipes are implemented."
+    }
+  ],
+  "external_scientific_work": [
+    {
+      "ids": [
+        "M1.boundary.01"
+      ],
+      "work": "Separately pretrained foundation-model cross-prior G matrix and real-data P vector, matched-budget mixture benefit and sample efficiency; raw-task agreement is not a substitute.",
+      "status": "NOT_MEASURED"
+    },
+    {
+      "ids": [
+        "CORPUS.boundary.06"
+      ],
+      "work": "Named fixed-protocol foundation-model comparison.",
+      "status": "NOT_MEASURED"
+    },
+    {
+      "ids": [
+        "P1.boundary.08"
+      ],
+      "work": "Source inference-only ensemble/power-scaling delivery.",
+      "status": "OUTSIDE_PRETRAINING_IMPLEMENTATION"
+    }
+  ],
+  "supported_boundaries": [
+    "Fresh native quality supports all eight existing function families and native-parent frozen functions after PR269. Native-vector fresh construction and nested categorical-quality outer failure binding remain separate unsupported lifecycles; backend errors abort with retained prefixes instead of invented retries.",
+    "Full-hyperprior interventions support scalar functional one-label graphs without node pipelines; caller supplies same-family priors.",
+    "Finite fixtures do not establish all topology/converter/backend/observation/intervention Cartesian compositions.",
+    "Hosted/GPU/100M throughput, browser behavior and foundation-model training benefits retain their own NOT_RUN/NOT_MEASURED boundaries."
+  ],
+  "count_warning": "Requirement rows are not distinct generators or a completion percentage; zero unpublished implementation rows is not whole-paper or scientific acceptance.",
+  "published_finite_closures": {
+    "A1_LimiX": "PR266:7b93dcb3c5f87f44ed383f5cde06e4be1413eca8",
+    "M1_mixture": "PR267:d986faf5e3997e53a86e3743c2c2665aa22780ea",
+    "graph_network_join": "PR264:a67801f08052af393c88125418f9c07975cdd57c"
+  }
+}

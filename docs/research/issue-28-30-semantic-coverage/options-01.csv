@@ -1,0 +1,37 @@
+id,option,source,disposition,notes,status,scope_group
+P1.graph.01,Layered sparse neural DAG,P1 C.1/C.2.2/Table5,REQUIRED_28,,implemented_verified,Sbeb7957f1161
+P1.graph.02,Random observed feature nodes,P1 C.1/C.2.2/Table5,REQUIRED_28,,implemented_verified,Se2777d1ad55d
+P1.graph.03,Random internal target node,P1 C.1/C.2.2/Table5,REQUIRED_28,,implemented_verified,S01943453fdf1
+P1.graph.04,Final-layer target node,P1 C.1/C.2.2/Table5,REQUIRED_28,,implemented_verified,S01943453fdf1
+P1.graph.05,Hidden unobserved nodes,P1 C.1/C.2.2/Table5,REQUIRED_28,,implemented_verified,S01943453fdf1
+P1.graph.06,Contiguous block feature selection,P1 C.1/C.2.2/Table5,REQUIRED_28,,implemented_verified,S01943453fdf1
+P1.graph.07,Unrestricted feature selection,P1 C.1/C.2.2/Table5,REQUIRED_28,,implemented_verified,S01943453fdf1
+P1.graph.08,Preserved feature order,P1 C.1/C.2.2/Table5,REQUIRED_28,,implemented_verified,S01943453fdf1
+P1.graph.09,Permuted feature order,P1 C.1/C.2.2/Table5,REQUIRED_28,,implemented_verified,S01943453fdf1
+P1.net.01,Standalone random BNN,P1 4.4/C.2.3/Table5,REQUIRED_28,,implemented_verified,Sd507c263e788
+P1.net.02,Individual edge masks,P1 4.4/C.2.3/Table5,REQUIRED_28,,implemented_verified,Sa69a76610f0a
+P1.net.03,Block weight masks,P1 4.4/C.2.3/Table5,REQUIRED_28,,implemented_verified,Sa69a76610f0a
+P1.net.04,Input importance multipliers,P1 4.4/C.2.3/Table5,REQUIRED_28,,implemented_verified,Sfd625092d420
+P1.net.05,Shared node-noise statistics,P1 4.4/C.2.3/Table5,REQUIRED_28,,implemented_verified,S7eaba7974d1c
+P1.net.06,Per-node noise statistics,P1 4.4/C.2.3/Table5,REQUIRED_28,,implemented_verified,Sa69a76610f0a
+P1.net.07,Architecture TNLU hyperprior,P1 4.4/C.2.3/Table5,REQUIRED_28,,implemented_verified,Sa69a76610f0a
+P1.net.08,Weight-scale TNLU hyperprior,P1 4.4/C.2.3/Table5,REQUIRED_28,,implemented_verified,Sa69a76610f0a
+P1.net.09,Noise-scale TNLU hyperprior,P1 4.4/C.2.3/Table5,REQUIRED_28,,implemented_verified,Sfd625092d420
+P1.net.10,Beta dropout hyperprior,P1 4.4/C.2.3/Table5,REQUIRED_28,,implemented_verified,Sa69a76610f0a
+P1.root.01,Gaussian roots,P1 C.2.3,REQUIRED_28,,implemented_verified,S76109355741e
+P1.root.02,Zipfian roots,P1 C.2.3,REQUIRED_28,,implemented_verified,S27c1023bc44c
+P1.root.03,Multivariate-distribution roots,P1 C.2.3,REQUIRED_28,Paper name underspecified; do not equate with code multinomial.,source_undisclosed,S949aa6b45b7b
+P1.code.01,Activation-linear-noise ordering,P1C mlp.py,REQUIRED_28,Paper C.1 instead writes activation(weighted parents + noise). Preserve both.,implemented_verified,S53f85a073a93
+P1.code.02,"Uniform[0,1] roots",P1C mlp.py,REQUIRED_28,,implemented_verified,S76109355741e
+P1.code.03,Pre-sampled root means and scales,P1C mlp.py,REQUIRED_28,,implemented_verified,S27c1023bc44c
+P1.code.04,Standard-normal roots,P1C mlp.py,REQUIRED_28,,implemented_verified,S27c1023bc44c
+P1.code.05,Multinomial root categories,P1C mlp.py,REQUIRED_28,Code normalizes using generated batch; fixed calibration adaptation required.,implemented_verified,S3d7388e5c247
+P1.code.06,Clipped Zipf roots,P1C mlp.py,REQUIRED_28,"Exponent 2+2U; clip at10 then batch-center. Clipping is an explicit reference law, not silent repair.",implemented_verified,S27c1023bc44c
+P1.code.07,Individual-mask source scaling,P1C mlp.py,REQUIRED_28,"init_std/(1-p**e), e=1 or1/2; differs from usual sqrt(1-p).",implemented_verified,S3a254bd76244
+P1.code.08,Block-mask source scaling,P1C mlp.py,REQUIRED_28,Disjoint diagonal blocks; scale by keep_probability**e.,implemented_verified,S53f85a073a93
+P1.code.09,First layer exempt from individual dropout,P1C mlp.py,REQUIRED_28,,implemented_verified,S53f85a073a93
+P1.code.10,Framework-default affine biases,P1C mlp.py,REQUIRED_28,,implemented_verified,S53f85a073a93
+P1.code.11,Homogeneous activations,P1C mlp.py,REQUIRED_28,,implemented_verified,S53f85a073a93
+P1.code.12,Mixed layer activations,P1C mlp.py,REQUIRED_28,,implemented_verified,S53f85a073a93
+P1.code.13,Per-channel half-normal innovation scales,P1C mlp.py,REQUIRED_28,,implemented_verified,S53f85a073a93
+P1.code.14,Multi-node class readout,P1C mlp.py,REQUIRED_28,Separate from single-score threshold adapter; downstream adapter needed.,implemented_verified,S53f85a073a93

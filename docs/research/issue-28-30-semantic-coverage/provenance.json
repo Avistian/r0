@@ -1,0 +1,145 @@
+{
+  "note": "Pinned published author ledgers and explicitly named later PR overlays. Hashes identify snapshots; they are not independent semantic verification. Earlier L1/L2 draft provenance is superseded by published PR231; later PR223 overrides its historical edge-noise WIP.",
+  "inputs": [
+    {
+      "path": "summary.json",
+      "commit": "18705837f3e88a09e99d8e93ae9d986f2f26790c",
+      "sha256": "f24b62ec388ce7c9c15373fd31e6b344d54aa2b1085ba6e7084053dcf751bff7"
+    },
+    {
+      "path": "options-01.csv",
+      "commit": "18705837f3e88a09e99d8e93ae9d986f2f26790c",
+      "sha256": "6da85fb8cd7ce212f405558ae4ab25295f1fc06d83cf50c01d3b2d6923c4df9e"
+    },
+    {
+      "path": "options-02.csv",
+      "commit": "18705837f3e88a09e99d8e93ae9d986f2f26790c",
+      "sha256": "126b7368c1b064da5007691f16d501b2a651dca9b52fb022455b7ed400ea3486"
+    },
+    {
+      "path": "options-03.csv",
+      "commit": "18705837f3e88a09e99d8e93ae9d986f2f26790c",
+      "sha256": "6a1d381b20d05d71335d308037d788b9126657cd22f4b9633cf30acd16f3e2f6"
+    },
+    {
+      "path": "options-04.csv",
+      "commit": "18705837f3e88a09e99d8e93ae9d986f2f26790c",
+      "sha256": "a57b6c98acfdafe53092b45f34bcf8ddc02925636f0ccd7e2ec8e2f20f1fcaed"
+    },
+    {
+      "path": "options-05.csv",
+      "commit": "18705837f3e88a09e99d8e93ae9d986f2f26790c",
+      "sha256": "6ecbd23eb145b2ca8105ac992bfc0fed86abd465c0091de34c581822601f5ba6"
+    },
+    {
+      "path": "options-06.csv",
+      "commit": "18705837f3e88a09e99d8e93ae9d986f2f26790c",
+      "sha256": "2d9b8496221f583ce37516cb2d9b86a0185b5aed414eb9771d253d59a1b00fa3"
+    },
+    {
+      "path": "options-07.csv",
+      "commit": "18705837f3e88a09e99d8e93ae9d986f2f26790c",
+      "sha256": "411cdea211eb33f75e8ef714cc7de5a3ff45a8e34631558855310b3d5b8b2ca1"
+    },
+    {
+      "path": "options-08.csv",
+      "commit": "18705837f3e88a09e99d8e93ae9d986f2f26790c",
+      "sha256": "6bed68bca0785a7925f0546e261ac3d9e4e3721abfa3a22d22c79386feb1c1eb"
+    },
+    {
+      "path": "0028-tree-scoped-acceptance.json",
+      "commit": "e9603a7",
+      "sha256": "eba46011afeac5b293fc250e0170fa6f4d9353b467a56db6650e6398f7f65a95"
+    },
+    {
+      "path": "records-01.json",
+      "commit": "06cd54c",
+      "sha256": "8ac9371d161976c406701b354e5774725c16e747514e4253e8d177883b91c619"
+    },
+    {
+      "path": "records-02.json",
+      "commit": "06cd54c",
+      "sha256": "7b2d3635864975b0a2593ba42d4e1ace4ed062a901edefd2958aded811a9d1eb"
+    },
+    {
+      "path": "records-03.json",
+      "commit": "06cd54c",
+      "sha256": "4c4f4594de46102d62c5694d6e5d857e0035b1d8a0eb50d3a9dfc8b12ce16d93"
+    },
+    {
+      "path": "records-04.json",
+      "commit": "06cd54c",
+      "sha256": "827fffbbd66bb839094efa3af53ad88280a8a58906b625099bb26aab10124ec9"
+    },
+    {
+      "path": "records-05.json",
+      "commit": "06cd54c",
+      "sha256": "b75deb26037e3a450df245a3dd884cd1a9fe3c8619b811bd2f92c9bf58818551"
+    },
+    {
+      "path": "records-06.json",
+      "commit": "06cd54c",
+      "sha256": "ed4cf68d4089df6938a564ece23c30ba69f5d7f0717b1e6b38ac88a1d337506e"
+    },
+    {
+      "path": "records-07.json",
+      "commit": "06cd54c",
+      "sha256": "2487f187f470c2575dc9771c2c45d60900acf624de0897dfebe110a1dba0e12f"
+    },
+    {
+      "path": "records-08.json",
+      "commit": "06cd54c",
+      "sha256": "9fbf2ef4501e5d7e9dec5315b6729fd1893623cff798c335f2761695d13b378e"
+    },
+    {
+      "path": "records-09.json",
+      "commit": "06cd54c",
+      "sha256": "e5c2350d1dccdd4d1dd9c97cad5502da85462cd4c247e9a2f970edc667f46aea"
+    },
+    {
+      "path": "records-10.json",
+      "commit": "06cd54c",
+      "sha256": "3c63ed8854eb8a8c998b2c56a2693a5553992cd5867a54de2a9aa323d91cb454"
+    },
+    {
+      "path": "records-11.json",
+      "commit": "06cd54c",
+      "sha256": "ebfb3fd9733176c52370a51336c1b019266929a5aeac448e28a2b55bb8a68d07"
+    },
+    {
+      "path": "records-12.json",
+      "commit": "06cd54c",
+      "sha256": "8a9722d55350f058684b2456220c540b3ea7ecf1b30d845f320d783115280c89"
+    },
+    {
+      "path": "records-13.json",
+      "commit": "06cd54c",
+      "sha256": "c7570e716d940cdd14b30cdad1565a8a3b47b84566661e97e4d8d2631c02d29b"
+    },
+    {
+      "path": "records-14.json",
+      "commit": "06cd54c",
+      "sha256": "22dbb82d60e9a0a63ccfab65918a1a41dbdfcbdcf09b9d90353f4d753224137e"
+    },
+    {
+      "path": "semantic-claims.json",
+      "commit": "807c961",
+      "sha256": "599c5b78dfdbd75b178f40064b412859242ff7a17e6c3f1970cca0f88727f23a"
+    },
+    {
+      "path": "docs/research/issue-29-limix-acceptance/l1.json",
+      "commit": "4e10539",
+      "sha256": "7f855a8e00d989a6342d8b4364dbea3e683aeee2d725060fa63890c05564682d"
+    },
+    {
+      "path": "docs/research/issue-29-limix-acceptance/l2-01.json",
+      "commit": "4e10539",
+      "sha256": "485003d9524c41ff68566e24887325e0443bd49f9a4c894ff89d640cac9b22ef"
+    },
+    {
+      "path": "docs/research/issue-29-limix-acceptance/l2-02.json",
+      "commit": "4e10539",
+      "sha256": "f64bd0a033c734537e44dd607b9b13b2aabc228dd0f32e7e4250f798942d3d3e"
+    }
+  ]
+}
