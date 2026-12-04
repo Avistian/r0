@@ -1,8 +1,10 @@
 """Public typed ordered observation composition and strict replay."""
 
+from .feature_rotation import FeatureRotationPlan
 from .observation_sequence import (
     ConfoundingObservationStage,
     EncodingObservationStage,
+    FeatureRotationObservationStage,
     ImputationObservationStage,
     MaskObservationStage,
     MeasurementObservationStage,
@@ -22,6 +24,8 @@ from .observation_sequence_output import observe_sequence, validate_observation_
 
 __all__ = [
     "ConfoundingObservationStage",
+    "FeatureRotationObservationStage",
+    "FeatureRotationPlan",
     "EncodingObservationStage",
     "ImputationObservationStage",
     "MaskObservationStage",

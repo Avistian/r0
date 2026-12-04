@@ -272,4 +272,5 @@ tests/generation/test_guarded_job.py
 tests/explorer/test_inspection.py
 tests/explorer/test_curves.py
 tests/explorer/test_native_calibration_notice.py
+tests/priors/test_feature_rotation.py
 tests/priors/test_reweighted_environment.py
