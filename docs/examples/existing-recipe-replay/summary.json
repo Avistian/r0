@@ -1,0 +1,37 @@
+{
+  "linear": {
+    "source": "4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "script": "scripts/linear_walkthrough.py",
+    "script_sha256": "ca4da65ae3766696f6b22dcabf15c77ee41394a7267baa51750b4a170c0b1e78",
+    "original_stdout_sha256": "52ceaa01be68a31ea0c8405a8f39921e38ce5eda9db0d0a40a3d64b42001662c",
+    "cases": 1,
+    "status": "PASS",
+    "scope": "Independent first-row scalar equation and bounded delivery/resume; linear also has noise-ratio coupling, no saved runner there. Timings are contended, not scaling qualification."
+  },
+  "grouped": {
+    "source": "4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "script": "scripts/grouped_linear_walkthrough.py",
+    "script_sha256": "6afb17a294557be2c0a791c2609f69cc1a4118d23ff24340d50ed8035b030425",
+    "original_stdout_sha256": "9411489d233056ffa63d9a0e21c0260cd9c06769e340eeba7d1ee2e86152fdf3",
+    "cases": 7,
+    "status": "PASS",
+    "scope": "Independent first-row scalar equation and bounded delivery/resume; linear also has noise-ratio coupling, no saved runner there. Timings are contended, not scaling qualification."
+  },
+  "quadratic": {
+    "source": "4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "script": "scripts/quadratic_walkthrough.py",
+    "script_sha256": "3b5630e12bbe4d38534a64310490a9c90ac113398ea019ccbba3dbf57dd5d82c",
+    "original_stdout_sha256": "fde72778a923184410f04e513cd4aa81664c104658b5b52a804fe274c52fdba9",
+    "cases": 6,
+    "status": "PASS",
+    "scope": "Independent first-row scalar equation and bounded delivery/resume; linear also has noise-ratio coupling, no saved runner there. Timings are contended, not scaling qualification."
+  },
+  "functional": {
+    "source": "a1c9d8924066a24bbbc8654bea260264f18ee69d",
+    "script": "scripts/verify_functional_graph/portable_programs/family_oracle.py",
+    "script_sha256": "44c386991079da3ac26af4183b572f8edf6b3284697065b2f0ad6779f22dee54",
+    "cases": 32,
+    "status": "PASS",
+    "scope": "Independent NumPy equations for eight functions under four root bases, nonlinear descendants, decoded recipes and original-row traces; no standalone saved/online lifecycle."
+  }
+}

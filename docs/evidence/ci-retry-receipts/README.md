@@ -31,3 +31,11 @@ Thirty focused workflow and Mitra inspection tests pass after resolution, and th
 actual retained six-shard run still verifies all 8132 test cases. The CSV imported
 unchanged from main retains its existing CRLF line endings; no base evidence was
 rewritten. Full fresh-head hosted CI remains pending.
+
+## PR180 live-base conflict resolution
+
+Merged main `bc82c09a` normally into PR180 to remove the conflict blocking new CI.
+The two shard-file conflicts retain main's duration-balanced assignment, timing
+records and parallel runner, together with the latest-attempt receipt selection
+and both test groups. Twelve workflow/shard tests pass after resolution. No
+production generator code was conflict-edited; hosted fresh-head CI is pending.
