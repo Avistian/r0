@@ -21,6 +21,7 @@ window.r0request = async (action, data) => {
         (assets / "index.html")
         .read_text()
         .replace("<!-- CREATE FORM -->", (assets / "create_form.html").read_text())
+        .replace("<!-- LEARNING EXAMPLES -->", (assets / "learning_examples.html").read_text())
         .replace("<!-- TREE WORKBENCH -->", (assets / "trees.html").read_text())
         .replace("<!-- OBSERVATION VIEW -->", (assets / "observation_view.html").read_text())
         .replace("<!-- DIFFICULTY VIEW -->", (assets / "difficulty_view.html").read_text())
@@ -132,7 +133,9 @@ window.r0request = async (action, data) => {
             + "\n"
             + (assets / "observation_view.js").read_text()
             + "\n"
-            + (assets / "difficulty_view.js").read_text(),
+            + (assets / "difficulty_view.js").read_text()
+            + "\n"
+            + (assets / "learning_examples.js").read_text(),
         )
         .replace("/* TRANSPORT */", transport)
         .replace("<!-- RUNTIME -->", "Colab generation" if callback_name else "local generation")
