@@ -14,6 +14,7 @@ from r0.modules.priors.lib.observation_encoding import ColumnEncoding
 from r0.modules.priors.lib.quantile_observation import QuantileColumnSpec
 from r0.modules.priors.lib.query_shift import QueryShiftSpec
 from r0.modules.priors.lib.support_moments import SupportMomentSpec
+from r0.modules.priors.lib.support_quantile_target import SupportQuantileTargetPlan
 from r0.modules.priors.lib.target_mixture_noise import TargetMixtureNoisePlan
 from r0.modules.priors.lib.target_noise import TargetNoisePlan
 from r0.modules.priors.lib.target_transform import SupportTargetTransformPlan, TargetTransformPlan
@@ -76,7 +77,7 @@ class EncodingObservationStage(_Stage):
 
 @dataclass(frozen=True, slots=True)
 class TargetTransformObservationStage(_Stage):
-    plan: TargetTransformPlan | SupportTargetTransformPlan
+    plan: TargetTransformPlan | SupportTargetTransformPlan | SupportQuantileTargetPlan
 
 
 @dataclass(frozen=True, slots=True)
@@ -119,7 +120,7 @@ _STAGES: dict[type[_Stage], tuple[str, str, tuple[type[Any], ...]]] = {
     TargetTransformObservationStage: (
         "target-transform",
         "plan",
-        (TargetTransformPlan, SupportTargetTransformPlan),
+        (TargetTransformPlan, SupportTargetTransformPlan, SupportQuantileTargetPlan),
     ),
     TargetNoiseObservationStage: (
         "target-noise",

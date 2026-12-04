@@ -12,6 +12,12 @@ from r0.modules.priors.lib.native_vector_intervention import (
     NativeVectorHardIntervention as NativeVectorHardIntervention,
 )
 from r0.modules.priors.lib.stage_intervention import StageIntervention as StageIntervention
+from r0.modules.priors.lib.support_quantile_target import (
+    SupportQuantileTargetPlan as SupportQuantileTargetPlan,
+)
+from r0.modules.priors.lib.support_quantile_target import (
+    apply_support_quantile_target as apply_support_quantile_target,
+)
 from r0.modules.priors.lib.typed_topology_api import (
     StructuralTopologyRequest as StructuralTopologyRequest,
 )

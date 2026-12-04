@@ -5,6 +5,7 @@ from typing import TYPE_CHECKING, Any
 import torch
 
 from r0.modules.priors.lib.causal_limits import CausalLimits
+from r0.modules.priors.lib.support_quantile_target import SupportQuantileTargetPlan
 from r0.modules.priors.lib.target_mixture_noise import TargetMixtureNoisePlan
 from r0.modules.priors.lib.target_noise import TargetNoisePlan
 from r0.modules.priors.lib.target_noise_observation import observe_targets
@@ -21,7 +22,10 @@ def prepare_target_observations(
     seed: int,
     source: dict[str, Any],
     limits: CausalLimits,
-    target_transform: TargetTransformPlan | SupportTargetTransformPlan | None,
+    target_transform: TargetTransformPlan
+    | SupportTargetTransformPlan
+    | SupportQuantileTargetPlan
+    | None,
     target_noise: TargetNoisePlan | TargetMixtureNoisePlan | None,
 ) -> tuple[torch.Tensor, torch.Tensor | None, dict[str, Any]]:
     targets, probabilities = task.targets, task.probabilities
