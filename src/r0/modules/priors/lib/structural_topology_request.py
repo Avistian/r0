@@ -4,6 +4,7 @@ from dataclasses import dataclass
 
 from r0.modules.priors.lib.cauchy_graph import CauchyGraphPrior
 from r0.modules.priors.lib.causal_limits import CausalLimits
+from r0.modules.priors.lib.chain_skip_graph import ChainSkipGraphPrior
 from r0.modules.priors.lib.geometry_topology import geometry_topology_raw_reservation
 from r0.modules.priors.lib.raw_draw_records import RawDrawLimits
 from r0.modules.priors.lib.structural_graph_prior import (
@@ -15,7 +16,7 @@ from r0.modules.priors.lib.structural_graph_prior import (
 
 @dataclass(frozen=True, slots=True)
 class StructuralTopologyRequest:
-    prior: CauchyGraphPrior | AttachmentGraphPrior | MotifGraphPrior
+    prior: CauchyGraphPrior | AttachmentGraphPrior | MotifGraphPrior | ChainSkipGraphPrior
     version: str = "structural-topology-request-r0-v1"
 
     def __post_init__(self) -> None:
@@ -23,6 +24,7 @@ class StructuralTopologyRequest:
             CauchyGraphPrior,
             AttachmentGraphPrior,
             MotifGraphPrior,
+            ChainSkipGraphPrior,
         ):
             raise ValueError("structural topology requires a complete supported source prior")
 

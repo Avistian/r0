@@ -1,0 +1,586 @@
+[
+  {
+    "id": "F1.code.04",
+    "requirement": "Unused n_estimators argument",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [
+      "docs/issue-28-tabforest-option-audit.md:18"
+    ],
+    "main_documented_component": {
+      "id": "F1.code.04",
+      "component_state": "IMPLEMENTED",
+      "bundle": "tabforest",
+      "qualification": "Paper base1024/depth1-25 and code base1000/exclusive bounds remain distinct; whole-batch quantiles are a reference lifecycle, not context-only preprocessing.",
+      "final_acceptance": "PENDING"
+    },
+    "proposed_tree_component": {
+      "pr": 159,
+      "commit": "eec730868ca092cf4f7152fd5a88a89f157e063a",
+      "disposition": {
+        "id": "F1.code.04",
+        "component_state": "IMPLEMENTED",
+        "bundle": "tabforest",
+        "qualification": "Paper base1024/depth1-25 and code base1000/exclusive bounds remain distinct; whole-batch quantiles are a reference lifecycle, not context-only preprocessing.",
+        "final_acceptance": "PENDING"
+      }
+    }
+  },
+  {
+    "id": "F1.boundary.01",
+    "requirement": "Output quantile uniformization",
+    "disposition": "INTERFACE_29_30",
+    "owners": [
+      29,
+      30
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [
+      "docs/issue-28-tabforest-option-audit.md:114",
+      "docs/issue-28-tabforest-tasks.md:117"
+    ]
+  },
+  {
+    "id": "F1.boundary.02",
+    "requirement": "Random uniform class buckets",
+    "disposition": "INTERFACE_29_30",
+    "owners": [
+      29,
+      30
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": []
+  },
+  {
+    "id": "F1.boundary.03",
+    "requirement": "Categorical feature quantile/bucket mapping",
+    "disposition": "INTERFACE_29_30",
+    "owners": [
+      29,
+      30
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": []
+  },
+  {
+    "id": "F1.boundary.04",
+    "requirement": "Geometric feature cardinality",
+    "disposition": "INTERFACE_29_30",
+    "owners": [
+      29,
+      30
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": []
+  },
+  {
+    "id": "F1.boundary.05",
+    "requirement": "Standalone tree table generator",
+    "disposition": "INTERFACE_29_30",
+    "owners": [
+      29,
+      30
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [],
+    "main_documented_component": {
+      "id": "F1.boundary.05",
+      "component_state": "IMPLEMENTED",
+      "bundle": "tabforest",
+      "qualification": "Paper base1024/depth1-25 and code base1000/exclusive bounds remain distinct; whole-batch quantiles are a reference lifecycle, not context-only preprocessing.",
+      "final_acceptance": "PENDING"
+    },
+    "proposed_tree_component": {
+      "pr": 159,
+      "commit": "eec730868ca092cf4f7152fd5a88a89f157e063a",
+      "disposition": {
+        "id": "F1.boundary.05",
+        "component_state": "IMPLEMENTED",
+        "bundle": "tabforest",
+        "qualification": "Paper base1024/depth1-25 and code base1000/exclusive bounds remain distinct; whole-batch quantiles are a reference lifecycle, not context-only preprocessing.",
+        "final_acceptance": "PENDING"
+      }
+    }
+  },
+  {
+    "id": "F1.boundary.06",
+    "requirement": "TabPFN/forest outer mixture",
+    "disposition": "INTERFACE_29_30",
+    "owners": [
+      29,
+      30
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [],
+    "main_documented_component": {
+      "id": "F1.boundary.06",
+      "component_state": "PENDING",
+      "bundle": "source-boundary",
+      "qualification": "Generic mixture/campaign APIs exist, but this review has not verified a saved fixture with the exact named source components, weights and lifecycle.",
+      "final_acceptance": "PENDING"
+    },
+    "proposed_tree_component": {
+      "pr": 159,
+      "commit": "eec730868ca092cf4f7152fd5a88a89f157e063a",
+      "disposition": {
+        "id": "F1.boundary.06",
+        "component_state": "PENDING",
+        "bundle": "source-boundary",
+        "qualification": "TabForestRecipe and finite DT/ET/RF/GBDT/XGBoost compatibility evidence are tree-side inputs. Intended synthetic companion profile and source-qualified outer mixture remain unverified; TabPFN predictions are forbidden as generator targets.",
+        "final_acceptance": "PENDING"
+      }
+    }
+  },
+  {
+    "id": "PFN.function.01",
+    "requirement": "Fixed RBF GP",
+    "disposition": "SHARED_27_28",
+    "owners": [
+      27,
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": []
+  },
+  {
+    "id": "PFN.function.02",
+    "requirement": "Matern5/2 GP hyperprior",
+    "disposition": "SHARED_27_28",
+    "owners": [
+      27,
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": []
+  },
+  {
+    "id": "PFN.function.03",
+    "requirement": "Gaussian-weight random BNN",
+    "disposition": "SHARED_27_28",
+    "owners": [
+      27,
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [],
+    "proposed_pfn_components": [
+      {
+        "pr": 158,
+        "qualification": "Authored Gamma innovation scales; selected source shapes unknown."
+      },
+      {
+        "pr": 162,
+        "qualification": "Separate original-PFN Gaussian initializer; source RNG adapted."
+      }
+    ]
+  },
+  {
+    "id": "PFN.function.04",
+    "requirement": "Gaussian input BNN",
+    "disposition": "SHARED_27_28",
+    "owners": [
+      27,
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": []
+  },
+  {
+    "id": "PFN.function.05",
+    "requirement": "Depth hyperprior",
+    "disposition": "SHARED_27_28",
+    "owners": [
+      27,
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [],
+    "proposed_pfn_components": [
+      {
+        "pr": 146,
+        "qualification": "Authored affine Beta differs from pinned integer-bin conversion."
+      },
+      {
+        "pr": 160,
+        "qualification": "Separate pinned integer-bin law; selected prior/grid mixture UNKNOWN."
+      }
+    ]
+  },
+  {
+    "id": "PFN.function.06",
+    "requirement": "Width hyperprior",
+    "disposition": "SHARED_27_28",
+    "owners": [
+      27,
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [],
+    "proposed_pfn_components": [
+      {
+        "pr": 146,
+        "qualification": "Authored affine Beta differs from pinned integer-bin conversion."
+      },
+      {
+        "pr": 160,
+        "qualification": "Separate pinned integer-bin law; selected prior/grid mixture UNKNOWN."
+      }
+    ]
+  },
+  {
+    "id": "PFN.function.07",
+    "requirement": "Beta sparsity hyperprior",
+    "disposition": "SHARED_27_28",
+    "owners": [
+      27,
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [],
+    "proposed_pfn_components": [
+      {
+        "pr": 149,
+        "qualification": "Authored Beta dropout rate, generic edge masks."
+      },
+      {
+        "pr": 162,
+        "qualification": "First weight exempt, every bias masked, inverse-keep scale; no .99 clip."
+      }
+    ]
+  },
+  {
+    "id": "PFN.function.08",
+    "requirement": "Per-unit Gaussian noise",
+    "disposition": "SHARED_27_28",
+    "owners": [
+      27,
+      28
+    ],
+    "semantic_review": "SCOPED_EVIDENCE_PROPOSED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [],
+    "proposed_pfn_components": [
+      {
+        "pr": 158,
+        "qualification": "Gamma innovation-scale capability; authored shape, selected law UNKNOWN."
+      }
+    ]
+  },
+  {
+    "id": "PFN.function.09",
+    "requirement": "Tanh BNN",
+    "disposition": "SHARED_27_28",
+    "owners": [
+      27,
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": []
+  },
+  {
+    "id": "PFN.function.10",
+    "requirement": "ReLU BNN",
+    "disposition": "SHARED_27_28",
+    "owners": [
+      27,
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": []
+  },
+  {
+    "id": "PFN.boundary.01",
+    "requirement": "Median binary adapter",
+    "disposition": "OUTSIDE_28",
+    "owners": [
+      30
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": []
+  },
+  {
+    "id": "PFN.boundary.02",
+    "requirement": "Pencil-stroke image prior",
+    "disposition": "OUTSIDE_28",
+    "owners": [
+      30
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": []
+  },
+  {
+    "id": "PFN.boundary.03",
+    "requirement": "Real-data prior hyperparameter selection",
+    "disposition": "OUTSIDE_28",
+    "owners": [
+      30
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": []
+  },
+  {
+    "id": "OP.function.01",
+    "requirement": "Noisy MLP SCM",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": []
+  },
+  {
+    "id": "OP.function.02",
+    "requirement": "Fitted XGBoost structural regressor",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [
+      "docs/issue-28-atomic-delivery.md:100",
+      "docs/issue-28-xgboost-population.md:4"
+    ],
+    "main_documented_component": {
+      "id": "OP.function.02",
+      "component_state": "IMPLEMENTED",
+      "bundle": "xgboost",
+      "qualification": "Actual CPU histogram joint-vector backend and fit custody exist. Numerical split layouts only; no complete upstream checkpoint or GPU acceptance claim.",
+      "final_acceptance": "PENDING"
+    },
+    "proposed_tree_component": {
+      "pr": 159,
+      "commit": "eec730868ca092cf4f7152fd5a88a89f157e063a",
+      "disposition": {
+        "id": "OP.function.02",
+        "component_state": "IMPLEMENTED",
+        "bundle": "xgboost",
+        "qualification": "Actual CPU histogram joint-vector backend and fit custody exist. Numerical split layouts only; no complete upstream checkpoint or GPU acceptance claim.",
+        "final_acceptance": "PENDING"
+      }
+    }
+  },
+  {
+    "id": "OP.function.03",
+    "requirement": "Fitted DT structural regressor",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [],
+    "main_documented_component": {
+      "id": "OP.function.03",
+      "component_state": "IMPLEMENTED",
+      "bundle": "fitted",
+      "qualification": "Support-only fit events exist with retained fake targets and backend settings; repeated-call freezing and undisclosed O-prior defaults are r0 choices.",
+      "final_acceptance": "PENDING"
+    },
+    "proposed_tree_component": {
+      "pr": 159,
+      "commit": "eec730868ca092cf4f7152fd5a88a89f157e063a",
+      "disposition": {
+        "id": "OP.function.03",
+        "component_state": "IMPLEMENTED",
+        "bundle": "fitted",
+        "qualification": "Support-only fit events exist with retained fake targets and backend settings; repeated-call freezing and undisclosed O-prior defaults are r0 choices.",
+        "final_acceptance": "PENDING"
+      }
+    }
+  },
+  {
+    "id": "OP.function.04",
+    "requirement": "Fitted ExtraTrees structural regressor",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [],
+    "main_documented_component": {
+      "id": "OP.function.04",
+      "component_state": "IMPLEMENTED",
+      "bundle": "fitted",
+      "qualification": "Support-only fit events exist with retained fake targets and backend settings; repeated-call freezing and undisclosed O-prior defaults are r0 choices.",
+      "final_acceptance": "PENDING"
+    },
+    "proposed_tree_component": {
+      "pr": 159,
+      "commit": "eec730868ca092cf4f7152fd5a88a89f157e063a",
+      "disposition": {
+        "id": "OP.function.04",
+        "component_state": "IMPLEMENTED",
+        "bundle": "fitted",
+        "qualification": "Support-only fit events exist with retained fake targets and backend settings; repeated-call freezing and undisclosed O-prior defaults are r0 choices.",
+        "final_acceptance": "PENDING"
+      }
+    }
+  },
+  {
+    "id": "OP.function.05",
+    "requirement": "Fitted RF structural regressor",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [],
+    "main_documented_component": {
+      "id": "OP.function.05",
+      "component_state": "IMPLEMENTED",
+      "bundle": "fitted",
+      "qualification": "Support-only fit events exist with retained fake targets and backend settings; repeated-call freezing and undisclosed O-prior defaults are r0 choices.",
+      "final_acceptance": "PENDING"
+    },
+    "proposed_tree_component": {
+      "pr": 159,
+      "commit": "eec730868ca092cf4f7152fd5a88a89f157e063a",
+      "disposition": {
+        "id": "OP.function.05",
+        "component_state": "IMPLEMENTED",
+        "bundle": "fitted",
+        "qualification": "Support-only fit events exist with retained fake targets and backend settings; repeated-call freezing and undisclosed O-prior defaults are r0 choices.",
+        "final_acceptance": "PENDING"
+      }
+    }
+  },
+  {
+    "id": "OP.function.06",
+    "requirement": "Direct sampled structural tree",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [],
+    "main_documented_component": {
+      "id": "OP.function.06",
+      "component_state": "IMPLEMENTED",
+      "bundle": "direct-edge",
+      "qualification": "Reusable direct tree mappings exist. The inventory does not disclose enough law detail to identify one exact upstream tree prior from these alternatives.",
+      "final_acceptance": "PENDING"
+    },
+    "proposed_tree_component": {
+      "pr": 159,
+      "commit": "eec730868ca092cf4f7152fd5a88a89f157e063a",
+      "disposition": {
+        "id": "OP.function.06",
+        "component_state": "IMPLEMENTED",
+        "bundle": "direct-edge",
+        "qualification": "Reusable direct tree mappings exist. The inventory does not disclose enough law detail to identify one exact upstream tree prior from these alternatives.",
+        "final_acceptance": "PENDING"
+      }
+    }
+  },
+  {
+    "id": "OP.function.07",
+    "requirement": "Feature-axis convolution",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [
+      "docs/issue-28-feature-convolution.md:3",
+      "docs/issue-28-option-progress.md:137"
+    ]
+  },
+  {
+    "id": "OP.function.08",
+    "requirement": "RBF GP column draws",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [
+      "docs/issue-28-gp-column-populations.md:3",
+      "docs/issue-28-option-progress.md:154"
+    ]
+  }
+]

@@ -18,7 +18,7 @@ from r0.modules.priors.lib.linear import LinearRecipe
 _DEFAULT_LIMITS = CausalLimits()
 
 
-def gp_fields(data: Any, cls: type) -> dict[str, Any]:
+def gp_fields(data: Any, cls: type, *, versions: tuple[str, ...] | None = None) -> dict[str, Any]:
     if type(data) is not dict:
         raise ValueError("GP archive must be an object")
     mapping = cast(dict[str, Any], data)
@@ -26,7 +26,8 @@ def gp_fields(data: Any, cls: type) -> dict[str, Any]:
         raise ValueError("GP archive fields differ from explicit versioned schema")
     version = next((field.default for field in fields(cls) if field.name == "version"), None)
     if version is not None and (
-        type(mapping["version"]) is not str or mapping["version"] != version
+        type(mapping["version"]) is not str
+        or mapping["version"] not in ((version,) if versions is None else versions)
     ):
         raise ValueError("GP archive version differs from explicit schema")
     return dict(mapping)

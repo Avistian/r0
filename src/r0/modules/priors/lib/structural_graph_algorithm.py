@@ -5,6 +5,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Any
 
+from r0.modules.priors.lib.chain_skip_graph import ChainSkipGraphPrior
 from r0.modules.priors.lib.structural_graph_prior import (
     AttachmentGraphPrior,
     MotifGraphPrior,
@@ -163,6 +164,22 @@ def construct_structural_graph(
     if isinstance(prior, AttachmentGraphPrior):
         edges = _attachment(prior, draw)
         rewrites: tuple[GraphRewrite, ...] = ()
+    elif isinstance(prior, ChainSkipGraphPrior):
+        edges = {(node - 1, node) for node in range(1, prior.nodes)}
+        for node in range(2, prior.nodes):
+            for parent in range(node - 1):
+                selected = draw(
+                    f"skip:{node}:{parent}",
+                    "choice",
+                    (1,),
+                    (
+                        ("count", 2),
+                        ("probabilities", (1 - prior.skip_probability, prior.skip_probability)),
+                    ),
+                )[0]
+                if selected == 1:
+                    edges.add((parent, node))
+        rewrites = ()
     else:
         edges = _motifs(prior, draw)
         rewrites = tuple(_rewrite(prior, edges, step, draw) for step in range(prior.rewrite_steps))

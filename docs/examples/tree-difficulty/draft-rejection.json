@@ -1,0 +1,60 @@
+{
+  "draft_summary": {
+    "protocol": "tree-context-difficulty-v1",
+    "source": "4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "verifier_sha256": {
+      "run.py": "1dbb05a5b297bde52d562ed55f33dad36b4b3321343ad468ae833312b177e693",
+      "probe.py": "b514a74595fcb9520402e4f05f5cbaaf5ebf6c386fbf25e4b2df06bafc21aba0",
+      "cases.py": "ac901c431772aecb7eb8605e848cded03d6e91deeab87bfa0980cd4f3966ea5e"
+    },
+    "proposed": 12,
+    "passed": 10,
+    "failed": 2,
+    "training_consumed": 0,
+    "policy": "report-only; no query-based selection or task filtering",
+    "source_equivalence": "NOT_VERIFIED",
+    "downstream_benefit": "NOT_MEASURED",
+    "families": {
+      "easy-linear": {
+        "available": 2,
+        "mean_tree_context_skill": 0.9879079894374017,
+        "mean_difficulty_ppm": 15.5
+      },
+      "oblivious-xor": {
+        "available": 2,
+        "mean_tree_context_skill": 0.921355496683114,
+        "mean_difficulty_ppm": 499761.5
+      },
+      "direct": {
+        "available": 2,
+        "mean_tree_context_skill": 0.8102789091483342,
+        "mean_difficulty_ppm": 141793.0
+      },
+      "fitted": {
+        "available": 2,
+        "mean_tree_context_skill": 0.9353609763286626,
+        "mean_difficulty_ppm": 246545.5
+      },
+      "pure-noise": {
+        "available": 2,
+        "mean_tree_context_skill": -0.14147051758630136,
+        "mean_difficulty_ppm": 357306.5
+      }
+    }
+  },
+  "failures": [
+    {
+      "seed": 0,
+      "family": "oblivious",
+      "status": "FAIL",
+      "error": "ValueError: weight factors must be nonempty finite rectangular tuple matrices"
+    },
+    {
+      "seed": 1,
+      "family": "oblivious",
+      "status": "FAIL",
+      "error": "ValueError: weight factors must be nonempty finite rectangular tuple matrices"
+    }
+  ],
+  "resolution": "Authored oblivious threshold NumPy scalars converted to Python floats before frozen-record construction. No random seed or generated case removed."
+}

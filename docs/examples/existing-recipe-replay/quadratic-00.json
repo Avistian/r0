@@ -1,0 +1,97 @@
+{
+  "request": {
+    "recipe": {
+      "task": {
+        "rows": 64,
+        "features": 8,
+        "signal_features": 8,
+        "active_features": 4,
+        "context_rows": 48,
+        "split": 0,
+        "noise_ratio": 0.0,
+        "task_type": "regression",
+        "classes": 0,
+        "separation": 1.0,
+        "class_offsets": [],
+        "version": "linear-v1"
+      },
+      "inputs": {
+        "distribution": "gaussian",
+        "location": 0.0,
+        "scale": 1.0,
+        "df": 5,
+        "mixture_gap": 2.0,
+        "bound": null,
+        "version": "inputs-v1"
+      },
+      "rank": 8,
+      "interaction_strength": 1.0,
+      "linear_strength": 1.0,
+      "calibration_rows": 4096,
+      "version": "quadratic-v1"
+    },
+    "seed": 27,
+    "count": 1,
+    "max_seconds": 60,
+    "max_bytes": 134217728,
+    "start": 0,
+    "group_size": 1,
+    "device": "cpu",
+    "sampling": null,
+    "causal_limits": null,
+    "construction": null,
+    "observation": null
+  },
+  "scalar_expected": 0.12094213707646641,
+  "scalar_actual": 0.1209421370764665,
+  "result": {
+    "returncode": 0,
+    "timed_out": false,
+    "elapsed_seconds": 2.577557622000313,
+    "summary": {
+      "attempted": 1,
+      "completed": 1,
+      "cuda": null,
+      "device": "cpu",
+      "failed": 0,
+      "generated": 1,
+      "generated_per_second": 43.598868610277165,
+      "generation_seconds": 0.022936374999517284,
+      "gpu_peak_allocated_bytes": null,
+      "hardware": "aarch64",
+      "numpy": "2.5.5",
+      "peak_rss_bytes": 407633920,
+      "pending": 0,
+      "python": "3.12.3",
+      "status": "COMPLETE",
+      "torch": "2.15.0+cpu"
+    },
+    "stdout": "{\"attempted\": 1, \"completed\": 1, \"cuda\": null, \"device\": \"cpu\", \"failed\": 0, \"generated\": 1, \"generated_per_second\": 43.598868610277165, \"generation_seconds\": 0.022936374999517284, \"gpu_peak_allocated_bytes\": null, \"hardware\": \"aarch64\", \"numpy\": \"2.5.5\", \"peak_rss_bytes\": 407633920, \"pending\": 0, \"python\": \"3.12.3\", \"status\": \"COMPLETE\", \"torch\": \"2.15.0+cpu\"}\n",
+    "stderr": ""
+  },
+  "resume": {
+    "returncode": 0,
+    "timed_out": false,
+    "elapsed_seconds": 2.0656844009999986,
+    "summary": {
+      "attempted": 0,
+      "completed": 1,
+      "cuda": null,
+      "device": "cpu",
+      "failed": 0,
+      "generated": 0,
+      "generated_per_second": 0.0,
+      "generation_seconds": 0.0013131249997968553,
+      "gpu_peak_allocated_bytes": null,
+      "hardware": "aarch64",
+      "numpy": "2.5.5",
+      "peak_rss_bytes": 404697088,
+      "pending": 0,
+      "python": "3.12.3",
+      "status": "COMPLETE",
+      "torch": "2.15.0+cpu"
+    },
+    "stdout": "{\"attempted\": 0, \"completed\": 1, \"cuda\": null, \"device\": \"cpu\", \"failed\": 0, \"generated\": 0, \"generated_per_second\": 0.0, \"generation_seconds\": 0.0013131249997968553, \"gpu_peak_allocated_bytes\": null, \"hardware\": \"aarch64\", \"numpy\": \"2.5.5\", \"peak_rss_bytes\": 404697088, \"pending\": 0, \"python\": \"3.12.3\", \"status\": \"COMPLETE\", \"torch\": \"2.15.0+cpu\"}\n",
+    "stderr": ""
+  }
+}

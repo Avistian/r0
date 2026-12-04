@@ -1,0 +1,56 @@
+{
+  "cases": [
+    {
+      "mode": "skew-normal",
+      "task_id": 0,
+      "max_absolute_error": 4.440892098500626e-16,
+      "query_independent_fit": "PASS",
+      "saved_online": "PASS",
+      "unchanged_targets": "PASS"
+    },
+    {
+      "mode": "skew-normal",
+      "task_id": 1,
+      "max_absolute_error": 4.440892098500626e-16,
+      "query_independent_fit": "PASS",
+      "saved_online": "PASS",
+      "unchanged_targets": "PASS"
+    },
+    {
+      "mode": "uniform-ordinal",
+      "task_id": 0,
+      "max_absolute_error": 0.0,
+      "query_independent_fit": "PASS",
+      "saved_online": "PASS",
+      "unchanged_targets": "PASS"
+    },
+    {
+      "mode": "uniform-ordinal",
+      "task_id": 1,
+      "max_absolute_error": 0.0,
+      "query_independent_fit": "PASS",
+      "saved_online": "PASS",
+      "unchanged_targets": "PASS"
+    },
+    {
+      "mode": "quantile-ordinal",
+      "task_id": 0,
+      "max_absolute_error": 0.0,
+      "query_independent_fit": "PASS",
+      "saved_online": "PASS",
+      "unchanged_targets": "PASS"
+    },
+    {
+      "mode": "quantile-ordinal",
+      "task_id": 1,
+      "max_absolute_error": 0.0,
+      "query_independent_fit": "PASS",
+      "saved_online": "PASS",
+      "unchanged_targets": "PASS"
+    }
+  ],
+  "source_algorithm_equivalence": "NOT_VERIFIED",
+  "fit_scope": "context-only",
+  "training": "NOT_RUN",
+  "scope": "authored support normal-map and equal-width/quantile ordinal compositions"
+}

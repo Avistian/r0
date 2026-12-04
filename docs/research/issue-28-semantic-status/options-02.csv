@@ -1,0 +1,41 @@
+id,option,disposition,status,scope_group,documentation
+P2.graph.03,Union of disconnected graphs,REQUIRED_28,implemented_verified,P2-implemented_verified,docs/issue-28-p2-topology-audit.md;docs/issue-28-p2-mechanism-readout-audit.md
+P2.graph.04,Log-uniform graph-size hyperprior,REQUIRED_28,implemented_verified,P2-implemented_verified,docs/issue-28-p2-topology-audit.md;docs/issue-28-p2-mechanism-readout-audit.md
+P2.graph.05,Gamma redirection hyperprior,REQUIRED_28,implemented_verified,P2-implemented_verified,docs/issue-28-p2-topology-audit.md;docs/issue-28-p2-mechanism-readout-audit.md
+P2.edge.01,Vector-valued nodes,REQUIRED_28,implemented_verified,P2-implemented_verified,docs/issue-28-atomic-delivery.md;docs/issue-28-p2-mechanism-readout-audit.md
+P2.edge.02,Xavier affine neural mapping,REQUIRED_28,implemented_verified,P2-implemented_verified,docs/issue-28-atomic-delivery.md;docs/issue-28-xavier-networks.md;docs/issue-28-p2-mechanism-readout-audit.md
+P2.edge.03,Nearest-prototype categories,REQUIRED_28,implemented_verified,P2-implemented_verified,docs/issue-28-atomic-delivery.md;docs/issue-28-gamma-cardinality.md;docs/issue-28-p2-mechanism-readout-audit.md
+P2.edge.04,Gamma-offset category cardinality,REQUIRED_28,implemented_verified,P2-implemented_verified,docs/issue-28-atomic-delivery.md;docs/issue-28-gamma-cardinality.md;docs/issue-28-xavier-networks.md;docs/issue-28-p2-mechanism-readout-audit.md
+P2.edge.05,Independent category embeddings for downstream state,REQUIRED_28,implemented_verified,P2-implemented_verified,docs/issue-28-atomic-delivery.md;docs/issue-28-p2-mechanism-readout-audit.md
+P2.edge.06,Direct sampled decision trees,REQUIRED_28,implemented_verified,P2-implemented_verified,docs/issue-28-atomic-delivery.md;docs/issue-28-p2-mechanism-readout-audit.md
+P2.edge.07,Gaussian edge innovations,REQUIRED_28,implemented_verified,P2-implemented_verified,docs/issue-28-atomic-delivery.md;docs/issue-28-edge-innovations.md;docs/issue-28-pipeline-family-plan.md;docs/issue-28-p2-mechanism-readout-audit.md
+P2.root.01,Gaussian roots,REQUIRED_28,implemented_verified,P2-implemented_verified,docs/issue-28-exogenous-laws.md;docs/issue-28-root-option-audit.md;docs/issue-28-p2-mechanism-readout-audit.md
+P2.root.02,Symmetric-uniform roots,REQUIRED_28,implemented_verified,P2-implemented_verified,docs/issue-28-root-option-audit.md;docs/issue-28-p2-mechanism-readout-audit.md
+P2.root.03,Per-root normal/uniform mixtures,REQUIRED_28,implemented_verified,P2-implemented_verified,docs/issue-28-root-option-audit.md;docs/issue-28-p2-mechanism-readout-audit.md
+P2.root.04,Prototype convex mixtures,REQUIRED_28,implemented_verified,P2-implemented_verified,docs/issue-28-root-option-audit.md;docs/issue-28-p2-mechanism-readout-audit.md
+P2.readout.01,Random feature-node readout,REQUIRED_28,implemented_verified,P2-implemented_verified,docs/issue-28-atomic-delivery.md;docs/issue-28-p2-mechanism-readout-audit.md
+P2.readout.02,Continuous target-node readout,REQUIRED_28,implemented_verified,P2-implemented_verified,docs/issue-28-p2-mechanism-readout-audit.md
+P2.readout.03,Categorical target-node readout,REQUIRED_28,implemented_verified,P2-implemented_verified,docs/issue-28-p2-mechanism-readout-audit.md
+I1.function.01,Paper Fourier-GP activation,REQUIRED_28,implemented_verified,I1-implemented_verified,docs/issue-28-tabicl-fourier.md;docs/issue-28-tabicl-option-audit.md
+I1.function.02,Batch standardization before activation,REQUIRED_28,implemented_verified,I1-implemented_verified,docs/issue-28-tabicl-option-audit.md
+I1.function.03,Lognormal random input rescaling,REQUIRED_28,implemented_verified,I1-implemented_verified,docs/issue-28-tabicl-option-audit.md
+I1.function.04,Gaussian random input shift,REQUIRED_28,implemented_verified,I1-implemented_verified,docs/issue-28-tabicl-option-audit.md
+I1.function.05,Shared activation type across layers,REQUIRED_28,implemented_verified,I1-implemented_verified,docs/issue-28-tabicl-option-audit.md
+I1.function.06,Independent activation types by layer,REQUIRED_28,implemented_verified,I1-implemented_verified,docs/issue-28-tabicl-option-audit.md
+I1.function.07,XGBoost multi-output fitted-noise layer,REQUIRED_28,implemented_verified,I1-implemented_verified,docs/issue-28-atomic-delivery.md;docs/issue-28-tabicl-option-audit.md;docs/issue-28-xgboost-parameter-laws.md;docs/issue-28-xgboost-population.md
+I1.function.08,Tenfold weight for Fourier activation,REQUIRED_28,implemented_verified,I1-implemented_verified,docs/issue-28-tabicl-option-audit.md
+I1.code.01,Source Fourier-GP activation,REQUIRED_28,implemented_verified,I1-implemented_verified,docs/issue-28-tabicl-fourier.md;docs/issue-28-tabicl-option-audit.md
+I1.code.02,Source random-frequency sine activation,REQUIRED_28,implemented_verified,I1-implemented_verified,docs/issue-28-tabicl-option-audit.md
+I1.code.03,Source Heaviside activation,REQUIRED_28,implemented_verified,I1-implemented_verified,docs/issue-28-tabicl-option-audit.md
+I1.code.04,Shared random shift/scale,REQUIRED_28,implemented_verified,I1-implemented_verified,docs/issue-28-tabicl-option-audit.md
+I1.code.05,Per-channel random shift/scale,REQUIRED_28,implemented_verified,I1-implemented_verified,docs/issue-28-tabicl-option-audit.md
+I1.code.06,Fitted DT random-split regressor,REQUIRED_28,implemented_verified,I1-implemented_verified,docs/issue-28-tabicl-option-audit.md
+I1.code.07,Fitted ExtraTrees regressor,REQUIRED_28,implemented_verified,I1-implemented_verified,docs/issue-28-tabicl-option-audit.md
+I1.code.08,Fitted random-forest regressor,REQUIRED_28,implemented_verified,I1-implemented_verified,docs/issue-28-tabicl-option-audit.md
+I1.code.09,Fitted XGBoost histogram multi-output regressor,REQUIRED_28,implemented_verified,I1-implemented_verified,docs/issue-28-atomic-delivery.md;docs/issue-28-tabicl-option-audit.md;docs/issue-28-xgboost-population.md
+I1.code.10,Refit-on-forward reference mode,REQUIRED_28,implemented_verified,I1-implemented_verified,docs/issue-28-tabicl-option-audit.md
+I1.code.11,Variance-preserving individual-mask scaling,REQUIRED_28,implemented_verified,I1-implemented_verified,docs/issue-28-tabicl-mask-profiles.md;docs/issue-28-tabicl-option-audit.md
+I1.code.12,Variance-preserving block-mask scaling,REQUIRED_28,implemented_verified,I1-implemented_verified,docs/issue-28-tabicl-mask-profiles.md;docs/issue-28-tabicl-option-audit.md
+I1.code.13,Noncausal default recipe,REQUIRED_28,implemented_verified,I1-implemented_verified,docs/issue-28-tabicl-option-audit.md
+I1.code.14,NaN-to-zero source tree inputs,REQUIRED_28,implemented_verified,I1-implemented_verified,docs/issue-28-tabicl-option-audit.md
+PFN.function.01,Fixed RBF GP,SHARED_27_28,implemented_unverified,PFN-implemented_unverified,docs/issue-28-atomic-delivery.md

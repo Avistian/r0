@@ -1,0 +1,278 @@
+[
+  {
+    "recipe_type": "NetworkInputView",
+    "direct_request": "NOT_RETAINED_IN_MAPPED_PACKETS",
+    "nested_realization": "NOT_ASSESSED",
+    "nested_numeric": "NOT_ASSESSED",
+    "archive_replay": "NOT_RETAINED_IN_MAPPED_PACKETS",
+    "online_identity": "NOT_RETAINED_IN_MAPPED_PACKETS",
+    "conditional_numeric": "NOT_ESTABLISHED_BY_MAPPED_PACKETS",
+    "numeric_scope": "",
+    "source_law": "NOT_ESTABLISHED_BY_MAPPED_PACKETS",
+    "difficulty": "NOT_ASSESSED",
+    "remaining": [
+      "Reconcile existing evidence, then fill uncovered direct NetworkInputView archive/decode/online identity and independent numerical witnesses; existing tests or other packets may supply evidence after explicit review.",
+      "Confirm complete source-law and configuration semantics separately; these packets do not establish paper equivalence.",
+      "Add type-specific useful-difficulty evidence or an explicit inapplicability rationale."
+    ],
+    "evidence": [],
+    "existing_evidence": {
+      "document": "docs/issue-28-network-input-views.md",
+      "document_sha256": "11e8448ea9d0d32fc40e10377341206b55a30ad7c39cae82d41e6765def60515",
+      "documentation_baseline": "4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+      "reported_execution_source": "NOT_IDENTIFIED_IN_INSPECTED_SECTION",
+      "scope": "Literal masked affine oracle; Gaussian/uniform/ball roots, common extra columns, exact decode/generation, mask rejection and raw pair replay.",
+      "review_status": "HISTORICAL_DOCUMENTED_CLAIM",
+      "current_replay": "NOT_RUN",
+      "limitation": "Historical author claim is retained, not newly accepted; ignored raw artifacts were not reopened by this map."
+    }
+  },
+  {
+    "recipe_type": "NetworkObservationRecipe",
+    "direct_request": "NOT_RETAINED_IN_MAPPED_PACKETS",
+    "nested_realization": "NOT_ASSESSED",
+    "nested_numeric": "NOT_ASSESSED",
+    "archive_replay": "NOT_RETAINED_IN_MAPPED_PACKETS",
+    "online_identity": "NOT_RETAINED_IN_MAPPED_PACKETS",
+    "conditional_numeric": "NOT_ESTABLISHED_BY_MAPPED_PACKETS",
+    "numeric_scope": "",
+    "source_law": "NOT_ESTABLISHED_BY_MAPPED_PACKETS",
+    "difficulty": "NOT_ASSESSED",
+    "remaining": [
+      "Reconcile existing evidence, then fill uncovered direct NetworkObservationRecipe archive/decode/online identity and independent numerical witnesses; existing tests or other packets may supply evidence after explicit review.",
+      "Confirm complete source-law and configuration semantics separately; these packets do not establish paper equivalence.",
+      "Add type-specific useful-difficulty evidence or an explicit inapplicability rationale."
+    ],
+    "evidence": [],
+    "existing_evidence": {
+      "document": "docs/issue-28-network-observations.md",
+      "document_sha256": "058bc9ad27063c583d530b8a0e6dae9e9e391aae605a7d2cefbeff6409303007",
+      "documentation_baseline": "4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+      "reported_execution_source": "NOT_IDENTIFIED_IN_INSPECTED_SECTION",
+      "scope": "Source-qualified catalog and selection policy, complete archive identity, original-row traces and general architecture propagation; this inspected section does not supply a standalone independent numeric receipt.",
+      "review_status": "HISTORICAL_DOCUMENTED_CLAIM",
+      "current_replay": "NOT_RUN",
+      "limitation": "Historical author claim is retained, not newly accepted; ignored raw artifacts were not reopened by this map."
+    }
+  },
+  {
+    "recipe_type": "NetworkRecipe",
+    "direct_request": "NOT_RETAINED_IN_MAPPED_PACKETS",
+    "nested_realization": "CONSTRUCTION_OUTPUT_IN_OBSERVATION_PACKET",
+    "nested_numeric": "NOT_ASSESSED",
+    "archive_replay": "NOT_RETAINED_IN_MAPPED_PACKETS",
+    "online_identity": "NOT_RETAINED_IN_MAPPED_PACKETS",
+    "conditional_numeric": "NOT_ESTABLISHED_BY_MAPPED_PACKETS",
+    "numeric_scope": "",
+    "source_law": "NOT_ESTABLISHED_BY_MAPPED_PACKETS",
+    "difficulty": "NOT_ASSESSED",
+    "remaining": [
+      "Reconcile existing evidence, then fill uncovered direct NetworkRecipe archive/decode/online identity and independent numerical witnesses; existing tests or other packets may supply evidence after explicit review.",
+      "Confirm complete source-law and configuration semantics separately; these packets do not establish paper equivalence.",
+      "Add type-specific useful-difficulty evidence or an explicit inapplicability rationale."
+    ],
+    "evidence": [
+      "https://github.com/Avistian/r0/pull/170"
+    ],
+    "existing_evidence": {
+      "document": "docs/issue-28-p1-network-option-audit.md",
+      "document_sha256": "a994b0ab4a39da9c59a561509040846fa78ac9b898353bbdd7944d717bdedcba",
+      "documentation_baseline": "4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+      "reported_execution_source": "211a4df",
+      "scope": "Seven architecture family replay; literal forward/importance arithmetic; independent SciPy TNLU noise-scale quantiles and generated traces; archive reconstruction. Full source selectors and unspecified laws remain separate.",
+      "review_status": "HISTORICAL_DOCUMENTED_CLAIM",
+      "current_replay": "NOT_RUN",
+      "limitation": "Historical author claim is retained, not newly accepted; ignored raw artifacts were not reopened by this map."
+    }
+  },
+  {
+    "recipe_type": "PolynomialRecipe",
+    "direct_request": "PASS_WITHIN_PACKET",
+    "nested_realization": "NOT_ASSESSED",
+    "nested_numeric": "NOT_ASSESSED",
+    "archive_replay": "PASS_WITHIN_PACKET",
+    "online_identity": "PASS_WITHIN_PACKET",
+    "conditional_numeric": "NOT_ESTABLISHED_BY_MAPPED_PACKETS",
+    "numeric_scope": "",
+    "source_law": "NOT_ESTABLISHED_BY_MAPPED_PACKETS",
+    "difficulty": "NOT_ASSESSED",
+    "remaining": [
+      "Retain an independent base-generator numerical oracle; observation arithmetic is not base-function validation.",
+      "Confirm complete source-law and configuration semantics separately; these packets do not establish paper equivalence.",
+      "Add type-specific useful-difficulty evidence or an explicit inapplicability rationale."
+    ],
+    "evidence": [
+      "https://github.com/Avistian/r0/pull/170"
+    ],
+    "existing_evidence": {
+      "review_status": "NOT_YET_RECONCILED",
+      "current_replay": "NOT_RUN",
+      "scope": "No assertion that older proof is absent; inspect retained scripts and source-qualified notes before adding new verification."
+    }
+  },
+  {
+    "recipe_type": "ProbabilityForestRecipe",
+    "direct_request": "NOT_RETAINED_IN_MAPPED_PACKETS",
+    "nested_realization": "NOT_ASSESSED",
+    "nested_numeric": "NOT_ASSESSED",
+    "archive_replay": "NOT_RETAINED_IN_MAPPED_PACKETS",
+    "online_identity": "NOT_RETAINED_IN_MAPPED_PACKETS",
+    "conditional_numeric": "NOT_ESTABLISHED_BY_MAPPED_PACKETS",
+    "numeric_scope": "",
+    "source_law": "NOT_ESTABLISHED_BY_MAPPED_PACKETS",
+    "difficulty": "NOT_ASSESSED",
+    "remaining": [
+      "Reconcile existing evidence, then fill uncovered direct ProbabilityForestRecipe archive/decode/online identity and independent numerical witnesses; existing tests or other packets may supply evidence after explicit review.",
+      "Confirm complete source-law and configuration semantics separately; these packets do not establish paper equivalence.",
+      "Add type-specific useful-difficulty evidence or an explicit inapplicability rationale."
+    ],
+    "evidence": [],
+    "existing_evidence": {
+      "review_status": "NOT_YET_RECONCILED",
+      "current_replay": "NOT_RUN",
+      "scope": "No assertion that older proof is absent; inspect retained scripts and source-qualified notes before adding new verification."
+    }
+  },
+  {
+    "recipe_type": "PrototypeBatchNetworkRecipe",
+    "direct_request": "NOT_RETAINED_IN_MAPPED_PACKETS",
+    "nested_realization": "NOT_ASSESSED",
+    "nested_numeric": "NOT_ASSESSED",
+    "archive_replay": "NOT_RETAINED_IN_MAPPED_PACKETS",
+    "online_identity": "NOT_RETAINED_IN_MAPPED_PACKETS",
+    "conditional_numeric": "NOT_ESTABLISHED_BY_MAPPED_PACKETS",
+    "numeric_scope": "",
+    "source_law": "NOT_ESTABLISHED_BY_MAPPED_PACKETS",
+    "difficulty": "NOT_ASSESSED",
+    "remaining": [
+      "Reconcile existing evidence, then fill uncovered direct PrototypeBatchNetworkRecipe archive/decode/online identity and independent numerical witnesses; existing tests or other packets may supply evidence after explicit review.",
+      "Confirm complete source-law and configuration semantics separately; these packets do not establish paper equivalence.",
+      "Add type-specific useful-difficulty evidence or an explicit inapplicability rationale."
+    ],
+    "evidence": [],
+    "existing_evidence": {
+      "document": "docs/issue-28-prototype-batch-network.md",
+      "document_sha256": "c55912b0af2b387524957b2e05f157d0d708e92b897ec70e89e1e9e83ddc4ca6",
+      "documentation_baseline": "4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+      "reported_execution_source": "NOT_IDENTIFIED_IN_INSPECTED_SECTION",
+      "scope": "Retained bank, weights and weights-times-prototypes network evaluation; complete archive and bound source identity. Explicit reconstruction, no undisclosed beta law.",
+      "review_status": "HISTORICAL_DOCUMENTED_CLAIM",
+      "current_replay": "NOT_RUN",
+      "limitation": "Historical author claim is retained, not newly accepted; ignored raw artifacts were not reopened by this map."
+    }
+  },
+  {
+    "recipe_type": "QuadraticRecipe",
+    "direct_request": "PASS_EXISTING_GUARDED_RUN",
+    "nested_realization": "NOT_ASSESSED",
+    "nested_numeric": "NOT_ASSESSED",
+    "archive_replay": "GUARDED_SAVE_AND_RESUME_PASS",
+    "online_identity": "NOT_CHECKED_BY_THIS_SCRIPT",
+    "conditional_numeric": "PASS_EXISTING_SCOPED_ORACLE",
+    "numeric_scope": "Independent first-row scalar equation and bounded delivery/resume; linear also has noise-ratio coupling, no saved runner there. Timings are contended, not scaling qualification.",
+    "source_law": "NOT_ESTABLISHED_BY_MAPPED_PACKETS",
+    "difficulty": "NOT_ASSESSED",
+    "remaining": [
+      "Extend the existing scoped arithmetic witness only where untested branches or source laws require it.",
+      "Confirm complete source-law and configuration semantics separately; these packets do not establish paper equivalence.",
+      "Add type-specific useful-difficulty evidence or an explicit inapplicability rationale."
+    ],
+    "evidence": [],
+    "existing_evidence": {
+      "review_status": "REPLAYED_WITHIN_SCOPE",
+      "current_replay": "PASS",
+      "receipt": "docs/examples/existing-recipe-replay/summary.json",
+      "source": "4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+      "script": "scripts/quadratic_walkthrough.py",
+      "script_sha256": "3b5630e12bbe4d38534a64310490a9c90ac113398ea019ccbba3dbf57dd5d82c",
+      "original_stdout_sha256": "fde72778a923184410f04e513cd4aa81664c104658b5b52a804fe274c52fdba9",
+      "cases": 6,
+      "status": "PASS",
+      "scope": "Independent first-row scalar equation and bounded delivery/resume; linear also has noise-ratio coupling, no saved runner there. Timings are contended, not scaling qualification."
+    }
+  },
+  {
+    "recipe_type": "RealizedDirectForestRecipe",
+    "direct_request": "NOT_RETAINED_IN_MAPPED_PACKETS",
+    "nested_realization": "NOT_ASSESSED",
+    "nested_numeric": "NOT_ASSESSED",
+    "archive_replay": "NOT_RETAINED_IN_MAPPED_PACKETS",
+    "online_identity": "NOT_RETAINED_IN_MAPPED_PACKETS",
+    "conditional_numeric": "NOT_ESTABLISHED_BY_MAPPED_PACKETS",
+    "numeric_scope": "",
+    "source_law": "NOT_ESTABLISHED_BY_MAPPED_PACKETS",
+    "difficulty": "NOT_ASSESSED",
+    "remaining": [
+      "Reconcile existing evidence, then fill uncovered direct RealizedDirectForestRecipe archive/decode/online identity and independent numerical witnesses; existing tests or other packets may supply evidence after explicit review.",
+      "Confirm complete source-law and configuration semantics separately; these packets do not establish paper equivalence.",
+      "Add type-specific useful-difficulty evidence or an explicit inapplicability rationale."
+    ],
+    "evidence": [],
+    "existing_evidence": {
+      "document": "docs/issue-28-direct-forest-tasks.md",
+      "document_sha256": "660af35f0ccaf44246d0b1efe36fdbccc1ca18d71c9df878d17e67b710fa228e",
+      "documentation_baseline": "4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+      "reported_execution_source": "NOT_IDENTIFIED_IN_INSPECTED_SECTION",
+      "scope": "Standalone direct sampling, saved CLI four-task resume and malformed/lifecycle checks; independent numeric claim not inferred from transport description.",
+      "review_status": "HISTORICAL_DOCUMENTED_CLAIM",
+      "current_replay": "NOT_RUN",
+      "limitation": "Historical author claim is retained, not newly accepted; ignored raw artifacts were not reopened by this map."
+    }
+  },
+  {
+    "recipe_type": "RealizedMitraRecipe",
+    "direct_request": "NOT_RETAINED_IN_MAPPED_PACKETS",
+    "nested_realization": "NOT_ASSESSED",
+    "nested_numeric": "NOT_ASSESSED",
+    "archive_replay": "NOT_RETAINED_IN_MAPPED_PACKETS",
+    "online_identity": "NOT_RETAINED_IN_MAPPED_PACKETS",
+    "conditional_numeric": "NOT_ESTABLISHED_BY_MAPPED_PACKETS",
+    "numeric_scope": "",
+    "source_law": "NOT_ESTABLISHED_BY_MAPPED_PACKETS",
+    "difficulty": "NOT_ASSESSED",
+    "remaining": [
+      "Reconcile existing evidence, then fill uncovered direct RealizedMitraRecipe archive/decode/online identity and independent numerical witnesses; existing tests or other packets may supply evidence after explicit review.",
+      "Confirm complete source-law and configuration semantics separately; these packets do not establish paper equivalence.",
+      "Add type-specific useful-difficulty evidence or an explicit inapplicability rationale."
+    ],
+    "evidence": [],
+    "existing_evidence": {
+      "document": "docs/issue-28-mitra-populations.md",
+      "document_sha256": "dd99553c69fc247377e6b2e83f4a21d336f2dc2869f3eb80713738c80e1bdb4a",
+      "documentation_baseline": "4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+      "reported_execution_source": "NOT_IDENTIFIED_IN_INSPECTED_SECTION",
+      "scope": "Eight DT/ET/RF/GBDT classifier/regressor combinations against independently reconstructed sklearn models on fresh rows; category reuse, no-refit and rollback.",
+      "review_status": "HISTORICAL_DOCUMENTED_CLAIM",
+      "current_replay": "NOT_RUN",
+      "limitation": "Historical author claim is retained, not newly accepted; ignored raw artifacts were not reopened by this map."
+    }
+  },
+  {
+    "recipe_type": "RealizedPrototypeBatchNetworkRecipe",
+    "direct_request": "NOT_RETAINED_IN_MAPPED_PACKETS",
+    "nested_realization": "NOT_ASSESSED",
+    "nested_numeric": "NOT_ASSESSED",
+    "archive_replay": "NOT_RETAINED_IN_MAPPED_PACKETS",
+    "online_identity": "NOT_RETAINED_IN_MAPPED_PACKETS",
+    "conditional_numeric": "NOT_ESTABLISHED_BY_MAPPED_PACKETS",
+    "numeric_scope": "",
+    "source_law": "NOT_ESTABLISHED_BY_MAPPED_PACKETS",
+    "difficulty": "NOT_ASSESSED",
+    "remaining": [
+      "Reconcile existing evidence, then fill uncovered direct RealizedPrototypeBatchNetworkRecipe archive/decode/online identity and independent numerical witnesses; existing tests or other packets may supply evidence after explicit review.",
+      "Confirm complete source-law and configuration semantics separately; these packets do not establish paper equivalence.",
+      "Add type-specific useful-difficulty evidence or an explicit inapplicability rationale."
+    ],
+    "evidence": [],
+    "existing_evidence": {
+      "document": "docs/issue-28-prototype-batch-network.md",
+      "document_sha256": "c55912b0af2b387524957b2e05f157d0d708e92b897ec70e89e1e9e83ddc4ca6",
+      "documentation_baseline": "4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+      "reported_execution_source": "NOT_IDENTIFIED_IN_INSPECTED_SECTION",
+      "scope": "Retained bank, weights and weights-times-prototypes network evaluation; complete archive and bound source identity. Explicit reconstruction, no undisclosed beta law.",
+      "review_status": "HISTORICAL_DOCUMENTED_CLAIM",
+      "current_replay": "NOT_RUN",
+      "limitation": "Historical author claim is retained, not newly accepted; ignored raw artifacts were not reopened by this map."
+    }
+  }
+]

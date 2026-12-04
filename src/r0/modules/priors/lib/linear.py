@@ -30,7 +30,7 @@ class LinearRecipe:
     version: str = "linear-v1"
 
     def __post_init__(self) -> None:
-        if self.version != "linear-v1":
+        if self.version not in ("linear-v1", "tabicl-large-row-carrier-v1"):
             raise ValueError("unsupported linear recipe version")
         integers = (
             self.rows,
@@ -41,7 +41,7 @@ class LinearRecipe:
             self.split,
         )
         if any(type(v) is not int for v in integers) or not (
-            16 <= self.rows <= 20_000
+            16 <= self.rows <= (60_000 if self.version == "tabicl-large-row-carrier-v1" else 20_000)
             and 1 <= self.active_features <= self.signal_features <= self.features <= 256
             and 1 <= self.context_rows < self.rows
             and 0 <= self.split < 2**63
@@ -80,6 +80,8 @@ def generate_linear(
     recipe: LinearRecipe, *, seed: int, task_id: int, device: str = "cpu"
 ) -> TrainingTask:
     """Unit-variance signal; noise_ratio is noise standard deviation / signal std."""
+    if recipe.version == "tabicl-large-row-carrier-v1":
+        raise ValueError("large-row carrier requires an enclosing graph/source recipe")
     if any(type(v) is not int or not 0 <= v < 2**63 for v in (seed, task_id)):
         raise ValueError("seed and task_id must be integers in [0, 2**63)")
     if device not in ("cpu", "cuda"):

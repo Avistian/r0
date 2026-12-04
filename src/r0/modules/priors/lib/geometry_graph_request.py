@@ -5,6 +5,8 @@ from dataclasses import dataclass, replace
 from r0.modules.priors.lib.activation_sampling import finite_number
 from r0.modules.priors.lib.cauchy_graph import CauchyGraphPrior
 from r0.modules.priors.lib.causal_limits import CausalLimits
+from r0.modules.priors.lib.chain_skip_graph import ChainSkipGraphPrior
+from r0.modules.priors.lib.dirichlet_catalogs import valid_catalog_policy
 from r0.modules.priors.lib.fixed_parent_topology import FixedParentTopology
 from r0.modules.priors.lib.geometry_topology import (
     GeometryTopologyPrior,
@@ -53,7 +55,13 @@ class GeometryGraphRequest:
             expected_version is None
             or self.version != expected_version
             or type(self.topology)
-            not in (CauchyGraphPrior, AttachmentGraphPrior, MotifGraphPrior, FixedParentTopology)
+            not in (
+                CauchyGraphPrior,
+                AttachmentGraphPrior,
+                MotifGraphPrior,
+                FixedParentTopology,
+                ChainSkipGraphPrior,
+            )
             or type(self.task) is not LinearRecipe
             or type(self.subsample) is not bool
             or type(self.width_prior) is not JointWidthPrior
@@ -69,7 +77,7 @@ class GeometryGraphRequest:
             or not finite_number(self.noise_scale)
             or self.noise_scale < 0
             or self.mode not in ("meta", "local", "global")
-            or self.categorical_policy not in ("shared", "refresh")
+            or not valid_catalog_policy(self.categorical_policy, self.mode)
             or self.global_policy not in ("scalar-quantile-v1", "strict-contract-v1")
         ):
             raise ValueError("invalid geometry calibration, structural noise or sampling policy")

@@ -1,0 +1,270 @@
+[
+  {
+    "original": {
+      "id": "F1.boundary.06",
+      "option": "TabPFN/forest outer mixture",
+      "source": "F1 4.1; F1C synthetic_generator_forest.py",
+      "disposition": "INTERFACE_29_30",
+      "notes": ""
+    },
+    "status": "source_undisclosed",
+    "public_interfaces": [
+      "categorical_source_request",
+      "TabForestRecipe"
+    ],
+    "documentation": [
+      "docs/research/0028-outer-mixture-contracts.md"
+    ],
+    "verified_scope": "Tree and categorical outer primitives exist; specified source does not disclose outer weights/selector.",
+    "remaining": "A named caller-supplied synthetic companion and explicitly authored mixture fixture can verify assembly, never recover undisclosed source probabilities.",
+    "evidence": [],
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "next_owner": "issue30"
+  },
+  {
+    "original": {
+      "id": "OP.selection.01",
+      "option": "K-means variable selection",
+      "source": "OP 2.1",
+      "disposition": "INTERFACE_30",
+      "notes": ""
+    },
+    "status": "implemented_verified",
+    "public_interfaces": [
+      "DiversitySelectionPlan",
+      "select_diverse_observations",
+      "select_diverse_network_observations"
+    ],
+    "documentation": [
+      "docs/issue-30-diversity-observation-selection.md"
+    ],
+    "verified_scope": "Bounded kmeans/farthest independent-calibration selection, literal geometry, frozen replay and CLI are implemented.",
+    "remaining": "Source scaling/initialization/role defaults are undisclosed; caller settings are r0 adaptations.",
+    "evidence": [
+      "tests/priors/test_diversity_selection.py",
+      "tests/generation/test_diverse_observation_construction.py",
+      "configs/generation/kmeans-observations-cpu.json",
+      "configs/generation/farthest-point-observations-cpu.json"
+    ],
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "next_owner": "issue30"
+  },
+  {
+    "original": {
+      "id": "OP.selection.02",
+      "option": "Farthest-point variable selection",
+      "source": "OP 2.1",
+      "disposition": "INTERFACE_30",
+      "notes": ""
+    },
+    "status": "implemented_verified",
+    "public_interfaces": [
+      "DiversitySelectionPlan",
+      "select_diverse_observations",
+      "select_diverse_network_observations"
+    ],
+    "documentation": [
+      "docs/issue-30-diversity-observation-selection.md"
+    ],
+    "verified_scope": "Bounded kmeans/farthest independent-calibration selection, literal geometry, frozen replay and CLI are implemented.",
+    "remaining": "Source scaling/initialization/role defaults are undisclosed; caller settings are r0 adaptations.",
+    "evidence": [
+      "tests/priors/test_diversity_selection.py",
+      "tests/generation/test_diverse_observation_construction.py",
+      "configs/generation/kmeans-observations-cpu.json",
+      "configs/generation/farthest-point-observations-cpu.json"
+    ],
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "next_owner": "issue30"
+  },
+  {
+    "original": {
+      "id": "OP.selection.03",
+      "option": "KNN-entropy variable ranking",
+      "source": "OP 2.1",
+      "disposition": "INTERFACE_30",
+      "notes": ""
+    },
+    "status": "implemented_verified",
+    "public_interfaces": [
+      "EntropySelectionPlan",
+      "select_diverse_columns"
+    ],
+    "documentation": [
+      "https://github.com/Avistian/r0/pull/184"
+    ],
+    "verified_scope": "New separately versioned entropy ranking, undefined-radius retention, archive/online identity and independent scalar/SciPy oracle.",
+    "remaining": "Source k/scaling/tie policies remain undisclosed; feature is a proposed PR rather than main-integrated.",
+    "evidence": [
+      "https://github.com/Avistian/r0/pull/184",
+      "https://github.com/Avistian/r0/pull/184"
+    ],
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "implementation_reference": "proposed:PR184:becf379d12073417050d9091e0b0d503e9048aa5",
+    "next_owner": "issue30"
+  },
+  {
+    "original": {
+      "id": "OP.selection.04",
+      "option": "Leiden community variable selection",
+      "source": "OP 2.1",
+      "disposition": "INTERFACE_30",
+      "notes": ""
+    },
+    "status": "implemented_verified",
+    "public_interfaces": [
+      "CommunitySelectionPlan",
+      "select_diverse_columns"
+    ],
+    "documentation": [
+      "https://github.com/Avistian/r0/pull/189"
+    ],
+    "verified_scope": "Seeded r0 Leiden CPM selection: neighbor queue, stochastic well-connected refinement and aggregation retaining coarse initialization, on a declared independent-calibration absolute-Pearson graph. Retained CPM quality, graph/partition/refinement/selection and archive/online witness; no global-optimality claim.",
+    "remaining": "Graph threshold, resolution, tie rules and exact upstream implementation remain authored; no claim exact source RNG/partition parity.",
+    "evidence": [
+      "https://github.com/Avistian/r0/blob/a4e6dd5dd7e7b541ac3ec21e4a15c968119b7837/docs/examples/community-selection/report.json"
+    ],
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "implementation_reference": "proposed PR189:a4e6dd5dd7e7b541ac3ec21e4a15c968119b7837",
+    "next_owner": "root"
+  },
+  {
+    "original": {
+      "id": "OP.selection.05",
+      "option": "Louvain community variable selection",
+      "source": "OP 2.1",
+      "disposition": "INTERFACE_30",
+      "notes": ""
+    },
+    "status": "implemented_verified",
+    "public_interfaces": [
+      "CommunitySelectionPlan",
+      "select_diverse_columns"
+    ],
+    "documentation": [
+      "https://github.com/Avistian/r0/pull/189"
+    ],
+    "verified_scope": "Seeded r0 Louvain improving CPM moves and community aggregation on a declared independent-calibration absolute-Pearson graph. Retained CPM quality, graph/partition/selection and archive/online witness; no global-optimality claim.",
+    "remaining": "Graph threshold, resolution, tie rules and exact upstream implementation remain authored; no claim exact source RNG/partition parity.",
+    "evidence": [
+      "https://github.com/Avistian/r0/blob/a4e6dd5dd7e7b541ac3ec21e4a15c968119b7837/docs/examples/community-selection/report.json"
+    ],
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "implementation_reference": "proposed PR189:a4e6dd5dd7e7b541ac3ec21e4a15c968119b7837",
+    "next_owner": "root"
+  },
+  {
+    "original": {
+      "id": "OP.observation.01",
+      "option": "Support-only standardization",
+      "source": "OP 2.2/2.3/2.4",
+      "disposition": "INTERFACE_30",
+      "notes": ""
+    },
+    "status": "implemented_verified",
+    "public_interfaces": [
+      "SupportMomentSpec",
+      "ObservationRequest"
+    ],
+    "documentation": [
+      "docs/issue-30-support-moments.md"
+    ],
+    "verified_scope": "Context-only moments and support-derived clipping are available with frozen fits and replay; constant support preserved.",
+    "remaining": "Original-source variance/floor and clipping defaults remain qualified; no query calibration.",
+    "evidence": [
+      "tests/priors/test_support_moments.py",
+      "configs/generation/support-moments-cpu.json",
+      "https://github.com/Avistian/r0/pull/170"
+    ],
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "next_owner": "issue30"
+  },
+  {
+    "original": {
+      "id": "OP.observation.02",
+      "option": "Support-derived clipping",
+      "source": "OP 2.2/2.3/2.4",
+      "disposition": "INTERFACE_30",
+      "notes": ""
+    },
+    "status": "implemented_verified",
+    "public_interfaces": [
+      "SupportMomentSpec",
+      "ObservationRequest"
+    ],
+    "documentation": [
+      "docs/issue-30-support-moments.md"
+    ],
+    "verified_scope": "Context-only moments and support-derived clipping are available with frozen fits and replay; constant support preserved.",
+    "remaining": "Original-source variance/floor and clipping defaults remain qualified; no query calibration.",
+    "evidence": [
+      "tests/priors/test_support_moments.py",
+      "configs/generation/support-moments-cpu.json",
+      "https://github.com/Avistian/r0/pull/170"
+    ],
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "next_owner": "issue30"
+  },
+  {
+    "original": {
+      "id": "OP.observation.03",
+      "option": "Power transformation",
+      "source": "OP 2.2/2.3/2.4",
+      "disposition": "INTERFACE_30",
+      "notes": ""
+    },
+    "status": "implemented_verified",
+    "public_interfaces": [
+      "MeasurementStage",
+      "draw_measurements"
+    ],
+    "documentation": [
+      "docs/issue-30-measurements.md"
+    ],
+    "verified_scope": "Existing signed-power, signed-log1p, affine and exponential stages have independently specified formula/order/RNG checks. Only the matching named equation is claimed for each row, not every monotone/skew correction procedure.",
+    "remaining": "The component equations are verified within declared controls; source parameter/gate distributions and complete paper assembly remain unverified.",
+    "evidence": [
+      "tests/priors/test_measurement_pipeline.py",
+      "docs/research/issue-30-paper-status/existing-operator-proof.json"
+    ],
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "next_owner": "issue30"
+  },
+  {
+    "original": {
+      "id": "OP.observation.04",
+      "option": "Skew correction",
+      "source": "OP 2.2/2.3/2.4",
+      "disposition": "INTERFACE_30",
+      "notes": ""
+    },
+    "status": "implemented_unverified",
+    "public_interfaces": [
+      "MeasurementStage",
+      "draw_measurements",
+      "ObservationRequest"
+    ],
+    "documentation": [
+      "docs/issue-30-measurements.md",
+      "docs/issue-30-marginal-observations.md",
+      "docs/issue-30-count-observations.md"
+    ],
+    "verified_scope": "Named affine/power/log/exp/mix/quadratic/noise/outlier/count/bounded/tail kernels are implemented with explicit controls and provenance.",
+    "remaining": "Validate the exact per-record source parameter, sampling and dimensionality contract; fixed-width linear mixing is not arbitrary feature-count augmentation.",
+    "evidence": [
+      "tests/priors/test_measurement_pipeline.py",
+      "tests/priors/test_linear_measurement.py",
+      "tests/priors/test_marginal_measurement.py",
+      "tests/priors/test_count_measurement.py"
+    ],
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "next_owner": "issue30"
+  }
+]

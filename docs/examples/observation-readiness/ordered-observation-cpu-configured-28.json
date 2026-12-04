@@ -1,0 +1,113 @@
+{
+  "case": "ordered-observation-cpu-configured-28",
+  "config": "ordered-observation-cpu.json",
+  "profile": "configured",
+  "seed": 28,
+  "request_recipe_type": "LinearRecipe",
+  "status": "PASS",
+  "emitted_source_recipe_version": "linear-v1",
+  "task_type": "regression",
+  "rows": 16,
+  "features": 2,
+  "observation_oracle": {
+    "status": "NOT_MEASURED",
+    "scope": "configured observation numerical law not independently checked"
+  },
+  "archive_replay": "PASS",
+  "online_identity": "PASS",
+  "resume_no_new_tasks": "PASS",
+  "nonfinite_refusal": "PASS",
+  "query_label_invariance": "NOT_MEASURED",
+  "source_numerical_oracle": "NOT_RUN",
+  "source_distribution_equivalence": "NOT_VERIFIED",
+  "difficulty": "NOT_MEASURED",
+  "trained": 0,
+  "phase_groups": {
+    "clean_online_generation_seconds": 0.0013157450002836413,
+    "offline_generate_save_load_resume_seconds": 0.032494735999534896,
+    "observed_online_generation_seconds": 0.004396526999698835,
+    "independent_observation_oracle_seconds": 8.489996616845019e-07
+  },
+  "archive_sha256": "7f862e18b5ebf3d9b67fef749404e9f6bf483df0265521b4096432af03416789",
+  "excerpt": {
+    "scope": "first eight rows only; full task checked",
+    "clean_inputs": [
+      [
+        -0.42772689453268115,
+        0.18626762481732703
+      ],
+      [
+        0.39514396189426837,
+        -0.9866742734161764
+      ],
+      [
+        1.1775855173559724,
+        0.40825546071157925
+      ],
+      [
+        1.9488711892927106,
+        0.3418717534408353
+      ],
+      [
+        1.8047901466069203,
+        2.257316497560928
+      ],
+      [
+        -0.9652536681875953,
+        -0.9543948182262599
+      ],
+      [
+        -0.7478739910087062,
+        -1.713120181355652
+      ],
+      [
+        -0.31665943488824355,
+        0.2383994852633908
+      ]
+    ],
+    "observed_inputs": [
+      [
+        -0.573760357383122,
+        0.18626762481732703
+      ],
+      [
+        0.23949270187147972,
+        -0.9866742734161764
+      ],
+      [
+        0.9294253040440249,
+        0.40825546071157925
+      ],
+      [
+        1.6995996713175727,
+        0.3418717534408353
+      ],
+      [
+        1.3040695517080656,
+        2.257316497560928
+      ],
+      [
+        -1.0067401967448906,
+        -0.9543948182262599
+      ],
+      [
+        -1.1041493978997257,
+        -1.713120181355652
+      ],
+      [
+        -0.4068012225154573,
+        0.2383994852633908
+      ]
+    ],
+    "context_indices": [
+      11,
+      4,
+      0,
+      5,
+      3,
+      15,
+      1,
+      12
+    ]
+  }
+}

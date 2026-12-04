@@ -1,0 +1,223 @@
+{
+  "base_commit": "4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+  "request": {
+    "proposals": {
+      "min_nodes": 2,
+      "max_nodes": 2,
+      "groups": [
+        {
+          "name": "x",
+          "count": 1
+        },
+        {
+          "name": "y",
+          "count": 1
+        }
+      ],
+      "offset": 1e+100,
+      "subsample": false,
+      "filter_unpredictable_graphs": true,
+      "proposal_limit": 3,
+      "mode": "meta",
+      "global_policy": "scalar-quantile-v1",
+      "limits": {
+        "nodes": 1024,
+        "node_channels": 1024,
+        "total_channels": 8192,
+        "parameters": 1000000,
+        "working_bytes": 268435456
+      },
+      "raw_limits": {
+        "draws": 100000,
+        "numbers": 1000000,
+        "working_bytes": 268435456,
+        "state_bytes": 1048576
+      },
+      "version": "i2-9530bd6-graph-proposal-request-v1"
+    },
+    "geometry": {
+      "topology": {
+        "nodes": 2,
+        "offset": 1e+100,
+        "version": "cauchy-graph-prior-v1"
+      },
+      "task": {
+        "rows": 16,
+        "features": 1,
+        "signal_features": 1,
+        "active_features": 1,
+        "context_rows": 8,
+        "split": 0,
+        "noise_ratio": 0.0,
+        "task_type": "regression",
+        "classes": 0,
+        "separation": 1.0,
+        "class_offsets": [],
+        "version": "linear-v1"
+      },
+      "subsample": false,
+      "width_prior": {
+        "low": 1,
+        "high": 2,
+        "version": "joint-width-prior-v1"
+      },
+      "calibration_rows": 4,
+      "root_prior": {
+        "families": [
+          "gaussian"
+        ],
+        "function": {
+          "functions": "lin",
+          "matrix": {
+            "families": [
+              "gaussian",
+              "importance",
+              "factorized",
+              "kernel",
+              "transformed"
+            ],
+            "simple_families": [
+              "gaussian",
+              "importance",
+              "factorized",
+              "kernel"
+            ],
+            "vector_family": "polynomial",
+            "scalarization": "scalarized-weight-batches-v1",
+            "version": "joint-matrix-prior-v1"
+          },
+          "frequencies": 256,
+          "max_discretization_cardinality": 256,
+          "discretization_centers": null,
+          "version": "joint-function-prior-v1"
+        },
+        "version": "joint-root-prior-v1"
+      },
+      "function_prior": {
+        "functions": "lin",
+        "matrix": {
+          "families": [
+            "gaussian",
+            "importance",
+            "factorized",
+            "kernel",
+            "transformed"
+          ],
+          "simple_families": [
+            "gaussian",
+            "importance",
+            "factorized",
+            "kernel"
+          ],
+          "vector_family": "polynomial",
+          "scalarization": "scalarized-weight-batches-v1",
+          "version": "joint-matrix-prior-v1"
+        },
+        "frequencies": 256,
+        "max_discretization_cardinality": 256,
+        "discretization_centers": null,
+        "version": "joint-function-prior-v1"
+      },
+      "noise_scale": 0.0,
+      "mode": "meta",
+      "categorical_policy": "shared",
+      "global_policy": "scalar-quantile-v1",
+      "limits": {
+        "nodes": 1024,
+        "node_channels": 1024,
+        "total_channels": 8192,
+        "parameters": 1000000,
+        "working_bytes": 268435456
+      },
+      "raw_limits": {
+        "draws": 100000,
+        "numbers": 1000000,
+        "working_bytes": 268435456,
+        "state_bytes": 1048576
+      },
+      "version": "geometry-pipeline-request-v1",
+      "pipeline_prior": {
+        "channel_importance": true,
+        "l2_normalization": true,
+        "node_importance": true,
+        "gaussian_noise": true,
+        "weight_family": "polynomial",
+        "scalarization": "scalarized-weight-batches-v1",
+        "converter": {
+          "allow_kumaraswamy": true,
+          "allow_activation": true,
+          "disallow_target_warping": false,
+          "variant": "readout-only",
+          "version": "joint-numerical-converter-prior-v1"
+        },
+        "version": "independent-node-pipeline-prior-v1"
+      }
+    },
+    "version": "i2-pipeline-geometry-request-v2"
+  },
+  "selected_proposals": 1,
+  "pipeline_count": 2,
+  "independent_population_statistics": [
+    {
+      "node": [
+        "pipeline:0"
+      ],
+      "mean_max_error": 2.220446049250313e-16,
+      "inverse_std_max_error": 2.220446049250313e-16,
+      "raw_interval": [
+        6,
+        11
+      ]
+    },
+    {
+      "node": [
+        "pipeline:1"
+      ],
+      "mean_max_error": 6.938893903907228e-18,
+      "inverse_std_max_error": 3.552713678800501e-15,
+      "raw_interval": [
+        16,
+        23
+      ]
+    }
+  ],
+  "archive_sha256": "8e440d86b56c5f7d8a2b17f903af3aa7e592172a0f751937ad4859f28cd1d3dc",
+  "task_id": 23,
+  "seed": 19,
+  "rows": 16,
+  "columns": 1,
+  "inputs_first4": [
+    [
+      0.0
+    ],
+    [
+      0.16223051263334431
+    ],
+    [
+      0.0
+    ],
+    [
+      0.0
+    ]
+  ],
+  "targets_first4": [
+    0.0,
+    0.0,
+    0.5403986635905876,
+    0.9913774925460231
+  ],
+  "trained": 0,
+  "scope": "Numeric standardization calibration and transport; no full I2 prior or usefulness claim",
+  "implementation_sha256": {
+    "src/r0/modules/priors/lib/i2_exhaustion.py": "d5325985c126269d9cd784586cdf5163688a34e8625d280b47fa7cfe54ad32b7",
+    "src/r0/modules/priors/lib/i2_geometry.py": "956d4676cf64ae562f65beb840a46ba5001e1462c98e28bd7ed378a0af7b278f",
+    "src/r0/modules/priors/lib/i2_geometry_inspection.py": "3b7801d101befc3d64fcafc4910d72ac74d44eadf15be06ea470facfa79849cc",
+    "src/r0/modules/priors/lib/i2_geometry_output.py": "b242f51d0d25d8395488d3cab46b6a92d6b2b40a0671ec12508cf95a5b43c4b1",
+    "src/r0/modules/priors/lib/i2_graph_proposal_decoding.py": "9648c08839157702619639200bbb18b28dcc9226ecdf3e6e50f84c20c978f468",
+    "src/r0/modules/priors/lib/i2_graph_proposal_sampling.py": "85d9a5d5d1280e50565ec7ad583760fee2ea185f992137ef58cccbe64a0d0d97",
+    "src/r0/modules/priors/lib/i2_graph_proposals.py": "defd4e0047cebf20e549157418699b9591a24b26c3683f057cd718b8fdd91af6",
+    "src/r0/modules/priors/lib/i2_materialized_decoding.py": "576dbf4d8ea09c5d097b1699eac80ceafeeb4cf45e59cfea839fcaaabe34e10c",
+    "src/r0/modules/priors/lib/i2_pipeline_frozen.py": "33713bc057b154f49ce61b34d11b96f057d853c760adf2d4fccf4f856b9d116d",
+    "src/r0/modules/priors/lib/i2_raw_bindings.py": "a49a45738e551f1411ff34ed4553bf6b772bdc9157d849a21998cf20d2c0c2cc"
+  }
+}

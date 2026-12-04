@@ -4,6 +4,7 @@ from dataclasses import dataclass
 
 from r0.modules.priors.lib.activation_sampling import finite_number
 from r0.modules.priors.lib.causal_limits import CausalLimits
+from r0.modules.priors.lib.chain_skip_graph import ChainSkipGraphPrior
 
 
 @dataclass(frozen=True, slots=True)
@@ -68,12 +69,12 @@ class MotifGraphPrior:
         return self.components * 3**self.depth
 
 
-type StructuralGraphPrior = AttachmentGraphPrior | MotifGraphPrior
+type StructuralGraphPrior = AttachmentGraphPrior | MotifGraphPrior | ChainSkipGraphPrior
 
 
 def admit_structural_graph(prior: StructuralGraphPrior, limits: CausalLimits) -> None:
     if (
-        type(prior) not in (AttachmentGraphPrior, MotifGraphPrior)
+        type(prior) not in (AttachmentGraphPrior, MotifGraphPrior, ChainSkipGraphPrior)
         or type(limits) is not CausalLimits
     ):
         raise ValueError("structural graph requires frozen prior and limits")
@@ -84,6 +85,8 @@ def admit_structural_graph(prior: StructuralGraphPrior, limits: CausalLimits) ->
         # Dynamic categorical vectors are retained at every attachment, including
         # choices not selected. Bound their total support before any draws.
         entries = n * n * min(prior.edges_per_node, n)
+    elif isinstance(prior, ChainSkipGraphPrior):
+        entries = n * n
     else:
         # Dense port connections, retained edge-delta receipts and replay copies.
         entries = n * n * (prior.rewrite_steps + prior.depth + 1)

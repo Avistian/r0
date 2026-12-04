@@ -1,0 +1,643 @@
+[
+  {
+    "id": "I2.converter.02",
+    "requirement": "Historical hidden-state Kumaraswamy converter",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [
+      "docs/issue-28-calibrated-transforms.md:8",
+      "docs/issue-28-i2-graph-node-audit.md:38",
+      "docs/issue-28-i2-structure-audit.md:61",
+      "docs/issue-28-node-pipelines.md:199"
+    ]
+  },
+  {
+    "id": "I2.converter.03",
+    "requirement": "Historical hidden-state activation converter",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [
+      "docs/issue-28-i2-graph-node-audit.md:39",
+      "docs/issue-28-i2-structure-audit.md:62",
+      "docs/issue-28-implementation.md:264",
+      "docs/issue-28-node-pipelines.md:201",
+      "docs/issue-28-root-input-converters.md:92"
+    ]
+  },
+  {
+    "id": "I2.converter.02.graph",
+    "requirement": "Historical graph Kumaraswamy converter alias behavior",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [
+      "docs/issue-28-i2-graph-node-audit.md:40",
+      "docs/issue-28-i2-structure-audit.md:63",
+      "docs/issue-28-node-pipelines.md:199"
+    ]
+  },
+  {
+    "id": "I2.converter.03.graph",
+    "requirement": "Historical graph activation converter alias behavior",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [
+      "docs/issue-28-i2-graph-node-audit.md:41",
+      "docs/issue-28-i2-structure-audit.md:64",
+      "docs/issue-28-root-input-converters.md:93"
+    ]
+  },
+  {
+    "id": "I2.measurement.01",
+    "requirement": "Corrected readout Kumaraswamy converter",
+    "disposition": "INTERFACE_30",
+    "owners": [
+      30
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [
+      "docs/issue-28-node-pipelines.md:200",
+      "docs/issue-28-sampled-numerical-pipelines.md:51"
+    ]
+  },
+  {
+    "id": "I2.measurement.02",
+    "requirement": "Corrected readout activation converter",
+    "disposition": "INTERFACE_30",
+    "owners": [
+      30
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": []
+  },
+  {
+    "id": "I2.measurement.03",
+    "requirement": "Disable target warp",
+    "disposition": "INTERFACE_30",
+    "owners": [
+      30
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": []
+  },
+  {
+    "id": "I2.activation.01",
+    "requirement": "Log-absolute stabilized",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [
+      "docs/issue-28-i2-activation-audit.md:12",
+      "docs/issue-28-nonlinear-mechanisms.md:184"
+    ]
+  },
+  {
+    "id": "I2.activation.02",
+    "requirement": "Log-sigmoid",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [
+      "docs/issue-28-i2-activation-audit.md:13"
+    ]
+  },
+  {
+    "id": "I2.activation.03",
+    "requirement": "Rounding",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [
+      "docs/issue-28-i2-activation-audit.md:14"
+    ]
+  },
+  {
+    "id": "I2.activation.04",
+    "requirement": "Softmax across channels",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [
+      "docs/issue-28-i2-activation-audit.md:15"
+    ]
+  },
+  {
+    "id": "I2.activation.05",
+    "requirement": "Tied-maximum indicator",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [
+      "docs/issue-28-i2-activation-audit.md:16"
+    ]
+  },
+  {
+    "id": "I2.activation.06",
+    "requirement": "One-hot argmax paper variant",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [
+      "docs/issue-28-i2-activation-audit.md:17"
+    ]
+  },
+  {
+    "id": "I2.activation.07",
+    "requirement": "Channel rank",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [
+      "docs/issue-28-i2-activation-audit.md:18"
+    ]
+  },
+  {
+    "id": "I2.activation.08",
+    "requirement": "Channel argsort",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [
+      "docs/issue-28-i2-activation-audit.md:19"
+    ]
+  },
+  {
+    "id": "I2.activation.09",
+    "requirement": "Positive ReLU powers",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [
+      "docs/issue-28-i2-activation-audit.md:20",
+      "docs/issue-28-nonlinear-mechanisms.md:185"
+    ]
+  },
+  {
+    "id": "I2.activation.10",
+    "requirement": "Signed absolute powers",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [
+      "docs/issue-28-i2-activation-audit.md:21"
+    ]
+  },
+  {
+    "id": "I2.activation.11",
+    "requirement": "Stabilized reciprocal absolute powers",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [
+      "docs/issue-28-i2-activation-audit.md:22"
+    ]
+  },
+  {
+    "id": "I2.activation.12",
+    "requirement": "Integer powers",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [
+      "docs/issue-28-i2-activation-audit.md:23"
+    ]
+  },
+  {
+    "id": "I2.activation.13",
+    "requirement": "Paper interval[0,1] indicator",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [
+      "docs/issue-28-i2-activation-audit.md:24",
+      "docs/issue-28-nonlinear-mechanisms.md:186"
+    ]
+  },
+  {
+    "id": "I2.activation.14",
+    "requirement": "Source abs(x)<=1 indicator",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [
+      "docs/issue-28-i2-activation-audit.md:25"
+    ]
+  },
+  {
+    "id": "I2.activation.15",
+    "requirement": "Source sign(0)=1",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [
+      "docs/issue-28-i2-activation-audit.md:26"
+    ]
+  },
+  {
+    "id": "I2.activation.16",
+    "requirement": "Source Heaviside(0)=1",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [
+      "docs/issue-28-i2-activation-audit.md:27"
+    ]
+  },
+  {
+    "id": "I2.activation.17",
+    "requirement": "Fractional-part modulo",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [
+      "docs/issue-28-i2-activation-audit.md:28"
+    ]
+  },
+  {
+    "id": "I2.activation.18",
+    "requirement": "Standard fixed/Relu-power/signed-power selector",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [
+      "docs/issue-28-activation-priors.md:134",
+      "docs/issue-28-i2-activation-audit.md:42",
+      "docs/issue-28-nonlinear-mechanisms.md:187"
+    ]
+  },
+  {
+    "id": "I2.activation.19",
+    "requirement": "Plain activation selector including reciprocal/integer powers",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [
+      "docs/issue-28-i2-activation-audit.md:43"
+    ]
+  },
+  {
+    "id": "I2.activation.20",
+    "requirement": "Input standardization",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [
+      "docs/issue-28-i2-activation-audit.md:44",
+      "docs/issue-28-nonlinear-mechanisms.md:188",
+      "docs/issue-28-standardization.md:100"
+    ]
+  },
+  {
+    "id": "I2.activation.21",
+    "requirement": "Input random rescaling",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [
+      "docs/issue-28-i2-activation-audit.md:45"
+    ]
+  },
+  {
+    "id": "I2.activation.22",
+    "requirement": "Input sample-derived shifts",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [
+      "docs/issue-28-i2-activation-audit.md:46"
+    ]
+  },
+  {
+    "id": "I2.activation.23",
+    "requirement": "Output standardization",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [
+      "docs/issue-28-i2-activation-audit.md:47",
+      "docs/issue-28-standardization.md:100"
+    ]
+  },
+  {
+    "id": "I2.activation.24",
+    "requirement": "Batch-scalar L2 normalization",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [
+      "docs/issue-28-i2-activation-audit.md:48"
+    ]
+  },
+  {
+    "id": "M2.mechanism.01",
+    "requirement": "Chain-plus-skip graph",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": []
+  },
+  {
+    "id": "M2.mechanism.02",
+    "requirement": "Variable-width vector nodes",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": []
+  },
+  {
+    "id": "M2.mechanism.03",
+    "requirement": "MLP structural mapping",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": []
+  },
+  {
+    "id": "M2.mechanism.04",
+    "requirement": "Decision-tree structural mapping",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [],
+    "main_documented_component": {
+      "id": "M2.mechanism.04",
+      "component_state": "IMPLEMENTED",
+      "bundle": "fitted",
+      "qualification": "Structural and standalone backend families exist; this does not reconstruct the complete M2 hybrid/table sampling recipe.",
+      "final_acceptance": "PENDING"
+    },
+    "proposed_tree_component": {
+      "pr": 159,
+      "commit": "eec730868ca092cf4f7152fd5a88a89f157e063a",
+      "disposition": {
+        "id": "M2.mechanism.04",
+        "component_state": "IMPLEMENTED",
+        "bundle": "fitted",
+        "qualification": "Structural and standalone backend families exist; this does not reconstruct the complete M2 hybrid/table sampling recipe.",
+        "final_acceptance": "PENDING"
+      }
+    }
+  },
+  {
+    "id": "M2.mechanism.05",
+    "requirement": "ExtraTrees structural mapping",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [],
+    "main_documented_component": {
+      "id": "M2.mechanism.05",
+      "component_state": "IMPLEMENTED",
+      "bundle": "fitted",
+      "qualification": "Structural and standalone backend families exist; this does not reconstruct the complete M2 hybrid/table sampling recipe.",
+      "final_acceptance": "PENDING"
+    },
+    "proposed_tree_component": {
+      "pr": 159,
+      "commit": "eec730868ca092cf4f7152fd5a88a89f157e063a",
+      "disposition": {
+        "id": "M2.mechanism.05",
+        "component_state": "IMPLEMENTED",
+        "bundle": "fitted",
+        "qualification": "Structural and standalone backend families exist; this does not reconstruct the complete M2 hybrid/table sampling recipe.",
+        "final_acceptance": "PENDING"
+      }
+    }
+  },
+  {
+    "id": "M2.mechanism.06",
+    "requirement": "Random-forest structural mapping",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [],
+    "main_documented_component": {
+      "id": "M2.mechanism.06",
+      "component_state": "IMPLEMENTED",
+      "bundle": "fitted",
+      "qualification": "Structural and standalone backend families exist; this does not reconstruct the complete M2 hybrid/table sampling recipe.",
+      "final_acceptance": "PENDING"
+    },
+    "proposed_tree_component": {
+      "pr": 159,
+      "commit": "eec730868ca092cf4f7152fd5a88a89f157e063a",
+      "disposition": {
+        "id": "M2.mechanism.06",
+        "component_state": "IMPLEMENTED",
+        "bundle": "fitted",
+        "qualification": "Structural and standalone backend families exist; this does not reconstruct the complete M2 hybrid/table sampling recipe.",
+        "final_acceptance": "PENDING"
+      }
+    }
+  },
+  {
+    "id": "M2.mechanism.07",
+    "requirement": "RFF GP structural mapping",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": []
+  },
+  {
+    "id": "M2.mechanism.08",
+    "requirement": "Linear parent projections",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [
+      "docs/issue-28-atomic-delivery.md:70"
+    ]
+  }
+]

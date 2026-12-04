@@ -6,6 +6,7 @@ from fractions import Fraction
 from typing import Any, cast
 
 from r0.modules.priors.lib.activation_sampling import finite_number
+from r0.modules.priors.lib.dirichlet_catalogs import DirichletCatalogWeights, catalog_policy
 from r0.modules.priors.lib.parameter_preferences import (
     NumericalParameter,
     ParameterPreferences,
@@ -45,7 +46,7 @@ class CategoricalPreference:
     request: CategoricalParameter
     mode: str
     unit: float | None = None
-    weights: PolynomialWeightVector | None = None
+    weights: PolynomialWeightVector | DirichletCatalogWeights | None = None
     hyperparameters: ParameterPreferences | None = None
 
     def __post_init__(self) -> None:
@@ -61,6 +62,13 @@ class CategoricalPreference:
             _unit(self.unit)
         elif self.unit is not None:
             raise ValueError("local/meta categorical preference cannot cache a unit")
+        if self.mode == "meta" and type(self.weights) is DirichletCatalogWeights:
+            if (
+                len(self.weights.draws) != len(self.request.choices)
+                or self.hyperparameters is not None
+            ):
+                raise ValueError("Dirichlet catalog width or hyperparameters differ")
+            return
         if self.mode == "meta":
             if type(self.weights) is not PolynomialWeightVector or (
                 len(self.weights.draws) != len(self.request.choices)
@@ -167,14 +175,18 @@ class CategoricalPreferences:
     policy: str = "shared"
 
     def __post_init__(self) -> None:
-        if self.version != "categorical-preferences-v1" or self.default_mode not in (
+        policy = catalog_policy(self.policy)
+        expected_version = (
+            "categorical-preferences-v2" if policy is not None else "categorical-preferences-v1"
+        )
+        if self.version != expected_version or self.default_mode not in (
             "global",
             "local",
             "meta",
         ):
             raise ValueError("unsupported categorical record version or mode")
-        if self.policy not in ("shared", "refresh"):
-            raise ValueError("unsupported categorical preference reuse policy")
+        if policy is not None and self.default_mode != "meta":
+            raise ValueError("Dirichlet catalog policy requires meta mode")
         if type(self.preferences) is not tuple or any(
             type(p) is not CategoricalPreference for p in self.preferences
         ):
@@ -189,12 +201,23 @@ class CategoricalPreferences:
         keys = [
             (p.request.name, p.mode)
             for p in self.preferences
-            if self.policy == "shared" or p.mode != "meta"
+            if self.policy != "refresh" or p.mode != "meta"
         ]
         if len(set(keys)) != len(keys):
             raise ValueError("categorical preference scopes must be unique")
         contracts: dict[tuple[str, str], tuple[str, ...]] = {}
         for preference in self.preferences:
+            concentration = (
+                None if policy is None else policy.concentration(preference.request.name)
+            )
+            if concentration is not None and preference.mode == "meta":
+                if (
+                    type(preference.weights) is not DirichletCatalogWeights
+                    or preference.weights.concentration != concentration
+                ):
+                    raise ValueError("catalog concentration or retained weight law differs")
+            elif type(preference.weights) is DirichletCatalogWeights:
+                raise ValueError("Dirichlet weights require the named catalog policy")
             key = (preference.request.name, preference.mode)
             if key in contracts and contracts[key] != preference.request.choices:
                 raise ValueError("categorical choice contract changed within a named scope")
@@ -242,8 +265,10 @@ class CategoricalPreferences:
 
     @property
     def parameter_count(self) -> int:
-        return sum(p.parameter_count for p in self.preferences) + sum(
-            d.parameter_count for d in self.draws
+        return (
+            (2 if catalog_policy(self.policy) is not None else 0)
+            + sum(p.parameter_count for p in self.preferences)
+            + sum(d.parameter_count for d in self.draws)
         )
 
 
@@ -261,7 +286,9 @@ def raw_categorical_admission(data: dict[str, Any]) -> dict[str, int]:
             for p in raw_preferences
             for d in cast(dict[str, Any], p.get("hyperparameters") or {}).get("draws", ())
         ),
-        parameters=raw_parameter_count(raw_preferences) + raw_parameter_count(raw_draws),
+        parameters=raw_parameter_count(raw_preferences)
+        + raw_parameter_count(raw_draws)
+        + (2 if catalog_policy(data.get("policy", "shared")) is not None else 0),
     )
 
 
@@ -282,7 +309,18 @@ def categorical_preferences_from_dict(data: dict[str, Any]) -> CategoricalPrefer
         values = dict(raw)
         values["request"] = request(values["request"])
         if values.get("weights") is not None:
-            values["weights"] = weight_vector_from_dict(values["weights"])
+            raw_weights = values["weights"]
+            if raw_weights.get("version") == "dirichlet-catalog-weights-v1" and len(
+                raw_weights["draws"]
+            ) != len(values["request"].choices):
+                raise ValueError("Dirichlet catalog width differs before decoding")
+            values["weights"] = (
+                DirichletCatalogWeights(
+                    **cast(dict[str, Any], {**raw_weights, "draws": tuple(raw_weights["draws"])})
+                )
+                if raw_weights.get("version") == "dirichlet-catalog-weights-v1"
+                else weight_vector_from_dict(raw_weights)
+            )
         if values.get("hyperparameters") is not None:
             values["hyperparameters"] = parameter_preferences_from_dict(values["hyperparameters"])
         preferences.append(CategoricalPreference(**values))

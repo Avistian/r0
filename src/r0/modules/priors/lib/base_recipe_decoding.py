@@ -24,7 +24,7 @@ def base_recipe_from_dict(
     version = fields.get("version", "linear-v1")
     if version == "pfn-gp-gamma-hyperprior-v1":
         return pfn_gp_from_dict(fields, limits or CausalLimits())
-    if version == "linear-v1":
+    if version in ("linear-v1", "tabicl-large-row-carrier-v1"):
         if "class_offsets" in fields:
             fields["class_offsets"] = tuple(fields["class_offsets"])
         return LinearRecipe(**fields)

@@ -1,0 +1,271 @@
+[
+  {
+    "recipe_type": "GPRootIntervention",
+    "direct_request": "PASS_WITHIN_PACKET",
+    "nested_realization": "NOT_ASSESSED",
+    "nested_numeric": "NOT_ASSESSED",
+    "archive_replay": "PASS_WITHIN_PACKET",
+    "online_identity": "PASS_WITHIN_PACKET",
+    "conditional_numeric": "PASS_WITHIN_PACKET",
+    "numeric_scope": "Conditional scalar RBF covariance/factor/draw and frozen target or continuous DAG equations; zero output noise.",
+    "source_law": "NOT_ESTABLISHED_BY_MAPPED_PACKETS",
+    "difficulty": "NOT_ASSESSED",
+    "remaining": [
+      "Extend beyond the finite recorded parameter, output-type and lifecycle cases; audit remaining branches.",
+      "Confirm complete source-law and configuration semantics separately; these packets do not establish paper equivalence.",
+      "Add type-specific useful-difficulty evidence or an explicit inapplicability rationale."
+    ],
+    "evidence": [
+      "https://github.com/Avistian/r0/pull/175"
+    ],
+    "existing_evidence": {
+      "review_status": "NOT_YET_RECONCILED",
+      "current_replay": "NOT_RUN",
+      "scope": "No assertion that older proof is absent; inspect retained scripts and source-qualified notes before adding new verification."
+    }
+  },
+  {
+    "recipe_type": "GammaConvertedGraph",
+    "direct_request": "NOT_RETAINED_IN_MAPPED_PACKETS",
+    "nested_realization": "NOT_ASSESSED",
+    "nested_numeric": "NOT_ASSESSED",
+    "archive_replay": "NOT_RETAINED_IN_MAPPED_PACKETS",
+    "online_identity": "NOT_RETAINED_IN_MAPPED_PACKETS",
+    "conditional_numeric": "NOT_ESTABLISHED_BY_MAPPED_PACKETS",
+    "numeric_scope": "",
+    "source_law": "NOT_ESTABLISHED_BY_MAPPED_PACKETS",
+    "difficulty": "NOT_ASSESSED",
+    "remaining": [
+      "Reconcile existing evidence, then fill uncovered direct GammaConvertedGraph archive/decode/online identity and independent numerical witnesses; existing tests or other packets may supply evidence after explicit review.",
+      "Confirm complete source-law and configuration semantics separately; these packets do not establish paper equivalence.",
+      "Add type-specific useful-difficulty evidence or an explicit inapplicability rationale."
+    ],
+    "evidence": [],
+    "existing_evidence": {
+      "review_status": "NOT_YET_RECONCILED",
+      "current_replay": "NOT_RUN",
+      "scope": "No assertion that older proof is absent; inspect retained scripts and source-qualified notes before adding new verification."
+    }
+  },
+  {
+    "recipe_type": "GaussianProcessRecipe",
+    "direct_request": "PASS_WITHIN_PACKET",
+    "nested_realization": "NOT_ASSESSED",
+    "nested_numeric": "NOT_ASSESSED",
+    "archive_replay": "PASS_WITHIN_PACKET",
+    "online_identity": "PASS_WITHIN_PACKET",
+    "conditional_numeric": "NOT_ESTABLISHED_BY_MAPPED_PACKETS",
+    "numeric_scope": "",
+    "source_law": "NOT_ESTABLISHED_BY_MAPPED_PACKETS",
+    "difficulty": "NOT_ASSESSED",
+    "remaining": [
+      "Retain an independent base-generator numerical oracle; observation arithmetic is not base-function validation.",
+      "Confirm complete source-law and configuration semantics separately; these packets do not establish paper equivalence.",
+      "Add type-specific useful-difficulty evidence or an explicit inapplicability rationale."
+    ],
+    "evidence": [
+      "https://github.com/Avistian/r0/pull/170"
+    ],
+    "existing_evidence": {
+      "review_status": "NOT_YET_RECONCILED",
+      "current_replay": "NOT_RUN",
+      "scope": "No assertion that older proof is absent; inspect retained scripts and source-qualified notes before adding new verification."
+    }
+  },
+  {
+    "recipe_type": "GroupedLinearRecipe",
+    "direct_request": "PASS_EXISTING_GUARDED_RUN",
+    "nested_realization": "NOT_ASSESSED",
+    "nested_numeric": "NOT_ASSESSED",
+    "archive_replay": "GUARDED_SAVE_AND_RESUME_PASS",
+    "online_identity": "NOT_CHECKED_BY_THIS_SCRIPT",
+    "conditional_numeric": "PASS_EXISTING_SCOPED_ORACLE",
+    "numeric_scope": "Independent first-row scalar equation and bounded delivery/resume; linear also has noise-ratio coupling, no saved runner there. Timings are contended, not scaling qualification.",
+    "source_law": "NOT_ESTABLISHED_BY_MAPPED_PACKETS",
+    "difficulty": "NOT_ASSESSED",
+    "remaining": [
+      "Extend the existing scoped arithmetic witness only where untested branches or source laws require it.",
+      "Confirm complete source-law and configuration semantics separately; these packets do not establish paper equivalence.",
+      "Add type-specific useful-difficulty evidence or an explicit inapplicability rationale."
+    ],
+    "evidence": [],
+    "existing_evidence": {
+      "review_status": "REPLAYED_WITHIN_SCOPE",
+      "current_replay": "PASS",
+      "receipt": "docs/examples/existing-recipe-replay/summary.json",
+      "source": "4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+      "script": "scripts/grouped_linear_walkthrough.py",
+      "script_sha256": "6afb17a294557be2c0a791c2609f69cc1a4118d23ff24340d50ed8035b030425",
+      "original_stdout_sha256": "9411489d233056ffa63d9a0e21c0260cd9c06769e340eeba7d1ee2e86152fdf3",
+      "cases": 7,
+      "status": "PASS",
+      "scope": "Independent first-row scalar equation and bounded delivery/resume; linear also has noise-ratio coupling, no saved runner there. Timings are contended, not scaling qualification."
+    }
+  },
+  {
+    "recipe_type": "HyperpriorGraph",
+    "direct_request": "NOT_RETAINED_IN_MAPPED_PACKETS",
+    "nested_realization": "NOT_ASSESSED",
+    "nested_numeric": "NOT_ASSESSED",
+    "archive_replay": "NOT_RETAINED_IN_MAPPED_PACKETS",
+    "online_identity": "NOT_RETAINED_IN_MAPPED_PACKETS",
+    "conditional_numeric": "NOT_ESTABLISHED_BY_MAPPED_PACKETS",
+    "numeric_scope": "",
+    "source_law": "NOT_ESTABLISHED_BY_MAPPED_PACKETS",
+    "difficulty": "NOT_ASSESSED",
+    "remaining": [
+      "Reconcile existing evidence, then fill uncovered direct HyperpriorGraph archive/decode/online identity and independent numerical witnesses; existing tests or other packets may supply evidence after explicit review.",
+      "Confirm complete source-law and configuration semantics separately; these packets do not establish paper equivalence.",
+      "Add type-specific useful-difficulty evidence or an explicit inapplicability rationale."
+    ],
+    "evidence": [],
+    "existing_evidence": {
+      "document": "docs/issue-28-hyperprior-graphs.md",
+      "document_sha256": "56b0e2eb9200accb5b18695ee0ef423f16483fa4bc0bcecc26c3e5adc8c96803",
+      "documentation_baseline": "4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+      "reported_execution_source": "20332375b166de6e5fd41b3b18c19731bcdad5f4 (historical rejected head)",
+      "scope": "Explicit topology templates, replay and producer identity; pre-RNG repair preserves historical rejection and repaired valid artifact comparisons.",
+      "review_status": "HISTORICAL_DOCUMENTED_CLAIM",
+      "current_replay": "NOT_RUN",
+      "limitation": "Historical author claim is retained, not newly accepted; ignored raw artifacts were not reopened by this map."
+    }
+  },
+  {
+    "recipe_type": "JointHyperpriorGraph",
+    "direct_request": "NOT_RETAINED_IN_MAPPED_PACKETS",
+    "nested_realization": "NOT_ASSESSED",
+    "nested_numeric": "NOT_ASSESSED",
+    "archive_replay": "NOT_RETAINED_IN_MAPPED_PACKETS",
+    "online_identity": "NOT_RETAINED_IN_MAPPED_PACKETS",
+    "conditional_numeric": "NOT_ESTABLISHED_BY_MAPPED_PACKETS",
+    "numeric_scope": "",
+    "source_law": "NOT_ESTABLISHED_BY_MAPPED_PACKETS",
+    "difficulty": "NOT_ASSESSED",
+    "remaining": [
+      "Reconcile existing evidence, then fill uncovered direct JointHyperpriorGraph archive/decode/online identity and independent numerical witnesses; existing tests or other packets may supply evidence after explicit review.",
+      "Confirm complete source-law and configuration semantics separately; these packets do not establish paper equivalence.",
+      "Add type-specific useful-difficulty evidence or an explicit inapplicability rationale."
+    ],
+    "evidence": [],
+    "existing_evidence": {
+      "document": "docs/issue-28-joint-topology-hyperpriors.md",
+      "document_sha256": "5df01386e03fa5666d6a0189910717dfe41fa6c21a5564e9ee8cda9e3680b98b",
+      "documentation_baseline": "4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+      "reported_execution_source": "NOT_IDENTIFIED_IN_INSPECTED_SECTION",
+      "scope": "Reported literal arithmetic/ZIP and stream rollback for source-template contract; full envelope/source acceptance separate.",
+      "review_status": "HISTORICAL_DOCUMENTED_CLAIM",
+      "current_replay": "NOT_RUN",
+      "limitation": "Historical author claim is retained, not newly accepted; ignored raw artifacts were not reopened by this map."
+    }
+  },
+  {
+    "recipe_type": "LinearRecipe",
+    "direct_request": "PASS_WITHIN_PACKET",
+    "nested_realization": "NOT_ASSESSED",
+    "nested_numeric": "NOT_ASSESSED",
+    "archive_replay": "PASS_WITHIN_PACKET",
+    "online_identity": "PASS_WITHIN_PACKET",
+    "conditional_numeric": "PASS_EXISTING_SCOPED_ORACLE",
+    "numeric_scope": "Independent first-row scalar equation and bounded delivery/resume; linear also has noise-ratio coupling, no saved runner there. Timings are contended, not scaling qualification.",
+    "source_law": "NOT_ESTABLISHED_BY_MAPPED_PACKETS",
+    "difficulty": "NOT_ASSESSED",
+    "remaining": [
+      "Extend the existing scoped arithmetic witness only where untested branches or source laws require it.",
+      "Confirm complete source-law and configuration semantics separately; these packets do not establish paper equivalence.",
+      "Add type-specific useful-difficulty evidence or an explicit inapplicability rationale."
+    ],
+    "evidence": [
+      "https://github.com/Avistian/r0/pull/170"
+    ],
+    "existing_evidence": {
+      "review_status": "REPLAYED_WITHIN_SCOPE",
+      "current_replay": "PASS",
+      "receipt": "docs/examples/existing-recipe-replay/summary.json",
+      "source": "4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+      "script": "scripts/linear_walkthrough.py",
+      "script_sha256": "ca4da65ae3766696f6b22dcabf15c77ee41394a7267baa51750b4a170c0b1e78",
+      "original_stdout_sha256": "52ceaa01be68a31ea0c8405a8f39921e38ce5eda9db0d0a40a3d64b42001662c",
+      "cases": 1,
+      "status": "PASS",
+      "scope": "Independent first-row scalar equation and bounded delivery/resume; linear also has noise-ratio coupling, no saved runner there. Timings are contended, not scaling qualification."
+    }
+  },
+  {
+    "recipe_type": "MitraRecipe",
+    "direct_request": "NOT_RETAINED_IN_MAPPED_PACKETS",
+    "nested_realization": "NOT_ASSESSED",
+    "nested_numeric": "NOT_ASSESSED",
+    "archive_replay": "NOT_RETAINED_IN_MAPPED_PACKETS",
+    "online_identity": "NOT_RETAINED_IN_MAPPED_PACKETS",
+    "conditional_numeric": "NOT_ESTABLISHED_BY_MAPPED_PACKETS",
+    "numeric_scope": "",
+    "source_law": "NOT_ESTABLISHED_BY_MAPPED_PACKETS",
+    "difficulty": "NOT_ASSESSED",
+    "remaining": [
+      "Reconcile existing evidence, then fill uncovered direct MitraRecipe archive/decode/online identity and independent numerical witnesses; existing tests or other packets may supply evidence after explicit review.",
+      "Confirm complete source-law and configuration semantics separately; these packets do not establish paper equivalence.",
+      "Add type-specific useful-difficulty evidence or an explicit inapplicability rationale."
+    ],
+    "evidence": [],
+    "existing_evidence": {
+      "document": "docs/issue-28-mitra-populations.md",
+      "document_sha256": "dd99553c69fc247377e6b2e83f4a21d336f2dc2869f3eb80713738c80e1bdb4a",
+      "documentation_baseline": "4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+      "reported_execution_source": "NOT_IDENTIFIED_IN_INSPECTED_SECTION",
+      "scope": "Eight DT/ET/RF/GBDT classifier/regressor combinations against independently reconstructed sklearn models on fresh rows; category reuse, no-refit and rollback.",
+      "review_status": "HISTORICAL_DOCUMENTED_CLAIM",
+      "current_replay": "NOT_RUN",
+      "limitation": "Historical author claim is retained, not newly accepted; ignored raw artifacts were not reopened by this map."
+    }
+  },
+  {
+    "recipe_type": "NativeCausalRecipe",
+    "direct_request": "NOT_RETAINED_IN_MAPPED_PACKETS",
+    "nested_realization": "CONTINUOUS_ONLY_IN_GP_POPULATION_PACKETS",
+    "nested_numeric": "CONTINUOUS_DAG_EQUATIONS_ONLY",
+    "archive_replay": "NOT_RETAINED_IN_MAPPED_PACKETS",
+    "online_identity": "NOT_RETAINED_IN_MAPPED_PACKETS",
+    "conditional_numeric": "NOT_ESTABLISHED_BY_MAPPED_PACKETS",
+    "numeric_scope": "",
+    "source_law": "NOT_ESTABLISHED_BY_MAPPED_PACKETS",
+    "difficulty": "NOT_ASSESSED",
+    "remaining": [
+      "Reconcile existing evidence, then fill uncovered direct NativeCausalRecipe archive/decode/online identity and independent numerical witnesses; existing tests or other packets may supply evidence after explicit review.",
+      "Confirm complete source-law and configuration semantics separately; these packets do not establish paper equivalence.",
+      "Add type-specific useful-difficulty evidence or an explicit inapplicability rationale."
+    ],
+    "evidence": [
+      "https://github.com/Avistian/r0/pull/175"
+    ],
+    "existing_evidence": {
+      "review_status": "NOT_YET_RECONCILED",
+      "current_replay": "NOT_RUN",
+      "scope": "No assertion that older proof is absent; inspect retained scripts and source-qualified notes before adding new verification."
+    }
+  },
+  {
+    "recipe_type": "NativeVectorRecipe",
+    "direct_request": "NOT_RETAINED_IN_MAPPED_PACKETS",
+    "nested_realization": "CONTINUOUS_ONLY_IN_GP_POPULATION_PACKETS",
+    "nested_numeric": "CONTINUOUS_DAG_EQUATIONS_ONLY",
+    "archive_replay": "NOT_RETAINED_IN_MAPPED_PACKETS",
+    "online_identity": "NOT_RETAINED_IN_MAPPED_PACKETS",
+    "conditional_numeric": "NOT_ESTABLISHED_BY_MAPPED_PACKETS",
+    "numeric_scope": "",
+    "source_law": "NOT_ESTABLISHED_BY_MAPPED_PACKETS",
+    "difficulty": "NOT_ASSESSED",
+    "remaining": [
+      "Reconcile existing evidence, then fill uncovered direct NativeVectorRecipe archive/decode/online identity and independent numerical witnesses; existing tests or other packets may supply evidence after explicit review.",
+      "Confirm complete source-law and configuration semantics separately; these packets do not establish paper equivalence.",
+      "Add type-specific useful-difficulty evidence or an explicit inapplicability rationale."
+    ],
+    "evidence": [
+      "https://github.com/Avistian/r0/pull/175"
+    ],
+    "existing_evidence": {
+      "review_status": "NOT_YET_RECONCILED",
+      "current_replay": "NOT_RUN",
+      "scope": "No assertion that older proof is absent; inspect retained scripts and source-qualified notes before adding new verification."
+    }
+  }
+]

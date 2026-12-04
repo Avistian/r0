@@ -1,0 +1,261 @@
+[
+  {
+    "original": {
+      "id": "OP.observation.15",
+      "option": "Poisson counts",
+      "source": "OP 2.2/2.3/2.4",
+      "disposition": "INTERFACE_30",
+      "notes": ""
+    },
+    "status": "implemented_verified",
+    "public_interfaces": [
+      "MeasurementStage",
+      "draw_measurements",
+      "ColumnEncoding"
+    ],
+    "documentation": [
+      "docs/issue-30-count-observations.md"
+    ],
+    "verified_scope": "Independent NumPy Poisson/negative-binomial draws from the explicit exponential rate link across three RNG engines, typed count/archive/resume and failure rollback are verified.",
+    "remaining": "Exponential link/dispersion controls are authored choices; source rate/dispersion hyperpriors and full profile remain undisclosed/unverified.",
+    "evidence": [
+      "tests/priors/test_count_measurement.py",
+      "docs/research/issue-30-paper-status/existing-operator-proof.json"
+    ],
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "next_owner": "issue30"
+  },
+  {
+    "original": {
+      "id": "OP.observation.16",
+      "option": "Negative-binomial counts",
+      "source": "OP 2.2/2.3/2.4",
+      "disposition": "INTERFACE_30",
+      "notes": ""
+    },
+    "status": "implemented_verified",
+    "public_interfaces": [
+      "MeasurementStage",
+      "draw_measurements",
+      "ColumnEncoding"
+    ],
+    "documentation": [
+      "docs/issue-30-count-observations.md"
+    ],
+    "verified_scope": "Independent NumPy Poisson/negative-binomial draws from the explicit exponential rate link across three RNG engines, typed count/archive/resume and failure rollback are verified.",
+    "remaining": "Exponential link/dispersion controls are authored choices; source rate/dispersion hyperpriors and full profile remain undisclosed/unverified.",
+    "evidence": [
+      "tests/priors/test_count_measurement.py",
+      "docs/research/issue-30-paper-status/existing-operator-proof.json"
+    ],
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "next_owner": "issue30"
+  },
+  {
+    "original": {
+      "id": "OP.observation.17",
+      "option": "Uniform ordinal bins",
+      "source": "OP 2.2/2.3/2.4",
+      "disposition": "INTERFACE_30",
+      "notes": ""
+    },
+    "status": "implemented_unverified",
+    "public_interfaces": [
+      "QuantileColumnSpec",
+      "ColumnEncoding"
+    ],
+    "documentation": [
+      "docs/issue-30-quantile-maps.md",
+      "docs/issue-30-column-encodings.md"
+    ],
+    "verified_scope": "Context-fitted uniform/normal/rank-like numerical maps and explicit ordinal encodings exist.",
+    "remaining": "Exact high-cardinality or source empirical-rank discretization law and source fitting scope need binding; interpolation conventions are explicit r0 choices.",
+    "evidence": [],
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "next_owner": "issue30"
+  },
+  {
+    "original": {
+      "id": "OP.observation.18",
+      "option": "Quantile ordinal bins",
+      "source": "OP 2.2/2.3/2.4",
+      "disposition": "INTERFACE_30",
+      "notes": ""
+    },
+    "status": "implemented_unverified",
+    "public_interfaces": [
+      "QuantileColumnSpec",
+      "ColumnEncoding"
+    ],
+    "documentation": [
+      "docs/issue-30-quantile-maps.md",
+      "docs/issue-30-column-encodings.md"
+    ],
+    "verified_scope": "Context-fitted uniform/normal/rank-like numerical maps and explicit ordinal encodings exist.",
+    "remaining": "Exact high-cardinality or source empirical-rank discretization law and source fitting scope need binding; interpolation conventions are explicit r0 choices.",
+    "evidence": [],
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "next_owner": "issue30"
+  },
+  {
+    "original": {
+      "id": "OP.observation.19",
+      "option": "Kumaraswamy morphing",
+      "source": "OP 2.2/2.3/2.4",
+      "disposition": "INTERFACE_30",
+      "notes": ""
+    },
+    "status": "implemented_verified",
+    "public_interfaces": [
+      "MeasurementStage",
+      "draw_measurements"
+    ],
+    "documentation": [
+      "docs/issue-30-marginal-observations.md"
+    ],
+    "verified_scope": "Literal and RNG oracles verify Pareto inverse-CDF, conditional Beta draws, sigmoid and Kumaraswamy CDF on explicit domains. Beta conditional mixtures are not a single Beta marginal; Kumaraswamy CDF is not its inverse, and Pareto needs a uniform driver.",
+    "remaining": "Exact source input normalization, a/b/shape distributions and pipeline placement remain qualified. The matching conditional numeric map exists; no unconditional marginal-law or full-paper equivalence claim.",
+    "evidence": [
+      "tests/priors/test_marginal_measurement.py",
+      "docs/research/issue-30-paper-status/existing-operator-proof.json"
+    ],
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "next_owner": "issue30"
+  },
+  {
+    "original": {
+      "id": "OP.observation.20",
+      "option": "Heteroscedastic observation noise",
+      "source": "OP 2.2/2.3/2.4",
+      "disposition": "INTERFACE_30",
+      "notes": ""
+    },
+    "status": "implemented_verified",
+    "public_interfaces": [
+      "MeasurementStage",
+      "draw_measurements"
+    ],
+    "documentation": [
+      "docs/issue-30-measurements.md"
+    ],
+    "verified_scope": "Independent raw-draw/formula checks verify declared Student-t, Gaussian, shared Gaussian, heteroscedastic and sparse gated-outlier measurement components. Only the law corresponding to the original option is claimed.",
+    "remaining": "The component equations are verified within declared controls; source parameter/gate distributions and complete paper assembly remain unverified.",
+    "evidence": [
+      "tests/priors/test_measurement_pipeline.py",
+      "docs/research/issue-30-paper-status/existing-operator-proof.json"
+    ],
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "next_owner": "issue30"
+  },
+  {
+    "original": {
+      "id": "OP.observation.21",
+      "option": "Sparse gross outliers",
+      "source": "OP 2.2/2.3/2.4",
+      "disposition": "INTERFACE_30",
+      "notes": ""
+    },
+    "status": "implemented_verified",
+    "public_interfaces": [
+      "MeasurementStage",
+      "draw_measurements"
+    ],
+    "documentation": [
+      "docs/issue-30-measurements.md"
+    ],
+    "verified_scope": "Independent raw-draw/formula checks verify declared Student-t, Gaussian, shared Gaussian, heteroscedastic and sparse gated-outlier measurement components. Only the law corresponding to the original option is claimed.",
+    "remaining": "The component equations are verified within declared controls; source parameter/gate distributions and complete paper assembly remain unverified.",
+    "evidence": [
+      "tests/priors/test_measurement_pipeline.py",
+      "docs/research/issue-30-paper-status/existing-operator-proof.json"
+    ],
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "next_owner": "issue30"
+  },
+  {
+    "original": {
+      "id": "OP.observation.22",
+      "option": "MCAR missingness",
+      "source": "OP 2.2/2.3/2.4",
+      "disposition": "INTERFACE_30",
+      "notes": ""
+    },
+    "status": "implemented_verified",
+    "public_interfaces": [
+      "MissingnessPlan",
+      "draw_missingness",
+      "ObservationRequest"
+    ],
+    "documentation": [
+      "docs/issue-30-missingness.md"
+    ],
+    "verified_scope": "MCAR independent uniforms and mask replay are checked by retained cross-family observation packet.",
+    "remaining": "Source missingness probability law remains caller supplied; finite mask rate is not guaranteed.",
+    "evidence": [
+      "https://github.com/Avistian/r0/pull/170",
+      "tests/priors/test_missingness.py"
+    ],
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "next_owner": "issue30"
+  },
+  {
+    "original": {
+      "id": "OP.observation.23",
+      "option": "MAR missingness",
+      "source": "OP 2.2/2.3/2.4",
+      "disposition": "INTERFACE_30",
+      "notes": ""
+    },
+    "status": "implemented_verified",
+    "public_interfaces": [
+      "MissingnessPlan",
+      "draw_missingness"
+    ],
+    "documentation": [
+      "docs/issue-30-missingness.md"
+    ],
+    "verified_scope": "Independent probability/raw-draw oracles verify MAR observed-feature and MNAR self/target/latent laws and structured masks. Zero/full masks and failure RNG custody are retained.",
+    "remaining": "Source mixture weights, sampled severity and observation-indicator policy remain unverified; generative target dependence is not described as learner preprocessing.",
+    "evidence": [
+      "tests/priors/test_missingness.py",
+      "docs/research/issue-30-paper-status/existing-operator-proof.json"
+    ],
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "next_owner": "issue30"
+  },
+  {
+    "original": {
+      "id": "OP.observation.24",
+      "option": "MNAR missingness",
+      "source": "OP 2.2/2.3/2.4",
+      "disposition": "INTERFACE_30",
+      "notes": ""
+    },
+    "status": "implemented_verified",
+    "public_interfaces": [
+      "MissingnessPlan",
+      "draw_missingness"
+    ],
+    "documentation": [
+      "docs/issue-30-missingness.md"
+    ],
+    "verified_scope": "Independent probability/raw-draw oracles verify MAR observed-feature and MNAR self/target/latent laws and structured masks. Zero/full masks and failure RNG custody are retained.",
+    "remaining": "Source mixture weights, sampled severity and observation-indicator policy remain unverified; generative target dependence is not described as learner preprocessing.",
+    "evidence": [
+      "tests/priors/test_missingness.py",
+      "docs/research/issue-30-paper-status/existing-operator-proof.json"
+    ],
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "next_owner": "issue30"
+  }
+]

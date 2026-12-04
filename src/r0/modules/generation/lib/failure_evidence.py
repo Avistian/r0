@@ -46,7 +46,18 @@ def write_failure_evidence(
     reserve is an encoded-storage limit, not a strict process RSS guarantee.
     """
     if not isinstance(error, I2ProposalExhaustedError):
-        return None
+        from r0.modules.generation.lib.observation_failure_evidence import (
+            has_source,
+            write_observation_failure_source,
+        )
+
+        return (
+            write_observation_failure_source(
+                error, failure_log, request, task_id=task_id, max_bytes=max_bytes
+            )
+            if has_source(error)
+            else None
+        )
     if type(max_bytes) is not int or max_bytes <= 0:
         raise GroupLimitError("no reserved storage remains for exhausted I2 evidence")
     if error.task_id != task_id or error.seed != request.seed:
@@ -115,7 +126,17 @@ def verify_failure_evidence(
     custody is checked; this does not authenticate an externally fabricated run.
     """
     from r0.modules.generation.lib.failures import failure_bucket
+    from r0.modules.generation.lib.observation_failure_evidence import (
+        VERSION,
+        load_observation_failure_source,
+    )
 
+    reference = event.get("evidence")
+    if "source_evidence_version" in event or (
+        type(reference) is dict and cast(dict[str, Any], reference).get("version") == VERSION
+    ):
+        load_observation_failure_source(event, failure_log, request)
+        return None
     reference = event.get("evidence")
     if reference is None:
         if event.get("failure_version") == "generation-failure-v4":
@@ -183,6 +204,19 @@ def verify_failure_summary(summary_path: Path, request: RunRequest) -> None:
         for task_id, message in summary["failed"].items()
         if type(message) is str and message.startswith("I2ProposalExhaustedError:")
     }
+    observation_required: Any = summary.get("observation_source_evidence", {})
+    if type(observation_required) is not dict:
+        raise ValueError("invalid observation source evidence summary")
+    observation_required = cast(dict[str, str], observation_required)
+    if any(
+        type(i) is not str
+        or i not in summary["failed"]
+        or type(token) is not str
+        or len(token) != 64
+        for i, token in observation_required.items()
+    ):
+        raise ValueError("invalid observation source evidence summary")
+    required.update(int(i) for i in observation_required)
     if not required:
         return
     attempt = summary_path.stem.removeprefix("attempt-")
@@ -194,7 +228,15 @@ def verify_failure_summary(summary_path: Path, request: RunRequest) -> None:
         for line in handle:
             event = json.loads(line)
             if event.get("task_id") in required:
-                if verify_failure_evidence(event, log, request) is None:
+                if str(event["task_id"]) in observation_required:
+                    from r0.modules.generation.lib.observation_failure_evidence import (
+                        load_observation_failure_source,
+                    )
+
+                    if event.get("source_sha256") != observation_required[str(event["task_id"])]:
+                        raise ValueError("observation failure source differs from attempt receipt")
+                    load_observation_failure_source(event, log, request)
+                elif verify_failure_evidence(event, log, request) is None:
                     raise ValueError("exhausted I2 summary has no retained evidence")
                 observed.add(event["task_id"])
     if observed != required:

@@ -44,9 +44,14 @@ def frequency_source(
     prior = cast(dict[str, Any], prior)
     if set(prior) != {"concentration", "version"}:
         raise ValueError("frequency construction requires a complete Dirichlet prior")
+    if (
+        prior["version"] == "dirichlet-support-rank-prior-r0-v1"
+        and controls["population"] != "support"
+    ):
+        raise ValueError("rank class conversion requires support-only fitting")
     return (
         base,
-        p.ClassFrequencyPrior(tuple(prior["concentration"]), prior["version"]),
+        p.class_frequency_prior_from_dict(prior),
         controls["population"],
     )
 
@@ -72,7 +77,10 @@ def frequency_task_record(construction: GraphConstruction) -> dict[str, Any]:
 def class_frequency_construction(
     source: GraphConstruction, prior: p.ClassFrequencyPrior, *, population: str = "support"
 ) -> GraphConstruction:
-    if type(source) is not GraphConstruction or type(prior) is not p.ClassFrequencyPrior:
+    if type(source) is not GraphConstruction or type(prior) not in (
+        p.ClassFrequencyPrior,
+        p.SupportRankClassPrior,
+    ):
         raise ValueError("frequency construction requires an explicit graph source and prior")
     result = GraphConstruction(
         json.dumps(

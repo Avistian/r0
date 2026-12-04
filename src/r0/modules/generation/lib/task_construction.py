@@ -15,11 +15,13 @@ _QUALIFIED = frozenset(
         "geometry",
         "attachment-geometry",
         "motif-geometry",
+        "chain-skip-geometry",
         "network",
         "network-hyperprior",
         "gamma-converted",
         "edge-innovations",
         "sampled-fitted",
+        "sampled-converted",
     }
 )
 
