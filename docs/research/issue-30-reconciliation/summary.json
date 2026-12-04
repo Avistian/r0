@@ -16,7 +16,11 @@
     "navigation-01.json": "eca919c441d2ecdc613c9e954c8eed64a1bf08f0db5439076b0645b89bd8b827",
     "navigation-02.json": "d240df50511b83189f4bd88d393040a6ae9f8a5af4b5e2504a26cef1675c011f",
     "main-tree-baseline.json": "d24fbd0c4e3f1356616ca523ab01e750e27a77763e4a272e2ec418b3493f4253",
-    "tree-proposal-159.json": "a306d313fd339f2e160e38940bf92ecc77c9d7c9125920769b76ef259917de3d"
+    "tree-proposal-159.json": "a306d313fd339f2e160e38940bf92ecc77c9d7c9125920769b76ef259917de3d",
+    "semantic-claims-171.json": "25e143ad0fb3b1005f15ce9de3787ae10fdd1f687f7ec5e0d9b06f25264805e2",
+    "semantic-claims-173-01.json": "7c3aeec8e2e35e84babff7933a6418d0ae4038caeaa055dcd542588a4cd3229c",
+    "semantic-claims-173-02.json": "8399e15d5f560690e699535cb6b14a1e0794c53b5413042e066f15b4182b9eb6",
+    "record-partition.json": "77d73d55516936d5db29acb4a33e277a4e9bed319c2d75d20d04654c86e34dc6"
   },
   "dispositions": {
     "REQUIRED_28": 406,
@@ -30,7 +34,8 @@
     "INTERFACE_30_39": 3
   },
   "semantic_review": {
-    "REVIEW_REQUIRED": 712,
+    "REVIEW_REQUIRED": 680,
+    "SCOPED_EVIDENCE_PROPOSED": 32,
     "UNKNOWN_SOURCE_LAW": 11
   },
   "main_documented_tree_mappings": 63,
@@ -39,6 +44,40 @@
   "final_acceptance": {
     "PENDING": 723
   },
+  "scoped_semantic_claim_ids": [
+    "ACT.abs",
+    "ACT.elu",
+    "ACT.exp",
+    "ACT.gaussian_bump",
+    "ACT.gelu",
+    "ACT.hardtanh",
+    "ACT.heaviside",
+    "ACT.identity",
+    "ACT.interval_abs_le_1",
+    "ACT.leaky_relu",
+    "ACT.log",
+    "ACT.modulo",
+    "ACT.power",
+    "ACT.rank",
+    "ACT.relu",
+    "ACT.relu6",
+    "ACT.selu",
+    "ACT.sigmoid",
+    "ACT.sign",
+    "ACT.silu",
+    "ACT.sin",
+    "ACT.smooth_relu",
+    "ACT.softplus",
+    "ACT.sqrt_abs",
+    "ACT.square",
+    "ACT.step",
+    "ACT.tanh",
+    "P1.net.05",
+    "P1.net.06",
+    "PFN.function.08",
+    "TA.intervention.05",
+    "TA.intervention.08"
+  ],
   "qualification": "Complete accounting only; navigation and component mappings are not semantic acceptance.",
   "record_files": [
     "records-01.json",
