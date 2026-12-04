@@ -1,0 +1,369 @@
+                    "parents": parents,
+                    "formula": formula,
+                    "shape": list(matrix.shape),
+                    "column_indices": list(range(start, end)),
+                    "values": np.asarray(matrix[:, start:end], dtype=np.float64).tolist(),
+                    "parameters": _preview(parameters),
+                }
+            )
+    
+        from r0.modules.priors.lib.source_inspection_dispatch import source_inspection
+    
+        gp_trace = source_inspection(task, raw, indices, add, component=component, limits=limits)
+        if gp_trace is not None:
+            return {**gp_trace, "nodes": nodes}
+    
+        from r0.modules.priors.lib.population_task_semantics import is_population_task_record
+    
+        if is_population_task_record(record, card):
+            from r0.modules.priors.lib.population_inspection_dispatch import population_inspection_steps
+    
+            if component is not None:
+                raise ValueError("recursive populations do not have composite children")
+            return {**population_inspection_steps(task, indices, add, limits=limits), "nodes": nodes}
+        inputs = task.inputs.detach().cpu()[list(indices)].clone()
+        if record["recipe"].get("version") in ("converted-causal-v1", "sampled-converted-graph-v1"):
+            from r0.modules.priors.lib.converted_inspection import converted_steps
+    
+            if component is not None:
+                raise ValueError("converted graphs do not have composite children")
+            return {**converted_steps(task, indices, add, limits=limits), "nodes": nodes}
+        if record["recipe"].get("version") in ("network-input-view-v1", "network-input-view-v2"):
+            from r0.modules.priors.lib.network_view_inspection import network_view_steps
+    
+            if component is not None:
+                raise ValueError("network input views do not have composite children")
+            return {**network_view_steps(task, indices, add, limits=limits), "nodes": nodes}
+    
+        if record["recipe"].get("version") == "prototype-batch-network-realized-v1":
+            from r0.modules.priors.lib.prototype_batch_inspection import prototype_batch_steps
+    
+            if component is not None:
+                raise ValueError("prototype batch networks do not have composite children")
+            return {**prototype_batch_steps(task, indices, add, limits=limits), "nodes": nodes}
+    
+        if record["recipe"].get("version") == "standalone-network-v1":
+            from r0.modules.priors.lib.network_inspection import standalone_network_steps
+    
+            if component is not None:
+                raise ValueError("standalone networks do not have composite children")
+            return {**standalone_network_steps(task, indices, add, limits=limits), "nodes": nodes}
+    
+        if record["recipe"].get("version") == "sampled-typed-intervention-policy-v1":
+            from r0.modules.priors.lib.typed_policy_output import typed_policy_steps
+    
+            if component is not None:
+                raise ValueError("typed policies do not have composite children")
+            return {**typed_policy_steps(task, indices, add, limits=limits), "nodes": nodes}
+        if record["recipe"].get("version") == "sampled-intervention-policy-v1":
+            from r0.modules.priors.lib.intervention_policy_output import policy_steps
+    
+            if component is not None:
+                raise ValueError("sampled policies do not have composite children")
+            return {**policy_steps(task, indices, add, limits=limits), "nodes": nodes}
+    
+        if record["recipe"].get("version") == "causal-intervention-v1":
+            from r0.modules.priors.lib.causal_intervention_inspection import intervention_steps
+    
+            if component is not None:
+                raise ValueError("interventions do not have composite children")
+            return {**intervention_steps(task, indices, add, limits=limits), "nodes": nodes}
+        if record["recipe"].get("version") in (
+            "native-vector-causal-v1",
+            "sampled-native-vector-graph-v1",
+        ):
+            if component is not None:
+                raise ValueError("native vector graphs do not have composite children")
+            return {**native_vector_steps(task, indices, add, limits=limits), "nodes": nodes}
+    
+        if record["recipe"].get("version") in ("native-causal-v1", "sampled-native-graph-v1"):
+            if component is not None:
+                raise ValueError("native graphs do not have composite children")
+            return {**native_steps(task, indices, add, limits=limits), "nodes": nodes}
+    
+        components = card.get("components", [])
+        if component is not None:
+            if type(component) is not int or not 0 <= component < len(components):
+                raise ValueError("component must identify a saved composition child")
+            child = components[component]
+            mapped = component_inputs(child, inputs)
+            add(
+                "inputs",
+                "Mapped component inputs",
+                [],
+                "child active columns = parent columns",
+                mapped,
+                {
+                    "parent_columns": child["input_columns"],
+                    "child_columns": child["mechanism"]["active"],
+                    "seed": child["seed"],
+                    "inactive_columns": "zero; recorded child weights ignore them",
+                },
+            )
+            signal = analytic_steps(child["mechanism"], mapped, add)
+            add(
+                "component",
+                "Component strength",
+                ["signal"],
+                "strength * normalized child signal",
+                multiply_signals(signal, child["strength"]),
+                {"strength": child["strength"]},
+            )
+            return {
+                "version": "generation-graph-v1",
+                "episode_id": task.episode_id,
+                "rows": list(indices),
+                "component": component,
+                "component_count": len(components),
+                "nodes": nodes,
+            }
+    
+        add(
+            "inputs",
+            "Observed inputs",
+            list(
+                dict.fromkeys(
+                    f"readout-{i}" if "pipelines" in card else f"causal-{i}"
+                    for i, _ in card["observed"]
+                )
+            )
+>           if card["version"]
+               ^^^^^^^^^^^^^^^
+            in (
+                "causal-v1",
+                "causal-v2",
+                "functional-causal-v1",
+                "standalone-network-innovations-v1",
+                "network-observation-recipe-v1",
+                "sampled-hyperprior-graph-v1",
+                "sampled-joint-hyperprior-graph-v1",
+                "fitted-functional-causal-v1",
+                "xgboost-fitted-functional-causal-v1",
+                "sampled-xgboost-functional-causal-v1",
+                "sampled-fitted-functional-causal-v1",
+                "population-fitted-functional-causal-v1",
+                "sampled-population-fitted-functional-causal-v1",
+                "support-population-functional-causal-v1",
+                "functional-causal-v2",
+                "sampled-functional-graph-v1",
+                "sampled-parent-graph-v1",
+                "sampled-topology-graph-v1",
+                "sampled-geometry-graph-v1",
+            )
+            else [],
+            "select declared converter readouts"
+            if "pipelines" in card
+            else "select declared causal node channels"
+            if card["version"]
+            in (
+                "causal-v1",
+                "causal-v2",
+                "functional-causal-v1",
+                "standalone-network-innovations-v1",
+                "network-observation-recipe-v1",
+                "sampled-hyperprior-graph-v1",
+                "sampled-joint-hyperprior-graph-v1",
+                "fitted-functional-causal-v1",
+                "xgboost-fitted-functional-causal-v1",
+                "sampled-xgboost-functional-causal-v1",
+                "sampled-fitted-functional-causal-v1",
+                "population-fitted-functional-causal-v1",
+                "sampled-population-fitted-functional-causal-v1",
+                "support-population-functional-causal-v1",
+                "functional-causal-v2",
+                "sampled-functional-graph-v1",
+                "sampled-parent-graph-v1",
+                "sampled-topology-graph-v1",
+                "sampled-geometry-graph-v1",
+            )
+            else "independent per-column input streams",
+            inputs,
+            {
+                "distribution": card.get("inputs", card.get("input")),
+                "active_columns": card["active"],
+                "row_indices": list(indices),
+                **(
+                    {"observed_channels": card["observed"]}
+                    if card["version"]
+                    in (
+                        "causal-v1",
+                        "causal-v2",
+                        "functional-causal-v1",
+                        "standalone-network-innovations-v1",
+                        "network-observation-recipe-v1",
+                        "sampled-hyperprior-graph-v1",
+                        "sampled-joint-hyperprior-graph-v1",
+                        "fitted-functional-causal-v1",
+                        "xgboost-fitted-functional-causal-v1",
+                        "sampled-xgboost-functional-causal-v1",
+                        "sampled-fitted-functional-causal-v1",
+                        "population-fitted-functional-causal-v1",
+                        "sampled-population-fitted-functional-causal-v1",
+                        "support-population-functional-causal-v1",
+                        "functional-causal-v2",
+                        "sampled-functional-graph-v1",
+                        "sampled-parent-graph-v1",
+                        "sampled-topology-graph-v1",
+                        "sampled-geometry-graph-v1",
+                    )
+                    else {}
+                ),
+            },
+        )
+E       KeyError: 'version'
+
+src/r0/modules/priors/lib/generation_graph.py:238: KeyError
+_ test_saved_direct_forest_trace_uses_original_repeated_rows[3-fresh-forest-per-row] _
+
+lifecycle = 'fresh-forest-per-row', classes = 3
+tmp_path = PosixPath('/tmp/pytest-of-avist/pytest-343/test_saved_direct_forest_trace3')
+
+    @pytest.mark.parametrize("lifecycle", ["frozen-function", "fresh-forest-per-row"])
+    @pytest.mark.parametrize("classes", [0, 3])
+    def test_saved_direct_forest_trace_uses_original_repeated_rows(
+        lifecycle: str, classes: int, tmp_path: Path
+    ) -> None:
+        task = p.generate_task(request(lifecycle, classes), seed=29, task_id=4)
+        path = tmp_path / "direct.zip"
+        g.save_group(path, [(4, task)], max_bytes=8_000_000)
+        loaded = next(g.load_group(path))
+        rows = [15, 0, 15]
+>       graph = p.explain_generation(loaded, rows)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/priors/test_direct_forest_inspection.py:38: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+task = TrainingTask(source_task_id='60dbad25fd7a07478f22b04220d553be9c319f883aee639a8b66f59343e2f258', episode_id='eb96961a2c...ture(kind='continuous', vocabulary=())), target_origin='native-variable-v1', missing_mask=None, observation_truth=None)
+indices = [15, 0, 15], component = None, column_start = 0, limits = None
+
+    def explain_generation(
+        task: TrainingTask,
+        indices: Sequence[int],
+        *,
+        component: int | None = None,
+        column_start: int = 0,
+        limits: CausalLimits | None = None,
+    ) -> dict[str, Any]:
+        """Inspect 1..16 original rows on CPU, without changing the task.
+    
+        Component expansion, column windows (up to 32), and parameter previews are
+        bounded. Caller limits authorize larger frozen graphs. GP replay uses the
+        original joint draw rather than interpolation or a new extension.
+        """
+        if limits is not None and type(limits) is not CausalLimits:
+            raise ValueError("inspection requires caller-owned causal limits")
+        from r0.modules.priors.lib.outer_selection import unwrap_source_selection
+    
+        task = unwrap_source_selection(task)
+        record = json.loads(task.recipe_json)
+        if record.get("observation", {}).get("version") == "r0-observation-sequence-v1":
+            from r0.modules.priors.lib.observation_sequence_inspection import (
+                explain_observation_sequence,
+            )
+    
+            return explain_observation_sequence(
+                task, indices, component=component, column_start=column_start, limits=limits
+            )
+        raw = record.get("recipe", {})
+        if raw.get("version") in ("population-xgboost-graph-v1", "sampled-population-xgboost-graph-v1"):
+            from r0.modules.priors.lib.xgboost_population_inspection import explain_xgboost_population
+    
+            return explain_xgboost_population(
+                task, indices, component=component, column_start=column_start, limits=limits
+            )
+    
+        if raw.get("version") == "network-observation-recipe-v1" or (
+            raw.get("version") == "causal-intervention-v1"
+            and raw.get("base", {}).get("version") == "network-observation-recipe-v1"
+        ):
+            from r0.modules.priors.lib.observation_task_validation import validate_observation_task
+    
+            validate_observation_task(task, record, limits=limits or CausalLimits())
+        if raw.get("version") in ("sampled-hyperprior-graph-v1", "sampled-joint-hyperprior-graph-v1"):
+            from r0.modules.priors.lib.hyperprior_task_validation import validate_hyperprior_task
+    
+            validate_hyperprior_task(task, record, limits=limits or CausalLimits())
+        if not 1 <= len(indices) <= 16:
+            raise ValueError("select 1..16 original rows")
+        if any(type(i) is not int or not 0 <= i < len(task.inputs) for i in indices):
+            raise ValueError("invalid original row index")
+        if type(column_start) is not int or not 0 <= column_start <= 4095:
+            raise ValueError("column_start must be 0..4095")
+        envelope = construction_envelope_trace(
+            raw.get("version"),
+            task,
+            indices,
+            limits=limits,
+            component=component,
+            column_start=column_start,
+        )
+        if envelope is not None:
+            return envelope
+        card = json.loads(task.mechanism_json)
+        nodes: list[dict[str, Any]] = []
+    
+        def add(
+            key: str,
+            label: str,
+            parents: list[str],
+            formula: str,
+            values: torch.Tensor,
+            parameters: dict[str, Any],
+        ) -> None:
+            matrix = values.reshape(len(values), -1).detach().cpu().numpy()
+            if not np.isfinite(matrix).all():
+                raise ValueError(f"nonfinite graph values at {key}; no resampling or replacement")
+            start = min(column_start, matrix.shape[1] - 1)
+            end = min(start + 32, matrix.shape[1])
+            nodes.append(
+                {
+                    "id": key,
+                    "label": label,
+                    "parents": parents,
+                    "formula": formula,
+                    "shape": list(matrix.shape),
+                    "column_indices": list(range(start, end)),
+                    "values": np.asarray(matrix[:, start:end], dtype=np.float64).tolist(),
+                    "parameters": _preview(parameters),
+                }
+            )
+    
+        from r0.modules.priors.lib.source_inspection_dispatch import source_inspection
+    
+        gp_trace = source_inspection(task, raw, indices, add, component=component, limits=limits)
+        if gp_trace is not None:
+            return {**gp_trace, "nodes": nodes}
+    
+        from r0.modules.priors.lib.population_task_semantics import is_population_task_record
+    
+        if is_population_task_record(record, card):
+            from r0.modules.priors.lib.population_inspection_dispatch import population_inspection_steps
+    
+            if component is not None:
+                raise ValueError("recursive populations do not have composite children")
+            return {**population_inspection_steps(task, indices, add, limits=limits), "nodes": nodes}
+        inputs = task.inputs.detach().cpu()[list(indices)].clone()
+        if record["recipe"].get("version") in ("converted-causal-v1", "sampled-converted-graph-v1"):
+            from r0.modules.priors.lib.converted_inspection import converted_steps
+    
+            if component is not None:
+                raise ValueError("converted graphs do not have composite children")
+            return {**converted_steps(task, indices, add, limits=limits), "nodes": nodes}
+        if record["recipe"].get("version") in ("network-input-view-v1", "network-input-view-v2"):
+            from r0.modules.priors.lib.network_view_inspection import network_view_steps
+    
+            if component is not None:
+                raise ValueError("network input views do not have composite children")
+            return {**network_view_steps(task, indices, add, limits=limits), "nodes": nodes}
+    
+        if record["recipe"].get("version") == "prototype-batch-network-realized-v1":
+            from r0.modules.priors.lib.prototype_batch_inspection import prototype_batch_steps
+    
+            if component is not None:
+                raise ValueError("prototype batch networks do not have composite children")
+            return {**prototype_batch_steps(task, indices, add, limits=limits), "nodes": nodes}
+    
+        if record["recipe"].get("version") == "standalone-network-v1":
+            from r0.modules.priors.lib.network_inspection import standalone_network_steps
+    

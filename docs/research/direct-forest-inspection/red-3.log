@@ -1,0 +1,174 @@
+            if component is not None:
+                raise ValueError("standalone networks do not have composite children")
+            return {**standalone_network_steps(task, indices, add, limits=limits), "nodes": nodes}
+    
+        if record["recipe"].get("version") == "sampled-typed-intervention-policy-v1":
+            from r0.modules.priors.lib.typed_policy_output import typed_policy_steps
+    
+            if component is not None:
+                raise ValueError("typed policies do not have composite children")
+            return {**typed_policy_steps(task, indices, add, limits=limits), "nodes": nodes}
+        if record["recipe"].get("version") == "sampled-intervention-policy-v1":
+            from r0.modules.priors.lib.intervention_policy_output import policy_steps
+    
+            if component is not None:
+                raise ValueError("sampled policies do not have composite children")
+            return {**policy_steps(task, indices, add, limits=limits), "nodes": nodes}
+    
+        if record["recipe"].get("version") == "causal-intervention-v1":
+            from r0.modules.priors.lib.causal_intervention_inspection import intervention_steps
+    
+            if component is not None:
+                raise ValueError("interventions do not have composite children")
+            return {**intervention_steps(task, indices, add, limits=limits), "nodes": nodes}
+        if record["recipe"].get("version") in (
+            "native-vector-causal-v1",
+            "sampled-native-vector-graph-v1",
+        ):
+            if component is not None:
+                raise ValueError("native vector graphs do not have composite children")
+            return {**native_vector_steps(task, indices, add, limits=limits), "nodes": nodes}
+    
+        if record["recipe"].get("version") in ("native-causal-v1", "sampled-native-graph-v1"):
+            if component is not None:
+                raise ValueError("native graphs do not have composite children")
+            return {**native_steps(task, indices, add, limits=limits), "nodes": nodes}
+    
+        components = card.get("components", [])
+        if component is not None:
+            if type(component) is not int or not 0 <= component < len(components):
+                raise ValueError("component must identify a saved composition child")
+            child = components[component]
+            mapped = component_inputs(child, inputs)
+            add(
+                "inputs",
+                "Mapped component inputs",
+                [],
+                "child active columns = parent columns",
+                mapped,
+                {
+                    "parent_columns": child["input_columns"],
+                    "child_columns": child["mechanism"]["active"],
+                    "seed": child["seed"],
+                    "inactive_columns": "zero; recorded child weights ignore them",
+                },
+            )
+            signal = analytic_steps(child["mechanism"], mapped, add)
+            add(
+                "component",
+                "Component strength",
+                ["signal"],
+                "strength * normalized child signal",
+                multiply_signals(signal, child["strength"]),
+                {"strength": child["strength"]},
+            )
+            return {
+                "version": "generation-graph-v1",
+                "episode_id": task.episode_id,
+                "rows": list(indices),
+                "component": component,
+                "component_count": len(components),
+                "nodes": nodes,
+            }
+    
+        add(
+            "inputs",
+            "Observed inputs",
+            list(
+                dict.fromkeys(
+                    f"readout-{i}" if "pipelines" in card else f"causal-{i}"
+                    for i, _ in card["observed"]
+                )
+            )
+>           if card["version"]
+               ^^^^^^^^^^^^^^^
+            in (
+                "causal-v1",
+                "causal-v2",
+                "functional-causal-v1",
+                "standalone-network-innovations-v1",
+                "network-observation-recipe-v1",
+                "sampled-hyperprior-graph-v1",
+                "sampled-joint-hyperprior-graph-v1",
+                "fitted-functional-causal-v1",
+                "xgboost-fitted-functional-causal-v1",
+                "sampled-xgboost-functional-causal-v1",
+                "sampled-fitted-functional-causal-v1",
+                "population-fitted-functional-causal-v1",
+                "sampled-population-fitted-functional-causal-v1",
+                "support-population-functional-causal-v1",
+                "functional-causal-v2",
+                "sampled-functional-graph-v1",
+                "sampled-parent-graph-v1",
+                "sampled-topology-graph-v1",
+                "sampled-geometry-graph-v1",
+            )
+            else [],
+            "select declared converter readouts"
+            if "pipelines" in card
+            else "select declared causal node channels"
+            if card["version"]
+            in (
+                "causal-v1",
+                "causal-v2",
+                "functional-causal-v1",
+                "standalone-network-innovations-v1",
+                "network-observation-recipe-v1",
+                "sampled-hyperprior-graph-v1",
+                "sampled-joint-hyperprior-graph-v1",
+                "fitted-functional-causal-v1",
+                "xgboost-fitted-functional-causal-v1",
+                "sampled-xgboost-functional-causal-v1",
+                "sampled-fitted-functional-causal-v1",
+                "population-fitted-functional-causal-v1",
+                "sampled-population-fitted-functional-causal-v1",
+                "support-population-functional-causal-v1",
+                "functional-causal-v2",
+                "sampled-functional-graph-v1",
+                "sampled-parent-graph-v1",
+                "sampled-topology-graph-v1",
+                "sampled-geometry-graph-v1",
+            )
+            else "independent per-column input streams",
+            inputs,
+            {
+                "distribution": card.get("inputs", card.get("input")),
+                "active_columns": card["active"],
+                "row_indices": list(indices),
+                **(
+                    {"observed_channels": card["observed"]}
+                    if card["version"]
+                    in (
+                        "causal-v1",
+                        "causal-v2",
+                        "functional-causal-v1",
+                        "standalone-network-innovations-v1",
+                        "network-observation-recipe-v1",
+                        "sampled-hyperprior-graph-v1",
+                        "sampled-joint-hyperprior-graph-v1",
+                        "fitted-functional-causal-v1",
+                        "xgboost-fitted-functional-causal-v1",
+                        "sampled-xgboost-functional-causal-v1",
+                        "sampled-fitted-functional-causal-v1",
+                        "population-fitted-functional-causal-v1",
+                        "sampled-population-fitted-functional-causal-v1",
+                        "support-population-functional-causal-v1",
+                        "functional-causal-v2",
+                        "sampled-functional-graph-v1",
+                        "sampled-parent-graph-v1",
+                        "sampled-topology-graph-v1",
+                        "sampled-geometry-graph-v1",
+                    )
+                    else {}
+                ),
+            },
+        )
+E       KeyError: 'version'
+
+src/r0/modules/priors/lib/generation_graph.py:238: KeyError
+=========================== short test summary info ============================
+FAILED tests/priors/test_direct_forest_inspection.py::test_saved_direct_forest_trace_uses_original_repeated_rows[0-frozen-function]
+FAILED tests/priors/test_direct_forest_inspection.py::test_saved_direct_forest_trace_uses_original_repeated_rows[0-fresh-forest-per-row]
+FAILED tests/priors/test_direct_forest_inspection.py::test_saved_direct_forest_trace_uses_original_repeated_rows[3-frozen-function]
+FAILED tests/priors/test_direct_forest_inspection.py::test_saved_direct_forest_trace_uses_original_repeated_rows[3-fresh-forest-per-row]
+4 failed in 3.68s
