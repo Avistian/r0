@@ -1,0 +1,24 @@
+{
+  "executed_driver_identity": "environment.json",
+  "expected_budget_refusals": 17,
+  "failed_final_cases": 0,
+  "gpu": "NOT_RUN",
+  "historical_run1_records_sha256": "74e1d3aefc5aecac8126eb4829e84b7a475e71df57daa6d74c974d947bed6ca2",
+  "hosted": "NOT_RUN",
+  "natural_cases": 204,
+  "online_cursor": "NOT_MEASURED in this packet; existing public delivery evidence linked in acceptance map",
+  "published_driver_changes": "Type annotations and typing.cast only after numerical run; executed hashes preserved. No numerical rerun claimed.",
+  "published_scripts": {
+    "scripts/inspect_issue28_families.py": "ef9a3da495fe357780a4925471a054ba488f8f27fb597538d38f016ed57897ab",
+    "scripts/inspect_issue28_response_diversity.py": "eecd2efa9155609ab7f9664ea6c874ec594a31f9a73d2e3b6c4de3b93a7f9824",
+    "scripts/issue28_family_census/candidates.py": "28846eabf73a24ac801a407c0baed641f81494f823d4673a429e5299a33f2ebd",
+    "scripts/issue28_family_census/metrics.py": "d1c45d86fe63212b13099f588a9148cbaf2d0862e05d037c480b9225fccb6c67"
+  },
+  "raw_export": "/tmp/r0-issue28-family-census-raw.zip",
+  "raw_export_sha256": "32c41a514073fadfd462cac9e9e25c8965c270b90d5cdd320b060dbbc4e3e242",
+  "raw_records_sha256": "688fcdd9a8694922de753cee8e0238bc29b5ce7f6b916dd3fcc81c411a2978de",
+  "raw_summary_sha256": "16b7488aa7c68624a4a3bc7b3e537ddbf2823fee65a9aa6ab45ff9151867235f",
+  "source_head": "adbca61198a8ed92fb2ece473aa87e81dd1d67f9",
+  "training": 0,
+  "weak_controls": 34
+}
