@@ -16,6 +16,7 @@ from r0.modules.priors.lib.dual_targets import (
 )
 from r0.modules.priors.lib.edge_innovation_sampling import SampledEdgeInnovations
 from r0.modules.priors.lib.environment_assembly import EnvironmentAssemblyRecipe
+from r0.modules.priors.lib.environment_mixture import EnvironmentMixtureRecipe
 from r0.modules.priors.lib.functional_causal import FunctionalCausalRecipe
 from r0.modules.priors.lib.gamma_converted import GammaConvertedGraph
 from r0.modules.priors.lib.gp_column_output import GPColumnRecipe
@@ -62,7 +63,8 @@ from r0.modules.priors.lib.typed_policy_records import SampledTypedInterventionP
 from r0.modules.priors.lib.typed_topology_graph import TypedTopologyGraph
 
 type Recipe = (
-    EnvironmentAssemblyRecipe
+    EnvironmentMixtureRecipe
+    | EnvironmentAssemblyRecipe
     | ReweightedEnvironmentRecipe
     | DiverseObservationRecipe
     | SharedPopulationGraph

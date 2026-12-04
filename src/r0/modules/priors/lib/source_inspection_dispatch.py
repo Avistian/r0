@@ -17,6 +17,12 @@ def source_inspection(
     component: int | None,
     limits: CausalLimits | None,
 ) -> dict[str, Any] | None:
+    if raw.get("version") == "environment-count-mixture-r0-v1":
+        from r0.modules.priors.lib.environment_mixture_inspection import environment_mixture_steps
+
+        if component is not None:
+            raise ValueError("environment mixture has no composite children")
+        return environment_mixture_steps(task, indices, add, limits=limits)
     if raw.get("version") == "environment-assembly-r0-v1":
         from r0.modules.priors.lib.environment_inspection import assembly_steps
 
