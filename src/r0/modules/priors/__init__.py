@@ -90,6 +90,7 @@ from .lib.causal_sampling import sample_causal_recipe as sample_causal_recipe
 from .lib.compositions import Combination as Combination
 from .lib.compositions import CompositeRecipe as CompositeRecipe
 from .lib.compositions import FunctionComponent as FunctionComponent
+from .lib.environment_weights import EnvironmentWeightPlan as EnvironmentWeightPlan
 from .lib.exact_gp import GaussianProcessRecipe as GaussianProcessRecipe
 from .lib.exogenous import ExogenousDistribution as ExogenousDistribution
 from .lib.exogenous import NoiseResponse as NoiseResponse
@@ -185,6 +186,7 @@ from .lib.representatives import GeneratedTask as GeneratedTask
 from .lib.representatives import Proposal as Proposal
 from .lib.representatives import record_fingerprint as record_fingerprint
 from .lib.representatives import sample_proposal as sample_proposal
+from .lib.reweighted_environment import ReweightedEnvironmentRecipe as ReweightedEnvironmentRecipe
 from .lib.sampled_functional_graph import (
     SampledFunctionalGraph as SampledFunctionalGraph,
 )
