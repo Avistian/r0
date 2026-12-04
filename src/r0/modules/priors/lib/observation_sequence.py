@@ -4,6 +4,7 @@ from dataclasses import dataclass
 from typing import Any, cast
 
 from r0.modules.priors.lib.causal_limits import CausalLimits
+from r0.modules.priors.lib.column_projection import ColumnProjectionPlan
 from r0.modules.priors.lib.imputation import ImputationSpec
 from r0.modules.priors.lib.joint_function_admission import function_record_cost
 from r0.modules.priors.lib.latent_confounding import LatentConfoundingPlan
@@ -36,6 +37,11 @@ class _Stage:
     @property
     def kind(self) -> str:
         return _STAGES[type(self)][0]
+
+
+@dataclass(frozen=True, slots=True)
+class ColumnProjectionObservationStage(_Stage):
+    plan: ColumnProjectionPlan
 
 
 @dataclass(frozen=True, slots=True)
@@ -89,7 +95,8 @@ class ImputationObservationStage(_Stage):
 
 
 type ObservationStage = (
-    MomentObservationStage
+    ColumnProjectionObservationStage
+    | MomentObservationStage
     | QuantileObservationStage
     | MeasurementObservationStage
     | ConfoundingObservationStage
@@ -102,6 +109,7 @@ type ObservationStage = (
 )
 
 _STAGES: dict[type[_Stage], tuple[str, str, tuple[type[Any], ...]]] = {
+    ColumnProjectionObservationStage: ("column-projection", "plan", (ColumnProjectionPlan,)),
     MomentObservationStage: ("moments", "specs", (SupportMomentSpec,)),
     QuantileObservationStage: ("quantiles", "specs", (QuantileColumnSpec,)),
     MeasurementObservationStage: ("measurements", "specs", (MeasurementStage,)),
@@ -141,6 +149,11 @@ class ObservationSequence:
         self.limits.__post_init__()
         for stage in self.stages:
             stage.__post_init__()
+        projections = [
+            i for i, s in enumerate(self.stages) if type(s) is ColumnProjectionObservationStage
+        ]
+        if projections and projections != [len(self.stages) - 1]:
+            raise ValueError("column projection must be one terminal observation stage")
         masks = [i for i, s in enumerate(self.stages) if type(s) is MaskObservationStage]
         fills = [i for i, s in enumerate(self.stages) if type(s) is ImputationObservationStage]
         if len(masks) > 1 or len(fills) > 1 or fills and (not masks or fills[0] != masks[0] + 1):
@@ -149,7 +162,14 @@ class ObservationSequence:
             masks
             and not fills
             and any(
-                not isinstance(s, (TargetNoiseObservationStage, TargetTransformObservationStage))
+                not isinstance(
+                    s,
+                    (
+                        TargetNoiseObservationStage,
+                        TargetTransformObservationStage,
+                        ColumnProjectionObservationStage,
+                    ),
+                )
                 for s in self.stages[masks[0] + 1 :]
             )
         ):

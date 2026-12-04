@@ -30,14 +30,15 @@ def quality_controls(request: "RunRequest"):
     controls = json.loads(request.construction.controls_json)
     if set(controls) != {"topology", "version", "task", "source", "policy"} or (
         controls["topology"] != "source-quality-retry"
-        or controls["version"] not in (_VERSION, "source-quality-retry-r0-v2")
+        or controls["version"]
+        not in (_VERSION, "source-quality-retry-r0-v2", "source-quality-retry-r0-v3")
     ):
         raise ValueError("quality retry requires complete versioned controls")
     raw = controls["source"]
     if type(raw) is not dict:
         raise ValueError("quality source must be an object")
     raw = cast(dict[str, Any], raw)
-    dynamic = controls["version"] == "source-quality-retry-r0-v2"
+    dynamic = controls["version"] in ("source-quality-retry-r0-v2", "source-quality-retry-r0-v3")
     if dynamic:
         from r0.modules.generation.lib.quality_sources import admit_dynamic_source
 
@@ -119,6 +120,10 @@ def generate_quality_retry(request: "RunRequest", task_id: int) -> p.TrainingTas
     from r0.modules.generation.lib.quality_sources import fresh_quality_source
 
     _, policy = quality_controls(request)
+    assert request.construction is not None
+    project_observed = (
+        json.loads(request.construction.controls_json)["version"] == "source-quality-retry-r0-v3"
+    )
     attempts: list[dict[str, Any]] = []
     selected: p.TrainingTask | None = None
     limits = request.causal_limits or p.CausalLimits()
@@ -145,7 +150,7 @@ def generate_quality_retry(request: "RunRequest", task_id: int) -> p.TrainingTas
             if (
                 task.observation_truth is not None
                 and result.accepted
-                and len(result.columns) != task.inputs.shape[1]
+                and (project_observed or len(result.columns) != task.inputs.shape[1])
             ):
                 projection_candidate = json.loads(
                     quality_output(
@@ -154,9 +159,18 @@ def generate_quality_retry(request: "RunRequest", task_id: int) -> p.TrainingTas
                         allow_unprojected=True,
                     ).recipe_json
                 )
-                raise ValueError(
-                    "accepted observed source requires unsupported physical column projection"
-                )
+                assert request.construction is not None
+                if (
+                    json.loads(request.construction.controls_json)["version"]
+                    != "source-quality-retry-r0-v3"
+                ):
+                    raise ValueError(
+                        "accepted observed source requires unsupported physical column projection"
+                    )
+                # Admit output before committing the accepted candidate. Any output
+                # failure retains this candidate and the earlier rejected prefix.
+                quality_output(task, make_receipt(request, task_id, policy, [*attempts, pending]))
+                projection_candidate = None
         except (ValueError, RuntimeError, MemoryError) as error:
             from r0.modules.generation.lib.quality_failure import QualityRetryAborted
 
@@ -219,6 +233,13 @@ def quality_output(
     # Clear source posteriors whenever any column is removed.
     selected = receipt["attempts"][-1]
     columns = selected["columns"] if receipt["accepted"] else list(range(task.inputs.shape[1]))
+    if (
+        task.observation_truth is not None
+        and receipt["accepted"]
+        and receipt["version"] == "source-quality-retry-r0-v3"
+        and not allow_unprojected
+    ):
+        task = p.project_observation_columns(task, tuple(columns))
     record = json.loads(task.recipe_json)
     record["quality_retry"] = receipt
     if task.observation_truth is not None:
@@ -372,7 +393,11 @@ def quality_record_matches(
 
 
 def source_quality_request(
-    source: "RunRequest", policy: SourceQualityPolicy, *, retry_seed: int = 0
+    source: "RunRequest",
+    policy: SourceQualityPolicy,
+    *,
+    retry_seed: int = 0,
+    project_observed_columns: bool = False,
 ) -> "RunRequest":
     """Opt into quality retries; source run headers own count/IDs and resource limits."""
     from r0.modules.generation.lib.construction import GraphConstruction
@@ -380,11 +405,21 @@ def source_quality_request(
 
     if type(source) is not RunRequest or type(policy) is not SourceQualityPolicy:
         raise ValueError("quality request requires exact public source and policy records")
+    if type(project_observed_columns) is not bool or (
+        project_observed_columns and source.construction is None
+    ):
+        raise ValueError("observed quality projection requires an explicit dynamic source")
     policy.__post_init__()
     template = replace(source, count=1, start=0)
     controls = {
         "topology": "source-quality-retry",
-        "version": _VERSION if source.construction is None else "source-quality-retry-r0-v2",
+        "version": (
+            "source-quality-retry-r0-v3"
+            if project_observed_columns
+            else _VERSION
+            if source.construction is None
+            else "source-quality-retry-r0-v2"
+        ),
         "task": asdict(source.recipe),
         "source": asdict(template),
         "policy": asdict(policy),
