@@ -1,6 +1,6 @@
 # Tree and fitting inventory crosswalk
 
-Reviewed implementation baseline: `d2d6569616b960d73184b295d8322ec272dbd7f4`.
+Reviewed implementation baseline: `4a5083cb604c0276b1cf0eb6a2ada02cc152f577`.
 This consolidates the tree/fitting portion of the existing atomic delivery and
 source-specific audits. It adds no scope exclusions and makes no full-paper or
 whole-issue completion claim.
@@ -12,7 +12,7 @@ whole-issue completion claim.
 - [Original inventory](0028-source-option-inventory.md): the authoritative union
   of 583 source/extension/disposition records and 140 specification anchors.
 
-There are 59 component mappings and four pending dispositions in this slice.
+There are 60 component/adaptation mappings and three pending composition dispositions in this slice.
 These are records, not distinct algorithms, completed requirements or a coverage
 percentage. The other 660 inventory records are **NOT_AUDITED by this crosswalk**;
 that does not imply their implementations are absent. Existing source-specific
@@ -31,10 +31,10 @@ exist elsewhere. The running full suites do not establish every source option.
 
 | ID | What remains unresolved |
 | --- | --- |
-| I1.code.14 | Historical NaN-to-zero tree-input repair is not the training-ready finite-input rejection policy. Preserve the deliberate safe adaptation; resolve the historical reference behavior explicitly before claiming this source option complete. |
-| I1.boundary.01 | Verify a saved 70/30 MLP/tree source-composition fixture, including component identities and lifecycles. A generic weighted-mixture API alone does not prove it. |
-| F1.boundary.06 | Verify a saved TabPFN/forest outer-mixture fixture with the intended synthetic component recipe. TabPFN predictions must never become generator targets. |
-| M2.outer.06 | Verify the named base/hybrid/tree composition and its source-qualified weights; generic family availability does not establish that recipe. |
+| I1.code.14 | **Explicit safe adaptation:** finite-input rejection implements the accepted inventory note and existing TabICL audit. Historical NaN-to-zero remains unimplemented; the adaptation does not claim source equivalence or final acceptance. |
+| I1.boundary.01 | A [saved 70/30 neural/forest finite-quota example](../issue-30-population-fit-coverage.md) exists. Its RF/ET components and deterministic quotas do not establish the exact source components or IID selector law. |
+| F1.boundary.06 | TabForestRecipe and the [finite backend matrix](../issue-29-backend-compatibility.md) supply tree-side inputs. The intended synthetic companion profile and source-qualified outer mixture remain unverified. TabPFN predictions must never become generator targets. |
+| M2.outer.06 | Tree-side fitted/direct APIs and finite compatibility are available. [PR #154](https://github.com/Avistian/r0/pull/154) proposes the named seven-role classification mixture with published weights; caller profile equivalence remains NOT_VERIFIED and integration/whole-source acceptance remains PENDING. |
 
 These are generator/source-disposition items. They have not been moved to UI issue
 #126. Nor does this list replace the other open items in the
@@ -44,16 +44,18 @@ qualification.
 
 ## Verification of the index
 
-Every ID resolves to exactly one original inventory record. Every bundle reference
-resolves to a real repository file, and each referenced implementation, check,
-contract and example is fingerprinted in the ignored audit packet
-`docs/evidence/issue-28-tree-crosswalk/`. The packet retains the generator and
-file hashes. These hashes pin the references used by the index, not numerical correctness or
-paper equivalence. This review reconciles existing source-specific audits with
-inspected core paths; it does not freshly re-audit every assertion in every linked
-file. No research inventory record was edited or
-removed, and no pending item was silently converted into a UI deferral.
+Every ID resolves to exactly one original inventory record; every evidence bundle
+path resolves in this branch. The current index preserves all 63 IDs, and all
+`final_acceptance` values remain PENDING. I1.code.14 changes only its explicit
+adaptation disposition, consistent with the original inventory note and existing
+TabICL audit. No research inventory record was edited or removed.
 
-The most useful next step is to extend this same record-by-record reconciliation
-to the remaining source families and use the explicit gaps to drive implementation.
-Do not turn every qualified source disclosure into a new invented algorithm.
+The earlier ignored crosswalk packet fingerprints its historical baseline; it
+must not be treated as hashes of this revision. The new compatibility report
+retains its own source/version/verifier identities and a documented command that
+reconstructs raw arrays, graphs, archive replay and packet hashes. Path validation
+is not numerical verification or source equivalence.
+
+The other 660 records remain outside this tree slice. Issue #30 owns the complete
+cross-family reconciliation and outer-mixture qualification. These boundaries
+remain generator work, not a transfer to UI issue #126.
