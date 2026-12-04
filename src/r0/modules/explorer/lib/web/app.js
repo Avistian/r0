@@ -31,6 +31,9 @@ async function act(message, work) {
   $("status").className = "";
   $("status").textContent = message;
   document.querySelectorAll("button").forEach(button => button.disabled = true);
+  const selectors = [$("family"), $("construction-family")];
+  const disabled = selectors.map(select => select.disabled);
+  selectors.forEach(select => select.disabled = true);
   try {
     await work();
     $("status").textContent = "Ready.";
@@ -39,6 +42,7 @@ async function act(message, work) {
     $("status").textContent = error.message;
   } finally {
     busy = false;
+    selectors.forEach((select, index) => select.disabled = disabled[index]);
     document.querySelectorAll("button").forEach(button => button.disabled = button.dataset.unavailable === "true");
   }
 }
@@ -120,7 +124,7 @@ function table(container, columns, rows) {
   const body = table.createTBody();
   for (const values of rows) {
     const row = body.insertRow();
-    for (const value of values) { const cell = row.insertCell(); cell.textContent = typeof value === "number" ? format(value) : value; }
+    for (const value of values) { const cell = row.insertCell(); cell.textContent = value === null ? "Missing / unavailable" : typeof value === "number" ? format(value) : value; }
   }
   $(container).replaceChildren(table);
 }
@@ -171,7 +175,18 @@ function saveChart(svg, name, kind) {
   };
   image.src = url;
 }
+function missingSummary(container, summary) {
+  if (!summary.missing_count) return;
+  const note = document.createElement("p"); note.className = "muted";
+  note.textContent = `${summary.observed_count} observed / ${summary.total_count} total rows; ${summary.missing_count} missing. Distribution excludes missing cells.`;
+  $(container).append(note);
+}
 function histogram(container, summary, name) {
+  if (summary.count === 0) {
+    $(container).replaceChildren();
+    missingSummary(container, summary);
+    return;
+  }
   const {counts, edges} = summary.histogram, maximum = Math.max(...counts);
   const {svg} = plotFrame(container, `${name} distribution`, name, "Row count", summary.min, summary.max, 0, maximum);
   counts.forEach((count, i) => {
@@ -179,8 +194,18 @@ function histogram(container, summary, name) {
     const bar = element("rect", {x: 62 + i * 394 / counts.length, y: 210 - height, width: Math.max(1, 394 / counts.length - 1), height, fill: "#25836b", rx: 1});
     bar.append(element("title", {}, `${format(edges[i])} to ${format(edges[i + 1])}: ${count} rows`)); svg.append(bar);
   });
+  missingSummary(container, summary);
 }
 function scatter(container, points, xName, yName) {
+  const total = points.length;
+  points = points.filter(point => Number.isFinite(point.x) && Number.isFinite(point.y));
+  const omitted = total - points.length;
+  if (!points.length) {
+    const note = document.createElement("p"); note.className = "muted";
+    note.textContent = `No observed pairs to plot; ${omitted} of ${total} displayed rows have missing coordinates.`;
+    $(container).replaceChildren(note);
+    return;
+  }
   const xs = points.map(point => point.x), ys = points.map(point => point.y);
   const {svg, x, y} = plotFrame(container, `${yName} versus ${xName}`, xName, yName, Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys));
   for (const point of points) {
@@ -188,12 +213,12 @@ function scatter(container, points, xName, yName) {
     circle.append(element("title", {}, `Row ${point.index} · ${point.role}\n${xName}: ${point.x}\n${yName}: ${point.y}`));
     circle.onclick = () => inspectRow(point.index); svg.append(circle);
   }
-  const legend = document.createElement("p"); legend.className = "legend"; legend.textContent = "Green: context · orange: query · click a point to inspect its row"; $(container).append(legend);
+  const legend = document.createElement("p"); legend.className = "legend"; legend.textContent = "Green: context · orange: query · click a point to inspect its row" + (omitted ? ` · ${omitted} of ${total} displayed rows omitted because coordinates are missing` : ""); $(container).append(legend);
 }
 function charts() {
   if (!current) return;
   const view = current.view, feature = number("feature"), channel = number("channel");
-  if(view.target_origin === "native-variable-v1") {nativeCharts(view,feature,channel);return;}
+  if(view.source_observations || view.target_origin === "native-variable-v1") {nativeCharts(view,feature,channel);if(view.features[feature].summary.categories) missingSummary("feature-hist",view.features[feature].summary);return;}
   histogram("feature-hist", view.features[feature].summary, `x${feature}`);
   histogram("target-hist", view.target, "Target");
   scatter("signal-plot", view.rows.map(row => ({...row, x: row.inputs[feature], y: row.scores[Math.min(channel, row.scores.length - 1)]})), `x${feature}`, "Latent signal");

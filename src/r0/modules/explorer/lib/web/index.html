@@ -10,8 +10,8 @@
 <div id="status" role="status" aria-live="polite">Choose a mechanism to begin.</div>
 <div id="empty"><div class="empty-art">x → f(x) → y</div><h2>A dataset you can explain.</h2><p>View every feature distribution, inspect individual rows,<br>and export all observations with their generation recipe.</p></div>
 <div id="results" hidden>
-<div class="title-row"><div><p class="eyebrow" id="family-title"></p><h2 id="task-title"></h2></div><div class="actions"><button id="training-request-download" hidden>Training request JSON</button><button id="recipe-download">Recipe JSON</button><button id="export">Download dataset</button></div></div>
-<div class="metrics" id="metrics"></div><p class="muted" id="sampling"></p>
+<div class="title-row"><div><p class="eyebrow" id="family-title"></p><h2 id="task-title"></h2></div><div class="actions"><button id="sampling-receipt-download" hidden>Sampling receipt JSON</button><button id="training-request-download" hidden>Training request JSON</button><button id="recipe-download">Recipe JSON</button><button id="export">Download dataset</button></div></div>
+<div class="metrics" id="metrics"></div><details id="coverage-preview" hidden><summary>Mixture selection and planned coverage</summary><p class="muted">This is a proposed preview. Planned shares are not accepted or training-consumed shares.</p><pre id="coverage-preview-record"></pre></details><p class="muted" id="sampling"></p>
 <details><summary>Identity, saved location and run measurements</summary><pre id="identity"></pre></details>
 <nav id="explore-navigation" aria-label="Explore dataset"><button type="button" data-view="data" aria-pressed="true">Dataset</button><button type="button" data-view="mechanism" aria-pressed="false">How it works</button><button type="button" data-view="compare" aria-pressed="false">Edit &amp; compare</button></nav>
 <section id="view-data">
