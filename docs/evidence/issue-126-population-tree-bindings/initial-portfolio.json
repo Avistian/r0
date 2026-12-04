@@ -1,0 +1,450 @@
+[
+  {
+    "name": "categorical-model-tree-cpu",
+    "components": [
+      "recipe.nodes[2].function"
+    ],
+    "unavailable": null,
+    "status": "available",
+    "samples": [
+      {
+        "component": "recipe.nodes[2].function",
+        "points": 3
+      }
+    ],
+    "seconds": 2.616
+  },
+  {
+    "name": "category-subset-tree-cpu",
+    "components": [
+      "recipe.nodes[2].function"
+    ],
+    "unavailable": null,
+    "status": "available",
+    "samples": [
+      {
+        "component": "recipe.nodes[2].function",
+        "points": 3
+      }
+    ],
+    "seconds": 2.534
+  },
+  {
+    "name": "correlated-probability-forest-cpu",
+    "components": [
+      "probability forest"
+    ],
+    "unavailable": null,
+    "status": "available",
+    "samples": [
+      {
+        "component": "probability forest",
+        "points": 3
+      }
+    ],
+    "seconds": 3.231
+  },
+  {
+    "name": "coupled-tree-ensemble-cpu",
+    "components": [
+      "recipe.nodes[2].function"
+    ],
+    "unavailable": null,
+    "status": "available",
+    "samples": [
+      {
+        "component": "recipe.nodes[2].function",
+        "points": 3
+      }
+    ],
+    "seconds": 2.68
+  },
+  {
+    "name": "direct-forest-cpu",
+    "components": [
+      "direct forest"
+    ],
+    "unavailable": null,
+    "status": "available",
+    "samples": [
+      {
+        "component": "direct forest",
+        "points": 3
+      }
+    ],
+    "seconds": 3.419
+  },
+  {
+    "name": "forest-resampling-cpu",
+    "components": [
+      "recipe.nodes[1].function"
+    ],
+    "unavailable": null,
+    "status": "available",
+    "samples": [
+      {
+        "component": "recipe.nodes[1].function",
+        "points": 3
+      }
+    ],
+    "seconds": 2.775
+  },
+  {
+    "name": "hard-oblique-tree-cpu",
+    "components": [
+      "recipe.nodes[2].function"
+    ],
+    "unavailable": null,
+    "status": "available",
+    "samples": [
+      {
+        "component": "recipe.nodes[2].function",
+        "points": 3
+      }
+    ],
+    "seconds": 2.551
+  },
+  {
+    "name": "measured-tree-ensemble-cpu",
+    "components": [
+      "recipe.nodes[2].function",
+      "recipe.nodes[12].function",
+      "construction.members[1] / soft source"
+    ],
+    "unavailable": null,
+    "status": "available",
+    "samples": [
+      {
+        "component": "recipe.nodes[2].function",
+        "points": 3
+      },
+      {
+        "component": "recipe.nodes[12].function",
+        "points": 3
+      },
+      {
+        "component": "construction.members[1] / soft source",
+        "points": 3
+      }
+    ],
+    "seconds": 3.334
+  },
+  {
+    "name": "mixed-population-model-tree-cpu",
+    "components": [
+      "recipe.nodes[2].function"
+    ],
+    "unavailable": null,
+    "status": "available",
+    "samples": [
+      {
+        "component": "recipe.nodes[2].function",
+        "points": 3
+      }
+    ],
+    "seconds": 2.675
+  },
+  {
+    "name": "mlp-population-forest-mixture-cpu",
+    "components": [],
+    "unavailable": "Unbound nested functions and bare historical soft networks have no proven component binding/source receipt.",
+    "status": "unavailable",
+    "seconds": 2.567
+  },
+  {
+    "name": "model-leaf-tree-cpu",
+    "components": [
+      "recipe.nodes[2].function"
+    ],
+    "unavailable": null,
+    "status": "available",
+    "samples": [
+      {
+        "component": "recipe.nodes[2].function",
+        "points": 3
+      }
+    ],
+    "seconds": 2.708
+  },
+  {
+    "name": "observed-tree-ensemble-cpu",
+    "components": [
+      "recipe.nodes[2].function",
+      "recipe.nodes[12].function",
+      "construction.members[1] / soft source"
+    ],
+    "unavailable": null,
+    "status": "available",
+    "samples": [
+      {
+        "component": "recipe.nodes[2].function",
+        "points": 3
+      },
+      {
+        "component": "recipe.nodes[12].function",
+        "points": 3
+      },
+      {
+        "component": "construction.members[1] / soft source",
+        "points": 3
+      }
+    ],
+    "seconds": 3.7
+  },
+  {
+    "name": "per-task-tree-extension-cpu",
+    "components": [
+      "construction.members[0] / soft source"
+    ],
+    "unavailable": null,
+    "status": "available",
+    "samples": [
+      {
+        "component": "construction.members[0] / soft source",
+        "points": 3
+      }
+    ],
+    "seconds": 3.091
+  },
+  {
+    "name": "population-forest-resampling-cpu",
+    "components": [],
+    "unavailable": "Unbound nested functions and bare historical soft networks have no proven component binding/source receipt.",
+    "status": "unavailable",
+    "seconds": 3.043
+  },
+  {
+    "name": "prior-tree-ensemble-cpu",
+    "components": [
+      "construction.members[0] / soft source"
+    ],
+    "unavailable": null,
+    "status": "available",
+    "samples": [
+      {
+        "component": "construction.members[0] / soft source",
+        "points": 3
+      }
+    ],
+    "seconds": 2.766
+  },
+  {
+    "name": "probability-forest-cpu",
+    "components": [
+      "probability forest"
+    ],
+    "unavailable": null,
+    "status": "available",
+    "samples": [
+      {
+        "component": "probability forest",
+        "points": 3
+      }
+    ],
+    "seconds": 3.307
+  },
+  {
+    "name": "pruned-tree-extension-cpu",
+    "components": [
+      "construction.members[0] / soft-pruned source"
+    ],
+    "unavailable": null,
+    "status": "available",
+    "samples": [
+      {
+        "component": "construction.members[0] / soft-pruned source",
+        "points": 3
+      }
+    ],
+    "seconds": 2.767
+  },
+  {
+    "name": "quantile-tree-ensemble-cpu",
+    "components": [
+      "recipe.nodes[2].function",
+      "recipe.nodes[12].function",
+      "construction.members[1] / soft source"
+    ],
+    "unavailable": null,
+    "status": "available",
+    "samples": [
+      {
+        "component": "recipe.nodes[2].function",
+        "points": 3
+      },
+      {
+        "component": "recipe.nodes[12].function",
+        "points": 3
+      },
+      {
+        "component": "construction.members[1] / soft source",
+        "points": 3
+      }
+    ],
+    "seconds": 3.26
+  },
+  {
+    "name": "sampled-categorical-tree-cpu",
+    "components": [
+      "recipe.nodes[2].function"
+    ],
+    "unavailable": null,
+    "status": "available",
+    "samples": [
+      {
+        "component": "recipe.nodes[2].function",
+        "points": 3
+      }
+    ],
+    "seconds": 2.638
+  },
+  {
+    "name": "sampled-forest-resampling-cpu",
+    "components": [
+      "recipe.nodes[1].function"
+    ],
+    "unavailable": null,
+    "status": "available",
+    "samples": [
+      {
+        "component": "recipe.nodes[1].function",
+        "points": 6
+      }
+    ],
+    "seconds": 2.831
+  },
+  {
+    "name": "sampled-mixed-tree-cpu",
+    "components": [
+      "recipe.nodes[2].function"
+    ],
+    "unavailable": null,
+    "status": "available",
+    "samples": [
+      {
+        "component": "recipe.nodes[2].function",
+        "points": 3
+      }
+    ],
+    "seconds": 2.85
+  },
+  {
+    "name": "sampled-population-forest-cpu",
+    "components": [],
+    "unavailable": "Unbound nested functions and bare historical soft networks have no proven component binding/source receipt.",
+    "status": "unavailable",
+    "seconds": 2.453
+  },
+  {
+    "name": "sampled-tree-ensemble-cpu",
+    "components": [
+      "recipe.nodes[2].function",
+      "recipe.nodes[12].function",
+      "construction.members[1] / soft source"
+    ],
+    "unavailable": null,
+    "status": "available",
+    "samples": [
+      {
+        "component": "recipe.nodes[2].function",
+        "points": 3
+      },
+      {
+        "component": "recipe.nodes[12].function",
+        "points": 3
+      },
+      {
+        "component": "construction.members[1] / soft source",
+        "points": 3
+      }
+    ],
+    "seconds": 3.24
+  },
+  {
+    "name": "sampled-tree-extension-cpu",
+    "components": [],
+    "unavailable": "Unbound nested functions and bare historical soft networks have no proven component binding/source receipt.",
+    "status": "unavailable",
+    "seconds": 2.337
+  },
+  {
+    "name": "soft-oblique-tree-cpu",
+    "components": [],
+    "unavailable": "Unbound nested functions and bare historical soft networks have no proven component binding/source receipt.",
+    "status": "unavailable",
+    "seconds": 2.357
+  },
+  {
+    "name": "structure-coupled-tree-ensemble-cpu",
+    "components": [
+      "recipe.nodes[2].function"
+    ],
+    "unavailable": null,
+    "status": "available",
+    "samples": [
+      {
+        "component": "recipe.nodes[2].function",
+        "points": 3
+      }
+    ],
+    "seconds": 2.539
+  },
+  {
+    "name": "tabforest-batch-cpu",
+    "status": "error",
+    "error": "tree workbench diagram exceeds 64 trees, caller node or response limits",
+    "seconds": 2.822
+  },
+  {
+    "name": "tabicl-fixed-tree-cpu",
+    "components": [],
+    "unavailable": "Unbound nested functions and bare historical soft networks have no proven component binding/source receipt.",
+    "status": "unavailable",
+    "seconds": 3.005
+  },
+  {
+    "name": "tabicl-population-tree-cpu",
+    "components": [],
+    "unavailable": "Unbound nested functions and bare historical soft networks have no proven component binding/source receipt.",
+    "status": "unavailable",
+    "seconds": 2.622
+  },
+  {
+    "name": "tabicl-retried-tree-cpu",
+    "status": "error",
+    "error": "source request exceeds caller limits",
+    "seconds": 2.622
+  },
+  {
+    "name": "tabicl-source-tree-cpu",
+    "components": [],
+    "unavailable": "Unbound nested functions and bare historical soft networks have no proven component binding/source receipt.",
+    "status": "unavailable",
+    "seconds": 2.981
+  },
+  {
+    "name": "typed-tree-ensemble-cpu",
+    "components": [
+      "recipe.nodes[2].function",
+      "recipe.nodes[12].function",
+      "construction.members[1] / soft source"
+    ],
+    "unavailable": null,
+    "status": "available",
+    "samples": [
+      {
+        "component": "recipe.nodes[2].function",
+        "points": 3
+      },
+      {
+        "component": "recipe.nodes[12].function",
+        "points": 3
+      },
+      {
+        "component": "construction.members[1] / soft source",
+        "points": 3
+      }
+    ],
+    "seconds": 3.161
+  }
+]

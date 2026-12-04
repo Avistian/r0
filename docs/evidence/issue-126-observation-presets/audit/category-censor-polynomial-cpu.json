@@ -1,0 +1,97 @@
+{
+  "name": "category-censor-polynomial-cpu",
+  "seed": 0,
+  "task_id": 0,
+  "status": "PASS",
+  "episode_id": "observed-e44736dba2643c235a7e0527a95be44dedcf754253719028518c04faa9908c52",
+  "archive": "5cd7f09ef7cd3f90887891e3afe9612a70345951531add9e04423582c210fd93/groups/0/0/data-0.zip",
+  "rows": [
+    0,
+    35
+  ],
+  "schema": [
+    {
+      "column": 0,
+      "declared": true,
+      "kind": "continuous",
+      "categories": [],
+      "category_count": 0,
+      "categories_truncated": false
+    },
+    {
+      "column": 1,
+      "declared": true,
+      "kind": "continuous",
+      "categories": [],
+      "category_count": 0,
+      "categories_truncated": false
+    },
+    {
+      "column": 2,
+      "declared": true,
+      "kind": "continuous",
+      "categories": [],
+      "category_count": 0,
+      "categories_truncated": false
+    },
+    {
+      "column": 3,
+      "declared": true,
+      "kind": "continuous",
+      "categories": [],
+      "category_count": 0,
+      "categories_truncated": false
+    },
+    {
+      "column": 4,
+      "declared": true,
+      "kind": "continuous",
+      "categories": [],
+      "category_count": 0,
+      "categories_truncated": false
+    },
+    {
+      "column": 5,
+      "declared": true,
+      "kind": "continuous",
+      "categories": [],
+      "category_count": 0,
+      "categories_truncated": false
+    },
+    {
+      "column": 6,
+      "declared": true,
+      "kind": "continuous",
+      "categories": [],
+      "category_count": 0,
+      "categories_truncated": false
+    },
+    {
+      "column": 7,
+      "declared": true,
+      "kind": "categorical",
+      "categories": [
+        "low",
+        "middle",
+        "high"
+      ],
+      "category_count": 3,
+      "categories_truncated": false
+    }
+  ],
+  "mask": {
+    "final_missing_cells": 326,
+    "total_cells": 1024
+  },
+  "observation_version": "r0-missing-observation-v3",
+  "stages": [
+    "encoding",
+    "plan"
+  ],
+  "intermediate_tables": {
+    "available": false,
+    "reason": "Clean/final buffers and receipts are retained; intermediate tables are not.",
+    "count": 0
+  },
+  "seconds": 3.408
+}

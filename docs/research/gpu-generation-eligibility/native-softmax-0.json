@@ -1,0 +1,157 @@
+{
+  "archive_bytes": 3974,
+  "archive_sha256": "59d9113c5fe8f7a7c48d7ba044ccac30f0f9ad92d5d01f6decffc74973d474e1",
+  "cpu_device_agreement": {
+    "context_indices": {
+      "dtype": "torch.int64",
+      "maximum_absolute_error": 0,
+      "shape": [
+        16
+      ]
+    },
+    "inputs": {
+      "dtype": "torch.float64",
+      "maximum_absolute_error": 0.0,
+      "shape": [
+        32,
+        2
+      ]
+    },
+    "probabilities": {
+      "dtype": "torch.float64",
+      "maximum_absolute_error": 0.0,
+      "shape": [
+        32,
+        2
+      ]
+    },
+    "query_indices": {
+      "dtype": "torch.int64",
+      "maximum_absolute_error": 0,
+      "shape": [
+        16
+      ]
+    },
+    "scores": {
+      "dtype": "torch.float64",
+      "maximum_absolute_error": 0.0,
+      "shape": [
+        32,
+        2
+      ]
+    },
+    "targets": {
+      "dtype": "torch.int64",
+      "maximum_absolute_error": 0,
+      "shape": [
+        32
+      ]
+    }
+  },
+  "execution_scope": "torch-frozen-function-and-emission",
+  "family": "native-softmax",
+  "generation_replay_archive_resume_seconds": 0.035122559987939894,
+  "same_device_replay": {
+    "context_indices": {
+      "dtype": "torch.int64",
+      "maximum_absolute_error": 0,
+      "shape": [
+        16
+      ]
+    },
+    "inputs": {
+      "dtype": "torch.float64",
+      "maximum_absolute_error": 0.0,
+      "shape": [
+        32,
+        2
+      ]
+    },
+    "probabilities": {
+      "dtype": "torch.float64",
+      "maximum_absolute_error": 0.0,
+      "shape": [
+        32,
+        2
+      ]
+    },
+    "query_indices": {
+      "dtype": "torch.int64",
+      "maximum_absolute_error": 0,
+      "shape": [
+        16
+      ]
+    },
+    "scores": {
+      "dtype": "torch.float64",
+      "maximum_absolute_error": 0.0,
+      "shape": [
+        32,
+        2
+      ]
+    },
+    "targets": {
+      "dtype": "torch.int64",
+      "maximum_absolute_error": 0,
+      "shape": [
+        32
+      ]
+    }
+  },
+  "saved_archive": {
+    "context_indices": {
+      "dtype": "torch.int64",
+      "maximum_absolute_error": 0,
+      "shape": [
+        16
+      ]
+    },
+    "inputs": {
+      "dtype": "torch.float64",
+      "maximum_absolute_error": 0.0,
+      "shape": [
+        32,
+        2
+      ]
+    },
+    "probabilities": {
+      "dtype": "torch.float64",
+      "maximum_absolute_error": 0.0,
+      "shape": [
+        32,
+        2
+      ]
+    },
+    "query_indices": {
+      "dtype": "torch.int64",
+      "maximum_absolute_error": 0,
+      "shape": [
+        16
+      ]
+    },
+    "scores": {
+      "dtype": "torch.float64",
+      "maximum_absolute_error": 0.0,
+      "shape": [
+        32,
+        2
+      ]
+    },
+    "targets": {
+      "dtype": "torch.int64",
+      "maximum_absolute_error": 0,
+      "shape": [
+        32
+      ]
+    }
+  },
+  "seed": 31,
+  "source_task_id": "dac10bd75060a7a59e827808d93a7f6df3da47a424dea73f9452ed3932628c0a",
+  "status": "PASS",
+  "task_id": 0,
+  "tensor_devices": {
+    "inputs": "cpu",
+    "scores": "cpu",
+    "targets": "cpu"
+  }
+}

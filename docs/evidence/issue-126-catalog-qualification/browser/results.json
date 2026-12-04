@@ -1,0 +1,60 @@
+{
+  "status": "PASS",
+  "source": "15c883059e74d7739cd1686e2fa98d8408a809a8",
+  "cases": [
+    {
+      "preset": "Source root: heterogeneous / gated / independent standardize (r0)",
+      "kind": "source",
+      "status": "PASS",
+      "recipeVersion": "standalone-network-v1",
+      "graphNodes": 39,
+      "exactOpenReplay": true,
+      "pointerKeyboard": true,
+      "graphRows": [
+        0,
+        3
+      ]
+    },
+    {
+      "preset": "Prototype root: dense / multinomial-trial-temperature-r0 / ceil-r0",
+      "kind": "prototype",
+      "status": "PASS",
+      "recipeVersion": "prototype-batch-network-realized-v1",
+      "graphNodes": 21,
+      "exactOpenReplay": true,
+      "pointerKeyboard": true,
+      "graphRows": [
+        0,
+        3
+      ]
+    },
+    {
+      "preset": "Noisy network: gated",
+      "kind": "noise",
+      "status": "PASS",
+      "recipeVersion": "standalone-network-innovations-v1",
+      "graphNodes": 98,
+      "exactOpenReplay": true,
+      "pointerKeyboard": true,
+      "graphRows": [
+        0,
+        3
+      ]
+    },
+    {
+      "preset": "GP columns: neural / multiclass / per-column RBF",
+      "kind": "gp-columns",
+      "status": "PASS",
+      "recipeVersion": "gp-column-recipe-v1",
+      "graphNodes": 9,
+      "exactOpenReplay": true,
+      "pointerKeyboard": true,
+      "graphRows": [
+        0,
+        3
+      ]
+    }
+  ],
+  "url": "http://127.0.0.1:8801/",
+  "exceptions": []
+}

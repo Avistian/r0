@@ -137,7 +137,7 @@ def test_typed_batch_bad_geometry_rejects_before_rng_restore(monkeypatch: pytest
 
 
 def test_typed_batch_late_failure_rolls_back_four_streams(monkeypatch: pytest.MonkeyPatch):
-    import r0.modules.priors.lib.batch_typed_graph as module
+    import r0.modules.priors.lib.typed_batch_materialization as module
 
     streams = [np.random.default_rng(i) for i in range(4)]
     before = [json.dumps(s.bit_generator.state, sort_keys=True) for s in streams]

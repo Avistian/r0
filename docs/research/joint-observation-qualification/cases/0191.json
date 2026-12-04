@@ -1,0 +1,144 @@
+{
+  "archive_bytes": 9388,
+  "archive_sha256": "b8a1c46de9681415c1d55a0d8e07f85b6269b73ac1548634bd416739bf224943",
+  "counts": {
+    "acknowledged": 1,
+    "committed": 1,
+    "proposed": 1,
+    "queued": 1,
+    "rejected": 0,
+    "skipped": 1,
+    "trained": 0,
+    "transform_attempted": 1,
+    "transformed": 1,
+    "yielded": 1
+  },
+  "family": "native",
+  "first_four_rows_first_four_features": {
+    "context_indices": [
+      47,
+      51,
+      27,
+      1
+    ],
+    "observed": [
+      [
+        3.153089798626136,
+        0.8778386249112476
+      ],
+      [
+        1.0629807606304489,
+        0.6117480475893176
+      ],
+      [
+        2.207218349492162,
+        -0.1353723183703108
+      ],
+      [
+        1.1132166953257323,
+        1.2062311135008805
+      ]
+    ],
+    "query_indices": [
+      39,
+      49,
+      33,
+      43
+    ],
+    "raw": [
+      [
+        -0.076544899313068,
+        0.8778386249112476
+      ],
+      [
+        0.9685096196847756,
+        0.6117480475893176
+      ],
+      [
+        0.396390825253919,
+        -0.1353723183703108
+      ],
+      [
+        0.9433916523371338,
+        1.2062311135008805
+      ]
+    ],
+    "targets": [
+      0,
+      2,
+      0,
+      0
+    ]
+  },
+  "index": 191,
+  "inspection": {
+    "nodes": 10,
+    "rows": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ]
+  },
+  "metrics": {
+    "cells": 128,
+    "class_counts": {
+      "0": 61,
+      "1": 2,
+      "2": 1
+    },
+    "classes": [
+      "common",
+      "rare",
+      "very-rare"
+    ],
+    "context_missing_cells": 0,
+    "context_rows": 16,
+    "feature_kinds": [
+      "continuous",
+      "continuous"
+    ],
+    "features": 2,
+    "missing_cells": 0,
+    "observed_category_counts": {},
+    "query_rows": 48,
+    "rows": 64,
+    "target_std": 0.29973947020704494
+  },
+  "observed_task_id": "observed-sequence-2f69126d0d7d762e87e905d61be573c00158927a3ce49189add4b9aa30c433eb",
+  "online_state": {
+    "accepted_by_source": 0,
+    "acknowledged": 1,
+    "exhausted_by_source": 0,
+    "rank": 0,
+    "request_id": "fbf2c758b2eedcbf7cb4d5ef87d0b52ce040a76c51bd50433d827d6ba8aa3e72",
+    "source_acceptance_unassessed": 1,
+    "trained": 0,
+    "version": "online-stream-state-v1",
+    "world_size": 1
+  },
+  "oracle": {
+    "scope": "literal elementwise equation",
+    "status": "PASS"
+  },
+  "phase_seconds": {
+    "explicit_validation": 0.001894970002467744,
+    "load": 0.0056060400092974305,
+    "observation_and_internal_validation": 0.003793790005147457,
+    "offline_generate_and_save": 0.03498681999917608,
+    "offline_resume": 0.013015200005611405,
+    "online_generate_yield_ack_resume": 0.011279839993221685,
+    "save": 0.009449110002606176
+  },
+  "profile": "affine",
+  "query_label_input_invariance": "PASS",
+  "requested_task_type": "multiclass",
+  "seed": 47,
+  "source_acceptance": "UNASSESSED",
+  "source_task_id": "efb96b91ae90ce0e1f345fe59d0ba497a85a2baca3375bcd65d4567ecfaa4dc0",
+  "status": "COMMITTED"
+}

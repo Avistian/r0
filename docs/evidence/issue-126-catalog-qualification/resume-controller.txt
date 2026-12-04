@@ -1,0 +1,68 @@
+"""Sequential bounded public-session qualification; stop on unexpected defects."""
+import hashlib,json,subprocess,sys,time,traceback
+from pathlib import Path
+from r0.modules.explorer import ExplorerSession
+root=Path(sys.argv[1]);root.mkdir(parents=True,exist_ok=True)
+source=subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip()
+examples=ExplorerSession(root/'inventory').request('construction_examples',{})['examples_json']
+(root/'catalog.json').write_text(json.dumps(examples))
+prior_root=Path(sys.argv[2]);prior=json.loads((prior_root/'report.json').read_text())
+prior_pass={(c['name'],c['controls_sha256']):c for c in prior['cases'] if c['status']=='PASS'}
+report={'source':source,'total':len(examples),'started':time.time(),'status':'RUNNING','cases':[],'browser':'SEPARATE; not established by this headless run'}
+report['retained_checkpoint']={'source':prior['source'],'report':str(prior_root/'report.json'),'unexpected_failures':[c for c in prior['cases'] if c['status']=='UNEXPECTED_FAILURE']}
+old_catalog=json.loads((prior_root/'catalog.json').read_text())
+report['removed_unsupported_presets']=[{'name':name,'controls_sha256':hashlib.sha256(raw.encode()).hexdigest(),'reason':'Root-owned population XGBoost is unsupported by actual-parent admission; replaced by three explicitly named numeric-descendant fits retaining the authored mixed root.'} for name,raw in old_catalog.items() if name not in examples]
+def save():
+    pending=root/'report.pending';pending.write_text(json.dumps(report,indent=2));pending.replace(root/'report.json')
+def failure_detail(directory,error):
+    failures=sorted(directory.rglob('failures-*.jsonl'),key=lambda p:p.stat().st_mtime)
+    return failures[-1].read_text() if failures else str(error)
+for index,(name,raw) in enumerate(examples.items()):
+    controls=json.loads(raw);topology=controls['topology']
+    case={'index':index,'name':name,'topology':topology,'controls_sha256':hashlib.sha256(raw.encode()).hexdigest(),'stages':{},'status':'RUNNING'}
+    previous=prior_pass.get((name,case['controls_sha256']))
+    if previous is not None:
+        reused={**previous,'index':index,'evidence_source':prior['source'],'retained_from':str(prior_root/f"{previous['index']:03d}")}
+        report['cases'].append(reused);save();continue
+    case['evidence_source']=source
+    report['cases'].append(case);save()
+    directory=root/f'{index:03d}';session=ExplorerSession(directory)
+    seed,task_id=23,29
+    if topology=='xgboost-population' and controls['population']!='independent-ancestors':
+        seed,task_id=controls['fit_seed'],controls['fit_task_id']
+    data={'controls_json':raw,'construction_seed':17,'seed':seed,'task_id':task_id,'max_seconds':30,'max_bytes':64*1024**2}
+    case['identity']={'construction_seed':17,'seed':seed,'task_id':task_id}
+    caps=None
+    current_stage='generate'
+    start=time.monotonic()
+    try:
+        try:
+            reply=session.request('construct',data)
+        except Exception as error:
+            detail=failure_detail(directory,error)
+            if ('limits exceed caller limits' not in detail or topology not in ('authored-topology-hyperprior','joint-topology-hyperprior','typed-topology-hyperprior')):raise
+            case['default_cap_refusal']={'error':detail,'seconds':time.monotonic()-start}
+            caps=controls['request']['limits'];case['explicit_admission_caps']=caps
+            reply=session.request('construct',{**data,'causal_limits':caps})
+        case['stages']['generate']={'status':'PASS','seconds':time.monotonic()-start}
+        case['recipe_version']=json.loads(session.task.recipe_json)['recipe']['version'];case['episode_id']=session.task.episode_id;case['archive']=session.archive
+        for stage,request in [('graph',{'indices':[0,3]}),('mechanism',{})]:
+            current_stage=stage
+            start=time.monotonic();request.update(max_seconds=30,max_bytes=64*1024**2)
+            if caps:request['causal_limits']=caps
+            try:
+                output=session.request(stage,request)
+                (directory/f'audit-{stage}.json').write_text(json.dumps(output,allow_nan=False))
+                case['stages'][stage]={'status':'PASS','seconds':time.monotonic()-start,'nodes':len(output.get('graph',output).get('nodes',[]))}
+            except Exception as error:
+                if topology=='gp-columns' and stage=='mechanism' and 'mechanism editing requires' in str(error):
+                    case['stages'][stage]={'status':'UNSUPPORTED_CAUSAL_EDIT','error':str(error)}
+                else:raise
+            save()
+        case['status']='PASS';print(index,name,'PASS',flush=True)
+    except Exception as error:
+        case['status']='UNEXPECTED_FAILURE';case['failed_stage']=current_stage;case['error']=failure_detail(directory,error) if current_stage=='generate' else str(error)
+        (directory/'unexpected-traceback.txt').write_text(traceback.format_exc())
+        report['status']='STOPPED_UNEXPECTED_FAILURE';save();print(index,name,case['error'],flush=True);sys.exit(1)
+    save()
+report['status']='COMPLETE';report['finished']=time.time();save()

@@ -107,6 +107,15 @@ def guarded_intervention(
     archive: str | None = None,
     pair_path: str | None = None,
 ) -> dict[str, Any]:
+    if before is not None and json.loads(before.recipe_json).get("recipe", {}).get("version") in (
+        "actual-batch-graph-recipe-v1",
+        "actual-typed-batch-graph-recipe-v1",
+        "matched-batch-graph-intervention-v1",
+        "sampled-batch-intervention-policy-v1",
+    ):
+        from r0.modules.explorer.lib.batch_workbench import admit_plain_batch
+
+        admit_plain_batch(before)
     attempts = output / ".intervention-attempts"
     attempts.mkdir(parents=True, exist_ok=True)
     identity = uuid.uuid4().hex

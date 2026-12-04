@@ -5,8 +5,10 @@ from collections.abc import Callable
 import numpy as np
 import torch
 
+from r0.modules.priors.lib.causal_intervention_execution import InterventionExecution
 from r0.modules.priors.lib.converted_causal_records import ConvertedCausalRecipe
 from r0.modules.priors.lib.converted_evaluation import converted_rng, evaluate_converted_nodes
+from r0.modules.priors.lib.converter_intervention_execution import ConverterInterventionExecution
 from r0.modules.priors.lib.functional_causal_evaluation import functional_rng
 from r0.modules.priors.lib.functional_node_evaluation import evaluate_functional_nodes
 from r0.modules.priors.lib.native_causal import NativeCausalRecipe
@@ -16,7 +18,7 @@ from r0.modules.priors.lib.native_vector_evaluation import (
     native_vector_rng,
 )
 from r0.modules.priors.lib.native_vector_records import NativeVectorRecipe
-from r0.modules.priors.lib.raw_draw_capture import RawDrawLedger, raw_transactions
+from r0.modules.priors.lib.raw_draw_capture import RawDrawLedger, raw_transactions, recorded_draw
 from r0.modules.priors.lib.raw_draw_records import RawDrawRecord
 from r0.modules.priors.lib.root_populations import RootPopulations
 from r0.modules.priors.lib.typed_policy_request import TypedInterventionPolicyRequest
@@ -27,6 +29,7 @@ def typed_reference(
     seed: int,
     *,
     root_populations: RootPopulations | None = None,
+    execution: InterventionExecution | None = None,
 ) -> tuple[list[torch.Tensor | None], tuple[RawDrawRecord, ...]]:
     graph = request.graph
     keys: list[tuple[object, ...]] = []
@@ -44,6 +47,12 @@ def typed_reference(
             keys.extend(("native-emission", i, v) for v in range(len(graph.nodes[i].domains)))
         elif isinstance(graph, ConvertedCausalRecipe):
             keys.extend(("converter-emission", i, c.name) for c in graph.nodes[i].converters)
+    support = getattr(graph, "population", None) == "support-only"
+    if support:
+        keys = [
+            ("fit-population-v1", label, *key) for label in ("support", "query") for key in keys
+        ]
+        keys.append(("split", graph.task.split))
     make_rng: Callable[..., np.random.Generator] = functional_rng
     if isinstance(graph, NativeCausalRecipe):
         make_rng = native_rng
@@ -56,6 +65,8 @@ def typed_reference(
         if request.bounds_lifecycle == "independent-calibration-r0"
         else ()
     )
+    if execution is not None and execution.recipe.mode == "population":
+        prefix = (*prefix, "intervention-population-v1", execution.recipe.population)
     names = {k: str(i) for i, k in enumerate(keys)}
     streams = {names[k]: make_rng(seed, request.reference_task_id, *prefix, *k) for k in keys}
     ledger = RawDrawLedger(limits=request.raw_limits)
@@ -64,6 +75,23 @@ def typed_reference(
         def rng(*key: object):
             return staged[names[key]]
 
+        partitions: tuple[tuple[int, ...], ...] = ()
+        if support:
+            order = tuple(
+                map(
+                    int,
+                    recorded_draw(
+                        rng("split", graph.task.split),
+                        capture,
+                        owner=("support-reference",),
+                        role="support-query-split",
+                        distribution="permutation",
+                        shape=(request.reference_rows,),
+                        parameters=(("count", request.reference_rows),),
+                    ),
+                )
+            )
+            partitions = (order[: graph.task.context_rows], order[graph.task.context_rows :])
         arrays: list[torch.Tensor | None] = []
         if isinstance(graph, NativeCausalRecipe):
             scalar_result = evaluate_native_nodes(
@@ -73,6 +101,7 @@ def typed_reference(
                 "cpu",
                 capture=capture,
                 limits=graph.limits,
+                execution=execution,
                 root_populations=root_populations,
                 capture_external_reference=root_populations is not None,
             )
@@ -88,6 +117,7 @@ def typed_reference(
                 "cpu",
                 capture=capture,
                 limits=graph.limits,
+                execution=execution,
                 root_populations=root_populations,
                 capture_external_reference=root_populations is not None,
             )
@@ -100,6 +130,7 @@ def typed_reference(
                 )
         else:
             if isinstance(graph, ConvertedCausalRecipe):
+                assert execution is None or isinstance(execution, ConverterInterventionExecution)
                 converted_result = evaluate_converted_nodes(
                     graph.nodes,
                     request.reference_rows,
@@ -107,6 +138,7 @@ def typed_reference(
                     "cpu",
                     capture=capture,
                     limits=graph.limits,
+                    execution=execution,
                     root_populations=root_populations,
                     capture_external_reference=root_populations is not None,
                 )
@@ -119,8 +151,10 @@ def typed_reference(
                     rng,
                     "cpu",
                     readouts=readout_list,
+                    population_partitions=partitions,
                     capture=capture,
                     limits=graph.limits,
+                    execution=execution,
                     root_populations=root_populations,
                     capture_external_reference=root_populations is not None,
                 )

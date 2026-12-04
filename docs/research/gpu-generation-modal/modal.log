@@ -1,0 +1,10 @@
+✓ Initialized. View run at 
+https://modal.com/apps/pszar92/main/ap-Z9hZmhS2WcF9vxrP9GaiLn
+✓ Created objects.
+├── 🔨 Created mount 
+│   /tmp/r0-gpu-qualification/scripts/qualify_gpu_generation/modal_run.py
+├── 🔨 Created mount /tmp/issue30-modal-payload
+└── 🔨 Created function qualify.
+Stopping app - local entrypoint completed.
+✓ App completed. View run at 
+https://modal.com/apps/pszar92/main/ap-Z9hZmhS2WcF9vxrP9GaiLn

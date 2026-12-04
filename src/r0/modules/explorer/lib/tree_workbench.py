@@ -10,15 +10,31 @@ import torch
 
 from r0.modules import priors as p
 from r0.modules.explorer.lib.soft_tree_workbench import inspect_soft_trees
+from r0.modules.explorer.lib.tree_input_bindings import TREE_VERSIONS as _TREE_VERSIONS
+from r0.modules.explorer.lib.tree_input_bindings import bound_tree_inputs as _bound_inputs
 from r0.modules.explorer.lib.tree_observation_workbench import inspect_observed_trees
+from r0.modules.explorer.lib.tree_runtime_source import (
+    tree_runtime_source,
+    tree_source_rows,
+)
+from r0.modules.explorer.lib.tree_workbench_sizes import (
+    admit_tree_diagrams as _admit_diagrams,
+)
+from r0.modules.explorer.lib.tree_workbench_sizes import (
+    diagram_populations,
+    selected_function_size,
+    selected_recursive_size,
+)
+from r0.modules.explorer.lib.tree_workbench_sizes import (
+    recursive_tree_size as _recursive_size,
+)
+from r0.modules.explorer.lib.tree_workbench_sizes import (
+    tree_function_size as _function_size,
+)
+from r0.modules.explorer.lib.xgboost_tree_workbench import inspect_xgboost_trees
 from r0.modules.priors.lib.direct_forest_decoding import direct_forest_from_dict
 from r0.modules.priors.lib.probability_forest_recipe import ProbabilityForestRecipe
-
-_TREE_VERSIONS = {
-    "frozen-recursive-forest-function-v1",
-    "frozen-oblivious-tree-function-v1",
-    "frozen-fitted-tree-function-v1",
-}
+from r0.modules.priors.lib.xgboost_vector import FrozenXGBoostVector
 
 
 def _functions(value: Any, path: str = "recipe") -> Iterator[tuple[str, dict[str, Any]]]:
@@ -113,22 +129,42 @@ def _recursive(
     selected: Sequence[int],
     name: str,
     limits: p.CausalLimits,
+    original_rows: list[int] | None = None,
 ) -> list[dict[str, Any]]:
     sampled = isinstance(source, p.SampledRecursiveForest)
     forests = source.forests if sampled else (source,)
     row_owned = sampled and source.plan.lifecycle == "fresh-forest-per-row"
-    # Inspect the complete original input matrix before selecting rows. Slicing
-    # first would rebind row-owned forests to the wrong original populations.
-    paths = None if inputs is None else p.inspect_recursive_forest(source, inputs, limits=limits)
+    row_ids = (
+        list(range(0 if inputs is None else len(inputs)))
+        if original_rows is None
+        else original_rows
+    )
+    requested = [row_ids[row] for row in selected] if row_ids else list(selected)
+    populations = diagram_populations(source, requested)
+    population_ids = list(range(len(forests))) if populations is None else populations
     result: list[dict[str, Any]] = []
-    for population, forest in enumerate(forests):
-        owners = [population] if row_owned else list(range(0 if inputs is None else len(inputs)))
+    for population in population_ids:
+        forest = forests[population]
+        # Inspect the actual retained forest owned by the original row, never a
+        # sliced SampledRecursiveForest whose ordinal could select another model.
+        owners = (
+            ([row_ids.index(population)] if population in row_ids else [])
+            if row_owned
+            else list(range(len(row_ids)))
+        )
+        paths = (
+            None
+            if inputs is None
+            else p.inspect_recursive_forest(forest, inputs[owners], limits=limits)
+            if owners
+            else ()
+        )
         for member, tree in enumerate(forest.trees):
             nodes = [asdict(node) for node in tree.nodes]
             for index, node in enumerate(nodes):
                 node["id"] = index
                 node["comparison"] = "float64 input <= float64 threshold; equality goes left"
-            selected_paths = None if paths is None else [list(paths[row][member]) for row in owners]
+            selected_paths = None if paths is None else [list(path[member]) for path in paths]
             result.append(
                 _card(
                     f"{name} / population {population} / tree {member}",
@@ -145,6 +181,8 @@ def _recursive(
                         else "majority vote",
                         "tie_break": forest.tie_break,
                         "row_owned": row_owned,
+                        "original_population": population,
+                        "tree_member": member,
                     },
                 )
             )
@@ -263,75 +301,11 @@ def _fitted(
     return result
 
 
-def _bound_inputs(
-    task: p.TrainingTask, raw: dict[str, Any], indices: list[int], limits: p.CausalLimits
-) -> dict[str, np.ndarray[Any, Any]]:
-    if raw.get("version") not in (
-        "functional-causal-v1",
-        "functional-causal-v2",
-        "fitted-functional-causal-v1",
-        "sampled-fitted-functional-causal-v1",
-    ):
-        return {}
-    nodes = raw["nodes"]
-    wanted = {
-        i: node
-        for i, node in enumerate(nodes)
-        if node.get("function", {}).get("version") in _TREE_VERSIONS
-    }
-    if not wanted:
-        return {}
-    collected: dict[int, list[Any]] = {i: [] for i in wanted}
-    for start in range(0, len(indices), 16):
-        graph = p.explain_generation(task, indices[start : start + 16], limits=limits)
-        steps = {step["id"]: step for step in graph["nodes"]}
-        for i, node in wanted.items():
-            parents = (
-                [f"root-{i}"]
-                if node.get("root") is not None
-                else [f"causal-{j}" for j in node["parents"]]
-            )
-            parts = [steps[key] for key in parents]
-            if any(part["column_indices"] != list(range(part["shape"][1])) for part in parts):
-                continue
-            values = np.concatenate(
-                [np.asarray(part["values"], dtype=np.float64) for part in parts], axis=1
-            )
-            collected[i].extend(values.tolist())
-    return {
-        f"recipe.nodes[{i}].function": np.asarray(rows, dtype=np.float64)
-        for i, rows in collected.items()
-        if len(rows) == len(indices)
-    }
-
-
-def _admit_diagrams(trees: int, nodes: int, limits: p.CausalLimits) -> None:
-    if trees > 64 or nodes > min(4096, limits.nodes) or nodes * 1024 > limits.working_bytes:
-        raise ValueError("tree workbench diagram exceeds 64 trees, caller node or response limits")
-
-
-def _recursive_size(source: Any) -> tuple[int, int]:
-    forests = source.forests if isinstance(source, p.SampledRecursiveForest) else (source,)
-    trees = [tree for forest in forests for tree in forest.trees]
-    return len(trees), sum(len(tree.nodes) for tree in trees)
-
-
-def _function_size(function: Any) -> tuple[int, int]:
-    if isinstance(function, p.FrozenRecursiveForestFunction):
-        return _recursive_size(function.source)
-    if isinstance(function, p.FrozenTreeFunction):
-        return len(function.features), sum(2 ** (len(row) + 1) - 1 for row in function.features)
-    return (
-        sum(len(output.trees) for output in function.outputs),
-        sum(len(tree.features) for output in function.outputs for tree in output.trees),
-    )
-
-
 def inspect_tree_workbench(
     task: p.TrainingTask, indices: Sequence[int], *, limits: p.CausalLimits | None = None
 ) -> dict[str, Any]:
     """Retained trees with exact routing where original function inputs are proven."""
-    cap = limits or p.CausalLimits()
+    cap = p.CausalLimits() if limits is None else limits
     if (
         type(cap) is not p.CausalLimits
         or not 1 <= len(indices) <= 16
@@ -351,20 +325,25 @@ def inspect_tree_workbench(
     raw = record["recipe"]
     recipe = _validate(task, raw, cap)
     trees: list[dict[str, Any]] = []
+    total_retained = 0
     if isinstance(recipe, ProbabilityForestRecipe):
         mechanism = json.loads(task.mechanism_json)
         structure = direct_forest_from_dict(mechanism["structure"]["recipe"], limits=cap)
         if not isinstance(structure, p.RealizedDirectForestRecipe):
             raise ValueError("probability forest lacks realized routing structure")
-        _admit_diagrams(*_recursive_size(structure.forest), cap)
+        total_retained = _recursive_size(structure.forest)[0]
+        _admit_diagrams(*selected_recursive_size(structure.forest, list(indices)), cap)
         values = task.inputs.detach().cpu().numpy()[binding_rows]
-        if not complete and structure.forest.plan.lifecycle == "fresh-forest-per-row":
-            values = None
-        trees = _recursive(structure.forest, values, selected, "probability forest", cap)
+        trees = _recursive(
+            structure.forest, values, selected, "probability forest", cap, binding_rows
+        )
         leaves = {tuple(key): value for key, value in mechanism["leaf_draws"]["leaves"]}
         member_count = structure.forest.plan.estimators
-        for index, tree in enumerate(trees):
-            population, member = divmod(index, member_count)
+        for tree in trees:
+            population, member = (
+                tree["semantics"]["original_population"],
+                tree["semantics"]["tree_member"],
+            )
             for node in tree["nodes"]:
                 if node["left"] == -1:
                     node["value"] = leaves[(population, member, node["id"])]
@@ -379,34 +358,36 @@ def inspect_tree_workbench(
                 tie_break="smallest-class-index",
             )
     elif isinstance(recipe, p.RealizedDirectForestRecipe):
-        _admit_diagrams(*_recursive_size(recipe.forest), cap)
+        total_retained = _recursive_size(recipe.forest)[0]
+        _admit_diagrams(*selected_recursive_size(recipe.forest, list(indices)), cap)
         values = task.inputs.detach().cpu().numpy()[binding_rows]
-        if not complete and recipe.forest.plan.lifecycle == "fresh-forest-per-row":
-            values = None
-        trees = _recursive(recipe.forest, values, selected, "direct forest", cap)
+        trees = _recursive(recipe.forest, values, selected, "direct forest", cap, binding_rows)
     else:
+        function_raw, prefix = tree_runtime_source(recipe, raw)
         functions = [
             (path, p.frozen_function_from_dict(frozen, limits=cap))
-            for path, frozen in _functions(raw)
+            for path, frozen in _functions(function_raw, prefix)
         ]
-        sizes = [_function_size(function) for _, function in functions]
+        total_retained = sum(_function_size(function)[0] for _, function in functions)
+        sizes = [selected_function_size(function, list(indices)) for _, function in functions]
         _admit_diagrams(sum(size[0] for size in sizes), sum(size[1] for size in sizes), cap)
-        bound = _bound_inputs(task, raw, binding_rows, cap)
+        bound = {
+            key.replace("recipe", prefix, 1): value
+            for key, value in _bound_inputs(task, function_raw, binding_rows, cap).items()
+        }
         for path, function in functions:
             values = bound.get(path)
             if isinstance(function, p.FrozenRecursiveForestFunction):
-                if (
-                    not complete
-                    and isinstance(function.source, p.SampledRecursiveForest)
-                    and function.source.plan.lifecycle == "fresh-forest-per-row"
-                ):
-                    values = None
-                trees.extend(_recursive(function.source, values, selected, path, cap))
+                trees.extend(_recursive(function.source, values, selected, path, cap, binding_rows))
             elif isinstance(function, p.FrozenTreeFunction):
                 trees.extend(_oblivious(function, values, selected, path))
             elif isinstance(function, p.FrozenFittedTreeFunction):
                 trees.extend(_fitted(function, values, selected, path))
-    trees.extend(inspect_soft_trees(task, binding_rows, selected, cap))
+            elif isinstance(function, FrozenXGBoostVector):
+                trees.extend(inspect_xgboost_trees(function, values, selected, path))
+    soft = inspect_soft_trees(task, binding_rows, selected, cap)
+    trees.extend(soft)
+    total_retained += len(soft)
     if not complete:
         for tree in trees:
             for path in tree["paths"]:
@@ -432,7 +413,17 @@ def inspect_tree_workbench(
         "episode_id": task.episode_id,
         "source_task_id": task.source_task_id,
         "original_rows": list(indices),
+        "source_row_mapping": tree_source_rows(recipe, list(indices)),
         "trees": trees,
+        "diagram_selection": {
+            "total_retained_trees": total_retained,
+            "shown_trees": len(trees),
+            "truncated": len(trees) < total_retained,
+            "scope": (
+                "requested original-row owners for large row-owned populations; "
+                "otherwise all retained trees"
+            ),
+        },
         "notice": (
             "Frozen tree mechanisms; leaf values and ensemble scores are distinct "
             "from final task targets. Zero-occupancy leaves remain visible."

@@ -1,0 +1,122 @@
+{
+  "rows": [
+    {
+      "accepted": false,
+      "archive_sha256": "29528fbb8335bc829051d2556d9efb016092cd8686686a41ede06a83402cd675",
+      "attempts": [
+        {
+          "baseline_mse": 0.25,
+          "coin": 0.49279444737617606,
+          "columns": [
+            0,
+            1
+          ],
+          "forest_mse": 0.3002751058380217,
+          "index": 0,
+          "pvalue": 0.865,
+          "reason": "unlearnable",
+          "seed": 2220800159881579529
+        },
+        {
+          "baseline_mse": 0.234375,
+          "coin": 0.4674245946193898,
+          "columns": [
+            0
+          ],
+          "forest_mse": 0.27508827601272495,
+          "index": 1,
+          "pvalue": 1.0,
+          "reason": "unlearnable",
+          "seed": 2114632299100762205
+        }
+      ],
+      "config_sha256": "ce451fee0f20e485eb72c4e2c2de90d8473139e227a4e7b9f488f5ca9df73d07",
+      "exhausted": true,
+      "key": "converted",
+      "resume_attempts": 0,
+      "saved_online_equal": true,
+      "trained": 0
+    },
+    {
+      "accepted": false,
+      "archive_sha256": "0d678acda1c30b695c5cacedbf29d4f05aca5dcb17fa24a824ce2ba132185e43",
+      "attempts": [
+        {
+          "baseline_mse": 0.1708984375,
+          "coin": 0.49279444737617606,
+          "columns": [
+            0
+          ],
+          "forest_mse": 0.2981731033151569,
+          "index": 0,
+          "pvalue": 1.0,
+          "reason": "unlearnable",
+          "seed": 2220800159881579529
+        },
+        {
+          "baseline_mse": 0.15234375,
+          "coin": 0.4674245946193898,
+          "columns": [
+            0
+          ],
+          "forest_mse": 0.15002907099560447,
+          "index": 1,
+          "pvalue": 0.445,
+          "reason": "unlearnable",
+          "seed": 2114632299100762205
+        }
+      ],
+      "config_sha256": "fa2f0611c13aa2fe841ba865b5d4d7238163b3112b5fade81938d5cf27741fab",
+      "exhausted": true,
+      "key": "native",
+      "resume_attempts": 0,
+      "saved_online_equal": true,
+      "trained": 0
+    },
+    {
+      "accepted": true,
+      "archive_sha256": "cfd9e357698bba6c51e8d62145e76ea5c46db4dca76912d3a5e95dfb10b7e200",
+      "attempts": [
+        {
+          "baseline_mse": null,
+          "coin": 0.49279444737617606,
+          "columns": [
+            0,
+            1
+          ],
+          "forest_mse": null,
+          "index": 0,
+          "pvalue": null,
+          "reason": "accepted",
+          "seed": 2220800159881579529
+        }
+      ],
+      "config_sha256": "445493d99b0c56d53ecefb7a6c23763012995fbe8f2bf6792337bac53f6c7f0a",
+      "exhausted": false,
+      "key": "observed",
+      "resume_attempts": 0,
+      "saved_online_equal": true,
+      "trained": 0
+    },
+    {
+      "completed": 0,
+      "config_sha256": "436b2caecd4115853d76d960b8df851786611c72cc70cb9b61f4163624ee85a2",
+      "failed": 1,
+      "key": "projection-refusal",
+      "reason": "accepted observed source requires unsupported physical column projection",
+      "resume_attempts": 0,
+      "retained_attempts": 1,
+      "sidecar_sha256": "875f22598695e0c4b1a80e77d635c20d458a7677ac4f3055c77391cfa5e634b4",
+      "trained": 0
+    }
+  ],
+  "scientific_benefit": "NOT_MEASURED",
+  "source_hashes": {
+    "scripts/inspect_quality_dynamic.py": "e453f763a735fd20451bc5dc279534b0d1bc775baadce88a45c1836231da25f9",
+    "src/r0/modules/generation/lib/quality_failure.py": "40fc40c8815baa9947c1a2f5c7eac784ecda2baaf97e538edeaa4796ef44d764",
+    "src/r0/modules/generation/lib/quality_retry.py": "643b6b80afe5f517d4997f49b69540eb4bdf8bc8a2e0a93bc6538d785bfecd38",
+    "src/r0/modules/generation/lib/quality_sources.py": "76736968226264e18a3871d7e1796a01813200fbdb7ed597c8f11a6c7070d44b",
+    "src/r0/modules/priors/lib/observation_sequence_output.py": "37bcd374f12dc0e2eac441b7b56d393ad59826c31ec2ff0c5cfd506c7d8ae6da"
+  },
+  "version": "dynamic-quality-observations-v1"
+}

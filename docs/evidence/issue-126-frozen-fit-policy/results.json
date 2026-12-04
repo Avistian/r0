@@ -1,0 +1,22 @@
+{
+  "interaction": "Pointer and keyboard; Runtime.evaluate only DOM/state reads and scrollIntoView",
+  "exceptions": [],
+  "afterId": "0fc1dd1e932a0afc7b8cdab943219829de86ff75eeea7ad6d4aea5a56268ebea",
+  "path": "interventions/e44f08f17e054733add8c6b5b4ca63fb/pair",
+  "bounds": [
+    {
+      "location": 0,
+      "maximum": [
+        0.48827875208372534
+      ],
+      "minimum": [
+        -2.5556650313141818
+      ],
+      "version": "typed-intervention-bounds-v1"
+    }
+  ],
+  "retainedFitExact": true,
+  "reopened": true,
+  "downloaded": true,
+  "status": "PASS"
+}

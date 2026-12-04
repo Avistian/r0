@@ -10,11 +10,15 @@ from r0.modules.priors.lib.direct_forest_recipe import (
     DirectForestRecipe,
     RealizedDirectForestRecipe,
 )
+from r0.modules.priors.lib.distribution_edge_noise import DistributionScaledEdgeRecipe
 from r0.modules.priors.lib.diverse_observation import DiverseObservationRecipe
 from r0.modules.priors.lib.dual_targets import (
     DualTargetRecipe,
 )
 from r0.modules.priors.lib.edge_innovation_sampling import SampledEdgeInnovations
+from r0.modules.priors.lib.environment_assembly import EnvironmentAssemblyRecipe
+from r0.modules.priors.lib.environment_mixture import EnvironmentMixtureRecipe
+from r0.modules.priors.lib.full_hyperprior_intervention import FullHyperpriorInterventionRecipe
 from r0.modules.priors.lib.functional_causal import FunctionalCausalRecipe
 from r0.modules.priors.lib.gamma_converted import GammaConvertedGraph
 from r0.modules.priors.lib.gp_column_output import GPColumnRecipe
@@ -23,6 +27,7 @@ from r0.modules.priors.lib.gp_target_environment import (
 )
 from r0.modules.priors.lib.gp_target_links import GPColumnTargetLink
 from r0.modules.priors.lib.hyperprior_graph import HyperpriorGraph
+from r0.modules.priors.lib.intervention_chain_records import InterventionChain
 from r0.modules.priors.lib.intervention_policy_records import SampledInterventionPolicy
 from r0.modules.priors.lib.joint_hyperprior_graph import JointHyperpriorGraph
 from r0.modules.priors.lib.mitra_recipe import MitraRecipe, RealizedMitraRecipe
@@ -45,6 +50,7 @@ from r0.modules.priors.lib.prototype_batch_network import (
 from r0.modules.priors.lib.recursive_population_dispatch import (
     PopulationRecipe,
 )
+from r0.modules.priors.lib.reweighted_environment import ReweightedEnvironmentRecipe
 from r0.modules.priors.lib.sampled_converted_graph import SampledConvertedGraph
 from r0.modules.priors.lib.sampled_functional_graph import SampledFunctionalGraph
 from r0.modules.priors.lib.sampled_geometry_graph import SampledGeometryGraph
@@ -60,7 +66,13 @@ from r0.modules.priors.lib.typed_policy_records import SampledTypedInterventionP
 from r0.modules.priors.lib.typed_topology_graph import TypedTopologyGraph
 
 type Recipe = (
-    DiverseObservationRecipe
+    EnvironmentMixtureRecipe
+    | EnvironmentAssemblyRecipe
+    | ReweightedEnvironmentRecipe
+    | DistributionScaledEdgeRecipe
+    | FullHyperpriorInterventionRecipe
+    | InterventionChain
+    | DiverseObservationRecipe
     | SharedPopulationGraph
     | ProbabilityForestRecipe
     | SampledEdgeInnovations

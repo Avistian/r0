@@ -1,0 +1,8 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+______ test_observed_batch_refuses_plain_replay_and_policy_before_writes _______
+tests/explorer/test_batch_policy_workbench.py:169: in test_observed_batch_refuses_plain_replay_and_policy_before_writes
+    with pytest.raises(ValueError, match="observed|wrapped"):
+E   Failed: DID NOT RAISE ValueError
+=========================== short test summary info ============================
+FAILED tests/explorer/test_batch_policy_workbench.py::test_observed_batch_refuses_plain_replay_and_policy_before_writes

@@ -14,6 +14,7 @@ from r0.modules.priors.lib.construction_envelope_trace import construction_envel
 from r0.modules.priors.lib.functional_causal_evaluation import functional_rng
 from r0.modules.priors.lib.functional_steps import functional_steps
 from r0.modules.priors.lib.graph_functions import analytic_steps, composite_steps, gp_steps
+from r0.modules.priors.lib.inspection_admission import inspection_record, validate_inspection_rows
 from r0.modules.priors.lib.inspection_preview import preview_parameters as _preview
 from r0.modules.priors.lib.native_inspection import native_steps
 from r0.modules.priors.lib.native_vector_inspection import native_vector_steps
@@ -42,7 +43,7 @@ def explain_generation(
     from r0.modules.priors.lib.outer_selection import unwrap_source_selection
 
     task = unwrap_source_selection(task)
-    record = json.loads(task.recipe_json)
+    record = inspection_record(task)
     if record.get("observation", {}).get("version") == "r0-observation-sequence-v1":
         from r0.modules.priors.lib.observation_sequence_inspection import (
             explain_observation_sequence,
@@ -70,12 +71,7 @@ def explain_generation(
         from r0.modules.priors.lib.hyperprior_task_validation import validate_hyperprior_task
 
         validate_hyperprior_task(task, record, limits=limits or CausalLimits())
-    if not 1 <= len(indices) <= 16:
-        raise ValueError("select 1..16 original rows")
-    if any(type(i) is not int or not 0 <= i < len(task.inputs) for i in indices):
-        raise ValueError("invalid original row index")
-    if type(column_start) is not int or not 0 <= column_start <= 4095:
-        raise ValueError("column_start must be 0..4095")
+    validate_inspection_rows(task, indices, column_start)
     envelope = construction_envelope_trace(
         raw.get("version"),
         task,
@@ -157,25 +153,24 @@ def explain_generation(
             raise ValueError("standalone networks do not have composite children")
         return {**standalone_network_steps(task, indices, add, limits=limits), "nodes": nodes}
 
-    if record["recipe"].get("version") == "sampled-typed-intervention-policy-v1":
-        from r0.modules.priors.lib.typed_policy_output import typed_policy_steps
+    if record["recipe"].get("version") == "gp-intervention-chain-r0-v1":
+        from r0.modules.priors.lib.gp_chain_inspection import gp_chain_steps
 
         if component is not None:
-            raise ValueError("typed policies do not have composite children")
-        return {**typed_policy_steps(task, indices, add, limits=limits), "nodes": nodes}
-    if record["recipe"].get("version") == "sampled-intervention-policy-v1":
-        from r0.modules.priors.lib.intervention_policy_output import policy_steps
+            raise ValueError("GP chains do not have composite children")
+        return {
+            **gp_chain_steps(task, indices, add, nodes, column_start=column_start, limits=limits),
+            "nodes": nodes,
+        }
+    if record["recipe"].get("version") == "intervention-chain-r0-v1":
+        from r0.modules.priors.lib.intervention_chain_inspection import chain_steps
 
         if component is not None:
-            raise ValueError("sampled policies do not have composite children")
-        return {**policy_steps(task, indices, add, limits=limits), "nodes": nodes}
-
-    if record["recipe"].get("version") == "causal-intervention-v1":
-        from r0.modules.priors.lib.causal_intervention_inspection import intervention_steps
-
-        if component is not None:
-            raise ValueError("interventions do not have composite children")
-        return {**intervention_steps(task, indices, add, limits=limits), "nodes": nodes}
+            raise ValueError("intervention chains do not have composite children")
+        return {
+            **chain_steps(task, indices, add, nodes, column_start=column_start, limits=limits),
+            "nodes": nodes,
+        }
     if record["recipe"].get("version") in (
         "native-vector-causal-v1",
         "sampled-native-vector-graph-v1",

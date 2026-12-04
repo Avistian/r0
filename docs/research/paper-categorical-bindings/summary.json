@@ -1,0 +1,28 @@
+{
+  "profiles": [
+    {
+      "profile": "p1",
+      "requested": 12,
+      "completed": 12,
+      "failed": 0,
+      "pending": 0,
+      "applied_categorization": 2,
+      "scalar_mismatches": 0,
+      "online_all_equal": true,
+      "resume_attempted": 0
+    },
+    {
+      "profile": "m2",
+      "requested": 12,
+      "completed": 12,
+      "failed": 0,
+      "pending": 0,
+      "applied_categorization": 12,
+      "scalar_mismatches": 0,
+      "online_all_equal": true,
+      "resume_attempted": 0
+    }
+  ],
+  "training": "NOT_RUN",
+  "source_scope": "authored counts/fraction/cardinality/shuffling; not full P1/M2 reproduction"
+}

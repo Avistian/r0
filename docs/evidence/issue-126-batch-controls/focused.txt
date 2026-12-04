@@ -1,0 +1,6 @@
+..                                                                       [100%]
+============================= slowest 3 durations ==============================
+27.06s call     tests/explorer/test_batch_policy_workbench.py::test_batch_guarded_comparison_sampling_and_stale_refusal
+25.44s call     tests/explorer/test_batch_policy_workbench.py::test_typed_batch_guarded_policy_and_unsupported_lifecycle
+
+(1 durations < 0.005s hidden.  Use -vv to show these durations.)

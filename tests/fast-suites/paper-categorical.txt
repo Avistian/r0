@@ -1,0 +1,2 @@
+tests/priors/test_paper_class_boundaries.py
+tests/priors/test_paper_categorization.py

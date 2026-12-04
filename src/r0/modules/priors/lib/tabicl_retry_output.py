@@ -61,6 +61,13 @@ def generate_tabicl_retried_source(
         ),
         "selected_raw": json.loads(raw.mechanism_json),
     }
+    if recipe.request.context_only:
+        card["qualification"] = (
+            "r0 context-only retry adaptation: context constant removal and class support; "
+            "no query-class matching or label-dependent row repair; optional frozen OOB "
+            "uses context rows only; source streams and bounded retry custody retained; "
+            "scientific benefit NOT_MEASURED"
+        )
     return replace(
         raw,
         source_task_id=source,

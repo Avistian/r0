@@ -1,0 +1,20 @@
+{
+  "status": "PASS",
+  "url": "http://127.0.0.1:8789/",
+  "success": {
+    "seeds": [
+      "9007199254740993",
+      "9007199254740995"
+    ],
+    "completed": 2,
+    "report_path": "seed-campaigns/c89277d4efb64d00a21a89abe34cd0fe/report.json",
+    "active_unchanged": true,
+    "download": true
+  },
+  "failures": {
+    "count": 2,
+    "report_path": "seed-campaigns/1a305f4b81614bf4b601da77bca1ab13/report.json",
+    "attempts_retained": true
+  },
+  "browser_exceptions": 0
+}

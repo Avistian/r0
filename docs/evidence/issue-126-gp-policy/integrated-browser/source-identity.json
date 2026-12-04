@@ -1,0 +1,8 @@
+{
+  "head": "83fd6d35854bcac645b75c0d424aa31f9600b955",
+  "source_bytes_unchanged": true,
+  "source_files_checked": 1154,
+  "source_manifest_sha256": "ef733a18770a52ab3e208f7826271c8dfb6647d8f50314c7a96fd4f519a40f92",
+  "browser_result": "results.json",
+  "scope": "Actual integrated GP UI with typed-policy/catalog/XGB additions; no full backend matrix rerun"
+}

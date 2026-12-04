@@ -1,15 +1,32 @@
 """Source-qualified TabICL activation and retained-population entry points."""
 
+from r0.modules.priors.lib.i2_batch_geometry import (
+    I2BatchGeometryRequest,
+    SampledI2BatchGeometry,
+    sample_i2_batch_geometry,
+)
+from r0.modules.priors.lib.i2_converted_geometry import (
+    I2ConvertedGeometryRequest,
+    SampledI2ConvertedGeometry,
+    sample_i2_converted_geometry,
+)
 from r0.modules.priors.lib.i2_exhaustion import I2ProposalExhaustedError
 from r0.modules.priors.lib.i2_geometry import (
     I2GeometryRequest,
+    I2ParentGeometryRequest,
     I2PipelineGeometryRequest,
     SampledI2Geometry,
+    SampledI2ParentGeometry,
     SampledI2PipelineGeometry,
     sample_i2_geometry,
 )
 from r0.modules.priors.lib.i2_graph_proposal_sampling import sample_i2_graph_proposals
 from r0.modules.priors.lib.i2_graph_proposals import I2GraphProposalRequest, SampledI2GraphProposals
+from r0.modules.priors.lib.i2_typed_batch_geometry import (
+    I2TypedBatchRequest,
+    SampledI2TypedBatch,
+    sample_i2_typed_batch,
+)
 from r0.modules.priors.lib.tabicl_activation_choice import (
     TabICLActivationChoice,
     sample_tabicl_activation_choice,
@@ -82,11 +99,22 @@ from r0.modules.priors.lib.tabicl_subgroup_tree import (
 from r0.modules.priors.lib.tabicl_subgroup_tree_output import tabicl_subgroup_tree_from_dict
 
 __all__ = [
+    "I2TypedBatchRequest",
+    "SampledI2TypedBatch",
+    "sample_i2_typed_batch",
     "I2ProposalExhaustedError",
     "I2GeometryRequest",
+    "I2ConvertedGeometryRequest",
+    "SampledI2ConvertedGeometry",
+    "sample_i2_converted_geometry",
+    "I2BatchGeometryRequest",
+    "SampledI2BatchGeometry",
+    "sample_i2_batch_geometry",
     "I2PipelineGeometryRequest",
+    "I2ParentGeometryRequest",
     "SampledI2Geometry",
     "SampledI2PipelineGeometry",
+    "SampledI2ParentGeometry",
     "sample_i2_geometry",
     "I2GraphProposalRequest",
     "SampledI2GraphProposals",

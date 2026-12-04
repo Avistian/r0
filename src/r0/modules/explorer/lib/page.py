@@ -22,15 +22,22 @@ window.r0request = async (action, data) => {
         .read_text()
         .replace("<!-- CREATE FORM -->", (assets / "create_form.html").read_text())
         .replace("<!-- LEARNING EXAMPLES -->", (assets / "learning_examples.html").read_text())
+        .replace("<!-- LEARNING FLOWS -->", (assets / "learning_flows.html").read_text())
+        .replace("<!-- MIXTURE VIEW -->", (assets / "mixture_view.html").read_text())
+        .replace("<!-- SEED DIVERSITY -->", (assets / "seed_diversity.html").read_text())
         .replace("<!-- DUAL TARGET VIEW -->", (assets / "dual_target_view.html").read_text())
         .replace("<!-- SAMPLED XGBOOST -->", (assets / "sampled_xgboost.html").read_text())
+        .replace("<!-- OBSERVATION COMPARE -->", (assets / "observation_compare.html").read_text())
+        .replace("<!-- TREE RESPONSE -->", (assets / "tree_response.html").read_text())
         .replace("<!-- TREE WORKBENCH -->", (assets / "trees.html").read_text())
         .replace("<!-- OBSERVATION VIEW -->", (assets / "observation_view.html").read_text())
+        .replace("<!-- REJECTION VIEW -->", (assets / "rejection_view.html").read_text())
         .replace("<!-- DIFFICULTY VIEW -->", (assets / "difficulty_view.html").read_text())
         .replace("/* STYLES */", (assets / "style.css").read_text())
         .replace(
             "/* APPLICATION */",
-            (assets / "task_controls.js").read_text()
+            (assets / "recipe_json.js").read_text()
+            + (assets / "task_controls.js").read_text()
             + "\n"
             + (assets / "show.js").read_text()
             + "\n"
@@ -69,14 +76,19 @@ window.r0request = async (action, data) => {
         .replace("/* PAIRS */", (assets / "pairs.js").read_text())
         .replace(
             "<!-- INTERVENTIONS -->",
-            (assets / "gp_target_edits.html").read_text()
+            (assets / "intervention_chains.html").read_text()
+            + (assets / "batch_policies.html").read_text()
+            + (assets / "gp_target_edits.html").read_text()
             + (assets / "interventions.html")
             .read_text()
             .replace("<!-- TYPED_POLICY_FIELDS -->", (assets / "typed-policies.html").read_text()),
         )
         .replace(
             "/* INTERVENTIONS */",
-            (assets / "interventions.js").read_text() + (assets / "typed-policies.js").read_text(),
+            (assets / "interventions.js").read_text()
+            + (assets / "typed-policies.js").read_text()
+            + (assets / "intervention_chains.js").read_text()
+            + (assets / "batch_policies.js").read_text(),
         )
         .replace(
             "<!-- NETWORK CONTROLS -->",
@@ -120,6 +132,7 @@ window.r0request = async (action, data) => {
             + (assets / "gp_roots.js").read_text()
             + (assets / "gp_calibration.js").read_text()
             + (assets / "gp_root_capabilities.js").read_text()
+            + (assets / "population_policy.js").read_text()
             + (assets / "xgboost_population.js").read_text(),
         )
         .replace("<!-- CONVERTERS -->", (assets / "converters.html").read_text())
@@ -137,11 +150,22 @@ window.r0request = async (action, data) => {
             + "\n"
             + (assets / "difficulty_view.js").read_text()
             + "\n"
+            + (assets / "rejection_view.js").read_text()
+            + "\n"
             + (assets / "learning_examples.js").read_text()
+            + (assets / "learning_flows.js").read_text()
+            + "\n"
+            + (assets / "mixture_view.js").read_text()
             + "\n"
             + (assets / "dual_target_view.js").read_text()
             + "\n"
-            + (assets / "sampled_xgboost.js").read_text(),
+            + (assets / "sampled_xgboost.js").read_text()
+            + "\n"
+            + (assets / "tree_response.js").read_text()
+            + "\n"
+            + (assets / "observation_compare.js").read_text()
+            + "\n"
+            + (assets / "seed_diversity.js").read_text(),
         )
         .replace("/* TRANSPORT */", transport)
         .replace("<!-- RUNTIME -->", "Colab generation" if callback_name else "local generation")

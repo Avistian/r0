@@ -1,0 +1,155 @@
+{
+  "archive_bytes": 7848,
+  "archive_sha256": "b95adfde03b71cf9e13b56a458113b4026f97d6fa2afb03769f01b52590e9fdc",
+  "counts": {
+    "acknowledged": 1,
+    "committed": 1,
+    "proposed": 1,
+    "queued": 1,
+    "rejected": 0,
+    "skipped": 1,
+    "trained": 0,
+    "transform_attempted": 1,
+    "transformed": 1,
+    "yielded": 1
+  },
+  "family": "binary-rare",
+  "first_four_rows_first_four_features": {
+    "context_indices": [
+      55,
+      44,
+      60,
+      5
+    ],
+    "observed": [
+      [
+        null,
+        null,
+        0.7913322693964308,
+        -1.3547572660414708
+      ],
+      [
+        null,
+        null,
+        -0.9691286844988641,
+        0.0017171831285229338
+      ],
+      [
+        null,
+        null,
+        2.160412573598636,
+        -0.27772639665586096
+      ],
+      [
+        null,
+        null,
+        -0.038414750044696605,
+        1.7020506266552036
+      ]
+    ],
+    "query_indices": [
+      59,
+      40,
+      13,
+      39
+    ],
+    "raw": [
+      [
+        -1.0873831510778666,
+        -3.5061436564570267,
+        0.7913322693964308,
+        -1.3547572660414708
+      ],
+      [
+        1.0033084453257701,
+        0.9434102514956426,
+        -0.9691286844988641,
+        0.0017171831285229338
+      ],
+      [
+        0.26917419780135216,
+        -0.22051790541968921,
+        2.160412573598636,
+        -0.27772639665586096
+      ],
+      [
+        -0.17354139524729784,
+        0.6192973300066149,
+        -0.038414750044696605,
+        1.7020506266552036
+      ]
+    ],
+    "targets": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "index": 35,
+  "inspection": {
+    "nodes": 10,
+    "rows": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ]
+  },
+  "metrics": {
+    "cells": 256,
+    "class_counts": {
+      "0": 60,
+      "1": 4
+    },
+    "classes": [
+      "class-0",
+      "class-1"
+    ],
+    "context_missing_cells": 32,
+    "context_rows": 16,
+    "feature_kinds": [],
+    "features": 4,
+    "missing_cells": 128,
+    "observed_category_counts": {},
+    "query_rows": 48,
+    "rows": 64,
+    "target_std": 0.24206145913796356
+  },
+  "observed_task_id": "observed-sequence-ba3960a94222bd2f9872f0716aef175b1376ee0ead707ed20d1c97d4d438f1b3",
+  "online_state": {
+    "accepted_by_source": 0,
+    "acknowledged": 1,
+    "exhausted_by_source": 0,
+    "rank": 0,
+    "request_id": "160cd05a8b6128e9621b4c2ce6fbe82a0ab8f3ef186985b395b516b103172a1f",
+    "source_acceptance_unassessed": 1,
+    "trained": 0,
+    "version": "online-stream-state-v1",
+    "world_size": 1
+  },
+  "oracle": {
+    "scope": "composition transport/replay only; independent primitive proofs linked separately",
+    "status": "NOT_MEASURED"
+  },
+  "phase_seconds": {
+    "explicit_validation": 0.0008539860136806965,
+    "load": 0.0032448639976792037,
+    "observation_and_internal_validation": 0.0019856120052281767,
+    "offline_generate_and_save": 0.024932413987698965,
+    "offline_resume": 0.006841440001153387,
+    "online_generate_yield_ack_resume": 0.00392809699405916,
+    "save": 0.016151452000485733
+  },
+  "profile": "near-empty",
+  "query_label_input_invariance": "PASS",
+  "requested_task_type": "binary",
+  "seed": 47,
+  "source_acceptance": "UNASSESSED",
+  "source_task_id": "7e8b784690643b4146de40e8bde42cef3b49b3baaf910794969ac79563461dde",
+  "status": "COMMITTED"
+}

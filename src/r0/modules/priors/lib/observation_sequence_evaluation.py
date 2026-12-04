@@ -9,6 +9,8 @@ import torch
 
 from r0.modules.priors.lib.generator_snapshot import snapshot_generator
 from r0.modules.priors.lib.imputation import impute_observation
+from r0.modules.priors.lib.kumo_coarsening import apply_kumo_coarsening
+from r0.modules.priors.lib.kumo_high_cardinality import apply_kumo_high_cardinality
 from r0.modules.priors.lib.kumo_relabel_evaluation import recompute_kumo_targets
 from r0.modules.priors.lib.latent_confounding import apply_latent_confounding
 from r0.modules.priors.lib.measurement_pipeline import draw_measurements
@@ -16,25 +18,35 @@ from r0.modules.priors.lib.missingness import draw_missingness
 from r0.modules.priors.lib.observation_encoding import encode_observation_columns
 from r0.modules.priors.lib.observation_envelope_admission import observation_metadata_cost
 from r0.modules.priors.lib.observation_sequence import (
+    ColumnProjectionObservationStage,
     ConfoundingObservationStage,
     EncodingObservationStage,
+    FeatureRotationObservationStage,
     ImputationObservationStage,
+    KumoCoarseningObservationStage,
+    KumoHighCardinalityObservationStage,
     KumoRelabelObservationStage,
     MaskObservationStage,
     MeasurementObservationStage,
     MomentObservationStage,
     ObservationSequence,
+    PaperCategorizationObservationStage,
     QuantileObservationStage,
     QueryShiftObservationStage,
+    SampledBinsObservationStage,
     SubgroupObservationStage,
+    SupportShortcutObservationStage,
     TargetNoiseObservationStage,
     TargetTransformObservationStage,
 )
+from r0.modules.priors.lib.paper_categorization import apply_paper_categorization
 from r0.modules.priors.lib.quantile_observation import quantile_observation
 from r0.modules.priors.lib.query_shift import apply_query_shifts
 from r0.modules.priors.lib.representatives import encode
+from r0.modules.priors.lib.sampled_bins import apply_sampled_bins
 from r0.modules.priors.lib.subgroup_observation import apply_subgroup_observation
 from r0.modules.priors.lib.support_moments import apply_support_moments
+from r0.modules.priors.lib.support_shortcuts import apply_support_shortcuts
 from r0.modules.priors.lib.target_noise import draw_target_noise
 from r0.modules.priors.lib.target_transform_observation import transform_observed_targets
 from r0.modules.priors.lib.training_features import TrainingFeature
@@ -156,7 +168,37 @@ def evaluate_observation_sequence(
         before = state.binding()
         schema_before = state.schema
         fit: dict[str, Any]
-        if isinstance(stage, ImputationObservationStage):
+        if isinstance(stage, FeatureRotationObservationStage):
+            width = state.inputs.shape[1]
+            shift = (
+                int(rng.integers(width)) if stage.plan.shift is None else stage.plan.shift % width
+            )
+            order = [(i - shift) % width for i in range(width)]
+            state.inputs = state.inputs[:, order]
+            state.mask = state.mask[:, order]
+            state.mask_probabilities = state.mask_probabilities[:, order]
+            if state.schema:
+                state.schema = tuple(state.schema[i] for i in order)
+            if private_mask_input is not None:
+                private_mask_input = private_mask_input[:, order]
+            fit = {"shift": shift, "output_to_input": order, "fit_scope": "none"}
+        elif isinstance(stage, ColumnProjectionObservationStage):
+            columns = list(stage.plan.columns)
+            width = state.inputs.shape[1]
+            if any(c >= width for c in columns):
+                raise ValueError("projection index exceeds current observation width")
+            state.inputs = state.inputs[:, columns].clone()
+            state.mask = state.mask[:, columns].clone()
+            state.mask_probabilities = state.mask_probabilities[:, columns].clone()
+            state.schema = tuple(state.schema[c] for c in columns) if state.schema else ()
+            # Conservatively omit a conditional after any explicit projection.
+            state.probabilities = None
+            fit = {
+                "source_width": width,
+                "columns": columns,
+                "posterior_cleared": True,
+            }
+        elif isinstance(stage, ImputationObservationStage):
             assert private_mask_input is not None
             state.inputs, state.mask, fit = impute_observation(
                 stage.specs,
@@ -194,7 +236,18 @@ def evaluate_observation_sequence(
                 raise ValueError(
                     "feature stages after masking require complete immediate imputation"
                 )
-            if isinstance(stage, KumoRelabelObservationStage):
+            if isinstance(stage, PaperCategorizationObservationStage):
+                state.inputs, state.schema, fit = apply_paper_categorization(
+                    stage.plan,
+                    state.inputs,
+                    source.context_indices,
+                    state.schema,
+                    rng=rng,
+                    limits=limits,
+                )
+                if fit["applied"]:
+                    state.probabilities = None
+            elif isinstance(stage, KumoRelabelObservationStage):
                 state.targets, state.probabilities, fit = recompute_kumo_targets(
                     stage.plan,
                     state.inputs,
@@ -205,6 +258,41 @@ def evaluate_observation_sequence(
                     limits=limits,
                 )
                 recomputed_target = recomputed_target or fit["active"]
+            elif isinstance(stage, SampledBinsObservationStage):
+                state.inputs, state.schema, fit = apply_sampled_bins(
+                    stage.plan,
+                    state.inputs,
+                    source.context_indices,
+                    state.schema,
+                    rng=rng,
+                    limits=limits,
+                )
+                # Lossy feature buckets do not preserve the source posterior conditional
+                # on the newly observed features; source values remain in private truth.
+                if source.task_type != "regression":
+                    state.probabilities = None
+            elif isinstance(stage, KumoCoarseningObservationStage):
+                state.inputs, fit = apply_kumo_coarsening(
+                    stage.plan,
+                    state.inputs,
+                    source.context_indices,
+                    state.schema,
+                    rng=rng,
+                    limits=limits,
+                )
+                if fit["applied"]:
+                    state.probabilities = None
+            elif isinstance(stage, KumoHighCardinalityObservationStage):
+                state.inputs, state.schema, fit = apply_kumo_high_cardinality(
+                    stage.plan,
+                    state.inputs,
+                    source.context_indices,
+                    state.schema,
+                    rng=rng,
+                    limits=limits,
+                )
+                if fit["applied"]:
+                    state.probabilities = None
             elif isinstance(stage, MomentObservationStage):
                 state.inputs, fit = apply_support_moments(
                     stage.specs, state.inputs, source.context_indices, state.schema, limits=limits
@@ -233,6 +321,22 @@ def evaluate_observation_sequence(
                     schema=state.schema,
                     limits=limits,
                 )
+            elif isinstance(stage, SupportShortcutObservationStage):
+                state.inputs, fit = apply_support_shortcuts(
+                    stage.plan,
+                    state.inputs,
+                    source.targets,
+                    source.context_indices,
+                    source.query_indices,
+                    rng=rng,
+                    task_type=source.task_type,
+                    schema=state.schema,
+                    limits=limits,
+                )
+                # Y-conditioned features change the joint conditional. Source probabilities
+                # remain only in observation truth, not a posterior for new observations.
+                if source.task_type != "regression":
+                    state.probabilities = None
             elif isinstance(stage, SubgroupObservationStage):
                 state.inputs, state.targets, state.schema, fit = apply_subgroup_observation(
                     stage.plan,

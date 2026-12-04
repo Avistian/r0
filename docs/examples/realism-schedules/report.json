@@ -1,0 +1,39 @@
+{
+  "cases": [
+    {
+      "case": "linear-range-interpolation",
+      "alpha": 0.25,
+      "identity": "6b7818d81683700ca1a16cc0f27802096db6b535ff2d5231c88797d1e6ed6c54",
+      "saved_online": "PASS",
+      "resume": "PASS",
+      "receipt_file": "linear-range-interpolation.json"
+    },
+    {
+      "case": "linear-profile-mixture",
+      "alpha": 0.25,
+      "identity": "15adabae9ba831c02b00e374a4ff5bab4d4a2018b915bc5d53e8980cf6ce1561",
+      "saved_online": "PASS",
+      "resume": "PASS",
+      "receipt_file": "linear-profile-mixture.json"
+    },
+    {
+      "case": "cosine-range-interpolation",
+      "alpha": 0.1464466094067262,
+      "identity": "f1b7b61a4a194652c7b17ac54ef10777be543f8cf39195e551394e6fb39446d5",
+      "saved_online": "PASS",
+      "resume": "PASS",
+      "receipt_file": "cosine-range-interpolation.json"
+    },
+    {
+      "case": "cosine-profile-mixture",
+      "alpha": 0.1464466094067262,
+      "identity": "76a0bd5f8aedefd7746f671909c4c6030703cfcd86b8598135f3512fced6263a",
+      "saved_online": "PASS",
+      "resume": "PASS",
+      "receipt_file": "cosine-profile-mixture.json"
+    }
+  ],
+  "source_defaults": "UNDISCLOSED",
+  "training_consumption": "NOT_MEASURED",
+  "trained": 0
+}

@@ -1,5 +1,6 @@
 """Workbench controls adapt to public sampled-graph construction APIs."""
 
+import json
 from dataclasses import asdict, replace
 from pathlib import Path
 from typing import Any, cast
@@ -10,6 +11,7 @@ from r0.modules.explorer.lib.converted import converted_editor, converted_exampl
 from r0.modules.explorer.lib.convolution_examples import convolution_examples
 from r0.modules.explorer.lib.gp_column_examples import gp_column_examples
 from r0.modules.explorer.lib.gp_root_examples import gp_root_examples
+from r0.modules.explorer.lib.identities import identity_numbers
 from r0.modules.explorer.lib.innovation_examples import innovation_examples
 from r0.modules.explorer.lib.native import (
     native_example,
@@ -106,8 +108,8 @@ def construction_examples() -> dict[str, Any]:
         **converted_examples(),
         **topology_hyperprior_examples(),
         **typed_topology_examples(),
-        **sampled_xgboost_examples(),
         **typed_parent_topology_examples(),
+        **sampled_xgboost_examples(),
         **{
             f"Numerical pipeline: {variant}": {
                 **geometry,
@@ -304,6 +306,9 @@ def population_identity(record: dict[str, Any], data: dict[str, Any]) -> dict[st
 def guarded_archive_version(version: object) -> bool:
     """Batch reconstruction and frozen replay both belong in the bounded worker."""
     return frozen_archive_version(version) or version in (
+        "actual-batch-graph-recipe-v1",
+        "actual-typed-batch-graph-recipe-v1",
+        "matched-batch-graph-intervention-v1",
         "gp-root-intervention-v1",
         "population-xgboost-graph-v1",
         "gp-root-dag-v1",
@@ -320,3 +325,50 @@ def guarded_archive_version(version: object) -> bool:
         "prototype-batch-network-request-v1",
         "prototype-batch-network-realized-v1",
     )
+
+
+def construction_task_metadata(data: dict[str, Any]) -> dict[str, Any]:
+    """Use the generator's preconstruction geometry without drawing a mechanism."""
+    from r0.modules.generation import GraphConstruction
+
+    construction = GraphConstruction(data["controls_json"], 0)
+    controls = json.loads(construction.controls_json)
+    return {
+        "task": construction.task_record(),
+        "target_pending": controls.get("topology") in ("sampled-native", "sampled-native-vector"),
+    }
+
+
+def construction_examples_payload() -> dict[str, Any]:
+    """Keep authored numeric tokens alongside the display-friendly example mapping."""
+    examples = construction_examples()
+    return {
+        "examples": examples,
+        "examples_json": {key: json.dumps(value) for key, value in examples.items()},
+    }
+
+
+def construction_request(data: dict[str, Any]) -> dict[str, Any]:
+    """Build the guarded one-task request without rounding authored control tokens."""
+    normalized = identity_numbers(data, for_browser=False)
+    seed = normalized["construction_seed"]
+    if isinstance(seed, str) and seed.isdecimal():
+        seed = int(seed)
+    if type(seed) is not int:
+        raise ValueError("construction seed must be an integer")
+    return {
+        "construction": {
+            "controls_json": normalized["controls_json"]
+            if "controls_json" in normalized
+            else json.dumps(normalized["controls"], allow_nan=False),
+            "seed": seed,
+        },
+        "seed": normalized["seed"],
+        "start": normalized["task_id"],
+        "count": 1,
+        "group_size": 1,
+        "max_seconds": data.get("max_seconds", 60),
+        "max_bytes": data.get("max_bytes", 256 * 1024**2),
+        "device": data.get("device", "cpu"),
+        "causal_limits": asdict(caller_limits(data)),
+    }

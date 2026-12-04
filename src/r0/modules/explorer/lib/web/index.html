@@ -9,6 +9,8 @@
 <section class="workspace">
 <div id="status" role="status" aria-live="polite">Choose a mechanism to begin.</div>
 <div id="empty"><div class="empty-art">x → f(x) → y</div><h2>A dataset you can explain.</h2><p>View every feature distribution, inspect individual rows,<br>and export all observations with their generation recipe.</p></div>
+<!-- MIXTURE VIEW -->
+<!-- SEED DIVERSITY -->
 <div id="results" hidden>
 <div class="title-row"><div><p class="eyebrow" id="family-title"></p><h2 id="task-title"></h2></div><div class="actions"><button id="sampling-receipt-download" hidden>Sampling receipt JSON</button><button id="training-request-download" hidden>Training request JSON</button><button id="recipe-download">Recipe JSON</button><button id="export">Download dataset</button></div></div>
 <div class="metrics" id="metrics"></div><details id="coverage-preview" hidden><summary>Mixture selection and planned coverage</summary><p class="muted">This is a proposed preview. Planned shares are not accepted or training-consumed shares.</p><pre id="coverage-preview-record"></pre></details><p class="muted" id="sampling"></p>
@@ -28,9 +30,12 @@
 <section id="view-mechanism" hidden>
 <!-- LEARNING EXAMPLES -->
 <!-- TREE WORKBENCH -->
+<!-- TREE RESPONSE -->
 <!-- OBSERVATION VIEW -->
+<!-- OBSERVATION COMPARE -->
 <!-- DUAL TARGET VIEW -->
 <!-- DIFFICULTY VIEW -->
+<!-- REJECTION VIEW -->
 <details id="construction-details" hidden><summary>Frozen construction and source semantics</summary><p id="construction-detail-notice" class="muted"></p><pre id="construction-detail-record"></pre></details>
 <p id="native-notice" class="muted" hidden></p>
 <article><h3 id="curve-title">Response curve</h3><p id="curve-description" class="muted">Vary the feature selected above. Every other input stays fixed at the chosen row. This shows the saved function, without observation noise or class-separation adjustments.</p>
@@ -50,6 +55,7 @@
 <div class="chart-controls"><label id="graph-population-label" hidden>Population<select id="graph-population"><option value="query">Query population</option><option value="fit">Independent fitting population</option></select></label><label>Population row indices (up to 16)<input id="graph-rows" value="0,3"></label><label>Mechanism<select id="graph-component"><option value="">Whole task</option></select></label><label>First value column<input id="graph-column" type="number" min="0" max="4095" value="0"></label></div>
 <button id="graph">Build generation graph</button><p id="graph-note" class="muted"></p>
 <div id="graph-tools" class="graph-toolbar" hidden><div class="graph-legend"><span class="legend-input">Inputs</span><span class="legend-parameter">Parameters &amp; draws</span><span class="legend-function">Functions</span><span class="legend-target">Signals &amp; targets</span></div><div class="graph-zoom"><button id="graph-fit">Fit</button><button id="graph-zoom-out" aria-label="Zoom graph out">−</button><button id="graph-zoom-label" aria-label="Reset graph zoom to 100 percent">100%</button><button id="graph-zoom-in" aria-label="Zoom graph in">+</button></div></div>
+<label>Highlight connections<select id="graph-connections"><option value="neighbors">Immediate inputs and outputs</option><option value="ancestors">All upstream generation steps</option><option value="activation">Inactive / saturated network activations</option></select></label><p id="graph-connections-note" class="muted"></p>
 <div id="generation-graph" class="graph-scroll"></div><div id="graph-downloads" class="chart-actions"></div>
 <!-- GP POPULATION MATRICES -->
 <section id="graph-detail" hidden><div class="title-row"><h3 id="graph-node-title"></h3><button id="graph-expand" hidden>Expand component</button></div><p id="graph-formula" class="formula"></p>

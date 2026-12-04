@@ -1,0 +1,266 @@
+{
+  "stage": 3,
+  "classes": 2,
+  "completed": 4,
+  "active_converters": 4,
+  "tasks": [
+    {
+      "task_id": 0,
+      "gate_draws": [
+        {
+          "preference": 3,
+          "request": {
+            "boundary_mass": false,
+            "high": 1.0,
+            "integer": "none",
+            "low": 0.0,
+            "mode": "local",
+            "name": "kumo_argmax_gate_stage3_v1",
+            "scale": "linear",
+            "shape": []
+          },
+          "units": [
+            0.6445192544943619
+          ],
+          "values": [
+            0.6445192544943619
+          ]
+        },
+        {
+          "preference": 3,
+          "request": {
+            "boundary_mass": false,
+            "high": 1.0,
+            "integer": "none",
+            "low": 0.0,
+            "mode": "local",
+            "name": "kumo_argmax_gate_stage3_v1",
+            "scale": "linear",
+            "shape": []
+          },
+          "units": [
+            0.056482271104407955
+          ],
+          "values": [
+            0.056482271104407955
+          ]
+        },
+        {
+          "preference": 3,
+          "request": {
+            "boundary_mass": false,
+            "high": 1.0,
+            "integer": "none",
+            "low": 0.0,
+            "mode": "local",
+            "name": "kumo_argmax_gate_stage3_v1",
+            "scale": "linear",
+            "shape": []
+          },
+          "units": [
+            0.13723652193674207
+          ],
+          "values": [
+            0.13723652193674207
+          ]
+        }
+      ],
+      "active_converters": 2,
+      "target_argmax": true
+    },
+    {
+      "task_id": 1,
+      "gate_draws": [
+        {
+          "preference": 3,
+          "request": {
+            "boundary_mass": false,
+            "high": 1.0,
+            "integer": "none",
+            "low": 0.0,
+            "mode": "local",
+            "name": "kumo_argmax_gate_stage3_v1",
+            "scale": "linear",
+            "shape": []
+          },
+          "units": [
+            0.9042573719961109
+          ],
+          "values": [
+            0.9042573719961109
+          ]
+        },
+        {
+          "preference": 3,
+          "request": {
+            "boundary_mass": false,
+            "high": 1.0,
+            "integer": "none",
+            "low": 0.0,
+            "mode": "local",
+            "name": "kumo_argmax_gate_stage3_v1",
+            "scale": "linear",
+            "shape": []
+          },
+          "units": [
+            0.31771941789565517
+          ],
+          "values": [
+            0.31771941789565517
+          ]
+        },
+        {
+          "preference": 3,
+          "request": {
+            "boundary_mass": false,
+            "high": 1.0,
+            "integer": "none",
+            "low": 0.0,
+            "mode": "local",
+            "name": "kumo_argmax_gate_stage3_v1",
+            "scale": "linear",
+            "shape": []
+          },
+          "units": [
+            0.9890929728108395
+          ],
+          "values": [
+            0.9890929728108395
+          ]
+        }
+      ],
+      "active_converters": 0,
+      "target_argmax": false
+    },
+    {
+      "task_id": 2,
+      "gate_draws": [
+        {
+          "preference": 3,
+          "request": {
+            "boundary_mass": false,
+            "high": 1.0,
+            "integer": "none",
+            "low": 0.0,
+            "mode": "local",
+            "name": "kumo_argmax_gate_stage3_v1",
+            "scale": "linear",
+            "shape": []
+          },
+          "units": [
+            0.132856388432528
+          ],
+          "values": [
+            0.132856388432528
+          ]
+        },
+        {
+          "preference": 3,
+          "request": {
+            "boundary_mass": false,
+            "high": 1.0,
+            "integer": "none",
+            "low": 0.0,
+            "mode": "local",
+            "name": "kumo_argmax_gate_stage3_v1",
+            "scale": "linear",
+            "shape": []
+          },
+          "units": [
+            0.03857091484248254
+          ],
+          "values": [
+            0.03857091484248254
+          ]
+        },
+        {
+          "preference": 3,
+          "request": {
+            "boundary_mass": false,
+            "high": 1.0,
+            "integer": "none",
+            "low": 0.0,
+            "mode": "local",
+            "name": "kumo_argmax_gate_stage3_v1",
+            "scale": "linear",
+            "shape": []
+          },
+          "units": [
+            0.29968144550423126
+          ],
+          "values": [
+            0.29968144550423126
+          ]
+        }
+      ],
+      "active_converters": 2,
+      "target_argmax": false
+    },
+    {
+      "task_id": 3,
+      "gate_draws": [
+        {
+          "preference": 3,
+          "request": {
+            "boundary_mass": false,
+            "high": 1.0,
+            "integer": "none",
+            "low": 0.0,
+            "mode": "local",
+            "name": "kumo_argmax_gate_stage3_v1",
+            "scale": "linear",
+            "shape": []
+          },
+          "units": [
+            0.34068641398717403
+          ],
+          "values": [
+            0.34068641398717403
+          ]
+        },
+        {
+          "preference": 3,
+          "request": {
+            "boundary_mass": false,
+            "high": 1.0,
+            "integer": "none",
+            "low": 0.0,
+            "mode": "local",
+            "name": "kumo_argmax_gate_stage3_v1",
+            "scale": "linear",
+            "shape": []
+          },
+          "units": [
+            0.2523081533753423
+          ],
+          "values": [
+            0.2523081533753423
+          ]
+        },
+        {
+          "preference": 3,
+          "request": {
+            "boundary_mass": false,
+            "high": 1.0,
+            "integer": "none",
+            "low": 0.0,
+            "mode": "local",
+            "name": "kumo_argmax_gate_stage3_v1",
+            "scale": "linear",
+            "shape": []
+          },
+          "units": [
+            0.7942782098548336
+          ],
+          "values": [
+            0.7942782098548336
+          ]
+        }
+      ],
+      "active_converters": 0,
+      "target_argmax": false
+    }
+  ],
+  "saved_online": "EXACT",
+  "resume_new_attempts": 0
+}

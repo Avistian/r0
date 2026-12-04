@@ -1,0 +1,215 @@
+[
+  {
+    "ref": "refs/heads/feat/issue-28-feature-convolution-traces",
+    "tip": "d83a4911511417c2209bd7c6290cbf59944585c2",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/heads/feat/issue-28-feature-convolution-workbench",
+    "tip": "3912b31bad8613e144758c0c93c67a0e9e949212",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/heads/feat/issue-28-fitted-lifecycle-integration",
+    "tip": "f987f792489279fca5a85dcabd85020cf49cf343",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/heads/feat/issue-28-fitted-lifecycles",
+    "tip": "52e9804cfa544104fe9b427f337c5360de273c02",
+    "state": "SUPERSEDED",
+    "replacements": {
+      "52e9804cfa544104fe9b427f337c5360de273c02": "f987f792489279fca5a85dcabd85020cf49cf343",
+      "fe66402576269e33b77ebef13c7c40adb86478d3": "343f3f117a2aec5b92a5aeb50e409f9d4c8e2258"
+    }
+  },
+  {
+    "ref": "refs/heads/feat/issue-28-fitted-parameter-integration",
+    "tip": "343f3f117a2aec5b92a5aeb50e409f9d4c8e2258",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/heads/feat/issue-28-fitted-parameter-laws",
+    "tip": "fe66402576269e33b77ebef13c7c40adb86478d3",
+    "state": "SUPERSEDED",
+    "replacements": {
+      "fe66402576269e33b77ebef13c7c40adb86478d3": "343f3f117a2aec5b92a5aeb50e409f9d4c8e2258"
+    }
+  },
+  {
+    "ref": "refs/heads/feat/issue-28-fitted-trees",
+    "tip": "e0fdd7229119da20a13391543b7c49eb22053f7b",
+    "state": "SUPERSEDED",
+    "replacements": {
+      "e0fdd7229119da20a13391543b7c49eb22053f7b": "6cc2ed1f4256e088592571172134f9c81b8e4ba2"
+    }
+  },
+  {
+    "ref": "refs/heads/feat/issue-28-function-plans",
+    "tip": "9460f7a9b238406b2ce14e85c60638755abb9912",
+    "state": "PATCH_EQUIVALENT"
+  },
+  {
+    "ref": "refs/heads/feat/issue-28-function-raw",
+    "tip": "a4354272484faca9961f5947bf661bcf89dad30e",
+    "state": "PATCH_EQUIVALENT"
+  },
+  {
+    "ref": "refs/heads/feat/issue-28-function-raw-repair",
+    "tip": "6a31732829cde097f5655cdb75dc31dd5f43f30c",
+    "state": "PATCH_EQUIVALENT"
+  },
+  {
+    "ref": "refs/heads/feat/issue-28-function-realization",
+    "tip": "a4853dfc1088648c77c9e8179a546a1c3b135202",
+    "state": "PATCH_EQUIVALENT"
+  },
+  {
+    "ref": "refs/heads/feat/issue-28-gamma-network-laws",
+    "tip": "456888700109496ebf810e337e9e0817fba85af0",
+    "state": "SUPERSEDED",
+    "replacements": {
+      "456888700109496ebf810e337e9e0817fba85af0": "b594196c55e2f885b3947e6e8c5c9638f419c678"
+    }
+  },
+  {
+    "ref": "refs/heads/feat/issue-28-generators",
+    "tip": "0a421672d45a1d70cf38d487dc53c19eea04aade",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/heads/feat/issue-28-geometry-archive",
+    "tip": "756ec20ff900867c6192ab44b91cdd600de314e7",
+    "state": "PATCH_EQUIVALENT"
+  },
+  {
+    "ref": "refs/heads/feat/issue-28-geometry-topologies",
+    "tip": "e668a1a078433dee847529976f95555521b15cd7",
+    "state": "PATCH_EQUIVALENT"
+  },
+  {
+    "ref": "refs/heads/feat/issue-28-gp-calibration-workbench",
+    "tip": "a03ad937b9689b1aa9b54bacb1afae5cf17598dc",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/heads/feat/issue-28-gp-column-populations",
+    "tip": "db5140b68a6e6c13935da6ca1bcac08f1454c3b4",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/heads/feat/issue-28-gp-covariance-view",
+    "tip": "3dbfa5f9364ed7aa9feeac15fa687eef54754501",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/heads/feat/issue-28-gp-environment-continuation",
+    "tip": "2ea2215ecb72cbc04ff57342fc9ec69f13bec22c",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/heads/feat/issue-28-gp-fit-inspection",
+    "tip": "418bcba3eb0716adb446f850189217360b98d7db",
+    "state": "PATCH_EQUIVALENT"
+  },
+  {
+    "ref": "refs/heads/feat/issue-28-gp-fixed-fit-query",
+    "tip": "b3301449260361b2473a59aa7fb5c640a9fa86de",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/heads/feat/issue-28-gp-intervention-notice",
+    "tip": "8d79259846c3a349284d25a454c3e092a7b305ee",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/heads/feat/issue-28-gp-intervention-workbench",
+    "tip": "ab71ad1ef704c889e6a424a95df421828b0e633b",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/heads/feat/issue-28-gp-query-workbench",
+    "tip": "1b9217fea3bdaeeb9a7e513c18ee3e62eabc6c68",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/heads/feat/issue-28-gp-reference-visibility",
+    "tip": "eb0a3a0c9b41ada89c926025f9640a557a7f61ba",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/heads/feat/issue-28-gp-reference-workbench",
+    "tip": "c640da854838a8cd2f8af4f9f2f0ce13d10d4dc2",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/heads/feat/issue-28-gp-root-dags",
+    "tip": "f7962c0a5495db3d02f2d2dfd8ecf8af4eab8669",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/heads/feat/issue-28-gp-root-interventions",
+    "tip": "f0f676a495b7a1287c49f9752b1b0e8717737747",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/heads/feat/issue-28-gp-root-references",
+    "tip": "7e83ad00ad48c12cb8e8cff92ac95defa5d2817b",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/heads/feat/issue-28-gp-root-workbench",
+    "tip": "c9be161520d26a7ad341df7204e36978a3f8744c",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/heads/feat/issue-28-gp-target-comparisons",
+    "tip": "6cf453bf512d0f1d33728c545d959f89e9032539",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/heads/feat/issue-28-gp-workbench",
+    "tip": "111284c0106e30ea8a055e092694f87e22f3f72f",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/heads/feat/issue-28-gp-workbench-integration",
+    "tip": "ce859899fd022517d1107232f4f14d6d27baebb1",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/heads/feat/issue-28-graph-admission",
+    "tip": "ae815a6f44205b13ea39654ee36df5ce3099a14d",
+    "state": "PATCH_EQUIVALENT"
+  },
+  {
+    "ref": "refs/heads/feat/issue-28-graph-integration",
+    "tip": "7993d9c787d73192adf8b7332dc2965967371aca",
+    "state": "PATCH_EQUIVALENT"
+  },
+  {
+    "ref": "refs/heads/feat/issue-28-graph-prefix",
+    "tip": "97cd0233726fed230a570435ab34dfbaf8e63556",
+    "state": "PATCH_EQUIVALENT"
+  },
+  {
+    "ref": "refs/heads/feat/issue-28-graph-raw",
+    "tip": "ccaf90637bc19a8e1173cc5fc77946a206b5e223",
+    "state": "PATCH_EQUIVALENT"
+  },
+  {
+    "ref": "refs/heads/feat/issue-28-graph-raw-repair",
+    "tip": "4100fe53ba97e757627e3dfc7894e8e57607a18e",
+    "state": "PATCH_EQUIVALENT"
+  },
+  {
+    "ref": "refs/heads/feat/issue-28-graph-repair",
+    "tip": "31a841b8097b8156eb23fc78a43263cad887fe2d",
+    "state": "PATCH_EQUIVALENT"
+  },
+  {
+    "ref": "refs/heads/feat/issue-28-graph-sampling",
+    "tip": "ca50743d1ebc2479d4c7a57fb4434141910270eb",
+    "state": "PATCH_EQUIVALENT"
+  }
+]

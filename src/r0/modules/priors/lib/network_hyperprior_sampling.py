@@ -9,6 +9,7 @@ from r0.modules.priors.lib.generator_snapshot import snapshot_generator
 from r0.modules.priors.lib.network_hyperprior_records import (
     NetworkDropoutHyperpriorRequest,
     NetworkHyperpriorRequest,
+    NetworkSharedOutputHyperpriorRequest,
     SampledHyperpriorNetwork,
 )
 from r0.modules.priors.lib.network_sampling import sample_network
@@ -27,7 +28,11 @@ def sample_hyperprior_network(
     named_rng: np.random.Generator,
     raw_rng: np.random.Generator,
 ) -> SampledHyperpriorNetwork:
-    if type(request) not in (NetworkHyperpriorRequest, NetworkDropoutHyperpriorRequest):
+    if type(request) not in (
+        NetworkHyperpriorRequest,
+        NetworkDropoutHyperpriorRequest,
+        NetworkSharedOutputHyperpriorRequest,
+    ):
         raise ValueError("profile sampling requires a frozen hyperprior request")
     request.admit()
     with raw_transactions({"hyper": hyper_rng, "named": named_rng, "raw": raw_rng}, None) as (
@@ -50,7 +55,8 @@ def sample_hyperprior_network(
                     "sampled hidden-block count exceeds operational cap or is not integer; no retry"
                 )
             widths: list[int] = []
-            if hidden:
+            output_widths = request.template.widths
+            if hidden or type(request) is NetworkSharedOutputHyperpriorRequest:
                 width_law = resolve_scalar_law(request.width, rng, capture, "width")
                 for index in range(1 if request.width_scope == "shared" else int(hidden)):
                     value = realize_scalar(width_law, rng, capture, f"width:{index}")
@@ -63,6 +69,8 @@ def sample_hyperprior_network(
                             "or is not integer; no retry"
                         )
                     widths.append(int(value.value))
+                    if type(request) is NetworkSharedOutputHyperpriorRequest:
+                        output_widths = (int(value.value),)
                 if request.width_scope == "shared":
                     widths *= int(hidden)
             weight = realize_scalar(
@@ -94,7 +102,7 @@ def sample_hyperprior_network(
                 dropout = chosen_dropout.value
             effective = replace(
                 request.template,
-                widths=(*widths, *request.template.widths),
+                widths=(*widths, *output_widths),
                 weight_scale=weight.value,
                 bias_scale=bias,
                 dropout=dropout,

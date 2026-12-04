@@ -1,0 +1,12 @@
+{
+  "clean_after": true,
+  "clean_before": true,
+  "driver_sha256": "3081fd00c7157c1d8de46a950c6c946f20dda1a38df2e6f06bc6769e58b02800",
+  "failed": 0,
+  "head": "8a3e2dd114662bf31a560b1a2f583c5f4b79c5e7",
+  "original_results_sha256": "b6d5b59b84fc525016851c1289060ac872d22c75e6a88e9ebf621d0cd6c83d1a",
+  "passed": 18,
+  "requested": 18,
+  "scope": "Original saved archives only; deterministic authenticated inspection replay; no new candidate draws, rerolls, training or source fitting. Prior rejected preflight is retained unchanged.",
+  "selected_sha256": "029a1f3dee61aa74bdcb600764cde9c6d1bcf27b2385ff84ca71ed210b94418b"
+}

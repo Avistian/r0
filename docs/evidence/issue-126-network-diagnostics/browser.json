@@ -1,0 +1,21 @@
+{
+  "status": "PASS",
+  "selected_rows": [
+    9,
+    2,
+    9
+  ],
+  "inactive_relu": [
+    1,
+    1,
+    0
+  ],
+  "saturated_tanh": [
+    1
+  ],
+  "flagged_steps": 2,
+  "identity_preserved": true,
+  "ordinary_view_restored": true,
+  "family_switch_restored": true,
+  "browser_exceptions": 0
+}

@@ -25,11 +25,19 @@ from .calibrated_query_admission import preflight_calibrated_query as preflight_
 from .population_calibration_construction import (
     construct_calibrated_population as construct_calibrated_population,
 )
+from .population_chain_records import PopulationInterventionChain as PopulationInterventionChain
+from .population_chain_sampling import (
+    sample_population_intervention_chain as sample_population_intervention_chain,
+)
 from .population_generation_identity import (
     preflight_calibrated_generation as preflight_calibrated_generation,
 )
 from .population_graph_change_construction import (
     construct_population_graph_change as construct_population_graph_change,
+)
+from .population_policy_records import SampledPopulationPolicy as SampledPopulationPolicy
+from .population_policy_sampling import (
+    sample_population_intervention_policy as sample_population_intervention_policy,
 )
 from .population_reference import PopulationGraphReference as PopulationGraphReference
 from .population_reference import (

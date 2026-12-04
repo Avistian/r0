@@ -1,0 +1,92 @@
+[
+  {
+    "archive": "/tmp/issue30-joint-preflight3/0160-network-identity-31/manual.zip",
+    "archive_sha256": "a5d73d634042bd69a415bef0e171bb20628c0b677f50b108be5374cea1849d2c",
+    "request_sha256": "9e017807e91ba37a3e93ebf366dbd70dc9480432ace15a27baaf762691184817"
+  },
+  {
+    "archive": "/tmp/issue30-joint-preflight3/0161-network-affine-31/manual.zip",
+    "archive_sha256": "9bf0e622df165c044016a82442dca98fed5da212571e9ee83701a40443f11e5c",
+    "request_sha256": "e0a510d669e61e2c53c11c596097aa169a580e5a62ef486b52df1bb330bbe313"
+  },
+  {
+    "archive": "/tmp/issue30-joint-preflight3/0162-network-heavy-noise-clip-31/manual.zip",
+    "archive_sha256": "0340fae5928d38c6c0c130f8bcea5f44b48f09014e1becd6ff587d16ec6f69a0",
+    "request_sha256": "8dc1562453068043c2a046c1feb2277c7f834b20c8595cf9e945bd17428ea9cc"
+  },
+  {
+    "archive": "/tmp/issue30-joint-preflight3/0164-network-typed-self-mnar-31/manual.zip",
+    "archive_sha256": "02a4eb00acce00ec5269da22f00863ea5b85d3f76414cd536c7e7171c15baa77",
+    "request_sha256": "443ae135934b439aad4afc7ec6b30a96fdbfcadce70fc4a1923188a2d5806e54"
+  },
+  {
+    "archive": "/tmp/issue30-joint-preflight3/0165-network-near-empty-31/manual.zip",
+    "archive_sha256": "1163acf5565cc79b4bde478f55bfbeb70871c02ea46786b969df1af66663685d",
+    "request_sha256": "6dd94073d95fb932b979a4994559e660a095293917824a4a2765f150838bc6e6"
+  },
+  {
+    "archive": "/tmp/issue30-joint-preflight3/0166-network-mar-outliers-31/manual.zip",
+    "archive_sha256": "f0c54034c0616703efb26345a2acd5b813a04eb1eda4b647012f33827014b6c6",
+    "request_sha256": "c5498dce2882413530677e13400852bb862a46cb408d7c63d882ddb46b71c136"
+  },
+  {
+    "archive": "/tmp/issue30-joint-preflight3/0167-network-count-block-31/manual.zip",
+    "archive_sha256": "35062d83fe3e29198fccb351c3600638998f03387306a59833ab7f4ee56417cb",
+    "request_sha256": "b98244513506f8978676823a47fac9af66a46f67a596615652f863787546f530"
+  },
+  {
+    "archive": "/tmp/issue30-joint-preflight3/0168-network-target-corruption-31/manual.zip",
+    "archive_sha256": "c450832766f4c2b090db506cf023d3a1bc12ec0ffbd7ba890140cd4f3f14c914",
+    "request_sha256": "d47e5666200684302339c281b4dac93098477c5ebf8084f00f204b5e5b448211"
+  },
+  {
+    "archive": "/tmp/issue30-joint-preflight3/0169-network-constant-target-31/manual.zip",
+    "archive_sha256": "614f90acc7927a5d098d42c012c3ce20fd017382cf879604852cac321f1d6fb9",
+    "request_sha256": "43e33ae0e66413a62fb356b020b85c262568e0cb51a2ca14db48cd7821f920b7"
+  },
+  {
+    "archive": "/tmp/issue30-joint-preflight3/0170-network-identity-47/manual.zip",
+    "archive_sha256": "c3054da0cd0ff28243509a5cd935578cf4901e23bc3dbe9b8ba3f630ee97f740",
+    "request_sha256": "8ae8dd4554cb3b06c50f82187f016d765df216e564cc7c46a0c3d25e05bacd72"
+  },
+  {
+    "archive": "/tmp/issue30-joint-preflight3/0171-network-affine-47/manual.zip",
+    "archive_sha256": "acfaea6d013159598f831f2497a264bfbcac2eb557593a3de1127867b04c04bf",
+    "request_sha256": "06fadad6689b5531d1c19395bfe2f5830433a90d43e8cc1e2e4f62d3d9f99475"
+  },
+  {
+    "archive": "/tmp/issue30-joint-preflight3/0172-network-heavy-noise-clip-47/manual.zip",
+    "archive_sha256": "f1c4f29ea073be5cdce657d73c3434917b6c391d0ee737ab61bf4e96bd414074",
+    "request_sha256": "0c8fe9101af58b7744e85529fc1e0862e64e72b2452d19040f6181203d81af3e"
+  },
+  {
+    "archive": "/tmp/issue30-joint-preflight3/0174-network-typed-self-mnar-47/manual.zip",
+    "archive_sha256": "86c67a6e5f13dad924dd6730301ffad2d5bd775456b72ed3ac33909ddb7f325b",
+    "request_sha256": "951e24b54401db3b72716d6768ada2681a727e61b2e624c7163e5f2ab528d701"
+  },
+  {
+    "archive": "/tmp/issue30-joint-preflight3/0175-network-near-empty-47/manual.zip",
+    "archive_sha256": "877e720e58cb6b5e4a34ca8f684420bccab0b84f1a2e42ebbd80352bd180719d",
+    "request_sha256": "9a34abaf134709cc04eba9cc266a4feb47efb694200be52edcc1fac02acee972"
+  },
+  {
+    "archive": "/tmp/issue30-joint-preflight3/0176-network-mar-outliers-47/manual.zip",
+    "archive_sha256": "b96422fa33dcdec34f21330f144f945a617b0c86b824769cd4d85369720d3fe0",
+    "request_sha256": "3bd262ec3c6516423cc82085475ce116118293ec454b9e60f109f12f27aa60bf"
+  },
+  {
+    "archive": "/tmp/issue30-joint-preflight3/0177-network-count-block-47/manual.zip",
+    "archive_sha256": "caf3cfd8c8d93897a2ea96bbdd9cb65a186347dabc7b9fed86bb45245db1f261",
+    "request_sha256": "a183585868d2d81234d35035bea4e5252d40d4ff8d8a60d841ade0c83813684a"
+  },
+  {
+    "archive": "/tmp/issue30-joint-preflight3/0178-network-target-corruption-47/manual.zip",
+    "archive_sha256": "11d5b4e8f3dcfcf8f3aeefb287e2cd0b3821264c5c25137a1340ce943108de48",
+    "request_sha256": "a8d73ccab6e2ee09dbb97deeeaf80c15318eb38407adf6dd0b7151415a8918d9"
+  },
+  {
+    "archive": "/tmp/issue30-joint-preflight3/0179-network-constant-target-47/manual.zip",
+    "archive_sha256": "d88a2320425ba5af916fe6a448bc6aaac31f414ce2dc5e3d975e9ccbab0cb92e",
+    "request_sha256": "4916bb3068a76bf738988e4e2b3b3122f95d4afdb5b7ed40f0b5ee5a31c20f0e"
+  }
+]

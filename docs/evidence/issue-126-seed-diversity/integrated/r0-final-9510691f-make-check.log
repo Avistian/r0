@@ -1,0 +1,41 @@
+python3 scripts/run_check.py python scripts/check_checkout.py && python3 scripts/run_check.py python scripts/check_hooks.py
+Interpreter: /home/avist/Projects/r0/.venv/bin/python3
+r0 source: /tmp/r0-explorer126-integrated-final/src/r0/__init__.py
+Expected package: /tmp/r0-explorer126-integrated-final/src/r0
+Active commit hook: /tmp/r0-explorer126-integrated-final/.githooks/pre-commit
+python3 scripts/run_check.py python scripts/check_tracked_files.py
+python3 scripts/run_check.py python scripts/check_artifact_sizes.py
+python3 scripts/run_check.py ruff format --check .
+unformatted: File would be reformatted
+  --> docs/intervention-chains.md:53:10
+   |
+52 | request = p.TypedInterventionPolicyRequest(
+   -     base, label_nodes=(1,),
+53 +     base,
+54 +     label_nodes=(1,),
+55 |     locations=(p.InterventionPolicyLocation(0, channels=(0,)),),
+   -     eligibility=(0,), count=1, mode="matched",
+56 +     eligibility=(0,),
+57 +     count=1,
+58 +     mode="matched",
+59 | )
+60 | first = p.sample_intervention_chain(
+   -     base, request, basis="origin",
+61 +     base,
+62 +     request,
+63 +     basis="origin",
+64 |     selection_rng=np.random.default_rng(1),
+--------------------------------------------------------------------------------
+68 | second = p.sample_intervention_chain(
+   -     first, request, basis="current",
+69 +     first,
+70 +     request,
+71 +     basis="current",
+72 |     selection_rng=np.random.default_rng(4),
+   |
+
+1 file would be reformatted, 2543 files already formatted
+make: *** [Makefile:9: format-check] Error 1
+real 0.37
+user 0.25
+sys 0.19

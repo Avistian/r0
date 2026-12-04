@@ -1,0 +1,62 @@
+{
+  "cases": [
+    {
+      "name": "effect-to-cause",
+      "inventory_id": "R0.extension.09",
+      "slope": 0.5,
+      "offset": -0.5,
+      "max_absolute_error": 1.1102230246251565e-16,
+      "tasks": 2,
+      "saved_online_replay": "PASS",
+      "resumed_new_tasks": 0,
+      "trained": 0
+    },
+    {
+      "name": "common-hidden-cause",
+      "inventory_id": "R0.extension.10",
+      "slope": 1.5,
+      "offset": -3.5,
+      "max_absolute_error": 4.440892098500626e-16,
+      "tasks": 2,
+      "saved_online_replay": "PASS",
+      "resumed_new_tasks": 0,
+      "trained": 0
+    },
+    {
+      "name": "mechanism-edit",
+      "inventory_id": "R0.extension.23",
+      "slope": 0.75,
+      "offset": -2.75,
+      "max_absolute_error": 4.440892098500626e-16,
+      "tasks": 2,
+      "saved_online_replay": "PASS",
+      "resumed_new_tasks": 0,
+      "trained": 0
+    },
+    {
+      "name": "acyclic-graph-edit",
+      "inventory_id": "R0.extension.24",
+      "slope": 3.0,
+      "offset": -2.0,
+      "max_absolute_error": 0.0,
+      "tasks": 2,
+      "saved_online_replay": "PASS",
+      "resumed_new_tasks": 0,
+      "trained": 0
+    },
+    {
+      "name": "readout-edit",
+      "inventory_id": "R0.extension.25",
+      "slope": 3.0,
+      "offset": -2.0,
+      "max_absolute_error": 0.0,
+      "tasks": 2,
+      "saved_online_replay": "PASS",
+      "resumed_new_tasks": 0,
+      "trained": 0
+    }
+  ],
+  "cyclic_or_forward_edge_refused": true,
+  "shared_exogenous_under_edits": "NOT_CLAIMED",
+  "driver_sha256": "0a58c09096071fc95ea01d42c9fc5179791bd2da6befd70ac63dcdf14936f665"
+}

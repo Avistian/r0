@@ -1,0 +1,227 @@
+[
+  {
+    "ref": "refs/heads/feat/issue-28-xgboost-frozen-graph",
+    "tip": "c6e72f5a21002a5fa9f923467e89e978a94d0bb9",
+    "state": "SUPERSEDED",
+    "replacements": {
+      "c6e72f5a21002a5fa9f923467e89e978a94d0bb9": "32953ab2c7f1569359515fd4e4f58cd9c8e95fef"
+    }
+  },
+  {
+    "ref": "refs/heads/feat/issue-28-xgboost-population",
+    "tip": "5470e5e7d2b26812d51829c20dc4e244616eefa9",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/heads/feat/issue-28-xgboost-population-workbench",
+    "tip": "fc2bd328e0caa896d47bb75e6988fe5aec1e8280",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/heads/feat/issue-28-xgboost-release",
+    "tip": "12b7e7a2ed0046a704a4722b8ed8ee540837659f",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/heads/feat/issue-28-xgboost-vector",
+    "tip": "4cb501269c9c46214421afb7d2ca765ea43bd855",
+    "state": "PATCH_EQUIVALENT"
+  },
+  {
+    "ref": "refs/heads/feat/issue-28-xgboost-workbench",
+    "tip": "2dfb5c440021a8d6de90bf51d809d31193c393af",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/heads/feat/issue-29-tree-aggregation-cards",
+    "tip": "815cceddf49c1d23ce8c2184ec3b7cdfd2a7b489",
+    "state": "PATCH_EQUIVALENT"
+  },
+  {
+    "ref": "refs/heads/feat/issue-29-tree-ensemble-extremes",
+    "tip": "b527c7baf79883bbaf062c8037db774b199709e2",
+    "state": "PATCH_EQUIVALENT"
+  },
+  {
+    "ref": "refs/heads/feat/issue-29-tree-extremes",
+    "tip": "e85e6a52490219b7a1b0f91ba9bf15f05692b9c9",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/heads/feat/issue-29-tree-rare-deep",
+    "tip": "6b3a556a090652cafe7478aba5ac72d989e02d3d",
+    "state": "PATCH_EQUIVALENT"
+  },
+  {
+    "ref": "refs/heads/feat/issue-30-composition-coverage",
+    "tip": "721b163fd4679a65d42b3b6ff55ac860e2042ef4",
+    "state": "PATCH_EQUIVALENT"
+  },
+  {
+    "ref": "refs/heads/feat/issue-30-selector-coverage",
+    "tip": "bd26e52bfc099ffe26d55443a3f01c5843da4c73",
+    "state": "PATCH_EQUIVALENT"
+  },
+  {
+    "ref": "refs/heads/feat/issue-30-selector-coverage-ready",
+    "tip": "61b0bb0a7ae8e1e74badc7e0da9e4d1536b4f3f3",
+    "state": "PATCH_EQUIVALENT"
+  },
+  {
+    "ref": "refs/heads/feat/m2-classification-contract",
+    "tip": "254b90c6c91288208f0784a892de4f35f5743615",
+    "state": "PATCH_EQUIVALENT"
+  },
+  {
+    "ref": "refs/heads/feat/pfn-scaled-beta-integer",
+    "tip": "189353aca140e6b6dadcdaa4dbf2c91fb5315f19",
+    "state": "PATCH_EQUIVALENT"
+  },
+  {
+    "ref": "refs/heads/fix/issue-28-calibrated-pair-identity",
+    "tip": "4a032eeb60542488d59efb6d4a7689b87ceea4be",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/heads/fix/issue-28-calibrated-pair-workbench",
+    "tip": "26146e4d408013f21fc6ad285d317b02e89f2794",
+    "state": "SUPERSEDED",
+    "replacements": {
+      "26146e4d408013f21fc6ad285d317b02e89f2794": "fc74aebdd48653ed878d16401849b17810d605e1"
+    }
+  },
+  {
+    "ref": "refs/heads/fix/issue-28-calibrated-query-prospective",
+    "tip": "6ec1c70730f6654972e978d8e1c62c436f40eb61",
+    "state": "PATCH_EQUIVALENT"
+  },
+  {
+    "ref": "refs/heads/fix/issue-28-calibration-generation-identity",
+    "tip": "87bcd2afb4505a2890f565667f75a7b1b1959685",
+    "state": "SUPERSEDED",
+    "replacements": {
+      "87bcd2afb4505a2890f565667f75a7b1b1959685": "3f2e84ccef6b32b612229e76c0d512785d1af62e"
+    }
+  },
+  {
+    "ref": "refs/heads/fix/issue-28-calibration-inspection-identity",
+    "tip": "30cf5bd2edf31897ab3c5543af964de5d746937d",
+    "state": "SUPERSEDED",
+    "replacements": {
+      "30cf5bd2edf31897ab3c5543af964de5d746937d": "1026ad6a1eeb8dccec84ad2554a7f9c6f7df6409",
+      "87bcd2afb4505a2890f565667f75a7b1b1959685": "3f2e84ccef6b32b612229e76c0d512785d1af62e"
+    }
+  },
+  {
+    "ref": "refs/heads/fix/issue-28-converter-post-admission",
+    "tip": "1b7a11ea25c5b437961e11d70913cd60fb1653ac",
+    "state": "PATCH_EQUIVALENT"
+  },
+  {
+    "ref": "refs/heads/fix/issue-28-converter-trace-contract",
+    "tip": "55613acbcf0d9e51229dd85e56d11f3e3779fab1",
+    "state": "PATCH_EQUIVALENT"
+  },
+  {
+    "ref": "refs/heads/fix/issue-28-converter-uniform-trace",
+    "tip": "487c6df37439302d2d4ae9685a56f8922a6457bd",
+    "state": "SUPERSEDED",
+    "replacements": {
+      "a67e8f06dbf2cf09adc25e11a9b26410b7741130": "b5405421e0542dd86708a8f1eaa7ca96fd262563"
+    }
+  },
+  {
+    "ref": "refs/heads/fix/issue-28-convolution-draft-custody",
+    "tip": "ce1f6edcb55c11c210473626df6836ed29a75f6c",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/heads/fix/issue-28-convolution-shared-admission",
+    "tip": "cd06f0fc5aab86a0cdabfc313572297549ced05f",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/heads/fix/issue-28-dag-replay-limits",
+    "tip": "3dd65037b00bf380353c518b1366b8a33138f1e0",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/heads/fix/issue-28-finite-summary-histograms",
+    "tip": "cd9c902bdcef956f92924b3aefb76d6d8962a6ec",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/heads/fix/issue-28-fitted-tree-contract",
+    "tip": "212262212c7f9db8024ed00b38108b7fdab33c22",
+    "state": "SUPERSEDED",
+    "replacements": {
+      "e0fdd7229119da20a13391543b7c49eb22053f7b": "6cc2ed1f4256e088592571172134f9c81b8e4ba2"
+    }
+  },
+  {
+    "ref": "refs/heads/fix/issue-28-fitted-tree-finite-scores",
+    "tip": "ddf1c5bd41eb8d35048424212fc501a922e28715",
+    "state": "SUPERSEDED",
+    "replacements": {
+      "e0fdd7229119da20a13391543b7c49eb22053f7b": "6cc2ed1f4256e088592571172134f9c81b8e4ba2"
+    }
+  },
+  {
+    "ref": "refs/heads/fix/issue-28-gp-calibration-admission",
+    "tip": "82e2b87c0ffce16a56d06b437d3ae325ef9f98e4",
+    "state": "PATCH_EQUIVALENT"
+  },
+  {
+    "ref": "refs/heads/fix/issue-28-gp-calibration-aggregate",
+    "tip": "b8e07b4ead550855439b31a13e013ab57b52ee7a",
+    "state": "PATCH_EQUIVALENT"
+  },
+  {
+    "ref": "refs/heads/fix/issue-28-gp-envelope-preflight",
+    "tip": "5e87d3492d0513692f7ac3eabce76fe83454ec4d",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/heads/fix/issue-28-gp-fit-constant-label",
+    "tip": "d99863e4c69f3e6f6722a5d886a7731f020a6f2a",
+    "state": "PATCH_EQUIVALENT"
+  },
+  {
+    "ref": "refs/heads/fix/issue-28-gp-fit-producer-caps",
+    "tip": "8b942f8ce81e8cdb1becae0224b06772e5e4025e",
+    "state": "PATCH_EQUIVALENT"
+  },
+  {
+    "ref": "refs/heads/fix/issue-28-gp-fit-transport",
+    "tip": "759b5115721ac0f7bc41f19ad3b164cccc320d7b",
+    "state": "PATCH_EQUIVALENT"
+  },
+  {
+    "ref": "refs/heads/fix/issue-28-gp-producer-admission",
+    "tip": "1d0df86516f904791f321004da3f20d6e6984b9a",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/heads/fix/issue-28-gp-query-location-admission",
+    "tip": "0d72066306fc665a1ec5c5fb3cdccdae0cbb4371",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/heads/fix/issue-28-gp-root-capabilities",
+    "tip": "795187c9c44b3821e55f3e69420a68ad11b49c66",
+    "state": "SUPERSEDED",
+    "replacements": {
+      "795187c9c44b3821e55f3e69420a68ad11b49c66": "f80c6a720d51f3ddd8266c73750c63d8ed88d503"
+    }
+  },
+  {
+    "ref": "refs/heads/fix/issue-28-gp-root-producer-guard",
+    "tip": "473f2e4bb08fcaf43c3869dc304216901241fb10",
+    "state": "PATCH_EQUIVALENT"
+  },
+  {
+    "ref": "refs/heads/fix/issue-28-gp-target-response",
+    "tip": "ea546c12b8be559e5168aa21c9e2b40aa0de5d13",
+    "state": "ANCESTOR"
+  }
+]

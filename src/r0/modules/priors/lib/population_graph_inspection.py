@@ -7,10 +7,12 @@ from typing import Any
 import torch
 
 from r0.modules.priors.lib.causal_intervention_execution import intervention_execution
+from r0.modules.priors.lib.causal_intervention_records import CausalInterventionRecipe
 from r0.modules.priors.lib.causal_limits import CausalLimits
 from r0.modules.priors.lib.converted_causal_records import ConvertedCausalRecipe
 from r0.modules.priors.lib.functional_causal import FunctionalCausalRecipe
 from r0.modules.priors.lib.functional_causal_evaluation import functional_rng
+from r0.modules.priors.lib.intervention_chain_records import ChainOrigin
 from r0.modules.priors.lib.native_vector_records import NativeVectorRecipe
 from r0.modules.priors.lib.population_task_semantics import (
     population_task_record,
@@ -21,6 +23,7 @@ from r0.modules.priors.lib.recursive_population_graph_intervention import (
 )
 from r0.modules.priors.lib.recursive_population_graph_plan import population_equations
 from r0.modules.priors.lib.recursive_population_graph_records import RecursivePopulationGraph
+from r0.modules.priors.lib.recursive_population_graph_runtime import PopulationGraphEvaluation
 from r0.modules.priors.lib.training_task import TrainingTask
 
 
@@ -32,7 +35,6 @@ def population_graph_steps(
     limits: CausalLimits | None,
 ) -> dict[str, Any]:
     from r0.modules.priors.lib.generate import generate_task, recipe_from_dict
-    from r0.modules.priors.lib.target_inspection import target_steps
 
     record = population_task_record(task)
     recipe = recipe_from_dict(record["recipe"], limits=limits or CausalLimits())
@@ -44,6 +46,31 @@ def population_graph_steps(
     change = recipe.change if isinstance(recipe, RecursivePopulationGraphIntervention) else None
     runtime = change.effective_runtime() if change else base.request.base
     result = recipe.replay(limits=limits)
+    return retained_population_graph_steps(
+        task,
+        indices,
+        add,
+        base=base,
+        runtime=runtime,
+        change=change,
+        result=result,
+    )
+
+
+def retained_population_graph_steps(
+    task: TrainingTask,
+    indices: Sequence[int],
+    add: Callable[..., None],
+    *,
+    base: RecursivePopulationGraph,
+    runtime: ChainOrigin,
+    change: CausalInterventionRecipe | None,
+    result: PopulationGraphEvaluation,
+) -> dict[str, Any]:
+    """Emit actual retained stages after the owning public adapter validated complete replay."""
+    from r0.modules.priors.lib.target_inspection import target_steps
+
+    replay = task
     context = result.context
     rows = list(indices)
     for i, equation in enumerate(population_equations(runtime)):
@@ -287,7 +314,7 @@ def population_graph_steps(
         )
     return {
         "version": "generation-graph-v1",
-        "recipe_version": recipe.version,
+        "recipe_version": population_task_record(task)["recipe"]["version"],
         "episode_id": task.episode_id,
         "rows": rows,
         "component": None,

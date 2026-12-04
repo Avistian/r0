@@ -1,0 +1,37 @@
+id,option,source,disposition,notes,status,scope_group
+I2.function.09,GP radial spectrum,I2 E; I2S _function.py,REQUIRED_28,,implemented_verified,S9f17fa16a09f
+I2.function.10,EM soft cluster assignment,I2 E; I2S _function.py,REQUIRED_28,,implemented_verified,S9f17fa16a09f
+I2.function.11,Two-child product,I2 E; I2S _function.py,REQUIRED_28,,implemented_verified,S9f17fa16a09f
+I2.function.12,Default all-eight selector,I2 E; I2S _function.py,REQUIRED_28,,implemented_verified,S9f17fa16a09f
+I2.function.13,TabPFNv2 three-family selector,I2 E; I2S _function.py,REQUIRED_28,,implemented_verified,S9f17fa16a09f
+I2.function.14,Explicit function-family selector,I2 E; I2S _function.py,REQUIRED_28,,implemented_verified,S9f17fa16a09f
+I2.function.15,Optional beginning activation,I2 E; I2S _function.py,REQUIRED_28,,implemented_verified,S9f17fa16a09f
+I2.function.16,Optional ending activation,I2 E; I2S _function.py,REQUIRED_28,,implemented_verified,S9f17fa16a09f
+I2.function.17,Bias-free linear maps,I2 E; I2S _function.py,REQUIRED_28,,implemented_verified,S9f17fa16a09f
+I2.function.18,Variance-weighted split dimensions,I2 E; I2S _function.py,REQUIRED_28,,implemented_verified,Sb6d9de5fee8d
+I2.function.19,Calibration-row tree thresholds,I2 E; I2S _function.py,REQUIRED_28,,implemented_verified,Sb6d9de5fee8d
+I2.function.20,Gaussian leaf vectors,I2 E; I2S _function.py,REQUIRED_28,,implemented_verified,Sb6d9de5fee8d
+I2.function.21,Tree ensemble mean,I2 E; I2S _function.py,REQUIRED_28,,implemented_verified,Sb6d9de5fee8d
+I2.function.22,Observed prototype centers,I2 E; I2S _function.py,REQUIRED_28,,implemented_verified,S9f17fa16a09f
+I2.function.23,Linear-projected prototype outputs,I2 E; I2S _function.py,REQUIRED_28,,implemented_verified,S9f17fa16a09f
+I2.function.24,Lp prototype distances,I2 E; I2S _function.py,REQUIRED_28,,implemented_verified,S9f17fa16a09f
+I2.function.25,Random GP input projection,I2 E; I2S _function.py,REQUIRED_28,,implemented_verified,S9f17fa16a09f
+I2.function.26,Quadratic20-input source limit,I2 E; I2S _function.py,REQUIRED_28,,implemented_verified,S9f17fa16a09f
+I2.function.27,EM distance exponent,I2 E; I2S _function.py,REQUIRED_28,,implemented_verified,S9f17fa16a09f
+I2.function.28,EM powered-distance exponent,I2 E; I2S _function.py,REQUIRED_28,,implemented_verified,S9f17fa16a09f
+I2.function.29,EM variable log-width spread,I2 E; I2S _function.py,REQUIRED_28,,implemented_verified,S9f17fa16a09f
+I2.function.30,Restricted product children,I2 E; I2S _function.py,REQUIRED_28,GP/tree/discretization/linear/quadratic only; common inputs; no recursive products.,implemented_verified,S9f17fa16a09f
+I2.matrix.01,Gaussian matrix,I2 E.10; I2S _matrix.py/_weights.py,REQUIRED_28,,implemented_verified,Sc4222de278c8
+I2.matrix.02,Importance-weighted Gaussian matrix,I2 E.10; I2S _matrix.py/_weights.py,REQUIRED_28,,implemented_verified,Sd5d99cfeb4d6
+I2.matrix.03,Gaussian-factor product matrix,I2 E.10; I2S _matrix.py/_weights.py,REQUIRED_28,,implemented_verified,S70607dca1f1d
+I2.matrix.04,Signed Laplace-kernel matrix,I2 E.10; I2S _matrix.py/_weights.py,REQUIRED_28,,implemented_verified,Sd5d99cfeb4d6
+I2.matrix.05,Activation-transformed matrix,I2 E.10; I2S _matrix.py/_weights.py,REQUIRED_28,,implemented_verified,Sd5d99cfeb4d6
+I2.matrix.06,Default matrix-family selector,I2 E.10; I2S _matrix.py/_weights.py,REQUIRED_28,,implemented_verified,Sd5d99cfeb4d6
+I2.matrix.07,Gaussian-only selector,I2 E.10; I2S _matrix.py/_weights.py,REQUIRED_28,,implemented_verified,Sd5d99cfeb4d6
+I2.matrix.08,Gaussian-mixture kernel points source variant,I2 E.10; I2S _matrix.py/_weights.py,REQUIRED_28,,implemented_verified,Sd5d99cfeb4d6
+I2.matrix.09,Random-covariance kernel points paper variant,I2 E.10; I2S _matrix.py/_weights.py,REQUIRED_28,,implemented_verified,Sd5d99cfeb4d6
+I2.matrix.10,Independent matrix entry signs,I2 E.10; I2S _matrix.py/_weights.py,REQUIRED_28,,implemented_verified,Sd5d99cfeb4d6
+I2.matrix.11,Nonrecursive activation-matrix children,I2 E.10; I2S _matrix.py/_weights.py,REQUIRED_28,,implemented_verified,Sd5d99cfeb4d6
+I2.matrix.12,Activation-matrix Gaussian jitter,I2 E.10; I2S _matrix.py/_weights.py,REQUIRED_28,,implemented_verified,Sd5d99cfeb4d6
+I2.matrix.13,Top-level matrix Gaussian jitter,I2 E.10; I2S _matrix.py/_weights.py,REQUIRED_28,,implemented_verified,Sd5d99cfeb4d6
+I2.matrix.14,Row normalization,I2 E.10; I2S _matrix.py/_weights.py,REQUIRED_28,,implemented_verified,Sd5d99cfeb4d6

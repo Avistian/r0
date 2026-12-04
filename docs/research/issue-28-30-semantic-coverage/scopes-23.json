@@ -1,0 +1,38 @@
+{
+  "S5d621e510463": {
+    "public_interfaces": [
+      "MeasurementStage",
+      "ObservationRequest",
+      "draw_measurements"
+    ],
+    "verified_scope": "MeasurementStage(log) binds literal natural log to ordered observations with strictly positive finite inputs; nonpositive values refuse without clipping/shift/redraw and roll back preceding noise draws. Seven public plus41 legacy checks and twoactual scalar/save-online/archive/resume witnesses pass. Signed-log1p remains a separate preserved adaptation.",
+    "remaining": "Caller specifies positive-domain source/preceding map and affected columns. Finite exp-then-log fixture is authored, not the undisclosed LimiX source input/selection distribution or complete source pipeline.",
+    "documentation": [
+      "https://github.com/Avistian/r0/blob/b089d39690c1e2a2029699f2522ed501500ca6aa/docs/issue-30-positive-log-measurement.md"
+    ],
+    "evidence": [],
+    "next_owner": "issue30",
+    "implementation_reference": "proposed PR265:b089d39690c1e2a2029699f2522ed501500ca6aa",
+    "source_fidelity": "qualified finite component/adaptation; no complete source-paper equivalence",
+    "remaining_kind": "source_assembly_and_qualification",
+    "independent_final_acceptance": "PENDING"
+  },
+  "S0b58963459f9": {
+    "public_interfaces": [
+      "kumo_categorical_converter_prior",
+      "CategoricalConverter.uses_uniforms"
+    ],
+    "verified_scope": "Explicit Kumo converter versions retain a stage2/3 uniform gate below0.15 and choose deterministic standardized-score argmax; stage1/nearest modes have no gate. Active output probabilities are one-hot, ties use lowest index, and emission uniforms/random ancestry are absent. Nine public tests plus36 actual tasks across stages/tasktypes verify decisions, conditional equations, intervention provenance and exact saved/online/archive/resume. PR260 c4e718d385fbf3f7d20ac4e77be22f3e349c5343 supplies the extracted typed materializer uses_uniforms bridge; eight actual first-population score/argmax and decoder checks retain the original RED and corrected GREEN.",
+    "remaining": "Independent per-converter gate addressing, caller catalogs, tie handling and inherited source-zero-nonfinite logit convention are explicit qualifications. The combined typed witness is first-population only, not all I2/Kumo/later-population combinations; no full Kumo joint-prior equivalence or frequency-estimate claim.",
+    "documentation": [
+      "https://github.com/Avistian/r0/blob/ab471ab3a665fd75571a7197b2868b4e3a073346/docs/issue-30-kumo-argmax-gate.md",
+      "https://github.com/Avistian/r0/blob/c4e718d385fbf3f7d20ac4e77be22f3e349c5343/docs/issue-30-typed-emission-uniform-contract.md"
+    ],
+    "evidence": [],
+    "next_owner": "issue30",
+    "implementation_reference": "proposed PR258:ab471ab3a665fd75571a7197b2868b4e3a073346",
+    "source_fidelity": "qualified finite component/adaptation; no complete source-paper equivalence",
+    "remaining_kind": "source_assembly_and_qualification",
+    "independent_final_acceptance": "PENDING"
+  }
+}

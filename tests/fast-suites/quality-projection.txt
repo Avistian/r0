@@ -1,0 +1,2 @@
+tests/priors/test_column_projection.py
+tests/generation/test_quality_projection.py

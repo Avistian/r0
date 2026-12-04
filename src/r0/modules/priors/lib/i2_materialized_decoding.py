@@ -29,6 +29,11 @@ from r0.modules.priors.lib.joint_root_realization import (
 )
 from r0.modules.priors.lib.joint_root_realization_decoding import joint_root_realization_from_dict
 from r0.modules.priors.lib.materialized_joint_graph import MaterializedJointGraph
+from r0.modules.priors.lib.materialized_parent_graph import MaterializedParentGraph
+from r0.modules.priors.lib.parent_function_realization import (
+    ParentCalibrationReceipt,
+    ParentFunctionRealization,
+)
 from r0.modules.priors.lib.raw_draw_capture import RawDrawLedger
 from r0.modules.priors.lib.raw_draw_records import RawDrawRecord
 from r0.modules.priors.lib.sampled_functional_graph import GraphCalibrationReceipt
@@ -36,7 +41,7 @@ from r0.modules.priors.lib.sampled_graph_decoding import construction_matches
 
 
 def validate_materialized_raw(
-    graph: MaterializedJointGraph,
+    graph: MaterializedJointGraph | MaterializedParentGraph,
     initial: tuple[GeneratorSnapshot, ...],
     final: tuple[GeneratorSnapshot, ...],
     pipeline_ranges: tuple[tuple[int, int], ...] = (),
@@ -66,14 +71,29 @@ def validate_materialized_raw(
                 values = sample_functional_prefix(
                     prefix,
                     rng=staged["calibration"],
-                    owner=("graph", "construction", f"node:{receipt.node}", "function-fit"),
+                    owner=(
+                        "graph",
+                        "construction",
+                        f"node:{receipt.node}",
+                        receipt.role
+                        if isinstance(receipt, ParentCalibrationReceipt)
+                        else "function-fit",
+                    ),
                     capture=capture,
                 )
             expected_draws = tuple(replace(r, sequence=r.sequence + i) for r in ledger.freeze())
             if not exact_frozen_equal(expected_draws, graph.raw[i : receipt.raw_stop]):
                 raise ValueError("materialized graph parent calibration transcript differs")
             parents = torch.cat(tuple(values.states[p] for p in receipt.parents), dim=1)
-            sample = getattr(graph.realizations[receipt.node], "calibration", None)
+            realization = graph.realizations[receipt.node]
+            if isinstance(receipt, ParentCalibrationReceipt):
+                from r0.modules.priors.lib.i2_parent_frozen import parent_calibration_values
+
+                if not isinstance(realization, ParentFunctionRealization):
+                    raise ValueError("parent calibration receipt has no parent function")
+                parents, sample = parent_calibration_values(realization, receipt.role, parents)
+            else:
+                sample = getattr(realization, "calibration", None)
             if sample is None or not torch.equal(
                 parents, torch.tensor(sample.sample, dtype=torch.float64)
             ):

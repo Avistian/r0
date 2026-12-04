@@ -1,0 +1,31 @@
+............F                                                            [100%]
+=================================== FAILURES ===================================
+_________ test_tiny_affine_loss_amplified_by_native_logits_is_refused __________
+
+    def test_tiny_affine_loss_amplified_by_native_logits_is_refused() -> None:
+        recipe = p.NativeCausalRecipe(
+            p.LinearRecipe(rows=16, context_rows=8, features=1, signal_features=1,
+                           active_features=1, task_type="binary", classes=2),
+            (
+                p.NativeCausalNode(p.FunctionalCausalNode(
+                    (), p.FrozenLinearFunction(((1e-16,),)), p.JointRootBase("gaussian", 1))),
+                p.NativeCausalNode(p.FunctionalCausalNode(
+                    (0,), p.FrozenLinearFunction(((0.0,), (1e16,)))),
+                    p.VariableDomain("binary", ("no", "yes"), "softmax")),
+            ), ((0, 0),), (1, 0))
+        source = p.generate_task(recipe, seed=3, task_id=7)
+        task = p.observe_sequence(source, p.ObservationSequence((
+            p.MeasurementObservationStage((p.MeasurementStage(
+                "affine", (0,), (("scale", 1e-300), ("shift", 1.0))),)),
+        )), seed=4)
+        report = p.explain_generation(task, source.query_indices[:2].tolist())["observed_class_probabilities"]
+>       assert report["status"] == "UNAVAILABLE"
+E       AssertionError: assert 'EXACT_FROZEN_MECHANISM' == 'UNAVAILABLE'
+E         
+E         - UNAVAILABLE
+E         + EXACT_FROZEN_MECHANISM
+
+tests/priors/test_observed_class_probabilities.py:354: AssertionError
+=========================== short test summary info ============================
+FAILED tests/priors/test_observed_class_probabilities.py::test_tiny_affine_loss_amplified_by_native_logits_is_refused
+1 failed, 12 passed in 2.67s

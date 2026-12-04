@@ -1,0 +1,74 @@
+{
+  "driver_sha256": "941b546a59bbcba463ad89d3ed9fbba5f9c9c0fc22cb46ed6f53458d9e8af0b8",
+  "literal_graph_distances": [
+    2,
+    null,
+    1
+  ],
+  "modes": {
+    "graph-aware": {
+      "archive_online_matches": 1,
+      "costs": {
+        "probed_candidates": 0,
+        "requested_candidates": 5,
+        "state_cells_upper_bound": 1920
+      },
+      "requested_candidates": 5,
+      "selected": [
+        2
+      ],
+      "statuses": [
+        "refused",
+        "refused",
+        "eligible",
+        "refused",
+        "refused"
+      ],
+      "unfilled": 2
+    },
+    "random": {
+      "archive_online_matches": 3,
+      "costs": {
+        "probed_candidates": 0,
+        "requested_candidates": 5,
+        "state_cells_upper_bound": 1920
+      },
+      "requested_candidates": 5,
+      "selected": [
+        0,
+        2,
+        1
+      ],
+      "statuses": [
+        "eligible",
+        "eligible",
+        "eligible",
+        "refused",
+        "refused"
+      ],
+      "unfilled": 0
+    },
+    "solvability-aware": {
+      "archive_online_matches": 1,
+      "costs": {
+        "probed_candidates": 3,
+        "requested_candidates": 5,
+        "state_cells_upper_bound": 1920
+      },
+      "requested_candidates": 5,
+      "selected": [
+        1
+      ],
+      "statuses": [
+        "probed",
+        "probed",
+        "probed",
+        "refused",
+        "refused"
+      ],
+      "unfilled": 2
+    }
+  },
+  "production_sha256": "779283a5768fc9afb11b4e7b1fc1facb6d7ebe3a4dfe6ab3c39442a72b11fd0c",
+  "trained": 0
+}

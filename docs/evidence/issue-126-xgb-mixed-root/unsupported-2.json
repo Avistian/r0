@@ -1,0 +1,204 @@
+{
+  "name": "Population XGBoost: batch-refit-reference \u00b7 mixed vector root with numeric descendant",
+  "controls": {
+    "topology": "xgboost-population",
+    "base": {
+      "task": {
+        "rows": 16,
+        "features": 2,
+        "signal_features": 2,
+        "active_features": 2,
+        "context_rows": 8,
+        "split": 0,
+        "noise_ratio": 0.0,
+        "task_type": "regression",
+        "classes": 0,
+        "separation": 1.0,
+        "class_offsets": [],
+        "version": "linear-v1"
+      },
+      "nodes": [
+        {
+          "equation": {
+            "parents": [],
+            "function": {
+              "matrix": [
+                [
+                  1.0,
+                  0.0
+                ],
+                [
+                  0.0,
+                  1.0
+                ],
+                [
+                  1.0,
+                  1.0
+                ]
+              ],
+              "version": "frozen-linear-function-v1"
+            },
+            "root": {
+              "family": "gaussian",
+              "width": 2,
+              "gaussian_factor": null,
+              "weights": null,
+              "factor": null,
+              "covariance_base": null,
+              "version": "joint-root-base-v1"
+            },
+            "noise_scale": [],
+            "exogenous": {
+              "inputs": {
+                "distribution": "gaussian",
+                "location": 0.0,
+                "scale": 1.0,
+                "df": 5.0,
+                "mixture_gap": 2.0,
+                "bound": null,
+                "version": "inputs-v1"
+              },
+              "version": "exogenous-v1",
+              "factor": [],
+              "geometry": "independent"
+            },
+            "noise_response": {
+              "offset": 1.0,
+              "strength": 0.0,
+              "power": 1.0
+            },
+            "pipeline": null,
+            "version": "functional-causal-node-v1"
+          },
+          "domains": [
+            {
+              "kind": "binary",
+              "vocabulary": [
+                "low",
+                "high"
+              ],
+              "emission": "softmax",
+              "thresholds": [],
+              "temperature": 1.0,
+              "version": "native-variable-domain-v1"
+            },
+            {
+              "kind": "continuous",
+              "vocabulary": [],
+              "emission": "identity",
+              "thresholds": [],
+              "temperature": 1.0,
+              "version": "native-variable-domain-v1"
+            }
+          ],
+          "version": "native-vector-node-v1"
+        },
+        {
+          "equation": {
+            "parents": [
+              0
+            ],
+            "function": {
+              "matrix": [
+                [
+                  1.0,
+                  2.0,
+                  3.0
+                ]
+              ],
+              "version": "frozen-linear-function-v1"
+            },
+            "root": null,
+            "noise_scale": [],
+            "exogenous": {
+              "inputs": {
+                "distribution": "gaussian",
+                "location": 0.0,
+                "scale": 1.0,
+                "df": 5.0,
+                "mixture_gap": 2.0,
+                "bound": null,
+                "version": "inputs-v1"
+              },
+              "version": "exogenous-v1",
+              "factor": [],
+              "geometry": "independent"
+            },
+            "noise_response": {
+              "offset": 1.0,
+              "strength": 0.0,
+              "power": 1.0
+            },
+            "pipeline": null,
+            "version": "functional-causal-node-v1"
+          },
+          "domains": [
+            {
+              "kind": "continuous",
+              "vocabulary": [],
+              "emission": "identity",
+              "thresholds": [],
+              "temperature": 1.0,
+              "version": "native-variable-domain-v1"
+            }
+          ],
+          "version": "native-vector-node-v1"
+        }
+      ],
+      "observed": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "target": [
+        1,
+        0
+      ],
+      "limits": {
+        "nodes": 1024,
+        "node_channels": 1024,
+        "total_channels": 8192,
+        "parameters": 1000000,
+        "working_bytes": 268435456
+      },
+      "version": "native-vector-causal-v1"
+    },
+    "plans": [
+      {
+        "node": 0,
+        "plan": {
+          "input_width": 2,
+          "output_width": 3,
+          "rows": 16,
+          "estimators": 2,
+          "depth": 2,
+          "max_bin": 256,
+          "objective": "reg:squarederror",
+          "learning_rate": 0.1,
+          "subsample": 1.0,
+          "colsample_bytree": 1.0,
+          "min_child_weight": 1.0,
+          "reg_lambda": 1.0,
+          "reg_alpha": 0.0,
+          "gamma": 0.0,
+          "version": "population-xgboost-hist-fit-plan-v1"
+        }
+      }
+    ],
+    "population": "batch-refit-reference",
+    "fit_seed": 71,
+    "fit_task_id": 73,
+    "engine": "PCG64",
+    "raw_limits": {
+      "draws": 100000,
+      "numbers": 1000000,
+      "working_bytes": 268435456,
+      "state_bytes": 1048576
+    }
+  }
+}

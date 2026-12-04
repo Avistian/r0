@@ -1,0 +1,36 @@
+"""Replay only the sampler's scalar stage to expose a declared rejection draw."""
+from dataclasses import asdict
+import numpy as np
+from r0.modules import priors as p
+from r0.modules.priors.lib.network_scalar_priors import resolve_scalar_law, realize_scalar
+from r0.modules.priors.lib.raw_draw_capture import RawDrawLedger
+
+def boundary(raw, seed):
+    controls=dict(raw)
+    while controls['topology'] not in ('network-hyperprior','network-latent-hyperprior'):
+        controls=controls['source']
+    profile=dict(controls['hyperprior']);template=dict(profile['template'])
+    cap=p.CausalLimits(**template.get("limits",{}));template['limits']=asdict(cap);profile['template']=template
+    request=p.hyperprior_request_from_dict(profile,limits=cap)
+    rng=np.random.default_rng(np.random.SeedSequence(seed).spawn(3)[0])
+    ledger=RawDrawLedger(limits=request.template.raw_limits)
+    values=[];violation=None
+    with ledger.transactions({'hyper':rng}) as (streams,capture):
+        stream=streams['hyper']
+        depth=realize_scalar(resolve_scalar_law(request.depth,stream,capture,'depth'),stream,capture,'depth')
+        values.append(asdict(depth))
+        hidden=depth.value-(1 if request.depth_semantics=='total-blocks' else 0)
+        if hidden != round(hidden):raise ValueError('Noninteger depth is not a classified cap refusal')
+        if not 0 <= hidden <= request.max_hidden_blocks:
+            violation={'kind':'hidden-block-count','value':hidden,'cap':request.max_hidden_blocks}
+        else:
+            law=resolve_scalar_law(request.width,stream,capture,'width')
+            for i in range(1 if request.width_scope=='shared' else int(hidden)):
+                value=realize_scalar(law,stream,capture,f'width:{i}')
+                values.append(asdict(value))
+                if value.value != round(value.value):raise ValueError('Noninteger width is not a classified cap refusal')
+                if not 1 <= value.value <= request.max_hidden_width:
+                    violation={'kind':'hidden-width','value':value.value,'cap':request.max_hidden_width}
+                    break
+    if violation is None:raise ValueError('No matching scalar cap violation found')
+    return {'method':'Exact scalar helpers/seed spawning from network_hyperprior_sampling; stops before weight sampling, not successful generation','source_seed':seed,'violation':violation,'scalars':values,'raw':[asdict(r) for r in ledger.freeze()]}

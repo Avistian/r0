@@ -19,7 +19,7 @@ from r0.modules.priors.lib.network_observation_sampling import (
     NetworkObservationChannel,
     SampledNetworkObservations,
 )
-from r0.modules.priors.lib.network_recipe import NetworkRecipe
+from r0.modules.priors.lib.network_recipe import LatentNetworkSource, NetworkRecipe
 from r0.modules.priors.lib.raw_draw_records import RawDrawLimits, RawDrawRecord
 
 _DEFAULT_LIMITS = CausalLimits()
@@ -40,7 +40,7 @@ def network_observation_request_from_dict(
     try:
         values = _object(data, NetworkObservationRequest)
         source = recipe_from_dict(values["source"], limits=limits)
-        if type(source) not in (NetworkRecipe, NetworkInnovationRecipe):
+        if type(source) not in (NetworkRecipe, LatentNetworkSource, NetworkInnovationRecipe):
             raise ValueError("observation source requires a standalone network")
         values["source"] = source
         values["raw_limits"] = RawDrawLimits(**_object(values["raw_limits"], RawDrawLimits))

@@ -19,6 +19,34 @@ def construction_envelope_trace(
     component: int | None,
     column_start: int,
 ) -> dict[str, Any] | None:
+    if version == "population-xgboost-intervention-chain-r0-v1":
+        from r0.modules.priors.lib.population_xgboost_chain_inspection import (
+            explain_population_xgboost_chain,
+        )
+
+        return explain_population_xgboost_chain(
+            task, indices, component=component, column_start=column_start, limits=limits
+        )
+    if version == "sampled-population-xgboost-policy-r0-v1":
+        from r0.modules.priors.lib.population_xgboost_policy_inspection import (
+            explain_population_xgboost_policy,
+        )
+
+        return explain_population_xgboost_policy(
+            task, indices, component=component, column_start=column_start, limits=limits
+        )
+    if version == "sampled-batch-intervention-policy-v1":
+        from r0.modules.priors.lib.batch_policy_output import explain_sampled_batch_policy
+
+        return explain_sampled_batch_policy(
+            task, indices, component=component, column_start=column_start, limits=limits
+        )
+    if version == "matched-batch-graph-intervention-v1":
+        from r0.modules.priors.lib.batch_intervention_inspection import explain_batch_intervention
+
+        return explain_batch_intervention(
+            task, indices, component=component, column_start=column_start, limits=limits
+        )
     if version == "direct-forest-task-realized-r0-v1":
         from r0.modules.priors.lib.direct_forest_inspection import explain_direct_forest
 

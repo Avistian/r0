@@ -1,0 +1,44 @@
+{
+  "name": "probability-forest-cpu",
+  "position_or_task_id": 0,
+  "stratum": null,
+  "seed_override": 0,
+  "inspection_caps": {
+    "nodes": 4096,
+    "node_channels": 1024,
+    "total_channels": 8192,
+    "parameters": 1000000,
+    "working_bytes": 1073741824
+  },
+  "stages": {
+    "generation": {
+      "status": "available"
+    },
+    "tree_inspection": {
+      "status": "available",
+      "trees": 3,
+      "notice": "Frozen tree mechanisms; leaf values and ensemble scores are distinct from final task targets. Zero-occupancy leaves remain visible.",
+      "selection": {
+        "total_retained_trees": 3,
+        "shown_trees": 3,
+        "truncated": false,
+        "scope": "requested original-row owners for large row-owned populations; otherwise all retained trees"
+      }
+    },
+    "response_inventory": {
+      "status": "available",
+      "components": [
+        "probability forest"
+      ],
+      "reason": null
+    },
+    "response_0": {
+      "status": "available",
+      "component": "probability forest",
+      "samples": 3
+    }
+  },
+  "episode_id": "1c6c189cd4c64efcc74faa78ded1aee8f2a06482cf44475afe2245d510311803",
+  "recipe_version": "probability-forest-request-r0-v1",
+  "seconds": 3.377
+}

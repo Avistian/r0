@@ -3,12 +3,15 @@
 import json
 from dataclasses import asdict, replace
 
-from r0.modules.priors.lib.causal_intervention_execution import intervention_execution
+from r0.modules.priors.lib.causal_intervention_execution import (
+    InterventionExecution,
+    intervention_execution,
+)
 from r0.modules.priors.lib.causal_intervention_generation import generate_intervened
 from r0.modules.priors.lib.functional_causal import FunctionalCausalRecipe
 from r0.modules.priors.lib.functional_causal_evaluation import functional_rng
 from r0.modules.priors.lib.gp_root_dags import GPRootDAGRecipe
-from r0.modules.priors.lib.gp_root_intervention import GPRootIntervention
+from r0.modules.priors.lib.gp_root_intervention import GPRootIntervention, GPRootInterventionSource
 from r0.modules.priors.lib.gp_root_intervention_decoding import gp_root_intervention_from_dict
 from r0.modules.priors.lib.representatives import encode, record_fingerprint
 from r0.modules.priors.lib.targets import adapt_targets
@@ -30,26 +33,7 @@ def generate_gp_root_intervention(
     task = generate_intervened(
         valid.change, seed=seed, task_id=task_id, execution=execution, root_populations=context
     )
-    if not isinstance(valid.base, GPRootDAGRecipe):
-        scores = valid.base.calibration.apply(task.scores)
-        if isinstance(valid.original.base, FunctionalCausalRecipe):
-            targets, probabilities, classes = adapt_targets(
-                valid.task,
-                scores,
-                noise_rng=execution.rng(
-                    lambda *keys: functional_rng(seed, task_id, *keys), "noise"
-                ),
-                label_rng=execution.rng(
-                    lambda *keys: functional_rng(seed, task_id, *keys), "labels"
-                ),
-            )
-        else:
-            if task.classes:
-                raise ValueError("direct categorical GP targets cannot receive numeric calibration")
-            targets, probabilities, classes = scores[:, 0], None, task.classes
-        task = replace(
-            task, scores=scores, targets=targets, probabilities=probabilities, classes=classes
-        )
+    task = apply_gp_source_calibration(task, valid.base, execution, seed=seed, task_id=task_id)
     config = asdict(valid)
     record = json.loads(task.recipe_json)
     record["recipe"] = config
@@ -75,3 +59,36 @@ def generate_gp_root_intervention(
             }
         ),
     )
+
+
+def apply_gp_source_calibration(
+    task: TrainingTask,
+    source: GPRootInterventionSource,
+    execution: InterventionExecution,
+    *,
+    seed: int,
+    task_id: int,
+) -> TrainingTask:
+    """Apply the retained source fit without fitting on intervention/query values."""
+    original = source if isinstance(source, GPRootDAGRecipe) else source.original
+    if not isinstance(source, GPRootDAGRecipe):
+        scores = source.calibration.apply(task.scores)
+        if isinstance(original.base, FunctionalCausalRecipe):
+            targets, probabilities, classes = adapt_targets(
+                original.task,
+                scores,
+                noise_rng=execution.rng(
+                    lambda *keys: functional_rng(seed, task_id, *keys), "noise"
+                ),
+                label_rng=execution.rng(
+                    lambda *keys: functional_rng(seed, task_id, *keys), "labels"
+                ),
+            )
+        else:
+            if task.classes:
+                raise ValueError("direct categorical GP targets cannot receive numeric calibration")
+            targets, probabilities, classes = scores[:, 0], None, task.classes
+        task = replace(
+            task, scores=scores, targets=targets, probabilities=probabilities, classes=classes
+        )
+    return task

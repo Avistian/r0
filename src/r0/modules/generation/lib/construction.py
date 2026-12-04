@@ -29,6 +29,20 @@ def construct_graph(
         raise ValueError("construction seed must be an integer in [0, 2**63)")
     fields = _tuples(controls)
     topology = fields.pop("topology")
+    if topology == "row-population-chain":
+        from r0.modules.generation.lib.population_chain_construction import (
+            construct_population_chain,
+        )
+
+        return construct_population_chain(fields, limits=limits)
+    if topology == "gp-intervention-chain":
+        from r0.modules.generation.lib.gp_chain_construction import construct_gp_chain
+
+        return construct_gp_chain(fields, limits=limits)
+    if topology == "intervention-chain":
+        from r0.modules.generation.lib.intervention_chain_construction import construct_chain
+
+        return construct_chain(fields, limits=limits)
     if topology == "edge-innovations":
         if set(fields) != {"source", "prior"}:
             raise ValueError("edge construction requires source and prior")
@@ -98,12 +112,14 @@ def construct_graph(
         )
 
         return construct_network_innovations(fields, seed=seed, limits=limits)
-    if topology == "network-hyperprior":
+    if topology in ("network-hyperprior", "network-latent-hyperprior"):
         from r0.modules.generation.lib.network_hyperprior_construction import (
             construct_hyperprior_network,
         )
 
-        return construct_hyperprior_network(fields, seed=seed, limits=limits)
+        return construct_hyperprior_network(
+            fields, seed=seed, limits=limits, latent=topology == "network-latent-hyperprior"
+        )
     if topology in ("network", "network-authored"):
         return construct_network(
             fields, seed=seed, limits=limits, authored=topology == "network-authored"
@@ -254,6 +270,12 @@ class GraphConstruction:
         self, limits: priors.CausalLimits, *, episode_seed: int = 0, task_id: int = 0
     ) -> priors.Recipe:
         fields = json.loads(self.controls_json)
+        if fields.get("topology") == "full-hyperprior-intervention":
+            from r0.modules.generation.lib.full_hyperprior_construction import (
+                construct_full_hyperprior,
+            )
+
+            return construct_full_hyperprior(self, limits, seed=episode_seed, task_id=task_id)
         if fields.get("topology") == "diverse-network-observations":
             from r0.modules.generation.lib.diverse_observation_construction import (
                 construct_diverse_network,

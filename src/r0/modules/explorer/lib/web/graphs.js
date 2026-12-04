@@ -3,11 +3,13 @@ let generationGraph = null, graphNode = null, graphScale = 1;
 function clearGraph() {
   clearGPPopulationMatrices();
   generationGraph = null; graphNode = null;
+  $("graph-connections-note").textContent = "";
   $("generation-graph").replaceChildren(); $("graph-downloads").replaceChildren();
   $("graph-detail").hidden = true; $("graph-tools").hidden = true;
   $("graph-note").textContent = "Built on demand from saved parameters. Dataset values remain unchanged.";
 }
 function resetGraph() {
+  $("graph-connections").value = "neighbors";
   $("graph-population").value="query";
   $("graph-rows").value = "0,3"; $("graph-column").value = 0;
   $("graph-component").replaceChildren(new Option("Whole task", "")); clearGraph();
@@ -18,6 +20,7 @@ function graphRequest() {
   return {...limits(), population:$("graph-population").value, indices: parts.map(Number), component: $("graph-component").value === "" ? null : number("graph-component"), column_start: number("graph-column")};
 }
 function graphStyle(node) {
+  if (/^(origin|parent|current):/.test(node.id)) return graphStyle({...node,id:node.id.split(":").slice(1).join(":")});
   if (node.id === "inputs") return {color:"#3674c5",light:"#eef5ff",kind:"INPUTS",icon:"x"};
   if (["weights","normals","noise","labels"].includes(node.id)) return {color:"#b7791f",light:"#fff8e8",kind:node.id === "weights" ? "PARAMETERS" : "RANDOM DRAW",icon:node.id === "noise" ? "ε" : "z"};
   if (["signal","target","logits","probabilities"].includes(node.id)) return {color:"#138470",light:"#eaf8f3",kind:node.id === "target" ? "TARGET" : "SIGNAL",icon:node.id === "target" ? "y" : "s"};
@@ -42,6 +45,7 @@ function drawGenerationGraph(graph) {
   $("graph-component").replaceChildren(new Option("Whole task", ""), ...Array.from({length: graph.component_count}, (_, i) => new Option(`Component ${i}`, i)));
   $("graph-component").value = selected;
   $("graph-note").textContent = `${graph.nodes.length} steps · ${graph.population_role==="fit"?"independent fitting":"original query"} rows ${graph.rows.join(", ")} · select any step to follow its inputs and outputs. Values show at most 32 columns; parameter lists show their first 32 items. Full parameters are in the dataset export.`;
+  if(["intervention_chain", "gp_intervention_chain", "row_population_intervention_chain"].includes(graph.kind)) $("graph-note").textContent = `${graph.nodes.length} steps · original rows ${graph.rows.join(", ")} · Origin → immediate parent → current. Sampling basis: ${graph.chain.basis}; ${graph.chain.steps} retained steps. Earlier hard clamps remain active after soft edits. ${graph.kind === "gp_intervention_chain" ? "Actual GP roots and original calibration are retained; no query fit. " : graph.kind === "row_population_intervention_chain" ? "Actual row-owned forest paths and original calibration are retained; no query fit. " : ""} Select a step to inspect at most 32 columns and bounded parameter previews.`;
   const positions = new Map(), counts = new Map();
   for (const node of graph.nodes) {
     const level = node.parents.length ? Math.max(...node.parents.map(id => positions.get(id).level)) + 1 : 0;
@@ -162,14 +166,34 @@ function graphMatrix(container, node) {
 }
 function selectGraphNode(id) {
   graphNode = generationGraph.nodes.find(node => node.id === id);
+  const mode = $("graph-connections").value, upstream = mode === "ancestors", activationView = mode === "activation", ancestors = new Set([id]);
+  const nodes = new Map(generationGraph.nodes.map(node => [node.id, node]));
+  const pending = [...graphNode.parents];
+  while (pending.length) {
+    const parent = pending.pop();
+    if (ancestors.has(parent)) continue;
+    ancestors.add(parent); pending.push(...nodes.get(parent).parents);
+  }
+  $("graph-connections-note").textContent = upstream
+    ? `${ancestors.size - 1} upstream generation steps for ${graphNode.label}. These are dependencies in the retained generation process, not a causal-effect estimate. Faded steps remain inspectable.`
+    : "Immediate inputs and outputs of the selected step are highlighted.";
+  if (activationView) {
+    const inspected = generationGraph.nodes.filter(n => n.parameters.inspection_diagnostics?.activation);
+    const flagged = inspected.filter(n => n.parameters.inspection_diagnostics.activation.flags.length);
+    const diagnostic = graphNode.parameters.inspection_diagnostics?.activation;
+    $("graph-connections-note").textContent = `${flagged.length} flagged of ${inspected.length} network activation steps with supported diagnostics, on these selected original rows only. Other mechanisms are unassessed. Boundary flags use at least 95% of selected rows; sigmoid/tanh tail tolerance is 1e-6. No filtering or resampling. ` + (diagnostic ? `${graphNode.label}: ${diagnostic.flags.join(", ") || "no boundary flag"}; per-channel boundary fractions: ${pretty(diagnostic.boundary_fraction)}. ${diagnostic.meaning}` : "Select a highlighted activation to inspect its flags and fractions.");
+  }
   document.querySelectorAll("#generation-graph [data-node]").forEach(node => {
     const selected = node.getAttribute("data-node") === id;
     node.setAttribute("aria-pressed", String(selected));
+    const flagged = Boolean(nodes.get(node.getAttribute("data-node")).parameters.inspection_diagnostics?.activation?.flags.length);
+    node.setAttribute("opacity", (upstream && !ancestors.has(node.getAttribute("data-node"))) || (activationView && !flagged && !selected) ? ".3" : "1");
     const card=node.querySelector(".graph-card"), style=graphStyle(graphNode);
     card.setAttribute("stroke-width",selected?2.5:1);card.setAttribute("stroke",selected?style.color:"#dce4ec");card.setAttribute("fill",selected?style.light:"white");
   });
   document.querySelectorAll("#generation-graph [data-from]").forEach(edge=>{
-    const active=edge.getAttribute("data-from")===id||edge.getAttribute("data-to")===id;
+    const from=edge.getAttribute("data-from"), to=edge.getAttribute("data-to");
+    const active=upstream ? ancestors.has(from) && ancestors.has(to) : from===id || to===id;
     edge.setAttribute("opacity",active?1:.35);edge.setAttribute("stroke",active?graphStyle(graphNode).color:"#a7b8c6");edge.setAttribute("stroke-width",active?2:1.5);
   });
   $("graph-detail").hidden = false; $("graph-node-title").textContent = graphNode.label;
@@ -199,3 +223,5 @@ $("graph-fit").onclick=fitGraph;
 $("graph-zoom-in").onclick=()=>setGraphZoom(graphScale*1.25);
 $("graph-zoom-out").onclick=()=>setGraphZoom(graphScale/1.25);
 $("graph-zoom-label").onclick=()=>setGraphZoom(1);
+
+$("graph-connections").onchange=()=>{if(graphNode)selectGraphNode(graphNode.id);};

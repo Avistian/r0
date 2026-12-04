@@ -9,7 +9,8 @@ from typing import Any, cast
 from r0.modules.explorer.lib.comparisons import SavedPair, create_pair, open_pair, pair_bundle
 from r0.modules.explorer.lib.construction import (
     caller_limits,
-    construction_examples,
+    construction_examples_payload,
+    construction_request,
     frozen_archive_version,
     guarded_archive_version,
     population_identity,
@@ -27,6 +28,7 @@ from r0.modules.explorer.lib.interventions import (
     intervention_download,
     saved_intervention,
 )
+from r0.modules.explorer.lib.observed_record import run_observed_record
 from r0.modules.explorer.lib.saved import load_saved, run_saved, run_saved_document
 from r0.modules.generation import RecipeSampling, RunRequest
 from r0.modules.priors import (
@@ -105,6 +107,19 @@ class ExplorerSession:
         self.intervention = None
 
     def request(self, action: str, data: dict[str, Any]) -> dict[str, Any]:
+        if action == "mixture_view":
+            from r0.modules.explorer.lib.mixture_actions import mixture_action
+
+            return mixture_action(self.output_dir, data)
+        if action == "seed_diversity":
+            from r0.modules.explorer.lib.seed_diversity import run_seed_diversity
+
+            return {action: run_seed_diversity(self.output_dir, data)}
+        from r0.modules.explorer.lib.intervention_chain_actions import chain_action
+
+        chain = chain_action(self, action, data)
+        if chain is not None:
+            return chain
         from r0.modules.explorer.lib.training_sampler import training_action
 
         training = training_action(self, action, data)
@@ -121,28 +136,9 @@ class ExplorerSession:
         if population is not None:
             return _identity_numbers(population, for_browser=True)
         if action == "construction_examples":
-            return {"examples": construction_examples()}
+            return construction_examples_payload()
         if action == "construct":
-            normalized = _identity_numbers(data, for_browser=False)
-            seed = normalized["construction_seed"]
-            if isinstance(seed, str) and seed.isdecimal():
-                seed = int(seed)
-            if type(seed) is not int:
-                raise ValueError("construction seed must be an integer")
-            request = {
-                "construction": {
-                    "controls_json": json.dumps(normalized["controls"], allow_nan=False),
-                    "seed": seed,
-                },
-                "seed": normalized["seed"],
-                "start": normalized["task_id"],
-                "count": 1,
-                "group_size": 1,
-                "max_seconds": data.get("max_seconds", 60),
-                "max_bytes": data.get("max_bytes", 256 * 1024**2),
-                "device": data.get("device", "cpu"),
-                "causal_limits": asdict(caller_limits(data)),
-            }
+            request = construction_request(data)
             self.task, self.archive, self.run = run_saved_document(self.output_dir, request)
             self.pair, self.edit = None, None
             self.intervention = None
@@ -161,7 +157,12 @@ class ExplorerSession:
             self.intervention = None
             return self._view()
         if action == "examples":
-            return {"examples": recipe_examples(), "output_dir": str(self.output_dir)}
+            examples = recipe_examples()
+            return {
+                "examples": examples,
+                "examples_json": {key: json.dumps(value) for key, value in examples.items()},
+                "output_dir": str(self.output_dir),
+            }
         if action == "view":
             return self._view()
         if action == "open_pair":
@@ -208,6 +209,12 @@ class ExplorerSession:
                     )
                 record = {**record, **cast(dict[str, Any], identity)}
             record = _identity_numbers(record, for_browser=False)
+            if "observation" in record:
+                self.task, self.archive, self.run = run_observed_record(
+                    self.output_dir, record, data
+                )
+                self.pair, self.edit, self.intervention = None, None, None
+                return self._view()
             device = data.get("device", record.get("execution", {}).get("device", "cpu"))
             if (
                 "sampling" not in record
@@ -290,6 +297,12 @@ class ExplorerSession:
         convolution = convolution_action(action, self.task, data, self.output_dir)
         if convolution is not None:
             return convolution
+        if action == "batch_replay":
+            from r0.modules.explorer.lib.batch_workbench import replay_batch
+
+            self.task, self.archive, self.run = replay_batch(self.output_dir, self.task, data)
+            self.pair = self.edit = self.intervention = None
+            return self._view()
         if action == "intervention_controls":
             return intervention_controls(self.task)
         if action in ("intervene", "sample_intervention_policy", "gp_target_edit"):

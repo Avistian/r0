@@ -13,6 +13,12 @@ def generate_sampled_native_vector(
     graph: SampledNativeVectorGraph, *, seed: int, task_id: int, device: str = "cpu"
 ) -> TrainingTask:
     graph.validate_replay()
+    return emit_validated_native_vector(graph, seed=seed, task_id=task_id, device=device)
+
+
+def emit_validated_native_vector(
+    graph: SampledNativeVectorGraph, *, seed: int, task_id: int, device: str = "cpu"
+) -> TrainingTask:
     task = generate_native_vector(graph.recipe, seed=seed, task_id=task_id, device=device)
     config = asdict(graph)
     source = {

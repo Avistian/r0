@@ -1,0 +1,37 @@
+id,option,source,disposition,notes,status,scope_group
+F1.tree.04,Tree-depth complexity control,F1 4.1/Table1/5.5/A.9,REQUIRED_28,,implemented_verified,S4a7238e77b57
+F1.tree.05,Paper reference base1024/depth1-25,F1 4.1/Table1/5.5/A.9,REQUIRED_28,Separate low-complexity references base32 and depth1-9.,implemented_verified,S4a7238e77b57
+F1.code.01,Sqrt-feature-subset split search,F1C synthetic_generator_forest.py,REQUIRED_28,DecisionTreeRegressor(max_features=sqrt).,implemented_verified,S4a7238e77b57
+F1.code.02,Exclusive integer upper bounds,F1C synthetic_generator_forest.py,REQUIRED_28,Code randint excludes max classes/depth/features; paper bounds shown as min/max.,implemented_verified,S4a7238e77b57
+F1.code.03,Base1000 default,F1C synthetic_generator_forest.py,REQUIRED_28,Paper reference base1024; source signature differs.,implemented_verified,S4a7238e77b57
+F1.code.04,Unused n_estimators argument,F1C synthetic_generator_forest.py,REQUIRED_28,Source constructs one tree; do not claim ensemble support.,implemented_verified,S4a7238e77b57
+F1.boundary.01,Output quantile uniformization,F1 4.1; F1C synthetic_generator_forest.py,INTERFACE_29_30,,implemented_verified,Sf5b83c2d73fa
+F1.boundary.02,Random uniform class buckets,F1 4.1; F1C synthetic_generator_forest.py,INTERFACE_29_30,,implemented_verified,Sf5b83c2d73fa
+F1.boundary.03,Categorical feature quantile/bucket mapping,F1 4.1; F1C synthetic_generator_forest.py,INTERFACE_29_30,,implemented_verified,Sf5b83c2d73fa
+F1.boundary.04,Geometric feature cardinality,F1 4.1; F1C synthetic_generator_forest.py,INTERFACE_29_30,,implemented_verified,Sf5b83c2d73fa
+F1.boundary.05,Standalone tree table generator,F1 4.1; F1C synthetic_generator_forest.py,INTERFACE_29_30,,implemented_verified,Sf5b83c2d73fa
+F1.boundary.06,TabPFN/forest outer mixture,F1 4.1; F1C synthetic_generator_forest.py,INTERFACE_29_30,,implemented_verified,S1c7bca814655
+PFN.function.01,Fixed RBF GP,PFN 5/6/E/F/Table5,SHARED_27_28,"length.6, output1, diagonal1e-4; plot-only length.1 distinct.",implemented_verified,Sb47293ed6b03
+PFN.function.02,Matern5/2 GP hyperprior,PFN 5/6/E/F/Table5,SHARED_27_28,"Gamma noise(.0001,1), output(2,.15), length(3,6), shape/rate convention.",implemented_verified,Sb47293ed6b03
+PFN.function.03,Gaussian-weight random BNN,PFN 5/6/E/F/Table5,SHARED_27_28,,implemented_unverified,S796ce05100fe
+PFN.function.04,Gaussian input BNN,PFN 5/6/E/F/Table5,SHARED_27_28,,implemented_unverified,S796ce05100fe
+PFN.function.05,Depth hyperprior,PFN 5/6/E/F/Table5,SHARED_27_28,,implemented_unverified,S796ce05100fe
+PFN.function.06,Width hyperprior,PFN 5/6/E/F/Table5,SHARED_27_28,,implemented_unverified,S796ce05100fe
+PFN.function.07,Beta sparsity hyperprior,PFN 5/6/E/F/Table5,SHARED_27_28,,implemented_unverified,S796ce05100fe
+PFN.function.08,Per-unit Gaussian noise,PFN 5/6/E/F/Table5,SHARED_27_28,,implemented_unverified,S796ce05100fe
+PFN.function.09,Tanh BNN,PFN 5/6/E/F/Table5,SHARED_27_28,,implemented_unverified,S796ce05100fe
+PFN.function.10,ReLU BNN,PFN 5/6/E/F/Table5,SHARED_27_28,,implemented_unverified,S796ce05100fe
+PFN.boundary.01,Median binary adapter,PFN 6/7/F/G,OUTSIDE_28,,implemented_verified,S346b0cec0b64
+PFN.boundary.02,Pencil-stroke image prior,PFN 6/7/F/G,OUTSIDE_28,,outside_scope,S006dd6fb3cca
+PFN.boundary.03,Real-data prior hyperparameter selection,PFN 6/7/F/G,OUTSIDE_28,,outside_scope,S006dd6fb3cca
+OP.function.01,Noisy MLP SCM,OP 2.1,REQUIRED_28,,implemented_verified,S91981804b592
+OP.function.02,Fitted XGBoost structural regressor,OP 2.1,REQUIRED_28,,implemented_verified,S5cf57a42c790
+OP.function.03,Fitted DT structural regressor,OP 2.1,REQUIRED_28,,implemented_verified,Sbc0f8f8b694b
+OP.function.04,Fitted ExtraTrees structural regressor,OP 2.1,REQUIRED_28,,implemented_verified,Sbc0f8f8b694b
+OP.function.05,Fitted RF structural regressor,OP 2.1,REQUIRED_28,,implemented_verified,Sbc0f8f8b694b
+OP.function.06,Direct sampled structural tree,OP 2.1,REQUIRED_28,,implemented_verified,S005550bd1e12
+OP.function.07,Feature-axis convolution,OP 2.1,REQUIRED_28,Paper says feature index; not L1 sample-axis operation.,implemented_verified,Sa5a556a2e366
+OP.function.08,RBF GP column draws,OP 2.1,REQUIRED_28,,implemented_verified,S2ed0cba075a4
+OP.function.09,Linear combination of GP columns,OP 2.1,REQUIRED_28,,implemented_verified,S2ed0cba075a4
+OP.function.10,Quadratic combination of GP columns,OP 2.1,REQUIRED_28,,implemented_verified,S2ed0cba075a4
+OP.function.11,MLP combination of GP columns,OP 2.1,REQUIRED_28,,implemented_verified,S2ed0cba075a4

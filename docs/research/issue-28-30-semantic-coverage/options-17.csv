@@ -1,0 +1,37 @@
+id,option,source,disposition,notes,status,scope_group
+I2.activation.17,Fractional-part modulo,I2 E; I2S _activation.py,REQUIRED_28,,implemented_verified,S3b09a3af49af
+I2.activation.18,Standard fixed/Relu-power/signed-power selector,I2 E; I2S _activation.py,REQUIRED_28,,implemented_verified,Sc2e6e0e95387
+I2.activation.19,Plain activation selector including reciprocal/integer powers,I2 E; I2S _activation.py,REQUIRED_28,,implemented_verified,S3b09a3af49af
+I2.activation.20,Input standardization,I2 E; I2S _activation.py,REQUIRED_28,,implemented_verified,S4cbd16d2f04b
+I2.activation.21,Input random rescaling,I2 E; I2S _activation.py,REQUIRED_28,,implemented_verified,S3b09a3af49af
+I2.activation.22,Input sample-derived shifts,I2 E; I2S _activation.py,REQUIRED_28,,implemented_verified,S3b09a3af49af
+I2.activation.23,Output standardization,I2 E; I2S _activation.py,REQUIRED_28,,implemented_verified,Scfc0573848ed
+I2.activation.24,Batch-scalar L2 normalization,I2 E; I2S _activation.py,REQUIRED_28,,implemented_verified,S3b09a3af49af
+M2.mechanism.01,Chain-plus-skip graph,M2 2.3,REQUIRED_28,,implemented_verified,S515b131c1b9f
+M2.mechanism.02,Variable-width vector nodes,M2 2.3,REQUIRED_28,,implemented_verified,Sb6f8d5c2e717
+M2.mechanism.03,MLP structural mapping,M2 2.3,REQUIRED_28,,implemented_verified,Sb6f8d5c2e717
+M2.mechanism.04,Decision-tree structural mapping,M2 2.3,REQUIRED_28,,implemented_verified,S1d81f9715997
+M2.mechanism.05,ExtraTrees structural mapping,M2 2.3,REQUIRED_28,,implemented_verified,S1d81f9715997
+M2.mechanism.06,Random-forest structural mapping,M2 2.3,REQUIRED_28,,implemented_verified,S1d81f9715997
+M2.mechanism.07,RFF GP structural mapping,M2 2.3,REQUIRED_28,,implemented_verified,Sb6f8d5c2e717
+M2.mechanism.08,Linear parent projections,M2 2.3,REQUIRED_28,,implemented_verified,Sb6f8d5c2e717
+M2.mechanism.09,Residual mean aggregation,M2 2.3,REQUIRED_28,,implemented_verified,Sb6f8d5c2e717
+M2.mechanism.10,Residual softmax-weighted aggregation,M2 2.3,REQUIRED_28,,implemented_verified,Sb6f8d5c2e717
+M2.mechanism.11,Residual MLP aggregation,M2 2.3,REQUIRED_28,,implemented_verified,Sb6f8d5c2e717
+M2.mechanism.12,Residual product aggregation,M2 2.3,REQUIRED_28,,implemented_verified,Sb6f8d5c2e717
+M2.mechanism.13,Residual maximum aggregation,M2 2.3,REQUIRED_28,,implemented_verified,Sb6f8d5c2e717
+M2.mechanism.14,Node standardization,M2 2.3,REQUIRED_28,,implemented_verified,S7aea50688265
+M2.mechanism.15,Node feature-importance scaling,M2 2.3,REQUIRED_28,,implemented_verified,S7aea50688265
+M2.mechanism.16,Node L2 normalization,M2 2.3,REQUIRED_28,,implemented_verified,S7aea50688265
+M2.selection.01,K-means variable selection,M2 2.3,INTERFACE_30,,implemented_verified,Sbe3ba2adc25b
+M2.selection.02,Farthest-point variable selection,M2 2.3,INTERFACE_30,,implemented_verified,Sbe3ba2adc25b
+M2.selection.03,Random variable selection,M2 2.3,INTERFACE_30,,implemented_unverified,S2c23bb1f12c9
+M2.selection.04,Quantile classification adapter,M2 2.3,INTERFACE_30,,implemented_verified,Sdc3dc9386728
+M2.selection.05,Posthoc feature categorization,M2 2.3,INTERFACE_30,,implemented_verified,S27b5185598e5
+M2.temporal.01,VAR mechanism,M2 2.3,INTERFACE_39,,outside_scope,S872925172e83
+M2.temporal.02,1D convolution,M2 2.3,INTERFACE_39,Axis must be explicit; do not count feature-axis implementation as row-axis coverage.,outside_scope,S872925172e83
+M2.outer.01,Standalone DT,M2 2.2,INTERFACE_29_30,,implemented_verified,S7c9ec6813a54
+M2.outer.02,Standalone ExtraTrees,M2 2.2,INTERFACE_29_30,,implemented_verified,S7c9ec6813a54
+M2.outer.03,Standalone GBDT,M2 2.2,INTERFACE_29_30,,implemented_verified,S7c9ec6813a54
+M2.outer.04,Standalone RF,M2 2.2,INTERFACE_29_30,,implemented_verified,S7c9ec6813a54
+M2.outer.05,Standalone directly sampled RF,M2 2.2,INTERFACE_29_30,,implemented_verified,S4ec4724b6c6d

@@ -1,0 +1,33 @@
+{
+  "status": "PASS",
+  "url": "http://127.0.0.1:8797/",
+  "steps": [
+    {
+      "case": "functional_three_step_chain",
+      "original": "b9bb868b3148a5c7ff86763bbbc9970e4a2fcd3932f0505042804b992e4d74c0",
+      "chain": "b67072d2cbb7d9d2f720b52c1e8a87d17a8771d531bd76671da421b94e03f3c1",
+      "ordered_basis": [
+        "origin",
+        "current",
+        "current"
+      ],
+      "failure_preserved_parent": true,
+      "exact_download": true,
+      "reopened": true,
+      "replayed": true,
+      "reset": true
+    }
+  ],
+  "trace": {
+    "scopes": 3,
+    "rows": [
+      9,
+      2,
+      9
+    ],
+    "nodes": 37,
+    "prior_clamp_retained": true
+  },
+  "family_switch_restored": true,
+  "browser_exceptions": 0
+}

@@ -1,0 +1,13 @@
+{
+  "candidate_id": "candidate-6",
+  "status": "unavailable",
+  "reason": "learning_curve_unavailable",
+  "report_status": "unavailable",
+  "report_reason": "insufficient_context",
+  "folds": [],
+  "skill": null,
+  "category": null,
+  "constant_loss": null,
+  "model_loss": null,
+  "loss_definition": null
+}

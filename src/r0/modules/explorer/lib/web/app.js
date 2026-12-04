@@ -1,8 +1,9 @@
 "use strict";
 const $ = id => document.getElementById(id);
 let examples = {}, current = null, busy = false;
+let editingObservedRecord = false;
 const number = id => Number($(id).value);
-const pretty = value => JSON.stringify(value, null, 2);
+const pretty = value => recipeJSONStringify(value);
 const format = value => {
   if (value === null) return "unavailable";
   const number = Number(value), magnitude = Math.abs(number);
@@ -13,7 +14,7 @@ const format = value => {
 
 async function request(action, data = {}) {
   if(current && isObservation(current.view.recipe.recipe) && action === "graph") data={...limits(),...data};
-  if (current && ["dual_target_view", "dual_target_export", "tree_workbench", "observation_view", "difficulty_view", "row", "parameters", "export", "curve", "gp_curve", "graph", "pair", "pair_export", "mechanism", "network_draft", "observation_draft", "edit", "edit_export", "intervention_controls", "intervene", "intervention_graph", "intervention_export", "population_calibrate", "population_query", "population_dag_replay", "population_dag_controls"].includes(action)) data = {...data, expected_episode_id: current.view.episode_id};
+  if (current && ["batch_replay", "rejection_view", "chain_controls", "chain_append", "chain_reset", "chain_replay", "observation_compare", "tree_response", "dual_target_view", "dual_target_export", "tree_workbench", "observation_view", "difficulty_view", "row", "parameters", "export", "curve", "gp_curve", "graph", "pair", "pair_export", "mechanism", "network_draft", "observation_draft", "edit", "edit_export", "intervention_controls", "intervene", "sample_intervention_policy", "gp_root_replay", "gp_root_controls", "gp_root_query", "gp_root_calibrate", "intervention_graph", "intervention_export", "population_calibrate", "population_query", "population_dag_replay", "population_dag_controls"].includes(action)) data = {...data, expected_episode_id: current.view.episode_id};
   if (["graph", "pair", "open_pair", "mechanism", "network_draft", "observation_draft", "edit", "intervention_controls"].includes(action)) data = {...data, ...explorationLimits()};
   if (window.r0request) return window.r0request(action, data);
   const response = await fetch("/api", {
@@ -47,12 +48,7 @@ async function act(message, work) {
   }
 }
 
-function parseRecipe() {
-  return JSON.parse($("recipe").value, (key, value) => {
-    if (key === "split" && typeof value === "number" && !Number.isSafeInteger(value)) throw new Error("Write large split identifiers as quoted decimal strings to preserve every digit.");
-    return value;
-  });
-}
+function parseRecipe() { return parseRecipeJSON($("recipe").value); }
 function fillControls(recipe) {
   const task = taskControls(recipe);
   const native=isCalibratedArchive(recipe) || ["native-causal-v1","sampled-native-graph-v1","native-vector-causal-v1","sampled-native-vector-graph-v1","converted-causal-v1","sampled-converted-graph-v1"].includes(recipe.version);
@@ -71,7 +67,7 @@ function updateRecipe(changed) {
     recipe=recipe.request || recipe;
   }
   const task = taskControls(recipe);
-  if (isCalibratedArchive(recipe) || recipe.version?.startsWith("sampled-") || ["fitted-functional-causal-v1","population-fitted-functional-causal-v1","xgboost-fitted-functional-causal-v1"].includes(recipe.version) || isObservation(recipe) || isConvolutionRecipe(recipe) || (isStandaloneNetwork(recipe) && !isPrototypeBatch(recipe))) throw new Error("Frozen construction archives are immutable. Use the mechanism editor below to create a linked edit, or sample a new graph.");
+  if (["intervention-chain-r0-v1", "gp-intervention-chain-r0-v1", "row-population-chain-r0-v1", "population-xgboost-intervention-chain-r0-v1"].includes(recipe.version) || isCalibratedArchive(recipe) || recipe.version?.startsWith("sampled-") || ["fitted-functional-causal-v1","population-fitted-functional-causal-v1","xgboost-fitted-functional-causal-v1"].includes(recipe.version) || isObservation(recipe) || isConvolutionRecipe(recipe) || (isStandaloneNetwork(recipe) && !isPrototypeBatch(recipe))) throw new Error("Frozen construction archives are immutable. Use the mechanism editor below to create a linked edit, or sample a new graph.");
   const fields = {rows: "rows", context: "context_rows", features: "features", active: "active_features", classes: "classes"};
   if (fields[changed]) task[fields[changed]] = number(changed);
   if (changed === "difficulty") task[task.task_type === "regression" ? "noise_ratio" : "separation"] = number("difficulty");
@@ -100,8 +96,14 @@ async function generate() {
   if (isCatalogConstruction()) return generateCatalogConstruction();
   const stored=current?.view?.recipe?.recipe;
   const batch=["prototype-batch-network-realized-v1","gp-column-recipe-v1"].includes(stored?.version) && $("recipe").value===pretty(stored);
-  const frozen=stored && !isPrototypeBatch(stored) && (stored.version?.startsWith("sampled-") || ["fitted-functional-causal-v1","population-fitted-functional-causal-v1","xgboost-fitted-functional-causal-v1"].includes(stored.version) || isStandaloneNetwork(stored) || isObservation(stored) || isConvolutionRecipe(stored)) && $("recipe").value===pretty(stored);
+  const frozen=stored && !isPrototypeBatch(stored) && (stored.version?.startsWith("sampled-") || ["intervention-chain-r0-v1","gp-intervention-chain-r0-v1", "row-population-chain-r0-v1", "population-xgboost-intervention-chain-r0-v1","fitted-functional-causal-v1","population-fitted-functional-causal-v1","xgboost-fitted-functional-causal-v1"].includes(stored.version) || isStandaloneNetwork(stored) || isObservation(stored) || isConvolutionRecipe(stored)) && $("recipe").value===pretty(stored);
   const identity={seed:$("seed").value,task_id:$("task-id").value};
+  if (editingObservedRecord && current?.view?.recipe?.observation) {
+    const record = current.view.recipe;
+    if ($("recipe").value !== pretty(stored) || String(record.seed) !== identity.seed || String(record.task_id) !== identity.task_id) throw new Error("Observed records replay their original source and identity. Select a new generator to author a different dataset.");
+    show(await request("generate", {record_json:current.recipe_json,...limits()}));
+    return;
+  }
   const candidate=parseRecipe();
   let taskOverride=false;
   if(stored?.version==="prototype-batch-network-realized-v1" && candidate.version==="prototype-batch-network-request-v1") {
@@ -109,7 +111,7 @@ async function generate() {
     delete original.source.task;delete check.source.task;
     taskOverride=pretty(original)===pretty(check);
   }
-  const payload=taskOverride ? {record_json:current.recipe_json,population_identity:identity,population_task:taskControls(candidate)} : batch ? {record_json:current.recipe_json,population_identity:identity} : frozen ? {record_json:current.recipe_json,frozen_identity:identity} : {recipe:parseRecipe(),...identity};
+  const payload=taskOverride ? {record_json:current.recipe_json,population_identity:identity,population_task:taskControls(candidate)} : batch ? {record_json:current.recipe_json,population_identity:identity} : frozen ? {record_json:current.recipe_json,frozen_identity:identity} : {record_json:`{"recipe":${$("recipe").value},"seed":${JSON.stringify(identity.seed)},"task_id":${JSON.stringify(identity.task_id)}}`};
   const result = await request("generate", {...payload,...limits()});
   show(result);
 }
@@ -248,6 +250,7 @@ $("next").onclick = () => act("Generating next task…", async () => {
   }
   await generate();
 });
+$("family").addEventListener("change", () => { editingObservedRecord = false; });
 $("family").onchange = () => fillControls(examples[$("family").value]);
 for (const id of ["rows", "context", "features", "active", "classes", "difficulty"]) $(id).onchange = () => act("Updating recipe…", async () => updateRecipe(id));
 $("recipe").onchange = () => act("Updating controls…", async () => fillControls(parseRecipe()));
@@ -269,7 +272,7 @@ $("export").onclick = () => act("Exporting every row…", async () => {
   download(result.name, new Blob([Uint8Array.from(atob(result.data), c => c.charCodeAt(0))], {type: result.mime}));
 });
 request("examples").then(result => {
-  examples = result.examples; $("family").replaceChildren(...Object.keys(examples).map(name => new Option(name, name)));
+  examples = Object.fromEntries(Object.entries(result.examples_json).map(([name, text]) => [name, parseRecipeJSON(text)])); $("family").replaceChildren(...Object.keys(examples).map(name => new Option(name, name)));
   $("output-dir").textContent = `Output folder: ${result.output_dir}`; fillControls(examples[$("family").value]);
   if (typeof refreshGeneratorCatalog === "function") refreshGeneratorCatalog();
 }).catch(error => {$("status").className = "error"; $("status").textContent = error.message;});

@@ -37,6 +37,7 @@ class NetworkHyperpriorRequest:
             (type(self), self.version)
             not in (
                 (NetworkHyperpriorRequest, "network-hyperprior-request-v1"),
+                (NetworkSharedOutputHyperpriorRequest, "network-shared-output-hyperprior-v1"),
                 (NetworkDropoutHyperpriorRequest, "network-dropout-hyperprior-request-v1"),
             )
             or type(self.template) is not NetworkSamplingRequest
@@ -68,10 +69,10 @@ class NetworkHyperpriorRequest:
                 "network hyperprior requires a fixed-output template and explicit laws/caps"
             )
         if self.bias_scale is not None and self.template.mask_profile.startswith(
-            ("p1-", "tabicl-")
+            ("p1-", "tabicl-", "pfn-original-")
         ):
             raise ValueError(
-                "Source mask profiles use uniform biases; a bias-scale draw would be unused"
+                "Source mask profiles own their bias law; a bias-scale draw would be unused"
             )
         self.admit()
 
@@ -80,7 +81,12 @@ class NetworkHyperpriorRequest:
         # Bounded cap tuple, never a source realization or silently truncated draw.
         maximum = replace(
             self.template,
-            widths=(self.max_hidden_width,) * self.max_hidden_blocks + self.template.widths,
+            widths=(self.max_hidden_width,) * self.max_hidden_blocks
+            + (
+                (self.max_hidden_width,)
+                if type(self) is NetworkSharedOutputHyperpriorRequest
+                else self.template.widths
+            ),
         )
         report = maximum.admit()
         numbers, draws = network_construction_cost(maximum)
@@ -104,6 +110,26 @@ class NetworkHyperpriorRequest:
             raise ValueError("hyperprior scalar raw budget exceeded before draws")
 
 
+@dataclass(frozen=True, slots=True)
+class NetworkSharedOutputHyperpriorRequest(NetworkHyperpriorRequest):
+    """One width realization supplies every latent layer, including the final layer."""
+
+    depth_semantics: str = "total-blocks"
+    version: str = "network-shared-output-hyperprior-v1"
+
+    def __post_init__(self) -> None:
+        if (
+            type(self.template) is not NetworkSamplingRequest
+            or self.width_scope != "shared"
+            or self.depth_semantics != "total-blocks"
+            or self.template.widths != (1,)
+        ):
+            raise ValueError(
+                "shared-output prior requires shared widths, total blocks and (1,) placeholder"
+            )
+        NetworkHyperpriorRequest.__post_init__(self)
+
+
 @dataclass(frozen=True, slots=True, kw_only=True)
 class NetworkDropoutHyperpriorRequest(NetworkHyperpriorRequest):
     """One authored unscaled Beta rate per network, with frozen individual-edge masks."""
@@ -118,7 +144,7 @@ class NetworkDropoutHyperpriorRequest(NetworkHyperpriorRequest):
             or self.dropout.rounded
             or type(self.template) is not NetworkSamplingRequest
             or self.template.families != ("individual-sparse",)
-            or self.template.mask_profile != "generic"
+            or self.template.mask_profile not in ("generic", "pfn-original-individual")
             or self.template.dropout_profile != "fixed"
             or self.template.dropout != 0
         ):

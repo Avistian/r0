@@ -6,7 +6,11 @@ from fractions import Fraction
 from typing import Any, cast
 
 from r0.modules.priors.lib.activation_sampling import finite_number
-from r0.modules.priors.lib.dirichlet_catalogs import DirichletCatalogWeights, catalog_policy
+from r0.modules.priors.lib.dirichlet_catalogs import (
+    DirichletCatalogWeights,
+    catalog_policy,
+    catalog_policy_parameter_count,
+)
 from r0.modules.priors.lib.parameter_preferences import (
     NumericalParameter,
     ParameterPreferences,
@@ -266,7 +270,7 @@ class CategoricalPreferences:
     @property
     def parameter_count(self) -> int:
         return (
-            (2 if catalog_policy(self.policy) is not None else 0)
+            catalog_policy_parameter_count(self.policy)
             + sum(p.parameter_count for p in self.preferences)
             + sum(d.parameter_count for d in self.draws)
         )
@@ -288,7 +292,7 @@ def raw_categorical_admission(data: dict[str, Any]) -> dict[str, int]:
         ),
         parameters=raw_parameter_count(raw_preferences)
         + raw_parameter_count(raw_draws)
-        + (2 if catalog_policy(data.get("policy", "shared")) is not None else 0),
+        + catalog_policy_parameter_count(data.get("policy", "shared")),
     )
 
 

@@ -1,0 +1,25 @@
+[
+  {
+    "name": "tabicl-retried-tree-cpu",
+    "low_cap_refusal": "source request exceeds caller limits",
+    "episode_id": "c7894a53e7c8ac3a8bcf2b89d03daf2681b2656e8e275689ffc81b8249ff190d",
+    "trees": 8,
+    "component": "recipe.attempts[0].retained_runtime.nodes[1].function",
+    "samples": 5
+  },
+  {
+    "name": "tabforest-batch-cpu",
+    "low_cap_refusal": "tree workbench has 1665 selected nodes; caller node limit is 1024 (hard maximum 4096)",
+    "episode_id": "c2042355f80493f40e469546ed38858eab7cbd2f889e1db3247d9b22edc36813",
+    "trees": 1,
+    "component": "recipe.fit.function",
+    "samples": 5
+  },
+  {
+    "name": "direct-forest-80-owners",
+    "episode_id": "c2ed18c92c2e6df2c3228ec8664a36e51e8afefbcfc7b4b6a9e13c7d50a6ff53",
+    "total": 160,
+    "shown": 4,
+    "response_owner": 79
+  }
+]

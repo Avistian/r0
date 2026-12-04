@@ -1,0 +1,4 @@
+{"task_id": 0, "error": "ValueError: categorical choice contract changed for a cached name", "failure_version": "generation-failure-v2", "stage": "source-generation", "reason": "unclassified", "exception_type": "ValueError"}
+{"task_id": 1, "error": "ValueError: categorical choice contract changed for a cached name", "failure_version": "generation-failure-v2", "stage": "source-generation", "reason": "unclassified", "exception_type": "ValueError"}
+{"task_id": 2, "error": "ValueError: categorical choice contract changed for a cached name", "failure_version": "generation-failure-v2", "stage": "source-generation", "reason": "unclassified", "exception_type": "ValueError"}
+{"task_id": 3, "error": "ValueError: categorical choice contract changed for a cached name", "failure_version": "generation-failure-v2", "stage": "source-generation", "reason": "unclassified", "exception_type": "ValueError"}

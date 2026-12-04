@@ -9,10 +9,22 @@ import numpy as np
 from r0.modules import priors as p
 from r0.modules.generation.lib.construction import GraphConstruction
 from r0.modules.priors.lib.generator_snapshot import snapshot_generator
+from r0.modules.priors.lib.i2_batch_geometry import I2BatchGeometryRequest
+from r0.modules.priors.lib.i2_batch_output import i2_batch_from_dict, i2_batch_request_from_dict
+from r0.modules.priors.lib.i2_converted_geometry import I2ConvertedGeometryRequest
+from r0.modules.priors.lib.i2_converted_output import (
+    i2_converted_from_dict,
+    i2_converted_request_from_dict,
+)
 from r0.modules.priors.lib.i2_geometry_output import (
     i2_geometry_from_dict,
     i2_geometry_request_from_dict,
 )
+from r0.modules.priors.lib.i2_typed_batch_decoding import (
+    i2_typed_batch_from_dict,
+    i2_typed_batch_request_from_dict,
+)
+from r0.modules.priors.lib.i2_typed_batch_geometry import I2TypedBatchRequest
 
 _ENGINES = ("PCG64", "PCG64DXSM", "Philox", "SFC64", "MT19937")
 
@@ -25,9 +37,24 @@ def i2_controls(construction: GraphConstruction, limits: p.CausalLimits):
         or raw["engine"] not in _ENGINES
     ):
         raise ValueError("I2 construction requires complete known controls")
-    request = i2_geometry_request_from_dict(raw["request"], limits=limits)
+    request = (
+        i2_typed_batch_request_from_dict(raw["request"], limits=limits)
+        if raw["request"].get("version") == "i2-typed-actual-batch-request-v1"
+        else i2_converted_request_from_dict(raw["request"], limits=limits)
+        if raw["request"].get("version") == "i2-converted-geometry-request-v1"
+        else i2_batch_request_from_dict(raw["request"], limits=limits)
+        if raw["request"].get("version") == "i2-actual-batch-request-v1"
+        else i2_geometry_request_from_dict(raw["request"], limits=limits)
+    )
     if json.dumps(raw["task"], sort_keys=True) != json.dumps(
-        asdict(request.geometry.task), sort_keys=True
+        asdict(
+            request.task
+            if isinstance(
+                request, I2BatchGeometryRequest | I2ConvertedGeometryRequest | I2TypedBatchRequest
+            )
+            else request.geometry.task
+        ),
+        sort_keys=True,
     ):
         raise ValueError("I2 construction task differs from its geometry template")
     return request, raw["engine"]
@@ -52,6 +79,36 @@ def construct_i2_geometry(
 ):
     request, engine = i2_controls(construction, limits)
     streams = i2_streams(construction, engine, seed=seed, task_id=task_id)
+    if isinstance(request, I2TypedBatchRequest):
+        return p.sample_i2_typed_batch(
+            request,
+            seed=seed,
+            task_id=task_id,
+            named_rng=streams[0],
+            raw_rng=streams[1],
+            calibration_rng=streams[2],
+            fit_rng=streams[3],
+        )
+    if isinstance(request, I2ConvertedGeometryRequest):
+        return p.sample_i2_converted_geometry(
+            request,
+            seed=seed,
+            task_id=task_id,
+            named_rng=streams[0],
+            raw_rng=streams[1],
+            calibration_rng=streams[2],
+            fit_rng=streams[3],
+        )
+    if isinstance(request, I2BatchGeometryRequest):
+        return p.sample_i2_batch_geometry(
+            request,
+            seed=seed,
+            task_id=task_id,
+            named_rng=streams[0],
+            raw_rng=streams[1],
+            calibration_rng=streams[2],
+            fit_rng=streams[3],
+        )
     return p.sample_i2_geometry(
         request,
         named_rng=streams[0],
@@ -65,9 +122,14 @@ def i2_record_matches(record: dict[str, Any], request: Any, task_id: int) -> boo
     limits = request.causal_limits or p.CausalLimits()
     expected, engine = i2_controls(request.construction, limits)
     try:
-        recipe = i2_geometry_from_dict(record["recipe"], limits=limits)
+        recipe = decode_i2_candidate(record["recipe"], limits)
+        source = (
+            expected.source
+            if isinstance(expected, I2BatchGeometryRequest | I2TypedBatchRequest)
+            else expected
+        )
         initial = tuple(
-            snapshot_generator(rng, byte_limit=expected.proposals.raw_limits.state_bytes)
+            snapshot_generator(rng, byte_limit=source.proposals.raw_limits.state_bytes)
             for rng in i2_streams(request.construction, engine, seed=request.seed, task_id=task_id)
         )
         return (
@@ -80,3 +142,15 @@ def i2_record_matches(record: dict[str, Any], request: Any, task_id: int) -> boo
         )
     except (ValueError, KeyError, TypeError, AttributeError):
         return False
+
+
+def decode_i2_candidate(data: dict[str, Any], limits: p.CausalLimits):
+    return (
+        i2_typed_batch_from_dict(data, limits=limits)
+        if data.get("version") == "sampled-i2-typed-actual-batch-v1"
+        else i2_converted_from_dict(data, limits=limits)
+        if data.get("version") == "sampled-i2-converted-geometry-v1"
+        else i2_batch_from_dict(data, limits=limits)
+        if data.get("version") == "sampled-i2-actual-batch-v1"
+        else i2_geometry_from_dict(data, limits=limits)
+    )

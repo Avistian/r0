@@ -1,0 +1,443 @@
+{
+  "driver_sha256": "05f378b133c3b21132e91dc583d646b2a406b3e7e61e620ec9ba451e5ce344ec",
+  "cases": [
+    {
+      "family": "lin",
+      "run": {
+        "attempted": 2,
+        "completed": 2,
+        "failed": 0,
+        "pending": 0,
+        "status": "COMPLETE"
+      },
+      "tasks": [
+        {
+          "task_id": 0,
+          "selected": [
+            0
+          ],
+          "replacement_parameters": [
+            []
+          ],
+          "source_task_id": "10dc719393331d16a877f6a1aeb449a244e9ffc227258c57dd5ace1231647f93",
+          "scalar_linear_error": 4.440892098500626e-16,
+          "saved_online_replay": "PASS",
+          "parents_roots_exogenous_preserved": true
+        },
+        {
+          "task_id": 1,
+          "selected": [
+            1
+          ],
+          "replacement_parameters": [
+            []
+          ],
+          "source_task_id": "695cd2e29cbb9fee79a4f07ed965b5b34fcfe4246e78681aeef9c50ada201571",
+          "scalar_linear_error": 8.881784197001252e-16,
+          "saved_online_replay": "PASS",
+          "parents_roots_exogenous_preserved": true
+        }
+      ],
+      "status": "PASS"
+    },
+    {
+      "family": "quad",
+      "run": {
+        "attempted": 2,
+        "completed": 2,
+        "failed": 0,
+        "pending": 0,
+        "status": "COMPLETE"
+      },
+      "tasks": [
+        {
+          "task_id": 0,
+          "selected": [
+            0
+          ],
+          "replacement_parameters": [
+            []
+          ],
+          "source_task_id": "bb741fe67ade23f9dcc298bcb3a28498c60424fa3512c643c097213b7817a672",
+          "scalar_linear_error": null,
+          "saved_online_replay": "PASS",
+          "parents_roots_exogenous_preserved": true
+        },
+        {
+          "task_id": 1,
+          "selected": [
+            1
+          ],
+          "replacement_parameters": [
+            []
+          ],
+          "source_task_id": "7870118b83f3c08010a34a1f55a662e5153d194863837e65970e4464df167de5",
+          "scalar_linear_error": null,
+          "saved_online_replay": "PASS",
+          "parents_roots_exogenous_preserved": true
+        }
+      ],
+      "status": "PASS"
+    },
+    {
+      "family": "gp",
+      "run": {
+        "attempted": 2,
+        "completed": 2,
+        "failed": 0,
+        "pending": 0,
+        "status": "COMPLETE"
+      },
+      "tasks": [
+        {
+          "task_id": 0,
+          "selected": [
+            0
+          ],
+          "replacement_parameters": [
+            [
+              [
+                "a",
+                14.589149155995187
+              ],
+              [
+                "product_kernel",
+                true
+              ]
+            ]
+          ],
+          "source_task_id": "e425a0a0cc4eb901068877071491c029757222f977e2e561f32e64844b338b1b",
+          "scalar_linear_error": null,
+          "saved_online_replay": "PASS",
+          "parents_roots_exogenous_preserved": true
+        },
+        {
+          "task_id": 1,
+          "selected": [
+            1
+          ],
+          "replacement_parameters": [
+            [
+              [
+                "a",
+                12.015734781192654
+              ],
+              [
+                "product_kernel",
+                true
+              ]
+            ]
+          ],
+          "source_task_id": "71052f1dcf5ab821e189b39d14216429766793fdec58f191ecf9eaa9d4ef7c2b",
+          "scalar_linear_error": null,
+          "saved_online_replay": "PASS",
+          "parents_roots_exogenous_preserved": true
+        }
+      ],
+      "status": "PASS"
+    },
+    {
+      "family": "tree",
+      "run": {
+        "attempted": 2,
+        "completed": 2,
+        "failed": 0,
+        "pending": 0,
+        "status": "COMPLETE"
+      },
+      "tasks": [
+        {
+          "task_id": 0,
+          "selected": [
+            0
+          ],
+          "replacement_parameters": [
+            [
+              [
+                "trees",
+                11
+              ],
+              [
+                "depth",
+                5
+              ]
+            ]
+          ],
+          "source_task_id": "e6770cdddd65f603a3c7284d0715ffded46e8d6720696f6262f03ad9f6a8e2c0",
+          "scalar_linear_error": null,
+          "saved_online_replay": "PASS",
+          "parents_roots_exogenous_preserved": true
+        },
+        {
+          "task_id": 1,
+          "selected": [
+            1
+          ],
+          "replacement_parameters": [
+            [
+              [
+                "trees",
+                1
+              ],
+              [
+                "depth",
+                5
+              ]
+            ]
+          ],
+          "source_task_id": "6a6c01159fe5cc3d87b801103355f53edc12f13fa3455e580a7542f8a6e1a44d",
+          "scalar_linear_error": null,
+          "saved_online_replay": "PASS",
+          "parents_roots_exogenous_preserved": true
+        }
+      ],
+      "status": "PASS"
+    },
+    {
+      "family": "disc",
+      "run": {
+        "attempted": 2,
+        "completed": 2,
+        "failed": 0,
+        "pending": 0,
+        "status": "COMPLETE"
+      },
+      "tasks": [
+        {
+          "task_id": 0,
+          "selected": [
+            1
+          ],
+          "replacement_parameters": [
+            [
+              [
+                "centers",
+                2
+              ],
+              [
+                "distance_p",
+                1.9180774917523529
+              ]
+            ]
+          ],
+          "source_task_id": "63a63dff3ab633d415c4b3c700e0c6f28f08c92d75ad86905e9a6b6cf82834b3",
+          "scalar_linear_error": null,
+          "saved_online_replay": "PASS",
+          "parents_roots_exogenous_preserved": true
+        },
+        {
+          "task_id": 1,
+          "selected": [
+            0
+          ],
+          "replacement_parameters": [
+            [
+              [
+                "centers",
+                6
+              ],
+              [
+                "distance_p",
+                0.6497295534020042
+              ]
+            ]
+          ],
+          "source_task_id": "98f54fa1f7bf87a1d636ce1b48879869b185b2a1169b44e187534147d46c76eb",
+          "scalar_linear_error": null,
+          "saved_online_replay": "PASS",
+          "parents_roots_exogenous_preserved": true
+        }
+      ],
+      "status": "PASS"
+    },
+    {
+      "family": "em",
+      "run": {
+        "attempted": 2,
+        "completed": 2,
+        "failed": 0,
+        "pending": 0,
+        "status": "COMPLETE"
+      },
+      "tasks": [
+        {
+          "task_id": 0,
+          "selected": [
+            1
+          ],
+          "replacement_parameters": [
+            [
+              [
+                "components",
+                8
+              ],
+              [
+                "spread_factor",
+                0.36061139159739974
+              ],
+              [
+                "distance_p",
+                1.7927615882137438
+              ],
+              [
+                "distance_q",
+                1.7335061038467683
+              ]
+            ]
+          ],
+          "source_task_id": "20ae96a2ed2f77d9a502f374ab910335de0b45c17ede5d4a732dcd3e932653a2",
+          "scalar_linear_error": null,
+          "saved_online_replay": "PASS",
+          "parents_roots_exogenous_preserved": true
+        },
+        {
+          "task_id": 1,
+          "selected": [
+            1
+          ],
+          "replacement_parameters": [
+            [
+              [
+                "components",
+                13
+              ],
+              [
+                "spread_factor",
+                0.4385961712112678
+              ],
+              [
+                "distance_p",
+                3.47398782781106
+              ],
+              [
+                "distance_q",
+                1.6758020228011485
+              ]
+            ]
+          ],
+          "source_task_id": "9d85feebad9ea400075d326487c380a003116f667079d606e90bcdfb128ce9cc",
+          "scalar_linear_error": null,
+          "saved_online_replay": "PASS",
+          "parents_roots_exogenous_preserved": true
+        }
+      ],
+      "status": "PASS"
+    },
+    {
+      "family": "mlp",
+      "run": {
+        "attempted": 2,
+        "completed": 2,
+        "failed": 0,
+        "pending": 0,
+        "status": "COMPLETE"
+      },
+      "tasks": [
+        {
+          "task_id": 0,
+          "selected": [
+            1
+          ],
+          "replacement_parameters": [
+            [
+              [
+                "width",
+                6
+              ],
+              [
+                "layers",
+                1
+              ],
+              [
+                "start_activation",
+                false
+              ],
+              [
+                "end_activation",
+                true
+              ]
+            ]
+          ],
+          "source_task_id": "3eddaf2812416a65f112e641f13b542ce9a46d4f64f1e9784e76df9666211ab8",
+          "scalar_linear_error": null,
+          "saved_online_replay": "PASS",
+          "parents_roots_exogenous_preserved": true
+        },
+        {
+          "task_id": 1,
+          "selected": [
+            0
+          ],
+          "replacement_parameters": [
+            [
+              [
+                "width",
+                8
+              ],
+              [
+                "layers",
+                2
+              ],
+              [
+                "start_activation",
+                true
+              ],
+              [
+                "end_activation",
+                false
+              ]
+            ]
+          ],
+          "source_task_id": "3fa02ad7d3299999b13beebd047d34dc74345d7e7eb213e438a4ed47b1838127",
+          "scalar_linear_error": null,
+          "saved_online_replay": "PASS",
+          "parents_roots_exogenous_preserved": true
+        }
+      ],
+      "status": "PASS"
+    },
+    {
+      "family": "prod",
+      "run": {
+        "attempted": 2,
+        "completed": 2,
+        "failed": 0,
+        "pending": 0,
+        "status": "COMPLETE"
+      },
+      "tasks": [
+        {
+          "task_id": 0,
+          "selected": [
+            0
+          ],
+          "replacement_parameters": [
+            []
+          ],
+          "source_task_id": "b012214c6a83e26d1e44cebaae447cfb571593626e8db0adaae5c40c3eea86b3",
+          "scalar_linear_error": null,
+          "saved_online_replay": "PASS",
+          "parents_roots_exogenous_preserved": true
+        },
+        {
+          "task_id": 1,
+          "selected": [
+            1
+          ],
+          "replacement_parameters": [
+            []
+          ],
+          "source_task_id": "b2b3bc1a41295f5578dd2770b76f3e858887b9ff2c659503854f5fd2f83b72c1",
+          "scalar_linear_error": null,
+          "saved_online_replay": "PASS",
+          "parents_roots_exogenous_preserved": true
+        }
+      ],
+      "status": "PASS"
+    }
+  ],
+  "training_updates": 0,
+  "rerolls": 0,
+  "scope": "TA selection and family retention; explicit r0 full priors and Gaussian calibration",
+  "status": "PASS"
+}

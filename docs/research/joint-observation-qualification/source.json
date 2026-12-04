@@ -1,0 +1,11 @@
+{
+  "driver_sha256": {
+    "cases.py": "ef15e142f2eec89240071e1444693eb5a22c99b660d4020f40cd93e6f448f981",
+    "run.py": "8c963e2ee91f769027f877eef517fd345693aa480a62c7485a4d4873e41c3314"
+  },
+  "platform": "Linux-6.6.87.2-microsoft-standard-WSL2-aarch64-with-glibc2.39",
+  "python": "3.12.3",
+  "source_head": "7d0da5103124c124cdb84b7d5ee6173501512896",
+  "torch": "2.15.0+cpu",
+  "version": "joint-observation-qualification-v1"
+}

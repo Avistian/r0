@@ -25,6 +25,7 @@ _DEFAULTS: dict[str, dict[str, float]] = {
     "quadratic-mix": {},
     "signed-power": {"power": 1.0},
     "signed-log1p": {},
+    "log": {},
     "tanh": {},
     "sin": {},
     "exp": {},
@@ -191,6 +192,10 @@ def _apply(
             return output
         case "signed-power":
             return np.sign(x) * np.abs(x) ** p["power"]
+        case "log":
+            if np.any(x <= 0):
+                raise ValueError("log measurement requires strictly positive values")
+            return np.log(x)
         case "signed-log1p":
             return np.sign(x) * np.log1p(np.abs(x))
         case "tanh":

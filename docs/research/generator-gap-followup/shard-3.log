@@ -1,0 +1,66 @@
+........................................................................ [  6%]
+........................................................................ [ 13%]
+........................................................................ [ 19%]
+........................................................................ [ 26%]
+........................................................................ [ 33%]
+........................................................................ [ 39%]
+........................................................................ [ 46%]
+........................................................................ [ 53%]
+........................................................................ [ 59%]
+........................................................................ [ 66%]
+........................................................................ [ 73%]
+........................................................................ [ 79%]
+........................................................................ [ 86%]
+........................................................................ [ 93%]
+........................................................................ [ 99%]
+..                                                                       [100%]
+=============================== warnings summary ===============================
+tests/priors/test_entropy_selection.py::test_entropy_ties_are_stable_and_native_category_codes_are_refused
+  /home/avist/Projects/r0/.venv/lib/python3.12/site-packages/numpy/_core/_methods.py:190: RuntimeWarning: overflow encountered in square
+    x = um.square(x, out=x)
+
+tests/priors/test_gp_sampled_policy.py::test_gp_policy_preflight_and_late_failure_keep_all_streams
+  /tmp/r0-gap-followup-review/src/r0/modules/priors/lib/typed_policy_parameters.py:41: RuntimeWarning: overflow encountered in multiply
+    values = law.location + law.scale * raw
+
+tests/priors/test_population_forest_sampling.py: 24 warnings
+  /home/avist/Projects/r0/.venv/lib/python3.12/site-packages/sklearn/ensemble/_bootstrap.py:64: UserWarning: Using the fractional value max_samples=0.5 when the number of samples is 1 results in a low number (1) of bootstrap samples. We recommend passing `max_samples` as an integer instead.
+    warn(
+
+tests/priors/test_population_forest_sampling.py::test_standalone_mixed_recipe_roundtrip
+  /home/avist/Projects/r0/.venv/lib/python3.12/site-packages/sklearn/ensemble/_bootstrap.py:64: UserWarning: Using the fractional value max_samples=0.5 when the number of samples is 7 results in a low number (3) of bootstrap samples. We recommend passing `max_samples` as an integer instead.
+    warn(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+============================= slowest 30 durations =============================
+73.35s call     tests/generation/test_tabicl_fixed_construction.py::test_runner_identity_matches_direct_api_and_archive_without_fresh_sampling
+55.81s call     tests/generation/test_campaign.py::test_expanded_resource_shard_saves_and_resumes[structural.tree.wide-noisy]
+36.71s call     tests/priors/test_gp_sampled_policy.py::test_gp_sampled_pair_retains_complete_source[vector-2]
+34.62s call     tests/priors/test_gp_sampled_policy.py::test_gp_sampled_pair_retains_complete_source[native-2]
+33.01s call     tests/priors/test_gp_sampled_policy.py::test_gp_sampled_pair_retains_complete_source[converted-2]
+32.55s call     tests/priors/test_gp_sampled_policy.py::test_gp_sampled_pair_retains_complete_source[functional-2]
+31.59s call     tests/explorer/test_gp_target_edit_workbench.py::test_gp_target_editor_guard_reopen_export_and_rollback
+24.03s call     tests/explorer/test_typed_policy_workbench.py::test_typed_category_pair_reopen_trace_frozen_next_and_rollback
+20.25s call     tests/explorer/test_notebook.py::test_notebook_registers_callback_and_returns_structured_errors[Explicit causal graph]
+20.05s call     tests/priors/test_calibrated_query_prospective.py::test_next_wrapper_depth_rejects_before_restoration
+17.85s call     tests/priors/test_gp_sampled_policy.py::test_gp_sampled_pair_retains_complete_source[vector-1]
+17.15s call     tests/priors/test_gp_sampled_policy.py::test_gp_sampled_pair_retains_complete_source[native-1]
+16.82s call     tests/explorer/test_notebook.py::test_notebook_registers_callback_and_returns_structured_errors[Typed categorical converter pipelines]
+16.26s call     tests/priors/test_gp_sampled_policy.py::test_gp_sampled_pair_retains_complete_source[functional-1]
+15.81s call     tests/priors/test_gp_sampled_policy.py::test_gp_sampled_pair_retains_complete_source[converted-1]
+13.95s call     tests/cli/test_adaptive_cli.py::test_cli_round_resume_interrupted_advance_recovery
+12.91s call     tests/explorer/test_xgboost_curves.py::test_fitted_curve_matches_native_model_and_preserves_archive[multi:softprob]
+12.81s call     tests/explorer/test_xgboost_curves.py::test_fitted_curve_matches_native_model_and_preserves_archive[reg:squarederror]
+12.72s call     tests/explorer/test_matched_network_workbench.py::test_matched_authored_edit_policy_is_explicit_and_preserves_population[raw]
+12.56s call     tests/explorer/test_xgboost_curves.py::test_fitted_curve_matches_native_model_and_preserves_archive[binary:logistic]
+12.48s call     tests/explorer/test_matched_network_workbench.py::test_matched_authored_edit_policy_is_explicit_and_preserves_population[recalibrate]
+12.41s call     tests/explorer/test_matched_network_workbench.py::test_matched_workbench_identity_metadata_and_guard
+11.97s call     tests/explorer/test_matched_network_workbench.py::test_matched_invalid_policy_and_calibration_failure_preserve_baseline
+10.99s call     tests/explorer/test_typed_policy_workbench.py::test_public_request_decoder_admits_before_original_sampled_restore
+10.89s call     tests/priors/test_i2_geometry.py::test_saved_table_inspection_and_mutation[regression]
+10.79s call     tests/priors/test_gp_root_interventions.py::test_gp_hard_pair_preserves_unaffected_column_and_fixed_fit[vector]
+10.77s call     tests/priors/test_gp_root_interventions.py::test_gp_hard_pair_preserves_unaffected_column_and_fixed_fit[native]
+10.57s call     tests/priors/test_gp_root_interventions.py::test_gp_hard_pair_preserves_unaffected_column_and_fixed_fit[functional]
+10.49s call     tests/generation/test_sampled_observation_runs.py::test_guarded_resume_and_changed_prior_refused
+10.33s call     tests/priors/test_i2_geometry.py::test_saved_table_inspection_and_mutation[multiclass]
+1082 passed, 7711 deselected, 27 warnings in 1225.21s (0:20:25)

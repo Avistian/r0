@@ -1,0 +1,33 @@
+{
+  "status": "PASS",
+  "url": "http://127.0.0.1:8797/",
+  "steps": [
+    {
+      "case": "population_xgboost_three_step_chain",
+      "original": "dfbe2ed40efd5f63d76fae5ecdca5dbf7819cf24c2bf57383b22e75e6b6e83ab",
+      "chain": "d1c619764f4803dd63d69baf9d9a522dee2374859862cfdf41477d0fe5af9bb7",
+      "ordered_basis": [
+        "origin",
+        "current",
+        "current"
+      ],
+      "failure_preserved_parent": true,
+      "exact_download": true,
+      "reopened": true,
+      "replayed": true,
+      "reset": true
+    }
+  ],
+  "trace": {
+    "scopes": 3,
+    "rows": [
+      9,
+      2,
+      9
+    ],
+    "nodes": 55,
+    "prior_clamp_retained": true
+  },
+  "family_switch_restored": true,
+  "browser_exceptions": 0
+}

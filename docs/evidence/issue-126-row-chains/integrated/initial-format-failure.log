@@ -1,0 +1,21 @@
+python3 scripts/run_check.py python scripts/check_checkout.py && python3 scripts/run_check.py python scripts/check_hooks.py
+Interpreter: /home/avist/Projects/r0/.venv/bin/python3
+r0 source: /tmp/r0-explorer126-integrated-final/src/r0/__init__.py
+Expected package: /tmp/r0-explorer126-integrated-final/src/r0
+Active commit hook: /tmp/r0-explorer126-integrated-final/.githooks/pre-commit
+python3 scripts/run_check.py python scripts/check_tracked_files.py
+python3 scripts/run_check.py python scripts/check_artifact_sizes.py
+python3 scripts/run_check.py ruff format --check .
+unformatted: File would be reformatted
+  --> docs/matched-batch-interventions.md:21:12
+   |
+20 | pair = p.generate_batch_intervention_pair(
+   -     recipe, seed=source.seed, task_id=source.task_id,
+21 +     recipe,
+22 +     seed=source.seed,
+23 +     task_id=source.task_id,
+24 | )
+   |
+
+1 file would be reformatted, 2618 files already formatted
+make: *** [Makefile:9: format-check] Error 1

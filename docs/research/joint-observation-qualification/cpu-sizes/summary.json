@@ -1,0 +1,8 @@
+{
+  "attempts": 12,
+  "cross_worker_task_identity": "PASS",
+  "passed": 12,
+  "production_100m": "NOT_RUN",
+  "retries": 0,
+  "trained": 0
+}

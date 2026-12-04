@@ -1,0 +1,37 @@
+id,option,source,disposition,notes,status,scope_group
+TA.intervention.05,Hard constant intervention,TA A.1/A.3,REQUIRED_28,Remove incoming edges; retain outgoing effects and non-target equations.,implemented_verified,Saaaca175510b
+TA.intervention.06,Uniform base-range hard value,TA A.1/A.3,REQUIRED_28,One value per environment; independent fixed calibration is r0 adaptation.,implemented_verified,Saaaca175510b
+TA.intervention.07,Same-family soft parameter resampling,TA A.1/A.3,REQUIRED_28,"Retain graph, parent sets, exogenous distribution and other mechanisms.",implemented_verified,Sd0379f4dfcaa
+TA.intervention.08,Fresh-noise population comparison,TA A.1/A.3,REQUIRED_28,Paper does not claim matched counterfactuals; matched mode separately accepted r0 extension.,implemented_verified,Saaaca175510b
+TA.intervention.09,Five-percent non-label node budget,TA A.1/A.3,REQUIRED_28,ceil(.05*(m-1)); no label intervention in paper recipe.,implemented_verified,Saaaca175510b
+TA.boundary.01,Label-frequency reweighting,TA A.2/A.4,INTERFACE_30,,implemented_verified,S45dab440d5d8
+TA.boundary.02,Covariate-distance reweighting,TA A.2/A.4,INTERFACE_30,,implemented_verified,S45dab440d5d8
+TA.boundary.03,Within-class conditional reweighting,TA A.2/A.4,INTERFACE_30,,implemented_verified,S45dab440d5d8
+TA.boundary.04,KL0.1 shift-strength calibration,TA A.2/A.4,INTERFACE_30,,implemented_verified,S45dab440d5d8
+TA.boundary.05,Environment support/query assembly,TA A.2/A.4,INTERFACE_30,,implemented_verified,Sbc5e00a1e344
+ACT.tanh,tanh,P1 C.1; I1 B.1; L1 4.1,REQUIRED_28,Scalar/vector semantics and mathematical domain must be explicit; fixed calibration if needed.,implemented_verified,Saf2e3430f85a
+ACT.leaky_relu,leaky_relu,P1 C.1; I1 B.1,REQUIRED_28,Scalar/vector semantics and mathematical domain must be explicit; fixed calibration if needed.,implemented_verified,Saf2e3430f85a
+ACT.elu,elu,P1 C.1; I1 B.1,REQUIRED_28,Scalar/vector semantics and mathematical domain must be explicit; fixed calibration if needed.,implemented_verified,Saf2e3430f85a
+ACT.identity,identity,P1 C.1; P2 Methods; I1 B.1; L1 4.1,REQUIRED_28,Scalar/vector semantics and mathematical domain must be explicit; fixed calibration if needed.,implemented_verified,Saf2e3430f85a
+ACT.selu,selu,I1 B.1,REQUIRED_28,Scalar/vector semantics and mathematical domain must be explicit; fixed calibration if needed.,implemented_verified,S1eae576bd2b4
+ACT.silu,silu,I1 B.1,REQUIRED_28,Scalar/vector semantics and mathematical domain must be explicit; fixed calibration if needed.,implemented_verified,S1eae576bd2b4
+ACT.relu,relu,I1 B.1; PFN F,REQUIRED_28,Scalar/vector semantics and mathematical domain must be explicit; fixed calibration if needed.,implemented_verified,S1eae576bd2b4
+ACT.softplus,softplus,I1 B.1,REQUIRED_28,Scalar/vector semantics and mathematical domain must be explicit; fixed calibration if needed.,implemented_verified,S1eae576bd2b4
+ACT.relu6,relu6,I1 B.1,REQUIRED_28,Scalar/vector semantics and mathematical domain must be explicit; fixed calibration if needed.,implemented_verified,S804f9e1a8030
+ACT.hardtanh,hardtanh,I1 B.1,REQUIRED_28,Scalar/vector semantics and mathematical domain must be explicit; fixed calibration if needed.,implemented_verified,S804f9e1a8030
+ACT.sign,sign,I1 B.1,REQUIRED_28,Scalar/vector semantics and mathematical domain must be explicit; fixed calibration if needed.,implemented_verified,S804f9e1a8030
+ACT.gaussian_bump,gaussian_bump,I1 B.1,REQUIRED_28,Scalar/vector semantics and mathematical domain must be explicit; fixed calibration if needed.,implemented_verified,S804f9e1a8030
+ACT.exp,exp,I1 B.1,REQUIRED_28,Scalar/vector semantics and mathematical domain must be explicit; fixed calibration if needed.,implemented_verified,Sfd6d71755212
+ACT.sqrt_abs,sqrt_abs,I1 B.1,REQUIRED_28,Scalar/vector semantics and mathematical domain must be explicit; fixed calibration if needed.,implemented_verified,Sfd6d71755212
+ACT.interval_abs_le_1,interval_abs_le_1,I1 B.1,REQUIRED_28,Scalar/vector semantics and mathematical domain must be explicit; fixed calibration if needed.,implemented_verified,Sfd6d71755212
+ACT.sin,sin,P2 Methods; I1 B.1; L1 4.1,REQUIRED_28,Scalar/vector semantics and mathematical domain must be explicit; fixed calibration if needed.,implemented_verified,Sfd6d71755212
+ACT.square,square,P2 Methods; I1 B.1; L1 4.1,REQUIRED_28,Scalar/vector semantics and mathematical domain must be explicit; fixed calibration if needed.,implemented_verified,S5eaa94c7de31
+ACT.abs,abs,P2 Methods; I1 B.1; L1 4.1,REQUIRED_28,Scalar/vector semantics and mathematical domain must be explicit; fixed calibration if needed.,implemented_verified,S5eaa94c7de31
+ACT.log,log,P2 Methods; L1 4.1,REQUIRED_28,Scalar/vector semantics and mathematical domain must be explicit; fixed calibration if needed.,implemented_verified,S5eaa94c7de31
+ACT.sigmoid,sigmoid,P2 Methods; L1 4.1,REQUIRED_28,Scalar/vector semantics and mathematical domain must be explicit; fixed calibration if needed.,implemented_verified,S5eaa94c7de31
+ACT.rank,rank,P2 Methods,REQUIRED_28,Scalar/vector semantics and mathematical domain must be explicit; fixed calibration if needed.,implemented_verified,S53c5bf1738a0
+ACT.power,power,P2 Methods,REQUIRED_28,Scalar/vector semantics and mathematical domain must be explicit; fixed calibration if needed.,implemented_verified,S31a0642c9233
+ACT.smooth_relu,smooth_relu,P2 Methods,REQUIRED_28,Scalar/vector semantics and mathematical domain must be explicit; fixed calibration if needed.,implemented_verified,S35e7185d26bb
+ACT.step,step,P2 Methods,REQUIRED_28,Scalar/vector semantics and mathematical domain must be explicit; fixed calibration if needed.,implemented_verified,S2da69bcba980
+ACT.modulo,modulo,P2 Methods; L1 4.1,REQUIRED_28,Scalar/vector semantics and mathematical domain must be explicit; fixed calibration if needed.,implemented_verified,S475cb3e6d0ff
+ACT.heaviside,heaviside,L1 4.1,REQUIRED_28,Scalar/vector semantics and mathematical domain must be explicit; fixed calibration if needed.,implemented_verified,S7c4e6615a0c5

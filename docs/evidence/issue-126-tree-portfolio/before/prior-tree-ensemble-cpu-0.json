@@ -1,0 +1,29 @@
+{
+  "name": "prior-tree-ensemble-cpu",
+  "position_or_task_id": 0,
+  "stratum": null,
+  "seed_override": 0,
+  "inspection_caps": {
+    "nodes": 4096,
+    "node_channels": 1024,
+    "total_channels": 8192,
+    "parameters": 1000000,
+    "working_bytes": 1073741824
+  },
+  "stages": {
+    "generation": {
+      "status": "available"
+    },
+    "tree_inspection": {
+      "status": "refused",
+      "reason": "soft tree construction does not match the retained task recipe"
+    },
+    "response_inventory": {
+      "status": "refused",
+      "reason": "soft tree construction does not match the retained task recipe"
+    }
+  },
+  "episode_id": "e025fa97bbd4686e733ee9d28021c487a1aae85930ca398df5ff0c27cf3349c4",
+  "recipe_version": "functional-causal-v1",
+  "seconds": 2.455
+}

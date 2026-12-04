@@ -1,0 +1,24 @@
+<details id="rejection-view"><summary>Source rejection and returned-candidate diagnostics</summary>
+<p class="muted">Validate the original effective training request against the complete saved task and retained attempts. Retries replace whole candidates; they do not filter rows. A returned exhausted candidate is not an accepted dataset. Source acceptance does not prove training usefulness.</p>
+<details><summary>Original effective request (required for saved archives)</summary>
+<label>Request JSON<textarea id="rejection-request" rows="6" spellcheck="false"></textarea></label>
+<label>Load request JSON file<input id="rejection-request-file" type="file" accept=".json,application/json"></label>
+<p class="muted">Use Training request JSON exported when this task was created, not a coverage plan or a different task's request. Upload only changes this diagnostic draft. Replay uses the supplied request’s resource caps; synchronous inspection is outside the generation timeout.</p></details>
+<details id="rejection-cohort-panel"><summary>Compare an explicit saved task cohort (optional)</summary>
+<p>Use the effective request above for up to four saved tasks. Enter archive paths relative to the output folder and exact task IDs. Each task keeps its own first/returned context histograms; categories, feature values and histogram axes are never pooled.</p>
+<label>Saved task addresses JSON<textarea id="rejection-cohort-addresses" rows="4" spellcheck="false" placeholder='[{"archive":"run/groups/0/0/data-0.zip","task_id":"0"}]'></textarea></label>
+<button id="rejection-cohort-load" type="button">Inspect saved cohort</button>
+<p id="rejection-cohort-notice"></p><div id="rejection-cohort-content" hidden>
+<div id="rejection-cohort-counts" class="table-wrap"></div><div id="rejection-cohort-tasks" class="table-wrap"></div>
+<div id="rejection-cohort-reasons" class="table-wrap"></div>
+<label>Saved task to display in the charts below<select id="rejection-cohort-selected"></select></label>
+<p id="rejection-cohort-selected-note"></p>
+<button id="rejection-cohort-download" type="button">Download cohort reports and exact request</button>
+</div></details>
+<div class="chart-controls"><label>Original candidate feature column<input id="rejection-column" type="number" value="0" min="0" max="4095"></label><button id="rejection-load">Inspect retained decisions</button><button id="rejection-download" disabled>Download rejection diagnostics</button></div>
+<p id="rejection-status" class="muted"></p><div id="rejection-content" hidden>
+<p id="rejection-scope"></p><div id="rejection-attempts" class="table-wrap"></div>
+<p id="rejection-comparison" class="muted"></p>
+<div class="chart-grid"><article><h4>First attempted candidate · context feature</h4><div id="rejection-first-feature" class="plot"></div></article><article><h4>Returned candidate · context feature</h4><div id="rejection-final-feature" class="plot"></div></article><article><h4>First attempted candidate · context targets</h4><div id="rejection-first-target" class="plot"></div></article><article><h4>Returned candidate · context targets</h4><div id="rejection-final-target" class="plot"></div></article></div>
+<details><summary>Privileged retained filter statistics and decision policy</summary><p class="muted">Legacy statistics use all candidate rows and may depend on query labels. Context-version statistics use context rows only. These are source diagnostics, not learner inputs.</p><pre id="rejection-statistics"></pre></details>
+<details><summary>Request binding, candidate identities and limitations</summary><pre id="rejection-binding"></pre></details></div></details>

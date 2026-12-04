@@ -35,6 +35,9 @@ archive that it reloads and regenerates.
 | cancelling-ensemble | Four trees in order: A = `x0 <= 0` ? 1e16 : 1, C = constant 1, B = `x0 <= 0` ? -1e16 : -1, D = constant 0. At -1 and at the tie 0 the leaves are 1e16, 1, -1e16, 0: the quotients 2.5e15, 0.25, -2.5e15 and 0 add exactly to 0.25. Adding them left to right in float64 would give 0, because 2.5e15 + 0.25 rounds back to 2.5e15. At 1 the leaves are 1, 1, -1, 0, which also give 0.25. |
 | identical-trees-three | Three copies of the stump `x0 <= 0.5` with leaves 0.9 and 2. A forest of identical trees has paths identical to one tree's, but its mean need not equal the leaf: fl(0.9/3) = 5404319552844595/2^54 ≈ 0.29999999999999998890, and three of those add exactly to 16212958658533785/2^54 ≈ 0.89999999999999991118. That sum lies exactly halfway between the float64 values 0.8999999999999999 and 0.9; ties-to-even rounding picks 0.8999999999999999. 2/3 rounds to 0.66666666666666662966, and three of those round back to exactly 2. |
 | identical-trees-four | Four copies of the same stump. Division by a power of two is exact for normal numbers, so the forest returns exactly 0.9 and 2, the single tree's values. |
+| deep-sparse-tree | Three features; every split uses only x2, so x0 and x1 are nuisance features. Split k (k = 0..9, node 2k) is `x2 <= 2^-(k+1)`; its right leaf (node 2k+1) has value k+1 and its left child is the next split. After split 9 the left leaf is node 20, at depth 10 (the record's maximum), with value 100. 0.75 > 1/2 gives path (0, 1) and value 1. 0.5 ties 1/2, goes left, then 0.5 > 1/4 gives (0, 2, 3) and value 2, as does 0.3. 0.001 is at most 2^-9 = 0.001953125 but greater than 2^-10 = 0.0009765625, so it walks all ten splits and ends at node 19 with value 10. 2^-10 itself ties the last split and reaches node 20 (value 100), as do 0 (with nuisance values ±1e9) and -3, which lies outside the declared interval. |
+| rare-branch | Root `x0 <= 0`: left leaf -1. Right child `x0 <= 5e-324` over (0, 1]: its left leaf (node 3, value 7) needs 0 < x0 <= 5e-324, which only the single float64 value 5e-324 satisfies; its right leaf has value 1. -0.5, 0 and -0.0 (which compares equal to 0) give -1; 5e-324 gives 7; 1e-323 and 1 give 1. The generated task never reaches node 3, though the leaf is reachable. |
+| imbalanced-classes | Three classes. Root `x0 <= 1` gives class 0. Its right child `x0 <= 5` gives class 1, else class 2. 0 and the tie 1 give 0; 1.0000000000000002 (the next float64 above 1) and the tie 5 give 1; 6 gives 2. In the generated standard-normal task, class 0 has 12 rows, class 1 has 4 and class 2 has none. Generation accepts this absent class without retrying, and the task's class vocabulary still lists all three classes. `task_class_counts` records the exact counts. |
 
 `empty_leaves` lists leaves no finite row can reach; generated tasks must never
 reach them. `task_occupied_leaves` lists, per tree, exactly which leaves the
@@ -45,8 +48,37 @@ on the rounded quotients.
 
 These cards cover the T29-08 boundary, tie, constant-stump, one-occupied-leaf,
 empty-leaf, repeated-split, extreme finite leaf, subnormal, cancelling-ensemble,
-perfectly correlated (identical-tree) and multi-way vote-tie cases. Rare
-branches, class imbalance, deep sparse trees, probability-average versus
-hard-vote ensembles, boosting decompositions and fitted-backend export parity
-are separate follow-up work. Passing these checks says nothing about downstream
-learner benefit.
+perfectly correlated (identical-tree), multi-way vote-tie, deep sparse tree,
+vanishingly rare branch and imbalanced or absent-class cases.
+
+## Fitted-ensemble aggregation cards
+
+`fitted/` holds authored `FrozenFittedTreeFunction` split tables, the frozen form
+of fitted sklearn forests and gradient boosting. Leaves have feature -2. Routing
+casts each input to float32 and goes left when it is `<=` the float64 threshold.
+`probability_mean` sums the reached class-probability leaves and divides by the
+tree count. `majority` turns each tree into a one-hot vote for its most probable
+class (the lower index on ties) and averages the votes. Boosting adds
+`learning_rate × leaf` to the initial score. With K classes, tree i feeds
+class column i mod K. The label is the class whose score is largest; ties go to
+the earlier class in the record's ordered class list.
+
+```sh
+uv run pytest tests/priors/test_fitted_ensemble_cards.py
+uv run python scripts/fitted_ensemble_walkthrough.py --out /tmp/r0-fitted-ensembles
+```
+
+The test walks every tree in plain Python and recomputes each average, vote and
+margin with exact rationals. It does not use the evaluator as the only oracle.
+It also decomposes each boosted prediction through one-tree outputs, and
+replays a generated task from a saved archive.
+
+| Card | Hand derivation |
+| --- | --- |
+| probability-vs-vote | Two classes, four trees. Tree A: `x0 <= 0.5` gives (0.875, 0.125), else (0.125, 0.875). Trees B, C, D: `x0 <= 0.25` gives (0.4375, 0.5625), else (0.5625, 0.4375). At 0 and the tie 0.25, A strongly prefers class 0 and B–D weakly prefer class 1. The probability mean is (0.875 + 3 × 0.4375) / 4 = 0.546875 for class 0, so the label is 0. The hard vote is one to three, (0.25, 0.75), so the label is 1. At 1 the roles swap: the mean gives class 1 (0.546875) and the vote gives class 0 (0.75). At 0.4 and the tie 0.5 every tree prefers class 0, so both rules agree: the mean is (0.640625, 0.359375) and the vote is (1, 0). The standalone `pool_leaf_probabilities` reproduces both rules exactly. Its weighted geometric pool gives class 0 the probabilities 7/(7+3√3), 3√3/(3√3+√7) and 3√3/(3√3+7) in the three regions. Its labels follow the arithmetic mean here, but its probabilities differ. |
+| boosting-sigmoid | Two classes, initial log-odds -0.75, learning rate 0.5, four stages. S0: `x0 <= 0` gives -1, else 1. S1: `x0 <= 1` gives 0.5, else 1.5. S2: `x1 <= 0` gives 0.25, else -0.25. S3: constant 0.25. At (-1, -1) the stage contributions are -0.5, 0.25, 0.125 and 0.125, which add to 0, so the margin is -0.75. At (0.5, -1) they are 0.5, 0.25, 0.125 and 0.125, so the margin is 0.25. At (0.5, 1), S2 gives -0.125 and the margin is exactly 0: the probability is exactly 0.5 and the tie goes to class 0. At (2, 0), x1 ties S2's threshold and goes left, and the margin is 0.75. The class-1 probability is 1/(1+e^-margin), so the labels are 0, 1, 0, 1. Averaging the same four trees with the `mean` combiner gives 0, 0.5, 0.375 and 0.75. That drops the initial score and the learning rate, so it is not the boosted prediction. |
+| boosting-softmax | Classes 2, 5 and 9 in that order, so score columns 0, 1 and 2 correspond to labels 2, 5 and 9. The initial scores are (0, 0.5, -0.5) and the learning rate is 0.5. There are two stages of three trees, and tree i feeds column i mod 3. Stage 1: `x0 <= 0` gives 1, else -1 (column 0), constant 0 (column 1), and `x0 <= 0` gives -1, else 1 (column 2). Stage 2: constant 0.5 (column 0), `x0 <= 0` gives 0, else 2 (column 1), and `x0 <= 0` gives 0.5, else -1 (column 2). For -1 and the tie 0 the margins are (0.75, 0.5, -0.75), so the label is 2. For 1 they are (-0.25, 1.5, -0.5), so the label is 5. Probabilities are the softmax of the margins. |
+
+Fitted-backend export parity and diversity/resource reporting are separate
+follow-up work. Passing these checks says nothing about downstream learner
+benefit.

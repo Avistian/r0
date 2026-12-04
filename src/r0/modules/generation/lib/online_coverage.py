@@ -15,7 +15,10 @@ from r0.modules.generation.lib.online_coverage_state import (
     validate_coverage_prefix,
 )
 from r0.modules.generation.lib.requests import RunRequest, generate_requested, record_matches
-from r0.modules.generation.lib.source_acceptance import bound_source_acceptance
+from r0.modules.generation.lib.source_acceptance import (
+    bound_source_acceptance,
+    selection_allows_training,
+)
 from r0.modules.priors import TrainingTask
 
 
@@ -26,6 +29,13 @@ class OnlineCoverageItem:
     task_id: int
     task: TrainingTask
     accepted_by_source: bool | None
+
+    @property
+    def training_eligible(self) -> bool:
+        """Check before training; selection eligibility is not scientific usefulness."""
+        return self.accepted_by_source is not False and selection_allows_training(
+            json.loads(self.task.recipe_json)
+        )
 
 
 def _produce_coverage(template: RunRequest, ticket: CoverageTicket) -> OnlineCoverageItem:
@@ -181,6 +191,8 @@ class OnlineCoverageStream:
             raise ValueError("acknowledgement must identify the current coverage dataset")
         if used_for_training and item.accepted_by_source is False:
             raise ValueError("an exhausted source candidate cannot be acknowledged as trained")
+        if used_for_training and not item.training_eligible:
+            raise ValueError("query-dependent source selection cannot be acknowledged as trained")
         states: list[OnlineCoverageStratumState] = []
         for saved, scheduled in zip(self._state.strata, ticket.prefix, strict=True):
             changed = replace(saved, scheduled=scheduled)

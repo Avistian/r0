@@ -1,0 +1,33 @@
+{
+  "full_100M_execution": "NOT_RUN",
+  "gpu_agreement": "MEASURED",
+  "hosted_reset_drive": "NOT_RUN",
+  "status": "PASS",
+  "trained": 0,
+  "case_count": 22,
+  "case_reports": [
+    "linear-regression-0/result.json",
+    "linear-regression-1/result.json",
+    "linear-binary-0/result.json",
+    "linear-binary-1/result.json",
+    "linear-multiclass-0/result.json",
+    "linear-multiclass-1/result.json",
+    "polynomial-0/result.json",
+    "polynomial-1/result.json",
+    "smooth-0/result.json",
+    "smooth-1/result.json",
+    "fourier-0/result.json",
+    "fourier-1/result.json",
+    "composite-0/result.json",
+    "composite-1/result.json",
+    "exact-gp-0/result.json",
+    "exact-gp-1/result.json",
+    "functional-affine-0/result.json",
+    "functional-affine-1/result.json",
+    "native-softmax-0/result.json",
+    "native-softmax-1/result.json",
+    "frozen-network-0/result.json",
+    "frozen-network-1/result.json"
+  ],
+  "maximum_cpu_cuda_absolute_error": 1.609823385706477e-15
+}

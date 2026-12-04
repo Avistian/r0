@@ -1,0 +1,32 @@
+import json,time
+from pathlib import Path
+from r0.modules.explorer import ExplorerSession
+root=Path('/tmp/r0-response-portfolio')
+root.mkdir(exist_ok=True)
+s=ExplorerSession(root)
+presets=s.request('request_presets',{})['presets']
+results=[]
+for name, preset in presets.items():
+    if not any(x in name for x in ('tree','forest')): continue
+    if 'qualification' in name:
+        results.append({'name':name,'status':'excluded-large-qualification'});continue
+    case={'name':name}; start=time.monotonic()
+    try:
+        s.request('generate_training',{'request_json':preset['request_json'],'seed':0,'task_id':0,'max_seconds':30,'max_bytes':256*1024**2})
+        listing=s.request('tree_response',{'row':0})['tree_response']
+        case['components']=[c['name'] for c in listing['components']]
+        case['unavailable']=listing['unavailable']
+        case['status']='available' if case['components'] else 'unavailable'
+        if case['components']:
+            samples=[]
+            for component in listing['components']:
+                baseline=component['baseline_input'][0]
+                view=s.request('tree_response',{'row':0,'component':component['name'],'axes':[{'index':0,'low':baseline-0.1,'high':baseline+0.1}],'points':3})['tree_response']
+                samples.append({'component':component['name'],'points':len(view['grid'])})
+            case['samples']=samples
+    except Exception as error:
+        case['status']='error';case['error']=str(error)
+    case['seconds']=round(time.monotonic()-start,3)
+    results.append(case)
+    (root/'results.json').write_text(json.dumps(results,indent=2))
+    print(json.dumps(case),flush=True)

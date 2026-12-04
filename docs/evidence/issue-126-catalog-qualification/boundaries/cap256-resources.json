@@ -1,0 +1,34 @@
+{
+  "worker_receipt": "/tmp/r0-hyperprior-cap256/output/.attempts/9de4cd1d8ba374fe2863e3d2ba4f3ce51d57b0384b2dfd88e637458d1909ed6e/cc6c6e1d4d7944fea4d105ebeca4bc80-result.json",
+  "retained_worker_result": {
+    "elapsed_seconds": 3.8933015530055854,
+    "returncode": 0,
+    "stderr": "",
+    "stdout": "{\"attempted\": 1, \"completed\": 1, \"cuda\": null, \"device\": \"cpu\", \"failed\": 0, \"generated\": 1, \"generated_per_second\": 1.2686984826306198, \"generation_seconds\": 0.7882093450025422, \"gpu_peak_allocated_bytes\": null, \"hardware\": \"aarch64\", \"numpy\": \"2.5.5\", \"peak_rss_bytes\": 427917312, \"pending\": 0, \"python\": \"3.12.3\", \"status\": \"COMPLETE\", \"torch\": \"2.15.0+cpu\"}\n",
+    "summary": {
+      "attempted": 1,
+      "completed": 1,
+      "cuda": null,
+      "device": "cpu",
+      "failed": 0,
+      "generated": 1,
+      "generated_per_second": 1.2686984826306198,
+      "generation_seconds": 0.7882093450025422,
+      "gpu_peak_allocated_bytes": null,
+      "hardware": "aarch64",
+      "numpy": "2.5.5",
+      "peak_rss_bytes": 427917312,
+      "pending": 0,
+      "python": "3.12.3",
+      "status": "COMPLETE",
+      "torch": "2.15.0+cpu"
+    },
+    "timed_out": false
+  },
+  "archive_bytes": 602094,
+  "archive_sha256": "8b7bf13dd148eca981eb149d29cb1b445437ee4b07f63b117b77235754288239",
+  "archive_storage_bound_bytes": 67108864,
+  "wall_timeout_seconds": 30,
+  "declared_admission_ceiling_bytes": 17179869184,
+  "rss_scope": "Worker-reported process peak RSS includes interpreter/imports and generation; not isolated model allocation. Admission ceiling is not measured usage."
+}

@@ -1,0 +1,296 @@
+[
+  {
+    "id": "M1.tree.01",
+    "option": "Fitted DT classifier",
+    "source": "M1 A.2.2/Algorithms2-5",
+    "status": "VERIFIED",
+    "acceptance_scope": "finite executable component and declared lifecycle; not complete paper-prior equivalence",
+    "evidence": [
+      "PR157 native-backend90cell matrix",
+      "PR185 structural90cell postprocessor"
+    ],
+    "qualification": "Classifier/regressor family implemented; undisclosed numeric laws and fit/predict feature-layout lifetime use explicit r0 settings.",
+    "historical_final_acceptance": "PENDING",
+    "final_ticket_disposition": "delivered with explicit source/lifetime qualification; final integration check required"
+  },
+  {
+    "id": "M1.tree.02",
+    "option": "Fitted DT regressor",
+    "source": "M1 A.2.2/Algorithms2-5",
+    "status": "VERIFIED",
+    "acceptance_scope": "finite executable component and declared lifecycle; not complete paper-prior equivalence",
+    "evidence": [
+      "PR157 native-backend90cell matrix",
+      "PR185 structural90cell postprocessor"
+    ],
+    "qualification": "Classifier/regressor family implemented; undisclosed numeric laws and fit/predict feature-layout lifetime use explicit r0 settings.",
+    "historical_final_acceptance": "PENDING",
+    "final_ticket_disposition": "delivered with explicit source/lifetime qualification; final integration check required"
+  },
+  {
+    "id": "M1.tree.03",
+    "option": "Fitted ExtraTrees classifier",
+    "source": "M1 A.2.2/Algorithms2-5",
+    "status": "VERIFIED",
+    "acceptance_scope": "finite executable component and declared lifecycle; not complete paper-prior equivalence",
+    "evidence": [
+      "PR157 native-backend90cell matrix",
+      "PR185 structural90cell postprocessor"
+    ],
+    "qualification": "Classifier/regressor family implemented; undisclosed numeric laws and fit/predict feature-layout lifetime use explicit r0 settings.",
+    "historical_final_acceptance": "PENDING",
+    "final_ticket_disposition": "delivered with explicit source/lifetime qualification; final integration check required"
+  },
+  {
+    "id": "M1.tree.04",
+    "option": "Fitted ExtraTrees regressor",
+    "source": "M1 A.2.2/Algorithms2-5",
+    "status": "VERIFIED",
+    "acceptance_scope": "finite executable component and declared lifecycle; not complete paper-prior equivalence",
+    "evidence": [
+      "PR157 native-backend90cell matrix",
+      "PR185 structural90cell postprocessor"
+    ],
+    "qualification": "Classifier/regressor family implemented; undisclosed numeric laws and fit/predict feature-layout lifetime use explicit r0 settings.",
+    "historical_final_acceptance": "PENDING",
+    "final_ticket_disposition": "delivered with explicit source/lifetime qualification; final integration check required"
+  },
+  {
+    "id": "M1.tree.05",
+    "option": "Fitted gradient-boosting classifier",
+    "source": "M1 A.2.2/Algorithms2-5",
+    "status": "VERIFIED",
+    "acceptance_scope": "finite executable component and declared lifecycle; not complete paper-prior equivalence",
+    "evidence": [
+      "PR157 native-backend90cell matrix",
+      "PR185 structural90cell postprocessor"
+    ],
+    "qualification": "Classifier/regressor family implemented; undisclosed numeric laws and fit/predict feature-layout lifetime use explicit r0 settings.",
+    "historical_final_acceptance": "PENDING",
+    "final_ticket_disposition": "delivered with explicit source/lifetime qualification; final integration check required"
+  },
+  {
+    "id": "M1.tree.06",
+    "option": "Fitted gradient-boosting regressor",
+    "source": "M1 A.2.2/Algorithms2-5",
+    "status": "VERIFIED",
+    "acceptance_scope": "finite executable component and declared lifecycle; not complete paper-prior equivalence",
+    "evidence": [
+      "PR157 native-backend90cell matrix",
+      "PR185 structural90cell postprocessor"
+    ],
+    "qualification": "Classifier/regressor family implemented; undisclosed numeric laws and fit/predict feature-layout lifetime use explicit r0 settings.",
+    "historical_final_acceptance": "PENDING",
+    "final_ticket_disposition": "delivered with explicit source/lifetime qualification; final integration check required"
+  },
+  {
+    "id": "M1.tree.07",
+    "option": "Fitted random-forest classifier",
+    "source": "M1 A.2.2/Algorithms2-5",
+    "status": "VERIFIED",
+    "acceptance_scope": "finite executable component and declared lifecycle; not complete paper-prior equivalence",
+    "evidence": [
+      "PR157 native-backend90cell matrix",
+      "PR185 structural90cell postprocessor"
+    ],
+    "qualification": "Classifier/regressor family implemented; undisclosed numeric laws and fit/predict feature-layout lifetime use explicit r0 settings.",
+    "historical_final_acceptance": "PENDING",
+    "final_ticket_disposition": "delivered with explicit source/lifetime qualification; final integration check required"
+  },
+  {
+    "id": "M1.tree.08",
+    "option": "Fitted random-forest regressor",
+    "source": "M1 A.2.2/Algorithms2-5",
+    "status": "VERIFIED",
+    "acceptance_scope": "finite executable component and declared lifecycle; not complete paper-prior equivalence",
+    "evidence": [
+      "PR157 native-backend90cell matrix",
+      "PR185 structural90cell postprocessor"
+    ],
+    "qualification": "Classifier/regressor family implemented; undisclosed numeric laws and fit/predict feature-layout lifetime use explicit r0 settings.",
+    "historical_final_acceptance": "PENDING",
+    "final_ticket_disposition": "delivered with explicit source/lifetime qualification; final integration check required"
+  },
+  {
+    "id": "I1.code.06",
+    "option": "Fitted DT random-split regressor",
+    "source": "I1A _activations.py; I1T _tree_scm.py; I1M _mlp_scm.py; I1C _prior_config.py",
+    "status": "VERIFIED",
+    "acceptance_scope": "finite executable component and declared lifecycle; not complete paper-prior equivalence",
+    "evidence": [
+      "PR157 native-backend90cell matrix",
+      "PR185 structural90cell postprocessor"
+    ],
+    "qualification": "Named independent-output backend exists; batch-fit lifecycle, source architecture and historical backend defaults must remain distinguished.",
+    "historical_final_acceptance": "PENDING",
+    "final_ticket_disposition": "delivered with explicit source/lifetime qualification; final integration check required"
+  },
+  {
+    "id": "I1.code.07",
+    "option": "Fitted ExtraTrees regressor",
+    "source": "I1A _activations.py; I1T _tree_scm.py; I1M _mlp_scm.py; I1C _prior_config.py",
+    "status": "VERIFIED",
+    "acceptance_scope": "finite executable component and declared lifecycle; not complete paper-prior equivalence",
+    "evidence": [
+      "PR157 native-backend90cell matrix",
+      "PR185 structural90cell postprocessor"
+    ],
+    "qualification": "Named independent-output backend exists; batch-fit lifecycle, source architecture and historical backend defaults must remain distinguished.",
+    "historical_final_acceptance": "PENDING",
+    "final_ticket_disposition": "delivered with explicit source/lifetime qualification; final integration check required"
+  },
+  {
+    "id": "I1.code.08",
+    "option": "Fitted random-forest regressor",
+    "source": "I1A _activations.py; I1T _tree_scm.py; I1M _mlp_scm.py; I1C _prior_config.py",
+    "status": "VERIFIED",
+    "acceptance_scope": "finite executable component and declared lifecycle; not complete paper-prior equivalence",
+    "evidence": [
+      "PR157 native-backend90cell matrix",
+      "PR185 structural90cell postprocessor"
+    ],
+    "qualification": "Named independent-output backend exists; batch-fit lifecycle, source architecture and historical backend defaults must remain distinguished.",
+    "historical_final_acceptance": "PENDING",
+    "final_ticket_disposition": "delivered with explicit source/lifetime qualification; final integration check required"
+  },
+  {
+    "id": "I1.code.10",
+    "option": "Refit-on-forward reference mode",
+    "source": "I1A _activations.py; I1T _tree_scm.py; I1M _mlp_scm.py; I1C _prior_config.py",
+    "status": "VERIFIED",
+    "acceptance_scope": "finite executable component and declared lifecycle; not complete paper-prior equivalence",
+    "evidence": [
+      "PR157 native-backend90cell matrix",
+      "PR185 structural90cell postprocessor"
+    ],
+    "qualification": "Independent-calibration frozen fitting is a named adaptation; actual-batch/continuation source paths are separately implemented by #28. No claim these are identical lifetimes.",
+    "historical_final_acceptance": "PENDING",
+    "final_ticket_disposition": "delivered with explicit source/lifetime qualification; final integration check required"
+  },
+  {
+    "id": "OP.function.03",
+    "option": "Fitted DT structural regressor",
+    "source": "OP 2.1",
+    "status": "VERIFIED",
+    "acceptance_scope": "finite executable component and declared lifecycle; not complete paper-prior equivalence",
+    "evidence": [
+      "PR157 native-backend90cell matrix",
+      "PR185 structural90cell postprocessor"
+    ],
+    "qualification": "Support-only fit events exist with retained fake targets and backend settings; repeated-call freezing and undisclosed O-prior defaults are r0 choices.",
+    "historical_final_acceptance": "PENDING",
+    "final_ticket_disposition": "delivered with explicit source/lifetime qualification; final integration check required"
+  },
+  {
+    "id": "OP.function.04",
+    "option": "Fitted ExtraTrees structural regressor",
+    "source": "OP 2.1",
+    "status": "VERIFIED",
+    "acceptance_scope": "finite executable component and declared lifecycle; not complete paper-prior equivalence",
+    "evidence": [
+      "PR157 native-backend90cell matrix",
+      "PR185 structural90cell postprocessor"
+    ],
+    "qualification": "Support-only fit events exist with retained fake targets and backend settings; repeated-call freezing and undisclosed O-prior defaults are r0 choices.",
+    "historical_final_acceptance": "PENDING",
+    "final_ticket_disposition": "delivered with explicit source/lifetime qualification; final integration check required"
+  },
+  {
+    "id": "OP.function.05",
+    "option": "Fitted RF structural regressor",
+    "source": "OP 2.1",
+    "status": "VERIFIED",
+    "acceptance_scope": "finite executable component and declared lifecycle; not complete paper-prior equivalence",
+    "evidence": [
+      "PR157 native-backend90cell matrix",
+      "PR185 structural90cell postprocessor"
+    ],
+    "qualification": "Support-only fit events exist with retained fake targets and backend settings; repeated-call freezing and undisclosed O-prior defaults are r0 choices.",
+    "historical_final_acceptance": "PENDING",
+    "final_ticket_disposition": "delivered with explicit source/lifetime qualification; final integration check required"
+  },
+  {
+    "id": "M2.mechanism.04",
+    "option": "Decision-tree structural mapping",
+    "source": "M2 2.3",
+    "status": "VERIFIED",
+    "acceptance_scope": "finite executable component and declared lifecycle; not complete paper-prior equivalence",
+    "evidence": [
+      "PR157 native-backend90cell matrix",
+      "PR185 structural90cell postprocessor"
+    ],
+    "qualification": "Structural and standalone backend families exist; this does not reconstruct the complete M2 hybrid/table sampling recipe.",
+    "historical_final_acceptance": "PENDING",
+    "final_ticket_disposition": "delivered with explicit source/lifetime qualification; final integration check required"
+  },
+  {
+    "id": "M2.mechanism.05",
+    "option": "ExtraTrees structural mapping",
+    "source": "M2 2.3",
+    "status": "VERIFIED",
+    "acceptance_scope": "finite executable component and declared lifecycle; not complete paper-prior equivalence",
+    "evidence": [
+      "PR157 native-backend90cell matrix",
+      "PR185 structural90cell postprocessor"
+    ],
+    "qualification": "Structural and standalone backend families exist; this does not reconstruct the complete M2 hybrid/table sampling recipe.",
+    "historical_final_acceptance": "PENDING",
+    "final_ticket_disposition": "delivered with explicit source/lifetime qualification; final integration check required"
+  },
+  {
+    "id": "M2.mechanism.06",
+    "option": "Random-forest structural mapping",
+    "source": "M2 2.3",
+    "status": "VERIFIED",
+    "acceptance_scope": "finite executable component and declared lifecycle; not complete paper-prior equivalence",
+    "evidence": [
+      "PR157 native-backend90cell matrix",
+      "PR185 structural90cell postprocessor"
+    ],
+    "qualification": "Structural and standalone backend families exist; this does not reconstruct the complete M2 hybrid/table sampling recipe.",
+    "historical_final_acceptance": "PENDING",
+    "final_ticket_disposition": "delivered with explicit source/lifetime qualification; final integration check required"
+  },
+  {
+    "id": "M2.outer.02",
+    "option": "Standalone ExtraTrees",
+    "source": "M2 2.2",
+    "status": "VERIFIED",
+    "acceptance_scope": "finite executable component and declared lifecycle; not complete paper-prior equivalence",
+    "evidence": [
+      "PR157 native-backend90cell matrix",
+      "PR185 structural90cell postprocessor"
+    ],
+    "qualification": "Structural and standalone backend families exist; this does not reconstruct the complete M2 hybrid/table sampling recipe.",
+    "historical_final_acceptance": "PENDING",
+    "final_ticket_disposition": "delivered with explicit source/lifetime qualification; final integration check required"
+  },
+  {
+    "id": "M1.boundary.02",
+    "option": "Standalone fitted-tree portfolio",
+    "source": "M1 3.2/A.2",
+    "status": "VERIFIED",
+    "acceptance_scope": "finite executable component and declared lifecycle; not complete paper-prior equivalence",
+    "evidence": [
+      "PR157 native-backend90cell matrix",
+      "PR185 structural90cell postprocessor"
+    ],
+    "qualification": "Standalone MitraRecipe fit/predict/archive path exists; production mixture and full resource qualification remain separate.",
+    "historical_final_acceptance": "PENDING",
+    "final_ticket_disposition": "delivered with explicit source/lifetime qualification; final integration check required"
+  },
+  {
+    "id": "SPEC.T02.01",
+    "option": "Trees/forests fitted on random data: DT, XGBoost, RF, ExtraTrees, GBDT",
+    "source": "Accepted audit T02",
+    "status": "VERIFIED",
+    "acceptance_scope": "finite executable component and declared lifecycle; not complete paper-prior equivalence",
+    "evidence": [
+      "PR157 native-backend90cell matrix",
+      "PR185 structural90cell postprocessor"
+    ],
+    "qualification": "Grouped anchor also requires the xgboost bundle. Five families exist; this row does not close their complete lifecycle and source-law matrix.",
+    "historical_final_acceptance": "PENDING",
+    "final_ticket_disposition": "delivered with explicit source/lifetime qualification; final integration check required"
+  }
+]

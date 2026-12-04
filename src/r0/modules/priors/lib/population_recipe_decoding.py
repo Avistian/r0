@@ -7,7 +7,50 @@ from r0.modules.priors.lib.causal_limits import CausalLimits
 
 def population_recipe_from_dict(fields: dict[str, Any], *, limits: CausalLimits):
     version = fields.get("version", "linear-v1")
-    if version in ("sampled-i2-proposed-geometry-v1", "sampled-i2-pipeline-geometry-v2"):
+    if version == "sampled-batch-intervention-policy-v1":
+        from r0.modules.priors.lib.batch_policy_decoding import batch_policy_from_dict
+
+        return batch_policy_from_dict(fields, limits=limits)
+
+    if version == "matched-batch-graph-intervention-v1":
+        from r0.modules.priors.lib.batch_intervention_decoding import batch_intervention_from_dict
+
+        return batch_intervention_from_dict(fields, limits=limits)
+
+    if version == "row-population-chain-r0-v1":
+        from r0.modules.priors.lib.population_chain_decoding import population_chain_from_dict
+
+        return population_chain_from_dict(fields, limits=limits)
+    if version == "population-xgboost-intervention-chain-r0-v1":
+        from r0.modules.priors.lib.population_xgboost_chain_sampling import (
+            population_xgboost_chain_from_dict,
+        )
+
+        return population_xgboost_chain_from_dict(fields, limits=limits)
+    if version == "sampled-population-xgboost-policy-r0-v1":
+        from r0.modules.priors.lib.population_xgboost_policy_sampling import (
+            population_xgboost_policy_from_dict,
+        )
+
+        return population_xgboost_policy_from_dict(fields, limits=limits)
+
+    if version == "sampled-i2-typed-actual-batch-v1":
+        from r0.modules.priors.lib.i2_typed_batch_decoding import i2_typed_batch_from_dict
+
+        return i2_typed_batch_from_dict(fields, limits=limits)
+    if version == "sampled-i2-converted-geometry-v1":
+        from r0.modules.priors.lib.i2_converted_output import i2_converted_from_dict
+
+        return i2_converted_from_dict(fields, limits=limits)
+    if version == "sampled-i2-actual-batch-v1":
+        from r0.modules.priors.lib.i2_batch_output import i2_batch_from_dict
+
+        return i2_batch_from_dict(fields, limits=limits)
+    if version in (
+        "sampled-i2-proposed-geometry-v1",
+        "sampled-i2-pipeline-geometry-v2",
+        "sampled-i2-parent-geometry-v3",
+    ):
         from r0.modules.priors.lib.i2_geometry_output import i2_geometry_from_dict
 
         return i2_geometry_from_dict(fields, limits=limits)
@@ -51,6 +94,10 @@ def population_recipe_from_dict(fields: dict[str, Any], *, limits: CausalLimits)
         )
 
         return tabicl_population_network_from_dict(fields, limits=limits)
+    if version == "p1-sampled-class-boundaries-r0-v1":
+        from r0.modules.priors.lib.paper_class_boundaries import paper_boundaries_from_dict
+
+        return paper_boundaries_from_dict(fields, limits)
     if version == "class-frequency-task-r0-v1":
         from r0.modules.priors.lib.class_frequency_task import class_frequency_recipe_from_dict
 
@@ -67,6 +114,14 @@ def population_recipe_from_dict(fields: dict[str, Any], *, limits: CausalLimits)
         from r0.modules.priors.lib.batch_graph_task import batch_graph_recipe_from_dict
 
         return batch_graph_recipe_from_dict(fields, limits=limits)
+    if version == "sampled-row-population-policy-r0-v1":
+        from r0.modules.priors.lib.population_policy_output import population_policy_from_dict
+
+        return population_policy_from_dict(fields, limits=limits)
+    if version == "gp-intervention-chain-r0-v1":
+        from r0.modules.priors.lib.gp_chain_decoding import gp_chain_from_dict
+
+        return gp_chain_from_dict(fields, limits=limits)
     if version == "sampled-gp-root-policy-v1":
         from r0.modules.priors.lib.gp_policy_decoding import gp_policy_from_dict
 
@@ -167,6 +222,18 @@ def population_recipe_from_dict(fields: dict[str, Any], *, limits: CausalLimits)
     ) != "recursive-population-graph-intervention-v1":
         raise ValueError("population DAG intervention requires its explicit version")
     version = fields.get("version", "linear-v1")
+    if version == "sampled-i2-typed-actual-batch-v1":
+        from r0.modules.priors.lib.i2_typed_batch_decoding import i2_typed_batch_from_dict
+
+        return i2_typed_batch_from_dict(fields, limits=limits)
+    if version == "sampled-i2-converted-geometry-v1":
+        from r0.modules.priors.lib.i2_converted_output import i2_converted_from_dict
+
+        return i2_converted_from_dict(fields, limits=limits)
+    if version == "sampled-i2-actual-batch-v1":
+        from r0.modules.priors.lib.i2_batch_output import i2_batch_from_dict
+
+        return i2_batch_from_dict(fields, limits=limits)
     if version == "gp-root-dag-v1":
         from r0.modules.priors.lib.gp_root_decoding import gp_root_dag_from_dict
 

@@ -1,0 +1,202 @@
+[
+  {
+    "ref": "refs/remotes/origin/feat/issue30-entropy-selection",
+    "tip": "becf379d12073417050d9091e0b0d503e9048aa5",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/remotes/origin/feat/issue30-joint-diversity",
+    "tip": "080f48f7b7d5820895fb52ce8b27819ea7f8ef93",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/remotes/origin/feat/issue30-kumo-argmax-gate",
+    "tip": "ab471ab3a665fd75571a7197b2868b4e3a073346",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/remotes/origin/feat/issue30-kumo-cluster-profile",
+    "tip": "2a1a20b44ee4328381aadad2826f87146f4c788d",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/remotes/origin/feat/issue30-positive-log",
+    "tip": "672cf0f2e37695e54a582daef143ba9893e41110",
+    "state": "PATCH_EQUIVALENT"
+  },
+  {
+    "ref": "refs/remotes/origin/feat/issue30-realism-profiles",
+    "tip": "3a824b63d5225fb060af947d8413df977eafd5d0",
+    "state": "PATCH_EQUIVALENT"
+  },
+  {
+    "ref": "refs/remotes/origin/feat/issue30-realism-schedules",
+    "tip": "01b992a3fef8eab9872c716904d335f8abb52966",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/remotes/origin/feat/issue30-subgroup-observations",
+    "tip": "3a4c430eabb79f326aa560db44cf27e90306c41c",
+    "state": "PATCH_EQUIVALENT"
+  },
+  {
+    "ref": "refs/remotes/origin/feat/issue30-support-rank-classes",
+    "tip": "9d15a2ea596afac786c72bf8d743017faea486dc",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/remotes/origin/feat/issue30-support-shortcuts",
+    "tip": "289618c2edca1a8675adaad704705b261675903d",
+    "state": "PATCH_EQUIVALENT"
+  },
+  {
+    "ref": "refs/remotes/origin/feat/kumo-coarsening",
+    "tip": "8c6f63b75819972d71d6f8d68385b3b1b361d769",
+    "state": "PATCH_EQUIVALENT"
+  },
+  {
+    "ref": "refs/remotes/origin/feat/kumo-high-cardinality",
+    "tip": "0499905bbbdf66e002abfee628d138aaae6c2b61",
+    "state": "PATCH_EQUIVALENT"
+  },
+  {
+    "ref": "refs/remotes/origin/feat/kumo-posthoc-relabel",
+    "tip": "00a3645b3bf96dd55d0331ed741f7bb5ce84feb3",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/remotes/origin/feat/m2-classification-contract",
+    "tip": "254b90c6c91288208f0784a892de4f35f5743615",
+    "state": "PATCH_EQUIVALENT"
+  },
+  {
+    "ref": "refs/remotes/origin/feat/observed-linear-probabilities",
+    "tip": "b66d5039379bdfbd7620173fd7bde69c10620784",
+    "state": "PATCH_EQUIVALENT"
+  },
+  {
+    "ref": "refs/remotes/origin/feat/offline-task-readiness",
+    "tip": "8b9ab8c8e30f0f89126d436f6009d3584186df75",
+    "state": "PATCH_EQUIVALENT"
+  },
+  {
+    "ref": "refs/remotes/origin/feat/ordinary-causal-chains",
+    "tip": "e551bf6ad26657457f3b52f5ca6bae1fbae64585",
+    "state": "PATCH_EQUIVALENT"
+  },
+  {
+    "ref": "refs/remotes/origin/feat/p1-shared-output-width",
+    "tip": "42742056ed6add65f5a4eaadfe7370b4aeb04701",
+    "state": "PATCH_EQUIVALENT"
+  },
+  {
+    "ref": "refs/remotes/origin/feat/paper-categorical-bindings",
+    "tip": "9e879726dadcb6f88764550d9c23f43e19a0aca7",
+    "state": "PATCH_EQUIVALENT"
+  },
+  {
+    "ref": "refs/remotes/origin/feat/pfn-beta-integer-bins",
+    "tip": "029e4988a12b7aa1e0e28b311d243201354fb2f2",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/remotes/origin/feat/pfn-gp-hyperprior",
+    "tip": "b51398f9a8f2456f287b808131de462de4dfbd17",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/remotes/origin/feat/pfn-original-initializer",
+    "tip": "6bac33387bce52926ba4f1acc100534c28f0b7ac",
+    "state": "PATCH_EQUIVALENT"
+  },
+  {
+    "ref": "refs/remotes/origin/feat/population-xgb-chain-construction-ui",
+    "tip": "3cae196454a4ddda6e694185f72926715a62cad3",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/remotes/origin/feat/population-xgboost-chains",
+    "tip": "5b3db2d9c0d23c7b5df3c4c65bd593b5c48adc15",
+    "state": "PATCH_EQUIVALENT"
+  },
+  {
+    "ref": "refs/remotes/origin/feat/population-xgboost-policy-publish",
+    "tip": "65c1dc2c11d1f95b27698a7a8c9513990f088268",
+    "state": "PATCH_EQUIVALENT"
+  },
+  {
+    "ref": "refs/remotes/origin/feat/promote-beta-dropout",
+    "tip": "ec05608639f2a6459d1d0e7ecd810698f1c08a65",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/remotes/origin/feat/promote-beta-scalars",
+    "tip": "754fe3d5ece2753afe901d3fd142fb787c6012a1",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/remotes/origin/feat/promote-gamma-laws",
+    "tip": "34e5e4480383765d1c5f10c15f4b87ac4649c898",
+    "state": "PATCH_EQUIVALENT"
+  },
+  {
+    "ref": "refs/remotes/origin/feat/quality-native-frozen",
+    "tip": "671db2d30a2342230451babc88f224021559da1d",
+    "state": "PATCH_EQUIVALENT"
+  },
+  {
+    "ref": "refs/remotes/origin/feat/quality-native-vector",
+    "tip": "e287ae00e91f356d52b791d84c55f102a18483e1",
+    "state": "PATCH_EQUIVALENT"
+  },
+  {
+    "ref": "refs/remotes/origin/feat/quality-observation-projection",
+    "tip": "3e00b1f39b0c302b34d81c6e52df5c815492da82",
+    "state": "PATCH_EQUIVALENT"
+  },
+  {
+    "ref": "refs/remotes/origin/feat/row-bound-policy-chains",
+    "tip": "458ae311f389cb0db5a230234c67ba4cdc0d2a26",
+    "state": "PATCH_EQUIVALENT"
+  },
+  {
+    "ref": "refs/remotes/origin/feat/sampled-batch-policy",
+    "tip": "d89d3a0a9b6df94999544a1de69cb1b4a3241eb9",
+    "state": "PATCH_EQUIVALENT"
+  },
+  {
+    "ref": "refs/remotes/origin/feat/sampled-feature-bins",
+    "tip": "890478ac1b9274d72afc331fc6a66d03d2ada779",
+    "state": "PATCH_EQUIVALENT"
+  },
+  {
+    "ref": "refs/remotes/origin/feat/sampled-row-population-policy-ui-base",
+    "tip": "a3f64bcc2717808e3cdbbc41c32e5c221b57ff2a",
+    "state": "PATCH_EQUIVALENT"
+  },
+  {
+    "ref": "refs/remotes/origin/feat/soft-tree-source-inspection",
+    "tip": "0ecdc7230cc5eb5f395ca6e5bddf2a00ebd0739a",
+    "state": "PATCH_EQUIVALENT"
+  },
+  {
+    "ref": "refs/remotes/origin/feat/solvability-selection",
+    "tip": "ccd5d9351953200572e1bc2721dd7b4be50fd3c6",
+    "state": "PATCH_EQUIVALENT"
+  },
+  {
+    "ref": "refs/remotes/origin/feat/source-quality-dynamic",
+    "tip": "a7797e13333fd7eebd4e3646615d491840b75092",
+    "state": "PATCH_EQUIVALENT"
+  },
+  {
+    "ref": "refs/remotes/origin/feat/source-quality-policies",
+    "tip": "6f6e7f8f0711e9bb114ab07791b9ddda6e6ec1cd",
+    "state": "PATCH_EQUIVALENT"
+  },
+  {
+    "ref": "refs/remotes/origin/feat/support-fit-policy-reference",
+    "tip": "745c9bb42abbee32844905b3a804c92e826d9c01",
+    "state": "PATCH_EQUIVALENT"
+  }
+]

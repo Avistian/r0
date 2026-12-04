@@ -17,6 +17,10 @@ def population_inspection_steps(
 ) -> dict[str, Any]:
     record = population_task_record(task)
     version = record["recipe"].get("version")
+    if version == "sampled-row-population-policy-r0-v1":
+        from r0.modules.priors.lib.population_policy_inspection import population_policy_steps
+
+        return population_policy_steps(task, indices, add, limits=limits)
     if version == "class-frequency-task-r0-v1":
         from r0.modules.priors.lib.class_frequency_inspection import class_frequency_steps
 

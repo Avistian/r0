@@ -1,0 +1,211 @@
+[
+  {
+    "ref": "refs/remotes/origin/feat/explorer-xgboost-tree-bindings",
+    "tip": "f555a630cd207d2c08973a19e5a194b4e4fde5ca",
+    "state": "PATCH_EQUIVALENT"
+  },
+  {
+    "ref": "refs/remotes/origin/feat/finite-readiness-corpus",
+    "tip": "702ce9f0ff7335164dc9baaef65896f0dffd5669",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/remotes/origin/feat/fitted-tree-structural-report",
+    "tip": "30628cfb8fd821b0b69021ad16eaa699aa50fc73",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/remotes/origin/feat/fresh-candidate-screen",
+    "tip": "76a3110f83660c9d7bde511d4b5225cf12d347a7",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/remotes/origin/feat/frozen-fitted-chain-custody",
+    "tip": "9973e19158a32d8749fd627eb8cb598d381f3652",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/remotes/origin/feat/frozen-population-fitted-policy",
+    "tip": "5e3dcaacc13c048f6f033a965c693753f61be482",
+    "state": "PATCH_EQUIVALENT"
+  },
+  {
+    "ref": "refs/remotes/origin/feat/full-hyperprior-intervention",
+    "tip": "826b6239f478bd5fd687b809427a977c44bce9b5",
+    "state": "PATCH_EQUIVALENT"
+  },
+  {
+    "ref": "refs/remotes/origin/feat/full-hyperprior-vector-pipelines",
+    "tip": "e452e45fff17cb7b83bb528ea9068cd85b63f53b",
+    "state": "PATCH_EQUIVALENT"
+  },
+  {
+    "ref": "refs/remotes/origin/feat/generator-verification-and-validation-plan",
+    "tip": "402ca8fc24d0abad040266bc40bba567e2c4f0ee",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/remotes/origin/feat/gp-bound-policy-chains",
+    "tip": "bb5b80ea478fd81c8e2963772e24acec30b3fe91",
+    "state": "PATCH_EQUIVALENT"
+  },
+  {
+    "ref": "refs/remotes/origin/feat/gp-lengthscale-readiness",
+    "tip": "40f8f57df756e4ae1fb8dd4abfcf22745d554dac",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/remotes/origin/feat/i1-row-curriculum",
+    "tip": "f7f8fdac531b58379c370b22d937cc0516f76fe6",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/remotes/origin/feat/i2-batch-continuation",
+    "tip": "587bbdde6bd8676c549f25b94691da8783823dd3",
+    "state": "PATCH_EQUIVALENT"
+  },
+  {
+    "ref": "refs/remotes/origin/feat/i2-categorical-continuation",
+    "tip": "c8b3787c6bfe65eddecf6b270287b38210078b98",
+    "state": "PATCH_EQUIVALENT"
+  },
+  {
+    "ref": "refs/remotes/origin/feat/i2-parent-continuation",
+    "tip": "1d7f1cff0e3e931f8017a5833c1599b128912075",
+    "state": "PATCH_EQUIVALENT"
+  },
+  {
+    "ref": "refs/remotes/origin/feat/i2-pipeline-continuation",
+    "tip": "c44735e2418938ee7629772a377d5d0a6b2ebfbc",
+    "state": "PATCH_EQUIVALENT"
+  },
+  {
+    "ref": "refs/remotes/origin/feat/i2-typed-batch-continuation",
+    "tip": "8febcea572b7bfbe9903f04e21268bc9e0c96ae9",
+    "state": "PATCH_EQUIVALENT"
+  },
+  {
+    "ref": "refs/remotes/origin/feat/issue-126-explorer-deferred",
+    "tip": "d47e43a2c95efbbd06736607b58ea0f510a4d441",
+    "state": "SUPERSEDED",
+    "replacements": {
+      "d47e43a2c95efbbd06736607b58ea0f510a4d441": "PR298 typed parent topology controls, smaller bounds and archive/replay tests"
+    }
+  },
+  {
+    "ref": "refs/remotes/origin/feat/issue-27-generator-dispatch",
+    "tip": "65bfc2c97707dbbae3cb1d3264b60cd13874754f",
+    "state": "PATCH_EQUIVALENT"
+  },
+  {
+    "ref": "refs/remotes/origin/feat/issue-28-authored-beta-dropout",
+    "tip": "35a979feae098fc59a4a6c01618b827b1cf59fbf",
+    "state": "PATCH_EQUIVALENT"
+  },
+  {
+    "ref": "refs/remotes/origin/feat/issue-28-beta-scalars",
+    "tip": "9f8d70a60bc0a9a86818b4460c975e71acbe9f4f",
+    "state": "SUPERSEDED",
+    "replacements": {
+      "456888700109496ebf810e337e9e0817fba85af0": "b594196c55e2f885b3947e6e8c5c9638f419c678"
+    }
+  },
+  {
+    "ref": "refs/remotes/origin/feat/issue-28-gamma-network-laws",
+    "tip": "327af2575f9e195d3f917b8fc1cc02b143f6284e",
+    "state": "SUPERSEDED",
+    "replacements": {
+      "456888700109496ebf810e337e9e0817fba85af0": "b594196c55e2f885b3947e6e8c5c9638f419c678"
+    }
+  },
+  {
+    "ref": "refs/remotes/origin/feat/issue-28-generators",
+    "tip": "4cb6986192b9b88ff94e097d8de3e948775c43d8",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/remotes/origin/feat/issue-28-gp-workbench-integration",
+    "tip": "ce859899fd022517d1107232f4f14d6d27baebb1",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/remotes/origin/feat/issue-28-population-topology-integration",
+    "tip": "38ef9a637bc9b549da97d4be8443e694a06b55c2",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/remotes/origin/feat/issue-28-typed-parent-topology",
+    "tip": "4cb6986192b9b88ff94e097d8de3e948775c43d8",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/remotes/origin/feat/issue-28-typed-topology-envelope",
+    "tip": "c439e120c760fae8bdb6d047fe703e26f88ad2af",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/remotes/origin/feat/issue-28-xgboost-population-workbench",
+    "tip": "fc2bd328e0caa896d47bb75e6988fe5aec1e8280",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/remotes/origin/feat/issue-29-tree-aggregation-cards",
+    "tip": "815cceddf49c1d23ce8c2184ec3b7cdfd2a7b489",
+    "state": "PATCH_EQUIVALENT"
+  },
+  {
+    "ref": "refs/remotes/origin/feat/issue-29-tree-ensemble-extremes",
+    "tip": "a604264f9a37a50f8a9abb41587df4a3dd3d8b06",
+    "state": "PATCH_EQUIVALENT"
+  },
+  {
+    "ref": "refs/remotes/origin/feat/issue-29-tree-extremes",
+    "tip": "3a50d796677b79d642ca3b941c0a7b18ce373eee",
+    "state": "PATCH_EQUIVALENT"
+  },
+  {
+    "ref": "refs/remotes/origin/feat/issue-29-tree-rare-deep",
+    "tip": "dba2816eb11f2e926e47013184925a00ddbcbf89",
+    "state": "PATCH_EQUIVALENT"
+  },
+  {
+    "ref": "refs/remotes/origin/feat/issue-30-composition-coverage",
+    "tip": "721b163fd4679a65d42b3b6ff55ac860e2042ef4",
+    "state": "PATCH_EQUIVALENT"
+  },
+  {
+    "ref": "refs/remotes/origin/feat/issue-30-selector-coverage-ready",
+    "tip": "62e4d14164bf0c692f64640c4c9e699f711c046b",
+    "state": "PATCH_EQUIVALENT"
+  },
+  {
+    "ref": "refs/remotes/origin/feat/issue29-backend-compatibility",
+    "tip": "e79809c3ec5768032233c019f3bb5a00939b9e5f",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/remotes/origin/feat/issue29-context-difficulty",
+    "tip": "82e195ebb34fa4beedc30fcc846ce5f38c1b9291",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/remotes/origin/feat/issue30-chain-skip-topology",
+    "tip": "8d0863384b11db56541af14b3e04a7a725ef1b6b",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/remotes/origin/feat/issue30-coverage-pilot",
+    "tip": "3be9cf28bbde7de3e537507d787f0435f875241b",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/remotes/origin/feat/issue30-dirichlet-activation-catalogs",
+    "tip": "98d94a25228fe40471e49051ae24d1df34079c3a",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/remotes/origin/feat/issue30-dirichlet-catalogs",
+    "tip": "b0674bc9a0490a143cb4e44c00a39994e58894f6",
+    "state": "PATCH_EQUIVALENT"
+  }
+]

@@ -1,0 +1,228 @@
+{
+  "rng_seeds": [
+    8,
+    2,
+    5,
+    6
+  ],
+  "seed": 19,
+  "task_id": 23,
+  "fixture": "tests/priors/test_i2_converted_geometry.py:controls/sample (disc functions, independent populations)",
+  "cases": [
+    {
+      "mode": "neighbor_id",
+      "archive_sha256": "19a0f7f88a550056cecb83c07bf49f0be94537e001eac315d047a60adbd88ff4",
+      "converter_checks": [
+        {
+          "representatives_max_error": 0.0,
+          "category_mismatches": 0
+        },
+        {
+          "representatives_max_error": 0.0,
+          "category_mismatches": 0
+        }
+      ],
+      "input_shape": [
+        16,
+        2
+      ],
+      "target_classes": [
+        "n",
+        "y"
+      ],
+      "parents": [
+        [],
+        [
+          0
+        ]
+      ],
+      "trained": 0
+    },
+    {
+      "mode": "neighbor_disc",
+      "archive_sha256": "d75a6aa7f9e6fd9638ca1a9f6e1882bf9e142b40adf38d5a899e6d033d9a7647",
+      "converter_checks": [
+        {
+          "representatives_max_error": 0.0,
+          "category_mismatches": 0
+        },
+        {
+          "representatives_max_error": 0.0,
+          "category_mismatches": 0
+        }
+      ],
+      "input_shape": [
+        16,
+        2
+      ],
+      "target_classes": [
+        "n",
+        "y"
+      ],
+      "parents": [
+        [],
+        [
+          0
+        ]
+      ],
+      "trained": 0
+    },
+    {
+      "mode": "neighbor_func",
+      "archive_sha256": "ef831c8c34330d2c502870b30a1c0949cd4f595552c99c9b1fb421d2c2261274",
+      "converter_checks": [
+        {
+          "representatives_max_error": 0.0,
+          "category_mismatches": 0
+        },
+        {
+          "representatives_max_error": 0.0,
+          "category_mismatches": 0
+        }
+      ],
+      "input_shape": [
+        16,
+        2
+      ],
+      "target_classes": [
+        "n",
+        "y"
+      ],
+      "parents": [
+        [],
+        [
+          0
+        ]
+      ],
+      "trained": 0
+    },
+    {
+      "mode": "neighbor_int",
+      "archive_sha256": "eb3340597b25e2a7dd8daefd758eafba59efe3a9096281ad08bc2a63c721247f",
+      "converter_checks": [
+        {
+          "representatives_max_error": 0.0,
+          "category_mismatches": 0
+        },
+        {
+          "representatives_max_error": 0.0,
+          "category_mismatches": 0
+        }
+      ],
+      "input_shape": [
+        16,
+        2
+      ],
+      "target_classes": [
+        "n",
+        "y"
+      ],
+      "parents": [
+        [],
+        [
+          0
+        ]
+      ],
+      "trained": 0
+    },
+    {
+      "mode": "softmax_id",
+      "archive_sha256": "1041ad0425ef18f81a635bcb37eb7627efddc24f60d2b2bc5d4e4c5f76760a93",
+      "converter_checks": [
+        {
+          "probability_max_error": 1.734723475976807e-18,
+          "category_mismatches": 0
+        },
+        {
+          "probability_max_error": 5.551115123125783e-17,
+          "category_mismatches": 0
+        }
+      ],
+      "input_shape": [
+        16,
+        2
+      ],
+      "target_classes": [
+        "n",
+        "y"
+      ],
+      "parents": [
+        [],
+        [
+          0
+        ]
+      ],
+      "trained": 0
+    },
+    {
+      "mode": "softmax_disc",
+      "archive_sha256": "18fc6967536158120fd3659fedcd88ddb3f05db4f8c89d7a859db4e1f707d681",
+      "converter_checks": [
+        {
+          "probability_max_error": 1.734723475976807e-18,
+          "category_mismatches": 0
+        },
+        {
+          "probability_max_error": 1.1102230246251565e-16,
+          "category_mismatches": 0
+        }
+      ],
+      "input_shape": [
+        16,
+        2
+      ],
+      "target_classes": [
+        "n",
+        "y"
+      ],
+      "parents": [
+        [],
+        [
+          0
+        ]
+      ],
+      "trained": 0
+    },
+    {
+      "mode": "softmax_int",
+      "archive_sha256": "537f42744e2e45684e94989bd7ad48b052ea8c52840deb33dcdd2299a3613672",
+      "converter_checks": [
+        {
+          "probability_max_error": 1.734723475976807e-18,
+          "category_mismatches": 0
+        },
+        {
+          "probability_max_error": 5.551115123125783e-17,
+          "category_mismatches": 0
+        }
+      ],
+      "input_shape": [
+        16,
+        2
+      ],
+      "target_classes": [
+        "n",
+        "y"
+      ],
+      "parents": [
+        [],
+        [
+          0
+        ]
+      ],
+      "trained": 0
+    }
+  ],
+  "source_sha256": {
+    "src/r0/modules/priors/lib/i2_converted_output.py": "8dbdd996f0283708869bc5af54754d2b0a35be7c9e10f50ed793f638742780e0",
+    "src/r0/modules/priors/lib/i2_converted_inspection.py": "3471f6c33a73d7d40a0eb6dd1d762eaa0a8ab63145e69c2babde6963350d0a17",
+    "src/r0/modules/priors/lib/i2_converted_frozen.py": "57972e483abdfcef33121fe76c217b94fe31a735cdb6ad199a1f1215e1148111",
+    "src/r0/modules/priors/lib/i2_converted_geometry.py": "cfe100bde49f1bacd4da079e8638e6c4ad4e1e4d4120653c24ecf0cf957dedce"
+  },
+  "qualification": "Bounded component formula and typed I2 assembly checks; not full source-prior/checkpoint or downstream usefulness proof.",
+  "post_execution_formatting": {
+    "file": "src/r0/modules/priors/lib/i2_converted_output.py",
+    "final_sha256": "3575f49954bceb61bcb313242d70382251cef87eb8d481815f33951649d9c178",
+    "change": "Wrap one unchanged qualification string literal; Python AST equal to executed source."
+  }
+}

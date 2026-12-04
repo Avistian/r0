@@ -32,3 +32,14 @@ Paired edits, target calibration, causal reference curves, sampled policies and
 nested fitted environments remain required follow-ons. This slice does not
 claim those compositions or hosted Colab/GPU acceptance. Existing source-option
 hyperpriors and native backend categorical variants retain their original scope.
+
+Actual-parent population fitting excludes root nodes. The six former mixed-root
+catalog combinations (root-only/root-and-descendant × three lifecycles) requested
+root-owned XGBoost fits and were rejected by backend admission. They are explicitly
+unsupported, not covered by the row-owned recursive-forest root mechanism.
+
+The catalog instead offers three **mixed vector root → fitted numeric descendant**
+presets. They preserve the authored binary/continuous root and fit node1 using its
+actual encoded parent rows. These are named adaptations, not root-owned XGBoost
+support. Root and nonroot fitting in the separate independent XGBoost family keeps
+its existing scope; no backend admission rule changes here.

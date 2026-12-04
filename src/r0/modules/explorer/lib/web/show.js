@@ -1,10 +1,23 @@
 "use strict";
 function show(result) {
   const coverageDraft = captureCoverageDraft();
+  clearChainCapabilities();
+  clearBatchControls();
   clearGPRootCapabilities();
   clearXGBPopulationCapabilities();
   current = result; const view = result.view;
-  resetTreeWorkbench(); resetObservationView(); resetDifficultyView(); resetDualTargetView();
+  editingObservedRecord = Boolean(view.recipe.observation);
+  const retainedFamily = !isCatalogConstruction() && !isTrainingSampler()
+    && examples[$("family").value]?.version !== view.recipe.recipe.version;
+  if (editingObservedRecord || retainedFamily) {
+    if (!Array.from($("family").options).some(option => option.value === "retained:current")) {
+      const option = new Option("Current retained dataset — replay", "retained:current");
+      option.disabled = true; $("family").append(option);
+    }
+    $("family").value = "retained:current";
+  }
+  resetRejectionView();
+  resetTreeWorkbench(); resetObservationView(); resetDifficultyView(); resetTreeResponse(); resetObservationCompare(); resetDualTargetView();
   $("empty").hidden = true; $("results").hidden = false;
   $("next").textContent=view.recipe.recipe.version==="gp-column-recipe-v1" ? "Next GP population + target" : isPrototypeBatch(view.recipe.recipe) ? "Next population" : "Next task";
   $("family-title").textContent = isPrototypeBatch(view.recipe.recipe) ? "standalone network · batch prototype population" : view.recipe.recipe.version === "standalone-network-innovations-v1" ? "standalone network · internal innovations" : isObservation(view.recipe.recipe) ? "network observations · selected channels" : view.family;
@@ -40,4 +53,6 @@ function show(result) {
   $("coverage-preview-record").textContent = pretty(result.coverage_preview || {});
   if (isTrainingSampler()) trainingCommonSettings();
   restoreCoverageDraft(result, coverageDraft);
+  resetChainView();
+  batchView(view);
 }

@@ -1,0 +1,52 @@
+........................................................................ [  7%]
+........................................................................ [ 14%]
+........................................................................ [ 21%]
+........................................................................ [ 29%]
+........................................................................ [ 36%]
+........................................................................ [ 43%]
+........................................................................ [ 51%]
+........................................................................ [ 58%]
+........................................................................ [ 65%]
+........................................................................ [ 72%]
+........................................................................ [ 80%]
+........................................................................ [ 87%]
+........................................................................ [ 94%]
+...................................................                      [100%]
+=============================== warnings summary ===============================
+tests/priors/test_entropy_selection.py::test_entropy_ties_are_stable_and_native_category_codes_are_refused
+  /home/avist/Projects/r0/.venv/lib/python3.12/site-packages/numpy/_core/_methods.py:190: RuntimeWarning: overflow encountered in square
+    x = um.square(x, out=x)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+============================= slowest 30 durations =============================
+114.90s call     tests/priors/test_tabicl_addressed_mlp.py::test_fresh_tables_share_subgroup_but_keep_table_draws_and_archive
+79.58s call     tests/explorer/test_calibrated_population_workbench.py::test_calibrated_population_next_replay_and_pair
+75.60s call     tests/explorer/test_calibrated_reference_workbench.py::test_guarded_calibrated_active_and_after_references
+42.39s call     tests/generation/test_source_acceptance.py::test_accepted_and_exhausted_saved_artifacts_have_distinct_denominators
+32.66s call     tests/explorer/test_typed_policy_envelopes.py::test_retained_envelopes_through_guarded_policy_worker[source-reference-population-Typed categorical converter pipelines]
+31.32s call     tests/explorer/test_typed_policy_envelopes.py::test_retained_envelopes_through_guarded_policy_worker[independent-calibration-r0-Typed categorical converter pipelines]
+23.80s call     tests/explorer/test_vector_intervention_workbench.py::test_vector_intervention_session_domains_siblings_and_failed_receipt
+22.04s call     tests/explorer/test_typed_policy_envelopes.py::test_retained_envelopes_through_guarded_policy_worker[source-reference-population-Native mixed graph (sampled domains)]
+21.70s call     tests/explorer/test_guarded_mechanism_edits.py::test_invalid_edit_is_guarded_and_preserves_previous_edit
+21.42s call     tests/explorer/test_typed_policy_envelopes.py::test_retained_envelopes_through_guarded_policy_worker[source-reference-population-Native heterogeneous vector graph]
+19.83s call     tests/explorer/test_interventions.py::test_invalid_timeout_caps_and_stale_actions_preserve_comparison
+19.40s call     tests/explorer/test_typed_policy_envelopes.py::test_retained_envelopes_through_guarded_policy_worker[independent-calibration-r0-Native mixed graph (sampled domains)]
+18.93s call     tests/explorer/test_calibrated_pair_workbench.py::test_reopened_calibrated_pair_replay_details_and_unavailable_next[matched]
+18.83s call     tests/explorer/test_typed_policy_envelopes.py::test_retained_envelopes_through_guarded_policy_worker[independent-calibration-r0-Native heterogeneous vector graph]
+18.64s call     tests/explorer/test_network_workbench.py::test_network_family_construct_trace_frozen_replay_export[individual-sparse]
+18.09s call     tests/explorer/test_network_workbench.py::test_network_family_construct_trace_frozen_replay_export[gated]
+17.49s call     tests/explorer/test_interventions.py::test_session_causal_pair_reopen_traces_and_download
+15.97s call     tests/explorer/test_calibrated_pair_workbench.py::test_reopened_calibrated_pair_replay_details_and_unavailable_next[population]
+15.74s call     tests/explorer/test_typed_policy_envelopes.py::test_retained_envelopes_through_guarded_policy_worker[source-reference-population-Sampled fitted parameters: dt regression (r0)]
+15.64s call     tests/explorer/test_network_workbench.py::test_network_colab_callback_uses_same_construction_edit_and_export
+15.54s call     tests/explorer/test_typed_policy_envelopes.py::test_retained_envelopes_through_guarded_policy_worker[independent-calibration-r0-Sampled fitted parameters: dt regression (r0)]
+15.52s call     tests/explorer/test_typed_policy_envelopes.py::test_retained_envelopes_through_guarded_policy_worker[source-reference-population-XGBoost shared-vector fit: reg:squarederror]
+15.47s call     tests/explorer/test_typed_policy_envelopes.py::test_retained_envelopes_through_guarded_policy_worker[source-reference-population-Fitted structural tree: dt]
+15.41s call     tests/explorer/test_typed_policy_envelopes.py::test_retained_envelopes_through_guarded_policy_worker[independent-calibration-r0-Fitted structural tree: dt]
+15.07s call     tests/explorer/test_network_workbench.py::test_network_family_construct_trace_frozen_replay_export[residual]
+14.99s call     tests/priors/test_tabicl_retry_inspection.py::test_public_explain_retained_row_and_column_mapping[mlp-False-0-8-3]
+14.69s call     tests/explorer/test_typed_policy_envelopes.py::test_retained_envelopes_through_guarded_policy_worker[independent-calibration-r0-XGBoost shared-vector fit: reg:squarederror]
+14.67s call     tests/explorer/test_network_workbench.py::test_invalid_and_timedout_network_actions_preserve_active_baseline
+14.11s call     tests/explorer/test_network_workbench.py::test_network_family_construct_trace_frozen_replay_export[block-sparse]
+13.95s call     tests/explorer/test_network_workbench.py::test_network_family_construct_trace_frozen_replay_export[dense]
+987 passed, 8218 deselected, 1 warning in 1338.18s (0:22:18)

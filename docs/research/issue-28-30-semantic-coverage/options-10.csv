@@ -1,0 +1,37 @@
+id,option,source,disposition,notes,status,scope_group
+SPEC.W01.01,Gaussian weights,Accepted audit W01,SPEC_REQUIREMENT_ANCHOR,I2; REQUIRED,implemented_verified,Sb071d20b0a60
+SPEC.W01.02,feature-importance weighting,Accepted audit W01,SPEC_REQUIREMENT_ANCHOR,I2; REQUIRED,implemented_verified,Sb071d20b0a60
+SPEC.W01.03,random-factor matrices,Accepted audit W01,SPEC_REQUIREMENT_ANCHOR,I2; REQUIRED,implemented_verified,Sb071d20b0a60
+SPEC.W01.04,signed kernel matrices,Accepted audit W01,SPEC_REQUIREMENT_ANCHOR,I2; REQUIRED,implemented_verified,Sb071d20b0a60
+SPEC.W01.05,activation-transformed matrices,Accepted audit W01,SPEC_REQUIREMENT_ANCHOR,I2; REQUIRED,implemented_verified,Sb071d20b0a60
+SPEC.W02.01,Weight scales,Accepted audit W02,SPEC_REQUIREMENT_ANCHOR,P1/I2/M2; REQUIRED,implemented_verified,Sb071d20b0a60
+SPEC.W02.02,fan-in conventions,Accepted audit W02,SPEC_REQUIREMENT_ANCHOR,P1/I2/M2; REQUIRED,implemented_verified,Sb071d20b0a60
+SPEC.W02.03,bias distributions,Accepted audit W02,SPEC_REQUIREMENT_ANCHOR,P1/I2/M2; REQUIRED,implemented_verified,Sb071d20b0a60
+SPEC.W02.04,per-edge projections,Accepted audit W02,SPEC_REQUIREMENT_ANCHOR,P1/I2/M2; REQUIRED,implemented_verified,Sb071d20b0a60
+SPEC.W02.05,masks and blocks,Accepted audit W02,SPEC_REQUIREMENT_ANCHOR,P1/I2/M2; REQUIRED,implemented_verified,Sb071d20b0a60
+SPEC.W03.01,Independent choices versus shared task preferences,Accepted audit W03,SPEC_REQUIREMENT_ANCHOR,I2/K1; REQUIRED. Preserve their distinct constructions,implemented_verified,S12eceb0d861d
+SPEC.W03.02,correlated numerical hyperparameters,Accepted audit W03,SPEC_REQUIREMENT_ANCHOR,I2/K1; REQUIRED. Preserve their distinct constructions,implemented_verified,S12eceb0d861d
+SPEC.W03.03,positive weight vectors,Accepted audit W03,SPEC_REQUIREMENT_ANCHOR,I2/K1; REQUIRED. Preserve their distinct constructions,implemented_verified,S12eceb0d861d
+SPEC.A01.01,tanh,Accepted audit A01,SPEC_REQUIREMENT_ANCHOR,I2 activation source; REQUIRED,implemented_verified,Se6f1d94c13f0
+SPEC.A01.02,leaky ReLU,Accepted audit A01,SPEC_REQUIREMENT_ANCHOR,I2 activation source; REQUIRED,implemented_verified,Se6f1d94c13f0
+SPEC.A01.03,ELU,Accepted audit A01,SPEC_REQUIREMENT_ANCHOR,I2 activation source; REQUIRED,implemented_verified,Se6f1d94c13f0
+SPEC.A01.04,identity,Accepted audit A01,SPEC_REQUIREMENT_ANCHOR,I2 activation source; REQUIRED,implemented_verified,Se6f1d94c13f0
+SPEC.A01.05,SELU,Accepted audit A01,SPEC_REQUIREMENT_ANCHOR,I2 activation source; REQUIRED,implemented_verified,Se6f1d94c13f0
+SPEC.A01.06,SiLU,Accepted audit A01,SPEC_REQUIREMENT_ANCHOR,I2 activation source; REQUIRED,implemented_verified,Se6f1d94c13f0
+SPEC.A01.07,ReLU,Accepted audit A01,SPEC_REQUIREMENT_ANCHOR,I2 activation source; REQUIRED,implemented_verified,Se6f1d94c13f0
+SPEC.A01.08,softplus,Accepted audit A01,SPEC_REQUIREMENT_ANCHOR,I2 activation source; REQUIRED,implemented_verified,Se6f1d94c13f0
+SPEC.A01.09,ReLU6,Accepted audit A01,SPEC_REQUIREMENT_ANCHOR,I2 activation source; REQUIRED,implemented_verified,Se6f1d94c13f0
+SPEC.A01.10,hardtanh,Accepted audit A01,SPEC_REQUIREMENT_ANCHOR,I2 activation source; REQUIRED,implemented_verified,Se6f1d94c13f0
+SPEC.A02.01,sign,Accepted audit A02,SPEC_REQUIREMENT_ANCHOR,I2 activation source; REQUIRED,implemented_verified,Se6f1d94c13f0
+SPEC.A02.02,Heaviside,Accepted audit A02,SPEC_REQUIREMENT_ANCHOR,I2 activation source; REQUIRED,implemented_verified,Se6f1d94c13f0
+SPEC.A02.03,Gaussian bump,Accepted audit A02,SPEC_REQUIREMENT_ANCHOR,I2 activation source; REQUIRED,implemented_verified,Se6f1d94c13f0
+SPEC.A02.04,exponential,Accepted audit A02,SPEC_REQUIREMENT_ANCHOR,I2 activation source; REQUIRED,implemented_verified,Se6f1d94c13f0
+SPEC.A02.05,bounded interval indicator,Accepted audit A02,SPEC_REQUIREMENT_ANCHOR,I2 activation source; REQUIRED,implemented_verified,Se6f1d94c13f0
+SPEC.A02.06,sine,Accepted audit A02,SPEC_REQUIREMENT_ANCHOR,I2 activation source; REQUIRED,implemented_verified,Se6f1d94c13f0
+SPEC.A02.07,square,Accepted audit A02,SPEC_REQUIREMENT_ANCHOR,I2 activation source; REQUIRED,implemented_verified,Se6f1d94c13f0
+SPEC.A02.08,absolute value,Accepted audit A02,SPEC_REQUIREMENT_ANCHOR,I2 activation source; REQUIRED,implemented_verified,Se6f1d94c13f0
+SPEC.A03.01,stabilized log-absolute,Accepted audit A03,SPEC_REQUIREMENT_ANCHOR,I2 activation source; REQUIRED,implemented_verified,Se6f1d94c13f0
+SPEC.A03.02,sigmoid,Accepted audit A03,SPEC_REQUIREMENT_ANCHOR,I2 activation source; REQUIRED,implemented_verified,Se6f1d94c13f0
+SPEC.A03.03,log-sigmoid,Accepted audit A03,SPEC_REQUIREMENT_ANCHOR,I2 activation source; REQUIRED,implemented_verified,Se6f1d94c13f0
+SPEC.A03.04,rounding,Accepted audit A03,SPEC_REQUIREMENT_ANCHOR,I2 activation source; REQUIRED,implemented_verified,Se6f1d94c13f0
+SPEC.A03.05,modulo,Accepted audit A03,SPEC_REQUIREMENT_ANCHOR,I2 activation source; REQUIRED,implemented_verified,Se6f1d94c13f0

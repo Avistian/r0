@@ -7,7 +7,7 @@ function trainingCommonSettings() {
   for (const id of ["rows","context","features","active","task-type","classes","difficulty"]) $(id).disabled = true;
   const preset = requestPresets[$("family").value.slice(8)];
   $("generator-note").textContent = preset
-    ? "Generate this saved preset. Optional settings expose its complete request; seed and task ID make each dataset reproducible."
+    ? "Generate this saved preset. Optional settings expose its complete request; seed and task ID make each dataset reproducible. " + (preset.inspection_note || "")
     : "Draw a fresh dataset using the training request. Shape, mechanism and task come from its sampler; seed and task ID make each draw reproducible.";
   $("training-settings").querySelector("summary").textContent = preset ? "Preset generation settings" : "Training sampling settings";
   $("training-settings").querySelector("p").textContent = preset

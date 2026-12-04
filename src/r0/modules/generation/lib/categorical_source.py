@@ -134,7 +134,15 @@ def generate_categorical(request: Any, task_id: int):
     from r0.modules.generation.lib.requests import generate_requested
 
     effective, receipt = select_categorical_request(request, task_id)
-    task = generate_requested(effective, task_id)
+    from r0.modules.generation.lib.categorical_quality_failure import categorical_abort
+    from r0.modules.generation.lib.quality_failure import QualityRetryAborted
+
+    try:
+        task = generate_requested(effective, task_id)
+    except QualityRetryAborted as error:
+        raise QualityRetryAborted(
+            str(error), categorical_abort(error.evidence, request, task_id)
+        ) from error
     record = json.loads(task.recipe_json)
     record["outer_selection"] = receipt
     return replace(task, recipe_json=_canonical(record))
@@ -209,4 +217,11 @@ def source_for_validation(task: p.TrainingTask, request: Any, task_id: int):
         effective.observation.validate(source, effective.causal_limits or p.CausalLimits())
         if effective.observation is not None
         else source
+    )
+
+
+def is_categorical_request(request: Any) -> bool:
+    return (
+        request.construction is not None
+        and json.loads(request.construction.controls_json).get("topology") == "categorical-source"
     )

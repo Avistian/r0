@@ -1,0 +1,94 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_____ test_population_xgboost_chain_saved_workflow_retains_fitting_source ______
+
+tmp_path = PosixPath('/tmp/pytest-of-avist/pytest-690/test_population_xgboost_chain_0')
+
+    def test_population_xgboost_chain_saved_workflow_retains_fitting_source(tmp_path: Path):
+        session = ExplorerSession(tmp_path)
+        controls = session.request("construction_examples", {})["examples"][
+            "Population XGBoost: support-only · functional linear → row forest → linear"
+        ]
+        original = session.request(
+            "construct", dict(controls=controls, construction_seed=17, seed=71, task_id=73)
+        )
+        prepared = session.request("chain_controls", {})["chain_controls"]
+        policy = json.loads(prepared["policy_json"])
+        assert policy["bounds_lifecycle"] == "source-reference-population"
+        assert (policy["reference_seed"], policy["reference_task_id"]) == ("71", "73")
+        assert policy["reference_rows"] == 16
+        assert session.task is not None
+        assert session.task.recipe_json == original["recipe_json"]
+        for basis in ("origin", "current"):
+>           result = session.request(
+                "chain_append",
+                {"basis": basis, "policy_json": prepared["policy_json"], "max_seconds": 45},
+            )
+
+tests/explorer/test_population_xgb_chain_workbench.py:25: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/r0/modules/explorer/lib/session.py:120: in request
+    chain = chain_action(self, action, data)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/r0/modules/explorer/lib/intervention_chain_actions.py:227: in chain_action
+    session.task, session.archive, session.run = run_saved_document(session.output_dir, request)
+                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+output_dir = PosixPath('/tmp/pytest-of-avist/pytest-690/test_population_xgboost_chain_0')
+request = {'seed': 71, 'start': 73, 'count': 1, 'group_size': 1, ...}
+
+    def run_saved_document(
+        output_dir: Path, request: dict[str, Any]
+    ) -> tuple[TrainingTask, str, dict[str, Any]]:
+        config: dict[str, Any] = {"start": 0, "group_size": 64, "device": "cpu", **request}
+        for optional in ("sampling", "causal_limits", "construction"):
+            if config.get(optional) is None:
+                config.pop(optional, None)
+        out = output_dir / record_fingerprint(config)
+        attempts = output_dir / ".attempts" / out.name
+        attempts.mkdir(parents=True, exist_ok=True)
+        attempt = uuid.uuid4().hex
+        record = {"attempt": attempt, "request": config, "output": str(out)}
+        retain_record(attempts / f"{attempt}-started.json", {**record, "status": "STARTED"})
+        try:
+            run = run_guarded_document(config, out)
+        except (OSError, RuntimeError, ValueError, KeyboardInterrupt) as error:
+            retain_record(
+                attempts / f"{attempt}-failed.json",
+                {**record, "status": "FAILED", "error": repr(error)},
+            )
+            raise
+        failed = run.timed_out or bool(run.returncode) or run.summary is None
+        retain_record(
+            attempts / f"{attempt}-result.json",
+            {**record, "status": "FAILED" if failed else "COMPLETE", "result": asdict(run)},
+        )
+        if failed:
+>           raise ValueError(
+                f"Generation failed; attempt records retained in {attempts}. "
+                f"Timed out: {run.timed_out}. {run.stderr[-2000:]} {run.summary}"
+            )
+E           ValueError: Generation failed; attempt records retained in /tmp/pytest-of-avist/pytest-690/test_population_xgboost_chain_0/.attempts/c786222a06c4b1f557ecc31fb56c7e4be58ae089e1a490b56c20e1253f060329. Timed out: False. Traceback (most recent call last):
+E             File "<frozen runpy>", line 198, in _run_module_as_main
+E             File "<frozen runpy>", line 88, in _run_code
+E             File "/tmp/r0-explorer-frozen-chain-ui/src/r0/modules/generation/worker.py", line 175, in <module>
+E               sys.exit(main())
+E                        ^^^^^^
+E             File "/tmp/r0-explorer-frozen-chain-ui/src/r0/modules/generation/worker.py", line 85, in main
+E               request = request_from_dict(raw_request)
+E                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E             File "/tmp/r0-explorer-frozen-chain-ui/src/r0/modules/generation/lib/requests.py", line 364, in request_from_dict
+E               construction.task_record()
+E             File "/tmp/r0-explorer-frozen-chain-ui/src/r0/modules/generation/lib/construction.py", line 267, in task_record
+E               return construction_task_record(self)
+E                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E             File "/tmp/r0-explorer-frozen-chain-ui/src/r0/modules/generation/lib/construction_task_record.py", line 32, in construction_task_record
+E               return parent.get("origin", parent)["task"]
+E                      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^
+E           KeyError: 'task'
+E            None
+
+src/r0/modules/explorer/lib/saved.py:103: ValueError
+=========================== short test summary info ============================
+FAILED tests/explorer/test_population_xgb_chain_workbench.py::test_population_xgboost_chain_saved_workflow_retains_fitting_source

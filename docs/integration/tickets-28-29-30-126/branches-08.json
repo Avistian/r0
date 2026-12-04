@@ -1,0 +1,208 @@
+[
+  {
+    "ref": "refs/heads/fix/issue-28-prototype-preflight",
+    "tip": "42f537aa4de6c10b2669c8c78443fa7c14850dbf",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/heads/fix/issue-28-recursive-graph-preflight",
+    "tip": "785ad1e06e1f27d138ce9be7311487115303c037",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/heads/fix/issue-28-recursive-population-semantics",
+    "tip": "63106d75a166708b6b9ed1cb680e2a21c18ca791",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/heads/fix/issue-28-root-envelope-custody",
+    "tip": "80c6a1a306c9a694552e925a586d3dafd0d0967a",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/heads/fix/issue-28-root-exact-custody",
+    "tip": "de52de228735fb23fc6a5ac98d08a164909dbc05",
+    "state": "PATCH_EQUIVALENT"
+  },
+  {
+    "ref": "refs/heads/fix/issue-28-sampled-source-identity",
+    "tip": "d3f545bc1ffcabd439e4dc12945a46db58525c9a",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/heads/fix/issue-28-shared-exploration-limits",
+    "tip": "ebc2cc00b3bb5b5712e36d9e17c8b4bae83f52a7",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/heads/fix/issue-28-source-root-inspection-limits",
+    "tip": "81808c2135e956842155d3146b1844048c50895b",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/heads/fix/issue-28-source-root-matching-decoder",
+    "tip": "f053ac15e298a55be949c0592835561119caf541",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/heads/fix/issue-28-source-root-preallocation",
+    "tip": "51f4e82ffe744f824c2198ba9ae5d1cfb1bd097f",
+    "state": "PATCH_EQUIVALENT"
+  },
+  {
+    "ref": "refs/heads/fix/issue-28-topology-public-tests",
+    "tip": "ea252575ce953c9319d4ba482b094f0a1e97eb14",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/heads/fix/issue-28-topology-reference-curves",
+    "tip": "460c88b2fe39331468ae1b0570c76a66b6a40ea6",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/heads/fix/issue-28-topology-template-metadata",
+    "tip": "59f0a96def46b598ccadeb4bfbf208c380b92e0d",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/heads/fix/issue-28-typed-policy-admission",
+    "tip": "eefdd77a9c34442239882d8e0ab0fdef87bda715",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/heads/fix/issue-28-typed-policy-full-admission",
+    "tip": "935e10a0133e0bb41998a7af544a4c2bf7b21a42",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/heads/fix/issue-28-typed-receipt-preflight",
+    "tip": "d520277c28c10574d1e24522e752ecabbd4b7612",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/heads/fix/issue-28-typed-request-semantics",
+    "tip": "0b7aaa4b2229174919d8480c888fcf5ca16f4180",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/heads/fix/issue-28-vector-adapter-guard",
+    "tip": "cb088fb37483068d740b9c4e902f933cd43c3f6e",
+    "state": "SUPERSEDED",
+    "replacements": {
+      "7746ea7191a23c1950457ade770b9f202898a65a": "beb252f7ceec84bb1575a3c112f110c36662f795"
+    }
+  },
+  {
+    "ref": "refs/heads/fix/issue-28-workbench-guard",
+    "tip": "3411bf90dfe1300615468d619ab63f09b289f70b",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/heads/fix/issue-28-xgboost-empty-admission",
+    "tip": "208695ea9fbef962043f5da71fafdc1e4ce5ce86",
+    "state": "PATCH_EQUIVALENT"
+  },
+  {
+    "ref": "refs/heads/fix/issue-28-xgboost-export-geometry",
+    "tip": "01822dc6b34d115e4d4998fe8fe5f861385d63c3",
+    "state": "PATCH_EQUIVALENT"
+  },
+  {
+    "ref": "refs/heads/fix/issue-28-xgboost-native-admission",
+    "tip": "97084b782a490aaa02f372957ca97101b877bd26",
+    "state": "PATCH_EQUIVALENT"
+  },
+  {
+    "ref": "refs/heads/fix/issue-28-xgboost-population-identity",
+    "tip": "1a169f649ee612798ffb8864b41ac8adba6b3d89",
+    "state": "PATCH_EQUIVALENT"
+  },
+  {
+    "ref": "refs/heads/fix/issue-30-mitra-inspection",
+    "tip": "0ed26f4c45f50eefa023e58a8ae2558ffe0cc2d4",
+    "state": "PATCH_EQUIVALENT"
+  },
+  {
+    "ref": "refs/heads/fix/issue-30-nested-i2-evidence",
+    "tip": "8a2298f83e821c60a9150baafc155409d18041ff",
+    "state": "PATCH_EQUIVALENT"
+  },
+  {
+    "ref": "refs/heads/fix/issue-30-nested-i2-ready",
+    "tip": "6d51706d2e1c3346a26241ca1cbe5a8478244ee4",
+    "state": "PATCH_EQUIVALENT"
+  },
+  {
+    "ref": "refs/heads/fix/issue-30-numerical-failures",
+    "tip": "3b979224ff4994e2a76b9907aa021a33236ff9a3",
+    "state": "PATCH_EQUIVALENT"
+  },
+  {
+    "ref": "refs/heads/fix/issue-30-observation-failure-evidence",
+    "tip": "6d7416cc6602bdd0e3b904aee04493ad1dc94bbb",
+    "state": "PATCH_EQUIVALENT"
+  },
+  {
+    "ref": "refs/heads/integration/issue-28-calibration-reference",
+    "tip": "a19adab1c805a0d0338479201109f0a6624eeb64",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/heads/integration/issue-28-generator-families",
+    "tip": "178e141c5d4d02e2ac8ae1ff134a0d76c89bd7ae",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/heads/integration/issue-28-next",
+    "tip": "7e12b9a2c58a26e28ea827de58aa5c8a47a97f40",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/heads/integration/issue-28-observation-ui",
+    "tip": "26037c9bdf6a66a7d6fe3cfe4f654a8a60162e7e",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/heads/integration/issue-28-observations",
+    "tip": "3e7e17d9a7b0e991afba3a5d5b575a9d8f3d584d",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/heads/integration/issue-28-policy-observation",
+    "tip": "58dca2f1d6e77ee1c7c0ee758ab85124fcd80cd1",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/heads/integration/issue-28-policy-workbench",
+    "tip": "92e4ce0f235387182b0714451dc77f7adcce678b",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/heads/integration/issue-28-population-families",
+    "tip": "e8b2c567524e7f37b42aa0072aa8fde2b55fd396",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/heads/integration/issue-28-typed-convolution",
+    "tip": "a19adab1c805a0d0338479201109f0a6624eeb64",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/heads/perf/ci-balanced-shards",
+    "tip": "7b3ad91626889b5d6f31ebfd574a1360be9bf2a0",
+    "state": "PATCH_EQUIVALENT"
+  },
+  {
+    "ref": "refs/heads/perf/ci-test-shards",
+    "tip": "1ee71856f3c24a3510e18c22765ece4526b2cd94",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/heads/review/issue-28-calibrated-pair-ui",
+    "tip": "26146e4d408013f21fc6ad285d317b02e89f2794",
+    "state": "SUPERSEDED",
+    "replacements": {
+      "26146e4d408013f21fc6ad285d317b02e89f2794": "fc74aebdd48653ed878d16401849b17810d605e1"
+    }
+  }
+]

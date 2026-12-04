@@ -67,3 +67,12 @@ python3 scripts/run_check.py python scripts/test_shards.py \
 
 Run indices 0 through 11 with the same checkout and output directory, then
 verify with `--verify --count 12`.
+
+The fast selection keeps the offline comparison smoke and external predictor
+boundary/refusal cases. Two additional full saved-comparison subprocess roundtrips
+are exhaustive-only: `test_compare_reports_fixture_gaps_and_quality` and
+`test_learner_backend_is_integrated_into_saved_comparison`. Together these took
+about 19 seconds in the expanded default suite. Their tests and assertions are
+unchanged; `make check-all`, CI shards and plain pytest still run them. The
+`comparison-subprocess-budget.txt` fragment affects only the fast command and
+leaves generator selection, replay and inspection regression coverage intact.

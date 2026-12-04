@@ -1,0 +1,16 @@
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: #family construction:Explicit causal graph
+    at choose (file:///tmp/r0-explorer126-integrated-final/scripts/edge_geometry_explorer_browser.mjs:22:10)
+    at async file:///tmp/r0-explorer126-integrated-final/scripts/edge_geometry_explorer_browser.mjs:33:3 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: '==',
+  diff: 'simple'
+}
+
+Node.js v24.21.0

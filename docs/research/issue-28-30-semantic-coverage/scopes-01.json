@@ -1,0 +1,251 @@
+{
+  "Sbeb7957f1161": {
+    "public_interfaces": [
+      "NetworkSamplingRequest",
+      "NetworkObservationRequest",
+      "NetworkInnovationRequest",
+      "SourceRootProfile"
+    ],
+    "verified_scope": "Scoped existing component arithmetic, replay and admission evidence described by the linked option audits; historical author checks, not a new independent full-prior verdict.",
+    "remaining": "Component evidence does not establish the source joint sampling law; source-specific parameter distributions and complete named-paper profile equivalence remain unverified. Shared sampled output width integration is PR188; qualified runnable assembly is PR190; cyclic feature rotation is delivered in PR218. Its parameter law remains an explicit fixed/uniform adaptation.",
+    "documentation": [
+      "docs/issue-28-p1-option-audit.md",
+      "docs/issue-28-topology-sampling.md"
+    ],
+    "evidence": [
+      "https://github.com/Avistian/r0/blob/18705837f3e88a09e99d8e93ae9d986f2f26790c/docs/research/issue-28-semantic-status/options-01.csv"
+    ],
+    "next_owner": "issue28",
+    "implementation_reference": "main:4a5083c plus explicitly named proposed PRs",
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "remaining_kind": "source_assembly_and_qualification",
+    "independent_final_acceptance": "PENDING"
+  },
+  "Se2777d1ad55d": {
+    "public_interfaces": [
+      "NetworkSamplingRequest",
+      "NetworkObservationRequest",
+      "NetworkInnovationRequest",
+      "SourceRootProfile"
+    ],
+    "verified_scope": "Scoped existing component arithmetic, replay and admission evidence described by the linked option audits; historical author checks, not a new independent full-prior verdict.",
+    "remaining": "Component evidence does not establish the source joint sampling law; source-specific parameter distributions and complete named-paper profile equivalence remain unverified. Shared sampled output width integration is PR188; qualified runnable assembly is PR190; cyclic feature rotation is delivered in PR218. Its parameter law remains an explicit fixed/uniform adaptation.",
+    "documentation": [
+      "docs/issue-28-network-observations.md",
+      "docs/issue-28-option-progress.md",
+      "docs/issue-28-p1-option-audit.md"
+    ],
+    "evidence": [
+      "https://github.com/Avistian/r0/blob/18705837f3e88a09e99d8e93ae9d986f2f26790c/docs/research/issue-28-semantic-status/options-01.csv"
+    ],
+    "next_owner": "issue28",
+    "implementation_reference": "main:4a5083c plus explicitly named proposed PRs",
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "remaining_kind": "source_assembly_and_qualification",
+    "independent_final_acceptance": "PENDING"
+  },
+  "S01943453fdf1": {
+    "public_interfaces": [
+      "NetworkSamplingRequest",
+      "NetworkObservationRequest",
+      "NetworkInnovationRequest",
+      "SourceRootProfile"
+    ],
+    "verified_scope": "Scoped existing component arithmetic, replay and admission evidence described by the linked option audits; historical author checks, not a new independent full-prior verdict.",
+    "remaining": "Component evidence does not establish the source joint sampling law; source-specific parameter distributions and complete named-paper profile equivalence remain unverified. Shared sampled output width integration is PR188; qualified runnable assembly is PR190; cyclic feature rotation is delivered in PR218. Its parameter law remains an explicit fixed/uniform adaptation.",
+    "documentation": [
+      "docs/issue-28-option-progress.md",
+      "docs/issue-28-p1-option-audit.md"
+    ],
+    "evidence": [
+      "https://github.com/Avistian/r0/blob/18705837f3e88a09e99d8e93ae9d986f2f26790c/docs/research/issue-28-semantic-status/options-01.csv"
+    ],
+    "next_owner": "issue28",
+    "implementation_reference": "main:4a5083c plus explicitly named proposed PRs",
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "remaining_kind": "source_assembly_and_qualification",
+    "independent_final_acceptance": "PENDING"
+  },
+  "Sd507c263e788": {
+    "public_interfaces": [
+      "NetworkSamplingRequest",
+      "NetworkObservationRequest",
+      "NetworkInnovationRequest",
+      "SourceRootProfile"
+    ],
+    "verified_scope": "Scoped existing component arithmetic, replay and admission evidence described by the linked option audits; historical author checks, not a new independent full-prior verdict.",
+    "remaining": "Component evidence does not establish the source joint sampling law; source-specific parameter distributions and complete named-paper profile equivalence remain unverified. Shared sampled output width integration is PR188; qualified runnable assembly is PR190; cyclic feature rotation is delivered in PR218. Its parameter law remains an explicit fixed/uniform adaptation.",
+    "documentation": [
+      "docs/issue-28-option-progress.md",
+      "docs/issue-28-p1-network-option-audit.md",
+      "docs/issue-28-p1-option-audit.md",
+      "docs/issue-28-structural-networks.md"
+    ],
+    "evidence": [
+      "https://github.com/Avistian/r0/blob/18705837f3e88a09e99d8e93ae9d986f2f26790c/docs/research/issue-28-semantic-status/options-01.csv"
+    ],
+    "next_owner": "issue28",
+    "implementation_reference": "main:4a5083c plus explicitly named proposed PRs",
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "remaining_kind": "source_assembly_and_qualification",
+    "independent_final_acceptance": "PENDING"
+  },
+  "Sa69a76610f0a": {
+    "public_interfaces": [
+      "NetworkSamplingRequest",
+      "NetworkObservationRequest",
+      "NetworkInnovationRequest",
+      "SourceRootProfile"
+    ],
+    "verified_scope": "Scoped existing component arithmetic, replay and admission evidence described by the linked option audits; historical author checks, not a new independent full-prior verdict.",
+    "remaining": "Component evidence does not establish the source joint sampling law; source-specific parameter distributions and complete named-paper profile equivalence remain unverified. Shared sampled output width integration is PR188; qualified runnable assembly is PR190; cyclic feature rotation is delivered in PR218. Its parameter law remains an explicit fixed/uniform adaptation.",
+    "documentation": [
+      "docs/issue-28-p1-network-option-audit.md",
+      "docs/issue-28-p1-option-audit.md"
+    ],
+    "evidence": [
+      "https://github.com/Avistian/r0/blob/18705837f3e88a09e99d8e93ae9d986f2f26790c/docs/research/issue-28-semantic-status/options-01.csv"
+    ],
+    "next_owner": "issue28",
+    "implementation_reference": "main:4a5083c plus explicitly named proposed PRs",
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "remaining_kind": "source_assembly_and_qualification",
+    "independent_final_acceptance": "PENDING"
+  },
+  "Sfd625092d420": {
+    "public_interfaces": [
+      "NetworkSamplingRequest",
+      "NetworkObservationRequest",
+      "NetworkInnovationRequest",
+      "SourceRootProfile"
+    ],
+    "verified_scope": "Scoped existing component arithmetic, replay and admission evidence described by the linked option audits; historical author checks, not a new independent full-prior verdict.",
+    "remaining": "Component evidence does not establish the source joint sampling law; source-specific parameter distributions and complete named-paper profile equivalence remain unverified. Shared sampled output width integration is PR188; qualified runnable assembly is PR190; cyclic feature rotation is delivered in PR218. Its parameter law remains an explicit fixed/uniform adaptation.",
+    "documentation": [
+      "docs/issue-28-network-hyperpriors.md",
+      "docs/issue-28-p1-network-option-audit.md",
+      "docs/issue-28-p1-option-audit.md"
+    ],
+    "evidence": [
+      "https://github.com/Avistian/r0/blob/18705837f3e88a09e99d8e93ae9d986f2f26790c/docs/research/issue-28-semantic-status/options-01.csv"
+    ],
+    "next_owner": "issue28",
+    "implementation_reference": "main:4a5083c plus explicitly named proposed PRs",
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "remaining_kind": "source_assembly_and_qualification",
+    "independent_final_acceptance": "PENDING"
+  },
+  "S7eaba7974d1c": {
+    "public_interfaces": [
+      "NetworkSamplingRequest",
+      "NetworkObservationRequest",
+      "NetworkInnovationRequest",
+      "SourceRootProfile"
+    ],
+    "verified_scope": "Scoped existing component arithmetic, replay and admission evidence described by the linked option audits; historical author checks, not a new independent full-prior verdict.",
+    "remaining": "Component evidence does not establish the source joint sampling law; source-specific parameter distributions and complete named-paper profile equivalence remain unverified. Shared sampled output width integration is PR188; qualified runnable assembly is PR190; cyclic feature rotation is delivered in PR218. Its parameter law remains an explicit fixed/uniform adaptation.",
+    "documentation": [
+      "docs/issue-28-p1-network-option-audit.md",
+      "docs/issue-28-pipeline-family-plan.md",
+      "docs/issue-28-p1-option-audit.md"
+    ],
+    "evidence": [
+      "https://github.com/Avistian/r0/blob/18705837f3e88a09e99d8e93ae9d986f2f26790c/docs/research/issue-28-semantic-status/options-01.csv"
+    ],
+    "next_owner": "issue28",
+    "implementation_reference": "main:4a5083c plus explicitly named proposed PRs",
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "remaining_kind": "source_assembly_and_qualification",
+    "independent_final_acceptance": "PENDING"
+  },
+  "S76109355741e": {
+    "public_interfaces": [
+      "NetworkSamplingRequest",
+      "NetworkObservationRequest",
+      "NetworkInnovationRequest",
+      "SourceRootProfile"
+    ],
+    "verified_scope": "Scoped existing component arithmetic, replay and admission evidence described by the linked option audits; historical author checks, not a new independent full-prior verdict.",
+    "remaining": "Component evidence does not establish the source joint sampling law; source-specific parameter distributions and complete named-paper profile equivalence remain unverified. Shared sampled output width integration is PR188; qualified runnable assembly is PR190; cyclic feature rotation is delivered in PR218. Its parameter law remains an explicit fixed/uniform adaptation.",
+    "documentation": [
+      "docs/issue-28-exogenous-laws.md",
+      "docs/issue-28-p1-option-audit.md",
+      "docs/issue-28-root-option-audit.md",
+      "docs/issue-28-source-root-laws.md"
+    ],
+    "evidence": [
+      "https://github.com/Avistian/r0/blob/18705837f3e88a09e99d8e93ae9d986f2f26790c/docs/research/issue-28-semantic-status/options-01.csv"
+    ],
+    "next_owner": "issue28",
+    "implementation_reference": "main:4a5083c plus explicitly named proposed PRs",
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "remaining_kind": "source_assembly_and_qualification",
+    "independent_final_acceptance": "PENDING"
+  },
+  "S27c1023bc44c": {
+    "public_interfaces": [
+      "NetworkSamplingRequest",
+      "NetworkObservationRequest",
+      "NetworkInnovationRequest",
+      "SourceRootProfile"
+    ],
+    "verified_scope": "Scoped existing component arithmetic, replay and admission evidence described by the linked option audits; historical author checks, not a new independent full-prior verdict.",
+    "remaining": "Component evidence does not establish the source joint sampling law; source-specific parameter distributions and complete named-paper profile equivalence remain unverified. Shared sampled output width integration is PR188; qualified runnable assembly is PR190; cyclic feature rotation is delivered in PR218. Its parameter law remains an explicit fixed/uniform adaptation.",
+    "documentation": [
+      "docs/issue-28-root-option-audit.md",
+      "docs/issue-28-p1-option-audit.md"
+    ],
+    "evidence": [
+      "https://github.com/Avistian/r0/blob/18705837f3e88a09e99d8e93ae9d986f2f26790c/docs/research/issue-28-semantic-status/options-01.csv"
+    ],
+    "next_owner": "issue28",
+    "implementation_reference": "main:4a5083c plus explicitly named proposed PRs",
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "remaining_kind": "source_assembly_and_qualification",
+    "independent_final_acceptance": "PENDING"
+  },
+  "S949aa6b45b7b": {
+    "public_interfaces": [
+      "NetworkSamplingRequest",
+      "NetworkObservationRequest",
+      "NetworkInnovationRequest",
+      "SourceRootProfile"
+    ],
+    "verified_scope": "Source does not name a uniquely implementable algorithm; named alternatives do not resolve source fidelity.",
+    "remaining": "Requires source disclosure or explicit accepted disposition; do not invent a private law.",
+    "documentation": [
+      "docs/issue-28-option-progress.md",
+      "docs/issue-28-p1-option-audit.md",
+      "docs/issue-28-root-option-audit.md"
+    ],
+    "evidence": [
+      "https://github.com/Avistian/r0/blob/18705837f3e88a09e99d8e93ae9d986f2f26790c/docs/research/issue-28-semantic-status/options-01.csv"
+    ],
+    "next_owner": "issue28",
+    "implementation_reference": "main:4a5083c plus explicitly named proposed PRs",
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "remaining_kind": "source_disclosure",
+    "independent_final_acceptance": "PENDING"
+  },
+  "S53f85a073a93": {
+    "public_interfaces": [
+      "NetworkSamplingRequest",
+      "NetworkObservationRequest",
+      "NetworkInnovationRequest",
+      "SourceRootProfile"
+    ],
+    "verified_scope": "Scoped existing component arithmetic, replay and admission evidence described by the linked option audits; historical author checks, not a new independent full-prior verdict.",
+    "remaining": "Component evidence does not establish the source joint sampling law; source-specific parameter distributions and complete named-paper profile equivalence remain unverified. Shared sampled output width integration is PR188; qualified runnable assembly is PR190; cyclic feature rotation is delivered in PR218. Its parameter law remains an explicit fixed/uniform adaptation.",
+    "documentation": [
+      "docs/issue-28-p1-option-audit.md"
+    ],
+    "evidence": [
+      "https://github.com/Avistian/r0/blob/18705837f3e88a09e99d8e93ae9d986f2f26790c/docs/research/issue-28-semantic-status/options-01.csv"
+    ],
+    "next_owner": "issue28",
+    "implementation_reference": "main:4a5083c plus explicitly named proposed PRs",
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "remaining_kind": "source_assembly_and_qualification",
+    "independent_final_acceptance": "PENDING"
+  }
+}

@@ -88,6 +88,10 @@ def test_task_leaf_occupancy_and_archive_replay(path: Path, tmp_path: Path):
     task = p.generate_task(recipe, seed=7, task_id=29)
     x = task.inputs.numpy()
     np.testing.assert_array_equal(task.targets.numpy(), outputs(forest, x))
+    if "task_class_counts" in data:
+        assert len(task.classes) == forest.classes
+        counts = np.bincount(task.targets.numpy(), minlength=forest.classes)
+        assert counts.tolist() == data["task_class_counts"]
     paths = p.inspect_recursive_forest(forest, x)
     for t, tree in enumerate(forest.trees):
         reached = sorted({row[t][-1] for row in paths})

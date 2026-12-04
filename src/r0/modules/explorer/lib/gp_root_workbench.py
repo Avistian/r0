@@ -23,13 +23,39 @@ def gp_root_action(
     recipe = record["recipe"]
     if recipe.get("version") not in (
         "gp-root-intervention-v1",
+        "sampled-gp-root-policy-v1",
         "gp-root-dag-v1",
         "gp-root-calibration-v1",
         "gp-root-calibration-query-v1",
     ):
         return None
-    retained = recipe["base"] if recipe["version"] == "gp-root-intervention-v1" else recipe
-    if recipe["version"] == "gp-root-intervention-v1" and action in (
+    if (
+        action
+        in (
+            "gp_root_replay",
+            "gp_root_controls",
+            "gp_root_query",
+            "gp_root_calibrate",
+            "intervention_controls",
+            "intervene",
+            "sample_intervention_policy",
+            "edit",
+            "mechanism",
+            "curve",
+        )
+        and data.get("expected_episode_id", session.task.episode_id) != session.task.episode_id
+    ):
+        raise ValueError(
+            "The active dataset changed in another view. Reopen or replay this dataset first."
+        )
+    retained = (
+        recipe["source"]
+        if recipe["version"] == "sampled-gp-root-policy-v1"
+        else recipe["base"]
+        if recipe["version"] == "gp-root-intervention-v1"
+        else recipe
+    )
+    if recipe["version"] in ("gp-root-intervention-v1", "sampled-gp-root-policy-v1") and action in (
         "gp_root_query",
         "gp_root_calibrate",
         "gp_root_controls",
@@ -131,7 +157,7 @@ def gp_root_action(
             ),
         )
         return info
-    if action in ("sample_intervention_policy", "edit"):
+    if action == "edit":
         raise ValueError(
             "GP-root graphs require retained-population-aware references and interventions; "
             "these workbench operations are pending integration"

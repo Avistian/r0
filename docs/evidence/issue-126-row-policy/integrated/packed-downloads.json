@@ -1,0 +1,14 @@
+[
+  {
+    "archive": "chains/intervention-chain-record.json.zip",
+    "member": "intervention-chain-record.json",
+    "bytes": 35464,
+    "sha256": "e0bcd4c894d729dbcdce5a24bf500529aa41986cf46d92bce7827ed20c323932"
+  },
+  {
+    "archive": "xgboost/tree-component-response.json.zip",
+    "member": "tree-component-response.json",
+    "bytes": 25793,
+    "sha256": "5b8b94980d7260e81fe308c39fa9328516a0fc69bcdba362ba82a31af2fff9c9"
+  }
+]

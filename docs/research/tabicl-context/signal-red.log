@@ -1,0 +1,25 @@
+.F                                                                       [100%]
+=================================== FAILURES ===================================
+______ test_signal_evidence_binds_context_rows_and_frozen_archive_replay _______
+
+    def test_signal_evidence_binds_context_rows_and_frozen_archive_replay() -> None:
+        request = replace(
+            context_request(),
+            filters=p.TabICLFilterOptions(filter_unpredictable_datasets=True),
+        )
+        recipe = p.sample_tabicl_retried_source(request, task_id=3, episode_seed=33)
+        task = p.generate_task(recipe, seed=33, task_id=3)
+        evidence = recipe.attempts[-1].filter_record
+        assert evidence is not None
+        assert evidence.forest is not None
+>       assert len(evidence.forest.oob) == recipe.shape.context_rows
+E       AssertionError: assert 16 == 8
+E        +  where 16 = len(((0.15194777629803866,), (0.5227089721399049,), (0.29342147273321945,), (-0.4546325623190829,), (0.7350496295839548,), (-0.08103151122728984,), ...))
+E        +    where ((0.15194777629803866,), (0.5227089721399049,), (0.29342147273321945,), (-0.4546325623190829,), (0.7350496295839548,), (-0.08103151122728984,), ...) = TabICLFilterForest(trees=(FittedSplitTable(features=(1, 1, -2, -2, 0, 1, -2, -2, 1, 0, 1, 0, -2, -2, 0, -2, -2, -2, -2..., (0.33468853160738943,), (-0.06556838722183154,)), backend_version='1.9.1', version='tabicl-filter-forest-sklearn-v1').oob
+E        +      where TabICLFilterForest(trees=(FittedSplitTable(features=(1, 1, -2, -2, 0, 1, -2, -2, 1, 0, 1, 0, -2, -2, 0, -2, -2, -2, -2..., (0.33468853160738943,), (-0.06556838722183154,)), backend_version='1.9.1', version='tabicl-filter-forest-sklearn-v1') = TabICLFilterRecord(options=TabICLFilterOptions(remove_trivial_datasets=False, filter_unpredictable_datasets=True, triv...1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15), filtered=True, reason='unpredictable'), version='tabicl-filter-v1').forest
+E        +  and   8 = TabICLShapeRecord(options=TabICLShapeOptions(min_features=2, max_features=4, min_seq_len=None, max_seq_len=16, log_seq...92fc4fc', version='raw-draw-v1'),), version='tabicl-9530bd6-feature-shape-v1'), version='tabicl-addressed-shape-r0-v1').context_rows
+E        +    where TabICLShapeRecord(options=TabICLShapeOptions(min_features=2, max_features=4, min_seq_len=None, max_seq_len=16, log_seq...92fc4fc', version='raw-draw-v1'),), version='tabicl-9530bd6-feature-shape-v1'), version='tabicl-addressed-shape-r0-v1') = TabICLRetriedSource(request=TabICLRetryRequest(source=TabICLSourceRequest(addressing=TabICLAddressing(seed=0, logical_... 14, 15), filtered=True, reason='unpredictable'), version='tabicl-filter-v1'))), version='tabicl-retried-source-r0-v1').shape
+
+tests/priors/test_tabicl_context_retry.py:57: AssertionError
+=========================== short test summary info ============================
+FAILED tests/priors/test_tabicl_context_retry.py::test_signal_evidence_binds_context_rows_and_frozen_archive_replay

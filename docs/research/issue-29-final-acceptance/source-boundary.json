@@ -1,0 +1,62 @@
+[
+  {
+    "id": "I1.code.14",
+    "option": "NaN-to-zero source tree inputs",
+    "source": "I1A _activations.py; I1T _tree_scm.py; I1M _mlp_scm.py; I1C _prior_config.py",
+    "status": "IMPLEMENTED",
+    "acceptance_scope": "finite executable component and declared lifecycle; not complete paper-prior equivalence",
+    "evidence": [
+      "PR226 F1 authored12task composition",
+      "PR154 published M2 seven-role interfaces",
+      "I1 source sampler/retry named versioned records"
+    ],
+    "qualification": "Accepted finite-input rejection adaptation retained; source NaN-to-zero is not silently claimed as implemented.",
+    "historical_final_acceptance": "PENDING",
+    "final_ticket_disposition": "delivered with explicit source/lifetime qualification; final integration check required"
+  },
+  {
+    "id": "I1.boundary.01",
+    "option": "70/30 MLP/tree table mixture",
+    "source": "I1 4.1/4.2/D.1; I1C _prior_config.py",
+    "status": "IMPLEMENTED",
+    "acceptance_scope": "finite executable component and declared lifecycle; not complete paper-prior equivalence",
+    "evidence": [
+      "PR226 F1 authored12task composition",
+      "PR154 published M2 seven-role interfaces",
+      "I1 source sampler/retry named versioned records"
+    ],
+    "qualification": "Named source selection/retry is implemented. Historical authored70/30 quotas are not source-equivalence evidence. Full-profile checks belong to #30; query-label selection policy follow-up belongs to root.",
+    "historical_final_acceptance": "PENDING",
+    "final_ticket_disposition": "delivered with explicit source/lifetime qualification; final integration check required"
+  },
+  {
+    "id": "F1.boundary.06",
+    "option": "TabPFN/forest outer mixture",
+    "source": "F1 4.1; F1C synthetic_generator_forest.py",
+    "status": "IMPLEMENTED",
+    "acceptance_scope": "finite executable component and declared lifecycle; not complete paper-prior equivalence",
+    "evidence": [
+      "PR226 F1 authored12task composition",
+      "PR154 published M2 seven-role interfaces",
+      "I1 source sampler/retry named versioned records"
+    ],
+    "qualification": "VERIFIED finite named TabForest+P1-weight-law MLP companion composition,12saved/online tasks with authored1:1 weights. Complete TabPFN synthetic-prior equivalence and undisclosed source mixture weights remain UNKNOWN/NOT_ESTABLISHED.",
+    "historical_final_acceptance": "PENDING",
+    "final_ticket_disposition": "delivered with explicit source/lifetime qualification; final integration check required"
+  },
+  {
+    "id": "M2.outer.06",
+    "option": "Base/hybrid/tree table mixture",
+    "source": "M2 2.2",
+    "status": "IMPLEMENTED",
+    "acceptance_scope": "finite executable component and declared lifecycle; not complete paper-prior equivalence",
+    "evidence": [
+      "PR226 F1 authored12task composition",
+      "PR154 published M2 seven-role interfaces",
+      "I1 source sampler/retry named versioned records"
+    ],
+    "qualification": "Tree-side fitted/direct APIs and90cell compatibility delivered. Published seven-role weights/interfaces delivered inPR154; #30 owns outer routing and caller component-profile qualification. Undisclosed component laws remain UNKNOWN, not absent tree algorithms.",
+    "historical_final_acceptance": "PENDING",
+    "final_ticket_disposition": "delivered with explicit source/lifetime qualification; final integration check required"
+  }
+]

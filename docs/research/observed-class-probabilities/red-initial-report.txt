@@ -1,0 +1,25 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+______ test_affine_nuisance_projection_reports_literal_binary_conditional ______
+
+    def test_affine_nuisance_projection_reports_literal_binary_conditional() -> None:
+        source = p.generate_task(
+            p.LinearRecipe(rows=16, context_rows=8, features=2, signal_features=1,
+                           active_features=1, task_type="binary", classes=2),
+            seed=3, task_id=7,
+        )
+        sequence = p.ObservationSequence((
+            p.MeasurementObservationStage((p.MeasurementStage(
+                "affine", (0,), (("scale", 2.0), ("shift", 3.0))),)),
+            p.ColumnProjectionObservationStage(p.ColumnProjectionPlan((0,))),
+        ))
+        task = p.observe_sequence(source, sequence, seed=4)
+        rows = source.query_indices[:2].tolist()
+>       report = p.explain_generation(task, rows)["observed_class_probabilities"]
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'observed_class_probabilities'
+
+tests/priors/test_observed_class_probabilities.py:23: KeyError
+=========================== short test summary info ============================
+FAILED tests/priors/test_observed_class_probabilities.py::test_affine_nuisance_projection_reports_literal_binary_conditional
+1 failed in 2.28s

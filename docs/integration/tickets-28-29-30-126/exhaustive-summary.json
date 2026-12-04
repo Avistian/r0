@@ -1,0 +1,84 @@
+{
+  "status": "PASS",
+  "source_head": "3d8b12f097e1a969d90f4dff03d6947a40ce53e3",
+  "command": "UV_PROJECT_ENVIRONMENT=/home/avist/Projects/r0/.venv TEST_JOBS=8 TEST_OUT=/tmp/r0-consolidation-exhaustive-final make test-all",
+  "collected": 9205,
+  "passed": 9204,
+  "skipped": 1,
+  "executed_exactly_once": true,
+  "raw_directory": "/tmp/r0-consolidation-exhaustive-final",
+  "shards": [
+    {
+      "index": 0,
+      "selected": 1266,
+      "finished": 1266,
+      "exitstatus": 0,
+      "receipt_sha256": "7f4222098c355c7e6272283adb71be015352c5a00f4449d05795a97e94a2bd62",
+      "log_sha256": "66f3e05b8b1787bd1f281458511616e5cd50a3c8ce0f4f631a0b020682fb7a58",
+      "summary": "1266 passed, 7939 deselected in 1376.76s (0:22:56)"
+    },
+    {
+      "index": 1,
+      "selected": 1119,
+      "finished": 1119,
+      "exitstatus": 0,
+      "receipt_sha256": "7f008e796a16e41db702b2183813a9001907b7203cf1eb70cb8d64d98128bcfd",
+      "log_sha256": "209c74c200b082e98259de2c6a5d4939dfadf5e76ef475fc37119d8eab819b9a",
+      "summary": "1119 passed, 8086 deselected in 1452.98s (0:24:12)"
+    },
+    {
+      "index": 2,
+      "selected": 1178,
+      "finished": 1178,
+      "exitstatus": 0,
+      "receipt_sha256": "218c05d256aa4f1e8f9137c04ffd3bea96e1e8fd56ae9e9b07aebf1d0e6b474d",
+      "log_sha256": "e269f239a416efcc2a702fa30aefe3061593225f5d2d6ff4dab0a90ff954efa2",
+      "summary": "1177 passed, 1 skipped, 8027 deselected, 1 warning in 1499.54s (0:24:59)"
+    },
+    {
+      "index": 3,
+      "selected": 1134,
+      "finished": 1134,
+      "exitstatus": 0,
+      "receipt_sha256": "28583c07bf8f33c80ee7c2ffd92cd1ea318ea516638ae08a964f96cb3a645624",
+      "log_sha256": "7a4043f33eca101d79505a1c2372854a2f76e303e9e1f7a5c27a714a01162f04",
+      "summary": "1134 passed, 8071 deselected, 26 warnings in 1587.35s (0:26:27)"
+    },
+    {
+      "index": 4,
+      "selected": 987,
+      "finished": 987,
+      "exitstatus": 0,
+      "receipt_sha256": "171a7ffc3ebdae9cad1307f123c76640001f79334b2ff8699530f6f78e0331b7",
+      "log_sha256": "e2a3ff9129f783c19a36aa6f7afbebd17efa727fbaa11c39b3c36e7611bafdff",
+      "summary": "987 passed, 8218 deselected, 1 warning in 1338.18s (0:22:18)"
+    },
+    {
+      "index": 5,
+      "selected": 1077,
+      "finished": 1077,
+      "exitstatus": 0,
+      "receipt_sha256": "2fded1d23d682b5d4f05502d5b72edfc2a28e3d6238abb22a71ceafb209affe0",
+      "log_sha256": "7dc35073a2b0b9cb2ab20a3c3643f39fa3fac51987ab2f3ad47ba0cc196019d9",
+      "summary": "1077 passed, 8128 deselected, 2 warnings in 1354.77s (0:22:34)"
+    },
+    {
+      "index": 6,
+      "selected": 1223,
+      "finished": 1223,
+      "exitstatus": 0,
+      "receipt_sha256": "e4a2d53ec80f1ac949d1767ebf6fe16985fe88873ad141c53c93a70be21d2df7",
+      "log_sha256": "a0b9b3a896edbf68ce8fdd4c97041fef788ca1e19e19da738ecfc140bc3e7bef",
+      "summary": "1223 passed, 7982 deselected, 28 warnings in 1387.05s (0:23:07)"
+    },
+    {
+      "index": 7,
+      "selected": 1221,
+      "finished": 1221,
+      "exitstatus": 0,
+      "receipt_sha256": "364be3009c27243edede2c99b5b6a30658b2a9ede401b1042121f7c71afc6680",
+      "log_sha256": "6ef44a186ac65ebdc612a49135248e1aa037b99dbc922b6dce9773f156bf7a5f",
+      "summary": "1221 passed, 7984 deselected in 1434.41s (0:23:54)"
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "id": 10,
+  "kind": "multiclass",
+  "construction_seed": 6100040,
+  "episode_seed": 6200010,
+  "status": "FAIL",
+  "error": "ValueError('categorical choice contract changed for a cached name')"
+}

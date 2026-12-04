@@ -1,0 +1,506 @@
+[
+  {
+    "index": 422,
+    "name": "GP columns: linear / regression / per-column RBF",
+    "topology": "gp-columns",
+    "controls_sha256": "1370bfbbb7e98c8ed76ccab75b233d9a20cec909ea4d3dbd24b2a8fd6bce951f",
+    "stages": {
+      "generate": {
+        "status": "PASS",
+        "seconds": 2.763395598012721
+      },
+      "graph": {
+        "status": "PASS",
+        "seconds": 2.759018354001455,
+        "nodes": 7
+      },
+      "mechanism": {
+        "status": "UNSUPPORTED_CAUSAL_EDIT",
+        "error": "mechanism editing requires a frozen functional causal graph"
+      }
+    },
+    "status": "PASS",
+    "evidence_source": "86279249139d5946e4ac80f1e065bfc55808fb29",
+    "identity": {
+      "construction_seed": 17,
+      "seed": 23,
+      "task_id": 29
+    },
+    "recipe_version": "gp-column-recipe-v1",
+    "episode_id": "071be19cf4ff5407ce9b21b7e4b1e5d9c734cab003f1da32d4bb6464fe5859b5",
+    "archive": "6de3c87e25988541d8a85cb6819b29ba44e9f7e5e2d52062e9a3a8c81e2af81a/groups/0/29/data-0.zip",
+    "retained_from": "/tmp/r0-mechanism-full-resumed/422",
+    "retained_artifacts": {
+      "audit-graph.json": {
+        "bytes": 22069,
+        "sha256": "491ca7f6ccf0cd01918354d92fac01638883237d6f52d879a7f5240f8393359b"
+      },
+      "6de3c87e25988541d8a85cb6819b29ba44e9f7e5e2d52062e9a3a8c81e2af81a/groups/0/29/data-0.zip": {
+        "bytes": 18554,
+        "sha256": "a9c4f7d4718379b1b1e8f80fdbfe0c797fa5d75985ab3af2a886cdae4a7dbeae"
+      }
+    }
+  },
+  {
+    "index": 423,
+    "name": "GP columns: linear / binary / shared RBF",
+    "topology": "gp-columns",
+    "controls_sha256": "39f180715abc183b1880777dccb05ff4711764e97003d4d665bdf2aea9475ea9",
+    "stages": {
+      "generate": {
+        "status": "PASS",
+        "seconds": 2.8899035770009505
+      },
+      "graph": {
+        "status": "PASS",
+        "seconds": 2.667718449010863,
+        "nodes": 9
+      },
+      "mechanism": {
+        "status": "UNSUPPORTED_CAUSAL_EDIT",
+        "error": "mechanism editing requires a frozen functional causal graph"
+      }
+    },
+    "status": "PASS",
+    "evidence_source": "86279249139d5946e4ac80f1e065bfc55808fb29",
+    "identity": {
+      "construction_seed": 17,
+      "seed": 23,
+      "task_id": 29
+    },
+    "recipe_version": "gp-column-recipe-v1",
+    "episode_id": "e87166b793b6cc45923ee3e1046f0aa2300893000e8c0d9e717daf93761e272b",
+    "archive": "8a224d129c8dde3f5c39f294961d5bd07ad03919de0be2d4ed1d6e7d98360233/groups/0/29/data-0.zip",
+    "retained_from": "/tmp/r0-mechanism-full-resumed/423",
+    "retained_artifacts": {
+      "audit-graph.json": {
+        "bytes": 12930,
+        "sha256": "f3241d61aac5d07faa7b2370660c99b6617e4e1e1b536a58235752acd6cabb2d"
+      },
+      "8a224d129c8dde3f5c39f294961d5bd07ad03919de0be2d4ed1d6e7d98360233/groups/0/29/data-0.zip": {
+        "bytes": 10763,
+        "sha256": "2348d78fb6aaf9c9a6d62acc3e1377901e33358479e2f6f3d9d610f636a35e8a"
+      }
+    }
+  },
+  {
+    "index": 424,
+    "name": "GP columns: linear / binary / per-column RBF",
+    "topology": "gp-columns",
+    "controls_sha256": "998ab7747a97c6f4e8f3f201e7070698ca9da01fea3ac312273f01b37d82446b",
+    "stages": {
+      "generate": {
+        "status": "PASS",
+        "seconds": 2.8037521130027017
+      },
+      "graph": {
+        "status": "PASS",
+        "seconds": 2.8028636280068895,
+        "nodes": 9
+      },
+      "mechanism": {
+        "status": "UNSUPPORTED_CAUSAL_EDIT",
+        "error": "mechanism editing requires a frozen functional causal graph"
+      }
+    },
+    "status": "PASS",
+    "evidence_source": "86279249139d5946e4ac80f1e065bfc55808fb29",
+    "identity": {
+      "construction_seed": 17,
+      "seed": 23,
+      "task_id": 29
+    },
+    "recipe_version": "gp-column-recipe-v1",
+    "episode_id": "5798916d1c6c9b956875cbf499db4ba0b08319ba8c8a86f066879dcb81cfa935",
+    "archive": "306c392e4bf5a1cd56393964023bf682464a005134e8511a01ce6061f53b119c/groups/0/29/data-0.zip",
+    "retained_from": "/tmp/r0-mechanism-full-resumed/424",
+    "retained_artifacts": {
+      "audit-graph.json": {
+        "bytes": 22637,
+        "sha256": "be8d4009d405923bef0590a4f66c44ba4716ab811fe216a5f16a8e4c25980870"
+      },
+      "306c392e4bf5a1cd56393964023bf682464a005134e8511a01ce6061f53b119c/groups/0/29/data-0.zip": {
+        "bytes": 18817,
+        "sha256": "46c7a881e60c891d4df53fe4ab40770d1aaac6257a1a14ce6f80670e4224c93b"
+      }
+    }
+  },
+  {
+    "index": 425,
+    "name": "GP columns: linear / multiclass / shared RBF",
+    "topology": "gp-columns",
+    "controls_sha256": "bf36cd2e53606ce12951c13850e7b5a476cd6fe9aace445688cf03485992b8f7",
+    "stages": {
+      "generate": {
+        "status": "PASS",
+        "seconds": 2.8598195189988473
+      },
+      "graph": {
+        "status": "PASS",
+        "seconds": 2.779733168994426,
+        "nodes": 9
+      },
+      "mechanism": {
+        "status": "UNSUPPORTED_CAUSAL_EDIT",
+        "error": "mechanism editing requires a frozen functional causal graph"
+      }
+    },
+    "status": "PASS",
+    "evidence_source": "86279249139d5946e4ac80f1e065bfc55808fb29",
+    "identity": {
+      "construction_seed": 17,
+      "seed": 23,
+      "task_id": 29
+    },
+    "recipe_version": "gp-column-recipe-v1",
+    "episode_id": "5e41cbd9d5ba7181511fafadb9abdf36d39e4ed4500a8a2c8152f459bd01f65f",
+    "archive": "27c7277af98b7a198d2a6bbeb307620b452a5e0ec6d02076d784aaf3f508b76a/groups/0/29/data-0.zip",
+    "retained_from": "/tmp/r0-mechanism-full-resumed/425",
+    "retained_artifacts": {
+      "audit-graph.json": {
+        "bytes": 13432,
+        "sha256": "dcbfea4e94bf242bbbb8b58af636ca6b33a4edfb303269b9c74477157fbb9f28"
+      },
+      "27c7277af98b7a198d2a6bbeb307620b452a5e0ec6d02076d784aaf3f508b76a/groups/0/29/data-0.zip": {
+        "bytes": 14816,
+        "sha256": "7ac692ba35c5e7527a401ce822e694dc3ec8e43ef299c1a981d1091b3cfc4af9"
+      }
+    }
+  },
+  {
+    "index": 426,
+    "name": "GP columns: linear / multiclass / per-column RBF",
+    "topology": "gp-columns",
+    "controls_sha256": "8b91447c5ceaceda4ed705d0a1a730e7afdddcf938c34c6cdc00cf389c13814d",
+    "stages": {
+      "generate": {
+        "status": "PASS",
+        "seconds": 2.8625442129996372
+      },
+      "graph": {
+        "status": "PASS",
+        "seconds": 2.655996832996607,
+        "nodes": 9
+      },
+      "mechanism": {
+        "status": "UNSUPPORTED_CAUSAL_EDIT",
+        "error": "mechanism editing requires a frozen functional causal graph"
+      }
+    },
+    "status": "PASS",
+    "evidence_source": "86279249139d5946e4ac80f1e065bfc55808fb29",
+    "identity": {
+      "construction_seed": 17,
+      "seed": 23,
+      "task_id": 29
+    },
+    "recipe_version": "gp-column-recipe-v1",
+    "episode_id": "8ec157e9eb04645fc819dc35252ddeacbb1a6944857e62a0d3a23d3c08b49e2b",
+    "archive": "a7b1c095f69f4bc48657041ada1308e5615db566fbbc9198a20070478261077f/groups/0/29/data-0.zip",
+    "retained_from": "/tmp/r0-mechanism-full-resumed/426",
+    "retained_artifacts": {
+      "audit-graph.json": {
+        "bytes": 23138,
+        "sha256": "1c644ae49e87ebc100bc17ebe1f76a18c6bb156d2f5ab67a77aa2c14d15f4d7a"
+      },
+      "a7b1c095f69f4bc48657041ada1308e5615db566fbbc9198a20070478261077f/groups/0/29/data-0.zip": {
+        "bytes": 31021,
+        "sha256": "2da14e777521eb8cd51e41ff3dd478a847f945c203073eed645d0ee2005a23ad"
+      }
+    }
+  },
+  {
+    "index": 427,
+    "name": "GP columns: quadratic / regression / shared RBF",
+    "topology": "gp-columns",
+    "controls_sha256": "a5aac1d4321ffc58743e63016c043a6346bf9850e871140ed9c86e24492dfedb",
+    "stages": {
+      "generate": {
+        "status": "PASS",
+        "seconds": 2.7681604950048495
+      },
+      "graph": {
+        "status": "PASS",
+        "seconds": 2.637274394000997,
+        "nodes": 7
+      },
+      "mechanism": {
+        "status": "UNSUPPORTED_CAUSAL_EDIT",
+        "error": "mechanism editing requires a frozen functional causal graph"
+      }
+    },
+    "status": "PASS",
+    "evidence_source": "86279249139d5946e4ac80f1e065bfc55808fb29",
+    "identity": {
+      "construction_seed": 17,
+      "seed": 23,
+      "task_id": 29
+    },
+    "recipe_version": "gp-column-recipe-v1",
+    "episode_id": "f624ba51353f81bb159b96f533f893df4cd21d703a30841ffb718d5442558604",
+    "archive": "9ebed838a3c1875f826d9dd83eef9eb886b0ecf99d87d491283aeff946126130/groups/0/29/data-0.zip",
+    "retained_from": "/tmp/r0-mechanism-full-resumed/427",
+    "retained_artifacts": {
+      "audit-graph.json": {
+        "bytes": 12467,
+        "sha256": "e59486f028bf7ae51256b04ea98c56ea8071bc260cb6a275d346dc3182f4fb33"
+      },
+      "9ebed838a3c1875f826d9dd83eef9eb886b0ecf99d87d491283aeff946126130/groups/0/29/data-0.zip": {
+        "bytes": 10718,
+        "sha256": "e26a1431c9abf94d4fa23dd6edab08c2cdc169e0ef82ee0f6ce4578637e4f34a"
+      }
+    }
+  },
+  {
+    "index": 428,
+    "name": "GP columns: quadratic / regression / per-column RBF",
+    "topology": "gp-columns",
+    "controls_sha256": "36373f6106d3c93118201ee8d73682ab20fa3907c3212b12c62219522041d5c4",
+    "stages": {
+      "generate": {
+        "status": "PASS",
+        "seconds": 2.9461992560100043
+      },
+      "graph": {
+        "status": "PASS",
+        "seconds": 2.829724687995622,
+        "nodes": 7
+      },
+      "mechanism": {
+        "status": "UNSUPPORTED_CAUSAL_EDIT",
+        "error": "mechanism editing requires a frozen functional causal graph"
+      }
+    },
+    "status": "PASS",
+    "evidence_source": "86279249139d5946e4ac80f1e065bfc55808fb29",
+    "identity": {
+      "construction_seed": 17,
+      "seed": 23,
+      "task_id": 29
+    },
+    "recipe_version": "gp-column-recipe-v1",
+    "episode_id": "81bd63797de46e34292dc2412dfc128af0a3782ae435bed3b637ad4ec78f71f2",
+    "archive": "de621e442411d4f1b744dd83626520f5b752dcb0ee68b2d2f55b3df12492d771/groups/0/29/data-0.zip",
+    "retained_from": "/tmp/r0-mechanism-full-resumed/428",
+    "retained_artifacts": {
+      "audit-graph.json": {
+        "bytes": 22175,
+        "sha256": "2cd8d4685fb3fc148cc76bac99263ff59d56f5c737c9a2f4ba8159ec461d6683"
+      },
+      "de621e442411d4f1b744dd83626520f5b752dcb0ee68b2d2f55b3df12492d771/groups/0/29/data-0.zip": {
+        "bytes": 17385,
+        "sha256": "f9a6902b0b3217c5a1b79e2a0357b5f6238f506afa6fc427042b3b6804c90791"
+      }
+    }
+  },
+  {
+    "index": 429,
+    "name": "GP columns: quadratic / binary / shared RBF",
+    "topology": "gp-columns",
+    "controls_sha256": "525c74bd078703b53766ef1841a4ebefcbc6829ac68b8072f88c606e92a25bc1",
+    "stages": {
+      "generate": {
+        "status": "PASS",
+        "seconds": 2.7296616789972177
+      },
+      "graph": {
+        "status": "PASS",
+        "seconds": 2.84156689599331,
+        "nodes": 9
+      },
+      "mechanism": {
+        "status": "UNSUPPORTED_CAUSAL_EDIT",
+        "error": "mechanism editing requires a frozen functional causal graph"
+      }
+    },
+    "status": "PASS",
+    "evidence_source": "86279249139d5946e4ac80f1e065bfc55808fb29",
+    "identity": {
+      "construction_seed": 17,
+      "seed": 23,
+      "task_id": 29
+    },
+    "recipe_version": "gp-column-recipe-v1",
+    "episode_id": "f171f9e8736324d2ecc56273be02067d7100840b7636a4ed271a268b4fc96003",
+    "archive": "611cb12d07626818b2c0e0b9ac652d74c067a6bdb25dd31842080b5d637c03b7/groups/0/29/data-0.zip",
+    "retained_from": "/tmp/r0-mechanism-full-resumed/429",
+    "retained_artifacts": {
+      "audit-graph.json": {
+        "bytes": 13036,
+        "sha256": "eadab8e394882b36160646769b8d6d1fa7f7603946d41f7079f36a307d7edc4d"
+      },
+      "611cb12d07626818b2c0e0b9ac652d74c067a6bdb25dd31842080b5d637c03b7/groups/0/29/data-0.zip": {
+        "bytes": 10990,
+        "sha256": "f4f78b3b09cb9d6b15c3f97841a7fdcf001b79c76ff571ace10b99d668073743"
+      }
+    }
+  },
+  {
+    "index": 430,
+    "name": "GP columns: quadratic / binary / per-column RBF",
+    "topology": "gp-columns",
+    "controls_sha256": "47655cfa8227ad7c75079766e75ab7b829d3e60de4a70a688975f9725c56efbe",
+    "stages": {
+      "generate": {
+        "status": "PASS",
+        "seconds": 2.7624720729945693
+      },
+      "graph": {
+        "status": "PASS",
+        "seconds": 2.7691411760024494,
+        "nodes": 9
+      },
+      "mechanism": {
+        "status": "UNSUPPORTED_CAUSAL_EDIT",
+        "error": "mechanism editing requires a frozen functional causal graph"
+      }
+    },
+    "status": "PASS",
+    "evidence_source": "86279249139d5946e4ac80f1e065bfc55808fb29",
+    "identity": {
+      "construction_seed": 17,
+      "seed": 23,
+      "task_id": 29
+    },
+    "recipe_version": "gp-column-recipe-v1",
+    "episode_id": "41a349521026d8c19484dd59638b29ee42b7722485b662abf0f32d309a08c72a",
+    "archive": "7c2d3e100cba20d7dc6a8b611a83f1c18e517969490c74e4b690832d5b073057/groups/0/29/data-0.zip",
+    "retained_from": "/tmp/r0-mechanism-full-resumed/430",
+    "retained_artifacts": {
+      "audit-graph.json": {
+        "bytes": 22743,
+        "sha256": "95bd31f73104ba421f7d8adc7e196790e15db0888b29064f84f18b8366fb1b17"
+      },
+      "7c2d3e100cba20d7dc6a8b611a83f1c18e517969490c74e4b690832d5b073057/groups/0/29/data-0.zip": {
+        "bytes": 17654,
+        "sha256": "eee0c76040b24fbdf7a794c18231e343c68e4184e6aeecbfd2376a6b2c30cfcd"
+      }
+    }
+  },
+  {
+    "index": 431,
+    "name": "GP columns: quadratic / multiclass / shared RBF",
+    "topology": "gp-columns",
+    "controls_sha256": "83f7f08f8aadf647f2eb3d2b5f9c1a4952933efb3f50f86908e91814454c91ca",
+    "stages": {
+      "generate": {
+        "status": "PASS",
+        "seconds": 2.6848545679968083
+      },
+      "graph": {
+        "status": "PASS",
+        "seconds": 2.5233404989994597,
+        "nodes": 9
+      },
+      "mechanism": {
+        "status": "UNSUPPORTED_CAUSAL_EDIT",
+        "error": "mechanism editing requires a frozen functional causal graph"
+      }
+    },
+    "status": "PASS",
+    "evidence_source": "86279249139d5946e4ac80f1e065bfc55808fb29",
+    "identity": {
+      "construction_seed": 17,
+      "seed": 23,
+      "task_id": 29
+    },
+    "recipe_version": "gp-column-recipe-v1",
+    "episode_id": "86405c0088388e4db7b9bc07713e8bb7718363caa906f9108e43601b63f768c3",
+    "archive": "ff42f5e57b6518fc5842105bac4df30678eed236c43a443732efa4369ac6d6bd/groups/0/29/data-0.zip",
+    "retained_from": "/tmp/r0-mechanism-full-resumed/431",
+    "retained_artifacts": {
+      "audit-graph.json": {
+        "bytes": 13698,
+        "sha256": "505cf4066293e0021fa838158f2e474b02982c4ef9f5e2b6072a8d955dd8892f"
+      },
+      "ff42f5e57b6518fc5842105bac4df30678eed236c43a443732efa4369ac6d6bd/groups/0/29/data-0.zip": {
+        "bytes": 14504,
+        "sha256": "59ee05174ca4ae387fa4df3685f947fe17e91666875513c7db8c75c33aaa4b55"
+      }
+    }
+  },
+  {
+    "index": 432,
+    "name": "GP columns: quadratic / multiclass / per-column RBF",
+    "topology": "gp-columns",
+    "controls_sha256": "b6f599073ff51c13895226b3ca0e493460fa63994891828bcb31b18e89d7e076",
+    "stages": {
+      "generate": {
+        "status": "PASS",
+        "seconds": 2.4702501779975137
+      },
+      "graph": {
+        "status": "PASS",
+        "seconds": 2.6474085449881386,
+        "nodes": 9
+      },
+      "mechanism": {
+        "status": "UNSUPPORTED_CAUSAL_EDIT",
+        "error": "mechanism editing requires a frozen functional causal graph"
+      }
+    },
+    "status": "PASS",
+    "evidence_source": "86279249139d5946e4ac80f1e065bfc55808fb29",
+    "identity": {
+      "construction_seed": 17,
+      "seed": 23,
+      "task_id": 29
+    },
+    "recipe_version": "gp-column-recipe-v1",
+    "episode_id": "18c6a7fd0ea1c1661934df545af7bff8a528e66763556566afc7c485ce5895c4",
+    "archive": "1babda0d9aa76bbd2e5cdd6e59c44fe8875b5e550d20fb72c823393a6f3e673f/groups/0/29/data-0.zip",
+    "retained_from": "/tmp/r0-mechanism-full-resumed/432",
+    "retained_artifacts": {
+      "audit-graph.json": {
+        "bytes": 23401,
+        "sha256": "a7b4609b330f941d47c6ec718d25c9a4a3b66b7a471c9d9452aea5a5f7966c3a"
+      },
+      "1babda0d9aa76bbd2e5cdd6e59c44fe8875b5e550d20fb72c823393a6f3e673f/groups/0/29/data-0.zip": {
+        "bytes": 31260,
+        "sha256": "65ced5f38fa478a7a509d400bdf7e89dc75a97acc4e46fb0fc1db2cf1b7beb59"
+      }
+    }
+  },
+  {
+    "index": 433,
+    "name": "GP columns: neural / regression / shared RBF",
+    "topology": "gp-columns",
+    "controls_sha256": "32e147a4a52ff615c1e2062aced74e7bc1d8e2e3bcd9e2b47f45cd76747fb55c",
+    "stages": {
+      "generate": {
+        "status": "PASS",
+        "seconds": 2.88399838800251
+      },
+      "graph": {
+        "status": "PASS",
+        "seconds": 2.748016045006807,
+        "nodes": 7
+      },
+      "mechanism": {
+        "status": "UNSUPPORTED_CAUSAL_EDIT",
+        "error": "mechanism editing requires a frozen functional causal graph"
+      }
+    },
+    "status": "PASS",
+    "evidence_source": "86279249139d5946e4ac80f1e065bfc55808fb29",
+    "identity": {
+      "construction_seed": 17,
+      "seed": 23,
+      "task_id": 29
+    },
+    "recipe_version": "gp-column-recipe-v1",
+    "episode_id": "99808ffdb2d03277f5d7e628f2fc2c80f80d2cad358ebfc98e24bac5b106dbd7",
+    "archive": "1c93c4b48ec986d0d8544e39cb17d84e78b88b5e843402d54357668f8535e680/groups/0/29/data-0.zip",
+    "retained_from": "/tmp/r0-mechanism-full-resumed/433",
+    "retained_artifacts": {
+      "audit-graph.json": {
+        "bytes": 13010,
+        "sha256": "f528bea5ee588a34744e83ac12602784d40b102798ebb3ff557adfe2cc2d8886"
+      },
+      "1c93c4b48ec986d0d8544e39cb17d84e78b88b5e843402d54357668f8535e680/groups/0/29/data-0.zip": {
+        "bytes": 11132,
+        "sha256": "76e0f786cace321f84b1c72969e41cc14de13d1ba4ffd2826ad468e898c2b2ae"
+      }
+    }
+  }
+]

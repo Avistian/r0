@@ -1,0 +1,519 @@
+[
+  {
+    "index": 169,
+    "name": "Population XGBoost: independent-ancestors \u00b7 vector majority-vote labels",
+    "topology": "xgboost-population",
+    "controls_sha256": "28c22c351cfed7d2c54adec0e1e67635b94c0b005c32f21bd369ba61efdea644",
+    "stages": {
+      "generate": {
+        "status": "PASS",
+        "seconds": 2.5905179510009475
+      },
+      "graph": {
+        "status": "PASS",
+        "seconds": 2.4859651229926385,
+        "nodes": 12
+      },
+      "mechanism": {
+        "status": "PASS",
+        "seconds": 0.00040549799450673163,
+        "nodes": 0
+      }
+    },
+    "status": "PASS",
+    "identity": {
+      "construction_seed": 17,
+      "seed": 23,
+      "task_id": 29
+    },
+    "recipe_version": "population-xgboost-graph-v1",
+    "episode_id": "9e143a6dcedc3bfeba6b01d1cc5bf1c80d20a2d0c7c64f346f36d6451a7edd31",
+    "archive": "4a0d509a709b54d4eafd459a99fe45b4d493d704731c9f3e14188b14b65e462b/groups/0/29/data-0.zip",
+    "evidence_source": "b0a861e9b6242198b81a2116f60117b622c4fe8b",
+    "retained_from": "/tmp/r0-mechanism-full-b0a861e9/169",
+    "retained_artifacts": {
+      "audit-graph.json": {
+        "bytes": 11509,
+        "sha256": "cb0326c273655a91e65cf102f1a38f0cbf3893fac84f739c3aaa5ba62206d379"
+      },
+      "audit-mechanism.json": {
+        "bytes": 3114,
+        "sha256": "c87a7f7c199763720178f0a2166cfb9930df349ce5e1a912d42b18cd8d640852"
+      },
+      "4a0d509a709b54d4eafd459a99fe45b4d493d704731c9f3e14188b14b65e462b/groups/0/29/data-0.zip": {
+        "bytes": 7701,
+        "sha256": "24ae202517c9f5e3204b82bd1d3004e19b719dbe27c4aea901c91c2779d23f61"
+      }
+    }
+  },
+  {
+    "index": 170,
+    "name": "Population XGBoost: support-only \u00b7 converted vector scores and stochastic categories",
+    "topology": "xgboost-population",
+    "controls_sha256": "fc028a862c8b945e3e3c742ec4f50c3c458c41a8083c67812c84f49a0e24eaf8",
+    "stages": {
+      "generate": {
+        "status": "PASS",
+        "seconds": 2.555719803989632
+      },
+      "graph": {
+        "status": "PASS",
+        "seconds": 2.4913805360120023,
+        "nodes": 26
+      },
+      "mechanism": {
+        "status": "PASS",
+        "seconds": 0.0004083969979546964,
+        "nodes": 0
+      }
+    },
+    "status": "PASS",
+    "identity": {
+      "construction_seed": 17,
+      "seed": 71,
+      "task_id": 73
+    },
+    "recipe_version": "population-xgboost-graph-v1",
+    "episode_id": "724a722b7d3f4694a78bdf2b4ad360c1c2004d85cb7fa04e6c1dc41d36e86717",
+    "archive": "ddad1f992990b7040fe46b2a917635a78fff8f7ef3652df7180133a81c5a263a/groups/0/73/data-0.zip",
+    "evidence_source": "b0a861e9b6242198b81a2116f60117b622c4fe8b",
+    "retained_from": "/tmp/r0-mechanism-full-b0a861e9/170",
+    "retained_artifacts": {
+      "audit-graph.json": {
+        "bytes": 13256,
+        "sha256": "71ab2f6f67935e3c4d1db8d57d27fc5bc032a39aec6fb645091457102d1aa87a"
+      },
+      "audit-mechanism.json": {
+        "bytes": 3030,
+        "sha256": "30d86e4c7522488468ce3cf5a9e282977832ea0f9fd29d798827be017e10ca0b"
+      },
+      "ddad1f992990b7040fe46b2a917635a78fff8f7ef3652df7180133a81c5a263a/groups/0/73/data-0.zip": {
+        "bytes": 6630,
+        "sha256": "8691751558e3a50989c35219a9d24ea24077ed26b74cac10d18ed0d07982181d"
+      }
+    }
+  },
+  {
+    "index": 171,
+    "name": "Population XGBoost: batch-refit-reference \u00b7 converted vector scores and stochastic categories",
+    "topology": "xgboost-population",
+    "controls_sha256": "dee6a2de09189993cf55ff0f7bddfcecd30496d054c0cce581b18abb07117fae",
+    "stages": {
+      "generate": {
+        "status": "PASS",
+        "seconds": 2.5557892890064977
+      },
+      "graph": {
+        "status": "PASS",
+        "seconds": 2.4575667199969757,
+        "nodes": 26
+      },
+      "mechanism": {
+        "status": "PASS",
+        "seconds": 0.000543799003935419,
+        "nodes": 0
+      }
+    },
+    "status": "PASS",
+    "identity": {
+      "construction_seed": 17,
+      "seed": 71,
+      "task_id": 73
+    },
+    "recipe_version": "population-xgboost-graph-v1",
+    "episode_id": "114b5ca18caf04a4301a7607a533b391f3ca47c985b510a7582350b8a4260148",
+    "archive": "ddd50813b2ff54f143ce8ed34d552d06f16c72e98ffbcf4145a052f8d95618e2/groups/0/73/data-0.zip",
+    "evidence_source": "b0a861e9b6242198b81a2116f60117b622c4fe8b",
+    "retained_from": "/tmp/r0-mechanism-full-b0a861e9/171",
+    "retained_artifacts": {
+      "audit-graph.json": {
+        "bytes": 14067,
+        "sha256": "7dbc1122c585c773b8d341f8e3a583590465c6ad46ffb032b49e9379e50f9013"
+      },
+      "audit-mechanism.json": {
+        "bytes": 3067,
+        "sha256": "032252297bd3776b3aaf48d22857a0268cf94055df7a5e260092408cae340cd8"
+      },
+      "ddd50813b2ff54f143ce8ed34d552d06f16c72e98ffbcf4145a052f8d95618e2/groups/0/73/data-0.zip": {
+        "bytes": 7356,
+        "sha256": "b9b0e18e27373637a8992a6aec2e4febf9bce3ca7c8919202f76486a05fb5bcf"
+      }
+    }
+  },
+  {
+    "index": 172,
+    "name": "Population XGBoost: independent-ancestors \u00b7 converted vector scores and stochastic categories",
+    "topology": "xgboost-population",
+    "controls_sha256": "fa0ea53dd79b48f3e56943a638f67c3e7b34494e66f28bd9606510b853957909",
+    "stages": {
+      "generate": {
+        "status": "PASS",
+        "seconds": 2.6325145730079385
+      },
+      "graph": {
+        "status": "PASS",
+        "seconds": 2.5012102900072932,
+        "nodes": 26
+      },
+      "mechanism": {
+        "status": "PASS",
+        "seconds": 0.0003883680037688464,
+        "nodes": 0
+      }
+    },
+    "status": "PASS",
+    "identity": {
+      "construction_seed": 17,
+      "seed": 23,
+      "task_id": 29
+    },
+    "recipe_version": "population-xgboost-graph-v1",
+    "episode_id": "9f9365e8d34be692cb68cf9d1f1bd2a5c3e6f823f41c5afffed3b4ef59597783",
+    "archive": "dd4fff19e5fc88f104c59a40537c808aaf4c1e1d137d811e35fb09d30bab49aa/groups/0/29/data-0.zip",
+    "evidence_source": "b0a861e9b6242198b81a2116f60117b622c4fe8b",
+    "retained_from": "/tmp/r0-mechanism-full-b0a861e9/172",
+    "retained_artifacts": {
+      "audit-graph.json": {
+        "bytes": 16047,
+        "sha256": "4b8888569c102fa5f1a65746e0d3f9d823a7ae57c8db7d51288e0b77e5bd8fc7"
+      },
+      "audit-mechanism.json": {
+        "bytes": 3131,
+        "sha256": "b241f92f8efb07ba49486a4f3a10ad4664cab2b3e03f4485d93cd6f60bfb6344"
+      },
+      "dd4fff19e5fc88f104c59a40537c808aaf4c1e1d137d811e35fb09d30bab49aa/groups/0/29/data-0.zip": {
+        "bytes": 8652,
+        "sha256": "f84e177ca6af6eea3b163ef1a3f41f0788740b5e1e95074a37c8938e6c36f9cc"
+      }
+    }
+  },
+  {
+    "index": 173,
+    "name": "Population XGBoost: support-only \u00b7 mixed vector root \u2192 fitted numeric descendant",
+    "topology": "xgboost-population",
+    "controls_sha256": "b09cb5d4774b306c90cc526fcca794e8203641c7eaf48f9620fb6320ff58f353",
+    "stages": {
+      "generate": {
+        "status": "PASS",
+        "seconds": 2.8578839330002666
+      },
+      "graph": {
+        "status": "PASS",
+        "seconds": 2.765220583998598,
+        "nodes": 13
+      },
+      "mechanism": {
+        "status": "PASS",
+        "seconds": 0.0003658399946289137,
+        "nodes": 0
+      }
+    },
+    "status": "PASS",
+    "evidence_source": "86279249139d5946e4ac80f1e065bfc55808fb29",
+    "identity": {
+      "construction_seed": 17,
+      "seed": 71,
+      "task_id": 73
+    },
+    "recipe_version": "population-xgboost-graph-v1",
+    "episode_id": "25b3ad8b1ec7fc6c27e0aed826060571299aeb162307c94cca7dd836605eeb9d",
+    "archive": "0f39cc5cecafe3208058e6797e8f07b24b19cd98b987d344d2ebaeefe1afb3b5/groups/0/73/data-0.zip",
+    "retained_from": "/tmp/r0-mechanism-full-resumed/173",
+    "retained_artifacts": {
+      "audit-graph.json": {
+        "bytes": 8226,
+        "sha256": "9dfa0c5bffe1971b83ff8f6ade55b5dc36ab29e738c536267bfb99e2f6cdb926"
+      },
+      "audit-mechanism.json": {
+        "bytes": 3000,
+        "sha256": "297631155347b184682af421a6d0b499ca6aff71758c115bdcdba0786788e029"
+      },
+      "0f39cc5cecafe3208058e6797e8f07b24b19cd98b987d344d2ebaeefe1afb3b5/groups/0/73/data-0.zip": {
+        "bytes": 5220,
+        "sha256": "a63bafe8d8ff296db51969c91254fd41a78910a27fbdfb0bd0a6af365d3d884f"
+      }
+    }
+  },
+  {
+    "index": 174,
+    "name": "Population XGBoost: batch-refit-reference \u00b7 mixed vector root \u2192 fitted numeric descendant",
+    "topology": "xgboost-population",
+    "controls_sha256": "b82f76730fcbc4c78c20f403578c6eba5609820e5d8c2cf1479b3b4732526b17",
+    "stages": {
+      "generate": {
+        "status": "PASS",
+        "seconds": 2.753502813997329
+      },
+      "graph": {
+        "status": "PASS",
+        "seconds": 2.8342374749918235,
+        "nodes": 13
+      },
+      "mechanism": {
+        "status": "PASS",
+        "seconds": 0.00025290800840593874,
+        "nodes": 0
+      }
+    },
+    "status": "PASS",
+    "evidence_source": "86279249139d5946e4ac80f1e065bfc55808fb29",
+    "identity": {
+      "construction_seed": 17,
+      "seed": 71,
+      "task_id": 73
+    },
+    "recipe_version": "population-xgboost-graph-v1",
+    "episode_id": "8c05a183684acfa0a9f7035f2055eb8b1e6de4d49569f3dd946196d8203ac192",
+    "archive": "35f61aa69dd0eecc5995640c466b76da51834da249a24e26998df233b1c7e771/groups/0/73/data-0.zip",
+    "retained_from": "/tmp/r0-mechanism-full-resumed/174",
+    "retained_artifacts": {
+      "audit-graph.json": {
+        "bytes": 8724,
+        "sha256": "b955207c472645012755744a14cc8ea447c4ec821b80e22013f647c41056b1ad"
+      },
+      "audit-mechanism.json": {
+        "bytes": 3038,
+        "sha256": "7daa6c23b69c95c10a10f058446542742b68083a72de58d0e22f2468b67ba611"
+      },
+      "35f61aa69dd0eecc5995640c466b76da51834da249a24e26998df233b1c7e771/groups/0/73/data-0.zip": {
+        "bytes": 5498,
+        "sha256": "880f752e80262c03cd0a8ecb75099823ce23aa1ef6e16154117191037cd14528"
+      }
+    }
+  },
+  {
+    "index": 175,
+    "name": "Population XGBoost: independent-ancestors \u00b7 mixed vector root \u2192 fitted numeric descendant",
+    "topology": "xgboost-population",
+    "controls_sha256": "090a88b008078cd1dc894e25b03c0f29c74c4174a198d654c12fee830fc85f6c",
+    "stages": {
+      "generate": {
+        "status": "PASS",
+        "seconds": 2.9729550829943037
+      },
+      "graph": {
+        "status": "PASS",
+        "seconds": 2.817637513988302,
+        "nodes": 13
+      },
+      "mechanism": {
+        "status": "PASS",
+        "seconds": 0.00025673198979347944,
+        "nodes": 0
+      }
+    },
+    "status": "PASS",
+    "evidence_source": "86279249139d5946e4ac80f1e065bfc55808fb29",
+    "identity": {
+      "construction_seed": 17,
+      "seed": 23,
+      "task_id": 29
+    },
+    "recipe_version": "population-xgboost-graph-v1",
+    "episode_id": "2e1d4d552a7016d01a80697bf955bb34da6fa828d2d3a8d68b8e1c954626becc",
+    "archive": "d2f71bd8a5ece25cf1cebdfe28b5586e03a5a3e51b7c116fba772b10b1efcef1/groups/0/29/data-0.zip",
+    "retained_from": "/tmp/r0-mechanism-full-resumed/175",
+    "retained_artifacts": {
+      "audit-graph.json": {
+        "bytes": 9782,
+        "sha256": "9af5e347ec9099c6512947fb3b134585043df0f9cdbe2c3eb4644094400bdb49"
+      },
+      "audit-mechanism.json": {
+        "bytes": 3102,
+        "sha256": "0af94445c61fda45438e5464cb39f9cee097bd3b6e38f1187c01684af263cca0"
+      },
+      "d2f71bd8a5ece25cf1cebdfe28b5586e03a5a3e51b7c116fba772b10b1efcef1/groups/0/29/data-0.zip": {
+        "bytes": 6094,
+        "sha256": "510ae48919f4886f1a19807735cb66b610623c8b0ca1ec3f6ec2a358379d7384"
+      }
+    }
+  },
+  {
+    "index": 176,
+    "name": "Feature convolution: sampled dense odd kernel (r0)",
+    "topology": "feature-convolution",
+    "controls_sha256": "16486127f5cb030423c8dd54c9b3a63aae90d4dd8875881ea32843f9d44b3b94",
+    "stages": {
+      "generate": {
+        "status": "PASS",
+        "seconds": 2.8269745230063563
+      },
+      "graph": {
+        "status": "PASS",
+        "seconds": 2.6766399110056227,
+        "nodes": 24
+      },
+      "mechanism": {
+        "status": "PASS",
+        "seconds": 2.652504099009093,
+        "nodes": 2
+      }
+    },
+    "status": "PASS",
+    "evidence_source": "86279249139d5946e4ac80f1e065bfc55808fb29",
+    "identity": {
+      "construction_seed": 17,
+      "seed": 23,
+      "task_id": 29
+    },
+    "recipe_version": "functional-causal-v1",
+    "episode_id": "d3dc5e743a14032dc4347117205c2bcd55b70f8c96102ef4911024395580b7ca",
+    "archive": "493df0d5d1b9d483280b09f22ecc505f51f038c1136bce961339f989bc7f225d/groups/0/29/data-0.zip",
+    "retained_from": "/tmp/r0-mechanism-full-resumed/176",
+    "retained_artifacts": {
+      "audit-graph.json": {
+        "bytes": 22627,
+        "sha256": "e85e088da79f2f3fa770142987a5df8af7b6ef323aa4169374b80209a43ff6ef"
+      },
+      "audit-mechanism.json": {
+        "bytes": 9392,
+        "sha256": "04eaa50f318cceba2051edf855128b569d280df83550a9180dddd266ab7ca0c2"
+      },
+      "493df0d5d1b9d483280b09f22ecc505f51f038c1136bce961339f989bc7f225d/groups/0/29/data-0.zip": {
+        "bytes": 5224,
+        "sha256": "bf613a64501bbfd72e3503d0e19e27a01074c56b2ddaeaea33d40dc05a2caa6b"
+      }
+    }
+  },
+  {
+    "index": 177,
+    "name": "Feature convolution: sampled even kernel + stride (r0)",
+    "topology": "feature-convolution",
+    "controls_sha256": "aa9bdcafb726be84aba175d96bd3ce6106b827e1c72606f98a2e4bb719e9005c",
+    "stages": {
+      "generate": {
+        "status": "PASS",
+        "seconds": 2.7413747109967517
+      },
+      "graph": {
+        "status": "PASS",
+        "seconds": 2.69847362699511,
+        "nodes": 24
+      },
+      "mechanism": {
+        "status": "PASS",
+        "seconds": 2.6533536670031026,
+        "nodes": 2
+      }
+    },
+    "status": "PASS",
+    "evidence_source": "86279249139d5946e4ac80f1e065bfc55808fb29",
+    "identity": {
+      "construction_seed": 17,
+      "seed": 23,
+      "task_id": 29
+    },
+    "recipe_version": "functional-causal-v1",
+    "episode_id": "ffc9c115aef495083ea2f16a730fa0c379778fae0f0a3c61077ff3f443dfe9d5",
+    "archive": "8dff88998818bc20aeba875fdfe8d0637669a82df1e8b0df0456cb6eac0fc527/groups/0/29/data-0.zip",
+    "retained_from": "/tmp/r0-mechanism-full-resumed/177",
+    "retained_artifacts": {
+      "audit-graph.json": {
+        "bytes": 20978,
+        "sha256": "fe224a049cd1444eb8f5c4c2ab892a6bd3d7e53a9651cf934a79ee029d3e9431"
+      },
+      "audit-mechanism.json": {
+        "bytes": 9141,
+        "sha256": "a12124e54aa4cacb8345821c12f7a206675679a8b065c678c77c51d164b1eb69"
+      },
+      "8dff88998818bc20aeba875fdfe8d0637669a82df1e8b0df0456cb6eac0fc527/groups/0/29/data-0.zip": {
+        "bytes": 5098,
+        "sha256": "113b06b67190f174ec0b8c799b92fdae8e5135e54e00113a5fa9c3f7dbc19ef5"
+      }
+    }
+  },
+  {
+    "index": 178,
+    "name": "Feature convolution: sampled dilated grouped (r0)",
+    "topology": "feature-convolution",
+    "controls_sha256": "1d57bb8b9be65de78377a6822d31221a0394b02f276a8236acca9f55cfdba281",
+    "stages": {
+      "generate": {
+        "status": "PASS",
+        "seconds": 2.7783212210051715
+      },
+      "graph": {
+        "status": "PASS",
+        "seconds": 2.656162236991804,
+        "nodes": 24
+      },
+      "mechanism": {
+        "status": "PASS",
+        "seconds": 2.5912374000035925,
+        "nodes": 2
+      }
+    },
+    "status": "PASS",
+    "evidence_source": "86279249139d5946e4ac80f1e065bfc55808fb29",
+    "identity": {
+      "construction_seed": 17,
+      "seed": 23,
+      "task_id": 29
+    },
+    "recipe_version": "functional-causal-v1",
+    "episode_id": "7820b1f76f13fd4696920e1f762b026a31bd0f8b8526d43be973350357259b0a",
+    "archive": "0c711913206f8c462f6100bc6407d3bac8693def6d11327dbf9ac10c260e694d/groups/0/29/data-0.zip",
+    "retained_from": "/tmp/r0-mechanism-full-resumed/178",
+    "retained_artifacts": {
+      "audit-graph.json": {
+        "bytes": 21837,
+        "sha256": "e23e32e59bdfc3564918339a2ddf37c3d71b5ceedba9f7b703aacb2854f6f5db"
+      },
+      "audit-mechanism.json": {
+        "bytes": 9013,
+        "sha256": "1812e9249954b8374f7b677c9e629feba85ef620708b688f4b8efdb11f8d5683"
+      },
+      "0c711913206f8c462f6100bc6407d3bac8693def6d11327dbf9ac10c260e694d/groups/0/29/data-0.zip": {
+        "bytes": 5084,
+        "sha256": "2218048801b35e5fce37fd36d2be0966e72336aec2ad0676256a2d833d658561"
+      }
+    }
+  },
+  {
+    "index": 179,
+    "name": "Feature convolution: sampled depthwise multiplier (r0)",
+    "topology": "feature-convolution",
+    "controls_sha256": "1895e5328164a97db11b92c7e6e4d1a3b497117b62c00ed5dc53272e871d6272",
+    "stages": {
+      "generate": {
+        "status": "PASS",
+        "seconds": 2.9178009369934443
+      },
+      "graph": {
+        "status": "PASS",
+        "seconds": 2.6670432800019626,
+        "nodes": 24
+      },
+      "mechanism": {
+        "status": "PASS",
+        "seconds": 2.6642969169915887,
+        "nodes": 2
+      }
+    },
+    "status": "PASS",
+    "evidence_source": "86279249139d5946e4ac80f1e065bfc55808fb29",
+    "identity": {
+      "construction_seed": 17,
+      "seed": 23,
+      "task_id": 29
+    },
+    "recipe_version": "functional-causal-v1",
+    "episode_id": "4c5e541eeb388800b4f869a77d51862ff6f526b5c59721c104c34ecf0cf87a2b",
+    "archive": "6a07773c051d54aafb6e77b77f13f67fc41056d3e22d4cb03033e09dbd18d51b/groups/0/29/data-0.zip",
+    "retained_from": "/tmp/r0-mechanism-full-resumed/179",
+    "retained_artifacts": {
+      "audit-graph.json": {
+        "bytes": 25150,
+        "sha256": "85c67cdccd72ba10851a3c42c00ae78e09fcd7d9e9e7669dc76a5285a625ce7b"
+      },
+      "audit-mechanism.json": {
+        "bytes": 9521,
+        "sha256": "f3eb2f1755cb1bccf6a42629cdaedec141552d304214d2f566b9268699dfc0b3"
+      },
+      "6a07773c051d54aafb6e77b77f13f67fc41056d3e22d4cb03033e09dbd18d51b/groups/0/29/data-0.zip": {
+        "bytes": 5232,
+        "sha256": "f9b51117625e88c6749cd747d7499fadd1b77d8a4ecf2cba04b592ac18f5ea20"
+      }
+    }
+  }
+]

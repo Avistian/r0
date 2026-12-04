@@ -26,43 +26,57 @@ function refreshGeneratorCatalog() {
     if (!groups.has(label)) {const group = document.createElement("optgroup"); group.label = label; groups.set(label, group);}
     groups.get(label).append(new Option(name, constructionPrefix + name));
   }
-  const requests = document.createElement("optgroup"); requests.label = "Trees and forests";
-  for (const [key, preset] of Object.entries(requestPresets)) requests.append(new Option(preset.label, "request:" + key));
-  if (requests.children.length) groups.set(requests.label, requests);
+  for (const [key, preset] of Object.entries(requestPresets)) {
+    const label = preset.group || "Trees and forests";
+    if (!groups.has(label)) {const group = document.createElement("optgroup"); group.label = label; groups.set(label, group);}
+    groups.get(label).append(new Option(preset.label, "request:" + key));
+  }
   $("family").replaceChildren(...groups.values());
   $("family").value = selected || Object.keys(examples)[0];
 }
-function constructionCommonSettings() {
-  const controls = JSON.parse($("construction-controls").value);
-  const task = controls.task || controls.skeleton?.task || controls.source?.task || controls;
+async function constructionCommonSettings() {
+  const controls = parseRecipeJSON($("construction-controls").value);
+  const raw = $("construction-controls").value;
+  const metadata = await request("construction_task", {controls_json:raw});
+  if ($("construction-controls").value !== raw) return;
+  const task = metadata.task;
+  if (!$('task-type').querySelector('option[value="pending"]')) {
+    const option = new Option("Determined when generated", "pending");
+    option.disabled = true; $("task-type").append(option);
+  }
   const editable = Boolean(controls.task && shapeEditableTopologies.has(controls.topology));
   for (const [id, field] of Object.entries({rows:"rows",context:"context_rows",features:"features",active:"active_features","task-type":"task_type",classes:"classes"})) {
     $(id).value = task[field] ?? "";
     $(id).disabled = !(editable && ["rows","context"].includes(id));
   }
+  if (metadata.target_pending) {
+    $("task-type").value = "pending"; $("classes").value = "";
+    $("classes").placeholder = "Determined when generated";
+  } else $("classes").placeholder = "";
   $("difficulty").disabled = true;
   $("difficulty").value = task.noise_ratio ?? "";
   $("generator-note").textContent = "This preset retains its feature geometry and target definition. Optional mechanism settings expose its source-specific controls.";
   $("recipe").closest("label").hidden = true;
   $("recipe").closest("details").querySelector("p").hidden = true;
 }
-function selectCatalogConstruction() {
+async function selectCatalogConstruction() {
   const name = selectedConstruction();
   $("construction-family").value = name;
   originalConstructionChange();
   if (constructionDrafts.has(name)) {
-    const controls = JSON.parse(constructionDrafts.get(name));
-    $("construction-controls").value = pretty(controls);
+    const controls = parseRecipeJSON(constructionDrafts.get(name));
+    $("construction-controls").value = recipeJSONStringify(controls);
     fillInnovationControls(controls); fillConverterControls(controls);
   }
-  constructionCommonSettings();
+  selectXGBPopulationPreset(parseRecipeJSON($("construction-controls").value));
+  await constructionCommonSettings();
 }
 function rememberConstruction() {
   constructionDrafts.set($("construction-family").value, $("construction-controls").value);
 }
 async function generateCatalogConstruction() {
   rememberConstruction();
-  const result = await request("construct", {controls:JSON.parse($("construction-controls").value), construction_seed:$("construction-seed").value, seed:$("seed").value, task_id:$("task-id").value, ...limits()});
+  const result = await request("construct", {controls_json:$("construction-controls").value, construction_seed:$("construction-seed").value, seed:$("seed").value, task_id:$("task-id").value, ...limits()});
   catalogConstructionOrigins.set(JSON.stringify(result.view.recipe.recipe), $("family").value);
   show(result);
 }
@@ -78,7 +92,7 @@ $("family").onchange = () => {
 const originalConstructionChange = $("construction-family").onchange;
 $("construction-family").onchange = () => {
   $("family").value = constructionPrefix + $("construction-family").value;
-  selectCatalogConstruction();
+  act("Loading generator preset…", selectCatalogConstruction);
 };
 $("construction-panel").addEventListener("change", event => {
   if (event.target !== $("construction-family")) rememberConstruction();
@@ -88,7 +102,7 @@ for (const id of ["rows", "context"]) {
   $(id).onchange = () => {
     if (!isCatalogConstruction()) return original();
     act("Updating preset size…", async () => {
-      const controls = JSON.parse($("construction-controls").value), task = controls.task;
+      const controls = parseRecipeJSON($("construction-controls").value), task = controls.task;
       if (!task || !shapeEditableTopologies.has(controls.topology)) throw new Error("Use this preset's mechanism settings to change its population.");
       if (id === "rows") {
         const rows = number("rows");
@@ -100,8 +114,8 @@ for (const id of ["rows", "context"]) {
         if (!Number.isInteger(context) || context < 1 || context >= task.rows) throw new Error("Context rows must leave at least one query row.");
         task.context_rows = context;
       }
-      $("construction-controls").value = pretty(controls);
-      rememberConstruction(); constructionCommonSettings();
+      $("construction-controls").value = recipeJSONStringify(controls);
+      rememberConstruction(); await constructionCommonSettings();
     });
   };
 }

@@ -13,6 +13,7 @@ from r0.modules.priors.lib.observation_sequence_output import (
     restore_sequence_buffers,
     validate_observation_sequence,
 )
+from r0.modules.priors.lib.observed_class_probabilities import observed_class_probabilities
 from r0.modules.priors.lib.tabicl_task_validation import validate_tabicl_task
 from r0.modules.priors.lib.training_task import TrainingTask
 
@@ -57,7 +58,12 @@ def explain_observation_sequence(
         task_id=original["task_id"],
     )
     implementation = json.loads(rebuilt.recipe_json)["execution"]["implementation"]
-    validate_tabicl_task(source, rebuilt, implementation)
+    if original["recipe"].get("version") == "direct-forest-task-realized-r0-v1":
+        from r0.modules.priors.lib.direct_forest_inspection import validate_direct_forest_task
+
+        validate_direct_forest_task(source, rebuilt)
+    else:
+        validate_tabicl_task(source, rebuilt, implementation)
     graph = explain_generation(
         source, indices, component=component, column_start=column_start, limits=cap
     )
@@ -99,6 +105,11 @@ def explain_observation_sequence(
                     "schema_before": receipt["schema_before"],
                     "schema_after": receipt["schema_after"],
                     "targets": _values(targets),
+                    **(
+                        {"projection": receipt["fit"]}
+                        if receipt["kind"] == "column-projection"
+                        else {}
+                    ),
                 },
             }
         )
@@ -113,4 +124,7 @@ def explain_observation_sequence(
             (task.targets[list(indices)] - final.targets[list(indices)]).abs().max()
         ),
         "nodes": nodes,
+        "observed_class_probabilities": observed_class_probabilities(
+            task, source, sequence, indices, limits=cap
+        ),
     }

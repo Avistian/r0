@@ -21,7 +21,10 @@ def converted_examples() -> dict[str, Any]:
         width_prior=priors.JointWidthPrior(low=1, high=4),
         root_prior=roots,
         function_prior=functions,
-        converter_prior=priors.CategoricalConverterPrior(embeddings=roots),
+        converter_prior=priors.CategoricalConverterPrior(
+            embeddings=roots,
+            function=replace(priors.JointFunctionPrior(), matrix=functions.matrix),
+        ),
         pipeline_prior=priors.JointPipelinePrior(
             converter=priors.JointNumericalConverterPrior(
                 allow_activation=False, allow_kumaraswamy=False

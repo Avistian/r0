@@ -1,0 +1,22 @@
+{
+  "head": "a2485a6ed22ba7482da1e78ff3c521a3cb99e506",
+  "head_unchanged": true,
+  "clean_before_after": true,
+  "junit": {
+    "name": "pytest",
+    "errors": "0",
+    "failures": "0",
+    "skipped": "0",
+    "tests": "15",
+    "time": "21.213",
+    "timestamp": "2026-12-03T10:33:34.291649+01:00",
+    "hostname": "lorenthiel"
+  },
+  "timing": "Contended correctness execution, not benchmark",
+  "prior_red": "/tmp/r0-context-independent at d6f0bccb26a45d8de9ebfdd62a06df10f8845f7e: 14 passed, 1 expectation mismatch",
+  "sha256": {
+    "pytest.log": "511fb971caf59261241ec2a3919d9d10c7dcb9ec044ee07d50b2db465184f057",
+    "junit.xml": "2d17d502556dc2e42b7a3184927eadfe9cf6a8e5f618637fc8cb320505553112",
+    "command.txt": "98a17d4ad04413196b07c3d718c3da16b224deb3d8684d7ea760a0425e8e90ba"
+  }
+}

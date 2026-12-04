@@ -19,6 +19,14 @@ def bound_source_acceptance(record: dict[str, Any]) -> dict[str, int]:
     Source acceptance is neither scientific usefulness nor downstream quality.
     """
     counts = dict.fromkeys(ACCEPTANCE_FIELDS, 0)
+    if "quality_retry" in record:
+        receipt = record["quality_retry"]
+        accepted = receipt["accepted"]
+        counts["accepted_by_source"] = int(accepted)
+        counts["exhausted_by_source"] = int(not accepted)
+        counts["source_attempts"] = len(receipt["attempts"])
+        counts["source_rejected_attempts"] = len(receipt["attempts"]) - int(accepted)
+        return counts
     recipe = record["recipe"]
     if recipe.get("version") != "tabicl-retried-source-r0-v1":
         counts["source_acceptance_unassessed"] = 1
@@ -47,3 +55,20 @@ def acceptance_summary(counts: dict[str, int], requested: int) -> dict[str, Any]
             "not scientific usefulness or downstream training acceptance"
         ),
     }
+
+
+def selection_allows_training(record: dict[str, Any]) -> bool:
+    """Identify context-isolated selection in a request-bound source record.
+
+    Call only on a request-bound record. Legacy records remain replayable and
+    skippable; source acceptance alone does not make their selection trainable.
+    """
+    recipe = record["recipe"]
+    if (
+        recipe.get("version") == "tabicl-retried-source-r0-v1"
+        and recipe["request"]["version"] != "tabicl-retry-request-context-v2"
+    ):
+        return False
+    return "quality_retry" not in record or record["quality_retry"]["policy"]["version"] == (
+        "source-quality-policy-context-v2"
+    )

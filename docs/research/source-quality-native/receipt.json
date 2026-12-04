@@ -1,0 +1,36 @@
+{
+  "accepted": true,
+  "archive_sha256": "520d3094dc68ed637ddb2b7b345ecb0646ea3eab51a97271a39a6d45cb4f2531",
+  "attempts": [
+    {
+      "raw_draws": 82,
+      "reason": "accepted",
+      "seed": 2220800159881579529
+    }
+  ],
+  "classes": [
+    "category-0",
+    "category-1"
+  ],
+  "config_sha256": "c116fdfcbb07260f5bda1c82dd28f5004d0f1060874b11076621a393839eaad3",
+  "exhausted": false,
+  "resume_attempts": 0,
+  "saved_online_equal": true,
+  "scientific_benefit": "NOT_MEASURED",
+  "shape": [
+    32,
+    2
+  ],
+  "source_hashes": {
+    "scripts/inspect_native_quality.py": "10f3a77071848992a92bd76f07cda5e063272c79080a2b170c4025e0fed629af",
+    "src/r0/modules/generation/lib/quality_sources.py": "a82a22c5055a7c9b3ce56cacb4de29a434aae4ab44c6e227fb12802eec5fc32b",
+    "src/r0/modules/priors/lib/native_frozen_custody.py": "f7582a01060a71c596e05c24dc11a08f8fba24481dda63972e9f74bc0b55d718",
+    "src/r0/modules/priors/lib/native_graph_sampling.py": "e4a79e220696f80cfa53bc846d84d0754a3e738f65626f043b1f0c41682a6e61"
+  },
+  "target_counts": [
+    10,
+    22
+  ],
+  "trained": 0,
+  "version": "learned-native-quality-observation-v1"
+}

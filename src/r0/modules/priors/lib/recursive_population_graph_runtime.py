@@ -2,7 +2,10 @@
 
 from dataclasses import dataclass
 
-from r0.modules.priors.lib.causal_intervention_execution import intervention_execution
+from r0.modules.priors.lib.causal_intervention_execution import (
+    InterventionExecution,
+    intervention_execution,
+)
 from r0.modules.priors.lib.causal_intervention_records import (
     CausalInterventionRecipe,
     SoftIntervention,
@@ -11,6 +14,7 @@ from r0.modules.priors.lib.converted_causal_records import ConvertedCausalRecipe
 from r0.modules.priors.lib.converted_output import generate_converted
 from r0.modules.priors.lib.converter_intervention_execution import ConverterInterventionExecution
 from r0.modules.priors.lib.functional_causal_evaluation import generate_functional_causal
+from r0.modules.priors.lib.intervention_chain_records import ChainOrigin
 from r0.modules.priors.lib.native_causal import NativeCausalRecipe
 from r0.modules.priors.lib.native_evaluation import generate_native_causal
 from r0.modules.priors.lib.native_vector_output import generate_native_vector
@@ -49,6 +53,28 @@ def evaluate_population_dag(
         if intervention
         else frozenset()
     )
+    return evaluate_population_runtime(
+        request,
+        samples,
+        runtime=runtime,
+        execution=execution,
+        disabled=disabled,
+        seed=seed,
+        task_id=task_id,
+    )
+
+
+def evaluate_population_runtime(
+    request: RecursivePopulationGraphRequest,
+    samples: dict[int, SampledRecursiveForest],
+    *,
+    runtime: ChainOrigin,
+    execution: InterventionExecution | None,
+    disabled: frozenset[int],
+    seed: int,
+    task_id: int,
+) -> PopulationGraphEvaluation:
+    """Execute explicitly admitted bindings; callers own the cumulative surgery contract."""
     for binding in request.replacements:
         if binding.node not in disabled:
             validate_population_emission(runtime, binding)

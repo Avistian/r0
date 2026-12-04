@@ -129,11 +129,14 @@ def sample_network(
                 if masking and family == "individual-sparse":
                     p = (
                         0.0
-                        if request.mask_profile in ("p1-individual", "tabicl-individual")
+                        if request.mask_profile
+                        in ("p1-individual", "tabicl-individual", "pfn-original-individual")
                         and layer_index == 0
                         else dropout
                     )
-                    if request.mask_profile == "p1-individual":
+                    if request.mask_profile == "pfn-original-individual":
+                        scale = request.weight_scale / (1 - p)
+                    elif request.mask_profile == "p1-individual":
                         p = min(p, 0.99)
                         scale = request.weight_scale / (1 - p**request.scale_exponent)
                     elif request.mask_profile == "tabicl-individual":
@@ -159,7 +162,12 @@ def sample_network(
                         )
                 if zero:
                     mask[:] = False
-                if request.mask_profile.startswith(("p1-", "tabicl-")):
+                if request.mask_profile == "pfn-original-individual":
+                    bias = draw(name + "-bias", "normal", (outs,)) * (
+                        request.weight_scale / (1 - dropout)
+                    )
+                    bias *= draw(name + "-bias-mask", "random", (outs,)) >= dropout
+                elif request.mask_profile.startswith(("p1-", "tabicl-")):
                     bias = draw(
                         name + "-bias",
                         "uniform",

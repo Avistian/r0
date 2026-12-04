@@ -1,0 +1,37 @@
+id,option,source,disposition,notes,status,scope_group
+OP.observation.26,Median imputation,OP 2.2/2.3/2.4,INTERFACE_30,,implemented_verified,S64f5bef52d85
+OP.observation.27,Constant imputation,OP 2.2/2.3/2.4,INTERFACE_30,,implemented_verified,S2ace94127ccb
+OP.observation.28,Sampled-support imputation,OP 2.2/2.3/2.4,INTERFACE_30,,implemented_verified,S71e534dd0065
+OP.observation.29,Gaussian-around-mean imputation,OP 2.2/2.3/2.4,INTERFACE_30,,implemented_verified,S2ee0e5b2b80c
+OP.observation.30,Target normalization,OP 2.2/2.3/2.4,INTERFACE_30,,implemented_verified,S89824588c01c
+OP.observation.31,Target skew,OP 2.2/2.3/2.4,INTERFACE_30,,implemented_verified,S312695b76489
+OP.observation.32,Target heavy-tail noise,OP 2.2/2.3/2.4,INTERFACE_30,,implemented_verified,S9d53e550ba0c
+OP.observation.33,Target mixture perturbation,OP 2.2/2.3/2.4,INTERFACE_30,,implemented_verified,S64f61d64d4ba
+OP.observation.34,Target bounded reparameterization,OP 2.2/2.3/2.4,INTERFACE_30,,implemented_verified,S312695b76489
+OP.observation.35,Target censoring,OP 2.2/2.3/2.4,INTERFACE_30,,implemented_verified,S312695b76489
+OP.observation.36,Support-quantile classes,OP 2.2/2.3/2.4,INTERFACE_30,,implemented_verified,Se45f3828b15d
+OP.observation.37,Rank classes,OP 2.2/2.3/2.4,INTERFACE_30,,implemented_verified,S831f3581ea54
+OP.observation.38,Label permutation,OP 2.2/2.3/2.4,INTERFACE_30,,implemented_verified,S9d53e550ba0c
+OP.observation.39,Label flips,OP 2.2/2.3/2.4,INTERFACE_30,,implemented_verified,S9d53e550ba0c
+OP.observation.40,Balanced subgroups,OP 2.2/2.3/2.4,INTERFACE_30,,implemented_verified,S531f18a5c666
+OP.observation.41,Imbalanced subgroups,OP 2.2/2.3/2.4,INTERFACE_30,,implemented_verified,S531f18a5c666
+OP.observation.42,Subgroup intercepts,OP 2.2/2.3/2.4,INTERFACE_30,,implemented_verified,S531f18a5c666
+OP.observation.43,Subgroup one-hot projections,OP 2.2/2.3/2.4,INTERFACE_30,,implemented_verified,S531f18a5c666
+OP.observation.44,Subgroup-continuous interactions,OP 2.2/2.3/2.4,INTERFACE_30,,implemented_verified,S531f18a5c666
+OP.observation.45,Volatility shock module,OP 2.2/2.3/2.4,INTERFACE_30,,implemented_verified,S531f18a5c666
+OP.observation.46,Posthoc shared latent confounding,OP 2.2/2.3/2.4,INTERFACE_30,,implemented_verified,S247df672568e
+OP.observation.47,Spurious support shortcuts,OP 2.2/2.3/2.4,INTERFACE_30,,implemented_verified,Sacf052243c22
+OP.observation.48,Affine query covariate shift,OP 2.2/2.3/2.4,INTERFACE_30,,implemented_verified,S81c4b428063f
+OP.observation.49,Low/mild/hard profiles,OP 2.2/2.3/2.4,INTERFACE_30,,implemented_verified,Se1e6e1aaf94a
+OP.observation.50,Linear curriculum,OP 2.2/2.3/2.4,INTERFACE_30,,implemented_verified,S4084260ba7b4
+OP.observation.51,Cosine curriculum,OP 2.2/2.3/2.4,INTERFACE_30,,implemented_verified,S4084260ba7b4
+OP.observation.52,Step curriculum,OP 2.2/2.3/2.4,INTERFACE_30,,implemented_verified,S4084260ba7b4
+OP.observation.53,Task rejection/resampling,OP 2.2/2.3/2.4,INTERFACE_30,,implemented_verified,S3ecfcafcef61
+OP.temporal.01,Nonlinear VAR structural mechanism,OP 2.1/2.3,INTERFACE_39,,outside_scope,S872925172e83
+OP.temporal.02,Seasonal target drift,OP 2.1/2.3,INTERFACE_39,,outside_scope,S872925172e83
+OP.temporal.03,Abrupt regime drift,OP 2.1/2.3,INTERFACE_39,,outside_scope,S872925172e83
+OP.temporal.04,Sigmoid regime drift,OP 2.1/2.3,INTERFACE_39,,outside_scope,S872925172e83
+TA.intervention.01,Shared graph/order/readout environments,TA A.1/A.3,REQUIRED_28,,implemented_verified,Saaaca175510b
+TA.intervention.02,Uniform non-label intervention selection,TA A.1/A.3,REQUIRED_28,,implemented_verified,Saaaca175510b
+TA.intervention.03,Observed-node intervention,TA A.1/A.3,REQUIRED_28,,implemented_verified,Saaaca175510b
+TA.intervention.04,Hidden-node intervention,TA A.1/A.3,REQUIRED_28,,implemented_verified,Saaaca175510b

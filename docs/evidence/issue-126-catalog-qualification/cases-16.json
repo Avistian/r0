@@ -1,0 +1,519 @@
+[
+  {
+    "index": 158,
+    "name": "Population XGBoost: support-only \u00b7 native vector scores and stochastic categories",
+    "topology": "xgboost-population",
+    "controls_sha256": "c052a70c4f77073920ca7390b985f8eac97cf542fd989d86981dc05cc1f3a3d2",
+    "stages": {
+      "generate": {
+        "status": "PASS",
+        "seconds": 2.5938709960028064
+      },
+      "graph": {
+        "status": "PASS",
+        "seconds": 2.481328167996253,
+        "nodes": 9
+      },
+      "mechanism": {
+        "status": "PASS",
+        "seconds": 0.00024336100614164025,
+        "nodes": 0
+      }
+    },
+    "status": "PASS",
+    "identity": {
+      "construction_seed": 17,
+      "seed": 71,
+      "task_id": 73
+    },
+    "recipe_version": "population-xgboost-graph-v1",
+    "episode_id": "54a3af19e53d5ce7b75b81ef852657ae2a225493a02675e30be1223e49e4e821",
+    "archive": "9082cd6c28e2510cc812e88139b3c98f5478286a6a7dfc9d6109699d95e4ea03/groups/0/73/data-0.zip",
+    "evidence_source": "b0a861e9b6242198b81a2116f60117b622c4fe8b",
+    "retained_from": "/tmp/r0-mechanism-full-b0a861e9/158",
+    "retained_artifacts": {
+      "audit-graph.json": {
+        "bytes": 7099,
+        "sha256": "4689814ed0751825693088c539117a3b5227c7bed78de6d98d6e2d0e15a301ba"
+      },
+      "audit-mechanism.json": {
+        "bytes": 2857,
+        "sha256": "10b06a86446ce5f6e55abfa5b44f93f7ca67264e26dad1eae174ec37944af00a"
+      },
+      "9082cd6c28e2510cc812e88139b3c98f5478286a6a7dfc9d6109699d95e4ea03/groups/0/73/data-0.zip": {
+        "bytes": 6232,
+        "sha256": "30bc315da50cc846f275ceddcb0ba7b612521eb2d3383f1e41af337c4a3418db"
+      }
+    }
+  },
+  {
+    "index": 159,
+    "name": "Population XGBoost: batch-refit-reference \u00b7 native vector scores and stochastic categories",
+    "topology": "xgboost-population",
+    "controls_sha256": "9b28e5d0b5ccf06665fc3601b686287b6c46ea8d4a6117a2f3c60b54dd035bf2",
+    "stages": {
+      "generate": {
+        "status": "PASS",
+        "seconds": 2.5340107700030785
+      },
+      "graph": {
+        "status": "PASS",
+        "seconds": 2.4428273500088835,
+        "nodes": 9
+      },
+      "mechanism": {
+        "status": "PASS",
+        "seconds": 0.00031029000820126384,
+        "nodes": 0
+      }
+    },
+    "status": "PASS",
+    "identity": {
+      "construction_seed": 17,
+      "seed": 71,
+      "task_id": 73
+    },
+    "recipe_version": "population-xgboost-graph-v1",
+    "episode_id": "616fe57f645c30c66933ff9f36b0d903f6778f902de946bcbd3071c9698cd621",
+    "archive": "14f6e2c0a19766ff16b33f2a389b62eb2c8014d501a67cb4378e415ba3a68c63/groups/0/73/data-0.zip",
+    "evidence_source": "b0a861e9b6242198b81a2116f60117b622c4fe8b",
+    "retained_from": "/tmp/r0-mechanism-full-b0a861e9/159",
+    "retained_artifacts": {
+      "audit-graph.json": {
+        "bytes": 8044,
+        "sha256": "84cde0eb2becca27f98858327532b2d2e85e2e998a21968437af3685be0274fe"
+      },
+      "audit-mechanism.json": {
+        "bytes": 2894,
+        "sha256": "3533575b34ae185dd7dfb9d3d806b0fbaf985e8189042f2885bd1c3174ab11d1"
+      },
+      "14f6e2c0a19766ff16b33f2a389b62eb2c8014d501a67cb4378e415ba3a68c63/groups/0/73/data-0.zip": {
+        "bytes": 6810,
+        "sha256": "67c285ddf4692165a84f1000efaa1dcaadf4e496008f7f766d9c53c3bba482f2"
+      }
+    }
+  },
+  {
+    "index": 160,
+    "name": "Population XGBoost: independent-ancestors \u00b7 native vector scores and stochastic categories",
+    "topology": "xgboost-population",
+    "controls_sha256": "845da551e4f8f47d29fd03d521681974560d72618ec8c4308b4e78b0f73eb139",
+    "stages": {
+      "generate": {
+        "status": "PASS",
+        "seconds": 2.541928022998036
+      },
+      "graph": {
+        "status": "PASS",
+        "seconds": 2.48627232099534,
+        "nodes": 9
+      },
+      "mechanism": {
+        "status": "PASS",
+        "seconds": 0.0003520419995766133,
+        "nodes": 0
+      }
+    },
+    "status": "PASS",
+    "identity": {
+      "construction_seed": 17,
+      "seed": 23,
+      "task_id": 29
+    },
+    "recipe_version": "population-xgboost-graph-v1",
+    "episode_id": "735bcea9b1c419c9046ea567f27569a13e9a45c46d8f982451864f76d9eee6f7",
+    "archive": "5575c3bafc9641817a01f5b464c0ff0102157b346712c76b80d6aa9983f7b555/groups/0/29/data-0.zip",
+    "evidence_source": "b0a861e9b6242198b81a2116f60117b622c4fe8b",
+    "retained_from": "/tmp/r0-mechanism-full-b0a861e9/160",
+    "retained_artifacts": {
+      "audit-graph.json": {
+        "bytes": 9893,
+        "sha256": "b7d977e3d95fa7d0208e488cb5f19e1e73ae216e32cc01a6e217b0893bfa5b36"
+      },
+      "audit-mechanism.json": {
+        "bytes": 2958,
+        "sha256": "c5735007543251255957db68a388008c9fc43f15f31c54f2277591e23461004b"
+      },
+      "5575c3bafc9641817a01f5b464c0ff0102157b346712c76b80d6aa9983f7b555/groups/0/29/data-0.zip": {
+        "bytes": 7800,
+        "sha256": "177e0cc7d614c300969640755e76c93bf583e14851dd0ad92fb145c8bf6bf597"
+      }
+    }
+  },
+  {
+    "index": 161,
+    "name": "Population XGBoost: support-only \u00b7 native majority-vote labels",
+    "topology": "xgboost-population",
+    "controls_sha256": "17ae5771cbb1b37421603e83883ffee07fae81b484dd2bdc28a163a9c8d2b3f1",
+    "stages": {
+      "generate": {
+        "status": "PASS",
+        "seconds": 2.5237668019981356
+      },
+      "graph": {
+        "status": "PASS",
+        "seconds": 2.4857390929973917,
+        "nodes": 8
+      },
+      "mechanism": {
+        "status": "PASS",
+        "seconds": 0.00031836000562179834,
+        "nodes": 0
+      }
+    },
+    "status": "PASS",
+    "identity": {
+      "construction_seed": 17,
+      "seed": 71,
+      "task_id": 73
+    },
+    "recipe_version": "population-xgboost-graph-v1",
+    "episode_id": "8b2f25667fe9facc8fabd2bae9453f5cfa6e7ba9c6d7206e73a24457ccd8e165",
+    "archive": "a28528b50bad59ccb35050a53588a93a4de864452fd1f61c6ac411fc545f5613/groups/0/73/data-0.zip",
+    "evidence_source": "b0a861e9b6242198b81a2116f60117b622c4fe8b",
+    "retained_from": "/tmp/r0-mechanism-full-b0a861e9/161",
+    "retained_artifacts": {
+      "audit-graph.json": {
+        "bytes": 6845,
+        "sha256": "8d6c26b183e017e31f9110e88aa2179366b1260b60aa27e1237c6d7c0155c432"
+      },
+      "audit-mechanism.json": {
+        "bytes": 2856,
+        "sha256": "2b598f6c498af6e6e29881a14a1de7fc20b75ca7108f9d14c80ae03b3802c725"
+      },
+      "a28528b50bad59ccb35050a53588a93a4de864452fd1f61c6ac411fc545f5613/groups/0/73/data-0.zip": {
+        "bytes": 5925,
+        "sha256": "3137497c5d3c36e964ab8eadb628058a93045567fe88d19021b0580e05173995"
+      }
+    }
+  },
+  {
+    "index": 162,
+    "name": "Population XGBoost: batch-refit-reference \u00b7 native majority-vote labels",
+    "topology": "xgboost-population",
+    "controls_sha256": "d412b8bb684038ef4252165048e46d735d5af5fa764331f4437105e6e9bc10f8",
+    "stages": {
+      "generate": {
+        "status": "PASS",
+        "seconds": 2.452221383995493
+      },
+      "graph": {
+        "status": "PASS",
+        "seconds": 2.419166867999593,
+        "nodes": 8
+      },
+      "mechanism": {
+        "status": "PASS",
+        "seconds": 0.00042237399611622095,
+        "nodes": 0
+      }
+    },
+    "status": "PASS",
+    "identity": {
+      "construction_seed": 17,
+      "seed": 71,
+      "task_id": 73
+    },
+    "recipe_version": "population-xgboost-graph-v1",
+    "episode_id": "d93b18840cdb23c79ba27cd5f261fed5a248e57de4f3b1128428bff8d963de96",
+    "archive": "a40d39c7a3268f94e54c9061fe86a4271cf66904b59bc87b91a66ed03cc339e6/groups/0/73/data-0.zip",
+    "evidence_source": "b0a861e9b6242198b81a2116f60117b622c4fe8b",
+    "retained_from": "/tmp/r0-mechanism-full-b0a861e9/162",
+    "retained_artifacts": {
+      "audit-graph.json": {
+        "bytes": 7790,
+        "sha256": "128b30253f15f0e98856d21b0795eb064b45489f95ad2a5b7d18d0406cc35f1e"
+      },
+      "audit-mechanism.json": {
+        "bytes": 2893,
+        "sha256": "5826ef013c06b0a3195d05069906956a48dcd4a0dca651da729720f27823c87a"
+      },
+      "a40d39c7a3268f94e54c9061fe86a4271cf66904b59bc87b91a66ed03cc339e6/groups/0/73/data-0.zip": {
+        "bytes": 6471,
+        "sha256": "c5ae9875f1e051de5117353e83c630dd6d1dfa189c70acb3037985e4322458cc"
+      }
+    }
+  },
+  {
+    "index": 163,
+    "name": "Population XGBoost: independent-ancestors \u00b7 native majority-vote labels",
+    "topology": "xgboost-population",
+    "controls_sha256": "4323b545ccb96648d08f74b993ee4cedbb306bb61b6ee4b827dc45f25ad9fcab",
+    "stages": {
+      "generate": {
+        "status": "PASS",
+        "seconds": 2.5917279749992304
+      },
+      "graph": {
+        "status": "PASS",
+        "seconds": 2.5179879240022274,
+        "nodes": 8
+      },
+      "mechanism": {
+        "status": "PASS",
+        "seconds": 0.00040955099393613636,
+        "nodes": 0
+      }
+    },
+    "status": "PASS",
+    "identity": {
+      "construction_seed": 17,
+      "seed": 23,
+      "task_id": 29
+    },
+    "recipe_version": "population-xgboost-graph-v1",
+    "episode_id": "dd63460d825acd80bf14b3323c067ed1adfe5ca804033de8fbd1b02a31ddef4f",
+    "archive": "b13bc5c62860ac855cea991d5d28476a4385c6a32cc15e9beaafa70290ea8237/groups/0/29/data-0.zip",
+    "evidence_source": "b0a861e9b6242198b81a2116f60117b622c4fe8b",
+    "retained_from": "/tmp/r0-mechanism-full-b0a861e9/163",
+    "retained_artifacts": {
+      "audit-graph.json": {
+        "bytes": 9637,
+        "sha256": "314484542058bb2d96b3b1b884841331a2e3cf86efc581c20be8f98ba5a3645b"
+      },
+      "audit-mechanism.json": {
+        "bytes": 2957,
+        "sha256": "8ba80c58809ed06932cdede3f6f6733c7bd9d8591ff15ff9e5a308f29acfe629"
+      },
+      "b13bc5c62860ac855cea991d5d28476a4385c6a32cc15e9beaafa70290ea8237/groups/0/29/data-0.zip": {
+        "bytes": 7494,
+        "sha256": "34f76d4058092b3fc7dac748c627abf0da39342142d1bbb3df337f6fd59be1d8"
+      }
+    }
+  },
+  {
+    "index": 164,
+    "name": "Population XGBoost: support-only \u00b7 vector vector scores and stochastic categories",
+    "topology": "xgboost-population",
+    "controls_sha256": "98d16d40aed2c061efd86e2cec115cbed8dbd3972076afc682d27284b1f83154",
+    "stages": {
+      "generate": {
+        "status": "PASS",
+        "seconds": 2.630919638002524
+      },
+      "graph": {
+        "status": "PASS",
+        "seconds": 2.4807497709989548,
+        "nodes": 13
+      },
+      "mechanism": {
+        "status": "PASS",
+        "seconds": 0.00037749100010842085,
+        "nodes": 0
+      }
+    },
+    "status": "PASS",
+    "identity": {
+      "construction_seed": 17,
+      "seed": 71,
+      "task_id": 73
+    },
+    "recipe_version": "population-xgboost-graph-v1",
+    "episode_id": "db5dfbaa8d05dea23b3b68caac8e96b3c70a670d6943e5ad5484e5c2063eb5c2",
+    "archive": "907f0f486707c2ba29e426f5ee8450aeb340e3c41e99961d296bd9b005bb7b7a/groups/0/73/data-0.zip",
+    "evidence_source": "b0a861e9b6242198b81a2116f60117b622c4fe8b",
+    "retained_from": "/tmp/r0-mechanism-full-b0a861e9/164",
+    "retained_artifacts": {
+      "audit-graph.json": {
+        "bytes": 9221,
+        "sha256": "dc701efc3a71b18dc2ed0c6e6b50c1877ca8ea5e1124d3be734f7f989b52db0a"
+      },
+      "audit-mechanism.json": {
+        "bytes": 3013,
+        "sha256": "c6ac2309aa2005ab0821cdc44b9fb58d4462c808ca34f22c3fd5db81ae532af3"
+      },
+      "907f0f486707c2ba29e426f5ee8450aeb340e3c41e99961d296bd9b005bb7b7a/groups/0/73/data-0.zip": {
+        "bytes": 6283,
+        "sha256": "4f514b856037adcdae2ba859b14c14baa35ab218b5a29981514ffcc0c8be97c3"
+      }
+    }
+  },
+  {
+    "index": 165,
+    "name": "Population XGBoost: batch-refit-reference \u00b7 vector vector scores and stochastic categories",
+    "topology": "xgboost-population",
+    "controls_sha256": "8ea82d0b56ca2bced38d2976d35e6d1d77b0005d523ad06e83033b09070dead8",
+    "stages": {
+      "generate": {
+        "status": "PASS",
+        "seconds": 2.547828536000452
+      },
+      "graph": {
+        "status": "PASS",
+        "seconds": 2.4176544239890063,
+        "nodes": 13
+      },
+      "mechanism": {
+        "status": "PASS",
+        "seconds": 0.00030489299388136715,
+        "nodes": 0
+      }
+    },
+    "status": "PASS",
+    "identity": {
+      "construction_seed": 17,
+      "seed": 71,
+      "task_id": 73
+    },
+    "recipe_version": "population-xgboost-graph-v1",
+    "episode_id": "65e2118a4efa8c71ffee6aaf9002b4c6c48a3d89c7e865cec3e8a9c40f6ced74",
+    "archive": "55a49bb34dce47b9dca5685e0dc6d68e92a9f8fce49748a705dc19b142551967/groups/0/73/data-0.zip",
+    "evidence_source": "b0a861e9b6242198b81a2116f60117b622c4fe8b",
+    "retained_from": "/tmp/r0-mechanism-full-b0a861e9/165",
+    "retained_artifacts": {
+      "audit-graph.json": {
+        "bytes": 10160,
+        "sha256": "d05170df74fed41adce462f2abd8b84f26f3271ab3c9280b52f89940b345d5be"
+      },
+      "audit-mechanism.json": {
+        "bytes": 3051,
+        "sha256": "d2c384a8d73081597733b9a6509b6c941394cd5523bd107775e0b77840544404"
+      },
+      "55a49bb34dce47b9dca5685e0dc6d68e92a9f8fce49748a705dc19b142551967/groups/0/73/data-0.zip": {
+        "bytes": 6927,
+        "sha256": "23183c8c0c61ea703c451cf30cffe9af6abe1e18b5d8131dd0d46b750f2fd7bd"
+      }
+    }
+  },
+  {
+    "index": 166,
+    "name": "Population XGBoost: independent-ancestors \u00b7 vector vector scores and stochastic categories",
+    "topology": "xgboost-population",
+    "controls_sha256": "d23377e6d022c9205bccab2f5c062195777ef0036fec10dcd423b04a6b801364",
+    "stages": {
+      "generate": {
+        "status": "PASS",
+        "seconds": 2.557093096009339
+      },
+      "graph": {
+        "status": "PASS",
+        "seconds": 2.4899516880104784,
+        "nodes": 13
+      },
+      "mechanism": {
+        "status": "PASS",
+        "seconds": 0.00029575100052170455,
+        "nodes": 0
+      }
+    },
+    "status": "PASS",
+    "identity": {
+      "construction_seed": 17,
+      "seed": 23,
+      "task_id": 29
+    },
+    "recipe_version": "population-xgboost-graph-v1",
+    "episode_id": "4227a13ce587c9e74a9340211da87d53812516444d08ba604cb751ac4ccda837",
+    "archive": "218f5fbe7b331ea399b2aded0466ff2484908c27b711b5743656a504997416a7/groups/0/29/data-0.zip",
+    "evidence_source": "b0a861e9b6242198b81a2116f60117b622c4fe8b",
+    "retained_from": "/tmp/r0-mechanism-full-b0a861e9/166",
+    "retained_artifacts": {
+      "audit-graph.json": {
+        "bytes": 11867,
+        "sha256": "ab8cf9aef6aef03bf3772732a5167ddb93296784a9c25134cd4e45abc1eaee2b"
+      },
+      "audit-mechanism.json": {
+        "bytes": 3115,
+        "sha256": "f416b71fa67e89b64ce0e82b897f8904ac09e704eefddf07d4a129bb62cdfca4"
+      },
+      "218f5fbe7b331ea399b2aded0466ff2484908c27b711b5743656a504997416a7/groups/0/29/data-0.zip": {
+        "bytes": 8094,
+        "sha256": "0f2bb66fdabea349bd2ef4281bf74c855e0d81a53a4d8e320884ac1efdaada64"
+      }
+    }
+  },
+  {
+    "index": 167,
+    "name": "Population XGBoost: support-only \u00b7 vector majority-vote labels",
+    "topology": "xgboost-population",
+    "controls_sha256": "05a8d462cd2c1051894174bdc718737e79143cde84bc55029346ab052db85e13",
+    "stages": {
+      "generate": {
+        "status": "PASS",
+        "seconds": 2.554730535004637
+      },
+      "graph": {
+        "status": "PASS",
+        "seconds": 2.440242003009189,
+        "nodes": 12
+      },
+      "mechanism": {
+        "status": "PASS",
+        "seconds": 0.00034174601023551077,
+        "nodes": 0
+      }
+    },
+    "status": "PASS",
+    "identity": {
+      "construction_seed": 17,
+      "seed": 71,
+      "task_id": 73
+    },
+    "recipe_version": "population-xgboost-graph-v1",
+    "episode_id": "8c9b437e3acda0e4dda45ec0fee899eb72f80f4fb9944b6185f498cdc85cab63",
+    "archive": "20c8daafdfec8de70e37f34ee990323336f0a47f7a0202fe70f164ba5923828d/groups/0/73/data-0.zip",
+    "evidence_source": "b0a861e9b6242198b81a2116f60117b622c4fe8b",
+    "retained_from": "/tmp/r0-mechanism-full-b0a861e9/167",
+    "retained_artifacts": {
+      "audit-graph.json": {
+        "bytes": 8862,
+        "sha256": "eebbf277ba35943643cd99cd363d054e352a610362f1b2c4ac9303a30749c8c0"
+      },
+      "audit-mechanism.json": {
+        "bytes": 3012,
+        "sha256": "38ffdc96e5825875e897a3291d4457c0af7986bf6f5d9a17add5fe62916ac7b2"
+      },
+      "20c8daafdfec8de70e37f34ee990323336f0a47f7a0202fe70f164ba5923828d/groups/0/73/data-0.zip": {
+        "bytes": 5964,
+        "sha256": "81fa29f452d33d50347155a031238cbdcd3956708d234372b2f330c1bb2c3da3"
+      }
+    }
+  },
+  {
+    "index": 168,
+    "name": "Population XGBoost: batch-refit-reference \u00b7 vector majority-vote labels",
+    "topology": "xgboost-population",
+    "controls_sha256": "a1a432789ad345452581eb484a5de90075fbbb5321ba6c5067ae12b34503760f",
+    "stages": {
+      "generate": {
+        "status": "PASS",
+        "seconds": 2.552095669991104
+      },
+      "graph": {
+        "status": "PASS",
+        "seconds": 2.434969699999783,
+        "nodes": 12
+      },
+      "mechanism": {
+        "status": "PASS",
+        "seconds": 0.0006129359971964732,
+        "nodes": 0
+      }
+    },
+    "status": "PASS",
+    "identity": {
+      "construction_seed": 17,
+      "seed": 71,
+      "task_id": 73
+    },
+    "recipe_version": "population-xgboost-graph-v1",
+    "episode_id": "f15e03f4a07efbd8de2f5a3110e0bbbc27692625e6fd2838ae92e086b77400dd",
+    "archive": "d7232cc3b6434503c890ac1e200db6e8f81318f734eae96f9aac5ce42117d628/groups/0/73/data-0.zip",
+    "evidence_source": "b0a861e9b6242198b81a2116f60117b622c4fe8b",
+    "retained_from": "/tmp/r0-mechanism-full-b0a861e9/168",
+    "retained_artifacts": {
+      "audit-graph.json": {
+        "bytes": 9806,
+        "sha256": "1c300768d368412177719780016d763efb3b2611b15007c09e7065753718ba48"
+      },
+      "audit-mechanism.json": {
+        "bytes": 3050,
+        "sha256": "8733acc17bbd0e088e183bbfdfe2d19ba956ebe3d7b2ddbcc843ca2d0aad33d9"
+      },
+      "d7232cc3b6434503c890ac1e200db6e8f81318f734eae96f9aac5ce42117d628/groups/0/73/data-0.zip": {
+        "bytes": 6565,
+        "sha256": "3536cc4633124f8bb0f43fc2f6ab5b68fc9312fdea1b2eb7747e93ff48ece3a4"
+      }
+    }
+  }
+]

@@ -1,0 +1,37 @@
+id,option,source,disposition,notes,status,scope_group
+I1.function.05,Shared activation type across layers,I1 B.1/B.2,REQUIRED_28,,implemented_verified,S8c5d535f4178
+I1.function.06,Independent activation types by layer,I1 B.1/B.2,REQUIRED_28,,implemented_verified,S8c5d535f4178
+I1.function.07,XGBoost multi-output fitted-noise layer,I1 B.1/B.2,REQUIRED_28,Fit inputs to Gaussian output vectors; clipped exponential depth/estimator hyperpriors.,implemented_verified,S5cf57a42c790
+I1.function.08,Tenfold weight for Fourier activation,I1 B.1/B.2,REQUIRED_28,,implemented_verified,S8c5d535f4178
+I1.code.01,Source Fourier-GP activation,I1A _activations.py; I1T _tree_scm.py; I1M _mlp_scm.py; I1C _prior_config.py,REQUIRED_28,"Exponent is -exp(U[log(.7),log(3)]), not paper exponent; named separate recipe.",implemented_verified,S838b712b7708
+I1.code.02,Source random-frequency sine activation,I1A _activations.py; I1T _tree_scm.py; I1M _mlp_scm.py; I1C _prior_config.py,REQUIRED_28,,implemented_verified,S8c5d535f4178
+I1.code.03,Source Heaviside activation,I1A _activations.py; I1T _tree_scm.py; I1M _mlp_scm.py; I1C _prior_config.py,REQUIRED_28,,implemented_verified,S8c5d535f4178
+I1.code.04,Shared random shift/scale,I1A _activations.py; I1T _tree_scm.py; I1M _mlp_scm.py; I1C _prior_config.py,REQUIRED_28,,implemented_verified,S8c5d535f4178
+I1.code.05,Per-channel random shift/scale,I1A _activations.py; I1T _tree_scm.py; I1M _mlp_scm.py; I1C _prior_config.py,REQUIRED_28,,implemented_verified,S8c5d535f4178
+I1.code.06,Fitted DT random-split regressor,I1A _activations.py; I1T _tree_scm.py; I1M _mlp_scm.py; I1C _prior_config.py,REQUIRED_28,,implemented_verified,S367e347fac2e
+I1.code.07,Fitted ExtraTrees regressor,I1A _activations.py; I1T _tree_scm.py; I1M _mlp_scm.py; I1C _prior_config.py,REQUIRED_28,,implemented_verified,S367e347fac2e
+I1.code.08,Fitted random-forest regressor,I1A _activations.py; I1T _tree_scm.py; I1M _mlp_scm.py; I1C _prior_config.py,REQUIRED_28,,implemented_verified,S367e347fac2e
+I1.code.09,Fitted XGBoost histogram multi-output regressor,I1A _activations.py; I1T _tree_scm.py; I1M _mlp_scm.py; I1C _prior_config.py,REQUIRED_28,,implemented_verified,S5cf57a42c790
+I1.code.10,Refit-on-forward reference mode,I1A _activations.py; I1T _tree_scm.py; I1M _mlp_scm.py; I1C _prior_config.py,REQUIRED_28,Fit/predict current input batch every call; r0 freezes on independent calibration.,implemented_verified,S049d6544b45d
+I1.code.11,Variance-preserving individual-mask scaling,I1A _activations.py; I1T _tree_scm.py; I1M _mlp_scm.py; I1C _prior_config.py,REQUIRED_28,,implemented_verified,S17ba058859d4
+I1.code.12,Variance-preserving block-mask scaling,I1A _activations.py; I1T _tree_scm.py; I1M _mlp_scm.py; I1C _prior_config.py,REQUIRED_28,,implemented_verified,S17ba058859d4
+I1.code.13,Noncausal default recipe,I1A _activations.py; I1T _tree_scm.py; I1M _mlp_scm.py; I1C _prior_config.py,REQUIRED_28,is_causal=False in pinned config; paper SCM and causal source branch retained.,implemented_verified,S8c5d535f4178
+I1.code.14,NaN-to-zero source tree inputs,I1A _activations.py; I1T _tree_scm.py; I1M _mlp_scm.py; I1C _prior_config.py,REQUIRED_28,Explicit source behavior; training-ready r0 rejects invalid inputs.,implemented_verified,S8c5d535f4178
+I1.boundary.01,70/30 MLP/tree table mixture,I1 4.1/4.2/D.1; I1C _prior_config.py,INTERFACE_30,,implemented_verified,See3eaad4958d
+I1.boundary.02,Three-stage row-count curriculum,I1 4.1/4.2/D.1; I1C _prior_config.py,INTERFACE_30,,implemented_verified,S2c52cf6577b5
+I1.boundary.03,Value-threshold class adapter,I1 4.1/4.2/D.1; I1C _prior_config.py,INTERFACE_30,,implemented_verified,S8856681ea7f8
+I1.boundary.04,Rank class adapter,I1 4.1/4.2/D.1; I1C _prior_config.py,INTERFACE_30,,implemented_verified,S8856681ea7f8
+M1.tree.01,Fitted DT classifier,M1 A.2.2/Algorithms2-5,REQUIRED_28,,implemented_verified,Sd6d16d1876a5
+M1.tree.02,Fitted DT regressor,M1 A.2.2/Algorithms2-5,REQUIRED_28,,implemented_verified,Sd6d16d1876a5
+M1.tree.03,Fitted ExtraTrees classifier,M1 A.2.2/Algorithms2-5,REQUIRED_28,,implemented_verified,Sd6d16d1876a5
+M1.tree.04,Fitted ExtraTrees regressor,M1 A.2.2/Algorithms2-5,REQUIRED_28,,implemented_verified,Sd6d16d1876a5
+M1.tree.05,Fitted gradient-boosting classifier,M1 A.2.2/Algorithms2-5,REQUIRED_28,,implemented_verified,Sd6d16d1876a5
+M1.tree.06,Fitted gradient-boosting regressor,M1 A.2.2/Algorithms2-5,REQUIRED_28,,implemented_verified,Sd6d16d1876a5
+M1.tree.07,Fitted random-forest classifier,M1 A.2.2/Algorithms2-5,REQUIRED_28,,implemented_verified,Sd6d16d1876a5
+M1.tree.08,Fitted random-forest regressor,M1 A.2.2/Algorithms2-5,REQUIRED_28,,implemented_verified,Sd6d16d1876a5
+M1.tree.09,Direct recursive split intervals,M1 A.2.2/Algorithms2-5,REQUIRED_28,,implemented_verified,S7399917cba20
+M1.tree.10,Minimum tree depth,M1 A.2.2/Algorithms2-5,REQUIRED_28,,implemented_verified,S7399917cba20
+M1.tree.11,Maximum tree depth,M1 A.2.2/Algorithms2-5,REQUIRED_28,,implemented_verified,S7399917cba20
+M1.tree.12,Random early-terminal probability,M1 A.2.2/Algorithms2-5,REQUIRED_28,,implemented_verified,S7399917cba20
+M1.tree.13,Cyclic class leaves with random start,M1 A.2.2/Algorithms2-5,REQUIRED_28,A.2.2 prose.,implemented_verified,S7399917cba20
+M1.tree.14,Cyclic class leaves starting zero,M1 A.2.2/Algorithms2-5,REQUIRED_28,Algorithm4 ignores sampled start; named pseudocode variant.,implemented_verified,S7399917cba20

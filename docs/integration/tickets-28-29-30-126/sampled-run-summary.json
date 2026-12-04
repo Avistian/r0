@@ -1,0 +1,18 @@
+{
+  "status": "PASS",
+  "source": "3d8b12f097e1a969d90f4dff03d6947a40ce53e3",
+  "driver_sha256": "c3286fd009e7e341aac5fecc4a6be944b17426f42cf7f987513ead6978629dd6",
+  "fresh_explorer_replay": "PASS",
+  "export_entries": [
+    "recipe.json",
+    "mechanism.json",
+    "identity.json",
+    "predictor.npz",
+    "truth.npz",
+    "predictor.csv",
+    "truth.csv"
+  ],
+  "hosted_colab": "NOT_RUN",
+  "modal": "NOT_RUN",
+  "tasks": 8
+}

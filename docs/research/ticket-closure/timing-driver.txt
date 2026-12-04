@@ -1,0 +1,20 @@
+import json, os, subprocess, time
+from pathlib import Path
+out=Path('/tmp/r0-closure-budget-confirmation')
+out.mkdir(exist_ok=False)
+def stamp():
+    return {'wall':time.time(),'monotonic':time.monotonic(),'raw':time.clock_gettime(time.CLOCK_MONOTONIC_RAW)}
+env=os.environ.copy()
+for key in ('OMP_NUM_THREADS','MKL_NUM_THREADS','OPENBLAS_NUM_THREADS'):
+    env.pop(key,None)
+env.update(UV_PROJECT_ENVIRONMENT='/home/avist/Projects/r0/.venv',UV_CACHE_DIR='/tmp/r0-pr137-uv-cache')
+head=subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip()
+start=stamp()
+(out/'start.json').write_text(json.dumps({'head':head,'start':start})+'\n')
+with (out/'make-check.log').open('w') as log:
+    result=subprocess.run(['/usr/bin/time','-p','make','check'],env=env,stdout=log,stderr=subprocess.STDOUT)
+end=stamp()
+receipt={'head':head,'returncode':result.returncode,'start':start,'end':end,'elapsed':{k:end[k]-start[k] for k in start}}
+(out/'receipt.json').write_text(json.dumps(receipt,indent=2)+'\n')
+print(json.dumps(receipt))
+raise SystemExit(result.returncode)

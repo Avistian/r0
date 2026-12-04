@@ -11,11 +11,44 @@ from r0.modules import priors as p
 
 def construct_intervention_policy(
     record: dict[str, Any], draft: str, *, limits: p.CausalLimits
-) -> p.SampledInterventionPolicy | p.SampledTypedInterventionPolicy:
+) -> (
+    p.SampledInterventionPolicy
+    | p.SampledTypedInterventionPolicy
+    | p.SampledGPRootPolicy
+    | p.SampledPopulationPolicy
+    | p.SampledBatchPolicy
+):
     fields = json.loads(draft)
     if type(fields) is not dict:
         raise ValueError("sampled policy settings require an object")
     fields = dict(cast(dict[str, Any], fields))
+    from r0.modules.generation.lib.batch_policy_construction import (
+        BATCH_SOURCES,
+        construct_batch_policy,
+    )
+
+    if record["recipe"].get("version") in BATCH_SOURCES:
+        return construct_batch_policy(record, fields, limits=limits)
+    if record["recipe"].get("version") in (
+        "gp-root-dag-v1",
+        "gp-root-calibration-v1",
+        "gp-root-calibration-query-v1",
+    ):
+        from r0.modules.generation.lib.gp_policy_construction import (
+            construct_gp_intervention_policy,
+        )
+
+        return construct_gp_intervention_policy(record, fields, limits=limits)
+    if record["recipe"].get("version") in (
+        "recursive-population-graph-v1",
+        "calibrated-population-graph-v1",
+        "calibrated-population-query-v1",
+    ):
+        from r0.modules.generation.lib.population_policy_construction import (
+            construct_population_intervention_policy,
+        )
+
+        return construct_population_intervention_policy(record, fields, limits=limits)
     if fields.get("profile") == "explicit-typed-policy-r0-v1":
         from r0.modules.generation.lib.typed_policy_construction import construct_typed_policy
 

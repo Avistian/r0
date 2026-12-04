@@ -1,0 +1,39 @@
+{
+  "accepted": true,
+  "archive_sha256": "019515256087613d8fb29e0ecdf98d79247645b5ce8f0141aaadf505948ede23",
+  "attempts": [
+    {
+      "raw_draws": 19,
+      "reason": "accepted",
+      "seed": 2220800159881579529
+    }
+  ],
+  "classes": [
+    "category-0",
+    "category-1",
+    "category-2"
+  ],
+  "config_sha256": "0272337d87fb2849ef2478719580db9b3382c8a26aaa52bbfb8c49ec8a77b9c3",
+  "exhausted": false,
+  "resume_attempts": 0,
+  "saved_online_equal": true,
+  "scientific_benefit": "NOT_MEASURED",
+  "shape": [
+    32,
+    2
+  ],
+  "source_hashes": {
+    "scripts/inspect_native_vector_quality.py": "bc994f2174bd4e48cfeeac5b618110f73b573ddd74872b80445f0b05f760d472",
+    "src/r0/modules/generation/lib/quality_sources.py": "ba6dc3774a4ccb1c818053f288555449ca5825ce26c2bbbd051b3cefb9a57351",
+    "src/r0/modules/priors/lib/native_vector_frozen_custody.py": "de46fb6615b069065be897e7d462b570902fa308a4c895f6f3a5f482cf4847ea",
+    "src/r0/modules/priors/lib/native_vector_sampling.py": "fd4f6a9e0a342cf6b1f8127b09081968570441daa5e23bbc0995b4abc589ed17"
+  },
+  "target_counts": [
+    1,
+    19,
+    12
+  ],
+  "trained": 0,
+  "unacknowledged_cursor_replay_equal": true,
+  "version": "native-vector-quality-observation-v1"
+}

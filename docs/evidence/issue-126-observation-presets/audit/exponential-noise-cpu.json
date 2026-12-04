@@ -1,0 +1,54 @@
+{
+  "name": "exponential-noise-cpu",
+  "seed": 0,
+  "task_id": 0,
+  "status": "PASS",
+  "episode_id": "observed-bbc01bb1a3ecc0791d437a8d64fe33bd849a0701164d0e692445e8ea110a5f91",
+  "archive": "b18073465d5fd8992f71921db97b488856461af86cf6e9a495e00aefed62e606/groups/0/0/data-0.zip",
+  "rows": [
+    20,
+    30
+  ],
+  "schema": [
+    {
+      "column": 0,
+      "declared": false,
+      "kind": "continuous",
+      "categories": [],
+      "category_count": 0,
+      "categories_truncated": false
+    },
+    {
+      "column": 1,
+      "declared": false,
+      "kind": "continuous",
+      "categories": [],
+      "category_count": 0,
+      "categories_truncated": false
+    },
+    {
+      "column": 2,
+      "declared": false,
+      "kind": "continuous",
+      "categories": [],
+      "category_count": 0,
+      "categories_truncated": false
+    }
+  ],
+  "mask": {
+    "final_missing_cells": 7,
+    "total_cells": 96
+  },
+  "observation_version": "r0-missing-observation-v7",
+  "stages": [
+    "moments",
+    "measurement",
+    "plan"
+  ],
+  "intermediate_tables": {
+    "available": false,
+    "reason": "Clean/final buffers and receipts are retained; intermediate tables are not.",
+    "count": 0
+  },
+  "seconds": 2.963
+}

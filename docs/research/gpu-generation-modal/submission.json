@@ -1,0 +1,14 @@
+{
+  "status": "COMPLETE",
+  "source": "03c2c74",
+  "app_id": "ap-Z9hZmhS2WcF9vxrP9GaiLn",
+  "gpu": "T4",
+  "max_containers": 1,
+  "timeout_seconds": 300,
+  "retries": 0,
+  "actual_cost_usd": "NOT_MEASURED",
+  "returncode": 0,
+  "seconds": 11.596379722,
+  "archive_sha256": "6cde43203644ed7950da44ba3d1a95e3b654791a2c1e031b1b8c1641d0bb9b4f",
+  "raw_bytes": 474298
+}

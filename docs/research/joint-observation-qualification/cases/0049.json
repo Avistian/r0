@@ -1,0 +1,11 @@
+{
+  "counts": {
+    "proposed": 0
+  },
+  "family": "multiclass-rare",
+  "index": 49,
+  "profile": "constant-target",
+  "reason": "declared-regression-only-target-map",
+  "seed": 31,
+  "status": "EXCLUDED"
+}

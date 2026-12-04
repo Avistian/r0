@@ -1,0 +1,23 @@
+{
+  "base_head": "be533504",
+  "scope": "source snapshot; browser HTML rebuilt after owned server restart",
+  "sha256": {
+    "scripts/intervention_chain_explorer_browser.mjs": "af44892f644f651114cbb146c1fe13cf1c3715e9149572fc2574faa891113949",
+    "src/r0/modules/explorer/lib/example_recipes.py": "b88550e3d4c4216fbdad201b9d2c316d35354007c0e7f342230e4999b274e131",
+    "src/r0/modules/explorer/lib/intervention_chain_actions.py": "722219b86083b3bd689e2a70c397096474a81d662246df59420c406426e3a543",
+    "src/r0/modules/explorer/lib/page.py": "1cf416d7a50fccc433cc6fe02029a2c0c9656d6798924cbb6b097d7c2a8b67d7",
+    "src/r0/modules/explorer/lib/session.py": "356190e327565cab2d454ccc3e9c14ffc5cc282eb84102b8bb9bd56b50ff9f84",
+    "src/r0/modules/explorer/lib/web/app.js": "9f664bb505db520208feee955edbaec6b9f730cf67f396a2dfcf52e9dccd1751",
+    "src/r0/modules/explorer/lib/web/intervention_chains.html": "10fe2881369edd0addf82fa1e014369560cca1693d5f6299256dda06b6e8ad8b",
+    "src/r0/modules/explorer/lib/web/intervention_chains.js": "9730550079e16e0db25a5182ae4bfdb11e6c80ea04500a53247802d343385cd9",
+    "src/r0/modules/explorer/lib/web/show.js": "eefeb0f6ee8fde6f186154fb882f6e799e41a7def98ba296443395567f5a83d4",
+    "src/r0/modules/explorer/lib/web/task_controls.js": "74677dba107450d7531d2c366bebaaf53cd264076753d7a28b1d0d6c95fa1613",
+    "src/r0/modules/generation/lib/construction.py": "c5afa34808a882fd4faf666d1d6e87748156eb0bb47ce9ccd7a032c0cdae1976",
+    "src/r0/modules/generation/lib/construction_task_record.py": "a2fc989ff9a659401a35c24e4b4cb23a5351edb848b51f7a6727d27364c1537c",
+    "src/r0/modules/generation/lib/intervention_chain_construction.py": "8a6e8db40ffa996aba48ce2319373b9bdd7843cfb8f1d0e5f51f93f3e44f724e",
+    "src/r0/modules/generation/lib/typed_policy_construction.py": "82939796823532b5bce086ecae35b99c0155ce3526845d899715e60cd88e3f14",
+    "src/r0/modules/explorer/lib/web/recipe_json.js": "f15bca42ec6a6d0a3bf6ecdde51f1d31bcafde3f8ecbbd10fd9e300db0cd2fdd",
+    "src/r0/modules/explorer/lib/web/simple_flow.js": "86485010e2e25209f0b04fdb2477f4b2c81ee7eca279dd13ca750a08177f7aa4",
+    "scripts/recipe_json_transport_test.mjs": "929617407c499d7161d35db13595fe53b7f2fb0a5e8288445e3e8dc82e7942f3"
+  }
+}

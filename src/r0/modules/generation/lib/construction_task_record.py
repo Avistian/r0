@@ -15,7 +15,31 @@ def construction_task_record(construction: "GraphConstruction") -> dict[str, Any
     from r0.modules.generation.lib.construction import GraphConstruction
 
     controls = json.loads(construction.controls_json)
-    if controls.get("topology") == "categorical-source":
+    if controls.get("topology") == "row-population-chain":
+        parent = controls["parent_record"]["recipe"]
+        source = parent["source"] if parent["version"] == "row-population-chain-r0-v1" else parent
+        original = (
+            source if source["version"] == "recursive-population-graph-v1" else source["original"]
+        )
+        return original["request"]["base"]["task"]
+    if controls.get("topology") == "gp-intervention-chain":
+        parent = controls["parent_record"]["recipe"]
+        source = parent["source"] if parent["version"] == "gp-intervention-chain-r0-v1" else parent
+        original = source if source["version"] == "gp-root-dag-v1" else source["original"]
+        return original["base"]["task"]
+    if controls.get("topology") == "intervention-chain":
+        parent = controls["parent_record"]["recipe"]
+        if parent["version"] == "population-xgboost-intervention-chain-r0-v1":
+            parent = parent["source"]
+        if parent["version"] in (
+            "population-xgboost-graph-v1",
+            "sampled-population-xgboost-graph-v1",
+        ):
+            return parent["base"]["task"]
+        return parent.get("origin", parent)["task"]
+    if controls.get("topology") == "full-hyperprior-intervention":
+        return controls["base"]["task"]
+    if controls.get("topology") in ("categorical-source", "source-quality-retry"):
         return controls["task"]
     if controls.get("topology") == "edge-innovations":
         return controls["source"]["task"]

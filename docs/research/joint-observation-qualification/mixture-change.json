@@ -1,0 +1,109 @@
+{
+  "added_indices": [
+    180,
+    190
+  ],
+  "baseline": {
+    "coverage": {
+      "concentration": 0.25,
+      "counts": {
+        "linear": 2,
+        "network": 2,
+        "polynomial": 2,
+        "smooth": 2
+      },
+      "denominator": 8,
+      "effective_families": 4.0,
+      "entropy_nats": 1.3862943611198906,
+      "shares": {
+        "linear": 0.25,
+        "network": 0.25,
+        "polynomial": 0.25,
+        "smooth": 0.25
+      }
+    },
+    "indices": [
+      0,
+      10,
+      80,
+      90,
+      100,
+      110,
+      160,
+      170
+    ],
+    "measured_generate_save_seconds": 0.3133039019739954
+  },
+  "compute_budget_seconds": 0.3133039019739954,
+  "downstream_results": "NOT_RUN",
+  "equal_task_replacement": {
+    "coverage": {
+      "concentration": 0.21875,
+      "counts": {
+        "linear": 1,
+        "native": 2,
+        "network": 2,
+        "polynomial": 1,
+        "smooth": 2
+      },
+      "denominator": 8,
+      "effective_families": 4.756828460010884,
+      "entropy_nats": 1.559581156259877,
+      "shares": {
+        "linear": 0.125,
+        "native": 0.25,
+        "network": 0.25,
+        "polynomial": 0.125,
+        "smooth": 0.25
+      }
+    },
+    "indices": [
+      10,
+      90,
+      100,
+      110,
+      160,
+      170,
+      180,
+      190
+    ],
+    "measured_generate_save_seconds": 0.3332965789886657
+  },
+  "kind": "retrospective declared replacement; no training policy",
+  "removed_indices": [
+    0,
+    80
+  ],
+  "same_compute_cap_prefix": {
+    "coverage": {
+      "concentration": 0.22448979591836732,
+      "counts": {
+        "linear": 1,
+        "native": 1,
+        "network": 2,
+        "polynomial": 1,
+        "smooth": 2
+      },
+      "denominator": 7,
+      "effective_families": 4.710650674213246,
+      "entropy_nats": 1.5498260458782016,
+      "shares": {
+        "linear": 0.14285714285714285,
+        "native": 0.14285714285714285,
+        "network": 0.2857142857142857,
+        "polynomial": 0.14285714285714285,
+        "smooth": 0.2857142857142857
+      }
+    },
+    "indices": [
+      10,
+      90,
+      100,
+      110,
+      160,
+      170,
+      180
+    ],
+    "measured_generate_save_seconds": 0.29452960898925085
+  }
+}

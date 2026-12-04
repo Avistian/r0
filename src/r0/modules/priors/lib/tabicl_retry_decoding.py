@@ -39,7 +39,11 @@ def tabicl_retry_request_from_dict(
     data: dict[str, Any], *, limits: CausalLimits = _DEFAULT
 ) -> TabICLRetryRequest:
     admit_function_metadata(data, limits)
-    values = gp_fields(data, TabICLRetryRequest)
+    if type(data) is dict and data.get("version") == "tabicl-retry-request-context-v2":
+        values = gp_fields({**data, "version": "tabicl-retry-request-r0-v1"}, TabICLRetryRequest)
+        values["version"] = "tabicl-retry-request-context-v2"
+    else:
+        values = gp_fields(data, TabICLRetryRequest)
     values["source"] = tabicl_source_request_from_dict(values["source"], limits=limits)
     if values["filters"] is not None:
         settings = gp_fields(values["filters"], TabICLFilterOptions)
@@ -112,6 +116,8 @@ def tabicl_retried_source_from_dict(
                 attempt["postprocess"], inputs, targets, limits=post_cap
             )
             x, y = post.apply(inputs, targets)
+            if request.context_only:
+                x, y = x[: shape.context_rows], y[: shape.context_rows]
             eligible = post.valid and index <= 5
             filtered = None
             if eligible:

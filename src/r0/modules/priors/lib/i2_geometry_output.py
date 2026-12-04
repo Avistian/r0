@@ -9,11 +9,14 @@ from r0.modules.priors.lib.function_metadata import admit_function_metadata
 from r0.modules.priors.lib.functional_causal_evaluation import generate_functional_causal
 from r0.modules.priors.lib.generator_snapshot import GeneratorSnapshot
 from r0.modules.priors.lib.geometry_graph_decoding import decode_geometry_graph_request
+from r0.modules.priors.lib.geometry_parent_request import GeometryParentRequest
 from r0.modules.priors.lib.gp_column_decoding import gp_fields
 from r0.modules.priors.lib.i2_geometry import (
     I2GeometryRequest,
+    I2ParentGeometryRequest,
     I2PipelineGeometryRequest,
     SampledI2Geometry,
+    SampledI2ParentGeometry,
     SampledI2PipelineGeometry,
     plan_i2_geometry_tail,
 )
@@ -34,7 +37,9 @@ def i2_geometry_request_from_dict(
 ) -> I2GeometryRequest:
     admit_function_metadata(data, limits)
     cls = (
-        I2PipelineGeometryRequest
+        I2ParentGeometryRequest
+        if data.get("version") == "i2-parent-geometry-request-v3"
+        else I2PipelineGeometryRequest
         if data.get("version") == "i2-pipeline-geometry-request-v2"
         else I2GeometryRequest
     )
@@ -51,11 +56,20 @@ def i2_geometry_from_dict(
 ) -> SampledI2Geometry:
     admit_function_metadata(data, limits)
     try:
-        extended = data.get("version") == "sampled-i2-pipeline-geometry-v2"
-        values = gp_fields(data, SampledI2PipelineGeometry if extended else SampledI2Geometry)
+        parent = data.get("version") == "sampled-i2-parent-geometry-v3"
+        extended = parent or data.get("version") == "sampled-i2-pipeline-geometry-v2"
+        values = gp_fields(
+            data,
+            SampledI2ParentGeometry
+            if parent
+            else SampledI2PipelineGeometry
+            if extended
+            else SampledI2Geometry,
+        )
         if values["version"] not in (
             "sampled-i2-proposed-geometry-v1",
             "sampled-i2-pipeline-geometry-v2",
+            "sampled-i2-parent-geometry-v3",
         ):
             raise ValueError("unknown I2 geometry version")
         request = i2_geometry_request_from_dict(values["request"], limits=limits)
@@ -75,7 +89,20 @@ def i2_geometry_from_dict(
             layout, widths, graph_request, plan, registry, _, pipeline_plans = (
                 plan_i2_geometry_tail(request, proposals, initial)
             )
-            if extended:
+            if parent and not pipeline_plans:
+                from r0.modules.priors.lib.i2_parent_decoding import materialized_parent_from_dict
+
+                assert isinstance(request.geometry, GeometryParentRequest)
+                graph = materialized_parent_from_dict(
+                    values["graph"],
+                    expected_request=graph_request,
+                    expected_plan=plan,
+                    expected_registry=registry,
+                    initial=(*proposals.final, *initial[2:]),
+                    final=final,
+                    composition=request.geometry.composition,
+                )
+            elif extended:
                 from r0.modules.priors.lib.i2_pipeline_frozen import restore_pipeline_graph
 
                 graph, pipelines = restore_pipeline_graph(
@@ -87,6 +114,9 @@ def i2_geometry_from_dict(
                     expected_registry=registry,
                     initial=(*proposals.final, *initial[2:]),
                     final=final,
+                    composition=request.geometry.composition
+                    if isinstance(request.geometry, GeometryParentRequest)
+                    else None,
                 )
             else:
                 graph = materialized_joint_graph_from_dict(
@@ -98,7 +128,19 @@ def i2_geometry_from_dict(
                     final=final,
                 )
         result = (
-            SampledI2PipelineGeometry(
+            SampledI2ParentGeometry(
+                request,
+                proposals,
+                layout,
+                widths,
+                graph,
+                initial,
+                final,
+                values["version"],
+                pipelines=pipelines,
+            )
+            if parent
+            else SampledI2PipelineGeometry(
                 request,
                 proposals,
                 layout,

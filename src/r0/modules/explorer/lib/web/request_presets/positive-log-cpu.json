@@ -1,0 +1,69 @@
+{
+  "recipe": {
+    "rows": 16,
+    "features": 2,
+    "signal_features": 2,
+    "active_features": 2,
+    "context_rows": 8,
+    "split": 0,
+    "noise_ratio": 0.0,
+    "task_type": "regression",
+    "classes": 0,
+    "separation": 1.0,
+    "class_offsets": [],
+    "version": "linear-v1"
+  },
+  "seed": 3,
+  "count": 2,
+  "max_seconds": 60,
+  "max_bytes": 8000000,
+  "start": 0,
+  "group_size": 64,
+  "device": "cpu",
+  "sampling": null,
+  "causal_limits": null,
+  "construction": null,
+  "observation": {
+    "plan": {
+      "mode": "mcar",
+      "columns": [
+        0
+      ],
+      "probability": 0,
+      "drivers": [],
+      "coefficients": [],
+      "intercept": 0.0,
+      "slope": 1.0,
+      "block_rows": 1,
+      "version": "r0-missingness-plan-v1",
+      "censoring": null
+    },
+    "seed": 5,
+    "latent": [],
+    "latent_provenance": null,
+    "measurements": [
+      {
+        "kind": "exp",
+        "columns": [
+          0
+        ],
+        "parameters": []
+      },
+      {
+        "kind": "log",
+        "columns": [
+          0
+        ],
+        "parameters": []
+      }
+    ],
+    "encodings": [],
+    "quantiles": [],
+    "target_noise": null,
+    "target_transform": null,
+    "confounding": null,
+    "query_shifts": [],
+    "moments": [],
+    "imputations": []
+  }
+}

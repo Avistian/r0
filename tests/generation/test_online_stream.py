@@ -255,7 +255,8 @@ def test_real_mixed_sources_match_saved_archives_with_parallel_prefetch(tmp_path
             assert torch.equal(item.task.inputs, expected.inputs)
             assert torch.equal(item.task.targets, expected.targets)
             assert item.accepted_by_source is True
-            stream.acknowledge(item.task_id)
+            assert item.training_eligible is False  # legacy source-law diagnostics
+            stream.acknowledge(item.task_id, used_for_training=False)
         assert stream.state_dict()["accepted_by_source"] == 2
 
 

@@ -150,6 +150,25 @@ class RecursivePopulationGraphIntervention:
         self.replay(limits=limits)
 
 
+def realize_population_graph_samples(
+    base: RecursivePopulationGraph,
+    mode: str,
+    population: int,
+) -> tuple[SampledRecursiveForest, ...]:
+    """Reuse the original keyed forest law; matched uses exact source receipts."""
+    if mode == "matched":
+        samples = tuple(b.sample for b in base.bindings)
+    else:
+        stream = population_graph_stream(base, population)
+        samples = tuple(
+            sample_recursive_forest(
+                p.forest, rng=stream, limits=base.limits, raw_limits=base.request.raw_limits
+            )
+            for p in base.request.replacements
+        )
+    return samples
+
+
 def intervene_recursive_population_graph(
     base: RecursivePopulationGraph, change: CausalInterventionRecipe
 ) -> RecursivePopulationGraphIntervention:
@@ -160,16 +179,7 @@ def intervene_recursive_population_graph(
     ):
         raise ValueError("population DAG intervention requires its exact original base")
     admit_population_graph_intervention(base, change)
-    if change.mode == "matched":
-        samples = tuple(b.sample for b in base.bindings)
-    else:
-        stream = population_graph_stream(base, change.population)
-        samples = tuple(
-            sample_recursive_forest(
-                p.forest, rng=stream, limits=base.limits, raw_limits=base.request.raw_limits
-            )
-            for p in base.request.replacements
-        )
+    samples = realize_population_graph_samples(base, change.mode, change.population)
     result = evaluate_population_dag(
         base.request,
         {b.node: s for b, s in zip(base.bindings, samples, strict=True)},

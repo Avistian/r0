@@ -1,0 +1,22 @@
+{
+  "public_api_pr": 168,
+  "public_api_commit": "d759b3f1d0d4cd817054458fd1de71d7d1cbfd5a",
+  "integration_head": "457668d639de3f5cc1235de703e709e503cf9eb9",
+  "protocol": {
+    "train_sizes": [
+      32,
+      128
+    ],
+    "validation_rows": 64,
+    "repeats": 3,
+    "max_rows": 512,
+    "max_features": 32,
+    "max_encoded_features": 128,
+    "forest_trees": 32,
+    "forest_depth": 6,
+    "ridge": 1.0,
+    "seed": 0,
+    "version": "context-learning-curve-v1"
+  },
+  "r2": "derived from retained original-unit context holdout predictions; not the public bounded loss"
+}

@@ -135,6 +135,30 @@ from r0.modules.generation.lib.curriculum import planned_curriculum as planned_c
 from r0.modules.generation.lib.curriculum_runs import inspect_curriculum as inspect_curriculum
 from r0.modules.generation.lib.curriculum_runs import load_curriculum_plan as load_curriculum_plan
 from r0.modules.generation.lib.curriculum_runs import run_curriculum_shard as run_curriculum_shard
+from r0.modules.generation.lib.dataset_geometry import (
+    DatasetGeometryPlan as DatasetGeometryPlan,
+)
+from r0.modules.generation.lib.dataset_geometry import (
+    GeometryDraw as GeometryDraw,
+)
+from r0.modules.generation.lib.dataset_geometry import (
+    GeometryParameter as GeometryParameter,
+)
+from r0.modules.generation.lib.dataset_geometry import (
+    GeometryScalarLaw as GeometryScalarLaw,
+)
+from r0.modules.generation.lib.dataset_geometry import (
+    SampledDatasetGeometry as SampledDatasetGeometry,
+)
+from r0.modules.generation.lib.dataset_geometry import (
+    dataset_geometry_request as dataset_geometry_request,
+)
+from r0.modules.generation.lib.dataset_geometry import (
+    sample_dataset_geometry as sample_dataset_geometry,
+)
+from r0.modules.generation.lib.dataset_geometry import (
+    verify_dataset_geometry as verify_dataset_geometry,
+)
 from r0.modules.generation.lib.failure_evidence import (
     verify_failure_evidence as verify_failure_evidence,
 )
@@ -203,6 +227,9 @@ from r0.modules.generation.lib.online_coverage_state import (
 from r0.modules.generation.lib.online_state import OnlineStreamState as OnlineStreamState
 from r0.modules.generation.lib.online_stream import OnlineDatasetItem as OnlineDatasetItem
 from r0.modules.generation.lib.online_stream import OnlineDatasetStream as OnlineDatasetStream
+from r0.modules.generation.lib.requested_inspection import (
+    explain_requested_task as explain_requested_task,
+)
 from r0.modules.generation.lib.requests import RecipeSampling as RecipeSampling
 from r0.modules.generation.lib.requests import RunRequest as RunRequest
 from r0.modules.generation.lib.requests import request_from_dict as request_from_dict
@@ -213,6 +240,18 @@ from r0.modules.generation.lib.simulator_observation import (
 )
 from r0.modules.generation.lib.simulator_observation import (
     bind_simulator_observation as bind_simulator_observation,
+)
+from r0.modules.generation.lib.solvability_records import (
+    SolvabilitySelection as SolvabilitySelection,
+)
+from r0.modules.generation.lib.solvability_records import (
+    SolvabilitySelectionPlan as SolvabilitySelectionPlan,
+)
+from r0.modules.generation.lib.solvability_selection import (
+    select_solvability_reports as select_solvability_reports,
+)
+from r0.modules.generation.lib.solvability_selection import (
+    solvability_selection_from_dict as solvability_selection_from_dict,
 )
 from r0.modules.generation.lib.synthetic_probes import (
     SyntheticProbeProtocol as SyntheticProbeProtocol,
@@ -228,6 +267,21 @@ from r0.modules.generation.lib.tree_ensemble_coupling import (
     TreeEnsembleCoupling as TreeEnsembleCoupling,
 )
 from r0.modules.generation.lib.tree_ensemble_prior import TreeEnsemblePrior as TreeEnsemblePrior
+from r0.modules.generation.lib.variable_subsets import (
+    VariableSubsetCandidate as VariableSubsetCandidate,
+)
+from r0.modules.generation.lib.variable_subsets import (
+    VariableSubsetPlan as VariableSubsetPlan,
+)
+from r0.modules.generation.lib.variable_subsets import (
+    VariableSubsetSelection as VariableSubsetSelection,
+)
+from r0.modules.generation.lib.variable_subsets import (
+    select_variable_subsets as select_variable_subsets,
+)
+from r0.modules.generation.lib.variable_subsets import (
+    verify_variable_subset_selection as verify_variable_subset_selection,
+)
 from r0.modules.priors.lib.observation_hyperprior import (
     ObservationHyperprior as ObservationHyperprior,
 )
@@ -273,3 +327,4 @@ from .lib.ordered_observation_request import (
 from .lib.ordered_observation_request import (
     ordered_observation_request_from_dict as ordered_observation_request_from_dict,
 )
+from .lib.quality_retry import source_quality_request as source_quality_request

@@ -1,0 +1,9 @@
+# Exact tree component response evidence
+
+Actual local CPU explorer browser on this publication source; script `scripts/tree_response_explorer_browser.mjs`. Four actual saved presets cover direct recursive forests, retained probability pooling, fitted split-table outputs/class-score records, and receipt-backed soft component responses. The walkthrough uses pointer/keyboard actions, checks unchanged active episode identities, exact point counts and JSON downloads, and reports zero browser exceptions. Screenshots inspected. No downstream training or continuous/interpolated surface claim.
+
+Seven public-helper/session tests pass: saved oblivious equality and neighboring values, float32 fitted routing, original-row-owned direct forests, retained probability vectors, soft two-axis responses, grid overflow rejection including every boundary probe, and public stale/read-only handling. Test call durations total approximately 5.9 seconds in this environment (startup separate); log retains per-test timings. False limits are rejected. Workbench execution is synchronous under size/resource caps, not a wall-clock timeout.
+
+Unsupported nested bindings and historical bare soft networks remain explicit. Soft ensemble members are evaluated individually before ensemble reduction; ensemble weights are retained metadata. Probability emissions are not resampled on new diagnostic inputs. Clean-source observation diagnostics, when restored, are labeled privileged.
+
+Default fast-suite scope: the five inexpensive saved-oblivious, fitted, row-owned direct, soft-grid and boundary-overflow cases run through explicit node IDs in `tests/fast-suites/explorer126.txt` (about 0.31 seconds total call time here). The probability-preset construction and public-session transport cases remain in the full test file for focused/exhaustive runs; both passed for this PR. They are not claimed as default-fast coverage.

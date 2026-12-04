@@ -1,0 +1,253 @@
+{
+  "inventory_ids": [
+    "TA.boundary.05"
+  ],
+  "tasks": [
+    {
+      "task_type": "regression",
+      "task_id": 0,
+      "environment_count": 4,
+      "operator_indices": [
+        4,
+        3,
+        0
+      ],
+      "independent_discrete_draws": "PASS",
+      "saved_online": "PASS"
+    },
+    {
+      "task_type": "regression",
+      "task_id": 1,
+      "environment_count": 1,
+      "operator_indices": [],
+      "independent_discrete_draws": "PASS",
+      "saved_online": "PASS"
+    },
+    {
+      "task_type": "regression",
+      "task_id": 2,
+      "environment_count": 2,
+      "operator_indices": [
+        1
+      ],
+      "independent_discrete_draws": "PASS",
+      "saved_online": "PASS"
+    },
+    {
+      "task_type": "regression",
+      "task_id": 3,
+      "environment_count": 1,
+      "operator_indices": [],
+      "independent_discrete_draws": "PASS",
+      "saved_online": "PASS"
+    },
+    {
+      "task_type": "regression",
+      "task_id": 4,
+      "environment_count": 2,
+      "operator_indices": [
+        0
+      ],
+      "independent_discrete_draws": "PASS",
+      "saved_online": "PASS"
+    },
+    {
+      "task_type": "regression",
+      "task_id": 5,
+      "environment_count": 3,
+      "operator_indices": [
+        2,
+        0
+      ],
+      "independent_discrete_draws": "PASS",
+      "saved_online": "PASS"
+    },
+    {
+      "task_type": "regression",
+      "task_id": 6,
+      "environment_count": 1,
+      "operator_indices": [],
+      "independent_discrete_draws": "PASS",
+      "saved_online": "PASS"
+    },
+    {
+      "task_type": "regression",
+      "task_id": 7,
+      "environment_count": 1,
+      "operator_indices": [],
+      "independent_discrete_draws": "PASS",
+      "saved_online": "PASS"
+    },
+    {
+      "task_type": "binary",
+      "task_id": 0,
+      "environment_count": 4,
+      "operator_indices": [
+        4,
+        3,
+        0
+      ],
+      "independent_discrete_draws": "PASS",
+      "saved_online": "PASS"
+    },
+    {
+      "task_type": "binary",
+      "task_id": 1,
+      "environment_count": 1,
+      "operator_indices": [],
+      "independent_discrete_draws": "PASS",
+      "saved_online": "PASS"
+    },
+    {
+      "task_type": "binary",
+      "task_id": 2,
+      "environment_count": 2,
+      "operator_indices": [
+        1
+      ],
+      "independent_discrete_draws": "PASS",
+      "saved_online": "PASS"
+    },
+    {
+      "task_type": "binary",
+      "task_id": 3,
+      "environment_count": 1,
+      "operator_indices": [],
+      "independent_discrete_draws": "PASS",
+      "saved_online": "PASS"
+    },
+    {
+      "task_type": "binary",
+      "task_id": 4,
+      "environment_count": 2,
+      "operator_indices": [
+        0
+      ],
+      "independent_discrete_draws": "PASS",
+      "saved_online": "PASS"
+    },
+    {
+      "task_type": "binary",
+      "task_id": 5,
+      "environment_count": 3,
+      "operator_indices": [
+        2,
+        0
+      ],
+      "independent_discrete_draws": "PASS",
+      "saved_online": "PASS"
+    },
+    {
+      "task_type": "binary",
+      "task_id": 6,
+      "environment_count": 1,
+      "operator_indices": [],
+      "independent_discrete_draws": "PASS",
+      "saved_online": "PASS"
+    },
+    {
+      "task_type": "binary",
+      "task_id": 7,
+      "environment_count": 1,
+      "operator_indices": [],
+      "independent_discrete_draws": "PASS",
+      "saved_online": "PASS"
+    },
+    {
+      "task_type": "multiclass",
+      "task_id": 0,
+      "environment_count": 4,
+      "operator_indices": [
+        4,
+        3,
+        0
+      ],
+      "independent_discrete_draws": "PASS",
+      "saved_online": "PASS"
+    },
+    {
+      "task_type": "multiclass",
+      "task_id": 1,
+      "environment_count": 1,
+      "operator_indices": [],
+      "independent_discrete_draws": "PASS",
+      "saved_online": "PASS"
+    },
+    {
+      "task_type": "multiclass",
+      "task_id": 2,
+      "environment_count": 2,
+      "operator_indices": [
+        1
+      ],
+      "independent_discrete_draws": "PASS",
+      "saved_online": "PASS"
+    },
+    {
+      "task_type": "multiclass",
+      "task_id": 3,
+      "environment_count": 1,
+      "operator_indices": [],
+      "independent_discrete_draws": "PASS",
+      "saved_online": "PASS"
+    },
+    {
+      "task_type": "multiclass",
+      "task_id": 4,
+      "environment_count": 2,
+      "operator_indices": [
+        0
+      ],
+      "independent_discrete_draws": "PASS",
+      "saved_online": "PASS"
+    },
+    {
+      "task_type": "multiclass",
+      "task_id": 5,
+      "environment_count": 3,
+      "operator_indices": [
+        2,
+        0
+      ],
+      "independent_discrete_draws": "PASS",
+      "saved_online": "PASS"
+    },
+    {
+      "task_type": "multiclass",
+      "task_id": 6,
+      "environment_count": 1,
+      "operator_indices": [],
+      "independent_discrete_draws": "PASS",
+      "saved_online": "PASS"
+    },
+    {
+      "task_type": "multiclass",
+      "task_id": 7,
+      "environment_count": 1,
+      "operator_indices": [],
+      "independent_discrete_draws": "PASS",
+      "saved_online": "PASS"
+    }
+  ],
+  "counts_seen": [
+    1,
+    2,
+    3,
+    4
+  ],
+  "operators_seen": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "trained_tasks": 0,
+  "resume_new_tasks": 0,
+  "scope": "discrete mixture; authored operators and frozen base",
+  "files": {
+    "scripts/environment_mixture_walkthrough.py": "4a52b519822243c8f555b8c97645afc3fec3a90696f258d4a8e771247c9ed95e",
+    "src/r0/modules/priors/lib/environment_mixture.py": "62a17cc260645703a8d8aed6c415bd148e6e6ffec1e77b643bcb67530654440c",
+    "src/r0/modules/priors/lib/environment_mixture_inspection.py": "1fa64a971b8b7db81276371ff2ceaf31c66e268151856b7526f1c554bd5ec228"
+  }
+}

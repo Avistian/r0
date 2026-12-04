@@ -1,0 +1,211 @@
+[
+  {
+    "ref": "refs/heads/feat/issue-28-observation-recipe",
+    "tip": "af28ad87877ffe73a2b655fd6e9f995b98fdcd49",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/heads/feat/issue-28-observation-references",
+    "tip": "d0fddf9cac492ef956c7f565ad16aa1160d0a10c",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/heads/feat/issue-28-operation-registry",
+    "tip": "96d871146013ad90e0bcf8dd94384fc237b7a48e",
+    "state": "PATCH_EQUIVALENT"
+  },
+  {
+    "ref": "refs/heads/feat/issue-28-parallel-integration",
+    "tip": "16bfd2319b23f5884810f7bae4695e94d9faa5e9",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/heads/feat/issue-28-parent-composition",
+    "tip": "8097c3b9dcae3851bb896c44db150357f4ba6727",
+    "state": "SUPERSEDED",
+    "replacements": {
+      "8097c3b9dcae3851bb896c44db150357f4ba6727": "725579a3e70c78ef099759ff57d565b5bfd49612"
+    }
+  },
+  {
+    "ref": "refs/heads/feat/issue-28-parent-fitted-explorer",
+    "tip": "e72e81ab3b29fb6a66a6d8f08e649613934aa76b",
+    "state": "PATCH_EQUIVALENT"
+  },
+  {
+    "ref": "refs/heads/feat/issue-28-parent-integration",
+    "tip": "365a9a5a845e41be5f178235120b67e1189e18f7",
+    "state": "PATCH_EQUIVALENT"
+  },
+  {
+    "ref": "refs/heads/feat/issue-28-parent-review-integration",
+    "tip": "723ceef4b55d8914e252cf22f50040553559b7d2",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/heads/feat/issue-28-pfn-parameter-init",
+    "tip": "35a979feae098fc59a4a6c01618b827b1cf59fbf",
+    "state": "PATCH_EQUIVALENT"
+  },
+  {
+    "ref": "refs/heads/feat/issue-28-pipeline-family-expansion",
+    "tip": "f4bd521a07611bf6cccdbe748ce6ef977f906d75",
+    "state": "SUPERSEDED",
+    "replacements": {
+      "f4bd521a07611bf6cccdbe748ce6ef977f906d75": "5c8f6bcfb64862a8188f40096ef968f99c0fdeb7"
+    }
+  },
+  {
+    "ref": "refs/heads/feat/issue-28-pipeline-integration",
+    "tip": "9899723539adaa66669495eaaf2cfa6d8463fe56",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/heads/feat/issue-28-pipeline-release",
+    "tip": "738670c19017c78abb87683dc04a632f46db7528",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/heads/feat/issue-28-pipeline-workbench",
+    "tip": "2dd77bc5e5104c4b9e06c40b4146d8b89d814234",
+    "state": "PATCH_EQUIVALENT"
+  },
+  {
+    "ref": "refs/heads/feat/issue-28-population-dag-workbench",
+    "tip": "75d349bfe32e83b48c7ef59c85bc36a4955a589e",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/heads/feat/issue-28-population-nested-traces",
+    "tip": "520a1d693a8fab1ea1b3fc9c9a422a4e2fc9eeb2",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/heads/feat/issue-28-population-reference",
+    "tip": "cf8f1c1fc0d7dbc9c4d65caa03f9ae22784f99a6",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/heads/feat/issue-28-population-target-calibration",
+    "tip": "fe2a98a65fc87255cbb35000185ea4d921820963",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/heads/feat/issue-28-population-topology-integration",
+    "tip": "38ef9a637bc9b549da97d4be8443e694a06b55c2",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/heads/feat/issue-28-prefix-raw",
+    "tip": "4f80f9cab590cacf88f1bc463ca939a6ccccfc16",
+    "state": "PATCH_EQUIVALENT"
+  },
+  {
+    "ref": "refs/heads/feat/issue-28-prototype-batch-network",
+    "tip": "851add0bd620236eccc02121bdbd4cc525da7496",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/heads/feat/issue-28-prototype-batch-workbench",
+    "tip": "a6f4a7014f75c3f7369f678434cbb050a9bcbba3",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/heads/feat/issue-28-prototype-release",
+    "tip": "dd52a7a70cf38d8cd95e717f9f15bd2ca805c89d",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/heads/feat/issue-28-prototype-root-graphs",
+    "tip": "e30a9bca19d8bb24d608c0161653b1f68758b4bf",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/heads/feat/issue-28-prototype-roots",
+    "tip": "b009af42d06bc54ac663b0c8a424107cd1bd2a68",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/heads/feat/issue-28-prototype-workbench",
+    "tip": "7e27e85ec5e4ce606bfe43ebf2681313628e6045",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/heads/feat/issue-28-publication-integration",
+    "tip": "606aa5ec922f9fd42c5a13da0b37b81b5f8e74e8",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/heads/feat/issue-28-recursive-forest-graphs",
+    "tip": "c7ada3e70705f2527fa4b82815ebe68ff47b2e32",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/heads/feat/issue-28-recursive-population",
+    "tip": "ed32665934ceb01e5400f817239652c1ed6f76f9",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/heads/feat/issue-28-recursive-population-dags",
+    "tip": "1baaa44a9d210a2345841ed727a7b2abd326551d",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/heads/feat/issue-28-resource-measurements",
+    "tip": "a8f094c9ddfd18d858ee1554faffce82bd515671",
+    "state": "PATCH_EQUIVALENT"
+  },
+  {
+    "ref": "refs/heads/feat/issue-28-root-plans",
+    "tip": "c09a35a48dee0188ad27fe449065dbfe1984b97b",
+    "state": "PATCH_EQUIVALENT"
+  },
+  {
+    "ref": "refs/heads/feat/issue-28-root-realization",
+    "tip": "0c3a032c7c27b02ac878ae72a890f65c6c4c51e3",
+    "state": "PATCH_EQUIVALENT"
+  },
+  {
+    "ref": "refs/heads/feat/issue-28-sampled-conv-policy",
+    "tip": "6bb5ecd173db4d72a8f9f8c1b9cc074fb6752b63",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/heads/feat/issue-28-sampled-convolution-graphs",
+    "tip": "d0795586b8f270d746877c3f9c79c7fbdf7dda73",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/heads/feat/issue-28-sampled-graph",
+    "tip": "665db66360217f52d8937934de53eb82841d823e",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/heads/feat/issue-28-sampled-graph-archive",
+    "tip": "6579adea624a954c3a733d190cc78b1649a30f0c",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/heads/feat/issue-28-sampled-native",
+    "tip": "be03845f7bee651c6dfa30fda985e091c1c5287f",
+    "state": "SUPERSEDED",
+    "replacements": {
+      "be03845f7bee651c6dfa30fda985e091c1c5287f": "2f15d812677a864bf560cb031b06195587e3b6e7"
+    }
+  },
+  {
+    "ref": "refs/heads/feat/issue-28-sampled-native-explorer",
+    "tip": "7b625ceccc52b878e54449a4cbc4000e6c90a4f5",
+    "state": "PATCH_EQUIVALENT"
+  },
+  {
+    "ref": "refs/heads/feat/issue-28-sampled-native-integration",
+    "tip": "edfb9afd4fc2cbc3271690a34c0c3b47e29d05d4",
+    "state": "ANCESTOR"
+  },
+  {
+    "ref": "refs/heads/feat/issue-28-sampled-pipelines",
+    "tip": "39ae972fb84c22ef1d9d004c6fbb09d632c5ac66",
+    "state": "PATCH_EQUIVALENT"
+  }
+]

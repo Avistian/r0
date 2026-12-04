@@ -17,6 +17,13 @@ from r0.modules.priors import (
 def record_matches(record: dict[str, Any], request: RunRequest, task_id: int) -> bool:
     from r0.modules.generation.lib.requests import is_categorical_request
 
+    if (
+        request.construction is not None
+        and json.loads(request.construction.controls_json).get("topology") == "source-quality-retry"
+    ):
+        from r0.modules.generation.lib.quality_retry import quality_record_matches
+
+        return quality_record_matches(record, request, task_id)
     if is_categorical_request(request):
         from r0.modules.generation.lib.categorical_source import select_categorical_request
 
@@ -28,7 +35,7 @@ def record_matches(record: dict[str, Any], request: RunRequest, task_id: int) ->
         return record_matches(
             {k: v for k, v in record.items() if k != "outer_selection"}, effective, task_id
         )
-    if "outer_selection" in record:
+    if "outer_selection" in record or "quality_retry" in record:
         return False
     if request.observation is None:
         if "observation" in record:
@@ -54,6 +61,18 @@ def _source_matches(record: dict[str, Any], request: RunRequest, task_id: int) -
         return False
     if request.construction is not None:
         controls = json.loads(request.construction.controls_json)
+        if controls.get("topology") == "full-hyperprior-intervention":
+            from r0.modules.generation.lib.full_hyperprior_construction import (
+                full_hyperprior_matches,
+            )
+
+            return full_hyperprior_matches(
+                record,
+                request.construction,
+                limits=request.causal_limits or CausalLimits(),
+                seed=request.seed,
+                task_id=task_id,
+            )
         if controls.get("topology") == "diverse-network-observations":
             from r0.modules.generation.lib.diverse_observation_construction import (
                 diverse_network_matches,

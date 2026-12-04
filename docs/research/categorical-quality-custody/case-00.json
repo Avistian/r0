@@ -1,0 +1,39 @@
+{
+  "task_id": 0,
+  "completed": 1,
+  "failed": 0,
+  "status": "ACCEPTED",
+  "selection": {
+    "construction_seed": 7700001,
+    "numpy_version": "2.5.5",
+    "policy_id": "08b4f6a4aa20c6ed328018bf4e605467c1f5b6c0c01b9ea862426f6e44a65576",
+    "seed": 7700000,
+    "selected": "accepted",
+    "task_id": 0,
+    "ticket": 1,
+    "version": "categorical-source-selection-r0-v1",
+    "weights": [
+      [
+        "abort",
+        1
+      ],
+      [
+        "accepted",
+        1
+      ],
+      [
+        "exhausted",
+        1
+      ]
+    ]
+  },
+  "attempts": 1,
+  "source_seeds": [
+    4011615506368158137
+  ],
+  "input_width": 2,
+  "online": "EXACT",
+  "selector_interval": "PASS",
+  "trained": 0,
+  "resume_attempts": 0
+}
