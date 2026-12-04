@@ -198,3 +198,10 @@ def source_for_validation(task: p.TrainingTask, request: Any, task_id: int):
         if effective.observation is not None
         else source
     )
+
+
+def is_categorical_request(request: Any) -> bool:
+    return (
+        request.construction is not None
+        and json.loads(request.construction.controls_json).get("topology") == "categorical-source"
+    )

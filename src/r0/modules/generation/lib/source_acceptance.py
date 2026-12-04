@@ -19,6 +19,14 @@ def bound_source_acceptance(record: dict[str, Any]) -> dict[str, int]:
     Source acceptance is neither scientific usefulness nor downstream quality.
     """
     counts = dict.fromkeys(ACCEPTANCE_FIELDS, 0)
+    if "quality_retry" in record:
+        receipt = record["quality_retry"]
+        accepted = receipt["accepted"]
+        counts["accepted_by_source"] = int(accepted)
+        counts["exhausted_by_source"] = int(not accepted)
+        counts["source_attempts"] = len(receipt["attempts"])
+        counts["source_rejected_attempts"] = len(receipt["attempts"]) - int(accepted)
+        return counts
     recipe = record["recipe"]
     if recipe.get("version") != "tabicl-retried-source-r0-v1":
         counts["source_acceptance_unassessed"] = 1

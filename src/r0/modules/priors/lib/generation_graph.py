@@ -14,6 +14,7 @@ from r0.modules.priors.lib.construction_envelope_trace import construction_envel
 from r0.modules.priors.lib.functional_causal_evaluation import functional_rng
 from r0.modules.priors.lib.functional_steps import functional_steps
 from r0.modules.priors.lib.graph_functions import analytic_steps, composite_steps, gp_steps
+from r0.modules.priors.lib.inspection_admission import inspection_record, validate_inspection_rows
 from r0.modules.priors.lib.inspection_preview import preview_parameters as _preview
 from r0.modules.priors.lib.native_inspection import native_steps
 from r0.modules.priors.lib.native_vector_inspection import native_vector_steps
@@ -42,7 +43,7 @@ def explain_generation(
     from r0.modules.priors.lib.outer_selection import unwrap_source_selection
 
     task = unwrap_source_selection(task)
-    record = json.loads(task.recipe_json)
+    record = inspection_record(task)
     if record.get("observation", {}).get("version") == "r0-observation-sequence-v1":
         from r0.modules.priors.lib.observation_sequence_inspection import (
             explain_observation_sequence,
@@ -70,12 +71,7 @@ def explain_generation(
         from r0.modules.priors.lib.hyperprior_task_validation import validate_hyperprior_task
 
         validate_hyperprior_task(task, record, limits=limits or CausalLimits())
-    if not 1 <= len(indices) <= 16:
-        raise ValueError("select 1..16 original rows")
-    if any(type(i) is not int or not 0 <= i < len(task.inputs) for i in indices):
-        raise ValueError("invalid original row index")
-    if type(column_start) is not int or not 0 <= column_start <= 4095:
-        raise ValueError("column_start must be 0..4095")
+    validate_inspection_rows(task, indices, column_start)
     envelope = construction_envelope_trace(
         raw.get("version"),
         task,

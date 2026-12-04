@@ -5,6 +5,9 @@ import math
 from dataclasses import asdict, dataclass, replace
 from typing import Any, cast
 
+from r0.modules.generation.lib.categorical_source import (
+    is_categorical_request as is_categorical_request,
+)
 from r0.modules.generation.lib.construction import GraphConstruction
 from r0.modules.generation.lib.gp_root_run_identity import validate_gp_root_run_identity
 from r0.modules.generation.lib.missingness_request import (
@@ -19,6 +22,7 @@ from r0.modules.generation.lib.ordered_observation_request import (
     OrderedObservationRequest,
     ordered_observation_request_from_dict,
 )
+from r0.modules.generation.lib.recipe_sampling_record import sampling_record as sampling_record
 from r0.modules.generation.lib.simulator_observation import (
     SimulatorObservationRequest,
     simulator_observation_request_from_dict,
@@ -204,6 +208,10 @@ class RunRequest:
             if type(self.construction) is not GraphConstruction or self.sampling is not None:
                 raise ValueError("graph construction cannot also use recipe sampling")
             controls = json.loads(self.construction.controls_json)
+            if controls.get("topology") == "source-quality-retry":
+                from r0.modules.generation.lib.quality_retry import quality_controls
+
+                quality_controls(self)
             if controls.get("topology") == "query-calibrated-gp-root" and (
                 self.device != "cpu" or self.count != 1
             ):
@@ -261,13 +269,14 @@ def selected_recipe(request: RunRequest, task_id: int) -> Recipe:
     )
 
 
-def sampling_record(request: RunRequest) -> dict[str, Any] | None:
-    if request.sampling is None:
-        return None
-    return json.loads(json.dumps({**asdict(request.sampling), "task": asdict(request.recipe)}))
-
-
 def generate_requested(request: RunRequest, task_id: int) -> TrainingTask:
+    if (
+        request.construction is not None
+        and json.loads(request.construction.controls_json).get("topology") == "source-quality-retry"
+    ):
+        from r0.modules.generation.lib.quality_retry import generate_quality_retry
+
+        return generate_quality_retry(request, task_id)
     if is_categorical_request(request):
         from r0.modules.generation.lib.categorical_source import generate_categorical
 
@@ -470,11 +479,4 @@ def request_from_dict(data: dict[str, Any]) -> RunRequest:
         causal_limits=limits,
         construction=construction,
         **fields,
-    )
-
-
-def is_categorical_request(request: RunRequest) -> bool:
-    return (
-        request.construction is not None
-        and json.loads(request.construction.controls_json).get("topology") == "categorical-source"
     )
