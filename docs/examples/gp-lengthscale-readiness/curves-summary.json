@@ -1,0 +1,10 @@
+{
+  "requested": 8,
+  "available": 8,
+  "not_available": 0,
+  "public_api_sha256": "4987d7c9f259a17ea2f51d64181fabc147d2d10a3be3dff69c85a35ebc9d4bb6",
+  "driver_sha256": "bb5ebc2ac0b6bf94740b5b9d3c7217b0d643bae0b5f57b06f4a523c767090134",
+  "training_consumed": 0,
+  "selection_applied": false,
+  "downstream_benefit": "NOT_MEASURED"
+}
