@@ -1,0 +1,522 @@
+[
+  {
+    "id": "I1.code.08",
+    "requirement": "Fitted random-forest regressor",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [
+      "docs/issue-28-tabicl-option-audit.md:25"
+    ],
+    "main_documented_component": {
+      "id": "I1.code.08",
+      "component_state": "IMPLEMENTED",
+      "bundle": "fitted",
+      "qualification": "Named independent-output backend exists; batch-fit lifecycle, source architecture and historical backend defaults must remain distinguished.",
+      "final_acceptance": "PENDING"
+    },
+    "proposed_tree_component": {
+      "pr": 159,
+      "commit": "eec730868ca092cf4f7152fd5a88a89f157e063a",
+      "disposition": {
+        "id": "I1.code.08",
+        "component_state": "IMPLEMENTED",
+        "bundle": "fitted",
+        "qualification": "Named independent-output backend exists; batch-fit lifecycle, source architecture and historical backend defaults must remain distinguished.",
+        "final_acceptance": "PENDING"
+      }
+    }
+  },
+  {
+    "id": "I1.code.09",
+    "requirement": "Fitted XGBoost histogram multi-output regressor",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [
+      "docs/issue-28-atomic-delivery.md:99",
+      "docs/issue-28-tabicl-option-audit.md:26",
+      "docs/issue-28-xgboost-population.md:3"
+    ],
+    "main_documented_component": {
+      "id": "I1.code.09",
+      "component_state": "IMPLEMENTED",
+      "bundle": "xgboost",
+      "qualification": "Actual CPU histogram joint-vector backend and fit custody exist. Numerical split layouts only; no complete upstream checkpoint or GPU acceptance claim.",
+      "final_acceptance": "PENDING"
+    },
+    "proposed_tree_component": {
+      "pr": 159,
+      "commit": "eec730868ca092cf4f7152fd5a88a89f157e063a",
+      "disposition": {
+        "id": "I1.code.09",
+        "component_state": "IMPLEMENTED",
+        "bundle": "xgboost",
+        "qualification": "Actual CPU histogram joint-vector backend and fit custody exist. Numerical split layouts only; no complete upstream checkpoint or GPU acceptance claim.",
+        "final_acceptance": "PENDING"
+      }
+    }
+  },
+  {
+    "id": "I1.code.10",
+    "requirement": "Refit-on-forward reference mode",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [
+      "docs/issue-28-tabicl-option-audit.md:27"
+    ],
+    "main_documented_component": {
+      "id": "I1.code.10",
+      "component_state": "IMPLEMENTED",
+      "bundle": "fitted",
+      "qualification": "Explicit batch-refit-reference construction exists. A new batch creates a new fit; replay stays frozen rather than refitting on every evaluation.",
+      "final_acceptance": "PENDING"
+    },
+    "proposed_tree_component": {
+      "pr": 159,
+      "commit": "eec730868ca092cf4f7152fd5a88a89f157e063a",
+      "disposition": {
+        "id": "I1.code.10",
+        "component_state": "IMPLEMENTED",
+        "bundle": "fitted",
+        "qualification": "Explicit batch-refit-reference construction exists. A new batch creates a new fit; replay stays frozen rather than refitting on every evaluation.",
+        "final_acceptance": "PENDING"
+      }
+    }
+  },
+  {
+    "id": "I1.code.11",
+    "requirement": "Variance-preserving individual-mask scaling",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [
+      "docs/issue-28-tabicl-mask-profiles.md:4",
+      "docs/issue-28-tabicl-option-audit.md:28"
+    ]
+  },
+  {
+    "id": "I1.code.12",
+    "requirement": "Variance-preserving block-mask scaling",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [
+      "docs/issue-28-tabicl-mask-profiles.md:4",
+      "docs/issue-28-tabicl-option-audit.md:29"
+    ]
+  },
+  {
+    "id": "I1.code.13",
+    "requirement": "Noncausal default recipe",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [
+      "docs/issue-28-tabicl-option-audit.md:30"
+    ]
+  },
+  {
+    "id": "I1.code.14",
+    "requirement": "NaN-to-zero source tree inputs",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [
+      "docs/issue-28-tabicl-option-audit.md:31"
+    ],
+    "main_documented_component": {
+      "id": "I1.code.14",
+      "component_state": "PENDING",
+      "bundle": "source-boundary",
+      "qualification": "Strict finite-input rejection is implemented as a safe adaptation. Historical NaN-to-zero repair itself is not implemented; requires explicit disposition or a separately named reference path.",
+      "final_acceptance": "PENDING"
+    },
+    "proposed_tree_component": {
+      "pr": 159,
+      "commit": "eec730868ca092cf4f7152fd5a88a89f157e063a",
+      "disposition": {
+        "id": "I1.code.14",
+        "component_state": "IMPLEMENTED",
+        "bundle": "source-boundary",
+        "qualification": "Explicit safe adaptation: actual-population fitting rejects nonfinite inputs, as required by the accepted inventory note and TabICL audit. Historical NaN-to-zero source behavior remains unimplemented; this is not source equivalence.",
+        "final_acceptance": "PENDING",
+        "source_behavior": "NOT_IMPLEMENTED; deliberate finite-input rejection adaptation"
+      }
+    }
+  },
+  {
+    "id": "I1.boundary.01",
+    "requirement": "70/30 MLP/tree table mixture",
+    "disposition": "INTERFACE_30",
+    "owners": [
+      30
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [
+      "docs/issue-28-tabicl-construction.md:95"
+    ],
+    "main_documented_component": {
+      "id": "I1.boundary.01",
+      "component_state": "PENDING",
+      "bundle": "source-boundary",
+      "qualification": "Generic mixture/campaign APIs exist, but this review has not verified a saved fixture with the exact named source components, weights and lifecycle.",
+      "final_acceptance": "PENDING"
+    },
+    "proposed_tree_component": {
+      "pr": 159,
+      "commit": "eec730868ca092cf4f7152fd5a88a89f157e063a",
+      "disposition": {
+        "id": "I1.boundary.01",
+        "component_state": "PENDING",
+        "bundle": "source-boundary",
+        "qualification": "Saved 70/30 neural/forest finite-quota example exists (population-fit coverage); exact named source components and IID source selector equivalence remain unverified. Quotas are not source-law reproduction.",
+        "final_acceptance": "PENDING"
+      }
+    }
+  },
+  {
+    "id": "I1.boundary.02",
+    "requirement": "Three-stage row-count curriculum",
+    "disposition": "INTERFACE_30",
+    "owners": [
+      30
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": []
+  },
+  {
+    "id": "I1.boundary.03",
+    "requirement": "Value-threshold class adapter",
+    "disposition": "INTERFACE_30",
+    "owners": [
+      30
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": []
+  },
+  {
+    "id": "I1.boundary.04",
+    "requirement": "Rank class adapter",
+    "disposition": "INTERFACE_30",
+    "owners": [
+      30
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": []
+  },
+  {
+    "id": "M1.tree.01",
+    "requirement": "Fitted DT classifier",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [
+      "docs/issue-28-mitra-option-audit.md:23"
+    ],
+    "main_documented_component": {
+      "id": "M1.tree.01",
+      "component_state": "IMPLEMENTED",
+      "bundle": "fitted",
+      "qualification": "Classifier/regressor family implemented; undisclosed numeric laws and fit/predict feature-layout lifetime use explicit r0 settings.",
+      "final_acceptance": "PENDING"
+    },
+    "proposed_tree_component": {
+      "pr": 159,
+      "commit": "eec730868ca092cf4f7152fd5a88a89f157e063a",
+      "disposition": {
+        "id": "M1.tree.01",
+        "component_state": "IMPLEMENTED",
+        "bundle": "fitted",
+        "qualification": "Classifier/regressor family implemented; undisclosed numeric laws and fit/predict feature-layout lifetime use explicit r0 settings.",
+        "final_acceptance": "PENDING"
+      }
+    }
+  },
+  {
+    "id": "M1.tree.02",
+    "requirement": "Fitted DT regressor",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [
+      "docs/issue-28-mitra-option-audit.md:24"
+    ],
+    "main_documented_component": {
+      "id": "M1.tree.02",
+      "component_state": "IMPLEMENTED",
+      "bundle": "fitted",
+      "qualification": "Classifier/regressor family implemented; undisclosed numeric laws and fit/predict feature-layout lifetime use explicit r0 settings.",
+      "final_acceptance": "PENDING"
+    },
+    "proposed_tree_component": {
+      "pr": 159,
+      "commit": "eec730868ca092cf4f7152fd5a88a89f157e063a",
+      "disposition": {
+        "id": "M1.tree.02",
+        "component_state": "IMPLEMENTED",
+        "bundle": "fitted",
+        "qualification": "Classifier/regressor family implemented; undisclosed numeric laws and fit/predict feature-layout lifetime use explicit r0 settings.",
+        "final_acceptance": "PENDING"
+      }
+    }
+  },
+  {
+    "id": "M1.tree.03",
+    "requirement": "Fitted ExtraTrees classifier",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [
+      "docs/issue-28-mitra-option-audit.md:25"
+    ],
+    "main_documented_component": {
+      "id": "M1.tree.03",
+      "component_state": "IMPLEMENTED",
+      "bundle": "fitted",
+      "qualification": "Classifier/regressor family implemented; undisclosed numeric laws and fit/predict feature-layout lifetime use explicit r0 settings.",
+      "final_acceptance": "PENDING"
+    },
+    "proposed_tree_component": {
+      "pr": 159,
+      "commit": "eec730868ca092cf4f7152fd5a88a89f157e063a",
+      "disposition": {
+        "id": "M1.tree.03",
+        "component_state": "IMPLEMENTED",
+        "bundle": "fitted",
+        "qualification": "Classifier/regressor family implemented; undisclosed numeric laws and fit/predict feature-layout lifetime use explicit r0 settings.",
+        "final_acceptance": "PENDING"
+      }
+    }
+  },
+  {
+    "id": "M1.tree.04",
+    "requirement": "Fitted ExtraTrees regressor",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [
+      "docs/issue-28-mitra-option-audit.md:26"
+    ],
+    "main_documented_component": {
+      "id": "M1.tree.04",
+      "component_state": "IMPLEMENTED",
+      "bundle": "fitted",
+      "qualification": "Classifier/regressor family implemented; undisclosed numeric laws and fit/predict feature-layout lifetime use explicit r0 settings.",
+      "final_acceptance": "PENDING"
+    },
+    "proposed_tree_component": {
+      "pr": 159,
+      "commit": "eec730868ca092cf4f7152fd5a88a89f157e063a",
+      "disposition": {
+        "id": "M1.tree.04",
+        "component_state": "IMPLEMENTED",
+        "bundle": "fitted",
+        "qualification": "Classifier/regressor family implemented; undisclosed numeric laws and fit/predict feature-layout lifetime use explicit r0 settings.",
+        "final_acceptance": "PENDING"
+      }
+    }
+  },
+  {
+    "id": "M1.tree.05",
+    "requirement": "Fitted gradient-boosting classifier",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [
+      "docs/issue-28-atomic-delivery.md:96",
+      "docs/issue-28-mitra-option-audit.md:27"
+    ],
+    "main_documented_component": {
+      "id": "M1.tree.05",
+      "component_state": "IMPLEMENTED",
+      "bundle": "fitted",
+      "qualification": "Classifier/regressor family implemented; undisclosed numeric laws and fit/predict feature-layout lifetime use explicit r0 settings.",
+      "final_acceptance": "PENDING"
+    },
+    "proposed_tree_component": {
+      "pr": 159,
+      "commit": "eec730868ca092cf4f7152fd5a88a89f157e063a",
+      "disposition": {
+        "id": "M1.tree.05",
+        "component_state": "IMPLEMENTED",
+        "bundle": "fitted",
+        "qualification": "Classifier/regressor family implemented; undisclosed numeric laws and fit/predict feature-layout lifetime use explicit r0 settings.",
+        "final_acceptance": "PENDING"
+      }
+    }
+  },
+  {
+    "id": "M1.tree.06",
+    "requirement": "Fitted gradient-boosting regressor",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [
+      "docs/issue-28-atomic-delivery.md:97",
+      "docs/issue-28-mitra-option-audit.md:28"
+    ],
+    "main_documented_component": {
+      "id": "M1.tree.06",
+      "component_state": "IMPLEMENTED",
+      "bundle": "fitted",
+      "qualification": "Classifier/regressor family implemented; undisclosed numeric laws and fit/predict feature-layout lifetime use explicit r0 settings.",
+      "final_acceptance": "PENDING"
+    },
+    "proposed_tree_component": {
+      "pr": 159,
+      "commit": "eec730868ca092cf4f7152fd5a88a89f157e063a",
+      "disposition": {
+        "id": "M1.tree.06",
+        "component_state": "IMPLEMENTED",
+        "bundle": "fitted",
+        "qualification": "Classifier/regressor family implemented; undisclosed numeric laws and fit/predict feature-layout lifetime use explicit r0 settings.",
+        "final_acceptance": "PENDING"
+      }
+    }
+  },
+  {
+    "id": "M1.tree.07",
+    "requirement": "Fitted random-forest classifier",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [
+      "docs/issue-28-mitra-option-audit.md:29"
+    ],
+    "main_documented_component": {
+      "id": "M1.tree.07",
+      "component_state": "IMPLEMENTED",
+      "bundle": "fitted",
+      "qualification": "Classifier/regressor family implemented; undisclosed numeric laws and fit/predict feature-layout lifetime use explicit r0 settings.",
+      "final_acceptance": "PENDING"
+    },
+    "proposed_tree_component": {
+      "pr": 159,
+      "commit": "eec730868ca092cf4f7152fd5a88a89f157e063a",
+      "disposition": {
+        "id": "M1.tree.07",
+        "component_state": "IMPLEMENTED",
+        "bundle": "fitted",
+        "qualification": "Classifier/regressor family implemented; undisclosed numeric laws and fit/predict feature-layout lifetime use explicit r0 settings.",
+        "final_acceptance": "PENDING"
+      }
+    }
+  },
+  {
+    "id": "M1.tree.08",
+    "requirement": "Fitted random-forest regressor",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [
+      "docs/issue-28-mitra-option-audit.md:30"
+    ],
+    "main_documented_component": {
+      "id": "M1.tree.08",
+      "component_state": "IMPLEMENTED",
+      "bundle": "fitted",
+      "qualification": "Classifier/regressor family implemented; undisclosed numeric laws and fit/predict feature-layout lifetime use explicit r0 settings.",
+      "final_acceptance": "PENDING"
+    },
+    "proposed_tree_component": {
+      "pr": 159,
+      "commit": "eec730868ca092cf4f7152fd5a88a89f157e063a",
+      "disposition": {
+        "id": "M1.tree.08",
+        "component_state": "IMPLEMENTED",
+        "bundle": "fitted",
+        "qualification": "Classifier/regressor family implemented; undisclosed numeric laws and fit/predict feature-layout lifetime use explicit r0 settings.",
+        "final_acceptance": "PENDING"
+      }
+    }
+  }
+]

@@ -1,0 +1,41 @@
+id,option,disposition,status,scope_group,documentation
+I2.node.13,Aggregation-only selector,REQUIRED_28,implemented_verified,I2-implemented_verified,docs/issue-28-atomic-delivery.md;docs/issue-28-i2-graph-node-audit.md;docs/issue-28-i2-structure-audit.md
+I2.category.01,neighbor_id,REQUIRED_28,implemented_verified,I2-implemented_verified,docs/issue-28-i2-category-audit.md;docs/issue-28-atomic-delivery.md;docs/issue-28-categorical-converter-plan.md;docs/issue-28-pipeline-family-plan.md;docs/issue-28-i2-structure-audit.md
+I2.category.02,neighbor_disc,REQUIRED_28,implemented_verified,I2-implemented_verified,docs/issue-28-i2-category-audit.md;docs/issue-28-atomic-delivery.md;docs/issue-28-i2-structure-audit.md
+I2.category.03,neighbor_func,REQUIRED_28,implemented_verified,I2-implemented_verified,docs/issue-28-i2-category-audit.md;docs/issue-28-atomic-delivery.md;docs/issue-28-i2-structure-audit.md
+I2.category.04,neighbor_int,REQUIRED_28,implemented_verified,I2-implemented_verified,docs/issue-28-i2-category-audit.md;docs/issue-28-atomic-delivery.md;docs/issue-28-i2-structure-audit.md
+I2.category.05,softmax_id,REQUIRED_28,implemented_verified,I2-implemented_verified,docs/issue-28-i2-category-audit.md;docs/issue-28-atomic-delivery.md;docs/issue-28-i2-structure-audit.md
+I2.category.06,softmax_disc,REQUIRED_28,implemented_verified,I2-implemented_verified,docs/issue-28-i2-category-audit.md;docs/issue-28-atomic-delivery.md;docs/issue-28-i2-structure-audit.md
+I2.category.07,softmax_int,REQUIRED_28,implemented_verified,I2-implemented_verified,docs/issue-28-i2-category-audit.md;docs/issue-28-atomic-delivery.md;docs/issue-28-i2-structure-audit.md
+I2.category.08,Single-converter selector,REQUIRED_28,implemented_verified,I2-implemented_verified,docs/issue-28-i2-category-audit.md;docs/issue-28-i2-structure-audit.md
+I2.category.09,Neighbor-only selector,REQUIRED_28,implemented_verified,I2-implemented_verified,docs/issue-28-i2-category-audit.md;docs/issue-28-i2-structure-audit.md
+I2.category.10,Softmax-only selector,REQUIRED_28,implemented_verified,I2-implemented_verified,docs/issue-28-i2-category-audit.md;docs/issue-28-i2-structure-audit.md
+I2.category.11,All-converter selector,REQUIRED_28,implemented_verified,I2-implemented_verified,docs/issue-28-i2-category-audit.md;docs/issue-28-i2-structure-audit.md
+I2.category.12,All-channel nearest-prototype input,REQUIRED_28,implemented_verified,I2-implemented_verified,docs/issue-28-i2-category-audit.md;docs/issue-28-i2-structure-audit.md
+I2.category.13,Subset-channel nearest-prototype input,REQUIRED_28,implemented_verified,I2-implemented_verified,docs/issue-28-i2-category-audit.md;docs/issue-28-i2-structure-audit.md
+I2.category.14,Unchanged downstream latent vector,REQUIRED_28,implemented_verified,I2-implemented_verified,docs/issue-28-i2-category-audit.md;docs/issue-28-i2-structure-audit.md
+I2.category.15,Selected category center,REQUIRED_28,implemented_verified,I2-implemented_verified,docs/issue-28-i2-category-audit.md;docs/issue-28-i2-structure-audit.md
+I2.category.16,Transformed category center,REQUIRED_28,implemented_verified,I2-implemented_verified,docs/issue-28-i2-category-audit.md;docs/issue-28-i2-structure-audit.md
+I2.category.17,Broadcast category index,REQUIRED_28,implemented_verified,I2-implemented_verified,docs/issue-28-i2-category-audit.md;docs/issue-28-i2-structure-audit.md
+I2.category.18,Standardized stochastic softmax logits,REQUIRED_28,implemented_verified,I2-implemented_verified,docs/issue-28-i2-category-audit.md;docs/issue-28-i2-structure-audit.md
+I2.category.19,Log-positive-weight class biases,REQUIRED_28,implemented_verified,I2-implemented_verified,docs/issue-28-i2-category-audit.md;docs/issue-28-i2-structure-audit.md
+I2.category.20,Nonfinite-logit source replacement,REQUIRED_28,implemented_verified,I2-implemented_verified,docs/issue-28-i2-category-audit.md;docs/issue-28-i2-structure-audit.md
+I2.converter.01,Numerical identity converter,REQUIRED_28,implemented_verified,I2-implemented_verified,docs/issue-28-i2-graph-node-audit.md;docs/issue-28-i2-structure-audit.md;docs/issue-28-node-pipelines.md;docs/issue-28-sampled-numerical-pipelines.md
+I2.converter.02,Historical hidden-state Kumaraswamy converter,REQUIRED_28,implemented_verified,I2-implemented_verified,docs/issue-28-calibrated-transforms.md;docs/issue-28-i2-graph-node-audit.md;docs/issue-28-i2-structure-audit.md;docs/issue-28-node-pipelines.md
+I2.converter.03,Historical hidden-state activation converter,REQUIRED_28,implemented_verified,I2-implemented_verified,docs/issue-28-i2-graph-node-audit.md;docs/issue-28-i2-structure-audit.md;docs/issue-28-implementation.md;docs/issue-28-node-pipelines.md;docs/issue-28-root-input-converters.md
+I2.converter.02.graph,Historical graph Kumaraswamy converter alias behavior,REQUIRED_28,implemented_verified,I2-implemented_verified,docs/issue-28-i2-graph-node-audit.md;docs/issue-28-i2-structure-audit.md;docs/issue-28-node-pipelines.md
+I2.converter.03.graph,Historical graph activation converter alias behavior,REQUIRED_28,implemented_verified,I2-implemented_verified,docs/issue-28-i2-graph-node-audit.md;docs/issue-28-i2-structure-audit.md;docs/issue-28-root-input-converters.md
+I2.activation.01,Log-absolute stabilized,REQUIRED_28,implemented_verified,I2-implemented_verified,docs/issue-28-i2-activation-audit.md;docs/issue-28-nonlinear-mechanisms.md;docs/issue-28-i2-structure-audit.md
+I2.activation.02,Log-sigmoid,REQUIRED_28,implemented_verified,I2-implemented_verified,docs/issue-28-i2-activation-audit.md;docs/issue-28-i2-structure-audit.md
+I2.activation.03,Rounding,REQUIRED_28,implemented_verified,I2-implemented_verified,docs/issue-28-i2-activation-audit.md;docs/issue-28-i2-structure-audit.md
+I2.activation.04,Softmax across channels,REQUIRED_28,implemented_verified,I2-implemented_verified,docs/issue-28-i2-activation-audit.md;docs/issue-28-i2-structure-audit.md
+I2.activation.05,Tied-maximum indicator,REQUIRED_28,implemented_verified,I2-implemented_verified,docs/issue-28-i2-activation-audit.md;docs/issue-28-i2-structure-audit.md
+I2.activation.06,One-hot argmax paper variant,REQUIRED_28,implemented_verified,I2-implemented_verified,docs/issue-28-i2-activation-audit.md;docs/issue-28-i2-structure-audit.md
+I2.activation.07,Channel rank,REQUIRED_28,implemented_verified,I2-implemented_verified,docs/issue-28-i2-activation-audit.md;docs/issue-28-i2-structure-audit.md
+I2.activation.08,Channel argsort,REQUIRED_28,implemented_verified,I2-implemented_verified,docs/issue-28-i2-activation-audit.md;docs/issue-28-i2-structure-audit.md
+I2.activation.09,Positive ReLU powers,REQUIRED_28,implemented_verified,I2-implemented_verified,docs/issue-28-i2-activation-audit.md;docs/issue-28-nonlinear-mechanisms.md;docs/issue-28-i2-structure-audit.md
+I2.activation.10,Signed absolute powers,REQUIRED_28,implemented_verified,I2-implemented_verified,docs/issue-28-i2-activation-audit.md;docs/issue-28-i2-structure-audit.md
+I2.activation.11,Stabilized reciprocal absolute powers,REQUIRED_28,implemented_verified,I2-implemented_verified,docs/issue-28-i2-activation-audit.md;docs/issue-28-i2-structure-audit.md
+I2.activation.12,Integer powers,REQUIRED_28,implemented_verified,I2-implemented_verified,docs/issue-28-i2-activation-audit.md;docs/issue-28-i2-structure-audit.md
+I2.activation.13,"Paper interval[0,1] indicator",REQUIRED_28,implemented_verified,I2-implemented_verified,docs/issue-28-i2-activation-audit.md;docs/issue-28-nonlinear-mechanisms.md;docs/issue-28-i2-structure-audit.md
+I2.activation.14,Source abs(x)<=1 indicator,REQUIRED_28,implemented_verified,I2-implemented_verified,docs/issue-28-i2-activation-audit.md;docs/issue-28-i2-structure-audit.md

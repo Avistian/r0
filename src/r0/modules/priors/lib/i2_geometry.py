@@ -13,11 +13,14 @@ from r0.modules.priors.lib.exact_frozen_record import exact_frozen_equal
 from r0.modules.priors.lib.generator_snapshot import GeneratorSnapshot, snapshot_generator
 from r0.modules.priors.lib.geometry_graph_request import GeometryGraphRequest
 from r0.modules.priors.lib.geometry_graph_sampling import materialize_geometry_tail
+from r0.modules.priors.lib.geometry_pipeline_request import GeometryPipelineRequest
 from r0.modules.priors.lib.i2_graph_proposal_sampling import sample_i2_graph_proposals
 from r0.modules.priors.lib.i2_graph_proposals import I2GraphProposalRequest, SampledI2GraphProposals
 from r0.modules.priors.lib.i2_materialized_decoding import materialized_joint_graph_from_dict
 from r0.modules.priors.lib.joint_function_admission import function_record_cost
 from r0.modules.priors.lib.joint_graph_plans import sample_joint_graph_plan
+from r0.modules.priors.lib.joint_pipeline_plans import sample_joint_pipeline
+from r0.modules.priors.lib.joint_pipeline_realization import JointPipelineRealization
 from r0.modules.priors.lib.joint_width_plans import JointWidthPlan, sample_joint_widths
 from r0.modules.priors.lib.materialized_joint_graph import MaterializedJointGraph
 from r0.modules.priors.lib.observation_channel_layout import (
@@ -36,9 +39,19 @@ class I2GeometryRequest:
 
     def __post_init__(self) -> None:
         if (
-            self.version != "i2-proposed-geometry-request-v1"
+            self.version
+            != (
+                "i2-pipeline-geometry-request-v2"
+                if type(self) is I2PipelineGeometryRequest
+                else "i2-proposed-geometry-request-v1"
+            )
             or type(self.proposals) is not I2GraphProposalRequest
-            or type(self.geometry) is not GeometryGraphRequest
+            or type(self.geometry)
+            is not (
+                GeometryPipelineRequest
+                if self.version == "i2-pipeline-geometry-request-v2"
+                else GeometryGraphRequest
+            )
         ):
             raise ValueError("I2 integration requires exact plain geometry and proposal controls")
         self.proposals.__post_init__()
@@ -63,6 +76,11 @@ class I2GeometryRequest:
     @property
     def limits(self):
         return self.proposals.limits
+
+
+@dataclass(frozen=True, slots=True)
+class I2PipelineGeometryRequest(I2GeometryRequest):
+    version: str = "i2-pipeline-geometry-request-v2"
 
 
 def accepted_geometry_request(
@@ -134,6 +152,22 @@ def plan_i2_geometry_tail(
         function_prior=geometry.function_prior,
         limits=cap,
     )
+    pipelines = ()
+    if isinstance(geometry, GeometryPipelineRequest):
+        groups = [[""] * count for count in layout.converter_channels]
+        for group, spans in zip(geometry.groups, layout.spans, strict=True):
+            for node, start, stop in spans:
+                groups[node][start:stop] = [group.name] * (stop - start)
+        pipelines = tuple(
+            sample_joint_pipeline(
+                context,
+                f"pipeline:{i}",
+                width=width,
+                groups=tuple(groups[i]),
+                prior=geometry.pipeline_prior,
+            )
+            for i, width in enumerate(widths.widths)
+        )
     return (
         layout,
         widths,
@@ -141,6 +175,7 @@ def plan_i2_geometry_tail(
         plan,
         context.freeze_registry(),
         snapshot_generator(named, byte_limit=request.proposals.raw_limits.state_bytes),
+        pipelines,
     )
 
 
@@ -179,8 +214,13 @@ class SampledI2Geometry:
 
     def validate_custody(self) -> None:
         if (
-            self.version != "sampled-i2-proposed-geometry-v1"
-            or type(self.request) is not I2GeometryRequest
+            self.version
+            != (
+                "sampled-i2-pipeline-geometry-v2"
+                if type(self) is SampledI2PipelineGeometry
+                else "sampled-i2-proposed-geometry-v1"
+            )
+            or type(self.request) not in (I2GeometryRequest, I2PipelineGeometryRequest)
             or type(self.proposals) is not SampledI2GraphProposals
             or type(self.initial) is not tuple
             or type(self.final) is not tuple
@@ -204,12 +244,17 @@ class SampledI2Geometry:
                 self.layout is not None
                 or self.widths is not None
                 or self.graph is not None
+                or (isinstance(self, SampledI2PipelineGeometry) and self.pipelines != ())
+                or (
+                    isinstance(self, SampledI2PipelineGeometry)
+                    != isinstance(self.request, I2PipelineGeometryRequest)
+                )
                 or not exact_frozen_equal(self.final, (*self.proposals.final, *self.initial[2:]))
             ):
                 raise ValueError("exhausted I2 geometry retains mechanism work")
             return
-        layout, widths, request, plan, registry, named_final = plan_i2_geometry_tail(
-            self.request, self.proposals, self.initial
+        layout, widths, request, plan, registry, named_final, pipeline_plans = (
+            plan_i2_geometry_tail(self.request, self.proposals, self.initial)
         )
         if not exact_frozen_equal(
             (self.layout, self.widths, self.final[0]), (layout, widths, named_final)
@@ -218,20 +263,44 @@ class SampledI2Geometry:
         if type(self.graph) is not MaterializedJointGraph:
             raise ValueError("accepted I2 geometry requires frozen plain graph")
         tail_initial = (*self.proposals.final, *self.initial[2:])
-        materialized_joint_graph_from_dict(
-            asdict(self.graph),
-            expected_request=request,
-            expected_plan=plan,
-            expected_registry=registry,
-            initial=tail_initial,
-            final=self.final,
-        )
+        from r0.modules.priors.lib.i2_pipeline_frozen import restore_pipeline_graph
+
+        if bool(pipeline_plans) != isinstance(self, SampledI2PipelineGeometry):
+            raise ValueError("I2 pipeline envelope/request mismatch")
+        if isinstance(self, SampledI2PipelineGeometry):
+            restored, pipelines = restore_pipeline_graph(
+                asdict(self.graph),
+                tuple(asdict(p) for p in self.pipelines),
+                pipeline_plans=pipeline_plans,
+                expected_request=request,
+                expected_plan=plan,
+                expected_registry=registry,
+                initial=tail_initial,
+                final=self.final,
+            )
+            if not exact_frozen_equal((restored, pipelines), (self.graph, self.pipelines)):
+                raise ValueError("I2 pipeline custody differs")
+        else:
+            materialized_joint_graph_from_dict(
+                asdict(self.graph),
+                expected_request=request,
+                expected_plan=plan,
+                expected_registry=registry,
+                initial=tail_initial,
+                final=self.final,
+            )
         report = self.graph.runtime.admit()
         if (
             count + report["parameters"] > self.limits.parameters
             or 4 * (storage + report["estimated_working_bytes"]) > self.limits.working_bytes
         ):
             raise ValueError("I2 geometry runtime aggregate limits exceeded")
+
+
+@dataclass(frozen=True, slots=True)
+class SampledI2PipelineGeometry(SampledI2Geometry):
+    pipelines: tuple[JointPipelineRealization, ...] = ()
+    version: str = "sampled-i2-pipeline-geometry-v2"
 
 
 def sample_i2_geometry(
@@ -242,7 +311,7 @@ def sample_i2_geometry(
     calibration_rng: np.random.Generator,
     fit_rng: np.random.Generator,
 ) -> SampledI2Geometry:
-    if type(request) is not I2GeometryRequest:
+    if type(request) not in (I2GeometryRequest, I2PipelineGeometryRequest):
         raise ValueError("I2 geometry requires its frozen request")
     request.__post_init__()
     callers = {"named": named_rng, "raw": raw_rng, "calibration": calibration_rng, "fit": fit_rng}
@@ -255,6 +324,7 @@ def sample_i2_geometry(
             request.proposals, named_rng=streams["named"], raw_rng=streams["raw"]
         )
         layout = widths = graph = None
+        pipelines = ()
         if proposals.accepted:
             selected = proposals.selected
             assert selected is not None
@@ -263,12 +333,20 @@ def sample_i2_geometry(
             layout, widths, graph, pipelines = materialize_geometry_tail(
                 geometry, selected.topology, selected.observations, context, streams, initial
             )
-            if type(graph) is not MaterializedJointGraph or pipelines:
+            if type(graph) is not MaterializedJointGraph or (
+                pipelines and request.version == "i2-proposed-geometry-request-v1"
+            ):
                 raise ValueError("I2 plain geometry produced unsupported extension")
         final = tuple(
             snapshot_generator(r, byte_limit=request.proposals.raw_limits.state_bytes)
             for r in streams.values()
         )
-        result = SampledI2Geometry(request, proposals, layout, widths, graph, initial, final)
+        result = (
+            SampledI2PipelineGeometry(
+                request, proposals, layout, widths, graph, initial, final, pipelines=pipelines
+            )
+            if request.version == "i2-pipeline-geometry-request-v2"
+            else SampledI2Geometry(request, proposals, layout, widths, graph, initial, final)
+        )
         result.validate_custody()
         return result

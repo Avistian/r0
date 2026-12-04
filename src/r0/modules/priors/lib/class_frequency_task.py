@@ -11,7 +11,9 @@ import torch
 from r0.modules.priors.lib.causal_limits import CausalLimits
 from r0.modules.priors.lib.class_frequency import (
     ClassFrequencyPrior,
+    SupportRankClassPrior,
     apply_class_frequencies,
+    class_frequency_prior_from_dict,
     fit_class_frequencies,
 )
 from r0.modules.priors.lib.function_metadata import admit_function_metadata
@@ -49,7 +51,9 @@ class ClassFrequencyRecipe:
             or isinstance(self.base, ClassFrequencyRecipe)
             or not isinstance(task, LinearRecipe)
             or task.task_type != "regression"
-            or type(self.prior) is not ClassFrequencyPrior
+            or type(self.prior) not in (ClassFrequencyPrior, SupportRankClassPrior)
+            or type(self.prior) is SupportRankClassPrior
+            and self.population != "support"
             or self.population not in ("support", "population")
             or type(self.limits) is not CausalLimits
             or type(self.raw_limits) is not RawDrawLimits
@@ -101,7 +105,7 @@ def class_frequency_recipe_from_dict(
             raise ValueError("class frequency prior fields differ")
         result = ClassFrequencyRecipe(
             recipe_from_dict(base_data, limits=limits),
-            ClassFrequencyPrior(tuple(prior["concentration"]), prior["version"]),
+            class_frequency_prior_from_dict(prior),
             data["population"],
             CausalLimits(**data["limits"]),
             RawDrawLimits(**data["raw_limits"]),

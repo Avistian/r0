@@ -1,4 +1,4 @@
-.PHONY: setup format format-check lint typecheck boundaries modules tokens test check check-static preflight tracked-files hooks artifact-sizes \
+.PHONY: setup format format-check lint typecheck boundaries modules tokens test test-all test-serial check check-all check-static preflight tracked-files hooks artifact-sizes \
         smoke eval-smoke ratchet data train eval mutation
 
 setup:        ; UV_PROJECT_ENVIRONMENT=.venv uv sync && $(MAKE) hooks
@@ -12,12 +12,17 @@ typecheck:    ; $(VERIFY) pyright
 boundaries:   ; $(VERIFY) lint-imports
 modules:      ; $(VERIFY) python scripts/check_module_tests.py
 tokens:       ; $(VERIFY) python scripts/check_file_tokens.py
-test:         ; $(VERIFY) pytest
+# Fast default targets under five minutes; exhaustive shards remain explicit.
+TEST_OUT ?= $(or $(TMPDIR),/tmp)/r0-test-shards$(subst /,-,$(CURDIR))
+test:         ; $(VERIFY) pytest @tests/fast-suite.txt --durations=10
+test-all:     ; $(VERIFY) python scripts/test_shards.py --parallel --out $(TEST_OUT) $(if $(TEST_JOBS),--count $(TEST_JOBS))
+test-serial:  ; $(VERIFY) pytest
 preflight:    ; $(VERIFY) python scripts/check_checkout.py && $(VERIFY) python scripts/check_hooks.py
 tracked-files: ; $(VERIFY) python scripts/check_tracked_files.py
 artifact-sizes: ; $(VERIFY) python scripts/check_artifact_sizes.py
 check-static: preflight tracked-files artifact-sizes format-check lint typecheck boundaries modules tokens
 check:        check-static test   # T13 appends: ratchet
+check-all:    check-static test-all
 
 # ML targets. They start working with the ticket in brackets.
 smoke:        ; $(VERIFY) r0 train --config configs/ci/smoke.toml --out /tmp/r0-smoke              # [T7]

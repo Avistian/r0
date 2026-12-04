@@ -6,6 +6,7 @@ from typing import Any, cast
 from r0.modules.priors.lib.causal_limits import CausalLimits
 from r0.modules.priors.lib.gp_column_decoding import gp_fields
 from r0.modules.priors.lib.imputation import imputation_specs_from_dict
+from r0.modules.priors.lib.kumo_relabel import kumo_relabel_from_dict
 from r0.modules.priors.lib.latent_confounding import latent_confounding_from_dict
 from r0.modules.priors.lib.measurement_observation import measurement_stages_from_dict
 from r0.modules.priors.lib.missingness import missingness_plan_from_dict
@@ -15,6 +16,7 @@ from r0.modules.priors.lib.observation_sequence import (
     ConfoundingObservationStage,
     EncodingObservationStage,
     ImputationObservationStage,
+    KumoRelabelObservationStage,
     MaskObservationStage,
     MeasurementObservationStage,
     MomentObservationStage,
@@ -22,12 +24,14 @@ from r0.modules.priors.lib.observation_sequence import (
     ObservationStage,
     QuantileObservationStage,
     QueryShiftObservationStage,
+    SubgroupObservationStage,
     TargetNoiseObservationStage,
     TargetTransformObservationStage,
 )
 from r0.modules.priors.lib.quantile_observation import quantile_specs_from_dict
 from r0.modules.priors.lib.query_shift import query_shift_specs_from_dict
 from r0.modules.priors.lib.representatives import encode
+from r0.modules.priors.lib.subgroup_observation import subgroup_observation_from_dict
 from r0.modules.priors.lib.support_moments import support_moment_specs_from_dict
 from r0.modules.priors.lib.target_noise import target_noise_from_dict
 from r0.modules.priors.lib.target_transform import target_transform_from_dict
@@ -73,12 +77,18 @@ def _decode_sequence(
             stage = MeasurementObservationStage(measurement_stages_from_dict(control.get("specs")))
         elif kind == "confounding":
             stage = ConfoundingObservationStage(latent_confounding_from_dict(control.get("plan")))
+        elif kind == "subgroup":
+            stage = SubgroupObservationStage(subgroup_observation_from_dict(control.get("plan")))
         elif kind == "query-shifts":
             stage = QueryShiftObservationStage(query_shift_specs_from_dict(control.get("specs")))
         elif kind == "encoding":
             stage = EncodingObservationStage(column_encodings_from_dict(control.get("specs")))
         elif kind == "target-transform":
             stage = TargetTransformObservationStage(target_transform_from_dict(control.get("plan")))
+        elif kind == "kumo-relabel":
+            stage = KumoRelabelObservationStage(
+                kumo_relabel_from_dict(cast(dict[str, Any], control.get("plan")))
+            )
         elif kind == "target-noise":
             stage = TargetNoiseObservationStage(target_noise_from_dict(control.get("plan")))
         elif kind == "mask":

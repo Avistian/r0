@@ -1,0 +1,304 @@
+{
+  "I2.node.04": [
+    "docs/issue-28-i2-graph-node-audit.md:27",
+    "docs/issue-28-i2-structure-audit.md:33"
+  ],
+  "I2.node.05": [
+    "docs/issue-28-i2-graph-node-audit.md:28",
+    "docs/issue-28-i2-structure-audit.md:34",
+    "docs/issue-28-pipeline-family-plan.md:15",
+    "docs/issue-28-sampled-innovations.md:94"
+  ],
+  "I2.node.06": [
+    "docs/issue-28-atomic-delivery.md:63",
+    "docs/issue-28-i2-graph-node-audit.md:29",
+    "docs/issue-28-i2-structure-audit.md:35"
+  ],
+  "I2.node.07": [
+    "docs/issue-28-atomic-delivery.md:64",
+    "docs/issue-28-i2-graph-node-audit.md:30",
+    "docs/issue-28-i2-structure-audit.md:36"
+  ],
+  "I2.node.08": [
+    "docs/issue-28-atomic-delivery.md:65",
+    "docs/issue-28-i2-graph-node-audit.md:31",
+    "docs/issue-28-i2-structure-audit.md:37"
+  ],
+  "I2.node.09": [
+    "docs/issue-28-atomic-delivery.md:66",
+    "docs/issue-28-i2-graph-node-audit.md:32",
+    "docs/issue-28-i2-structure-audit.md:38"
+  ],
+  "I2.node.10": [
+    "docs/issue-28-atomic-delivery.md:67",
+    "docs/issue-28-i2-graph-node-audit.md:33",
+    "docs/issue-28-i2-structure-audit.md:39"
+  ],
+  "I2.node.11": [
+    "docs/issue-28-atomic-delivery.md:68",
+    "docs/issue-28-i2-graph-node-audit.md:34",
+    "docs/issue-28-i2-structure-audit.md:40"
+  ],
+  "I2.node.12": [
+    "docs/issue-28-i2-graph-node-audit.md:35",
+    "docs/issue-28-i2-structure-audit.md:41"
+  ],
+  "I2.node.13": [
+    "docs/issue-28-atomic-delivery.md:69",
+    "docs/issue-28-i2-graph-node-audit.md:36",
+    "docs/issue-28-i2-structure-audit.md:42"
+  ],
+  "I2.category.01": [
+    "docs/issue-28-atomic-delivery.md:159",
+    "docs/issue-28-categorical-converter-plan.md:55",
+    "docs/issue-28-i2-category-audit.md:15",
+    "docs/issue-28-pipeline-family-plan.md:21"
+  ],
+  "I2.category.02": [
+    "docs/issue-28-atomic-delivery.md:160",
+    "docs/issue-28-i2-category-audit.md:16"
+  ],
+  "I2.category.03": [
+    "docs/issue-28-atomic-delivery.md:161",
+    "docs/issue-28-i2-category-audit.md:17"
+  ],
+  "I2.category.04": [
+    "docs/issue-28-atomic-delivery.md:162",
+    "docs/issue-28-i2-category-audit.md:18"
+  ],
+  "I2.category.05": [
+    "docs/issue-28-atomic-delivery.md:163",
+    "docs/issue-28-i2-category-audit.md:19"
+  ],
+  "I2.category.06": [
+    "docs/issue-28-atomic-delivery.md:164",
+    "docs/issue-28-i2-category-audit.md:20"
+  ],
+  "I2.category.07": [
+    "docs/issue-28-atomic-delivery.md:165",
+    "docs/issue-28-i2-category-audit.md:21"
+  ],
+  "I2.category.08": [
+    "docs/issue-28-i2-category-audit.md:22"
+  ],
+  "I2.category.09": [
+    "docs/issue-28-i2-category-audit.md:23"
+  ],
+  "I2.category.10": [
+    "docs/issue-28-i2-category-audit.md:24"
+  ],
+  "I2.category.11": [
+    "docs/issue-28-i2-category-audit.md:25"
+  ],
+  "I2.category.12": [
+    "docs/issue-28-i2-category-audit.md:26"
+  ],
+  "I2.category.13": [
+    "docs/issue-28-i2-category-audit.md:27"
+  ],
+  "I2.category.14": [
+    "docs/issue-28-i2-category-audit.md:28"
+  ],
+  "I2.category.15": [
+    "docs/issue-28-i2-category-audit.md:29"
+  ],
+  "I2.category.16": [
+    "docs/issue-28-i2-category-audit.md:30"
+  ],
+  "I2.category.17": [
+    "docs/issue-28-i2-category-audit.md:31"
+  ],
+  "I2.category.18": [
+    "docs/issue-28-i2-category-audit.md:32"
+  ],
+  "I2.category.19": [
+    "docs/issue-28-i2-category-audit.md:33"
+  ],
+  "I2.category.20": [
+    "docs/issue-28-i2-category-audit.md:34"
+  ],
+  "I2.converter.01": [
+    "docs/issue-28-i2-graph-node-audit.md:37",
+    "docs/issue-28-i2-structure-audit.md:60",
+    "docs/issue-28-node-pipelines.md:198",
+    "docs/issue-28-sampled-numerical-pipelines.md:50"
+  ],
+  "I2.converter.02": [
+    "docs/issue-28-calibrated-transforms.md:8",
+    "docs/issue-28-i2-graph-node-audit.md:38",
+    "docs/issue-28-i2-structure-audit.md:61",
+    "docs/issue-28-node-pipelines.md:199"
+  ],
+  "I2.converter.03": [
+    "docs/issue-28-i2-graph-node-audit.md:39",
+    "docs/issue-28-i2-structure-audit.md:62",
+    "docs/issue-28-implementation.md:264",
+    "docs/issue-28-node-pipelines.md:201",
+    "docs/issue-28-root-input-converters.md:92"
+  ],
+  "I2.converter.02.graph": [
+    "docs/issue-28-i2-graph-node-audit.md:40",
+    "docs/issue-28-i2-structure-audit.md:63",
+    "docs/issue-28-node-pipelines.md:199"
+  ],
+  "I2.converter.03.graph": [
+    "docs/issue-28-i2-graph-node-audit.md:41",
+    "docs/issue-28-i2-structure-audit.md:64",
+    "docs/issue-28-root-input-converters.md:93"
+  ],
+  "I2.measurement.01": [
+    "docs/issue-28-node-pipelines.md:200",
+    "docs/issue-28-sampled-numerical-pipelines.md:51"
+  ],
+  "I2.activation.01": [
+    "docs/issue-28-i2-activation-audit.md:12",
+    "docs/issue-28-nonlinear-mechanisms.md:184"
+  ],
+  "I2.activation.02": [
+    "docs/issue-28-i2-activation-audit.md:13"
+  ],
+  "I2.activation.03": [
+    "docs/issue-28-i2-activation-audit.md:14"
+  ],
+  "I2.activation.04": [
+    "docs/issue-28-i2-activation-audit.md:15"
+  ],
+  "I2.activation.05": [
+    "docs/issue-28-i2-activation-audit.md:16"
+  ],
+  "I2.activation.06": [
+    "docs/issue-28-i2-activation-audit.md:17"
+  ],
+  "I2.activation.07": [
+    "docs/issue-28-i2-activation-audit.md:18"
+  ],
+  "I2.activation.08": [
+    "docs/issue-28-i2-activation-audit.md:19"
+  ],
+  "I2.activation.09": [
+    "docs/issue-28-i2-activation-audit.md:20",
+    "docs/issue-28-nonlinear-mechanisms.md:185"
+  ],
+  "I2.activation.10": [
+    "docs/issue-28-i2-activation-audit.md:21"
+  ],
+  "I2.activation.11": [
+    "docs/issue-28-i2-activation-audit.md:22"
+  ],
+  "I2.activation.12": [
+    "docs/issue-28-i2-activation-audit.md:23"
+  ],
+  "I2.activation.13": [
+    "docs/issue-28-i2-activation-audit.md:24",
+    "docs/issue-28-nonlinear-mechanisms.md:186"
+  ],
+  "I2.activation.14": [
+    "docs/issue-28-i2-activation-audit.md:25"
+  ],
+  "I2.activation.15": [
+    "docs/issue-28-i2-activation-audit.md:26"
+  ],
+  "I2.activation.16": [
+    "docs/issue-28-i2-activation-audit.md:27"
+  ],
+  "I2.activation.17": [
+    "docs/issue-28-i2-activation-audit.md:28"
+  ],
+  "I2.activation.18": [
+    "docs/issue-28-activation-priors.md:134",
+    "docs/issue-28-i2-activation-audit.md:42",
+    "docs/issue-28-nonlinear-mechanisms.md:187"
+  ],
+  "I2.activation.19": [
+    "docs/issue-28-i2-activation-audit.md:43"
+  ],
+  "I2.activation.20": [
+    "docs/issue-28-i2-activation-audit.md:44",
+    "docs/issue-28-nonlinear-mechanisms.md:188",
+    "docs/issue-28-standardization.md:100"
+  ],
+  "I2.activation.21": [
+    "docs/issue-28-i2-activation-audit.md:45"
+  ],
+  "I2.activation.22": [
+    "docs/issue-28-i2-activation-audit.md:46"
+  ],
+  "I2.activation.23": [
+    "docs/issue-28-i2-activation-audit.md:47",
+    "docs/issue-28-standardization.md:100"
+  ],
+  "I2.activation.24": [
+    "docs/issue-28-i2-activation-audit.md:48"
+  ],
+  "M2.mechanism.08": [
+    "docs/issue-28-atomic-delivery.md:70"
+  ],
+  "M2.mechanism.09": [
+    "docs/issue-28-atomic-delivery.md:71"
+  ],
+  "M2.mechanism.10": [
+    "docs/issue-28-atomic-delivery.md:72"
+  ],
+  "M2.mechanism.11": [
+    "docs/issue-28-atomic-delivery.md:73"
+  ],
+  "M2.mechanism.12": [
+    "docs/issue-28-atomic-delivery.md:74"
+  ],
+  "M2.mechanism.13": [
+    "docs/issue-28-atomic-delivery.md:75"
+  ],
+  "M2.mechanism.14": [
+    "docs/issue-28-standardization.md:97"
+  ],
+  "L2.structure.04": [
+    "docs/issue-28-structural-topologies.md:13"
+  ],
+  "L2.structure.07": [
+    "docs/issue-28-structural-topologies.md:14"
+  ],
+  "L2.structure.08": [
+    "docs/issue-28-structural-topologies.md:15"
+  ],
+  "L2.structure.09": [
+    "docs/issue-28-structural-topologies.md:16"
+  ],
+  "L2.structure.10": [
+    "docs/issue-28-structural-topologies.md:17"
+  ],
+  "A1.structure.07": [
+    "docs/issue-28-atomic-delivery.md:93"
+  ],
+  "A1.structure.09": [
+    "docs/issue-28-atomic-delivery.md:94",
+    "docs/issue-28-class-frequencies.md:49"
+  ],
+  "K1.structure.01": [
+    "docs/issue-28-activation-priors.md:127"
+  ],
+  "K1.structure.02": [
+    "docs/issue-28-activation-priors.md:124"
+  ],
+  "K1.structure.09": [
+    "docs/issue-28-atomic-delivery.md:120"
+  ],
+  "K1.structure.10": [
+    "docs/issue-28-atomic-delivery.md:121"
+  ],
+  "K1.structure.16": [
+    "docs/issue-28-atomic-delivery.md:95"
+  ],
+  "G1.structure.01": [
+    "docs/issue-28-atomic-delivery.md:196"
+  ],
+  "P3.structure.01": [
+    "docs/issue-28-atomic-delivery.md:217"
+  ],
+  "P3.structure.02": [
+    "docs/issue-28-atomic-delivery.md:207",
+    "docs/issue-28-spatial-functions.md:3"
+  ],
+  "P3.structure.03": [
+    "docs/issue-28-atomic-delivery.md:247"
+  ]
+}

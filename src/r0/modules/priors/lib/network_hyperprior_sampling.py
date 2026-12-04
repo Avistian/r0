@@ -7,6 +7,7 @@ import numpy as np
 from r0.modules.priors.lib.function_metadata import admit_function_metadata
 from r0.modules.priors.lib.generator_snapshot import snapshot_generator
 from r0.modules.priors.lib.network_hyperprior_records import (
+    NetworkDropoutHyperpriorRequest,
     NetworkHyperpriorRequest,
     SampledHyperpriorNetwork,
 )
@@ -26,7 +27,7 @@ def sample_hyperprior_network(
     named_rng: np.random.Generator,
     raw_rng: np.random.Generator,
 ) -> SampledHyperpriorNetwork:
-    if type(request) is not NetworkHyperpriorRequest:
+    if type(request) not in (NetworkHyperpriorRequest, NetworkDropoutHyperpriorRequest):
         raise ValueError("profile sampling requires a frozen hyperprior request")
     request.admit()
     with raw_transactions({"hyper": hyper_rng, "named": named_rng, "raw": raw_rng}, None) as (
@@ -81,11 +82,22 @@ def sample_hyperprior_network(
                 )
                 records.append(chosen)
                 bias = chosen.value
+            dropout = request.template.dropout
+            if type(request) is NetworkDropoutHyperpriorRequest:
+                chosen_dropout = realize_scalar(
+                    resolve_scalar_law(request.dropout, rng, capture, "dropout"),
+                    rng,
+                    capture,
+                    "dropout",
+                )
+                records.append(chosen_dropout)
+                dropout = chosen_dropout.value
             effective = replace(
                 request.template,
                 widths=(*widths, *request.template.widths),
                 weight_scale=weight.value,
                 bias_scale=bias,
+                dropout=dropout,
             )
         inner = sample_network(effective, named_rng=streams["named"], raw_rng=streams["raw"])
         result = SampledHyperpriorNetwork(

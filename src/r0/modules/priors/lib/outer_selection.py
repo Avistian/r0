@@ -80,7 +80,14 @@ def unwrap_source_selection(task: TrainingTask) -> TrainingTask:
     if "outer_selection" not in record:
         return task
     receipt = record.pop("outer_selection")
-    if type(receipt) is not dict or set(cast(dict[str, Any], receipt)) != {
+    from r0.modules.priors.lib.m2_outer_contract import RECEIPT_VERSION, validate_m2_receipt
+
+    if type(receipt) is not dict:
+        raise ValueError("categorical source receipt fields differ")
+    receipt = cast(dict[str, Any], receipt)
+    if receipt.get("version") == RECEIPT_VERSION:
+        receipt = validate_m2_receipt(receipt)
+    if set(receipt) != {
         "version",
         "policy_id",
         "weights",
@@ -92,7 +99,6 @@ def unwrap_source_selection(task: TrainingTask) -> TrainingTask:
         "numpy_version",
     }:
         raise ValueError("categorical source receipt fields differ")
-    receipt = cast(dict[str, Any], receipt)
     weights = receipt["weights"]
     if (
         type(weights) is not list

@@ -5,7 +5,12 @@ from dataclasses import dataclass
 from r0.modules.priors.lib.generator_snapshot import GeneratorSnapshot
 from r0.modules.priors.lib.network_innovation_plan import NetworkInnovationPlan
 from r0.modules.priors.lib.network_recipe import NetworkRecipe
-from r0.modules.priors.lib.network_scalar_priors import NetworkScalarPrior, NetworkScalarValue
+from r0.modules.priors.lib.network_scalar_priors import (
+    NetworkBetaPrior,
+    NetworkGammaPrior,
+    NetworkScalarPrior,
+    NetworkScalarValue,
+)
 from r0.modules.priors.lib.raw_draw_records import RawDrawLimits, RawDrawRecord
 
 
@@ -27,10 +32,11 @@ class NetworkInnovationRequest:
     def __post_init__(self) -> None:
         if (
             self.version != "network-innovation-request-v1"
-            or type(self.scale) is not NetworkScalarPrior
-            or type(self.mean) is not NetworkScalarPrior
+            or type(self.scale) not in (NetworkScalarPrior, NetworkBetaPrior, NetworkGammaPrior)
+            or type(self.mean) not in (NetworkScalarPrior, NetworkBetaPrior, NetworkGammaPrior)
             or self.importance is not None
-            and type(self.importance) is not NetworkScalarPrior
+            and type(self.importance)
+            not in (NetworkScalarPrior, NetworkBetaPrior, NetworkGammaPrior)
             or self.scale_scope not in ("shared", "per-block", "per-channel")
             or self.mean_scope not in ("shared", "per-block", "per-channel")
             or self.channel_scale not in ("shared", "half-normal")

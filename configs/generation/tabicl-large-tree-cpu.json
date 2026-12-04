@@ -1,0 +1,36 @@
+{
+  "causal_limits": {
+    "node_channels": 1024,
+    "nodes": 1024,
+    "parameters": 40000000,
+    "total_channels": 8192,
+    "working_bytes": 4294967296
+  },
+  "construction": {
+    "controls_json": "{\"request\": {\"activation_options\": {\"diverse\": true, \"individual\": false, \"profile\": \"pinned-code\", \"random_functions\": true, \"scale\": true}, \"addressing\": {\"engine\": \"PCG64\", \"group_size\": 1, \"logical_batch_size\": 512, \"seed\": 0, \"subgroup_size\": 1, \"version\": \"tabicl-logical-addressing-r0-v1\"}, \"is_causal\": false, \"limits\": {\"node_channels\": 1024, \"nodes\": 1024, \"parameters\": 40000000, \"total_channels\": 8192, \"working_bytes\": 4294967296}, \"max_classes\": 2, \"mechanism_policy\": \"tree\", \"raw_limits\": {\"draws\": 100000, \"numbers\": 4000000, \"state_bytes\": 1048576, \"working_bytes\": 536870912}, \"shape_options\": {\"log_n_features\": false, \"log_seq_len\": false, \"max_features\": 2, \"max_seq_len\": 60000, \"max_train_size\": 0.5, \"min_features\": 2, \"min_seq_len\": null, \"min_train_size\": 0.5, \"raw_limits\": {\"draws\": 100000, \"numbers\": 4000000, \"state_bytes\": 1048576, \"working_bytes\": 536870912}, \"replay_small\": false, \"seq_len_per_gp\": true, \"seq_lens_multiple_of\": 1, \"version\": \"tabicl-9530bd6-shape-large-rows-v1\"}, \"version\": \"tabicl-source-request-r0-v1\"}, \"task\": {\"active_features\": 1, \"class_offsets\": [], \"classes\": 0, \"context_rows\": 8, \"features\": 1, \"noise_ratio\": 0.0, \"rows\": 16, \"separation\": 1.0, \"signal_features\": 1, \"split\": 0, \"task_type\": \"regression\", \"version\": \"linear-v1\"}, \"topology\": \"tabicl-source\", \"version\": \"tabicl-source-construction-r0-v1\"}",
+    "seed": 0
+  },
+  "count": 1,
+  "device": "cpu",
+  "group_size": 64,
+  "max_bytes": 268435456,
+  "max_seconds": 900,
+  "observation": null,
+  "recipe": {
+    "active_features": 1,
+    "class_offsets": [],
+    "classes": 0,
+    "context_rows": 8,
+    "features": 1,
+    "noise_ratio": 0.0,
+    "rows": 16,
+    "separation": 1.0,
+    "signal_features": 1,
+    "split": 0,
+    "task_type": "regression",
+    "version": "linear-v1"
+  },
+  "sampling": null,
+  "seed": 33,
+  "start": 0
+}

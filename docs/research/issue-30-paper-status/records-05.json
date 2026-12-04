@@ -1,0 +1,262 @@
+[
+  {
+    "original": {
+      "id": "OP.observation.05",
+      "option": "Log-type shift",
+      "source": "OP 2.2/2.3/2.4",
+      "disposition": "INTERFACE_30",
+      "notes": ""
+    },
+    "status": "implemented_verified",
+    "public_interfaces": [
+      "MeasurementStage",
+      "draw_measurements"
+    ],
+    "documentation": [
+      "docs/issue-30-measurements.md"
+    ],
+    "verified_scope": "Existing signed-power, signed-log1p, affine and exponential stages have independently specified formula/order/RNG checks. Only the matching named equation is claimed for each row, not every monotone/skew correction procedure.",
+    "remaining": "The component equations are verified within declared controls; source parameter/gate distributions and complete paper assembly remain unverified.",
+    "evidence": [
+      "tests/priors/test_measurement_pipeline.py",
+      "docs/research/issue-30-paper-status/existing-operator-proof.json"
+    ],
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "next_owner": "issue30"
+  },
+  {
+    "original": {
+      "id": "OP.observation.06",
+      "option": "Rank Gaussianization",
+      "source": "OP 2.2/2.3/2.4",
+      "disposition": "INTERFACE_30",
+      "notes": ""
+    },
+    "status": "implemented_verified",
+    "public_interfaces": [
+      "QuantileColumnSpec",
+      "fit_quantile_map"
+    ],
+    "documentation": [
+      "docs/issue-30-quantile-maps.md"
+    ],
+    "verified_scope": "Existing context-fitted empirical-rank interpolation and normal-score transform have hand-value/tie/singleton/query-invariance checks and archived context-only composition. This is finite empirical Gaussianization, not exact population normality.",
+    "remaining": "The component equations are verified within declared controls; source parameter/gate distributions and complete paper assembly remain unverified.",
+    "evidence": [
+      "tests/priors/test_quantile_map.py",
+      "docs/research/issue-30-paper-status/existing-operator-proof.json"
+    ],
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "next_owner": "issue30"
+  },
+  {
+    "original": {
+      "id": "OP.observation.07",
+      "option": "Polynomial feature augmentation",
+      "source": "OP 2.2/2.3/2.4",
+      "disposition": "INTERFACE_30",
+      "notes": ""
+    },
+    "status": "implemented_verified",
+    "public_interfaces": [
+      "MeasurementStage",
+      "draw_measurements"
+    ],
+    "documentation": [
+      "docs/issue-30-measurements.md"
+    ],
+    "verified_scope": "Sparse authored quadratic products/squares and cross-products are verified by literal polynomial equations and archive restoration. They replace selected/reserved columns at fixed width; arbitrary-degree or appended-width augmentation is not claimed.",
+    "remaining": "Degree-two fixed-width polynomial capability is delivered; sampled higher-degree laws and automatic feature-width expansion remain unverified/not supplied by this stage.",
+    "evidence": [
+      "tests/priors/test_quadratic_measurement.py",
+      "docs/research/issue-30-paper-status/existing-operator-proof.json"
+    ],
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "next_owner": "issue30"
+  },
+  {
+    "original": {
+      "id": "OP.observation.08",
+      "option": "Low-rank feature projection",
+      "source": "OP 2.2/2.3/2.4",
+      "disposition": "INTERFACE_30",
+      "notes": ""
+    },
+    "status": "implemented_verified",
+    "public_interfaces": [
+      "MeasurementStage",
+      "draw_measurements"
+    ],
+    "documentation": [
+      "docs/issue-30-measurements.md"
+    ],
+    "verified_scope": "Existing fixed-width declared matrix maps cover low-rank/redundant projections and copied feature channels, composable with independent observation noise. Hand matrices, order, original-source restoration and archive checks are inspected.",
+    "remaining": "Random matrix/rank/source gate laws and automatic appended-feature allocation remain unverified. Fixed-width numeric mapping is the verified capability.",
+    "evidence": [
+      "tests/priors/test_linear_measurement.py",
+      "docs/research/issue-30-paper-status/existing-operator-proof.json"
+    ],
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "next_owner": "issue30"
+  },
+  {
+    "original": {
+      "id": "OP.observation.09",
+      "option": "Noisy duplicate features",
+      "source": "OP 2.2/2.3/2.4",
+      "disposition": "INTERFACE_30",
+      "notes": ""
+    },
+    "status": "implemented_verified",
+    "public_interfaces": [
+      "MeasurementStage",
+      "draw_measurements"
+    ],
+    "documentation": [
+      "docs/issue-30-measurements.md"
+    ],
+    "verified_scope": "Existing fixed-width declared matrix maps cover low-rank/redundant projections and copied feature channels, composable with independent observation noise. Hand matrices, order, original-source restoration and archive checks are inspected.",
+    "remaining": "Random matrix/rank/source gate laws and automatic appended-feature allocation remain unverified. Fixed-width numeric mapping is the verified capability.",
+    "evidence": [
+      "tests/priors/test_linear_measurement.py",
+      "docs/research/issue-30-paper-status/existing-operator-proof.json"
+    ],
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "next_owner": "issue30"
+  },
+  {
+    "original": {
+      "id": "OP.observation.10",
+      "option": "Random linear features",
+      "source": "OP 2.2/2.3/2.4",
+      "disposition": "INTERFACE_30",
+      "notes": ""
+    },
+    "status": "implemented_verified",
+    "public_interfaces": [
+      "MeasurementStage",
+      "draw_measurements"
+    ],
+    "documentation": [
+      "docs/issue-30-measurements.md"
+    ],
+    "verified_scope": "Existing fixed-width declared matrix maps cover low-rank/redundant projections and copied feature channels, composable with independent observation noise. Hand matrices, order, original-source restoration and archive checks are inspected.",
+    "remaining": "Random matrix/rank/source gate laws and automatic appended-feature allocation remain unverified. Fixed-width numeric mapping is the verified capability.",
+    "evidence": [
+      "tests/priors/test_linear_measurement.py",
+      "docs/research/issue-30-paper-status/existing-operator-proof.json"
+    ],
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "next_owner": "issue30"
+  },
+  {
+    "original": {
+      "id": "OP.observation.11",
+      "option": "Student-t tails",
+      "source": "OP 2.2/2.3/2.4",
+      "disposition": "INTERFACE_30",
+      "notes": ""
+    },
+    "status": "implemented_verified",
+    "public_interfaces": [
+      "MeasurementStage",
+      "draw_measurements"
+    ],
+    "documentation": [
+      "docs/issue-30-measurements.md"
+    ],
+    "verified_scope": "Independent raw-draw/formula checks verify declared Student-t, Gaussian, shared Gaussian, heteroscedastic and sparse gated-outlier measurement components. Only the law corresponding to the original option is claimed.",
+    "remaining": "The component equations are verified within declared controls; source parameter/gate distributions and complete paper assembly remain unverified.",
+    "evidence": [
+      "tests/priors/test_measurement_pipeline.py",
+      "docs/research/issue-30-paper-status/existing-operator-proof.json"
+    ],
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "next_owner": "issue30"
+  },
+  {
+    "original": {
+      "id": "OP.observation.12",
+      "option": "Pareto-like tails",
+      "source": "OP 2.2/2.3/2.4",
+      "disposition": "INTERFACE_30",
+      "notes": ""
+    },
+    "status": "implemented_verified",
+    "public_interfaces": [
+      "MeasurementStage",
+      "draw_measurements"
+    ],
+    "documentation": [
+      "docs/issue-30-marginal-observations.md"
+    ],
+    "verified_scope": "Literal and RNG oracles verify Pareto inverse-CDF, conditional Beta draws, sigmoid and Kumaraswamy CDF on explicit domains. Beta conditional mixtures are not a single Beta marginal; Kumaraswamy CDF is not its inverse, and Pareto needs a uniform driver.",
+    "remaining": "Exact source input normalization, a/b/shape distributions and pipeline placement remain qualified. The matching conditional numeric map exists; no unconditional marginal-law or full-paper equivalence claim.",
+    "evidence": [
+      "tests/priors/test_marginal_measurement.py",
+      "docs/research/issue-30-paper-status/existing-operator-proof.json"
+    ],
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "next_owner": "issue30"
+  },
+  {
+    "original": {
+      "id": "OP.observation.13",
+      "option": "Beta bounded values",
+      "source": "OP 2.2/2.3/2.4",
+      "disposition": "INTERFACE_30",
+      "notes": ""
+    },
+    "status": "implemented_verified",
+    "public_interfaces": [
+      "MeasurementStage",
+      "draw_measurements"
+    ],
+    "documentation": [
+      "docs/issue-30-marginal-observations.md"
+    ],
+    "verified_scope": "Literal and RNG oracles verify Pareto inverse-CDF, conditional Beta draws, sigmoid and Kumaraswamy CDF on explicit domains. Beta conditional mixtures are not a single Beta marginal; Kumaraswamy CDF is not its inverse, and Pareto needs a uniform driver.",
+    "remaining": "Exact source input normalization, a/b/shape distributions and pipeline placement remain qualified. The matching conditional numeric map exists; no unconditional marginal-law or full-paper equivalence claim.",
+    "evidence": [
+      "tests/priors/test_marginal_measurement.py",
+      "docs/research/issue-30-paper-status/existing-operator-proof.json"
+    ],
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "next_owner": "issue30"
+  },
+  {
+    "original": {
+      "id": "OP.observation.14",
+      "option": "Sigmoid bounded values",
+      "source": "OP 2.2/2.3/2.4",
+      "disposition": "INTERFACE_30",
+      "notes": ""
+    },
+    "status": "implemented_verified",
+    "public_interfaces": [
+      "MeasurementStage",
+      "draw_measurements"
+    ],
+    "documentation": [
+      "docs/issue-30-marginal-observations.md"
+    ],
+    "verified_scope": "Literal and RNG oracles verify Pareto inverse-CDF, conditional Beta draws, sigmoid and Kumaraswamy CDF on explicit domains. Beta conditional mixtures are not a single Beta marginal; Kumaraswamy CDF is not its inverse, and Pareto needs a uniform driver.",
+    "remaining": "Exact source input normalization, a/b/shape distributions and pipeline placement remain qualified. The matching conditional numeric map exists; no unconditional marginal-law or full-paper equivalence claim.",
+    "evidence": [
+      "tests/priors/test_marginal_measurement.py",
+      "docs/research/issue-30-paper-status/existing-operator-proof.json"
+    ],
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "next_owner": "issue30"
+  }
+]

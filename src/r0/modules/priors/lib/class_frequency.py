@@ -37,6 +37,30 @@ class ClassFrequencyPrior:
 
 
 @dataclass(frozen=True, slots=True)
+class SupportRankClassPrior(ClassFrequencyPrior):
+    version: str = "dirichlet-support-rank-prior-r0-v1"
+
+    def __post_init__(self) -> None:
+        if self.version != "dirichlet-support-rank-prior-r0-v1":
+            raise ValueError("unsupported support rank prior version")
+        ClassFrequencyPrior(self.concentration)
+
+
+def class_frequency_prior_from_dict(data: dict[str, Any]) -> ClassFrequencyPrior:
+    if type(data) is not dict or set(data) != {"concentration", "version"}:
+        raise ValueError("class frequency prior fields differ")
+    values = data["concentration"]
+    if type(values) not in (tuple, list) or not 2 <= len(values) <= 1024:
+        raise ValueError("class frequency concentrations require a bounded array")
+    prior_type = (
+        SupportRankClassPrior
+        if data["version"] == "dirichlet-support-rank-prior-r0-v1"
+        else ClassFrequencyPrior
+    )
+    return prior_type(tuple(values), data["version"])
+
+
+@dataclass(frozen=True, slots=True)
 class ClassFrequencyFit:
     prior: ClassFrequencyPrior
     calibration: tuple[float, ...]
@@ -74,7 +98,7 @@ def fit_class_frequencies(
     raw_limits: RawDrawLimits = _RAW_LIMITS,
 ) -> ClassFrequencyFit:
     """Fit scalar cutpoints to supplied rows; do not enforce finite-sample class counts."""
-    if type(prior) is not ClassFrequencyPrior:
+    if type(prior) not in (ClassFrequencyPrior, SupportRankClassPrior):
         raise ValueError("class frequency requires a frozen prior")
     if type(values) is not np.ndarray or values.ndim != 1 or values.dtype != np.float64:
         raise ValueError("class frequency requires a one-dimensional float64 population")
@@ -107,10 +131,20 @@ def fit_class_frequencies(
         if np.any(probabilities <= 0):
             raise ValueError("Dirichlet normalization underflow; no repair")
         with np.errstate(over="ignore", invalid="ignore"):
-            cutpoints = cast(
-                NDArray[np.float64],
-                np.quantile(values, probabilities.cumsum()[:-1], method="linear"),
-            )
+            if type(prior) is SupportRankClassPrior:
+                # Explicit inverse empirical CDF: observed support order statistics,
+                # with right-sided class assignment retaining tied/absent classes.
+                indices = np.maximum(
+                    0, np.ceil(len(values) * probabilities.cumsum()[:-1]).astype(np.int64) - 1
+                )
+                if np.any(indices >= len(values)):
+                    raise ValueError("invalid cumulative class mass; no repair")
+                cutpoints = np.sort(values)[indices]
+            else:
+                cutpoints = cast(
+                    NDArray[np.float64],
+                    np.quantile(values, probabilities.cumsum()[:-1], method="linear"),
+                )
         if not np.isfinite(cutpoints).all():
             raise ValueError("nonfinite class frequency thresholds; no repair")
         calibration = tuple(map(float, values))
@@ -125,6 +159,9 @@ def fit_class_frequencies(
             snapshot_generator(streams["raw"]),
             limits,
             raw_limits,
+            "dirichlet-support-rank-class-fit-r0-v1"
+            if type(prior) is SupportRankClassPrior
+            else "dirichlet-quantile-class-fit-r0-v1",
         )
         admit_function_metadata(asdict(result), limits)
         return result
@@ -137,12 +174,15 @@ def class_frequency_fit_from_dict(
     try:
         if set(data) != set(ClassFrequencyFit.__dataclass_fields__):
             raise ValueError("class frequency record fields differ")
-        if data["version"] != "dirichlet-quantile-class-fit-r0-v1":
+        if data["version"] not in (
+            "dirichlet-quantile-class-fit-r0-v1",
+            "dirichlet-support-rank-class-fit-r0-v1",
+        ):
             raise ValueError("unsupported class frequency fit version")
         prior_data = data["prior"]
         if set(prior_data) != {"concentration", "version"}:
             raise ValueError("class frequency prior fields differ")
-        prior = ClassFrequencyPrior(tuple(prior_data["concentration"]), prior_data["version"])
+        prior = class_frequency_prior_from_dict(prior_data)
         calibration = data["calibration"]
         if type(calibration) not in (tuple, list):
             raise ValueError("class frequency calibration requires a sequence")

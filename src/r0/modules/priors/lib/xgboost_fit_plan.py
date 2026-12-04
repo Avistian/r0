@@ -28,7 +28,10 @@ class XGBoostFitPlan:
     version: str = "independent-xgboost-hist-fit-plan-v1"
 
     def __post_init__(self) -> None:
-        if self.version != "independent-xgboost-hist-fit-plan-v1" or self.objective not in (
+        if self.version not in (
+            "independent-xgboost-hist-fit-plan-v1",
+            "independent-xgboost-hist-large-rows-v1",
+        ) or self.objective not in (
             "reg:squarederror",
             "binary:logistic",
             "multi:softprob",
@@ -37,13 +40,22 @@ class XGBoostFitPlan:
         for value, low, high in (
             (self.input_width, 1, 256),
             (self.output_width, 1, 100),
-            (self.rows, 32, 1024),
+            (
+                self.rows,
+                32,
+                60000 if self.version == "independent-xgboost-hist-large-rows-v1" else 1024,
+            ),
             (self.estimators, 1, 32),
             (self.depth, 1, 8),
             (self.max_bin, 2, 256),
         ):
             if type(value) is not int or not low <= value <= high:
                 raise ValueError("XGBoost fit geometry exceeds its exploration bounds")
+        if (
+            self.version == "independent-xgboost-hist-large-rows-v1"
+            and self.rows * max(self.input_width, self.target_width) > 1048576
+        ):
+            raise ValueError("large-row XGBoost exceeds retained primitive array limit")
         if self.objective == "multi:softprob" and self.output_width < 2:
             raise ValueError("multiclass fitting requires at least two outputs")
         for value in (self.learning_rate, self.subsample, self.colsample_bytree):

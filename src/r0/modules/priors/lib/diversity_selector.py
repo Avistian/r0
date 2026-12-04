@@ -1,10 +1,21 @@
 """Explicit r0 column-diversity adaptations of Mitra-v2 section 2.3 selectors."""
 
 from dataclasses import dataclass
+from typing import overload
 
 import numpy as np
 from numpy.typing import NDArray
 
+from r0.modules.priors.lib.community_selector import (
+    CommunitySelection,
+    CommunitySelectionPlan,
+    select_community_columns,
+)
+from r0.modules.priors.lib.entropy_selector import (
+    EntropySelection,
+    EntropySelectionPlan,
+    select_entropy_columns,
+)
 from r0.modules.priors.lib.joint_point_realization import frozen_matrix
 from r0.modules.priors.lib.weight_geometry import Matrix, matrix_shape
 
@@ -69,9 +80,36 @@ def _farthest(points: NDArray[np.float64], count: int, first: int) -> tuple[int,
     return tuple(selected)
 
 
+@overload
+def select_diverse_columns(
+    values: Matrix, count: int, plan: CommunitySelectionPlan, *, seed: int, kinds: tuple[str, ...]
+) -> CommunitySelection: ...
+
+
+@overload
 def select_diverse_columns(
     values: Matrix, count: int, plan: DiversitySelectionPlan, *, seed: int, kinds: tuple[str, ...]
-) -> DiversitySelection:
+) -> DiversitySelection: ...
+
+
+@overload
+def select_diverse_columns(
+    values: Matrix, count: int, plan: EntropySelectionPlan, *, seed: int, kinds: tuple[str, ...]
+) -> EntropySelection: ...
+
+
+def select_diverse_columns(
+    values: Matrix,
+    count: int,
+    plan: DiversitySelectionPlan | EntropySelectionPlan | CommunitySelectionPlan,
+    *,
+    seed: int,
+    kinds: tuple[str, ...],
+) -> DiversitySelection | EntropySelection | CommunitySelection:
+    if type(plan) is CommunitySelectionPlan:
+        return select_community_columns(values, count, plan, seed=seed, kinds=kinds)
+    if type(plan) is EntropySelectionPlan:
+        return select_entropy_columns(values, count, plan, seed=seed, kinds=kinds)
     rows, columns = matrix_shape(values)
     if (
         type(plan) is not DiversitySelectionPlan

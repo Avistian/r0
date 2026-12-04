@@ -1,0 +1,62 @@
+{
+  "case": "root-converted-raw-47",
+  "recipe_type": "GPRootDAGRecipe",
+  "seed": 47,
+  "task_id": 59,
+  "status": "PASS",
+  "target_max_error": 0.0,
+  "gp_draw_oracles": [
+    {
+      "passed": true,
+      "covariance_max_error": 0.0,
+      "factor_max_error": 1.1102230246251565e-16,
+      "values_max_error": 2.220446049250313e-16,
+      "scope": "RBF covariance and conditional linear algebra; not RNG distribution"
+    }
+  ],
+  "decode_archive_online_identity": "PASS",
+  "wrong_identity_refusal": "PASS",
+  "resume_no_new_tasks": "PASS",
+  "elapsed_seconds_contended": 0.1373575620000338,
+  "archive_sha256": "be6d31198a9663be10bd26d1c8e1505aeba2ecd8e2a7c59625a0868b36af10d8",
+  "recipe_sha256": "48b2c9caed82217f436a8b70be2f7ef1cadeb93eed3b4a975f2b8faddaf6ec34",
+  "actual_targets": [
+    -2.172477657878629,
+    0.12032462554440904,
+    -2.9375986949975785,
+    -0.3250463777789122,
+    -2.0874230633432727,
+    -0.6087997642988296,
+    2.5055184009585267,
+    0.7375123001850721,
+    -0.612379715327187,
+    1.124574962189678,
+    2.506355439848336,
+    -1.4373071991641064,
+    3.053522058791188,
+    1.4353901739150121,
+    -1.9778077524784445,
+    4.710512517306203
+  ],
+  "expected_targets": [
+    -2.172477657878629,
+    0.12032462554440904,
+    -2.9375986949975785,
+    -0.3250463777789122,
+    -2.0874230633432727,
+    -0.6087997642988296,
+    2.5055184009585267,
+    0.7375123001850721,
+    -0.612379715327187,
+    1.124574962189678,
+    2.506355439848336,
+    -1.4373071991641064,
+    3.053522058791188,
+    1.4353901739150121,
+    -1.9778077524784445,
+    4.710512517306203
+  ],
+  "difficulty": "NOT_MEASURED",
+  "source_rng_distribution": "NOT_VERIFIED",
+  "trained": 0
+}

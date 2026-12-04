@@ -1,0 +1,169 @@
+{
+  "cases": [
+    {
+      "archives": {
+        "data-0.zip": "d265b4ec39154700b4c9b2944cadacb83ac886d9b01b416ae3c9fc79915c53b2"
+      },
+      "expected_rows": 1024,
+      "phase": "fixed_1024",
+      "result": {
+        "attempted": 1,
+        "completed": 1,
+        "failed": 0,
+        "pending": 0,
+        "status": "COMPLETE"
+      },
+      "resume_attempted": 0,
+      "rows": 1024,
+      "task_id": 0,
+      "trained": 0,
+      "failure_receipts": []
+    },
+    {
+      "archives": {
+        "data-0.zip": "fcebb01bf3fb6118fa99c7ff6c7a1dbb73b82e6c26ae47e00bdb872c714865e9"
+      },
+      "expected_rows": 1024,
+      "phase": "fixed_1024",
+      "result": {
+        "attempted": 1,
+        "completed": 1,
+        "failed": 0,
+        "pending": 0,
+        "status": "COMPLETE"
+      },
+      "resume_attempted": 0,
+      "rows": 1024,
+      "task_id": 1,
+      "trained": 0,
+      "failure_receipts": []
+    },
+    {
+      "expected_rows": 5504,
+      "phase": "log_1k_40k",
+      "result": {
+        "attempted": 1,
+        "completed": 0,
+        "failed": 1,
+        "pending": 0,
+        "status": "FAILED_TASKS"
+      },
+      "rows": 5504,
+      "task_id": 51200000,
+      "failure_receipts": [
+        {
+          "path": "task-51200000/groups/781/51200000/attempt-0.json",
+          "sha256": "8842bd0536ec6130e5fb03195ff9c27577cadd6273dd701f3711d5f20be71001",
+          "failed": {
+            "51200000": "ValueError: population XGBoost requires 1..1024 actual fit rows"
+          }
+        }
+      ]
+    },
+    {
+      "expected_rows": 24875,
+      "phase": "log_1k_40k",
+      "result": {
+        "attempted": 1,
+        "completed": 0,
+        "failed": 1,
+        "pending": 0,
+        "status": "FAILED_TASKS"
+      },
+      "rows": 24875,
+      "task_id": 51200001,
+      "failure_receipts": [
+        {
+          "path": "task-51200001/groups/781/51200001/attempt-0.json",
+          "sha256": "d179d2e429a6a0565a2ad206b80ad565e1b4aa0cd638d4773a99b3ea7d8d01b8",
+          "failed": {
+            "51200001": "ValueError: invalid sizes, active-feature count or split identity"
+          }
+        }
+      ]
+    },
+    {
+      "expected_rows": 49685,
+      "phase": "uniform_40k_60k",
+      "result": {
+        "attempted": 1,
+        "completed": 0,
+        "failed": 1,
+        "pending": 0,
+        "status": "FAILED_TASKS"
+      },
+      "rows": 49685,
+      "task_id": 52224000,
+      "failure_receipts": [
+        {
+          "path": "task-52224000/groups/796/52224000/attempt-0.json",
+          "sha256": "3a06c9870b714bc9791cb1eca9a01656c14192c629f5b7a8d2d701f180633cab",
+          "failed": {
+            "52224000": "ValueError: invalid sizes, active-feature count or split identity"
+          }
+        }
+      ]
+    },
+    {
+      "expected_rows": 50898,
+      "phase": "uniform_40k_60k",
+      "result": {
+        "attempted": 1,
+        "completed": 0,
+        "failed": 1,
+        "pending": 0,
+        "status": "FAILED_TASKS"
+      },
+      "rows": 50898,
+      "task_id": 52249599,
+      "failure_receipts": [
+        {
+          "path": "task-52249599/groups/797/52249599/attempt-0.json",
+          "sha256": "e9b3ca6ec0e12a4ad70c55b81f6131ed87dce02f737bb76d522d62985c7cfd6c",
+          "failed": {
+            "52249599": "ValueError: invalid sizes, active-feature count or split identity"
+          }
+        }
+      ]
+    }
+  ],
+  "manifest": {
+    "config_sha256": "c347bc75e2d860d1c52e3705dbcd529890e31f22690fdce27f79a6024fee00c5",
+    "curriculum_id": "013063514c766dbcdb55893d559e45c59dae36df528ca6053a6c3850591ec7db",
+    "datasets_per_step": 512,
+    "inventory_id": "I1.boundary.02",
+    "microbatch_sizes": [
+      4,
+      1,
+      1
+    ],
+    "phase_dataset_counts": [
+      51200000,
+      1024000,
+      25600
+    ],
+    "phase_starts": [
+      0,
+      51200000,
+      52224000
+    ],
+    "phase_steps": [
+      100000,
+      2000,
+      50
+    ],
+    "qualification": "Exact paper phase counts/row intervals; r0 addressed streams, integer endpoint conventions, feature cap4 and context fraction0.5. No training or full paper-mixture equivalence claim.",
+    "script_sha256": "e3a9306663c5b16d8d53cf3c6b2ab57498e919034563068907d401c7e41fb5a4",
+    "selected_ids": [
+      0,
+      1,
+      51200000,
+      51200001,
+      52224000,
+      52249599
+    ],
+    "source": "https://arxiv.org/html/2502.05564v1#A4.SS1",
+    "stage3_optimizer_scope": "ICL transformer only; NOT_EXECUTED",
+    "training_consumption": "NOT_MEASURED"
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "requested": 90,
+  "reported": 90,
+  "failed": 0,
+  "source_hash_manifest_sha256": "d1da7ebf65941a3313db9b73340927cdd02fb8e59c138b6167a45569eec986cf",
+  "driver_sha256": "3eabda689258596bfea8cc1c6846ede4978142ed58e9424053ea4232ef5f203f",
+  "scope": "Retained fit-row occupancy; unseen-query occupancy and new native checks NOT_RUN"
+}

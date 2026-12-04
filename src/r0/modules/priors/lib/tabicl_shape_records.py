@@ -123,4 +123,9 @@ class TabICLShapeRecord:
             signal_features=self.features,
             active_features=self.features,
             split=split,
+            version=(
+                "tabicl-large-row-carrier-v1"
+                if self.options.version == "tabicl-9530bd6-shape-large-rows-v1"
+                else "linear-v1"
+            ),
         )

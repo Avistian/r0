@@ -40,7 +40,36 @@ commit hook run the same token checker over **all Git index blobs**, including J
 filenames containing spaces. Staged oversized content remains a failure even if its working
 copy is replaced or deleted. The existing binary, lockfile and workflow exclusions remain.
 Stage edits before checking the intended commit. Both paths also enforce the 1 MiB index
-artifact limit. CI runs the same `make check` after explicit frozen environment setup.
+artifact limit. CI runs static checks and the exhaustive suite after explicit frozen
+environment setup.
+
+### Fast defaults and exhaustive tests
+
+`make test` runs the explicit fast selection in `tests/fast-suite.txt`; `make check`
+runs static checks followed by that selection. The target is under five minutes on
+the development machine. This is a representative regression suite, not evidence
+that the exhaustive generator combinations all passed.
+
+```sh
+make test          # fast regression suite
+make check         # static checks + fast suite
+make test-all      # every test, balanced parallel shards
+make check-all     # static checks + every test
+make test-serial   # every test, one pytest process
+```
+
+The fast selection includes every CLI, comparison, diagnostics, episode, featurizer,
+oracle, replay and workflow test; inexpensive generator/prior test files; and real
+worker completion/timeout plus explorer inspection checks. Selection was informed by
+retained CI timings, then measured locally. Expensive family cross-products,
+calibrated population workflows and extended archive/replay matrices remain in the
+exhaustive suite. No existing test, assertion or parametrization is removed.
+
+Add a test file or node ID to `tests/fast-suite.txt` when it belongs in the fast
+regression set, and remeasure the complete command. New files outside the selected
+directories still run in exhaustive CI. `pytest` without the argument file also
+remains exhaustive. See [shard commands and receipts](docs/ci-test-shards.md) for
+`TEST_JOBS`, logs and full-suite verification.
 
 ## Predictive reference walkthrough
 

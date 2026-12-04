@@ -54,7 +54,11 @@ def tabicl_source_request_from_dict(
     values["activation_options"] = TabICLActivationOptions(
         **gp_fields(values["activation_options"], TabICLActivationOptions)
     )
-    shapes = gp_fields(values["shape_options"], TabICLShapeOptions)
+    shapes = gp_fields(
+        values["shape_options"],
+        TabICLShapeOptions,
+        versions=("tabicl-9530bd6-shape-options-v1", "tabicl-9530bd6-shape-large-rows-v1"),
+    )
     shapes["raw_limits"] = RawDrawLimits(**gp_fields(shapes["raw_limits"], RawDrawLimits))
     values["shape_options"] = TabICLShapeOptions(**shapes)
     return TabICLSourceRequest(**values)

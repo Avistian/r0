@@ -9,7 +9,10 @@ import torch
 
 from r0.modules.priors.lib.activation_sampling import finite_number
 from r0.modules.priors.lib.causal_limits import CausalLimits
-from r0.modules.priors.lib.generation_errors import GenerationResourceError
+from r0.modules.priors.lib.generation_errors import (
+    GenerationResourceError,
+    NumericalGenerationError,
+)
 from r0.modules.priors.lib.representatives import encode
 from r0.modules.priors.lib.support_statistics import support_location_scale
 from r0.modules.priors.lib.training_features import TrainingFeature
@@ -131,7 +134,7 @@ def apply_query_shifts(
                     else spec.multiplier * source + spec.offset * scale
                 )
         if not np.isfinite(transformed).all():
-            raise ValueError("query shift output is nonfinite; no clipping or retry")
+            raise NumericalGenerationError("query shift output is nonfinite; no clipping or retry")
         values[query, spec.column] = transformed
         fits.append(fit)
     record = {
