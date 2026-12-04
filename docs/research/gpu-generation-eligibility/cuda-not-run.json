@@ -1,0 +1,6 @@
+{
+  "gpu_agreement": "NOT_RUN",
+  "hosted_reset_drive": "NOT_RUN",
+  "reason": "CUDA is unavailable; no fallback",
+  "status": "NOT_RUN"
+}

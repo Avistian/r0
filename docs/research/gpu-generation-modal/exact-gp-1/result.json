@@ -1,0 +1,200 @@
+{
+  "archive_bytes": 23094,
+  "archive_sha256": "afed5e7f13c5fa4336694b3a9239d23530ca9a16f36b6c15a12a10b42865f494",
+  "cpu_device_agreement": {
+    "context_indices": {
+      "dtype": "torch.int64",
+      "maximum_absolute_error": 0,
+      "shape": [
+        96
+      ]
+    },
+    "inputs": {
+      "dtype": "torch.float64",
+      "maximum_absolute_error": 0.0,
+      "shape": [
+        128,
+        8
+      ]
+    },
+    "probabilities": null,
+    "query_indices": {
+      "dtype": "torch.int64",
+      "maximum_absolute_error": 0,
+      "shape": [
+        32
+      ]
+    },
+    "scores": {
+      "dtype": "torch.float64",
+      "maximum_absolute_error": 1.3322676295501878e-15,
+      "shape": [
+        128,
+        1
+      ]
+    },
+    "targets": {
+      "dtype": "torch.float64",
+      "maximum_absolute_error": 1.3322676295501878e-15,
+      "shape": [
+        128
+      ]
+    }
+  },
+  "execution_scope": "cpu-gp-construction-cuda-output-transport",
+  "family": "exact-gp",
+  "first_four_rows": {
+    "inputs": [
+      [
+        7.2166651212726505,
+        -0.8813026792623709,
+        0.30566026037901217,
+        0.5058344143305004,
+        -1.1583900788193082,
+        0.31273228878636333,
+        0.30242380468920554,
+        -7.53814661905035
+      ],
+      [
+        -2.4538449513119764,
+        1.2514795090690554,
+        -0.16283433313891446,
+        -0.1945389403333595,
+        -56.81649811474872,
+        1.6628188233273191,
+        -2.5186794588406807,
+        0.7058032237994871
+      ],
+      [
+        0.21512723186633442,
+        0.0788784948143424,
+        2.4472411743306877,
+        -0.050667231062741784,
+        23.581026460877695,
+        0.5912029707573011,
+        -1.1594097153376668,
+        4.186921397400368
+      ],
+      [
+        0.539699506896507,
+        -8.308553481313465,
+        1.5410164386484266,
+        -33.92518149185237,
+        1.4558867897899022,
+        -0.17579914444774244,
+        -1.142261960986817,
+        2.9036049186792203
+      ]
+    ],
+    "scores": [
+      [
+        -1.6818943536217197
+      ],
+      [
+        1.1670808197428253
+      ],
+      [
+        -0.8894481684369565
+      ],
+      [
+        1.708395453447145
+      ]
+    ],
+    "targets": [
+      -1.477682516212817,
+      0.6807572765131121,
+      -0.6071584822976163,
+      1.370557383915986
+    ]
+  },
+  "generation_replay_archive_resume_seconds": 0.07105345100000093,
+  "same_device_replay": {
+    "context_indices": {
+      "dtype": "torch.int64",
+      "maximum_absolute_error": 0,
+      "shape": [
+        96
+      ]
+    },
+    "inputs": {
+      "dtype": "torch.float64",
+      "maximum_absolute_error": 0.0,
+      "shape": [
+        128,
+        8
+      ]
+    },
+    "probabilities": null,
+    "query_indices": {
+      "dtype": "torch.int64",
+      "maximum_absolute_error": 0,
+      "shape": [
+        32
+      ]
+    },
+    "scores": {
+      "dtype": "torch.float64",
+      "maximum_absolute_error": 0.0,
+      "shape": [
+        128,
+        1
+      ]
+    },
+    "targets": {
+      "dtype": "torch.float64",
+      "maximum_absolute_error": 0.0,
+      "shape": [
+        128
+      ]
+    }
+  },
+  "saved_archive": {
+    "context_indices": {
+      "dtype": "torch.int64",
+      "maximum_absolute_error": 0,
+      "shape": [
+        96
+      ]
+    },
+    "inputs": {
+      "dtype": "torch.float64",
+      "maximum_absolute_error": 0.0,
+      "shape": [
+        128,
+        8
+      ]
+    },
+    "probabilities": null,
+    "query_indices": {
+      "dtype": "torch.int64",
+      "maximum_absolute_error": 0,
+      "shape": [
+        32
+      ]
+    },
+    "scores": {
+      "dtype": "torch.float64",
+      "maximum_absolute_error": 0.0,
+      "shape": [
+        128,
+        1
+      ]
+    },
+    "targets": {
+      "dtype": "torch.float64",
+      "maximum_absolute_error": 0.0,
+      "shape": [
+        128
+      ]
+    }
+  },
+  "seed": 31,
+  "source_task_id": "be04a73f8a771f7e57af50f30969b4a314b2138ae65bae48cd73627e6c3d3dd4",
+  "status": "PASS",
+  "task_id": 1,
+  "tensor_devices": {
+    "inputs": "cuda",
+    "scores": "cuda",
+    "targets": "cuda"
+  }
+}

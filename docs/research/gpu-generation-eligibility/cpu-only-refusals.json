@@ -1,0 +1,17 @@
+[
+  {
+    "reason": "direct forest task generation requires CPU",
+    "route": "direct-forest",
+    "status": "REFUSED"
+  },
+  {
+    "reason": "observation runs require ObservationRequest and CPU",
+    "route": "ordered-observations",
+    "status": "REFUSED"
+  },
+  {
+    "reason": "online generation currently requires CPU",
+    "route": "online-stream",
+    "status": "REFUSED"
+  }
+]

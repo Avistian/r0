@@ -1,0 +1,15 @@
+{
+  "cpu_threads": 2,
+  "cuda_available": true,
+  "driver_sha256": {
+    "cases.py": "8748866c4c76f094457aca6ed17b4acdd51d61b800a8ede1070aa89675da78d2",
+    "run.py": "eef5494d7fd74ce9145c7b3797b8ddbc30cf1451ee39b3112d6910a1900ab004"
+  },
+  "gpu_name": "Tesla T4",
+  "platform": "Linux-4.19.0-gvisor-x86_64-with-glibc2.36",
+  "python": "3.12.6",
+  "requested_device": "cuda",
+  "source_head": "03c2c74",
+  "torch": "2.15.0+cu132",
+  "torch_cuda_build": "13.2"
+}

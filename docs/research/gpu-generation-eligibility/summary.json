@@ -1,0 +1,32 @@
+{
+  "full_100M_execution": "NOT_RUN",
+  "gpu_agreement": "NOT_RUN",
+  "hosted_reset_drive": "NOT_RUN",
+  "status": "PASS",
+  "trained": 0,
+  "case_count": 22,
+  "case_reports": [
+    "linear-regression-0.json",
+    "linear-regression-1.json",
+    "linear-binary-0.json",
+    "linear-binary-1.json",
+    "linear-multiclass-0.json",
+    "linear-multiclass-1.json",
+    "polynomial-0.json",
+    "polynomial-1.json",
+    "smooth-0.json",
+    "smooth-1.json",
+    "fourier-0.json",
+    "fourier-1.json",
+    "composite-0.json",
+    "composite-1.json",
+    "exact-gp-0.json",
+    "exact-gp-1.json",
+    "functional-affine-0.json",
+    "functional-affine-1.json",
+    "native-softmax-0.json",
+    "native-softmax-1.json",
+    "frozen-network-0.json",
+    "frozen-network-1.json"
+  ]
+}
