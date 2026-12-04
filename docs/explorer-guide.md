@@ -59,6 +59,12 @@ Open **How it works** after generating or opening a task.
   counts are measured after imputation, while mask probabilities describe the
   retained masking process. Older pipelines may retain only clean/final buffers;
   unavailable intermediate stages are labelled explicitly.
+- **Compare observation severity** loads the retained pipeline or a labelled
+  mask-only alternative. Edit the optional controls, then compare on the same
+  clean source without replacing your dataset. Current and alternative tables
+  keep query labels hidden; clean truth is a separate diagnostic section.
+  [The comparison guide](explorer-observation-comparison.md) explains MCAR, MAR,
+  MNAR, counts, seeds and the downloadable record.
 - **Run bounded context probes** compares simple learners with a constant
   baseline. The learning-curve backend uses training sizes 4, 8, 16 and 32,
   eight held-out context rows and two repeats with seed 0. Its forest has eight

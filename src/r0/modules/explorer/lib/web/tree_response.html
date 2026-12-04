@@ -1,0 +1,16 @@
+<details id="tree-response"><summary>Matched component responses and split crossings</summary>
+<p>Evaluate retained components on one original input row while varying one or two component input channels. These are exact point evaluations, not interpolated surfaces or downstream observed-feature interventions. Restored source inputs are privileged diagnostics.</p>
+<label>Original row<input id="tree-response-row" type="number" min="0" value="0"></label>
+<button id="tree-response-list" type="button">List bound tree components</button>
+<label>Retained component<select id="tree-response-component"></select></label>
+<div class="fields" style="grid-template-columns:repeat(3,minmax(0,1fr))"><label>Horizontal input channel<input id="tree-response-x-index" type="number" min="0" value="0"></label><label>Minimum<input id="tree-response-x-low" type="number" step="any" value="-1"></label><label>Maximum<input id="tree-response-x-high" type="number" step="any" value="1"></label></div>
+<label style="display:flex;align-items:center;gap:8px"><input id="tree-response-two-axes" style="width:auto;margin:0" type="checkbox"> Vary a second input channel</label>
+<div id="tree-response-y-controls" class="fields" style="grid-template-columns:repeat(3,minmax(0,1fr))" hidden><label>Vertical input channel<input id="tree-response-y-index" type="number" min="0" value="1"></label><label>Minimum<input id="tree-response-y-low" type="number" step="any" value="-1"></label><label>Maximum<input id="tree-response-y-high" type="number" step="any" value="1"></label></div>
+<details><summary>Optional exact axes JSON override</summary><label>Leave blank to use the controls above<textarea id="tree-response-axes" rows="3" placeholder='[{"index":0,"low":-1,"high":1}]'></textarea></label></details>
+<label>Grid points per axis<input id="tree-response-points" type="number" min="2" max="17" value="9"></label>
+<button id="tree-response-run" type="button">Evaluate exact response points</button>
+<p id="tree-response-notice">Boundary probes include exact split thresholds and adjacent representable values. Oversized grids are rejected; narrow the range rather than silently omit boundaries.</p>
+<div id="tree-response-chart"></div><div id="tree-response-values"></div>
+<details><summary>Exact response, reduction and source records</summary><pre id="tree-response-record"></pre></details>
+<button id="tree-response-download" type="button">Download response JSON</button>
+</details>
