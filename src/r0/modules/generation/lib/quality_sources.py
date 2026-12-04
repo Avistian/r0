@@ -27,11 +27,12 @@ def admit_dynamic_source(raw: dict[str, Any]) -> str:
     if topology == "sampled-converted":
         if set(controls) != {"topology", "request"}:
             raise ValueError("quality converted source requires complete request controls")
-    elif topology == "sampled-native":
+    elif topology in ("sampled-native", "sampled-native-vector"):
         pass  # Strict native request decoding admits the declared parent composition.
     else:
         raise ValueError(
-            "dynamic quality source supports sampled-converted or plain sampled-native"
+            "dynamic quality source supports sampled-converted, "
+            "sampled-native or sampled-native-vector"
         )
     return topology
 
@@ -68,6 +69,10 @@ def _fresh_raw(source: "RunRequest", task_id: int) -> p.TrainingTask:
         return generate_requested(source, task_id)
     limits = source.causal_limits or p.CausalLimits()
     graph = source.construction.build(limits, episode_seed=source.seed, task_id=task_id)
+    if type(graph) is p.SampledNativeVectorGraph:
+        return p.generate_frozen_native_vector(
+            graph, seed=source.seed, task_id=task_id, limits=limits
+        )
     if isinstance(graph, p.SampledNativeGraph):
         return p.generate_frozen_native(graph, seed=source.seed, task_id=task_id, limits=limits)
     if type(graph) is not p.SampledConvertedGraph:
@@ -98,7 +103,13 @@ def replay_quality_source(
         )
         return replace(task, recipe_json=canonical(record))
     controls = json.loads(source.construction.controls_json)
-    if controls["topology"] == "sampled-native":
+    if controls["topology"] == "sampled-native-vector":
+        expected_request = p.native_vector_request_from_dict(
+            {**{k: v for k, v in controls.items() if k != "topology"}, "limits": asdict(limits)},
+            limits=limits,
+        )
+        graph = p.native_vector_graph_from_dict_frozen(record["recipe"], limits=limits)
+    elif controls["topology"] == "sampled-native":
         expected_request = p.native_request_from_dict(
             {**{k: v for k, v in controls.items() if k != "topology"}, "limits": asdict(limits)},
             limits=limits,
@@ -121,7 +132,9 @@ def replay_quality_source(
     ):
         raise ValueError("quality converted source request or initial construction streams differ")
     task = (
-        p.generate_frozen_native(graph, seed=source.seed, task_id=task_id, limits=limits)
+        p.generate_frozen_native_vector(graph, seed=source.seed, task_id=task_id, limits=limits)
+        if isinstance(graph, p.SampledNativeVectorGraph)
+        else p.generate_frozen_native(graph, seed=source.seed, task_id=task_id, limits=limits)
         if isinstance(graph, p.SampledNativeGraph)
         else p.generate_frozen_converted(graph, seed=source.seed, task_id=task_id, limits=limits)
     )
