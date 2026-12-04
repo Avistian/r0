@@ -1,0 +1,51 @@
+{
+  "status": "PASS",
+  "rows": [
+    {
+      "expected": {
+        "archive": "binary/groups/0/41/data-0.zip",
+        "task_id": "41",
+        "task_type": "binary",
+        "classes": 2
+      },
+      "actual": {
+        "type": "binary",
+        "classes": 2,
+        "visible": true,
+        "disabled": true,
+        "classesVisible": true
+      }
+    },
+    {
+      "expected": {
+        "archive": "multiclass/groups/0/41/data-0.zip",
+        "task_id": "41",
+        "task_type": "multiclass",
+        "classes": 3
+      },
+      "actual": {
+        "type": "multiclass",
+        "classes": 3,
+        "visible": true,
+        "disabled": true,
+        "classesVisible": true
+      }
+    },
+    {
+      "expected": {
+        "archive": "regression/groups/0/41/data-0.zip",
+        "task_id": "41",
+        "task_type": "regression",
+        "classes": 0
+      },
+      "actual": {
+        "type": "regression",
+        "classes": 0,
+        "visible": true,
+        "disabled": true,
+        "classesVisible": true
+      }
+    }
+  ],
+  "exceptions": []
+}

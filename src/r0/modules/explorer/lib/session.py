@@ -294,6 +294,12 @@ class ExplorerSession:
         convolution = convolution_action(action, self.task, data, self.output_dir)
         if convolution is not None:
             return convolution
+        if action == "batch_replay":
+            from r0.modules.explorer.lib.batch_workbench import replay_batch
+
+            self.task, self.archive, self.run = replay_batch(self.output_dir, self.task, data)
+            self.pair = self.edit = self.intervention = None
+            return self._view()
         if action == "intervention_controls":
             return intervention_controls(self.task)
         if action in ("intervene", "sample_intervention_policy", "gp_target_edit"):

@@ -49,6 +49,21 @@ def causal_job(request: dict[str, Any], out: Path) -> dict[str, Any]:
                     record, request["policy_json"], limits=limits
                 )
             elif record["recipe"]["version"] in (
+                "actual-batch-graph-recipe-v1",
+                "actual-typed-batch-graph-recipe-v1",
+            ):
+                from r0.modules.generation.lib.batch_policy_construction import (
+                    construct_batch_change,
+                )
+
+                recipe = construct_batch_change(
+                    record,
+                    json.loads(request["interventions_json"]),
+                    mode=request["mode"],
+                    population=request["population"],
+                    limits=limits,
+                )
+            elif record["recipe"]["version"] in (
                 "calibrated-population-graph-v1",
                 "calibrated-population-query-v1",
             ):

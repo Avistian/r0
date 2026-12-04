@@ -304,6 +304,9 @@ def population_identity(record: dict[str, Any], data: dict[str, Any]) -> dict[st
 def guarded_archive_version(version: object) -> bool:
     """Batch reconstruction and frozen replay both belong in the bounded worker."""
     return frozen_archive_version(version) or version in (
+        "actual-batch-graph-recipe-v1",
+        "actual-typed-batch-graph-recipe-v1",
+        "matched-batch-graph-intervention-v1",
         "gp-root-intervention-v1",
         "population-xgboost-graph-v1",
         "gp-root-dag-v1",
