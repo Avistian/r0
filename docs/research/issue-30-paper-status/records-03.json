@@ -1,0 +1,233 @@
+[
+  {
+    "original": {
+      "id": "L1.boundary.03",
+      "option": "Random selection baseline",
+      "source": "L1 4.2/4.3",
+      "disposition": "INTERFACE_30",
+      "notes": ""
+    },
+    "status": "implemented_unverified",
+    "public_interfaces": [
+      "sample_network_observations"
+    ],
+    "documentation": [
+      "docs/issue-28-network-observations.md"
+    ],
+    "verified_scope": "Random unrestricted channel selection is executable with complete source/catalog custody.",
+    "remaining": "Pin the paper-specific candidate catalog, role ordering and selection settings before source equivalence.",
+    "evidence": [
+      "tests/priors/test_network_observations.py"
+    ],
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "next_owner": "issue30"
+  },
+  {
+    "original": {
+      "id": "L1.boundary.04",
+      "option": "High/moderate/low-solvability categorical mixture",
+      "source": "L1 4.2/4.3",
+      "disposition": "INTERFACE_30",
+      "notes": ""
+    },
+    "status": "source_undisclosed",
+    "public_interfaces": [
+      "categorical_source_request"
+    ],
+    "documentation": [
+      "docs/issue-30-categorical-sources.md"
+    ],
+    "verified_scope": "Categorical table selection exists, but source solvability categories and Gaussian-to-valid-weight transformation are not specified.",
+    "remaining": "Retain missing solvability classifier and named adaptation separately; do not fabricate original Gaussian parameters or normalization.",
+    "evidence": [],
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "next_owner": "issue30"
+  },
+  {
+    "original": {
+      "id": "L1.boundary.05",
+      "option": "Classification discretization",
+      "source": "L1 4.2/4.3",
+      "disposition": "INTERFACE_30",
+      "notes": ""
+    },
+    "status": "implemented_unverified",
+    "public_interfaces": [
+      "ClassFrequencyRecipe",
+      "TabICLConversionOptions"
+    ],
+    "documentation": [
+      "docs/issue-28-class-frequencies.md",
+      "docs/research/issue-28-tabicl-conversion.md"
+    ],
+    "verified_scope": "Frozen calibration-quantile class conversion and I1 rank/value conversion are available.",
+    "remaining": "OP support-only label discretization needs a dedicated wrapper; independent calibration and complete-batch I1 fitting are not equivalent to support-only calibration.",
+    "evidence": [],
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "next_owner": "issue30"
+  },
+  {
+    "original": {
+      "id": "L1.boundary.06",
+      "option": "Continuous-target order-preserving remapping",
+      "source": "L1 4.2/4.3",
+      "disposition": "INTERFACE_30",
+      "notes": ""
+    },
+    "status": "implemented_unverified",
+    "public_interfaces": [
+      "QuantileColumnSpec",
+      "ColumnEncoding"
+    ],
+    "documentation": [
+      "docs/issue-30-quantile-maps.md",
+      "docs/issue-30-column-encodings.md"
+    ],
+    "verified_scope": "Context-fitted uniform/normal/rank-like numerical maps and explicit ordinal encodings exist.",
+    "remaining": "Exact high-cardinality or source empirical-rank discretization law and source fitting scope need binding; interpolation conventions are explicit r0 choices.",
+    "evidence": [],
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "next_owner": "issue30"
+  },
+  {
+    "original": {
+      "id": "L1.boundary.07",
+      "option": "Reject discrete targets for regression",
+      "source": "L1 4.2/4.3",
+      "disposition": "INTERFACE_30",
+      "notes": ""
+    },
+    "status": "implemented_unverified",
+    "public_interfaces": [
+      "TrainingTask"
+    ],
+    "documentation": [
+      "docs/issue-28-native-vectors.md"
+    ],
+    "verified_scope": "Native categorical targets retain classification semantics and cannot be relabelled by deterministic regression target maps.",
+    "remaining": "A dedicated L1 source variable-selection admission policy is still absent; verify source-level discrete-target rejection there.",
+    "evidence": [],
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "next_owner": "issue30"
+  },
+  {
+    "original": {
+      "id": "F1.boundary.01",
+      "option": "Output quantile uniformization",
+      "source": "F1 4.1; F1C synthetic_generator_forest.py",
+      "disposition": "INTERFACE_29_30",
+      "notes": ""
+    },
+    "status": "implemented_verified",
+    "public_interfaces": [
+      "TabForestRecipe",
+      "RealizedTabForestRecipe"
+    ],
+    "documentation": [
+      "docs/issue-28-tabforest-tasks.md"
+    ],
+    "verified_scope": "Standalone source-shaped fitted tree, feature cardinality/conversion and batch target quantiles/buckets have independent sklearn/literal-bucket proof.",
+    "remaining": "Tree ledger retains exact source and float/tie qualifications; not a full TabPFN companion assembly.",
+    "evidence": [],
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "next_owner": "issue30"
+  },
+  {
+    "original": {
+      "id": "F1.boundary.02",
+      "option": "Random uniform class buckets",
+      "source": "F1 4.1; F1C synthetic_generator_forest.py",
+      "disposition": "INTERFACE_29_30",
+      "notes": ""
+    },
+    "status": "implemented_verified",
+    "public_interfaces": [
+      "TabForestRecipe",
+      "RealizedTabForestRecipe"
+    ],
+    "documentation": [
+      "docs/issue-28-tabforest-tasks.md"
+    ],
+    "verified_scope": "Standalone source-shaped fitted tree, feature cardinality/conversion and batch target quantiles/buckets have independent sklearn/literal-bucket proof.",
+    "remaining": "Tree ledger retains exact source and float/tie qualifications; not a full TabPFN companion assembly.",
+    "evidence": [],
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "next_owner": "issue30"
+  },
+  {
+    "original": {
+      "id": "F1.boundary.03",
+      "option": "Categorical feature quantile/bucket mapping",
+      "source": "F1 4.1; F1C synthetic_generator_forest.py",
+      "disposition": "INTERFACE_29_30",
+      "notes": ""
+    },
+    "status": "implemented_verified",
+    "public_interfaces": [
+      "TabForestRecipe",
+      "RealizedTabForestRecipe"
+    ],
+    "documentation": [
+      "docs/issue-28-tabforest-tasks.md"
+    ],
+    "verified_scope": "Standalone source-shaped fitted tree, feature cardinality/conversion and batch target quantiles/buckets have independent sklearn/literal-bucket proof.",
+    "remaining": "Tree ledger retains exact source and float/tie qualifications; not a full TabPFN companion assembly.",
+    "evidence": [],
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "next_owner": "issue30"
+  },
+  {
+    "original": {
+      "id": "F1.boundary.04",
+      "option": "Geometric feature cardinality",
+      "source": "F1 4.1; F1C synthetic_generator_forest.py",
+      "disposition": "INTERFACE_29_30",
+      "notes": ""
+    },
+    "status": "implemented_verified",
+    "public_interfaces": [
+      "TabForestRecipe",
+      "RealizedTabForestRecipe"
+    ],
+    "documentation": [
+      "docs/issue-28-tabforest-tasks.md"
+    ],
+    "verified_scope": "Standalone source-shaped fitted tree, feature cardinality/conversion and batch target quantiles/buckets have independent sklearn/literal-bucket proof.",
+    "remaining": "Tree ledger retains exact source and float/tie qualifications; not a full TabPFN companion assembly.",
+    "evidence": [],
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "next_owner": "issue30"
+  },
+  {
+    "original": {
+      "id": "F1.boundary.05",
+      "option": "Standalone tree table generator",
+      "source": "F1 4.1; F1C synthetic_generator_forest.py",
+      "disposition": "INTERFACE_29_30",
+      "notes": ""
+    },
+    "status": "implemented_verified",
+    "public_interfaces": [
+      "TabForestRecipe",
+      "RealizedTabForestRecipe"
+    ],
+    "documentation": [
+      "docs/issue-28-tabforest-tasks.md"
+    ],
+    "verified_scope": "Standalone source-shaped fitted tree, feature cardinality/conversion and batch target quantiles/buckets have independent sklearn/literal-bucket proof.",
+    "remaining": "Tree ledger retains exact source and float/tie qualifications; not a full TabPFN companion assembly.",
+    "evidence": [],
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "next_owner": "issue30"
+  }
+]

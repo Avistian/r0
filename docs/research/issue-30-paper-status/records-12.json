@@ -1,0 +1,248 @@
+[
+  {
+    "original": {
+      "id": "L2.boundary.03",
+      "option": "Monotone observation warp",
+      "source": "L2 4.1-4.5",
+      "disposition": "INTERFACE_30",
+      "notes": ""
+    },
+    "status": "implemented_verified",
+    "public_interfaces": [
+      "MeasurementStage",
+      "draw_measurements"
+    ],
+    "documentation": [
+      "docs/issue-30-measurements.md"
+    ],
+    "verified_scope": "Existing signed-power, signed-log1p, affine and exponential stages have independently specified formula/order/RNG checks. Only the matching named equation is claimed for each row, not every monotone/skew correction procedure.",
+    "remaining": "The component equations are verified within declared controls; source parameter/gate distributions and complete paper assembly remain unverified.",
+    "evidence": [
+      "tests/priors/test_measurement_pipeline.py",
+      "docs/research/issue-30-paper-status/existing-operator-proof.json"
+    ],
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "next_owner": "issue30"
+  },
+  {
+    "original": {
+      "id": "L2.boundary.04",
+      "option": "Log observation warp",
+      "source": "L2 4.1-4.5",
+      "disposition": "INTERFACE_30",
+      "notes": ""
+    },
+    "status": "implemented_verified",
+    "public_interfaces": [
+      "MeasurementStage",
+      "draw_measurements"
+    ],
+    "documentation": [
+      "docs/issue-30-measurements.md"
+    ],
+    "verified_scope": "Existing signed-power, signed-log1p, affine and exponential stages have independently specified formula/order/RNG checks. Only the matching named equation is claimed for each row, not every monotone/skew correction procedure.",
+    "remaining": "The component equations are verified within declared controls; source parameter/gate distributions and complete paper assembly remain unverified.",
+    "evidence": [
+      "tests/priors/test_measurement_pipeline.py",
+      "docs/research/issue-30-paper-status/existing-operator-proof.json"
+    ],
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "next_owner": "issue30"
+  },
+  {
+    "original": {
+      "id": "L2.boundary.05",
+      "option": "Exponential observation warp",
+      "source": "L2 4.1-4.5",
+      "disposition": "INTERFACE_30",
+      "notes": ""
+    },
+    "status": "implemented_verified",
+    "public_interfaces": [
+      "MeasurementStage",
+      "draw_measurements"
+    ],
+    "documentation": [
+      "docs/issue-30-measurements.md"
+    ],
+    "verified_scope": "Existing signed-power, signed-log1p, affine and exponential stages have independently specified formula/order/RNG checks. Only the matching named equation is claimed for each row, not every monotone/skew correction procedure.",
+    "remaining": "The component equations are verified within declared controls; source parameter/gate distributions and complete paper assembly remain unverified.",
+    "evidence": [
+      "tests/priors/test_measurement_pipeline.py",
+      "docs/research/issue-30-paper-status/existing-operator-proof.json"
+    ],
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "next_owner": "issue30"
+  },
+  {
+    "original": {
+      "id": "L2.boundary.06",
+      "option": "Composed observation warp",
+      "source": "L2 4.1-4.5",
+      "disposition": "INTERFACE_30",
+      "notes": ""
+    },
+    "status": "implemented_unverified",
+    "public_interfaces": [
+      "ObservationSequence",
+      "OrderedObservationRequest"
+    ],
+    "documentation": [
+      "docs/issue-30-ordered-observations.md"
+    ],
+    "verified_scope": "Arbitrary supported ordered stages compose through the public runner with separate occurrence identities.",
+    "remaining": "Source operator-selection/order probabilities are undisclosed; this is authored composition.",
+    "evidence": [],
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "next_owner": "issue30"
+  },
+  {
+    "original": {
+      "id": "L2.boundary.07",
+      "option": "Random-interval classification",
+      "source": "L2 4.1-4.5",
+      "disposition": "INTERFACE_30",
+      "notes": ""
+    },
+    "status": "implemented_unverified",
+    "public_interfaces": [
+      "ClassFrequencyRecipe",
+      "TabICLConversionOptions"
+    ],
+    "documentation": [
+      "docs/issue-28-class-frequencies.md",
+      "docs/research/issue-28-tabicl-conversion.md"
+    ],
+    "verified_scope": "Frozen calibration-quantile class conversion and I1 rank/value conversion are available.",
+    "remaining": "OP support-only label discretization needs a dedicated wrapper; independent calibration and complete-batch I1 fitting are not equivalent to support-only calibration.",
+    "evidence": [],
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "next_owner": "issue30"
+  },
+  {
+    "original": {
+      "id": "L2.boundary.08",
+      "option": "Varied class frequencies",
+      "source": "L2 4.1-4.5",
+      "disposition": "INTERFACE_30",
+      "notes": ""
+    },
+    "status": "implemented_unverified",
+    "public_interfaces": [
+      "ClassFrequencyPrior",
+      "ClassFrequencyRecipe"
+    ],
+    "documentation": [
+      "docs/issue-28-class-frequencies.md"
+    ],
+    "verified_scope": "Explicit Dirichlet masses and frozen calibration quantile conversion produce variable class frequencies.",
+    "remaining": "Source concentrations and class-balance/target-coupling laws remain caller supplied; finite observed proportions are not guaranteed.",
+    "evidence": [],
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "next_owner": "issue30"
+  },
+  {
+    "original": {
+      "id": "A1.boundary.01",
+      "option": "No posthoc target warp",
+      "source": "A1 3.3",
+      "disposition": "INTERFACE_30",
+      "notes": ""
+    },
+    "status": "implemented_unverified",
+    "public_interfaces": [
+      "JointPipelinePrior"
+    ],
+    "documentation": [
+      "docs/issue-28-root-input-converters.md",
+      "docs/issue-28-node-pipelines.md"
+    ],
+    "verified_scope": "Corrected readout-only Kumaraswamy/activation capture and disabling target warp are available in typed pipeline policies.",
+    "remaining": "Pin exact source profile and pipeline order; A1 no-warp is supported by omitting posthoc target transforms, not enforced as a named full generator.",
+    "evidence": [],
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "next_owner": "issue30"
+  },
+  {
+    "original": {
+      "id": "A1.boundary.02",
+      "option": "Final signal rejection",
+      "source": "A1 3.3",
+      "disposition": "INTERFACE_30",
+      "notes": ""
+    },
+    "status": "implemented_unverified",
+    "public_interfaces": [
+      "TabICLRetryRequest",
+      "TabICLFilterOptions"
+    ],
+    "documentation": [
+      "docs/research/issue-28-tabicl-retries.md"
+    ],
+    "verified_scope": "Named source retry/filter policy retains attempts and exhaustion; valid weak tasks remain available outside opt-in policy.",
+    "remaining": "Source OP/A1/K1 filter metrics and thresholds are not replaced by the I1 policy; root owns generic usefulness protocol.",
+    "evidence": [],
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "next_owner": "issue30"
+  },
+  {
+    "original": {
+      "id": "K1.boundary.01",
+      "option": "Readout-only Kumaraswamy warp",
+      "source": "K1 A",
+      "disposition": "INTERFACE_30",
+      "notes": ""
+    },
+    "status": "implemented_verified",
+    "public_interfaces": [
+      "MeasurementStage",
+      "draw_measurements"
+    ],
+    "documentation": [
+      "docs/issue-30-marginal-observations.md"
+    ],
+    "verified_scope": "Literal and RNG oracles verify Pareto inverse-CDF, conditional Beta draws, sigmoid and Kumaraswamy CDF on explicit domains. Beta conditional mixtures are not a single Beta marginal; Kumaraswamy CDF is not its inverse, and Pareto needs a uniform driver.",
+    "remaining": "Exact source input normalization, a/b/shape distributions and pipeline placement remain qualified. The matching conditional numeric map exists; no unconditional marginal-law or full-paper equivalence claim.",
+    "evidence": [
+      "tests/priors/test_marginal_measurement.py",
+      "docs/research/issue-30-paper-status/existing-operator-proof.json"
+    ],
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "next_owner": "issue30"
+  },
+  {
+    "original": {
+      "id": "K1.boundary.02",
+      "option": "Numerical measurement noise",
+      "source": "K1 A",
+      "disposition": "INTERFACE_30",
+      "notes": ""
+    },
+    "status": "implemented_verified",
+    "public_interfaces": [
+      "MeasurementStage",
+      "draw_measurements"
+    ],
+    "documentation": [
+      "docs/issue-30-measurements.md"
+    ],
+    "verified_scope": "Independent raw-draw/formula checks verify declared Student-t, Gaussian, shared Gaussian, heteroscedastic and sparse gated-outlier measurement components. Only the law corresponding to the original option is claimed.",
+    "remaining": "The component equations are verified within declared controls; source parameter/gate distributions and complete paper assembly remain unverified.",
+    "evidence": [
+      "tests/priors/test_measurement_pipeline.py",
+      "docs/research/issue-30-paper-status/existing-operator-proof.json"
+    ],
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "next_owner": "issue30"
+  }
+]
