@@ -1,0 +1,37 @@
+index,seed,task_id,family,task_type,regime,status,report_status,phase,reason,linear_gain_over_constant,linear_context_gain,forest_gain_over_constant,forest_context_gain,forest_over_linear
+504,3070000,3070000,tabicl-mlp-reference,regression,source-sampled,failed,,construction,network raw construction worst-case limit exceeded,,,,,
+505,3070001,3070001,tabicl-mlp-reference,regression,source-sampled,failed,,construction,network raw construction worst-case limit exceeded,,,,,
+506,3070002,3070002,tabicl-mlp-reference,regression,source-sampled,reported,available,complete,,-0.0028529270829155684,0.0460135211107664,-0.030253949705367655,0.02543236895196166,-0.027401022622452087
+507,3070003,3070003,tabicl-mlp-reference,regression,source-sampled,reported,available,complete,,-0.01997516266214064,0.15823732990044648,-0.02775968976965723,0.08490426382651525,-0.007784527107516592
+508,3070004,3070004,tabicl-mlp-reference,regression,source-sampled,reported,available,complete,,0.00012236801072518233,0.04734003016162541,-0.006602422134792729,0.006175213636821386,-0.0067247901455179115
+509,3070005,3070005,tabicl-mlp-reference,regression,source-sampled,reported,available,complete,,0.08737188226562737,0.06625199714895391,0.13819223607234168,0.1312653730513326,0.05082035380671432
+510,3070006,3070006,tabicl-mlp-reference,regression,source-sampled,reported,available,complete,,-0.00778519264703148,0.11789531139787884,-0.01908836110900547,0.04831995870005684,-0.01130316846197399
+511,3070007,3070007,tabicl-mlp-reference,regression,source-sampled,failed,,construction,network raw construction worst-case limit exceeded,,,,,
+512,3070008,3070008,tabicl-mlp-reference,regression,source-sampled,reported,available,complete,,-0.003233934617035361,0.14884351021573378,-0.006995622918436695,0.04578788253657762,-0.0037616883014013336
+513,3070009,3070009,tabicl-mlp-reference,regression,source-sampled,reported,available,complete,,-0.00884768715725981,0.09084870229927028,0.027303442375916337,0.047916487975642214,0.036151129533176146
+514,3070010,3070010,tabicl-mlp-reference,regression,source-sampled,reported,available,complete,,-0.006105289293079408,0.11130343519966918,-0.023871463539368754,0.037318800049307876,-0.017766174246289346
+515,3070011,3070011,tabicl-mlp-reference,regression,source-sampled,reported,available,complete,,-0.002570534098073951,0.07558501738877416,-0.02347001315849856,0.04142124552085802,-0.02089947906042461
+516,3071000,3071000,tabicl-mlp-reference,binary,source-sampled,failed,,construction,causal parameter limit exceeded,,,,,
+517,3071001,3071001,tabicl-mlp-reference,binary,source-sampled,failed,,construction,causal parameter limit exceeded,,,,,
+518,3071002,3071002,tabicl-mlp-reference,binary,source-sampled,reported,available,complete,,-0.005208333333333343,0.17708333333333334,-0.07291666666666669,-0.010416666666666685,-0.06770833333333334
+519,3071003,3071003,tabicl-mlp-reference,binary,source-sampled,reported,available,complete,,0.0,0.03645833333333334,-0.03125,0.06770833333333331,-0.03125
+520,3071004,3071004,tabicl-mlp-reference,binary,source-sampled,reported,available,complete,,0.0,0.13541666666666669,-0.026041666666666657,0.03125,-0.026041666666666657
+521,3071005,3071005,tabicl-mlp-reference,binary,source-sampled,failed,,construction,causal parameter limit exceeded,,,,,
+522,3071006,3071006,tabicl-mlp-reference,binary,source-sampled,failed,,construction,causal parameter limit exceeded,,,,,
+523,3071007,3071007,tabicl-mlp-reference,binary,source-sampled,reported,available,complete,,-0.02083333333333337,-0.06770833333333337,0.03125,-0.005208333333333315,0.05208333333333337
+524,3071008,3071008,tabicl-mlp-reference,binary,source-sampled,reported,available,complete,,0.0,0.0,0.0,0.020833333333333332,0.0
+525,3071009,3071009,tabicl-mlp-reference,binary,source-sampled,reported,available,complete,,0.0,0.13541666666666669,0.0,0.010416666666666657,0.0
+526,3071010,3071010,tabicl-mlp-reference,binary,source-sampled,failed,,construction,causal parameter limit exceeded,,,,,
+527,3071011,3071011,tabicl-mlp-reference,binary,source-sampled,reported,available,complete,,0.0,0.06250000000000001,-0.031250000000000014,0.04166666666666666,-0.031250000000000014
+528,3072000,3072000,tabicl-mlp-reference,multiclass,source-sampled,failed,,construction,causal parameter limit exceeded,,,,,
+529,3072001,3072001,tabicl-mlp-reference,multiclass,source-sampled,failed,,construction,retained TabICL population network exceeds aggregate limits,,,,,
+530,3072002,3072002,tabicl-mlp-reference,multiclass,source-sampled,reported,available,complete,,0.0,0.010416666666666657,-0.026041666666666657,0.005208333333333315,-0.026041666666666657
+531,3072003,3072003,tabicl-mlp-reference,multiclass,source-sampled,failed,,construction,network raw construction worst-case limit exceeded,,,,,
+532,3072004,3072004,tabicl-mlp-reference,multiclass,source-sampled,reported,available,complete,,0.0,0.11458333333333333,0.0,0.09895833333333333,0.0
+533,3072005,3072005,tabicl-mlp-reference,multiclass,source-sampled,reported,available,complete,,0.0,0.026041666666666685,0.005208333333333315,0.03125,0.005208333333333315
+534,3072006,3072006,tabicl-mlp-reference,multiclass,source-sampled,failed,,construction,retained TabICL population network exceeds aggregate limits,,,,,
+535,3072007,3072007,tabicl-mlp-reference,multiclass,source-sampled,reported,available,complete,,0.0,0.16145833333333337,-0.015625,0.125,-0.015625
+536,3072008,3072008,tabicl-mlp-reference,multiclass,source-sampled,reported,available,complete,,0.0,0.0625,-0.041666666666666685,0.020833333333333315,-0.041666666666666685
+537,3072009,3072009,tabicl-mlp-reference,multiclass,source-sampled,reported,available,complete,,-0.03645833333333337,0.08854166666666669,0.09895833333333331,0.23958333333333337,0.13541666666666669
+538,3072010,3072010,tabicl-mlp-reference,multiclass,source-sampled,failed,,construction,causal parameter limit exceeded,,,,,
+539,3072011,3072011,tabicl-mlp-reference,multiclass,source-sampled,reported,available,complete,,-0.005208333333333343,0.13020833333333334,-0.078125,0.08854166666666669,-0.07291666666666666

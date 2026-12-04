@@ -1,0 +1,7 @@
+{
+  "reports": 527,
+  "folds": 4743,
+  "task_metrics": 2635,
+  "max_error": 1.6653345369377348e-16,
+  "method": "Independent stdlib arithmetic from per-row retained losses; disjoint fit/holdout checks. No fitting rerun."
+}
