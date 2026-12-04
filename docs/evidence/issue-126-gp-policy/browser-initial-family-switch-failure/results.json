@@ -1,0 +1,27 @@
+{
+  "status": "FAIL",
+  "url": "http://127.0.0.1:8789/",
+  "steps": [
+    {
+      "case": "matched_original_reference",
+      "before": "163c0ffa8045330406aec03f0bd440050db700009b314e4ddb541ca2a39c9fc7",
+      "after": "e4d6096528233de7a37376c5566226adf818dfb46fa47520df5d2d2c66b780cf",
+      "population": "98fef1ad57751c876913b8cbd53d8abc2bd5bb002518ed756d72f0beb9f9e80b",
+      "trace": true,
+      "download": true,
+      "reopened": true,
+      "activated": true,
+      "replayed": true,
+      "next_disabled": true,
+      "nested_disabled": true
+    },
+    {
+      "case": "fresh_independent_reference",
+      "before": "163c0ffa8045330406aec03f0bd440050db700009b314e4ddb541ca2a39c9fc7",
+      "after": "0dbe9f3a85c3efe036d577d3443166593114264c9c88634f662095d52c53cc91",
+      "reference": "6fdadbf5714e23299bcc0ae7fc34d39d8b8dba54566f616fc4000e43e24a1cd8",
+      "population": "5ee049d84313c9553b592749bca7fc54171b0357877e906dcf4b401698ca7278"
+    }
+  ],
+  "error": "AssertionError [ERR_ASSERTION]: Unapplied archive edits retained. Use the GP-root construction draft to change the graph.\n\n'error' !== ''\n"
+}

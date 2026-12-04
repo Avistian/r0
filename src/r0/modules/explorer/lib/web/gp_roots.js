@@ -31,7 +31,7 @@ $("gp-root-apply").onclick=()=>act("Updating GP-root draft…",async()=>{
   $("gp-root-notice").textContent="Draft updated. Construct checks the complete GP population, graph, bindings and resource limits before drawing a new population.";
 });
 $("generate").addEventListener("click",event=>{
-  const stored=current?.view?.recipe?.recipe;if(!gpRootEnvelope(stored))return;
+  const stored=current?.view?.recipe?.recipe;if(!gpRootEnvelope(stored)||!gpRootSelectionActive())return;
   event.stopImmediatePropagation();event.preventDefault();
   act("Replaying the complete retained GP-root archive…",async()=>{
     if($("recipe").value!==pretty(stored))throw new Error("Unapplied archive edits retained. Use the GP-root construction draft to change the graph.");
@@ -41,7 +41,7 @@ $("generate").addEventListener("click",event=>{
   });
 },true);
 $("next").addEventListener("click",event=>{
-  const stored=current?.view?.recipe?.recipe;if(!gpRootEnvelope(stored))return;
+  const stored=current?.view?.recipe?.recipe;if(!gpRootEnvelope(stored)||!gpRootSelectionActive())return;
   event.stopImmediatePropagation();event.preventDefault();
   act("Constructing next GP-root population…",async()=>{
 

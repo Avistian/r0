@@ -1,0 +1,36 @@
+{
+  "status": "PASS",
+  "method": "Node VM execution of actual app.js request wrapper; transport interception, not browser or generation evidence",
+  "requests": [
+    {
+      "action": "sample_intervention_policy",
+      "data": {
+        "expected_episode_id": "active-source"
+      }
+    },
+    {
+      "action": "gp_root_replay",
+      "data": {
+        "expected_episode_id": "active-source"
+      }
+    },
+    {
+      "action": "gp_root_controls",
+      "data": {
+        "expected_episode_id": "active-source"
+      }
+    },
+    {
+      "action": "gp_root_query",
+      "data": {
+        "expected_episode_id": "active-source"
+      }
+    },
+    {
+      "action": "gp_root_calibrate",
+      "data": {
+        "expected_episode_id": "active-source"
+      }
+    }
+  ]
+}
