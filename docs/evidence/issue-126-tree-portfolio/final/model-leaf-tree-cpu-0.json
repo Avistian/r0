@@ -1,0 +1,44 @@
+{
+  "name": "model-leaf-tree-cpu",
+  "position_or_task_id": 0,
+  "stratum": null,
+  "seed_override": 0,
+  "inspection_caps": {
+    "nodes": 4096,
+    "node_channels": 1024,
+    "total_channels": 8192,
+    "parameters": 1000000,
+    "working_bytes": 1073741824
+  },
+  "stages": {
+    "generation": {
+      "status": "available"
+    },
+    "tree_inspection": {
+      "status": "available",
+      "trees": 1,
+      "notice": "Frozen tree mechanisms; leaf values and ensemble scores are distinct from final task targets. Zero-occupancy leaves remain visible.",
+      "selection": {
+        "total_retained_trees": 1,
+        "shown_trees": 1,
+        "truncated": false,
+        "scope": "requested original-row owners for large row-owned populations; otherwise all retained trees"
+      }
+    },
+    "response_inventory": {
+      "status": "available",
+      "components": [
+        "recipe.nodes[2].function"
+      ],
+      "reason": null
+    },
+    "response_0": {
+      "status": "available",
+      "component": "recipe.nodes[2].function",
+      "samples": 3
+    }
+  },
+  "episode_id": "2acd8e90a9f7d3fa6c95018b273ebeda572d477e664b24670be615657b7489e9",
+  "recipe_version": "functional-causal-v1",
+  "seconds": 2.984
+}

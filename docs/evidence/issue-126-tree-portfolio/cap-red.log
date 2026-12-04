@@ -1,0 +1,71 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+__ test_larger_caller_caps_admit_without_changing_retained_ensemble_identity ___
+
+tmp_path = PosixPath('/tmp/pytest-of-avist/pytest-523/test_larger_caller_caps_admit_0')
+
+    def test_larger_caller_caps_admit_without_changing_retained_ensemble_identity(tmp_path: Path):
+        session = ExplorerSession(tmp_path)
+        preset = session.request("request_presets", {})["presets"]["measured-tree-ensemble-cpu"]
+        session.request("generate_training", {"request_json": preset["request_json"], "seed": 0, "task_id": 0})
+        default = session.request("tree_workbench", {"indices": [0]})
+>       larger = session.request("tree_workbench", {"indices": [0], "causal_limits": {
+            "nodes": 4096, "working_bytes": 1024**3}})
+
+tests/explorer/test_tree_presentation.py:49: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/r0/modules/explorer/lib/session.py:115: in request
+    workbench = workbench_action(self, action, data)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/r0/modules/explorer/lib/workbench_actions.py:62: in workbench_action
+    action: inspect_tree_workbench(
+src/r0/modules/explorer/lib/tree_workbench.py:316: in inspect_tree_workbench
+    return inspect_observed_trees(
+src/r0/modules/explorer/lib/tree_observation_workbench.py:27: in inspect_observed_trees
+    result = inspect(source, indices)
+             ^^^^^^^^^^^^^^^^^^^^^^^^
+src/r0/modules/explorer/lib/tree_workbench.py:317: in <lambda>
+    task, indices, lambda source, rows: inspect_tree_workbench(source, rows, limits=cap)
+                                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/r0/modules/explorer/lib/tree_workbench.py:388: in inspect_tree_workbench
+    soft = inspect_soft_trees(task, binding_rows, selected, cap)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+task = TrainingTask(source_task_id='ba52d5f137844189fddcfc0e2a08ce66708f9c0eb07e5205b492b54bcfbf56bd', episode_id='27298813f1... 2, 17, 16,  6]), classes=(), feature_schema=(), target_origin='adapter-v1', missing_mask=None, observation_truth=None)
+rows = [0, 1, 2, 3, 4, 5, ...], selected = [0]
+limits = CausalLimits(nodes=4096, node_channels=1024, total_channels=8192, parameters=1000000, working_bytes=1073741824)
+
+    def inspect_soft_trees(
+        task: p.TrainingTask, rows: list[int], selected: list[int], limits: p.CausalLimits
+    ) -> list[dict[str, Any]]:
+        """Use complete replay receipts, never infer source trees from network weights."""
+        record = json.loads(task.recipe_json)
+        receipt = record.get("construction", {})
+        version = receipt.get("version", "")
+        if version == "r0-tree-construction-v1":
+            members = [p.sampled_tree_extension_from_dict(receipt["sampled"], limits=limits)]
+            expected = members[0].recipe
+            weights, reduction = [1.0], "single source"
+        elif version in {f"r0-tree-ensemble-construction-v{i}" for i in range(1, 5)}:
+            members = [
+                p.sampled_tree_extension_from_dict(raw, limits=limits) for raw in receipt["members"]
+            ]
+            weights, reduction = receipt["weights"], receipt["reduction"]
+            expected = p.score_ensemble_recipe(
+                tuple(member.recipe for member in members),
+                weights=tuple(weights),
+                reduction=reduction,
+                limits=limits,
+            )
+        else:
+            return []
+        if any(receipt[key] != record[key] for key in ("seed", "task_id")) or json.dumps(
+            asdict(expected), sort_keys=True
+        ) != json.dumps(record["recipe"], sort_keys=True):
+>           raise ValueError("soft tree construction does not match the retained task recipe")
+E           ValueError: soft tree construction does not match the retained task recipe
+
+src/r0/modules/explorer/lib/soft_tree_workbench.py:41: ValueError
+=========================== short test summary info ============================
+FAILED tests/explorer/test_tree_presentation.py::test_larger_caller_caps_admit_without_changing_retained_ensemble_identity

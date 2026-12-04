@@ -1,0 +1,50 @@
+{
+  "name": "tabicl-retried-tree-cpu",
+  "position_or_task_id": 0,
+  "stratum": null,
+  "seed_override": 0,
+  "inspection_caps": {
+    "nodes": 4096,
+    "node_channels": 1024,
+    "total_channels": 8192,
+    "parameters": 1000000,
+    "working_bytes": 1073741824
+  },
+  "stages": {
+    "generation": {
+      "status": "available"
+    },
+    "tree_inspection": {
+      "status": "available",
+      "trees": 5,
+      "notice": "Frozen tree mechanisms; leaf values and ensemble scores are distinct from final task targets. Zero-occupancy leaves remain visible.",
+      "selection": {
+        "total_retained_trees": 5,
+        "shown_trees": 5,
+        "truncated": false,
+        "scope": "requested original-row owners for large row-owned populations; otherwise all retained trees"
+      }
+    },
+    "response_inventory": {
+      "status": "available",
+      "components": [
+        "recipe.attempts[0].retained_runtime.nodes[1].function",
+        "recipe.attempts[0].retained_runtime.nodes[2].function"
+      ],
+      "reason": null
+    },
+    "response_0": {
+      "status": "available",
+      "component": "recipe.attempts[0].retained_runtime.nodes[1].function",
+      "samples": 3
+    },
+    "response_1": {
+      "status": "available",
+      "component": "recipe.attempts[0].retained_runtime.nodes[2].function",
+      "samples": 3
+    }
+  },
+  "episode_id": "97ad208d3f92705e31666178bb0065c7d813b402cb3f7858af792bdef2c8ac1b",
+  "recipe_version": "tabicl-retried-source-r0-v1",
+  "seconds": 7.877
+}

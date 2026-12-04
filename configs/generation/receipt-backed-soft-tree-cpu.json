@@ -1,0 +1,11 @@
+{
+  "construction": {
+    "controls_json": "{\"request\": {\"coefficient_scale\": 1.0, \"equality\": \"left\", \"families\": [\"soft\"], \"leaf_families\": [\"constant\", \"linear\", \"tanh\", \"sin\"], \"max_depth\": 2, \"min_depth\": 1, \"root\": null, \"split_density\": 0.5, \"task\": {\"active_features\": 2, \"class_offsets\": [], \"classes\": 0, \"context_rows\": 48, \"features\": 2, \"noise_ratio\": 0.0, \"rows\": 64, \"separation\": 1.0, \"signal_features\": 2, \"split\": 0, \"task_type\": \"regression\", \"version\": \"linear-v1\"}, \"temperature_bounds\": [0.05, 2.0], \"threshold_bound\": 3.0, \"version\": \"r0-tree-extension-request-v1\"}, \"topology\": \"tree-extension\"}",
+    "seed": 42
+  },
+  "seed": 29,
+  "count": 3,
+  "group_size": 3,
+  "max_seconds": 60,
+  "max_bytes": 8000000
+}

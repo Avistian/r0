@@ -1,0 +1,44 @@
+{
+  "name": "population-forest-resampling-cpu",
+  "position_or_task_id": 0,
+  "stratum": null,
+  "seed_override": 0,
+  "inspection_caps": {
+    "nodes": 4096,
+    "node_channels": 1024,
+    "total_channels": 8192,
+    "parameters": 1000000,
+    "working_bytes": 1073741824
+  },
+  "stages": {
+    "generation": {
+      "status": "available"
+    },
+    "tree_inspection": {
+      "status": "available",
+      "trees": 4,
+      "notice": "Frozen tree mechanisms; leaf values and ensemble scores are distinct from final task targets. Zero-occupancy leaves remain visible.",
+      "selection": {
+        "total_retained_trees": 4,
+        "shown_trees": 4,
+        "truncated": false,
+        "scope": "requested original-row owners for large row-owned populations; otherwise all retained trees"
+      }
+    },
+    "response_inventory": {
+      "status": "available",
+      "components": [
+        "recipe.nodes[1].function"
+      ],
+      "reason": null
+    },
+    "response_0": {
+      "status": "available",
+      "component": "recipe.nodes[1].function",
+      "samples": 3
+    }
+  },
+  "episode_id": "7be3b5794bde8cd418591e366829cc0be4a5ba39e72162d1c462a39dc47dbce6",
+  "recipe_version": "population-fitted-functional-causal-v1",
+  "seconds": 2.787
+}
