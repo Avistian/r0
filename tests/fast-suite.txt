@@ -22,6 +22,7 @@ tests/generation/test_gp_producer_admission.py
 tests/generation/test_gp_target_producer.py
 tests/generation/test_group_compression.py
 tests/generation/test_loading.py
+tests/generation/test_learning_curves.py
 tests/generation/test_native_construction.py
 tests/generation/test_near_duplicates.py
 tests/generation/test_observation_hyperprior.py
