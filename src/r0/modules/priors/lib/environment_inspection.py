@@ -34,6 +34,8 @@ def environment_steps(
         )
         or task.probabilities is not None
         or task.classes != expected.classes
+        or task.task_type != expected.task_type
+        or task.feature_schema != expected.feature_schema
         or task.source_task_id != expected.source_task_id
         or task.episode_id != expected.episode_id
     ):
