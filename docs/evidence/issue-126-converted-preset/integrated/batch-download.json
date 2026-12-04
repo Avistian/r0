@@ -1,0 +1,13 @@
+{
+  "status": "PASS",
+  "members_equal": {
+    "after.json": true,
+    "after.zip": true,
+    "before.json": true,
+    "before.zip": true,
+    "pair.json": true
+  },
+  "export_only": [
+    "README.txt"
+  ]
+}

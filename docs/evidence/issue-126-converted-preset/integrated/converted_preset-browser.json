@@ -1,0 +1,32 @@
+{
+  "status": "PASS",
+  "cases": [
+    {
+      "name": "Typed categorical converter pipelines",
+      "construction_seed": 17,
+      "seed": 23,
+      "task_id": 29,
+      "episode_id": "d64f797dd58afc9850fc8c31ef289723bbda35ba8648087153a26dc876d372e2",
+      "trace_rows": [
+        9,
+        2,
+        9
+      ],
+      "exact_reopen": true
+    },
+    {
+      "name": "Typed converters + innovations (r0 extension)",
+      "construction_seed": 17,
+      "seed": 23,
+      "task_id": 29,
+      "episode_id": "5e5db6bdad5d3b97ed9220cb75d76bf1afb499eca457b9f314ee6c16fd56685b",
+      "trace_rows": [
+        9,
+        2,
+        9
+      ],
+      "exact_reopen": true
+    }
+  ],
+  "browser_exceptions": 0
+}
