@@ -57,12 +57,35 @@ source references use the declared complete source row identity. Matched/fresh
 comparison semantics and target transformations remain the existing typed policy
 contract. No new population-refit or fixed-calibration wrapper is implied.
 
+## Frozen batch-reference and mixed-independent fits
+
+`fit_population_graph` and `sample_parameterized_population_graph` produce an
+explicit `explicit-population-freeze-r0-v1` source. The `batch-refit-reference`
+name records how the original fit was constructed: policies do not refit that
+population. `mixed-independent` likewise keeps its original sampled fit table.
+These two frozen modes now use the existing typed policy interface directly,
+retaining all fits, prefix digests, fit identities and optional parameter samples.
+Source-reference and independent-reference laws use the existing functional
+keyed streams. New query identities evaluate the same frozen fitted equations.
+
+`tests/priors/test_frozen_population_policy.py` covers both modes, sampled and
+explicit plans, hard actual fitted extrema and soft exported tree-value edits.
+Saved pairs and original-row traces replay with backend fitting forbidden. A new
+query retains the full original source and fit identity; altered fit inputs
+refuse. This preserves construction custody rather than treating an edited
+export as another backend fit.
+
 ## Still separate
 
-`support-population-functional-causal-v1`, `population-fitted-functional-causal-v1`
-and `sampled-population-fitted-functional-causal-v1` are explicitly refused by the
-frozen typed-policy path. Their support rows, fitting populations and query draws
-need dedicated lifecycle semantics. Batch fits and population XGBoost similarly
-are not established by this independent-fit qualification. Row-owned recursive
-forest policies have their separate source-aware adapter and evidence in
+`support-population-functional-causal-v1` and both fitted versions when their
+`population` is `support-only` refuse before any fit snapshot is restored.
+Support generation partitions the declared split and uses separate
+`fit-population-v1/support` and `fit-population-v1/query` streams. The current
+ordinary typed reference does not implement that contract. A source-aware
+reference/capture path is required before admitting these sources.
+
+Actual `BatchGraphRecipe` fit-and-emit passes, population XGBoost and automatic
+refitting on new support/query populations remain separate. This frozen-policy
+extension does not establish those lifecycles. Row-owned recursive forest
+policies have their separate source-aware adapter and evidence in
 [sampled row population policies](https://github.com/Avistian/r0/pull/308).

@@ -52,12 +52,18 @@ def _plan(request: dict[str, Any], limits: CausalLimits) -> dict[str, int]:
         if type(nested) is not dict:
             raise ValueError("typed policy requires retained causal runtime metadata")
         graph = cast(dict[str, Any], nested)
-    if graph["version"] in (
-        "support-population-functional-causal-v1",
-        "population-fitted-functional-causal-v1",
-        "sampled-population-fitted-functional-causal-v1",
+    if graph["version"] == "support-population-functional-causal-v1" or (
+        graph["version"]
+        in (
+            "population-fitted-functional-causal-v1",
+            "sampled-population-fitted-functional-causal-v1",
+        )
+        and (
+            graph.get("population") not in ("batch-refit-reference", "mixed-independent")
+            or graph.get("lifecycle") != "explicit-population-freeze-r0-v1"
+        )
     ):
-        raise ValueError("population/support refitting policies require a separate lifecycle")
+        raise ValueError("support population policies require a separate split-aware reference")
     graph_limits = CausalLimits(**graph["limits"])
     effective = CausalLimits(
         **{
@@ -163,6 +169,8 @@ def _plan(request: dict[str, Any], limits: CausalLimits) -> dict[str, int]:
         "sampled-fitted-functional-causal-v1",
         "xgboost-fitted-functional-causal-v1",
         "sampled-xgboost-functional-causal-v1",
+        "population-fitted-functional-causal-v1",
+        "sampled-population-fitted-functional-causal-v1",
     ):
         view = {**graph, "version": "functional-causal-v1"}
     # Three live graph views: complete reference, original comparison, effective
