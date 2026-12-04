@@ -1,0 +1,519 @@
+[
+  {
+    "index": 180,
+    "name": "Feature convolution: sampled explicit asymmetric padding (r0)",
+    "topology": "feature-convolution",
+    "controls_sha256": "b4099a7cbae6a3a29f921ed8d30f214cfe164830f38e97ea9faff4cfaa887a2a",
+    "stages": {
+      "generate": {
+        "status": "PASS",
+        "seconds": 2.6449920540035237
+      },
+      "graph": {
+        "status": "PASS",
+        "seconds": 2.715759947997867,
+        "nodes": 24
+      },
+      "mechanism": {
+        "status": "PASS",
+        "seconds": 2.589717009992455,
+        "nodes": 2
+      }
+    },
+    "status": "PASS",
+    "evidence_source": "86279249139d5946e4ac80f1e065bfc55808fb29",
+    "identity": {
+      "construction_seed": 17,
+      "seed": 23,
+      "task_id": 29
+    },
+    "recipe_version": "functional-causal-v1",
+    "episode_id": "6d4cdc83b84ece5f529cb8796206468c549d1a0bf55e4149f39f3f8e88a800d5",
+    "archive": "909f9eb9b6b0dd772099e957a2d8865c897af9a5dcdd045fb6cfaf0cc1b0e28b/groups/0/29/data-0.zip",
+    "retained_from": "/tmp/r0-mechanism-full-resumed/180",
+    "retained_artifacts": {
+      "audit-graph.json": {
+        "bytes": 22654,
+        "sha256": "6f0d64cb902105628a6590756a45f68922e1f2dee7e70e2bd7d0ba05d1c01048"
+      },
+      "audit-mechanism.json": {
+        "bytes": 9136,
+        "sha256": "3173ed7574d897ff6babb57dc6ba5f6eafd7a768de4d5439b76377283a5313f4"
+      },
+      "909f9eb9b6b0dd772099e957a2d8865c897af9a5dcdd045fb6cfaf0cc1b0e28b/groups/0/29/data-0.zip": {
+        "bytes": 4824,
+        "sha256": "dc2a47c515a2ab2db65b185a945e33abbfbe965f5f0208e37b161b1bbda8cb28"
+      }
+    }
+  },
+  {
+    "index": 181,
+    "name": "Feature convolution: sampled valid stride (r0)",
+    "topology": "feature-convolution",
+    "controls_sha256": "890a4f676b30a41841d548071ab930ca52fe1424ed1a84e7389e4915d8e41716",
+    "stages": {
+      "generate": {
+        "status": "PASS",
+        "seconds": 2.6488817520003067
+      },
+      "graph": {
+        "status": "PASS",
+        "seconds": 2.7114585200033616,
+        "nodes": 24
+      },
+      "mechanism": {
+        "status": "PASS",
+        "seconds": 2.6692457439930877,
+        "nodes": 2
+      }
+    },
+    "status": "PASS",
+    "evidence_source": "86279249139d5946e4ac80f1e065bfc55808fb29",
+    "identity": {
+      "construction_seed": 17,
+      "seed": 23,
+      "task_id": 29
+    },
+    "recipe_version": "functional-causal-v1",
+    "episode_id": "dac452a00e42f28ed1ada9df5c5e5759c1c66b06db29a62adebb934eda17829b",
+    "archive": "52b571f735813e2047d1f811706250f15a4dd7f1499175e3c2772237e6f58527/groups/0/29/data-0.zip",
+    "retained_from": "/tmp/r0-mechanism-full-resumed/181",
+    "retained_artifacts": {
+      "audit-graph.json": {
+        "bytes": 20953,
+        "sha256": "9651c4a81d51235a8a070c17f30993f793b6cda83717669ac691d3cac954a6b7"
+      },
+      "audit-mechanism.json": {
+        "bytes": 9126,
+        "sha256": "68b42da97d0def9ef0da8192047b9867ecadb9c01aab24cf8193a55fc4811d58"
+      },
+      "52b571f735813e2047d1f811706250f15a4dd7f1499175e3c2772237e6f58527/groups/0/29/data-0.zip": {
+        "bytes": 5085,
+        "sha256": "f22748ab350420515865f76dddd1f19d031311aef767aa38273b3bec5cc6943b"
+      }
+    }
+  },
+  {
+    "index": 182,
+    "name": "Feature convolution: sampled identity residual (r0)",
+    "topology": "feature-convolution",
+    "controls_sha256": "b19f5357bb25f6301f8bdaf789a9b30ec3002a03b27d4cedf5e4ef0b854467a0",
+    "stages": {
+      "generate": {
+        "status": "PASS",
+        "seconds": 2.628840126999421
+      },
+      "graph": {
+        "status": "PASS",
+        "seconds": 2.546518618997652,
+        "nodes": 25
+      },
+      "mechanism": {
+        "status": "PASS",
+        "seconds": 2.565030192999984,
+        "nodes": 2
+      }
+    },
+    "status": "PASS",
+    "evidence_source": "86279249139d5946e4ac80f1e065bfc55808fb29",
+    "identity": {
+      "construction_seed": 17,
+      "seed": 23,
+      "task_id": 29
+    },
+    "recipe_version": "functional-causal-v1",
+    "episode_id": "4a995a32f179477ccce24904f99b498f8d81d33f892668b42ffaffb6fbac52fe",
+    "archive": "2e52ad645d6d772ccf0912ffdb0256be6f6d55816cad6615a83178e5d47cba35/groups/0/29/data-0.zip",
+    "retained_from": "/tmp/r0-mechanism-full-resumed/182",
+    "retained_artifacts": {
+      "audit-graph.json": {
+        "bytes": 24066,
+        "sha256": "11e7661ac12985d5896bf07371ea764b886d0aac49a5d4dfa124f80b799ddaa2"
+      },
+      "audit-mechanism.json": {
+        "bytes": 9389,
+        "sha256": "0eb547644116c3106949774881ce2fbb0da850406d3a3d6cc4a5ffc3f43a6d7d"
+      },
+      "2e52ad645d6d772ccf0912ffdb0256be6f6d55816cad6615a83178e5d47cba35/groups/0/29/data-0.zip": {
+        "bytes": 5227,
+        "sha256": "a9a7b0b1bd4fe066239dd91f5c24f1716d03f0949abac423dd700bb0d2365e8a"
+      }
+    }
+  },
+  {
+    "index": 183,
+    "name": "Feature convolution: two-layer channel-major / flat softmax (r0)",
+    "topology": "feature-convolution",
+    "controls_sha256": "1f76d1230ae109f03424d2171f1893135c796896b329f6f5462e83180134722e",
+    "stages": {
+      "generate": {
+        "status": "PASS",
+        "seconds": 2.6558640800067224
+      },
+      "graph": {
+        "status": "PASS",
+        "seconds": 2.6668404990050476,
+        "nodes": 32
+      },
+      "mechanism": {
+        "status": "PASS",
+        "seconds": 2.610525983007392,
+        "nodes": 2
+      }
+    },
+    "status": "PASS",
+    "evidence_source": "86279249139d5946e4ac80f1e065bfc55808fb29",
+    "identity": {
+      "construction_seed": 17,
+      "seed": 23,
+      "task_id": 29
+    },
+    "recipe_version": "functional-causal-v1",
+    "episode_id": "5d9a798f994ef8693453c49e179edb2cd5ab3d46cbdce50a5ec8d5fc235fd85e",
+    "archive": "2ef7c8b2befb5f343930768ea9a1344adb01b4b3865e6d8555f9df3cbbfe6e74/groups/0/29/data-0.zip",
+    "retained_from": "/tmp/r0-mechanism-full-resumed/183",
+    "retained_artifacts": {
+      "audit-graph.json": {
+        "bytes": 30977,
+        "sha256": "52fc944cd47a39811bedc4d8564eb7463f00ae511e5b5dacf0907f4bd030d1f7"
+      },
+      "audit-mechanism.json": {
+        "bytes": 12495,
+        "sha256": "adadc60645a6e8c3dfca1ac897d45cd404bbeb04efd13654a1a316e33d0811f8"
+      },
+      "2ef7c8b2befb5f343930768ea9a1344adb01b4b3865e6d8555f9df3cbbfe6e74/groups/0/29/data-0.zip": {
+        "bytes": 5449,
+        "sha256": "03897cde8a3caf74d8647143be4fd758d3f73fa658e78d68de2b7a77e5606051"
+      }
+    }
+  },
+  {
+    "index": 184,
+    "name": "Feature convolution: two-layer position-major / positions softmax (r0)",
+    "topology": "feature-convolution",
+    "controls_sha256": "a7dd140ba9bbd32cce24174512fbb216534d93c404b80a066303858f6049f5b5",
+    "stages": {
+      "generate": {
+        "status": "PASS",
+        "seconds": 2.6435537910001585
+      },
+      "graph": {
+        "status": "PASS",
+        "seconds": 2.6207715939963236,
+        "nodes": 32
+      },
+      "mechanism": {
+        "status": "PASS",
+        "seconds": 2.607612148000044,
+        "nodes": 2
+      }
+    },
+    "status": "PASS",
+    "evidence_source": "86279249139d5946e4ac80f1e065bfc55808fb29",
+    "identity": {
+      "construction_seed": 17,
+      "seed": 23,
+      "task_id": 29
+    },
+    "recipe_version": "functional-causal-v1",
+    "episode_id": "fe8161b61b6e5982766568476683fbcdfb8c7fd9dc25abc0ad59eb5a73a98016",
+    "archive": "60543d7dff6864f3ef1638fa574ae369735c99e250a95cfd9a997844cba65497/groups/0/29/data-0.zip",
+    "retained_from": "/tmp/r0-mechanism-full-resumed/184",
+    "retained_artifacts": {
+      "audit-graph.json": {
+        "bytes": 30994,
+        "sha256": "829cb14e225b4df58f924fc0d6d5d945522349163dc8dee6aadbd558450ffbfe"
+      },
+      "audit-mechanism.json": {
+        "bytes": 12513,
+        "sha256": "9c21e473eef9d8f16e9e1ae5bd699fac05af7f1b9340bf96042aeb6850b49d42"
+      },
+      "60543d7dff6864f3ef1638fa574ae369735c99e250a95cfd9a997844cba65497/groups/0/29/data-0.zip": {
+        "bytes": 5466,
+        "sha256": "7e998dfcc1f093e5461b5c3c8e155583e9ca7eb8f83a9f39e7e4343ba024dd02"
+      }
+    }
+  },
+  {
+    "index": 185,
+    "name": "Feature convolution: two-layer position-major / channels softmax (r0)",
+    "topology": "feature-convolution",
+    "controls_sha256": "79186e765950297ed2822cb307102053676af18a75a2d0b8729ee53580361610",
+    "stages": {
+      "generate": {
+        "status": "PASS",
+        "seconds": 2.724955149999005
+      },
+      "graph": {
+        "status": "PASS",
+        "seconds": 2.631511675004731,
+        "nodes": 32
+      },
+      "mechanism": {
+        "status": "PASS",
+        "seconds": 2.535050708000199,
+        "nodes": 2
+      }
+    },
+    "status": "PASS",
+    "evidence_source": "86279249139d5946e4ac80f1e065bfc55808fb29",
+    "identity": {
+      "construction_seed": 17,
+      "seed": 23,
+      "task_id": 29
+    },
+    "recipe_version": "functional-causal-v1",
+    "episode_id": "8b800789158ef49bf444553ad68d42d9d119e419a435c190325d0d61fb7a64e9",
+    "archive": "a30e9ae1bd9cbf01e16a05962611510cf063321ac07d45a82e3b90ea5880af92/groups/0/29/data-0.zip",
+    "retained_from": "/tmp/r0-mechanism-full-resumed/185",
+    "retained_artifacts": {
+      "audit-graph.json": {
+        "bytes": 30936,
+        "sha256": "88f55a7bdfdd466ab8ed0a5f024267d979fd4b653f69a2b9a97af9f77517bd16"
+      },
+      "audit-mechanism.json": {
+        "bytes": 12510,
+        "sha256": "db228293a210b42608fd971b2f6815c2699dbbe85f15ced6eaf627f2be7f22ad"
+      },
+      "a30e9ae1bd9cbf01e16a05962611510cf063321ac07d45a82e3b90ea5880af92/groups/0/29/data-0.zip": {
+        "bytes": 5478,
+        "sha256": "c6dd11108af074e201dd6bd787c0d217bfbbd8cf734967f582a23b5c69ff438c"
+      }
+    }
+  },
+  {
+    "index": 186,
+    "name": "Feature convolution: authored affine shared kernel",
+    "topology": "feature-convolution",
+    "controls_sha256": "ef606e917325d0eea737b558b2a8e0139ce8e83d9916f0187ae4da23f5c7adb0",
+    "stages": {
+      "generate": {
+        "status": "PASS",
+        "seconds": 2.599549852995551
+      },
+      "graph": {
+        "status": "PASS",
+        "seconds": 2.5744560150051257,
+        "nodes": 18
+      },
+      "mechanism": {
+        "status": "PASS",
+        "seconds": 2.557291284989333,
+        "nodes": 2
+      }
+    },
+    "status": "PASS",
+    "evidence_source": "86279249139d5946e4ac80f1e065bfc55808fb29",
+    "identity": {
+      "construction_seed": 17,
+      "seed": 23,
+      "task_id": 29
+    },
+    "recipe_version": "functional-causal-v1",
+    "episode_id": "ce5c6c1cc7c1d901de0e19642197e4aedc49e8f2194119ae98835bce04d777a4",
+    "archive": "d70c627566ffbac2f286f75a9bb3cd8fa5df31955123c72cc9826a88eacff2c1/groups/0/29/data-0.zip",
+    "retained_from": "/tmp/r0-mechanism-full-resumed/186",
+    "retained_artifacts": {
+      "audit-graph.json": {
+        "bytes": 8715,
+        "sha256": "47f73b8dcd7d09fa971e0fb2d43fba11f85cf8d1acca7c92c2f581176946b711"
+      },
+      "audit-mechanism.json": {
+        "bytes": 3514,
+        "sha256": "adfadb951e4672958d87c5e4fc28faf5ba94e5976aa2c28c69a4d84854412b2a"
+      },
+      "d70c627566ffbac2f286f75a9bb3cd8fa5df31955123c72cc9826a88eacff2c1/groups/0/29/data-0.zip": {
+        "bytes": 3513,
+        "sha256": "81c945befd71a89bf3cb8526389287ff28149b10d9b4b1a8685cbd54e9b07b90"
+      }
+    }
+  },
+  {
+    "index": 187,
+    "name": "Feature convolution: sampled native graph",
+    "topology": "feature-convolution",
+    "controls_sha256": "b19f851912349f8b9b8baee69bfc5249b4c7a242bf3e3fca7558f788621b87c4",
+    "stages": {
+      "generate": {
+        "status": "PASS",
+        "seconds": 2.6784364619961707
+      },
+      "graph": {
+        "status": "PASS",
+        "seconds": 2.4928218459972413,
+        "nodes": 14
+      },
+      "mechanism": {
+        "status": "PASS",
+        "seconds": 2.4424799449916463,
+        "nodes": 2
+      }
+    },
+    "status": "PASS",
+    "evidence_source": "86279249139d5946e4ac80f1e065bfc55808fb29",
+    "identity": {
+      "construction_seed": 17,
+      "seed": 23,
+      "task_id": 29
+    },
+    "recipe_version": "native-causal-v1",
+    "episode_id": "9f87819c9815af6aeb6cc66d2e3fdacd5e21597df04386735ef49011933bfc28",
+    "archive": "12049e37893f9d372bd3e57c3be47f710af14db9600aa9bf2e1196dc15d77b0e/groups/0/29/data-0.zip",
+    "retained_from": "/tmp/r0-mechanism-full-resumed/187",
+    "retained_artifacts": {
+      "audit-graph.json": {
+        "bytes": 15835,
+        "sha256": "57d016c48d5f97b9c7a21f554c152b28436c8b058d3dcfadb42607e399499a0a"
+      },
+      "audit-mechanism.json": {
+        "bytes": 8798,
+        "sha256": "a8568e8a82bcba92540fd69ca4ab2070d856363dee171421538b05cf02872fb3"
+      },
+      "12049e37893f9d372bd3e57c3be47f710af14db9600aa9bf2e1196dc15d77b0e/groups/0/29/data-0.zip": {
+        "bytes": 4342,
+        "sha256": "e92572417cadcc345d21d24160964f013a14163b7cc78b1b7ff0c9d22a19b4c2"
+      }
+    }
+  },
+  {
+    "index": 188,
+    "name": "Feature convolution: sampled vector graph",
+    "topology": "feature-convolution",
+    "controls_sha256": "9271836a2b389663494f1ad25c1add9b7357f399753659aee7aa5df2e82f1a42",
+    "stages": {
+      "generate": {
+        "status": "PASS",
+        "seconds": 2.5817681110056583
+      },
+      "graph": {
+        "status": "PASS",
+        "seconds": 2.4378282980032964,
+        "nodes": 21
+      },
+      "mechanism": {
+        "status": "PASS",
+        "seconds": 2.476628445001552,
+        "nodes": 2
+      }
+    },
+    "status": "PASS",
+    "evidence_source": "86279249139d5946e4ac80f1e065bfc55808fb29",
+    "identity": {
+      "construction_seed": 17,
+      "seed": 23,
+      "task_id": 29
+    },
+    "recipe_version": "native-vector-causal-v1",
+    "episode_id": "e8bebc44095f849007f39b44bccdaa2791d6e41c239e47dbfa83e8659af3b793",
+    "archive": "614ff6aff636410172dfbd1b555510a4cb60a1d3cb9991ea03ed9831b6b915e1/groups/0/29/data-0.zip",
+    "retained_from": "/tmp/r0-mechanism-full-resumed/188",
+    "retained_artifacts": {
+      "audit-graph.json": {
+        "bytes": 19813,
+        "sha256": "ae3415a84beaa9c6c5259ecf2ccbef3d7284917ca28e8b3c75a2e608b426ef94"
+      },
+      "audit-mechanism.json": {
+        "bytes": 10261,
+        "sha256": "a7ef070a5b5c124f16ee473022fcaf78c29f14bbae6ef64b8793c905d0fa6577"
+      },
+      "614ff6aff636410172dfbd1b555510a4cb60a1d3cb9991ea03ed9831b6b915e1/groups/0/29/data-0.zip": {
+        "bytes": 4388,
+        "sha256": "b14e72ff91b9a1664d33fa50854821b366510e5f7f387fc96245286a2778d834"
+      }
+    }
+  },
+  {
+    "index": 189,
+    "name": "Feature convolution: sampled converted graph",
+    "topology": "feature-convolution",
+    "controls_sha256": "b5c45586277a52413863f2dbcfc2c06c43fa6e8f22239033b2d52e1b1df32e6f",
+    "stages": {
+      "generate": {
+        "status": "PASS",
+        "seconds": 2.491883320006309
+      },
+      "graph": {
+        "status": "PASS",
+        "seconds": 2.419858873996418,
+        "nodes": 31
+      },
+      "mechanism": {
+        "status": "PASS",
+        "seconds": 2.4062965729972348,
+        "nodes": 2
+      }
+    },
+    "status": "PASS",
+    "evidence_source": "86279249139d5946e4ac80f1e065bfc55808fb29",
+    "identity": {
+      "construction_seed": 17,
+      "seed": 23,
+      "task_id": 29
+    },
+    "recipe_version": "converted-causal-v1",
+    "episode_id": "8d98cb4d4689bb186574a31f8456b1ec3fb02e27fe763a3e92c0e05ec4ec3416",
+    "archive": "89308f237f4962bc869ca164f73003d9f95df530da06ae4bd0ddb2966c2933b9/groups/0/29/data-0.zip",
+    "retained_from": "/tmp/r0-mechanism-full-resumed/189",
+    "retained_artifacts": {
+      "audit-graph.json": {
+        "bytes": 21939,
+        "sha256": "f495c853021eec10aac24f32897db59d196ea420556c0f39720c0326925b7c58"
+      },
+      "audit-mechanism.json": {
+        "bytes": 8917,
+        "sha256": "52b3fcf40991aa319216e002d34e95a50739dc2779600e366c82318e563489c9"
+      },
+      "89308f237f4962bc869ca164f73003d9f95df530da06ae4bd0ddb2966c2933b9/groups/0/29/data-0.zip": {
+        "bytes": 4443,
+        "sha256": "85adbe6a3ffdd580820500324e4552c429eceaf8fe8d4f59395746d37e5e9463"
+      }
+    }
+  },
+  {
+    "index": 190,
+    "name": "Feature convolution: sampled functional multiclass",
+    "topology": "feature-convolution",
+    "controls_sha256": "963cee6de6e8c5bf6dd2fba0778fadac626cbd59ce4a322340f594d21fae0885",
+    "stages": {
+      "generate": {
+        "status": "PASS",
+        "seconds": 2.476161910002702
+      },
+      "graph": {
+        "status": "PASS",
+        "seconds": 2.410466469009407,
+        "nodes": 26
+      },
+      "mechanism": {
+        "status": "PASS",
+        "seconds": 2.4445928990026005,
+        "nodes": 2
+      }
+    },
+    "status": "PASS",
+    "evidence_source": "86279249139d5946e4ac80f1e065bfc55808fb29",
+    "identity": {
+      "construction_seed": 17,
+      "seed": 23,
+      "task_id": 29
+    },
+    "recipe_version": "functional-causal-v1",
+    "episode_id": "a467dd4d370f0096e39bfe97ce18b0a3674e751769b2fb7642b227ecc071c3bf",
+    "archive": "7080cf88ee2441932bc9881163f62bcf1399d8af9ab848bf4395c950d1c14992/groups/0/29/data-0.zip",
+    "retained_from": "/tmp/r0-mechanism-full-resumed/190",
+    "retained_artifacts": {
+      "audit-graph.json": {
+        "bytes": 20190,
+        "sha256": "abbc5fd2453dc88e5a0d56ae48f534ad6081d32bc93c339e2d466d375c05cbc0"
+      },
+      "audit-mechanism.json": {
+        "bytes": 8655,
+        "sha256": "409b9904235f51e43004e89b2c875f4658dd8434ec106f27e94a1d63ea95f92a"
+      },
+      "7080cf88ee2441932bc9881163f62bcf1399d8af9ab848bf4395c950d1c14992/groups/0/29/data-0.zip": {
+        "bytes": 6158,
+        "sha256": "512ea9aa6e91a5f7985d0aaed1e52c3115c1a2c96d16922c71449d61da50e07c"
+      }
+    }
+  }
+]

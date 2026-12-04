@@ -1,0 +1,463 @@
+[
+  {
+    "index": 522,
+    "name": "Noisy Neural hyperpriors: I1 pinned code / block-sparse / shared width (r0 architecture)",
+    "topology": "network-innovations",
+    "controls_sha256": "2766fb64d78b6d440f883f7fdefe72643d6b98b4493071f910b5ade8e4d1e8ff",
+    "stages": {
+      "generate": {
+        "status": "PASS",
+        "seconds": 3.5618501669960096
+      },
+      "graph": {
+        "status": "PASS",
+        "seconds": 3.138928279004176,
+        "nodes": 143
+      },
+      "mechanism": {
+        "status": "PASS",
+        "seconds": 3.2113958150002873,
+        "nodes": 0
+      }
+    },
+    "status": "PASS",
+    "evidence_source": "86279249139d5946e4ac80f1e065bfc55808fb29",
+    "identity": {
+      "construction_seed": 17,
+      "seed": 23,
+      "task_id": 29
+    },
+    "recipe_version": "standalone-network-innovations-v1",
+    "episode_id": "5b170566d5c57c3989a84ab5f02441005031e00e95f507f4e2aa84a7f25a94f0",
+    "archive": "985a4896c7f5d4141ce5d8862576ac476c1945f1bf22eceeb66a86efd1f60a8d/groups/0/29/data-0.zip",
+    "retained_artifacts": {
+      "audit-graph.json": {
+        "bytes": 307175,
+        "sha256": "5f4aca6867cb1e6302157ff37e79b66dcff7af2a8a33f4aca1060b6e2f028f3a"
+      },
+      "audit-mechanism.json": {
+        "bytes": 481993,
+        "sha256": "fe17f934666aaaeac30316cc26061349bd729fe649e14de1469d2f7707dd1fa1"
+      },
+      "985a4896c7f5d4141ce5d8862576ac476c1945f1bf22eceeb66a86efd1f60a8d/groups/0/29/data-0.zip": {
+        "bytes": 135600,
+        "sha256": "6433e4254a97f062164d026329ece6b1819198708a60090bc696c03f2bf58f88"
+      }
+    }
+  },
+  {
+    "index": 523,
+    "name": "Noisy Neural hyperpriors: I1 pinned code / block-sparse / individual widths (r0 architecture)",
+    "topology": "network-innovations",
+    "controls_sha256": "5ee46e8af8af80fdb595fec1fbcedd30e10a0f51c68a1980a5d55dabf62e9e6e",
+    "stages": {
+      "generate": {
+        "status": "DECLARED_OPERATIONAL_REJECTION",
+        "error": "{\"task_id\": 29, \"error\": \"ValueError: sampled hidden width exceeds operational cap or is not integer; no retry\", \"failure_version\": \"generation-failure-v2\", \"stage\": \"source-generation\", \"reason\": \"unclassified\", \"exception_type\": \"ValueError\"}\n"
+      },
+      "graph": {
+        "status": "NOT_RUN_AFTER_REJECTION"
+      },
+      "mechanism": {
+        "status": "NOT_RUN_AFTER_REJECTION"
+      }
+    },
+    "status": "DECLARED_OPERATIONAL_REJECTION",
+    "evidence_source": "86279249139d5946e4ac80f1e065bfc55808fb29",
+    "identity": {
+      "construction_seed": 17,
+      "seed": 23,
+      "task_id": 29
+    },
+    "failed_stage": "generate",
+    "error": "{\"task_id\": 29, \"error\": \"ValueError: sampled hidden width exceeds operational cap or is not integer; no retry\", \"failure_version\": \"generation-failure-v2\", \"stage\": \"source-generation\", \"reason\": \"unclassified\", \"exception_type\": \"ValueError\"}\n",
+    "boundary_receipt": {
+      "path": "/tmp/r0-mechanism-full-final/523/operational-boundary.json",
+      "sha256": "ef5cb2c798a79e5e0163643aeee49b36f41c08ba9460f0f8a989cca10b802876",
+      "violation": {
+        "kind": "hidden-width",
+        "value": 92.0,
+        "cap": 32
+      }
+    },
+    "retained_artifacts": {}
+  },
+  {
+    "index": 524,
+    "name": "Noisy Neural hyperpriors: I1 pinned code / skip / shared width (r0 architecture)",
+    "topology": "network-innovations",
+    "controls_sha256": "d266a181d99b519c71cdbcd245d7ca22122605ed83b3fb3fe1814b174ffef541",
+    "stages": {
+      "generate": {
+        "status": "PASS",
+        "seconds": 3.9375241230009124
+      },
+      "graph": {
+        "status": "PASS",
+        "seconds": 3.2573225390078733,
+        "nodes": 167
+      },
+      "mechanism": {
+        "status": "PASS",
+        "seconds": 3.2904815029905876,
+        "nodes": 0
+      }
+    },
+    "status": "PASS",
+    "evidence_source": "86279249139d5946e4ac80f1e065bfc55808fb29",
+    "identity": {
+      "construction_seed": 17,
+      "seed": 23,
+      "task_id": 29
+    },
+    "recipe_version": "standalone-network-innovations-v1",
+    "episode_id": "14fbbdeddec94b3e9d775a6079a03a0e671629a333236a3669374cbe1f002d6b",
+    "archive": "402e82622513da05e297047436d9ea1d1b72890b59957bac4d5b25a666492e0f/groups/0/29/data-0.zip",
+    "retained_artifacts": {
+      "audit-graph.json": {
+        "bytes": 460677,
+        "sha256": "580c7491013ba78cc97cb384b96b0bf762a1c03250920b7ee678162e8d0af90f"
+      },
+      "audit-mechanism.json": {
+        "bytes": 796794,
+        "sha256": "8cae1da205cdb887aa6c9a08a8b4a66e0c3172dfefc9c062ac74a76249e62b54"
+      },
+      "402e82622513da05e297047436d9ea1d1b72890b59957bac4d5b25a666492e0f/groups/0/29/data-0.zip": {
+        "bytes": 237599,
+        "sha256": "f40fe7f2f04be9f1010220fc75419cac27114a07251692bd65991c4d3eda713f"
+      }
+    }
+  },
+  {
+    "index": 525,
+    "name": "Noisy Neural hyperpriors: I1 pinned code / skip / individual widths (r0 architecture)",
+    "topology": "network-innovations",
+    "controls_sha256": "82f9848a115f626e5c265e0202ef4c04b3e445daaac309de85b68ce9e2e4b6b9",
+    "stages": {
+      "generate": {
+        "status": "DECLARED_OPERATIONAL_REJECTION",
+        "error": "{\"task_id\": 29, \"error\": \"ValueError: sampled hidden width exceeds operational cap or is not integer; no retry\", \"failure_version\": \"generation-failure-v2\", \"stage\": \"source-generation\", \"reason\": \"unclassified\", \"exception_type\": \"ValueError\"}\n"
+      },
+      "graph": {
+        "status": "NOT_RUN_AFTER_REJECTION"
+      },
+      "mechanism": {
+        "status": "NOT_RUN_AFTER_REJECTION"
+      }
+    },
+    "status": "DECLARED_OPERATIONAL_REJECTION",
+    "evidence_source": "86279249139d5946e4ac80f1e065bfc55808fb29",
+    "identity": {
+      "construction_seed": 17,
+      "seed": 23,
+      "task_id": 29
+    },
+    "failed_stage": "generate",
+    "error": "{\"task_id\": 29, \"error\": \"ValueError: sampled hidden width exceeds operational cap or is not integer; no retry\", \"failure_version\": \"generation-failure-v2\", \"stage\": \"source-generation\", \"reason\": \"unclassified\", \"exception_type\": \"ValueError\"}\n",
+    "boundary_receipt": {
+      "path": "/tmp/r0-mechanism-full-final/525/operational-boundary.json",
+      "sha256": "ef5cb2c798a79e5e0163643aeee49b36f41c08ba9460f0f8a989cca10b802876",
+      "violation": {
+        "kind": "hidden-width",
+        "value": 92.0,
+        "cap": 32
+      }
+    },
+    "retained_artifacts": {}
+  },
+  {
+    "index": 526,
+    "name": "Noisy Neural hyperpriors: I1 pinned code / residual / shared width (r0 architecture)",
+    "topology": "network-innovations",
+    "controls_sha256": "4ee24b9d1258e62dc09c7d7b696dc677849788e0b98ce535d77443da33ab3ff6",
+    "stages": {
+      "generate": {
+        "status": "PASS",
+        "seconds": 3.946828804007964
+      },
+      "graph": {
+        "status": "PASS",
+        "seconds": 3.125691305001965,
+        "nodes": 155
+      },
+      "mechanism": {
+        "status": "PASS",
+        "seconds": 3.4311350799980573,
+        "nodes": 0
+      }
+    },
+    "status": "PASS",
+    "evidence_source": "86279249139d5946e4ac80f1e065bfc55808fb29",
+    "identity": {
+      "construction_seed": 17,
+      "seed": 23,
+      "task_id": 29
+    },
+    "recipe_version": "standalone-network-innovations-v1",
+    "episode_id": "cae107f78974437be8384c626bf9537eec07e0699d60e1bd35cebcfd526c38d8",
+    "archive": "c58912f776df95b04d43c7f7cf87fbae51de49b7f5ff769da1cb5a36188a6e14/groups/0/29/data-0.zip",
+    "retained_artifacts": {
+      "audit-graph.json": {
+        "bytes": 447075,
+        "sha256": "192435cb8d1b8a2845ca311af7ce228dc995cad67dcf0777d79c270ef9e8b7a1"
+      },
+      "audit-mechanism.json": {
+        "bytes": 780647,
+        "sha256": "2a493b1dc04ffe838275918e4f24404fa6ea2109e38de48d13c3b9e1c200c271"
+      },
+      "c58912f776df95b04d43c7f7cf87fbae51de49b7f5ff769da1cb5a36188a6e14/groups/0/29/data-0.zip": {
+        "bytes": 232505,
+        "sha256": "c549a16bfe1715e37e9b0a059efe024a28d8b2bb5516e777659ac76e56590714"
+      }
+    }
+  },
+  {
+    "index": 527,
+    "name": "Noisy Neural hyperpriors: I1 pinned code / residual / individual widths (r0 architecture)",
+    "topology": "network-innovations",
+    "controls_sha256": "895ed263b886cc8dca1cfd272a436ece944153a58858336e4b4403dde45cfa8a",
+    "stages": {
+      "generate": {
+        "status": "DECLARED_OPERATIONAL_REJECTION",
+        "error": "{\"task_id\": 29, \"error\": \"ValueError: sampled hidden width exceeds operational cap or is not integer; no retry\", \"failure_version\": \"generation-failure-v2\", \"stage\": \"source-generation\", \"reason\": \"unclassified\", \"exception_type\": \"ValueError\"}\n"
+      },
+      "graph": {
+        "status": "NOT_RUN_AFTER_REJECTION"
+      },
+      "mechanism": {
+        "status": "NOT_RUN_AFTER_REJECTION"
+      }
+    },
+    "status": "DECLARED_OPERATIONAL_REJECTION",
+    "evidence_source": "86279249139d5946e4ac80f1e065bfc55808fb29",
+    "identity": {
+      "construction_seed": 17,
+      "seed": 23,
+      "task_id": 29
+    },
+    "failed_stage": "generate",
+    "error": "{\"task_id\": 29, \"error\": \"ValueError: sampled hidden width exceeds operational cap or is not integer; no retry\", \"failure_version\": \"generation-failure-v2\", \"stage\": \"source-generation\", \"reason\": \"unclassified\", \"exception_type\": \"ValueError\"}\n",
+    "boundary_receipt": {
+      "path": "/tmp/r0-mechanism-full-final/527/operational-boundary.json",
+      "sha256": "ef5cb2c798a79e5e0163643aeee49b36f41c08ba9460f0f8a989cca10b802876",
+      "violation": {
+        "kind": "hidden-width",
+        "value": 92.0,
+        "cap": 32
+      }
+    },
+    "retained_artifacts": {}
+  },
+  {
+    "index": 528,
+    "name": "Noisy Neural hyperpriors: I1 pinned code / irregular / shared width (r0 architecture)",
+    "topology": "network-innovations",
+    "controls_sha256": "bf57661a7563dfe7cc6617eab8a97ae889fdab14a9f533bf963f6342e1070b90",
+    "stages": {
+      "generate": {
+        "status": "PASS",
+        "seconds": 3.412716991995694
+      },
+      "graph": {
+        "status": "PASS",
+        "seconds": 3.0227519559994107,
+        "nodes": 149
+      },
+      "mechanism": {
+        "status": "PASS",
+        "seconds": 3.1302352310012793,
+        "nodes": 0
+      }
+    },
+    "status": "PASS",
+    "evidence_source": "86279249139d5946e4ac80f1e065bfc55808fb29",
+    "identity": {
+      "construction_seed": 17,
+      "seed": 23,
+      "task_id": 29
+    },
+    "recipe_version": "standalone-network-innovations-v1",
+    "episode_id": "4176eec1d036606d494daf6eb4e10bd7ddfb9afa7090edf269ccb04f4adfb21d",
+    "archive": "16c00a27b1a7410c603055a166ee9f4a7e5b8799783e9f79f7d393bd4ccdc99d/groups/0/29/data-0.zip",
+    "retained_artifacts": {
+      "audit-graph.json": {
+        "bytes": 293116,
+        "sha256": "c2103115476c64711664b8a0fa57503f8f5684f8a6dd317a5880a80cd71738ac"
+      },
+      "audit-mechanism.json": {
+        "bytes": 445413,
+        "sha256": "149636d7edf2f435a8d9b48d54d6d19eb9844ab0f11273bf6a5484dd80762fa3"
+      },
+      "16c00a27b1a7410c603055a166ee9f4a7e5b8799783e9f79f7d393bd4ccdc99d/groups/0/29/data-0.zip": {
+        "bytes": 124610,
+        "sha256": "a597425bc523b10ab16a3994e79c154fa51f7c58a535ffe87d7f3d6d0ed275dd"
+      }
+    }
+  },
+  {
+    "index": 529,
+    "name": "Noisy Neural hyperpriors: I1 pinned code / irregular / individual widths (r0 architecture)",
+    "topology": "network-innovations",
+    "controls_sha256": "933254117f6ede312296cb636dcb48cc94843834fc883b6a599b92127933e9fd",
+    "stages": {
+      "generate": {
+        "status": "DECLARED_OPERATIONAL_REJECTION",
+        "error": "{\"task_id\": 29, \"error\": \"ValueError: sampled hidden width exceeds operational cap or is not integer; no retry\", \"failure_version\": \"generation-failure-v2\", \"stage\": \"source-generation\", \"reason\": \"unclassified\", \"exception_type\": \"ValueError\"}\n"
+      },
+      "graph": {
+        "status": "NOT_RUN_AFTER_REJECTION"
+      },
+      "mechanism": {
+        "status": "NOT_RUN_AFTER_REJECTION"
+      }
+    },
+    "status": "DECLARED_OPERATIONAL_REJECTION",
+    "evidence_source": "86279249139d5946e4ac80f1e065bfc55808fb29",
+    "identity": {
+      "construction_seed": 17,
+      "seed": 23,
+      "task_id": 29
+    },
+    "failed_stage": "generate",
+    "error": "{\"task_id\": 29, \"error\": \"ValueError: sampled hidden width exceeds operational cap or is not integer; no retry\", \"failure_version\": \"generation-failure-v2\", \"stage\": \"source-generation\", \"reason\": \"unclassified\", \"exception_type\": \"ValueError\"}\n",
+    "boundary_receipt": {
+      "path": "/tmp/r0-mechanism-full-final/529/operational-boundary.json",
+      "sha256": "ef5cb2c798a79e5e0163643aeee49b36f41c08ba9460f0f8a989cca10b802876",
+      "violation": {
+        "kind": "hidden-width",
+        "value": 92.0,
+        "cap": 32
+      }
+    },
+    "retained_artifacts": {}
+  },
+  {
+    "index": 530,
+    "name": "Noisy Neural hyperpriors: I1 pinned code / gated / shared width (r0 architecture)",
+    "topology": "network-innovations",
+    "controls_sha256": "2e4b6b7ab685229854a9565afb00dc1b3fff33d9d2ad2e07bbd8c5aa062d808a",
+    "stages": {
+      "generate": {
+        "status": "PASS",
+        "seconds": 4.585407043996383
+      },
+      "graph": {
+        "status": "PASS",
+        "seconds": 3.6441909639979713,
+        "nodes": 185
+      },
+      "mechanism": {
+        "status": "PASS",
+        "seconds": 3.6345862729940563,
+        "nodes": 0
+      }
+    },
+    "status": "PASS",
+    "evidence_source": "86279249139d5946e4ac80f1e065bfc55808fb29",
+    "identity": {
+      "construction_seed": 17,
+      "seed": 23,
+      "task_id": 29
+    },
+    "recipe_version": "standalone-network-innovations-v1",
+    "episode_id": "06d70135938ad20aec67c124c99d14f160ff401a3af3e5ae2dec39c15a80ca19",
+    "archive": "7ece73bb70774cbc49843ca2f32a4c65d73d465da2f73ab265f0e6d73db7987a/groups/0/29/data-0.zip",
+    "retained_artifacts": {
+      "audit-graph.json": {
+        "bytes": 618036,
+        "sha256": "0f9b999834397d1576ba4b5767c59efe057bb4629f7f7fbcf0cb88afb82b175a"
+      },
+      "audit-mechanism.json": {
+        "bytes": 1144721,
+        "sha256": "1533f53f87d441adc80bf2a3df1f1264f220c1b9163d4e76b4124f04e10da65b"
+      },
+      "7ece73bb70774cbc49843ca2f32a4c65d73d465da2f73ab265f0e6d73db7987a/groups/0/29/data-0.zip": {
+        "bytes": 350330,
+        "sha256": "9ced5edc090f3734838adecb018b8bdcea79b6a3d249a1f6d2cfdbbb1eb49e61"
+      }
+    }
+  },
+  {
+    "index": 531,
+    "name": "Noisy Neural hyperpriors: I1 pinned code / gated / individual widths (r0 architecture)",
+    "topology": "network-innovations",
+    "controls_sha256": "15e6ccd9c0fe9b80e4238bdd1d9d7358ad60b464d0384ee587860822b161a590",
+    "stages": {
+      "generate": {
+        "status": "DECLARED_OPERATIONAL_REJECTION",
+        "error": "{\"task_id\": 29, \"error\": \"ValueError: sampled hidden width exceeds operational cap or is not integer; no retry\", \"failure_version\": \"generation-failure-v2\", \"stage\": \"source-generation\", \"reason\": \"unclassified\", \"exception_type\": \"ValueError\"}\n"
+      },
+      "graph": {
+        "status": "NOT_RUN_AFTER_REJECTION"
+      },
+      "mechanism": {
+        "status": "NOT_RUN_AFTER_REJECTION"
+      }
+    },
+    "status": "DECLARED_OPERATIONAL_REJECTION",
+    "evidence_source": "86279249139d5946e4ac80f1e065bfc55808fb29",
+    "identity": {
+      "construction_seed": 17,
+      "seed": 23,
+      "task_id": 29
+    },
+    "failed_stage": "generate",
+    "error": "{\"task_id\": 29, \"error\": \"ValueError: sampled hidden width exceeds operational cap or is not integer; no retry\", \"failure_version\": \"generation-failure-v2\", \"stage\": \"source-generation\", \"reason\": \"unclassified\", \"exception_type\": \"ValueError\"}\n",
+    "boundary_receipt": {
+      "path": "/tmp/r0-mechanism-full-final/531/operational-boundary.json",
+      "sha256": "ef5cb2c798a79e5e0163643aeee49b36f41c08ba9460f0f8a989cca10b802876",
+      "violation": {
+        "kind": "hidden-width",
+        "value": 92.0,
+        "cap": 32
+      }
+    },
+    "retained_artifacts": {}
+  },
+  {
+    "index": 532,
+    "name": "Noisy Source root: p1-code-normal / standard Gaussian parameters / dense",
+    "topology": "network-innovations",
+    "controls_sha256": "71511949197e09b1e687f2240d39fe322264bad06e39a392d32d4857f8df0f87",
+    "stages": {
+      "generate": {
+        "status": "PASS",
+        "seconds": 2.9817780279990984
+      },
+      "graph": {
+        "status": "PASS",
+        "seconds": 2.8121585019980557,
+        "nodes": 77
+      },
+      "mechanism": {
+        "status": "PASS",
+        "seconds": 2.893613471998833,
+        "nodes": 0
+      }
+    },
+    "status": "PASS",
+    "evidence_source": "86279249139d5946e4ac80f1e065bfc55808fb29",
+    "identity": {
+      "construction_seed": 17,
+      "seed": 23,
+      "task_id": 29
+    },
+    "recipe_version": "standalone-network-innovations-v1",
+    "episode_id": "026ff50f60832a9bb837249da09246684cf49f89c823071ec0261de0ac50249c",
+    "archive": "512222dfe66eb2da643fc4011e0fdc002b38139c07d1a6a3e83fa95165e34cb5/groups/0/29/data-0.zip",
+    "retained_artifacts": {
+      "audit-graph.json": {
+        "bytes": 40996,
+        "sha256": "8f4ef5f1ed12fef4cf0fd535f46eb866ab1b1cbd69bcacb9b0466922db6b3559"
+      },
+      "audit-mechanism.json": {
+        "bytes": 57851,
+        "sha256": "fa1185154c6e8595a083324cdbb9506d1a7bc4ead80646217c35b6bf25611fb2"
+      },
+      "512222dfe66eb2da643fc4011e0fdc002b38139c07d1a6a3e83fa95165e34cb5/groups/0/29/data-0.zip": {
+        "bytes": 12775,
+        "sha256": "12298070d1f24f4044394703fc17af073971f0f7200d8391dd1cf503fc5273f6"
+      }
+    }
+  }
+]

@@ -1,0 +1,458 @@
+[
+  {
+    "index": 653,
+    "name": "Topology hyperprior: joint catalog quad",
+    "topology": "joint-topology-hyperprior",
+    "controls_sha256": "ce804b02b56cd52a17f3375d765b8c4d4c170e7253a3c9f55ac63449c8b14280",
+    "stages": {
+      "generate": {
+        "status": "PASS",
+        "seconds": 5.716100127989193
+      },
+      "graph": {
+        "status": "PASS",
+        "seconds": 2.9791821139951935,
+        "nodes": 21
+      },
+      "mechanism": {
+        "status": "PASS",
+        "seconds": 0.07096347099286504,
+        "nodes": 3
+      }
+    },
+    "status": "PASS",
+    "evidence_source": "86279249139d5946e4ac80f1e065bfc55808fb29",
+    "identity": {
+      "construction_seed": 17,
+      "seed": 23,
+      "task_id": 29
+    },
+    "default_cap_refusal": {
+      "error": "{\"task_id\": 29, \"error\": \"ValueError: joint hyperprior declared limits exceed caller limits\", \"failure_version\": \"generation-failure-v2\", \"stage\": \"source-generation\", \"reason\": \"unclassified\", \"exception_type\": \"ValueError\"}\n",
+      "seconds": 2.743632860991056
+    },
+    "explicit_admission_caps": {
+      "nodes": 1024,
+      "node_channels": 1024,
+      "total_channels": 8192,
+      "parameters": 64000000,
+      "working_bytes": 17179869184
+    },
+    "recipe_version": "sampled-joint-hyperprior-graph-v1",
+    "episode_id": "c0baf842713a876da2e4ac610cb697b9a5f718f28b60e39e21f862994ab9c390",
+    "archive": "d037d9a7ab35d77d3e5bc3af4c0e970c367c43f8a1e72e6d822ba15a21654c76/groups/0/29/data-0.zip",
+    "retained_artifacts": {
+      "audit-graph.json": {
+        "bytes": 7099,
+        "sha256": "de4c6f181e7ba185746d50869e786a23a0b0e0dba816691c7735e4238c6733b7"
+      },
+      "audit-mechanism.json": {
+        "bytes": 2900,
+        "sha256": "43fdfc9607a6292804d28b4bee8e04fe21ec3e4412c0f8f16d06367e06e7d940"
+      },
+      "d037d9a7ab35d77d3e5bc3af4c0e970c367c43f8a1e72e6d822ba15a21654c76/groups/0/29/data-0.zip": {
+        "bytes": 11314,
+        "sha256": "e110c96fccea268f7fee4aab05e54bbf489899074749b8adc959ea3cc3e659de"
+      }
+    }
+  },
+  {
+    "index": 654,
+    "name": "Topology hyperprior: joint catalog gp",
+    "topology": "joint-topology-hyperprior",
+    "controls_sha256": "60e393a5b7e2b12a169edb53885f19b01fdc3630d46c84d3937413a5a9940ffc",
+    "stages": {
+      "generate": {
+        "status": "PASS",
+        "seconds": 5.75185767300718
+      },
+      "graph": {
+        "status": "PASS",
+        "seconds": 3.011861726990901,
+        "nodes": 21
+      },
+      "mechanism": {
+        "status": "PASS",
+        "seconds": 0.09180655000091065,
+        "nodes": 3
+      }
+    },
+    "status": "PASS",
+    "evidence_source": "86279249139d5946e4ac80f1e065bfc55808fb29",
+    "identity": {
+      "construction_seed": 17,
+      "seed": 23,
+      "task_id": 29
+    },
+    "default_cap_refusal": {
+      "error": "{\"task_id\": 29, \"error\": \"ValueError: joint hyperprior declared limits exceed caller limits\", \"failure_version\": \"generation-failure-v2\", \"stage\": \"source-generation\", \"reason\": \"unclassified\", \"exception_type\": \"ValueError\"}\n",
+      "seconds": 2.7620120770006906
+    },
+    "explicit_admission_caps": {
+      "nodes": 1024,
+      "node_channels": 1024,
+      "total_channels": 8192,
+      "parameters": 64000000,
+      "working_bytes": 17179869184
+    },
+    "recipe_version": "sampled-joint-hyperprior-graph-v1",
+    "episode_id": "1cc33f9660bfa687652691f41521b168ee6fb5364d3915c0a357172f5ebfb97d",
+    "archive": "4d0ab69d3f9e00498c5a63c633b164fa18d2aa55ab55a99339942076565eff0a/groups/0/29/data-0.zip",
+    "retained_artifacts": {
+      "audit-graph.json": {
+        "bytes": 7914,
+        "sha256": "69bf7750e51bea414fff7c5fe50136d184221d2473838504e6755a74fd807075"
+      },
+      "audit-mechanism.json": {
+        "bytes": 3711,
+        "sha256": "c250726f2f5d16622f67c2054491f6e465ba056540603c08bdf8a32b20e07d8c"
+      },
+      "4d0ab69d3f9e00498c5a63c633b164fa18d2aa55ab55a99339942076565eff0a/groups/0/29/data-0.zip": {
+        "bytes": 13957,
+        "sha256": "f1731f989d5134db908d85d111041a9eaf10b13a157110fc6930a3db2e2c2c91"
+      }
+    }
+  },
+  {
+    "index": 655,
+    "name": "Topology hyperprior: joint catalog tree",
+    "topology": "joint-topology-hyperprior",
+    "controls_sha256": "5bc5a752badb5619ef12b187bc506a843132140ac698d778e07481838578c187",
+    "stages": {
+      "generate": {
+        "status": "PASS",
+        "seconds": 5.756929912007763
+      },
+      "graph": {
+        "status": "PASS",
+        "seconds": 2.926886806002585,
+        "nodes": 21
+      },
+      "mechanism": {
+        "status": "PASS",
+        "seconds": 0.10024105699267238,
+        "nodes": 3
+      }
+    },
+    "status": "PASS",
+    "evidence_source": "86279249139d5946e4ac80f1e065bfc55808fb29",
+    "identity": {
+      "construction_seed": 17,
+      "seed": 23,
+      "task_id": 29
+    },
+    "default_cap_refusal": {
+      "error": "{\"task_id\": 29, \"error\": \"ValueError: joint hyperprior declared limits exceed caller limits\", \"failure_version\": \"generation-failure-v2\", \"stage\": \"source-generation\", \"reason\": \"unclassified\", \"exception_type\": \"ValueError\"}\n",
+      "seconds": 2.776175453007454
+    },
+    "explicit_admission_caps": {
+      "nodes": 1024,
+      "node_channels": 1024,
+      "total_channels": 8192,
+      "parameters": 64000000,
+      "working_bytes": 17179869184
+    },
+    "recipe_version": "sampled-joint-hyperprior-graph-v1",
+    "episode_id": "a01f55ad548d78cbecd8428e0dac31b0144ecc91cced10e23ef47346d187f56f",
+    "archive": "09ec3ebf6f91265cf531380fa460eb65203a510079ac823dbb0c61d8bcf9922c/groups/0/29/data-0.zip",
+    "retained_artifacts": {
+      "audit-graph.json": {
+        "bytes": 13751,
+        "sha256": "2cb334fad413c0b719681277eb9a6bc4bc9218d83da894f066c700ea49e687bd"
+      },
+      "audit-mechanism.json": {
+        "bytes": 9554,
+        "sha256": "7920bb45af106b4eb7c5042f91ffc08a6f9efda4e0e78f181137f1063ec29be6"
+      },
+      "09ec3ebf6f91265cf531380fa460eb65203a510079ac823dbb0c61d8bcf9922c/groups/0/29/data-0.zip": {
+        "bytes": 23738,
+        "sha256": "9b1f523cfb3965bcb97616ac8618a1dde667c8c52e08ac18b7c5fe991394fa59"
+      }
+    }
+  },
+  {
+    "index": 656,
+    "name": "Topology hyperprior: joint catalog disc",
+    "topology": "joint-topology-hyperprior",
+    "controls_sha256": "c460bc45641752f5533a55cc894d39b0d4485c45450a8b191d9a5d73aec2cbb7",
+    "stages": {
+      "generate": {
+        "status": "PASS",
+        "seconds": 5.781580173003022
+      },
+      "graph": {
+        "status": "PASS",
+        "seconds": 3.1191154590051156,
+        "nodes": 21
+      },
+      "mechanism": {
+        "status": "PASS",
+        "seconds": 0.10367675000452437,
+        "nodes": 3
+      }
+    },
+    "status": "PASS",
+    "evidence_source": "86279249139d5946e4ac80f1e065bfc55808fb29",
+    "identity": {
+      "construction_seed": 17,
+      "seed": 23,
+      "task_id": 29
+    },
+    "default_cap_refusal": {
+      "error": "{\"task_id\": 29, \"error\": \"ValueError: joint hyperprior declared limits exceed caller limits\", \"failure_version\": \"generation-failure-v2\", \"stage\": \"source-generation\", \"reason\": \"unclassified\", \"exception_type\": \"ValueError\"}\n",
+      "seconds": 2.823557294002967
+    },
+    "explicit_admission_caps": {
+      "nodes": 1024,
+      "node_channels": 1024,
+      "total_channels": 8192,
+      "parameters": 64000000,
+      "working_bytes": 17179869184
+    },
+    "recipe_version": "sampled-joint-hyperprior-graph-v1",
+    "episode_id": "26e8b9527b483576ce4ebcd81ba289b620d1d27e08ffdffc1ef6fe02c4d74547",
+    "archive": "49e233a63ff9190abdcfd83046672e27c621e5a75c263e076113dfb31f07024d/groups/0/29/data-0.zip",
+    "retained_artifacts": {
+      "audit-graph.json": {
+        "bytes": 7237,
+        "sha256": "b00df62287d02bc5d5ef6bbad0e3e86eb1f0060cf13a0ea2a3a3ce7c06868d8a"
+      },
+      "audit-mechanism.json": {
+        "bytes": 3053,
+        "sha256": "f7871824567297db33d44cdcec4d57c0bd128eb3fe5dcdd2b62bfa8b85fa9649"
+      },
+      "49e233a63ff9190abdcfd83046672e27c621e5a75c263e076113dfb31f07024d/groups/0/29/data-0.zip": {
+        "bytes": 15110,
+        "sha256": "9b30c585b6bce7795a086d7cee3bb4b5afe2cbda2dc7d37ef33a01c36f883b89"
+      }
+    }
+  },
+  {
+    "index": 657,
+    "name": "Topology hyperprior: joint catalog em",
+    "topology": "joint-topology-hyperprior",
+    "controls_sha256": "89c28856ddfaaf3291babfd5772d88d97647330d39b21dd12cb430884e6ef7af",
+    "stages": {
+      "generate": {
+        "status": "PASS",
+        "seconds": 5.7013598030025605
+      },
+      "graph": {
+        "status": "PASS",
+        "seconds": 3.0806668989971513,
+        "nodes": 21
+      },
+      "mechanism": {
+        "status": "PASS",
+        "seconds": 0.11943467899982352,
+        "nodes": 3
+      }
+    },
+    "status": "PASS",
+    "evidence_source": "86279249139d5946e4ac80f1e065bfc55808fb29",
+    "identity": {
+      "construction_seed": 17,
+      "seed": 23,
+      "task_id": 29
+    },
+    "default_cap_refusal": {
+      "error": "{\"task_id\": 29, \"error\": \"ValueError: joint hyperprior declared limits exceed caller limits\", \"failure_version\": \"generation-failure-v2\", \"stage\": \"source-generation\", \"reason\": \"unclassified\", \"exception_type\": \"ValueError\"}\n",
+      "seconds": 2.7158518450014526
+    },
+    "explicit_admission_caps": {
+      "nodes": 1024,
+      "node_channels": 1024,
+      "total_channels": 8192,
+      "parameters": 64000000,
+      "working_bytes": 17179869184
+    },
+    "recipe_version": "sampled-joint-hyperprior-graph-v1",
+    "episode_id": "0c4241215beac08d54277be06b09794531a419ecc80cf0dda1f063ff270a877d",
+    "archive": "2ff5acc637942d8107ad87eeb65115606ceffb1f994704c0f2450d7405c13516/groups/0/29/data-0.zip",
+    "retained_artifacts": {
+      "audit-graph.json": {
+        "bytes": 7393,
+        "sha256": "4e08762c8722d0a1ac05795cf0659697d5ec5f3433b11a0c7f44fbdb7a2ed6c9"
+      },
+      "audit-mechanism.json": {
+        "bytes": 3188,
+        "sha256": "2cd0c0a963737e35b47db22a86cc43c45ba76ce0f6ff5ad06dfd8bdd166aab99"
+      },
+      "2ff5acc637942d8107ad87eeb65115606ceffb1f994704c0f2450d7405c13516/groups/0/29/data-0.zip": {
+        "bytes": 18043,
+        "sha256": "42d3d87ab910cfb168766e7ea99bfbed463a392b284dff226fd6b5d3a8c10ecf"
+      }
+    }
+  },
+  {
+    "index": 658,
+    "name": "Topology hyperprior: joint catalog mlp",
+    "topology": "joint-topology-hyperprior",
+    "controls_sha256": "08ca411cc5f0be67c30ef70f99cf031b839f4ab83b8dee908d72c9cef5b720b7",
+    "stages": {
+      "generate": {
+        "status": "PASS",
+        "seconds": 5.914404814000591
+      },
+      "graph": {
+        "status": "PASS",
+        "seconds": 3.1773128600034397,
+        "nodes": 21
+      },
+      "mechanism": {
+        "status": "PASS",
+        "seconds": 0.16760087700095028,
+        "nodes": 3
+      }
+    },
+    "status": "PASS",
+    "evidence_source": "86279249139d5946e4ac80f1e065bfc55808fb29",
+    "identity": {
+      "construction_seed": 17,
+      "seed": 23,
+      "task_id": 29
+    },
+    "default_cap_refusal": {
+      "error": "{\"task_id\": 29, \"error\": \"ValueError: joint hyperprior declared limits exceed caller limits\", \"failure_version\": \"generation-failure-v2\", \"stage\": \"source-generation\", \"reason\": \"unclassified\", \"exception_type\": \"ValueError\"}\n",
+      "seconds": 2.787321265001083
+    },
+    "explicit_admission_caps": {
+      "nodes": 1024,
+      "node_channels": 1024,
+      "total_channels": 8192,
+      "parameters": 64000000,
+      "working_bytes": 17179869184
+    },
+    "recipe_version": "sampled-joint-hyperprior-graph-v1",
+    "episode_id": "2a95425be1fb8662c76d2e44c614b25efcd36881ba02c5c880ea5ae4eb880f7e",
+    "archive": "8e00034abfda662a639a5ff86b5b55c3d53135bbfd65cbd70298d5d326efb671/groups/0/29/data-0.zip",
+    "retained_artifacts": {
+      "audit-graph.json": {
+        "bytes": 9209,
+        "sha256": "8dd0605c55ff1d8b0ad69e0d5145db5e925dc20abb259e28bf8bf863fd80da57"
+      },
+      "audit-mechanism.json": {
+        "bytes": 5006,
+        "sha256": "dcd04d1d91f7bd9deac02a339db11e7e3fb1dee04eb02994e6aa9de2d8e9f3c1"
+      },
+      "8e00034abfda662a639a5ff86b5b55c3d53135bbfd65cbd70298d5d326efb671/groups/0/29/data-0.zip": {
+        "bytes": 21832,
+        "sha256": "04e922083e4d623d2fddee25fb61988046012e4c727938f87a5834bc2cbce36e"
+      }
+    }
+  },
+  {
+    "index": 659,
+    "name": "Topology hyperprior: joint catalog prod",
+    "topology": "joint-topology-hyperprior",
+    "controls_sha256": "e17169add152add744904f00742b2b1dfc71ccaa22f333cf9edd95f7f91be558",
+    "stages": {
+      "generate": {
+        "status": "PASS",
+        "seconds": 5.745640718989307
+      },
+      "graph": {
+        "status": "PASS",
+        "seconds": 3.0360407620028127,
+        "nodes": 21
+      },
+      "mechanism": {
+        "status": "PASS",
+        "seconds": 0.1451739100011764,
+        "nodes": 3
+      }
+    },
+    "status": "PASS",
+    "evidence_source": "86279249139d5946e4ac80f1e065bfc55808fb29",
+    "identity": {
+      "construction_seed": 17,
+      "seed": 23,
+      "task_id": 29
+    },
+    "default_cap_refusal": {
+      "error": "{\"task_id\": 29, \"error\": \"ValueError: joint hyperprior declared limits exceed caller limits\", \"failure_version\": \"generation-failure-v2\", \"stage\": \"source-generation\", \"reason\": \"unclassified\", \"exception_type\": \"ValueError\"}\n",
+      "seconds": 2.7152498429932166
+    },
+    "explicit_admission_caps": {
+      "nodes": 1024,
+      "node_channels": 1024,
+      "total_channels": 8192,
+      "parameters": 64000000,
+      "working_bytes": 17179869184
+    },
+    "recipe_version": "sampled-joint-hyperprior-graph-v1",
+    "episode_id": "2c901ab9534e0231a63e922acee37a7d0100df65ad99cb3de1b758abf52641f7",
+    "archive": "7dec73ce53496ef81f93b9448c0295af5b50e0e482e27011d51430082fe587f3/groups/0/29/data-0.zip",
+    "retained_artifacts": {
+      "audit-graph.json": {
+        "bytes": 7377,
+        "sha256": "fa9674e1ff0036430eb773e25bfc87f478b25044fd4a81dbfa09fece6dfade01"
+      },
+      "audit-mechanism.json": {
+        "bytes": 3172,
+        "sha256": "90216eff62f71d5c2c0b388a1bd476b74c93707058b96d6c673a6c2692364db3"
+      },
+      "7dec73ce53496ef81f93b9448c0295af5b50e0e482e27011d51430082fe587f3/groups/0/29/data-0.zip": {
+        "bytes": 13351,
+        "sha256": "a098f942960c8447f31837181eae57c0359f5240b7c9a2eebce57bd2b9371dc1"
+      }
+    }
+  },
+  {
+    "index": 660,
+    "name": "Topology hyperprior: joint catalog kumo-prod",
+    "topology": "joint-topology-hyperprior",
+    "controls_sha256": "9c1ddb6910bf8a9d19621f1792101c6f346e9d66fbe5210218ea44065f17ed1e",
+    "stages": {
+      "generate": {
+        "status": "PASS",
+        "seconds": 7.299196917010704
+      },
+      "graph": {
+        "status": "PASS",
+        "seconds": 5.414894510002341,
+        "nodes": 25
+      },
+      "mechanism": {
+        "status": "PASS",
+        "seconds": 1.0892688089952571,
+        "nodes": 3
+      }
+    },
+    "status": "PASS",
+    "evidence_source": "86279249139d5946e4ac80f1e065bfc55808fb29",
+    "identity": {
+      "construction_seed": 17,
+      "seed": 23,
+      "task_id": 29
+    },
+    "default_cap_refusal": {
+      "error": "{\"task_id\": 29, \"error\": \"ValueError: joint hyperprior declared limits exceed caller limits\", \"failure_version\": \"generation-failure-v2\", \"stage\": \"source-generation\", \"reason\": \"unclassified\", \"exception_type\": \"ValueError\"}\n",
+      "seconds": 2.7737270090001402
+    },
+    "explicit_admission_caps": {
+      "nodes": 1024,
+      "node_channels": 1024,
+      "total_channels": 8192,
+      "parameters": 64000000,
+      "working_bytes": 17179869184
+    },
+    "recipe_version": "sampled-joint-hyperprior-graph-v1",
+    "episode_id": "2db744884ddb3d2d41acca3aebb23d2394e3fd62f770e3bfa2e3b63be8a1dc0c",
+    "archive": "7723518f3b13e68c111ac6bc032b1184d7be84bfc72aec5da53218a5ee9291ae/groups/0/29/data-0.zip",
+    "retained_artifacts": {
+      "audit-graph.json": {
+        "bytes": 392259,
+        "sha256": "14013dbb4ca480aa8f7e4454e08037574877f0a7cde9de12f1c1f277d6c8231e"
+      },
+      "audit-mechanism.json": {
+        "bytes": 194992,
+        "sha256": "08d7f68f693b21d147ad7b88308d77962154de04eecc8f9a1c2619c32d62fe24"
+      },
+      "7723518f3b13e68c111ac6bc032b1184d7be84bfc72aec5da53218a5ee9291ae/groups/0/29/data-0.zip": {
+        "bytes": 539172,
+        "sha256": "5bcc23701c5879d6db0b00036170c814aae09b009525af09ef2aad5f01431b7c"
+      }
+    }
+  }
+]

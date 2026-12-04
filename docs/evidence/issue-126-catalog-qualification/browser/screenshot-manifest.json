@@ -1,0 +1,53 @@
+{
+  "screenshots": [
+    {
+      "name": "gp-columns-generation-graph.png",
+      "retained_path": "/tmp/r0-source-process-browser/gp-columns-generation-graph.png",
+      "bytes": 1100558,
+      "sha256": "145ae06cd4c7329c3ac3203ee455f478e7ccaf8f19bb10dc62af0cc549d8285c",
+      "published": false
+    },
+    {
+      "name": "noise-generation-graph.png",
+      "retained_path": "/tmp/r0-source-process-browser/noise-generation-graph.png",
+      "bytes": 1053954,
+      "sha256": "58b7dea525a9d666a2eefa6eb1bba0915fe06177dfa2df2a3ca3876d330ebaec",
+      "published": false
+    },
+    {
+      "name": "noise-network.png",
+      "retained_path": "/tmp/r0-source-process-browser/noise-network.png",
+      "bytes": 1017105,
+      "sha256": "9c8e908e96b3d22b19ecdb51f94f36876ded9414b4a4c65516edbaa2b0da6d07",
+      "published": true
+    },
+    {
+      "name": "prototype-generation-graph.png",
+      "retained_path": "/tmp/r0-source-process-browser/prototype-generation-graph.png",
+      "bytes": 1128035,
+      "sha256": "b2675e6d41d1a613d32a010dd467989c655f5d6f77d4b325e10a384e57eb194c",
+      "published": false
+    },
+    {
+      "name": "prototype-network.png",
+      "retained_path": "/tmp/r0-source-process-browser/prototype-network.png",
+      "bytes": 1133468,
+      "sha256": "deb85c62859937514ddf55da9102fa6a9b5c71c3edfc46d4782ff7e52fbd40ee",
+      "published": false
+    },
+    {
+      "name": "source-generation-graph.png",
+      "retained_path": "/tmp/r0-source-process-browser/source-generation-graph.png",
+      "bytes": 1023110,
+      "sha256": "0611d1cad7da924ce4b5f39b995069a32406eeb8e424dcfff43b86629cbaa2c5",
+      "published": false
+    },
+    {
+      "name": "source-network.png",
+      "retained_path": "/tmp/r0-source-process-browser/source-network.png",
+      "bytes": 995217,
+      "sha256": "12651a3bc203bb492c3e2ee1a065cca27f597ac0340e19a6b8ef8b367dbda5f4",
+      "published": true
+    }
+  ]
+}

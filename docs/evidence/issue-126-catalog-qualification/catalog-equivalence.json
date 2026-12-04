@@ -1,0 +1,16 @@
+{
+  "audit_source": "86279249139d5946e4ac80f1e065bfc55808fb29",
+  "qualified_source": "7b178564",
+  "read_head": "c6a21e8a46aa28906a8e51461dc43cfb67768f92",
+  "r0_source": "/tmp/r0-explorer126-integrated-final/src/r0/__init__.py",
+  "source_diff_7b_to_read_head": [],
+  "audit_count": 684,
+  "read_count": 684,
+  "added": [],
+  "removed": [],
+  "canonical_changed": [],
+  "raw_changed": [],
+  "method": "Compare public construction_examples names and canonical JSON SHA256, preserving int/float JSON spelling; metadata only, no construction generation.",
+  "status": "MATCH",
+  "catalog_canonical_sha256": "3705d94a4b8a4726e726881462f11a9b813ab53b20556e457479e96be833247d"
+}

@@ -1,0 +1,519 @@
+[
+  {
+    "index": 202,
+    "name": "Population DAG: vector linear \u2192 row forest \u2192 linear",
+    "topology": "recursive-population-dag",
+    "controls_sha256": "af21c50ec839e0df3d9ae67380217d02d7fffb09010f00b1fd89d2df3ddec337",
+    "stages": {
+      "generate": {
+        "status": "PASS",
+        "seconds": 2.621107117010979
+      },
+      "graph": {
+        "status": "PASS",
+        "seconds": 2.623966343002394,
+        "nodes": 34
+      },
+      "mechanism": {
+        "status": "PASS",
+        "seconds": 0.0033390070020686835,
+        "nodes": 3
+      }
+    },
+    "status": "PASS",
+    "evidence_source": "86279249139d5946e4ac80f1e065bfc55808fb29",
+    "identity": {
+      "construction_seed": 17,
+      "seed": 23,
+      "task_id": 29
+    },
+    "recipe_version": "recursive-population-graph-v1",
+    "episode_id": "1b79d72369c1db68e00b7d7d1adda2249977b2191d782b96b6cb4669b61eebfb",
+    "archive": "e163bffb9835c1e28d6747a6553fe38bfaa5bd1806f4fc8136d0fed119bc751b/groups/0/29/data-0.zip",
+    "retained_from": "/tmp/r0-mechanism-full-resumed/202",
+    "retained_artifacts": {
+      "audit-graph.json": {
+        "bytes": 28301,
+        "sha256": "80e3aec806877078aa24c0b54417809fffb4d30910ca2711ddc9d6ecf7061bda"
+      },
+      "audit-mechanism.json": {
+        "bytes": 7147,
+        "sha256": "f576d57f86d12af0527a831f8e99f03748223b82aca12d5317b38ef1ad1f2c3b"
+      },
+      "e163bffb9835c1e28d6747a6553fe38bfaa5bd1806f4fc8136d0fed119bc751b/groups/0/29/data-0.zip": {
+        "bytes": 29409,
+        "sha256": "b0efb11ed59b296f493b60fa4f42a2270332992dcd9377caf3b41ce9ae30ba65"
+      }
+    }
+  },
+  {
+    "index": 203,
+    "name": "Population DAG: vector Conv \u2192 row forest \u2192 linear",
+    "topology": "recursive-population-dag",
+    "controls_sha256": "7587afecdfe96bcda16453f6ab03bb3548a9f06bac74afedb28d45df93398f13",
+    "stages": {
+      "generate": {
+        "status": "PASS",
+        "seconds": 2.6731805879971944
+      },
+      "graph": {
+        "status": "PASS",
+        "seconds": 2.608527927994146,
+        "nodes": 36
+      },
+      "mechanism": {
+        "status": "PASS",
+        "seconds": 0.0029723990010097623,
+        "nodes": 3
+      }
+    },
+    "status": "PASS",
+    "evidence_source": "86279249139d5946e4ac80f1e065bfc55808fb29",
+    "identity": {
+      "construction_seed": 17,
+      "seed": 23,
+      "task_id": 29
+    },
+    "recipe_version": "recursive-population-graph-v1",
+    "episode_id": "fc3d099445a015bc589666ec7424d388dc63e8c1f14f1c1ceb9ac3ea2dc8b615",
+    "archive": "3355103b56be398095d4b21dff26386c5ac9e2791533ca79bd23897769c08ed5/groups/0/29/data-0.zip",
+    "retained_from": "/tmp/r0-mechanism-full-resumed/203",
+    "retained_artifacts": {
+      "audit-graph.json": {
+        "bytes": 33580,
+        "sha256": "0d2563a86b5e09058d1cb666cc27749fbb1dc6e89b1295aa53d0c0673730c87d"
+      },
+      "audit-mechanism.json": {
+        "bytes": 8015,
+        "sha256": "e16ea1cc8503255126f2dd994136e9a9baf883b2efed64c1ec8dd621b57de438"
+      },
+      "3355103b56be398095d4b21dff26386c5ac9e2791533ca79bd23897769c08ed5/groups/0/29/data-0.zip": {
+        "bytes": 29653,
+        "sha256": "8d7a9b73bc4780ade0c5753847da94ef749557f9b1449fcd9bf7db13631e7cbc"
+      }
+    }
+  },
+  {
+    "index": 204,
+    "name": "Population DAG: vector network \u2192 row forest \u2192 linear",
+    "topology": "recursive-population-dag",
+    "controls_sha256": "54f6c9c6c4ad725a2c7cdf5518beb23c53cd59bb51a3d0de6759590589c8cc8f",
+    "stages": {
+      "generate": {
+        "status": "PASS",
+        "seconds": 2.6220766870101215
+      },
+      "graph": {
+        "status": "PASS",
+        "seconds": 2.6295110499922885,
+        "nodes": 39
+      },
+      "mechanism": {
+        "status": "PASS",
+        "seconds": 0.0032825270027387887,
+        "nodes": 3
+      }
+    },
+    "status": "PASS",
+    "evidence_source": "86279249139d5946e4ac80f1e065bfc55808fb29",
+    "identity": {
+      "construction_seed": 17,
+      "seed": 23,
+      "task_id": 29
+    },
+    "recipe_version": "recursive-population-graph-v1",
+    "episode_id": "90d3e363922684b3d35d4fb34af52361153b03a334d39cef0835983484b1b450",
+    "archive": "7595795ffd11ab2fe159644add3d54f8d686cd741c83adffb64f3a40b9cc5335/groups/0/29/data-0.zip",
+    "retained_from": "/tmp/r0-mechanism-full-resumed/204",
+    "retained_artifacts": {
+      "audit-graph.json": {
+        "bytes": 32343,
+        "sha256": "a5daea481481517493c20370d3a5706e3016f681533da9aa24e81574e283972b"
+      },
+      "audit-mechanism.json": {
+        "bytes": 7589,
+        "sha256": "57f22104a813158cd5e051ba5061e2b23601b558e90dbca3073b249ff9bd6041"
+      },
+      "7595795ffd11ab2fe159644add3d54f8d686cd741c83adffb64f3a40b9cc5335/groups/0/29/data-0.zip": {
+        "bytes": 29559,
+        "sha256": "003925ee86f78f64b79e3d8e89ecca04308594af512711d007a6fb2709e4633a"
+      }
+    }
+  },
+  {
+    "index": 205,
+    "name": "Population DAG: functional vector scores and stochastic categories",
+    "topology": "recursive-population-dag",
+    "controls_sha256": "e6f66ff6b7e18b25e248d738d12ef8ad7a7f902cbf4c4c1d3216a9624e5c89b0",
+    "stages": {
+      "generate": {
+        "status": "PASS",
+        "seconds": 2.5646778009977425
+      },
+      "graph": {
+        "status": "PASS",
+        "seconds": 2.552029088998097,
+        "nodes": 25
+      },
+      "mechanism": {
+        "status": "PASS",
+        "seconds": 0.0020704380003735423,
+        "nodes": 2
+      }
+    },
+    "status": "PASS",
+    "evidence_source": "86279249139d5946e4ac80f1e065bfc55808fb29",
+    "identity": {
+      "construction_seed": 17,
+      "seed": 23,
+      "task_id": 29
+    },
+    "recipe_version": "recursive-population-graph-v1",
+    "episode_id": "cff1bd06b203810aad9fb52ffb753f9b54766b33250263789e4a47a3af5a9664",
+    "archive": "54a1e8f15c37b5e518b88449cb94478389ebfbe7372f902b1eeedc47166b56b8/groups/0/29/data-0.zip",
+    "retained_from": "/tmp/r0-mechanism-full-resumed/205",
+    "retained_artifacts": {
+      "audit-graph.json": {
+        "bytes": 16648,
+        "sha256": "a95f1a9228f93082df75e0c0e05068e259bfabeafae0c73e9ef5488d104c4990"
+      },
+      "audit-mechanism.json": {
+        "bytes": 4950,
+        "sha256": "ddf83780366be150bd865835f7d3b8df239d9508dea3cdf5cb4d4e6a7a441548"
+      },
+      "54a1e8f15c37b5e518b88449cb94478389ebfbe7372f902b1eeedc47166b56b8/groups/0/29/data-0.zip": {
+        "bytes": 19165,
+        "sha256": "a30e0c5dcb01bbade62028775137485b74da5c6c63738db5ef47899817818ba1"
+      }
+    }
+  },
+  {
+    "index": 206,
+    "name": "Population DAG: native vector scores and stochastic categories",
+    "topology": "recursive-population-dag",
+    "controls_sha256": "31e585f1977db3dee34663ad9a5276e7729d5f019bb28d5ec3530baf1b70f4d6",
+    "stages": {
+      "generate": {
+        "status": "PASS",
+        "seconds": 2.714982877994771
+      },
+      "graph": {
+        "status": "PASS",
+        "seconds": 2.6223225080029806,
+        "nodes": 25
+      },
+      "mechanism": {
+        "status": "PASS",
+        "seconds": 0.0021903209999436513,
+        "nodes": 2
+      }
+    },
+    "status": "PASS",
+    "evidence_source": "86279249139d5946e4ac80f1e065bfc55808fb29",
+    "identity": {
+      "construction_seed": 17,
+      "seed": 23,
+      "task_id": 29
+    },
+    "recipe_version": "recursive-population-graph-v1",
+    "episode_id": "2370e0a094bbf454a4007a922f597408dabcdbd7492778f15d8f8625f0db5408",
+    "archive": "41ac152dd7d991e3fae08fee4284063b7eb87606a9dcb8424e6215e5c07dc81a/groups/0/29/data-0.zip",
+    "retained_from": "/tmp/r0-mechanism-full-resumed/206",
+    "retained_artifacts": {
+      "audit-graph.json": {
+        "bytes": 21124,
+        "sha256": "86e81dee6ef51da21fd29596198113729e589617bb5cb29fe10c06848a41f86b"
+      },
+      "audit-mechanism.json": {
+        "bytes": 5615,
+        "sha256": "2f49a7fc0f7c4a774912d04ce1717ffd96681c11b59c17efe130a4e1ae9afe38"
+      },
+      "41ac152dd7d991e3fae08fee4284063b7eb87606a9dcb8424e6215e5c07dc81a/groups/0/29/data-0.zip": {
+        "bytes": 19402,
+        "sha256": "b81fec1ed3bc9a4b67e5cc8bab85f5c254fcff5356789eb9397cf89a66aa3fb8"
+      }
+    }
+  },
+  {
+    "index": 207,
+    "name": "Population DAG: native majority-vote labels",
+    "topology": "recursive-population-dag",
+    "controls_sha256": "5cb6717aa2e1c6cfa8c8ddaf71a99c82bf5de21d545573b7a3b43ed06ed9a0c1",
+    "stages": {
+      "generate": {
+        "status": "PASS",
+        "seconds": 2.703014123995672
+      },
+      "graph": {
+        "status": "PASS",
+        "seconds": 2.6718602110049687,
+        "nodes": 25
+      },
+      "mechanism": {
+        "status": "PASS",
+        "seconds": 0.003066903998842463,
+        "nodes": 2
+      }
+    },
+    "status": "PASS",
+    "evidence_source": "86279249139d5946e4ac80f1e065bfc55808fb29",
+    "identity": {
+      "construction_seed": 17,
+      "seed": 23,
+      "task_id": 29
+    },
+    "recipe_version": "recursive-population-graph-v1",
+    "episode_id": "cfbefce5753dba0be9c45dadb385f838f60f7c7776820c73125bb7c9c6851564",
+    "archive": "378b6ce1a84e328ff33607c103963289dbdfc1cc6a87596601d53412e4047d66/groups/0/29/data-0.zip",
+    "retained_from": "/tmp/r0-mechanism-full-resumed/207",
+    "retained_artifacts": {
+      "audit-graph.json": {
+        "bytes": 20472,
+        "sha256": "f112e390ff741e3b7049028b248a19e3df59228637150e7e09cf566903a57fe2"
+      },
+      "audit-mechanism.json": {
+        "bytes": 5603,
+        "sha256": "f053ac5fa525a7cec179cd8091625c248672fa52cadaeb4ddaf91635577b707d"
+      },
+      "378b6ce1a84e328ff33607c103963289dbdfc1cc6a87596601d53412e4047d66/groups/0/29/data-0.zip": {
+        "bytes": 25564,
+        "sha256": "8b2a3d7d53b802631221e7d6cc5483d6ec2582b8d3be9311133e03be39bac9a7"
+      }
+    }
+  },
+  {
+    "index": 208,
+    "name": "Population DAG: vector vector scores and stochastic categories",
+    "topology": "recursive-population-dag",
+    "controls_sha256": "8d057b22b554eaab6ffce263d59faa2ca407ec1369e3155595d5294fa2506b15",
+    "stages": {
+      "generate": {
+        "status": "PASS",
+        "seconds": 2.6173663170047803
+      },
+      "graph": {
+        "status": "PASS",
+        "seconds": 2.548090251002577,
+        "nodes": 26
+      },
+      "mechanism": {
+        "status": "PASS",
+        "seconds": 0.0024692909937584773,
+        "nodes": 2
+      }
+    },
+    "status": "PASS",
+    "evidence_source": "86279249139d5946e4ac80f1e065bfc55808fb29",
+    "identity": {
+      "construction_seed": 17,
+      "seed": 23,
+      "task_id": 29
+    },
+    "recipe_version": "recursive-population-graph-v1",
+    "episode_id": "12fe75b51cc07465e51818d13c88f5d0fa4eb17ab1fb98322f48f37ae1ac05eb",
+    "archive": "4a3decc64c8ac031a1cd1591b19430ec0da69e3f98a1bf8a0a6cda5a0aba1281/groups/0/29/data-0.zip",
+    "retained_from": "/tmp/r0-mechanism-full-resumed/208",
+    "retained_artifacts": {
+      "audit-graph.json": {
+        "bytes": 23278,
+        "sha256": "6af3d0cf8ff7e00ed7ef9fd3e328ad8386ded12ba09a4da5c7afb38d261118a4"
+      },
+      "audit-mechanism.json": {
+        "bytes": 5926,
+        "sha256": "a82ffc0407ddf4f5e002a9fdea3470fea8a45e593ef8787bbe3060271561e585"
+      },
+      "4a3decc64c8ac031a1cd1591b19430ec0da69e3f98a1bf8a0a6cda5a0aba1281/groups/0/29/data-0.zip": {
+        "bytes": 19485,
+        "sha256": "ed96c701ca4387ae16ffc2174b5539e5b05ed929c42c543ed09eb959b7122d5c"
+      }
+    }
+  },
+  {
+    "index": 209,
+    "name": "Population DAG: vector majority-vote labels",
+    "topology": "recursive-population-dag",
+    "controls_sha256": "694fce6653d459c3829de5eec57ce81ca34199fa21681b1f5e8150bdb1db3379",
+    "stages": {
+      "generate": {
+        "status": "PASS",
+        "seconds": 2.6736932389903814
+      },
+      "graph": {
+        "status": "PASS",
+        "seconds": 2.6244052480033133,
+        "nodes": 26
+      },
+      "mechanism": {
+        "status": "PASS",
+        "seconds": 0.002669492008863017,
+        "nodes": 2
+      }
+    },
+    "status": "PASS",
+    "evidence_source": "86279249139d5946e4ac80f1e065bfc55808fb29",
+    "identity": {
+      "construction_seed": 17,
+      "seed": 23,
+      "task_id": 29
+    },
+    "recipe_version": "recursive-population-graph-v1",
+    "episode_id": "d591d322d80e1cbdaa9bb77c50735dd29c80a0cd29cd6a22ce8545c8d5cf309f",
+    "archive": "80f5b6c408d3c51d39ab5cb302fc7ff0c20411077722dbb4047e72bdd8a1f408/groups/0/29/data-0.zip",
+    "retained_from": "/tmp/r0-mechanism-full-resumed/209",
+    "retained_artifacts": {
+      "audit-graph.json": {
+        "bytes": 22621,
+        "sha256": "5992f6c7e6977b1ffbd37424612df0a97863f507c954c27d965bac08619e5d89"
+      },
+      "audit-mechanism.json": {
+        "bytes": 5914,
+        "sha256": "df981c38429c1527f91a6b74dd19d7c64e956323938581f77e0889537e01e9d0"
+      },
+      "80f5b6c408d3c51d39ab5cb302fc7ff0c20411077722dbb4047e72bdd8a1f408/groups/0/29/data-0.zip": {
+        "bytes": 25651,
+        "sha256": "c99e67f6b5a93c2cd6c60d2f37a8fc2af2b34687754a326dc7c360a8b61f7f65"
+      }
+    }
+  },
+  {
+    "index": 210,
+    "name": "Population DAG: converted vector scores and stochastic categories",
+    "topology": "recursive-population-dag",
+    "controls_sha256": "8af1c62fce99b723c9a483500024be661bc22929162be0e9bb18c317e49d7df8",
+    "stages": {
+      "generate": {
+        "status": "PASS",
+        "seconds": 2.586868727012188
+      },
+      "graph": {
+        "status": "PASS",
+        "seconds": 2.5667329330026405,
+        "nodes": 25
+      },
+      "mechanism": {
+        "status": "PASS",
+        "seconds": 0.002214954001829028,
+        "nodes": 2
+      }
+    },
+    "status": "PASS",
+    "evidence_source": "86279249139d5946e4ac80f1e065bfc55808fb29",
+    "identity": {
+      "construction_seed": 17,
+      "seed": 23,
+      "task_id": 29
+    },
+    "recipe_version": "recursive-population-graph-v1",
+    "episode_id": "e920a9fb4f5bb94ac76304721302d052b5b2a8958e101034e6010d78b2d6a375",
+    "archive": "c09d21189bc6d7a97bd2041380c8a6ff0745169935800651e0d7a8328f565d17/groups/0/29/data-0.zip",
+    "retained_from": "/tmp/r0-mechanism-full-resumed/210",
+    "retained_artifacts": {
+      "audit-graph.json": {
+        "bytes": 22136,
+        "sha256": "9f803933c404731ed932ac92ec1f579827239cfd0caf956f8c85098856957bf3"
+      },
+      "audit-mechanism.json": {
+        "bytes": 5951,
+        "sha256": "275b467c1e7241cf03594ce5c78f285fcf919cebcf625467f613a98670221e65"
+      },
+      "c09d21189bc6d7a97bd2041380c8a6ff0745169935800651e0d7a8328f565d17/groups/0/29/data-0.zip": {
+        "bytes": 19997,
+        "sha256": "abd431e8de87bf8f1b170f49b0dcb7a2452a17cde58f05cab0137a14a7f3e658"
+      }
+    }
+  },
+  {
+    "index": 211,
+    "name": "Population DAG: mixed vector root with numeric descendant",
+    "topology": "recursive-population-dag",
+    "controls_sha256": "6a33992f8e47fea6504bbfd7b1ae807799526f0cfa8895070969111b2049cceb",
+    "stages": {
+      "generate": {
+        "status": "PASS",
+        "seconds": 2.5871735099935904
+      },
+      "graph": {
+        "status": "PASS",
+        "seconds": 2.5668596619943855,
+        "nodes": 26
+      },
+      "mechanism": {
+        "status": "PASS",
+        "seconds": 0.002087237997329794,
+        "nodes": 2
+      }
+    },
+    "status": "PASS",
+    "evidence_source": "86279249139d5946e4ac80f1e065bfc55808fb29",
+    "identity": {
+      "construction_seed": 17,
+      "seed": 23,
+      "task_id": 29
+    },
+    "recipe_version": "recursive-population-graph-v1",
+    "episode_id": "969a4a8409acbd65be79f60082dc81c4fef15690b8500db61f3a091ae7f17e03",
+    "archive": "49360395385be9d77a35502eeb48970dd54a8e00a20f1946930c81b93760655b/groups/0/29/data-0.zip",
+    "retained_from": "/tmp/r0-mechanism-full-resumed/211",
+    "retained_artifacts": {
+      "audit-graph.json": {
+        "bytes": 23153,
+        "sha256": "44aa04b9a38498b8a9cc717e8482872531b9f8bb293222cbd68aa8c0e9af6bec"
+      },
+      "audit-mechanism.json": {
+        "bytes": 5900,
+        "sha256": "904f5b677defc2e0f3204e04f1c187157312ac285a0a6069961bf90da7b36c91"
+      },
+      "49360395385be9d77a35502eeb48970dd54a8e00a20f1946930c81b93760655b/groups/0/29/data-0.zip": {
+        "bytes": 18803,
+        "sha256": "ff3c2e54be05348f22878d3dcc39b6d6e2d0d378ed497d06004c2fd81f216f99"
+      }
+    }
+  },
+  {
+    "index": 212,
+    "name": "Population DAG: mixed vector root and descendant populations",
+    "topology": "recursive-population-dag",
+    "controls_sha256": "d909f0dd61dad91518e03a5c8fa6e8f2f0f036f991cb62cab0b62544846c78a4",
+    "stages": {
+      "generate": {
+        "status": "PASS",
+        "seconds": 2.7489691719965776
+      },
+      "graph": {
+        "status": "PASS",
+        "seconds": 2.696387368996511,
+        "nodes": 28
+      },
+      "mechanism": {
+        "status": "PASS",
+        "seconds": 0.0035776639997493476,
+        "nodes": 2
+      }
+    },
+    "status": "PASS",
+    "evidence_source": "86279249139d5946e4ac80f1e065bfc55808fb29",
+    "identity": {
+      "construction_seed": 17,
+      "seed": 23,
+      "task_id": 29
+    },
+    "recipe_version": "recursive-population-graph-v1",
+    "episode_id": "ec47c88e4e247764cc1addeac99172fad7981cbc42a9f1c64684db48eb976938",
+    "archive": "5ffec7ef558127ce34aaaa286e5432f14dcda1c6844473f713db25db921469d2/groups/0/29/data-0.zip",
+    "retained_from": "/tmp/r0-mechanism-full-resumed/212",
+    "retained_artifacts": {
+      "audit-graph.json": {
+        "bytes": 25041,
+        "sha256": "7f529293432a4bfb05643b0bafeba9eaf6406bb4316f9369fc1f03cc3622c809"
+      },
+      "audit-mechanism.json": {
+        "bytes": 6848,
+        "sha256": "8251605089d34f86a7c0aad001991224e701fc27fb8c03fdc90ec96a47ea858b"
+      },
+      "5ffec7ef558127ce34aaaa286e5432f14dcda1c6844473f713db25db921469d2/groups/0/29/data-0.zip": {
+        "bytes": 32125,
+        "sha256": "07593caa47d7139fcfb4f10f23d82cf4252b2609a4621171418e8039317eb880"
+      }
+    }
+  }
+]

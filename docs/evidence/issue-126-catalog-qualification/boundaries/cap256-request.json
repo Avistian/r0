@@ -1,0 +1,214 @@
+{
+  "name": "Neural hyperpriors: P1 paper / dense / individual widths (r0 architecture)",
+  "construction_seed": 17,
+  "seed": 23,
+  "task_id": 29,
+  "max_seconds": 30,
+  "max_bytes": 67108864,
+  "original_controls": {
+    "topology": "network-hyperprior",
+    "task": {
+      "rows": 64,
+      "features": 2,
+      "signal_features": 2,
+      "active_features": 2,
+      "context_rows": 48,
+      "split": 0,
+      "noise_ratio": 0.0,
+      "task_type": "regression",
+      "classes": 0,
+      "separation": 1.0,
+      "class_offsets": [],
+      "version": "linear-v1"
+    },
+    "root": null,
+    "hyperprior": {
+      "template": {
+        "input_width": 2,
+        "widths": [
+          1
+        ],
+        "families": [
+          "dense"
+        ],
+        "activations": [
+          {
+            "kind": "tanh",
+            "parameters": []
+          },
+          {
+            "kind": "relu",
+            "parameters": []
+          },
+          {
+            "kind": "identity",
+            "parameters": []
+          }
+        ],
+        "homogeneous": false,
+        "placement": "after",
+        "output_activation": false,
+        "weight_laws": [
+          "normal"
+        ],
+        "weight_scale": 1.0,
+        "fan_in": true,
+        "bias_scale": 0.2,
+        "dropout": 0.2,
+        "dropout_profile": "fixed",
+        "mask_profile": "generic",
+        "scale_exponent": 0.5,
+        "block_limit": 2,
+        "experts": 3,
+        "skip_probability": 0.5,
+        "raw_limits": {
+          "draws": 100000,
+          "numbers": 1000000,
+          "working_bytes": 268435456,
+          "state_bytes": 1048576
+        },
+        "version": "network-sampling-request-v1"
+      },
+      "depth": {
+        "family": "p1-paper-tnlu-v1",
+        "low": 1.0,
+        "high": 6.0,
+        "offset": 2.0,
+        "rounded": true,
+        "choices": [],
+        "version": "network-scalar-prior-v1"
+      },
+      "width": {
+        "family": "p1-paper-tnlu-v1",
+        "low": 5.0,
+        "high": 130.0,
+        "offset": 4.0,
+        "rounded": true,
+        "choices": [],
+        "version": "network-scalar-prior-v1"
+      },
+      "weight_scale": {
+        "family": "p1-paper-tnlu-v1",
+        "low": 0.01,
+        "high": 10.0,
+        "offset": 0.0,
+        "rounded": false,
+        "choices": [],
+        "version": "network-scalar-prior-v1"
+      },
+      "bias_scale": null,
+      "width_scope": "per-hidden-block",
+      "depth_semantics": "hidden-blocks-plus-output",
+      "max_hidden_blocks": 8,
+      "max_hidden_width": 32,
+      "version": "network-hyperprior-request-v1"
+    }
+  },
+  "counterfactual_controls": {
+    "topology": "network-hyperprior",
+    "task": {
+      "rows": 64,
+      "features": 2,
+      "signal_features": 2,
+      "active_features": 2,
+      "context_rows": 48,
+      "split": 0,
+      "noise_ratio": 0.0,
+      "task_type": "regression",
+      "classes": 0,
+      "separation": 1.0,
+      "class_offsets": [],
+      "version": "linear-v1"
+    },
+    "root": null,
+    "hyperprior": {
+      "template": {
+        "input_width": 2,
+        "widths": [
+          1
+        ],
+        "families": [
+          "dense"
+        ],
+        "activations": [
+          {
+            "kind": "tanh",
+            "parameters": []
+          },
+          {
+            "kind": "relu",
+            "parameters": []
+          },
+          {
+            "kind": "identity",
+            "parameters": []
+          }
+        ],
+        "homogeneous": false,
+        "placement": "after",
+        "output_activation": false,
+        "weight_laws": [
+          "normal"
+        ],
+        "weight_scale": 1.0,
+        "fan_in": true,
+        "bias_scale": 0.2,
+        "dropout": 0.2,
+        "dropout_profile": "fixed",
+        "mask_profile": "generic",
+        "scale_exponent": 0.5,
+        "block_limit": 2,
+        "experts": 3,
+        "skip_probability": 0.5,
+        "raw_limits": {
+          "draws": 100000,
+          "numbers": 32000000,
+          "working_bytes": 17179869184,
+          "state_bytes": 1048576
+        },
+        "version": "network-sampling-request-v1"
+      },
+      "depth": {
+        "family": "p1-paper-tnlu-v1",
+        "low": 1.0,
+        "high": 6.0,
+        "offset": 2.0,
+        "rounded": true,
+        "choices": [],
+        "version": "network-scalar-prior-v1"
+      },
+      "width": {
+        "family": "p1-paper-tnlu-v1",
+        "low": 5.0,
+        "high": 130.0,
+        "offset": 4.0,
+        "rounded": true,
+        "choices": [],
+        "version": "network-scalar-prior-v1"
+      },
+      "weight_scale": {
+        "family": "p1-paper-tnlu-v1",
+        "low": 0.01,
+        "high": 10.0,
+        "offset": 0.0,
+        "rounded": false,
+        "choices": [],
+        "version": "network-scalar-prior-v1"
+      },
+      "bias_scale": null,
+      "width_scope": "per-hidden-block",
+      "depth_semantics": "hidden-blocks-plus-output",
+      "max_hidden_blocks": 8,
+      "max_hidden_width": 256,
+      "version": "network-hyperprior-request-v1"
+    }
+  },
+  "declared_admission_caps": {
+    "nodes": 1024,
+    "node_channels": 1024,
+    "total_channels": 8192,
+    "parameters": 80000000,
+    "working_bytes": 17179869184
+  },
+  "note": "Explicit counterfactual only; these are admission ceilings, not measured allocations. Source scalar laws and seed unchanged; no production retry."
+}

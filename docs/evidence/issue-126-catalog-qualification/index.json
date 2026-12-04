@@ -1,0 +1,575 @@
+{
+  "source": "86279249139d5946e4ac80f1e065bfc55808fb29",
+  "total": 684,
+  "started": 1796317705.6874397,
+  "status": "COMPLETE",
+  "browser": "SEPARATE; not established by this headless run",
+  "retained_checkpoint": {
+    "source": "86279249139d5946e4ac80f1e065bfc55808fb29",
+    "report": "/tmp/r0-mechanism-full-resumed/report.json",
+    "unexpected_failures": [
+      {
+        "index": 467,
+        "name": "Neural hyperpriors: P1 paper / dense / individual widths (r0 architecture)",
+        "topology": "network-hyperprior",
+        "controls_sha256": "171c8e2aceeb875a1b9d57be4c16174813ed07ed35b0944033293d62fc732654",
+        "stages": {},
+        "status": "UNEXPECTED_FAILURE",
+        "evidence_source": "86279249139d5946e4ac80f1e065bfc55808fb29",
+        "identity": {
+          "construction_seed": 17,
+          "seed": 23,
+          "task_id": 29
+        },
+        "failed_stage": "generate",
+        "error": "{\"task_id\": 29, \"error\": \"ValueError: sampled hidden width exceeds operational cap or is not integer; no retry\", \"failure_version\": \"generation-failure-v2\", \"stage\": \"source-generation\", \"reason\": \"unclassified\", \"exception_type\": \"ValueError\"}\n"
+      }
+    ]
+  },
+  "removed_unsupported_presets": [],
+  "finished": 1796319290.6358662,
+  "cases_index": [
+    {
+      "file": "cases-01.json",
+      "first": 0,
+      "last": 10,
+      "sha256": "8a1ebf40fa3cf57228975668f3c60843fac836ab1e953c3278807cefb3d7e984"
+    },
+    {
+      "file": "cases-02.json",
+      "first": 11,
+      "last": 21,
+      "sha256": "d481770bf4901f1bd2b8a547325c51cf706bcee8838a8c0cd7fa54b8fe846a6d"
+    },
+    {
+      "file": "cases-03.json",
+      "first": 22,
+      "last": 32,
+      "sha256": "bac6bb89465d5456c48f8f0f6a3a31f27ed8a792dc0eeef28eaefc4ebb0094ce"
+    },
+    {
+      "file": "cases-04.json",
+      "first": 33,
+      "last": 43,
+      "sha256": "6592162a477255f7c60f4771ddce339fbd61c8f6ddc19de13ca885cce620fb59"
+    },
+    {
+      "file": "cases-05.json",
+      "first": 44,
+      "last": 54,
+      "sha256": "e3cceb2ed0bba8910d288c9cd8ba65349b2e31e6aa7054aaefa586c55b48edce"
+    },
+    {
+      "file": "cases-06.json",
+      "first": 55,
+      "last": 65,
+      "sha256": "d9f2fdb60504a611f75bf4a82f5b30973d21887e3ae41234a7d8f28f3fb6dcf1"
+    },
+    {
+      "file": "cases-07.json",
+      "first": 66,
+      "last": 75,
+      "sha256": "a5eaefb724cdad65df4a323088aae0aebe0c71e440677bec414bd151ba62b54c"
+    },
+    {
+      "file": "cases-08.json",
+      "first": 76,
+      "last": 85,
+      "sha256": "b8fc3630110e1bd595538191628e6e065a49f7002ee2aaa512bec06401b26d9f"
+    },
+    {
+      "file": "cases-09.json",
+      "first": 86,
+      "last": 95,
+      "sha256": "5f8860dfc24750cfbe2b5c7761bec98843927db9c1ced9f616d86f260280c730"
+    },
+    {
+      "file": "cases-10.json",
+      "first": 96,
+      "last": 105,
+      "sha256": "9c40586ae3ca6bcdb73928d6207b4b2a1d77925a4161fea5b36e2d04c3031ae1"
+    },
+    {
+      "file": "cases-11.json",
+      "first": 106,
+      "last": 115,
+      "sha256": "87fa3ccb8777a481d0f614c3464a3658dd4eb4f5d19c8f1e0a6675e941f1309f"
+    },
+    {
+      "file": "cases-12.json",
+      "first": 116,
+      "last": 126,
+      "sha256": "269f89f8db6609c25cbbe85be8bedb377c4359f9baf122ab7d852ba25786f7ac"
+    },
+    {
+      "file": "cases-13.json",
+      "first": 127,
+      "last": 136,
+      "sha256": "53371947935ec945566d6be387c8d0db0a8894d595917778d4e5e7b72c8ad040"
+    },
+    {
+      "file": "cases-14.json",
+      "first": 137,
+      "last": 147,
+      "sha256": "e1c00d4c4bedba152478b02f25b7814c6af8dc003dcf5ca40e798bbf1f3aaf61"
+    },
+    {
+      "file": "cases-15.json",
+      "first": 148,
+      "last": 157,
+      "sha256": "5db7ce2c2f2219a236f8ae36e96a4c9af935ab205444d44eb07328dd66c41d0f"
+    },
+    {
+      "file": "cases-16.json",
+      "first": 158,
+      "last": 168,
+      "sha256": "5e9d17af252ccbf369a4f14a125325683a56bcd38b9680bf62d02f72df28a5bc"
+    },
+    {
+      "file": "cases-17.json",
+      "first": 169,
+      "last": 179,
+      "sha256": "4c5a62887e9426cc2087e3ea86402281f279082d920cbd5a154f3a74a4560ec8"
+    },
+    {
+      "file": "cases-18.json",
+      "first": 180,
+      "last": 190,
+      "sha256": "0637c79655cbb7ff487eef4011b6069f3c7f73f73a63955d5655aa609da21fe2"
+    },
+    {
+      "file": "cases-19.json",
+      "first": 191,
+      "last": 201,
+      "sha256": "cfc728162f921e892aed1529bc4627cf5879281a508e526824856271c1794584"
+    },
+    {
+      "file": "cases-20.json",
+      "first": 202,
+      "last": 212,
+      "sha256": "c3ad98ee851c94947eb4b27f7ec0be9d84a54979a5315a5a6c0f93fc6e206257"
+    },
+    {
+      "file": "cases-21.json",
+      "first": 213,
+      "last": 223,
+      "sha256": "3ad40e389f48c3d89816d21e4382ab1fd223f714c5b25ceb6c08c4efade67713"
+    },
+    {
+      "file": "cases-22.json",
+      "first": 224,
+      "last": 234,
+      "sha256": "798d51ac49833600cabf5e9de73e2c497925e979f79fdc2c6fd1823176660ad0"
+    },
+    {
+      "file": "cases-23.json",
+      "first": 235,
+      "last": 245,
+      "sha256": "2e3403af0783882f45d79ae1a6bf7f3cc89a677971d7e221d26822c9cdea31e2"
+    },
+    {
+      "file": "cases-24.json",
+      "first": 246,
+      "last": 256,
+      "sha256": "519d81f7f85edcab1ce7ca3288bd298de17295473929cbc57803aba146b7dd6e"
+    },
+    {
+      "file": "cases-25.json",
+      "first": 257,
+      "last": 267,
+      "sha256": "f5695ea346376cbd6c09d68ec85b534c11e92bb6c7e1885aac2069846365420e"
+    },
+    {
+      "file": "cases-26.json",
+      "first": 268,
+      "last": 278,
+      "sha256": "137b42f6c7d5d36d93f641947a6587fa5eb0fd0b26fe554317ae2427562e6c65"
+    },
+    {
+      "file": "cases-27.json",
+      "first": 279,
+      "last": 289,
+      "sha256": "01e304401162d9f2d81cb91fc28959d0b8e11d8e43b6f6ea7326eb4d2e3f942b"
+    },
+    {
+      "file": "cases-28.json",
+      "first": 290,
+      "last": 300,
+      "sha256": "b4bbd4ea893e5f4c1126c8a298e328c5f03e25cb7eb8c051298119434694d80c"
+    },
+    {
+      "file": "cases-29.json",
+      "first": 301,
+      "last": 311,
+      "sha256": "05fbb0cc05968e36a17198d3f2eb7f0e1fa2ab8a9278cacb39ef4c65d203c714"
+    },
+    {
+      "file": "cases-30.json",
+      "first": 312,
+      "last": 322,
+      "sha256": "70ce542f4f0d26921b0fd458a8cca639e9e441bf64ee042bdc98d1af02c102a2"
+    },
+    {
+      "file": "cases-31.json",
+      "first": 323,
+      "last": 333,
+      "sha256": "2b20c50eba405ae65fe8b4ba644eb760dee971889f507081b712d658f2194b0a"
+    },
+    {
+      "file": "cases-32.json",
+      "first": 334,
+      "last": 344,
+      "sha256": "2fbd6a25b42ac45084019c5571fdb55285fc7e6a7f24c864ac2fc6b383eccea7"
+    },
+    {
+      "file": "cases-33.json",
+      "first": 345,
+      "last": 355,
+      "sha256": "3ecf8e5ee564171dabeda68f5d3c3fc5f103462810ed41dcd6bb7b6e8e2fe9d8"
+    },
+    {
+      "file": "cases-34.json",
+      "first": 356,
+      "last": 366,
+      "sha256": "9c65b5d4c4812d728c25618320e6e855be6e19dcdd31fb963cf0612ae4ecb083"
+    },
+    {
+      "file": "cases-35.json",
+      "first": 367,
+      "last": 377,
+      "sha256": "6525420e0c56824624e5eb17eee610ea3e1f33c5326602a6d679cd904fbeecce"
+    },
+    {
+      "file": "cases-36.json",
+      "first": 378,
+      "last": 388,
+      "sha256": "320f112b5794161af384e597c3acd5c5110946fe48edc5ad09858e9822147034"
+    },
+    {
+      "file": "cases-37.json",
+      "first": 389,
+      "last": 399,
+      "sha256": "cf1eada5e6703e170cddd0ec9585d385bbe0f965f9455524b3e431db772898fe"
+    },
+    {
+      "file": "cases-38.json",
+      "first": 400,
+      "last": 410,
+      "sha256": "472abe96fcc7127f21724d7607b51ffb03c2111088b5e31b15194ee46600f014"
+    },
+    {
+      "file": "cases-39.json",
+      "first": 411,
+      "last": 421,
+      "sha256": "3bc791a96389266d1b306798b74bcec5214d9c5d4c5408b9e1e20482f0677ac3"
+    },
+    {
+      "file": "cases-40.json",
+      "first": 422,
+      "last": 433,
+      "sha256": "526f87ae4271c93e784dc2a8c29cbb4e7d5efb8943218e527c4a343f8d796330"
+    },
+    {
+      "file": "cases-41.json",
+      "first": 434,
+      "last": 444,
+      "sha256": "a44cd729a77f776ad7b1641ac673186080f130e3c6f148c90a360bac37061c9c"
+    },
+    {
+      "file": "cases-42.json",
+      "first": 445,
+      "last": 455,
+      "sha256": "8f923828c4a5f53bb376a02f8ff8728e98de937da8f79540fddfe5f48970f73a"
+    },
+    {
+      "file": "cases-43.json",
+      "first": 456,
+      "last": 466,
+      "sha256": "2938caedc9b96ce43bad32bb0154f1db1854026a180f38ef0e3771742a8bbccb"
+    },
+    {
+      "file": "cases-44.json",
+      "first": 467,
+      "last": 477,
+      "sha256": "638040f434c5dd52ff49ee23bd3633591ec5ee17d629e1cda81d7ec6bc0cc5f4"
+    },
+    {
+      "file": "cases-45.json",
+      "first": 478,
+      "last": 488,
+      "sha256": "0381d8aa5935de2ad33cece4038ae5439ddd3e3e3c9b41144181a2821e0ef700"
+    },
+    {
+      "file": "cases-46.json",
+      "first": 489,
+      "last": 499,
+      "sha256": "462b55ddb89a1b4f540e73c264be921926607b82998ae62cf148bca93f2983e5"
+    },
+    {
+      "file": "cases-47.json",
+      "first": 500,
+      "last": 510,
+      "sha256": "665e71859897319b6418f8a6e26b88ac928ae99ec578bed2f98a1e127e34a3a3"
+    },
+    {
+      "file": "cases-48.json",
+      "first": 511,
+      "last": 521,
+      "sha256": "5ab0e16928b904d4504fced349382816be5f1311db8d72f9436cd3cc30c4d934"
+    },
+    {
+      "file": "cases-49.json",
+      "first": 522,
+      "last": 532,
+      "sha256": "1d009a3e98ff87c04c352b6ca668a4752a256a04d519f157b5d6c9a13b88fa8a"
+    },
+    {
+      "file": "cases-50.json",
+      "first": 533,
+      "last": 543,
+      "sha256": "5208a34f9b9e91ca35d77e7dc4710468926d8ca19d6480854ab8ba089baa8e97"
+    },
+    {
+      "file": "cases-51.json",
+      "first": 544,
+      "last": 554,
+      "sha256": "0f48ed53a00647e46cbcb92c70ad53c4bbb214a9ab1074f9e045e250079a7066"
+    },
+    {
+      "file": "cases-52.json",
+      "first": 555,
+      "last": 565,
+      "sha256": "e19418dff2b87a74194b9d6c1a29cd0f9db1f3ec83480324b2a84f29b1345523"
+    },
+    {
+      "file": "cases-53.json",
+      "first": 566,
+      "last": 576,
+      "sha256": "efa52e965428db7275faff53a4d38786c335ca00ac137aeb220d843997efe70c"
+    },
+    {
+      "file": "cases-54.json",
+      "first": 577,
+      "last": 587,
+      "sha256": "369a4ff92948cbb8f6848336a3cea5b53734ce08a5e44895145d2220aa727d6c"
+    },
+    {
+      "file": "cases-55.json",
+      "first": 588,
+      "last": 598,
+      "sha256": "d7dbe4ef2109ab6649bc636e87fe098172072ff2e373bc77ba36c4491ca0e862"
+    },
+    {
+      "file": "cases-56.json",
+      "first": 599,
+      "last": 609,
+      "sha256": "c3244912f9d47377fc3cef01a11c446d701c54ac8d1d05e82e7e0af1d58b4fd4"
+    },
+    {
+      "file": "cases-57.json",
+      "first": 610,
+      "last": 620,
+      "sha256": "24197aa78572944cfeb98efbd8c9ca50f92df1ccc840beb4d24a2b8a6ea42e81"
+    },
+    {
+      "file": "cases-58.json",
+      "first": 621,
+      "last": 631,
+      "sha256": "f28d9db92ba4f9449df4a070396528550a045db215363c5e71a7f461b4a73e1d"
+    },
+    {
+      "file": "cases-59.json",
+      "first": 632,
+      "last": 642,
+      "sha256": "dbae8e9c77160d63b920bdc70e36f8453b9ef44ee6e207ee7900ff6d15157ea3"
+    },
+    {
+      "file": "cases-60.json",
+      "first": 643,
+      "last": 652,
+      "sha256": "8bc9969b313381c612d05f8d05c4c6033cb50d52f92a22151c382b0cddec2072"
+    },
+    {
+      "file": "cases-61.json",
+      "first": 653,
+      "last": 660,
+      "sha256": "41a76e245fcebbbf8e65347f90f77dc8f40d2b909be1e1ffe14fa1e5c691f29e"
+    },
+    {
+      "file": "cases-62.json",
+      "first": 661,
+      "last": 668,
+      "sha256": "c1417435400bde3b6823c9c6b1ebb61cd06618a8e3bfa98830365ce5e427cb8c"
+    },
+    {
+      "file": "cases-63.json",
+      "first": 669,
+      "last": 676,
+      "sha256": "ac09e012894160d37e5e86ee7813ffd89912f49687bf7c538209812df461f5a2"
+    },
+    {
+      "file": "cases-64.json",
+      "first": 677,
+      "last": 683,
+      "sha256": "2d76a74787e09176ae6e6a2bd4c5bb4db42c5e898dbba7fa301accff63268e26"
+    }
+  ],
+  "checkpoint_history": [
+    {
+      "source": "b0a861e9b6242198b81a2116f60117b622c4fe8b",
+      "total": 687,
+      "started": 1796314075.6964457,
+      "status": "STOPPED_UNEXPECTED_FAILURE",
+      "browser": "SEPARATE; not established by this headless run",
+      "unexpected_failures": [
+        {
+          "index": 173,
+          "name": "Population XGBoost: support-only \u00b7 mixed vector root with numeric descendant",
+          "topology": "xgboost-population",
+          "controls_sha256": "c30c053124d663248cf3f938753339752fb065d23400a0fdf073b5b827056931",
+          "stages": {},
+          "status": "UNEXPECTED_FAILURE",
+          "identity": {
+            "construction_seed": 17,
+            "seed": 71,
+            "task_id": 73
+          },
+          "error": "{\"task_id\": 73, \"error\": \"ValueError: invalid population XGBoost node/plan\", \"failure_version\": \"generation-failure-v2\", \"stage\": \"source-generation\", \"reason\": \"unclassified\", \"exception_type\": \"ValueError\"}\n"
+        }
+      ]
+    },
+    {
+      "source": "86279249139d5946e4ac80f1e065bfc55808fb29",
+      "total": 684,
+      "started": 1796315238.7941957,
+      "status": "STOPPED_UNEXPECTED_FAILURE",
+      "browser": "SEPARATE; not established by this headless run",
+      "retained_checkpoint": {
+        "source": "b0a861e9b6242198b81a2116f60117b622c4fe8b",
+        "report": "/tmp/r0-mechanism-full-b0a861e9/report.json",
+        "unexpected_failures": [
+          {
+            "index": 173,
+            "name": "Population XGBoost: support-only \u00b7 mixed vector root with numeric descendant",
+            "topology": "xgboost-population",
+            "controls_sha256": "c30c053124d663248cf3f938753339752fb065d23400a0fdf073b5b827056931",
+            "stages": {},
+            "status": "UNEXPECTED_FAILURE",
+            "identity": {
+              "construction_seed": 17,
+              "seed": 71,
+              "task_id": 73
+            },
+            "error": "{\"task_id\": 73, \"error\": \"ValueError: invalid population XGBoost node/plan\", \"failure_version\": \"generation-failure-v2\", \"stage\": \"source-generation\", \"reason\": \"unclassified\", \"exception_type\": \"ValueError\"}\n"
+          }
+        ]
+      },
+      "removed_unsupported_presets": [
+        {
+          "name": "Population XGBoost: support-only \u00b7 mixed vector root with numeric descendant",
+          "controls_sha256": "c30c053124d663248cf3f938753339752fb065d23400a0fdf073b5b827056931",
+          "reason": "Root-owned population XGBoost is unsupported by actual-parent admission; replaced by three explicitly named numeric-descendant fits retaining the authored mixed root."
+        },
+        {
+          "name": "Population XGBoost: batch-refit-reference \u00b7 mixed vector root with numeric descendant",
+          "controls_sha256": "717a4919c8e5ecec01c6bca79ffd6282bbfba0ca05f25251c3a99f798538291c",
+          "reason": "Root-owned population XGBoost is unsupported by actual-parent admission; replaced by three explicitly named numeric-descendant fits retaining the authored mixed root."
+        },
+        {
+          "name": "Population XGBoost: independent-ancestors \u00b7 mixed vector root with numeric descendant",
+          "controls_sha256": "8411f2b7b6c4694c625aea4aa538ccf9b600afc6c1dc24ec26726b299e04723c",
+          "reason": "Root-owned population XGBoost is unsupported by actual-parent admission; replaced by three explicitly named numeric-descendant fits retaining the authored mixed root."
+        },
+        {
+          "name": "Population XGBoost: support-only \u00b7 mixed vector root and descendant populations",
+          "controls_sha256": "b3c3fdd9ee0a731aa52455de9f280a2a33035ffbf15a87e3bdabd3bccebfd856",
+          "reason": "Root-owned population XGBoost is unsupported by actual-parent admission; replaced by three explicitly named numeric-descendant fits retaining the authored mixed root."
+        },
+        {
+          "name": "Population XGBoost: batch-refit-reference \u00b7 mixed vector root and descendant populations",
+          "controls_sha256": "d25b1bde22746faede02fa85a8a480d3072b6bb420de19bef38bcfa26e5da234",
+          "reason": "Root-owned population XGBoost is unsupported by actual-parent admission; replaced by three explicitly named numeric-descendant fits retaining the authored mixed root."
+        },
+        {
+          "name": "Population XGBoost: independent-ancestors \u00b7 mixed vector root and descendant populations",
+          "controls_sha256": "7242939238cba3466ecf48a9d30985c20850147923e9e80f9b8171cb15119951",
+          "reason": "Root-owned population XGBoost is unsupported by actual-parent admission; replaced by three explicitly named numeric-descendant fits retaining the authored mixed root."
+        }
+      ],
+      "unexpected_failures": [
+        {
+          "index": 467,
+          "name": "Neural hyperpriors: P1 paper / dense / individual widths (r0 architecture)",
+          "topology": "network-hyperprior",
+          "controls_sha256": "171c8e2aceeb875a1b9d57be4c16174813ed07ed35b0944033293d62fc732654",
+          "stages": {},
+          "status": "UNEXPECTED_FAILURE",
+          "evidence_source": "86279249139d5946e4ac80f1e065bfc55808fb29",
+          "identity": {
+            "construction_seed": 17,
+            "seed": 23,
+            "task_id": 29
+          },
+          "failed_stage": "generate",
+          "error": "{\"task_id\": 29, \"error\": \"ValueError: sampled hidden width exceeds operational cap or is not integer; no retry\", \"failure_version\": \"generation-failure-v2\", \"stage\": \"source-generation\", \"reason\": \"unclassified\", \"exception_type\": \"ValueError\"}\n"
+        }
+      ]
+    }
+  ],
+  "status_counts": {
+    "PASS": 656,
+    "DECLARED_OPERATIONAL_REJECTION": 28
+  },
+  "evidence_source_counts": {
+    "b0a861e9b6242198b81a2116f60117b622c4fe8b": 173,
+    "86279249139d5946e4ac80f1e065bfc55808fb29": 511
+  },
+  "catalog_sha256": "2c77137ccae3cc8de896fc437847b6cf84bacb0517a4a2a22c84aa486be6ee92",
+  "stages": {
+    "generate": {
+      "PASS": 656,
+      "DECLARED_OPERATIONAL_REJECTION": 28
+    },
+    "graph": {
+      "PASS": 656,
+      "NOT_RUN_AFTER_REJECTION": 28
+    },
+    "mechanism": {
+      "PASS": 638,
+      "UNSUPPORTED_CAUSAL_EDIT": 18,
+      "NOT_RUN_AFTER_REJECTION": 28
+    }
+  },
+  "default_cap_refusals": [
+    "Topology hyperprior: authored linear",
+    "Topology hyperprior: joint linear",
+    "Topology hyperprior: joint log-size",
+    "Topology hyperprior: joint catalog lin",
+    "Topology hyperprior: joint catalog quad",
+    "Topology hyperprior: joint catalog gp",
+    "Topology hyperprior: joint catalog tree",
+    "Topology hyperprior: joint catalog disc",
+    "Topology hyperprior: joint catalog em",
+    "Topology hyperprior: joint catalog mlp",
+    "Topology hyperprior: joint catalog prod",
+    "Topology hyperprior: joint catalog kumo-prod",
+    "Topology hyperprior: joint catalog default",
+    "Topology hyperprior: joint catalog default,kumo-prod",
+    "Topology hyperprior: typed functional",
+    "Topology hyperprior: typed native",
+    "Topology hyperprior: typed native-vector",
+    "Topology hyperprior: typed converted",
+    "Parent topology: tabiclv2 / functional",
+    "Parent topology: tabiclv2 / native",
+    "Parent topology: tabiclv2 / native-vector",
+    "Parent topology: tabiclv2 / converted",
+    "Parent topology: mitra2 / functional",
+    "Parent topology: mitra2 / native",
+    "Parent topology: mitra2 / native-vector",
+    "Parent topology: mitra2 / converted",
+    "Parent topology: extension / functional",
+    "Parent topology: extension / native",
+    "Parent topology: extension / native-vector",
+    "Parent topology: extension / converted"
+  ]
+}
