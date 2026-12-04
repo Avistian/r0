@@ -1,24 +1,37 @@
 """Bind frozen construction fields to source-owned raw draws without fitting functions."""
 
 import copy
-from dataclasses import replace
+from dataclasses import dataclass, replace
 from typing import Any
 
 import numpy as np
 
 from r0.modules.priors.lib.exact_frozen_record import exact_frozen_equal
+from r0.modules.priors.lib.joint_graph_admission import JointGraphAdmission
+from r0.modules.priors.lib.joint_graph_request import JointGraphRequest
 from r0.modules.priors.lib.joint_matrix_realization import materialize_joint_matrix
+from r0.modules.priors.lib.joint_operation_registry import JointOperationRegistry
 from r0.modules.priors.lib.joint_rff_realization import materialize_joint_rff
 from r0.modules.priors.lib.joint_weight_plans import materialize_joint_weights
 from r0.modules.priors.lib.materialized_joint_graph import MaterializedJointGraph
 from r0.modules.priors.lib.materialized_parent_graph import MaterializedParentGraph
 from r0.modules.priors.lib.raw_draw_capture import RawDrawLedger
+from r0.modules.priors.lib.raw_draw_records import RawDrawRecord
+
+
+@dataclass(frozen=True, slots=True)
+class FrozenRawSource:
+    request: JointGraphRequest
+    registry: JointOperationRegistry
+    admission: JointGraphAdmission
+    realizations: tuple[Any, ...]
+    raw: tuple[RawDrawRecord, ...]
 
 
 class FrozenRawBindings:
     """Every graph draw must serve a retained construction or a parent population."""
 
-    def __init__(self, graph: MaterializedJointGraph | MaterializedParentGraph):
+    def __init__(self, graph: MaterializedJointGraph | MaterializedParentGraph | FrozenRawSource):
         self.graph = graph
         self.covered: set[int] = set()
         self.primitives: dict[int, tuple[str, Any, Any]] = {}

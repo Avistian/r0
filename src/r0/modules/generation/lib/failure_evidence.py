@@ -9,11 +9,12 @@ from pathlib import Path
 from typing import Any, cast
 
 from r0.modules.generation.lib.groups import GroupLimitError
+from r0.modules.generation.lib.i2_geometry_construction import decode_i2_candidate
 from r0.modules.generation.lib.requests import RunRequest
 from r0.modules.priors.lib.causal_limits import CausalLimits
+from r0.modules.priors.lib.i2_batch_geometry import SampledI2BatchGeometry
 from r0.modules.priors.lib.i2_exhaustion import I2ProposalExhaustedError
 from r0.modules.priors.lib.i2_geometry import SampledI2Geometry
-from r0.modules.priors.lib.i2_geometry_output import i2_geometry_from_dict
 
 
 def i2_evidence_request(request: RunRequest) -> bool:
@@ -95,7 +96,7 @@ def write_failure_evidence(
 
 def verify_failure_evidence(
     event: dict[str, Any], failure_log: Path, request: RunRequest
-) -> SampledI2Geometry | None:
+) -> SampledI2Geometry | SampledI2BatchGeometry | None:
     """Verify a failure's sidecar before treating its task ID as terminal.
 
     Legacy failures without evidence retain their existing behavior. Local runner
@@ -149,9 +150,7 @@ def verify_failure_evidence(
     ):
         raise ValueError("failed-candidate evidence schema differs")
     _bound(payload, request, task_id)
-    recipe = i2_geometry_from_dict(
-        payload["recipe"], limits=request.causal_limits or CausalLimits()
-    )
+    recipe = decode_i2_candidate(payload["recipe"], request.causal_limits or CausalLimits())
     if not recipe.exhausted or recipe.graph is not None:
         raise ValueError("failed-candidate evidence contains an accepted mechanism")
     return recipe

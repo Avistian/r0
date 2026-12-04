@@ -17,6 +17,12 @@ def source_inspection(
     component: int | None,
     limits: CausalLimits | None,
 ) -> dict[str, Any] | None:
+    if raw.get("version") == "sampled-i2-actual-batch-v1":
+        from r0.modules.priors.lib.i2_batch_inspection import i2_batch_steps
+
+        if component is not None:
+            raise ValueError("I2 batch has no composite children")
+        return i2_batch_steps(task, indices, add, limits=limits)
     if raw.get("version") in (
         "sampled-i2-proposed-geometry-v1",
         "sampled-i2-pipeline-geometry-v2",
