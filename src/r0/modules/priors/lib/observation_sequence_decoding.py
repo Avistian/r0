@@ -24,12 +24,14 @@ from r0.modules.priors.lib.observation_sequence import (
     ObservationStage,
     QuantileObservationStage,
     QueryShiftObservationStage,
+    SampledBinsObservationStage,
     TargetNoiseObservationStage,
     TargetTransformObservationStage,
 )
 from r0.modules.priors.lib.quantile_observation import quantile_specs_from_dict
 from r0.modules.priors.lib.query_shift import query_shift_specs_from_dict
 from r0.modules.priors.lib.representatives import encode
+from r0.modules.priors.lib.sampled_bins import SampledBinsPlan
 from r0.modules.priors.lib.support_moments import support_moment_specs_from_dict
 from r0.modules.priors.lib.target_noise import target_noise_from_dict
 from r0.modules.priors.lib.target_transform import target_transform_from_dict
@@ -67,7 +69,12 @@ def _decode_sequence(
             raise ValueError("observation stage controls must be object")
         control = cast(dict[str, Any], control)
         stage: ObservationStage
-        if kind == "feature-rotation":
+        if kind == "sampled-bins":
+            options = gp_fields(control.get("plan"), SampledBinsPlan)
+            options["columns"] = tuple(options["columns"])
+            options["cardinalities"] = tuple(options["cardinalities"])
+            stage = SampledBinsObservationStage(SampledBinsPlan(**options))
+        elif kind == "feature-rotation":
             stage = FeatureRotationObservationStage(
                 FeatureRotationPlan(**gp_fields(control.get("plan"), FeatureRotationPlan))
             )

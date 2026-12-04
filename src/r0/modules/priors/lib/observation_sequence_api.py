@@ -13,6 +13,7 @@ from .observation_sequence import (
     ObservationStage,
     QuantileObservationStage,
     QueryShiftObservationStage,
+    SampledBinsObservationStage,
     TargetNoiseObservationStage,
     TargetTransformObservationStage,
 )
@@ -21,8 +22,11 @@ from .observation_sequence_decoding import (
     observation_sequence_record,
 )
 from .observation_sequence_output import observe_sequence, validate_observation_sequence
+from .sampled_bins import SampledBinsPlan
 
 __all__ = [
+    "SampledBinsPlan",
+    "SampledBinsObservationStage",
     "ConfoundingObservationStage",
     "FeatureRotationObservationStage",
     "FeatureRotationPlan",
