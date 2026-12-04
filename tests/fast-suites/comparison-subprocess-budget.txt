@@ -1,0 +1,2 @@
+--deselect=tests/comparison/test_external.py::test_compare_reports_fixture_gaps_and_quality
+--deselect=tests/comparison/test_external.py::test_learner_backend_is_integrated_into_saved_comparison
