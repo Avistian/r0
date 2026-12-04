@@ -33,7 +33,8 @@ has its own resource admission limits.
 ## Connect a training loop
 
 Use `OnlineDatasetStream` with the existing generation request. For each item,
-check `accepted_by_source`: false denotes a retained exhausted candidate, true
+check `item.training_eligible` before a model update, and retain
+`accepted_by_source` separately: false denotes a retained exhausted candidate, true
 denotes source acceptance, and `None` means that this recipe has no supported
 source acceptance contract. Source acceptance is not a guarantee of useful
 training signal.
@@ -70,3 +71,7 @@ restart semantics. Hosted setup, Drive durability, a real Colab runtime reset,
 GPU training and 100M throughput remain **NOT_RUN** or **NOT_MEASURED**.
 
 For broad mixed online generation, use [the coverage notebook](../notebooks/generation-online-coverage.ipynb) and [its guide](generation-online-colab.md).
+
+The pinned notebook remains a historical source-law/explicit-skip demonstration.
+For training on a current checkout, use `configs/generation/tabicl-context-mix-cpu.json`
+and the [context-only quality policies](context-only-source-quality.md).

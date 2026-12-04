@@ -32,7 +32,8 @@ class TabICLPostprocessOptions:
 
     def __post_init__(self) -> None:
         if (
-            self.version != "tabicl-postprocess-options-v1"
+            self.version
+            not in ("tabicl-postprocess-options-v1", "tabicl-postprocess-options-context-v2")
             or any(
                 type(v) is not int or not 0 <= v < 2**63
                 for v in (self.active_features, self.context_rows)
@@ -89,11 +90,26 @@ def _realize(
     ledger: RawDrawLedger,
 ):
     rows, _ = _admit(inputs, targets, options)
-    columns = tuple(i for i in range(options.active_features) if np.unique(inputs[:, i]).size > 1)
+    context_only = options.version == "tabicl-postprocess-options-context-v2"
+    if context_only and not 0 < options.context_rows < rows:
+        raise ValueError("context-only postprocess requires a nonempty context/query split")
+    inspected = inputs[: options.context_rows] if context_only else inputs
+    columns = tuple(
+        i for i in range(options.active_features) if np.unique(inspected[:, i]).size > 1
+    )
     identity = tuple(range(rows))
     attempts: list[tuple[int, ...]] = []
     if not columns:
         return columns, tuple(attempts), identity, False, "no-features"
+    if context_only:
+        valid = options.regression or np.unique(targets[: options.context_rows]).size >= 2
+        return (
+            columns,
+            tuple(attempts),
+            identity,
+            valid,
+            ("valid" if valid else "collapsed-context-classes"),
+        )
     if options.regression or valid_class_split(targets, options.context_rows):
         return columns, tuple(attempts), identity, True, "valid"
     for attempt in range(10):

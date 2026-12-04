@@ -63,6 +63,12 @@ def selection_allows_training(record: dict[str, Any]) -> bool:
     Call only on a request-bound record. Legacy records remain replayable and
     skippable; source acceptance alone does not make their selection trainable.
     """
+    recipe = record["recipe"]
+    if (
+        recipe.get("version") == "tabicl-retried-source-r0-v1"
+        and recipe["request"]["version"] != "tabicl-retry-request-context-v2"
+    ):
+        return False
     return "quality_retry" not in record or record["quality_retry"]["policy"]["version"] == (
         "source-quality-policy-context-v2"
     )

@@ -26,6 +26,12 @@ counts and training-consumed counts remain separate.
 For saved datasets, retain the request alongside the archives and use the
 context-v2 policy for training runs. An old archive does not become eligible
 by renaming its policy: complete frozen evidence must replay under that policy.
-Unfiltered recipes retain their existing behavior. This change covers the
-`source_quality_request` wrapper; the separate legacy TabICL retry selection
-requires its own context-only adaptation.
+Unfiltered recipes retain their existing behavior. For TabICL whole-table retries, set
+`TabICLRetryRequest(version="tabicl-retry-request-context-v2", ...)`, or use
+`configs/generation/tabicl-context-mix-cpu.json`. This named r0 adaptation keeps
+context-based constant removal and class support checks, performs no
+label-dependent row repair, and fits optional OOB evidence on context rows only.
+Legacy `tabicl-retry-request-r0-v1` remains source-law diagnostic output and is
+not training-eligible. Request, archive custody and emitted cards identify the
+adaptation. Query labels still exist as training loss targets and inspection
+truth; they never choose the task under context-v2.
