@@ -13,6 +13,7 @@ from r0.modules.priors.lib.missingness import MissingnessPlan
 from r0.modules.priors.lib.observation_encoding import ColumnEncoding
 from r0.modules.priors.lib.quantile_observation import QuantileColumnSpec
 from r0.modules.priors.lib.query_shift import QueryShiftSpec
+from r0.modules.priors.lib.subgroup_observation import SubgroupObservationPlan
 from r0.modules.priors.lib.support_moments import SupportMomentSpec
 from r0.modules.priors.lib.target_mixture_noise import TargetMixtureNoisePlan
 from r0.modules.priors.lib.target_noise import TargetNoisePlan
@@ -60,6 +61,11 @@ class ConfoundingObservationStage(_Stage):
 
 
 @dataclass(frozen=True, slots=True)
+class SubgroupObservationStage(_Stage):
+    plan: SubgroupObservationPlan
+
+
+@dataclass(frozen=True, slots=True)
 class QueryShiftObservationStage(_Stage):
     specs: tuple[QueryShiftSpec, ...]
 
@@ -99,6 +105,7 @@ type ObservationStage = (
     | QuantileObservationStage
     | MeasurementObservationStage
     | ConfoundingObservationStage
+    | SubgroupObservationStage
     | QueryShiftObservationStage
     | EncodingObservationStage
     | TargetTransformObservationStage
@@ -113,6 +120,7 @@ _STAGES: dict[type[_Stage], tuple[str, str, tuple[type[Any], ...]]] = {
     QuantileObservationStage: ("quantiles", "specs", (QuantileColumnSpec,)),
     MeasurementObservationStage: ("measurements", "specs", (MeasurementStage,)),
     ConfoundingObservationStage: ("confounding", "plan", (LatentConfoundingPlan,)),
+    SubgroupObservationStage: ("subgroup", "plan", (SubgroupObservationPlan,)),
     QueryShiftObservationStage: ("query-shifts", "specs", (QueryShiftSpec,)),
     EncodingObservationStage: ("encoding", "specs", (ColumnEncoding,)),
     TargetTransformObservationStage: (

@@ -3,7 +3,9 @@
 from r0.modules.priors.lib.i2_exhaustion import I2ProposalExhaustedError
 from r0.modules.priors.lib.i2_geometry import (
     I2GeometryRequest,
+    I2PipelineGeometryRequest,
     SampledI2Geometry,
+    SampledI2PipelineGeometry,
     sample_i2_geometry,
 )
 from r0.modules.priors.lib.i2_graph_proposal_sampling import sample_i2_graph_proposals
@@ -82,7 +84,9 @@ from r0.modules.priors.lib.tabicl_subgroup_tree_output import tabicl_subgroup_tr
 __all__ = [
     "I2ProposalExhaustedError",
     "I2GeometryRequest",
+    "I2PipelineGeometryRequest",
     "SampledI2Geometry",
+    "SampledI2PipelineGeometry",
     "sample_i2_geometry",
     "I2GraphProposalRequest",
     "SampledI2GraphProposals",

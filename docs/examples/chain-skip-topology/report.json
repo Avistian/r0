@@ -1,0 +1,82 @@
+{
+  "conditional_topology": "MITRA-v2 section2.3; fixed3\u20137nodes, skip probability0.4",
+  "node_count_sampling": "NOT_SPECIFIED; caller fixed count",
+  "cases": [
+    "nodes-3.json",
+    "nodes-4.json",
+    "nodes-5.json",
+    "nodes-6.json",
+    "nodes-7.json"
+  ],
+  "delivery": [
+    {
+      "task_id": 0,
+      "source_task_id": "8b4936e012183a8ce082aa19cc74dc89ffaea9856e8c11a1775de71f1290ebba",
+      "parents": [
+        [],
+        [
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          2
+        ],
+        [
+          0,
+          1,
+          2,
+          3
+        ]
+      ],
+      "skip_decisions": [
+        1,
+        0,
+        0,
+        1,
+        1,
+        1
+      ],
+      "saved_online": "PASS",
+      "frozen_replay": "PASS"
+    },
+    {
+      "task_id": 1,
+      "source_task_id": "c62239f8802336c718412097a5fc2eaa9cf74f9e7f7531c48e47d1d25b264d12",
+      "parents": [
+        [],
+        [
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          2
+        ],
+        [
+          1,
+          2,
+          3
+        ]
+      ],
+      "skip_decisions": [
+        1,
+        0,
+        0,
+        0,
+        1,
+        1
+      ],
+      "saved_online": "PASS",
+      "frozen_replay": "PASS"
+    }
+  ],
+  "resume": "PASS",
+  "training": "NOT_RUN",
+  "full_source_assembly": "NOT_VERIFIED",
+  "conditional_cases": 25
+}

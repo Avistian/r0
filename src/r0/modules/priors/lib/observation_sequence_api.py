@@ -13,6 +13,7 @@ from .observation_sequence import (
     ObservationStage,
     QuantileObservationStage,
     QueryShiftObservationStage,
+    SubgroupObservationStage,
     TargetNoiseObservationStage,
     TargetTransformObservationStage,
 )
@@ -21,11 +22,15 @@ from .observation_sequence_decoding import (
     observation_sequence_record,
 )
 from .observation_sequence_output import observe_sequence, validate_observation_sequence
+from .subgroup_observation import SubgroupObservationPlan, apply_subgroup_observation
 
 __all__ = [
     "KumoRelabelPlan",
     "KumoRelabelObservationStage",
+    "SubgroupObservationPlan",
+    "apply_subgroup_observation",
     "ConfoundingObservationStage",
+    "SubgroupObservationStage",
     "EncodingObservationStage",
     "ImputationObservationStage",
     "MaskObservationStage",

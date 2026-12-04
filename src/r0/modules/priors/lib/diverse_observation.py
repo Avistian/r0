@@ -6,10 +6,20 @@ import numpy as np
 import torch
 
 from r0.modules.priors.lib.causal_limits import CausalLimits
+from r0.modules.priors.lib.community_selector import (
+    CommunitySelection,
+    CommunitySelectionPlan,
+    admit_community_geometry,
+)
 from r0.modules.priors.lib.diversity_selector import (
     DiversitySelection,
     DiversitySelectionPlan,
     select_diverse_columns,
+)
+from r0.modules.priors.lib.entropy_selector import (
+    EntropySelection,
+    EntropySelectionPlan,
+    admit_entropy_geometry,
 )
 from r0.modules.priors.lib.exact_frozen_record import exact_frozen_equal
 from r0.modules.priors.lib.function_metadata import admit_function_metadata
@@ -33,12 +43,12 @@ from r0.modules.priors.lib.weight_geometry import Matrix
 def _admit(
     source: FunctionalCausalRecipe,
     candidates: tuple[tuple[int, int], ...],
-    plan: DiversitySelectionPlan,
+    plan: DiversitySelectionPlan | EntropySelectionPlan | CommunitySelectionPlan,
     seed: int,
 ) -> None:
     if (
         type(source) is not FunctionalCausalRecipe
-        or type(plan) is not DiversitySelectionPlan
+        or type(plan) not in (DiversitySelectionPlan, EntropySelectionPlan, CommunitySelectionPlan)
         or type(candidates) is not tuple
         or not 1 <= len(candidates) <= 1024
         or len(set(candidates)) != len(candidates)
@@ -61,6 +71,12 @@ def _admit(
     cells = plan.calibration_rows * len(candidates)
     if count > len(candidates) or cells > 262144 or cells * count > 16777216:
         raise ValueError("diversity calibration geometry exceeds explicit work bound")
+    if type(plan) is EntropySelectionPlan:
+        admit_entropy_geometry(plan.calibration_rows, len(candidates))
+    community_budget = 0
+    if type(plan) is CommunitySelectionPlan:
+        admit_community_geometry(plan.calibration_rows, len(candidates), plan)
+        community_budget = 64 * len(candidates) ** 2 + 8 * plan.max_levels * len(candidates)
     source.limits.admit_dimensions(
         tuple(n.function.output_width for n in source.nodes),
         tuple(n.parents for n in source.nodes),
@@ -68,14 +84,20 @@ def _admit(
         calibration_rows=plan.calibration_rows,
         features=source.task.features,
         outputs=len(source.target),
-        extra_parameters=source.admit()["parameters"] + 12 * cells + 16 * count * len(candidates),
+        extra_parameters=source.admit()["parameters"]
+        + 12 * cells
+        + 16 * count * len(candidates)
+        + community_budget,
+        extra_working_channels=2 * plan.calibration_rows
+        if type(plan) is EntropySelectionPlan
+        else 0,
     )
 
 
 def _calibration(
     source: FunctionalCausalRecipe,
     candidates: tuple[tuple[int, int], ...],
-    plan: DiversitySelectionPlan,
+    plan: DiversitySelectionPlan | EntropySelectionPlan | CommunitySelectionPlan,
     seed: int,
 ) -> Matrix:
     prefix = FunctionalPrefix(source.nodes, plan.calibration_rows, source.limits)
@@ -93,10 +115,10 @@ def _calibration(
 class DiverseObservationRecipe:
     source: FunctionalCausalRecipe
     candidates: tuple[tuple[int, int], ...]
-    plan: DiversitySelectionPlan
+    plan: DiversitySelectionPlan | EntropySelectionPlan | CommunitySelectionPlan
     seed: int
     calibration: Matrix
-    selection: DiversitySelection
+    selection: DiversitySelection | EntropySelection | CommunitySelection
     source_identity: str
     network_request: NetworkObservationRequest | None = None
     roles: str = "targets-first-features-after"
@@ -108,7 +130,8 @@ class DiverseObservationRecipe:
             self.version != "diverse-observation-recipe-r0-v1"
             or self.roles != "targets-first-features-after"
             or self.calibration_mode != "independent-synthetic-fixed"
-            or type(self.selection) is not DiversitySelection
+            or type(self.selection)
+            not in (DiversitySelection, EntropySelection, CommunitySelection)
         ):
             raise ValueError(
                 "diverse observations require their explicit roles and calibration mode"
@@ -181,7 +204,7 @@ def diverse_observation_with_task(
 def select_diverse_observations(
     source: FunctionalCausalRecipe,
     candidates: tuple[tuple[int, int], ...],
-    plan: DiversitySelectionPlan,
+    plan: DiversitySelectionPlan | EntropySelectionPlan | CommunitySelectionPlan,
     *,
     seed: int,
 ) -> DiverseObservationRecipe:
@@ -202,7 +225,7 @@ def select_diverse_observations(
 def select_diverse_network_observations(
     request: NetworkObservationRequest,
     task: LinearRecipe,
-    plan: DiversitySelectionPlan,
+    plan: DiversitySelectionPlan | EntropySelectionPlan | CommunitySelectionPlan,
     *,
     seed: int,
 ) -> DiverseObservationRecipe:

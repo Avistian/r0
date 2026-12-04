@@ -1,0 +1,3 @@
+id,archive,task_id,family,task_type,seed,features,depth,hidden_width,regime,gallery_slot,archive_sha256
+task-0780,/tmp/issue29-readiness-corpus-v2/tasks/task-0780.zip,780,polynomial,regression,290780,2,2,8,lower-noise,True,4223676b91fe84da45e3fc1e0b6e22188e751a8accf99cb26d3d2dcb5c13310a
+task-0586,/tmp/issue29-readiness-corpus-v2/tasks/task-0586.zip,586,fitted,binary,290586,2,4,16,lower-noise,False,4a2cfcc4133f709f59e6d7eb555d75559918e63c94ca45900fee78f07a4fd022

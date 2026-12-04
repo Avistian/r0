@@ -1,0 +1,565 @@
+[
+  {
+    "id": "L1.graph.02",
+    "requirement": "Multi-parent local causal structure",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": []
+  },
+  {
+    "id": "L1.graph.03",
+    "requirement": "Recursive assembly joining new child to existing parents",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": []
+  },
+  {
+    "id": "L1.graph.04",
+    "requirement": "Independently sampled root laws",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": []
+  },
+  {
+    "id": "L1.graph.05",
+    "requirement": "Edge-specific neural architecture",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": []
+  },
+  {
+    "id": "L1.graph.06",
+    "requirement": "Xavier initialization",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": []
+  },
+  {
+    "id": "L1.graph.07",
+    "requirement": "He initialization",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": []
+  },
+  {
+    "id": "L1.graph.08",
+    "requirement": "Direct classification-tree edge",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [],
+    "main_documented_component": {
+      "id": "L1.graph.08",
+      "component_state": "IMPLEMENTED",
+      "bundle": "direct-edge",
+      "qualification": "Reusable direct tree mappings exist. The inventory does not disclose enough law detail to identify one exact upstream tree prior from these alternatives.",
+      "final_acceptance": "PENDING"
+    },
+    "proposed_tree_component": {
+      "pr": 159,
+      "commit": "eec730868ca092cf4f7152fd5a88a89f157e063a",
+      "disposition": {
+        "id": "L1.graph.08",
+        "component_state": "IMPLEMENTED",
+        "bundle": "direct-edge",
+        "qualification": "Reusable direct tree mappings exist. The inventory does not disclose enough law detail to identify one exact upstream tree prior from these alternatives.",
+        "final_acceptance": "PENDING"
+      }
+    }
+  },
+  {
+    "id": "L1.graph.09",
+    "requirement": "Direct regression-tree edge",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [],
+    "main_documented_component": {
+      "id": "L1.graph.09",
+      "component_state": "IMPLEMENTED",
+      "bundle": "direct-edge",
+      "qualification": "Reusable direct tree mappings exist. The inventory does not disclose enough law detail to identify one exact upstream tree prior from these alternatives.",
+      "final_acceptance": "PENDING"
+    },
+    "proposed_tree_component": {
+      "pr": 159,
+      "commit": "eec730868ca092cf4f7152fd5a88a89f157e063a",
+      "disposition": {
+        "id": "L1.graph.09",
+        "component_state": "IMPLEMENTED",
+        "bundle": "direct-edge",
+        "qualification": "Reusable direct tree mappings exist. The inventory does not disclose enough law detail to identify one exact upstream tree prior from these alternatives.",
+        "final_acceptance": "PENDING"
+      }
+    }
+  },
+  {
+    "id": "L1.graph.10",
+    "requirement": "Simple-mean aggregation",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": []
+  },
+  {
+    "id": "L1.graph.11",
+    "requirement": "Weighted-mean aggregation",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": []
+  },
+  {
+    "id": "L1.graph.12",
+    "requirement": "MLP aggregation",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": []
+  },
+  {
+    "id": "L1.graph.13",
+    "requirement": "Feature-distribution-scaled edge noise",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [
+      "docs/issue-28-pipeline-family-plan.md:20"
+    ]
+  },
+  {
+    "id": "L1.temporal.01",
+    "requirement": "Sample-axis convolution",
+    "disposition": "INTERFACE_39",
+    "owners": [
+      39
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": []
+  },
+  {
+    "id": "L1.boundary.01",
+    "requirement": "Graph-aware variable selection",
+    "disposition": "INTERFACE_30",
+    "owners": [
+      30
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": []
+  },
+  {
+    "id": "L1.boundary.02",
+    "requirement": "Solvability-aware variable selection",
+    "disposition": "INTERFACE_30",
+    "owners": [
+      30
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": []
+  },
+  {
+    "id": "L1.boundary.03",
+    "requirement": "Random selection baseline",
+    "disposition": "INTERFACE_30",
+    "owners": [
+      30
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": []
+  },
+  {
+    "id": "L1.boundary.04",
+    "requirement": "High/moderate/low-solvability categorical mixture",
+    "disposition": "INTERFACE_30",
+    "owners": [
+      30
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": []
+  },
+  {
+    "id": "L1.boundary.05",
+    "requirement": "Classification discretization",
+    "disposition": "INTERFACE_30",
+    "owners": [
+      30
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": []
+  },
+  {
+    "id": "L1.boundary.06",
+    "requirement": "Continuous-target order-preserving remapping",
+    "disposition": "INTERFACE_30",
+    "owners": [
+      30
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": []
+  },
+  {
+    "id": "L1.boundary.07",
+    "requirement": "Reject discrete targets for regression",
+    "disposition": "INTERFACE_30",
+    "owners": [
+      30
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": []
+  },
+  {
+    "id": "F1.tree.01",
+    "requirement": "Gaussian-input Gaussian-target fitted DT regressor",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [
+      "docs/issue-28-tabforest-option-audit.md:10"
+    ],
+    "main_documented_component": {
+      "id": "F1.tree.01",
+      "component_state": "IMPLEMENTED",
+      "bundle": "tabforest",
+      "qualification": "Paper base1024/depth1-25 and code base1000/exclusive bounds remain distinct; whole-batch quantiles are a reference lifecycle, not context-only preprocessing.",
+      "final_acceptance": "PENDING"
+    },
+    "proposed_tree_component": {
+      "pr": 159,
+      "commit": "eec730868ca092cf4f7152fd5a88a89f157e063a",
+      "disposition": {
+        "id": "F1.tree.01",
+        "component_state": "IMPLEMENTED",
+        "bundle": "tabforest",
+        "qualification": "Paper base1024/depth1-25 and code base1000/exclusive bounds remain distinct; whole-batch quantiles are a reference lifecycle, not context-only preprocessing.",
+        "final_acceptance": "PENDING"
+      }
+    }
+  },
+  {
+    "id": "F1.tree.02",
+    "requirement": "Fresh post-fit input evaluation",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [
+      "docs/issue-28-tabforest-option-audit.md:11"
+    ],
+    "main_documented_component": {
+      "id": "F1.tree.02",
+      "component_state": "IMPLEMENTED",
+      "bundle": "tabforest",
+      "qualification": "Paper base1024/depth1-25 and code base1000/exclusive bounds remain distinct; whole-batch quantiles are a reference lifecycle, not context-only preprocessing.",
+      "final_acceptance": "PENDING"
+    },
+    "proposed_tree_component": {
+      "pr": 159,
+      "commit": "eec730868ca092cf4f7152fd5a88a89f157e063a",
+      "disposition": {
+        "id": "F1.tree.02",
+        "component_state": "IMPLEMENTED",
+        "bundle": "tabforest",
+        "qualification": "Paper base1024/depth1-25 and code base1000/exclusive bounds remain distinct; whole-batch quantiles are a reference lifecycle, not context-only preprocessing.",
+        "final_acceptance": "PENDING"
+      }
+    }
+  },
+  {
+    "id": "F1.tree.03",
+    "requirement": "Base-size complexity control",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [
+      "docs/issue-28-tabforest-option-audit.md:12"
+    ],
+    "main_documented_component": {
+      "id": "F1.tree.03",
+      "component_state": "IMPLEMENTED",
+      "bundle": "tabforest",
+      "qualification": "Paper base1024/depth1-25 and code base1000/exclusive bounds remain distinct; whole-batch quantiles are a reference lifecycle, not context-only preprocessing.",
+      "final_acceptance": "PENDING"
+    },
+    "proposed_tree_component": {
+      "pr": 159,
+      "commit": "eec730868ca092cf4f7152fd5a88a89f157e063a",
+      "disposition": {
+        "id": "F1.tree.03",
+        "component_state": "IMPLEMENTED",
+        "bundle": "tabforest",
+        "qualification": "Paper base1024/depth1-25 and code base1000/exclusive bounds remain distinct; whole-batch quantiles are a reference lifecycle, not context-only preprocessing.",
+        "final_acceptance": "PENDING"
+      }
+    }
+  },
+  {
+    "id": "F1.tree.04",
+    "requirement": "Tree-depth complexity control",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [
+      "docs/issue-28-tabforest-option-audit.md:13"
+    ],
+    "main_documented_component": {
+      "id": "F1.tree.04",
+      "component_state": "IMPLEMENTED",
+      "bundle": "tabforest",
+      "qualification": "Paper base1024/depth1-25 and code base1000/exclusive bounds remain distinct; whole-batch quantiles are a reference lifecycle, not context-only preprocessing.",
+      "final_acceptance": "PENDING"
+    },
+    "proposed_tree_component": {
+      "pr": 159,
+      "commit": "eec730868ca092cf4f7152fd5a88a89f157e063a",
+      "disposition": {
+        "id": "F1.tree.04",
+        "component_state": "IMPLEMENTED",
+        "bundle": "tabforest",
+        "qualification": "Paper base1024/depth1-25 and code base1000/exclusive bounds remain distinct; whole-batch quantiles are a reference lifecycle, not context-only preprocessing.",
+        "final_acceptance": "PENDING"
+      }
+    }
+  },
+  {
+    "id": "F1.tree.05",
+    "requirement": "Paper reference base1024/depth1-25",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [
+      "docs/issue-28-tabforest-option-audit.md:14"
+    ],
+    "main_documented_component": {
+      "id": "F1.tree.05",
+      "component_state": "IMPLEMENTED",
+      "bundle": "tabforest",
+      "qualification": "Paper base1024/depth1-25 and code base1000/exclusive bounds remain distinct; whole-batch quantiles are a reference lifecycle, not context-only preprocessing.",
+      "final_acceptance": "PENDING"
+    },
+    "proposed_tree_component": {
+      "pr": 159,
+      "commit": "eec730868ca092cf4f7152fd5a88a89f157e063a",
+      "disposition": {
+        "id": "F1.tree.05",
+        "component_state": "IMPLEMENTED",
+        "bundle": "tabforest",
+        "qualification": "Paper base1024/depth1-25 and code base1000/exclusive bounds remain distinct; whole-batch quantiles are a reference lifecycle, not context-only preprocessing.",
+        "final_acceptance": "PENDING"
+      }
+    }
+  },
+  {
+    "id": "F1.code.01",
+    "requirement": "Sqrt-feature-subset split search",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [
+      "docs/issue-28-tabforest-option-audit.md:15",
+      "docs/issue-28-tabforest-tasks.md:116"
+    ],
+    "main_documented_component": {
+      "id": "F1.code.01",
+      "component_state": "IMPLEMENTED",
+      "bundle": "tabforest",
+      "qualification": "Paper base1024/depth1-25 and code base1000/exclusive bounds remain distinct; whole-batch quantiles are a reference lifecycle, not context-only preprocessing.",
+      "final_acceptance": "PENDING"
+    },
+    "proposed_tree_component": {
+      "pr": 159,
+      "commit": "eec730868ca092cf4f7152fd5a88a89f157e063a",
+      "disposition": {
+        "id": "F1.code.01",
+        "component_state": "IMPLEMENTED",
+        "bundle": "tabforest",
+        "qualification": "Paper base1024/depth1-25 and code base1000/exclusive bounds remain distinct; whole-batch quantiles are a reference lifecycle, not context-only preprocessing.",
+        "final_acceptance": "PENDING"
+      }
+    }
+  },
+  {
+    "id": "F1.code.02",
+    "requirement": "Exclusive integer upper bounds",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [
+      "docs/issue-28-tabforest-option-audit.md:16"
+    ],
+    "main_documented_component": {
+      "id": "F1.code.02",
+      "component_state": "IMPLEMENTED",
+      "bundle": "tabforest",
+      "qualification": "Paper base1024/depth1-25 and code base1000/exclusive bounds remain distinct; whole-batch quantiles are a reference lifecycle, not context-only preprocessing.",
+      "final_acceptance": "PENDING"
+    },
+    "proposed_tree_component": {
+      "pr": 159,
+      "commit": "eec730868ca092cf4f7152fd5a88a89f157e063a",
+      "disposition": {
+        "id": "F1.code.02",
+        "component_state": "IMPLEMENTED",
+        "bundle": "tabforest",
+        "qualification": "Paper base1024/depth1-25 and code base1000/exclusive bounds remain distinct; whole-batch quantiles are a reference lifecycle, not context-only preprocessing.",
+        "final_acceptance": "PENDING"
+      }
+    }
+  },
+  {
+    "id": "F1.code.03",
+    "requirement": "Base1000 default",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [
+      "docs/issue-28-tabforest-option-audit.md:17"
+    ],
+    "main_documented_component": {
+      "id": "F1.code.03",
+      "component_state": "IMPLEMENTED",
+      "bundle": "tabforest",
+      "qualification": "Paper base1024/depth1-25 and code base1000/exclusive bounds remain distinct; whole-batch quantiles are a reference lifecycle, not context-only preprocessing.",
+      "final_acceptance": "PENDING"
+    },
+    "proposed_tree_component": {
+      "pr": 159,
+      "commit": "eec730868ca092cf4f7152fd5a88a89f157e063a",
+      "disposition": {
+        "id": "F1.code.03",
+        "component_state": "IMPLEMENTED",
+        "bundle": "tabforest",
+        "qualification": "Paper base1024/depth1-25 and code base1000/exclusive bounds remain distinct; whole-batch quantiles are a reference lifecycle, not context-only preprocessing.",
+        "final_acceptance": "PENDING"
+      }
+    }
+  }
+]

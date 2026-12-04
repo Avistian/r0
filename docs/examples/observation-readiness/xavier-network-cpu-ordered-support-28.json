@@ -1,0 +1,141 @@
+{
+  "case": "xavier-network-cpu-ordered-support-28",
+  "config": "xavier-network-cpu.json",
+  "profile": "ordered-support",
+  "seed": 28,
+  "request_recipe_type": "LinearRecipe",
+  "status": "PASS",
+  "emitted_source_recipe_version": "standalone-network-v1",
+  "task_type": "regression",
+  "rows": 32,
+  "features": 3,
+  "observation_oracle": {
+    "passed": true,
+    "max_input_error": 4.440892098500626e-16,
+    "mask_probability_law": true,
+    "conditional_mask_draws": true,
+    "targets_scores_unchanged": true,
+    "scope": "authored observation equations conditional on source arrays and saved RNG state"
+  },
+  "archive_replay": "PASS",
+  "online_identity": "PASS",
+  "resume_no_new_tasks": "PASS",
+  "nonfinite_refusal": "PASS",
+  "query_label_invariance": "PASS",
+  "source_numerical_oracle": "NOT_RUN",
+  "source_distribution_equivalence": "NOT_VERIFIED",
+  "difficulty": "NOT_MEASURED",
+  "trained": 0,
+  "phase_groups": {
+    "clean_online_generation_seconds": 0.03138426999976218,
+    "offline_generate_save_load_resume_seconds": 0.09898006399998849,
+    "observed_online_generation_seconds": 0.04001445900030376,
+    "independent_observation_oracle_seconds": 0.0001425079999535228
+  },
+  "archive_sha256": "8673736c6d90494084a262a95c17b6a9723d915c99c4739b7be486e6ce7293c7",
+  "excerpt": {
+    "scope": "first eight rows only; full task checked",
+    "clean_inputs": [
+      [
+        0.028652926207216888,
+        -1.3068352201462188,
+        -0.0025685739720142675
+      ],
+      [
+        -0.47983995719344824,
+        -0.9127816046544885,
+        0.528363275950309
+      ],
+      [
+        -0.25537786242553717,
+        -0.2013071310653875,
+        2.024818165519895
+      ],
+      [
+        -1.3602296845531046,
+        0.0967191128314674,
+        0.47286585932982983
+      ],
+      [
+        -0.33267567543622534,
+        -0.9761515095012294,
+        0.2649712746411396
+      ],
+      [
+        0.9637060904744155,
+        -1.0979800637549717,
+        -1.6635281560413053
+      ],
+      [
+        0.9558079852554779,
+        1.0561978525440066,
+        -0.1417058987249515
+      ],
+      [
+        -1.5119633127614498,
+        -0.6457376525826869,
+        0.44155058111940393
+      ]
+    ],
+    "observed_inputs": [
+      [
+        0.14578116810097608,
+        -1.3068352201462188,
+        -0.0025685739720142675
+      ],
+      [
+        0.7005728350109199,
+        -0.9127816046544885,
+        0.528363275950309
+      ],
+      [
+        0.45567324294275635,
+        -0.2013071310653875,
+        2.024818165519895
+      ],
+      [
+        1.6611229239438183,
+        0.0967191128314674,
+        0.47286585932982983
+      ],
+      [
+        0.5400090988192335,
+        -0.9761515095012294,
+        0.2649712746411396
+      ],
+      [
+        -0.8744095181164788,
+        -1.0979800637549717,
+        -1.6635281560413053
+      ],
+      [
+        -0.8657922825505843,
+        1.0561978525440066,
+        -0.1417058987249515
+      ],
+      [
+        1.8266720501322216,
+        -0.6457376525826869,
+        0.44155058111940393
+      ]
+    ],
+    "context_indices": [
+      17,
+      31,
+      19,
+      22,
+      6,
+      2,
+      15,
+      29,
+      27,
+      30,
+      13,
+      24,
+      4,
+      28,
+      5,
+      26
+    ]
+  }
+}

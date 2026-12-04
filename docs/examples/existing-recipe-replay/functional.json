@@ -1,0 +1,258 @@
+[
+  {
+    "base": "uniform",
+    "function": "linear",
+    "max_absolute_error": 0.0,
+    "signal_max_error": 0.0,
+    "target_max_error": 0.0,
+    "topological": true
+  },
+  {
+    "base": "uniform",
+    "function": "quadratic",
+    "max_absolute_error": 1.0658141036401503e-14,
+    "signal_max_error": 0.0,
+    "target_max_error": 0.0,
+    "topological": true
+  },
+  {
+    "base": "uniform",
+    "function": "tree",
+    "max_absolute_error": 0.0,
+    "signal_max_error": 0.0,
+    "target_max_error": 0.0,
+    "topological": true
+  },
+  {
+    "base": "uniform",
+    "function": "rff",
+    "max_absolute_error": 0.0,
+    "signal_max_error": 0.0,
+    "target_max_error": 0.0,
+    "topological": true
+  },
+  {
+    "base": "uniform",
+    "function": "discretization",
+    "max_absolute_error": 0.0,
+    "signal_max_error": 0.0,
+    "target_max_error": 0.0,
+    "topological": true
+  },
+  {
+    "base": "uniform",
+    "function": "em",
+    "max_absolute_error": 1.3322676295501878e-15,
+    "signal_max_error": 0.0,
+    "target_max_error": 0.0,
+    "topological": true
+  },
+  {
+    "base": "uniform",
+    "function": "product",
+    "max_absolute_error": 8.881784197001252e-16,
+    "signal_max_error": 0.0,
+    "target_max_error": 0.0,
+    "topological": true
+  },
+  {
+    "base": "uniform",
+    "function": "mlp",
+    "max_absolute_error": 2.6645352591003757e-15,
+    "signal_max_error": 0.0,
+    "target_max_error": 0.0,
+    "topological": true
+  },
+  {
+    "base": "gaussian",
+    "function": "linear",
+    "max_absolute_error": 0.0,
+    "signal_max_error": 0.0,
+    "target_max_error": 0.0,
+    "topological": true
+  },
+  {
+    "base": "gaussian",
+    "function": "quadratic",
+    "max_absolute_error": 3.552713678800501e-15,
+    "signal_max_error": 0.0,
+    "target_max_error": 0.0,
+    "topological": true
+  },
+  {
+    "base": "gaussian",
+    "function": "tree",
+    "max_absolute_error": 0.0,
+    "signal_max_error": 0.0,
+    "target_max_error": 0.0,
+    "topological": true
+  },
+  {
+    "base": "gaussian",
+    "function": "rff",
+    "max_absolute_error": 6.661338147750939e-16,
+    "signal_max_error": 0.0,
+    "target_max_error": 0.0,
+    "topological": true
+  },
+  {
+    "base": "gaussian",
+    "function": "discretization",
+    "max_absolute_error": 0.0,
+    "signal_max_error": 0.0,
+    "target_max_error": 0.0,
+    "topological": true
+  },
+  {
+    "base": "gaussian",
+    "function": "em",
+    "max_absolute_error": 2.220446049250313e-15,
+    "signal_max_error": 0.0,
+    "target_max_error": 0.0,
+    "topological": true
+  },
+  {
+    "base": "gaussian",
+    "function": "product",
+    "max_absolute_error": 1.4210854715202004e-14,
+    "signal_max_error": 0.0,
+    "target_max_error": 0.0,
+    "topological": true
+  },
+  {
+    "base": "gaussian",
+    "function": "mlp",
+    "max_absolute_error": 2.6645352591003757e-15,
+    "signal_max_error": 0.0,
+    "target_max_error": 0.0,
+    "topological": true
+  },
+  {
+    "base": "ball",
+    "function": "linear",
+    "max_absolute_error": 0.0,
+    "signal_max_error": 0.0,
+    "target_max_error": 0.0,
+    "topological": true
+  },
+  {
+    "base": "ball",
+    "function": "quadratic",
+    "max_absolute_error": 1.4210854715202004e-14,
+    "signal_max_error": 0.0,
+    "target_max_error": 0.0,
+    "topological": true
+  },
+  {
+    "base": "ball",
+    "function": "tree",
+    "max_absolute_error": 0.0,
+    "signal_max_error": 0.0,
+    "target_max_error": 0.0,
+    "topological": true
+  },
+  {
+    "base": "ball",
+    "function": "rff",
+    "max_absolute_error": 2.220446049250313e-16,
+    "signal_max_error": 0.0,
+    "target_max_error": 0.0,
+    "topological": true
+  },
+  {
+    "base": "ball",
+    "function": "discretization",
+    "max_absolute_error": 0.0,
+    "signal_max_error": 0.0,
+    "target_max_error": 0.0,
+    "topological": true
+  },
+  {
+    "base": "ball",
+    "function": "em",
+    "max_absolute_error": 1.7763568394002505e-15,
+    "signal_max_error": 0.0,
+    "target_max_error": 0.0,
+    "topological": true
+  },
+  {
+    "base": "ball",
+    "function": "product",
+    "max_absolute_error": 8.881784197001252e-16,
+    "signal_max_error": 0.0,
+    "target_max_error": 0.0,
+    "topological": true
+  },
+  {
+    "base": "ball",
+    "function": "mlp",
+    "max_absolute_error": 1.7763568394002505e-15,
+    "signal_max_error": 0.0,
+    "target_max_error": 0.0,
+    "topological": true
+  },
+  {
+    "base": "covariance",
+    "function": "linear",
+    "max_absolute_error": 0.0,
+    "signal_max_error": 0.0,
+    "target_max_error": 0.0,
+    "topological": true
+  },
+  {
+    "base": "covariance",
+    "function": "quadratic",
+    "max_absolute_error": 4.263256414560601e-14,
+    "signal_max_error": 0.0,
+    "target_max_error": 0.0,
+    "topological": true
+  },
+  {
+    "base": "covariance",
+    "function": "tree",
+    "max_absolute_error": 0.0,
+    "signal_max_error": 0.0,
+    "target_max_error": 0.0,
+    "topological": true
+  },
+  {
+    "base": "covariance",
+    "function": "rff",
+    "max_absolute_error": 0.0,
+    "signal_max_error": 0.0,
+    "target_max_error": 0.0,
+    "topological": true
+  },
+  {
+    "base": "covariance",
+    "function": "discretization",
+    "max_absolute_error": 0.0,
+    "signal_max_error": 0.0,
+    "target_max_error": 0.0,
+    "topological": true
+  },
+  {
+    "base": "covariance",
+    "function": "em",
+    "max_absolute_error": 1.7763568394002505e-15,
+    "signal_max_error": 0.0,
+    "target_max_error": 0.0,
+    "topological": true
+  },
+  {
+    "base": "covariance",
+    "function": "product",
+    "max_absolute_error": 2.220446049250313e-16,
+    "signal_max_error": 0.0,
+    "target_max_error": 0.0,
+    "topological": true
+  },
+  {
+    "base": "covariance",
+    "function": "mlp",
+    "max_absolute_error": 3.552713678800501e-15,
+    "signal_max_error": 0.0,
+    "target_max_error": 0.0,
+    "topological": true
+  }
+]

@@ -1,0 +1,114 @@
+[
+  {
+    "id": "I2.category.01",
+    "status": "VERIFIED_WITHIN_SCOPE",
+    "row_complete": false,
+    "evidence": "neighbor_id.json",
+    "verified": "Authored neighbor_id conditional emission, descendant representation, capture-only and final-state cuts; representation cut where unique.",
+    "remaining": "Source-sampled centers/cardinalities/calibration, selector probabilities, full paper generator assembly and arbitrary compositions are not established."
+  },
+  {
+    "id": "I2.category.02",
+    "status": "VERIFIED_WITHIN_SCOPE",
+    "row_complete": false,
+    "evidence": "neighbor_disc.json",
+    "verified": "Authored neighbor_disc conditional emission, descendant representation, capture-only and final-state cuts; representation cut where unique.",
+    "remaining": "Source-sampled centers/cardinalities/calibration, selector probabilities, full paper generator assembly and arbitrary compositions are not established."
+  },
+  {
+    "id": "I2.category.03",
+    "status": "VERIFIED_WITHIN_SCOPE",
+    "row_complete": false,
+    "evidence": "neighbor_func.json",
+    "verified": "Authored neighbor_func conditional emission, descendant representation, capture-only and final-state cuts; representation cut where unique.",
+    "remaining": "Source-sampled centers/cardinalities/calibration, selector probabilities, full paper generator assembly and arbitrary compositions are not established."
+  },
+  {
+    "id": "I2.category.04",
+    "status": "VERIFIED_WITHIN_SCOPE",
+    "row_complete": false,
+    "evidence": "neighbor_int.json",
+    "verified": "Authored neighbor_int conditional emission, descendant representation, capture-only and final-state cuts; representation cut where unique.",
+    "remaining": "Source-sampled centers/cardinalities/calibration, selector probabilities, full paper generator assembly and arbitrary compositions are not established."
+  },
+  {
+    "id": "I2.category.05",
+    "status": "VERIFIED_WITHIN_SCOPE",
+    "row_complete": false,
+    "evidence": "softmax_id.json",
+    "verified": "Authored softmax_id conditional emission, descendant representation, capture-only and final-state cuts; representation cut where unique.",
+    "remaining": "Source-sampled centers/cardinalities/calibration, selector probabilities, full paper generator assembly and arbitrary compositions are not established."
+  },
+  {
+    "id": "I2.category.06",
+    "status": "VERIFIED_WITHIN_SCOPE",
+    "row_complete": false,
+    "evidence": "softmax_disc.json",
+    "verified": "Authored softmax_disc conditional emission, descendant representation, capture-only and final-state cuts; representation cut where unique.",
+    "remaining": "Source-sampled centers/cardinalities/calibration, selector probabilities, full paper generator assembly and arbitrary compositions are not established."
+  },
+  {
+    "id": "I2.category.07",
+    "status": "VERIFIED_WITHIN_SCOPE",
+    "row_complete": false,
+    "evidence": "softmax_int.json",
+    "verified": "Authored softmax_int conditional emission, descendant representation, capture-only and final-state cuts; representation cut where unique.",
+    "remaining": "Source-sampled centers/cardinalities/calibration, selector probabilities, full paper generator assembly and arbitrary compositions are not established."
+  },
+  {
+    "id": "I2.category.18",
+    "status": "VERIFIED_WITHIN_SCOPE",
+    "row_complete": false,
+    "verified": "Authored nontrivial frozen mean/scale/factor/bias softmax probabilities and inverse-CDF labels; no sampled normalization law.",
+    "remaining": "Only authored finite CPU float64 cases are verified; source-law assembly and exhaustive composition acceptance remain unresolved."
+  },
+  {
+    "id": "SPEC.D01.02",
+    "status": "VERIFIED_WITHIN_SCOPE",
+    "row_complete": false,
+    "verified": "Native integer categorical target with declared vocabulary, retained probability and one-hot descendant state.",
+    "remaining": "Only authored finite CPU float64 cases are verified; source-law assembly and exhaustive composition acceptance remain unresolved."
+  },
+  {
+    "id": "SPEC.D02.01",
+    "status": "VERIFIED_WITHIN_SCOPE",
+    "row_complete": false,
+    "verified": "Two authored Euclidean centers and first argmin semantics on sampled rows; no prototype sampling law.",
+    "remaining": "Only authored finite CPU float64 cases are verified; source-law assembly and exhaustive composition acceptance remain unresolved."
+  },
+  {
+    "id": "SPEC.D02.02",
+    "status": "VERIFIED_WITHIN_SCOPE",
+    "row_complete": false,
+    "verified": "Native and converted inverse-CDF softmax labels conditional on retained uniforms.",
+    "remaining": "Only authored finite CPU float64 cases are verified; source-law assembly and exhaustive composition acceptance remain unresolved."
+  },
+  {
+    "id": "SPEC.D03.01",
+    "status": "VERIFIED_WITHIN_SCOPE",
+    "row_complete": false,
+    "verified": "Identity converter preserves continuous state while category capture changes independently.",
+    "remaining": "Only authored finite CPU float64 cases are verified; source-law assembly and exhaustive composition acceptance remain unresolved."
+  },
+  {
+    "id": "P2.readout.03",
+    "status": "VERIFIED_WITHIN_SCOPE",
+    "row_complete": false,
+    "verified": "Native categorical target-node capability; not P2 full readout-selection or graph sampler equivalence.",
+    "remaining": "Only authored finite CPU float64 cases are verified; source-law assembly and exhaustive composition acceptance remain unresolved."
+  },
+  {
+    "id": "A1.structure.08",
+    "status": "VERIFIED_WITHIN_SCOPE",
+    "row_complete": false,
+    "verified": "Fixed native scalar/vector category vocabulary, score/state spans and one-hot descendant arithmetic; not sampled cardinality law.",
+    "remaining": "Only authored finite CPU float64 cases are verified; source-law assembly and exhaustive composition acceptance remain unresolved."
+  },
+  {
+    "id": "TA.intervention.05",
+    "status": "VERIFIED_WITHIN_SCOPE",
+    "row_complete": false,
+    "verified": "Typed category and numeric hard cuts preserve outgoing effects in authored matched pairs; capture-only edits remain distinct r0 extension.",
+    "remaining": "Only authored finite CPU float64 cases are verified; source-law assembly and exhaustive composition acceptance remain unresolved."
+  }
+]

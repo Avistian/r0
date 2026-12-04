@@ -1,0 +1,669 @@
+[
+  {
+    "id": "I2.root.04",
+    "requirement": "Random-covariance roots",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [
+      "docs/issue-28-root-option-audit.md:38"
+    ]
+  },
+  {
+    "id": "I2.root.05",
+    "requirement": "Random-function transformed roots",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [
+      "docs/issue-28-root-option-audit.md:39"
+    ]
+  },
+  {
+    "id": "I2.root.06",
+    "requirement": "Uniform-base covariance roots",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [
+      "docs/issue-28-root-option-audit.md:40"
+    ]
+  },
+  {
+    "id": "I2.root.07",
+    "requirement": "Gaussian-base covariance roots",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [
+      "docs/issue-28-root-option-audit.md:41"
+    ]
+  },
+  {
+    "id": "I2.root.08",
+    "requirement": "Gaussian-mixture center sampling",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [
+      "docs/issue-28-root-input-converters.md:96",
+      "docs/issue-28-root-option-audit.md:42"
+    ]
+  },
+  {
+    "id": "I2.root.09",
+    "requirement": "Gaussian-mixture component weights",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [
+      "docs/issue-28-root-option-audit.md:43"
+    ]
+  },
+  {
+    "id": "I2.root.10",
+    "requirement": "Gaussian-mixture component matrices",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [
+      "docs/issue-28-root-option-audit.md:44"
+    ]
+  },
+  {
+    "id": "I2.root.11",
+    "requirement": "Gaussian-mixture component scales",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [
+      "docs/issue-28-root-option-audit.md:45"
+    ]
+  },
+  {
+    "id": "I2.node.01",
+    "requirement": "Reserved converter channels",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [
+      "docs/issue-28-i2-graph-node-audit.md:24",
+      "docs/issue-28-i2-structure-audit.md:30"
+    ]
+  },
+  {
+    "id": "I2.node.02",
+    "requirement": "Per-channel importance",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [
+      "docs/issue-28-i2-graph-node-audit.md:25",
+      "docs/issue-28-i2-structure-audit.md:31",
+      "docs/issue-28-sampled-numerical-pipelines.md:50",
+      "docs/issue-28-standardization.md:98"
+    ]
+  },
+  {
+    "id": "I2.node.03",
+    "requirement": "Whole-node RMS normalization",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [
+      "docs/issue-28-i2-graph-node-audit.md:26",
+      "docs/issue-28-i2-structure-audit.md:32"
+    ]
+  },
+  {
+    "id": "I2.node.04",
+    "requirement": "Whole-node importance",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [
+      "docs/issue-28-i2-graph-node-audit.md:27",
+      "docs/issue-28-i2-structure-audit.md:33"
+    ]
+  },
+  {
+    "id": "I2.node.05",
+    "requirement": "Post-readout internal Gaussian noise",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [
+      "docs/issue-28-i2-graph-node-audit.md:28",
+      "docs/issue-28-i2-structure-audit.md:34",
+      "docs/issue-28-pipeline-family-plan.md:15",
+      "docs/issue-28-sampled-innovations.md:94"
+    ]
+  },
+  {
+    "id": "I2.node.06",
+    "requirement": "Joint-parent concatenation",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [
+      "docs/issue-28-atomic-delivery.md:63",
+      "docs/issue-28-i2-graph-node-audit.md:29",
+      "docs/issue-28-i2-structure-audit.md:35"
+    ]
+  },
+  {
+    "id": "I2.node.07",
+    "requirement": "Separate-parent transformation",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [
+      "docs/issue-28-atomic-delivery.md:64",
+      "docs/issue-28-i2-graph-node-audit.md:30",
+      "docs/issue-28-i2-structure-audit.md:36"
+    ]
+  },
+  {
+    "id": "I2.node.08",
+    "requirement": "Sum aggregation",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [
+      "docs/issue-28-atomic-delivery.md:65",
+      "docs/issue-28-i2-graph-node-audit.md:31",
+      "docs/issue-28-i2-structure-audit.md:37"
+    ]
+  },
+  {
+    "id": "I2.node.09",
+    "requirement": "Product aggregation",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [
+      "docs/issue-28-atomic-delivery.md:66",
+      "docs/issue-28-i2-graph-node-audit.md:32",
+      "docs/issue-28-i2-structure-audit.md:38"
+    ]
+  },
+  {
+    "id": "I2.node.10",
+    "requirement": "Maximum aggregation",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [
+      "docs/issue-28-atomic-delivery.md:67",
+      "docs/issue-28-i2-graph-node-audit.md:33",
+      "docs/issue-28-i2-structure-audit.md:39"
+    ]
+  },
+  {
+    "id": "I2.node.11",
+    "requirement": "Logsumexp aggregation",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [
+      "docs/issue-28-atomic-delivery.md:68",
+      "docs/issue-28-i2-graph-node-audit.md:34",
+      "docs/issue-28-i2-structure-audit.md:40"
+    ]
+  },
+  {
+    "id": "I2.node.12",
+    "requirement": "Concatenation-only selector",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [
+      "docs/issue-28-i2-graph-node-audit.md:35",
+      "docs/issue-28-i2-structure-audit.md:41"
+    ]
+  },
+  {
+    "id": "I2.node.13",
+    "requirement": "Aggregation-only selector",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [
+      "docs/issue-28-atomic-delivery.md:69",
+      "docs/issue-28-i2-graph-node-audit.md:36",
+      "docs/issue-28-i2-structure-audit.md:42"
+    ]
+  },
+  {
+    "id": "I2.category.01",
+    "requirement": "neighbor_id",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [
+      "docs/issue-28-atomic-delivery.md:159",
+      "docs/issue-28-categorical-converter-plan.md:55",
+      "docs/issue-28-i2-category-audit.md:15",
+      "docs/issue-28-pipeline-family-plan.md:21"
+    ]
+  },
+  {
+    "id": "I2.category.02",
+    "requirement": "neighbor_disc",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [
+      "docs/issue-28-atomic-delivery.md:160",
+      "docs/issue-28-i2-category-audit.md:16"
+    ]
+  },
+  {
+    "id": "I2.category.03",
+    "requirement": "neighbor_func",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [
+      "docs/issue-28-atomic-delivery.md:161",
+      "docs/issue-28-i2-category-audit.md:17"
+    ]
+  },
+  {
+    "id": "I2.category.04",
+    "requirement": "neighbor_int",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [
+      "docs/issue-28-atomic-delivery.md:162",
+      "docs/issue-28-i2-category-audit.md:18"
+    ]
+  },
+  {
+    "id": "I2.category.05",
+    "requirement": "softmax_id",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [
+      "docs/issue-28-atomic-delivery.md:163",
+      "docs/issue-28-i2-category-audit.md:19"
+    ]
+  },
+  {
+    "id": "I2.category.06",
+    "requirement": "softmax_disc",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [
+      "docs/issue-28-atomic-delivery.md:164",
+      "docs/issue-28-i2-category-audit.md:20"
+    ]
+  },
+  {
+    "id": "I2.category.07",
+    "requirement": "softmax_int",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [
+      "docs/issue-28-atomic-delivery.md:165",
+      "docs/issue-28-i2-category-audit.md:21"
+    ]
+  },
+  {
+    "id": "I2.category.08",
+    "requirement": "Single-converter selector",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [
+      "docs/issue-28-i2-category-audit.md:22"
+    ]
+  },
+  {
+    "id": "I2.category.09",
+    "requirement": "Neighbor-only selector",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [
+      "docs/issue-28-i2-category-audit.md:23"
+    ]
+  },
+  {
+    "id": "I2.category.10",
+    "requirement": "Softmax-only selector",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [
+      "docs/issue-28-i2-category-audit.md:24"
+    ]
+  },
+  {
+    "id": "I2.category.11",
+    "requirement": "All-converter selector",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [
+      "docs/issue-28-i2-category-audit.md:25"
+    ]
+  },
+  {
+    "id": "I2.category.12",
+    "requirement": "All-channel nearest-prototype input",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [
+      "docs/issue-28-i2-category-audit.md:26"
+    ]
+  },
+  {
+    "id": "I2.category.13",
+    "requirement": "Subset-channel nearest-prototype input",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [
+      "docs/issue-28-i2-category-audit.md:27"
+    ]
+  },
+  {
+    "id": "I2.category.14",
+    "requirement": "Unchanged downstream latent vector",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [
+      "docs/issue-28-i2-category-audit.md:28"
+    ]
+  },
+  {
+    "id": "I2.category.15",
+    "requirement": "Selected category center",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [
+      "docs/issue-28-i2-category-audit.md:29"
+    ]
+  },
+  {
+    "id": "I2.category.16",
+    "requirement": "Transformed category center",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [
+      "docs/issue-28-i2-category-audit.md:30"
+    ]
+  },
+  {
+    "id": "I2.category.17",
+    "requirement": "Broadcast category index",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [
+      "docs/issue-28-i2-category-audit.md:31"
+    ]
+  },
+  {
+    "id": "I2.category.18",
+    "requirement": "Standardized stochastic softmax logits",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [
+      "docs/issue-28-i2-category-audit.md:32"
+    ]
+  },
+  {
+    "id": "I2.category.19",
+    "requirement": "Log-positive-weight class biases",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [
+      "docs/issue-28-i2-category-audit.md:33"
+    ]
+  },
+  {
+    "id": "I2.category.20",
+    "requirement": "Nonfinite-logit source replacement",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [
+      "docs/issue-28-i2-category-audit.md:34"
+    ]
+  },
+  {
+    "id": "I2.converter.01",
+    "requirement": "Numerical identity converter",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [
+      "docs/issue-28-i2-graph-node-audit.md:37",
+      "docs/issue-28-i2-structure-audit.md:60",
+      "docs/issue-28-node-pipelines.md:198",
+      "docs/issue-28-sampled-numerical-pipelines.md:50"
+    ]
+  }
+]

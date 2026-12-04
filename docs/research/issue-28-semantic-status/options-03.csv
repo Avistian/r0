@@ -1,0 +1,41 @@
+id,option,disposition,status,scope_group,documentation
+PFN.function.02,Matern5/2 GP hyperprior,SHARED_27_28,implemented_unverified,PFN-implemented_unverified,docs/issue-28-atomic-delivery.md
+PFN.function.03,Gaussian-weight random BNN,SHARED_27_28,implemented_unverified,PFN-implemented_unverified,docs/issue-28-atomic-delivery.md
+PFN.function.04,Gaussian input BNN,SHARED_27_28,implemented_unverified,PFN-implemented_unverified,docs/issue-28-atomic-delivery.md
+PFN.function.05,Depth hyperprior,SHARED_27_28,implemented_unverified,PFN-implemented_unverified,docs/issue-28-atomic-delivery.md
+PFN.function.06,Width hyperprior,SHARED_27_28,implemented_unverified,PFN-implemented_unverified,docs/issue-28-atomic-delivery.md
+PFN.function.07,Beta sparsity hyperprior,SHARED_27_28,implemented_unverified,PFN-implemented_unverified,docs/issue-28-atomic-delivery.md
+PFN.function.08,Per-unit Gaussian noise,SHARED_27_28,implemented_unverified,PFN-implemented_unverified,docs/issue-28-atomic-delivery.md
+PFN.function.09,Tanh BNN,SHARED_27_28,implemented_unverified,PFN-implemented_unverified,docs/issue-28-atomic-delivery.md
+PFN.function.10,ReLU BNN,SHARED_27_28,implemented_unverified,PFN-implemented_unverified,docs/issue-28-atomic-delivery.md
+TA.intervention.01,Shared graph/order/readout environments,REQUIRED_28,implemented_unverified,TA-implemented_unverified,docs/issue-28-option-progress.md;docs/issue-28-sampled-convolution-policies.md;docs/issue-28-sampled-intervention-policies.md
+TA.intervention.02,Uniform non-label intervention selection,REQUIRED_28,implemented_unverified,TA-implemented_unverified,docs/issue-28-sampled-intervention-policies.md
+TA.intervention.03,Observed-node intervention,REQUIRED_28,implemented_unverified,TA-implemented_unverified,docs/issue-28-sampled-intervention-policies.md
+TA.intervention.04,Hidden-node intervention,REQUIRED_28,implemented_unverified,TA-implemented_unverified,docs/issue-28-sampled-intervention-policies.md
+TA.intervention.05,Hard constant intervention,REQUIRED_28,implemented_unverified,TA-implemented_unverified,docs/issue-28-sampled-intervention-policies.md
+TA.intervention.06,Uniform base-range hard value,REQUIRED_28,implemented_unverified,TA-implemented_unverified,docs/issue-28-sampled-intervention-policies.md
+TA.intervention.07,Same-family soft parameter resampling,REQUIRED_28,implemented_unverified,TA-implemented_unverified,docs/issue-28-sampled-intervention-policies.md
+TA.intervention.08,Fresh-noise population comparison,REQUIRED_28,implemented_unverified,TA-implemented_unverified,docs/issue-28-sampled-intervention-policies.md
+TA.intervention.09,Five-percent non-label node budget,REQUIRED_28,implemented_unverified,TA-implemented_unverified,docs/issue-28-sampled-intervention-policies.md
+R0.extension.01,Forward Bernoulli DAG,REQUIRED_28,implemented_unverified,R0-implemented_unverified,docs/issue-28-option-progress.md
+R0.extension.02,Preferential attachment distinct from redirection,REQUIRED_28,implemented_unverified,R0-implemented_unverified,docs/issue-28-structural-topologies.md;docs/issue-28-option-progress.md
+R0.extension.03,Dense standalone network,REQUIRED_28,implemented_unverified,R0-implemented_unverified,docs/issue-28-option-progress.md
+R0.extension.04,Skip-connected standalone network,REQUIRED_28,implemented_unverified,R0-implemented_unverified,docs/issue-28-option-progress.md
+R0.extension.05,Residual standalone network,REQUIRED_28,implemented_unverified,R0-implemented_unverified,docs/issue-28-option-progress.md
+R0.extension.06,Irregular feedforward network,REQUIRED_28,implemented_unverified,R0-implemented_unverified,docs/issue-28-option-progress.md
+R0.extension.07,Gated-mixture standalone network,REQUIRED_28,implemented_unverified,R0-implemented_unverified,docs/issue-28-option-progress.md
+R0.extension.08,Cause-to-effect readout,REQUIRED_28,implemented_unverified,R0-implemented_unverified,docs/issue-28-option-progress.md
+R0.extension.09,Effect-to-cause readout,REQUIRED_28,implemented_unverified,R0-implemented_unverified,docs/issue-28-option-progress.md
+R0.extension.10,Common-hidden-cause readout,REQUIRED_28,implemented_unverified,R0-implemented_unverified,docs/issue-28-option-progress.md
+R0.extension.11,Mixed observed-subset readout,REQUIRED_28,implemented_unverified,R0-implemented_unverified,docs/issue-28-option-progress.md
+R0.extension.12,Vector-node partial channel observation,REQUIRED_28,implemented_unverified,R0-implemented_unverified,docs/issue-28-option-progress.md
+R0.extension.13,Dimension-changing edges,REQUIRED_28,implemented_unverified,R0-implemented_unverified,docs/issue-28-option-progress.md
+R0.extension.14,Shared per-task family preferences,REQUIRED_28,implemented_unverified,R0-implemented_unverified,docs/issue-28-option-progress.md
+R0.extension.15,Independent node family preferences,REQUIRED_28,implemented_unverified,R0-implemented_unverified,docs/issue-28-option-progress.md
+R0.extension.16,Fixed independent calibration,REQUIRED_28,implemented_unverified,R0-implemented_unverified,docs/issue-28-option-progress.md
+R0.extension.17,Heavy-tailed roots,REQUIRED_28,implemented_unverified,R0-implemented_unverified,docs/issue-28-exogenous-laws.md;docs/issue-28-pipeline-family-plan.md;docs/issue-28-option-progress.md
+R0.extension.18,Multimodal roots,REQUIRED_28,implemented_unverified,R0-implemented_unverified,docs/issue-28-option-progress.md
+R0.extension.19,Bounded roots,REQUIRED_28,implemented_unverified,R0-implemented_unverified,docs/issue-28-option-progress.md
+R0.extension.20,Signal-dependent structural noise,REQUIRED_28,implemented_unverified,R0-implemented_unverified,docs/issue-28-sampled-innovations.md;docs/issue-28-option-progress.md
+R0.extension.21,Matched-noise interventions,REQUIRED_28,implemented_unverified,R0-implemented_unverified,docs/issue-28-sampled-convolution-policies.md;docs/issue-28-sampled-intervention-policies.md;docs/issue-28-option-progress.md
+R0.extension.22,Channel interventions,REQUIRED_28,implemented_unverified,R0-implemented_unverified,docs/issue-28-option-progress.md

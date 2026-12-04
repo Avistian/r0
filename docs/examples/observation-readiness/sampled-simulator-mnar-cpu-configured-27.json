@@ -1,0 +1,105 @@
+{
+  "case": "sampled-simulator-mnar-cpu-configured-27",
+  "config": "sampled-simulator-mnar-cpu.json",
+  "profile": "configured",
+  "seed": 27,
+  "request_recipe_type": "FunctionalCausalRecipe",
+  "status": "PASS",
+  "emitted_source_recipe_version": "functional-causal-v1",
+  "task_type": "regression",
+  "rows": 32,
+  "features": 1,
+  "observation_oracle": {
+    "status": "NOT_MEASURED",
+    "scope": "configured observation numerical law not independently checked"
+  },
+  "archive_replay": "PASS",
+  "online_identity": "PASS",
+  "resume_no_new_tasks": "PASS",
+  "nonfinite_refusal": "PASS",
+  "query_label_invariance": "NOT_MEASURED",
+  "source_numerical_oracle": "NOT_RUN",
+  "source_distribution_equivalence": "NOT_VERIFIED",
+  "difficulty": "NOT_MEASURED",
+  "trained": 0,
+  "phase_groups": {
+    "clean_online_generation_seconds": 0.0019916179999199812,
+    "offline_generate_save_load_resume_seconds": 0.045132101000490366,
+    "observed_online_generation_seconds": 0.01141276199996355,
+    "independent_observation_oracle_seconds": 1.3190001482143998e-06
+  },
+  "archive_sha256": "8ceead90ba6d1fb7641924c0a191f5d2aabc36f99b54d3cf49d134efe8a91a05",
+  "excerpt": {
+    "scope": "first eight rows only; full task checked",
+    "clean_inputs": [
+      [
+        -0.4513093965570093
+      ],
+      [
+        1.6219898970252515
+      ],
+      [
+        -1.9248365564371073
+      ],
+      [
+        -0.9304308714479195
+      ],
+      [
+        -0.8285831817152464
+      ],
+      [
+        -1.4600756558199923
+      ],
+      [
+        -0.4485829039597611
+      ],
+      [
+        0.8963664984665589
+      ]
+    ],
+    "observed_inputs": [
+      [
+        null
+      ],
+      [
+        1.6219898970252515
+      ],
+      [
+        null
+      ],
+      [
+        null
+      ],
+      [
+        null
+      ],
+      [
+        -1.4600756558199923
+      ],
+      [
+        -0.4485829039597611
+      ],
+      [
+        null
+      ]
+    ],
+    "context_indices": [
+      21,
+      14,
+      4,
+      24,
+      1,
+      0,
+      7,
+      3,
+      19,
+      28,
+      18,
+      10,
+      20,
+      15,
+      25,
+      5
+    ]
+  }
+}

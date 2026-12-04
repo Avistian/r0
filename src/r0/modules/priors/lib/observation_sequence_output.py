@@ -16,6 +16,7 @@ from r0.modules.priors.lib.observation_sequence import (
     KumoRelabelObservationStage,
     MaskObservationStage,
     ObservationSequence,
+    SubgroupObservationStage,
     TargetNoiseObservationStage,
     TargetTransformObservationStage,
 )
@@ -201,6 +202,7 @@ def observe_sequence(
             (
                 ConfoundingObservationStage,
                 KumoRelabelObservationStage,
+                SubgroupObservationStage,
                 TargetNoiseObservationStage,
                 TargetTransformObservationStage,
             ),
@@ -306,6 +308,7 @@ def validate_observation_sequence(
             (
                 ConfoundingObservationStage,
                 KumoRelabelObservationStage,
+                SubgroupObservationStage,
                 TargetNoiseObservationStage,
                 TargetTransformObservationStage,
             ),

@@ -1,0 +1,688 @@
+{
+  "P1.graph.01": [
+    "docs/issue-28-p1-option-audit.md:19",
+    "docs/issue-28-topology-sampling.md:125"
+  ],
+  "P1.graph.02": [
+    "docs/issue-28-network-observations.md:3",
+    "docs/issue-28-option-progress.md:89",
+    "docs/issue-28-p1-option-audit.md:20"
+  ],
+  "P1.graph.03": [
+    "docs/issue-28-option-progress.md:90"
+  ],
+  "P1.graph.04": [
+    "docs/issue-28-option-progress.md:91"
+  ],
+  "P1.graph.05": [
+    "docs/issue-28-option-progress.md:92",
+    "docs/issue-28-p1-option-audit.md:21"
+  ],
+  "P1.graph.06": [
+    "docs/issue-28-option-progress.md:93",
+    "docs/issue-28-p1-option-audit.md:22"
+  ],
+  "P1.graph.07": [
+    "docs/issue-28-option-progress.md:94"
+  ],
+  "P1.graph.08": [
+    "docs/issue-28-option-progress.md:95"
+  ],
+  "P1.graph.09": [
+    "docs/issue-28-option-progress.md:96"
+  ],
+  "P1.net.01": [
+    "docs/issue-28-option-progress.md:83",
+    "docs/issue-28-p1-network-option-audit.md:18",
+    "docs/issue-28-p1-option-audit.md:23",
+    "docs/issue-28-structural-networks.md:75"
+  ],
+  "P1.net.02": [
+    "docs/issue-28-p1-network-option-audit.md:19"
+  ],
+  "P1.net.03": [
+    "docs/issue-28-p1-network-option-audit.md:20"
+  ],
+  "P1.net.04": [
+    "docs/issue-28-network-hyperpriors.md:55",
+    "docs/issue-28-p1-network-option-audit.md:21"
+  ],
+  "P1.net.05": [
+    "docs/issue-28-p1-network-option-audit.md:22",
+    "docs/issue-28-pipeline-family-plan.md:18"
+  ],
+  "P1.net.06": [
+    "docs/issue-28-p1-network-option-audit.md:23"
+  ],
+  "P1.net.07": [
+    "docs/issue-28-p1-network-option-audit.md:24"
+  ],
+  "P1.net.08": [
+    "docs/issue-28-p1-network-option-audit.md:25"
+  ],
+  "P1.net.09": [
+    "docs/issue-28-network-hyperpriors.md:55",
+    "docs/issue-28-p1-network-option-audit.md:26"
+  ],
+  "P1.net.10": [
+    "docs/issue-28-p1-network-option-audit.md:27"
+  ],
+  "P1.root.01": [
+    "docs/issue-28-exogenous-laws.md:155",
+    "docs/issue-28-p1-option-audit.md:24",
+    "docs/issue-28-root-option-audit.md:4",
+    "docs/issue-28-root-option-audit.md:23",
+    "docs/issue-28-source-root-laws.md:3"
+  ],
+  "P1.root.02": [
+    "docs/issue-28-root-option-audit.md:24"
+  ],
+  "P1.root.03": [
+    "docs/issue-28-option-progress.md:79",
+    "docs/issue-28-p1-option-audit.md:25",
+    "docs/issue-28-root-option-audit.md:6",
+    "docs/issue-28-root-option-audit.md:25",
+    "docs/issue-28-root-option-audit.md:83"
+  ],
+  "P1.code.01": [
+    "docs/issue-28-p1-option-audit.md:26"
+  ],
+  "P1.code.02": [
+    "docs/issue-28-exogenous-laws.md:156",
+    "docs/issue-28-p1-option-audit.md:27",
+    "docs/issue-28-root-option-audit.md:4",
+    "docs/issue-28-root-option-audit.md:26",
+    "docs/issue-28-source-root-laws.md:3"
+  ],
+  "P1.code.03": [
+    "docs/issue-28-root-option-audit.md:27"
+  ],
+  "P1.code.04": [
+    "docs/issue-28-root-option-audit.md:28"
+  ],
+  "P1.code.05": [
+    "docs/issue-28-p1-option-audit.md:28",
+    "docs/issue-28-root-option-audit.md:29"
+  ],
+  "P1.code.06": [
+    "docs/issue-28-root-option-audit.md:30"
+  ],
+  "P1.code.07": [
+    "docs/issue-28-p1-option-audit.md:29",
+    "docs/issue-28-structural-networks.md:76"
+  ],
+  "P1.code.11": [
+    "docs/issue-28-p1-option-audit.md:30"
+  ],
+  "P1.code.13": [
+    "docs/issue-28-p1-option-audit.md:31"
+  ],
+  "P1.code.14": [
+    "docs/issue-28-p1-option-audit.md:32"
+  ],
+  "P1.code.15": [
+    "docs/issue-28-p1-option-audit.md:33"
+  ],
+  "P1.code.16": [
+    "docs/issue-28-p1-option-audit.md:34"
+  ],
+  "P2.graph.01": [
+    "docs/issue-28-p2-topology-audit.md:10",
+    "docs/issue-28-topology-sampling.md:125"
+  ],
+  "P2.graph.02": [
+    "docs/issue-28-p2-topology-audit.md:11"
+  ],
+  "P2.graph.03": [
+    "docs/issue-28-p2-topology-audit.md:12"
+  ],
+  "P2.graph.04": [
+    "docs/issue-28-p2-topology-audit.md:13"
+  ],
+  "P2.graph.05": [
+    "docs/issue-28-p2-topology-audit.md:14"
+  ],
+  "P2.edge.01": [
+    "docs/issue-28-atomic-delivery.md:25",
+    "docs/issue-28-p2-mechanism-readout-audit.md:11"
+  ],
+  "P2.edge.02": [
+    "docs/issue-28-atomic-delivery.md:14",
+    "docs/issue-28-xavier-networks.md:5"
+  ],
+  "P2.edge.03": [
+    "docs/issue-28-atomic-delivery.md:18",
+    "docs/issue-28-gamma-cardinality.md:51"
+  ],
+  "P2.edge.04": [
+    "docs/issue-28-atomic-delivery.md:16",
+    "docs/issue-28-gamma-cardinality.md:4",
+    "docs/issue-28-xavier-networks.md:85"
+  ],
+  "P2.edge.05": [
+    "docs/issue-28-atomic-delivery.md:18"
+  ],
+  "P2.edge.06": [
+    "docs/issue-28-atomic-delivery.md:25",
+    "docs/issue-28-p2-mechanism-readout-audit.md:12"
+  ],
+  "P2.edge.07": [
+    "docs/issue-28-atomic-delivery.md:21",
+    "docs/issue-28-edge-innovations.md:4",
+    "docs/issue-28-pipeline-family-plan.md:19"
+  ],
+  "P2.root.01": [
+    "docs/issue-28-exogenous-laws.md:156",
+    "docs/issue-28-root-option-audit.md:4",
+    "docs/issue-28-root-option-audit.md:31"
+  ],
+  "P2.root.02": [
+    "docs/issue-28-root-option-audit.md:32"
+  ],
+  "P2.root.03": [
+    "docs/issue-28-root-option-audit.md:33"
+  ],
+  "P2.root.04": [
+    "docs/issue-28-root-option-audit.md:34"
+  ],
+  "P2.readout.01": [
+    "docs/issue-28-atomic-delivery.md:25",
+    "docs/issue-28-p2-mechanism-readout-audit.md:13"
+  ],
+  "P2.readout.02": [
+    "docs/issue-28-p2-mechanism-readout-audit.md:14"
+  ],
+  "P2.readout.03": [
+    "docs/issue-28-p2-mechanism-readout-audit.md:15"
+  ],
+  "I1.function.01": [
+    "docs/issue-28-tabicl-fourier.md:3",
+    "docs/issue-28-tabicl-option-audit.md:10"
+  ],
+  "I1.function.02": [
+    "docs/issue-28-tabicl-option-audit.md:11"
+  ],
+  "I1.function.03": [
+    "docs/issue-28-tabicl-option-audit.md:12"
+  ],
+  "I1.function.04": [
+    "docs/issue-28-tabicl-option-audit.md:13"
+  ],
+  "I1.function.05": [
+    "docs/issue-28-tabicl-option-audit.md:14"
+  ],
+  "I1.function.06": [
+    "docs/issue-28-tabicl-option-audit.md:15"
+  ],
+  "I1.function.07": [
+    "docs/issue-28-atomic-delivery.md:98",
+    "docs/issue-28-tabicl-option-audit.md:16",
+    "docs/issue-28-xgboost-parameter-laws.md:5",
+    "docs/issue-28-xgboost-population.md:3"
+  ],
+  "I1.function.08": [
+    "docs/issue-28-tabicl-option-audit.md:17"
+  ],
+  "I1.code.01": [
+    "docs/issue-28-tabicl-fourier.md:4",
+    "docs/issue-28-tabicl-option-audit.md:18"
+  ],
+  "I1.code.02": [
+    "docs/issue-28-tabicl-option-audit.md:19"
+  ],
+  "I1.code.03": [
+    "docs/issue-28-tabicl-option-audit.md:20"
+  ],
+  "I1.code.04": [
+    "docs/issue-28-tabicl-option-audit.md:21"
+  ],
+  "I1.code.05": [
+    "docs/issue-28-tabicl-option-audit.md:22"
+  ],
+  "I1.code.06": [
+    "docs/issue-28-tabicl-option-audit.md:23"
+  ],
+  "I1.code.07": [
+    "docs/issue-28-tabicl-option-audit.md:24"
+  ],
+  "I1.code.08": [
+    "docs/issue-28-tabicl-option-audit.md:25"
+  ],
+  "I1.code.09": [
+    "docs/issue-28-atomic-delivery.md:99",
+    "docs/issue-28-tabicl-option-audit.md:26",
+    "docs/issue-28-xgboost-population.md:3"
+  ],
+  "I1.code.10": [
+    "docs/issue-28-tabicl-option-audit.md:27"
+  ],
+  "I1.code.11": [
+    "docs/issue-28-tabicl-mask-profiles.md:4",
+    "docs/issue-28-tabicl-option-audit.md:28"
+  ],
+  "I1.code.12": [
+    "docs/issue-28-tabicl-mask-profiles.md:4",
+    "docs/issue-28-tabicl-option-audit.md:29"
+  ],
+  "I1.code.13": [
+    "docs/issue-28-tabicl-option-audit.md:30"
+  ],
+  "I1.code.14": [
+    "docs/issue-28-tabicl-option-audit.md:31"
+  ],
+  "I1.boundary.01": [
+    "docs/issue-28-tabicl-construction.md:95"
+  ],
+  "M1.tree.01": [
+    "docs/issue-28-mitra-option-audit.md:23"
+  ],
+  "M1.tree.02": [
+    "docs/issue-28-mitra-option-audit.md:24"
+  ],
+  "M1.tree.03": [
+    "docs/issue-28-mitra-option-audit.md:25"
+  ],
+  "M1.tree.04": [
+    "docs/issue-28-mitra-option-audit.md:26"
+  ],
+  "M1.tree.05": [
+    "docs/issue-28-atomic-delivery.md:96",
+    "docs/issue-28-mitra-option-audit.md:27"
+  ],
+  "M1.tree.06": [
+    "docs/issue-28-atomic-delivery.md:97",
+    "docs/issue-28-mitra-option-audit.md:28"
+  ],
+  "M1.tree.07": [
+    "docs/issue-28-mitra-option-audit.md:29"
+  ],
+  "M1.tree.08": [
+    "docs/issue-28-mitra-option-audit.md:30"
+  ],
+  "M1.tree.09": [
+    "docs/issue-28-mitra-option-audit.md:54",
+    "docs/issue-28-mitra-recursive-forests.md:3",
+    "docs/issue-28-option-progress.md:113"
+  ],
+  "M1.tree.10": [
+    "docs/issue-28-mitra-option-audit.md:55",
+    "docs/issue-28-option-progress.md:114"
+  ],
+  "M1.tree.11": [
+    "docs/issue-28-mitra-option-audit.md:56",
+    "docs/issue-28-option-progress.md:115"
+  ],
+  "M1.tree.12": [
+    "docs/issue-28-mitra-option-audit.md:57",
+    "docs/issue-28-option-progress.md:116"
+  ],
+  "M1.tree.13": [
+    "docs/issue-28-mitra-option-audit.md:58",
+    "docs/issue-28-option-progress.md:117"
+  ],
+  "M1.tree.14": [
+    "docs/issue-28-mitra-option-audit.md:59",
+    "docs/issue-28-option-progress.md:118"
+  ],
+  "M1.tree.15": [
+    "docs/issue-28-mitra-option-audit.md:60",
+    "docs/issue-28-option-progress.md:119"
+  ],
+  "M1.tree.16": [
+    "docs/issue-28-mitra-option-audit.md:61",
+    "docs/issue-28-option-progress.md:120"
+  ],
+  "M1.tree.17": [
+    "docs/issue-28-mitra-option-audit.md:62",
+    "docs/issue-28-option-progress.md:121"
+  ],
+  "M1.tree.18": [
+    "docs/issue-28-mitra-option-audit.md:63",
+    "docs/issue-28-option-progress.md:122"
+  ],
+  "M1.tree.19": [
+    "docs/issue-28-mitra-option-audit.md:64",
+    "docs/issue-28-option-progress.md:123"
+  ],
+  "M1.root.01": [
+    "docs/issue-28-mitra-option-audit.md:19"
+  ],
+  "M1.root.02": [
+    "docs/issue-28-mitra-option-audit.md:20"
+  ],
+  "M1.root.03": [
+    "docs/issue-28-mitra-option-audit.md:21"
+  ],
+  "M1.root.04": [
+    "docs/issue-28-mitra-option-audit.md:22"
+  ],
+  "M1.boundary.01": [
+    "docs/issue-28-mitra-option-audit.md:82"
+  ],
+  "M1.boundary.02": [
+    "docs/issue-28-mitra-option-audit.md:77"
+  ],
+  "L1.graph.13": [
+    "docs/issue-28-pipeline-family-plan.md:20"
+  ],
+  "F1.tree.01": [
+    "docs/issue-28-tabforest-option-audit.md:10"
+  ],
+  "F1.tree.02": [
+    "docs/issue-28-tabforest-option-audit.md:11"
+  ],
+  "F1.tree.03": [
+    "docs/issue-28-tabforest-option-audit.md:12"
+  ],
+  "F1.tree.04": [
+    "docs/issue-28-tabforest-option-audit.md:13"
+  ],
+  "F1.tree.05": [
+    "docs/issue-28-tabforest-option-audit.md:14"
+  ],
+  "F1.code.01": [
+    "docs/issue-28-tabforest-option-audit.md:15",
+    "docs/issue-28-tabforest-tasks.md:116"
+  ],
+  "F1.code.02": [
+    "docs/issue-28-tabforest-option-audit.md:16"
+  ],
+  "F1.code.03": [
+    "docs/issue-28-tabforest-option-audit.md:17"
+  ],
+  "F1.code.04": [
+    "docs/issue-28-tabforest-option-audit.md:18"
+  ],
+  "F1.boundary.01": [
+    "docs/issue-28-tabforest-option-audit.md:114",
+    "docs/issue-28-tabforest-tasks.md:117"
+  ],
+  "OP.function.02": [
+    "docs/issue-28-atomic-delivery.md:100",
+    "docs/issue-28-xgboost-population.md:4"
+  ],
+  "OP.function.07": [
+    "docs/issue-28-feature-convolution.md:3",
+    "docs/issue-28-option-progress.md:137"
+  ],
+  "OP.function.08": [
+    "docs/issue-28-gp-column-populations.md:3",
+    "docs/issue-28-option-progress.md:154"
+  ],
+  "OP.selection.01": [
+    "docs/issue-28-option-progress.md:162"
+  ],
+  "TA.intervention.01": [
+    "docs/issue-28-option-progress.md:169",
+    "docs/issue-28-sampled-convolution-policies.md:3",
+    "docs/issue-28-sampled-intervention-policies.md:5"
+  ],
+  "SPEC.G01.01": [
+    "docs/issue-28-topology-sampling.md:125"
+  ],
+  "SPEC.G08.01": [
+    "docs/issue-28-topology-sampling.md:124"
+  ],
+  "SPEC.N01.01": [
+    "docs/issue-28-structural-networks.md:72"
+  ],
+  "SPEC.N01.02": [
+    "docs/issue-28-structural-networks.md:73"
+  ],
+  "SPEC.N02.01": [
+    "docs/issue-28-structural-networks.md:71"
+  ],
+  "SPEC.N03.01": [
+    "docs/issue-28-structural-networks.md:74"
+  ],
+  "SPEC.F01.06": [
+    "docs/issue-28-atomic-delivery.md:207",
+    "docs/issue-28-spatial-functions.md:3"
+  ],
+  "SPEC.R02.01": [
+    "docs/issue-28-pipeline-family-plan.md:8"
+  ],
+  "SPEC.I01.01": [
+    "docs/issue-28-sampled-intervention-policies.md:5"
+  ],
+  "R0.extension.02": [
+    "docs/issue-28-structural-topologies.md:12"
+  ],
+  "R0.extension.17": [
+    "docs/issue-28-exogenous-laws.md:158",
+    "docs/issue-28-pipeline-family-plan.md:13"
+  ],
+  "R0.extension.20": [
+    "docs/issue-28-sampled-innovations.md:95"
+  ],
+  "R0.extension.21": [
+    "docs/issue-28-sampled-convolution-policies.md:3",
+    "docs/issue-28-sampled-intervention-policies.md:5"
+  ],
+  "I2.graph.01": [
+    "docs/issue-28-cauchy-topology.md:80",
+    "docs/issue-28-i2-graph-node-audit.md:18",
+    "docs/issue-28-i2-structure-audit.md:12"
+  ],
+  "I2.graph.02": [
+    "docs/issue-28-i2-graph-node-audit.md:19",
+    "docs/issue-28-i2-structure-audit.md:13"
+  ],
+  "I2.graph.03": [
+    "docs/issue-28-i2-graph-node-audit.md:20",
+    "docs/issue-28-i2-structure-audit.md:14"
+  ],
+  "I2.graph.04": [
+    "docs/issue-28-cauchy-topology.md:81",
+    "docs/issue-28-i2-graph-node-audit.md:21",
+    "docs/issue-28-i2-structure-audit.md:15",
+    "docs/issue-28-observation-channels.md:51"
+  ],
+  "I2.graph.05": [
+    "docs/issue-28-i2-graph-node-audit.md:22",
+    "docs/issue-28-i2-structure-audit.md:16",
+    "docs/issue-28-latent-widths.md:13"
+  ],
+  "I2.graph.06": [
+    "docs/issue-28-i2-graph-node-audit.md:23",
+    "docs/issue-28-i2-structure-audit.md:17"
+  ],
+  "I2.function.01": [
+    "docs/issue-28-i2-function-audit.md:14"
+  ],
+  "I2.function.02": [
+    "docs/issue-28-i2-function-audit.md:15"
+  ],
+  "I2.function.03": [
+    "docs/issue-28-i2-function-audit.md:16"
+  ],
+  "I2.function.04": [
+    "docs/issue-28-i2-function-audit.md:17"
+  ],
+  "I2.function.05": [
+    "docs/issue-28-i2-function-audit.md:18"
+  ],
+  "I2.function.06": [
+    "docs/issue-28-i2-function-audit.md:19"
+  ],
+  "I2.function.07": [
+    "docs/issue-28-i2-function-audit.md:20"
+  ],
+  "I2.function.08": [
+    "docs/issue-28-i2-function-audit.md:21"
+  ],
+  "I2.function.09": [
+    "docs/issue-28-i2-function-audit.md:22"
+  ],
+  "I2.function.10": [
+    "docs/issue-28-i2-function-audit.md:23"
+  ],
+  "I2.function.11": [
+    "docs/issue-28-i2-function-audit.md:24"
+  ],
+  "I2.function.12": [
+    "docs/issue-28-i2-function-audit.md:25"
+  ],
+  "I2.function.13": [
+    "docs/issue-28-i2-function-audit.md:26"
+  ],
+  "I2.function.14": [
+    "docs/issue-28-i2-function-audit.md:27"
+  ],
+  "I2.function.15": [
+    "docs/issue-28-i2-function-audit.md:28"
+  ],
+  "I2.function.16": [
+    "docs/issue-28-i2-function-audit.md:29"
+  ],
+  "I2.function.17": [
+    "docs/issue-28-i2-function-audit.md:30"
+  ],
+  "I2.function.18": [
+    "docs/issue-28-i2-function-audit.md:31"
+  ],
+  "I2.function.19": [
+    "docs/issue-28-i2-function-audit.md:32"
+  ],
+  "I2.function.20": [
+    "docs/issue-28-i2-function-audit.md:33"
+  ],
+  "I2.function.21": [
+    "docs/issue-28-i2-function-audit.md:34"
+  ],
+  "I2.function.22": [
+    "docs/issue-28-i2-function-audit.md:35"
+  ],
+  "I2.function.23": [
+    "docs/issue-28-i2-function-audit.md:36"
+  ],
+  "I2.function.24": [
+    "docs/issue-28-i2-function-audit.md:37"
+  ],
+  "I2.function.25": [
+    "docs/issue-28-i2-function-audit.md:38"
+  ],
+  "I2.function.26": [
+    "docs/issue-28-i2-function-audit.md:39"
+  ],
+  "I2.function.27": [
+    "docs/issue-28-i2-function-audit.md:40"
+  ],
+  "I2.function.28": [
+    "docs/issue-28-i2-function-audit.md:41"
+  ],
+  "I2.function.29": [
+    "docs/issue-28-i2-function-audit.md:42"
+  ],
+  "I2.function.30": [
+    "docs/issue-28-i2-function-audit.md:43"
+  ],
+  "I2.matrix.01": [
+    "docs/issue-28-i2-matrix-audit.md:10",
+    "docs/issue-28-matrix-families.md:131"
+  ],
+  "I2.matrix.02": [
+    "docs/issue-28-i2-matrix-audit.md:11"
+  ],
+  "I2.matrix.03": [
+    "docs/issue-28-factorized-weights.md:76",
+    "docs/issue-28-i2-matrix-audit.md:12"
+  ],
+  "I2.matrix.04": [
+    "docs/issue-28-i2-matrix-audit.md:13"
+  ],
+  "I2.matrix.05": [
+    "docs/issue-28-i2-matrix-audit.md:14"
+  ],
+  "I2.matrix.06": [
+    "docs/issue-28-i2-matrix-audit.md:15"
+  ],
+  "I2.matrix.07": [
+    "docs/issue-28-i2-matrix-audit.md:16"
+  ],
+  "I2.matrix.08": [
+    "docs/issue-28-i2-matrix-audit.md:17"
+  ],
+  "I2.matrix.09": [
+    "docs/issue-28-i2-matrix-audit.md:18"
+  ],
+  "I2.matrix.10": [
+    "docs/issue-28-i2-matrix-audit.md:19"
+  ],
+  "I2.matrix.11": [
+    "docs/issue-28-i2-matrix-audit.md:20"
+  ],
+  "I2.matrix.12": [
+    "docs/issue-28-i2-matrix-audit.md:21"
+  ],
+  "I2.matrix.13": [
+    "docs/issue-28-i2-matrix-audit.md:22"
+  ],
+  "I2.matrix.14": [
+    "docs/issue-28-i2-matrix-audit.md:23"
+  ],
+  "I2.matrix.15": [
+    "docs/issue-28-i2-matrix-audit.md:24"
+  ],
+  "I2.matrix.16": [
+    "docs/issue-28-i2-matrix-audit.md:25"
+  ],
+  "I2.matrix.17": [
+    "docs/issue-28-i2-matrix-audit.md:26"
+  ],
+  "I2.matrix.18": [
+    "docs/issue-28-factorized-weights.md:76",
+    "docs/issue-28-i2-matrix-audit.md:27"
+  ],
+  "I2.root.01": [
+    "docs/issue-28-exogenous-laws.md:152",
+    "docs/issue-28-root-input-converters.md:94",
+    "docs/issue-28-root-option-audit.md:4",
+    "docs/issue-28-root-option-audit.md:35"
+  ],
+  "I2.root.02": [
+    "docs/issue-28-root-option-audit.md:36"
+  ],
+  "I2.root.03": [
+    "docs/issue-28-root-option-audit.md:37"
+  ],
+  "I2.root.04": [
+    "docs/issue-28-root-option-audit.md:38"
+  ],
+  "I2.root.05": [
+    "docs/issue-28-root-option-audit.md:39"
+  ],
+  "I2.root.06": [
+    "docs/issue-28-root-option-audit.md:40"
+  ],
+  "I2.root.07": [
+    "docs/issue-28-root-option-audit.md:41"
+  ],
+  "I2.root.08": [
+    "docs/issue-28-root-input-converters.md:96",
+    "docs/issue-28-root-option-audit.md:42"
+  ],
+  "I2.root.09": [
+    "docs/issue-28-root-option-audit.md:43"
+  ],
+  "I2.root.10": [
+    "docs/issue-28-root-option-audit.md:44"
+  ],
+  "I2.root.11": [
+    "docs/issue-28-root-option-audit.md:45"
+  ],
+  "I2.node.01": [
+    "docs/issue-28-i2-graph-node-audit.md:24",
+    "docs/issue-28-i2-structure-audit.md:30"
+  ],
+  "I2.node.02": [
+    "docs/issue-28-i2-graph-node-audit.md:25",
+    "docs/issue-28-i2-structure-audit.md:31",
+    "docs/issue-28-sampled-numerical-pipelines.md:50",
+    "docs/issue-28-standardization.md:98"
+  ],
+  "I2.node.03": [
+    "docs/issue-28-i2-graph-node-audit.md:26",
+    "docs/issue-28-i2-structure-audit.md:32"
+  ]
+}

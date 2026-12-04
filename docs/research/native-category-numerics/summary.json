@@ -1,0 +1,18 @@
+{
+  "script_sha256": "6888490bc6455b4835841205a48e7ab227b8c812dbdcaec932631a4f1dd80f8f",
+  "runtime_source_sha256": {
+    "native_evaluation.py": "c54b4f107d7e9e49e49d6ae30301649b8c4bf6710c654537f2405da03b25fd5e",
+    "native_vector_evaluation.py": "b44fef458c0b51cac5b0a1bdc608a5d9a34161dc1c736902bdf2ceeff30a31a1",
+    "categorical_converter.py": "c4a332d54b600561d5d40579f267d60db27df6fdb7b771ad9811a5d466c067c1",
+    "converted_evaluation.py": "f0511113ad1265003fea0a7054947657b6cdfa7d82dcb473d85db182889551c6",
+    "converter_intervention_execution.py": "b770d016b2d1cb5ae4934e623ca21b0f306922d9d72d0c1968ff6832c3518dc8"
+  },
+  "numpy": "2.5.5",
+  "torch": "2.15.0+cpu",
+  "cases": 9,
+  "online_families": 3,
+  "foundation_training": 0,
+  "oracle": "Independent NumPy arithmetic conditional on retained primitive draws; not an RNG law proof",
+  "source_equivalence": "NOT_VERIFIED",
+  "status": "PASS"
+}

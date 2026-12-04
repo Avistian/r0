@@ -1,0 +1,17 @@
+checks	Verify complete exactly-once test execution	﻿2026-12-03T15:01:57.8611102Z ##[group]Run python3 scripts/run_check.py python scripts/test_shards.py --verify --count 6 --out "/home/runner/work/_temp/test-shards"
+checks	Verify complete exactly-once test execution	2026-12-03T15:01:57.8611912Z python3 scripts/run_check.py python scripts/test_shards.py --verify --count 6 --out "/home/runner/work/_temp/test-shards"
+checks	Verify complete exactly-once test execution	2026-12-03T15:01:57.8629770Z shell: /usr/bin/bash -e {0}
+checks	Verify complete exactly-once test execution	2026-12-03T15:01:57.8630089Z env:
+checks	Verify complete exactly-once test execution	2026-12-03T15:01:57.8630377Z   UV_CACHE_DIR: /home/runner/work/_temp/setup-uv-cache
+checks	Verify complete exactly-once test execution	2026-12-03T15:01:57.8630693Z ##[endgroup]
+checks	Verify complete exactly-once test execution	2026-12-03T15:01:58.4820180Z Traceback (most recent call last):
+checks	Verify complete exactly-once test execution	2026-12-03T15:01:58.4827196Z   File "/home/runner/work/r0/r0/scripts/test_shards.py", line 105, in <module>
+checks	Verify complete exactly-once test execution	2026-12-03T15:01:58.4827768Z     raise SystemExit(main())
+checks	Verify complete exactly-once test execution	2026-12-03T15:01:58.4828104Z                      ^^^^^^
+checks	Verify complete exactly-once test execution	2026-12-03T15:01:58.4828460Z   File "/home/runner/work/r0/r0/scripts/test_shards.py", line 88, in main
+checks	Verify complete exactly-once test execution	2026-12-03T15:01:58.4828869Z     return verify(args.out, args.count)
+checks	Verify complete exactly-once test execution	2026-12-03T15:01:58.4829161Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+checks	Verify complete exactly-once test execution	2026-12-03T15:01:58.4829628Z   File "/home/runner/work/r0/r0/scripts/test_shards.py", line 54, in verify
+checks	Verify complete exactly-once test execution	2026-12-03T15:01:58.4830035Z     raise ValueError("missing or duplicate shard receipts")
+checks	Verify complete exactly-once test execution	2026-12-03T15:01:58.4830399Z ValueError: missing or duplicate shard receipts
+checks	Verify complete exactly-once test execution	2026-12-03T15:01:58.5137062Z ##[error]Process completed with exit code 1.

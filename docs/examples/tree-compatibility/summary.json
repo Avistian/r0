@@ -1,0 +1,25 @@
+{
+  "protocol": "r0-tree-compatibility-v1",
+  "source": "00e86eab7eed4dc438a0ca100ce99567785272f3",
+  "verifier_sha256": {
+    "cases.py": "a68021c9a926cc5aa0783e8c841931c7a06a12bd8b2fc16875daa290b9873c52",
+    "oracle.py": "74915c8a31944b34d4bc256e9d4773d823bb22838c7230248017368ef90cdfaf",
+    "run.py": "134c7582f33a05098a4e1fe47178720ddbe430bd19abbd5244c0d3418651093b"
+  },
+  "python": "3.12.3",
+  "platform": "Linux-6.6.87.2-microsoft-standard-WSL2-aarch64-with-glibc2.39",
+  "versions": {
+    "numpy": "2.5.5",
+    "torch": "2.15.0+cpu",
+    "scikit-learn": "1.9.1",
+    "xgboost-cpu": "3.4.1"
+  },
+  "proposed": 90,
+  "passed": 90,
+  "failed": 0,
+  "queued": 0,
+  "consumed": 0,
+  "source_profile_equivalence": "NOT_VERIFIED",
+  "gpu": "NOT_MEASURED",
+  "downstream_benefit": "NOT_MEASURED"
+}
