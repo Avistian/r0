@@ -1,0 +1,20 @@
+{
+  "first": {
+    "attempted": 12,
+    "completed": 12,
+    "failed": 0,
+    "pending": 0,
+    "status": "COMPLETE"
+  },
+  "resumed": {
+    "attempted": 0,
+    "completed": 12,
+    "failed": 0,
+    "pending": 0,
+    "status": "COMPLETE"
+  },
+  "offline_online_matches": 12,
+  "unacknowledged_replayed": true,
+  "saved_online_curve_equal": true,
+  "trained": 0
+}
