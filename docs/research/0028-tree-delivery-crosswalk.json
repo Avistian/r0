@@ -1,5 +1,5 @@
 {
- "baseline": "d2d6569616b960d73184b295d8322ec272dbd7f4",
+ "baseline": "4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
  "inventory_records": 723,
  "reviewed_records": 63,
  "unlisted": "NOT_AUDITED by this crosswalk; not a claim of missing implementation",
@@ -258,10 +258,11 @@
   },
   {
    "id": "I1.code.14",
-   "component_state": "PENDING",
+   "component_state": "IMPLEMENTED",
    "bundle": "source-boundary",
-   "qualification": "Strict finite-input rejection is implemented as a safe adaptation. Historical NaN-to-zero repair itself is not implemented; requires explicit disposition or a separately named reference path.",
-   "final_acceptance": "PENDING"
+   "qualification": "Explicit safe adaptation: actual-population fitting rejects nonfinite inputs, as required by the accepted inventory note and TabICL audit. Historical NaN-to-zero source behavior remains unimplemented; this is not source equivalence.",
+   "final_acceptance": "PENDING",
+   "source_behavior": "NOT_IMPLEMENTED; deliberate finite-input rejection adaptation"
   },
   {
    "id": "P2.edge.06",
@@ -428,22 +429,23 @@
    "id": "I1.boundary.01",
    "component_state": "PENDING",
    "bundle": "source-boundary",
-   "qualification": "Generic mixture/campaign APIs exist, but this review has not verified a saved fixture with the exact named source components, weights and lifecycle.",
+   "qualification": "Saved 70/30 neural/forest finite-quota example exists (population-fit coverage); exact named source components and IID source selector equivalence remain unverified. Quotas are not source-law reproduction.",
    "final_acceptance": "PENDING"
   },
   {
    "id": "F1.boundary.06",
    "component_state": "PENDING",
    "bundle": "source-boundary",
-   "qualification": "Generic mixture/campaign APIs exist, but this review has not verified a saved fixture with the exact named source components, weights and lifecycle.",
+   "qualification": "TabForestRecipe and finite DT/ET/RF/GBDT/XGBoost compatibility evidence are tree-side inputs. Intended synthetic companion profile and source-qualified outer mixture remain unverified; TabPFN predictions are forbidden as generator targets.",
    "final_acceptance": "PENDING"
   },
   {
    "id": "M2.outer.06",
    "component_state": "PENDING",
    "bundle": "source-boundary",
-   "qualification": "Generic mixture/campaign APIs exist, but this review has not verified a saved fixture with the exact named source components, weights and lifecycle.",
+   "qualification": "Tree-side fitted/direct APIs and finite backend compatibility are available. Named seven-role classification mixture is proposed in PR154; published weights are preserved there, but caller profile equivalence is NOT_VERIFIED. Full source composition remains PENDING until integrated and verified.",
    "final_acceptance": "PENDING"
   }
- ]
+ ],
+ "evidence_revision": "Finite backend compatibility and explicit source-boundary dispositions; no source equivalence claim"
 }

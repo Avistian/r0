@@ -1,0 +1,257 @@
+[
+  {
+    "recipe_type": "DiverseObservationRecipe",
+    "direct_request": "NOT_RETAINED_IN_MAPPED_PACKETS",
+    "nested_realization": "NOT_ASSESSED",
+    "nested_numeric": "NOT_ASSESSED",
+    "archive_replay": "NOT_RETAINED_IN_MAPPED_PACKETS",
+    "online_identity": "NOT_RETAINED_IN_MAPPED_PACKETS",
+    "conditional_numeric": "NOT_ESTABLISHED_BY_MAPPED_PACKETS",
+    "numeric_scope": "",
+    "source_law": "NOT_ESTABLISHED_BY_MAPPED_PACKETS",
+    "difficulty": "NOT_ASSESSED",
+    "remaining": [
+      "Reconcile existing evidence, then fill uncovered direct DiverseObservationRecipe archive/decode/online identity and independent numerical witnesses; existing tests or other packets may supply evidence after explicit review.",
+      "Confirm complete source-law and configuration semantics separately; these packets do not establish paper equivalence.",
+      "Add type-specific useful-difficulty evidence or an explicit inapplicability rationale."
+    ],
+    "evidence": [],
+    "existing_evidence": {
+      "review_status": "NOT_YET_RECONCILED",
+      "current_replay": "NOT_RUN",
+      "scope": "No assertion that older proof is absent; inspect retained scripts and source-qualified notes before adding new verification."
+    }
+  },
+  {
+    "recipe_type": "DualTargetRecipe",
+    "direct_request": "PASS_WITHIN_PACKET",
+    "nested_realization": "NOT_ASSESSED",
+    "nested_numeric": "NOT_ASSESSED",
+    "archive_replay": "PASS_WITHIN_PACKET",
+    "online_identity": "PASS_WITHIN_PACKET",
+    "conditional_numeric": "NOT_ESTABLISHED_BY_MAPPED_PACKETS",
+    "numeric_scope": "",
+    "source_law": "NOT_ESTABLISHED_BY_MAPPED_PACKETS",
+    "difficulty": "NOT_ASSESSED",
+    "remaining": [
+      "Retain an independent base-generator numerical oracle; observation arithmetic is not base-function validation.",
+      "Confirm complete source-law and configuration semantics separately; these packets do not establish paper equivalence.",
+      "Add type-specific useful-difficulty evidence or an explicit inapplicability rationale."
+    ],
+    "evidence": [
+      "https://github.com/Avistian/r0/pull/170"
+    ],
+    "existing_evidence": {
+      "review_status": "NOT_YET_RECONCILED",
+      "current_replay": "NOT_RUN",
+      "scope": "No assertion that older proof is absent; inspect retained scripts and source-qualified notes before adding new verification."
+    }
+  },
+  {
+    "recipe_type": "FourierRecipe",
+    "direct_request": "PASS_WITHIN_PACKET",
+    "nested_realization": "NOT_ASSESSED",
+    "nested_numeric": "NOT_ASSESSED",
+    "archive_replay": "PASS_WITHIN_PACKET",
+    "online_identity": "PASS_WITHIN_PACKET",
+    "conditional_numeric": "NOT_ESTABLISHED_BY_MAPPED_PACKETS",
+    "numeric_scope": "",
+    "source_law": "NOT_ESTABLISHED_BY_MAPPED_PACKETS",
+    "difficulty": "NOT_ASSESSED",
+    "remaining": [
+      "Retain an independent base-generator numerical oracle; observation arithmetic is not base-function validation.",
+      "Confirm complete source-law and configuration semantics separately; these packets do not establish paper equivalence.",
+      "Add type-specific useful-difficulty evidence or an explicit inapplicability rationale."
+    ],
+    "evidence": [
+      "https://github.com/Avistian/r0/pull/170"
+    ],
+    "existing_evidence": {
+      "review_status": "NOT_YET_RECONCILED",
+      "current_replay": "NOT_RUN",
+      "scope": "No assertion that older proof is absent; inspect retained scripts and source-qualified notes before adding new verification."
+    }
+  },
+  {
+    "recipe_type": "FunctionalCausalRecipe",
+    "direct_request": "PASS_WITHIN_PACKET",
+    "nested_realization": "CONTINUOUS_ONLY_IN_GP_POPULATION_PACKETS",
+    "nested_numeric": "CONTINUOUS_DAG_EQUATIONS_ONLY",
+    "archive_replay": "PASS_WITHIN_PACKET",
+    "online_identity": "PASS_WITHIN_PACKET",
+    "conditional_numeric": "PASS_EXISTING_SCOPED_ORACLE",
+    "numeric_scope": "Independent NumPy equations for eight functions under four root bases, nonlinear descendants, decoded recipes and original-row traces; no standalone saved/online lifecycle.",
+    "source_law": "NOT_ESTABLISHED_BY_MAPPED_PACKETS",
+    "difficulty": "NOT_ASSESSED",
+    "remaining": [
+      "Extend the existing scoped arithmetic witness only where untested branches or source laws require it.",
+      "Confirm complete source-law and configuration semantics separately; these packets do not establish paper equivalence.",
+      "Add type-specific useful-difficulty evidence or an explicit inapplicability rationale."
+    ],
+    "evidence": [
+      "https://github.com/Avistian/r0/pull/170",
+      "https://github.com/Avistian/r0/pull/175"
+    ],
+    "existing_evidence": {
+      "review_status": "REPLAYED_WITHIN_SCOPE",
+      "current_replay": "PASS",
+      "receipt": "docs/examples/existing-recipe-replay/summary.json",
+      "source": "a1c9d8924066a24bbbc8654bea260264f18ee69d",
+      "script": "scripts/verify_functional_graph/portable_programs/family_oracle.py",
+      "script_sha256": "44c386991079da3ac26af4183b572f8edf6b3284697065b2f0ad6779f22dee54",
+      "cases": 32,
+      "status": "PASS",
+      "scope": "Independent NumPy equations for eight functions under four root bases, nonlinear descendants, decoded recipes and original-row traces; no standalone saved/online lifecycle."
+    }
+  },
+  {
+    "recipe_type": "GPColumnRecipe",
+    "direct_request": "PASS_WITHIN_PACKET",
+    "nested_realization": "NOT_ASSESSED",
+    "nested_numeric": "NOT_ASSESSED",
+    "archive_replay": "PASS_WITHIN_PACKET",
+    "online_identity": "PASS_WITHIN_PACKET",
+    "conditional_numeric": "PASS_WITHIN_PACKET",
+    "numeric_scope": "Conditional scalar RBF covariance/factor/draw and frozen target or continuous DAG equations; zero output noise.",
+    "source_law": "NOT_ESTABLISHED_BY_MAPPED_PACKETS",
+    "difficulty": "NOT_ASSESSED",
+    "remaining": [
+      "Extend beyond the finite recorded parameter, output-type and lifecycle cases; audit remaining branches.",
+      "Confirm complete source-law and configuration semantics separately; these packets do not establish paper equivalence.",
+      "Add type-specific useful-difficulty evidence or an explicit inapplicability rationale."
+    ],
+    "evidence": [
+      "https://github.com/Avistian/r0/pull/175"
+    ],
+    "existing_evidence": {
+      "review_status": "NOT_YET_RECONCILED",
+      "current_replay": "NOT_RUN",
+      "scope": "No assertion that older proof is absent; inspect retained scripts and source-qualified notes before adding new verification."
+    }
+  },
+  {
+    "recipe_type": "GPColumnTargetLink",
+    "direct_request": "PASS_WITHIN_PACKET",
+    "nested_realization": "NOT_ASSESSED",
+    "nested_numeric": "NOT_ASSESSED",
+    "archive_replay": "PASS_WITHIN_PACKET",
+    "online_identity": "PASS_WITHIN_PACKET",
+    "conditional_numeric": "PASS_WITHIN_PACKET",
+    "numeric_scope": "Conditional scalar RBF covariance/factor/draw and frozen target or continuous DAG equations; zero output noise.",
+    "source_law": "NOT_ESTABLISHED_BY_MAPPED_PACKETS",
+    "difficulty": "NOT_ASSESSED",
+    "remaining": [
+      "Extend beyond the finite recorded parameter, output-type and lifecycle cases; audit remaining branches.",
+      "Confirm complete source-law and configuration semantics separately; these packets do not establish paper equivalence.",
+      "Add type-specific useful-difficulty evidence or an explicit inapplicability rationale."
+    ],
+    "evidence": [
+      "https://github.com/Avistian/r0/pull/175"
+    ],
+    "existing_evidence": {
+      "review_status": "NOT_YET_RECONCILED",
+      "current_replay": "NOT_RUN",
+      "scope": "No assertion that older proof is absent; inspect retained scripts and source-qualified notes before adding new verification."
+    }
+  },
+  {
+    "recipe_type": "GPColumnTargetRecipe",
+    "direct_request": "PASS_WITHIN_PACKET",
+    "nested_realization": "NOT_ASSESSED",
+    "nested_numeric": "NOT_ASSESSED",
+    "archive_replay": "PASS_WITHIN_PACKET",
+    "online_identity": "PASS_WITHIN_PACKET",
+    "conditional_numeric": "PASS_WITHIN_PACKET",
+    "numeric_scope": "Conditional scalar RBF covariance/factor/draw and frozen target or continuous DAG equations; zero output noise.",
+    "source_law": "NOT_ESTABLISHED_BY_MAPPED_PACKETS",
+    "difficulty": "NOT_ASSESSED",
+    "remaining": [
+      "Extend beyond the finite recorded parameter, output-type and lifecycle cases; audit remaining branches.",
+      "Confirm complete source-law and configuration semantics separately; these packets do not establish paper equivalence.",
+      "Add type-specific useful-difficulty evidence or an explicit inapplicability rationale."
+    ],
+    "evidence": [
+      "https://github.com/Avistian/r0/pull/175"
+    ],
+    "existing_evidence": {
+      "review_status": "NOT_YET_RECONCILED",
+      "current_replay": "NOT_RUN",
+      "scope": "No assertion that older proof is absent; inspect retained scripts and source-qualified notes before adding new verification."
+    }
+  },
+  {
+    "recipe_type": "GPRootCalibration",
+    "direct_request": "PASS_WITHIN_PACKET",
+    "nested_realization": "NOT_ASSESSED",
+    "nested_numeric": "NOT_ASSESSED",
+    "archive_replay": "PASS_WITHIN_PACKET",
+    "online_identity": "PASS_WITHIN_PACKET",
+    "conditional_numeric": "PASS_WITHIN_PACKET",
+    "numeric_scope": "Conditional scalar RBF covariance/factor/draw and frozen target or continuous DAG equations; zero output noise.",
+    "source_law": "NOT_ESTABLISHED_BY_MAPPED_PACKETS",
+    "difficulty": "NOT_ASSESSED",
+    "remaining": [
+      "Extend beyond the finite recorded parameter, output-type and lifecycle cases; audit remaining branches.",
+      "Confirm complete source-law and configuration semantics separately; these packets do not establish paper equivalence.",
+      "Add type-specific useful-difficulty evidence or an explicit inapplicability rationale."
+    ],
+    "evidence": [
+      "https://github.com/Avistian/r0/pull/175"
+    ],
+    "existing_evidence": {
+      "review_status": "NOT_YET_RECONCILED",
+      "current_replay": "NOT_RUN",
+      "scope": "No assertion that older proof is absent; inspect retained scripts and source-qualified notes before adding new verification."
+    }
+  },
+  {
+    "recipe_type": "GPRootCalibrationQuery",
+    "direct_request": "PASS_WITHIN_PACKET",
+    "nested_realization": "NOT_ASSESSED",
+    "nested_numeric": "NOT_ASSESSED",
+    "archive_replay": "PASS_WITHIN_PACKET",
+    "online_identity": "PASS_WITHIN_PACKET",
+    "conditional_numeric": "PASS_WITHIN_PACKET",
+    "numeric_scope": "Conditional scalar RBF covariance/factor/draw and frozen target or continuous DAG equations; zero output noise.",
+    "source_law": "NOT_ESTABLISHED_BY_MAPPED_PACKETS",
+    "difficulty": "NOT_ASSESSED",
+    "remaining": [
+      "Extend beyond the finite recorded parameter, output-type and lifecycle cases; audit remaining branches.",
+      "Confirm complete source-law and configuration semantics separately; these packets do not establish paper equivalence.",
+      "Add type-specific useful-difficulty evidence or an explicit inapplicability rationale."
+    ],
+    "evidence": [
+      "https://github.com/Avistian/r0/pull/175"
+    ],
+    "existing_evidence": {
+      "review_status": "NOT_YET_RECONCILED",
+      "current_replay": "NOT_RUN",
+      "scope": "No assertion that older proof is absent; inspect retained scripts and source-qualified notes before adding new verification."
+    }
+  },
+  {
+    "recipe_type": "GPRootDAGRecipe",
+    "direct_request": "PASS_WITHIN_PACKET",
+    "nested_realization": "NOT_ASSESSED",
+    "nested_numeric": "NOT_ASSESSED",
+    "archive_replay": "PASS_WITHIN_PACKET",
+    "online_identity": "PASS_WITHIN_PACKET",
+    "conditional_numeric": "PASS_WITHIN_PACKET",
+    "numeric_scope": "Conditional scalar RBF covariance/factor/draw and frozen target or continuous DAG equations; zero output noise.",
+    "source_law": "NOT_ESTABLISHED_BY_MAPPED_PACKETS",
+    "difficulty": "NOT_ASSESSED",
+    "remaining": [
+      "Extend beyond the finite recorded parameter, output-type and lifecycle cases; audit remaining branches.",
+      "Confirm complete source-law and configuration semantics separately; these packets do not establish paper equivalence.",
+      "Add type-specific useful-difficulty evidence or an explicit inapplicability rationale."
+    ],
+    "evidence": [
+      "https://github.com/Avistian/r0/pull/175"
+    ],
+    "existing_evidence": {
+      "review_status": "NOT_YET_RECONCILED",
+      "current_replay": "NOT_RUN",
+      "scope": "No assertion that older proof is absent; inspect retained scripts and source-qualified notes before adding new verification."
+    }
+  }
+]

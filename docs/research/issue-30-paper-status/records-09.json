@@ -1,0 +1,251 @@
+[
+  {
+    "original": {
+      "id": "OP.observation.45",
+      "option": "Volatility shock module",
+      "source": "OP 2.2/2.3/2.4",
+      "disposition": "INTERFACE_30",
+      "notes": ""
+    },
+    "status": "implemented_verified",
+    "public_interfaces": [
+      "SubgroupObservationPlan",
+      "SubgroupObservationStage",
+      "apply_subgroup_observation"
+    ],
+    "documentation": [
+      "https://github.com/Avistian/r0/pull/191"
+    ],
+    "verified_scope": "Published PR191 adds explicit regression subgroup weights, intercepts, one-hot Gaussian projection, continuous interactions and Gaussian volatility, with literal/stochastic arithmetic, absent groups, source replay and two saved/online tasks. A reserved continuous column becomes categorical; no append-width claim.",
+    "remaining": "Paper parameter and mixture laws remain undisclosed. Classification subgroup target effects, full source assembly and training usefulness are not verified.",
+    "evidence": [
+      "https://github.com/Avistian/r0/blob/41326ef41cf93832f49879ca63d6198b8c5da70f/docs/examples/subgroup-observations/report.json"
+    ],
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "implementation_reference": "proposed PR191:41326ef41cf93832f49879ca63d6198b8c5da70f",
+    "next_owner": "issue30"
+  },
+  {
+    "original": {
+      "id": "OP.observation.46",
+      "option": "Posthoc shared latent confounding",
+      "source": "OP 2.2/2.3/2.4",
+      "disposition": "INTERFACE_30",
+      "notes": ""
+    },
+    "status": "implemented_verified",
+    "public_interfaces": [
+      "LatentConfoundingPlan",
+      "apply_latent_confounding"
+    ],
+    "documentation": [
+      "docs/issue-30-latent-confounding.md"
+    ],
+    "verified_scope": "Independent two-factor scalar equations for Gaussian/Laplace/Student latent draws, context-only normalization, optional support-relative feature/target scales, archive and joint-effect custody are verified.",
+    "remaining": "Regression component only; source strength/gate distributions, classification latent-target mapping and full profile assembly remain qualified.",
+    "evidence": [
+      "tests/priors/test_latent_confounding.py",
+      "docs/research/issue-30-paper-status/existing-operator-proof.json"
+    ],
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "next_owner": "issue30"
+  },
+  {
+    "original": {
+      "id": "OP.observation.47",
+      "option": "Spurious support shortcuts",
+      "source": "OP 2.2/2.3/2.4",
+      "disposition": "INTERFACE_30",
+      "notes": ""
+    },
+    "status": "implemented_verified",
+    "public_interfaces": [
+      "SupportShortcutPlan",
+      "SupportShortcutObservationStage"
+    ],
+    "documentation": [
+      "https://github.com/Avistian/r0/pull/202"
+    ],
+    "verified_scope": "Declared eq9/10 synthetic original-label-conditioned feature law with context-only normalization, query attenuation/sign and Gaussian noise. Regression and explicit numeric class-code adaptation, original-label custody and cleared observed classification probabilities; literal equations and saved/online witnesses.",
+    "remaining": "Source defaults/mixture and exact classification coding convention remain undisclosed. This is intentionally synthetic Y-to-X generation, never a learner/filter/adaptation signal; blanket leakage-safe equivalence not claimed.",
+    "evidence": [
+      "https://github.com/Avistian/r0/blob/aac2a13/docs/examples/support-shortcuts/report.json"
+    ],
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "implementation_reference": "proposed PR202:aac2a13",
+    "next_owner": "issue30"
+  },
+  {
+    "original": {
+      "id": "OP.observation.48",
+      "option": "Affine query covariate shift",
+      "source": "OP 2.2/2.3/2.4",
+      "disposition": "INTERFACE_30",
+      "notes": ""
+    },
+    "status": "implemented_verified",
+    "public_interfaces": [
+      "QueryShiftSpec",
+      "apply_query_shifts"
+    ],
+    "documentation": [
+      "docs/issue-30-query-shifts.md"
+    ],
+    "verified_scope": "Literal raw/support-scaled/support-centered query affine equations and support invariance, zero-scale collapse, reversal, archive/resume are verified.",
+    "remaining": "Source sampled shift-strength and gate laws remain unverified; the explicit conditional operator is implemented.",
+    "evidence": [
+      "tests/priors/test_query_shift.py",
+      "docs/research/issue-30-paper-status/existing-operator-proof.json"
+    ],
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "next_owner": "issue30"
+  },
+  {
+    "original": {
+      "id": "OP.observation.49",
+      "option": "Low/mild/hard profiles",
+      "source": "OP 2.2/2.3/2.4",
+      "disposition": "INTERFACE_30",
+      "notes": ""
+    },
+    "status": "implemented_verified",
+    "public_interfaces": [
+      "RealismProfile",
+      "RealismProfiles",
+      "RealismLayout",
+      "realize_realism_profile"
+    ],
+    "documentation": [
+      "https://github.com/Avistian/r0/pull/210"
+    ],
+    "verified_scope": "Explicit caller-declared nested LOW/MILD/HARD parameter supports compile to existing observation stages with retained uniform/Bernoulli draws, exact sidecar replay, three runnable configs and actual archive/online/resume. Zero profiles and valid weak draws retained.",
+    "remaining": "Authored range distributions and regression target-confounding composition, not undisclosed source defaults or empirically verified difficulty ordering. Full family mixture and training benefit remain unverified.",
+    "evidence": [
+      "https://github.com/Avistian/r0/blob/6e08f20320e2f8ccdda66ae3954724e31c4615ec/docs/examples/realism-profiles/report.json"
+    ],
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "implementation_reference": "proposed PR210:6e08f20320e2f8ccdda66ae3954724e31c4615ec",
+    "next_owner": "issue30"
+  },
+  {
+    "original": {
+      "id": "OP.observation.50",
+      "option": "Linear curriculum",
+      "source": "OP 2.2/2.3/2.4",
+      "disposition": "INTERFACE_30",
+      "notes": ""
+    },
+    "status": "implemented_verified",
+    "public_interfaces": [
+      "RealismSchedule",
+      "realize_realism_schedule",
+      "validate_realism_schedule"
+    ],
+    "documentation": [
+      "https://github.com/Avistian/r0/pull/211"
+    ],
+    "verified_scope": "Explicit linear/cosine/step alpha on synthetic batch index and horizon, with whole-profile mixture and numeric-range interpolation kept distinct. Independent quarter-horizon/endpoints, receipt replay and four linear/cosine by coupling archive/online/resume cases.",
+    "remaining": "Warmup horizon and profile bounds remain explicit caller declarations; generation count does not establish consumed training steps or downstream curriculum benefit.",
+    "evidence": [
+      "https://github.com/Avistian/r0/blob/01b992a3fef8eab9872c716904d335f8abb52966/docs/examples/realism-schedules/report.json"
+    ],
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "implementation_reference": "proposed PR211:01b992a3fef8eab9872c716904d335f8abb52966",
+    "next_owner": "issue30"
+  },
+  {
+    "original": {
+      "id": "OP.observation.51",
+      "option": "Cosine curriculum",
+      "source": "OP 2.2/2.3/2.4",
+      "disposition": "INTERFACE_30",
+      "notes": ""
+    },
+    "status": "implemented_verified",
+    "public_interfaces": [
+      "RealismSchedule",
+      "realize_realism_schedule",
+      "validate_realism_schedule"
+    ],
+    "documentation": [
+      "https://github.com/Avistian/r0/pull/211"
+    ],
+    "verified_scope": "Explicit linear/cosine/step alpha on synthetic batch index and horizon, with whole-profile mixture and numeric-range interpolation kept distinct. Independent quarter-horizon/endpoints, receipt replay and four linear/cosine by coupling archive/online/resume cases.",
+    "remaining": "Warmup horizon and profile bounds remain explicit caller declarations; generation count does not establish consumed training steps or downstream curriculum benefit.",
+    "evidence": [
+      "https://github.com/Avistian/r0/blob/01b992a3fef8eab9872c716904d335f8abb52966/docs/examples/realism-schedules/report.json"
+    ],
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "implementation_reference": "proposed PR211:01b992a3fef8eab9872c716904d335f8abb52966",
+    "next_owner": "issue30"
+  },
+  {
+    "original": {
+      "id": "OP.observation.52",
+      "option": "Step curriculum",
+      "source": "OP 2.2/2.3/2.4",
+      "disposition": "INTERFACE_30",
+      "notes": ""
+    },
+    "status": "implemented_verified",
+    "public_interfaces": [
+      "RealismSchedule",
+      "realize_realism_schedule",
+      "validate_realism_schedule"
+    ],
+    "documentation": [
+      "https://github.com/Avistian/r0/pull/211"
+    ],
+    "verified_scope": "Explicit linear/cosine/step alpha on synthetic batch index and horizon, with whole-profile mixture and numeric-range interpolation kept distinct. Independent quarter-horizon/endpoints, receipt replay and four linear/cosine by coupling archive/online/resume cases.",
+    "remaining": "Warmup horizon and profile bounds remain explicit caller declarations; generation count does not establish consumed training steps or downstream curriculum benefit.",
+    "evidence": [
+      "https://github.com/Avistian/r0/blob/01b992a3fef8eab9872c716904d335f8abb52966/docs/examples/realism-schedules/report.json"
+    ],
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "implementation_reference": "proposed PR211:01b992a3fef8eab9872c716904d335f8abb52966",
+    "next_owner": "issue30"
+  },
+  {
+    "original": {
+      "id": "OP.observation.53",
+      "option": "Task rejection/resampling",
+      "source": "OP 2.2/2.3/2.4",
+      "disposition": "INTERFACE_30",
+      "notes": ""
+    },
+    "status": "implemented_unverified",
+    "public_interfaces": [
+      "TabICLRetryRequest",
+      "TabICLFilterOptions"
+    ],
+    "documentation": [
+      "docs/research/issue-28-tabicl-retries.md"
+    ],
+    "verified_scope": "Named source retry/filter policy retains attempts and exhaustion; valid weak tasks remain available outside opt-in policy.",
+    "remaining": "Source OP/A1/K1 filter metrics and thresholds are not replaced by the I1 policy; root owns generic usefulness protocol.",
+    "evidence": [],
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "next_owner": "issue30"
+  },
+  {
+    "original": {
+      "id": "TA.boundary.01",
+      "option": "Label-frequency reweighting",
+      "source": "TA A.2/A.4",
+      "disposition": "INTERFACE_30",
+      "notes": ""
+    },
+    "status": "missing",
+    "public_interfaces": [],
+    "documentation": [],
+    "verified_scope": "Intervention environments exist, but TAFFY label/covariate/within-class reweighting, KL strength calibration and reweighted support/query assembly do not.",
+    "remaining": "Implement explicit source-qualified environment weighting and assembly; generic intervention pairs are not these statistical shifts.",
+    "evidence": [],
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "next_owner": "root"
+  }
+]

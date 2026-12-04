@@ -1,0 +1,245 @@
+[
+  {
+    "id": "ACT.tanh",
+    "status": "VERIFIED_WITHIN_SCOPE",
+    "scope": "Public r0 activation values in float32/64 scalar-column/vector shapes; dtype, row chunk/permutation invariance.",
+    "evidence": "docs/research/activation-numerics/activation-cases-01.json",
+    "source_qualification": "Named equation at the retained finite inputs and authored parameters, not a sampled source law.",
+    "inventory_row_complete": false,
+    "remaining": "Source parameter distributions, calibration and graph-assembly compositions are outside this finite component packet."
+  },
+  {
+    "id": "ACT.leaky_relu",
+    "status": "VERIFIED_WITHIN_SCOPE",
+    "scope": "Public r0 activation values in float32/64 scalar-column/vector shapes; dtype, row chunk/permutation invariance.",
+    "evidence": "docs/research/activation-numerics/activation-cases-01.json",
+    "source_qualification": "Named equation at the retained finite inputs and authored parameters, not a sampled source law.",
+    "inventory_row_complete": false,
+    "remaining": "Source parameter distributions, calibration and graph-assembly compositions are outside this finite component packet."
+  },
+  {
+    "id": "ACT.elu",
+    "status": "VERIFIED_WITHIN_SCOPE",
+    "scope": "Public r0 activation values in float32/64 scalar-column/vector shapes; dtype, row chunk/permutation invariance.",
+    "evidence": "docs/research/activation-numerics/activation-cases-01.json",
+    "source_qualification": "Named equation at the retained finite inputs and authored parameters, not a sampled source law.",
+    "inventory_row_complete": false,
+    "remaining": "Source parameter distributions, calibration and graph-assembly compositions are outside this finite component packet."
+  },
+  {
+    "id": "ACT.identity",
+    "status": "VERIFIED_WITHIN_SCOPE",
+    "scope": "Public r0 activation values in float32/64 scalar-column/vector shapes; dtype, row chunk/permutation invariance.",
+    "evidence": "docs/research/activation-numerics/activation-cases-01.json",
+    "source_qualification": "Named equation at the retained finite inputs and authored parameters, not a sampled source law.",
+    "inventory_row_complete": false,
+    "remaining": "Source parameter distributions, calibration and graph-assembly compositions are outside this finite component packet."
+  },
+  {
+    "id": "ACT.selu",
+    "status": "VERIFIED_WITHIN_SCOPE",
+    "scope": "Public r0 activation values in float32/64 scalar-column/vector shapes; dtype, row chunk/permutation invariance.",
+    "evidence": "docs/research/activation-numerics/activation-cases-02.json",
+    "source_qualification": "Named equation at the retained finite inputs and authored parameters, not a sampled source law.",
+    "inventory_row_complete": false,
+    "remaining": "Source parameter distributions, calibration and graph-assembly compositions are outside this finite component packet."
+  },
+  {
+    "id": "ACT.silu",
+    "status": "VERIFIED_WITHIN_SCOPE",
+    "scope": "Public r0 activation values in float32/64 scalar-column/vector shapes; dtype, row chunk/permutation invariance.",
+    "evidence": "docs/research/activation-numerics/activation-cases-02.json",
+    "source_qualification": "Named equation at the retained finite inputs and authored parameters, not a sampled source law.",
+    "inventory_row_complete": false,
+    "remaining": "Source parameter distributions, calibration and graph-assembly compositions are outside this finite component packet."
+  },
+  {
+    "id": "ACT.relu",
+    "status": "VERIFIED_WITHIN_SCOPE",
+    "scope": "Public r0 activation values in float32/64 scalar-column/vector shapes; dtype, row chunk/permutation invariance.",
+    "evidence": "docs/research/activation-numerics/activation-cases-02.json",
+    "source_qualification": "Named equation at the retained finite inputs and authored parameters, not a sampled source law.",
+    "inventory_row_complete": false,
+    "remaining": "Source parameter distributions, calibration and graph-assembly compositions are outside this finite component packet."
+  },
+  {
+    "id": "ACT.softplus",
+    "status": "VERIFIED_WITHIN_SCOPE",
+    "scope": "Public r0 activation values in float32/64 scalar-column/vector shapes; dtype, row chunk/permutation invariance.",
+    "evidence": "docs/research/activation-numerics/activation-cases-02.json",
+    "source_qualification": "Named equation at the retained finite inputs and authored parameters, not a sampled source law.",
+    "inventory_row_complete": false,
+    "remaining": "Source parameter distributions, calibration and graph-assembly compositions are outside this finite component packet."
+  },
+  {
+    "id": "ACT.relu6",
+    "status": "VERIFIED_WITHIN_SCOPE",
+    "scope": "Public r0 activation values in float32/64 scalar-column/vector shapes; dtype, row chunk/permutation invariance.",
+    "evidence": "docs/research/activation-numerics/activation-cases-03.json",
+    "source_qualification": "Named equation at the retained finite inputs and authored parameters, not a sampled source law.",
+    "inventory_row_complete": false,
+    "remaining": "Source parameter distributions, calibration and graph-assembly compositions are outside this finite component packet."
+  },
+  {
+    "id": "ACT.hardtanh",
+    "status": "VERIFIED_WITHIN_SCOPE",
+    "scope": "Public r0 activation values in float32/64 scalar-column/vector shapes; dtype, row chunk/permutation invariance.",
+    "evidence": "docs/research/activation-numerics/activation-cases-03.json",
+    "source_qualification": "Named equation at the retained finite inputs and authored parameters, not a sampled source law.",
+    "inventory_row_complete": false,
+    "remaining": "Source parameter distributions, calibration and graph-assembly compositions are outside this finite component packet."
+  },
+  {
+    "id": "ACT.sign",
+    "status": "VERIFIED_WITHIN_SCOPE",
+    "scope": "Public r0 activation values in float32/64 scalar-column/vector shapes; dtype, row chunk/permutation invariance.",
+    "evidence": "docs/research/activation-numerics/activation-cases-03.json",
+    "source_qualification": "Named equation at the retained finite inputs and authored parameters, not a sampled source law.",
+    "inventory_row_complete": false,
+    "remaining": "Source parameter distributions, calibration and graph-assembly compositions are outside this finite component packet."
+  },
+  {
+    "id": "ACT.gaussian_bump",
+    "status": "VERIFIED_WITHIN_SCOPE",
+    "scope": "Public r0 activation values in float32/64 scalar-column/vector shapes; dtype, row chunk/permutation invariance.",
+    "evidence": "docs/research/activation-numerics/activation-cases-03.json",
+    "source_qualification": "Named equation at the retained finite inputs and authored parameters, not a sampled source law.",
+    "inventory_row_complete": false,
+    "remaining": "Source parameter distributions, calibration and graph-assembly compositions are outside this finite component packet."
+  },
+  {
+    "id": "ACT.exp",
+    "status": "VERIFIED_WITHIN_SCOPE",
+    "scope": "Public r0 activation values in float32/64 scalar-column/vector shapes; dtype, row chunk/permutation invariance.",
+    "evidence": "docs/research/activation-numerics/activation-cases-04.json",
+    "source_qualification": "Named equation at the retained finite inputs and authored parameters, not a sampled source law.",
+    "inventory_row_complete": false,
+    "remaining": "Source parameter distributions, calibration and graph-assembly compositions are outside this finite component packet."
+  },
+  {
+    "id": "ACT.sqrt_abs",
+    "status": "VERIFIED_WITHIN_SCOPE",
+    "scope": "Public r0 activation values in float32/64 scalar-column/vector shapes; dtype, row chunk/permutation invariance.",
+    "evidence": "docs/research/activation-numerics/activation-cases-04.json",
+    "source_qualification": "Named equation at the retained finite inputs and authored parameters, not a sampled source law.",
+    "inventory_row_complete": false,
+    "remaining": "Source parameter distributions, calibration and graph-assembly compositions are outside this finite component packet."
+  },
+  {
+    "id": "ACT.interval_abs_le_1",
+    "status": "VERIFIED_WITHIN_SCOPE",
+    "scope": "Public r0 activation values in float32/64 scalar-column/vector shapes; dtype, row chunk/permutation invariance.",
+    "evidence": "docs/research/activation-numerics/activation-cases-04.json",
+    "source_qualification": "Named equation at the retained finite inputs and authored parameters, not a sampled source law.",
+    "inventory_row_complete": false,
+    "remaining": "Source parameter distributions, calibration and graph-assembly compositions are outside this finite component packet."
+  },
+  {
+    "id": "ACT.sin",
+    "status": "VERIFIED_WITHIN_SCOPE",
+    "scope": "Public r0 activation values in float32/64 scalar-column/vector shapes; dtype, row chunk/permutation invariance.",
+    "evidence": "docs/research/activation-numerics/activation-cases-04.json",
+    "source_qualification": "Named equation at the retained finite inputs and authored parameters, not a sampled source law.",
+    "inventory_row_complete": false,
+    "remaining": "Source parameter distributions, calibration and graph-assembly compositions are outside this finite component packet."
+  },
+  {
+    "id": "ACT.square",
+    "status": "VERIFIED_WITHIN_SCOPE",
+    "scope": "Public r0 activation values in float32/64 scalar-column/vector shapes; dtype, row chunk/permutation invariance.",
+    "evidence": "docs/research/activation-numerics/activation-cases-05.json",
+    "source_qualification": "Named equation at the retained finite inputs and authored parameters, not a sampled source law.",
+    "inventory_row_complete": false,
+    "remaining": "Source parameter distributions, calibration and graph-assembly compositions are outside this finite component packet."
+  },
+  {
+    "id": "ACT.abs",
+    "status": "VERIFIED_WITHIN_SCOPE",
+    "scope": "Public r0 activation values in float32/64 scalar-column/vector shapes; dtype, row chunk/permutation invariance.",
+    "evidence": "docs/research/activation-numerics/activation-cases-05.json",
+    "source_qualification": "Named equation at the retained finite inputs and authored parameters, not a sampled source law.",
+    "inventory_row_complete": false,
+    "remaining": "Source parameter distributions, calibration and graph-assembly compositions are outside this finite component packet."
+  },
+  {
+    "id": "ACT.log",
+    "status": "VERIFIED_WITHIN_SCOPE",
+    "scope": "Public r0 activation values in float32/64 scalar-column/vector shapes; dtype, row chunk/permutation invariance.",
+    "evidence": "docs/research/activation-numerics/activation-cases-05.json",
+    "source_qualification": "Named equation at the retained finite inputs and authored parameters, not a sampled source law.",
+    "inventory_row_complete": false,
+    "remaining": "Source parameter distributions, calibration and graph-assembly compositions are outside this finite component packet."
+  },
+  {
+    "id": "ACT.sigmoid",
+    "status": "VERIFIED_WITHIN_SCOPE",
+    "scope": "Public r0 activation values in float32/64 scalar-column/vector shapes; dtype, row chunk/permutation invariance.",
+    "evidence": "docs/research/activation-numerics/activation-cases-05.json",
+    "source_qualification": "Named equation at the retained finite inputs and authored parameters, not a sampled source law.",
+    "inventory_row_complete": false,
+    "remaining": "Source parameter distributions, calibration and graph-assembly compositions are outside this finite component packet."
+  },
+  {
+    "id": "ACT.rank",
+    "status": "VERIFIED_WITHIN_SCOPE",
+    "scope": "Public r0 activation values in float32/64 scalar-column/vector shapes; dtype, row chunk/permutation invariance.",
+    "evidence": "docs/research/activation-numerics/activation-cases-06.json",
+    "source_qualification": "Stable within-row ordinal ranks; P2 axis and population normalization not established.",
+    "inventory_row_complete": false,
+    "remaining": "Source parameter distributions, calibration and graph-assembly compositions are outside this finite component packet."
+  },
+  {
+    "id": "ACT.power",
+    "status": "VERIFIED_WITHIN_SCOPE",
+    "scope": "Public r0 activation values in float32/64 scalar-column/vector shapes; dtype, row chunk/permutation invariance.",
+    "evidence": "docs/research/activation-numerics/activation-cases-06.json",
+    "source_qualification": "Authored exponent3; not all supported exponents.",
+    "inventory_row_complete": false,
+    "remaining": "Source parameter distributions, calibration and graph-assembly compositions are outside this finite component packet."
+  },
+  {
+    "id": "ACT.smooth_relu",
+    "status": "VERIFIED_WITHIN_SCOPE",
+    "scope": "Public r0 activation values in float32/64 scalar-column/vector shapes; dtype, row chunk/permutation invariance.",
+    "evidence": "docs/research/activation-numerics/activation-cases-06.json",
+    "source_qualification": "Authored Softplus beta=2; peer smoothing law not established.",
+    "inventory_row_complete": false,
+    "remaining": "Source parameter distributions, calibration and graph-assembly compositions are outside this finite component packet."
+  },
+  {
+    "id": "ACT.step",
+    "status": "VERIFIED_WITHIN_SCOPE",
+    "scope": "Public r0 activation values in float32/64 scalar-column/vector shapes; dtype, row chunk/permutation invariance.",
+    "evidence": "docs/research/activation-numerics/activation-cases-06.json",
+    "source_qualification": "Strict-positive threshold; zero tie maps to zero.",
+    "inventory_row_complete": false,
+    "remaining": "Source parameter distributions, calibration and graph-assembly compositions are outside this finite component packet."
+  },
+  {
+    "id": "ACT.modulo",
+    "status": "VERIFIED_WITHIN_SCOPE",
+    "scope": "Public r0 activation values in float32/64 scalar-column/vector shapes; dtype, row chunk/permutation invariance.",
+    "evidence": "docs/research/activation-numerics/activation-cases-07.json",
+    "source_qualification": "Named equation at the retained finite inputs and authored parameters, not a sampled source law.",
+    "inventory_row_complete": false,
+    "remaining": "Source parameter distributions, calibration and graph-assembly compositions are outside this finite component packet."
+  },
+  {
+    "id": "ACT.heaviside",
+    "status": "VERIFIED_WITHIN_SCOPE",
+    "scope": "Public r0 activation values in float32/64 scalar-column/vector shapes; dtype, row chunk/permutation invariance.",
+    "evidence": "docs/research/activation-numerics/activation-cases-07.json",
+    "source_qualification": "Strict-positive threshold; zero tie maps to zero.",
+    "inventory_row_complete": false,
+    "remaining": "Source parameter distributions, calibration and graph-assembly compositions are outside this finite component packet."
+  },
+  {
+    "id": "ACT.gelu",
+    "status": "VERIFIED_WITHIN_SCOPE",
+    "scope": "Public r0 activation values in float32/64 scalar-column/vector shapes; dtype, row chunk/permutation invariance.",
+    "evidence": "docs/research/activation-numerics/activation-cases-07.json",
+    "source_qualification": "Named equation at the retained finite inputs and authored parameters, not a sampled source law.",
+    "inventory_row_complete": false,
+    "remaining": "Source parameter distributions, calibration and graph-assembly compositions are outside this finite component packet."
+  }
+]

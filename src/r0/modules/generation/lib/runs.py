@@ -26,6 +26,14 @@ from r0.modules.generation.lib.groups import (
 )
 from r0.modules.generation.lib.loading import load_group
 from r0.modules.generation.lib.missingness_request import ObservationRequest
+from r0.modules.generation.lib.observation_failure_evidence import (
+    VERSION as OBSERVATION_EVIDENCE_VERSION,
+)
+from r0.modules.generation.lib.observation_failure_evidence import (
+    captured_source_digest,
+    event_source_fields,
+    reserves_observation_evidence,
+)
 from r0.modules.generation.lib.parallel import parallel_tasks
 from r0.modules.generation.lib.requests import (
     RunRequest,
@@ -121,6 +129,7 @@ def _record_failure(
                     "error": message,
                     **failure_details(error, stage),
                     **({"evidence": evidence} if evidence is not None else {}),
+                    **event_source_fields(error, evidence),
                 }
             )
             + "\n"
@@ -251,7 +260,12 @@ def _run(
                 # I2 failures may carry their complete rejected proposal envelope.
                 # Reserve half the post-metadata space before the archive writer
                 # admits bytes, increasing with the caller's max_bytes budget.
-                evidence_reserve = (remaining - reserve) // 2 if i2_evidence_request(request) else 0
+                evidence_reserve = (
+                    (remaining - reserve) // 2
+                    if i2_evidence_request(request) or reserves_observation_evidence(request)
+                    else 0
+                )
+                observation_evidence: dict[str, str] = {}
                 evidence_remaining = evidence_reserve
                 errors: dict[str, str] = {}
                 yielded: list[int] = []
@@ -261,6 +275,7 @@ def _run(
                     outcome: TrainingTask | Exception,
                     failures: dict[str, str] = errors,
                     emitted: list[int] = yielded,
+                    retained_observations: dict[str, str] = observation_evidence,
                     failure_log: Path = group / f"failures-{attempt}.jsonl",
                 ) -> TrainingTask | None:
                     nonlocal attempted, evidence_remaining
@@ -372,6 +387,8 @@ def _run(
                         )
                         if evidence is not None:
                             evidence_remaining -= evidence["size_bytes"]
+                            if evidence["version"] == OBSERVATION_EVIDENCE_VERSION:
+                                retained_observations[str(task_id)] = captured_source_digest(error)
                         failures[str(task_id)] = _record_failure(
                             failure_log, task_id, error, stage, evidence=evidence
                         )
@@ -406,6 +423,11 @@ def _run(
                         "failed": errors,
                         "uncommitted": sorted(set(yielded) - set(saved)),
                         "status": status,
+                        **(
+                            {"observation_source_evidence": observation_evidence}
+                            if observation_evidence
+                            else {}
+                        ),
                     },
                 )
                 if persist is not None:

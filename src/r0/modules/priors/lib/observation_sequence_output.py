@@ -15,6 +15,7 @@ from r0.modules.priors.lib.observation_sequence import (
     ConfoundingObservationStage,
     MaskObservationStage,
     ObservationSequence,
+    SubgroupObservationStage,
     TargetNoiseObservationStage,
     TargetTransformObservationStage,
 )
@@ -189,6 +190,7 @@ def observe_sequence(
             s,
             (
                 ConfoundingObservationStage,
+                SubgroupObservationStage,
                 TargetNoiseObservationStage,
                 TargetTransformObservationStage,
             ),
@@ -298,6 +300,7 @@ def validate_observation_sequence(
             s,
             (
                 ConfoundingObservationStage,
+                SubgroupObservationStage,
                 TargetNoiseObservationStage,
                 TargetTransformObservationStage,
             ),

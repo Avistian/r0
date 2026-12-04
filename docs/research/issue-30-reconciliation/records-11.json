@@ -1,0 +1,693 @@
+[
+  {
+    "id": "SPEC.F01.05",
+    "requirement": "periodic",
+    "disposition": "SPEC_REQUIREMENT_ANCHOR",
+    "owners": [
+      28,
+      29,
+      30
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": []
+  },
+  {
+    "id": "SPEC.F01.06",
+    "requirement": "spatial",
+    "disposition": "SPEC_REQUIREMENT_ANCHOR",
+    "owners": [
+      28,
+      29,
+      30
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [
+      "docs/issue-28-atomic-delivery.md:207",
+      "docs/issue-28-spatial-functions.md:3"
+    ]
+  },
+  {
+    "id": "SPEC.F01.07",
+    "requirement": "piecewise",
+    "disposition": "SPEC_REQUIREMENT_ANCHOR",
+    "owners": [
+      28,
+      29,
+      30
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": []
+  },
+  {
+    "id": "SPEC.F01.08",
+    "requirement": "multiplicative functions",
+    "disposition": "SPEC_REQUIREMENT_ANCHOR",
+    "owners": [
+      28,
+      29,
+      30
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": []
+  },
+  {
+    "id": "SPEC.F02.01",
+    "requirement": "Nearest-prototype discretization",
+    "disposition": "SPEC_REQUIREMENT_ANCHOR",
+    "owners": [
+      28,
+      29,
+      30
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": []
+  },
+  {
+    "id": "SPEC.F02.02",
+    "requirement": "clustering/EM-like plateau assignments",
+    "disposition": "SPEC_REQUIREMENT_ANCHOR",
+    "owners": [
+      28,
+      29,
+      30
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": []
+  },
+  {
+    "id": "SPEC.F02.03",
+    "requirement": "distance/width/power variations",
+    "disposition": "SPEC_REQUIREMENT_ANCHOR",
+    "owners": [
+      28,
+      29,
+      30
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": []
+  },
+  {
+    "id": "SPEC.F03.01",
+    "requirement": "Products over eligible child functions, including neural and cluster children",
+    "disposition": "SPEC_REQUIREMENT_ANCHOR",
+    "owners": [
+      28,
+      29,
+      30
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": []
+  },
+  {
+    "id": "SPEC.T01.01",
+    "requirement": "Direct random split/threshold/leaf trees",
+    "disposition": "SPEC_REQUIREMENT_ANCHOR",
+    "owners": [
+      28,
+      29,
+      30
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [],
+    "main_documented_component": {
+      "id": "SPEC.T01.01",
+      "component_state": "IMPLEMENTED",
+      "bundle": "direct-edge",
+      "qualification": "Grouped anchor: direct laws exist; complete source-specific composition and extreme-case matrix remain to reconcile.",
+      "final_acceptance": "PENDING"
+    },
+    "proposed_tree_component": {
+      "pr": 159,
+      "commit": "eec730868ca092cf4f7152fd5a88a89f157e063a",
+      "disposition": {
+        "id": "SPEC.T01.01",
+        "component_state": "IMPLEMENTED",
+        "bundle": "direct-edge",
+        "qualification": "Grouped anchor: direct laws exist; complete source-specific composition and extreme-case matrix remain to reconcile.",
+        "final_acceptance": "PENDING"
+      }
+    }
+  },
+  {
+    "id": "SPEC.T01.02",
+    "requirement": "symmetric/oblivious tree components",
+    "disposition": "SPEC_REQUIREMENT_ANCHOR",
+    "owners": [
+      28,
+      29,
+      30
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [],
+    "main_documented_component": {
+      "id": "SPEC.T01.02",
+      "component_state": "IMPLEMENTED",
+      "bundle": "oblivious",
+      "qualification": "Grouped anchor: oblivious component exists; standalone source-specific portfolio acceptance remains separate.",
+      "final_acceptance": "PENDING"
+    },
+    "proposed_tree_component": {
+      "pr": 159,
+      "commit": "eec730868ca092cf4f7152fd5a88a89f157e063a",
+      "disposition": {
+        "id": "SPEC.T01.02",
+        "component_state": "IMPLEMENTED",
+        "bundle": "oblivious",
+        "qualification": "Grouped anchor: oblivious component exists; standalone source-specific portfolio acceptance remains separate.",
+        "final_acceptance": "PENDING"
+      }
+    }
+  },
+  {
+    "id": "SPEC.T02.01",
+    "requirement": "Trees/forests fitted on random data: DT, XGBoost, RF, ExtraTrees, GBDT",
+    "disposition": "SPEC_REQUIREMENT_ANCHOR",
+    "owners": [
+      28,
+      29,
+      30
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [],
+    "main_documented_component": {
+      "id": "SPEC.T02.01",
+      "component_state": "IMPLEMENTED",
+      "bundle": "fitted",
+      "qualification": "Grouped anchor also requires the xgboost bundle. Five families exist; this row does not close their complete lifecycle and source-law matrix.",
+      "final_acceptance": "PENDING"
+    },
+    "proposed_tree_component": {
+      "pr": 159,
+      "commit": "eec730868ca092cf4f7152fd5a88a89f157e063a",
+      "disposition": {
+        "id": "SPEC.T02.01",
+        "component_state": "IMPLEMENTED",
+        "bundle": "fitted",
+        "qualification": "Grouped anchor also requires the xgboost bundle. Five families exist; this row does not close their complete lifecycle and source-law matrix.",
+        "final_acceptance": "PENDING"
+      }
+    }
+  },
+  {
+    "id": "SPEC.R01.01",
+    "requirement": "Gaussian",
+    "disposition": "SPEC_REQUIREMENT_ANCHOR",
+    "owners": [
+      28,
+      29,
+      30
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": []
+  },
+  {
+    "id": "SPEC.R01.02",
+    "requirement": "uniform",
+    "disposition": "SPEC_REQUIREMENT_ANCHOR",
+    "owners": [
+      28,
+      29,
+      30
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": []
+  },
+  {
+    "id": "SPEC.R01.03",
+    "requirement": "mixed/prototype roots",
+    "disposition": "SPEC_REQUIREMENT_ANCHOR",
+    "owners": [
+      28,
+      29,
+      30
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": []
+  },
+  {
+    "id": "SPEC.R01.04",
+    "requirement": "bounded-ball/correlated roots",
+    "disposition": "SPEC_REQUIREMENT_ANCHOR",
+    "owners": [
+      28,
+      29,
+      30
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": []
+  },
+  {
+    "id": "SPEC.R01.05",
+    "requirement": "transformed roots",
+    "disposition": "SPEC_REQUIREMENT_ANCHOR",
+    "owners": [
+      28,
+      29,
+      30
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": []
+  },
+  {
+    "id": "SPEC.R02.01",
+    "requirement": "Internal innovations",
+    "disposition": "SPEC_REQUIREMENT_ANCHOR",
+    "owners": [
+      28,
+      29,
+      30
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [
+      "docs/issue-28-pipeline-family-plan.md:8"
+    ]
+  },
+  {
+    "id": "SPEC.R02.02",
+    "requirement": "hidden channels",
+    "disposition": "SPEC_REQUIREMENT_ANCHOR",
+    "owners": [
+      28,
+      29,
+      30
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": []
+  },
+  {
+    "id": "SPEC.R02.03",
+    "requirement": "broad accepted root/noise laws",
+    "disposition": "SPEC_REQUIREMENT_ANCHOR",
+    "owners": [
+      28,
+      29,
+      30
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": []
+  },
+  {
+    "id": "SPEC.R02.04",
+    "requirement": "added target noise separately recorded",
+    "disposition": "SPEC_REQUIREMENT_ANCHOR",
+    "owners": [
+      28,
+      29,
+      30
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": []
+  },
+  {
+    "id": "SPEC.O01.01",
+    "requirement": "Scalar/vector nodes",
+    "disposition": "SPEC_REQUIREMENT_ANCHOR",
+    "owners": [
+      28,
+      29,
+      30
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": []
+  },
+  {
+    "id": "SPEC.O01.02",
+    "requirement": "partially observed channels",
+    "disposition": "SPEC_REQUIREMENT_ANCHOR",
+    "owners": [
+      28,
+      29,
+      30
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": []
+  },
+  {
+    "id": "SPEC.O01.03",
+    "requirement": "features/target sharing nodes",
+    "disposition": "SPEC_REQUIREMENT_ANCHOR",
+    "owners": [
+      28,
+      29,
+      30
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": []
+  },
+  {
+    "id": "SPEC.O01.04",
+    "requirement": "hidden channels",
+    "disposition": "SPEC_REQUIREMENT_ANCHOR",
+    "owners": [
+      28,
+      29,
+      30
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": []
+  },
+  {
+    "id": "SPEC.O02.01",
+    "requirement": "Ancestor/descendant/common-cause/collider/disconnected observation profiles",
+    "disposition": "SPEC_REQUIREMENT_ANCHOR",
+    "owners": [
+      28,
+      29,
+      30
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": []
+  },
+  {
+    "id": "SPEC.D01.01",
+    "requirement": "Mixed continuous/discrete endogenous variables",
+    "disposition": "SPEC_REQUIREMENT_ANCHOR",
+    "owners": [
+      28,
+      29,
+      30
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": []
+  },
+  {
+    "id": "SPEC.D01.02",
+    "requirement": "native categorical targets",
+    "disposition": "SPEC_REQUIREMENT_ANCHOR",
+    "owners": [
+      28,
+      29,
+      30
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": []
+  },
+  {
+    "id": "SPEC.D01.03",
+    "requirement": "shared sigmoid/softmax adapters",
+    "disposition": "SPEC_REQUIREMENT_ANCHOR",
+    "owners": [
+      28,
+      29,
+      30
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": []
+  },
+  {
+    "id": "SPEC.D02.01",
+    "requirement": "Neighbor/prototype-based categories",
+    "disposition": "SPEC_REQUIREMENT_ANCHOR",
+    "owners": [
+      28,
+      29,
+      30
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": []
+  },
+  {
+    "id": "SPEC.D02.02",
+    "requirement": "stochastic softmax categories",
+    "disposition": "SPEC_REQUIREMENT_ANCHOR",
+    "owners": [
+      28,
+      29,
+      30
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": []
+  },
+  {
+    "id": "SPEC.D02.03",
+    "requirement": "node readout versus state transformation",
+    "disposition": "SPEC_REQUIREMENT_ANCHOR",
+    "owners": [
+      28,
+      29,
+      30
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": []
+  },
+  {
+    "id": "SPEC.D03.01",
+    "requirement": "Categorical-state representations: unchanged latent vector",
+    "disposition": "SPEC_REQUIREMENT_ANCHOR",
+    "owners": [
+      28,
+      29,
+      30
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": []
+  },
+  {
+    "id": "SPEC.D03.02",
+    "requirement": "repeated index",
+    "disposition": "SPEC_REQUIREMENT_ANCHOR",
+    "owners": [
+      28,
+      29,
+      30
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": []
+  },
+  {
+    "id": "SPEC.D03.03",
+    "requirement": "selected center",
+    "disposition": "SPEC_REQUIREMENT_ANCHOR",
+    "owners": [
+      28,
+      29,
+      30
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": []
+  },
+  {
+    "id": "SPEC.D03.04",
+    "requirement": "transformed center",
+    "disposition": "SPEC_REQUIREMENT_ANCHOR",
+    "owners": [
+      28,
+      29,
+      30
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": []
+  },
+  {
+    "id": "SPEC.D03.05",
+    "requirement": "sampled category embedding",
+    "disposition": "SPEC_REQUIREMENT_ANCHOR",
+    "owners": [
+      28,
+      29,
+      30
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": []
+  },
+  {
+    "id": "SPEC.I01.01",
+    "requirement": "Hard interventions",
+    "disposition": "SPEC_REQUIREMENT_ANCHOR",
+    "owners": [
+      28,
+      29,
+      30
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [
+      "docs/issue-28-sampled-intervention-policies.md:5"
+    ]
+  },
+  {
+    "id": "SPEC.I01.02",
+    "requirement": "soft interventions",
+    "disposition": "SPEC_REQUIREMENT_ANCHOR",
+    "owners": [
+      28,
+      29,
+      30
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": []
+  },
+  {
+    "id": "SPEC.I01.03",
+    "requirement": "matched-noise and fresh-population comparisons",
+    "disposition": "SPEC_REQUIREMENT_ANCHOR",
+    "owners": [
+      28,
+      29,
+      30
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": []
+  },
+  {
+    "id": "SPEC.I02.01",
+    "requirement": "Graph edits",
+    "disposition": "SPEC_REQUIREMENT_ANCHOR",
+    "owners": [
+      28,
+      29,
+      30
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": []
+  },
+  {
+    "id": "SPEC.I02.02",
+    "requirement": "mechanism edits",
+    "disposition": "SPEC_REQUIREMENT_ANCHOR",
+    "owners": [
+      28,
+      29,
+      30
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": []
+  },
+  {
+    "id": "SPEC.I02.03",
+    "requirement": "channel edits",
+    "disposition": "SPEC_REQUIREMENT_ANCHOR",
+    "owners": [
+      28,
+      29,
+      30
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": []
+  }
+]

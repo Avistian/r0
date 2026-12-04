@@ -1,0 +1,225 @@
+[
+  {
+    "original": {
+      "id": "TA.boundary.02",
+      "option": "Covariate-distance reweighting",
+      "source": "TA A.2/A.4",
+      "disposition": "INTERFACE_30",
+      "notes": ""
+    },
+    "status": "missing",
+    "public_interfaces": [],
+    "documentation": [],
+    "verified_scope": "Intervention environments exist, but TAFFY label/covariate/within-class reweighting, KL strength calibration and reweighted support/query assembly do not.",
+    "remaining": "Implement explicit source-qualified environment weighting and assembly; generic intervention pairs are not these statistical shifts.",
+    "evidence": [],
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "next_owner": "root"
+  },
+  {
+    "original": {
+      "id": "TA.boundary.03",
+      "option": "Within-class conditional reweighting",
+      "source": "TA A.2/A.4",
+      "disposition": "INTERFACE_30",
+      "notes": ""
+    },
+    "status": "missing",
+    "public_interfaces": [],
+    "documentation": [],
+    "verified_scope": "Intervention environments exist, but TAFFY label/covariate/within-class reweighting, KL strength calibration and reweighted support/query assembly do not.",
+    "remaining": "Implement explicit source-qualified environment weighting and assembly; generic intervention pairs are not these statistical shifts.",
+    "evidence": [],
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "next_owner": "root"
+  },
+  {
+    "original": {
+      "id": "TA.boundary.04",
+      "option": "KL0.1 shift-strength calibration",
+      "source": "TA A.2/A.4",
+      "disposition": "INTERFACE_30",
+      "notes": ""
+    },
+    "status": "missing",
+    "public_interfaces": [],
+    "documentation": [],
+    "verified_scope": "Intervention environments exist, but TAFFY label/covariate/within-class reweighting, KL strength calibration and reweighted support/query assembly do not.",
+    "remaining": "Implement explicit source-qualified environment weighting and assembly; generic intervention pairs are not these statistical shifts.",
+    "evidence": [],
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "next_owner": "root"
+  },
+  {
+    "original": {
+      "id": "TA.boundary.05",
+      "option": "Environment support/query assembly",
+      "source": "TA A.2/A.4",
+      "disposition": "INTERFACE_30",
+      "notes": ""
+    },
+    "status": "missing",
+    "public_interfaces": [],
+    "documentation": [],
+    "verified_scope": "Intervention environments exist, but TAFFY label/covariate/within-class reweighting, KL strength calibration and reweighted support/query assembly do not.",
+    "remaining": "Implement explicit source-qualified environment weighting and assembly; generic intervention pairs are not these statistical shifts.",
+    "evidence": [],
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "next_owner": "root"
+  },
+  {
+    "original": {
+      "id": "I2.measurement.01",
+      "option": "Corrected readout Kumaraswamy converter",
+      "source": "I2S _converter.py",
+      "disposition": "INTERFACE_30",
+      "notes": ""
+    },
+    "status": "implemented_unverified",
+    "public_interfaces": [
+      "JointPipelinePrior"
+    ],
+    "documentation": [
+      "docs/issue-28-root-input-converters.md",
+      "docs/issue-28-node-pipelines.md"
+    ],
+    "verified_scope": "Corrected readout-only Kumaraswamy/activation capture and disabling target warp are available in typed pipeline policies.",
+    "remaining": "Pin exact source profile and pipeline order; A1 no-warp is supported by omitting posthoc target transforms, not enforced as a named full generator.",
+    "evidence": [],
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "next_owner": "issue30"
+  },
+  {
+    "original": {
+      "id": "I2.measurement.02",
+      "option": "Corrected readout activation converter",
+      "source": "I2S _converter.py",
+      "disposition": "INTERFACE_30",
+      "notes": ""
+    },
+    "status": "implemented_unverified",
+    "public_interfaces": [
+      "JointPipelinePrior"
+    ],
+    "documentation": [
+      "docs/issue-28-root-input-converters.md",
+      "docs/issue-28-node-pipelines.md"
+    ],
+    "verified_scope": "Corrected readout-only Kumaraswamy/activation capture and disabling target warp are available in typed pipeline policies.",
+    "remaining": "Pin exact source profile and pipeline order; A1 no-warp is supported by omitting posthoc target transforms, not enforced as a named full generator.",
+    "evidence": [],
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "next_owner": "issue30"
+  },
+  {
+    "original": {
+      "id": "I2.measurement.03",
+      "option": "Disable target warp",
+      "source": "I2S _converter.py",
+      "disposition": "INTERFACE_30",
+      "notes": ""
+    },
+    "status": "implemented_unverified",
+    "public_interfaces": [
+      "JointPipelinePrior"
+    ],
+    "documentation": [
+      "docs/issue-28-root-input-converters.md",
+      "docs/issue-28-node-pipelines.md"
+    ],
+    "verified_scope": "Corrected readout-only Kumaraswamy/activation capture and disabling target warp are available in typed pipeline policies.",
+    "remaining": "Pin exact source profile and pipeline order; A1 no-warp is supported by omitting posthoc target transforms, not enforced as a named full generator.",
+    "evidence": [],
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "next_owner": "issue30"
+  },
+  {
+    "original": {
+      "id": "M2.selection.01",
+      "option": "K-means variable selection",
+      "source": "M2 2.3",
+      "disposition": "INTERFACE_30",
+      "notes": ""
+    },
+    "status": "implemented_verified",
+    "public_interfaces": [
+      "DiversitySelectionPlan",
+      "select_diverse_observations",
+      "select_diverse_network_observations"
+    ],
+    "documentation": [
+      "docs/issue-30-diversity-observation-selection.md"
+    ],
+    "verified_scope": "Bounded kmeans/farthest independent-calibration selection, literal geometry, frozen replay and CLI are implemented.",
+    "remaining": "Source scaling/initialization/role defaults are undisclosed; caller settings are r0 adaptations.",
+    "evidence": [
+      "tests/priors/test_diversity_selection.py",
+      "tests/generation/test_diverse_observation_construction.py",
+      "configs/generation/kmeans-observations-cpu.json",
+      "configs/generation/farthest-point-observations-cpu.json"
+    ],
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "next_owner": "issue30"
+  },
+  {
+    "original": {
+      "id": "M2.selection.02",
+      "option": "Farthest-point variable selection",
+      "source": "M2 2.3",
+      "disposition": "INTERFACE_30",
+      "notes": ""
+    },
+    "status": "implemented_verified",
+    "public_interfaces": [
+      "DiversitySelectionPlan",
+      "select_diverse_observations",
+      "select_diverse_network_observations"
+    ],
+    "documentation": [
+      "docs/issue-30-diversity-observation-selection.md"
+    ],
+    "verified_scope": "Bounded kmeans/farthest independent-calibration selection, literal geometry, frozen replay and CLI are implemented.",
+    "remaining": "Source scaling/initialization/role defaults are undisclosed; caller settings are r0 adaptations.",
+    "evidence": [
+      "tests/priors/test_diversity_selection.py",
+      "tests/generation/test_diverse_observation_construction.py",
+      "configs/generation/kmeans-observations-cpu.json",
+      "configs/generation/farthest-point-observations-cpu.json"
+    ],
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "next_owner": "issue30"
+  },
+  {
+    "original": {
+      "id": "M2.selection.03",
+      "option": "Random variable selection",
+      "source": "M2 2.3",
+      "disposition": "INTERFACE_30",
+      "notes": ""
+    },
+    "status": "implemented_unverified",
+    "public_interfaces": [
+      "sample_network_observations"
+    ],
+    "documentation": [
+      "docs/issue-28-network-observations.md"
+    ],
+    "verified_scope": "Random unrestricted channel selection is executable with complete source/catalog custody.",
+    "remaining": "Pin the paper-specific candidate catalog, role ordering and selection settings before source equivalence.",
+    "evidence": [
+      "tests/priors/test_network_observations.py"
+    ],
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "next_owner": "issue30"
+  }
+]

@@ -1,0 +1,27 @@
+{
+  "threshold_zero": 1,
+  "argmax_tie": 0,
+  "declared_vocabulary": [
+    "red",
+    "green",
+    "blue"
+  ],
+  "refusals": [
+    {
+      "case": "duplicate_vocabulary",
+      "error": "native vocabulary must contain unique nonempty declared labels"
+    },
+    {
+      "case": "converter_nonfinite_input",
+      "error": "converter input must be a finite matrix matching its span"
+    },
+    {
+      "case": "converter_uniform_one",
+      "error": "softmax converter requires one injected uniform in [0,1) per row"
+    },
+    {
+      "case": "vector_unknown_category",
+      "error": "vector category must name a declared vocabulary value"
+    }
+  ]
+}

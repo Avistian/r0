@@ -1,0 +1,147 @@
+{
+  "inventory_id": "OP.selection.03",
+  "implementation": "implemented_verified",
+  "scope": "explicit r0 conditional one-dimensional entropy ranking and delivery",
+  "paper_fidelity": "adapted; source k, scaling, ties and degeneracy settings undisclosed",
+  "tasks": [
+    {
+      "task_id": 0,
+      "plan": {
+        "neighbors": 3,
+        "scaling": "raw",
+        "calibration_rows": 32,
+        "distance": "absolute-scalar",
+        "ties": "lowest-original-index",
+        "zero_radius": "undefined-rank-last",
+        "categorical": "reject-native-codes",
+        "version": "knn-entropy-selector-r0-v1"
+      },
+      "selection": {
+        "indices": [
+          4,
+          2,
+          0
+        ],
+        "entropies": [
+          0.4968970172988545,
+          0.46569761744321925,
+          0.5627952825111158,
+          0.3681777275096292,
+          0.7615834796534915,
+          0.168918802737545,
+          -0.07672381426601094
+        ],
+        "zero_radius_counts": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "means": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scales": [
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "independent_entropies": [
+        0.4968970172988545,
+        0.46569761744321925,
+        0.5627952825111158,
+        0.3681777275096292,
+        0.7615834796534915,
+        0.168918802737545,
+        -0.07672381426601094
+      ],
+      "max_error": 0.0,
+      "archive_sha256": "77f396e225f85fa14107bb5846a3bd1371b6c4661dacf8eb14a4c9f4cffd0744",
+      "saved_online_identity": "PASS"
+    },
+    {
+      "task_id": 1,
+      "plan": {
+        "neighbors": 3,
+        "scaling": "raw",
+        "calibration_rows": 32,
+        "distance": "absolute-scalar",
+        "ties": "lowest-original-index",
+        "zero_radius": "undefined-rank-last",
+        "categorical": "reject-native-codes",
+        "version": "knn-entropy-selector-r0-v1"
+      },
+      "selection": {
+        "indices": [
+          1,
+          0,
+          3
+        ],
+        "entropies": [
+          1.4683176856889544,
+          1.6520352855665315,
+          -0.30932796504429705,
+          1.2123367673358167,
+          0.19419413027248256,
+          0.6403354786710982,
+          1.009472046718333
+        ],
+        "zero_radius_counts": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "means": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scales": [
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "independent_entropies": [
+        1.4683176856889542,
+        1.6520352855665315,
+        -0.3093279650442975,
+        1.212336767335817,
+        0.19419413027248256,
+        0.6403354786710984,
+        1.009472046718333
+      ],
+      "max_error": 4.440892098500626e-16,
+      "archive_sha256": "397f5b1c9578d1e3216d31f1a246f82323dfe89443430fd3f33df440a3741dc1",
+      "saved_online_identity": "PASS"
+    }
+  ],
+  "resume_new_tasks": 0,
+  "trained_tasks": 0,
+  "config_sha256": "473a07b225ddf12a7f1246886d705a927c3be619595edb3906073b99509a9740"
+}

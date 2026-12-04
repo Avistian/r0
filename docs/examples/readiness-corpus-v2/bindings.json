@@ -1,0 +1,17 @@
+{
+  "corpus_source": "f07e7bfd5b8e23e7a6268233033ef8e9359536dd",
+  "corpus_driver_sha256": {
+    "recipes.py": "d052f1183cefc313b1665aa3835260ef84274bbe352bdab7987695f3d590499c",
+    "run.py": "fa31ac4e17f723ab3b4f956d43ef008ad4d73759bc2b1f17a6f179c35cbc6d2e"
+  },
+  "corpus_request_sha256": "2aff4dc4a4bcb2b0656b7d907be41c724a4e55728b42eb7164be5c3d5f3d6450",
+  "generation_sha256": "a94be10488f779ec713490d833b34df8c30e695dcb19c2d4b03d75fc8bbf8360",
+  "readiness_source": "f07e7bfd5b8e23e7a6268233033ef8e9359536dd",
+  "readiness_verifier_sha256": {
+    "run.py": "dea7b69fbc00182d4a9f74a521c1bdd67bf0a7d52f877d400a102a69e16e426d",
+    "probe.py": "5b80543a2e9f068cd6fd927979f56ec832f58ce3e2c9544cf0c59817fefd951c",
+    "report.py": "32546b612bfd69249d53a96e316759a1cef7f15c34bb448ab478850813f0e8b5"
+  },
+  "readiness_summary_sha256": "d8b4ecf8650d1169e9184e36520c1916ad325fd7690fb3fdde1c3873d4cd04f9",
+  "summarizer_sha256": "12461df7c6cd62a89e36fa3bb7ee52e9c619630a4865d1bb4fa278e640ae194e"
+}
