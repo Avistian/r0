@@ -22,6 +22,11 @@ from r0.modules.priors.lib.i2_geometry import (
 )
 from r0.modules.priors.lib.i2_graph_proposal_sampling import sample_i2_graph_proposals
 from r0.modules.priors.lib.i2_graph_proposals import I2GraphProposalRequest, SampledI2GraphProposals
+from r0.modules.priors.lib.i2_typed_batch_geometry import (
+    I2TypedBatchRequest,
+    SampledI2TypedBatch,
+    sample_i2_typed_batch,
+)
 from r0.modules.priors.lib.tabicl_activation_choice import (
     TabICLActivationChoice,
     sample_tabicl_activation_choice,
@@ -94,6 +99,9 @@ from r0.modules.priors.lib.tabicl_subgroup_tree import (
 from r0.modules.priors.lib.tabicl_subgroup_tree_output import tabicl_subgroup_tree_from_dict
 
 __all__ = [
+    "I2TypedBatchRequest",
+    "SampledI2TypedBatch",
+    "sample_i2_typed_batch",
     "I2ProposalExhaustedError",
     "I2GeometryRequest",
     "I2ConvertedGeometryRequest",

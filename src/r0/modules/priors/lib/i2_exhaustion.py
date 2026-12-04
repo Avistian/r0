@@ -7,6 +7,7 @@ from r0.modules.priors.lib.i2_geometry import (
     SampledI2ParentGeometry,
     SampledI2PipelineGeometry,
 )
+from r0.modules.priors.lib.i2_typed_batch_geometry import SampledI2TypedBatch
 
 
 class I2ProposalExhaustedError(ValueError):
@@ -14,7 +15,10 @@ class I2ProposalExhaustedError(ValueError):
 
     def __init__(
         self,
-        recipe: SampledI2Geometry | SampledI2BatchGeometry | SampledI2ConvertedGeometry,
+        recipe: SampledI2Geometry
+        | SampledI2BatchGeometry
+        | SampledI2ConvertedGeometry
+        | SampledI2TypedBatch,
         *,
         seed: int,
         task_id: int,
@@ -25,6 +29,7 @@ class I2ProposalExhaustedError(ValueError):
             SampledI2ParentGeometry,
             SampledI2BatchGeometry,
             SampledI2ConvertedGeometry,
+            SampledI2TypedBatch,
         ) or any(type(value) is not int or not 0 <= value < 2**63 for value in (seed, task_id)):
             raise ValueError("I2 exhaustion requires an exact envelope and task identity")
         recipe.validate_custody()
