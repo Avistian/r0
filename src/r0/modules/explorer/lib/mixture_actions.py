@@ -29,4 +29,17 @@ def mixture_action(output_dir: Path, data: dict[str, Any]) -> dict[str, Any]:
     browser = json.loads(
         document, parse_int=lambda value: str(value) if abs(int(value)) > 2**53 - 1 else int(value)
     )
-    return {"mixture_view": browser, "mixture_view_json": document}
+    result = {"mixture_view": browser, "mixture_view_json": document}
+    if "comparison_plan_json" in data:
+        from r0.modules.explorer.lib.mixture_comparison import compare_mixture_plans
+
+        comparison = compare_mixture_plans(plan_json, data["comparison_plan_json"])
+        exact = json.dumps(comparison, sort_keys=True, allow_nan=False)
+        result.update(
+            mixture_comparison=json.loads(
+                exact,
+                parse_int=lambda value: str(value) if abs(int(value)) > 2**53 - 1 else int(value),
+            ),
+            mixture_comparison_json=exact,
+        )
+    return result

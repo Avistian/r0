@@ -48,3 +48,15 @@ $("mixture-view-load").onclick = () => act("Inspecting recorded mixture accounti
 $("mixture-view-download").onclick = () => {
   if (mixtureViewJSON) download("mixture-accounting.json", new Blob([mixtureViewJSON], {type:"application/json"}));
 };
+
+let mixtureComparisonJSON = null;
+$("mixture-comparison-run").onclick=()=>act("Comparing declared quota allocations…",async()=>{
+ mixtureComparisonJSON=null;
+ $("mixture-comparison-table").replaceChildren();
+ $("mixture-comparison-notice").textContent="";
+ const result=await request("mixture_view",{plan_json:$("mixture-view-plan").value,comparison_plan_json:$("mixture-comparison-plan").value});
+ const view=result.mixture_comparison;mixtureComparisonJSON=result.mixture_comparison_json;
+ $("mixture-comparison-notice").textContent=`Before: ${view.before.planned.total} candidates; After: ${view.after.planned.total}. Positive share displacement: ${format(view.reallocated_share*100)} percentage points. ${view.meaning}`;
+ table("mixture-comparison-table",["Stratum","Presence","Before quota","After quota","Quota change","Before share","After share","Share change (pp)","Source request changed"],view.strata.map(row=>[row.stratum,row.presence,row.before_count,row.after_count,row.count_delta,format(row.before_share*100)+"%",format(row.after_share*100)+"%",format(row.share_delta*100),row.presence!=="retained"?"Not comparable":row.request_changed?"Yes — inspect exact plans":"No"]));
+});
+$("mixture-comparison-download").onclick=()=>{if(mixtureComparisonJSON)download("mixture-plan-comparison.json",new Blob([mixtureComparisonJSON],{type:"application/json"}));};
