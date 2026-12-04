@@ -10,6 +10,7 @@ from r0.modules.priors.lib.direct_forest_recipe import (
     DirectForestRecipe,
     RealizedDirectForestRecipe,
 )
+from r0.modules.priors.lib.distribution_edge_noise import DistributionScaledEdgeRecipe
 from r0.modules.priors.lib.diverse_observation import DiverseObservationRecipe
 from r0.modules.priors.lib.dual_targets import (
     DualTargetRecipe,
@@ -64,6 +65,7 @@ from r0.modules.priors.lib.typed_topology_graph import TypedTopologyGraph
 type Recipe = (
     EnvironmentAssemblyRecipe
     | ReweightedEnvironmentRecipe
+    | DistributionScaledEdgeRecipe
     | DiverseObservationRecipe
     | SharedPopulationGraph
     | ProbabilityForestRecipe
