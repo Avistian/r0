@@ -12,6 +12,12 @@ from r0.modules.priors.lib.native_vector_intervention import (
     NativeVectorHardIntervention as NativeVectorHardIntervention,
 )
 from r0.modules.priors.lib.stage_intervention import StageIntervention as StageIntervention
+from r0.modules.priors.lib.support_quantile_target import (
+    SupportQuantileTargetPlan as SupportQuantileTargetPlan,
+)
+from r0.modules.priors.lib.support_quantile_target import (
+    apply_support_quantile_target as apply_support_quantile_target,
+)
 from r0.modules.priors.lib.typed_topology_api import (
     StructuralTopologyRequest as StructuralTopologyRequest,
 )
@@ -90,6 +96,7 @@ from .lib.causal_sampling import sample_causal_recipe as sample_causal_recipe
 from .lib.compositions import Combination as Combination
 from .lib.compositions import CompositeRecipe as CompositeRecipe
 from .lib.compositions import FunctionComponent as FunctionComponent
+from .lib.environment_weights import EnvironmentWeightPlan as EnvironmentWeightPlan
 from .lib.exact_gp import GaussianProcessRecipe as GaussianProcessRecipe
 from .lib.exogenous import ExogenousDistribution as ExogenousDistribution
 from .lib.exogenous import NoiseResponse as NoiseResponse
@@ -190,6 +197,7 @@ from .lib.representatives import GeneratedTask as GeneratedTask
 from .lib.representatives import Proposal as Proposal
 from .lib.representatives import record_fingerprint as record_fingerprint
 from .lib.representatives import sample_proposal as sample_proposal
+from .lib.reweighted_environment import ReweightedEnvironmentRecipe as ReweightedEnvironmentRecipe
 from .lib.sampled_functional_graph import (
     SampledFunctionalGraph as SampledFunctionalGraph,
 )
@@ -231,6 +239,20 @@ from .lib.structural_graph_algorithm import GraphRewrite as GraphRewrite
 from .lib.structural_graph_prior import AttachmentGraphPrior as AttachmentGraphPrior
 from .lib.structural_graph_prior import MotifGraphPrior as MotifGraphPrior
 from .lib.tabicl_activation_api import *  # noqa: F403
+from .lib.task_descriptor_measurement import (
+    MeasuredTaskSelection as MeasuredTaskSelection,
+)
+from .lib.task_descriptor_measurement import (
+    TaskDescriptorMeasurement as TaskDescriptorMeasurement,
+)
+from .lib.task_descriptor_measurement import (
+    measured_task_selection_from_dict as measured_task_selection_from_dict,
+)
+from .lib.task_descriptor_measurement import select_descriptor_tasks as select_descriptor_tasks
+from .lib.task_descriptor_selection import TaskDescriptor as TaskDescriptor
+from .lib.task_descriptor_selection import TaskDescriptorPlan as TaskDescriptorPlan
+from .lib.task_descriptor_selection import TaskDescriptorSelection as TaskDescriptorSelection
+from .lib.task_descriptor_selection import select_task_descriptors as select_task_descriptors
 from .lib.topology_graph_decoding import (
     topology_graph_from_dict as topology_graph_from_dict,
 )

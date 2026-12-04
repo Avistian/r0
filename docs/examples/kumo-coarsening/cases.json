@@ -1,0 +1,583 @@
+[
+  {
+    "levels": 2,
+    "mode": "equal-frequency",
+    "max_error": 0.0,
+    "fit": {
+      "version": "kumo-coarsening-authored-v1",
+      "applied": true,
+      "source_table_probability": 0.1,
+      "fit_scope": "context",
+      "eligible_columns": [
+        0
+      ],
+      "columns": [
+        {
+          "column": 0,
+          "requested_levels": 2,
+          "observed_levels": 2,
+          "method": "equal-frequency",
+          "edges": [
+            3.5
+          ],
+          "tie_rule": "right"
+        }
+      ],
+      "source_unspecified": "share/level/mode laws, fit scope, rounding and ties are authored",
+      "table_draw": 0.08564916714362436,
+      "status": "applied",
+      "fraction": 1.0,
+      "fit_rows": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    }
+  },
+  {
+    "levels": 2,
+    "mode": "fixed-step",
+    "max_error": 0.0,
+    "fit": {
+      "version": "kumo-coarsening-authored-v1",
+      "applied": true,
+      "source_table_probability": 0.1,
+      "fit_scope": "context",
+      "eligible_columns": [
+        0
+      ],
+      "columns": [
+        {
+          "column": 0,
+          "requested_levels": 2,
+          "observed_levels": 2,
+          "method": "fixed-step",
+          "lower": 0.0,
+          "upper": 7.0,
+          "levels": 2,
+          "rounding": "support-span-nearest-even-clipped"
+        }
+      ],
+      "source_unspecified": "share/level/mode laws, fit scope, rounding and ties are authored",
+      "table_draw": 0.08564916714362436,
+      "status": "applied",
+      "fraction": 1.0,
+      "fit_rows": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    }
+  },
+  {
+    "levels": 3,
+    "mode": "equal-frequency",
+    "max_error": 0.0,
+    "fit": {
+      "version": "kumo-coarsening-authored-v1",
+      "applied": true,
+      "source_table_probability": 0.1,
+      "fit_scope": "context",
+      "eligible_columns": [
+        0
+      ],
+      "columns": [
+        {
+          "column": 0,
+          "requested_levels": 3,
+          "observed_levels": 3,
+          "method": "equal-frequency",
+          "edges": [
+            2.333333333333333,
+            4.666666666666666
+          ],
+          "tie_rule": "right"
+        }
+      ],
+      "source_unspecified": "share/level/mode laws, fit scope, rounding and ties are authored",
+      "table_draw": 0.08564916714362436,
+      "status": "applied",
+      "fraction": 1.0,
+      "fit_rows": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    }
+  },
+  {
+    "levels": 3,
+    "mode": "fixed-step",
+    "max_error": 0.0,
+    "fit": {
+      "version": "kumo-coarsening-authored-v1",
+      "applied": true,
+      "source_table_probability": 0.1,
+      "fit_scope": "context",
+      "eligible_columns": [
+        0
+      ],
+      "columns": [
+        {
+          "column": 0,
+          "requested_levels": 3,
+          "observed_levels": 3,
+          "method": "fixed-step",
+          "lower": 0.0,
+          "upper": 7.0,
+          "levels": 3,
+          "rounding": "support-span-nearest-even-clipped"
+        }
+      ],
+      "source_unspecified": "share/level/mode laws, fit scope, rounding and ties are authored",
+      "table_draw": 0.08564916714362436,
+      "status": "applied",
+      "fraction": 1.0,
+      "fit_rows": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    }
+  },
+  {
+    "levels": 4,
+    "mode": "equal-frequency",
+    "max_error": 0.0,
+    "fit": {
+      "version": "kumo-coarsening-authored-v1",
+      "applied": true,
+      "source_table_probability": 0.1,
+      "fit_scope": "context",
+      "eligible_columns": [
+        0
+      ],
+      "columns": [
+        {
+          "column": 0,
+          "requested_levels": 4,
+          "observed_levels": 4,
+          "method": "equal-frequency",
+          "edges": [
+            1.75,
+            3.5,
+            5.25
+          ],
+          "tie_rule": "right"
+        }
+      ],
+      "source_unspecified": "share/level/mode laws, fit scope, rounding and ties are authored",
+      "table_draw": 0.08564916714362436,
+      "status": "applied",
+      "fraction": 1.0,
+      "fit_rows": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    }
+  },
+  {
+    "levels": 4,
+    "mode": "fixed-step",
+    "max_error": 0.0,
+    "fit": {
+      "version": "kumo-coarsening-authored-v1",
+      "applied": true,
+      "source_table_probability": 0.1,
+      "fit_scope": "context",
+      "eligible_columns": [
+        0
+      ],
+      "columns": [
+        {
+          "column": 0,
+          "requested_levels": 4,
+          "observed_levels": 4,
+          "method": "fixed-step",
+          "lower": 0.0,
+          "upper": 7.0,
+          "levels": 4,
+          "rounding": "support-span-nearest-even-clipped"
+        }
+      ],
+      "source_unspecified": "share/level/mode laws, fit scope, rounding and ties are authored",
+      "table_draw": 0.08564916714362436,
+      "status": "applied",
+      "fraction": 1.0,
+      "fit_rows": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    }
+  },
+  {
+    "levels": 5,
+    "mode": "equal-frequency",
+    "max_error": 0.0,
+    "fit": {
+      "version": "kumo-coarsening-authored-v1",
+      "applied": true,
+      "source_table_probability": 0.1,
+      "fit_scope": "context",
+      "eligible_columns": [
+        0
+      ],
+      "columns": [
+        {
+          "column": 0,
+          "requested_levels": 5,
+          "observed_levels": 5,
+          "method": "equal-frequency",
+          "edges": [
+            1.4000000000000001,
+            2.8000000000000003,
+            4.2,
+            5.6000000000000005
+          ],
+          "tie_rule": "right"
+        }
+      ],
+      "source_unspecified": "share/level/mode laws, fit scope, rounding and ties are authored",
+      "table_draw": 0.08564916714362436,
+      "status": "applied",
+      "fraction": 1.0,
+      "fit_rows": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    }
+  },
+  {
+    "levels": 5,
+    "mode": "fixed-step",
+    "max_error": 0.0,
+    "fit": {
+      "version": "kumo-coarsening-authored-v1",
+      "applied": true,
+      "source_table_probability": 0.1,
+      "fit_scope": "context",
+      "eligible_columns": [
+        0
+      ],
+      "columns": [
+        {
+          "column": 0,
+          "requested_levels": 5,
+          "observed_levels": 5,
+          "method": "fixed-step",
+          "lower": 0.0,
+          "upper": 7.0,
+          "levels": 5,
+          "rounding": "support-span-nearest-even-clipped"
+        }
+      ],
+      "source_unspecified": "share/level/mode laws, fit scope, rounding and ties are authored",
+      "table_draw": 0.08564916714362436,
+      "status": "applied",
+      "fraction": 1.0,
+      "fit_rows": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    }
+  },
+  {
+    "levels": 6,
+    "mode": "equal-frequency",
+    "max_error": 0.0,
+    "fit": {
+      "version": "kumo-coarsening-authored-v1",
+      "applied": true,
+      "source_table_probability": 0.1,
+      "fit_scope": "context",
+      "eligible_columns": [
+        0
+      ],
+      "columns": [
+        {
+          "column": 0,
+          "requested_levels": 6,
+          "observed_levels": 6,
+          "method": "equal-frequency",
+          "edges": [
+            1.1666666666666665,
+            2.333333333333333,
+            3.5,
+            4.666666666666666,
+            5.833333333333334
+          ],
+          "tie_rule": "right"
+        }
+      ],
+      "source_unspecified": "share/level/mode laws, fit scope, rounding and ties are authored",
+      "table_draw": 0.08564916714362436,
+      "status": "applied",
+      "fraction": 1.0,
+      "fit_rows": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    }
+  },
+  {
+    "levels": 6,
+    "mode": "fixed-step",
+    "max_error": 0.0,
+    "fit": {
+      "version": "kumo-coarsening-authored-v1",
+      "applied": true,
+      "source_table_probability": 0.1,
+      "fit_scope": "context",
+      "eligible_columns": [
+        0
+      ],
+      "columns": [
+        {
+          "column": 0,
+          "requested_levels": 6,
+          "observed_levels": 6,
+          "method": "fixed-step",
+          "lower": 0.0,
+          "upper": 7.0,
+          "levels": 6,
+          "rounding": "support-span-nearest-even-clipped"
+        }
+      ],
+      "source_unspecified": "share/level/mode laws, fit scope, rounding and ties are authored",
+      "table_draw": 0.08564916714362436,
+      "status": "applied",
+      "fraction": 1.0,
+      "fit_rows": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    }
+  },
+  {
+    "levels": 7,
+    "mode": "equal-frequency",
+    "max_error": 0.0,
+    "fit": {
+      "version": "kumo-coarsening-authored-v1",
+      "applied": true,
+      "source_table_probability": 0.1,
+      "fit_scope": "context",
+      "eligible_columns": [
+        0
+      ],
+      "columns": [
+        {
+          "column": 0,
+          "requested_levels": 7,
+          "observed_levels": 7,
+          "method": "equal-frequency",
+          "edges": [
+            1.0,
+            2.0,
+            3.0,
+            4.0,
+            5.0,
+            6.0
+          ],
+          "tie_rule": "right"
+        }
+      ],
+      "source_unspecified": "share/level/mode laws, fit scope, rounding and ties are authored",
+      "table_draw": 0.08564916714362436,
+      "status": "applied",
+      "fraction": 1.0,
+      "fit_rows": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    }
+  },
+  {
+    "levels": 7,
+    "mode": "fixed-step",
+    "max_error": 0.0,
+    "fit": {
+      "version": "kumo-coarsening-authored-v1",
+      "applied": true,
+      "source_table_probability": 0.1,
+      "fit_scope": "context",
+      "eligible_columns": [
+        0
+      ],
+      "columns": [
+        {
+          "column": 0,
+          "requested_levels": 7,
+          "observed_levels": 7,
+          "method": "fixed-step",
+          "lower": 0.0,
+          "upper": 7.0,
+          "levels": 7,
+          "rounding": "support-span-nearest-even-clipped"
+        }
+      ],
+      "source_unspecified": "share/level/mode laws, fit scope, rounding and ties are authored",
+      "table_draw": 0.08564916714362436,
+      "status": "applied",
+      "fraction": 1.0,
+      "fit_rows": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    }
+  },
+  {
+    "levels": 8,
+    "mode": "equal-frequency",
+    "max_error": 0.0,
+    "fit": {
+      "version": "kumo-coarsening-authored-v1",
+      "applied": true,
+      "source_table_probability": 0.1,
+      "fit_scope": "context",
+      "eligible_columns": [
+        0
+      ],
+      "columns": [
+        {
+          "column": 0,
+          "requested_levels": 8,
+          "observed_levels": 8,
+          "method": "equal-frequency",
+          "edges": [
+            0.875,
+            1.75,
+            2.625,
+            3.5,
+            4.375,
+            5.25,
+            6.125
+          ],
+          "tie_rule": "right"
+        }
+      ],
+      "source_unspecified": "share/level/mode laws, fit scope, rounding and ties are authored",
+      "table_draw": 0.08564916714362436,
+      "status": "applied",
+      "fraction": 1.0,
+      "fit_rows": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    }
+  },
+  {
+    "levels": 8,
+    "mode": "fixed-step",
+    "max_error": 0.0,
+    "fit": {
+      "version": "kumo-coarsening-authored-v1",
+      "applied": true,
+      "source_table_probability": 0.1,
+      "fit_scope": "context",
+      "eligible_columns": [
+        0
+      ],
+      "columns": [
+        {
+          "column": 0,
+          "requested_levels": 8,
+          "observed_levels": 8,
+          "method": "fixed-step",
+          "lower": 0.0,
+          "upper": 7.0,
+          "levels": 8,
+          "rounding": "support-span-nearest-even-clipped"
+        }
+      ],
+      "source_unspecified": "share/level/mode laws, fit scope, rounding and ties are authored",
+      "table_draw": 0.08564916714362436,
+      "status": "applied",
+      "fraction": 1.0,
+      "fit_rows": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    }
+  }
+]

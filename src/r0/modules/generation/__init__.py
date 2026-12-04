@@ -132,6 +132,30 @@ from r0.modules.generation.lib.curriculum import planned_curriculum as planned_c
 from r0.modules.generation.lib.curriculum_runs import inspect_curriculum as inspect_curriculum
 from r0.modules.generation.lib.curriculum_runs import load_curriculum_plan as load_curriculum_plan
 from r0.modules.generation.lib.curriculum_runs import run_curriculum_shard as run_curriculum_shard
+from r0.modules.generation.lib.dataset_geometry import (
+    DatasetGeometryPlan as DatasetGeometryPlan,
+)
+from r0.modules.generation.lib.dataset_geometry import (
+    GeometryDraw as GeometryDraw,
+)
+from r0.modules.generation.lib.dataset_geometry import (
+    GeometryParameter as GeometryParameter,
+)
+from r0.modules.generation.lib.dataset_geometry import (
+    GeometryScalarLaw as GeometryScalarLaw,
+)
+from r0.modules.generation.lib.dataset_geometry import (
+    SampledDatasetGeometry as SampledDatasetGeometry,
+)
+from r0.modules.generation.lib.dataset_geometry import (
+    dataset_geometry_request as dataset_geometry_request,
+)
+from r0.modules.generation.lib.dataset_geometry import (
+    sample_dataset_geometry as sample_dataset_geometry,
+)
+from r0.modules.generation.lib.dataset_geometry import (
+    verify_dataset_geometry as verify_dataset_geometry,
+)
 from r0.modules.generation.lib.failure_evidence import (
     verify_failure_evidence as verify_failure_evidence,
 )

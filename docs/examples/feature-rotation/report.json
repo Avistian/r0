@@ -1,0 +1,92 @@
+{
+  "inventory_ids": [
+    "P1.boundary.06"
+  ],
+  "tasks": [
+    {
+      "task_type": "regression",
+      "task_id": 0,
+      "literal_permutation": [
+        2,
+        3,
+        0,
+        1
+      ],
+      "source_columns": "PASS",
+      "saved_online": "PASS",
+      "labels_unchanged": "PASS"
+    },
+    {
+      "task_type": "regression",
+      "task_id": 1,
+      "literal_permutation": [
+        2,
+        3,
+        0,
+        1
+      ],
+      "source_columns": "PASS",
+      "saved_online": "PASS",
+      "labels_unchanged": "PASS"
+    },
+    {
+      "task_type": "binary",
+      "task_id": 0,
+      "literal_permutation": [
+        2,
+        3,
+        0,
+        1
+      ],
+      "source_columns": "PASS",
+      "saved_online": "PASS",
+      "labels_unchanged": "PASS"
+    },
+    {
+      "task_type": "binary",
+      "task_id": 1,
+      "literal_permutation": [
+        2,
+        3,
+        0,
+        1
+      ],
+      "source_columns": "PASS",
+      "saved_online": "PASS",
+      "labels_unchanged": "PASS"
+    },
+    {
+      "task_type": "multiclass",
+      "task_id": 0,
+      "literal_permutation": [
+        2,
+        3,
+        0,
+        1
+      ],
+      "source_columns": "PASS",
+      "saved_online": "PASS",
+      "labels_unchanged": "PASS"
+    },
+    {
+      "task_type": "multiclass",
+      "task_id": 1,
+      "literal_permutation": [
+        2,
+        3,
+        0,
+        1
+      ],
+      "source_columns": "PASS",
+      "saved_online": "PASS",
+      "labels_unchanged": "PASS"
+    }
+  ],
+  "trained_tasks": 0,
+  "resume_new_tasks": 0,
+  "files": {
+    "scripts/feature_rotation_walkthrough.py": "e00f3a8e1c09d68eaf2b00f098795555acf72065dbe990ae7086a10158d1dca8",
+    "src/r0/modules/priors/lib/feature_rotation.py": "3412e67ea883609edcf03656150d0f2381842eeb674f064d58283409529e52d3",
+    "src/r0/modules/priors/lib/observation_sequence_evaluation.py": "0f373f3d7288a1ecdc6a20a4b3470c1deddbd1867e70753fb9481aa510965b78"
+  }
+}

@@ -4,8 +4,11 @@ from dataclasses import dataclass
 from typing import Any, cast
 
 from r0.modules.priors.lib.causal_limits import CausalLimits
+from r0.modules.priors.lib.feature_rotation import FeatureRotationPlan
 from r0.modules.priors.lib.imputation import ImputationSpec
 from r0.modules.priors.lib.joint_function_admission import function_record_cost
+from r0.modules.priors.lib.kumo_coarsening import KumoCoarseningPlan
+from r0.modules.priors.lib.kumo_high_cardinality import KumoHighCardinalityPlan
 from r0.modules.priors.lib.latent_confounding import LatentConfoundingPlan
 from r0.modules.priors.lib.measurement_pipeline import MeasurementStage
 from r0.modules.priors.lib.missingness import MissingnessPlan
@@ -14,6 +17,7 @@ from r0.modules.priors.lib.paper_categorization import PaperCategorizationPlan
 from r0.modules.priors.lib.quantile_observation import QuantileColumnSpec
 from r0.modules.priors.lib.query_shift import QueryShiftSpec
 from r0.modules.priors.lib.support_moments import SupportMomentSpec
+from r0.modules.priors.lib.support_quantile_target import SupportQuantileTargetPlan
 from r0.modules.priors.lib.target_mixture_noise import TargetMixtureNoisePlan
 from r0.modules.priors.lib.target_noise import TargetNoisePlan
 from r0.modules.priors.lib.target_transform import SupportTargetTransformPlan, TargetTransformPlan
@@ -37,6 +41,21 @@ class _Stage:
     @property
     def kind(self) -> str:
         return _STAGES[type(self)][0]
+
+
+@dataclass(frozen=True, slots=True)
+class KumoHighCardinalityObservationStage(_Stage):
+    plan: KumoHighCardinalityPlan
+
+
+@dataclass(frozen=True, slots=True)
+class KumoCoarseningObservationStage(_Stage):
+    plan: KumoCoarseningPlan
+
+
+@dataclass(frozen=True, slots=True)
+class FeatureRotationObservationStage(_Stage):
+    plan: FeatureRotationPlan
 
 
 @dataclass(frozen=True, slots=True)
@@ -76,7 +95,7 @@ class EncodingObservationStage(_Stage):
 
 @dataclass(frozen=True, slots=True)
 class TargetTransformObservationStage(_Stage):
-    plan: TargetTransformPlan | SupportTargetTransformPlan
+    plan: TargetTransformPlan | SupportTargetTransformPlan | SupportQuantileTargetPlan
 
 
 @dataclass(frozen=True, slots=True)
@@ -95,7 +114,10 @@ class ImputationObservationStage(_Stage):
 
 
 type ObservationStage = (
-    PaperCategorizationObservationStage
+    KumoHighCardinalityObservationStage
+    | KumoCoarseningObservationStage
+    | FeatureRotationObservationStage
+    | PaperCategorizationObservationStage
     | MomentObservationStage
     | QuantileObservationStage
     | MeasurementObservationStage
@@ -109,6 +131,13 @@ type ObservationStage = (
 )
 
 _STAGES: dict[type[_Stage], tuple[str, str, tuple[type[Any], ...]]] = {
+    KumoHighCardinalityObservationStage: (
+        "kumo-high-cardinality",
+        "plan",
+        (KumoHighCardinalityPlan,),
+    ),
+    KumoCoarseningObservationStage: ("kumo-coarsening", "plan", (KumoCoarseningPlan,)),
+    FeatureRotationObservationStage: ("feature-rotation", "plan", (FeatureRotationPlan,)),
     PaperCategorizationObservationStage: (
         "paper-categorization",
         "plan",
@@ -123,7 +152,7 @@ _STAGES: dict[type[_Stage], tuple[str, str, tuple[type[Any], ...]]] = {
     TargetTransformObservationStage: (
         "target-transform",
         "plan",
-        (TargetTransformPlan, SupportTargetTransformPlan),
+        (TargetTransformPlan, SupportTargetTransformPlan, SupportQuantileTargetPlan),
     ),
     TargetNoiseObservationStage: (
         "target-noise",
@@ -161,7 +190,14 @@ class ObservationSequence:
             masks
             and not fills
             and any(
-                not isinstance(s, (TargetNoiseObservationStage, TargetTransformObservationStage))
+                not isinstance(
+                    s,
+                    (
+                        TargetNoiseObservationStage,
+                        TargetTransformObservationStage,
+                        FeatureRotationObservationStage,
+                    ),
+                )
                 for s in self.stages[masks[0] + 1 :]
             )
         ):

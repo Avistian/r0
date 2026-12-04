@@ -1,9 +1,15 @@
 """Public typed ordered observation composition and strict replay."""
 
+from .feature_rotation import FeatureRotationPlan
+from .kumo_coarsening import KumoCoarseningPlan
+from .kumo_high_cardinality import KumoHighCardinalityPlan
 from .observation_sequence import (
     ConfoundingObservationStage,
     EncodingObservationStage,
+    FeatureRotationObservationStage,
     ImputationObservationStage,
+    KumoCoarseningObservationStage,
+    KumoHighCardinalityObservationStage,
     MaskObservationStage,
     MeasurementObservationStage,
     MomentObservationStage,
@@ -23,7 +29,13 @@ from .observation_sequence_output import observe_sequence, validate_observation_
 
 __all__ = [
     "PaperCategorizationObservationStage",
+    "KumoHighCardinalityPlan",
+    "KumoHighCardinalityObservationStage",
+    "KumoCoarseningPlan",
+    "KumoCoarseningObservationStage",
     "ConfoundingObservationStage",
+    "FeatureRotationObservationStage",
+    "FeatureRotationPlan",
     "EncodingObservationStage",
     "ImputationObservationStage",
     "MaskObservationStage",

@@ -1,0 +1,35 @@
+{
+  "requested_law_draws": 192,
+  "ready": 192,
+  "retained_refused": 1,
+  "moments": [
+    {
+      "family": "normal",
+      "draws": 64,
+      "observed_mean": 95.47106558179962,
+      "analytic_mean": 96.0,
+      "mean_standard_error": 1.0,
+      "deviation_in_standard_errors": -0.5289344182003788
+    },
+    {
+      "family": "uniform",
+      "draws": 64,
+      "observed_mean": 96.64443020341402,
+      "analytic_mean": 96.0,
+      "mean_standard_error": 2.309401076758503,
+      "deviation_in_standard_errors": 0.2790464635612564
+    },
+    {
+      "family": "beta",
+      "draws": 64,
+      "observed_mean": 90.9397735982421,
+      "analytic_mean": 89.6,
+      "mean_standard_error": 1.6,
+      "deviation_in_standard_errors": 0.837358498901315
+    }
+  ],
+  "lifecycle_matches": 9,
+  "trained": 0,
+  "production_sha256": "8596b9f110712252ae64656c5c5d2a8dc96c44863d48456e608067495c42efa8",
+  "driver_sha256": "eb769c91aa4b078049161e96d0880564c65439d3f97c810cba45adb15c142c7c"
+}
