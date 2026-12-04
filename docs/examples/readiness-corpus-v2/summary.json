@@ -1,0 +1,65 @@
+{
+  "corpus": "finite-r0-readiness-v2",
+  "requested": 1000,
+  "counts": {
+    "family": {
+      "linear": 144,
+      "polynomial": 144,
+      "gp": 144,
+      "network": 144,
+      "direct": 142,
+      "oblivious": 141,
+      "fitted": 141
+    },
+    "task_type": {
+      "regression": 334,
+      "binary": 333,
+      "multiclass": 333
+    },
+    "features": {
+      "2": 371,
+      "8": 315,
+      "32": 314
+    },
+    "depth": {
+      "2": 504,
+      "4": 496
+    },
+    "hidden_width": {
+      "8": 504,
+      "16": 496
+    },
+    "regime": {
+      "lower-noise": 504,
+      "higher-noise": 496
+    }
+  },
+  "generation_states": {
+    "SAVED": 1000
+  },
+  "report_states": {
+    "REPORTED": 1000
+  },
+  "gallery": {
+    "requested": 50,
+    "available": 50,
+    "selection": "uniform requested IDs before loading or fitting; no replacement"
+  },
+  "backend_versions": {
+    "numpy": "2.5.5",
+    "scikit-learn": "1.9.1",
+    "lightgbm": "4.7.0"
+  },
+  "baseline_protocol": {
+    "seed": 0,
+    "train_rows": 128,
+    "holdout_rows": 64
+  },
+  "strata": 198,
+  "training_consumed": 0,
+  "selection_applied": false,
+  "source_equivalence": "NOT_VERIFIED",
+  "native_generator_correctness": "NOT_ASSESSED",
+  "downstream_benefit": "NOT_MEASURED",
+  "timing_context": "Concurrent repository tests; not uncontended throughput"
+}
