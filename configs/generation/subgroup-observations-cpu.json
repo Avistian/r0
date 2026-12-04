@@ -1,0 +1,78 @@
+{
+  "recipe": {
+    "rows": 16,
+    "features": 3,
+    "signal_features": 2,
+    "active_features": 2,
+    "context_rows": 8,
+    "split": 0,
+    "noise_ratio": 0.0,
+    "task_type": "regression",
+    "classes": 0,
+    "separation": 1.0,
+    "class_offsets": [],
+    "version": "linear-v1"
+  },
+  "seed": 30,
+  "count": 2,
+  "max_seconds": 30,
+  "max_bytes": 8000000,
+  "start": 7,
+  "group_size": 1,
+  "device": "cpu",
+  "sampling": null,
+  "causal_limits": null,
+  "construction": null,
+  "observation": {
+    "seed": 42,
+    "latent": [],
+    "latent_provenance": null,
+    "version": "ordered-observation-request-v1",
+    "sequence": {
+      "limits": {
+        "node_channels": 1024,
+        "nodes": 1024,
+        "parameters": 1000000,
+        "total_channels": 8192,
+        "working_bytes": 268435456
+      },
+      "stages": [
+        {
+          "kind": "subgroup",
+          "controls": {
+            "plan": {
+              "column": 2,
+              "weights": [
+                1,
+                4
+              ],
+              "intercepts": [
+                -1.0,
+                2.0
+              ],
+              "interaction_columns": [
+                0
+              ],
+              "interaction_weights": [
+                [
+                  0.5
+                ],
+                [
+                  -0.5
+                ]
+              ],
+              "projection_scale": 0.25,
+              "shock_scales": [
+                0.0,
+                0.2
+              ],
+              "vocabulary": [],
+              "version": "r0-subgroup-observation-v1"
+            }
+          }
+        }
+      ],
+      "version": "r0-observation-sequence-plan-v1"
+    }
+  }
+}

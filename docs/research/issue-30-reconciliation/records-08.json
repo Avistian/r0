@@ -1,0 +1,721 @@
+[
+  {
+    "id": "OP.observation.41",
+    "requirement": "Imbalanced subgroups",
+    "disposition": "INTERFACE_30",
+    "owners": [
+      30
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": []
+  },
+  {
+    "id": "OP.observation.42",
+    "requirement": "Subgroup intercepts",
+    "disposition": "INTERFACE_30",
+    "owners": [
+      30
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": []
+  },
+  {
+    "id": "OP.observation.43",
+    "requirement": "Subgroup one-hot projections",
+    "disposition": "INTERFACE_30",
+    "owners": [
+      30
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": []
+  },
+  {
+    "id": "OP.observation.44",
+    "requirement": "Subgroup-continuous interactions",
+    "disposition": "INTERFACE_30",
+    "owners": [
+      30
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": []
+  },
+  {
+    "id": "OP.observation.45",
+    "requirement": "Volatility shock module",
+    "disposition": "INTERFACE_30",
+    "owners": [
+      30
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": []
+  },
+  {
+    "id": "OP.observation.46",
+    "requirement": "Posthoc shared latent confounding",
+    "disposition": "INTERFACE_30",
+    "owners": [
+      30
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": []
+  },
+  {
+    "id": "OP.observation.47",
+    "requirement": "Spurious support shortcuts",
+    "disposition": "INTERFACE_30",
+    "owners": [
+      30
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": []
+  },
+  {
+    "id": "OP.observation.48",
+    "requirement": "Affine query covariate shift",
+    "disposition": "INTERFACE_30",
+    "owners": [
+      30
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": []
+  },
+  {
+    "id": "OP.observation.49",
+    "requirement": "Low/mild/hard profiles",
+    "disposition": "INTERFACE_30",
+    "owners": [
+      30
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": []
+  },
+  {
+    "id": "OP.observation.50",
+    "requirement": "Linear curriculum",
+    "disposition": "INTERFACE_30",
+    "owners": [
+      30
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": []
+  },
+  {
+    "id": "OP.observation.51",
+    "requirement": "Cosine curriculum",
+    "disposition": "INTERFACE_30",
+    "owners": [
+      30
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": []
+  },
+  {
+    "id": "OP.observation.52",
+    "requirement": "Step curriculum",
+    "disposition": "INTERFACE_30",
+    "owners": [
+      30
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": []
+  },
+  {
+    "id": "OP.observation.53",
+    "requirement": "Task rejection/resampling",
+    "disposition": "INTERFACE_30",
+    "owners": [
+      30
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": []
+  },
+  {
+    "id": "OP.temporal.01",
+    "requirement": "Nonlinear VAR structural mechanism",
+    "disposition": "INTERFACE_39",
+    "owners": [
+      39
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": []
+  },
+  {
+    "id": "OP.temporal.02",
+    "requirement": "Seasonal target drift",
+    "disposition": "INTERFACE_39",
+    "owners": [
+      39
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": []
+  },
+  {
+    "id": "OP.temporal.03",
+    "requirement": "Abrupt regime drift",
+    "disposition": "INTERFACE_39",
+    "owners": [
+      39
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": []
+  },
+  {
+    "id": "OP.temporal.04",
+    "requirement": "Sigmoid regime drift",
+    "disposition": "INTERFACE_39",
+    "owners": [
+      39
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": []
+  },
+  {
+    "id": "TA.intervention.01",
+    "requirement": "Shared graph/order/readout environments",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": [
+      "docs/issue-28-option-progress.md:169",
+      "docs/issue-28-sampled-convolution-policies.md:3",
+      "docs/issue-28-sampled-intervention-policies.md:5"
+    ]
+  },
+  {
+    "id": "TA.intervention.02",
+    "requirement": "Uniform non-label intervention selection",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": []
+  },
+  {
+    "id": "TA.intervention.03",
+    "requirement": "Observed-node intervention",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": []
+  },
+  {
+    "id": "TA.intervention.04",
+    "requirement": "Hidden-node intervention",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": []
+  },
+  {
+    "id": "TA.intervention.05",
+    "requirement": "Hard constant intervention",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "SCOPED_EVIDENCE_PROPOSED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": []
+  },
+  {
+    "id": "TA.intervention.06",
+    "requirement": "Uniform base-range hard value",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": []
+  },
+  {
+    "id": "TA.intervention.07",
+    "requirement": "Same-family soft parameter resampling",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": []
+  },
+  {
+    "id": "TA.intervention.08",
+    "requirement": "Fresh-noise population comparison",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "SCOPED_EVIDENCE_PROPOSED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": []
+  },
+  {
+    "id": "TA.intervention.09",
+    "requirement": "Five-percent non-label node budget",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": []
+  },
+  {
+    "id": "TA.boundary.01",
+    "requirement": "Label-frequency reweighting",
+    "disposition": "INTERFACE_30",
+    "owners": [
+      30
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": []
+  },
+  {
+    "id": "TA.boundary.02",
+    "requirement": "Covariate-distance reweighting",
+    "disposition": "INTERFACE_30",
+    "owners": [
+      30
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": []
+  },
+  {
+    "id": "TA.boundary.03",
+    "requirement": "Within-class conditional reweighting",
+    "disposition": "INTERFACE_30",
+    "owners": [
+      30
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": []
+  },
+  {
+    "id": "TA.boundary.04",
+    "requirement": "KL0.1 shift-strength calibration",
+    "disposition": "INTERFACE_30",
+    "owners": [
+      30
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": []
+  },
+  {
+    "id": "TA.boundary.05",
+    "requirement": "Environment support/query assembly",
+    "disposition": "INTERFACE_30",
+    "owners": [
+      30
+    ],
+    "semantic_review": "REVIEW_REQUIRED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": []
+  },
+  {
+    "id": "ACT.tanh",
+    "requirement": "tanh",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "SCOPED_EVIDENCE_PROPOSED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": []
+  },
+  {
+    "id": "ACT.leaky_relu",
+    "requirement": "leaky_relu",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "SCOPED_EVIDENCE_PROPOSED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": []
+  },
+  {
+    "id": "ACT.elu",
+    "requirement": "elu",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "SCOPED_EVIDENCE_PROPOSED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": []
+  },
+  {
+    "id": "ACT.identity",
+    "requirement": "identity",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "SCOPED_EVIDENCE_PROPOSED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": []
+  },
+  {
+    "id": "ACT.selu",
+    "requirement": "selu",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "SCOPED_EVIDENCE_PROPOSED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": []
+  },
+  {
+    "id": "ACT.silu",
+    "requirement": "silu",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "SCOPED_EVIDENCE_PROPOSED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": []
+  },
+  {
+    "id": "ACT.relu",
+    "requirement": "relu",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "SCOPED_EVIDENCE_PROPOSED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": []
+  },
+  {
+    "id": "ACT.softplus",
+    "requirement": "softplus",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "SCOPED_EVIDENCE_PROPOSED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": []
+  },
+  {
+    "id": "ACT.relu6",
+    "requirement": "relu6",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "SCOPED_EVIDENCE_PROPOSED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": []
+  },
+  {
+    "id": "ACT.hardtanh",
+    "requirement": "hardtanh",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "SCOPED_EVIDENCE_PROPOSED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": []
+  },
+  {
+    "id": "ACT.sign",
+    "requirement": "sign",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "SCOPED_EVIDENCE_PROPOSED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": []
+  },
+  {
+    "id": "ACT.gaussian_bump",
+    "requirement": "gaussian_bump",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "SCOPED_EVIDENCE_PROPOSED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": []
+  },
+  {
+    "id": "ACT.exp",
+    "requirement": "exp",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "SCOPED_EVIDENCE_PROPOSED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": []
+  },
+  {
+    "id": "ACT.sqrt_abs",
+    "requirement": "sqrt_abs",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "SCOPED_EVIDENCE_PROPOSED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": []
+  },
+  {
+    "id": "ACT.interval_abs_le_1",
+    "requirement": "interval_abs_le_1",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "SCOPED_EVIDENCE_PROPOSED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": []
+  },
+  {
+    "id": "ACT.sin",
+    "requirement": "sin",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "SCOPED_EVIDENCE_PROPOSED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": []
+  },
+  {
+    "id": "ACT.square",
+    "requirement": "square",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "SCOPED_EVIDENCE_PROPOSED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": []
+  },
+  {
+    "id": "ACT.abs",
+    "requirement": "abs",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "SCOPED_EVIDENCE_PROPOSED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": []
+  },
+  {
+    "id": "ACT.log",
+    "requirement": "log",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "SCOPED_EVIDENCE_PROPOSED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": []
+  },
+  {
+    "id": "ACT.sigmoid",
+    "requirement": "sigmoid",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "SCOPED_EVIDENCE_PROPOSED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": []
+  },
+  {
+    "id": "ACT.rank",
+    "requirement": "rank",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "SCOPED_EVIDENCE_PROPOSED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": []
+  },
+  {
+    "id": "ACT.power",
+    "requirement": "power",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "SCOPED_EVIDENCE_PROPOSED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": []
+  },
+  {
+    "id": "ACT.smooth_relu",
+    "requirement": "smooth_relu",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "SCOPED_EVIDENCE_PROPOSED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": []
+  },
+  {
+    "id": "ACT.step",
+    "requirement": "step",
+    "disposition": "REQUIRED_28",
+    "owners": [
+      28
+    ],
+    "semantic_review": "SCOPED_EVIDENCE_PROPOSED",
+    "source_acceptance": "NOT_VERIFIED",
+    "final_acceptance": "PENDING",
+    "action": "RECONCILE_EXACT_REQUIREMENT",
+    "navigation_only": []
+  }
+]

@@ -1,0 +1,112 @@
+{
+  "scope": "OP.observation.40\u201345 authored regression adaptation",
+  "source_law": "UNDISCLOSED",
+  "literal_expected": [
+    17.0,
+    19.0,
+    21.0,
+    23.0
+  ],
+  "literal_actual": [
+    17.0,
+    19.0,
+    21.0,
+    23.0
+  ],
+  "vocabulary": [
+    "group-0",
+    "group-1"
+  ],
+  "receipt": {
+    "plan": {
+      "column": 1,
+      "weights": [
+        0,
+        1
+      ],
+      "intercepts": [
+        3.0,
+        5.0
+      ],
+      "interaction_columns": [
+        0
+      ],
+      "interaction_weights": [
+        [
+          1.0
+        ],
+        [
+          2.0
+        ]
+      ],
+      "projection_scale": 0.0,
+      "shock_scales": [],
+      "vocabulary": [],
+      "version": "r0-subgroup-observation-v1"
+    },
+    "binding": "d0b18f0a1103cb8179d648f75c7cb9ca321da788155689c242bcd99eda7af608",
+    "tickets": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "groups": [
+      1,
+      1,
+      1,
+      1
+    ],
+    "counts": [
+      0,
+      4
+    ],
+    "raw_projection": [
+      0.0,
+      0.0
+    ],
+    "raw_shocks": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "target_delta": [
+      7.0,
+      9.0,
+      11.0,
+      13.0
+    ],
+    "initial": {
+      "engine": "PCG64",
+      "payload": "{\"bit_generator\":\"PCG64\",\"state\":{\"state\":208745520555909116978795849195383758904,\"inc\":261136684632268670825940853076396136793},\"has_uint32\":0,\"uinteger\":0}",
+      "digest": "04b6ae893e623da739f684028dbcb4840848c8e1dc2f81a49c49590e5d126fc3",
+      "numpy_version": "2.5.5",
+      "version": "numpy-generator-json-v1"
+    },
+    "final": {
+      "engine": "PCG64",
+      "payload": "{\"bit_generator\":\"PCG64\",\"state\":{\"state\":208745520555909116978795849195383758904,\"inc\":261136684632268670825940853076396136793},\"has_uint32\":0,\"uinteger\":0}",
+      "digest": "04b6ae893e623da739f684028dbcb4840848c8e1dc2f81a49c49590e5d126fc3",
+      "numpy_version": "2.5.5",
+      "version": "numpy-generator-json-v1"
+    }
+  },
+  "delivery": [
+    {
+      "task_id": 7,
+      "archive_sha256": "4bbb599f1f1edf96295ed9475c0f8f9d5e5d5b91936cf19150af654f3b20596e",
+      "saved_online_identity": "PASS",
+      "source_restore": "PASS"
+    },
+    {
+      "task_id": 8,
+      "archive_sha256": "fe8e95d01449248b4d3cb8a0916badb5adff3411abee65b5f626231d1297398d",
+      "saved_online_identity": "PASS",
+      "source_restore": "PASS"
+    }
+  ],
+  "resume": "PASS",
+  "trained": 0,
+  "difficulty": "NOT_MEASURED"
+}

@@ -1,39 +1,69 @@
-# Full-suite CI sharding
+# Full-suite test sharding
 
 The completed serial baseline [run 46238862179](https://github.com/Avistian/r0/actions/runs/46238862179)
 spent 8,561 seconds in pytest (7,492 passed, one skipped), out of approximately
 8,681 seconds overall. The first ten percent of tests consumed about 78 minutes.
-Splitting contiguous folders or blocks would leave strongly unequal jobs.
 
-CI now collects the whole suite on six isolated hosted runners, sorts the complete
-pytest node IDs, and assigns every sixth ID to each runner. Parametrized cases
-are distributed individually. Static checks and existing walkthroughs run in a
-separate job. No tests, parametrizations, assertions or socket restrictions are
-removed. Local `make check` still runs the full suite serially.
+CI runs the whole suite on twelve isolated hosted runners. Static checks and the
+existing walkthroughs run in a separate job. No tests, parametrizations,
+assertions or socket restrictions are removed.
 
-Each shard saves a collection/selection/completion receipt, JUnit timings, and
-the 30 slowest test durations. The final `checks` job requires every job to pass
-and verifies that all shards collected the same suite and finished every test
-exactly once. Missing artifacts, collection drift, omissions and duplicate
-execution fail the gate. Expected pytest skips retain their existing semantics.
+## Balanced assignment
 
-To reproduce a shard locally using the existing verification environment:
+Every shard collects the complete suite and computes the same assignment.
+Whole test files are placed, most expensive first, on the shard with the least
+recorded time so far, so module fixtures run once. File costs come from
+`scripts/test_shard_durations.json`, recorded from the six-shard
+[run 46256404725](https://github.com/Avistian/r0/actions/runs/46256404725) (549 files,
+7,930 test-seconds). It keeps the 155 files that took at least ten seconds. Every
+other file, including new ones, costs its collected test count times the mean
+per-test time of those cheaper files (0.112 s). This keeps the record small
+while matching the balance of a full per-file record. A stale record can only
+make shards uneven; it cannot drop or repeat a test.
+
+The previous round-robin split over six runners finished its shards between 16
+and 27 minutes. With the recorded costs, twelve balanced shards each hold about
+11 minutes of tests. The largest file, `tests/explorer/test_causal_session.py`
+(about 8.6 minutes), bounds what more shards can gain without splitting files.
+
+## Receipts and the gate
+
+Each shard saves a collection/selection/completion receipt with per-test
+durations, JUnit timings and the 30 slowest test durations. The final `checks`
+job requires every job to pass and verifies that all shards collected the same
+suite, that their selections partition it, and that each shard finished exactly
+its selection, so every test ran exactly once. Missing artifacts, collection drift, omissions and
+duplicate execution fail the gate. Expected pytest skips keep their semantics; a
+shard that receives no files passes with an empty selection.
+
+To refresh the duration record, download a passing run's `test-shard-*`
+artifacts into one directory and run:
 
 ```sh
 python3 scripts/run_check.py python scripts/test_shards.py \
-  --count 6 --index 0 --out /tmp/r0-test-shards
+  --record-durations --count 12 --out DIR
 ```
 
-Run indices zero through five with the same checkout and output directory, then:
+## Local runs
+
+`make test` and `make check` use the fast regression selection in
+`tests/fast-suite.txt`. The full suite remains a separate explicit command and is
+still required by CI. A fast-suite pass is not an exhaustive acceptance result.
+
+
+`make test-all` (and so `make check-all`) runs the same balanced shards as parallel
+local processes with one BLAS/OpenMP thread each, then verifies the receipts.
+It uses up to eight processes; set `TEST_JOBS=N` to change this. Each process
+has its own pytest temporary directory and no pytest cache. A failing shard
+prints the end of its log; full logs are under `TEST_OUT` (by default a
+per-checkout directory in `/tmp`). `make test-serial` runs plain `pytest`.
+
+To reproduce one CI shard:
 
 ```sh
 python3 scripts/run_check.py python scripts/test_shards.py \
-  --verify --count 6 --out /tmp/r0-test-shards
+  --count 12 --index 0 --out /tmp/r0-test-shards
 ```
 
-The initial current collection contained 8,103 cases, distributed as three shards
-of 1,351 and three of 1,350. These are collection counts, not a claim that the
-new full suite has passed. Actual hosted speedup must be measured on the new
-workflow. Six shards do not guarantee a sixfold improvement: test costs vary,
-module fixtures repeat across processes, and runner availability affects queue
-time. No additional dependency or paid runner configuration is introduced.
+Run indices 0 through 11 with the same checkout and output directory, then
+verify with `--verify --count 12`.

@@ -1,0 +1,14 @@
+{
+  "executed_script_sha256": "d70ec1af13a8900b19274a498967c2c6e7e7fdf5ce539fb1b63f43ddbfd595b5",
+  "published_script_sha256": "d70ec1af13a8900b19274a498967c2c6e7e7fdf5ce539fb1b63f43ddbfd595b5",
+  "packaging_delta": "None. Final receipt executed after strict input-object validation was finalized.",
+  "base_commit": "4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+  "feature_sha256": {
+    "src/r0/modules/priors/lib/entropy_selector.py": "879d5a921e00bedd75132bf077a862de42b1b43adaf0e41c7b86e9df246546ec",
+    "src/r0/modules/priors/lib/diversity_selector.py": "c0e4b8e63d9b9cda512dd1df48e930bbea0c054864a71a8d10ab9148d32f8be0",
+    "src/r0/modules/priors/lib/diverse_observation.py": "8da481426f0de950cd02a5c11957d5f27f565cca0011954cbd33b2c3f97336bb",
+    "src/r0/modules/priors/lib/diverse_observation_decoding.py": "81d611f2755d585ffc9b1964f6464435d27f34dee75201b99a52d8009270ff3b",
+    "src/r0/modules/priors/lib/network_observation_api.py": "c130d015a12f5a5ee4888aba10dc6608eb6e67db9fe4614a06f2db18e0828774",
+    "src/r0/modules/generation/lib/diverse_observation_construction.py": "af0aec639625ca6f0aa880f9a7cd293aaace523d220598b734056789598e4156"
+  }
+}

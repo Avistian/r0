@@ -76,6 +76,7 @@ def test_network_saved_selection_query_invariance_and_inspection(method: str):
     changed = tuple(tuple(v + 1 for v in row) for row in graph.calibration)
     with pytest.raises(ValueError, match="calibration"):
         replace(graph, calibration=changed)
+    assert isinstance(graph.selection, p.DiversitySelection)
     with pytest.raises(ValueError, match="selected channels"):
         replace(
             graph, selection=replace(graph.selection, iterations=float(graph.selection.iterations))

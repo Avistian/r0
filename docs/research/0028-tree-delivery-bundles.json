@@ -1,5 +1,5 @@
 {
-  "baseline": "d2d6569616b960d73184b295d8322ec272dbd7f4",
+  "baseline": "4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
   "scope": "Evidence references and component contracts; no whole-option acceptance implied",
   "bundles": {
     "fitted": {
@@ -17,16 +17,19 @@
         "tests/priors/test_fitted_trees.py",
         "tests/priors/test_fitted_lifecycles.py",
         "tests/priors/test_mitra_population.py",
-        "tests/priors/test_mitra_task.py"
+        "tests/priors/test_mitra_task.py",
+        "tests/test_tree_compatibility_evidence.py"
       ],
       "contracts": [
         "docs/issue-28-fitted-population-lifecycles.md",
         "docs/issue-28-mitra-option-audit.md",
-        "docs/issue-29-forest-resampling.md"
+        "docs/issue-29-forest-resampling.md",
+        "docs/issue-29-backend-compatibility.md"
       ],
       "examples": [
         "configs/generation/mitra-cpu.json",
-        "configs/generation/sampled-forest-resampling-cpu.json"
+        "configs/generation/sampled-forest-resampling-cpu.json",
+        "scripts/verify_tree_compatibility/run.py"
       ]
     },
     "recursive": {
@@ -116,14 +119,18 @@
         "tests/priors/test_xgboost_fitting.py",
         "tests/priors/test_xgboost_vector.py",
         "tests/priors/test_xgboost_population_fit.py",
-        "tests/priors/test_population_xgboost_parameters.py"
+        "tests/priors/test_population_xgboost_parameters.py",
+        "tests/test_tree_compatibility_evidence.py"
       ],
       "contracts": [
         "docs/issue-28-xgboost-vector.md",
         "docs/issue-28-xgboost-population.md",
-        "docs/issue-28-population-xgboost-parameters.md"
+        "docs/issue-28-population-xgboost-parameters.md",
+        "docs/issue-29-backend-compatibility.md"
       ],
-      "examples": []
+      "examples": [
+        "scripts/verify_tree_compatibility/run.py"
+      ]
     },
     "direct-edge": {
       "entry_points": [
@@ -169,9 +176,12 @@
       "contracts": [
         "docs/research/0028-fitted-tree-source-laws.md",
         "docs/issue-28-tabicl-option-audit.md",
-        "docs/issue-30-coverage-plans.md"
+        "docs/issue-30-coverage-plans.md",
+        "docs/issue-30-population-fit-coverage.md"
       ],
-      "examples": []
+      "examples": [
+        "configs/generation/mlp-population-forest-mixture-cpu.json"
+      ]
     }
   }
 }

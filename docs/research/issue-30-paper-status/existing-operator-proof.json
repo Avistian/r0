@@ -1,0 +1,127 @@
+{
+  "version": "existing-operator-proof-reconciliation-v1",
+  "production_baseline": "4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+  "execution_checkout_docs_head": "ab9181e",
+  "status": "208 existing tests passed in63.33s",
+  "scope": "Inspected existing literal/scalar/RNG oracles and documented archived component witnesses; no new numerical campaign, no independent reviewer acceptance, no full source-profile equivalence.",
+  "updated_ids": [
+    "G1.boundary.01",
+    "G1.boundary.02",
+    "I1.boundary.03",
+    "I1.boundary.04",
+    "K1.boundary.01",
+    "K1.boundary.02",
+    "K1.boundary.03",
+    "K1.boundary.06",
+    "K1.boundary.07",
+    "L2.boundary.02",
+    "L2.boundary.03",
+    "L2.boundary.04",
+    "L2.boundary.05",
+    "OP.observation.03",
+    "OP.observation.05",
+    "OP.observation.06",
+    "OP.observation.07",
+    "OP.observation.08",
+    "OP.observation.09",
+    "OP.observation.10",
+    "OP.observation.11",
+    "OP.observation.12",
+    "OP.observation.13",
+    "OP.observation.14",
+    "OP.observation.15",
+    "OP.observation.16",
+    "OP.observation.19",
+    "OP.observation.20",
+    "OP.observation.21",
+    "OP.observation.23",
+    "OP.observation.24",
+    "OP.observation.25",
+    "OP.observation.26",
+    "OP.observation.27",
+    "OP.observation.28",
+    "OP.observation.29",
+    "OP.observation.31",
+    "OP.observation.32",
+    "OP.observation.33",
+    "OP.observation.34",
+    "OP.observation.35",
+    "OP.observation.38",
+    "OP.observation.39",
+    "OP.observation.46",
+    "OP.observation.48",
+    "P2.boundary.01"
+  ],
+  "tests": [
+    {
+      "path": "tests/priors/test_count_measurement.py",
+      "sha256": "26421625d5b6419361031a2e3a5152e5aabc44364948fdb7b5af3a4f56fdf81e",
+      "current_replay": "PASS"
+    },
+    {
+      "path": "tests/priors/test_imputation.py",
+      "sha256": "7e051cd973b477f7dbd2ddeae8f1d5949173523d09adb11f043fecd53696c774",
+      "current_replay": "PASS"
+    },
+    {
+      "path": "tests/priors/test_latent_confounding.py",
+      "sha256": "47c2582eeebe3bc564710a266cc244c364c171e83c3e36ccdf2b6d6e643a6a94",
+      "current_replay": "PASS"
+    },
+    {
+      "path": "tests/priors/test_linear_measurement.py",
+      "sha256": "264c758d049aa1048fb3175d98bfd83601a10cf1346035e4c21aa379cb1ffb38",
+      "current_replay": "PASS"
+    },
+    {
+      "path": "tests/priors/test_marginal_measurement.py",
+      "sha256": "0695fd7029dca960a0a6385b1549054e9fd55e0826aadae66dc8b3c62e85a924",
+      "current_replay": "PASS"
+    },
+    {
+      "path": "tests/priors/test_measurement_pipeline.py",
+      "sha256": "8d18de0b93fe5b996d37271e1362b8a5d59c0434b9d3db9250bbae1921d6cd81",
+      "current_replay": "PASS"
+    },
+    {
+      "path": "tests/priors/test_missingness.py",
+      "sha256": "9c7d86eecf2655680eb9ad2fdc183cdea75600d7196ea3f568d73b5545ce9f95",
+      "current_replay": "PASS"
+    },
+    {
+      "path": "tests/priors/test_quadratic_measurement.py",
+      "sha256": "2fefe16e9bc4de290e71057464bea8b1844e54b2da0f68c1f941938e579fba18",
+      "current_replay": "PASS"
+    },
+    {
+      "path": "tests/priors/test_quantile_map.py",
+      "sha256": "2025a1f121e0df3b28ffc2ebe1659f36d77225db0575668bfcfa65c5bb73022c",
+      "current_replay": "PASS"
+    },
+    {
+      "path": "tests/priors/test_query_shift.py",
+      "sha256": "e284b22b41ae61356e6962407f5f8828cd371db36a1402142b59a532fc63a65e",
+      "current_replay": "PASS"
+    },
+    {
+      "path": "tests/priors/test_tabicl_conversion_math.py",
+      "sha256": "76f90ccb26a67d4eb60f802ea951d839f8e64f94ea5daff9d378a470b5992f98",
+      "current_replay": "NOT_RERUN; existing inspected source conversion proof"
+    },
+    {
+      "path": "tests/priors/test_target_mixture_noise.py",
+      "sha256": "bc100ad70f848b75a3566d33f9aa8ae38612ea92669141aa399e0a8ff373552b",
+      "current_replay": "PASS"
+    },
+    {
+      "path": "tests/priors/test_target_noise.py",
+      "sha256": "e1f6eb66beff9ea5f955ee898b2f1bae0b74bd7c1f2ec5a743250750496464e6",
+      "current_replay": "PASS"
+    },
+    {
+      "path": "tests/priors/test_target_transforms.py",
+      "sha256": "31952386386d222489c700a9ff4e4cdd92b52d0537f49c5a22ec2058ca1a6a2f",
+      "current_replay": "PASS"
+    }
+  ]
+}

@@ -1,0 +1,267 @@
+[
+  {
+    "original": {
+      "id": "OP.observation.35",
+      "option": "Target censoring",
+      "source": "OP 2.2/2.3/2.4",
+      "disposition": "INTERFACE_30",
+      "notes": ""
+    },
+    "status": "implemented_verified",
+    "public_interfaces": [
+      "TargetTransformPlan",
+      "TargetTransformObservationStage"
+    ],
+    "documentation": [
+      "docs/issue-30-target-transforms.md"
+    ],
+    "verified_scope": "Eight explicit deterministic regression maps are checked against literal formulas, order and row-locality; original values/units, masks, archive restoration and transform-before-noise custody are retained.",
+    "remaining": "Only the matching explicit map is verified: power/log for skew/tail transformations, bounded tanh, and clipping-style censoring. No source transform hyperprior, guaranteed skew correction, population tail law or survival/event process is inferred.",
+    "evidence": [
+      "tests/priors/test_target_transforms.py",
+      "docs/research/issue-30-paper-status/existing-operator-proof.json"
+    ],
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "next_owner": "issue30"
+  },
+  {
+    "original": {
+      "id": "OP.observation.36",
+      "option": "Support-quantile classes",
+      "source": "OP 2.2/2.3/2.4",
+      "disposition": "INTERFACE_30",
+      "notes": ""
+    },
+    "status": "implemented_verified",
+    "public_interfaces": [
+      "ClassFrequencyRecipe",
+      "ClassFrequencyPrior",
+      "fit_class_frequencies",
+      "validate_class_frequency_task"
+    ],
+    "documentation": [
+      "docs/issue-28-class-frequencies.md",
+      "docs/issue-30-frequency-campaign.md"
+    ],
+    "verified_scope": "Existing ClassFrequencyRecipe(population='support') fits only original context labels, retains original targets/fit rows and uses frozen linear empirical quantiles for queries. Independent Gamma/quantile arithmetic and saved 256-task support/population campaign are documented. This corrects the earlier erroneous independent-calibration-only description.",
+    "remaining": "O’Prior concentrations/threshold law and whole source profile remain undisclosed; the existing Dirichlet-mass quantile adapter is an explicit adaptation, not exact O’Prior reproduction.",
+    "evidence": [
+      "tests/generation/test_class_frequency_datasets.py",
+      "tests/priors/test_class_frequency.py",
+      "docs/issue-30-frequency-campaign.md"
+    ],
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "next_owner": "issue30"
+  },
+  {
+    "original": {
+      "id": "OP.observation.37",
+      "option": "Rank classes",
+      "source": "OP 2.2/2.3/2.4",
+      "disposition": "INTERFACE_30",
+      "notes": ""
+    },
+    "status": "implemented_verified",
+    "public_interfaces": [
+      "SupportRankClassPrior",
+      "ClassFrequencyRecipe"
+    ],
+    "documentation": [
+      "https://github.com/Avistian/r0/pull/206"
+    ],
+    "verified_scope": "Versioned support-only inverse-empirical-CDF rank boundaries inside existing class wrapper and fresh-source construction. Independent scalar order-statistic labels/thresholds, context indices, two saved/online tasks and legacy conversion checks.",
+    "remaining": "Exact source rank/tie rules and concentration law remain undisclosed; chosen upper ties and order statistic policy are an explicit adaptation.",
+    "evidence": [
+      "https://github.com/Avistian/r0/blob/9d15a2ea596afac786c72bf8d743017faea486dc/docs/examples/support-rank-classes/report.json"
+    ],
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "implementation_reference": "proposed PR206:9d15a2ea596afac786c72bf8d743017faea486dc",
+    "next_owner": "issue30"
+  },
+  {
+    "original": {
+      "id": "OP.observation.38",
+      "option": "Label permutation",
+      "source": "OP 2.2/2.3/2.4",
+      "disposition": "INTERFACE_30",
+      "notes": ""
+    },
+    "status": "implemented_verified",
+    "public_interfaces": [
+      "TargetNoisePlan",
+      "draw_target_noise",
+      "TargetNoiseObservationStage"
+    ],
+    "documentation": [
+      "docs/issue-30-target-noise.md"
+    ],
+    "verified_scope": "Independent Gaussian/Laplace/Student and categorical transition oracles verify the matching option. A one-hot permutation transition already implements label permutation, with exact corresponding probability-column permutation. The documented saved-task NumPy replay covers source buffers and raw RNG.",
+    "remaining": "Paper noise/severity/permutation distributions and full assembly remain unverified. Realized transition probabilities are conditional on retained source semantics, not an invented model-based quality signal.",
+    "evidence": [
+      "tests/priors/test_target_noise.py",
+      "docs/research/issue-30-paper-status/existing-operator-proof.json"
+    ],
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "next_owner": "issue30"
+  },
+  {
+    "original": {
+      "id": "OP.observation.39",
+      "option": "Label flips",
+      "source": "OP 2.2/2.3/2.4",
+      "disposition": "INTERFACE_30",
+      "notes": ""
+    },
+    "status": "implemented_verified",
+    "public_interfaces": [
+      "TargetNoisePlan",
+      "draw_target_noise",
+      "TargetNoiseObservationStage"
+    ],
+    "documentation": [
+      "docs/issue-30-target-noise.md"
+    ],
+    "verified_scope": "Independent Gaussian/Laplace/Student and categorical transition oracles verify the matching option. A one-hot permutation transition already implements label permutation, with exact corresponding probability-column permutation. The documented saved-task NumPy replay covers source buffers and raw RNG.",
+    "remaining": "Paper noise/severity/permutation distributions and full assembly remain unverified. Realized transition probabilities are conditional on retained source semantics, not an invented model-based quality signal.",
+    "evidence": [
+      "tests/priors/test_target_noise.py",
+      "docs/research/issue-30-paper-status/existing-operator-proof.json"
+    ],
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "next_owner": "issue30"
+  },
+  {
+    "original": {
+      "id": "OP.observation.40",
+      "option": "Balanced subgroups",
+      "source": "OP 2.2/2.3/2.4",
+      "disposition": "INTERFACE_30",
+      "notes": ""
+    },
+    "status": "implemented_verified",
+    "public_interfaces": [
+      "SubgroupObservationPlan",
+      "SubgroupObservationStage",
+      "apply_subgroup_observation"
+    ],
+    "documentation": [
+      "https://github.com/Avistian/r0/pull/191"
+    ],
+    "verified_scope": "Published PR191 adds explicit regression subgroup weights, intercepts, one-hot Gaussian projection, continuous interactions and Gaussian volatility, with literal/stochastic arithmetic, absent groups, source replay and two saved/online tasks. A reserved continuous column becomes categorical; no append-width claim.",
+    "remaining": "Paper parameter and mixture laws remain undisclosed. Classification subgroup target effects, full source assembly and training usefulness are not verified.",
+    "evidence": [
+      "https://github.com/Avistian/r0/blob/41326ef41cf93832f49879ca63d6198b8c5da70f/docs/examples/subgroup-observations/report.json"
+    ],
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "implementation_reference": "proposed PR191:41326ef41cf93832f49879ca63d6198b8c5da70f",
+    "next_owner": "issue30"
+  },
+  {
+    "original": {
+      "id": "OP.observation.41",
+      "option": "Imbalanced subgroups",
+      "source": "OP 2.2/2.3/2.4",
+      "disposition": "INTERFACE_30",
+      "notes": ""
+    },
+    "status": "implemented_verified",
+    "public_interfaces": [
+      "SubgroupObservationPlan",
+      "SubgroupObservationStage",
+      "apply_subgroup_observation"
+    ],
+    "documentation": [
+      "https://github.com/Avistian/r0/pull/191"
+    ],
+    "verified_scope": "Published PR191 adds explicit regression subgroup weights, intercepts, one-hot Gaussian projection, continuous interactions and Gaussian volatility, with literal/stochastic arithmetic, absent groups, source replay and two saved/online tasks. A reserved continuous column becomes categorical; no append-width claim.",
+    "remaining": "Paper parameter and mixture laws remain undisclosed. Classification subgroup target effects, full source assembly and training usefulness are not verified.",
+    "evidence": [
+      "https://github.com/Avistian/r0/blob/41326ef41cf93832f49879ca63d6198b8c5da70f/docs/examples/subgroup-observations/report.json"
+    ],
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "implementation_reference": "proposed PR191:41326ef41cf93832f49879ca63d6198b8c5da70f",
+    "next_owner": "issue30"
+  },
+  {
+    "original": {
+      "id": "OP.observation.42",
+      "option": "Subgroup intercepts",
+      "source": "OP 2.2/2.3/2.4",
+      "disposition": "INTERFACE_30",
+      "notes": ""
+    },
+    "status": "implemented_verified",
+    "public_interfaces": [
+      "SubgroupObservationPlan",
+      "SubgroupObservationStage",
+      "apply_subgroup_observation"
+    ],
+    "documentation": [
+      "https://github.com/Avistian/r0/pull/191"
+    ],
+    "verified_scope": "Published PR191 adds explicit regression subgroup weights, intercepts, one-hot Gaussian projection, continuous interactions and Gaussian volatility, with literal/stochastic arithmetic, absent groups, source replay and two saved/online tasks. A reserved continuous column becomes categorical; no append-width claim.",
+    "remaining": "Paper parameter and mixture laws remain undisclosed. Classification subgroup target effects, full source assembly and training usefulness are not verified.",
+    "evidence": [
+      "https://github.com/Avistian/r0/blob/41326ef41cf93832f49879ca63d6198b8c5da70f/docs/examples/subgroup-observations/report.json"
+    ],
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "implementation_reference": "proposed PR191:41326ef41cf93832f49879ca63d6198b8c5da70f",
+    "next_owner": "issue30"
+  },
+  {
+    "original": {
+      "id": "OP.observation.43",
+      "option": "Subgroup one-hot projections",
+      "source": "OP 2.2/2.3/2.4",
+      "disposition": "INTERFACE_30",
+      "notes": ""
+    },
+    "status": "implemented_verified",
+    "public_interfaces": [
+      "SubgroupObservationPlan",
+      "SubgroupObservationStage",
+      "apply_subgroup_observation"
+    ],
+    "documentation": [
+      "https://github.com/Avistian/r0/pull/191"
+    ],
+    "verified_scope": "Published PR191 adds explicit regression subgroup weights, intercepts, one-hot Gaussian projection, continuous interactions and Gaussian volatility, with literal/stochastic arithmetic, absent groups, source replay and two saved/online tasks. A reserved continuous column becomes categorical; no append-width claim.",
+    "remaining": "Paper parameter and mixture laws remain undisclosed. Classification subgroup target effects, full source assembly and training usefulness are not verified.",
+    "evidence": [
+      "https://github.com/Avistian/r0/blob/41326ef41cf93832f49879ca63d6198b8c5da70f/docs/examples/subgroup-observations/report.json"
+    ],
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "implementation_reference": "proposed PR191:41326ef41cf93832f49879ca63d6198b8c5da70f",
+    "next_owner": "issue30"
+  },
+  {
+    "original": {
+      "id": "OP.observation.44",
+      "option": "Subgroup-continuous interactions",
+      "source": "OP 2.2/2.3/2.4",
+      "disposition": "INTERFACE_30",
+      "notes": ""
+    },
+    "status": "implemented_verified",
+    "public_interfaces": [
+      "SubgroupObservationPlan",
+      "SubgroupObservationStage",
+      "apply_subgroup_observation"
+    ],
+    "documentation": [
+      "https://github.com/Avistian/r0/pull/191"
+    ],
+    "verified_scope": "Published PR191 adds explicit regression subgroup weights, intercepts, one-hot Gaussian projection, continuous interactions and Gaussian volatility, with literal/stochastic arithmetic, absent groups, source replay and two saved/online tasks. A reserved continuous column becomes categorical; no append-width claim.",
+    "remaining": "Paper parameter and mixture laws remain undisclosed. Classification subgroup target effects, full source assembly and training usefulness are not verified.",
+    "evidence": [
+      "https://github.com/Avistian/r0/blob/41326ef41cf93832f49879ca63d6198b8c5da70f/docs/examples/subgroup-observations/report.json"
+    ],
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "implementation_reference": "proposed PR191:41326ef41cf93832f49879ca63d6198b8c5da70f",
+    "next_owner": "issue30"
+  }
+]

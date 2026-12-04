@@ -1,5 +1,6 @@
 """Public source-qualified network observation component and construction receipts."""
 
+from .community_selector import CommunitySelection, CommunitySelectionPlan
 from .diverse_observation import (
     DiverseObservationRecipe,
     select_diverse_network_observations,
@@ -7,6 +8,7 @@ from .diverse_observation import (
 )
 from .diverse_observation_decoding import diverse_observation_from_dict
 from .diversity_selector import DiversitySelection, DiversitySelectionPlan, select_diverse_columns
+from .entropy_selector import EntropySelection, EntropySelectionPlan
 from .network_observation_decoding import (
     network_observation_request_from_dict,
     network_observations_from_dict,
@@ -30,6 +32,10 @@ __all__ = [
     "network_observation_request_from_dict",
     "network_observations_from_dict",
     "DiversitySelectionPlan",
+    "EntropySelectionPlan",
+    "EntropySelection",
+    "CommunitySelectionPlan",
+    "CommunitySelection",
     "DiversitySelection",
     "select_diverse_columns",
     "DiverseObservationRecipe",

@@ -1,0 +1,56 @@
+[
+  {
+    "original": {
+      "id": "P35.boundary.01",
+      "option": "Train/test grouped shifts",
+      "source": "P35 3.3",
+      "disposition": "INTERFACE_30_39",
+      "notes": ""
+    },
+    "status": "missing",
+    "public_interfaces": [],
+    "documentation": [],
+    "verified_scope": "Temporal/grouped dynamic source semantics are not implemented by ordinary IID observation or affine-shift components.",
+    "remaining": "Owned jointly with #39; preserve temporal/group semantics rather than claiming generic query shifts close them.",
+    "evidence": [],
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "next_owner": "neighbor_issue39"
+  },
+  {
+    "original": {
+      "id": "P3.boundary.01",
+      "option": "Discrete-time dynamic SCM",
+      "source": "P3 2.5",
+      "disposition": "INTERFACE_30_39",
+      "notes": ""
+    },
+    "status": "missing",
+    "public_interfaces": [],
+    "documentation": [],
+    "verified_scope": "Temporal/grouped dynamic source semantics are not implemented by ordinary IID observation or affine-shift components.",
+    "remaining": "Owned jointly with #39; preserve temporal/group semantics rather than claiming generic query shifts close them.",
+    "evidence": [],
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "next_owner": "neighbor_issue39"
+  },
+  {
+    "original": {
+      "id": "P3.boundary.02",
+      "option": "Out-of-distribution task generation",
+      "source": "P3 2.5",
+      "disposition": "INTERFACE_30_39",
+      "notes": ""
+    },
+    "status": "missing",
+    "public_interfaces": [],
+    "documentation": [],
+    "verified_scope": "Temporal/grouped dynamic source semantics are not implemented by ordinary IID observation or affine-shift components.",
+    "remaining": "Owned jointly with #39; preserve temporal/group semantics rather than claiming generic query shifts close them.",
+    "evidence": [],
+    "source_fidelity": "qualified_component_or_authored_adaptation; not full paper reproduction",
+    "implementation_reference": "main:4a5083cb604c0276b1cf0eb6a2ada02cc152f577",
+    "next_owner": "neighbor_issue39"
+  }
+]
