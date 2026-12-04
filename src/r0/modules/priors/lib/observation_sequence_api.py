@@ -2,12 +2,14 @@
 
 from .feature_rotation import FeatureRotationPlan
 from .kumo_coarsening import KumoCoarseningPlan
+from .kumo_high_cardinality import KumoHighCardinalityPlan
 from .observation_sequence import (
     ConfoundingObservationStage,
     EncodingObservationStage,
     FeatureRotationObservationStage,
     ImputationObservationStage,
     KumoCoarseningObservationStage,
+    KumoHighCardinalityObservationStage,
     MaskObservationStage,
     MeasurementObservationStage,
     MomentObservationStage,
@@ -25,6 +27,8 @@ from .observation_sequence_decoding import (
 from .observation_sequence_output import observe_sequence, validate_observation_sequence
 
 __all__ = [
+    "KumoHighCardinalityPlan",
+    "KumoHighCardinalityObservationStage",
     "KumoCoarseningPlan",
     "KumoCoarseningObservationStage",
     "ConfoundingObservationStage",

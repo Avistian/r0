@@ -1,0 +1,7 @@
+{
+  "cases": 4,
+  "columns_checked": 12,
+  "status": "PASS",
+  "driver_sha256": "4fb283c94e4b37d567c9227455cde6816399c7a02c7caa2cc5217e0407d29615",
+  "scope": "Finite integer-apportionment and rank oracle; source exponent law unknown"
+}
