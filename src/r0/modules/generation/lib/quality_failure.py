@@ -46,7 +46,13 @@ def bound_abort(payload: dict[str, Any], request: "RunRequest", task_id: int) ->
         "message",
         "prefix",
     }
-    if set(payload) != required or payload["version"] != "quality-aborted-attempts-v1":
+    projection = payload.get("version") == "quality-aborted-projection-v2"
+    if projection:
+        required.add("projection_candidate")
+    if set(payload) != required or payload["version"] not in (
+        "quality-aborted-attempts-v1",
+        "quality-aborted-projection-v2",
+    ):
         raise ValueError("invalid quality abort evidence")
     index = payload["attempt"]
     if type(index) is not int or not 0 <= index < policy.max_attempts:
@@ -72,6 +78,27 @@ def bound_abort(payload: dict[str, Any], request: "RunRequest", task_id: int) ->
         )
     ):
         raise ValueError("quality abort prefix differs from frozen rejected candidates")
+
+    if projection:
+        from r0.modules.generation.lib.quality_retry import effective_source
+        from r0.modules.generation.lib.quality_sources import replay_quality_source
+
+        candidate = payload["projection_candidate"]
+        if type(candidate) is not dict:
+            raise ValueError("projection refusal requires retained current candidate")
+        candidate = cast(dict[str, Any], candidate)
+        receipt = candidate.get("quality_retry", {})
+        if (
+            len(receipt.get("attempts", ())) != index + 1
+            or receipt.get("accepted") is not True
+            or not quality_record_matches(candidate, request, task_id, allow_unprojected=True)
+        ):
+            raise ValueError("projection refusal candidate differs")
+        last = receipt["attempts"][-1]
+        source, _ = effective_source(request, task_id, index)
+        task = replay_quality_source(last["source"], source, task_id)
+        if task.observation_truth is None or len(last["columns"]) == task.inputs.shape[1]:
+            raise ValueError("projection refusal does not require physical projection")
 
 
 def write_quality_failure(
