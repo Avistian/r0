@@ -1,0 +1,20 @@
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
++ actual - expected
+
++ ''
+- 'tabicl-pinned-depth-count-v1'
+
+    at file:///tmp/r0-explorer-sampled-xgboost-ui/scripts/sampled_xgboost_explorer_browser.mjs:45:9 {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: '',
+  expected: 'tabicl-pinned-depth-count-v1',
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.21.0
