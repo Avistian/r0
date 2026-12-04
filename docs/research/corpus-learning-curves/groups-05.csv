@@ -1,0 +1,8 @@
+key,selected_tasks,requested_repeat_pairs,available_repeat_pairs,mean,minimum,maximum
+regression|regime=lower-noise|mean_loss|forest|8->32,15,45,45,0.11568795467654241,0.0011742783265932533,0.35299803124698736
+regression|regime=lower-noise|mean_loss|linear_minus_forest|n=128,15,45,45,0.09347630360556271,-0.3146396307457667,0.3863485863630906
+regression|regime=lower-noise|mean_loss|linear_minus_forest|n=32,15,45,45,0.08796163748271209,-0.2713330696652852,0.42417461476391405
+regression|regime=lower-noise|mean_loss|linear_minus_forest|n=8,15,45,45,0.005612770741431613,-0.21457670701538653,0.29213716721975114
+regression|regime=lower-noise|mean_loss|linear|32->128,15,45,45,0.06145715314382076,-0.05796163781089861,0.29428948103119523
+regression|regime=lower-noise|mean_loss|linear|8->128,15,45,45,0.0947962410790827,-0.10708590473014037,0.44867717822804426
+regression|regime=lower-noise|mean_loss|linear|8->32,15,45,45,0.03333908793526194,-0.3257993886231438,0.39145170698907206
