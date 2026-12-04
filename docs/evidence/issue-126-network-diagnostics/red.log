@@ -1,0 +1,30 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_______ test_original_rows_disclose_relu_inactivity_and_tanh_saturation ________
+
+    def test_original_rows_disclose_relu_inactivity_and_tanh_saturation() -> None:
+        task = p.LinearRecipe(rows=16, context_rows=8, features=2, signal_features=2, active_features=2)
+        function = p.FrozenNetworkFunction(
+            2,
+            (
+                p.NetworkBlock((0,), (p.NetworkAffine(
+                    ((0.0, 0.0),) * 3, (-1.0, 0.0, 20.0), activation=p.CausalActivation("relu")
+                ),)),
+                p.NetworkBlock((1,), (p.NetworkAffine(
+                    ((0.0, 0.0, 1.0),), (0.0,), activation=p.CausalActivation("tanh")
+                ),)),
+            ),
+        )
+        run = g.RunRequest(p.NetworkRecipe(task, function), seed=3, count=1, max_seconds=30, max_bytes=8_000_000)
+        with g.OnlineDatasetStream(run) as stream:
+            generated = next(stream).task
+        original = generated.recipe_json
+        trace = p.explain_generation(generated, [9, 2, 9])
+        nodes = {n["id"]: n for n in trace["nodes"]}
+>       relu = nodes["network-block-1-expert-0-activation"]["parameters"]["inspection_diagnostics"]
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'inspection_diagnostics'
+
+tests/generation/test_network_diagnostic_trace.py:26: KeyError
+=========================== short test summary info ============================
+FAILED tests/generation/test_network_diagnostic_trace.py::test_original_rows_disclose_relu_inactivity_and_tanh_saturation

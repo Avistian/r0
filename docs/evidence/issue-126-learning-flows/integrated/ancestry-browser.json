@@ -1,0 +1,17 @@
+{
+  "status": "PASS",
+  "target_upstream": [
+    "inputs",
+    "noise",
+    "raw",
+    "signal",
+    "target",
+    "weights"
+  ],
+  "unrelated_split_faded": true,
+  "source_has_no_ancestors": true,
+  "immediate_connections_restored": true,
+  "identity_preserved": true,
+  "regeneration_resets_view": true,
+  "browser_exceptions": 0
+}
