@@ -13,6 +13,7 @@ from r0.modules.priors.lib.exact_frozen_record import exact_frozen_equal
 from r0.modules.priors.lib.generator_snapshot import GeneratorSnapshot, snapshot_generator
 from r0.modules.priors.lib.geometry_graph_request import GeometryGraphRequest
 from r0.modules.priors.lib.geometry_graph_sampling import materialize_geometry_tail
+from r0.modules.priors.lib.geometry_parent_request import GeometryParentRequest
 from r0.modules.priors.lib.geometry_pipeline_request import GeometryPipelineRequest
 from r0.modules.priors.lib.i2_graph_proposal_sampling import sample_i2_graph_proposals
 from r0.modules.priors.lib.i2_graph_proposals import I2GraphProposalRequest, SampledI2GraphProposals
@@ -23,6 +24,7 @@ from r0.modules.priors.lib.joint_pipeline_plans import sample_joint_pipeline
 from r0.modules.priors.lib.joint_pipeline_realization import JointPipelineRealization
 from r0.modules.priors.lib.joint_width_plans import JointWidthPlan, sample_joint_widths
 from r0.modules.priors.lib.materialized_joint_graph import MaterializedJointGraph
+from r0.modules.priors.lib.materialized_parent_graph import MaterializedParentGraph
 from r0.modules.priors.lib.observation_channel_layout import (
     ObservationChannelLayout,
     allocate_observation_channels,
@@ -41,14 +43,18 @@ class I2GeometryRequest:
         if (
             self.version
             != (
-                "i2-pipeline-geometry-request-v2"
+                "i2-parent-geometry-request-v3"
+                if type(self) is I2ParentGeometryRequest
+                else "i2-pipeline-geometry-request-v2"
                 if type(self) is I2PipelineGeometryRequest
                 else "i2-proposed-geometry-request-v1"
             )
             or type(self.proposals) is not I2GraphProposalRequest
             or type(self.geometry)
             is not (
-                GeometryPipelineRequest
+                GeometryParentRequest
+                if self.version == "i2-parent-geometry-request-v3"
+                else GeometryPipelineRequest
                 if self.version == "i2-pipeline-geometry-request-v2"
                 else GeometryGraphRequest
             )
@@ -81,6 +87,11 @@ class I2GeometryRequest:
 @dataclass(frozen=True, slots=True)
 class I2PipelineGeometryRequest(I2GeometryRequest):
     version: str = "i2-pipeline-geometry-request-v2"
+
+
+@dataclass(frozen=True, slots=True)
+class I2ParentGeometryRequest(I2GeometryRequest):
+    version: str = "i2-parent-geometry-request-v3"
 
 
 def accepted_geometry_request(
@@ -151,9 +162,13 @@ def plan_i2_geometry_tail(
         root_prior=geometry.root_prior,
         function_prior=geometry.function_prior,
         limits=cap,
+        composition=geometry.composition if isinstance(geometry, GeometryParentRequest) else None,
     )
     pipelines = ()
-    if isinstance(geometry, GeometryPipelineRequest):
+    if (
+        isinstance(geometry, GeometryPipelineRequest | GeometryParentRequest)
+        and geometry.pipeline_prior is not None
+    ):
         groups = [[""] * count for count in layout.converter_channels]
         for group, spans in zip(geometry.groups, layout.spans, strict=True):
             for node, start, stop in spans:
@@ -185,7 +200,7 @@ class SampledI2Geometry:
     proposals: SampledI2GraphProposals
     layout: ObservationChannelLayout | None
     widths: JointWidthPlan | None
-    graph: MaterializedJointGraph | None
+    graph: MaterializedJointGraph | MaterializedParentGraph | None
     initial: tuple[GeneratorSnapshot, ...]
     final: tuple[GeneratorSnapshot, ...]
     version: str = "sampled-i2-proposed-geometry-v1"
@@ -216,11 +231,20 @@ class SampledI2Geometry:
         if (
             self.version
             != (
-                "sampled-i2-pipeline-geometry-v2"
+                "sampled-i2-parent-geometry-v3"
+                if type(self) is SampledI2ParentGeometry
+                else "sampled-i2-pipeline-geometry-v2"
                 if type(self) is SampledI2PipelineGeometry
                 else "sampled-i2-proposed-geometry-v1"
             )
-            or type(self.request) not in (I2GeometryRequest, I2PipelineGeometryRequest)
+            or type(self.request)
+            is not (
+                I2ParentGeometryRequest
+                if type(self) is SampledI2ParentGeometry
+                else I2PipelineGeometryRequest
+                if type(self) is SampledI2PipelineGeometry
+                else I2GeometryRequest
+            )
             or type(self.proposals) is not SampledI2GraphProposals
             or type(self.initial) is not tuple
             or type(self.final) is not tuple
@@ -247,7 +271,7 @@ class SampledI2Geometry:
                 or (isinstance(self, SampledI2PipelineGeometry) and self.pipelines != ())
                 or (
                     isinstance(self, SampledI2PipelineGeometry)
-                    != isinstance(self.request, I2PipelineGeometryRequest)
+                    != isinstance(self.request, I2PipelineGeometryRequest | I2ParentGeometryRequest)
                 )
                 or not exact_frozen_equal(self.final, (*self.proposals.final, *self.initial[2:]))
             ):
@@ -260,14 +284,35 @@ class SampledI2Geometry:
             (self.layout, self.widths, self.final[0]), (layout, widths, named_final)
         ):
             raise ValueError("I2 geometry named tail differs from retained continuation")
-        if type(self.graph) is not MaterializedJointGraph:
+        if type(self.graph) is not (
+            MaterializedParentGraph
+            if isinstance(self, SampledI2ParentGeometry)
+            else MaterializedJointGraph
+        ):
             raise ValueError("accepted I2 geometry requires frozen plain graph")
         tail_initial = (*self.proposals.final, *self.initial[2:])
         from r0.modules.priors.lib.i2_pipeline_frozen import restore_pipeline_graph
 
-        if bool(pipeline_plans) != isinstance(self, SampledI2PipelineGeometry):
+        if not isinstance(self, SampledI2ParentGeometry) and bool(pipeline_plans) != isinstance(
+            self, SampledI2PipelineGeometry
+        ):
             raise ValueError("I2 pipeline envelope/request mismatch")
-        if isinstance(self, SampledI2PipelineGeometry):
+        if isinstance(self, SampledI2ParentGeometry) and not pipeline_plans:
+            if self.pipelines:
+                raise ValueError("I2 parent without pipeline prior retains pipelines")
+            from r0.modules.priors.lib.i2_parent_decoding import materialized_parent_from_dict
+
+            assert isinstance(self.request.geometry, GeometryParentRequest)
+            materialized_parent_from_dict(
+                asdict(self.graph),
+                expected_request=request,
+                expected_plan=plan,
+                expected_registry=registry,
+                initial=tail_initial,
+                final=self.final,
+                composition=self.request.geometry.composition,
+            )
+        elif isinstance(self, SampledI2PipelineGeometry):
             restored, pipelines = restore_pipeline_graph(
                 asdict(self.graph),
                 tuple(asdict(p) for p in self.pipelines),
@@ -277,6 +322,9 @@ class SampledI2Geometry:
                 expected_registry=registry,
                 initial=tail_initial,
                 final=self.final,
+                composition=self.request.geometry.composition
+                if isinstance(self.request.geometry, GeometryParentRequest)
+                else None,
             )
             if not exact_frozen_equal((restored, pipelines), (self.graph, self.pipelines)):
                 raise ValueError("I2 pipeline custody differs")
@@ -303,6 +351,11 @@ class SampledI2PipelineGeometry(SampledI2Geometry):
     version: str = "sampled-i2-pipeline-geometry-v2"
 
 
+@dataclass(frozen=True, slots=True)
+class SampledI2ParentGeometry(SampledI2PipelineGeometry):
+    version: str = "sampled-i2-parent-geometry-v3"
+
+
 def sample_i2_geometry(
     request: I2GeometryRequest,
     *,
@@ -311,7 +364,7 @@ def sample_i2_geometry(
     calibration_rng: np.random.Generator,
     fit_rng: np.random.Generator,
 ) -> SampledI2Geometry:
-    if type(request) not in (I2GeometryRequest, I2PipelineGeometryRequest):
+    if type(request) not in (I2GeometryRequest, I2PipelineGeometryRequest, I2ParentGeometryRequest):
         raise ValueError("I2 geometry requires its frozen request")
     request.__post_init__()
     callers = {"named": named_rng, "raw": raw_rng, "calibration": calibration_rng, "fit": fit_rng}
@@ -333,16 +386,22 @@ def sample_i2_geometry(
             layout, widths, graph, pipelines = materialize_geometry_tail(
                 geometry, selected.topology, selected.observations, context, streams, initial
             )
-            if type(graph) is not MaterializedJointGraph or (
-                pipelines and request.version == "i2-proposed-geometry-request-v1"
-            ):
+            if type(graph) is not (
+                MaterializedParentGraph
+                if isinstance(request, I2ParentGeometryRequest)
+                else MaterializedJointGraph
+            ) or (pipelines and request.version == "i2-proposed-geometry-request-v1"):
                 raise ValueError("I2 plain geometry produced unsupported extension")
         final = tuple(
             snapshot_generator(r, byte_limit=request.proposals.raw_limits.state_bytes)
             for r in streams.values()
         )
         result = (
-            SampledI2PipelineGeometry(
+            SampledI2ParentGeometry(
+                request, proposals, layout, widths, graph, initial, final, pipelines=pipelines
+            )
+            if isinstance(request, I2ParentGeometryRequest)
+            else SampledI2PipelineGeometry(
                 request, proposals, layout, widths, graph, initial, final, pipelines=pipelines
             )
             if request.version == "i2-pipeline-geometry-request-v2"

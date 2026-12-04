@@ -3,8 +3,10 @@
 from r0.modules.priors.lib.i2_exhaustion import I2ProposalExhaustedError
 from r0.modules.priors.lib.i2_geometry import (
     I2GeometryRequest,
+    I2ParentGeometryRequest,
     I2PipelineGeometryRequest,
     SampledI2Geometry,
+    SampledI2ParentGeometry,
     SampledI2PipelineGeometry,
     sample_i2_geometry,
 )
@@ -85,8 +87,10 @@ __all__ = [
     "I2ProposalExhaustedError",
     "I2GeometryRequest",
     "I2PipelineGeometryRequest",
+    "I2ParentGeometryRequest",
     "SampledI2Geometry",
     "SampledI2PipelineGeometry",
+    "SampledI2ParentGeometry",
     "sample_i2_geometry",
     "I2GraphProposalRequest",
     "SampledI2GraphProposals",

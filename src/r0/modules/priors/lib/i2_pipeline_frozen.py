@@ -18,6 +18,7 @@ from r0.modules.priors.lib.joint_pipeline_realization import (
     fit_node_pipeline,
     pipeline_noise,
 )
+from r0.modules.priors.lib.parent_composition_plans import ParentCompositionPrior
 from r0.modules.priors.lib.raw_draw_capture import RawDrawLedger
 from r0.modules.priors.lib.raw_draw_records import RawDrawRecord
 from r0.modules.priors.lib.sampled_graph_decoding import construction_matches
@@ -33,6 +34,7 @@ def restore_pipeline_graph(
     expected_registry: JointOperationRegistry,
     initial: tuple[GeneratorSnapshot, ...],
     final: tuple[GeneratorSnapshot, ...],
+    composition: ParentCompositionPrior | None = None,
 ):
     """Only standardization/warp equations are recomputed; frozen functions stay fixed."""
     admit_function_metadata((data, records), expected_request.limits)
@@ -107,13 +109,27 @@ def restore_pipeline_graph(
         authored_pipelines=tuple(p.pipeline for p in pipelines),
         noise=tuple(pipeline_noise(p) for p in pipelines),
     )
-    graph = materialized_joint_graph_from_dict(
-        data,
-        expected_request=request,
-        expected_plan=expected_plan,
-        expected_registry=expected_registry,
-        initial=initial,
-        final=final,
-        pipeline_ranges=tuple((p.raw_start, p.raw_stop) for p in pipelines),
-    )
+    if composition is not None:
+        from r0.modules.priors.lib.i2_parent_decoding import materialized_parent_from_dict
+
+        graph = materialized_parent_from_dict(
+            data,
+            expected_request=request,
+            expected_plan=expected_plan,
+            expected_registry=expected_registry,
+            initial=initial,
+            final=final,
+            composition=composition,
+            pipeline_ranges=tuple((p.raw_start, p.raw_stop) for p in pipelines),
+        )
+    else:
+        graph = materialized_joint_graph_from_dict(
+            data,
+            expected_request=request,
+            expected_plan=expected_plan,
+            expected_registry=expected_registry,
+            initial=initial,
+            final=final,
+            pipeline_ranges=tuple((p.raw_start, p.raw_stop) for p in pipelines),
+        )
     return graph, tuple(pipelines)
