@@ -79,7 +79,7 @@ def admit_xgboost_population_graph(
     retained: object = None,
     *,
     parameter_reservation: tuple[int, int] = (0, 0),
-) -> None:
+) -> dict[str, int]:
     if (
         type(base) not in ANCESTOR_TYPES
         or population not in ("support-only", "batch-refit-reference", "independent-ancestors")
@@ -150,6 +150,14 @@ def admit_xgboost_population_graph(
         > limits.parameters
     ):
         raise ValueError("population XGBoost complete graph/fit aggregate exceeds limits")
+
+    return {
+        "parameters": report["parameters"]
+        + numbers
+        + parameter_reservation[0]
+        + sum(p.retained_number_bound for _, p in plans),
+        "estimated_working_bytes": ancestor_work + cost + 4 * storage + parameter_reservation[1],
+    }
 
 
 @dataclass(frozen=True, slots=True)

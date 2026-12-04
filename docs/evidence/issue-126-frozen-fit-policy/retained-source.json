@@ -1,0 +1,296 @@
+{
+  "fit_seed": 37,
+  "fit_task_id": 41,
+  "lifecycle": "explicit-population-freeze-r0-v1",
+  "limits": {
+    "node_channels": 1024,
+    "nodes": 1024,
+    "parameters": 1000000,
+    "total_channels": 8192,
+    "working_bytes": 268435456
+  },
+  "nodes": [
+    {
+      "exogenous": {
+        "factor": [],
+        "geometry": "independent",
+        "inputs": {
+          "bound": null,
+          "df": 5,
+          "distribution": "gaussian",
+          "location": 0,
+          "mixture_gap": 2,
+          "scale": 1,
+          "version": "inputs-v1"
+        },
+        "version": "exogenous-v1"
+      },
+      "function": {
+        "matrix": [
+          [
+            1
+          ]
+        ],
+        "version": "frozen-linear-function-v1"
+      },
+      "noise_response": {
+        "offset": 1,
+        "power": 1,
+        "strength": 0
+      },
+      "noise_scale": [],
+      "parents": [],
+      "pipeline": null,
+      "root": {
+        "covariance_base": null,
+        "factor": null,
+        "family": "gaussian",
+        "gaussian_factor": null,
+        "version": "joint-root-base-v1",
+        "weights": null,
+        "width": 1
+      },
+      "version": "functional-causal-node-v1"
+    },
+    {
+      "exogenous": {
+        "factor": [],
+        "geometry": "independent",
+        "inputs": {
+          "bound": null,
+          "df": 5,
+          "distribution": "gaussian",
+          "location": 0,
+          "mixture_gap": 2,
+          "scale": 1,
+          "version": "inputs-v1"
+        },
+        "version": "exogenous-v1"
+      },
+      "function": {
+        "input_width": 1,
+        "outputs": [
+          {
+            "classes": [],
+            "combiner": "mean",
+            "initial": [
+              0
+            ],
+            "learning_rate": 1,
+            "trees": [
+              {
+                "features": [
+                  0,
+                  0,
+                  -2,
+                  -2,
+                  0,
+                  0,
+                  0,
+                  -2,
+                  -2,
+                  0,
+                  -2,
+                  -2,
+                  0,
+                  0,
+                  -2,
+                  -2,
+                  -2
+                ],
+                "left": [
+                  1,
+                  2,
+                  -1,
+                  -1,
+                  5,
+                  6,
+                  7,
+                  -1,
+                  -1,
+                  10,
+                  -1,
+                  -1,
+                  13,
+                  14,
+                  -1,
+                  -1,
+                  -1
+                ],
+                "right": [
+                  4,
+                  3,
+                  -1,
+                  -1,
+                  12,
+                  9,
+                  8,
+                  -1,
+                  -1,
+                  11,
+                  -1,
+                  -1,
+                  16,
+                  15,
+                  -1,
+                  -1,
+                  -1
+                ],
+                "thresholds": [
+                  -1.2557247573641923,
+                  -1.3398494855629168,
+                  -2,
+                  -2,
+                  1.3564141314163272,
+                  0.15376896557894404,
+                  -0.6702498346023905,
+                  -2,
+                  -2,
+                  0.5565388524510961,
+                  -2,
+                  -2,
+                  1.9203455553024291,
+                  1.6134010499107978,
+                  -2,
+                  -2,
+                  -2
+                ],
+                "values": [
+                  [
+                    -0.2280577915479132
+                  ],
+                  [
+                    -0.7229757642198881
+                  ],
+                  [
+                    -1.0551505512051214
+                  ],
+                  [
+                    -0.39080097723465473
+                  ],
+                  [
+                    -0.15735522402334537
+                  ],
+                  [
+                    0.11239412765327837
+                  ],
+                  [
+                    0.3930676612760737
+                  ],
+                  [
+                    0.20264547966077032
+                  ],
+                  [
+                    0.48827875208372534
+                  ],
+                  [
+                    -1.1506367736493006
+                  ],
+                  [
+                    -2.019986129147251
+                  ],
+                  [
+                    -0.2812874181513504
+                  ],
+                  [
+                    -1.146436180170966
+                  ],
+                  [
+                    -1.3856310972019739
+                  ],
+                  [
+                    -0.2155971630897659
+                  ],
+                  [
+                    -2.5556650313141818
+                  ],
+                  [
+                    -0.6680463461089501
+                  ]
+                ]
+              }
+            ]
+          }
+        ],
+        "traversal": "finite-float32-leq-float64-v1",
+        "version": "frozen-fitted-tree-function-v1"
+      },
+      "noise_response": {
+        "offset": 1,
+        "power": 1,
+        "strength": 0
+      },
+      "noise_scale": [],
+      "parents": [
+        0
+      ],
+      "pipeline": null,
+      "root": null,
+      "version": "functional-causal-node-v1"
+    },
+    {
+      "exogenous": {
+        "factor": [],
+        "geometry": "independent",
+        "inputs": {
+          "bound": null,
+          "df": 5,
+          "distribution": "gaussian",
+          "location": 0,
+          "mixture_gap": 2,
+          "scale": 1,
+          "version": "inputs-v1"
+        },
+        "version": "exogenous-v1"
+      },
+      "function": {
+        "matrix": [
+          [
+            3
+          ]
+        ],
+        "version": "frozen-linear-function-v1"
+      },
+      "noise_response": {
+        "offset": 1,
+        "power": 1,
+        "strength": 0
+      },
+      "noise_scale": [],
+      "parents": [
+        1
+      ],
+      "pipeline": null,
+      "root": null,
+      "version": "functional-causal-node-v1"
+    }
+  ],
+  "observed": [
+    [
+      1,
+      0
+    ]
+  ],
+  "population": "batch-refit-reference",
+  "target": [
+    [
+      2,
+      0
+    ]
+  ],
+  "task": {
+    "active_features": 1,
+    "class_offsets": [],
+    "classes": 0,
+    "context_rows": 8,
+    "features": 1,
+    "noise_ratio": 0,
+    "rows": 16,
+    "separation": 1,
+    "signal_features": 1,
+    "split": 0,
+    "task_type": "regression",
+    "version": "linear-v1"
+  },
+  "version": "sampled-population-fitted-functional-causal-v1"
+}

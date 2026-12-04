@@ -1,0 +1,34 @@
+[
+  {
+    "name": "direct-forest-cpu",
+    "episode_id": "659f8b25e1b327cb24f5db104a6553caeb959a591adfbf48396455658c8c724f",
+    "component": "direct forest",
+    "points": 3,
+    "boundaries": 0,
+    "soft": false
+  },
+  {
+    "name": "probability-forest-cpu",
+    "episode_id": "092566b1619761a1d92313ae40257099b2ea4cea80b8cd8f974729427dcb8b5d",
+    "component": "probability forest",
+    "points": 6,
+    "boundaries": 1,
+    "soft": false
+  },
+  {
+    "name": "forest-resampling-cpu",
+    "episode_id": "8444e38a24807b58fbebabca536f61dc8b8683f04d689f75606aa8cb071d500d",
+    "component": "recipe.nodes[1].function",
+    "points": 27,
+    "boundaries": 8,
+    "soft": false
+  },
+  {
+    "name": "sampled-tree-ensemble-cpu",
+    "episode_id": "802afd6d33075dda49f07b7e11334d44e1655fcd303df1c0d85024fac3dcda56",
+    "component": "construction.members[1] / soft source",
+    "points": 9,
+    "boundaries": 0,
+    "soft": true
+  }
+]
