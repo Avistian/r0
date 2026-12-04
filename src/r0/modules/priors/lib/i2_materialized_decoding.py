@@ -39,6 +39,7 @@ def validate_materialized_raw(
     graph: MaterializedJointGraph,
     initial: tuple[GeneratorSnapshot, ...],
     final: tuple[GeneratorSnapshot, ...],
+    pipeline_ranges: tuple[tuple[int, int], ...] = (),
 ) -> None:
     graph.validate_structure(initial, final)
     roles = ("named", "raw", "calibration", "fit")
@@ -47,6 +48,8 @@ def validate_materialized_raw(
         for role, state in zip(roles, initial, strict=True)
     }
     bindings = FrozenRawBindings(graph)
+    for start, stop in pipeline_ranges:
+        bindings.covered.update(range(start, stop))
     starts = {receipt.raw_start: receipt for receipt in graph.calibrations}
     for i, draw in enumerate(graph.raw):
         if i in starts:
@@ -97,6 +100,7 @@ def materialized_joint_graph_from_dict(
     expected_registry: JointOperationRegistry,
     initial: tuple[GeneratorSnapshot, ...],
     final: tuple[GeneratorSnapshot, ...],
+    pipeline_ranges: tuple[tuple[int, int], ...] = (),
 ) -> MaterializedJointGraph:
     limits = expected_request.limits
     admit_function_metadata(data, limits)
@@ -156,5 +160,5 @@ def materialized_joint_graph_from_dict(
     )
     if not construction_matches(result, data):
         raise ValueError("materialized graph archive differs from frozen reconstruction")
-    validate_materialized_raw(result, initial, final)
+    validate_materialized_raw(result, initial, final, pipeline_ranges)
     return result
