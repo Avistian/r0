@@ -1,0 +1,110 @@
+[
+  {
+    "task_id": 0,
+    "selected": "tabforest-bounded-companion-r0-v1",
+    "ticket": 1,
+    "source_task_id": "647b08435a1ab5f0a117b5f9208dd8ff0fd0e0012e22a7b7af86c17ecf171b3e",
+    "task_type": "binary",
+    "rows": 128,
+    "features": 4
+  },
+  {
+    "task_id": 1,
+    "selected": "p1-tnlu-weight-mlp-companion-r0-v1",
+    "ticket": 0,
+    "source_task_id": "519e716d95465ecc6c7d0b95374ae81f9aae3c483dc33225333a4cdf0137a98c",
+    "task_type": "binary",
+    "rows": 128,
+    "features": 4
+  },
+  {
+    "task_id": 2,
+    "selected": "p1-tnlu-weight-mlp-companion-r0-v1",
+    "ticket": 0,
+    "source_task_id": "2d6e1b4d32430ca4c05740e62753ae442354701c74547718e326a2e1d23deb13",
+    "task_type": "binary",
+    "rows": 128,
+    "features": 4
+  },
+  {
+    "task_id": 3,
+    "selected": "tabforest-bounded-companion-r0-v1",
+    "ticket": 1,
+    "source_task_id": "bbee8cfafcf5323a3311bfbf2eb7917a1b265eb1ebb78c5be644331cb1e04317",
+    "task_type": "binary",
+    "rows": 128,
+    "features": 4
+  },
+  {
+    "task_id": 4,
+    "selected": "tabforest-bounded-companion-r0-v1",
+    "ticket": 1,
+    "source_task_id": "332e28e868e32d21c1cd2b4c6b4fa238c76e4ff202e3cd00d2287ea0cfb25261",
+    "task_type": "binary",
+    "rows": 128,
+    "features": 4
+  },
+  {
+    "task_id": 5,
+    "selected": "tabforest-bounded-companion-r0-v1",
+    "ticket": 1,
+    "source_task_id": "213149eda6ce1d32660a01f798a79e1e153cc320d2fb056cab67a2b0f3658502",
+    "task_type": "binary",
+    "rows": 128,
+    "features": 4
+  },
+  {
+    "task_id": 6,
+    "selected": "p1-tnlu-weight-mlp-companion-r0-v1",
+    "ticket": 0,
+    "source_task_id": "731aaef477839adb9776c4c650ee5f73f891916eab6cb4f996e8b0daed0f13d1",
+    "task_type": "binary",
+    "rows": 128,
+    "features": 4
+  },
+  {
+    "task_id": 7,
+    "selected": "p1-tnlu-weight-mlp-companion-r0-v1",
+    "ticket": 0,
+    "source_task_id": "2b0265a6b6257068a68a87ff866bff6db544a0d69209f004e88344114195e97b",
+    "task_type": "binary",
+    "rows": 128,
+    "features": 4
+  },
+  {
+    "task_id": 8,
+    "selected": "tabforest-bounded-companion-r0-v1",
+    "ticket": 1,
+    "source_task_id": "9512b64272dae02aa1efdd14a3e68634faaa5f9841fc4099fd36d45a57c9c374",
+    "task_type": "binary",
+    "rows": 128,
+    "features": 4
+  },
+  {
+    "task_id": 9,
+    "selected": "p1-tnlu-weight-mlp-companion-r0-v1",
+    "ticket": 0,
+    "source_task_id": "e23d74cab6d0238b9091b33485bc9d86584c337ad4ade0053c25d24cb05b982f",
+    "task_type": "binary",
+    "rows": 128,
+    "features": 4
+  },
+  {
+    "task_id": 10,
+    "selected": "tabforest-bounded-companion-r0-v1",
+    "ticket": 1,
+    "source_task_id": "16bf9fdedd9db830f98f5357484a20b375d9ba39fca40ac0bce59bb1f0bdfba8",
+    "task_type": "binary",
+    "rows": 128,
+    "features": 4
+  },
+  {
+    "task_id": 11,
+    "selected": "p1-tnlu-weight-mlp-companion-r0-v1",
+    "ticket": 0,
+    "source_task_id": "2fcf049a60ecc31b61a9feaaf2c95893b6f86827db9b141a92fd3192133c25a0",
+    "task_type": "binary",
+    "rows": 128,
+    "features": 4
+  }
+]

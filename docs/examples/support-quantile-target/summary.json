@@ -1,0 +1,20 @@
+{
+  "requested": 1,
+  "completed": 1,
+  "oracle_max_error": 0.0,
+  "saved_online_equal": true,
+  "original_targets_retained": true,
+  "refused_domains": [
+    {
+      "domain": "discrete",
+      "reason": "regression quantile adaptation requires declared continuous origin; discrete/unknown refuses"
+    },
+    {
+      "domain": "unknown",
+      "reason": "regression quantile adaptation requires declared continuous origin; discrete/unknown refuses"
+    }
+  ],
+  "trained": 0,
+  "production_sha256": "cdbd0a0443d19183a5fd643c9c767721947245442e4a883a1ba701b5b8a50c81",
+  "driver_sha256": "01580338d6de200ded5a86b8b99477b90dbba7868da424234739eb6d9b87cabf"
+}

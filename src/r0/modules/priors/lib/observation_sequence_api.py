@@ -1,9 +1,11 @@
 """Public typed ordered observation composition and strict replay."""
 
+from .feature_rotation import FeatureRotationPlan
 from .kumo_coarsening import KumoCoarseningPlan
 from .observation_sequence import (
     ConfoundingObservationStage,
     EncodingObservationStage,
+    FeatureRotationObservationStage,
     ImputationObservationStage,
     KumoCoarseningObservationStage,
     MaskObservationStage,
@@ -26,6 +28,8 @@ __all__ = [
     "KumoCoarseningPlan",
     "KumoCoarseningObservationStage",
     "ConfoundingObservationStage",
+    "FeatureRotationObservationStage",
+    "FeatureRotationPlan",
     "EncodingObservationStage",
     "ImputationObservationStage",
     "MaskObservationStage",
