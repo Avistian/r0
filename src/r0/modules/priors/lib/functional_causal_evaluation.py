@@ -168,6 +168,9 @@ def generate_functional_causal(
     root_populations: RootPopulations | None = None,
     calibration_recipe: FunctionalCausalRecipe | None = None,
 ) -> TrainingTask:
+    from r0.modules.priors.lib.network_recipe import require_observation_readout
+
+    require_observation_readout(recipe)
     construction = (
         recipe
         if isinstance(

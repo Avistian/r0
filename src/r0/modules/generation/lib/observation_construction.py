@@ -21,12 +21,15 @@ def construct_observations(
         "network",
         "network-authored",
         "network-hyperprior",
+        "network-latent-hyperprior",
         "source-root-network",
         "prototype-root-network",
         "network-innovations",
     ):
         raise ValueError("observations require an explicit supported standalone source")
     selection_seed = fields["selection_seed"]
+    if selection_seed == "construction":
+        selection_seed = seed
     if type(selection_seed) is str and selection_seed.isdecimal():
         selection_seed = int(selection_seed)
     if type(selection_seed) is not int or not 0 <= selection_seed < 2**63:

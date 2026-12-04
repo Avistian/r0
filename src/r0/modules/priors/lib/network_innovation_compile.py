@@ -8,7 +8,7 @@ from r0.modules.priors.lib.functional_causal_node import FunctionalCausalNode
 from r0.modules.priors.lib.joint_function_admission import function_record_cost
 from r0.modules.priors.lib.network_block_function import FrozenNetworkBlockFunction
 from r0.modules.priors.lib.network_innovation_plan import NetworkInnovationPlan
-from r0.modules.priors.lib.network_recipe import NetworkRecipe
+from r0.modules.priors.lib.network_recipe import LatentNetworkSource, NetworkRecipe
 from r0.modules.priors.lib.structural_network import (
     FrozenNetworkFunction,
     NetworkAffine,
@@ -41,7 +41,10 @@ def _identity(
 def compile_network_innovations(
     source: NetworkRecipe, plan: NetworkInnovationPlan
 ) -> tuple[tuple[FunctionalCausalNode, ...], tuple[int, ...]]:
-    if type(source) is not NetworkRecipe or type(plan) is not NetworkInnovationPlan:
+    if (
+        type(source) not in (NetworkRecipe, LatentNetworkSource)
+        or type(plan) is not NetworkInnovationPlan
+    ):
         raise ValueError("network innovations require a frozen standalone source and plan")
     return compile_network_nodes(
         source.function, plan, source.runtime.nodes[0], source.limits, retained=(source, plan)

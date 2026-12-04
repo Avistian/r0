@@ -143,7 +143,7 @@ def recipe_from_dict(data: object, *, limits: CausalLimits | None = None) -> Rec
         from r0.modules.priors.lib.prototype_batch_decoding import prototype_batch_network_from_dict
 
         return prototype_batch_network_from_dict(data, limits=limits)
-    if version == "standalone-network-v1":
+    if version in ("standalone-network-v1", "latent-network-source-v1"):
         return network_recipe_from_dict(fields, limits=limits)
     if version == "sampled-converted-graph-v1":
         return converted_graph_from_dict(fields, limits=limits)
