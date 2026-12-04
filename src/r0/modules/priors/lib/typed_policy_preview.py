@@ -44,6 +44,7 @@ def typed_policy_base_preview(raw: dict[str, Any], limits: CausalLimits):
         "fitted-functional-causal-v1",
         "sampled-fitted-functional-causal-v1",
         "xgboost-fitted-functional-causal-v1",
+        "sampled-xgboost-functional-causal-v1",
     ):
         preview = {field.name: preview[field.name] for field in fields(FunctionalCausalRecipe)}
         preview["version"] = "functional-causal-v1"

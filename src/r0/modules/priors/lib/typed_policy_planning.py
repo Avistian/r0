@@ -162,6 +162,7 @@ def _plan(request: dict[str, Any], limits: CausalLimits) -> dict[str, int]:
         "fitted-functional-causal-v1",
         "sampled-fitted-functional-causal-v1",
         "xgboost-fitted-functional-causal-v1",
+        "sampled-xgboost-functional-causal-v1",
     ):
         view = {**graph, "version": "functional-causal-v1"}
     # Three live graph views: complete reference, original comparison, effective
