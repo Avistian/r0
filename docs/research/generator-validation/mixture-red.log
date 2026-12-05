@@ -1,0 +1,50 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+__________ test_large_family_mix_roundtrips_and_uses_same_integer_law __________
+
+tmp_path = PosixPath('/tmp/pytest-of-avist/pytest-16/test_large_family_mix_roundtri0')
+
+    def test_large_family_mix_roundtrips_and_uses_same_integer_law(tmp_path: Path):
+        components = tuple((f"family-{i:03d}", i + 1, source("linear")) for i in range(144))
+>       run = g.categorical_source_request(components, seed=57, count=1)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/generation/test_categorical_source.py:218:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+src/r0/modules/generation/lib/categorical_source.py:174: in categorical_source_request
+    source_selection(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+weights = (('family-000', 1), ('family-001', 2), ('family-002', 3), ('family-003', 4), ('family-004', 5), ('family-005', 6), ...)
+policy_id = '0000000000000000000000000000000000000000000000000000000000000000'
+construction_seed = 0, seed = 57, task_id = 0
+
+    def source_selection(
+        weights: tuple[tuple[str, int], ...],
+        *,
+        policy_id: str,
+        construction_seed: int,
+        seed: int,
+        task_id: int,
+    ) -> dict[str, Any]:
+        if (
+            type(weights) is not tuple
+            or not 1 <= len(weights) <= 64
+            or any(
+                type(e) is not tuple
+                or len(e) != 2
+                or type(e[0]) is not str
+                or re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9_.-]{0,95}", e[0]) is None
+                or type(e[1]) is not int
+                or not 0 <= e[1] <= 10**9
+                for e in weights
+            )
+            or len({k for k, _ in weights}) != len(weights)
+            or sum(v for _, v in weights) == 0
+        ):
+>           raise ValueError("categorical source requires unique keys and nonnegative integer weights")
+E           ValueError: categorical source requires unique keys and nonnegative integer weights
+
+src/r0/modules/priors/lib/outer_selection.py:38: ValueError
+=========================== short test summary info ============================
+FAILED tests/generation/test_categorical_source.py::test_large_family_mix_roundtrips_and_uses_same_integer_law

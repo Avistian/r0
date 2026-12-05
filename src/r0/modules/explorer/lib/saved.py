@@ -66,7 +66,9 @@ def run_saved(output_dir: Path, request: RunRequest) -> tuple[TrainingTask, str,
             f"Generation failed; attempt records retained in {attempts}. "
             f"Timed out: {run.timed_out}. {run.stderr[-2000:]} {run.summary}"
         )
-    archives = sorted(out.glob("groups/**/*.zip"))
+    archives = sorted(
+        path for path in out.glob("groups/**/*.zip") if path.with_suffix(".json").is_file()
+    )
     if len(archives) != 1:
         raise ValueError(f"Expected one completed task archive in {out}")
     task = load_saved(output_dir, archives[0], request.start)
@@ -104,7 +106,9 @@ def run_saved_document(
             f"Generation failed; attempt records retained in {attempts}. "
             f"Timed out: {run.timed_out}. {run.stderr[-2000:]} {run.summary}"
         )
-    archives = sorted(out.glob("groups/**/*.zip"))
+    archives = sorted(
+        path for path in out.glob("groups/**/*.zip") if path.with_suffix(".json").is_file()
+    )
     if len(archives) != 1:
         raise ValueError(f"Expected one completed task archive in {out}")
     task = load_saved(output_dir, archives[0], config["start"])

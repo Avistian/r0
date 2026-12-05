@@ -310,6 +310,21 @@ class GraphConstruction:
             return construct_class_frequency(
                 self, limits, episode_seed=episode_seed, task_id=task_id
             )
+        if fields.get("topology") == "dataset-family":
+            from r0.modules.generation.lib.requests import request_from_dict, selected_recipe
+
+            request = request_from_dict(
+                {
+                    "construction": asdict(self),
+                    "seed": episode_seed,
+                    "start": task_id,
+                    "count": 1,
+                    "max_seconds": 120,
+                    "max_bytes": 256 * 1024**2,
+                    "causal_limits": asdict(limits),
+                }
+            )
+            return selected_recipe(request, task_id)
         if fields.get("topology") == "per-task":
             from r0.modules.generation.lib.task_construction import resolve_task_construction
 

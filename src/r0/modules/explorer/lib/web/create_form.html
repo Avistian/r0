@@ -7,6 +7,23 @@
 <div class="fields"><label>Total rows<input id="rows" type="number" min="16" max="20000" value="64"></label></div>
 <div class="fields"><label>Features<input id="features" type="number" min="1" max="256" value="8"></label></div>
 <label>Prediction task<select id="task-type"><option value="regression">Regression</option><option value="binary">Binary classification</option><option value="multiclass">Multiclass classification</option></select></label>
+<details id="family-settings" hidden open><summary>Dataset family controls</summary>
+<label class="checkbox-label"><input id="family-vary" type="checkbox" checked>Sample dataset size and feature count</label>
+<div class="fields"><label>Minimum rows<input id="family-min-rows" type="number" min="16" value="32"></label><label>Maximum rows (exclusive)<input id="family-max-rows" type="number" min="17" value="129"></label></div>
+<div class="fields"><label>Minimum features<input id="family-min-features" type="number" min="1" value="2"></label><label>Maximum features<input id="family-max-features" type="number" min="1" value="16"></label></div>
+<div class="fields"><label>Minimum context fraction<input id="family-min-context" type="number" min="0.01" max="0.99" step="any" value="0.25"></label><label>Maximum context fraction<input id="family-max-context" type="number" min="0.01" max="0.99" step="any" value="0.75"></label></div>
+<p class="muted">Each task draws from the configured family. Editing Total rows or Features switches to fixed dimensions. Prediction task stays editable.</p>
+<details><summary>Compose mechanisms and priors</summary>
+<p id="family-laws" class="muted"></p>
+<div id="family-graph-priors" hidden>
+<label>Node function catalog<input id="family-functions" placeholder="mlp,tree,disc,lin,quad,gp,em,prod"></label>
+<label>Parent composition<select id="family-parents"><option value="joint">Joint function</option><option value="tabiclv2">TabICLv2 concat / aggregate</option><option value="mitra2">Mitra2 nonlinear + parent projections</option><option value="extension">r0 extended reductions</option></select></label>
+<label>Shared parameter scope<select id="family-scope"><option value="meta">Shared task preferences</option><option value="local">Local draws</option><option value="global">Global preferences</option></select></label>
+<label>Root family catalog<input id="family-roots" placeholder="gaussian,uniform,ball,covariance"></label>
+</div>
+<label>Mechanism and prior controls<textarea id="family-mechanism" rows="18" spellcheck="false"></textarea></label>
+<p class="muted">Edit the existing prior catalogs, distributions and composition controls here. Dimension bindings follow the sampled task. Scalars without a declared sampling law stay fixed.</p>
+</details></details>
 <details id="training-settings" hidden><summary>Training sampling settings</summary>
 <p class="muted">Uses the shared online-training generator. The default is the repository’s small TabICL source mixture example, not a finalized production mixture. Paste your training RunRequest JSON to preview that exact sampler.</p>
 <label>Training request JSON<textarea id="training-request" rows="12" spellcheck="false"></textarea></label>

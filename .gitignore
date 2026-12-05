@@ -12,3 +12,4 @@ __pycache__/
 
 # Local run outputs; authored test inputs belong in tests/fixtures/.
 /docs/evidence/
+/outputs/

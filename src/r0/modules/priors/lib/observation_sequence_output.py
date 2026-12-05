@@ -107,6 +107,10 @@ def restore_sequence_buffers(task: TrainingTask) -> TrainingTask:
     source = json.loads(task.recipe_json)
     source.pop("observation", None)
     source.pop("quality_retry", None)  # Bound separately by the generation request.
+    # Family sampling is an outer transport receipt attached after observation.
+    # Generation authenticates it against the complete effective source request;
+    # it is not part of the source buffers/metadata bound by this observation.
+    source.pop("family_sampling", None)
     return replace(
         task,
         inputs=truth.raw_inputs.clone(),

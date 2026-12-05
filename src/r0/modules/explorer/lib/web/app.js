@@ -26,28 +26,6 @@ async function request(action, data = {}) {
   return result;
 }
 
-async function act(message, work) {
-  if (busy) return;
-  busy = true;
-  $("status").className = "";
-  $("status").textContent = message;
-  document.querySelectorAll("button").forEach(button => button.disabled = true);
-  const selectors = [$("family"), $("construction-family")];
-  const disabled = selectors.map(select => select.disabled);
-  selectors.forEach(select => select.disabled = true);
-  try {
-    await work();
-    $("status").textContent = "Ready.";
-  } catch (error) {
-    $("status").className = "error";
-    $("status").textContent = error.message;
-  } finally {
-    busy = false;
-    selectors.forEach((select, index) => select.disabled = disabled[index]);
-    document.querySelectorAll("button").forEach(button => button.disabled = button.dataset.unavailable === "true");
-  }
-}
-
 function parseRecipe() { return parseRecipeJSON($("recipe").value); }
 function fillControls(recipe) {
   const task = taskControls(recipe);
@@ -92,6 +70,7 @@ function updateRecipe(changed) {
 }
 function limits() { return {...explorationLimits(), device: $("device").value, max_seconds: number("seconds"), max_bytes: number("bytes") * 1024 ** 2}; }
 async function generate() {
+  if (isDatasetFamily()) return generateDatasetFamily();
   if (isTrainingSampler()) return generateTrainingSample();
   if (isCatalogConstruction()) return generateCatalogConstruction();
   const stored=current?.view?.recipe?.recipe;

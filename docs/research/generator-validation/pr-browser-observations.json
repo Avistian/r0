@@ -1,0 +1,29 @@
+{
+  "results": [
+    {
+      "name": "network/dense-mcar",
+      "kind": "missing_observation",
+      "nodes": 22,
+      "replay": "PASS"
+    },
+    {
+      "name": "tree/soft-mcar",
+      "kind": "missing_observation",
+      "nodes": 27,
+      "replay": "PASS"
+    },
+    {
+      "name": "ordered-False",
+      "kind": "observation_sequence",
+      "nodes": 9,
+      "replay": "PASS"
+    },
+    {
+      "name": "ordered-True",
+      "kind": "observation_sequence",
+      "nodes": 9,
+      "replay": "PASS"
+    }
+  ],
+  "exceptions": []
+}

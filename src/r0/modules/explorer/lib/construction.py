@@ -329,12 +329,13 @@ def guarded_archive_version(version: object) -> bool:
 
 def construction_task_metadata(data: dict[str, Any]) -> dict[str, Any]:
     """Use the generator's preconstruction geometry without drawing a mechanism."""
-    from r0.modules.generation import GraphConstruction
+    from r0.modules.generation import GraphConstruction, construction_family_mechanism
 
     construction = GraphConstruction(data["controls_json"], 0)
     controls = json.loads(construction.controls_json)
     return {
         "task": construction.task_record(),
+        "family_mechanism": construction_family_mechanism(controls),
         "target_pending": controls.get("topology") in ("sampled-native", "sampled-native-vector"),
     }
 

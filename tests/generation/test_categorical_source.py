@@ -211,3 +211,22 @@ def test_failures_do_not_redraw_components(tmp_path: Path, monkeypatch: pytest.M
     again = g.run_generation(run, tmp_path, retry_failed=True)
     assert again.failed == len(expected)
     assert set(seen) == expected
+
+
+def test_large_family_mix_roundtrips_and_uses_same_integer_law(tmp_path: Path):
+    components = tuple((f"family-{i:03d}", i + 1, source("linear")) for i in range(144))
+    run = g.categorical_source_request(components, seed=57, count=1)
+    selected, receipt = g.select_categorical_request(run, 0)
+    oracle = np.random.Generator(np.random.PCG64(np.random.SeedSequence([0x4F55544552, 0, 57, 0])))
+    ticket = int(oracle.integers(sum(range(1, 145))))
+    assert receipt["ticket"] == ticket
+    expected_index = next(i for i in range(144) if (i + 1) * (i + 2) // 2 > ticket)
+    assert receipt["selected"] == f"family-{expected_index:03d}"
+    assert g.run_generation(g.request_from_dict(asdict(run)), tmp_path).completed == 1
+    saved = next(g.load_group(next(tmp_path.rglob("data-*.zip"))))
+    assert unwrap_source_selection(saved).recipe_json == generate_requested(selected, 0).recipe_json
+    assert record_matches(json.loads(saved.recipe_json), run, 0)
+    with pytest.raises(ValueError, match="weights"):
+        g.categorical_source_request(
+            tuple((f"family-{i:03d}", 1, source("linear")) for i in range(257)), seed=57, count=1
+        )

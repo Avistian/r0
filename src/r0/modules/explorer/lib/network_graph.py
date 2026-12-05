@@ -26,33 +26,38 @@ def inspect_graph(
         raise ValueError("fit population traces require a retained GP calibration")
     from r0.modules.explorer.lib.convolutions import contains_convolution
 
-    if not contains_convolution(record["recipe"]) and record["recipe"].get("version") not in (
-        "calibrated-population-graph-v1",
-        "calibrated-population-query-v1",
-        "calibrated-population-intervention-v1",
-        "population-xgboost-graph-v1",
-        "recursive-population-graph-v1",
-        "recursive-population-graph-intervention-v1",
-        "sampled-intervention-policy-v1",
-        "sampled-typed-intervention-policy-v1",
-        "intervention-chain-r0-v1",
-        "gp-intervention-chain-r0-v1",
-        "row-population-chain-r0-v1",
-        "sampled-joint-hyperprior-graph-v1",
-        "sampled-hyperprior-graph-v1",
-        "prototype-batch-network-realized-v1",
-        "gp-root-intervention-v1",
-        "gp-root-dag-v1",
-        "gp-root-calibration-v1",
-        "gp-root-calibration-query-v1",
-        "gp-column-recipe-v1",
-        "gp-column-target-recipe-v1",
-        "gp-column-target-link-v1",
-        "network-observation-recipe-v1",
-        "standalone-network-innovations-v1",
-        "standalone-network-v1",
-        "network-input-view-v1",
-        "network-input-view-v2",
+    if (
+        "family_sampling" not in record
+        and not contains_convolution(record["recipe"])
+        and record["recipe"].get("version")
+        not in (
+            "calibrated-population-graph-v1",
+            "calibrated-population-query-v1",
+            "calibrated-population-intervention-v1",
+            "population-xgboost-graph-v1",
+            "recursive-population-graph-v1",
+            "recursive-population-graph-intervention-v1",
+            "sampled-intervention-policy-v1",
+            "sampled-typed-intervention-policy-v1",
+            "intervention-chain-r0-v1",
+            "gp-intervention-chain-r0-v1",
+            "row-population-chain-r0-v1",
+            "sampled-joint-hyperprior-graph-v1",
+            "sampled-hyperprior-graph-v1",
+            "prototype-batch-network-realized-v1",
+            "gp-root-intervention-v1",
+            "gp-root-dag-v1",
+            "gp-root-calibration-v1",
+            "gp-root-calibration-query-v1",
+            "gp-column-recipe-v1",
+            "gp-column-target-recipe-v1",
+            "gp-column-target-link-v1",
+            "network-observation-recipe-v1",
+            "standalone-network-innovations-v1",
+            "standalone-network-v1",
+            "network-input-view-v1",
+            "network-input-view-v2",
+        )
     ):
         return priors.explain_generation(
             task,

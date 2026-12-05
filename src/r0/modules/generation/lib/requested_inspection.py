@@ -1,4 +1,4 @@
-"""Authenticate per-task network transport before inspecting normalized source replay."""
+"""Authenticate request transport before inspecting normalized source replay."""
 
 import json
 from collections.abc import Sequence
@@ -8,9 +8,7 @@ from typing import Any, cast
 import torch
 
 from r0.modules import priors as p
-from r0.modules.generation.lib.ordered_observation_request import OrderedObservationRequest
 from r0.modules.generation.lib.requests import RunRequest, record_matches
-from r0.modules.generation.lib.task_construction import task_construction_source
 
 
 def _equal(actual: Any, expected: Any) -> bool:
@@ -72,28 +70,63 @@ def explain_requested_task(
     indices: Sequence[int],
     *,
     column_start: int = 0,
+    component: int | None = None,
 ) -> dict[str, Any]:
-    """Inspect an ordered-observed per-task network under its exact creation request.
+    """Inspect observations under the exact creation request and frozen source replay.
 
-    This bounded adapter authenticates the request and all source/observed buffers
-    before omitting the construction receipt from an inspection-only replay copy.
-    Caller archives and identities are unchanged. Quality-retry wrappers use
-    their retained source/filter diagnostic adapter.
-    Other construction families and outer mixture wrappers remain unsupported.
+    Authenticate transport before normalizing an inspection-only copy; preserve
+    every original archive, observation, identity and source/observed tensor check.
     """
     if type(request) is not RunRequest or type(task) is not p.TrainingTask:
         raise ValueError("request inspection requires exact request and task types")
+    from r0.modules.generation.lib.categorical_source import (
+        is_categorical_request,
+        select_categorical_request,
+    )
+    from r0.modules.generation.lib.dataset_family import (
+        dataset_family_source_task,
+        is_dataset_family,
+        select_dataset_family,
+    )
+    from r0.modules.priors.lib.outer_selection import unwrap_source_selection
+
+    if is_categorical_request(request):
+        record = json.loads(task.recipe_json)
+        if not record_matches(record, request, record["task_id"]):
+            raise ValueError("mixture inspection request binding differs")
+        effective, _ = select_categorical_request(request, record["task_id"])
+        return explain_requested_task(
+            effective,
+            unwrap_source_selection(task),
+            indices,
+            column_start=column_start,
+            component=component,
+        )
+    if is_dataset_family(request):
+        record = json.loads(task.recipe_json)
+        if not record_matches(record, request, record["task_id"]):
+            raise ValueError("family inspection request differs from the saved family")
+        source = dataset_family_source_task(task, limits=request.causal_limits)
+        effective, _ = select_dataset_family(request, record["task_id"])
+        if effective.observation is not None:
+            return explain_requested_task(
+                effective, source, indices, column_start=column_start, component=component
+            )
+        return p.explain_generation(
+            source,
+            indices,
+            column_start=column_start,
+            component=component,
+            limits=request.causal_limits,
+        )
     if "quality_retry" in json.loads(task.recipe_json):
         from r0.modules.generation.lib.quality_requested_inspection import (
             explain_quality_requested_task,
         )
 
         return explain_quality_requested_task(request, task, indices, column_start=column_start)
-    if request.construction is None or type(request.observation) is not OrderedObservationRequest:
-        raise ValueError("request inspection requires per-task network and ordered observations")
-    source_controls = task_construction_source(request.construction)
-    if source_controls.get("topology") != "network":
-        raise ValueError("request inspection currently supports per-task network construction")
+    if request.observation is None:
+        raise ValueError("request inspection requires an observation request")
     if (
         not 1 <= len(indices) <= 16
         or any(type(i) is not int or not 0 <= i < len(task.inputs) for i in indices)
@@ -102,15 +135,6 @@ def explain_requested_task(
     ):
         raise ValueError("request inspection requires bounded original rows and columns")
     record = json.loads(task.recipe_json)
-    if set(record) != {
-        "recipe",
-        "seed",
-        "task_id",
-        "execution",
-        "construction_sampling",
-        "observation",
-    }:
-        raise ValueError("request inspection transport fields differ")
     if (
         type(record["task_id"]) is not int
         or type(record["seed"]) is not int
@@ -120,21 +144,32 @@ def explain_requested_task(
     limits = request.causal_limits or p.CausalLimits()
     source = request.observation.validate(task, limits)
     source_record = json.loads(source.recipe_json)
-    receipt = source_record.pop("construction_sampling")
-    normalized_source = replace(source, recipe_json=json.dumps(source_record, sort_keys=True))
     recipe = p.recipe_from_dict(source_record["recipe"], limits=limits)
-    if type(recipe) is not p.NetworkRecipe:
-        raise ValueError("request inspection requires a frozen standalone network")
     expected_source = p.generate_task(recipe, seed=record["seed"], task_id=record["task_id"])
+    expected_record = json.loads(expected_source.recipe_json)
+    transport = set(source_record) - set(expected_record)
+    if transport - {"sampling", "construction", "construction_sampling"}:
+        raise ValueError("request inspection source transport fields differ")
+    # The complete request was authenticated above. Only its transport receipts
+    # are removed from the inspection copy; all source tensors and metadata replay.
+    normalized_source = replace(
+        source,
+        recipe_json=json.dumps(
+            {k: v for k, v in source_record.items() if k not in transport}, sort_keys=True
+        ),
+    )
     validate_requested_replay(normalized_source, expected_source, observed=False)
     normalized = request.observation.apply(expected_source, limits)
     validate_requested_replay(task, normalized, observed=True)
-    trace = p.explain_generation(normalized, indices, column_start=column_start, limits=limits)
+    trace = p.explain_generation(
+        normalized, indices, column_start=column_start, component=component, limits=limits
+    )
     return {
         **trace,
         "episode_id": task.episode_id,
         "request_binding": {
-            "construction_sampling": receipt,
+            "construction_sampling": record.get("construction_sampling"),
+            "transport_fields": sorted(transport),
             "source_task_id": task.source_task_id,
             "normalized_episode_id": normalized.episode_id,
             "qualification": (

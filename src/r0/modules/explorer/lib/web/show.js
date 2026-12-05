@@ -7,9 +7,9 @@ function show(result) {
   clearXGBPopulationCapabilities();
   current = result; const view = result.view;
   editingObservedRecord = Boolean(view.recipe.observation);
-  const retainedFamily = !isCatalogConstruction() && !isTrainingSampler()
+  const retainedFamily = !isDatasetFamily() && !isCatalogConstruction() && !isTrainingSampler()
     && examples[$("family").value]?.version !== view.recipe.recipe.version;
-  if (editingObservedRecord || retainedFamily) {
+  if ((editingObservedRecord && !isDatasetFamily()) || retainedFamily) {
     if (!Array.from($("family").options).some(option => option.value === "retained:current")) {
       const option = new Option("Current retained dataset — replay", "retained:current");
       option.disabled = true; $("family").append(option);
@@ -46,13 +46,14 @@ function show(result) {
   $("construction-detail-notice").textContent=view.construction_details?.notice || "";
   $("construction-detail-record").textContent=pretty(view.construction_details || {});
   fillControls(view.recipe.recipe); charts(); clearCurve(); resetGraph(); resetPair(); resetWorkbench(); nativeViewControls(view); resetIntervention(); specialPopulationViews(view); xgbPopulationView(view);
-  if (isCatalogConstruction()) constructionCommonSettings();
+  if (isCatalogConstruction() && !isDatasetFamily()) constructionCommonSettings();
   $("training-request-download").hidden = !result.training_request_json;
   $("sampling-receipt-download").hidden = !result.sampling_receipt_json;
   $("coverage-preview").hidden = !result.coverage_preview;
   $("coverage-preview-record").textContent = pretty(result.coverage_preview || {});
   if (isTrainingSampler()) trainingCommonSettings();
   restoreCoverageDraft(result, coverageDraft);
+  if (isDatasetFamily()) familyCommonSettings(view);
   resetChainView();
   batchView(view);
 }

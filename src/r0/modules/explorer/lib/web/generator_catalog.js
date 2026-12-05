@@ -15,6 +15,11 @@ function catalogGroup(controls) {
 function refreshGeneratorCatalog() {
   if (!Object.keys(examples).length || !Object.keys(constructionExamples).length) return;
   const selected = $("family").value, groups = new Map();
+  if (typeof datasetFamilyComponents !== "undefined") {
+    const families = document.createElement("optgroup"); families.label = "Composable dataset families";
+    for (const name of Object.keys(datasetFamilyComponents)) families.append(new Option(name, "family:" + name));
+    groups.set(families.label, families);
+  }
   const training = document.createElement("optgroup"); training.label = "Training sampler";
   training.append(new Option("Random — training sampler", "training:random"));
   groups.set(training.label, training);
@@ -33,6 +38,10 @@ function refreshGeneratorCatalog() {
   }
   $("family").replaceChildren(...groups.values());
   $("family").value = selected || Object.keys(examples)[0];
+  if (typeof datasetFamilyComponents !== "undefined" && Object.keys(datasetFamilyComponents).length && !datasetFamiliesInitialized) {
+    datasetFamiliesInitialized = true;
+    if (!current) {$("family").value = "family:graph/lin"; $("family").onchange();}
+  }
 }
 async function constructionCommonSettings() {
   const controls = parseRecipeJSON($("construction-controls").value);
@@ -49,6 +58,15 @@ async function constructionCommonSettings() {
     $(id).value = task[field] ?? "";
     $(id).disabled = !(editable && ["rows","context"].includes(id));
   }
+  if (metadata.family_mechanism) {
+    $("difficulty").value = task.task_type === "regression" ? task.noise_ratio : task.separation;
+    $("difficulty-label").firstChild.textContent = task.task_type === "regression" ? "Noise / signal" : "Class separation";
+    activeCatalogFamily = $("family").value;
+    $("family-mechanism").value = datasetFamilyDrafts.get(activeCatalogFamily) || pretty(metadata.family_mechanism);
+    $("family-laws").textContent = "Original mechanism priors retained. Dimensions follow the task; per-task construction draws fresh parameters. Scalar controls without a declared prior remain fixed.";
+    familyCommonSettings();
+    return;
+  }
   if (metadata.target_pending) {
     $("task-type").value = "pending"; $("classes").value = "";
     $("classes").placeholder = "Determined when generated";
@@ -60,6 +78,7 @@ async function constructionCommonSettings() {
   $("recipe").closest("details").querySelector("p").hidden = true;
 }
 async function selectCatalogConstruction() {
+  activeCatalogFamily = null;
   const name = selectedConstruction();
   $("construction-family").value = name;
   originalConstructionChange();

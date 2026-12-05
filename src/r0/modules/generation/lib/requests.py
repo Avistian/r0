@@ -249,9 +249,17 @@ class RunRequest:
         from r0.modules.generation.lib.tabicl_construction import validate_tabicl_request
 
         validate_tabicl_request(self)
+        from r0.modules.generation.lib.dataset_family import family_controls, is_dataset_family
+
+        if is_dataset_family(self):
+            family_controls(self)
 
 
 def selected_recipe(request: RunRequest, task_id: int) -> Recipe:
+    from r0.modules.generation.lib.dataset_family import is_dataset_family, select_dataset_family
+
+    if is_dataset_family(request):
+        return selected_recipe(select_dataset_family(request, task_id)[0], task_id)
     if is_categorical_request(request):
         from r0.modules.generation.lib.categorical_source import select_categorical_request
 
@@ -273,6 +281,10 @@ def selected_recipe(request: RunRequest, task_id: int) -> Recipe:
 
 
 def generate_requested(request: RunRequest, task_id: int) -> TrainingTask:
+    from r0.modules.generation.lib.dataset_family import generate_dataset_family, is_dataset_family
+
+    if is_dataset_family(request):
+        return generate_dataset_family(request, task_id)
     if (
         request.construction is not None
         and json.loads(request.construction.controls_json).get("topology") == "source-quality-retry"

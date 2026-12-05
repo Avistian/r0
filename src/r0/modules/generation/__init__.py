@@ -321,6 +321,11 @@ from r0.modules.priors.lib.simulator_driver import (
     validate_simulator_driver as validate_simulator_driver,
 )
 
+from .lib.dataset_family import dataset_family_from_record as dataset_family_from_record
+from .lib.dataset_family import dataset_family_request as dataset_family_request
+from .lib.dataset_family import select_dataset_family as select_dataset_family
+from .lib.family_binding import construction_family_mechanism as construction_family_mechanism
+from .lib.family_components import dataset_family_components as dataset_family_components
 from .lib.ordered_observation_request import (
     OrderedObservationRequest as OrderedObservationRequest,
 )

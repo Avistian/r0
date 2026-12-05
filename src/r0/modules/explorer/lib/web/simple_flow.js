@@ -7,6 +7,7 @@ for (const button of document.querySelectorAll("#explore-navigation button")) {
       candidate.setAttribute("aria-pressed", String(selected));
       $("view-" + candidate.dataset.view).hidden = !selected;
     }
+    if (button.dataset.view === "mechanism" && current && !generationGraph) $("graph").click();
   };
 }
 

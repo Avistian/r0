@@ -7,7 +7,7 @@ from typing import Any, cast
 
 from r0.modules import priors as p
 from r0.modules.generation.lib.construction import GraphConstruction
-from r0.modules.priors.lib.outer_selection import source_selection
+from r0.modules.priors.lib.outer_selection import MAX_SOURCE_COMPONENTS, source_selection
 
 _VERSION = "categorical-source-mixture-r0-v1"
 
@@ -33,8 +33,8 @@ def categorical_controls(construction: GraphConstruction):
     ):
         raise ValueError("categorical source requires complete versioned controls")
     entries = raw["components"]
-    if type(entries) is not list or not 1 <= len(cast(list[Any], entries)) <= 64:
-        raise ValueError("categorical source requires 1 to 64 components")
+    if type(entries) is not list or not 1 <= len(cast(list[Any], entries)) <= MAX_SOURCE_COMPONENTS:
+        raise ValueError(f"categorical source requires 1 to {MAX_SOURCE_COMPONENTS} components")
     for entry in cast(list[Any], entries):
         if type(entry) is not dict or set(cast(dict[str, Any], entry)) != {
             "key",
@@ -213,6 +213,13 @@ def source_for_validation(task: p.TrainingTask, request: Any, task_id: int):
         else request
     )
     source = unwrap_source_selection(task)
+    from r0.modules.generation.lib.dataset_family import is_dataset_family, select_dataset_family
+
+    if is_dataset_family(effective):
+        effective, _ = select_dataset_family(effective, task_id)
+        record = json.loads(source.recipe_json)
+        record.pop("family_sampling")
+        source = replace(source, recipe_json=_canonical(record))
     return (
         effective.observation.validate(source, effective.causal_limits or p.CausalLimits())
         if effective.observation is not None

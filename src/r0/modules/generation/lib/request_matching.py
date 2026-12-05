@@ -15,7 +15,18 @@ from r0.modules.priors import (
 
 
 def record_matches(record: dict[str, Any], request: RunRequest, task_id: int) -> bool:
+    from r0.modules.generation.lib.dataset_family import is_dataset_family, select_dataset_family
     from r0.modules.generation.lib.requests import is_categorical_request
+
+    if is_dataset_family(request):
+        effective, receipt = select_dataset_family(request, task_id)
+        if json.dumps(record.get("family_sampling"), sort_keys=True) != json.dumps(
+            receipt, sort_keys=True
+        ):
+            return False
+        return record_matches(
+            {k: v for k, v in record.items() if k != "family_sampling"}, effective, task_id
+        )
 
     if (
         request.construction is not None
@@ -35,7 +46,7 @@ def record_matches(record: dict[str, Any], request: RunRequest, task_id: int) ->
         return record_matches(
             {k: v for k, v in record.items() if k != "outer_selection"}, effective, task_id
         )
-    if "outer_selection" in record or "quality_retry" in record:
+    if "outer_selection" in record or "quality_retry" in record or "family_sampling" in record:
         return False
     if request.observation is None:
         if "observation" in record:

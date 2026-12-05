@@ -10,6 +10,7 @@ import numpy as np
 from r0.modules.priors.lib.training_task import TrainingTask
 
 _VERSION = "categorical-source-selection-r0-v1"
+MAX_SOURCE_COMPONENTS = 256
 
 
 def source_selection(
@@ -22,7 +23,7 @@ def source_selection(
 ) -> dict[str, Any]:
     if (
         type(weights) is not tuple
-        or not 1 <= len(weights) <= 64
+        or not 1 <= len(weights) <= MAX_SOURCE_COMPONENTS
         or any(
             type(e) is not tuple
             or len(e) != 2
@@ -102,7 +103,7 @@ def unwrap_source_selection(task: TrainingTask) -> TrainingTask:
     weights = receipt["weights"]
     if (
         type(weights) is not list
-        or not 1 <= len(cast(list[Any], weights)) <= 64
+        or not 1 <= len(cast(list[Any], weights)) <= MAX_SOURCE_COMPONENTS
         or any(type(e) is not list or len(e) != 2 for e in cast(list[Any], weights))
     ):
         raise ValueError("categorical source weights must be bounded arrays")
