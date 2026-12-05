@@ -24,6 +24,36 @@ def _browser_receipt(value: Any) -> Any:
 def training_action(
     session: "ExplorerSession", action: str, data: dict[str, Any]
 ) -> dict[str, Any] | None:
+    if action == "family_catalog":
+        from r0.modules.generation import dataset_family_components
+
+        return {"components": dataset_family_components()}
+    if action == "family_request":
+        from dataclasses import asdict
+
+        from r0.modules import generation as g
+        from r0.modules import priors as p
+        from r0.modules.explorer.lib.construction import caller_limits
+
+        task_type = data["task_type"]
+        classes = (
+            0 if task_type == "regression" else 2 if task_type == "binary" else data["classes"]
+        )
+        shape = p.TabICLShapeOptions(**data["shape"])
+        family = g.dataset_family_request(
+            task=p.LinearRecipe(
+                task_type=task_type,
+                classes=classes,
+                noise_ratio=data.get("difficulty", 0) if task_type == "regression" else 0,
+                separation=data.get("difficulty", 1) if task_type != "regression" else 1,
+            ),
+            shape=shape,
+            mechanism=data["mechanism"],
+            seed=0,
+            count=1,
+            causal_limits=caller_limits(data),
+        )
+        return {"request_json": json.dumps(asdict(family), sort_keys=True)}
     if action == "request_presets":
         from r0.modules.explorer.lib.request_presets import request_presets
 

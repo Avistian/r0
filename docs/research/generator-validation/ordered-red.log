@@ -1,0 +1,39 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+____________ test_ordered_family_generation_saves_the_observed_task ____________
+
+tmp_path = PosixPath('/tmp/pytest-of-avist/pytest-10/test_ordered_family_generation0')
+
+    def test_ordered_family_generation_saves_the_observed_task(tmp_path: Path):
+        sequence = p.ObservationSequence(
+            (
+                p.MeasurementObservationStage(
+                    (p.MeasurementStage("gaussian-noise", (0,), parameters=(("scale", 0.2),)),)
+                ),
+                p.MomentObservationStage((p.SupportMomentSpec(0),)),
+            )
+        )
+        request = g.dataset_family_request(
+            task=p.LinearRecipe(),
+            shape=p.TabICLShapeOptions(
+                min_features=4, max_features=4, max_seq_len=32,
+                min_train_size=0.5, max_train_size=0.5,
+            ),
+            mechanism={
+                "sampling": {"family": "linear"},
+                "observation": asdict(g.OrderedObservationRequest.from_sequence(sequence, seed=42)),
+            },
+            seed=739,
+            count=1,
+        )
+        result = g.run_generation(request, tmp_path)
+        failures = [p.read_text() for p in tmp_path.glob("groups/**/failures-*.jsonl")]
+>       assert result.completed == 1, failures
+E       AssertionError: ['{"task_id": 0, "error": "ValueError: ordered observation source buffers or metadata differ", "failure_version": "generation-failure-v2", "stage": "producer", "reason": "unclassified", "exception_type": "ValueError"}
+E         ']
+E       assert 0 == 1
+E        +  where 0 = RunSummary(attempted=1, completed=0, failed=1, pending=0, status='FAILED_TASKS').completed
+
+tests/generation/test_family_observation_integration.py:34: AssertionError
+=========================== short test summary info ============================
+FAILED tests/generation/test_family_observation_integration.py::test_ordered_family_generation_saves_the_observed_task

@@ -42,7 +42,7 @@ def construct_prototype_network(
         raise ValueError(
             "prototype bank requires a standalone architecture/source-root construction"
         )
-    bank_seed = fields["bank_seed"]
+    bank_seed = seed if fields["bank_seed"] == "construction" else fields["bank_seed"]
     if type(bank_seed) is str and bank_seed.isascii() and bank_seed.isdecimal():
         bank_seed = int(bank_seed)
     if not batch and (type(bank_seed) is not int or not 0 <= bank_seed < 2**63):

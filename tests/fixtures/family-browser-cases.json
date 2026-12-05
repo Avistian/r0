@@ -1,0 +1,221 @@
+[
+  {
+    "name": "network/dense-mcar",
+    "family": "family:network/dense",
+    "mechanism": {
+      "construction": {
+        "controls": {
+          "source": {
+            "network_prior": {
+              "activations": [
+                {
+                  "kind": "tanh",
+                  "parameters": []
+                },
+                {
+                  "kind": "relu",
+                  "parameters": []
+                },
+                {
+                  "kind": "identity",
+                  "parameters": []
+                }
+              ],
+              "bias_scale": 0.2,
+              "block_limit": 2,
+              "dropout": 0.2,
+              "dropout_profile": "fixed",
+              "experts": 3,
+              "families": [
+                "dense"
+              ],
+              "fan_in": true,
+              "homogeneous": false,
+              "input_width": {
+                "$dimension": "features"
+              },
+              "limits": {
+                "node_channels": 1024,
+                "nodes": 1024,
+                "parameters": 1000000,
+                "total_channels": 8192,
+                "working_bytes": 268435456
+              },
+              "mask_profile": "generic",
+              "output_activation": false,
+              "placement": "after",
+              "raw_limits": {
+                "draws": 100000,
+                "numbers": 1000000,
+                "state_bytes": 1048576,
+                "working_bytes": 268435456
+              },
+              "scale_exponent": 0.5,
+              "skip_probability": 0.5,
+              "version": "network-sampling-request-v1",
+              "weight_laws": [
+                "normal"
+              ],
+              "weight_scale": 1.0,
+              "widths": [
+                16,
+                16,
+                {
+                  "$dimension": "outputs"
+                }
+              ]
+            },
+            "root": {
+              "covariance_base": null,
+              "factor": null,
+              "family": "gaussian",
+              "gaussian_factor": null,
+              "version": "joint-root-base-v1",
+              "weights": null,
+              "width": {
+                "$dimension": "features"
+              }
+            },
+            "task": {
+              "$dimension": "task"
+            },
+            "topology": "network"
+          },
+          "topology": "per-task",
+          "version": "per-task-construction-v1"
+        },
+        "seed": 0
+      },
+      "observation": {
+        "plan": {
+          "mode": "mcar",
+          "columns": [
+            0
+          ],
+          "probability": 1.0,
+          "drivers": [],
+          "coefficients": [],
+          "intercept": 0.0,
+          "slope": 1.0,
+          "block_rows": 1,
+          "version": "r0-missingness-plan-v1",
+          "censoring": null
+        },
+        "seed": 30,
+        "latent": [],
+        "latent_provenance": null,
+        "measurements": [],
+        "encodings": [],
+        "quantiles": [],
+        "target_noise": null,
+        "target_transform": null,
+        "confounding": null,
+        "query_shifts": [],
+        "moments": [],
+        "imputations": []
+      }
+    },
+    "kind": "missing_observation"
+  },
+  {
+    "name": "tree/soft-mcar",
+    "family": "family:tree/soft",
+    "mechanism": {
+      "construction": {
+        "controls": {
+          "topology": "tree-extension",
+          "request": {
+            "task": {
+              "$dimension": "task"
+            },
+            "families": [
+              "soft"
+            ],
+            "leaf_families": [
+              "constant",
+              "linear",
+              "tanh",
+              "sin"
+            ],
+            "min_depth": 1,
+            "max_depth": 3,
+            "split_density": 0.5,
+            "coefficient_scale": 1.0,
+            "threshold_bound": 3.0,
+            "temperature_bounds": [
+              0.05,
+              2.0
+            ],
+            "equality": "left",
+            "root": null,
+            "version": "r0-tree-extension-request-v1"
+          }
+        },
+        "seed": 0
+      },
+      "observation": {
+        "plan": {
+          "mode": "mcar",
+          "columns": [
+            0
+          ],
+          "probability": 1.0,
+          "drivers": [],
+          "coefficients": [],
+          "intercept": 0.0,
+          "slope": 1.0,
+          "block_rows": 1,
+          "version": "r0-missingness-plan-v1",
+          "censoring": null
+        },
+        "seed": 30,
+        "latent": [],
+        "latent_provenance": null,
+        "measurements": [],
+        "encodings": [],
+        "quantiles": [],
+        "target_noise": null,
+        "target_transform": null,
+        "confounding": null,
+        "query_shifts": [],
+        "moments": [],
+        "imputations": []
+      }
+    },
+    "kind": "missing_observation"
+  },
+  {
+    "name": "ordered-False",
+    "family": "family:analytic/linear",
+    "mechanism": {
+      "sampling": {
+        "family": "linear"
+      },
+      "observation": {
+        "sequence_json": "{\"limits\":{\"node_channels\":1024,\"nodes\":1024,\"parameters\":1000000,\"total_channels\":8192,\"working_bytes\":268435456},\"stages\":[{\"controls\":{\"specs\":[{\"columns\":[0],\"kind\":\"gaussian-noise\",\"parameters\":[[\"scale\",0.2]]}]},\"kind\":\"measurements\"},{\"controls\":{\"specs\":[{\"clip_sigma\":null,\"column\":0,\"scale_floor\":1e-08,\"standardize\":true,\"version\":\"support-moment-spec-v1\"}]},\"kind\":\"moments\"}],\"version\":\"r0-observation-sequence-plan-v1\"}",
+        "seed": 42,
+        "latent": [],
+        "latent_provenance": null,
+        "version": "ordered-observation-request-v1"
+      }
+    },
+    "kind": "observation_sequence"
+  },
+  {
+    "name": "ordered-True",
+    "family": "family:analytic/linear",
+    "mechanism": {
+      "sampling": {
+        "family": "linear"
+      },
+      "observation": {
+        "sequence_json": "{\"limits\":{\"node_channels\":1024,\"nodes\":1024,\"parameters\":1000000,\"total_channels\":8192,\"working_bytes\":268435456},\"stages\":[{\"controls\":{\"specs\":[{\"clip_sigma\":null,\"column\":0,\"scale_floor\":1e-08,\"standardize\":true,\"version\":\"support-moment-spec-v1\"}]},\"kind\":\"moments\"},{\"controls\":{\"specs\":[{\"columns\":[0],\"kind\":\"gaussian-noise\",\"parameters\":[[\"scale\",0.2]]}]},\"kind\":\"measurements\"}],\"version\":\"r0-observation-sequence-plan-v1\"}",
+        "seed": 42,
+        "latent": [],
+        "latent_provenance": null,
+        "version": "ordered-observation-request-v1"
+      }
+    },
+    "kind": "observation_sequence"
+  }
+]

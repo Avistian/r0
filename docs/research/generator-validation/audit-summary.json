@@ -1,0 +1,108 @@
+{
+  "issue349-audit": {
+    "stages": {
+      "attempted": 191,
+      "materialized": 177,
+      "saved": 177,
+      "replayed": 10,
+      "inspected": 12,
+      "error": 14
+    },
+    "errors": [
+      {
+        "family": "graph/source-i2",
+        "task_id": 0,
+        "at": "generation",
+        "error": "aggregate graph construction parameter or working memory limit exceeded"
+      },
+      {
+        "family": "graph/source-i2",
+        "task_id": 1,
+        "at": "generation",
+        "error": "aggregate graph construction parameter or working memory limit exceeded"
+      },
+      {
+        "family": "graph/source-i2",
+        "task_id": 2,
+        "at": "generation",
+        "error": "aggregate graph construction parameter or working memory limit exceeded"
+      },
+      {
+        "family": "graph/parents-extension",
+        "task_id": 0,
+        "at": "generation",
+        "error": "raw draw retained record limit exceeded"
+      },
+      {
+        "family": "graph/quad",
+        "task_id": 0,
+        "at": "generation",
+        "error": "aggregate graph construction parameter or working memory limit exceeded"
+      },
+      {
+        "family": "graph/motif",
+        "task_id": 0,
+        "at": "generation",
+        "error": "aggregate graph construction parameter or working memory limit exceeded"
+      },
+      {
+        "family": "graph/lin",
+        "task_id": 0,
+        "at": "generation",
+        "error": "function metadata parameter or storage limit exceeded"
+      },
+      {
+        "family": "graph/lin",
+        "task_id": 1,
+        "at": "generation",
+        "error": "function metadata parameter or storage limit exceeded"
+      },
+      {
+        "family": "graph/parents-tabiclv2",
+        "task_id": 0,
+        "at": "generation",
+        "error": "raw draw retained record limit exceeded"
+      },
+      {
+        "family": "network/hyperprior",
+        "task_id": 0,
+        "at": "generation",
+        "error": "sampled hidden width exceeds operational cap or is not integer; no retry"
+      },
+      {
+        "family": "network/hyperprior",
+        "task_id": 1,
+        "at": "generation",
+        "error": "sampled hidden width exceeds operational cap or is not integer; no retry"
+      },
+      {
+        "family": "network/hyperprior",
+        "task_id": 2,
+        "at": "generation",
+        "error": "sampled hidden width exceeds operational cap or is not integer; no retry"
+      },
+      {
+        "family": "graph/prod",
+        "task_id": 0,
+        "at": "generation",
+        "error": "aggregate graph construction parameter or working memory limit exceeded"
+      },
+      {
+        "family": "graph/prod",
+        "task_id": 2,
+        "at": "generation",
+        "error": "aggregate graph construction parameter or working memory limit exceeded"
+      }
+    ]
+  },
+  "issue349-compositions": {
+    "stages": {
+      "attempted": 35,
+      "materialized": 35,
+      "saved": 35,
+      "inspected": 8,
+      "replayed": 9
+    },
+    "errors": []
+  }
+}

@@ -209,6 +209,11 @@ class ExplorerSession:
                     )
                 record = {**record, **cast(dict[str, Any], identity)}
             record = _identity_numbers(record, for_browser=False)
+            if "family_sampling" in record:
+                from r0.modules.explorer.lib.family_replay import replay_family
+
+                replay_family(self, record, data)
+                return self._view()
             if "observation" in record:
                 self.task, self.archive, self.run = run_observed_record(
                     self.output_dir, record, data

@@ -1,0 +1,130 @@
+.FF                                                                      [100%]
+=================================== FAILURES ===================================
+______________ test_ordered_family_trace_keeps_observation_stages ______________
+
+tmp_path = PosixPath('/tmp/pytest-of-avist/pytest-12/test_ordered_family_trace_keep0')
+
+    def test_ordered_family_trace_keeps_observation_stages(tmp_path: Path):
+        sequence = p.ObservationSequence((p.MomentObservationStage((p.SupportMomentSpec(0),)),))
+        request = g.dataset_family_request(
+            task=p.LinearRecipe(),
+            shape=p.TabICLShapeOptions(min_features=4, max_features=4, max_seq_len=32,
+                                     min_train_size=0.5, max_train_size=0.5),
+            mechanism={"sampling": {"family": "linear"},
+                       "observation": asdict(g.OrderedObservationRequest.from_sequence(sequence))},
+            seed=739, count=1,
+        )
+        assert g.run_generation(request, tmp_path).completed == 1
+        saved = next(g.load_group(next(tmp_path.glob("groups/**/*.zip"))))
+>       trace = g.explain_requested_task(request, saved, [0])
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/generation/test_family_observation_integration.py:52:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+src/r0/modules/generation/lib/requested_inspection.py:99: in explain_requested_task
+    return explain_requested_task(effective, source, indices, column_start=column_start)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+request = RunRequest(recipe=LinearRecipe(rows=32, features=4, signal_features=4, active_features=4, context_rows=16, split=0, no...observation-sequence-plan-v1"}', seed=30, latent=(), latent_provenance=None, version='ordered-observation-request-v1'))
+task = TrainingTask(source_task_id='observed-sequence-43137fa6a4a7612ab899d2b81b44c01f17db99439d314a948d184970b948be1c', epis...0.7755,  0.0091, -0.9180, -1.6818,  0.7317,  1.5342, -0.4239],
+       dtype=torch.float64), source_probabilities=None))
+indices = [0], column_start = 0
+
+    def explain_requested_task(
+        request: RunRequest,
+        task: p.TrainingTask,
+        indices: Sequence[int],
+        *,
+        column_start: int = 0,
+    ) -> dict[str, Any]:
+        """Inspect an ordered-observed per-task network under its exact creation request.
+
+        This bounded adapter authenticates the request and all source/observed buffers
+        before omitting the construction receipt from an inspection-only replay copy.
+        Caller archives and identities are unchanged. Quality-retry wrappers use
+        their retained source/filter diagnostic adapter.
+        Other construction families and outer mixture wrappers remain unsupported.
+        """
+        if type(request) is not RunRequest or type(task) is not p.TrainingTask:
+            raise ValueError("request inspection requires exact request and task types")
+        from r0.modules.generation.lib.dataset_family import (
+            dataset_family_source_task,
+            is_dataset_family,
+            select_dataset_family,
+        )
+
+        if is_dataset_family(request):
+            record = json.loads(task.recipe_json)
+            if not record_matches(record, request, record["task_id"]):
+                raise ValueError("family inspection request differs from the saved family")
+            source = dataset_family_source_task(task, limits=request.causal_limits)
+            effective, _ = select_dataset_family(request, record["task_id"])
+            if isinstance(effective.observation, OrderedObservationRequest):
+                return explain_requested_task(effective, source, indices, column_start=column_start)
+            return p.explain_generation(
+                source, indices, column_start=column_start, limits=request.causal_limits
+            )
+        if "quality_retry" in json.loads(task.recipe_json):
+            from r0.modules.generation.lib.quality_requested_inspection import (
+                explain_quality_requested_task,
+            )
+
+            return explain_quality_requested_task(request, task, indices, column_start=column_start)
+        if request.construction is None or type(request.observation) is not OrderedObservationRequest:
+>           raise ValueError("request inspection requires per-task network and ordered observations")
+E           ValueError: request inspection requires per-task network and ordered observations
+
+src/r0/modules/generation/lib/requested_inspection.py:110: ValueError
+__________________ test_mcar_family_trace_shows_missing_cells __________________
+
+tmp_path = PosixPath('/tmp/pytest-of-avist/pytest-12/test_mcar_family_trace_shows_m0')
+
+    def test_mcar_family_trace_shows_missing_cells(tmp_path: Path):
+        mechanism = g.dataset_family_components()["network/dense"]["mechanism"]
+        mechanism["observation"] = asdict(
+            g.ObservationRequest(p.MissingnessPlan("mcar", (0,), probability=1.0))
+        )
+        request = g.dataset_family_request(
+            task=p.LinearRecipe(),
+            shape=p.TabICLShapeOptions(min_features=4, max_features=4, max_seq_len=32,
+                                     min_train_size=0.5, max_train_size=0.5),
+            mechanism=mechanism, seed=419, count=1,
+        )
+        assert g.run_generation(request, tmp_path).completed == 1
+        saved = next(g.load_group(next(tmp_path.glob("groups/**/*.zip"))))
+>       trace = g.explain_requested_task(request, saved, [0])
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/generation/test_family_observation_integration.py:70:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+src/r0/modules/generation/lib/requested_inspection.py:100: in explain_requested_task
+    return p.explain_generation(
+src/r0/modules/priors/lib/generation_graph.py:154: in explain_generation
+    return {**standalone_network_steps(task, indices, add, limits=limits), "nodes": nodes}
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/r0/modules/priors/lib/network_inspection.py:155: in standalone_network_steps
+    validate_network_trace(task, replay)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+task = TrainingTask(source_task_id='observed-76d475e92e255f3f0ef8ae54b776098486a8b7e220bc8bd48cec42a5955e4e56', episode_id='o...65aa801b376b2c3974d14b411e", "version": "r0-missing-observation-v1"}', source_targets=None, source_probabilities=None))
+replay = TrainingTask(source_task_id='c4662550f004981e0652205d9079f289eeb8f565aa801b376b2c3974d14b411e', episode_id='8cc07d74cf... 6,  9, 17, 24]), classes=(), feature_schema=(), target_origin='adapter-v1', missing_mask=None, observation_truth=None)
+
+    def validate_network_trace(task: TrainingTask, replay: TrainingTask) -> None:
+        """Validate semantic fields; execution environment remains historical provenance."""
+        for field in (
+            "source_task_id",
+            "episode_id",
+            "task_type",
+            "classes",
+            "feature_schema",
+            "target_origin",
+        ):
+            if not exact_frozen_equal(getattr(task, field), getattr(replay, field)):
+>               raise ValueError("network trace metadata differs from original-row replay")
+E               ValueError: network trace metadata differs from original-row replay
+
+src/r0/modules/priors/lib/network_target_trace.py:39: ValueError
+=========================== short test summary info ============================
+FAILED tests/generation/test_family_observation_integration.py::test_ordered_family_trace_keeps_observation_stages
+FAILED tests/generation/test_family_observation_integration.py::test_mcar_family_trace_shows_missing_cells

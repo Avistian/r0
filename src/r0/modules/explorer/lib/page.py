@@ -41,6 +41,7 @@ window.r0request = async (action, data) => {
             + "\n"
             + (assets / "show.js").read_text()
             + "\n"
+            + (assets / "actions.js").read_text()
             + (assets / "app.js").read_text(),
         )
         .replace(
@@ -143,6 +144,7 @@ window.r0request = async (action, data) => {
             + (assets / "generator_catalog.js").read_text()
             + "\n"
             + (assets / "training_sampler.js").read_text()
+            + (assets / "dataset_family.js").read_text()
             + "\n"
             + (assets / "trees.js").read_text()
             + "\n"

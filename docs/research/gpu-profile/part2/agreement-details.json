@@ -1,0 +1,39 @@
+[
+  {
+    "case": 96,
+    "name": "graph/tree/regression",
+    "buffers": {
+      "inputs": {
+        "exact": false,
+        "max_abs": 0.02182065147479431,
+        "mismatched": 29
+      },
+      "targets": {
+        "exact": false,
+        "max_abs": 0.12227071551211789,
+        "mismatched": 14
+      },
+      "scores": {
+        "exact": false,
+        "max_abs": 0.12227071551211789,
+        "mismatched": 14
+      },
+      "probabilities": {
+        "both_none": true
+      },
+      "context_indices": {
+        "exact": true,
+        "max_abs": 0.0,
+        "mismatched": 0
+      },
+      "query_indices": {
+        "exact": true,
+        "max_abs": 0.0,
+        "mismatched": 0
+      }
+    },
+    "record_top_level_differences": [
+      "execution"
+    ]
+  }
+]

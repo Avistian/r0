@@ -1,0 +1,41 @@
+{
+  "results": [
+    {
+      "family": "construction:Explicit causal graph",
+      "task": "binary",
+      "width": 3,
+      "graphNodes": 23
+    },
+    {
+      "family": "construction:Geometry-sampled causal graph",
+      "task": "multiclass",
+      "width": 6,
+      "graphNodes": 32
+    },
+    {
+      "family": "family:network/dense",
+      "task": "regression",
+      "width": 4,
+      "graphNodes": 18
+    },
+    {
+      "family": "family:fitted-tree/dt",
+      "task": "multiclass",
+      "width": 3,
+      "graphNodes": 4
+    },
+    {
+      "family": "family:tree/direct-forest",
+      "task": "binary",
+      "width": 3,
+      "graphNodes": 6
+    }
+  ],
+  "shapes": [
+    "119/7",
+    "79/3",
+    "120/14",
+    "68/11"
+  ],
+  "exceptions": []
+}

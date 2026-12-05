@@ -1,0 +1,11 @@
+case,name,device,status,stage,admission_seconds,generation_seconds,validation_seconds,save_seconds,reload_seconds,archive_bytes,cuda_peak_allocated,error
+150,reference/composite,cpu,NOT_RUN_TOTAL_CAP,admission,,,,,,,,
+150,reference/composite,cuda,NOT_RUN_TOTAL_CAP,admission,,,,,,,,
+151,reference/exact-gp,cpu,NOT_RUN_TOTAL_CAP,admission,,,,,,,,
+151,reference/exact-gp,cuda,NOT_RUN_TOTAL_CAP,admission,,,,,,,,
+152,reference/functional-affine,cpu,NOT_RUN_TOTAL_CAP,admission,,,,,,,,
+152,reference/functional-affine,cuda,NOT_RUN_TOTAL_CAP,admission,,,,,,,,
+153,reference/native-softmax,cpu,NOT_RUN_TOTAL_CAP,admission,,,,,,,,
+153,reference/native-softmax,cuda,NOT_RUN_TOTAL_CAP,admission,,,,,,,,
+154,reference/frozen-network,cpu,NOT_RUN_TOTAL_CAP,admission,,,,,,,,
+154,reference/frozen-network,cuda,NOT_RUN_TOTAL_CAP,admission,,,,,,,,

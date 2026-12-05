@@ -1,0 +1,63 @@
+case,name,device,status,stage,admission_seconds,generation_seconds,validation_seconds,save_seconds,reload_seconds,archive_bytes,cuda_peak_allocated,error
+75,graph/parents-extension/regression,cpu,ERROR,generation,0.0008163459999650513,,,,,,,raw draw retained record limit exceeded
+75,graph/parents-extension/regression,cuda,ERROR,generation,0.000772075999975641,,,,,,,raw draw retained record limit exceeded
+76,graph/parents-extension/binary,cpu,PASS,agreement,0.0007897120000279756,1.879186867000044,0.7355226349999953,0.15327615100000003,0.13360924699998122,383669,,
+76,graph/parents-extension/binary,cuda,PASS,agreement,0.0007621839999956137,1.9013533539999798,0.7342147200000113,0.1539775690000056,0.13491878600001428,383684,8607232,
+77,graph/parents-extension/multiclass,cpu,PASS,agreement,0.0007743109999864828,6.3945912640000415,2.3618157160000237,1.1919880250000006,1.0387906080000562,3372199,,
+77,graph/parents-extension/multiclass,cuda,ERROR,agreement,0.0008016090000069198,6.479313655999988,2.365817342000014,1.2030784539999786,1.0460322630000292,3372210,,"Tensor-likes are not close!
+
+Mismatched elements: 12 / 48 (25.0%)
+Greatest absolute difference: 7.3448123694142e-08 at index (4, 2) (up to 1e-10 allowed)
+Greatest relative difference: 1.7295224882361174e-07 at index (10, 2) (up to 1e-10 allowed)"
+78,graph/parents-mitra2/regression,cpu,PASS,agreement,0.0008081100000367769,16.499626590000048,7.545791539999982,0.682294144000025,0.7000047800000289,1756985,,
+78,graph/parents-mitra2/regression,cuda,PASS,agreement,0.0007914430000255379,17.677437667999982,7.531344821000005,0.6480476989999602,0.5699226290000183,1756993,8716288,
+79,graph/parents-mitra2/binary,cpu,PASS,agreement,0.0009326849999524711,2.3319988830000966,0.9776122459999215,0.13300386999992497,0.1188766720000558,318572,,
+79,graph/parents-mitra2/binary,cuda,PASS,agreement,0.0007678419999592734,2.3237205289999565,0.9711534489999849,0.13158498400002827,0.11514163699996516,318584,8537600,
+80,graph/parents-mitra2/multiclass,cpu,PASS,agreement,0.0008478949999926044,7.152017598999919,2.727332044000036,1.0462175049999587,0.9146023560000458,2948984,,
+80,graph/parents-mitra2/multiclass,cuda,ERROR,agreement,0.0007579350000241902,7.200988286999973,2.7137231820000807,1.0599534579999954,0.9263524279999729,2948981,,"Tensor-likes are not close!
+
+Mismatched elements: 8 / 48 (16.7%)
+Greatest absolute difference: 1.1123735266238555e-09 at index (13, 2) (up to 1e-10 allowed)
+Greatest relative difference: 6.069384476419956e-08 at index (13, 2) (up to 1e-10 allowed)"
+81,graph/parents-tabiclv2/regression,cpu,ERROR,generation,0.0008068229999480536,,,,,,,raw draw retained record limit exceeded
+81,graph/parents-tabiclv2/regression,cuda,ERROR,generation,0.0007657499999140782,,,,,,,raw draw retained record limit exceeded
+82,graph/parents-tabiclv2/binary,cpu,PASS,agreement,0.000807379999969271,2.561013811999942,1.0730016530000057,0.13275704999989557,0.11807699600001342,326367,,
+82,graph/parents-tabiclv2/binary,cuda,PASS,agreement,0.0007528309999997873,2.5684825619999856,1.082039082999927,0.13532381899995016,0.11827919099994233,326377,8535552,
+83,graph/parents-tabiclv2/multiclass,cpu,PASS,agreement,0.000834671999996317,7.859085888999971,2.908006548000003,1.3980544479999253,1.222712946999991,3967326,,
+83,graph/parents-tabiclv2/multiclass,cuda,ERROR,agreement,0.0007825179999372267,7.88027199499993,2.896759725999914,1.4191289399999505,1.2292677929999627,3967331,,"Tensor-likes are not close!
+
+Mismatched elements: 7 / 48 (14.6%)
+Greatest absolute difference: 1.6373054023688383e-08 at index (13, 2) (up to 1e-10 allowed)
+Greatest relative difference: 1.6176241344695393e-07 at index (3, 2) (up to 1e-10 allowed)"
+84,graph/pipeline/regression,cpu,PASS,agreement,0.0008521990000645019,12.142307139999957,5.598163803000034,0.5223748239999395,0.45854690400005893,1418754,,
+84,graph/pipeline/regression,cuda,PASS,agreement,0.0008005029999367252,11.907315635000032,5.585415000000012,0.5248955749999595,0.46298648199990566,1418763,8649728,
+85,graph/pipeline/binary,cpu,NOT_RUN_TOTAL_CAP,admission,,,,,,,,
+85,graph/pipeline/binary,cuda,NOT_RUN_TOTAL_CAP,admission,,,,,,,,
+86,graph/pipeline/multiclass,cpu,NOT_RUN_TOTAL_CAP,admission,,,,,,,,
+86,graph/pipeline/multiclass,cuda,NOT_RUN_TOTAL_CAP,admission,,,,,,,,
+87,graph/prod/regression,cpu,NOT_RUN_TOTAL_CAP,admission,,,,,,,,
+87,graph/prod/regression,cuda,NOT_RUN_TOTAL_CAP,admission,,,,,,,,
+88,graph/prod/binary,cpu,NOT_RUN_TOTAL_CAP,admission,,,,,,,,
+88,graph/prod/binary,cuda,NOT_RUN_TOTAL_CAP,admission,,,,,,,,
+89,graph/prod/multiclass,cpu,NOT_RUN_TOTAL_CAP,admission,,,,,,,,
+89,graph/prod/multiclass,cuda,NOT_RUN_TOTAL_CAP,admission,,,,,,,,
+90,graph/quad/regression,cpu,NOT_RUN_TOTAL_CAP,admission,,,,,,,,
+90,graph/quad/regression,cuda,NOT_RUN_TOTAL_CAP,admission,,,,,,,,
+91,graph/quad/binary,cpu,NOT_RUN_TOTAL_CAP,admission,,,,,,,,
+91,graph/quad/binary,cuda,NOT_RUN_TOTAL_CAP,admission,,,,,,,,
+92,graph/quad/multiclass,cpu,NOT_RUN_TOTAL_CAP,admission,,,,,,,,
+92,graph/quad/multiclass,cuda,NOT_RUN_TOTAL_CAP,admission,,,,,,,,
+93,graph/source-i2/regression,cpu,NOT_RUN_TOTAL_CAP,admission,,,,,,,,
+93,graph/source-i2/regression,cuda,NOT_RUN_TOTAL_CAP,admission,,,,,,,,
+94,graph/source-i2/binary,cpu,NOT_RUN_TOTAL_CAP,admission,,,,,,,,
+94,graph/source-i2/binary,cuda,NOT_RUN_TOTAL_CAP,admission,,,,,,,,
+95,graph/source-i2/multiclass,cpu,NOT_RUN_TOTAL_CAP,admission,,,,,,,,
+95,graph/source-i2/multiclass,cuda,NOT_RUN_TOTAL_CAP,admission,,,,,,,,
+96,graph/tree/regression,cpu,NOT_RUN_TOTAL_CAP,admission,,,,,,,,
+96,graph/tree/regression,cuda,NOT_RUN_TOTAL_CAP,admission,,,,,,,,
+97,graph/tree/binary,cpu,NOT_RUN_TOTAL_CAP,admission,,,,,,,,
+97,graph/tree/binary,cuda,NOT_RUN_TOTAL_CAP,admission,,,,,,,,
+98,graph/tree/multiclass,cpu,NOT_RUN_TOTAL_CAP,admission,,,,,,,,
+98,graph/tree/multiclass,cuda,NOT_RUN_TOTAL_CAP,admission,,,,,,,,
+99,network/block-sparse/regression,cpu,NOT_RUN_TOTAL_CAP,admission,,,,,,,,
+99,network/block-sparse/regression,cuda,NOT_RUN_TOTAL_CAP,admission,,,,,,,,

@@ -52,6 +52,12 @@ def explain_generation(
         return explain_observation_sequence(
             task, indices, component=component, column_start=column_start, limits=limits
         )
+    if "observation" in record:
+        from r0.modules.priors.lib.missing_observation_inspection import explain_missing_observation
+
+        return explain_missing_observation(
+            task, indices, component=component, column_start=column_start, limits=limits
+        )
     raw = record.get("recipe", {})
     if raw.get("version") in ("population-xgboost-graph-v1", "sampled-population-xgboost-graph-v1"):
         from r0.modules.priors.lib.xgboost_population_inspection import explain_xgboost_population

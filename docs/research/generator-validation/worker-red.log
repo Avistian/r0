@@ -1,0 +1,47 @@
+........F                                                                [100%]
+=================================== FAILURES ===================================
+____________________ test_saved_ordered_family_graph_worker ____________________
+
+tmp_path = PosixPath('/tmp/pytest-of-avist/pytest-14/test_saved_ordered_family_grap0')
+
+    def test_saved_ordered_family_graph_worker(tmp_path: Path):
+        from r0.modules.generation.lib.network_graph import network_graph
+
+        sequence = p.ObservationSequence((p.MomentObservationStage((p.SupportMomentSpec(0),)),))
+        request = g.dataset_family_request(
+            task=p.LinearRecipe(),
+            shape=p.TabICLShapeOptions(min_features=4, max_features=4, max_seq_len=32,
+                                     min_train_size=0.5, max_train_size=0.5),
+            mechanism={"sampling": {"family": "linear"},
+                       "observation": asdict(g.OrderedObservationRequest.from_sequence(sequence))},
+            seed=739, count=1,
+        )
+        assert g.run_generation(request, tmp_path).completed == 1
+        archive = next(tmp_path.glob("groups/**/*.zip"))
+        saved = next(g.load_group(archive))
+>       response = network_graph({"archive": str(archive), "task_id": 0,
+                                  "episode_id": saved.episode_id, "indices": [0]})
+
+tests/generation/test_family_observation_integration.py:96:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+src/r0/modules/generation/lib/network_graph.py:80: in network_graph
+    graph = explain(
+src/r0/modules/priors/lib/generation_graph.py:52: in explain_generation
+    return explain_observation_sequence(
+src/r0/modules/priors/lib/observation_sequence_inspection.py:66: in explain_observation_sequence
+    validate_tabicl_task(source, rebuilt, implementation)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+task = TrainingTask(source_task_id='a9197df018085591d780095821772b4bfb611b2c1547dafa0da8b29e2c114064', episode_id='e714473038... 9, 15, 17,  7]), classes=(), feature_schema=(), target_origin='adapter-v1', missing_mask=None, observation_truth=None)
+expected = TrainingTask(source_task_id='a9197df018085591d780095821772b4bfb611b2c1547dafa0da8b29e2c114064', episode_id='e714473038... 9, 15, 17,  7]), classes=(), feature_schema=(), target_origin='adapter-v1', missing_mask=None, observation_truth=None)
+version = 'r0.priors.linear-v1'
+
+    def validate_tabicl_task(task: TrainingTask, expected: TrainingTask, version: str) -> None:
+        record = json.loads(task.recipe_json)
+        if set(record) != {"recipe", "seed", "task_id", "execution"}:
+>           raise ValueError("TabICL population transport fields differ")
+E           ValueError: TabICL population transport fields differ
+
+src/r0/modules/priors/lib/tabicl_task_validation.py:17: ValueError
+=========================== short test summary info ============================
+FAILED tests/generation/test_family_observation_integration.py::test_saved_ordered_family_graph_worker
