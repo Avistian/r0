@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1450" viewBox="0 0 1600 1450" role="img" aria-labelledby="title desc">
+<title id="title">Two architecture candidates for r0 issue 31</title><desc id="desc">Side-by-side proposed small TabICLv2-family and Lattice-family paths. These are unapproved accounting examples, not checkpoint reconstructions.</desc>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#708798"/></marker></defs>
+<rect width="100%" height="100%" fill="#f4f7fa"/>
+<text x="60" y="55" font-family="Arial, sans-serif" font-size="34" font-weight="700" fill="#142d42">Choose the structure before choosing the size</text>
+<text x="60" y="91" font-family="Arial, sans-serif" font-size="20" font-weight="400" fill="#526879">r0 • Issue 31 • Research only • Proposed dimensions; no model has been implemented</text>
+<rect x="60" y="115" width="1480" height="67" rx="14" fill="#e9f2f5" stroke="#d0e3e8"/>
+<text x="82" y="143" font-family="Arial, sans-serif" font-size="23" font-weight="700" fill="#142d42">Same example table: 8 labeled context rows + 4 query rows × 4 features</text>
+<text x="82" y="169" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#526879">Cell width 16; 4 inducing states; 2 cell heads; 4 row-ICL heads. Compare structure, not measured accuracy.</text>
+<rect x="60" y="205" width="720" height="1050" rx="14" fill="#fff" stroke="#dbe4eb"/>
+<text x="88" y="246" font-family="Arial, sans-serif" font-size="28" font-weight="700" fill="#087f82">A · TabICLv2 family</text>
+<text x="88" y="277" font-family="Arial, sans-serif" font-size="20" font-weight="400" fill="#526879">Process columns, then rows, then the dataset.</text>
+<rect x="820" y="205" width="720" height="1050" rx="14" fill="#fff" stroke="#dbe4eb"/>
+<text x="848" y="246" font-family="Arial, sans-serif" font-size="28" font-weight="700" fill="#7651b5">B · Lattice family</text>
+<text x="848" y="277" font-family="Arial, sans-serif" font-size="20" font-weight="400" fill="#526879">Revisit columns and rows before dataset reasoning.</text>
+<rect x="88" y="307" width="664" height="83" rx="14" fill="#fff" stroke="#dbe4eb"/>
+<rect x="88" y="319" width="5" height="59" rx="2" fill="#087f82"/>
+<text x="109" y="339" font-family="Arial, sans-serif" font-size="23" font-weight="700" fill="#142d42">Context-fitted typed inputs</text>
+<text x="109" y="369" font-family="Arial, sans-serif" font-size="19" font-weight="400" fill="#526879">12 × 4 values; missing / category policy still open</text>
+<path d="M420 391 V422" stroke="#708798" stroke-width="2.5" marker-end="url(#arrow)"/>
+<rect x="88" y="427" width="664" height="83" rx="14" fill="#eef8f7" stroke="#dbe4eb"/>
+<rect x="88" y="439" width="5" height="59" rx="2" fill="#087f82"/>
+<text x="109" y="459" font-family="Arial, sans-serif" font-size="23" font-weight="700" fill="#142d42">Grouped value embedding + context labels</text>
+<text x="109" y="489" font-family="Arial, sans-serif" font-size="19" font-weight="400" fill="#526879">12 × 4 × 16 cell states; no query labels</text>
+<path d="M420 511 V542" stroke="#708798" stroke-width="2.5" marker-end="url(#arrow)"/>
+<rect x="88" y="547" width="664" height="83" rx="14" fill="#eef8f7" stroke="#dbe4eb"/>
+<rect x="88" y="559" width="5" height="59" rx="2" fill="#087f82"/>
+<text x="109" y="579" font-family="Arial, sans-serif" font-size="23" font-weight="700" fill="#142d42">Column attention → column attention</text>
+<text x="109" y="609" font-family="Arial, sans-serif" font-size="19" font-weight="400" fill="#526879">Each group: 4 inducing states read context only</text>
+<path d="M420 631 V662" stroke="#708798" stroke-width="2.5" marker-end="url(#arrow)"/>
+<rect x="88" y="667" width="664" height="83" rx="14" fill="#eef8f7" stroke="#dbe4eb"/>
+<rect x="88" y="679" width="5" height="59" rx="2" fill="#087f82"/>
+<text x="109" y="699" font-family="Arial, sans-serif" font-size="23" font-weight="700" fill="#142d42">Row attention → row attention</text>
+<text x="109" y="729" font-family="Arial, sans-serif" font-size="19" font-weight="400" fill="#526879">Within each row: 4 feature cells + 4 CLS readouts</text>
+<path d="M420 751 V782" stroke="#708798" stroke-width="2.5" marker-end="url(#arrow)"/>
+<rect x="88" y="787" width="664" height="83" rx="14" fill="#fff" stroke="#dbe4eb"/>
+<rect x="88" y="799" width="5" height="59" rx="2" fill="#087f82"/>
+<text x="109" y="819" font-family="Arial, sans-serif" font-size="23" font-weight="700" fill="#142d42">Compress each row</text>
+<text x="109" y="849" font-family="Arial, sans-serif" font-size="19" font-weight="400" fill="#526879">Concatenate 4 readouts → 12 × 64 row states</text>
+<path d="M420 871 V902" stroke="#708798" stroke-width="2.5" marker-end="url(#arrow)"/>
+<rect x="88" y="907" width="664" height="83" rx="14" fill="#eef8f7" stroke="#dbe4eb"/>
+<rect x="88" y="919" width="5" height="59" rx="2" fill="#087f82"/>
+<text x="109" y="939" font-family="Arial, sans-serif" font-size="23" font-weight="700" fill="#142d42">Row ICL × 2 + context labels</text>
+<text x="109" y="969" font-family="Arial, sans-serif" font-size="19" font-weight="400" fill="#526879">Context-only keys; QASSMax scales attention scores</text>
+<path d="M420 991 V1022" stroke="#708798" stroke-width="2.5" marker-end="url(#arrow)"/>
+<rect x="88" y="1027" width="664" height="83" rx="14" fill="#fff" stroke="#dbe4eb"/>
+<rect x="88" y="1039" width="5" height="59" rx="2" fill="#087f82"/>
+<text x="109" y="1059" font-family="Arial, sans-serif" font-size="23" font-weight="700" fill="#142d42">Task output → schema / unit decoding</text>
+<text x="109" y="1089" font-family="Arial, sans-serif" font-size="19" font-weight="400" fill="#526879">4 × K class probabilities or 4 × M quantile values</text>
+<text x="88" y="1186" font-family="Arial, sans-serif" font-size="22" font-weight="700" fill="#087f82">4 CLS → row width 64</text>
+<text x="88" y="1217" font-family="Arial, sans-serif" font-size="20" font-weight="400" fill="#526879">Fewer mechanisms to trace.</text>
+<rect x="848" y="307" width="664" height="83" rx="14" fill="#fff" stroke="#dbe4eb"/>
+<rect x="848" y="319" width="5" height="59" rx="2" fill="#7651b5"/>
+<text x="869" y="339" font-family="Arial, sans-serif" font-size="23" font-weight="700" fill="#142d42">Context-fitted typed inputs</text>
+<text x="869" y="369" font-family="Arial, sans-serif" font-size="19" font-weight="400" fill="#526879">12 × 4 values; same unresolved typed-input contract</text>
+<path d="M1180 391 V422" stroke="#708798" stroke-width="2.5" marker-end="url(#arrow)"/>
+<rect x="848" y="427" width="664" height="83" rx="14" fill="#f4effb" stroke="#dbe4eb"/>
+<rect x="848" y="439" width="5" height="59" rx="2" fill="#7651b5"/>
+<text x="869" y="459" font-family="Arial, sans-serif" font-size="23" font-weight="700" fill="#142d42">Raw / Fourier values + context ranks + labels</text>
+<text x="869" y="489" font-family="Arial, sans-serif" font-size="19" font-weight="400" fill="#526879">12 × 4 × 16 cell states; rank reference is context</text>
+<path d="M1180 511 V542" stroke="#708798" stroke-width="2.5" marker-end="url(#arrow)"/>
+<rect x="848" y="547" width="664" height="83" rx="14" fill="#f4effb" stroke="#dbe4eb"/>
+<rect x="848" y="559" width="5" height="59" rx="2" fill="#7651b5"/>
+<text x="869" y="579" font-family="Arial, sans-serif" font-size="23" font-weight="700" fill="#142d42">Column → row · round 1</text>
+<text x="869" y="609" font-family="Arial, sans-serif" font-size="19" font-weight="400" fill="#526879">Context-only inducing summaries; within-row mixing</text>
+<path d="M1180 631 V662" stroke="#708798" stroke-width="2.5" marker-end="url(#arrow)"/>
+<rect x="848" y="667" width="664" height="83" rx="14" fill="#f4effb" stroke="#dbe4eb"/>
+<rect x="848" y="679" width="5" height="59" rx="2" fill="#7651b5"/>
+<text x="869" y="699" font-family="Arial, sans-serif" font-size="23" font-weight="700" fill="#142d42">Column → row · round 2</text>
+<text x="869" y="729" font-family="Arial, sans-serif" font-size="19" font-weight="400" fill="#526879">Revisit columns using the updated cell states</text>
+<path d="M1180 751 V782" stroke="#708798" stroke-width="2.5" marker-end="url(#arrow)"/>
+<rect x="848" y="787" width="664" height="83" rx="14" fill="#fff" stroke="#dbe4eb"/>
+<rect x="848" y="799" width="5" height="59" rx="2" fill="#7651b5"/>
+<text x="869" y="819" font-family="Arial, sans-serif" font-size="23" font-weight="700" fill="#142d42">Compress each row</text>
+<text x="869" y="849" font-family="Arial, sans-serif" font-size="19" font-weight="400" fill="#526879">Concatenate 2 readouts → 12 × 32 row states</text>
+<path d="M1180 871 V902" stroke="#708798" stroke-width="2.5" marker-end="url(#arrow)"/>
+<rect x="848" y="907" width="664" height="83" rx="14" fill="#f4effb" stroke="#dbe4eb"/>
+<rect x="848" y="919" width="5" height="59" rx="2" fill="#7651b5"/>
+<text x="869" y="939" font-family="Arial, sans-serif" font-size="23" font-weight="700" fill="#142d42">Gated row ICL × 2 + depth mixing + labels</text>
+<text x="869" y="969" font-family="Arial, sans-serif" font-size="19" font-weight="400" fill="#526879">Context-only keys; gate outputs; mix layer history</text>
+<path d="M1180 991 V1022" stroke="#708798" stroke-width="2.5" marker-end="url(#arrow)"/>
+<rect x="848" y="1027" width="664" height="83" rx="14" fill="#fff" stroke="#dbe4eb"/>
+<rect x="848" y="1039" width="5" height="59" rx="2" fill="#7651b5"/>
+<text x="869" y="1059" font-family="Arial, sans-serif" font-size="23" font-weight="700" fill="#142d42">Task output → schema / unit decoding</text>
+<text x="869" y="1089" font-family="Arial, sans-serif" font-size="19" font-weight="400" fill="#526879">4 × K class probabilities or 4 × M quantile values</text>
+<text x="848" y="1186" font-family="Arial, sans-serif" font-size="22" font-weight="700" fill="#7651b5">2 CLS → row width 32</text>
+<text x="848" y="1217" font-family="Arial, sans-serif" font-size="20" font-weight="400" fill="#526879">More encoder and residual choices to evaluate.</text>
+<rect x="60" y="1280" width="1480" height="126" rx="14" fill="#fff6e9" stroke="#eed9b7"/>
+<text x="82" y="1314" font-family="Arial, sans-serif" font-size="23" font-weight="700" fill="#ad5b17">What remains a decision</text>
+<text x="82" y="1346" font-family="Arial, sans-serif" font-size="19" font-weight="400" fill="#526879">These profiles are not parameter-matched. K (class cap), M (quantile grid), task sharing and numerical policies are open.</text>
+<text x="82" y="1376" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#526879">Kumo and Seldon are additional interleaved-encoder references; Lattice’s rank, output-gate and depth-mixing paths are separate choices.</text>
+</svg>
