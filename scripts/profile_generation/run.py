@@ -102,7 +102,12 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--smoke", action="store_true")
+    parser.add_argument("--start-case", type=int, default=0)
+    parser.add_argument("--stop-case", type=int, default=155)
+    parser.add_argument("--skip-parallel", action="store_true")
     args = parser.parse_args()
+    if not 0 <= args.start_case < args.stop_case <= 155:
+        parser.error("case interval must be within [0, 155)")
     args.out.mkdir(parents=True, exist_ok=False)
     torch.set_num_threads(1)
     signal.signal(signal.SIGALRM, timeout)
@@ -115,6 +120,8 @@ def main():
         gpu_name=torch.cuda.get_device_name(0) if gpu else None,
         threads=torch.get_num_threads(),
         scope="diagnostic; not sustained throughput",
+        case_interval=[args.start_case, args.stop_case],
+        skip_parallel=args.skip_parallel,
     )
     (args.out / "environment.json").write_text(json.dumps(environment, indent=2))
     if gpu:
@@ -134,6 +141,8 @@ def main():
         )
     )
     for index, (name, request, do_profile) in enumerate(workload):
+        if not args.start_case <= index < args.stop_case:
+            continue
         cpu = None
         for device in ("cpu", "cuda"):
             row = dict(case=index, name=name, device=device, stage="admission")
@@ -214,7 +223,7 @@ def main():
         gc.collect()
         if gpu:
             torch.cuda.empty_cache()
-    if gpu and not args.smoke and time.monotonic() - started < 690:
+    if gpu and not args.smoke and not args.skip_parallel and time.monotonic() - started < 690:
         for family in ("analytic/linear", "network/dense"):
             row = dict(name=family, device="cuda", stage="kernel-profile")
             signal.alarm(30)
@@ -243,6 +252,11 @@ def main():
             finally:
                 signal.alarm(0)
             emit(row)
+    if args.skip_parallel:
+        (args.out / "completion.json").write_text(
+            json.dumps({"seconds": time.monotonic() - started})
+        )
+        return
     for family in ("analytic/linear", "network/dense", "graph/lin"):
         for device in ("cpu", "cuda") if gpu else ("cpu",):
             reference = None

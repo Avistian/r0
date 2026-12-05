@@ -39,7 +39,7 @@ image = (
     max_containers=1,
     scaledown_window=2,
 )
-def profile():
+def profile(start_case: int, stop_case: int, skip_parallel: bool):
     import hashlib
     import subprocess
     import sys
@@ -54,6 +54,11 @@ def profile():
                 "/opt/r0/scripts/profile_generation/run.py",
                 "--out",
                 str(out),
+                "--start-case",
+                str(start_case),
+                "--stop-case",
+                str(stop_case),
+                *(["--skip-parallel"] if skip_parallel else []),
             ],
             stdout=subprocess.PIPE,
             stderr=subprocess.STDOUT,
@@ -88,11 +93,13 @@ def profile():
 
 
 @app.local_entrypoint()
-def main(out: str):
+def main(out: str, start_case: int = 0, stop_case: int = 155, skip_parallel: bool = False):
     destination = Path(out)
     destination.mkdir(parents=True, exist_ok=False)
     claim = {
         "status": "SUBMITTING",
+        "case_interval": [start_case, stop_case],
+        "skip_parallel": skip_parallel,
         "source": SOURCE,
         "app_id": app.app_id,
         "gpu": "T4",
@@ -104,7 +111,7 @@ def main(out: str):
     path = destination / "submission.json"
     path.write_text(json.dumps(claim, indent=2) + "\n")
     try:
-        result = profile.remote()
+        result = profile.remote(start_case, stop_case, skip_parallel)
     except BaseException as error:
         claim.update(status="FAILED_OR_UNCERTAIN", error=f"{type(error).__name__}: {error}")
         path.write_text(json.dumps(claim, indent=2) + "\n")

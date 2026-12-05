@@ -5,6 +5,11 @@ assemblies; each task samples dimensions/mechanisms according to its declared la
 **100 million requests are addressable in one run. We have not demonstrated 100
 million distinct, useful datasets, nor production throughput at that scale.**
 
+For the number of broad configurations rather than generation speed, see the
+[dataset breadth estimate](2026-12-05-dataset-breadth-estimate.md). It derives
+mechanism/view and graph counts separately and explains why useful diversity
+remains unmeasured.
+
 ## What the counts mean
 
 | Quantity | Current evidence |
@@ -49,6 +54,9 @@ Reproduce using `python3 scripts/run_check.py python scripts/probe_family_capaci
 outputs/capacity-new` from the repository root with its existing environment. The
 output directory must be new. Published [batch results and hashes](generator-validation/capacity-probe.json)
 retain every measured batch. This reruns generation, not merely a cost formula.
+The retained script hash identifies the [exact executed source](generator-validation/capacity-executed.py.txt).
+The committed runner only wraps the scope-description string for formatting;
+its parsed Python AST is identical to that executed source.
 
 ## Conditional time and storage estimates
 
