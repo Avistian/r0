@@ -1,0 +1,33 @@
+{
+  "requests": 155,
+  "unique_device_cases": 310,
+  "route_statuses": {
+    "cpu": {
+      "PASS": 143,
+      "ERROR": 12
+    },
+    "cuda": {
+      "PASS": 122,
+      "ERROR": 33
+    }
+  },
+  "cpu_profiles": {
+    "PASS": 51,
+    "ERROR": 1
+  },
+  "same_schedule": true,
+  "same_generator_config_and_case_source": true,
+  "actual_cost_usd": "NOT_MEASURED",
+  "cuda_error_classes": {
+    "CPU_ONLY": 18,
+    "RESOURCE_REFUSAL": 9,
+    "NUMERICAL_AGREEMENT": 6
+  },
+  "cpu_resource_refusals": 12,
+  "reference_route_passes_per_device": 11,
+  "parallel_completed_batches": 35,
+  "parallel_completed_tasks": 280,
+  "parallel_unique_settings": 18,
+  "function_seconds_total": 1115.756613304,
+  "execution_rate_estimate_usd": 0.24564497598500865
+}

@@ -1,0 +1,182 @@
+[
+  {
+    "case": 62,
+    "name": "graph/gp/multiclass",
+    "buffers": {
+      "inputs": {
+        "exact": false,
+        "max_abs": 2.046939284738869e-09,
+        "mismatched": 48
+      },
+      "targets": {
+        "exact": true,
+        "max_abs": 0.0,
+        "mismatched": 0
+      },
+      "scores": {
+        "exact": false,
+        "max_abs": 8.338927326434487e-10,
+        "mismatched": 48
+      },
+      "probabilities": {
+        "exact": false,
+        "max_abs": 1.7589357748093448e-10,
+        "mismatched": 48
+      },
+      "context_indices": {
+        "exact": true,
+        "max_abs": 0.0,
+        "mismatched": 0
+      },
+      "query_indices": {
+        "exact": true,
+        "max_abs": 0.0,
+        "mismatched": 0
+      }
+    }
+  },
+  {
+    "case": 68,
+    "name": "graph/mixed/multiclass",
+    "buffers": {
+      "inputs": {
+        "exact": false,
+        "max_abs": 1.3769251294704077e-07,
+        "mismatched": 48
+      },
+      "targets": {
+        "exact": true,
+        "max_abs": 0.0,
+        "mismatched": 0
+      },
+      "scores": {
+        "exact": false,
+        "max_abs": 6.031340546441832e-08,
+        "mismatched": 48
+      },
+      "probabilities": {
+        "exact": false,
+        "max_abs": 1.5086028648525485e-08,
+        "mismatched": 48
+      },
+      "context_indices": {
+        "exact": true,
+        "max_abs": 0.0,
+        "mismatched": 0
+      },
+      "query_indices": {
+        "exact": true,
+        "max_abs": 0.0,
+        "mismatched": 0
+      }
+    }
+  },
+  {
+    "case": 77,
+    "name": "graph/parents-extension/multiclass",
+    "buffers": {
+      "inputs": {
+        "exact": false,
+        "max_abs": 7.3448123694142e-08,
+        "mismatched": 48
+      },
+      "targets": {
+        "exact": true,
+        "max_abs": 0.0,
+        "mismatched": 0
+      },
+      "scores": {
+        "exact": false,
+        "max_abs": 4.151511778793804e-08,
+        "mismatched": 48
+      },
+      "probabilities": {
+        "exact": false,
+        "max_abs": 1.0377050996268622e-08,
+        "mismatched": 48
+      },
+      "context_indices": {
+        "exact": true,
+        "max_abs": 0.0,
+        "mismatched": 0
+      },
+      "query_indices": {
+        "exact": true,
+        "max_abs": 0.0,
+        "mismatched": 0
+      }
+    }
+  },
+  {
+    "case": 80,
+    "name": "graph/parents-mitra2/multiclass",
+    "buffers": {
+      "inputs": {
+        "exact": false,
+        "max_abs": 1.1123735266238555e-09,
+        "mismatched": 48
+      },
+      "targets": {
+        "exact": true,
+        "max_abs": 0.0,
+        "mismatched": 0
+      },
+      "scores": {
+        "exact": false,
+        "max_abs": 1.8886755770441965e-09,
+        "mismatched": 48
+      },
+      "probabilities": {
+        "exact": false,
+        "max_abs": 4.512713536186652e-10,
+        "mismatched": 48
+      },
+      "context_indices": {
+        "exact": true,
+        "max_abs": 0.0,
+        "mismatched": 0
+      },
+      "query_indices": {
+        "exact": true,
+        "max_abs": 0.0,
+        "mismatched": 0
+      }
+    }
+  },
+  {
+    "case": 83,
+    "name": "graph/parents-tabiclv2/multiclass",
+    "buffers": {
+      "inputs": {
+        "exact": false,
+        "max_abs": 1.6373054023688383e-08,
+        "mismatched": 48
+      },
+      "targets": {
+        "exact": true,
+        "max_abs": 0.0,
+        "mismatched": 0
+      },
+      "scores": {
+        "exact": false,
+        "max_abs": 2.3489660772035847e-08,
+        "mismatched": 48
+      },
+      "probabilities": {
+        "exact": false,
+        "max_abs": 5.0371690707429195e-09,
+        "mismatched": 48
+      },
+      "context_indices": {
+        "exact": true,
+        "max_abs": 0.0,
+        "mismatched": 0
+      },
+      "query_indices": {
+        "exact": true,
+        "max_abs": 0.0,
+        "mismatched": 0
+      }
+    }
+  }
+]

@@ -1,5 +1,7 @@
 # Comparing parallel synthetic generation on CPU and GPU
 
+Subsequent execution is documented in the [completed Modal diagnostic](2026-12-05-modal-generation-profile.md). The pre-run research and estimates below remain separate from those measurements.
+
 Research date: 2026-12-05. Scope: a proposed benchmark protocol, official-source inspection and local source inspection. GPU benchmarking: **NOT_RUN**. The parent session reports local PyTorch `2.15.0+cpu`, `torch.version.cuda=None`, CUDA unavailable, zero devices and no `nvidia-smi`. No GPU throughput, speedup or cost is measured here. No cloud execution, installation or dataset download was performed.
 
 ## What should be compared

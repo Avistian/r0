@@ -50,7 +50,9 @@ def main():
     # Keep each reviewer-readable shard below the repository's text file limit.
     for i in range(0, len(stages), 50):
         with (args.destination / f"matrix-{i // 50:02d}.csv").open("w") as stream:
-            writer = csv.DictWriter(stream, fieldnames=fields, extrasaction="ignore")
+            writer = csv.DictWriter(
+                stream, fieldnames=fields, extrasaction="ignore", lineterminator="\n"
+            )
             writer.writeheader()
             writer.writerows(stages[i : i + 50])
     for name in ("events.jsonl", "schedule.json"):

@@ -1,0 +1,345 @@
+{
+  "scope": "single diagnostic timing per case; not sustained throughput",
+  "route_statuses": {
+    "cpu": {
+      "PASS": 61,
+      "ERROR": 9
+    },
+    "cuda": {
+      "PASS": 57,
+      "ERROR": 13
+    }
+  },
+  "cpu_profiles": {
+    "PASS": 26
+  },
+  "parallel": [
+    {
+      "name": "analytic/linear",
+      "device": "cpu",
+      "workers": 1,
+      "stage": "parallel",
+      "seconds": 0.1115852559999837,
+      "summary": {
+        "attempted": 8,
+        "completed": 8,
+        "failed": 0,
+        "pending": 0,
+        "status": "COMPLETE"
+      },
+      "status": "PASS",
+      "saved": 8,
+      "exact_serial_hashes": true
+    },
+    {
+      "name": "analytic/linear",
+      "device": "cpu",
+      "workers": 2,
+      "stage": "parallel",
+      "seconds": 0.1093507509999938,
+      "summary": {
+        "attempted": 8,
+        "completed": 8,
+        "failed": 0,
+        "pending": 0,
+        "status": "COMPLETE"
+      },
+      "status": "PASS",
+      "saved": 8,
+      "exact_serial_hashes": true
+    },
+    {
+      "name": "analytic/linear",
+      "device": "cpu",
+      "workers": 4,
+      "stage": "parallel",
+      "seconds": 0.10919339599999489,
+      "summary": {
+        "attempted": 8,
+        "completed": 8,
+        "failed": 0,
+        "pending": 0,
+        "status": "COMPLETE"
+      },
+      "status": "PASS",
+      "saved": 8,
+      "exact_serial_hashes": true
+    },
+    {
+      "name": "analytic/linear",
+      "device": "cuda",
+      "workers": 1,
+      "stage": "parallel",
+      "seconds": 0.10891436700001123,
+      "summary": {
+        "attempted": 8,
+        "completed": 8,
+        "failed": 0,
+        "pending": 0,
+        "status": "COMPLETE"
+      },
+      "status": "PASS",
+      "saved": 8,
+      "exact_serial_hashes": true
+    },
+    {
+      "name": "analytic/linear",
+      "device": "cuda",
+      "workers": 2,
+      "stage": "parallel",
+      "seconds": 0.12615953899998544,
+      "summary": {
+        "attempted": 8,
+        "completed": 8,
+        "failed": 0,
+        "pending": 0,
+        "status": "COMPLETE"
+      },
+      "status": "PASS",
+      "saved": 8,
+      "exact_serial_hashes": true
+    },
+    {
+      "name": "analytic/linear",
+      "device": "cuda",
+      "workers": 4,
+      "stage": "parallel",
+      "seconds": 0.11300525699999753,
+      "summary": {
+        "attempted": 8,
+        "completed": 8,
+        "failed": 0,
+        "pending": 0,
+        "status": "COMPLETE"
+      },
+      "status": "PASS",
+      "saved": 8,
+      "exact_serial_hashes": true
+    },
+    {
+      "name": "network/dense",
+      "device": "cpu",
+      "workers": 1,
+      "stage": "parallel",
+      "seconds": 0.7446609659999979,
+      "summary": {
+        "attempted": 8,
+        "completed": 8,
+        "failed": 0,
+        "pending": 0,
+        "status": "COMPLETE"
+      },
+      "status": "PASS",
+      "saved": 8,
+      "exact_serial_hashes": true
+    },
+    {
+      "name": "network/dense",
+      "device": "cpu",
+      "workers": 2,
+      "stage": "parallel",
+      "seconds": 0.7618845920000012,
+      "summary": {
+        "attempted": 8,
+        "completed": 8,
+        "failed": 0,
+        "pending": 0,
+        "status": "COMPLETE"
+      },
+      "status": "PASS",
+      "saved": 8,
+      "exact_serial_hashes": true
+    },
+    {
+      "name": "network/dense",
+      "device": "cpu",
+      "workers": 4,
+      "stage": "parallel",
+      "seconds": 0.8056147869999961,
+      "summary": {
+        "attempted": 8,
+        "completed": 8,
+        "failed": 0,
+        "pending": 0,
+        "status": "COMPLETE"
+      },
+      "status": "PASS",
+      "saved": 8,
+      "exact_serial_hashes": true
+    },
+    {
+      "name": "network/dense",
+      "device": "cuda",
+      "workers": 1,
+      "stage": "parallel",
+      "seconds": 0.7673355150000134,
+      "summary": {
+        "attempted": 8,
+        "completed": 8,
+        "failed": 0,
+        "pending": 0,
+        "status": "COMPLETE"
+      },
+      "status": "PASS",
+      "saved": 8,
+      "exact_serial_hashes": true
+    },
+    {
+      "name": "network/dense",
+      "device": "cuda",
+      "workers": 2,
+      "stage": "parallel",
+      "seconds": 0.788508242000006,
+      "summary": {
+        "attempted": 8,
+        "completed": 8,
+        "failed": 0,
+        "pending": 0,
+        "status": "COMPLETE"
+      },
+      "status": "PASS",
+      "saved": 8,
+      "exact_serial_hashes": true
+    },
+    {
+      "name": "network/dense",
+      "device": "cuda",
+      "workers": 4,
+      "stage": "parallel",
+      "seconds": 0.7963188049999985,
+      "summary": {
+        "attempted": 8,
+        "completed": 8,
+        "failed": 0,
+        "pending": 0,
+        "status": "COMPLETE"
+      },
+      "status": "PASS",
+      "saved": 8,
+      "exact_serial_hashes": true
+    },
+    {
+      "name": "graph/lin",
+      "device": "cpu",
+      "workers": 1,
+      "stage": "parallel",
+      "seconds": 17.515712313999984,
+      "summary": {
+        "attempted": 8,
+        "completed": 8,
+        "failed": 0,
+        "pending": 0,
+        "status": "COMPLETE"
+      },
+      "status": "PASS",
+      "saved": 8,
+      "exact_serial_hashes": true
+    },
+    {
+      "name": "graph/lin",
+      "device": "cpu",
+      "workers": 2,
+      "stage": "parallel",
+      "seconds": 18.307433326000023,
+      "summary": {
+        "attempted": 8,
+        "completed": 8,
+        "failed": 0,
+        "pending": 0,
+        "status": "COMPLETE"
+      },
+      "status": "PASS",
+      "saved": 8,
+      "exact_serial_hashes": true
+    },
+    {
+      "name": "graph/lin",
+      "device": "cpu",
+      "workers": 4,
+      "stage": "parallel",
+      "seconds": 18.895166401999973,
+      "summary": {
+        "attempted": 8,
+        "completed": 8,
+        "failed": 0,
+        "pending": 0,
+        "status": "COMPLETE"
+      },
+      "status": "PASS",
+      "saved": 8,
+      "exact_serial_hashes": true
+    },
+    {
+      "name": "graph/lin",
+      "device": "cuda",
+      "workers": 1,
+      "stage": "parallel",
+      "seconds": 18.22181892499998,
+      "summary": {
+        "attempted": 8,
+        "completed": 8,
+        "failed": 0,
+        "pending": 0,
+        "status": "COMPLETE"
+      },
+      "status": "PASS",
+      "saved": 8,
+      "exact_serial_hashes": true
+    },
+    {
+      "name": "graph/lin",
+      "device": "cuda",
+      "workers": 2,
+      "stage": "parallel",
+      "seconds": 18.526056923999988,
+      "summary": {
+        "attempted": 8,
+        "completed": 8,
+        "failed": 0,
+        "pending": 0,
+        "status": "COMPLETE"
+      },
+      "status": "PASS",
+      "saved": 8,
+      "exact_serial_hashes": true
+    },
+    {
+      "name": "graph/lin",
+      "device": "cuda",
+      "workers": 4,
+      "stage": "parallel",
+      "seconds": 18.659911118000025,
+      "summary": {
+        "attempted": 8,
+        "completed": 8,
+        "failed": 0,
+        "pending": 0,
+        "status": "COMPLETE"
+      },
+      "status": "PASS",
+      "saved": 8,
+      "exact_serial_hashes": true
+    }
+  ],
+  "kernel_profiles": [
+    {
+      "name": "analytic/linear",
+      "device": "cuda",
+      "stage": "kernel-profile",
+      "status": "PASS"
+    },
+    {
+      "name": "network/dense",
+      "device": "cuda",
+      "stage": "kernel-profile",
+      "status": "PASS"
+    }
+  ],
+  "errors": {
+    "aggregate graph construction parameter or working memory limit exceeded": 9,
+    "I2 geometry generation currently requires CPU": 3,
+    "Tensor-likes are not close!\n\nMismatched elements: 1 / 48 (2.1%)\nGreatest absolute difference: 0.02182065147479431 at index (0, 2) (up to 1e-10 allowed)\nGreatest relative difference: 0.1280173199464509 at index (0, 2) (up to 1e-10 allowed)": 1,
+    "sampled hidden width exceeds operational cap or is not integer; no retry": 6,
+    "standalone tree runs require CPU": 3
+  }
+}
