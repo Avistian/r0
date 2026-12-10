@@ -1,0 +1,10 @@
+Traceback (most recent call last):
+  File "/tmp/r0-issue31-learner/scripts/learner_walkthrough/run.py", line 96, in <module>
+    main(parser.parse_args().out)
+  File "/tmp/r0-issue31-learner/scripts/learner_walkthrough/run.py", line 33, in main
+    recipe = LinearRecipe(rows=12, context_rows=8, features=4, signal_features=3,
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<string>", line 15, in __init__
+  File "/tmp/r0-issue31-learner/src/r0/modules/priors/lib/linear.py", line 49, in __post_init__
+    raise ValueError("invalid sizes, active-feature count or split identity")
+ValueError: invalid sizes, active-feature count or split identity

@@ -1,0 +1,15 @@
+
+==================================== ERRORS ====================================
+_________________ ERROR collecting tests/model/test_learner.py _________________
+ImportError while importing test module '/tmp/r0-issue31-learner/tests/model/test_learner.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/usr/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/model/test_learner.py:7: in <module>
+    from r0.modules.model import LearnerConfig, TinyLearner
+E   ImportError: cannot import name 'LearnerConfig' from 'r0.modules.model' (/tmp/r0-issue31-learner/src/r0/modules/model/__init__.py)
+=========================== short test summary info ============================
+ERROR tests/model/test_learner.py
+!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!

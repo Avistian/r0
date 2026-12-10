@@ -1,0 +1,53 @@
+{
+  "cells": [
+    {
+      "cell": 1,
+      "stdout": "Using local configured checkout; package installation skipped.\n",
+      "status": "EXECUTED_LOCAL"
+    },
+    {
+      "cell": 3,
+      "stdout": "{'revision': 'd4092bfa17da3f28b581f968ec2dcf6350b3dcae', 'python': '3.12.3', 'torch': '2.15.0+cpu', 'device': 'cpu', 'threads': 1, 'output': '/tmp/r0-learner-notebook/20261210T085832001874Z'}\n",
+      "status": "EXECUTED_LOCAL"
+    },
+    {
+      "cell": 5,
+      "stdout": "Teaching: {'max_context': 8, 'max_queries': 4, 'max_features': 4, 'max_classes': 32, 'category_capacity': 32, 'cell_width': 16, 'inducing_states': 4, 'cell_heads': 2, 'icl_heads': 4, 'column_blocks': 1, 'row_blocks': 1, 'icl_blocks': 1}\nColab candidate: {'max_context': 128, 'max_queries': 32, 'max_features': 32, 'max_classes': 32, 'category_capacity': 32, 'cell_width': 32, 'inducing_states': 16, 'cell_heads': 4, 'icl_heads': 4, 'column_blocks': 2, 'row_blocks': 2, 'icl_blocks': 2}\nParameters: 68019\n",
+      "status": "EXECUTED_LOCAL"
+    },
+    {
+      "cell": 7,
+      "stdout": "regression classes: () predictions: [[0.10948330405646985], [-0.02239128612658038], [0.11886827118121655], [0.22350186940564415]]\nbinary classes: ('class-0', 'class-1') predictions: [[0.76144939661026, 0.23855061829090118], [0.8064149618148804, 0.19358503818511963], [0.7611261606216431, 0.23887388408184052], [0.7846940159797668, 0.21530599892139435]]\nmulticlass classes: ('class-0', 'class-1', 'class-2') predictions: [[0.533519446849823, 0.1733447015285492, 0.2931358814239502], [0.5700012445449829, 0.1436649113893509, 0.2863338589668274], [0.5385119915008545, 0.1758517026901245, 0.2856362462043762], [0.5587685108184814, 0.15904399752616882, 0.2821875512599945]]\nRSS includes imports and generation; timings are local to this runtime.\n",
+      "status": "EXECUTED_LOCAL"
+    },
+    {
+      "cell": 9,
+      "stdout": "Open the saved HTML: /tmp/r0-learner-notebook/20261210T085832001874Z/multiclass/forward.html\n",
+      "status": "EXECUTED_LOCAL"
+    },
+    {
+      "cell": 11,
+      "stdout": "{'scores': [-2.5406522025302554, -2.851360346543121, 0.1965758110139908, -1.9698222820199354, -2.334680714415448, -2.019171799450343, -0.685511246767391, -1.054531055345897], 'weights': [0.030606748691410574, 0.022432535575948685, 0.4726941413252638, 0.05416583995538083, 0.037607068254751484, 0.05155766722684402, 0.19565667906092535, 0.13527931990947528], 'manual': 0.09535129639042707, 'observed': 0.09535130113363266}\n",
+      "status": "EXECUTED_LOCAL"
+    },
+    {
+      "cell": 13,
+      "stdout": "regression {'context_order_error': 3.925127158022068e-07, 'chunk_error': 0.0, 'changed_label_difference': 0.37294598953986796}\nbinary {'context_order_error': 1.7881393432617188e-07, 'chunk_error': 0.0, 'changed_label_difference': 0.004009604454040527}\nmulticlass {'context_order_error': 2.384185791015625e-07, 'chunk_error': 0.0, 'changed_label_difference': 0.004244476556777954}\n",
+      "status": "EXECUTED_LOCAL"
+    },
+    {
+      "cell": 15,
+      "stdout": "Declared classes: ('class-0', 'class-1', 'class-2')\nOnly observed class: class-0\nValid-class mask: [True, True, True, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False]\nProbabilities: [[0.5201804041862488, 0.14968763291835785, 0.3301319181919098], [0.568077564239502, 0.11769261211156845, 0.31422972679138184], [0.5232554078102112, 0.1519320011138916, 0.324812650680542], [0.5166454911231995, 0.14096413552761078, 0.34239035844802856]]\nTarget location / scale: 0.12485769468952472 1.1120245894607341\nRaw standardized quantiles: [-0.4565378725528717, 1.9009382724761963, 1.0006554126739502, 0.27068737149238586, 0.4695652425289154, -0.5490336418151855, -1.0656033754348755, 0.2673366367816925, -0.8780121803283691, -0.013825585134327412, -0.15528468787670135, 2.095059871673584, -0.4784097373485565, 0.7851237654685974, 1.5224685668945312, -0.5274192690849304, 0.1720363199710846, -1.3227845430374146, -0.3463954031467438]\nLevels: (0.05, 0.1, 0.15, 0.2, 0.25, 0.3, 0.35, 0.4, 0.45, 0.5, 0.55, 0.6, 0.65, 0.7, 0.75, 0.8, 0.85, 0.9, 0.95)\nOriginal-unit quantiles: [-1.346111243726661, -1.060119461406415, -0.851513439681654, -0.4856812154501387, -0.46164550148832545, -0.4071456970795215, -0.3828236456093594, -0.2603425112858185, -0.047822696596102346, 0.10948330405646985, 0.31616631277770557, 0.42214260845449975, 0.42586870784555036, 0.6470257907377719, 0.9979346276606074, 1.2376111191599357, 1.8178801777572882, 2.2387477967300637, 2.454615788383]\nMedian: [0.10948330405646985]\n",
+      "status": "EXECUTED_LOCAL"
+    },
+    {
+      "cell": 17,
+      "stdout": "Replayed all three fixed-parameter examples. Saved: /tmp/r0-learner-notebook/20261210T085832001874Z.zip\n",
+      "status": "EXECUTED_LOCAL"
+    }
+  ],
+  "notebook": "notebooks/learner.ipynb",
+  "artifacts": "/tmp/r0-learner-notebook/20261210T085832001874Z",
+  "hosted_colab": "NOT_RUN",
+  "browser_rendering": "NOT_RUN"
+}
