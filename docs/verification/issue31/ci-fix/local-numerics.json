@@ -1,0 +1,38 @@
+[
+  {
+    "context": [
+      null,
+      null
+    ],
+    "raw_dtype": "torch.float32",
+    "decoded_dtype": "torch.float64",
+    "raw_error": 0.0,
+    "decoded_error": 0.0,
+    "identical_preprocessing": true,
+    "query_keys_visible": false
+  },
+  {
+    "context": [
+      7.0,
+      7.0
+    ],
+    "raw_dtype": "torch.float32",
+    "decoded_dtype": "torch.float64",
+    "raw_error": 0.0,
+    "decoded_error": 0.0,
+    "identical_preprocessing": true,
+    "query_keys_visible": false
+  },
+  {
+    "context": [
+      -1e+308,
+      1e+308
+    ],
+    "raw_dtype": "torch.float32",
+    "decoded_dtype": "torch.float64",
+    "raw_error": 0.0,
+    "decoded_error": 0.0,
+    "identical_preprocessing": true,
+    "query_keys_visible": false
+  }
+]

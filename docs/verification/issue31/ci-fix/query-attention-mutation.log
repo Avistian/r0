@@ -1,0 +1,93 @@
+FFF                                                                      [100%]
+=================================== FAILURES ===================================
+_ test_all_missing_constant_and_extreme_context_do_not_use_queries[all-missing] _
+
+context = (None, None)
+
+    @pytest.mark.parametrize(
+        "context",
+        [(None, None), (7.0, 7.0), (-1e308, 1e308)],
+        ids=["all-missing", "constant", "extreme-finite"],
+    )
+    def test_all_missing_constant_and_extreme_context_do_not_use_queries(
+        context: tuple[float | None, float | None],
+    ) -> None:
+        model = learner()
+        view = replace(regression(), context=tuple(Row(f"c{i}", (x,)) for i, x in enumerate(context)))
+        trace = model.inspect(view)
+        alone = model.inspect(replace(view, queries=view.queries[:1]))
+        assert trace.preprocessing == alone.preprocessing
+        torch.testing.assert_close(
+            trace.tensors["numeric"][: len(view.context) + 1],
+            alone.tensors["numeric"],
+            rtol=0,
+            atol=0,
+        )
+>       assert trace.tensors["icl.0.weights"].shape[-1] == len(view.context)
+E       AssertionError: assert 4 == 2
+E        +  where 2 = len((Row(id='c0', values=(None,)), Row(id='c1', values=(None,))))
+E        +    where (Row(id='c0', values=(None,)), Row(id='c1', values=(None,))) = PredictorView(task_type='regression', features=(Feature(name='x', kind='continuous', order=(), unit=None, timezone=Non...ts=(10.0, 14.0), queries=(Row(id='q0', values=(1.0,)), Row(id='q1', values=(3.0,))), classes=(), class_provenance=None).context
+
+tests/model/test_contracts.py:168: AssertionError
+__ test_all_missing_constant_and_extreme_context_do_not_use_queries[constant] __
+
+context = (7.0, 7.0)
+
+    @pytest.mark.parametrize(
+        "context",
+        [(None, None), (7.0, 7.0), (-1e308, 1e308)],
+        ids=["all-missing", "constant", "extreme-finite"],
+    )
+    def test_all_missing_constant_and_extreme_context_do_not_use_queries(
+        context: tuple[float | None, float | None],
+    ) -> None:
+        model = learner()
+        view = replace(regression(), context=tuple(Row(f"c{i}", (x,)) for i, x in enumerate(context)))
+        trace = model.inspect(view)
+        alone = model.inspect(replace(view, queries=view.queries[:1]))
+        assert trace.preprocessing == alone.preprocessing
+        torch.testing.assert_close(
+            trace.tensors["numeric"][: len(view.context) + 1],
+            alone.tensors["numeric"],
+            rtol=0,
+            atol=0,
+        )
+>       assert trace.tensors["icl.0.weights"].shape[-1] == len(view.context)
+E       AssertionError: assert 4 == 2
+E        +  where 2 = len((Row(id='c0', values=(7.0,)), Row(id='c1', values=(7.0,))))
+E        +    where (Row(id='c0', values=(7.0,)), Row(id='c1', values=(7.0,))) = PredictorView(task_type='regression', features=(Feature(name='x', kind='continuous', order=(), unit=None, timezone=Non...ts=(10.0, 14.0), queries=(Row(id='q0', values=(1.0,)), Row(id='q1', values=(3.0,))), classes=(), class_provenance=None).context
+
+tests/model/test_contracts.py:168: AssertionError
+_ test_all_missing_constant_and_extreme_context_do_not_use_queries[extreme-finite] _
+
+context = (-1e+308, 1e+308)
+
+    @pytest.mark.parametrize(
+        "context",
+        [(None, None), (7.0, 7.0), (-1e308, 1e308)],
+        ids=["all-missing", "constant", "extreme-finite"],
+    )
+    def test_all_missing_constant_and_extreme_context_do_not_use_queries(
+        context: tuple[float | None, float | None],
+    ) -> None:
+        model = learner()
+        view = replace(regression(), context=tuple(Row(f"c{i}", (x,)) for i, x in enumerate(context)))
+        trace = model.inspect(view)
+        alone = model.inspect(replace(view, queries=view.queries[:1]))
+        assert trace.preprocessing == alone.preprocessing
+        torch.testing.assert_close(
+            trace.tensors["numeric"][: len(view.context) + 1],
+            alone.tensors["numeric"],
+            rtol=0,
+            atol=0,
+        )
+>       assert trace.tensors["icl.0.weights"].shape[-1] == len(view.context)
+E       AssertionError: assert 4 == 2
+E        +  where 2 = len((Row(id='c0', values=(-1e+308,)), Row(id='c1', values=(1e+308,))))
+E        +    where (Row(id='c0', values=(-1e+308,)), Row(id='c1', values=(1e+308,))) = PredictorView(task_type='regression', features=(Feature(name='x', kind='continuous', order=(), unit=None, timezone=Non...ts=(10.0, 14.0), queries=(Row(id='q0', values=(1.0,)), Row(id='q1', values=(3.0,))), classes=(), class_provenance=None).context
+
+tests/model/test_contracts.py:168: AssertionError
+=========================== short test summary info ============================
+FAILED tests/model/test_contracts.py::test_all_missing_constant_and_extreme_context_do_not_use_queries[all-missing]
+FAILED tests/model/test_contracts.py::test_all_missing_constant_and_extreme_context_do_not_use_queries[constant]
+FAILED tests/model/test_contracts.py::test_all_missing_constant_and_extreme_context_do_not_use_queries[extreme-finite]

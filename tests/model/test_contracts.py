@@ -16,6 +16,11 @@ from r0.modules.model import (
     save_inspection,
 )
 
+# Model arithmetic is float32 even though original-unit decoding returns float64.
+# Match the documented forward/replay tolerance, not assert_close dtype defaults.
+FORWARD_RTOL = 1e-5
+FORWARD_ATOL = 1e-6
+
 
 def regression() -> PredictorView:
     return PredictorView(
@@ -44,7 +49,9 @@ def test_original_units_quantiles_and_trainable_outputs() -> None:
     torch.testing.assert_close(result.values[:, 0], result.quantiles[:, 9])
     torch.testing.assert_close(result.quantiles, (result.raw.double() * 2 + 12).sort(-1).values)
     shifted = replace(regression(), context_targets=(130.0, 142.0))
-    torch.testing.assert_close(model.forward(shifted).values, result.values * 3 + 100)
+    torch.testing.assert_close(
+        model.forward(shifted).values, result.values * 3 + 100, rtol=FORWARD_RTOL, atol=FORWARD_ATOL
+    )
     result.raw.square().mean().backward()  # pyright: ignore[reportUnknownMemberType]
     assert model.numeric.weight.grad is not None
     assert bool(torch.isfinite(model.numeric.weight.grad).all())
@@ -65,7 +72,9 @@ def test_padding_is_removed_before_statistics_and_feature_grouping() -> None:
     )
     mask = InputMask((True, True, False), (True, True, False), (True, False))
     expected = model.forward(view)
-    torch.testing.assert_close(model.forward(padded, mask).values, expected.values)
+    torch.testing.assert_close(
+        model.forward(padded, mask).values, expected.values, rtol=FORWARD_RTOL, atol=FORWARD_ATOL
+    )
     assert model.forward(padded, mask).query_ids == ("q0", "q1")
     with pytest.raises(ValueError, match="mask"):
         model.forward(padded, InputMask(features=(False, False)))
@@ -76,13 +85,17 @@ def test_query_permutation_duplication_chunking_and_ragged_batch() -> None:
     view = regression()
     expected = model.forward(view).values
     reversed_result = model.forward(replace(view, queries=view.queries[::-1])).values
-    torch.testing.assert_close(reversed_result.flip(0), expected)
+    torch.testing.assert_close(
+        reversed_result.flip(0), expected, rtol=FORWARD_RTOL, atol=FORWARD_ATOL
+    )
     doubled = replace(view, queries=(view.queries[0], replace(view.queries[0], id="copy")))
     copies = model.forward(doubled).values
-    torch.testing.assert_close(copies[0], copies[1])
+    torch.testing.assert_close(copies[0], copies[1], rtol=FORWARD_RTOL, atol=FORWARD_ATOL)
     chunks = [replace(view, queries=(q,)) for q in view.queries]
     result = model.forward_batch(chunks)
-    torch.testing.assert_close(torch.cat([p.values for p in result]), expected)
+    torch.testing.assert_close(
+        torch.cat([p.values for p in result]), expected, rtol=FORWARD_RTOL, atol=FORWARD_ATOL
+    )
     with pytest.raises(ValueError, match="one mask"):
         model.forward_batch(chunks, [])
 
@@ -125,19 +138,42 @@ def test_rare_categories_are_distinct_from_unknown_and_context_order_independent
     reversed_view = replace(
         view, context=view.context[::-1], context_targets=view.context_targets[::-1]
     )
-    torch.testing.assert_close(model.forward(view).values, model.forward(reversed_view).values)
+    torch.testing.assert_close(
+        model.forward(view).values,
+        model.forward(reversed_view).values,
+        rtol=FORWARD_RTOL,
+        atol=FORWARD_ATOL,
+    )
 
 
-def test_all_missing_constant_and_extreme_context_do_not_use_queries() -> None:
+@pytest.mark.parametrize(
+    "context",
+    [(None, None), (7.0, 7.0), (-1e308, 1e308)],
+    ids=["all-missing", "constant", "extreme-finite"],
+)
+def test_all_missing_constant_and_extreme_context_do_not_use_queries(
+    context: tuple[float | None, float | None],
+) -> None:
     model = learner()
-    for context in ((None, None), (7.0, 7.0), (-1e308, 1e308)):
-        view = replace(
-            regression(), context=tuple(Row(f"c{i}", (x,)) for i, x in enumerate(context))
-        )
-        trace = model.inspect(view)
-        alone = model.inspect(replace(view, queries=view.queries[:1]))
-        torch.testing.assert_close(trace.prediction.values[:1], alone.prediction.values)
-        assert bool(torch.isfinite(trace.tensors["numeric"]).all())
+    view = replace(regression(), context=tuple(Row(f"c{i}", (x,)) for i, x in enumerate(context)))
+    trace = model.inspect(view)
+    alone = model.inspect(replace(view, queries=view.queries[:1]))
+    assert trace.preprocessing == alone.preprocessing
+    torch.testing.assert_close(
+        trace.tensors["numeric"][: len(view.context) + 1],
+        alone.tensors["numeric"],
+        rtol=0,
+        atol=0,
+    )
+    assert trace.tensors["icl.0.weights"].shape[-1] == len(view.context)
+    torch.testing.assert_close(
+        trace.prediction.values[:1],
+        alone.prediction.values,
+        rtol=FORWARD_RTOL,
+        atol=FORWARD_ATOL,
+    )
+    assert bool(torch.isfinite(trace.tensors["numeric"]).all())
+
     extreme = replace(regression(), queries=(Row("q0", (1e308,)),))
     trace = model.inspect(extreme)
     assert trace.tensors["numeric"][-1, 0] == 1e4
