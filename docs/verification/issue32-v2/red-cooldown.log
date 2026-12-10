@@ -1,0 +1,60 @@
+FFF                                                                      [100%]
+=================================== FAILURES ===================================
+______ test_cooldown_records_the_learning_rate_actually_used[4-expected0] ______
+
+tmp_path = PosixPath('/tmp/pytest-of-avist/pytest-47/test_cooldown_records_the_lear0')
+steps = 4, expected = [0.001, 0.001, 0.00055, 0.0001]
+
+    @pytest.mark.parametrize(
+        ("steps", "expected"),
+        [(4, [0.001, 0.001, 0.00055, 0.0001]), (5, [0.001, 0.001, 0.0007, 0.0004, 0.0001])],
+    )
+    def test_cooldown_records_the_learning_rate_actually_used(
+        tmp_path: Path, steps: int, expected: list[float]
+    ) -> None:
+        trainer = Trainer(
+>           TrainingConfig(
+                max_steps=steps, learning_rate_schedule="linear-cooldown", tracking="disabled"
+            ),
+            tmp_path,
+        )
+E       TypeError: TrainingConfig.__init__() got an unexpected keyword argument 'learning_rate_schedule'
+
+tests/training/test_learning_rate_schedule.py:19: TypeError
+______ test_cooldown_records_the_learning_rate_actually_used[5-expected1] ______
+
+tmp_path = PosixPath('/tmp/pytest-of-avist/pytest-47/test_cooldown_records_the_lear1')
+steps = 5, expected = [0.001, 0.001, 0.0007, 0.0004, 0.0001]
+
+    @pytest.mark.parametrize(
+        ("steps", "expected"),
+        [(4, [0.001, 0.001, 0.00055, 0.0001]), (5, [0.001, 0.001, 0.0007, 0.0004, 0.0001])],
+    )
+    def test_cooldown_records_the_learning_rate_actually_used(
+        tmp_path: Path, steps: int, expected: list[float]
+    ) -> None:
+        trainer = Trainer(
+>           TrainingConfig(
+                max_steps=steps, learning_rate_schedule="linear-cooldown", tracking="disabled"
+            ),
+            tmp_path,
+        )
+E       TypeError: TrainingConfig.__init__() got an unexpected keyword argument 'learning_rate_schedule'
+
+tests/training/test_learning_rate_schedule.py:19: TypeError
+_________ test_resume_preserves_cooldown_transition_and_final_weights __________
+
+tmp_path = PosixPath('/tmp/pytest-of-avist/pytest-47/test_resume_preserves_cooldown0')
+
+    def test_resume_preserves_cooldown_transition_and_final_weights(tmp_path: Path) -> None:
+>       config = TrainingConfig(
+            max_steps=4, learning_rate_schedule="linear-cooldown", tracking="disabled"
+        )
+E       TypeError: TrainingConfig.__init__() got an unexpected keyword argument 'learning_rate_schedule'
+
+tests/training/test_learning_rate_schedule.py:34: TypeError
+=========================== short test summary info ============================
+FAILED tests/training/test_learning_rate_schedule.py::test_cooldown_records_the_learning_rate_actually_used[4-expected0]
+FAILED tests/training/test_learning_rate_schedule.py::test_cooldown_records_the_learning_rate_actually_used[5-expected1]
+FAILED tests/training/test_learning_rate_schedule.py::test_resume_preserves_cooldown_transition_and_final_weights
+3 failed in 0.83s

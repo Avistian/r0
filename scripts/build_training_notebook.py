@@ -5,13 +5,14 @@ import json
 from pathlib import Path
 
 
-def build(revision: str, output: Path) -> None:
+def build(revision: str, output: Path, *, experiment: str = "controlled") -> None:
     cells: list[dict[str, object]] = []
 
     def markdown(text: str) -> None:
         cells.append({"cell_type": "markdown", "metadata": {}, "source": text.splitlines(True)})
 
     def code(text: str) -> None:
+        text = text.replace('EXPERIMENT = "controlled"', f"EXPERIMENT = {json.dumps(experiment)}")
         cells.append(
             {
                 "cell_type": "code",
@@ -25,7 +26,8 @@ def build(revision: str, output: Path) -> None:
     markdown("""# r0: bounded training and checkpoint recovery
 
 Run this notebook yourself. GPU use can consume Colab credits. The default experiment
-is a small editable training run; the frozen acceptance packet is a separate choice.
+is shown in the configuration cell; inspect the full configuration before starting.
+The dedicated v2 notebook selects the approved cooldown packet by default.
 The notebook calls the shared `r0 train` command—there is no notebook-only optimizer.
 
 The initial acceptance allowance is **3,000 updates / 30 minutes total**, including
@@ -81,8 +83,14 @@ print({"python": platform.python_version(), "torch": torch.__version__,
 `controlled` trains the teaching model on the three declared laws. `generated-linear`
 and `diverse` use the existing shared generator requests. Their source controls stay
 editable below; compatibility checks reject oversized tasks instead of truncating.
-`colab-verification` freezes the three-seed acceptance protocol. Do not edit its settings
-or rerun a failed packet to search for a pass. CPU smoke is a separate mechanics check.
+`colab-verification` preserves the original constant-LR protocol.
+`colab-verification-v2` is the approved cooldown experiment: the learning rate stays
+at 0.001 for the first half of each stage, then decreases linearly to 0.0001.
+It records learning curves at steps 0, 100, ..., 800 and applies the same final
+acceptance thresholds. Both use a fresh directory and the frozen 3,000-update /
+30-minute / 8-GiB limits. Do not rerun a failed packet to search for a pass.
+`cpu-smoke-v2` checks cooldown/recovery mechanics locally; it does not establish
+learning acceptance.
 """)
     code("""import tomllib
 
@@ -96,7 +104,9 @@ files = {"controlled": "configs/training/controlled.toml",
          "generated-linear": "configs/training/generated-linear.json",
          "diverse": "configs/training/diverse.json",
          "cpu-smoke": "configs/ci/smoke.toml",
-         "colab-verification": "configs/training/colab-verification.toml"}
+         "colab-verification": "configs/training/colab-verification.toml",
+         "cpu-smoke-v2": "configs/training/cpu-smoke-v2.toml",
+         "colab-verification-v2": "configs/training/colab-verification-v2.toml"}
 source = REPO / files[EXPERIMENT]
 document = (json.loads(source.read_text()) if source.suffix == ".json"
             else tomllib.loads(source.read_text()))
@@ -149,6 +159,7 @@ except ImportError:
     print("Open", OUT / "report.html", "in a browser; browser rendering NOT_RUN here")
 print("Attempt traces:", list(OUT.rglob("trace.jsonl")))
 print("Recovery checkpoints:", list(OUT.rglob("complete.json")))
+print("Learning curves:", list(OUT.glob("learning-*/curve/step-*.json")))
 """)
     markdown("""## Resume an interrupted ordinary run
 
@@ -193,5 +204,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--revision", required=True)
     parser.add_argument("--out", type=Path, default=Path("notebooks/training.ipynb"))
+    parser.add_argument("--experiment", default="controlled")
     args = parser.parse_args()
-    build(args.revision, args.out)
+    build(args.revision, args.out, experiment=args.experiment)

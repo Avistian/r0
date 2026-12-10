@@ -1,0 +1,36 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+__ test_cpu_verification_preserves_learning_and_recovery_dispositions[cpu-v2] __
+
+tmp_path = PosixPath('/tmp/pytest-of-avist/pytest-49/test_cpu_verification_preserve0')
+profile = 'cpu-v2'
+
+    @pytest.mark.parametrize("profile", ["cpu", "cpu-v2"])
+    def test_cpu_verification_preserves_learning_and_recovery_dispositions(
+        tmp_path: Path, profile: str
+    ) -> None:
+>       report = verify_training(tmp_path, profile=profile, tracking="disabled")  # pyright: ignore[reportArgumentType] -- parametrized profile
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/training/test_verification.py:15: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+out = PosixPath('/tmp/pytest-of-avist/pytest-49/test_cpu_verification_preserve0')
+profile = 'cpu-v2', tracking = 'disabled', project = 'r0', entity = None
+
+    def verify_training(
+        out: Path,
+        *,
+        profile: Literal["cpu", "colab"] = "cpu",
+        tracking: Literal["disabled", "offline", "online"] = "offline",
+        project: str = "r0",
+        entity: str | None = None,
+    ) -> dict[str, Any]:
+        if profile not in ("cpu", "colab"):
+>           raise ValueError("verification profile must be cpu or colab")
+E           ValueError: verification profile must be cpu or colab
+
+src/r0/modules/training/lib/verification.py:54: ValueError
+=========================== short test summary info ============================
+FAILED tests/training/test_verification.py::test_cpu_verification_preserves_learning_and_recovery_dispositions[cpu-v2]
+1 failed, 1 deselected in 1.27s

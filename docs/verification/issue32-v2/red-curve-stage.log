@@ -1,0 +1,18 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+___ test_learning_stage_writes_declared_points_and_scores_only_final_weights ___
+
+tmp_path = PosixPath('/tmp/pytest-of-avist/pytest-52/test_learning_stage_writes_dec0')
+
+    def test_learning_stage_writes_declared_points_and_scores_only_final_weights(
+        tmp_path: Path,
+    ) -> None:
+        import json
+    
+>       from r0.modules.training import Trainer, TrainingConfig, run_learning_stage
+E       ImportError: cannot import name 'run_learning_stage' from 'r0.modules.training' (/tmp/r0-issue31-learner/src/r0/modules/training/__init__.py)
+
+tests/training/test_learning_curve.py:37: ImportError
+=========================== short test summary info ============================
+FAILED tests/training/test_learning_curve.py::test_learning_stage_writes_declared_points_and_scores_only_final_weights
+1 failed, 1 deselected in 0.95s

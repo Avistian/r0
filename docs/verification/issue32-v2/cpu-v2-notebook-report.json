@@ -1,0 +1,35 @@
+{
+  "status": "PASS",
+  "profile": "cpu-v2",
+  "protocol": "v2-linear-cooldown",
+  "budget": {
+    "active_since": null,
+    "identity": "6eebd6ef23de4314aafa6cbc96c4ed5a",
+    "limits": {
+      "memory_bytes": 2147483648,
+      "seconds": 300,
+      "steps": 256
+    },
+    "owner_token": null,
+    "peak_memory_bytes": 602767360,
+    "reserved_seconds": 0.0,
+    "seconds": 11.68271579300017,
+    "unknown_seconds_charged": 0.0,
+    "updates": 211,
+    "version": 2
+  },
+  "supervision": {
+    "peak_process_tree_bytes": 602767360,
+    "returncode": 0,
+    "seconds": 11.68271579300017
+  },
+  "learning_acceptance": "NOT_RUN",
+  "hosted_walkthrough": "NOT_RUN",
+  "recovery": {
+    "status": "PASS",
+    "compared_steps": 30,
+    "prediction_maximum_difference": 0.0,
+    "maximum_state_difference": 0.0,
+    "final_actual_learning_rate": 9.999999999999998e-05
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "status": "PASS",
+  "notebook": "notebooks/training-v2.ipynb",
+  "default_selection": "colab-verification-v2",
+  "executed_selection": "cpu-smoke-v2",
+  "code_cells": 7,
+  "source_revision": "380aa3e9bcde9741de4f18e212f2274b1ec92119",
+  "output": "/tmp/r0-training-notebook/20261210T124224408399Z",
+  "updates": 211,
+  "overfit_actual_sdk_tracking_failures": 0,
+  "overfit_final_learning_rate": 9.999999999999998e-05,
+  "hosted_setup": "NOT_RUN",
+  "gpu_learning_acceptance": "NOT_RUN",
+  "drive": "NOT_RUN",
+  "browser": "NOT_RUN"
+}

@@ -112,3 +112,25 @@ rows and changing regression normalization statistics expose known limitations.
 Oracle errors are measured, not promised to vanish. Three-seed learning, the
 shuffled-label advantage and the hosted walkthrough must actually pass before #32
 closes. `PASS` for ordinary updates alone establishes none of those claims.
+
+## Approved cooldown experiment v2
+
+[Open the v2 notebook](https://colab.research.google.com/github/Avistian/r0/blob/issue32-training-design/notebooks/training-v2.ipynb).
+It selects `colab-verification-v2` by default. Start it yourself in a GPU runtime
+and a fresh output directory; do not resume or overwrite the failed v1 packet.
+The [approved v2 specification](specs/0032-training-v2.md) keeps the 3,000-update,
+30-minute, 8-GiB limits, original seeds, architecture and all acceptance thresholds.
+Only the optimizer schedule changes: LR stays at 0.001 for the first half of each
+stage, then decays linearly to 0.0001 at the final update. The original
+`colab-verification` mode remains constant-LR and separately selectable.
+
+Each learning run saves `curve/step-00000000.json` and one point every 100 updates
+through 800. Each point includes per-type losses and binary probabilities grouped
+by the number of positive context labels. Initial/final per-query records remain
+available. Measurement time consumes the same wall-time budget; intermediate
+results never select a checkpoint or change the experiment. Only update 800 feeds
+learning acceptance. A failure remains a failure and does not trigger a retry.
+
+For local mechanics only, use `configs/training/cpu-smoke-v2.toml`. This runs the
+bounded overfit/recovery/failure packet with cooldown and leaves learning acceptance
+NOT_RUN. Successful CPU verification does not establish a successful v2 Colab result.

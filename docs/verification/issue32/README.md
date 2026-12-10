@@ -89,7 +89,7 @@ checkpoint publication was rejected, and tracking-outage local records survived.
 
 No protected evaluation files were changed to bypass this unavailable capability.
 The initial notebook pinned source `9e64a4a82272ace1c5550af199ff38930f5708c1`.
-The current notebook pins `ab7e89d24f73ac31ad262b222a8efd0e2a80b79f`, which
+The startup-correction notebook pinned `ab7e89d24f73ac31ad262b222a8efd0e2a80b79f`, which
 preserves worker startup exceptions in the structured report. Its seven cells again
 passed locally. The actual notebook start cell also rejected unavailable CUDA before
 creating a run (`notebook-cuda-guard.log`). The three public CLI tests passed in
@@ -114,3 +114,6 @@ and retained recovery steps25/50 for both branches. All 21 focused training/CLI
 tests passed. Both independent reviewers found no remaining issue in the correction.
 Previously discarded checkpoints are not recoverable; the original failed archive
 and its acceptance disposition remain unchanged.
+
+The subsequently approved v2 implementation and its notebook receipts are recorded
+in [v2 verification evidence](../issue32-v2/README.md).
