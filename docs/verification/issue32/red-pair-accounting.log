@@ -1,0 +1,17 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+______ test_cpu_verification_preserves_learning_and_recovery_dispositions ______
+
+tmp_path = PosixPath('/tmp/pytest-of-avist/pytest-26/test_cpu_verification_preserve0')
+
+    def test_cpu_verification_preserves_learning_and_recovery_dispositions(tmp_path: Path) -> None:
+        report = verify_training(tmp_path, profile="cpu", tracking="disabled")
+        assert report["learning_acceptance"] == "NOT_RUN"
+        assert report["recovery"]["status"] == "PASS"
+>       assert report["budget"]["updates"] == 211
+E       assert 191 == 211
+
+tests/training/test_verification.py:12: AssertionError
+=========================== short test summary info ============================
+FAILED tests/training/test_verification.py::test_cpu_verification_preserves_learning_and_recovery_dispositions
+1 failed in 9.66s

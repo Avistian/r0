@@ -1,0 +1,53 @@
+.F                                                                       [100%]
+=================================== FAILURES ===================================
+______ test_variable_batches_log_actual_losses_without_missing_type_zeros ______
+
+tmp_path = PosixPath('/tmp/pytest-of-avist/pytest-36/test_variable_batches_log_actu0')
+
+    def test_variable_batches_log_actual_losses_without_missing_type_zeros(tmp_path: Path) -> None:
+        import pytest
+    
+        from r0.modules.episodes import Episode
+        from r0.modules.training import controlled_episode, query_loss
+    
+        class VariableSource:
+            identity = "logging-example"
+    
+            def __init__(self) -> None:
+                self.index = 0
+    
+            def next_batch(self) -> tuple[Episode, ...]:
+                kinds = ("binary", "binary", "regression") if self.index == 0 else ("multiclass",)
+                return tuple(controlled_episode(32, i, kind) for i, kind in enumerate(kinds))
+    
+            def acknowledge(self) -> None:
+                self.index += 1
+    
+            def state_dict(self) -> dict[str, object]:
+                return {"index": self.index}
+    
+            def restore(self, state: dict[str, object]) -> None:
+                self.index = int(str(state["index"]))
+    
+            def close(self) -> None:
+                pass
+    
+        source = VariableSource()
+        sink = RecordingTracking()
+        trainer = Trainer(
+            TrainingConfig(max_steps=2, tracking="disabled"), tmp_path,
+            source=source, tracking_sink=sink,
+        )
+        batch = source.next_batch()
+        expected = [float(query_loss(trainer.model(e.predictor_view()), e).detach()) for e in batch]
+        first = trainer.step()
+>       assert first.losses["binary"] == pytest.approx(sum(expected[:2]) / 2)
+E       assert 0.8154001832008362 == 1.077004224061966 ± 1.1e-06
+E         
+E         comparison failed
+E         Obtained: 0.8154001832008362
+E         Expected: 1.077004224061966 ± 1.1e-06
+
+tests/training/test_tracking.py:82: AssertionError
+=========================== short test summary info ============================
+FAILED tests/training/test_tracking.py::test_variable_batches_log_actual_losses_without_missing_type_zeros

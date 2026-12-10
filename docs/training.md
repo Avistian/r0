@@ -38,7 +38,9 @@ Installation time is separate. All stage executions, retries and replayed update
 consume the execution allowance. No agent starts a cloud job or consumes credits.
 
 The notebook provides editable ordinary experiment controls and separate explicit
-cells for training, checkpoint resume, Drive persistence and downloads. `/content`
+cells for training, checkpoint resume, Drive persistence and downloads. To rebuild
+a pinned notebook, run `python scripts/build_training_notebook.py --revision <full-sha>`
+and then `python scripts/run_check.py ruff format notebooks/training.ipynb`. `/content`
 is temporary. Copy the complete run directory, including budget and attempt logs,
 when moving working state; a checkpoint alone does not carry an execution allowance.
 Drive-mounted storage still requires a hosted recovery walkthrough. Local rename

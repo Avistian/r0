@@ -1,0 +1,19 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_____________ test_replayed_work_consumes_the_original_step_budget _____________
+
+tmp_path = PosixPath('/tmp/pytest-of-avist/pytest-12/test_replayed_work_consumes_th0')
+
+    def test_replayed_work_consumes_the_original_step_budget(tmp_path: Path) -> None:
+        trainer = Trainer(TrainingConfig(max_steps=2, tracking="disabled"), tmp_path)
+        checkpoint = trainer.checkpoint()
+        trainer.step()
+        resumed = Trainer.resume(checkpoint, tmp_path)
+        resumed.step()
+>       with pytest.raises(ValueError, match="budget"):
+E       Failed: DID NOT RAISE ValueError
+
+tests/training/test_limits.py:16: Failed
+=========================== short test summary info ============================
+FAILED tests/training/test_limits.py::test_replayed_work_consumes_the_original_step_budget
+1 failed in 1.93s

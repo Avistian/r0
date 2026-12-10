@@ -1,0 +1,23 @@
+[
+  {
+    "kind": "regression",
+    "before": 0.5355799794197083,
+    "after": 0.01868639700114727,
+    "reduction": 0.9651099784921131,
+    "accuracy": null
+  },
+  {
+    "kind": "binary",
+    "before": 1.0119646787643433,
+    "after": 4.970873487764038e-05,
+    "reduction": 0.9999508789823195,
+    "accuracy": 1.0
+  },
+  {
+    "kind": "multiclass",
+    "before": 1.7997896671295166,
+    "after": 7.843631465220824e-05,
+    "reduction": 0.9999564191771491,
+    "accuracy": 1.0
+  }
+]

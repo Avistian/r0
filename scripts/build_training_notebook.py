@@ -62,6 +62,7 @@ loss. Otherwise download the complete run archive before disconnecting. Preserve
     code("""import json
 import platform
 from datetime import UTC, datetime
+
 import torch
 
 USE_DRIVE = False  # @param {type:"boolean"}
@@ -82,12 +83,13 @@ editable below; compatibility checks reject oversized tasks instead of truncatin
 `colab-verification` freezes the three-seed acceptance protocol. Do not edit its settings
 or rerun a failed packet to search for a pass. CPU smoke is a separate mechanics check.
 """)
-    code("""EXPERIMENT = "controlled"  # @param {type:"string"}
+    code("""import tomllib
+
+EXPERIMENT = "controlled"  # @param {type:"string"}
 DEVICE = "cuda" if IN_COLAB else "cpu"
 TRACKING = "offline"  # @param ["disabled", "offline", "online"]
 PROJECT = "r0"  # @param {type:"string"}
 ENTITY = ""  # @param {type:"string"}
-import tomllib
 files = {"controlled": "configs/training/controlled.toml",
          "generated-linear": "configs/training/generated-linear.json",
          "diverse": "configs/training/diverse.json",
