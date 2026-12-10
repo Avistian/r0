@@ -1,5 +1,9 @@
 # Issue 31: small CPU learner, one task at a time
 
+Current decision: the user accepted the TabICLv2-derived defaults on 2026-12-10.
+See [the accepted contract](../specs/0031-learner.md). The research statuses below
+are retained as historical evidence, not the current implementation decision.
+
 Visual decision aid: [architecture picture gallery](0031-architecture-gallery.md).
 
 Issue: [#31](https://github.com/Avistian/r0/issues/31).

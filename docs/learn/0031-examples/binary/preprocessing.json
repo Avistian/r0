@@ -1,0 +1,46 @@
+{
+  "features": [
+    {
+      "all_missing": false,
+      "kind": "continuous",
+      "location": -0.25197151979718435,
+      "name": "x0",
+      "origin": 0,
+      "saturated_rows": [],
+      "saturation": 10000.0,
+      "scale": 0.6092701992070048
+    },
+    {
+      "all_missing": false,
+      "kind": "continuous",
+      "location": -0.45623529520507966,
+      "name": "x1",
+      "origin": 0,
+      "saturated_rows": [],
+      "saturation": 10000.0,
+      "scale": 1.117348388824438
+    },
+    {
+      "all_missing": false,
+      "kind": "continuous",
+      "location": 0.18258127595216928,
+      "name": "x2",
+      "origin": 0,
+      "saturated_rows": [],
+      "saturation": 10000.0,
+      "scale": 1.0833081877604374
+    },
+    {
+      "all_missing": false,
+      "kind": "continuous",
+      "location": -0.4258855838245429,
+      "name": "x3",
+      "origin": 0,
+      "saturated_rows": [],
+      "saturation": 10000.0,
+      "scale": 1.208184516624239
+    }
+  ],
+  "target_location": 0.0,
+  "target_scale": 1.0
+}

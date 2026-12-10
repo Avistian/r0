@@ -1,0 +1,512 @@
+{
+  "initialization_seed": 31,
+  "generation_seed": 31,
+  "config": {
+    "max_context": 128,
+    "max_queries": 32,
+    "max_features": 32,
+    "max_classes": 32,
+    "category_capacity": 32,
+    "cell_width": 16,
+    "inducing_states": 4,
+    "cell_heads": 2,
+    "icl_heads": 4,
+    "column_blocks": 1,
+    "row_blocks": 1,
+    "icl_blocks": 1
+  },
+  "cases": [
+    {
+      "case": "generator-00",
+      "source": "Linear",
+      "status": "VERIFIED",
+      "scope": "saved forward compatibility and first-query chunking",
+      "shape": [
+        8,
+        8,
+        8
+      ],
+      "task_type": "regression"
+    },
+    {
+      "case": "generator-01",
+      "source": "Causal chain example (linear fork)",
+      "status": "VERIFIED",
+      "scope": "saved forward compatibility and first-query chunking",
+      "shape": [
+        8,
+        8,
+        2
+      ],
+      "task_type": "regression"
+    },
+    {
+      "case": "generator-02",
+      "source": "Grouped linear",
+      "status": "VERIFIED",
+      "scope": "saved forward compatibility and first-query chunking",
+      "shape": [
+        8,
+        8,
+        8
+      ],
+      "task_type": "regression"
+    },
+    {
+      "case": "generator-03",
+      "source": "Polynomial",
+      "status": "VERIFIED",
+      "scope": "saved forward compatibility and first-query chunking",
+      "shape": [
+        8,
+        8,
+        8
+      ],
+      "task_type": "regression"
+    },
+    {
+      "case": "generator-04",
+      "source": "Quadratic",
+      "status": "VERIFIED",
+      "scope": "saved forward compatibility and first-query chunking",
+      "shape": [
+        8,
+        8,
+        8
+      ],
+      "task_type": "regression"
+    },
+    {
+      "case": "generator-05",
+      "source": "Random Fourier features",
+      "status": "VERIFIED",
+      "scope": "saved forward compatibility and first-query chunking",
+      "shape": [
+        8,
+        8,
+        8
+      ],
+      "task_type": "regression"
+    },
+    {
+      "case": "generator-06",
+      "source": "Periodic",
+      "status": "VERIFIED",
+      "scope": "saved forward compatibility and first-query chunking",
+      "shape": [
+        8,
+        8,
+        8
+      ],
+      "task_type": "regression"
+    },
+    {
+      "case": "generator-07",
+      "source": "Smooth radial",
+      "status": "VERIFIED",
+      "scope": "saved forward compatibility and first-query chunking",
+      "shape": [
+        8,
+        8,
+        8
+      ],
+      "task_type": "regression"
+    },
+    {
+      "case": "generator-08",
+      "source": "Smooth sinusoidal",
+      "status": "VERIFIED",
+      "scope": "saved forward compatibility and first-query chunking",
+      "shape": [
+        8,
+        8,
+        8
+      ],
+      "task_type": "regression"
+    },
+    {
+      "case": "generator-09",
+      "source": "Exact Gaussian process",
+      "status": "VERIFIED",
+      "scope": "saved forward compatibility and first-query chunking",
+      "shape": [
+        8,
+        8,
+        8
+      ],
+      "task_type": "regression"
+    },
+    {
+      "case": "generator-10",
+      "source": "Composition",
+      "status": "VERIFIED",
+      "scope": "saved forward compatibility and first-query chunking",
+      "shape": [
+        8,
+        8,
+        8
+      ],
+      "task_type": "regression"
+    },
+    {
+      "case": "tree-hard-constant",
+      "source": "r0 tree extension; frozen recipe in artifact",
+      "status": "VERIFIED",
+      "scope": "saved forward compatibility and first-query chunking",
+      "shape": [
+        8,
+        8,
+        2
+      ],
+      "task_type": "regression"
+    },
+    {
+      "case": "tree-hard-linear",
+      "source": "r0 tree extension; frozen recipe in artifact",
+      "status": "VERIFIED",
+      "scope": "saved forward compatibility and first-query chunking",
+      "shape": [
+        8,
+        8,
+        2
+      ],
+      "task_type": "regression"
+    },
+    {
+      "case": "tree-hard-tanh",
+      "source": "r0 tree extension; frozen recipe in artifact",
+      "status": "VERIFIED",
+      "scope": "saved forward compatibility and first-query chunking",
+      "shape": [
+        8,
+        8,
+        2
+      ],
+      "task_type": "regression"
+    },
+    {
+      "case": "tree-hard-sin",
+      "source": "r0 tree extension; frozen recipe in artifact",
+      "status": "VERIFIED",
+      "scope": "saved forward compatibility and first-query chunking",
+      "shape": [
+        8,
+        8,
+        2
+      ],
+      "task_type": "regression"
+    },
+    {
+      "case": "tree-soft-constant",
+      "source": "r0 tree extension; frozen recipe in artifact",
+      "status": "VERIFIED",
+      "scope": "saved forward compatibility and first-query chunking",
+      "shape": [
+        8,
+        8,
+        2
+      ],
+      "task_type": "regression"
+    },
+    {
+      "case": "tree-soft-linear",
+      "source": "r0 tree extension; frozen recipe in artifact",
+      "status": "VERIFIED",
+      "scope": "saved forward compatibility and first-query chunking",
+      "shape": [
+        8,
+        8,
+        2
+      ],
+      "task_type": "regression"
+    },
+    {
+      "case": "tree-soft-tanh",
+      "source": "r0 tree extension; frozen recipe in artifact",
+      "status": "VERIFIED",
+      "scope": "saved forward compatibility and first-query chunking",
+      "shape": [
+        8,
+        8,
+        2
+      ],
+      "task_type": "regression"
+    },
+    {
+      "case": "tree-soft-sin",
+      "source": "r0 tree extension; frozen recipe in artifact",
+      "status": "VERIFIED",
+      "scope": "saved forward compatibility and first-query chunking",
+      "shape": [
+        8,
+        8,
+        2
+      ],
+      "task_type": "regression"
+    },
+    {
+      "case": "tree-oblivious",
+      "source": "authored frozen structure; fitted snapshot does not claim a fresh fit",
+      "status": "VERIFIED",
+      "scope": "saved forward compatibility and first-query chunking",
+      "shape": [
+        8,
+        8,
+        2
+      ],
+      "task_type": "regression"
+    },
+    {
+      "case": "tree-fitted-snapshot",
+      "source": "authored frozen structure; fitted snapshot does not claim a fresh fit",
+      "status": "VERIFIED",
+      "scope": "saved forward compatibility and first-query chunking",
+      "shape": [
+        8,
+        8,
+        2
+      ],
+      "task_type": "regression"
+    },
+    {
+      "case": "tree-oblique",
+      "source": "authored frozen structure; fitted snapshot does not claim a fresh fit",
+      "status": "VERIFIED",
+      "scope": "saved forward compatibility and first-query chunking",
+      "shape": [
+        8,
+        8,
+        2
+      ],
+      "task_type": "regression"
+    },
+    {
+      "case": "noisy-linear",
+      "source": "existing linear generator; noise standard deviation / signal std = 0.5",
+      "status": "VERIFIED",
+      "scope": "saved forward compatibility and first-query chunking",
+      "shape": [
+        8,
+        8,
+        2
+      ],
+      "task_type": "regression"
+    },
+    {
+      "case": "constant-target",
+      "source": "authored learner regime; not a sampled generator",
+      "status": "VERIFIED",
+      "scope": "saved forward compatibility and first-query chunking",
+      "shape": [
+        2,
+        2,
+        1
+      ],
+      "task_type": "regression"
+    },
+    {
+      "case": "weak-target",
+      "source": "authored learner regime; not a sampled generator",
+      "status": "VERIFIED",
+      "scope": "saved forward compatibility and first-query chunking",
+      "shape": [
+        2,
+        2,
+        1
+      ],
+      "task_type": "regression"
+    },
+    {
+      "case": "heavy-tail",
+      "source": "authored learner regime; not a sampled generator",
+      "status": "VERIFIED",
+      "scope": "saved forward compatibility and first-query chunking",
+      "shape": [
+        2,
+        2,
+        1
+      ],
+      "task_type": "regression"
+    },
+    {
+      "case": "extreme-target",
+      "source": "authored learner regime; not a sampled generator",
+      "status": "REJECT",
+      "error": "ValueError: regression inverse scaling exceeds finite float64 range"
+    },
+    {
+      "case": "all-missing",
+      "source": "authored learner regime; not a sampled generator",
+      "status": "VERIFIED",
+      "scope": "saved forward compatibility and first-query chunking",
+      "shape": [
+        2,
+        2,
+        1
+      ],
+      "task_type": "regression"
+    },
+    {
+      "case": "missing-vs-zero",
+      "source": "authored learner regime; not a sampled generator",
+      "status": "VERIFIED",
+      "scope": "saved forward compatibility and first-query chunking",
+      "shape": [
+        2,
+        2,
+        1
+      ],
+      "task_type": "regression"
+    },
+    {
+      "case": "imbalanced-absent-class",
+      "source": "authored learner regime; not a sampled generator",
+      "status": "VERIFIED",
+      "scope": "saved forward compatibility and first-query chunking",
+      "shape": [
+        2,
+        2,
+        1
+      ],
+      "task_type": "multiclass"
+    },
+    {
+      "case": "max-classes",
+      "source": "authored learner regime; not a sampled generator",
+      "status": "VERIFIED",
+      "scope": "saved forward compatibility and first-query chunking",
+      "shape": [
+        2,
+        2,
+        1
+      ],
+      "task_type": "multiclass"
+    },
+    {
+      "case": "one-context",
+      "source": "authored learner regime; not a sampled generator",
+      "status": "VERIFIED",
+      "scope": "saved forward compatibility and first-query chunking",
+      "shape": [
+        1,
+        2,
+        1
+      ],
+      "task_type": "regression"
+    },
+    {
+      "case": "count-binary",
+      "source": "authored learner regime; not a sampled generator",
+      "status": "VERIFIED",
+      "scope": "saved forward compatibility and first-query chunking",
+      "shape": [
+        2,
+        2,
+        2
+      ],
+      "task_type": "regression"
+    },
+    {
+      "case": "rare-unknown-categories",
+      "source": "authored learner regime; not a sampled generator",
+      "status": "VERIFIED",
+      "scope": "saved forward compatibility and first-query chunking",
+      "shape": [
+        35,
+        2,
+        1
+      ],
+      "task_type": "regression"
+    },
+    {
+      "case": "mixed-ordinal-timestamp",
+      "source": "authored learner regime; not a sampled generator",
+      "status": "VERIFIED",
+      "scope": "saved forward compatibility and first-query chunking",
+      "shape": [
+        2,
+        2,
+        4
+      ],
+      "task_type": "regression"
+    },
+    {
+      "case": "structured-missing",
+      "source": "authored learner regime; not a sampled generator",
+      "status": "VERIFIED",
+      "scope": "saved forward compatibility and first-query chunking",
+      "shape": [
+        8,
+        2,
+        2
+      ],
+      "task_type": "regression"
+    },
+    {
+      "case": "coarsened-observations",
+      "source": "authored learner regime; not a sampled generator",
+      "status": "VERIFIED",
+      "scope": "saved forward compatibility and first-query chunking",
+      "shape": [
+        2,
+        2,
+        1
+      ],
+      "task_type": "regression"
+    },
+    {
+      "case": "wide-long-correlated",
+      "source": "authored maximum-capacity shape",
+      "status": "VERIFIED",
+      "scope": "saved forward compatibility and first-query chunking",
+      "shape": [
+        128,
+        32,
+        32
+      ],
+      "task_type": "regression"
+    },
+    {
+      "case": "oracle-coin-four",
+      "source": "#22 oracle input only",
+      "status": "VERIFIED",
+      "scope": "saved forward compatibility and first-query chunking",
+      "shape": [
+        4,
+        2,
+        1
+      ],
+      "task_type": "binary"
+    },
+    {
+      "case": "oracle-multiclass",
+      "source": "#22 oracle input only",
+      "status": "VERIFIED",
+      "scope": "saved forward compatibility and first-query chunking",
+      "shape": [
+        2,
+        3,
+        1
+      ],
+      "task_type": "multiclass"
+    },
+    {
+      "case": "oracle-gp-linear",
+      "source": "#22 oracle input only",
+      "status": "VERIFIED",
+      "scope": "saved forward compatibility and first-query chunking",
+      "shape": [
+        1,
+        1,
+        1
+      ],
+      "task_type": "regression"
+    }
+  ],
+  "status_scope": "finite executed matrix, not exhaustive combinations",
+  "unmeasured": [
+    "training quality",
+    "GPU",
+    "hosted Colab"
+  ]
+}

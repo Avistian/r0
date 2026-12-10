@@ -1,0 +1,14 @@
+{
+  "category_capacity": 32,
+  "cell_heads": 2,
+  "cell_width": 16,
+  "column_blocks": 1,
+  "icl_blocks": 1,
+  "icl_heads": 4,
+  "inducing_states": 4,
+  "max_classes": 32,
+  "max_context": 8,
+  "max_features": 4,
+  "max_queries": 4,
+  "row_blocks": 1
+}

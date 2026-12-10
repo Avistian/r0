@@ -37,17 +37,14 @@ n = 9
 skip_mask = 12345  # Any integer in [0, 2**28); a graph identity, not a seed.
 optional = [(j, i) for i in range(1, n) for j in range(i - 1)]
 selected = {edge for k, edge in enumerate(optional) if skip_mask >> k & 1}
-parents = tuple(
-    tuple(j for j in range(i) if j == i - 1 or (j, i) in selected)
-    for i in range(n)
-)
+parents = tuple(tuple(j for j in range(i) if j == i - 1 or (j, i) in selected) for i in range(n))
 request = JointGraphRequest(
     task=LinearRecipe(features=1, signal_features=1, active_features=1),
-    parents=parents, widths=(1,) * n,
-    observed=((0, 0),), target=((n - 1, 0),),
-    root_prior=JointRootPrior(
-        families=("gaussian",), function=JointFunctionPrior(functions="lin")
-    ),
+    parents=parents,
+    widths=(1,) * n,
+    observed=((0, 0),),
+    target=((n - 1, 0),),
+    root_prior=JointRootPrior(families=("gaussian",), function=JointFunctionPrior(functions="lin")),
     function_prior=JointFunctionPrior(functions="lin,quad,tree"),
     mode="local",
 )

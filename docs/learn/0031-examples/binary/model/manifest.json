@@ -1,0 +1,11 @@
+{
+  "dtype": "float32",
+  "files": {
+    "config.json": "f35fcb7eb6d0ee241f66c7f4e9ec852e726d419dd3ed78c4ca7660694f96eb55",
+    "weights.npz": "8b9b0c252c4db367bfe484168cbc0a4acb39f87d1979e9ed03c2b1e284c065c2"
+  },
+  "format": "r0-learner-v1",
+  "python": "3.12.3",
+  "torch": "2.15.0+cpu",
+  "weights": "dc85f1620f695b38d4d00a59ddd5413b620dd7c387bb40592e5e697b27bba70a"
+}

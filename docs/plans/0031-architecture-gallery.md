@@ -1,5 +1,9 @@
 # Issue 31: architecture pictures for the decision
 
+Current decision: the user accepted the TabICLv2-derived defaults on 2026-12-10.
+See [the accepted contract](../specs/0031-learner.md). The research statuses below
+are retained as historical evidence, not the current implementation decision.
+
 These are original explanatory diagrams based on our pinned-source research.
 They show **proposed small r0 configurations**, not the released checkpoints.
 No architecture is selected and no learner has been implemented.
