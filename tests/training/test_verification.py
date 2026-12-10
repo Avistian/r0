@@ -13,3 +13,8 @@ def test_cpu_verification_preserves_learning_and_recovery_dispositions(tmp_path:
     assert report["overfit"][0]["steps"] == 100
     assert (tmp_path / "manifest.json").is_file()
     assert (tmp_path / "report.html").is_file()
+    checkpoints = sorted((tmp_path / "overfit-3201" / "checkpoints").glob("step-*"))
+    assert [int(path.name.split("-")[1]) for path in checkpoints] == [75, 100]
+    for directory in (tmp_path / "recovery", tmp_path / "recovery" / "interrupted"):
+        snapshots = sorted((directory / "checkpoints").glob("step-*"))
+        assert [int(path.name.split("-")[1]) for path in snapshots] == [25, 50]

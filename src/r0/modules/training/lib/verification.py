@@ -25,6 +25,7 @@ def _advance(trainer: Trainer, count: int) -> None:
 
     last = time.monotonic()
     trainer.checkpoint()
+    last_step = trainer.steps
     for _ in range(count):
         if trainer.budget.stopping():
             trainer.checkpoint()
@@ -36,7 +37,9 @@ def _advance(trainer: Trainer, count: int) -> None:
         ):
             trainer.checkpoint()
             last = time.monotonic()
-    trainer.checkpoint()
+            last_step = trainer.steps
+    if trainer.steps != last_step:
+        trainer.checkpoint()
 
 
 def verify_training(

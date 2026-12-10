@@ -57,6 +57,7 @@ class Trainer:
         )
         self.steps = self.tasks = self.examples = 0
         self.last_checkpoint_time = time.monotonic()
+        self.last_checkpoint_step = -1
         self.failed = False
         self.tracking_sink = tracking_sink
         self._journal: Journal | None = None
@@ -186,6 +187,7 @@ class Trainer:
         )
 
         self.last_checkpoint_time = time.monotonic()
+        self.last_checkpoint_step = self.steps
         self.journal.event("checkpoint", step=self.steps, path=str(result))
         self.journal.send({"checkpoint": str(result)}, step=self.steps)
         return result

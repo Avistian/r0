@@ -3,6 +3,8 @@
 import json
 from pathlib import Path
 
+import pytest
+
 from r0.modules.training import TrainingConfig, run_training
 
 
@@ -30,3 +32,17 @@ def test_orderly_stop_saves_completed_progress_before_returning(tmp_path: Path) 
     assert second["checkpoint"] != first["checkpoint"]
     assert (Path(second["checkpoint"]) / "complete.json").exists()
     assert second["budget"]["updates"] == 1
+
+
+@pytest.mark.parametrize("steps", [3, 4])
+def test_final_save_preserves_the_previous_checkpoint_boundary(tmp_path: Path, steps: int) -> None:
+    from r0.modules.training import Trainer
+
+    report = run_training(
+        TrainingConfig(max_steps=steps, checkpoint_steps=2, tracking="disabled"), tmp_path
+    )
+    final = Path(report["checkpoint"])
+    (final / "tensors.npz").write_bytes(b"corrupt final snapshot")
+    restored = Trainer.resume(tmp_path, tmp_path)
+    assert restored.steps == 2
+    assert "checkpoint_fallback" in restored.trace_path.read_text()

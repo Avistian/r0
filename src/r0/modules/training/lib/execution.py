@@ -69,7 +69,8 @@ def run_training(
                 checkpoint = trainer.checkpoint()
                 last_time, last_step = time.monotonic(), trainer.steps
         trainer.budget.check()
-        checkpoint = trainer.checkpoint()
+        if trainer.steps != last_step:
+            checkpoint = trainer.checkpoint()
         result["status"] = "PASS"
     except (ValueError, RuntimeError, OSError, StopIteration) as error:
         result["reason"] = str(error)

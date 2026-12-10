@@ -10,7 +10,7 @@ import torch
 
 from r0.modules.model import TinyLearner
 from r0.modules.training.lib.budget import Budget
-from r0.modules.training.lib.checkpoints import load_checkpoint, write_json
+from r0.modules.training.lib.checkpoints import load_checkpoint, resolve_checkpoint, write_json
 from r0.modules.training.lib.contracts import StepRecord, TrainingConfig
 from r0.modules.training.lib.sampling import controlled_episode
 from r0.modules.training.lib.trainer import Trainer
@@ -47,6 +47,12 @@ def _step(trainer: Trainer) -> StepRecord:
     return record
 
 
+def _final_checkpoint(trainer: Trainer) -> Path:
+    if trainer.steps == trainer.last_checkpoint_step:
+        return resolve_checkpoint(trainer.out)[0]
+    return trainer.checkpoint()
+
+
 def recovery_pair(
     out: Path, config: TrainingConfig, budget: Budget, *, length: int, split: int
 ) -> dict[str, Any]:
@@ -68,12 +74,12 @@ def recovery_pair(
                     "learning_rate": record.learning_rate,
                 }
             )
-    original.checkpoint()
+    _final_checkpoint(original)
     original.finish()
     interrupted = Trainer(config, out / "interrupted", budget=budget)
     for _ in range(split):
         _step(interrupted)
-    checkpoint = interrupted.checkpoint()
+    checkpoint = _final_checkpoint(interrupted)
     interrupted.finish("INTERRUPTED")
     resumed = Trainer.resume(checkpoint, out / "interrupted", budget=budget)
     comparisons: list[dict[str, Any]] = []
@@ -110,7 +116,7 @@ def recovery_pair(
     }
     if not result["next_source_states_equal"]:
         result["status"] = "FAIL"
-    resumed.checkpoint()
+    _final_checkpoint(resumed)
     resumed.finish()
     write_json(out / "recovery.json", result)
     return result
