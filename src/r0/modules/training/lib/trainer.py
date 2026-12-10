@@ -226,6 +226,7 @@ class Trainer:
             max_steps=config.max_steps,
             max_seconds=config.max_wall_seconds,
             memory_gib=config.max_memory_gib,
+            require_existing=True,
         )
         if state["budget_identity"] != restored_budget.read()["identity"]:
             raise ValueError("checkpoint budget identity differs from destination")
