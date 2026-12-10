@@ -8,6 +8,7 @@ import torch
 
 from r0.modules.delivery.lib.contracts import Manifest
 from r0.modules.delivery.lib.recovery import verify_delivery_recovery
+from r0.modules.delivery.lib.report import write_json
 from r0.modules.delivery.lib.run import run_delivery_case
 from r0.modules.delivery.lib.transfer import copy_payload
 from r0.modules.model import LearnerConfig
@@ -20,7 +21,7 @@ def main() -> None:
     document = json.loads(Path(sys.argv[1]).read_text())
     out = Path(sys.argv[2])
     if document["action"] == "transfer":
-        copy_payload(Path(document["source"]), Path(document["destination"]))
+        copy_payload(Path(document["source"]), Path(document["destination"]), document["custody"])
         return
     manifest = Manifest.from_document(document["manifest"])
     values = document["training"]
@@ -34,4 +35,11 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except Exception as error:
+        write_json(
+            Path(sys.argv[2]) / "worker-failure.json",
+            {"error": str(error), "error_type": type(error).__name__},
+        )
+        raise

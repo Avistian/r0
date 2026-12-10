@@ -51,7 +51,9 @@ count per stratum; the resulting manifest is frozen before comparisons.
 Pilot/tuning, comparisons and recovery have at most 10, 40 and 10 minutes,
 respectively. Worker counts 1/2/4 and queue capacities 1/4/16 are attempted where
 available. The queue bound includes the current unacknowledged task. Unsupported
-settings and exhausted phases are recorded. The selected delivery settings are
+settings and exhausted phases are recorded. Aggregate memory/storage exhaustion
+stops all subsequent attempts. Recovery has its own phase cap even when earlier
+phases finish early. The selected delivery settings are
 used consistently across the seven comparison conditions:
 
 - Streaming.
@@ -99,7 +101,8 @@ For arithmetic review, count `consumed.targets`, compare them with the cumulativ
 attempt costs. Compare cumulative per-target costs at 1/2/4 passes for the observed
 reuse break-even bracket; no crossing between those points is claimed measured.
 Inspect `recovery.json` for exact task/content checks, numerical model/optimizer
-and prediction agreement, RNG/source progress, and corrupt/incomplete archive
+and prediction agreement (including optimizer scalar settings), RNG/source
+progress, a completed update rolled back and replayed, and corrupt/incomplete archive
 rejection. The local interruption fixture does not establish a hosted disconnect.
 
 ## Retain and restore evidence
@@ -114,7 +117,9 @@ python scripts/delivery_transfer.py --source /content/r0-delivery/RUN \
 This copies and reads back the packet with SHA256 checks and records elapsed time
 and bytes. It uses only remaining aggregate execution allowance. Failed or
 unsettled transfer reservations remain charged; existing destinations are never
-overwritten. Keep the source transfer logs alongside the destination receipt.
+overwritten. Keep the source transfer logs alongside the destination receipt. The copied
+`budget-custody.json` carries cumulative charges and transfer history across
+restoration; an unsettled copy conservatively retains its full reservation.
 This measures a mounted-filesystem transfer, not durable provider settlement.
 
 To assess actual Drive/runtime recovery, preserve the complete packet and its

@@ -21,7 +21,12 @@ from r0.modules.training import TrainingConfig
 
 
 def run_delivery_experiment(
-    out: Path, *, device: str = "cpu", max_seconds: float = 300, repetitions: int = 3
+    out: Path,
+    *,
+    device: str = "cpu",
+    max_seconds: float = 300,
+    repetitions: int = 3,
+    memory_gib: float = 8,
 ) -> dict[str, Any]:
     if (
         device not in ("cpu", "cuda")
@@ -31,6 +36,8 @@ def run_delivery_experiment(
         raise ValueError("CPU/CUDA experiment must have a positive budget of at most 3600 seconds")
     if type(repetitions) is not int or not 1 <= repetitions <= 3:
         raise ValueError("repetitions must be 1..3")
+    if not math.isfinite(memory_gib) or not 0 < memory_gib <= 8:
+        raise ValueError("host memory cap must be positive and at most 8 GiB")
     out.mkdir(parents=True, exist_ok=False)
     start = time.monotonic()
     model = LearnerConfig(max_queries=8) if device == "cpu" else LearnerConfig.colab()
@@ -38,7 +45,7 @@ def run_delivery_experiment(
         device=device,
         model=model,
         max_wall_seconds=max_seconds,
-        max_memory_gib=8,
+        max_memory_gib=memory_gib,
         tracking="disabled",
     )
     revision = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
@@ -60,7 +67,7 @@ def run_delivery_experiment(
             "device": device,
             "gpu": torch.cuda.get_device_name() if device == "cuda" else None,
             "max_seconds": max_seconds,
-            "memory_gib": 8,
+            "memory_gib": memory_gib,
             "gpu_memory_fraction": 0.75,
             "storage_bytes": 5 * 2**30,
             "training": asdict(config),
@@ -69,6 +76,8 @@ def run_delivery_experiment(
     )
     attempts: list[dict[str, Any]] = []
     unsupported: list[dict[str, Any]] = []
+
+    aggregate_stop: str | None = None
 
     def attempt(
         phase: str,
@@ -80,6 +89,17 @@ def run_delivery_experiment(
         action: str = "case",
         deadline: float,
     ) -> dict[str, Any] | None:
+        nonlocal aggregate_stop
+        if aggregate_stop:
+            unsupported.append(
+                {
+                    "phase": phase,
+                    "condition": condition,
+                    "repeat": repeat,
+                    "reason": f"aggregate stop: {aggregate_stop}",
+                }
+            )
+            return None
         remaining = min(start + max_seconds, deadline) - time.monotonic()
         if remaining <= 0:
             unsupported.append(
@@ -99,9 +119,16 @@ def run_delivery_experiment(
             "delivery": settings,
         }
         result = supervised(
-            document, out / name, seconds=remaining, memory_gib=8, storage_bytes=5 * 2**30, root=out
+            document,
+            out / name,
+            seconds=remaining,
+            memory_gib=memory_gib,
+            storage_bytes=5 * 2**30,
+            root=out,
         )
         result.update(phase=phase, condition=condition, repeat=repeat, path=name, settings=settings)
+        if result["reason"] in ("host-memory limit", "gpu-memory limit", "storage limit"):
+            aggregate_stop = result["reason"]
         attempts.append(result)
         write_json(out / "attempts.json", attempts)
         return result
@@ -206,7 +233,7 @@ def run_delivery_experiment(
         {},
         condition="workers-and-archives",
         action="recovery",
-        deadline=start + max_seconds,
+        deadline=min(start + max_seconds, time.monotonic() + max_seconds / 6),
     )
     comparison = compare_attempts(out, attempts)
     completed = [a for a in attempts if a["phase"] == "comparison" and a["status"] == "COMPLETED"]

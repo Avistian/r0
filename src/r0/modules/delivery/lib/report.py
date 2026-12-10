@@ -17,6 +17,29 @@ def read_events(path: Path) -> list[dict[str, Any]]:
     return records
 
 
+def reconcile(
+    delivered: list[dict[str, Any]], consumed: list[dict[str, Any]], updates: list[dict[str, Any]]
+) -> bool:
+    if not len(delivered) == len(consumed) == len(updates):
+        return False
+    targets = 0
+    try:
+        for i, (given, used, update) in enumerate(zip(delivered, consumed, updates, strict=True)):
+            if any(given[key] != used[key] for key in ("key", "task_id", "exposure", "targets")):
+                return False
+            targets += given["targets"]
+            if (
+                given["exposure"] != i
+                or update["step"] != i + 1
+                or update["task_ids"] != [given["episode_id"]]
+                or update["targets"] != targets
+            ):
+                return False
+    except (KeyError, TypeError):
+        return False
+    return True
+
+
 def summarize_case(out: Path) -> dict[str, Any]:
     events = read_events(out / "events.jsonl")
     consumed = [e for e in events if e["event"] == "consumed"]
@@ -66,7 +89,7 @@ def summarize_case(out: Path) -> dict[str, Any]:
         "generated": len(accepted),
         "counts": counts,
         "identity_integrity": integrity,
-        "accounting_reconciled": len(updates) == len(consumed) == len(delivered),
+        "accounting_reconciled": reconcile(delivered, consumed, updates),
         "seconds": seconds,
         "targets_per_allocation_minute": 60 * targets / seconds if seconds else None,
         "generation_timing_status": (

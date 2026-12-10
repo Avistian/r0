@@ -1,5 +1,6 @@
 """Bound the entire worker lifetime, including imports and failed attempts."""
 
+import json
 import os
 import signal
 import subprocess
@@ -83,7 +84,19 @@ def supervised(
     elapsed = time.monotonic() - started
     if elapsed >= seconds and reason is None:
         reason = "wall-time limit"
+    failures = [e for e in read_events(out / "events.jsonl") if e["event"] == "case_failure"]
+    failure_path = out / "worker-failure.json"
+    if failure_path.exists():
+        failures.append(json.loads(failure_path.read_text()))
+    for failure in failures:
+        if failure.get("error_type") == "OutOfMemoryError":
+            reason = "gpu-memory limit"
+        elif failure.get(
+            "error_type"
+        ) == "MemoryError" or "host-memory budget exhausted" in failure.get("error", ""):
+            reason = "host-memory limit"
     result: dict[str, Any] = {
+        "reserved_seconds": seconds,
         "returncode": process.returncode,
         "reason": reason,
         "seconds": elapsed,

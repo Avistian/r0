@@ -12,14 +12,20 @@ from r0.modules.delivery.lib.report import write_json
 from r0.modules.delivery.lib.supervision import supervised
 
 
-def copy_payload(source: Path, destination: Path) -> dict[str, Any]:
+def copy_payload(source: Path, destination: Path, custody: dict[str, Any]) -> dict[str, Any]:
     destination.mkdir(parents=True, exist_ok=False)
+    write_json(destination / "budget-custody.json", custody)
     start = time.monotonic()
     hashes: dict[str, str] = {}
     count = 0
     for path in sorted(source.rglob("*")):
         relative = path.relative_to(source)
-        if relative.parts[0] in ("transfers", "transfers.lock"):
+        if relative.parts[0] in (
+            "transfers",
+            "transfers.lock",
+            "budget-custody.json",
+            "transfer-receipt.json",
+        ):
             continue
         if path.is_symlink():
             raise ValueError("evidence copy refuses symbolic links")
@@ -61,14 +67,22 @@ def transfer_delivery_evidence(source: Path, destination: Path) -> dict[str, Any
     report = json.loads((source / "report.json").read_text())
     with (source / "transfers.lock").open("a") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        used = report["seconds"]
+        inherited = source / "budget-custody.json"
+        prior: dict[str, Any] = json.loads(inherited.read_text()) if inherited.exists() else {}
+        used = max(report["seconds"], prior.get("charged_seconds", 0))
+        history: list[dict[str, Any]] = list(prior.get("transfers", []))
         for reservation in (source / "transfers").glob("*/reservation.json"):
             settlement = reservation.parent / "worker" / "supervision.json"
-            used += (
-                json.loads(settlement.read_text())["seconds"]
+            record = (
+                json.loads(settlement.read_text())
                 if settlement.exists()
-                else json.loads(reservation.read_text())["reserved_seconds"]
+                else {
+                    "seconds": json.loads(reservation.read_text())["reserved_seconds"],
+                    "status": "UNSETTLED_RESERVED",
+                }
             )
+            used += record["seconds"]
+            history.append(record)
         remaining = environment["max_seconds"] - used
         if remaining <= 0:
             raise ValueError("execution budget exhausted; no transfer allowance remains")
@@ -77,8 +91,18 @@ def transfer_delivery_evidence(source: Path, destination: Path) -> dict[str, Any
             attempt / "reservation.json",
             {"reserved_seconds": remaining, "destination": str(destination)},
         )
+        custody = {
+            "charged_seconds": used + remaining,
+            "max_seconds": environment["max_seconds"],
+            "transfers": [*history, {"seconds": remaining, "status": "UNSETTLED_RESERVED"}],
+        }
         result = supervised(
-            {"action": "transfer", "source": str(source), "destination": str(destination)},
+            {
+                "action": "transfer",
+                "source": str(source),
+                "destination": str(destination),
+                "custody": custody,
+            },
             attempt / "worker",
             seconds=remaining,
             memory_gib=8,
@@ -88,4 +112,13 @@ def transfer_delivery_evidence(source: Path, destination: Path) -> dict[str, Any
         # Never claim durability if the copy process died, even if a partial tree exists.
         if result["status"] != "COMPLETED":
             raise ValueError(f"evidence transfer incomplete: {result['reason']}; retain attempt")
+        # A lost parent ACK leaves the copied reservation fully charged, never reset.
+        write_json(
+            destination / "budget-custody.json",
+            {
+                "charged_seconds": used + result["seconds"],
+                "max_seconds": environment["max_seconds"],
+                "transfers": [*history, result],
+            },
+        )
         return result

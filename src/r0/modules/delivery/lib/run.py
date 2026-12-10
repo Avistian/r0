@@ -117,7 +117,7 @@ def run_delivery_case(
         trainer.checkpoint()
         status = "COMPLETED"
     except Exception as error:
-        events.emit("case_failure", error=str(error))
+        events.emit("case_failure", error=str(error), error_type=type(error).__name__)
     finally:
         if trainer is not None:
             trainer.finish(status)
