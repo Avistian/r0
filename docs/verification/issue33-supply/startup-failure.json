@@ -1,0 +1,13 @@
+{
+  "reason": "budget ledger unavailable",
+  "status": "INCOMPLETE",
+  "supervision": {
+    "accounting_error": "FileNotFoundError: [Errno 2] No such file or directory: '/tmp/pytest-of-avist/pytest-123/test_v2_document_runs_shared_c0/run/budget.json'",
+    "accounting_status": "UNRESOLVED",
+    "budget_read_misses": 137,
+    "peak_process_tree_bytes": 457179136,
+    "report_error": "FileNotFoundError: [Errno 2] No such file or directory: '/tmp/pytest-of-avist/pytest-123/test_v2_document_runs_shared_c0/run/report.json'",
+    "returncode": -9,
+    "seconds": 14.581490947995917
+  }
+}

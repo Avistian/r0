@@ -1,0 +1,106 @@
+{
+  "status": "PASS",
+  "coverage": "9333 test cases executed exactly once across 8 shards",
+  "passed": 9332,
+  "skipped": 1,
+  "source_revision": "31829d9ddbb96a5abeb6c5b57bfc7d323b2e69bd",
+  "command": "make test-all TEST_JOBS=8 TEST_OUT=/tmp/r0-supply-exhaustive",
+  "shards": [
+    {
+      "index": 0,
+      "exitstatus": 0,
+      "selected": 1282,
+      "finished": 1282,
+      "tests": 1282,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 1,
+      "seconds": 1588.359,
+      "receipt_sha256": "95964b6eb8a801cedd5e90b7d01f57ff73c9e67acbb8dea25196cf017cc5a3bc"
+    },
+    {
+      "index": 1,
+      "exitstatus": 0,
+      "selected": 1135,
+      "finished": 1135,
+      "tests": 1135,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 1555.839,
+      "receipt_sha256": "4871a2c6503a581bfd60db4c662a5a0037054bb78c8f3aa005ed580e49327f2f"
+    },
+    {
+      "index": 2,
+      "exitstatus": 0,
+      "selected": 1194,
+      "finished": 1194,
+      "tests": 1194,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 1618.143,
+      "receipt_sha256": "0347a52a5a8df11793873106a65deccfa1771eb176d3ea99ccf57757cd7aa6fb"
+    },
+    {
+      "index": 3,
+      "exitstatus": 0,
+      "selected": 1150,
+      "finished": 1150,
+      "tests": 1150,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 1672.372,
+      "receipt_sha256": "824f2b15210df4e19b35b952cfffe422f52729444a80504a39eecea3c6aac2bb"
+    },
+    {
+      "index": 4,
+      "exitstatus": 0,
+      "selected": 1002,
+      "finished": 1002,
+      "tests": 1002,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 1703.599,
+      "receipt_sha256": "f086a4e6d76d5066f14e71878ec1ecfc464074b28ac11b7f5b27775cb888f02b"
+    },
+    {
+      "index": 5,
+      "exitstatus": 0,
+      "selected": 1093,
+      "finished": 1093,
+      "tests": 1093,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 1526.951,
+      "receipt_sha256": "8a663e1749f75f23ff764954335891e980d9000ea1e1cc90825c8129f97205c6"
+    },
+    {
+      "index": 6,
+      "exitstatus": 0,
+      "selected": 1239,
+      "finished": 1239,
+      "tests": 1239,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 1579.764,
+      "receipt_sha256": "0035f2a45c5ce01f2cdf7e4e6c758a9237e98126268c80386b43979d405e461b"
+    },
+    {
+      "index": 7,
+      "exitstatus": 0,
+      "selected": 1238,
+      "finished": 1238,
+      "tests": 1238,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 1740.63,
+      "receipt_sha256": "bfc24be4d17bbe39f897fa47ada215ed499175123152478a534201e9125f043a"
+    }
+  ]
+}

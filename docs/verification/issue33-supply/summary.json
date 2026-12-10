@@ -1,0 +1,13 @@
+{
+  "status": "PASS",
+  "attempts": 24,
+  "measured_targets": 17856,
+  "distinct_generation_indices_checked": 88,
+  "report_sha256": "ee6d18d578f0c36278d3513ea5a1ff51187c1769c5cdb5b0779583619c934d75",
+  "scope": "raw task identities across workers/repeats, queue bounds, warmup exclusion, counts and throughput arithmetic",
+  "source_revision": "31829d9ddbb96a5abeb6c5b57bfc7d323b2e69bd",
+  "source_patch_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "campaign_seconds": 256.2449638860053,
+  "selected_dataset_batch_size": 4,
+  "hosted_gpu": "NOT_RUN"
+}
