@@ -84,7 +84,21 @@ max_bytes = 1048576
     assert torch.equal(saved.targets, replay.targets)
     assert torch.equal(saved.context_indices, replay.context_indices)
     assert torch.equal(saved.query_indices, replay.query_indices)
-    torch.testing.assert_close(saved.scores, replay.scores, rtol=1e-10, atol=1e-12)
+    torch.testing.assert_close(
+        saved.scores,
+        replay.scores,
+        rtol=1e-10,
+        atol=1e-12,
+        msg=lambda error: (
+            f"{error}\n"
+            f"Worker execution: {card['recipe']['execution']}\n"
+            f"Replay execution: {json.loads(replay.recipe_json)['execution']}\n"
+            f"Recorded mechanism: {card['mechanism']}\n"
+            f"Inputs: {_rows(saved.inputs)}\n"
+            f"Worker scores: {_rows(saved.scores)}\n"
+            f"Replay scores: {_rows(replay.scores)}"
+        ),
+    )
     resumed = run_guarded(request, tmp_path / "run", workers=1)
     assert resumed.returncode == 0, resumed.stderr
     assert resumed.summary is not None
@@ -99,3 +113,7 @@ def test_decoder_preserves_input_and_rejects_unknown_versions() -> None:
     assert json.dumps(original, sort_keys=True) == snapshot
     with pytest.raises(ValueError, match="version"):
         recipe_from_dict({"version": "unknown"})
+
+
+def _rows(tensor: torch.Tensor) -> list[list[float]]:
+    return [[float(value) for value in row] for row in tensor]
