@@ -30,7 +30,10 @@ def build_supply(revision: str, output: Path) -> None:
         "Calibration warms up for 10 seconds. Sustained conditions warm up for 10 seconds, "
         "then measure at least 60 seconds, 8 updates and 256 datasets. Three repeats compare "
         "a resident-data reference, serial control, and fresh streaming with 1/2/4 CPU workers "
-        "and queues of 4/16 batches where CPUs and memory allow.\n\n",
+        "using threads versus spawned processes at queue depth four, where CPUs and memory "
+        "allow. Per-generator and pipeline costs are reported. A separate instrumented "
+        "resident sample records Python preprocessing and tensor-copy traces; its timing "
+        "is excluded from throughput verdicts.\n\n",
         "This measures the current trainer/workload, not maximum GPU occupancy or 100M-task "
         "readiness. Do not rerun training to obtain a better result.\n",
     ]
@@ -85,12 +88,17 @@ print("Exit:", process.wait(), "Evidence:", OUT)
         "execution_count": None,
         "metadata": {},
         "outputs": [],
-        "source": """audit = subprocess.run(
+        "source": """import json
+
+audit = subprocess.run(
     [sys.executable, "scripts/audit_supply_packet.py", str(OUT)],
     cwd=REPO,
     env=ENV,
     capture_output=True,
     text=True,
+)
+(OUT / "audit-result.json").write_text(
+    json.dumps({"exit": audit.returncode, "stdout": audit.stdout, "stderr": audit.stderr}, indent=2)
 )
 print("Audit exit:", audit.returncode)
 print(audit.stdout or "(no stdout)")

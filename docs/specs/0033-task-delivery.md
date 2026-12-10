@@ -234,3 +234,29 @@ The user additionally requested dataset batches to improve GPU utilization:
 - Keep-up additionally requires measured-window CPU production to cover at least
   95% of consumed query targets, preventing a prefilled queue from hiding a
   sustained production deficit. Dataset counts and optimizer updates are separate.
+
+
+## Generator bottleneck follow-up (2026-12-10)
+
+The user supplied a completed CUDA report: resident median 4,051.99 query
+targets/s versus roughly 350–400 for streaming, at 256 datasets per update.
+Two threads were slower than one, and queues 4/16 differed little. The user
+approved profiling and a process-worker comparison, with a new benchmark ready
+for their later run:
+
+- Preserve the eight-stratum generator diversity and matched batch calibration.
+- Measure per-stratum generator costs and distinguish generation, validation,
+  hashing, serialization, parent retrieval/decoding and episode preparation.
+- Compare spawned process workers with threads at the same queue-four depth and
+  1/2/4 workers where CPU affinity and host memory allow. Retain the serial
+  control and resident reference. Remove redundant queue-sixteen conditions from
+  this follow-up matrix to stay within the existing allocation allowance.
+- Preserve task identities/content, bounded queues, three sustained repeats and
+  resource caps. Include all child processes in supervision. Count process
+  production when results reach the parent, not while still in transit.
+- Capture a separate short Python/operator diagnostic sample for preprocessing
+  and tensor-copy analysis. Its overhead must never qualify as throughput
+  evidence or enter batch calibration; charge its full cost to the allowance.
+- Publish the notebook, updated guide and verification. GPU performance and
+  whether processes help remain unmeasured until the user runs it. No cloud run
+  is authorized for the implementation agent.

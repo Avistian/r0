@@ -45,6 +45,7 @@ def audit(root: Path) -> dict[str, Any]:
         assert warmup >= plan["warmup_seconds"]
         assert len(updates) * batch_size == len(given)
         assert updates
+        assert not source_config.get("instrumented", False)
         for i, g in enumerate(given):
             assert g["index"] == i
             index = i if mode == "stream" else i % source_config["resident_pool_size"]
@@ -75,7 +76,11 @@ def audit(root: Path) -> dict[str, Any]:
         assert len(updates) > len(measured)
         if mode == "resident":
             assert all(e["finished"] < start for e in generated.values())
-        produced = sum(g["targets"] for g in generated.values() if start <= g["finished"] <= end)
+        produced = sum(
+            g["targets"]
+            for g in generated.values()
+            if start <= g.get("received", g["finished"]) <= end
+        )
         summary = attempt["report"]
         assert summary["produced_targets_during_measurement"] == produced
         assert math.isclose(summary["production_to_consumption_ratio"], produced / targets)
@@ -86,6 +91,34 @@ def audit(root: Path) -> dict[str, Any]:
         assert math.isclose(
             summary["data_wait_fraction"], sum(u["wait"] for u in measured) / duration
         )
+        if "pipeline_profile" in summary:
+            stages = summary["pipeline_profile"]
+            assert all(value >= 0 for value in stages.values())
+            assert math.isclose(sum(stages.values()), duration, abs_tol=1e-6)
+            if mode == "stream":
+                cohort = [
+                    generated[g["index"]]
+                    for u in measured
+                    for g in given[(u["step"] - 1) * batch_size : u["step"] * batch_size]
+                ]
+                profiles = summary["generator_profile"]["strata"]
+                assert sum(row["datasets"] for row in profiles.values()) == len(cohort)
+                for name, row in profiles.items():
+                    members = [g for g in cohort if g["stratum"] == name]
+                    assert row["datasets"] == len(members)
+                    for key in (
+                        "generation_seconds",
+                        "validation_seconds",
+                        "hash_seconds",
+                        "serialization_seconds",
+                        "cpu_seconds",
+                    ):
+                        assert math.isclose(row[key], sum(g[key] for g in members))
+                if attempt["settings"].get("backend") == "processes":
+                    assert all(
+                        g["pid"] != source_config["trainer_pid"] and g["numerical_threads"] == 1
+                        for g in generated.values()
+                    )
         measured_total += targets
     return {
         "status": "PASS",

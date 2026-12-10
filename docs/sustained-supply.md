@@ -36,12 +36,15 @@ uniquely identified tasks at the same cyclic shapes. Content differs after the
 first cycle: this is a throughput comparison, not a learning-quality comparison.
 
 The serial control uses one CPU thread and queue capacity one. Overlapping
-conditions use queues 4/16 and 1/2/4 CPU generation threads, limited by visible CPU
-affinity. Numerical libraries use one thread each. Queue capacities count dataset batches and include the current
-training batch; larger queues allow future generation during the current update.
+conditions compare threads against spawned processes with 1/2/4 CPU workers,
+limited by visible CPU affinity and conservative host-memory projections. All
+backend comparisons use queue capacity four: the previous hosted run found little
+benefit from queue sixteen. Numerical libraries use one thread each. Processes
+start without inheriting the trainer's CUDA context and only generate CPU tasks.
+Queue capacities count dataset batches and include the current training batch.
 Three repeats rotate condition order. All settings remain visible; no pilot
-selects a tiny serial workload. Threads measure the current generation backend,
-including any Python GIL limitation; this does not benchmark process workers.
+selects a tiny serial workload. Process transport and decoding cost are included
+in throughput. Process workers may help or hurt; no speedup is assumed.
 
 ## Read the result
 
@@ -58,12 +61,38 @@ These are descriptive engineering thresholds, not statistical significance tests
 “Generation/training overlap” intersects measured CPU generation wall intervals
 with learner update wall intervals. It does not measure CUDA kernel occupancy.
 The current learner can leave much of a large GPU idle even when supply keeps up.
-A conclusion applies only to this workload, trainer, machine and thread backend.
+A conclusion applies only to this workload, trainer, machine and worker backend.
 Batch selection is the best measured bounded candidate, not a global optimum.
 It does not establish maximum GPU throughput or 100M-task production readiness.
 
-`report.json` contains all supervised attempts, per-setting throughput ranges and
-wait fractions. `environment.json` records hardware and source; `plan.json` and
+`report.json` contains all supervised attempts, per-setting throughput ranges,
+wait fractions and the profiles below. `profiles.md` presents the same diagnostic
+costs as tables, also printed by the run cell.
+
+- Per-generator generation, validation, hashing, serialization and worker CPU
+  costs use datasets consumed during measured updates. This includes tasks
+  prefetched before measurement. Summed worker durations overlap across workers;
+  they are not elapsed campaign time. Parent receive delay includes IPC and
+  scheduling. Production coverage counts tasks received by the parent within the
+  measured window, so in-transit process results do not mask a supply deficit.
+- Pipeline stages separate waiting for futures, deserialization, episode
+  preparation, scheduling/logging and learner wall time. Learner wall time
+  includes feature preprocessing, device transfer and training; it is not GPU
+  busy time.
+- A separate resident diagnostic attempt runs a short instrumented sample after
+  warmup. Its `python-profile.txt` identifies preprocessing costs;
+  `operator-profile.json` summarizes copy operations; `operator-trace.json` is a
+  Chrome trace with copy direction and CPU/CUDA events. Copy operators include
+  device-local copies too, and inclusive operator totals must not be added.
+  Profiler overhead is excluded from sustained comparisons and batch selection,
+  but charged to the campaign allowance. A failed diagnostic remains visible and
+  prevents the whole campaign from claiming completion.
+
+The audit cell prints and retains `audit-result.json`. Copy the complete packet
+to Drive to preserve traces and raw events; the downloaded report alone does not
+contain the full trace.
+
+`environment.json` records hardware and source; `plan.json` and
 `manifest.json` retain settings and task templates. Each attempt retains
 `supply-events.jsonl`, trainer traces, budget, worker log and supervision receipt.
 Generation indices and content hashes allow cross-worker/repeat verification.
@@ -77,7 +106,7 @@ Use a fresh output directory in the configured checkout:
 ```sh
 UV_PROJECT_ENVIRONMENT=/home/avist/Projects/r0/.venv \
   python3 scripts/run_check.py python scripts/supply_benchmark.py \
-  --out /tmp/r0-supply-check --device cpu --seconds 300 --repetitions 3
+  --out /tmp/r0-supply-check --device cpu --seconds 600 --repetitions 3
 python3 scripts/audit_supply_packet.py /tmp/r0-supply-check
 ```
 

@@ -16,6 +16,7 @@ def compare_supply_attempts(attempts: list[dict[str, Any]], *, device: str) -> d
             and all(
                 a["status"] == "COMPLETED"
                 and a.get("report", {}).get("status") == "COMPLETED"
+                and not a["report"].get("instrumented", False)
                 and a["report"]["accounting_reconciled"]
                 and a["report"]["measured_seconds"] >= 60
                 and a["report"]["warmup_seconds"] >= 10

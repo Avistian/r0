@@ -16,6 +16,7 @@ import torch
 from r0.modules.delivery.lib.report import write_json
 from r0.modules.delivery.lib.supervision import supervised
 from r0.modules.delivery.lib.supply_compare import compare_supply_attempts
+from r0.modules.delivery.lib.supply_profile import profile_markdown
 from r0.modules.delivery.lib.workload import build_manifest
 from r0.modules.model import LearnerConfig
 from r0.modules.training import TrainingConfig
@@ -188,21 +189,31 @@ def run_supply_experiment(
         ("resident", {**common, "mode": "resident", "workers": 1, "prefetch": 1}),
         ("w1-q1", {**common, "mode": "stream", "workers": 1, "prefetch": 1}),
     ]
-    for workers in (1, 2, 4):
-        if workers > cpu_count:
-            unsupported.append({"workers": workers, "reason": "exceeds visible CPU affinity"})
-            continue
-        for prefetch in (4, 16):
-            # Include Python episode/object overhead in a conservative host-memory guard.
+    for backend in ("threads", "processes"):
+        for workers in (1, 2, 4):
+            if workers > cpu_count:
+                unsupported.append(
+                    {
+                        "backend": backend,
+                        "workers": workers,
+                        "reason": "exceeds visible CPU affinity",
+                    }
+                )
+                continue
+            # Compare backends at the same bounded queue depth. The prior hosted
+            # run found no material benefit from queue 16 over queue 4.
+            prefetch = 4
             host_peak = selected["peak_host_bytes"] if selected else 0
             per_task = (
                 max(2**20, (host_peak - pilots[0]["peak_host_bytes"]) / max(1, batch_size - 1))
                 if pilots
                 else 2**20
             )
-            if host_peak + per_task * batch_size * (prefetch - 1) > 7 * 2**30:
+            producer_reserve = workers * 2**30 if backend == "processes" else 0
+            if host_peak + per_task * batch_size * (prefetch - 1) + producer_reserve > 7 * 2**30:
                 unsupported.append(
                     {
+                        "backend": backend,
                         "workers": workers,
                         "prefetch": prefetch,
                         "reason": "conservative host memory projection exceeds 7 GiB",
@@ -211,8 +222,14 @@ def run_supply_experiment(
                 continue
             conditions.append(
                 (
-                    f"w{workers}-q{prefetch}",
-                    {**common, "mode": "stream", "workers": workers, "prefetch": prefetch},
+                    f"{backend}-w{workers}-q{prefetch}",
+                    {
+                        **common,
+                        "mode": "stream",
+                        "backend": backend,
+                        "workers": workers,
+                        "prefetch": prefetch,
+                    },
                 )
             )
     write_json(
@@ -220,11 +237,28 @@ def run_supply_experiment(
         {
             "conditions": conditions,
             "repetitions": repetitions,
+            "backend_comparison": "threads versus spawned processes; "
+            "queue depth fixed at four batches",
             **common,
             "template_manifest": plan.identity,
             "batch_selection": "highest measured resident query targets/s among completed pilots",
         },
     )
+    diagnostic = None
+    if selected and not stop_reason:
+        diagnostic = launch(
+            "resident-trace",
+            {
+                **common,
+                "mode": "resident",
+                "workers": 1,
+                "prefetch": 1,
+                "profile": True,
+                "measure_seconds": 0.001,
+                "min_updates": 1,
+            },
+            phase="diagnostic",
+        )
     if selected and not stop_reason:
         for repeat in range(repetitions):
             for name, settings in conditions[repeat:] + conditions[:repeat]:
@@ -234,9 +268,13 @@ def run_supply_experiment(
             if stop_reason:
                 break
     measured = [a for a in attempts if a["phase"] == "comparison"]
-    complete = len(measured) == repetitions * len(conditions) and all(
-        a["status"] == "COMPLETED" and a.get("report", {}).get("status") == "COMPLETED"
-        for a in measured
+    complete = (
+        bool(diagnostic and diagnostic["status"] == "COMPLETED")
+        and len(measured) == repetitions * len(conditions)
+        and all(
+            a["status"] == "COMPLETED" and a.get("report", {}).get("status") == "COMPLETED"
+            for a in measured
+        )
     )
     comparisons = compare_supply_attempts(measured, device=device)
     if not complete:
@@ -248,6 +286,12 @@ def run_supply_experiment(
         "seconds": time.monotonic() - started,
         "device": device,
         "selected_batch_size": batch_size,
+        "operator_profile": json.loads(
+            (out / diagnostic["path"] / "operator-profile.json").read_text()
+        )
+        if diagnostic and (out / diagnostic["path"] / "operator-profile.json").exists()
+        else None,
+        "diagnostic_path": diagnostic["path"] if diagnostic else None,
         "conditions": comparisons,
         "attempts": attempts,
         "unsupported": unsupported,
@@ -282,6 +326,8 @@ def run_supply_experiment(
             (f"{wait:.3f}" if wait is not None else "missing"),
         )
         lines.append(f"| {name} | {row['verdict']} | {rate_text} | {wait_text} |")
-    lines.extend(["", summary["rule"], "", summary["scope"]])
+    profiles = profile_markdown(measured)
+    (out / "profiles.md").write_text(profiles)
+    lines.extend(["", summary["rule"], "", summary["scope"], "", profiles])
     (out / "report.md").write_text("\n".join(lines) + "\n")
     return summary

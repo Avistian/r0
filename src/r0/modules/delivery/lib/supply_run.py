@@ -1,7 +1,9 @@
 """Warm up, then measure sustained complete optimizer updates."""
 
 import math
+import os
 import time
+from contextlib import nullcontext
 from dataclasses import asdict
 from pathlib import Path
 from typing import Any
@@ -10,7 +12,9 @@ import torch
 
 from r0.modules.delivery.lib.contracts import Manifest
 from r0.modules.delivery.lib.report import read_events, write_json
+from r0.modules.delivery.lib.supply_profile import summarize_profiles
 from r0.modules.delivery.lib.supply_source import SupplySource
+from r0.modules.delivery.lib.supply_trace import capture_trace
 from r0.modules.training import ExecutionBudget, Trainer, TrainingConfig
 
 
@@ -30,7 +34,9 @@ def summarize_supply_case(out: Path) -> dict[str, Any]:
     produced_targets = sum(
         g["targets"]
         for g in generated
-        if starts and ends and starts[0]["started"] <= g["finished"] <= ends[-1]["finished"]
+        if starts
+        and ends
+        and starts[0]["started"] <= g.get("received", g["finished"]) <= ends[-1]["finished"]
     )
     batch_size = config["batch_size"]
     reconciled = (
@@ -70,6 +76,7 @@ def summarize_supply_case(out: Path) -> dict[str, Any]:
     )
     complete = bool(finished and finished[-1]["status"] == "COMPLETED" and reconciled and ends)
     return {
+        **summarize_profiles(events, measured, seconds),
         "status": "COMPLETED" if complete else "INCOMPLETE",
         "mode": config["mode"],
         "workers": config["workers"],
@@ -97,7 +104,9 @@ def summarize_supply_case(out: Path) -> dict[str, Any]:
         "accounting_reconciled": reconciled,
         "peak_inflight": finished[-1]["peak_inflight"] if finished else None,
         "peak_gpu_bytes": finished[-1]["peak_gpu_bytes"] if finished else None,
-        "worker_backend": "threads; one numerical-library thread",
+        "instrumented": config.get("instrumented", False),
+        "backend": config.get("backend", "threads"),
+        "worker_backend": config.get("backend", "threads") + "; one numerical-library thread",
     }
 
 
@@ -108,6 +117,8 @@ def run_supply_case(
     *,
     mode: str = "stream",
     batch_size: int = 1,
+    backend: str = "threads",
+    profile: bool = False,
     workers: int = 1,
     prefetch: int = 4,
     warmup_seconds: float = 10,
@@ -135,19 +146,23 @@ def run_supply_case(
         workers=workers,
         prefetch=prefetch,
         batch_size=batch_size,
+        backend=backend,
         ready=begin.record if begin is not None else None,
     )
     events = source.events
     events.emit(
         "supply_started",
         mode=mode,
+        trainer_pid=os.getpid(),
         workers=workers,
         prefetch=prefetch,
         warmup_seconds=warmup_seconds,
         measure_seconds=measure_seconds,
         min_updates=min_updates,
         template_count=len(manifest.tasks),
+        instrumented=profile,
         batch_size=batch_size,
+        backend=backend,
         resident_pool_size=source.pool_size,
     )
     budget = ExecutionBudget(
@@ -172,32 +187,34 @@ def run_supply_case(
             count = 0
             if phase == "measure":
                 events.emit("measurement_started", started=start)
-            while (
-                count < minimum
-                or time.monotonic() - start < duration
-                or (count * batch_size) % len(manifest.tasks)
-            ):
-                budget.check()
-                record = trainer.step()
-                device_seconds = None
-                if begin is not None and end is not None:
-                    end.record()
-                    end.synchronize()
-                    device_seconds = begin.elapsed_time(end) / 1000
-                finished = time.monotonic()
-                events.emit(
-                    "supply_update",
-                    phase=phase,
-                    step=record.step,
-                    task_ids=record.task_ids,
-                    targets=source.last_targets,
-                    datasets=batch_size,
-                    device_seconds=device_seconds,
-                    wait=source.last_wait,
-                    ready=source.ready_at,
-                    finished=finished,
-                )
-                count += 1
+            with capture_trace(out, cuda=cuda) if profile and phase == "measure" else nullcontext():
+                while (
+                    count < minimum
+                    or time.monotonic() - start < duration
+                    or (count * batch_size) % len(manifest.tasks)
+                ):
+                    budget.check()
+                    record = trainer.step()
+                    device_seconds = None
+                    if begin is not None and end is not None:
+                        end.record()
+                        end.synchronize()
+                        device_seconds = begin.elapsed_time(end) / 1000
+                    finished = time.monotonic()
+                    events.emit(
+                        "supply_update",
+                        phase=phase,
+                        step=record.step,
+                        task_ids=record.task_ids,
+                        targets=source.last_targets,
+                        datasets=batch_size,
+                        device_seconds=device_seconds,
+                        wait=source.last_wait,
+                        stages=source.last_stages,
+                        ready=source.ready_at,
+                        finished=finished,
+                    )
+                    count += 1
             if phase == "measure":
                 events.emit("measurement_finished", finished=time.monotonic())
             else:
@@ -207,17 +224,22 @@ def run_supply_case(
         events.emit("case_failure", error=str(error), error_type=type(error).__name__)
         raise
     finally:
-        if trainer is not None:
-            trainer.finish(status)
-        else:
-            source.close()
-        budget.pause()
-        events.emit(
-            "supply_finished",
-            status=status,
-            peak_inflight=source.peak_inflight,
-            peak_gpu_bytes=torch.cuda.max_memory_reserved() if cuda else 0,
-        )
-        report = summarize_supply_case(out)
-        write_json(out / "report.json", report)
+        try:
+            if trainer is not None:
+                trainer.finish(status)
+            else:
+                source.close()
+        finally:
+            try:
+                source.close()
+            finally:
+                budget.pause()
+                events.emit(
+                    "supply_finished",
+                    status="INCOMPLETE" if source.producer_errors else status,
+                    peak_inflight=source.peak_inflight,
+                    peak_gpu_bytes=torch.cuda.max_memory_reserved() if cuda else 0,
+                )
+                report = summarize_supply_case(out)
+                write_json(out / "report.json", report)
     return report
