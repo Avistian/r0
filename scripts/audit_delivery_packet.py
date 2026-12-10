@@ -62,7 +62,12 @@ def audit(root: Path) -> dict[str, object]:
     assert recovery["status"] == "PASS"
     assert budget["updates"] == recovery["physical_optimizer_updates"]
     assert recovery["physical_restart_updates"] == recovery["logical_restart_updates"] + 1
+    environment = json.loads((root / "environment.json").read_text())
     return {
+        "git_head": environment["revision"],
+        "report_sha256": hashlib.sha256((root / "report.json").read_bytes()).hexdigest(),
+        "manifest_sha256": hashlib.sha256((root / "manifest.json").read_bytes()).hexdigest(),
+        "source_patch_sha256": hashlib.sha256((root / "source.patch").read_bytes()).hexdigest(),
         "status": "PASS",
         "comparison_cases": cases,
         "consumed_targets": targets,

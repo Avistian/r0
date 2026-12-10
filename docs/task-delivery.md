@@ -65,6 +65,10 @@ update schedule. The full four-pass trace supplies cumulative results at 1, 2 an
 4 passes. Cold means a fresh application cache, not a flushed operating-system
 page cache; newly written precomputed archives can already be in the OS cache.
 Native execution does not reorder tasks, so no reordered-stream result is claimed.
+This first implementation constructs precomputed archives sequentially and loads
+archives on the consumer thread. Worker tuning applies to on-demand generation
+(including cache misses). These results describe those implementations; they are
+not an optimized asynchronous-I/O ceiling.
 
 ## Inspect the evidence
 

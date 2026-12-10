@@ -46,32 +46,60 @@ if not REPO.exists():
     subprocess.run(["git", "clone", "https://github.com/Avistian/r0.git", str(REPO)], check=True)
 subprocess.run(["git", "-C", str(REPO), "fetch", "origin", REVISION], check=True)
 subprocess.run(["git", "-C", str(REPO), "checkout", "--detach", REVISION], check=True)
-subprocess.run([sys.executable, "-m", "pip", "install", "numpy==2.5.5", "torch==2.15.0",
-                "scikit-learn==1.9.1", "xgboost-cpu==3.4.1", "wandb==0.31.3"], check=True)
-subprocess.run([sys.executable, "-m", "pip", "install", "--no-deps", str(REPO)], check=True)
-''')
+subprocess.run(
+    [
+        sys.executable,
+        "-m",
+        "pip",
+        "install",
+        "numpy==2.5.5",
+        "torch==2.15.0",
+        "scikit-learn==1.9.1",
+        "xgboost-cpu==3.4.1",
+        "wandb==0.31.3",
+    ],
+    check=True,
+)
+subprocess.run([sys.executable, "-m", "pip", "install", "--no-deps", str(REPO)], check=True)''')
     markdown("""## Run once on the current GPU allocation
 
 All task files and caches use Colab local disk. The runner records the actual GPU,
 freezes its manifest after the pilot, rotates condition order, and retains failures.
 Three repeats are requested; unsupported or unfinished conditions stay explicit.
 """)
-    code("""import json
-import os
+    code("""import os
 from datetime import UTC, datetime
+
 import torch
 
 assert torch.cuda.is_available(), "Select a GPU runtime; there is no silent CPU fallback"
 OUT = Path("/content/r0-delivery") / datetime.now(UTC).strftime("%Y%m%dT%H%M%S%fZ")
-ENV = {**os.environ, "PYTHONPATH": str(REPO / "src"), "OMP_NUM_THREADS": "1",
-       "OPENBLAS_NUM_THREADS": "1", "MKL_NUM_THREADS": "1"}
-completed = subprocess.run([sys.executable, "scripts/delivery_benchmark.py", "--out", str(OUT),
-                            "--device", "cuda", "--seconds", "3600", "--repetitions", "3"],
-                           cwd=REPO, env=ENV)
+ENV = {
+    **os.environ,
+    "PYTHONPATH": str(REPO / "src"),
+    "OMP_NUM_THREADS": "1",
+    "OPENBLAS_NUM_THREADS": "1",
+    "MKL_NUM_THREADS": "1",
+}
+completed = subprocess.run(
+    [
+        sys.executable,
+        "scripts/delivery_benchmark.py",
+        "--out",
+        str(OUT),
+        "--device",
+        "cuda",
+        "--seconds",
+        "3600",
+        "--repetitions",
+        "3",
+    ],
+    cwd=REPO,
+    env=ENV,
+)
 print("Exit:", completed.returncode, "Evidence:", OUT)
 if (OUT / "report.md").exists():
-    print((OUT / "report.md").read_text())
-""")
+    print((OUT / "report.md").read_text())""")
     markdown("""## Keep the evidence
 
 Mount Drive and copy the complete packet before disconnecting. Use the transfer
@@ -87,9 +115,19 @@ a real hosted runtime loss and Drive restoration remain separate evidence.
 
 drive.mount("/content/drive")
 DESTINATION = Path("/content/drive/MyDrive/r0-delivery") / OUT.name
-subprocess.run([sys.executable, "scripts/delivery_transfer.py", "--source", str(OUT),
-                "--destination", str(DESTINATION)], cwd=REPO, env=ENV, check=True)
-""")
+subprocess.run(
+    [
+        sys.executable,
+        "scripts/delivery_transfer.py",
+        "--source",
+        str(OUT),
+        "--destination",
+        str(DESTINATION),
+    ],
+    cwd=REPO,
+    env=ENV,
+    check=True,
+)""")
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text(
         json.dumps(
