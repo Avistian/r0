@@ -1,0 +1,8 @@
+version = 1
+mode = "cpu-smoke"
+
+[training]
+max_steps = 256
+max_wall_minutes = 5
+max_memory_gib = 2
+tracking = "disabled"

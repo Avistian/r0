@@ -4,8 +4,9 @@ Use one `RunRequest` for offline generation and `OnlineDatasetStream`. The runna
 [CPU walkthrough](../scripts/diverse_training_walkthrough.py) builds a five-component
 portfolio, saves 12 datasets, resumes without generating duplicates, checks online
 replay against the archives, and measures one context-only learning curve. It does
-**not** train a model. The adapter, model and training checkpoint integration below
-are deliberately application-owned; this checkout has no completed `r0 train` command.
+**not** train a model. The generic adapter pseudocode below remains illustrative. The shared
+[`r0 train` path](training.md) now connects eligible online sources to the tiny
+learner, optimizer and consistent training checkpoints.
 
 ## Run the bounded example
 

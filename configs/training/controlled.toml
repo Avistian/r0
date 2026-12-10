@@ -1,0 +1,10 @@
+version = 1
+mode = "train"
+
+[training]
+seed = 32
+max_steps = 256
+max_wall_minutes = 5
+max_memory_gib = 2
+device = "cpu"
+tracking = "offline"

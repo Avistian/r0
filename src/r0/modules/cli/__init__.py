@@ -6,6 +6,7 @@ from importlib.metadata import version
 from pathlib import Path
 from typing import TYPE_CHECKING, NoReturn, TextIO, cast
 
+from r0.modules.cli.lib.train import train_document as train_document
 from r0.modules.generation import (
     curriculum_shard,
     inspect_adaptive_coverage,
@@ -75,6 +76,7 @@ def run(argv: list[str], *, stdout: TextIO, stderr: TextIO) -> None:
         "command",
         nargs="?",
         choices=(
+            "train",
             "replay",
             "oracle",
             "diagnose-priors",
@@ -98,10 +100,27 @@ def run(argv: list[str], *, stdout: TextIO, stderr: TextIO) -> None:
     parser.add_argument("--source", type=Path, help="terminal round directory for advance-adaptive")
     parser.add_argument("--config", type=Path)
     parser.add_argument("--out", type=Path)
+    parser.add_argument("--resume", type=Path)
     parser.add_argument(
         "--expected", type=Path, help="independent numeric reference card for oracle"
     )
     args = parser.parse_args(argv)
+    if args.resume is not None and args.command != "train":
+        parser.error("--resume requires train")
+    if args.command == "train":
+        if args.config is None or args.out is None:
+            parser.error("train requires --config and --out")
+        if args.version or args.hello or args.expected or args.shard is not None or args.source:
+            parser.error("incompatible training options")
+        try:
+            training_report = train_document(args.config, args.out, args.resume)
+        except (ValueError, TypeError, OSError) as error:
+            parser.error(str(error))
+        if not args.quiet:
+            print(json.dumps(training_report, sort_keys=True), file=stdout)
+        if training_report["status"] != "PASS":
+            parser.exit(1, f"training {training_report['status']}; inspect {args.out}\n")
+        return
     if args.command == "advance-adaptive" and args.source is None:
         parser.error("advance-adaptive requires --source")
     if args.command != "advance-adaptive" and args.source is not None:

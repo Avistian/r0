@@ -1,0 +1,9 @@
+version = 1
+mode = "colab-verification"
+
+[training]
+max_steps = 3000
+max_wall_minutes = 30
+max_memory_gib = 8
+device = "cuda"
+tracking = "offline"

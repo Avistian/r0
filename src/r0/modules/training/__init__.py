@@ -1,0 +1,11 @@
+"""Bounded synthetic learning with explicit progress and recovery."""
+
+from r0.modules.training.lib.contracts import StepRecord as StepRecord
+from r0.modules.training.lib.contracts import TaskSource as TaskSource
+from r0.modules.training.lib.contracts import TrainingConfig as TrainingConfig
+from r0.modules.training.lib.diagnostics import evaluate_episodes as evaluate_episodes
+from r0.modules.training.lib.execution import run_training as run_training
+from r0.modules.training.lib.loss import query_loss as query_loss
+from r0.modules.training.lib.sampling import controlled_episode as controlled_episode
+from r0.modules.training.lib.trainer import Trainer as Trainer
+from r0.modules.training.lib.verification import verify_training as verify_training
