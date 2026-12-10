@@ -4,6 +4,8 @@ import json
 from io import StringIO
 from pathlib import Path
 
+import pytest
+
 from r0.modules.cli import run
 
 
@@ -62,3 +64,28 @@ def test_resume_can_start_after_the_previous_workers_lease_expired(tmp_path: Pat
     assert report["status"] == "PASS"
     assert report["steps"] == 4
     assert report["budget"]["unknown_seconds_charged"] == 5.0
+
+
+def test_cuda_unavailable_reason_reaches_notebook_report(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from r0.modules.cli import train_document
+
+    monkeypatch.setenv("CUDA_VISIBLE_DEVICES", "")
+    config = tmp_path / "cuda.json"
+    config.write_text(
+        json.dumps(
+            {
+                "version": 1,
+                "mode": "train",
+                "training": {"device": "cuda", "max_steps": 1, "tracking": "disabled"},
+            }
+        )
+    )
+    out = tmp_path / "out"
+    report = train_document(config, out)
+    assert report["status"] == "FAIL"
+    assert "CUDA requested but unavailable" in report["reason"]
+    assert report["supervision"]["returncode"] == 1
+    assert "CUDA requested but unavailable" in next(out.glob("worker-*.log")).read_text()
+    assert not (out / "checkpoints").exists()

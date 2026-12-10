@@ -7,7 +7,12 @@ from pathlib import Path
 from types import FrameType
 
 from r0.modules.cli.lib.training_config import GeneratedSource, load_training_document
-from r0.modules.training import request_stop, run_training, verify_training
+from r0.modules.training import (
+    request_stop,
+    run_training,
+    verify_training,
+    write_training_report,
+)
 
 
 def _stop(_number: int, _frame: FrameType | None) -> None:
@@ -39,4 +44,10 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except (ValueError, RuntimeError, OSError) as error:
+        write_training_report(
+            Path(sys.argv[2]), {"status": "FAIL", "reason": f"{type(error).__name__}: {error}"}
+        )
+        raise
