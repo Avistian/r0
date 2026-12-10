@@ -84,7 +84,12 @@ def supervised(
     elapsed = time.monotonic() - started
     if elapsed >= seconds and reason is None:
         reason = "wall-time limit"
-    failures = [e for e in read_events(out / "events.jsonl") if e["event"] == "case_failure"]
+    failures = [
+        e
+        for name in ("events.jsonl", "supply-events.jsonl")
+        for e in read_events(out / name)
+        if e["event"] == "case_failure"
+    ]
     failure_path = out / "worker-failure.json"
     if failure_path.exists():
         failures.append(json.loads(failure_path.read_text()))

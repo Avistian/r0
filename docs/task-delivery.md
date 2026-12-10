@@ -135,3 +135,10 @@ budgets, restore it in a new runtime, verify the copy receipts and run the docum
 recovery comparison against the same source revision. Do not silently restart the
 whole campaign or reset its allowance. Hosted GPU results, Drive restore behavior,
 and cross-session recommendations remain pending until observed there.
+
+## Sustained CPU-to-GPU capacity
+
+To establish whether fresh CPU generation keeps the current GPU trainer fed,
+use the [sustained supply experiment](sustained-supply.md) and its separate
+`supply_colab.ipynb` notebook. The original delivery comparison above does not
+establish that conclusion when its pilot selects a serial queue or tiny corpus.

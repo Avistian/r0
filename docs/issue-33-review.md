@@ -76,8 +76,7 @@ for a in cases:
     d = [x for x in e if x["event"] == "delivered"]
     c = [x for x in e if x["event"] == "consumed"]
     u = [x for x in e if x["event"] == "update"]
-    assert [(x["key"], x["exposure"]) for x in d] == [
-        (x["key"], x["exposure"]) for x in c]
+    assert [(x["key"], x["exposure"]) for x in d] == [(x["key"], x["exposure"]) for x in c]
     traces.append([(x["key"], x["content"], x["exposure"]) for x in d])
     targets += sum(x["targets"] for x in c)
     s = read(p / a["path"] / "supervision.json")
@@ -90,11 +89,13 @@ for branch in ("baseline", "restart"):
     c = [x for x in events(r / branch / "events.jsonl") if x["event"] == "consumed"]
     print(branch, len(c), Counter(x["exposure"] for x in c))
 charge = read(p / "report.json")["seconds"] + sum(
-    read(f)["seconds"] for f in p.glob("transfers/*/worker/supervision.json"))
+    read(f)["seconds"] for f in p.glob("transfers/*/worker/supervision.json")
+)
 assert read(q / "budget-custody.json")["charged_seconds"] == charge
 print("charged", charge, "physical updates", read(r / "budget.json")["updates"])
 receipts = read(q / "transfer-receipt.json")["sha256"]
-assert all(hashlib.sha256((q / name).read_bytes()).hexdigest() == sha
-           for name, sha in receipts.items())
+assert all(
+    hashlib.sha256((q / name).read_bytes()).hexdigest() == sha for name, sha in receipts.items()
+)
 print("copied files checked", len(receipts))
 ```

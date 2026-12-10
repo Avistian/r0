@@ -10,6 +10,7 @@ from r0.modules.delivery.lib.contracts import Manifest
 from r0.modules.delivery.lib.recovery import verify_delivery_recovery
 from r0.modules.delivery.lib.report import write_json
 from r0.modules.delivery.lib.run import run_delivery_case
+from r0.modules.delivery.lib.supply_run import run_supply_case
 from r0.modules.delivery.lib.transfer import copy_payload
 from r0.modules.model import LearnerConfig
 from r0.modules.training import TrainingConfig
@@ -27,7 +28,9 @@ def main() -> None:
     values = document["training"]
     values["model"] = LearnerConfig(**values["model"])
     config = TrainingConfig(**values)
-    if document["action"] == "recovery":
+    if document["action"] == "supply":
+        result = run_supply_case(manifest, config, out, **document["supply"])
+    elif document["action"] == "recovery":
         result = verify_delivery_recovery(manifest, config, out)
     else:
         result = run_delivery_case(manifest, config, out, **document["delivery"])

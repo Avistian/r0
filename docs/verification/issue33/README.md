@@ -57,9 +57,11 @@ torch.set_num_threads(1)
 torch.use_deterministic_algorithms(True)
 run_delivery_case(
     build_manifest(),
-    TrainingConfig(model=LearnerConfig.colab(), tracking="disabled",
-                   max_wall_seconds=60, max_memory_gib=8),
-    Path("/tmp/r0-issue33-large-cpu-fresh"), passes=1,
+    TrainingConfig(
+        model=LearnerConfig.colab(), tracking="disabled", max_wall_seconds=60, max_memory_gib=8
+    ),
+    Path("/tmp/r0-issue33-large-cpu-fresh"),
+    passes=1,
 )
 ```
 
@@ -107,6 +109,5 @@ Logs: `/tmp/r0-issue33-make-check-final.log`, `/tmp/r0-issue33-smoke.log`,
 - Hosted CUDA measurement: NOT_RUN; user-started notebook provided.
 - Hosted Drive/runtime-loss recovery: NOT_RUN.
 - Monetary comparison and 100M-task production readiness: NOT_MEASURED.
-- Publication and issue #33's commit-pinned Approved specification link: pending.
-  The approved specification is committed locally; no branch publication was
-  requested. Preserve the issue body when adding its link after publication.
+- The branch was subsequently published at the user's request; it is not merged
+  into main. Issue #33's commit-pinned Approved specification link remains pending.

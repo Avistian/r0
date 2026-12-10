@@ -181,3 +181,36 @@ an authorized publication contains the accepted specification, add a
 commit-pinned link identifying this document as the authoritative accepted
 scope, preserve the rest of the issue, and verify both the linked revision and
 issue body. Do not publish a branch solely to manufacture that link.
+
+## Sustained supply follow-up (2026-12-10)
+
+The first hosted report completed, but selected queue capacity one and only eight
+unique tasks. The user asked to actually establish whether CPU generation can
+feed GPU training. Add a separate capacity experiment, preserving the original
+matched delivery comparison:
+
+- Use the existing shared trainer and eight-stratum shapes; isolate setup and
+  warmup from steady throughput while charging all work to the original caps.
+- Resident CPU task pool supplies the data-ready reference, including the same
+  host-to-device/trainer path. It repeats prepared content; streamed tasks use
+  fresh deterministic indices with the same cyclic shape/task-type mix. This is
+  a throughput reference, not a learning-quality or matched-content comparison.
+- Every GPU case warms up for at least 10 seconds and a complete stratum cycle;
+  then measures at least 60 seconds, 256 updates and complete cycles.
+- Keep a serial queue-one control plus queues 4/16 with 1/2/4 CPU generation
+  threads where the CPU affinity allows. Do not select a setting from a short
+  pilot. Three rotated repeats retain every result and failure.
+- Report completed query targets/sec, data-wait fraction, bounded inflight count,
+  distinct fresh task identities and measured generation/training wall overlap.
+  Temporal overlap is not CUDA kernel occupancy. The reference itself includes
+  current trainer overhead, so it is not the hardware's maximum GPU throughput.
+- Conservative descriptive keeps-up rule: min(stream rate)/max(reference rate)
+  at least 0.95 and every data-wait fraction at most 0.05, with observed overlap
+  and three qualifying repeats. Supply-limited requires even the optimistic
+  ratio below 0.95 and every wait fraction above 0.05. Otherwise inconclusive.
+- Retain the 60-minute, 8-GiB host, 75%-GPU-allocator and 5-GiB disk caps. Reserve
+  10% of the aggregate allowance for copying evidence; stop the campaign on
+  memory/storage exhaustion. CPU walkthroughs cannot issue GPU conclusions.
+- Provide a pinned user-started Colab notebook, explicit audit output, download
+  cell, raw timelines and independent arithmetic/identity audit. Hosted execution
+  remains user-started. 100M-task readiness and GPU saturation remain unmeasured.

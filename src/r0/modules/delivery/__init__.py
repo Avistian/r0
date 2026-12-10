@@ -8,6 +8,12 @@ from r0.modules.delivery.lib.recovery import verify_delivery_recovery as verify_
 from r0.modules.delivery.lib.report import summarize_case as summarize_case
 from r0.modules.delivery.lib.run import run_delivery_case as run_delivery_case
 from r0.modules.delivery.lib.source import DeliverySource as DeliverySource
+from r0.modules.delivery.lib.supply_compare import (
+    compare_supply_attempts as compare_supply_attempts,
+)
+from r0.modules.delivery.lib.supply_experiment import run_supply_experiment as run_supply_experiment
+from r0.modules.delivery.lib.supply_run import run_supply_case as run_supply_case
+from r0.modules.delivery.lib.supply_run import summarize_supply_case as summarize_supply_case
 from r0.modules.delivery.lib.transfer import (
     transfer_delivery_evidence as transfer_delivery_evidence,
 )
