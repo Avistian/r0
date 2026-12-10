@@ -129,12 +129,16 @@ class Trainer:
         self.steps += 1
         self.tasks += len(episodes)
         self.examples += sum(len(e.queries) for e in episodes)
+        losses_by_kind: dict[str, list[float]] = {}
+        for episode, task_loss in zip(episodes, losses, strict=True):
+            losses_by_kind.setdefault(episode.task_type, []).append(float(task_loss.detach()))
         record = StepRecord(
             self.steps,
             self.tasks,
             self.examples,
             tuple(e.episode_id for e in episodes),
-            {e.task_type: float(loss.detach()) for e, loss in zip(episodes, losses, strict=True)},
+            {kind: sum(values) / len(values) for kind, values in losses_by_kind.items()},
+            float(loss.detach()),
             float(norm),
             delta,
             self.config.learning_rate,

@@ -18,10 +18,7 @@ def write_report(out: Path, report: dict[str, Any]) -> None:
     steps = [row for row in traces if row.get("event") == "step"]
     panels: list[str] = []
     for key in ("loss", "gradient_norm", "parameter_delta"):
-        values = [
-            (sum(row["losses"].values()) / len(row["losses"]) if key == "loss" else row[key])
-            for row in steps
-        ]
+        values = [row["overall_loss" if key == "loss" else key] for row in steps]
         if values:
             lo, hi = min(values), max(values)
             points = " ".join(

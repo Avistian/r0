@@ -4,6 +4,8 @@ from dataclasses import asdict, replace
 from pathlib import Path
 from typing import Any, Literal
 
+import torch
+
 from r0.modules.training.lib.budget import Budget
 from r0.modules.training.lib.checkpoints import digest, write_json
 from r0.modules.training.lib.contracts import verification_config
@@ -151,6 +153,7 @@ def verify_training(
         result.update(status="INCOMPLETE" if "budget" in str(error) else "FAIL", reason=str(error))
     finally:
         budget.pause()
+    result["gpu_peak_bytes"] = torch.cuda.max_memory_allocated() if colab else None
     result["budget"] = budget.read()
     write_report(out, result)
     return result

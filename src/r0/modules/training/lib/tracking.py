@@ -73,12 +73,12 @@ class Journal:
         metrics: dict[str, object] = {
             key: last[key] for key in ("step", "tasks", "examples", "learning_rate")
         }
-        for name in ("gradient_norm", "parameter_delta", "seconds"):
+        for name in ("overall_loss", "gradient_norm", "parameter_delta", "seconds"):
             metrics[name] = sum(row[name] for row in self.buffer) / len(self.buffer)
-        for kind in last["losses"]:
-            metrics[f"loss/{kind}"] = sum(row["losses"].get(kind, 0) for row in self.buffer) / len(
-                self.buffer
-            )
+        kinds = {kind for row in self.buffer for kind in row["losses"]}
+        for kind in sorted(kinds):
+            values = [row["losses"][kind] for row in self.buffer if kind in row["losses"]]
+            metrics[f"loss/{kind}"] = sum(values) / len(values)
         self.send(metrics, step=last["step"])
         self.buffer.clear()
 

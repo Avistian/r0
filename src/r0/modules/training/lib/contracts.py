@@ -58,6 +58,7 @@ class StepRecord:
     examples: int
     task_ids: tuple[str, ...]
     losses: dict[str, float]
+    overall_loss: float
     gradient_norm: float
     parameter_delta: float
     learning_rate: float
