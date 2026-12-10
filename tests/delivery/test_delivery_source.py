@@ -141,3 +141,23 @@ def test_cache_pressure_regenerates_without_changing_content(tmp_path: Path) -> 
     events = [json.loads(line) for line in (tmp_path / "events.jsonl").read_text().splitlines()]
     assert len([e for e in events if e["event"] == "accepted"]) > 3
     assert any(e["event"] in ("evicted", "cache_refused") for e in events)
+
+
+def test_restart_preserves_lru_order(tmp_path: Path) -> None:
+    import json
+
+    plan = Manifest(tuple(sorted(manifest().tasks, key=lambda x: x.identity, reverse=True)))
+    first = DeliverySource(plan, tmp_path, mode="cache", cache_bytes=9000, storage_bytes=2000000)
+    for _ in range(2):
+        first.next_batch()
+        first.acknowledge()
+    state = first.state_dict()
+    first.close()
+    resumed = DeliverySource(plan, tmp_path, mode="cache", cache_bytes=9000, storage_bytes=2000000)
+    resumed.restore(state)
+    resumed.next_batch()
+    resumed.acknowledge()
+    resumed.close()
+    events = [json.loads(line) for line in (tmp_path / "events.jsonl").read_text().splitlines()]
+    evicted = [e["key"] for e in events if e["event"] == "evicted"]
+    assert evicted == [plan.tasks[0].identity]

@@ -7,6 +7,7 @@ from collections import OrderedDict
 from pathlib import Path
 
 from r0.modules.delivery.lib.events import Events, content_digest
+from r0.modules.delivery.lib.report import write_json
 from r0.modules.generation import GroupLimitError, load_group, save_group
 from r0.modules.priors import TrainingTask
 
@@ -35,6 +36,15 @@ class TaskStore:
             self.entries[archive.stem] = (
                 archive.stat().st_size + archive.with_suffix(".json").stat().st_size
             )
+        order_path = path / "lru.json"
+        if order_path.exists():
+            order: list[str] = json.loads(order_path.read_text())
+            if type(order) is not list or any(type(key) is not str for key in order):
+                raise ValueError("invalid retained LRU order")
+            # Completed archives newer than the last atomic order write are newest.
+            for key in [*order, *(k for k in self.entries if k not in order)]:
+                if key in self.entries:
+                    self.entries.move_to_end(key)
         if sum(self.entries.values()) > allowance:
             raise ValueError("retained archives exceed current allowance")
 
@@ -45,6 +55,7 @@ class TaskStore:
         (task,) = load_group(self.path / f"{key}.zip")
         if touch:
             self.entries.move_to_end(key)
+            write_json(self.path / "lru.json", list(self.entries))
         self.events.emit(
             "read",
             key=key,
@@ -57,6 +68,7 @@ class TaskStore:
     def put(self, key: str, task: TrainingTask) -> bool:
         if key in self.entries:
             self.entries.move_to_end(key)
+            write_json(self.path / "lru.json", list(self.entries))
             return True
         start, cpu = time.monotonic(), time.thread_time()
         # Reserve staging capacity before touching disk; count staging in the cap.
@@ -107,6 +119,7 @@ class TaskStore:
         pending.rename(self.path / f"{key}.zip")
         pending.with_suffix(".json").rename(self.path / f"{key}.json")
         self.entries[key] = size
+        write_json(self.path / "lru.json", list(self.entries))
         self.events.emit(
             "written",
             key=key,
