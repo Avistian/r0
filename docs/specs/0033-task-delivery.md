@@ -1,0 +1,183 @@
+# Issue 33: synthetic task delivery comparison
+
+Status: approved specification; user confirmed the completed design on 2026-12-10.
+Ticket: https://github.com/Avistian/r0/issues/33
+Design interview: 2026-12-10.
+
+## Purpose and scope
+
+Compare on-demand CPU generation, precomputed task archives and lazy caching
+while a fixed learner trains on a single GPU. Produce recommendations for the
+measured operating conditions, not an automatic change to the training default.
+These are engineering measurements; issue 36 owns downstream-benefit evidence.
+
+The future target is 100 million distinct generated prediction problems, each
+with context and query rows. Streaming with bounded prefetch is the candidate
+production approach: full-corpus materialization is not required. Saved files
+and caching remain bounded experimental comparisons. Distinguish distinct tasks,
+task exposures, rows and supervised query targets throughout the report.
+
+The intended pipeline is CPU generation, a bounded prefetch queue, then GPU
+training. Measure whether generation keeps the GPU supplied; do not assume it.
+Future production work should maximize useful throughput on its actual target
+GPU. This experiment's hardware and memory limits are not permanent production
+sizing choices, and its findings establish no 100M-task readiness claim.
+
+## Environment and aggregate limits
+
+Main measurements run in a user-started, single-GPU Colab allocation. Local CPU
+runs check correctness and measurement machinery using the tiny learner.
+Record actual hardware and software identities; comparisons use the same
+allocation and conclusions apply only to hardware actually measured.
+
+Initial Colab experiment limits:
+
+- 60 minutes aggregate execution, including pilot, tuning, generation, cache
+  construction, training, recovery and failed attempts.
+- 8 GiB host memory.
+- GPU allocation limited to 75% of device memory.
+- 5 GiB task storage.
+
+Stop at the first limit and identify unfinished measurements. Allocate up to
+10 minutes to pilot/tuning, 40 to comparisons and 10 to recovery checks.
+Hosted execution remains user-started; this specification does not authorize
+agent cloud execution.
+
+Use Colab local storage for experimental files and caches. Retain checkpoints
+and evidence durably for recovery. Record durable upload/download separately
+and include these costs in cross-session reuse and recovery recommendations.
+
+## Fixed learner and workload
+
+Use the existing larger Colab learner preset, frozen across modes. Its capacity
+is 128 context rows, 32 query rows and 32 features, with width 32, sixteen
+inducing states, four attention heads and two blocks per stage. Record the
+resolved configuration and source revision in the experiment packet.
+
+Use representative strata covering smooth regression, forest tasks, binary and
+multiclass tasks, a slower GP case, and categorical/missing-value variants.
+Include small and larger tables within the learner's capacity. These strata do
+not claim qualification of every generator combination.
+
+A bounded pilot determines the task count. Freeze the manifest before comparing
+modes, including task identities, recipes, shapes, context/query partitions,
+learner configuration, initialization and update schedule. Retain failed
+attempts, resource refusals and slow tails rather than silently excluding them.
+
+For delivery-mode isolation, every mode receives the same immutable task
+sequence, batch composition and update schedule. Reconcile proposed, accepted,
+queued and actually consumed identities, including skipped and reused tasks and
+duplicate exposure after restart. Worker count and cache mode must not silently
+change the intended prior. If native on-demand execution changes ordering,
+measure that throughput separately and label the difference.
+
+## Delivery strategies and formats
+
+1. On-demand CPU generation with bounded prefetch.
+2. Precomputed task archives, including their construction cost.
+3. Lazy caching: generate a scheduled task on first request, save it, and return
+   that exact task on subsequent requests for the same identity. Never
+   substitute a convenient cached task for a newly requested identity.
+
+Compare the existing task archive with compression disabled against existing
+level-1 compression, preserving identical task contents and integrity checks.
+Include all serialization and compression work, including any preflight work,
+in measured costs. Defer Arrow/Parquet unless these formats expose a concrete
+limitation that warrants revisiting the design.
+
+When cache allowance is exhausted, evict the least recently requested task.
+A later request regenerates the exact evicted task and counts that cost.
+Oversized tasks pass through uncached, with the refusal recorded.
+
+Measure one pass through distinct tasks and cumulative costs at two and four
+passes over the same tasks. Include a cache that fits the working set and one
+that deliberately does not, within the overall storage limit. Record actual
+working-set sizes and cache allowances in the frozen experiment packet.
+Repeated passes measure delivery economics, not downstream learning benefit.
+
+## CPU delivery tuning
+
+Try 1, 2 and 4 CPU generation workers and prefetch capacities of 1, 4 and
+16 tasks where resources permit. Enforce memory limits in addition to task-count
+limits and record unsupported configurations. Tuning counts against the pilot
+budget. Freeze learner and task sequence while tuning, and choose settings by
+completed training throughput, including GPU time waiting for data.
+
+Keep the controlled delivery comparison distinct from tuned/native throughput.
+Report chosen settings and the cost of discovering them. Retune on the actual
+production GPU later; do not extrapolate Colab tuning as universal.
+
+## Measurement and cost accounting
+
+Retain raw event timelines, task-ID traces and timings for generation,
+serialization, I/O wait, startup, storage, memory and complete training steps.
+Report end-to-end examples per second, consumed query targets per
+allocation-minute, generation wait and GPU data-wait time, with separate CPU,
+learner-device, wall-time, memory, I/O and storage measurements.
+
+Supply issues 36 and 37 with separate matched-workload and matched-total-cost
+results. Equal-budget comparisons primarily use elapsed time on the same Colab
+allocation. Do not equate task counts when rows, features, query labels,
+batching or attention work differ. Record shape/context distributions and
+supervised query-target counts so a reviewer can reconstruct the comparison.
+
+State measurement boundaries, startup/cache construction costs and reuse
+amortization assumptions. Count rejected and failed attempts; accepted-only
+throughput is not total generation cost. CPU and GPU seconds remain separate
+unless an explicit cost model defines their conversion. Monetary comparisons
+require an explicit price model.
+
+Retain cold and warm runs with their cache state described. Aim for three
+measurements per compared condition, rotating execution order. Prioritize
+correctness and repeated measurements over workload expansion. Incomplete or
+noisy comparisons do not support declaring a winner.
+
+## Recovery and integrity acceptance
+
+Compare uninterrupted training with restarted training, including a change in
+worker count and queued-but-unconsumed tasks. Check shard hashes and require
+exact task identities, contents and consumption order. Account for physical
+work repeated after rollback and duplicate training exposure explicitly.
+
+Model/optimizer state and consumed-source position must recover together.
+Use existing numerical recovery tolerances for learned tensors and predictions:
+rtol=1e-5 and atol=1e-6; report observed differences. Task identity and integrity
+checks are exact and are not relaxed by these numerical tolerances.
+
+Verify that corrupt and incomplete archives are detected rather than silently
+consumed. Retain failure evidence and recovery traces for inspection.
+
+## Reviewable deliverables and completion
+
+Retain the frozen experiment packet, raw timings/timelines, task traces,
+integrity receipts and a report. A reviewer must be able to:
+
+- Reconcile proposals, accepted tasks, queued tasks and consumed targets from
+  events, including failed attempts and restart/reuse accounting.
+- Compare pre/post-restart traces and verify changed-worker recovery and archive
+  integrity independently of a test-suite pass.
+- Reproduce arithmetic from recorded events to per-consumed-target cost.
+- Inspect throughput, resource use and GPU starvation by representative stratum,
+  including slow tails and refusals.
+- Compare matched-workload and equal-budget results, with cold/warm states and
+  repeated measurements visible.
+- Determine where streaming, saved files or caching pays off, including initial
+  generation and replay costs, reuse count, storage constraints and recovery.
+
+Mark unsupported regimes, uncertainty and incomplete measurements explicitly.
+Separate measured results from any 100M-task projection and state projection
+assumptions. Hitting a budget cap does not turn missing evidence into a pass.
+
+## Specification handoff
+
+The design frontier is exhausted and the user confirmed shared understanding
+on 2026-12-10. This document is the authoritative accepted scope for issue 33.
+Implementation was authorized by the user with `$implement 33`. The accepted
+scope above is unchanged; implementation and verification are recorded in
+[the delivery guide](../task-delivery.md).
+
+Publication and the issue's Approved specification link remain pending. Once
+an authorized publication contains the accepted specification, add a
+commit-pinned link identifying this document as the authoritative accepted
+scope, preserve the rest of the issue, and verify both the linked revision and
+issue body. Do not publish a branch solely to manufacture that link.

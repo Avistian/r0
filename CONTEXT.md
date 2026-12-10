@@ -134,3 +134,19 @@ An identified learning process that can continue across interruptions.
 **Training attempt**:
 One execution of a training run, from its start or resumption until it stops.
 _Avoid_: New run for every restart
+
+## Synthetic task delivery
+
+**Task cache**:
+A collection of previously generated synthetic tasks available for reuse when
+those same task identities are requested again. Reuse preserves the identified
+task's observations and targets.
+
+**Task exposure**:
+One occurrence of an identified synthetic task in the learner's training
+sequence. Repeated occurrences count as separate exposures of the same task,
+not as distinct generated tasks.
+
+**Task delivery**:
+The supply of identified synthetic tasks to a learner in its declared training
+sequence, whether generated on demand or retrieved from retained tasks.

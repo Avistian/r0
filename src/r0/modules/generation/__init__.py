@@ -162,6 +162,7 @@ from r0.modules.generation.lib.dataset_geometry import (
 from r0.modules.generation.lib.failure_evidence import (
     verify_failure_evidence as verify_failure_evidence,
 )
+from r0.modules.generation.lib.groups import GroupLimitError as GroupLimitError
 from r0.modules.generation.lib.groups import GroupReceipt as GroupReceipt
 from r0.modules.generation.lib.groups import save_group as save_group
 from r0.modules.generation.lib.groups import verify_group as verify_group
@@ -227,6 +228,10 @@ from r0.modules.generation.lib.online_coverage_state import (
 from r0.modules.generation.lib.online_state import OnlineStreamState as OnlineStreamState
 from r0.modules.generation.lib.online_stream import OnlineDatasetItem as OnlineDatasetItem
 from r0.modules.generation.lib.online_stream import OnlineDatasetStream as OnlineDatasetStream
+from r0.modules.generation.lib.online_stream import (
+    generate_requested_task as generate_requested_task,
+)
+from r0.modules.generation.lib.online_stream import task_matches_request as task_matches_request
 from r0.modules.generation.lib.requested_inspection import (
     explain_requested_task as explain_requested_task,
 )

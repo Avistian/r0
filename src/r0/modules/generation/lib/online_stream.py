@@ -42,6 +42,28 @@ def _produce(request: RunRequest, task_id: int) -> OnlineDatasetItem:
     return OnlineDatasetItem(task_id, task, accepted)
 
 
+def generate_requested_task(request: RunRequest, task_id: int) -> OnlineDatasetItem:
+    """Produce one validated CPU item without owning a background executor.
+
+    Callers own scheduling and acknowledgement. This shares the online stream's
+    identity and training-eligibility checks.
+    """
+    if request.device != "cpu" or not request.start <= task_id < request.start + request.count:
+        raise ValueError("task must belong to the requested CPU interval")
+    return _produce(request, task_id)
+
+
+def task_matches_request(task: TrainingTask, request: RunRequest) -> bool:
+    """Check retained task provenance against its requested identity and recipe."""
+    record = json.loads(task.recipe_json)
+    task_id = record.get("task_id")
+    return (
+        type(task_id) is int
+        and request.start <= task_id < request.start + request.count
+        and record_matches(record, request, task_id)
+    )
+
+
 class OnlineDatasetStream:
     """Ordered per-rank CPU stream; prefetch never advances its checkpoint.
 
