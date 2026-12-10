@@ -45,6 +45,7 @@ class Budget:
         self, path: Path, *, max_steps: int, max_seconds: float, memory_gib: float
     ) -> None:
         self.path, self.depth = path, 0
+        self.owner_token = os.environ.get("R0_TRAIN_WORKER_ID", uuid.uuid4().hex)
         self.stop_requested = False
         self.limits = {
             "steps": max_steps,
@@ -67,6 +68,7 @@ class Budget:
                     "updates": 0,
                     "seconds": 0.0,
                     "active_since": None,
+                    "owner_token": None,
                     "reserved_seconds": 0.0,
                     "unknown_seconds_charged": 0.0,
                     "peak_memory_bytes": 0,
@@ -95,6 +97,7 @@ class Budget:
         value["seconds"] += max(0.0, now - self.last_tick)
         self.last_tick = now
         value["active_since"] = time.time()
+        value["owner_token"] = self.owner_token
         value["reserved_seconds"] = min(5.0, max(0.0, self.limits["seconds"] - value["seconds"]))
         value["peak_memory_bytes"] = max(value["peak_memory_bytes"], memory_bytes())
         self._write(value)
@@ -103,6 +106,8 @@ class Budget:
         while not self.done.wait(1.0):
             try:
                 with self.lock:
+                    if self.done.is_set() or not self.depth:
+                        return
                     self._tick()
             except Exception as error:
                 self.heartbeat_error = str(error)
@@ -153,6 +158,7 @@ class Budget:
                 value["unknown_seconds_charged"] += value["reserved_seconds"]
             self.last_tick, self.depth = time.monotonic(), 1
             value["active_since"] = time.time()
+            value["owner_token"] = self.owner_token
             value["reserved_seconds"] = min(
                 5.0, max(0.0, self.limits["seconds"] - value["seconds"])
             )
@@ -178,6 +184,7 @@ class Budget:
             self._tick()
             value = self.read()
             value["active_since"], value["reserved_seconds"] = None, 0.0
+            value["owner_token"] = None
             self._write(value)
             if self.owner is not None:
                 fcntl.flock(self.owner, fcntl.LOCK_UN)
@@ -201,4 +208,5 @@ class Budget:
             value["seconds"] = max(value["seconds"], minimum_seconds)
             value["peak_memory_bytes"] = max(value["peak_memory_bytes"], peak_memory)
             value["active_since"], value["reserved_seconds"] = None, 0.0
+            value["owner_token"] = None
             self._write(value)

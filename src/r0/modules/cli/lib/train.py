@@ -6,6 +6,7 @@ import signal
 import subprocess
 import sys
 import time
+import uuid
 from pathlib import Path
 from typing import Any
 
@@ -39,6 +40,7 @@ def train_document(path: Path, out: Path, resume: Path | None = None) -> dict[st
     )
     started, peak, reason = time.monotonic(), 0, None
     requested_stop = False
+    worker_id = uuid.uuid4().hex
     with (out / f"worker-{time.time_ns()}.log").open("w") as log:
         process = subprocess.Popen(
             args,
@@ -47,6 +49,7 @@ def train_document(path: Path, out: Path, resume: Path | None = None) -> dict[st
             start_new_session=True,
             env={
                 **os.environ,
+                "R0_TRAIN_WORKER_ID": worker_id,
                 "OMP_NUM_THREADS": "1",
                 "OPENBLAS_NUM_THREADS": "1",
                 "MKL_NUM_THREADS": "1",
@@ -65,7 +68,8 @@ def train_document(path: Path, out: Path, resume: Path | None = None) -> dict[st
             if (out / "budget.json").exists():
                 ledger = json.loads((out / "budget.json").read_text())
                 if (
-                    ledger["active_since"] is not None
+                    ledger.get("owner_token") == worker_id
+                    and ledger["active_since"] is not None
                     and time.time() > ledger["active_since"] + ledger["reserved_seconds"]
                 ):
                     reason = "budget heartbeat lease expired"

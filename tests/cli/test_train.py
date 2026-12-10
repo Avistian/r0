@@ -33,3 +33,32 @@ def test_train_command_writes_inspectable_progress(tmp_path: Path) -> None:
     report = json.loads(stdout.getvalue())
     assert report["steps"] == 2
     assert report["budget"]["seconds"] >= report["supervision"]["seconds"]
+
+
+def test_resume_can_start_after_the_previous_workers_lease_expired(tmp_path: Path) -> None:
+    import time
+
+    from r0.modules.cli import train_document
+    from r0.modules.training import Trainer, TrainingConfig
+
+    out = tmp_path / "run"
+    trainer = Trainer(TrainingConfig(max_steps=4, tracking="disabled"), out)
+    checkpoint = trainer.checkpoint()
+    ledger_path = out / "budget.json"
+    ledger = json.loads(ledger_path.read_text())
+    ledger.update(active_since=time.time() - 3600, reserved_seconds=5.0, owner_token="old-worker")
+    ledger_path.write_text(json.dumps(ledger))
+    config = tmp_path / "resume.json"
+    config.write_text(
+        json.dumps(
+            {
+                "version": 1,
+                "mode": "train",
+                "training": {"max_steps": 4, "max_wall_minutes": 5, "tracking": "disabled"},
+            }
+        )
+    )
+    report = train_document(config, out, checkpoint)
+    assert report["status"] == "PASS"
+    assert report["steps"] == 4
+    assert report["budget"]["unknown_seconds_charged"] == 5.0
