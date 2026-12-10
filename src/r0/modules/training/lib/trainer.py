@@ -1,5 +1,6 @@
 """Optimizer updates with explicit source acknowledgements and query-only losses."""
 
+import json
 import time
 import uuid
 from dataclasses import asdict, replace
@@ -8,6 +9,7 @@ from typing import Any, Self
 
 import torch
 
+from r0.modules.episodes import Episode
 from r0.modules.model import LearnerConfig, TinyLearner
 from r0.modules.training.lib.budget import Budget
 from r0.modules.training.lib.checkpoints import (
@@ -15,6 +17,7 @@ from r0.modules.training.lib.checkpoints import (
     load_checkpoint,
     resolve_checkpoint,
     save_checkpoint,
+    write_json,
 )
 from r0.modules.training.lib.contracts import StepRecord, TaskSource, TrainingConfig
 from r0.modules.training.lib.loss import query_loss
@@ -31,8 +34,13 @@ class Trainer:
         source: TaskSource | None = None,
         budget: Budget | None = None,
         tracking_sink: TrackingSink | None = None,
+        _resume_run_id: str | None = None,
     ) -> None:
         self.config, self.out = config, out
+        if (out / "run.json").exists():
+            saved = json.loads((out / "run.json").read_text())
+            if _resume_run_id is None or saved["run_id"] != _resume_run_id:
+                raise ValueError("output run identity mismatch; use explicit resume")
         self.budget = budget or Budget(
             out / "budget.json",
             max_steps=config.max_steps,
@@ -48,24 +56,35 @@ class Trainer:
             weight_decay=config.weight_decay,
         )
         self.steps = self.tasks = self.examples = 0
+        self.last_checkpoint_time = time.monotonic()
         self.failed = False
         self.tracking_sink = tracking_sink
         self._journal: Journal | None = None
-        self.run_id = uuid.uuid4().hex
+        self.run_id = _resume_run_id or uuid.uuid4().hex
         self.attempt_id = uuid.uuid4().hex
         self.out.mkdir(parents=True, exist_ok=True)
+        if not (out / "run.json").exists():
+            write_json(
+                out / "run.json",
+                {
+                    "run_id": self.run_id,
+                    "config": asdict(config),
+                    "source_identity": self.source.identity,
+                },
+            )
 
     def step(self) -> StepRecord:
         if self.failed or self.steps >= self.config.max_steps:
             raise ValueError("training is failed or step limit reached")
         self.budget.start()
-        self.budget.reserve_update()
         start = time.monotonic()
-        episodes = self.source.next_batch()
-        self.optimizer.zero_grad(set_to_none=True)
-        self.model.train()
-        before = [p.detach().clone() for p in self.model.parameters()]
+        episodes: tuple[Episode, ...] = ()
         try:
+            self.budget.reserve_update()
+            episodes = self.source.next_batch()
+            self.optimizer.zero_grad(set_to_none=True)
+            self.model.train()
+            before = [p.detach().clone() for p in self.model.parameters()]
             losses = [query_loss(self.model(e.predictor_view()), e) for e in episodes]
             loss = torch.stack(losses).mean()
             if not bool(torch.isfinite(loss)):
@@ -80,8 +99,23 @@ class Trainer:
             if any(not bool(torch.isfinite(p).all()) for p in self.model.parameters()):
                 raise ValueError("nonfinite updated parameters")
             self.source.acknowledge()
-        except Exception:
+        except Exception as error:
             self.failed = True
+            self.journal.event(
+                "update_failed",
+                error=str(error),
+                step=self.steps,
+                task_ids=[e.episode_id for e in episodes],
+            )
+            write_json(
+                self.trace_path.parent / "failed-update.json",
+                {
+                    "error": str(error),
+                    "completed_steps": self.steps,
+                    "episodes": [asdict(e) for e in episodes],
+                    "source": self.source.state_dict(),
+                },
+            )
             self.budget.pause()
             raise
         delta = (
@@ -142,10 +176,12 @@ class Trainer:
                 "tasks": self.tasks,
                 "examples": self.examples,
                 "run_id": self.run_id,
+                "budget_identity": self.budget.read()["identity"],
                 "attempt_id": self.attempt_id,
             },
         )
 
+        self.last_checkpoint_time = time.monotonic()
         self.journal.event("checkpoint", step=self.steps, path=str(result))
         self.journal.send({"checkpoint": str(result)}, step=self.steps)
         return result
@@ -176,7 +212,17 @@ class Trainer:
             raise ValueError("checkpoint source/environment mismatch")
         if device is not None:
             config = replace(config, device=device)
-        trainer = cls(config, out, source=source, budget=budget)
+        restored_budget = budget or Budget(
+            out / "budget.json",
+            max_steps=config.max_steps,
+            max_seconds=config.max_wall_seconds,
+            memory_gib=config.max_memory_gib,
+        )
+        if state["budget_identity"] != restored_budget.read()["identity"]:
+            raise ValueError("checkpoint budget identity differs from destination")
+        trainer = cls(
+            config, out, source=source, budget=restored_budget, _resume_run_id=state["run_id"]
+        )
         trainer.model.load_state_dict(state["model"], strict=True)
         trainer.optimizer.load_state_dict(state["optimizer"])
         trainer.rng.set_state(state["rng"])

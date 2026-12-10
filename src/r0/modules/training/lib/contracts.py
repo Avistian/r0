@@ -74,3 +74,24 @@ class TaskSource(Protocol):
     def state_dict(self) -> dict[str, object]: ...
     def restore(self, state: dict[str, object]) -> None: ...
     def close(self) -> None: ...
+
+
+def verification_config(
+    profile: str,
+    *,
+    tracking: Literal["disabled", "offline", "online"] = "offline",
+    project: str = "r0",
+    entity: str | None = None,
+) -> TrainingConfig:
+    if profile not in ("cpu", "colab"):
+        raise ValueError("verification profile must be cpu or colab")
+    colab = profile == "colab"
+    return TrainingConfig(
+        max_steps=3000 if colab else 256,
+        max_wall_seconds=1800 if colab else 300,
+        max_memory_gib=8 if colab else 2,
+        device="cuda" if colab else "cpu",
+        tracking=tracking,
+        project=project,
+        entity=entity,
+    )

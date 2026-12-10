@@ -30,4 +30,6 @@ def test_train_command_writes_inspectable_progress(tmp_path: Path) -> None:
         stderr=stderr,
     )
     assert stderr.getvalue() == ""
-    assert json.loads(stdout.getvalue())["steps"] == 2
+    report = json.loads(stdout.getvalue())
+    assert report["steps"] == 2
+    assert report["budget"]["seconds"] >= report["supervision"]["seconds"]

@@ -1,14 +1,12 @@
 """Bounded training invocation shared by the CLI and notebook."""
 
 import time
-from dataclasses import asdict
 from pathlib import Path
 from typing import Any
 
 import torch
 
 from r0.modules.training.lib.budget import Budget
-from r0.modules.training.lib.checkpoints import write_json
 from r0.modules.training.lib.contracts import TaskSource, TrainingConfig
 from r0.modules.training.lib.report import write_report
 from r0.modules.training.lib.trainer import Trainer
@@ -46,14 +44,6 @@ def run_training(
     )
     if trainer.config != config:
         raise ValueError("resume config changed; start a new run instead")
-    write_json(
-        out / "run.json",
-        {
-            "run_id": trainer.run_id,
-            "config": asdict(config),
-            "source_identity": trainer.source.identity,
-        },
-    )
     result: dict[str, Any] = {
         "status": "INCOMPLETE",
         "learning_acceptance": "NOT_RUN",
@@ -68,6 +58,9 @@ def run_training(
         if checkpoint is None:
             checkpoint = trainer.checkpoint()
         while trainer.steps < target:
+            if trainer.budget.stopping():
+                checkpoint = trainer.checkpoint()
+                raise ValueError("budget orderly stop before deadline")
             trainer.step()
             if (
                 trainer.steps - last_step >= config.checkpoint_steps
@@ -78,7 +71,7 @@ def run_training(
         trainer.budget.check()
         checkpoint = trainer.checkpoint()
         result["status"] = "PASS"
-    except (ValueError, RuntimeError, OSError) as error:
+    except (ValueError, RuntimeError, OSError, StopIteration) as error:
         result["reason"] = str(error)
         result["status"] = "INCOMPLETE" if "budget" in str(error) else "FAIL"
         trainer.journal.event(

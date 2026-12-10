@@ -15,3 +15,18 @@ def test_training_run_saves_final_progress_and_report(tmp_path: Path) -> None:
     saved = json.loads((tmp_path / "report.json").read_text())
     assert saved["tasks"] == 6
     assert (tmp_path / "report.html").is_file()
+
+
+def test_orderly_stop_saves_completed_progress_before_returning(tmp_path: Path) -> None:
+    from r0.modules.training import ExecutionBudget
+
+    config = TrainingConfig(max_steps=4, tracking="disabled")
+    first = run_training(config, tmp_path, stop_after=1)
+    budget = ExecutionBudget(tmp_path / "budget.json", max_steps=4, max_seconds=300, memory_gib=2)
+    budget.request_stop()
+    second = run_training(config, tmp_path, resume=Path(first["checkpoint"]), budget=budget)
+    assert second["status"] == "INCOMPLETE"
+    assert second["steps"] == 1
+    assert second["checkpoint"] != first["checkpoint"]
+    assert (Path(second["checkpoint"]) / "complete.json").exists()
+    assert second["budget"]["updates"] == 1

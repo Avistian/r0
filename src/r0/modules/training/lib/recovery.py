@@ -1,6 +1,7 @@
 """Matched recovery and deliberate boundary-failure demonstrations."""
 
 import shutil
+import time
 from dataclasses import replace
 from pathlib import Path
 from typing import Any, cast
@@ -10,7 +11,7 @@ import torch
 from r0.modules.model import TinyLearner
 from r0.modules.training.lib.budget import Budget
 from r0.modules.training.lib.checkpoints import load_checkpoint, write_json
-from r0.modules.training.lib.contracts import TrainingConfig
+from r0.modules.training.lib.contracts import StepRecord, TrainingConfig
 from r0.modules.training.lib.sampling import controlled_episode
 from r0.modules.training.lib.trainer import Trainer
 
@@ -33,15 +34,29 @@ def _snapshot(trainer: Trainer) -> list[torch.Tensor]:
     )
 
 
+def _step(trainer: Trainer) -> StepRecord:
+    if trainer.budget.stopping():
+        trainer.checkpoint()
+        raise ValueError("budget orderly stop before deadline")
+    record = trainer.step()
+    if (
+        trainer.steps % trainer.config.checkpoint_steps == 0
+        or time.monotonic() - trainer.last_checkpoint_time >= trainer.config.checkpoint_seconds
+    ):
+        trainer.checkpoint()
+    return record
+
+
 def recovery_pair(
     out: Path, config: TrainingConfig, budget: Budget, *, length: int, split: int
 ) -> dict[str, Any]:
     config = replace(config, max_steps=length, overfit=False)
     original = Trainer(config, out, budget=budget)
+    original.checkpoint()
     snapshots: list[list[torch.Tensor]] = []
     expected: list[dict[str, Any]] = []
     for _ in range(length):
-        record = original.step()
+        record = _step(original)
         if original.steps > split:
             snapshots.append(_snapshot(original))
             expected.append(
@@ -57,14 +72,14 @@ def recovery_pair(
     original.finish()
     interrupted = Trainer(config, out / "interrupted", budget=budget)
     for _ in range(split):
-        interrupted.step()
+        _step(interrupted)
     checkpoint = interrupted.checkpoint()
     interrupted.finish("INTERRUPTED")
     resumed = Trainer.resume(checkpoint, out / "interrupted", budget=budget)
     comparisons: list[dict[str, Any]] = []
     passed = True
     for tensors, counters in zip(snapshots, expected, strict=True):
-        record = resumed.step()
+        record = _step(resumed)
         actual = {
             "task_ids": record.task_ids,
             "step": record.step,

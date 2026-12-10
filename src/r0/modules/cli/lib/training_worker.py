@@ -1,14 +1,23 @@
 """Isolated CLI training worker; never starts cloud resources."""
 
+import os
+import signal
 import sys
 from pathlib import Path
+from types import FrameType
 
 from r0.modules.cli.lib.training_config import GeneratedSource, load_training_document
-from r0.modules.training import run_training, verify_training
+from r0.modules.training import request_stop, run_training, verify_training
+
+
+def _stop(_number: int, _frame: FrameType | None) -> None:
+    request_stop()
 
 
 def main() -> None:
+    signal.signal(signal.SIGUSR1, _stop)
     path, out = Path(sys.argv[1]), Path(sys.argv[2])
+    (out / f".worker-ready-{os.getpid()}").touch()
     resume = Path(sys.argv[3]) if len(sys.argv) == 4 else None
     document, config = load_training_document(path)
     if document["mode"] == "train":

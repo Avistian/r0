@@ -10,15 +10,7 @@ from pathlib import Path
 from typing import Any
 
 from r0.modules.cli.lib.training_config import load_training_document
-
-
-def _memory(pid: int) -> int:
-    try:
-        pages = int(Path(f"/proc/{pid}/statm").read_text().split()[1])
-        children = Path(f"/proc/{pid}/task/{pid}/children").read_text().split()
-        return pages * os.sysconf("SC_PAGE_SIZE") + sum(_memory(int(child)) for child in children)
-    except (FileNotFoundError, ProcessLookupError):
-        return 0
+from r0.modules.training import ExecutionBudget, memory_bytes, write_training_report
 
 
 def train_document(path: Path, out: Path, resume: Path | None = None) -> dict[str, Any]:
@@ -28,7 +20,8 @@ def train_document(path: Path, out: Path, resume: Path | None = None) -> dict[st
         previous = json.loads((out / "budget.json").read_text())
         remaining -= previous["seconds"]
         if previous["active_since"] is not None:
-            remaining -= max(0, time.time() - previous["active_since"])
+            remaining -= previous["reserved_seconds"]
+    spent_before = config.max_wall_seconds - remaining
     if remaining <= 0:
         raise ValueError("wall-time budget exhausted; no automatic extension")
     out.mkdir(parents=True, exist_ok=True)
@@ -45,6 +38,7 @@ def train_document(path: Path, out: Path, resume: Path | None = None) -> dict[st
         (out / "report.json").stat().st_mtime_ns if (out / "report.json").exists() else -1
     )
     started, peak, reason = time.monotonic(), 0, None
+    requested_stop = False
     with (out / f"worker-{time.time_ns()}.log").open("w") as log:
         process = subprocess.Popen(
             args,
@@ -60,7 +54,21 @@ def train_document(path: Path, out: Path, resume: Path | None = None) -> dict[st
             },
         )
         while process.poll() is None:
-            peak = max(peak, _memory(process.pid))
+            peak = max(peak, memory_bytes(process.pid))
+            if (
+                not requested_stop
+                and (out / f".worker-ready-{process.pid}").exists()
+                and time.monotonic() - started >= remaining - min(10, remaining * 0.1)
+            ):
+                os.killpg(process.pid, signal.SIGUSR1)
+                requested_stop = True
+            if (out / "budget.json").exists():
+                ledger = json.loads((out / "budget.json").read_text())
+                if (
+                    ledger["active_since"] is not None
+                    and time.time() > ledger["active_since"] + ledger["reserved_seconds"]
+                ):
+                    reason = "budget heartbeat lease expired"
             if time.monotonic() - started >= remaining:
                 reason = "wall-time budget exhausted"
             elif peak > config.max_memory_gib * 2**30:
@@ -88,5 +96,18 @@ def train_document(path: Path, out: Path, resume: Path | None = None) -> dict[st
         "peak_process_tree_bytes": peak,
         "returncode": process.returncode,
     }
-    report_path.write_text(json.dumps(report, indent=2, allow_nan=False))
+    if report.get("budget") and report_path.stat().st_mtime_ns != previous_report_time:
+        budget = ExecutionBudget(
+            out / "budget.json",
+            max_steps=config.max_steps,
+            max_seconds=config.max_wall_seconds,
+            memory_gib=config.max_memory_gib,
+        )
+        budget.settle_supervision(
+            minimum_seconds=spent_before + report["supervision"]["seconds"],
+            peak_memory=peak,
+            identity=report["budget"]["identity"],
+        )
+        report["budget"] = budget.read()
+    write_training_report(out, report)
     return report

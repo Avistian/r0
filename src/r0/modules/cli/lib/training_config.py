@@ -15,7 +15,7 @@ from r0.modules.generation import (
     request_from_dict,
 )
 from r0.modules.model import LearnerConfig
-from r0.modules.training import TrainingConfig
+from r0.modules.training import TrainingConfig, verification_config
 
 
 def load_training_document(path: Path) -> tuple[dict[str, Any], TrainingConfig]:
@@ -48,11 +48,8 @@ def load_training_document(path: Path) -> tuple[dict[str, Any], TrainingConfig]:
     config = TrainingConfig(**values, model=LearnerConfig(**data.get("model", {})))
     if data["mode"] != "train":
         colab = data["mode"] == "colab-verification"
-        expected = TrainingConfig(
-            max_steps=3000 if colab else 256,
-            max_wall_seconds=1800 if colab else 300,
-            max_memory_gib=8 if colab else 2,
-            device="cuda" if colab else "cpu",
+        expected = verification_config(
+            "colab" if colab else "cpu",
             tracking=config.tracking,
             project=config.project,
             entity=config.entity,

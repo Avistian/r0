@@ -23,7 +23,8 @@ For an interrupted ordinary `train` invocation, keep the same configuration,
 output directory and persisted budget, and add `--resume /path/to/run`. This selects
 the latest valid checkpoint and reports any rejected newer candidates. An explicit
 `--resume /path/to/step-...` instead requires that exact checkpoint to validate.
-Missing budget history is not a new allowance. A changed scientific configuration
+Missing budget history is not a new allowance. Checkpoints bind to a unique execution
+budget and destination run; another run with identical limits cannot lend its allowance. A changed scientific configuration
 requires a fresh run and output directory. Keep both attempt records.
 
 ## User-started Colab
@@ -76,7 +77,10 @@ do not replace controlled-law acceptance or automatically inherit permission to 
 - `manifest.json`: frozen verification seeds, thresholds, configuration and allocation.
 - `run.json`: ordinary training run identity and configuration.
 - `budget.json`: physical update attempts and elapsed execution accounting, separate
-  from recovered optimizer progress. Replayed work consumes budget.
+  from recovered optimizer progress. Replayed work consumes budget. A durable
+  heartbeat reserves at most five seconds of active work; after a crash only that
+  unmeasured reservation is charged, not disconnected downtime. The CLI kills a
+  worker whose lease expires and requests an orderly checkpoint before its hard deadline.
 - `attempts/<id>/trace.jsonl`: every step, counts, losses, gradient norm before clipping,
   parameter-update norm, learning rate, checkpoint/resume/failure events.
 - `checkpoints/step-*`: immutable JSON/NPZ tensor trees, file hashes and completion

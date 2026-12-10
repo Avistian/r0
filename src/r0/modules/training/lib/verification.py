@@ -6,7 +6,7 @@ from typing import Any, Literal
 
 from r0.modules.training.lib.budget import Budget
 from r0.modules.training.lib.checkpoints import digest, write_json
-from r0.modules.training.lib.contracts import TrainingConfig
+from r0.modules.training.lib.contracts import verification_config
 from r0.modules.training.lib.diagnostics import evaluate_episodes, learning_acceptance, summarize
 from r0.modules.training.lib.execution import prepare_device
 from r0.modules.training.lib.recovery import failure_demonstrations, recovery_pair
@@ -24,6 +24,9 @@ def _advance(trainer: Trainer, count: int) -> None:
     last = time.monotonic()
     trainer.checkpoint()
     for _ in range(count):
+        if trainer.budget.stopping():
+            trainer.checkpoint()
+            raise ValueError("budget orderly stop before deadline")
         trainer.step()
         if (
             trainer.steps % trainer.config.checkpoint_steps == 0
@@ -47,15 +50,7 @@ def verify_training(
     if (out / "manifest.json").exists():
         raise ValueError("verification packet already exists; preserve it rather than rerunning")
     colab = profile == "colab"
-    config = TrainingConfig(
-        max_steps=3000 if colab else 256,
-        max_wall_seconds=1800 if colab else 300,
-        max_memory_gib=8 if colab else 2,
-        device="cuda" if colab else "cpu",
-        tracking=tracking,
-        project=project,
-        entity=entity,
-    )
+    config = verification_config(profile, tracking=tracking, project=project, entity=entity)
     prepare_device(config)
     budget = Budget(
         out / "budget.json",
