@@ -126,6 +126,9 @@ files.download(str(OUT / "report.json"))
         "download",
     )
     notebook["cells"] = [cells[key] for key in order]
+    for cell in notebook["cells"]:
+        if cell["cell_type"] == "code":
+            cell["source"] = "".join(cell["source"]).rstrip().splitlines(keepends=True)
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text(json.dumps(notebook, indent=1) + "\n")
 
