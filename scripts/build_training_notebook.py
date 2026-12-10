@@ -87,6 +87,7 @@ or rerun a failed packet to search for a pass. CPU smoke is a separate mechanics
 
 EXPERIMENT = "controlled"  # @param {type:"string"}
 DEVICE = "cuda" if IN_COLAB else "cpu"
+COLAB_HOST_MEMORY_GIB = 8  # @param {type:"number"}
 TRACKING = "offline"  # @param ["disabled", "offline", "online"]
 PROJECT = "r0"  # @param {type:"string"}
 ENTITY = ""  # @param {type:"string"}
@@ -103,6 +104,8 @@ if ENTITY:
     document["training"]["entity"] = ENTITY
 if document["mode"] == "train":
     document["training"]["device"] = DEVICE
+    if IN_COLAB:
+        document["training"]["max_memory_gib"] = COLAB_HOST_MEMORY_GIB
 # Edit ordinary experiment controls here. Never mutate the frozen acceptance settings.
 # For generated tasks: document["sources"][0]["recipe"] exposes the task/feature/shape controls.
 # Edit categorical mixture weights/requests through construction.controls_json.
@@ -110,7 +113,11 @@ print(json.dumps(document, indent=2))
 """)
     markdown("""## Start the selected run
 
-Review the complete configuration above. For online W&B, authenticate yourself using
+Review the complete configuration above. New ordinary Colab runs expose an 8-GiB
+host-memory limit; the controlled example retains its 256-update/five-minute limit.
+GPU memory is measured separately. A failed run keeps its original budget and status;
+changed limits require a new run directory. Frozen verification settings are not edited
+by the ordinary-run memory control. For online W&B, authenticate yourself using
 W&B's interactive login first; never put a key in this notebook. This cell starts only
 the selected bounded run. A FAIL or INCOMPLETE result is retained for diagnosis.
 """)

@@ -37,6 +37,11 @@ silently falls back to CPU. `colab-verification` has a frozen 3,000-update,
 Installation time is separate. All stage executions, retries and replayed updates
 consume the execution allowance. No agent starts a cloud job or consumes credits.
 
+New ordinary Colab configurations expose `COLAB_HOST_MEMORY_GIB`, defaulting to
+8 GiB; the controlled example retains its 256-update/five-minute limits. Host RAM
+and GPU allocation are separate. Preserve a resource-stopped run as `INCOMPLETE`;
+changed limits require a new run directory, not edits to its saved budget.
+
 The notebook provides editable ordinary experiment controls and separate explicit
 cells for training, checkpoint resume, Drive persistence and downloads. To rebuild
 a pinned notebook, run `python scripts/build_training_notebook.py --revision <full-sha>`

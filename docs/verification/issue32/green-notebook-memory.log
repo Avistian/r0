@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "mode": "train",
+  "training": {
+    "seed": 32,
+    "max_steps": 256,
+    "max_wall_minutes": 5,
+    "max_memory_gib": 8,
+    "device": "cuda",
+    "tracking": "offline",
+    "project": "r0"
+  }
+}
+{
+  "version": 1,
+  "mode": "train",
+  "training": {
+    "seed": 32,
+    "max_steps": 256,
+    "max_wall_minutes": 5,
+    "max_memory_gib": 2,
+    "device": "cpu",
+    "tracking": "offline",
+    "project": "r0"
+  }
+}
+PASS: new Colab ordinary run exposes 8 GiB; local default 2 GiB; update/time limits preserved
+{
+  "version": 1,
+  "mode": "cpu-smoke",
+  "training": {
+    "max_steps": 256,
+    "max_wall_minutes": 5,
+    "max_memory_gib": 2,
+    "tracking": "offline",
+    "project": "r0"
+  }
+}
+{
+  "version": 1,
+  "mode": "colab-verification",
+  "training": {
+    "max_steps": 3000,
+    "max_wall_minutes": 30,
+    "max_memory_gib": 8,
+    "device": "cuda",
+    "tracking": "offline",
+    "project": "r0"
+  }
+}
+PASS: ordinary Colab memory control cannot alter either frozen verification profile
