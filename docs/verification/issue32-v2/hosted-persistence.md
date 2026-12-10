@@ -1,23 +1,24 @@
 # Colab Drive persistence and runtime replacement
 
 This user-started walkthrough is separate from the successful v2 learning packet.
-It uses 64 CPU updates total, offline tracking, and the original source pin. Do not
+It uses 64 CPU updates total, offline tracking, and the notebook's immutable source pin. Do not
 rerun the GPU acceptance packet. A clean checkpoint followed by runtime replacement
 checks persistence and resumed updates; it does not simulate a crash during a write.
 
 ## Before disconnecting
 
-Open `notebooks/training-v2.ipynb` and execute only its installation cell, pinned to
-`380aa3e9bcde9741de4f18e212f2274b1ec92119`. Add and run this cell:
+Open `notebooks/training-v2.ipynb` and execute only its installation cell. Keep its `REVISION` unchanged across both
+phases. Add and run this cell:
 
 ```python
 import hashlib
 import json
+import subprocess
+import sys
 from datetime import UTC, datetime
 from pathlib import Path
 
 from google.colab import drive
-from r0.modules.training import TrainingConfig, run_training
 
 drive.mount("/content/drive")
 out = Path("/content/drive/MyDrive/r0-training") / (
@@ -30,7 +31,18 @@ settings = dict(
 (out / "training-config.json").write_text(
     json.dumps(dict(version=1, mode="train", training=settings))
 )
-before = run_training(TrainingConfig(**settings), out, stop_after=32)
+# A fresh process uses the packages just installed, not stale notebook imports.
+start = """
+import json
+import sys
+from pathlib import Path
+from r0.modules.training import TrainingConfig, run_training
+out = Path(sys.argv[1])
+settings = json.loads((out / "training-config.json").read_text())["training"]
+run_training(TrainingConfig(**settings), out, stop_after=32)
+"""
+subprocess.run([sys.executable, "-c", start, str(out)], check=True)
+before = json.loads((out / "report.json").read_text())
 assert before["status"] == "PASS" and before["steps"] == 32, before
 checkpoint = Path(before["checkpoint"])
 receipt = dict(
@@ -93,4 +105,7 @@ Send the printed receipt and confirm that the runtime was deleted between cells.
 A package/source mismatch or failed assertion is a failed walkthrough; preserve the
 run and error rather than changing the budget, checkpoint, or expected result.
 Local execution of these cells can validate the procedure but cannot establish
-Google Drive durability. This walkthrough remains pending until user execution.
+Google Drive durability. The original user-run walkthrough reached step 64 and preserved run/budget identity,
+but exposed a supervisor read race and an initial NumPy-version mismatch. This
+revised procedure uses a fresh process for both training phases. Its local checks
+do not establish hosted behavior of the revised supervisor.

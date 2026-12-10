@@ -42,7 +42,13 @@ class Budget:
     """
 
     def __init__(
-        self, path: Path, *, max_steps: int, max_seconds: float, memory_gib: float
+        self,
+        path: Path,
+        *,
+        max_steps: int,
+        max_seconds: float,
+        memory_gib: float,
+        require_existing: bool = False,
     ) -> None:
         self.path, self.depth = path, 0
         self.owner_token = os.environ.get("R0_TRAIN_WORKER_ID", uuid.uuid4().hex)
@@ -59,7 +65,7 @@ class Budget:
         self.last_tick = time.monotonic()
         self.heartbeat_error: str | None = None
         path.parent.mkdir(parents=True, exist_ok=True)
-        if not path.exists():
+        if not require_existing and not path.exists():
             self._write(
                 {
                     "version": 2,
