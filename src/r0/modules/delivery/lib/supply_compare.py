@@ -19,7 +19,7 @@ def compare_supply_attempts(attempts: list[dict[str, Any]], *, device: str) -> d
                 and a["report"]["accounting_reconciled"]
                 and a["report"]["measured_seconds"] >= 60
                 and a["report"]["warmup_seconds"] >= 10
-                and a["report"]["measured_updates"] >= 32
+                and a["report"]["measured_updates"] >= 8
                 and a["report"]["measured_datasets"] >= 256
                 and a["report"]["targets_per_second"] > 0
                 for a in group

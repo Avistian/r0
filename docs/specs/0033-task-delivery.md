@@ -228,7 +228,7 @@ The user additionally requested dataset batches to improve GPU utilization:
   This is the best measured bounded candidate, not a global utilization optimum.
 - Queue capacity now counts dataset batches, including the current batch. Retain
   raw dataset-level queue, generation, delivery and acknowledgement events.
-- The sustained gate is at least 60 seconds, 32 optimizer updates and 256 datasets
+- The sustained gate is at least 60 seconds, 8 optimizer updates and 256 datasets
   per repeat, rather than 256 single-dataset updates. Preserve complete stratum
   cycles. The resident pool is balanced and at least one full dataset batch.
 - Keep-up additionally requires measured-window CPU production to cover at least

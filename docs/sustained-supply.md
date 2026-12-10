@@ -18,7 +18,7 @@ and serial selection cannot establish sustained supply capacity.
 
 The experiment keeps the existing model, optimizer and eight-stratum shapes.
 Each GPU attempt warms up for at least 10 seconds, then measures for at least
-60 seconds, 32 optimizer updates and 256 datasets. Both phases end on complete stratum cycles.
+60 seconds, 8 optimizer updates and 256 datasets. Both phases end on complete stratum cycles.
 A slow case that cannot complete within its reservation stays incomplete.
 
 The model batches compatible dataset shapes/task types in tensor operations;

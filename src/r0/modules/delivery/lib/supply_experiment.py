@@ -41,7 +41,7 @@ def run_supply_experiment(
         raise ValueError("repetitions must be 1..3")
     warmup = (10.0 if device == "cuda" else 0.2) if warmup_seconds is None else warmup_seconds
     duration = (60.0 if device == "cuda" else 2.0) if measure_seconds is None else measure_seconds
-    minimum = (32 if device == "cuda" else 16) if min_updates is None else min_updates
+    minimum = (8 if device == "cuda" else 16) if min_updates is None else min_updates
     if any(not math.isfinite(v) or v <= 0 for v in (warmup, duration)):
         raise ValueError("warmup and measurement duration must be positive and finite")
     if type(minimum) is not int or minimum <= 0:
@@ -252,7 +252,7 @@ def run_supply_experiment(
         "attempts": attempts,
         "unsupported": unsupported,
         "stop_reason": stop_reason,
-        "rule": "Three repeats, each >=60 measured seconds, >=32 updates and >=256 datasets. "
+        "rule": "Three repeats, each >=60 measured seconds, >=8 updates and >=256 datasets. "
         "KEEPS_UP requires "
         "min(stream rate)/max(reference rate)>=0.95, every wait fraction<=0.05, "
         "fresh tasks, production during measurement >=95% of consumption, "

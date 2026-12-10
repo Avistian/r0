@@ -79,6 +79,10 @@ def test_supply_conclusion_requires_sustained_overlap_and_conservative_throughpu
     result = compare_supply_attempts(records, device="cuda")
     assert result["w2-q4"]["verdict"] == "KEEPS_UP"
     assert result["w1-q4"]["verdict"] == "SUPPLY_LIMITED"
+    for row in records:
+        row["report"]["measured_updates"] = 8
+        row["report"]["measured_datasets"] = 2048
+    assert compare_supply_attempts(records, device="cuda")["w2-q4"]["verdict"] == "KEEPS_UP"
     records[-1]["report"]["measured_seconds"] = 1
     assert (
         compare_supply_attempts(records, device="cuda")["w1-q4"]["verdict"]

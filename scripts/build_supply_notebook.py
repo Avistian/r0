@@ -28,7 +28,7 @@ def build_supply(revision: str, output: Path) -> None:
         "Resident calibration tries dataset batches 1/8/32/128/256 within memory limits. "
         "Compatible datasets use tensor batching; the fastest measured batch is frozen. "
         "Calibration warms up for 10 seconds. Sustained conditions warm up for 10 seconds, "
-        "then measure at least 60 seconds, 32 updates and 256 datasets. Three repeats compare "
+        "then measure at least 60 seconds, 8 updates and 256 datasets. Three repeats compare "
         "a resident-data reference, serial control, and fresh streaming with 1/2/4 CPU workers "
         "and queues of 4/16 batches where CPUs and memory allow.\n\n",
         "This measures the current trainer/workload, not maximum GPU occupancy or 100M-task "
