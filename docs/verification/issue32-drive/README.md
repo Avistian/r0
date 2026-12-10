@@ -79,3 +79,14 @@ notebook-side process deliberately advertised a stale NumPy version; the fresh
 training worker recorded the installed version instead. Resume reached 64 from
 32 updates with the same run and budget identities, a new attempt, and SETTLED
 supervisor accounting. Scope: `LOCAL_PROCESS_RESTART_NOT_DRIVE`.
+
+## Full-suite limitation
+
+The full local check completed with 4,203 passed, one failed, one skipped, and six
+deselected. The failure was the existing CPU-v2 checkpoint-retention assertion:
+interrupted recovery retained steps `[20, 50]` instead of `[25, 50]`, although
+recovery comparisons passed. Its retained trace timestamps moved backward:
+step 20 was recorded at `1796914565.8492188`, then resumed step 25 at
+`1796914565.241904`. Rotation currently sorts directory modification times, so a
+wall-clock reversal can discard the newer logical checkpoint. That separate
+rotation defect is not repaired here; the full gate is not claimed green.
