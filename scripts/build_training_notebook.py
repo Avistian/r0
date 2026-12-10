@@ -115,6 +115,13 @@ W&B's interactive login first; never put a key in this notebook. This cell start
 the selected bounded run. A FAIL or INCOMPLETE result is retained for diagnosis.
 """)
     code("""from r0.modules.cli import train_document
+
+if document["training"].get("device") == "cuda" and not torch.cuda.is_available():
+    raise RuntimeError(
+        "CUDA GPU unavailable. Select a GPU runtime in Colab and rerun setup, then check "
+        "torch.cuda.is_available(). For an ordinary CPU experiment, explicitly set "
+        "DEVICE to 'cpu' and rerun the configuration cell. No training was started."
+    )
 OUT.mkdir(parents=True, exist_ok=False)
 CONFIG = OUT / "training-config.json"
 CONFIG.write_text(json.dumps(document, indent=2))

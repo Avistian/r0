@@ -58,7 +58,7 @@ an `.wandb` offline record. No online tracking or credentials were used.
 `test_tracking.py` separately injects a tracking outage and verifies retained local
 step counts. Neither check establishes online W&B service availability.
 
-## Final local checks
+## Initial published head local checks
 
 `make check` passed: 4,187 passed, one skipped, six deselected, one existing
 scikit-learn warning; 351.75 seconds. Static checks include strict types, formatting,
@@ -88,8 +88,14 @@ checkpoint publication was rejected, and tracking-outage local records survived.
 | `make eval-smoke` | Unavailable: exit 2, `eval` command is not implemented (T12) |
 
 No protected evaluation files were changed to bypass this unavailable capability.
-The notebook pins source `9e64a4a82272ace1c5550af199ff38930f5708c1`; later edits
-format its cells, fix generator imports and rename a test to avoid collection collision.
+The initial notebook pinned source `9e64a4a82272ace1c5550af199ff38930f5708c1`.
+The current notebook pins `ab7e89d24f73ac31ad262b222a8efd0e2a80b79f`, which
+preserves worker startup exceptions in the structured report. Its seven cells again
+passed locally. The actual notebook start cell also rejected unavailable CUDA before
+creating a run (`notebook-cuda-guard.log`). The three public CLI tests passed in
+16.78 seconds, including the user-reported CUDA failure regression.
+See [the Colab startup incident](colab-startup.md) for user-supplied evidence;
+hosted training, online W&B and Drive recovery remain unverified.
 
 #32 remains open until all specified learning/recovery and user-started hosted
 walkthrough evidence exists. Forward-pass timings are not training throughput.
