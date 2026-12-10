@@ -21,9 +21,13 @@ def build_supply(revision: str, output: Path) -> None:
         "It uses up to 60 minutes of your allocation; "
         "installation is separate. Limits: 8 GiB host RAM, "
         "75% GPU allocator and 5 GiB storage.\n\n",
-        "Each condition warms up for at least 10 seconds, then measures at least 60 seconds and "
-        "256 updates. Three repeats compare a resident-data reference, a serial control, and "
-        "fresh streaming with 1/2/4 CPU workers and queues 4/16 (where CPUs are available).\n\n",
+        "Resident calibration first tries dataset batches 1/8/32/128/256 within memory limits. "
+        "Compatible datasets use tensor batching; the fastest measured batch is frozen. "
+        "Each condition warms up for at least 10 seconds, then measures at least 60 seconds, "
+        "32 updates and 256 datasets. Three repeats compare a resident-data reference, "
+        "a serial control, and "
+        "fresh streaming with 1/2/4 CPU workers and queues of 4/16 batches "
+        "(where CPUs and memory are available).\n\n",
         "This measures the current trainer and eight-stratum workload. It does not establish "
         "maximum GPU occupancy or 100M-task readiness. "
         "Do not rerun training to obtain a better result.\n",
@@ -34,7 +38,8 @@ def build_supply(revision: str, output: Path) -> None:
                 "## Run the sustained experiment once\n\n",
                 "All settings remain visible; no short pilot selects the serial control. "
                 "`KEEPS_UP` requires at least 95% of the resident reference throughput, "
-                "at most 5% data wait, and measured generation/training overlap in every repeat. "
+                "at most 5% data wait, production covering at least 95% of consumption, "
+                "and measured generation/training overlap in every repeat. "
                 "Overlapping uncertainty or incomplete runs remain inconclusive.\n",
             ]
     notebook["cells"].insert(

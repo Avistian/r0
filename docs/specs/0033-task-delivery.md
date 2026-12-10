@@ -214,3 +214,23 @@ matched delivery comparison:
 - Provide a pinned user-started Colab notebook, explicit audit output, download
   cell, raw timelines and independent arithmetic/identity audit. Hosted execution
   remains user-started. 100M-task readiness and GPU saturation remain unmeasured.
+
+The user additionally requested dataset batches to improve GPU utilization:
+
+- Implement true tensor batching across compatible dataset shapes/task types in
+  the learner, preserving per-dataset attention isolation, predictions and
+  gradients against the scalar reference. The shared trainer averages dataset
+  losses in one optimizer update; it must not just loop over model forwards.
+- Before sustained comparisons, calibrate resident-data batches 1/8/32/128/256
+  (CPU walkthrough: 1/4), stopping/skipping on budget or conservative memory
+  projections. Select the highest measured query-target throughput among completed
+  candidates and freeze that dataset batch size for all sustained conditions.
+  This is the best measured bounded candidate, not a global utilization optimum.
+- Queue capacity now counts dataset batches, including the current batch. Retain
+  raw dataset-level queue, generation, delivery and acknowledgement events.
+- The sustained gate is at least 60 seconds, 32 optimizer updates and 256 datasets
+  per repeat, rather than 256 single-dataset updates. Preserve complete stratum
+  cycles. The resident pool is balanced and at least one full dataset batch.
+- Keep-up additionally requires measured-window CPU production to cover at least
+  95% of consumed query targets, preventing a prefilled queue from hiding a
+  sustained production deficit. Dataset counts and optimizer updates are separate.

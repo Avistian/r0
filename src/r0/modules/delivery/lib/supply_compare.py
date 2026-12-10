@@ -19,7 +19,8 @@ def compare_supply_attempts(attempts: list[dict[str, Any]], *, device: str) -> d
                 and a["report"]["accounting_reconciled"]
                 and a["report"]["measured_seconds"] >= 60
                 and a["report"]["warmup_seconds"] >= 10
-                and a["report"]["measured_updates"] >= 256
+                and a["report"]["measured_updates"] >= 32
+                and a["report"]["measured_datasets"] >= 256
                 and a["report"]["targets_per_second"] > 0
                 for a in group
             )
@@ -48,6 +49,7 @@ def compare_supply_attempts(attempts: list[dict[str, Any]], *, device: str) -> d
                         low is not None
                         and low >= 0.95
                         and max(r["data_wait_fraction"] for r in reports) <= 0.05
+                        and min(r["production_to_consumption_ratio"] for r in reports) >= 0.95
                     ):
                         verdict = "KEEPS_UP"
                     elif (

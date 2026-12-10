@@ -27,22 +27,35 @@ def summarize_supply_case(out: Path) -> dict[str, Any]:
     finished = [e for e in events if e["event"] == "supply_finished"]
     seconds = ends[-1]["finished"] - starts[0]["started"] if starts and ends else None
     targets = sum(e["targets"] for e in measured)
-    reconciled = len(given) == len(updates) and all(
-        g["index"] == i
-        and g["targets"] == u["targets"]
-        and u["step"] == i + 1
-        and u["task_ids"] == [g["episode_id"]]
-        for i, (g, u) in enumerate(zip(given, updates, strict=False))
+    produced_targets = sum(
+        g["targets"]
+        for g in generated
+        if starts and ends and starts[0]["started"] <= g["finished"] <= ends[-1]["finished"]
+    )
+    batch_size = config["batch_size"]
+    reconciled = (
+        len(given) == len(updates) * batch_size
+        and all(
+            u["step"] == i + 1
+            and u["datasets"] == batch_size
+            and u["task_ids"]
+            == [g["episode_id"] for g in given[i * batch_size : (i + 1) * batch_size]]
+            and u["targets"]
+            == sum(g["targets"] for g in given[i * batch_size : (i + 1) * batch_size])
+            for i, u in enumerate(updates)
+        )
+        and [g["index"] for g in given] == list(range(len(given)))
     )
     generated_by_index = {e["index"]: e for e in generated}
     identities_match = len(generated_by_index) == len(generated) and all(
         generated_by_index.get(
-            g["index"] if config["mode"] == "stream" else g["index"] % config["template_count"], {}
+            g["index"] if config["mode"] == "stream" else g["index"] % config["resident_pool_size"],
+            {},
         ).get("key")
         == g["key"]
         for g in given
     )
-    reconciled = reconciled and identities_match and acknowledged == list(range(len(updates)))
+    reconciled = reconciled and identities_match and acknowledged == list(range(len(given)))
     fresh = config["mode"] == "stream" and len({g["key"] for g in given}) == len(given)
     # Union of actual generation wall spans intersected with training spans.
     # This is temporal CPU/GPU-pipeline overlap, not a GPU occupancy measurement.
@@ -67,6 +80,10 @@ def summarize_supply_case(out: Path) -> dict[str, Any]:
         ),
         "measured_updates": len(measured),
         "measured_targets": targets,
+        "produced_targets_during_measurement": produced_targets,
+        "production_to_consumption_ratio": produced_targets / targets if targets else None,
+        "measured_datasets": len(measured) * batch_size,
+        "batch_size": batch_size,
         "measured_seconds": seconds,
         "targets_per_second": targets / seconds if seconds else None,
         "data_wait_seconds": sum(e["wait"] for e in measured),
@@ -90,6 +107,7 @@ def run_supply_case(
     out: Path,
     *,
     mode: str = "stream",
+    batch_size: int = 1,
     workers: int = 1,
     prefetch: int = 4,
     warmup_seconds: float = 10,
@@ -116,6 +134,7 @@ def run_supply_case(
         mode=mode,
         workers=workers,
         prefetch=prefetch,
+        batch_size=batch_size,
         ready=begin.record if begin is not None else None,
     )
     events = source.events
@@ -128,6 +147,8 @@ def run_supply_case(
         measure_seconds=measure_seconds,
         min_updates=min_updates,
         template_count=len(manifest.tasks),
+        batch_size=batch_size,
+        resident_pool_size=source.pool_size,
     )
     budget = ExecutionBudget(
         out / "budget.json",
@@ -142,7 +163,7 @@ def run_supply_case(
         source.prepare()
         trainer = Trainer(config, out / "training", source=source, budget=budget)
         for phase, duration, minimum in (
-            ("warmup", warmup_seconds, len(manifest.tasks)),
+            ("warmup", warmup_seconds, math.ceil(len(manifest.tasks) / batch_size)),
             ("measure", measure_seconds, min_updates),
         ):
             if cuda:
@@ -154,7 +175,7 @@ def run_supply_case(
             while (
                 count < minimum
                 or time.monotonic() - start < duration
-                or count % len(manifest.tasks)
+                or (count * batch_size) % len(manifest.tasks)
             ):
                 budget.check()
                 record = trainer.step()
@@ -170,6 +191,7 @@ def run_supply_case(
                     step=record.step,
                     task_ids=record.task_ids,
                     targets=source.last_targets,
+                    datasets=batch_size,
                     device_seconds=device_seconds,
                     wait=source.last_wait,
                     ready=source.ready_at,

@@ -89,7 +89,8 @@ class Trainer:
             self.optimizer.zero_grad(set_to_none=True)
             self.model.train()
             before = [p.detach().clone() for p in self.model.parameters()]
-            losses = [query_loss(self.model(e.predictor_view()), e) for e in episodes]
+            predictions = self.model.forward_batch([e.predictor_view() for e in episodes])
+            losses = [query_loss(p, e) for p, e in zip(predictions, episodes, strict=True)]
             loss = torch.stack(losses).mean()
             if not bool(torch.isfinite(loss)):
                 raise ValueError("nonfinite loss")

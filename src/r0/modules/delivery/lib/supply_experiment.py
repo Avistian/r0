@@ -40,7 +40,7 @@ def run_supply_experiment(
         raise ValueError("repetitions must be 1..3")
     warmup = (10.0 if device == "cuda" else 0.2) if warmup_seconds is None else warmup_seconds
     duration = (60.0 if device == "cuda" else 2.0) if measure_seconds is None else measure_seconds
-    minimum = (256 if device == "cuda" else 16) if min_updates is None else min_updates
+    minimum = (32 if device == "cuda" else 16) if min_updates is None else min_updates
     if any(not math.isfinite(v) or v <= 0 for v in (warmup, duration)):
         raise ValueError("warmup and measurement duration must be positive and finite")
     if type(minimum) is not int or minimum <= 0:
@@ -84,20 +84,128 @@ def run_supply_experiment(
         },
     )
     write_json(out / "manifest.json", plan.document())
-    conditions: list[tuple[str, dict[str, Any]]] = [
-        ("resident", {"mode": "resident", "workers": 1, "prefetch": 1}),
-        ("w1-q1", {"mode": "stream", "workers": 1, "prefetch": 1}),
-    ]
+    attempts: list[dict[str, Any]] = []
     unsupported: list[dict[str, Any]] = []
+    stop_reason: str | None = None
+    deadline = started + max_seconds * 0.9
+
+    def launch(
+        name: str, settings: dict[str, Any], *, phase: str, repeat: int = 0
+    ) -> dict[str, Any] | None:
+        nonlocal stop_reason
+        phase_deadline = (
+            min(deadline, started + max_seconds * 0.2) if phase == "batch-pilot" else deadline
+        )
+        remaining = phase_deadline - time.monotonic()
+        if stop_reason or remaining <= 0:
+            unsupported.append(
+                {
+                    "condition": name,
+                    "phase": phase,
+                    "repeat": repeat,
+                    "reason": stop_reason or "phase allowance exhausted",
+                }
+            )
+            return None
+        reserved = min(
+            remaining, 3 * (settings["warmup_seconds"] + settings["measure_seconds"]) + 60
+        )
+        path = f"{len(attempts):03d}-{phase}-{name}-{repeat}"
+        document = {
+            "action": "supply",
+            "manifest": plan.document(),
+            "training": {**asdict(config), "max_wall_seconds": reserved},
+            "supply": settings,
+        }
+        result = supervised(
+            document, out / path, seconds=reserved, memory_gib=8, storage_bytes=5 * 2**30, root=out
+        )
+        report_path = out / path / "report.json"
+        if report_path.exists():
+            result["report"] = json.loads(report_path.read_text())
+        result.update(condition=name, phase=phase, repeat=repeat, path=path, settings=settings)
+        attempts.append(result)
+        write_json(out / "attempts.json", attempts)
+        if result["reason"] in ("host-memory limit", "gpu-memory limit", "storage limit"):
+            stop_reason = result["reason"]
+        return result
+
+    pilots: list[dict[str, Any]] = []
+    gpu_total = torch.cuda.get_device_properties(0).total_memory if device == "cuda" else 0  # pyright: ignore[reportUnknownVariableType, reportUnknownMemberType] -- upstream torch stub
+    for batch in (1, 8, 32, 128, 256) if device == "cuda" else (1, 4):
+        if pilots and gpu_total:
+            last = pilots[-1]
+            projected = (
+                last["report"]["peak_gpu_bytes"] * batch / last["settings"]["batch_size"] * 1.5
+            )
+            if projected > gpu_total * 0.6:
+                unsupported.append(
+                    {
+                        "batch_size": batch,
+                        "phase": "batch-pilot",
+                        "reason": "conservative GPU memory projection exceeds 60%",
+                    }
+                )
+                break
+        result = launch(
+            f"batch-{batch}",
+            {
+                "mode": "resident",
+                "workers": 1,
+                "prefetch": 1,
+                "batch_size": batch,
+                "warmup_seconds": min(warmup, 2),
+                "measure_seconds": min(duration, 10),
+                "min_updates": 8 if device == "cuda" else 4,
+            },
+            phase="batch-pilot",
+        )
+        if (
+            result
+            and result["status"] == "COMPLETED"
+            and result.get("report", {}).get("status") == "COMPLETED"
+        ):
+            pilots.append(result)
+        else:
+            break
+    selected = max(pilots, key=lambda a: a["report"]["targets_per_second"]) if pilots else None
+    batch_size = selected["settings"]["batch_size"] if selected else 1
+    minimum = max(minimum, math.ceil(256 / batch_size)) if device == "cuda" else minimum
+    common = {
+        "batch_size": batch_size,
+        "warmup_seconds": warmup,
+        "measure_seconds": duration,
+        "min_updates": minimum,
+    }
+    conditions: list[tuple[str, dict[str, Any]]] = [
+        ("resident", {**common, "mode": "resident", "workers": 1, "prefetch": 1}),
+        ("w1-q1", {**common, "mode": "stream", "workers": 1, "prefetch": 1}),
+    ]
     for workers in (1, 2, 4):
         if workers > cpu_count:
             unsupported.append({"workers": workers, "reason": "exceeds visible CPU affinity"})
             continue
         for prefetch in (4, 16):
+            # Include Python episode/object overhead in a conservative host-memory guard.
+            host_peak = selected["peak_host_bytes"] if selected else 0
+            per_task = (
+                max(2**20, (host_peak - pilots[0]["peak_host_bytes"]) / max(1, batch_size - 1))
+                if pilots
+                else 2**20
+            )
+            if host_peak + per_task * batch_size * (prefetch - 1) > 7 * 2**30:
+                unsupported.append(
+                    {
+                        "workers": workers,
+                        "prefetch": prefetch,
+                        "reason": "conservative host memory projection exceeds 7 GiB",
+                    }
+                )
+                continue
             conditions.append(
                 (
                     f"w{workers}-q{prefetch}",
-                    {"mode": "stream", "workers": workers, "prefetch": prefetch},
+                    {**common, "mode": "stream", "workers": workers, "prefetch": prefetch},
                 )
             )
     write_json(
@@ -105,58 +213,25 @@ def run_supply_experiment(
         {
             "conditions": conditions,
             "repetitions": repetitions,
-            "warmup_seconds": warmup,
-            "measure_seconds": duration,
-            "min_updates": minimum,
+            **common,
             "template_manifest": plan.identity,
+            "batch_selection": "highest measured resident query targets/s among completed pilots",
         },
     )
-    attempts: list[dict[str, Any]] = []
-    stop_reason = None
-    # Leave ten percent of the original aggregate allowance for evidence transfer.
-    deadline = started + max_seconds * 0.9
-    for repeat in range(repetitions):
-        for name, settings in conditions[repeat:] + conditions[:repeat]:
-            remaining = deadline - time.monotonic()
-            if stop_reason or remaining <= 0:
-                stop_reason = stop_reason or "aggregate execution allowance exhausted"
+    if selected and not stop_reason:
+        for repeat in range(repetitions):
+            for name, settings in conditions[repeat:] + conditions[:repeat]:
+                launch(name, settings, phase="comparison", repeat=repeat)
+                if stop_reason:
+                    break
+            if stop_reason:
                 break
-            reserved = min(remaining, 2 * (warmup + duration) + 60)
-            path = f"{len(attempts):03d}-supply-{name}-{repeat}"
-            document = {
-                "action": "supply",
-                "manifest": plan.document(),
-                "training": {**asdict(config), "max_wall_seconds": reserved},
-                "supply": {
-                    **settings,
-                    "warmup_seconds": warmup,
-                    "measure_seconds": duration,
-                    "min_updates": minimum,
-                },
-            }
-            result = supervised(
-                document,
-                out / path,
-                seconds=reserved,
-                memory_gib=8,
-                storage_bytes=5 * 2**30,
-                root=out,
-            )
-            report_path = out / path / "report.json"
-            if report_path.exists():
-                result["report"] = json.loads(report_path.read_text())
-            result.update(condition=name, repeat=repeat, path=path, settings=settings)
-            attempts.append(result)
-            write_json(out / "attempts.json", attempts)
-            if result["reason"] in ("host-memory limit", "gpu-memory limit", "storage limit"):
-                stop_reason = result["reason"]
-        if stop_reason:
-            break
-    complete = len(attempts) == repetitions * len(conditions) and all(
+    measured = [a for a in attempts if a["phase"] == "comparison"]
+    complete = len(measured) == repetitions * len(conditions) and all(
         a["status"] == "COMPLETED" and a.get("report", {}).get("status") == "COMPLETED"
-        for a in attempts
+        for a in measured
     )
-    comparisons = compare_supply_attempts(attempts, device=device)
+    comparisons = compare_supply_attempts(measured, device=device)
     if not complete:
         for row in comparisons.values():
             row["verdict"] = "INSUFFICIENT_EVIDENCE"
@@ -165,17 +240,20 @@ def run_supply_experiment(
         "status": "COMPLETED" if complete else "INCOMPLETE",
         "seconds": time.monotonic() - started,
         "device": device,
+        "selected_batch_size": batch_size,
         "conditions": comparisons,
         "attempts": attempts,
         "unsupported": unsupported,
         "stop_reason": stop_reason,
-        "rule": "Three repeats, each >=60 measured seconds and >=256 updates. KEEPS_UP requires "
+        "rule": "Three repeats, each >=60 measured seconds, >=32 updates and >=256 datasets. "
+        "KEEPS_UP requires "
         "min(stream rate)/max(reference rate)>=0.95, every wait fraction<=0.05, "
-        "fresh tasks and observed generation/training overlap. "
+        "fresh tasks, production during measurement >=95% of consumption, "
+        "and observed generation/training overlap. "
         "Descriptive thresholds, not a significance test.",
         "scope": "Current shared trainer and eight-stratum workload; not maximum GPU occupancy, "
         "a production-scale claim or a learning-quality comparison. Resident reference reuses "
-        "one prepared task per stratum; streaming creates fresh task IDs at matching shapes. "
+        "a prepared balanced dataset pool; streaming creates fresh task IDs at matching shapes. "
         "Setup, warmup and teardown excluded from steady throughput "
         "but charged to total allowance.",
         "hosted_execution": "USER_STARTED" if device == "cuda" else "NOT_RUN",
@@ -185,6 +263,7 @@ def run_supply_experiment(
         "# Sustained CPU-to-GPU supply",
         "",
         f"Status: {summary['status']}",
+        f"Selected datasets per optimizer update: {batch_size}",
         "",
         "| Condition | Verdict | Median query targets/s | Worst wait fraction |",
         "| --- | --- | ---: | ---: |",

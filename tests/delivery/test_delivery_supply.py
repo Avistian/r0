@@ -61,9 +61,11 @@ def test_supply_conclusion_requires_sustained_overlap_and_conservative_throughpu
                 "status": "COMPLETED",
                 "targets_per_second": rate,
                 "data_wait_fraction": wait,
+                "production_to_consumption_ratio": 1.0,
                 "measured_seconds": 60,
                 "warmup_seconds": 10,
                 "measured_updates": 256,
+                "measured_datasets": 256,
                 "accounting_reconciled": True,
                 "generation_training_overlap_seconds": 0 if mode == "resident" else 2,
                 "fresh_tasks": mode != "resident",
@@ -83,6 +85,9 @@ def test_supply_conclusion_requires_sustained_overlap_and_conservative_throughpu
         == "INSUFFICIENT_EVIDENCE"
     )
     assert compare_supply_attempts(records, device="cpu")["w2-q4"]["verdict"] == "CPU_ONLY"
+    records[3]["report"]["production_to_consumption_ratio"] = 0.5
+    assert compare_supply_attempts(records, device="cuda")["w2-q4"]["verdict"] != "KEEPS_UP"
+    records[3]["report"]["production_to_consumption_ratio"] = 1.0
     records[3]["report"]["generation_training_overlap_seconds"] = 0
     assert compare_supply_attempts(records, device="cuda")["w2-q4"]["verdict"] != "KEEPS_UP"
 
@@ -103,3 +108,21 @@ def test_supply_report_refuses_unmatched_generation_identity(tmp_path: Path) -> 
     next(e for e in events if e["event"] == "generated")["key"] = "wrong-request"
     path.write_text("".join(json.dumps(e) + "\n" for e in events))
     assert summarize_supply_case(tmp_path)["status"] == "INCOMPLETE"
+
+
+def test_dataset_batches_count_datasets_separately_from_optimizer_updates(tmp_path: Path) -> None:
+    report = run_supply_case(
+        build_manifest(small=True),
+        TrainingConfig(model=LearnerConfig(max_queries=8), tracking="disabled", max_steps=1000),
+        tmp_path,
+        batch_size=4,
+        prefetch=4,
+        warmup_seconds=0.01,
+        measure_seconds=0.01,
+        min_updates=8,
+    )
+    assert report["status"] == "COMPLETED"
+    assert report["measured_datasets"] == report["measured_updates"] * 4
+    assert report["measured_targets"] == report["measured_datasets"] * 8
+    assert report["peak_inflight"] <= 16
+    assert report["accounting_reconciled"] is True

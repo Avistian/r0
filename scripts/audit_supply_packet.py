@@ -13,7 +13,7 @@ def audit(root: Path) -> dict[str, Any]:
     plan = json.loads((root / "plan.json").read_text())
     expected = {(name, i) for name, _ in plan["conditions"] for i in range(plan["repetitions"])}
     assert report["status"] == "COMPLETED", "campaign incomplete"
-    attempts = report["attempts"]
+    attempts = [a for a in report["attempts"] if a["phase"] == "comparison"]
     assert {(a["condition"], a["repeat"]) for a in attempts} == expected
     assert len(attempts) == len(expected)
     identities: dict[int, tuple[str, str]] = {}
@@ -30,38 +30,39 @@ def audit(root: Path) -> dict[str, Any]:
         given = [e for e in events if e["event"] == "delivered"]
         generated = {e["index"]: e for e in events if e["event"] == "generated"}
         mode = attempt["settings"]["mode"]
+        batch_size = attempt["settings"]["batch_size"]
+        source_config = next(e for e in events if e["event"] == "supply_started")
         if mode == "stream":
             inflight: set[int] = set()
             for event in events:
                 if event["event"] == "queued":
                     assert event["index"] not in inflight
                     inflight.add(event["index"])
-                    assert len(inflight) <= attempt["settings"]["prefetch"]
+                    assert len(inflight) <= attempt["settings"]["prefetch"] * batch_size
                 elif event["event"] == "acknowledged":
                     inflight.remove(event["index"])
         warmup = next(e["seconds"] for e in events if e["event"] == "warmup_finished")
         assert warmup >= plan["warmup_seconds"]
-        assert len(updates) == len(given)
+        assert len(updates) * batch_size == len(given)
         assert updates
-        for i, (g, u) in enumerate(zip(given, updates, strict=True)):
+        for i, g in enumerate(given):
             assert g["index"] == i
-            assert u["step"] == i + 1
-            assert u["task_ids"] == [g["episode_id"]]
-            assert u["targets"] == g["targets"]
-            index = (
-                i
-                if mode == "stream"
-                else i % len(json.loads((root / "manifest.json").read_text())["tasks"])
-            )
+            index = i if mode == "stream" else i % source_config["resident_pool_size"]
             item = generated[index]
             assert item["key"] == g["key"]
             pair = (item["key"], item["content"])
             assert identities.setdefault(index, pair) == pair, "task differs across workers/repeats"
+        for i, u in enumerate(updates):
+            batch = given[i * batch_size : (i + 1) * batch_size]
+            assert u["step"] == i + 1
+            assert u["datasets"] == len(batch)
+            assert u["task_ids"] == [g["episode_id"] for g in batch]
+            assert u["targets"] == sum(g["targets"] for g in batch)
         if mode == "stream":
             assert len({g["key"] for g in given}) == len(given)
             assert (
                 max(e["inflight"] for e in events if e["event"] == "queued")
-                <= attempt["settings"]["prefetch"]
+                <= attempt["settings"]["prefetch"] * batch_size
             )
         measured = [u for u in updates if u["phase"] == "measure"]
         start = next(e["started"] for e in events if e["event"] == "measurement_started")
@@ -74,7 +75,11 @@ def audit(root: Path) -> dict[str, Any]:
         assert len(updates) > len(measured)
         if mode == "resident":
             assert all(e["finished"] < start for e in generated.values())
+        produced = sum(g["targets"] for g in generated.values() if start <= g["finished"] <= end)
         summary = attempt["report"]
+        assert summary["produced_targets_during_measurement"] == produced
+        assert math.isclose(summary["production_to_consumption_ratio"], produced / targets)
+        assert summary["measured_datasets"] == len(measured) * batch_size
         assert summary["measured_updates"] == len(measured)
         assert summary["measured_targets"] == targets
         assert math.isclose(summary["targets_per_second"], targets / duration)

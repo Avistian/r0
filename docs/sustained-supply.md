@@ -18,10 +18,18 @@ and serial selection cannot establish sustained supply capacity.
 
 The experiment keeps the existing model, optimizer and eight-stratum shapes.
 Each GPU attempt warms up for at least 10 seconds, then measures for at least
-60 seconds and 256 optimizer updates. Both phases end on complete stratum cycles.
+60 seconds, 32 optimizer updates and 256 datasets. Both phases end on complete stratum cycles.
 A slow case that cannot complete within its reservation stays incomplete.
 
-The resident reference repeatedly supplies one prepared CPU task per stratum,
+The model batches compatible dataset shapes/task types in tensor operations;
+attention never crosses dataset boundaries. Each optimizer update averages the
+losses from its dataset batch. Before comparisons, resident-data calibration tries
+batches of 1/8/32/128/256 datasets (CPU walkthrough: 1/4), subject to budget and
+conservative memory projections. The fastest measured completed candidate is
+frozen for every sustained condition. The pilot itself cannot issue a keeps-up
+verdict. A memory/storage limit stops further work; it does not trigger a retry.
+
+The resident reference repeatedly supplies a prepared balanced CPU dataset pool,
 without generation or file reads during measurement. It includes the same
 host-to-device and trainer overhead as streaming. Streaming generates fresh,
 uniquely identified tasks at the same cyclic shapes. Content differs after the
@@ -29,8 +37,8 @@ first cycle: this is a throughput comparison, not a learning-quality comparison.
 
 The serial control uses one CPU thread and queue capacity one. Overlapping
 conditions use queues 4/16 and 1/2/4 CPU generation threads, limited by visible CPU
-affinity. Numerical libraries use one thread each. The queue includes the current
-training task; larger queues allow future generation during the current update.
+affinity. Numerical libraries use one thread each. Queue capacities count dataset batches and include the current
+training batch; larger queues allow future generation during the current update.
 Three repeats rotate condition order. All settings remain visible; no pilot
 selects a tiny serial workload. Threads measure the current generation backend,
 including any Python GIL limitation; this does not benchmark process workers.
@@ -39,7 +47,7 @@ including any Python GIL limitation; this does not benchmark process workers.
 
 | Verdict | Meaning |
 | --- | --- |
-| `KEEPS_UP` | Even the slowest streaming repeat reaches 95% of the fastest reference; every data-wait fraction is at most 5%, with observed generation/training overlap. |
+| `KEEPS_UP` | Even the slowest streaming repeat reaches 95% of the fastest reference; every data-wait fraction is at most 5%, with observed generation/training overlap and measured-window production covering at least 95% of consumption. |
 | `SUPPLY_LIMITED` | Even the fastest streaming repeat is below 95% of the slowest reference, and every data-wait fraction exceeds 5%. |
 | `INCONCLUSIVE` | Completed sustained samples do not meet either conservative rule. |
 | `NO_OVERLAP_CONTROL` | Serial control or no observed generation/training overlap; cannot establish overlapped supply capacity. |
@@ -51,6 +59,7 @@ These are descriptive engineering thresholds, not statistical significance tests
 with learner update wall intervals. It does not measure CUDA kernel occupancy.
 The current learner can leave much of a large GPU idle even when supply keeps up.
 A conclusion applies only to this workload, trainer, machine and thread backend.
+Batch selection is the best measured bounded candidate, not a global optimum.
 It does not establish maximum GPU throughput or 100M-task production readiness.
 
 `report.json` contains all supervised attempts, per-setting throughput ranges and

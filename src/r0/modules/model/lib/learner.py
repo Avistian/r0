@@ -6,6 +6,7 @@ import torch
 from torch import nn
 
 from r0.modules.episodes import PredictorView
+from r0.modules.model.lib.batched import forward_group
 from r0.modules.model.lib.contracts import InputMask, Inspection, LearnerConfig, Prediction
 from r0.modules.model.lib.layers import AttentionBlock, Linear, parameter
 from r0.modules.model.lib.preprocessing import pack, restrict
@@ -64,9 +65,25 @@ class TinyLearner(nn.Module):
             raise ValueError("batch must be nonempty")
         if masks is not None and len(masks) != len(views):
             raise ValueError("one mask per episode is required")
-        return tuple(
-            self.forward(view, None if masks is None else masks[i]) for i, view in enumerate(views)
-        )
+        groups: dict[tuple[int, int, int, str], list[tuple[int, PredictorView]]] = {}
+        for i, view in enumerate(views):
+            if type(view) is not PredictorView:
+                raise TypeError("forward accepts only PredictorView, never Episode or query labels")
+            mask = None if masks is None else masks[i]
+            if mask is not None:
+                view = restrict(view, mask)
+            key = (len(view.context), len(view.queries), len(view.features), view.task_type)
+            groups.setdefault(key, []).append((i, view))
+        result: dict[int, Prediction] = {}
+        for group in groups.values():
+            predictions = (
+                (self.forward(group[0][1]),)
+                if len(group) == 1
+                else forward_group(self, [view for _, view in group])
+            )
+            for (index, _), prediction in zip(group, predictions, strict=True):
+                result[index] = prediction
+        return tuple(result[i] for i in range(len(views)))
 
     def _run(self, view: PredictorView, mask: InputMask | None, *, inspect: bool) -> Inspection:
         if type(view) is not PredictorView:
