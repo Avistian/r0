@@ -1,0 +1,9 @@
+fetch: exit 0
+From https://github.com/Avistian/r0
+ * branch            ab7e89d24f73ac31ad262b222a8efd0e2a80b79f -> FETCH_HEAD
+
+checkout: exit 0
+Previous HEAD position was dd92311 Pin final training notebook and retain CPU verification and review evidence
+HEAD is now at ab7e89d Preserve CUDA startup failures in the notebook training report
+
+PASS: stale checkout now at notebook pin ab7e89d24f73ac31ad262b222a8efd0e2a80b79f

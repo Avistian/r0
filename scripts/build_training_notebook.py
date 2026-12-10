@@ -46,6 +46,7 @@ if IN_COLAB:
         subprocess.run(
             ["git", "clone", "https://github.com/Avistian/r0.git", str(REPO)], check=True
         )
+    subprocess.run(["git", "-C", str(REPO), "fetch", "origin", REVISION], check=True)
     subprocess.run(["git", "-C", str(REPO), "checkout", "--detach", REVISION], check=True)
     subprocess.run([sys.executable, "-m", "pip", "install", "numpy==2.5.5", "torch==2.15.0",
                     "scikit-learn==1.9.1", "xgboost-cpu==3.4.1", "wandb==0.31.3"], check=True)

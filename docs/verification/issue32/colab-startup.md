@@ -44,3 +44,16 @@ then confirmed 8 GiB for Colab, 2 GiB locally, and unchanged frozen profiles eve
 when the ordinary control is set to 64 GiB (retained GREEN). Both reviewers found
 no substantive issues in this narrow notebook correction. No agent launched a
 hosted run or automatically retried the failed user run.
+
+## Reusing an older Colab source clone
+
+An existing Colab clone lacked the notebook's newer pinned revision. Checkout
+returned 128. A local isolated clone at the earlier published revision reproduced
+`fatal: reference is not a tree`; fetching the exact pin followed by detached
+checkout succeeded and HEAD matched the pin. The user also reported successful
+manual fetching in Colab (exit 0).
+
+Setup now fetches `origin REVISION` before detached checkout on every invocation.
+It retains immutable source identity, does not force checkout over local edits,
+and stops if fetching fails. Both narrow independent reviews found no issues.
+No package install or cloud training was performed by the local Git reproducer.
