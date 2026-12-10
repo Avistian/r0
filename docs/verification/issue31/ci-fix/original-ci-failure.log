@@ -1,0 +1,81 @@
+tests (10)	Run complete suite partition	﻿2026-12-10T09:08:17.8645788Z ##[group]Run python3 scripts/run_check.py python scripts/test_shards.py --count 12 --index 10 --out "/home/runner/work/_temp/test-shards"
+tests (10)	Run complete suite partition	2026-12-10T09:08:17.8646811Z ^[[36;1mpython3 scripts/run_check.py python scripts/test_shards.py --count 12 --index 10 --out "/home/runner/work/_temp/test-shards"^[[0m
+tests (10)	Run complete suite partition	2026-12-10T09:08:17.8680177Z shell: /usr/bin/bash -e {0}
+tests (10)	Run complete suite partition	2026-12-10T09:08:17.8680466Z env:
+tests (10)	Run complete suite partition	2026-12-10T09:08:17.8680676Z   OMP_NUM_THREADS: 1
+tests (10)	Run complete suite partition	2026-12-10T09:08:17.8680912Z   OPENBLAS_NUM_THREADS: 1
+tests (10)	Run complete suite partition	2026-12-10T09:08:17.8681164Z   MKL_NUM_THREADS: 1
+tests (10)	Run complete suite partition	2026-12-10T09:08:17.8681433Z   UV_CACHE_DIR: /home/runner/work/_temp/setup-uv-cache
+tests (10)	Run complete suite partition	2026-12-10T09:08:17.8681755Z ##[endgroup]
+tests (10)	Run complete suite partition	2026-12-10T09:14:19.0638161Z ........................................................................ [  7%]
+tests (10)	Run complete suite partition	2026-12-10T09:15:54.9203607Z ..............................F......................................... [ 14%]
+tests (10)	Run complete suite partition	2026-12-10T09:16:11.2383770Z ........................................................................ [ 21%]
+tests (10)	Run complete suite partition	2026-12-10T09:16:20.1243433Z ........................................................................ [ 28%]
+tests (10)	Run complete suite partition	2026-12-10T09:16:57.7467206Z ........................................................................ [ 35%]
+tests (10)	Run complete suite partition	2026-12-10T09:17:00.0369634Z ........................................................................ [ 43%]
+tests (10)	Run complete suite partition	2026-12-10T09:17:02.4091573Z ........................................................................ [ 50%]
+tests (10)	Run complete suite partition	2026-12-10T09:17:17.3737658Z ........................................................................ [ 57%]
+tests (10)	Run complete suite partition	2026-12-10T09:18:36.0276929Z ........................................................................ [ 64%]
+tests (10)	Run complete suite partition	2026-12-10T09:19:10.0044298Z ........................................................................ [ 71%]
+tests (10)	Run complete suite partition	2026-12-10T09:20:31.5226229Z ........................................................................ [ 79%]
+tests (10)	Run complete suite partition	2026-12-10T09:20:55.2661667Z ........................................................................ [ 86%]
+tests (10)	Run complete suite partition	2026-12-10T09:22:32.9559520Z ........................................................................ [ 93%]
+tests (10)	Run complete suite partition	2026-12-10T09:23:48.8967664Z .................................................................        [100%]
+tests (10)	Run complete suite partition	2026-12-10T09:23:48.8969875Z =================================== FAILURES ===================================
+tests (10)	Run complete suite partition	2026-12-10T09:23:48.8971014Z _______ test_all_missing_constant_and_extreme_context_do_not_use_queries _______
+tests (10)	Run complete suite partition	2026-12-10T09:23:48.8971612Z 
+tests (10)	Run complete suite partition	2026-12-10T09:23:48.8972324Z     def test_all_missing_constant_and_extreme_context_do_not_use_queries() -> None:
+tests (10)	Run complete suite partition	2026-12-10T09:23:48.8973540Z         model = learner()
+tests (10)	Run complete suite partition	2026-12-10T09:23:48.8974176Z         for context in ((None, None), (7.0, 7.0), (-1e308, 1e308)):
+tests (10)	Run complete suite partition	2026-12-10T09:23:48.8974869Z             view = replace(
+tests (10)	Run complete suite partition	2026-12-10T09:23:48.8975658Z                 regression(), context=tuple(Row(f"c{i}", (x,)) for i, x in enumerate(context))
+tests (10)	Run complete suite partition	2026-12-10T09:23:48.8976505Z             )
+tests (10)	Run complete suite partition	2026-12-10T09:23:48.8976961Z             trace = model.inspect(view)
+tests (10)	Run complete suite partition	2026-12-10T09:23:48.8977695Z             alone = model.inspect(replace(view, queries=view.queries[:1]))
+tests (10)	Run complete suite partition	2026-12-10T09:23:48.8978913Z >           torch.testing.assert_close(trace.prediction.values[:1], alone.prediction.values)
+tests (10)	Run complete suite partition	2026-12-10T09:23:48.8980098Z E           AssertionError: Tensor-likes are not close!
+tests (10)	Run complete suite partition	2026-12-10T09:23:48.8980575Z E           
+tests (10)	Run complete suite partition	2026-12-10T09:23:48.8981135Z E           Mismatched elements: 1 / 1 (100.0%)
+tests (10)	Run complete suite partition	2026-12-10T09:23:48.8982116Z E           Greatest absolute difference: 2.9802322387695312e-06 at index (0, 0) (up to 1e-07 allowed)
+tests (10)	Run complete suite partition	2026-12-10T09:23:48.8983305Z E           Greatest relative difference: 2.4411876159020954e-07 at index (0, 0) (up to 1e-07 allowed)
+tests (10)	Run complete suite partition	2026-12-10T09:23:48.8983769Z 
+tests (10)	Run complete suite partition	2026-12-10T09:23:48.8983952Z tests/model/test_contracts.py:139: AssertionError
+tests (10)	Run complete suite partition	2026-12-10T09:23:48.8984428Z ============================= slowest 30 durations =============================
+tests (10)	Run complete suite partition	2026-12-10T09:23:48.8985312Z 20.50s call     tests/priors/test_topology_graph_assembly.py::test_topology_assembly_retains_topology_and_replays_all_caller_streams
+tests (10)	Run complete suite partition	2026-12-10T09:23:48.8986871Z 14.41s call     tests/explorer/test_sampled_population_workbench.py::test_sampled_population_transport_and_row_contract[explicit laws-batch-refit-reference]
+tests (10)	Run complete suite partition	2026-12-10T09:23:48.8988059Z 13.90s call     tests/explorer/test_sampled_population_workbench.py::test_sampled_population_transport_and_row_contract[explicit laws-mixed-independent]
+tests (10)	Run complete suite partition	2026-12-10T09:23:48.8989241Z 13.74s call     tests/explorer/test_sampled_population_workbench.py::test_sampled_population_transport_and_row_contract[pinned depth/count-mixed-independent]
+tests (10)	Run complete suite partition	2026-12-10T09:23:48.8990424Z 13.69s call     tests/explorer/test_sampled_population_workbench.py::test_sampled_population_transport_and_row_contract[pinned depth/count-support-only]
+tests (10)	Run complete suite partition	2026-12-10T09:23:48.8991573Z 13.68s call     tests/explorer/test_sampled_population_workbench.py::test_sampled_population_transport_and_row_contract[pinned depth/count-batch-refit-reference]
+tests (10)	Run complete suite partition	2026-12-10T09:23:48.8992808Z 13.66s call     tests/explorer/test_sampled_population_workbench.py::test_sampled_population_transport_and_row_contract[explicit laws-support-only]
+tests (10)	Run complete suite partition	2026-12-10T09:23:48.8993795Z 12.61s call     tests/priors/test_tabicl_retry_inspection.py::test_public_explain_retained_row_and_column_mapping[mlp-True-2-2-3]
+tests (10)	Run complete suite partition	2026-12-10T09:23:48.8994627Z 12.49s call     tests/priors/test_tabicl_retry_inspection.py::test_public_explain_retained_row_and_column_mapping[mlp-False-0-8-3]
+tests (10)	Run complete suite partition	2026-12-10T09:23:48.8995461Z 12.11s call     tests/priors/test_tabicl_retry_inspection.py::test_public_explain_retained_row_and_column_mapping[mlp-True-2-1-3]
+tests (10)	Run complete suite partition	2026-12-10T09:23:48.8996468Z 10.68s call     tests/priors/test_tabicl_addressed_source.py::test_public_saved_replay_without_backend_and_corruption[sampled3]
+tests (10)	Run complete suite partition	2026-12-10T09:23:48.8997265Z 9.50s call     tests/generation/test_failure_categories.py::test_real_v3_activation_overflow_has_typed_durable_reason
+tests (10)	Run complete suite partition	2026-12-10T09:23:48.8997967Z 9.21s call     tests/priors/test_i2_geometry.py::test_saved_table_inspection_and_mutation[multiclass]
+tests (10)	Run complete suite partition	2026-12-10T09:23:48.8998704Z 8.40s call     tests/explorer/test_pipeline_workbench.py::test_sampled_pipeline_construct_edit_and_reopen[historical-graph]
+tests (10)	Run complete suite partition	2026-12-10T09:23:48.8999630Z 8.33s call     tests/generation/test_failure_categories.py::test_actual_campaign_rejections_have_durable_categories[structural.em.wide-noisy-resource-limit]
+tests (10)	Run complete suite partition	2026-12-10T09:23:48.9000537Z 8.22s call     tests/explorer/test_pipeline_workbench.py::test_sampled_pipeline_construct_edit_and_reopen[readout-only]
+tests (10)	Run complete suite partition	2026-12-10T09:23:48.9001408Z 8.15s call     tests/generation/test_categorical_quality.py::test_default_fresh_mixture_delivers_distinct_addressed_quality_mechanisms[converted]
+tests (10)	Run complete suite partition	2026-12-10T09:23:48.9002289Z 8.07s call     tests/explorer/test_pipeline_workbench.py::test_sampled_pipeline_construct_edit_and_reopen[historical-tuple]
+tests (10)	Run complete suite partition	2026-12-10T09:23:48.9003249Z 7.64s call     tests/priors/test_i2_geometry.py::test_saved_table_inspection_and_mutation[regression]
+tests (10)	Run complete suite partition	2026-12-10T09:23:48.9003975Z 7.43s call     tests/explorer/test_functional_session.py::test_functional_graph_saves_reopens_and_replays[ball-binary-True]
+tests (10)	Run complete suite partition	2026-12-10T09:23:48.9004687Z 7.21s call     tests/priors/test_i2_geometry.py::test_saved_table_inspection_and_mutation[binary]
+tests (10)	Run complete suite partition	2026-12-10T09:23:48.9005422Z 7.13s call     tests/explorer/test_functional_session.py::test_functional_graph_saves_reopens_and_replays[uniform-multiclass-False]
+tests (10)	Run complete suite partition	2026-12-10T09:23:48.9006291Z 7.11s call     tests/explorer/test_xgb_mixed_root_presets.py::test_mixed_root_xgboost_fits_descendant_and_replays[independent-ancestors]
+tests (10)	Run complete suite partition	2026-12-10T09:23:48.9007146Z 7.09s call     tests/explorer/test_functional_session.py::test_functional_graph_saves_reopens_and_replays[gaussian-binary-True]
+tests (10)	Run complete suite partition	2026-12-10T09:23:48.9007973Z 7.06s call     tests/explorer/test_functional_session.py::test_functional_graph_saves_reopens_and_replays[covariance-binary-True]
+tests (10)	Run complete suite partition	2026-12-10T09:23:48.9008827Z 7.05s call     tests/explorer/test_functional_session.py::test_functional_graph_saves_reopens_and_replays[covariance-regression-True]
+tests (10)	Run complete suite partition	2026-12-10T09:23:48.9009692Z 7.05s call     tests/explorer/test_functional_session.py::test_functional_graph_saves_reopens_and_replays[gaussian-binary-False]
+tests (10)	Run complete suite partition	2026-12-10T09:23:48.9010677Z 7.04s call     tests/explorer/test_functional_session.py::test_functional_graph_saves_reopens_and_replays[ball-regression-False]
+tests (10)	Run complete suite partition	2026-12-10T09:23:48.9011503Z 7.04s call     tests/explorer/test_functional_session.py::test_functional_graph_saves_reopens_and_replays[ball-regression-True]
+tests (10)	Run complete suite partition	2026-12-10T09:23:48.9012939Z 7.03s call     tests/explorer/test_xgb_mixed_root_presets.py::test_mixed_root_xgboost_fits_descendant_and_replays[batch-refit-reference]
+tests (10)	Run complete suite partition	2026-12-10T09:23:48.9014048Z =========================== short test summary info ============================
+tests (10)	Run complete suite partition	2026-12-10T09:23:48.9015318Z FAILED tests/model/test_contracts.py::test_all_missing_constant_and_extreme_context_do_not_use_queries - AssertionError: Tensor-likes are not close!
+tests (10)	Run complete suite partition	2026-12-10T09:23:48.9016305Z 
+tests (10)	Run complete suite partition	2026-12-10T09:23:48.9016500Z Mismatched elements: 1 / 1 (100.0%)
+tests (10)	Run complete suite partition	2026-12-10T09:23:48.9017240Z Greatest absolute difference: 2.9802322387695312e-06 at index (0, 0) (up to 1e-07 allowed)
+tests (10)	Run complete suite partition	2026-12-10T09:23:48.9017857Z Greatest relative difference: 2.4411876159020954e-07 at index (0, 0) (up to 1e-07 allowed)
+tests (10)	Run complete suite partition	2026-12-10T09:23:48.9018366Z 1 failed, 1000 passed, 8265 deselected in 929.26s (0:15:29)
+tests (10)	Run complete suite partition	2026-12-10T09:23:50.3461391Z ##[error]Process completed with exit code 1.

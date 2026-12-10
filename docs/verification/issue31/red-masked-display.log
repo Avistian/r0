@@ -1,0 +1,96 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+__________ test_rendered_inspection_excludes_masked_rows_and_features __________
+
+    def test_rendered_inspection_excludes_masked_rows_and_features() -> None:
+        from r0.modules.model import inspection_html
+    
+        model = learner()
+        view = regression()
+        padded = replace(view, context=view.context + (Row('excluded-padding-row', (1e300,)),),
+                         context_targets=view.context_targets + (1e300,))
+        report = model.inspect(padded, InputMask(context=(True, True, False)))
+>       page = inspection_html(padded, report, model.config)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/model/test_contracts.py:230: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+view = PredictorView(task_type='regression', features=(Feature(name='x', kind='continuous', order=(), unit=None, timezone=Non..., 14.0, 1e+300), queries=(Row(id='q0', values=(1.0,)), Row(id='q1', values=(3.0,))), classes=(), class_provenance=None)
+result = Inspection(prediction=Prediction(query_ids=('q0', 'q1'), classes=(), values=tensor([[12.3709],
+        [12.4415]], dty....0, 'all_missing': False, 'saturated_rows': [], 'saturation': 10000.0}], 'target_location': 12.0, 'target_scale': 2.0})
+config = LearnerConfig(max_context=8, max_queries=4, max_features=4, max_classes=32, category_capacity=32, cell_width=16, inducing_states=4, cell_heads=2, icl_heads=4, column_blocks=1, row_blocks=1, icl_blocks=1)
+
+    def inspection_html(view: PredictorView, result: Inspection, config: LearnerConfig) -> str:
+        """Render actual values, masks and attention without loading external JavaScript."""
+    
+        def escaped(value: object) -> str:
+            return html.escape(str(value))
+    
+        def table(headers: list[str], rows: Sequence[Sequence[object]]) -> str:
+            return (
+                "<table><tr>"
+                + "".join(f"<th>{escaped(h)}</th>" for h in headers)
+                + "</tr>"
+                + "".join(
+                    "<tr>" + "".join(f"<td>{escaped(v)}</td>" for v in row) + "</tr>" for row in rows
+                )
+                + "</table>"
+            )
+    
+        c, q, f, d = len(view.context), len(view.queries), len(view.features), config.cell_width
+        stages = [
+            ("Predictor view", f"C={c}, Q={q}, F={f}; context labels only"),
+            ("Typed preprocessing", "Context statistics; missing / rare / unknown states"),
+            ("Grouped cell embeddings", f"{c + q} × {f} × {d}; offsets 0,1,3 + early labels"),
+            ("Column summaries", f"{f} × {config.inducing_states} × {d}; context keys only"),
+            ("Within-row attention", f"{c + q} × ({f}+4) × {d}; four CLS tokens"),
+            ("Row ICL", f"{c + q} × {4 * d}; context keys only + late labels"),
+            ("Query head and decoding", f"{q} queries; declared classes or 19 quantiles"),
+        ]
+        diagram = (
+            '<div class="flow">'
+            + "".join(
+                f'<div class="stage"><b>{escaped(title)}</b><br>{escaped(detail)}</div>'
+                + ('<div class="arrow">↓</div>' if i < len(stages) - 1 else "")
+                for i, (title, detail) in enumerate(stages)
+            )
+            + "</div>"
+        )
+        inputs = table(
+            ["Split", "Row", *[feature.name for feature in view.features], "Context label"],
+            [
+                ["context", row.id, *row.values, view.context_targets[i]]
+                for i, row in enumerate(view.context)
+            ]
+            + [["query", row.id, *row.values, "inaccessible"] for row in view.queries],
+        )
+        predictions = table(
+            ["Query", *list(result.prediction.classes or ("median (original units)",))],
+            [
+                [identity, *values]
+                for identity, values in zip(
+                    result.prediction.query_ids,
+                    result.prediction.values.detach().cpu().numpy().tolist(),
+                    strict=True,
+                )
+            ],
+        )
+        attention = (
+            result.tensors[f"icl.{config.icl_blocks - 1}.weights"][0, c:]
+            .detach()
+            .cpu()
+            .numpy()
+            .tolist()
+        )
+        heatmap = (
+            "<table><tr><th>Head 0</th>"
+            + "".join(f"<th>{escaped(row.id)}</th>" for row in view.context)
+            + "</tr>"
+        )
+>       for row, weights in zip(view.queries, attention, strict=True):
+E       ValueError: zip() argument 2 is shorter than argument 1
+
+src/r0/modules/model/lib/display.py:79: ValueError
+=========================== short test summary info ============================
+FAILED tests/model/test_contracts.py::test_rendered_inspection_excludes_masked_rows_and_features

@@ -1,0 +1,24 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+________________ test_declared_absent_class_and_query_isolation ________________
+
+    def test_declared_absent_class_and_query_isolation() -> None:
+        model = TinyLearner(LearnerConfig(), rng=torch.Generator().manual_seed(31)).eval()
+        view = example()
+        prediction = model.forward(view)
+        assert prediction.classes == ("a", "b", "c")
+        assert prediction.values.shape == (2, 3)
+        assert bool((prediction.values > 0).all())
+        torch.testing.assert_close(prediction.values.sum(-1), torch.ones(2))
+        alone = model.forward(replace(view, queries=view.queries[:1]))
+        hostile = model.forward(replace(view, queries=(view.queries[0], Row("other", (1e30,)))))
+>       torch.testing.assert_close(alone.values[0], prediction.values[0])
+E       AssertionError: Tensor-likes are not close!
+E       
+E       Mismatched elements: 3 / 3 (100.0%)
+E       Greatest absolute difference: 0.016147911548614502 at index (1,) (up to 1e-05 allowed)
+E       Greatest relative difference: 0.06315165013074875 at index (1,) (up to 1.3e-06 allowed)
+
+tests/model/test_learner.py:33: AssertionError
+=========================== short test summary info ============================
+FAILED tests/model/test_learner.py::test_declared_absent_class_and_query_isolation

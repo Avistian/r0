@@ -1,0 +1,142 @@
+{
+  "source": "d4092bfa17da3f28b581f968ec2dcf6350b3dcae",
+  "initialization_seed": 31,
+  "threads": 1,
+  "config": {
+    "max_context": 8,
+    "max_queries": 4,
+    "max_features": 4,
+    "max_classes": 32,
+    "category_capacity": 32,
+    "cell_width": 16,
+    "inducing_states": 4,
+    "cell_heads": 2,
+    "icl_heads": 4,
+    "column_blocks": 1,
+    "row_blocks": 1,
+    "icl_blocks": 1
+  },
+  "examples": {
+    "regression": {
+      "parameters": 68019,
+      "forward_seconds": [
+        0.0021458260000599694,
+        0.0013384680000854132,
+        0.0016760969999722874,
+        0.0013045550001606898,
+        0.0012366359999305132
+      ],
+      "inspection_and_save_seconds": 0.016378405999830647,
+      "values": [
+        [
+          0.10948330405646985
+        ],
+        [
+          -0.02239128612658038
+        ],
+        [
+          0.11886827118121655
+        ],
+        [
+          0.22350186940564415
+        ]
+      ],
+      "classes": [],
+      "peak_process_rss_kib": 456744,
+      "rss_scope": "Linux process high-water mark, includes imports and generation",
+      "comparisons": {
+        "context_permutation_max_error": 3.925127158022068e-07,
+        "query_chunk_max_error": 0.0,
+        "changed_context_label_max_difference": 0.37294598953986796
+      }
+    },
+    "binary": {
+      "parameters": 68019,
+      "forward_seconds": [
+        0.0012869920001321589,
+        0.0016291990000354417,
+        0.0012236510001457646,
+        0.001168998999901305,
+        0.001375557000073968
+      ],
+      "inspection_and_save_seconds": 0.011766685999873516,
+      "values": [
+        [
+          0.76144939661026,
+          0.23855061829090118
+        ],
+        [
+          0.8064149618148804,
+          0.19358503818511963
+        ],
+        [
+          0.7611261606216431,
+          0.23887388408184052
+        ],
+        [
+          0.7846940159797668,
+          0.21530599892139435
+        ]
+      ],
+      "classes": [
+        "class-0",
+        "class-1"
+      ],
+      "peak_process_rss_kib": 461864,
+      "rss_scope": "Linux process high-water mark, includes imports and generation",
+      "comparisons": {
+        "context_permutation_max_error": 1.7881393432617188e-07,
+        "query_chunk_max_error": 0.0,
+        "changed_context_label_max_difference": 0.004009604454040527
+      }
+    },
+    "multiclass": {
+      "parameters": 68019,
+      "forward_seconds": [
+        0.0014024619999872812,
+        0.0012655049999921175,
+        0.0011610579999796755,
+        0.0011485390000416373,
+        0.0011461100000360602
+      ],
+      "inspection_and_save_seconds": 0.00840515000004416,
+      "values": [
+        [
+          0.533519446849823,
+          0.1733447015285492,
+          0.2931358814239502
+        ],
+        [
+          0.5700012445449829,
+          0.1436649113893509,
+          0.2863338589668274
+        ],
+        [
+          0.5385119915008545,
+          0.1758517026901245,
+          0.2856362462043762
+        ],
+        [
+          0.5587685108184814,
+          0.15904399752616882,
+          0.2821875512599945
+        ]
+      ],
+      "classes": [
+        "class-0",
+        "class-1",
+        "class-2"
+      ],
+      "peak_process_rss_kib": 462732,
+      "rss_scope": "Linux process high-water mark, includes imports and generation",
+      "comparisons": {
+        "context_permutation_max_error": 2.384185791015625e-07,
+        "query_chunk_max_error": 0.0,
+        "changed_context_label_max_difference": 0.004244476556777954
+      }
+    }
+  },
+  "hosted_colab": "NOT_RUN",
+  "training": "NOT_RUN",
+  "gpu": "NOT_RUN"
+}

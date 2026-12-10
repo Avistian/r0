@@ -1,0 +1,13 @@
+..F                                                                      [100%]
+=================================== FAILURES ===================================
+_____________ test_save_reload_preserves_outputs_and_explicit_rng ______________
+
+tmp_path = PosixPath('/tmp/pytest-of-avist/pytest-0/test_save_reload_preserves_out0')
+
+    def test_save_reload_preserves_outputs_and_explicit_rng(tmp_path: 'Path') -> None:
+>       from r0.modules.model import load_learner, save_learner
+E       ImportError: cannot import name 'load_learner' from 'r0.modules.model' (/tmp/r0-issue31-learner/src/r0/modules/model/__init__.py)
+
+tests/model/test_learner.py:42: ImportError
+=========================== short test summary info ============================
+FAILED tests/model/test_learner.py::test_save_reload_preserves_outputs_and_explicit_rng

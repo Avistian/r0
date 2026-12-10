@@ -1,0 +1,49 @@
+{
+  "seed": 31,
+  "task_id": 0,
+  "recipe": {
+    "rows": 16,
+    "features": 4,
+    "signal_features": 3,
+    "active_features": 2,
+    "context_rows": 8,
+    "split": 0,
+    "noise_ratio": 0.0,
+    "task_type": "multiclass",
+    "classes": 3,
+    "separation": 1.0,
+    "class_offsets": [],
+    "version": "linear-v1"
+  },
+  "query_selection": "first four query IDs in recorded split; full task retained",
+  "recipe_record": {
+    "execution": {
+      "cpu_threads": 1,
+      "cuda": null,
+      "device": "cpu",
+      "gpu": null,
+      "implementation": "r0.priors.linear-v1",
+      "numpy": "2.5.5",
+      "python": "3.12.3",
+      "torch": "2.15.0+cpu"
+    },
+    "recipe": {
+      "active_features": 2,
+      "class_offsets": [],
+      "classes": 3,
+      "context_rows": 8,
+      "features": 4,
+      "noise_ratio": 0.0,
+      "rows": 16,
+      "separation": 1.0,
+      "signal_features": 3,
+      "split": 0,
+      "task_type": "multiclass",
+      "version": "linear-v1"
+    },
+    "seed": 31,
+    "task_id": 0
+  },
+  "source_task_id": "8fa2dd8a33109e5e27c9e7c86e81a25418d6d51be741610db8cc0229ee0b6b60",
+  "episode_id": "682c7cf2874b7d6bbf2ba2580762d3acc92ef7953d23e5b533c90ada0fd7ce46"
+}

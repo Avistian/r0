@@ -154,12 +154,12 @@ directories still run in exhaustive CI. `pytest` without the argument file also
 remains exhaustive. See [shard commands and receipts](docs/ci-test-shards.md) for
 `TEST_JOBS`, logs and full-suite verification.
 
-## Learner architecture candidates
+## Tiny learner and Colab inspection
 
-The [architecture picture gallery](docs/plans/0031-architecture-gallery.md) compares
-the proposed TabICLv2 and Lattice designs side by side, with tensor shapes and a
-diagram of context/query information flow. These are research candidates for #31;
-the learner architecture is not selected or implemented.
+Inspect the TabICLv2-derived reference in the [notebook](notebooks/learner.ipynb)
+or follow the [local guide](docs/learn/0031-forward-pass.md). See the
+[accepted contract](docs/specs/0031-learner.md) for task heads, limits and adaptations.
+These are fixed-parameter forward examples; #32 owns training and recovery.
 
 ## Predictive reference walkthrough
 

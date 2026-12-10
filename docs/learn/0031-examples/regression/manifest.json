@@ -1,0 +1,21 @@
+{
+  "device": "cpu",
+  "eval_mode": true,
+  "files": {
+    "input.json": "5748ce07538288ce736f47a969e89d0e45878851b6123a616b0e60c8fa252054",
+    "mask.json": "38e0b9de817f645c4bec37c0d4a3e58baecccb040f5718dc069a72c7385a0bed",
+    "model/config.json": "f35fcb7eb6d0ee241f66c7f4e9ec852e726d419dd3ed78c4ca7660694f96eb55",
+    "model/manifest.json": "d599876e2e5efb82de7a295a8f209348d4fad0d8441f8bbeec9b220a9303aca0",
+    "model/weights.npz": "8b9b0c252c4db367bfe484168cbc0a4acb39f87d1979e9ed03c2b1e284c065c2",
+    "prediction.json": "29350b9f2e7670e4bdb0c85e453b8c7a41c9c719988c2a1a8027aea52e33ad60",
+    "preprocessing.json": "33a7282a123aae091aa93a54d6599debd489a08f19156b72c5ea01ed69f111ea",
+    "tensor-index.json": "1a56833618b3a9188be4debb77c3de15d8118a8e595312b077cc8543faa84a4d",
+    "tensors.npz": "7b340d1b4f9a40a32d7178f439d301fdc172240637458b43db8420bf221ac5c0"
+  },
+  "format": "r0-inspection-v1",
+  "parameters": 68019,
+  "python": "3.12.3",
+  "threads": 1,
+  "torch": "2.15.0+cpu",
+  "weights": "dc85f1620f695b38d4d00a59ddd5413b620dd7c387bb40592e5e697b27bba70a"
+}

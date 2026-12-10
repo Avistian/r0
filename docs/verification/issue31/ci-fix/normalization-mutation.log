@@ -1,0 +1,81 @@
+FFF                                                                      [100%]
+=================================== FAILURES ===================================
+_ test_all_missing_constant_and_extreme_context_do_not_use_queries[all-missing] _
+
+context = (None, None)
+
+    @pytest.mark.parametrize(
+        "context",
+        [(None, None), (7.0, 7.0), (-1e308, 1e308)],
+        ids=["all-missing", "constant", "extreme-finite"],
+    )
+    def test_all_missing_constant_and_extreme_context_do_not_use_queries(
+        context: tuple[float | None, float | None],
+    ) -> None:
+        model = learner()
+        view = replace(regression(), context=tuple(Row(f"c{i}", (x,)) for i, x in enumerate(context)))
+        trace = model.inspect(view)
+        alone = model.inspect(replace(view, queries=view.queries[:1]))
+>       assert trace.preprocessing == alone.preprocessing
+E       AssertionError: assert {'features': ...t_scale': 2.0} == {'features': ...t_scale': 2.0}
+E         
+E         Omitting 2 identical items, use -vv to show
+E         Differing items:
+E         {'features': [{'name': 'x', 'kind': 'continuous', 'origin': 0, 'location': 2.0, ...}]} != {'features': [{'name': 'x', 'kind': 'continuous', 'origin': 0, 'location': 1.0, ...}]}
+E         Use -v to get more diff
+
+tests/model/test_contracts.py:161: AssertionError
+__ test_all_missing_constant_and_extreme_context_do_not_use_queries[constant] __
+
+context = (7.0, 7.0)
+
+    @pytest.mark.parametrize(
+        "context",
+        [(None, None), (7.0, 7.0), (-1e308, 1e308)],
+        ids=["all-missing", "constant", "extreme-finite"],
+    )
+    def test_all_missing_constant_and_extreme_context_do_not_use_queries(
+        context: tuple[float | None, float | None],
+    ) -> None:
+        model = learner()
+        view = replace(regression(), context=tuple(Row(f"c{i}", (x,)) for i, x in enumerate(context)))
+        trace = model.inspect(view)
+        alone = model.inspect(replace(view, queries=view.queries[:1]))
+>       assert trace.preprocessing == alone.preprocessing
+E       AssertionError: assert {'features': ...t_scale': 2.0} == {'features': ...t_scale': 2.0}
+E         
+E         Omitting 2 identical items, use -vv to show
+E         Differing items:
+E         {'features': [{'name': 'x', 'kind': 'continuous', 'origin': 0, 'location': 4.5, ...}]} != {'features': [{'name': 'x', 'kind': 'continuous', 'origin': 0, 'location': 5.0, ...}]}
+E         Use -v to get more diff
+
+tests/model/test_contracts.py:161: AssertionError
+_ test_all_missing_constant_and_extreme_context_do_not_use_queries[extreme-finite] _
+
+context = (-1e+308, 1e+308)
+
+    @pytest.mark.parametrize(
+        "context",
+        [(None, None), (7.0, 7.0), (-1e308, 1e308)],
+        ids=["all-missing", "constant", "extreme-finite"],
+    )
+    def test_all_missing_constant_and_extreme_context_do_not_use_queries(
+        context: tuple[float | None, float | None],
+    ) -> None:
+        model = learner()
+        view = replace(regression(), context=tuple(Row(f"c{i}", (x,)) for i, x in enumerate(context)))
+        trace = model.inspect(view)
+        alone = model.inspect(replace(view, queries=view.queries[:1]))
+>       assert trace.preprocessing == alone.preprocessing
+E       AssertionError: assert {'features': ...t_scale': 2.0} == {'features': ...t_scale': 2.0}
+E         
+E         Omitting 2 identical items, use -vv to show
+E         Differing items:
+E         {'features': [{'name': 'x', 'kind': 'continuous', 'origin': 0, 'location': 0.9999999999999999, ...}]} != {'features': [{'name': 'x', 'kind': 'continuous', 'origin': 0, 'location': 0.33333333333333315, ...}]}
+E         Use -v to get more diff
+
+tests/model/test_contracts.py:161: AssertionError
+=========================== short test summary info ============================
+FAILED tests/model/test_contracts.py::test_all_missing_constant_and_extreme_context_do_not_use_queries[all-missing]
+FAILED tests/model/test_contracts.py::test_all_missing_constant_and_extreme_context_do_not_use_queries[constant]
+FAILED tests/model/test_contracts.py::test_all_missing_constant_and_extreme_context_do_not_use_queries[extreme-finite]

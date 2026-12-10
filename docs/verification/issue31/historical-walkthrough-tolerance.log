@@ -1,0 +1,12 @@
+Traceback (most recent call last):
+  File "/tmp/r0-issue31-learner/scripts/learner_walkthrough/run.py", line 98, in <module>
+    main(parser.parse_args().out)
+  File "/tmp/r0-issue31-learner/scripts/learner_walkthrough/run.py", line 62, in main
+    torch.testing.assert_close(permutations, expected)
+  File "/home/avist/Projects/r0/.venv/lib/python3.12/site-packages/torch/testing/_comparison.py", line 1689, in assert_close
+    raise error_metas[0].to_error(msg)
+AssertionError: Tensor-likes are not close!
+
+Mismatched elements: 3 / 4 (75.0%)
+Greatest absolute difference: 3.925127158022068e-07 at index (0, 0) (up to 1e-07 allowed)
+Greatest relative difference: 3.585137653497876e-06 at index (0, 0) (up to 1e-07 allowed)

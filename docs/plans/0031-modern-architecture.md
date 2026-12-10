@@ -1,5 +1,9 @@
 # Issue 31: TabICLv2 and newer encoder candidates
 
+Current decision: the user accepted the TabICLv2-derived defaults on 2026-12-10.
+See [the accepted contract](../specs/0031-learner.md). The research statuses below
+are retained as historical evidence, not the current implementation decision.
+
 Start with the [architecture picture gallery](0031-architecture-gallery.md) for
 a side-by-side candidate comparison and a shared information-flow diagram.
 

@@ -17,3 +17,8 @@ and still merges every results PR. This is a compute-only deviation from the cou
   a budget ledger (results/budget-ledger.csv).
 - Implement and review workflows may run only make check, smoke and eval-smoke;
   tests/workflows/test_workflows.py enforces it. Merges stay human.
+
+ADR [0013](0013-tabicl2-reference-and-user-started-colab.md) adds an explicitly
+user-started Colab notebook path for synthetic training. Agent-started compute
+continues to require this guarded lane. Issue #31 delivers inspection only;
+training and resumable training checkpoints are owned by #32.
