@@ -1,0 +1,228 @@
+{
+  "archive_sha256": "6b514ad876b27fed0665ccb7ed30dc4bd20ec00b50d3b0df0163d2671752036f",
+  "manifest_sha256": "ecc98763e47634ee6244bc4d775bb2a6e6b32c7195bf25224692d65f6190797f",
+  "complete_checkpoints_verified": 17,
+  "seeds": {
+    "3201": {
+      "metrics": {
+        "binary": {
+          "final_loss": 0.5688780456548557,
+          "prior_improvement": 0.17928246466313436
+        },
+        "multiclass": {
+          "final_loss": 1.0038483025273308,
+          "prior_improvement": 0.08625789745685897
+        },
+        "regression": {
+          "final_loss": 0.1880660123650098,
+          "prior_improvement": 0.39633568223648685
+        }
+      },
+      "curve": [
+        {
+          "step": 0,
+          "learning_rate": 0.001,
+          "binary_loss": 0.8097841321723536
+        },
+        {
+          "step": 100,
+          "learning_rate": 0.001,
+          "binary_loss": 0.6788793511223048
+        },
+        {
+          "step": 200,
+          "learning_rate": 0.001,
+          "binary_loss": 0.5679458826780319
+        },
+        {
+          "step": 300,
+          "learning_rate": 0.001,
+          "binary_loss": 0.6039576041512191
+        },
+        {
+          "step": 400,
+          "learning_rate": 0.001,
+          "binary_loss": 0.6204009511275217
+        },
+        {
+          "step": 500,
+          "learning_rate": 0.0007750000000000001,
+          "binary_loss": 0.6256041811138857
+        },
+        {
+          "step": 600,
+          "learning_rate": 0.00055,
+          "binary_loss": 0.5733482870855369
+        },
+        {
+          "step": 700,
+          "learning_rate": 0.000325,
+          "binary_loss": 0.5806351394276135
+        },
+        {
+          "step": 800,
+          "learning_rate": 9.999999999999998e-05,
+          "binary_loss": 0.5688780456548557
+        }
+      ],
+      "retained_checkpoint_steps": [
+        775,
+        800
+      ]
+    },
+    "3202": {
+      "metrics": {
+        "binary": {
+          "final_loss": 0.5709003065130673,
+          "prior_improvement": 0.17636495895160853
+        },
+        "multiclass": {
+          "final_loss": 0.9613094022497535,
+          "prior_improvement": 0.12497847314707711
+        },
+        "regression": {
+          "final_loss": 0.18836202222638437,
+          "prior_improvement": 0.39538553399454335
+        }
+      },
+      "curve": [
+        {
+          "step": 0,
+          "learning_rate": 0.001,
+          "binary_loss": 1.5817227463267045
+        },
+        {
+          "step": 100,
+          "learning_rate": 0.001,
+          "binary_loss": 0.5815647110866848
+        },
+        {
+          "step": 200,
+          "learning_rate": 0.001,
+          "binary_loss": 0.6659287847578526
+        },
+        {
+          "step": 300,
+          "learning_rate": 0.001,
+          "binary_loss": 0.6213848980842158
+        },
+        {
+          "step": 400,
+          "learning_rate": 0.001,
+          "binary_loss": 0.6219452778459527
+        },
+        {
+          "step": 500,
+          "learning_rate": 0.0007750000000000001,
+          "binary_loss": 0.6526077140879352
+        },
+        {
+          "step": 600,
+          "learning_rate": 0.00055,
+          "binary_loss": 0.6099944426096044
+        },
+        {
+          "step": 700,
+          "learning_rate": 0.000325,
+          "binary_loss": 0.6219801182160154
+        },
+        {
+          "step": 800,
+          "learning_rate": 9.999999999999998e-05,
+          "binary_loss": 0.5709003065130673
+        }
+      ],
+      "retained_checkpoint_steps": [
+        775,
+        800
+      ]
+    },
+    "3203": {
+      "metrics": {
+        "binary": {
+          "final_loss": 0.5826191044470761,
+          "prior_improvement": 0.15945830728703425
+        },
+        "multiclass": {
+          "final_loss": 0.9604846567381173,
+          "prior_improvement": 0.12572918886375273
+        },
+        "regression": {
+          "final_loss": 0.1979126444356311,
+          "prior_improvement": 0.36472943740558483
+        }
+      },
+      "curve": [
+        {
+          "step": 0,
+          "learning_rate": 0.001,
+          "binary_loss": 0.7163320928812027
+        },
+        {
+          "step": 100,
+          "learning_rate": 0.001,
+          "binary_loss": 0.6830840077018365
+        },
+        {
+          "step": 200,
+          "learning_rate": 0.001,
+          "binary_loss": 0.6276624068850651
+        },
+        {
+          "step": 300,
+          "learning_rate": 0.001,
+          "binary_loss": 0.6048191718873568
+        },
+        {
+          "step": 400,
+          "learning_rate": 0.001,
+          "binary_loss": 0.6280413923668675
+        },
+        {
+          "step": 500,
+          "learning_rate": 0.0007750000000000001,
+          "binary_loss": 0.6023549053643364
+        },
+        {
+          "step": 600,
+          "learning_rate": 0.00055,
+          "binary_loss": 0.5680936799617484
+        },
+        {
+          "step": 700,
+          "learning_rate": 0.000325,
+          "binary_loss": 0.5772625178215094
+        },
+        {
+          "step": 800,
+          "learning_rate": 9.999999999999998e-05,
+          "binary_loss": 0.5826191044470761
+        }
+      ],
+      "retained_checkpoint_steps": [
+        775,
+        800
+      ]
+    }
+  },
+  "maximum_classification_loss_difference": 3.1371383935052677e-07,
+  "recovery_comparisons_exact": 60,
+  "budget": {
+    "active_since": null,
+    "identity": "2562f76fb503496d8d744b38f4f37309",
+    "limits": {
+      "memory_bytes": 8589934592,
+      "seconds": 1800,
+      "steps": 3000
+    },
+    "owner_token": null,
+    "peak_memory_bytes": 2346102784,
+    "reserved_seconds": 0.0,
+    "seconds": 560.829650404,
+    "unknown_seconds_charged": 0.0,
+    "updates": 2911,
+    "version": 2
+  },
+  "status": "PASS",
+  "hosted_walkthrough": "NOT_RUN"
+}
