@@ -96,6 +96,10 @@ Repeat ranges and median seconds per target are reported; a recommendation needs
 three completed repeats for every condition and a winning range that does not
 overlap competitors. Incomplete packets cannot recommend a winner.
 
+For an independent standard-library audit, run
+`python scripts/audit_delivery_packet.py /path/to/packet`. It checks raw event
+arithmetic, cross-mode content/order, archive receipts and rollback counts.
+
 For arithmetic review, count `consumed.targets`, compare them with the cumulative
 `update.targets`, and divide by supervised allocation seconds. Include rejected
 attempt costs. Compare cumulative per-target costs at 1/2/4 passes for the observed
