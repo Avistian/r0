@@ -126,3 +126,43 @@ def test_dataset_batches_count_datasets_separately_from_optimizer_updates(tmp_pa
     assert report["measured_targets"] == report["measured_datasets"] * 8
     assert report["peak_inflight"] <= 16
     assert report["accounting_reconciled"] is True
+
+
+def test_failed_reference_still_produces_an_inconclusive_report() -> None:
+    from r0.modules.delivery import compare_supply_attempts
+
+    rows = [
+        {
+            "condition": "resident",
+            "repeat": 0,
+            "status": "INCOMPLETE",
+            "report": {
+                "status": "INCOMPLETE",
+                "targets_per_second": None,
+                "data_wait_fraction": None,
+            },
+        },
+        {
+            "condition": "w1-q4",
+            "repeat": 0,
+            "status": "COMPLETED",
+            "report": {"status": "COMPLETED", "targets_per_second": 10, "data_wait_fraction": 0.1},
+        },
+    ]
+    assert (
+        compare_supply_attempts(rows, device="cuda")["w1-q4"]["verdict"] == "INSUFFICIENT_EVIDENCE"
+    )
+
+
+def test_resource_failures_include_cpu_allocator_and_full_disk() -> None:
+    from r0.modules.delivery import resource_failure_reason
+
+    assert (
+        resource_failure_reason("RuntimeError", "DefaultCPUAllocator: can't allocate memory")
+        == "host-memory limit"
+    )
+    assert (
+        resource_failure_reason("OSError", "[Errno 28] No space left on device") == "storage limit"
+    )
+    assert resource_failure_reason("RuntimeError", "CUDA out of memory") == "gpu-memory limit"
+    assert resource_failure_reason("ValueError", "wrong task identity") is None

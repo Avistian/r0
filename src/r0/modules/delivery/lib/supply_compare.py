@@ -27,7 +27,11 @@ def compare_supply_attempts(attempts: list[dict[str, Any]], *, device: str) -> d
         )
 
     baseline = groups.get("resident", [])
-    reference = [a["report"]["targets_per_second"] for a in baseline if a.get("report")]
+    reference = [
+        a["report"]["targets_per_second"]
+        for a in baseline
+        if a.get("report", {}).get("targets_per_second") is not None
+    ]
     result: dict[str, Any] = {}
     for condition, group in groups.items():
         reports = [a["report"] for a in group if a.get("report")]

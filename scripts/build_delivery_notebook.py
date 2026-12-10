@@ -128,6 +128,9 @@ subprocess.run(
     env=ENV,
     check=True,
 )""")
+    identifiers = ("intro", "install", "run-intro", "run", "transfer-intro", "transfer")
+    for cell, identifier in zip(cells, identifiers, strict=True):
+        cell["id"] = identifier
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text(
         json.dumps(

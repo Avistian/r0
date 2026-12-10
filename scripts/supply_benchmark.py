@@ -1,6 +1,7 @@
 """Measure whether fresh CPU generation keeps up with the current GPU trainer."""
 
 import argparse
+import logging
 from pathlib import Path
 
 from r0.modules.delivery import run_supply_experiment
@@ -12,6 +13,7 @@ if __name__ == "__main__":
     parser.add_argument("--seconds", type=float, default=300)
     parser.add_argument("--repetitions", type=int, default=3)
     args = parser.parse_args()
+    logging.basicConfig(level=logging.INFO, format="%(message)s")
     result = run_supply_experiment(
         args.out, device=args.device, max_seconds=args.seconds, repetitions=args.repetitions
     )

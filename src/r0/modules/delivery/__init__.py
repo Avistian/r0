@@ -8,6 +8,7 @@ from r0.modules.delivery.lib.recovery import verify_delivery_recovery as verify_
 from r0.modules.delivery.lib.report import summarize_case as summarize_case
 from r0.modules.delivery.lib.run import run_delivery_case as run_delivery_case
 from r0.modules.delivery.lib.source import DeliverySource as DeliverySource
+from r0.modules.delivery.lib.supervision import resource_failure_reason as resource_failure_reason
 from r0.modules.delivery.lib.supply_compare import (
     compare_supply_attempts as compare_supply_attempts,
 )

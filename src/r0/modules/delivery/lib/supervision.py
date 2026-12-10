@@ -26,6 +26,26 @@ def disk_bytes(root: Path) -> int:
     return total
 
 
+def resource_failure_reason(error_type: str, message: str) -> str | None:
+    """Normalize worker allocator/OS failures even if RSS polling misses the peak."""
+    lower = message.lower()
+    if error_type == "OutOfMemoryError" or "cuda out of memory" in lower:
+        return "gpu-memory limit"
+    if error_type == "MemoryError" or any(
+        text in lower
+        for text in (
+            "host-memory budget exhausted",
+            "defaultcpuallocator",
+            "cannot allocate memory",
+            "can't allocate memory",
+        )
+    ):
+        return "host-memory limit"
+    if "no space left on device" in lower or "disk quota exceeded" in lower:
+        return "storage limit"
+    return None
+
+
 def supervised(
     document: dict[str, Any],
     out: Path,
@@ -94,12 +114,11 @@ def supervised(
     if failure_path.exists():
         failures.append(json.loads(failure_path.read_text()))
     for failure in failures:
-        if failure.get("error_type") == "OutOfMemoryError":
-            reason = "gpu-memory limit"
-        elif failure.get(
-            "error_type"
-        ) == "MemoryError" or "host-memory budget exhausted" in failure.get("error", ""):
-            reason = "host-memory limit"
+        classified = resource_failure_reason(
+            failure.get("error_type", ""), failure.get("error", "")
+        )
+        if classified is not None:
+            reason = classified
     result: dict[str, Any] = {
         "reserved_seconds": seconds,
         "returncode": process.returncode,

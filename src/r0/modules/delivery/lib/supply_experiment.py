@@ -1,6 +1,7 @@
 """A sustained, bounded CPU-producer / GPU-trainer capacity experiment."""
 
 import json
+import logging
 import math
 import os
 import platform
@@ -117,6 +118,9 @@ def run_supply_experiment(
             "training": {**asdict(config), "max_wall_seconds": reserved},
             "supply": settings,
         }
+        logging.getLogger(__name__).info(
+            "Starting %s %s repeat %s (batch=%s)", phase, name, repeat, settings["batch_size"]
+        )
         result = supervised(
             document, out / path, seconds=reserved, memory_gib=8, storage_bytes=5 * 2**30, root=out
         )
@@ -124,6 +128,9 @@ def run_supply_experiment(
         if report_path.exists():
             result["report"] = json.loads(report_path.read_text())
         result.update(condition=name, phase=phase, repeat=repeat, path=path, settings=settings)
+        logging.getLogger(__name__).info(
+            "Finished %s: %s in %.1fs", name, result["status"], result["seconds"]
+        )
         attempts.append(result)
         write_json(out / "attempts.json", attempts)
         if result["reason"] in ("host-memory limit", "gpu-memory limit", "storage limit"):
@@ -154,7 +161,7 @@ def run_supply_experiment(
                 "workers": 1,
                 "prefetch": 1,
                 "batch_size": batch,
-                "warmup_seconds": min(warmup, 2),
+                "warmup_seconds": warmup,
                 "measure_seconds": min(duration, 10),
                 "min_updates": 8 if device == "cuda" else 4,
             },
