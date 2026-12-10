@@ -5,10 +5,17 @@ import math
 import tempfile
 from pathlib import Path
 
+import pytest
 import torch
 
 from r0.modules.generation import load_group, load_request, run_guarded
-from r0.modules.priors import generate_task, recipe_from_dict
+from r0.modules.priors import (
+    FourierRecipe,
+    LinearRecipe,
+    generate_fourier,
+    generate_task,
+    recipe_from_dict,
+)
 
 with tempfile.TemporaryDirectory(prefix="r0-rff-replay-") as temporary:
     root = Path(temporary)
@@ -64,3 +71,41 @@ max_bytes=16777216
         flush=True,
     )
     assert worst < 1e-10
+
+recipe = FourierRecipe(
+    task=LinearRecipe(task_type="binary", classes=2, class_offsets=(0.5,)), terms=4
+)
+baseline = generate_fourier(recipe, seed=27, task_id=0)
+
+
+class OrderProbe:
+    def pytest_collection_modifyitems(self, items):
+        items.sort(key=lambda item: item.nodeid)
+
+    def pytest_runtest_teardown(self, item):
+        actual = generate_fourier(recipe, seed=27, task_id=0)
+        error = float((actual.scores - baseline.scores).abs().max())
+        assert error < 1e-10, f"Fourier score drift after {item.nodeid}: {error}"
+
+
+raise SystemExit(
+    pytest.main(
+        [
+            "-x",
+            "-q",
+            *[
+                "tests/cli/test_train_v2.py",
+                "tests/diagnostics/test_diagnostics.py",
+                "tests/explorer/test_functional_session.py",
+                "tests/explorer/test_observed_record_generation.py",
+                "tests/explorer/test_pipeline_workbench.py",
+                "tests/explorer/test_sampled_population_workbench.py",
+                "tests/explorer/test_seed_diversity.py",
+                "tests/explorer/test_typed_parent_topology_workbench.py",
+                "tests/generation/test_direct_forest_campaign.py",
+                "tests/generation/test_failure_categories.py",
+            ],
+        ],
+        plugins=[OrderProbe()],
+    )
+)
