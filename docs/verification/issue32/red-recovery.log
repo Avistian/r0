@@ -1,0 +1,18 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+___________ test_resume_preserves_next_tasks_updates_and_predictions ___________
+
+tmp_path = PosixPath('/tmp/pytest-of-avist/pytest-10/test_resume_preserves_next_tas0')
+
+    def test_resume_preserves_next_tasks_updates_and_predictions(tmp_path: Path) -> None:
+        config = TrainingConfig(seed=7, max_steps=5, tracking="disabled")
+        uninterrupted = Trainer(config, tmp_path / "run")
+        uninterrupted.step()
+>       checkpoint = uninterrupted.checkpoint()
+                     ^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'Trainer' object has no attribute 'checkpoint'
+
+tests/training/test_recovery.py:14: AttributeError
+=========================== short test summary info ============================
+FAILED tests/training/test_recovery.py::test_resume_preserves_next_tasks_updates_and_predictions
+1 failed in 1.77s

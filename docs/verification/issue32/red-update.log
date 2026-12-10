@@ -1,0 +1,16 @@
+
+==================================== ERRORS ====================================
+_______________ ERROR collecting tests/training/test_updates.py ________________
+ImportError while importing test module '/tmp/r0-issue31-learner/tests/training/test_updates.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/usr/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/training/test_updates.py:7: in <module>
+    from r0.modules.training import Trainer, TrainingConfig
+E   ImportError: cannot import name 'Trainer' from 'r0.modules.training' (/tmp/r0-issue31-learner/src/r0/modules/training/__init__.py)
+=========================== short test summary info ============================
+ERROR tests/training/test_updates.py
+!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!
+1 error in 1.86s

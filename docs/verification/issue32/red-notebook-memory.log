@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "mode": "train",
+  "training": {
+    "seed": 32,
+    "max_steps": 256,
+    "max_wall_minutes": 5,
+    "max_memory_gib": 2,
+    "device": "cuda",
+    "tracking": "offline",
+    "project": "r0"
+  }
+}
+Traceback (most recent call last):
+  File "/tmp/issue32-evidence/check_notebook_memory.py", line 10, in <module>
+    assert training['max_memory_gib']==expected_memory, training
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: {'seed': 32, 'max_steps': 256, 'max_wall_minutes': 5, 'max_memory_gib': 2, 'device': 'cuda', 'tracking': 'offline', 'project': 'r0'}

@@ -1,0 +1,28 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+______ test_cpu_verification_preserves_learning_and_recovery_dispositions ______
+
+tmp_path = PosixPath('/tmp/pytest-of-avist/pytest-44/test_cpu_verification_preserve0')
+
+    def test_cpu_verification_preserves_learning_and_recovery_dispositions(tmp_path: Path) -> None:
+        report = verify_training(tmp_path, profile="cpu", tracking="disabled")
+        assert report["learning_acceptance"] == "NOT_RUN"
+        assert report["recovery"]["status"] == "PASS"
+        assert report["budget"]["updates"] == 211
+        assert report["overfit"][0]["steps"] == 100
+        assert (tmp_path / "manifest.json").is_file()
+        assert (tmp_path / "report.html").is_file()
+        checkpoints = sorted((tmp_path / "overfit-3201" / "checkpoints").glob("step-*"))
+        assert [int(path.name.split("-")[1]) for path in checkpoints] == [75, 100]
+        for directory in (tmp_path / "recovery", tmp_path / "recovery" / "interrupted"):
+            snapshots = sorted((directory / "checkpoints").glob("step-*"))
+>           assert [int(path.name.split("-")[1]) for path in snapshots] == [25, 50]
+E           assert [50, 50] == [25, 50]
+E             
+E             At index 0 diff: 50 != 25
+E             Use -v to get more diff
+
+tests/training/test_verification.py:20: AssertionError
+=========================== short test summary info ============================
+FAILED tests/training/test_verification.py::test_cpu_verification_preserves_learning_and_recovery_dispositions
+1 failed in 12.16s

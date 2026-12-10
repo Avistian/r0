@@ -1,0 +1,62 @@
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+_____________ test_resume_cannot_spend_an_unrelated_runs_allowance _____________
+
+tmp_path = PosixPath('/tmp/pytest-of-avist/pytest-28/test_resume_cannot_spend_an_un0')
+
+    def test_resume_cannot_spend_an_unrelated_runs_allowance(tmp_path: Path) -> None:
+        config = TrainingConfig(max_steps=4, tracking="disabled")
+        first = Trainer(config, tmp_path / "first")
+        checkpoint = first.checkpoint()
+        second = Trainer(config, tmp_path / "second")
+        second.step()
+>       with pytest.raises(ValueError, match="identity"):
+E       Failed: DID NOT RAISE ValueError
+
+tests/training/test_limits.py:34: Failed
+_____ test_nonfinite_update_preserves_failing_task_and_previous_checkpoint _____
+
+tmp_path = PosixPath('/tmp/pytest-of-avist/pytest-28/test_nonfinite_update_preserve0')
+
+    def test_nonfinite_update_preserves_failing_task_and_previous_checkpoint(tmp_path: Path) -> None:
+        import json
+    
+        import pytest
+        import torch
+    
+        trainer = Trainer(TrainingConfig(max_steps=4, tracking="disabled"), tmp_path)
+        checkpoint = trainer.checkpoint()
+        with torch.no_grad():
+            next(trainer.model.parameters()).fill_(float("nan"))
+        with pytest.raises(ValueError, match="nonfinite"):
+            trainer.step()
+>       failure = json.loads((trainer.trace_path.parent / "failed-update.json").read_text())
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/training/test_updates.py:35: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/lib/python3.12/pathlib.py:1029: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/tmp/pytest-of-avist/pytest-28/test_nonfinite_update_preserve0/attempts/87347adccee5496ba37ab8af356439f7/failed-update.json')
+mode = 'r', buffering = -1, encoding = 'locale', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/tmp/pytest-of-avist/pytest-28/test_nonfinite_update_preserve0/attempts/87347adccee5496ba37ab8af356439f7/failed-update.json'
+
+/usr/lib/python3.12/pathlib.py:1015: FileNotFoundError
+=========================== short test summary info ============================
+FAILED tests/training/test_limits.py::test_resume_cannot_spend_an_unrelated_runs_allowance
+FAILED tests/training/test_updates.py::test_nonfinite_update_preserves_failing_task_and_previous_checkpoint
+2 failed, 3 deselected in 2.49s

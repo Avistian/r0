@@ -1,0 +1,33 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_____________ test_cuda_unavailable_reason_reaches_notebook_report _____________
+
+tmp_path = PosixPath('/tmp/pytest-of-avist/pytest-39/test_cuda_unavailable_reason_r0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xffce427ed850>
+
+    def test_cuda_unavailable_reason_reaches_notebook_report(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        from r0.modules.cli import train_document
+    
+        monkeypatch.setenv("CUDA_VISIBLE_DEVICES", "")
+        config = tmp_path / "cuda.json"
+        config.write_text(
+            json.dumps(
+                {
+                    "version": 1,
+                    "mode": "train",
+                    "training": {"device": "cuda", "max_steps": 1, "tracking": "disabled"},
+                }
+            )
+        )
+        out = tmp_path / "out"
+        report = train_document(config, out)
+        assert report["status"] == "FAIL"
+>       assert "CUDA requested but unavailable" in report["reason"]
+E       AssertionError: assert 'CUDA requested but unavailable' in 'worker failed; inspect retained worker log'
+
+tests/cli/test_train.py:88: AssertionError
+=========================== short test summary info ============================
+FAILED tests/cli/test_train.py::test_cuda_unavailable_reason_reaches_notebook_report
+1 failed in 6.63s

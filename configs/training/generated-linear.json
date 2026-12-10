@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "mode": "train",
+  "training": {
+    "max_steps": 8,
+    "max_wall_minutes": 5,
+    "tracking": "offline"
+  },
+  "model": {
+    "max_queries": 8
+  },
+  "sources": [
+    {
+      "recipe": {
+        "rows": 16,
+        "context_rows": 8,
+        "features": 2,
+        "signal_features": 2,
+        "active_features": 1,
+        "noise_ratio": 0.1
+      },
+      "seed": 31,
+      "count": 8,
+      "max_seconds": 30,
+      "max_bytes": 1000000
+    }
+  ]
+}

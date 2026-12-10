@@ -1,0 +1,12 @@
+{
+  "sdk": "wandb==0.31.3",
+  "mode": "offline",
+  "steps": 10,
+  "last_step": 10,
+  "tasks": 30,
+  "tracking_failures": 0,
+  "offline_artifacts": [
+    "attempts/e26098b55a794c46929d5db769bfb66a/wandb/offline-run-20261210_114257-e26098b55a794c46929d5db769bfb66a/run-e26098b55a794c46929d5db769bfb66a.wandb"
+  ],
+  "online": "NOT_RUN"
+}

@@ -125,3 +125,12 @@ exogenous draws rather than matching the same generated individuals.
 **Native categorical target**:
 A categorical variable of the generating model that is itself the prediction
 outcome, rather than a label produced by a separate target adapter.
+
+## Training
+
+**Training run**:
+An identified learning process that can continue across interruptions.
+
+**Training attempt**:
+One execution of a training run, from its start or resumption until it stops.
+_Avoid_: New run for every restart
