@@ -20,7 +20,7 @@ throughput. Production coverage counts parent receipt, including process
 transport, rather than only generator completion.
 
 Each comparison retains per-stratum generation, validation, hashing,
-serialization and CPU costs. Pipeline timings distinguish retrieval,
+serialization and CPU costs. The first four are wall times; CPU time is separate. Pipeline timings distinguish retrieval,
 deserialization, episode preparation and learner wall time. One separate,
 short, instrumented resident attempt retains Python and tensor-copy profiles.
 It is excluded from calibration and throughput qualification and charged to
@@ -61,8 +61,69 @@ Only the output path was overridden in the Make recipe.
 | Multiclass | 1.799790 | 0.0000784363 |
 
 `make eval-smoke` remains unavailable because the T12 `eval` command has not
-landed. No evaluation result is claimed. The exhaustive suite and frozen-source
-packet are pending.
+landed. No evaluation result is claimed.
+
+The exhaustive suite passed: 9,336 passed, one skipped, all 9,337 cases executed
+exactly once across eight shards. Longest shard: 1,562.64 seconds.
+[Compact receipts and hashes](exhaustive.json). Reproduce with:
+
+```sh
+UV_PROJECT_ENVIRONMENT=/home/avist/Projects/r0/.venv \
+  make test-all TEST_JOBS=8 TEST_OUT=/tmp/r0-process-exhaustive-fresh
+```
+
+The retained console log is `/tmp/r0-process-exhaustive-console.log`. No runtime
+source changed after these checks; the final publication adds only the pinned
+notebook and verification evidence.
+
+## Frozen-source local packet
+
+Source `5e4f813c0704ec58ddd5eb09428156f21338791d` was clean, with an empty
+source patch. `/tmp/r0-process-final` completed all 27 attempts in 213.513275
+seconds: two batch pilots, one separate diagnostic and 24 comparisons. All
+comparison verdicts are CPU_ONLY. [Compact local summary](local-summary.json).
+
+The independent audit script passed: 26,304 measured query targets and 224
+consumed generation indices checked across backends and repeats. It also checked
+the per-generator cohort and pipeline-stage arithmetic. Report SHA-256:
+`0c14e2bb61cc35043c03f29f9b64de96103040d0edeceb9c7ac1e1e68adbe614`.
+The diagnostic retained a Python profile and an 8.1-MiB CPU operator trace; CPU
+copy events do not establish CUDA transfer timing.
+
+For this small CPU-only workload, median query-target throughput was 846.09 for
+two processes versus 180.33 for two threads. This is a local observation, not an
+estimate of the improvement on the target GPU workload.
+
+The copied packet `/tmp/r0-process-final-copy` passed copy/readback and the same
+raw audit. All 282 payload files matched; the payload contained 14,788,521 bytes. Supervised transfer cost was
+4.131484 seconds; cumulative custody was 217.644759 / 600 seconds. Local mounted
+filesystem copying does not establish hosted Drive durability.
+
+```sh
+python3 scripts/audit_supply_packet.py /tmp/r0-process-final
+UV_PROJECT_ENVIRONMENT=/home/avist/Projects/r0/.venv \
+  python3 scripts/run_check.py python scripts/delivery_transfer.py \
+  --source /tmp/r0-process-final --destination /tmp/r0-process-copy-fresh
+python3 scripts/audit_supply_packet.py /tmp/r0-process-copy-fresh
+```
+
+An independent reviewer also recomputed the raw evidence, including exact worker
+PID counts, per-generator cohorts and copy hashes. The retained
+[independent audit program](independent_audit.py) is formatting-normalized and
+uses the packet paths above. Run it with:
+
+```sh
+python3 docs/verification/issue33-processes/independent_audit.py
+```
+
+Its copy listing includes five expected source-only transfer bookkeeping files;
+`copy_mismatches` must be empty. It is an additional review program, not the
+notebook's supported audit interface.
+
+The final notebook pins the source above, has empty outputs, compiles all code
+cells, passes Ruff lint/format and regenerates byte-for-byte from
+`scripts/build_supply_notebook.py`.
+
 
 ## Reproduction
 

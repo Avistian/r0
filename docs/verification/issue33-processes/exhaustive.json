@@ -1,0 +1,76 @@
+{
+  "status": "PASS",
+  "source_revision": "5e4f813c0704ec58ddd5eb09428156f21338791d",
+  "command": "UV_PROJECT_ENVIRONMENT=/home/avist/Projects/r0/.venv make test-all TEST_JOBS=8 TEST_OUT=/tmp/r0-process-exhaustive",
+  "passed": 9336,
+  "skipped": 1,
+  "cases": 9337,
+  "exactly_once": true,
+  "shards": [
+    {
+      "shard": 0,
+      "passed": 1281,
+      "skipped": 1,
+      "cases": 1282,
+      "receipt_sha256": "82c7e32961a25f1c8f621362316d6cd70e038474aef0aabb7edfc4d37847df2e",
+      "seconds": 1390.06
+    },
+    {
+      "shard": 1,
+      "passed": 1136,
+      "skipped": 0,
+      "cases": 1136,
+      "receipt_sha256": "4658569921a1b8d75c16cbedc4b9b7834708f66351009de0eccd6a0f622aab5c",
+      "seconds": 1351.23
+    },
+    {
+      "shard": 2,
+      "passed": 1194,
+      "skipped": 0,
+      "cases": 1194,
+      "receipt_sha256": "6534faa7f0f3685843b8d1449c00c8e2c98ef4f3f394acf378a6a74d12135ede",
+      "seconds": 1457.34
+    },
+    {
+      "shard": 3,
+      "passed": 1150,
+      "skipped": 0,
+      "cases": 1150,
+      "receipt_sha256": "d7cb4ad6d7a988e33662686eb6717f1a6f8d282a944ced51c7293244c0cdeb98",
+      "seconds": 1451.21
+    },
+    {
+      "shard": 4,
+      "passed": 1003,
+      "skipped": 0,
+      "cases": 1003,
+      "receipt_sha256": "9ae56c32c22de3de5f32f0d5463674832f116c2de2fa1f04fb4c018533aff8dd",
+      "seconds": 1508.22
+    },
+    {
+      "shard": 5,
+      "passed": 1094,
+      "skipped": 0,
+      "cases": 1094,
+      "receipt_sha256": "7a976c923d8186993e4da131ab41756a7778f1b17114cc06f3eaee5de15d7132",
+      "seconds": 1387.23
+    },
+    {
+      "shard": 6,
+      "passed": 1240,
+      "skipped": 0,
+      "cases": 1240,
+      "receipt_sha256": "cc73acd8e37570ea52b8082abf297d3747ee856b6e8bded367fea1e56a770b36",
+      "seconds": 1398.3
+    },
+    {
+      "shard": 7,
+      "passed": 1238,
+      "skipped": 0,
+      "cases": 1238,
+      "receipt_sha256": "7325f14d94527fd5f97da12f06a4aaf1cb1d324a139f9b98a066877365e85600",
+      "seconds": 1562.64
+    }
+  ],
+  "console_log_sha256": "a946045912a43c1bb1b727e546a17570e6d0dab9c38a2c0152f79f0cc6d30b58"
+}

@@ -1,0 +1,79 @@
+{
+  "status": "PASS",
+  "attempts": 24,
+  "measured_targets": 26304,
+  "distinct_generation_indices_checked": 224,
+  "report_sha256": "0c14e2bb61cc35043c03f29f9b64de96103040d0edeceb9c7ac1e1e68adbe614",
+  "scope": "raw task identities across workers/repeats, queue bounds, warmup exclusion, counts and throughput arithmetic",
+  "source_revision": "5e4f813c0704ec58ddd5eb09428156f21338791d",
+  "source_patch_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "campaign_seconds": 213.5132752599966,
+  "selected_batch_size": 4,
+  "conditions": {
+    "processes-w1-q4": {
+      "max_data_wait_fraction": 0.6922625863765585,
+      "median_targets_per_second": 439.43811520096364,
+      "n": 3,
+      "throughput_ratio_lower": 0.32436097139469783,
+      "throughput_ratio_upper": 0.4620954521674291,
+      "verdict": "CPU_ONLY"
+    },
+    "processes-w2-q4": {
+      "max_data_wait_fraction": 0.4249554623756123,
+      "median_targets_per_second": 846.0912393963675,
+      "n": 3,
+      "throughput_ratio_lower": 0.6351911448997679,
+      "throughput_ratio_upper": 0.8928223990157051,
+      "verdict": "CPU_ONLY"
+    },
+    "processes-w4-q4": {
+      "max_data_wait_fraction": 0.40597543172861156,
+      "median_targets_per_second": 852.9535844975585,
+      "n": 3,
+      "throughput_ratio_lower": 0.6423199929329226,
+      "throughput_ratio_upper": 0.893853567165551,
+      "verdict": "CPU_ONLY"
+    },
+    "resident": {
+      "max_data_wait_fraction": 0.047865493561469845,
+      "median_targets_per_second": 1061.9322136755154,
+      "n": 3,
+      "throughput_ratio_lower": 0.7237742546570232,
+      "throughput_ratio_upper": 1.381646271010113,
+      "verdict": "CPU_ONLY"
+    },
+    "threads-w1-q4": {
+      "max_data_wait_fraction": 0.24488421727840515,
+      "median_targets_per_second": 240.62117793303017,
+      "n": 3,
+      "throughput_ratio_lower": 0.17758214617087542,
+      "throughput_ratio_upper": 0.2620376818616214,
+      "verdict": "CPU_ONLY"
+    },
+    "threads-w2-q4": {
+      "max_data_wait_fraction": 0.19068905221603075,
+      "median_targets_per_second": 180.32948386708622,
+      "n": 3,
+      "throughput_ratio_lower": 0.13080861675082722,
+      "throughput_ratio_upper": 0.20939486853689263,
+      "verdict": "CPU_ONLY"
+    },
+    "threads-w4-q4": {
+      "max_data_wait_fraction": 0.3545621840198275,
+      "median_targets_per_second": 197.61330294756948,
+      "n": 3,
+      "throughput_ratio_lower": 0.14611690589732987,
+      "throughput_ratio_upper": 0.2062035173313403,
+      "verdict": "CPU_ONLY"
+    },
+    "w1-q1": {
+      "max_data_wait_fraction": 0.7729766425556126,
+      "median_targets_per_second": 286.00055780258157,
+      "n": 3,
+      "throughput_ratio_lower": 0.18828592071016756,
+      "throughput_ratio_upper": 0.31074714656494895,
+      "verdict": "CPU_ONLY"
+    }
+  },
+  "hosted_gpu": "NOT_RUN"
+}
