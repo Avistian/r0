@@ -153,3 +153,37 @@ def learning_acceptance(pairs: Sequence[tuple[dict[str, Any], dict[str, Any]]]) 
         "kinds": kinds,
         "shuffle_improvements": shuffled,
     }
+
+
+def learning_curve_point(rows: Sequence[dict[str, Any]]) -> dict[str, Any]:
+    """Fixed-checkpoint diagnostics; grouping never fits or selects a predictor."""
+    groups: dict[tuple[int, int], list[dict[str, Any]]] = {}
+    for row in rows:
+        if row["kind"] != "binary":
+            continue
+        episode = row["episode"]
+        positive = episode["classes"][1]
+        context = episode["context_targets"]
+        key = (len(context), sum(str(value) == positive for value in context))
+        groups.setdefault(key, []).append(row)
+    counts: list[dict[str, Any]] = []
+    for (context_rows, ones), samples in sorted(groups.items()):
+        counts.append(
+            {
+                "context_rows": context_rows,
+                "ones": ones,
+                "episodes": len(samples),
+                "predicted_probability": mean(
+                    probability[1] for row in samples for probability in row["predictions"]
+                ),
+                "oracle_probability": mean(
+                    probability[1] for row in samples for probability in row["oracle_predictions"]
+                ),
+                "observed_query_fraction": mean(
+                    str(value) == row["episode"]["classes"][1]
+                    for row in samples
+                    for value in row["episode"]["query_targets"]
+                ),
+            }
+        )
+    return {"metrics": summarize(rows), "binary_context_counts": counts}

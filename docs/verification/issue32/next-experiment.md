@@ -1,7 +1,8 @@
 # Proposed next experiment for issue 32
 
-Status: PROPOSAL ONLY. Not an accepted specification revision or authority to
-launch training. The original Colab result remains FAIL and the 5% gate is unchanged.
+Status: historical proposal, subsequently accepted by the user on 2026-12-10.
+The [approved v2 specification](../../specs/0032-training-v2.md) governs implementation.
+The original Colab result remains FAIL and the 5% gate is unchanged.
 
 ## What the archive establishes
 

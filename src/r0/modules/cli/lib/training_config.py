@@ -15,7 +15,14 @@ from r0.modules.generation import (
     request_from_dict,
 )
 from r0.modules.model import LearnerConfig
-from r0.modules.training import TrainingConfig, verification_config
+from r0.modules.training import TrainingConfig, VerificationProfile, verification_config
+
+VERIFICATION_PROFILES: dict[str, VerificationProfile] = {
+    "cpu-smoke": "cpu",
+    "colab-verification": "colab",
+    "cpu-smoke-v2": "cpu-v2",
+    "colab-verification-v2": "colab-v2",
+}
 
 
 def load_training_document(path: Path) -> tuple[dict[str, Any], TrainingConfig]:
@@ -31,11 +38,7 @@ def load_training_document(path: Path) -> tuple[dict[str, Any], TrainingConfig]:
     }:
         raise ValueError("unknown training document fields")
     data = cast(dict[str, Any], data)
-    if data.get("version") != 1 or data.get("mode") not in (
-        "train",
-        "cpu-smoke",
-        "colab-verification",
-    ):
+    if data.get("version") != 1 or data.get("mode") not in {"train", *VERIFICATION_PROFILES}:
         raise ValueError("training requires version 1 and an explicit mode")
     values = dict(data.get("training", {}))
     allowed = {field.name for field in fields(TrainingConfig)} - {"model"}
@@ -47,9 +50,8 @@ def load_training_document(path: Path) -> tuple[dict[str, Any], TrainingConfig]:
         values["max_wall_seconds"] = values.pop("max_wall_minutes") * 60
     config = TrainingConfig(**values, model=LearnerConfig(**data.get("model", {})))
     if data["mode"] != "train":
-        colab = data["mode"] == "colab-verification"
         expected = verification_config(
-            "colab" if colab else "cpu",
+            VERIFICATION_PROFILES[data["mode"]],
             tracking=config.tracking,
             project=config.project,
             entity=config.entity,

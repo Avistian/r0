@@ -1,15 +1,22 @@
 """Predeclared CPU smoke and human-started Colab acceptance packets."""
 
+from collections.abc import Callable, Sequence
 from dataclasses import asdict, replace
 from pathlib import Path
 from typing import Any, Literal
 
 import torch
 
+from r0.modules.episodes import Episode
 from r0.modules.training.lib.budget import Budget
 from r0.modules.training.lib.checkpoints import digest, write_json
-from r0.modules.training.lib.contracts import verification_config
-from r0.modules.training.lib.diagnostics import evaluate_episodes, learning_acceptance, summarize
+from r0.modules.training.lib.contracts import VerificationProfile, verification_config
+from r0.modules.training.lib.diagnostics import (
+    evaluate_episodes,
+    learning_acceptance,
+    learning_curve_point,
+    summarize,
+)
 from r0.modules.training.lib.execution import prepare_device
 from r0.modules.training.lib.recovery import failure_demonstrations, recovery_pair
 from r0.modules.training.lib.report import write_report
@@ -20,7 +27,9 @@ SEEDS = (3201, 3202, 3203)
 HELDOUT_SEED = 320032
 
 
-def _advance(trainer: Trainer, count: int) -> None:
+def _advance(
+    trainer: Trainer, count: int, after_step: Callable[[Trainer], None] | None = None
+) -> None:
     import time
 
     last = time.monotonic()
@@ -38,24 +47,81 @@ def _advance(trainer: Trainer, count: int) -> None:
             trainer.checkpoint()
             last = time.monotonic()
             last_step = trainer.steps
+        if after_step is not None:
+            after_step(trainer)
     if trainer.steps != last_step:
         trainer.checkpoint()
+
+
+def run_learning_stage(
+    trainer: Trainer, heldout: Sequence[Episode], *, measure_every: int | None = None
+) -> tuple[dict[str, Any], dict[str, Any]]:
+    """Run one fresh bounded stage; only final weights supply its returned scores."""
+    if trainer.steps or (trainer.out / "initial.json").exists():
+        raise ValueError("learning stage requires a fresh trainer and output")
+    if not heldout:
+        raise ValueError("learning stage requires held-out episodes")
+    if measure_every is not None and (type(measure_every) is not int or measure_every <= 0):
+        raise ValueError("measurement interval must be a positive integer")
+    latest: list[dict[str, Any]] | None = None
+
+    def save_point(rows: list[dict[str, Any]]) -> None:
+        point = {
+            "step": trainer.steps,
+            "learning_rate": float(trainer.optimizer.param_groups[0]["lr"]),
+            **learning_curve_point(rows),
+        }
+        directory = trainer.out / "curve"
+        directory.mkdir(exist_ok=True)
+        write_json(directory / f"step-{trainer.steps:08d}.json", point)
+        trainer.journal.event("validation", **point)
+        trainer.journal.send({"validation": point["metrics"]}, step=trainer.steps)
+
+    def observe(current: Trainer) -> None:
+        nonlocal latest
+        assert measure_every is not None
+        if current.steps % measure_every == 0 or current.steps == current.config.max_steps:
+            latest = evaluate_episodes(current.model, heldout)
+            save_point(latest)
+
+    status = "FAIL"
+    trainer.budget.start()
+    try:
+        before = evaluate_episodes(trainer.model, heldout)
+        write_json(trainer.out / "initial.json", before)
+        if measure_every is not None:
+            save_point(before)
+        _advance(trainer, trainer.config.max_steps, observe if measure_every is not None else None)
+        after = latest if latest is not None else evaluate_episodes(trainer.model, heldout)
+        write_json(trainer.out / "final.json", after)
+        trainer.journal.send({"validation": summarize(after)}, step=trainer.steps)
+        trainer.budget.check()
+        status = "PASS"
+        return summarize(before), summarize(after)
+    except (ValueError, RuntimeError, OSError) as error:
+        if "budget" in str(error):
+            status = "INCOMPLETE"
+        raise
+    finally:
+        try:
+            trainer.finish(status)
+        finally:
+            trainer.budget.pause()
 
 
 def verify_training(
     out: Path,
     *,
-    profile: Literal["cpu", "colab"] = "cpu",
+    profile: VerificationProfile = "cpu",
     tracking: Literal["disabled", "offline", "online"] = "offline",
     project: str = "r0",
     entity: str | None = None,
 ) -> dict[str, Any]:
-    if profile not in ("cpu", "colab"):
-        raise ValueError("verification profile must be cpu or colab")
     if (out / "manifest.json").exists():
         raise ValueError("verification packet already exists; preserve it rather than rerunning")
-    colab = profile == "colab"
     config = verification_config(profile, tracking=tracking, project=project, entity=entity)
+    colab = config.device == "cuda"
+    protocol = "v2-linear-cooldown" if profile.endswith("-v2") else "v1-constant"
     prepare_device(config)
     budget = Budget(
         out / "budget.json",
@@ -68,6 +134,7 @@ def verify_training(
     manifest = {
         "version": 1,
         "profile": profile,
+        "protocol": protocol,
         "seeds": seeds,
         "heldout_seed": HELDOUT_SEED,
         "heldout_count_per_kind": 256 if colab else 0,
@@ -84,10 +151,14 @@ def verify_training(
     result: dict[str, Any] = {
         "status": "INCOMPLETE",
         "profile": profile,
+        "protocol": protocol,
         "overfit": [],
         "learning_acceptance": "NOT_RUN",
         "hosted_walkthrough": "NOT_RUN",
         "manifest_sha256": digest(out / "manifest.json"),
+        "learning_curve_steps": list(range(0, 801, 100))
+        if colab and protocol == "v2-linear-cooldown"
+        else [],
     }
     try:
         for seed in seeds:
@@ -134,14 +205,13 @@ def verify_training(
                     out / f"learning-{seed}",
                     budget=budget,
                 )
-                before = evaluate_episodes(trainer.model, heldout)
-                write_json(trainer.out / "initial.json", before)
-                _advance(trainer, 800)
-                after = evaluate_episodes(trainer.model, heldout)
-                write_json(trainer.out / "final.json", after)
-                pairs.append((summarize(before), summarize(after)))
-                trainer.journal.send({"validation": summarize(after)}, step=trainer.steps)
-                trainer.finish()
+                pairs.append(
+                    run_learning_stage(
+                        trainer,
+                        heldout,
+                        measure_every=100 if protocol == "v2-linear-cooldown" else None,
+                    )
+                )
             result["learning_acceptance"] = learning_acceptance(pairs)
         passed = (
             all(row["status"] == "PASS" for row in result["overfit"])

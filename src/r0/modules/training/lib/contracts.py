@@ -7,6 +7,8 @@ from typing import Literal, Protocol
 from r0.modules.episodes import Episode
 from r0.modules.model import LearnerConfig
 
+VerificationProfile = Literal["cpu", "colab", "cpu-v2", "colab-v2"]
+
 
 @dataclass(frozen=True)
 class TrainingConfig:
@@ -16,6 +18,7 @@ class TrainingConfig:
     max_memory_gib: float = 2.0
     device: str = "cpu"
     learning_rate: float = 0.001
+    learning_rate_schedule: Literal["constant", "linear-cooldown"] = "constant"
     weight_decay: float = 0.01
     clip_norm: float = 1.0
     checkpoint_steps: int = 25
@@ -43,12 +46,24 @@ class TrainingConfig:
                 raise ValueError(f"{name} must be finite and positive")
         if not math.isfinite(self.weight_decay) or self.weight_decay < 0:
             raise ValueError("weight_decay must be finite and nonnegative")
+        if self.learning_rate_schedule not in ("constant", "linear-cooldown"):
+            raise ValueError("unknown learning-rate schedule")
         if self.device not in ("cpu", "cuda"):
             raise ValueError("device must be cpu or cuda")
         if self.tracking not in ("disabled", "offline", "online"):
             raise ValueError("unknown tracking mode")
         if type(self.overfit) is not bool or not self.project:
             raise ValueError("invalid overfit or tracking project")
+
+    def rate_for_update(self, update: int) -> float:
+        """One-indexed stage-local update; progress and config fully determine LR."""
+        if type(update) is not int or not 1 <= update <= self.max_steps:
+            raise ValueError("learning-rate update is outside the stage")
+        half = self.max_steps // 2
+        if self.learning_rate_schedule == "constant" or update <= half:
+            return self.learning_rate
+        fraction = (update - half) / (self.max_steps - half)
+        return self.learning_rate * (1 - 0.9 * fraction)
 
 
 @dataclass(frozen=True)
@@ -84,14 +99,15 @@ def verification_config(
     project: str = "r0",
     entity: str | None = None,
 ) -> TrainingConfig:
-    if profile not in ("cpu", "colab"):
-        raise ValueError("verification profile must be cpu or colab")
-    colab = profile == "colab"
+    if profile not in ("cpu", "colab", "cpu-v2", "colab-v2"):
+        raise ValueError("unknown verification profile")
+    colab = profile in ("colab", "colab-v2")
     return TrainingConfig(
         max_steps=3000 if colab else 256,
         max_wall_seconds=1800 if colab else 300,
         max_memory_gib=8 if colab else 2,
         device="cuda" if colab else "cpu",
+        learning_rate_schedule="linear-cooldown" if profile.endswith("-v2") else "constant",
         tracking=tracking,
         project=project,
         entity=entity,

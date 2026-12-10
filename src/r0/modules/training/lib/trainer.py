@@ -82,6 +82,9 @@ class Trainer:
         episodes: tuple[Episode, ...] = ()
         try:
             self.budget.reserve_update()
+            learning_rate = self.config.rate_for_update(self.steps + 1)
+            for group in self.optimizer.param_groups:
+                group["lr"] = learning_rate
             episodes = self.source.next_batch()
             self.optimizer.zero_grad(set_to_none=True)
             self.model.train()
@@ -142,7 +145,7 @@ class Trainer:
             float(loss.detach()),
             float(norm),
             delta,
-            self.config.learning_rate,
+            float(self.optimizer.param_groups[0]["lr"]),
             time.monotonic() - start,
         )
 

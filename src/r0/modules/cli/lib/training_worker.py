@@ -6,7 +6,11 @@ import sys
 from pathlib import Path
 from types import FrameType
 
-from r0.modules.cli.lib.training_config import GeneratedSource, load_training_document
+from r0.modules.cli.lib.training_config import (
+    VERIFICATION_PROFILES,
+    GeneratedSource,
+    load_training_document,
+)
 from r0.modules.training import (
     request_stop,
     run_training,
@@ -35,7 +39,7 @@ def main() -> None:
             )
         result = verify_training(
             out,
-            profile="cpu" if document["mode"] == "cpu-smoke" else "colab",
+            profile=VERIFICATION_PROFILES[document["mode"]],
             tracking=config.tracking,
             project=config.project,
             entity=config.entity,

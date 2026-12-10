@@ -1,12 +1,24 @@
 """CPU verification emits actual overfit and paired-recovery evidence."""
 
+import json
 from pathlib import Path
 
-from r0.modules.training import verify_training
+import pytest
+
+from r0.modules.training import VerificationProfile, verify_training
 
 
-def test_cpu_verification_preserves_learning_and_recovery_dispositions(tmp_path: Path) -> None:
-    report = verify_training(tmp_path, profile="cpu", tracking="disabled")
+@pytest.mark.parametrize("profile", ["cpu", "cpu-v2"])
+def test_cpu_verification_preserves_learning_and_recovery_dispositions(
+    tmp_path: Path, profile: VerificationProfile
+) -> None:
+    report = verify_training(tmp_path, profile=profile, tracking="disabled")
+    if profile == "cpu-v2":
+        assert report["protocol"] == "v2-linear-cooldown"
+        assert report["recovery"]["comparisons"][-1]["learning_rate"] == pytest.approx(0.0001)
+        manifest = json.loads((tmp_path / "manifest.json").read_text())
+        assert manifest["config"]["learning_rate_schedule"] == "linear-cooldown"
+    assert report["status"] == "PASS"
     assert report["learning_acceptance"] == "NOT_RUN"
     assert report["recovery"]["status"] == "PASS"
     assert report["budget"]["updates"] == 211

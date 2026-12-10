@@ -1,0 +1,10 @@
+version = 1
+mode = "colab-verification-v2"
+
+[training]
+max_steps = 3000
+max_wall_minutes = 30
+max_memory_gib = 8
+device = "cuda"
+learning_rate_schedule = "linear-cooldown"
+tracking = "offline"
