@@ -101,6 +101,9 @@ def _decode(value: Any, tensors: dict[str, NDArray[Any]], used: set[str]) -> Any
 
 def save_checkpoint(root: Path, state: dict[str, Any]) -> Path:
     root.mkdir(parents=True, exist_ok=True)
+    previous, _ = _completed_checkpoints(root)
+    sequence = max((order[0] for order, _ in previous), default=0) + 1
+    state = {**state, "checkpoint_sequence": sequence}
     name = f"step-{state['steps']:08d}-{uuid.uuid4().hex}"
     temporary, final = root / f".pending-{name}", root / name
     temporary.mkdir()
@@ -121,14 +124,8 @@ def save_checkpoint(root: Path, state: dict[str, Any]) -> Path:
     write_json(temporary / "complete.json", {"manifest": digest(temporary / "manifest.json")})
     temporary.rename(final)
     # Only complete, validated recovery checkpoints participate in rotation.
-    candidates: list[Path] = []
-    for path in root.glob("step-*"):
-        try:
-            load_checkpoint(path)
-            candidates.append(path)
-        except (ValueError, OSError):
-            continue
-    for path in sorted(candidates, key=lambda p: p.stat().st_mtime_ns)[:-2]:
+    candidates, _ = _completed_checkpoints(root)
+    for _, path in candidates[:-2]:
         if not (path / "published.json").exists():
             shutil.rmtree(path)
     return final
@@ -159,16 +156,28 @@ def load_checkpoint(path: Path) -> dict[str, Any]:
         raise ValueError(f"incomplete or invalid checkpoint: {path}") from error
 
 
+def _completed_checkpoints(root: Path) -> tuple[list[tuple[tuple[int, int, str], Path]], list[str]]:
+    candidates: list[tuple[tuple[int, int, str], Path]] = []
+    rejected: list[str] = []
+    for path in sorted(root.glob("step-*")):
+        try:
+            state = load_checkpoint(path)
+            sequence, steps = state.get("checkpoint_sequence", 0), state["steps"]
+            if type(sequence) is not int or sequence < 0 or type(steps) is not int or steps < 0:
+                raise ValueError("invalid checkpoint ordering metadata")
+            # Legacy saves have no sequence: use committed steps, never mutable mtimes.
+            candidates.append(((sequence, steps, path.name), path))
+        except (ValueError, OSError, KeyError) as error:
+            rejected.append(f"{path}: {error}")
+    return sorted(candidates), rejected
+
+
 def resolve_checkpoint(path: Path) -> tuple[Path, list[str]]:
     if path.name.startswith("step-") or (path / "complete.json").exists():
         load_checkpoint(path)
         return path, []
     root = path / "checkpoints" if (path / "checkpoints").is_dir() else path
-    rejected: list[str] = []
-    for candidate in sorted(root.glob("step-*"), key=lambda p: p.stat().st_mtime_ns, reverse=True):
-        try:
-            load_checkpoint(candidate)
-            return candidate, rejected
-        except (ValueError, OSError) as error:
-            rejected.append(f"{candidate}: {error}")
+    candidates, rejected = _completed_checkpoints(root)
+    if candidates:
+        return candidates[-1][1], rejected
     raise ValueError(f"no complete valid checkpoint in {path}; rejected {rejected}")
