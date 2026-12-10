@@ -1,0 +1,46 @@
+...FF                                                                    [100%]
+=================================== FAILURES ===================================
+________ test_final_save_preserves_the_previous_checkpoint_boundary[4] _________
+
+tmp_path = PosixPath('/tmp/pytest-of-avist/pytest-42/test_final_save_preserves_the_1')
+steps = 4
+
+    @pytest.mark.parametrize("steps", [3, 4])
+    def test_final_save_preserves_the_previous_checkpoint_boundary(tmp_path: Path, steps: int) -> None:
+        from r0.modules.training import Trainer
+    
+        report = run_training(
+            TrainingConfig(max_steps=steps, checkpoint_steps=2, tracking="disabled"), tmp_path
+        )
+        final = Path(report["checkpoint"])
+        (final / "tensors.npz").write_bytes(b"corrupt final snapshot")
+        restored = Trainer.resume(tmp_path, tmp_path)
+>       assert restored.steps == 2
+E       assert 4 == 2
+E        +  where 4 = <r0.modules.training.lib.trainer.Trainer object at 0xf38741cf4170>.steps
+
+tests/training/test_run.py:47: AssertionError
+______ test_cpu_verification_preserves_learning_and_recovery_dispositions ______
+
+tmp_path = PosixPath('/tmp/pytest-of-avist/pytest-42/test_cpu_verification_preserve0')
+
+    def test_cpu_verification_preserves_learning_and_recovery_dispositions(tmp_path: Path) -> None:
+        report = verify_training(tmp_path, profile="cpu", tracking="disabled")
+        assert report["learning_acceptance"] == "NOT_RUN"
+        assert report["recovery"]["status"] == "PASS"
+        assert report["budget"]["updates"] == 211
+        assert report["overfit"][0]["steps"] == 100
+        assert (tmp_path / "manifest.json").is_file()
+        assert (tmp_path / "report.html").is_file()
+        checkpoints = sorted((tmp_path / "overfit-3201" / "checkpoints").glob("step-*"))
+>       assert [int(path.name.split("-")[1]) for path in checkpoints] == [75, 100]
+E       assert [100, 100] == [75, 100]
+E         
+E         At index 0 diff: 100 != 75
+E         Use -v to get more diff
+
+tests/training/test_verification.py:17: AssertionError
+=========================== short test summary info ============================
+FAILED tests/training/test_run.py::test_final_save_preserves_the_previous_checkpoint_boundary[4]
+FAILED tests/training/test_verification.py::test_cpu_verification_preserves_learning_and_recovery_dispositions
+2 failed, 3 passed in 15.34s

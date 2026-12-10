@@ -99,3 +99,18 @@ hosted training, online W&B and Drive recovery remain unverified.
 
 #32 remains open until all specified learning/recovery and user-started hosted
 walkthrough evidence exists. Forward-pass timings are not training throughput.
+
+## Follow-up after inspecting the full Colab archive
+
+The user-supplied [archive analysis](archive-analysis.md) confirms the binary
+acceptance failure. [CPU analysis of saved models](binary-gradient-diagnosis.json)
+adds gradient-alignment and deterministic-stream diagnostics without weight updates.
+The [next-experiment proposal](next-experiment.md) is not an approved revision.
+
+The duplicate-final-save defect is now corrected in ordinary execution, verification
+learning/overfit stages and paired recovery. Public-boundary RED/GREEN checks cover
+corrupt-final fallback to a distinct earlier boundary, retained overfit steps75/100,
+and retained recovery steps25/50 for both branches. All 21 focused training/CLI
+tests passed. Both independent reviewers found no remaining issue in the correction.
+Previously discarded checkpoints are not recoverable; the original failed archive
+and its acceptance disposition remain unchanged.
