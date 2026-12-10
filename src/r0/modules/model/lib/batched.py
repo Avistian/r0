@@ -61,27 +61,41 @@ def forward_group(model: "TinyLearner", views: list[PredictorView]) -> tuple[Pre
     raw = model.regression_output(hidden) if regression else model.class_output(hidden)
     if not bool(torch.isfinite(raw).all()):
         raise ValueError("nonfinite model output")
+    if regression:
+        scales = torch.tensor([p.scale for p in packed], device=raw.device, dtype=torch.float64)
+        locations = torch.tensor(
+            [p.location for p in packed], device=raw.device, dtype=torch.float64
+        )
+        decoded = raw.to(torch.float64) * scales[:, None, None] + locations[:, None, None]
+        if not bool(torch.isfinite(decoded).all()):
+            raise ValueError("regression inverse scaling exceeds finite float64 range")
+        values = decoded.sort(dim=-1).values
+    else:
+        class_counts = torch.tensor([len(view.classes) for view in views], device=raw.device)
+        valid = (
+            torch.arange(model.config.max_classes, device=raw.device)[None, :]
+            < class_counts[:, None]
+        )
+        values = torch.softmax(raw.masked_fill(~valid[:, None, :], -torch.inf), -1)
     results: list[Prediction] = []
     for i, (view, p) in enumerate(zip(views, packed, strict=True)):
         if regression:
-            decoded = raw[i].to(torch.float64) * p.scale + p.location
-            if not bool(torch.isfinite(decoded).all()):
-                raise ValueError("regression inverse scaling exceeds finite float64 range")
-            quantiles = decoded.sort(dim=-1).values
             result = Prediction(
                 tuple(r.id for r in view.queries),
                 (),
-                quantiles[:, 9:10],
+                values[i, :, 9:10],
                 raw[i],
-                quantiles,
+                values[i],
                 tuple(j / 20 for j in range(1, 20)),
                 p.location,
                 p.scale,
             )
         else:
-            probabilities = torch.softmax(raw[i, :, : len(view.classes)], -1)
             result = Prediction(
-                tuple(r.id for r in view.queries), view.classes, probabilities, raw[i]
+                tuple(r.id for r in view.queries),
+                view.classes,
+                values[i, :, : len(view.classes)],
+                raw[i],
             )
         results.append(result)
     return tuple(results)
