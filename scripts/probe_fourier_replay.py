@@ -80,7 +80,23 @@ baseline = generate_fourier(recipe, seed=27, task_id=0)
 
 class OrderProbe:
     def pytest_collection_modifyitems(self, items):
-        items.sort(key=lambda item: item.nodeid)
+        files = {
+            "tests/cli/test_train_v2.py",
+            "tests/diagnostics/test_diagnostics.py",
+            "tests/explorer/test_functional_session.py",
+            "tests/explorer/test_observed_record_generation.py",
+            "tests/explorer/test_pipeline_workbench.py",
+            "tests/explorer/test_sampled_population_workbench.py",
+            "tests/explorer/test_seed_diversity.py",
+            "tests/explorer/test_typed_parent_topology_workbench.py",
+            "tests/generation/test_direct_forest_campaign.py",
+            "tests/generation/test_failure_categories.py",
+            "tests/generation/test_family_runs.py",
+        }
+        items[:] = sorted(
+            [item for item in items if item.nodeid.split("::")[0] in files],
+            key=lambda item: item.nodeid,
+        )
 
     def pytest_runtest_teardown(self, item):
         actual = generate_fourier(recipe, seed=27, task_id=0)
@@ -88,24 +104,4 @@ class OrderProbe:
         assert error < 1e-10, f"Fourier score drift after {item.nodeid}: {error}"
 
 
-raise SystemExit(
-    pytest.main(
-        [
-            "-x",
-            "-q",
-            *[
-                "tests/cli/test_train_v2.py",
-                "tests/diagnostics/test_diagnostics.py",
-                "tests/explorer/test_functional_session.py",
-                "tests/explorer/test_observed_record_generation.py",
-                "tests/explorer/test_pipeline_workbench.py",
-                "tests/explorer/test_sampled_population_workbench.py",
-                "tests/explorer/test_seed_diversity.py",
-                "tests/explorer/test_typed_parent_topology_workbench.py",
-                "tests/generation/test_direct_forest_campaign.py",
-                "tests/generation/test_failure_categories.py",
-            ],
-        ],
-        plugins=[OrderProbe()],
-    )
-)
+raise SystemExit(pytest.main(["-x", "-q"], plugins=[OrderProbe()]))
