@@ -1,0 +1,70 @@
+{
+  "family": "analytic/gp",
+  "rows": 1024,
+  "features": 64,
+  "seed": 173,
+  "limits": "production",
+  "hash_only": true,
+  "rss_bytes": 4294967296,
+  "status": "COMPLETED",
+  "training_eligible": true,
+  "actual_shape": [
+    1024,
+    64
+  ],
+  "array_hashes": {
+    "inputs": {
+      "sha256": "2c43ee8b000c45b586920a7b8f1b673d7935b8a1debf29462da9e20a0a11d424",
+      "dtype": "float64",
+      "shape": [
+        1024,
+        64
+      ]
+    },
+    "targets": {
+      "sha256": "abdc440c15f538411362a7d7907b8972d6b4a092be01fa6f270d187efe83afa8",
+      "dtype": "float64",
+      "shape": [
+        1024
+      ]
+    },
+    "scores": {
+      "sha256": "abdc440c15f538411362a7d7907b8972d6b4a092be01fa6f270d187efe83afa8",
+      "dtype": "float64",
+      "shape": [
+        1024,
+        1
+      ]
+    },
+    "context_indices": {
+      "sha256": "45ac84e2a3867db84354d416860f33080734f6ae19f15a6e048b2c5d24b42531",
+      "dtype": "int64",
+      "shape": [
+        512
+      ]
+    },
+    "query_indices": {
+      "sha256": "4915051ee8175845a7ee78516c9cc323e7bb0cc3419d7e28d8c87c49c43ce16d",
+      "dtype": "int64",
+      "shape": [
+        512
+      ]
+    }
+  },
+  "recipe_sha256": "c8754dd0971f4119a4de343d918d0f0f2967f0148a2ed0572c205d0c88d99efe",
+  "source_task_id": "77dbd2258bf89492b5d63884e335300e83a75f728212ca68c61c0ad671784bf8",
+  "stage_seconds": {
+    "request": 0.003264580009272322,
+    "generation_validation": 20.310477570994408,
+    "hash": 0.0004059149941895157,
+    "archive": 1.1119991540908813e-06,
+    "total_after_import": 20.314149177997024
+  },
+  "peak_rss_bytes": 492675072,
+  "memory_estimate": "NOT_MEASURED: public generation receipt has no aggregate estimate",
+  "archive": {
+    "status": "NOT_RUN"
+  },
+  "variant": "after",
+  "repeat": 1
+}

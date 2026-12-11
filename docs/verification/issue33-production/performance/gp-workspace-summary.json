@@ -1,0 +1,35 @@
+{
+  "baseline_revision": "986087e545fe4e89ffefd09cf44d972c504354d3",
+  "baseline_source_sha256": "1a3b40953c81bf0749d0dcd51908dc2fdb8283801b44015e4b7b3e8d897ca72e",
+  "candidate_source_sha256": "705b900ab2ab57b2c4b63df89c9d61852723a37f0f970f1416ecc2b4a0f914b0",
+  "case": {
+    "family": "analytic/gp",
+    "rows": 1024,
+    "features": 64,
+    "seed": 173,
+    "task_id": 0,
+    "profile": "bounded-production-candidate-v2",
+    "numeric_threads": 1
+  },
+  "median_seconds": {
+    "before": 21.316095816000598,
+    "after": 20.310477570994408
+  },
+  "all_six_array_hashes_equal": true,
+  "all_six_recipe_hashes_equal": true,
+  "candidate_archive_members_equal_retained_census": true,
+  "memory_fixture": {
+    "rows": 1024,
+    "features": 3,
+    "kernel": "matern52",
+    "calibration_rows": 32,
+    "seed": 173,
+    "task_id": 0,
+    "tracemalloc_before_bytes": 108233714,
+    "tracemalloc_after_bytes": 44781975
+  },
+  "targeted_tests": {
+    "red": "workspace108233589 >80MiB",
+    "green": "45 tests passed:workspace and numerical refusal plus exact/multiscale/nonstationary GP"
+  }
+}
