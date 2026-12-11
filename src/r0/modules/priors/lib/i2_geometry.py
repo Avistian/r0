@@ -8,6 +8,7 @@ from dataclasses import asdict, dataclass, replace
 
 import numpy as np
 
+from r0.modules.priors.lib.bounded_activations import construction_policy
 from r0.modules.priors.lib.cauchy_graph import CauchyGraphPrior
 from r0.modules.priors.lib.exact_frozen_record import exact_frozen_equal
 from r0.modules.priors.lib.generator_snapshot import GeneratorSnapshot, snapshot_generator
@@ -153,17 +154,20 @@ def plan_i2_geometry_tail(
         (selected.topology, selected.observations, layout, widths, initial)
     )
     graph_request = geometry.graph_request(selected.topology.parents, layout, widths, limits=cap)
-    plan = sample_joint_graph_plan(
-        context,
-        "graph",
-        parents=selected.topology.parents,
-        widths=widths.widths,
-        calibration_rows=geometry.calibration_rows,
-        root_prior=geometry.root_prior,
-        function_prior=geometry.function_prior,
-        limits=cap,
-        composition=geometry.composition if isinstance(geometry, GeometryParentRequest) else None,
-    )
+    with construction_policy(geometry.version):
+        plan = sample_joint_graph_plan(
+            context,
+            "graph",
+            parents=selected.topology.parents,
+            widths=widths.widths,
+            calibration_rows=geometry.calibration_rows,
+            root_prior=geometry.root_prior,
+            function_prior=geometry.function_prior,
+            limits=cap,
+            composition=geometry.composition
+            if isinstance(geometry, GeometryParentRequest)
+            else None,
+        )
     pipelines = ()
     if (
         isinstance(geometry, GeometryPipelineRequest | GeometryParentRequest)

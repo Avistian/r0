@@ -2,6 +2,7 @@
 
 import numpy as np
 
+from r0.modules.priors.lib.bounded_activations import construction_policy
 from r0.modules.priors.lib.generator_snapshot import GeneratorSnapshot, snapshot_generator
 from r0.modules.priors.lib.geometry_graph_request import GeometryGraphRequest
 from r0.modules.priors.lib.geometry_parent_request import GeometryParentRequest
@@ -133,17 +134,18 @@ def materialize_geometry_tail(
     )
     child_limits = request.mechanism_limits((topology, observations, layout, widths, initial))
     graph_request = request.graph_request(topology.parents, layout, widths, limits=child_limits)
-    plan = sample_joint_graph_plan(
-        context,
-        "graph",
-        parents=topology.parents,
-        widths=widths.widths,
-        calibration_rows=request.calibration_rows,
-        root_prior=request.root_prior,
-        function_prior=request.function_prior,
-        limits=child_limits,
-        composition=request.composition if isinstance(request, GeometryParentRequest) else None,
-    )
+    with construction_policy(request.version):
+        plan = sample_joint_graph_plan(
+            context,
+            "graph",
+            parents=topology.parents,
+            widths=widths.widths,
+            calibration_rows=request.calibration_rows,
+            root_prior=request.root_prior,
+            function_prior=request.function_prior,
+            limits=child_limits,
+            composition=request.composition if isinstance(request, GeometryParentRequest) else None,
+        )
     pipeline_plans = ()
     pipeline_records: list[JointPipelineRealization] = []
     pipeline_prior = (

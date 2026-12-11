@@ -350,7 +350,12 @@ def test_cancellation_kills_descendants_after_worker_leader_has_exited(
         deadline = time.monotonic() + 2
         while time.monotonic() < deadline:
             status = Path(f"/proc/{child_pid}/status")
-            if not status.exists() or "State:\tZ" in status.read_text():
+            try:
+                observed = status.read_text()
+            except (FileNotFoundError, ProcessLookupError):
+                # Reaping can occur before open or during the /proc read itself.
+                break
+            if "State:\tZ" in observed:
                 break
             time.sleep(0.01)
         else:
@@ -358,4 +363,52 @@ def test_cancellation_kills_descendants_after_worker_leader_has_exited(
     finally:
         with suppress(ProcessLookupError):
             os.kill(child_pid, signal.SIGKILL)
+    assert all(process.poll() is not None for process in external_worker)
+
+
+@pytest.mark.parametrize("entry", ["status", "children"])
+def test_native_supervision_tolerates_process_disappearing_during_proc_read(
+    tmp_path: Path,
+    external_worker: list[subprocess.Popen[Any]],
+    monkeypatch: pytest.MonkeyPatch,
+    entry: str,
+) -> None:
+    original = Path.read_text
+    injected: list[str] = []
+
+    def read(path: Path, *args: Any, **kwargs: Any) -> str:
+        if (
+            not injected
+            and external_worker
+            and path.is_relative_to(Path(f"/proc/{external_worker[0].pid}"))
+            and path.name == entry
+        ):
+            injected.append(str(path))
+            raise ProcessLookupError("process disappeared during proc read")
+        return original(path, *args, **kwargs)
+
+    monkeypatch.setattr(Path, "read_text", read)
+    config = g.TabICLv2Config(checkout=tmp_path, rows=16, features=2, context_rows=8, count=1)
+    with g.TabICLv2Generator(config) as generator:
+        assert generator.generate(0).inputs.shape == (16, 2)
+    assert len(injected) == 1
+    assert all(process.poll() is not None for process in external_worker)
+
+
+def test_native_supervision_does_not_hide_other_proc_read_errors(
+    tmp_path: Path,
+    external_worker: list[subprocess.Popen[Any]],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    original = Path.read_text
+
+    def read(path: Path, *args: Any, **kwargs: Any) -> str:
+        if external_worker and path == Path(f"/proc/{external_worker[0].pid}/status"):
+            raise PermissionError("proc read denied")
+        return original(path, *args, **kwargs)
+
+    monkeypatch.setattr(Path, "read_text", read)
+    config = g.TabICLv2Config(checkout=tmp_path, rows=16, features=2, context_rows=8, count=1)
+    with pytest.raises(PermissionError, match="denied"), g.TabICLv2Generator(config) as generator:
+        generator.generate(0)
     assert all(process.poll() is not None for process in external_worker)

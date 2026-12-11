@@ -101,6 +101,10 @@ class DeliverySource:
             )
             return task
         except Exception as error:
+            error.add_note(
+                f"Synthetic request: family={spec.stratum}, seed={spec.request.seed}, "
+                f"task_index={spec.request.start}, request_identity={spec.identity}"
+            )
             self.events.emit(
                 "rejected",
                 key=spec.identity,

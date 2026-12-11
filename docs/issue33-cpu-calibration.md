@@ -1,9 +1,29 @@
-# Next run: CPU-only calibration of the longer workload
+# Candidate: CPU-only calibration with bounded activations
 
 The medium A100 smoke passed. Before another GPU benchmark, prepare and audit a
 96-dataset workload on CPU. This uses the same four families, 4,096 × 64 tables,
 medium learner configuration and batch four. It deliberately extends the finite
 schedule from 16 to 96 datasets; it is not a new GPU performance result.
+
+**The local 96-task preparation passed**, including archive reload and request
+matching for every task. Inventory audit, compact export, learner-dimension
+checks and eight-task rolling startup also passed locally. See the [retained evidence](verification/issue33-bounded-production/README.md).
+A local reproduction of the original-law failure stopped at task index 27 on
+exponential overflow; the hosted trace does not identify its failed task index.
+The first bounded attempt then stopped at task 35: the retained aggregate
+estimator requires about 9 GiB against an 8 GiB allowance. The new profile now
+explicitly reserves 16 GiB per I2 producer; the original profile retains 8 GiB.
+The candidate's 128 GiB host allocation and one producer remain unchanged.
+Admission estimates are not measured peak RSS. The full rerun generated all 96
+tasks without retry or replacement; this local pass does not qualify hosted
+execution or GPU throughput.
+
+This candidate explicitly selects `bounded-activations-v1`. It caps selected
+explosive primitives before independent calibration, changing the generation
+law while keeping all 96 task positions, seed 33, the four families and table
+sizes. The original profile remains available. Read the
+[bounded-law definition](issue33-bounded-activation-law.md); this is not an
+equivalent numerical optimization or a replacement for the failed original evidence.
 
 The frozen `qualification_stop_after: cpu` setting stops after verified CPU
 preparation. **The launcher does not request the A100 phase.** CPU execution,
@@ -30,11 +50,12 @@ and launching the packet. Check PR #357's CI before launching.
 
 ```bash
 export R0_PREVIOUS="$HOME/r0-modal-runs/medium-smoke-20261211T173336Z"
-export R0_RUN="$HOME/r0-modal-runs/medium-cpu-calibration-$(date -u +%Y%m%dT%H%M%SZ)"
+export R0_RUN="$HOME/r0-modal-runs/medium-cpu-bounded-calibration-$(date -u +%Y%m%dT%H%M%SZ)"
 mkdir "$R0_RUN"
 python scripts/configure_production_run.py \
   --out "$R0_RUN/run.json" \
   --families analytic/linear graph/lin graph/motif graph/source-i2 \
+  --production-profile bounded-activations-v1 --seed 33 \
   --scale medium --rows 4096 --features 64 \
   --datasets 96 --batch-datasets 4 \
   --task regression --device cuda --seconds 1800 \
@@ -56,6 +77,7 @@ from pathlib import Path
 root = Path(os.environ["R0_RUN"])
 previous = Path(os.environ["R0_PREVIOUS"])
 run = json.loads((root / "run.json").read_text())
+assert run["production_profile"] == "bounded-activations-v1"
 run["qualification_stop_after"] = "cpu"
 run["rolling"] = {
     "startup_datasets": 8,
@@ -92,7 +114,11 @@ python - <<'PY'
 import json
 import os
 from pathlib import Path
-plan = json.loads((Path(os.environ["R0_RUN"]) / "packet/plan.json").read_text())
+packet = Path(os.environ["R0_RUN"]) / "packet"
+plan = json.loads((packet / "plan.json").read_text())
+run = json.loads((packet / "run.json").read_text())
+assert run["production_profile"] == "bounded-activations-v1"
+print("production_profile:", run["production_profile"])
 assert plan["execution_scope"] == "CPU_PREPARATION_ONLY"
 for key in ("execution_scope", "source_revision", "datasets", "batch_datasets",
             "estimated_allocation_scenario_cost", "currency"):
@@ -103,7 +129,11 @@ PY
 Expected: `CPU_PREPARATION_ONLY`, 96 datasets and batch four. Review the printed
 cost estimate before continuing. This step itself allocates nothing.
 
-## 5. Launch paid CPU preparation only
+## 5. Launch paid CPU preparation only after local verification passes
+
+The full local 96-task validation must pass and the updated source must be
+published before using this command. Create a fresh packet; existing packets
+retain their original profile and source. Preserve prior run folders and claims.
 
 ```bash
 python scripts/launch_modal_a100.py \

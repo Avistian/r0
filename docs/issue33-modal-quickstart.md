@@ -357,8 +357,16 @@ copy and provide a downloadable link if attachment limits prevent upload.
 
 ## 8. After smoke passes: run CPU-only calibration first
 
-**Next: follow the [96-dataset CPU-only calibration guide](issue33-cpu-calibration.md).**
-It stops after CPU preparation and does not request the A100 phase.
+**Next candidate: the [96-dataset bounded-profile CPU calibration guide](issue33-cpu-calibration.md).**
+The full local 96-task preparation passed, including archive reload and request matching. The original
+profile failed locally at index 27 on exponential overflow. The explicit new bounded law
+passes that schedule position. The first bounded attempt stopped at index 35 on aggregate
+resource admission. The bounded profile explicitly raises its I2 per-producer
+admission cap from 8 to 16 GiB; the original profile remains at 8 GiB. A full local
+rerun passed with all 96 tasks. All task positions, seed 33, families and shapes are retained.
+This is a changed generation law, not an equivalent optimization. After updating
+to the published source and checking CI, use a fresh packet with `bounded-activations-v1` and `CPU_PREPARATION_ONLY`; it
+stops after CPU preparation and does not request the A100 phase.
 
 **Do not launch the previous 256-dataset sustained preset.** The medium smoke
 passed at 4,096 × 64, medium model and batch four, including compact packing.

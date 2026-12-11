@@ -22,6 +22,17 @@ The later medium smoke at `6a1b8156` passed with U5a; its 77 CPU and 123 GPU
 snapshot files passed independent local hash verification. Sustained launch is
 [blocked pending revised complete-schedule sizing](issue33-sustained-candidate-blocked.md).
 No runtime repair or measured storage recommendation is implied by these smoke passes.
+The new [CPU calibration candidate](issue33-cpu-calibration.md) retains 96 task
+positions, seed 33, four families and 4,096 × 64 shapes. Its explicit
+[bounded activation law](issue33-bounded-activation-law.md) changes selected
+primitive functions while preserving the original profile. Local original task
+index 27 overflowed; its bounded counterpart passed. The first bounded attempt
+stopped at index 35 on aggregate resource admission. The bounded profile now
+explicitly requests 16 GiB per I2 producer; the original 8 GiB cap is unchanged.
+The full local preparation rerun passed for all 96 tasks, including saved-archive
+reload and request matching. Hosted CPU preparation and sustained A100
+qualification remain pending. Any later run
+requires a fresh bounded-profile packet; existing packets do not change automatically.
 The historical audit below is a snapshot, not a claim that later work is absent.
 
 Read-only audit of `126f9849`, 2026-12-11. No GPU execution or CPU benchmark was

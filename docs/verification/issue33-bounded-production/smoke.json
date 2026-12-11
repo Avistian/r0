@@ -1,0 +1,493 @@
+{
+  "budget": {
+    "active_since": null,
+    "identity": "5828fe702e6448e8939b9634174f23fd",
+    "limits": {
+      "memory_bytes": 2147483648,
+      "seconds": 300,
+      "steps": 256
+    },
+    "owner_token": null,
+    "peak_memory_bytes": 543703040,
+    "reserved_seconds": 0.0,
+    "seconds": 13.150804333999986,
+    "unknown_seconds_charged": 0.0,
+    "updates": 211,
+    "version": 2
+  },
+  "failures": {
+    "broken_mask": {
+      "chunking_equal": false,
+      "expected_keys": 8,
+      "keys": 12,
+      "status": "FAIL"
+    },
+    "clean_mask": {
+      "chunking_equal": true,
+      "expected_keys": 8,
+      "keys": 8,
+      "status": "PASS"
+    },
+    "partial_write_method": "retained missing-completion-marker fixture; not a hosted disconnect",
+    "partial_write_rejected": true,
+    "prior_checkpoint_usable": true,
+    "replayed_task_state": true,
+    "restored_mask": {
+      "chunking_equal": true,
+      "expected_keys": 8,
+      "keys": 8,
+      "status": "PASS"
+    },
+    "status": "PASS",
+    "tracking_outage_local_records_retained": true
+  },
+  "gpu_peak_bytes": null,
+  "hosted_walkthrough": "NOT_RUN",
+  "learning_acceptance": "NOT_RUN",
+  "learning_curve_steps": [],
+  "manifest_sha256": "850216a77dffde70e309ffbc4039179e74bd6f9a5deebc672f025a24fcc73cb1",
+  "overfit": [
+    {
+      "seed": 3201,
+      "status": "PASS",
+      "steps": 100
+    }
+  ],
+  "profile": "cpu",
+  "protocol": "v1-constant",
+  "recovery": {
+    "comparisons": [
+      {
+        "examples": 252,
+        "learning_rate": 0.001,
+        "matches": true,
+        "maximum_difference": 0.0,
+        "rng_exact": true,
+        "step": 21,
+        "task_ids": [
+          "controlled-v1:32:20:regression:0",
+          "controlled-v1:32:20:binary:0",
+          "controlled-v1:32:20:multiclass:0"
+        ],
+        "tasks": 63
+      },
+      {
+        "examples": 264,
+        "learning_rate": 0.001,
+        "matches": true,
+        "maximum_difference": 0.0,
+        "rng_exact": true,
+        "step": 22,
+        "task_ids": [
+          "controlled-v1:32:21:regression:0",
+          "controlled-v1:32:21:binary:0",
+          "controlled-v1:32:21:multiclass:0"
+        ],
+        "tasks": 66
+      },
+      {
+        "examples": 276,
+        "learning_rate": 0.001,
+        "matches": true,
+        "maximum_difference": 0.0,
+        "rng_exact": true,
+        "step": 23,
+        "task_ids": [
+          "controlled-v1:32:22:regression:0",
+          "controlled-v1:32:22:binary:0",
+          "controlled-v1:32:22:multiclass:0"
+        ],
+        "tasks": 69
+      },
+      {
+        "examples": 288,
+        "learning_rate": 0.001,
+        "matches": true,
+        "maximum_difference": 0.0,
+        "rng_exact": true,
+        "step": 24,
+        "task_ids": [
+          "controlled-v1:32:23:regression:0",
+          "controlled-v1:32:23:binary:0",
+          "controlled-v1:32:23:multiclass:0"
+        ],
+        "tasks": 72
+      },
+      {
+        "examples": 300,
+        "learning_rate": 0.001,
+        "matches": true,
+        "maximum_difference": 0.0,
+        "rng_exact": true,
+        "step": 25,
+        "task_ids": [
+          "controlled-v1:32:24:regression:0",
+          "controlled-v1:32:24:binary:0",
+          "controlled-v1:32:24:multiclass:0"
+        ],
+        "tasks": 75
+      },
+      {
+        "examples": 312,
+        "learning_rate": 0.001,
+        "matches": true,
+        "maximum_difference": 0.0,
+        "rng_exact": true,
+        "step": 26,
+        "task_ids": [
+          "controlled-v1:32:25:regression:0",
+          "controlled-v1:32:25:binary:0",
+          "controlled-v1:32:25:multiclass:0"
+        ],
+        "tasks": 78
+      },
+      {
+        "examples": 324,
+        "learning_rate": 0.001,
+        "matches": true,
+        "maximum_difference": 0.0,
+        "rng_exact": true,
+        "step": 27,
+        "task_ids": [
+          "controlled-v1:32:26:regression:0",
+          "controlled-v1:32:26:binary:0",
+          "controlled-v1:32:26:multiclass:0"
+        ],
+        "tasks": 81
+      },
+      {
+        "examples": 336,
+        "learning_rate": 0.001,
+        "matches": true,
+        "maximum_difference": 0.0,
+        "rng_exact": true,
+        "step": 28,
+        "task_ids": [
+          "controlled-v1:32:27:regression:0",
+          "controlled-v1:32:27:binary:0",
+          "controlled-v1:32:27:multiclass:0"
+        ],
+        "tasks": 84
+      },
+      {
+        "examples": 348,
+        "learning_rate": 0.001,
+        "matches": true,
+        "maximum_difference": 0.0,
+        "rng_exact": true,
+        "step": 29,
+        "task_ids": [
+          "controlled-v1:32:28:regression:0",
+          "controlled-v1:32:28:binary:0",
+          "controlled-v1:32:28:multiclass:0"
+        ],
+        "tasks": 87
+      },
+      {
+        "examples": 360,
+        "learning_rate": 0.001,
+        "matches": true,
+        "maximum_difference": 0.0,
+        "rng_exact": true,
+        "step": 30,
+        "task_ids": [
+          "controlled-v1:32:29:regression:0",
+          "controlled-v1:32:29:binary:0",
+          "controlled-v1:32:29:multiclass:0"
+        ],
+        "tasks": 90
+      },
+      {
+        "examples": 372,
+        "learning_rate": 0.001,
+        "matches": true,
+        "maximum_difference": 0.0,
+        "rng_exact": true,
+        "step": 31,
+        "task_ids": [
+          "controlled-v1:32:30:regression:0",
+          "controlled-v1:32:30:binary:0",
+          "controlled-v1:32:30:multiclass:0"
+        ],
+        "tasks": 93
+      },
+      {
+        "examples": 384,
+        "learning_rate": 0.001,
+        "matches": true,
+        "maximum_difference": 0.0,
+        "rng_exact": true,
+        "step": 32,
+        "task_ids": [
+          "controlled-v1:32:31:regression:0",
+          "controlled-v1:32:31:binary:0",
+          "controlled-v1:32:31:multiclass:0"
+        ],
+        "tasks": 96
+      },
+      {
+        "examples": 396,
+        "learning_rate": 0.001,
+        "matches": true,
+        "maximum_difference": 0.0,
+        "rng_exact": true,
+        "step": 33,
+        "task_ids": [
+          "controlled-v1:32:32:regression:0",
+          "controlled-v1:32:32:binary:0",
+          "controlled-v1:32:32:multiclass:0"
+        ],
+        "tasks": 99
+      },
+      {
+        "examples": 408,
+        "learning_rate": 0.001,
+        "matches": true,
+        "maximum_difference": 0.0,
+        "rng_exact": true,
+        "step": 34,
+        "task_ids": [
+          "controlled-v1:32:33:regression:0",
+          "controlled-v1:32:33:binary:0",
+          "controlled-v1:32:33:multiclass:0"
+        ],
+        "tasks": 102
+      },
+      {
+        "examples": 420,
+        "learning_rate": 0.001,
+        "matches": true,
+        "maximum_difference": 0.0,
+        "rng_exact": true,
+        "step": 35,
+        "task_ids": [
+          "controlled-v1:32:34:regression:0",
+          "controlled-v1:32:34:binary:0",
+          "controlled-v1:32:34:multiclass:0"
+        ],
+        "tasks": 105
+      },
+      {
+        "examples": 432,
+        "learning_rate": 0.001,
+        "matches": true,
+        "maximum_difference": 0.0,
+        "rng_exact": true,
+        "step": 36,
+        "task_ids": [
+          "controlled-v1:32:35:regression:0",
+          "controlled-v1:32:35:binary:0",
+          "controlled-v1:32:35:multiclass:0"
+        ],
+        "tasks": 108
+      },
+      {
+        "examples": 444,
+        "learning_rate": 0.001,
+        "matches": true,
+        "maximum_difference": 0.0,
+        "rng_exact": true,
+        "step": 37,
+        "task_ids": [
+          "controlled-v1:32:36:regression:0",
+          "controlled-v1:32:36:binary:0",
+          "controlled-v1:32:36:multiclass:0"
+        ],
+        "tasks": 111
+      },
+      {
+        "examples": 456,
+        "learning_rate": 0.001,
+        "matches": true,
+        "maximum_difference": 0.0,
+        "rng_exact": true,
+        "step": 38,
+        "task_ids": [
+          "controlled-v1:32:37:regression:0",
+          "controlled-v1:32:37:binary:0",
+          "controlled-v1:32:37:multiclass:0"
+        ],
+        "tasks": 114
+      },
+      {
+        "examples": 468,
+        "learning_rate": 0.001,
+        "matches": true,
+        "maximum_difference": 0.0,
+        "rng_exact": true,
+        "step": 39,
+        "task_ids": [
+          "controlled-v1:32:38:regression:0",
+          "controlled-v1:32:38:binary:0",
+          "controlled-v1:32:38:multiclass:0"
+        ],
+        "tasks": 117
+      },
+      {
+        "examples": 480,
+        "learning_rate": 0.001,
+        "matches": true,
+        "maximum_difference": 0.0,
+        "rng_exact": true,
+        "step": 40,
+        "task_ids": [
+          "controlled-v1:32:39:regression:0",
+          "controlled-v1:32:39:binary:0",
+          "controlled-v1:32:39:multiclass:0"
+        ],
+        "tasks": 120
+      },
+      {
+        "examples": 492,
+        "learning_rate": 0.001,
+        "matches": true,
+        "maximum_difference": 0.0,
+        "rng_exact": true,
+        "step": 41,
+        "task_ids": [
+          "controlled-v1:32:40:regression:0",
+          "controlled-v1:32:40:binary:0",
+          "controlled-v1:32:40:multiclass:0"
+        ],
+        "tasks": 123
+      },
+      {
+        "examples": 504,
+        "learning_rate": 0.001,
+        "matches": true,
+        "maximum_difference": 0.0,
+        "rng_exact": true,
+        "step": 42,
+        "task_ids": [
+          "controlled-v1:32:41:regression:0",
+          "controlled-v1:32:41:binary:0",
+          "controlled-v1:32:41:multiclass:0"
+        ],
+        "tasks": 126
+      },
+      {
+        "examples": 516,
+        "learning_rate": 0.001,
+        "matches": true,
+        "maximum_difference": 0.0,
+        "rng_exact": true,
+        "step": 43,
+        "task_ids": [
+          "controlled-v1:32:42:regression:0",
+          "controlled-v1:32:42:binary:0",
+          "controlled-v1:32:42:multiclass:0"
+        ],
+        "tasks": 129
+      },
+      {
+        "examples": 528,
+        "learning_rate": 0.001,
+        "matches": true,
+        "maximum_difference": 0.0,
+        "rng_exact": true,
+        "step": 44,
+        "task_ids": [
+          "controlled-v1:32:43:regression:0",
+          "controlled-v1:32:43:binary:0",
+          "controlled-v1:32:43:multiclass:0"
+        ],
+        "tasks": 132
+      },
+      {
+        "examples": 540,
+        "learning_rate": 0.001,
+        "matches": true,
+        "maximum_difference": 0.0,
+        "rng_exact": true,
+        "step": 45,
+        "task_ids": [
+          "controlled-v1:32:44:regression:0",
+          "controlled-v1:32:44:binary:0",
+          "controlled-v1:32:44:multiclass:0"
+        ],
+        "tasks": 135
+      },
+      {
+        "examples": 552,
+        "learning_rate": 0.001,
+        "matches": true,
+        "maximum_difference": 0.0,
+        "rng_exact": true,
+        "step": 46,
+        "task_ids": [
+          "controlled-v1:32:45:regression:0",
+          "controlled-v1:32:45:binary:0",
+          "controlled-v1:32:45:multiclass:0"
+        ],
+        "tasks": 138
+      },
+      {
+        "examples": 564,
+        "learning_rate": 0.001,
+        "matches": true,
+        "maximum_difference": 0.0,
+        "rng_exact": true,
+        "step": 47,
+        "task_ids": [
+          "controlled-v1:32:46:regression:0",
+          "controlled-v1:32:46:binary:0",
+          "controlled-v1:32:46:multiclass:0"
+        ],
+        "tasks": 141
+      },
+      {
+        "examples": 576,
+        "learning_rate": 0.001,
+        "matches": true,
+        "maximum_difference": 0.0,
+        "rng_exact": true,
+        "step": 48,
+        "task_ids": [
+          "controlled-v1:32:47:regression:0",
+          "controlled-v1:32:47:binary:0",
+          "controlled-v1:32:47:multiclass:0"
+        ],
+        "tasks": 144
+      },
+      {
+        "examples": 588,
+        "learning_rate": 0.001,
+        "matches": true,
+        "maximum_difference": 0.0,
+        "rng_exact": true,
+        "step": 49,
+        "task_ids": [
+          "controlled-v1:32:48:regression:0",
+          "controlled-v1:32:48:binary:0",
+          "controlled-v1:32:48:multiclass:0"
+        ],
+        "tasks": 147
+      },
+      {
+        "examples": 600,
+        "learning_rate": 0.001,
+        "matches": true,
+        "maximum_difference": 0.0,
+        "rng_exact": true,
+        "step": 50,
+        "task_ids": [
+          "controlled-v1:32:49:regression:0",
+          "controlled-v1:32:49:binary:0",
+          "controlled-v1:32:49:multiclass:0"
+        ],
+        "tasks": 150
+      }
+    ],
+    "next_source_states_equal": true,
+    "prediction_maximum_difference": 0.0,
+    "status": "PASS"
+  },
+  "status": "PASS",
+  "supervision": {
+    "accounting_status": "SETTLED",
+    "budget_read_misses": 58,
+    "peak_process_tree_bytes": 543703040,
+    "returncode": 0,
+    "seconds": 13.150804333999986
+  }
+}

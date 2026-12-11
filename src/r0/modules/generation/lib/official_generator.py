@@ -40,9 +40,10 @@ def process_tree_rss(pid: int) -> int:
                 if line.startswith("VmRSS:"):
                     total += int(line.split()[1]) * 1024
             for children in Path(f"/proc/{item}/task").glob("*/children"):
-                with contextlib.suppress(FileNotFoundError):
+                with contextlib.suppress(FileNotFoundError, ProcessLookupError):
                     pending.extend(int(child) for child in children.read_text().split())
-        except FileNotFoundError:
+        except (FileNotFoundError, ProcessLookupError):
+            # /proc can report ESRCH after open when an observed process exits.
             pass
     return total
 

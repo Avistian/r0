@@ -138,7 +138,7 @@ def _member(value: Any, plan: JointMatrixPlan) -> None:
         _matrix(source["jitter"], n, m)
         activation = _record(source["activation"], CausalActivation)
         parameters = activation.get("parameters", ())
-        if type(parameters) not in (list, tuple) or len(parameters) > 1:
+        if type(parameters) not in (list, tuple) or len(parameters) > 2:
             raise ValueError("matrix activation parameters must be a bounded array")
         for pair in parameters:
             _array(pair, 2)

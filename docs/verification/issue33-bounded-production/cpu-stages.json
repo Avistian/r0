@@ -1,0 +1,27 @@
+{
+  "audit": {
+    "status": "PASS",
+    "seconds": 108.67267823399743
+  },
+  "compact": {
+    "status": "PASS",
+    "seconds": 133.03171706901048
+  },
+  "dimensions": {
+    "status": "PASS",
+    "seconds": 20.24387767101871
+  },
+  "rolling": {
+    "status": "PASS",
+    "seconds": 11.706709076999687,
+    "metrics": {
+      "produced": 8,
+      "production_seconds": 11.549573110009078,
+      "producer_wait_seconds": 0.0,
+      "consumer_wait_seconds": 0.0,
+      "read_seconds": 0.0,
+      "peak_disk_bytes": 19996461
+    }
+  },
+  "source_fingerprint_unchanged": "07a71137a8d5da0735acf391e48addc01e260acaad2c03c45f8190f282b8cb09"
+}

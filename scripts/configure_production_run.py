@@ -19,6 +19,9 @@ from r0.modules.training import TrainingConfig
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument(
+        "--production-profile", choices=("original", "bounded-activations-v1"), default="original"
+    )
     parser.add_argument("--families", nargs="+", default=["analytic/linear"])
     parser.add_argument("--scale", choices=("pilot", "small", "medium", "target"), default="medium")
     parser.add_argument("--rows", type=int, default=1024)
@@ -48,7 +51,7 @@ def main() -> None:
         parser.error("use 1..4096 datasets in complete batches for each finite segment")
     if not 0 < args.context_fraction < 1 or args.storage_gib <= 0:
         parser.error("context fraction must be in (0,1); storage must be positive")
-    catalog = g.production_family_components()
+    catalog = g.production_family_components(profile=args.production_profile)
     unknown = set(args.families) - set(catalog)
     if unknown:
         parser.error(f"unknown families: {sorted(unknown)}")
@@ -68,7 +71,7 @@ def main() -> None:
         if args.rows > 20000
         else "tabicl-9530bd6-shape-options-v1",
     )
-    specs = []
+    specs: list[d.TaskSpec] = []
     for i in range(args.datasets):
         family = args.families[i % len(args.families)]
         entry = catalog[family]
@@ -100,6 +103,7 @@ def main() -> None:
         "prefetch_batches": 2,
         "storage_bytes": int(args.storage_gib * 2**30),
         "qualification": "CANDIDATE_NOT_HARDWARE_QUALIFIED",
+        "production_profile": args.production_profile,
         "production_profiles": {
             family: catalog[family]["production_profile"] for family in args.families
         },
