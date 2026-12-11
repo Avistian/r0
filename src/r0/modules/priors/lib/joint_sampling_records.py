@@ -46,6 +46,10 @@ def validate_event_paths(events: tuple["JointDecision", ...]) -> None:
     closed: set[tuple[str, ...]] = set()
     for event in events:
         path = event.operation
+        # The previous path already passed every closed-prefix check. Repeating
+        # it changes neither the open path nor the closed-prefix set.
+        if path == previous:
+            continue
         common = 0
         for left, right in zip(previous, path, strict=False):
             if left != right:

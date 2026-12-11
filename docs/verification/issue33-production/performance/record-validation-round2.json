@@ -1,0 +1,110 @@
+{
+  "scope": "Instrumented hotspot diagnostic, not paired unprofiled throughput",
+  "reference": "e0f564bbc50ee9dfeb4c9430c4390e339db85d52",
+  "family": "graph/em",
+  "rows": 1024,
+  "features": 64,
+  "seed": 173,
+  "task_id": 0,
+  "before_python_calls": 6665258,
+  "after_python_calls": 4089217,
+  "before_metadata_visits": 126372,
+  "after_metadata_visits": 82308,
+  "before_profiled_generation_seconds": 11.773237603003508,
+  "after_profiled_generation_seconds": 7.105232956004329,
+  "before_array_hashes": {
+    "inputs": {
+      "sha256": "ac8048fd102a764fe8d33648f7305d829ccc5ec23f51408e1398f28471856128",
+      "dtype": "float64",
+      "shape": [
+        1024,
+        64
+      ]
+    },
+    "targets": {
+      "sha256": "65d5460262af88c95ab54e86b44f0d63961328b621a804ad5e164e7c4f646e42",
+      "dtype": "float64",
+      "shape": [
+        1024
+      ]
+    },
+    "scores": {
+      "sha256": "65d5460262af88c95ab54e86b44f0d63961328b621a804ad5e164e7c4f646e42",
+      "dtype": "float64",
+      "shape": [
+        1024,
+        1
+      ]
+    },
+    "context_indices": {
+      "sha256": "c7d6c36772c5d7ba3e0925afabea9b3589dc3ead71c694a20239c9459f17cdd5",
+      "dtype": "int64",
+      "shape": [
+        512
+      ]
+    },
+    "query_indices": {
+      "sha256": "4ce184bf344712de7c0cd2114b50d71d32b0c2117a49137e5da07411faa4780d",
+      "dtype": "int64",
+      "shape": [
+        512
+      ]
+    }
+  },
+  "after_array_hashes": {
+    "inputs": {
+      "sha256": "ac8048fd102a764fe8d33648f7305d829ccc5ec23f51408e1398f28471856128",
+      "dtype": "float64",
+      "shape": [
+        1024,
+        64
+      ]
+    },
+    "targets": {
+      "sha256": "65d5460262af88c95ab54e86b44f0d63961328b621a804ad5e164e7c4f646e42",
+      "dtype": "float64",
+      "shape": [
+        1024
+      ]
+    },
+    "scores": {
+      "sha256": "65d5460262af88c95ab54e86b44f0d63961328b621a804ad5e164e7c4f646e42",
+      "dtype": "float64",
+      "shape": [
+        1024,
+        1
+      ]
+    },
+    "context_indices": {
+      "sha256": "c7d6c36772c5d7ba3e0925afabea9b3589dc3ead71c694a20239c9459f17cdd5",
+      "dtype": "int64",
+      "shape": [
+        512
+      ]
+    },
+    "query_indices": {
+      "sha256": "4ce184bf344712de7c0cd2114b50d71d32b0c2117a49137e5da07411faa4780d",
+      "dtype": "int64",
+      "shape": [
+        512
+      ]
+    }
+  },
+  "before_recipe_sha256": "9587bb96f6265644dea296a367da5bbf5dbf7737ff1cb4181c2565093a4da0e3",
+  "after_recipe_sha256": "9587bb96f6265644dea296a367da5bbf5dbf7737ff1cb4181c2565093a4da0e3",
+  "source_task_id": "1f4a410c2f3f7dd6388d51a71f2ad6c799deebb4d990b557af655e0fe1613d5a",
+  "legacy_cost_oracle": {
+    "status": "PASS",
+    "boundary_cases": 972,
+    "mutable_ancestor_reuse": "PASS"
+  },
+  "tests": {
+    "focused_passed": 91,
+    "path_state_updates_before": 256,
+    "path_state_updates_after": 1,
+    "float_scalar_callbacks_before": 4096,
+    "float_scalar_callbacks_after": 0,
+    "graph_metadata_visits_before": 134,
+    "graph_metadata_visits_after_upper_bound": 100
+  }
+}

@@ -78,7 +78,7 @@ def function_record_cost(value: Any, limits: CausalLimits) -> tuple[int, int]:
                 and count <= node_limit - nodes
                 and count <= limits.parameters - numbers
                 and 64 * count <= limits.working_bytes - storage
-                and all(type(child) in (int, float, bool) for child in children)
+                and all(map((int, float, bool).__contains__, map(type, children)))
             ):
                 nodes += count
                 numbers += count
@@ -101,7 +101,20 @@ def function_record_cost(value: Any, limits: CausalLimits) -> tuple[int, int]:
                 height = max(height, child_height + 1)
         elif record_fields:
             for field in record_fields:
-                visit(field.name, depth + 1)
+                name = field.name
+                if type(name) is str:
+                    # Field names are scalar strings. Apply the same guards in
+                    # the same order without another generic recursive visit.
+                    nodes += 1
+                    if depth + 1 > 32 or nodes > node_limit:
+                        raise ValueError("function metadata traversal limit exceeded")
+                    if len(name) > limits.working_bytes:
+                        raise ValueError("function metadata text limit exceeded")
+                    storage += len(name.encode("utf-8"))
+                    if numbers > limits.parameters or storage > limits.working_bytes:
+                        raise ValueError("function metadata parameter or storage limit exceeded")
+                else:
+                    visit(name, depth + 1)
                 child_height = visit(getattr(item, field.name), depth + 1)
                 immutable = immutable and child_height >= 0
                 height = max(height, 1, child_height + 1)
