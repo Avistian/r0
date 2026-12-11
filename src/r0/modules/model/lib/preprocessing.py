@@ -94,6 +94,8 @@ def numeric_value(value: Value, feature: Feature, origin: int | float) -> float:
 
 def pack(view: PredictorView, config: LearnerConfig, device: torch.device) -> Packed:
     c, q, f = len(view.context), len(view.queries), len(view.features)
+    if config.execution_profile == "a100-v1" and c + q > 60_000:
+        raise ValueError("A100 candidate envelope exceeds 60000 total rows")
     if c > config.max_context or q > config.max_queries or f > config.max_features:
         raise ValueError("episode shape exceeds configured context/query/feature caps")
     if len(view.classes) > config.max_classes:

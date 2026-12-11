@@ -6,6 +6,7 @@ import torch
 
 from r0.modules.episodes import PredictorView
 from r0.modules.model.lib.contracts import Prediction
+from r0.modules.model.lib.embedding import embed_cells
 from r0.modules.model.lib.preprocessing import pack
 
 if TYPE_CHECKING:
@@ -29,25 +30,36 @@ def forward_group(model: "TinyLearner", views: list[PredictorView]) -> tuple[Pre
     states = torch.stack([p.state for p in packed])
     kinds = torch.stack([p.kinds for p in packed])
     targets = torch.stack([p.targets for p in packed])
-    numeric = model.numeric(numeric_values.unsqueeze(-1))
-    cells = torch.where((kinds == 3)[:, None, :, None], model.categories[categories], numeric)
-    cells = torch.where((states == 1)[:, :, :, None], torch.zeros_like(cells), cells)
-    cells = cells + model.states[states] + model.kinds[kinds][:, None, :, :]
-    cells = cells + model.columns[:f][None, None, :, :]
-    groups = torch.stack([cells.roll(-offset, dims=2) for offset in (0, 1, 3)], dim=-2)
-    cells = model.group(groups.flatten(-2))
+    scaled = model.config.execution_profile == "a100-v1"
+    if scaled:
+        cells = embed_cells(model, numeric_values, categories, states, kinds)
+    else:
+        numeric = model.numeric(numeric_values.unsqueeze(-1))
+        cells = torch.where((kinds == 3)[:, None, :, None], model.categories[categories], numeric)
+        cells = torch.where((states == 1)[:, :, :, None], torch.zeros_like(cells), cells)
+        cells = cells + model.states[states] + model.kinds[kinds][:, None, :, :]
+        cells = cells + model.columns[:f][None, None, :, :]
+        groups = torch.stack([cells.roll(-offset, dims=2) for offset in (0, 1, 3)], dim=-2)
+        cells = model.group(groups.flatten(-2))
     regression = first.task_type == "regression"
     early = model.early_regression(targets) if regression else model.early_classes[targets]
     late = model.late_regression(targets) if regression else model.late_classes[targets]
+    if scaled:
+        early, late = early.to(cells.dtype), late.to(cells.dtype)
     cells = torch.cat((cells[:, :c] + early[:, :, None, :], cells[:, c:]), dim=1)
     columns = cells.transpose(1, 2)
     for summarize, read in zip(model.column_summary, model.column_read, strict=True):
         summaries = summarize(
-            model.inducing[None, None].expand(b, f, -1, -1), columns[:, :, :c], {}, ""
+            model.inducing.to(columns.dtype)[None, None].expand(b, f, -1, -1),
+            columns[:, :, :c],
+            {},
+            "",
         )
         columns = read(columns, summaries, {}, "")
     cells = columns.transpose(1, 2)
-    row_tokens = torch.cat((model.cls[None, None].expand(b, n, -1, -1), cells), dim=2)
+    row_tokens = torch.cat(
+        (model.cls.to(cells.dtype)[None, None].expand(b, n, -1, -1), cells), dim=2
+    )
     for block in model.row:
         row_tokens = block(row_tokens, row_tokens, {}, "")
     rows = row_tokens[:, :, :4].flatten(2)
