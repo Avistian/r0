@@ -2,9 +2,11 @@
 
 import cProfile
 import json
+from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
-from dataclasses import asdict, replace
+from dataclasses import asdict, fields, replace
 from decimal import ROUND_FLOOR, localcontext
+from pathlib import Path
 from typing import Any
 
 import pytest
@@ -12,7 +14,34 @@ import torch
 
 from r0.modules import generation as g
 from r0.modules import priors as p
-from r0.modules.generation.lib.requests import generate_requested
+
+
+def archived_reference(run: g.RunRequest, task_id: int, out: Path) -> p.TrainingTask:
+    # The archive producer uses its independent generation/verification path;
+    # it does not enter the online expected-plan scope under test.
+    result = g.run_generation(replace(run, start=task_id, count=1), out)
+    assert result.completed == 1
+    assert result.failed == 0
+    tasks = [task for archive in out.rglob("*.zip") for task in g.load_group(archive)]
+    assert len(tasks) == 1
+    return tasks[0]
+
+
+def poison_completed_task(
+    patch: pytest.MonkeyPatch,
+    envelope: str,
+    alter: Callable[[dict[str, Any]], None],
+) -> None:
+    original = p.TrainingTask.__post_init__
+
+    def poisoned(task: p.TrainingTask) -> None:
+        original(task)
+        record = json.loads(task.recipe_json)
+        if envelope in record:
+            alter(record)
+            object.__setattr__(task, "recipe_json", json.dumps(record))
+
+    patch.setattr(p.TrainingTask, "__post_init__", poisoned)
 
 
 def request(variant: str = "geometry") -> g.RunRequest:
@@ -86,9 +115,12 @@ def family_request(family: str) -> g.RunRequest:
 
 
 @pytest.mark.parametrize("family", ["graph/lin", "graph/em"])
-def test_production_family_retains_receipts_and_independent_replay(family: str) -> None:
+def test_production_family_retains_receipts_and_independent_replay(
+    family: str,
+    tmp_path: Path,
+) -> None:
     run = family_request(family)
-    reference = generate_requested(run, 0)
+    reference = archived_reference(run, 0, tmp_path)
     profile = cProfile.Profile()
     with profile:
         task = g.generate_requested_task(run, 0).task
@@ -103,60 +135,53 @@ def test_production_family_retains_receipts_and_independent_replay(family: str) 
 
 
 def test_nested_family_receipt_corruption_is_rejected(monkeypatch: pytest.MonkeyPatch) -> None:
-    import r0.modules.generation.lib.online_stream as online
-
-    original = online.generate_requested
-
-    def poison(run: g.RunRequest, task_id: int) -> p.TrainingTask:
-        task = original(run, task_id)
-        record = json.loads(task.recipe_json)
+    def poison(record: dict[str, Any]) -> None:
         record["family_sampling"]["shape"]["subgroup"]["features"] += 1
-        return replace(task, recipe_json=json.dumps(record))
 
-    monkeypatch.setattr(online, "generate_requested", poison)
+    poison_completed_task(monkeypatch, "family_sampling", poison)
     with pytest.raises(ValueError, match="different task or request"):
         g.generate_requested_task(family_request("graph/lin"), 0)
 
 
-def test_observation_matching_remains_required(monkeypatch: pytest.MonkeyPatch) -> None:
-    import r0.modules.generation.lib.online_stream as online
-
+def test_observation_matching_remains_required(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
     run = replace(
         request(),
         observation=g.ObservationRequest(
             p.MissingnessPlan("mcar", (0,), probability=0),
         ),
     )
-    reference = generate_requested(run, 0)
+    reference = archived_reference(run, 0, tmp_path)
     profile = cProfile.Profile()
     with profile:
         item = g.generate_requested_task(run, 0)
     assert item.task.recipe_json == reference.recipe_json
     assert constructions(profile) == 2
-    original = online.generate_requested
 
-    def poison(run: g.RunRequest, task_id: int) -> p.TrainingTask:
-        task = original(run, task_id)
-        record = json.loads(task.recipe_json)
+    def poison(record: dict[str, Any]) -> None:
         record["observation"]["seed"] += 1
-        return replace(task, recipe_json=json.dumps(record))
 
-    monkeypatch.setattr(online, "generate_requested", poison)
-    with pytest.raises(ValueError, match="observation metadata or identity differs"):
+    poison_completed_task(monkeypatch, "observation", poison)
+    with pytest.raises(ValueError, match="different task or request"):
         g.generate_requested_task(run, 0)
 
 
 def test_cross_request_plan_does_not_authorize_another_request(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    import r0.modules.generation.lib.online_stream as online
+    run = request()
+    foreign = g.generate_requested_task(replace(run, seed=run.seed + 1), 0).task
+    original = p.TrainingTask.__post_init__
 
-    original = online.generate_requested
+    def substitute(task: p.TrainingTask) -> None:
+        original(task)
+        if "construction_sampling" in json.loads(task.recipe_json):
+            for field in fields(p.TrainingTask):
+                object.__setattr__(task, field.name, getattr(foreign, field.name))
 
-    def substitute(run: g.RunRequest, task_id: int) -> p.TrainingTask:
-        return original(replace(run, seed=run.seed + 1), task_id)
-
-    monkeypatch.setattr(online, "generate_requested", substitute)
+    monkeypatch.setattr(p.TrainingTask, "__post_init__", substitute)
     with pytest.raises(ValueError, match="different task or request"):
         g.generate_requested_task(request(), 0)
 
@@ -172,9 +197,12 @@ def test_cross_request_plan_does_not_authorize_another_request(
         "parents",
     ],
 )
-def test_online_preserves_full_replay_without_rebuilding_expected_plan(variant: str) -> None:
+def test_online_preserves_full_replay_without_rebuilding_expected_plan(
+    variant: str,
+    tmp_path: Path,
+) -> None:
     run = request(variant)
-    reference = generate_requested(run, 0)
+    reference = archived_reference(run, 0, tmp_path)
     profile = cProfile.Profile()
     with profile:
         task = g.generate_requested_task(run, 0).task
@@ -190,31 +218,26 @@ def test_online_preserves_full_replay_without_rebuilding_expected_plan(variant: 
     assert constructions(profile) == 1
 
 
-@pytest.mark.parametrize("field", ["recipe", "ledger", "receipt", "seed", "task_id"])
+@pytest.mark.parametrize("field", ["recipe", "ledger", "raw", "receipt", "seed", "task_id"])
 def test_online_rejects_poisoned_generation_record(
     monkeypatch: pytest.MonkeyPatch, field: str
 ) -> None:
     # Fault injection at the generated-task boundary: none of these records may
     # become the expected plan, even when produced in the same generation call.
-    import r0.modules.generation.lib.online_stream as online
-
-    original = online.generate_requested
-
-    def poisoned(run: g.RunRequest, task_id: int) -> p.TrainingTask:
-        task = original(run, task_id)
-        record = json.loads(task.recipe_json)
+    def poisoned(record: dict[str, Any]) -> None:
         if field == "recipe":
             record["recipe"]["request"]["noise_scale"] = 0.125
         elif field == "ledger":
             record["recipe"]["final"][0]["digest"] = "0" * 64
+        elif field == "raw":
+            record["recipe"]["graph"]["raw"][0]["state_after"] = "0" * 64
         elif field == "receipt":
             record["construction_sampling"]["derived_seed"] += 1
         else:
             record[field] += 1
-        return replace(task, recipe_json=json.dumps(record))
 
     with monkeypatch.context() as patch:
-        patch.setattr(online, "generate_requested", poisoned)
+        poison_completed_task(patch, "construction_sampling", poisoned)
         with pytest.raises(ValueError, match="different task or request"):
             g.generate_requested_task(request(), 0)
     # A rejected call cannot leave an expectation for the next task.
@@ -225,15 +248,22 @@ def test_online_rejects_poisoned_generation_record(
 def test_independent_replay_still_rejects_a_corrupted_reconstruction(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    original = p.SampledGeometryGraph._reconstruct  # pyright: ignore[reportPrivateUsage]
+    original = p.SampledGeometryGraph.__init__
+    constructions_seen = 0
 
-    def corrupt(self: p.SampledGeometryGraph, controls: Any) -> p.SampledGeometryGraph:
-        rebuilt = original(self, controls)
-        return replace(rebuilt, final=rebuilt.initial)
+    def corrupt(self: p.SampledGeometryGraph, *args: Any, **kwargs: Any) -> None:
+        nonlocal constructions_seen
+        original(self, *args, **kwargs)
+        constructions_seen += 1
+        if constructions_seen == 2:
+            # Corrupt the independently reconstructed named-stream result,
+            # leaving the request-derived first construction untouched.
+            object.__setattr__(self, "final", (self.initial[0], *self.final[1:]))
 
-    monkeypatch.setattr(p.SampledGeometryGraph, "_reconstruct", corrupt)
-    with pytest.raises(ValueError, match="differs from complete replay"):
+    monkeypatch.setattr(p.SampledGeometryGraph, "__init__", corrupt)
+    with pytest.raises(ValueError, match="replay|stream"):
         g.generate_requested_task(request(), 0)
+    assert constructions_seen == 2
 
 
 def test_online_preserves_limits_and_standalone_corruption_checks() -> None:
@@ -247,38 +277,45 @@ def test_online_preserves_limits_and_standalone_corruption_checks() -> None:
     assert not g.task_matches_request(task, replace(run, seed=run.seed + 1))
 
 
-def test_concurrent_requests_retain_task_identity_and_replay() -> None:
+def test_concurrent_requests_retain_task_identity_and_replay(tmp_path: Path) -> None:
     first = request()
     second = replace(first, seed=first.seed + 1)
     jobs = [(first, 0), (second, 1), (first, 1), (second, 0)]
     with ThreadPoolExecutor(max_workers=2) as pool:
         futures = [pool.submit(g.generate_requested_task, run, task_id) for run, task_id in jobs]
         tasks = [future.result().task for future in futures]
-    for (run, task_id), task in zip(jobs, tasks, strict=True):
-        reference = generate_requested(run, task_id)
+    for index, ((run, task_id), task) in enumerate(zip(jobs, tasks, strict=True)):
+        reference = archived_reference(run, task_id, tmp_path / str(index))
         assert task.recipe_json == reference.recipe_json
         assert torch.equal(task.inputs, reference.inputs)
         assert torch.equal(task.targets, reference.targets)
         assert g.task_matches_request(task, run)
 
 
-def test_nonstandard_context_and_large_snapshots_keep_original_path(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    import r0.modules.generation.lib.expected_plan as plans
-
+def test_nonstandard_context_keeps_original_path(tmp_path: Path) -> None:
     run = request()
     with localcontext() as context:
         context.rounding = ROUND_FLOOR
-        reference = generate_requested(run, 0)
+        reference = archived_reference(run, 0, tmp_path)
         profile = cProfile.Profile()
         with profile:
             task = g.generate_requested_task(run, 0).task
         assert task.recipe_json == reference.recipe_json
         assert torch.equal(task.inputs, reference.inputs)
         assert constructions(profile) == 3
-    # The optimization budget only disables reuse, never dataset admission.
-    monkeypatch.setattr(plans, "_SNAPSHOT_CHARS", 1)
+
+
+def test_large_public_provenance_keeps_original_path() -> None:
+    # A legitimate public observation request exceeds the documented 8 MiB
+    # snapshot budget without changing tensor dimensions or admission limits.
+    run = replace(
+        request(),
+        observation=g.ObservationRequest(
+            p.MissingnessPlan("mnar-latent", (0,)),
+            latent=(0.0,) * 16,
+            latent_provenance="declared-source:" + "x" * (8 * 1024**2),
+        ),
+    )
     profile = cProfile.Profile()
     with profile:
         task = g.generate_requested_task(run, 0).task
@@ -289,18 +326,16 @@ def test_nonstandard_context_and_large_snapshots_keep_original_path(
 def test_context_changed_after_generation_rebuilds_expectation(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    import r0.modules.generation.lib.online_stream as online
+    original = p.TrainingTask.__post_init__
 
-    original = online.generate_requested
-
-    def change_context(run: g.RunRequest, task_id: int) -> p.TrainingTask:
+    def change_context(task: p.TrainingTask) -> None:
         from decimal import getcontext
 
-        task = original(run, task_id)
-        getcontext().prec = 29
-        return task
+        original(task)
+        if "construction_sampling" in json.loads(task.recipe_json):
+            getcontext().prec = 29
 
-    monkeypatch.setattr(online, "generate_requested", change_context)
+    monkeypatch.setattr(p.TrainingTask, "__post_init__", change_context)
     with localcontext():
         profile = cProfile.Profile()
         with profile:

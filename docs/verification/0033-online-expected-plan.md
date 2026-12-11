@@ -49,6 +49,11 @@ The checks cover exact task/provenance equality, the real production-family
 wrapper, all allowed geometry shapes, full replay retention, altered records
 and receipts, observation matching, lowered admission limits, task/request and
 thread isolation, numerical-context changes, and bounded-snapshot fallback.
+References are generated through public `run_generation` and `load_group` archive
+entry points. Counterfactual corruption uses the public `TrainingTask` and
+`SampledGeometryGraph` construction boundaries; no private generation functions
+or cache knobs are patched. An observation request with more than 8 MiB of
+declared provenance exercises snapshot fallback through supported public inputs.
 Construction counts are deterministic work evidence, not latency or GPU
 throughput claims. Target hardware throughput still requires the separate
 producer/learner benchmark.
