@@ -278,11 +278,17 @@ Run this even after a failed attempt if a retained protocol directory exists:
 ```bash
 export R0_PROTOCOL="$(python -c 'import json,os; from pathlib import Path; print(json.loads((Path(os.environ["R0_RUN"])/"packet/plan.json").read_text())["protocol_sha256"])')"
 modal volume ls r0-a100-qualification "/$R0_PROTOCOL"
-modal volume get r0-a100-qualification "/$R0_PROTOCOL" "$R0_RUN/results"
+export R0_DOWNLOAD="$R0_RUN/download-$(date -u +%Y%m%dT%H%M%SZ)"
+mkdir "$R0_DOWNLOAD"
+modal volume get r0-a100-qualification "/$R0_PROTOCOL" "$R0_DOWNLOAD"
+export R0_RESULTS="$R0_DOWNLOAD/$R0_PROTOCOL"
 ```
 
 Modal's [Volume download command](https://modal.com/docs/cli/latest/volume)
-recursively downloads directory contents. Use a fresh `results` destination.
+recursively downloads directory contents. Create the destination directory first:
+SDK 1.6.3 otherwise treats it as a file. It retains the protocol subdirectory,
+so verification uses `R0_RESULTS`. If an earlier attempt left a `results` file,
+keep it and use the fresh download directory above.
 The folder contains `cpu-result.json`, `gpu-result.json` when available, and
 `cpu-snapshot/` and `gpu-snapshot/`. A hard failure may leave only partial progress.
 
@@ -299,7 +305,7 @@ from pathlib import Path
 sys.path.insert(0, "scripts")
 from modal_a100_qualification.supervision import verify_snapshot
 
-root = Path(os.environ["R0_RUN"]) / "results"
+root = Path(os.environ["R0_RESULTS"])
 for phase in ("cpu", "gpu"):
     receipt = root / f"{phase}-result.json"
     if not receipt.exists():
