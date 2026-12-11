@@ -220,6 +220,8 @@ from r0.modules.generation.lib.observation_sampling import (
 from r0.modules.generation.lib.observation_sampling import (
     sample_observation_request as sample_observation_request,
 )
+from r0.modules.generation.lib.official_config import TabICLv2Config as TabICLv2Config
+from r0.modules.generation.lib.official_generator import TabICLv2Generator as TabICLv2Generator
 from r0.modules.generation.lib.online_coverage import OnlineCoverageItem as OnlineCoverageItem
 from r0.modules.generation.lib.online_coverage import OnlineCoverageStream as OnlineCoverageStream
 from r0.modules.generation.lib.online_coverage_state import (

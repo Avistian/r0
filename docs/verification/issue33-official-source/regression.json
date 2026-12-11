@@ -1,0 +1,171 @@
+{
+  "task": "regression",
+  "status": "PASS",
+  "replay": true,
+  "archive_roundtrip": true,
+  "receipt": {
+    "active_features": 3,
+    "adapter": "official-tabiclv2-v1",
+    "canonical_x_sha256": "451a068efb0ddcf4fb3968de059b93af3d102e980717c5957e08d5998da22705",
+    "canonical_y_sha256": "5d8689dc266f11d03b543e56b52923a241cf2d7bf8047c335409e2e0bcbfc4f1",
+    "configuration": {
+      "adapter": "official-tabiclv2-v1",
+      "checkout": "/tmp/r0-tabicl-official-5cbfd79",
+      "context_rows": 16,
+      "count": 4,
+      "dependency_paths": [
+        "/home/avist/.cache/uv/archive-v0/nzWpy-rqtHbjsH_vrM-On",
+        "/home/avist/.cache/uv/archive-v0/G8Ru9xyaDAFXwG4QYv_q6",
+        "/home/avist/.cache/uv/archive-v0/hDuW3Ah8R3_x1Y3NHaPrZ"
+      ],
+      "features": 4,
+      "max_classes": 3,
+      "max_transport_bytes": 536870912,
+      "rows": 32,
+      "rss_bytes": 4294967296,
+      "seed": 173,
+      "source_commit": "5cbfd7911897f727e858bafab0ebc4eca513a97c",
+      "startup_seconds": 30.0,
+      "task": "regression",
+      "task_seconds": 120.0
+    },
+    "native_class_codes": [],
+    "native_input_dtype": "float32",
+    "native_x_sha256": "73e4ab4f879266cab0e7b83f94b33f110a1f41304b5159f0dc95ee8794f7fb5b",
+    "native_y_sha256": "b96bd41fe44b9e8b92f2fb1c68ba1969a87a7a0e6ac7b9ef9d331a6417537cc8",
+    "oracle": "UNAVAILABLE",
+    "seed": 173,
+    "seed_receipt": {
+      "numpy": [
+        959557719,
+        79084986,
+        415469266,
+        3689502254,
+        2376923141,
+        2601472668,
+        1837038050,
+        782428203
+      ],
+      "python": 38855762745422842510377571151946490590849941783639740184946550205668956989413,
+      "sha256": "868cb713f78a99effbfc43e43d197169386e8e9518c63cf2e81ed5a39b3a860f",
+      "torch": 1162073255424352774
+    },
+    "source": {
+      "environment": {
+        "module_files": {
+          "einops": "/home/avist/.cache/uv/archive-v0/nzWpy-rqtHbjsH_vrM-On/einops/__init__.py",
+          "numpy": "/home/avist/Projects/r0/.venv/lib/python3.12/site-packages/numpy/__init__.py",
+          "psutil": "/home/avist/.cache/uv/archive-v0/G8Ru9xyaDAFXwG4QYv_q6/psutil/__init__.py",
+          "scipy": "/home/avist/Projects/r0/.venv/lib/python3.12/site-packages/scipy/__init__.py",
+          "sklearn": "/home/avist/Projects/r0/.venv/lib/python3.12/site-packages/sklearn/__init__.py",
+          "tabicl": "/tmp/r0-tabicl-official-5cbfd79/src/tabicl/__init__.py",
+          "torch": "/home/avist/Projects/r0/.venv/lib/python3.12/site-packages/torch/__init__.py"
+        },
+        "network": "Python socket audit blocked; offline flags enabled",
+        "python": "3.12.3 (main, Nov 25 2026, 18:13:16) [GCC 13.3.0]",
+        "threads": 1,
+        "versions": {
+          "einops": "0.8.2",
+          "joblib": "1.6.0",
+          "numpy": "2.5.5",
+          "psutil": "7.2.2",
+          "scikit-learn": "1.9.1",
+          "scipy": "1.18.1",
+          "threadpoolctl": "3.8.0",
+          "torch": "2.15.0+cpu",
+          "xgboost-cpu": "3.4.1"
+        }
+      },
+      "native_settings": {
+        "config": {
+          "add_gaussian_noise": false,
+          "allow_act_warping": false,
+          "allow_kumaraswamy_warping": true,
+          "cat_modes": "default",
+          "cauchy_dag_offset": 0.0,
+          "disallow_y_warping": false,
+          "ensure_iid": false,
+          "fct_types": "default",
+          "filter_unpredictable_datasets": true,
+          "filter_unpredictable_graphs": true,
+          "max_discretization_cardinality": 256,
+          "max_n_nodes": 32,
+          "meta_sampling_mode": "meta",
+          "min_n_nodes": 2,
+          "multi_fct_types": "default",
+          "random_matrix_types": "default",
+          "random_weights_types": "simple",
+          "remove_trivial_datasets": false,
+          "seq_lens_multiple_of": 1,
+          "subsample_feature_nodes": true,
+          "trivial_dataset_threshold": 0.05,
+          "use_corrected_cat_meta_sampling": false,
+          "use_corrected_cat_sizes": false,
+          "use_corrected_num_converters": false,
+          "use_node_feature_importance": true,
+          "use_node_importance": true,
+          "use_node_l2_norm": true
+        },
+        "prior": {
+          "batch_size": 1,
+          "batch_size_per_gp": 1,
+          "device": "cpu",
+          "max_classes": 3,
+          "max_features": 4,
+          "max_seq_len": 32,
+          "max_train_size": 17,
+          "min_features": 4,
+          "min_train_size": 16,
+          "n_jobs": 1,
+          "num_threads_per_generate": 1,
+          "prior_type": "graph_scm",
+          "regression": true
+        }
+      },
+      "source_commit": "5cbfd7911897f727e858bafab0ebc4eca513a97c"
+    },
+    "task_id": 0
+  },
+  "generator_metrics_diagnostic": {
+    "setup_seconds": 2.203202238000813,
+    "native_generation_seconds": 0.45103591099905316,
+    "transport_validation_seconds": 0.049119066999992356,
+    "task_wall_seconds": 0.5001599359966349,
+    "worker_starts": 1,
+    "failures": 0,
+    "peak_rss_bytes": 445956096
+  },
+  "training": {
+    "status": "PASS",
+    "learning_acceptance": "NOT_RUN",
+    "run_id": "e655221ad1cc482c8ab06c272c2b7dcc",
+    "attempt_id": "15ddf9b3535d4bbe94c2233c7cbf794a",
+    "steps": 2,
+    "tasks": 4,
+    "examples": 64,
+    "checkpoint": "/tmp/r0-official-native-final/regression/checkpoints/step-00000002-9919f52448a04f7888ee687c154a5eec",
+    "budget": {
+      "active_since": null,
+      "identity": "c5b93cf77a384f89aa716283d4341f7d",
+      "limits": {
+        "memory_bytes": 2147483648,
+        "seconds": 300.0,
+        "steps": 2
+      },
+      "owner_token": null,
+      "peak_memory_bytes": 948359168,
+      "reserved_seconds": 0.0,
+      "seconds": 1.248335780997877,
+      "unknown_seconds_charged": 0.0,
+      "updates": 2,
+      "version": 2
+    },
+    "gpu_peak_bytes": null
+  },
+  "source_state": {
+    "version": "tabicl-task-source-v1",
+    "identity": "21e319f1cbb1585adeb86a59523d91e9b5df83c22855d888f4b51be25c1770bd",
+    "position": 4,
+    "pending": null
+  }
+}

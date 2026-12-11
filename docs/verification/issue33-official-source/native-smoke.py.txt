@@ -1,0 +1,45 @@
+import json
+import sys
+from pathlib import Path
+import torch
+from r0.modules import generation as g, training as t
+from r0.modules.model import LearnerConfig
+
+root = Path(sys.argv[1])
+root.mkdir(exist_ok=True)
+dependencies = tuple(Path('/home/avist/.cache/uv/archive-v0') / item for item in (
+    'nzWpy-rqtHbjsH_vrM-On', 'G8Ru9xyaDAFXwG4QYv_q6', 'hDuW3Ah8R3_x1Y3NHaPrZ',
+))
+records = []
+for kind in ('regression', 'classification'):
+    config = g.TabICLv2Config(
+        checkout=Path('/tmp/r0-tabicl-official-5cbfd79'), dependency_paths=dependencies,
+        rows=32, features=4, context_rows=16, count=4, max_classes=3, task=kind,
+    )
+    with g.TabICLv2Generator(config) as generator:
+        first, second = generator.generate_batch(0, 2)
+        replay = generator.generate(0)
+        assert first.source_task_id == replay.source_task_id
+        assert torch.equal(first.inputs, replay.inputs)
+        archive = root / f'{kind}.zip'
+        g.save_group(archive, [(0, first), (1, second)], max_bytes=1024**2)
+        restored = tuple(g.load_group(archive))
+        assert restored[0].episode() == first.episode()
+        assert restored[0].scores.shape == (32, 0)
+        receipt = json.loads(first.recipe_json)
+        metrics = generator.metrics
+    generator = g.TabICLv2Generator(config)
+    source = t.TabICLv2TaskSource(generator, batch_size=2, prefetch_batches=1)
+    with source:
+        report = t.run_training(t.TrainingConfig(
+            max_steps=2, tracking='disabled',
+            model=LearnerConfig(max_context=16, max_queries=16, max_features=4),
+        ), root / kind, source=source)
+    assert report['status'] == 'PASS', report
+    assert report['steps'] == 2
+    assert source.state_dict()['position'] == 4
+    row = dict(task=kind, status='PASS', replay=True, archive_roundtrip=True,
+               receipt=receipt, generator_metrics_diagnostic=metrics,
+               training=report, source_state=source.state_dict())
+    (root / f'{kind}.json').write_text(json.dumps(row, indent=2) + '\n')
+    print(kind, 'PASS', flush=True)
