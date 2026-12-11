@@ -38,10 +38,23 @@ Source: `supply_experiment.py` reserves per-attempt time; `supply_source.py`
 builds the resident pool; `supply_run.py` imposes full-manifest warmup and cycle
 completion. All are under `src/r0/modules/delivery/lib/`.
 
-## Before the next paid launch
+## Repair status
 
-1. Repair and test setup, warmup, measurement and teardown budgeting together.
-   Charge all generation/replay costs; retain failed attempts and original bounds.
+The [explicit-budget repair](issue33-explicit-benchmark-budgets.md) now reserves
+every attempt and stage, validates the complete schedule offline, and prevents
+shortened attempts from stealing later reservations. No workload or threshold
+was reduced. The historical preset below is still blocked: it has neither the
+new budget declarations nor a reviewed complete-matrix timing/cost estimate.
+
+The next bounded action is [CPU-only calibration](issue33-cpu-calibration.md) of
+96 datasets at the same model/shape/batch. It does not allocate an A100 or qualify
+concurrent supply. Review its preparation timings before sizing the GPU matrix.
+
+## Before the next paid GPU launch
+
+1. Use the explicit-budget runner and declare setup, warmup, measurement and
+   teardown allowances together. Charge all generation/replay costs and retain
+   failed attempts and original bounds.
 2. Preserve declared task identities, family/shape coverage, batching and equal
    update schedules for delivery isolation. Declare any distinct native-stream
    workload separately. Do not silently drop slow families or shorten a cohort.
@@ -55,9 +68,8 @@ completion. All are under `src/r0/modules/delivery/lib/`.
    cold/warm scope. Calculate initial datasets, initial/peak GiB, preparation time,
    reuse break-even and allocation cost before proposing closure of #33.
 
-**No runtime repair is included in this documentation update.** Until that repair
-and revised sizing are reviewed, preserve the successful smoke evidence and do
-not launch the sustained preset.
+**The runtime repair does not approve the historical preset.** Until replacement
+sizing is reviewed, preserve the successful smoke evidence and do not launch it.
 
 ## Historical candidate — reference only, not launch instructions
 

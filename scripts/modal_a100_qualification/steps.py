@@ -3,15 +3,25 @@
 from pathlib import Path
 from typing import Any
 
+from modal_a100_qualification.stage_budget import qualification_schedule
+
 
 def phase_steps(
     phase: str, root: Path, resources: dict[str, Any], run: dict[str, Any]
 ) -> list[dict[str, Any]]:
     config = str(root / "run.json")
     steps: list[dict[str, Any]] = []
+    schedule = qualification_schedule(run, resources)
 
     def add(name: str, script: str, *args: str, report: str | None = None) -> None:
-        steps.append({"name": name, "script": script, "args": list(args), "report": report})
+        cap = (
+            schedule["phases"][phase]["stage_seconds"][name]
+            if schedule is not None
+            else resources["step_seconds"]
+        )
+        steps.append(
+            {"name": name, "script": script, "args": list(args), "report": report, "seconds": cap}
+        )
 
     if phase == "cpu":
         add(
@@ -66,6 +76,7 @@ def phase_steps(
     if phase != "gpu":
         raise ValueError("unknown qualification phase")
     if resources["mode"] == "sustained":
+        assert schedule is not None
         add(
             "supply",
             "supply_benchmark.py",
@@ -74,7 +85,7 @@ def phase_steps(
             "--device",
             "cuda",
             "--seconds",
-            str(resources["benchmark_seconds"]),
+            str(schedule["benchmark_plans"]["supply"]["required_seconds"]),
             "--repetitions",
             str(resources["repetitions"]),
             "--batch-sizes",
@@ -94,7 +105,7 @@ def phase_steps(
             "--device",
             "cuda",
             "--seconds",
-            str(resources["benchmark_seconds"]),
+            str(schedule["benchmark_plans"]["delivery"]["required_seconds"]),
             "--repetitions",
             str(resources["repetitions"]),
             "--out",
@@ -130,7 +141,7 @@ def phase_steps(
 def prepared_verdict(root: Path, *, mode: str) -> dict[str, Any]:
     import json
 
-    cases = {}
+    cases: dict[str, dict[str, Any]] = {}
     for transport in ("replay", "compact", "rolling"):
         folder = root / f"train-{transport}"
         training = json.loads((folder / "report.json").read_text())

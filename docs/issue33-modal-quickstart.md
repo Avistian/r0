@@ -355,7 +355,10 @@ and receipts without copying your Modal credentials or virtual environment.
 For a large sustained inventory the ZIP can be large: keep the complete local
 copy and provide a downloadable link if attachment limits prevent upload.
 
-## 8. After smoke passes: sustained launch is blocked
+## 8. After smoke passes: run CPU-only calibration first
+
+**Next: follow the [96-dataset CPU-only calibration guide](issue33-cpu-calibration.md).**
+It stops after CPU preparation and does not request the A100 phase.
 
 **Do not launch the previous 256-dataset sustained preset.** The medium smoke
 passed at 4,096 × 64, medium model and batch four, including compact packing.
@@ -363,13 +366,14 @@ All 77 CPU and 123 GPU downloaded snapshot files passed hash verification.
 However, the sustained runner's per-attempt time limits do not account adequately
 for this workload's resident preparation and full-manifest warmup.
 
-The next step is a benchmark-budget repair and a newly sized, reviewed packet,
-not another paid launch. Keep the same model, shape and batch for that comparison.
+The [budget repair](issue33-explicit-benchmark-budgets.md) is implemented. The
+next GPU step requires a newly sized, reviewed packet. CPU-only calibration
+provides additional timing evidence first. Keep the same model, shape and batch for that comparison.
 Do not increase only the outer Modal timeout or shrink the family mix to get a pass.
 
 See the [budget diagnosis, required repair and historical candidate](issue33-sustained-candidate-blocked.md).
-The historical commands are reference material only. This documentation change
-does not repair the runner. Sustained throughput and disk sizing remain unmeasured.
+The historical commands are reference material only and now fail sustained
+budget admission. Sustained throughput and disk sizing remain unmeasured.
 
 ## What to send back / what we can conclude
 

@@ -20,7 +20,7 @@ measured updates per path. This packet predates U5a. The
 does not replace full downloaded-artifact verification or sustained measurements.
 The later medium smoke at `6a1b8156` passed with U5a; its 77 CPU and 123 GPU
 snapshot files passed independent local hash verification. Sustained launch is
-[blocked pending benchmark budgeting repair](issue33-sustained-candidate-blocked.md).
+[blocked pending revised complete-schedule sizing](issue33-sustained-candidate-blocked.md).
 No runtime repair or measured storage recommendation is implied by these smoke passes.
 The historical audit below is a snapshot, not a claim that later work is absent.
 

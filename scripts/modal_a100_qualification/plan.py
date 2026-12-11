@@ -3,7 +3,9 @@
 import hashlib
 import json
 import math
-from typing import Any
+from typing import Any, cast
+
+from modal_a100_qualification.stage_budget import qualification_schedule
 
 RESOURCE_KEYS = {
     "mode",
@@ -33,7 +35,8 @@ PRICE_KEYS = {
     "image_build_cost_allowance",
 }
 RUNTIME_POLICY: dict[str, Any] = {
-    "version": "modal-a100-runner-v2",
+    "version": "modal-a100-runner-v4",
+    "stage_budget_policy": "complete-sustained-schedule-v1",
     "source_transport": "sha256-bound-tar-preserving-git-file-types-v1",
     "python": "3.12",
     "system_packages": ["git"],
@@ -73,13 +76,15 @@ def validate_public(run: dict[str, Any]) -> None:
     from r0.modules.training import TrainingConfig
 
     Manifest.from_document(run["manifest"])
-    TrainingConfig(**{**run["training"], "model": LearnerConfig(**run["training"]["model"])})
+    settings: dict[str, Any] = dict(run["training"])
+    settings["model"] = LearnerConfig(**settings["model"])
+    TrainingConfig(**settings)
 
 
 def positive(value: object, name: str, *, integer: bool = False, zero: bool = False) -> float:
     if type(value) not in ((int,) if integer else (int, float)):
         raise ValueError(f"{name} must be an explicit number")
-    number = float(value)
+    number = float(cast(int | float, value))
     if not math.isfinite(number) or (number < 0 if zero else number <= 0):
         raise ValueError(f"{name} must be finite and {'nonnegative' if zero else 'positive'}")
     return number
@@ -88,6 +93,9 @@ def positive(value: object, name: str, *, integer: bool = False, zero: bool = Fa
 def validate_documents(
     run: dict[str, Any], resources: dict[str, Any], prices: dict[str, Any]
 ) -> dict[str, Any]:
+    stop_after = run.get("qualification_stop_after", "gpu")
+    if stop_after not in ("cpu", "gpu"):
+        raise ValueError("qualification_stop_after must be exactly cpu or gpu")
     if set(resources) != RESOURCE_KEYS or set(prices) != PRICE_KEYS:
         raise ValueError("supply the documented resource and price keys exactly")
     if resources["mode"] not in ("smoke", "sustained"):
@@ -123,12 +131,10 @@ def validate_documents(
         )
     if resources["mode"] == "sustained" and resources["repetitions"] < 3:
         raise ValueError("sustained supply comparison needs at least three repeats")
-    if resources["mode"] == "sustained" and (
-        resources["repetitions"] != 3 or resources["benchmark_seconds"] > 3600
-    ):
-        raise ValueError(
-            "existing sustained benchmarks require exactly three repeats and <=3600 seconds"
-        )
+    if resources["mode"] == "sustained" and resources["repetitions"] != 3:
+        raise ValueError("existing sustained benchmarks require exactly three repeats")
+    if resources["benchmark_seconds"] > (86400 if resources["mode"] == "sustained" else 3600):
+        raise ValueError("benchmark allowance exceeds the explicit-policy ceiling")
     for key in PRICE_KEYS - {"currency", "rate_source"}:
         positive(
             prices[key],
@@ -171,9 +177,9 @@ def validate_documents(
         raise ValueError("qualification requires individually identified CPU-produced tasks")
     if resources["mode"] == "sustained" and training["max_steps"] < 10:
         raise ValueError("sustained prepared paths need two warmup plus eight measured updates")
-    rolling = run.get("rolling")
+    rolling = cast(dict[str, Any], run.get("rolling"))
     if (
-        not isinstance(rolling, dict)
+        type(rolling) is not dict
         or set(rolling)
         - {
             "startup_datasets",
@@ -197,6 +203,12 @@ def validate_documents(
         raise ValueError("workspace must reserve replay, compact, rolling and extra evidence space")
     if rolling["startup_datasets"] * rolling["dataset_bytes_upper"] > run["storage_bytes"]:
         raise ValueError("declared rolling startup exceeds inventory byte cap")
+    schedule = qualification_schedule(run, resources)
+    gpu_allocation_seconds = (
+        resources["gpu_seconds"] + resources["startup_seconds"] + resources["artifact_sync_seconds"]
+        if stop_after == "gpu"
+        else 0
+    )
     estimate = (
         (
             resources["cpu_seconds"]
@@ -205,13 +217,7 @@ def validate_documents(
         )
         * prices["cpu_allocation_cost_per_hour"]
         / 3600
-        + (
-            resources["gpu_seconds"]
-            + resources["startup_seconds"]
-            + resources["artifact_sync_seconds"]
-        )
-        * prices["gpu_allocation_cost_per_hour"]
-        / 3600
+        + gpu_allocation_seconds * prices["gpu_allocation_cost_per_hour"] / 3600
         + resources["retained_bytes"]
         / 1024**3
         * prices["retention_hours"]
@@ -225,6 +231,8 @@ def validate_documents(
         "version": "modal-a100-qualification-v1",
         "status": "NOT_RUN",
         "gpu": "A100-80GB",
+        "execution_scope": "CPU_PREPARATION_ONLY" if stop_after == "cpu" else "FULL_PIPELINE",
+        "gpu_allocation_scenario_seconds": gpu_allocation_seconds,
         "run_sha256": digest(run),
         "resources_sha256": digest(resources),
         "prices_sha256": digest(prices),
@@ -240,6 +248,7 @@ def validate_documents(
         "cleanup_reserve_seconds": 10,
         "receipt_commit_reserve_seconds": 15,
         "runtime_policy": json.loads(canonical(RUNTIME_POLICY)),
+        "stage_schedule": schedule,
         "cost_scope": (
             "Declared caps and caller quotes; not a provider invoice or hard billing cap. "
             "Image build is a caller allowance; reconcile provider billing and retention."

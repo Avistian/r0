@@ -13,6 +13,7 @@ from typing import Any
 
 import torch
 
+from r0.modules.delivery.lib.attempt_budget import plan_benchmark_budget, validate_attempt_budgets
 from r0.modules.delivery.lib.contracts import Manifest
 from r0.modules.delivery.lib.report import write_json
 from r0.modules.delivery.lib.supervision import supervised
@@ -37,13 +38,10 @@ def run_supply_experiment(
     batch_sizes: tuple[int, ...] | None = None,
     min_datasets: int = 256,
     storage_bytes: int = 5 * 2**30,
+    attempt_budgets: dict[str, float] | None = None,
 ) -> dict[str, Any]:
-    if (
-        device not in ("cpu", "cuda")
-        or not math.isfinite(max_seconds)
-        or not 0 < max_seconds <= 3600
-    ):
-        raise ValueError("supply experiment requires CPU/CUDA and at most 3600 seconds")
+    if device not in ("cpu", "cuda"):
+        raise ValueError("supply experiment requires CPU/CUDA")
     if type(repetitions) is not int or not 1 <= repetitions <= 3:
         raise ValueError("repetitions must be 1..3")
     warmup = (10.0 if device == "cuda" else 0.2) if warmup_seconds is None else warmup_seconds
@@ -60,6 +58,16 @@ def run_supply_experiment(
         or tuple(sorted(set(batches))) != batches
     ):
         raise ValueError("batch sizes must be unique increasing integers in 1..256")
+    attempt_budgets = validate_attempt_budgets(
+        "supply", attempt_budgets, max_seconds, repetitions, len(batches)
+    )
+    budget_plan = (
+        plan_benchmark_budget(
+            "supply", attempt_budgets, repetitions=repetitions, batch_count=len(batches)
+        )
+        if attempt_budgets is not None
+        else None
+    )
     if type(min_datasets) is not int or min_datasets < 1:
         raise ValueError("minimum dataset count must be positive")
     if type(storage_bytes) is not int or storage_bytes < 1:
@@ -98,6 +106,8 @@ def run_supply_experiment(
             "device": device,
             "gpu": torch.cuda.get_device_name() if device == "cuda" else None,
             "max_seconds": max_seconds,
+            "attempt_budgets": attempt_budgets,
+            "budget_plan": budget_plan,
             "memory_gib": config.max_memory_gib,
             "gpu_memory_fraction": 0.75,
             "storage_bytes": storage_bytes,
@@ -108,29 +118,54 @@ def run_supply_experiment(
     attempts: list[dict[str, Any]] = []
     unsupported: list[dict[str, Any]] = []
     stop_reason: str | None = None
-    deadline = started + max_seconds * 0.9
+    # Reserve cleanup only; the rest of overhead covers setup/control/logging.
+    deadline = started + (
+        max_seconds - budget_plan["cleanup_seconds"] if budget_plan else max_seconds * 0.9
+    )
+    outstanding_caps = (
+        budget_plan["required_seconds"] - budget_plan["overhead_seconds"] if budget_plan else 0.0
+    )
 
     def launch(
         name: str, settings: dict[str, Any], *, phase: str, repeat: int = 0
     ) -> dict[str, Any] | None:
-        nonlocal stop_reason
+        nonlocal stop_reason, outstanding_caps
         phase_deadline = (
-            min(deadline, started + max_seconds * 0.2) if phase == "batch-pilot" else deadline
+            min(deadline, started + max_seconds * 0.2)
+            if phase == "batch-pilot" and attempt_budgets is None
+            else deadline
         )
         remaining = phase_deadline - time.monotonic()
-        if stop_reason or remaining <= 0:
+        cap = (
+            attempt_budgets["pilot" if phase == "batch-pilot" else phase]
+            if attempt_budgets
+            else None
+        )
+        if stop_reason or remaining <= 0 or (cap is not None and remaining < outstanding_caps):
             unsupported.append(
                 {
                     "condition": name,
                     "phase": phase,
                     "repeat": repeat,
-                    "reason": stop_reason or "phase allowance exhausted",
+                    "reason": stop_reason
+                    or (
+                        "remaining attempt reservations do not fit"
+                        if cap is not None
+                        else "phase allowance exhausted"
+                    ),
+                    "required_seconds": cap,
+                    "remaining_reserved_seconds": outstanding_caps if cap is not None else None,
+                    "remaining_seconds": max(0.0, remaining),
                 }
             )
             return None
-        reserved = min(
-            remaining, 3 * (settings["warmup_seconds"] + settings["measure_seconds"]) + 60
+        reserved = (
+            cap
+            if cap is not None
+            else min(remaining, 3 * (settings["warmup_seconds"] + settings["measure_seconds"]) + 60)
         )
+        if cap is not None:
+            outstanding_caps -= cap
         path = f"{len(attempts):03d}-{phase}-{name}-{repeat}"
         document = {
             "action": "supply",
@@ -268,6 +303,8 @@ def run_supply_experiment(
     write_json(
         out / "plan.json",
         {
+            "attempt_budgets": attempt_budgets,
+            "budget_plan": budget_plan,
             "conditions": conditions,
             "repetitions": repetitions,
             "backend_comparison": "threads versus spawned processes; "
@@ -315,6 +352,8 @@ def run_supply_experiment(
             row["verdict"] = "INSUFFICIENT_EVIDENCE"
     summary: dict[str, Any] = {
         "experiment": "sustained-supply",
+        "attempt_budgets": attempt_budgets,
+        "budget_plan": budget_plan,
         "status": "COMPLETED" if complete else "INCOMPLETE",
         "seconds": time.monotonic() - started,
         "device": device,

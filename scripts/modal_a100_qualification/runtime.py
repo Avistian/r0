@@ -11,6 +11,7 @@ from typing import Any
 
 from modal_a100_qualification.plan import digest, validate_documents
 from modal_a100_qualification.source_archive import verify_source
+from modal_a100_qualification.stage_budget import stage_deadline
 from modal_a100_qualification.steps import phase_steps, prepared_verdict
 from modal_a100_qualification.supervision import (
     run_command,
@@ -118,10 +119,23 @@ def execute_phase(
             "OPENBLAS_NUM_THREADS": "1",
             "MKL_NUM_THREADS": "1",
         }
-        for step in phase_steps(phase, workspace, resources, run):
-            if time.monotonic() >= deadline:
-                raise TimeoutError("phase allowance exhausted before next stage")
-            row = {"name": step["name"], "started_time_ns": time.time_ns(), "status": "STARTED"}
+        steps = phase_steps(phase, workspace, resources, run)
+        for index, step in enumerate(steps):
+            stage_end = stage_deadline(
+                steps,
+                index,
+                now=time.monotonic(),
+                phase_deadline=deadline,
+                step_seconds=resources["step_seconds"],
+                sustained=resources["mode"] == "sustained",
+            )
+            row = {
+                "name": step["name"],
+                "started_time_ns": time.time_ns(),
+                "status": "STARTED",
+                "declared_stage_seconds": step["seconds"],
+                "deadline_monotonic": stage_end,
+            }
             result["steps"].append(row)
             write_json(retained / f"{phase}-progress.json", result)
             commit()
@@ -131,7 +145,7 @@ def execute_phase(
                     cwd=source,
                     log=workspace / "logs" / f"{step['name']}.log",
                     workspace=workspace,
-                    deadline=min(deadline, time.monotonic() + resources["step_seconds"]),
+                    deadline=stage_end,
                     max_bytes=resources["workspace_bytes"],
                     environment=environment,
                 )

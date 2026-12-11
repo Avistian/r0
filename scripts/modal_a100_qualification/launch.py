@@ -205,17 +205,21 @@ def launch(
                 or claim["cpu"]["artifact_status"] != "VERIFIED"
             ):
                 raise RuntimeError("CPU preparation failed; A100 was not requested")
-            claim["gpu"] = qualify.remote(packet, "gpu")
-            claim["qualification_status"] = (
-                claim["gpu"].get("qualification", {}).get("status", "NOT_MEASURED")
-            )
-            claim["status"] = (
-                "INCOMPLETE"
-                if claim["qualification_status"] == "INSUFFICIENT_EVIDENCE"
-                else "COMPLETED"
-                if claim["gpu"]["status"] == "COMPLETED"
-                else "FAILED"
-            )
+            if packet["plan"]["execution_scope"] == "CPU_PREPARATION_ONLY":
+                claim.update(status="COMPLETED", qualification_status="CPU_PREPARATION_ONLY")
+                claim["gpu"] = {"status": "NOT_REQUESTED", "reason": "Frozen CPU-only scope"}
+            else:
+                claim["gpu"] = qualify.remote(packet, "gpu")
+                claim["qualification_status"] = (
+                    claim["gpu"].get("qualification", {}).get("status", "NOT_MEASURED")
+                )
+                claim["status"] = (
+                    "INCOMPLETE"
+                    if claim["qualification_status"] == "INSUFFICIENT_EVIDENCE"
+                    else "COMPLETED"
+                    if claim["gpu"]["status"] == "COMPLETED"
+                    else "FAILED"
+                )
     except BaseException as error:
         claim.update(status="FAILED_OR_UNCERTAIN", error=f"{type(error).__name__}: {error}")
         raise

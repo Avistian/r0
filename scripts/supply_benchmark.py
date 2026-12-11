@@ -24,6 +24,7 @@ if __name__ == "__main__":
     parser.add_argument("--min-datasets", type=int, default=256)
     args = parser.parse_args()
     manifest = training = None
+    attempt_budgets = None
     storage = 5 * 2**30
     if args.target_run is not None:
         document = json.loads(args.target_run.read_text())
@@ -32,6 +33,7 @@ if __name__ == "__main__":
         values["model"] = LearnerConfig(**values["model"])
         training = TrainingConfig(**values)
         storage = document["storage_bytes"]
+        attempt_budgets = document.get("benchmark_budgets", {}).get("supply")
     logging.basicConfig(level=logging.INFO, format="%(message)s")
     result = run_supply_experiment(
         args.out,
@@ -43,6 +45,7 @@ if __name__ == "__main__":
         batch_sizes=tuple(args.batch_sizes) if args.batch_sizes is not None else None,
         min_datasets=args.min_datasets,
         storage_bytes=storage,
+        attempt_budgets=attempt_budgets,
     )
     print((args.out / "report.md").read_text(), flush=True)
     raise SystemExit(0 if result["status"] == "COMPLETED" else 1)

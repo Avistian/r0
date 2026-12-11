@@ -33,6 +33,7 @@ if __name__ == "__main__":
             "training_config": TrainingConfig(**values),
             "batch_datasets": document["batch_datasets"],
             "storage_bytes": document["storage_bytes"],
+            "attempt_budgets": document.get("benchmark_budgets", {}).get("delivery"),
         }
     result = run_delivery_experiment(
         args.out,

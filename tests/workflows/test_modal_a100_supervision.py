@@ -8,6 +8,7 @@ import time
 from pathlib import Path
 
 import pytest
+from test_modal_a100_packet import documents
 
 sys.path.insert(0, str(Path(__file__).parents[2] / "scripts"))
 
@@ -67,13 +68,9 @@ def test_snapshot_verification_detects_changed_content_and_extra_files(tmp_path:
 
 def test_composed_gpu_steps_keep_the_frozen_batch_and_run_document(tmp_path: Path) -> None:
     module = importlib.import_module("modal_a100_qualification.steps")
-    resources = {
-        "mode": "sustained",
-        "benchmark_seconds": 3600,
-        "repetitions": 3,
-        "minimum_datasets": 256,
-    }
-    steps = module.phase_steps("gpu", tmp_path, resources, {"batch_datasets": 17})
+    run, resources, _ = documents()
+    run["batch_datasets"] = 17
+    steps = module.phase_steps("gpu", tmp_path, resources, run)
     supply = steps[0]["args"]
     assert supply[supply.index("--batch-sizes") + 1] == "17"
     assert steps[-1]["script"] == "prepared_training.py"

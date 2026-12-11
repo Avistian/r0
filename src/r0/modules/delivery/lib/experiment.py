@@ -11,6 +11,7 @@ from typing import Any
 
 import torch
 
+from r0.modules.delivery.lib.attempt_budget import plan_benchmark_budget, validate_attempt_budgets
 from r0.modules.delivery.lib.comparison import compare_attempts
 from r0.modules.delivery.lib.contracts import Manifest
 from r0.modules.delivery.lib.report import write_json
@@ -31,15 +32,20 @@ def run_delivery_experiment(
     training_config: TrainingConfig | None = None,
     batch_datasets: int = 1,
     storage_bytes: int = 5 * 2**30,
+    attempt_budgets: dict[str, float] | None = None,
 ) -> dict[str, Any]:
-    if (
-        device not in ("cpu", "cuda")
-        or not math.isfinite(max_seconds)
-        or not 0 < max_seconds <= 3600
-    ):
-        raise ValueError("CPU/CUDA experiment must have a positive budget of at most 3600 seconds")
+    if device not in ("cpu", "cuda"):
+        raise ValueError("delivery experiment requires CPU or CUDA")
     if type(repetitions) is not int or not 1 <= repetitions <= 3:
         raise ValueError("repetitions must be 1..3")
+    attempt_budgets = validate_attempt_budgets(
+        "delivery", attempt_budgets, max_seconds, repetitions
+    )
+    budget_plan = (
+        plan_benchmark_budget("delivery", attempt_budgets, repetitions=repetitions)
+        if attempt_budgets is not None
+        else None
+    )
     if training_config is not None:
         device = training_config.device
         memory_gib = training_config.max_memory_gib
@@ -59,6 +65,14 @@ def run_delivery_experiment(
         raise ValueError("batched comparison requires an explicit manifest")
     out.mkdir(parents=True, exist_ok=False)
     start = time.monotonic()
+    worker_deadline = (
+        start + max_seconds - (budget_plan["cleanup_seconds"] if budget_plan is not None else 0)
+    )
+    remaining_attempt_seconds = (
+        budget_plan["required_seconds"] - budget_plan["overhead_seconds"]
+        if budget_plan is not None
+        else 0.0
+    )
     model = LearnerConfig(max_queries=8) if device == "cpu" else LearnerConfig.colab()
     config = training_config or TrainingConfig(
         device=device,
@@ -86,6 +100,8 @@ def run_delivery_experiment(
             "device": device,
             "gpu": torch.cuda.get_device_name() if device == "cuda" else None,
             "max_seconds": max_seconds,
+            "attempt_budgets": attempt_budgets,
+            "budget_plan": budget_plan,
             "memory_gib": memory_gib,
             "gpu_memory_fraction": 0.75,
             "storage_bytes": storage_bytes,
@@ -109,7 +125,7 @@ def run_delivery_experiment(
         action: str = "case",
         deadline: float,
     ) -> dict[str, Any] | None:
-        nonlocal aggregate_stop
+        nonlocal aggregate_stop, remaining_attempt_seconds
         if aggregate_stop:
             unsupported.append(
                 {
@@ -120,7 +136,25 @@ def run_delivery_experiment(
                 }
             )
             return None
-        remaining = min(start + max_seconds, deadline) - time.monotonic()
+        if attempt_budgets is not None:
+            remaining = attempt_budgets[phase]
+            available = worker_deadline - time.monotonic()
+            if available < remaining_attempt_seconds:
+                unsupported.append(
+                    {
+                        "phase": phase,
+                        "condition": condition,
+                        "repeat": repeat,
+                        "reason": "insufficient remaining allowance for full planned reservations",
+                        "requested_seconds": remaining,
+                        "remaining_reserved_seconds": remaining_attempt_seconds,
+                        "available_seconds": max(0.0, available),
+                    }
+                )
+                return None
+            remaining_attempt_seconds -= remaining
+        else:
+            remaining = min(start + max_seconds, deadline) - time.monotonic()
         if remaining <= 0:
             unsupported.append(
                 {
@@ -160,7 +194,7 @@ def run_delivery_experiment(
         return result
 
     pilot = manifest or build_manifest(small=device == "cpu")
-    pilot_end = start + max_seconds / 6
+    pilot_end = worker_deadline if attempt_budgets is not None else start + max_seconds / 6
     sizes: dict[str, int] = {}
     baseline: dict[str, Any] | None = None
     for compression in ("stored", "deflate"):
@@ -235,11 +269,16 @@ def run_delivery_experiment(
             "manifest": manifest.identity,
             "conditions": conditions,
             "tuning": tuning_settings,
+            "attempt_budgets": attempt_budgets,
+            "budget_plan": budget_plan,
             "per_stratum": per_stratum,
         },
     )
-    comparison_end = time.monotonic() + max_seconds * 2 / 3
-    comparison_end = min(comparison_end, start + max_seconds * 5 / 6)
+    comparison_end = (
+        worker_deadline
+        if attempt_budgets is not None
+        else min(time.monotonic() + max_seconds * 2 / 3, start + max_seconds * 5 / 6)
+    )
     if baseline and len(sizes) == 2:
         for repeat in range(repetitions):
             rotated = conditions[repeat:] + conditions[:repeat]
@@ -260,7 +299,11 @@ def run_delivery_experiment(
         {},
         condition="workers-and-archives",
         action="recovery",
-        deadline=min(start + max_seconds, time.monotonic() + max_seconds / 6),
+        deadline=(
+            worker_deadline
+            if attempt_budgets is not None
+            else min(start + max_seconds, time.monotonic() + max_seconds / 6)
+        ),
     )
     comparison = compare_attempts(out, attempts)
     completed = [a for a in attempts if a["phase"] == "comparison" and a["status"] == "COMPLETED"]
@@ -278,6 +321,8 @@ def run_delivery_experiment(
         "seconds": time.monotonic() - start,
         "profile": "local-correctness" if device == "cpu" else "user-target-measurement",
         "batch_datasets": batch_datasets,
+        "attempt_budgets": attempt_budgets,
+        "budget_plan": budget_plan,
         "training": asdict(config),
         "attempts": attempts,
         "unsupported": unsupported,

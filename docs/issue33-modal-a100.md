@@ -15,9 +15,15 @@ run the launch command or access credentials.
 The runner is an additional user entrypoint; it does not change the guarded
 agent-training workflow or authorize an agent to allocate hardware.
 
-**Sustained launch is currently blocked** pending the
-[benchmark-budget repair and revised sizing](issue33-sustained-candidate-blocked.md).
+**The historical sustained preset remains blocked** pending reviewed sizing.
+The [explicit-budget repair](issue33-explicit-benchmark-budgets.md) is implemented;
+see the [historical diagnosis](issue33-sustained-candidate-blocked.md).
 The resource example below is a reference, not a launch-ready recommendation.
+The [next CPU-only calibration](issue33-cpu-calibration.md) freezes
+`qualification_stop_after: cpu`, stops after verified preparation and excludes
+GPU allocation from its scenario estimate. Absence of that field defaults to
+the full pipeline; unknown values fail admission. A future GPU run needs a fresh
+packet. CPU execution, build, retention and downloads still incur costs.
 
 ## Freeze the actual workload
 
@@ -197,8 +203,10 @@ paths but skips the sustained supply/delivery matrix. Supply an explicitly short
 finite schedule if desired; the runner never changes its shapes or count. Smoke
 always reports `SMOKE_ONLY`, even if it happens to run for a long time.
 
-Sustained mode requires the existing benchmark domain: exactly three repeats,
-at most 3,600 seconds per benchmark and batch size at most 256. Its prepared paths
+Sustained mode requires exactly three repeats, batch size at most 256, and
+versioned [attempt and stage budgets](issue33-explicit-benchmark-budgets.md).
+Complete benchmark totals may exceed 3,600 seconds only within the explicitly
+admitted stage/phase/cost limits and the 24-hour function boundary. Its prepared paths
 need at least ten supplied batches and **at least eight measured updates and sixty
 measured seconds after two warmup updates**. A fixed guessed count does not
 guarantee that duration. Supply warmup covers the full manifest and measurements

@@ -31,6 +31,34 @@ def documents() -> tuple[dict[str, Any], dict[str, Any], dict[str, Any]]:
         "prefetch_batches": 2,
         "storage_bytes": 1024**3,
         "rolling": {"startup_datasets": 4, "dataset_bytes_upper": 1024**2},
+        "benchmark_budgets": {
+            "version": "explicit-attempt-budgets-v1",
+            "supply": {"pilot": 10, "comparison": 70, "diagnostic": 10, "overhead": 60},
+            "delivery": {"pilot": 10, "comparison": 70, "recovery": 10, "overhead": 60},
+        },
+        "stage_budgets": {
+            "version": "qualification-stage-budgets-v1",
+            "cpu_steps": {
+                name: 60
+                for name in (
+                    "prepare-replay",
+                    "audit-inventory",
+                    "check-dimensions",
+                    "export-compact",
+                    "prepare-rolling",
+                )
+            },
+            "gpu_auxiliary_steps": {
+                name: 60
+                for name in (
+                    "supply-audit",
+                    "delivery-audit",
+                    "delivery-cost",
+                )
+            },
+            "phase_overhead_seconds": 30,
+            "step_overhead_seconds": 10,
+        },
     }
     resources = {
         "mode": "sustained",
@@ -121,9 +149,12 @@ def test_launch_requires_explicit_user_boundary_before_loading_sdk(tmp_path: Pat
         module.launch(tmp_path, tmp_path / "out", volume_name="unused", execute_paid_run=False)
 
 
-def write_valid_packet(tmp_path: Path) -> None:
+def write_valid_packet(tmp_path: Path, stop_after: str | None = None) -> None:
     planning = importlib.import_module("modal_a100_qualification.plan")
     run, resources, prices = documents()
+    if stop_after is not None:
+        run["qualification_stop_after"] = stop_after
+        resources["mode"] = "smoke"
     from dataclasses import asdict
 
     from r0.modules.delivery import Manifest, TaskSpec
@@ -203,12 +234,14 @@ def test_launcher_drift_rejected_before_provider_access(
     assert not (tmp_path / "out").exists()
 
 
-def test_failed_cpu_preparation_never_invokes_gpu(
+@pytest.mark.parametrize("outcome", ["failed-cpu", "cpu-only", "default-gpu"])
+def test_cpu_preparation_gates_gpu(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
+    outcome: str,
 ) -> None:
     module = importlib.import_module("modal_a100_qualification.launch")
-    write_valid_packet(tmp_path)
+    write_valid_packet(tmp_path, "cpu" if outcome == "cpu-only" else None)
 
     def git(args: list[str], **_kwargs: Any) -> str:
         return "a" * 40 if "rev-parse" in args else ""
@@ -235,7 +268,15 @@ def test_failed_cpu_preparation_never_invokes_gpu(
     class Function:
         def remote(self, _packet: Any, phase: str) -> Any:
             calls.append(phase)
-            return {"status": "FAILED", "artifact_status": "VERIFIED"}
+            return {
+                "status": "FAILED"
+                if outcome == "failed-cpu"
+                else "PREPARED"
+                if phase == "cpu"
+                else "COMPLETED",
+                "artifact_status": "VERIFIED",
+                "qualification": {"status": "SMOKE_ONLY"},
+            }
 
     class App:
         app_id = "test-app"
@@ -264,7 +305,12 @@ def test_failed_cpu_preparation_never_invokes_gpu(
 
     provider: Any = Provider()
     provider.App, provider.Image, provider.Volume = App, Image, Volume
-    with pytest.raises(RuntimeError, match="A100 was not requested"):
+    expectation = (
+        pytest.raises(RuntimeError, match="A100 was not requested")
+        if outcome == "failed-cpu"
+        else nullcontext()
+    )
+    with expectation:
         module.launch(
             tmp_path,
             tmp_path / "out",
@@ -272,7 +318,7 @@ def test_failed_cpu_preparation_never_invokes_gpu(
             execute_paid_run=True,
             provider=provider,
         )
-    assert calls == ["cpu"]
+    assert calls == (["cpu", "gpu"] if outcome == "default-gpu" else ["cpu"])
     assert [row["gpu"] for row in definitions] == [None, "A100-80GB"]
     assert all(row["retries"] == 0 and row["min_containers"] == 0 for row in definitions)
     assert definitions[1]["cpu"] == (8, 8)
@@ -286,14 +332,18 @@ def test_failed_cpu_preparation_never_invokes_gpu(
         "tar --extract" in command and "--same-permissions" in command for command in commands
     )
     assert not any(row[0] == "add_local_dir" for row in image_calls)
-    assert (
-        json.loads((tmp_path / "out/submission.json").read_text())["status"]
-        == "FAILED_OR_UNCERTAIN"
+    assert json.loads((tmp_path / "out/submission.json").read_text())["status"] == (
+        "FAILED_OR_UNCERTAIN" if outcome == "failed-cpu" else "COMPLETED"
     )
     assert (tmp_path / "launch-claim.json").exists()
+    if outcome == "cpu-only":
+        receipt = json.loads((tmp_path / "out/submission.json").read_text())
+        assert receipt["qualification_status"] == "CPU_PREPARATION_ONLY"
+        assert receipt["gpu"]["status"] == "NOT_REQUESTED"
+        assert receipt["cpu"]["status"] == "PREPARED"
 
 
-@pytest.mark.parametrize(("field", "value"), [("repetitions", 4), ("benchmark_seconds", 3601)])
+@pytest.mark.parametrize(("field", "value"), [("repetitions", 4)])
 def test_existing_benchmark_domain_is_rejected_before_any_allocation(
     field: str, value: int
 ) -> None:
@@ -312,3 +362,46 @@ def test_existing_supply_batch_domain_is_explicit_not_clamped() -> None:
     run["batch_datasets"] = 257
     with pytest.raises(ValueError, match="batch domain"):
         module.validate_documents(run, resources, prices)
+
+
+def test_cpu_only_cost_and_strict_stop_flag() -> None:
+    planning = importlib.import_module("modal_a100_qualification.plan")
+    run, resources, prices = documents()
+    resources["mode"] = "smoke"
+    baseline = planning.validate_documents(run, resources, prices)
+    run["qualification_stop_after"] = "cpu"
+    cpu = planning.validate_documents(run, resources, prices)
+    assert cpu["execution_scope"] == "CPU_PREPARATION_ONLY"
+    assert cpu["gpu_allocation_scenario_seconds"] == 0
+    expected_saving = (
+        baseline["gpu_allocation_scenario_seconds"] * prices["gpu_allocation_cost_per_hour"] / 3600
+    )
+    assert baseline["estimated_allocation_scenario_cost"] - cpu[
+        "estimated_allocation_scenario_cost"
+    ] == pytest.approx(expected_saving)
+    assert cpu["estimated_allocation_scenario_cost"] > 0
+    assert cpu["run_sha256"] != baseline["run_sha256"]
+    invalid_values: list[Any] = [None, True, "", "CPU", "prepare", 1, []]
+    for invalid in invalid_values:
+        run["qualification_stop_after"] = invalid
+        with pytest.raises(ValueError, match="qualification_stop_after"):
+            planning.validate_documents(run, resources, prices)
+
+
+def test_unknown_stop_flag_fails_before_provider_or_claim(tmp_path: Path) -> None:
+    module = importlib.import_module("modal_a100_qualification.launch")
+    write_valid_packet(tmp_path)
+    path = tmp_path / "run.json"
+    run = json.loads(path.read_text())
+    run["qualification_stop_after"] = "unknown"
+    path.write_text(json.dumps(run))
+    with pytest.raises(ValueError, match="qualification_stop_after"):
+        module.launch(
+            tmp_path,
+            tmp_path / "out",
+            volume_name="unused",
+            execute_paid_run=True,
+            provider=object(),
+        )
+    assert not (tmp_path / "out").exists()
+    assert not (tmp_path / "launch-claim.json").exists()

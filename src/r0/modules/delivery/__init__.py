@@ -1,5 +1,6 @@
 """Matched synthetic task delivery, measurement and recovery."""
 
+from r0.modules.delivery.lib.attempt_budget import plan_benchmark_budget as plan_benchmark_budget
 from r0.modules.delivery.lib.compact import export_compact_inventory as export_compact_inventory
 from r0.modules.delivery.lib.compact import open_compact_inventory as open_compact_inventory
 from r0.modules.delivery.lib.compact_codec import read_compact_episode as read_compact_episode
