@@ -28,14 +28,30 @@ class DeliverySource:
         cache_bytes: int = 2**30,
         storage_bytes: int = 5 * 2**30,
         ready: Callable[[], None] | None = None,
+        prepared_only: bool = False,
+        batch_datasets: int = 1,
+        episode_reader: Callable[[TaskSpec], Episode] | None = None,
     ) -> None:
         if workers not in (1, 2, 4) or prefetch not in (1, 2, 4, 16) or passes not in (1, 2, 4):
             raise ValueError("unsupported worker, prefetch or reuse setting")
+        if type(batch_datasets) is not int or batch_datasets < 1:
+            raise ValueError("batch_datasets must be positive")
+        if batch_datasets > 1 and not prepared_only:
+            raise ValueError("dataset batching requires prepared inventory")
+        if len(manifest.tasks) % batch_datasets:
+            raise ValueError("manifest must contain complete dataset batches")
+        self.batch_datasets = batch_datasets
         self.manifest, self.passes = manifest, passes
         self.workers, self.prefetch = workers, prefetch
         self.events = Events(out / "events.jsonl")
         if mode not in ("stream", "saved", "cache"):
             raise ValueError("unknown delivery mode")
+        if prepared_only and mode != "saved":
+            raise ValueError("prepared-only consumption requires saved mode")
+        if episode_reader is not None and not prepared_only:
+            raise ValueError("episode reader requires prepared-only consumption")
+        self.episode_reader = episode_reader
+        self.prepared_only = prepared_only
         self.ready = ready
         self.mode = mode
         self.store = TaskStore(
@@ -48,15 +64,23 @@ class DeliverySource:
         )
         self.prepared = False
         self.cursor = self.submitted = 0
-        self.pending: tuple[TaskSpec, TrainingTask] | None = None
-        self.waiting: deque[tuple[TaskSpec, Future[TrainingTask]]] = deque()
+        self.pending: list[tuple[TaskSpec, Episode]] | None = None
+        self.waiting: deque[tuple[TaskSpec, Future[TrainingTask | Episode]]] = deque()
         self.pool: ThreadPoolExecutor | None = None
         self.closed = False
         self.last_wait = 0.0
+        self.batch_started = 0.0
+        self.measurements: list[dict[str, float | int]] = []
 
     @property
     def identity(self) -> str:
-        return digest({"manifest": self.manifest.identity, "passes": self.passes})
+        return digest(
+            {
+                "manifest": self.manifest.identity,
+                "passes": self.passes,
+                **({"batch_datasets": self.batch_datasets} if self.batch_datasets != 1 else {}),
+            }
+        )
 
     def _generate(self, spec: TaskSpec, exposure: int) -> TrainingTask:
         start, cpu = time.monotonic(), time.thread_time()
@@ -87,8 +111,23 @@ class DeliverySource:
             )
             raise
 
+    def _read_prepared(self, spec: TaskSpec) -> TrainingTask | Episode:
+        if self.episode_reader is not None:
+            return self.episode_reader(spec)
+        task = self.store.get(spec.identity, touch=False)
+        if task is None:
+            raise ValueError("missing prepared inventory; generation is disabled")
+        return task
+
     def prepare(self) -> None:
         if self.prepared:
+            return
+        if self.prepared_only:
+            if self.episode_reader is None and any(
+                spec.identity not in self.store.entries for spec in self.manifest.tasks
+            ):
+                raise ValueError("missing prepared inventory; generation is disabled")
+            self.prepared = True
             return
         if self.mode == "saved":
             for i, spec in enumerate(self.manifest.tasks):
@@ -105,13 +144,18 @@ class DeliverySource:
             (self.cursor // len(self.manifest.tasks) + 1) * len(self.manifest.tasks),
         )
         while (
-            len(self.waiting) + int(self.pending is not None) < self.prefetch
+            len(self.waiting) + len(self.pending or []) < self.prefetch * self.batch_datasets
             and self.submitted < total
         ):
             spec = self.manifest.tasks[self.submitted % len(self.manifest.tasks)]
+            if self.prepared_only:
+                self.waiting.append((spec, self.pool.submit(self._read_prepared, spec)))
+                self.events.emit("queued", key=spec.identity, exposure=self.submitted)
+                self.submitted += 1
+                continue
             saved = self.store.get(spec.identity, touch=False) if self.mode != "stream" else None
             if saved is not None:
-                future: Future[TrainingTask] = Future()
+                future: Future[TrainingTask | Episode] = Future()
                 future.set_result(saved)
             elif self.mode == "saved":
                 raise ValueError("missing precomputed task; prepare first")
@@ -129,46 +173,66 @@ class DeliverySource:
         start = time.monotonic()
         self.prepare()
         self._fill()
-        spec, future = self.waiting.popleft()
-        task = future.result()
-        if not task_matches_request(task, spec.request):
-            raise ValueError("retained task differs from the scheduled request")
-        if self.mode == "cache":
-            self.store.put(spec.identity, task)
-        self.pending = (spec, task)
-        episode = task.episode()
-        content = content_digest(task)
+        pending: list[tuple[TaskSpec, Episode]] = []
+        episodes: list[Episode] = []
+        for offset in range(self.batch_datasets):
+            spec, future = self.waiting.popleft()
+            task = future.result()
+            if isinstance(task, Episode):
+                episode, content = task, None
+            else:
+                if not task_matches_request(task, spec.request):
+                    raise ValueError("retained task differs from the scheduled request")
+                if self.mode == "cache":
+                    self.store.put(spec.identity, task)
+                episode, content = task.episode(), content_digest(task)
+            pending.append((spec, episode))
+            episodes.append(episode)
+            self.events.emit(
+                "delivered",
+                key=spec.identity,
+                exposure=self.cursor + offset,
+                task_id=task.source_task_id,
+                episode_id=episode.episode_id,
+                content=content,
+                stratum=spec.stratum,
+                rows=len(episode.context) + len(episode.queries),
+                features=len(episode.features),
+                context=len(episode.context),
+                targets=len(episode.queries),
+                wait_seconds=time.monotonic() - start,
+            )
+        self.pending = pending
+        self.batch_started = start
         self.last_wait = time.monotonic() - start
-        self.events.emit(
-            "delivered",
-            key=spec.identity,
-            exposure=self.cursor,
-            task_id=task.source_task_id,
-            episode_id=episode.episode_id,
-            content=content,
-            stratum=spec.stratum,
-            rows=len(task.inputs),
-            features=task.inputs.shape[1],
-            context=len(task.context_indices),
-            targets=len(task.query_indices),
-            wait_seconds=self.last_wait,
-        )
+        # Refill while the learner computes; pending + queued remains bounded.
+        if self.prepared_only:
+            self._fill()
         if self.ready is not None:
             self.ready()
-        return (episode,)
+        return tuple(episodes)
 
     def acknowledge(self) -> None:
         if self.pending is None:
             raise ValueError("no pending task to acknowledge")
-        spec, task = self.pending
-        self.events.emit(
-            "consumed",
-            key=spec.identity,
-            exposure=self.cursor,
-            task_id=task.source_task_id,
-            targets=len(task.query_indices),
-        )
-        self.cursor += 1
+        record = {
+            "started": self.batch_started,
+            "finished": time.monotonic(),
+            "wait_seconds": self.last_wait,
+            "datasets": len(self.pending),
+            "targets": sum(len(task.queries) for _, task in self.pending),
+        }
+        self.measurements.append(record)
+        self.events.emit("batch_consumed", **record)
+        for spec, task in self.pending:
+            self.events.emit(
+                "consumed",
+                key=spec.identity,
+                exposure=self.cursor,
+                task_id=task.source_task_id,
+                targets=len(task.queries),
+            )
+            self.cursor += 1
         self.pending = None
 
     def state_dict(self) -> dict[str, object]:
@@ -180,6 +244,7 @@ class DeliverySource:
             state.get("identity") != self.identity
             or type(cursor) is not int
             or not 0 <= cursor <= len(self.manifest.tasks) * self.passes
+            or cursor % self.batch_datasets
         ):
             raise ValueError("source checkpoint identity or cursor mismatch")
         self.close()

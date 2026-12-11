@@ -1,0 +1,5 @@
+{
+  "returncode": 0,
+  "stdout": "{\"family\": \"analytic/rff\", \"task_type\": \"multiclass\", \"status\": \"PASS\", \"seconds\": 0.07407642000180203, \"eligible\": true}\n",
+  "stderr": ""
+}

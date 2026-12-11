@@ -1,0 +1,5 @@
+{
+  "returncode": 0,
+  "stdout": "{\"family\": \"causal/forward\", \"task_type\": \"binary\", \"status\": \"PASS\", \"seconds\": 0.0194645000010496, \"eligible\": true}\n",
+  "stderr": ""
+}

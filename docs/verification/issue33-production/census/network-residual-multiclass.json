@@ -1,0 +1,5 @@
+{
+  "returncode": 0,
+  "stdout": "{\"family\": \"network/residual\", \"task_type\": \"multiclass\", \"status\": \"PASS\", \"seconds\": 0.05921409999427851, \"eligible\": true}\n",
+  "stderr": ""
+}

@@ -1,0 +1,108 @@
+diff --git a/src/r0/modules/priors/lib/i2_batch_geometry.py b/src/r0/modules/priors/lib/i2_batch_geometry.py
+index e6116c34..25afc17e 100644
+--- a/src/r0/modules/priors/lib/i2_batch_geometry.py
++++ b/src/r0/modules/priors/lib/i2_batch_geometry.py
+@@ -21,6 +21,7 @@ from r0.modules.priors.lib.i2_graph_proposals import SampledI2GraphProposals
+ from r0.modules.priors.lib.joint_function_admission import function_record_cost
+ from r0.modules.priors.lib.joint_pipeline_plans import JointPipelinePrior
+ from r0.modules.priors.lib.raw_draw_capture import raw_transactions
++from r0.modules.priors.lib.record_cost_scope import scoped_record_costs
+ 
+ 
+ @dataclass(frozen=True, slots=True)
+@@ -127,6 +128,7 @@ class SampledI2BatchGeometry:
+         i2_batch_from_dict(asdict(self), limits=self.limits)
+ 
+ 
++@scoped_record_costs
+ def sample_i2_batch_geometry(
+     request: I2BatchGeometryRequest,
+     *,
+diff --git a/src/r0/modules/priors/lib/i2_batch_output.py b/src/r0/modules/priors/lib/i2_batch_output.py
+index be08a1f7..682678dc 100644
+--- a/src/r0/modules/priors/lib/i2_batch_output.py
++++ b/src/r0/modules/priors/lib/i2_batch_output.py
+@@ -19,6 +19,7 @@ from r0.modules.priors.lib.i2_geometry import plan_i2_geometry_tail
+ from r0.modules.priors.lib.i2_geometry_output import i2_geometry_request_from_dict
+ from r0.modules.priors.lib.i2_graph_proposal_decoding import i2_graph_proposals_from_dict
+ from r0.modules.priors.lib.joint_function_admission import function_record_cost
++from r0.modules.priors.lib.record_cost_scope import scoped_record_costs
+ from r0.modules.priors.lib.sampled_graph_decoding import construction_matches
+ from r0.modules.priors.lib.task_output import complete_task
+ 
+@@ -39,6 +40,7 @@ def i2_batch_request_from_dict(
+     )
+ 
+ 
++@scoped_record_costs
+ def i2_batch_from_dict(
+     data: dict[str, Any], *, limits: CausalLimits = _LIMITS
+ ) -> SampledI2BatchGeometry:
+diff --git a/src/r0/modules/priors/lib/i2_converted_geometry.py b/src/r0/modules/priors/lib/i2_converted_geometry.py
+index 8bbe1c8a..a7998bc4 100644
+--- a/src/r0/modules/priors/lib/i2_converted_geometry.py
++++ b/src/r0/modules/priors/lib/i2_converted_geometry.py
+@@ -15,6 +15,7 @@ from r0.modules.priors.lib.i2_graph_proposal_sampling import sample_i2_graph_pro
+ from r0.modules.priors.lib.i2_graph_proposals import I2GraphProposalRequest, SampledI2GraphProposals
+ from r0.modules.priors.lib.joint_function_admission import function_record_cost
+ from r0.modules.priors.lib.raw_draw_capture import raw_transactions
++from r0.modules.priors.lib.record_cost_scope import scoped_record_costs
+ from r0.modules.priors.lib.sampled_converted_graph import SampledConvertedGraph
+ 
+ 
+@@ -126,6 +127,7 @@ class SampledI2ConvertedGeometry:
+         i2_converted_from_dict(asdict(self), limits=self.limits)
+ 
+ 
++@scoped_record_costs
+ def sample_i2_converted_geometry(
+     request: I2ConvertedGeometryRequest,
+     *,
+diff --git a/src/r0/modules/priors/lib/i2_converted_output.py b/src/r0/modules/priors/lib/i2_converted_output.py
+index 27978379..e3cf71d8 100644
+--- a/src/r0/modules/priors/lib/i2_converted_output.py
++++ b/src/r0/modules/priors/lib/i2_converted_output.py
+@@ -22,6 +22,7 @@ from r0.modules.priors.lib.i2_graph_proposal_decoding import (
+     i2_graph_proposals_from_dict,
+ )
+ from r0.modules.priors.lib.joint_function_admission import function_record_cost
++from r0.modules.priors.lib.record_cost_scope import scoped_record_costs
+ from r0.modules.priors.lib.representatives import encode, record_fingerprint
+ from r0.modules.priors.lib.sampled_graph_decoding import construction_matches
+ 
+@@ -38,6 +39,7 @@ def i2_converted_request_from_dict(data: dict[str, Any], *, limits: CausalLimits
+     )
+ 
+ 
++@scoped_record_costs
+ def i2_converted_from_dict(data: dict[str, Any], *, limits: CausalLimits = _LIMITS):
+     admit_function_metadata(data, limits)
+     try:
+diff --git a/src/r0/modules/priors/lib/i2_geometry.py b/src/r0/modules/priors/lib/i2_geometry.py
+index 292eb269..f0ed0798 100644
+--- a/src/r0/modules/priors/lib/i2_geometry.py
++++ b/src/r0/modules/priors/lib/i2_geometry.py
+@@ -31,6 +31,7 @@ from r0.modules.priors.lib.observation_channel_layout import (
+ )
+ from r0.modules.priors.lib.raw_draw_capture import raw_transactions
+ from r0.modules.priors.lib.raw_draw_records import RawDrawLimits
++from r0.modules.priors.lib.record_cost_scope import scoped_record_costs
+ 
+ 
+ @dataclass(frozen=True, slots=True)
+@@ -227,6 +228,7 @@ class SampledI2Geometry:
+     def limits(self):
+         return self.request.limits
+ 
++    @scoped_record_costs
+     def validate_custody(self) -> None:
+         if (
+             self.version
+@@ -356,6 +358,7 @@ class SampledI2ParentGeometry(SampledI2PipelineGeometry):
+     version: str = "sampled-i2-parent-geometry-v3"
+ 
+ 
++@scoped_record_costs
+ def sample_i2_geometry(
+     request: I2GeometryRequest,
+     *,

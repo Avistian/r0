@@ -1,0 +1,5 @@
+{
+  "returncode": 0,
+  "stdout": "{\"family\": \"analytic/sinusoidal\", \"task_type\": \"multiclass\", \"status\": \"PASS\", \"seconds\": 0.01966227999946568, \"eligible\": true}\n",
+  "stderr": ""
+}

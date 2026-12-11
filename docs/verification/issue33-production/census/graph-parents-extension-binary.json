@@ -1,0 +1,5 @@
+{
+  "returncode": 0,
+  "stdout": "{\"family\": \"graph/parents-extension\", \"task_type\": \"binary\", \"status\": \"PASS\", \"seconds\": 0.8491005600080825, \"eligible\": true}\n",
+  "stderr": ""
+}

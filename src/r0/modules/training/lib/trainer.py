@@ -19,7 +19,12 @@ from r0.modules.training.lib.checkpoints import (
     save_checkpoint,
     write_json,
 )
-from r0.modules.training.lib.contracts import StepRecord, TaskSource, TrainingConfig
+from r0.modules.training.lib.contracts import (
+    DurableTaskSource,
+    StepRecord,
+    TaskSource,
+    TrainingConfig,
+)
 from r0.modules.training.lib.loss import query_loss
 from r0.modules.training.lib.sampling import ControlledSource
 from r0.modules.training.lib.tracking import Journal, TrackingSink
@@ -81,6 +86,8 @@ class Trainer:
         start = time.monotonic()
         episodes: tuple[Episode, ...] = ()
         try:
+            if isinstance(self.source, DurableTaskSource) and self.source.checkpoint_required():
+                self.checkpoint()
             self.budget.reserve_update()
             learning_rate = self.config.rate_for_update(self.steps + 1)
             for group in self.optimizer.param_groups:
@@ -89,9 +96,17 @@ class Trainer:
             self.optimizer.zero_grad(set_to_none=True)
             self.model.train()
             before = [p.detach().clone() for p in self.model.parameters()]
-            predictions = self.model.forward_batch([e.predictor_view() for e in episodes])
-            losses = [query_loss(p, e) for p, e in zip(predictions, episodes, strict=True)]
-            loss = torch.stack(losses).mean()
+            with torch.autocast(
+                device_type=self.config.device,
+                dtype=torch.bfloat16,
+                enabled=(
+                    self.config.device == "cuda"
+                    and self.config.model.execution_profile == "a100-v1"
+                ),
+            ):
+                predictions = self.model.forward_batch([e.predictor_view() for e in episodes])
+                losses = [query_loss(p, e) for p, e in zip(predictions, episodes, strict=True)]
+                loss = torch.stack(losses).mean()
             if not bool(torch.isfinite(loss)):
                 raise ValueError("nonfinite loss")
             loss.backward()  # pyright: ignore[reportUnknownMemberType] -- upstream torch stub
@@ -172,6 +187,7 @@ class Trainer:
     def checkpoint(self) -> Path:
         if self.failed:
             raise ValueError("cannot checkpoint a failed update")
+        source_state = self.source.state_dict()
         result = save_checkpoint(
             self.out / "checkpoints",
             {
@@ -180,7 +196,7 @@ class Trainer:
                 "model": self.model.state_dict(),
                 "optimizer": self.optimizer.state_dict(),
                 "rng": self.rng.get_state(),
-                "source": self.source.state_dict(),
+                "source": source_state,
                 "steps": self.steps,
                 "tasks": self.tasks,
                 "examples": self.examples,
@@ -190,6 +206,8 @@ class Trainer:
             },
         )
 
+        if isinstance(self.source, DurableTaskSource):
+            self.source.commit_checkpoint(source_state, result / "manifest.json")
         self.last_checkpoint_time = time.monotonic()
         self.last_checkpoint_step = self.steps
         self.journal.event("checkpoint", step=self.steps, path=str(result))

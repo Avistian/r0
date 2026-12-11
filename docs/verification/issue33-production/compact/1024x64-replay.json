@@ -1,0 +1,44 @@
+{
+  "version": "prepared-inventory-v1",
+  "manifest_identity": "09ef942a5db8dd1c964d54c4976a76c410ea0c9b4202194bf0fae6532325540e",
+  "source_revision": "076cd43d8cf4aece692544d838e2da4fb3051b625930dce93a699934d581bd6d",
+  "learner_identity": "transport-only-no-learner",
+  "datasets": 2,
+  "bytes": 3620069,
+  "files": {
+    "2eb9537d0b173dc5ae4a00350c81800872b2dbb36b2ae2565bde89ad7bc21fa5.zip": {
+      "bytes": 3069294,
+      "sha256": "ef0a10edb4d97d33aae49771d4f8f2cf0ab2dc6382bb1d13b7a4f6118f855ddc"
+    },
+    "2eb9537d0b173dc5ae4a00350c81800872b2dbb36b2ae2565bde89ad7bc21fa5.json": {
+      "bytes": 147,
+      "sha256": "1c3ea5cd323fc964f7bf49660312b4d18e7a18dadaea24c182444cb10b0c6bf0"
+    },
+    "2d18f5930791495db5e6dd51d7292cadbb3c4fb6d5d9fd3cc1e39f79e6a81357.zip": {
+      "bytes": 550482,
+      "sha256": "0b30f03a1307226cdb0a3c1f5744860af5ce5242cb6d4fced54cc1e494a33312"
+    },
+    "2d18f5930791495db5e6dd51d7292cadbb3c4fb6d5d9fd3cc1e39f79e6a81357.json": {
+      "bytes": 146,
+      "sha256": "ddb27b655bd775444041eda9576cae9289767a77959179691d1af4b9d9a758c4"
+    }
+  },
+  "preparation_seconds": 7.500425286998507,
+  "generated_this_attempt": 2,
+  "per_family": {
+    "graph/lin-1024x64": {
+      "datasets": 1,
+      "stored_bytes": 3069441,
+      "generated_this_attempt": 1,
+      "generation_seconds": 5.463861183001427,
+      "max_stored_dataset_bytes": 3069441
+    },
+    "linear-1024x64": {
+      "datasets": 1,
+      "stored_bytes": 550628,
+      "generated_this_attempt": 1,
+      "generation_seconds": 0.003948130994103849,
+      "max_stored_dataset_bytes": 550628
+    }
+  }
+}

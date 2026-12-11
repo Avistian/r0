@@ -1,0 +1,5 @@
+{
+  "returncode": 0,
+  "stdout": "{\"family\": \"graph/mlp\", \"task_type\": \"multiclass\", \"status\": \"PASS\", \"seconds\": 3.0751561500073876, \"eligible\": true}\n",
+  "stderr": ""
+}

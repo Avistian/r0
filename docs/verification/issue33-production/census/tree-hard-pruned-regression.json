@@ -1,0 +1,5 @@
+{
+  "returncode": 0,
+  "stdout": "{\"family\": \"tree/hard-pruned\", \"task_type\": \"regression\", \"status\": \"PASS\", \"seconds\": 0.016223679995164275, \"eligible\": true}\n",
+  "stderr": ""
+}

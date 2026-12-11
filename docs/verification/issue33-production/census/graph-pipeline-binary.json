@@ -1,0 +1,5 @@
+{
+  "returncode": 0,
+  "stdout": "{\"family\": \"graph/pipeline\", \"task_type\": \"binary\", \"status\": \"PASS\", \"seconds\": 1.9568529200041667, \"eligible\": true}\n",
+  "stderr": ""
+}

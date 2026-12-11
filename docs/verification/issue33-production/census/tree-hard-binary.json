@@ -1,0 +1,5 @@
+{
+  "returncode": 0,
+  "stdout": "{\"family\": \"tree/hard\", \"task_type\": \"binary\", \"status\": \"PASS\", \"seconds\": 0.025993880000896752, \"eligible\": true}\n",
+  "stderr": ""
+}

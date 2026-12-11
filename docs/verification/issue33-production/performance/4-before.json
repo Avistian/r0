@@ -1,0 +1,8 @@
+{
+  "side": "before",
+  "repeat": 4,
+  "allocation_seconds": 13.742738326007384,
+  "returncode": 0,
+  "stdout": "{\"sample_seconds\": 6.4758567590033635, \"task_seconds\": 4.037771108007291, \"shape\": [1024, 100], \"content_sha256\": \"e8fd984e5d3a028fe0a9c9bf1aa79aad4d5f747589105dc11f789ef90bd86a3f\"}\n",
+  "stderr": ""
+}

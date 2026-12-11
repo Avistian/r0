@@ -1,0 +1,5 @@
+{
+  "returncode": 0,
+  "stdout": "{\"family\": \"graph/lin\", \"task_type\": \"binary\", \"status\": \"PASS\", \"seconds\": 0.3549312800023472, \"eligible\": true}\n",
+  "stderr": ""
+}

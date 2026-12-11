@@ -1,0 +1,5 @@
+{
+  "returncode": 0,
+  "stdout": "{\"family\": \"analytic/composition\", \"task_type\": \"regression\", \"status\": \"PASS\", \"seconds\": 0.18286894999619108, \"eligible\": true}\n",
+  "stderr": ""
+}

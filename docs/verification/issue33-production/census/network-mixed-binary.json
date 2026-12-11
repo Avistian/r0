@@ -1,0 +1,5 @@
+{
+  "returncode": 0,
+  "stdout": "{\"family\": \"network/mixed\", \"task_type\": \"binary\", \"status\": \"PASS\", \"seconds\": 0.034348379995208234, \"eligible\": true}\n",
+  "stderr": ""
+}

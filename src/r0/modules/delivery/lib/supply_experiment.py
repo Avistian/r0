@@ -13,6 +13,7 @@ from typing import Any
 
 import torch
 
+from r0.modules.delivery.lib.contracts import Manifest
 from r0.modules.delivery.lib.report import write_json
 from r0.modules.delivery.lib.supervision import supervised
 from r0.modules.delivery.lib.supply_compare import compare_supply_attempts
@@ -31,6 +32,11 @@ def run_supply_experiment(
     warmup_seconds: float | None = None,
     measure_seconds: float | None = None,
     min_updates: int | None = None,
+    manifest: Manifest | None = None,
+    training_config: TrainingConfig | None = None,
+    batch_sizes: tuple[int, ...] | None = None,
+    min_datasets: int = 256,
+    storage_bytes: int = 5 * 2**30,
 ) -> dict[str, Any]:
     if (
         device not in ("cpu", "cuda")
@@ -47,10 +53,23 @@ def run_supply_experiment(
         raise ValueError("warmup and measurement duration must be positive and finite")
     if type(minimum) is not int or minimum <= 0:
         raise ValueError("minimum updates must be a positive integer")
+    batches = batch_sizes or ((1, 8, 32, 128, 256) if device == "cuda" else (1, 4))
+    if (
+        not batches
+        or any(type(b) is not int or not 1 <= b <= 256 for b in batches)
+        or tuple(sorted(set(batches))) != batches
+    ):
+        raise ValueError("batch sizes must be unique increasing integers in 1..256")
+    if type(min_datasets) is not int or min_datasets < 1:
+        raise ValueError("minimum dataset count must be positive")
+    if type(storage_bytes) is not int or storage_bytes < 1:
+        raise ValueError("storage limit must be positive")
+    if training_config is not None and training_config.device != device:
+        raise ValueError("training configuration device must match experiment device")
     out.mkdir(parents=True, exist_ok=False)
     started = time.monotonic()
-    plan = build_manifest(small=device == "cpu")
-    config = TrainingConfig(
+    plan = manifest or build_manifest(small=device == "cpu")
+    config = training_config or TrainingConfig(
         device=device,
         model=LearnerConfig.colab() if device == "cuda" else LearnerConfig(max_queries=8),
         max_steps=1000000,
@@ -79,9 +98,9 @@ def run_supply_experiment(
             "device": device,
             "gpu": torch.cuda.get_device_name() if device == "cuda" else None,
             "max_seconds": max_seconds,
-            "memory_gib": 8,
+            "memory_gib": config.max_memory_gib,
             "gpu_memory_fraction": 0.75,
-            "storage_bytes": 5 * 2**30,
+            "storage_bytes": storage_bytes,
             "training": asdict(config),
         },
     )
@@ -116,14 +135,25 @@ def run_supply_experiment(
         document = {
             "action": "supply",
             "manifest": plan.document(),
-            "training": {**asdict(config), "max_wall_seconds": reserved},
+            "training": {
+                **asdict(config),
+                "max_wall_seconds": reserved,
+                # Target max_steps describes the later finite training segment.
+                # Benchmark repeats have their own bounded update allowance.
+                "max_steps": 1_000_000,
+            },
             "supply": settings,
         }
         logging.getLogger(__name__).info(
             "Starting %s %s repeat %s (batch=%s)", phase, name, repeat, settings["batch_size"]
         )
         result = supervised(
-            document, out / path, seconds=reserved, memory_gib=8, storage_bytes=5 * 2**30, root=out
+            document,
+            out / path,
+            seconds=reserved,
+            memory_gib=config.max_memory_gib,
+            storage_bytes=storage_bytes,
+            root=out,
         )
         report_path = out / path / "report.json"
         if report_path.exists():
@@ -140,7 +170,7 @@ def run_supply_experiment(
 
     pilots: list[dict[str, Any]] = []
     gpu_total = torch.cuda.get_device_properties(0).total_memory if device == "cuda" else 0  # pyright: ignore[reportUnknownVariableType, reportUnknownMemberType] -- upstream torch stub
-    for batch in (1, 8, 32, 128, 256) if device == "cuda" else (1, 4):
+    for batch in batches:
         if pilots and gpu_total:
             last = pilots[-1]
             projected = (
@@ -178,7 +208,7 @@ def run_supply_experiment(
             break
     selected = max(pilots, key=lambda a: a["report"]["targets_per_second"]) if pilots else None
     batch_size = selected["settings"]["batch_size"] if selected else 1
-    minimum = max(minimum, math.ceil(256 / batch_size)) if device == "cuda" else minimum
+    minimum = max(minimum, math.ceil(min_datasets / batch_size)) if device == "cuda" else minimum
     common = {
         "batch_size": batch_size,
         "warmup_seconds": warmup,
@@ -210,13 +240,16 @@ def run_supply_experiment(
                 else 2**20
             )
             producer_reserve = workers * 2**30 if backend == "processes" else 0
-            if host_peak + per_task * batch_size * (prefetch - 1) + producer_reserve > 7 * 2**30:
+            if (
+                host_peak + per_task * batch_size * (prefetch - 1) + producer_reserve
+                > (config.max_memory_gib - 1) * 2**30
+            ):
                 unsupported.append(
                     {
                         "backend": backend,
                         "workers": workers,
                         "prefetch": prefetch,
-                        "reason": "conservative host memory projection exceeds 7 GiB",
+                        "reason": "host memory projection exceeds allowance minus 1 GiB",
                     }
                 )
                 continue
@@ -276,7 +309,7 @@ def run_supply_experiment(
             for a in measured
         )
     )
-    comparisons = compare_supply_attempts(measured, device=device)
+    comparisons = compare_supply_attempts(measured, device=device, min_datasets=min_datasets)
     if not complete:
         for row in comparisons.values():
             row["verdict"] = "INSUFFICIENT_EVIDENCE"
@@ -286,6 +319,8 @@ def run_supply_experiment(
         "seconds": time.monotonic() - started,
         "device": device,
         "selected_batch_size": batch_size,
+        "minimum_datasets": min_datasets,
+        "manifest_identity": plan.identity,
         "operator_profile": json.loads(
             (out / diagnostic["path"] / "operator-profile.json").read_text()
         )
@@ -296,13 +331,14 @@ def run_supply_experiment(
         "attempts": attempts,
         "unsupported": unsupported,
         "stop_reason": stop_reason,
-        "rule": "Three repeats, each >=60 measured seconds, >=8 updates and >=256 datasets. "
+        "rule": "Three repeats, each >=60 measured seconds, >=8 updates "
+        f"and >={min_datasets} datasets. "
         "KEEPS_UP requires "
         "min(stream rate)/max(reference rate)>=0.95, every wait fraction<=0.05, "
         "fresh tasks, production during measurement >=95% of consumption, "
         "and observed generation/training overlap. "
         "Descriptive thresholds, not a significance test.",
-        "scope": "Current shared trainer and eight-stratum workload; not maximum GPU occupancy, "
+        "scope": "Recorded shared trainer configuration and manifest; not maximum GPU occupancy, "
         "a production-scale claim or a learning-quality comparison. Resident reference reuses "
         "a prepared balanced dataset pool; streaming creates fresh task IDs at matching shapes. "
         "Setup, warmup and teardown excluded from steady throughput "

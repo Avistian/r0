@@ -1,0 +1,5 @@
+{
+  "returncode": 0,
+  "stdout": "{\"family\": \"analytic/linear\", \"task_type\": \"multiclass\", \"status\": \"PASS\", \"seconds\": 0.008895479986676946, \"eligible\": true}\n",
+  "stderr": ""
+}

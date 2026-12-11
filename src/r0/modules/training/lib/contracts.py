@@ -2,7 +2,8 @@
 
 import math
 from dataclasses import dataclass, field
-from typing import Literal, Protocol
+from pathlib import Path
+from typing import Literal, Protocol, runtime_checkable
 
 from r0.modules.episodes import Episode
 from r0.modules.model import LearnerConfig
@@ -90,6 +91,14 @@ class TaskSource(Protocol):
     def state_dict(self) -> dict[str, object]: ...
     def restore(self, state: dict[str, object]) -> None: ...
     def close(self) -> None: ...
+
+
+@runtime_checkable
+class DurableTaskSource(Protocol):
+    """Optional rolling-data contract: acknowledge is not durable reclamation."""
+
+    def checkpoint_required(self) -> bool: ...
+    def commit_checkpoint(self, state: dict[str, object], checkpoint_path: Path) -> None: ...
 
 
 def verification_config(

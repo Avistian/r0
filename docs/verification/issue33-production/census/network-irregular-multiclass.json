@@ -1,0 +1,5 @@
+{
+  "returncode": 0,
+  "stdout": "{\"family\": \"network/irregular\", \"task_type\": \"multiclass\", \"status\": \"PASS\", \"seconds\": 0.03754751000087708, \"eligible\": true}\n",
+  "stderr": ""
+}

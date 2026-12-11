@@ -1,0 +1,5 @@
+{
+  "returncode": 0,
+  "stdout": "{\"family\": \"fitted-tree/extra_trees\", \"task_type\": \"multiclass\", \"status\": \"PASS\", \"seconds\": 0.10862235999957193, \"eligible\": true}\n",
+  "stderr": ""
+}

@@ -1,0 +1,5 @@
+{
+  "returncode": 0,
+  "stdout": "{\"family\": \"causal/layered\", \"task_type\": \"regression\", \"status\": \"PASS\", \"seconds\": 0.01204686998971738, \"eligible\": true}\n",
+  "stderr": ""
+}

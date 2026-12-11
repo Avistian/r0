@@ -1,0 +1,144 @@
+"""Separate finite CPU preparation from explicitly user-started GPU training.
+
+PYTHONPATH=src python scripts/prepared_training.py prepare run.json --inventory /data/segment
+The train command also requires --out /data/run.
+"""
+
+import argparse
+import hashlib
+import json
+from dataclasses import asdict
+from pathlib import Path
+from typing import Any
+
+from r0.modules.delivery import (
+    Manifest,
+    RollingDeliverySource,
+    export_compact_inventory,
+    open_compact_inventory,
+    open_prepared_inventory,
+    prepare_inventory,
+    summarize_prepared_supply,
+)
+from r0.modules.model import LearnerConfig
+from r0.modules.training import TrainingConfig, run_training
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "command", choices=("prepare", "compact", "train", "rolling-prepare", "rolling-train")
+    )
+    parser.add_argument("config", type=Path)
+    parser.add_argument("--inventory", type=Path, required=True)
+    parser.add_argument("--out", type=Path)
+    parser.add_argument("--resume", type=Path)
+    parser.add_argument("--replay", type=Path, help="Source replay inventory for compact export")
+    args = parser.parse_args()
+    document = json.loads(args.config.read_text())
+    manifest = Manifest.from_document(document["manifest"])
+    training = dict(document["training"])
+    training["model"] = LearnerConfig(**training["model"])
+    config = TrainingConfig(**training)
+    batch = document["batch_datasets"]
+    if type(batch) is not int or batch < 1 or len(manifest.tasks) != config.max_steps * batch:
+        raise ValueError("finite inventory must exactly cover the optimizer update schedule")
+    root = Path(__file__).resolve().parents[1] / "src" / "r0"
+    identity = hashlib.sha256()
+    for path in sorted(root.rglob("*.py")):
+        identity.update(path.relative_to(root).as_posix().encode() + b"\0")
+        identity.update(path.read_bytes() + b"\0")
+    learner = hashlib.sha256(json.dumps(asdict(config), sort_keys=True).encode()).hexdigest()
+    options: dict[str, Any] = dict(
+        source_revision=identity.hexdigest(),
+        learner_identity=learner,
+        storage_bytes=document["storage_bytes"],
+    )
+    if args.command == "prepare":
+        print(json.dumps(prepare_inventory(manifest, args.inventory, **options), indent=2))
+        return
+    if args.command == "compact":
+        if args.replay is None:
+            parser.error("compact requires --replay")
+        print(
+            json.dumps(
+                export_compact_inventory(manifest, args.replay, args.inventory, **options), indent=2
+            )
+        )
+        return
+    if args.command == "rolling-prepare":
+        source = RollingDeliverySource(
+            manifest,
+            args.inventory,
+            **options,
+            **document["rolling"],
+            batch_datasets=batch,
+        )
+        try:
+            source.prepare()
+            source.verify_prepared()
+            print(
+                json.dumps(
+                    {"status": "PREPARED", "identity": source.identity, "metrics": source.metrics},
+                    indent=2,
+                )
+            )
+        finally:
+            source.close()
+        return
+    if args.out is None:
+        parser.error("training requires --out")
+    if args.command == "rolling-train":
+        source = RollingDeliverySource(
+            manifest,
+            args.inventory,
+            **options,
+            **document["rolling"],
+            batch_datasets=batch,
+        )
+        try:
+            if source.cursor > 0 and args.resume is None:
+                raise ValueError("rolling inventory has a durable cursor; --resume is required")
+            source.verify_prepared()
+        except BaseException:
+            source.close()
+            raise
+    else:
+        receipt = json.loads((args.inventory / "inventory.json").read_text())
+        opener = (
+            open_compact_inventory
+            if receipt["version"] == "compact-inventory-v1"
+            else open_prepared_inventory
+        )
+        if opener is open_compact_inventory:
+            options["consumption_out"] = args.out / "supply"
+        source = opener(
+            manifest,
+            args.inventory,
+            **options,
+            batch_datasets=batch,
+            prefetch=document.get("prefetch_batches", 2),
+        )
+    try:
+        if config.model.execution_profile == "a100-v1" and config.device == "cuda":
+            import torch
+
+            if not torch.cuda.is_available() or not torch.cuda.is_bf16_supported():
+                raise ValueError("A100 candidate requires CUDA with BF16 support")
+            # Device properties are incompletely typed in the upstream stub.
+            if torch.cuda.get_device_properties(0).total_memory < 75 * 1024**3:  # pyright: ignore[reportUnknownMemberType]
+                raise ValueError("A100 candidate requires an 80GB-class GPU")
+        result = run_training(config, args.out, source=source, resume=args.resume)
+        measurement = summarize_prepared_supply(source)
+        if isinstance(source, RollingDeliverySource):
+            measurement["rolling_metrics"] = source.metrics
+        (args.out / "prepared-supply.json").write_text(json.dumps(measurement, indent=2) + "\n")
+        print(json.dumps({"training": result, "prepared_supply": measurement}, indent=2))
+        if result["status"] != "PASS":
+            raise SystemExit(1)
+    finally:
+        source.close()
+
+
+if __name__ == "__main__":
+    main()

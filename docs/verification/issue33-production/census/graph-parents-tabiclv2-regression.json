@@ -1,0 +1,5 @@
+{
+  "returncode": 0,
+  "stdout": "{\"family\": \"graph/parents-tabiclv2\", \"task_type\": \"regression\", \"status\": \"PASS\", \"seconds\": 5.392055789998267, \"eligible\": true}\n",
+  "stderr": ""
+}

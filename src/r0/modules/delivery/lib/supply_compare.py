@@ -4,7 +4,11 @@ from statistics import median
 from typing import Any
 
 
-def compare_supply_attempts(attempts: list[dict[str, Any]], *, device: str) -> dict[str, Any]:
+def compare_supply_attempts(
+    attempts: list[dict[str, Any]], *, device: str, min_datasets: int = 256
+) -> dict[str, Any]:
+    if type(min_datasets) is not int or min_datasets < 1:
+        raise ValueError("minimum dataset count must be positive")
     groups: dict[str, list[dict[str, Any]]] = {}
     for attempt in attempts:
         groups.setdefault(attempt["condition"], []).append(attempt)
@@ -21,7 +25,7 @@ def compare_supply_attempts(attempts: list[dict[str, Any]], *, device: str) -> d
                 and a["report"]["measured_seconds"] >= 60
                 and a["report"]["warmup_seconds"] >= 10
                 and a["report"]["measured_updates"] >= 8
-                and a["report"]["measured_datasets"] >= 256
+                and a["report"]["measured_datasets"] >= min_datasets
                 and a["report"]["targets_per_second"] > 0
                 for a in group
             )

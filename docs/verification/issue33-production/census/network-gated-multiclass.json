@@ -1,0 +1,5 @@
+{
+  "returncode": 0,
+  "stdout": "{\"family\": \"network/gated\", \"task_type\": \"multiclass\", \"status\": \"PASS\", \"seconds\": 0.07742295000934973, \"eligible\": true}\n",
+  "stderr": ""
+}

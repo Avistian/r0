@@ -1,0 +1,5 @@
+{
+  "returncode": 0,
+  "stdout": "{\"family\": \"causal/forward\", \"task_type\": \"multiclass\", \"status\": \"PASS\", \"seconds\": 0.01633599000342656, \"eligible\": true}\n",
+  "stderr": ""
+}

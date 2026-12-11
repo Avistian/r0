@@ -1,0 +1,5 @@
+{
+  "returncode": 0,
+  "stdout": "{\"family\": \"causal/layered\", \"task_type\": \"binary\", \"status\": \"PASS\", \"seconds\": 0.0202102999901399, \"eligible\": true}\n",
+  "stderr": ""
+}

@@ -1,0 +1,138 @@
+{
+  "version": "compact-inventory-v1",
+  "manifest_identity": "8556147ec4ad2671aa43da6c652f3ae0cfa91d52877aa45dba6dc336fe5d4ece",
+  "source_revision": "076cd43d8cf4aece692544d838e2da4fb3051b625930dce93a699934d581bd6d",
+  "learner_identity": "transport-only-no-learner",
+  "datasets": 8,
+  "files": {
+    "fbd8d61ec10e8b437832426cc624e03642237e7974af7148fd5735bbc0dc23e8.npz": {
+      "bytes": 2075,
+      "sha256": "ed261cef1116c92272d799b2185219ad96c9a37f44044496411bfe373f41e0f8",
+      "source_task_id": "63b9f9d1e6e703cf2c26be3507dcf127f5d8e7948736e14a243e7ad7e3fd1da5",
+      "episode_id": "ab4c627d45b4057b208665a8e46bd2711d32923702924707cc7b1e134b45b4c5",
+      "replay_archive": {
+        "bytes": 4090,
+        "sha256": "d142a265e9de8e68ff036c576c691d15d6afb302d581608fc7b07c0efa6eccaa"
+      }
+    },
+    "e914438a2333bcc01e45a18eccb272832ea23f3c44dc6fb0ecb15877a538458c.npz": {
+      "bytes": 14903,
+      "sha256": "c292a1b8b829bbef4a82e2acb1823c602230cef955346d4002d59db066fd6498",
+      "source_task_id": "6b747a3f3020f498c174b538f2b4f46546e0c4d783a22f4d99ba8ef9d190bbd3",
+      "episode_id": "757192e03166c1c85847da8d5d5be46193f2a13b85fe723fb6264ddedc5e462e",
+      "replay_archive": {
+        "bytes": 14506,
+        "sha256": "5fcce95aa04566655a3f1413b735a7073dbd04a1ebdbcff7e90c42da92693e2c"
+      }
+    },
+    "472f49720a1b9e29874dd753ef51456d6061f19ca109e57b5162bf2940c2c349.npz": {
+      "bytes": 13752,
+      "sha256": "f3f25d2eb75a5251ec1033e214bfe9a30b58e59c2091a0a9972e666a597128b4",
+      "source_task_id": "8d2725c0100b777455639d2f403226f1b0e1e629da35ba468f15a0dcdedb48be",
+      "episode_id": "e514d2c02ef2e562028553459caaeb7546863c30be26af05d8bacdc740c51e44",
+      "replay_archive": {
+        "bytes": 21130,
+        "sha256": "300d2b8dff6eb7d8adbdb553ef92f76e3b3e57e23ea1e2655e94c182feb88348"
+      }
+    },
+    "ea440b69b1dc643346b151968ede3fa4718fdbe02ed85c066228c71907ed8c23.npz": {
+      "bytes": 13767,
+      "sha256": "229b6a108663d775302d8dd6266dcd32eaaf7649b38dbdd6f3e0734dedd31cae",
+      "source_task_id": "97edb8a459b51126cbd3158dfc84d839dedd5f433438f027cb5670d70e340363",
+      "episode_id": "41c1a59418c0a6ca36101f84df9f1021323b1119c02ff42483c22075a900288b",
+      "replay_archive": {
+        "bytes": 20324,
+        "sha256": "ac7b3f33f006baa851d2604ae2d8c5947984a69f8d9944b083c91f8fcc030edd"
+      }
+    },
+    "dc1cdf5a1303b87eee53782c224bc092329f3a30473b99490e1a1d21cd28d80b.npz": {
+      "bytes": 7586,
+      "sha256": "be9cb806a7813349f8d6296b972413c6e164037be9a246e5087ce1feb9deb683",
+      "source_task_id": "1799b9df7d8df98693b253ff11dedfcfebb8a6681311239e6f0a177021a19c21",
+      "episode_id": "a028399b4d62da3bccc2e25d541b5613a734dc2d223621d5bf71941e5486434d",
+      "replay_archive": {
+        "bytes": 88402,
+        "sha256": "dfdfc8b3a18ac1dfe1ff4e052cd115778b7a51ebbe7918f81a0c6fd006a42ce2"
+      }
+    },
+    "73e9a36ff01dc66cb08912ac61aa7866bcfdd1ba1151df2ebbc66051cc5a34ae.npz": {
+      "bytes": 2050,
+      "sha256": "2749c753f181c97d993e27473ffb1a6117d3f0ba2ad344818112d2bbcc94846c",
+      "source_task_id": "ed1244d6b443253b366e985e1f086bd68812015d963f22b196e82d21cbe809f9",
+      "episode_id": "b54ab8700e6b2278ed9183bc38a76e00d658493e3e47219170a247a7da253d29",
+      "replay_archive": {
+        "bytes": 10245,
+        "sha256": "f68265b8b24dc27b234a3ca4a1b624d40a558e8566de744c2f238bcf6ae9eacf"
+      }
+    },
+    "70c77faa21da4be761ef40253c5ca5a40140c3191b607f5b75eb3bed3b00916c.npz": {
+      "bytes": 2159,
+      "sha256": "b07e5ba716e2055b889d4d8e8aeef61d91b52251f604be64d2aba4be9891e06c",
+      "source_task_id": "observed-sequence-54c9450d9fbcd16482c55686b2ebcb0d674218ff929d117c0215954a2a25465e",
+      "episode_id": "observed-sequence-3f8d915739657742b95c81a9442f803fdee85e902ea137f7af26b5af14a37b18",
+      "replay_archive": {
+        "bytes": 11614,
+        "sha256": "d379e0784ace7a3a1932e5a8c8a2656436d61eb381edf80bc8f5540299c35f36"
+      }
+    },
+    "894226c795b8a53c7ace30c7cdfecec84f60554d083ea043b5ffe7dc444b2829.npz": {
+      "bytes": 14977,
+      "sha256": "6b71e78d21bba557f25d949e047bcbe2bf8210512f9c9cf724ff44420a0e21f5",
+      "source_task_id": "observed-sequence-9dae2be43b9f0700152995899a1b1e4d7a3d77eafc5678cea5df0477280a243f",
+      "episode_id": "observed-sequence-889660fdcf987f118d137f01c1797227b6c086362d77779997a3e9f21e5d5b7f",
+      "replay_archive": {
+        "bytes": 38704,
+        "sha256": "d82bdf2359dd6a6d4215f21e7d614ea584f5c30e6be4786a193717cf9bed261c"
+      }
+    }
+  },
+  "bytes": 71269,
+  "replay_bytes": 210174,
+  "replay_receipt": {
+    "bytes": 5042,
+    "sha256": "0cf260133cdaa7daf384576da687d73d8ddf168adabf66a594e75213c63d39bb"
+  },
+  "export_seconds": 0.08658633100276347,
+  "per_family": {
+    "smooth": {
+      "datasets": 1,
+      "bytes": 2075,
+      "max_dataset_bytes": 2075
+    },
+    "noisy": {
+      "datasets": 1,
+      "bytes": 14903,
+      "max_dataset_bytes": 14903
+    },
+    "binary": {
+      "datasets": 1,
+      "bytes": 13752,
+      "max_dataset_bytes": 13752
+    },
+    "multiclass": {
+      "datasets": 1,
+      "bytes": 13767,
+      "max_dataset_bytes": 13767
+    },
+    "forest": {
+      "datasets": 1,
+      "bytes": 7586,
+      "max_dataset_bytes": 7586
+    },
+    "gp": {
+      "datasets": 1,
+      "bytes": 2050,
+      "max_dataset_bytes": 2050
+    },
+    "categorical": {
+      "datasets": 1,
+      "bytes": 2159,
+      "max_dataset_bytes": 2159
+    },
+    "missing": {
+      "datasets": 1,
+      "bytes": 14977,
+      "max_dataset_bytes": 14977
+    }
+  }
+}

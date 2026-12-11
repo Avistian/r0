@@ -1,0 +1,9 @@
+{
+  "status": "TIMEOUT",
+  "limit_seconds": 60,
+  "family": "graph/source-i2",
+  "task_type": "binary",
+  "production_profile": "bounded-production-candidate-v1",
+  "i2_max_nodes": 32,
+  "command": "python docs/verification/issue33-production/reproduce_family.py graph/source-i2 binary"
+}
