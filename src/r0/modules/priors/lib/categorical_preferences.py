@@ -3,6 +3,7 @@
 import math
 from dataclasses import dataclass
 from fractions import Fraction
+from itertools import accumulate
 from typing import Any, cast
 
 from r0.modules.priors.lib.activation_sampling import finite_number
@@ -18,6 +19,19 @@ from r0.modules.priors.lib.parameter_preferences import (
 )
 from r0.modules.priors.lib.preference_limits import PreferenceLimits
 from r0.modules.priors.lib.weight_vectors import PolynomialWeightVector, weight_vector_from_dict
+
+
+def _cumulative_masses(weights: tuple[float, ...]) -> tuple[Fraction, ...]:
+    return tuple(accumulate(Fraction(weight) for weight in weights))
+
+
+def _choose_cumulative(unit: float, cumulative: tuple[Fraction, ...]) -> int:
+    _unit(unit)
+    threshold = Fraction(unit) * cumulative[-1]
+    for index, boundary in enumerate(cumulative):
+        if threshold < boundary:
+            return index
+    raise ValueError("categorical inverse CDF has no positive support")
 
 
 @dataclass(frozen=True, slots=True)
@@ -132,14 +146,7 @@ class CategoricalPreference:
             return min(len(self.request.choices) - 1, int(unit * len(self.request.choices)))
         # Compare exact rational masses of the recorded binary64 weights: no
         # cumulative rounding can erase a small bin or select a zero-weight bin.
-        masses = tuple(Fraction(w) for w in self.weights.values())
-        threshold = Fraction(unit) * sum(masses)
-        cumulative = Fraction(0)
-        for index, mass in enumerate(masses):
-            cumulative += mass
-            if threshold < cumulative:
-                return index
-        raise ValueError("categorical inverse CDF has no positive support")
+        return _choose_cumulative(unit, _cumulative_masses(self.weights.values()))
 
 
 @dataclass(frozen=True, slots=True)
@@ -227,6 +234,9 @@ class CategoricalPreferences:
                 raise ValueError("categorical choice contract changed within a named scope")
             contracts[key] = preference.request.choices
         used: set[int] = set()
+        # One exact mass vector per retained preference for this validation only.
+        # No global cache, skipped draw checks, or persistent extra provenance.
+        cumulative: dict[int, tuple[Fraction, ...]] = {}
         for draw in self.draws:
             if draw.preference >= len(self.preferences):
                 raise ValueError("categorical realization references an absent preference")
@@ -238,9 +248,13 @@ class CategoricalPreferences:
                 or draw.request.choices != preference.request.choices
             ):
                 raise ValueError("categorical contract differs from the preference scope")
-            if preference.choose(draw.unit) != draw.index or (
-                mode == "global" and draw.unit != preference.unit
-            ):
+            if preference.weights is None:
+                index = preference.choose(draw.unit)
+            else:
+                if draw.preference not in cumulative:
+                    cumulative[draw.preference] = _cumulative_masses(preference.weights.values())
+                index = _choose_cumulative(draw.unit, cumulative[draw.preference])
+            if index != draw.index or (mode == "global" and draw.unit != preference.unit):
                 raise ValueError("categorical realization violates its probability law or cache")
             if self.policy == "refresh" and mode == "meta" and draw.preference in used:
                 raise ValueError("refreshed categorical scope cannot reuse a probability vector")

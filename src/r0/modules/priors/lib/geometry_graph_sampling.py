@@ -20,11 +20,13 @@ from r0.modules.priors.lib.joint_sampling import JointSamplingContext
 from r0.modules.priors.lib.joint_width_plans import sample_joint_widths
 from r0.modules.priors.lib.observation_channel_layout import allocate_observation_channels
 from r0.modules.priors.lib.raw_draw_capture import raw_transactions
+from r0.modules.priors.lib.record_cost_scope import scoped_record_costs
 from r0.modules.priors.lib.sampled_geometry_graph import SampledGeometryGraph
 from r0.modules.priors.lib.sampled_parent_geometry import SampledParentGeometry
 from r0.modules.priors.lib.sampled_pipeline_geometry import SampledPipelineGeometry
 
 
+@scoped_record_costs
 def sample_geometry_graph(
     request: GeometryGraphRequest,
     *,

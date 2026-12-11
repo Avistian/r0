@@ -16,6 +16,7 @@ from r0.modules.priors.lib.joint_root_realization import (
 )
 from r0.modules.priors.lib.linear import LinearRecipe
 from r0.modules.priors.lib.raw_draw_records import RawDrawRecord
+from r0.modules.priors.lib.record_cost_scope import scoped_record_costs
 
 
 @dataclass(frozen=True, slots=True)
@@ -72,6 +73,7 @@ class SampledFunctionalGraph:
         """
         self.replay()
 
+    @scoped_record_costs
     def replay(self) -> "SampledFunctionalGraph":
         from r0.modules.priors.lib.joint_graph_sampling import sample_joint_graph
 

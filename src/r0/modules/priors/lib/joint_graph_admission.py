@@ -23,6 +23,7 @@ from r0.modules.priors.lib.joint_root_admission import (
 from r0.modules.priors.lib.joint_root_plans import JointRootPlan
 from r0.modules.priors.lib.parent_composition_plans import ParentFunctionPlan
 from r0.modules.priors.lib.raw_draw_records import RawDrawLimits
+from r0.modules.priors.lib.record_cost_scope import scoped_record_costs
 
 
 @dataclass(frozen=True, slots=True)
@@ -33,6 +34,7 @@ class JointGraphAdmission:
     version: str = "joint-graph-admission-v1"
 
 
+@scoped_record_costs
 def admit_joint_graph(
     request: JointGraphRequest, plan: JointGraphPlan, registry: JointOperationRegistry
 ) -> JointGraphAdmission:

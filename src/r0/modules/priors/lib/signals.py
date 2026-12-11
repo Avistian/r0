@@ -63,7 +63,7 @@ def evaluate_mechanism(card: dict[str, Any], inputs: torch.Tensor) -> torch.Tens
     version = card["version"]
     if version == "composite-v1":
         scores = composite_scores(card, inputs)
-    elif version in ("linear-v1", "grouped-linear-v1"):
+    elif version in ("linear-v1", "linear-production-v1", "grouped-linear-v1"):
         weights = tensor("weights")
         scores = inputs[:, : weights.shape[0]] @ weights
     elif version == "polynomial-v1":
@@ -114,7 +114,7 @@ def evaluate_mechanism(card: dict[str, Any], inputs: torch.Tensor) -> torch.Tens
         )
     else:
         raise ValueError(f"unsupported signal version: {version!r}")
-    if version != "linear-v1":
+    if version not in ("linear-v1", "linear-production-v1"):
         scores = (scores - tensor("center")) / tensor("scale")
     if not torch.isfinite(scores).all():
         raise ValueError("nonfinite evaluated signal; function was not changed or retried")

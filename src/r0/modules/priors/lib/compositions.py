@@ -225,7 +225,9 @@ def generate_composite(
     for component_config in source_config["components"]:
         child_config = component_config["recipe"]
         child_controls = (
-            child_config if child_config["version"] == "linear-v1" else child_config["task"]
+            child_config
+            if child_config["version"] in ("linear-v1", "linear-production-v1")
+            else child_config["task"]
         )
         child_controls.pop("split", None)
         child_controls.pop("context_rows", None)

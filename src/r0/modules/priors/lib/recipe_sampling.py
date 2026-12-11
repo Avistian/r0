@@ -5,6 +5,7 @@ from dataclasses import asdict, replace
 
 import numpy as np
 
+from r0.modules.priors.lib.causal_limits import CausalLimits
 from r0.modules.priors.lib.causal_sampling import sample_causal_profile
 from r0.modules.priors.lib.compositions import (
     Combination,
@@ -304,6 +305,7 @@ def sample_recipe(
     seed: int,
     task_id: int,
     profile: str = "broad-v1",
+    limits: CausalLimits | None = None,
 ) -> Recipe:
     """Choose mechanism settings; preserve caller-selected shape and target controls.
 
@@ -353,6 +355,7 @@ def sample_recipe(
             seed=seed,
             task_id=task_id,
             profile=profile,
+            limits=limits,
         )
     rng = np.random.default_rng(
         int(record_fingerprint((profile, family, asdict(task), seed, task_id)), 16)

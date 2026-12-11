@@ -57,7 +57,13 @@ _EXPLORATION_ACTIVATIONS = (
 
 
 def sample_causal_profile(
-    family: str, *, task: LinearRecipe, seed: int, task_id: int, profile: str = "causal-affine-v1"
+    family: str,
+    *,
+    task: LinearRecipe,
+    seed: int,
+    task_id: int,
+    profile: str = "causal-affine-v1",
+    limits: CausalLimits | None = None,
 ) -> CausalRecipe:
     """An r0 exploration profile, not a complete published neural/causal prior."""
     if profile not in (
@@ -113,7 +119,9 @@ def sample_causal_profile(
         )
         else ()
     )
-    recipe = sample_causal_recipe(prior, task=task, seed=seed, task_id=task_id, widths=widths)
+    recipe = sample_causal_recipe(
+        prior, task=task, seed=seed, task_id=task_id, widths=widths, limits=limits
+    )
     if profile in SOURCE_MATRIX_PROFILES:
         source_prior, matrix_prior = SOURCE_MATRIX_PROFILES[profile]
         source_prior = replace(

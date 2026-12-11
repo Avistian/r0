@@ -232,6 +232,9 @@ from r0.modules.generation.lib.online_stream import (
     generate_requested_task as generate_requested_task,
 )
 from r0.modules.generation.lib.online_stream import task_matches_request as task_matches_request
+from r0.modules.generation.lib.production_components import (
+    production_family_components as production_family_components,
+)
 from r0.modules.generation.lib.requested_inspection import (
     explain_requested_task as explain_requested_task,
 )
