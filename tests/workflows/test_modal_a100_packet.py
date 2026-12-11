@@ -36,7 +36,7 @@ def documents() -> tuple[dict[str, Any], dict[str, Any], dict[str, Any]]:
         "mode": "sustained",
         "cpu_cores": 8,
         "memory_mib": 65536,
-        "ephemeral_disk_mib": 131072,
+        "ephemeral_disk_mib": 524288,
         "workspace_bytes": 100 * 1024**3,
         "retained_bytes": 200 * 1024**3,
         "cpu_seconds": 3600,
@@ -94,6 +94,25 @@ def test_runner_rejects_missing_rolling_bounds_and_never_resizes_run() -> None:
     del run["rolling"]
     with pytest.raises(ValueError, match="rolling"):
         module.validate_documents(run, resources, prices)
+
+
+@pytest.mark.parametrize("disk_mib", [65536, 262144, 524287, 3145729])
+def test_provider_disk_limits_rejected_offline(disk_mib: int) -> None:
+    module = importlib.import_module("modal_a100_qualification.plan")
+    run, resources, prices = documents()
+    resources["ephemeral_disk_mib"] = disk_mib
+    with pytest.raises(ValueError, match="524288..3145728 MiB"):
+        module.validate_documents(run, resources, prices)
+
+
+@pytest.mark.parametrize("disk_mib", [524288, 3145728])
+def test_provider_disk_boundary_preserves_workspace_cap(disk_mib: int) -> None:
+    module = importlib.import_module("modal_a100_qualification.plan")
+    run, resources, prices = documents()
+    resources["ephemeral_disk_mib"] = disk_mib
+    workspace = resources["workspace_bytes"]
+    assert module.validate_documents(run, resources, prices)["status"] == "NOT_RUN"
+    assert resources["workspace_bytes"] == workspace
 
 
 def test_launch_requires_explicit_user_boundary_before_loading_sdk(tmp_path: Path) -> None:

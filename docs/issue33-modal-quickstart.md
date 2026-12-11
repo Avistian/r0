@@ -85,7 +85,7 @@ resources = {
     "mode": "smoke",
     "cpu_cores": 16,
     "memory_mib": 128 * 1024,
-    "ephemeral_disk_mib": 64 * 1024,
+    "ephemeral_disk_mib": 512 * 1024,
     "workspace_bytes": 32 * 2**30,
     "retained_bytes": 64 * 2**30,
     "cpu_seconds": 1800,
@@ -192,6 +192,46 @@ fails, times out or loses connection, **keep the packet and submission folder**
 and inspect the Modal app before considering another attempt. Do not rerun this
 command blindly or delete `launch-claim.json`: the previous job may have started.
 The local `submission/submission.json` records its app ID when one was received.
+
+### Recover from the disk-size registration error
+
+If the exact error says `ephemeral_disk (65536 MiB)` or `262144 MiB` is outside
+`[524288, 3145728]`, the old example requested too little container disk.
+Modal documents a [512 GiB default and 3 TiB maximum](https://modal.com/docs/guide/resources).
+The runner now rejects requests below 512 GiB offline. This changes container
+capacity only; the smaller workspace and retained-artifact caps stay unchanged.
+
+This registration error occurred before either phase call, so it did not start
+CPU preparation or GPU training. Image building may already have incurred cost.
+Preserve the failed packet and claim, and inspect its app before another launch.
+For this specific error, update the clean checkout and create a fresh run directory:
+
+```bash
+git pull --ff-only origin feat/issue-33-task-delivery
+export R0_FAILED="$R0_RUN"
+export R0_RUN="${R0_FAILED}-diskfix-$(date -u +%Y%m%dT%H%M%SZ)"
+mkdir "$R0_RUN"
+cp "$R0_FAILED/run.json" "$R0_FAILED/pricing.json" "$R0_RUN/"
+python - <<'PY'
+import json
+import os
+from pathlib import Path
+
+old = Path(os.environ["R0_FAILED"])
+new = Path(os.environ["R0_RUN"])
+resources = json.loads((old / "resources.json").read_text())
+resources["ephemeral_disk_mib"] = 512 * 1024
+(new / "resources.json").write_text(json.dumps(resources, indent=2) + "\n")
+PY
+python scripts/prepare_modal_a100.py \
+  --config "$R0_RUN/run.json" --resources "$R0_RUN/resources.json" \
+  --pricing "$R0_RUN/pricing.json" --out "$R0_RUN/packet"
+```
+
+Review the new plan and pricing as in step 4, then use step 5 with the new
+`R0_RUN`; it creates a fresh `submission` and protocol identity. Do not edit the
+old frozen packet or delete its `launch-claim.json`. The historical offline smoke
+receipt remains evidence of its original limited checks, not provider acceptance.
 
 ## 6. Download the result directory
 
@@ -310,7 +350,7 @@ run["rolling"] = {
 }
 resources = json.loads((smoke / "resources.json").read_text())
 resources.update(
-    mode="sustained", ephemeral_disk_mib=256 * 1024,
+    mode="sustained", ephemeral_disk_mib=512 * 1024,
     workspace_bytes=128 * 2**30, retained_bytes=256 * 2**30,
     cpu_seconds=7200, gpu_seconds=21600, step_seconds=5400,
     benchmark_seconds=3600, artifact_sync_seconds=600,

@@ -98,8 +98,8 @@ def validate_documents(
         raise ValueError("CPU allocation must be 1..64 physical cores")
     if not 1024 <= resources["memory_mib"] <= 1024**2:
         raise ValueError("memory must be 1..1024 GiB in explicit MiB")
-    if resources["ephemeral_disk_mib"] > 3 * 1024**2:
-        raise ValueError("ephemeral disk exceeds Modal's documented 3 TiB limit")
+    if not 512 * 1024 <= resources["ephemeral_disk_mib"] <= 3 * 1024**2:
+        raise ValueError("ephemeral disk must be 524288..3145728 MiB (512 GiB..3 TiB)")
     for phase in ("cpu_seconds", "gpu_seconds"):
         if resources[phase] + resources["artifact_sync_seconds"] > 86400:
             raise ValueError("phase plus evidence retention must fit the 24-hour function timeout")
