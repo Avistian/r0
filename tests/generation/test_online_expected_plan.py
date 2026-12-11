@@ -3,7 +3,7 @@
 import cProfile
 import hashlib
 import json
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import asdict, fields, replace
 from decimal import ROUND_FLOOR, localcontext
@@ -324,7 +324,9 @@ def test_large_public_provenance_keeps_original_path() -> None:
     assert g.task_matches_request(task, run)
 
 
-def test_large_motif_metadata_falls_back_before_snapshot_encoding() -> None:
+def test_large_motif_metadata_falls_back_before_snapshot_encoding(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     entry = g.production_family_components()["graph/motif"]
     run = g.dataset_family_request(
         task=p.LinearRecipe(),
@@ -340,8 +342,28 @@ def test_large_motif_metadata_falls_back_before_snapshot_encoding() -> None:
         seed=173,
         count=1,
     )
-    profile = cProfile.Profile()
-    with profile:
+    construction_count = snapshot_count = 0
+    original_init = p.SampledGeometryGraph.__init__
+    original_encode = json.JSONEncoder.iterencode
+
+    def count_construction(self: p.SampledGeometryGraph, *args: Any, **kwargs: Any) -> None:
+        nonlocal construction_count
+        original_init(self, *args, **kwargs)
+        construction_count += 1
+
+    def count_snapshot(
+        self: json.JSONEncoder, value: Any, _one_shot: bool = False
+    ) -> Iterator[str]:
+        nonlocal snapshot_count
+        if type(value) in (g.RunRequest, p.SampledGeometryGraph):
+            snapshot_count += 1
+        return original_encode(self, value, _one_shot=_one_shot)
+
+    # Count the public constructor and encoder boundaries instead of profiling
+    # every scalar callback in this large regression fixture.
+    with monkeypatch.context() as patch:
+        patch.setattr(p.SampledGeometryGraph, "__init__", count_construction)
+        patch.setattr(json.JSONEncoder, "iterencode", count_snapshot)
         task = g.generate_requested_task(run, 0).task
     # Retained original e0f564bb paired worker fixture: unchanged data and record
     # identity at the real motif workload that exceeded the 8 MiB snapshot cap.
@@ -357,15 +379,8 @@ def test_large_motif_metadata_falls_back_before_snapshot_encoding() -> None:
     assert hashlib.sha256(task.recipe_json.encode()).hexdigest() == (
         "ec0cf6f1fff2ec55156833cdd22111e44f47dce039a37853d1812470469cb70d"
     )
-    assert constructions(profile) == 3
-    snapshot_calls = sum(
-        stat.callcount
-        for stat in profile.getstats()
-        if not isinstance(stat.code, str)
-        and stat.code.co_filename.endswith("/expected_plan.py")
-        and stat.code.co_name == "_snapshot"
-    )
-    assert snapshot_calls == 0
+    assert construction_count == 3
+    assert snapshot_count == 0
     assert g.task_matches_request(task, run)
 
 

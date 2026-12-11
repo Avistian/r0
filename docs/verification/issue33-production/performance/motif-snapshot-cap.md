@@ -1,4 +1,4 @@
-# Motif snapshot fallback: evidence and pending guard proposal
+# Motif snapshot fallback: evidence and early guard
 
 The paired second-round benchmark retained identical arrays and provenance but
 found a motif regression: median generation/validation increased from 5.721 s to
@@ -52,6 +52,8 @@ the recipe hash at this exact motif workload. It requires the original three
 constructions (including independent replay and request matching) with zero
 snapshot encoding calls. Existing production graph/lin and graph/em fixtures
 continue to require two constructions and exact archived-reference equality.
+The large fixture counts public constructor and JSON encoder calls directly;
+it avoids instrumenting every scalar operation merely to check those boundaries.
 
 Before declaring the performance regression resolved, compare the guard's
 decision against actual snapshot sizes for the previously timed families and
