@@ -1,5 +1,11 @@
 # Production follow-up: local evidence in progress
 
+The latest [1,024 × 64 all-family timing table](performance/round3/census/README.md)
+contains 48 completed regression draws at source `126f9849`, with raw records and
+CSV. The [third optimization round](performance/round3/README.md) separately
+reports paired timings and exact-output checks. Neither qualifies maximum shapes
+or A100 supply.
+
 The candidate catalog completed 48 families × regression/binary/multiclass = 144
 local CPU cases, all training-eligible. These use **16 rows × 3 features**, seed
 173 and task IDs 0/1/2. This is completion evidence for those explicit requests,
