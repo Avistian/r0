@@ -1,0 +1,5 @@
+{
+  "returncode": 0,
+  "stdout": "{\"family\": \"network/individual-sparse\", \"task_type\": \"binary\", \"status\": \"PASS\", \"seconds\": 0.04506974999094382, \"eligible\": true}\n",
+  "stderr": ""
+}

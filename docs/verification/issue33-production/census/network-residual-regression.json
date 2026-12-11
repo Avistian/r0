@@ -1,0 +1,5 @@
+{
+  "returncode": 0,
+  "stdout": "{\"family\": \"network/residual\", \"task_type\": \"regression\", \"status\": \"PASS\", \"seconds\": 0.04872724998858757, \"eligible\": true}\n",
+  "stderr": ""
+}

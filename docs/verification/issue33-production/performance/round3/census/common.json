@@ -1,0 +1,15 @@
+{
+  "benchmark_script_sha256": "88e03d9c73f9911d04735bdcf801f19362b10c9adbce858df3845a9541451b34",
+  "case_count": 48,
+  "limits": "production",
+  "original_census_identity_mismatches": [],
+  "original_report_sha256": "0b32d1872cfd1fbd88c2b5c92e35a382cffb65314938f66f4ed2608d25593e56",
+  "python": "3.12.3 (main, Nov 25 2026, 18:13:16) [GCC 13.3.0]",
+  "python_source_tree_sha256": "c2d5936d719d832a4337d8fcf6fdf6a30470678fef2503d2e62efae4ebe5919f",
+  "rss_cap_semantics": "Linux /proc polling at 50ms; transient overshoot possible",
+  "source_diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "source_head": "126f98498ebc8656154de879166be3fe6fad6c0c",
+  "source_unchanged_after": true,
+  "threads": 1,
+  "version": "family-speed-v1"
+}

@@ -4,7 +4,7 @@ from dataclasses import dataclass
 
 import torch
 
-from r0.modules.episodes import PredictorView
+from r0.modules.episodes import CompactPredictorView, PredictorView
 
 
 @dataclass(frozen=True)
@@ -21,31 +21,65 @@ class LearnerConfig:
     column_blocks: int = 1
     row_blocks: int = 1
     icl_blocks: int = 1
+    execution_profile: str = "reference"
+    attention_chunk_tokens: int = 262_144
 
     def __post_init__(self) -> None:
+        if self.execution_profile not in ("reference", "a100-v1"):
+            raise ValueError("unknown learner execution profile")
+        scaled = self.execution_profile == "a100-v1"
         for name, value in vars(self).items():
+            if name == "execution_profile":
+                continue
             if type(value) is not int or value < 1:
                 raise ValueError(f"{name} must be a positive integer")
-        if self.max_classes < 3 or self.max_classes > 32:
-            raise ValueError("max_classes must be between 3 and 32")
+        if self.max_classes < 3 or self.max_classes > (100 if scaled else 32):
+            raise ValueError(f"max_classes must be between 3 and {100 if scaled else 32}")
         if self.cell_width % self.cell_heads or (4 * self.cell_width) % self.icl_heads:
             raise ValueError("attention width must be divisible by head count")
         limits = dict(
-            max_context=4096,
-            max_queries=1024,
-            max_features=128,
+            max_context=60_000 if scaled else 4096,
+            max_queries=60_000 if scaled else 1024,
+            max_features=256 if scaled else 128,
             category_capacity=256,
             cell_width=128,
-            inducing_states=64,
+            inducing_states=128 if scaled else 64,
             cell_heads=16,
             icl_heads=16,
             column_blocks=8,
             row_blocks=8,
-            icl_blocks=8,
+            icl_blocks=32 if scaled else 8,
+            attention_chunk_tokens=4_194_304,
         )
         for name, limit in limits.items():
             if getattr(self, name) > limit:
                 raise ValueError(f"{name} exceeds declared allocation ceiling {limit}")
+
+    @classmethod
+    def a100(cls, *, scale: str = "pilot") -> "LearnerConfig":
+        """Candidate 60K/256/100 envelope, requiring actual GPU qualification."""
+        profiles = {
+            "pilot": (32, 16, 2, 2),
+            "small": (64, 128, 3, 12),
+            "medium": (128, 128, 3, 12),
+            "target": (128, 128, 3, 24),
+        }
+        if scale not in profiles:
+            raise ValueError("unknown A100 model scale")
+        width, inducing, blocks, icl = profiles[scale]
+        return cls(
+            execution_profile="a100-v1",
+            max_context=48_000,
+            max_queries=12_000,
+            max_features=256,
+            max_classes=100,
+            cell_width=width,
+            inducing_states=inducing,
+            cell_heads=4,
+            column_blocks=blocks,
+            row_blocks=blocks,
+            icl_blocks=icl,
+        )
 
     @classmethod
     def colab(cls) -> "LearnerConfig":
@@ -86,7 +120,7 @@ class Prediction:
 
 @dataclass(frozen=True)
 class Inspection:
-    view: PredictorView
+    view: PredictorView | CompactPredictorView
     prediction: Prediction
     tensors: dict[str, torch.Tensor]
     preprocessing: dict[str, object]

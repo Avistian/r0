@@ -1,0 +1,111 @@
+{
+  "source_revision": "6a1b815647dc733cd13c88fea131740a397ca2ea",
+  "scope": "User-launched medium smoke; local downloaded snapshot verification. No sustained qualification or provider billing claim.",
+  "phases": {
+    "cpu": {
+      "receipt_sha256": "88bafa5bd66cfc08800fdd4a6c78390de9a343561ad3617e252897bf6086003e",
+      "snapshot_hash_verification": "PASS",
+      "snapshot_files": 77,
+      "status": "PREPARED",
+      "protocol_sha256": "31a5159a4cc147bcad03ebff348208d44653cbd08347fe74fc2d9ca99a16fd36",
+      "total_function_seconds": 273.07317047799995
+    },
+    "gpu": {
+      "receipt_sha256": "42db6ac8e2ad8a96cff10b5799b6424d3d8018707a1ae92aeebf8dd99829428e",
+      "snapshot_hash_verification": "PASS",
+      "snapshot_files": 123,
+      "status": "COMPLETED",
+      "protocol_sha256": "31a5159a4cc147bcad03ebff348208d44653cbd08347fe74fc2d9ca99a16fd36",
+      "total_function_seconds": 290.230030595,
+      "qualification": {
+        "status": "SMOKE_ONLY",
+        "transports": {
+          "replay": {
+            "training": "PASS",
+            "sustained_evidence": "INSUFFICIENT_EVIDENCE",
+            "measured_updates": 2,
+            "seconds": 35.52562858
+          },
+          "compact": {
+            "training": "PASS",
+            "sustained_evidence": "INSUFFICIENT_EVIDENCE",
+            "measured_updates": 2,
+            "seconds": 6.84914715299999
+          },
+          "rolling": {
+            "training": "PASS",
+            "sustained_evidence": "INSUFFICIENT_EVIDENCE",
+            "measured_updates": 2,
+            "seconds": 6.892928884000014
+          }
+        },
+        "gpu_busy_time": "See separate sampled GPU telemetry",
+        "storage_recommendation": "NOT_MEASURED",
+        "scope": "Actual frozen paths only; no maximum occupancy, cold-disk or learning-quality claim."
+      },
+      "gpu_telemetry": {
+        "status": "SAMPLED",
+        "samples": 271,
+        "median_gpu_utilization_percent": 0.0,
+        "maximum_memory_used_mib": 5615.0,
+        "diagnostic": "sampling started",
+        "scope": "One-second device utilization samples across staging/setup/training; not kernel occupancy or proof of maximum achievable throughput."
+      }
+    }
+  },
+  "prepared_paths": {
+    "replay": {
+      "status": "MEASURED",
+      "source_identity": "163452c6737f78df9424ff39b8a400556caba8cd8eb95642e61a4ceb945e32cc",
+      "warmup_updates": 2,
+      "measured_updates": 2,
+      "datasets": 8,
+      "query_targets": 6560,
+      "seconds": 35.52562858,
+      "datasets_per_second": 0.2251895411782746,
+      "query_targets_per_second": 184.65542376618518,
+      "data_wait_seconds": 24.39552787300002,
+      "data_wait_fraction": 0.6867022160653355,
+      "scope": "Prepared input wait includes archive decode, episode preparation and hashing; remaining wall time is not GPU busy time. Not a qualification verdict.",
+      "episode_representation": "scalar-reference"
+    },
+    "compact": {
+      "status": "MEASURED",
+      "source_identity": "163452c6737f78df9424ff39b8a400556caba8cd8eb95642e61a4ceb945e32cc",
+      "warmup_updates": 2,
+      "measured_updates": 2,
+      "datasets": 8,
+      "query_targets": 6560,
+      "seconds": 6.84914715299999,
+      "datasets_per_second": 1.1680286349952236,
+      "query_targets_per_second": 957.7834806960833,
+      "data_wait_seconds": 0.0036617680000006203,
+      "data_wait_fraction": 0.0005346312348387393,
+      "scope": "Prepared input wait includes archive decode, episode preparation and hashing; remaining wall time is not GPU busy time. Not a qualification verdict.",
+      "episode_representation": "compact-tensor"
+    },
+    "rolling": {
+      "status": "MEASURED",
+      "source_identity": "c96cbc062174f86591c2a752a13d435ae3e1fdda9a7f0926ccaa728426092725",
+      "warmup_updates": 2,
+      "measured_updates": 2,
+      "datasets": 8,
+      "query_targets": 6560,
+      "seconds": 6.892928884000014,
+      "datasets_per_second": 1.1606096819843505,
+      "query_targets_per_second": 951.6999392271674,
+      "data_wait_seconds": 0.07215404900000522,
+      "data_wait_fraction": 0.010467835982972412,
+      "scope": "Prepared input wait includes archive decode, episode preparation and hashing; remaining wall time is not GPU busy time. Not a qualification verdict.",
+      "episode_representation": "compact-tensor",
+      "rolling_metrics": {
+        "produced": 8,
+        "production_seconds": 110.47171382299996,
+        "producer_wait_seconds": 0.0,
+        "consumer_wait_seconds": 0.0006625880000115103,
+        "read_seconds": 4.020946677999973,
+        "peak_disk_bytes": 39995704
+      }
+    }
+  }
+}

@@ -1,0 +1,1 @@
+{"mode": "sustained", "cpu_cores": 8, "memory_mib": 65536, "ephemeral_disk_mib": 131072, "workspace_bytes": 107374182400, "retained_bytes": 214748364800, "cpu_seconds": 3600, "gpu_seconds": 10800, "startup_seconds": 300, "step_seconds": 3600, "benchmark_seconds": 3000, "artifact_sync_seconds": 300, "repetitions": 3, "minimum_datasets": 256, "max_estimated_cost": 100}

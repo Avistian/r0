@@ -1,0 +1,161 @@
+{
+  "manifest": {
+    "tasks": [
+      {
+        "stratum": "linear",
+        "request": {
+          "recipe": {
+            "rows": 16,
+            "features": 1,
+            "signal_features": 1,
+            "active_features": 1,
+            "context_rows": 8,
+            "split": 0,
+            "noise_ratio": 0.0,
+            "task_type": "regression",
+            "classes": 0,
+            "separation": 1.0,
+            "class_offsets": [],
+            "version": "linear-v1"
+          },
+          "seed": 33,
+          "count": 1,
+          "max_seconds": 10,
+          "max_bytes": 1000000,
+          "start": 0,
+          "group_size": 64,
+          "device": "cpu",
+          "sampling": null,
+          "causal_limits": null,
+          "construction": null,
+          "observation": null
+        }
+      },
+      {
+        "stratum": "linear",
+        "request": {
+          "recipe": {
+            "rows": 16,
+            "features": 1,
+            "signal_features": 1,
+            "active_features": 1,
+            "context_rows": 8,
+            "split": 0,
+            "noise_ratio": 0.0,
+            "task_type": "regression",
+            "classes": 0,
+            "separation": 1.0,
+            "class_offsets": [],
+            "version": "linear-v1"
+          },
+          "seed": 33,
+          "count": 1,
+          "max_seconds": 10,
+          "max_bytes": 1000000,
+          "start": 1,
+          "group_size": 64,
+          "device": "cpu",
+          "sampling": null,
+          "causal_limits": null,
+          "construction": null,
+          "observation": null
+        }
+      },
+      {
+        "stratum": "linear",
+        "request": {
+          "recipe": {
+            "rows": 16,
+            "features": 1,
+            "signal_features": 1,
+            "active_features": 1,
+            "context_rows": 8,
+            "split": 0,
+            "noise_ratio": 0.0,
+            "task_type": "regression",
+            "classes": 0,
+            "separation": 1.0,
+            "class_offsets": [],
+            "version": "linear-v1"
+          },
+          "seed": 33,
+          "count": 1,
+          "max_seconds": 10,
+          "max_bytes": 1000000,
+          "start": 2,
+          "group_size": 64,
+          "device": "cpu",
+          "sampling": null,
+          "causal_limits": null,
+          "construction": null,
+          "observation": null
+        }
+      },
+      {
+        "stratum": "linear",
+        "request": {
+          "recipe": {
+            "rows": 16,
+            "features": 1,
+            "signal_features": 1,
+            "active_features": 1,
+            "context_rows": 8,
+            "split": 0,
+            "noise_ratio": 0.0,
+            "task_type": "regression",
+            "classes": 0,
+            "separation": 1.0,
+            "class_offsets": [],
+            "version": "linear-v1"
+          },
+          "seed": 33,
+          "count": 1,
+          "max_seconds": 10,
+          "max_bytes": 1000000,
+          "start": 3,
+          "group_size": 64,
+          "device": "cpu",
+          "sampling": null,
+          "causal_limits": null,
+          "construction": null,
+          "observation": null
+        }
+      }
+    ]
+  },
+  "training": {
+    "seed": 32,
+    "max_steps": 256,
+    "max_wall_seconds": 300,
+    "max_memory_gib": 2.0,
+    "device": "cpu",
+    "learning_rate": 0.001,
+    "learning_rate_schedule": "constant",
+    "weight_decay": 0.01,
+    "clip_norm": 1.0,
+    "checkpoint_steps": 25,
+    "checkpoint_seconds": 60.0,
+    "tracking": "disabled",
+    "project": "r0",
+    "entity": null,
+    "overfit": false,
+    "model": {
+      "max_context": 8,
+      "max_queries": 8,
+      "max_features": 4,
+      "max_classes": 32,
+      "category_capacity": 32,
+      "cell_width": 16,
+      "inducing_states": 4,
+      "cell_heads": 2,
+      "icl_heads": 4,
+      "column_blocks": 1,
+      "row_blocks": 1,
+      "icl_blocks": 1,
+      "execution_profile": "reference",
+      "attention_chunk_tokens": 262144
+    }
+  },
+  "batch_datasets": 2,
+  "storage_bytes": 1000000000
+}

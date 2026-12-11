@@ -1,0 +1,68 @@
+{
+  "name": "graph/gp/regression",
+  "profile_requested": true,
+  "request_sha256": "4c03d6148763501e4a65fba913868806e26640f03e5276bc73a75324e9f6cdfc",
+  "configured_shape": {
+    "rows": 16,
+    "features": 3,
+    "context_fraction": 0.5
+  },
+  "before": {
+    "raw_case_status": "ERROR",
+    "samples": [
+      {
+        "task_id": 0,
+        "generate": 3.733111909998115,
+        "validate": 1.0843567900010385,
+        "hash": 0.2628753600001801,
+        "episode": 0.00018744000408332795,
+        "task_hash": "ab0458180140a4e294aab2aacc2a3d4acd2707287788dc80203d80c929a79df7",
+        "episode_hash": "e4a5b4000213269d9f9aa51e302e522a0a086cdcbc2f14c26bcc15e921832530",
+        "status": "PASS"
+      },
+      {
+        "task_id": 10000,
+        "status": "ERROR",
+        "error_type": "GenerationResourceError",
+        "error": "aggregate graph construction parameter or working memory limit exceeded"
+      },
+      {
+        "task_id": 20000,
+        "status": "NOT_RUN_AFTER_FAILURE"
+      }
+    ],
+    "measurement_status": "ERROR",
+    "profile_status": "NOT_RUN_AFTER_FAILURE",
+    "profile_self_top": [],
+    "profile_cumulative_top": []
+  },
+  "after": {
+    "raw_case_status": "ERROR",
+    "samples": [
+      {
+        "task_id": 0,
+        "status": "PASS",
+        "hash": 0.26065852999454364,
+        "episode": 0.0003903900069417432,
+        "task_hash": "ab0458180140a4e294aab2aacc2a3d4acd2707287788dc80203d80c929a79df7",
+        "episode_hash": "e4a5b4000213269d9f9aa51e302e522a0a086cdcbc2f14c26bcc15e921832530",
+        "generate": 3.0420550599956186,
+        "validate": 0.9912194600037765
+      },
+      {
+        "task_id": 10000,
+        "status": "ERROR",
+        "error_type": "GenerationResourceError",
+        "error": "aggregate graph construction parameter or working memory limit exceeded"
+      },
+      {
+        "task_id": 20000,
+        "status": "NOT_RUN_AFTER_FAILURE"
+      }
+    ],
+    "measurement_status": "ERROR",
+    "profile_status": "NOT_RUN_AFTER_FAILURE",
+    "profile_self_top": [],
+    "profile_cumulative_top": []
+  }
+}

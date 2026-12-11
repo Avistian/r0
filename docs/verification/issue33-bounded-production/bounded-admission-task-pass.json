@@ -1,0 +1,13 @@
+{
+  "status": "PASS",
+  "index": 35,
+  "seed": 33,
+  "shape": [
+    4096,
+    64
+  ],
+  "request_identity": "9f6d49ddf074129fee54987f618431fb62acb84add9be617f1497fd5ad12fa80",
+  "seconds": 9.253244327002903,
+  "working_bytes": 17179869184,
+  "source_task_id": "0d1dfc2cadd3e779429e0b7a8af1f06d7d9738fb7c96a3bac033668d46f17326"
+}

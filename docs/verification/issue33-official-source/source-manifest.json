@@ -1,0 +1,17 @@
+{
+  "base_commit": "291e5ac86a145118eed22b54b88918880683bfe0",
+  "source_files": {
+    "src/r0/modules/generation/lib/official_config.py": "119a3862de61021fbe3b3ccf625e68da3a20821ca1e2b5ed85ac75e543628a5d",
+    "src/r0/modules/generation/lib/official_generator.py": "5290f5136284f880475eaeb6a34292f1e50d629ef63bc680d6ad05c9a2ccd21d",
+    "src/r0/modules/generation/lib/official_task.py": "625ce52be577d81e9c431f1025fc881088923a47239586ae40a411edafbee56c",
+    "src/r0/modules/generation/lib/official_transport.py": "0dd76a179313bb62ced6f34fd8fc206e9b1169fd87c650a91207f953a4b46b3d",
+    "src/r0/modules/generation/lib/official_worker.py": "e17b02c28ab5a0b599eae03319de96a5d424ff867f3a9787099b362ccc009b37",
+    "src/r0/modules/training/lib/official_source.py": "c2b2a774f95e02945894c032e1eb3a03f4e2e52901cec4019f13e146110dae24",
+    "src/r0/modules/generation/__init__.py": "dcd25603ed8568d55d9a33c3d7052bb7b24ce680b09aecc4b955ca47d5cd9539",
+    "src/r0/modules/training/__init__.py": "36741f3d365a6c52685a053f1b8eb63f12369a02bfe2be1f482fddc746157288",
+    "docs/verification/issue33-official-source/native-smoke.py.txt": "08af158850951202f026b51486068b19bd6bfbe6a22e63112d859be208f004ea"
+  },
+  "command": "PYTHONPATH=src /home/avist/Projects/r0/.venv/bin/python /tmp/r0-official-native-smoke.py /tmp/r0-official-native-final",
+  "timing_scope": "Concurrent diagnostic only; not a quiet performance benchmark",
+  "paid_or_cloud_execution": false
+}

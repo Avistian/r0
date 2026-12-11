@@ -1,0 +1,50 @@
+{
+  "version": "prepared-inventory-v1",
+  "manifest_identity": "21b5e69215890830dbbf2eb3672a00d3879eb431866a93b22690d1d40512e431",
+  "source_revision": "uncommitted-src-sha256:07a71137a8d5da0735acf391e48addc01e260acaad2c03c45f8190f282b8cb09",
+  "learner_identity": "cc50872ceab34261b4f9d09680abb18bd2b22e0676a05048f7d2f023fae19f59",
+  "datasets": 96,
+  "bytes": 614214679,
+  "preparation_seconds": 369.2451841280126,
+  "generated_this_attempt": 96,
+  "per_family": {
+    "analytic/linear": {
+      "datasets": 24,
+      "stored_bytes": 52697302,
+      "generated_this_attempt": 24,
+      "generation_seconds": 0.22062641801312566,
+      "max_stored_dataset_bytes": 2195734
+    },
+    "graph/lin": {
+      "datasets": 24,
+      "stored_bytes": 89655376,
+      "generated_this_attempt": 24,
+      "generation_seconds": 19.2609153540252,
+      "max_stored_dataset_bytes": 8317247
+    },
+    "graph/motif": {
+      "datasets": 24,
+      "stored_bytes": 227836809,
+      "generated_this_attempt": 24,
+      "generation_seconds": 81.87172090004606,
+      "max_stored_dataset_bytes": 27905560
+    },
+    "graph/source-i2": {
+      "datasets": 24,
+      "stored_bytes": 244025192,
+      "generated_this_attempt": 24,
+      "generation_seconds": 146.27756118308753,
+      "max_stored_dataset_bytes": 31652326
+    }
+  },
+  "status": "PASS",
+  "profile": "bounded-activations-v1",
+  "shape": [
+    4096,
+    64
+  ],
+  "seed": 33,
+  "full_report_sha256": "5dc983556f6b1e5a5cbd531a4dc5b003eb9011da5515ebb32640586668020ced",
+  "host_architecture": "aarch64",
+  "timing_scope": "Local single-thread preparation; repository checks ran concurrently. Descriptive only, not a production benchmark."
+}

@@ -12,6 +12,7 @@ from r0.modules.training.lib.diagnostics import evaluate_episodes as evaluate_ep
 from r0.modules.training.lib.diagnostics import learning_curve_point as learning_curve_point
 from r0.modules.training.lib.execution import run_training as run_training
 from r0.modules.training.lib.loss import query_loss as query_loss
+from r0.modules.training.lib.official_source import TabICLv2TaskSource as TabICLv2TaskSource
 from r0.modules.training.lib.report import write_report as _write_report
 from r0.modules.training.lib.sampling import controlled_episode as controlled_episode
 from r0.modules.training.lib.trainer import Trainer as Trainer

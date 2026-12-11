@@ -1,6 +1,8 @@
 """Bound raw function records before constructing typed plans or arrays."""
 
-from typing import Any, cast
+from itertools import repeat
+from operator import is_
+from typing import TYPE_CHECKING, Any, cast
 
 from r0.modules.priors.lib.causal_limits import CausalLimits
 
@@ -33,7 +35,10 @@ def admit_function_metadata(data: Any, limits: CausalLimits) -> None:
         ):
             raise ValueError("function raw parameter or estimated storage limit exceeded")
         if type(value) is dict:
-            mapping = cast(dict[Any, Any], value)
+            if TYPE_CHECKING:
+                mapping = cast(dict[Any, Any], value)
+            else:
+                mapping = value
             if "nodes" in mapping and "task" in mapping:
                 task_graphs.append(mapping)
             if mapping.get("version") == "sampled-feature-conv1d-r0-v1":
@@ -48,9 +53,29 @@ def admit_function_metadata(data: Any, limits: CausalLimits) -> None:
                 visit(key, depth + 1)
                 visit(item, depth + 1)
         elif type(value) in (list, tuple):
-            sequence = cast(list[Any] | tuple[Any, ...], value)
-            if len(sequence) > node_limit - nodes:
+            if TYPE_CHECKING:
+                sequence = cast(list[Any] | tuple[Any, ...], value)
+            else:
+                sequence = value
+            count = len(sequence)
+            if count > node_limit - nodes:
                 raise ValueError("function raw array limit exceeded")
+            # Every numeric leaf has the same charge. Aggregate only after
+            # proving every original leaf guard succeeds and checking all types.
+            # Near limits or mixed payloads retain the scalar failure ordering.
+            if (
+                (type(value) is list or type(value) is tuple)
+                and count >= 8
+                and depth < 24
+                and count <= limits.parameters - numbers
+                and 64 * (numbers + count) + 32 * containers + strings <= limits.working_bytes
+                and any(
+                    all(map(is_, map(type, sequence), repeat(kind))) for kind in (float, int, bool)
+                )
+            ):
+                nodes += count
+                numbers += count
+                return
             for item in sequence:
                 visit(item, depth + 1)
 

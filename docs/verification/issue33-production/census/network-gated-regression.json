@@ -1,0 +1,5 @@
+{
+  "returncode": 0,
+  "stdout": "{\"family\": \"network/gated\", \"task_type\": \"regression\", \"status\": \"PASS\", \"seconds\": 0.07967839000048116, \"eligible\": true}\n",
+  "stderr": ""
+}

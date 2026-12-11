@@ -1,0 +1,5 @@
+{
+  "returncode": 0,
+  "stdout": "{\"family\": \"network/block-sparse\", \"task_type\": \"multiclass\", \"status\": \"PASS\", \"seconds\": 0.03642869999748655, \"eligible\": true}\n",
+  "stderr": ""
+}

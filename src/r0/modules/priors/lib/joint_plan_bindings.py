@@ -32,4 +32,9 @@ def operation_events(
 ) -> tuple[JointDecision, ...]:
     if type(decisions) is not JointSamplingRecord:
         raise ValueError("plan binding requires frozen joint decisions")
+    if type(operation) is tuple:
+        depth = len(operation)
+        # Keep the complete scan: public plan validation must still notice a
+        # corrupted record that reopens this prefix after unrelated operations.
+        return tuple(e for e in decisions.events if e.operation[:depth] == operation)
     return tuple(e for e in decisions.events if e.operation[: len(operation)] == operation)

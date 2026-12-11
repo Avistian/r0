@@ -1,0 +1,9 @@
+{
+  "status": "OFFLINE_PACKET_PASS",
+  "source_revision": "6550402337d1f84e68aad56784bbe3e352139e80",
+  "protocol_sha256": "2aff36eefda10fe5ecc198a909f7442b3af38e93cf0d94f3a0bb2c848a21cbd0",
+  "modal_imported": false,
+  "generation": "NOT_RUN",
+  "provider": "NOT_RUN",
+  "prices": "test fixture only; not a quote"
+}

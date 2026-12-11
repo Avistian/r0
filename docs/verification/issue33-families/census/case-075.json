@@ -1,0 +1,56 @@
+{
+  "name": "graph/parents-extension/regression",
+  "profile_requested": true,
+  "request_sha256": "e50599a096d9581d76ff73fe867a30162dc1e9c9cdeff2c3750951fac551eefb",
+  "configured_shape": {
+    "rows": 16,
+    "features": 3,
+    "context_fraction": 0.5
+  },
+  "before": {
+    "raw_case_status": "ERROR",
+    "samples": [
+      {
+        "task_id": 0,
+        "status": "ERROR",
+        "error_type": "GenerationResourceError",
+        "error": "raw draw retained record limit exceeded"
+      },
+      {
+        "task_id": 10000,
+        "status": "NOT_RUN_AFTER_FAILURE"
+      },
+      {
+        "task_id": 20000,
+        "status": "NOT_RUN_AFTER_FAILURE"
+      }
+    ],
+    "measurement_status": "ERROR",
+    "profile_status": "NOT_RUN_AFTER_FAILURE",
+    "profile_self_top": [],
+    "profile_cumulative_top": []
+  },
+  "after": {
+    "raw_case_status": "ERROR",
+    "samples": [
+      {
+        "task_id": 0,
+        "status": "ERROR",
+        "error_type": "GenerationResourceError",
+        "error": "raw draw retained record limit exceeded"
+      },
+      {
+        "task_id": 10000,
+        "status": "NOT_RUN_AFTER_FAILURE"
+      },
+      {
+        "task_id": 20000,
+        "status": "NOT_RUN_AFTER_FAILURE"
+      }
+    ],
+    "measurement_status": "ERROR",
+    "profile_status": "NOT_RUN_AFTER_FAILURE",
+    "profile_self_top": [],
+    "profile_cumulative_top": []
+  }
+}

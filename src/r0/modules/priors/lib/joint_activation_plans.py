@@ -3,6 +3,7 @@
 from dataclasses import dataclass
 from typing import Any
 
+from r0.modules.priors.lib import bounded_activations
 from r0.modules.priors.lib.activation_sampling import finite_number
 from r0.modules.priors.lib.causal_activations import CausalActivation
 from r0.modules.priors.lib.joint_plan_bindings import (
@@ -35,7 +36,7 @@ class JointActivationPlan:
         validate_path(self.operation)
         selector_request(self.selector)
         if (
-            self.version != "joint-activation-plan-v1"
+            self.version not in ("joint-activation-plan-v1", bounded_activations.PLAN_VERSION)
             or type(self.activation) is not CausalActivation
         ):
             raise ValueError("joint activation plan requires its version and a frozen primitive")
@@ -73,6 +74,10 @@ class JointActivationPlan:
                 events[-1], decisions, exponent_request(slot.value)
             ).values[0]
             expected = CausalActivation(slot.value, (("exponent", exponent),))
+        if self.version == bounded_activations.PLAN_VERSION:
+            expected = CausalActivation(
+                *bounded_activations.mapped_kind(expected.kind, expected.parameters)
+            )
         if self.activation != expected:
             raise ValueError("activation primitive differs from its recorded realization")
 
@@ -98,7 +103,13 @@ def sample_joint_activation(
         else:
             exponent = operation.numerical("exponent", exponent_request(slot.value)).values[0]
             activation = CausalActivation(slot.value, (("exponent", exponent),))
-        plan = JointActivationPlan(operation.operation, selector, activation, scale)
+        version = "joint-activation-plan-v1"
+        if bounded_activations.construction_is_bounded():
+            activation = CausalActivation(
+                *bounded_activations.mapped_kind(activation.kind, activation.parameters)
+            )
+            version = bounded_activations.PLAN_VERSION
+        plan = JointActivationPlan(operation.operation, selector, activation, scale, version)
         plan.validate(operation.freeze())
     return plan
 
@@ -113,8 +124,8 @@ def joint_activation_plan_from_dict(
     fields["operation"] = tuple(path)
     activation = dict(fields["activation"])
     parameters = activation.get("parameters", ())
-    if type(parameters) not in (list, tuple) or len(parameters) > 1:
-        raise ValueError("source activation plan permits at most one primitive parameter")
+    if type(parameters) not in (list, tuple) or len(parameters) > 2:
+        raise ValueError("source activation plan permits at most two primitive parameters")
     if any(type(pair) not in (list, tuple) or len(pair) != 2 for pair in parameters):
         raise ValueError("activation parameter pair must be a two-element array")
     activation["parameters"] = tuple(tuple(p) for p in parameters)

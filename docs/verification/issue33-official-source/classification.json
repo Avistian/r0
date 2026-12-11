@@ -1,0 +1,174 @@
+{
+  "task": "classification",
+  "status": "PASS",
+  "replay": true,
+  "archive_roundtrip": true,
+  "receipt": {
+    "active_features": 4,
+    "adapter": "official-tabiclv2-v1",
+    "canonical_x_sha256": "77cc54903f1f8f804c42df38e1333b3ae5ad3d2eb3e9ca5471dc4016d2654191",
+    "canonical_y_sha256": "ae074e1e72751c0e0ad3794e927da8cff447de3ce34a6ebc05296dbf132922d6",
+    "configuration": {
+      "adapter": "official-tabiclv2-v1",
+      "checkout": "/tmp/r0-tabicl-official-5cbfd79",
+      "context_rows": 16,
+      "count": 4,
+      "dependency_paths": [
+        "/home/avist/.cache/uv/archive-v0/nzWpy-rqtHbjsH_vrM-On",
+        "/home/avist/.cache/uv/archive-v0/G8Ru9xyaDAFXwG4QYv_q6",
+        "/home/avist/.cache/uv/archive-v0/hDuW3Ah8R3_x1Y3NHaPrZ"
+      ],
+      "features": 4,
+      "max_classes": 3,
+      "max_transport_bytes": 536870912,
+      "rows": 32,
+      "rss_bytes": 4294967296,
+      "seed": 173,
+      "source_commit": "5cbfd7911897f727e858bafab0ebc4eca513a97c",
+      "startup_seconds": 30.0,
+      "task": "classification",
+      "task_seconds": 120.0
+    },
+    "native_class_codes": [
+      0,
+      2
+    ],
+    "native_input_dtype": "float32",
+    "native_x_sha256": "01c1c829eea3b60ce841fc315a8f9a99914016e3609a08d1326ffb84f2564fe0",
+    "native_y_sha256": "e7d121121436613520fe5dcb2f0b733e85f391518702ecd309c509a4987253c8",
+    "oracle": "UNAVAILABLE",
+    "seed": 173,
+    "seed_receipt": {
+      "numpy": [
+        959557719,
+        79084986,
+        415469266,
+        3689502254,
+        2376923141,
+        2601472668,
+        1837038050,
+        782428203
+      ],
+      "python": 38855762745422842510377571151946490590849941783639740184946550205668956989413,
+      "sha256": "868cb713f78a99effbfc43e43d197169386e8e9518c63cf2e81ed5a39b3a860f",
+      "torch": 1162073255424352774
+    },
+    "source": {
+      "environment": {
+        "module_files": {
+          "einops": "/home/avist/.cache/uv/archive-v0/nzWpy-rqtHbjsH_vrM-On/einops/__init__.py",
+          "numpy": "/home/avist/Projects/r0/.venv/lib/python3.12/site-packages/numpy/__init__.py",
+          "psutil": "/home/avist/.cache/uv/archive-v0/G8Ru9xyaDAFXwG4QYv_q6/psutil/__init__.py",
+          "scipy": "/home/avist/Projects/r0/.venv/lib/python3.12/site-packages/scipy/__init__.py",
+          "sklearn": "/home/avist/Projects/r0/.venv/lib/python3.12/site-packages/sklearn/__init__.py",
+          "tabicl": "/tmp/r0-tabicl-official-5cbfd79/src/tabicl/__init__.py",
+          "torch": "/home/avist/Projects/r0/.venv/lib/python3.12/site-packages/torch/__init__.py"
+        },
+        "network": "Python socket audit blocked; offline flags enabled",
+        "python": "3.12.3 (main, Nov 25 2026, 18:13:16) [GCC 13.3.0]",
+        "threads": 1,
+        "versions": {
+          "einops": "0.8.2",
+          "joblib": "1.6.0",
+          "numpy": "2.5.5",
+          "psutil": "7.2.2",
+          "scikit-learn": "1.9.1",
+          "scipy": "1.18.1",
+          "threadpoolctl": "3.8.0",
+          "torch": "2.15.0+cpu",
+          "xgboost-cpu": "3.4.1"
+        }
+      },
+      "native_settings": {
+        "config": {
+          "add_gaussian_noise": false,
+          "allow_act_warping": false,
+          "allow_kumaraswamy_warping": true,
+          "cat_modes": "default",
+          "cauchy_dag_offset": 0.0,
+          "disallow_y_warping": false,
+          "ensure_iid": false,
+          "fct_types": "default",
+          "filter_unpredictable_datasets": true,
+          "filter_unpredictable_graphs": true,
+          "max_discretization_cardinality": 256,
+          "max_n_nodes": 32,
+          "meta_sampling_mode": "meta",
+          "min_n_nodes": 2,
+          "multi_fct_types": "default",
+          "random_matrix_types": "default",
+          "random_weights_types": "simple",
+          "remove_trivial_datasets": false,
+          "seq_lens_multiple_of": 1,
+          "subsample_feature_nodes": true,
+          "trivial_dataset_threshold": 0.05,
+          "use_corrected_cat_meta_sampling": false,
+          "use_corrected_cat_sizes": false,
+          "use_corrected_num_converters": false,
+          "use_node_feature_importance": true,
+          "use_node_importance": true,
+          "use_node_l2_norm": true
+        },
+        "prior": {
+          "batch_size": 1,
+          "batch_size_per_gp": 1,
+          "device": "cpu",
+          "max_classes": 3,
+          "max_features": 4,
+          "max_seq_len": 32,
+          "max_train_size": 17,
+          "min_features": 4,
+          "min_train_size": 16,
+          "n_jobs": 1,
+          "num_threads_per_generate": 1,
+          "prior_type": "graph_scm",
+          "regression": false
+        }
+      },
+      "source_commit": "5cbfd7911897f727e858bafab0ebc4eca513a97c"
+    },
+    "task_id": 0
+  },
+  "generator_metrics_diagnostic": {
+    "setup_seconds": 2.0763570589915616,
+    "native_generation_seconds": 1.1443861380103044,
+    "transport_validation_seconds": 0.03954676199646201,
+    "task_wall_seconds": 1.1839373349939706,
+    "worker_starts": 1,
+    "failures": 0,
+    "peak_rss_bytes": 447397888
+  },
+  "training": {
+    "status": "PASS",
+    "learning_acceptance": "NOT_RUN",
+    "run_id": "d62a27cb3de94e1dbf9a469889d448a6",
+    "attempt_id": "26eae4c017004cc7afaedaf767521580",
+    "steps": 2,
+    "tasks": 4,
+    "examples": 64,
+    "checkpoint": "/tmp/r0-official-native-final/classification/checkpoints/step-00000002-4c2c69536b4f420b8bb64d0558230d06",
+    "budget": {
+      "active_since": null,
+      "identity": "c71710f2b57646598fdf2bf60003b65b",
+      "limits": {
+        "memory_bytes": 2147483648,
+        "seconds": 300.0,
+        "steps": 2
+      },
+      "owner_token": null,
+      "peak_memory_bytes": 956719104,
+      "reserved_seconds": 0.0,
+      "seconds": 1.6478215539973462,
+      "unknown_seconds_charged": 0.0,
+      "updates": 2,
+      "version": 2
+    },
+    "gpu_peak_bytes": null
+  },
+  "source_state": {
+    "version": "tabicl-task-source-v1",
+    "identity": "fec552f3754c1c01ffee630fb04122b0291a83edf340a6c32e2dd8a3e2eaca1b",
+    "position": 4,
+    "pending": null
+  }
+}

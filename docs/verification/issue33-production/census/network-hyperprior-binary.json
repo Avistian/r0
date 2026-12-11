@@ -1,0 +1,5 @@
+{
+  "returncode": 0,
+  "stdout": "{\"family\": \"network/hyperprior\", \"task_type\": \"binary\", \"status\": \"PASS\", \"seconds\": 0.08450265999999829, \"eligible\": true}\n",
+  "stderr": ""
+}

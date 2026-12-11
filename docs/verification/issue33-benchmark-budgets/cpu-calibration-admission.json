@@ -1,0 +1,51 @@
+{
+  "version": "modal-a100-qualification-v1",
+  "status": "NOT_RUN",
+  "gpu": "A100-80GB",
+  "execution_scope": "CPU_PREPARATION_ONLY",
+  "gpu_allocation_scenario_seconds": 0,
+  "run_sha256": "0f91b418843db7b2f7d69b9558a870b99028e5da1d0b2f62fe141a0cd599252e",
+  "resources_sha256": "b28e136bb1c2061ccbe34225dde4dda1abc922c802b5c36f032760986ae079df",
+  "prices_sha256": "8f311151b9c48315f14873f929a9d9de14edeaa6986af86a299b97fef258cd64",
+  "mode": "smoke",
+  "batch_datasets": 4,
+  "datasets": 96,
+  "estimated_allocation_scenario_cost": 8.751456000000001,
+  "currency": "USD",
+  "actual_billed_cost": "NOT_MEASURED",
+  "storage_recommendation": "NOT_MEASURED",
+  "minimum_measured_updates": 8,
+  "minimum_measured_seconds": 60,
+  "cleanup_reserve_seconds": 10,
+  "receipt_commit_reserve_seconds": 15,
+  "runtime_policy": {
+    "buffer_containers": 0,
+    "gpu": "A100-80GB",
+    "include_source": false,
+    "max_containers": 1,
+    "min_containers": 0,
+    "packages": [
+      "numpy==2.5.5",
+      "torch==2.15.0",
+      "scipy==1.18.1",
+      "scikit-learn==1.9.1",
+      "xgboost-cpu==3.4.1",
+      "wandb==0.31.3"
+    ],
+    "python": "3.12",
+    "retries": 0,
+    "scaledown_window": 2,
+    "serialized": true,
+    "single_use_containers": true,
+    "source_transport": "sha256-bound-tar-preserving-git-file-types-v1",
+    "stage_budget_policy": "complete-sustained-schedule-v1",
+    "system_packages": [
+      "git"
+    ],
+    "version": "modal-a100-runner-v4",
+    "volume_version": 2
+  },
+  "stage_schedule": null,
+  "cost_scope": "Declared caps and caller quotes; not a provider invoice or hard billing cap. Image build is a caller allowance; reconcile provider billing and retention.",
+  "batch_scope": "Frozen supplied batch; tuning requires separate explicitly frozen candidate plans."
+}

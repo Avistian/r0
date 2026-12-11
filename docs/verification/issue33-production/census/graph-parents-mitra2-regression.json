@@ -1,0 +1,5 @@
+{
+  "returncode": 0,
+  "stdout": "{\"family\": \"graph/parents-mitra2\", \"task_type\": \"regression\", \"status\": \"PASS\", \"seconds\": 8.752638400008436, \"eligible\": true}\n",
+  "stderr": ""
+}

@@ -1,0 +1,101 @@
+{
+  "scope": "Exact-output diagnostic; baseline profiled and candidate unprofiled, not a paired speed comparison",
+  "baseline_head": "986087e545fe4e89ffefd09cf44d972c504354d3",
+  "family": "graph/quad",
+  "rows": 1024,
+  "features": 64,
+  "seed": 173,
+  "task_id": 0,
+  "profile": "bounded-production-candidate-v2",
+  "baseline_array_hashes": {
+    "inputs": {
+      "sha256": "717c4580c5e5c81fea5fe4235011f89e8d1c630ae73f251412840653703c0221",
+      "dtype": "float64",
+      "shape": [
+        1024,
+        64
+      ]
+    },
+    "targets": {
+      "sha256": "a856ef1abfd7ef697a83a0a3e62f066825c2a6ec90fbe709f197331df65a7585",
+      "dtype": "float64",
+      "shape": [
+        1024
+      ]
+    },
+    "scores": {
+      "sha256": "a856ef1abfd7ef697a83a0a3e62f066825c2a6ec90fbe709f197331df65a7585",
+      "dtype": "float64",
+      "shape": [
+        1024,
+        1
+      ]
+    },
+    "context_indices": {
+      "sha256": "c7d6c36772c5d7ba3e0925afabea9b3589dc3ead71c694a20239c9459f17cdd5",
+      "dtype": "int64",
+      "shape": [
+        512
+      ]
+    },
+    "query_indices": {
+      "sha256": "4ce184bf344712de7c0cd2114b50d71d32b0c2117a49137e5da07411faa4780d",
+      "dtype": "int64",
+      "shape": [
+        512
+      ]
+    }
+  },
+  "candidate_array_hashes": {
+    "context_indices": {
+      "dtype": "int64",
+      "sha256": "c7d6c36772c5d7ba3e0925afabea9b3589dc3ead71c694a20239c9459f17cdd5",
+      "shape": [
+        512
+      ]
+    },
+    "inputs": {
+      "dtype": "float64",
+      "sha256": "717c4580c5e5c81fea5fe4235011f89e8d1c630ae73f251412840653703c0221",
+      "shape": [
+        1024,
+        64
+      ]
+    },
+    "query_indices": {
+      "dtype": "int64",
+      "sha256": "4ce184bf344712de7c0cd2114b50d71d32b0c2117a49137e5da07411faa4780d",
+      "shape": [
+        512
+      ]
+    },
+    "scores": {
+      "dtype": "float64",
+      "sha256": "a856ef1abfd7ef697a83a0a3e62f066825c2a6ec90fbe709f197331df65a7585",
+      "shape": [
+        1024,
+        1
+      ]
+    },
+    "targets": {
+      "dtype": "float64",
+      "sha256": "a856ef1abfd7ef697a83a0a3e62f066825c2a6ec90fbe709f197331df65a7585",
+      "shape": [
+        1024
+      ]
+    }
+  },
+  "baseline_recipe_sha256": "61921718fcdb0c5c77ade5ad9dbebfedbdc0b8cd9f0e6e7589de83bc5be16498",
+  "candidate_recipe_sha256": "61921718fcdb0c5c77ade5ad9dbebfedbdc0b8cd9f0e6e7589de83bc5be16498",
+  "source_task_id": "da8441e4bca97aa5dfab5039e59645cdbf32249c2f95a172da2b8ba556340c76",
+  "candidate_generation_seconds": 15.20432268299919,
+  "candidate_python_source_tree_sha256": "66c213a808dfc9c72660953255df9bd9c73729721cca3f0fe75f15e18cdad8b0",
+  "candidate_source_diff_sha256": "f4eb6e47d1ce6def8faff12313acaa9f8a2d8f3d1c0c13a07b5583e6f3b68e5d",
+  "baseline_cprofile": {
+    "function_calls": 87018585,
+    "profile_seconds": 134.635,
+    "matrix_materialization_cumulative_seconds": 35.349,
+    "exact_matrix_finish_cumulative_seconds": 24.593
+  },
+  "correctness": "All retained array hashes, recipe hash, source task ID, shape and eligibility match exactly."
+}

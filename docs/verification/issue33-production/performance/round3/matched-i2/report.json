@@ -1,0 +1,83 @@
+{
+  "status": "COMPLETED",
+  "source_trees": {
+    "before": "84ec9ce77840a2f782bf647dfe8b4af2acded88ae805d3ccca26515ee3df8228",
+    "after": "c2d5936d719d832a4337d8fcf6fdf6a30470678fef2503d2e62efae4ebe5919f"
+  },
+  "source_heads": {
+    "before": "2918023de00f3e1cccb5a576c149041df30a7485",
+    "after": "126f98498ebc8656154de879166be3fe6fad6c0c"
+  },
+  "driver_sha256": "0359838bf47b52f6fcc8d971a34c6eb9ec16e78982867f3178e7165854de73d2",
+  "baseline_report_sha256": "7bd27992f23bf0b7a19c3dc08953a7c14d63355aea104a93a32eb53d1d84b256",
+  "seed": 174,
+  "task": "regression",
+  "scope": "One fixed successful draw repeated, not all seeds or a prior-equivalence claim",
+  "results": [
+    {
+      "variant": "before",
+      "repeat": 0,
+      "packet": "/tmp/r0-matched-i2-round3-paired/0-before",
+      "status": "COMPLETED",
+      "identity_equal": true,
+      "generation_seconds": 70.7303066829918
+    },
+    {
+      "variant": "after",
+      "repeat": 0,
+      "packet": "/tmp/r0-matched-i2-round3-paired/0-after",
+      "status": "COMPLETED",
+      "identity_equal": true,
+      "generation_seconds": 57.14524339100171
+    },
+    {
+      "variant": "after",
+      "repeat": 1,
+      "packet": "/tmp/r0-matched-i2-round3-paired/1-after",
+      "status": "COMPLETED",
+      "identity_equal": true,
+      "generation_seconds": 56.78867047300446
+    },
+    {
+      "variant": "before",
+      "repeat": 1,
+      "packet": "/tmp/r0-matched-i2-round3-paired/1-before",
+      "status": "COMPLETED",
+      "identity_equal": true,
+      "generation_seconds": 69.60606931400253
+    },
+    {
+      "variant": "before",
+      "repeat": 2,
+      "packet": "/tmp/r0-matched-i2-round3-paired/2-before",
+      "status": "COMPLETED",
+      "identity_equal": true,
+      "generation_seconds": 67.64048833400011
+    },
+    {
+      "variant": "after",
+      "repeat": 2,
+      "packet": "/tmp/r0-matched-i2-round3-paired/2-after",
+      "status": "COMPLETED",
+      "identity_equal": true,
+      "generation_seconds": 55.96385658498912
+    }
+  ],
+  "timings": {
+    "before": [
+      70.7303066829918,
+      69.60606931400253,
+      67.64048833400011
+    ],
+    "after": [
+      57.14524339100171,
+      56.78867047300446,
+      55.96385658498912
+    ]
+  },
+  "medians": {
+    "before": 69.60606931400253,
+    "after": 56.78867047300446
+  },
+  "speedup": 1.2257034499001178
+}

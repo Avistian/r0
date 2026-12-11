@@ -122,7 +122,22 @@ def save_checkpoint(root: Path, state: dict[str, Any]) -> Path:
         },
     )
     write_json(temporary / "complete.json", {"manifest": digest(temporary / "manifest.json")})
+    # A rolling source may reclaim inputs after this returns. Make directory
+    # entries durable as well as file contents before authorizing that boundary.
+    descriptor = os.open(temporary, os.O_RDONLY)
+    try:
+        os.fsync(descriptor)
+    finally:
+        os.close(descriptor)
     temporary.rename(final)
+    # The first save may have created root and its ancestors. Persist their
+    # naming entries too before a source is allowed to delete training inputs.
+    for directory in (root, *root.resolve().parents):
+        descriptor = os.open(directory, os.O_RDONLY)
+        try:
+            os.fsync(descriptor)
+        finally:
+            os.close(descriptor)
     # Only complete, validated recovery checkpoints participate in rotation.
     candidates, _ = _completed_checkpoints(root)
     for _, path in candidates[:-2]:

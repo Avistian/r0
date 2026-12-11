@@ -1,0 +1,43 @@
+"""Low-overhead CPU stack sampling of a bounded existing benchmark worker."""
+import collections
+import json
+import runpy
+import signal
+import sys
+from pathlib import Path
+
+output, script = Path(sys.argv[1]), sys.argv[2]
+sys.argv = sys.argv[2:]
+leaf = collections.Counter()
+inclusive = collections.Counter()
+stacks = collections.Counter()
+
+def sample(_signal, frame):
+    stack = []
+    while frame is not None:
+        code = frame.f_code
+        stack.append((code.co_filename, code.co_firstlineno, code.co_name))
+        frame = frame.f_back
+    if stack:
+        leaf[stack[0]] += 1
+        inclusive.update(set(stack))
+        stacks[tuple(stack)] += 1
+
+def rows(counter):
+    return [dict(file=k[0], line=k[1], function=k[2], samples=v)
+            for k, v in counter.most_common(80)]
+
+sys.path.insert(0, str(Path(script).parent))
+signal.signal(signal.SIGPROF, sample)
+signal.setitimer(signal.ITIMER_PROF, 0.01, 0.01)
+try:
+    runpy.run_path(script, run_name="__main__")
+finally:
+    signal.setitimer(signal.ITIMER_PROF, 0)
+    output.write_text(json.dumps({
+        "method": "10ms process CPU SIGPROF Python stack sampling; diagnostic only",
+        "caveat": "Signals can be deferred inside C calls; sample counts are not exact timings",
+        "samples": sum(leaf.values()), "leaf": rows(leaf), "inclusive": rows(inclusive),
+        "stacks": [dict(samples=v, frames=[dict(file=k[0], line=k[1], function=k[2])
+                   for k in stack]) for stack, v in stacks.most_common(20)],
+    }, indent=2) + "\n")

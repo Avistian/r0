@@ -351,3 +351,5 @@ For classification archives directly from the CLI, use
 `configs/generation/dual-target-cpu.toml` with `r0 generate`. The recipe retains the
 original regression generator, so both views remain reproducible from the same seed
 and task ID. Any supported regression generator can supply the underlying table.
+
+[Task delivery comparison](docs/task-delivery.md).

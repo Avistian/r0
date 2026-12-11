@@ -1,0 +1,5 @@
+{
+  "base_revision": "0e891144979b7ef47f5ac3155bbcf8602572ef90",
+  "src_python_sha256": "44422ef5f96e9615c277f271fbd3a41554514db8aa0e2a45839083f31ebea3d8",
+  "scope": "Full make check ran on the explicit-budget runtime. CPU-only launch/plan scripts were then added and tested in 43 focused Modal tests; final combined make smoke passed. No provider calls."
+}

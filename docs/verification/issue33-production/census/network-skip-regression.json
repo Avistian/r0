@@ -1,0 +1,5 @@
+{
+  "returncode": 0,
+  "stdout": "{\"family\": \"network/skip\", \"task_type\": \"regression\", \"status\": \"PASS\", \"seconds\": 0.036335419994429685, \"eligible\": true}\n",
+  "stderr": ""
+}

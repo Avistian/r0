@@ -7,6 +7,7 @@ from dataclasses import dataclass
 import torch
 from torch.nn import functional as F
 
+from r0.modules.priors.lib import bounded_activations
 from r0.modules.priors.lib.category_subset import (
     KIND as CATEGORY_SUBSET_KIND,
 )
@@ -131,12 +132,18 @@ class CausalActivation:
         )
 
     def __post_init__(self) -> None:
-        if type(
-            self.kind
-        ) is not str or self.kind not in _FIXED.keys() | _PARAMETERS.keys() | FOURIER_KINDS | {
-            RANDOM_SCALE_KIND,
-            CATEGORY_SUBSET_KIND,
-        }:
+        if (
+            type(self.kind) is not str
+            or self.kind
+            not in _FIXED.keys()
+            | _PARAMETERS.keys()
+            | FOURIER_KINDS
+            | bounded_activations.KINDS
+            | {
+                RANDOM_SCALE_KIND,
+                CATEGORY_SUBSET_KIND,
+            }
+        ):
             raise ValueError("unsupported causal activation")
         if type(self.parameters) is not tuple or any(
             type(pair) is not tuple
@@ -148,6 +155,11 @@ class CausalActivation:
         ):
             raise ValueError("activation parameters must be named finite numeric pairs")
         names = [name for name, _ in self.parameters]
+        if self.kind in bounded_activations.KINDS:
+            if len(set(names)) != len(names):
+                raise ValueError("duplicate bounded activation parameter")
+            bounded_activations.validate(self.kind, dict(self.parameters))
+            return
         if self.kind == CATEGORY_SUBSET_KIND:
             if len(set(names)) != len(names):
                 raise ValueError("duplicate category subset parameter")
@@ -197,7 +209,9 @@ def primitive_activation(value: torch.Tensor, activation: CausalActivation) -> t
             )
     if activation.kind == "log" and torch.any(value <= 0):
         raise ValueError("log activation requires strictly positive inputs; use log_abs explicitly")
-    if activation.kind == CATEGORY_SUBSET_KIND:
+    if activation.kind in bounded_activations.KINDS:
+        result = bounded_activations.evaluate(value, activation.kind, parameters)
+    elif activation.kind == CATEGORY_SUBSET_KIND:
         result = evaluate_category_subset(value, parameters)
     elif activation.kind == RANDOM_SCALE_KIND:
         result = evaluate_random_scale(value, parameters)

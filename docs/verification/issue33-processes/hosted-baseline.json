@@ -1,0 +1,86 @@
+{
+  "status": "COMPLETED",
+  "device": "cuda",
+  "seconds": 2818.091228796,
+  "selected_batch_size": 256,
+  "conditions": {
+    "resident": {
+      "max_data_wait_fraction": 0.28767037558011255,
+      "median_targets_per_second": 4051.9929561061176,
+      "n": 3,
+      "throughput_ratio_lower": 0.9640259840163157,
+      "throughput_ratio_upper": 1.0373164381252564,
+      "verdict": "REFERENCE"
+    },
+    "w1-q1": {
+      "max_data_wait_fraction": 0.923017238116811,
+      "median_targets_per_second": 389.4089575446672,
+      "n": 3,
+      "throughput_ratio_lower": 0.09148310173680682,
+      "throughput_ratio_upper": 0.09923642425084064,
+      "verdict": "NO_OVERLAP_CONTROL"
+    },
+    "w1-q16": {
+      "max_data_wait_fraction": 0.5480794935218718,
+      "median_targets_per_second": 394.1298047397638,
+      "n": 3,
+      "throughput_ratio_lower": 0.08802780362256746,
+      "throughput_ratio_upper": 0.09946686576120783,
+      "verdict": "SUPPLY_LIMITED"
+    },
+    "w1-q4": {
+      "max_data_wait_fraction": 0.5708871826245348,
+      "median_targets_per_second": 387.77942337066895,
+      "n": 3,
+      "throughput_ratio_lower": 0.09020973691524006,
+      "throughput_ratio_upper": 0.09886285659688801,
+      "verdict": "SUPPLY_LIMITED"
+    },
+    "w2-q16": {
+      "max_data_wait_fraction": 0.39587132451298307,
+      "median_targets_per_second": 351.3414450288057,
+      "n": 3,
+      "throughput_ratio_lower": 0.08257042971529459,
+      "throughput_ratio_upper": 0.08733484569956514,
+      "verdict": "SUPPLY_LIMITED"
+    },
+    "w2-q4": {
+      "max_data_wait_fraction": 0.39048122903797844,
+      "median_targets_per_second": 352.05992863098066,
+      "n": 3,
+      "throughput_ratio_lower": 0.08388549826811476,
+      "throughput_ratio_upper": 0.0908948243031602,
+      "verdict": "SUPPLY_LIMITED"
+    }
+  },
+  "unsupported": [
+    {
+      "reason": "exceeds visible CPU affinity",
+      "workers": 4
+    }
+  ],
+  "source_report_sha256": "f9bca1b842baf8baf1024f55320759d594cda6a67d6695d311d206ede0c5df95",
+  "scope": "User-started hosted report; report-level arithmetic checked, raw packet not supplied or independently audited.",
+  "batch_pilots": [
+    {
+      "batch": 1,
+      "targets_per_second": 287.4096029156547
+    },
+    {
+      "batch": 8,
+      "targets_per_second": 757.5426738992021
+    },
+    {
+      "batch": 32,
+      "targets_per_second": 2077.77016290085
+    },
+    {
+      "batch": 128,
+      "targets_per_second": 4048.118065758472
+    },
+    {
+      "batch": 256,
+      "targets_per_second": 4335.435204396579
+    }
+  ]
+}

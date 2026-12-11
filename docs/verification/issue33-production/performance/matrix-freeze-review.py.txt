@@ -1,0 +1,69 @@
+import ast
+import hashlib
+import json
+import struct
+import subprocess
+import warnings
+from pathlib import Path
+import numpy as np
+
+root = Path('/home/avist/Projects/r0-matrix-freeze')
+relative = 'src/r0/modules/priors/lib/joint_point_realization.py'
+old_text = subprocess.check_output(['git', 'show', '660ee482:' + relative], cwd=root, text=True)
+new_text = (root / relative).read_text()
+
+def extract(source):
+    node = next(n for n in ast.parse(source).body if isinstance(n, ast.FunctionDef) and n.name == 'frozen_matrix')
+    module = ast.Module(body=[ast.ImportFrom(module='__future__', names=[ast.alias(name='annotations')], level=0), node], type_ignores=[])
+    namespace = {'np': np}
+    exec(compile(ast.fix_missing_locations(module), str(root / relative), 'exec'), namespace)
+    return namespace['frozen_matrix']
+
+old, new = extract(old_text), extract(new_text)
+bits = np.array([0, 0x8000000000000000, 1, 0x8000000000000001,
+                 0x000fffffffffffff, 0x0010000000000000, 0x7fefffffffffffff, 0xffefffffffffffff,
+                 0x7ff0000000000000, 0xfff0000000000000, 0x7ff8000000000001, 0xfff8000000000001,
+                 0x7ff0000000000001, 0xfff0000000000001, 0x3ff0000000000000, 0xbff0000000000000], dtype=np.uint64)
+a = bits.view(np.float64).reshape(4,4)
+unaligned = np.ndarray(a.shape, dtype=np.float64, buffer=bytearray(a.nbytes + 1), offset=1)
+unaligned.view(np.uint64)[:] = a.view(np.uint64)
+readonly = a.copy(); readonly.flags.writeable = False
+cases = {
+    'ieee-bits': a, 'transpose': a.T, 'negative-strides': a[::-1, ::-1],
+    'fortran': np.asfortranarray(a), 'strided': a[:, ::2], 'unaligned': unaligned,
+    'broadcast': np.broadcast_to(a[0], (7,4)), 'readonly': readonly,
+    'empty-rows': np.empty((0,3)), 'empty-columns': np.empty((3,0)),
+    'float32': np.array([[0.0, -0.0, 1.5]], dtype=np.float32),
+    'big-endian': np.array([[0.0, -0.0, 1.5]], dtype='>f8'),
+    'integer': np.array([[0, -1, 2]], dtype=np.int64),
+    'list': [[0, -0.0, 1.5]], 'one-dimensional': np.array([1.,2.]),
+    'three-dimensional': np.ones((1,2,3)), 'scalar': np.asarray(1.0),
+}
+class Subclass(np.ndarray):
+    def tolist(self):
+        raise AssertionError('subclass tolist must not be used')
+cases['subclass'] = np.array([[1.0, -0.0]]).view(Subclass)
+class Floatable:
+    def __init__(self, value): self.value = value
+    def __float__(self): return self.value
+cases['objects'] = np.array([[Floatable(-0.0), Floatable(2.0)]], dtype=object)
+
+def outcome(function, value):
+    with warnings.catch_warnings(record=True) as seen:
+        warnings.simplefilter('always')
+        try:
+            result = function(value)
+            result = ('ok', tuple(tuple((type(x).__name__, struct.pack('=d', x).hex()) for x in row) for row in result))
+        except Exception as error:
+            result = ('error', type(error).__name__, str(error))
+        return result, [(type(w.message).__name__, str(w.message)) for w in seen]
+
+results = {}
+for name, value in cases.items():
+    before, after = outcome(old, value), outcome(new, value)
+    assert before == after, (name, before, after)
+    results[name] = 'identical bits/types/errors/warnings'
+record = {'source': str(root / relative), 'base': '660ee482', 'source_sha256': hashlib.sha256(new_text.encode()).hexdigest(),
+          'numpy': np.__version__, 'cases': results, 'status': 'PASS', 'scope': 'Small differential behavior checks, not a throughput or peak-RSS benchmark'}
+Path('/tmp/r0-frozen-matrix-review.json').write_text(json.dumps(record, indent=2) + '\n')
+print(json.dumps(record, indent=2))

@@ -1,0 +1,339 @@
+{
+  "tasks": [
+    {
+      "stratum": "smooth",
+      "request": {
+        "recipe": {
+          "rows": 16,
+          "features": 2,
+          "signal_features": 2,
+          "active_features": 2,
+          "context_rows": 8,
+          "split": 0,
+          "noise_ratio": 0.1,
+          "task_type": "regression",
+          "classes": 0,
+          "separation": 1,
+          "class_offsets": [],
+          "version": "linear-v1"
+        },
+        "seed": 33,
+        "count": 1,
+        "max_seconds": 30,
+        "max_bytes": 8388608,
+        "start": 0,
+        "group_size": 64,
+        "device": "cpu",
+        "sampling": {
+          "family": "polynomial",
+          "profile": "broad-v1"
+        },
+        "causal_limits": null,
+        "construction": null,
+        "observation": null
+      }
+    },
+    {
+      "stratum": "noisy",
+      "request": {
+        "recipe": {
+          "rows": 128,
+          "features": 8,
+          "signal_features": 8,
+          "active_features": 8,
+          "context_rows": 96,
+          "split": 0,
+          "noise_ratio": 2,
+          "task_type": "regression",
+          "classes": 0,
+          "separation": 1,
+          "class_offsets": [],
+          "version": "linear-v1"
+        },
+        "seed": 33,
+        "count": 1,
+        "max_seconds": 30,
+        "max_bytes": 8388608,
+        "start": 1,
+        "group_size": 64,
+        "device": "cpu",
+        "sampling": {
+          "family": "polynomial",
+          "profile": "broad-v1"
+        },
+        "causal_limits": null,
+        "construction": null,
+        "observation": null
+      }
+    },
+    {
+      "stratum": "binary",
+      "request": {
+        "recipe": {
+          "rows": 128,
+          "features": 8,
+          "signal_features": 8,
+          "active_features": 8,
+          "context_rows": 96,
+          "split": 0,
+          "noise_ratio": 0,
+          "task_type": "binary",
+          "classes": 2,
+          "separation": 2,
+          "class_offsets": [],
+          "version": "linear-v1"
+        },
+        "seed": 33,
+        "count": 1,
+        "max_seconds": 30,
+        "max_bytes": 8388608,
+        "start": 2,
+        "group_size": 64,
+        "device": "cpu",
+        "sampling": {
+          "family": "periodic",
+          "profile": "broad-v1"
+        },
+        "causal_limits": null,
+        "construction": null,
+        "observation": null
+      }
+    },
+    {
+      "stratum": "multiclass",
+      "request": {
+        "recipe": {
+          "rows": 128,
+          "features": 8,
+          "signal_features": 8,
+          "active_features": 8,
+          "context_rows": 96,
+          "split": 0,
+          "noise_ratio": 0,
+          "task_type": "multiclass",
+          "classes": 3,
+          "separation": 1,
+          "class_offsets": [],
+          "version": "linear-v1"
+        },
+        "seed": 33,
+        "count": 1,
+        "max_seconds": 30,
+        "max_bytes": 8388608,
+        "start": 3,
+        "group_size": 64,
+        "device": "cpu",
+        "sampling": {
+          "family": "polynomial",
+          "profile": "broad-v1"
+        },
+        "causal_limits": null,
+        "construction": null,
+        "observation": null
+      }
+    },
+    {
+      "stratum": "forest",
+      "request": {
+        "recipe": {
+          "plan": {
+            "input_width": 2,
+            "estimators": 3,
+            "min_depth": 1,
+            "max_depth": 4,
+            "terminal_probability": 0.2,
+            "intervals": [
+              [
+                -3.0,
+                3.0
+              ],
+              [
+                -3.0,
+                3.0
+              ]
+            ],
+            "task": "regression",
+            "leaf_mean": [
+              0.0
+            ],
+            "leaf_scale": [
+              1.0
+            ],
+            "classes": 0,
+            "class_assignment": "none",
+            "tie_break": "none",
+            "split_probabilities": [],
+            "source": "mitra-prose-v1",
+            "lifecycle": "frozen-function",
+            "populations": 1,
+            "version": "recursive-forest-plan-v1"
+          },
+          "features": {
+            "categorical_fraction": [
+              0.0,
+              1.0
+            ],
+            "gaussian_mean": 0.0,
+            "gaussian_scale": 1.0,
+            "geometric_probability": 0.5,
+            "maximum_cardinality": 100,
+            "probabilities": "uniform",
+            "concentration": 1.0,
+            "version": "mitra-mixed-feature-plan-r0-v1"
+          },
+          "rows": 128,
+          "context_rows": 96,
+          "split": 0,
+          "limits": {
+            "nodes": 1024,
+            "node_channels": 1024,
+            "total_channels": 8192,
+            "parameters": 1000000,
+            "working_bytes": 268435456
+          },
+          "raw_limits": {
+            "draws": 100000,
+            "numbers": 1000000,
+            "working_bytes": 268435456,
+            "state_bytes": 1048576
+          },
+          "version": "direct-forest-task-request-r0-v1"
+        },
+        "seed": 33,
+        "count": 1,
+        "max_seconds": 30,
+        "max_bytes": 8388608,
+        "start": 4,
+        "group_size": 64,
+        "device": "cpu",
+        "sampling": null,
+        "causal_limits": null,
+        "construction": null,
+        "observation": null
+      }
+    },
+    {
+      "stratum": "gp",
+      "request": {
+        "recipe": {
+          "task": {
+            "rows": 16,
+            "features": 2,
+            "signal_features": 2,
+            "active_features": 2,
+            "context_rows": 8,
+            "split": 0,
+            "noise_ratio": 0,
+            "task_type": "regression",
+            "classes": 0,
+            "separation": 1,
+            "class_offsets": [],
+            "version": "linear-v1"
+          },
+          "inputs": {
+            "distribution": "uniform",
+            "location": 0.0,
+            "scale": 1.0,
+            "df": 5.0,
+            "mixture_gap": 2.0,
+            "bound": null,
+            "version": "inputs-v1"
+          },
+          "draws": [],
+          "prior": "gamma-matern52",
+          "limits": {
+            "nodes": 1024,
+            "node_channels": 1024,
+            "total_channels": 8192,
+            "parameters": 1000000,
+            "working_bytes": 268435456
+          },
+          "version": "pfn-gp-gamma-hyperprior-v1"
+        },
+        "seed": 33,
+        "count": 1,
+        "max_seconds": 30,
+        "max_bytes": 8388608,
+        "start": 5,
+        "group_size": 64,
+        "device": "cpu",
+        "sampling": null,
+        "causal_limits": null,
+        "construction": null,
+        "observation": null
+      }
+    },
+    {
+      "stratum": "categorical",
+      "request": {
+        "recipe": {
+          "rows": 16,
+          "features": 2,
+          "signal_features": 2,
+          "active_features": 2,
+          "context_rows": 8,
+          "split": 0,
+          "noise_ratio": 0.1,
+          "task_type": "regression",
+          "classes": 0,
+          "separation": 1,
+          "class_offsets": [],
+          "version": "linear-v1"
+        },
+        "seed": 33,
+        "count": 1,
+        "max_seconds": 30,
+        "max_bytes": 8388608,
+        "start": 6,
+        "group_size": 64,
+        "device": "cpu",
+        "sampling": null,
+        "causal_limits": null,
+        "construction": null,
+        "observation": {
+          "sequence_json": "{\"limits\":{\"node_channels\":1024,\"nodes\":1024,\"parameters\":1000000,\"total_channels\":8192,\"working_bytes\":268435456},\"stages\":[{\"controls\":{\"plan\":{\"cardinalities\":[3,5],\"columns\":[0,1],\"fit_scope\":\"population\",\"fraction\":[1.0,1.0],\"profile\":\"m2\",\"replacement\":true,\"shuffle_fraction\":[1.0,1.0],\"version\":\"p1-m2-feature-categorization-r0-v1\"}},\"kind\":\"paper-categorization\"}],\"version\":\"r0-observation-sequence-plan-v1\"}",
+          "seed": 30,
+          "latent": [],
+          "latent_provenance": null,
+          "version": "ordered-observation-request-v1"
+        }
+      }
+    },
+    {
+      "stratum": "missing",
+      "request": {
+        "recipe": {
+          "rows": 128,
+          "features": 8,
+          "signal_features": 8,
+          "active_features": 8,
+          "context_rows": 96,
+          "split": 0,
+          "noise_ratio": 0.1,
+          "task_type": "regression",
+          "classes": 0,
+          "separation": 1,
+          "class_offsets": [],
+          "version": "linear-v1"
+        },
+        "seed": 33,
+        "count": 1,
+        "max_seconds": 30,
+        "max_bytes": 8388608,
+        "start": 7,
+        "group_size": 64,
+        "device": "cpu",
+        "sampling": null,
+        "causal_limits": null,
+        "construction": null,
+        "observation": {
+          "sequence_json": "{\"limits\":{\"node_channels\":1024,\"nodes\":1024,\"parameters\":1000000,\"total_channels\":8192,\"working_bytes\":268435456},\"stages\":[{\"controls\":{\"plan\":{\"block_rows\":1,\"censoring\":null,\"coefficients\":[],\"columns\":[0],\"drivers\":[],\"intercept\":0.0,\"mode\":\"mcar\",\"probability\":0.2,\"slope\":1.0,\"version\":\"r0-missingness-plan-v1\"}},\"kind\":\"mask\"}],\"version\":\"r0-observation-sequence-plan-v1\"}",
+          "seed": 30,
+          "latent": [],
+          "latent_provenance": null,
+          "version": "ordered-observation-request-v1"
+        }
+      }
+    }
+  ]
+}

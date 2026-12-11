@@ -1,0 +1,5 @@
+{
+  "returncode": 0,
+  "stdout": "{\"family\": \"analytic/periodic\", \"task_type\": \"regression\", \"status\": \"PASS\", \"seconds\": 0.010687379995943047, \"eligible\": true}\n",
+  "stderr": ""
+}

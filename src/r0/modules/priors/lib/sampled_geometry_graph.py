@@ -18,6 +18,7 @@ from r0.modules.priors.lib.linear import LinearRecipe
 from r0.modules.priors.lib.materialized_joint_graph import MaterializedJointGraph
 from r0.modules.priors.lib.materialized_parent_graph import MaterializedParentGraph
 from r0.modules.priors.lib.observation_channel_layout import ObservationChannelLayout
+from r0.modules.priors.lib.record_cost_scope import scoped_record_costs
 from r0.modules.priors.lib.structural_graph import StructuralGraph
 
 
@@ -140,6 +141,7 @@ class SampledGeometryGraph:
     def validate(self) -> None:
         self.replay()
 
+    @scoped_record_costs
     def replay(self) -> "SampledGeometryGraph":
         self.validate_structure()
         rebuilt = self._reconstruct(self.request)

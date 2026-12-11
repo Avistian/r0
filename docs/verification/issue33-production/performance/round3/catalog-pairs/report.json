@@ -1,0 +1,111 @@
+{
+  "status": "COMPLETED",
+  "driver_sha256": "90b40685c8937c36a83c5aa51c703491f072fa703fa73ea710b0963cba5e10f3",
+  "python": "3.12.3 (main, Nov 25 2026, 18:13:16) [GCC 13.3.0]",
+  "platform": "Linux-6.6.87.2-microsoft-standard-WSL2-aarch64-with-glibc2.39",
+  "visible_cpu_count": 12,
+  "sources": {
+    "before": {
+      "head": "2918023de00f3e1cccb5a576c149041df30a7485",
+      "python_tree_sha256": "84ec9ce77840a2f782bf647dfe8b4af2acded88ae805d3ccca26515ee3df8228",
+      "worker_sha256": "88e03d9c73f9911d04735bdcf801f19362b10c9adbce858df3845a9541451b34"
+    },
+    "after": {
+      "head": "126f98498ebc8656154de879166be3fe6fad6c0c",
+      "python_tree_sha256": "c2d5936d719d832a4337d8fcf6fdf6a30470678fef2503d2e62efae4ebe5919f",
+      "worker_sha256": "88e03d9c73f9911d04735bdcf801f19362b10c9adbce858df3845a9541451b34"
+    }
+  },
+  "families": [
+    "graph/motif",
+    "graph/em",
+    "graph/lin"
+  ],
+  "rows": 1024,
+  "features": 64,
+  "seed": 173,
+  "repeats": 3,
+  "threads": 1,
+  "rss_limit_bytes": 4294967296,
+  "timeout_seconds_per_worker": 120,
+  "results": [
+    "00-0-before.json",
+    "00-0-after.json",
+    "00-1-after.json",
+    "00-1-before.json",
+    "00-2-before.json",
+    "00-2-after.json",
+    "01-0-before.json",
+    "01-0-after.json",
+    "01-1-after.json",
+    "01-1-before.json",
+    "01-2-before.json",
+    "01-2-after.json",
+    "02-0-before.json",
+    "02-0-after.json",
+    "02-1-after.json",
+    "02-1-before.json",
+    "02-2-before.json",
+    "02-2-after.json"
+  ],
+  "summary": [
+    {
+      "family": "graph/motif",
+      "before_seconds": [
+        6.454288423992693,
+        6.113312124987715,
+        5.970210530998884
+      ],
+      "after_seconds": [
+        5.759808061004151,
+        5.601755070994841,
+        5.92713233899849
+      ],
+      "median_before": 6.113312124987715,
+      "median_after": 5.759808061004151,
+      "speedup": 1.061374278489748,
+      "every_after_below_one_second": false,
+      "ranges_separated": true,
+      "output_and_archive_equality": true
+    },
+    {
+      "family": "graph/em",
+      "before_seconds": [
+        1.3266374789964175,
+        1.3840017939946847,
+        1.3309109960100614
+      ],
+      "after_seconds": [
+        1.3318138629983878,
+        1.2998200950096361,
+        1.2522059659968363
+      ],
+      "median_before": 1.3309109960100614,
+      "median_after": 1.2998200950096361,
+      "speedup": 1.0239193878597443,
+      "every_after_below_one_second": false,
+      "ranges_separated": false,
+      "output_and_archive_equality": true
+    },
+    {
+      "family": "graph/lin",
+      "before_seconds": [
+        1.443255495003541,
+        1.4372144450026099,
+        1.4272621860000072
+      ],
+      "after_seconds": [
+        1.3800814439891838,
+        1.401252684998326,
+        1.4754709900007583
+      ],
+      "median_before": 1.4372144450026099,
+      "median_after": 1.401252684998326,
+      "speedup": 1.0256640079189763,
+      "every_after_below_one_second": false,
+      "ranges_separated": false,
+      "output_and_archive_equality": true
+    }
+  ],
+  "scope": "Fixed draw repeated with alternating order, CPU generation plus full validation; not different seeds, GPU supply, or a production throughput guarantee."
+}

@@ -1,0 +1,55 @@
+........................................................................ [  6%]
+........................................................................ [ 12%]
+........................................................................ [ 18%]
+........................................................................ [ 24%]
+........................................................................ [ 30%]
+........................................................................ [ 37%]
+........................................................................ [ 43%]
+........................................................................ [ 49%]
+........................................................................ [ 55%]
+........................................................................ [ 61%]
+........................................................................ [ 67%]
+........................................................................ [ 74%]
+........................................................................ [ 80%]
+........................................................................ [ 86%]
+........................................................................ [ 92%]
+........................................................................ [ 98%]
+.............                                                            [100%]
+=============================== warnings summary ===============================
+tests/priors/test_entropy_selection.py::test_entropy_ties_are_stable_and_native_category_codes_are_refused
+  /home/avist/Projects/r0/.venv/lib/python3.12/site-packages/numpy/_core/_methods.py:190: RuntimeWarning: overflow encountered in square
+    x = um.square(x, out=x)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+============================= slowest 30 durations =============================
+44.68s call     tests/explorer/test_gp_sampled_policy_workbench.py::test_gp_soft_policy_keeps_calibration_and_complete_query_source[query]
+43.12s call     tests/explorer/test_observation_workbench.py::test_guarded_observation_editor_archive_next_and_intervention
+34.35s call     tests/explorer/test_gp_sampled_policy_workbench.py::test_gp_policy_saved_session_four_runtimes_and_reference_choices[source-reference-population-functional]
+26.60s call     tests/priors/test_calibrated_population_reference.py::test_fixed_reference_literal_all_families[population-functional]
+25.81s call     tests/priors/test_calibrated_population_reference.py::test_fixed_reference_literal_all_families[population-vector]
+25.24s call     tests/priors/test_calibrated_population_reference.py::test_fixed_reference_literal_all_families[population-converted]
+25.23s call     tests/explorer/test_gp_sampled_policy_workbench.py::test_gp_soft_policy_keeps_calibration_and_complete_query_source[calibrated]
+24.70s call     tests/priors/test_calibrated_population_reference.py::test_fixed_reference_literal_all_families[population-native]
+24.12s call     tests/priors/test_calibrated_population_reference.py::test_fixed_reference_literal_all_families[matched-native]
+23.90s call     tests/priors/test_calibrated_population_reference.py::test_fixed_reference_literal_all_families[matched-functional]
+23.73s call     tests/priors/test_calibrated_population_reference.py::test_fixed_reference_literal_all_families[matched-vector]
+23.67s call     tests/priors/test_calibrated_population_reference.py::test_fixed_reference_literal_all_families[matched-converted]
+20.90s call     tests/explorer/test_gp_sampled_policy_workbench.py::test_gp_policy_saved_session_four_runtimes_and_reference_choices[independent-calibration-r0-native]
+19.70s call     tests/priors/test_calibrated_population_reference.py::test_reference_regression_noise_keeps_original_row_draw[population]
+17.41s call     tests/priors/test_calibrated_population_reference.py::test_fixed_reference_literal_all_families[query-vector]
+17.20s call     tests/priors/test_calibrated_population_reference.py::test_calibrated_reference_probabilities_follow_fixed_scores[population-multiclass]
+17.15s call     tests/explorer/test_convolution_workbench.py::test_editor_trace_reference_and_frozen_next_stay_in_worker
+17.02s call     tests/priors/test_calibrated_population_reference.py::test_fixed_reference_literal_all_families[query-converted]
+16.62s call     tests/priors/test_calibrated_population_reference.py::test_fixed_reference_literal_all_families[query-native]
+15.92s call     tests/priors/test_calibrated_population_reference.py::test_fixed_reference_literal_all_families[query-functional]
+15.89s call     tests/generation/test_gp_calibration_construction.py::test_guarded_gp_fit_and_failure_preserve_source
+15.60s call     tests/priors/test_calibrated_population_reference.py::test_calibrated_reference_probabilities_follow_fixed_scores[population-binary]
+15.50s call     tests/priors/test_calibrated_population_reference.py::test_calibrated_reference_probabilities_follow_fixed_scores[matched-binary]
+15.50s call     tests/explorer/test_convolution_workbench.py::test_typed_editor_and_explicit_pending_reference[converted]
+15.04s call     tests/explorer/test_convolution_workbench.py::test_typed_editor_and_explicit_pending_reference[native]
+14.96s call     tests/generation/test_observation_failure_evidence.py::test_cli_retains_observation_failure_and_resumes
+14.82s call     tests/priors/test_calibrated_population_reference.py::test_calibrated_reference_probabilities_follow_fixed_scores[matched-multiclass]
+14.42s call     tests/explorer/test_observation_workbench.py::test_guarded_observation_decode_and_timeout_preserve_baseline
+13.63s call     tests/explorer/test_gp_root_workbench.py::test_gp_root_guarded_session_replay_and_draft[converted]
+13.57s call     tests/generation/test_composition_campaign.py::test_v13_preserves_v12_and_bounded_exact_100m_json
+1165 passed, 8409 deselected, 1 warning in 1384.53s (0:23:04)

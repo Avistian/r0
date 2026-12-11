@@ -2,6 +2,7 @@
 
 import numpy as np
 
+from r0.modules.priors.lib.bounded_activations import construction_policy
 from r0.modules.priors.lib.generator_snapshot import GeneratorSnapshot, snapshot_generator
 from r0.modules.priors.lib.geometry_graph_request import GeometryGraphRequest
 from r0.modules.priors.lib.geometry_parent_request import GeometryParentRequest
@@ -20,11 +21,13 @@ from r0.modules.priors.lib.joint_sampling import JointSamplingContext
 from r0.modules.priors.lib.joint_width_plans import sample_joint_widths
 from r0.modules.priors.lib.observation_channel_layout import allocate_observation_channels
 from r0.modules.priors.lib.raw_draw_capture import raw_transactions
+from r0.modules.priors.lib.record_cost_scope import scoped_record_costs
 from r0.modules.priors.lib.sampled_geometry_graph import SampledGeometryGraph
 from r0.modules.priors.lib.sampled_parent_geometry import SampledParentGeometry
 from r0.modules.priors.lib.sampled_pipeline_geometry import SampledPipelineGeometry
 
 
+@scoped_record_costs
 def sample_geometry_graph(
     request: GeometryGraphRequest,
     *,
@@ -131,17 +134,18 @@ def materialize_geometry_tail(
     )
     child_limits = request.mechanism_limits((topology, observations, layout, widths, initial))
     graph_request = request.graph_request(topology.parents, layout, widths, limits=child_limits)
-    plan = sample_joint_graph_plan(
-        context,
-        "graph",
-        parents=topology.parents,
-        widths=widths.widths,
-        calibration_rows=request.calibration_rows,
-        root_prior=request.root_prior,
-        function_prior=request.function_prior,
-        limits=child_limits,
-        composition=request.composition if isinstance(request, GeometryParentRequest) else None,
-    )
+    with construction_policy(request.version):
+        plan = sample_joint_graph_plan(
+            context,
+            "graph",
+            parents=topology.parents,
+            widths=widths.widths,
+            calibration_rows=request.calibration_rows,
+            root_prior=request.root_prior,
+            function_prior=request.function_prior,
+            limits=child_limits,
+            composition=request.composition if isinstance(request, GeometryParentRequest) else None,
+        )
     pipeline_plans = ()
     pipeline_records: list[JointPipelineRealization] = []
     pipeline_prior = (

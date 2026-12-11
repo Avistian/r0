@@ -1,0 +1,108 @@
+{
+  "status": "COMPLETED",
+  "source_commit": "5cbfd7911897f727e858bafab0ebc4eca513a97c",
+  "source_checkout": "/tmp/r0-tabicl-official-5cbfd79",
+  "python_executable": "/home/avist/Projects/r0/.venv/bin/python",
+  "python": "3.12.3 (main, Nov 25 2026, 18:13:16) [GCC 13.3.0]",
+  "platform": "Linux-6.6.87.2-microsoft-standard-WSL2-aarch64-with-glibc2.39",
+  "cpu_count": 12,
+  "driver_sha256": "2120a2b625f658e7a265f4f91280b596d0547867af951e07b880bdc6db47b97e",
+  "harness_files_sha256": {
+    "benchmark_tabicl_reference.py": "2120a2b625f658e7a265f4f91280b596d0547867af951e07b880bdc6db47b97e",
+    "r0_i2_comparison_request.py": "a9019a0b81a009249d021867f1b093b2b42af8f53d3598df42f2b652c19f9fe0",
+    "tabicl_reference_validation.py": "c9b953133af3a03653f88a0f829d9c88be9c6458f433cdf0913d16e682e969ec"
+  },
+  "protocol": "fixed",
+  "task": "classification",
+  "requested_rows": 1024,
+  "requested_features": 64,
+  "seeds": [
+    173,
+    174,
+    175,
+    176,
+    177,
+    178,
+    179,
+    180,
+    181,
+    182
+  ],
+  "environment": {
+    "CUDA_VISIBLE_DEVICES": "",
+    "OMP_NUM_THREADS": "1",
+    "OPENBLAS_NUM_THREADS": "1",
+    "MKL_NUM_THREADS": "1",
+    "NUMEXPR_NUM_THREADS": "1",
+    "VECLIB_MAXIMUM_THREADS": "1",
+    "HF_HUB_OFFLINE": "1",
+    "TRANSFORMERS_OFFLINE": "1",
+    "PYTHONDONTWRITEBYTECODE": "1",
+    "PYTHONHASHSEED": "0"
+  },
+  "profile_diagnostic_only": false,
+  "schema_diagnostic_only": true,
+  "schema_trace_target": "src/tabicl/prior/graph_lib/_properties.py:sample_categorical_sizes",
+  "implementation": "official-tabicl",
+  "dataset_filter": true,
+  "worker_timeout_includes_setup_seconds": 120.0,
+  "rss_limit_bytes": 4294967296,
+  "rss_cap_semantics": "Linux /proc polling at 50ms; transient overshoot possible",
+  "dependency_provenance": [
+    {
+      "path": "/home/avist/.cache/uv/archive-v0/nzWpy-rqtHbjsH_vrM-On",
+      "files": 31,
+      "bytes": 232570,
+      "sha256": "019d850d2376224f02b4d2151e3ba0a0e0755351b68aa34c89a18cc56f0003c4"
+    },
+    {
+      "path": "/home/avist/.cache/uv/archive-v0/G8Ru9xyaDAFXwG4QYv_q6",
+      "files": 16,
+      "bytes": 691641,
+      "sha256": "09da8f7deec1379c1b1a181fd46e25f510305e1171763781cca153ab4f3327a2"
+    },
+    {
+      "path": "/home/avist/.cache/uv/archive-v0/hDuW3Ah8R3_x1Y3NHaPrZ",
+      "files": 31,
+      "bytes": 11502579,
+      "sha256": "9197c70f784a0b38ffe9a3300809476344998d37774d9cec646c545b4e942753"
+    }
+  ],
+  "timing_boundary": "public get_batch including native retry, filter and batch assembly",
+  "network_policy": "Python socket audit blocked; Hugging Face offline; no model loading",
+  "attempt_counts": "diagnostic_calls only with --profile; all attempts included in wall time",
+  "scope": "Single-dataset batch. Fixed requests use binary classification and 50% train; stage1 uses native feature/class/split laws but batch size one. Active columns may be fewer than requested. Native float32; not identical to r0 geometry's law or float64.",
+  "source_head_after": "5cbfd7911897f727e858bafab0ebc4eca513a97c",
+  "source_dirty_after": "",
+  "verified_untraced_binding": {
+    "traced_report": "/tmp/r0-tabicl-schema-classification-10/report.json",
+    "traced_report_sha256": "8edc891c294bdc72e7692e894a33aabfe3f288386e14f5287976b83f4b7581aa",
+    "untraced_report": "/tmp/r0-tabicl-fixed-classification-10-rss/report.json",
+    "untraced_report_sha256": "1c1c1e2f0ab207baf7f636599e17575d2ddab1a02304a596772a6c6d4075ed94",
+    "array_hashes_verified": {
+      "173": "cf8bef41eec3287a4813505ae3e9f51918d0016d040183df94faa4567bb200c2",
+      "174": "e7adea1beeb4130f2fd44d5adac041fda86513c951b0abf8db28d064df278c84",
+      "175": "9ba05f43dccef8aaff85eecdf651094c6a0b1874ef9910313a8c9a23275774e1",
+      "176": "4b57a53efafd1dcf8e9360a691b4add90bc03374d8edffbfc59b603b030b3a23",
+      "177": "223fec748c66a208b11f27caa1e4f2ab2ed6b3d612e2193c6c13780b84831a3c",
+      "178": "50333a40794d3d32502cded3bb9a49116082f6acc37e01a6c752a211378eb167",
+      "179": "c58eb0e42716a00ca39a3e03983e3d1fa25e5567244786254bc4ecb04d2fec72",
+      "180": "35e5b4ffaedfb5196a934f78d16db78be6cb41fc543d0e672dce9c2619c199c6",
+      "181": "02823bd3a66f4318c8ec284647bbfbb84716d39a8a1d538c6680cb06ea2fdd8c",
+      "182": "33b96e7771e8e4688506231fcfda39eed5124d9a85f2379e79080ae7f22c2cf6"
+    },
+    "meaning": "accepted proposal cardinalities, not emitted column order after transforms"
+  },
+  "records": [
+    "seed-173.json",
+    "seed-174.json",
+    "seed-175.json",
+    "seed-176.json",
+    "seed-177.json",
+    "seed-178.json",
+    "seed-179.json",
+    "seed-180.json",
+    "seed-181.json",
+    "seed-182.json"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "shape": [
+    1024,
+    100
+  ],
+  "nodes": 2,
+  "repeats_per_side": 3,
+  "median_generation_seconds": {
+    "before": 10.513627867010655,
+    "after": 6.676366285988479
+  },
+  "speedup": 1.5747530043513849,
+  "content_sha256": "e8fd984e5d3a028fe0a9c9bf1aa79aad4d5f747589105dc11f789ef90bd86a3f",
+  "baseline": "0600a10ee61a8b0956f8972c57f20e18e5961c2e",
+  "scope": "Fixed diagnostic, not the original TabICLv2 comparison; includes sampling plus task conversion, excludes imports and final fingerprinting."
+}

@@ -13,6 +13,7 @@ from r0.modules.priors.lib.i2_converted_output import i2_converted_request_from_
 from r0.modules.priors.lib.i2_graph_proposal_decoding import i2_graph_proposals_from_dict
 from r0.modules.priors.lib.i2_typed_batch_geometry import I2TypedBatchRequest, SampledI2TypedBatch
 from r0.modules.priors.lib.joint_function_admission import function_record_cost
+from r0.modules.priors.lib.record_cost_scope import scoped_record_costs
 from r0.modules.priors.lib.sampled_graph_decoding import construction_matches
 from r0.modules.priors.lib.typed_batch_materialization import materialize_typed_batch_tail
 
@@ -31,6 +32,7 @@ def i2_typed_batch_request_from_dict(data: dict[str, Any], *, limits: CausalLimi
     )
 
 
+@scoped_record_costs
 def i2_typed_batch_from_dict(data: dict[str, Any], *, limits: CausalLimits = _LIMITS):
     admit_function_metadata(data, limits)
     try:

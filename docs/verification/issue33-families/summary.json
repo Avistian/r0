@@ -1,0 +1,58 @@
+{
+  "status": "PASS",
+  "cases": 163,
+  "measurement_statuses": {
+    "before": {
+      "PASS": 135,
+      "ERROR": 28
+    },
+    "after": {
+      "PASS": 135,
+      "ERROR": 28
+    }
+  },
+  "matched_task_and_episode_samples": 431,
+  "median_census_total_ratio": 1.0421212139144176,
+  "delivery_probe_speedups": {
+    "smooth": {
+      "median": 1.2270952379722373,
+      "minimum": 1.123232857167642,
+      "maximum": 1.381586057275003
+    },
+    "noisy": {
+      "median": 1.301748556673076,
+      "minimum": 1.1547419619664965,
+      "maximum": 1.375138924720374
+    },
+    "binary": {
+      "median": 1.194940921241657,
+      "minimum": 0.9986568377590572,
+      "maximum": 1.5852276955814033
+    },
+    "multiclass": {
+      "median": 1.3727372617626061,
+      "minimum": 1.2076205704235148,
+      "maximum": 1.459775623736214
+    },
+    "forest": {
+      "median": 1.7211741443653936,
+      "minimum": 1.3877277655639717,
+      "maximum": 1.771728963247083
+    },
+    "gp": {
+      "median": 1.2154974651289854,
+      "minimum": 0.9447290989114755,
+      "maximum": 1.2563731654628456
+    },
+    "categorical": {
+      "median": 1.4076080036656482,
+      "minimum": 0.7648787250734896,
+      "maximum": 1.6744408242367943
+    },
+    "missing": {
+      "median": 1.3100267478121184,
+      "minimum": 0.9725337349770367,
+      "maximum": 1.4940222350689885
+    }
+  }
+}

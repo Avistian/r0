@@ -1,0 +1,5 @@
+{
+  "returncode": 0,
+  "stdout": "{\"family\": \"graph/parents-tabiclv2\", \"task_type\": \"multiclass\", \"status\": \"PASS\", \"seconds\": 3.451148469990585, \"eligible\": true}\n",
+  "stderr": ""
+}

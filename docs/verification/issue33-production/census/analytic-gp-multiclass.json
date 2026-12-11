@@ -1,0 +1,5 @@
+{
+  "returncode": 0,
+  "stdout": "{\"family\": \"analytic/gp\", \"task_type\": \"multiclass\", \"status\": \"PASS\", \"seconds\": 0.228504430007888, \"eligible\": true}\n",
+  "stderr": ""
+}

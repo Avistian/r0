@@ -1,0 +1,338 @@
+[
+  {
+    "transport": "replay",
+    "repeat": 0,
+    "open_seconds": 0.014310707003460266,
+    "read_seconds": 0.06254814899875782,
+    "tasks": [
+      {
+        "stratum": "smooth",
+        "seconds": 0.002573726000264287,
+        "rows": 16,
+        "features": 2
+      },
+      {
+        "stratum": "noisy",
+        "seconds": 0.005184840003494173,
+        "rows": 128,
+        "features": 8
+      },
+      {
+        "stratum": "binary",
+        "seconds": 0.003846606006845832,
+        "rows": 128,
+        "features": 8
+      },
+      {
+        "stratum": "multiclass",
+        "seconds": 0.0020587210019584745,
+        "rows": 128,
+        "features": 8
+      },
+      {
+        "stratum": "forest",
+        "seconds": 0.04005077500187326,
+        "rows": 128,
+        "features": 2
+      },
+      {
+        "stratum": "gp",
+        "seconds": 0.002028850998613052,
+        "rows": 16,
+        "features": 2
+      },
+      {
+        "stratum": "categorical",
+        "seconds": 0.003931906001525931,
+        "rows": 16,
+        "features": 2
+      },
+      {
+        "stratum": "missing",
+        "seconds": 0.00285879299917724,
+        "rows": 128,
+        "features": 8
+      }
+    ]
+  },
+  {
+    "transport": "compact",
+    "repeat": 0,
+    "open_seconds": 0.0018477260018698871,
+    "read_seconds": 0.008982230996480212,
+    "tasks": [
+      {
+        "stratum": "smooth",
+        "seconds": 0.0019447539962129667,
+        "rows": 16,
+        "features": 2
+      },
+      {
+        "stratum": "noisy",
+        "seconds": 0.0007732110098004341,
+        "rows": 128,
+        "features": 8
+      },
+      {
+        "stratum": "binary",
+        "seconds": 0.0016318199923262,
+        "rows": 128,
+        "features": 8
+      },
+      {
+        "stratum": "multiclass",
+        "seconds": 0.0011545029992703348,
+        "rows": 128,
+        "features": 8
+      },
+      {
+        "stratum": "forest",
+        "seconds": 0.001060281996615231,
+        "rows": 128,
+        "features": 2
+      },
+      {
+        "stratum": "gp",
+        "seconds": 0.0013254029909148812,
+        "rows": 16,
+        "features": 2
+      },
+      {
+        "stratum": "categorical",
+        "seconds": 0.0003797890094574541,
+        "rows": 16,
+        "features": 2
+      },
+      {
+        "stratum": "missing",
+        "seconds": 0.0007041489880066365,
+        "rows": 128,
+        "features": 8
+      }
+    ]
+  },
+  {
+    "transport": "compact",
+    "repeat": 1,
+    "open_seconds": 0.0008286399970529601,
+    "read_seconds": 0.0076462029974209145,
+    "tasks": [
+      {
+        "stratum": "smooth",
+        "seconds": 0.0015207609976641834,
+        "rows": 16,
+        "features": 2
+      },
+      {
+        "stratum": "noisy",
+        "seconds": 0.000811200006864965,
+        "rows": 128,
+        "features": 8
+      },
+      {
+        "stratum": "binary",
+        "seconds": 0.0009516279969830066,
+        "rows": 128,
+        "features": 8
+      },
+      {
+        "stratum": "multiclass",
+        "seconds": 0.0016090669960249215,
+        "rows": 128,
+        "features": 8
+      },
+      {
+        "stratum": "forest",
+        "seconds": 0.0005327469989424571,
+        "rows": 128,
+        "features": 2
+      },
+      {
+        "stratum": "gp",
+        "seconds": 0.0007650909974472597,
+        "rows": 16,
+        "features": 2
+      },
+      {
+        "stratum": "categorical",
+        "seconds": 0.0007521610095864162,
+        "rows": 16,
+        "features": 2
+      },
+      {
+        "stratum": "missing",
+        "seconds": 0.00069562898715958,
+        "rows": 128,
+        "features": 8
+      }
+    ]
+  },
+  {
+    "transport": "replay",
+    "repeat": 1,
+    "open_seconds": 0.00996954200672917,
+    "read_seconds": 0.08393382199574262,
+    "tasks": [
+      {
+        "stratum": "smooth",
+        "seconds": 0.0046109959948807955,
+        "rows": 16,
+        "features": 2
+      },
+      {
+        "stratum": "noisy",
+        "seconds": 0.003338916998472996,
+        "rows": 128,
+        "features": 8
+      },
+      {
+        "stratum": "binary",
+        "seconds": 0.006353675998980179,
+        "rows": 128,
+        "features": 8
+      },
+      {
+        "stratum": "multiclass",
+        "seconds": 0.003656561006209813,
+        "rows": 128,
+        "features": 8
+      },
+      {
+        "stratum": "forest",
+        "seconds": 0.04812608100473881,
+        "rows": 128,
+        "features": 2
+      },
+      {
+        "stratum": "gp",
+        "seconds": 0.004098295990843326,
+        "rows": 16,
+        "features": 2
+      },
+      {
+        "stratum": "categorical",
+        "seconds": 0.011040048993891105,
+        "rows": 16,
+        "features": 2
+      },
+      {
+        "stratum": "missing",
+        "seconds": 0.00269250400015153,
+        "rows": 128,
+        "features": 8
+      }
+    ]
+  },
+  {
+    "transport": "replay",
+    "repeat": 2,
+    "open_seconds": 0.01024759400752373,
+    "read_seconds": 0.07475994199921843,
+    "tasks": [
+      {
+        "stratum": "smooth",
+        "seconds": 0.004602977001923136,
+        "rows": 16,
+        "features": 2
+      },
+      {
+        "stratum": "noisy",
+        "seconds": 0.004883935995167121,
+        "rows": 128,
+        "features": 8
+      },
+      {
+        "stratum": "binary",
+        "seconds": 0.00279434300318826,
+        "rows": 128,
+        "features": 8
+      },
+      {
+        "stratum": "multiclass",
+        "seconds": 0.0037098860047990456,
+        "rows": 128,
+        "features": 8
+      },
+      {
+        "stratum": "forest",
+        "seconds": 0.046254198998212814,
+        "rows": 128,
+        "features": 2
+      },
+      {
+        "stratum": "gp",
+        "seconds": 0.0019996820046799257,
+        "rows": 16,
+        "features": 2
+      },
+      {
+        "stratum": "categorical",
+        "seconds": 0.006304160007857718,
+        "rows": 16,
+        "features": 2
+      },
+      {
+        "stratum": "missing",
+        "seconds": 0.004196827008854598,
+        "rows": 128,
+        "features": 8
+      }
+    ]
+  },
+  {
+    "transport": "compact",
+    "repeat": 2,
+    "open_seconds": 0.0012529340019682422,
+    "read_seconds": 0.01159073800954502,
+    "tasks": [
+      {
+        "stratum": "smooth",
+        "seconds": 0.0025306250026915222,
+        "rows": 16,
+        "features": 2
+      },
+      {
+        "stratum": "noisy",
+        "seconds": 0.00032756700238678604,
+        "rows": 128,
+        "features": 8
+      },
+      {
+        "stratum": "binary",
+        "seconds": 0.0010721099970396608,
+        "rows": 128,
+        "features": 8
+      },
+      {
+        "stratum": "multiclass",
+        "seconds": 0.003544899998814799,
+        "rows": 128,
+        "features": 8
+      },
+      {
+        "stratum": "forest",
+        "seconds": 0.001521863989182748,
+        "rows": 128,
+        "features": 2
+      },
+      {
+        "stratum": "gp",
+        "seconds": 0.0011055880022468045,
+        "rows": 16,
+        "features": 2
+      },
+      {
+        "stratum": "categorical",
+        "seconds": 0.0006091269897297025,
+        "rows": 16,
+        "features": 2
+      },
+      {
+        "stratum": "missing",
+        "seconds": 0.0008680330065544695,
+        "rows": 128,
+        "features": 8
+      }
+    ]
+  }
+]

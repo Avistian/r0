@@ -1,0 +1,5 @@
+{
+  "returncode": 0,
+  "stdout": "{\"family\": \"tree/direct-forest\", \"task_type\": \"binary\", \"status\": \"PASS\", \"seconds\": 0.0558295100054238, \"eligible\": true}\n",
+  "stderr": ""
+}

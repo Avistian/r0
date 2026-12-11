@@ -1,0 +1,1 @@
+{"currency": "USD", "rate_source": "caller supplied quotation", "cpu_allocation_cost_per_hour": 1, "gpu_allocation_cost_per_hour": 4, "storage_cost_per_gib_hour": 0.001, "retention_hours": 24, "transfer_cost": 0, "image_build_cost_allowance": 1}

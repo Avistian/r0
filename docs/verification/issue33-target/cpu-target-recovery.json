@@ -1,0 +1,46 @@
+{
+  "actual_task_ids": [
+    [
+      "ce8e61e0eaf0e7d6ef676e44460f989e42ed44774a7912891d3656212b0c786c",
+      "2339d03652bcf50b38a6776ff56da942fa8ac8fb59d497c6125547d40382cc8c"
+    ],
+    [
+      "c9d4c432320bcdcaa798d8fa8fe346df136bbd1a6835d4c499afc6583a4896f5",
+      "c85e0d63ecfeea61426d7a7343d761507ab5353b5f38118097bb2e7b8f76373e"
+    ]
+  ],
+  "atol": 1e-06,
+  "batch_datasets": 2,
+  "contents_equal": true,
+  "corrupt_rejected": true,
+  "expected_physical_optimizer_updates": 5,
+  "expected_task_ids": [
+    [
+      "ce8e61e0eaf0e7d6ef676e44460f989e42ed44774a7912891d3656212b0c786c",
+      "2339d03652bcf50b38a6776ff56da942fa8ac8fb59d497c6125547d40382cc8c"
+    ],
+    [
+      "c9d4c432320bcdcaa798d8fa8fe346df136bbd1a6835d4c499afc6583a4896f5",
+      "c85e0d63ecfeea61426d7a7343d761507ab5353b5f38118097bb2e7b8f76373e"
+    ]
+  ],
+  "incomplete_rejected": true,
+  "logical_restart_updates": 2,
+  "maximum_difference": 0.0,
+  "method": "explicit interruption with pending task; not a hosted disconnect",
+  "model_optimizer_equal": true,
+  "physical_optimizer_updates": 5,
+  "physical_restart_updates": 3,
+  "predictions_equal": true,
+  "rng_exact": true,
+  "rollback_accounted": true,
+  "rollback_repeated_task_ids": [
+    "c9d4c432320bcdcaa798d8fa8fe346df136bbd1a6835d4c499afc6583a4896f5",
+    "c85e0d63ecfeea61426d7a7343d761507ab5353b5f38118097bb2e7b8f76373e"
+  ],
+  "rtol": 1e-05,
+  "source_state_equal": true,
+  "state_differences": [],
+  "status": "PASS",
+  "task_ids_equal": true
+}

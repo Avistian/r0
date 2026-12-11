@@ -1,0 +1,5 @@
+{
+  "returncode": 0,
+  "stdout": "{\"family\": \"analytic/sinusoidal\", \"task_type\": \"binary\", \"status\": \"PASS\", \"seconds\": 0.012837770002079196, \"eligible\": true}\n",
+  "stderr": ""
+}

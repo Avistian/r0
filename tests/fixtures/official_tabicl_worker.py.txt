@@ -1,0 +1,61 @@
+"""External process fixture, not an implementation of any scientific prior."""
+import json
+import hashlib
+import io
+import zipfile
+import subprocess
+import os
+import sys
+import time
+from pathlib import Path
+import numpy as np
+
+config = json.loads(sys.argv[1])
+folder = Path(sys.argv[2])
+mode = os.environ.get("R0_TABICL_FIXTURE_MODE", "normal")
+print(json.dumps({"status": "ready", "source_commit": config["source_commit"],
+                  "environment": {"provider": "test-fixture", "numpy": np.__version__},
+                  "native_settings": {"fixture": True}}), flush=True)
+for line in sys.stdin:
+    request = json.loads(line)
+    task_id = request["task_id"]
+    if mode == "orphan":
+        child = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(120)"],
+                                 stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                                 stderr=subprocess.DEVNULL)
+        Path(os.environ["R0_TABICL_CHILD_PID_FILE"]).write_text(str(child.pid))
+        os._exit(7)
+    identity = f"official-tabiclv2-v1:{config['seed']}:{task_id}"
+    seed_hex = hashlib.sha256(identity.encode()).hexdigest()
+    np_digest = hashlib.sha256(f"{identity}:numpy".encode()).digest()
+    seed_receipt = {"sha256": seed_hex, "python": int.from_bytes(hashlib.sha256(f"{identity}:python".encode()).digest(), "little"),
+                    "numpy": [int.from_bytes(np_digest[i:i+4], "little") for i in range(0,32,4)],
+                    "torch": int.from_bytes(hashlib.sha256(f"{identity}:torch".encode()).digest()[:8], "little")}
+    if mode == "wrong-seed":
+        seed_receipt["torch"] = 0
+    if mode == "hang":
+        time.sleep(120)
+    if mode == "crash" or (mode == "fail-second" and task_id == 1):
+        os._exit(7)
+    rows, features = config["rows"], config["features"]
+    x = np.arange(rows * features, dtype=np.float32).reshape(rows, features) + task_id
+    if mode == "nan":
+        x[0, 0] = np.nan
+    if config["task"] == "regression":
+        y = x[:, 0].copy()
+    else:
+        classes = 2 + task_id % (config["max_classes"] - 1)
+        y = np.arange(rows, dtype=np.int64) % classes
+    np.savez(folder / "output.npz", x=x, y=y)
+    if mode == "bad-header":
+        header = io.BytesIO()
+        np.lib.format.write_array_header_1_0(header, {"descr": "<f4", "fortran_order": False,
+                                                     "shape": (2**40, features)})
+        target = io.BytesIO()
+        np.save(target, y, allow_pickle=False)
+        with zipfile.ZipFile(folder / "output.npz", "w") as archive:
+            archive.writestr("x.npy", header.getvalue())
+            archive.writestr("y.npy", target.getvalue())
+    print(json.dumps({"status": "ok", "task_id": task_id, "active_features": features,
+                      "context_rows": float(config["context_rows"]) if mode == "wrong-context-type" else config["context_rows"], "generation_seconds": 0.001,
+                      "source_commit": config["source_commit"], "seed_receipt": seed_receipt}), flush=True)

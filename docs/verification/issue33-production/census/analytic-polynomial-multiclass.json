@@ -1,0 +1,5 @@
+{
+  "returncode": 0,
+  "stdout": "{\"family\": \"analytic/polynomial\", \"task_type\": \"multiclass\", \"status\": \"PASS\", \"seconds\": 0.00849211000604555, \"eligible\": true}\n",
+  "stderr": ""
+}

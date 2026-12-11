@@ -5,8 +5,10 @@ from collections.abc import Sequence
 import torch
 from torch import nn
 
-from r0.modules.episodes import PredictorView
+from r0.modules.episodes import CompactPredictorView, PredictorView
+from r0.modules.model.lib.batched import forward_group
 from r0.modules.model.lib.contracts import InputMask, Inspection, LearnerConfig, Prediction
+from r0.modules.model.lib.embedding import embed_cells
 from r0.modules.model.lib.layers import AttentionBlock, Linear, parameter
 from r0.modules.model.lib.preprocessing import pack, restrict
 
@@ -32,60 +34,146 @@ class TinyLearner(nn.Module):
         self.inducing = parameter((config.inducing_states, d), rng)
         self.cls = parameter((4, d), rng)
         self.column_summary = nn.ModuleList(
-            [AttentionBlock(d, config.cell_heads, rng) for _ in range(config.column_blocks)]
+            [
+                AttentionBlock(
+                    d,
+                    config.cell_heads,
+                    rng,
+                    scaled=config.execution_profile == "a100-v1",
+                    chunk_tokens=config.attention_chunk_tokens,
+                )
+                for _ in range(config.column_blocks)
+            ]
         )
         self.column_read = nn.ModuleList(
-            [AttentionBlock(d, config.cell_heads, rng) for _ in range(config.column_blocks)]
+            [
+                AttentionBlock(
+                    d,
+                    config.cell_heads,
+                    rng,
+                    scaled=config.execution_profile == "a100-v1",
+                    chunk_tokens=config.attention_chunk_tokens,
+                )
+                for _ in range(config.column_blocks)
+            ]
         )
         self.row = nn.ModuleList(
-            [AttentionBlock(d, config.cell_heads, rng) for _ in range(config.row_blocks)]
+            [
+                AttentionBlock(
+                    d,
+                    config.cell_heads,
+                    rng,
+                    scaled=config.execution_profile == "a100-v1",
+                    chunk_tokens=config.attention_chunk_tokens,
+                )
+                for _ in range(config.row_blocks)
+            ]
         )
         self.icl = nn.ModuleList(
-            [AttentionBlock(w, config.icl_heads, rng) for _ in range(config.icl_blocks)]
+            [
+                AttentionBlock(
+                    w,
+                    config.icl_heads,
+                    rng,
+                    scaled=config.execution_profile == "a100-v1",
+                    chunk_tokens=config.attention_chunk_tokens,
+                )
+                for _ in range(config.icl_blocks)
+            ]
         )
         self.class_hidden = Linear(w, 2 * w, rng)
         self.class_output = Linear(2 * w, config.max_classes, rng)
         self.regression_hidden = Linear(w, 2 * w, rng)
         self.regression_output = Linear(2 * w, 19, rng)
 
-    def forward(self, view: PredictorView, mask: InputMask | None = None) -> Prediction:
-        return self._run(view, mask, inspect=False).prediction
+    def forward(
+        self, view: PredictorView | CompactPredictorView, mask: InputMask | None = None
+    ) -> Prediction:
+        with torch.autocast(
+            device_type=self.numeric.weight.device.type,
+            dtype=torch.bfloat16,
+            enabled=self.numeric.weight.is_cuda and self.config.execution_profile == "a100-v1",
+        ):
+            return self._run(view, mask, inspect=False).prediction
 
     def inspect(self, view: PredictorView, mask: InputMask | None = None) -> Inspection:
+        if type(view) is not PredictorView:
+            raise TypeError("inspection requires the scalar PredictorView reference")
         if self.training:
             raise ValueError("inspection requires eval mode")
+        if self.config.execution_profile == "a100-v1" and (
+            view.context_count > 4096 or len(view.query_ids) > 1024 or len(view.features) > 128
+        ):
+            raise ValueError("attention inspection exceeds the reference allocation envelope")
         with torch.no_grad():
             return self._run(view, mask, inspect=True)
 
     def forward_batch(
-        self, views: Sequence[PredictorView], masks: Sequence[InputMask | None] | None = None
+        self,
+        views: Sequence[PredictorView | CompactPredictorView],
+        masks: Sequence[InputMask | None] | None = None,
     ) -> tuple[Prediction, ...]:
         if not views:
             raise ValueError("batch must be nonempty")
         if masks is not None and len(masks) != len(views):
             raise ValueError("one mask per episode is required")
-        return tuple(
-            self.forward(view, None if masks is None else masks[i]) for i, view in enumerate(views)
-        )
+        groups: dict[
+            tuple[int, int, int, str], list[tuple[int, PredictorView | CompactPredictorView]]
+        ] = {}
+        for i, view in enumerate(views):
+            if type(view) not in (PredictorView, CompactPredictorView):
+                raise TypeError("forward accepts only PredictorView, never Episode or query labels")
+            mask = None if masks is None else masks[i]
+            if mask is not None:
+                view = restrict(view, mask)
+            key = (view.context_count, len(view.query_ids), len(view.features), view.task_type)
+            groups.setdefault(key, []).append((i, view))
+        result: dict[int, Prediction] = {}
+        for group in groups.values():
+            with torch.autocast(
+                device_type=self.numeric.weight.device.type,
+                dtype=torch.bfloat16,
+                enabled=self.numeric.weight.is_cuda and self.config.execution_profile == "a100-v1",
+            ):
+                predictions = (
+                    (self.forward(group[0][1]),)
+                    if len(group) == 1
+                    else forward_group(self, [view for _, view in group])
+                )
+            for (index, _), prediction in zip(group, predictions, strict=True):
+                result[index] = prediction
+        return tuple(result[i] for i in range(len(views)))
 
-    def _run(self, view: PredictorView, mask: InputMask | None, *, inspect: bool) -> Inspection:
-        if type(view) is not PredictorView:
+    def _run(
+        self, view: PredictorView | CompactPredictorView, mask: InputMask | None, *, inspect: bool
+    ) -> Inspection:
+        if type(view) not in (PredictorView, CompactPredictorView):
             raise TypeError("forward accepts only PredictorView, never Episode or query labels")
         if mask is not None:
             view = restrict(view, mask)
         if self.numeric.weight.dtype != torch.float32:
             raise ValueError("reference learner requires float32 weights")
         packed = pack(view, self.config, self.numeric.weight.device)
-        c, n, f = len(view.context), len(view.context) + len(view.queries), len(view.features)
+        c, n, f = view.context_count, view.context_count + len(view.query_ids), len(view.features)
         trace: dict[str, torch.Tensor] = {}
-        numeric = self.numeric(packed.numeric.unsqueeze(-1))
-        categorical = self.categories[packed.category]
-        cells = torch.where((packed.kinds == 3)[None, :, None], categorical, numeric)
-        cells = torch.where((packed.state == 1)[:, :, None], torch.zeros_like(cells), cells)
-        cells = cells + self.states[packed.state] + self.kinds[packed.kinds][None, :, :]
-        cells = cells + self.columns[:f][None, :, :]
-        groups = torch.stack([cells.roll(-offset, dims=1) for offset in (0, 1, 3)], dim=-2)
-        cells = self.group(groups.flatten(-2))
+        scaled = self.config.execution_profile == "a100-v1" and not inspect
+        if scaled:
+            cells = embed_cells(
+                self,
+                packed.numeric[None],
+                packed.category[None],
+                packed.state[None],
+                packed.kinds[None],
+            )[0]
+        else:
+            numeric = self.numeric(packed.numeric.unsqueeze(-1))
+            categorical = self.categories[packed.category]
+            cells = torch.where((packed.kinds == 3)[None, :, None], categorical, numeric)
+            cells = torch.where((packed.state == 1)[:, :, None], torch.zeros_like(cells), cells)
+            cells = cells + self.states[packed.state] + self.kinds[packed.kinds][None, :, :]
+            cells = cells + self.columns[:f][None, :, :]
+            groups = torch.stack([cells.roll(-offset, dims=1) for offset in (0, 1, 3)], dim=-2)
+            cells = self.group(groups.flatten(-2))
         regression = view.task_type == "regression"
         early = (
             self.early_regression(packed.targets)
@@ -97,6 +185,8 @@ class TinyLearner(nn.Module):
             if regression
             else self.late_classes[packed.targets]
         )
+        if scaled:
+            early, late = early.to(cells.dtype), late.to(cells.dtype)
         cells = torch.cat((cells[:c] + early[:, None, :], cells[c:]), dim=0)
         if inspect:
             trace.update(
@@ -111,14 +201,14 @@ class TinyLearner(nn.Module):
             zip(self.column_summary, self.column_read, strict=True)
         ):
             summaries = summarize(
-                self.inducing[None].expand(f, -1, -1),
+                self.inducing.to(columns.dtype)[None].expand(f, -1, -1),
                 columns[:, :c],
                 trace,
                 f"column.{i}.summary" if inspect else "",
             )
             columns = read(columns, summaries, trace, f"column.{i}.read" if inspect else "")
         cells = columns.transpose(0, 1)
-        row_tokens = torch.cat((self.cls[None].expand(n, -1, -1), cells), dim=1)
+        row_tokens = torch.cat((self.cls.to(cells.dtype)[None].expand(n, -1, -1), cells), dim=1)
         for i, block in enumerate(self.row):
             row_tokens = block(row_tokens, row_tokens, trace, f"row.{i}" if inspect else "")
         rows = row_tokens[:, :4].flatten(1)
@@ -137,7 +227,7 @@ class TinyLearner(nn.Module):
                 raise ValueError("regression inverse scaling exceeds finite float64 range")
             quantiles = decoded.sort(dim=-1).values
             result = Prediction(
-                tuple(r.id for r in view.queries),
+                view.query_ids,
                 (),
                 quantiles[:, 9:10],
                 raw,
@@ -152,7 +242,7 @@ class TinyLearner(nn.Module):
             valid = torch.arange(self.config.max_classes, device=raw.device) < len(view.classes)
             probabilities = torch.softmax(raw.masked_fill(~valid, -torch.inf), -1)
             result = Prediction(
-                tuple(r.id for r in view.queries),
+                view.query_ids,
                 view.classes,
                 probabilities[:, : len(view.classes)],
                 raw,

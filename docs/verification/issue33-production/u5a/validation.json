@@ -1,0 +1,27 @@
+{
+  "base_revision": "cecb4fc4f65348ae9d81df444f10ddb3f8bcf89d",
+  "implementation_sha256": "775d01212bd11cd72dab96f8ad883c1131d45ad34e30a6f471d7493d99cc99cb",
+  "source_unchanged_after_checks": true,
+  "ordered_commands": [
+    {
+      "command": "make check",
+      "exit_code": 0,
+      "passed": 4597,
+      "skipped": 1,
+      "deselected": 6
+    },
+    {
+      "command": "make smoke",
+      "exit_code": 0,
+      "status": "PASS"
+    },
+    {
+      "command": "make eval-smoke",
+      "exit_code": 2,
+      "status": "UNAVAILABLE",
+      "reason": "CLI has no eval command"
+    }
+  ],
+  "historical_exhaustive": "9573 passed at00943c46; not rerun for U5a",
+  "github_ci": "Separate run48831742656 has storage-measurement and motif-metadata failures under independent diagnosis"
+}

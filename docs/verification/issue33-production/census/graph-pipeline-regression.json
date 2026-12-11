@@ -1,0 +1,5 @@
+{
+  "returncode": 0,
+  "stdout": "{\"family\": \"graph/pipeline\", \"task_type\": \"regression\", \"status\": \"PASS\", \"seconds\": 6.014653370002634, \"eligible\": true}\n",
+  "stderr": ""
+}

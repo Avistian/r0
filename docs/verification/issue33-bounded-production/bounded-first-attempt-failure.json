@@ -1,0 +1,7 @@
+{
+  "error": "I2 geometry runtime aggregate limits exceeded",
+  "notes": [
+    "Synthetic request: family=graph/source-i2, seed=33, task_index=35, request_identity=61f8e9c2a16f95c581394e90a37752f4ff1de019a5d18f9e5e405697ba43fd69"
+  ],
+  "src_python_sha256": "b41992fe9f1ab65e06abacb7033249ca7381ca25961ec15cd6c299729247430f"
+}

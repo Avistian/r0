@@ -1,0 +1,56 @@
+........................................................................ [  5%]
+........................................................................ [ 11%]
+........................................................................ [ 17%]
+........................................................................ [ 22%]
+........................................................................ [ 28%]
+........................................................................ [ 34%]
+........................................................................ [ 39%]
+........................................................................ [ 45%]
+........................................................................ [ 51%]
+........................................................................ [ 56%]
+........................................................................ [ 62%]
+........................................................................ [ 68%]
+........................................................................ [ 73%]
+........................................................................ [ 79%]
+........................................................................ [ 85%]
+........................................................................ [ 90%]
+........................................................................ [ 96%]
+............................................                             [100%]
+=============================== warnings summary ===============================
+tests/priors/test_fitted_tree_contract.py::test_observed_classes_match_retained_targets
+  /home/avist/Projects/r0/.venv/lib/python3.12/site-packages/sklearn/tree/_classes.py:289: UserWarning: The number of unique classes is greater than 50% of the number of samples. `y` could represent a regression problem, not a classification problem.
+    check_classification_targets(y)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+============================= slowest 30 durations =============================
+33.65s call     tests/explorer/test_population_chain_workbench.py::test_population_chain_saved_controls_trace_reopen_replay_reset
+20.97s call     tests/explorer/test_convolution_draft_custody.py::test_mixed_convolution_draft_real_numbers_and_strict_archive
+18.76s call     tests/priors/test_calibrated_population_pairs.py::test_fixed_calibration_pair_archive_trace[population-converted]
+18.20s call     tests/priors/test_typed_topology_policy.py::test_typed_topology_policy_keeps_full_origin[matched-hard-converted]
+18.07s call     tests/generation/test_quality_dynamic_sources.py::test_projection_abort_keeps_rejected_prefix
+17.12s call     tests/priors/test_calibrated_population_pairs.py::test_fixed_calibration_pair_archive_trace[population-native]
+16.88s call     tests/priors/test_calibrated_population_pairs.py::test_fixed_calibration_pair_archive_trace[matched-converted]
+16.71s call     tests/priors/test_calibrated_population_pairs.py::test_fixed_calibration_pair_archive_trace[matched-native]
+16.65s call     tests/priors/test_calibrated_population_pairs.py::test_fixed_calibration_pair_archive_trace[population-vector]
+16.62s call     tests/explorer/test_population_chain_workbench.py::test_typed_population_chain_saved_view[vector]
+16.38s call     tests/priors/test_calibrated_population_pairs.py::test_fixed_calibration_pair_archive_trace[population-functional]
+16.15s call     tests/priors/test_calibrated_population_pairs.py::test_fixed_calibration_pair_archive_trace[matched-functional]
+16.14s call     tests/explorer/test_pipeline_session.py::test_pipeline_saves_reopens_and_traces[True-multiclass-historical-tuple]
+15.77s call     tests/explorer/test_population_chain_workbench.py::test_typed_population_chain_saved_view[native]
+15.32s call     tests/explorer/test_population_chain_workbench.py::test_typed_population_chain_saved_view[converted]
+15.29s call     tests/priors/test_calibrated_population_pairs.py::test_fixed_calibration_pair_archive_trace[matched-vector]
+14.88s call     tests/generation/test_diverse_observation_campaign.py::test_selector_coverage_saved_archive_and_resume
+14.09s call     tests/explorer/test_xgboost_workbench.py::test_xgboost_guarded_session[multi:softprob]
+13.59s call     tests/explorer/test_xgboost_workbench.py::test_xgboost_guarded_session[reg:squarederror]
+13.31s call     tests/explorer/test_xgboost_workbench.py::test_xgboost_guarded_session[binary:logistic]
+12.83s call     tests/priors/test_topology_graph_assembly.py::test_topology_assembly_retains_topology_and_replays_all_caller_streams
+12.43s call     tests/priors/test_typed_topology_policy.py::test_typed_topology_policy_keeps_full_origin[matched-hard-functional]
+11.54s call     tests/generation/test_network_matched_pair_worker.py::test_guarded_matching_pair_and_failed_recalibration
+11.32s call     tests/priors/test_tabicl_fixed_scm.py::test_no_backend_replay_inspection_and_tampering[sampled2]
+11.31s call     tests/comparison/test_comparison.py::test_offline_smoke
+10.85s call     tests/generation/test_diverse_observation_campaign.py::test_v12_preserves_v11_and_lazily_plans_exact_100m
+10.45s call     tests/priors/test_tabicl_fixed_scm.py::test_no_backend_replay_inspection_and_tampering[sampled1]
+10.09s call     tests/priors/test_batch_graph_intervention.py::test_batch_soft_replaces_function_and_retains_original_calibration[tree]
+9.99s call     tests/explorer/test_native_vector_workbench.py::test_vector_workbench_construct_inspect_edit_export_reopen[False]
+9.76s call     tests/priors/test_tabicl_fixed_scm.py::test_no_backend_replay_inspection_and_tampering[sampled0]
+1268 passed, 8306 deselected, 1 warning in 1329.42s (0:22:09)

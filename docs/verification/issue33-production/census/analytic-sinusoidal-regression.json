@@ -1,0 +1,5 @@
+{
+  "returncode": 0,
+  "stdout": "{\"family\": \"analytic/sinusoidal\", \"task_type\": \"regression\", \"status\": \"PASS\", \"seconds\": 0.04697065999789629, \"eligible\": true}\n",
+  "stderr": ""
+}

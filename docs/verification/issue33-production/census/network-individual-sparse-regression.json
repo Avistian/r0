@@ -1,0 +1,5 @@
+{
+  "returncode": 0,
+  "stdout": "{\"family\": \"network/individual-sparse\", \"task_type\": \"regression\", \"status\": \"PASS\", \"seconds\": 0.0356152500025928, \"eligible\": true}\n",
+  "stderr": ""
+}

@@ -1,0 +1,5 @@
+{
+  "returncode": 0,
+  "stdout": "{\"family\": \"graph/motif\", \"task_type\": \"binary\", \"status\": \"PASS\", \"seconds\": 0.8392237700027181, \"eligible\": true}\n",
+  "stderr": ""
+}

@@ -1,0 +1,155 @@
+{
+  "version": "prepared-inventory-audit-v1",
+  "status": "AUDITED",
+  "scope": "Identity and observed labels only; not GPU supply or learner acceptance",
+  "manifest_identity": "2fe986ffb65674e5361af4fe98f4086154a6b1dd5e9404ede30918b93303c02a",
+  "source_revision": "6199288ee7c2134781996ee1b7746de4ed37c14635495ff0ce5bb66613fa7da8",
+  "learner_identity": "5c1ac98324b47f59284fd2380653641e6a28064d0bfcbbb95cc6f7b8627602f8",
+  "inventory_receipt_sha256": "059f6a1eb52d9ecb32b744fd42c7133870bbde2fabd3d2e7cf79a007094754f7",
+  "scheduled_keys": [
+    "786c76299004bf1971ffc109a1219188476047c346e893aca0eaef9c36d9a197",
+    "52b56cee993ac87839f941efa3dca036bdf8ef2bec149f98139d781828dff6d6",
+    "43beaca8de76e26f3ab6979278bdd8ccbab2753d9eb7d73960f5de778e07ec79",
+    "c0b02fde8986acc2ad8769d52bd32686117dc1d45af69fd8e15e14d7d5662cbe"
+  ],
+  "verified_keys": [
+    "786c76299004bf1971ffc109a1219188476047c346e893aca0eaef9c36d9a197",
+    "52b56cee993ac87839f941efa3dca036bdf8ef2bec149f98139d781828dff6d6",
+    "43beaca8de76e26f3ab6979278bdd8ccbab2753d9eb7d73960f5de778e07ec79",
+    "c0b02fde8986acc2ad8769d52bd32686117dc1d45af69fd8e15e14d7d5662cbe"
+  ],
+  "scheduled_datasets": 4,
+  "verified_datasets": 4,
+  "unreferenced_archives": [],
+  "datasets_with_label_gaps": 0,
+  "tasks": [
+    {
+      "manifest_index": 0,
+      "key": "786c76299004bf1971ffc109a1219188476047c346e893aca0eaef9c36d9a197",
+      "stratum": "analytic/linear",
+      "requested_task_id": 0,
+      "source_task_id": "24ae1f20ca1263c627e46915ba6877bfe4b8bd1601a1937109d09fbcf427069a",
+      "episode_id": "055530569ee4d120660b4e65734ca3ccbc9dafd1d6d44b023663ec0197bc06c8",
+      "task_type": "binary",
+      "context_rows": 25,
+      "query_rows": 7,
+      "label_coverage": {
+        "status": "COMPLETE",
+        "classes": [
+          "class-0",
+          "class-1"
+        ],
+        "context": {
+          "counts": [
+            10,
+            15
+          ],
+          "missing_classes": []
+        },
+        "query": {
+          "counts": [
+            3,
+            4
+          ],
+          "missing_classes": []
+        }
+      }
+    },
+    {
+      "manifest_index": 1,
+      "key": "52b56cee993ac87839f941efa3dca036bdf8ef2bec149f98139d781828dff6d6",
+      "stratum": "graph/lin",
+      "requested_task_id": 1,
+      "source_task_id": "56e3786a029fbaebace0aceeec0ca7ef097a15a3adf93d9d21fb5b4d980eff25",
+      "episode_id": "7f0b4345c82cf003f955274c51a2ce62f59c4e286a35d58efdef9317e7b919bf",
+      "task_type": "binary",
+      "context_rows": 25,
+      "query_rows": 7,
+      "label_coverage": {
+        "status": "COMPLETE",
+        "classes": [
+          "class-0",
+          "class-1"
+        ],
+        "context": {
+          "counts": [
+            10,
+            15
+          ],
+          "missing_classes": []
+        },
+        "query": {
+          "counts": [
+            5,
+            2
+          ],
+          "missing_classes": []
+        }
+      }
+    },
+    {
+      "manifest_index": 2,
+      "key": "43beaca8de76e26f3ab6979278bdd8ccbab2753d9eb7d73960f5de778e07ec79",
+      "stratum": "analytic/linear",
+      "requested_task_id": 2,
+      "source_task_id": "bdca459651d002594dd8ec0143f4badacd302fdc06482309556828d48af404b7",
+      "episode_id": "fde8adcee4a8bc0ca6b47c3052107ed793001dcf2a3a0c07eebead42e0689ae1",
+      "task_type": "binary",
+      "context_rows": 25,
+      "query_rows": 7,
+      "label_coverage": {
+        "status": "COMPLETE",
+        "classes": [
+          "class-0",
+          "class-1"
+        ],
+        "context": {
+          "counts": [
+            13,
+            12
+          ],
+          "missing_classes": []
+        },
+        "query": {
+          "counts": [
+            3,
+            4
+          ],
+          "missing_classes": []
+        }
+      }
+    },
+    {
+      "manifest_index": 3,
+      "key": "c0b02fde8986acc2ad8769d52bd32686117dc1d45af69fd8e15e14d7d5662cbe",
+      "stratum": "graph/lin",
+      "requested_task_id": 3,
+      "source_task_id": "1f58e01009626dd79fcc891dc8f6d64e413d3173f7bd1919e4f1c98a781a1542",
+      "episode_id": "326dafafc7b81d8044cc6d481b13737c7e166b8d1bbdb91dde81e623f0014723",
+      "task_type": "binary",
+      "context_rows": 25,
+      "query_rows": 7,
+      "label_coverage": {
+        "status": "COMPLETE",
+        "classes": [
+          "class-0",
+          "class-1"
+        ],
+        "context": {
+          "counts": [
+            12,
+            13
+          ],
+          "missing_classes": []
+        },
+        "query": {
+          "counts": [
+            3,
+            4
+          ],
+          "missing_classes": []
+        }
+      }
+    }
+  ]
+}

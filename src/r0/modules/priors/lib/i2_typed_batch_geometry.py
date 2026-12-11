@@ -16,6 +16,7 @@ from r0.modules.priors.lib.i2_graph_proposals import SampledI2GraphProposals
 from r0.modules.priors.lib.joint_function_admission import function_record_cost
 from r0.modules.priors.lib.joint_pipeline_plans import JointPipelinePrior
 from r0.modules.priors.lib.raw_draw_capture import raw_transactions
+from r0.modules.priors.lib.record_cost_scope import scoped_record_costs
 from r0.modules.priors.lib.typed_batch_materialization import materialize_typed_batch_tail
 
 
@@ -105,6 +106,7 @@ class SampledI2TypedBatch:
         i2_typed_batch_from_dict(asdict(self), limits=self.limits)
 
 
+@scoped_record_costs
 def sample_i2_typed_batch(
     request: I2TypedBatchRequest,
     *,

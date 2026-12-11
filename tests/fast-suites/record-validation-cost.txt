@@ -1,0 +1,3 @@
+tests/priors/test_joint_path_validation_cost.py
+tests/priors/test_graph_field_accounting.py
+tests/priors/test_matrix_validation_cost.py

@@ -1,0 +1,88 @@
+{
+  "name": "analytic/linear/binary",
+  "profile_requested": false,
+  "request_sha256": "f84ec464e36493c13c178b6d0891a01e3e27ba8756c723e4bef116b061181f6a",
+  "configured_shape": {
+    "rows": 16,
+    "features": 3,
+    "context_fraction": 0.5
+  },
+  "before": {
+    "raw_case_status": "PASS",
+    "samples": [
+      {
+        "task_id": 1,
+        "generate": 0.004619779996573925,
+        "validate": 0.0010113400057889521,
+        "hash": 0.00016719999257475138,
+        "episode": 0.00010372999531682581,
+        "task_hash": "3a40b052d8650e5807c6f48b1222d4666065049ae6f99c29dbea9aac9e819a2b",
+        "episode_hash": "ef0d1c48cf3119fcd09c63a137f55f4c1e149435b62bf4f0c10fad55048fafd2",
+        "status": "PASS"
+      },
+      {
+        "task_id": 10001,
+        "generate": 0.0022702899877913296,
+        "validate": 0.0010378500010119751,
+        "hash": 0.00015708000864833593,
+        "episode": 8.404000254813582e-05,
+        "task_hash": "734c280d20c1d3f70b5da06b60eb4ad29b15f432e15a7b43adb4c87d3873fb5e",
+        "episode_hash": "3f8689717817ce6fb83e7d4cee2fa944254134be1174f93afb9e0ef39be65419",
+        "status": "PASS"
+      },
+      {
+        "task_id": 20001,
+        "generate": 0.002239709996501915,
+        "validate": 0.00096085001132451,
+        "hash": 0.00015795999206602573,
+        "episode": 9.559000318404287e-05,
+        "task_hash": "6a2f3179e2e9f7cbf8b583b7fb84fb0d01a9aa1f46dc6200954d73aa11acf04e",
+        "episode_hash": "9cb268a4e557de8ee03604f0a33c359e8f5ad5c5c15eeac1aefc0937b2fe78ea",
+        "status": "PASS"
+      }
+    ],
+    "measurement_status": "PASS",
+    "profile_status": "NOT_REQUESTED",
+    "profile_self_top": [],
+    "profile_cumulative_top": []
+  },
+  "after": {
+    "raw_case_status": "PASS",
+    "samples": [
+      {
+        "task_id": 1,
+        "status": "PASS",
+        "hash": 0.00018469001224730164,
+        "episode": 7.677999383304268e-05,
+        "task_hash": "3a40b052d8650e5807c6f48b1222d4666065049ae6f99c29dbea9aac9e819a2b",
+        "episode_hash": "ef0d1c48cf3119fcd09c63a137f55f4c1e149435b62bf4f0c10fad55048fafd2",
+        "generate": 0.0034631299931788817,
+        "validate": 0.0010990099981427193
+      },
+      {
+        "task_id": 10001,
+        "status": "PASS",
+        "hash": 0.00015862000873312354,
+        "episode": 6.049999501556158e-05,
+        "task_hash": "734c280d20c1d3f70b5da06b60eb4ad29b15f432e15a7b43adb4c87d3873fb5e",
+        "episode_hash": "3f8689717817ce6fb83e7d4cee2fa944254134be1174f93afb9e0ef39be65419",
+        "generate": 0.0022199099912540987,
+        "validate": 0.0009522699983790517
+      },
+      {
+        "task_id": 20001,
+        "status": "PASS",
+        "hash": 0.00015906000044196844,
+        "episode": 5.94000011915341e-05,
+        "task_hash": "6a2f3179e2e9f7cbf8b583b7fb84fb0d01a9aa1f46dc6200954d73aa11acf04e",
+        "episode_hash": "9cb268a4e557de8ee03604f0a33c359e8f5ad5c5c15eeac1aefc0937b2fe78ea",
+        "generate": 0.0027924599999096245,
+        "validate": 0.0009495199919911101
+      }
+    ],
+    "measurement_status": "PASS",
+    "profile_status": "NOT_REQUESTED",
+    "profile_self_top": [],
+    "profile_cumulative_top": []
+  }
+}

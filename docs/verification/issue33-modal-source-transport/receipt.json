@@ -1,0 +1,14 @@
+{
+  "archive": {
+    "bytes": 180951040,
+    "sha256": "f22f6488bec3541fbda715b757b80a514daefc44539d360664d75cda056bb020"
+  },
+  "verification": {
+    "expected_revision": "0c0bc2419428e6db56677192b2a5ea641a3a856f",
+    "actual_revision": "0c0bc2419428e6db56677192b2a5ea641a3a856f",
+    "dirty_entries": [],
+    "dirty_entry_count": 0
+  },
+  "glossary_symlink": true,
+  "provider": "NOT_RUN"
+}

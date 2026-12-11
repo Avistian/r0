@@ -1,0 +1,85 @@
+{
+  "status": "COMPLETED",
+  "source_revision": "9409b434a7cbddf7189dcbc83a93de6155b1268e",
+  "source_dirty": "",
+  "device": "cpu",
+  "seconds": 217.74605654999323,
+  "attempts": 27,
+  "selected_batch_size": 4,
+  "conditions": {
+    "processes-w1-q4": {
+      "max_data_wait_fraction": 0.5117632449458557,
+      "median_targets_per_second": 634.3268722447044,
+      "n": 3,
+      "throughput_ratio_lower": 0.5687232990916324,
+      "throughput_ratio_upper": 0.6158577218181516,
+      "verdict": "CPU_ONLY"
+    },
+    "processes-w2-q4": {
+      "max_data_wait_fraction": 0.21968739675146096,
+      "median_targets_per_second": 1113.0798324160446,
+      "n": 3,
+      "throughput_ratio_lower": 1.0093172767413654,
+      "throughput_ratio_upper": 1.166972477501029,
+      "verdict": "CPU_ONLY"
+    },
+    "processes-w4-q4": {
+      "max_data_wait_fraction": 0.2169868835525613,
+      "median_targets_per_second": 1059.4533938140535,
+      "n": 3,
+      "throughput_ratio_lower": 0.9506917545795464,
+      "throughput_ratio_upper": 1.0343164087235928,
+      "verdict": "CPU_ONLY"
+    },
+    "resident": {
+      "max_data_wait_fraction": 0.041799094950604215,
+      "median_targets_per_second": 1061.5794841121767,
+      "n": 3,
+      "throughput_ratio_lower": 0.9344698958151221,
+      "throughput_ratio_upper": 1.0701254309832176,
+      "verdict": "CPU_ONLY"
+    },
+    "threads-w1-q4": {
+      "max_data_wait_fraction": 0.2402942895682453,
+      "median_targets_per_second": 287.80754726702605,
+      "n": 3,
+      "throughput_ratio_lower": 0.24299688568158795,
+      "throughput_ratio_upper": 0.2812497763688237,
+      "verdict": "CPU_ONLY"
+    },
+    "threads-w2-q4": {
+      "max_data_wait_fraction": 0.28705655932656166,
+      "median_targets_per_second": 254.0151938591259,
+      "n": 3,
+      "throughput_ratio_lower": 0.19031049803824382,
+      "throughput_ratio_upper": 0.2509755052059565,
+      "verdict": "CPU_ONLY"
+    },
+    "threads-w4-q4": {
+      "max_data_wait_fraction": 0.285921282047629,
+      "median_targets_per_second": 199.95603778987447,
+      "n": 3,
+      "throughput_ratio_lower": 0.17972067338381897,
+      "throughput_ratio_upper": 0.21787929999447228,
+      "verdict": "CPU_ONLY"
+    },
+    "w1-q1": {
+      "max_data_wait_fraction": 0.6759771290397626,
+      "median_targets_per_second": 336.49685948528867,
+      "n": 3,
+      "throughput_ratio_lower": 0.2836555404565733,
+      "throughput_ratio_upper": 0.3323181987704387,
+      "verdict": "CPU_ONLY"
+    }
+  },
+  "audit": {
+    "status": "PASS",
+    "attempts": 24,
+    "measured_targets": 30784,
+    "distinct_generation_indices_checked": 312,
+    "report_sha256": "dfdb5465d29d52dce8cb6d8050fb773ed120749d17ddf1044cd20ac144b48354",
+    "scope": "raw task identities across workers/repeats, queue bounds, warmup exclusion, counts and throughput arithmetic"
+  },
+  "raw_packet": "/tmp/r0-family-final-packet",
+  "scope": "Clean-commit local CPU apparatus check; no GPU-capacity conclusion."
+}

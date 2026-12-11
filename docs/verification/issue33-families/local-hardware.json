@@ -1,0 +1,10 @@
+{
+  "observation": "Recorded after measurements on the same local host; no reserved CPU or frequency control.",
+  "platform": "Linux-6.6.87.2-microsoft-standard-WSL2-aarch64-with-glibc2.39",
+  "architecture": "aarch64",
+  "vendor": "Qualcomm",
+  "reported_model": "-",
+  "logical_cpus": 12,
+  "affinity_cpus": 12,
+  "numerical_threads": 1
+}

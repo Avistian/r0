@@ -1,0 +1,12 @@
+{
+  "status": "COMPLETED",
+  "seconds": 137.0375710590015,
+  "batch_datasets": 2,
+  "comparison_cases": 21,
+  "consumed_targets": 2688,
+  "retained_archives_checked": 48,
+  "cross_mode_identity": true,
+  "recommendation": "INSUFFICIENT_EVIDENCE",
+  "hosted_execution": "NOT_RUN",
+  "report_sha256": "b3f28dbba0c14b109b168b675e5a5a1b02b768f269dfa591379f92ebb18225a0"
+}

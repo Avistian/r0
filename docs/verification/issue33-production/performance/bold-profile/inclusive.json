@@ -1,0 +1,482 @@
+[
+  {
+    "file": "<frozen runpy>",
+    "line": 65,
+    "function": "_run_code",
+    "samples": 5416
+  },
+  {
+    "file": "<frozen runpy>",
+    "line": 262,
+    "function": "run_path",
+    "samples": 5416
+  },
+  {
+    "file": "/tmp/r0-sampleprofile-child.py",
+    "line": 1,
+    "function": "<module>",
+    "samples": 5416
+  },
+  {
+    "file": "<frozen runpy>",
+    "line": 91,
+    "function": "_run_module_code",
+    "samples": 5416
+  },
+  {
+    "file": "/tmp/r0-typed-i2-relaxed-regression-10/benchmark_tabicl_reference.py",
+    "line": 1,
+    "function": "<module>",
+    "samples": 5416
+  },
+  {
+    "file": "/tmp/r0-typed-i2-relaxed-regression-10/benchmark_tabicl_reference.py",
+    "line": 54,
+    "function": "worker",
+    "samples": 5414
+  },
+  {
+    "file": "/tmp/r0-typed-i2-relaxed-regression-10/r0_i2_comparison_request.py",
+    "line": 97,
+    "function": "run_worker",
+    "samples": 5414
+  },
+  {
+    "file": "/tmp/r0-typed-i2-relaxed-regression-10/benchmark_tabicl_reference.py",
+    "line": 245,
+    "function": "main",
+    "samples": 5414
+  },
+  {
+    "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/record_cost_scope.py",
+    "line": 15,
+    "function": "wrapped",
+    "samples": 5028
+  },
+  {
+    "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/i2_typed_batch_geometry.py",
+    "line": 103,
+    "function": "validate_custody",
+    "samples": 3825
+  },
+  {
+    "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/i2_typed_batch_decoding.py",
+    "line": 35,
+    "function": "i2_typed_batch_from_dict",
+    "samples": 3721
+  },
+  {
+    "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/i2_typed_batch_geometry.py",
+    "line": 109,
+    "function": "sample_i2_typed_batch",
+    "samples": 3182
+  },
+  {
+    "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/i2_converted_geometry.py",
+    "line": 68,
+    "function": "converted_i2_tail",
+    "samples": 2686
+  },
+  {
+    "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/converted_graph_planning.py",
+    "line": 76,
+    "function": "plan_converted_tail",
+    "samples": 2683
+  },
+  {
+    "file": "<string>",
+    "line": 2,
+    "function": "__init__",
+    "samples": 2528
+  },
+  {
+    "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/joint_sampling.py",
+    "line": 263,
+    "function": "freeze",
+    "samples": 2223
+  },
+  {
+    "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/joint_graph_plans.py",
+    "line": 158,
+    "function": "sample_joint_graph_plan",
+    "samples": 2174
+  },
+  {
+    "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/parent_composition_plans.py",
+    "line": 193,
+    "function": "sample_parent_function",
+    "samples": 2049
+  },
+  {
+    "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/generate.py",
+    "line": 265,
+    "function": "generate_task",
+    "samples": 2041
+  },
+  {
+    "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/i2_typed_batch_output.py",
+    "line": 16,
+    "function": "generate_i2_typed_batch",
+    "samples": 2041
+  },
+  {
+    "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/recursive_population_dispatch.py",
+    "line": 166,
+    "function": "generate_population_recipe",
+    "samples": 2041
+  },
+  {
+    "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/joint_function_sampling.py",
+    "line": 62,
+    "function": "sample_joint_function",
+    "samples": 1979
+  },
+  {
+    "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/parent_composition_plans.py",
+    "line": 237,
+    "function": "<genexpr>",
+    "samples": 1969
+  },
+  {
+    "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/joint_sampling.py",
+    "line": 128,
+    "function": "transaction",
+    "samples": 1159
+  },
+  {
+    "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/joint_sampling_records.py",
+    "line": 107,
+    "function": "__post_init__",
+    "samples": 1140
+  },
+  {
+    "file": "/usr/lib/python3.12/contextlib.py",
+    "line": 141,
+    "function": "__exit__",
+    "samples": 1126
+  },
+  {
+    "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/joint_matrix_plans.py",
+    "line": 207,
+    "function": "sample_joint_matrix",
+    "samples": 929
+  },
+  {
+    "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/joint_function_sampling.py",
+    "line": 33,
+    "function": "_mlp_children",
+    "samples": 917
+  },
+  {
+    "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/typed_batch_materialization.py",
+    "line": 47,
+    "function": "materialize_typed_batch_tail",
+    "samples": 872
+  },
+  {
+    "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/i2_converted_frozen.py",
+    "line": 29,
+    "function": "__init__",
+    "samples": 817
+  },
+  {
+    "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/i2_parent_frozen.py",
+    "line": 20,
+    "function": "frozen_parent_from_dict",
+    "samples": 754
+  },
+  {
+    "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/categorical_sampling.py",
+    "line": 175,
+    "function": "freeze",
+    "samples": 694
+  },
+  {
+    "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/categorical_preferences.py",
+    "line": 206,
+    "function": "__post_init__",
+    "samples": 689
+  },
+  {
+    "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/joint_sampling_records.py",
+    "line": 44,
+    "function": "validate_event_paths",
+    "samples": 672
+  },
+  {
+    "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/joint_plan_bindings.py",
+    "line": 30,
+    "function": "operation_events",
+    "samples": 620
+  },
+  {
+    "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/joint_plan_bindings.py",
+    "line": 39,
+    "function": "<genexpr>",
+    "samples": 620
+  },
+  {
+    "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/sampled_graph_decoding.py",
+    "line": 135,
+    "function": "<genexpr>",
+    "samples": 572
+  },
+  {
+    "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/sampled_graph_decoding.py",
+    "line": 117,
+    "function": "construction_matches",
+    "samples": 572
+  },
+  {
+    "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/sampled_graph_decoding.py",
+    "line": 126,
+    "function": "<genexpr>",
+    "samples": 571
+  },
+  {
+    "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/joint_weight_plans.py",
+    "line": 115,
+    "function": "sample_joint_weights",
+    "samples": 517
+  },
+  {
+    "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/joint_function_realization_decoding.py",
+    "line": 43,
+    "function": "joint_function_realization_from_dict",
+    "samples": 494
+  },
+  {
+    "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/i2_parent_frozen.py",
+    "line": 34,
+    "function": "<genexpr>",
+    "samples": 489
+  },
+  {
+    "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/joint_function_plans.py",
+    "line": 221,
+    "function": "validate",
+    "samples": 468
+  },
+  {
+    "file": "/usr/lib/python3.12/typing.py",
+    "line": 2154,
+    "function": "cast",
+    "samples": 377
+  },
+  {
+    "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/joint_activation_plans.py",
+    "line": 80,
+    "function": "sample_joint_activation",
+    "samples": 375
+  },
+  {
+    "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/joint_function_admission.py",
+    "line": 15,
+    "function": "function_record_cost",
+    "samples": 371
+  },
+  {
+    "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/joint_function_admission.py",
+    "line": 26,
+    "function": "visit",
+    "samples": 371
+  },
+  {
+    "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/parameter_preferences.py",
+    "line": 372,
+    "function": "freeze",
+    "samples": 370
+  },
+  {
+    "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/parameter_preferences.py",
+    "line": 178,
+    "function": "__post_init__",
+    "samples": 369
+  },
+  {
+    "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/parent_function_realization.py",
+    "line": 82,
+    "function": "materialize_parent_function",
+    "samples": 344
+  },
+  {
+    "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/parent_function_realization.py",
+    "line": 92,
+    "function": "fit",
+    "samples": 344
+  },
+  {
+    "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/function_metadata.py",
+    "line": 10,
+    "function": "admit_function_metadata",
+    "samples": 320
+  },
+  {
+    "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/function_metadata.py",
+    "line": 17,
+    "function": "visit",
+    "samples": 320
+  },
+  {
+    "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/categorical_preferences.py",
+    "line": 35,
+    "function": "_choose_cumulative",
+    "samples": 305
+  },
+  {
+    "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/joint_matrix_plans.py",
+    "line": 182,
+    "function": "validate",
+    "samples": 300
+  },
+  {
+    "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/joint_pipeline_plans.py",
+    "line": 188,
+    "function": "sample_joint_pipeline",
+    "samples": 277
+  },
+  {
+    "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/converted_graph_planning.py",
+    "line": 121,
+    "function": "<genexpr>",
+    "samples": 277
+  },
+  {
+    "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/weight_vectors.py",
+    "line": 109,
+    "function": "values",
+    "samples": 256
+  },
+  {
+    "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/parameter_preferences.py",
+    "line": 132,
+    "function": "_validate_units",
+    "samples": 251
+  },
+  {
+    "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/weight_vectors.py",
+    "line": 104,
+    "function": "log_values",
+    "samples": 249
+  },
+  {
+    "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/joint_mlp_decoding.py",
+    "line": 56,
+    "function": "decode_joint_mlp",
+    "samples": 229
+  },
+  {
+    "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/weight_vectors.py",
+    "line": 80,
+    "function": "centered_logs",
+    "samples": 222
+  },
+  {
+    "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/parent_composition_plans.py",
+    "line": 172,
+    "function": "validate",
+    "samples": 217
+  },
+  {
+    "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/joint_converter_plans.py",
+    "line": 156,
+    "function": "sample_joint_converter",
+    "samples": 214
+  },
+  {
+    "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/joint_sampling_records.py",
+    "line": 59,
+    "function": "<genexpr>",
+    "samples": 209
+  },
+  {
+    "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/i2_converted_frozen.py",
+    "line": 149,
+    "function": "finish",
+    "samples": 204
+  },
+  {
+    "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/joint_function_realization.py",
+    "line": 216,
+    "function": "materialize_joint_function",
+    "samples": 193
+  },
+  {
+    "file": "<frozen importlib._bootstrap>",
+    "line": 1304,
+    "function": "_find_and_load_unlocked",
+    "samples": 191
+  },
+  {
+    "file": "<frozen importlib._bootstrap>",
+    "line": 1349,
+    "function": "_find_and_load",
+    "samples": 191
+  },
+  {
+    "file": "<frozen importlib._bootstrap>",
+    "line": 911,
+    "function": "_load_unlocked",
+    "samples": 190
+  },
+  {
+    "file": "<frozen importlib._bootstrap_external>",
+    "line": 989,
+    "function": "exec_module",
+    "samples": 190
+  },
+  {
+    "file": "<frozen importlib._bootstrap>",
+    "line": 480,
+    "function": "_call_with_frames_removed",
+    "samples": 189
+  },
+  {
+    "file": "<frozen importlib._bootstrap>",
+    "line": 1390,
+    "function": "_handle_fromlist",
+    "samples": 183
+  },
+  {
+    "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/joint_point_plans.py",
+    "line": 89,
+    "function": "sample_joint_points",
+    "samples": 176
+  },
+  {
+    "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/i2_converted_frozen.py",
+    "line": 137,
+    "function": "function",
+    "samples": 155
+  },
+  {
+    "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/i2_converted_frozen.py",
+    "line": 94,
+    "function": "_take",
+    "samples": 155
+  },
+  {
+    "file": "/usr/lib/python3.12/dataclasses.py",
+    "line": 1301,
+    "function": "asdict",
+    "samples": 153
+  },
+  {
+    "file": "/usr/lib/python3.12/dataclasses.py",
+    "line": 1366,
+    "function": "<genexpr>",
+    "samples": 153
+  },
+  {
+    "file": "/usr/lib/python3.12/dataclasses.py",
+    "line": 1325,
+    "function": "_asdict_inner",
+    "samples": 153
+  },
+  {
+    "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/joint_function_sampling.py",
+    "line": 111,
+    "function": "<genexpr>",
+    "samples": 143
+  }
+]

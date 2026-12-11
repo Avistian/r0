@@ -1,0 +1,64 @@
+Traceback (most recent call last):
+  File "/opt/r0/scripts/prepared_training.py", line 171, in <module>
+    main()
+  File "/opt/r0/scripts/prepared_training.py", line 66, in main
+    print(json.dumps(prepare_inventory(manifest, args.inventory, **options), indent=2))
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/r0/src/r0/modules/delivery/lib/prepared.py", line 67, in prepare_inventory
+    source.prepare()
+  File "/opt/r0/src/r0/modules/delivery/lib/source.py", line 135, in prepare
+    self.store.put(spec.identity, self._generate(spec, i))
+                                  ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/r0/src/r0/modules/delivery/lib/source.py", line 89, in _generate
+    item = generate_requested_task(spec.request, spec.request.start)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/r0/src/r0/modules/generation/lib/online_stream.py", line 56, in generate_requested_task
+    return _produce(request, task_id)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/r0/src/r0/modules/generation/lib/online_stream.py", line 36, in _produce
+    task = generate_requested(request, task_id)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/r0/src/r0/modules/generation/lib/requests.py", line 288, in generate_requested
+    return generate_dataset_family(request, task_id)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/r0/src/r0/modules/generation/lib/dataset_family.py", line 174, in generate_dataset_family
+    task = generate_requested(effective, task_id)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/r0/src/r0/modules/generation/lib/requests.py", line 303, in generate_requested
+    source = _generate_source(request, task_id)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/r0/src/r0/modules/generation/lib/source_generation.py", line 48, in generate_source
+    task = generate_task(selected, seed=request.seed, task_id=task_id, device=request.device)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/r0/src/r0/modules/priors/lib/generate.py", line 298, in generate_task
+    return generate_population_recipe(recipe, seed=seed, task_id=task_id, device=device)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/r0/src/r0/modules/priors/lib/recursive_population_dispatch.py", line 184, in generate_population_recipe
+    return generate_i2_geometry(recipe, seed=seed, task_id=task_id, device=device)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/r0/src/r0/modules/priors/lib/i2_geometry_output.py", line 175, in generate_i2_geometry
+    task = generate_functional_causal(recipe.runtime, seed=seed, task_id=task_id, device=device)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/r0/src/r0/modules/priors/lib/functional_causal_evaluation.py", line 221, in generate_functional_causal
+    functional_values(
+  File "/opt/r0/src/r0/modules/priors/lib/functional_causal_evaluation.py", line 63, in functional_values
+    return evaluate_functional_nodes(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/r0/src/r0/modules/priors/lib/functional_node_evaluation.py", line 154, in evaluate_functional_nodes
+    else evaluate_admitted_function(node.function, inputs, diagnostics=function_diagnostics)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/r0/src/r0/modules/priors/lib/frozen_function_evaluation.py", line 424, in evaluate_admitted_function
+    return _evaluate(function, inputs, diagnostics)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/r0/src/r0/modules/priors/lib/frozen_function_evaluation.py", line 348, in _evaluate
+    result = _mlp_activation(function.activations[index], result, index, diagnostics)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/r0/src/r0/modules/priors/lib/frozen_function_evaluation.py", line 244, in _mlp_activation
+    return activation.apply(value)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/r0/src/r0/modules/priors/lib/calibrated_activations.py", line 129, in apply
+    transformed = primitive_activation(self.diagnostic_input(value), self)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/r0/src/r0/modules/priors/lib/causal_activations.py", line 245, in primitive_activation
+    raise NumericalGenerationError(
+r0.modules.priors.lib.generation_errors.NumericalGenerationError: nonfinite exp activation output; task was not retried

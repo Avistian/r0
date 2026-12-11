@@ -1,0 +1,482 @@
+[
+  {
+    "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/joint_plan_bindings.py",
+    "line": 39,
+    "function": "<genexpr>",
+    "samples": 620
+  },
+  {
+    "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/joint_sampling_records.py",
+    "line": 44,
+    "function": "validate_event_paths",
+    "samples": 386
+  },
+  {
+    "file": "/usr/lib/python3.12/typing.py",
+    "line": 2154,
+    "function": "cast",
+    "samples": 377
+  },
+  {
+    "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/categorical_preferences.py",
+    "line": 35,
+    "function": "_choose_cumulative",
+    "samples": 262
+  },
+  {
+    "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/joint_sampling_records.py",
+    "line": 107,
+    "function": "__post_init__",
+    "samples": 246
+  },
+  {
+    "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/joint_function_admission.py",
+    "line": 26,
+    "function": "visit",
+    "samples": 244
+  },
+  {
+    "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/sampled_graph_decoding.py",
+    "line": 117,
+    "function": "construction_matches",
+    "samples": 236
+  },
+  {
+    "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/joint_sampling_records.py",
+    "line": 59,
+    "function": "<genexpr>",
+    "samples": 209
+  },
+  {
+    "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/function_metadata.py",
+    "line": 17,
+    "function": "visit",
+    "samples": 186
+  },
+  {
+    "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/parameter_preferences.py",
+    "line": 132,
+    "function": "_validate_units",
+    "samples": 137
+  },
+  {
+    "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/sampled_graph_decoding.py",
+    "line": 126,
+    "function": "<genexpr>",
+    "samples": 132
+  },
+  {
+    "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/activation_sampling.py",
+    "line": 12,
+    "function": "finite_number",
+    "samples": 124
+  },
+  {
+    "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/parameter_preferences.py",
+    "line": 227,
+    "function": "<genexpr>",
+    "samples": 111
+  },
+  {
+    "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/weight_vectors.py",
+    "line": 94,
+    "function": "<genexpr>",
+    "samples": 109
+  },
+  {
+    "file": "/tmp/r0-typed-i2-relaxed-regression-10/benchmark_tabicl_reference.py",
+    "line": 49,
+    "function": "block_network",
+    "samples": 99
+  },
+  {
+    "file": "/usr/lib/python3.12/json/encoder.py",
+    "line": 205,
+    "function": "iterencode",
+    "samples": 91
+  },
+  {
+    "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/parameter_preferences.py",
+    "line": 70,
+    "function": "_values",
+    "samples": 83
+  },
+  {
+    "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/joint_sampling_records.py",
+    "line": 58,
+    "function": "<genexpr>",
+    "samples": 77
+  },
+  {
+    "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/parameter_preferences.py",
+    "line": 140,
+    "function": "<genexpr>",
+    "samples": 75
+  },
+  {
+    "file": "/usr/lib/python3.12/dataclasses.py",
+    "line": 1366,
+    "function": "<genexpr>",
+    "samples": 68
+  },
+  {
+    "file": "/usr/lib/python3.12/dataclasses.py",
+    "line": 1325,
+    "function": "_asdict_inner",
+    "samples": 64
+  },
+  {
+    "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/joint_sampling_records.py",
+    "line": 141,
+    "function": "<genexpr>",
+    "samples": 56
+  },
+  {
+    "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/categorical_preferences.py",
+    "line": 206,
+    "function": "__post_init__",
+    "samples": 55
+  },
+  {
+    "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/weight_vectors.py",
+    "line": 100,
+    "function": "<genexpr>",
+    "samples": 50
+  },
+  {
+    "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/weight_geometry.py",
+    "line": 12,
+    "function": "matrix_shape",
+    "samples": 50
+  },
+  {
+    "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/weight_vectors.py",
+    "line": 80,
+    "function": "centered_logs",
+    "samples": 49
+  },
+  {
+    "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/joint_sampling_records.py",
+    "line": 152,
+    "function": "<genexpr>",
+    "samples": 43
+  },
+  {
+    "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/frozen_function_evaluation.py",
+    "line": 247,
+    "function": "_evaluate",
+    "samples": 42
+  },
+  {
+    "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/parameter_preferences.py",
+    "line": 178,
+    "function": "__post_init__",
+    "samples": 41
+  },
+  {
+    "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/joint_function_calibration.py",
+    "line": 15,
+    "function": "function_calibration_digest",
+    "samples": 36
+  },
+  {
+    "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/joint_point_realization.py",
+    "line": 23,
+    "function": "<genexpr>",
+    "samples": 34
+  },
+  {
+    "file": "<string>",
+    "line": 2,
+    "function": "__init__",
+    "samples": 28
+  },
+  {
+    "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/categorical_preferences.py",
+    "line": 307,
+    "function": "<genexpr>",
+    "samples": 26
+  },
+  {
+    "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/joint_sampling_records.py",
+    "line": 113,
+    "function": "<genexpr>",
+    "samples": 24
+  },
+  {
+    "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/joint_sampling.py",
+    "line": 128,
+    "function": "transaction",
+    "samples": 24
+  },
+  {
+    "file": "/usr/lib/python3.12/dataclasses.py",
+    "line": 1286,
+    "function": "<genexpr>",
+    "samples": 23
+  },
+  {
+    "file": "/home/avist/Projects/r0/.venv/lib/python3.12/site-packages/numpy/_core/_ufunc_config.py",
+    "line": 496,
+    "function": "inner",
+    "samples": 20
+  },
+  {
+    "file": "/usr/lib/python3.12/copy.py",
+    "line": 118,
+    "function": "deepcopy",
+    "samples": 18
+  },
+  {
+    "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/joint_sampling.py",
+    "line": 263,
+    "function": "freeze",
+    "samples": 18
+  },
+  {
+    "file": "/usr/lib/python3.12/dataclasses.py",
+    "line": 1271,
+    "function": "fields",
+    "samples": 18
+  },
+  {
+    "file": "/usr/lib/python3.12/copy.py",
+    "line": 247,
+    "function": "_reconstruct",
+    "samples": 17
+  },
+  {
+    "file": "<frozen importlib._bootstrap_external>",
+    "line": 751,
+    "function": "_compile_bytecode",
+    "samples": 16
+  },
+  {
+    "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/categorical_preferences.py",
+    "line": 192,
+    "function": "parameter_count",
+    "samples": 16
+  },
+  {
+    "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/joint_streams.py",
+    "line": 26,
+    "function": "stream_states",
+    "samples": 15
+  },
+  {
+    "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/parameter_preferences.py",
+    "line": 197,
+    "function": "<genexpr>",
+    "samples": 15
+  },
+  {
+    "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/sampled_graph_decoding.py",
+    "line": 135,
+    "function": "<genexpr>",
+    "samples": 15
+  },
+  {
+    "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/calibrated_activations.py",
+    "line": 26,
+    "function": "_finite",
+    "samples": 14
+  },
+  {
+    "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/weight_geometry.py",
+    "line": 16,
+    "function": "<genexpr>",
+    "samples": 14
+  },
+  {
+    "file": "/home/avist/Projects/r0/.venv/lib/python3.12/site-packages/torch/_tensor.py",
+    "line": 32,
+    "function": "wrapped",
+    "samples": 13
+  },
+  {
+    "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/weight_geometry.py",
+    "line": 17,
+    "function": "<genexpr>",
+    "samples": 13
+  },
+  {
+    "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/categorical_preferences.py",
+    "line": 223,
+    "function": "<genexpr>",
+    "samples": 12
+  },
+  {
+    "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/parameter_preferences.py",
+    "line": 191,
+    "function": "<genexpr>",
+    "samples": 12
+  },
+  {
+    "file": "/usr/lib/python3.12/dataclasses.py",
+    "line": 1289,
+    "function": "_is_dataclass_instance",
+    "samples": 12
+  },
+  {
+    "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/exact_frozen_record.py",
+    "line": 16,
+    "function": "<genexpr>",
+    "samples": 12
+  },
+  {
+    "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/i2_raw_bindings.py",
+    "line": 90,
+    "function": "_primitive",
+    "samples": 12
+  },
+  {
+    "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/categorical_preferences.py",
+    "line": 30,
+    "function": "<genexpr>",
+    "samples": 11
+  },
+  {
+    "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/categorical_preferences.py",
+    "line": 32,
+    "function": "<genexpr>",
+    "samples": 11
+  },
+  {
+    "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/weight_vectors.py",
+    "line": 104,
+    "function": "log_values",
+    "samples": 11
+  },
+  {
+    "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/joint_sampling_records.py",
+    "line": 156,
+    "function": "<genexpr>",
+    "samples": 11
+  },
+  {
+    "file": "/usr/lib/python3.12/copy.py",
+    "line": 200,
+    "function": "_deepcopy_tuple",
+    "samples": 10
+  },
+  {
+    "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/categorical_preferences.py",
+    "line": 25,
+    "function": "_cumulative_masses",
+    "samples": 10
+  },
+  {
+    "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/categorical_preferences.py",
+    "line": 75,
+    "function": "_unit",
+    "samples": 10
+  },
+  {
+    "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/frozen_function_evaluation.py",
+    "line": 164,
+    "function": "_distance_parts",
+    "samples": 10
+  },
+  {
+    "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/causal_activations.py",
+    "line": 187,
+    "function": "primitive_activation",
+    "samples": 10
+  },
+  {
+    "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/raw_draw_records.py",
+    "line": 38,
+    "function": "state_digest",
+    "samples": 10
+  },
+  {
+    "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/weight_vectors.py",
+    "line": 99,
+    "function": "<genexpr>",
+    "samples": 9
+  },
+  {
+    "file": "<string>",
+    "line": 2,
+    "function": "__eq__",
+    "samples": 9
+  },
+  {
+    "file": "/usr/lib/python3.12/textwrap.py",
+    "line": 419,
+    "function": "dedent",
+    "samples": 8
+  },
+  {
+    "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/weight_vectors.py",
+    "line": 106,
+    "function": "<genexpr>",
+    "samples": 8
+  },
+  {
+    "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/weight_vectors.py",
+    "line": 107,
+    "function": "<genexpr>",
+    "samples": 8
+  },
+  {
+    "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/parameter_preferences.py",
+    "line": 65,
+    "function": "parameter_count",
+    "samples": 8
+  },
+  {
+    "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/raw_draw_records.py",
+    "line": 57,
+    "function": "draw_arguments",
+    "samples": 8
+  },
+  {
+    "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/joint_mlp_realization.py",
+    "line": 60,
+    "function": "__post_init__",
+    "samples": 8
+  },
+  {
+    "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/function_metadata.py",
+    "line": 66,
+    "function": "<genexpr>",
+    "samples": 8
+  },
+  {
+    "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/categorical_preferences.py",
+    "line": 69,
+    "function": "<genexpr>",
+    "samples": 8
+  },
+  {
+    "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/categorical_preferences.py",
+    "line": 61,
+    "function": "__post_init__",
+    "samples": 7
+  },
+  {
+    "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/raw_draw_records.py",
+    "line": 148,
+    "function": "numpy_draw",
+    "samples": 7
+  },
+  {
+    "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/joint_function_prior.py",
+    "line": 122,
+    "function": "<genexpr>",
+    "samples": 7
+  },
+  {
+    "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/parameter_preferences.py",
+    "line": 164,
+    "function": "parameter_count",
+    "samples": 6
+  },
+  {
+    "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/categorical_preferences.py",
+    "line": 26,
+    "function": "<genexpr>",
+    "samples": 6
+  }
+]

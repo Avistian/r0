@@ -1,0 +1,56 @@
+{
+  "name": "network/hyperprior/regression",
+  "profile_requested": true,
+  "request_sha256": "a05516f3409de3afbd70fb729122f089cd4e87acaa221313fb6b9ad46a4b772c",
+  "configured_shape": {
+    "rows": 16,
+    "features": 3,
+    "context_fraction": 0.5
+  },
+  "before": {
+    "raw_case_status": "ERROR",
+    "samples": [
+      {
+        "task_id": 0,
+        "status": "ERROR",
+        "error_type": "ValueError",
+        "error": "sampled hidden width exceeds operational cap or is not integer; no retry"
+      },
+      {
+        "task_id": 10000,
+        "status": "NOT_RUN_AFTER_FAILURE"
+      },
+      {
+        "task_id": 20000,
+        "status": "NOT_RUN_AFTER_FAILURE"
+      }
+    ],
+    "measurement_status": "ERROR",
+    "profile_status": "NOT_RUN_AFTER_FAILURE",
+    "profile_self_top": [],
+    "profile_cumulative_top": []
+  },
+  "after": {
+    "raw_case_status": "ERROR",
+    "samples": [
+      {
+        "task_id": 0,
+        "status": "ERROR",
+        "error_type": "ValueError",
+        "error": "sampled hidden width exceeds operational cap or is not integer; no retry"
+      },
+      {
+        "task_id": 10000,
+        "status": "NOT_RUN_AFTER_FAILURE"
+      },
+      {
+        "task_id": 20000,
+        "status": "NOT_RUN_AFTER_FAILURE"
+      }
+    ],
+    "measurement_status": "ERROR",
+    "profile_status": "NOT_RUN_AFTER_FAILURE",
+    "profile_self_top": [],
+    "profile_cumulative_top": []
+  }
+}

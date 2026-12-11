@@ -1,0 +1,31 @@
+{
+  "source_revision": "cecb4fc4f65348ae9d81df444f10ddb3f8bcf89d",
+  "platform": "Linux-6.6.87.2-microsoft-standard-WSL2-aarch64-with-glibc2.39",
+  "python": "3.12.3",
+  "numpy": "2.5.5",
+  "torch": "2.15.0+cpu",
+  "config": {
+    "max_context": 48000,
+    "max_queries": 12000,
+    "max_features": 256,
+    "max_classes": 100,
+    "category_capacity": 32,
+    "cell_width": 32,
+    "inducing_states": 16,
+    "cell_heads": 4,
+    "icl_heads": 4,
+    "column_blocks": 2,
+    "row_blocks": 2,
+    "icl_blocks": 2,
+    "execution_profile": "a100-v1",
+    "attention_chunk_tokens": 262144
+  },
+  "rows": 1024,
+  "features": 64,
+  "repeats": 21,
+  "scope": "Warm local files; imports/fixture creation excluded. Includes NPZ decode, full carrier validation, context fitting and CPU tensors. Inventory hash measured separately; output retirement is outside the timing boundary. No GPU/production throughput claim.",
+  "implementation_sha256": "775d01212bd11cd72dab96f8ad883c1131d45ad34e30a6f471d7493d99cc99cb",
+  "driver_sha256": "a37fc4ac600bc82bf5d6cb68afc2e65f22216c0c849429dfd09d36aa7d4937c8",
+  "git_status": " M docs/issue33-modal-quickstart.md\nM  docs/issue33-training-readiness-status.md\nM  docs/verification/issue33-production/README.md\nA  docs/verification/issue33-production/u5a/README.md\nA  docs/verification/issue33-production/u5a/check.txt\nA  docs/verification/issue33-production/u5a/continuous.json\nA  docs/verification/issue33-production/u5a/environment.json\nA  docs/verification/issue33-production/u5a/eval-smoke.txt\nA  docs/verification/issue33-production/u5a/executed-benchmark.py.txt\nA  docs/verification/issue33-production/u5a/losses.json\nA  docs/verification/issue33-production/u5a/mixed.json\nA  docs/verification/issue33-production/u5a/modal-integration.txt\nA  docs/verification/issue33-production/u5a/smoke.json\nA  scripts/benchmark_compact_packing.py\nM  scripts/benchmark_prepared_transport.py\nM  scripts/prepared_training.py\nM  src/r0/modules/delivery/__init__.py\nM  src/r0/modules/delivery/lib/compact.py\nM  src/r0/modules/delivery/lib/compact_codec.py\nA  src/r0/modules/delivery/lib/packed.py\nMM src/r0/modules/delivery/lib/rolling.py\nM  src/r0/modules/delivery/lib/source.py\nM  src/r0/modules/episodes/__init__.py\nA  src/r0/modules/episodes/lib/__init__.py\nA  src/r0/modules/episodes/lib/compact.py\nA  src/r0/modules/episodes/lib/schema.py\nM  src/r0/modules/model/__init__.py\nM  src/r0/modules/model/lib/batched.py\nA  src/r0/modules/model/lib/compact_numeric.py\nA  src/r0/modules/model/lib/compact_packing.py\nM  src/r0/modules/model/lib/contracts.py\nM  src/r0/modules/model/lib/display.py\nM  src/r0/modules/model/lib/learner.py\nM  src/r0/modules/model/lib/preprocessing.py\nM  src/r0/modules/training/lib/contracts.py\nM  src/r0/modules/training/lib/loss.py\nM  src/r0/modules/training/lib/trainer.py\nM  tests/delivery/test_compact_inventory.py\nM  tests/delivery/test_delivery_source.py\nA  tests/episodes/test_compact.py\nA  tests/fast-suites/compact-packing.txt\nA  tests/model/test_compact_packing.py\nA  tests/training/test_compact_source.py\n?? docs/verification/issue33-production/u5a/before-helper/\n?? src/r0/modules/delivery/lib/rolling_limits.py\n",
+  "original_report_sha256": "45a0337bb6895795ccb3ad962eca1b059879ba659c036518a7243c9090be6592"
+}

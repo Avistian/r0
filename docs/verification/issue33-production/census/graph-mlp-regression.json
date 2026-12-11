@@ -1,0 +1,5 @@
+{
+  "returncode": 0,
+  "stdout": "{\"family\": \"graph/mlp\", \"task_type\": \"regression\", \"status\": \"PASS\", \"seconds\": 2.927409540003282, \"eligible\": true}\n",
+  "stderr": ""
+}

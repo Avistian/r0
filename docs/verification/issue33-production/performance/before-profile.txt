@@ -1,0 +1,39 @@
+{"sample_seconds": 72.92817356000887, "task_seconds": 47.687402290001046, "shape": [1024, 100]}
+         73783432 function calls (58168623 primitive calls) in 119.082 seconds
+
+   Ordered by: cumulative time
+   List reduced from 1084 to 30 due to restriction <30>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+        2    0.026    0.013   86.932   43.466 /home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/i2_typed_batch_geometry.py:102(validate_custody)
+        2    0.001    0.001   82.950   41.475 /home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/i2_typed_batch_decoding.py:34(i2_typed_batch_from_dict)
+        1    0.000    0.000   72.928   72.928 /home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/i2_typed_batch_geometry.py:108(sample_i2_typed_batch)
+        3    0.000    0.000   62.014   20.671 /home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/i2_converted_geometry.py:68(converted_i2_tail)
+        3    0.006    0.002   61.494   20.498 /home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/converted_graph_planning.py:76(plan_converted_tail)
+      300    0.011    0.000   59.479    0.198 /home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/joint_converter_plans.py:156(sample_joint_converter)
+      975    0.013    0.000   59.473    0.061 /home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/joint_sampling.py:263(freeze)
+      975    0.006    0.000   47.713    0.049 /home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/categorical_sampling.py:175(freeze)
+      975    0.331    0.000   47.700    0.049 /home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/categorical_preferences.py:181(__post_init__)
+        1    0.000    0.000   47.687   47.687 /home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/generate.py:265(generate_task)
+        1    0.002    0.002   47.687   47.687 /home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/recursive_population_dispatch.py:166(generate_population_recipe)
+        1    0.001    0.001   47.686   47.686 /home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/i2_typed_batch_output.py:16(generate_i2_typed_batch)
+    79668    1.928    0.000   46.720    0.001 /home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/categorical_preferences.py:129(choose)
+1519/1397    0.004    0.000   30.074    0.022 {built-in method builtins.next}
+      948    0.038    0.000   30.029    0.032 /home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/joint_sampling.py:128(transaction)
+  586/525    0.002    0.000   29.724    0.057 /usr/lib/python3.12/contextlib.py:141(__exit__)
+        3    0.005    0.002   23.006    7.669 /home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/typed_batch_materialization.py:47(materialize_typed_batch_tail)
+      107    0.000    0.000   21.590    0.202 /home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/joint_function_admission.py:14(function_record_cost)
+4660695/107   14.475    0.000   21.589    0.202 /home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/joint_function_admission.py:19(visit)
+    80274    0.716    0.000   17.168    0.000 /home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/weight_vectors.py:109(values)
+    80274    1.139    0.000   14.939    0.000 /home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/weight_vectors.py:104(log_values)
+      105    0.004    0.000   14.336    0.137 /home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/joint_activation_plans.py:80(sample_joint_activation)
+484101/481520    3.828    0.000   14.235    0.000 {built-in method builtins.any}
+133972/97697    1.652    0.000   13.296    0.000 {built-in method builtins.sum}
+  1174776    2.574    0.000   11.790    0.000 /usr/lib/python3.12/fractions.py:613(forward)
+    80274    1.987    0.000   10.840    0.000 /home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/weight_vectors.py:80(centered_logs)
+78113/159    2.116    0.000   10.199    0.064 {built-in method builtins.all}
+        2    0.000    0.000    9.936    4.968 /home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/i2_converted_frozen.py:29(__init__)
+2480994/10    2.893    0.000    9.347    0.935 /home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/sampled_graph_decoding.py:117(construction_matches)
+ 63544/88    0.137    0.000    9.347    0.106 /home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/sampled_graph_decoding.py:135(<genexpr>)
+
+

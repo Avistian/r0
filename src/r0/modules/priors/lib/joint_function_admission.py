@@ -1,7 +1,7 @@
 """Admit source function constructions and retained metadata before raw arrays."""
 
 from dataclasses import fields, is_dataclass
-from typing import Any, cast
+from typing import TYPE_CHECKING, Any, cast
 
 from r0.modules.priors.lib.causal_limits import CausalLimits
 from r0.modules.priors.lib.joint_activation_plans import JointActivationPlan
@@ -9,40 +9,136 @@ from r0.modules.priors.lib.joint_function_plans import JointFunctionPlan
 from r0.modules.priors.lib.joint_matrix_plans import JointMatrixPlan
 from r0.modules.priors.lib.joint_matrix_realization import matrix_realization_parameters
 from r0.modules.priors.lib.joint_sampling_records import JointSamplingRecord
+from r0.modules.priors.lib.record_cost_scope import record_costs
 
 
 def function_record_cost(value: Any, limits: CausalLimits) -> tuple[int, int]:
     """Count serialized numeric fields and estimated storage without copying records."""
     numbers, storage, nodes = 0, 0, 0
+    node_limit = 16 * limits.parameters + 64 * limits.nodes
 
-    def visit(item: Any, depth: int) -> None:
+    # Strong references prevent identity reuse. Entries exist only for this scope;
+    # mutable records and their ancestors are never memoized. Costs still charge
+    # every occurrence, even when Python shares the same immutable subtree.
+    scoped = record_costs.get()
+    memo: dict[int, tuple[Any, int, int, int, int]] = {} if scoped is None else scoped
+
+    def visit(item: Any, depth: int) -> int:
         nonlocal numbers, storage, nodes
-        kind = cast(type[Any], type(item))
-        record_fields = fields(item) if is_dataclass(item) and not isinstance(item, type) else ()
+        if TYPE_CHECKING:
+            kind = cast("type[Any]", type(item))
+        else:
+            kind = type(item)
+        record_fields = ()
+        cached = memo.get(id(item)) if kind not in (int, float, bool, str, type(None)) else None
+        if cached is not None:
+            _, extra_numbers, extra_storage, extra_nodes, height = cached
+            if (
+                depth + height <= 32
+                and nodes + extra_nodes <= node_limit
+                and numbers + extra_numbers <= limits.parameters
+                and storage + extra_storage <= limits.working_bytes
+            ):
+                numbers += extra_numbers
+                storage += extra_storage
+                nodes += extra_nodes
+                return height
+            # Walk on a boundary failure to preserve the original first error.
+        before = numbers, storage, nodes
+        height = 0
+        immutable = True
         nodes += 1
-        if depth > 32 or nodes > 16 * limits.parameters + 64 * limits.nodes:
+        if depth > 32 or nodes > node_limit:
             raise ValueError("function metadata traversal limit exceeded")
         if kind in (int, float, bool):
             numbers += 1
             storage += 64
         elif kind is str:
-            text = cast(str, item)
+            text: str = item
             if len(text) > limits.working_bytes:
                 raise ValueError("function metadata text limit exceeded")
             storage += len(text.encode("utf-8"))
-        elif kind is tuple or record_fields:
+        elif kind is tuple:
             storage += 32
         elif item is not None:
-            raise ValueError("function metadata requires frozen records and primitive values")
+            record_fields = (
+                fields(item) if is_dataclass(item) and not isinstance(item, type) else ()
+            )
+            if not record_fields:
+                raise ValueError("function metadata requires frozen records and primitive values")
+            if TYPE_CHECKING:
+                record_type = cast(Any, type(item))
+            else:
+                record_type = type(item)
+            immutable = bool(record_type.__dataclass_params__.frozen)
+            storage += 32
         if numbers > limits.parameters or storage > limits.working_bytes:
             raise ValueError("function metadata parameter or storage limit exceeded")
         if kind is tuple:
-            for child in cast(tuple[Any, ...], item):
-                visit(child, depth + 1)
+            if TYPE_CHECKING:
+                children = cast(tuple[Any, ...], item)
+            else:
+                children = item
+            count = len(children)
+            # Numeric rows are the common retained-population representation.
+            # Aggregate only when every leaf fits every original guard. Anything
+            # else follows the original walk and its first-failure semantics.
+            if (
+                depth < 32
+                and count <= node_limit - nodes
+                and count <= limits.parameters - numbers
+                and 64 * count <= limits.working_bytes - storage
+                and all(map((int, float, bool).__contains__, map(type, children)))
+            ):
+                nodes += count
+                numbers += count
+                storage += 64 * count
+                height = int(count > 0)
+                if count >= 16:
+                    if len(memo) >= 8192:
+                        memo.clear()
+                    memo[id(item)] = (
+                        item,
+                        numbers - before[0],
+                        storage - before[1],
+                        nodes - before[2],
+                        height,
+                    )
+                return height
+            for child in children:
+                child_height = visit(child, depth + 1)
+                immutable = immutable and child_height >= 0
+                height = max(height, child_height + 1)
         elif record_fields:
             for field in record_fields:
-                visit(field.name, depth + 1)
-                visit(getattr(item, field.name), depth + 1)
+                name = field.name
+                if type(name) is str:
+                    # Field names are scalar strings. Apply the same guards in
+                    # the same order without another generic recursive visit.
+                    nodes += 1
+                    if depth + 1 > 32 or nodes > node_limit:
+                        raise ValueError("function metadata traversal limit exceeded")
+                    if len(name) > limits.working_bytes:
+                        raise ValueError("function metadata text limit exceeded")
+                    storage += len(name.encode("utf-8"))
+                    if numbers > limits.parameters or storage > limits.working_bytes:
+                        raise ValueError("function metadata parameter or storage limit exceeded")
+                else:
+                    visit(name, depth + 1)
+                child_height = visit(getattr(item, field.name), depth + 1)
+                immutable = immutable and child_height >= 0
+                height = max(height, 1, child_height + 1)
+        if immutable and (kind is tuple or record_fields) and nodes - before[2] >= 16:
+            if len(memo) >= 8192:
+                memo.clear()
+            memo[id(item)] = (
+                item,
+                numbers - before[0],
+                storage - before[1],
+                nodes - before[2],
+                height,
+            )
+        return height if immutable else -1
 
     visit(value, 0)
     return numbers, storage

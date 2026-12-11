@@ -1,0 +1,39 @@
+{
+  "after_over_before": 1.0204371090112339,
+  "disposition": "Remove candidate plain, numeric and converted scopes; retain only typed I2 sample/decode scopes supported by public visit regression.",
+  "equal_fields": {
+    "archive": true,
+    "array_hashes": true,
+    "python_source_tree_sha256": true,
+    "recipe_sha256": true,
+    "source_task_id": true
+  },
+  "generation_validation_median_seconds": {
+    "after": 6.020684788003564,
+    "before": 5.900103724998189
+  },
+  "order": [
+    "before",
+    "after",
+    "before",
+    "after",
+    "before",
+    "after"
+  ],
+  "receipts": [
+    "i2-scope-0-before.json",
+    "i2-scope-1-after.json",
+    "i2-scope-2-before.json",
+    "i2-scope-3-after.json",
+    "i2-scope-4-before.json",
+    "i2-scope-5-after.json"
+  ],
+  "status": "NO_OBSERVED_THROUGHPUT_GAIN",
+  "workload": {
+    "family": "graph/source-i2",
+    "features": 64,
+    "limits": "production",
+    "rows": 1024,
+    "seed": 173
+  }
+}

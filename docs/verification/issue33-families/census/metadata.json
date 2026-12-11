@@ -1,0 +1,34 @@
+{
+  "sources": [
+    {
+      "environment": {
+        "revision": "39ba3d052d3df1a3ee9e6ea75b50aec8a8feec2e",
+        "platform": "Linux-6.6.87.2-microsoft-standard-WSL2-aarch64-with-glibc2.39",
+        "torch": "2.15.0+cpu",
+        "repeats": 3,
+        "seconds": 1800.0,
+        "schedule_sha256": "3f73b67e52f82540952adc92f981179390f7512cfb5dd01f367bab3cf1022949",
+        "scope": "CPU-only finite catalog census, not GPU capacity or all possible parameterizations"
+      },
+      "seconds": 523.2214158599963,
+      "report_sha256": "a6a427d297624d02d9b9f171378ad1082c5d8ea86df94e13f60feb04caf0f374",
+      "schedule_sha256": "3f73b67e52f82540952adc92f981179390f7512cfb5dd01f367bab3cf1022949"
+    },
+    {
+      "environment": {
+        "revision": "39ba3d05-plus-family-fastpaths",
+        "runtime_sha256": "5484caecf9655d530130b80202d7bfd15eb7e9b80b64d0596d479350e4dcf32e",
+        "harness_sha256": "9d9506905d768382f966758ae6e834d06957348f588d28f4b934b1837cd330d4",
+        "platform": "Linux-6.6.87.2-microsoft-standard-WSL2-aarch64-with-glibc2.39",
+        "torch": "2.15.0+cpu",
+        "repeats": 3,
+        "seconds": 1800.0,
+        "schedule_sha256": "3f73b67e52f82540952adc92f981179390f7512cfb5dd01f367bab3cf1022949",
+        "scope": "CPU-only finite catalog census, not GPU capacity or all possible parameterizations"
+      },
+      "seconds": 459.29701213000226,
+      "report_sha256": "7fd4dda360851c18abf013e7d291fee2223241dac67010da02a7befafbe37c51",
+      "schedule_sha256": "3f73b67e52f82540952adc92f981179390f7512cfb5dd01f367bab3cf1022949"
+    }
+  ]
+}

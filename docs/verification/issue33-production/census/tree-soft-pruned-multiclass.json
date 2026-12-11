@@ -1,0 +1,5 @@
+{
+  "returncode": 0,
+  "stdout": "{\"family\": \"tree/soft-pruned\", \"task_type\": \"multiclass\", \"status\": \"PASS\", \"seconds\": 0.018938039997010492, \"eligible\": true}\n",
+  "stderr": ""
+}

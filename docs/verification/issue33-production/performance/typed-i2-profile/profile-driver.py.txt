@@ -1,0 +1,65 @@
+"""Bounded diagnostic of an already retained matched I2 request, never timing evidence."""
+import hashlib
+import json
+import os
+import pstats
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+cohort = Path('/tmp/r0-typed-i2-relaxed-regression-10')
+root = Path('/home/avist/Projects/r0-issue33')
+out = Path('/tmp/r0-matched-i2-profile-174')
+out.mkdir(exist_ok=False)
+reference = json.loads((cohort / 'seed-174-1.json').read_text())
+sys.path.insert(0, str(cohort))
+from r0_i2_comparison_request import source_identity
+from benchmark_tabicl_reference import THREAD_ENV
+identity = source_identity(root)
+command = [sys.executable, '-m', 'cProfile', '-o', str(out / 'profile.pstats'),
+           str(cohort / 'benchmark_tabicl_reference.py'), '--checkout', '/tmp/r0-tabicl-official-5cbfd79',
+           '--r0-checkout', str(root), '--out', str(out), '--worker-output', str(out / 'worker.json'),
+           '--seed', '174', '--task', 'regression', '--rows', '1024', '--features', '64',
+           '--cardinalities', *map(str, reference['requested_cardinalities'])]
+for option, value in reference['declared_admission_budgets'].items():
+    command += ['--' + option, str(value)]
+start = time.monotonic()
+peak = 0
+limit = None
+with (out / 'worker.log').open('w') as log:
+    process = subprocess.Popen(command, env={**os.environ, **THREAD_ENV}, stdout=log, stderr=log)
+    while process.poll() is None:
+        try:
+            for line in Path(f'/proc/{process.pid}/status').read_text().splitlines():
+                if line.startswith('VmRSS:'):
+                    peak = max(peak, int(line.split()[1]) * 1024)
+        except FileNotFoundError:
+            pass
+        if peak > 4 * 1024**3 or time.monotonic() - start > 600:
+            limit = 'RSS' if peak > 4 * 1024**3 else 'TIMEOUT'
+            process.kill()
+            break
+        time.sleep(0.05)
+    code = process.wait()
+worker = json.loads((out / 'worker.json').read_text()) if (out / 'worker.json').exists() else {}
+result = {
+    'status': 'DIAGNOSTIC_COMPLETED' if code == 0 else 'DIAGNOSTIC_INCOMPLETE',
+    'timing': 'Instrumented and concurrent with tests; not speed evidence',
+    'source_before': identity, 'source_after': source_identity(root),
+    'reference': str(cohort / 'seed-174-1.json'),
+    'reference_sha256': hashlib.sha256((cohort / 'seed-174-1.json').read_bytes()).hexdigest(),
+    'arrays_identical': worker.get('arrays_sha256') == reference['arrays_sha256'],
+    'task_identity_identical': worker.get('source_task_id') == reference['source_task_id'],
+    'exit_code': code, 'limit': limit, 'peak_rss_bytes': peak,
+    'profile_elapsed_seconds': time.monotonic() - start, 'command': command,
+}
+if (out / 'profile.pstats').exists():
+    stats = pstats.Stats(str(out / 'profile.pstats'))
+    rows = [dict(file=f, line=line, function=func, primitive_calls=v[0], calls=v[1],
+                 self_seconds=v[2], cumulative_seconds=v[3])
+            for (f, line, func), v in stats.stats.items()]
+    result['top_cumulative'] = sorted(rows, key=lambda x: -x['cumulative_seconds'])[:45]
+    result['top_self'] = sorted(rows, key=lambda x: -x['self_seconds'])[:45]
+(out / 'report.json').write_text(json.dumps(result, indent=2) + '\n')
+print(result['status'], result['arrays_identical'], out)

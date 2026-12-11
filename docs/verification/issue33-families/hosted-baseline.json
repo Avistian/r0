@@ -1,0 +1,58 @@
+{
+  "report_sha256": "88695c3804638ea47f4655a644e99008813fc308604da97a8d506fff414b7b13",
+  "status": "COMPLETED",
+  "device": "cuda",
+  "seconds": 2830.1968780549996,
+  "selected_batch_size": 256,
+  "conditions": {
+    "processes-w1-q4": {
+      "max_data_wait_fraction": 0.8656340413555601,
+      "median_targets_per_second": 419.9357343560711,
+      "n": 3,
+      "throughput_ratio_lower": 0.10560461155931117,
+      "throughput_ratio_upper": 0.10801379115809215,
+      "verdict": "SUPPLY_LIMITED"
+    },
+    "processes-w2-q4": {
+      "max_data_wait_fraction": 0.7997040283048065,
+      "median_targets_per_second": 435.87700921599065,
+      "n": 3,
+      "throughput_ratio_lower": 0.10977643210405781,
+      "throughput_ratio_upper": 0.11237788884375245,
+      "verdict": "SUPPLY_LIMITED"
+    },
+    "resident": {
+      "max_data_wait_fraction": 0.31473199808215907,
+      "median_targets_per_second": 3921.3982530603275,
+      "n": 3,
+      "throughput_ratio_lower": 0.9856383733844405,
+      "throughput_ratio_upper": 1.0145708882723845,
+      "verdict": "REFERENCE"
+    },
+    "threads-w1-q4": {
+      "max_data_wait_fraction": 0.5779017376583523,
+      "median_targets_per_second": 359.26315427440835,
+      "n": 3,
+      "throughput_ratio_lower": 0.08875285007190988,
+      "throughput_ratio_upper": 0.09455584311065565,
+      "verdict": "SUPPLY_LIMITED"
+    },
+    "threads-w2-q4": {
+      "max_data_wait_fraction": 0.4255071928910998,
+      "median_targets_per_second": 335.5072416123921,
+      "n": 3,
+      "throughput_ratio_lower": 0.08176933362755842,
+      "throughput_ratio_upper": 0.08665194654272876,
+      "verdict": "SUPPLY_LIMITED"
+    },
+    "w1-q1": {
+      "max_data_wait_fraction": 0.9246391614736205,
+      "median_targets_per_second": 380.41742634584404,
+      "n": 3,
+      "throughput_ratio_lower": 0.09549679873958716,
+      "throughput_ratio_upper": 0.09757226753957146,
+      "verdict": "NO_OVERLAP_CONTROL"
+    }
+  },
+  "scope": "User-supplied report; report-level arithmetic checked, hosted raw packet and independent audit not supplied."
+}

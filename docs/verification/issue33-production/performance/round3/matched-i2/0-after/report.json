@@ -1,0 +1,581 @@
+{
+  "status": "COMPLETED",
+  "source_commit": "5cbfd7911897f727e858bafab0ebc4eca513a97c",
+  "source_checkout": "/tmp/r0-tabicl-official-5cbfd79",
+  "python_executable": "/home/avist/Projects/r0/.venv/bin/python",
+  "python": "3.12.3 (main, Nov 25 2026, 18:13:16) [GCC 13.3.0]",
+  "platform": "Linux-6.6.87.2-microsoft-standard-WSL2-aarch64-with-glibc2.39",
+  "cpu_count": 12,
+  "driver_sha256": "8774ee2bf2dc466e7513fee72ecb5c0f3807befdcf2dd412a86fef9411087e87",
+  "harness_files_sha256": {
+    "benchmark_tabicl_reference.py": "8774ee2bf2dc466e7513fee72ecb5c0f3807befdcf2dd412a86fef9411087e87",
+    "r0_i2_comparison_request.py": "e7036e47edb80e2d5bed38bded0e758344d2d772c899b3a3a13bfa523dab8fb1",
+    "tabicl_reference_validation.py": "c9b953133af3a03653f88a0f829d9c88be9c6458f433cdf0913d16e682e969ec"
+  },
+  "protocol": "fixed",
+  "task": "regression",
+  "requested_rows": 1024,
+  "requested_features": 64,
+  "seeds": [
+    174
+  ],
+  "environment": {
+    "CUDA_VISIBLE_DEVICES": "",
+    "OMP_NUM_THREADS": "1",
+    "OPENBLAS_NUM_THREADS": "1",
+    "MKL_NUM_THREADS": "1",
+    "NUMEXPR_NUM_THREADS": "1",
+    "VECLIB_MAXIMUM_THREADS": "1",
+    "HF_HUB_OFFLINE": "1",
+    "TRANSFORMERS_OFFLINE": "1",
+    "PYTHONDONTWRITEBYTECODE": "1",
+    "PYTHONHASHSEED": "0"
+  },
+  "profile_diagnostic_only": false,
+  "schema_diagnostic_only": false,
+  "schema_trace_target": "src/tabicl/prior/graph_lib/_properties.py:sample_categorical_sizes",
+  "implementation": "r0-public-typed-i2",
+  "dataset_filter": "NO_PUBLIC_I2_HOOK",
+  "worker_timeout_includes_setup_seconds": 120.0,
+  "rss_limit_bytes": 4294967296,
+  "rss_cap_semantics": "Linux /proc polling at 50ms; transient overshoot possible",
+  "dependency_provenance": null,
+  "timing_boundary": "public sample_i2_typed_batch + generate_task incl custody/JSON",
+  "network_policy": "Python socket audit blocked; Hugging Face offline; no model loading",
+  "attempt_counts": "diagnostic_calls only with --profile; all attempts included in wall time",
+  "scope": "Partial typed-I2 alignment; see request differences in protocol document",
+  "results": [
+    {
+      "status": "ACCEPTED",
+      "seed": 174,
+      "task": "regression",
+      "requested_rows": 1024,
+      "requested_features": 64,
+      "requested_cardinalities": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        3,
+        3,
+        2,
+        2,
+        3,
+        3
+      ],
+      "graph_filter": true,
+      "graph_node_bounds": [
+        2,
+        32
+      ],
+      "declared_admission_budgets": {
+        "r0-parameters": 64000000,
+        "r0-working-mib": 262144,
+        "r0-raw-numbers": 64000000,
+        "r0-raw-working-mib": 65536
+      },
+      "request": {
+        "source": {
+          "proposals": {
+            "min_nodes": 2,
+            "max_nodes": 32,
+            "groups": [
+              {
+                "name": "x",
+                "count": 64
+              },
+              {
+                "name": "y",
+                "count": 1
+              }
+            ],
+            "offset": 0.0,
+            "subsample": true,
+            "filter_unpredictable_graphs": true,
+            "proposal_limit": 100,
+            "mode": "meta",
+            "global_policy": "scalar-quantile-v1",
+            "limits": {
+              "nodes": 1024,
+              "node_channels": 1024,
+              "total_channels": 8192,
+              "parameters": 64000000,
+              "working_bytes": 274877906944
+            },
+            "raw_limits": {
+              "draws": 100000,
+              "numbers": 64000000,
+              "working_bytes": 68719476736,
+              "state_bytes": 1048576
+            },
+            "version": "i2-9530bd6-graph-proposal-request-v1"
+          },
+          "geometry": {
+            "topology": {
+              "nodes": 32,
+              "offset": 0.0,
+              "version": "cauchy-graph-prior-v1"
+            },
+            "vocabularies": [
+              [],
+              [],
+              [],
+              [],
+              [],
+              [],
+              [],
+              [],
+              [],
+              [],
+              [],
+              [],
+              [],
+              [],
+              [],
+              [],
+              [],
+              [],
+              [],
+              [],
+              [],
+              [],
+              [],
+              [],
+              [],
+              [],
+              [],
+              [],
+              [],
+              [],
+              [],
+              [],
+              [],
+              [],
+              [],
+              [],
+              [],
+              [],
+              [],
+              [],
+              [],
+              [],
+              [],
+              [],
+              [],
+              [],
+              [],
+              [],
+              [],
+              [],
+              [],
+              [],
+              [],
+              [],
+              [],
+              [],
+              [],
+              [],
+              [
+                "0",
+                "1",
+                "2"
+              ],
+              [
+                "0",
+                "1",
+                "2"
+              ],
+              [
+                "0",
+                "1"
+              ],
+              [
+                "0",
+                "1"
+              ],
+              [
+                "0",
+                "1",
+                "2"
+              ],
+              [
+                "0",
+                "1",
+                "2"
+              ]
+            ],
+            "target_vocabulary": [],
+            "rows": 1024,
+            "context_rows": 512,
+            "split": 0,
+            "subsample": true,
+            "width_prior": {
+              "low": 1,
+              "high": 32,
+              "version": "joint-width-prior-v1"
+            },
+            "calibration_rows": 1024,
+            "root_prior": {
+              "families": [
+                "uniform",
+                "ball",
+                "gaussian",
+                "covariance"
+              ],
+              "function": {
+                "functions": "default",
+                "matrix": {
+                  "families": [
+                    "gaussian",
+                    "importance",
+                    "factorized",
+                    "kernel",
+                    "transformed"
+                  ],
+                  "simple_families": [
+                    "gaussian",
+                    "importance",
+                    "factorized",
+                    "kernel"
+                  ],
+                  "vector_family": "polynomial",
+                  "scalarization": "scalarized-weight-batches-v1",
+                  "version": "joint-matrix-prior-v1"
+                },
+                "frequencies": 256,
+                "max_discretization_cardinality": 256,
+                "discretization_centers": null,
+                "version": "joint-function-prior-v1"
+              },
+              "version": "joint-root-prior-v1"
+            },
+            "function_prior": {
+              "functions": "default",
+              "matrix": {
+                "families": [
+                  "gaussian",
+                  "importance",
+                  "factorized",
+                  "kernel",
+                  "transformed"
+                ],
+                "simple_families": [
+                  "gaussian",
+                  "importance",
+                  "factorized",
+                  "kernel"
+                ],
+                "vector_family": "polynomial",
+                "scalarization": "scalarized-weight-batches-v1",
+                "version": "joint-matrix-prior-v1"
+              },
+              "frequencies": 256,
+              "max_discretization_cardinality": 256,
+              "discretization_centers": null,
+              "version": "joint-function-prior-v1"
+            },
+            "pipeline_prior": {
+              "channel_importance": true,
+              "l2_normalization": true,
+              "node_importance": true,
+              "gaussian_noise": false,
+              "weight_family": "polynomial",
+              "scalarization": "source-weight-batches-v1",
+              "converter": {
+                "allow_kumaraswamy": true,
+                "allow_activation": false,
+                "disallow_target_warping": false,
+                "variant": "historical-tuple",
+                "version": "joint-numerical-converter-prior-v1"
+              },
+              "version": "independent-node-pipeline-prior-v1"
+            },
+            "converter_prior": {
+              "modes": [
+                "neighbor_id",
+                "neighbor_disc",
+                "neighbor_func",
+                "neighbor_int",
+                "softmax_id",
+                "softmax_disc",
+                "softmax_int"
+              ],
+              "function": {
+                "functions": "default",
+                "matrix": {
+                  "families": [
+                    "gaussian",
+                    "importance",
+                    "factorized",
+                    "kernel",
+                    "transformed"
+                  ],
+                  "simple_families": [
+                    "gaussian",
+                    "importance",
+                    "factorized",
+                    "kernel"
+                  ],
+                  "vector_family": "polynomial",
+                  "scalarization": "scalarized-weight-batches-v1",
+                  "version": "joint-matrix-prior-v1"
+                },
+                "frequencies": 256,
+                "max_discretization_cardinality": 256,
+                "discretization_centers": null,
+                "version": "joint-function-prior-v1"
+              },
+              "embeddings": {
+                "families": [
+                  "uniform",
+                  "ball",
+                  "gaussian",
+                  "covariance"
+                ],
+                "function": {
+                  "functions": "default",
+                  "matrix": {
+                    "families": [
+                      "gaussian",
+                      "importance",
+                      "factorized",
+                      "kernel",
+                      "transformed"
+                    ],
+                    "simple_families": [
+                      "gaussian",
+                      "importance",
+                      "factorized",
+                      "kernel"
+                    ],
+                    "vector_family": "polynomial",
+                    "scalarization": "scalarized-weight-batches-v1",
+                    "version": "joint-matrix-prior-v1"
+                  },
+                  "frequencies": 256,
+                  "max_discretization_cardinality": 256,
+                  "discretization_centers": null,
+                  "version": "joint-function-prior-v1"
+                },
+                "version": "joint-root-prior-v1"
+              },
+              "weight_family": "polynomial",
+              "scalarization": "source-weight-batches-v1",
+              "version": "independent-category-converter-source-logits-prior-v1"
+            },
+            "composition": {
+              "source": "tabiclv2",
+              "mode": "sample",
+              "aggregation": "sample",
+              "version": "parent-composition-prior-v1"
+            },
+            "mode": "meta",
+            "categorical_policy": "shared",
+            "global_policy": "scalar-quantile-v1",
+            "limits": {
+              "nodes": 1024,
+              "node_channels": 1024,
+              "total_channels": 8192,
+              "parameters": 64000000,
+              "working_bytes": 274877906944
+            },
+            "raw_limits": {
+              "draws": 100000,
+              "numbers": 64000000,
+              "working_bytes": 68719476736,
+              "state_bytes": 1048576
+            },
+            "version": "converted-graph-request-v1"
+          },
+          "version": "i2-converted-geometry-request-v1"
+        },
+        "later_rows": [],
+        "version": "i2-typed-actual-batch-request-v1"
+      },
+      "setup_seconds": 2.40886550299183,
+      "rng_protocol": "SeedSequence(seed).spawn(4): named, raw, calibration, fit; task_id=0",
+      "native_filter": "NO_PUBLIC_I2_HOOK",
+      "native_postprocess": "NO_PUBLIC_I2_HOOK",
+      "feature_cardinalities": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        3,
+        3,
+        2,
+        2,
+        3,
+        3
+      ],
+      "versions": {
+        "numpy": "2.5.5",
+        "torch": "2.15.0+cpu"
+      },
+      "module_files": {
+        "priors": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/__init__.py",
+        "numpy": "/home/avist/Projects/r0/.venv/lib/python3.12/site-packages/numpy/__init__.py",
+        "torch": "/home/avist/Projects/r0/.venv/lib/python3.12/site-packages/torch/__init__.py"
+      },
+      "sample_seconds": 34.46833321299346,
+      "graph_proposals": 1,
+      "generation_wall_seconds": 57.14524339100171,
+      "generation_cpu_seconds": 55.4276847,
+      "shape": [
+        1024,
+        64
+      ],
+      "target_shape": [
+        1024
+      ],
+      "dtype": "torch.float64",
+      "lengths": [
+        1024
+      ],
+      "train_sizes": [
+        512
+      ],
+      "active_features": 63,
+      "target_unique": 1024,
+      "finite": true,
+      "arrays_sha256": "ac73a4c0cb6d914fc06e3376cca03ff857ac3c9eba607d4d0b5785113d7e8368",
+      "source_task_id": "b3ba91f3a392ca56771065f9e4f0d4540b899695dee52ed7bd4f2804d5cab4b0",
+      "learning_quality": "NOT_MEASURED",
+      "worker_seconds": 59.556351181992795,
+      "peak_rss_bytes": 671723520,
+      "exit_code": 0,
+      "process_seconds": 60.33647508599097
+    }
+  ],
+  "r0_source_sha256": "c2d5936d719d832a4337d8fcf6fdf6a30470678fef2503d2e62efae4ebe5919f",
+  "r0_declared_admission_budgets": {
+    "r0-parameters": 64000000,
+    "r0-working-mib": 262144,
+    "r0-raw-numbers": 64000000,
+    "r0-raw-working-mib": 65536
+  },
+  "r0_source_checkout": "/home/avist/Projects/r0-issue33",
+  "r0_head": "126f98498ebc8656154de879166be3fe6fad6c0c",
+  "r0_worker_sha256": "e7036e47edb80e2d5bed38bded0e758344d2d772c899b3a3a13bfa523dab8fb1",
+  "schema_alignment": {
+    "traced_report": "/tmp/r0-tabicl-schema-regression-10/report.json",
+    "traced_report_sha256": "61d63549b0336e3b00ce352484d38afa0cb4e372f533ee4e1e18b02e6315fd5b",
+    "untraced_report": "/tmp/r0-tabicl-fixed-regression-10-rss/report.json",
+    "untraced_report_sha256": "fcf897ab0e58d97416582c3186e772bbc9986ede99cf08d819dbe17c371ff974",
+    "array_hashes_verified": {
+      "174": "ec74852f73426b559f13828dc40e454499cac863e7586c23e6443e88e59d8db9"
+    },
+    "meaning": "accepted proposal cardinalities, not emitted column order after transforms"
+  },
+  "source_head_after": "5cbfd7911897f727e858bafab0ebc4eca513a97c",
+  "source_dirty_after": "",
+  "r0_source_sha256_after": "c2d5936d719d832a4337d8fcf6fdf6a30470678fef2503d2e62efae4ebe5919f"
+}

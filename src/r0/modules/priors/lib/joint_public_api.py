@@ -234,3 +234,5 @@ from .joint_api import (
     sample_joint_widths as sample_joint_widths,
 )
 from .joint_api import sample_native_graph as sample_native_graph
+from .sampled_parent_geometry import SampledParentGeometry as SampledParentGeometry
+from .sampled_pipeline_geometry import SampledPipelineGeometry as SampledPipelineGeometry

@@ -1,0 +1,5 @@
+{
+  "returncode": 0,
+  "stdout": "{\"family\": \"graph/motif\", \"task_type\": \"multiclass\", \"status\": \"PASS\", \"seconds\": 3.2030879100057064, \"eligible\": true}\n",
+  "stderr": ""
+}

@@ -1,0 +1,134 @@
+python3 scripts/run_check.py python scripts/check_checkout.py && python3 scripts/run_check.py python scripts/check_hooks.py
+Interpreter: <environment>/bin/python3
+r0 source: <checkout>/src/r0/__init__.py
+Expected package: <checkout>/src/r0
+Active commit hook: <checkout>/.githooks/pre-commit
+python3 scripts/run_check.py python scripts/check_tracked_files.py
+python3 scripts/run_check.py python scripts/check_artifact_sizes.py
+python3 scripts/run_check.py ruff format --check .
+3020 files already formatted
+python3 scripts/run_check.py ruff check .
+All checks passed!
+python3 scripts/run_check.py pyright
+0 errors, 0 warnings, 0 informations
+python3 scripts/run_check.py lint-imports
+
+╔══╗─────────▶╔╗ ╔╗      ╔╗◀───┐
+╚╣╠╝◀─────┐  ╔╝╚╗║║────▶╔╝╚╗   │
+ ║║   ╔══╦══╦╩╗╔╝║║  ╔╦═╩╗╔╝╔═╦══╗
+ ║║╔══╣╔╗║╔╗║╔╣║ ║║ ╔╬╣╔╗║║ ║│║╔═╝
+╔╣╠╣║║║╚╝║╚╝║║║╚╗║╚═╝║║║║║╚╗║═╣║
+╚══╩╩╩╣╔═╩══╩╝╚═╝╚═══╩╩╝╚╩═╩╩═╩╝
+  └──▶║║                    ▲ 
+      ╚╝────────────────────┘
+
+
+---------
+Contracts
+---------
+
+Analyzed 1266 files, 12179 dependencies.
+----------------------------------------
+
+Layers KEPT
+ADR 0002: the training path never sees real data KEPT
+Only the adapter imports relbench KEPT
+Comparison stays isolated from training and real-data adapters KEPT
+
+Contracts: 4 kept, 0 broken.
+python3 scripts/run_check.py python scripts/check_module_tests.py
+python3 scripts/run_check.py python scripts/check_file_tokens.py
+OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 python3 scripts/run_check.py pytest @tests/fast-suite.txt @tests/fast-suites/bounded-production.txt @tests/fast-suites/categorical-quality.txt @tests/fast-suites/causal-archive-limits.txt @tests/fast-suites/compact-packing.txt @tests/fast-suites/comparison-subprocess-budget.txt @tests/fast-suites/context-quality.txt @tests/fast-suites/delivery.txt @tests/fast-suites/direct-forest-inspection.txt @tests/fast-suites/dirichlet-activation.txt @tests/fast-suites/exact-categorical-cdf.txt @tests/fast-suites/exact-matrix-normalization.txt @tests/fast-suites/expensive-workflows.txt @tests/fast-suites/explicit-budgets.txt @tests/fast-suites/explorer126.txt @tests/fast-suites/family-supply-cost.txt @tests/fast-suites/full-hyperprior-vector.txt @tests/fast-suites/generation-workspace.txt @tests/fast-suites/joint-path-trie.txt @tests/fast-suites/kumo-argmax.txt @tests/fast-suites/kumo-cluster.txt @tests/fast-suites/matrix-freeze.txt @tests/fast-suites/modal-a100.txt @tests/fast-suites/native-quality.txt @tests/fast-suites/native-vector-quality.txt @tests/fast-suites/numeric-custody-comparison.txt @tests/fast-suites/observed-class-probabilities.txt @tests/fast-suites/official-tabicl.txt @tests/fast-suites/online-expected-plan.txt @tests/fast-suites/operation-event-cost.txt @tests/fast-suites/ordered-direct-forest-inspection.txt @tests/fast-suites/ordinary-chains.txt @tests/fast-suites/paper-categorical.txt @tests/fast-suites/pfn-gp.txt @tests/fast-suites/positive-log.txt @tests/fast-suites/prepared-audit.txt @tests/fast-suites/production-supply.txt @tests/fast-suites/quality-projection.txt @tests/fast-suites/raw-metadata-accounting.txt @tests/fast-suites/record-validation-cost.txt @tests/fast-suites/requested-inspection.txt @tests/fast-suites/source-quality.txt @tests/fast-suites/tabicl-context.txt @tests/fast-suites/tabicl-reference.txt @tests/fast-suites/typed-uniform.txt --durations=10
+........................................................................ [  1%]
+........................................................................ [  3%]
+........................................................................ [  4%]
+........................................................................ [  6%]
+........................................................................ [  7%]
+........................................................................ [  9%]
+........................................................................ [ 10%]
+........................................................................ [ 12%]
+........................................................................ [ 13%]
+........................................................................ [ 15%]
+........................................................................ [ 17%]
+........................................................................ [ 18%]
+........................................................................ [ 20%]
+........................................................................ [ 21%]
+........................................................................ [ 23%]
+........................................................................ [ 24%]
+........................................................................ [ 26%]
+........................................................................ [ 27%]
+........................................................................ [ 29%]
+........................................................................ [ 30%]
+........................................................................ [ 32%]
+........................................................................ [ 34%]
+........................................................................ [ 35%]
+........................................................................ [ 37%]
+........................................................................ [ 38%]
+...............................................................s........ [ 40%]
+........................................................................ [ 41%]
+........................................................................ [ 43%]
+........................................................................ [ 44%]
+........................................................................ [ 46%]
+........................................................................ [ 47%]
+........................................................................ [ 49%]
+........................................................................ [ 51%]
+........................................................................ [ 52%]
+........................................................................ [ 54%]
+........................................................................ [ 55%]
+........................................................................ [ 57%]
+........................................................................ [ 58%]
+........................................................................ [ 60%]
+........................................................................ [ 61%]
+........................................................................ [ 63%]
+........................................................................ [ 64%]
+........................................................................ [ 66%]
+........................................................................ [ 68%]
+........................................................................ [ 69%]
+........................................................................ [ 71%]
+........................................................................ [ 72%]
+........................................................................ [ 74%]
+........................................................................ [ 75%]
+........................................................................ [ 77%]
+........................................................................ [ 78%]
+........................................................................ [ 80%]
+........................................................................ [ 81%]
+........................................................................ [ 83%]
+........................................................................ [ 85%]
+........................................................................ [ 86%]
+........................................................................ [ 88%]
+........................................................................ [ 89%]
+........................................................................ [ 91%]
+........................................................................ [ 92%]
+........................................................................ [ 94%]
+........................................................................ [ 95%]
+........................................................................ [ 97%]
+........................................................................ [ 98%]
+...............................................                          [100%]
+=============================== warnings summary ===============================
+tests/episodes/test_compact.py::test_compact_decode_matches_scalar_cells_and_exact_dictionary_integers
+  <checkout>/tests/episodes/test_compact.py:57: DeprecationWarning: Setting the shape on a NumPy array has been deprecated in NumPy 2.5.
+  As an alternative, you can create a new view using np.reshape (with copy=False if needed).
+    exposed.shape = (12,)  # pyright: ignore[reportDeprecated]  # Deliberate mutation probe.
+
+tests/episodes/test_compact.py::test_compact_decode_matches_scalar_cells_and_exact_dictionary_integers
+  <checkout>/tests/episodes/test_compact.py:59: DeprecationWarning: Setting the shape on a NumPy array has been deprecated in NumPy 2.5.
+  As an alternative, you can create a new view using np.reshape (with copy=False if needed).
+    exposed_tags.shape = (12,)  # pyright: ignore[reportDeprecated]
+
+tests/priors/test_fitted_tree_contract.py::test_observed_classes_match_retained_targets
+  <environment>/lib/python3.12/site-packages/sklearn/tree/_classes.py:289: UserWarning: The number of unique classes is greater than 50% of the number of samples. `y` could represent a regression problem, not a classification problem.
+    check_classification_targets(y)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+============================= slowest 10 durations =============================
+13.47s call     tests/generation/test_online_expected_plan.py::test_large_motif_metadata_falls_back_before_snapshot_encoding
+13.00s call     tests/generation/test_online_expected_plan.py::test_production_family_retains_receipts_and_independent_replay[graph/em]
+10.99s call     tests/cli/test_train_v2.py::test_v2_document_runs_shared_cpu_verification
+10.40s call     tests/generation/test_bounded_production_profile.py::test_bounded_profile_is_replayable_and_has_distinct_request_identity[graph/motif]
+8.48s call     tests/model/test_compact_packing.py::test_production_catalog_compact_pack_matches_scalar[graph/quad]
+8.18s call     tests/delivery/test_delivery_transfer.py::test_restored_packet_keeps_previous_transfer_charges
+7.82s call     tests/training/test_verification.py::test_cpu_verification_preserves_learning_and_recovery_dispositions[cpu-v2]
+7.72s call     tests/priors/test_graph_record_cost.py::test_geometry_tree_cost_reuse_preserves_scalar_reference_arrays
+7.72s call     tests/training/test_verification.py::test_cpu_verification_preserves_learning_and_recovery_dispositions[cpu]
+7.64s call     tests/explorer/test_sampled_xgboost_construction.py::test_sampled_xgboost_create_save_open_replay_retains_actual_fit[pinned]
+4654 passed, 1 skipped, 6 deselected, 3 warnings in 482.60s (0:08:02)

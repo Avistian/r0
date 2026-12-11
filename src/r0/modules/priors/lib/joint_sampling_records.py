@@ -41,11 +41,58 @@ def validate_path(path: tuple[str, ...]) -> None:
         validate_name(name, "operation name")
 
 
+class _PathNode:
+    __slots__ = ("children", "closed")
+
+    def __init__(self) -> None:
+        self.children: dict[str, _PathNode] = {}
+        self.closed = False
+
+
 def validate_event_paths(events: tuple["JointDecision", ...]) -> None:
+    root = _PathNode()
+    active: list[_PathNode] = []
+    previous: tuple[str, ...] = ()
+    for event in events:
+        path = event.operation
+        if path is previous:
+            continue
+        # Exotic/corrupted paths keep the original comparison and error behavior.
+        if type(path) is not tuple or any(type(name) is not str for name in path):
+            _validate_event_paths_legacy(events)
+            return
+        if path == previous:
+            continue
+        common = 0
+        for left, right in zip(previous, path, strict=False):
+            if left != right:
+                break
+            common += 1
+        for node in active[common:]:
+            node.closed = True
+        del active[common:]
+        parent = active[-1] if active else root
+        for name in path[common:]:
+            child = parent.children.get(name)
+            if child is None:
+                child = _PathNode()
+                parent.children[name] = child
+            elif child.closed:
+                raise ValueError("joint events cannot reopen an earlier operation")
+            active.append(child)
+            parent = child
+        previous = path
+
+
+def _validate_event_paths_legacy(events: tuple["JointDecision", ...]) -> None:
     previous: tuple[str, ...] = ()
     closed: set[tuple[str, ...]] = set()
     for event in events:
         path = event.operation
+        # The previous path already passed every closed-prefix check. Repeating
+        # it changes neither the open path nor the closed-prefix set.
+        if path == previous:
+            continue
         common = 0
         for left, right in zip(previous, path, strict=False):
             if left != right:

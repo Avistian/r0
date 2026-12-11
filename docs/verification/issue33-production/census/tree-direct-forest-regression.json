@@ -1,0 +1,5 @@
+{
+  "returncode": 0,
+  "stdout": "{\"family\": \"tree/direct-forest\", \"task_type\": \"regression\", \"status\": \"PASS\", \"seconds\": 0.09219936000590678, \"eligible\": true}\n",
+  "stderr": ""
+}

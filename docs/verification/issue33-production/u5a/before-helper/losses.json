@@ -1,0 +1,18 @@
+{
+  "seed": 3201,
+  "steps": 100,
+  "status": "PASS",
+  "source_sha256": "3795fc86c5a6737204eaec00e46b414453e7733660ae01da5caacb761d17dd4c",
+  "losses": {
+    "before": {
+      "regression": 0.20489563952984385,
+      "binary": 1.0119646787643433,
+      "multiclass": 1.7997896671295166
+    },
+    "after": {
+      "regression": 0.007792971008702328,
+      "binary": 4.970873487764038e-05,
+      "multiclass": 7.843631465220824e-05
+    }
+  }
+}

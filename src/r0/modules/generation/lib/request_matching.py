@@ -4,6 +4,7 @@ import json
 from dataclasses import asdict, replace
 from typing import Any, cast
 
+from r0.modules.generation.lib.expected_plan import take_expected_plan
 from r0.modules.generation.lib.requests import RunRequest, sampling_record, selected_recipe
 from r0.modules.priors import (
     CausalLimits,
@@ -203,6 +204,17 @@ def _source_matches(record: dict[str, Any], request: RunRequest, task_id: int) -
                 limits=request.causal_limits or CausalLimits(),
             ):
                 return False
+    expected = take_expected_plan(request, task_id)
+    if expected is not None:
+        # Only audited geometry recipes can populate this expectation. Their
+        # full structural/admission/replay checks ran in generate_task, and all
+        # outer receipt/observation checks above still run on the actual record.
+        return (
+            record["recipe"] == expected
+            and record.get("sampling") == sampling_record(request)
+            and record["seed"] == request.seed
+            and record["task_id"] == task_id
+        )
     selected = selected_recipe(request, task_id)
     from r0.modules.priors.lib.batch_graph_task import BatchGraphRecipe, preflight_batch_generation
     from r0.modules.priors.lib.typed_batch_task import TypedBatchGraphRecipe

@@ -1,0 +1,10 @@
+{
+  "method": "10ms process CPU SIGPROF Python stack sampling; diagnostic only",
+  "caveat": "Signals can be deferred inside C calls; sample counts are not exact timings",
+  "samples": 5416,
+  "original_samples_sha256": "5a115a5df8dc50e96ccc7e43f70045808f19a722dc5d46df7ac636ddfe076c70",
+  "harness_sha256": {
+    "r0-sampleprofile-child.py.txt": "8de90f51f135862fb05d65948eea5564bca771c71d0139a0e824667bd68d68c2",
+    "r0-sampleprofile-matched-i2.py.txt": "2526afebf84fd15fa10e2ae59ec8a285c08d60fa72982c3641496c2df25cbf57"
+  }
+}

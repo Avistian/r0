@@ -1,0 +1,3 @@
+tests/episodes/test_compact.py
+tests/model/test_compact_packing.py
+tests/training/test_compact_source.py

@@ -1,0 +1,120 @@
+{
+  "errors": [],
+  "matched": {
+    "trials": 6,
+    "medians": {
+      "before": 53.63719152400154,
+      "after": 50.8098135140026
+    },
+    "ranges": {
+      "before": [
+        51.61674990699976,
+        54.580676985002356
+      ],
+      "after": [
+        50.562405183998635,
+        52.14208634800161
+      ]
+    },
+    "reduction_percent": 5.27130136695122,
+    "original_sharded_seed_identity_equal": true,
+    "reference_report_sha256": "f5d4352b2af71aa944cbb27ad050a19976ee7488d3f6028c0f72cccd7cb1fcdc"
+  },
+  "catalog": [
+    {
+      "family": "graph/lin",
+      "medians": [
+        1.2859628139995039,
+        1.356053747003898
+      ],
+      "candidate_change_percent": 5.450463438083619,
+      "ranges": {
+        "before": [
+          1.2460550449904986,
+          1.2875913760071853
+        ],
+        "after": [
+          1.267248172996915,
+          1.3580461689998629
+        ]
+      }
+    },
+    {
+      "family": "graph/motif",
+      "medians": [
+        5.620692229000269,
+        5.4997512200061465
+      ],
+      "candidate_change_percent": -2.1517102176511482,
+      "ranges": {
+        "before": [
+          5.41690982801083,
+          5.638850604009349
+        ],
+        "after": [
+          5.4332470709923655,
+          5.571224194005481
+        ]
+      }
+    },
+    {
+      "family": "graph/source-i2",
+      "medians": [
+        2.8702645900048083,
+        2.6172465669951634
+      ],
+      "candidate_change_percent": -8.815146307094324,
+      "ranges": {
+        "before": [
+          2.78840883099474,
+          2.9482480919978116
+        ],
+        "after": [
+          2.5826350249990355,
+          2.6402692850097083
+        ]
+      }
+    },
+    {
+      "family": "graph/prod",
+      "medians": [
+        9.816449316989747,
+        9.846888175001368
+      ],
+      "candidate_change_percent": 0.3100801219330762,
+      "ranges": {
+        "before": [
+          9.765552347002085,
+          9.890706616002717
+        ],
+        "after": [
+          9.722682656996767,
+          10.044993894000072
+        ]
+      }
+    },
+    {
+      "family": "graph/quad",
+      "medians": [
+        12.999470795009984,
+        12.787894962995779
+      ],
+      "candidate_change_percent": -1.6275726554608738,
+      "ranges": {
+        "before": [
+          12.92583713500062,
+          13.057942598999944
+        ],
+        "after": [
+          12.654499198994017,
+          12.79280074199778
+        ]
+      }
+    }
+  ],
+  "census": {
+    "count": 48,
+    "subsecond": 31
+  },
+  "scope": "Retained-record arithmetic and hash comparison; not rerun or independent rehash of unavailable generated arrays/archive bytes."
+}

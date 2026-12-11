@@ -1,0 +1,57 @@
+{
+  "status": "PASS",
+  "coverage": "9323 test cases executed exactly once across 4 shards",
+  "passed": 9322,
+  "skipped": 1,
+  "command": "make test-all TEST_JOBS=4 TEST_OUT=/tmp/r0-issue33-exhaustive",
+  "shards": [
+    {
+      "index": 0,
+      "exitstatus": 0,
+      "selected": 2271,
+      "finished": 2271,
+      "tests": 2271,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 1,
+      "seconds": 2090.949,
+      "receipt_sha256": "9bcb51187ceff73e62c2178246de1ddb5e6985977bc4e359cb5ce1518d810773"
+    },
+    {
+      "index": 1,
+      "exitstatus": 0,
+      "selected": 2270,
+      "finished": 2270,
+      "tests": 2270,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 2352.815,
+      "receipt_sha256": "668a7e4ce30d3819ffc24aca546cf1a0358c2c1dbe9a982dd36dbd62a232598f"
+    },
+    {
+      "index": 2,
+      "exitstatus": 0,
+      "selected": 2310,
+      "finished": 2310,
+      "tests": 2310,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 2236.64,
+      "receipt_sha256": "ea6ebe87147df15b396d4d7d2ed3ef11fd840573b7988bb1b272c3bdca5de0a4"
+    },
+    {
+      "index": 3,
+      "exitstatus": 0,
+      "selected": 2472,
+      "finished": 2472,
+      "tests": 2472,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 2147.735,
+      "receipt_sha256": "4e0ca881793fad4b019c9f9519bb9c07bd0db0c1b3536e301bc7759c164f92f6"
+    }
+  ]
+}

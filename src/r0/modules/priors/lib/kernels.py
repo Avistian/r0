@@ -113,6 +113,33 @@ def kernel_covariance(
     kernels: tuple[Kernel, ...],
     combine: str,
 ) -> tuple[NDArray[np.float64], list[dict[str, object]]]:
+    if len(support) <= 256:
+        return _kernel_rows(support, kernels, combine, slice(None))
+    covariance = np.empty((len(support), len(support)), dtype=np.float64)
+    cards: list[dict[str, object]] = []
+    try:
+        for start in range(0, len(support), 32):
+            rows = slice(start, start + 32)
+            covariance[rows], cards = _kernel_rows(support, kernels, combine, rows)
+    except ValueError:
+        # Leave the exception handler before dense replay so its traceback no
+        # longer retains block temporaries alongside the dense workspace.
+        pass
+    else:
+        return covariance, cards
+    del covariance
+    # Preserve the dense traversal's first-error ordering for invalid inputs.
+    return _kernel_rows(support, kernels, combine, slice(None))
+
+
+def _kernel_rows(
+    support: NDArray[np.float64],
+    kernels: tuple[Kernel, ...],
+    combine: str,
+    rows: slice,
+) -> tuple[NDArray[np.float64], list[dict[str, object]]]:
+    """Use the original per-entry arithmetic with a smaller elementwise workspace."""
+    left = support[rows]
     weights = np.asarray([k.weight for k in kernels], dtype=np.float64)
     if combine == "sum":
         weights /= weights.max()
@@ -120,9 +147,9 @@ def kernel_covariance(
         if np.any(weights <= 0):
             raise ValueError("kernel weight normalization underflow; task was not retried")
     covariance = (
-        np.zeros((len(support), len(support)))
+        np.zeros((len(left), len(support)))
         if combine == "sum"
-        else np.ones((len(support), len(support)))
+        else np.ones((len(left), len(support)))
     )
     # Preserve the established stationary-only arithmetic. Variable amplitudes need
     # log products so later components can cancel earlier shrinking envelopes.
@@ -143,19 +170,19 @@ def kernel_covariance(
         extra: dict[str, object] = {}
         value_sign = np.ones_like(covariance)
         if isinstance(kernel, GibbsKernel):
-            log_values, extra = _gibbs_log_covariance(support, kernel, axes, lengths)
+            log_values, extra = _gibbs_log_covariance(support, kernel, axes, lengths, rows)
             values = np.exp(log_values)
         else:
             distance = np.zeros_like(covariance)
             with np.errstate(over="ignore", invalid="ignore", divide="ignore"):
                 for axis, length in zip(axes, lengths, strict=True):
-                    difference = support[:, axis, None] - support[None, :, axis]
+                    difference = left[:, axis, None] - support[None, :, axis]
                     normalized = difference / length
                     overflow = np.isinf(difference)
                     if overflow.any():
                         # Opposite-sign coordinates can overflow before a large divisor.
                         scaled = support[:, axis] / length
-                        fallback = scaled[:, None] - scaled[None, :]
+                        fallback = scaled[rows, None] - scaled[None, :]
                         normalized[overflow] = fallback[overflow]
                     distance = np.hypot(distance, normalized)
                 if isinstance(kernel, RationalQuadraticKernel):
@@ -193,12 +220,12 @@ def kernel_covariance(
                     if frequency == 0:
                         continue
                     with np.errstate(over="ignore", invalid="ignore"):
-                        delta = support[:, axis, None] - support[None, :, axis]
+                        delta = left[:, axis, None] - support[None, :, axis]
                         cycles = delta * frequency
                         overflow = np.isinf(delta)
                         if overflow.any():
                             scaled = support[:, axis] * frequency
-                            fallback = scaled[:, None] - scaled[None, :]
+                            fallback = scaled[rows, None] - scaled[None, :]
                             cycles[overflow] = fallback[overflow]
                     # Declared cap: float64 spacing at 2**40 cycles is 1/4096 of a cycle.
                     if not np.isfinite(cycles).all() or np.any(np.abs(cycles) > 2**40):
@@ -251,12 +278,13 @@ def _gibbs_log_covariance(
     kernel: GibbsKernel,
     axes: tuple[int, ...],
     lengths: NDArray[np.float64],
+    rows: slice,
 ) -> tuple[NDArray[np.float64], dict[str, object]]:
     centers = kernel.centers or (0.0,) * len(axes)
     transitions = kernel.transition_scales or (1.0,) * len(axes)
     length_slopes = kernel.length_slopes or (0.0,) * len(axes)
     amplitude_slopes = kernel.amplitude_slopes or (0.0,) * len(axes)
-    log_covariance = np.zeros((len(support), len(support)))
+    log_covariance = np.zeros((len(support[rows]), len(support)))
     with np.errstate(over="ignore", invalid="ignore", divide="ignore"):
         for axis, base, center, transition, slope, amplitude in zip(
             axes, lengths, centers, transitions, length_slopes, amplitude_slopes, strict=True
@@ -272,18 +300,18 @@ def _gibbs_log_covariance(
             if not np.isfinite(local_lengths).all() or np.any(local_lengths <= 0):
                 raise ValueError("nonfinite or zero Gibbs lengths; task was not retried")
             # Scale by the larger length before squaring to avoid overflow/underflow.
-            maximum = np.maximum(local_lengths[:, None], local_lengths[None, :])
-            a, b = local_lengths[:, None] / maximum, local_lengths[None, :] / maximum
+            maximum = np.maximum(local_lengths[rows, None], local_lengths[None, :])
+            a, b = local_lengths[rows, None] / maximum, local_lengths[None, :] / maximum
             denominator = a * a + b * b
             prefactor = np.sqrt(2 * a * b / denominator)
-            delta = x[:, None] - x[None, :]
+            delta = x[rows, None] - x[None, :]
             scaled = delta / maximum
             overflow = np.isinf(delta)
             if overflow.any():
-                fallback = x[:, None] / maximum - x[None, :] / maximum
+                fallback = x[rows, None] / maximum - x[None, :] / maximum
                 scaled[overflow] = fallback[overflow]
             log_covariance += np.log(prefactor) - (scaled / np.sqrt(denominator)) ** 2
-            log_covariance += amplitude * (modulation[:, None] + modulation[None, :])
+            log_covariance += amplitude * (modulation[rows, None] + modulation[None, :])
     return log_covariance, {
         "centers": list(centers),
         "transition_scales": list(transitions),

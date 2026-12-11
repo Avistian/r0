@@ -1,0 +1,177 @@
+{
+  "accuracy": 0.5,
+  "assignment_changed": true,
+  "brier": 0.7715482424659098,
+  "episode": {
+    "class_provenance": "declared-prior",
+    "classes": [
+      "0",
+      "1"
+    ],
+    "context": [
+      {
+        "id": "controlled-v1:3201:0:binary:1:0",
+        "values": [
+          0.0
+        ]
+      },
+      {
+        "id": "controlled-v1:3201:0:binary:1:1",
+        "values": [
+          1.0
+        ]
+      },
+      {
+        "id": "controlled-v1:3201:0:binary:1:2",
+        "values": [
+          0.0
+        ]
+      },
+      {
+        "id": "controlled-v1:3201:0:binary:1:3",
+        "values": [
+          1.0
+        ]
+      },
+      {
+        "id": "controlled-v1:3201:0:binary:1:4",
+        "values": [
+          0.0
+        ]
+      },
+      {
+        "id": "controlled-v1:3201:0:binary:1:5",
+        "values": [
+          1.0
+        ]
+      },
+      {
+        "id": "controlled-v1:3201:0:binary:1:6",
+        "values": [
+          0.0
+        ]
+      },
+      {
+        "id": "controlled-v1:3201:0:binary:1:7",
+        "values": [
+          1.0
+        ]
+      }
+    ],
+    "context_targets": [
+      "0",
+      "1",
+      "0",
+      "1",
+      "0",
+      "1",
+      "0",
+      "1"
+    ],
+    "episode_id": "controlled-v1:3201:0:binary:1",
+    "features": [
+      {
+        "kind": "continuous",
+        "name": "x",
+        "order": [],
+        "timezone": null,
+        "unit": null
+      }
+    ],
+    "queries": [
+      {
+        "id": "controlled-v1:3201:0:binary:1:8",
+        "values": [
+          0.0
+        ]
+      },
+      {
+        "id": "controlled-v1:3201:0:binary:1:9",
+        "values": [
+          1.0
+        ]
+      },
+      {
+        "id": "controlled-v1:3201:0:binary:1:10",
+        "values": [
+          0.0
+        ]
+      },
+      {
+        "id": "controlled-v1:3201:0:binary:1:11",
+        "values": [
+          1.0
+        ]
+      }
+    ],
+    "query_targets": [
+      "0",
+      "1",
+      "0",
+      "1"
+    ],
+    "source_task_id": "controlled-v1:3201:0:binary:1",
+    "task_type": "binary"
+  },
+  "kind": "binary",
+  "loss": 1.0119646787643433,
+  "oracle_error": 0.17941661551594734,
+  "oracle_loss": 0.6931471805599453,
+  "oracle_predictions": [
+    [
+      0.5,
+      0.5
+    ],
+    [
+      0.5,
+      0.5
+    ],
+    [
+      0.5,
+      0.5
+    ],
+    [
+      0.5,
+      0.5
+    ]
+  ],
+  "permutation": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    0
+  ],
+  "predictions": [
+    [
+      0.5847874879837036,
+      0.4152125120162964
+    ],
+    [
+      0.7740457653999329,
+      0.22595427930355072
+    ],
+    [
+      0.5847874879837036,
+      0.4152125120162964
+    ],
+    [
+      0.7740457653999329,
+      0.22595427930355072
+    ]
+  ],
+  "prior_loss": 0.6931471805599453,
+  "quantiles": null,
+  "query_ids": [
+    "controlled-v1:3201:0:binary:1:8",
+    "controlled-v1:3201:0:binary:1:9",
+    "controlled-v1:3201:0:binary:1:10",
+    "controlled-v1:3201:0:binary:1:11"
+  ],
+  "shuffled_loss": 0.9908602237701416,
+  "task_id": "controlled-v1:3201:0:binary:1",
+  "training_loss": 1.0119646787643433
+}

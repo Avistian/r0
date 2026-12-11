@@ -1,0 +1,77 @@
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/usr/lib/python3.12/cProfile.py", line 195, in <module>
+    main()
+  File "/usr/lib/python3.12/cProfile.py", line 184, in main
+    runctx(code, globs, None, options.outfile, options.sort)
+  File "/usr/lib/python3.12/cProfile.py", line 21, in runctx
+    return _pyprofile._Utils(Profile).runctx(statement, globals, locals,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/profile.py", line 64, in runctx
+    prof.runctx(statement, globals, locals)
+  File "/usr/lib/python3.12/cProfile.py", line 102, in runctx
+    exec(cmd, globals, locals)
+  File "/tmp/r0-typed-i2-relaxed-regression-10/benchmark_tabicl_reference.py", line 459, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "/tmp/r0-typed-i2-relaxed-regression-10/benchmark_tabicl_reference.py", line 287, in main
+    return worker(args)
+           ^^^^^^^^^^^^
+  File "/tmp/r0-typed-i2-relaxed-regression-10/benchmark_tabicl_reference.py", line 61, in worker
+    return run_worker(args)
+           ^^^^^^^^^^^^^^^^
+  File "/tmp/r0-typed-i2-relaxed-regression-10/r0_i2_comparison_request.py", line 152, in run_worker
+    recipe = p.sample_i2_typed_batch(
+             ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/record_cost_scope.py", line 21, in wrapped
+    return function(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/i2_typed_batch_geometry.py", line 153, in sample_i2_typed_batch
+    result.validate_custody()
+  File "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/i2_typed_batch_geometry.py", line 106, in validate_custody
+    i2_typed_batch_from_dict(asdict(self), limits=self.limits)
+  File "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/record_cost_scope.py", line 18, in wrapped
+    return function(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/i2_typed_batch_decoding.py", line 54, in i2_typed_batch_from_dict
+    converted, plan, registry, named_final = converted_i2_tail(
+                                             ^^^^^^^^^^^^^^^^^^
+  File "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/i2_converted_geometry.py", line 87, in converted_i2_tail
+    plan = plan_converted_tail(converted, context, selected.topology, selected.observations)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/converted_graph_planning.py", line 110, in plan_converted_tail
+    mechanisms = sample_joint_graph_plan(
+                 ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/joint_graph_plans.py", line 188, in sample_joint_graph_plan
+    mechanism = sample_parent_function(
+                ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/parent_composition_plans.py", line 237, in sample_parent_function
+    children = tuple(
+               ^^^^^^
+  File "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/parent_composition_plans.py", line 238, in <genexpr>
+    sample_joint_function(
+  File "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/joint_function_sampling.py", line 77, in sample_joint_function
+    with context.transaction(name) as operation:
+  File "/usr/lib/python3.12/contextlib.py", line 144, in __exit__
+    next(self.gen)
+  File "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/joint_sampling.py", line 157, in transaction
+    staged.freeze()
+  File "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/joint_sampling.py", line 267, in freeze
+    self._categorical.freeze(),
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/categorical_sampling.py", line 176, in freeze
+    return CategoricalPreferences(
+           ^^^^^^^^^^^^^^^^^^^^^^^
+  File "<string>", line 9, in __init__
+  File "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/categorical_preferences.py", line 256, in __post_init__
+    index = _choose_cumulative(draw.unit, cumulative[draw.preference])
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/categorical_preferences.py", line 30, in _choose_cumulative
+    threshold = Fraction(unit) * cumulative[-1]
+                ^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/fractions.py", line 225, in __new__
+    elif isinstance(numerator, numbers.Rational):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen abc>", line 119, in __instancecheck__
+KeyboardInterrupt

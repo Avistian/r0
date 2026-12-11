@@ -1,0 +1,5 @@
+{
+  "returncode": 0,
+  "stdout": "{\"family\": \"analytic/composition\", \"task_type\": \"multiclass\", \"status\": \"PASS\", \"seconds\": 0.018172219992266037, \"eligible\": true}\n",
+  "stderr": ""
+}

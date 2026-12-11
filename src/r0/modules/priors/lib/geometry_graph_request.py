@@ -53,7 +53,13 @@ class GeometryGraphRequest:
         }.get(type(self))
         if (
             expected_version is None
-            or self.version != expected_version
+            or (
+                self.version != expected_version
+                and not (
+                    type(self) is GeometryGraphRequest
+                    and self.version == "geometry-graph-bounded-activations-v1"
+                )
+            )
             or type(self.topology)
             not in (
                 CauchyGraphPrior,

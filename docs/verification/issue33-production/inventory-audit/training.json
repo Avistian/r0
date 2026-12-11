@@ -1,0 +1,33 @@
+{
+  "training": {
+    "status": "PASS",
+    "learning_acceptance": "NOT_RUN",
+    "run_id": "6774b947c25243b4bcf373f356e31a01",
+    "attempt_id": "3ef404f4af294a65adeeea378fe74168",
+    "steps": 2,
+    "tasks": 4,
+    "examples": 28,
+    "checkpoint": "/tmp/r0-final-inventory-training/checkpoints/step-00000002-3c579a564b56435f9b1f16bc0c362215",
+    "budget": {
+      "active_since": null,
+      "identity": "bf60668648fd4527bc1880dd65c3934d",
+      "limits": {
+        "memory_bytes": 2147483648,
+        "seconds": 120.0,
+        "steps": 2
+      },
+      "owner_token": null,
+      "peak_memory_bytes": 533856256,
+      "reserved_seconds": 0.0,
+      "seconds": 0.4817350310040638,
+      "unknown_seconds_charged": 0.0,
+      "updates": 2,
+      "version": 2
+    },
+    "gpu_peak_bytes": null
+  },
+  "prepared_supply": {
+    "status": "INSUFFICIENT_EVIDENCE",
+    "measured_updates": 0
+  }
+}

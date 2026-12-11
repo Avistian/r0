@@ -1,0 +1,45 @@
+[
+  {
+    "kind": "exp",
+    "calibration_id": "mlp-stage-1a3fa112852efab066529204bc4b994d9563a6b5809b7bfcfc86c4282eaea3d8",
+    "shape": [
+      4096,
+      52
+    ],
+    "input_abs_max": 0.5762329898616833,
+    "argument_max": 9.004241903664127,
+    "output_abs_max": 159.15633575165745
+  },
+  {
+    "kind": "exp",
+    "calibration_id": "mlp-stage-aa817ff81f2ea142fb2479acd0388b7262c93f241aaa2016f9dc6f5f81c76021",
+    "shape": [
+      4096,
+      18
+    ],
+    "input_abs_max": 80.44933390473383,
+    "argument_max": 158.63579262537584,
+    "output_abs_max": 4.047863637590434e+64
+  },
+  {
+    "kind": "elu",
+    "calibration_id": "mlp-stage-5060b6a38b637c78bdba77b22d87cee5429abfe0c89142abcb2722dd6c33ff39",
+    "shape": [
+      4096,
+      18
+    ],
+    "input_abs_max": 1.798542237759846e+64,
+    "argument_max": 3.1154037639185746e+64,
+    "output_abs_max": 4.302588911110153e+64
+  },
+  {
+    "kind": "exp",
+    "calibration_id": "mlp-stage-069d3d66a5ea1e0a93dd466aaf129ce719a0ed1aad56bd756f6b7869a33d5d69",
+    "shape": [
+      4096,
+      18
+    ],
+    "input_abs_max": 2.2771925147335999e+64,
+    "argument_max": 3.231927209336967e+64
+  }
+]

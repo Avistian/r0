@@ -1,0 +1,110 @@
+{
+  "samples": 15,
+  "frames": [
+    {
+      "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/joint_plan_bindings.py",
+      "line": 39,
+      "function": "<genexpr>"
+    },
+    {
+      "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/joint_plan_bindings.py",
+      "line": 30,
+      "function": "operation_events"
+    },
+    {
+      "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/joint_function_plans.py",
+      "line": 221,
+      "function": "validate"
+    },
+    {
+      "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/parent_composition_plans.py",
+      "line": 172,
+      "function": "validate"
+    },
+    {
+      "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/parent_function_realization.py",
+      "line": 49,
+      "function": "validate"
+    },
+    {
+      "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/i2_parent_frozen.py",
+      "line": 20,
+      "function": "frozen_parent_from_dict"
+    },
+    {
+      "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/i2_converted_frozen.py",
+      "line": 29,
+      "function": "__init__"
+    },
+    {
+      "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/i2_typed_batch_decoding.py",
+      "line": 35,
+      "function": "i2_typed_batch_from_dict"
+    },
+    {
+      "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/record_cost_scope.py",
+      "line": 15,
+      "function": "wrapped"
+    },
+    {
+      "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/i2_typed_batch_geometry.py",
+      "line": 103,
+      "function": "validate_custody"
+    },
+    {
+      "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/i2_typed_batch_output.py",
+      "line": 16,
+      "function": "generate_i2_typed_batch"
+    },
+    {
+      "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/recursive_population_dispatch.py",
+      "line": 166,
+      "function": "generate_population_recipe"
+    },
+    {
+      "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/generate.py",
+      "line": 265,
+      "function": "generate_task"
+    },
+    {
+      "file": "/tmp/r0-typed-i2-relaxed-regression-10/r0_i2_comparison_request.py",
+      "line": 97,
+      "function": "run_worker"
+    },
+    {
+      "file": "/tmp/r0-typed-i2-relaxed-regression-10/benchmark_tabicl_reference.py",
+      "line": 54,
+      "function": "worker"
+    },
+    {
+      "file": "/tmp/r0-typed-i2-relaxed-regression-10/benchmark_tabicl_reference.py",
+      "line": 245,
+      "function": "main"
+    },
+    {
+      "file": "/tmp/r0-typed-i2-relaxed-regression-10/benchmark_tabicl_reference.py",
+      "line": 1,
+      "function": "<module>"
+    },
+    {
+      "file": "<frozen runpy>",
+      "line": 65,
+      "function": "_run_code"
+    },
+    {
+      "file": "<frozen runpy>",
+      "line": 91,
+      "function": "_run_module_code"
+    },
+    {
+      "file": "<frozen runpy>",
+      "line": 262,
+      "function": "run_path"
+    },
+    {
+      "file": "/tmp/r0-sampleprofile-child.py",
+      "line": 1,
+      "function": "<module>"
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "git_head": "037182bf197347092c8d27017231f24d7d574b3b",
+  "report_sha256": "f6851e1829995497c63361fc3b918515f4e2f42043b5f325e58e3eaebb039dcf",
+  "manifest_sha256": "6018fc2e19e45eafc9c864e4cb714dd5fca5e017a9950fe6699799945f430844",
+  "source_patch_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "status": "PASS",
+  "comparison_cases": 21,
+  "consumed_targets": 5376,
+  "retained_archives_checked": 114,
+  "hosted_gpu": "NOT_RUN",
+  "scope": "raw event arithmetic, cross-mode content/order, archive receipts and rollback counts"
+}

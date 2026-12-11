@@ -1,0 +1,426 @@
+{
+  "source_commit": "5cbfd7911897f727e858bafab0ebc4eca513a97c",
+  "source_head_after": "5cbfd7911897f727e858bafab0ebc4eca513a97c",
+  "source_dirty_after": "",
+  "python": "3.12.3 (main, Nov 25 2026, 18:13:16) [GCC 13.3.0]",
+  "platform": "Linux-6.6.87.2-microsoft-standard-WSL2-aarch64-with-glibc2.39",
+  "driver_sha256": "87af7d83b4a76f10545f00f241f36ee6f08e0bf63255de37372481a50ed26860",
+  "environment": {
+    "CUDA_VISIBLE_DEVICES": "",
+    "OMP_NUM_THREADS": "1",
+    "OPENBLAS_NUM_THREADS": "1",
+    "MKL_NUM_THREADS": "1",
+    "NUMEXPR_NUM_THREADS": "1",
+    "VECLIB_MAXIMUM_THREADS": "1",
+    "HF_HUB_OFFLINE": "1",
+    "TRANSFORMERS_OFFLINE": "1",
+    "PYTHONDONTWRITEBYTECODE": "1",
+    "PYTHONHASHSEED": "0"
+  },
+  "rss_limit_bytes": 4294967296,
+  "rss_cap_semantics": "Linux /proc polling at 50ms; transient overshoot possible",
+  "dependency_provenance": [
+    {
+      "path": "/home/avist/.cache/uv/archive-v0/nzWpy-rqtHbjsH_vrM-On",
+      "files": 31,
+      "bytes": 232570,
+      "sha256": "019d850d2376224f02b4d2151e3ba0a0e0755351b68aa34c89a18cc56f0003c4"
+    },
+    {
+      "path": "/home/avist/.cache/uv/archive-v0/G8Ru9xyaDAFXwG4QYv_q6",
+      "files": 16,
+      "bytes": 691641,
+      "sha256": "09da8f7deec1379c1b1a181fd46e25f510305e1171763781cca153ab4f3327a2"
+    },
+    {
+      "path": "/home/avist/.cache/uv/archive-v0/hDuW3Ah8R3_x1Y3NHaPrZ",
+      "files": 31,
+      "bytes": 11502579,
+      "sha256": "9197c70f784a0b38ffe9a3300809476344998d37774d9cec646c545b4e942753"
+    }
+  ],
+  "timing_boundary": "public get_batch including native retry, filter and batch assembly",
+  "network_policy": "Python socket audit blocked; Hugging Face offline; no model loading",
+  "scope": "Single-dataset batch. Fixed requests use binary classification and 50% train; stage1 uses native feature/class/split laws but batch size one. Active columns may be fewer than requested. Native float32; not identical to r0 geometry's law or float64.",
+  "status": "COMPLETED",
+  "task": "classification",
+  "raw_report": "/tmp/r0-tabicl-fixed-classification-10-rss/report.json",
+  "versions": {
+    "torch": "2.15.0+cpu",
+    "numpy": "2.5.5",
+    "scipy": "1.18.1",
+    "scikit-learn": "1.9.1",
+    "einops": "0.8.2",
+    "psutil": "7.2.2",
+    "xgboost-cpu": "3.4.1"
+  },
+  "settings": {
+    "regression": false,
+    "prior_type": "graph_scm",
+    "batch_size": 1,
+    "batch_size_per_gp": 1,
+    "min_features": 64,
+    "max_features": 64,
+    "max_classes": 2,
+    "max_seq_len": 1024,
+    "min_train_size": 0.5,
+    "max_train_size": 0.5,
+    "seq_len_per_gp": false,
+    "n_jobs": 1,
+    "num_threads_per_generate": 1,
+    "device": "cpu"
+  },
+  "prior_config": {
+    "add_gaussian_noise": false,
+    "use_node_feature_importance": true,
+    "use_node_importance": true,
+    "use_node_l2_norm": true,
+    "allow_act_warping": false,
+    "allow_kumaraswamy_warping": true,
+    "disallow_y_warping": false,
+    "max_discretization_cardinality": 256,
+    "filter_unpredictable_datasets": true,
+    "filter_unpredictable_graphs": true,
+    "min_n_nodes": 2,
+    "max_n_nodes": 32,
+    "cauchy_dag_offset": 0.0,
+    "meta_sampling_mode": "meta",
+    "random_matrix_types": "default",
+    "fct_types": "default",
+    "multi_fct_types": "default",
+    "cat_modes": "default",
+    "random_weights_types": "simple",
+    "subsample_feature_nodes": true,
+    "seq_lens_multiple_of": 1,
+    "use_corrected_num_converters": false,
+    "use_corrected_cat_sizes": false,
+    "ensure_iid": false,
+    "remove_trivial_datasets": false,
+    "trivial_dataset_threshold": 0.05,
+    "use_corrected_cat_meta_sampling": false
+  },
+  "results": [
+    {
+      "seed": 173,
+      "status": "ACCEPTED",
+      "generation_wall_seconds": 0.6129519870009972,
+      "generation_cpu_seconds": 0.5993826999999996,
+      "setup_seconds": 2.1624669209995773,
+      "process_seconds": 3.304796901997179,
+      "peak_rss_bytes": 479363072,
+      "shape": [
+        1,
+        1024,
+        64
+      ],
+      "active_features": [
+        60
+      ],
+      "dtype": "torch.float32",
+      "arrays_sha256": "cf8bef41eec3287a4813505ae3e9f51918d0016d040183df94faa4567bb200c2",
+      "finite": true,
+      "target_shape": [
+        1,
+        1024
+      ],
+      "lengths": [
+        1024
+      ],
+      "train_sizes": [
+        512
+      ],
+      "exit_code": 0
+    },
+    {
+      "seed": 174,
+      "status": "ACCEPTED",
+      "generation_wall_seconds": 0.5649656230089022,
+      "generation_cpu_seconds": 0.5562403000000002,
+      "setup_seconds": 2.004703051992692,
+      "process_seconds": 3.099573332001455,
+      "peak_rss_bytes": 484003840,
+      "shape": [
+        1,
+        1024,
+        64
+      ],
+      "active_features": [
+        64
+      ],
+      "dtype": "torch.float32",
+      "arrays_sha256": "e7adea1beeb4130f2fd44d5adac041fda86513c951b0abf8db28d064df278c84",
+      "finite": true,
+      "target_shape": [
+        1,
+        1024
+      ],
+      "lengths": [
+        1024
+      ],
+      "train_sizes": [
+        512
+      ],
+      "exit_code": 0
+    },
+    {
+      "seed": 175,
+      "status": "ACCEPTED",
+      "generation_wall_seconds": 0.16997692400764208,
+      "generation_cpu_seconds": 0.16403260000000008,
+      "setup_seconds": 2.0787648349942174,
+      "process_seconds": 2.8494982400006847,
+      "peak_rss_bytes": 437727232,
+      "shape": [
+        1,
+        1024,
+        64
+      ],
+      "active_features": [
+        55
+      ],
+      "dtype": "torch.float32",
+      "arrays_sha256": "9ba05f43dccef8aaff85eecdf651094c6a0b1874ef9910313a8c9a23275774e1",
+      "finite": true,
+      "target_shape": [
+        1,
+        1024
+      ],
+      "lengths": [
+        1024
+      ],
+      "train_sizes": [
+        512
+      ],
+      "exit_code": 0
+    },
+    {
+      "seed": 176,
+      "status": "ACCEPTED",
+      "generation_wall_seconds": 0.11988602399651427,
+      "generation_cpu_seconds": 0.12271300000000007,
+      "setup_seconds": 2.0520955649990356,
+      "process_seconds": 2.6741965340042952,
+      "peak_rss_bytes": 437231616,
+      "shape": [
+        1,
+        1024,
+        64
+      ],
+      "active_features": [
+        64
+      ],
+      "dtype": "torch.float32",
+      "arrays_sha256": "4b57a53efafd1dcf8e9360a691b4add90bc03374d8edffbfc59b603b030b3a23",
+      "finite": true,
+      "target_shape": [
+        1,
+        1024
+      ],
+      "lengths": [
+        1024
+      ],
+      "train_sizes": [
+        512
+      ],
+      "exit_code": 0
+    },
+    {
+      "seed": 177,
+      "status": "ACCEPTED",
+      "generation_wall_seconds": 0.21844121000322048,
+      "generation_cpu_seconds": 0.22079329999999997,
+      "setup_seconds": 1.9998115199996391,
+      "process_seconds": 2.8305813899933128,
+      "peak_rss_bytes": 443928576,
+      "shape": [
+        1,
+        1024,
+        64
+      ],
+      "active_features": [
+        64
+      ],
+      "dtype": "torch.float32",
+      "arrays_sha256": "223fec748c66a208b11f27caa1e4f2ab2ed6b3d612e2193c6c13780b84831a3c",
+      "finite": true,
+      "target_shape": [
+        1,
+        1024
+      ],
+      "lengths": [
+        1024
+      ],
+      "train_sizes": [
+        512
+      ],
+      "exit_code": 0
+    },
+    {
+      "seed": 178,
+      "status": "ACCEPTED",
+      "generation_wall_seconds": 0.702516666991869,
+      "generation_cpu_seconds": 0.7031985999999999,
+      "setup_seconds": 2.070541635999689,
+      "process_seconds": 3.336302777999663,
+      "peak_rss_bytes": 477278208,
+      "shape": [
+        1,
+        1024,
+        64
+      ],
+      "active_features": [
+        63
+      ],
+      "dtype": "torch.float32",
+      "arrays_sha256": "50333a40794d3d32502cded3bb9a49116082f6acc37e01a6c752a211378eb167",
+      "finite": true,
+      "target_shape": [
+        1,
+        1024
+      ],
+      "lengths": [
+        1024
+      ],
+      "train_sizes": [
+        512
+      ],
+      "exit_code": 0
+    },
+    {
+      "seed": 179,
+      "status": "ACCEPTED",
+      "generation_wall_seconds": 0.29544367600465193,
+      "generation_cpu_seconds": 0.2940529999999999,
+      "setup_seconds": 1.9262858349975431,
+      "process_seconds": 2.7891888710000785,
+      "peak_rss_bytes": 450768896,
+      "shape": [
+        1,
+        1024,
+        64
+      ],
+      "active_features": [
+        64
+      ],
+      "dtype": "torch.float32",
+      "arrays_sha256": "c58eb0e42716a00ca39a3e03983e3d1fa25e5567244786254bc4ecb04d2fec72",
+      "finite": true,
+      "target_shape": [
+        1,
+        1024
+      ],
+      "lengths": [
+        1024
+      ],
+      "train_sizes": [
+        512
+      ],
+      "exit_code": 0
+    },
+    {
+      "seed": 180,
+      "status": "ACCEPTED",
+      "generation_wall_seconds": 0.3616477049945388,
+      "generation_cpu_seconds": 0.3582435999999998,
+      "setup_seconds": 2.076237425993895,
+      "process_seconds": 2.938506373000564,
+      "peak_rss_bytes": 463577088,
+      "shape": [
+        1,
+        1024,
+        64
+      ],
+      "active_features": [
+        64
+      ],
+      "dtype": "torch.float32",
+      "arrays_sha256": "35e5b4ffaedfb5196a934f78d16db78be6cb41fc543d0e672dce9c2619c199c6",
+      "finite": true,
+      "target_shape": [
+        1,
+        1024
+      ],
+      "lengths": [
+        1024
+      ],
+      "train_sizes": [
+        512
+      ],
+      "exit_code": 0
+    },
+    {
+      "seed": 181,
+      "status": "ACCEPTED",
+      "generation_wall_seconds": 0.12435651299892925,
+      "generation_cpu_seconds": 0.12283809999999984,
+      "setup_seconds": 1.9340307590027805,
+      "process_seconds": 2.592584875994362,
+      "peak_rss_bytes": 437231616,
+      "shape": [
+        1,
+        1024,
+        64
+      ],
+      "active_features": [
+        62
+      ],
+      "dtype": "torch.float32",
+      "arrays_sha256": "02823bd3a66f4318c8ec284647bbfbb84716d39a8a1d538c6680cb06ea2fdd8c",
+      "finite": true,
+      "target_shape": [
+        1,
+        1024
+      ],
+      "lengths": [
+        1024
+      ],
+      "train_sizes": [
+        512
+      ],
+      "exit_code": 0
+    },
+    {
+      "seed": 182,
+      "status": "ACCEPTED",
+      "generation_wall_seconds": 0.8104323860025033,
+      "generation_cpu_seconds": 0.7982745999999998,
+      "setup_seconds": 1.9552400410029804,
+      "process_seconds": 3.305631449999055,
+      "peak_rss_bytes": 465956864,
+      "shape": [
+        1,
+        1024,
+        64
+      ],
+      "active_features": [
+        62
+      ],
+      "dtype": "torch.float32",
+      "arrays_sha256": "33b96e7771e8e4688506231fcfda39eed5124d9a85f2379e79080ae7f22c2cf6",
+      "finite": true,
+      "target_shape": [
+        1,
+        1024
+      ],
+      "lengths": [
+        1024
+      ],
+      "train_sizes": [
+        512
+      ],
+      "exit_code": 0
+    }
+  ],
+  "median_seconds": 0.32854569049959537,
+  "mean_seconds": 0.3980618715009768,
+  "module_files": {
+    "tabicl": "/tmp/r0-tabicl-official-5cbfd79/src/tabicl/__init__.py",
+    "numpy": "/home/avist/Projects/r0/.venv/lib/python3.12/site-packages/numpy/__init__.py",
+    "torch": "/home/avist/Projects/r0/.venv/lib/python3.12/site-packages/torch/__init__.py",
+    "sklearn": "/home/avist/Projects/r0/.venv/lib/python3.12/site-packages/sklearn/__init__.py",
+    "scipy": "/home/avist/Projects/r0/.venv/lib/python3.12/site-packages/scipy/__init__.py",
+    "einops": "/home/avist/.cache/uv/archive-v0/nzWpy-rqtHbjsH_vrM-On/einops/__init__.py",
+    "psutil": "/home/avist/.cache/uv/archive-v0/G8Ru9xyaDAFXwG4QYv_q6/psutil/__init__.py",
+    "xgboost": "/home/avist/Projects/r0/.venv/lib/python3.12/site-packages/xgboost/__init__.py"
+  }
+}

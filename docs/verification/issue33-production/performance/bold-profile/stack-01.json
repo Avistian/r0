@@ -1,0 +1,80 @@
+{
+  "samples": 44,
+  "frames": [
+    {
+      "file": "/usr/lib/python3.12/json/encoder.py",
+      "line": 205,
+      "function": "iterencode"
+    },
+    {
+      "file": "/usr/lib/python3.12/json/encoder.py",
+      "line": 183,
+      "function": "encode"
+    },
+    {
+      "file": "/usr/lib/python3.12/json/__init__.py",
+      "line": 183,
+      "function": "dumps"
+    },
+    {
+      "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/representatives.py",
+      "line": 18,
+      "function": "encode"
+    },
+    {
+      "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/i2_typed_batch_output.py",
+      "line": 16,
+      "function": "generate_i2_typed_batch"
+    },
+    {
+      "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/recursive_population_dispatch.py",
+      "line": 166,
+      "function": "generate_population_recipe"
+    },
+    {
+      "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/generate.py",
+      "line": 265,
+      "function": "generate_task"
+    },
+    {
+      "file": "/tmp/r0-typed-i2-relaxed-regression-10/r0_i2_comparison_request.py",
+      "line": 97,
+      "function": "run_worker"
+    },
+    {
+      "file": "/tmp/r0-typed-i2-relaxed-regression-10/benchmark_tabicl_reference.py",
+      "line": 54,
+      "function": "worker"
+    },
+    {
+      "file": "/tmp/r0-typed-i2-relaxed-regression-10/benchmark_tabicl_reference.py",
+      "line": 245,
+      "function": "main"
+    },
+    {
+      "file": "/tmp/r0-typed-i2-relaxed-regression-10/benchmark_tabicl_reference.py",
+      "line": 1,
+      "function": "<module>"
+    },
+    {
+      "file": "<frozen runpy>",
+      "line": 65,
+      "function": "_run_code"
+    },
+    {
+      "file": "<frozen runpy>",
+      "line": 91,
+      "function": "_run_module_code"
+    },
+    {
+      "file": "<frozen runpy>",
+      "line": 262,
+      "function": "run_path"
+    },
+    {
+      "file": "/tmp/r0-sampleprofile-child.py",
+      "line": 1,
+      "function": "<module>"
+    }
+  ]
+}

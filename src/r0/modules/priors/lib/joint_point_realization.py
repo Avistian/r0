@@ -17,6 +17,10 @@ _DEFAULT_LIMITS = CausalLimits()
 
 
 def frozen_matrix(values: NDArray[np.float64]) -> Matrix:
+    if type(values) is np.ndarray and values.ndim == 2 and values.dtype == np.dtype(np.float64):
+        # Convert native float64 scalars in C, retaining one temporary row only.
+        # Other dtypes/subclasses keep their original scalar conversion behavior.
+        return tuple(tuple(row.tolist()) for row in values)
     return tuple(tuple(float(value) for value in row) for row in values)
 
 

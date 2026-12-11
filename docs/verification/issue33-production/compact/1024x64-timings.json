@@ -1,0 +1,122 @@
+[
+  {
+    "transport": "replay",
+    "repeat": 0,
+    "open_seconds": 0.0990252369956579,
+    "read_seconds": 1.9215411020122701,
+    "tasks": [
+      {
+        "stratum": "graph/lin-1024x64",
+        "seconds": 1.9058566029998474,
+        "rows": 1024,
+        "features": 64
+      },
+      {
+        "stratum": "linear-1024x64",
+        "seconds": 0.0156762849946972,
+        "rows": 1024,
+        "features": 64
+      }
+    ]
+  },
+  {
+    "transport": "compact",
+    "repeat": 0,
+    "open_seconds": 0.002556566003477201,
+    "read_seconds": 0.03805117199954111,
+    "tasks": [
+      {
+        "stratum": "graph/lin-1024x64",
+        "seconds": 0.01941711999825202,
+        "rows": 1024,
+        "features": 64
+      },
+      {
+        "stratum": "linear-1024x64",
+        "seconds": 0.018626439006766304,
+        "rows": 1024,
+        "features": 64
+      }
+    ]
+  },
+  {
+    "transport": "compact",
+    "repeat": 1,
+    "open_seconds": 0.001151011005276814,
+    "read_seconds": 0.03416788899630774,
+    "tasks": [
+      {
+        "stratum": "graph/lin-1024x64",
+        "seconds": 0.017577104998053983,
+        "rows": 1024,
+        "features": 64
+      },
+      {
+        "stratum": "linear-1024x64",
+        "seconds": 0.016586476005613804,
+        "rows": 1024,
+        "features": 64
+      }
+    ]
+  },
+  {
+    "transport": "replay",
+    "repeat": 1,
+    "open_seconds": 0.1131411480018869,
+    "read_seconds": 2.039754104000167,
+    "tasks": [
+      {
+        "stratum": "graph/lin-1024x64",
+        "seconds": 2.02480366898817,
+        "rows": 1024,
+        "features": 64
+      },
+      {
+        "stratum": "linear-1024x64",
+        "seconds": 0.014945026006898843,
+        "rows": 1024,
+        "features": 64
+      }
+    ]
+  },
+  {
+    "transport": "replay",
+    "repeat": 2,
+    "open_seconds": 0.11000180899281986,
+    "read_seconds": 1.9083740930072963,
+    "tasks": [
+      {
+        "stratum": "graph/lin-1024x64",
+        "seconds": 1.8915642200008733,
+        "rows": 1024,
+        "features": 64
+      },
+      {
+        "stratum": "linear-1024x64",
+        "seconds": 0.016803359001642093,
+        "rows": 1024,
+        "features": 64
+      }
+    ]
+  },
+  {
+    "transport": "compact",
+    "repeat": 2,
+    "open_seconds": 0.0013262829888844863,
+    "read_seconds": 0.03957534300570842,
+    "tasks": [
+      {
+        "stratum": "graph/lin-1024x64",
+        "seconds": 0.024560637000831775,
+        "rows": 1024,
+        "features": 64
+      },
+      {
+        "stratum": "linear-1024x64",
+        "seconds": 0.015009595997980796,
+        "rows": 1024,
+        "features": 64
+      }
+    ]
+  }
+]

@@ -1,0 +1,52 @@
+{
+  "scope": "Official pinned prior reference only, no r0 speed ratio",
+  "date": "2026-12-11",
+  "runs": [
+    {
+      "task": "regression",
+      "record": "regression.json",
+      "accepted": 10,
+      "median_seconds": 0.2749147169961361,
+      "mean_seconds": 0.3819232179012033
+    },
+    {
+      "task": "classification",
+      "record": "classification.json",
+      "accepted": 10,
+      "median_seconds": 0.32854569049959537,
+      "mean_seconds": 0.3980618715009768
+    }
+  ],
+  "r0_cohorts": [
+    {
+      "protocol": "initial",
+      "task": "regression",
+      "record": "r0-initial-regression/metadata.json"
+    },
+    {
+      "protocol": "initial",
+      "task": "classification",
+      "record": "r0-initial-classification/metadata.json"
+    },
+    {
+      "protocol": "relaxed",
+      "task": "regression",
+      "record": "r0-relaxed-regression/metadata.json"
+    },
+    {
+      "protocol": "relaxed",
+      "task": "classification",
+      "record": "r0-relaxed-classification/metadata.json"
+    }
+  ],
+  "schema_diagnostics": [
+    {
+      "task": "regression",
+      "record": "schema-regression/metadata.json"
+    },
+    {
+      "task": "classification",
+      "record": "schema-classification/metadata.json"
+    }
+  ]
+}

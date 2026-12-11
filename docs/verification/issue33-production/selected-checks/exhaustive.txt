@@ -1,0 +1,10 @@
+python3 scripts/run_check.py python scripts/test_shards.py --parallel --out /tmp/r0-selected-exhaustive --count 8
+shard 0: exit 0: 1312 passed, 8262 deselected in 1379.53s (0:22:59)
+shard 1: exit 0: 1165 passed, 8409 deselected, 1 warning in 1384.53s (0:23:04)
+shard 2: exit 0: 1224 passed, 8350 deselected in 1247.20s (0:20:47)
+shard 3: exit 0: 1180 passed, 8394 deselected, 26 warnings in 1252.83s (0:20:52)
+shard 4: exit 0: 1033 passed, 8541 deselected in 1315.83s (0:21:55)
+shard 5: exit 0: 1123 passed, 8451 deselected, 2 warnings in 1370.08s (0:22:50)
+shard 6: exit 0: 1268 passed, 1 skipped, 8305 deselected, 28 warnings in 1422.96s (0:23:42)
+shard 7: exit 0: 1268 passed, 8306 deselected, 1 warning in 1329.42s (0:22:09)
+PASS: 9574 test cases executed exactly once across 8 shards

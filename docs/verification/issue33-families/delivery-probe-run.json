@@ -1,0 +1,39 @@
+{
+  "scope": "Operator-recorded source and process order; not embedded worker attestation.",
+  "baseline_revision": "39ba3d052d3df1a3ee9e6ea75b50aec8a8feec2e",
+  "runtime_sha256": {
+    "before": "bd646ceaa0c2b23f695a5f959d910b94fac97b7436ee7cf9a470c8beed626e23",
+    "after": "5484caecf9655d530130b80202d7bfd15eb7e9b80b64d0596d479350e4dcf32e"
+  },
+  "probe_sha256": "bbebdd95118e90a9c4a68987643af8b4d8e6f2128abb5dbd5b7c6e8ab58e5d17",
+  "interpreter": "/home/avist/Projects/r0/.venv/bin/python",
+  "environment": {
+    "OMP_NUM_THREADS": "1",
+    "OPENBLAS_NUM_THREADS": "1",
+    "MKL_NUM_THREADS": "1"
+  },
+  "block_order": [
+    [
+      "before",
+      "after"
+    ],
+    [
+      "after",
+      "before"
+    ],
+    [
+      "before",
+      "after"
+    ],
+    [
+      "after",
+      "before"
+    ],
+    [
+      "before",
+      "after"
+    ]
+  ],
+  "warmup_tasks_per_stratum": 1,
+  "measured_repeats_per_fixed_task": 5
+}

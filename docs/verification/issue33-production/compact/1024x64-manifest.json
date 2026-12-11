@@ -1,0 +1,73 @@
+{
+  "tasks": [
+    {
+      "stratum": "graph/lin-1024x64",
+      "request": {
+        "recipe": {
+          "rows": 64,
+          "features": 8,
+          "signal_features": 8,
+          "active_features": 4,
+          "context_rows": 48,
+          "split": 0,
+          "noise_ratio": 0.0,
+          "task_type": "regression",
+          "classes": 0,
+          "separation": 1.0,
+          "class_offsets": [],
+          "version": "linear-v1"
+        },
+        "seed": 173,
+        "count": 1,
+        "max_seconds": 120,
+        "max_bytes": 134217728,
+        "start": 0,
+        "group_size": 1,
+        "device": "cpu",
+        "sampling": null,
+        "causal_limits": {
+          "nodes": 1024,
+          "node_channels": 1024,
+          "total_channels": 8192,
+          "parameters": 8000000,
+          "working_bytes": 8589934592
+        },
+        "construction": {
+          "controls_json": "{\"addressing\":{\"engine\":\"PCG64\",\"group_size\":1,\"logical_batch_size\":1,\"seed\":0,\"subgroup_size\":null,\"version\":\"tabicl-logical-addressing-r0-v1\"},\"mechanism\":{\"construction\":{\"controls\":{\"source\":{\"calibration_rows\":64,\"function_prior\":{\"discretization_centers\":null,\"frequencies\":256,\"functions\":\"lin\",\"matrix\":{\"families\":[\"gaussian\",\"importance\",\"factorized\",\"kernel\",\"transformed\"],\"scalarization\":\"scalarized-weight-batches-v1\",\"simple_families\":[\"gaussian\",\"importance\",\"factorized\",\"kernel\"],\"vector_family\":\"polynomial\",\"version\":\"joint-matrix-prior-v1\"},\"max_discretization_cardinality\":256,\"version\":\"joint-function-prior-v1\"},\"mode\":\"meta\",\"nodes\":6,\"offset\":0,\"root_families\":[\"gaussian\",\"uniform\",\"ball\",\"covariance\"],\"subsample\":true,\"task\":{\"$dimension\":\"task\"},\"topology\":\"geometry\",\"width_prior\":{\"high\":32,\"low\":1,\"version\":\"joint-width-prior-v1\"}},\"topology\":\"per-task\",\"version\":\"per-task-construction-v1\"},\"seed\":0}},\"shape\":{\"log_n_features\":false,\"log_seq_len\":false,\"max_features\":64,\"max_seq_len\":1024,\"max_train_size\":0.5,\"min_features\":64,\"min_seq_len\":null,\"min_train_size\":0.5,\"raw_limits\":{\"draws\":100000,\"numbers\":1000000,\"state_bytes\":1048576,\"working_bytes\":268435456},\"replay_small\":false,\"seq_len_per_gp\":false,\"seq_lens_multiple_of\":1,\"version\":\"tabicl-9530bd6-shape-options-v1\"},\"task\":{\"active_features\":4,\"class_offsets\":[],\"classes\":0,\"context_rows\":48,\"features\":8,\"noise_ratio\":0.0,\"rows\":64,\"separation\":1.0,\"signal_features\":8,\"split\":0,\"task_type\":\"regression\",\"version\":\"linear-v1\"},\"topology\":\"dataset-family\",\"version\":\"dataset-family-r0-v1\"}",
+          "seed": 0
+        },
+        "observation": null
+      }
+    },
+    {
+      "stratum": "linear-1024x64",
+      "request": {
+        "recipe": {
+          "rows": 1024,
+          "features": 64,
+          "signal_features": 64,
+          "active_features": 64,
+          "context_rows": 512,
+          "split": 0,
+          "noise_ratio": 0.0,
+          "task_type": "regression",
+          "classes": 0,
+          "separation": 1.0,
+          "class_offsets": [],
+          "version": "linear-v1"
+        },
+        "seed": 173,
+        "count": 1,
+        "max_seconds": 60,
+        "max_bytes": 134217728,
+        "start": 1,
+        "group_size": 64,
+        "device": "cpu",
+        "sampling": null,
+        "causal_limits": null,
+        "construction": null,
+        "observation": null
+      }
+    }
+  ]
+}

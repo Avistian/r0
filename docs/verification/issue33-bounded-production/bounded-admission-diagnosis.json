@@ -1,0 +1,17 @@
+{
+  "error": "I2 geometry runtime aggregate limits exceeded",
+  "count": 498703,
+  "storage": 32739031,
+  "runtime_report": {
+    "nodes": 7,
+    "largest_node_channels": 256,
+    "total_channels": 132,
+    "parameters": 41463,
+    "estimated_analysis_bytes": 473088,
+    "estimated_working_bytes": 2383482980
+  },
+  "required_parameters": 540166,
+  "required_working_bytes": 9664888044,
+  "cap_parameters": 8000000,
+  "cap_working_bytes": 8589934592
+}

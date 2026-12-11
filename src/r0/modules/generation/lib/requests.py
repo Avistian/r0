@@ -277,6 +277,7 @@ def selected_recipe(request: RunRequest, task_id: int) -> Recipe:
         task=request.recipe,
         seed=request.seed,
         task_id=task_id,
+        limits=request.causal_limits,
     )
 
 

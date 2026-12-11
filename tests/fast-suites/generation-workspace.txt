@@ -1,0 +1,2 @@
+tests/priors/test_kernel_point_scale_reuse.py
+tests/priors/test_gp_workspace.py

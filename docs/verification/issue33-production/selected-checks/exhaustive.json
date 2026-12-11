@@ -1,0 +1,98 @@
+{
+  "status": "PASS",
+  "tested_git_head": "00943c466970c79cccdb7c9040ef7178d62215db",
+  "cases": 9574,
+  "passed": 9573,
+  "skipped": 1,
+  "exactly_once": true,
+  "raw_receipts_root": "/tmp/r0-selected-exhaustive",
+  "beta_scalar_finished": [
+    "tests/priors/test_network_beta_scalars.py::test_beta_invalid_laws_rejected[changes0]",
+    "tests/priors/test_network_beta_scalars.py::test_beta_invalid_laws_rejected[changes1]",
+    "tests/priors/test_network_beta_scalars.py::test_beta_invalid_laws_rejected[changes2]",
+    "tests/priors/test_network_beta_scalars.py::test_beta_invalid_laws_rejected[changes3]",
+    "tests/priors/test_network_beta_scalars.py::test_beta_invalid_laws_rejected[changes4]",
+    "tests/priors/test_network_beta_scalars.py::test_beta_invalid_laws_rejected[changes5]",
+    "tests/priors/test_network_beta_scalars.py::test_beta_invalid_laws_rejected[changes6]",
+    "tests/priors/test_network_beta_scalars.py::test_beta_invalid_laws_rejected[changes7]",
+    "tests/priors/test_network_beta_scalars.py::test_beta_operational_rejection_restores_all_streams",
+    "tests/priors/test_network_beta_scalars.py::test_beta_scaling_rounding_and_exact_stream_oracle[MT19937]",
+    "tests/priors/test_network_beta_scalars.py::test_beta_scaling_rounding_and_exact_stream_oracle[PCG64]",
+    "tests/priors/test_network_beta_scalars.py::test_beta_scaling_rounding_and_exact_stream_oracle[Philox]",
+    "tests/priors/test_network_beta_scalars.py::test_old_scalar_wire_shape_has_no_beta_fields"
+  ],
+  "shards": [
+    {
+      "index": 0,
+      "exitstatus": 0,
+      "selected": 1312,
+      "finished": 1312,
+      "receipt_sha256": "5ca0a8155c25824edadf7c99a60f7621d6e86688c756982edb1c2a4f4c2091c5",
+      "log_sha256": "ed3e5fbfbea668b5ab89317e4f756f43e8602ec56357c116975a0ea358a51785",
+      "summary": "1312 passed, 8262 deselected in 1379.53s (0:22:59)"
+    },
+    {
+      "index": 1,
+      "exitstatus": 0,
+      "selected": 1165,
+      "finished": 1165,
+      "receipt_sha256": "37d45ef6e22e8c9015cc0a8616976576b39bbf733bda1330e79328f95abdd61b",
+      "log_sha256": "4999e6e7f2c5fd8437f9cf54dc5a2aadbd0b35828387e83635632c7c155bbf4f",
+      "summary": "1165 passed, 8409 deselected, 1 warning in 1384.53s (0:23:04)"
+    },
+    {
+      "index": 2,
+      "exitstatus": 0,
+      "selected": 1224,
+      "finished": 1224,
+      "receipt_sha256": "a04bf557ca02538c6c8954956db7fc0eb1f82e0cd9faba75787a177369e1ebb3",
+      "log_sha256": "09a36540cc767240dff7ee6b4994056aba8dec9ceb4620a3d7c562e58a6ce520",
+      "summary": "1224 passed, 8350 deselected in 1247.20s (0:20:47)"
+    },
+    {
+      "index": 3,
+      "exitstatus": 0,
+      "selected": 1180,
+      "finished": 1180,
+      "receipt_sha256": "3b3e93256cd76d82db21d1c6c78dd8ae2d31c61fb14dba0d0361792da150cf56",
+      "log_sha256": "6fcd354a68e9e3ad804b4e01c826b9dc77891d5b9b3a58dd98dbc09db3a1d950",
+      "summary": "1180 passed, 8394 deselected, 26 warnings in 1252.83s (0:20:52)"
+    },
+    {
+      "index": 4,
+      "exitstatus": 0,
+      "selected": 1033,
+      "finished": 1033,
+      "receipt_sha256": "23e521040114fcbe34e64acffa4035ab425ead0a6961c4ca83025a0db3f174af",
+      "log_sha256": "8bf2fd7c606adc0c96e26f84b4c1b8bff09b042141cbd3fc60ab6f97a2ff7564",
+      "summary": "1033 passed, 8541 deselected in 1315.83s (0:21:55)"
+    },
+    {
+      "index": 5,
+      "exitstatus": 0,
+      "selected": 1123,
+      "finished": 1123,
+      "receipt_sha256": "ac2faf7493c3c488194674295d046e75c72910b1a7b51a7a79527b77b56d3956",
+      "log_sha256": "f9302e1bfd797675e2c6cc40ed963f37550f00ae315616a63d36e8a098c97f20",
+      "summary": "1123 passed, 8451 deselected, 2 warnings in 1370.08s (0:22:50)"
+    },
+    {
+      "index": 6,
+      "exitstatus": 0,
+      "selected": 1269,
+      "finished": 1269,
+      "receipt_sha256": "cabd5dad1087d8c82b32ee5a0156ac8d8f029ba1d455ef42385f9677201f4645",
+      "log_sha256": "b0e857c1f02e91a6b525fae3f70677f05947222b4f010bddf93212f64719c788",
+      "summary": "1268 passed, 1 skipped, 8305 deselected, 28 warnings in 1422.96s (0:23:42)"
+    },
+    {
+      "index": 7,
+      "exitstatus": 0,
+      "selected": 1268,
+      "finished": 1268,
+      "receipt_sha256": "32af117b0f60f8b0dbbb1a0883a6019808bccc9563027f5d6e69760e49acf4af",
+      "log_sha256": "43c2cba279a3c94787fb3989c76d6c175ce2227a0756ad64481d74272c24a548",
+      "summary": "1268 passed, 8306 deselected, 1 warning in 1329.42s (0:22:09)"
+    }
+  ]
+}

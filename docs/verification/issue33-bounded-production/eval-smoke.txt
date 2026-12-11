@@ -1,0 +1,7 @@
+python3 scripts/run_check.py r0 eval --suite dev --checkpoint /tmp/r0-smoke/last.pt --out /tmp/r0-eval  # [T12]
+usage: r0 [--quiet] [-h] [--version] [--hello] [--shard SHARD]
+          [--source SOURCE] [--config CONFIG] [--out OUT] [--resume RESUME]
+          [--expected EXPECTED]
+          [{train,replay,oracle,diagnose-priors,generate,generate-curriculum,inspect-curriculum,generate-mixture,inspect-mixture,plan-cost-aware,generate-cost-aware,inspect-cost-aware,plan-adaptive,generate-adaptive,inspect-adaptive,advance-adaptive}]
+r0: error: argument command: invalid choice: 'eval' (choose from 'train', 'replay', 'oracle', 'diagnose-priors', 'generate', 'generate-curriculum', 'inspect-curriculum', 'generate-mixture', 'inspect-mixture', 'plan-cost-aware', 'generate-cost-aware', 'inspect-cost-aware', 'plan-adaptive', 'generate-adaptive', 'inspect-adaptive', 'advance-adaptive')
+make: *** [Makefile:29: eval-smoke] Error 2

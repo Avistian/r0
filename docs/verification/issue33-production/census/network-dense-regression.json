@@ -1,0 +1,5 @@
+{
+  "returncode": 0,
+  "stdout": "{\"family\": \"network/dense\", \"task_type\": \"regression\", \"status\": \"PASS\", \"seconds\": 0.03520418000698555, \"eligible\": true}\n",
+  "stderr": ""
+}

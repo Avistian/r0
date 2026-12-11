@@ -1,0 +1,5 @@
+{
+  "returncode": 0,
+  "stdout": "{\"family\": \"graph/attachment\", \"task_type\": \"regression\", \"status\": \"PASS\", \"seconds\": 4.4648357599944575, \"eligible\": true}\n",
+  "stderr": ""
+}

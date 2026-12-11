@@ -1,0 +1,5 @@
+{
+  "returncode": 0,
+  "stdout": "{\"family\": \"graph/disc\", \"task_type\": \"binary\", \"status\": \"PASS\", \"seconds\": 1.021481780000613, \"eligible\": true}\n",
+  "stderr": ""
+}
