@@ -1,0 +1,16 @@
+# Executed from /home/avist/Projects/r0-modal-qualification at 65504023.
+# Existing inputs: run.json, resources.json, pricing.json retained beside this file.
+PYTHONPATH=src /home/avist/Projects/r0/.venv/bin/python scripts/prepare_modal_a100.py --config /tmp/r0-modal-offline-j6279hvb/run.json --resources /tmp/r0-modal-offline-j6279hvb/resources.json --pricing /tmp/r0-modal-offline-j6279hvb/pricing.json --out /tmp/r0-modal-offline-j6279hvb/frozen
+
+PYTHONPATH=src:scripts /home/avist/Projects/r0/.venv/bin/python - <<'PY'
+import json
+import pathlib
+import sys
+from modal_a100_qualification.launch import load_packet
+root = pathlib.Path('/tmp/r0-modal-offline-j6279hvb')
+packet = load_packet(root / 'frozen')
+assert 'modal' not in sys.modules
+record = {'status':'OFFLINE_PACKET_PASS','source_revision':packet['plan']['source_revision'],'protocol_sha256':packet['plan']['protocol_sha256'],'modal_imported':False,'generation':'NOT_RUN','provider':'NOT_RUN','prices':'test fixture only; not a quote'}
+(root / 'verification.json').write_text(json.dumps(record, indent=2)+'\n')
+print(json.dumps(record, indent=2))
+PY

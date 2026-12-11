@@ -84,6 +84,13 @@ device memory and BF16 support. Actual CPU model/count/affinity, available cgrou
 CPU/RAM limits, Python/Torch/CUDA identity and sampled GPU driver/UUID information
 are retained. Unavailable metadata is `UNKNOWN`.
 
+CPU allocation is not producer count. The current fresh-supply matrix tests one,
+two and four workers, subject to its CPU/memory admission checks; the rolling
+path uses one producer. The example's 16 allocated CPU cores do not request 16
+producers. This protocol measures those existing paths and does not establish
+use of every allocated core or maximum GPU utilization. Changing producer counts
+requires a separate implementation and an explicitly frozen comparison.
+
 The workspace cap covers replay, compact, rolling, checkpoints, logs and benchmark
 packets. Keep additional headroom beyond three inventory caps. The retained cap
 covers the immutable CPU snapshot and final/failed GPU snapshot. File sizes are
