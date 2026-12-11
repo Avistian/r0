@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import math
 from dataclasses import dataclass, field
-from decimal import Decimal, localcontext
 
 import torch
 
@@ -146,28 +145,58 @@ def _admit_terms(shape: tuple[int, int], limit: int) -> None:
 
 
 def _finish(base: Matrix, jitter: Matrix, scale: float, epsilon: float | None) -> Matrix:
+    # Finite binary64 values are exact dyadic rationals. Their denominators are
+    # powers of two, so the larger denominator is a common denominator. Integer
+    # division rounds directly to binary64 without 2,768-digit Decimal division.
+    coefficient, coefficient_denominator = float(scale).as_integer_ratio()
+    floor = float(epsilon).as_integer_ratio() if epsilon is not None else None
     rows: list[tuple[float, ...]] = []
-    with localcontext() as context:
-        context.prec = 2 * (309 + 1074) + 2
-        context.Emin, context.Emax = -999999, 999999
-        coefficient = Decimal.from_float(float(scale))
-        for values, noise in zip(base, jitter, strict=True):
-            exact = tuple(
-                Decimal.from_float(float(v)) + coefficient * Decimal.from_float(float(z))
-                for v, z in zip(values, noise, strict=True)
+    for values, noise in zip(base, jitter, strict=True):
+        exact: list[tuple[int, int, float]] = []
+        for value, perturbation in zip(values, noise, strict=True):
+            value_numerator, value_denominator = float(value).as_integer_ratio()
+            noise_numerator, noise_denominator = float(perturbation).as_integer_ratio()
+            product_denominator = coefficient_denominator * noise_denominator
+            denominator = max(value_denominator, product_denominator)
+            numerator = value_numerator * (denominator // value_denominator) + (
+                coefficient * noise_numerator * (denominator // product_denominator)
             )
-            if epsilon is None:
-                result = tuple(float(v) for v in exact)
+            # Rational integers have no signed zero. Preserve a negative zero
+            # only when both affine terms are negative zero; cancellation is +0.
+            zero = (
+                -0.0
+                if numerator == 0
+                and value == 0
+                and (scale == 0 or perturbation == 0)
+                and math.copysign(1, value) < 0
+                and math.copysign(1, scale) * math.copysign(1, perturbation) < 0
+                else 0.0
+            )
+            exact.append((numerator, denominator, zero))
+        if floor is None:
+            try:
+                result = tuple(n / d if n else sign for n, d, sign in exact)
+            except OverflowError as error:
+                raise ValueError(
+                    "nonfinite matrix stage output; construction was not retried"
+                ) from error
+        else:
+            largest_numerator, largest_denominator = floor
+            for numerator, denominator, _ in exact:
+                if abs(numerator) * largest_denominator > largest_numerator * denominator:
+                    largest_numerator, largest_denominator = abs(numerator), denominator
+            if largest_numerator == 0:
+                result = (0.0,) * len(exact)
             else:
-                floor = Decimal.from_float(float(epsilon))
-                largest = max(floor, *(abs(v) for v in exact))
-                if largest == 0:
-                    result = (0.0,) * len(exact)
-                else:
-                    scaled = tuple(float(v / largest) for v in exact)
-                    denominator = float(floor / largest) + math.hypot(*scaled)
-                    result = tuple(v / denominator for v in scaled)
-            if any(not math.isfinite(v) for v in result):
-                raise ValueError("nonfinite matrix stage output; construction was not retried")
-            rows.append(result)
+                scaled = tuple(
+                    (n * largest_denominator) / (d * largest_numerator) if n else sign
+                    for n, d, sign in exact
+                )
+                denominator = (floor[0] * largest_denominator) / (
+                    floor[1] * largest_numerator
+                ) + math.hypot(*scaled)
+                result = tuple(v / denominator for v in scaled)
+        if any(not math.isfinite(v) for v in result):
+            raise ValueError("nonfinite matrix stage output; construction was not retried")
+        rows.append(result)
     return tuple(rows)
