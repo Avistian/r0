@@ -122,6 +122,7 @@ class KernelPointCloud:
             raise ValueError("kernel point assignment selects a zero-mass component")
         weights = tuple(w.values() for w in self.factor_weights)
         rows: list[tuple[float, ...]] = []
+        multipliers: dict[Decimal, Decimal] = {}
         with localcontext() as context:
             context.prec = 3 * (309 + 1074) + len(str(dimension)) + 2
             context.Emin, context.Emax = -999999, 999999
@@ -147,6 +148,7 @@ class KernelPointCloud:
                             ),
                             center,
                             logs[component],
+                            multipliers,
                         )
                         for factor_row, center in zip(
                             self.factors[component], self.centers[component], strict=True
@@ -156,15 +158,23 @@ class KernelPointCloud:
         return tuple(rows)
 
 
-def _point_value(core: Decimal, center: float, log_scale: Decimal) -> float:
+def _point_value(
+    core: Decimal, center: float, log_scale: Decimal, multipliers: dict[Decimal, Decimal]
+) -> float:
     if not core or log_scale < -10000:
         return float(center)
     # A finite binary64 triple product/sum cannot offset an exponent this large.
     if log_scale > 10000:
         raise ValueError("nonfinite kernel point; construction was not retried")
-    with localcontext() as quick:
-        quick.prec = 80
-        multiplier = log_scale.exp()
+    # Coordinates of one component share the same exact 80-digit multiplier.
+    # Populate lazily after the guards so zero cores and invalid scales retain
+    # their original evaluation and error order. The cache lasts one materialization.
+    multiplier = multipliers.get(log_scale)
+    if multiplier is None:
+        with localcontext() as quick:
+            quick.prec = 80
+            multiplier = log_scale.exp()
+        multipliers[log_scale] = multiplier
     shifted = core * multiplier + Decimal.from_float(float(center))
     if center and abs(shifted) < abs(Decimal.from_float(float(center))) * Decimal("1e-60"):
         # Preserve tiny residuals when a nearly unit scale cancels the center.
