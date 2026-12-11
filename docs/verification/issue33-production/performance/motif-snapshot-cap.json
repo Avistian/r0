@@ -1,0 +1,28 @@
+{
+  "family": "graph/motif",
+  "rows": 1024,
+  "features": 64,
+  "seed": 173,
+  "construction_calls": 3,
+  "expected_plan_ascii_bytes": 10204001,
+  "plan_budget_ascii_bytes": 8388608,
+  "admission": {
+    "planned_parameters": 1026432,
+    "planned_working_bytes": 966916496,
+    "raw_limits": {
+      "draws": 99992,
+      "numbers": 999913,
+      "state_bytes": 1048576,
+      "working_bytes": 223040160
+    },
+    "version": "joint-graph-admission-v1"
+  },
+  "raw_records": 285,
+  "raw_values": 144375,
+  "source_task_id": "a460134545568e4150d78d690eef8ee6be359ceb15c4b0365f417f2d8fbd27a3",
+  "shape": [
+    1024,
+    64
+  ],
+  "timing": "NOT_MEASURED: concurrent instrumented schema diagnostic"
+}

@@ -135,6 +135,11 @@ def capture_expected_plan(request: "RunRequest", task_id: int, recipe: Any) -> N
         "chain-skip-geometry",
     ):
         return
+    # Conservative numeric metadata proxy, not a JSON-size or admission bound.
+    # Opting out early may forgo reuse of a fitting plan; it only restores the
+    # original construction/matching path. The hard encoding cap still applies.
+    if recipe.graph.admission.planned_parameters > _SNAPSHOT_CHARS // 16:
+        return
     context = _context()
     if context is None:
         return

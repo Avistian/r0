@@ -1,6 +1,7 @@
 """Online identity checks retain independent replay and reject altered provenance."""
 
 import cProfile
+import hashlib
 import json
 from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
@@ -320,6 +321,51 @@ def test_large_public_provenance_keeps_original_path() -> None:
     with profile:
         task = g.generate_requested_task(run, 0).task
     assert constructions(profile) == 3
+    assert g.task_matches_request(task, run)
+
+
+def test_large_motif_metadata_falls_back_before_snapshot_encoding() -> None:
+    entry = g.production_family_components()["graph/motif"]
+    run = g.dataset_family_request(
+        task=p.LinearRecipe(),
+        shape=p.TabICLShapeOptions(
+            min_features=64,
+            max_features=64,
+            max_seq_len=1024,
+            min_train_size=0.5,
+            max_train_size=0.5,
+        ),
+        mechanism=entry["mechanism"],
+        causal_limits=p.CausalLimits(**entry["causal_limits"]),
+        seed=173,
+        count=1,
+    )
+    profile = cProfile.Profile()
+    with profile:
+        task = g.generate_requested_task(run, 0).task
+    # Retained original e0f564bb paired worker fixture: unchanged data and record
+    # identity at the real motif workload that exceeded the 8 MiB snapshot cap.
+    expected = {
+        "inputs": "d0aa8c400edc35554ef8a4197637ef462cf8dae9411da978c08d40fb41686b4d",
+        "targets": "8ce78364a52d95e745d491df26dddbd5f91934f403ccc4fd9b5451db3c8f3baa",
+        "scores": "8ce78364a52d95e745d491df26dddbd5f91934f403ccc4fd9b5451db3c8f3baa",
+        "context_indices": "c7d6c36772c5d7ba3e0925afabea9b3589dc3ead71c694a20239c9459f17cdd5",
+        "query_indices": "4ce184bf344712de7c0cd2114b50d71d32b0c2117a49137e5da07411faa4780d",
+    }
+    for field, digest in expected.items():
+        assert hashlib.sha256(getattr(task, field).numpy().tobytes()).hexdigest() == digest
+    assert hashlib.sha256(task.recipe_json.encode()).hexdigest() == (
+        "ec0cf6f1fff2ec55156833cdd22111e44f47dce039a37853d1812470469cb70d"
+    )
+    assert constructions(profile) == 3
+    snapshot_calls = sum(
+        stat.callcount
+        for stat in profile.getstats()
+        if not isinstance(stat.code, str)
+        and stat.code.co_filename.endswith("/expected_plan.py")
+        and stat.code.co_name == "_snapshot"
+    )
+    assert snapshot_calls == 0
     assert g.task_matches_request(task, run)
 
 

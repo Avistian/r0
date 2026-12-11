@@ -30,6 +30,11 @@ and nonstandard Decimal/NumPy/default tensor contexts fall back to reconstructio
 No live generators, tensors or mutable receipt dictionaries are cached.
 
 Each of the request and recipe snapshots is capped at 8 MiB of ASCII JSON.
+Before encoding, plans with more than 524,288 estimated parameters use the
+original reconstruction path. This constant-time heuristic uses the existing
+numeric metadata estimate, not task row count or a new admission limit. It can
+forgo reuse for some plans whose JSON would fit; the 8 MiB encoding cap remains
+in force for plans that pass this preliminary check.
 Encoding traverses dataclasses without making an unbounded deep copy. The cap
 only disables this optimization: it neither rejects a dataset nor changes its
 shape, controls, admission limits or distribution. JSON comparison also needs
