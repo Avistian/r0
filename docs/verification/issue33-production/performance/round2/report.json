@@ -1,0 +1,475 @@
+{
+  "status": "COMPLETED",
+  "driver_sha256": "90b40685c8937c36a83c5aa51c703491f072fa703fa73ea710b0963cba5e10f3",
+  "python": "3.12.3 (main, Nov 25 2026, 18:13:16) [GCC 13.3.0]",
+  "platform": "Linux-6.6.87.2-microsoft-standard-WSL2-aarch64-with-glibc2.39",
+  "visible_cpu_count": 12,
+  "sources": {
+    "before": {
+      "head": "e0f564bbc50ee9dfeb4c9430c4390e339db85d52",
+      "python_tree_sha256": "266578800a3457e5c5ec39c496ed009161e41c2cf4772fa818de2fe097f41cf4",
+      "worker_sha256": "88e03d9c73f9911d04735bdcf801f19362b10c9adbce858df3845a9541451b34"
+    },
+    "after": {
+      "head": "2918023de00f3e1cccb5a576c149041df30a7485",
+      "python_tree_sha256": "84ec9ce77840a2f782bf647dfe8b4af2acded88ae805d3ccca26515ee3df8228",
+      "worker_sha256": "88e03d9c73f9911d04735bdcf801f19362b10c9adbce858df3845a9541451b34"
+    }
+  },
+  "families": [
+    "graph/em",
+    "analytic/composition",
+    "graph/disc",
+    "graph/lin",
+    "graph/mlp",
+    "graph/gp",
+    "graph/source-i2",
+    "graph/parents-tabiclv2",
+    "graph/parents-extension",
+    "graph/mixed",
+    "graph/attachment",
+    "graph/pipeline",
+    "graph/motif",
+    "graph/parents-mitra2",
+    "graph/prod",
+    "graph/quad",
+    "analytic/gp"
+  ],
+  "rows": 1024,
+  "features": 64,
+  "seed": 173,
+  "repeats": 3,
+  "threads": 1,
+  "rss_limit_bytes": 4294967296,
+  "timeout_seconds_per_worker": 120,
+  "results": [
+    "00-0-before.json",
+    "00-0-after.json",
+    "00-1-after.json",
+    "00-1-before.json",
+    "00-2-before.json",
+    "00-2-after.json",
+    "01-0-before.json",
+    "01-0-after.json",
+    "01-1-after.json",
+    "01-1-before.json",
+    "01-2-before.json",
+    "01-2-after.json",
+    "02-0-before.json",
+    "02-0-after.json",
+    "02-1-after.json",
+    "02-1-before.json",
+    "02-2-before.json",
+    "02-2-after.json",
+    "03-0-before.json",
+    "03-0-after.json",
+    "03-1-after.json",
+    "03-1-before.json",
+    "03-2-before.json",
+    "03-2-after.json",
+    "04-0-before.json",
+    "04-0-after.json",
+    "04-1-after.json",
+    "04-1-before.json",
+    "04-2-before.json",
+    "04-2-after.json",
+    "05-0-before.json",
+    "05-0-after.json",
+    "05-1-after.json",
+    "05-1-before.json",
+    "05-2-before.json",
+    "05-2-after.json",
+    "06-0-before.json",
+    "06-0-after.json",
+    "06-1-after.json",
+    "06-1-before.json",
+    "06-2-before.json",
+    "06-2-after.json",
+    "07-0-before.json",
+    "07-0-after.json",
+    "07-1-after.json",
+    "07-1-before.json",
+    "07-2-before.json",
+    "07-2-after.json",
+    "08-0-before.json",
+    "08-0-after.json",
+    "08-1-after.json",
+    "08-1-before.json",
+    "08-2-before.json",
+    "08-2-after.json",
+    "09-0-before.json",
+    "09-0-after.json",
+    "09-1-after.json",
+    "09-1-before.json",
+    "09-2-before.json",
+    "09-2-after.json",
+    "10-0-before.json",
+    "10-0-after.json",
+    "10-1-after.json",
+    "10-1-before.json",
+    "10-2-before.json",
+    "10-2-after.json",
+    "11-0-before.json",
+    "11-0-after.json",
+    "11-1-after.json",
+    "11-1-before.json",
+    "11-2-before.json",
+    "11-2-after.json",
+    "12-0-before.json",
+    "12-0-after.json",
+    "12-1-after.json",
+    "12-1-before.json",
+    "12-2-before.json",
+    "12-2-after.json",
+    "13-0-before.json",
+    "13-0-after.json",
+    "13-1-after.json",
+    "13-1-before.json",
+    "13-2-before.json",
+    "13-2-after.json",
+    "14-0-before.json",
+    "14-0-after.json",
+    "14-1-after.json",
+    "14-1-before.json",
+    "14-2-before.json",
+    "14-2-after.json",
+    "15-0-before.json",
+    "15-0-after.json",
+    "15-1-after.json",
+    "15-1-before.json",
+    "15-2-before.json",
+    "15-2-after.json",
+    "16-0-before.json",
+    "16-0-after.json",
+    "16-1-after.json",
+    "16-1-before.json",
+    "16-2-before.json",
+    "16-2-after.json"
+  ],
+  "summary": [
+    {
+      "family": "graph/em",
+      "before_seconds": [
+        1.463113465011702,
+        1.62011448899284,
+        1.5355792059999658
+      ],
+      "after_seconds": [
+        1.347607310002786,
+        1.3014842890115688,
+        1.2659415770031046
+      ],
+      "median_before": 1.5355792059999658,
+      "median_after": 1.3014842890115688,
+      "speedup": 1.179867647243121,
+      "every_after_below_one_second": false,
+      "ranges_separated": true,
+      "output_and_archive_equality": true
+    },
+    {
+      "family": "analytic/composition",
+      "before_seconds": [
+        2.3111839880002663,
+        2.184785320991068,
+        2.141902958988794
+      ],
+      "after_seconds": [
+        2.2720574620034313,
+        2.2551832659955835,
+        2.272078288006014
+      ],
+      "median_before": 2.184785320991068,
+      "median_after": 2.2720574620034313,
+      "speedup": 0.9615889375722878,
+      "every_after_below_one_second": false,
+      "ranges_separated": false,
+      "output_and_archive_equality": true
+    },
+    {
+      "family": "graph/disc",
+      "before_seconds": [
+        2.2367692139960127,
+        2.400854480001726,
+        2.4306649869977264
+      ],
+      "after_seconds": [
+        1.8631892429984873,
+        1.9299537140032044,
+        1.8343393329996616
+      ],
+      "median_before": 2.400854480001726,
+      "median_after": 1.8631892429984873,
+      "speedup": 1.2885725317617,
+      "every_after_below_one_second": false,
+      "ranges_separated": true,
+      "output_and_archive_equality": true
+    },
+    {
+      "family": "graph/lin",
+      "before_seconds": [
+        1.8991828239959432,
+        1.7987145020015305,
+        1.893261346995132
+      ],
+      "after_seconds": [
+        1.4301369939930737,
+        1.3509020540077472,
+        1.335061625999515
+      ],
+      "median_before": 1.893261346995132,
+      "median_after": 1.3509020540077472,
+      "speedup": 1.401479360682262,
+      "every_after_below_one_second": false,
+      "ranges_separated": true,
+      "output_and_archive_equality": true
+    },
+    {
+      "family": "graph/mlp",
+      "before_seconds": [
+        2.232570087988279,
+        2.0708413280081004,
+        2.246284877997823
+      ],
+      "after_seconds": [
+        1.7597989740024786,
+        1.6778538829967147,
+        1.5967571569926804
+      ],
+      "median_before": 2.232570087988279,
+      "median_after": 1.6778538829967147,
+      "speedup": 1.3306105559089678,
+      "every_after_below_one_second": false,
+      "ranges_separated": true,
+      "output_and_archive_equality": true
+    },
+    {
+      "family": "graph/gp",
+      "before_seconds": [
+        5.214853943005437,
+        5.7222373580007115,
+        5.452140077002696
+      ],
+      "after_seconds": [
+        5.311543306001113,
+        5.732689918993856,
+        5.798227514998871
+      ],
+      "median_before": 5.452140077002696,
+      "median_after": 5.732689918993856,
+      "speedup": 0.9510613959667298,
+      "every_after_below_one_second": false,
+      "ranges_separated": false,
+      "output_and_archive_equality": true
+    },
+    {
+      "family": "graph/source-i2",
+      "before_seconds": [
+        4.195208723001997,
+        3.6794042190012988,
+        3.694495752992225
+      ],
+      "after_seconds": [
+        3.437590514004114,
+        3.5693104290112387,
+        3.748592139003449
+      ],
+      "median_before": 3.694495752992225,
+      "median_after": 3.5693104290112387,
+      "speedup": 1.0350726916223043,
+      "every_after_below_one_second": false,
+      "ranges_separated": false,
+      "output_and_archive_equality": true
+    },
+    {
+      "family": "graph/parents-tabiclv2",
+      "before_seconds": [
+        2.5361293150053825,
+        2.582717003999278,
+        2.596817949000979
+      ],
+      "after_seconds": [
+        2.1446432730008382,
+        2.166228037007386,
+        2.195794935003505
+      ],
+      "median_before": 2.582717003999278,
+      "median_after": 2.166228037007386,
+      "speedup": 1.1922645999759407,
+      "every_after_below_one_second": false,
+      "ranges_separated": true,
+      "output_and_archive_equality": true
+    },
+    {
+      "family": "graph/parents-extension",
+      "before_seconds": [
+        2.7048970269970596,
+        2.672365984006319,
+        2.6264765939995414
+      ],
+      "after_seconds": [
+        2.1678530930075794,
+        2.2028459470020607,
+        2.1276374450098956
+      ],
+      "median_before": 2.672365984006319,
+      "median_after": 2.1678530930075794,
+      "speedup": 1.2327246678412151,
+      "every_after_below_one_second": false,
+      "ranges_separated": true,
+      "output_and_archive_equality": true
+    },
+    {
+      "family": "graph/mixed",
+      "before_seconds": [
+        2.4654360020067543,
+        2.3119687930011423,
+        2.460830676005571
+      ],
+      "after_seconds": [
+        1.9746189669967862,
+        1.9339618579979287,
+        1.908327658995404
+      ],
+      "median_before": 2.460830676005571,
+      "median_after": 1.9339618579979287,
+      "speedup": 1.2724297875000834,
+      "every_after_below_one_second": false,
+      "ranges_separated": true,
+      "output_and_archive_equality": true
+    },
+    {
+      "family": "graph/attachment",
+      "before_seconds": [
+        2.480678979001823,
+        2.8159326199966017,
+        2.554847104009241
+      ],
+      "after_seconds": [
+        1.9643650789948879,
+        2.0760704330023145,
+        2.041384169991943
+      ],
+      "median_before": 2.554847104009241,
+      "median_after": 2.041384169991943,
+      "speedup": 1.2515268520081275,
+      "every_after_below_one_second": false,
+      "ranges_separated": true,
+      "output_and_archive_equality": true
+    },
+    {
+      "family": "graph/pipeline",
+      "before_seconds": [
+        3.6260446200030856,
+        3.6213660310022533,
+        3.636148541001603
+      ],
+      "after_seconds": [
+        2.89080415799981,
+        3.0853882279916434,
+        2.964302342996234
+      ],
+      "median_before": 3.6260446200030856,
+      "median_after": 2.964302342996234,
+      "speedup": 1.2232371062183829,
+      "every_after_below_one_second": false,
+      "ranges_separated": true,
+      "output_and_archive_equality": true
+    },
+    {
+      "family": "graph/motif",
+      "before_seconds": [
+        5.720612839999376,
+        5.709560333998525,
+        5.888608493987704
+      ],
+      "after_seconds": [
+        6.333924639999168,
+        6.2236442400026135,
+        6.474826108998968
+      ],
+      "median_before": 5.720612839999376,
+      "median_after": 6.333924639999168,
+      "speedup": 0.9031703351620753,
+      "every_after_below_one_second": false,
+      "ranges_separated": false,
+      "output_and_archive_equality": true
+    },
+    {
+      "family": "graph/parents-mitra2",
+      "before_seconds": [
+        3.646555454004556,
+        3.842496471013874,
+        3.7482853590045124
+      ],
+      "after_seconds": [
+        2.980820679003955,
+        2.8772175469930517,
+        2.8190975559991784
+      ],
+      "median_before": 3.7482853590045124,
+      "median_after": 2.8772175469930517,
+      "speedup": 1.3027465938131109,
+      "every_after_below_one_second": false,
+      "ranges_separated": true,
+      "output_and_archive_equality": true
+    },
+    {
+      "family": "graph/prod",
+      "before_seconds": [
+        11.651607948995661,
+        11.240039269003319,
+        11.229698776995065
+      ],
+      "after_seconds": [
+        10.629055505996803,
+        10.475140666007064,
+        10.846214129996952
+      ],
+      "median_before": 11.240039269003319,
+      "median_after": 10.629055505996803,
+      "speedup": 1.0574824134338,
+      "every_after_below_one_second": false,
+      "ranges_separated": true,
+      "output_and_archive_equality": true
+    },
+    {
+      "family": "graph/quad",
+      "before_seconds": [
+        14.633548220997909,
+        14.571350197002175,
+        14.194496223004535
+      ],
+      "after_seconds": [
+        13.63051311900199,
+        14.333547226997325,
+        13.49558721599169
+      ],
+      "median_before": 14.571350197002175,
+      "median_after": 13.63051311900199,
+      "speedup": 1.0690243331110247,
+      "every_after_below_one_second": false,
+      "ranges_separated": false,
+      "output_and_archive_equality": true
+    },
+    {
+      "family": "analytic/gp",
+      "before_seconds": [
+        20.822707414001343,
+        22.142179717993713,
+        20.9206080820004
+      ],
+      "after_seconds": [
+        21.29436342000554,
+        20.91913840500638,
+        20.661310775991296
+      ],
+      "median_before": 20.9206080820004,
+      "median_after": 20.91913840500638,
+      "speedup": 1.0000702551398422,
+      "every_after_below_one_second": false,
+      "ranges_separated": false,
+      "output_and_archive_equality": true
+    }
+  ],
+  "scope": "Fixed draw repeated with alternating order, CPU generation plus full validation; not different seeds, GPU supply, or a production throughput guarantee."
+}

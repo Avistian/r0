@@ -34,16 +34,17 @@ calls fell from 6,665,258 to 4,089,217, and metadata visits from 126,372 to 82,3
 Profiled wall time is diagnostic only; paired unprofiled timing belongs to the
 integrated benchmark. This does not claim subsecond generation.
 
-[The independent accounting oracle](check_record_accounting.py) compares the new
+[The retained historical diagnostic](check_record_accounting.py.txt) compared the new
 walker with the retained implementation at `e0f564bb` for 972 combinations of
 numeric/storage/node limits, aliases, deeply nested records, Unicode strings and
 unsupported mutable values. It also checks changed mutable children under an
 immutable ancestor across scoped-memo calls. Result: exact counts or the same
-exception type/message in every case.
+exception type/message in every case. This diagnostic used private walkers to
+compare implementations; its source is retained as historical text, not a
+supported executable interface. Public regression checks below exercise the
+module entry points.
 
 ```bash
-PYTHONPATH=src python docs/verification/issue33-production/performance/check_record_accounting.py
-
 UV_PROJECT_ENVIRONMENT=/home/avist/Projects/r0/.venv \
   python3 scripts/run_check.py pytest \
   tests/priors/test_joint_path_validation_cost.py \

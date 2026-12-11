@@ -1,0 +1,407 @@
+[
+  {
+    "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/record_cost_scope.py",
+    "line": 15,
+    "function": "wrapped",
+    "primitive_calls": 1,
+    "calls": 3,
+    "self_seconds": 6.3786e-05,
+    "cumulative_seconds": 492.79777313500006
+  },
+  {
+    "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/i2_typed_batch_geometry.py",
+    "line": 109,
+    "function": "sample_i2_typed_batch",
+    "primitive_calls": 1,
+    "calls": 1,
+    "self_seconds": 0.000991991,
+    "cumulative_seconds": 492.794677986
+  },
+  {
+    "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/i2_converted_geometry.py",
+    "line": 68,
+    "function": "converted_i2_tail",
+    "primitive_calls": 2,
+    "calls": 2,
+    "self_seconds": 0.00015167500000000001,
+    "cumulative_seconds": 408.80653683900005
+  },
+  {
+    "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/converted_graph_planning.py",
+    "line": 76,
+    "function": "plan_converted_tail",
+    "primitive_calls": 2,
+    "calls": 2,
+    "self_seconds": 0.003339172,
+    "cumulative_seconds": 408.50982691200005
+  },
+  {
+    "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/joint_sampling.py",
+    "line": 263,
+    "function": "freeze",
+    "primitive_calls": 4338,
+    "calls": 4338,
+    "self_seconds": 0.097739009,
+    "cumulative_seconds": 377.65979238200003
+  },
+  {
+    "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/joint_graph_plans.py",
+    "line": 158,
+    "function": "sample_joint_graph_plan",
+    "primitive_calls": 2,
+    "calls": 2,
+    "self_seconds": 0.010435535000000001,
+    "cumulative_seconds": 359.88882723300003
+  },
+  {
+    "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/parent_composition_plans.py",
+    "line": 193,
+    "function": "sample_parent_function",
+    "primitive_calls": 59,
+    "calls": 59,
+    "self_seconds": 0.002987378,
+    "cumulative_seconds": 348.484929055
+  },
+  {
+    "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/joint_function_sampling.py",
+    "line": 62,
+    "function": "sample_joint_function",
+    "primitive_calls": 501,
+    "calls": 543,
+    "self_seconds": 0.037589348,
+    "cumulative_seconds": 336.752849378
+  },
+  {
+    "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/parent_composition_plans.py",
+    "line": 237,
+    "function": "<genexpr>",
+    "primitive_calls": 547,
+    "calls": 547,
+    "self_seconds": 0.014630411000000001,
+    "cumulative_seconds": 335.82216745600005
+  },
+  {
+    "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/categorical_sampling.py",
+    "line": 175,
+    "function": "freeze",
+    "primitive_calls": 4338,
+    "calls": 4338,
+    "self_seconds": 0.05677614,
+    "cumulative_seconds": 193.377624606
+  },
+  {
+    "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/categorical_preferences.py",
+    "line": 188,
+    "function": "__post_init__",
+    "primitive_calls": 4341,
+    "calls": 4341,
+    "self_seconds": 8.242052835,
+    "cumulative_seconds": 193.24665951900002
+  },
+  {
+    "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/i2_typed_batch_geometry.py",
+    "line": 103,
+    "function": "validate_custody",
+    "primitive_calls": 1,
+    "calls": 1,
+    "self_seconds": 4.4309000000000006e-05,
+    "cumulative_seconds": 191.99848120000001
+  },
+  {
+    "file": "~",
+    "line": 0,
+    "function": "<built-in method builtins.next>",
+    "primitive_calls": 7558,
+    "calls": 10420,
+    "self_seconds": 0.029228133000000003,
+    "cumulative_seconds": 181.12455584900002
+  },
+  {
+    "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/joint_sampling.py",
+    "line": 128,
+    "function": "transaction",
+    "primitive_calls": 4136,
+    "calls": 4136,
+    "self_seconds": 0.23162688,
+    "cumulative_seconds": 180.350278855
+  },
+  {
+    "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/i2_typed_batch_decoding.py",
+    "line": 35,
+    "function": "i2_typed_batch_from_dict",
+    "primitive_calls": 1,
+    "calls": 1,
+    "self_seconds": 9.558300000000001e-05,
+    "cumulative_seconds": 179.69421090900002
+  },
+  {
+    "file": "/usr/lib/python3.12/contextlib.py",
+    "line": 141,
+    "function": "__exit__",
+    "primitive_calls": 2890,
+    "calls": 4321,
+    "self_seconds": 0.014975324000000002,
+    "cumulative_seconds": 179.114711172
+  },
+  {
+    "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/joint_matrix_plans.py",
+    "line": 207,
+    "function": "sample_joint_matrix",
+    "primitive_calls": 601,
+    "calls": 612,
+    "self_seconds": 0.029576469,
+    "cumulative_seconds": 163.986388317
+  },
+  {
+    "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/joint_function_sampling.py",
+    "line": 33,
+    "function": "_mlp_children",
+    "primitive_calls": 118,
+    "calls": 118,
+    "self_seconds": 0.019745427000000003,
+    "cumulative_seconds": 156.365341366
+  },
+  {
+    "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/categorical_preferences.py",
+    "line": 28,
+    "function": "_choose_cumulative",
+    "primitive_calls": 2465450,
+    "calls": 2465450,
+    "self_seconds": 14.096244089,
+    "cumulative_seconds": 149.555389541
+  },
+  {
+    "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/joint_sampling_records.py",
+    "line": 107,
+    "function": "__post_init__",
+    "primitive_calls": 4337,
+    "calls": 4337,
+    "self_seconds": 8.882111206000001,
+    "cumulative_seconds": 114.11997146700001
+  },
+  {
+    "file": "~",
+    "line": 0,
+    "function": "<built-in method builtins.sum>",
+    "primitive_calls": 83196,
+    "calls": 358899,
+    "self_seconds": 18.588537337,
+    "cumulative_seconds": 93.312872966
+  },
+  {
+    "file": "/usr/lib/python3.12/fractions.py",
+    "line": 953,
+    "function": "__lt__",
+    "primitive_calls": 7693519,
+    "calls": 7693519,
+    "self_seconds": 10.778761769,
+    "cumulative_seconds": 79.544251895
+  },
+  {
+    "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/joint_weight_plans.py",
+    "line": 115,
+    "function": "sample_joint_weights",
+    "primitive_calls": 255,
+    "calls": 255,
+    "self_seconds": 0.017960877,
+    "cumulative_seconds": 78.134211506
+  },
+  {
+    "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/parameter_preferences.py",
+    "line": 372,
+    "function": "freeze",
+    "primitive_calls": 4371,
+    "calls": 4371,
+    "self_seconds": 0.031647376000000005,
+    "cumulative_seconds": 69.813072381
+  },
+  {
+    "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/parameter_preferences.py",
+    "line": 178,
+    "function": "__post_init__",
+    "primitive_calls": 4375,
+    "calls": 4375,
+    "self_seconds": 6.737782235,
+    "cumulative_seconds": 69.748743945
+  },
+  {
+    "file": "/usr/lib/python3.12/fractions.py",
+    "line": 931,
+    "function": "_richcmp",
+    "primitive_calls": 7693519,
+    "calls": 7693519,
+    "self_seconds": 27.12693021,
+    "cumulative_seconds": 68.765490126
+  },
+  {
+    "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/typed_batch_materialization.py",
+    "line": 47,
+    "function": "materialize_typed_batch_tail",
+    "primitive_calls": 1,
+    "calls": 1,
+    "self_seconds": 0.0107439,
+    "cumulative_seconds": 64.24840991800001
+  },
+  {
+    "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/joint_activation_plans.py",
+    "line": 80,
+    "function": "sample_joint_activation",
+    "primitive_calls": 363,
+    "calls": 363,
+    "self_seconds": 0.019628383000000003,
+    "cumulative_seconds": 62.97659662900001
+  },
+  {
+    "file": "~",
+    "line": 0,
+    "function": "<built-in method builtins.len>",
+    "primitive_calls": 75639470,
+    "calls": 75641382,
+    "self_seconds": 49.480501479000004,
+    "cumulative_seconds": 49.483799913000006
+  },
+  {
+    "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/parameter_preferences.py",
+    "line": 225,
+    "function": "parameter_count",
+    "primitive_calls": 145425,
+    "calls": 145425,
+    "self_seconds": 0.37210537200000005,
+    "cumulative_seconds": 49.212943858
+  },
+  {
+    "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/joint_plan_bindings.py",
+    "line": 30,
+    "function": "operation_events",
+    "primitive_calls": 17395,
+    "calls": 17395,
+    "self_seconds": 0.10773076100000001,
+    "cumulative_seconds": 44.383536869000004
+  },
+  {
+    "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/joint_plan_bindings.py",
+    "line": 35,
+    "function": "<genexpr>",
+    "primitive_calls": 83298,
+    "calls": 83298,
+    "self_seconds": 23.644273489,
+    "cumulative_seconds": 44.275806108000005
+  },
+  {
+    "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/joint_function_realization.py",
+    "line": 216,
+    "function": "materialize_joint_function",
+    "primitive_calls": 260,
+    "calls": 282,
+    "self_seconds": 0.008985194,
+    "cumulative_seconds": 43.11725484
+  },
+  {
+    "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/parent_function_realization.py",
+    "line": 82,
+    "function": "materialize_parent_function",
+    "primitive_calls": 30,
+    "calls": 30,
+    "self_seconds": 0.004244327,
+    "cumulative_seconds": 42.674997641000004
+  },
+  {
+    "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/parent_function_realization.py",
+    "line": 92,
+    "function": "fit",
+    "primitive_calls": 254,
+    "calls": 254,
+    "self_seconds": 0.0011732580000000002,
+    "cumulative_seconds": 42.639073545
+  },
+  {
+    "file": "~",
+    "line": 0,
+    "function": "<built-in method builtins.isinstance>",
+    "primitive_calls": 17900891,
+    "calls": 17900891,
+    "self_seconds": 19.727862605000002,
+    "cumulative_seconds": 41.461026334
+  },
+  {
+    "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/parameter_preferences.py",
+    "line": 227,
+    "function": "<genexpr>",
+    "primitive_calls": 5790444,
+    "calls": 5790444,
+    "self_seconds": 7.735362602,
+    "cumulative_seconds": 41.414938353000004
+  },
+  {
+    "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/joint_sampling_records.py",
+    "line": 158,
+    "function": "parameter_count",
+    "primitive_calls": 4592,
+    "calls": 4592,
+    "self_seconds": 0.026310955,
+    "cumulative_seconds": 39.939898967000005
+  },
+  {
+    "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/joint_sampling_records.py",
+    "line": 44,
+    "function": "validate_event_paths",
+    "primitive_calls": 4337,
+    "calls": 4337,
+    "self_seconds": 9.260488691,
+    "cumulative_seconds": 39.340301219000004
+  },
+  {
+    "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/joint_function_plans.py",
+    "line": 221,
+    "function": "validate",
+    "primitive_calls": 2161,
+    "calls": 2333,
+    "self_seconds": 0.09052584400000001,
+    "cumulative_seconds": 34.483193708
+  },
+  {
+    "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/parameter_preferences.py",
+    "line": 164,
+    "function": "parameter_count",
+    "primitive_calls": 5645019,
+    "calls": 5645019,
+    "self_seconds": 15.512154073000001,
+    "cumulative_seconds": 33.679575751
+  },
+  {
+    "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/joint_point_plans.py",
+    "line": 89,
+    "function": "sample_joint_points",
+    "primitive_calls": 44,
+    "calls": 44,
+    "self_seconds": 0.0043085530000000006,
+    "cumulative_seconds": 32.91862892
+  },
+  {
+    "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/parameter_preferences.py",
+    "line": 132,
+    "function": "_validate_units",
+    "primitive_calls": 2604006,
+    "calls": 2604006,
+    "self_seconds": 7.698473300000001,
+    "cumulative_seconds": 27.378856650000003
+  },
+  {
+    "file": "/usr/lib/python3.12/fractions.py",
+    "line": 186,
+    "function": "__new__",
+    "primitive_calls": 2863097,
+    "calls": 2863097,
+    "self_seconds": 10.740427400000002,
+    "cumulative_seconds": 27.184478794
+  },
+  {
+    "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/converted_graph_planning.py",
+    "line": 121,
+    "function": "<genexpr>",
+    "primitive_calls": 33,
+    "calls": 33,
+    "self_seconds": 0.001479836,
+    "cumulative_seconds": 26.973107307000003
+  }
+]

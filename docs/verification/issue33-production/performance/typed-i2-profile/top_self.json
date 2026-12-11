@@ -1,0 +1,407 @@
+[
+  {
+    "file": "~",
+    "line": 0,
+    "function": "<built-in method builtins.len>",
+    "primitive_calls": 75639470,
+    "calls": 75641382,
+    "self_seconds": 49.480501479000004,
+    "cumulative_seconds": 49.483799913000006
+  },
+  {
+    "file": "/usr/lib/python3.12/fractions.py",
+    "line": 931,
+    "function": "_richcmp",
+    "primitive_calls": 7693519,
+    "calls": 7693519,
+    "self_seconds": 27.12693021,
+    "cumulative_seconds": 68.765490126
+  },
+  {
+    "file": "~",
+    "line": 0,
+    "function": "<built-in method builtins.any>",
+    "primitive_calls": 3688,
+    "calls": 5134913,
+    "self_seconds": 24.915471757000002,
+    "cumulative_seconds": 0.037856693000000004
+  },
+  {
+    "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/joint_plan_bindings.py",
+    "line": 35,
+    "function": "<genexpr>",
+    "primitive_calls": 83298,
+    "calls": 83298,
+    "self_seconds": 23.644273489,
+    "cumulative_seconds": 44.275806108000005
+  },
+  {
+    "file": "~",
+    "line": 0,
+    "function": "<built-in method builtins.isinstance>",
+    "primitive_calls": 17900891,
+    "calls": 17900891,
+    "self_seconds": 19.727862605000002,
+    "cumulative_seconds": 41.461026334
+  },
+  {
+    "file": "~",
+    "line": 0,
+    "function": "<built-in method builtins.sum>",
+    "primitive_calls": 83196,
+    "calls": 358899,
+    "self_seconds": 18.588537337,
+    "cumulative_seconds": 93.312872966
+  },
+  {
+    "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/parameter_preferences.py",
+    "line": 164,
+    "function": "parameter_count",
+    "primitive_calls": 5645019,
+    "calls": 5645019,
+    "self_seconds": 15.512154073000001,
+    "cumulative_seconds": 33.679575751
+  },
+  {
+    "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/categorical_preferences.py",
+    "line": 28,
+    "function": "_choose_cumulative",
+    "primitive_calls": 2465450,
+    "calls": 2465450,
+    "self_seconds": 14.096244089,
+    "cumulative_seconds": 149.555389541
+  },
+  {
+    "file": "<frozen abc>",
+    "line": 117,
+    "function": "__instancecheck__",
+    "primitive_calls": 10567089,
+    "calls": 10567089,
+    "self_seconds": 13.928837332,
+    "cumulative_seconds": 21.757617914
+  },
+  {
+    "file": "/usr/lib/python3.12/fractions.py",
+    "line": 953,
+    "function": "__lt__",
+    "primitive_calls": 7693519,
+    "calls": 7693519,
+    "self_seconds": 10.778761769,
+    "cumulative_seconds": 79.544251895
+  },
+  {
+    "file": "/usr/lib/python3.12/fractions.py",
+    "line": 186,
+    "function": "__new__",
+    "primitive_calls": 2863097,
+    "calls": 2863097,
+    "self_seconds": 10.740427400000002,
+    "cumulative_seconds": 27.184478794
+  },
+  {
+    "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/activation_sampling.py",
+    "line": 12,
+    "function": "finite_number",
+    "primitive_calls": 6729440,
+    "calls": 6729440,
+    "self_seconds": 9.749359385,
+    "cumulative_seconds": 14.260030018
+  },
+  {
+    "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/joint_sampling_records.py",
+    "line": 44,
+    "function": "validate_event_paths",
+    "primitive_calls": 4337,
+    "calls": 4337,
+    "self_seconds": 9.260488691,
+    "cumulative_seconds": 39.340301219000004
+  },
+  {
+    "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/joint_sampling_records.py",
+    "line": 59,
+    "function": "<genexpr>",
+    "primitive_calls": 12933395,
+    "calls": 12933395,
+    "self_seconds": 9.150978782000001,
+    "cumulative_seconds": 9.150978782000001
+  },
+  {
+    "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/joint_sampling_records.py",
+    "line": 107,
+    "function": "__post_init__",
+    "primitive_calls": 4337,
+    "calls": 4337,
+    "self_seconds": 8.882111206000001,
+    "cumulative_seconds": 114.11997146700001
+  },
+  {
+    "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/categorical_preferences.py",
+    "line": 188,
+    "function": "__post_init__",
+    "primitive_calls": 4341,
+    "calls": 4341,
+    "self_seconds": 8.242052835,
+    "cumulative_seconds": 193.24665951900002
+  },
+  {
+    "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/parameter_preferences.py",
+    "line": 65,
+    "function": "parameter_count",
+    "primitive_calls": 6123694,
+    "calls": 6123694,
+    "self_seconds": 8.029253921,
+    "cumulative_seconds": 11.919616446000001
+  },
+  {
+    "file": "~",
+    "line": 0,
+    "function": "<built-in method _abc._abc_instancecheck>",
+    "primitive_calls": 10567089,
+    "calls": 10567089,
+    "self_seconds": 7.827885398,
+    "cumulative_seconds": 7.828780582
+  },
+  {
+    "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/parameter_preferences.py",
+    "line": 227,
+    "function": "<genexpr>",
+    "primitive_calls": 5790444,
+    "calls": 5790444,
+    "self_seconds": 7.735362602,
+    "cumulative_seconds": 41.414938353000004
+  },
+  {
+    "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/parameter_preferences.py",
+    "line": 132,
+    "function": "_validate_units",
+    "primitive_calls": 2604006,
+    "calls": 2604006,
+    "self_seconds": 7.698473300000001,
+    "cumulative_seconds": 27.378856650000003
+  },
+  {
+    "file": "/usr/lib/python3.12/fractions.py",
+    "line": 742,
+    "function": "_mul",
+    "primitive_calls": 2465449,
+    "calls": 2465449,
+    "self_seconds": 7.466057719,
+    "cumulative_seconds": 16.932169469
+  },
+  {
+    "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/joint_function_admission.py",
+    "line": 26,
+    "function": "visit",
+    "primitive_calls": 648,
+    "calls": 863139,
+    "self_seconds": 7.3149739,
+    "cumulative_seconds": 12.840765492000001
+  },
+  {
+    "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/joint_sampling_records.py",
+    "line": 152,
+    "function": "<genexpr>",
+    "primitive_calls": 10797772,
+    "calls": 10797772,
+    "self_seconds": 7.100314547000001,
+    "cumulative_seconds": 7.100314547000001
+  },
+  {
+    "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/parameter_preferences.py",
+    "line": 178,
+    "function": "__post_init__",
+    "primitive_calls": 4375,
+    "calls": 4375,
+    "self_seconds": 6.737782235,
+    "cumulative_seconds": 69.748743945
+  },
+  {
+    "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/categorical_preferences.py",
+    "line": 289,
+    "function": "<genexpr>",
+    "primitive_calls": 5096293,
+    "calls": 5096293,
+    "self_seconds": 6.6970422460000005,
+    "cumulative_seconds": 9.913695010000001
+  },
+  {
+    "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/function_metadata.py",
+    "line": 15,
+    "function": "visit",
+    "primitive_calls": 7,
+    "calls": 2349596,
+    "self_seconds": 5.9060153070000005,
+    "cumulative_seconds": 7.272909336000001
+  },
+  {
+    "file": "/usr/lib/python3.12/fractions.py",
+    "line": 613,
+    "function": "forward",
+    "primitive_calls": 2794673,
+    "calls": 2794673,
+    "self_seconds": 5.786248371,
+    "cumulative_seconds": 26.950702311
+  },
+  {
+    "file": "/usr/lib/python3.12/dataclasses.py",
+    "line": 1325,
+    "function": "_asdict_inner",
+    "primitive_calls": 8,
+    "calls": 2202371,
+    "self_seconds": 5.766135625,
+    "cumulative_seconds": 12.304193217
+  },
+  {
+    "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/parameter_preferences.py",
+    "line": 140,
+    "function": "<genexpr>",
+    "primitive_calls": 5208012,
+    "calls": 5208012,
+    "self_seconds": 5.514831721,
+    "cumulative_seconds": 10.857122185000001
+  },
+  {
+    "file": "~",
+    "line": 0,
+    "function": "<built-in method _operator.lt>",
+    "primitive_calls": 7693519,
+    "calls": 7693519,
+    "self_seconds": 5.166002801,
+    "cumulative_seconds": 5.166002801
+  },
+  {
+    "file": "/usr/lib/python3.12/fractions.py",
+    "line": 401,
+    "function": "denominator",
+    "primitive_calls": 7693519,
+    "calls": 7693519,
+    "self_seconds": 5.034866151,
+    "cumulative_seconds": 5.034866151
+  },
+  {
+    "file": "/usr/lib/python3.12/fractions.py",
+    "line": 397,
+    "function": "numerator",
+    "primitive_calls": 7693519,
+    "calls": 7693519,
+    "self_seconds": 4.988257867000001,
+    "cumulative_seconds": 4.988257867000001
+  },
+  {
+    "file": "~",
+    "line": 0,
+    "function": "<method 'update' of 'set' objects>",
+    "primitive_calls": 2283598,
+    "calls": 2283598,
+    "self_seconds": 4.879907086,
+    "cumulative_seconds": 7.968214022000001
+  },
+  {
+    "file": "~",
+    "line": 0,
+    "function": "<built-in method math.isfinite>",
+    "primitive_calls": 6743435,
+    "calls": 6743435,
+    "self_seconds": 4.519326983,
+    "cumulative_seconds": 4.519326983
+  },
+  {
+    "file": "~",
+    "line": 0,
+    "function": "<built-in method math.gcd>",
+    "primitive_calls": 5589346,
+    "calls": 5589346,
+    "self_seconds": 4.514628036,
+    "cumulative_seconds": 4.514628036
+  },
+  {
+    "file": "~",
+    "line": 0,
+    "function": "<built-in method __new__ of type object at 0xa39218>",
+    "primitive_calls": 5703577,
+    "calls": 5704286,
+    "self_seconds": 4.203435467,
+    "cumulative_seconds": 4.2318058050000005
+  },
+  {
+    "file": "/usr/lib/python3.12/fractions.py",
+    "line": 317,
+    "function": "_from_coprime_ints",
+    "primitive_calls": 2794673,
+    "calls": 2794673,
+    "self_seconds": 4.166021837000001,
+    "cumulative_seconds": 6.2157704240000005
+  },
+  {
+    "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/joint_sampling_records.py",
+    "line": 156,
+    "function": "<genexpr>",
+    "primitive_calls": 2775168,
+    "calls": 2775168,
+    "self_seconds": 3.9170049130000004,
+    "cumulative_seconds": 5.671404205
+  },
+  {
+    "file": "~",
+    "line": 0,
+    "function": "<method 'add' of 'set' objects>",
+    "primitive_calls": 5085318,
+    "calls": 5085318,
+    "self_seconds": 3.6477532590000004,
+    "cumulative_seconds": 3.647757974
+  },
+  {
+    "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/joint_sampling_records.py",
+    "line": 141,
+    "function": "<genexpr>",
+    "primitive_calls": 5071683,
+    "calls": 5071683,
+    "self_seconds": 3.631161139,
+    "cumulative_seconds": 3.631161139
+  },
+  {
+    "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/categorical_preferences.py",
+    "line": 57,
+    "function": "_unit",
+    "primitive_calls": 2469766,
+    "calls": 2469766,
+    "self_seconds": 3.571994574,
+    "cumulative_seconds": 8.900418523
+  },
+  {
+    "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/parameter_preferences.py",
+    "line": 197,
+    "function": "<genexpr>",
+    "primitive_calls": 2605900,
+    "calls": 2605900,
+    "self_seconds": 3.5164941130000003,
+    "cumulative_seconds": 5.186780282
+  },
+  {
+    "file": "/usr/lib/python3.12/dataclasses.py",
+    "line": 1366,
+    "function": "<genexpr>",
+    "primitive_calls": 9702,
+    "calls": 2681241,
+    "self_seconds": 3.4798938510000004,
+    "cumulative_seconds": 12.291665528000001
+  },
+  {
+    "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/joint_sampling_records.py",
+    "line": 113,
+    "function": "<genexpr>",
+    "primitive_calls": 5067346,
+    "calls": 5067346,
+    "self_seconds": 3.432106794,
+    "cumulative_seconds": 3.432106794
+  },
+  {
+    "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/categorical_preferences.py",
+    "line": 174,
+    "function": "parameter_count",
+    "primitive_calls": 5087358,
+    "calls": 5087358,
+    "self_seconds": 3.216652764,
+    "cumulative_seconds": 3.216652764
+  }
+]
