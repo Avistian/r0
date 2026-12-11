@@ -2,6 +2,7 @@
 
 import cProfile
 import json
+from collections.abc import Iterator
 from dataclasses import asdict
 from pathlib import Path
 from typing import Any
@@ -117,3 +118,22 @@ def test_every_numeric_row_position_is_checked() -> None:
         assert decode_outcome(
             {"version": "frozen-linear-function-v1", "matrix": [row]}, p.CausalLimits()
         ) == {"error": "ValueError", "message": "function payload must contain JSON primitives"}
+
+
+def test_spoofed_container_keeps_scalar_budget_checks() -> None:
+    class ContainerType(type):
+        def __eq__(cls, other: object) -> bool:
+            return other is list
+
+    class Container(metaclass=ContainerType):
+        def __len__(self) -> int:
+            return 8
+
+        def __iter__(self) -> Iterator[float]:
+            return iter([1.0] * 32)
+
+    payload = {"version": "frozen-linear-function-v1", "matrix": ((1.0,),), "extra": Container()}
+    assert decode_outcome(payload, p.CausalLimits(parameters=16, nodes=1)) == {
+        "error": "ValueError",
+        "message": "function raw parameter or estimated storage limit exceeded",
+    }

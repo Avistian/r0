@@ -58,7 +58,8 @@ def admit_function_metadata(data: Any, limits: CausalLimits) -> None:
             # proving every original leaf guard succeeds and checking all types.
             # Near limits or mixed payloads retain the scalar failure ordering.
             if (
-                count >= 8
+                (type(value) is list or type(value) is tuple)
+                and count >= 8
                 and depth < 24
                 and count <= limits.parameters - numbers
                 and 64 * (numbers + count) + 32 * containers + strings <= limits.working_bytes

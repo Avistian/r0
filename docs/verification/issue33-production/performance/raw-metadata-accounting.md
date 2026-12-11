@@ -27,7 +27,13 @@ depth/node/parameter/storage limits. Full error types and messages must match.
 Additional tests mutate a shared row between decodes and put an invalid value in
 every row position, proving that values are checked again.
 
-The focused set passes 33 tests:
+Independent review found a spoofed-container counterexample in the initial
+candidate: a custom metaclass could compare equal to `list`, report length eight,
+and yield 32 values. Bulk accounting undercharged it. The retained public RED
+test rejects that original candidate; the repair requires an exact list or tuple
+before aggregation, keeping the original scalar behavior for other objects.
+
+The focused set passes 34 tests after that repair:
 
 ```bash
 UV_PROJECT_ENVIRONMENT=/home/avist/Projects/r0/.venv PYTHONPATH=src \
