@@ -1,0 +1,506 @@
+{
+  "source_commit": "660ee482",
+  "source_sha256": "8b46e1406174fe1d5095d5b2850231612270b039812344c0d3f2312b436793ca",
+  "outcomes": {
+    "alias-19": {
+      "error": "ValueError",
+      "message": "function raw parameter or estimated storage limit exceeded"
+    },
+    "alias-20": {
+      "error": "ValueError",
+      "message": "function raw parameter or estimated storage limit exceeded"
+    },
+    "late-wide-array-0": {
+      "error": "ValueError",
+      "message": "frozen function record contains unknown fields"
+    },
+    "late-wide-array-1": {
+      "error": "ValueError",
+      "message": "function raw parameter or estimated storage limit exceeded"
+    },
+    "late-wide-array-2": {
+      "error": "ValueError",
+      "message": "function raw parameter or estimated storage limit exceeded"
+    },
+    "late-wide-array-3": {
+      "error": "ValueError",
+      "message": "function raw parameter or estimated storage limit exceeded"
+    },
+    "late-wide-array-4": {
+      "error": "ValueError",
+      "message": "function raw parameter or estimated storage limit exceeded"
+    },
+    "late-wide-array-5": {
+      "error": "ValueError",
+      "message": "frozen function record contains unknown fields"
+    },
+    "late-wide-array-6": {
+      "error": "ValueError",
+      "message": "frozen function record contains unknown fields"
+    },
+    "late-wide-array-7": {
+      "error": "ValueError",
+      "message": "frozen function record contains unknown fields"
+    },
+    "late-wide-array-8": {
+      "error": "ValueError",
+      "message": "function raw parameter or estimated storage limit exceeded"
+    },
+    "late-wide-array-9": {
+      "error": "ValueError",
+      "message": "function raw parameter or estimated storage limit exceeded"
+    },
+    "late-wide-array-10": {
+      "error": "ValueError",
+      "message": "function raw parameter or estimated storage limit exceeded"
+    },
+    "late-wide-array-11": {
+      "error": "ValueError",
+      "message": "function raw parameter or estimated storage limit exceeded"
+    },
+    "late-wide-array-12": {
+      "error": "ValueError",
+      "message": "function raw parameter or estimated storage limit exceeded"
+    },
+    "late-wide-array-13": {
+      "error": "ValueError",
+      "message": "function raw parameter or estimated storage limit exceeded"
+    },
+    "late-wide-array-14": {
+      "error": "ValueError",
+      "message": "function raw parameter or estimated storage limit exceeded"
+    },
+    "late-wide-array-15": {
+      "error": "ValueError",
+      "message": "function raw parameter or estimated storage limit exceeded"
+    },
+    "late-wide-array-16": {
+      "error": "ValueError",
+      "message": "function raw parameter or estimated storage limit exceeded"
+    },
+    "late-wide-array-17": {
+      "error": "ValueError",
+      "message": "function raw parameter or estimated storage limit exceeded"
+    },
+    "late-wide-array-18": {
+      "error": "ValueError",
+      "message": "function raw parameter or estimated storage limit exceeded"
+    },
+    "late-wide-array-19": {
+      "error": "ValueError",
+      "message": "function raw parameter or estimated storage limit exceeded"
+    },
+    "late-wide-array-20": {
+      "error": "ValueError",
+      "message": "frozen function record contains unknown fields"
+    },
+    "float-subclass-0": {
+      "error": "ValueError",
+      "message": "function payload must contain JSON primitives"
+    },
+    "float-subclass-1": {
+      "error": "ValueError",
+      "message": "function raw parameter or estimated storage limit exceeded"
+    },
+    "float-subclass-2": {
+      "error": "ValueError",
+      "message": "function raw parameter or estimated storage limit exceeded"
+    },
+    "float-subclass-3": {
+      "error": "ValueError",
+      "message": "function raw parameter or estimated storage limit exceeded"
+    },
+    "float-subclass-4": {
+      "error": "ValueError",
+      "message": "function raw parameter or estimated storage limit exceeded"
+    },
+    "float-subclass-5": {
+      "error": "ValueError",
+      "message": "function payload must contain JSON primitives"
+    },
+    "float-subclass-6": {
+      "error": "ValueError",
+      "message": "function payload must contain JSON primitives"
+    },
+    "float-subclass-7": {
+      "error": "ValueError",
+      "message": "function payload must contain JSON primitives"
+    },
+    "float-subclass-8": {
+      "error": "ValueError",
+      "message": "function raw parameter or estimated storage limit exceeded"
+    },
+    "float-subclass-9": {
+      "error": "ValueError",
+      "message": "function raw parameter or estimated storage limit exceeded"
+    },
+    "float-subclass-10": {
+      "error": "ValueError",
+      "message": "function raw parameter or estimated storage limit exceeded"
+    },
+    "float-subclass-11": {
+      "error": "ValueError",
+      "message": "function raw parameter or estimated storage limit exceeded"
+    },
+    "float-subclass-12": {
+      "error": "ValueError",
+      "message": "function raw parameter or estimated storage limit exceeded"
+    },
+    "float-subclass-13": {
+      "error": "ValueError",
+      "message": "function raw parameter or estimated storage limit exceeded"
+    },
+    "float-subclass-14": {
+      "error": "ValueError",
+      "message": "function raw parameter or estimated storage limit exceeded"
+    },
+    "float-subclass-15": {
+      "error": "ValueError",
+      "message": "function raw parameter or estimated storage limit exceeded"
+    },
+    "float-subclass-16": {
+      "error": "ValueError",
+      "message": "function raw parameter or estimated storage limit exceeded"
+    },
+    "float-subclass-17": {
+      "error": "ValueError",
+      "message": "function raw parameter or estimated storage limit exceeded"
+    },
+    "float-subclass-18": {
+      "error": "ValueError",
+      "message": "function raw parameter or estimated storage limit exceeded"
+    },
+    "float-subclass-19": {
+      "error": "ValueError",
+      "message": "function payload must contain JSON primitives"
+    },
+    "float-subclass-20": {
+      "error": "ValueError",
+      "message": "function payload must contain JSON primitives"
+    },
+    "bad-key-0": {
+      "error": "ValueError",
+      "message": "function object keys must be strings"
+    },
+    "bad-key-1": {
+      "error": "ValueError",
+      "message": "function object keys must be strings"
+    },
+    "bad-key-2": {
+      "error": "ValueError",
+      "message": "function object keys must be strings"
+    },
+    "bad-key-3": {
+      "error": "ValueError",
+      "message": "function object keys must be strings"
+    },
+    "bad-key-4": {
+      "error": "ValueError",
+      "message": "function object keys must be strings"
+    },
+    "bad-key-5": {
+      "error": "ValueError",
+      "message": "function object keys must be strings"
+    },
+    "bad-key-6": {
+      "error": "ValueError",
+      "message": "function object keys must be strings"
+    },
+    "bad-key-7": {
+      "error": "ValueError",
+      "message": "function object keys must be strings"
+    },
+    "bad-key-8": {
+      "error": "ValueError",
+      "message": "function raw parameter or estimated storage limit exceeded"
+    },
+    "bad-key-9": {
+      "error": "ValueError",
+      "message": "function raw parameter or estimated storage limit exceeded"
+    },
+    "bad-key-10": {
+      "error": "ValueError",
+      "message": "function raw parameter or estimated storage limit exceeded"
+    },
+    "bad-key-11": {
+      "error": "ValueError",
+      "message": "function raw parameter or estimated storage limit exceeded"
+    },
+    "bad-key-12": {
+      "error": "ValueError",
+      "message": "function raw parameter or estimated storage limit exceeded"
+    },
+    "bad-key-13": {
+      "error": "ValueError",
+      "message": "function raw parameter or estimated storage limit exceeded"
+    },
+    "bad-key-14": {
+      "error": "ValueError",
+      "message": "function object keys must be strings"
+    },
+    "bad-key-15": {
+      "error": "ValueError",
+      "message": "function object keys must be strings"
+    },
+    "bad-key-16": {
+      "error": "ValueError",
+      "message": "function object keys must be strings"
+    },
+    "bad-key-17": {
+      "error": "ValueError",
+      "message": "function object keys must be strings"
+    },
+    "bad-key-18": {
+      "error": "ValueError",
+      "message": "function object keys must be strings"
+    },
+    "bad-key-19": {
+      "error": "ValueError",
+      "message": "function object keys must be strings"
+    },
+    "bad-key-20": {
+      "error": "ValueError",
+      "message": "function object keys must be strings"
+    },
+    "nonfinite-0": {
+      "error": "ValueError",
+      "message": "frozen function record contains unknown fields"
+    },
+    "nonfinite-1": {
+      "error": "ValueError",
+      "message": "function raw parameter or estimated storage limit exceeded"
+    },
+    "nonfinite-2": {
+      "error": "ValueError",
+      "message": "function raw parameter or estimated storage limit exceeded"
+    },
+    "nonfinite-3": {
+      "error": "ValueError",
+      "message": "frozen function record contains unknown fields"
+    },
+    "nonfinite-4": {
+      "error": "ValueError",
+      "message": "frozen function record contains unknown fields"
+    },
+    "nonfinite-5": {
+      "error": "ValueError",
+      "message": "frozen function record contains unknown fields"
+    },
+    "nonfinite-6": {
+      "error": "ValueError",
+      "message": "frozen function record contains unknown fields"
+    },
+    "nonfinite-7": {
+      "error": "ValueError",
+      "message": "frozen function record contains unknown fields"
+    },
+    "nonfinite-8": {
+      "error": "ValueError",
+      "message": "function raw parameter or estimated storage limit exceeded"
+    },
+    "nonfinite-9": {
+      "error": "ValueError",
+      "message": "function raw parameter or estimated storage limit exceeded"
+    },
+    "nonfinite-10": {
+      "error": "ValueError",
+      "message": "function raw parameter or estimated storage limit exceeded"
+    },
+    "nonfinite-11": {
+      "error": "ValueError",
+      "message": "function raw parameter or estimated storage limit exceeded"
+    },
+    "nonfinite-12": {
+      "error": "ValueError",
+      "message": "function raw parameter or estimated storage limit exceeded"
+    },
+    "nonfinite-13": {
+      "error": "ValueError",
+      "message": "function raw parameter or estimated storage limit exceeded"
+    },
+    "nonfinite-14": {
+      "error": "ValueError",
+      "message": "function raw parameter or estimated storage limit exceeded"
+    },
+    "nonfinite-15": {
+      "error": "ValueError",
+      "message": "frozen function record contains unknown fields"
+    },
+    "nonfinite-16": {
+      "error": "ValueError",
+      "message": "frozen function record contains unknown fields"
+    },
+    "nonfinite-17": {
+      "error": "ValueError",
+      "message": "frozen function record contains unknown fields"
+    },
+    "nonfinite-18": {
+      "error": "ValueError",
+      "message": "frozen function record contains unknown fields"
+    },
+    "nonfinite-19": {
+      "error": "ValueError",
+      "message": "frozen function record contains unknown fields"
+    },
+    "nonfinite-20": {
+      "error": "ValueError",
+      "message": "frozen function record contains unknown fields"
+    },
+    "depth-21-0": {
+      "error": "ValueError",
+      "message": "frozen function record contains unknown fields"
+    },
+    "depth-21-1": {
+      "error": "ValueError",
+      "message": "function raw parameter or estimated storage limit exceeded"
+    },
+    "depth-21-2": {
+      "error": "ValueError",
+      "message": "function raw parameter or estimated storage limit exceeded"
+    },
+    "depth-21-3": {
+      "error": "ValueError",
+      "message": "function raw parameter or estimated storage limit exceeded"
+    },
+    "depth-21-4": {
+      "error": "ValueError",
+      "message": "function raw parameter or estimated storage limit exceeded"
+    },
+    "depth-21-5": {
+      "error": "ValueError",
+      "message": "frozen function record contains unknown fields"
+    },
+    "depth-21-6": {
+      "error": "ValueError",
+      "message": "frozen function record contains unknown fields"
+    },
+    "depth-21-7": {
+      "error": "ValueError",
+      "message": "frozen function record contains unknown fields"
+    },
+    "depth-21-8": {
+      "error": "ValueError",
+      "message": "function raw parameter or estimated storage limit exceeded"
+    },
+    "depth-21-9": {
+      "error": "ValueError",
+      "message": "function raw parameter or estimated storage limit exceeded"
+    },
+    "depth-21-10": {
+      "error": "ValueError",
+      "message": "function raw parameter or estimated storage limit exceeded"
+    },
+    "depth-21-11": {
+      "error": "ValueError",
+      "message": "function raw parameter or estimated storage limit exceeded"
+    },
+    "depth-21-12": {
+      "error": "ValueError",
+      "message": "function raw parameter or estimated storage limit exceeded"
+    },
+    "depth-21-13": {
+      "error": "ValueError",
+      "message": "function raw parameter or estimated storage limit exceeded"
+    },
+    "depth-21-14": {
+      "error": "ValueError",
+      "message": "function raw parameter or estimated storage limit exceeded"
+    },
+    "depth-21-15": {
+      "error": "ValueError",
+      "message": "function raw parameter or estimated storage limit exceeded"
+    },
+    "depth-21-16": {
+      "error": "ValueError",
+      "message": "function raw parameter or estimated storage limit exceeded"
+    },
+    "depth-21-17": {
+      "error": "ValueError",
+      "message": "function raw parameter or estimated storage limit exceeded"
+    },
+    "depth-21-18": {
+      "error": "ValueError",
+      "message": "function raw parameter or estimated storage limit exceeded"
+    },
+    "depth-21-19": {
+      "error": "ValueError",
+      "message": "function raw parameter or estimated storage limit exceeded"
+    },
+    "depth-21-20": {
+      "error": "ValueError",
+      "message": "frozen function record contains unknown fields"
+    },
+    "depth-22-0": {
+      "error": "ValueError",
+      "message": "frozen function record contains unknown fields"
+    },
+    "depth-22-1": {
+      "error": "ValueError",
+      "message": "function raw parameter or estimated storage limit exceeded"
+    },
+    "depth-22-2": {
+      "error": "ValueError",
+      "message": "function raw parameter or estimated storage limit exceeded"
+    },
+    "depth-22-3": {
+      "error": "ValueError",
+      "message": "function raw parameter or estimated storage limit exceeded"
+    },
+    "depth-22-4": {
+      "error": "ValueError",
+      "message": "function raw parameter or estimated storage limit exceeded"
+    },
+    "depth-22-5": {
+      "error": "ValueError",
+      "message": "frozen function record contains unknown fields"
+    },
+    "depth-22-6": {
+      "error": "ValueError",
+      "message": "frozen function record contains unknown fields"
+    },
+    "depth-22-7": {
+      "error": "ValueError",
+      "message": "frozen function record contains unknown fields"
+    },
+    "depth-22-8": {
+      "error": "ValueError",
+      "message": "function raw parameter or estimated storage limit exceeded"
+    },
+    "depth-22-9": {
+      "error": "ValueError",
+      "message": "function raw parameter or estimated storage limit exceeded"
+    },
+    "depth-22-10": {
+      "error": "ValueError",
+      "message": "function raw parameter or estimated storage limit exceeded"
+    },
+    "depth-22-11": {
+      "error": "ValueError",
+      "message": "function raw parameter or estimated storage limit exceeded"
+    },
+    "depth-22-12": {
+      "error": "ValueError",
+      "message": "function raw parameter or estimated storage limit exceeded"
+    },
+    "depth-22-13": {
+      "error": "ValueError",
+      "message": "function raw parameter or estimated storage limit exceeded"
+    },
+    "depth-22-14": {
+      "error": "ValueError",
+      "message": "function raw parameter or estimated storage limit exceeded"
+    },
+    "depth-22-15": {
+      "error": "ValueError",
+      "message": "function raw parameter or estimated storage limit exceeded"
+    },
+    "depth-22-16": {
+      "error": "ValueError",
+      "message": "function raw parameter or estimated storage limit exceeded"
+    },
+    "depth-22-17": {
+      "error": "ValueError",
+      "message": "function raw parameter or estimated storage limit exceeded"
+    }
+  }
+}
