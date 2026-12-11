@@ -58,6 +58,7 @@ def supervised(
     out.mkdir(parents=True, exist_ok=False)
     write_json(out / "input.json", document)
     started, peak, storage_peak = time.monotonic(), 0, disk_bytes(root)
+    case_storage_peak = disk_bytes(out)
     reason = None
     with (out / "worker.log").open("w") as log:
         process = subprocess.Popen(
@@ -82,6 +83,7 @@ def supervised(
         try:
             while process.poll() is None:
                 peak = max(peak, memory_bytes())
+                case_storage_peak = max(case_storage_peak, disk_bytes(out))
                 storage_peak = max(storage_peak, disk_bytes(root))
                 if time.monotonic() - started >= seconds:
                     reason = "wall-time limit"
@@ -101,6 +103,11 @@ def supervised(
                 with suppress(ProcessLookupError):
                     os.killpg(process.pid, signal.SIGKILL)
             process.wait()
+    # Capture retained checkpoints even if the worker exits between polls.
+    case_storage_peak = max(case_storage_peak, disk_bytes(out))
+    storage_peak = max(storage_peak, disk_bytes(root))
+    if storage_peak > storage_bytes and reason is None:
+        reason = "storage limit"
     elapsed = time.monotonic() - started
     if elapsed >= seconds and reason is None:
         reason = "wall-time limit"
@@ -127,11 +134,18 @@ def supervised(
         "started_monotonic": started,
         "peak_host_bytes": peak,
         "peak_storage_bytes": storage_peak,
+        "peak_case_storage_bytes": case_storage_peak,
         "status": "COMPLETED" if process.returncode == 0 and reason is None else "INCOMPLETE",
         "monitor_interval_seconds": 0.1,
     }
     if document.get("action") == "case":
         report = summarize_case(out)
+        report["peak_case_storage_bytes"] = case_storage_peak
+        report["case_storage_scope"] = (
+            "Sampled case directory, including tasks, checkpoints and worker evidence; "
+            "0.1-second polling plus final read. Transient peaks and supervisor output "
+            "written after measurement are excluded."
+        )
         events = read_events(out / "events.jsonl")
         starts = [e for e in events if e["event"] == "case_started"]
         overhead = starts[0]["monotonic"] - started if starts else elapsed

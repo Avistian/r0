@@ -26,12 +26,20 @@ def run_delivery_case(
     prefetch: int = 1,
     cache_bytes: int = 2**30,
     storage_bytes: int = 5 * 2**30,
+    batch_datasets: int = 1,
 ) -> dict[str, Any]:
     if (out / "case.json").exists():
         raise ValueError("case exists; choose a fresh output directory")
+    if (
+        type(batch_datasets) is not int
+        or batch_datasets < 1
+        or len(manifest.tasks) % batch_datasets
+    ):
+        raise ValueError("manifest must contain complete positive dataset batches")
+    updates_per_pass = len(manifest.tasks) // batch_datasets
     start = time.monotonic()
     events = Events(out / "events.jsonl")
-    config = replace(config, max_steps=len(manifest.tasks) * passes)
+    config = replace(config, max_steps=updates_per_pass * passes)
     write_json(
         out / "case.json",
         {
@@ -44,6 +52,7 @@ def run_delivery_case(
             "prefetch": prefetch,
             "cache_bytes": cache_bytes,
             "storage_bytes": storage_bytes,
+            "batch_datasets": batch_datasets,
         },
     )
     events.emit(
@@ -80,6 +89,7 @@ def run_delivery_case(
             prefetch=prefetch,
             cache_bytes=cache_bytes,
             storage_bytes=storage_bytes,
+            batch_datasets=batch_datasets,
             ready=begin.record if begin is not None else None,
         )
         source.prepare()
@@ -104,8 +114,8 @@ def run_delivery_case(
                 gpu_bytes=torch.cuda.max_memory_reserved() if cuda else 0,
                 loss=record.overall_loss,
             )
-            if record.step % len(manifest.tasks) == 0:
-                pass_number = record.step // len(manifest.tasks)
+            if record.step % updates_per_pass == 0:
+                pass_number = record.step // updates_per_pass
                 if pass_number in (1, 2, 4):
                     events.emit(
                         "pass_complete",

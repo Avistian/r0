@@ -27,6 +27,10 @@ def run_delivery_experiment(
     max_seconds: float = 300,
     repetitions: int = 3,
     memory_gib: float = 8,
+    manifest: Manifest | None = None,
+    training_config: TrainingConfig | None = None,
+    batch_datasets: int = 1,
+    storage_bytes: int = 5 * 2**30,
 ) -> dict[str, Any]:
     if (
         device not in ("cpu", "cuda")
@@ -36,12 +40,27 @@ def run_delivery_experiment(
         raise ValueError("CPU/CUDA experiment must have a positive budget of at most 3600 seconds")
     if type(repetitions) is not int or not 1 <= repetitions <= 3:
         raise ValueError("repetitions must be 1..3")
-    if not math.isfinite(memory_gib) or not 0 < memory_gib <= 8:
-        raise ValueError("host memory cap must be positive and at most 8 GiB")
+    if training_config is not None:
+        device = training_config.device
+        memory_gib = training_config.max_memory_gib
+    if device not in ("cpu", "cuda"):
+        raise ValueError("delivery experiment requires CPU or CUDA")
+    if not math.isfinite(memory_gib) or memory_gib <= 0:
+        raise ValueError("host memory cap must be positive")
+    if type(storage_bytes) is not int or storage_bytes <= 0:
+        raise ValueError("storage_bytes must be positive")
+    if type(batch_datasets) is not int or batch_datasets < 1:
+        raise ValueError("batch_datasets must be positive")
+    if manifest is not None and len(manifest.tasks) % batch_datasets:
+        raise ValueError("manifest must contain complete dataset batches")
+    if manifest is not None and len(manifest.tasks) // batch_datasets < 2:
+        raise ValueError("target comparison requires at least two updates for recovery")
+    if manifest is None and batch_datasets != 1:
+        raise ValueError("batched comparison requires an explicit manifest")
     out.mkdir(parents=True, exist_ok=False)
     start = time.monotonic()
     model = LearnerConfig(max_queries=8) if device == "cpu" else LearnerConfig.colab()
-    config = TrainingConfig(
+    config = training_config or TrainingConfig(
         device=device,
         model=model,
         max_wall_seconds=max_seconds,
@@ -69,7 +88,8 @@ def run_delivery_experiment(
             "max_seconds": max_seconds,
             "memory_gib": memory_gib,
             "gpu_memory_fraction": 0.75,
-            "storage_bytes": 5 * 2**30,
+            "storage_bytes": storage_bytes,
+            "batch_datasets": batch_datasets,
             "training": asdict(config),
             "repetitions": repetitions,
         },
@@ -116,14 +136,20 @@ def run_delivery_experiment(
             "action": action,
             "manifest": plan.document(),
             "training": {**asdict(config), "max_wall_seconds": remaining},
-            "delivery": settings,
+            "delivery": {
+                "cache_bytes": min(2**30, storage_bytes),
+                **settings,
+                "batch_datasets": batch_datasets,
+                "storage_bytes": storage_bytes,
+            },
+            "recovery": {"batch_datasets": batch_datasets, "storage_bytes": storage_bytes},
         }
         result = supervised(
             document,
             out / name,
             seconds=remaining,
             memory_gib=memory_gib,
-            storage_bytes=5 * 2**30,
+            storage_bytes=storage_bytes,
             root=out,
         )
         result.update(phase=phase, condition=condition, repeat=repeat, path=name, settings=settings)
@@ -133,7 +159,7 @@ def run_delivery_experiment(
         write_json(out / "attempts.json", attempts)
         return result
 
-    pilot = build_manifest(small=device == "cpu")
+    pilot = manifest or build_manifest(small=device == "cpu")
     pilot_end = start + max_seconds / 6
     sizes: dict[str, int] = {}
     baseline: dict[str, Any] | None = None
@@ -179,15 +205,16 @@ def run_delivery_experiment(
     )
     # Conservative pilot-based sizing; freeze before any measured comparison.
     per_stratum = 1
-    if baseline:
+    if baseline and manifest is None:
         estimate = max(baseline["seconds"], 1.0) * 4 * 7 * repetitions * 2
         per_stratum = max(1, min(64, int((max_seconds * 2 / 3) / estimate)))
-    manifest = build_manifest(per_stratum=per_stratum, small=device == "cpu")
+    manifest = manifest or build_manifest(per_stratum=per_stratum, small=device == "cpu")
     write_json(out / "manifest.json", manifest.document())
     conditions: list[tuple[str, dict[str, Any]]] = [("stream", {"mode": "stream"})]
     for compression in ("stored", "deflate"):
         fitted = min(
-            2**30, max(16384, math.ceil(sizes.get(compression, 2**20) * per_stratum * 1.1) + 8192)
+            storage_bytes,
+            max(16384, math.ceil(sizes.get(compression, 2**20) * per_stratum * 1.1) + 8192),
         )
         conditions.append(
             (
@@ -249,7 +276,9 @@ def run_delivery_experiment(
         **comparison,
         "status": status,
         "seconds": time.monotonic() - start,
-        "profile": "local-correctness" if device == "cpu" else "colab-measurement",
+        "profile": "local-correctness" if device == "cpu" else "user-target-measurement",
+        "batch_datasets": batch_datasets,
+        "training": asdict(config),
         "attempts": attempts,
         "unsupported": unsupported,
         "tuning_selected": tuning_settings,

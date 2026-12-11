@@ -20,24 +20,34 @@ def read_events(path: Path) -> list[dict[str, Any]]:
 def reconcile(
     delivered: list[dict[str, Any]], consumed: list[dict[str, Any]], updates: list[dict[str, Any]]
 ) -> bool:
-    if not len(delivered) == len(consumed) == len(updates):
+    if len(delivered) != len(consumed):
         return False
-    targets = 0
+    targets = cursor = 0
     try:
-        for i, (given, used, update) in enumerate(zip(delivered, consumed, updates, strict=True)):
-            if any(given[key] != used[key] for key in ("key", "task_id", "exposure", "targets")):
+        for step, update in enumerate(updates, 1):
+            width = len(update["task_ids"])
+            if not width or cursor + width > len(delivered):
                 return False
-            targets += given["targets"]
+            batch = delivered[cursor : cursor + width]
+            for i, given in enumerate(batch, cursor):
+                used = consumed[i]
+                if any(
+                    given[key] != used[key] for key in ("key", "task_id", "exposure", "targets")
+                ):
+                    return False
+                if given["exposure"] != i:
+                    return False
+                targets += given["targets"]
             if (
-                given["exposure"] != i
-                or update["step"] != i + 1
-                or update["task_ids"] != [given["episode_id"]]
+                update["step"] != step
+                or update["task_ids"] != [given["episode_id"] for given in batch]
                 or update["targets"] != targets
             ):
                 return False
+            cursor += width
     except (KeyError, TypeError):
         return False
-    return True
+    return cursor == len(delivered)
 
 
 def summarize_case(out: Path) -> dict[str, Any]:
@@ -103,7 +113,11 @@ def summarize_case(out: Path) -> dict[str, Any]:
         "generation_wall_work_seconds": sum(
             e["seconds"] for e in events if e["event"] in ("accepted", "rejected")
         ),
-        "data_wait_seconds": sum(e["wait_seconds"] for e in delivered),
+        "data_wait_seconds": sum(
+            e["wait_seconds"] for e in events if e["event"] == "batch_consumed"
+        )
+        if any(e["event"] == "batch_consumed" for e in events)
+        else sum(e["wait_seconds"] for e in delivered),
         "learner_device_seconds": (
             sum(e["device_seconds"] for e in updates)
             if updates and all(e["device_seconds"] is not None for e in updates)

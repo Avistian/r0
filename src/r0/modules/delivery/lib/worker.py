@@ -31,7 +31,7 @@ def main() -> None:
     if document["action"] == "supply":
         result = run_supply_case(manifest, config, out, **document["supply"])
     elif document["action"] == "recovery":
-        result = verify_delivery_recovery(manifest, config, out)
+        result = verify_delivery_recovery(manifest, config, out, **document.get("recovery", {}))
     else:
         result = run_delivery_case(manifest, config, out, **document["delivery"])
     raise SystemExit(0 if result["status"] in ("PASS", "COMPLETED") else 1)

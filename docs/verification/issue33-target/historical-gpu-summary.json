@@ -1,0 +1,128 @@
+{
+  "evidence_kind": "owner-supplied historical report summary; raw packet not independently audited here",
+  "report_sha256": "50bd3a0011c37f40fc6cb7716697fe8260ff072b590190b728de7592da91f09b",
+  "reported": {
+    "status": "COMPLETED",
+    "seconds": 368.563158433,
+    "profile": "colab-measurement",
+    "hosted_execution": "USER_STARTED",
+    "recommendation": "INSUFFICIENT_EVIDENCE",
+    "cross_mode_identity": true,
+    "monetary_cost": "NOT_MEASURED: no price model declared",
+    "pilot_count_per_stratum": 1
+  },
+  "comparison_attempts": [
+    {
+      "condition": "stream",
+      "repeat": 0,
+      "status": "COMPLETED"
+    },
+    {
+      "condition": "saved-stored",
+      "repeat": 0,
+      "status": "COMPLETED"
+    },
+    {
+      "condition": "cache-stored-fit",
+      "repeat": 0,
+      "status": "COMPLETED"
+    },
+    {
+      "condition": "cache-stored-pressure",
+      "repeat": 0,
+      "status": "COMPLETED"
+    },
+    {
+      "condition": "saved-deflate",
+      "repeat": 0,
+      "status": "COMPLETED"
+    },
+    {
+      "condition": "cache-deflate-fit",
+      "repeat": 0,
+      "status": "COMPLETED"
+    },
+    {
+      "condition": "cache-deflate-pressure",
+      "repeat": 0,
+      "status": "COMPLETED"
+    },
+    {
+      "condition": "saved-stored",
+      "repeat": 1,
+      "status": "COMPLETED"
+    },
+    {
+      "condition": "cache-stored-fit",
+      "repeat": 1,
+      "status": "COMPLETED"
+    },
+    {
+      "condition": "cache-stored-pressure",
+      "repeat": 1,
+      "status": "COMPLETED"
+    },
+    {
+      "condition": "saved-deflate",
+      "repeat": 1,
+      "status": "COMPLETED"
+    },
+    {
+      "condition": "cache-deflate-fit",
+      "repeat": 1,
+      "status": "COMPLETED"
+    },
+    {
+      "condition": "cache-deflate-pressure",
+      "repeat": 1,
+      "status": "COMPLETED"
+    },
+    {
+      "condition": "stream",
+      "repeat": 1,
+      "status": "COMPLETED"
+    },
+    {
+      "condition": "cache-stored-fit",
+      "repeat": 2,
+      "status": "COMPLETED"
+    },
+    {
+      "condition": "cache-stored-pressure",
+      "repeat": 2,
+      "status": "COMPLETED"
+    },
+    {
+      "condition": "saved-deflate",
+      "repeat": 2,
+      "status": "COMPLETED"
+    },
+    {
+      "condition": "cache-deflate-fit",
+      "repeat": 2,
+      "status": "COMPLETED"
+    },
+    {
+      "condition": "cache-deflate-pressure",
+      "repeat": 2,
+      "status": "COMPLETED"
+    },
+    {
+      "condition": "stream",
+      "repeat": 2,
+      "status": "COMPLETED"
+    },
+    {
+      "condition": "saved-stored",
+      "repeat": 2,
+      "status": "COMPLETED"
+    }
+  ],
+  "recovery_attempts": [
+    {
+      "condition": "workers-and-archives",
+      "status": "COMPLETED"
+    }
+  ],
+  "limitation": "Earlier Colab workload; not current A100 production candidate qualification. Overlapping ranges permit no separated winner. Archive hashes and raw consumption events require the complete original packet."
+}

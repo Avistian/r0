@@ -1,5 +1,7 @@
 # Prepare data before allocating the training GPU
 
+For the complete target run sequence, see [A100 qualification](issue33-a100-qualification.md).
+
 The candidate target is an A100 80GB-class GPU, with an overall envelope of
 60,000 total rows, 256 features and 100 classes. This is **not yet target-hardware
 qualification**. Shape, family, model, batch and delivery settings must be measured

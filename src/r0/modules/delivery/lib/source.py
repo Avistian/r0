@@ -36,8 +36,6 @@ class DeliverySource:
             raise ValueError("unsupported worker, prefetch or reuse setting")
         if type(batch_datasets) is not int or batch_datasets < 1:
             raise ValueError("batch_datasets must be positive")
-        if batch_datasets > 1 and not prepared_only:
-            raise ValueError("dataset batching requires prepared inventory")
         if len(manifest.tasks) % batch_datasets:
             raise ValueError("manifest must contain complete dataset batches")
         self.batch_datasets = batch_datasets
