@@ -4,6 +4,7 @@ import json
 from dataclasses import replace
 from typing import TYPE_CHECKING
 
+from r0.modules.generation.lib.expected_plan import capture_expected_plan
 from r0.modules.generation.lib.recipe_sampling_record import sampling_record
 from r0.modules.priors import CausalLimits, TrainingTask
 
@@ -42,9 +43,9 @@ def generate_source(request: "RunRequest", task_id: int) -> TrainingTask:
             task_id=task_id,
             device=request.device,
         )
-    task = generate_task(
-        selected_recipe(request, task_id), seed=request.seed, task_id=task_id, device=request.device
-    )
+    selected = selected_recipe(request, task_id)
+    capture_expected_plan(request, task_id, selected)
+    task = generate_task(selected, seed=request.seed, task_id=task_id, device=request.device)
     sampling = sampling_record(request)
     if sampling is None:
         return task

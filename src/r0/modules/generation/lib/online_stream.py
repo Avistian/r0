@@ -7,6 +7,7 @@ from dataclasses import dataclass, replace
 from types import TracebackType
 from typing import Any, Self
 
+from r0.modules.generation.lib.expected_plan import expected_plan_scope, independent_matching
 from r0.modules.generation.lib.online_state import OnlineStreamState, online_request_id
 from r0.modules.generation.lib.requests import RunRequest, generate_requested, record_matches
 from r0.modules.generation.lib.source_acceptance import (
@@ -31,10 +32,12 @@ class OnlineDatasetItem:
 
 
 def _produce(request: RunRequest, task_id: int) -> OnlineDatasetItem:
-    task = generate_requested(request, task_id)
-    record = json.loads(task.recipe_json)
-    if task.inputs.device.type != "cpu" or not record_matches(record, request, task_id):
-        raise ValueError("online producer returned a different task or request")
+    with expected_plan_scope() as scope:
+        task = generate_requested(request, task_id)
+        record = json.loads(task.recipe_json)
+        scope.matching = True
+        if task.inputs.device.type != "cpu" or not record_matches(record, request, task_id):
+            raise ValueError("online producer returned a different task or request")
     counts = bound_source_acceptance(record)
     accepted = (
         True if counts["accepted_by_source"] else False if counts["exhausted_by_source"] else None
@@ -57,11 +60,12 @@ def task_matches_request(task: TrainingTask, request: RunRequest) -> bool:
     """Check retained task provenance against its requested identity and recipe."""
     record = json.loads(task.recipe_json)
     task_id = record.get("task_id")
-    return (
-        type(task_id) is int
-        and request.start <= task_id < request.start + request.count
-        and record_matches(record, request, task_id)
-    )
+    with independent_matching():
+        return (
+            type(task_id) is int
+            and request.start <= task_id < request.start + request.count
+            and record_matches(record, request, task_id)
+        )
 
 
 class OnlineDatasetStream:
