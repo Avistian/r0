@@ -2,7 +2,7 @@
 
 from itertools import repeat
 from operator import is_
-from typing import Any, cast
+from typing import TYPE_CHECKING, Any, cast
 
 from r0.modules.priors.lib.causal_limits import CausalLimits
 
@@ -35,7 +35,10 @@ def admit_function_metadata(data: Any, limits: CausalLimits) -> None:
         ):
             raise ValueError("function raw parameter or estimated storage limit exceeded")
         if type(value) is dict:
-            mapping = cast(dict[Any, Any], value)
+            if TYPE_CHECKING:
+                mapping = cast(dict[Any, Any], value)
+            else:
+                mapping = value
             if "nodes" in mapping and "task" in mapping:
                 task_graphs.append(mapping)
             if mapping.get("version") == "sampled-feature-conv1d-r0-v1":
@@ -50,7 +53,10 @@ def admit_function_metadata(data: Any, limits: CausalLimits) -> None:
                 visit(key, depth + 1)
                 visit(item, depth + 1)
         elif type(value) in (list, tuple):
-            sequence = cast(list[Any] | tuple[Any, ...], value)
+            if TYPE_CHECKING:
+                sequence = cast(list[Any] | tuple[Any, ...], value)
+            else:
+                sequence = value
             count = len(sequence)
             if count > node_limit - nodes:
                 raise ValueError("function raw array limit exceeded")

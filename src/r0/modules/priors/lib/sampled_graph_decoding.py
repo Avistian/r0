@@ -1,7 +1,7 @@
 """Bounded sampled graph reopening by complete construction replay and comparison."""
 
 from dataclasses import fields, is_dataclass
-from typing import Any, cast
+from typing import TYPE_CHECKING, Any, cast
 
 from r0.modules.priors.lib.causal_limits import CausalLimits
 from r0.modules.priors.lib.exogenous import ExogenousDistribution, NoiseResponse
@@ -19,6 +19,7 @@ from r0.modules.priors.lib.joint_graph_sampling import sample_joint_graph
 from r0.modules.priors.lib.joint_matrix_plans import JointMatrixPrior
 from r0.modules.priors.lib.joint_root_plans import JointRootPrior
 from r0.modules.priors.lib.linear import LinearRecipe
+from r0.modules.priors.lib.numeric_row_equality import numeric_row_equal
 from r0.modules.priors.lib.raw_draw_records import RawDrawLimits
 from r0.modules.priors.lib.sampled_functional_graph import SampledFunctionalGraph
 
@@ -121,9 +122,20 @@ def construction_matches(expected: Any, actual: Any) -> bool:
     if type(expected) is tuple:
         if type(actual) not in (tuple, list):
             return False
-        left_values = cast(tuple[Any, ...], expected)
-        right_values = cast(tuple[Any, ...] | list[Any], actual)
-        return len(left_values) == len(right_values) and all(
+        if TYPE_CHECKING:
+            left_values = cast(tuple[Any, ...], expected)
+            right_values = cast(tuple[Any, ...] | list[Any], actual)
+        else:
+            left_values, right_values = expected, actual
+        if len(left_values) != len(right_values):
+            return False
+        # Exact identity gates avoid custom-container behavior admitted by the
+        # legacy equality-based type membership check above.
+        if type(actual) is tuple or type(actual) is list:
+            numeric = numeric_row_equal(left_values, right_values)
+            if numeric is not None:
+                return numeric
+        return all(
             construction_matches(left, right)
             for left, right in zip(left_values, right_values, strict=True)
         )
@@ -131,7 +143,10 @@ def construction_matches(expected: Any, actual: Any) -> bool:
         names = tuple(f.name for f in fields(expected))
         if type(actual) is not dict:
             return False
-        mapping = cast(dict[str, Any], actual)
+        if TYPE_CHECKING:
+            mapping = cast(dict[str, Any], actual)
+        else:
+            mapping = actual
         return set(mapping) == set(names) and all(
             construction_matches(getattr(expected, name), mapping[name]) for name in names
         )

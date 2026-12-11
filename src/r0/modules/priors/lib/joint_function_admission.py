@@ -1,7 +1,7 @@
 """Admit source function constructions and retained metadata before raw arrays."""
 
 from dataclasses import fields, is_dataclass
-from typing import Any, cast
+from typing import TYPE_CHECKING, Any, cast
 
 from r0.modules.priors.lib.causal_limits import CausalLimits
 from r0.modules.priors.lib.joint_activation_plans import JointActivationPlan
@@ -25,7 +25,10 @@ def function_record_cost(value: Any, limits: CausalLimits) -> tuple[int, int]:
 
     def visit(item: Any, depth: int) -> int:
         nonlocal numbers, storage, nodes
-        kind = cast("type[Any]", type(item))
+        if TYPE_CHECKING:
+            kind = cast("type[Any]", type(item))
+        else:
+            kind = type(item)
         record_fields = ()
         cached = memo.get(id(item)) if kind not in (int, float, bool, str, type(None)) else None
         if cached is not None:
@@ -51,7 +54,7 @@ def function_record_cost(value: Any, limits: CausalLimits) -> tuple[int, int]:
             numbers += 1
             storage += 64
         elif kind is str:
-            text = cast(str, item)
+            text: str = item
             if len(text) > limits.working_bytes:
                 raise ValueError("function metadata text limit exceeded")
             storage += len(text.encode("utf-8"))
@@ -63,12 +66,19 @@ def function_record_cost(value: Any, limits: CausalLimits) -> tuple[int, int]:
             )
             if not record_fields:
                 raise ValueError("function metadata requires frozen records and primitive values")
-            immutable = bool(cast(Any, type(item)).__dataclass_params__.frozen)
+            if TYPE_CHECKING:
+                record_type = cast(Any, type(item))
+            else:
+                record_type = type(item)
+            immutable = bool(record_type.__dataclass_params__.frozen)
             storage += 32
         if numbers > limits.parameters or storage > limits.working_bytes:
             raise ValueError("function metadata parameter or storage limit exceeded")
         if kind is tuple:
-            children = cast(tuple[Any, ...], item)
+            if TYPE_CHECKING:
+                children = cast(tuple[Any, ...], item)
+            else:
+                children = item
             count = len(children)
             # Numeric rows are the common retained-population representation.
             # Aggregate only when every leaf fits every original guard. Anything
