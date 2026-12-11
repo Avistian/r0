@@ -1,0 +1,115 @@
+{
+  "samples": 13,
+  "frames": [
+    {
+      "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/joint_function_admission.py",
+      "line": 26,
+      "function": "visit"
+    },
+    {
+      "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/joint_function_admission.py",
+      "line": 26,
+      "function": "visit"
+    },
+    {
+      "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/joint_function_admission.py",
+      "line": 26,
+      "function": "visit"
+    },
+    {
+      "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/joint_function_admission.py",
+      "line": 26,
+      "function": "visit"
+    },
+    {
+      "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/joint_function_admission.py",
+      "line": 26,
+      "function": "visit"
+    },
+    {
+      "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/joint_function_admission.py",
+      "line": 26,
+      "function": "visit"
+    },
+    {
+      "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/joint_function_admission.py",
+      "line": 26,
+      "function": "visit"
+    },
+    {
+      "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/joint_function_admission.py",
+      "line": 26,
+      "function": "visit"
+    },
+    {
+      "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/joint_function_admission.py",
+      "line": 26,
+      "function": "visit"
+    },
+    {
+      "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/joint_function_admission.py",
+      "line": 26,
+      "function": "visit"
+    },
+    {
+      "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/joint_function_admission.py",
+      "line": 15,
+      "function": "function_record_cost"
+    },
+    {
+      "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/typed_batch_materialization.py",
+      "line": 47,
+      "function": "materialize_typed_batch_tail"
+    },
+    {
+      "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/i2_typed_batch_geometry.py",
+      "line": 109,
+      "function": "sample_i2_typed_batch"
+    },
+    {
+      "file": "/home/avist/Projects/r0-issue33/src/r0/modules/priors/lib/record_cost_scope.py",
+      "line": 15,
+      "function": "wrapped"
+    },
+    {
+      "file": "/tmp/r0-typed-i2-relaxed-regression-10/r0_i2_comparison_request.py",
+      "line": 97,
+      "function": "run_worker"
+    },
+    {
+      "file": "/tmp/r0-typed-i2-relaxed-regression-10/benchmark_tabicl_reference.py",
+      "line": 54,
+      "function": "worker"
+    },
+    {
+      "file": "/tmp/r0-typed-i2-relaxed-regression-10/benchmark_tabicl_reference.py",
+      "line": 245,
+      "function": "main"
+    },
+    {
+      "file": "/tmp/r0-typed-i2-relaxed-regression-10/benchmark_tabicl_reference.py",
+      "line": 1,
+      "function": "<module>"
+    },
+    {
+      "file": "<frozen runpy>",
+      "line": 65,
+      "function": "_run_code"
+    },
+    {
+      "file": "<frozen runpy>",
+      "line": 91,
+      "function": "_run_module_code"
+    },
+    {
+      "file": "<frozen runpy>",
+      "line": 262,
+      "function": "run_path"
+    },
+    {
+      "file": "/tmp/r0-sampleprofile-child.py",
+      "line": 1,
+      "function": "<module>"
+    }
+  ]
+}

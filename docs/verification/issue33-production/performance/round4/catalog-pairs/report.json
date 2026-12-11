@@ -1,0 +1,163 @@
+{
+  "status": "COMPLETED",
+  "driver_sha256": "90b40685c8937c36a83c5aa51c703491f072fa703fa73ea710b0963cba5e10f3",
+  "python": "3.12.3 (main, Nov 25 2026, 18:13:16) [GCC 13.3.0]",
+  "platform": "Linux-6.6.87.2-microsoft-standard-WSL2-aarch64-with-glibc2.39",
+  "visible_cpu_count": 12,
+  "sources": {
+    "before": {
+      "head": "8a84b5496dbea192a2284c3d33903f37898aef76",
+      "python_tree_sha256": "93cbd838bb9bcf0908b0256bcb60dcb15330e22fded5e5b4fbc66088ccb466ce",
+      "worker_sha256": "88e03d9c73f9911d04735bdcf801f19362b10c9adbce858df3845a9541451b34"
+    },
+    "after": {
+      "head": "6fc38d0dee9da0aac5c86f5538fea5171e6a41ce",
+      "python_tree_sha256": "d967020cdfe203b9918a61148cb9350d0be65694cb6bd2049f0cdc5275b8bfeb",
+      "worker_sha256": "88e03d9c73f9911d04735bdcf801f19362b10c9adbce858df3845a9541451b34"
+    }
+  },
+  "families": [
+    "graph/lin",
+    "graph/motif",
+    "graph/source-i2",
+    "graph/prod",
+    "graph/quad"
+  ],
+  "rows": 1024,
+  "features": 64,
+  "seed": 173,
+  "repeats": 3,
+  "threads": 1,
+  "rss_limit_bytes": 4294967296,
+  "timeout_seconds_per_worker": 120,
+  "results": [
+    "00-0-before.json",
+    "00-0-after.json",
+    "00-1-after.json",
+    "00-1-before.json",
+    "00-2-before.json",
+    "00-2-after.json",
+    "01-0-before.json",
+    "01-0-after.json",
+    "01-1-after.json",
+    "01-1-before.json",
+    "01-2-before.json",
+    "01-2-after.json",
+    "02-0-before.json",
+    "02-0-after.json",
+    "02-1-after.json",
+    "02-1-before.json",
+    "02-2-before.json",
+    "02-2-after.json",
+    "03-0-before.json",
+    "03-0-after.json",
+    "03-1-after.json",
+    "03-1-before.json",
+    "03-2-before.json",
+    "03-2-after.json",
+    "04-0-before.json",
+    "04-0-after.json",
+    "04-1-after.json",
+    "04-1-before.json",
+    "04-2-before.json",
+    "04-2-after.json"
+  ],
+  "summary": [
+    {
+      "family": "graph/lin",
+      "before_seconds": [
+        1.2875913760071853,
+        1.2460550449904986,
+        1.2859628139995039
+      ],
+      "after_seconds": [
+        1.267248172996915,
+        1.3580461689998629,
+        1.356053747003898
+      ],
+      "median_before": 1.2859628139995039,
+      "median_after": 1.356053747003898,
+      "speedup": 0.9483125700885714,
+      "every_after_below_one_second": false,
+      "ranges_separated": false,
+      "output_and_archive_equality": true
+    },
+    {
+      "family": "graph/motif",
+      "before_seconds": [
+        5.41690982801083,
+        5.638850604009349,
+        5.620692229000269
+      ],
+      "after_seconds": [
+        5.571224194005481,
+        5.4332470709923655,
+        5.4997512200061465
+      ],
+      "median_before": 5.620692229000269,
+      "median_after": 5.4997512200061465,
+      "speedup": 1.0219902690423854,
+      "every_after_below_one_second": false,
+      "ranges_separated": false,
+      "output_and_archive_equality": true
+    },
+    {
+      "family": "graph/source-i2",
+      "before_seconds": [
+        2.9482480919978116,
+        2.8702645900048083,
+        2.78840883099474
+      ],
+      "after_seconds": [
+        2.6172465669951634,
+        2.5826350249990355,
+        2.6402692850097083
+      ],
+      "median_before": 2.8702645900048083,
+      "median_after": 2.6172465669951634,
+      "speedup": 1.096673361310445,
+      "every_after_below_one_second": false,
+      "ranges_separated": true,
+      "output_and_archive_equality": true
+    },
+    {
+      "family": "graph/prod",
+      "before_seconds": [
+        9.890706616002717,
+        9.765552347002085,
+        9.816449316989747
+      ],
+      "after_seconds": [
+        9.846888175001368,
+        9.722682656996767,
+        10.044993894000072
+      ],
+      "median_before": 9.816449316989747,
+      "median_after": 9.846888175001368,
+      "speedup": 0.9969087840269277,
+      "every_after_below_one_second": false,
+      "ranges_separated": false,
+      "output_and_archive_equality": true
+    },
+    {
+      "family": "graph/quad",
+      "before_seconds": [
+        12.999470795009984,
+        13.057942598999944,
+        12.92583713500062
+      ],
+      "after_seconds": [
+        12.787894962995779,
+        12.79280074199778,
+        12.654499198994017
+      ],
+      "median_before": 12.999470795009984,
+      "median_after": 12.787894962995779,
+      "speedup": 1.0165450085902676,
+      "every_after_below_one_second": false,
+      "ranges_separated": true,
+      "output_and_archive_equality": true
+    }
+  ],
+  "scope": "Fixed draw repeated with alternating order, CPU generation plus full validation; not different seeds, GPU supply, or a production throughput guarantee."
+}

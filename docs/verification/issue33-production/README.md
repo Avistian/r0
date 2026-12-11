@@ -1,10 +1,15 @@
-# Production follow-up: local evidence in progress
+# Production follow-up: local evidence
 
-The latest [1,024 × 64 all-family timing table](performance/round3/census/README.md)
-contains 48 completed regression draws at source `126f9849`, with raw records and
-CSV. The [third optimization round](performance/round3/README.md) separately
+The latest [1,024 × 64 all-family timing table](performance/round4/census/README.md)
+contains 48 completed regression draws at measured source `6fc38d0d`, with raw records and
+CSV. The [fourth optimization round](performance/round4/README.md) separately
 reports paired timings and exact-output checks. Neither qualifies maximum shapes
 or A100 supply.
+
+[Selected implementation checks](selected-checks/README.md),
+[inventory audit](inventory-audit/README.md), and the
+[Modal preparation guide](../../issue33-modal-a100.md) cover the current handoff.
+Hosted execution and a measured startup disk recommendation remain pending.
 
 The candidate catalog completed 48 families × regression/binary/multiclass = 144
 local CPU cases, all training-eligible. These use **16 rows × 3 features**, seed

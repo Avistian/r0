@@ -1,0 +1,47 @@
+........................................................................ [  6%]
+........................................................................ [ 13%]
+........................................................................ [ 20%]
+........................................................................ [ 27%]
+........................................................................ [ 34%]
+........................................................................ [ 41%]
+........................................................................ [ 48%]
+........................................................................ [ 55%]
+........................................................................ [ 62%]
+........................................................................ [ 69%]
+........................................................................ [ 76%]
+........................................................................ [ 83%]
+........................................................................ [ 90%]
+........................................................................ [ 97%]
+.........................                                                [100%]
+============================= slowest 30 durations =============================
+81.37s call     tests/explorer/test_calibrated_population_workbench.py::test_calibrated_population_next_replay_and_pair
+75.96s call     tests/explorer/test_calibrated_reference_workbench.py::test_guarded_calibrated_active_and_after_references
+54.08s call     tests/priors/test_tabicl_addressed_mlp.py::test_fresh_tables_share_subgroup_but_keep_table_draws_and_archive
+35.25s call     tests/generation/test_source_acceptance.py::test_accepted_and_exhausted_saved_artifacts_have_distinct_denominators
+28.46s call     tests/explorer/test_typed_policy_envelopes.py::test_retained_envelopes_through_guarded_policy_worker[source-reference-population-Typed categorical converter pipelines]
+28.01s call     tests/explorer/test_typed_policy_envelopes.py::test_retained_envelopes_through_guarded_policy_worker[independent-calibration-r0-Typed categorical converter pipelines]
+23.56s call     tests/explorer/test_vector_intervention_workbench.py::test_vector_intervention_session_domains_siblings_and_failed_receipt
+23.22s call     tests/explorer/test_interventions.py::test_invalid_timeout_caps_and_stale_actions_preserve_comparison
+22.22s call     tests/explorer/test_guarded_mechanism_edits.py::test_invalid_edit_is_guarded_and_preserves_previous_edit
+20.26s call     tests/explorer/test_fitted_chain_workbench.py::test_fitted_chain_binds_query_and_retains_source_across_saved_steps
+19.18s call     tests/explorer/test_typed_policy_envelopes.py::test_retained_envelopes_through_guarded_policy_worker[source-reference-population-Native mixed graph (sampled domains)]
+18.91s call     tests/explorer/test_typed_policy_envelopes.py::test_retained_envelopes_through_guarded_policy_worker[source-reference-population-Sampled fitted parameters: dt regression (r0)]
+18.53s call     tests/explorer/test_typed_policy_envelopes.py::test_retained_envelopes_through_guarded_policy_worker[independent-calibration-r0-Native mixed graph (sampled domains)]
+17.94s call     tests/explorer/test_typed_policy_envelopes.py::test_retained_envelopes_through_guarded_policy_worker[source-reference-population-Native heterogeneous vector graph]
+17.28s call     tests/explorer/test_interventions.py::test_session_causal_pair_reopen_traces_and_download
+17.21s call     tests/explorer/test_typed_policy_envelopes.py::test_retained_envelopes_through_guarded_policy_worker[source-reference-population-XGBoost shared-vector fit: reg:squarederror]
+17.20s call     tests/explorer/test_typed_policy_envelopes.py::test_retained_envelopes_through_guarded_policy_worker[independent-calibration-r0-Native heterogeneous vector graph]
+16.73s call     tests/explorer/test_typed_policy_envelopes.py::test_retained_envelopes_through_guarded_policy_worker[source-reference-population-Fitted structural tree: dt]
+16.45s call     tests/explorer/test_typed_policy_envelopes.py::test_retained_envelopes_through_guarded_policy_worker[independent-calibration-r0-Sampled fitted parameters: dt regression (r0)]
+16.10s call     tests/priors/test_tabicl_retry_inspection.py::test_public_explain_retained_row_and_column_mapping[mlp-True-2-2-3]
+15.48s call     tests/generation/test_nested_i2_failure_evidence.py::test_cli_nested_exhaustion_resume_and_saved_selection[False]
+15.26s call     tests/explorer/test_typed_policy_envelopes.py::test_retained_envelopes_through_guarded_policy_worker[independent-calibration-r0-XGBoost shared-vector fit: reg:squarederror]
+15.18s call     tests/explorer/test_typed_policy_envelopes.py::test_retained_envelopes_through_guarded_policy_worker[independent-calibration-r0-Fitted structural tree: dt]
+15.01s call     tests/explorer/test_calibrated_pair_workbench.py::test_reopened_calibrated_pair_replay_details_and_unavailable_next[population]
+15.00s call     tests/generation/test_nested_i2_failure_evidence.py::test_cli_nested_exhaustion_resume_and_saved_selection[True]
+14.58s call     tests/explorer/test_guarded_mechanism_edits.py::test_matched_edit_never_replays_calibration_in_parent[False]
+14.33s call     tests/explorer/test_network_workbench.py::test_invalid_and_timedout_network_actions_preserve_active_baseline
+14.14s call     tests/explorer/test_network_workbench.py::test_network_family_construct_trace_frozen_replay_export[residual]
+13.89s call     tests/explorer/test_network_workbench.py::test_network_family_construct_trace_frozen_replay_export[individual-sparse]
+13.84s call     tests/explorer/test_network_workbench.py::test_network_family_construct_trace_frozen_replay_export[gated]
+1033 passed, 8541 deselected in 1315.83s (0:21:55)

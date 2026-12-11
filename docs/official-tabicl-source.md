@@ -66,9 +66,14 @@ from r0.modules.model import LearnerConfig
 
 config = g.TabICLv2Config(
     checkout=Path("/path/to/clean/tabicl"),
-    rows=1024, features=64, context_rows=512,
-    task="regression", count=256, seed=173,
-    rss_bytes=4 * 1024**3, task_seconds=120,
+    rows=1024,
+    features=64,
+    context_rows=512,
+    task="regression",
+    count=256,
+    seed=173,
+    rss_bytes=4 * 1024**3,
+    task_seconds=120,
 )
 
 # Finite export for inspection or later consumption with g.load_group.
@@ -82,14 +87,23 @@ with g.TabICLv2Generator(config) as generator:
 
 # Or generate fresh batches while the existing shared trainer works.
 with t.TabICLv2TaskSource(
-    g.TabICLv2Generator(config), batch_size=8, prefetch_batches=2,
+    g.TabICLv2Generator(config),
+    batch_size=8,
+    prefetch_batches=2,
     max_buffer_bytes=1024**3,
 ) as source:
     report = t.run_training(
-        t.TrainingConfig(max_steps=4, tracking="disabled", model=LearnerConfig(
-            max_context=512, max_queries=512, max_features=64,
-        )),
-        Path("official-training-smoke"), source=source,
+        t.TrainingConfig(
+            max_steps=4,
+            tracking="disabled",
+            model=LearnerConfig(
+                max_context=512,
+                max_queries=512,
+                max_features=64,
+            ),
+        ),
+        Path("official-training-smoke"),
+        source=source,
     )
     print(report)
 ```

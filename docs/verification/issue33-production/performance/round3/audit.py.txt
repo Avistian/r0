@@ -1,0 +1,41 @@
+import json, hashlib, pathlib, statistics, csv, subprocess
+root=pathlib.Path('/home/avist/Projects/r0-issue33'); base=root/'docs/verification/issue33-production/performance/round3'; errors=[]
+def load(p):return json.loads(p.read_text())
+def check(ok,msg):
+ if not ok: errors.append(msg)
+def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
+def identity(d):return {k:d[k] for k in ('family','rows','features','seed','actual_shape','array_hashes','recipe_sha256','source_task_id','training_eligible')}|{'members':d['archive']['members']}
+m=load(base/'matched-i2/report.json'); original=root/'docs/verification/issue33-tabicl-reference/r0-relaxed-regression'; origmeta=load(original/'metadata.json'); ref=load(original/'seed-174.json'); check(origmeta['r0_source_sha256']==m['source_trees']['before'],'baseline source tree'); check(sha(base/'compare_matched_i2_speed.py.txt')==m['driver_sha256'],'matched driver')
+keys=('arrays_sha256','source_task_id','shape','target_shape','dtype','active_features','target_unique','class_coverage','request','requested_cardinalities','train_sizes','lengths','finite')
+times={'before':[],'after':[]}
+for r in m['results']:
+ p=base/'matched-i2'/f"{r['repeat']}-{r['variant']}"; d=load(p/'report.json'); a=d['results'][0]; raw=load(p/'seed-174-0.json')
+ check(all(a.get(k)==ref.get(k) for k in keys),f'matched original identity {p.name}');check(all(raw.get(k)==a.get(k) for k in raw),f'raw/report {p.name}')
+ check(d['r0_source_sha256']==d['r0_source_sha256_after']==m['source_trees'][r['variant']],f'source {p.name}')
+ check(d['r0_head']==m['source_heads'][r['variant']],f'head {p.name}')
+ for name,h in d['harness_files_sha256'].items():check(sha(base/'matched-i2'/(name+'.txt'))==h,f'harness {name}')
+ check(a['status']=='ACCEPTED' and d['status']=='COMPLETED',f'status {p.name}');check(a['generation_wall_seconds']==r['generation_seconds'],f'timing {p.name}'); times[r['variant']].append(a['generation_wall_seconds'])
+med={k:statistics.median(v) for k,v in times.items()};check(med==m['medians'],'matched medians');check(med['before']/med['after']==m['speedup'],'matched speedup')
+# Verify source bytes directly from immutable git objects, without checkout/import.
+for variant,head in m['source_heads'].items():
+ names=subprocess.check_output(['git','ls-tree','-r','--name-only',head,'src'],cwd=root,text=True).splitlines(); digest=hashlib.sha256()
+ for name in sorted(n for n in names if n.endswith('.py')):digest.update(name.encode()+b'\0'+subprocess.check_output(['git','show',f'{head}:{name}'],cwd=root))
+ check(digest.hexdigest()==m['source_trees'][variant],f'git source hash {variant}')
+c=load(base/'catalog-pairs/report.json'); groups={}
+for name in c['results']:
+ d=load(base/'catalog-pairs'/name);groups.setdefault(d['family'],[]).append(d);check(d['status']=='COMPLETED' and d['archive']['status']=='COMPLETED',f'catalog status {name}')
+cat=[]
+for s in c['summary']:
+ rows=groups[s['family']];check(len(rows)==6,'six catalog trials'); check(all(identity(d)==identity(rows[0]) for d in rows),'catalog identity '+s['family']); t={v:[d['stage_seconds']['generation_validation'] for d in rows if d['variant']==v] for v in ('before','after')}; b,a=map(statistics.median,(t['before'],t['after']));check((b,a,b/a)==(s['median_before'],s['median_after'],s['speedup']),'catalog arithmetic '+s['family']);check((max(t['after'])<min(t['before']))==s['ranges_separated'],'catalog ranges '+s['family']);cat.append({'family':s['family'],'medians':[b,a],'ranges':{k:[min(v),max(v)] for k,v in t.items()}})
+cs=base/'census'; files=sorted(cs.glob('[0-9][0-9]-*.json')); csvrows={d['family']:d for d in csv.DictReader((cs/'times.csv').open())}; small=0
+for p in files:
+ d=load(p);o=load(root/'docs/verification/issue33-production/generation-1024'/p.name);check(identity(d)==identity(o),'census identity '+p.name);check(d['status']=='COMPLETED' and d['archive']['status']=='COMPLETED','census status '+p.name);t=d['stage_seconds']['generation_validation'];small+=t<1;check(float(csvrows[d['family']]['generation_validation_seconds'])==t,'csv '+p.name);check(f"| {d['family']} | {t:.3f} | {d['archive']['bytes']:,} |" in (cs/'README.md').read_text(),'table '+p.name)
+check(len(files)==48 and small==31,'census counts')
+# Original full reports were sharded for retention; inspect local originals if present.
+original_packets=[]
+for p in pathlib.Path('/tmp').glob('r0*/*report.json'):
+ if p.stat().st_size<2000000 and sha(p)==m['baseline_report_sha256']:original_packets.append(str(p))
+for name in original_packets:
+ check(next(r for r in load(pathlib.Path(name))['results'] if r['seed']==174)==ref,'full baseline versus retained shard')
+result={'errors':errors,'matched':{'trials':len(m['results']),'medians':med,'ranges':{k:[min(v),max(v)] for k,v in times.items()},'reduction_percent':100*(1-med['after']/med['before']),'baseline_full_report_matches':original_packets,'original_sharded_seed_identity_equal':True},'catalog':cat,'census':{'count':len(files),'subsecond':small},'scope':'Retained-record arithmetic and hash comparison; not rerun or independent rehash of unavailable generated arrays/archive bytes.'}
+pathlib.Path('/tmp/r0-round3-independent-audit.json').write_text(json.dumps(result,indent=2)+'\n');print(json.dumps(result,indent=2))

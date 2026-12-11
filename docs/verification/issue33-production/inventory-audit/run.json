@@ -1,0 +1,203 @@
+{
+  "manifest": {
+    "tasks": [
+      {
+        "stratum": "analytic/linear",
+        "request": {
+          "recipe": {
+            "rows": 64,
+            "features": 8,
+            "signal_features": 8,
+            "active_features": 4,
+            "context_rows": 48,
+            "split": 0,
+            "noise_ratio": 0.0,
+            "task_type": "binary",
+            "classes": 2,
+            "separation": 1.0,
+            "class_offsets": [],
+            "version": "linear-v1"
+          },
+          "seed": 33,
+          "count": 1,
+          "max_seconds": 120,
+          "max_bytes": 1073741824,
+          "start": 0,
+          "group_size": 1,
+          "device": "cpu",
+          "sampling": null,
+          "causal_limits": {
+            "nodes": 1024,
+            "node_channels": 1024,
+            "total_channels": 8192,
+            "parameters": 8000000,
+            "working_bytes": 8589934592
+          },
+          "construction": {
+            "controls_json": "{\"addressing\":{\"engine\":\"PCG64\",\"group_size\":1,\"logical_batch_size\":1,\"seed\":0,\"subgroup_size\":null,\"version\":\"tabicl-logical-addressing-r0-v1\"},\"mechanism\":{\"sampling\":{\"family\":\"linear\",\"profile\":\"broad-v1\"}},\"shape\":{\"log_n_features\":false,\"log_seq_len\":false,\"max_features\":4,\"max_seq_len\":32,\"max_train_size\":0.8,\"min_features\":4,\"min_seq_len\":null,\"min_train_size\":0.8,\"raw_limits\":{\"draws\":100000,\"numbers\":1000000,\"state_bytes\":1048576,\"working_bytes\":268435456},\"replay_small\":false,\"seq_len_per_gp\":false,\"seq_lens_multiple_of\":1,\"version\":\"tabicl-9530bd6-shape-options-v1\"},\"task\":{\"active_features\":4,\"class_offsets\":[],\"classes\":2,\"context_rows\":48,\"features\":8,\"noise_ratio\":0.0,\"rows\":64,\"separation\":1.0,\"signal_features\":8,\"split\":0,\"task_type\":\"binary\",\"version\":\"linear-v1\"},\"topology\":\"dataset-family\",\"version\":\"dataset-family-r0-v1\"}",
+            "seed": 0
+          },
+          "observation": null
+        }
+      },
+      {
+        "stratum": "graph/lin",
+        "request": {
+          "recipe": {
+            "rows": 64,
+            "features": 8,
+            "signal_features": 8,
+            "active_features": 4,
+            "context_rows": 48,
+            "split": 0,
+            "noise_ratio": 0.0,
+            "task_type": "binary",
+            "classes": 2,
+            "separation": 1.0,
+            "class_offsets": [],
+            "version": "linear-v1"
+          },
+          "seed": 33,
+          "count": 1,
+          "max_seconds": 120,
+          "max_bytes": 1073741824,
+          "start": 1,
+          "group_size": 1,
+          "device": "cpu",
+          "sampling": null,
+          "causal_limits": {
+            "nodes": 1024,
+            "node_channels": 1024,
+            "total_channels": 8192,
+            "parameters": 8000000,
+            "working_bytes": 8589934592
+          },
+          "construction": {
+            "controls_json": "{\"addressing\":{\"engine\":\"PCG64\",\"group_size\":1,\"logical_batch_size\":1,\"seed\":0,\"subgroup_size\":null,\"version\":\"tabicl-logical-addressing-r0-v1\"},\"mechanism\":{\"construction\":{\"controls\":{\"source\":{\"calibration_rows\":64,\"function_prior\":{\"discretization_centers\":null,\"frequencies\":256,\"functions\":\"lin\",\"matrix\":{\"families\":[\"gaussian\",\"importance\",\"factorized\",\"kernel\",\"transformed\"],\"scalarization\":\"scalarized-weight-batches-v1\",\"simple_families\":[\"gaussian\",\"importance\",\"factorized\",\"kernel\"],\"vector_family\":\"polynomial\",\"version\":\"joint-matrix-prior-v1\"},\"max_discretization_cardinality\":256,\"version\":\"joint-function-prior-v1\"},\"mode\":\"meta\",\"nodes\":6,\"offset\":0,\"root_families\":[\"gaussian\",\"uniform\",\"ball\",\"covariance\"],\"subsample\":true,\"task\":{\"$dimension\":\"task\"},\"topology\":\"geometry\",\"width_prior\":{\"high\":32,\"low\":1,\"version\":\"joint-width-prior-v1\"}},\"topology\":\"per-task\",\"version\":\"per-task-construction-v1\"},\"seed\":0}},\"shape\":{\"log_n_features\":false,\"log_seq_len\":false,\"max_features\":4,\"max_seq_len\":32,\"max_train_size\":0.8,\"min_features\":4,\"min_seq_len\":null,\"min_train_size\":0.8,\"raw_limits\":{\"draws\":100000,\"numbers\":1000000,\"state_bytes\":1048576,\"working_bytes\":268435456},\"replay_small\":false,\"seq_len_per_gp\":false,\"seq_lens_multiple_of\":1,\"version\":\"tabicl-9530bd6-shape-options-v1\"},\"task\":{\"active_features\":4,\"class_offsets\":[],\"classes\":2,\"context_rows\":48,\"features\":8,\"noise_ratio\":0.0,\"rows\":64,\"separation\":1.0,\"signal_features\":8,\"split\":0,\"task_type\":\"binary\",\"version\":\"linear-v1\"},\"topology\":\"dataset-family\",\"version\":\"dataset-family-r0-v1\"}",
+            "seed": 0
+          },
+          "observation": null
+        }
+      },
+      {
+        "stratum": "analytic/linear",
+        "request": {
+          "recipe": {
+            "rows": 64,
+            "features": 8,
+            "signal_features": 8,
+            "active_features": 4,
+            "context_rows": 48,
+            "split": 0,
+            "noise_ratio": 0.0,
+            "task_type": "binary",
+            "classes": 2,
+            "separation": 1.0,
+            "class_offsets": [],
+            "version": "linear-v1"
+          },
+          "seed": 33,
+          "count": 1,
+          "max_seconds": 120,
+          "max_bytes": 1073741824,
+          "start": 2,
+          "group_size": 1,
+          "device": "cpu",
+          "sampling": null,
+          "causal_limits": {
+            "nodes": 1024,
+            "node_channels": 1024,
+            "total_channels": 8192,
+            "parameters": 8000000,
+            "working_bytes": 8589934592
+          },
+          "construction": {
+            "controls_json": "{\"addressing\":{\"engine\":\"PCG64\",\"group_size\":1,\"logical_batch_size\":1,\"seed\":0,\"subgroup_size\":null,\"version\":\"tabicl-logical-addressing-r0-v1\"},\"mechanism\":{\"sampling\":{\"family\":\"linear\",\"profile\":\"broad-v1\"}},\"shape\":{\"log_n_features\":false,\"log_seq_len\":false,\"max_features\":4,\"max_seq_len\":32,\"max_train_size\":0.8,\"min_features\":4,\"min_seq_len\":null,\"min_train_size\":0.8,\"raw_limits\":{\"draws\":100000,\"numbers\":1000000,\"state_bytes\":1048576,\"working_bytes\":268435456},\"replay_small\":false,\"seq_len_per_gp\":false,\"seq_lens_multiple_of\":1,\"version\":\"tabicl-9530bd6-shape-options-v1\"},\"task\":{\"active_features\":4,\"class_offsets\":[],\"classes\":2,\"context_rows\":48,\"features\":8,\"noise_ratio\":0.0,\"rows\":64,\"separation\":1.0,\"signal_features\":8,\"split\":0,\"task_type\":\"binary\",\"version\":\"linear-v1\"},\"topology\":\"dataset-family\",\"version\":\"dataset-family-r0-v1\"}",
+            "seed": 0
+          },
+          "observation": null
+        }
+      },
+      {
+        "stratum": "graph/lin",
+        "request": {
+          "recipe": {
+            "rows": 64,
+            "features": 8,
+            "signal_features": 8,
+            "active_features": 4,
+            "context_rows": 48,
+            "split": 0,
+            "noise_ratio": 0.0,
+            "task_type": "binary",
+            "classes": 2,
+            "separation": 1.0,
+            "class_offsets": [],
+            "version": "linear-v1"
+          },
+          "seed": 33,
+          "count": 1,
+          "max_seconds": 120,
+          "max_bytes": 1073741824,
+          "start": 3,
+          "group_size": 1,
+          "device": "cpu",
+          "sampling": null,
+          "causal_limits": {
+            "nodes": 1024,
+            "node_channels": 1024,
+            "total_channels": 8192,
+            "parameters": 8000000,
+            "working_bytes": 8589934592
+          },
+          "construction": {
+            "controls_json": "{\"addressing\":{\"engine\":\"PCG64\",\"group_size\":1,\"logical_batch_size\":1,\"seed\":0,\"subgroup_size\":null,\"version\":\"tabicl-logical-addressing-r0-v1\"},\"mechanism\":{\"construction\":{\"controls\":{\"source\":{\"calibration_rows\":64,\"function_prior\":{\"discretization_centers\":null,\"frequencies\":256,\"functions\":\"lin\",\"matrix\":{\"families\":[\"gaussian\",\"importance\",\"factorized\",\"kernel\",\"transformed\"],\"scalarization\":\"scalarized-weight-batches-v1\",\"simple_families\":[\"gaussian\",\"importance\",\"factorized\",\"kernel\"],\"vector_family\":\"polynomial\",\"version\":\"joint-matrix-prior-v1\"},\"max_discretization_cardinality\":256,\"version\":\"joint-function-prior-v1\"},\"mode\":\"meta\",\"nodes\":6,\"offset\":0,\"root_families\":[\"gaussian\",\"uniform\",\"ball\",\"covariance\"],\"subsample\":true,\"task\":{\"$dimension\":\"task\"},\"topology\":\"geometry\",\"width_prior\":{\"high\":32,\"low\":1,\"version\":\"joint-width-prior-v1\"}},\"topology\":\"per-task\",\"version\":\"per-task-construction-v1\"},\"seed\":0}},\"shape\":{\"log_n_features\":false,\"log_seq_len\":false,\"max_features\":4,\"max_seq_len\":32,\"max_train_size\":0.8,\"min_features\":4,\"min_seq_len\":null,\"min_train_size\":0.8,\"raw_limits\":{\"draws\":100000,\"numbers\":1000000,\"state_bytes\":1048576,\"working_bytes\":268435456},\"replay_small\":false,\"seq_len_per_gp\":false,\"seq_lens_multiple_of\":1,\"version\":\"tabicl-9530bd6-shape-options-v1\"},\"task\":{\"active_features\":4,\"class_offsets\":[],\"classes\":2,\"context_rows\":48,\"features\":8,\"noise_ratio\":0.0,\"rows\":64,\"separation\":1.0,\"signal_features\":8,\"split\":0,\"task_type\":\"binary\",\"version\":\"linear-v1\"},\"topology\":\"dataset-family\",\"version\":\"dataset-family-r0-v1\"}",
+            "seed": 0
+          },
+          "observation": null
+        }
+      }
+    ]
+  },
+  "training": {
+    "seed": 32,
+    "max_steps": 2,
+    "max_wall_seconds": 120.0,
+    "max_memory_gib": 2.0,
+    "device": "cpu",
+    "learning_rate": 0.001,
+    "learning_rate_schedule": "constant",
+    "weight_decay": 0.01,
+    "clip_norm": 1.0,
+    "checkpoint_steps": 25,
+    "checkpoint_seconds": 60.0,
+    "tracking": "disabled",
+    "project": "r0",
+    "entity": null,
+    "overfit": false,
+    "model": {
+      "max_context": 32,
+      "max_queries": 32,
+      "max_features": 256,
+      "max_classes": 100,
+      "category_capacity": 32,
+      "cell_width": 32,
+      "inducing_states": 16,
+      "cell_heads": 4,
+      "icl_heads": 4,
+      "column_blocks": 2,
+      "row_blocks": 2,
+      "icl_blocks": 2,
+      "execution_profile": "a100-v1",
+      "attention_chunk_tokens": 262144
+    }
+  },
+  "batch_datasets": 2,
+  "prefetch_batches": 2,
+  "storage_bytes": 1073741824,
+  "qualification": "CANDIDATE_NOT_HARDWARE_QUALIFIED",
+  "production_profiles": {
+    "analytic/linear": "bounded-production-candidate-v2",
+    "graph/lin": "bounded-production-candidate-v2"
+  }
+}

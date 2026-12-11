@@ -1,0 +1,60 @@
+{
+  "version": "prepared-inventory-v1",
+  "manifest_identity": "2fe986ffb65674e5361af4fe98f4086154a6b1dd5e9404ede30918b93303c02a",
+  "source_revision": "6199288ee7c2134781996ee1b7746de4ed37c14635495ff0ce5bb66613fa7da8",
+  "learner_identity": "5c1ac98324b47f59284fd2380653641e6a28064d0bfcbbb95cc6f7b8627602f8",
+  "datasets": 4,
+  "bytes": 1170013,
+  "files": {
+    "786c76299004bf1971ffc109a1219188476047c346e893aca0eaef9c36d9a197.zip": {
+      "bytes": 9741,
+      "sha256": "13ae8cf7a9e08c9b5ad20ff8556fed7f10e0e97da27d0ef0e9141383e6851d40"
+    },
+    "786c76299004bf1971ffc109a1219188476047c346e893aca0eaef9c36d9a197.json": {
+      "bytes": 144,
+      "sha256": "6a7f6d0fb24b92bf843a48fecba18ead027497997e6586dcc7bdef96a9ad8165"
+    },
+    "52b56cee993ac87839f941efa3dca036bdf8ef2bec149f98139d781828dff6d6.zip": {
+      "bytes": 720191,
+      "sha256": "8b175fee439e8ae556c97725d5c57a068373377508d01a4443d984b763c9eb2b"
+    },
+    "52b56cee993ac87839f941efa3dca036bdf8ef2bec149f98139d781828dff6d6.json": {
+      "bytes": 146,
+      "sha256": "16ec6de62f405f387ef9518885fa3754d512e571f4d5a4d710448f255640b919"
+    },
+    "43beaca8de76e26f3ab6979278bdd8ccbab2753d9eb7d73960f5de778e07ec79.zip": {
+      "bytes": 9742,
+      "sha256": "9d67cf0b9a2e5037347e1a533a67bd038db464184e34315529bec6798737e98c"
+    },
+    "43beaca8de76e26f3ab6979278bdd8ccbab2753d9eb7d73960f5de778e07ec79.json": {
+      "bytes": 144,
+      "sha256": "c28b06f2fd86ad6f61e38fe161166438c8bd39f3ef5c0f5e5463d1590cb5c99f"
+    },
+    "c0b02fde8986acc2ad8769d52bd32686117dc1d45af69fd8e15e14d7d5662cbe.zip": {
+      "bytes": 429759,
+      "sha256": "280620060d97879c9ccc4955b7fc03ead3421b5f857de703de4aea1c69581aa4"
+    },
+    "c0b02fde8986acc2ad8769d52bd32686117dc1d45af69fd8e15e14d7d5662cbe.json": {
+      "bytes": 146,
+      "sha256": "89b3de006abbcb0c9b10fa66e43360834832646cc5497ff83e2fb787d0a721aa"
+    }
+  },
+  "preparation_seconds": 1.057146881998051,
+  "generated_this_attempt": 4,
+  "per_family": {
+    "analytic/linear": {
+      "datasets": 2,
+      "stored_bytes": 19771,
+      "generated_this_attempt": 2,
+      "generation_seconds": 0.01257297900156118,
+      "max_stored_dataset_bytes": 9886
+    },
+    "graph/lin": {
+      "datasets": 2,
+      "stored_bytes": 1150242,
+      "generated_this_attempt": 2,
+      "generation_seconds": 0.6269519720081007,
+      "max_stored_dataset_bytes": 720337
+    }
+  }
+}

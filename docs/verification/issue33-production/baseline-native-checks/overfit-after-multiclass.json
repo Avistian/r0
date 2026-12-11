@@ -1,0 +1,186 @@
+{
+  "accuracy": 1.0,
+  "assignment_changed": true,
+  "brier": 1.1698917246226968e-08,
+  "episode": {
+    "class_provenance": "declared-prior",
+    "classes": [
+      "0",
+      "1",
+      "2"
+    ],
+    "context": [
+      {
+        "id": "controlled-v1:3201:0:multiclass:1:0",
+        "values": [
+          0.0
+        ]
+      },
+      {
+        "id": "controlled-v1:3201:0:multiclass:1:1",
+        "values": [
+          1.0
+        ]
+      },
+      {
+        "id": "controlled-v1:3201:0:multiclass:1:2",
+        "values": [
+          2.0
+        ]
+      },
+      {
+        "id": "controlled-v1:3201:0:multiclass:1:3",
+        "values": [
+          0.0
+        ]
+      },
+      {
+        "id": "controlled-v1:3201:0:multiclass:1:4",
+        "values": [
+          1.0
+        ]
+      },
+      {
+        "id": "controlled-v1:3201:0:multiclass:1:5",
+        "values": [
+          2.0
+        ]
+      },
+      {
+        "id": "controlled-v1:3201:0:multiclass:1:6",
+        "values": [
+          0.0
+        ]
+      },
+      {
+        "id": "controlled-v1:3201:0:multiclass:1:7",
+        "values": [
+          1.0
+        ]
+      }
+    ],
+    "context_targets": [
+      "0",
+      "1",
+      "2",
+      "0",
+      "1",
+      "2",
+      "0",
+      "1"
+    ],
+    "episode_id": "controlled-v1:3201:0:multiclass:1",
+    "features": [
+      {
+        "kind": "continuous",
+        "name": "x",
+        "order": [],
+        "timezone": null,
+        "unit": null
+      }
+    ],
+    "queries": [
+      {
+        "id": "controlled-v1:3201:0:multiclass:1:8",
+        "values": [
+          2.0
+        ]
+      },
+      {
+        "id": "controlled-v1:3201:0:multiclass:1:9",
+        "values": [
+          0.0
+        ]
+      },
+      {
+        "id": "controlled-v1:3201:0:multiclass:1:10",
+        "values": [
+          1.0
+        ]
+      },
+      {
+        "id": "controlled-v1:3201:0:multiclass:1:11",
+        "values": [
+          2.0
+        ]
+      }
+    ],
+    "query_targets": [
+      "2",
+      "0",
+      "1",
+      "2"
+    ],
+    "source_task_id": "controlled-v1:3201:0:multiclass:1",
+    "task_type": "multiclass"
+  },
+  "kind": "multiclass",
+  "loss": 7.843631465220824e-05,
+  "oracle_error": 0.4544931497382361,
+  "oracle_loss": 1.1554419479043703,
+  "oracle_predictions": [
+    [
+      0.36363636363636365,
+      0.36363636363636365,
+      0.2727272727272727
+    ],
+    [
+      0.36363636363636365,
+      0.36363636363636365,
+      0.2727272727272727
+    ],
+    [
+      0.36363636363636365,
+      0.36363636363636365,
+      0.2727272727272727
+    ],
+    [
+      0.36363636363636365,
+      0.36363636363636365,
+      0.2727272727272727
+    ]
+  ],
+  "permutation": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    0
+  ],
+  "predictions": [
+    [
+      6.124228235648843e-08,
+      6.943867629161105e-05,
+      0.9999303817749023
+    ],
+    [
+      0.999945878982544,
+      5.134008461027406e-05,
+      2.6978846108249854e-06
+    ],
+    [
+      5.4936772357905284e-05,
+      0.9998793601989746,
+      6.568583921762183e-05
+    ],
+    [
+      6.124228235648843e-08,
+      6.943867629161105e-05,
+      0.9999303817749023
+    ]
+  ],
+  "prior_loss": 1.0986122886681098,
+  "quantiles": null,
+  "query_ids": [
+    "controlled-v1:3201:0:multiclass:1:8",
+    "controlled-v1:3201:0:multiclass:1:9",
+    "controlled-v1:3201:0:multiclass:1:10",
+    "controlled-v1:3201:0:multiclass:1:11"
+  ],
+  "shuffled_loss": 8.758499461691827e-05,
+  "task_id": "controlled-v1:3201:0:multiclass:1",
+  "training_loss": 7.843631465220824e-05
+}

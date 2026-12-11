@@ -1,0 +1,83 @@
+{
+  "errors": [],
+  "matched": {
+    "trials": 6,
+    "medians": {
+      "before": 69.60606931400253,
+      "after": 56.78867047300446
+    },
+    "ranges": {
+      "before": [
+        67.64048833400011,
+        70.7303066829918
+      ],
+      "after": [
+        55.96385658498912,
+        57.14524339100171
+      ]
+    },
+    "reduction_percent": 18.41419716314826,
+    "baseline_full_report_matches": [
+      "/tmp/r0-typed-i2-relaxed-regression-10/report.json"
+    ],
+    "original_sharded_seed_identity_equal": true
+  },
+  "catalog": [
+    {
+      "family": "graph/motif",
+      "medians": [
+        6.113312124987715,
+        5.759808061004151
+      ],
+      "ranges": {
+        "before": [
+          5.970210530998884,
+          6.454288423992693
+        ],
+        "after": [
+          5.601755070994841,
+          5.92713233899849
+        ]
+      }
+    },
+    {
+      "family": "graph/em",
+      "medians": [
+        1.3309109960100614,
+        1.2998200950096361
+      ],
+      "ranges": {
+        "before": [
+          1.3266374789964175,
+          1.3840017939946847
+        ],
+        "after": [
+          1.2522059659968363,
+          1.3318138629983878
+        ]
+      }
+    },
+    {
+      "family": "graph/lin",
+      "medians": [
+        1.4372144450026099,
+        1.401252684998326
+      ],
+      "ranges": {
+        "before": [
+          1.4272621860000072,
+          1.443255495003541
+        ],
+        "after": [
+          1.3800814439891838,
+          1.4754709900007583
+        ]
+      }
+    }
+  ],
+  "census": {
+    "count": 48,
+    "subsecond": 31
+  },
+  "scope": "Retained-record arithmetic and hash comparison; not rerun or independent rehash of unavailable generated arrays/archive bytes."
+}

@@ -1,5 +1,14 @@
 # Issue 33: real-training readiness and closure
 
+Current integration, 2026-12-11: the [fourth optimization round](verification/issue33-production/performance/round4/README.md)
+improves the primary typed-I2 median by 5.3% with exact outputs, but misses the
+subsecond goal and has mixed catalog results. The [optional official source](official-tabicl-source.md),
+inventory audit, and [offline Modal runner](issue33-modal-a100.md) are implemented.
+Final selected-source validation is recorded in the
+[verification packet](verification/issue33-production/selected-checks/README.md). Hosted A100 execution and measured startup datasets/GiB remain pending.
+Native-source production Manifest/rolling integration remains unsupported.
+The historical audit below is a snapshot, not a claim that later work is absent.
+
 Read-only audit of `126f9849`, 2026-12-11. No GPU execution or CPU benchmark was
 performed for this audit. Later implementation and measurement results must be
 linked separately; this document does not qualify those results in advance.

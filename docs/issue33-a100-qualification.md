@@ -1,5 +1,9 @@
 # Issue 33: finish target-hardware qualification
 
+The [offline Modal A100 runner](issue33-modal-a100.md) packages this procedure
+for an explicitly user-launched A100 80GB allocation. Preparing its packet does
+not allocate hardware. Keep its smoke and sustained dispositions separate.
+
 The existing GPU comparison completed on its earlier Colab workload. Overlapping
 repeat ranges meant no separated winner; this is a valid result. This runbook
 qualifies the current explicit learner/workload, not every possible production

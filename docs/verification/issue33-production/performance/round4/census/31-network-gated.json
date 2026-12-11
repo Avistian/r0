@@ -1,0 +1,88 @@
+{
+  "actual_shape": [
+    1024,
+    64
+  ],
+  "archive": {
+    "bytes": 665210,
+    "members": {
+      "0/card.json": {
+        "bytes": 371709,
+        "sha256": "8916db25c0ac2b8fbd0cc572acd9aeb7e4249268aeae5c38d1c83a2090ca3669"
+      },
+      "0/predictor.json": {
+        "bytes": 5568,
+        "sha256": "bdd9730ffe06504dda5dc3a61bb732c48fc7731425b83627b0ee19afef79998c"
+      },
+      "0/predictor.npz": {
+        "bytes": 529152,
+        "sha256": "f09902e42d82a757c92f19638311f45227ff0bbdeeb3a57794ebe638ff2d5347"
+      },
+      "0/truth.npz": {
+        "bytes": 12800,
+        "sha256": "8b2ad87d4cce7d7565109a69cd309d942ea9e06b1db0365c872ec5d966cba50a"
+      }
+    },
+    "status": "COMPLETED"
+  },
+  "array_hashes": {
+    "context_indices": {
+      "dtype": "int64",
+      "sha256": "c7d6c36772c5d7ba3e0925afabea9b3589dc3ead71c694a20239c9459f17cdd5",
+      "shape": [
+        512
+      ]
+    },
+    "inputs": {
+      "dtype": "float64",
+      "sha256": "d9e974ba7cf0eb4af9f644c1ed3bfa42cd11626257ceab1c3cde9a4146599c18",
+      "shape": [
+        1024,
+        64
+      ]
+    },
+    "query_indices": {
+      "dtype": "int64",
+      "sha256": "4ce184bf344712de7c0cd2114b50d71d32b0c2117a49137e5da07411faa4780d",
+      "shape": [
+        512
+      ]
+    },
+    "scores": {
+      "dtype": "float64",
+      "sha256": "cf3590bd66cc81f93785d770fd2bfa31f2ccdc16e17085743d60b92f487dd622",
+      "shape": [
+        1024,
+        1
+      ]
+    },
+    "targets": {
+      "dtype": "float64",
+      "sha256": "cf3590bd66cc81f93785d770fd2bfa31f2ccdc16e17085743d60b92f487dd622",
+      "shape": [
+        1024
+      ]
+    }
+  },
+  "family": "network/gated",
+  "features": 64,
+  "hash_only": false,
+  "limits": "production",
+  "memory_estimate": "NOT_MEASURED: public generation receipt has no aggregate estimate",
+  "peak_rss_bytes": 423702528,
+  "process_seconds": 3.1072872259974247,
+  "recipe_sha256": "bf8d347aa8696572c6dec687c5428afcf0b436946cbeed509d1528b581301c70",
+  "rows": 1024,
+  "rss_bytes": 4294967296,
+  "seed": 173,
+  "source_task_id": "6a22bb1b4380c988b4813e5a818752fbb18d3dca2349c360e3e3bb63ecfafdf1",
+  "stage_seconds": {
+    "archive": 0.08345979599107523,
+    "generation_validation": 0.153301354002906,
+    "hash": 0.00034194700128864497,
+    "request": 0.0043175089958822355,
+    "total_after_import": 0.24142060599115212
+  },
+  "status": "COMPLETED",
+  "training_eligible": true
+}

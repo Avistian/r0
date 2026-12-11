@@ -1,0 +1,37 @@
+{
+  "status": "INTERRUPTED_SCOPE_CHANGE",
+  "reason": "Select faster candidate under revised user acceptance before final exhaustive validation; this run is not a pass",
+  "root_pid": 51654,
+  "owned_pids": [
+    51654,
+    51660,
+    51661,
+    51662,
+    51665,
+    51666,
+    51667,
+    51668,
+    51669,
+    51670,
+    51671,
+    51672,
+    51673,
+    52063,
+    58255,
+    58258,
+    58261,
+    58262,
+    58263,
+    58264
+  ],
+  "owned_process_groups": [
+    51654,
+    58255,
+    58258,
+    58262,
+    58263,
+    58264
+  ],
+  "signal": "SIGINT",
+  "time": 1797001934.999053
+}
