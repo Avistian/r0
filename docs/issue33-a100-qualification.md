@@ -137,6 +137,15 @@ use the [rolling executor procedure](issue33-rolling-supply.md), retaining separ
 concurrent writer and learner measurements. Neither path is covered merely by a
 successful archive comparison.
 
+Before training, retain the separate read-only
+[scheduled identity and split-label audit](issue33-training-readiness-status.md#finite-inventory-audit-before-target-execution).
+Its observed class gaps are evidence to assess against the chosen learner
+contract, not permission to filter or resample the schedule. Write its report
+outside the inventory. The eight-dataset smoke packet is not sustained evidence:
+predeclare at least ten complete batches and enough tasks, based on measured
+resident consumption, to provide at least sixty measured seconds after two
+warmup batches. A fixed guessed count does not guarantee that duration.
+
 ## Turn evidence into a finite storage recommendation
 
 Use [the supply planner](issue33-production-supply.md) only after identifying the

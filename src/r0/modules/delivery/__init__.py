@@ -9,6 +9,9 @@ from r0.modules.delivery.lib.experiment import run_delivery_experiment as run_de
 from r0.modules.delivery.lib.prepared import open_prepared_inventory as open_prepared_inventory
 from r0.modules.delivery.lib.prepared import prepare_inventory as prepare_inventory
 from r0.modules.delivery.lib.prepared import summarize_prepared_supply as summarize_prepared_supply
+from r0.modules.delivery.lib.prepared_audit import (
+    audit_prepared_inventory as audit_prepared_inventory,
+)
 from r0.modules.delivery.lib.production_plan import (
     ProductionSupplyBudget as ProductionSupplyBudget,
 )

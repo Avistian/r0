@@ -14,6 +14,7 @@ from typing import Any
 from r0.modules.delivery import (
     Manifest,
     RollingDeliverySource,
+    audit_prepared_inventory,
     export_compact_inventory,
     open_compact_inventory,
     open_prepared_inventory,
@@ -27,7 +28,8 @@ from r0.modules.training import TrainingConfig, run_training
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
-        "command", choices=("prepare", "compact", "train", "rolling-prepare", "rolling-train")
+        "command",
+        choices=("prepare", "audit", "compact", "train", "rolling-prepare", "rolling-train"),
     )
     parser.add_argument("config", type=Path)
     parser.add_argument("--inventory", type=Path, required=True)
@@ -56,6 +58,17 @@ def main() -> None:
     )
     if args.command == "prepare":
         print(json.dumps(prepare_inventory(manifest, args.inventory, **options), indent=2))
+        return
+    if args.command == "audit":
+        if args.out is None or args.out.resolve().is_relative_to(args.inventory.resolve()):
+            parser.error("audit requires --out JSON file outside the inventory")
+        if args.out.exists():
+            parser.error("audit output already exists; choose a fresh report path")
+        report = audit_prepared_inventory(manifest, args.inventory, **options)
+        args.out.parent.mkdir(parents=True, exist_ok=True)
+        with args.out.open("x") as handle:
+            handle.write(json.dumps(report, indent=2) + "\n")
+        print(args.out)
         return
     if args.command == "compact":
         if args.replay is None:
