@@ -18,6 +18,10 @@ CPU preparation and A100 replay/compact/rolling training passed, with only two
 measured updates per path. This packet predates U5a. The
 [sanitized receipt](verification/issue33-modal-source-transport/hosted-smoke.json)
 does not replace full downloaded-artifact verification or sustained measurements.
+The later medium smoke at `6a1b8156` passed with U5a; its 77 CPU and 123 GPU
+snapshot files passed independent local hash verification. Sustained launch is
+[blocked pending benchmark budgeting repair](issue33-sustained-candidate-blocked.md).
+No runtime repair or measured storage recommendation is implied by these smoke passes.
 The historical audit below is a snapshot, not a claim that later work is absent.
 
 Read-only audit of `126f9849`, 2026-12-11. No GPU execution or CPU benchmark was

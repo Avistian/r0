@@ -8,11 +8,16 @@ This runner prepares a reviewable packet offline, prepares synthetic inventory o
 CPU, then requests one **A100 80GB** only after that preparation verifies. Hosted
 execution now has a user-run **COMPLETED / SMOKE_ONLY** receipt at `cecb4fc4`:
 CPU preparation and all three A100 training transports passed. Remote artifacts
-are reported verified; independent full-download verification, sustained supply
-and storage sizing remain pending. This run predates U5a. Agents must not
+were subsequently hash-verified locally. A medium smoke at `6a1b8156` also passed
+with U5a; its 77 CPU and 123 GPU snapshot files were verified. Sustained supply
+and storage sizing remain pending. Agents must not
 run the launch command or access credentials.
 The runner is an additional user entrypoint; it does not change the guarded
 agent-training workflow or authorize an agent to allocate hardware.
+
+**Sustained launch is currently blocked** pending the
+[benchmark-budget repair and revised sizing](issue33-sustained-candidate-blocked.md).
+The resource example below is a reference, not a launch-ready recommendation.
 
 ## Freeze the actual workload
 
@@ -157,7 +162,8 @@ This is static signature evidence. A subsequent user attempt built an image and
 entered the CPU function but failed its source check. The revised archive
 transport has local roundtrip evidence and a subsequent user-run
 [successful hosted smoke receipt](verification/issue33-modal-source-transport/hosted-smoke.json).
-Full Volume download verification and sustained A100 qualification remain pending.
+Downloaded snapshots subsequently passed local hash verification. Sustained
+A100 qualification remains pending.
 
 ## Prepare the offline packet
 

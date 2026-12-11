@@ -9,9 +9,10 @@ The first run checks the A100 pipeline with eight small datasets. The later
 sustained run measures CPU supply alongside GPU training. Neither preset is a
 claim that your final model or every 60K × 256 family fits. The runner has passed
 local tests. A user-launched run at `cecb4fc4` now reports **COMPLETED / SMOKE_ONLY**:
-CPU preparation and A100 replay/compact/rolling training passed. Sustained supply,
-disk sizing and independent verification of the full downloaded packet remain
-pending. This frozen run predates U5a; see the
+CPU preparation and A100 replay/compact/rolling training passed. Its downloaded
+snapshots were subsequently verified. A medium smoke with U5a also passed; see
+step 8. Sustained supply and disk sizing remain pending. The first run predates
+U5a; see the
 [hosted smoke receipt](verification/issue33-modal-source-transport/hosted-smoke.json).
 
 ## 1. Get the code and local environment
@@ -250,8 +251,8 @@ types and executable modes. The image verifies its SHA256 before extraction;
 strict source revision and dirty-file checks remain enabled and report expected
 and actual revisions plus changed paths on failure. This fix has local packaging
 and mocked-provider checks. A subsequent user run reports successful CPU and A100
-smoke execution; full downloaded-artifact verification and sustained qualification
-remain pending.
+smoke execution; downloaded snapshots subsequently passed hash verification.
+Sustained qualification remains pending.
 
 Keep the failed packet, submission and app record. After inspecting that attempt,
 create a fresh packet from the updated clean checkout:
@@ -354,75 +355,21 @@ and receipts without copying your Modal credentials or virtual environment.
 For a large sustained inventory the ZIP can be large: keep the complete local
 copy and provide a downloadable link if attachment limits prevent upload.
 
-## 8. After smoke passes: prepare the sustained benchmark candidate
+## 8. After smoke passes: sustained launch is blocked
 
-**Send the smoke ZIP first if you want help choosing the next run.** The
-following larger example is offline-valid, but not timed on A100. Check the smoke
-preparation/step timings before spending on it: every supply condition warms up
-through the manifest, so an oversized schedule can consume the benchmark budget
-before measurement. A smaller schedule may instead train for less than 60 seconds.
+**Do not launch the previous 256-dataset sustained preset.** The medium smoke
+passed at 4,096 × 64, medium model and batch four, including compact packing.
+All 77 CPU and 123 GPU downloaded snapshot files passed hash verification.
+However, the sustained runner's per-attempt time limits do not account adequately
+for this workload's resident preparation and full-manifest warmup.
 
-Use the same checkout/environment. This example tests a declared four-family
-candidate at **4,096 × 64**, the `medium` shared model, 256 datasets and batch four.
-It is a throughput experiment, not final model selection or the 60K × 256 envelope.
-Its benchmark compares resident supply, fresh CPU production, delivery modes and
-three prepared/rolling training paths. The current fresh-production matrix uses
-1/2/4 workers; rolling uses one producer even though 16 CPU cores are allocated.
+The next step is a benchmark-budget repair and a newly sized, reviewed packet,
+not another paid launch. Keep the same model, shape and batch for that comparison.
+Do not increase only the outer Modal timeout or shrink the family mix to get a pass.
 
-```bash
-export R0_SMOKE="$R0_RUN"
-export R0_RUN="$HOME/r0-modal-runs/sustained-$(date -u +%Y%m%dT%H%M%SZ)"
-mkdir -p "$R0_RUN"
-python scripts/configure_production_run.py \
-  --out "$R0_RUN/run.json" \
-  --families analytic/linear graph/lin graph/motif graph/source-i2 \
-  --scale medium --rows 4096 --features 64 --datasets 256 --batch-datasets 4 \
-  --task regression --device cuda --seconds 1800 \
-  --host-memory-gib 128 --storage-gib 32
-
-python - <<'PY'
-import json
-import os
-from pathlib import Path
-
-root, smoke = Path(os.environ["R0_RUN"]), Path(os.environ["R0_SMOKE"])
-run = json.loads((root / "run.json").read_text())
-run["rolling"] = {
-    "startup_datasets": 16,
-    "dataset_bytes_upper": 256 * 2**20,
-    "metadata_bytes": 2**20,
-}
-resources = json.loads((smoke / "resources.json").read_text())
-resources.update(
-    mode="sustained", ephemeral_disk_mib=512 * 1024,
-    workspace_bytes=128 * 2**30, retained_bytes=256 * 2**30,
-    cpu_seconds=7200, gpu_seconds=21600, step_seconds=5400,
-    benchmark_seconds=3600, artifact_sync_seconds=600,
-    minimum_datasets=256, max_estimated_cost=75,
-)
-prices = json.loads((smoke / "pricing.json").read_text())
-# Recheck prices before use; 256 GiB is this candidate's retained-capacity bound.
-prices["transfer_cost"] = 256 * 0.04
-for name, data in (("run", run), ("resources", resources), ("pricing", prices)):
-    (root / f"{name}.json").write_text(json.dumps(data, indent=2) + "\n")
-print("Sustained candidate:", root)
-PY
-```
-
-Review its rates, larger time/storage allowances and estimate, and size its
-schedule from the first measurements before repeating **steps 4–7**. The $75 limit is again an estimate gate, not a hard bill cap.
-The benchmark needs three repeats; each measured prepared path needs at least
-8 updates and 60 seconds after two warmup updates. The fixed candidate may still
-finish too quickly or exhaust a bound. `INSUFFICIENT_EVIDENCE` means retain this
-attempt and choose a new explicit schedule based on its timing; it is not a pass.
-
-For the eventual **60,000 × 256** workload, author a separate configuration with
-`--rows 60000 --features 256`, your actual model scale, supported families and
-explicit batch. First test that exact shape/model in smoke mode. Large-shape
-family admission and GPU fit are unproven; do not silently shrink them and call
-that production qualification. The supported envelope is not a promise that
-every family supports its largest corner. Official native TabICLv2 is also not
-currently selectable through this production-manifest runner.
+See the [budget diagnosis, required repair and historical candidate](issue33-sustained-candidate-blocked.md).
+The historical commands are reference material only. This documentation change
+does not repair the runner. Sustained throughput and disk sizing remain unmeasured.
 
 ## What to send back / what we can conclude
 
@@ -444,5 +391,6 @@ resource limits, uncertain outcomes and retained evidence in more detail.
 Offline guide verification: every Bash block passed syntax checking; both copied
 configuration commands and JSON-generation blocks executed locally and passed
 the real public constructors and packet admission. The example estimates were
-$8.7067056 (smoke) and $44.924556 (sustained). No Modal import, authentication,
+$8.7067056 (smoke) and $44.924556 (historical sustained candidate, now blocked).
+No Modal import, authentication,
 software installation, dataset generation or cloud execution was used in that check.
