@@ -187,3 +187,31 @@ in `/tmp/r0-family-exhaustive`, with console output at
 UV_PROJECT_ENVIRONMENT=/home/avist/Projects/r0/.venv PYTHONPATH=src \
   make test-all TEST_JOBS=8 TEST_OUT=/tmp/r0-family-exhaustive-fresh
 ```
+
+
+## Final benchmark packet and notebook
+
+Runtime commit: `9409b434a7cbddf7189dcbc83a93de6155b1268e`. The pinned notebook
+uses this exact source. The [final local packet summary](local-summary.json)
+records a completed clean-commit CPU run and independent raw-event audit. All
+27 attempts completed: two batch pilots, one instrumented diagnostic and 24
+comparison repeats. CPU-only verdicts cannot establish GPU capacity. The raw
+packet is `/tmp/r0-family-final-packet`.
+
+```sh
+UV_PROJECT_ENVIRONMENT=/home/avist/Projects/r0/.venv \
+  python3 scripts/run_check.py python scripts/supply_benchmark.py \
+  --out /tmp/r0-family-packet-fresh --device cpu --seconds 600 --repetitions 3
+python3 scripts/audit_supply_packet.py /tmp/r0-family-packet-fresh
+```
+
+This audit checks task identities across workers/repeats, queue bounds, counts,
+throughput arithmetic, generation cohorts and pipeline accounting. It does not
+certify GPU occupancy. The earlier exploratory packet `/tmp/r0-family-supply`
+also passed, but predates the final typing correction and is not the final
+source-matched packet.
+
+The notebook has empty outputs, compiles all code cells and regenerates exactly
+from `scripts/build_supply_notebook.py`. Use the [run guide](../../sustained-supply.md)
+for the user-started GPU run and evidence download. New hosted GPU measurements
+remain NOT_RUN.
