@@ -2,7 +2,6 @@
 
 import json
 import os
-import subprocess
 import sys
 import time
 import traceback
@@ -11,6 +10,7 @@ from pathlib import Path
 from typing import Any
 
 from modal_a100_qualification.plan import digest, validate_documents
+from modal_a100_qualification.source_archive import verify_source
 from modal_a100_qualification.steps import phase_steps, prepared_verdict
 from modal_a100_qualification.supervision import (
     run_command,
@@ -20,15 +20,6 @@ from modal_a100_qualification.supervision import (
     write_json,
 )
 from modal_a100_qualification.telemetry import GPUTrace, hardware
-
-
-def verify_source(source: Path, revision: str) -> None:
-    actual = subprocess.check_output(
-        ["git", "-C", str(source), "rev-parse", "HEAD"], text=True
-    ).strip()
-    dirty = subprocess.check_output(["git", "-C", str(source), "status", "--porcelain"], text=True)
-    if actual != revision or dirty:
-        raise ValueError("frozen source identity changed")
 
 
 def execute_phase(
@@ -77,14 +68,16 @@ def execute_phase(
     }
     trace: GPUTrace | None = None
     try:
-        verify_source(source, plan["source_revision"])
+        result["source_verification_before"] = verify_source(source, plan["source_revision"])
         # Validate through public interfaces before any generation/learner execution.
         from r0.modules.delivery import Manifest
         from r0.modules.model import LearnerConfig
         from r0.modules.training import TrainingConfig
 
         Manifest.from_document(run["manifest"])
-        TrainingConfig(**{**run["training"], "model": LearnerConfig(**run["training"]["model"])})
+        training_values: dict[str, Any] = dict(run["training"])
+        training_values["model"] = LearnerConfig(**training_values["model"])
+        TrainingConfig(**training_values)
         result["hardware"] = hardware(gpu=phase == "gpu")
         if phase == "gpu":
             workspace.parent.mkdir(parents=True, exist_ok=True)
@@ -150,7 +143,7 @@ def execute_phase(
                 row["reported_status"] = report.get("status")
             if digest(json.loads((workspace / "run.json").read_text())) != plan["run_sha256"]:
                 raise ValueError("stage modified frozen production configuration")
-        verify_source(source, plan["source_revision"])
+        result["source_verification_after"] = verify_source(source, plan["source_revision"])
         if phase == "cpu":
             audit = json.loads((workspace / "inventory-audit.json").read_text())
             if audit.get("status") != "AUDITED" or audit["verified_datasets"] != plan["datasets"]:

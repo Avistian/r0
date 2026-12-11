@@ -7,6 +7,7 @@ import subprocess
 from pathlib import Path
 
 from modal_a100_qualification.plan import digest, validate_documents, validate_public
+from modal_a100_qualification.source_archive import create_archive
 
 
 def main() -> None:
@@ -54,6 +55,7 @@ def main() -> None:
             "source changed while freezing; preserve this failed packet and use a new path"
         )
     plan.update(source_revision=revision, source_copy="local shallow Git clone; no remote fetch")
+    plan["source_archive"] = create_archive(args.out / "source", args.out / "source.tar", revision)
     plan["protocol_sha256"] = digest(plan)
     (args.out / "plan.json").write_text(json.dumps(plan, indent=2) + "\n")
     shutil.copyfile(args.resources, args.out / "resources-input.json")

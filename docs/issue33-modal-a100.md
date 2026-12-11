@@ -6,8 +6,10 @@ protocol and resource reference.
 
 This runner prepares a reviewable packet offline, prepares synthetic inventory on
 CPU, then requests one **A100 80GB** only after that preparation verifies. Hosted
-execution, image build, Volume behavior and target throughput are **NOT_RUN** until
-the user executes it. Agents must not run the launch command or access credentials.
+execution has now reached a user-started CPU container, which failed source
+verification before inventory preparation. Successful hosted training, complete
+Volume artifact retention and A100 throughput remain unverified. Agents must not
+run the launch command or access credentials.
 The runner is an additional user entrypoint; it does not change the guarded
 agent-training workflow or authorize an agent to allocate hardware.
 
@@ -139,7 +141,8 @@ No current marketplace rate is invented or fetched by this runner.
 API compatibility was also checked without importing the SDK against cached
 Modal 1.6.3 source: `App.function` accepts the selected resource, timeout,
 serialization and single-use options; `Volume.from_name` accepts version 2;
-`Image.add_local_dir` accepts `copy=True` and explicit ignore patterns. The
+`Image.add_local_dir` accepts `copy=True` and explicit ignore patterns. This
+earlier signature check did not establish preservation of tracked symlinks. The
 reviewed files had these SHA256 hashes:
 
 | Cached file | SHA256 |
@@ -149,9 +152,10 @@ reviewed files had these SHA256 hashes:
 | `modal/volume.py` | `c1b4d512b888bf77638de500b945a42c00601b8a696cd3265cb25e5746debf74` |
 | `modal-1.6.3.dist-info/METADATA` | `3ff41159714509006f8f5f591bbeae80eb94f85235361edf439dff755db24364` |
 
-This is static signature evidence, not provider execution evidence. Native
-serialization, image building, Volume transfer and A100 execution remain
-`NOT_RUN` until an explicit user launch.
+This is static signature evidence. A subsequent user attempt built an image and
+entered the CPU function but failed its source check. The revised archive
+transport has local roundtrip evidence; its hosted success, complete Volume
+transfer and A100 execution remain pending.
 
 ## Prepare the offline packet
 
@@ -165,7 +169,14 @@ PYTHONPATH=src python scripts/prepare_modal_a100.py \
 
 Use a fresh destination outside the checkout. This performs public configuration
 admission and makes a local shallow Git copy so existing benchmarks retain the
-real source revision. It does not import Modal, install packages, download data,
+real source revision. It seals that copy into `source.tar`, binding the archive
+size/SHA256 into the plan. The image verifies and extracts this single file,
+preserving tracked symlinks and executable modes with container-local ownership.
+Unsafe external symlinks and hardlinks are rejected. Directory upload is not used:
+its symlink dereferencing made the earlier hosted CPU source check fail.
+The exact remote dirty entry was not retained; `T GLOSSARY.md` was reproduced
+locally from the uploader's documented-in-source resolution behavior.
+It does not import Modal, install packages, download data,
 generate datasets or allocate a GPU. Review the copied documents and `plan.json`.
 Changing them invalidates the packet. Tracked environment files are rejected.
 Keep the input JSON files outside the clean checkout. The packet also binds the

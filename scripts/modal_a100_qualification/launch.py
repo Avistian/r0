@@ -14,6 +14,7 @@ from modal_a100_qualification.plan import (
     validate_documents,
     validate_public,
 )
+from modal_a100_qualification.source_archive import verify_archive
 from modal_a100_qualification.supervision import write_json
 
 PACKAGES = tuple(RUNTIME_POLICY["packages"])
@@ -70,6 +71,7 @@ def load_packet(path: Path) -> dict[str, Any]:
         text=True,
     ):
         raise ValueError("frozen source changed")
+    verify_archive(path / "source.tar", plan.get("source_archive"))
     return packet
 
 
@@ -133,11 +135,19 @@ def launch(
                     "WANDB_MODE": "disabled",
                 }
             )
-            .add_local_dir(
-                packet_path / "source",
-                remote_path="/opt/r0",
+            .add_local_file(
+                packet_path / "source.tar",
+                remote_path="/opt/r0-source.tar",
                 copy=True,
-                ignore=["**/__pycache__/**"],
+            )
+            .run_commands(
+                "mkdir -p /opt/r0",
+                "printf '%s  /opt/r0-source.tar\\n' "
+                + verify_archive(packet_path / "source.tar", packet["plan"]["source_archive"])
+                + " | sha256sum --check --strict -",
+                "tar --extract --file=/opt/r0-source.tar --directory=/opt/r0 "
+                "--same-permissions --no-same-owner",
+                "rm /opt/r0-source.tar",
             )
             .workdir("/opt/r0")
         )

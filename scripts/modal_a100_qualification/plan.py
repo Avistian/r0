@@ -33,7 +33,8 @@ PRICE_KEYS = {
     "image_build_cost_allowance",
 }
 RUNTIME_POLICY: dict[str, Any] = {
-    "version": "modal-a100-runner-v1",
+    "version": "modal-a100-runner-v2",
+    "source_transport": "sha256-bound-tar-preserving-git-file-types-v1",
     "python": "3.12",
     "system_packages": ["git"],
     "packages": [

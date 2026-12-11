@@ -1,2 +1,3 @@
 tests/workflows/test_modal_a100_packet.py
 tests/workflows/test_modal_a100_supervision.py
+tests/workflows/test_modal_a100_source_archive.py

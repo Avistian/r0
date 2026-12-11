@@ -152,6 +152,9 @@ def write_valid_packet(tmp_path: Path) -> None:
     run["training"]["model"] = asdict(LearnerConfig(execution_profile="a100-v1", max_queries=8))
     plan = planning.validate_documents(run, resources, prices)
     plan["source_revision"] = "a" * 40
+    archive = importlib.import_module("modal_a100_qualification.source_archive")
+    (tmp_path / "source.tar").write_bytes(b"mock provider archive; no extraction occurs")
+    plan["source_archive"] = archive.archive_receipt(tmp_path / "source.tar")
     plan["protocol_sha256"] = planning.digest(plan)
     for name, value in (
         ("run", run),
@@ -162,7 +165,7 @@ def write_valid_packet(tmp_path: Path) -> None:
         (tmp_path / f"{name}.json").write_text(json.dumps(value))
 
 
-@pytest.mark.parametrize("drift", ["revision", "dirty", "policy"])
+@pytest.mark.parametrize("drift", ["revision", "dirty", "policy", "archive"])
 def test_launcher_drift_rejected_before_provider_access(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
@@ -171,6 +174,8 @@ def test_launcher_drift_rejected_before_provider_access(
     module = importlib.import_module("modal_a100_qualification.launch")
     planning = importlib.import_module("modal_a100_qualification.plan")
     write_valid_packet(tmp_path)
+    if drift == "archive":
+        (tmp_path / "source.tar").write_bytes(b"changed archive")
     if drift == "policy":
         path = tmp_path / "plan.json"
         plan = json.loads(path.read_text())
@@ -186,7 +191,7 @@ def test_launcher_drift_rejected_before_provider_access(
         return " M scripts/launch_modal_a100.py" if drift == "dirty" else ""
 
     monkeypatch.setattr("subprocess.check_output", git)
-    with pytest.raises(ValueError, match="launcher source|frozen packet documents"):
+    with pytest.raises(ValueError, match="launcher source|frozen packet documents|archive changed"):
         module.launch(
             tmp_path,
             tmp_path / "out",
@@ -211,6 +216,7 @@ def test_failed_cpu_preparation_never_invokes_gpu(
     monkeypatch.setattr("subprocess.check_output", git)
     calls: list[str] = []
     definitions: list[dict[str, Any]] = []
+    image_calls: list[tuple[str, tuple[Any, ...], dict[str, Any]]] = []
 
     class Image:
         object_id = "test-image"
@@ -221,6 +227,7 @@ def test_failed_cpu_preparation_never_invokes_gpu(
 
         def __getattr__(self, _name: str) -> Any:
             def chain(*_args: Any, **_kwargs: Any) -> Any:
+                image_calls.append((_name, _args, _kwargs))
                 return self
 
             return chain
@@ -270,6 +277,15 @@ def test_failed_cpu_preparation_never_invokes_gpu(
     assert all(row["retries"] == 0 and row["min_containers"] == 0 for row in definitions)
     assert definitions[1]["cpu"] == (8, 8)
     assert definitions[1]["memory"] == (65536, 65536)
+    upload = next(row for row in image_calls if row[0] == "add_local_file")
+    assert upload[1] == (tmp_path / "source.tar",)
+    assert upload[2] == {"remote_path": "/opt/r0-source.tar", "copy": True}
+    commands = next(row[1] for row in image_calls if row[0] == "run_commands")
+    assert any("sha256sum --check --strict" in command for command in commands)
+    assert any(
+        "tar --extract" in command and "--same-permissions" in command for command in commands
+    )
+    assert not any(row[0] == "add_local_dir" for row in image_calls)
     assert (
         json.loads((tmp_path / "out/submission.json").read_text())["status"]
         == "FAILED_OR_UNCERTAIN"

@@ -8,7 +8,9 @@ while the launch command runs. This runner uses an attached Python invocation.
 The first run checks the A100 pipeline with eight small datasets. The later
 sustained run measures CPU supply alongside GPU training. Neither preset is a
 claim that your final model or every 60K × 256 family fits. The runner has passed
-local tests, but its first actual Modal execution is still unverified.
+local tests. A user attempt reached the CPU container but failed source
+verification before preparation; successful hosted training and A100 execution
+remain pending. See the source-verification recovery section below.
 
 ## 1. Get the code and local environment
 
@@ -232,6 +234,38 @@ Review the new plan and pricing as in step 4, then use step 5 with the new
 `R0_RUN`; it creates a fresh `submission` and protocol identity. Do not edit the
 old frozen packet or delete its `launch-claim.json`. The historical offline smoke
 receipt remains evidence of its original limited checks, not provider acceptance.
+
+### Recover from `frozen source identity changed`
+
+The first hosted CPU attempt failed this check before workspace creation; no
+generation or GPU training ran. The retained receipt omitted the Git status
+detail, so the exact remote changed path is unobserved. Local reproduction found
+a packaging defect: Modal's directory uploader resolves the tracked
+`GLOSSARY.md` symlink into an ordinary file, producing `T GLOSSARY.md` in Git.
+
+The fixed runner uploads a hash-bound `source.tar` instead, preserving Git file
+types and executable modes. The image verifies its SHA256 before extraction;
+strict source revision and dirty-file checks remain enabled and report expected
+and actual revisions plus changed paths on failure. This fix has local packaging
+and mocked-provider checks; a successful hosted run is still unverified.
+
+Keep the failed packet, submission and app record. After inspecting that attempt,
+create a fresh packet from the updated clean checkout:
+
+```bash
+git pull --ff-only origin feat/issue-33-task-delivery
+export R0_FAILED="$R0_RUN"
+export R0_RUN="${R0_FAILED}-sourcefix-$(date -u +%Y%m%dT%H%M%SZ)"
+mkdir "$R0_RUN"
+cp "$R0_FAILED/run.json" "$R0_FAILED/resources.json" "$R0_FAILED/pricing.json" "$R0_RUN/"
+python scripts/prepare_modal_a100.py \
+  --config "$R0_RUN/run.json" --resources "$R0_RUN/resources.json" \
+  --pricing "$R0_RUN/pricing.json" --out "$R0_RUN/packet"
+```
+
+Review the new plan, including `source_archive`, before separately choosing to
+run step 5. Do not retry an old packet or remove an old launch claim. CPU startup
+and image-build costs from the failed attempt still require billing reconciliation.
 
 ## 6. Download the result directory
 
