@@ -19,6 +19,13 @@ row. Signed zero is explicitly preserved; overflowing unnormalized output still
 raises the same ValueError. Intermediate dyadic arithmetic remains exact even
 when a floating product would overflow or underflow.
 
+The fast path is used for ordinary round-to-nearest Decimal contexts with
+inexact/rounded traps disabled. Nondefault rounding or those enabled traps use
+the unchanged Decimal implementation. Review exposed a signed-zero difference
+under `ROUND_FLOOR` and a missing `Inexact` signal; both public regressions failed
+before this fallback and pass afterward. The initial paired run was stopped and
+retained as rejected diagnostic evidence before fresh timing of the correction.
+
 The public `NormalizedWeights` tests retain the previous Decimal arithmetic as an
 independent oracle. They compare float hex representations over ordinary values,
 random exponents, subnormals, extreme cancellation and signed zeros; public

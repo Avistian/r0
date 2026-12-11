@@ -122,9 +122,14 @@ def kernel_covariance(
             rows = slice(start, start + 32)
             covariance[rows], cards = _kernel_rows(support, kernels, combine, rows)
     except ValueError:
-        # Preserve the dense traversal's first-error ordering for invalid inputs.
-        return _kernel_rows(support, kernels, combine, slice(None))
-    return covariance, cards
+        # Leave the exception handler before dense replay so its traceback no
+        # longer retains block temporaries alongside the dense workspace.
+        pass
+    else:
+        return covariance, cards
+    del covariance
+    # Preserve the dense traversal's first-error ordering for invalid inputs.
+    return _kernel_rows(support, kernels, combine, slice(None))
 
 
 def _kernel_rows(

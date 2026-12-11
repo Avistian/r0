@@ -1,0 +1,19 @@
+{
+  "status": "REJECTED_CANDIDATE_CORRECTNESS",
+  "aborted_packet_report_sha256": "f3329f8608115bc0cde02cd2e9d55660e285356db19f105da6d7f699fed58a08",
+  "regressions": [
+    {
+      "context": "ROUND_FLOOR",
+      "expected_first_output": "-0x0.0p+0",
+      "candidate_first_output": "+0x0.0p+0"
+    },
+    {
+      "context": "Inexact trap enabled",
+      "expected": "Inexact exception",
+      "candidate": "no exception"
+    }
+  ],
+  "repair": "Original Decimal path for nondefault rounding or enabled Inexact/Rounded traps; exact dyadic fast path retained for ordinary context.",
+  "focused_green_tests": 21,
+  "timings": "Initial partial paired run retained locally, not final speed evidence."
+}

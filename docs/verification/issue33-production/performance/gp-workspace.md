@@ -37,20 +37,19 @@ Run from the repository root in the project environment, with no competing CPU
 work when interpreting elapsed times:
 
 ```bash
-OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 PYTHONPATH=src \
-  python docs/verification/issue33-production/performance/benchmark_gp_workspace.py \
-  --baseline-source docs/verification/issue33-production/performance/gp-kernels-before.py.txt \
-  --out /tmp/gp-workspace-new.json
+git worktree add --detach /tmp/r0-gp-baseline 986087e545fe4e89ffefd09cf44d972c504354d3
+PYTHONPATH=src python scripts/compare_generation_speed.py \
+  --before /tmp/r0-gp-baseline --after . --families analytic/gp \
+  --rows 1024 --features 64 --seed 173 --repeats 3 --out /tmp/gp-workspace-new
 ```
 
-The retained baseline file is exactly `kernels.py` from
-`986087e545fe4e89ffefd09cf44d972c504354d3`. The harness loads only its two numerical
-implementation functions into a namespace with the current public recipe classes,
-then calls the existing public family-generation benchmark in each fresh process.
-The baseline functions and candidate are the only intended implementation change.
-The retained paired results were collected by the equivalent original driver
-`gp-paired-driver.py.txt`; the command above adds configurable paths and records
-source hashes. Import time is outside the reported generation/validation interval.
+This runs the public generation benchmark against separate source checkouts and
+verifies arrays plus all archive members. Import time is outside the reported
+generation/validation interval. Both checkouts use the same project environment.
+The original `gp-paired-driver.py.txt` and `gp-kernels-before.py.txt` remain as
+historical source evidence for the earlier six measurements; the original
+forensic driver injected private functions and is not the supported reproduction
+interface. The executable replacement uses public module entry points.
 
 [Summary and source hashes](gp-workspace-summary.json), `gp-workspace-pair-0.json`
 through `gp-workspace-pair-5.json`, and

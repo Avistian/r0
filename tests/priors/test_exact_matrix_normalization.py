@@ -81,3 +81,23 @@ def test_transformed_matrix_preserves_nonfinite_output_rejection() -> None:
     weights = p.TransformedWeights(jitter=((1e308,),), jitter_scale=1e308)
     with pytest.raises(ValueError, match="nonfinite matrix stage output"):
         weights.materialize()
+
+
+def test_exact_normalization_preserves_ambient_rounding_signed_zero() -> None:
+    from decimal import ROUND_FLOOR
+
+    weights = p.NormalizedWeights(p.GaussianWeights(((1.0, 1.0),)), ((-1.0, 0.0),), 1.0, 1.0)
+    with localcontext() as context:
+        context.rounding = ROUND_FLOOR
+        result = weights.materialize()[0]
+    assert tuple(value.hex() for value in result) == ("-0x0.0p+0", "0x1.0000000000000p-1")
+
+
+def test_exact_normalization_preserves_ambient_decimal_traps() -> None:
+    from decimal import Inexact
+
+    weights = p.NormalizedWeights(p.GaussianWeights(((1.0, 3.0),)), ((0.0, 0.0),), 0.0, 1.0)
+    with localcontext() as context:
+        context.traps[Inexact] = True
+        with pytest.raises(Inexact):
+            weights.materialize()

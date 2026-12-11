@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import math
 from dataclasses import dataclass, field
+from decimal import ROUND_HALF_EVEN, Decimal, Inexact, Rounded, getcontext, localcontext
 
 import torch
 
@@ -145,6 +146,11 @@ def _admit_terms(shape: tuple[int, int], limit: int) -> None:
 
 
 def _finish(base: Matrix, jitter: Matrix, scale: float, epsilon: float | None) -> Matrix:
+    context = getcontext()
+    if context.rounding != ROUND_HALF_EVEN or context.traps[Inexact] or context.traps[Rounded]:
+        # Preserve observable ambient Decimal semantics, including signed zeros
+        # and signals. Ordinary generation retains the exact dyadic fast path.
+        return _decimal_finish(base, jitter, scale, epsilon)
     # Finite binary64 values are exact dyadic rationals. Their denominators are
     # powers of two, so the larger denominator is a common denominator. Integer
     # division rounds directly to binary64 without 2,768-digit Decimal division.
@@ -199,4 +205,32 @@ def _finish(base: Matrix, jitter: Matrix, scale: float, epsilon: float | None) -
         if any(not math.isfinite(v) for v in result):
             raise ValueError("nonfinite matrix stage output; construction was not retried")
         rows.append(result)
+    return tuple(rows)
+
+
+def _decimal_finish(base: Matrix, jitter: Matrix, scale: float, epsilon: float | None) -> Matrix:
+    rows: list[tuple[float, ...]] = []
+    with localcontext() as context:
+        context.prec = 2 * (309 + 1074) + 2
+        context.Emin, context.Emax = -999999, 999999
+        coefficient = Decimal.from_float(float(scale))
+        for values, noise in zip(base, jitter, strict=True):
+            exact = tuple(
+                Decimal.from_float(float(v)) + coefficient * Decimal.from_float(float(z))
+                for v, z in zip(values, noise, strict=True)
+            )
+            if epsilon is None:
+                result = tuple(float(v) for v in exact)
+            else:
+                floor = Decimal.from_float(float(epsilon))
+                largest = max(floor, *(abs(v) for v in exact))
+                if largest == 0:
+                    result = (0.0,) * len(exact)
+                else:
+                    scaled = tuple(float(v / largest) for v in exact)
+                    denominator = float(floor / largest) + math.hypot(*scaled)
+                    result = tuple(v / denominator for v in scaled)
+            if any(not math.isfinite(v) for v in result):
+                raise ValueError("nonfinite matrix stage output; construction was not retried")
+            rows.append(result)
     return tuple(rows)
