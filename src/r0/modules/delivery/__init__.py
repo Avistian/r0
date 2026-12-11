@@ -27,6 +27,9 @@ from r0.modules.delivery.lib.recovery import compare_training_states as compare_
 from r0.modules.delivery.lib.recovery import verify_delivery_recovery as verify_delivery_recovery
 from r0.modules.delivery.lib.report import summarize_case as summarize_case
 from r0.modules.delivery.lib.rolling import RollingDeliverySource as RollingDeliverySource
+from r0.modules.delivery.lib.rolling_parallel import (
+    rolling_producer_memory_requirement as rolling_producer_memory_requirement,
+)
 from r0.modules.delivery.lib.run import run_delivery_case as run_delivery_case
 from r0.modules.delivery.lib.source import DeliverySource as DeliverySource
 from r0.modules.delivery.lib.supervision import resource_failure_reason as resource_failure_reason

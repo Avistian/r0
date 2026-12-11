@@ -1,0 +1,59 @@
+{
+  "status": "PASS",
+  "source_python_sha256": "a9fbceffac2e37e25726788917b4b8b188d2e4013c7670c863fa348b9b927ce1",
+  "tasks": 8,
+  "completed_steps": 8,
+  "startup_datasets": 1,
+  "workers": 2,
+  "produced_after_trainer_started": 7,
+  "production_overlapped_post_retrieval_training": true,
+  "ordered_episode_ids": [
+    "ab4c627d45b4057b208665a8e46bd2711d32923702924707cc7b1e134b45b4c5",
+    "ddbdd539f4e0c2f83b630870c6744204620454468d9f8118eb744b59591641db",
+    "2576135ea513f98879d82dd79f2d7add223bd96c74816cc6c4ff6ceb6053cd30",
+    "5cf9971e5275fbbff63ec75c0328111d9edbff832206155f2e33934cac9cf4d7",
+    "13852157066e2e5d622798ea248776120573e67d2f571b5038fb9120b69ccd11",
+    "b54ab8700e6b2278ed9183bc38a76e00d658493e3e47219170a247a7da253d29",
+    "observed-sequence-3f8d915739657742b95c81a9442f803fdee85e902ea137f7af26b5af14a37b18",
+    "observed-sequence-86e758effc255377d43ad50213de2668c79075d7f83ba0e606f45fbc05393a1e"
+  ],
+  "expected_episode_ids": [
+    "ab4c627d45b4057b208665a8e46bd2711d32923702924707cc7b1e134b45b4c5",
+    "ddbdd539f4e0c2f83b630870c6744204620454468d9f8118eb744b59591641db",
+    "2576135ea513f98879d82dd79f2d7add223bd96c74816cc6c4ff6ceb6053cd30",
+    "5cf9971e5275fbbff63ec75c0328111d9edbff832206155f2e33934cac9cf4d7",
+    "13852157066e2e5d622798ea248776120573e67d2f571b5038fb9120b69ccd11",
+    "b54ab8700e6b2278ed9183bc38a76e00d658493e3e47219170a247a7da253d29",
+    "observed-sequence-3f8d915739657742b95c81a9442f803fdee85e902ea137f7af26b5af14a37b18",
+    "observed-sequence-86e758effc255377d43ad50213de2668c79075d7f83ba0e606f45fbc05393a1e"
+  ],
+  "training_state_comparison": {
+    "matches": true,
+    "maximum_difference": 0.0,
+    "differences": []
+  },
+  "durable_cursor": 8,
+  "checkpoint_events": 2,
+  "reclaimed_datasets": 8,
+  "remaining_npz": 0,
+  "failure": null,
+  "inflight": {},
+  "live_worker_pids_after_finish": [],
+  "worker_pids": [
+    41978,
+    41984,
+    41990,
+    42004
+  ],
+  "metrics": {
+    "produced": 8,
+    "production_seconds": 0.16163927005254664,
+    "producer_wait_seconds": 0.0,
+    "consumer_wait_seconds": 0.0007429150282405317,
+    "read_seconds": 0.010003258939832449,
+    "peak_disk_bytes": 25123,
+    "peak_active_workers": 2,
+    "producer_wall_seconds": 0.2692707829992287
+  },
+  "timing_claim": "integration only; not throughput evidence"
+}

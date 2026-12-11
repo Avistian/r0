@@ -214,11 +214,15 @@ def launch(
                     claim["gpu"].get("qualification", {}).get("status", "NOT_MEASURED")
                 )
                 claim["status"] = (
-                    "INCOMPLETE"
-                    if claim["qualification_status"] == "INSUFFICIENT_EVIDENCE"
+                    "FAILED"
+                    if claim["gpu"]["status"] != "COMPLETED"
+                    else "INCOMPLETE"
+                    if (
+                        claim["qualification_status"] == "INSUFFICIENT_EVIDENCE"
+                        or claim["gpu"].get("qualification", {}).get("evidence_status")
+                        == "INSUFFICIENT_EVIDENCE"
+                    )
                     else "COMPLETED"
-                    if claim["gpu"]["status"] == "COMPLETED"
-                    else "FAILED"
                 )
     except BaseException as error:
         claim.update(status="FAILED_OR_UNCERTAIN", error=f"{type(error).__name__}: {error}")

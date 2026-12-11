@@ -30,8 +30,9 @@ index 27 overflowed; its bounded counterpart passed. The first bounded attempt
 stopped at index 35 on aggregate resource admission. The bounded profile now
 explicitly requests 16 GiB per I2 producer; the original 8 GiB cap is unchanged.
 The full local preparation rerun passed for all 96 tasks, including saved-archive
-reload and request matching. Hosted CPU preparation and sustained A100
-qualification remain pending. Any later run
+reload and request matching. Hosted CPU preparation passed, with 317 downloaded files hash-verified; PR #357
+is merged to main. [Parallel A100 scaling](issue33-a100-calibration.md) is the next
+protocol. Sustained qualification and measured disk recommendations remain pending. Any later run
 requires a fresh bounded-profile packet; existing packets do not change automatically.
 The historical audit below is a snapshot, not a claim that later work is absent.
 
@@ -49,7 +50,7 @@ measured recommendation, review and delivery to `main` before closing #33.
 | Item | Current state and completion action |
 | --- | --- |
 | Finite prepared training | Implemented through `configure_production_run.py`, `prepared_training.py prepare/compact/train`, verified archives, compact episodes and acknowledged learner updates. Freeze the final source, manifest, model, batch and budgets before creating the final inventory. |
-| Rolling production | Implemented with bounded disk, startup verification, checkpoint-gated reclamation and restore. It currently uses one background CPU producer; process-worker benchmark rates do not qualify this executor. Use its own measured concurrent writer rate. |
+| Rolling production | Implemented with bounded disk, startup verification, checkpoint-gated reclamation and restore. The new parallel-production branch adds persistent spawned producers to this executor. Its dedicated scaling protocol must measure actual concurrent writer rates; separate supply-benchmark rates alone do not qualify this executor. |
 | Supply/storage arithmetic | `plan_production_supply.py` compares live, buffered and upfront finite segments. Inputs remain explicit scenario assumptions until backed by matched target measurements. No additional universal disk-size formula is missing. |
 | Final optimization delivery | Finish the ongoing exact-output timing comparison, retain all failed attempts, integrate reviewed candidates and run final repository checks. Earlier small-census timings and source identities are historical evidence. |
 | Native TabICLv2 option | A pinned native source adapter is being implemented separately. Before advertising it as a training option, verify its actual public source integration, dependency/source identity, task custody, finite preparation and recovery. The existing native timing harness alone is not that adapter. |

@@ -1,0 +1,36 @@
+{
+  "status": "PASS",
+  "source_python_sha256": "a9fbceffac2e37e25726788917b4b8b188d2e4013c7670c863fa348b9b927ce1",
+  "manifest_identity": "21b5e69215890830dbbf2eb3672a00d3879eb431866a93b22690d1d40512e431",
+  "count": 96,
+  "workers": 4,
+  "worker_pids": [
+    39260,
+    39264,
+    39269,
+    39273,
+    39279,
+    39553,
+    39557,
+    39560
+  ],
+  "live_worker_pids_after_close": [],
+  "metrics": {
+    "produced": 96,
+    "production_seconds": 391.5083235751081,
+    "producer_wait_seconds": 0.0,
+    "consumer_wait_seconds": 0.0,
+    "read_seconds": 0.0,
+    "peak_disk_bytes": 240014379,
+    "peak_active_workers": 4,
+    "producer_wall_seconds": 100.10823355402681
+  },
+  "seconds": 120.5639855210029,
+  "timing_claim": "diagnostic only; concurrent validation, not benchmark or host-memory qualification",
+  "raw_report_sha256": "59e5006ef92298e7687a78dd8aa38e71f25404a57e55667760daefc0478a910b",
+  "cohort_parts": [
+    "parallel96-part-1.json",
+    "parallel96-part-2.json",
+    "parallel96-part-3.json"
+  ]
+}

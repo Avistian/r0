@@ -1,0 +1,19 @@
+{
+  "status": "PASS",
+  "tasks": 96,
+  "shape": [
+    4096,
+    64
+  ],
+  "seconds": 359.645859095006,
+  "peak_rss_bytes": 1912197120,
+  "metrics": {
+    "produced": 96,
+    "production_seconds": 357.69354249414755,
+    "producer_wait_seconds": 0.0,
+    "consumer_wait_seconds": 0.0,
+    "read_seconds": 0.0,
+    "peak_disk_bytes": 240013957
+  },
+  "scope": "Local single-process generation and compact encoding for the exact hosted cohort; no GPU and not a universal memory bound."
+}

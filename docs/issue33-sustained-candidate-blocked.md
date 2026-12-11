@@ -46,9 +46,10 @@ shortened attempts from stealing later reservations. No workload or threshold
 was reduced. The historical preset below is still blocked: it has neither the
 new budget declarations nor a reviewed complete-matrix timing/cost estimate.
 
-The next bounded action is [CPU-only calibration](issue33-cpu-calibration.md) of
-96 datasets at the same model/shape/batch. It does not allocate an A100 or qualify
-concurrent supply. Review its preparation timings before sizing the GPU matrix.
+The 96-dataset bounded hosted CPU calibration passed. The next protocol is
+[parallel rolling A100 scaling](issue33-a100-calibration.md) using the exact
+manifest and 1/2/4/8/16 producers, before budgeting the complete matrix.
+This separate scaling protocol does not silently omit conditions from that matrix.
 
 ## Before the next paid GPU launch
 

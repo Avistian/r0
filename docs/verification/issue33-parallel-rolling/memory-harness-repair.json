@@ -1,0 +1,8 @@
+{
+  "initial_command_status": "FAILED",
+  "error": "AttributeError: module 'profile' has no attribute 'runctx'",
+  "cause": "Ad-hoc probe filename profile.py shadowed the Python standard-library profile module during cProfile import. The nested probe completed96tasks, but the overall command failed.",
+  "repair": "Renamed probe memory_probe.py and used a fresh inventory; no generator source or task changes.",
+  "fresh_command_exit_code": 0,
+  "fresh_report": "serial-memory96.json"
+}

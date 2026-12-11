@@ -1,5 +1,10 @@
 # Candidate: CPU-only calibration with bounded activations
 
+**Completed:** the hosted 96-task CPU calibration passed, with all 317 snapshot
+files hash-verified locally. The next protocol is the
+[parallel A100 scaling guide](issue33-a100-calibration.md).
+The instructions below remain the CPU-only reproduction procedure.
+
 The medium A100 smoke passed. Before another GPU benchmark, prepare and audit a
 96-dataset workload on CPU. This uses the same four families, 4,096 × 64 tables,
 medium learner configuration and batch four. It deliberately extends the finite

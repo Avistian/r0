@@ -1,0 +1,16 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+__ test_unpublished_inventory_file_is_not_ignored_by_parallel_disk_admission ___
+
+tmp_path = PosixPath('/tmp/pytest-of-avist/pytest-291/test_unpublished_inventory_fil0')
+
+    def test_unpublished_inventory_file_is_not_ignored_by_parallel_disk_admission(tmp_path: Path) -> None:
+        source = d.RollingDeliverySource(manifest(), tmp_path / "queue", **options(2))
+        source.close()
+        (tmp_path / "queue/orphan.npz").write_bytes(b"x" * 180_000)
+>       with pytest.raises(ValueError, match="unrecognized|unpublished"):
+E       Failed: DID NOT RAISE ValueError
+
+tests/delivery/test_parallel_rolling.py:331: Failed
+=========================== short test summary info ============================
+FAILED tests/delivery/test_parallel_rolling.py::test_unpublished_inventory_file_is_not_ignored_by_parallel_disk_admission

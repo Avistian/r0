@@ -355,18 +355,15 @@ and receipts without copying your Modal credentials or virtual environment.
 For a large sustained inventory the ZIP can be large: keep the complete local
 copy and provide a downloadable link if attachment limits prevent upload.
 
-## 8. After smoke passes: run CPU-only calibration first
+## 8. After CPU calibration: compare actual parallel production
 
-**Next candidate: the [96-dataset bounded-profile CPU calibration guide](issue33-cpu-calibration.md).**
-The full local 96-task preparation passed, including archive reload and request matching. The original
-profile failed locally at index 27 on exponential overflow. The explicit new bounded law
-passes that schedule position. The first bounded attempt stopped at index 35 on aggregate
-resource admission. The bounded profile explicitly raises its I2 per-producer
-admission cap from 8 to 16 GiB; the original profile remains at 8 GiB. A full local
-rerun passed with all 96 tasks. All task positions, seed 33, families and shapes are retained.
-This is a changed generation law, not an equivalent optimization. After updating
-to the published source and checking CI, use a fresh packet with `bounded-activations-v1` and `CPU_PREPARATION_ONLY`; it
-stops after CPU preparation and does not request the A100 phase.
+The bounded 96-dataset CPU calibration passed, with all 317 snapshot hashes
+verified locally. PR #357 is merged to main. The new
+[parallel A100 guide](issue33-a100-calibration.md) compares 1/2/4/8/16 producers
+in the actual rolling training path, with three rotated repeats and prepared
+compact references. It requires the new parallel-production branch. The prior
+single-producer candidate is withdrawn; it could not estimate optimized supply.
+Scaling is separate from the full comparison matrix and final disk recommendation.
 
 **Do not launch the previous 256-dataset sustained preset.** The medium smoke
 passed at 4,096 × 64, medium model and batch four, including compact packing.

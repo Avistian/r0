@@ -234,7 +234,9 @@ def test_launcher_drift_rejected_before_provider_access(
     assert not (tmp_path / "out").exists()
 
 
-@pytest.mark.parametrize("outcome", ["failed-cpu", "cpu-only", "default-gpu"])
+@pytest.mark.parametrize(
+    "outcome", ["failed-cpu", "cpu-only", "default-gpu", "gpu-insufficient", "gpu-failed"]
+)
 def test_cpu_preparation_gates_gpu(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
@@ -270,12 +272,16 @@ def test_cpu_preparation_gates_gpu(
             calls.append(phase)
             return {
                 "status": "FAILED"
-                if outcome == "failed-cpu"
+                if outcome == "failed-cpu" or (phase == "gpu" and outcome == "gpu-failed")
                 else "PREPARED"
                 if phase == "cpu"
                 else "COMPLETED",
                 "artifact_status": "VERIFIED",
-                "qualification": {"status": "SMOKE_ONLY"},
+                "qualification": (
+                    {"status": "ROLLING_SCALING_ONLY", "evidence_status": "INSUFFICIENT_EVIDENCE"}
+                    if outcome in ("gpu-insufficient", "gpu-failed")
+                    else {"status": "SMOKE_ONLY"}
+                ),
             }
 
     class App:
@@ -318,7 +324,7 @@ def test_cpu_preparation_gates_gpu(
             execute_paid_run=True,
             provider=provider,
         )
-    assert calls == (["cpu", "gpu"] if outcome == "default-gpu" else ["cpu"])
+    assert calls == (["cpu", "gpu"] if outcome not in ("failed-cpu", "cpu-only") else ["cpu"])
     assert [row["gpu"] for row in definitions] == [None, "A100-80GB"]
     assert all(row["retries"] == 0 and row["min_containers"] == 0 for row in definitions)
     assert definitions[1]["cpu"] == (8, 8)
@@ -333,7 +339,13 @@ def test_cpu_preparation_gates_gpu(
     )
     assert not any(row[0] == "add_local_dir" for row in image_calls)
     assert json.loads((tmp_path / "out/submission.json").read_text())["status"] == (
-        "FAILED_OR_UNCERTAIN" if outcome == "failed-cpu" else "COMPLETED"
+        "FAILED_OR_UNCERTAIN"
+        if outcome == "failed-cpu"
+        else "FAILED"
+        if outcome == "gpu-failed"
+        else "INCOMPLETE"
+        if outcome == "gpu-insufficient"
+        else "COMPLETED"
     )
     assert (tmp_path / "launch-claim.json").exists()
     if outcome == "cpu-only":
