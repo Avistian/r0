@@ -1,5 +1,9 @@
 # User-started Modal A100 qualification
 
+For the copy-and-paste Windows/WSL walkthrough, start with the
+[Modal quickstart](issue33-modal-quickstart.md). This page is the detailed
+protocol and resource reference.
+
 This runner prepares a reviewable packet offline, prepares synthetic inventory on
 CPU, then requests one **A100 80GB** only after that preparation verifies. Hosted
 execution, image build, Volume behavior and target throughput are **NOT_RUN** until
