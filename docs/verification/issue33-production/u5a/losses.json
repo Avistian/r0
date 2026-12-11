@@ -1,0 +1,31 @@
+{
+  "seed": 3201,
+  "steps": 100,
+  "status": "PASS",
+  "source_sha256": "e5a2fa1060831e36ca1765e1bca02810b9a8e7860fe13d883bd3777bdf996281",
+  "loss_scope": "loss is decoded regression pinball / classification cross entropy; training_loss retains normalized regression objective separately",
+  "losses": {
+    "before": {
+      "regression": 0.20489563952984385,
+      "binary": 1.0119646787643433,
+      "multiclass": 1.7997896671295166
+    },
+    "after": {
+      "regression": 0.007792971008702328,
+      "binary": 4.970873487764038e-05,
+      "multiclass": 7.843631465220824e-05
+    }
+  },
+  "training_losses": {
+    "before": {
+      "regression": 0.5355799794197083,
+      "binary": 1.0119646787643433,
+      "multiclass": 1.7997896671295166
+    },
+    "after": {
+      "regression": 0.01868639700114727,
+      "binary": 4.970873487764038e-05,
+      "multiclass": 7.843631465220824e-05
+    }
+  }
+}

@@ -4,7 +4,7 @@ from typing import TYPE_CHECKING
 
 import torch
 
-from r0.modules.episodes import PredictorView
+from r0.modules.episodes import CompactPredictorView, PredictorView
 from r0.modules.model.lib.contracts import Prediction
 from r0.modules.model.lib.embedding import embed_cells
 from r0.modules.model.lib.preprocessing import pack
@@ -13,7 +13,9 @@ if TYPE_CHECKING:
     from r0.modules.model.lib.learner import TinyLearner
 
 
-def forward_group(model: "TinyLearner", views: list[PredictorView]) -> tuple[Prediction, ...]:
+def forward_group(
+    model: "TinyLearner", views: list[PredictorView | CompactPredictorView]
+) -> tuple[Prediction, ...]:
     """One tensor program per shape/task-type group, with no cross-dataset attention."""
     if model.numeric.weight.dtype != torch.float32:
         raise ValueError("reference learner requires float32 weights")
@@ -21,8 +23,8 @@ def forward_group(model: "TinyLearner", views: list[PredictorView]) -> tuple[Pre
     first = views[0]
     b, c, n, f = (
         len(views),
-        len(first.context),
-        len(first.context) + len(first.queries),
+        first.context_count,
+        first.context_count + len(first.query_ids),
         len(first.features),
     )
     numeric_values = torch.stack([p.numeric for p in packed])
@@ -93,7 +95,7 @@ def forward_group(model: "TinyLearner", views: list[PredictorView]) -> tuple[Pre
     for i, (view, p) in enumerate(zip(views, packed, strict=True)):
         if regression:
             result = Prediction(
-                tuple(r.id for r in view.queries),
+                view.query_ids,
                 (),
                 values[i, :, 9:10],
                 raw[i],
@@ -104,7 +106,7 @@ def forward_group(model: "TinyLearner", views: list[PredictorView]) -> tuple[Pre
             )
         else:
             result = Prediction(
-                tuple(r.id for r in view.queries),
+                view.query_ids,
                 view.classes,
                 values[i, :, : len(view.classes)],
                 raw[i],

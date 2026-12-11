@@ -4,9 +4,20 @@ Current integration, 2026-12-11: the [fourth optimization round](verification/is
 improves the primary typed-I2 median by 5.3% with exact outputs, but misses the
 subsecond goal and has mixed catalog results. The [optional official source](official-tabicl-source.md),
 inventory audit, and [offline Modal runner](issue33-modal-a100.md) are implemented.
-Final selected-source validation is recorded in the
-[verification packet](verification/issue33-production/selected-checks/README.md). Hosted A100 execution and measured startup datasets/GiB remain pending.
+Earlier selected-source validation is recorded in the
+[historical verification packet](verification/issue33-production/selected-checks/README.md).
+The newer U5a packet below records validation of the current runtime.
+Sustained A100 qualification and measured startup datasets/GiB remain pending.
 Native-source production Manifest/rolling integration remains unsupported.
+[U5a compact packing](verification/issue33-production/u5a/README.md) is now
+implemented and verified: 13.7× continuous and 8.6× mixed-fixture improvements;
+the 5 ms median target remains unmet on the measured host. The first user Modal
+attempt reached CPU execution but failed source-copy verification before generation.
+After the archive fix, a user-run `cecb4fc4` packet reported **COMPLETED / SMOKE_ONLY**:
+CPU preparation and A100 replay/compact/rolling training passed, with only two
+measured updates per path. This packet predates U5a. The
+[sanitized receipt](verification/issue33-modal-source-transport/hosted-smoke.json)
+does not replace full downloaded-artifact verification or sustained measurements.
 The historical audit below is a snapshot, not a claim that later work is absent.
 
 Read-only audit of `126f9849`, 2026-12-11. No GPU execution or CPU benchmark was

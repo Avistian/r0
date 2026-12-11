@@ -8,9 +8,11 @@ while the launch command runs. This runner uses an attached Python invocation.
 The first run checks the A100 pipeline with eight small datasets. The later
 sustained run measures CPU supply alongside GPU training. Neither preset is a
 claim that your final model or every 60K × 256 family fits. The runner has passed
-local tests. A user attempt reached the CPU container but failed source
-verification before preparation; successful hosted training and A100 execution
-remain pending. See the source-verification recovery section below.
+local tests. A user-launched run at `cecb4fc4` now reports **COMPLETED / SMOKE_ONLY**:
+CPU preparation and A100 replay/compact/rolling training passed. Sustained supply,
+disk sizing and independent verification of the full downloaded packet remain
+pending. This frozen run predates U5a; see the
+[hosted smoke receipt](verification/issue33-modal-source-transport/hosted-smoke.json).
 
 ## 1. Get the code and local environment
 
@@ -150,7 +152,7 @@ import os
 from pathlib import Path
 
 p = json.loads((Path(os.environ["R0_RUN"]) / "packet/plan.json").read_text())
-for key in ("status", "source_revision", "mode", "gpu", "datasets", "batch_datasets",
+for key in ("status", "source_revision", "source_archive", "mode", "gpu", "datasets", "batch_datasets",
             "estimated_allocation_scenario_cost", "currency", "protocol_sha256"):
     print(f"{key}: {p[key]}")
 PY
@@ -247,7 +249,9 @@ The fixed runner uploads a hash-bound `source.tar` instead, preserving Git file
 types and executable modes. The image verifies its SHA256 before extraction;
 strict source revision and dirty-file checks remain enabled and report expected
 and actual revisions plus changed paths on failure. This fix has local packaging
-and mocked-provider checks; a successful hosted run is still unverified.
+and mocked-provider checks. A subsequent user run reports successful CPU and A100
+smoke execution; full downloaded-artifact verification and sustained qualification
+remain pending.
 
 Keep the failed packet, submission and app record. After inspecting that attempt,
 create a fresh packet from the updated clean checkout:

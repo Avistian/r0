@@ -5,6 +5,7 @@ import json
 from collections.abc import Sequence
 from dataclasses import asdict
 
+from r0.modules.episodes import PredictorView
 from r0.modules.model.lib.contracts import Inspection, LearnerConfig
 
 
@@ -12,6 +13,8 @@ def inspection_html(result: Inspection, config: LearnerConfig) -> str:
     """Render actual values, masks and attention without loading external JavaScript."""
 
     view = result.view
+    if not isinstance(view, PredictorView):
+        raise TypeError("inspection display requires the scalar predictor view")
 
     def escaped(value: object) -> str:
         return html.escape(str(value))

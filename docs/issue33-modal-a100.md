@@ -6,9 +6,10 @@ protocol and resource reference.
 
 This runner prepares a reviewable packet offline, prepares synthetic inventory on
 CPU, then requests one **A100 80GB** only after that preparation verifies. Hosted
-execution has now reached a user-started CPU container, which failed source
-verification before inventory preparation. Successful hosted training, complete
-Volume artifact retention and A100 throughput remain unverified. Agents must not
+execution now has a user-run **COMPLETED / SMOKE_ONLY** receipt at `cecb4fc4`:
+CPU preparation and all three A100 training transports passed. Remote artifacts
+are reported verified; independent full-download verification, sustained supply
+and storage sizing remain pending. This run predates U5a. Agents must not
 run the launch command or access credentials.
 The runner is an additional user entrypoint; it does not change the guarded
 agent-training workflow or authorize an agent to allocate hardware.
@@ -154,8 +155,9 @@ reviewed files had these SHA256 hashes:
 
 This is static signature evidence. A subsequent user attempt built an image and
 entered the CPU function but failed its source check. The revised archive
-transport has local roundtrip evidence; its hosted success, complete Volume
-transfer and A100 execution remain pending.
+transport has local roundtrip evidence and a subsequent user-run
+[successful hosted smoke receipt](verification/issue33-modal-source-transport/hosted-smoke.json).
+Full Volume download verification and sustained A100 qualification remain pending.
 
 ## Prepare the offline packet
 
@@ -173,7 +175,7 @@ real source revision. It seals that copy into `source.tar`, binding the archive
 size/SHA256 into the plan. The image verifies and extracts this single file,
 preserving tracked symlinks and executable modes with container-local ownership.
 Unsafe external symlinks and hardlinks are rejected. Directory upload is not used:
-its symlink dereferencing made the earlier hosted CPU source check fail.
+its symlink dereferencing reproduces the earlier source-check rejection locally.
 The exact remote dirty entry was not retained; `T GLOSSARY.md` was reproduced
 locally from the uploader's documented-in-source resolution behavior.
 It does not import Modal, install packages, download data,
@@ -215,7 +217,8 @@ This downloads software during the user's image build, not datasets or model
 weights. The actual image ID and package declaration are retained. The source
 copy includes its `.git` directory; automatic unrelated source inclusion is
 disabled. Image construction and serialized Volume capture follow the documented
-SDK interfaces but remain provider-unverified until this launch succeeds.
+SDK interfaces. A user-run smoke receipt confirms the revised path completed;
+each new frozen workload still requires its own qualification.
 
 CPU preparation creates learner-bound replay archives, runs identity/label and
 actual dimension audits, exports compact training files and prepares rolling

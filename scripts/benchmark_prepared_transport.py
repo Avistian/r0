@@ -62,7 +62,7 @@ def main() -> None:
                         dict(
                             stratum=spec.stratum,
                             seconds=time.monotonic() - before,
-                            rows=len(episode.context) + len(episode.queries),
+                            rows=episode.row_count,
                             features=len(episode.features),
                         )
                     )

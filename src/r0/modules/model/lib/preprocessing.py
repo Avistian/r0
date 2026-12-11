@@ -7,7 +7,7 @@ from typing import cast
 
 import torch
 
-from r0.modules.episodes import Feature, PredictorView, Row, Value
+from r0.modules.episodes import CompactPredictorView, Feature, PredictorView, Row, Value
 from r0.modules.model.lib.contracts import InputMask, LearnerConfig
 
 KINDS = ("continuous", "count", "binary", "categorical", "ordinal", "timestamp")
@@ -15,7 +15,7 @@ KINDS = ("continuous", "count", "binary", "categorical", "ordinal", "timestamp")
 
 @dataclass
 class Packed:
-    view: PredictorView
+    view: PredictorView | CompactPredictorView
     numeric: torch.Tensor
     category: torch.Tensor
     state: torch.Tensor
@@ -37,7 +37,28 @@ def selected(mask: tuple[bool, ...] | None, size: int) -> list[int]:
     return result
 
 
-def restrict(view: PredictorView, mask: InputMask) -> PredictorView:
+def restrict(
+    view: PredictorView | CompactPredictorView, mask: InputMask
+) -> PredictorView | CompactPredictorView:
+    if isinstance(view, CompactPredictorView):
+        import numpy as np
+
+        c = selected(mask.context, view.context_count)
+        q = selected(mask.queries, view.row_count - view.context_count)
+        f = selected(mask.features, len(view.features))
+        rows = c + [view.context_count + i for i in q]
+        return CompactPredictorView(
+            task_type=view.task_type,
+            features=tuple(view.features[i] for i in f),
+            values=view.values[np.ix_(rows, f)],
+            tags=view.tags[np.ix_(rows, f)],
+            strings=view.strings,
+            row_ids=tuple(view.row_ids[i] for i in rows),
+            context_count=len(c),
+            context_targets=tuple(view.context_targets[i] for i in c),
+            classes=view.classes,
+            class_provenance=view.class_provenance,
+        )
     c = selected(mask.context, len(view.context))
     q = selected(mask.queries, len(view.queries))
     f = selected(mask.features, len(view.features))
@@ -92,7 +113,18 @@ def numeric_value(value: Value, feature: Feature, origin: int | float) -> float:
     return result
 
 
-def pack(view: PredictorView, config: LearnerConfig, device: torch.device) -> Packed:
+def pack(
+    view: PredictorView | CompactPredictorView, config: LearnerConfig, device: torch.device
+) -> Packed:
+    if type(view) not in (PredictorView, CompactPredictorView):
+        raise TypeError(
+            "packing accepts only PredictorView or CompactPredictorView; "
+            "episodes and query labels are forbidden"
+        )
+    if isinstance(view, CompactPredictorView):
+        from r0.modules.model.lib.compact_packing import pack_compact
+
+        return pack_compact(view, config, device)
     c, q, f = len(view.context), len(view.queries), len(view.features)
     if config.execution_profile == "a100-v1" and c + q > 60_000:
         raise ValueError("A100 candidate envelope exceeds 60000 total rows")
@@ -183,3 +215,7 @@ def pack(view: PredictorView, config: LearnerConfig, device: torch.device) -> Pa
         scale,
         dict(features=records, target_location=location, target_scale=scale),
     )
+
+
+PackedInput = Packed
+pack_input = pack

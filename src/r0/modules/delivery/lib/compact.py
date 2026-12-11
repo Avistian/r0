@@ -6,12 +6,12 @@ import time
 from pathlib import Path
 from typing import Any
 
-from r0.modules.delivery.lib.compact_codec import read_episode, write_episode
+from r0.modules.delivery.lib.compact_codec import read_compact_episode, read_episode, write_episode
 from r0.modules.delivery.lib.contracts import Manifest, TaskSpec
 from r0.modules.delivery.lib.prepared import open_prepared_inventory
 from r0.modules.delivery.lib.report import write_json
 from r0.modules.delivery.lib.source import DeliverySource
-from r0.modules.episodes import Episode
+from r0.modules.episodes import CompactEpisode, Episode
 
 
 def _file(path: Path) -> dict[str, Any]:
@@ -84,6 +84,8 @@ def export_compact_inventory(
     try:
         for spec in manifest.tasks:
             (episode,) = source.next_batch()
+            if not isinstance(episode, Episode):
+                raise TypeError("replay export requires the scalar episode reference")
             path = out / f"{spec.identity}.npz"
             occupied = _occupied(out)
             write_episode(path, episode, available_bytes=storage_bytes - occupied)
@@ -126,12 +128,15 @@ def open_compact_inventory(
     prefetch: int = 2,
     batch_datasets: int = 1,
     consumption_out: Path | None = None,
+    tensor_path: bool = False,
 ) -> DeliverySource:
     """Verify independently of replay archives; decode with no generation fallback.
 
     Inventory bytes are immutable. Consumption events use separate run storage,
     defaulting to a sibling directory, outside the inventory storage allowance.
     """
+    if type(tensor_path) is not bool:
+        raise ValueError("tensor_path must be boolean")
     consumption_out = consumption_out or out.with_name(out.name + "-consumption")
     if (
         consumption_out.resolve() == out.resolve()
@@ -163,12 +168,12 @@ def open_compact_inventory(
     for name in sorted(expected):
         verify(out / name)
 
-    def read(spec: TaskSpec) -> Episode:
+    def read(spec: TaskSpec) -> Episode | CompactEpisode:
         path = out / (spec.identity + ".npz")
         started, cpu = time.monotonic(), time.thread_time()
         row = verify(path)
         hashed = time.monotonic()
-        episode = read_episode(path)
+        episode = read_compact_episode(path) if tensor_path else read_episode(path)
         decoded = time.monotonic()
         if (
             episode.source_task_id != row["source_task_id"]
@@ -184,6 +189,7 @@ def open_compact_inventory(
             hash_seconds=hashed - started,
             decode_seconds=decoded - hashed,
             cpu_seconds=time.thread_time() - cpu,
+            tensor_path=tensor_path,
         )
         return episode
 

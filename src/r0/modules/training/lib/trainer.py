@@ -9,7 +9,7 @@ from typing import Any, Self
 
 import torch
 
-from r0.modules.episodes import Episode
+from r0.modules.episodes import CompactEpisode, Episode
 from r0.modules.model import LearnerConfig, TinyLearner
 from r0.modules.training.lib.budget import Budget
 from r0.modules.training.lib.checkpoints import (
@@ -84,7 +84,7 @@ class Trainer:
             raise ValueError("training is failed or step limit reached")
         self.budget.start()
         start = time.monotonic()
-        episodes: tuple[Episode, ...] = ()
+        episodes: tuple[Episode | CompactEpisode, ...] = ()
         try:
             if isinstance(self.source, DurableTaskSource) and self.source.checkpoint_required():
                 self.checkpoint()
@@ -132,7 +132,10 @@ class Trainer:
                 {
                     "error": str(error),
                     "completed_steps": self.steps,
-                    "episodes": [asdict(e) for e in episodes],
+                    "episodes": [
+                        e.diagnostic_document() if isinstance(e, CompactEpisode) else asdict(e)
+                        for e in episodes
+                    ],
                     "source": self.source.state_dict(),
                 },
             )
@@ -148,7 +151,7 @@ class Trainer:
         self.budget.pause()
         self.steps += 1
         self.tasks += len(episodes)
-        self.examples += sum(len(e.queries) for e in episodes)
+        self.examples += sum(len(e.query_ids) for e in episodes)
         losses_by_kind: dict[str, list[float]] = {}
         for episode, task_loss in zip(episodes, losses, strict=True):
             losses_by_kind.setdefault(episode.task_type, []).append(float(task_loss.detach()))

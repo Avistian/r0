@@ -36,5 +36,23 @@ Public offline regression tests in `tests/workflows/test_modal_a100_source_archi
 reproduce the type-change failure, exercise archive roundtrip, reject changed
 bytes, and reject unsafe links. Mocked image construction checks one-file upload
 and checksum-before-extraction commands. Historical offline packet receipts are
-unchanged: they did not test this provider transport behavior. Successful hosted
-archive execution, training and A100 qualification are still pending.
+unchanged: they did not test this provider transport behavior.
+
+## Subsequent user-run hosted smoke
+
+The [sanitized local submission receipt](hosted-smoke.json) now reports
+**COMPLETED / SMOKE_ONLY** for source `cecb4fc4` and app
+`ap-RsHQp0QWbduGeVvgwicN3i`. CPU preparation took 125.249 seconds and the GPU
+function took 95.831 seconds; both report artifacts `VERIFIED`. Replay, compact
+and rolling training each passed, but only two measured updates were retained:
+4.194, 1.508 and 1.534 seconds respectively. All remain insufficient for the
+eight-update/sixty-second sustained rule.
+
+Across staging/setup/training, 83 one-second GPU samples had a 0% median device
+utilization and maximum used memory of 1,561 MiB. This is not steady-state GPU
+occupancy or evidence of maximum throughput. Billing and storage recommendation
+remain `NOT_MEASURED`.
+
+This evidence is the user's locally accessible submission receipt. Full Volume
+download and independent local snapshot verification remain pending. The frozen
+source predates U5a and does not qualify its new compact packing path.

@@ -13,11 +13,12 @@ from pathlib import Path
 from typing import Any
 
 from r0.modules.delivery.lib.compact import _file, _occupied  # pyright: ignore[reportPrivateUsage]
-from r0.modules.delivery.lib.compact_codec import read_episode, write_episode
+from r0.modules.delivery.lib.compact_codec import read_compact_episode, read_episode, write_episode
 from r0.modules.delivery.lib.contracts import Manifest, digest
 from r0.modules.delivery.lib.events import content_digest
 from r0.modules.delivery.lib.rolling_evidence import RollingJournal, write_ledger
-from r0.modules.episodes import Episode
+from r0.modules.delivery.lib.rolling_limits import validate_limits
+from r0.modules.episodes import CompactEpisode, Episode
 from r0.modules.generation import generate_requested_task, task_matches_request
 
 
@@ -43,24 +44,21 @@ class RollingDeliverySource:
         batch_datasets: int = 1,
         metadata_bytes: int = 2**20,
         evidence_out: Path | None = None,
+        tensor_path: bool = False,
     ) -> None:
-        values = (
-            storage_bytes,
-            dataset_bytes_upper,
-            startup_datasets,
-            batch_datasets,
-            metadata_bytes,
+        if type(tensor_path) is not bool:
+            raise ValueError("tensor_path must be boolean")
+        self.tensor_path = tensor_path
+        validate_limits(
+            datasets=len(manifest.tasks),
+            source_revision=source_revision,
+            learner_identity=learner_identity,
+            storage_bytes=storage_bytes,
+            dataset_bytes_upper=dataset_bytes_upper,
+            startup_datasets=startup_datasets,
+            batch_datasets=batch_datasets,
+            metadata_bytes=metadata_bytes,
         )
-        if any(type(value) is not int or value <= 0 for value in values):
-            raise ValueError("rolling limits must be positive integers")
-        if not source_revision or not learner_identity:
-            raise ValueError("source and learner identities are required")
-        if len(manifest.tasks) % batch_datasets or startup_datasets % batch_datasets:
-            raise ValueError("rolling inventory requires complete batches")
-        if startup_datasets > len(manifest.tasks) or startup_datasets < batch_datasets:
-            raise ValueError("invalid startup inventory")
-        if metadata_bytes + startup_datasets * dataset_bytes_upper > storage_bytes:
-            raise ValueError("startup inventory exceeds storage allowance")
         evidence_out = evidence_out or out.with_name(out.name + "-evidence")
         if (
             evidence_out.resolve() == out.resolve()
@@ -95,7 +93,7 @@ class RollingDeliverySource:
         self._condition = threading.Condition()
         self._thread: threading.Thread | None = None
         self.closed = False
-        self.pending: tuple[Episode, ...] | None = None
+        self.pending: tuple[Episode | CompactEpisode, ...] | None = None
         self.measurements: list[dict[str, float | int]] = []
         self.metrics: dict[str, float | int] = dict(
             produced=0,
@@ -322,7 +320,7 @@ class RollingDeliverySource:
                 self._error = error
                 self._condition.notify_all()
 
-    def next_batch(self) -> tuple[Episode, ...]:
+    def next_batch(self) -> tuple[Episode | CompactEpisode, ...]:
         if self.pending is not None:
             raise ValueError("batch awaiting acknowledgement")
         self._check()
@@ -347,10 +345,14 @@ class RollingDeliverySource:
                     )
                 self._condition.wait()
             ready = time.monotonic()
-            episodes: list[Episode] = []
+            episodes: list[Episode | CompactEpisode] = []
             for index in range(self.cursor, end):
                 row = self._verify(index)
-                episode = read_episode(self._path(index))
+                episode = (
+                    read_compact_episode(self._path(index))
+                    if self.tensor_path
+                    else read_episode(self._path(index))
+                )
                 if (episode.source_task_id, episode.episode_id) != (
                     row["source_task_id"],
                     row["episode_id"],
@@ -372,7 +374,7 @@ class RollingDeliverySource:
                 finished=time.monotonic(),
                 wait_seconds=self._wait,
                 datasets=len(self.pending),
-                targets=sum(len(e.queries) for e in self.pending),
+                targets=sum(len(e.query_ids) for e in self.pending),
             )
         )
         self.cursor += len(self.pending)

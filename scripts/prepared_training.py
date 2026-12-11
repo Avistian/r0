@@ -36,6 +36,12 @@ def main() -> None:
     parser.add_argument("--out", type=Path)
     parser.add_argument("--resume", type=Path)
     parser.add_argument("--replay", type=Path, help="Source replay inventory for compact export")
+    parser.add_argument(
+        "--compact-tensor-path",
+        action=argparse.BooleanOptionalAction,
+        default=True,
+        help="Decode compact/rolling arrays directly; disable for the scalar episode reference",
+    )
     args = parser.parse_args()
     document = json.loads(args.config.read_text())
     manifest = Manifest.from_document(document["manifest"])
@@ -108,6 +114,7 @@ def main() -> None:
             **options,
             **document["rolling"],
             batch_datasets=batch,
+            tensor_path=args.compact_tensor_path,
         )
         try:
             if source.cursor > 0 and args.resume is None:
@@ -125,6 +132,7 @@ def main() -> None:
         )
         if opener is open_compact_inventory:
             options["consumption_out"] = args.out / "supply"
+            options["tensor_path"] = args.compact_tensor_path
         source = opener(
             manifest,
             args.inventory,
@@ -143,6 +151,12 @@ def main() -> None:
                 raise ValueError("A100 candidate requires an 80GB-class GPU")
         result = run_training(config, args.out, source=source, resume=args.resume)
         measurement = summarize_prepared_supply(source)
+        measurement["episode_representation"] = (
+            "compact-tensor"
+            if args.compact_tensor_path
+            and (args.command == "rolling-train" or options.get("tensor_path", False))
+            else "scalar-reference"
+        )
         if isinstance(source, RollingDeliverySource):
             measurement["rolling_metrics"] = source.metrics
         (args.out / "prepared-supply.json").write_text(json.dumps(measurement, indent=2) + "\n")

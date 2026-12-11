@@ -7,7 +7,7 @@ from typing import Any
 
 import numpy as np
 
-from r0.modules.episodes import Episode, Feature, Row, Value
+from r0.modules.episodes import CompactEpisode, CompactPredictorView, Episode, Feature, Row, Value
 
 
 def write_episode(path: Path, episode: Episode, *, available_bytes: int) -> None:
@@ -110,4 +110,31 @@ def read_episode(path: Path) -> Episode:
         query_targets=tuple(metadata["query_targets"]),
         classes=tuple(metadata["classes"]),
         class_provenance=metadata["class_provenance"],
+    )
+
+
+def read_compact_episode(path: Path) -> CompactEpisode:
+    """Decode immutable columnar data without constructing Python cells or Rows."""
+    with np.load(path, allow_pickle=False) as archive:
+        values, tags = archive["values"], archive["tags"]
+        metadata: dict[str, Any] = json.loads(archive["metadata"].tobytes())
+    if metadata.get("version") != "compact-episode-v1":
+        raise ValueError("invalid compact episode version")
+    view = CompactPredictorView(
+        task_type=metadata["task_type"],
+        features=tuple(
+            Feature(f["name"], f["kind"], tuple(f["order"]), f["unit"], f["timezone"])
+            for f in metadata["features"]
+        ),
+        values=values,
+        tags=tags,
+        strings=tuple(metadata["strings"]),
+        row_ids=tuple(metadata["row_ids"]),
+        context_count=metadata["context_count"],
+        context_targets=tuple(metadata["context_targets"]),
+        classes=tuple(metadata["classes"]),
+        class_provenance=metadata["class_provenance"],
+    )
+    return CompactEpisode(
+        metadata["source_task_id"], metadata["episode_id"], view, tuple(metadata["query_targets"])
     )

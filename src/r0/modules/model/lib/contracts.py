@@ -4,7 +4,7 @@ from dataclasses import dataclass
 
 import torch
 
-from r0.modules.episodes import PredictorView
+from r0.modules.episodes import CompactPredictorView, PredictorView
 
 
 @dataclass(frozen=True)
@@ -120,7 +120,7 @@ class Prediction:
 
 @dataclass(frozen=True)
 class Inspection:
-    view: PredictorView
+    view: PredictorView | CompactPredictorView
     prediction: Prediction
     tensors: dict[str, torch.Tensor]
     preprocessing: dict[str, object]

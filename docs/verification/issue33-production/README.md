@@ -1,5 +1,8 @@
 # Production follow-up: local evidence
 
+[U5a compact packing](u5a/README.md) records the direct trainer-input path,
+exact tensor equivalence, paired CPU timings and current verification.
+
 The latest [1,024 × 64 all-family timing table](performance/round4/census/README.md)
 contains 48 completed regression draws at measured source `6fc38d0d`, with raw records and
 CSV. The [fourth optimization round](performance/round4/README.md) separately
@@ -9,7 +12,11 @@ or A100 supply.
 [Selected implementation checks](selected-checks/README.md),
 [inventory audit](inventory-audit/README.md), and the
 [Modal preparation guide](../../issue33-modal-a100.md) cover the current handoff.
-Hosted execution and a measured startup disk recommendation remain pending.
+A user attempt reached the CPU container but failed source-copy verification
+before generation. After the archive fix, a user-run packet at `cecb4fc4` reported
+successful CPU preparation and A100 smoke training on replay, compact and rolling
+paths. It predates U5a and is only `SMOKE_ONLY`; full-download verification,
+sustained supply and a measured startup disk recommendation remain pending.
 
 The candidate catalog completed 48 families × regression/binary/multiclass = 144
 local CPU cases, all training-eligible. These use **16 rows × 3 features**, seed

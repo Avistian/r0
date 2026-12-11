@@ -12,3 +12,5 @@ from r0.modules.model.lib.contracts import LearnerConfig as LearnerConfig
 from r0.modules.model.lib.contracts import Prediction as Prediction
 from r0.modules.model.lib.display import inspection_html as inspection_html
 from r0.modules.model.lib.learner import TinyLearner as TinyLearner
+from r0.modules.model.lib.preprocessing import PackedInput as PackedInput
+from r0.modules.model.lib.preprocessing import pack_input as pack_input

@@ -1,7 +1,7 @@
 from pathlib import Path
 
 from r0.modules.delivery import DeliverySource, Manifest, TaskSpec
-from r0.modules.episodes import Episode
+from r0.modules.episodes import CompactEpisode, Episode
 from r0.modules.generation import RunRequest
 from r0.modules.priors import LinearRecipe
 
@@ -52,7 +52,7 @@ def test_saved_and_cached_modes_deliver_identical_tasks(tmp_path: Path) -> None:
     import json
 
     plan = manifest()
-    sequences: list[list[tuple[Episode, ...]]] = []
+    sequences: list[list[tuple[Episode | CompactEpisode, ...]]] = []
     for mode in ("stream", "saved", "cache"):
         for compression in ("stored", "deflate"):
             out = tmp_path / f"{mode}-{compression}"
@@ -67,7 +67,7 @@ def test_saved_and_cached_modes_deliver_identical_tasks(tmp_path: Path) -> None:
                 prefetch=4,
             )
             source.prepare()
-            sequence: list[tuple[Episode, ...]] = []
+            sequence: list[tuple[Episode | CompactEpisode, ...]] = []
             for _ in range(6):
                 sequence.append(source.next_batch())
                 source.acknowledge()
@@ -86,7 +86,7 @@ def test_oversized_cache_bypasses_and_corruption_is_not_regenerated(tmp_path: Pa
     source = DeliverySource(
         plan, tmp_path / "tiny", mode="cache", cache_bytes=4096, storage_bytes=1000000, passes=2
     )
-    observed: list[tuple[Episode, ...]] = []
+    observed: list[tuple[Episode | CompactEpisode, ...]] = []
     for _ in range(6):
         observed.append(source.next_batch())
         source.acknowledge()
@@ -132,7 +132,7 @@ def test_cache_pressure_regenerates_without_changing_content(tmp_path: Path) -> 
     source = DeliverySource(
         plan, tmp_path, mode="cache", cache_bytes=9000, storage_bytes=2000000, passes=2, prefetch=1
     )
-    observed: list[tuple[Episode, ...]] = []
+    observed: list[tuple[Episode | CompactEpisode, ...]] = []
     for _ in range(6):
         observed.append(source.next_batch())
         source.acknowledge()

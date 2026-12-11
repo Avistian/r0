@@ -1,0 +1,60 @@
+{
+  "app_id": "ap-RsHQp0QWbduGeVvgwicN3i",
+  "status": "COMPLETED",
+  "cpu": {
+    "status": "PREPARED",
+    "phase": "cpu",
+    "protocol_sha256": "1d00cc2300e53e5c28a2ca2033de818e9c321040e28106025104e2c474df087c",
+    "artifact_status": "VERIFIED",
+    "total_function_seconds": 125.248866459,
+    "actual_billed_cost": "NOT_MEASURED",
+    "storage_recommendation": "NOT_MEASURED"
+  },
+  "gpu": {
+    "status": "COMPLETED",
+    "phase": "gpu",
+    "protocol_sha256": "1d00cc2300e53e5c28a2ca2033de818e9c321040e28106025104e2c474df087c",
+    "artifact_status": "VERIFIED",
+    "total_function_seconds": 95.83122100099999,
+    "actual_billed_cost": "NOT_MEASURED",
+    "storage_recommendation": "NOT_MEASURED",
+    "qualification": {
+      "status": "SMOKE_ONLY",
+      "transports": {
+        "replay": {
+          "training": "PASS",
+          "sustained_evidence": "INSUFFICIENT_EVIDENCE",
+          "measured_updates": 2,
+          "seconds": 4.194434129999998
+        },
+        "compact": {
+          "training": "PASS",
+          "sustained_evidence": "INSUFFICIENT_EVIDENCE",
+          "measured_updates": 2,
+          "seconds": 1.5077217340000004
+        },
+        "rolling": {
+          "training": "PASS",
+          "sustained_evidence": "INSUFFICIENT_EVIDENCE",
+          "measured_updates": 2,
+          "seconds": 1.5335041400000051
+        }
+      },
+      "gpu_busy_time": "See separate sampled GPU telemetry",
+      "storage_recommendation": "NOT_MEASURED",
+      "scope": "Actual frozen paths only; no maximum occupancy, cold-disk or learning-quality claim."
+    },
+    "gpu_telemetry": {
+      "status": "SAMPLED",
+      "samples": 83,
+      "median_gpu_utilization_percent": 0.0,
+      "maximum_memory_used_mib": 1561.0,
+      "diagnostic": "sampling started",
+      "scope": "One-second device utilization samples across staging/setup/training; not kernel occupancy or proof of maximum achievable throughput."
+    }
+  },
+  "source_revision": "cecb4fc4f65348ae9d81df444f10ddb3f8bcf89d",
+  "protocol_sha256": "1d00cc2300e53e5c28a2ca2033de818e9c321040e28106025104e2c474df087c",
+  "evidence_scope": "Observed local submission receipt from user-launched Modal run; full Volume download and independent local snapshot verification pending",
+  "u5a_included": false
+}

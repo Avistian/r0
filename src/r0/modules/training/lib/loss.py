@@ -2,12 +2,14 @@
 
 import torch
 
-from r0.modules.episodes import Episode
+from r0.modules.episodes import CompactEpisode, Episode
 from r0.modules.model import Prediction
 
 
-def query_loss(prediction: Prediction, episode: Episode, *, decoded: bool = False) -> torch.Tensor:
-    labels = dict(zip((row.id for row in episode.queries), episode.query_targets, strict=True))
+def query_loss(
+    prediction: Prediction, episode: Episode | CompactEpisode, *, decoded: bool = False
+) -> torch.Tensor:
+    labels = dict(zip(episode.query_ids, episode.query_targets, strict=True))
     targets = [labels[identity] for identity in prediction.query_ids]
     if episode.task_type != "regression":
         indices = torch.tensor(

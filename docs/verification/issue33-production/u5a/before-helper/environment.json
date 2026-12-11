@@ -1,0 +1,31 @@
+{
+  "source_revision": "0c0bc2419428e6db56677192b2a5ea641a3a856f",
+  "platform": "Linux-6.6.87.2-microsoft-standard-WSL2-aarch64-with-glibc2.39",
+  "python": "3.12.3",
+  "numpy": "2.5.5",
+  "torch": "2.15.0+cpu",
+  "config": {
+    "max_context": 48000,
+    "max_queries": 12000,
+    "max_features": 256,
+    "max_classes": 100,
+    "category_capacity": 32,
+    "cell_width": 32,
+    "inducing_states": 16,
+    "cell_heads": 4,
+    "icl_heads": 4,
+    "column_blocks": 2,
+    "row_blocks": 2,
+    "icl_blocks": 2,
+    "execution_profile": "a100-v1",
+    "attention_chunk_tokens": 262144
+  },
+  "rows": 1024,
+  "features": 64,
+  "repeats": 21,
+  "scope": "Warm local files; imports/fixture creation excluded. Includes NPZ decode, full carrier validation, context fitting and CPU tensors. Inventory hash measured separately; output retirement is outside the timing boundary. No GPU/production throughput claim.",
+  "implementation_sha256": "640caf5d8222efd4866fa25c8136809f024aaad0fb261296bfe304aa8d8652cc",
+  "driver_sha256": "74969edb114796199c5e72f685c182e91e0e66792ec6e3f4817c8b98770cff8c",
+  "git_status": " M scripts/benchmark_prepared_transport.py\n M scripts/prepared_training.py\n M src/r0/modules/delivery/__init__.py\n M src/r0/modules/delivery/lib/compact.py\n M src/r0/modules/delivery/lib/compact_codec.py\n M src/r0/modules/delivery/lib/rolling.py\n M src/r0/modules/delivery/lib/source.py\n M src/r0/modules/episodes/__init__.py\n M src/r0/modules/model/__init__.py\n M src/r0/modules/model/lib/batched.py\n M src/r0/modules/model/lib/contracts.py\n M src/r0/modules/model/lib/display.py\n M src/r0/modules/model/lib/learner.py\n M src/r0/modules/model/lib/preprocessing.py\n M src/r0/modules/training/lib/contracts.py\n M src/r0/modules/training/lib/loss.py\n M src/r0/modules/training/lib/trainer.py\n M tests/delivery/test_compact_inventory.py\n M tests/delivery/test_delivery_source.py\n?? scripts/benchmark_compact_packing.py\n?? src/r0/modules/delivery/lib/packed.py\n?? src/r0/modules/episodes/lib/\n?? src/r0/modules/model/lib/compact_numeric.py\n?? src/r0/modules/model/lib/compact_packing.py\n?? tests/episodes/test_compact.py\n?? tests/fast-suites/compact-packing.txt\n?? tests/model/test_compact_packing.py\n?? tests/training/test_compact_source.py\n",
+  "original_report_sha256": "85e8e0e1e7da8befe0500279cc05153f66e83989d718502f6ba9f10132366267"
+}

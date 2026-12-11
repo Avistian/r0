@@ -21,7 +21,9 @@ def test_compact_inventory_trains_without_replay_archives(tmp_path: Path) -> Non
     try:
         expected: list[Episode] = []
         for _ in manifest.tasks:
-            expected.extend(reference.next_batch())
+            for episode in reference.next_batch():
+                assert isinstance(episode, Episode)
+                expected.append(episode)
             reference.acknowledge()
     finally:
         reference.close()

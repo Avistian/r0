@@ -2,10 +2,14 @@
 
 from r0.modules.delivery.lib.compact import export_compact_inventory as export_compact_inventory
 from r0.modules.delivery.lib.compact import open_compact_inventory as open_compact_inventory
+from r0.modules.delivery.lib.compact_codec import read_compact_episode as read_compact_episode
+from r0.modules.delivery.lib.compact_codec import read_episode as read_episode
+from r0.modules.delivery.lib.compact_codec import write_episode as write_episode
 from r0.modules.delivery.lib.contracts import Manifest as Manifest
 from r0.modules.delivery.lib.contracts import TaskSpec as TaskSpec
 from r0.modules.delivery.lib.events import content_digest as content_digest
 from r0.modules.delivery.lib.experiment import run_delivery_experiment as run_delivery_experiment
+from r0.modules.delivery.lib.packed import read_packed as read_packed
 from r0.modules.delivery.lib.prepared import open_prepared_inventory as open_prepared_inventory
 from r0.modules.delivery.lib.prepared import prepare_inventory as prepare_inventory
 from r0.modules.delivery.lib.prepared import summarize_prepared_supply as summarize_prepared_supply

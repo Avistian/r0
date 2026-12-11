@@ -5,7 +5,7 @@ from collections.abc import Sequence
 import torch
 from torch import nn
 
-from r0.modules.episodes import PredictorView
+from r0.modules.episodes import CompactPredictorView, PredictorView
 from r0.modules.model.lib.batched import forward_group
 from r0.modules.model.lib.contracts import InputMask, Inspection, LearnerConfig, Prediction
 from r0.modules.model.lib.embedding import embed_cells
@@ -86,7 +86,9 @@ class TinyLearner(nn.Module):
         self.regression_hidden = Linear(w, 2 * w, rng)
         self.regression_output = Linear(2 * w, 19, rng)
 
-    def forward(self, view: PredictorView, mask: InputMask | None = None) -> Prediction:
+    def forward(
+        self, view: PredictorView | CompactPredictorView, mask: InputMask | None = None
+    ) -> Prediction:
         with torch.autocast(
             device_type=self.numeric.weight.device.type,
             dtype=torch.bfloat16,
@@ -95,30 +97,36 @@ class TinyLearner(nn.Module):
             return self._run(view, mask, inspect=False).prediction
 
     def inspect(self, view: PredictorView, mask: InputMask | None = None) -> Inspection:
+        if type(view) is not PredictorView:
+            raise TypeError("inspection requires the scalar PredictorView reference")
         if self.training:
             raise ValueError("inspection requires eval mode")
         if self.config.execution_profile == "a100-v1" and (
-            len(view.context) > 4096 or len(view.queries) > 1024 or len(view.features) > 128
+            view.context_count > 4096 or len(view.query_ids) > 1024 or len(view.features) > 128
         ):
             raise ValueError("attention inspection exceeds the reference allocation envelope")
         with torch.no_grad():
             return self._run(view, mask, inspect=True)
 
     def forward_batch(
-        self, views: Sequence[PredictorView], masks: Sequence[InputMask | None] | None = None
+        self,
+        views: Sequence[PredictorView | CompactPredictorView],
+        masks: Sequence[InputMask | None] | None = None,
     ) -> tuple[Prediction, ...]:
         if not views:
             raise ValueError("batch must be nonempty")
         if masks is not None and len(masks) != len(views):
             raise ValueError("one mask per episode is required")
-        groups: dict[tuple[int, int, int, str], list[tuple[int, PredictorView]]] = {}
+        groups: dict[
+            tuple[int, int, int, str], list[tuple[int, PredictorView | CompactPredictorView]]
+        ] = {}
         for i, view in enumerate(views):
-            if type(view) is not PredictorView:
+            if type(view) not in (PredictorView, CompactPredictorView):
                 raise TypeError("forward accepts only PredictorView, never Episode or query labels")
             mask = None if masks is None else masks[i]
             if mask is not None:
                 view = restrict(view, mask)
-            key = (len(view.context), len(view.queries), len(view.features), view.task_type)
+            key = (view.context_count, len(view.query_ids), len(view.features), view.task_type)
             groups.setdefault(key, []).append((i, view))
         result: dict[int, Prediction] = {}
         for group in groups.values():
@@ -136,15 +144,17 @@ class TinyLearner(nn.Module):
                 result[index] = prediction
         return tuple(result[i] for i in range(len(views)))
 
-    def _run(self, view: PredictorView, mask: InputMask | None, *, inspect: bool) -> Inspection:
-        if type(view) is not PredictorView:
+    def _run(
+        self, view: PredictorView | CompactPredictorView, mask: InputMask | None, *, inspect: bool
+    ) -> Inspection:
+        if type(view) not in (PredictorView, CompactPredictorView):
             raise TypeError("forward accepts only PredictorView, never Episode or query labels")
         if mask is not None:
             view = restrict(view, mask)
         if self.numeric.weight.dtype != torch.float32:
             raise ValueError("reference learner requires float32 weights")
         packed = pack(view, self.config, self.numeric.weight.device)
-        c, n, f = len(view.context), len(view.context) + len(view.queries), len(view.features)
+        c, n, f = view.context_count, view.context_count + len(view.query_ids), len(view.features)
         trace: dict[str, torch.Tensor] = {}
         scaled = self.config.execution_profile == "a100-v1" and not inspect
         if scaled:
@@ -217,7 +227,7 @@ class TinyLearner(nn.Module):
                 raise ValueError("regression inverse scaling exceeds finite float64 range")
             quantiles = decoded.sort(dim=-1).values
             result = Prediction(
-                tuple(r.id for r in view.queries),
+                view.query_ids,
                 (),
                 quantiles[:, 9:10],
                 raw,
@@ -232,7 +242,7 @@ class TinyLearner(nn.Module):
             valid = torch.arange(self.config.max_classes, device=raw.device) < len(view.classes)
             probabilities = torch.softmax(raw.masked_fill(~valid, -torch.inf), -1)
             result = Prediction(
-                tuple(r.id for r in view.queries),
+                view.query_ids,
                 view.classes,
                 probabilities[:, : len(view.classes)],
                 raw,
