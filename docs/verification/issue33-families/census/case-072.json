@@ -1,0 +1,56 @@
+{
+  "name": "graph/motif/regression",
+  "profile_requested": true,
+  "request_sha256": "54e3e6c360a1fc88246e1055f4f8cfa2dfcbe39be2969f8627d977aaf837c779",
+  "configured_shape": {
+    "rows": 16,
+    "features": 3,
+    "context_fraction": 0.5
+  },
+  "before": {
+    "raw_case_status": "ERROR",
+    "samples": [
+      {
+        "task_id": 0,
+        "status": "ERROR",
+        "error_type": "GenerationResourceError",
+        "error": "aggregate graph construction parameter or working memory limit exceeded"
+      },
+      {
+        "task_id": 10000,
+        "status": "NOT_RUN_AFTER_FAILURE"
+      },
+      {
+        "task_id": 20000,
+        "status": "NOT_RUN_AFTER_FAILURE"
+      }
+    ],
+    "measurement_status": "ERROR",
+    "profile_status": "NOT_RUN_AFTER_FAILURE",
+    "profile_self_top": [],
+    "profile_cumulative_top": []
+  },
+  "after": {
+    "raw_case_status": "ERROR",
+    "samples": [
+      {
+        "task_id": 0,
+        "status": "ERROR",
+        "error_type": "GenerationResourceError",
+        "error": "aggregate graph construction parameter or working memory limit exceeded"
+      },
+      {
+        "task_id": 10000,
+        "status": "NOT_RUN_AFTER_FAILURE"
+      },
+      {
+        "task_id": 20000,
+        "status": "NOT_RUN_AFTER_FAILURE"
+      }
+    ],
+    "measurement_status": "ERROR",
+    "profile_status": "NOT_RUN_AFTER_FAILURE",
+    "profile_self_top": [],
+    "profile_cumulative_top": []
+  }
+}

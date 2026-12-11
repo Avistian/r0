@@ -1,0 +1,300 @@
+{
+  "name": "tree/direct-forest/regression",
+  "profile_requested": true,
+  "request_sha256": "2a3d59761f632c3d7cbecd36dcae50375e94232b2d122471880e65aeeaca6185",
+  "configured_shape": {
+    "rows": 16,
+    "features": 3,
+    "context_fraction": 0.5
+  },
+  "before": {
+    "raw_case_status": "PASS",
+    "samples": [
+      {
+        "task_id": 0,
+        "generate": 0.0982109700125875,
+        "validate": 0.040145709994249046,
+        "hash": 0.00165758999355603,
+        "episode": 0.00011869000445585698,
+        "task_hash": "6c57209c1a4aef9fa97a4d0417e724c8105ac9ee623e237a41845e34adccb3fd",
+        "episode_hash": "62d9cd9331b74d379437d21d7d0384865da0efece8547965674be67b8e13e461",
+        "status": "PASS"
+      },
+      {
+        "task_id": 10000,
+        "generate": 0.07046049999189563,
+        "validate": 0.03114495999761857,
+        "hash": 0.001264120000996627,
+        "episode": 0.0001078000059351325,
+        "task_hash": "1fc184ec7c86350901a49187f83861744c2bd105d52ff51bce3cc85778ea5e1a",
+        "episode_hash": "60f78c437290ac2a05c1e87a0103eee6276d7720dac585bb4d0bcf5ac542a9ba",
+        "status": "PASS"
+      },
+      {
+        "task_id": 20000,
+        "generate": 0.0873968700034311,
+        "validate": 0.039798879995942116,
+        "hash": 0.0015897200064500794,
+        "episode": 0.00011879998783115298,
+        "task_hash": "a387224b672e5c4183c302d63c30c7affb2046055fdb8b1670c9e85eff3a4a97",
+        "episode_hash": "daf23df99dd3b14f57f5388ec760715319ccec6f4cc758ffee592a55d50329f5",
+        "status": "PASS"
+      }
+    ],
+    "measurement_status": "PASS",
+    "profile_status": "PASS",
+    "profile_self_top": [
+      {
+        "file": "r0/modules/priors/lib/joint_function_admission.py",
+        "line": 18,
+        "function": "visit",
+        "calls": 63384,
+        "self_seconds": 0.33383625,
+        "cumulative_seconds": 0.75270899
+      },
+      {
+        "file": "/usr/lib/python3.12/dataclasses.py",
+        "line": 1294,
+        "function": "is_dataclass",
+        "calls": 104674,
+        "self_seconds": 0.20570077,
+        "cumulative_seconds": 0.34080849
+      },
+      {
+        "file": "~",
+        "line": 0,
+        "function": "<built-in method builtins.len>",
+        "calls": 227097,
+        "self_seconds": 0.14339303,
+        "cumulative_seconds": 0.14339303
+      },
+      {
+        "file": "r0/modules/priors/lib/function_metadata.py",
+        "line": 15,
+        "function": "visit",
+        "calls": 34907,
+        "self_seconds": 0.12043845,
+        "cumulative_seconds": 0.17411284000000002
+      },
+      {
+        "file": "/usr/lib/python3.12/typing.py",
+        "line": 2154,
+        "function": "cast",
+        "calls": 135039,
+        "self_seconds": 0.08415550000000001,
+        "cumulative_seconds": 0.08415550000000001
+      },
+      {
+        "file": "~",
+        "line": 0,
+        "function": "<built-in method builtins.isinstance>",
+        "calls": 119388,
+        "self_seconds": 0.07767221,
+        "cumulative_seconds": 0.07767221
+      },
+      {
+        "file": "r0/modules/priors/lib/exact_frozen_record.py",
+        "line": 7,
+        "function": "exact_frozen_equal",
+        "calls": 31990,
+        "self_seconds": 0.07686239,
+        "cumulative_seconds": 0.36886652000000003
+      },
+      {
+        "file": "~",
+        "line": 0,
+        "function": "<built-in method builtins.hasattr>",
+        "calls": 109956,
+        "self_seconds": 0.07087927000000001,
+        "cumulative_seconds": 0.07087927000000001
+      }
+    ],
+    "profile_cumulative_top": [
+      {
+        "file": "/tmp/r0-family-baseline-source/scripts/profile_family_supply.py",
+        "line": 38,
+        "function": "sample",
+        "calls": 1,
+        "self_seconds": 0.00041899000000000005,
+        "cumulative_seconds": 2.0271060700000003
+      },
+      {
+        "file": "r0/modules/priors/lib/recursive_forest_sampling.py",
+        "line": 189,
+        "function": "validate_replay",
+        "calls": 7,
+        "self_seconds": 0.00025289,
+        "cumulative_seconds": 1.4218298600000001
+      },
+      {
+        "file": "r0/modules/generation/lib/online_stream.py",
+        "line": 45,
+        "function": "generate_requested_task",
+        "calls": 1,
+        "self_seconds": 0.00014729,
+        "cumulative_seconds": 1.3823557000000002
+      },
+      {
+        "file": "r0/modules/generation/lib/online_stream.py",
+        "line": 33,
+        "function": "_produce",
+        "calls": 1,
+        "self_seconds": 3.08e-05,
+        "cumulative_seconds": 1.38220841
+      },
+      {
+        "file": "r0/modules/generation/lib/requests.py",
+        "line": 318,
+        "function": "record_matches",
+        "calls": 2,
+        "self_seconds": 6.248e-05,
+        "cumulative_seconds": 1.27108707
+      }
+    ]
+  },
+  "after": {
+    "raw_case_status": "PASS",
+    "samples": [
+      {
+        "task_id": 0,
+        "status": "PASS",
+        "hash": 0.0016565999976592138,
+        "episode": 0.00012143999629188329,
+        "task_hash": "6c57209c1a4aef9fa97a4d0417e724c8105ac9ee623e237a41845e34adccb3fd",
+        "episode_hash": "62d9cd9331b74d379437d21d7d0384865da0efece8547965674be67b8e13e461",
+        "generate": 0.09756504998949822,
+        "validate": 0.03591049001261126
+      },
+      {
+        "task_id": 10000,
+        "status": "PASS",
+        "hash": 0.0012773199996445328,
+        "episode": 0.00010263000149279833,
+        "task_hash": "1fc184ec7c86350901a49187f83861744c2bd105d52ff51bce3cc85778ea5e1a",
+        "episode_hash": "60f78c437290ac2a05c1e87a0103eee6276d7720dac585bb4d0bcf5ac542a9ba",
+        "generate": 0.0644183099939255,
+        "validate": 0.0263244300003862
+      },
+      {
+        "task_id": 20000,
+        "status": "PASS",
+        "hash": 0.002595450001535937,
+        "episode": 0.00017754000145941973,
+        "task_hash": "a387224b672e5c4183c302d63c30c7affb2046055fdb8b1670c9e85eff3a4a97",
+        "episode_hash": "daf23df99dd3b14f57f5388ec760715319ccec6f4cc758ffee592a55d50329f5",
+        "generate": 0.0811873700004071,
+        "validate": 0.04227355000330135
+      }
+    ],
+    "measurement_status": "PASS",
+    "profile_status": "PASS",
+    "profile_self_top": [
+      {
+        "file": "r0/modules/priors/lib/joint_function_admission.py",
+        "line": 19,
+        "function": "visit",
+        "calls": 63384,
+        "self_seconds": 0.32709424000000004,
+        "cumulative_seconds": 0.58146803
+      },
+      {
+        "file": "~",
+        "line": 0,
+        "function": "<built-in method builtins.len>",
+        "calls": 227097,
+        "self_seconds": 0.17264269000000002,
+        "cumulative_seconds": 0.17264269000000002
+      },
+      {
+        "file": "r0/modules/priors/lib/function_metadata.py",
+        "line": 15,
+        "function": "visit",
+        "calls": 34907,
+        "self_seconds": 0.13971947,
+        "cumulative_seconds": 0.20610986
+      },
+      {
+        "file": "/usr/lib/python3.12/typing.py",
+        "line": 2154,
+        "function": "cast",
+        "calls": 135039,
+        "self_seconds": 0.09747342,
+        "cumulative_seconds": 0.09747342
+      },
+      {
+        "file": "~",
+        "line": 0,
+        "function": "<method 'encode' of 'str' objects>",
+        "calls": 99316,
+        "self_seconds": 0.07892225,
+        "cumulative_seconds": 0.07892225
+      },
+      {
+        "file": "r0/modules/priors/lib/joint_sampling_records.py",
+        "line": 26,
+        "function": "validate_name",
+        "calls": 22277,
+        "self_seconds": 0.07098685,
+        "cumulative_seconds": 0.12188264000000001
+      },
+      {
+        "file": "r0/modules/priors/lib/exact_frozen_record.py",
+        "line": 7,
+        "function": "exact_frozen_equal",
+        "calls": 31990,
+        "self_seconds": 0.0677765,
+        "cumulative_seconds": 0.28965937
+      },
+      {
+        "file": "/usr/lib/python3.12/dataclasses.py",
+        "line": 1271,
+        "function": "fields",
+        "calls": 5683,
+        "self_seconds": 0.06661765,
+        "cumulative_seconds": 0.12480402
+      }
+    ],
+    "profile_cumulative_top": [
+      {
+        "file": "/home/avist/Projects/r0-issue33/scripts/profile_family_supply.py",
+        "line": 44,
+        "function": "sample",
+        "calls": 1,
+        "self_seconds": 0.00016753000000000002,
+        "cumulative_seconds": 1.92249299
+      },
+      {
+        "file": "r0/modules/generation/lib/online_stream.py",
+        "line": 45,
+        "function": "generate_requested_task",
+        "calls": 1,
+        "self_seconds": 0.00014069,
+        "cumulative_seconds": 1.29793081
+      },
+      {
+        "file": "r0/modules/generation/lib/online_stream.py",
+        "line": 33,
+        "function": "_produce",
+        "calls": 1,
+        "self_seconds": 3.773e-05,
+        "cumulative_seconds": 1.2977901200000002
+      },
+      {
+        "file": "r0/modules/priors/lib/recursive_forest_sampling.py",
+        "line": 189,
+        "function": "validate_replay",
+        "calls": 7,
+        "self_seconds": 0.00042592000000000004,
+        "cumulative_seconds": 1.25423078
+      },
+      {
+        "file": "r0/modules/generation/lib/requests.py",
+        "line": 318,
+        "function": "record_matches",
+        "calls": 2,
+        "self_seconds": 4.3780000000000004e-05,
+        "cumulative_seconds": 1.227721
+      }
+    ]
+  }
+}

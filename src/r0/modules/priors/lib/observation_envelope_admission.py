@@ -19,11 +19,12 @@ from r0.modules.priors.lib.raw_draw_records import RawDrawLimits
 
 def observation_metadata_cost(data: Any, limits: CausalLimits) -> tuple[int, int]:
     numbers = storage = seen = 0
+    node_limit = 16 * limits.parameters + 64 * limits.nodes
 
     def visit(value: Any, depth: int) -> None:
         nonlocal numbers, storage, seen
         seen += 1
-        if depth > 32 or seen > 16 * limits.parameters + 64 * limits.nodes:
+        if depth > 32 or seen > node_limit:
             raise ValueError("observation envelope metadata traversal limit exceeded")
         if type(value) in (int, float, bool):
             numbers += 1
@@ -40,6 +41,8 @@ def observation_metadata_cost(data: Any, limits: CausalLimits) -> tuple[int, int
             raise ValueError("observation envelope requires frozen records or JSON")
         if numbers > limits.parameters or storage > limits.working_bytes:
             raise ValueError("observation envelope metadata limit exceeded")
+        if type(value) in (str, int, float, bool, type(None)):
+            return
         if type(value) is dict:
             for key, item in cast(dict[Any, Any], value).items():
                 if type(key) is not str:

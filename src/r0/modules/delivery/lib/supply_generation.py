@@ -10,7 +10,7 @@ import torch
 
 from r0.modules.delivery.lib.contracts import TaskSpec
 from r0.modules.delivery.lib.events import content_digest
-from r0.modules.generation import generate_requested_task, task_matches_request
+from r0.modules.generation import generate_requested_task
 from r0.modules.priors import TrainingTask
 
 
@@ -31,8 +31,10 @@ def generate(index: int, spec: TaskSpec, serialize: bool = False) -> Generated:
     start, cpu = time.monotonic(), time.thread_time()
     item = generate_requested_task(spec.request, spec.request.start)
     generated_at = time.monotonic()
-    if not item.training_eligible or not task_matches_request(item.task, spec.request):
-        raise ValueError("generated task violates its request")
+    # The public producer has already checked CPU placement and full request
+    # provenance. Replaying the same provenance again here duplicates work.
+    if item.task_id != spec.request.start or not item.training_eligible:
+        raise ValueError("generated task is not eligible for the requested training index")
     validated_at = time.monotonic()
     content = content_digest(item.task)
     hashed_at = time.monotonic()

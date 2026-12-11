@@ -114,3 +114,19 @@ CPU defaults use 0.2-second warmup, two-second measurement and at least 16 updat
 so they cannot satisfy the GPU conclusion gate. The audit checks raw identities,
 queue bounds, warmup exclusion, counts and throughput arithmetic independently of
 the module's report builder. It does not certify kernel occupancy.
+
+## Per-family optimization update
+
+The latest implementation removes repeated scalar metadata introspection,
+converts continuous episode buffers in bulk and removes delivery's duplicate
+provenance replay. The public producer still validates CPU placement and full
+request provenance. Consequently, the report's **Generate** column includes
+that required validation, while **Validate** now measures only caller task-index
+and training-eligibility checks. Compare combined producer costs across versions;
+a smaller Validate column alone is not a generation speedup.
+
+The [family census and remaining costs](verification/issue33-families/README.md)
+cover all catalog assemblies at finite shapes, reference routes and the eight
+supply strata. They preserve refusals and exact output comparisons. Run the new
+pinned notebook on the target GPU to determine whether these CPU changes improve
+actual supply; local timing results do not establish that it keeps up.

@@ -260,3 +260,29 @@ for their later run:
 - Publish the notebook, updated guide and verification. GPU performance and
   whether processes help remain unmeasured until the user runs it. No cloud run
   is authorized for the implementation agent.
+
+## Per-family bottleneck follow-up (2026-12-11)
+
+The next user-run CUDA report remained supply limited: 3,921.40 query targets/s
+resident versus 435.88 for two process workers. The user requested checking each
+family and fixing bottlenecks where possible.
+
+- Run a bounded local CPU census of every catalog assembly with regression,
+  binary and multiclass tasks, the existing reference routes and eight supply
+  strata. Retain the exact schedule, task indices, successful outputs, refusals
+  and timing failures. This finite census does not cover every parameterization.
+- Report producer generation including required provenance validation, a separate
+  validation replay, hashing and episode conversion. Take instrumented profiles
+  separately from uninstrumented stage measurements; do not describe the replay
+  as part of optimized delivery after that duplicate call is removed.
+- Optimize measured shared costs without dropping families, changing random
+  draws, reducing diversity, weakening resource admission or bypassing producer
+  provenance validation. Removing a redundant caller check is allowed where the
+  public producer already guarantees that check.
+- Compare exact task and episode fingerprints before and after. Keep resource
+  refusals visible and distinguish remaining costs and noisy timing regressions
+  from demonstrated improvements. Do not promise every bottleneck is removable.
+- Retain reproducible local evidence and publish an updated pinned Colab
+  benchmark for the user to test concurrent CPU production and GPU training.
+  Local CPU improvements do not establish GPU supply capacity or 100M-task
+  readiness. No cloud execution is authorized for the implementation agent.

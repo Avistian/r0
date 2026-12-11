@@ -145,16 +145,39 @@ class TrainingTask:
             if self.missing_mask is not None
             else np.zeros(inputs.shape, dtype=np.bool_)
         )
-        rows = tuple(
-            Row(
-                f"row-{i}",
-                tuple(
-                    None if missing[i, j] else f.decode(float(v))
-                    for j, (f, v) in enumerate(zip(schema, row, strict=True))
-                ),
+        if all(feature.kind == "continuous" for feature in schema):
+            # Keep validation, but convert numeric buffers in C instead of
+            # decoding a numpy scalar through Python for every cell.
+            observed = inputs if self.missing_mask is None else inputs[~missing]
+            if not bool(np.isfinite(observed).all()):
+                raise ValueError("observed numeric feature must be finite")
+            numeric_rows = inputs.tolist()
+            if self.missing_mask is None:
+                rows = tuple(Row(f"row-{i}", tuple(row)) for i, row in enumerate(numeric_rows))
+            else:
+                rows = tuple(
+                    Row(
+                        f"row-{i}",
+                        tuple(
+                            None if absent else value
+                            for value, absent in zip(row, mask, strict=True)
+                        ),
+                    )
+                    for i, (row, mask) in enumerate(
+                        zip(numeric_rows, missing.tolist(), strict=True)
+                    )
+                )
+        else:
+            rows = tuple(
+                Row(
+                    f"row-{i}",
+                    tuple(
+                        None if missing[i, j] else f.decode(float(v))
+                        for j, (f, v) in enumerate(zip(schema, row, strict=True))
+                    ),
+                )
+                for i, row in enumerate(inputs)
             )
-            for i, row in enumerate(inputs)
-        )
         values = np.asarray(self.targets.detach().cpu().numpy(), dtype=np.float64)
         targets: tuple[Target, ...] = (
             tuple(self.classes[int(v)] for v in values)

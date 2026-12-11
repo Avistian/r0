@@ -1,0 +1,56 @@
+{
+  "name": "graph/prod/multiclass",
+  "profile_requested": false,
+  "request_sha256": "b48560f0a6082cb5460ee9c8859809529c95e51e752607b2ddbe558eb98a9abc",
+  "configured_shape": {
+    "rows": 16,
+    "features": 3,
+    "context_fraction": 0.5
+  },
+  "before": {
+    "raw_case_status": "ERROR",
+    "samples": [
+      {
+        "task_id": 2,
+        "status": "ERROR",
+        "error_type": "GenerationResourceError",
+        "error": "aggregate graph construction parameter or working memory limit exceeded"
+      },
+      {
+        "task_id": 10002,
+        "status": "NOT_RUN_AFTER_FAILURE"
+      },
+      {
+        "task_id": 20002,
+        "status": "NOT_RUN_AFTER_FAILURE"
+      }
+    ],
+    "measurement_status": "ERROR",
+    "profile_status": "NOT_REQUESTED",
+    "profile_self_top": [],
+    "profile_cumulative_top": []
+  },
+  "after": {
+    "raw_case_status": "ERROR",
+    "samples": [
+      {
+        "task_id": 2,
+        "status": "ERROR",
+        "error_type": "GenerationResourceError",
+        "error": "aggregate graph construction parameter or working memory limit exceeded"
+      },
+      {
+        "task_id": 10002,
+        "status": "NOT_RUN_AFTER_FAILURE"
+      },
+      {
+        "task_id": 20002,
+        "status": "NOT_RUN_AFTER_FAILURE"
+      }
+    ],
+    "measurement_status": "ERROR",
+    "profile_status": "NOT_REQUESTED",
+    "profile_self_top": [],
+    "profile_cumulative_top": []
+  }
+}

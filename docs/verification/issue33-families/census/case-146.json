@@ -1,0 +1,300 @@
+{
+  "name": "reference/linear-multiclass",
+  "profile_requested": true,
+  "request_sha256": "e6bcd0ab866262a1c2579b903a3940d84c1f1ba9fe2340cd64f30d41b0837586",
+  "configured_shape": {
+    "rows": 32,
+    "features": 4,
+    "context_rows": 16
+  },
+  "before": {
+    "raw_case_status": "PASS",
+    "samples": [
+      {
+        "task_id": 0,
+        "generate": 0.004615270008798689,
+        "validate": 4.5209992094896734e-05,
+        "hash": 0.00017754000145941973,
+        "episode": 0.0003984200011473149,
+        "task_hash": "dcde2305ed27f9e65d0c95fb1b366c54ace4261bf0b25dc1faa3524a7c08d2ae",
+        "episode_hash": "daaacad192b769cf57f309db871c91c3b6be5eaf34f58a3c97e9e0ec2d96e9fa",
+        "status": "PASS"
+      },
+      {
+        "task_id": 10000,
+        "generate": 0.0009219099883921444,
+        "validate": 3.7510006222873926e-05,
+        "hash": 0.00010615000792313367,
+        "episode": 0.00021295998885761946,
+        "task_hash": "d61b83a37d9d2a1a4385ae12c57f199e9885a095d0bab7e3333f2870385a79f8",
+        "episode_hash": "2da1439ed3c096aa13b471377a0f05879dd8f0ec356f50312f685194e7345196",
+        "status": "PASS"
+      },
+      {
+        "task_id": 20000,
+        "generate": 0.0005612200038740411,
+        "validate": 3.21200059261173e-05,
+        "hash": 9.052999666891992e-05,
+        "episode": 0.0001949199941009283,
+        "task_hash": "a0b6dfffa9e5b805ba06a27e9b9eaeb18eeb102b852e05292e62025a865a3b41",
+        "episode_hash": "3abcb43373602fa6863f3caad1f01f4ae55c5abdf385776c9c79cc0d78b742b0",
+        "status": "PASS"
+      }
+    ],
+    "measurement_status": "PASS",
+    "profile_status": "PASS",
+    "profile_self_top": [
+      {
+        "file": "r0/modules/delivery/lib/events.py",
+        "line": 17,
+        "function": "add",
+        "calls": 314,
+        "self_seconds": 0.00238073,
+        "cumulative_seconds": 0.007215010000000001
+      },
+      {
+        "file": "~",
+        "line": 0,
+        "function": "<built-in method builtins.isinstance>",
+        "calls": 1676,
+        "self_seconds": 0.00120274,
+        "cumulative_seconds": 0.00120274
+      },
+      {
+        "file": "/usr/lib/python3.12/json/encoder.py",
+        "line": 183,
+        "function": "encode",
+        "calls": 243,
+        "self_seconds": 0.0007400800000000001,
+        "cumulative_seconds": 0.0014944600000000002
+      },
+      {
+        "file": "/usr/lib/python3.12/json/__init__.py",
+        "line": 183,
+        "function": "dumps",
+        "calls": 243,
+        "self_seconds": 0.00060753,
+        "cumulative_seconds": 0.00226974
+      },
+      {
+        "file": "/usr/lib/python3.12/dataclasses.py",
+        "line": 1294,
+        "function": "is_dataclass",
+        "calls": 308,
+        "self_seconds": 0.0006003800000000001,
+        "cumulative_seconds": 0.00107305
+      },
+      {
+        "file": "~",
+        "line": 0,
+        "function": "<method 'update' of '_hashlib.HASH' objects>",
+        "calls": 662,
+        "self_seconds": 0.00046992000000000003,
+        "cumulative_seconds": 0.00046992000000000003
+      },
+      {
+        "file": "/usr/lib/python3.12/json/encoder.py",
+        "line": 205,
+        "function": "iterencode",
+        "calls": 157,
+        "self_seconds": 0.00032142,
+        "cumulative_seconds": 0.00032142
+      },
+      {
+        "file": "~",
+        "line": 0,
+        "function": "<method 'encode' of 'str' objects>",
+        "calls": 355,
+        "self_seconds": 0.00025146,
+        "cumulative_seconds": 0.00025146
+      }
+    ],
+    "profile_cumulative_top": [
+      {
+        "file": "/tmp/r0-family-baseline-source/scripts/profile_family_supply.py",
+        "line": 38,
+        "function": "sample",
+        "calls": 1,
+        "self_seconds": 2.4310000000000003e-05,
+        "cumulative_seconds": 0.011211420000000001
+      },
+      {
+        "file": "r0/modules/delivery/lib/events.py",
+        "line": 14,
+        "function": "content_digest",
+        "calls": 2,
+        "self_seconds": 9.57e-06,
+        "cumulative_seconds": 0.007231400000000001
+      },
+      {
+        "file": "r0/modules/delivery/lib/events.py",
+        "line": 17,
+        "function": "add",
+        "calls": 314,
+        "self_seconds": 0.00238073,
+        "cumulative_seconds": 0.007215010000000001
+      },
+      {
+        "file": "/usr/lib/python3.12/json/__init__.py",
+        "line": 183,
+        "function": "dumps",
+        "calls": 243,
+        "self_seconds": 0.00060753,
+        "cumulative_seconds": 0.00226974
+      },
+      {
+        "file": "r0/modules/generation/lib/online_stream.py",
+        "line": 45,
+        "function": "generate_requested_task",
+        "calls": 1,
+        "self_seconds": 3.96e-06,
+        "cumulative_seconds": 0.00189145
+      }
+    ]
+  },
+  "after": {
+    "raw_case_status": "PASS",
+    "samples": [
+      {
+        "task_id": 0,
+        "status": "PASS",
+        "hash": 0.00017050000315066427,
+        "episode": 0.0001994299964280799,
+        "task_hash": "dcde2305ed27f9e65d0c95fb1b366c54ace4261bf0b25dc1faa3524a7c08d2ae",
+        "episode_hash": "daaacad192b769cf57f309db871c91c3b6be5eaf34f58a3c97e9e0ec2d96e9fa",
+        "generate": 0.0012352999910945073,
+        "validate": 4.004000220447779e-05
+      },
+      {
+        "task_id": 10000,
+        "status": "PASS",
+        "hash": 8.492000051774085e-05,
+        "episode": 0.00011824999819509685,
+        "task_hash": "d61b83a37d9d2a1a4385ae12c57f199e9885a095d0bab7e3333f2870385a79f8",
+        "episode_hash": "2da1439ed3c096aa13b471377a0f05879dd8f0ec356f50312f685194e7345196",
+        "generate": 0.0005471400072565302,
+        "validate": 3.134999133180827e-05
+      },
+      {
+        "task_id": 20000,
+        "status": "PASS",
+        "hash": 7.853998977225274e-05,
+        "episode": 0.00011054999777115881,
+        "task_hash": "a0b6dfffa9e5b805ba06a27e9b9eaeb18eeb102b852e05292e62025a865a3b41",
+        "episode_hash": "3abcb43373602fa6863f3caad1f01f4ae55c5abdf385776c9c79cc0d78b742b0",
+        "generate": 0.0004537499917205423,
+        "validate": 2.937001409009099e-05
+      }
+    ],
+    "measurement_status": "PASS",
+    "profile_status": "PASS",
+    "profile_self_top": [
+      {
+        "file": "r0/modules/delivery/lib/events.py",
+        "line": 18,
+        "function": "add",
+        "calls": 314,
+        "self_seconds": 0.00287001,
+        "cumulative_seconds": 0.00870254
+      },
+      {
+        "file": "~",
+        "line": 0,
+        "function": "<built-in method builtins.isinstance>",
+        "calls": 1676,
+        "self_seconds": 0.0013772,
+        "cumulative_seconds": 0.0013772
+      },
+      {
+        "file": "/usr/lib/python3.12/json/encoder.py",
+        "line": 183,
+        "function": "encode",
+        "calls": 243,
+        "self_seconds": 0.0009179500000000001,
+        "cumulative_seconds": 0.00179421
+      },
+      {
+        "file": "/usr/lib/python3.12/dataclasses.py",
+        "line": 1294,
+        "function": "is_dataclass",
+        "calls": 308,
+        "self_seconds": 0.00074503,
+        "cumulative_seconds": 0.00123937
+      },
+      {
+        "file": "/usr/lib/python3.12/json/__init__.py",
+        "line": 183,
+        "function": "dumps",
+        "calls": 243,
+        "self_seconds": 0.0007263300000000001,
+        "cumulative_seconds": 0.00271964
+      },
+      {
+        "file": "~",
+        "line": 0,
+        "function": "<method 'update' of '_hashlib.HASH' objects>",
+        "calls": 662,
+        "self_seconds": 0.0005830000000000001,
+        "cumulative_seconds": 0.0005830000000000001
+      },
+      {
+        "file": "/usr/lib/python3.12/json/encoder.py",
+        "line": 205,
+        "function": "iterencode",
+        "calls": 157,
+        "self_seconds": 0.00035596,
+        "cumulative_seconds": 0.00035596
+      },
+      {
+        "file": "~",
+        "line": 0,
+        "function": "<method 'encode' of 'str' objects>",
+        "calls": 355,
+        "self_seconds": 0.00030481000000000003,
+        "cumulative_seconds": 0.00030481000000000003
+      }
+    ],
+    "profile_cumulative_top": [
+      {
+        "file": "/home/avist/Projects/r0-issue33/scripts/profile_family_supply.py",
+        "line": 44,
+        "function": "sample",
+        "calls": 1,
+        "self_seconds": 2.354e-05,
+        "cumulative_seconds": 0.01196701
+      },
+      {
+        "file": "r0/modules/delivery/lib/events.py",
+        "line": 14,
+        "function": "content_digest",
+        "calls": 2,
+        "self_seconds": 9.57e-06,
+        "cumulative_seconds": 0.00871772
+      },
+      {
+        "file": "r0/modules/delivery/lib/events.py",
+        "line": 18,
+        "function": "add",
+        "calls": 314,
+        "self_seconds": 0.00287001,
+        "cumulative_seconds": 0.00870254
+      },
+      {
+        "file": "/usr/lib/python3.12/json/__init__.py",
+        "line": 183,
+        "function": "dumps",
+        "calls": 243,
+        "self_seconds": 0.0007263300000000001,
+        "cumulative_seconds": 0.00271964
+      },
+      {
+        "file": "/usr/lib/python3.12/json/encoder.py",
+        "line": 183,
+        "function": "encode",
+        "calls": 243,
+        "self_seconds": 0.0009179500000000001,
+        "cumulative_seconds": 0.00179421
+      }
+    ]
+  }
+}

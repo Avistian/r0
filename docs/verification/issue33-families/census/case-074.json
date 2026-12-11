@@ -1,0 +1,80 @@
+{
+  "name": "graph/motif/multiclass",
+  "profile_requested": false,
+  "request_sha256": "f90749e789e21c0f1b212b30793ad1ecc9d0fd9420dc4a74ae7c3fa36cc4563d",
+  "configured_shape": {
+    "rows": 16,
+    "features": 3,
+    "context_fraction": 0.5
+  },
+  "before": {
+    "raw_case_status": "ERROR",
+    "samples": [
+      {
+        "task_id": 2,
+        "generate": 4.089446569996653,
+        "validate": 1.1548270799976308,
+        "hash": 0.08272263999970164,
+        "episode": 0.00015323000843636692,
+        "task_hash": "262d0595f703355d65e7d334821e298887337318a8b6756f9121d4644d05e8d3",
+        "episode_hash": "2371cdd044ea80a0ee72dd5df5d29084d6f8518b3fea06f7ae2b5f3d93f7d148",
+        "status": "PASS"
+      },
+      {
+        "task_id": 10002,
+        "generate": 3.6894362999883015,
+        "validate": 1.222793000008096,
+        "hash": 0.06451565999304876,
+        "episode": 0.00017677000141702592,
+        "task_hash": "85cd47542ef4b4143a8977d698645040260a77e28faed2db611292e04aa52b62",
+        "episode_hash": "846b36d4cd7e9800ad6df26153923cb62650589e88cfcff1635c12ca6428f345",
+        "status": "PASS"
+      },
+      {
+        "task_id": 20002,
+        "status": "ERROR",
+        "error_type": "GenerationResourceError",
+        "error": "aggregate graph construction parameter or working memory limit exceeded"
+      }
+    ],
+    "measurement_status": "ERROR",
+    "profile_status": "NOT_REQUESTED",
+    "profile_self_top": [],
+    "profile_cumulative_top": []
+  },
+  "after": {
+    "raw_case_status": "ERROR",
+    "samples": [
+      {
+        "task_id": 2,
+        "status": "PASS",
+        "hash": 0.10200882999924943,
+        "episode": 0.00017874999321065843,
+        "task_hash": "262d0595f703355d65e7d334821e298887337318a8b6756f9121d4644d05e8d3",
+        "episode_hash": "2371cdd044ea80a0ee72dd5df5d29084d6f8518b3fea06f7ae2b5f3d93f7d148",
+        "generate": 3.3403621900069993,
+        "validate": 1.0505537900025956
+      },
+      {
+        "task_id": 10002,
+        "status": "PASS",
+        "hash": 0.06619525000860449,
+        "episode": 0.00015542999608442187,
+        "task_hash": "85cd47542ef4b4143a8977d698645040260a77e28faed2db611292e04aa52b62",
+        "episode_hash": "846b36d4cd7e9800ad6df26153923cb62650589e88cfcff1635c12ca6428f345",
+        "generate": 3.2112990799942054,
+        "validate": 1.0122541000018828
+      },
+      {
+        "task_id": 20002,
+        "status": "ERROR",
+        "error_type": "GenerationResourceError",
+        "error": "aggregate graph construction parameter or working memory limit exceeded"
+      }
+    ],
+    "measurement_status": "ERROR",
+    "profile_status": "NOT_REQUESTED",
+    "profile_self_top": [],
+    "profile_cumulative_top": []
+  }
+}

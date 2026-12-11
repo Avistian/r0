@@ -1,0 +1,198 @@
+{
+  "name": "graph/mlp/regression",
+  "profile_requested": true,
+  "request_sha256": "d20e3a94e59d80e90e4f695ee16b31c4e321349c4f8cfe553e08412bfd09ed25",
+  "configured_shape": {
+    "rows": 16,
+    "features": 3,
+    "context_fraction": 0.5
+  },
+  "before": {
+    "raw_case_status": "ERROR",
+    "samples": [
+      {
+        "task_id": 0,
+        "generate": 3.62186901998939,
+        "validate": 1.2298590700083878,
+        "hash": 0.0705768799962243,
+        "episode": 0.00014509000175166875,
+        "task_hash": "c1267f31d9679ce58273a9a85f4b0133bda0f97c8facdd14c7170beada4b9686",
+        "episode_hash": "21a9298e58876f0732c43f87e4ba1a42c8c343b62b89b1a382aebb48ed834303",
+        "status": "PASS"
+      },
+      {
+        "task_id": 10000,
+        "generate": 4.945766650009318,
+        "validate": 1.5300431299983757,
+        "hash": 0.0798429499991471,
+        "episode": 0.000136289992951788,
+        "task_hash": "4365fa0da7e9868b581962ccecc5f05e1257872fc7deaac5400e82700ce1fd21",
+        "episode_hash": "d9ad6a3786b07c9c516bb6f7c2a55d2fb666949606b44f833b521964e8caad19",
+        "status": "PASS"
+      },
+      {
+        "task_id": 20000,
+        "generate": 4.899793139993562,
+        "validate": 1.5029088800074533,
+        "hash": 0.07035479000478517,
+        "episode": 0.00012704999244306237,
+        "task_hash": "b605b79936ea9215806c469cab594d6563d3784ac8af297cdaca26b4e7ab0883",
+        "episode_hash": "a17ef8e1d4224c718802e3b2e3312b705a671b18766bb34c3fe52f91e0f7e8e5",
+        "status": "PASS"
+      }
+    ],
+    "measurement_status": "PASS",
+    "profile_status": "ERROR",
+    "profile_self_top": [],
+    "profile_cumulative_top": [],
+    "profile_error_type": "TimeoutError",
+    "profile_error": "family diagnostic case time limit exceeded"
+  },
+  "after": {
+    "raw_case_status": "PASS",
+    "samples": [
+      {
+        "task_id": 0,
+        "status": "PASS",
+        "hash": 0.07278909000160638,
+        "episode": 0.00015939000877551734,
+        "task_hash": "c1267f31d9679ce58273a9a85f4b0133bda0f97c8facdd14c7170beada4b9686",
+        "episode_hash": "21a9298e58876f0732c43f87e4ba1a42c8c343b62b89b1a382aebb48ed834303",
+        "generate": 2.978941789988312,
+        "validate": 0.952229520000401
+      },
+      {
+        "task_id": 10000,
+        "status": "PASS",
+        "hash": 0.0853519700031029,
+        "episode": 0.00019679000251926482,
+        "task_hash": "4365fa0da7e9868b581962ccecc5f05e1257872fc7deaac5400e82700ce1fd21",
+        "episode_hash": "d9ad6a3786b07c9c516bb6f7c2a55d2fb666949606b44f833b521964e8caad19",
+        "generate": 4.323288970001158,
+        "validate": 1.3696536700008437
+      },
+      {
+        "task_id": 20000,
+        "status": "PASS",
+        "hash": 0.06282649999775458,
+        "episode": 0.0001615899964235723,
+        "task_hash": "b605b79936ea9215806c469cab594d6563d3784ac8af297cdaca26b4e7ab0883",
+        "episode_hash": "a17ef8e1d4224c718802e3b2e3312b705a671b18766bb34c3fe52f91e0f7e8e5",
+        "generate": 4.289265750005143,
+        "validate": 1.2986817799974233
+      }
+    ],
+    "measurement_status": "PASS",
+    "profile_status": "ERROR",
+    "profile_self_top": [
+      {
+        "file": "r0/modules/priors/lib/joint_function_admission.py",
+        "line": 19,
+        "function": "visit",
+        "calls": 3941894,
+        "self_seconds": 15.59623945,
+        "cumulative_seconds": 25.729088110000003
+      },
+      {
+        "file": "/usr/lib/python3.12/typing.py",
+        "line": 2154,
+        "function": "cast",
+        "calls": 5526845,
+        "self_seconds": 3.90772624,
+        "cumulative_seconds": 3.90772624
+      },
+      {
+        "file": "~",
+        "line": 0,
+        "function": "<built-in method builtins.len>",
+        "calls": 3647923,
+        "self_seconds": 2.6487892200000003,
+        "cumulative_seconds": 2.6487892200000003
+      },
+      {
+        "file": "~",
+        "line": 0,
+        "function": "<method 'encode' of 'str' objects>",
+        "calls": 1375075,
+        "self_seconds": 1.1127526300000001,
+        "cumulative_seconds": 1.1127526300000001
+      },
+      {
+        "file": "/usr/lib/python3.12/dataclasses.py",
+        "line": 1271,
+        "function": "fields",
+        "calls": 131976,
+        "self_seconds": 1.05129519,
+        "cumulative_seconds": 1.9420141400000002
+      },
+      {
+        "file": "r0/modules/priors/lib/activation_sampling.py",
+        "line": 12,
+        "function": "finite_number",
+        "calls": 686459,
+        "self_seconds": 1.03700938,
+        "cumulative_seconds": 1.51887813
+      },
+      {
+        "file": "~",
+        "line": 0,
+        "function": "<built-in method builtins.any>",
+        "calls": 99040,
+        "self_seconds": 0.96306265,
+        "cumulative_seconds": 4.03826995
+      },
+      {
+        "file": "~",
+        "line": 0,
+        "function": "<built-in method builtins.getattr>",
+        "calls": 930809,
+        "self_seconds": 0.82341171,
+        "cumulative_seconds": 0.82341171
+      }
+    ],
+    "profile_cumulative_top": [
+      {
+        "file": "/home/avist/Projects/r0-issue33/scripts/profile_family_supply.py",
+        "line": 44,
+        "function": "sample",
+        "calls": 1,
+        "self_seconds": 1.804e-05,
+        "cumulative_seconds": 40.0611453
+      },
+      {
+        "file": "r0/modules/priors/lib/geometry_graph_sampling.py",
+        "line": 28,
+        "function": "sample_geometry_graph",
+        "calls": 4,
+        "self_seconds": 0.00023661000000000003,
+        "cumulative_seconds": 36.45700542
+      },
+      {
+        "file": "r0/modules/generation/lib/online_stream.py",
+        "line": 45,
+        "function": "generate_requested_task",
+        "calls": 1,
+        "self_seconds": 0.0017726500000000002,
+        "cumulative_seconds": 34.43679151
+      },
+      {
+        "file": "r0/modules/generation/lib/online_stream.py",
+        "line": 33,
+        "function": "_produce",
+        "calls": 1,
+        "self_seconds": 7.469e-05,
+        "cumulative_seconds": 34.43501886
+      },
+      {
+        "file": "r0/modules/priors/lib/geometry_graph_sampling.py",
+        "line": 111,
+        "function": "materialize_geometry_tail",
+        "calls": 4,
+        "self_seconds": 0.00033924000000000004,
+        "cumulative_seconds": 29.883220950000002
+      }
+    ],
+    "profile_error_type": "TimeoutError",
+    "profile_error": "family diagnostic case time limit exceeded"
+  }
+}

@@ -116,14 +116,8 @@ def sampled_graph_from_dict(
 
 def construction_matches(expected: Any, actual: Any) -> bool:
     """Compare admitted JSON directly, without duplicating the graph as dict/text."""
-    if is_dataclass(expected) and not isinstance(expected, type):
-        names = tuple(f.name for f in fields(expected))
-        if type(actual) is not dict:
-            return False
-        mapping = cast(dict[str, Any], actual)
-        return set(mapping) == set(names) and all(
-            construction_matches(getattr(expected, name), mapping[name]) for name in names
-        )
+    if type(expected) in (str, int, float, bool, type(None)):
+        return type(expected) is type(actual) and expected == actual
     if type(expected) is tuple:
         if type(actual) not in (tuple, list):
             return False
@@ -132,5 +126,13 @@ def construction_matches(expected: Any, actual: Any) -> bool:
         return len(left_values) == len(right_values) and all(
             construction_matches(left, right)
             for left, right in zip(left_values, right_values, strict=True)
+        )
+    if is_dataclass(expected) and not isinstance(expected, type):
+        names = tuple(f.name for f in fields(expected))
+        if type(actual) is not dict:
+            return False
+        mapping = cast(dict[str, Any], actual)
+        return set(mapping) == set(names) and all(
+            construction_matches(getattr(expected, name), mapping[name]) for name in names
         )
     return type(expected) is type(actual) and expected == actual

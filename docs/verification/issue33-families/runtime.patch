@@ -1,0 +1,231 @@
+diff --git a/src/r0/modules/delivery/__init__.py b/src/r0/modules/delivery/__init__.py
+index d9086f41..3e90a49f 100644
+--- a/src/r0/modules/delivery/__init__.py
++++ b/src/r0/modules/delivery/__init__.py
+@@ -2,6 +2,7 @@
+ 
+ from r0.modules.delivery.lib.contracts import Manifest as Manifest
+ from r0.modules.delivery.lib.contracts import TaskSpec as TaskSpec
++from r0.modules.delivery.lib.events import content_digest as content_digest
+ from r0.modules.delivery.lib.experiment import run_delivery_experiment as run_delivery_experiment
+ from r0.modules.delivery.lib.recovery import compare_training_states as compare_training_states
+ from r0.modules.delivery.lib.recovery import verify_delivery_recovery as verify_delivery_recovery
+diff --git a/src/r0/modules/delivery/lib/events.py b/src/r0/modules/delivery/lib/events.py
+index 1a8596a3..0126282e 100644
+--- a/src/r0/modules/delivery/lib/events.py
++++ b/src/r0/modules/delivery/lib/events.py
+@@ -12,6 +12,7 @@ import torch
+ 
+ 
+ def content_digest(value: Any) -> str:
++    """Hash task/episode content, including tensor dtype, shape and provenance."""
+     result = hashlib.sha256()
+ 
+     def add(item: Any) -> None:
+diff --git a/src/r0/modules/delivery/lib/supply_generation.py b/src/r0/modules/delivery/lib/supply_generation.py
+index 92c6b85e..aae8bf9a 100644
+--- a/src/r0/modules/delivery/lib/supply_generation.py
++++ b/src/r0/modules/delivery/lib/supply_generation.py
+@@ -10,7 +10,7 @@ import torch
+ 
+ from r0.modules.delivery.lib.contracts import TaskSpec
+ from r0.modules.delivery.lib.events import content_digest
+-from r0.modules.generation import generate_requested_task, task_matches_request
++from r0.modules.generation import generate_requested_task
+ from r0.modules.priors import TrainingTask
+ 
+ 
+@@ -31,8 +31,10 @@ def generate(index: int, spec: TaskSpec, serialize: bool = False) -> Generated:
+     start, cpu = time.monotonic(), time.thread_time()
+     item = generate_requested_task(spec.request, spec.request.start)
+     generated_at = time.monotonic()
+-    if not item.training_eligible or not task_matches_request(item.task, spec.request):
+-        raise ValueError("generated task violates its request")
++    # The public producer has already checked CPU placement and full request
++    # provenance. Replaying the same provenance again here duplicates work.
++    if item.task_id != spec.request.start or not item.training_eligible:
++        raise ValueError("generated task is not eligible for the requested training index")
+     validated_at = time.monotonic()
+     content = content_digest(item.task)
+     hashed_at = time.monotonic()
+diff --git a/src/r0/modules/priors/lib/exact_frozen_record.py b/src/r0/modules/priors/lib/exact_frozen_record.py
+index 9f7154d1..8c45c67c 100644
+--- a/src/r0/modules/priors/lib/exact_frozen_record.py
++++ b/src/r0/modules/priors/lib/exact_frozen_record.py
+@@ -8,15 +8,17 @@ def exact_frozen_equal(expected: Any, actual: Any) -> bool:
+     """Python numeric equality alone cannot bind a strict archived construction."""
+     if type(expected) is not type(actual):
+         return False
+-    if is_dataclass(expected) and not isinstance(expected, type):
+-        return all(
+-            exact_frozen_equal(getattr(expected, field.name), getattr(actual, field.name))
+-            for field in fields(expected)
+-        )
++    if type(expected) in (str, int, float, bool, type(None)):
++        return expected == actual
+     if type(expected) is tuple:
+         left = cast(tuple[Any, ...], expected)
+         right = cast(tuple[Any, ...], actual)
+         return len(left) == len(right) and all(
+             exact_frozen_equal(a, b) for a, b in zip(left, right, strict=True)
+         )
++    if is_dataclass(expected) and not isinstance(expected, type):
++        return all(
++            exact_frozen_equal(getattr(expected, field.name), getattr(actual, field.name))
++            for field in fields(expected)
++        )
+     return expected == actual
+diff --git a/src/r0/modules/priors/lib/joint_function_admission.py b/src/r0/modules/priors/lib/joint_function_admission.py
+index d1fe4acb..f83423c1 100644
+--- a/src/r0/modules/priors/lib/joint_function_admission.py
++++ b/src/r0/modules/priors/lib/joint_function_admission.py
+@@ -14,13 +14,14 @@ from r0.modules.priors.lib.joint_sampling_records import JointSamplingRecord
+ def function_record_cost(value: Any, limits: CausalLimits) -> tuple[int, int]:
+     """Count serialized numeric fields and estimated storage without copying records."""
+     numbers, storage, nodes = 0, 0, 0
++    node_limit = 16 * limits.parameters + 64 * limits.nodes
+ 
+     def visit(item: Any, depth: int) -> None:
+         nonlocal numbers, storage, nodes
+-        kind = cast(type[Any], type(item))
+-        record_fields = fields(item) if is_dataclass(item) and not isinstance(item, type) else ()
++        kind = cast("type[Any]", type(item))
++        record_fields = ()
+         nodes += 1
+-        if depth > 32 or nodes > 16 * limits.parameters + 64 * limits.nodes:
++        if depth > 32 or nodes > node_limit:
+             raise ValueError("function metadata traversal limit exceeded")
+         if kind in (int, float, bool):
+             numbers += 1
+@@ -30,10 +31,15 @@ def function_record_cost(value: Any, limits: CausalLimits) -> tuple[int, int]:
+             if len(text) > limits.working_bytes:
+                 raise ValueError("function metadata text limit exceeded")
+             storage += len(text.encode("utf-8"))
+-        elif kind is tuple or record_fields:
++        elif kind is tuple:
+             storage += 32
+         elif item is not None:
+-            raise ValueError("function metadata requires frozen records and primitive values")
++            record_fields = (
++                fields(item) if is_dataclass(item) and not isinstance(item, type) else ()
++            )
++            if not record_fields:
++                raise ValueError("function metadata requires frozen records and primitive values")
++            storage += 32
+         if numbers > limits.parameters or storage > limits.working_bytes:
+             raise ValueError("function metadata parameter or storage limit exceeded")
+         if kind is tuple:
+diff --git a/src/r0/modules/priors/lib/observation_envelope_admission.py b/src/r0/modules/priors/lib/observation_envelope_admission.py
+index 95c72808..ea77591b 100644
+--- a/src/r0/modules/priors/lib/observation_envelope_admission.py
++++ b/src/r0/modules/priors/lib/observation_envelope_admission.py
+@@ -19,11 +19,12 @@ from r0.modules.priors.lib.raw_draw_records import RawDrawLimits
+ 
+ def observation_metadata_cost(data: Any, limits: CausalLimits) -> tuple[int, int]:
+     numbers = storage = seen = 0
++    node_limit = 16 * limits.parameters + 64 * limits.nodes
+ 
+     def visit(value: Any, depth: int) -> None:
+         nonlocal numbers, storage, seen
+         seen += 1
+-        if depth > 32 or seen > 16 * limits.parameters + 64 * limits.nodes:
++        if depth > 32 or seen > node_limit:
+             raise ValueError("observation envelope metadata traversal limit exceeded")
+         if type(value) in (int, float, bool):
+             numbers += 1
+@@ -40,6 +41,8 @@ def observation_metadata_cost(data: Any, limits: CausalLimits) -> tuple[int, int
+             raise ValueError("observation envelope requires frozen records or JSON")
+         if numbers > limits.parameters or storage > limits.working_bytes:
+             raise ValueError("observation envelope metadata limit exceeded")
++        if type(value) in (str, int, float, bool, type(None)):
++            return
+         if type(value) is dict:
+             for key, item in cast(dict[Any, Any], value).items():
+                 if type(key) is not str:
+diff --git a/src/r0/modules/priors/lib/sampled_graph_decoding.py b/src/r0/modules/priors/lib/sampled_graph_decoding.py
+index e3760cd3..7bbf3817 100644
+--- a/src/r0/modules/priors/lib/sampled_graph_decoding.py
++++ b/src/r0/modules/priors/lib/sampled_graph_decoding.py
+@@ -116,14 +116,8 @@ def sampled_graph_from_dict(
+ 
+ def construction_matches(expected: Any, actual: Any) -> bool:
+     """Compare admitted JSON directly, without duplicating the graph as dict/text."""
+-    if is_dataclass(expected) and not isinstance(expected, type):
+-        names = tuple(f.name for f in fields(expected))
+-        if type(actual) is not dict:
+-            return False
+-        mapping = cast(dict[str, Any], actual)
+-        return set(mapping) == set(names) and all(
+-            construction_matches(getattr(expected, name), mapping[name]) for name in names
+-        )
++    if type(expected) in (str, int, float, bool, type(None)):
++        return type(expected) is type(actual) and expected == actual
+     if type(expected) is tuple:
+         if type(actual) not in (tuple, list):
+             return False
+@@ -133,4 +127,12 @@ def construction_matches(expected: Any, actual: Any) -> bool:
+             construction_matches(left, right)
+             for left, right in zip(left_values, right_values, strict=True)
+         )
++    if is_dataclass(expected) and not isinstance(expected, type):
++        names = tuple(f.name for f in fields(expected))
++        if type(actual) is not dict:
++            return False
++        mapping = cast(dict[str, Any], actual)
++        return set(mapping) == set(names) and all(
++            construction_matches(getattr(expected, name), mapping[name]) for name in names
++        )
+     return type(expected) is type(actual) and expected == actual
+diff --git a/src/r0/modules/priors/lib/training_task.py b/src/r0/modules/priors/lib/training_task.py
+index 55284ab4..bf76243b 100644
+--- a/src/r0/modules/priors/lib/training_task.py
++++ b/src/r0/modules/priors/lib/training_task.py
+@@ -145,16 +145,39 @@ class TrainingTask:
+             if self.missing_mask is not None
+             else np.zeros(inputs.shape, dtype=np.bool_)
+         )
+-        rows = tuple(
+-            Row(
+-                f"row-{i}",
+-                tuple(
+-                    None if missing[i, j] else f.decode(float(v))
+-                    for j, (f, v) in enumerate(zip(schema, row, strict=True))
+-                ),
++        if all(feature.kind == "continuous" for feature in schema):
++            # Keep validation, but convert numeric buffers in C instead of
++            # decoding a numpy scalar through Python for every cell.
++            observed = inputs if self.missing_mask is None else inputs[~missing]
++            if not bool(np.isfinite(observed).all()):
++                raise ValueError("observed numeric feature must be finite")
++            numeric_rows = inputs.tolist()
++            if self.missing_mask is None:
++                rows = tuple(Row(f"row-{i}", tuple(row)) for i, row in enumerate(numeric_rows))
++            else:
++                rows = tuple(
++                    Row(
++                        f"row-{i}",
++                        tuple(
++                            None if absent else value
++                            for value, absent in zip(row, mask, strict=True)
++                        ),
++                    )
++                    for i, (row, mask) in enumerate(
++                        zip(numeric_rows, missing.tolist(), strict=True)
++                    )
++                )
++        else:
++            rows = tuple(
++                Row(
++                    f"row-{i}",
++                    tuple(
++                        None if missing[i, j] else f.decode(float(v))
++                        for j, (f, v) in enumerate(zip(schema, row, strict=True))
++                    ),
++                )
++                for i, row in enumerate(inputs)
+             )
+-            for i, row in enumerate(inputs)
+-        )
+         values = np.asarray(self.targets.detach().cpu().numpy(), dtype=np.float64)
+         targets: tuple[Target, ...] = (
+             tuple(self.classes[int(v)] for v in values)

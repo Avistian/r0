@@ -1,0 +1,76 @@
+{
+  "status": "PASS",
+  "runtime_sha256": "5484caecf9655d530130b80202d7bfd15eb7e9b80b64d0596d479350e4dcf32e",
+  "command": "UV_PROJECT_ENVIRONMENT=/home/avist/Projects/r0/.venv PYTHONPATH=src make test-all TEST_JOBS=8 TEST_OUT=/tmp/r0-family-exhaustive",
+  "passed": 9338,
+  "skipped": 1,
+  "cases": 9339,
+  "exactly_once": true,
+  "shards": [
+    {
+      "shard": 0,
+      "passed": 1281,
+      "skipped": 1,
+      "cases": 1282,
+      "seconds": 1612.256,
+      "receipt_sha256": "1cfa5dd936c8d04ba293199d9fe2c0518910b71558a4dc0fd25d2c2176399988"
+    },
+    {
+      "shard": 1,
+      "passed": 1136,
+      "skipped": 0,
+      "cases": 1136,
+      "seconds": 1459.156,
+      "receipt_sha256": "33b5229e8b8b5831e59737b5de70f366936ac56b236960b1bf773b8aba7bb207"
+    },
+    {
+      "shard": 2,
+      "passed": 1195,
+      "skipped": 0,
+      "cases": 1195,
+      "seconds": 1632.324,
+      "receipt_sha256": "61ac48ea912f6e5a8649afc666be6f34ad430f92230e20d31ef1c8661d19ccd6"
+    },
+    {
+      "shard": 3,
+      "passed": 1150,
+      "skipped": 0,
+      "cases": 1150,
+      "seconds": 1523.512,
+      "receipt_sha256": "778ae92b66316222d7b78791a565761262721e30f523a9a1fa76f5952d0c5bd4"
+    },
+    {
+      "shard": 4,
+      "passed": 1003,
+      "skipped": 0,
+      "cases": 1003,
+      "seconds": 1667.238,
+      "receipt_sha256": "10337e751ffcef61ddb3bce7afd8c7e7734d2a20fdb98f8ca91c2d04a3d9a2d4"
+    },
+    {
+      "shard": 5,
+      "passed": 1094,
+      "skipped": 0,
+      "cases": 1094,
+      "seconds": 1590.044,
+      "receipt_sha256": "56e4445cf368723b2f0dc3e32ca442d0be6aa66cea2dc259a768131ccb0658fc"
+    },
+    {
+      "shard": 6,
+      "passed": 1240,
+      "skipped": 0,
+      "cases": 1240,
+      "seconds": 1586.089,
+      "receipt_sha256": "90547b01bcb906510dfc7998a4e98bc127243b7653eeb382ad2723e323c619f6"
+    },
+    {
+      "shard": 7,
+      "passed": 1239,
+      "skipped": 0,
+      "cases": 1239,
+      "seconds": 1692.39,
+      "receipt_sha256": "133890dbba996a24a52246d6e73fc17ba491d63b147bcda07c35e2da48a8e97c"
+    }
+  ],
+  "console_sha256": "dc8c362d75de87aa01b0719b04c2e130a7f75814581fb61544c4bf2c76562a58"
+}

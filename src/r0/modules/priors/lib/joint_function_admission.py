@@ -14,13 +14,14 @@ from r0.modules.priors.lib.joint_sampling_records import JointSamplingRecord
 def function_record_cost(value: Any, limits: CausalLimits) -> tuple[int, int]:
     """Count serialized numeric fields and estimated storage without copying records."""
     numbers, storage, nodes = 0, 0, 0
+    node_limit = 16 * limits.parameters + 64 * limits.nodes
 
     def visit(item: Any, depth: int) -> None:
         nonlocal numbers, storage, nodes
-        kind = cast(type[Any], type(item))
-        record_fields = fields(item) if is_dataclass(item) and not isinstance(item, type) else ()
+        kind = cast("type[Any]", type(item))
+        record_fields = ()
         nodes += 1
-        if depth > 32 or nodes > 16 * limits.parameters + 64 * limits.nodes:
+        if depth > 32 or nodes > node_limit:
             raise ValueError("function metadata traversal limit exceeded")
         if kind in (int, float, bool):
             numbers += 1
@@ -30,10 +31,15 @@ def function_record_cost(value: Any, limits: CausalLimits) -> tuple[int, int]:
             if len(text) > limits.working_bytes:
                 raise ValueError("function metadata text limit exceeded")
             storage += len(text.encode("utf-8"))
-        elif kind is tuple or record_fields:
+        elif kind is tuple:
             storage += 32
         elif item is not None:
-            raise ValueError("function metadata requires frozen records and primitive values")
+            record_fields = (
+                fields(item) if is_dataclass(item) and not isinstance(item, type) else ()
+            )
+            if not record_fields:
+                raise ValueError("function metadata requires frozen records and primitive values")
+            storage += 32
         if numbers > limits.parameters or storage > limits.working_bytes:
             raise ValueError("function metadata parameter or storage limit exceeded")
         if kind is tuple:

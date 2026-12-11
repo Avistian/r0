@@ -1,0 +1,68 @@
+{
+  "name": "graph/em/multiclass",
+  "profile_requested": false,
+  "request_sha256": "715c7c405cfdf05ce7ffc09d03182664b5238c64651acf079a7e338cf70eaa3e",
+  "configured_shape": {
+    "rows": 16,
+    "features": 3,
+    "context_fraction": 0.5
+  },
+  "before": {
+    "raw_case_status": "ERROR",
+    "samples": [
+      {
+        "task_id": 2,
+        "generate": 1.4192873199936002,
+        "validate": 0.43673916000989266,
+        "hash": 0.025082530002691783,
+        "episode": 0.00017192999075632542,
+        "task_hash": "a8cebc61833b5ee3d7b56ac3007211d00f442f6f98b1c10e87cb1c62b8d8eac2",
+        "episode_hash": "c8c7fe7be1e0906e9ecbfa53617e95826583fd395e43b03bd559cf44ee96fe63",
+        "status": "PASS"
+      },
+      {
+        "task_id": 10002,
+        "status": "ERROR",
+        "error_type": "GenerationResourceError",
+        "error": "raw draw retained record limit exceeded"
+      },
+      {
+        "task_id": 20002,
+        "status": "NOT_RUN_AFTER_FAILURE"
+      }
+    ],
+    "measurement_status": "ERROR",
+    "profile_status": "NOT_REQUESTED",
+    "profile_self_top": [],
+    "profile_cumulative_top": []
+  },
+  "after": {
+    "raw_case_status": "ERROR",
+    "samples": [
+      {
+        "task_id": 2,
+        "status": "PASS",
+        "hash": 0.028525639994768426,
+        "episode": 0.00020943999697919935,
+        "task_hash": "a8cebc61833b5ee3d7b56ac3007211d00f442f6f98b1c10e87cb1c62b8d8eac2",
+        "episode_hash": "c8c7fe7be1e0906e9ecbfa53617e95826583fd395e43b03bd559cf44ee96fe63",
+        "generate": 1.1603488600085257,
+        "validate": 0.35377144000085536
+      },
+      {
+        "task_id": 10002,
+        "status": "ERROR",
+        "error_type": "GenerationResourceError",
+        "error": "raw draw retained record limit exceeded"
+      },
+      {
+        "task_id": 20002,
+        "status": "NOT_RUN_AFTER_FAILURE"
+      }
+    ],
+    "measurement_status": "ERROR",
+    "profile_status": "NOT_REQUESTED",
+    "profile_self_top": [],
+    "profile_cumulative_top": []
+  }
+}

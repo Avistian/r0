@@ -12,6 +12,7 @@ import torch
 
 
 def content_digest(value: Any) -> str:
+    """Hash task/episode content, including tensor dtype, shape and provenance."""
     result = hashlib.sha256()
 
     def add(item: Any) -> None:

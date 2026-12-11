@@ -1,0 +1,68 @@
+{
+  "name": "graph/tree/multiclass",
+  "profile_requested": false,
+  "request_sha256": "5ef811ba25bc329e4dfb856e08543eba55d911e3643993628f3e5dcea1c086e3",
+  "configured_shape": {
+    "rows": 16,
+    "features": 3,
+    "context_fraction": 0.5
+  },
+  "before": {
+    "raw_case_status": "ERROR",
+    "samples": [
+      {
+        "task_id": 2,
+        "generate": 1.4494102699973155,
+        "validate": 0.4991621799999848,
+        "hash": 0.058509770009550266,
+        "episode": 0.0001631299965083599,
+        "task_hash": "85f04d022bf08ff732f0246a30caeb0e3cc64a3d6bca5d41af78faa2531fb39c",
+        "episode_hash": "36701e88249580e9be0406d822ac12f6ce2a6c506d603f6a44ed17c6848786d3",
+        "status": "PASS"
+      },
+      {
+        "task_id": 10002,
+        "status": "ERROR",
+        "error_type": "GenerationResourceError",
+        "error": "aggregate graph construction parameter or working memory limit exceeded"
+      },
+      {
+        "task_id": 20002,
+        "status": "NOT_RUN_AFTER_FAILURE"
+      }
+    ],
+    "measurement_status": "ERROR",
+    "profile_status": "NOT_REQUESTED",
+    "profile_self_top": [],
+    "profile_cumulative_top": []
+  },
+  "after": {
+    "raw_case_status": "ERROR",
+    "samples": [
+      {
+        "task_id": 2,
+        "status": "PASS",
+        "hash": 0.09995402999629732,
+        "episode": 0.0002504700096324086,
+        "task_hash": "85f04d022bf08ff732f0246a30caeb0e3cc64a3d6bca5d41af78faa2531fb39c",
+        "episode_hash": "36701e88249580e9be0406d822ac12f6ce2a6c506d603f6a44ed17c6848786d3",
+        "generate": 1.1994211900018854,
+        "validate": 0.3748599800019292
+      },
+      {
+        "task_id": 10002,
+        "status": "ERROR",
+        "error_type": "GenerationResourceError",
+        "error": "aggregate graph construction parameter or working memory limit exceeded"
+      },
+      {
+        "task_id": 20002,
+        "status": "NOT_RUN_AFTER_FAILURE"
+      }
+    ],
+    "measurement_status": "ERROR",
+    "profile_status": "NOT_REQUESTED",
+    "profile_self_top": [],
+    "profile_cumulative_top": []
+  }
+}

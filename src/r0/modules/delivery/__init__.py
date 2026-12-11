@@ -2,6 +2,7 @@
 
 from r0.modules.delivery.lib.contracts import Manifest as Manifest
 from r0.modules.delivery.lib.contracts import TaskSpec as TaskSpec
+from r0.modules.delivery.lib.events import content_digest as content_digest
 from r0.modules.delivery.lib.experiment import run_delivery_experiment as run_delivery_experiment
 from r0.modules.delivery.lib.recovery import compare_training_states as compare_training_states
 from r0.modules.delivery.lib.recovery import verify_delivery_recovery as verify_delivery_recovery
