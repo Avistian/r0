@@ -1,0 +1,165 @@
+"""Compose existing commands; preserve each command's raw metrics and audits."""
+
+from pathlib import Path
+from typing import Any
+
+
+def phase_steps(
+    phase: str, root: Path, resources: dict[str, Any], run: dict[str, Any]
+) -> list[dict[str, Any]]:
+    config = str(root / "run.json")
+    steps: list[dict[str, Any]] = []
+
+    def add(name: str, script: str, *args: str, report: str | None = None) -> None:
+        steps.append({"name": name, "script": script, "args": list(args), "report": report})
+
+    if phase == "cpu":
+        add(
+            "prepare-replay",
+            "prepared_training.py",
+            "prepare",
+            config,
+            "--inventory",
+            str(root / "replay"),
+        )
+        add(
+            "audit-inventory",
+            "prepared_training.py",
+            "audit",
+            config,
+            "--inventory",
+            str(root / "replay"),
+            "--out",
+            str(root / "inventory-audit.json"),
+            report="inventory-audit.json",
+        )
+        add(
+            "check-dimensions",
+            "modal_a100_qualification/check_inventory.py",
+            "--config",
+            config,
+            "--inventory",
+            str(root / "replay"),
+            "--out",
+            str(root / "dimensions.json"),
+            report="dimensions.json",
+        )
+        add(
+            "export-compact",
+            "prepared_training.py",
+            "compact",
+            config,
+            "--replay",
+            str(root / "replay"),
+            "--inventory",
+            str(root / "compact"),
+        )
+        add(
+            "prepare-rolling",
+            "prepared_training.py",
+            "rolling-prepare",
+            config,
+            "--inventory",
+            str(root / "rolling"),
+        )
+        return steps
+    if phase != "gpu":
+        raise ValueError("unknown qualification phase")
+    if resources["mode"] == "sustained":
+        add(
+            "supply",
+            "supply_benchmark.py",
+            "--target-run",
+            config,
+            "--device",
+            "cuda",
+            "--seconds",
+            str(resources["benchmark_seconds"]),
+            "--repetitions",
+            str(resources["repetitions"]),
+            "--batch-sizes",
+            str(run["batch_datasets"]),
+            "--min-datasets",
+            str(resources["minimum_datasets"]),
+            "--out",
+            str(root / "supply"),
+            report="supply/report.json",
+        )
+        add("supply-audit", "audit_supply_packet.py", str(root / "supply"))
+        add(
+            "delivery",
+            "delivery_benchmark.py",
+            "--target-run",
+            config,
+            "--device",
+            "cuda",
+            "--seconds",
+            str(resources["benchmark_seconds"]),
+            "--repetitions",
+            str(resources["repetitions"]),
+            "--out",
+            str(root / "delivery"),
+            report="delivery/report.json",
+        )
+        add("delivery-audit", "audit_delivery_packet.py", str(root / "delivery"))
+        add(
+            "delivery-cost",
+            "report_delivery_cost.py",
+            str(root / "delivery"),
+            "--pricing",
+            str(root / "delivery-pricing.json"),
+            "--out",
+            str(root / "delivery-cost.json"),
+            report="delivery-cost.json",
+        )
+    for mode in ("replay", "compact", "rolling"):
+        add(
+            f"train-{mode}",
+            "prepared_training.py",
+            "rolling-train" if mode == "rolling" else "train",
+            config,
+            "--inventory",
+            str(root / mode),
+            "--out",
+            str(root / f"train-{mode}"),
+            report=f"train-{mode}/report.json",
+        )
+    return steps
+
+
+def prepared_verdict(root: Path, *, mode: str) -> dict[str, Any]:
+    import json
+
+    cases = {}
+    for transport in ("replay", "compact", "rolling"):
+        folder = root / f"train-{transport}"
+        training = json.loads((folder / "report.json").read_text())
+        supply = json.loads((folder / "prepared-supply.json").read_text())
+        if training.get("status") != "PASS":
+            raise ValueError(f"{transport} training did not pass")
+        enough = (
+            supply.get("status") == "MEASURED"
+            and supply.get("measured_updates", 0) >= 8
+            and supply.get("seconds", 0) >= 60
+        )
+        cases[transport] = {
+            "training": "PASS",
+            "sustained_evidence": "MEASURED" if enough else "INSUFFICIENT_EVIDENCE",
+            "measured_updates": supply.get("measured_updates", 0),
+            "seconds": supply.get("seconds", 0),
+        }
+    return {
+        "status": "SMOKE_ONLY"
+        if mode == "smoke"
+        else (
+            "MEASURED"
+            if all(case["sustained_evidence"] == "MEASURED" for case in cases.values())
+            else "INSUFFICIENT_EVIDENCE"
+        ),
+        "transports": cases,
+        "gpu_busy_time": "See separate sampled GPU telemetry",
+        "storage_recommendation": "NOT_MEASURED",
+        "scope": (
+            "Actual frozen paths only; no maximum occupancy, cold-disk or learning-quality claim."
+        ),
+    }
