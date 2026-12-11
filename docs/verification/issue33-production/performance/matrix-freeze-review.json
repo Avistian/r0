@@ -1,0 +1,29 @@
+{
+  "source": "/home/avist/Projects/r0-matrix-freeze/src/r0/modules/priors/lib/joint_point_realization.py",
+  "base": "660ee482",
+  "source_sha256": "870fc87a3ddd4688e0967410a0df7b2afff2571f6744a8dc5d11095bac2ae3bc",
+  "numpy": "2.5.5",
+  "cases": {
+    "ieee-bits": "identical bits/types/errors/warnings",
+    "transpose": "identical bits/types/errors/warnings",
+    "negative-strides": "identical bits/types/errors/warnings",
+    "fortran": "identical bits/types/errors/warnings",
+    "strided": "identical bits/types/errors/warnings",
+    "unaligned": "identical bits/types/errors/warnings",
+    "broadcast": "identical bits/types/errors/warnings",
+    "readonly": "identical bits/types/errors/warnings",
+    "empty-rows": "identical bits/types/errors/warnings",
+    "empty-columns": "identical bits/types/errors/warnings",
+    "float32": "identical bits/types/errors/warnings",
+    "big-endian": "identical bits/types/errors/warnings",
+    "integer": "identical bits/types/errors/warnings",
+    "list": "identical bits/types/errors/warnings",
+    "one-dimensional": "identical bits/types/errors/warnings",
+    "three-dimensional": "identical bits/types/errors/warnings",
+    "scalar": "identical bits/types/errors/warnings",
+    "subclass": "identical bits/types/errors/warnings",
+    "objects": "identical bits/types/errors/warnings"
+  },
+  "status": "PASS",
+  "scope": "Small differential behavior checks, not a throughput or peak-RSS benchmark"
+}
