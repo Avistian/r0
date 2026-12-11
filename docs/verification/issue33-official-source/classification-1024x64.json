@@ -1,0 +1,179 @@
+{
+  "status": "PASS",
+  "task": "classification",
+  "adapter_commit": "b1e62ec3adedb9c3171adf2ae6a988610e526c1d",
+  "scope": "Functional only under parallel checks; not throughput or GPU evidence",
+  "shape": [
+    1024,
+    64
+  ],
+  "context_rows": 512,
+  "query_rows": 512,
+  "unique_tasks": 2,
+  "persistent_worker_starts": 1,
+  "exact_replay_after_intervening_task": true,
+  "exact_archive_roundtrip": true,
+  "native_generation_calls": 3,
+  "generator_identity": "97cb95f4c0e1d03652182de85e5e64c5b50270cde70530ea74622d1eb5653a3e",
+  "configuration": {
+    "adapter": "official-tabiclv2-v1",
+    "source_commit": "5cbfd7911897f727e858bafab0ebc4eca513a97c",
+    "checkout": "/tmp/r0-tabicl-official-5cbfd79",
+    "rows": 1024,
+    "features": 64,
+    "context_rows": 512,
+    "count": 2,
+    "seed": 173,
+    "task": "classification",
+    "max_classes": 2,
+    "dependency_paths": [
+      "/home/avist/.cache/uv/archive-v0/nzWpy-rqtHbjsH_vrM-On",
+      "/home/avist/.cache/uv/archive-v0/G8Ru9xyaDAFXwG4QYv_q6",
+      "/home/avist/.cache/uv/archive-v0/hDuW3Ah8R3_x1Y3NHaPrZ"
+    ],
+    "startup_seconds": 30.0,
+    "task_seconds": 120.0,
+    "rss_bytes": 4294967296,
+    "max_transport_bytes": 536870912
+  },
+  "upstream_provenance": {
+    "environment": {
+      "module_files": {
+        "einops": "/home/avist/.cache/uv/archive-v0/nzWpy-rqtHbjsH_vrM-On/einops/__init__.py",
+        "numpy": "/home/avist/Projects/r0/.venv/lib/python3.12/site-packages/numpy/__init__.py",
+        "psutil": "/home/avist/.cache/uv/archive-v0/G8Ru9xyaDAFXwG4QYv_q6/psutil/__init__.py",
+        "scipy": "/home/avist/Projects/r0/.venv/lib/python3.12/site-packages/scipy/__init__.py",
+        "sklearn": "/home/avist/Projects/r0/.venv/lib/python3.12/site-packages/sklearn/__init__.py",
+        "tabicl": "/tmp/r0-tabicl-official-5cbfd79/src/tabicl/__init__.py",
+        "torch": "/home/avist/Projects/r0/.venv/lib/python3.12/site-packages/torch/__init__.py"
+      },
+      "network": "Python socket audit blocked; offline flags enabled",
+      "python": "3.12.3 (main, Nov 25 2026, 18:13:16) [GCC 13.3.0]",
+      "threads": 1,
+      "versions": {
+        "einops": "0.8.2",
+        "joblib": "1.6.0",
+        "numpy": "2.5.5",
+        "psutil": "7.2.2",
+        "scikit-learn": "1.9.1",
+        "scipy": "1.18.1",
+        "threadpoolctl": "3.8.0",
+        "torch": "2.15.0+cpu",
+        "xgboost-cpu": "3.4.1"
+      }
+    },
+    "native_settings": {
+      "config": {
+        "add_gaussian_noise": false,
+        "allow_act_warping": false,
+        "allow_kumaraswamy_warping": true,
+        "cat_modes": "default",
+        "cauchy_dag_offset": 0.0,
+        "disallow_y_warping": false,
+        "ensure_iid": false,
+        "fct_types": "default",
+        "filter_unpredictable_datasets": true,
+        "filter_unpredictable_graphs": true,
+        "max_discretization_cardinality": 256,
+        "max_n_nodes": 32,
+        "meta_sampling_mode": "meta",
+        "min_n_nodes": 2,
+        "multi_fct_types": "default",
+        "random_matrix_types": "default",
+        "random_weights_types": "simple",
+        "remove_trivial_datasets": false,
+        "seq_lens_multiple_of": 1,
+        "subsample_feature_nodes": true,
+        "trivial_dataset_threshold": 0.05,
+        "use_corrected_cat_meta_sampling": false,
+        "use_corrected_cat_sizes": false,
+        "use_corrected_num_converters": false,
+        "use_node_feature_importance": true,
+        "use_node_importance": true,
+        "use_node_l2_norm": true
+      },
+      "prior": {
+        "batch_size": 1,
+        "batch_size_per_gp": 1,
+        "device": "cpu",
+        "max_classes": 2,
+        "max_features": 64,
+        "max_seq_len": 1024,
+        "max_train_size": 513,
+        "min_features": 64,
+        "min_train_size": 512,
+        "n_jobs": 1,
+        "num_threads_per_generate": 1,
+        "prior_type": "graph_scm",
+        "regression": false
+      }
+    },
+    "source_commit": "5cbfd7911897f727e858bafab0ebc4eca513a97c"
+  },
+  "tasks": [
+    {
+      "task_id": 0,
+      "seed_receipt": {
+        "numpy": [
+          959557719,
+          79084986,
+          415469266,
+          3689502254,
+          2376923141,
+          2601472668,
+          1837038050,
+          782428203
+        ],
+        "python": 38855762745422842510377571151946490590849941783639740184946550205668956989413,
+        "sha256": "868cb713f78a99effbfc43e43d197169386e8e9518c63cf2e81ed5a39b3a860f",
+        "torch": 1162073255424352774
+      },
+      "active_features": 64,
+      "native_class_codes": [
+        0,
+        1
+      ],
+      "native_x_sha256": "351ca686fe58a9981ad939a81d0eb3b27147b506ffa7ab779b980b82cf34992b",
+      "native_y_sha256": "f883cf4954229834655d3974d1c051ee2495a3bdccda4791f4d272d8e6764bc3",
+      "canonical_x_sha256": "1393dbc40351638e631d2d2a3bf948c354641160e8fd6bac932965d16739dce8",
+      "canonical_y_sha256": "f883cf4954229834655d3974d1c051ee2495a3bdccda4791f4d272d8e6764bc3",
+      "native_input_dtype": "float32",
+      "oracle": "UNAVAILABLE",
+      "source_task_id": "ee2d6ed08bd028ed22211efe2f75788e1886ceb68b8388b84fa2de2b0a630230",
+      "episode_id": "42d5032babc017b0ac99c03657da3725b9489179d42e0ff9c64d413cfbc3daea"
+    },
+    {
+      "task_id": 1,
+      "seed_receipt": {
+        "numpy": [
+          1546700425,
+          3876192381,
+          2686024430,
+          3901258793,
+          2869897525,
+          3088443984,
+          3748118096,
+          3110935368
+        ],
+        "python": 88633317620720430553983984220692506279074077486946145507619333382967607959375,
+        "sha256": "96a9af3cc9ed2b1c5e00e12c0045f7207f62e76049f649f5d7f7fc9a5b0a21c8",
+        "torch": 12205277805536642670
+      },
+      "active_features": 55,
+      "native_class_codes": [
+        0,
+        1
+      ],
+      "native_x_sha256": "64b68bd92efc439564b41cfa141a1dfc5ec532816181b9557b9bf4112d12b08a",
+      "native_y_sha256": "40ac488a12ff3d7cbff58036dd244c473e33e818ec40e09b71597ddc69f49c91",
+      "canonical_x_sha256": "a0ca8b82ae5d6c89432967b4bae30056150a445da91f7cedb2a4131c3012eb1c",
+      "canonical_y_sha256": "40ac488a12ff3d7cbff58036dd244c473e33e818ec40e09b71597ddc69f49c91",
+      "native_input_dtype": "float32",
+      "oracle": "UNAVAILABLE",
+      "source_task_id": "5f5137a73053be1ff79d793b0ea209d4f2429195bc425274d037ad87d3715f7d",
+      "episode_id": "869247743e5664b364599750528f8add5f4e5c6267066236e4413153d5cd63f7"
+    }
+  ],
+  "archive_sha256": "bbbc2320362e4bc0f8bfa5007eb5400813d0df6e29511529a0f08fa5cd9e1080",
+  "harness_sha256": "b8ed60d5200b0bbd19fae101150d0802b511acd63f9efe7dad404a73ae72e8c2"
+}

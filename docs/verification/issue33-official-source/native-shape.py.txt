@@ -1,0 +1,64 @@
+"""Functional adapter check at comparison dimensions; not a timing benchmark."""
+
+import hashlib
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+import torch
+
+from r0.modules import generation as g
+
+out = Path(sys.argv[1])
+out.mkdir(parents=True, exist_ok=False)
+dependencies = tuple(Path('/home/avist/.cache/uv/archive-v0') / item for item in (
+    'nzWpy-rqtHbjsH_vrM-On', 'G8Ru9xyaDAFXwG4QYv_q6', 'hDuW3Ah8R3_x1Y3NHaPrZ',
+))
+adapter_commit = subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip()
+for kind in ('regression', 'classification'):
+    config = g.TabICLv2Config(
+        checkout=Path('/tmp/r0-tabicl-official-5cbfd79'), dependency_paths=dependencies,
+        rows=1024, features=64, context_rows=512, count=2, max_classes=2, task=kind,
+    )
+    with g.TabICLv2Generator(config) as generator:
+        tasks = generator.generate_batch(0, 2)
+        replay = generator.generate(0)
+        assert replay.source_task_id == tasks[0].source_task_id
+        assert torch.equal(replay.inputs, tasks[0].inputs)
+        assert torch.equal(replay.targets, tasks[0].targets)
+        archive = out / f'{kind}.zip'
+        archive_receipt = g.save_group(
+            archive, list(enumerate(tasks)), max_bytes=8 * 1024**2,
+        )
+        loaded = tuple(g.load_group(archive))
+        for original, restored in zip(tasks, loaded, strict=True):
+            assert original.episode() == restored.episode()
+            assert torch.equal(original.inputs, restored.inputs)
+            assert original.scores.shape == restored.scores.shape == (1024, 0)
+            assert restored.probabilities is None
+        receipts = [json.loads(task.recipe_json) for task in tasks]
+        metrics = generator.metrics
+        identity = generator.identity
+    result = {
+        'status': 'PASS', 'task': kind, 'adapter_commit': adapter_commit,
+        'scope': 'Functional only under parallel checks; not throughput or GPU evidence',
+        'shape': [1024, 64], 'context_rows': 512, 'query_rows': 512,
+        'unique_tasks': 2, 'persistent_worker_starts': metrics['worker_starts'],
+        'exact_replay_after_intervening_task': True, 'exact_archive_roundtrip': True,
+        'native_generation_calls': 3, 'generator_identity': identity,
+        'configuration': config.document(), 'upstream_provenance': receipts[0]['source'],
+        'tasks': [
+            {key: receipt[key] for key in (
+                'task_id', 'seed_receipt', 'active_features', 'native_class_codes',
+                'native_x_sha256', 'native_y_sha256', 'canonical_x_sha256',
+                'canonical_y_sha256', 'native_input_dtype', 'oracle',
+            )}
+            | {'source_task_id': task.source_task_id, 'episode_id': task.episode_id}
+            for task, receipt in zip(tasks, receipts, strict=True)
+        ],
+        'archive_sha256': hashlib.sha256(archive.read_bytes()).hexdigest(),
+        'harness_sha256': hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
+    }
+    (out / f'{kind}-1024x64.json').write_text(json.dumps(result, indent=2) + '\n')
+    print(kind, '1024x64 PASS', flush=True)

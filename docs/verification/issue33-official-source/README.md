@@ -19,6 +19,26 @@ native receipt.
 | [Regression](regression.json) | 32 × 4 | 16 / 16 | Exact task 0 after task 1 | Exact episode, unavailable scores preserved | 2 updates, 4 fresh task IDs |
 | [Classification](classification.json) | 32 × 4 | 16 / 16 | Exact task 0 after task 1 | Exact episode, unavailable scores preserved | 2 updates, 4 fresh task IDs |
 
+A separate actual-source check used the comparison dimensions, **1024 × 64 with
+512 context and 512 query rows**, at adapter commit `b1e62ec3`. Both
+[regression](regression-1024x64.json) and
+[binary classification](classification-1024x64.json) passed with two distinct
+task IDs, exact task-0 replay after task 1, and exact saved-group roundtrips for
+both tasks. Each case used one persistent worker for all three generation calls.
+No trainer or GPU measurement was repeated at this shape. These are functional
+checks under concurrent verification, not new timing comparisons. Their
+[exact harness](native-shape.py.txt) hashes itself into the output and is run as:
+
+```sh
+PYTHONPATH=src /home/avist/Projects/r0/.venv/bin/python \
+  docs/verification/issue33-official-source/native-shape.py.txt \
+  /tmp/r0-official-1024-functional
+```
+
+Use a new output directory to repeat. The seed receipt is the adapter's
+domain-separated task protocol, so matching dimensions does not imply matching
+the earlier benchmark's numerical draws.
+
 Graph overlap and empirical dataset filters/retries remain enabled. Native
 classification allows up to three classes and validates actual vocabulary in
 both splits. Canonical arrays preserve upstream float32 values as float64;
