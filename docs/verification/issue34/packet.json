@@ -1,0 +1,61 @@
+{
+  "acceptable_regression": 0.01,
+  "analysis_version": "mae-v1",
+  "baseline_use": "descriptive-only",
+  "candidates": [
+    "control",
+    "extra"
+  ],
+  "ceiling_cents": 16,
+  "checkpoint_rule": "last completed update",
+  "classification": "exploratory",
+  "code": "5a72b66440efae420482c1b6c8772409f2063b04",
+  "comparison": "fixture-34",
+  "contrast": "one versus two updates",
+  "dataset_roles": {
+    "fixture": "development"
+  },
+  "environment": "fixture-cpu-v1",
+  "estimate_cents": {
+    "generation": 1,
+    "rejects": 1,
+    "storage": 1,
+    "training": 2,
+    "transfer": 1,
+    "validation": 1
+  },
+  "exposure": {
+    "query_targets": 4,
+    "shapes": {
+      "2x1": 2
+    },
+    "tasks": 2
+  },
+  "failure_policy": "retry only after confirmed infrastructure failure",
+  "family_law": "linear-v1",
+  "gpu": "none",
+  "hypothesis": "extra updates lower MAE",
+  "improvement": 0.1,
+  "looks": [
+    2
+  ],
+  "max_retries": 1,
+  "max_steps": 2,
+  "max_wall_minutes": 2,
+  "protocol_sha256": "e05aefe5d49cbddd3c2a4b57db5904bca33e61b086391615b828f2cbacc9f1d0",
+  "question": "Does increasing exposure reduce fixture MAE?",
+  "seeds": {
+    "evaluation": [
+      14
+    ],
+    "task": [
+      13
+    ],
+    "training": [
+      12
+    ]
+  },
+  "source_version": "controlled-v1",
+  "stop_rule": "stop at the first time, cost or exposure limit",
+  "version": 1
+}
