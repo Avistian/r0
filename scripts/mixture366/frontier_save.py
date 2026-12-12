@@ -27,14 +27,14 @@ def write(out, fields, rows):
         writer.writerows(rows)
 
 
-def frontier(root, out, seeds):
+def frontier(root, out, seeds, expected=12881):
     panels = [read(root / f"external-{s}.csv") for s in seeds]
     synth = [read(root / f"synthetic-{s}.csv") for s in seeds]
     names = sorted(set.intersection(*(set(p) for p in panels)))
     if any(list(a) != list(b) for a, b in zip(panels, synth, strict=True)):
         raise ValueError("unmatched candidates")
     fields = list(panels[0]["native"])
-    if len(fields) != 9 or len(names) != 12881:
+    if len(fields) != 9 or len(names) != expected:
         raise ValueError("incomplete population")
     totals = np.array([[[int(p[n][k]) for k in fields] for n in names] for p in panels])
     scores = totals.sum(axis=0)
