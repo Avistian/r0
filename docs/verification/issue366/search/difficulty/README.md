@@ -1,5 +1,7 @@
 # Does adding noise improve the training mixture?
 
+[Follow-up experiment separating label noise, column removal and visible-input targets](ablation.md)
+
 **Keep the seven-family fallback from the [four-panel comparison](../robust/README.md).
 Eligibility stays on HOLD.** Adding label noise only to graph classification
 won the discovery search but missed the 85% coverage threshold on the
