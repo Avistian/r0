@@ -1,0 +1,82 @@
+{
+ "fallback": "none/2212110",
+ "screen_leader": "none/2212110",
+ "prior": "balanced6/0000000",
+ "status": "HOLD",
+ "confirmation_margins": {
+  "none/2212110": -0.027255999999999947,
+  "balanced6/0000000": -0.03592099999999998
+ },
+ "base": "e3c7475b0d519344395254b7fcee072d226f6e72f60ea6282a837f63ff857201",
+ "laws": {
+  "graph-augmented": "curved",
+  "additive": "curved",
+  "quadratic": "unmasked",
+  "periodic": "curved",
+  "soft-routing": "unmasked",
+  "partition": "unmasked",
+  "factor": "incumbent"
+ },
+ "substitutions": null,
+ "panels": {
+  "36710": 32400,
+  "36720": 36000,
+  "36730": 39600
+ },
+ "slot_seed": 36641,
+ "hashes": {
+  "36710/anchor.jsonl": "7e3cf0faf6262966144be3fafc802d01cbb5edba21eddaf4d0acd980a1df682e",
+  "36710/baseline.jsonl": "fa8bb2189b6c2005905f74a1a05d657dca786b21ed660affa5bb73f23e219ef4",
+  "36710/catalogue.jsonl": "8e525550b88cb8aed9a1afe2d92635554e5796f6a13a0c1e7df1f83c9368540a",
+  "36710/variants.jsonl": "16e6c971501a1b1c370066c01c9f542fcc850454905b3e10ba174575c1457bf7",
+  "36720/anchor.jsonl": "4f99554ba221e51cd3bd398a46825f989a29f670ae502725573fbc8c44e2c7fb",
+  "36720/baseline.jsonl": "52502825adabf761b4119a37cb9f8e868cbd97dba81f806d09d1e02030974747",
+  "36720/catalogue.jsonl": "915cf639dd1db3dfabc7d98c1ea2e525369e43f681ff446e6f7f0ccb9ece4034",
+  "36720/variants.jsonl": "190f4dae10adca7b81b3f966189dabfae309010a5a12bdcec6ffc9d3bada1abb",
+  "36730/anchor.jsonl": "3489f864dc5fd15fe7ea76e21552249f9aead9feaa604aea6ba3a2e52f269200",
+  "36730/baseline.jsonl": "41376a0e5ee29a68ec04cda836c9f3eb6da8c96d6daaf521fada2a4ea82560c9",
+  "36730/catalogue.jsonl": "4f3e392eede98786eaf72a1a55b038eb9ea8ded828f54fd59d0c0de677dbb41a",
+  "36730/variants.jsonl": "b7cc2797e4f676f7bfa28f7f309f12d3400f0ac70e5da43c93a92f1075c5dd33"
+ },
+ "freeze": "1ad057df746448508d15efd6253321d579ada88b38058518f56a9303f8ab4915",
+ "confirmation_breadth": {
+  "structure": {
+   "cells": 419,
+   "entropy_effective": 277.8,
+   "collision_effective": 187.56,
+   "largest": 0.01745
+  },
+  "behavior": {
+   "cells": 338,
+   "entropy_effective": 206.66,
+   "collision_effective": 137.58,
+   "largest": 0.02356
+  },
+  "curve": [
+   [
+    100,
+    78,
+    81
+   ],
+   [
+    250,
+    169,
+    155
+   ],
+   [
+    500,
+    266,
+    224
+   ],
+   [
+    1146,
+    419,
+    338
+   ]
+  ],
+  "pair": [
+   45624,
+   45648
+  ]
+ }
+}

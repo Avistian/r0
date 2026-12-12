@@ -1,5 +1,7 @@
 # Which mixture should we carry into #367?
 
+> **Historical result.** See the [latest decision](../robust/README.md) for the next two searches and TabArena diagnostics.
+
 **Keep balanced6 as the fallback. Eligibility remains HOLD.** The 11-family
 mix cleared the four synthetic limits on this panel. It tied the independent
 native baseline on nine CC18 datasets and trailed on the expanded
