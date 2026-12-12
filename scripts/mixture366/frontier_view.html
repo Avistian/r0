@@ -22,26 +22,42 @@ footer{justify-content:space-between;align-items:center}details{padding:14px 18p
 <p>Find recipes that improve one measure only by giving up another. Each frontier keeps tied recipes. A recipe qualifies for the frontier when no other recipe matches or beats every selected measure and improves at least one.</p>
 </header>
 <section class="box">
-<nav>
+<nav inert>
 <label>Panels<select id="period"><option value="6">Six panels</option><option value="4">First four</option></select></label>
 <label>Frontier<select id="view"><option value="all">All nine measures</option><option value="metadata">Metadata only</option><option value="rows">Feature rows only</option><option value="classification">Classification</option><option value="regression">Regression</option><option value="full">All recipes</option></select></label>
 <label>Comparison<select id="mode"><option value="">Panel means</option><option value="floor_">Worst panel per measure</option><option value="passing_">Means after synthetic gates</option></select></label>
 <label>Find recipe<input type="search" id="search" placeholder="visible/00000" autocomplete="off"></label>
+<label hidden id="quick">Frozen plans<select id="pick"><option value="">All recipes</option><option value="shortlist">Compare four</option></select></label>
 <button id="export">Export CSV</button>
 </nav>
 <div class="table"><table><thead id="head"></thead><tbody id="body"></tbody></table></div>
-<footer><span id="status" role="status"></span><button id="prev">Previous</button><button id="next">Next</button></footer>
+<footer><span id="status" role="status">Opening the offline results…</span><button id="prev">Previous</button><button id="next">Next</button></footer>
 </section>
 <p>Blue headers show profile matches. Amber headers use actual local feature rows. C and R mean classification and regression. Counts average 100 matched subsamples per panel. Higher is better except for weak share. Click a heading to sort. Search filters the current list.</p>
 <p>Pass counts refer to primary synthetic thresholds. A full pass count does not establish predictive quality, I2 speed or production eligibility. CC18 is included in OpenML. Other panels may overlap.</p>
 <details class="box" open><summary>Read a recipe</summary>
 <p><b>visible/00000</b> is the retained seven-family fallback. The five digits apply to additive, quadratic, periodic, soft-routing and partition in order. Graph and factor stay fixed. 0 keeps the fallback. 1 uses masking and quantization. 2 generates the target after a random column reduction. 3 combines 2 with 1. 4 exposes up to four context-diverse columns before generating targets. 5 combines 4 with 1. Operations apply only to assigned slots.</p>
 <p>For a pooled recipe such as <b>pool/2111112/relative/1008</b>, two adjacent panels share one delivery from 2,400 proposals. The digits select response laws. The method and delivery count follow. Raw pass and weak rates include all proposals. Matched comparisons use the same sample sizes as the original single-panel recipes.</p>
+<p id="mixkey" hidden>For <b>mix/1008/10-1-0-4/0-25-12</b>, 1008 is the delivery size. Classification uses a 10% context signal threshold, shape policy 1, 0% noise routing and neighbor 4. Regression uses shape 0, 25% noise routing and neighbor 12. Shape codes follow the visible policies above. The four frozen plans were selected on synthetic data.</p>
 <p>The difficulty prefix adds noise or input changes by family. The none, balanced6 and plus6 prefixes refer to earlier response and catalogue experiments. See the accompanying recipe key. Benchmarks were inspected after synthetic search and cannot be used as an independent test of a recipe selected here.</p>
 </details>
 </main>
 <script>
-const data=__DATA__;
+let data=__DATA__;
+const picks=__PICKS__;
+async function openTables(){
+ if(typeof data==='string'){
+ const bytes=Uint8Array.from(atob(data),c=>c.charCodeAt(0));
+ data=JSON.parse(await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).text());
+ }
+ if(Object.keys(picks).length){
+ $('quick').hidden=false;$('mixkey').hidden=false;
+ for(const [name,id] of Object.entries(picks)) $('pick').add(new Option(name,id));
+ $('pick').oninput=()=>{$('view').value='full';$('mode').value='';$('search').value='';render()};
+ }
+ document.querySelector('nav').inert=false;
+ render();
+}
 const $=id=>document.getElementById(id);
 const labels=['Recipe','Pass','Min C','Min R','Min ET','Max weak','Min delivered','OpenML C /394','CC18 C /72','Beyond C /98','Arena C /38','Rows C /14','OpenML R /103','Beyond R /44','Arena R /13','Rows R /3'];
 let sort=7,dir=-1,page=0,rows=[],header=[];
@@ -50,7 +66,8 @@ function render(reset=true){
  if(reset)page=0;
  const k=+$('period').value,v=$('view').value,m=$('mode').value,q=$('search').value.toLowerCase();
  header=data[k][0];const ix=header.indexOf(m+v);
- rows=data[k].slice(1).filter(r=>(v==='full'?(m!=='passing_'||+r[1]===k):+r[ix]===1)&&r[0].includes(q));
+ const pick=$('pick').value,shortlist=new Set(Object.values(picks));
+ rows=data[k].slice(1).filter(r=>(v==='full'?(m!=='passing_'||+r[1]===k):+r[ix]===1)&&r[0].includes(q)&&(!pick||(pick==='shortlist'?shortlist.has(r[0]):r[0]===pick)));
  const column=i=>i>=7&&m==='floor_'?i+9:i;
  const j=column(sort);
  rows.sort((a,b)=>dir*(j?+a[j]-b[j]:a[0].localeCompare(b[0]))||a[0].localeCompare(b[0]));
@@ -66,8 +83,8 @@ function render(reset=true){
  $('prev').disabled=!page;$('next').disabled=(page+1)*50>=rows.length;$('export').disabled=!rows.length;
  document.querySelector('.table').scrollTop=0;
 }
-for(const id of ['period','view','mode','search'])$(id).oninput=()=>render();
+for(const id of ['period','view','mode','search'])$(id).oninput=()=>{if(id==='search')$('pick').value='';render()};
 $('prev').onclick=()=>{page--;render(false)};$('next').onclick=()=>{page++;render(false)};
 $('export').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([[header,...rows].map(r=>r.join(',')).join('\n')+'\n'],{type:'text/csv'}));a.download='r0-'+$('period').value+'-'+$('mode').value+$('view').value+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
-render();
+openTables().catch(e=>{$('status').textContent='Could not open this file. Use a recent browser with gzip support.';console.error(e)});
 </script></html>

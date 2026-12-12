@@ -21,14 +21,14 @@ METHODS = ("random", "farthest", "uniform", "local", "balanced", "density") + ME
 FLOORS = [1, 0.01, 0.01, 0.01, 0.01, 0.001, 0.01, 0.001]
 
 
-def order(features, method):
+def order(features, method, *, neighbors=12):
     """Select without consulting the reference, scores, labels or query features."""
     n = len(features)
     if method == "random":
         return np.random.default_rng(36801).permutation(n)
     x = features / np.maximum(features.std(0), FLOORS)
     dist = cdist(x, x, "sqeuclidean")
-    radius = np.maximum(np.partition(dist, 12, axis=1)[:, 12], 1e-10)
+    radius = np.maximum(np.partition(dist, neighbors, axis=1)[:, neighbors], 1e-10)
     if method in MEDOIDS:
         # Cover the candidate population itself. No separate reference enters.
         if method.startswith("cover"):
@@ -70,7 +70,7 @@ def order(features, method):
         return np.asarray(ids)
     if method == "uniform":
         kernel = np.exp(-dist / np.median(radius))
-    elif method in ("local", "balanced", "density") + MEDOIDS:
+    elif method in ("local", "balanced", "density"):
         power = {"local": 1.0, "balanced": 0.5, "density": 1.5}[method]
         scale = np.median(radius) * (radius / np.median(radius)) ** power
         kernel = np.exp(-dist / np.sqrt(np.outer(scale, scale)))
