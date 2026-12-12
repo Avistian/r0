@@ -95,6 +95,12 @@ def summarize(root):
                 for k in external[0][name]
             }
         summary["width" if width else "allocation"] = results
+    budgets = [read(root / "width" / str(pair[0]) / "budget.json") for pair in PAIRS]
+    summary["width_budgets"] = budgets
+    for name in ("width-incumbent", "width-breadth"):
+        summary["width"][name]["fixed_quota_pass"] = summary["width"][name]["pass"] and all(
+            b["slots"] == [954, 24, 30] for b in budgets
+        )
     save(root / "decision.json", dict(**summary, files=files, status="PRODUCTION_HOLD"))
 
 

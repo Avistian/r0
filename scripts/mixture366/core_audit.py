@@ -12,6 +12,7 @@ from core_share import role
 from effective import validate
 from portfolio import ledger
 from robust_report import metrics, save
+from width_audit import budget
 from width_draw import OFFSETS
 
 
@@ -64,8 +65,11 @@ def audit(args):
                     else "curved"
                 )
             fixed = []
+            _, small, big = budget(extra, args.adaptive)
             for task, m in zip(TASKS, (2, 1), strict=True):
-                for narrow, total in ((True, 24), (False, 30)):
+                for narrow, total in ((True, small), (False, big)):
+                    if total == 0:
+                        continue
                     group = [
                         r
                         for r in extra
@@ -75,7 +79,7 @@ def audit(args):
                         matrix(group, False), "relative", neighbors=min(12, len(group) - 1)
                     )
                     fixed.extend(group[i] for i in ranked[: total * m // 3])
-            if len(fixed) != 54:
+            if len(fixed) != small + big:
                 raise ValueError("insufficient width slots")
             variants["width"] = base, extra, fixed
         folder = args.out / str(pair[0])
@@ -122,4 +126,5 @@ if __name__ == "__main__":
         p.add_argument(key, type=Path)
     p.add_argument("paths", type=Path, nargs=3)
     p.add_argument("--pairs", type=int, nargs="+", default=[36840, 36860, 36910, 36930])
+    p.add_argument("--adaptive", action="store_true")
     audit(p.parse_args())

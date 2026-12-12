@@ -14,12 +14,15 @@ from r0.modules.delivery import read_compact_episode
 
 
 def reconcile(root, out):
+    refs = {r["address"]: r for _, _, rows in fresh(root, 1) for r in rows}
+    verify(out, root / "fresh/36810-delivery.csv", refs)
+
+
+def verify(out, delivery, refs):
     info = json.loads((out / "storage.json").read_bytes())
     trace = out / "trace.jsonl"
-    delivery = root / "fresh/36810-delivery.csv"
     if info["trace"] != digest(trace) or info["delivery"] != digest(delivery):
         raise ValueError("unmatched receipt")
-    refs = {r["address"]: r for _, _, rows in fresh(root, 1) for r in rows}
     previous = 0
     sizes = {}
     files = set()

@@ -22,13 +22,20 @@ from r0.modules.generation import TrainingMixture
 
 
 def export(job):
-    out, r = job
+    out, r, variant = job
     i, f, k = r["address"], r["family"], r["setting"]
     start = time.monotonic()
     produce((out / "native", i))
     info, x, y = native(out, i)
     raw_s = time.monotonic() - start
-    if f in ("factor", "graph-augmented"):
+    if variant:
+        from breadth_confirm import signal, transform
+
+        quality = signal(x, y) if i % 3 and f == "graph-augmented" else None
+        x, y, operation = transform(x, y, i, f, k, variant[r["task"]], quality)
+        if (operation, quality) != (r["operation"], r["signal"]):
+            raise ValueError("changed response law")
+    elif f in ("factor", "graph-augmented"):
         y = curved(x, y, i, f)
     else:
         _, y = response(x, y, i, f, k)
@@ -68,13 +75,17 @@ def measure(upstream, root, out):
         raise ValueError("set PYTHONHASHSEED=0")
     install(upstream.resolve())
     data = [r for _, _, rows in fresh(root, 1) for r in rows]
+    prepare(out, data, root / "fresh/36810-delivery.csv")
+
+
+def prepare(out, data, delivery, *, variant=None, selector=None):
     (out / "native").mkdir(parents=True)
     (out / "spool").mkdir()
     trace = out / "trace.jsonl"
     raw = []
     start = time.monotonic()
     with trace.open("x") as stream, mp.get_context("fork").Pool(8) as pool:
-        for record in pool.imap_unordered(export, ((out, r) for r in data)):
+        for record in pool.imap_unordered(export, ((out, r, variant) for r in data)):
             record["elapsed_s"] = time.monotonic() - start
             raw.append(record)
             print(json.dumps(record, allow_nan=False), file=stream, flush=True)
@@ -82,9 +93,8 @@ def measure(upstream, root, out):
                 print(len(raw), flush=True)
     generated = time.monotonic() - start
     raw.sort(key=lambda r: r["address"])
-    selected = dict(selections(raw, "relative"))[1008]
+    selected = selector(raw) if selector else dict(selections(raw, "relative"))[1008]
     wall = time.monotonic() - start
-    delivery = root / "fresh/36810-delivery.csv"
     with delivery.open() as stream:
         ids = [r["identity"] for r in csv.DictReader(stream) if int(r["delivered"])]
     if ids != [r["identity"] for r in selected] or len(set(ids)) != 1008:

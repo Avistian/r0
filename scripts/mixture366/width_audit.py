@@ -15,7 +15,21 @@ from robust_report import metrics, save
 from width_draw import OFFSETS
 
 
-def extend(base, extra, seed):
+def budget(extra, adaptive):
+    slots = []
+    for narrow, target in [(True, 24), (False, 30)]:
+        available = [r for r in extra if r["accepted"] and (r["width"] == 4) == narrow]
+        units = min(
+            sum(r["task"] == task for r in available) // m
+            for task, m in zip(TASKS, (2, 1), strict=True)
+        )
+        slots.append(min(target, 3 * units))
+    if not adaptive and slots != [24, 30]:
+        raise ValueError("insufficient accepted pool for fixed width quotas")
+    return 1008 - sum(slots), *slots
+
+
+def extend(base, extra, seed, *, adaptive=False):
     removed = set(np.random.default_rng(seed).permutation(200)[:10])
     short = [r for j, r in enumerate(base) if j // 12 not in removed]
     if len(short) != 2280 or len(extra) != 120:
@@ -23,8 +37,11 @@ def extend(base, extra, seed):
     narrow = [r for r in extra if r["width"] == 4]
     wide = [r for r in extra if r["width"] > 4]
     chosen = []
+    limits = budget(extra, adaptive)
     for task, m in zip(TASKS, (2, 1), strict=True):
-        for group, n in [(short, 954), (narrow, 24), (wide, 30)]:
+        for group, n in zip((short, narrow, wide), limits, strict=True):
+            if not n:
+                continue
             part = [r for r in group if r["accepted"] and r["task"] == task]
             count = n * m // 3
             if len(part) < count:
@@ -62,10 +79,17 @@ def audit(args):
         for name in plans:
             new = "width-" + name
             raw[new], inventories[new] = extend(
-                raw[name], extra[idx * 120 : (idx + 1) * 120], 36906 + idx
+                raw[name], extra[idx * 120 : (idx + 1) * 120], 36906 + idx, adaptive=args.adaptive
             )
         dest = args.out / str(pair[0])
         dest.mkdir()
+        save(
+            dest / "budget.json",
+            dict(
+                adaptive=args.adaptive,
+                slots=budget(extra[idx * 120 : (idx + 1) * 120], args.adaptive),
+            ),
+        )
         stats = {}
         for name, selected in inventories.items():
             addresses = {r["address"] for r in selected}
@@ -87,4 +111,5 @@ if __name__ == "__main__":
         p.add_argument(key, type=Path)
     p.add_argument("paths", type=Path, nargs=3)
     p.add_argument("--pair", type=int, choices=[36910, 36930])
+    p.add_argument("--adaptive", action="store_true")
     audit(p.parse_args())
