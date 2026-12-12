@@ -1,0 +1,24 @@
+{
+ "best": "1375278cc2a97148e90969161ca478d53a1c7b40ee6211f6e9911062a595a314",
+ "distinct": 3600,
+ "panels": {
+  "36710": {
+   "proposed": 1200,
+   "materialized": 1200,
+   "delivered": 1157,
+   "errors": {}
+  },
+  "36720": {
+   "proposed": 1200,
+   "materialized": 1200,
+   "delivered": 1155,
+   "errors": {}
+  },
+  "36730": {
+   "proposed": 1200,
+   "materialized": 1200,
+   "delivered": 1146,
+   "errors": {}
+  }
+ }
+}
