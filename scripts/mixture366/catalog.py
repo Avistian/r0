@@ -16,7 +16,8 @@ from r0.modules.generation import TrainingMixture
 
 
 def evaluate(job):
-    root, seed, i = job
+    root, seed, i, *option = job
+    hard = not option or option[0] == "argmax"
     plan = TrainingMixture("control", seed=seed)
     proposal = plan.proposal(i)
     path = root / "control" / f"{i:05d}"
@@ -45,7 +46,7 @@ def evaluate(job):
             int(np.nanmax(c)) + 1 if k in ("categorical", "ordinal", "binary") else 0
             for k, c in zip(data["types"], x.T, strict=True)
         )
-    if i % 3 and prob.size:
+    if hard and i % 3 and prob.size:
         if prob.shape[0] != len(y) or np.any(prob < 0) or not np.allclose(prob.sum(1), 1):
             raise ValueError("invalid probability array")
         target = prob.argmax(1)
@@ -68,7 +69,7 @@ def evaluate(job):
         accepted=table.accepted,
         delivered=table.accepted,
         raw_ceiling=table.original_ceiling,
-        ceiling=1.0 if table.original_ceiling is not None else None,
+        ceiling=1.0 if hard and table.original_ceiling is not None else table.original_ceiling,
         scores=scores(table.x, table.y, table.context, table.classification),
         pvalue=table.pvalue,
         audit_rss_kib=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss,
@@ -77,7 +78,7 @@ def evaluate(job):
 
 
 def validate(rows, seed):
-    blocks = 2 if seed == 366 else 1
+    blocks = 2 if seed != 36640 else 1
     counts = Counter((r["family"], r["address"] % 12) for r in rows)
     expected = {(f, slot): blocks for f in TrainingMixture("control").weights for slot in range(12)}
     if counts != expected or any(
@@ -91,10 +92,13 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("root", type=Path)
     parser.add_argument("out", type=Path)
-    parser.add_argument("--seed", type=int, choices=(366, 36640), required=True)
+    parser.add_argument("--seed", type=int, choices=(366, 36640, 36650), required=True)
     parser.add_argument("--workers", type=int, default=5)
+    parser.add_argument("--mode", choices=("argmax", "source"), default="argmax")
     args = parser.parse_args()
-    jobs = ((args.root, args.seed, i) for i in range(1152 if args.seed == 366 else 576))
+    jobs = (
+        (args.root, args.seed, i, args.mode) for i in range(1152 if args.seed != 36640 else 576)
+    )
     with args.out.open("x") as f, mp.get_context("fork").Pool(args.workers) as pool:
         for record in pool.imap(evaluate, jobs):
             print(json.dumps(record, allow_nan=False), file=f, flush=True)

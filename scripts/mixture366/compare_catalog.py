@@ -18,9 +18,9 @@ from sensitivity import resample
 CORE = "graph-augmented"
 
 
-def scheduled(root, name, plan):
+def scheduled(root, name, plan, offset=7200):
     rows = ledger(root / f"{name}.jsonl")
-    for r, (i, f, k) in zip(rows, schedule(plan, 7200), strict=True):
+    for r, (i, f, k) in zip(rows, schedule(plan, offset), strict=True):
         if (r["index"], r["address"], r["family"], r["setting"]) != (i, i, f, k) or r[
             "accepted"
         ] != r["delivered"]:
@@ -65,6 +65,24 @@ def compare_catalog(root, incumbent, real_path, out):
     panel = dict(baseline=scheduled(root, "baseline", "baseline"), incumbent=base)
     for count in SIZES:
         panel[f"plus{count}"] = replace(base, draws, plan, count)
+    recipes = {
+        f"plus{count}": dict(
+            incumbent=plan["incumbent_sha256"],
+            families=plan["ranked"][:count],
+            replacement_pct=count,
+            slot_seed=plan["slot_seed"],
+            seed=plan["seed"],
+            offset=plan["offset"],
+        )
+        for count in SIZES
+    }
+    report_panel(
+        root, incumbent, real_path, out, panel, anchor, recipes, ["fresh48.jsonl", "portfolio.json"]
+    )
+    groups({"fresh": draws}, out / "families.csv", ["family"])
+
+
+def report_panel(root, incumbent, real_path, out, panel, anchor, recipes, files):
     real = json.loads(real_path.read_bytes())
     before = support(panel, anchor, real, False)
     after = support(panel, anchor, real, True)
@@ -91,15 +109,7 @@ def compare_catalog(root, incumbent, real_path, out):
         if name == "baseline":
             continue
         if name != "incumbent":
-            count = int(name[4:])
-            recipe = dict(
-                incumbent=plan["incumbent_sha256"],
-                families=plan["ranked"][:count],
-                replacement_pct=count,
-                slot_seed=plan["slot_seed"],
-                seed=plan["seed"],
-                offset=plan["offset"],
-            )
+            recipe = recipes[name]
             path = out / f"{name}.json"
             path.write_text(json.dumps(recipe, indent=1) + "\n")
             hashes[f"plans/{name}.json"] = digest(path)
@@ -115,8 +125,7 @@ def compare_catalog(root, incumbent, real_path, out):
         "incumbent.jsonl",
         "anchor.jsonl",
         "baseline.jsonl",
-        "fresh48.jsonl",
-        "portfolio.json",
+        *files,
     ):
         hashes[path] = digest(root / path)
     board = dict(
@@ -132,7 +141,6 @@ def compare_catalog(root, incumbent, real_path, out):
     (out / "sensitivity.json").write_text(
         json.dumps(resample(panel, anchor, real), indent=1) + "\n"
     )
-    groups({"fresh": draws}, out / "families.csv", ["family"])
     groups(panel, out / "shapes.csv", ["task", "width"])
 
 
