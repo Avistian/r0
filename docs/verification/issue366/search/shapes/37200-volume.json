@@ -1,0 +1,63 @@
+{
+ "counts": {
+  "attempts": 1200,
+  "scored": 1200,
+  "failures": 0,
+  "accepted": 1154,
+  "delivered": 1008,
+  "clf": 800,
+  "clf_pass": 794,
+  "weak": 5,
+  "weak_accepted": 3,
+  "ceiling_n": 0,
+  "raw_ceiling": null,
+  "ceiling": null,
+  "gbdt": 0.645559,
+  "after": 0.691506,
+  "rank": 0.606411,
+  "missing": 0.003345,
+  "worker_s": 416.8333,
+  "accepted_s": 403.5541,
+  "delivered_per_worker_s": 2.4182,
+  "median_s": 0.104091,
+  "peak_kib": 467284
+ },
+ "shares": [
+  384,
+  117,
+  507
+ ],
+ "pairs": 1986,
+ "hard": 8,
+ "useful": 254,
+ "after": {
+  "classification": {
+   "n": 524,
+   "coverage": 0.85687,
+   "inside": 0.742366,
+   "outside_learnable": 0.246183
+  },
+  "regression": {
+   "n": 311,
+   "coverage": 0.916399,
+   "inside": 0.77492,
+   "outside_learnable": 0.173633
+  }
+ },
+ "sensitivity": {
+  "classification": {
+   "q10": 0.8448475,
+   "mean": 0.8629771000000002,
+   "behavior": 0.8148854961832062,
+   "joint": 0.816793893129771
+  },
+  "regression": {
+   "q10": 0.9064305,
+   "mean": 0.9213825999999999,
+   "behavior": 0.7861736334405145,
+   "joint": 0.8167202572347267
+  }
+ },
+ "passed": false,
+ "strict_shares": false
+}
