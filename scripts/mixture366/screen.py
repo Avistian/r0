@@ -89,7 +89,7 @@ if __name__ == "__main__":
     parser.add_argument("plan")
     parser.add_argument("out", type=Path)
     parser.add_argument("--workers", type=int, default=8)
-    parser.add_argument("--offset", type=int, choices=(0, 3600), default=0)
+    parser.add_argument("--offset", type=int, choices=(0, 3600, 7200), default=0)
     args = parser.parse_args()
     with args.out.open("x") as f, mp.get_context("fork").Pool(args.workers) as pool:
         for i, r in enumerate(
