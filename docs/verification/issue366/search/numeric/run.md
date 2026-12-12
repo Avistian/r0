@@ -88,3 +88,16 @@ and tensors, then verify the cost scope has released its references.
 The script times only raw generation. It uses a single Torch thread and
 reports wall and process CPU seconds separately. Other CPU work ran
 concurrently. No production code uses the experimental outer wrapper.
+
+## Reconcile the decision
+
+```bash
+python "$S/numeric_handoff.py" "$W"
+```
+
+This last pass verifies that all 14,400 confirmation source hashes are
+distinct, rebuilds all delivery ledgers, recalculates raw counts and checks
+the winner. The replay file pins the external archive, proposal weights,
+decision, transfer sensitivity and delivery hashes. The scorecard lists
+ordinary and reserved results side by side. The two panels in each inventory
+share the selected tasks, so treat this as two delivery replicates.
