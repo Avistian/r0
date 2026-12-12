@@ -17,6 +17,10 @@ def score(job):
     root, i, family, setting, *shape = job
     start = time.monotonic()
     info, t = draw(root, i, family, setting, *shape)
+    return observation(info, t, i, family, setting, start)
+
+
+def observation(info, t, i, family, setting, start):
     if t.accepted:
         t.episode()
     info.update(
