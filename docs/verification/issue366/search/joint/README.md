@@ -113,3 +113,5 @@ external measurements on all 18 development panels.
 The last column takes independent maxima. The averages include matched
 subsampling and differ from the earlier four-panel confirmation scores.
 These changes do not demonstrate better predictive performance.
+
+[Pairwise feature interaction diagnostic](interactions.md)
