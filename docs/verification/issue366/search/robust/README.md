@@ -1,5 +1,7 @@
 # Which mixture survives a change of panel?
 
+> **Follow-up** The [difficulty search](../difficulty/README.md) keeps this fallback and adds two confirmations and a compact storage audit.
+
 **Keep the seven-family `none/2212110` fallback. Hold #367.** On the
 fourth panel it beat the task-specific challenger on both primary support
 measures. Classification had fallen to 84.48% on the previous panel.

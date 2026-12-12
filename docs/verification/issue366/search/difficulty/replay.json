@@ -1,0 +1,163 @@
+{
+ "decision": "309abf65849fc6b30c7470d9b3e97d464369b5526139b27342c6cf1e7bf12906",
+ "fallback": "0000000",
+ "unique": 3232,
+ "records": {
+  "36750": {
+   "0000000": {
+    "observed": {
+     "tables": 1200,
+     "rows": 1228800,
+     "targets": 492000,
+     "reason": {
+      "accepted": 1152,
+      "unpredictable": 46,
+      "constant target": 2
+     },
+     "narrow": 6,
+     "missing": 0,
+     "classification": 800,
+     "unseen_query_class": 0,
+     "minority_quantiles": [
+      0.05374592833876222,
+      0.1237785016286645,
+      0.3322475570032573
+     ]
+    },
+    "accepted": {
+     "tables": 1152,
+     "rows": 1179648,
+     "targets": 472320,
+     "reason": {
+      "accepted": 1152
+     },
+     "narrow": 5,
+     "missing": 0,
+     "classification": 797,
+     "unseen_query_class": 0,
+     "minority_quantiles": [
+      0.05374592833876222,
+      0.1237785016286645,
+      0.3322475570032573
+     ]
+    }
+   },
+   "2000000": {
+    "observed": {
+     "tables": 1200,
+     "rows": 1228800,
+     "targets": 492000,
+     "reason": {
+      "accepted": 1129,
+      "unpredictable": 69,
+      "constant target": 2
+     },
+     "narrow": 6,
+     "missing": 0,
+     "classification": 800,
+     "unseen_query_class": 0,
+     "minority_quantiles": [
+      0.05374592833876222,
+      0.1237785016286645,
+      0.3322475570032573
+     ]
+    },
+    "accepted": {
+     "tables": 1129,
+     "rows": 1156096,
+     "targets": 462890,
+     "reason": {
+      "accepted": 1129
+     },
+     "narrow": 5,
+     "missing": 0,
+     "classification": 774,
+     "unseen_query_class": 0,
+     "minority_quantiles": [
+      0.05374592833876222,
+      0.1237785016286645,
+      0.3322475570032573
+     ]
+    }
+   }
+  },
+  "36760": {
+   "0000000": {
+    "observed": {
+     "tables": 1200,
+     "rows": 1228800,
+     "targets": 492000,
+     "reason": {
+      "accepted": 1140,
+      "unpredictable": 55,
+      "constant target": 5
+     },
+     "narrow": 3,
+     "missing": 1,
+     "classification": 800,
+     "unseen_query_class": 0,
+     "minority_quantiles": [
+      0.05537459283387622,
+      0.11237785016286644,
+      0.3345276872964171
+     ]
+    },
+    "accepted": {
+     "tables": 1140,
+     "rows": 1167360,
+     "targets": 467400,
+     "reason": {
+      "accepted": 1140
+     },
+     "narrow": 3,
+     "missing": 1,
+     "classification": 798,
+     "unseen_query_class": 0,
+     "minority_quantiles": [
+      0.05537459283387622,
+      0.11319218241042345,
+      0.3358306188925086
+     ]
+    }
+   },
+   "2000000": {
+    "observed": {
+     "tables": 1200,
+     "rows": 1228800,
+     "targets": 492000,
+     "reason": {
+      "accepted": 1113,
+      "unpredictable": 82,
+      "constant target": 5
+     },
+     "narrow": 3,
+     "missing": 1,
+     "classification": 800,
+     "unseen_query_class": 0,
+     "minority_quantiles": [
+      0.05374592833876222,
+      0.11156351791530944,
+      0.3374592833876222
+     ]
+    },
+    "accepted": {
+     "tables": 1113,
+     "rows": 1139712,
+     "targets": 456330,
+     "reason": {
+      "accepted": 1113
+     },
+     "narrow": 3,
+     "missing": 1,
+     "classification": 771,
+     "unseen_query_class": 0,
+     "minority_quantiles": [
+      0.05537459283387622,
+      0.11726384364820847,
+      0.33713355048859933
+     ]
+    }
+   }
+  }
+ }
+}

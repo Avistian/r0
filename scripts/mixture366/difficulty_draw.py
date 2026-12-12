@@ -35,7 +35,7 @@ def pair(x, y, i, family, setting, level):
     # Mix easy and hard episodes, with no attempt to choose individual learnable draws.
     fraction = rng.uniform(0.02, 0.28 if level == 1 else 0.46)
     if i % 3:
-        # Draw nominal alternatives from context only. Preserve unseen query labels.
+        # Draw nominal alternatives from context only. Unselected labels stay unchanged.
         y = np.where(rng.random(len(y)) < fraction, rng.choice(y[:N], size=len(y)), y)
     else:
         y = y + rng.normal(size=len(y)) * np.std(y[:N]) * fraction * 2

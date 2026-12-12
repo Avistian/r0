@@ -1,0 +1,33 @@
+{
+ "leader": "2000000",
+ "reference": "0000000",
+ "order": [
+  "graph-augmented",
+  "additive",
+  "quadratic",
+  "periodic",
+  "soft-routing",
+  "partition",
+  "factor"
+ ],
+ "distinct": 2187,
+ "volume_et_weak": 1926,
+ "all_limits": 0,
+ "discovery": [
+  36710,
+  36720,
+  36730,
+  36740
+ ],
+ "confirmation": [
+  36750,
+  36760
+ ],
+ "ranking": "2e9156a3c45b0869e99b78c84b3ea168b661d050c76f94364ec8169c81cbad3a",
+ "hashes": {
+  "36710": "f3ca44805dba6b5585f5ad7c7c0aa25a199073929014e4a00b0d0a2a532ca024",
+  "36720": "55ecf6a9375676b7d6bc0718a5f6abb7892ed833368bc469679f6c29ed4aaefa",
+  "36730": "c33a92ace90eb74d550c13a7be7ae015a27a5a62bd28a9387b6f17b39ab8717d",
+  "36740": "f7e0a0d8b6b18bfd40314999da6608252525c1d56cf48043e8384e6f674cb091"
+ }
+}
