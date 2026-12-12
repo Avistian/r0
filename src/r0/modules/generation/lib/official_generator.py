@@ -266,7 +266,9 @@ class TabICLv2Generator:
                 os.killpg(process.pid, signal.SIGKILL)
             process.wait(timeout=5)
             if process.stdin is not None:
-                process.stdin.close()
+                # Closing may flush a prefetched request to the worker we just killed.
+                with contextlib.suppress(BrokenPipeError):
+                    process.stdin.close()
             if process.stdout is not None:
                 process.stdout.close()
         (self._folder / "output.npz").unlink(missing_ok=True)

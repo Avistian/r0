@@ -75,14 +75,26 @@ def test_persistent_source_replays_tasks_and_roundtrips_without_oracle_claims(
 
 
 def test_training_source_keeps_pending_batch_until_acknowledged_and_restores_it(
-    tmp_path: Path, external_worker: list[subprocess.Popen[Any]]
+    tmp_path: Path, external_worker: list[subprocess.Popen[Any]], monkeypatch: pytest.MonkeyPatch
 ) -> None:
     config = g.TabICLv2Config(checkout=tmp_path, rows=16, features=2, context_rows=8, count=6)
     source = t.TabICLv2TaskSource(g.TabICLv2Generator(config), batch_size=2, prefetch_batches=1)
     first = source.next_batch()
     assert source.next_batch() is first
     pending = source.state_dict()
+    # Cancellation can kill the worker with a prefetched request still buffered.
+    process = external_worker[0]
+    assert process.stdin is not None
+    close = process.stdin.close
+
+    def close_with_broken_pipe() -> None:
+        close()
+        raise BrokenPipeError
+
+    monkeypatch.setattr(process.stdin, "close", close_with_broken_pipe)
     source.close()
+    assert process.stdout is not None
+    assert process.stdout.closed
     restored = t.TabICLv2TaskSource(g.TabICLv2Generator(config), batch_size=2, prefetch_batches=1)
     restored.restore(pending)
     assert restored.next_batch() == first
