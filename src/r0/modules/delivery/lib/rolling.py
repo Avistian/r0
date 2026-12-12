@@ -1,25 +1,23 @@
 """Finite compact disk queue with checkpoint-gated reclamation.
 
-One owner and one CPU producer; the caller owns durable learner checkpoints.
+One owner and opt-in persistent CPU producers; the caller owns durable learner checkpoints.
 """
 
 import fcntl
 import json
-import os
 import threading
 import time
-from dataclasses import asdict
 from pathlib import Path
 from typing import Any
 
 from r0.modules.delivery.lib.compact import _file, _occupied  # pyright: ignore[reportPrivateUsage]
-from r0.modules.delivery.lib.compact_codec import read_compact_episode, read_episode, write_episode
+from r0.modules.delivery.lib.compact_codec import read_compact_episode, read_episode
 from r0.modules.delivery.lib.contracts import Manifest, digest
-from r0.modules.delivery.lib.events import content_digest
 from r0.modules.delivery.lib.rolling_evidence import RollingJournal, write_ledger
 from r0.modules.delivery.lib.rolling_limits import validate_limits
+from r0.modules.delivery.lib.rolling_parallel import ParallelProduction, parallel_binding
+from r0.modules.delivery.lib.rolling_serial import produce_serial
 from r0.modules.episodes import CompactEpisode, Episode
-from r0.modules.generation import generate_requested_task, task_matches_request
 
 
 class RollingDeliverySource:
@@ -29,6 +27,11 @@ class RollingDeliverySource:
     ``metadata_bytes`` reserves TWO ledger copies during atomic replacement.
     Generation/decoded episode RAM is additional, not covered by the disk cap.
     A failed or interrupted draw remains terminal and is never silently retried.
+    Supplying both producer-memory limits selects persistent spawned producers,
+    including at workers=1. These declarations reserve construction and encoding
+    RAM, not an OS RSS limit; callers separately budget interpreter/learner RAM.
+    Process-backend production_seconds sums worker spans; producer_wall_seconds
+    measures coordinator wall time. Neither alone is GPU-measurement throughput.
     """
 
     def __init__(
@@ -45,9 +48,20 @@ class RollingDeliverySource:
         metadata_bytes: int = 2**20,
         evidence_out: Path | None = None,
         tensor_path: bool = False,
+        workers: int = 1,
+        producer_memory_bytes: int | None = None,
+        producer_memory_budget_bytes: int | None = None,
     ) -> None:
         if type(tensor_path) is not bool:
             raise ValueError("tensor_path must be boolean")
+        process_binding = parallel_binding(
+            manifest,
+            workers,
+            producer_memory_bytes,
+            producer_memory_budget_bytes,
+            dataset_bytes_upper,
+        )
+        self._parallel = ParallelProduction(self, workers) if process_binding else None
         self.tensor_path = tensor_path
         validate_limits(
             datasets=len(manifest.tasks),
@@ -82,6 +96,7 @@ class RollingDeliverySource:
             storage_bytes=storage_bytes,
             startup_datasets=startup_datasets,
         )
+        self.binding.update(process_binding)
         self.journal = RollingJournal(evidence_out, self.identity, self.binding)
         self.out.mkdir(parents=True, exist_ok=True)
         self._owner = (out / "owner.lock").open("a+b")
@@ -103,6 +118,8 @@ class RollingDeliverySource:
             read_seconds=0.0,
             peak_disk_bytes=0,
         )
+        if self._parallel is not None:
+            self.metrics.update(peak_active_workers=0, producer_wall_seconds=0.0)
         self._error: Exception | None = None
         self._ledger: dict[str, Any]
         try:
@@ -115,6 +132,15 @@ class RollingDeliverySource:
                 if any(p.name != "owner.lock" for p in out.iterdir()):
                     raise ValueError("cannot adopt unbound rolling inventory")
                 self._ledger = dict(binding=self.binding, durable_cursor=0, files={}, failure=None)
+                if self._parallel is not None:
+                    inflight: dict[str, Any] = {}
+                    self._ledger["inflight"] = inflight
+                self._save()
+            if self._parallel is not None and self._ledger.get("inflight"):
+                self._ledger["failure"] = dict(
+                    error="interrupted draws; retry disabled",
+                    inflight=dict(self._ledger["inflight"]),
+                )
                 self._save()
             self.cursor = self._ledger["durable_cursor"]
             if type(self.cursor) is not int or not 0 <= self.cursor <= len(manifest.tasks):
@@ -134,6 +160,8 @@ class RollingDeliverySource:
                 checkpoint=self._ledger.get("checkpoint"),
                 failure=self._ledger["failure"],
             )
+            if self._parallel is not None:
+                self._parallel.verify_files()
             self._reclaim()
             for index in range(self.cursor, len(manifest.tasks)):
                 row = self._ledger["files"].get(str(index))
@@ -189,82 +217,11 @@ class RollingDeliverySource:
         return index
 
     def _has_space(self) -> bool:
+        if self._parallel is not None:
+            return self._parallel.space()
         # Ledger (including its replacement) is already reserved independently.
         data = sum(p.stat().st_size for p in self.out.iterdir() if p.suffix == ".npz")
         return data + self.dataset_bytes_upper + self.metadata_bytes <= self.storage_bytes
-
-    def _produce(self, index: int) -> None:
-        spec = self.manifest.tasks[index]
-        with self._condition:
-            self._ledger["failure"] = dict(index=index, key=spec.identity, error="interrupted draw")
-            self._save()
-        self.journal.emit(
-            "generation_started",
-            index=index,
-            key=spec.identity,
-            stratum=spec.stratum,
-            request=asdict(spec.request),
-        )
-        started = time.monotonic()
-        try:
-            item = generate_requested_task(spec.request, spec.request.start)
-            if not item.training_eligible or not task_matches_request(item.task, spec.request):
-                raise ValueError("rolling generation refused or request mismatch")
-            generated = time.monotonic()
-            episode = item.task.episode()
-            path = self._path(index)
-            write_episode(path, episode, available_bytes=self.dataset_bytes_upper)
-            with path.open("rb") as handle:
-                os.fsync(handle.fileno())
-            encoded = time.monotonic()
-            file_record, task_content = _file(path), content_digest(item.task)
-            hashed = time.monotonic()
-            receipt = dict(
-                file=file_record,
-                source_task_id=episode.source_task_id,
-                episode_id=episode.episode_id,
-                request_identity=spec.identity,
-                task_content=task_content,
-            )
-            self.journal.emit(
-                "produced",
-                index=index,
-                key=spec.identity,
-                stratum=spec.stratum,
-                rows=len(episode.context) + len(episode.queries),
-                context_rows=len(episode.context),
-                features=len(episode.features),
-                generation_seconds=generated - started,
-                encode_seconds=encoded - generated,
-                hash_seconds=hashed - encoded,
-                receipt=receipt,
-            )
-            with self._condition:
-                self._ledger["files"][str(index)] = dict(
-                    file=file_record,
-                    source_task_id=episode.source_task_id,
-                    episode_id=episode.episode_id,
-                    request_identity=spec.identity,
-                    task_content=task_content,
-                )
-                self._ledger["failure"] = None
-                self._save()
-                self.metrics["produced"] += 1
-                self.metrics["production_seconds"] += time.monotonic() - started
-                self._condition.notify_all()
-        except Exception as error:
-            with self._condition:
-                self._ledger["failure"] = dict(index=index, key=spec.identity, error=str(error))
-                self._save()
-                self.journal.emit(
-                    "generation_failed",
-                    index=index,
-                    key=spec.identity,
-                    stratum=spec.stratum,
-                    error=str(error),
-                    seconds=time.monotonic() - started,
-                )
-            raise
 
     def _check(self) -> None:
         if self.closed:
@@ -295,13 +252,20 @@ class RollingDeliverySource:
             if self._thread is not None:
                 return
         end = min(len(self.manifest.tasks), self.cursor + self.startup_datasets)
+        if self._parallel is not None:
+            self._parallel.start()
+            self._parallel.run(end, wait_space=False)
+            return
         while self._next_index() < end:
             if not self._has_space():
                 raise ValueError("startup inventory blocked; durable checkpoint required")
-            self._produce(self._next_index())
+            produce_serial(self, self._next_index())
 
     def _run(self) -> None:
         try:
+            if self._parallel is not None:
+                self._parallel.run(len(self.manifest.tasks), wait_space=True)
+                return
             while True:
                 with self._condition:
                     if self.closed:
@@ -314,7 +278,7 @@ class RollingDeliverySource:
                         self._condition.wait()
                         self.metrics["producer_wait_seconds"] += time.monotonic() - started
                         continue
-                self._produce(index)
+                produce_serial(self, index)
         except Exception as error:
             with self._condition:
                 self._error = error
@@ -339,7 +303,11 @@ class RollingDeliverySource:
             end = self.cursor + self.batch_datasets
             while any(str(index) not in self._ledger["files"] for index in range(self.cursor, end)):
                 self._check()
-                if not self._has_space() and self._ledger["failure"] is None:
+                if (
+                    not self._has_space()
+                    and self._ledger["failure"] is None
+                    and not self._ledger.get("inflight")
+                ):
                     raise ValueError(
                         "rolling buffer full; durable checkpoint required before next batch"
                     )
@@ -444,4 +412,6 @@ class RollingDeliverySource:
             self._condition.notify_all()
         if self._thread is not None:
             self._thread.join()
+        if self._parallel is not None:
+            self._parallel.close()
         self._owner.close()

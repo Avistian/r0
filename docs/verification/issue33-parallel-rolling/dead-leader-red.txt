@@ -1,0 +1,58 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+________ test_dead_supervisor_cleanup_still_terminates_execution_group _________
+
+tmp_path = PosixPath('/tmp/pytest-of-avist/pytest-289/test_dead_supervisor_cleanup_s0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xfb25523171d0>
+
+    def test_dead_supervisor_cleanup_still_terminates_execution_group(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        import contextlib
+        import os
+        import signal
+        import time
+        from multiprocessing.connection import Connection
+
+        source = d.RollingDeliverySource(manifest(), tmp_path / "queue", **options(1))
+        send = Connection.send
+        children: list[int] = []
+
+        def killed(connection: Connection, value: Any) -> None:
+            if isinstance(value, tuple) and len(cast(tuple[Any, ...], value)) == 4 and value[0] == 0:
+                events = [
+                    json.loads(line)
+                    for line in (source.evidence_out / "events.jsonl").read_text().splitlines()
+                ]
+                leader = [e["pid"] for e in events if e["event"] == "generation_started"][-1]
+                child = int(Path(f"/proc/{leader}/task/{leader}/children").read_text().split()[0])
+                children.append(child)
+                os.kill(child, signal.SIGSTOP)
+                send(connection, value)
+                os.kill(leader, signal.SIGKILL)
+                return
+            send(connection, value)
+
+        monkeypatch.setattr(Connection, "send", killed)
+        try:
+            with pytest.raises(ValueError, match="exited without a result"):
+                source.prepare()
+            source.close()
+            assert len(children) == 1
+            deadline = time.monotonic() + 2
+            while True:
+                try:
+                    status = Path(f"/proc/{children[0]}/status").read_text()
+                except (FileNotFoundError, ProcessLookupError):
+                    break
+                if "State:\tZ" in status:
+                    break
+>               assert time.monotonic() < deadline, "execution child survived dead supervisor cleanup"
+E               AssertionError: execution child survived dead supervisor cleanup
+E               assert 135585.872177065 < 135585.864958951
+E                +  where 135585.872177065 = <built-in function monotonic>()
+E                +    where <built-in function monotonic> = <module 'time' (built-in)>.monotonic
+
+tests/delivery/test_parallel_rolling.py:316: AssertionError
+=========================== short test summary info ============================
+FAILED tests/delivery/test_parallel_rolling.py::test_dead_supervisor_cleanup_still_terminates_execution_group

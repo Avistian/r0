@@ -28,12 +28,41 @@ def test_deadline_stops_local_command_and_preserves_its_log(tmp_path: Path) -> N
     assert "started" in (tmp_path / "command.log").read_text()
 
 
-def test_detached_descendant_cannot_survive_successful_command_leader_exit(tmp_path: Path) -> None:
+def test_reaped_workers_and_spawn_tracker_allow_successful_exit(tmp_path: Path) -> None:
+    module = importlib.import_module("modal_a100_qualification.supervision")
+    # Model rolling shutdown: the producer group dies together, leaving an
+    # exited grandchild for the subreaper. The spawn tracker exits on pipe EOF.
+    code = """
+import multiprocessing, os, signal
+multiprocessing.get_context("spawn").Lock()
+if os.fork() == 0:
+    os.setsid()
+    if os.fork() == 0:
+        os.killpg(os.getpgrp(), signal.SIGKILL)
+    signal.pause()
+os.wait()
+"""
+    result = module.run_command(
+        [sys.executable, "-c", code],
+        cwd=tmp_path,
+        log=tmp_path / "command.log",
+        workspace=tmp_path,
+        deadline=time.monotonic() + 10,
+        max_bytes=4096,
+        environment=dict(os.environ),
+    )
+    assert result["returncode"] == 0
+
+
+@pytest.mark.parametrize("detached", [False, True])
+def test_live_descendant_cannot_survive_successful_command_leader_exit(
+    tmp_path: Path, detached: bool
+) -> None:
     module = importlib.import_module("modal_a100_qualification.supervision")
     code = (
         "import subprocess,sys,pathlib; "
         "child=subprocess.Popen([sys.executable,'-c','import time; time.sleep(30)'], "
-        "start_new_session=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); "
+        f"start_new_session={detached}, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); "
         "pathlib.Path('child.pid').write_text(str(child.pid))"
     )
     with pytest.raises(RuntimeError, match="exited 125"):

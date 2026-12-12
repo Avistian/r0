@@ -35,7 +35,7 @@ PRICE_KEYS = {
     "image_build_cost_allowance",
 }
 RUNTIME_POLICY: dict[str, Any] = {
-    "version": "modal-a100-runner-v4",
+    "version": "modal-a100-runner-v5",
     "stage_budget_policy": "complete-sustained-schedule-v1",
     "source_transport": "sha256-bound-tar-preserving-git-file-types-v1",
     "python": "3.12",
@@ -249,6 +249,9 @@ def validate_documents(
         "receipt_commit_reserve_seconds": 15,
         "runtime_policy": json.loads(canonical(RUNTIME_POLICY)),
         "stage_schedule": schedule,
+        "qualification_protocol": "ROLLING_SCALING_ONLY"
+        if "rolling_scaling" in run
+        else "STANDARD",
         "cost_scope": (
             "Declared caps and caller quotes; not a provider invoice or hard billing cap. "
             "Image build is a caller allowance; reconcile provider billing and retention."

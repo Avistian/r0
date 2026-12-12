@@ -1,0 +1,58 @@
+{
+  "status": "NOT_RUN",
+  "scope": "16-worker tiny-fixture local smoke",
+  "reason": "observed four-worker process-group RSS projects above the local 10GiB watchdog; do not allocate16 locally",
+  "observed_groups": [
+    {
+      "supervisor": 39260,
+      "pids": [
+        39260,
+        39264
+      ],
+      "rss_bytes": [
+        399675392,
+        508215296
+      ],
+      "total_bytes": 907890688
+    },
+    {
+      "supervisor": 39269,
+      "pids": [
+        39269,
+        39273
+      ],
+      "rss_bytes": [
+        399556608,
+        547348480
+      ],
+      "total_bytes": 946905088
+    },
+    {
+      "supervisor": 39279,
+      "pids": [
+        39279,
+        39553
+      ],
+      "rss_bytes": [
+        399663104,
+        561426432
+      ],
+      "total_bytes": 961089536
+    },
+    {
+      "supervisor": 39557,
+      "pids": [
+        39557,
+        39560
+      ],
+      "rss_bytes": [
+        399663104,
+        547999744
+      ],
+      "total_bytes": 947662848
+    }
+  ],
+  "conservative_projection_bytes": 14526251008,
+  "limit_bytes": 10737418240,
+  "projection_is_measurement": false
+}

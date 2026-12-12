@@ -1,0 +1,386 @@
+[
+  {
+    "index": 32,
+    "family": "analytic/linear",
+    "key": "a4490137799571e48358c3e8270a16694b5ffe49f99e6602bb7a8c17d9c36c77",
+    "identity_equal": true,
+    "decoded_array_bytes_equal": true,
+    "members": {
+      "values": true,
+      "tags": true,
+      "metadata": true
+    }
+  },
+  {
+    "index": 33,
+    "family": "graph/lin",
+    "key": "ceb905a706ff3f567fc31ed360085dcb279d23a79927e5056098b4dfbaf20688",
+    "identity_equal": true,
+    "decoded_array_bytes_equal": true,
+    "members": {
+      "values": true,
+      "tags": true,
+      "metadata": true
+    }
+  },
+  {
+    "index": 34,
+    "family": "graph/motif",
+    "key": "125bf1a56e96c47c0bd87d04cb20076b579319b9863499349fbeaed2c08ee348",
+    "identity_equal": true,
+    "decoded_array_bytes_equal": true,
+    "members": {
+      "values": true,
+      "tags": true,
+      "metadata": true
+    }
+  },
+  {
+    "index": 35,
+    "family": "graph/source-i2",
+    "key": "9f6d49ddf074129fee54987f618431fb62acb84add9be617f1497fd5ad12fa80",
+    "identity_equal": true,
+    "decoded_array_bytes_equal": true,
+    "members": {
+      "values": true,
+      "tags": true,
+      "metadata": true
+    }
+  },
+  {
+    "index": 36,
+    "family": "analytic/linear",
+    "key": "07d4785181d83a6c69e0e282e1c3744c9b22c97ba30654380f4bb208a5b70175",
+    "identity_equal": true,
+    "decoded_array_bytes_equal": true,
+    "members": {
+      "values": true,
+      "tags": true,
+      "metadata": true
+    }
+  },
+  {
+    "index": 37,
+    "family": "graph/lin",
+    "key": "3d33144a49690b961ea12a85e60a373d5f5651d6bbb72bca79f25da5da9d59c9",
+    "identity_equal": true,
+    "decoded_array_bytes_equal": true,
+    "members": {
+      "values": true,
+      "tags": true,
+      "metadata": true
+    }
+  },
+  {
+    "index": 38,
+    "family": "graph/motif",
+    "key": "1bd35a0f319da02ec1579379228396a8d5e82db36e2112002e44dd4f4b4e64d4",
+    "identity_equal": true,
+    "decoded_array_bytes_equal": true,
+    "members": {
+      "values": true,
+      "tags": true,
+      "metadata": true
+    }
+  },
+  {
+    "index": 39,
+    "family": "graph/source-i2",
+    "key": "ef5e870ab18d2ddbd4319c1cb491f61ef722e7c736c07dd47396cd2ff1763fee",
+    "identity_equal": true,
+    "decoded_array_bytes_equal": true,
+    "members": {
+      "values": true,
+      "tags": true,
+      "metadata": true
+    }
+  },
+  {
+    "index": 40,
+    "family": "analytic/linear",
+    "key": "f17fed643179a328f764c05851dd6caec297d41fe4ff70d342f6551dae26bb99",
+    "identity_equal": true,
+    "decoded_array_bytes_equal": true,
+    "members": {
+      "values": true,
+      "tags": true,
+      "metadata": true
+    }
+  },
+  {
+    "index": 41,
+    "family": "graph/lin",
+    "key": "9741b242a2b77e3cea9781ec60f6412fea9d2f2cd7e5709890b8172682dd1991",
+    "identity_equal": true,
+    "decoded_array_bytes_equal": true,
+    "members": {
+      "values": true,
+      "tags": true,
+      "metadata": true
+    }
+  },
+  {
+    "index": 42,
+    "family": "graph/motif",
+    "key": "ddb79f66805a076660499d86ca5c6cf98f0af6007521c1b2e92a427c249ad6bb",
+    "identity_equal": true,
+    "decoded_array_bytes_equal": true,
+    "members": {
+      "values": true,
+      "tags": true,
+      "metadata": true
+    }
+  },
+  {
+    "index": 43,
+    "family": "graph/source-i2",
+    "key": "0a8a8f941ff264b7641a70f1cc05c49a0cde4408d69bea899ffc86adf74c0993",
+    "identity_equal": true,
+    "decoded_array_bytes_equal": true,
+    "members": {
+      "values": true,
+      "tags": true,
+      "metadata": true
+    }
+  },
+  {
+    "index": 44,
+    "family": "analytic/linear",
+    "key": "c15e2f38fa1873f8bce1603da8dae244531a1bc471b8655fb3f44abfcd0a6d9a",
+    "identity_equal": true,
+    "decoded_array_bytes_equal": true,
+    "members": {
+      "values": true,
+      "tags": true,
+      "metadata": true
+    }
+  },
+  {
+    "index": 45,
+    "family": "graph/lin",
+    "key": "ae4a7658e3fa06157a82af7c8b4787718552a1e543040dac98e50dd16482a1f6",
+    "identity_equal": true,
+    "decoded_array_bytes_equal": true,
+    "members": {
+      "values": true,
+      "tags": true,
+      "metadata": true
+    }
+  },
+  {
+    "index": 46,
+    "family": "graph/motif",
+    "key": "7b684240ee1a457c8c0c2eb0bf7914a15fa614ba6d4ba45eeff4f40bfd13ea74",
+    "identity_equal": true,
+    "decoded_array_bytes_equal": true,
+    "members": {
+      "values": true,
+      "tags": true,
+      "metadata": true
+    }
+  },
+  {
+    "index": 47,
+    "family": "graph/source-i2",
+    "key": "b845589e7da00b991bcd5df7437d03c2fadc155fb637051ff660d7205b474c12",
+    "identity_equal": true,
+    "decoded_array_bytes_equal": true,
+    "members": {
+      "values": true,
+      "tags": true,
+      "metadata": true
+    }
+  },
+  {
+    "index": 48,
+    "family": "analytic/linear",
+    "key": "816d032021802b21bd5a58b101adab97412d846f64b21c55bd70ef5a998fd4d4",
+    "identity_equal": true,
+    "decoded_array_bytes_equal": true,
+    "members": {
+      "values": true,
+      "tags": true,
+      "metadata": true
+    }
+  },
+  {
+    "index": 49,
+    "family": "graph/lin",
+    "key": "2d10b07675565da2ade8d1201241d8160ec8cb57dd12accaecb58eedb61c56e0",
+    "identity_equal": true,
+    "decoded_array_bytes_equal": true,
+    "members": {
+      "values": true,
+      "tags": true,
+      "metadata": true
+    }
+  },
+  {
+    "index": 50,
+    "family": "graph/motif",
+    "key": "6ec9df6edc7b0ea7bd946d257398f88c8b70523db1671d48bc91f3b7e1b26ccd",
+    "identity_equal": true,
+    "decoded_array_bytes_equal": true,
+    "members": {
+      "values": true,
+      "tags": true,
+      "metadata": true
+    }
+  },
+  {
+    "index": 51,
+    "family": "graph/source-i2",
+    "key": "88a4d68c71af1d67587517c26b14ec4b7ea2a240e1a3ceb64dfb5f0f5b778650",
+    "identity_equal": true,
+    "decoded_array_bytes_equal": true,
+    "members": {
+      "values": true,
+      "tags": true,
+      "metadata": true
+    }
+  },
+  {
+    "index": 52,
+    "family": "analytic/linear",
+    "key": "5b169ec78cbe2ad9bb813c4d4789f47afc9f90aad1dbfa248fee4c0edacb6ad2",
+    "identity_equal": true,
+    "decoded_array_bytes_equal": true,
+    "members": {
+      "values": true,
+      "tags": true,
+      "metadata": true
+    }
+  },
+  {
+    "index": 53,
+    "family": "graph/lin",
+    "key": "b5e301654e8424d456857f49d03348f5008a060ad6c29ad797da409737b22cda",
+    "identity_equal": true,
+    "decoded_array_bytes_equal": true,
+    "members": {
+      "values": true,
+      "tags": true,
+      "metadata": true
+    }
+  },
+  {
+    "index": 54,
+    "family": "graph/motif",
+    "key": "45fe00ab615ab635ae3169b7116ff39afec61c341ac1e04735318f6bd32eb8e2",
+    "identity_equal": true,
+    "decoded_array_bytes_equal": true,
+    "members": {
+      "values": true,
+      "tags": true,
+      "metadata": true
+    }
+  },
+  {
+    "index": 55,
+    "family": "graph/source-i2",
+    "key": "4eda454d407100e08e0376e744e2018c700ff04002b90b9e281d613b26c33d77",
+    "identity_equal": true,
+    "decoded_array_bytes_equal": true,
+    "members": {
+      "values": true,
+      "tags": true,
+      "metadata": true
+    }
+  },
+  {
+    "index": 56,
+    "family": "analytic/linear",
+    "key": "2684aa882997ab658be63d9ad677aed185d39f8f015219641819bec67dfac357",
+    "identity_equal": true,
+    "decoded_array_bytes_equal": true,
+    "members": {
+      "values": true,
+      "tags": true,
+      "metadata": true
+    }
+  },
+  {
+    "index": 57,
+    "family": "graph/lin",
+    "key": "75b5bf4d22b5fd96f0c934db2a0c459a0c3af89f37c35ef35cbf91cf27d8f7fc",
+    "identity_equal": true,
+    "decoded_array_bytes_equal": true,
+    "members": {
+      "values": true,
+      "tags": true,
+      "metadata": true
+    }
+  },
+  {
+    "index": 58,
+    "family": "graph/motif",
+    "key": "6d8daa6c00b72da53aed36b33b2421edb916595812266a8f6991f202ceaf6389",
+    "identity_equal": true,
+    "decoded_array_bytes_equal": true,
+    "members": {
+      "values": true,
+      "tags": true,
+      "metadata": true
+    }
+  },
+  {
+    "index": 59,
+    "family": "graph/source-i2",
+    "key": "8b82b6a22bcec2b948350aacaa181e872c0c9b9972dda8deca1bedecaa90df3c",
+    "identity_equal": true,
+    "decoded_array_bytes_equal": true,
+    "members": {
+      "values": true,
+      "tags": true,
+      "metadata": true
+    }
+  },
+  {
+    "index": 60,
+    "family": "analytic/linear",
+    "key": "7c579e94b384439a97f71c42d68499e25c4b64ed25283f6a0acc882f026d9b80",
+    "identity_equal": true,
+    "decoded_array_bytes_equal": true,
+    "members": {
+      "values": true,
+      "tags": true,
+      "metadata": true
+    }
+  },
+  {
+    "index": 61,
+    "family": "graph/lin",
+    "key": "7ca61c5071a51f14eb1312ec8448dbe54d76541f415ccbd149e5e26a7eb20749",
+    "identity_equal": true,
+    "decoded_array_bytes_equal": true,
+    "members": {
+      "values": true,
+      "tags": true,
+      "metadata": true
+    }
+  },
+  {
+    "index": 62,
+    "family": "graph/motif",
+    "key": "a1f072b25061e6472172f3ede0e87641c867448f00b877da9734032e44955c39",
+    "identity_equal": true,
+    "decoded_array_bytes_equal": true,
+    "members": {
+      "values": true,
+      "tags": true,
+      "metadata": true
+    }
+  },
+  {
+    "index": 63,
+    "family": "graph/source-i2",
+    "key": "4894bd4b67b53790ab2dbdbc2c3becc4392cb8c9844faf2097d5e38a05f7eba1",
+    "identity_equal": true,
+    "decoded_array_bytes_equal": true,
+    "members": {
+      "values": true,
+      "tags": true,
+      "metadata": true
+    }
+  }
+]

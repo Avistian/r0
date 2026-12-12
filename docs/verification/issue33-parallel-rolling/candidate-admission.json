@@ -1,0 +1,278 @@
+{
+  "status": "PASS",
+  "scope": "Guide candidate block executed; document admission only; no cloud allocation",
+  "plan": {
+    "version": "modal-a100-qualification-v1",
+    "status": "NOT_RUN",
+    "gpu": "A100-80GB",
+    "execution_scope": "FULL_PIPELINE",
+    "gpu_allocation_scenario_seconds": 36900,
+    "run_sha256": "a4fb1749fd747b1edba4bdfd32e1351d5484a10c4f37d5681e1e411686057710",
+    "resources_sha256": "d544bc34218436cc6ae629413f3c4fd51e9aaf4fa0073972057a1b6cae25bff4",
+    "prices_sha256": "d8bb79b8681b3a159ef5c4e68ac5079412605d3a18526268077c746a12a33b4a",
+    "mode": "smoke",
+    "batch_datasets": 4,
+    "datasets": 96,
+    "estimated_allocation_scenario_cost": 88.59629999999999,
+    "currency": "USD",
+    "actual_billed_cost": "NOT_MEASURED",
+    "storage_recommendation": "NOT_MEASURED",
+    "minimum_measured_updates": 8,
+    "minimum_measured_seconds": 60,
+    "cleanup_reserve_seconds": 10,
+    "receipt_commit_reserve_seconds": 15,
+    "runtime_policy": {
+      "buffer_containers": 0,
+      "gpu": "A100-80GB",
+      "include_source": false,
+      "max_containers": 1,
+      "min_containers": 0,
+      "packages": [
+        "numpy==2.5.5",
+        "torch==2.15.0",
+        "scipy==1.18.1",
+        "scikit-learn==1.9.1",
+        "xgboost-cpu==3.4.1",
+        "wandb==0.31.3"
+      ],
+      "python": "3.12",
+      "retries": 0,
+      "scaledown_window": 2,
+      "serialized": true,
+      "single_use_containers": true,
+      "source_transport": "sha256-bound-tar-preserving-git-file-types-v1",
+      "stage_budget_policy": "complete-sustained-schedule-v1",
+      "system_packages": [
+        "git"
+      ],
+      "version": "modal-a100-runner-v5",
+      "volume_version": 2
+    },
+    "stage_schedule": {
+      "version": "rolling-scaling-v1",
+      "cases": [
+        {
+          "name": "replay-diagnostic",
+          "transport": "replay",
+          "workers": 0,
+          "repeat": null
+        },
+        {
+          "name": "compact-r1",
+          "transport": "compact",
+          "workers": 0,
+          "repeat": 1
+        },
+        {
+          "name": "rolling-w1-r1",
+          "transport": "rolling",
+          "workers": 1,
+          "repeat": 1
+        },
+        {
+          "name": "rolling-w2-r1",
+          "transport": "rolling",
+          "workers": 2,
+          "repeat": 1
+        },
+        {
+          "name": "rolling-w4-r1",
+          "transport": "rolling",
+          "workers": 4,
+          "repeat": 1
+        },
+        {
+          "name": "rolling-w8-r1",
+          "transport": "rolling",
+          "workers": 8,
+          "repeat": 1
+        },
+        {
+          "name": "rolling-w16-r1",
+          "transport": "rolling",
+          "workers": 16,
+          "repeat": 1
+        },
+        {
+          "name": "rolling-w1-r2",
+          "transport": "rolling",
+          "workers": 1,
+          "repeat": 2
+        },
+        {
+          "name": "rolling-w2-r2",
+          "transport": "rolling",
+          "workers": 2,
+          "repeat": 2
+        },
+        {
+          "name": "rolling-w4-r2",
+          "transport": "rolling",
+          "workers": 4,
+          "repeat": 2
+        },
+        {
+          "name": "rolling-w8-r2",
+          "transport": "rolling",
+          "workers": 8,
+          "repeat": 2
+        },
+        {
+          "name": "rolling-w16-r2",
+          "transport": "rolling",
+          "workers": 16,
+          "repeat": 2
+        },
+        {
+          "name": "compact-r2",
+          "transport": "compact",
+          "workers": 0,
+          "repeat": 2
+        },
+        {
+          "name": "rolling-w2-r3",
+          "transport": "rolling",
+          "workers": 2,
+          "repeat": 3
+        },
+        {
+          "name": "rolling-w4-r3",
+          "transport": "rolling",
+          "workers": 4,
+          "repeat": 3
+        },
+        {
+          "name": "rolling-w8-r3",
+          "transport": "rolling",
+          "workers": 8,
+          "repeat": 3
+        },
+        {
+          "name": "rolling-w16-r3",
+          "transport": "rolling",
+          "workers": 16,
+          "repeat": 3
+        },
+        {
+          "name": "compact-r3",
+          "transport": "compact",
+          "workers": 0,
+          "repeat": 3
+        },
+        {
+          "name": "rolling-w1-r3",
+          "transport": "rolling",
+          "workers": 1,
+          "repeat": 3
+        }
+      ],
+      "phases": {
+        "cpu": {
+          "stage_seconds": {
+            "prepare-replay": 1830,
+            "audit-inventory": 630,
+            "check-dimensions": 210,
+            "export-compact": 750,
+            "prepare-rolling-w1-r1": 630,
+            "prepare-rolling-w2-r1": 630,
+            "prepare-rolling-w4-r1": 630,
+            "prepare-rolling-w8-r1": 630,
+            "prepare-rolling-w16-r1": 630,
+            "prepare-rolling-w1-r2": 630,
+            "prepare-rolling-w2-r2": 630,
+            "prepare-rolling-w4-r2": 630,
+            "prepare-rolling-w8-r2": 630,
+            "prepare-rolling-w16-r2": 630,
+            "prepare-rolling-w2-r3": 630,
+            "prepare-rolling-w4-r3": 630,
+            "prepare-rolling-w8-r3": 630,
+            "prepare-rolling-w16-r3": 630,
+            "prepare-rolling-w1-r3": 630
+          },
+          "required_seconds": 13050
+        },
+        "gpu": {
+          "stage_seconds": {
+            "train-replay-diagnostic": 1830,
+            "train-compact-r1": 1830,
+            "train-rolling-w1-r1": 1830,
+            "train-rolling-w2-r1": 1830,
+            "train-rolling-w4-r1": 1830,
+            "train-rolling-w8-r1": 1830,
+            "train-rolling-w16-r1": 1830,
+            "train-rolling-w1-r2": 1830,
+            "train-rolling-w2-r2": 1830,
+            "train-rolling-w4-r2": 1830,
+            "train-rolling-w8-r2": 1830,
+            "train-rolling-w16-r2": 1830,
+            "train-compact-r2": 1830,
+            "train-rolling-w2-r3": 1830,
+            "train-rolling-w4-r3": 1830,
+            "train-rolling-w8-r3": 1830,
+            "train-rolling-w16-r3": 1830,
+            "train-compact-r3": 1830,
+            "train-rolling-w1-r3": 1830
+          },
+          "required_seconds": 34950
+        }
+      },
+      "config_sha256": {
+        "replay-diagnostic": "372f4c257b448e6e898ae49145d01deb359a599c522da0326b009ba30fb566ec",
+        "compact-r1": "372f4c257b448e6e898ae49145d01deb359a599c522da0326b009ba30fb566ec",
+        "rolling-w1-r1": "5106f28554afd9111c2fd77901b6d40ec41175e763aaed24c0f7dcc79b9150e8",
+        "rolling-w2-r1": "b3ce4c7ff020646188f25e96216794ee91bc41f031b167aeb384df80391a6b18",
+        "rolling-w4-r1": "bb0ffa96c150e8846c44c395dfdf83b5489cbc4ca317004f372abe284ec2459d",
+        "rolling-w8-r1": "ec0f7a2526e135a99d6e475c2670688eb36603ec6a660a0532d2fe0440489686",
+        "rolling-w16-r1": "61237a28c1e76a94805457fa266ef2d426f3259484f38e49cf313bd8aef95c60",
+        "rolling-w1-r2": "5106f28554afd9111c2fd77901b6d40ec41175e763aaed24c0f7dcc79b9150e8",
+        "rolling-w2-r2": "b3ce4c7ff020646188f25e96216794ee91bc41f031b167aeb384df80391a6b18",
+        "rolling-w4-r2": "bb0ffa96c150e8846c44c395dfdf83b5489cbc4ca317004f372abe284ec2459d",
+        "rolling-w8-r2": "ec0f7a2526e135a99d6e475c2670688eb36603ec6a660a0532d2fe0440489686",
+        "rolling-w16-r2": "61237a28c1e76a94805457fa266ef2d426f3259484f38e49cf313bd8aef95c60",
+        "compact-r2": "372f4c257b448e6e898ae49145d01deb359a599c522da0326b009ba30fb566ec",
+        "rolling-w2-r3": "b3ce4c7ff020646188f25e96216794ee91bc41f031b167aeb384df80391a6b18",
+        "rolling-w4-r3": "bb0ffa96c150e8846c44c395dfdf83b5489cbc4ca317004f372abe284ec2459d",
+        "rolling-w8-r3": "ec0f7a2526e135a99d6e475c2670688eb36603ec6a660a0532d2fe0440489686",
+        "rolling-w16-r3": "61237a28c1e76a94805457fa266ef2d426f3259484f38e49cf313bd8aef95c60",
+        "compact-r3": "372f4c257b448e6e898ae49145d01deb359a599c522da0326b009ba30fb566ec",
+        "rolling-w1-r3": "5106f28554afd9111c2fd77901b6d40ec41175e763aaed24c0f7dcc79b9150e8"
+      },
+      "inventory_reservation_bytes": 90194313216,
+      "scope": "ROLLING_SCALING_ONLY",
+      "producer_memory_bytes": 18253611008,
+      "minimum_producer_memory_bytes": 17716740096,
+      "producer_memory_budget_bytes": 292057776128,
+      "host_headroom_bytes": 51539607552
+    },
+    "qualification_protocol": "ROLLING_SCALING_ONLY",
+    "cost_scope": "Declared caps and caller quotes; not a provider invoice or hard billing cap. Image build is a caller allowance; reconcile provider billing and retention.",
+    "batch_scope": "Frozen supplied batch; tuning requires separate explicitly frozen candidate plans."
+  },
+  "resources": {
+    "mode": "smoke",
+    "cpu_cores": 16,
+    "memory_mib": 327680,
+    "ephemeral_disk_mib": 524288,
+    "workspace_bytes": 137438953472,
+    "retained_bytes": 274877906944,
+    "cpu_seconds": 14400,
+    "gpu_seconds": 36000,
+    "startup_seconds": 300,
+    "step_seconds": 2400,
+    "benchmark_seconds": 120,
+    "artifact_sync_seconds": 600,
+    "repetitions": 3,
+    "minimum_datasets": 96,
+    "max_estimated_cost": 100
+  },
+  "prices": {
+    "currency": "USD",
+    "rate_source": "https://modal.com/pricing checked 2026-12-11; list rates; no credits assumed",
+    "cpu_allocation_cost_per_hour": 3.312,
+    "gpu_allocation_cost_per_hour": 6.0012,
+    "storage_cost_per_gib_hour": 0.000125,
+    "retention_hours": 24,
+    "transfer_cost": 10.24,
+    "image_build_cost_allowance": 2
+  }
+}

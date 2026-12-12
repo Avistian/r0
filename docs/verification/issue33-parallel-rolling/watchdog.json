@@ -1,0 +1,21 @@
+{
+  "exit_code": 0,
+  "stop_reason": null,
+  "peak_aggregate_rss_bytes": 5756080128,
+  "wall_seconds": 123.50422958700801,
+  "observed_pids": [
+    39253,
+    39259,
+    39260,
+    39264,
+    39269,
+    39273,
+    39279,
+    39553,
+    39557,
+    39560
+  ],
+  "live_descendants_after_owner_exit": [],
+  "rss_limit_bytes": 10737418240,
+  "wall_limit_seconds": 900
+}

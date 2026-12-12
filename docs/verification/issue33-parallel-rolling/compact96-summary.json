@@ -1,0 +1,28 @@
+{
+  "status": "PASS",
+  "count": 96,
+  "manifest_identity": "21b5e69215890830dbbf2eb3672a00d3879eb431866a93b22690d1d40512e431",
+  "reference": "retained full96 compact reference on local validation host",
+  "reference_inventory_sha256": "0ac67e3cbcaa349bc623840c876e26cbe899cd52e054a1e17011deb32a27d10e",
+  "source_binding": {
+    "batch_datasets": 4,
+    "dataset_bytes_upper": 268435456,
+    "learner_identity": "local-exact-input-qualification",
+    "manifest": "21b5e69215890830dbbf2eb3672a00d3879eb431866a93b22690d1d40512e431",
+    "metadata_bytes": 1048576,
+    "producer_backend": "persistent-spawn-supervised-v1",
+    "producer_memory_budget_bytes": 85899345920,
+    "producer_memory_bytes": 18253611008,
+    "source_revision": "a9fbceffac2e37e25726788917b4b8b188d2e4013c7670c863fa348b9b927ce1",
+    "startup_datasets": 96,
+    "storage_bytes": 34359738368,
+    "version": "rolling-inventory-processes-v2",
+    "workers": 4
+  },
+  "raw_report_sha256": "2a1b5a005a2dd134ddd0e09a4f78eb4e00185f8cd11ee7182aa5ec599a77ab5d",
+  "cohort_parts": [
+    "compact96-part-1.json",
+    "compact96-part-2.json",
+    "compact96-part-3.json"
+  ]
+}

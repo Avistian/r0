@@ -3,6 +3,7 @@
 from pathlib import Path
 from typing import Any
 
+from modal_a100_qualification.rolling_scaling import cases
 from modal_a100_qualification.stage_budget import qualification_schedule
 
 
@@ -64,6 +65,21 @@ def phase_steps(
             "--inventory",
             str(root / "compact"),
         )
+        if "rolling_scaling" in run:
+            for case in cases(run):
+                if case["workers"]:
+                    add(
+                        f"prepare-{case['name']}",
+                        "prepared_training.py",
+                        "rolling-prepare",
+                        str(root / "scaling-configs" / f"{case['name']}.json"),
+                        "--inventory",
+                        str(root / f"rolling-{case['name']}"),
+                        "--out",
+                        str(root / f"prepare-{case['name']}.json"),
+                        report=f"prepare-{case['name']}.json",
+                    )
+            return steps
         add(
             "prepare-rolling",
             "prepared_training.py",
@@ -75,6 +91,21 @@ def phase_steps(
         return steps
     if phase != "gpu":
         raise ValueError("unknown qualification phase")
+    if "rolling_scaling" in run:
+        for case in cases(run):
+            inventory = f"rolling-{case['name']}" if case["workers"] else case["transport"]
+            add(
+                f"train-{case['name']}",
+                "prepared_training.py",
+                "rolling-train" if case["workers"] else "train",
+                str(root / "scaling-configs" / f"{case['name']}.json"),
+                "--inventory",
+                str(root / inventory),
+                "--out",
+                str(root / f"train-{case['name']}"),
+                report=f"train-{case['name']}/report.json",
+            )
+        return steps
     if resources["mode"] == "sustained":
         assert schedule is not None
         add(

@@ -1,0 +1,74 @@
+{
+  "source_revision": "9eaf7499e70149b86cbb0a40532164e7bb082baf",
+  "protocol_sha256": "4e47e3703259505f7a131efb14ecc94609f4d3d9a7cd6eb27367d98dc4e10a54",
+  "status": "PREPARED",
+  "qualification": "CPU_PREPARATION_ONLY",
+  "gpu": {
+    "status": "NOT_REQUESTED",
+    "reason": "Frozen CPU-only scope"
+  },
+  "snapshot_hash_verification": "PASS",
+  "snapshot_files": 317,
+  "receipt_sha256": "faafee2bea7c53e2ced24e21e5f7334607ad90b66b5ca4d7ddceaf36e94ec3b6",
+  "steps": [
+    {
+      "name": "prepare-replay",
+      "status": "COMPLETED",
+      "seconds": 784.9232933979999
+    },
+    {
+      "name": "audit-inventory",
+      "status": "COMPLETED",
+      "seconds": 239.298833274
+    },
+    {
+      "name": "check-dimensions",
+      "status": "COMPLETED",
+      "seconds": 47.454825819999996
+    },
+    {
+      "name": "export-compact",
+      "status": "COMPLETED",
+      "seconds": 283.362246248
+    },
+    {
+      "name": "prepare-rolling",
+      "status": "COMPLETED",
+      "seconds": 31.776756646999957
+    }
+  ],
+  "datasets": 96,
+  "replay_bytes": 614222090,
+  "compact_bytes": 239918958,
+  "per_family": {
+    "analytic/linear": {
+      "datasets": 24,
+      "generated_this_attempt": 24,
+      "generation_seconds": 0.4733351420000069,
+      "max_stored_dataset_bytes": 2195738,
+      "stored_bytes": 52697398
+    },
+    "graph/lin": {
+      "datasets": 24,
+      "generated_this_attempt": 24,
+      "generation_seconds": 42.33614666199992,
+      "max_stored_dataset_bytes": 8317301,
+      "stored_bytes": 89655697
+    },
+    "graph/motif": {
+      "datasets": 24,
+      "generated_this_attempt": 24,
+      "generation_seconds": 178.94950205099994,
+      "max_stored_dataset_bytes": 27905649,
+      "stored_bytes": 227832279
+    },
+    "graph/source-i2": {
+      "datasets": 24,
+      "generated_this_attempt": 24,
+      "generation_seconds": 278.17907988800005,
+      "max_stored_dataset_bytes": 31652467,
+      "stored_bytes": 244036716
+    }
+  },
+  "scope": "User-launched hosted CPU calibration; locally verified downloaded hashes. No GPU measurements or provider billing reconciliation."
+}

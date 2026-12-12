@@ -11,6 +11,8 @@ from dataclasses import asdict
 from pathlib import Path
 from typing import Any
 
+from prepared_training_measurement import rolling_generation_segment
+
 from r0.modules.delivery import (
     Manifest,
     RollingDeliverySource,
@@ -96,12 +98,21 @@ def main() -> None:
         try:
             source.prepare()
             source.verify_prepared()
-            print(
-                json.dumps(
-                    {"status": "PREPARED", "identity": source.identity, "metrics": source.metrics},
-                    indent=2,
-                )
-            )
+            receipt = {
+                "status": "PREPARED",
+                "identity": source.identity,
+                "metrics": source.metrics,
+                "config_sha256": hashlib.sha256(
+                    json.dumps(
+                        document, sort_keys=True, separators=(",", ":"), allow_nan=False
+                    ).encode()
+                ).hexdigest(),
+            }
+            if args.out is not None:
+                args.out.parent.mkdir(parents=True, exist_ok=True)
+                with args.out.open("x") as handle:
+                    handle.write(json.dumps(receipt, indent=2) + "\n")
+            print(json.dumps(receipt, indent=2))
         finally:
             source.close()
         return
@@ -151,6 +162,14 @@ def main() -> None:
                 raise ValueError("A100 candidate requires an 80GB-class GPU")
         result = run_training(config, args.out, source=source, resume=args.resume)
         measurement = summarize_prepared_supply(source)
+        measurement["config_sha256"] = hashlib.sha256(
+            json.dumps(document, sort_keys=True, separators=(",", ":"), allow_nan=False).encode()
+        ).hexdigest()
+        measurement["source_identity"] = source.identity
+        measurement["update_spans"] = list(source.measurements)
+        if len(source.measurements) > 2:
+            measurement["measurement_started"] = source.measurements[2]["started"]
+            measurement["measurement_finished"] = source.measurements[-1]["finished"]
         measurement["episode_representation"] = (
             "compact-tensor"
             if args.compact_tensor_path
@@ -159,6 +178,11 @@ def main() -> None:
         )
         if isinstance(source, RollingDeliverySource):
             measurement["rolling_metrics"] = source.metrics
+            measurement.update(
+                rolling_generation_segment(
+                    source.evidence_out / "events.jsonl", relative_to=args.out
+                )
+            )
         (args.out / "prepared-supply.json").write_text(json.dumps(measurement, indent=2) + "\n")
         print(json.dumps({"training": result, "prepared_supply": measurement}, indent=2))
         if result["status"] != "PASS":

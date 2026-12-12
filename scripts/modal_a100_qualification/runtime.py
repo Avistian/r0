@@ -10,6 +10,7 @@ from pathlib import Path
 from typing import Any
 
 from modal_a100_qualification.plan import digest, validate_documents
+from modal_a100_qualification.rolling_scaling import prepare_configs, scaling_verdict
 from modal_a100_qualification.source_archive import verify_source
 from modal_a100_qualification.stage_budget import stage_deadline
 from modal_a100_qualification.steps import phase_steps, prepared_verdict
@@ -97,6 +98,8 @@ def execute_phase(
             )
         else:
             workspace.mkdir(parents=True)
+        if "rolling_scaling" in run:
+            prepare_configs(workspace, run, plan["stage_schedule"], create=phase == "cpu")
         write_json(workspace / "run.json", run)
         write_json(workspace / "plan.json", plan)
         write_json(workspace / "prices.json", prices)
@@ -127,7 +130,7 @@ def execute_phase(
                 now=time.monotonic(),
                 phase_deadline=deadline,
                 step_seconds=resources["step_seconds"],
-                sustained=resources["mode"] == "sustained",
+                sustained=resources["mode"] == "sustained" or "rolling_scaling" in run,
             )
             row = {
                 "name": step["name"],
@@ -155,6 +158,8 @@ def execute_phase(
                 path = workspace / step["report"]
                 report = json.loads(path.read_text())
                 row["reported_status"] = report.get("status")
+            if "rolling_scaling" in run:
+                prepare_configs(workspace, run, plan["stage_schedule"], create=False)
             if digest(json.loads((workspace / "run.json").read_text())) != plan["run_sha256"]:
                 raise ValueError("stage modified frozen production configuration")
         result["source_verification_after"] = verify_source(source, plan["source_revision"])
@@ -166,7 +171,11 @@ def execute_phase(
         else:
             result.update(
                 status="COMPLETED",
-                qualification=prepared_verdict(workspace, mode=resources["mode"]),
+                qualification=(
+                    scaling_verdict(workspace, run, plan["stage_schedule"]["config_sha256"])
+                    if "rolling_scaling" in run
+                    else prepared_verdict(workspace, mode=resources["mode"])
+                ),
             )
     except BaseException as error:
         result.update(
@@ -186,6 +195,14 @@ def execute_phase(
                     trace.path.replace(workspace / "gpu-samples.csv")
             except BaseException as error:
                 result.update(status="FAILED", telemetry_cleanup_error=str(error))
+        if phase == "gpu" and "rolling_scaling" in run and workspace.exists():
+            try:
+                result["qualification"] = scaling_verdict(
+                    workspace, run, plan["stage_schedule"]["config_sha256"], result["steps"]
+                )
+                write_json(workspace / "rolling-scaling-report.json", result["qualification"])
+            except BaseException as error:
+                result.update(status="FAILED", scaling_report_error=str(error))
         result["execution_seconds_before_retention"] = time.monotonic() - started
         result["gpu_allocation_scope"] = (
             "Includes benchmark resident preparation, staging, warmup and setup; "

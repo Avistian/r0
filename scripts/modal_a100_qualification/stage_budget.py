@@ -30,6 +30,10 @@ def _seconds(value: object, name: str) -> float:
 
 
 def qualification_schedule(run: dict[str, Any], resources: dict[str, Any]) -> dict[str, Any] | None:
+    from modal_a100_qualification.rolling_scaling import scaling_schedule
+
+    if "rolling_scaling" in run:
+        return scaling_schedule(run, resources)
     if resources["mode"] == "smoke":
         return None
     stages = cast(dict[str, Any], run.get("stage_budgets"))
