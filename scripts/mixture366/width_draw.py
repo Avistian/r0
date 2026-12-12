@@ -28,7 +28,7 @@ def wide(job):
     return produce(job, widths=WIDTHS)
 
 
-def probe(job):
+def probe(job, *, widths=WIDTHS):
     root, i, f, k = job
     start = time.monotonic()
     path = root / "native" / str(i)
@@ -36,7 +36,7 @@ def probe(job):
     if (info["index"], info["source"], info["width"], info["seed"], info["regression"]) != (
         i,
         PIN,
-        WIDTHS[i % 4],
+        widths[i % len(widths)],
         3660000 + i,
         i % 3 == 0,
     ):
