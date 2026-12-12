@@ -77,6 +77,7 @@ def run(argv: list[str], *, stdout: TextIO, stderr: TextIO) -> None:
         nargs="?",
         choices=(
             "train",
+            "eval",
             "replay",
             "oracle",
             "diagnose-priors",
@@ -104,7 +105,31 @@ def run(argv: list[str], *, stdout: TextIO, stderr: TextIO) -> None:
     parser.add_argument(
         "--expected", type=Path, help="independent numeric reference card for oracle"
     )
+    parser.add_argument("--suite", choices=["dev"])
+    parser.add_argument("--checkpoint", type=Path)
     args = parser.parse_args(argv)
+    if args.command == "eval":
+        from r0.modules.cli.lib.dev_eval import dev_eval
+
+        if (
+            not (args.suite and args.checkpoint and args.out)
+            or any(
+                x is not None
+                for x in (args.shard, args.expected, args.resume, args.config, args.source)
+            )
+            or args.hello
+            or args.version
+        ):
+            parser.error("eval requires --suite dev --checkpoint and --out only")
+        try:
+            table = dev_eval(args.checkpoint, args.out)
+        except (ValueError, OSError, RuntimeError, KeyError) as error:
+            parser.error(str(error))
+        if not args.quiet:
+            print(table, file=stdout)
+        return
+    if args.suite or args.checkpoint:
+        parser.error("--suite and --checkpoint require eval")
     if args.resume is not None and args.command != "train":
         parser.error("--resume requires train")
     if args.command == "train":
