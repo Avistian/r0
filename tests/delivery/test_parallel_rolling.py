@@ -230,20 +230,46 @@ if __name__ == '__main__':
             source.close()
 
 
-def test_parallel_checkpoint_recovery_does_not_regenerate_published_tasks(tmp_path: Path) -> None:
+@pytest.mark.parametrize("batching", ["ordered", "ready-first"])
+def test_parallel_checkpoint_recovery_does_not_regenerate_published_tasks(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, batching: str
+) -> None:
+    import threading
+    from multiprocessing.connection import Connection
+
     opts = options(2)
+    opts["batching"] = batching
+    if batching == "ready-first":
+        opts.update(workers=1, startup_datasets=1)
     out = tmp_path / "queue"
     source = d.RollingDeliverySource(manifest(), out, **opts)
-    try:
-        source.prepare()
-        first = source.next_batch()
-        source.acknowledge()
-        state = source.state_dict()
-        checkpoint = tmp_path / "learner.json"
-        checkpoint.write_text(json.dumps(state))
-        source.commit_checkpoint(state, checkpoint)
-    finally:
-        source.close()
+    reserved = threading.Event()
+    poll = Connection.poll
+
+    def defer_result(connection: Connection, timeout: float = 0.0) -> bool:
+        # Keep the second draw outstanding until graceful close begins.
+        if not source.closed:
+            reserved.set()
+            return False
+        return poll(connection, timeout)
+
+    with monkeypatch.context() as patch:
+        try:
+            source.prepare()
+            if batching == "ready-first":
+                patch.setattr(Connection, "poll", defer_result)
+            first = source.next_batch()
+            source.acknowledge()
+            state = source.state_dict()
+            checkpoint = tmp_path / "learner.json"
+            checkpoint.write_text(json.dumps(state))
+            source.commit_checkpoint(state, checkpoint)
+            if batching == "ready-first":
+                assert reserved.wait(5)
+        finally:
+            source.close()
+    if batching == "ready-first":
+        assert source.metrics["produced"] == 2
     source = d.RollingDeliverySource(manifest(), out, **opts)
     try:
         with pytest.raises(ValueError, match="restore"):
@@ -252,6 +278,9 @@ def test_parallel_checkpoint_recovery_does_not_regenerate_published_tasks(tmp_pa
         second = source.next_batch()
         assert second[0].source_task_id != first[0].source_task_id
         source.acknowledge()
+        third = source.next_batch()
+        source.acknowledge()
+        assert len({batch[0].source_task_id for batch in (first, second, third)}) == 3
     finally:
         source.close()
     events = [

@@ -175,11 +175,10 @@ class ParallelProduction:
             try:
                 while True:
                     with source._condition:
-                        if source.closed:
-                            if source._ledger["inflight"]:
-                                raise ValueError("rolling draw interrupted by close")
-                            return
+                        # Drain reservations through normal validation and timeouts on close.
                         for worker in self.workers:
+                            if source.closed:
+                                break
                             if worker.index is not None:
                                 continue
                             index = source._order.next_draw(skip_inflight=True)
@@ -209,7 +208,7 @@ class ParallelProduction:
                             )
                         active = [worker for worker in self.workers if worker.index is not None]
                         if not active:
-                            if source._order.next_draw() >= end:
+                            if source.closed or source._order.next_draw() >= end:
                                 return
                             if not wait_space:
                                 raise ValueError(
