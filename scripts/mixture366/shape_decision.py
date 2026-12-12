@@ -1,0 +1,194 @@
+"""Report a research comparison separately from production and from the 1200-draw challenge."""
+
+import argparse
+import csv
+import hashlib
+import json
+from pathlib import Path
+from statistics import mean
+
+import numpy as np
+from allocation_decision import gates
+from joint_validation import SIZE, disjoint, partition
+from portfolio import ledger
+from robust_report import save
+from shape_lock import lock
+from upstream import PIN
+
+REQUIRED = {
+    "synthetic",
+    "volume",
+    "source",
+    "real",
+    "speed",
+    "regression",
+    "metadata",
+    "complete",
+    "shares",
+}
+
+
+def verdict(checks):
+    return "GO" if checks.keys() == REQUIRED and all(v is True for v in checks.values()) else "HOLD"
+
+
+def read(path):
+    return json.loads(path.read_bytes())
+
+
+def verify_sources(o, j, records, elapsed):
+    # Reopen the exact proposed sources, including refusals at the task filter.
+    offsets = partition(j)[1]
+    bank = o / f"bank{j}"
+    sources = {}
+    for seed in offsets:
+        for record in ledger(bank / str(seed) / "choices.jsonl"):
+            row = record["breadth"]
+            sources[row["address"]] = (bank, row)
+    for family in ("wide", "shape"):
+        root = o / f"{family}{j}"
+        for row in ledger(root / "probe.jsonl"):
+            sources[row["address"]] = (root, row)
+    times = []
+    for record in records:
+        i = int(record["address"])
+        root, row = sources[i]
+        stem = root / "native" / str(i)
+        info = read(stem.with_suffix(".json"))
+        with np.load(stem.with_suffix(".npz"), allow_pickle=False) as data:
+            sha = hashlib.sha256(data["x"].tobytes() + data["y"].tobytes()).hexdigest()
+        if (
+            info["index"],
+            info["seed"],
+            info["source"],
+            info["sha256"],
+            row["sha256"],
+            row["identity"],
+            int(row["accepted"]),
+        ) != (i, 3660000 + i, PIN, sha, sha, record["identity"], int(record["accepted"])):
+            raise ValueError("unmatched upstream source")
+        times.append(info["seconds"])
+    return bool(
+        len(set(r["address"] for r in records)) == 2400
+        and min(times) > 0
+        and np.median(times) == elapsed
+    )
+
+
+def assess(o, choice, blocks, planned):
+    name = "primary"
+    rows = []
+    missing = []
+    for j in blocks:
+        d = o / f"confirm{j}"
+        stats = read(d / "stats.json")
+        if read(d / "choices.json")["policies"][name] != list(choice["primary"]):
+            raise ValueError("different recipe")
+        if name not in stats:
+            missing.append(j)
+            continue
+        profile = stats[name]
+        with (d / f"{name}-delivery.csv").open() as stream:
+            records = list(csv.DictReader(stream))
+        ids = [r["identity"] for r in records if int(r["delivered"])]
+        if (
+            len(records) != 2400
+            or len(ids) != len(set(ids))
+            or len(ids) != profile["counts"]["delivered"]
+        ):
+            raise ValueError("unmatched delivery")
+        pinned = verify_sources(o, j, records, profile["native_median_s"])
+        seeds = list(partition(j)[1])
+        reports = [read(d / f"{s}.json")[name] for s in seeds]
+        if any(profile[k] != v for k, v in gates([profile["counts"]], reports).items()):
+            raise ValueError("inconsistent gates")
+        for s in seeds:
+            real = read(d / f"{s}-real20.json")
+            meta = read(d / f"{s}-refined.json")
+            if [len(real[t]) for t in ("classification", "regression")] != [17, 3]:
+                raise ValueError("wrong feature audit")
+            delta = {
+                t: {key: r["hits"][name] - r["hits"]["baseline"] for key, r in task.items()}
+                for t, task in real.items()
+            }
+            rows.append(
+                dict(
+                    block=j,
+                    pinned=pinned,
+                    seed=s,
+                    synthetic=profile["pass"],
+                    shares=profile["shares"] == [504, 96, 408],
+                    delivered=len(ids),
+                    attempts=len(records),
+                    source_s=profile["native_median_s"],
+                    california=delta["regression"]["california"],
+                    house=delta["regression"]["house"],
+                    classification=sum(delta["classification"].values()),
+                    regression=sum(delta["regression"].values()),
+                    cc18=meta[name]["CC18_classification"] - meta["native"]["CC18_classification"],
+                    arena=sum(
+                        meta[name][k] - meta["native"][k]
+                        for k in ("TabArena_classification", "TabArena_regression")
+                    ),
+                )
+            )
+    if not rows:
+        return dict(decision="HOLD", missing=missing, panels=[])
+    avg = {
+        k: mean(r[k] for r in rows)
+        for k in ("california", "house", "classification", "regression", "cc18", "arena")
+    }
+    checks = dict(
+        complete=len(rows) == 2 * planned and not missing,
+        synthetic=choice["all_pass"] and choice["quality"] and all(r["synthetic"] for r in rows),
+        shares=all(r["shares"] for r in rows),
+        volume=all(r["delivered"] >= 1000 for r in rows),
+        source=all(r["pinned"] for r in rows),
+        speed=all(r["source_s"] <= 0.75 for r in rows),
+        regression=min(avg["california"], avg["house"]) >= 0,
+        real=avg["classification"] > 0 and avg["regression"] >= 0,
+        metadata=min(avg["cc18"], avg["arena"]) > 0,
+    )
+    return dict(
+        decision=verdict(checks),
+        checks=checks,
+        missing=missing,
+        panels=rows,
+        mean_delta=avg,
+        scope=(
+            "Pooled CPU screen only. Timing covers pinned upstream generation. "
+            "The 1200-draw, I2, public API and learner checks are separate."
+        ),
+    )
+
+
+def run(o, out):
+    choice = lock(o)
+    seen = set()
+    blocks = []
+    for j in range(48):
+        if j >= 12 and not (o / f"confirm{j}/done").exists():
+            continue
+        disjoint(seen, (o / f"bank{j}/hashes").read_text().splitlines(), SIZE)
+        for tag in ["wide", "shape"]:
+            disjoint(seen, [r["sha256"] for r in ledger(o / f"{tag}{j}/probe.jsonl")], 120)
+        if j >= 12:
+            blocks.append(j)
+    save(
+        out,
+        dict(
+            primary=choice["primary"],
+            blocks=blocks,
+            distinct_sources=len(seen),
+            six_reference=assess(o, choice, [j for j in blocks if j < 15], 3),
+            full=assess(o, choice, blocks, 36),
+        ),
+    )
+
+
+if __name__ == "__main__":
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("root", type=Path)
+    p.add_argument("out", type=Path)
+    args = p.parse_args()
+    run(args.root, args.out)
