@@ -8,7 +8,7 @@ better coverage. Each pair of comparisons shares **one** delivery.
 Across eight comparisons there are four separate inventories, including
 one new inventory for confirmation.
 
-[Run locally](run.md) · [110 settings](screen.csv) · [Full leaderboard manifest](manifest-6.json) ·
+[Preparation and disk](storage.md) · [Run locally](run.md) · [110 settings](screen.csv) · [Full leaderboard manifest](manifest-6.json) ·
 [Replay](replay.json) · [Open-data checks](verified.json)
 
 ## Fresh confirmation
