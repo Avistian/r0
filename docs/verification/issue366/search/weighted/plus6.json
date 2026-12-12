@@ -1,0 +1,38 @@
+{
+ "incumbent": "e3c7475b0d519344395254b7fcee072d226f6e72f60ea6282a837f63ff857201",
+ "weights": [
+  [
+   "graph/attachment",
+   "argmax",
+   1
+  ],
+  [
+   "tree/soft-pruned",
+   "argmax",
+   1
+  ],
+  [
+   "graph/pipeline",
+   "argmax",
+   1
+  ],
+  [
+   "graph/tree",
+   "argmax",
+   1
+  ],
+  [
+   "graph/quad",
+   "argmax",
+   1
+  ],
+  [
+   "fitted-tree/dt",
+   "argmax",
+   1
+  ]
+ ],
+ "seed": 36650,
+ "offset": 10800,
+ "slot_seed": 36641
+}

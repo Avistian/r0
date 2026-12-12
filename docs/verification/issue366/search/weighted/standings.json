@@ -1,0 +1,277 @@
+{
+ "leader": "balanced6",
+ "status": "FALLBACK",
+ "eligibility": "HOLD",
+ "limits": {
+  "classification": 0.85,
+  "regression": 0.8,
+  "pass_rate": 0.9,
+  "weak": 0.03,
+  "median_s": 0.75,
+  "tables": 1000
+ },
+ "ranking": [
+  {
+   "name": "weighted/balanced6",
+   "recipe_sha256": "e9d2e2a03c8e902b0c8f78570cfbd077c507573b616bb887870a47811bc60ec8",
+   "scored": 1200,
+   "delivered": 1139,
+   "coverage": [
+    0.851577,
+    0.808581
+   ],
+   "et": 0.98375,
+   "weak": 0.01375,
+   "margins": [
+    0.0015770000000000506,
+    0.00858099999999995,
+    0.08374999999999999,
+    0.01625
+   ],
+   "novelty": 0.1975365,
+   "seconds_per_delivery": 0.6597920105355575,
+   "failed": [],
+   "cc18_hits": 7
+  },
+  {
+   "name": "weighted/balanced12",
+   "recipe_sha256": "314bd97fc1094ddb862f02eb7c122c327d64847a257813652cc26269583ebf79",
+   "scored": 1200,
+   "delivered": 1126,
+   "coverage": [
+    0.847866,
+    0.821782
+   ],
+   "et": 0.96625,
+   "weak": 0.02,
+   "margins": [
+    -0.0021339999999999693,
+    0.021781999999999968,
+    0.06625000000000003,
+    0.009999999999999998
+   ],
+   "novelty": 0.2208435,
+   "seconds_per_delivery": 0.6527939609236235,
+   "failed": [
+    "classification"
+   ],
+   "cc18_hits": 6
+  },
+  {
+   "name": "weighted/plus6",
+   "recipe_sha256": "c44a7f72d80a196e48601459c5be03cf9356bdb4e63217b872d2e287ed4c22e0",
+   "scored": 1200,
+   "delivered": 1133,
+   "coverage": [
+    0.840445,
+    0.805281
+   ],
+   "et": 0.9775,
+   "weak": 0.01875,
+   "margins": [
+    -0.00955499999999998,
+    0.00528099999999998,
+    0.07750000000000001,
+    0.01125
+   ],
+   "novelty": 0.2039315,
+   "seconds_per_delivery": 0.7224367166813769,
+   "failed": [
+    "classification"
+   ],
+   "cc18_hits": 6
+  },
+  {
+   "name": "weighted/incumbent",
+   "recipe_sha256": "e3c7475b0d519344395254b7fcee072d226f6e72f60ea6282a837f63ff857201",
+   "scored": 1200,
+   "delivered": 1158,
+   "coverage": [
+    0.836735,
+    0.838284
+   ],
+   "et": 0.99875,
+   "weak": 0.00125,
+   "margins": [
+    -0.013264999999999971,
+    0.038283999999999985,
+    0.09875,
+    0.028749999999999998
+   ],
+   "novelty": 0.18299700000000002,
+   "seconds_per_delivery": 0.5154145077720207,
+   "failed": [
+    "classification"
+   ],
+   "cc18_hits": 7
+  },
+  {
+   "name": "weighted/balanced18",
+   "recipe_sha256": "8be3952490d1c4096a0dc25ce962a3f9bfd1bbd291393424574cc220573af4ee",
+   "scored": 1197,
+   "delivered": 1103,
+   "coverage": [
+    0.83859,
+    0.775578
+   ],
+   "et": 0.9548872180451128,
+   "weak": 0.02756892230576441,
+   "margins": [
+    -0.011410000000000031,
+    -0.024422000000000055,
+    0.05488721804511276,
+    0.0024310776942355894
+   ],
+   "novelty": 0.23425,
+   "seconds_per_delivery": 0.735828014505893,
+   "failed": [
+    "classification",
+    "regression"
+   ],
+   "cc18_hits": 5
+  },
+  {
+   "name": "weighted/weighted12",
+   "recipe_sha256": "c7e357acfc8ec854d9f48923a682e7a345573047ce7debcd23d0fe805b6aa77b",
+   "scored": 1200,
+   "delivered": 1132,
+   "coverage": [
+    0.820037,
+    0.785479
+   ],
+   "et": 0.975,
+   "weak": 0.01125,
+   "margins": [
+    -0.029962999999999962,
+    -0.014521000000000006,
+    0.07499999999999996,
+    0.01875
+   ],
+   "novelty": 0.25424800000000003,
+   "seconds_per_delivery": 0.4832939929328622,
+   "failed": [
+    "classification",
+    "regression"
+   ],
+   "cc18_hits": 6
+  },
+  {
+   "name": "weighted/weighted18",
+   "recipe_sha256": "1ce5c0a0cdcbde1ea93e2acecad4aec761b5453d9b1cabc54d99325877fea1ce",
+   "scored": 1198,
+   "delivered": 1101,
+   "coverage": [
+    0.823748,
+    0.765677
+   ],
+   "et": 0.9436795994993742,
+   "weak": 0.023779724655819776,
+   "margins": [
+    -0.026251999999999942,
+    -0.03432299999999999,
+    0.043679599499374167,
+    0.006220275344180223
+   ],
+   "novelty": 0.260536,
+   "seconds_per_delivery": 0.6020453224341508,
+   "failed": [
+    "classification",
+    "regression"
+   ],
+   "cc18_hits": 6
+  },
+  {
+   "name": "weighted/weighted6",
+   "recipe_sha256": "8b856794acdc7603325d1a8bc45003e95ebecf35e79bb9e86aadf4e90bad7f6a",
+   "scored": 1200,
+   "delivered": 1142,
+   "coverage": [
+    0.808905,
+    0.815182
+   ],
+   "et": 0.98,
+   "weak": 0.005,
+   "margins": [
+    -0.04109499999999999,
+    0.015181999999999918,
+    0.07999999999999996,
+    0.024999999999999998
+   ],
+   "novelty": 0.219086,
+   "seconds_per_delivery": 0.55140411558669,
+   "failed": [
+    "classification"
+   ],
+   "cc18_hits": 6
+  },
+  {
+   "name": "weighted/balanced24",
+   "recipe_sha256": "474834bb7fb960d217b3df6a39b45998173357f6b993d70c7311c6afa0602dac",
+   "scored": 1194,
+   "delivered": 1105,
+   "coverage": [
+    0.818182,
+    0.739274
+   ],
+   "et": 0.9598494353826851,
+   "weak": 0.02132998745294856,
+   "margins": [
+    -0.03181800000000001,
+    -0.06072600000000006,
+    0.05984943538268506,
+    0.00867001254705144
+   ],
+   "novelty": 0.2838435,
+   "seconds_per_delivery": 0.6876655203619909,
+   "failed": [
+    "classification",
+    "regression"
+   ],
+   "cc18_hits": 6
+  },
+  {
+   "name": "weighted/weighted24",
+   "recipe_sha256": "872e2a8b0b584b2a4171a0962f9ef53a5bd62c26e832b206fda93aea09db157a",
+   "scored": 1200,
+   "delivered": 1114,
+   "coverage": [
+    0.779221,
+    0.745875
+   ],
+   "et": 0.96125,
+   "weak": 0.0225,
+   "margins": [
+    -0.07077899999999993,
+    -0.05412500000000009,
+    0.06125000000000003,
+    0.0075
+   ],
+   "novelty": 0.31280549999999996,
+   "seconds_per_delivery": 0.5111073608617595,
+   "failed": [
+    "classification",
+    "regression"
+   ],
+   "cc18_hits": 6
+  }
+ ],
+ "hashes": {
+  "plans/incumbent.json": "e3c7475b0d519344395254b7fcee072d226f6e72f60ea6282a837f63ff857201",
+  "plans/plus6.json": "c44a7f72d80a196e48601459c5be03cf9356bdb4e63217b872d2e287ed4c22e0",
+  "plans/balanced6.json": "e9d2e2a03c8e902b0c8f78570cfbd077c507573b616bb887870a47811bc60ec8",
+  "plans/weighted6.json": "8b856794acdc7603325d1a8bc45003e95ebecf35e79bb9e86aadf4e90bad7f6a",
+  "plans/balanced12.json": "314bd97fc1094ddb862f02eb7c122c327d64847a257813652cc26269583ebf79",
+  "plans/weighted12.json": "c7e357acfc8ec854d9f48923a682e7a345573047ce7debcd23d0fe805b6aa77b",
+  "plans/balanced18.json": "8be3952490d1c4096a0dc25ce962a3f9bfd1bbd291393424574cc220573af4ee",
+  "plans/weighted18.json": "1ce5c0a0cdcbde1ea93e2acecad4aec761b5453d9b1cabc54d99325877fea1ce",
+  "plans/balanced24.json": "474834bb7fb960d217b3df6a39b45998173357f6b993d70c7311c6afa0602dac",
+  "plans/weighted24.json": "872e2a8b0b584b2a4171a0962f9ef53a5bd62c26e832b206fda93aea09db157a",
+  "incumbent.jsonl": "e1cca1f70804ac8f330b0f20f73835991e460d03c94a2ffd63d300d792ce3098",
+  "anchor.jsonl": "ba95a697a581ea98ddca83630adcc1546d3ea5cdace1dd731d52cdf36567b2a0",
+  "baseline.jsonl": "8472e92674ff54367df30df1e430e4cc1903564ebbd4c80f7302a114c590cd7f",
+  "search/shortlist.json": "4d1e7fb29fa921f89b837adbb6779d444222ee7c198be8f4fbfbd4340a2bb314",
+  "argmax.jsonl": "2d468b53b97a7aba9cb076ba28a64b74a4052a23842d561a2ffabf01129197cf",
+  "source.jsonl": "21717bd4d994ecd826205ac7fa74170b7bf47d63662f125052e4d50e757f0c26",
+  "search/design.json": "fad0fcd0ff3d6a8ed09412afe1f987e68d381bdbb7cb16244867c4cf8c528d38"
+ }
+}

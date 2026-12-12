@@ -1,0 +1,229 @@
+{
+ "seed": 36660,
+ "offset": 14400,
+ "leader_sha256": "e9d2e2a03c8e902b0c8f78570cfbd077c507573b616bb887870a47811bc60ec8",
+ "ledgers": {
+  "anchor.jsonl": "e3a1f0e56a70780ad2970432a40b511f19ee18e1697b025a5ab261ea9d0c8e10",
+  "baseline.jsonl": "605516635027bac30fac9be1d29e855b9466fe90ea49d58af1f789964609145f",
+  "incumbent.jsonl": "f536ad4670256a94856b5381b4e7e581ad3854aff04a7f9dbb1bf1f14ead6390",
+  "repeat.jsonl": "f96e9e4be05aaf4bbbff6045b2a4377e253efbc1abffd66d6b16d0c02564195d"
+ },
+ "profiles": {
+  "native": {
+   "counts": {
+    "attempts": 1200,
+    "scored": 1200,
+    "failures": 0,
+    "accepted": 865,
+    "delivered": 865,
+    "clf": 800,
+    "clf_pass": 549,
+    "weak": 211,
+    "weak_accepted": 12,
+    "ceiling_n": 0,
+    "raw_ceiling": null,
+    "ceiling": null,
+    "gbdt": 0.48629,
+    "after": 0.694827,
+    "rank": 0.591415,
+    "missing": 0.0,
+    "worker_s": 334.8767,
+    "accepted_s": 255.163,
+    "delivered_per_worker_s": 2.583,
+    "median_s": 0.066432,
+    "peak_kib": 451664
+   },
+   "after": {
+    "classification": {
+     "n": 549,
+     "coverage": 0.863388,
+     "inside": 0.806922,
+     "outside_learnable": 0.151184,
+     "cc18_hits": [
+      "37",
+      "31",
+      "1489",
+      "40975",
+      "1464"
+     ]
+    },
+    "regression": {
+     "n": 302,
+     "coverage": 0.860927,
+     "inside": 0.781457,
+     "outside_learnable": 0.162252
+    }
+   },
+   "checks": {
+    "tables": "PASS",
+    "pass_rate": "HOLD",
+    "weak": "HOLD",
+    "classification": "PASS",
+    "regression": "PASS"
+   }
+  },
+  "incumbent": {
+   "counts": {
+    "attempts": 1200,
+    "scored": 1200,
+    "failures": 0,
+    "accepted": 1150,
+    "delivered": 1150,
+    "clf": 800,
+    "clf_pass": 796,
+    "weak": 3,
+    "weak_accepted": 0,
+    "ceiling_n": 0,
+    "raw_ceiling": null,
+    "ceiling": null,
+    "gbdt": 0.651498,
+    "after": 0.678931,
+    "rank": 0.593461,
+    "missing": 0.001541,
+    "worker_s": 425.593,
+    "accepted_s": 412.4842,
+    "delivered_per_worker_s": 2.7021,
+    "median_s": 0.092872,
+    "peak_kib": 463744
+   },
+   "after": {
+    "classification": {
+     "n": 549,
+     "coverage": 0.84153,
+     "inside": 0.790528,
+     "outside_learnable": 0.20765,
+     "cc18_hits": [
+      "1461",
+      "37",
+      "31",
+      "40701",
+      "40975",
+      "1067",
+      "1464"
+     ]
+    },
+    "regression": {
+     "n": 302,
+     "coverage": 0.847682,
+     "inside": 0.758278,
+     "outside_learnable": 0.182119
+    }
+   },
+   "checks": {
+    "tables": "PASS",
+    "pass_rate": "PASS",
+    "weak": "PASS",
+    "classification": "HOLD",
+    "regression": "PASS"
+   }
+  },
+  "plus6": {
+   "counts": {
+    "attempts": 1200,
+    "scored": 1200,
+    "failures": 0,
+    "accepted": 1137,
+    "delivered": 1137,
+    "clf": 800,
+    "clf_pass": 786,
+    "weak": 13,
+    "weak_accepted": 2,
+    "ceiling_n": 40,
+    "raw_ceiling": 0.485894,
+    "ceiling": 1.0,
+    "gbdt": 0.635957,
+    "after": 0.670514,
+    "rank": 0.594104,
+    "missing": 0.001343,
+    "worker_s": 690.6523,
+    "accepted_s": 566.2331,
+    "delivered_per_worker_s": 1.6463,
+    "median_s": 0.101204,
+    "peak_kib": 763504
+   },
+   "after": {
+    "classification": {
+     "n": 549,
+     "coverage": 0.82878,
+     "inside": 0.761384,
+     "outside_learnable": 0.222222,
+     "cc18_hits": [
+      "1461",
+      "37",
+      "31",
+      "1489",
+      "40701",
+      "40975",
+      "1464"
+     ]
+    },
+    "regression": {
+     "n": 302,
+     "coverage": 0.877483,
+     "inside": 0.771523,
+     "outside_learnable": 0.182119
+    }
+   },
+   "checks": {
+    "tables": "PASS",
+    "pass_rate": "PASS",
+    "weak": "PASS",
+    "classification": "HOLD",
+    "regression": "PASS"
+   }
+  },
+  "balanced6": {
+   "counts": {
+    "attempts": 1200,
+    "scored": 1200,
+    "failures": 0,
+    "accepted": 1130,
+    "delivered": 1130,
+    "clf": 800,
+    "clf_pass": 779,
+    "weak": 19,
+    "weak_accepted": 2,
+    "ceiling_n": 40,
+    "raw_ceiling": 0.407271,
+    "ceiling": 1.0,
+    "gbdt": 0.630154,
+    "after": 0.668415,
+    "rank": 0.600293,
+    "missing": 0.001343,
+    "worker_s": 528.0735,
+    "accepted_s": 470.4345,
+    "delivered_per_worker_s": 2.1399,
+    "median_s": 0.097946,
+    "peak_kib": 763504
+   },
+   "after": {
+    "classification": {
+     "n": 549,
+     "coverage": 0.82878,
+     "inside": 0.757741,
+     "outside_learnable": 0.234973,
+     "cc18_hits": [
+      "1461",
+      "37",
+      "1489",
+      "40975",
+      "1464"
+     ]
+    },
+    "regression": {
+     "n": 302,
+     "coverage": 0.86755,
+     "inside": 0.771523,
+     "outside_learnable": 0.178808
+    }
+   },
+   "checks": {
+    "tables": "PASS",
+    "pass_rate": "PASS",
+    "weak": "PASS",
+    "classification": "HOLD",
+    "regression": "PASS"
+   }
+  }
+ }
+}

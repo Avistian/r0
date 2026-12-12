@@ -134,6 +134,13 @@ def review(panels, mixes):
                     for context in (614, 128)
                     for width in (64, 256)
                 },
+                eligible_64_queries={
+                    context: sum(
+                        n >= context + 64 and w <= 64 and (task == TASKS[1] or 2 <= c <= 10)
+                        for _, n, w, _, c in rows
+                    )
+                    for context in (614, 384, 256, 192, 128)
+                },
                 cells={f"{i},{j}": v for (i, j), v in sorted(targets.items())},
                 profiles=profiles,
             )

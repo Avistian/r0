@@ -1,0 +1,38 @@
+{
+ "incumbent": "e3c7475b0d519344395254b7fcee072d226f6e72f60ea6282a837f63ff857201",
+ "weights": [
+  [
+   "fitted-tree/dt",
+   "argmax",
+   2
+  ],
+  [
+   "graph/attachment",
+   "argmax",
+   2
+  ],
+  [
+   "graph/pipeline",
+   "argmax",
+   2
+  ],
+  [
+   "network/dense",
+   "argmax",
+   2
+  ],
+  [
+   "network/gated",
+   "argmax",
+   2
+  ],
+  [
+   "network/skip",
+   "source",
+   2
+  ]
+ ],
+ "seed": 36650,
+ "offset": 10800,
+ "slot_seed": 36641
+}

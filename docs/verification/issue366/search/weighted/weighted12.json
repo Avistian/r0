@@ -1,0 +1,38 @@
+{
+ "incumbent": "e3c7475b0d519344395254b7fcee072d226f6e72f60ea6282a837f63ff857201",
+ "weights": [
+  [
+   "analytic/linear",
+   "argmax",
+   2
+  ],
+  [
+   "analytic/sinusoidal",
+   "argmax",
+   2
+  ],
+  [
+   "analytic/quadratic",
+   "argmax",
+   2
+  ],
+  [
+   "network/individual-sparse",
+   "argmax",
+   2
+  ],
+  [
+   "tree/soft-pruned",
+   "argmax",
+   2
+  ],
+  [
+   "network/residual",
+   "source",
+   2
+  ]
+ ],
+ "seed": 36650,
+ "offset": 10800,
+ "slot_seed": 36641
+}

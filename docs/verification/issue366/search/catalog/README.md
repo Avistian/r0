@@ -1,5 +1,7 @@
 # Does adding the original 48 families help?
 
+> **Update** See the [weighted comparison and fresh repeat](../weighted/README.md) for the current fallback.
+
 **Yes, selectively.** [plus6](best.json) improved classification coverage and
 both probe pattern coverages on this panel. It cost about 38% more worker time
 per delivered episode. Adding all 48 at once raised cost and missed all four

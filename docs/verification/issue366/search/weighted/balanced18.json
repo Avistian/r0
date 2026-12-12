@@ -1,0 +1,53 @@
+{
+ "incumbent": "e3c7475b0d519344395254b7fcee072d226f6e72f60ea6282a837f63ff857201",
+ "weights": [
+  [
+   "analytic/grouped",
+   "source",
+   2
+  ],
+  [
+   "analytic/linear",
+   "argmax",
+   2
+  ],
+  [
+   "causal/forward",
+   "argmax",
+   2
+  ],
+  [
+   "fitted-tree/dt",
+   "argmax",
+   2
+  ],
+  [
+   "graph/disc",
+   "argmax",
+   2
+  ],
+  [
+   "graph/pipeline",
+   "argmax",
+   2
+  ],
+  [
+   "graph/prod",
+   "argmax",
+   2
+  ],
+  [
+   "tree/hard",
+   "argmax",
+   2
+  ],
+  [
+   "tree/soft-pruned",
+   "argmax",
+   2
+  ]
+ ],
+ "seed": 36650,
+ "offset": 10800,
+ "slot_seed": 36641
+}

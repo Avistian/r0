@@ -1,6 +1,6 @@
 # Which mixture can enter the architecture comparison?
 
-> **Update** See the [challenger leaderboard](search/README.md) for the later search and current fallback. The original measurements below remain unchanged.
+> **Update** See the [challenger leaderboard](search/weighted/README.md) for the later search and current fallback. The original measurements below remain unchanged.
 
 **HOLD.** The 55% core mixture restores much of the control's missing support.
 It still misses both support targets, and 116 of its 440 external classification draws

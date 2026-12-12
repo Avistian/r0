@@ -1,0 +1,483 @@
+{
+ "weighted6": {
+  "weights": [
+   [
+    "fitted-tree/extra_trees",
+    "argmax",
+    2
+   ],
+   [
+    "analytic/grouped",
+    "source",
+    2
+   ],
+   [
+    "graph/tree",
+    "argmax",
+    1
+   ],
+   [
+    "analytic/quadratic",
+    "argmax",
+    1
+   ]
+  ],
+  "estimated_pass": 784.68,
+  "estimated_weak": 1.0,
+  "estimated_failures": 0.5,
+  "seconds": 39.5498,
+  "feature_gain": 0,
+  "probe_gain": 12,
+  "loss": 0,
+  "value": 2.5675300000000005
+ },
+ "weighted12": {
+  "weights": [
+   [
+    "analytic/linear",
+    "argmax",
+    2
+   ],
+   [
+    "analytic/sinusoidal",
+    "argmax",
+    2
+   ],
+   [
+    "analytic/quadratic",
+    "argmax",
+    2
+   ],
+   [
+    "network/individual-sparse",
+    "argmax",
+    2
+   ],
+   [
+    "tree/soft-pruned",
+    "argmax",
+    2
+   ],
+   [
+    "network/residual",
+    "source",
+    2
+   ]
+  ],
+  "estimated_pass": 778.36,
+  "estimated_weak": 5.0,
+  "estimated_failures": 0.0,
+  "seconds": 23.400399999999998,
+  "feature_gain": 0,
+  "probe_gain": 2,
+  "loss": 0,
+  "value": -11.51006
+ },
+ "weighted18": {
+  "weights": [
+   [
+    "analytic/grouped",
+    "source",
+    2
+   ],
+   [
+    "tree/soft",
+    "argmax",
+    2
+   ],
+   [
+    "network/dense",
+    "argmax",
+    2
+   ],
+   [
+    "analytic/sinusoidal",
+    "source",
+    1
+   ],
+   [
+    "graph/attachment",
+    "argmax",
+    1
+   ],
+   [
+    "analytic/periodic",
+    "source",
+    1
+   ],
+   [
+    "tree/hard",
+    "argmax",
+    1
+   ],
+   [
+    "network/skip",
+    "argmax",
+    1
+   ],
+   [
+    "network/individual-sparse",
+    "argmax",
+    1
+   ],
+   [
+    "fitted-tree/dt",
+    "argmax",
+    1
+   ],
+   [
+    "graph/tree",
+    "argmax",
+    1
+   ],
+   [
+    "analytic/quadratic",
+    "argmax",
+    1
+   ],
+   [
+    "graph/mixed",
+    "argmax",
+    1
+   ],
+   [
+    "fitted-tree/gbdt",
+    "source",
+    1
+   ],
+   [
+    "fitted-tree/extra_trees",
+    "argmax",
+    1
+   ]
+  ],
+  "estimated_pass": 760.0400000000001,
+  "estimated_weak": 9.5,
+  "estimated_failures": 0.5,
+  "seconds": 177.83535,
+  "feature_gain": 0,
+  "probe_gain": 14,
+  "loss": 0,
+  "value": -33.1753025
+ },
+ "weighted24": {
+  "weights": [
+   [
+    "network/individual-sparse",
+    "argmax",
+    2
+   ],
+   [
+    "network/residual",
+    "argmax",
+    2
+   ],
+   [
+    "analytic/quadratic",
+    "argmax",
+    2
+   ],
+   [
+    "fitted-tree/extra_trees",
+    "argmax",
+    2
+   ],
+   [
+    "analytic/sinusoidal",
+    "argmax",
+    2
+   ],
+   [
+    "analytic/rff",
+    "argmax",
+    2
+   ],
+   [
+    "causal/forward",
+    "argmax",
+    2
+   ],
+   [
+    "analytic/polynomial",
+    "argmax",
+    2
+   ],
+   [
+    "fitted-tree/rf",
+    "argmax",
+    2
+   ],
+   [
+    "analytic/grouped",
+    "argmax",
+    2
+   ],
+   [
+    "network/skip",
+    "argmax",
+    1
+   ],
+   [
+    "graph/tree",
+    "argmax",
+    1
+   ],
+   [
+    "analytic/linear",
+    "argmax",
+    1
+   ],
+   [
+    "fitted-tree/gbdt",
+    "argmax",
+    1
+   ]
+  ],
+  "estimated_pass": 763.72,
+  "estimated_weak": 20.0,
+  "estimated_failures": 0.5,
+  "seconds": 93.91959999999999,
+  "feature_gain": 0,
+  "probe_gain": 10,
+  "loss": 0,
+  "value": -45.587939999999996
+ },
+ "frozen": {
+  "seed": 36650,
+  "offset": 10800,
+  "slot_seed": 36641,
+  "control": "832c683542053310d8f1ac9b63a7c76fc92e704b86e92b4a6bba8248c22cc5f8",
+  "argmax": "b9922aac47a455c236d8925b8addba2e4cc6bb81abcbae0c415953153f28eecc",
+  "anchor": "de0c3a88a48d63c04451bcd6954a2c368d39fe016217d8fb2c03ca902137ae1e",
+  "base": "eba21a313db26bcf30bf104c87be3538c5a88870e8aa598d6effa32b781d77fd"
+ },
+ "balanced6": {
+  "unique": 5696,
+  "feasible": 5183,
+  "weights": [
+   [
+    "graph/parents-tabiclv2",
+    "argmax",
+    2
+   ],
+   [
+    "graph/tree",
+    "argmax",
+    1
+   ],
+   [
+    "tree/direct-forest",
+    "argmax",
+    1
+   ],
+   [
+    "tree/soft-pruned",
+    "argmax",
+    2
+   ]
+  ],
+  "hits": [
+   499,
+   273,
+   390,
+   275
+  ],
+  "passes": 788,
+  "weak": 8,
+  "errors": 1,
+  "worker_s": 678.6741804980411
+ },
+ "balanced12": {
+  "unique": 4240,
+  "feasible": 1730,
+  "weights": [
+   [
+    "fitted-tree/dt",
+    "argmax",
+    2
+   ],
+   [
+    "graph/attachment",
+    "argmax",
+    2
+   ],
+   [
+    "graph/pipeline",
+    "argmax",
+    2
+   ],
+   [
+    "network/dense",
+    "argmax",
+    2
+   ],
+   [
+    "network/gated",
+    "argmax",
+    2
+   ],
+   [
+    "network/skip",
+    "source",
+    2
+   ]
+  ],
+  "hits": [
+   493,
+   271,
+   389,
+   275
+  ],
+  "passes": 784,
+  "weak": 5,
+  "errors": 1,
+  "worker_s": 753.2253594480644
+ },
+ "balanced18": {
+  "unique": 4164,
+  "feasible": 213,
+  "weights": [
+   [
+    "analytic/grouped",
+    "source",
+    2
+   ],
+   [
+    "analytic/linear",
+    "argmax",
+    2
+   ],
+   [
+    "causal/forward",
+    "argmax",
+    2
+   ],
+   [
+    "fitted-tree/dt",
+    "argmax",
+    2
+   ],
+   [
+    "graph/disc",
+    "argmax",
+    2
+   ],
+   [
+    "graph/pipeline",
+    "argmax",
+    2
+   ],
+   [
+    "graph/prod",
+    "argmax",
+    2
+   ],
+   [
+    "tree/hard",
+    "argmax",
+    2
+   ],
+   [
+    "tree/soft-pruned",
+    "argmax",
+    2
+   ]
+  ],
+  "hits": [
+   487,
+   269,
+   406,
+   274
+  ],
+  "passes": 759,
+  "weak": 22,
+  "errors": 2,
+  "worker_s": 787.380608019077
+ },
+ "balanced24": {
+  "unique": 6922,
+  "feasible": 8,
+  "weights": [
+   [
+    "analytic/grouped",
+    "argmax",
+    2
+   ],
+   [
+    "analytic/linear",
+    "argmax",
+    2
+   ],
+   [
+    "analytic/quadratic",
+    "source",
+    2
+   ],
+   [
+    "fitted-tree/dt",
+    "argmax",
+    2
+   ],
+   [
+    "fitted-tree/extra_trees",
+    "argmax",
+    2
+   ],
+   [
+    "fitted-tree/gbdt",
+    "source",
+    2
+   ],
+   [
+    "graph/mixed",
+    "argmax",
+    2
+   ],
+   [
+    "graph/mlp",
+    "argmax",
+    2
+   ],
+   [
+    "graph/parents-tabiclv2",
+    "argmax",
+    2
+   ],
+   [
+    "network/gated",
+    "argmax",
+    2
+   ],
+   [
+    "tree/soft",
+    "argmax",
+    2
+   ],
+   [
+    "tree/soft-pruned",
+    "argmax",
+    2
+   ]
+  ],
+  "hits": [
+   482,
+   263,
+   390,
+   275
+  ],
+  "passes": 757,
+  "weak": 21,
+  "errors": 2,
+  "worker_s": 763.4080524611272
+ },
+ "files": {
+  "extra12.jsonl": "b57a036770709bce4e7d24f85486bc783d0a7de64adb9a42de53138e38ba879e",
+  "extra18.jsonl": "44c99bdde6c09ed0580f57d16cf8e313bfe7e91c6d8d877794b9674633c55b99",
+  "extra24.jsonl": "f3e3cbba172223e6730bb49652bec11a6c66601a0df93fd2385748e5f8871bad",
+  "extra6.jsonl": "9b5c30dcc4752df023afebbb2b84623f9c1fcff791e7fdbb31be8e121fdc3f77",
+  "trial12.jsonl": "61f8d2056f81ab92bdef054b2f2bdb0c5db6e516954ebd44858a0c27963ac695",
+  "trial18.jsonl": "d94b26eb83f9618acecdc83cd442113d20bd4425330fee1dc0faf5555224ed30",
+  "trial24.jsonl": "f813a3c7df480a410e2d73e4a8dfa74d64821e2f951636e103ef781410dc4f78",
+  "trial6.jsonl": "726625a8fdb2afb7edcca7dbc7ad55dea43b6b4294ef12df8007982e8db3a5ae"
+ }
+}
