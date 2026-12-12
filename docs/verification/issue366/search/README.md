@@ -1,6 +1,6 @@
 # CPU challenger board for #366
 
-> **Latest leaderboard** Compare the [weighted finalists and open-data coverage](weighted/README.md). The seven- and thirteen-family results below are historical.
+> **Latest leaderboard** Compare the [four-panel search and TabArena coverage](robust/README.md). The seven- and thirteen-family results below are historical.
 
 > **Subsequent round** The [full catalogue comparison](catalog/README.md) retains the original seven-family incumbent and adds a 13-family fallback. Results below belong to the earlier panel.
 

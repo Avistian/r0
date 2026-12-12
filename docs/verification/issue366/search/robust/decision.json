@@ -1,0 +1,72 @@
+{
+ "status": "HOLD",
+ "fallback": "none/2212110",
+ "recipes": {
+  "classification": "none/2212110",
+  "regression": "none/2212110"
+ },
+ "laws": {
+  "classification": {
+   "graph-augmented": "curved",
+   "additive": "curved",
+   "quadratic": "unmasked",
+   "periodic": "curved",
+   "soft-routing": "unmasked",
+   "partition": "unmasked",
+   "factor": "incumbent"
+  },
+  "regression": {
+   "graph-augmented": "curved",
+   "additive": "curved",
+   "quadratic": "unmasked",
+   "periodic": "curved",
+   "soft-routing": "unmasked",
+   "partition": "unmasked",
+   "factor": "incumbent"
+  }
+ },
+ "proof": "44c6ccf82aeb30e02930a45525c26f56ccff1995df4fd3b8427e3f46121d0729",
+ "selection": "4afabc6932733555c223a21f26848cdc6cd1270a8a265e20cc0491ded78033af",
+ "prior": "1375278cc2a97148e90969161ca478d53a1c7b40ee6211f6e9911062a595a314",
+ "distinct_replayed": 1200,
+ "breadth": {
+  "structure": {
+   "cells": 413,
+   "entropy_effective": 277.15,
+   "collision_effective": 187.04,
+   "largest": 0.01742
+  },
+  "behavior": {
+   "cells": 335,
+   "entropy_effective": 193.18,
+   "collision_effective": 120.91,
+   "largest": 0.03049
+  },
+  "curve": [
+   [
+    100,
+    79,
+    72
+   ],
+   [
+    250,
+    161,
+    149
+   ],
+   [
+    500,
+    264,
+    225
+   ],
+   [
+    1148,
+    413,
+    335
+   ]
+  ],
+  "pair": [
+   49203,
+   49215
+  ]
+ }
+}

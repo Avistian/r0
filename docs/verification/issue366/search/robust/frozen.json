@@ -1,0 +1,43 @@
+{
+ "leader": "none/2212110",
+ "picks": {
+  "none": "none/2212110",
+  "plus6": "plus6/0212210",
+  "balanced6": "balanced6/0212110"
+ },
+ "proposals": 2916,
+ "distinct": 2916,
+ "nonnegative": 624,
+ "order": [
+  "graph-augmented",
+  "additive",
+  "quadratic",
+  "periodic",
+  "soft-routing",
+  "partition",
+  "factor"
+ ],
+ "laws": [
+  "incumbent",
+  "unmasked",
+  "curved"
+ ],
+ "seeds": [
+  36710,
+  36720
+ ],
+ "resamples": 20,
+ "confirmation": 36730,
+ "base": "e3c7475b0d519344395254b7fcee072d226f6e72f60ea6282a837f63ff857201",
+ "hashes": {
+  "36710/anchor.jsonl": "7e3cf0faf6262966144be3fafc802d01cbb5edba21eddaf4d0acd980a1df682e",
+  "36710/baseline.jsonl": "fa8bb2189b6c2005905f74a1a05d657dca786b21ed660affa5bb73f23e219ef4",
+  "36710/catalogue.jsonl": "8e525550b88cb8aed9a1afe2d92635554e5796f6a13a0c1e7df1f83c9368540a",
+  "36710/variants.jsonl": "16e6c971501a1b1c370066c01c9f542fcc850454905b3e10ba174575c1457bf7",
+  "36720/anchor.jsonl": "4f99554ba221e51cd3bd398a46825f989a29f670ae502725573fbc8c44e2c7fb",
+  "36720/baseline.jsonl": "52502825adabf761b4119a37cb9f8e868cbd97dba81f806d09d1e02030974747",
+  "36720/catalogue.jsonl": "915cf639dd1db3dfabc7d98c1ea2e525369e43f681ff446e6f7f0ccb9ece4034",
+  "36720/variants.jsonl": "190f4dae10adca7b81b3f966189dabfae309010a5a12bdcec6ffc9d3bada1abb"
+ },
+ "discovery": "5bc44f78c39fdf916a58112f76a748ce25a9d09667b191e46336757833cf136a"
+}

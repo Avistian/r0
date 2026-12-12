@@ -1,0 +1,71 @@
+{
+  "status": "DESIGN_ONLY",
+  "authority": false,
+  "recipe": "decision.json",
+  "base": "../weighted/incumbent.json",
+  "recipe_sha256": "374f2da3b882d2df0ce6afb575e3b79edaae3d6c59d7d01e64ad02cb80562ba1",
+  "model": {
+    "max_context": 4096,
+    "max_queries": 4096,
+    "max_features": 256,
+    "max_classes": 100,
+    "category_capacity": 32,
+    "cell_width": 128,
+    "inducing_states": 128,
+    "cell_heads": 4,
+    "icl_heads": 4,
+    "column_blocks": 3,
+    "row_blocks": 3,
+    "icl_blocks": 12,
+    "execution_profile": "a100-v1",
+    "attention_chunk_tokens": 262144
+  },
+  "precision": "bf16-autocast-fp32-parameters",
+  "optimizer": {
+    "learning_rate": 0.001,
+    "clip_norm": 1.0,
+    "weight_decay": 0.01
+  },
+  "rows": 1024,
+  "context": 614,
+  "requested_widths": [
+    8,
+    16,
+    32,
+    64
+  ],
+  "classification_fraction": "2/3",
+  "filter": "context-only ET, no refill of a failed address",
+  "batching": "ready-first",
+  "prefetch_batches": 2,
+  "rolling_storage_cap_bytes": 4294967296,
+  "checkpoint_seconds": 60,
+  "checkpoint_steps": 25,
+  "recovery": "acknowledge then commit durable checkpoint and reclaim, drain on graceful close",
+  "variants": {
+    "candidate": {
+      "workers": 8,
+      "microbatch": 8,
+      "accumulation": 1,
+      "effective_batch": 8,
+      "startup_datasets": 16,
+      "ready_queue_target": 16
+    },
+    "fallback": {
+      "workers": 8,
+      "microbatch": 4,
+      "accumulation": 1,
+      "effective_batch": 4,
+      "startup_datasets": 8,
+      "ready_queue_target": 8
+    },
+    "supply_comparison": {
+      "workers": 16,
+      "microbatch": 8,
+      "accumulation": 1,
+      "effective_batch": 8,
+      "startup_datasets": 16,
+      "ready_queue_target": 16
+    }
+  }
+}
