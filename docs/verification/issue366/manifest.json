@@ -1,0 +1,208 @@
+{
+  "version": "366-v1",
+  "base": "d8ca621a25dee7c49a1e872f46c759ece57f1d37",
+  "files": {
+    "src/r0/modules/generation/lib/training_mixture.py": "23539707475d5aa4c8d08c2555ef5e51f9140d570d64a28d8460f4840a0efb6d",
+    "src/r0/modules/generation/lib/mixture_table.py": "05d80de1d5993ed872f39c7a3744f51a6065b8810208d8de86dfb947f48dce67",
+    "src/r0/modules/priors/lib/tabicl_filter.py": "3213c08bd42d7cf74178b81dd497915e67a1d9d97d83db740de7ab5c6477bbe1",
+    "scripts/mixture366/upstream.py": "99aec4af4bc6c2abb1b0b64937b343aaf4eb307a8df48855b5b82cb1a4a82be0",
+    "scripts/mixture366/measure.py": "e7017dec74c2021b2da32131a65e10a5a41e47d96ee8ae43200f5a56990c4e72",
+    "scripts/mixture366/produce.py": "c0b05679cb41a36d2e179864ab7de7b46e5e4048818a97e92bbdef506fbef0e6"
+  },
+  "upstream": "0dbff3ec8fc68c123c87af77b0ea8b25cd2d23f3",
+  "archive": "468df4deffffb6f386d16915a989dee93acd9f3373262a5ddf6927ca59952831",
+  "packages": {
+    "numpy": "2.5.5",
+    "torch": "2.15.0+cpu",
+    "scikit-learn": "1.9.1",
+    "lightgbm": "4.7.0",
+    "scipy": "1.18.1"
+  },
+  "seed": 366,
+  "rows": 1024,
+  "context": 614,
+  "width_cycle": [
+    8,
+    16,
+    32,
+    64
+  ],
+  "regression": "address % 3 == 0",
+  "classes": "r0 uniform 2..10, upstream max 10",
+  "profiles": {
+    "control": {
+      "weights": {
+        "analytic/linear": 1,
+        "analytic/grouped": 1,
+        "analytic/polynomial": 1,
+        "analytic/quadratic": 1,
+        "analytic/rff": 1,
+        "analytic/periodic": 1,
+        "analytic/radial": 1,
+        "analytic/sinusoidal": 1,
+        "analytic/gp": 1,
+        "analytic/composition": 1,
+        "causal/forward": 1,
+        "causal/layered": 1,
+        "causal/redirection": 1,
+        "graph/mixed": 1,
+        "graph/mlp": 1,
+        "graph/tree": 1,
+        "graph/disc": 1,
+        "graph/lin": 1,
+        "graph/quad": 1,
+        "graph/gp": 1,
+        "graph/em": 1,
+        "graph/prod": 1,
+        "graph/attachment": 1,
+        "graph/motif": 1,
+        "network/mixed": 1,
+        "network/dense": 1,
+        "network/individual-sparse": 1,
+        "network/block-sparse": 1,
+        "network/skip": 1,
+        "network/residual": 1,
+        "network/irregular": 1,
+        "network/gated": 1,
+        "network/hyperprior": 1,
+        "tree/hard": 1,
+        "tree/soft": 1,
+        "tree/hard-pruned": 1,
+        "tree/soft-pruned": 1,
+        "tree/ensemble": 1,
+        "graph/parents-tabiclv2": 1,
+        "graph/parents-mitra2": 1,
+        "graph/parents-extension": 1,
+        "graph/pipeline": 1,
+        "graph/source-i2": 1,
+        "fitted-tree/dt": 1,
+        "fitted-tree/extra_trees": 1,
+        "fitted-tree/rf": 1,
+        "fitted-tree/gbdt": 1,
+        "tree/direct-forest": 1
+      },
+      "recipe": "e365bd46b67d7d03d9c3153f0f3ce28a9f3f57aaf370147874222f682a362bac",
+      "core": "reconstructed"
+    },
+    "reference": {
+      "weights": {
+        "graph/source-i2-tabiclv2": 1
+      },
+      "recipe": "a28ea738b12ae4aa99c4a4e6c901d36906020ce75361992ec85b4d358f841a2c",
+      "core": "official"
+    },
+    "compact": {
+      "weights": {
+        "analytic/grouped": 15,
+        "analytic/quadratic": 10,
+        "analytic/rff": 10,
+        "network/residual": 15,
+        "tree/direct-forest": 15,
+        "tree/soft": 10,
+        "fitted-tree/gbdt": 15,
+        "network/dense": 10
+      },
+      "recipe": "13e35676aee8b87bd9c08de5c3b63bb7fc71c6c8979ce0594b4d9e16729b17c2",
+      "core": "reconstructed"
+    },
+    "diverse": {
+      "weights": {
+        "graph/source-i2-tabiclv2": 55,
+        "analytic/grouped": 4,
+        "analytic/quadratic": 4,
+        "analytic/rff": 5,
+        "network/residual": 7,
+        "tree/direct-forest": 6,
+        "tree/soft": 3,
+        "fitted-tree/gbdt": 8,
+        "network/dense": 4,
+        "analytic/periodic": 4
+      },
+      "recipe": "7095e59dbf15febca9bcfe0c8c179fe56274e93c69c2fee39c24bc83ed765034",
+      "core": "official"
+    },
+    "i2": {
+      "weights": {
+        "graph/source-i2-tabiclv2": 1
+      },
+      "recipe": "0346c2d779e53832c51c0c97270980901f90393f0db63e2c973c0a1fb74f47ca",
+      "core": "reconstructed"
+    }
+  },
+  "upstream_seed": "3660000 + address + offset",
+  "offsets": {
+    "reference": 0,
+    "diverse": 1200,
+    "anchor": 2400
+  },
+  "held_out": [
+    "all width 128",
+    "fitted-tree/gbdt x 4096 rows",
+    "tree/soft x 4096 rows"
+  ],
+  "filter": "context only, ExtraTreesRegressor 25 bootstrap depth 6 seed 1, TabICL OOB test",
+  "source_matrix_sha256": "4a0b40516af9450e61569cbdd7e35d6d03650272007d83333ba5ae2ac2096e63",
+  "law_checks": {
+    "seed": 36691,
+    "allocation_seed": 36692,
+    "n_per_width": 9000,
+    "counts": {
+      "8": [
+        965,
+        1008,
+        979,
+        976,
+        1026,
+        1004,
+        1016,
+        1027,
+        999
+      ],
+      "16": [
+        972,
+        1054,
+        1034,
+        989,
+        1006,
+        957,
+        1012,
+        996,
+        980
+      ],
+      "32": [
+        1045,
+        1031,
+        998,
+        1006,
+        979,
+        967,
+        998,
+        999,
+        977
+      ],
+      "64": [
+        1040,
+        1009,
+        1046,
+        972,
+        1019,
+        990,
+        976,
+        974,
+        974
+      ]
+    },
+    "max_deviation": 0.006000000000000005,
+    "simultaneous_half_width": 0.020100301811678305,
+    "tolerance": 0.03
+  },
+  "limits": {
+    "classification": 0.85,
+    "regression": 0.8,
+    "pass_rate": 0.9,
+    "weak": 0.03,
+    "median_s": 0.75,
+    "tables": 1000
+  },
+  "sha256": "a0a8e78ca2f626b530ee100f8de1c201fc749c3fd3ce757d7959a58db37319ad"
+}

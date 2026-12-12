@@ -72,3 +72,21 @@ def test_weighted_core_and_rejected_draws() -> None:
     assert table.reason == "constant target"
     with pytest.raises(ValueError, match="rejected"):
         table.episode()
+
+
+def test_temperature_and_original_sampling_are_distinct_replayable_modes() -> None:
+    import numpy as np
+
+    x = np.arange(128, dtype=float)[:, None]
+    y = np.zeros(128, dtype=int)
+    probs = np.tile([0.1, 0.9], (128, 1))
+    original = g.TrainingMixture("compact", rows=128, context=80, temperature=None)
+    cold = g.TrainingMixture("compact", rows=128, context=80, temperature=0.5)
+    assert original.observe(1, x, y, probs).y.tolist() == y.tolist()
+    draw = cold.observe(1, x, y, probs)
+    assert draw.ceiling == pytest.approx(81 / 82)
+    assert draw.identity == cold.observe(1, x, y, probs).identity
+    with pytest.raises(ValueError, match="invalid probabilities"):
+        cold.observe(1, x, y, probs * 2)
+    with pytest.raises(ValueError, match="temperature"):
+        g.TrainingMixture("diverse", temperature=-0.01)
