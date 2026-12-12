@@ -1,0 +1,126 @@
+{
+ "context": 384,
+ "panel_sha256": "fcb3cdddef69d9ee3c7fca1d6718bc00206103fa0e8e34861299488ef6454f25",
+ "profiles": {
+  "incumbent": {
+   "classification": {
+    "matched": 501,
+    "tables": 14,
+    "seed366": {
+     "best": 10,
+     "baseline": 8,
+     "anchor": 9
+    },
+    "mean_hits": {
+     "best": 8.6,
+     "baseline": 8.22,
+     "anchor": 9.53
+    },
+    "best_vs_baseline": {
+     "wins": 49,
+     "ties": 32,
+     "losses": 19
+    }
+   },
+   "regression": {
+    "matched": 300,
+    "tables": 3,
+    "seed366": {
+     "best": 1,
+     "baseline": 2,
+     "anchor": 1
+    },
+    "mean_hits": {
+     "best": 1.61,
+     "baseline": 1.6,
+     "anchor": 1.45
+    },
+    "best_vs_baseline": {
+     "wins": 23,
+     "ties": 55,
+     "losses": 22
+    }
+   }
+  },
+  "plus6": {
+   "classification": {
+    "matched": 501,
+    "tables": 14,
+    "seed366": {
+     "best": 8,
+     "baseline": 8,
+     "anchor": 9
+    },
+    "mean_hits": {
+     "best": 8.66,
+     "baseline": 8.22,
+     "anchor": 9.53
+    },
+    "best_vs_baseline": {
+     "wins": 51,
+     "ties": 27,
+     "losses": 22
+    }
+   },
+   "regression": {
+    "matched": 300,
+    "tables": 3,
+    "seed366": {
+     "best": 1,
+     "baseline": 2,
+     "anchor": 1
+    },
+    "mean_hits": {
+     "best": 1.64,
+     "baseline": 1.6,
+     "anchor": 1.45
+    },
+    "best_vs_baseline": {
+     "wins": 25,
+     "ties": 55,
+     "losses": 20
+    }
+   }
+  },
+  "balanced6": {
+   "classification": {
+    "matched": 501,
+    "tables": 14,
+    "seed366": {
+     "best": 10,
+     "baseline": 8,
+     "anchor": 9
+    },
+    "mean_hits": {
+     "best": 8.77,
+     "baseline": 8.22,
+     "anchor": 9.53
+    },
+    "best_vs_baseline": {
+     "wins": 63,
+     "ties": 16,
+     "losses": 21
+    }
+   },
+   "regression": {
+    "matched": 300,
+    "tables": 3,
+    "seed366": {
+     "best": 1,
+     "baseline": 2,
+     "anchor": 1
+    },
+    "mean_hits": {
+     "best": 1.58,
+     "baseline": 1.6,
+     "anchor": 1.45
+    },
+    "best_vs_baseline": {
+     "wins": 19,
+     "ties": 61,
+     "losses": 20
+    }
+   }
+  }
+ }
+}

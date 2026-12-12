@@ -126,3 +126,9 @@ rows required instead of one. At 128 the classifier fails both label checks.
 At 192 both pass on the paired subset. Query size explains the different
 weak count from the original 410-query panel. These are measurements of
 ExtraTrees and GBDT, not learner performance.
+
+[Fresh generation at 192, 256 and 384 context rows](short/README.md)
+did not produce a stable replacement. At 192, balanced6 rose from 84.20%
+classification coverage to 85.97% on repeat, while the real hit advantage
+reversed. The separate [reconstructed classification probe](short/run.md)
+retained 12 of 24 attempts with a median of 3.435 seconds.
