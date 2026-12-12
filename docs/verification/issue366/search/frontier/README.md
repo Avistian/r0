@@ -1,5 +1,7 @@
 # Which mixtures cover more open datasets?
 
+> **Follow-up** The [inventory search](../selection/README.md) adds 110 settings with a separate proposal budget.
+
 **Hold training.** Of 12,881 settings, 1,380 passed the primary synthetic
 checks on the first four panels. Zero passed all six. Keep the
 [seven-family fallback](../robust/best.json) and all [eight tied

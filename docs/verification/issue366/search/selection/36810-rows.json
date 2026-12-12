@@ -1,0 +1,302 @@
+{
+ "fallback": {
+  "classification": {
+   "matched": 548,
+   "tables": 14,
+   "seed366": {
+    "anchor": 7,
+    "baseline": 6,
+    "best": 7
+   },
+   "mean_hits": {
+    "anchor": 6.56,
+    "baseline": 6.27,
+    "best": 7.68
+   },
+   "best_vs_baseline": {
+    "wins": 77,
+    "ties": 18,
+    "losses": 5
+   }
+  },
+  "regression": {
+   "matched": 304,
+   "tables": 3,
+   "seed366": {
+    "anchor": 1,
+    "baseline": 2,
+    "best": 1
+   },
+   "mean_hits": {
+    "anchor": 0.62,
+    "baseline": 1.21,
+    "best": 0.98
+   },
+   "best_vs_baseline": {
+    "wins": 12,
+    "ties": 56,
+    "losses": 32
+   }
+  }
+ },
+ "unthinned": {
+  "classification": {
+   "matched": 548,
+   "tables": 14,
+   "seed366": {
+    "anchor": 7,
+    "baseline": 6,
+    "best": 7
+   },
+   "mean_hits": {
+    "anchor": 6.56,
+    "baseline": 6.27,
+    "best": 7.63
+   },
+   "best_vs_baseline": {
+    "wins": 74,
+    "ties": 22,
+    "losses": 4
+   }
+  },
+  "regression": {
+   "matched": 304,
+   "tables": 3,
+   "seed366": {
+    "anchor": 1,
+    "baseline": 2,
+    "best": 2
+   },
+   "mean_hits": {
+    "anchor": 0.62,
+    "baseline": 1.21,
+    "best": 1.1
+   },
+   "best_vs_baseline": {
+    "wins": 15,
+    "ties": 60,
+    "losses": 25
+   }
+  }
+ },
+ "random": {
+  "classification": {
+   "matched": 548,
+   "tables": 14,
+   "seed366": {
+    "anchor": 7,
+    "baseline": 6,
+    "best": 8
+   },
+   "mean_hits": {
+    "anchor": 6.56,
+    "baseline": 6.27,
+    "best": 7.67
+   },
+   "best_vs_baseline": {
+    "wins": 86,
+    "ties": 12,
+    "losses": 2
+   }
+  },
+  "regression": {
+   "matched": 304,
+   "tables": 3,
+   "seed366": {
+    "anchor": 1,
+    "baseline": 2,
+    "best": 1
+   },
+   "mean_hits": {
+    "anchor": 0.62,
+    "baseline": 1.21,
+    "best": 1.0
+   },
+   "best_vs_baseline": {
+    "wins": 8,
+    "ties": 64,
+    "losses": 28
+   }
+  }
+ },
+ "selected": {
+  "classification": {
+   "matched": 548,
+   "tables": 14,
+   "seed366": {
+    "anchor": 7,
+    "baseline": 6,
+    "best": 7
+   },
+   "mean_hits": {
+    "anchor": 6.56,
+    "baseline": 6.27,
+    "best": 7.79
+   },
+   "best_vs_baseline": {
+    "wins": 97,
+    "ties": 3,
+    "losses": 0
+   },
+   "by_table": {
+    "adult (1590)": {
+     "width": 14,
+     "hits": {
+      "anchor": 0,
+      "baseline": 0,
+      "best": 0
+     }
+    },
+    "bank-marketing (1461)": {
+     "width": 16,
+     "hits": {
+      "anchor": 1,
+      "baseline": 0,
+      "best": 16
+     }
+    },
+    "diabetes (37)": {
+     "width": 8,
+     "hits": {
+      "anchor": 100,
+      "baseline": 100,
+      "best": 97
+     }
+    },
+    "credit-g (31)": {
+     "width": 20,
+     "hits": {
+      "anchor": 100,
+      "baseline": 100,
+      "best": 100
+     }
+    },
+    "phoneme (1489)": {
+     "width": 5,
+     "hits": {
+      "anchor": 100,
+      "baseline": 100,
+      "best": 100
+     }
+    },
+    "churn (40701)": {
+     "width": 20,
+     "hits": {
+      "anchor": 3,
+      "baseline": 0,
+      "best": 8
+     }
+    },
+    "car (40975)": {
+     "width": 6,
+     "hits": {
+      "anchor": 100,
+      "baseline": 0,
+      "best": 100
+     }
+    },
+    "kc1 (1067)": {
+     "width": 21,
+     "hits": {
+      "anchor": 57,
+      "baseline": 61,
+      "best": 86
+     }
+    },
+    "blood-transfusion-service-center (1464)": {
+     "width": 4,
+     "hits": {
+      "anchor": 0,
+      "baseline": 2,
+      "best": 0
+     }
+    },
+    "electricity (44120)": {
+     "width": 7,
+     "hits": {
+      "anchor": 56,
+      "baseline": 66,
+      "best": 72
+     }
+    },
+    "MagicTelescope (44125)": {
+     "width": 10,
+     "hits": {
+      "anchor": 39,
+      "baseline": 98,
+      "best": 100
+     }
+    },
+    "higgs-small": {
+     "width": 28,
+     "hits": {
+      "anchor": 100,
+      "baseline": 100,
+      "best": 100
+     }
+    },
+    "ecom-offers": {
+     "width": 119,
+     "hits": {
+      "anchor": 0,
+      "baseline": 0,
+      "best": 0
+     }
+    },
+    "homesite-insurance": {
+     "width": 299,
+     "hits": {
+      "anchor": 0,
+      "baseline": 0,
+      "best": 0
+     }
+    }
+   }
+  },
+  "regression": {
+   "matched": 304,
+   "tables": 3,
+   "seed366": {
+    "anchor": 1,
+    "baseline": 2,
+    "best": 1
+   },
+   "mean_hits": {
+    "anchor": 0.62,
+    "baseline": 1.21,
+    "best": 1.03
+   },
+   "best_vs_baseline": {
+    "wins": 11,
+    "ties": 61,
+    "losses": 28
+   },
+   "by_table": {
+    "california": {
+     "width": 8,
+     "hits": {
+      "anchor": 17,
+      "baseline": 42,
+      "best": 54
+     }
+    },
+    "house": {
+     "width": 16,
+     "hits": {
+      "anchor": 45,
+      "baseline": 79,
+      "best": 49
+     }
+    },
+    "sberbank-housing": {
+     "width": 392,
+     "hits": {
+      "anchor": 0,
+      "baseline": 0,
+      "best": 0
+     }
+    }
+   }
+  }
+ }
+}

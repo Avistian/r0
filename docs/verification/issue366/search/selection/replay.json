@@ -1,0 +1,11 @@
+{
+ "addresses": 2400,
+ "responses": 4800,
+ "delivery": {
+  "36710-delivery.csv": "18202bda65582ecfb256248084efa46b4b4e1f24e3e020a313edf1e7ac3938ea",
+  "36730-delivery.csv": "72e650616963fb8274f4e9dac0e44a2e69a2315f0bb7e12aa63d55b0fc230156",
+  "36750-delivery.csv": "6e24c4aef662308730e8e42cb59f9a6e2eb232d797fee8657fc3a11d8205d4e6",
+  "36810-delivery.csv": "ea85a718d75cb76e839e9c0b351b51aaf6537e5d815a663e1dd0c5cf5308ee2c"
+ },
+ "ranking": "fa741ce811edc47534a621bfdff69ba47aef596f35f62de169521ac95d33482c"
+}

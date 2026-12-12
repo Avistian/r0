@@ -1,6 +1,6 @@
 # Which mixture can enter the architecture comparison?
 
-> **Update** See the [coverage frontiers and latest challengers](search/frontier/README.md) and the [seven-family fallback](search/robust/README.md). The original measurements below remain unchanged.
+> **Update** See the [representative inventory and open-data frontiers](search/selection/README.md) and [single-panel fallback](search/robust/README.md). The original measurements below remain unchanged.
 
 **HOLD.** The 55% core mixture restores much of the control's missing support.
 It still misses both support targets, and 116 of its 440 external classification draws
