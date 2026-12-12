@@ -3,6 +3,7 @@
 import hashlib
 import json
 import os
+import re
 import signal
 import subprocess
 import sys
@@ -64,7 +65,25 @@ def run_command(
 ) -> dict[str, Any]:
     started = time.monotonic()
     log.parent.mkdir(parents=True, exist_ok=True)
-    with log.open("xb") as output:
+    with log.open("xb") as output, log.open("rb") as reader:
+        # Keep the raw stream in the artifact. Only expose numeric progress to live logs.
+        progress = re.compile(
+            rb"train step=\d+/\d+ loss=[0-9.e+-]+ lr=[0-9.e+-]+ grad=[0-9.e+-]+ "
+            rb"tasks=\d+ tasks/s=[0-9.]+ steps/s=[0-9.]+ attempt=[a-f0-9]{8}\n"
+        )
+
+        def forward() -> None:
+            # Bound work between deadline checks even for noisy subprocesses.
+            for _ in range(128):
+                offset = reader.tell()
+                line = reader.readline(4096)
+                if len(line) < 4096 and not line.endswith(b"\n"):
+                    reader.seek(offset)
+                    return
+                if progress.fullmatch(line):
+                    with suppress(OSError):
+                        print(f"[{log.stem}] {line.decode().strip()}", flush=True)
+
         process = subprocess.Popen(
             [sys.executable, str(Path(__file__).with_name("supervisor_worker.py")), *command],
             cwd=cwd,
@@ -79,7 +98,9 @@ def run_command(
                     raise TimeoutError("qualification step/phase deadline exceeded")
                 if tree_bytes(workspace) > max_bytes:
                     raise RuntimeError("qualification workspace byte allowance exceeded")
+                forward()
                 time.sleep(0.1)
+            forward()
             if process.returncode != 0:
                 raise RuntimeError(f"command exited {process.returncode}; retain {log}")
             if tree_bytes(workspace) > max_bytes:

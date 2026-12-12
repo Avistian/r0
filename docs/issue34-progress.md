@@ -17,3 +17,9 @@ tasks, window throughput and the attempt prefix. To watch from another
 terminal, run `tail -F "$OUT"/worker-*.log`. The CLI's `--quiet` hides the
 live stream and report. Worker logs and per-step traces remain on disk.
 This cadence is independent of W&B summary delivery.
+
+For future A100 qualification packets, use the integer field
+`training.log_every` before freezing the run. The supervisor mirrors numeric
+training lines to the live job log prefixed by stage name. The complete raw
+stream stays in the stage log. Generation and staging have no optimizer steps.
+Packets frozen before this change retain the original logging behavior.

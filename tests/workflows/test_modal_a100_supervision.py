@@ -135,3 +135,39 @@ def test_short_prepared_measurement_cannot_claim_sustained_qualification(
         )
     assert module.prepared_verdict(tmp_path, mode="sustained")["status"] == expected
     assert module.prepared_verdict(tmp_path, mode="smoke")["status"] == "SMOKE_ONLY"
+
+
+def test_training_progress_visible_before_exit_without_echoing_other_output(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    from concurrent.futures import ThreadPoolExecutor
+
+    module = importlib.import_module("modal_a100_qualification.supervision")
+    line = "train step=2/4 loss=1.2 lr=0.001 grad=1 tasks=6 tasks/s=1 steps/s=2 attempt=deadbeef"
+    code = f"""
+import time, pathlib
+print('unrelated worker output')
+print({line!r},flush=True)
+while not pathlib.Path('continue').exists():
+    time.sleep(0.02)
+"""
+    with ThreadPoolExecutor(max_workers=1) as pool:
+        future = pool.submit(
+            module.run_command,
+            [sys.executable, "-c", code],
+            cwd=tmp_path,
+            log=tmp_path / "rolling.log",
+            workspace=tmp_path,
+            deadline=time.monotonic() + 8,
+            max_bytes=4096,
+            environment=dict(os.environ),
+        )
+        seen = ""
+        end = time.monotonic() + 3
+        while not seen and time.monotonic() < end:
+            time.sleep(0.05)
+            seen += capsys.readouterr().out
+        (tmp_path / "continue").touch()
+        assert future.result()["returncode"] == 0
+    assert seen == f"[rolling] {line}\n"
+    assert "unrelated" in (tmp_path / "rolling.log").read_text()
