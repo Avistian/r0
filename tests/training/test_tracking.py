@@ -90,3 +90,27 @@ def test_variable_batches_log_actual_losses_without_missing_type_zeros(tmp_path:
     assert sink.metrics[0]["overall_loss"] == pytest.approx(
         (first.overall_loss + second.overall_loss) / 2
     )
+
+
+def test_attempt_history_links_checkpoint_and_resume(tmp_path: Path) -> None:
+    import hashlib
+
+    trainer = Trainer(TrainingConfig(max_steps=2, tracking="disabled"), tmp_path)
+    trainer.step()
+    checkpoint = trainer.checkpoint()
+    trainer.finish("INTERRUPTED")
+    before = trainer.trace_path.read_bytes()
+    resumed = Trainer.resume(checkpoint, tmp_path)
+    resumed.finish("FAILED")
+    assert trainer.trace_path.read_bytes() == before
+    assert resumed.run_id == trainer.run_id
+    assert resumed.attempt_id != trainer.attempt_id
+    original = [json.loads(line) for line in before.splitlines()]
+    digest = hashlib.sha256((checkpoint / "manifest.json").read_bytes()).hexdigest()
+    assert original[0]["source_identity"] == trainer.source.identity
+    assert next(e for e in original if e["event"] == "checkpoint")["sha256"] == digest
+    events = [json.loads(line) for line in resumed.trace_path.read_text().splitlines()]
+    link = next(e for e in events if e["event"] == "resumed")
+    assert link["previous_attempt"] == trainer.attempt_id
+    assert link["sha256"] == digest
+    assert events[-1]["status"] == "FAILED"

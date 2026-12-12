@@ -13,6 +13,7 @@ from r0.modules.episodes import CompactEpisode, Episode
 from r0.modules.model import LearnerConfig, TinyLearner
 from r0.modules.training.lib.budget import Budget
 from r0.modules.training.lib.checkpoints import (
+    digest,
     environment,
     load_checkpoint,
     resolve_checkpoint,
@@ -179,7 +180,12 @@ class Trainer:
     def journal(self) -> Journal:
         if self._journal is None:
             self._journal = Journal(
-                self.trace_path, self.config, self.run_id, self.attempt_id, self.tracking_sink
+                self.trace_path,
+                self.config,
+                self.run_id,
+                self.attempt_id,
+                self.tracking_sink,
+                source_identity=self.source.identity,
             )
         return self._journal
 
@@ -213,8 +219,9 @@ class Trainer:
             self.source.commit_checkpoint(source_state, result / "manifest.json")
         self.last_checkpoint_time = time.monotonic()
         self.last_checkpoint_step = self.steps
-        self.journal.event("checkpoint", step=self.steps, path=str(result))
-        self.journal.send({"checkpoint": str(result)}, step=self.steps)
+        sha = digest(result / "manifest.json")
+        self.journal.event("checkpoint", step=self.steps, path=str(result), sha256=sha)
+        self.journal.summary({"checkpoint_sha256": sha, "checkpoint_step": self.steps})
         return result
 
     @classmethod
@@ -269,8 +276,11 @@ class Trainer:
             trainer.journal.event(
                 "checkpoint_fallback", rejected=rejected, selected=str(checkpoint)
             )
+        sha = digest(checkpoint / "manifest.json")
+        trainer.journal.summary({"previous_attempt": state["attempt_id"], "resume_sha256": sha})
         trainer.journal.event(
             "resumed",
+            sha256=sha,
             step=trainer.steps,
             checkpoint=str(checkpoint),
             previous_attempt=state["attempt_id"],

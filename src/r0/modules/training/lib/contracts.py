@@ -29,9 +29,10 @@ class TrainingConfig:
     entity: str | None = None
     overfit: bool = False
     model: LearnerConfig = field(default_factory=LearnerConfig)
+    log_every: int = 10
 
     def __post_init__(self) -> None:
-        for name in ("seed", "max_steps", "checkpoint_steps"):
+        for name in ("seed", "max_steps", "checkpoint_steps", "log_every"):
             value = getattr(self, name)
             if type(value) is not int or value < (0 if name == "seed" else 1):
                 raise ValueError(f"{name} must be a bounded nonnegative integer")

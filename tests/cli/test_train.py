@@ -31,7 +31,7 @@ def test_train_command_writes_inspectable_progress(tmp_path: Path) -> None:
         stdout=stdout,
         stderr=stderr,
     )
-    assert stderr.getvalue() == ""
+    assert "train step=2/2" in stderr.getvalue()
     report = json.loads(stdout.getvalue())
     assert report["steps"] == 2
     assert report["budget"]["seconds"] >= report["supervision"]["seconds"]
@@ -89,3 +89,18 @@ def test_cuda_unavailable_reason_reaches_notebook_report(
     assert report["supervision"]["returncode"] == 1
     assert "CUDA requested but unavailable" in next(out.glob("worker-*.log")).read_text()
     assert not (out / "checkpoints").exists()
+
+
+def test_periodic_progress_is_flushed_and_kept_out_of_json(tmp_path: Path) -> None:
+    config = tmp_path / "job.toml"
+    config.write_text(
+        'version=1\nmode="train"\n[training]\ntracking="disabled"\nmax_steps=5\nlog_every=2\n'
+    )
+    stdout, stderr = StringIO(), StringIO()
+    out = tmp_path / "training"
+    run(["train", "--config", str(config), "--out", str(out)], stdout=stdout, stderr=stderr)
+    lines = stderr.getvalue().splitlines()
+    assert [line.split()[1] for line in lines] == ["step=2/5", "step=4/5", "step=5/5"]
+    assert all("loss=" in line and "tasks/s=" in line and "lr=" in line for line in lines)
+    assert all(line in next(out.glob("worker-*.log")).read_text() for line in lines)
+    assert json.loads(stdout.getvalue())["steps"] == 5

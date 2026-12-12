@@ -6,6 +6,7 @@ from importlib.metadata import version
 from pathlib import Path
 from typing import TYPE_CHECKING, NoReturn, TextIO, cast
 
+from r0.modules.cli.lib.result_tracking import buffer_result as buffer_result
 from r0.modules.cli.lib.train import train_document as train_document
 from r0.modules.generation import (
     curriculum_shard,
@@ -146,7 +147,9 @@ def run(argv: list[str], *, stdout: TextIO, stderr: TextIO) -> None:
         if args.version or args.hello or args.expected or args.shard is not None or args.source:
             parser.error("incompatible training options")
         try:
-            training_report = train_document(args.config, args.out, args.resume)
+            training_report = train_document(
+                args.config, args.out, args.resume, progress=None if args.quiet else stderr
+            )
         except (ValueError, TypeError, OSError) as error:
             parser.error(str(error))
         if not args.quiet:

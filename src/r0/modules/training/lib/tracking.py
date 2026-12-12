@@ -3,6 +3,7 @@
 import importlib
 import json
 import os
+import sys
 import time
 from dataclasses import asdict
 from pathlib import Path
@@ -24,14 +25,29 @@ class Journal:
         run_id: str,
         attempt_id: str,
         sink: TrackingSink | None = None,
+        *,
+        source_identity: str,
     ) -> None:
         self.path, self.run_id, self.attempt_id = path, run_id, attempt_id
+        self.limit, self.interval = config.max_steps, config.log_every
+        self.window_start = 0.0
+        self.window_tasks = 0
+        self.window_loss = 0.0
+        self.window_steps = 0
         self.sink = sink
         self.buffer: list[dict[str, Any]] = []
         path.parent.mkdir(parents=True, exist_ok=True)
-        self.event("attempt_started", config=asdict(config))
+        metadata = {
+            **asdict(config),
+            "source_identity": source_identity,
+            "run_id": run_id,
+            "attempt_id": attempt_id,
+        }
+        self.event("attempt_started", config=asdict(config), source_identity=source_identity)
         if self.sink is None and config.tracking != "disabled":
             try:
+                if config.tracking != "offline" or config.project != "r0":
+                    raise ValueError("private r0 offline tracking only")
                 sdk = importlib.import_module("wandb")
                 self.sink = sdk.init(
                     project=config.project,
@@ -41,8 +57,14 @@ class Journal:
                     resume="never",
                     mode=config.tracking,
                     dir=str(path.parent),
-                    config=asdict(config),
-                    settings=sdk.Settings(init_timeout=10),
+                    config=metadata,
+                    settings=sdk.Settings(
+                        init_timeout=10,
+                        disable_git=True,
+                        save_code=False,
+                        console="off",
+                        x_disable_stats=True,
+                    ),
                 )
             except Exception as error:
                 self.event("tracking_failure", error=type(error).__name__, phase="initialization")
@@ -62,6 +84,27 @@ class Journal:
 
     def step(self, record: dict[str, Any]) -> None:
         self.event("step", **record)
+        if self.window_steps == 0:
+            self.window_start = time.monotonic() - record["seconds"]
+        self.window_steps += 1
+        self.window_tasks += len(record["task_ids"])
+        self.window_loss += record["overall_loss"]
+        if record["step"] % self.interval == 0 or record["step"] == self.limit:
+            elapsed = max(time.monotonic() - self.window_start, 1e-9)
+            line = (
+                f"train step={record['step']}/{self.limit} "
+                f"loss={self.window_loss / self.window_steps:.6g} lr={record['learning_rate']:.4g} "
+                f"grad={record['gradient_norm']:.4g} tasks={record['tasks']} "
+                f"tasks/s={self.window_tasks / elapsed:.2f} "
+                f"steps/s={self.window_steps / elapsed:.2f} "
+                f"attempt={self.attempt_id[:8]}"
+            )
+            try:
+                print(line, file=sys.stderr, flush=True)
+            except OSError as error:
+                self.event("tracking_failure", error=type(error).__name__, phase="progress")
+            self.window_loss = 0.0
+            self.window_steps = self.window_tasks = 0
         self.buffer.append(record)
         if len(self.buffer) == 10:
             self.flush()
@@ -90,8 +133,17 @@ class Journal:
                 self.event("tracking_failure", error=type(error).__name__, phase="delivery")
                 self.sink = None
 
+    def summary(self, fields: dict[str, object]) -> None:
+        if self.sink is not None and hasattr(self.sink, "summary"):
+            try:
+                summary: Any = getattr(self.sink, "summary", None)
+                summary.update(fields)
+            except Exception as error:
+                self.event("tracking_failure", error=type(error).__name__, phase="summary")
+
     def finish(self, status: str, step: int) -> None:
         self.flush()
+        self.summary({"status": status, "final_step": step})
         self.event("attempt_finished", status=status, step=step)
         if self.sink is not None:
             try:
