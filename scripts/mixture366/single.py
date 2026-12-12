@@ -56,7 +56,9 @@ def proposals(o, j, regular, wide, shape):
     return rows, wide[:24], shape[:24]
 
 
-def options(data, prior, task, grid=GRID, labels=None, *, allocation=quotas):
+def options(
+    data, prior, task, grid=GRID, labels=None, *, allocation=quotas, wide_priority=wide_order
+):
     base, wide, shape = data
     rows = sorted(
         [r for r in base if r["accepted"] and r["task"] == task], key=lambda r: r["address"]
@@ -65,7 +67,7 @@ def options(data, prior, task, grid=GRID, labels=None, *, allocation=quotas):
     radius = distances(matrix(rows, False), prior[task])
     t = TASKS.index(task)
     groups = [
-        wide_order(wide, task),
+        wide_priority(wide, task),
         *[
             [r for r in shape if r["accepted"] and r["task"] == task and r["operation"] == op]
             for op in ("narrow", "masked", "tail")

@@ -47,7 +47,7 @@ def read(path):
 
 
 def verify_sources(
-    o, j, records, elapsed, *, budget=2400, strata=False, shifted=False, balanced=False
+    o, j, records, elapsed, *, budget=2400, strata=False, shifted=False, balanced=False, focus=False
 ):
     # Reopen the exact proposed sources, including refusals at the task filter.
     offsets = partition(j)[1]
@@ -67,14 +67,19 @@ def verify_sources(
         folder = o / f"wide{j}"
         for r in verified(o, j, ledger(folder / "probe.jsonl")):
             sources[r["address"]] = (folder, r)
-    if balanced:
-        from stratified import load as balanced_load
+    if balanced or focus:
+        import concentrated
+        import stratified
+
+        balanced_load = concentrated.load if focus else stratified.load
 
         base, wide, shape = balanced_load(o, j)
         if {int(r["address"]) for r in records} != {r["address"] for r in base + wide + shape}:
             raise ValueError("different proposal addresses")
         for r in base:
             sources[r["address"]] = (bank, r)
+        for r in wide:
+            sources[r["address"]] = (o / f"wide{j}", r)
     elif budget == 1200:
         from routed_grid import load
 
@@ -124,7 +129,9 @@ def verify_sources(
 
 
 def assess(o, choice, blocks, planned, prefix="confirm"):
-    budget = 1200 if prefix in ("routed", "single", "exposure", "balanced") else 2400
+    budget = (
+        1200 if prefix in ("routed", "single", "exposure", "balanced", "concentrated") else 2400
+    )
     name = "primary"
     rows = []
     missing = []
@@ -152,9 +159,11 @@ def assess(o, choice, blocks, planned, prefix="confirm"):
             records,
             profile["native_median_s"],
             budget=budget,
-            strata=prefix in ("strata", "dense", "history", "single", "exposure", "balanced"),
-            shifted=prefix in ("exposure", "balanced"),
+            strata=prefix
+            in ("strata", "dense", "history", "single", "exposure", "balanced", "concentrated"),
+            shifted=prefix in ("exposure", "balanced", "concentrated"),
             balanced=prefix == "balanced",
+            focus=prefix == "concentrated",
         )
         selected = set(ids)
         dependent_masks = sum(
@@ -171,7 +180,7 @@ def assess(o, choice, blocks, planned, prefix="confirm"):
                 [profile["counts"]],
                 reports,
                 budget=budget,
-                shifted=prefix in ("exposure", "balanced"),
+                shifted=prefix in ("exposure", "balanced", "concentrated"),
             ).items()
         ):
             raise ValueError("inconsistent gates")
@@ -247,7 +256,19 @@ def assess(o, choice, blocks, planned, prefix="confirm"):
 
 
 def run(o, out, *, prefix="confirm"):
-    if prefix in ("history", "single", "exposure", "balanced"):
+    if prefix == "concentrated":
+        from historical_grid import freeze as history_freeze
+
+        choice = history_freeze(o, balanced=True)
+        stats = [
+            read(o / f"concentrated-development{j}/stats.json").get("primary", {})
+            for j in range(12)
+        ]
+        choice["all_pass"] = choice["all_pass"] and all(s.get("pass", False) for s in stats)
+        choice["quality"] = choice["quality"] and all(
+            s.get("et", 0) >= 0.90 and s.get("weak", 1) <= 0.03 for s in stats
+        )
+    elif prefix in ("history", "single", "exposure", "balanced"):
         from historical_grid import freeze as history_freeze
 
         choice = history_freeze(
@@ -285,13 +306,14 @@ def run(o, out, *, prefix="confirm"):
         raise ValueError("invalid comparison")
     seen = set()
     blocks = []
+    first = 24 if prefix == "concentrated" else 12
     for j in range(48):
-        if j >= 12 and not (result_directory(o, prefix, j) / "done").exists():
+        if j >= first and not (result_directory(o, prefix, j) / "done").exists():
             continue
         disjoint(seen, (o / f"bank{j}/hashes").read_text().splitlines(), SIZE)
         for tag in ["wide", "shape"]:
             disjoint(seen, [r["sha256"] for r in ledger(o / f"{tag}{j}/probe.jsonl")], 120)
-        if j >= 12:
+        if j >= first:
             blocks.append(j)
     save(
         out,
@@ -299,8 +321,8 @@ def run(o, out, *, prefix="confirm"):
             primary=choice["primary"],
             blocks=blocks,
             distinct_sources=len(seen),
-            six_reference=assess(o, choice, [j for j in blocks if j < 15], 3, prefix),
-            full=assess(o, choice, blocks, 36, prefix),
+            six_reference=assess(o, choice, [j for j in blocks if j < first + 3], 3, prefix),
+            full=assess(o, choice, blocks, 48 - first, prefix),
         ),
     )
 
@@ -320,6 +342,7 @@ if __name__ == "__main__":
         "single",
         "exposure",
         "balanced",
+        "concentrated",
     ):
         mode.add_argument("--" + tag, action="store_const", dest="prefix", const=tag)
     args = p.parse_args()

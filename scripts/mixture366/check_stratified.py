@@ -63,3 +63,25 @@ class Stratified(unittest.TestCase):
 
             with pytest.raises(ValueError, match="unmatched routed task"):
                 audit.routed(Path("bank"), row)
+
+    def test_concentrated_widths_preserve_preassigned_role_and_task_counts(self):
+        from concentrated import SLOTS, priority
+        from wide_joint import jobs
+
+        assert len(set(SLOTS)) == len(SLOTS) == 24
+        for j in (0, 24, 47):
+            bank = jobs(j)
+
+            def counts(records):
+                return Counter(
+                    (i % 3 == 0, family == "graph-augmented") for i, family, _, _ in records
+                )
+
+            selected = [bank[i] for i in SLOTS]
+            assert counts(selected) == counts(bank[:24])
+            assert sum(i % 3 != 0 and w == 96 for i, _, _, w in selected) == 10
+        rows = [
+            dict(address=i, task="classification", accepted=i != 1, features={"width": w})
+            for i, w in enumerate([256, 96, 60, 94, 98])
+        ]
+        assert [r["address"] for r in priority(rows, "classification")] == [3, 4, 0]

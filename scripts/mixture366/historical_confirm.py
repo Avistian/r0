@@ -4,6 +4,7 @@ import argparse
 import json
 from pathlib import Path
 
+import concentrated
 import exposure
 import single
 import stratified
@@ -17,8 +18,8 @@ from report import TASKS
 from shape_confirm import audit, result_directory
 
 
-def delivery(data, reference, policy, *, small=False, shifted=False):
-    variant = exposure if shifted else single
+def delivery(data, reference, policy, *, small=False, shifted=False, focus=False):
+    variant = concentrated if focus else exposure if shifted else single
     key = tuple(policy[:-2])
     result = []
     for task, label in zip(TASKS, policy[-2:], strict=True):
@@ -33,8 +34,16 @@ def delivery(data, reference, policy, *, small=False, shifted=False):
 
 def run(args):
     o, w, j = args.out, args.numeric, args.block
-    variant = stratified if args.balanced else exposure if args.exposure else single
-    shifted = args.exposure or args.balanced
+    variant = (
+        concentrated
+        if args.concentrated
+        else stratified
+        if args.balanced
+        else exposure
+        if args.exposure
+        else single
+    )
+    shifted = args.exposure or args.balanced or args.concentrated
     small = args.single or shifted
     offsets, panels, *data = (variant.inventory if small else inventory)(o, w, j)
     reference, files = prior(o, w, j, data)
@@ -48,7 +57,7 @@ def run(args):
     else:
         prefix = (
             "balanced"
-            if args.balanced
+            if args.balanced or args.concentrated
             else "exposure"
             if args.exposure
             else "single"
@@ -62,11 +71,15 @@ def run(args):
         policy = choice["primary"]
         if files != choice["reference"] or list(map(list, SETTINGS)) != choice["settings"]:
             raise ValueError("changed reference or weights")
+    if args.concentrated:
+        prefix = "concentrated"
     if args.locked_development:
         prefix += "-development"
     regular = checked(o / f"bank{j}", w, j)[2]["breadth"]
     chosen = {"control": select(regular, packet(w))["mix-6"]}
-    chosen.update(delivery(data, reference, policy, small=small, shifted=shifted))
+    chosen.update(
+        delivery(data, reference, policy, small=small, shifted=shifted, focus=args.concentrated)
+    )
     audit(
         args,
         result_directory(o, prefix, j),
@@ -93,6 +106,7 @@ if __name__ == "__main__":
     mode = p.add_mutually_exclusive_group()
     mode.add_argument("--single", action="store_true")
     mode.add_argument("--exposure", action="store_true")
+    mode.add_argument("--concentrated", action="store_true")
     mode.add_argument("--balanced", action="store_true")
     p.add_argument("--locked-development", action="store_true")
     run(p.parse_args())
