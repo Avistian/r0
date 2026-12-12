@@ -246,6 +246,16 @@ filesystem custody, then runs the existing measurement and training commands.
 Rolling work executes on local storage with advisory-lock/fsync/rename semantics;
 the Volume is used for retained snapshots, not claimed to be the rolling filesystem.
 
+Runner v6 validates each request independently on the CPU host. The launcher
+passes the SHA-256 digest of that audit directly to the GPU function. Replay
+checks the staged audit, ordered request keys, source and learner identities,
+inventory receipt, archive bytes and decoded task and episode IDs. Reconstructing
+a graph recipe on another host can change floating-point matrix entries even
+when the archive is unchanged. The replay diagnostic therefore reads the exact
+audited episodes. Standalone replay without the CPU digest still reconstructs
+and compares each request. Never derive a trusted digest from an unverified
+download. Use a fresh packet for this runner version.
+
 CPU pre-preparation does **not** eliminate every GPU setup cost. The existing
 resident/supply and delivery benchmarks prepare their own reference pools. That
 work, staging, imports, warmup, checkpointing and evidence retention remain charged

@@ -270,6 +270,8 @@ def test_cpu_preparation_gates_gpu(
     class Function:
         def remote(self, _packet: Any, phase: str) -> Any:
             calls.append(phase)
+            if phase == "gpu":
+                assert _packet["cpu_audit_sha256"] == "a" * 64
             return {
                 "status": "FAILED"
                 if outcome == "failed-cpu" or (phase == "gpu" and outcome == "gpu-failed")
@@ -277,6 +279,7 @@ def test_cpu_preparation_gates_gpu(
                 if phase == "cpu"
                 else "COMPLETED",
                 "artifact_status": "VERIFIED",
+                "cpu_audit_sha256": "a" * 64,
                 "qualification": (
                     {"status": "ROLLING_SCALING_ONLY", "evidence_status": "INSUFFICIENT_EVIDENCE"}
                     if outcome in ("gpu-insufficient", "gpu-failed")
