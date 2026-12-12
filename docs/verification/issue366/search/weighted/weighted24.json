@@ -1,0 +1,78 @@
+{
+ "incumbent": "e3c7475b0d519344395254b7fcee072d226f6e72f60ea6282a837f63ff857201",
+ "weights": [
+  [
+   "network/individual-sparse",
+   "argmax",
+   2
+  ],
+  [
+   "network/residual",
+   "argmax",
+   2
+  ],
+  [
+   "analytic/quadratic",
+   "argmax",
+   2
+  ],
+  [
+   "fitted-tree/extra_trees",
+   "argmax",
+   2
+  ],
+  [
+   "analytic/sinusoidal",
+   "argmax",
+   2
+  ],
+  [
+   "analytic/rff",
+   "argmax",
+   2
+  ],
+  [
+   "causal/forward",
+   "argmax",
+   2
+  ],
+  [
+   "analytic/polynomial",
+   "argmax",
+   2
+  ],
+  [
+   "fitted-tree/rf",
+   "argmax",
+   2
+  ],
+  [
+   "analytic/grouped",
+   "argmax",
+   2
+  ],
+  [
+   "network/skip",
+   "argmax",
+   1
+  ],
+  [
+   "graph/tree",
+   "argmax",
+   1
+  ],
+  [
+   "analytic/linear",
+   "argmax",
+   1
+  ],
+  [
+   "fitted-tree/gbdt",
+   "argmax",
+   1
+  ]
+ ],
+ "seed": 36650,
+ "offset": 10800,
+ "slot_seed": 36641
+}

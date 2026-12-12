@@ -1,0 +1,64 @@
+{
+ "leader": "first/compact",
+ "status": "FALLBACK",
+ "eligibility": "HOLD",
+ "unresolved": [
+  "full benchmark coverage",
+  "reconstructed I2 speed"
+ ],
+ "panel": [
+  "3bd28b7a82a907d1dcdfa5dcc3b22dd0744ef03cf4cb42b32e7c9a7ef33fccb6",
+  "154d0f1be0af40b9791833507d888b6f223bf298677efa7899d054515fe9d364",
+  "2405f192a90f936f8b1c856a75f2c9e9a6722cfd1a3b690f70dd4ba8b7ebe3a8"
+ ],
+ "ranking": [
+  {
+   "name": "first/compact",
+   "recipe_sha256": "1c2e986143f0b88460b19695d342c5775c584740862aaf785b71d4a55984d326",
+   "scored": 1200,
+   "delivered": 1198,
+   "coverage": [
+    0.834586,
+    0.85209
+   ],
+   "et": 0.9975,
+   "weak": 0.0,
+   "margins": [
+    -0.015413999999999928,
+    0.05208999999999997,
+    0.09750000000000003,
+    0.03
+   ],
+   "novelty": 0.2545815,
+   "seconds_per_delivery": 0.2760219532554257,
+   "failed": [
+    "classification"
+   ],
+   "cc18_hits": 7
+  },
+  {
+   "name": "first/diverse",
+   "recipe_sha256": "8bf68662d5271e4773227203c773b06cf2e8b23bf225d2f2d0b5cd0ab3ec33e6",
+   "scored": 1200,
+   "delivered": 1156,
+   "coverage": [
+    0.81203,
+    0.807074
+   ],
+   "et": 1.0,
+   "weak": 0.0,
+   "margins": [
+    -0.03796999999999995,
+    0.007073999999999914,
+    0.09999999999999998,
+    0.03
+   ],
+   "novelty": 0.2624965,
+   "seconds_per_delivery": 0.274043339100346,
+   "failed": [
+    "classification"
+   ],
+   "cc18_hits": 6
+  }
+ ]
+}

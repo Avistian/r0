@@ -1,0 +1,92 @@
+{
+ "leader": "balanced6",
+ "recipe": "e9d2e2a03c8e902b0c8f78570cfbd077c507573b616bb887870a47811bc60ec8",
+ "query_range": [
+  614,
+  678
+ ],
+ "tasks": {
+  "classification": {
+   "counts": [
+    {
+     "context": 614,
+     "attempts": 800,
+     "passed": 787,
+     "below_002": 12,
+     "median_lift": 0.5630681818181819
+    },
+    {
+     "context": 384,
+     "attempts": 800,
+     "passed": 781,
+     "below_002": 12,
+     "median_lift": 0.5319727891156463
+    },
+    {
+     "context": 256,
+     "attempts": 800,
+     "passed": 772,
+     "below_002": 17,
+     "median_lift": 0.5172413793103448
+    },
+    {
+     "context": 192,
+     "attempts": 800,
+     "passed": 748,
+     "below_002": 20,
+     "median_lift": 0.49056603773584906
+    },
+    {
+     "context": 128,
+     "attempts": 800,
+     "passed": 688,
+     "below_002": 25,
+     "median_lift": 0.4347826086956522
+    }
+   ],
+   "lost": 99,
+   "gained": 0
+  },
+  "regression": {
+   "counts": [
+    {
+     "context": 614,
+     "attempts": 400,
+     "passed": 352,
+     "below_002": 37,
+     "median_lift": 0.9461351899419301
+    },
+    {
+     "context": 384,
+     "attempts": 400,
+     "passed": 345,
+     "below_002": 38,
+     "median_lift": 0.9289834016319526
+    },
+    {
+     "context": 256,
+     "attempts": 400,
+     "passed": 337,
+     "below_002": 45,
+     "median_lift": 0.8977665410539958
+    },
+    {
+     "context": 192,
+     "attempts": 400,
+     "passed": 332,
+     "below_002": 49,
+     "median_lift": 0.8518298165981439
+    },
+    {
+     "context": 128,
+     "attempts": 400,
+     "passed": 324,
+     "below_002": 52,
+     "median_lift": 0.7619745557993163
+    }
+   ],
+   "lost": 28,
+   "gained": 0
+  }
+ }
+}

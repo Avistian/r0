@@ -1,0 +1,71 @@
+{
+ "leader": "balanced6",
+ "checked": 1200,
+ "proposed": {
+  "graph-augmented": 624,
+  "soft-routing": 229,
+  "graph/parents-tabiclv2": 24,
+  "tree/soft-pruned": 24,
+  "periodic": 39,
+  "additive": 95,
+  "tree/direct-forest": 12,
+  "graph/tree": 12,
+  "factor": 21,
+  "partition": 63,
+  "quadratic": 57
+ },
+ "accepted": {
+  "graph-augmented": 582,
+  "soft-routing": 229,
+  "graph/parents-tabiclv2": 17,
+  "tree/soft-pruned": 18,
+  "periodic": 39,
+  "additive": 95,
+  "tree/direct-forest": 10,
+  "graph/tree": 8,
+  "factor": 21,
+  "partition": 63,
+  "quadratic": 57
+ },
+ "refusals_from_records": 0,
+ "breadth": {
+  "structure": {
+   "cells": 460,
+   "entropy_effective": 296.74,
+   "collision_effective": 183.52,
+   "largest": 0.02283
+  },
+  "behavior": {
+   "cells": 339,
+   "entropy_effective": 193.58,
+   "collision_effective": 117.08,
+   "largest": 0.02809
+  },
+  "curve": [
+   [
+    100,
+    84,
+    79
+   ],
+   [
+    250,
+    170,
+    145
+   ],
+   [
+    500,
+    284,
+    218
+   ],
+   [
+    1139,
+    460,
+    339
+   ]
+  ],
+  "pair": [
+   340,
+   16808
+  ]
+ }
+}

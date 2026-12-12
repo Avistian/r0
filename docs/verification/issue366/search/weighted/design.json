@@ -1,0 +1,56 @@
+{
+  "seed": 36651,
+  "scope": "nominal proposals, no panel evaluation",
+  "pairs_per_mass": 18048,
+  "pooled_triples": 1106944,
+  "triples_missing_before": 269883,
+  "triples_missing_after_pairs": 238941,
+  "triple_rows_at_24": 2713,
+  "masses": {
+    "6": {
+      "original": 4096,
+      "distinct_original": 4089,
+      "cells": 22,
+      "empty_before": 0,
+      "pairs_missing_before": 6905,
+      "pair_rows": 1607,
+      "added": 1607,
+      "pairs_missing_after": 0,
+      "empty_after": 0
+    },
+    "12": {
+      "original": 4096,
+      "distinct_original": 4096,
+      "cells": 70,
+      "empty_before": 16,
+      "pairs_missing_before": 1414,
+      "pair_rows": 128,
+      "added": 144,
+      "pairs_missing_after": 0,
+      "empty_after": 0
+    },
+    "18": {
+      "original": 4096,
+      "distinct_original": 4096,
+      "cells": 145,
+      "empty_before": 50,
+      "pairs_missing_before": 224,
+      "pair_rows": 18,
+      "added": 68,
+      "pairs_missing_after": 0,
+      "empty_after": 0
+    },
+    "24": {
+      "original": 4096,
+      "distinct_original": 4096,
+      "cells": 247,
+      "empty_before": 109,
+      "pairs_missing_before": 23,
+      "pair_rows": 4,
+      "added": 2826,
+      "pairs_missing_after": 0,
+      "empty_after": 0
+    }
+  },
+  "triples_missing_after": 0
+}

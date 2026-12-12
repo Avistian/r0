@@ -1,0 +1,241 @@
+"""Finite, independently addressed CPU proposals for the mixture comparison."""
+
+import copy
+import hashlib
+import json
+import math
+from dataclasses import dataclass
+from functools import lru_cache
+from typing import Any
+
+import numpy as np
+
+from r0.modules import priors as p
+
+from .dataset_family import dataset_family_request
+from .mixture_table import Array, MixtureTable, observe
+from .online_stream import generate_requested_task
+from .production_components import production_family_components
+
+CORE = "graph/source-i2-tabiclv2"
+COMPACT = {
+    "analytic/grouped": 15,
+    "analytic/quadratic": 10,
+    "analytic/rff": 10,
+    "network/residual": 15,
+    "tree/direct-forest": 15,
+    "tree/soft": 10,
+    "fitted-tree/gbdt": 15,
+    "network/dense": 10,
+}
+DIVERSE = {
+    CORE: 55,
+    "analytic/grouped": 4,
+    "analytic/quadratic": 4,
+    "analytic/rff": 5,
+    "network/residual": 7,
+    "tree/direct-forest": 6,
+    "tree/soft": 3,
+    "fitted-tree/gbdt": 8,
+    "network/dense": 4,
+    "analytic/periodic": 4,
+}
+
+
+@lru_cache(maxsize=1)
+def _catalog() -> dict[str, Any]:
+    return production_family_components()
+
+
+@dataclass(frozen=True)
+class MixtureProposal:
+    index: int
+    family: str
+    seed: int
+    width: int
+    classes: int
+    rows: int
+    context: int
+
+    def component(self) -> dict[str, Any]:
+        if self.family != CORE:
+            return copy.deepcopy(_catalog()[self.family])
+        entry = copy.deepcopy(_catalog()["graph/source-i2"])
+        request = entry["mechanism"]["construction"]["controls"]["request"]
+        request["proposals"].update(min_nodes=2, max_nodes=32, filter_unpredictable_graphs=True)
+        request["geometry"]["topology"]["nodes"] = 32
+        request["geometry"]["calibration_rows"] = self.rows
+        entry["production_profile"] = "reconstructed-i2-366-v1"
+        entry["adaptations"] = [
+            "r0 geometry and RNG",
+            "external observed-column categorical conversion",
+            "graph acceptance enabled",
+            "calibration rows equal requested rows",
+        ]
+        return entry
+
+    def raw(self) -> p.TrainingTask:
+        entry = self.component()
+        request = dataset_family_request(
+            task=p.LinearRecipe(
+                task_type="regression"
+                if not self.classes
+                else "binary"
+                if self.classes == 2
+                else "multiclass",
+                classes=self.classes,
+            ),
+            shape=p.TabICLShapeOptions(
+                min_features=self.width,
+                max_features=self.width,
+                max_seq_len=self.rows,
+                min_train_size=self.context,
+                max_train_size=self.context + 1,
+            ),
+            mechanism=entry["mechanism"],
+            seed=self.seed,
+            start=self.index,
+            count=1,
+            causal_limits=p.CausalLimits(**entry["causal_limits"]),
+        )
+        item = generate_requested_task(request, self.index)
+        if not item.training_eligible:
+            raise ValueError("source rejected")
+        return item.task
+
+
+@dataclass(frozen=True)
+class TrainingMixture:
+    profile: str
+    seed: int = 366
+    rows: int = 1024
+    context: int = 614
+
+    temperature: float | None = 0.0
+    core: str = "reconstructed"
+
+    def __post_init__(self) -> None:
+        if self.profile not in ("control", "reference", "compact", "diverse") or self.core not in (
+            "reconstructed",
+            "official",
+        ):
+            raise ValueError("unknown mixture or core")
+        if (
+            type(self.seed) is not int
+            or self.seed < 0
+            or type(self.rows) is not int
+            or type(self.context) is not int
+            or not 16 <= self.context < self.rows <= 20000
+        ):
+            raise ValueError("invalid seed or shape")
+        if self.temperature is not None and (
+            type(self.temperature) not in (int, float)
+            or not math.isfinite(self.temperature)
+            or not 0 <= self.temperature <= 1
+        ):
+            raise ValueError("invalid temperature")
+
+    @property
+    def identity(self) -> str:
+        return hashlib.sha256(
+            json.dumps(
+                dict(
+                    version="mixture366-v1",
+                    profile=self.profile,
+                    weights=self.weights,
+                    seed=self.seed,
+                    rows=self.rows,
+                    context=self.context,
+                    temperature=self.temperature,
+                    core=self.core,
+                ),
+                sort_keys=True,
+            ).encode()
+        ).hexdigest()
+
+    def draw(self, index: int) -> MixtureTable:
+        """Generate one r0 proposal. Supply external core arrays through observe instead."""
+        proposal = self.proposal(index)
+        if proposal.family == CORE and self.core == "official":
+            raise ValueError("external core required at this address")
+        task = proposal.raw()
+        order = np.concatenate((task.context_indices.numpy(), task.query_indices.numpy()))
+        x = task.inputs.numpy()[order]
+        if x.shape != (self.rows, proposal.width) or len(task.context_indices) != self.context:
+            raise ValueError("unexpected raw dimensions")
+        categories = (
+            tuple(
+                int(np.nanmax(c)) + 1 if f.kind in ("categorical", "ordinal", "binary") else 0
+                for f, c in zip(task.feature_schema, x.T, strict=True)
+            )
+            if task.feature_schema
+            else ()
+        )
+        prob = task.probabilities
+        return self.observe(
+            index,
+            x,
+            task.targets.numpy()[order],
+            None if prob is None else prob.numpy()[order],
+            categories,
+        )
+
+    def observe(
+        self,
+        index: int,
+        x: Array,
+        y: Array,
+        probabilities: Array | None = None,
+        categories: tuple[int, ...] = (),
+    ) -> MixtureTable:
+        proposal = self.proposal(index)
+        core = proposal.family == CORE
+        if x.ndim != 2 or len(x) != self.rows or not (1 <= x.shape[1] <= proposal.width):
+            raise ValueError("mixture input outside shape envelope")
+        transform = (
+            "unchanged"
+            if self.profile == "control" or (core and self.core == "official")
+            else "core"
+            if core
+            else "augmented"
+        )
+        return observe(
+            x=x,
+            y=y,
+            probabilities=probabilities,
+            context=self.context,
+            categories=categories,
+            seed=self.seed,
+            index=index,
+            classification=bool(proposal.classes),
+            class_count=10 if core and self.core == "official" else proposal.classes,
+            transform=transform,
+            temperature=None if transform == "unchanged" else self.temperature,
+            identity=self.identity,
+        )
+
+    @property
+    def weights(self) -> dict[str, int]:
+        if self.profile == "control":
+            return dict.fromkeys(_catalog(), 1)
+        if self.profile == "reference":
+            return {CORE: 1}
+        if self.profile == "compact":
+            return COMPACT.copy()
+        if self.profile == "diverse":
+            return DIVERSE.copy()
+        raise ValueError("unknown mixture")
+
+    def proposal(self, index: int) -> MixtureProposal:
+        if type(index) is not int or index < 0:
+            raise ValueError("invalid mixture address")
+        weights = self.weights
+        names = [name for name, n in weights.items() for _ in range(n)]
+        block, slot = divmod(index // 12, len(names))
+        order = np.random.default_rng([self.seed, block, index % 12]).permutation(len(names))
+        name = names[int(order[slot])]
+        rng = np.random.default_rng([self.seed, index, 366])
+        classes = 0 if index % 3 == 0 else int(rng.integers(2, 11))
+        return MixtureProposal(
+            index, name, self.seed, (8, 16, 32, 64)[index % 4], classes, self.rows, self.context
+        )

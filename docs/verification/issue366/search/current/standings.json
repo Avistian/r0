@@ -1,0 +1,108 @@
+{
+ "leader": "narrow/diverse",
+ "status": "FALLBACK",
+ "eligibility": "HOLD",
+ "unresolved": [
+  "full benchmark coverage",
+  "reconstructed I2 speed"
+ ],
+ "panel": [
+  "e8ffbb1f74d9e367e891c38b73eb805957fae06dd89de60c144ff58cbe6c7a1d",
+  "de0c3a88a48d63c04451bcd6954a2c368d39fe016217d8fb2c03ca902137ae1e",
+  "08887f790fa6bb816b869c061d55235cde465a8f1fc1a133f7f4010834fd67d3"
+ ],
+ "ranking": [
+  {
+   "name": "narrow/diverse",
+   "recipe_sha256": "e3c7475b0d519344395254b7fcee072d226f6e72f60ea6282a837f63ff857201",
+   "scored": 1200,
+   "delivered": 1147,
+   "coverage": [
+    0.881481,
+    0.874576
+   ],
+   "et": 0.99625,
+   "weak": 0.0,
+   "margins": [
+    0.03148099999999998,
+    0.07457599999999998,
+    0.09624999999999995,
+    0.03
+   ],
+   "novelty": 0.164705,
+   "seconds_per_delivery": 0.4628211857018309,
+   "failed": [],
+   "cc18_hits": 6
+  },
+  {
+   "name": "repeat/diverse",
+   "recipe_sha256": "8bf68662d5271e4773227203c773b06cf2e8b23bf225d2f2d0b5cd0ab3ec33e6",
+   "scored": 1200,
+   "delivered": 1139,
+   "coverage": [
+    0.853704,
+    0.864407
+   ],
+   "et": 0.99625,
+   "weak": 0.0,
+   "margins": [
+    0.0037040000000000406,
+    0.06440699999999999,
+    0.09624999999999995,
+    0.03
+   ],
+   "novelty": 0.2368645,
+   "seconds_per_delivery": 0.4557929762949956,
+   "failed": [],
+   "cc18_hits": 6
+  },
+  {
+   "name": "narrow/compact",
+   "recipe_sha256": "fbaacac38d6223fb165f9011fe51d9ab44777a299fd713d8077b403484a0c70f",
+   "scored": 1200,
+   "delivered": 1182,
+   "coverage": [
+    0.846296,
+    0.874576
+   ],
+   "et": 0.99875,
+   "weak": 0.0,
+   "margins": [
+    -0.0037039999999999296,
+    0.07457599999999998,
+    0.09875,
+    0.03
+   ],
+   "novelty": 0.18121500000000001,
+   "seconds_per_delivery": 0.4484807952622673,
+   "failed": [
+    "classification"
+   ],
+   "cc18_hits": 7
+  },
+  {
+   "name": "repeat/compact",
+   "recipe_sha256": "1c2e986143f0b88460b19695d342c5775c584740862aaf785b71d4a55984d326",
+   "scored": 1200,
+   "delivered": 1199,
+   "coverage": [
+    0.82963,
+    0.867797
+   ],
+   "et": 0.99875,
+   "weak": 0.0,
+   "margins": [
+    -0.02037,
+    0.067797,
+    0.09875,
+    0.03
+   ],
+   "novelty": 0.22947299999999998,
+   "seconds_per_delivery": 0.4255035029190992,
+   "failed": [
+    "classification"
+   ],
+   "cc18_hits": 7
+  }
+ ]
+}
