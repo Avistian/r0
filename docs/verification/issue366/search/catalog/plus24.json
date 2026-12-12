@@ -1,0 +1,33 @@
+{
+ "incumbent": "e3c7475b0d519344395254b7fcee072d226f6e72f60ea6282a837f63ff857201",
+ "families": [
+  "graph/attachment",
+  "tree/soft-pruned",
+  "graph/pipeline",
+  "graph/tree",
+  "graph/quad",
+  "fitted-tree/dt",
+  "graph/parents-tabiclv2",
+  "network/skip",
+  "fitted-tree/extra_trees",
+  "causal/redirection",
+  "causal/layered",
+  "analytic/grouped",
+  "graph/mlp",
+  "analytic/polynomial",
+  "fitted-tree/gbdt",
+  "graph/lin",
+  "tree/direct-forest",
+  "analytic/linear",
+  "network/individual-sparse",
+  "network/dense",
+  "network/residual",
+  "graph/prod",
+  "fitted-tree/rf",
+  "graph/disc"
+ ],
+ "replacement_pct": 24,
+ "slot_seed": 36641,
+ "seed": 36640,
+ "offset": 7200
+}

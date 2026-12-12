@@ -1,0 +1,37 @@
+{
+ "leader": "plus6",
+ "recipe_sha256": "3d1287651331b4ca8ef43e0ef163b37fa1781b71c1fa313c2aa2e51806efb056",
+ "checked": 1200,
+ "refusals_from_records": 2,
+ "observations_replayed": 1198,
+ "proposed": {
+  "graph-augmented": 624,
+  "soft-routing": 229,
+  "tree/soft-pruned": 12,
+  "graph/attachment": 12,
+  "fitted-tree/dt": 12,
+  "periodic": 39,
+  "additive": 95,
+  "graph/tree": 12,
+  "graph/pipeline": 12,
+  "factor": 21,
+  "graph/quad": 12,
+  "partition": 63,
+  "quadratic": 57
+ },
+ "accepted": {
+  "soft-routing": 229,
+  "graph-augmented": 573,
+  "tree/soft-pruned": 10,
+  "graph/attachment": 9,
+  "fitted-tree/dt": 12,
+  "periodic": 39,
+  "additive": 95,
+  "graph/tree": 11,
+  "graph/pipeline": 10,
+  "factor": 21,
+  "graph/quad": 7,
+  "partition": 63,
+  "quadratic": 57
+ }
+}

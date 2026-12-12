@@ -1,0 +1,173 @@
+{
+ "leader": "plus6",
+ "status": "FALLBACK",
+ "eligibility": "HOLD",
+ "limits": {
+  "classification": 0.85,
+  "regression": 0.8,
+  "pass_rate": 0.9,
+  "weak": 0.03,
+  "median_s": 0.75,
+  "tables": 1000
+ },
+ "ranking": [
+  {
+   "name": "catalog/plus6",
+   "recipe_sha256": "3d1287651331b4ca8ef43e0ef163b37fa1781b71c1fa313c2aa2e51806efb056",
+   "scored": 1198,
+   "delivered": 1136,
+   "coverage": [
+    0.862637,
+    0.86755
+   ],
+   "et": 0.9874686716791979,
+   "weak": 0.008771929824561403,
+   "margins": [
+    0.01263700000000001,
+    0.06755,
+    0.08746867167919792,
+    0.021228070175438596
+   ],
+   "novelty": 0.1827375,
+   "seconds_per_delivery": 0.6278767605633803,
+   "failed": [],
+   "cc18_hits": 4
+  },
+  {
+   "name": "catalog/plus12",
+   "recipe_sha256": "84f62c6fa8717f40e27fca09126a7e65e7f649d85ffdda2a9f4445f25c424332",
+   "scored": 1196,
+   "delivered": 1124,
+   "coverage": [
+    0.849817,
+    0.837748
+   ],
+   "et": 0.9774153074027604,
+   "weak": 0.01756587202007528,
+   "margins": [
+    -0.00018299999999993322,
+    0.037748000000000004,
+    0.07741530740276037,
+    0.012434127979924717
+   ],
+   "novelty": 0.1877045,
+   "seconds_per_delivery": 0.7104315836298932,
+   "failed": [
+    "classification"
+   ],
+   "cc18_hits": 4
+  },
+  {
+   "name": "catalog/incumbent",
+   "recipe_sha256": "e3c7475b0d519344395254b7fcee072d226f6e72f60ea6282a837f63ff857201",
+   "scored": 1200,
+   "delivered": 1149,
+   "coverage": [
+    0.846154,
+    0.884106
+   ],
+   "et": 0.9975,
+   "weak": 0.00125,
+   "margins": [
+    -0.003846000000000016,
+    0.0841059999999999,
+    0.09750000000000003,
+    0.028749999999999998
+   ],
+   "novelty": 0.183478,
+   "seconds_per_delivery": 0.45556475195822455,
+   "failed": [
+    "classification"
+   ],
+   "cc18_hits": 4
+  },
+  {
+   "name": "catalog/plus18",
+   "recipe_sha256": "30483cb4ff72ed1add6a4512868c9aec5b22aae8489d44d031c73248da87ec0f",
+   "scored": 1194,
+   "delivered": 1120,
+   "coverage": [
+    0.827839,
+    0.84106
+   ],
+   "et": 0.9761006289308176,
+   "weak": 0.018867924528301886,
+   "margins": [
+    -0.022160999999999986,
+    0.041059999999999985,
+    0.0761006289308176,
+    0.011132075471698113
+   ],
+   "novelty": 0.2078875,
+   "seconds_per_delivery": 0.7193540178571429,
+   "failed": [
+    "classification"
+   ],
+   "cc18_hits": 4
+  },
+  {
+   "name": "catalog/plus24",
+   "recipe_sha256": "c22948c0fef8ea348e574384ef8443af577cc08abdd17ab4b89895e494dd556c",
+   "scored": 1192,
+   "delivered": 1111,
+   "coverage": [
+    0.826007,
+    0.837748
+   ],
+   "et": 0.9697732997481109,
+   "weak": 0.02392947103274559,
+   "margins": [
+    -0.02399299999999993,
+    0.037748000000000004,
+    0.06977329974811086,
+    0.006070528967254407
+   ],
+   "novelty": 0.211199,
+   "seconds_per_delivery": 0.7689891989198919,
+   "failed": [
+    "classification"
+   ],
+   "cc18_hits": 4
+  },
+  {
+   "name": "catalog/plus48",
+   "recipe_sha256": "e1dfc72c81d504f8344f1f8c49974827756799ee5e0ba49eee7da2805e8e25a4",
+   "scored": 1190,
+   "delivered": 1010,
+   "coverage": [
+    0.778388,
+    0.741722
+   ],
+   "et": 0.8838383838383839,
+   "weak": 0.09090909090909091,
+   "margins": [
+    -0.07161200000000001,
+    -0.05827800000000005,
+    -0.016161616161616155,
+    -0.06090909090909091
+   ],
+   "novelty": 0.2058435,
+   "seconds_per_delivery": 1.6380416831683169,
+   "failed": [
+    "pass_rate",
+    "weak",
+    "classification",
+    "regression"
+   ],
+   "cc18_hits": 4
+  }
+ ],
+ "hashes": {
+  "plans/incumbent.json": "e3c7475b0d519344395254b7fcee072d226f6e72f60ea6282a837f63ff857201",
+  "plans/plus6.json": "3d1287651331b4ca8ef43e0ef163b37fa1781b71c1fa313c2aa2e51806efb056",
+  "plans/plus12.json": "84f62c6fa8717f40e27fca09126a7e65e7f649d85ffdda2a9f4445f25c424332",
+  "plans/plus18.json": "30483cb4ff72ed1add6a4512868c9aec5b22aae8489d44d031c73248da87ec0f",
+  "plans/plus24.json": "c22948c0fef8ea348e574384ef8443af577cc08abdd17ab4b89895e494dd556c",
+  "plans/plus48.json": "e1dfc72c81d504f8344f1f8c49974827756799ee5e0ba49eee7da2805e8e25a4",
+  "incumbent.jsonl": "67ccaf2f023b1298a4dcb78fd31cafad1b974c7971c00d469bd7db7da4606498",
+  "anchor.jsonl": "57e3d0d7347726e2975014b7bb30e0a5d24856633788a040b61098f8a08cab72",
+  "baseline.jsonl": "cf12c07030c57f9f2004b4d115878b52c52f78cee5665bc6ac64e647fb589553",
+  "fresh48.jsonl": "6d2bb74e7bea4c14681a120cfb35689ef1e762b0adbc4fea5a804acb3b8ea698",
+  "portfolio.json": "4db5523c6d200520ee57b0be48f6c67c525372f041283f386865a018e440b1a8"
+ }
+}

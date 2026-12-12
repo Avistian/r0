@@ -13,6 +13,7 @@ from leaderboard import challenger, ranking
 from portfolio import SIZES, ledger
 from report import LIMITS, TASKS, gates, groups, summary, support
 from screen import schedule
+from sensitivity import resample
 
 CORE = "graph-augmented"
 
@@ -128,6 +129,9 @@ def compare_catalog(root, incumbent, real_path, out):
     )
     for name, data in (("standings", board), ("behavior", behavior), ("profiles", results)):
         (out / f"{name}.json").write_text(json.dumps(data, indent=1, allow_nan=False) + "\n")
+    (out / "sensitivity.json").write_text(
+        json.dumps(resample(panel, anchor, real), indent=1) + "\n"
+    )
     groups({"fresh": draws}, out / "families.csv", ["family"])
     groups(panel, out / "shapes.csv", ["task", "width"])
 

@@ -1,6 +1,8 @@
 # CPU challenger board for #366
 
-**Carry narrow/diverse into #367 as the fallback.** Its [frozen recipe](current/best.json)
+> **Subsequent round** The [full catalogue comparison](catalog/README.md) retains the original seven-family incumbent and adds a 13-family fallback. Results below belong to the earlier panel.
+
+**The initial fallback was narrow/diverse.** Its [frozen recipe](current/best.json)
 and [standings](current/standings.json) retain the decision if no challenger clears
 all gates. Production eligibility remains **HOLD**. No learner ran in this search.
 

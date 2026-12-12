@@ -12,6 +12,10 @@ from report import TASKS, support
 def sensitivity(root, real):
     panel = {n: read(root, n) for n in ("baseline", "paired", "compact", "diverse")}
     anchor = read(root, "anchor")
+    return resample(panel, anchor, real)
+
+
+def resample(panel, anchor, real):
     runs = [support(panel, anchor, real, True, seed=i) for i in range(366, 466)]
     results = {}
     for name in panel:
