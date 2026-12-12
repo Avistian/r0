@@ -35,7 +35,8 @@ PRICE_KEYS = {
     "image_build_cost_allowance",
 }
 RUNTIME_POLICY: dict[str, Any] = {
-    "version": "modal-a100-runner-v5",
+    "version": "modal-a100-runner-v6",
+    "replay_policy": "cpu-audit-sha256-v1",
     "stage_budget_policy": "complete-sustained-schedule-v1",
     "source_transport": "sha256-bound-tar-preserving-git-file-types-v1",
     "python": "3.12",

@@ -37,6 +37,9 @@ def main() -> None:
     parser.add_argument("--inventory", type=Path, required=True)
     parser.add_argument("--out", type=Path)
     parser.add_argument("--resume", type=Path)
+    parser.add_argument(
+        "--cpu-audit-sha256", help="Digest returned by the CPU preparation function"
+    )
     parser.add_argument("--replay", type=Path, help="Source replay inventory for compact export")
     parser.add_argument(
         "--compact-tensor-path",
@@ -45,6 +48,8 @@ def main() -> None:
         help="Decode compact/rolling arrays directly; disable for the scalar episode reference",
     )
     args = parser.parse_args()
+    if args.cpu_audit_sha256 is not None and args.command != "train":
+        parser.error("CPU audit digest applies only to replay training")
     document = json.loads(args.config.read_text())
     manifest = Manifest.from_document(document["manifest"])
     training = dict(document["training"])
@@ -141,6 +146,13 @@ def main() -> None:
             if receipt["version"] == "compact-inventory-v1"
             else open_prepared_inventory
         )
+        if args.cpu_audit_sha256 is not None:
+            from modal_a100_qualification.audited_replay import open_audited_replay
+
+            if opener is open_compact_inventory:
+                parser.error("CPU audit digest applies only to replay training")
+            opener = open_audited_replay
+            options["audit_sha256"] = args.cpu_audit_sha256
         if opener is open_compact_inventory:
             options["consumption_out"] = args.out / "supply"
             options["tensor_path"] = args.compact_tensor_path
@@ -166,6 +178,8 @@ def main() -> None:
             json.dumps(document, sort_keys=True, separators=(",", ":"), allow_nan=False).encode()
         ).hexdigest()
         measurement["source_identity"] = source.identity
+        if args.cpu_audit_sha256 is not None:
+            measurement["cpu_audit_sha256"] = args.cpu_audit_sha256
         measurement["update_spans"] = list(source.measurements)
         if len(source.measurements) > 2:
             measurement["measurement_started"] = source.measurements[2]["started"]

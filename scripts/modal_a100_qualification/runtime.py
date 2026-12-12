@@ -1,5 +1,6 @@
 """Container-side composition. Invoked only by an explicitly user-launched runner."""
 
+import hashlib
 import json
 import os
 import sys
@@ -91,6 +92,13 @@ def execute_phase(
             prepared = json.loads((retained / "cpu-result.json").read_text())
             if prepared["status"] != "PREPARED" or prepared["artifact_status"] != "VERIFIED":
                 raise ValueError("CPU preparation did not finish with verified artifacts")
+            if (
+                prepared["protocol_sha256"] != identity
+                or prepared["source_revision"] != plan["source_revision"]
+                or prepared["snapshot"]["sha256"]["inventory-audit.json"]
+                != packet["cpu_audit_sha256"]
+            ):
+                raise ValueError("staged CPU audit differs from CPU function receipt")
             staged = retained / "cpu-snapshot"
             verify_snapshot(staged, prepared["snapshot"], deadline=deadline)
             result["staging"] = snapshot(
@@ -142,6 +150,8 @@ def execute_phase(
             result["steps"].append(row)
             write_json(retained / f"{phase}-progress.json", result)
             commit()
+            if step["name"] in ("train-replay", "train-replay-diagnostic"):
+                step["args"].extend(["--cpu-audit-sha256", packet["cpu_audit_sha256"]])
             row.update(
                 run_command(
                     [sys.executable, str(source / "scripts" / step["script"]), *step["args"]],
@@ -158,6 +168,8 @@ def execute_phase(
                 path = workspace / step["report"]
                 report = json.loads(path.read_text())
                 row["reported_status"] = report.get("status")
+                if step["name"] == "audit-inventory":
+                    result["cpu_audit_sha256"] = hashlib.sha256(path.read_bytes()).hexdigest()
             if "rolling_scaling" in run:
                 prepare_configs(workspace, run, plan["stage_schedule"], create=False)
             if digest(json.loads((workspace / "run.json").read_text())) != plan["run_sha256"]:
@@ -167,6 +179,11 @@ def execute_phase(
             audit = json.loads((workspace / "inventory-audit.json").read_text())
             if audit.get("status") != "AUDITED" or audit["verified_datasets"] != plan["datasets"]:
                 raise ValueError("scheduled inventory audit is incomplete")
+            if (
+                hashlib.sha256((workspace / "inventory-audit.json").read_bytes()).hexdigest()
+                != result["cpu_audit_sha256"]
+            ):
+                raise ValueError("CPU audit changed after validation")
             result.update(status="PREPARED", inventory_audit=audit)
         else:
             result.update(
@@ -247,6 +264,7 @@ def execute_phase(
             "storage_recommendation",
             "qualification",
             "gpu_telemetry",
+            "cpu_audit_sha256",
             "error",
         )
         if key in result

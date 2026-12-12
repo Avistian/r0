@@ -325,6 +325,12 @@ def test_runtime_uses_reserved_caps_and_checks_derived_configs(
             assert len(deadlines) == 1
         else:
             assert result["status"] == "PREPARED"
+            import hashlib
+
+            assert (
+                result["cpu_audit_sha256"]
+                == hashlib.sha256((workspace / "inventory-audit.json").read_bytes()).hexdigest()
+            )
             assert len(deadlines) == 13
             assert deadlines[-1] == 1150.0
     finally:

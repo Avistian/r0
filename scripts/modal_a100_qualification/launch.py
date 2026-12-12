@@ -209,7 +209,14 @@ def launch(
                 claim.update(status="COMPLETED", qualification_status="CPU_PREPARATION_ONLY")
                 claim["gpu"] = {"status": "NOT_REQUESTED", "reason": "Frozen CPU-only scope"}
             else:
-                claim["gpu"] = qualify.remote(packet, "gpu")
+                audit = claim["cpu"]["cpu_audit_sha256"]
+                if (
+                    not isinstance(audit, str)
+                    or len(audit) != 64
+                    or any(c not in "0123456789abcdef" for c in audit)
+                ):
+                    raise ValueError("invalid CPU audit digest")
+                claim["gpu"] = qualify.remote({**packet, "cpu_audit_sha256": audit}, "gpu")
                 claim["qualification_status"] = (
                     claim["gpu"].get("qualification", {}).get("status", "NOT_MEASURED")
                 )
