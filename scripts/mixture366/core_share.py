@@ -25,7 +25,7 @@ def settings(task):
     return [(n, 0) for n in range(168, 202, 4)]
 
 
-def plans(rows, task):
+def plans(rows, task, *, grid=settings):
     ok = sorted(
         [r for r in rows if r["accepted"] and r["task"] == task], key=lambda r: r["address"]
     )
@@ -41,7 +41,7 @@ def plans(rows, task):
             g[order(features[g], "relative", neighbors=k)] if len(g) > k else g for g in groups
         ]
         for mode, rank in enumerate((global_order, separate)):
-            for n, c in settings(task):
+            for n, c in grid(task):
                 counts = (n, c, length - n - c)
                 if any(len(part) < count for part, count in zip(rank, counts, strict=True)):
                     raise ValueError("insufficient core stratum")
@@ -52,23 +52,27 @@ def plans(rows, task):
     return ok, result
 
 
-def run(job):
-    args, pair = job
+def original(args, pair):
     panels, all_rows = controls(
         args.root / "grid", args.prior, args.difficulty, args.frontier, pair
     )
     plan = json.loads((args.root / "frozen.json").read_bytes())["plans"]["breadth"]
+    rows = []
+    for c in all_rows:
+        task = c[0]["task"]
+        r = select(c, *plan[task][:3])
+        native = task == TASKS[1] or (c[1] is not None and r is c[1]["row"])
+        rows.append(dict(r, operation="native" if native else "altered"))
+    return [(a, b) for a, b, _ in panels], rows
+
+
+def run(job, *, source=original, grid=settings):
+    args, pair = job
+    panels, rows = source(args, pair)
     for task in TASKS:
-        rows = []
-        for c in all_rows:
-            if c[0]["task"] != task:
-                continue
-            r = select(c, *plan[task][:3])
-            native = task == TASKS[1] or (c[1] is not None and r is c[1]["row"])
-            rows.append(dict(r, operation="native" if native else "altered"))
-        pool, arms = plans(rows, task)
+        pool, arms = plans(rows, task, grid=grid)
         index = np.stack(list(arms.values()))
-        for seed, (a, b, _) in zip(pair, panels, strict=True):
+        for seed, (a, b) in zip(pair, panels, strict=True):
             anchor = [r for r in a if r["accepted"] and r["task"] == task]
             n = min(
                 len(anchor), sum(r["accepted"] and r["task"] == task for r in b), index.shape[1]
@@ -87,11 +91,11 @@ def run(job):
             print(seed, task, len(arms), flush=True)
 
 
-def rank(out):
+def rank(out, pairs=PAIRS):
     scores = []
     for task, limit in zip(TASKS, (0.85, 0.80), strict=True):
         data = {}
-        for pair in PAIRS:
+        for pair in pairs:
             for seed in pair:
                 with (out / f"{seed}-{task}.csv").open() as stream:
                     for r in csv.DictReader(stream):
@@ -101,7 +105,7 @@ def rank(out):
                         )
         scores.append({})
         for key, rows in data.items():
-            if len(rows) != 6:
+            if len(rows) != 2 * len(pairs):
                 raise ValueError("missing panel")
             m = np.array(rows)
             scores[-1][key] = (float(m[:, :2].min()) - limit, float(m[:, 2].min()))
@@ -130,7 +134,7 @@ def rank(out):
         result["native"] = pack(
             max(valid, key=lambda p: (p[0][2] + p[1][2], min(x[p[0]][0], y[p[1]][0])))
         )
-    save(out / "plans.json", result)
+    return result
 
 
 if __name__ == "__main__":
@@ -141,4 +145,4 @@ if __name__ == "__main__":
     args.out.mkdir()
     with mp.get_context("fork").Pool(3) as pool:
         pool.map(run, [(args, pair) for pair in PAIRS])
-    rank(args.out)
+    save(args.out / "plans.json", rank(args.out))

@@ -59,6 +59,8 @@ def export(job):
         features=stats,
         raw_s=raw_s,
     )
+    if variant:
+        item["operation"] = operation
     if t.accepted:
         path = out / "spool" / f"{i}.npz"
         episode = t.episode()

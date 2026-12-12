@@ -79,20 +79,28 @@ def run(args):
     for path in (root, panels):
         (path / "frozen.json").write_bytes(args.freeze.read_bytes())
         (path / "native").mkdir()
+    draw(root, panels, 88128, OFFSETS)
+
+
+def draw(root, panels, start, offsets):
     with mp.get_context("fork").Pool(6) as pool:
-        pool.map(wide, ((root / "native", i) for i in range(88128, 88368)), chunksize=1)
-    jobs = [(root, *j) for j in sorted(schedule(SOURCE / "incumbent.json", 82128))[:240]]
+        pool.map(wide, ((root / "native", i) for i in range(start, start + 240)), chunksize=1)
+    jobs = [(root, *j) for j in sorted(schedule(SOURCE / "incumbent.json", start - 6000))[:240]]
     with (root / "probe.jsonl").open("x") as stream, mp.get_context("fork").Pool(5) as pool:
         for record in pool.imap(probe, jobs):
             print(json.dumps(record, allow_nan=False), file=stream)
     with mp.get_context("fork").Pool(7) as pool:
-        pool.map(produce, ((panels / "native", i) for i in range(88368, 102768)), chunksize=1)
-    for seed in OFFSETS:
-        generate(panels, seed, offsets=OFFSETS)
+        pool.map(
+            produce,
+            ((panels / "native", i) for i in range(start + 240, start + 14640)),
+            chunksize=1,
+        )
+    for seed in offsets:
+        generate(panels, seed, offsets=offsets)
 
 
-def check(root):
-    jobs = [(root, *j) for j in sorted(schedule(SOURCE / "incumbent.json", 82128))[:240]]
+def check(root, start=88128):
+    jobs = [(root, *j) for j in sorted(schedule(SOURCE / "incumbent.json", start - 6000))[:240]]
     with (root / "probe.jsonl").open() as stream, mp.get_context("fork").Pool(3) as pool:
         for line, record in zip(stream, pool.imap(probe, jobs), strict=True):
             original = json.loads(line)
