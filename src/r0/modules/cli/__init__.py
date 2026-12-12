@@ -6,6 +6,7 @@ from importlib.metadata import version
 from pathlib import Path
 from typing import TYPE_CHECKING, NoReturn, TextIO, cast
 
+from r0.modules.cli.lib.result_tracking import buffer_result as buffer_result
 from r0.modules.cli.lib.train import train_document as train_document
 from r0.modules.generation import (
     curriculum_shard,

@@ -1,0 +1,41 @@
+{
+  "config": {
+    "attempt_id": "fixture-34-a1",
+    "budget-ledger": "results/budget-ledger.csv",
+    "checkpoint": {
+      "location": "fixture://linear-v1",
+      "sha256": "28fb913952e24da38f6b38cf311bb260bf015cd457e11fe095f9cf002dc47503"
+    },
+    "code": "5a72b66440efae420482c1b6c8772409f2063b04",
+    "config": {
+      "slope": 2
+    },
+    "generator": {
+      "name": "linear",
+      "task": "two-points",
+      "version": "1"
+    },
+    "kind": "fixture",
+    "leaderboard": "results/leaderboard.csv",
+    "predictions_sha256": "5479ccad7824838598ba938df4e98771de0758b91199f701634cf068492c2fdc",
+    "protocol_sha256": "e05aefe5d49cbddd3c2a4b57db5904bca33e61b086391615b828f2cbacc9f1d0",
+    "record": "results/runs/fixture-34.json",
+    "record_sha256": "418139d93e1d442a6da1477f488b0e77e9557f79935717770c585fd7c20a7499",
+    "run_id": "fixture-34",
+    "seeds": {
+      "evaluation": 14,
+      "task": 13,
+      "training": 12
+    },
+    "status": "completed",
+    "training_attempt": "fixture-34-a1"
+  },
+  "entity": "offline-fixture",
+  "group": "fixture-34",
+  "id": "result-fixture-34-a1",
+  "metrics": {
+    "mae": 1.0,
+    "rmse": 1.0
+  },
+  "project": "r0"
+}
