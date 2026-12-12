@@ -182,12 +182,7 @@ class ParallelProduction:
                         for worker in self.workers:
                             if worker.index is not None:
                                 continue
-                            index = source._next_index()
-                            while (
-                                str(index) in source._ledger["inflight"]
-                                or str(index) in source._ledger["files"]
-                            ):
-                                index += 1
+                            index = source._order.next_draw(skip_inflight=True)
                             if index >= end or not self.space():
                                 break
                             spec = source.manifest.tasks[index]
@@ -214,7 +209,7 @@ class ParallelProduction:
                             )
                         active = [worker for worker in self.workers if worker.index is not None]
                         if not active:
-                            if source._next_index() >= end:
+                            if source._order.next_draw() >= end:
                                 return
                             if not wait_space:
                                 raise ValueError(

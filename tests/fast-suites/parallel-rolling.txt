@@ -1,2 +1,3 @@
 tests/delivery/test_parallel_rolling.py
 tests/workflows/test_modal_rolling_scaling.py
+tests/delivery/test_ready_first.py
