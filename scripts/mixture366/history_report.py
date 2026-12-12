@@ -35,14 +35,21 @@ def describe(pairs):
     )
 
 
-def run(o, out, development, *, locked_development=False):
+def run(o, out, development, *, locked_development=False, balanced=False):
     development = development or locked_development
     ids = range(12) if development else range(12, 48)
-    policy = [48, 9, 12, 12, 0, 5] if development else read(o / "history-lock.json")["primary"]
+    policy = [48, 9, 12, 12, 0, 5] if development else None
     prefix = "history-pilot" if development else "history"
-    if locked_development:
+    if not development and not balanced:
+        policy = read(o / "history-lock.json")["primary"]
+    if locked_development and not balanced:
         policy = read(o / "history-lock.json")["primary"]
         prefix = "history-development"
+    if balanced:
+        if development and not locked_development:
+            raise ValueError("balanced has no pilot")
+        prefix = "balanced-development" if development else "balanced-confirm"
+        policy = read(o / "balanced-lock.json")["primary"]
     files = {}
     panels = []
     samples = {name: [] for name in PROFILES}
@@ -90,7 +97,12 @@ def run(o, out, development, *, locked_development=False):
                 row[t + "_q10"] = report["primary"]["sensitivity"][t]["q10"]
             panels.append(row)
         s = stats["primary"]
-        checks = gates([s["counts"]], [r["primary"] for r in reports])
+        checks = gates(
+            [s["counts"]],
+            [r["primary"] for r in reports],
+            budget=1200 if balanced else 2400,
+            shifted=balanced,
+        )
         if any(s[k] != v for k, v in checks.items()) or s["shares"] != [504, 96, 408]:
             raise ValueError("different coverage or shares")
         deliveries.append(
@@ -158,5 +170,12 @@ if __name__ == "__main__":
     mode = p.add_mutually_exclusive_group()
     mode.add_argument("--development", action="store_true")
     mode.add_argument("--locked-development", action="store_true")
+    p.add_argument("--balanced", action="store_true")
     args = p.parse_args()
-    run(args.root, args.out, args.development, locked_development=args.locked_development)
+    run(
+        args.root,
+        args.out,
+        args.development,
+        locked_development=args.locked_development,
+        balanced=args.balanced,
+    )

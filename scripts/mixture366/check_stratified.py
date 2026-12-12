@@ -27,3 +27,39 @@ class Stratified(unittest.TestCase):
         for j in range(12, 48):
             assert result_directory(root, "balanced", j) == root / f"balanced-confirm{j}"
             assert result_directory(root, "history", j) == root / f"history{j}"
+
+    def test_interactions_replay_the_same_target_and_check_identity(self):
+        from pathlib import Path
+        from types import SimpleNamespace
+        from unittest.mock import patch
+
+        import history_interactions as audit
+
+        row = dict(
+            address=1,
+            operation="native",
+            task="classification",
+            family="graph",
+            identity="ok",
+            sha256="input",
+        )
+        table = SimpleNamespace(accepted=True, identity="ok", x="x", y="y", context=3)
+        with (
+            patch.object(audit, "native", return_value=({"sha256": "input"}, "x", "y")),
+            patch.object(audit, "TrainingMixture") as model,
+            patch.object(audit, "curved", return_value="new") as transform,
+            patch.object(audit, "probe", return_value=42),
+        ):
+            observer = model.return_value.observe
+            observer.return_value = table
+            assert audit.routed(Path("bank"), row) == 42
+            transform.assert_not_called()
+            observer.assert_called_with(1, "x", "y")
+            row["operation"] = "curve"
+            assert audit.routed(Path("bank"), row) == 42
+            observer.assert_called_with(1, "x", "new")
+            row["identity"] = "another"
+            import pytest
+
+            with pytest.raises(ValueError, match="unmatched routed task"):
+                audit.routed(Path("bank"), row)

@@ -169,3 +169,28 @@ The main CPU decision requires at least 1,000 deliveries from exactly
 deliveries in every inventory. The fixed-delivery screen relaxes only
 that volume and shape check to the 1,000-delivery minimum. Even a
 successful CPU comparison does not certify training or I2 speed.
+
+### Balanced feature interactions
+
+Run after freezing the policy. For development, replay the frozen
+choice with the same audit inputs. For reserved inventories use the
+existing balanced confirmation. The interaction probe checks task
+identities after reconstructing the routed targets. It samples 128
+classification and 64 regression deliveries per inventory using
+address priorities and never participates in selection.
+
+```bash
+for j in $(seq 0 11); do
+  python "$S/historical_confirm.py" --balanced --locked-development "$bsha" \
+    "$O" "$W" "$j" "${audit_inputs[@]}"
+  python "$S/history_interactions.py" --balanced --locked-development "$O" "$W" "$j"
+done
+python "$S/history_report.py" --balanced --locked-development "$O" "$O/balanced-locked-report"
+for j in $(seq 12 47); do
+  python "$S/history_interactions.py" --balanced "$O" "$W" "$j"
+done
+python "$S/history_report.py" --balanced "$O" "$O/balanced-reserved"
+```
+
+A missing primary delivery leaves that inventory unavailable and
+blocks the aggregate interaction report. Keep it in the decision.

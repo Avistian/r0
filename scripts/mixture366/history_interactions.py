@@ -5,6 +5,7 @@ import csv
 import json
 from pathlib import Path
 
+import stratified
 from dense import inventory
 from interaction_report import summarize
 from interactions import probe
@@ -13,6 +14,7 @@ from report import TASKS
 from response import native
 from robust_draws import curved
 from robust_report import save
+from shape_confirm import result_directory
 from shape_joint import shaped
 from wide_joint import WIDTHS
 from width_draw import replay
@@ -54,19 +56,35 @@ def supplement(o, j, row, wide):
     return probe(table.x, table.y, table.context, row["task"] == "classification")
 
 
-def run(o, w, j, *, locked_development=False):
+def routed(bank, row):
+    i = row["address"]
+    info, x, y = native(bank, i)
+    target = y if row["operation"] == "native" else curved(x, y, i, row["family"])
+    table = TrainingMixture("reference", core="official").observe(i, x, target)
+    if info["sha256"] != row["sha256"] or table.identity != row["identity"] or not table.accepted:
+        raise ValueError("unmatched routed task")
+    return probe(table.x, table.y, table.context, row["task"] == "classification")
+
+
+def run(o, w, j, *, locked_development=False, balanced=False):
     folder = o / (f"history-pilot{j}" if j < 12 else f"history{j}")
     if locked_development:
         if j >= 12:
             raise ValueError("reserved inventory")
         folder = o / f"history-development{j}"
+    if balanced:
+        if j < 12 and not locked_development:
+            raise ValueError("balanced has no pilot")
+        folder = result_directory(
+            o, "balanced-development" if locked_development else "balanced", j
+        )
     bank = o / f"bank{j}"
     cache = bank / "interactions"
     stats = json.loads((folder / "stats.json").read_bytes())
     if "primary" not in stats:
         save(folder / "interactions.json", dict(unavailable=True))
         return
-    _, _, base, wide, shape = inventory(o, w, j)
+    _, _, base, wide, shape = (stratified.inventory if balanced else inventory)(o, w, j)
     regular = {r["identity"] for r in base}
     wider = {r["identity"] for r in wide}
     with (folder / "primary-delivery.csv").open() as stream:
@@ -77,7 +95,9 @@ def run(o, w, j, *, locked_development=False):
     rows = []
     for r in sample(chosen):
         identity = r["identity"]
-        if identity in regular:
+        if balanced and identity in regular:
+            scores = routed(bank, r)
+        elif identity in regular:
             path = cache / f"{identity}.json"
             scores = json.loads(path.read_bytes()) if path.exists() else reconstruct(bank, r, plan)
         else:
@@ -106,5 +126,12 @@ if __name__ == "__main__":
     p.add_argument("numeric", type=Path)
     p.add_argument("block", type=int, choices=range(48))
     p.add_argument("--locked-development", action="store_true")
+    p.add_argument("--balanced", action="store_true")
     args = p.parse_args()
-    run(args.out, args.numeric, args.block, locked_development=args.locked_development)
+    run(
+        args.out,
+        args.numeric,
+        args.block,
+        locked_development=args.locked_development,
+        balanced=args.balanced,
+    )
