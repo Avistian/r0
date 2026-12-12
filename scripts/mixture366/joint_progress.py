@@ -10,6 +10,7 @@ from confirm import digest
 from effective import write_csv
 from joint_open import flags
 from joint_rank import verify
+from joint_reliability import reliability
 from joint_validation import BLOCKS, DEVELOPMENT, SIZE, config, disjoint, lock, partition
 from robust_report import save
 
@@ -121,6 +122,8 @@ def run(o, w, out):
             blocks[j] = read(o, w, j, seen)
         if not blocks:
             continue
+        if start:
+            save(out / "reliability.json", reliability(blocks))
         rows = summarize(blocks)
         path = out / f"{phase}.csv"
         write_csv(path, rows)
