@@ -63,6 +63,14 @@ class _Parser(argparse.ArgumentParser):
 def run(argv: list[str], *, stdout: TextIO, stderr: TextIO) -> None:
     """Run with supplied arguments and streams; quiet preserves only errors."""
     parser = _Parser(stdout, stderr)
+    if argv and argv[0] in ("leaderboard", "ledger", "summary"):
+        from r0.modules.cli.lib.results import results_command
+
+        try:
+            print(results_command(argv), file=stdout)
+        except (ValueError, TypeError, KeyError, OSError, argparse.ArgumentError) as error:
+            parser.error(str(error))
+        return
     parser.add_argument("--quiet", action="store_true", help="suppress all output except errors")
     # Resolve quiet before argparse's help/version actions can print and exit.
     options, _ = parser.parse_known_args(argv)

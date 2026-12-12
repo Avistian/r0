@@ -1,0 +1,2 @@
+record,record_sha256,run_id,attempt_id,kind,status,protocol_sha256,timestamp_utc,source,device,runtime_seconds,cpu_seconds,gpu_seconds,storage_byte_seconds,estimate_usd,reserved_usd,settled_usd,generation_usd,rejects_usd,training_usd,validation_usd,storage_usd,transfer_usd
+results/runs/fixture-34.json,418139d93e1d442a6da1477f488b0e77e9557f79935717770c585fd7c20a7499,fixture-34,fixture-34-a1,fixture,completed,e05aefe5d49cbddd3c2a4b57db5904bca33e61b086391615b828f2cbacc9f1d0,2026-12-01T10:00:00Z,fixture-meter-v1,cpu,3,6,0,48,0.03,0.04,UNKNOWN,0.01,0,0.01,0,UNKNOWN,0
