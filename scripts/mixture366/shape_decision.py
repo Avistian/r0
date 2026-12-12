@@ -65,7 +65,14 @@ def verify_sources(o, j, records, elapsed, *, budget=2400, strata=False):
             raise ValueError("changed supplement")
         for r in routed[:1080]:
             sources[r["address"]] = (bank, r)
-        if {int(r["address"]) for r in records} != {r["address"] for r in routed}:
+        expected = {r["address"] for r in routed}
+        if strata:
+            from single import addresses
+
+            expected = {r["address"] for r in routed[:1080]} | set(addresses(j))
+            for tag in ("wide", "shape"):
+                expected.update(r["address"] for r in ledger(o / f"{tag}{j}/probe.jsonl")[:24])
+        if {int(r["address"]) for r in records} != expected:
             raise ValueError("different proposal addresses")
     times = []
     for record in records:
@@ -94,7 +101,7 @@ def verify_sources(o, j, records, elapsed, *, budget=2400, strata=False):
 
 
 def assess(o, choice, blocks, planned, prefix="confirm"):
-    budget = 1200 if prefix == "routed" else 2400
+    budget = 1200 if prefix in ("routed", "single") else 2400
     name = "primary"
     rows = []
     missing = []
@@ -122,7 +129,7 @@ def assess(o, choice, blocks, planned, prefix="confirm"):
             records,
             profile["native_median_s"],
             budget=budget,
-            strata=prefix in ("strata", "dense", "history"),
+            strata=prefix in ("strata", "dense", "history", "single"),
         )
         seeds = list(partition(j)[1])
         reports = [read(d / f"{s}.json")[name] for s in seeds]
@@ -191,10 +198,10 @@ def assess(o, choice, blocks, planned, prefix="confirm"):
 
 
 def run(o, out, *, prefix="confirm"):
-    if prefix == "history":
+    if prefix in ("history", "single"):
         from historical_grid import freeze as history_freeze
 
-        choice = history_freeze(o)
+        choice = history_freeze(o, small=prefix == "single")
     elif prefix == "dense":
         from dense import freeze as dense_freeze
 
@@ -253,7 +260,7 @@ if __name__ == "__main__":
     p.add_argument("out", type=Path)
     mode = p.add_mutually_exclusive_group()
     p.set_defaults(prefix="confirm")
-    for tag in ("weighted", "routed", "strata", "dense", "history"):
+    for tag in ("weighted", "routed", "strata", "dense", "history", "single"):
         mode.add_argument("--" + tag, action="store_const", dest="prefix", const=tag)
     args = p.parse_args()
     run(args.root, args.out, prefix=args.prefix)

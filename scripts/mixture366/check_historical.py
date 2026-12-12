@@ -38,3 +38,12 @@ class Historical(unittest.TestCase):
         assert np.all(d == 0)
         with pytest.raises(ValueError, match="insufficient"):
             distances(b, [a[:3]])
+
+    def test_tail_weight_is_applied_once_per_reference(self):
+        k = np.array([[0.9, 0.0], [0.0, 0.6], [0.0, 0.5]])
+        group = np.zeros(3, dtype=int)
+        assert greedy(k, group, [1, 0, 0], 0.85).tolist() == [0]
+        assert greedy(k, group, [1, 0, 0], 0.85, weights=np.array([1.0, 2.0])).tolist() == [1]
+        assert greedy(k, group, [2, 0, 0], 0.85, weights=np.array([1.0, 2.0])).tolist() == [0, 1]
+        with pytest.raises(ValueError, match="weights"):
+            greedy(k, group, [2, 0, 0], 0.85, weights=np.array([1.0, -1.0]))

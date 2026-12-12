@@ -67,14 +67,24 @@ def distances(y, panels):
     return np.hstack(pieces)
 
 
-def greedy(kernel, roles, limits, decay):
+def greedy(kernel, roles, limits, decay, *, weights=None):
     remaining = np.array(limits, copy=True)
     if np.any(remaining < 0) or np.any(remaining > np.bincount(roles, minlength=3)):
         raise ValueError("infeasible quota")
     k = csr_matrix(kernel)
     kt = k.T.tocsr()
     residual = np.ones(k.shape[1])
-    score = np.asarray(k.sum(axis=1)).ravel()
+    if weights is not None:
+        residual = np.asarray(weights, dtype=float).copy()
+        if (
+            residual.shape != (k.shape[1],)
+            or not np.isfinite(residual).all()
+            or np.any(residual <= 0)
+        ):
+            raise ValueError("invalid historical weights")
+        score = k @ residual
+    else:
+        score = np.asarray(k.sum(axis=1)).ravel()
     take = np.zeros(k.shape[0], bool)
     score[remaining[roles] == 0] = -np.inf
     for _ in range(sum(remaining)):
