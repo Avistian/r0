@@ -1,0 +1,582 @@
+{
+ "incumbent": {
+  "counts": {
+   "attempts": 2400,
+   "scored": 2400,
+   "failures": 0,
+   "accepted": 2321,
+   "delivered": 1008,
+   "clf": 1600,
+   "clf_pass": 1595,
+   "weak": 9,
+   "weak_accepted": 6,
+   "ceiling_n": 0,
+   "raw_ceiling": null,
+   "ceiling": null,
+   "gbdt": 0.647515,
+   "after": 0.669573,
+   "rank": 0.591361,
+   "missing": 0.0,
+   "worker_s": 1233.6138,
+   "accepted_s": 1193.5583,
+   "delivered_per_worker_s": 0.8171,
+   "median_s": 0.171553,
+   "peak_kib": 490824
+  },
+  "proposed": {
+   "structure": {
+    "cells": 543,
+    "entropy_effective": 318.19,
+    "collision_effective": 208.83,
+    "largest": 0.02
+   },
+   "behavior": {
+    "cells": 489,
+    "entropy_effective": 232.54,
+    "collision_effective": 134.58,
+    "largest": 0.02667
+   },
+   "curve": [
+    [
+     100,
+     82,
+     74
+    ],
+    [
+     250,
+     163,
+     146
+    ],
+    [
+     500,
+     259,
+     231
+    ],
+    [
+     2400,
+     543,
+     489
+    ]
+   ],
+   "pair": [
+    97969,
+    97985
+   ]
+  },
+  "accepted": {
+   "structure": {
+    "cells": 541,
+    "entropy_effective": 318.17,
+    "collision_effective": 205.73,
+    "largest": 0.02068
+   },
+   "behavior": {
+    "cells": 450,
+    "entropy_effective": 214.78,
+    "collision_effective": 126.77,
+    "largest": 0.02757
+   },
+   "curve": [
+    [
+     100,
+     81,
+     74
+    ],
+    [
+     250,
+     161,
+     141
+    ],
+    [
+     500,
+     262,
+     218
+    ],
+    [
+     2321,
+     541,
+     450
+    ]
+   ],
+   "pair": [
+    97969,
+    97985
+   ]
+  },
+  "delivered": {
+   "structure": {
+    "cells": 383,
+    "entropy_effective": 270.33,
+    "collision_effective": 191.85,
+    "largest": 0.02282
+   },
+   "behavior": {
+    "cells": 304,
+    "entropy_effective": 177.4,
+    "collision_effective": 107.98,
+    "largest": 0.03571
+   },
+   "curve": [
+    [
+     100,
+     82,
+     82
+    ],
+    [
+     250,
+     168,
+     150
+    ],
+    [
+     500,
+     266,
+     206
+    ],
+    [
+     1008,
+     383,
+     304
+    ]
+   ],
+   "pair": [
+    97980,
+    98052
+   ]
+  }
+ },
+ "breadth": {
+  "counts": {
+   "attempts": 2400,
+   "scored": 2400,
+   "failures": 0,
+   "accepted": 2313,
+   "delivered": 1008,
+   "clf": 1600,
+   "clf_pass": 1587,
+   "weak": 11,
+   "weak_accepted": 5,
+   "ceiling_n": 0,
+   "raw_ceiling": null,
+   "ceiling": null,
+   "gbdt": 0.684439,
+   "after": 0.709982,
+   "rank": 0.601576,
+   "missing": 0.002879,
+   "worker_s": 1229.0704,
+   "accepted_s": 1185.3482,
+   "delivered_per_worker_s": 0.8201,
+   "median_s": 0.171553,
+   "peak_kib": 490824
+  },
+  "proposed": {
+   "structure": {
+    "cells": 648,
+    "entropy_effective": 356.96,
+    "collision_effective": 218.41,
+    "largest": 0.02
+   },
+   "behavior": {
+    "cells": 587,
+    "entropy_effective": 294.6,
+    "collision_effective": 164.18,
+    "largest": 0.025
+   },
+   "curve": [
+    [
+     100,
+     84,
+     81
+    ],
+    [
+     250,
+     169,
+     161
+    ],
+    [
+     500,
+     270,
+     261
+    ],
+    [
+     2400,
+     648,
+     587
+    ]
+   ],
+   "pair": [
+    97968,
+    97992
+   ]
+  },
+  "accepted": {
+   "structure": {
+    "cells": 644,
+    "entropy_effective": 358.48,
+    "collision_effective": 216.62,
+    "largest": 0.02032
+   },
+   "behavior": {
+    "cells": 545,
+    "entropy_effective": 272.93,
+    "collision_effective": 154.11,
+    "largest": 0.02594
+   },
+   "curve": [
+    [
+     100,
+     83,
+     80
+    ],
+    [
+     250,
+     165,
+     154
+    ],
+    [
+     500,
+     273,
+     250
+    ],
+    [
+     2313,
+     644,
+     545
+    ]
+   ],
+   "pair": [
+    97968,
+    97992
+   ]
+  },
+  "delivered": {
+   "structure": {
+    "cells": 440,
+    "entropy_effective": 306.9,
+    "collision_effective": 214.9,
+    "largest": 0.01587
+   },
+   "behavior": {
+    "cells": 364,
+    "entropy_effective": 225.14,
+    "collision_effective": 136.31,
+    "largest": 0.03075
+   },
+   "curve": [
+    [
+     100,
+     78,
+     82
+    ],
+    [
+     250,
+     170,
+     166
+    ],
+    [
+     500,
+     291,
+     240
+    ],
+    [
+     1008,
+     440,
+     364
+    ]
+   ],
+   "pair": [
+    98016,
+    98052
+   ]
+  }
+ },
+ "width-incumbent": {
+  "counts": {
+   "attempts": 2400,
+   "scored": 2400,
+   "failures": 0,
+   "accepted": 2316,
+   "delivered": 1008,
+   "clf": 1600,
+   "clf_pass": 1592,
+   "weak": 11,
+   "weak_accepted": 6,
+   "ceiling_n": 0,
+   "raw_ceiling": null,
+   "ceiling": null,
+   "gbdt": 0.642942,
+   "after": 0.666137,
+   "rank": 0.585694,
+   "missing": 0.0,
+   "worker_s": 1237.9588,
+   "accepted_s": 1196.9385,
+   "delivered_per_worker_s": 0.8142,
+   "median_s": 0.173586,
+   "peak_kib": 544800
+  },
+  "proposed": {
+   "structure": {
+    "cells": 629,
+    "entropy_effective": 360.79,
+    "collision_effective": 227.56,
+    "largest": 0.01917
+   },
+   "behavior": {
+    "cells": 573,
+    "entropy_effective": 270.14,
+    "collision_effective": 149.72,
+    "largest": 0.025
+   },
+   "curve": [
+    [
+     100,
+     82,
+     74
+    ],
+    [
+     250,
+     163,
+     146
+    ],
+    [
+     500,
+     259,
+     231
+    ],
+    [
+     2400,
+     629,
+     573
+    ]
+   ],
+   "pair": [
+    97969,
+    97985
+   ]
+  },
+  "accepted": {
+   "structure": {
+    "cells": 621,
+    "entropy_effective": 358.39,
+    "collision_effective": 223.14,
+    "largest": 0.01986
+   },
+   "behavior": {
+    "cells": 527,
+    "entropy_effective": 248.55,
+    "collision_effective": 140.5,
+    "largest": 0.02591
+   },
+   "curve": [
+    [
+     100,
+     81,
+     74
+    ],
+    [
+     250,
+     161,
+     141
+    ],
+    [
+     500,
+     262,
+     218
+    ],
+    [
+     2316,
+     621,
+     527
+    ]
+   ],
+   "pair": [
+    97969,
+    97985
+   ]
+  },
+  "delivered": {
+   "structure": {
+    "cells": 421,
+    "entropy_effective": 295.17,
+    "collision_effective": 204.11,
+    "largest": 0.01984
+   },
+   "behavior": {
+    "cells": 343,
+    "entropy_effective": 199.22,
+    "collision_effective": 118.17,
+    "largest": 0.03075
+   },
+   "curve": [
+    [
+     100,
+     87,
+     90
+    ],
+    [
+     250,
+     186,
+     179
+    ],
+    [
+     500,
+     293,
+     245
+    ],
+    [
+     1008,
+     421,
+     343
+    ]
+   ],
+   "pair": [
+    88272,
+    88308
+   ]
+  }
+ },
+ "width-breadth": {
+  "counts": {
+   "attempts": 2400,
+   "scored": 2400,
+   "failures": 0,
+   "accepted": 2308,
+   "delivered": 1008,
+   "clf": 1600,
+   "clf_pass": 1584,
+   "weak": 13,
+   "weak_accepted": 5,
+   "ceiling_n": 0,
+   "raw_ceiling": null,
+   "ceiling": null,
+   "gbdt": 0.677883,
+   "after": 0.70456,
+   "rank": 0.595477,
+   "missing": 0.002761,
+   "worker_s": 1233.5365,
+   "accepted_s": 1188.8531,
+   "delivered_per_worker_s": 0.8172,
+   "median_s": 0.173586,
+   "peak_kib": 544800
+  },
+  "proposed": {
+   "structure": {
+    "cells": 729,
+    "entropy_effective": 402.63,
+    "collision_effective": 238.45,
+    "largest": 0.01917
+   },
+   "behavior": {
+    "cells": 670,
+    "entropy_effective": 338.86,
+    "collision_effective": 183.04,
+    "largest": 0.02417
+   },
+   "curve": [
+    [
+     100,
+     84,
+     81
+    ],
+    [
+     250,
+     169,
+     161
+    ],
+    [
+     500,
+     270,
+     261
+    ],
+    [
+     2400,
+     729,
+     670
+    ]
+   ],
+   "pair": [
+    97968,
+    97992
+   ]
+  },
+  "accepted": {
+   "structure": {
+    "cells": 719,
+    "entropy_effective": 401.78,
+    "collision_effective": 235.56,
+    "largest": 0.0195
+   },
+   "behavior": {
+    "cells": 621,
+    "entropy_effective": 312.9,
+    "collision_effective": 171.2,
+    "largest": 0.02513
+   },
+   "curve": [
+    [
+     100,
+     83,
+     80
+    ],
+    [
+     250,
+     165,
+     154
+    ],
+    [
+     500,
+     273,
+     250
+    ],
+    [
+     2308,
+     719,
+     621
+    ]
+   ],
+   "pair": [
+    97968,
+    97992
+   ]
+  },
+  "delivered": {
+   "structure": {
+    "cells": 462,
+    "entropy_effective": 321.54,
+    "collision_effective": 214.27,
+    "largest": 0.02282
+   },
+   "behavior": {
+    "cells": 386,
+    "entropy_effective": 234.46,
+    "collision_effective": 134.44,
+    "largest": 0.03373
+   },
+   "curve": [
+    [
+     100,
+     88,
+     88
+    ],
+    [
+     250,
+     177,
+     181
+    ],
+    [
+     500,
+     303,
+     270
+    ],
+    [
+     1008,
+     462,
+     386
+    ]
+   ],
+   "pair": [
+    88272,
+    88308
+   ]
+  }
+ }
+}

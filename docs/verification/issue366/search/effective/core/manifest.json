@@ -1,0 +1,24 @@
+{
+ "files": {
+  "36710-classification.csv": "308626110fc10f2a98ed4a0afc2568fbaf2e469f6ee7ecf37ca111e1227c7b73",
+  "36710-regression.csv": "c542f55356aefe2795b62c6950c25ec1698c312bd19efca155e87699cf69043f",
+  "36720-classification.csv": "0b2a440a9ea3d4b2c7d78fe2f0c0bc35bcd50df4d4ef6b6a658dd53d704d29c6",
+  "36720-regression.csv": "a21af9d62bbf6acca11623a48c17a797fb38092a061b463ed10a3d924cdcf7ad",
+  "36730-classification.csv": "c49fb4a285474e85c250ec23320223adbee8825b00bcad140505490dd09d6df8",
+  "36730-regression.csv": "8db6254843f1163b833dba1de20fab98df1ba345036e79535b94d53f9017211f",
+  "36740-classification.csv": "707f73b90d173b47cef78d414fe51a3d7ad4680580ab2ed70d9cecfcbd6da17e",
+  "36740-regression.csv": "4921e3192eb7e1a76a95c1698c6188d2574c987816e1007a876ad481534f46e8",
+  "36750-classification.csv": "3a435cf37b0eda47c762823e9c986bb13108142b2d51b0285c5d1583c3a0a4df",
+  "36750-regression.csv": "f8b48c38a51d61e08b13fbded97899b22f3d0cb0a8339e2c3c35f4383b810207",
+  "36760-classification.csv": "e7a4b383ca0264b1988ceadd31225d9f90d8f1ed8f62bc112049b9ac97e8e162",
+  "36760-regression.csv": "014a3360e755974bae5843d474a31b0d8999ebfabf6429b485b07c1c72437fe4"
+ },
+ "settings": "ce807a70adfd2a58eba1330a8be37643fe9430c488f1fac297ea8c20c6633c9a",
+ "counts": {
+  "mean_all": 176,
+  "mean_passing": 23,
+  "floor_all": 84,
+  "floor_passing": 43
+ },
+ "leaderboard": "bbedfd9de2562ad52e3f0fdfb87f6bf949e8a7172d7e97c476d158e48ba90270"
+}

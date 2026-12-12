@@ -1,0 +1,54 @@
+{
+ "incumbent": {
+  "proposed": 2400,
+  "reserved_proposals": 96,
+  "reserved_accepted": 96,
+  "fit_selected": 1008,
+  "replacements": 160,
+  "reserved_cells": [
+   8,
+   44,
+   24,
+   20
+  ]
+ },
+ "behavior": {
+  "proposed": 2400,
+  "reserved_proposals": 96,
+  "reserved_accepted": 96,
+  "fit_selected": 1008,
+  "replacements": 131,
+  "reserved_cells": [
+   8,
+   44,
+   24,
+   20
+  ]
+ },
+ "volume": {
+  "proposed": 2400,
+  "reserved_proposals": 96,
+  "reserved_accepted": 96,
+  "fit_selected": 1296,
+  "replacements": 134,
+  "reserved_cells": [
+   8,
+   44,
+   24,
+   20
+  ]
+ },
+ "breadth": {
+  "proposed": 2400,
+  "reserved_proposals": 96,
+  "reserved_accepted": 96,
+  "fit_selected": 1008,
+  "replacements": 126,
+  "reserved_cells": [
+   8,
+   44,
+   24,
+   20
+  ]
+ }
+}

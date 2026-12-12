@@ -1,0 +1,80 @@
+{
+ "regular-margin": {
+  "OpenML_classification": 277.55,
+  "CC18_classification": 47.42,
+  "BeyondArena_classification": 41.11,
+  "OpenML_regression": 80.0,
+  "BeyondArena_regression": 20.0,
+  "TabArena_classification": 29.23,
+  "rows_classification": 7.08,
+  "native_rows_classification": 8.19,
+  "TabArena_regression": 11.0,
+  "rows_regression": 1.08,
+  "native_rows_regression": 0.38
+ },
+ "regular-behavior": {
+  "OpenML_classification": 279.0,
+  "CC18_classification": 47.41,
+  "BeyondArena_classification": 41.15,
+  "OpenML_regression": 80.0,
+  "BeyondArena_regression": 20.0,
+  "TabArena_classification": 29.66,
+  "rows_classification": 7.38,
+  "native_rows_classification": 8.19,
+  "TabArena_regression": 11.0,
+  "rows_regression": 0.5,
+  "native_rows_regression": 0.38
+ },
+ "regular-native": {
+  "OpenML_classification": 278.03,
+  "CC18_classification": 47.49,
+  "BeyondArena_classification": 41.43,
+  "OpenML_regression": 80.0,
+  "BeyondArena_regression": 20.0,
+  "TabArena_classification": 29.32,
+  "rows_classification": 7.07,
+  "native_rows_classification": 8.19,
+  "TabArena_regression": 11.0,
+  "rows_regression": 1.08,
+  "native_rows_regression": 0.38
+ },
+ "width-margin": {
+  "OpenML_classification": 330.6,
+  "CC18_classification": 64.59,
+  "BeyondArena_classification": 55.48,
+  "OpenML_regression": 97.0,
+  "BeyondArena_regression": 25.0,
+  "TabArena_classification": 29.0,
+  "rows_classification": 7.42,
+  "native_rows_classification": 8.19,
+  "TabArena_regression": 13.0,
+  "rows_regression": 1.05,
+  "native_rows_regression": 0.38
+ },
+ "width-behavior": {
+  "OpenML_classification": 336.57,
+  "CC18_classification": 65.49,
+  "BeyondArena_classification": 58.25,
+  "OpenML_regression": 97.0,
+  "BeyondArena_regression": 25.0,
+  "TabArena_classification": 29.58,
+  "rows_classification": 7.46,
+  "native_rows_classification": 8.19,
+  "TabArena_regression": 13.0,
+  "rows_regression": 0.5,
+  "native_rows_regression": 0.38
+ },
+ "width-native": {
+  "OpenML_classification": 333.97,
+  "CC18_classification": 65.25,
+  "BeyondArena_classification": 57.38,
+  "OpenML_regression": 97.0,
+  "BeyondArena_regression": 25.0,
+  "TabArena_classification": 29.31,
+  "rows_classification": 7.51,
+  "native_rows_classification": 8.19,
+  "TabArena_regression": 13.0,
+  "rows_regression": 1.08,
+  "native_rows_regression": 0.38
+ }
+}
