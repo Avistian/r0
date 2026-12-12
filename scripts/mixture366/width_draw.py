@@ -29,8 +29,14 @@ def wide(job):
 
 
 def probe(job, *, widths=WIDTHS, classes=None):
-    root, i, f, k = job
+    _, i, f, k = job
     start = time.monotonic()
+    info, table = replay(job, widths=widths, classes=classes)
+    return observation(info, table, i, f, k, start)
+
+
+def replay(job, *, widths, classes):
+    root, i, f, _ = job
     path = root / "native" / str(i)
     info = json.loads(path.with_suffix(".json").read_bytes())
     if (info["index"], info["source"], info["width"], info["seed"], info["regression"]) != (
@@ -65,7 +71,7 @@ def probe(job, *, widths=WIDTHS, classes=None):
         temperature=None,
         identity="offline-curved-width-366" if classes is None else f"offline-wide-{classes}-366",
     )
-    return observation(info, table, i, f, k, start)
+    return info, table
 
 
 def run(args):

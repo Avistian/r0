@@ -27,21 +27,28 @@ def delivery(data, reference, policy):
 
 def run(args):
     o, w, j = args.out, args.numeric, args.block
-    path = o / "history-lock.json"
-    if digest(path) != args.sha:
-        raise ValueError("changed historical choice")
-    choice = json.loads(path.read_bytes())
-    policy = choice["primary"]
     offsets, panels, *data = inventory(o, w, j)
     reference, files = prior(o, w, j, data)
-    if files != choice["reference"] or list(map(list, SETTINGS)) != choice["settings"]:
-        raise ValueError("changed reference or weights")
+    if j < 12:
+        if args.sha != "pilot":
+            raise ValueError("development is pilot only")
+        policy = [48, 9, 12, 12, 0, 5]
+        prefix = "history-pilot"
+    else:
+        path = o / "history-lock.json"
+        if digest(path) != args.sha:
+            raise ValueError("changed historical choice")
+        choice = json.loads(path.read_bytes())
+        policy = choice["primary"]
+        if files != choice["reference"] or list(map(list, SETTINGS)) != choice["settings"]:
+            raise ValueError("changed reference or weights")
+        prefix = "history"
     regular = checked(o / f"bank{j}", w, j)[2]["breadth"]
     chosen = {"control": select(regular, packet(w))["mix-6"]}
     chosen.update(delivery(data, reference, policy))
     audit(
         args,
-        o / f"history{j}",
+        o / f"{prefix}{j}",
         {"primary": policy},
         chosen,
         regular,
@@ -56,7 +63,7 @@ if __name__ == "__main__":
     p.add_argument("sha")
     p.add_argument("out", type=Path)
     p.add_argument("numeric", type=Path)
-    p.add_argument("block", type=int, choices=range(12, 48))
+    p.add_argument("block", type=int, choices=range(48))
     for key in ("cache", "openml"):
         p.add_argument(key, type=Path)
     p.add_argument("paths", nargs=3, type=Path)
