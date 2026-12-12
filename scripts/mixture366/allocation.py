@@ -65,10 +65,10 @@ def measure(x, y, index, n, floors):
     return values
 
 
-def variants(records):
+def variants(records, *, allocation_grid=allocations):
     pool = []
     refs = {}
-    quota = allocations()
+    quota = allocation_grid()
     keys = []
     rankings = []
     for settings in options("regression"):
@@ -88,12 +88,14 @@ def variants(records):
     return pool, keys, np.vstack(rankings)
 
 
-def run(job):
+def run(job, *, allocation_grid=allocations):
     args, pair = job
     panels, controls_list = controls(
         args.root / "grid", args.prior, args.difficulty, args.frontier, pair
     )
-    pool, keys, index = variants([c for c in controls_list if c[0]["task"] == "regression"])
+    pool, keys, index = variants(
+        [c for c in controls_list if c[0]["task"] == "regression"], allocation_grid=allocation_grid
+    )
     tree = cKDTree(matrix(pool, True))
     nearby = tree.query_pairs(0.05, p=np.inf, output_type="ndarray")
     pairs = np.zeros(len(keys), dtype=int)
