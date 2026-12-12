@@ -81,6 +81,23 @@ def matrix(rows, behavior):
     return np.array([[r["features"][k] for k in KEYS] for r in rows])
 
 
+def inclusive_neighbors(pool, points, radius):
+    # Compare distances exactly as the scalar nearest-neighbor oracle does.
+    # A squared-radius ball query can lose points on the inclusive boundary.
+    tree = cKDTree(pool)
+    result = [None] * len(points)
+    pending = np.arange(len(points))
+    k = 8
+    while pending.size:
+        distances, ids = tree.query(points[pending], k=k)
+        inside = distances <= radius[pending, None]
+        for j in np.flatnonzero(~inside[:, -1]):
+            result[pending[j]] = ids[j, inside[j]]
+        pending = pending[inside[:, -1]]
+        k *= 2
+    return result
+
+
 def score(anchor, pool, index, n, behavior):
     x = matrix(anchor, behavior)
     y = matrix(pool, behavior)
@@ -97,7 +114,7 @@ def score(anchor, pool, index, n, behavior):
         scale = np.maximum(a.std(0), floors)
         tree = cKDTree(a / scale)
         radius = tree.query(a / scale, k=4)[0][:, 3]
-        neighbors = cKDTree(y / scale).query_ball_point(a / scale, radius)
+        neighbors = inclusive_neighbors(y / scale, a / scale, radius)
         bits = np.zeros((len(pool), n), dtype=np.uint8)
         for i, ids in enumerate(neighbors):
             bits[ids, i] = 1

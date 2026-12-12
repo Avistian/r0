@@ -9,8 +9,9 @@ from breadth_confirm import transform
 from breadth_draw import signal
 from breadth_frontier import label
 from breadth_rank import BASE
-from breadth_screen import KEYS, PROBES, SIZES, score, select
+from breadth_screen import KEYS, PROBES, SIZES, inclusive_neighbors, score, select
 from response import N
+from scipy.spatial import cKDTree
 from scipy.spatial.distance import cdist
 
 
@@ -29,6 +30,13 @@ class Breadth(unittest.TestCase):
         assert a is x
         assert b is y
         assert transform(x, y, 11, "graph-augmented", 0, (200, 1, 0), value)[2] == "curved"
+
+    def test_exact_distance_boundary(self):
+        x = np.random.default_rng(42).random((1, 4))
+        origin = np.zeros((1, 4))
+        radius = cKDTree(x).query(origin)[0]
+        assert list(inclusive_neighbors(x, origin, radius)[0]) == [0]
+        assert not len(inclusive_neighbors(x, origin, np.nextafter(radius, 0))[0])
 
     def test_constant_context_falls_back(self):
         x = np.ones((1024, 8))
