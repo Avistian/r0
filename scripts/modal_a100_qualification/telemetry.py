@@ -91,6 +91,7 @@ class GPUTrace:
                         "--format=csv,noheader,nounits",
                         "--loop=1",
                     ],
+                    env={**os.environ, "TZ": "UTC"},
                     stdout=self.output,
                     stderr=subprocess.STDOUT,
                     start_new_session=True,
@@ -105,7 +106,8 @@ class GPUTrace:
             terminate_tree(self.process)
         if self.output is not None:
             self.output.close()
-        samples, memory = [], []
+        samples: list[float] = []
+        memory: list[float] = []
         if self.path.exists():
             for row in csv.reader(self.path.read_text().splitlines()):
                 if len(row) != 8:

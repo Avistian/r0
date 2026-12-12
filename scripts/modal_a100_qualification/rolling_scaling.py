@@ -6,6 +6,8 @@ import json
 from pathlib import Path
 from typing import Any, cast
 
+from modal_a100_qualification.batch_metrics import batch_metrics
+
 VERSION = "rolling-scaling-v1"
 BASE_CPU = ("prepare-replay", "audit-inventory", "check-dimensions", "export-compact")
 
@@ -26,19 +28,29 @@ def cases(run: dict[str, Any]) -> list[dict[str, Any]]:
     result: list[dict[str, Any]] = [
         {"name": "replay-diagnostic", "transport": "replay", "workers": 0, "repeat": None}
     ]
-    conditions = (("compact", 0),) + tuple(
-        (f"rolling-w{workers}", workers) for workers in run["rolling_scaling"]["workers"]
-    )
+    scaling = run["rolling_scaling"]
+    compare = scaling.get("compare_batching", False)
+    policy = run["rolling"].get("batching", "ordered")
+    conditions = [("compact", 0)]
+    conditions.extend((f"rolling-w{w}", w) for w in scaling["workers"])
     for repeat in range(3):
         for condition, workers in conditions[repeat:] + conditions[:repeat]:
-            result.append(
-                {
-                    "name": f"{condition}-r{repeat + 1}",
-                    "transport": "rolling" if workers else "compact",
-                    "workers": workers,
-                    "repeat": repeat + 1,
-                }
-            )
+            policies = [policy]
+            if workers and compare:
+                policies = ["ordered", "ready-first"]
+                if repeat % 2:
+                    policies.reverse()
+            for batching in policies:
+                suffix = f"-{batching}" if workers and compare else ""
+                case: dict[str, Any] = dict(
+                    name=f"{condition}{suffix}-r{repeat + 1}",
+                    transport="rolling" if workers else "compact",
+                    workers=workers,
+                    repeat=repeat + 1,
+                )
+                if workers and (compare or "batching" in run["rolling"]):
+                    case["batching"] = batching
+                result.append(case)
     return result
 
 
@@ -49,6 +61,8 @@ def derived_configs(run: dict[str, Any]) -> dict[str, dict[str, Any]]:
         document = copy.deepcopy(run)
         document.pop("rolling_scaling")
         if case["workers"]:
+            if "batching" in case:
+                document["rolling"]["batching"] = case["batching"]
             document["rolling"].update(
                 workers=case["workers"],
                 producer_memory_bytes=scaling["producer_memory_bytes"],
@@ -72,8 +86,16 @@ def scaling_schedule(run: dict[str, Any], resources: dict[str, Any]) -> dict[str
         "evidence_reserve_bytes",
         "budgets",
     }
-    if type(scaling) is not dict or set(scaling) != keys or scaling["version"] != VERSION:
+    if (
+        type(scaling) is not dict
+        or set(scaling) - {"compare_batching"} != keys
+        or scaling["version"] != VERSION
+    ):
         raise ValueError("rolling_scaling requires the explicit rolling-scaling-v1 fields")
+    if type(scaling.get("compare_batching", False)) is not bool or (
+        scaling.get("compare_batching") and "batching" in run["rolling"]
+    ):
+        raise ValueError("rolling compare_batching requires a boolean and no fixed batching policy")
     if resources["mode"] != "smoke" or run.get("qualification_stop_after", "gpu") != "gpu":
         raise ValueError("rolling scaling is a separate smoke-mode GPU protocol")
     workers = cast(list[int], scaling["workers"])
@@ -114,7 +136,8 @@ def scaling_schedule(run: dict[str, Any], resources: dict[str, Any]) -> dict[str
         > resources["memory_mib"] * 1024**2
     ):
         raise ValueError("rolling producer budgets plus explicit headroom exceed host allocation")
-    storage = (2 + 3 * len(workers)) * run["storage_bytes"] + scaling["evidence_reserve_bytes"]
+    inventories = 2 + sum(bool(case["workers"]) for case in cases(run))
+    storage = inventories * run["storage_bytes"] + scaling["evidence_reserve_bytes"]
     if storage > resources["workspace_bytes"]:
         raise ValueError(
             "rolling scaling requires all per-case inventory caps plus evidence reserve"
@@ -208,6 +231,8 @@ def scaling_verdict(
                 seconds=supply.get("seconds", 0),
                 supply=supply,
             )
+            if row["training"] == "PASS" and "batching" in case:
+                row["batch_metrics"] = batch_metrics(root, run, case["batching"], supply)
             if (
                 row["training"] == "PASS"
                 and supply.get("status") == "MEASURED"

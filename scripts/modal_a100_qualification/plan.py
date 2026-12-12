@@ -184,6 +184,7 @@ def validate_documents(
         or set(rolling)
         - {
             "startup_datasets",
+            "batching",
             "dataset_bytes_upper",
             "metadata_bytes",
         }
@@ -193,7 +194,11 @@ def validate_documents(
             "explicit rolling startup, byte bound and optional metadata reserve required"
         )
     for key, value in rolling.items():
-        positive(value, f"rolling.{key}", integer=True)
+        if key == "batching":
+            if value not in ("ordered", "ready-first"):
+                raise ValueError("rolling batching must be ordered or ready-first")
+        else:
+            positive(value, f"rolling.{key}", integer=True)
     if (
         not batch <= rolling["startup_datasets"] <= len(tasks)
         or rolling["startup_datasets"] % batch

@@ -7,6 +7,7 @@ The train command also requires --out /data/run.
 import argparse
 import hashlib
 import json
+import time
 from dataclasses import asdict
 from pathlib import Path
 from typing import Any
@@ -192,6 +193,14 @@ def main() -> None:
         )
         if isinstance(source, RollingDeliverySource):
             measurement["rolling_metrics"] = source.metrics
+            measurement["batching"] = source.batching
+            measurement["delivery_order"] = list(source.delivery_order)
+            if "measurement_started" in measurement:
+                epoch = time.time() - time.monotonic()
+                measurement["measurement_started_unix"] = epoch + measurement["measurement_started"]
+                measurement["measurement_finished_unix"] = (
+                    epoch + measurement["measurement_finished"]
+                )
             measurement.update(
                 rolling_generation_segment(
                     source.evidence_out / "events.jsonl", relative_to=args.out
