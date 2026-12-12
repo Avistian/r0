@@ -1,0 +1,84 @@
+{
+  "evidence": {
+    "attempt_id": "fixture-34-a1",
+    "checkpoint": {
+      "location": "fixture://linear-v1",
+      "sha256": "28fb913952e24da38f6b38cf311bb260bf015cd457e11fe095f9cf002dc47503"
+    },
+    "code": "5a72b66440efae420482c1b6c8772409f2063b04",
+    "config": {
+      "slope": 2
+    },
+    "environment": "cpu-fixture-v1",
+    "exposure": {
+      "query_targets": 2,
+      "shapes": {
+        "2x1": 1
+      },
+      "tasks": 1
+    },
+    "generator": {
+      "name": "linear",
+      "task": "two-points",
+      "version": "1"
+    },
+    "kind": "fixture",
+    "prediction_ids": [
+      "b",
+      "a"
+    ],
+    "predictions": [
+      4,
+      2
+    ],
+    "protocol": {
+      "classes": [],
+      "metric": "mae",
+      "query_ids": [
+        "a",
+        "b"
+      ],
+      "split": "fixture",
+      "task": "regression",
+      "version": 1
+    },
+    "run_id": "fixture-34",
+    "seeds": {
+      "evaluation": 14,
+      "task": 13,
+      "training": 12
+    },
+    "status": "completed",
+    "targets": [
+      3,
+      3
+    ],
+    "usage": {
+      "charges_usd": {
+        "generation": "0.01",
+        "rejects": "0",
+        "storage": "UNKNOWN",
+        "training": "0.01",
+        "transfer": "0",
+        "validation": "0"
+      },
+      "cpu_seconds": 6,
+      "device": "cpu",
+      "estimate_usd": "0.03",
+      "gpu_seconds": 0,
+      "reserved_usd": "0.04",
+      "runtime_seconds": 3,
+      "settled_usd": "UNKNOWN",
+      "source": "fixture-meter-v1",
+      "storage_byte_seconds": 48,
+      "timestamp_utc": "2026-12-01T10:00:00Z"
+    }
+  },
+  "metrics": {
+    "mae": 1.0,
+    "rmse": 1.0
+  },
+  "predictions_sha256": "5479ccad7824838598ba938df4e98771de0758b91199f701634cf068492c2fdc",
+  "protocol_sha256": "e05aefe5d49cbddd3c2a4b57db5904bca33e61b086391615b828f2cbacc9f1d0",
+  "version": 1
+}

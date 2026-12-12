@@ -3,6 +3,8 @@
 from r0.modules.training.lib.budget import Budget as _Budget
 from r0.modules.training.lib.budget import memory_bytes as memory_bytes
 from r0.modules.training.lib.budget import request_stop as request_stop
+from r0.modules.training.lib.checkpoints import load_checkpoint as load_checkpoint
+from r0.modules.training.lib.checkpoints import resolve_checkpoint as resolve_checkpoint
 from r0.modules.training.lib.contracts import StepRecord as StepRecord
 from r0.modules.training.lib.contracts import TaskSource as TaskSource
 from r0.modules.training.lib.contracts import TrainingConfig as TrainingConfig

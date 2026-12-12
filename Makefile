@@ -25,8 +25,10 @@ check:        check-static test   # T13 appends: ratchet
 check-all:    check-static test-all
 
 # ML targets. They start working with the ticket in brackets.
-smoke:        ; $(VERIFY) r0 train --config configs/ci/smoke.toml --out /tmp/r0-smoke              # [T7]
-eval-smoke:   ; $(VERIFY) r0 eval --suite dev --checkpoint /tmp/r0-smoke/last.pt --out /tmp/r0-eval  # [T12]
+SMOKE_OUT ?= /tmp/r0-smoke
+EVAL_OUT ?= /tmp/r0-eval
+smoke:        ; $(VERIFY) r0 train --config configs/ci/smoke.toml --out $(SMOKE_OUT)              # [T7]
+eval-smoke:   ; $(VERIFY) r0 eval --suite dev --checkpoint $(SMOKE_OUT)/overfit-3201 --out $(EVAL_OUT)  # [T12]
 ratchet:      ; $(VERIFY) python scripts/check_ratchet.py                                          # [T13]
 mutation:     ; $(VERIFY) python scripts/mutate_diff.py                                            # optional, P2
 
