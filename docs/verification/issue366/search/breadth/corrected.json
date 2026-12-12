@@ -1,0 +1,165 @@
+{
+ "files": {
+  "36730-regression.csv": "3edb6887f337cfe3e7875263275dacbe69acd2669a623fe909c6f01dadfb2997",
+  "36740-regression.csv": "ae6ceccbb90b857bbeb677fe92c0b0603ece0549df9e99dbfbfdccfa3d34e58b",
+  "36730-classification.csv": "95c7dedeeeca57121e040e17bdd0207f878827d9789851cd6a880ad042feb3bb",
+  "36710-classification.csv": "efe2c35278c1ce0bf1ddb24e1d271d51a43aa4b80d65da8c177cce7654a9f200",
+  "36750-classification.csv": "44c93ea46aad4cc6b57104bd625008e406fbc0b8d7ba3458c9f6854ff84bc95d",
+  "36760-classification.csv": "d63ffc914570ec2c74330431388c782d07204588c240df0d9b1de2521ec7a79a",
+  "36720-classification.csv": "ecccb99ee2a457404ee0c3bf9d359adbeffe9f2aa4f41446b91db2cad6346ef6",
+  "36710-regression.csv": "027048e0a347a9dce4f8dc03358a076354bfe6e7a8036f7c4d0e2859dca6ded9",
+  "36750-regression.csv": "d03aa79b4034bb4b3788b705734b0a1dd85c14f0b3c311ce859bdb007ceae232",
+  "36720-regression.csv": "ad0b6a0f5f44f5ab0a633d07190bb25491a8879434da7a998f1053e693dd284a",
+  "36760-regression.csv": "dfe70a05a6fdaddffe37ea72e1564e118e9dee7c7800ce9cf0c42b62203194bf",
+  "36740-classification.csv": "1503d6e98535de3c9e88b7aac2becd72c422ba3b817ec348d9dce65144da2ea0"
+ },
+ "fields": [
+  "threshold",
+  "shape",
+  "noise",
+  "neighbors",
+  "size"
+ ],
+ "valid": [
+  424,
+  450
+ ],
+ "combinations": 31800,
+ "broad": 195,
+ "plans": {
+  "incumbent": {
+   "classification": [
+    200,
+    0,
+    0,
+    12,
+    1008
+   ],
+   "regression": [
+    200,
+    0,
+    0,
+    12,
+    1008
+   ],
+   "metrics": [
+    {
+     "floor": 0.8658627087198516,
+     "behavior": 0.5830324909747292,
+     "narrow": 1.0,
+     "masked": 0.0,
+     "delta": 0.0
+    },
+    {
+     "floor": 0.8693333333333333,
+     "behavior": 0.7140575079872205,
+     "narrow": 0.0,
+     "masked": 0.0,
+     "delta": 0.0
+    }
+   ]
+  },
+  "behavior": {
+   "classification": [
+    10,
+    1,
+    0,
+    4,
+    1008
+   ],
+   "regression": [
+    200,
+    0,
+    25,
+    12,
+    1008
+   ],
+   "metrics": [
+    {
+     "floor": 0.8518050541516246,
+     "behavior": 0.8041516245487365,
+     "narrow": 0.0,
+     "masked": 38.0,
+     "delta": 0.18098720292504578
+    },
+    {
+     "floor": 0.8693333333333333,
+     "behavior": 0.7476038338658147,
+     "narrow": 0.0,
+     "masked": 0.0,
+     "delta": 0.008223684210526327
+    }
+   ]
+  },
+  "volume": {
+   "classification": [
+    20,
+    2,
+    0,
+    4,
+    1296
+   ],
+   "regression": [
+    200,
+    0,
+    75,
+    12,
+    1296
+   ],
+   "metrics": [
+    {
+     "floor": 0.8551020408163266,
+     "behavior": 0.7859778597785978,
+     "narrow": 26.0,
+     "masked": 0.0,
+     "delta": 0.16179159049360148
+    },
+    {
+     "floor": 0.8596666666666667,
+     "behavior": 0.7617554858934169,
+     "narrow": 0.0,
+     "masked": 0.0,
+     "delta": 0.0031347962382445305
+    }
+   ]
+  },
+  "breadth": {
+   "classification": [
+    10,
+    5,
+    0,
+    4,
+    1008
+   ],
+   "regression": [
+    200,
+    5,
+    25,
+    4,
+    1008
+   ],
+   "metrics": [
+    {
+     "floor": 0.8515769944341373,
+     "behavior": 0.790590405904059,
+     "narrow": 15.0,
+     "masked": 38.0,
+     "delta": 0.16361974405850088
+    },
+    {
+     "floor": 0.8466666666666667,
+     "behavior": 0.7539936102236422,
+     "narrow": 7.0,
+     "masked": 24.0,
+     "delta": -0.024671052631578982
+    }
+   ]
+  }
+ },
+ "confirmation": {
+  "36840": 69648,
+  "36850": 73248,
+  "36860": 76848,
+  "36870": 80448
+ }
+}
