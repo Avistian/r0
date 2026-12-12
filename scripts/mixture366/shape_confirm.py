@@ -19,6 +19,11 @@ from shape_screen import bank, candidates
 from wide_score import refined
 
 
+def result_directory(root, prefix, block):
+    tag = "balanced-confirm" if prefix == "balanced" else prefix
+    return root / f"{tag}{block}"
+
+
 def run(args):
     o, w, j = args.out, args.numeric, args.block
     decision = lock(o)

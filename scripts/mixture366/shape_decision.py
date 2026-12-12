@@ -12,6 +12,7 @@ from allocation_decision import gates
 from joint_validation import SIZE, disjoint, partition
 from portfolio import ledger
 from robust_report import save
+from shape_confirm import result_directory
 from shape_lock import lock
 from upstream import PIN
 
@@ -128,7 +129,7 @@ def assess(o, choice, blocks, planned, prefix="confirm"):
     rows = []
     missing = []
     for j in blocks:
-        d = o / f"{prefix}{j}"
+        d = result_directory(o, prefix, j)
         stats = read(d / "stats.json")
         if read(d / "choices.json")["policies"][name] != list(choice["primary"]):
             raise ValueError("different recipe")
@@ -285,7 +286,7 @@ def run(o, out, *, prefix="confirm"):
     seen = set()
     blocks = []
     for j in range(48):
-        if j >= 12 and not (o / f"{prefix}{j}/done").exists():
+        if j >= 12 and not (result_directory(o, prefix, j) / "done").exists():
             continue
         disjoint(seen, (o / f"bank{j}/hashes").read_text().splitlines(), SIZE)
         for tag in ["wide", "shape"]:

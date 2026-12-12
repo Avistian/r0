@@ -17,3 +17,13 @@ class Stratified(unittest.TestCase):
             assert Counter(i % 4 for i in ids if i % 3) == dict.fromkeys(range(4), 198)
             assert Counter(i % 4 for i in ids if not i % 3) == dict.fromkeys(range(4), 90)
             assert all((i - 201600 - 7200 * j) % 3600 >= 2400 for i in ids)
+
+    def test_reserved_outputs_are_separate_from_source_inventories(self):
+        from pathlib import Path
+
+        from shape_confirm import result_directory
+
+        root = Path("experiment")
+        for j in range(12, 48):
+            assert result_directory(root, "balanced", j) == root / f"balanced-confirm{j}"
+            assert result_directory(root, "history", j) == root / f"history{j}"

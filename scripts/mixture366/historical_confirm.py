@@ -14,7 +14,7 @@ from historical_grid import prior
 from joint_validation import checked
 from numeric_validation import packet, select
 from report import TASKS
-from shape_confirm import audit
+from shape_confirm import audit, result_directory
 
 
 def delivery(data, reference, policy, *, small=False, shifted=False):
@@ -69,7 +69,7 @@ def run(args):
     chosen.update(delivery(data, reference, policy, small=small, shifted=shifted))
     audit(
         args,
-        o / f"{prefix}{j}",
+        result_directory(o, prefix, j),
         {"primary": policy},
         chosen,
         regular,
