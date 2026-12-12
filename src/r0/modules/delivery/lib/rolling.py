@@ -15,6 +15,7 @@ from r0.modules.delivery.lib.compact_codec import read_compact_episode, read_epi
 from r0.modules.delivery.lib.contracts import Manifest, digest
 from r0.modules.delivery.lib.rolling_evidence import RollingJournal, write_ledger
 from r0.modules.delivery.lib.rolling_limits import validate_limits
+from r0.modules.delivery.lib.rolling_order import BatchOrder
 from r0.modules.delivery.lib.rolling_parallel import ParallelProduction, parallel_binding
 from r0.modules.delivery.lib.rolling_serial import produce_serial
 from r0.modules.episodes import CompactEpisode, Episode
@@ -49,9 +50,13 @@ class RollingDeliverySource:
         evidence_out: Path | None = None,
         tensor_path: bool = False,
         workers: int = 1,
+        batching: str = "ordered",
         producer_memory_bytes: int | None = None,
         producer_memory_budget_bytes: int | None = None,
     ) -> None:
+        if batching not in ("ordered", "ready-first"):
+            raise ValueError("batching must be ordered or ready-first")
+        self.batching = batching
         if type(tensor_path) is not bool:
             raise ValueError("tensor_path must be boolean")
         process_binding = parallel_binding(
@@ -97,6 +102,8 @@ class RollingDeliverySource:
             startup_datasets=startup_datasets,
         )
         self.binding.update(process_binding)
+        if batching == "ready-first":
+            self.binding.update(batching=batching, version="rolling-ready-first-v1")
         self.journal = RollingJournal(evidence_out, self.identity, self.binding)
         self.out.mkdir(parents=True, exist_ok=True)
         self._owner = (out / "owner.lock").open("a+b")
@@ -132,6 +139,8 @@ class RollingDeliverySource:
                 if any(p.name != "owner.lock" for p in out.iterdir()):
                     raise ValueError("cannot adopt unbound rolling inventory")
                 self._ledger = dict(binding=self.binding, durable_cursor=0, files={}, failure=None)
+                if batching == "ready-first":
+                    self._ledger.update(order=[], order_sha256=digest([]))
                 if self._parallel is not None:
                     inflight: dict[str, Any] = {}
                     self._ledger["inflight"] = inflight
@@ -145,6 +154,9 @@ class RollingDeliverySource:
             self.cursor = self._ledger["durable_cursor"]
             if type(self.cursor) is not int or not 0 <= self.cursor <= len(manifest.tasks):
                 raise ValueError("invalid durable cursor")
+            self._order = BatchOrder(
+                self._ledger, len(manifest.tasks), batch_datasets, batching == "ready-first"
+            )
             self._needs_restore = self.cursor > 0
             if self._needs_restore:
                 checkpoint = self._ledger.get("checkpoint", {})
@@ -163,7 +175,7 @@ class RollingDeliverySource:
             if self._parallel is not None:
                 self._parallel.verify_files()
             self._reclaim()
-            for index in range(self.cursor, len(manifest.tasks)):
+            for index in range(len(manifest.tasks)):
                 row = self._ledger["files"].get(str(index))
                 if row is not None:
                     self._verify(index)
@@ -195,7 +207,7 @@ class RollingDeliverySource:
         # Save the durable boundary BEFORE deleting. A crash can leave extra
         # old files, never a published checkpoint that needs deleted data.
         for key in list(self._ledger["files"]):
-            if int(key) < self._ledger["durable_cursor"]:
+            if self._order.reclaimed(int(key)):
                 self.journal.emit(
                     "reclaim_authorized",
                     index=int(key),
@@ -209,12 +221,6 @@ class RollingDeliverySource:
                     "reclaimed", index=int(key), key=self.manifest.tasks[int(key)].identity
                 )
         self._save()
-
-    def _next_index(self) -> int:
-        index = self._ledger["durable_cursor"]
-        while str(index) in self._ledger["files"]:
-            index += 1
-        return index
 
     def _has_space(self) -> bool:
         if self._parallel is not None:
@@ -239,6 +245,10 @@ class RollingDeliverySource:
         """
         with self._condition:
             self._check()
+            if self._order.ready_first and self.cursor:
+                for key in self._ledger["files"]:
+                    self._verify(int(key))
+                return
             end = min(len(self.manifest.tasks), self.cursor + self.startup_datasets)
             for index in range(self.cursor, end):
                 if str(index) not in self._ledger["files"]:
@@ -256,10 +266,10 @@ class RollingDeliverySource:
             self._parallel.start()
             self._parallel.run(end, wait_space=False)
             return
-        while self._next_index() < end:
+        while self._order.next_draw() < end:
             if not self._has_space():
                 raise ValueError("startup inventory blocked; durable checkpoint required")
-            produce_serial(self, self._next_index())
+            produce_serial(self, self._order.next_draw())
 
     def _run(self) -> None:
         try:
@@ -270,7 +280,7 @@ class RollingDeliverySource:
                 with self._condition:
                     if self.closed:
                         return
-                    index = self._next_index()
+                    index = self._order.next_draw()
                     if index == len(self.manifest.tasks):
                         return
                     if not self._has_space():
@@ -293,15 +303,17 @@ class RollingDeliverySource:
         if self.cursor == len(self.manifest.tasks):
             raise StopIteration
         started = time.monotonic()
-        self.prepare()
+        if not self._order.ready_first:
+            self.prepare()
+        elif self._parallel is not None and self._thread is None:
+            self._parallel.start()
         with self._condition:
             if self._thread is None:
                 self._thread = threading.Thread(
                     target=self._run, name="rolling-producer", daemon=True
                 )
                 self._thread.start()
-            end = self.cursor + self.batch_datasets
-            while any(str(index) not in self._ledger["files"] for index in range(self.cursor, end)):
+            while len(indices := self._order.candidates(self.cursor)) < self.batch_datasets:
                 self._check()
                 if (
                     not self._has_space()
@@ -312,9 +324,10 @@ class RollingDeliverySource:
                         "rolling buffer full; durable checkpoint required before next batch"
                     )
                 self._condition.wait()
+            self._check()
             ready = time.monotonic()
             episodes: list[Episode | CompactEpisode] = []
-            for index in range(self.cursor, end):
+            for index in indices:
                 row = self._verify(index)
                 episode = (
                     read_compact_episode(self._path(index))
@@ -327,6 +340,13 @@ class RollingDeliverySource:
                 ):
                     raise ValueError("rolling episode identity mismatch")
                 episodes.append(episode)
+            if self._order.record(self.cursor, indices):
+                try:
+                    self._save()
+                except Exception as error:
+                    self._error = error
+                    raise
+                self.journal.emit("batch_selected", cursor=self.cursor, indices=indices)
             self.pending = tuple(episodes)
             self._started, self._wait = started, time.monotonic() - started
             self.metrics["consumer_wait_seconds"] += ready - started
@@ -348,19 +368,19 @@ class RollingDeliverySource:
         self.cursor += len(self.pending)
         self.pending = None
 
+    @property
+    def delivery_order(self) -> tuple[int, ...]:
+        """Acknowledged manifest indices, in actual optimizer batch order."""
+        if self._order.ready_first:
+            return tuple(self._ledger["order"][: self.cursor])
+        return tuple(range(self.cursor))
+
     def state_dict(self) -> dict[str, object]:
-        return dict(identity=self.identity, cursor=self.cursor)
+        return self._order.state(self.identity, self.cursor)
 
     def restore(self, state: dict[str, object]) -> None:
-        cursor = state.get("cursor")
         with self._condition:
-            if (
-                state.get("identity") != self.identity
-                or type(cursor) is not int
-                or not self._ledger["durable_cursor"] <= cursor <= self._next_index()
-                or cursor % self.batch_datasets
-            ):
-                raise ValueError("rolling checkpoint identity or reclaimed cursor mismatch")
+            cursor = self._order.validate_restore(state, self.identity)
             self.cursor, self.pending = cursor, None
             self._needs_restore = False
 
@@ -369,11 +389,10 @@ class RollingDeliverySource:
         with self._condition:
             if self.cursor <= self._ledger["durable_cursor"]:
                 return False
-            missing = sum(
-                str(index) not in self._ledger["files"]
-                for index in range(
-                    self.cursor, min(self.cursor + self.batch_datasets, len(self.manifest.tasks))
-                )
+            missing = (
+                self.batch_datasets - len(self._order.candidates(self.cursor))
+                if self.cursor < len(self.manifest.tasks)
+                else 0
             )
             data = sum(p.stat().st_size for p in self.out.glob("*.npz"))
             return not self._has_space() or (
@@ -396,7 +415,7 @@ class RollingDeliverySource:
                 raise ValueError("learner checkpoint must use separate storage")
             checkpoint = _file(checkpoint_path)
             self._ledger["checkpoint"] = dict(path=str(checkpoint_path.resolve()), **checkpoint)
-            self._ledger["durable_cursor"] = self.cursor
+            self._order.commit(self.cursor)
             self._save()
             self.journal.emit(
                 "durable_checkpoint",

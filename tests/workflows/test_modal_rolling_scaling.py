@@ -378,3 +378,85 @@ def test_generation_segment_excludes_cpu_clock_and_keeps_parallel_worker_spans(
     assert result["rolling_events"] == "../events.jsonl"
     assert [row["index"] for row in result["rolling_generation_events"]] == [8, 9]
     assert [row["worker_started"] for row in result["rolling_generation_events"]] == [100, 100]
+
+
+def test_compare_batching_reserves_both_schedules_and_separate_inventories(tmp_path: Path) -> None:
+    plan = importlib.import_module("modal_a100_qualification.plan")
+    scaling = importlib.import_module("modal_a100_qualification.rolling_scaling")
+    run, resources, prices = scaling_documents()
+    run["rolling_scaling"]["compare_batching"] = True
+    with pytest.raises(ValueError, match="inventory caps"):
+        plan.validate_documents(run, resources, prices)
+    resources.update(workspace_bytes=128 * 2**30, retained_bytes=256 * 2**30)
+    with pytest.raises(ValueError, match="phase"):
+        plan.validate_documents(run, resources, prices)
+    resources.update(cpu_seconds=7000, gpu_seconds=42000)
+    schedule = plan.validate_documents(run, resources, prices)["stage_schedule"]
+    assert len(schedule["cases"]) == 22
+    assert len(schedule["phases"]["cpu"]["stage_seconds"]) == 22
+    assert schedule["inventory_reservation_bytes"] == 96 * 2**30
+    configs = scaling.derived_configs(run)
+    assert len(configs) == 22
+    for repeat in (1, 2, 3):
+        for workers in (1, 2, 4):
+            pair = [
+                case
+                for case in schedule["cases"]
+                if case["repeat"] == repeat and case["workers"] == workers
+            ]
+            assert {case["batching"] for case in pair} == {"ordered", "ready-first"}
+            a, b = (configs[case["name"]] for case in pair)
+            assert {a["rolling"].pop("batching"), b["rolling"].pop("batching")} == {
+                "ordered",
+                "ready-first",
+            }
+            assert a == b
+    run["rolling_scaling"].pop("compare_batching")
+    run["rolling"]["batching"] = "ready-first"
+    assert (
+        plan.validate_documents(run, resources, prices)["stage_schedule"]["cases"][2]["batching"]
+        == "ready-first"
+    )
+    run["rolling"]["batching"] = "unknown"
+    with pytest.raises(ValueError, match="batching"):
+        plan.validate_documents(run, resources, prices)
+
+
+def test_paired_results_validate_order_and_measure_only_the_training_window(tmp_path: Path) -> None:
+    scaling = importlib.import_module("modal_a100_qualification.rolling_scaling")
+    run, _, prices = scaling_documents()
+    run["rolling_scaling"]["compare_batching"] = True
+    case = next(c for c in scaling.cases(run) if c.get("batching") == "ready-first")
+    name = case["name"]
+    folder = tmp_path / f"train-{name}"
+    folder.mkdir()
+    (tmp_path / "prices.json").write_text(json.dumps(prices))
+    (tmp_path / "gpu-samples.csv").write_text(
+        "2026/01/01 00:00:00.000,0,A,B,C,81920,4,0\n2026/01/01 00:00:02.000,0,A,B,C,81920,4,80\n"
+    )
+    (folder / "report.json").write_text(json.dumps({"status": "PASS"}))
+    order = [0, 2, 1, *range(3, 20)]
+    supply = dict(
+        config_sha256="hash",
+        status="MEASURED",
+        seconds=60,
+        measured_updates=8,
+        datasets_per_second=2,
+        data_wait_fraction=0.25,
+        batching="ready-first",
+        delivery_order=order,
+        measurement_started_unix=1767225601,
+        measurement_finished_unix=1767225661,
+    )
+
+    def result() -> dict[str, Any]:
+        (folder / "prepared-supply.json").write_text(json.dumps(supply))
+        return scaling.scaling_verdict(tmp_path, run, {name: "hash"})
+
+    row = next(r for r in result()["cases"] if r["name"] == name)
+    assert row["batch_metrics"]["gpu_utilization_median_percent"] == 80
+    assert row["batch_metrics"]["gpu_allocation_cost_per_million"] == pytest.approx(4e6 / 7200)
+    assert row["batch_metrics"]["out_of_order_batches"] == 2
+    order[2] = 2
+    with pytest.raises(ValueError, match="order"):
+        result()

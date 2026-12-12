@@ -242,3 +242,53 @@ producer cohort, so it alone is not evidence of indefinite steady-state supply.
 
 Issue #33 stays open for the full comparison/recovery evidence and measured disk
 recommendation. Keep the historical 256-dataset sustained preset withdrawn.
+
+## Optional ready-first batching
+
+The default rolling policy is `"ordered"`. Set `run["rolling"]["batching"] = "ready-first"`
+before freezing a fresh packet to let the learner take the earliest available
+manifest indices whenever a full batch is ready. This needs concurrent producers
+to help with slow draws. An explicit CPU startup prefill still prepares its fixed
+prefix. No running or previously frozen job changes policy.
+
+With eight datasets per batch, if dataset 16 is slow, batch two can contain
+9–15 and 17. Dataset 16 takes priority over later indices once ready. The last
+batch can still wait for it. A completed schedule contains every request once.
+Earlier batches can favor fast families, and the changed batch order can change
+the optimizer trajectory. Compare learning quality separately.
+
+The source saves the chosen indices before returning a batch. The ledger
+`rolling.json` holds the zero-based order, including any selection ahead of the
+last checkpoint. The learner checkpoint binds its acknowledged prefix by hash.
+Restoring against the same inventory replays already selected batches, even if
+more files are now ready. Reclamation follows the checkpointed indices, so a
+skipped low index survives. Keep the ledger, retained files and checkpoint
+together. A fresh run may select a different order. Failed or interrupted draws
+remain terminal. Each replayed optimizer update still counts against the execution budget. Allow space for the index list in both ledger copies.
+
+### Compare ordered and ready-first on the same draws
+
+For a paired experiment, apply these changes in step 2 before writing the config.
+
+```python
+run["rolling"].pop("batching", None)
+run["rolling_scaling"]["workers"] = [8, 16]
+run["rolling_scaling"]["compare_batching"] = True
+```
+
+Update the worker assertion in step 3 to match. Verify that the plan includes
+16 cases, with three repeats of each policy at each worker count, three compact
+references and a replay diagnostic. The two policies alternate which runs first
+across repeats. Each case has a separate inventory. Admission reserves all CPU
+prefills, GPU stages and storage before launch. The five-count sweep paired at
+every count exceeds the original workspace and phase budgets.
+
+Inspect `rolling-scaling-report.json`. Compare each worker count and repeat
+using `supply.datasets_per_second`, `supply.data_wait_fraction`, and
+`batch_metrics`. The latter reports median sampled GPU utilization during the
+measured window, projected GPU allocation cost per million datasets, changed
+batches and the largest per-family count difference from the ordered prefix at
+any batch boundary. Missing GPU samples give a null median. The cost projection
+excludes setup, prefill, storage and transfer. Retain the short-case evidence
+gate. Check `supply.delivery_order` against the manifest and group by batch size
+to recover the exact acknowledged batches.
