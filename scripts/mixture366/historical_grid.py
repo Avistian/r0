@@ -8,6 +8,7 @@ from pathlib import Path
 import exposure
 import numpy as np
 import single
+import stratified
 from allocation import FLOORS, matrix, measure
 from confirm import digest
 from dense import inventory
@@ -26,10 +27,11 @@ def prior(o, w, j, data):
     return history(w, hashes)
 
 
-def screen(o, w, j, *, small=False, shifted=False):
-    variant = exposure if shifted else single
+def screen(o, w, j, *, small=False, shifted=False, balanced=False):
+    shifted = shifted or balanced
+    variant = stratified if balanced else exposure if shifted else single
     small = small or shifted
-    prefix = "exposure" if shifted else "single" if small else "history"
+    prefix = "balanced" if balanced else "exposure" if shifted else "single" if small else "history"
     fields = (*KEYS, "native", "label") if small else (*KEYS, "label")
     offsets, panels, *data = (variant.inventory if small else inventory)(o, w, j)
     reference, files = prior(o, w, j, data)
@@ -70,10 +72,11 @@ def screen(o, w, j, *, small=False, shifted=False):
     )
 
 
-def freeze(o, blocks=DEVELOPMENT, *, preview=False, small=False, shifted=False):
-    variant = exposure if shifted else single
+def freeze(o, blocks=DEVELOPMENT, *, preview=False, small=False, shifted=False, balanced=False):
+    shifted = shifted or balanced
+    variant = stratified if balanced else exposure if shifted else single
     small = small or shifted
-    prefix = "exposure" if shifted else "single" if small else "history"
+    prefix = "balanced" if balanced else "exposure" if shifted else "single" if small else "history"
     fields = (*KEYS, "native", "label") if small else (*KEYS, "label")
     budget = 1200 if small else 2400
     classes = 824 if shifted else budget * 2 // 3
@@ -143,9 +146,17 @@ if __name__ == "__main__":
     variant = p.add_mutually_exclusive_group()
     variant.add_argument("--single", action="store_true")
     variant.add_argument("--exposure", action="store_true")
+    variant.add_argument("--balanced", action="store_true")
     args = p.parse_args()
     if args.block is not None:
-        screen(args.out, args.numeric, args.block, small=args.single, shifted=args.exposure)
+        screen(
+            args.out,
+            args.numeric,
+            args.block,
+            small=args.single,
+            shifted=args.exposure,
+            balanced=args.balanced,
+        )
     else:
         result = freeze(
             args.out,
@@ -153,5 +164,6 @@ if __name__ == "__main__":
             preview=args.preview is not None,
             small=args.single,
             shifted=args.exposure,
+            balanced=args.balanced,
         )
         print({k: v for k, v in result.items() if k not in ("files", "reference", "settings")})

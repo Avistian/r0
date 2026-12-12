@@ -45,7 +45,9 @@ def read(path):
     return json.loads(path.read_bytes())
 
 
-def verify_sources(o, j, records, elapsed, *, budget=2400, strata=False, shifted=False):
+def verify_sources(
+    o, j, records, elapsed, *, budget=2400, strata=False, shifted=False, balanced=False
+):
     # Reopen the exact proposed sources, including refusals at the task filter.
     offsets = partition(j)[1]
     bank = o / f"bank{j}"
@@ -64,7 +66,15 @@ def verify_sources(o, j, records, elapsed, *, budget=2400, strata=False, shifted
         folder = o / f"wide{j}"
         for r in verified(o, j, ledger(folder / "probe.jsonl")):
             sources[r["address"]] = (folder, r)
-    if budget == 1200:
+    if balanced:
+        from stratified import load as balanced_load
+
+        base, wide, shape = balanced_load(o, j)
+        if {int(r["address"]) for r in records} != {r["address"] for r in base + wide + shape}:
+            raise ValueError("different proposal addresses")
+        for r in base:
+            sources[r["address"]] = (bank, r)
+    elif budget == 1200:
         from routed_grid import load
 
         routed = load(o, j)[0]
@@ -113,7 +123,7 @@ def verify_sources(o, j, records, elapsed, *, budget=2400, strata=False, shifted
 
 
 def assess(o, choice, blocks, planned, prefix="confirm"):
-    budget = 1200 if prefix in ("routed", "single", "exposure") else 2400
+    budget = 1200 if prefix in ("routed", "single", "exposure", "balanced") else 2400
     name = "primary"
     rows = []
     missing = []
@@ -141,8 +151,9 @@ def assess(o, choice, blocks, planned, prefix="confirm"):
             records,
             profile["native_median_s"],
             budget=budget,
-            strata=prefix in ("strata", "dense", "history", "single", "exposure"),
-            shifted=prefix == "exposure",
+            strata=prefix in ("strata", "dense", "history", "single", "exposure", "balanced"),
+            shifted=prefix in ("exposure", "balanced"),
+            balanced=prefix == "balanced",
         )
         selected = set(ids)
         dependent_masks = sum(
@@ -156,7 +167,10 @@ def assess(o, choice, blocks, planned, prefix="confirm"):
         if any(
             profile[k] != v
             for k, v in gates(
-                [profile["counts"]], reports, budget=budget, shifted=prefix == "exposure"
+                [profile["counts"]],
+                reports,
+                budget=budget,
+                shifted=prefix in ("exposure", "balanced"),
             ).items()
         ):
             raise ValueError("inconsistent gates")
@@ -232,10 +246,12 @@ def assess(o, choice, blocks, planned, prefix="confirm"):
 
 
 def run(o, out, *, prefix="confirm"):
-    if prefix in ("history", "single", "exposure"):
+    if prefix in ("history", "single", "exposure", "balanced"):
         from historical_grid import freeze as history_freeze
 
-        choice = history_freeze(o, small=prefix == "single", shifted=prefix == "exposure")
+        choice = history_freeze(
+            o, small=prefix == "single", shifted=prefix == "exposure", balanced=prefix == "balanced"
+        )
     elif prefix == "dense":
         from dense import freeze as dense_freeze
 
@@ -294,7 +310,16 @@ if __name__ == "__main__":
     p.add_argument("out", type=Path)
     mode = p.add_mutually_exclusive_group()
     p.set_defaults(prefix="confirm")
-    for tag in ("weighted", "routed", "strata", "dense", "history", "single", "exposure"):
+    for tag in (
+        "weighted",
+        "routed",
+        "strata",
+        "dense",
+        "history",
+        "single",
+        "exposure",
+        "balanced",
+    ):
         mode.add_argument("--" + tag, action="store_const", dest="prefix", const=tag)
     args = p.parse_args()
     run(args.root, args.out, prefix=args.prefix)

@@ -36,9 +36,9 @@ def quality(x, y, i):
     return float(1 - np.sum((labels[train:] - pred) ** 2) / errors)
 
 
-def assign(scores, wide_graph):
+def assign(scores, wide_graph, *, ordinary=1080):
     if (
-        len(scores) != 1080
+        len(scores) != ordinary
         or sum(i % 3 == 0 for i in scores) != 360
         or not np.isfinite(list(scores.values())).all()
         or not 0 <= wide_graph <= 60

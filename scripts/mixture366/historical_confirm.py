@@ -6,6 +6,7 @@ from pathlib import Path
 
 import exposure
 import single
+import stratified
 from confirm import digest
 from dense import inventory
 from historical import SETTINGS, options
@@ -32,8 +33,9 @@ def delivery(data, reference, policy, *, small=False, shifted=False):
 
 def run(args):
     o, w, j = args.out, args.numeric, args.block
-    variant = exposure if args.exposure else single
-    small = args.single or args.exposure
+    variant = stratified if args.balanced else exposure if args.exposure else single
+    shifted = args.exposure or args.balanced
+    small = args.single or shifted
     offsets, panels, *data = (variant.inventory if small else inventory)(o, w, j)
     reference, files = prior(o, w, j, data)
     if args.locked_development and j >= 12:
@@ -44,7 +46,15 @@ def run(args):
         policy = [48, 9, 12, 12, 0, 5]
         prefix = "history-pilot"
     else:
-        prefix = "exposure" if args.exposure else "single" if small else "history"
+        prefix = (
+            "balanced"
+            if args.balanced
+            else "exposure"
+            if args.exposure
+            else "single"
+            if small
+            else "history"
+        )
         path = o / f"{prefix}-lock.json"
         if digest(path) != args.sha:
             raise ValueError("changed historical choice")
@@ -56,7 +66,7 @@ def run(args):
         prefix += "-development"
     regular = checked(o / f"bank{j}", w, j)[2]["breadth"]
     chosen = {"control": select(regular, packet(w))["mix-6"]}
-    chosen.update(delivery(data, reference, policy, small=small, shifted=args.exposure))
+    chosen.update(delivery(data, reference, policy, small=small, shifted=shifted))
     audit(
         args,
         o / f"{prefix}{j}",
@@ -67,7 +77,7 @@ def run(args):
         offsets,
         panels,
         budget=1200 if small else 2400,
-        shifted=args.exposure,
+        shifted=shifted,
     )
 
 
@@ -83,5 +93,6 @@ if __name__ == "__main__":
     mode = p.add_mutually_exclusive_group()
     mode.add_argument("--single", action="store_true")
     mode.add_argument("--exposure", action="store_true")
+    mode.add_argument("--balanced", action="store_true")
     p.add_argument("--locked-development", action="store_true")
     run(p.parse_args())
