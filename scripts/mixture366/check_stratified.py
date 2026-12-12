@@ -85,3 +85,10 @@ class Stratified(unittest.TestCase):
             for i, w in enumerate([256, 96, 60, 94, 98])
         ]
         assert [r["address"] for r in priority(rows, "classification")] == [3, 4, 0]
+
+    def test_followup_reporting_excludes_previously_opened_blocks(self):
+        from history_report import report_blocks
+
+        assert list(report_blocks(False, focus=True)) == list(range(24, 48))
+        assert list(report_blocks(True, focus=True)) == list(range(12))
+        assert list(report_blocks(False, focus=False)) == list(range(12, 48))

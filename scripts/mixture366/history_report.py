@@ -35,9 +35,14 @@ def describe(pairs):
     )
 
 
-def run(o, out, development, *, locked_development=False, balanced=False):
+def report_blocks(development, *, focus):
+    return range(12) if development else range(24 if focus else 12, 48)
+
+
+def run(o, out, development, *, locked_development=False, balanced=False, focus=False):
+    balanced = balanced or focus
     development = development or locked_development
-    ids = range(12) if development else range(12, 48)
+    ids = report_blocks(development, focus=focus)
     policy = [48, 9, 12, 12, 0, 5] if development else None
     prefix = "history-pilot" if development else "history"
     if not development and not balanced:
@@ -50,6 +55,8 @@ def run(o, out, development, *, locked_development=False, balanced=False):
             raise ValueError("balanced has no pilot")
         prefix = "balanced-development" if development else "balanced-confirm"
         policy = read(o / "balanced-lock.json")["primary"]
+    if focus:
+        prefix = "concentrated-development" if development else "concentrated"
     files = {}
     panels = []
     samples = {name: [] for name in PROFILES}
@@ -170,7 +177,9 @@ if __name__ == "__main__":
     mode = p.add_mutually_exclusive_group()
     mode.add_argument("--development", action="store_true")
     mode.add_argument("--locked-development", action="store_true")
-    p.add_argument("--balanced", action="store_true")
+    variant = p.add_mutually_exclusive_group()
+    variant.add_argument("--balanced", action="store_true")
+    variant.add_argument("--concentrated", action="store_true")
     args = p.parse_args()
     run(
         args.root,
@@ -178,4 +187,5 @@ if __name__ == "__main__":
         args.development,
         locked_development=args.locked_development,
         balanced=args.balanced,
+        focus=args.concentrated,
     )

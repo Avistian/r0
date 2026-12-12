@@ -5,6 +5,7 @@ import csv
 import json
 from pathlib import Path
 
+import concentrated
 import stratified
 from dense import inventory
 from interaction_report import summarize
@@ -66,7 +67,8 @@ def routed(bank, row):
     return probe(table.x, table.y, table.context, row["task"] == "classification")
 
 
-def run(o, w, j, *, locked_development=False, balanced=False):
+def run(o, w, j, *, locked_development=False, balanced=False, focus=False):
+    balanced = balanced or focus
     folder = o / (f"history-pilot{j}" if j < 12 else f"history{j}")
     if locked_development:
         if j >= 12:
@@ -78,13 +80,17 @@ def run(o, w, j, *, locked_development=False, balanced=False):
         folder = result_directory(
             o, "balanced-development" if locked_development else "balanced", j
         )
+    if focus:
+        folder = o / (f"concentrated-development{j}" if locked_development else f"concentrated{j}")
     bank = o / f"bank{j}"
     cache = bank / "interactions"
     stats = json.loads((folder / "stats.json").read_bytes())
     if "primary" not in stats:
         save(folder / "interactions.json", dict(unavailable=True))
         return
-    _, _, base, wide, shape = (stratified.inventory if balanced else inventory)(o, w, j)
+    _, _, base, wide, shape = (
+        concentrated.inventory if focus else stratified.inventory if balanced else inventory
+    )(o, w, j)
     regular = {r["identity"] for r in base}
     wider = {r["identity"] for r in wide}
     with (folder / "primary-delivery.csv").open() as stream:
@@ -126,7 +132,9 @@ if __name__ == "__main__":
     p.add_argument("numeric", type=Path)
     p.add_argument("block", type=int, choices=range(48))
     p.add_argument("--locked-development", action="store_true")
-    p.add_argument("--balanced", action="store_true")
+    variant = p.add_mutually_exclusive_group()
+    variant.add_argument("--balanced", action="store_true")
+    variant.add_argument("--concentrated", action="store_true")
     args = p.parse_args()
     run(
         args.out,
@@ -134,4 +142,5 @@ if __name__ == "__main__":
         args.block,
         locked_development=args.locked_development,
         balanced=args.balanced,
+        focus=args.concentrated,
     )
