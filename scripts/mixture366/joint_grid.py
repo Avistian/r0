@@ -56,14 +56,13 @@ def settings():
     )
 
 
-def indices(pool, keys):
+def rankings(pool, keys):
     x = matrix(pool, False)
     groups = np.array([role(z) for z in pool])
     w, r, c, _, _, _, _, corr = x.T
     masks = np.stack(
         [c == 0, (w > 16) & (w <= 32), w > 32, c >= 0.5, r < 0.65, corr >= 0.3, (c > 0) & (w > 32)]
     )
-    ids = np.empty((len(keys), 672), dtype=np.int32)
     for k in np.unique(keys[:, 0]):
         rank = order(x, "relative", neighbors=int(k))
         pos = np.empty(len(x))
@@ -73,9 +72,15 @@ def indices(pool, keys):
             for mask, f in zip(masks, keys[i, 1:], strict=True):
                 priority[mask] /= f
             idx = np.argsort(priority, kind="stable")
-            ids[i] = np.sort(
-                np.concatenate([idx[groups[idx] == j][:n] for j, n in enumerate((280, 96, 296))])
-            )
+            yield i, [idx[groups[idx] == j] for j in range(3)]
+
+
+def indices(pool, keys):
+    ids = np.empty((len(keys), 672), dtype=np.int32)
+    for i, parts in rankings(pool, keys):
+        ids[i] = np.sort(
+            np.concatenate([part[:n] for part, n in zip(parts, (280, 96, 296), strict=True)])
+        )
     return ids
 
 
