@@ -1,5 +1,7 @@
 # Does adding noise improve the training mixture?
 
+[Six-panel frontiers and follow-up challengers](../frontier/README.md)
+
 [Follow-up experiment separating label noise, column removal and visible-input targets](ablation.md)
 
 **Keep the seven-family fallback from the [four-panel comparison](../robust/README.md).
