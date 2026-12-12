@@ -84,3 +84,30 @@ in the original calculation. This refinement cannot increase any individual
 count. Every profile at or below 64 must score identically. Check these
 invariants on each matched panel, then aggregate across all 400 draws.
 Neither score establishes that an individual dataset fits the learner.
+
+## Marginal family support and batch compatibility
+
+```bash
+python "$S/balance_contribution.py" "$U"
+for pair in 37010 37030; do
+  python "$S/balance_batches.py" "$U" "$pair"
+done
+```
+
+For each anchor point use the original inclusive support radius. Count
+distinct families among selected neighbors. Credit each represented family
+equally, irrespective of how many of its tasks hit that point. Count a point
+as exclusive if exactly one family reached it. Distinguish original and
+curved graph responses. Average fractions across 20 resamples of each of
+four panels. An absent family gets zero. Check the first repeat against
+the scalar report. This measures marginal support in a fixed sample.
+Replacing a removed family and refitting the selector could change it.
+
+The batch audit hashes and decodes each accepted compact file and takes
+its predictor view. It counts context length, query length, active feature
+count and task type as in [forward_batch](../../../../../src/r0/modules/model/lib/learner.py).
+No input mask is applied. The ordered case uses the existing inventory order.
+The other two columns in the report are ideal group counts with a cap on
+each compatible group and a partial last group permitted. One uses the same
+32-example update membership and the other can change update membership.
+The final update contains 16 tasks. No optimization step is run.
