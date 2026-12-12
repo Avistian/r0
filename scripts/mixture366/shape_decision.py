@@ -75,12 +75,12 @@ def verify_sources(o, j, records, elapsed):
     )
 
 
-def assess(o, choice, blocks, planned):
+def assess(o, choice, blocks, planned, prefix="confirm"):
     name = "primary"
     rows = []
     missing = []
     for j in blocks:
-        d = o / f"confirm{j}"
+        d = o / f"{prefix}{j}"
         stats = read(d / "stats.json")
         if read(d / "choices.json")["policies"][name] != list(choice["primary"]):
             raise ValueError("different recipe")
@@ -162,12 +162,19 @@ def assess(o, choice, blocks, planned):
     )
 
 
-def run(o, out):
-    choice = lock(o)
+def run(o, out, *, weighted=False):
+    if weighted:
+        from weight_lock import freeze
+
+        choice = freeze(o)
+        prefix = "weighted"
+    else:
+        choice = lock(o)
+        prefix = "confirm"
     seen = set()
     blocks = []
     for j in range(48):
-        if j >= 12 and not (o / f"confirm{j}/done").exists():
+        if j >= 12 and not (o / f"{prefix}{j}/done").exists():
             continue
         disjoint(seen, (o / f"bank{j}/hashes").read_text().splitlines(), SIZE)
         for tag in ["wide", "shape"]:
@@ -180,8 +187,8 @@ def run(o, out):
             primary=choice["primary"],
             blocks=blocks,
             distinct_sources=len(seen),
-            six_reference=assess(o, choice, [j for j in blocks if j < 15], 3),
-            full=assess(o, choice, blocks, 36),
+            six_reference=assess(o, choice, [j for j in blocks if j < 15], 3, prefix),
+            full=assess(o, choice, blocks, 36, prefix),
         ),
     )
 
@@ -190,5 +197,6 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("root", type=Path)
     p.add_argument("out", type=Path)
+    p.add_argument("--weighted", action="store_true")
     args = p.parse_args()
-    run(args.root, args.out)
+    run(args.root, args.out, weighted=args.weighted)
