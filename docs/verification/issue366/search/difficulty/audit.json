@@ -1,0 +1,27 @@
+{
+ "summary": "f9343fe51b7e3ddffb75090fef88657c94f978702f05db0736f0c96abba27c17",
+ "episodes": 1148,
+ "total_bytes": 333090765,
+ "targets": 470680,
+ "mean_bytes": 290148.75,
+ "payload_gib": 0.3102149488404393,
+ "per_million_targets_gib": 0.6590782460279581,
+ "observed_windows": {
+  "8": {
+   "minimum": 1002851,
+   "maximum": 3811271
+  },
+  "16": {
+   "minimum": 3155889,
+   "maximum": 6164467
+  },
+  "32": {
+   "minimum": 7601782,
+   "maximum": 10804194
+  },
+  "64": {
+   "minimum": 16590200,
+   "maximum": 20141914
+  }
+ }
+}

@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>r0 • Coverage frontier</title>
+<style>
+*{box-sizing:border-box}body{font:15px/1.5 system-ui;color:#17283c;background:#f5f6f7;margin:0}
+main{max-width:1550px;margin:auto;padding:3vw}h1{font-size:clamp(28px,4vw,48px);letter-spacing:-.045em;margin:4px 0}
+small,caption{font-size:12px;color:#40546c;text-align:left}header b{font:600 13px monospace;color:#12695c}
+p{max-width:90ch;margin:6px 0 16px}.box{background:white;border:1px solid #d6e0e6;border-radius:12px;margin:18px 0;overflow:hidden}
+nav,footer{display:flex;align-items:end;gap:12px;flex-wrap:wrap;padding:16px}label{font-weight:550;font-size:12px}
+button,input,select{display:block;color:inherit;background:white;font:14px system-ui;border:1px solid #acbdca;border-radius:6px;padding:8px;min-height:38px;margin-top:3px}
+button,select{cursor:pointer}button:disabled{opacity:.5}#export{color:white;background:#09695e;padding-inline:16px}
+.table{overflow:auto;max-height:62vh}table{width:100%;border-spacing:0;font:13px/1.3 ui-monospace,monospace;text-align:right;font-variant-numeric:tabular-nums}
+td,th{padding:10px 9px;border-bottom:1px solid #e4e9ec;white-space:nowrap}th{position:sticky;top:0;background:#e8eff4;text-align:right;z-index:1}
+th button{border:none;background:none;display:inline;font-size:12px;font-weight:650;min-height:0;padding:0}
+th:first-child,td:first-child{position:sticky;left:0;text-align:left;background:#fff}th:first-child{background:#e8eff4;z-index:2}
+tbody tr:hover td{background:#edf7f6}.row{color:#75451f;background:#fff5e7}.good{color:#046253;font-weight:750}.flag{color:#914920}
+footer{justify-content:space-between;align-items:center}details{padding:14px 18px}summary{cursor:pointer;font-weight:650}
+</style>
+<main>
+<header><b>r0 / #366 &nbsp; · &nbsp; CPU AUDIT &nbsp; · &nbsp; HOLD</b>
+<h1>Open dataset coverage</h1>
+<p>Find recipes that improve one measure only by giving up another. Each frontier keeps tied recipes. A recipe qualifies for the frontier when no other recipe matches or beats every selected measure and improves at least one.</p>
+</header>
+<section class="box">
+<nav>
+<label>Panels<select id="period"><option value="6">Six panels</option><option value="4">First four</option></select></label>
+<label>Frontier<select id="view"><option value="all">All nine measures</option><option value="metadata">Metadata only</option><option value="rows">Feature rows only</option><option value="classification">Classification</option><option value="regression">Regression</option><option value="full">All recipes</option></select></label>
+<label>Comparison<select id="mode"><option value="">Panel means</option><option value="floor_">Worst panel per measure</option><option value="passing_">Means after synthetic gates</option></select></label>
+<label>Find recipe<input type="search" id="search" placeholder="visible/00000" autocomplete="off"></label>
+<button id="export">Export CSV</button>
+</nav>
+<div class="table"><table><thead id="head"></thead><tbody id="body"></tbody></table></div>
+<footer><span id="status" role="status"></span><button id="prev">Previous</button><button id="next">Next</button></footer>
+</section>
+<p>Blue headers show profile matches. Amber headers use actual local feature rows. C and R mean classification and regression. Counts average 100 matched subsamples per panel. Higher is better except for weak share. Click a heading to sort. Search filters the current list.</p>
+<p>Pass counts refer to primary synthetic thresholds. A full pass count does not establish predictive quality, I2 speed or production eligibility. CC18 is included in OpenML. Other panels may overlap.</p>
+<details class="box" open><summary>Read a recipe</summary>
+<p><b>visible/00000</b> is the retained seven-family fallback. The five digits apply to additive, quadratic, periodic, soft-routing and partition in order. Graph and factor stay fixed. 0 keeps the fallback. 1 uses masking and quantization. 2 generates the target after a random column reduction. 3 combines 2 with 1. 4 exposes up to four context-diverse columns before generating targets. 5 combines 4 with 1. Operations apply only to assigned slots.</p>
+<p>The difficulty prefix adds noise or input changes by family. The none, balanced6 and plus6 prefixes refer to earlier response and catalogue experiments. See the accompanying recipe key. Benchmarks were inspected after synthetic search and cannot be used as an independent test of a recipe selected here.</p>
+</details>
+</main>
+<script>
+const data=__DATA__;
+const $=id=>document.getElementById(id);
+const labels=['Recipe','Pass','Min C','Min R','Min ET','Max weak','Min delivered','OpenML C /394','CC18 C /72','Beyond C /98','Arena C /38','Rows C /14','OpenML R /103','Beyond R /44','Arena R /13','Rows R /3'];
+let sort=7,dir=-1,page=0,rows=[],header=[];
+function cell(parent,type,value,css=''){let c=document.createElement(type);c.textContent=value;c.className=css;parent.append(c);return c}
+function render(reset=true){
+ if(reset)page=0;
+ const k=+$('period').value,v=$('view').value,m=$('mode').value,q=$('search').value.toLowerCase();
+ header=data[k][0];const ix=header.indexOf(m+v);
+ rows=data[k].slice(1).filter(r=>(v==='full'?(m!=='passing_'||+r[1]===k):+r[ix]===1)&&r[0].includes(q));
+ const column=i=>i>=7&&m==='floor_'?i+9:i;
+ const j=column(sort);
+ rows.sort((a,b)=>dir*(j?+a[j]-b[j]:a[0].localeCompare(b[0]))||a[0].localeCompare(b[0]));
+ $('head').replaceChildren();$('body').replaceChildren();
+ const tr=cell($('head'),'tr','');
+ labels.forEach((s,i)=>{const th=cell(tr,'th','',[11,15].includes(i)?'row':'');const b=cell(th,'button',s+(sort===i?(dir===1?' ↑':' ↓'):''));b.onclick=()=>{dir=sort===i?-dir:(i===0||i===5?1:-1);sort=i;render()}});
+ for(const r of rows.slice(page*50,page*50+50)){
+  const line=cell($('body'),'tr','');
+  labels.forEach((_,i)=>{const x=r[column(i)];cell(line,'td',i===0?x:i===1?x+'/'+k:i<6?(+x*100).toFixed(2)+'%':i===6?+x:(+x).toFixed(3),
+    [11,15].includes(i)?'row':i===1?(+x===k?'good':'flag'):'')})
+ }
+ $('status').textContent=rows.length?rows.length.toLocaleString()+' recipes · '+(page*50+1)+'–'+Math.min(page*50+50,rows.length):'No recipes meet this filter.';
+ $('prev').disabled=!page;$('next').disabled=(page+1)*50>=rows.length;$('export').disabled=!rows.length;
+ document.querySelector('.table').scrollTop=0;
+}
+for(const id of ['period','view','mode','search'])$(id).oninput=()=>render();
+$('prev').onclick=()=>{page--;render(false)};$('next').onclick=()=>{page++;render(false)};
+$('export').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([[header,...rows].map(r=>r.join(',')).join('\n')+'\n'],{type:'text/csv'}));a.download='r0-'+$('period').value+'-'+$('mode').value+$('view').value+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
+render();
+</script></html>

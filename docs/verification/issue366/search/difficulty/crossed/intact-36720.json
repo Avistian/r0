@@ -1,0 +1,74 @@
+{
+ "counts": {
+  "attempts": 1200,
+  "scored": 1200,
+  "failures": 0,
+  "accepted": 1155,
+  "delivered": 1155,
+  "clf": 800,
+  "clf_pass": 797,
+  "weak": 7,
+  "weak_accepted": 4,
+  "ceiling_n": 0,
+  "raw_ceiling": null,
+  "ceiling": null,
+  "gbdt": 0.635045,
+  "after": 0.660264,
+  "rank": 0.585556,
+  "missing": 0.003135,
+  "worker_s": 343.4048,
+  "accepted_s": 326.9234,
+  "delivered_per_worker_s": 3.3634,
+  "median_s": 0.087,
+  "peak_kib": 480596
+ },
+ "before": {
+  "classification": {
+   "n": 800,
+   "coverage": 0.855,
+   "inside": 0.7825,
+   "outside_learnable": 0.215
+  },
+  "regression": {
+   "n": 400,
+   "coverage": 0.8475,
+   "inside": 0.7775,
+   "outside_learnable": 0.1525
+  }
+ },
+ "after": {
+  "classification": {
+   "n": 550,
+   "coverage": 0.872727,
+   "inside": 0.789091,
+   "outside_learnable": 0.209091
+  },
+  "regression": {
+   "n": 313,
+   "coverage": 0.86262,
+   "inside": 0.760383,
+   "outside_learnable": 0.182109
+  }
+ },
+ "checks": {
+  "tables": "PASS",
+  "pass_rate": "PASS",
+  "weak": "PASS",
+  "classification": "PASS",
+  "regression": "PASS"
+ },
+ "sensitivity": {
+  "classification": {
+   "q10": 0.8525452,
+   "mean": 0.8692727,
+   "behavior": 0.6463636363636364,
+   "joint": 0.7145454545454546
+  },
+  "regression": {
+   "q10": 0.8460061,
+   "mean": 0.85495205,
+   "behavior": 0.7412140575079872,
+   "joint": 0.805111821086262
+  }
+ }
+}

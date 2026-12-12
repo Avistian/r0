@@ -1,0 +1,111 @@
+{
+ "status": "HOLD",
+ "fallback": "0000000",
+ "leader": "2000000",
+ "checks": {
+  "36750": {
+   "gates": false,
+   "lower_tenth": false,
+   "behavior": true,
+   "regression": true
+  },
+  "36760": {
+   "gates": true,
+   "lower_tenth": true,
+   "behavior": true,
+   "regression": true
+  }
+ },
+ "freeze": "c5595d0aa866efcf7825aff3cdf8688685a96ba0e3f06d909178d3548b79b6f3",
+ "prior": "374f2da3b882d2df0ce6afb575e3b79edaae3d6c59d7d01e64ad02cb80562ba1",
+ "hashes": {
+  "36750/anchor.jsonl": "3e330f9a042264eed9b55653c1c396db4a3a5331ce819428dd0fb589c0fe9b0e",
+  "36750/choices.jsonl": "6ccadf87cb050f91387c72598975510fbd977d8f218ba485c94d9942db8b19c8",
+  "36750/baseline.jsonl": "8f8810830e187d4ea2ed54ece67708327d3b2905ef2c7e0f63a26884ffd6ebb7",
+  "36760/anchor.jsonl": "6554df30b5fa4e5ef868d6119f083560eba9499daf06c6d61594860e45c9f79a",
+  "36760/choices.jsonl": "edf62c002b1eb9e560a47a3cbae6dcff5c34f2b582c88d0ebc8aa3a973308dcd",
+  "36760/baseline.jsonl": "1df1447949115a4a8f30aedbfd72b59779f0b8de9a541aff83693a56a5bc1dfe"
+ },
+ "breadth": {
+  "36750": {
+   "structure": {
+    "cells": 425,
+    "entropy_effective": 279.29,
+    "collision_effective": 186.92,
+    "largest": 0.02083
+   },
+   "behavior": {
+    "cells": 331,
+    "entropy_effective": 208.44,
+    "collision_effective": 141.51,
+    "largest": 0.02431
+   },
+   "curve": [
+    [
+     100,
+     85,
+     76
+    ],
+    [
+     250,
+     177,
+     149
+    ],
+    [
+     500,
+     273,
+     221
+    ],
+    [
+     1152,
+     425,
+     331
+    ]
+   ],
+   "pair": [
+    54069,
+    54081
+   ]
+  },
+  "36760": {
+   "structure": {
+    "cells": 403,
+    "entropy_effective": 275.77,
+    "collision_effective": 191.4,
+    "largest": 0.01754
+   },
+   "behavior": {
+    "cells": 306,
+    "entropy_effective": 191.04,
+    "collision_effective": 132.8,
+    "largest": 0.02544
+   },
+   "curve": [
+    [
+     100,
+     79,
+     78
+    ],
+    [
+     250,
+     156,
+     140
+    ],
+    [
+     500,
+     257,
+     204
+    ],
+    [
+     1140,
+     403,
+     306
+    ]
+   ],
+   "pair": [
+    57660,
+    57672
+   ]
+  }
+ }
+}

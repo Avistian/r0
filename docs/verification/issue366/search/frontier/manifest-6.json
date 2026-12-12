@@ -1,0 +1,145 @@
+{
+ "panels": [
+  36710,
+  36720,
+  36730,
+  36740,
+  36750,
+  36760
+ ],
+ "candidates": 12881,
+ "all_primary": 0,
+ "best": {
+  "OpenML_classification": {
+   "mean": 273.70666666666665,
+   "tied": 3,
+   "example": "difficulty/2222220",
+   "passes": 2
+  },
+  "CC18_classification": {
+   "mean": 46.638333333333335,
+   "tied": 3,
+   "example": "difficulty/2222220",
+   "passes": 2
+  },
+  "BeyondArena_classification": {
+   "mean": 37.538333333333334,
+   "tied": 3,
+   "example": "difficulty/2222220",
+   "passes": 2
+  },
+  "TabArena_classification": {
+   "mean": 29.12,
+   "tied": 576,
+   "example": "visible/40022",
+   "passes": 5
+  },
+  "rows_classification": {
+   "mean": 9.21,
+   "tied": 36,
+   "example": "plus6/2201212",
+   "passes": 5
+  },
+  "OpenML_regression": {
+   "mean": 80.34333333333333,
+   "tied": 64,
+   "example": "visible/13553",
+   "passes": 4
+  },
+  "BeyondArena_regression": {
+   "mean": 21.251666666666665,
+   "tied": 1,
+   "example": "features",
+   "passes": 3
+  },
+  "TabArena_regression": {
+   "mean": 11.0,
+   "tied": 12881,
+   "example": "balanced6/0200000",
+   "passes": 5
+  },
+  "rows_regression": {
+   "mean": 1.2416666666666667,
+   "tied": 1,
+   "example": "native",
+   "passes": 0
+  }
+ },
+ "fronts": {
+  "metadata": {
+   "count": 28,
+   "sha256": "3aa1843376e54286a9128840d5cc94c8c6cc0f0499c9f8db75763ce35f47714d"
+  },
+  "floor_metadata": {
+   "count": 76,
+   "sha256": "eef83e89de3c455d68851486296224acefc47fb026faaaa9dffa4c4de635e172"
+  },
+  "passing_metadata": {
+   "count": 0,
+   "sha256": "a4e24865c6f5f7f1bb8224d6e012eac1e9afe53366befe3197f41beb8380e12b"
+  },
+  "rows": {
+   "count": 55,
+   "sha256": "98401b07aad80a3b2d75d8a06fded0a5eb57d80a4df21552410c2aed147a28b9"
+  },
+  "floor_rows": {
+   "count": 54,
+   "sha256": "d9752fe890a875275139b9df2eda7718f0bc07f1c64f08e6082bfa79071ee042"
+  },
+  "passing_rows": {
+   "count": 0,
+   "sha256": "a4e24865c6f5f7f1bb8224d6e012eac1e9afe53366befe3197f41beb8380e12b"
+  },
+  "all": {
+   "count": 126,
+   "sha256": "aead639ff1c8f6d28dc80b6d1d4a24b4ee9e5156cd3ae06287eeb7abd32860e2"
+  },
+  "floor_all": {
+   "count": 123,
+   "sha256": "dad79fa65dc102920771ce4b35ceb9763019d0925e9cc8f4c06cb1c946b4703b"
+  },
+  "passing_all": {
+   "count": 0,
+   "sha256": "a4e24865c6f5f7f1bb8224d6e012eac1e9afe53366befe3197f41beb8380e12b"
+  },
+  "classification": {
+   "count": 32,
+   "sha256": "a4801173a526b30cd6a67f1050f8b0ca63a496f67ad4af26a47da9aa04d56f93"
+  },
+  "floor_classification": {
+   "count": 70,
+   "sha256": "7fc116265094ad9fc07619855a54d0f701b1c03028aa0e0f89f2a8bb1c01f762"
+  },
+  "passing_classification": {
+   "count": 0,
+   "sha256": "a4e24865c6f5f7f1bb8224d6e012eac1e9afe53366befe3197f41beb8380e12b"
+  },
+  "regression": {
+   "count": 68,
+   "sha256": "e00228b1d4da2f71be9f2138996f145d7a13e2f7afd0790dc65e798e4076fceb"
+  },
+  "floor_regression": {
+   "count": 1585,
+   "sha256": "704af035a3ca006ece2f36f4091c07e354a3ad0032b1a2f4772d1a8662b79dbc"
+  },
+  "passing_regression": {
+   "count": 0,
+   "sha256": "a4e24865c6f5f7f1bb8224d6e012eac1e9afe53366befe3197f41beb8380e12b"
+  }
+ },
+ "full": "a236ea6f09253ac6dd4d572a4f2f9db7f4572fc4a57be278540adecde9518000",
+ "files": {
+  "external-36710.csv": "0340d99cb56db622eafc9c2bf696e989bb2308ad4938b98b535096325a23d567",
+  "synthetic-36710.csv": "123fc9063d8b7c9e672e566726b8265c42a19c59b1869c5ea5a323361d4fd012",
+  "external-36720.csv": "5cef82f82056023beb8c27c3264b32f69369d805f26b1e0f2c9cbb804d2b2dfc",
+  "synthetic-36720.csv": "2f8bc26a554f7a43fe3187cc86b246187a42f4698e013ac379c8b30cbae41692",
+  "external-36730.csv": "aba0f44dc29f7ec4c13799eff00cae891f32fadeae47ae4c449f30c7056da0f2",
+  "synthetic-36730.csv": "c0d2288f5d8b92e37bf6d43e0f1af981b9a37cb5e5c82b188d9c2dc662424ea4",
+  "external-36740.csv": "245382890e901f278c2df67cf210995c5f649a66c04f8d45c0650ba4f10df1d1",
+  "synthetic-36740.csv": "15ddc39d2293aa7474fdf404eeee38a12e1011167598bd8618bcb1f81818ea5d",
+  "external-36750.csv": "787ba403b9973f5d4ddb394b3fb05ed4d987ca0e3b470a33ef3f29359f6c4d18",
+  "synthetic-36750.csv": "fc97d003e623e9e22176733477256319ffd844c7492fa335c96962f2ff0552dc",
+  "external-36760.csv": "c30e73d4c449d371cffdd1546ebaf6dfcf22832cb1b389ba632157eb269e22bb",
+  "synthetic-36760.csv": "495ff7ad6ca2a9a1bc4e561dd4dd4802e5925c9926defdc84a22f755f49b045a"
+ }
+}
