@@ -336,6 +336,8 @@ from .lib.dataset_family import dataset_family_request as dataset_family_request
 from .lib.dataset_family import select_dataset_family as select_dataset_family
 from .lib.family_binding import construction_family_mechanism as construction_family_mechanism
 from .lib.family_components import dataset_family_components as dataset_family_components
+from .lib.mixture_table import MixtureTable as MixtureTable
+from .lib.mixture_table import mixture_numeric as mixture_numeric
 from .lib.ordered_observation_request import (
     OrderedObservationRequest as OrderedObservationRequest,
 )
@@ -343,3 +345,5 @@ from .lib.ordered_observation_request import (
     ordered_observation_request_from_dict as ordered_observation_request_from_dict,
 )
 from .lib.quality_retry import source_quality_request as source_quality_request
+from .lib.training_mixture import MixtureProposal as MixtureProposal
+from .lib.training_mixture import TrainingMixture as TrainingMixture
