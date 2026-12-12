@@ -36,7 +36,7 @@ def read(path):
     return json.loads(path.read_bytes())
 
 
-def verify_sources(o, j, records, elapsed, *, budget=2400, strata=False):
+def verify_sources(o, j, records, elapsed, *, budget=2400, strata=False, shifted=False):
     # Reopen the exact proposed sources, including refusals at the task filter.
     offsets = partition(j)[1]
     bank = o / f"bank{j}"
@@ -67,7 +67,10 @@ def verify_sources(o, j, records, elapsed, *, budget=2400, strata=False):
             sources[r["address"]] = (bank, r)
         expected = {r["address"] for r in routed}
         if strata:
-            from single import addresses
+            if shifted:
+                from exposure import addresses
+            else:
+                from single import addresses
 
             expected = {r["address"] for r in routed[:1080]} | set(addresses(j))
             for tag in ("wide", "shape"):
@@ -101,7 +104,7 @@ def verify_sources(o, j, records, elapsed, *, budget=2400, strata=False):
 
 
 def assess(o, choice, blocks, planned, prefix="confirm"):
-    budget = 1200 if prefix in ("routed", "single") else 2400
+    budget = 1200 if prefix in ("routed", "single", "exposure") else 2400
     name = "primary"
     rows = []
     missing = []
@@ -129,12 +132,16 @@ def assess(o, choice, blocks, planned, prefix="confirm"):
             records,
             profile["native_median_s"],
             budget=budget,
-            strata=prefix in ("strata", "dense", "history", "single"),
+            strata=prefix in ("strata", "dense", "history", "single", "exposure"),
+            shifted=prefix == "exposure",
         )
         seeds = list(partition(j)[1])
         reports = [read(d / f"{s}.json")[name] for s in seeds]
         if any(
-            profile[k] != v for k, v in gates([profile["counts"]], reports, budget=budget).items()
+            profile[k] != v
+            for k, v in gates(
+                [profile["counts"]], reports, budget=budget, shifted=prefix == "exposure"
+            ).items()
         ):
             raise ValueError("inconsistent gates")
         for s in seeds:
@@ -198,10 +205,10 @@ def assess(o, choice, blocks, planned, prefix="confirm"):
 
 
 def run(o, out, *, prefix="confirm"):
-    if prefix in ("history", "single"):
+    if prefix in ("history", "single", "exposure"):
         from historical_grid import freeze as history_freeze
 
-        choice = history_freeze(o, small=prefix == "single")
+        choice = history_freeze(o, small=prefix == "single", shifted=prefix == "exposure")
     elif prefix == "dense":
         from dense import freeze as dense_freeze
 
@@ -260,7 +267,7 @@ if __name__ == "__main__":
     p.add_argument("out", type=Path)
     mode = p.add_mutually_exclusive_group()
     p.set_defaults(prefix="confirm")
-    for tag in ("weighted", "routed", "strata", "dense", "history", "single"):
+    for tag in ("weighted", "routed", "strata", "dense", "history", "single", "exposure"):
         mode.add_argument("--" + tag, action="store_const", dest="prefix", const=tag)
     args = p.parse_args()
     run(args.root, args.out, prefix=args.prefix)

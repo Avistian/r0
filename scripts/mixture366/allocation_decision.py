@@ -10,10 +10,12 @@ from confirm import digest
 from robust_report import save
 
 
-def gates(counts, reports, *, budget=2400):
+def gates(counts, reports, *, budget=2400, shifted=False):
     if budget not in (1200, 2400):
         raise ValueError("unexpected proposal budget")
-    classes = budget * 2 // 3
+    if shifted and budget != 1200:
+        raise ValueError("invalid exposure budget")
+    classes = 824 if shifted else budget * 2 // 3
     for c in counts:
         if c["scored"] != budget or c["clf"] != classes or c["delivered"] != 1008:
             raise ValueError("unexpected population")

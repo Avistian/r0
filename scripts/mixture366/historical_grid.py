@@ -5,6 +5,7 @@ import csv
 import json
 from pathlib import Path
 
+import exposure
 import numpy as np
 import single
 from allocation import FLOORS, matrix, measure
@@ -25,10 +26,12 @@ def prior(o, w, j, data):
     return history(w, hashes)
 
 
-def screen(o, w, j, *, small=False):
-    prefix = "single" if small else "history"
+def screen(o, w, j, *, small=False, shifted=False):
+    variant = exposure if shifted else single
+    small = small or shifted
+    prefix = "exposure" if shifted else "single" if small else "history"
     fields = (*KEYS, "native", "label") if small else (*KEYS, "label")
-    offsets, panels, *data = (single.inventory if small else inventory)(o, w, j)
+    offsets, panels, *data = (variant.inventory if small else inventory)(o, w, j)
     reference, files = prior(o, w, j, data)
     folder = o / f"{prefix}-grid{j}"
     folder.mkdir()
@@ -36,7 +39,7 @@ def screen(o, w, j, *, small=False):
     counts = summary(raw)
     hashes = {}
     for task in TASKS:
-        choices = (single.options if small else options)(data, reference, task)
+        choices = (variant.options if small else options)(data, reference, task)
         pool = [r for r in raw if r["accepted"] and r["task"] == task]
         lookup = {r["address"]: i for i, r in enumerate(pool)}
         ids = np.array([[lookup[r["address"]] for r in rows] for rows in choices.values()])
@@ -67,11 +70,13 @@ def screen(o, w, j, *, small=False):
     )
 
 
-def freeze(o, blocks=DEVELOPMENT, *, preview=False, small=False):
-    prefix = "single" if small else "history"
+def freeze(o, blocks=DEVELOPMENT, *, preview=False, small=False, shifted=False):
+    variant = exposure if shifted else single
+    small = small or shifted
+    prefix = "exposure" if shifted else "single" if small else "history"
     fields = (*KEYS, "native", "label") if small else (*KEYS, "label")
     budget = 1200 if small else 2400
-    classes = budget * 2 // 3
+    classes = 824 if shifted else budget * 2 // 3
     if not preview and blocks != DEVELOPMENT:
         raise ValueError("incomplete development")
     panels = {t: [] for t in TASKS}
@@ -105,7 +110,7 @@ def freeze(o, blocks=DEVELOPMENT, *, preview=False, small=False):
                         x = np.array([float(r["primary"]), float(r["lower"])])
                         if (
                             key in scores
-                            or key[:-1] not in (single.GRID if small else SHAPES)
+                            or key[:-1] not in (variant.GRID if small else SHAPES)
                             or key[-1]
                             not in (
                                 range(len(SETTINGS) * (1 + TASKS.index(task)))
@@ -135,15 +140,18 @@ if __name__ == "__main__":
     mode = p.add_mutually_exclusive_group()
     mode.add_argument("--block", type=int, choices=range(DEVELOPMENT))
     mode.add_argument("--preview", type=int, choices=range(1, DEVELOPMENT + 1))
-    p.add_argument("--single", action="store_true")
+    variant = p.add_mutually_exclusive_group()
+    variant.add_argument("--single", action="store_true")
+    variant.add_argument("--exposure", action="store_true")
     args = p.parse_args()
     if args.block is not None:
-        screen(args.out, args.numeric, args.block, small=args.single)
+        screen(args.out, args.numeric, args.block, small=args.single, shifted=args.exposure)
     else:
         result = freeze(
             args.out,
             args.preview or DEVELOPMENT,
             preview=args.preview is not None,
             small=args.single,
+            shifted=args.exposure,
         )
         print({k: v for k, v in result.items() if k not in ("files", "reference", "settings")})

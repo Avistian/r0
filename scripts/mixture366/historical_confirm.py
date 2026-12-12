@@ -4,6 +4,7 @@ import argparse
 import json
 from pathlib import Path
 
+import exposure
 import single
 from confirm import digest
 from dense import inventory
@@ -15,11 +16,12 @@ from report import TASKS
 from shape_confirm import audit
 
 
-def delivery(data, reference, policy, *, small=False):
+def delivery(data, reference, policy, *, small=False, shifted=False):
+    variant = exposure if shifted else single
     key = tuple(policy[:-2])
     result = []
     for task, label in zip(TASKS, policy[-2:], strict=True):
-        candidate = (single.options if small else options)(
+        candidate = (variant.options if small or shifted else options)(
             data, reference, task, [key], [label]
         ).get((*key, label))
         if not candidate:
@@ -30,15 +32,17 @@ def delivery(data, reference, policy, *, small=False):
 
 def run(args):
     o, w, j = args.out, args.numeric, args.block
-    offsets, panels, *data = (single.inventory if args.single else inventory)(o, w, j)
+    variant = exposure if args.exposure else single
+    small = args.single or args.exposure
+    offsets, panels, *data = (variant.inventory if small else inventory)(o, w, j)
     reference, files = prior(o, w, j, data)
     if j < 12:
-        if args.single or args.sha != "pilot":
+        if small or args.sha != "pilot":
             raise ValueError("development is pilot only")
         policy = [48, 9, 12, 12, 0, 5]
         prefix = "history-pilot"
     else:
-        prefix = "single" if args.single else "history"
+        prefix = "exposure" if args.exposure else "single" if small else "history"
         path = o / f"{prefix}-lock.json"
         if digest(path) != args.sha:
             raise ValueError("changed historical choice")
@@ -48,7 +52,7 @@ def run(args):
             raise ValueError("changed reference or weights")
     regular = checked(o / f"bank{j}", w, j)[2]["breadth"]
     chosen = {"control": select(regular, packet(w))["mix-6"]}
-    chosen.update(delivery(data, reference, policy, small=args.single))
+    chosen.update(delivery(data, reference, policy, small=small, shifted=args.exposure))
     audit(
         args,
         o / f"{prefix}{j}",
@@ -58,7 +62,8 @@ def run(args):
         [r for part in data for r in part],
         offsets,
         panels,
-        budget=1200 if args.single else 2400,
+        budget=1200 if small else 2400,
+        shifted=args.exposure,
     )
 
 
@@ -71,5 +76,7 @@ if __name__ == "__main__":
     for key in ("cache", "openml"):
         p.add_argument(key, type=Path)
     p.add_argument("paths", nargs=3, type=Path)
-    p.add_argument("--single", action="store_true")
+    mode = p.add_mutually_exclusive_group()
+    mode.add_argument("--single", action="store_true")
+    mode.add_argument("--exposure", action="store_true")
     run(p.parse_args())

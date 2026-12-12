@@ -56,7 +56,7 @@ def proposals(o, j, regular, wide, shape):
     return rows, wide[:24], shape[:24]
 
 
-def options(data, prior, task, grid=GRID, labels=None):
+def options(data, prior, task, grid=GRID, labels=None, *, allocation=quotas):
     base, wide, shape = data
     rows = sorted(
         [r for r in base if r["accepted"] and r["task"] == task], key=lambda r: r["address"]
@@ -77,7 +77,9 @@ def options(data, prior, task, grid=GRID, labels=None):
             r for group, n in zip(groups, key[:4], strict=True) for r in group[: n * (2 - t) // 3]
         ]
         if len(extra) == sum(key[:4]) * (2 - t) // 3:
-            need = np.array(quotas(key[4])[t]) - np.bincount([role(r) for r in extra], minlength=3)
+            need = np.array(allocation(key[4])[t]) - np.bincount(
+                [role(r) for r in extra], minlength=3
+            )
             if np.all(need >= 0) and np.all(need <= np.bincount(roles, minlength=3)):
                 fixed[key] = (extra, need)
     choices = {}
