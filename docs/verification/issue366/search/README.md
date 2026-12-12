@@ -1,6 +1,8 @@
 # CPU challenger board for #366
 
-> **Latest leaderboard** Compare the [four-panel search and TabArena coverage](robust/README.md). The seven- and thirteen-family results below are historical.
+> **Latest results** Review [delivery quotas and TabArena width sensitivity](balance/README.md), [batch compatibility](balance/batching.md) and [the regression leader](effective/README.md). Production remains on hold.
+>
+> Earlier rounds include [breadth](breadth/README.md) and [the four-panel search](robust/README.md). The results below are historical.
 
 > **Subsequent round** The [full catalogue comparison](catalog/README.md) retains the original seven-family incumbent and adds a 13-family fallback. Results below belong to the earlier panel.
 

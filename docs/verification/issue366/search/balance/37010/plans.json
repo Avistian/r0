@@ -1,0 +1,32 @@
+{
+ "margin": {
+  "delivery": "231a2c604de059eb5ab82409887a456c7a19261f141318d9bf65923602ef4f74",
+  "selected_bytes": 279736014,
+  "peak_bytes": {
+   "4": 2156995,
+   "8": 3538301,
+   "16": 6094995,
+   "32": 10709288
+  }
+ },
+ "behavior": {
+  "delivery": "1eb18f2b052550a584caed5a273425feea5cee96281a4e81f7b24fdd02d35d47",
+  "selected_bytes": 280424989,
+  "peak_bytes": {
+   "4": 2137901,
+   "8": 3551321,
+   "16": 6525520,
+   "32": 11102521
+  }
+ },
+ "native": {
+  "delivery": "4e0b053ba92a79cc3f2fab06cb21c47d8a00b5d90b4b7c98da9991793c4c72a8",
+  "selected_bytes": 277225495,
+  "peak_bytes": {
+   "4": 1924234,
+   "8": 3687101,
+   "16": 5861623,
+   "32": 10707362
+  }
+ }
+}
