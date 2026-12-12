@@ -1,0 +1,11 @@
+{
+  "record_sha256": "9e2d84acc795b77e599d74818aa61fb3edd055f9cb55598600f6d21edc9f23d6",
+  "scores": {
+    "rmse": 1.0,
+    "mae": 1.0
+  },
+  "reserved_usd": "0.07",
+  "settled_usd": "UNKNOWN",
+  "claim_sha256": "06b8d454bd39ac336786b3a74f87a80f6d47daf130d68cdf1e539f4edcf67fa2",
+  "tracking_id": "result-control-1"
+}

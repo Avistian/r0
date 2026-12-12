@@ -77,3 +77,26 @@ record, predictions and resource receipt for every candidate, including
 failures. Reconcile estimates, reservations, measured usage and final
 charges in the results PR. Merges and any protected protocol edits require
 human review.
+
+## Reconstruct one decision and its result after all four PRs
+
+Run this in a checkout containing all four parts. The walkthrough uses
+the public run record, ledger and tracking interfaces from parts 1–3.
+
+```bash
+review=$(mktemp -d)
+python3 scripts/run_check.py python scripts/review_issue34.py "$review/control"
+cd "$review/control"
+cat results/leaderboard.csv results/budget-ledger.csv
+sha256sum claims/control-1.json results/runs/control-1.json
+cat spool/result-control-1/summary.json
+```
+
+Compare the two digests with [the retained reconstruction](verification/issue34/reconstruction.json).
+The script simulates a new control attempt under the approved **fixture**
+packet. It reuses the hand-worked prediction example with the proposal's
+seven-cent reservation. The training exposure is simulated. The evaluation
+has a single two-query task. Follow the claim embedded in the record back
+to the receipt and packet. MAE and RMSE both equal 1 and settlement stays
+UNKNOWN. The local summary exercises the export format without invoking an
+SDK. No optimizer, real approval or paid request is involved.
