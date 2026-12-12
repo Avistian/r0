@@ -47,7 +47,8 @@ def produce(job):
     from tabicl.prior import PriorDataset
     from tabicl.prior.graph_lib._config import PriorConfig
 
-    out, i = job
+    out, i, *shape = job
+    rows, context = shape or (1024, 614)
     path = out / f"{i:05d}"
     seed = 3660000 + i
     np.random.seed(seed)  # noqa: NPY002 - external sampler uses legacy global state
@@ -57,6 +58,8 @@ def produce(job):
     regression = i % 3 == 0
     start = time.monotonic()
     info = dict(index=i, seed=seed, source=PIN, width=width, regression=regression)
+    if shape:
+        info.update(rows=rows, context=context)
     try:
         # Keep the first returned table before ET selection. Internal graph retries are opaque.
         p = PriorDataset(
@@ -70,9 +73,9 @@ def produce(job):
             min_features=width,
             max_features=width,
             max_classes=10,
-            max_seq_len=1024,
-            min_train_size=614,
-            max_train_size=615,
+            max_seq_len=rows,
+            min_train_size=context,
+            max_train_size=context + 1,
             n_jobs=1,
             num_threads_per_generate=1,
             device="cpu",
@@ -81,8 +84,8 @@ def produce(job):
         x = x[0, :, : int(a[0])].numpy()
         y = y[0].numpy()
         if (
-            int(lengths[0]) != 1024
-            or int(t[0]) != 614
+            int(lengths[0]) != rows
+            or int(t[0]) != context
             or not (np.isfinite(x).all() and np.isfinite(y).all())
         ):
             raise ValueError("invalid native shape or values")
@@ -108,7 +111,9 @@ if __name__ == "__main__":
     parser.add_argument("--workers", type=int, default=5)
     parser.add_argument("--count", type=int, default=3600)
     parser.add_argument("--start", type=int, default=0)
+    parser.add_argument("--short-context", type=int, choices=(192, 256, 384))
     args = parser.parse_args()
+    shape = (args.short_context + 64, args.short_context) if args.short_context else ()
     if os.environ.get("PYTHONHASHSEED") != "0":
         parser.error("set PYTHONHASHSEED=0 before starting Python for upstream replay")
     args.out.mkdir(parents=True)
@@ -116,7 +121,7 @@ if __name__ == "__main__":
     with mp.get_context("fork").Pool(args.workers) as pool:
         for i, _ in enumerate(
             pool.imap_unordered(
-                produce, ((args.out, i) for i in range(args.start, args.start + args.count))
+                produce, ((args.out, i, *shape) for i in range(args.start, args.start + args.count))
             ),
             1,
         ):

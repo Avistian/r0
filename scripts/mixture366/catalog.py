@@ -18,7 +18,7 @@ from r0.modules.generation import TrainingMixture
 def evaluate(job):
     root, seed, i, *option = job
     hard = not option or option[0] == "argmax"
-    plan = TrainingMixture("control", seed=seed)
+    plan = TrainingMixture("control", seed, *option[1:])
     proposal = plan.proposal(i)
     path = root / "control" / f"{i:05d}"
     info = json.loads(path.with_suffix(".json").read_bytes())
@@ -26,6 +26,8 @@ def evaluate(job):
         info["seed"] != seed
         or info["index"] != i
         or info["family"] != proposal.family
+        or info["rows"] != proposal.rows
+        or info["context"] != proposal.context
         or info["width"] != proposal.width
         or info["classes"] != proposal.classes
     ):

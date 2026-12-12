@@ -14,9 +14,9 @@ from response import FAMILIES, SETTINGS, draw
 
 
 def score(job):
-    root, i, family, setting = job
+    root, i, family, setting, *shape = job
     start = time.monotonic()
-    info, t = draw(root, i, family, setting)
+    info, t = draw(root, i, family, setting, *shape)
     if t.accepted:
         t.episode()
     info.update(

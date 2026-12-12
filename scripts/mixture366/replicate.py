@@ -35,9 +35,9 @@ def recipes(folder):
     return result
 
 
-def requested(plans):
+def requested(plans, seed=SEED):
     wanted = {(f, k) for plan in plans.values() for f, mode, w in plan for k in range(w)}
-    src = TrainingMixture("control", seed=SEED)
+    src = TrainingMixture("control", seed=seed)
     ids = [i for i in range(1152) if (src.proposal(i).family, i // 576) in wanted]
     if len(ids) != len(wanted) * 12:
         raise ValueError("incomplete schedule")

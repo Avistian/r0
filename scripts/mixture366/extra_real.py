@@ -61,7 +61,7 @@ def frozen(root):
     )
 
 
-def contexts(cache, openml):
+def contexts(cache, openml, context=CONTEXT):
     # Existing nine CC18 tables plus two additional OpenML origins. Exclude bank
     # 44126 and HIGGS 23512 because their origins are already represented.
     for key in (*PANEL, 44120, 44125):
@@ -78,7 +78,7 @@ def contexts(cache, openml):
         features.remove(meta["default_target_attribute"])
         draws = []
         for seed in SEEDS:
-            ids = np.random.default_rng([seed, key]).choice(len(rows), CONTEXT, replace=False)
+            ids = np.random.default_rng([seed, key]).choice(len(rows), context, replace=False)
             cols = []
             for name in features:
                 col = rows[name][ids]
@@ -86,7 +86,7 @@ def contexts(cache, openml):
                     codes = np.unique(col, return_inverse=True)[1]
                     col = np.where(col == b"?", np.nan, codes)
                 cols.append(col)
-            draws.append(descriptors(np.column_stack(cols), CONTEXT))
+            draws.append(descriptors(np.column_stack(cols), context))
         yield TASKS[0], f"{meta['name']} ({key})", draws
     for i, name in enumerate(ARRAYS):
         tabred = i >= 3
@@ -113,9 +113,9 @@ def contexts(cache, openml):
             raise ValueError("Invalid train split")
         draws = []
         for seed in SEEDS:
-            idx = np.random.default_rng([seed, 366, i]).choice(ids, CONTEXT, replace=False)
+            idx = np.random.default_rng([seed, 366, i]).choice(ids, context, replace=False)
             x = np.column_stack([a[idx] for a in arrays]).astype(float)
-            draws.append(descriptors(x, CONTEXT))
+            draws.append(descriptors(x, context))
         yield task, name, draws
 
 

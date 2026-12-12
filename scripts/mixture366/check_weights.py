@@ -4,8 +4,11 @@ import unittest
 from collections import Counter
 from pathlib import Path
 
+import numpy as np
 import pytest
 from open_profiles import cell
+from replicate import requested
+from response import FAMILIES, response
 from screen import schedule
 from shortlist import assemble, blocks
 
@@ -49,6 +52,27 @@ class WeightChecks(unittest.TestCase):
             assert Counter(r["address"] % 12 for r in group) == dict.fromkeys(range(12), w)
         with pytest.raises(ValueError, match="invalid portfolio"):
             assemble(base, bank, [weights[0]] * 3)
+
+    def test_seed_controls_address_subset(self):
+        plan = {"pick": [("tree/soft-pruned", "argmax", 2), ("graph/tree", "argmax", 1)]}
+        for seed in (36660, 36670, 36680):
+            catalog = TrainingMixture("control", seed=seed, rows=256, context=192)
+            ids = requested(plan, seed)
+            counts = Counter((catalog.proposal(i).family, i % 12) for i in ids)
+            assert counts == {(f, j): w for f, _, w in plan["pick"] for j in range(12)}
+        assert requested(plan, 36660) != requested(plan, 36670)
+
+    def test_short_context_ignores_queries_when_fitting(self):
+        rng = np.random.default_rng(42)
+        x = rng.normal(size=(256, 8))
+        y = rng.integers(0, 3, size=256)
+        changed = x.copy()
+        changed[192:] = 100
+        for family in FAMILIES:
+            a, b = response(x, y, 4, family, 0, 192)
+            u, v = response(changed, y, 4, family, 0, 192)
+            np.testing.assert_equal(a[:192], u[:192])
+            np.testing.assert_equal(b[:192], v[:192])
 
     def test_open_cells(self):
         assert cell(4, 0) == (0, 0)

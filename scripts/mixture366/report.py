@@ -172,7 +172,7 @@ def support(panel, anchor, real, accepted, *, seed=366):
                 inside=avg(~outside),
                 outside_learnable=avg(outside & learnable),
             )
-            if task == TASKS[0]:
+            if task == TASKS[0] and real:
                 x = vector(real.values()) / scale
                 entry["cc18_hits"] = [
                     key

@@ -21,8 +21,8 @@ def timeout(*_):
 
 
 def produce(job):
-    profile, i, root, seconds, seed = job
-    proposal = TrainingMixture(profile, seed).proposal(i)
+    profile, i, root, seconds, seed, *shape = job
+    proposal = TrainingMixture(profile, seed, *shape).proposal(i)
     if profile == "diverse" and proposal.family == "graph/source-i2-tabiclv2":
         return "external"
     info = asdict(proposal)
