@@ -120,8 +120,11 @@ time and space; partial evidence is reported as incomplete.
 Ten seconds of each phase allowance is reserved for command cleanup. The
 retention allowance includes a fifteen-second final receipt/commit margin.
 These do not expand the provider function deadline. Every command runs under an
-owned Linux subreaper; detached descendants are terminated/reaped and cause a
-failure, including when their command leader exits successfully.
+owned Linux subreaper. After the command exits, the supervisor reaps already
+exited children and allows up to 0.5 seconds for helpers in the same process
+group, including Python’s multiprocessing resource tracker, to exit. Live
+detached descendants get no grace period. A surviving process triggers cleanup
+and exit 125 even if the command itself succeeded.
 
 Create `pricing.json` from your actual allocation quote. Replace every `null`:
 

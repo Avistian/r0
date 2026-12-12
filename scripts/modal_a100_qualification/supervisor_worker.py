@@ -25,6 +25,28 @@ def descendants() -> set[int]:
     return found
 
 
+def live_descendants_remain(stopped: list[bool]) -> bool:
+    # The leader has already been waited for. Group shutdown can leave dead
+    # grandchildren adopted by this subreaper, still listed in /proc.
+    deadline = time.monotonic() + 0.5
+    while True:
+        try:
+            pid, _ = os.waitpid(-1, os.WNOHANG)
+        except ChildProcessError:
+            return False
+        if pid:
+            continue
+        # The multiprocessing resource tracker exits on EOF after the leader.
+        # Only allow this grace period inside the original process group.
+        for child in descendants():
+            with suppress(ProcessLookupError):
+                if os.getpgid(child) != os.getpgrp():
+                    return True
+        if stopped[0] or time.monotonic() >= deadline:
+            return True
+        time.sleep(0.01)
+
+
 def main() -> int:
     libc = ctypes.CDLL(None, use_errno=True)
     prctl = libc.prctl
@@ -37,9 +59,9 @@ def main() -> int:
     process = subprocess.Popen(sys.argv[1:])
     while process.poll() is None and not stopped[0]:
         time.sleep(0.02)
-    interrupted = stopped[0]
     code = process.poll()
-    orphaned = bool(descendants()) if code is not None else False
+    orphaned = code is not None and not stopped[0] and live_descendants_remain(stopped)
+    interrupted = stopped[0]
     deadline = time.monotonic() + 5
     while descendants():
         for pid in descendants():
