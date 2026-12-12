@@ -1,0 +1,45 @@
+{
+ "primary": [
+  12,
+  6,
+  6,
+  6,
+  304,
+  3562,
+  32
+ ],
+ "common": 35100,
+ "perfect": 0,
+ "passing": 18,
+ "panels": 24,
+ "all_pass": false,
+ "worst": -0.04235074626865665,
+ "mean": 0.003956117756105738,
+ "et": 0.99375,
+ "weak": 0.00875,
+ "quality": true,
+ "weights": [
+  8.0,
+  1.0226,
+  1.2137,
+  0.8923,
+  1.0389,
+  1.0951,
+  1.1547,
+  1.0421
+ ],
+ "files": {
+  "route-grid0/receipt.json": "203458e8a1b80e125af64fc099792d79680cd1e374001782628e09e97ccf92aa",
+  "route-grid1/receipt.json": "2589937d3ca6c8467b8fbcb7eb51b8cae4a590e5f3886ec0a112fd74c95001c8",
+  "route-grid2/receipt.json": "37b53441e243f6ddc22b5ba9a9050c62572584df2a96db25cc4da09c174e5699",
+  "route-grid3/receipt.json": "fae16237d1eb36693a333036cd40f17f499a00ca6045c1cda928bf27a43104d4",
+  "route-grid4/receipt.json": "d5ea004ee77c4978a89b1642e27f70780799090576424739ab94a9af2c6a0581",
+  "route-grid5/receipt.json": "ccc9a33d2fd3aaf398c1220f6956854faac38534f67329b6d82694812d04ac04",
+  "route-grid6/receipt.json": "79fd3e17b1f261fb872267e0d8cfab5f774b39362ead28019178dfe6ee54cbfc",
+  "route-grid7/receipt.json": "3d4f26b4435d4863d22fcf28a2c8d84e02a828aee40b6c4500b860727f95198c",
+  "route-grid8/receipt.json": "7680830f4bba18d7245eab719b3381e6c63b167e8a964ed78b02a3ef29780bc4",
+  "route-grid9/receipt.json": "5db46c96d4e33bdb6d8437d58ac0b62132bd483b85e90eb0e9e6b93556d67632",
+  "route-grid10/receipt.json": "f42ebf5384493bd65bfdc0ffe8c479e11cc63a0add39b57cba46399ac90b8085",
+  "route-grid11/receipt.json": "3eabdc8b1e65df2aa58c26ada39c7bf488a95824af1e825ee5e5c4c8b65e359e"
+ }
+}

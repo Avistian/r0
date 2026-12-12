@@ -1,0 +1,38 @@
+{
+ "prior": {
+  "classification": {
+   "primary": 0.864504,
+   "lower": 0.8547711,
+   "behavior": 0.8239783435394122
+  },
+  "regression": {
+   "primary": 0.856698,
+   "lower": 0.8595015,
+   "behavior": 0.8654726487764322
+  },
+  "et": 0.993125,
+  "weak": 0.01,
+  "pass": true
+ },
+ "shared_addresses": 1008,
+ "prior_refined": {
+  "37200": {
+   "OpenML_classification": 304.83,
+   "CC18_classification": 57.03,
+   "BeyondArena_classification": 49.75,
+   "TabArena_classification": 29.0,
+   "OpenML_regression": 93.84,
+   "BeyondArena_regression": 23.95,
+   "TabArena_regression": 12.0
+  },
+  "37210": {
+   "OpenML_classification": 305.54,
+   "CC18_classification": 57.12,
+   "BeyondArena_classification": 50.03,
+   "TabArena_classification": 29.0,
+   "OpenML_regression": 93.97,
+   "BeyondArena_regression": 23.99,
+   "TabArena_regression": 12.0
+  }
+ }
+}

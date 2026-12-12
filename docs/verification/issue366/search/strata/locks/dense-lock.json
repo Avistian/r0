@@ -1,0 +1,39 @@
+{
+ "primary": [
+  48,
+  9,
+  12,
+  12,
+  7190
+ ],
+ "common": 468,
+ "passing": 21,
+ "worst": -0.014179104477611948,
+ "all_pass": false,
+ "perfect": 0,
+ "files": {
+  "dense-grid0/receipt.json": "607050f4beda8c861356e010b86f2ac32cb1b425d278ebc2ab3a865f70a7fc9c",
+  "dense-grid1/receipt.json": "eb6b7a680b986944752be0ebaac30cf17f798b17569b49064a26e8e894dffc76",
+  "dense-grid2/receipt.json": "21a7aa635b9560c8e60a01faddbe61966ba8505228d3e5619da770e7c415fea0",
+  "dense-grid3/receipt.json": "5eb9a876c83038d29940c2fc73c15e9b7960d92c3aaee805d49d4c2e3cb4f5ad",
+  "dense-grid4/receipt.json": "4f91da9e3e8fa64e931af4e2ae7007f4f50c0b5379ebdddb53b1fed234f81bf6",
+  "dense-grid5/receipt.json": "0052211475037eff73c890db3c8a7199234927419492fc12757666e9b890eeab",
+  "dense-grid6/receipt.json": "f26cae27fb6b50fe5d08eefaf0f9af017d6cbeea8216125277273905b6d078c2",
+  "dense-grid7/receipt.json": "8cf7a905bd24f41f0ec419965c8097aa05543d063dcf8fe573c5a92a2c891889",
+  "dense-grid8/receipt.json": "5bc9f4f0351e82ceb2f2498b5e8f15ca37fd41419494c7e7f78ff4b9c29ede4d",
+  "dense-grid9/receipt.json": "867a0fe9876533920fd6b965b7f4e7ee776abce817d286674fa1333feb69bbd7",
+  "dense-grid10/receipt.json": "497191412c1c99a61832b0f24b034477d934fced48aa9bd096d151924a5ddd27",
+  "dense-grid11/receipt.json": "0664cc03e078e074ee88ddcbe27ec65510a372505413e776facb7bca532b7998"
+ },
+ "quality": true,
+ "weights": [
+  10.0,
+  0.9828,
+  1.3834,
+  1.0673,
+  1.051,
+  1.1557,
+  0.9759,
+  0.8792
+ ]
+}

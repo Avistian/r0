@@ -1,0 +1,29 @@
+{
+ "native": {
+  "OpenML_classification": 222.0,
+  "CC18_classification": 41.0,
+  "BeyondArena_classification": 30.0,
+  "TabArena_classification": 29.0,
+  "OpenML_regression": 75.0,
+  "BeyondArena_regression": 20.0,
+  "TabArena_regression": 11.0
+ },
+ "control": {
+  "OpenML_classification": 278.28,
+  "CC18_classification": 47.33,
+  "BeyondArena_classification": 39.2,
+  "TabArena_classification": 29.0,
+  "OpenML_regression": 80.0,
+  "BeyondArena_regression": 20.0,
+  "TabArena_regression": 11.0
+ },
+ "primary": {
+  "OpenML_classification": 305.54,
+  "CC18_classification": 57.12,
+  "BeyondArena_classification": 50.03,
+  "TabArena_classification": 33.97,
+  "OpenML_regression": 93.97,
+  "BeyondArena_regression": 23.99,
+  "TabArena_regression": 12.0
+ }
+}
