@@ -9,13 +9,15 @@ import time
 import uuid
 from contextlib import suppress
 from pathlib import Path
-from typing import Any, cast
+from typing import Any, TextIO, cast
 
 from r0.modules.cli.lib.training_config import load_training_document
 from r0.modules.training import ExecutionBudget, memory_bytes, write_training_report
 
 
-def train_document(path: Path, out: Path, resume: Path | None = None) -> dict[str, Any]:
+def train_document(
+    path: Path, out: Path, resume: Path | None = None, *, progress: TextIO | None = None
+) -> dict[str, Any]:
     _, config = load_training_document(path)
     previous: dict[str, Any] | None = None
     remaining = config.max_wall_seconds
@@ -47,7 +49,22 @@ def train_document(path: Path, out: Path, resume: Path | None = None) -> dict[st
     missing_since: float | None = None
     budget_read_misses = 0
     worker_id = uuid.uuid4().hex
-    with (out / f"worker-{time.time_ns()}.log").open("w") as log:
+    log_path = out / f"worker-{time.time_ns()}.log"
+    with log_path.open("w") as log, log_path.open("rb") as reader:
+
+        def forward() -> None:
+            if progress is None:
+                return
+            while True:
+                offset = reader.tell()
+                line = reader.readline()
+                if not line.endswith(b"\n"):
+                    reader.seek(offset)
+                    return
+                if line.startswith(b"train step="):
+                    with suppress(OSError):
+                        print(line.decode(errors="replace"), end="", file=progress, flush=True)
+
         process = subprocess.Popen(
             args,
             stdout=log,
@@ -64,6 +81,7 @@ def train_document(path: Path, out: Path, resume: Path | None = None) -> dict[st
         )
         try:
             while process.poll() is None:
+                forward()
                 peak = max(peak, memory_bytes(process.pid))
                 if (
                     not requested_stop
@@ -108,6 +126,7 @@ def train_document(path: Path, out: Path, resume: Path | None = None) -> dict[st
                 with suppress(ProcessLookupError):
                     os.killpg(process.pid, signal.SIGKILL)
             process.wait()
+            forward()
     report_path = out / "report.json"
     report: dict[str, Any] = {}
     fresh_report = False

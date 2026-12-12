@@ -353,3 +353,5 @@ original regression generator, so both views remain reproducible from the same s
 and task ID. Any supported regression generator can supply the underlying table.
 
 [Task delivery comparison](docs/task-delivery.md).
+
+[Watch training progress](docs/issue34-progress.md)

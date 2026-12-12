@@ -114,7 +114,9 @@ def run(argv: list[str], *, stdout: TextIO, stderr: TextIO) -> None:
         if args.version or args.hello or args.expected or args.shard is not None or args.source:
             parser.error("incompatible training options")
         try:
-            training_report = train_document(args.config, args.out, args.resume)
+            training_report = train_document(
+                args.config, args.out, args.resume, progress=None if args.quiet else stderr
+            )
         except (ValueError, TypeError, OSError) as error:
             parser.error(str(error))
         if not args.quiet:

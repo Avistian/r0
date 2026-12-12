@@ -3,6 +3,7 @@
 import importlib
 import json
 import os
+import sys
 import time
 from dataclasses import asdict
 from pathlib import Path
@@ -28,6 +29,11 @@ class Journal:
         source_identity: str,
     ) -> None:
         self.path, self.run_id, self.attempt_id = path, run_id, attempt_id
+        self.limit, self.interval = config.max_steps, config.log_every
+        self.window_start = 0.0
+        self.window_tasks = 0
+        self.window_loss = 0.0
+        self.window_steps = 0
         self.sink = sink
         self.buffer: list[dict[str, Any]] = []
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -78,6 +84,27 @@ class Journal:
 
     def step(self, record: dict[str, Any]) -> None:
         self.event("step", **record)
+        if self.window_steps == 0:
+            self.window_start = time.monotonic() - record["seconds"]
+        self.window_steps += 1
+        self.window_tasks += len(record["task_ids"])
+        self.window_loss += record["overall_loss"]
+        if record["step"] % self.interval == 0 or record["step"] == self.limit:
+            elapsed = max(time.monotonic() - self.window_start, 1e-9)
+            line = (
+                f"train step={record['step']}/{self.limit} "
+                f"loss={self.window_loss / self.window_steps:.6g} lr={record['learning_rate']:.4g} "
+                f"grad={record['gradient_norm']:.4g} tasks={record['tasks']} "
+                f"tasks/s={self.window_tasks / elapsed:.2f} "
+                f"steps/s={self.window_steps / elapsed:.2f} "
+                f"attempt={self.attempt_id[:8]}"
+            )
+            try:
+                print(line, file=sys.stderr, flush=True)
+            except OSError as error:
+                self.event("tracking_failure", error=type(error).__name__, phase="progress")
+            self.window_loss = 0.0
+            self.window_steps = self.window_tasks = 0
         self.buffer.append(record)
         if len(self.buffer) == 10:
             self.flush()
