@@ -76,3 +76,20 @@ the paired native reference and retain a hard-regression and shortcut audit.
 
 [Search and reproduction](run.md) · [First validation](first/result.json) ·
 [Common panel, previous recipes](repeat/result.json) · [Common panel, narrowed recipes](narrow/result.json)
+
+## Do the prediction problems look similar?
+
+Only partly. [Exploratory probe coverage](current/behavior.json) compares the
+joint pattern of GBDT, trees, ridge and nearest-neighbor query lifts. Median
+coverage of native classification and regression patterns was 54.1% and 79.7%
+for the leader, compared with 87.3% and 86.1% for the independent native sample.
+Augmenting the eight input descriptors with all four lifts gave 68.1% and 83.1%
+for the leader. A high feature match can hide a change in prediction difficulty.
+
+The diagnostic clips lifts to ±1 for distances, uses the same local third-neighbor
+radius with a .01 minimum scale for each lift, and reports medians over matched
+subsamples using seeds 366–385. The four raw median scores in the file follow
+the probe order above. The linear_close field counts ridge within .05 of GBDT
+or better. The anchor self-match is a sanity check. This analysis was added
+after ranking and did not influence the shortlist. Preserve the native reference
+and test for reliance on the shared sparse response before scaling.

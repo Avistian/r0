@@ -94,3 +94,9 @@ To reconstruct just the published board from a fresh clone use
 python scripts/mixture366/leaderboard.py /tmp/new-366-board \
     docs/verification/issue366/search/repeat docs/verification/issue366/search/narrow
 ```
+
+Reproduce the supplemental, post-selection probe comparison on the common panel.
+
+```bash
+python "$S/behavior.py" "$B" "$C" > "$B/current/behavior.json"
+```
