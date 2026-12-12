@@ -54,8 +54,12 @@ def supplement(o, j, row, wide):
     return probe(table.x, table.y, table.context, row["task"] == "classification")
 
 
-def run(o, w, j):
+def run(o, w, j, *, locked_development=False):
     folder = o / (f"history-pilot{j}" if j < 12 else f"history{j}")
+    if locked_development:
+        if j >= 12:
+            raise ValueError("reserved inventory")
+        folder = o / f"history-development{j}"
     bank = o / f"bank{j}"
     cache = bank / "interactions"
     stats = json.loads((folder / "stats.json").read_bytes())
@@ -101,5 +105,6 @@ if __name__ == "__main__":
     p.add_argument("out", type=Path)
     p.add_argument("numeric", type=Path)
     p.add_argument("block", type=int, choices=range(48))
+    p.add_argument("--locked-development", action="store_true")
     args = p.parse_args()
-    run(args.out, args.numeric, args.block)
+    run(args.out, args.numeric, args.block, locked_development=args.locked_development)

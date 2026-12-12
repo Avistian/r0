@@ -36,7 +36,9 @@ def run(args):
     small = args.single or args.exposure
     offsets, panels, *data = (variant.inventory if small else inventory)(o, w, j)
     reference, files = prior(o, w, j, data)
-    if j < 12:
+    if args.locked_development and j >= 12:
+        raise ValueError("reserved inventory")
+    if j < 12 and not args.locked_development:
         if small or args.sha != "pilot":
             raise ValueError("development is pilot only")
         policy = [48, 9, 12, 12, 0, 5]
@@ -50,6 +52,8 @@ def run(args):
         policy = choice["primary"]
         if files != choice["reference"] or list(map(list, SETTINGS)) != choice["settings"]:
             raise ValueError("changed reference or weights")
+    if args.locked_development:
+        prefix += "-development"
     regular = checked(o / f"bank{j}", w, j)[2]["breadth"]
     chosen = {"control": select(regular, packet(w))["mix-6"]}
     chosen.update(delivery(data, reference, policy, small=small, shifted=args.exposure))
@@ -79,4 +83,5 @@ if __name__ == "__main__":
     mode = p.add_mutually_exclusive_group()
     mode.add_argument("--single", action="store_true")
     mode.add_argument("--exposure", action="store_true")
+    p.add_argument("--locked-development", action="store_true")
     run(p.parse_args())

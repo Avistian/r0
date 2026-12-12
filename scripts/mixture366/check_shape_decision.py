@@ -23,3 +23,18 @@ class Decision(unittest.TestCase):
             assert verdict({**common, k: False}) == "HOLD"
             assert verdict({**common, k: None}) == "HOLD"
             assert verdict({key: value for key, value in common.items() if key != k}) == "HOLD"
+
+    def test_require_the_same_single_inventory_for_volume_and_shapes(self):
+        from shape_decision import v5_volume
+
+        row = dict(delivered=1008, attempts=1200, wide=12, narrow=8, masked=18, dependent_masks=3)
+        assert v5_volume([row, row])
+        assert not v5_volume([])
+        for key, value in (
+            ("delivered", 999),
+            ("attempts", 2400),
+            ("wide", 0),
+            ("narrow", 0),
+            ("dependent_masks", 0),
+        ):
+            assert not v5_volume([row, dict(row, **{key: value})])

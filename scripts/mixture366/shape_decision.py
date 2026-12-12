@@ -32,6 +32,15 @@ def verdict(checks):
     return "GO" if checks.keys() == REQUIRED and all(v is True for v in checks.values()) else "HOLD"
 
 
+def v5_volume(rows):
+    return bool(rows) and all(
+        r["attempts"] == 1200
+        and 1000 <= r["delivered"] <= 1200
+        and min(r["wide"], r["narrow"], r["masked"], r["dependent_masks"]) > 0
+        for r in rows
+    )
+
+
 def read(path):
     return json.loads(path.read_bytes())
 
@@ -135,6 +144,13 @@ def assess(o, choice, blocks, planned, prefix="confirm"):
             strata=prefix in ("strata", "dense", "history", "single", "exposure"),
             shifted=prefix == "exposure",
         )
+        selected = set(ids)
+        dependent_masks = sum(
+            r["identity"] in selected
+            and r["operation"] == "masked"
+            and r["features"]["missing"] > 0
+            for r in ledger(o / f"shape{j}/probe.jsonl")
+        )
         seeds = list(partition(j)[1])
         reports = [read(d / f"{s}.json")[name] for s in seeds]
         if any(
@@ -162,6 +178,10 @@ def assess(o, choice, blocks, planned, prefix="confirm"):
                     shares=profile["shares"] == [504, 96, 408],
                     delivered=len(ids),
                     attempts=len(records),
+                    wide=profile["wide"],
+                    narrow=profile["narrow"],
+                    masked=profile["masked"],
+                    dependent_masks=dependent_masks,
                     source_s=profile["native_median_s"],
                     california=delta["regression"]["california"],
                     house=delta["regression"]["house"],
@@ -191,15 +211,22 @@ def assess(o, choice, blocks, planned, prefix="confirm"):
         real=avg["classification"] > 0 and avg["regression"] >= 0,
         metadata=min(avg["cc18"], avg["arena"]) > 0,
     )
+    strict = dict(checks, volume=v5_volume(rows))
     return dict(
-        decision=verdict(checks),
-        checks=checks,
+        decision=verdict(strict),
+        fixed_delivery_screen=verdict(checks),
+        fixed_delivery_volume=checks["volume"],
+        v5_volume_and_shapes=strict["volume"],
+        checks=strict,
         missing=missing,
         panels=rows,
         mean_delta=avg,
         scope=(
             f"{budget}-draw CPU screen only. Timing covers pinned upstream generation. "
-            "Routing, I2, public API and learner checks are separate."
+            "The main decision requires 1200 draws and actual wide, narrow and "
+            "feature-dependent masked deliveries. The fixed-delivery screen checks "
+            "the 1000-delivery minimum alone for volume. Routing, I2, public API "
+            "and learner checks are separate."
         ),
     )
 
