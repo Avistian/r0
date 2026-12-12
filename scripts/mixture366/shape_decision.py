@@ -122,7 +122,7 @@ def assess(o, choice, blocks, planned, prefix="confirm"):
             records,
             profile["native_median_s"],
             budget=budget,
-            strata=prefix in ("strata", "dense"),
+            strata=prefix in ("strata", "dense", "history"),
         )
         seeds = list(partition(j)[1])
         reports = [read(d / f"{s}.json")[name] for s in seeds]
@@ -190,16 +190,18 @@ def assess(o, choice, blocks, planned, prefix="confirm"):
     )
 
 
-def run(o, out, *, weighted=False, routed=False, strata=False, dense=False):
-    if dense:
+def run(o, out, *, prefix="confirm"):
+    if prefix == "history":
+        from historical_grid import freeze as history_freeze
+
+        choice = history_freeze(o)
+    elif prefix == "dense":
         from dense import freeze as dense_freeze
 
         choice = dense_freeze(o)
-        prefix = "dense"
-    elif strata:
+    elif prefix == "strata":
         from class_audit import PILOT
 
-        prefix = "strata"
         stats = []
         for j in range(12):
             folder = o / f"strata{j}"
@@ -211,19 +213,18 @@ def run(o, out, *, weighted=False, routed=False, strata=False, dense=False):
             all_pass=all(s.get("pass", False) for s in stats),
             quality=all(s.get("et", 0) >= 0.90 and s.get("weak", 1) <= 0.03 for s in stats),
         )
-    elif routed:
+    elif prefix == "routed":
         from routed_lock import freeze as route_freeze
 
         choice = route_freeze(o)
-        prefix = "routed"
-    elif weighted:
+    elif prefix == "weighted":
         from weight_lock import freeze
 
         choice = freeze(o)
-        prefix = "weighted"
-    else:
+    elif prefix == "confirm":
         choice = lock(o)
-        prefix = "confirm"
+    else:
+        raise ValueError("invalid comparison")
     seen = set()
     blocks = []
     for j in range(48):
@@ -251,16 +252,8 @@ if __name__ == "__main__":
     p.add_argument("root", type=Path)
     p.add_argument("out", type=Path)
     mode = p.add_mutually_exclusive_group()
-    mode.add_argument("--weighted", action="store_true")
-    mode.add_argument("--routed", action="store_true")
-    mode.add_argument("--strata", action="store_true")
-    mode.add_argument("--dense", action="store_true")
+    p.set_defaults(prefix="confirm")
+    for tag in ("weighted", "routed", "strata", "dense", "history"):
+        mode.add_argument("--" + tag, action="store_const", dest="prefix", const=tag)
     args = p.parse_args()
-    run(
-        args.root,
-        args.out,
-        weighted=args.weighted,
-        routed=args.routed,
-        strata=args.strata,
-        dense=args.dense,
-    )
+    run(args.root, args.out, prefix=args.prefix)
