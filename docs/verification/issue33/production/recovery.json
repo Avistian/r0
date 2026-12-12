@@ -1,0 +1,118 @@
+{
+  "rejected-12288": {
+    "retained_manifest_cursors": [],
+    "events": {
+      "opened": 1,
+      "worker_started": 2,
+      "generation_started": 2,
+      "generation_failed": 1
+    },
+    "opens": [
+      0
+    ],
+    "durable_cursors": [],
+    "failures": [
+      {
+        "error": "ValueError: compact inventory exceeds storage allowance including staging",
+        "inflight": [
+          "0",
+          "1"
+        ]
+      }
+    ],
+    "remaining": 0,
+    "peak_published_archive_bytes": 0,
+    "selected": 0,
+    "reordered_positions": 0
+  },
+  "ready": {
+    "retained_manifest_cursors": [
+      60,
+      64
+    ],
+    "events": {
+      "opened": 3,
+      "worker_started": 4,
+      "generation_started": 79,
+      "produced": 78,
+      "batch_selected": 16,
+      "durable_checkpoint": 8,
+      "reclaim_authorized": 64,
+      "reclaimed": 64,
+      "generation_failed": 1
+    },
+    "opens": [
+      0,
+      28,
+      64
+    ],
+    "durable_cursors": [
+      12,
+      24,
+      28,
+      36,
+      52,
+      56,
+      60,
+      64
+    ],
+    "failures": [
+      {
+        "error": "rolling draw interrupted by close",
+        "inflight": [
+          "78"
+        ]
+      }
+    ],
+    "remaining": 14,
+    "peak_published_archive_bytes": 102869,
+    "selected": 64,
+    "reordered_positions": 0
+  },
+  "drained": {
+    "retained_manifest_cursors": [
+      92,
+      96
+    ],
+    "events": {
+      "opened": 3,
+      "worker_started": 6,
+      "generation_started": 96,
+      "produced": 96,
+      "batch_selected": 24,
+      "durable_checkpoint": 11,
+      "reclaim_authorized": 96,
+      "reclaimed": 96
+    },
+    "opens": [
+      0,
+      28,
+      64
+    ],
+    "durable_cursors": [
+      12,
+      24,
+      28,
+      32,
+      44,
+      56,
+      64,
+      68,
+      80,
+      92,
+      96
+    ],
+    "failures": [],
+    "remaining": 0,
+    "peak_published_archive_bytes": 102869,
+    "selected": 96,
+    "reordered_positions": 0,
+    "state": {
+      "matches": true,
+      "maximum_difference": 0.0,
+      "differences": []
+    },
+    "reported_peak_bytes": 121590,
+    "storage_bytes": 196608
+  }
+}
