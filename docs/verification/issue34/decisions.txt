@@ -1,0 +1,9 @@
+disabled 2 admission34.py: error: kill switch
+first 0 {"approval": "fixture-only", "attempt": 1, "candidate": "control", "ceiling_cents": 16, "exposure": {"query_targets": 4, "shapes": {"2x1": 2}, "tasks": 2}, "packet_sha256": "ff9bb1345b5a6d48df4c3511bdbc846b95d2fb5a9db3ff9ba00ffadd43d3fc27", "previous_cents": 0, "question": "Does increasing exposure reduce fixture MAE?", "receipt_sha256": "70a1954a397e056dba8952abebbaf5a64743a831a5206ab19743a25ab6d67bfc", "reserved_cents": 7, "stop_rule": "stop at the first time, cost or exposure limit"}
+duplicate 2 admission34.py: error: duplicate attempt or resume
+other 0 {"approval": "fixture-only", "attempt": 1, "candidate": "extra", "ceiling_cents": 16, "exposure": {"query_targets": 4, "shapes": {"2x1": 2}, "tasks": 2}, "packet_sha256": "ff9bb1345b5a6d48df4c3511bdbc846b95d2fb5a9db3ff9ba00ffadd43d3fc27", "previous_cents": 7, "question": "Does increasing exposure reduce fixture MAE?", "receipt_sha256": "70a1954a397e056dba8952abebbaf5a64743a831a5206ab19743a25ab6d67bfc", "reserved_cents": 7, "stop_rule": "stop at the first time, cost or exposure limit"}
+missing-failure 2 admission34.py: error: missing terminal failure receipt
+exhausted 2 admission34.py: error: retry budget exhausted
+changed-protocol 2 admission34.py: error: changed packet or protocol
+missing-spend 2 admission34.py: error: missing receipt: spend
+over-cap 2 admission34.py: error: cumulative reservations over ceiling

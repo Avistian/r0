@@ -1,0 +1,32 @@
+{
+  "approval": "fixture-only",
+  "cap_cents": 16,
+  "checks": {
+    "distribution_audit": {
+      "reference": "fixture-distribution_audit",
+      "status": "PASS"
+    },
+    "functional": {
+      "reference": "fixture-functional",
+      "status": "PASS"
+    },
+    "protocol_freeze": {
+      "reference": "fixture-protocol_freeze",
+      "status": "FROZEN"
+    },
+    "scientific_evidence": {
+      "reference": "fixture-scientific_evidence",
+      "status": "EXPLORATORY"
+    },
+    "source_fidelity": {
+      "reference": "fixture-source_fidelity",
+      "status": "PASS"
+    },
+    "spend": {
+      "reference": "fixture-spend",
+      "status": "AUTHORIZED"
+    }
+  },
+  "packet_sha256": "ff9bb1345b5a6d48df4c3511bdbc846b95d2fb5a9db3ff9ba00ffadd43d3fc27",
+  "protocol_sha256": "e05aefe5d49cbddd3c2a4b57db5904bca33e61b086391615b828f2cbacc9f1d0"
+}
