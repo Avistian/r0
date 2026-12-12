@@ -18,9 +18,11 @@ from screen import observation, schedule, score
 from r0.modules.generation import TrainingMixture
 
 
-def curved(x, y, i, family):
+def curved(x, y, i, family, *, classes=None):
     """Keep the upstream inputs and vary the role of nonlinear signal and label skew."""
     clf = bool(i % 3)
+    if classes is not None and (not clf or classes not in (2, 3)):
+        raise ValueError("invalid supplemental classes")
     if family == "graph-augmented" and not clf:
         return y
     rng = np.random.default_rng([36711, i])
@@ -51,7 +53,7 @@ def curved(x, y, i, family):
     signal += rng.uniform(0.03, 0.22) * rng.normal(size=len(x))
     if not clf:
         return signal
-    k = int(rng.integers(2, 11))
+    k = int(rng.integers(2, 11)) if classes is None else classes
     shares = 0.4 / k + 0.6 * rng.dirichlet(np.full(k, 1.5))
     edges = np.quantile(signal[:N], shares.cumsum()[:-1])
     return rng.permutation(k)[np.searchsorted(edges, signal)]

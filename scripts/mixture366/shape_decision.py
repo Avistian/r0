@@ -36,7 +36,7 @@ def read(path):
     return json.loads(path.read_bytes())
 
 
-def verify_sources(o, j, records, elapsed, *, budget=2400):
+def verify_sources(o, j, records, elapsed, *, budget=2400, strata=False):
     # Reopen the exact proposed sources, including refusals at the task filter.
     offsets = partition(j)[1]
     bank = o / f"bank{j}"
@@ -49,6 +49,12 @@ def verify_sources(o, j, records, elapsed, *, budget=2400):
         root = o / f"{family}{j}"
         for row in ledger(root / "probe.jsonl"):
             sources[row["address"]] = (root, row)
+    if strata:
+        from class_audit import verified
+
+        folder = o / f"wide{j}"
+        for r in verified(o, j, ledger(folder / "probe.jsonl")):
+            sources[r["address"]] = (folder, r)
     if budget == 1200:
         from routed_grid import load
 
@@ -110,7 +116,9 @@ def assess(o, choice, blocks, planned, prefix="confirm"):
             or len(ids) != profile["counts"]["delivered"]
         ):
             raise ValueError("unmatched delivery")
-        pinned = verify_sources(o, j, records, profile["native_median_s"], budget=budget)
+        pinned = verify_sources(
+            o, j, records, profile["native_median_s"], budget=budget, strata=prefix == "strata"
+        )
         seeds = list(partition(j)[1])
         reports = [read(d / f"{s}.json")[name] for s in seeds]
         if any(
@@ -177,8 +185,23 @@ def assess(o, choice, blocks, planned, prefix="confirm"):
     )
 
 
-def run(o, out, *, weighted=False, routed=False):
-    if routed:
+def run(o, out, *, weighted=False, routed=False, strata=False):
+    if strata:
+        from class_audit import PILOT
+
+        prefix = "strata"
+        stats = []
+        for j in range(12):
+            folder = o / f"strata{j}"
+            if read(folder / "choices.json")["policies"]["primary"] != list(PILOT):
+                raise ValueError("different class pilot")
+            stats.append(read(folder / "stats.json").get("primary", {}))
+        choice = dict(
+            primary=PILOT,
+            all_pass=all(s.get("pass", False) for s in stats),
+            quality=all(s.get("et", 0) >= 0.90 and s.get("weak", 1) <= 0.03 for s in stats),
+        )
+    elif routed:
         from routed_lock import freeze as route_freeze
 
         choice = route_freeze(o)
@@ -220,5 +243,6 @@ if __name__ == "__main__":
     mode = p.add_mutually_exclusive_group()
     mode.add_argument("--weighted", action="store_true")
     mode.add_argument("--routed", action="store_true")
+    mode.add_argument("--strata", action="store_true")
     args = p.parse_args()
-    run(args.root, args.out, weighted=args.weighted, routed=args.routed)
+    run(args.root, args.out, weighted=args.weighted, routed=args.routed, strata=args.strata)

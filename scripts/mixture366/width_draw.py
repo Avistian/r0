@@ -28,7 +28,7 @@ def wide(job):
     return produce(job, widths=WIDTHS)
 
 
-def probe(job, *, widths=WIDTHS):
+def probe(job, *, widths=WIDTHS, classes=None):
     root, i, f, k = job
     start = time.monotonic()
     path = root / "native" / str(i)
@@ -49,7 +49,7 @@ def probe(job, *, widths=WIDTHS):
         or hashlib.sha256(x.tobytes() + y.tobytes()).hexdigest() != info["sha256"]
     ):
         raise ValueError("changed source table")
-    target = curved(x, y, i, f)
+    target = curved(x, y, i, f, classes=classes)
     # Isolate this diagnostic identity from production, which limits proposals to 64.
     table = observe(
         x=x,
@@ -63,7 +63,7 @@ def probe(job, *, widths=WIDTHS):
         class_count=10,
         transform="unchanged",
         temperature=None,
-        identity="offline-curved-width-366",
+        identity="offline-curved-width-366" if classes is None else f"offline-wide-{classes}-366",
     )
     return observation(info, table, i, f, k, start)
 
