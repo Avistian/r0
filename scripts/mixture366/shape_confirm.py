@@ -31,7 +31,7 @@ def run(args):
     audit(args, o / f"confirm{j}", policies, chosen, regular, base + wide + shape, offsets, panels)
 
 
-def audit(args, dest, policies, chosen, regular, proposed, offsets, panels):
+def audit(args, dest, policies, chosen, regular, proposed, offsets, panels, *, budget=2400):
     j = args.block
     dest.mkdir()
     save(
@@ -63,7 +63,13 @@ def audit(args, dest, policies, chosen, regular, proposed, offsets, panels):
         save(dest / f"{seed}.json", report)
         reports.append(report)
     for name, row in stats.items():
-        row.update(gates([row["counts"]], [r[name] for r in reports]))
+        row.update(
+            gates(
+                [row["counts"]],
+                [r[name] for r in reports],
+                budget=2400 if name == "control" else budget,
+            )
+        )
     save(dest / "stats.json", stats)
     local = inputs(args)
     tables = expanded(args.cache, args.openml)

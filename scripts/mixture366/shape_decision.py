@@ -36,7 +36,7 @@ def read(path):
     return json.loads(path.read_bytes())
 
 
-def verify_sources(o, j, records, elapsed):
+def verify_sources(o, j, records, elapsed, *, budget=2400):
     # Reopen the exact proposed sources, including refusals at the task filter.
     offsets = partition(j)[1]
     bank = o / f"bank{j}"
@@ -49,6 +49,18 @@ def verify_sources(o, j, records, elapsed):
         root = o / f"{family}{j}"
         for row in ledger(root / "probe.jsonl"):
             sources[row["address"]] = (root, row)
+    if budget == 1200:
+        from routed_grid import load
+
+        routed = load(o, j)[0]
+        if routed[1080:] != [
+            r for tag in ("wide", "shape") for r in ledger(o / f"{tag}{j}/probe.jsonl")[:60]
+        ]:
+            raise ValueError("changed supplement")
+        for r in routed[:1080]:
+            sources[r["address"]] = (bank, r)
+        if {int(r["address"]) for r in records} != {r["address"] for r in routed}:
+            raise ValueError("different proposal addresses")
     times = []
     for record in records:
         i = int(record["address"])
@@ -69,13 +81,14 @@ def verify_sources(o, j, records, elapsed):
             raise ValueError("unmatched upstream source")
         times.append(info["seconds"])
     return bool(
-        len(set(r["address"] for r in records)) == 2400
+        len(set(r["address"] for r in records)) == budget
         and min(times) > 0
         and np.median(times) == elapsed
     )
 
 
 def assess(o, choice, blocks, planned, prefix="confirm"):
+    budget = 1200 if prefix == "routed" else 2400
     name = "primary"
     rows = []
     missing = []
@@ -92,15 +105,17 @@ def assess(o, choice, blocks, planned, prefix="confirm"):
             records = list(csv.DictReader(stream))
         ids = [r["identity"] for r in records if int(r["delivered"])]
         if (
-            len(records) != 2400
+            len(records) != budget
             or len(ids) != len(set(ids))
             or len(ids) != profile["counts"]["delivered"]
         ):
             raise ValueError("unmatched delivery")
-        pinned = verify_sources(o, j, records, profile["native_median_s"])
+        pinned = verify_sources(o, j, records, profile["native_median_s"], budget=budget)
         seeds = list(partition(j)[1])
         reports = [read(d / f"{s}.json")[name] for s in seeds]
-        if any(profile[k] != v for k, v in gates([profile["counts"]], reports).items()):
+        if any(
+            profile[k] != v for k, v in gates([profile["counts"]], reports, budget=budget).items()
+        ):
             raise ValueError("inconsistent gates")
         for s in seeds:
             real = read(d / f"{s}-real20.json")
@@ -156,14 +171,19 @@ def assess(o, choice, blocks, planned, prefix="confirm"):
         panels=rows,
         mean_delta=avg,
         scope=(
-            "Pooled CPU screen only. Timing covers pinned upstream generation. "
-            "The 1200-draw, I2, public API and learner checks are separate."
+            f"{budget}-draw CPU screen only. Timing covers pinned upstream generation. "
+            "Routing, I2, public API and learner checks are separate."
         ),
     )
 
 
-def run(o, out, *, weighted=False):
-    if weighted:
+def run(o, out, *, weighted=False, routed=False):
+    if routed:
+        from routed_lock import freeze as route_freeze
+
+        choice = route_freeze(o)
+        prefix = "routed"
+    elif weighted:
         from weight_lock import freeze
 
         choice = freeze(o)
@@ -197,6 +217,8 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("root", type=Path)
     p.add_argument("out", type=Path)
-    p.add_argument("--weighted", action="store_true")
+    mode = p.add_mutually_exclusive_group()
+    mode.add_argument("--weighted", action="store_true")
+    mode.add_argument("--routed", action="store_true")
     args = p.parse_args()
-    run(args.root, args.out, weighted=args.weighted)
+    run(args.root, args.out, weighted=args.weighted, routed=args.routed)

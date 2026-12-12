@@ -10,9 +10,12 @@ from confirm import digest
 from robust_report import save
 
 
-def gates(counts, reports):
+def gates(counts, reports, *, budget=2400):
+    if budget not in (1200, 2400):
+        raise ValueError("unexpected proposal budget")
+    classes = budget * 2 // 3
     for c in counts:
-        if c["scored"] != 2400 or c["clf"] != 1600 or c["delivered"] != 1008:
+        if c["scored"] != budget or c["clf"] != classes or c["delivered"] != 1008:
             raise ValueError("unexpected population")
     result = {}
     for task in ("classification", "regression"):
@@ -22,7 +25,8 @@ def gates(counts, reports):
             behavior=float(np.mean([p["sensitivity"][task]["behavior"] for p in reports])),
         )
     result.update(
-        et=min(c["clf_pass"] / 1600 for c in counts), weak=max(c["weak"] / 1600 for c in counts)
+        et=min(c["clf_pass"] / classes for c in counts),
+        weak=max(c["weak"] / classes for c in counts),
     )
     result["pass"] = (
         result["et"] >= 0.90
