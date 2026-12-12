@@ -59,7 +59,7 @@ def prepare(anchor, groups, task, seed):
     return evaluate
 
 
-def optimize(discovery, anchor, out):
+def optimize(discovery, anchor, out, narrowed=False):
     out.mkdir(parents=True)
     data = list(map(json.loads, discovery.read_text().splitlines()))
     if [(r["address"], r["family"], r["setting"]) for r in data] != list(schedule("discovery")):
@@ -74,7 +74,7 @@ def optimize(discovery, anchor, out):
         + "\n"
     )
     panels = [[prepare(anchor_rows, groups, task, 36610 + i) for i in range(6)] for task in TASKS]
-    rng = np.random.default_rng(36620)
+    rng = np.random.default_rng(36621 if narrowed else 36620)
     for profile in ("compact", "diverse"):
         candidates = []
         with (out / f"{profile}.jsonl").open("x") as f:
@@ -85,6 +85,21 @@ def optimize(discovery, anchor, out):
                     *(3 + rng.multinomial(82 - core, rng.dirichlet(np.full(6, 3.0)))).tolist(),
                 ]
                 indices = [3 * i + int(rng.integers(3)) for i in range(7)]
+                if narrowed:
+                    if profile == "compact":
+                        core = int(rng.integers(15, 26))
+                    factor = int(rng.integers(1, 4))
+                    weights = [
+                        core,
+                        *(
+                            3 + rng.multinomial(85 - core - factor, rng.dirichlet(np.full(5, 3.0)))
+                        ).tolist(),
+                        factor,
+                    ]
+                    # Keep the strongest native branch. Only one supplemental family gets
+                    # the intermediate setting. All others use the lowest masking rate.
+                    indices = [0, 5, 8, 11, 14, 17, 20]
+                    indices[int(rng.integers(1, 7))] -= 1
                 estimates = np.array([[fn(indices, weights) for fn in panel] for panel in panels])
                 clf, reg = estimates[:, :, 0].mean(axis=1)
                 outside = estimates[:, :, 1].mean()
@@ -132,9 +147,10 @@ def optimize(discovery, anchor, out):
         )
         plan = dict(
             profile=profile,
+            offset=3600 if narrowed else 0,
             weights=best["weights"],
             estimate=best,
-            feasible=sum(r["deficit"] == 0 for r in candidates),
+            feasible=sum(int(r["deficit"] == 0) for r in candidates),
             trials=len(candidates),
             settings=SETTINGS,
             discovery_sha256=hashlib.sha256(discovery.read_bytes()).hexdigest(),
@@ -148,5 +164,6 @@ if __name__ == "__main__":
     parser.add_argument("discovery", type=Path)
     parser.add_argument("anchor", type=Path)
     parser.add_argument("out", type=Path)
+    parser.add_argument("--narrowed", action="store_true")
     args = parser.parse_args()
-    optimize(args.discovery, args.anchor, args.out)
+    optimize(args.discovery, args.anchor, args.out, args.narrowed)

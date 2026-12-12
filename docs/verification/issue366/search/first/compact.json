@@ -1,0 +1,96 @@
+{
+ "profile": "compact",
+ "weights": [
+  [
+   "additive",
+   1,
+   19
+  ],
+  [
+   "quadratic",
+   1,
+   11
+  ],
+  [
+   "periodic",
+   1,
+   7
+  ],
+  [
+   "soft-routing",
+   1,
+   32
+  ],
+  [
+   "partition",
+   2,
+   27
+  ],
+  [
+   "factor",
+   2,
+   4
+  ]
+ ],
+ "estimate": {
+  "weights": [
+   [
+    "additive",
+    1,
+    19
+   ],
+   [
+    "quadratic",
+    1,
+    11
+   ],
+   [
+    "periodic",
+    1,
+    7
+   ],
+   [
+    "soft-routing",
+    1,
+    32
+   ],
+   [
+    "partition",
+    2,
+    27
+   ],
+   [
+    "factor",
+    2,
+    4
+   ]
+  ],
+  "clf": 0.8550000000000001,
+  "reg": 0.8383333333333334,
+  "et": 0.9991703056768558,
+  "weak": 0.0021418447866390867,
+  "outside": 0.2558333333333333,
+  "cost": 0.3161968475578875,
+  "deficit": 0
+ },
+ "feasible": 11,
+ "trials": 4096,
+ "settings": [
+  [
+   0.45,
+   0.18,
+   0.35
+  ],
+  [
+   0.22,
+   0.09,
+   0.15
+  ],
+  [
+   0.1,
+   0.04,
+   0.05
+  ]
+ ],
+ "discovery_sha256": "951858cedac0c410fb70d3ad7b105c8b9f310e66a13f0ef8c02d4ae97eefec35"
+}

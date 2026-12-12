@@ -13,9 +13,11 @@ def digest(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def read(root, name):
+def read(root, name, repeat_offset=0):
+    offset = json.loads((root / "plans" / "compact.json").read_bytes()).get("offset", 0)
     jobs = schedule(
-        name if name in ("anchor", "baseline", "paired") else root / "plans" / f"{name}.json"
+        name if name in ("anchor", "baseline", "paired") else root / "plans" / f"{name}.json",
+        max(offset, repeat_offset),
     )
     rows = list(map(json.loads, (root / f"{name}.jsonl").read_text().splitlines()))
     for r, (i, family, k) in zip(rows, jobs, strict=True):
@@ -49,9 +51,9 @@ def paired_effect(rows, original):
     )
 
 
-def audit(root, real_path, out):
-    panel = {n: read(root, n) for n in ("baseline", "paired", "compact", "diverse")}
-    anchor = read(root, "anchor")
+def audit(root, real_path, out, repeat_offset=0):
+    panel = {n: read(root, n, repeat_offset) for n in ("baseline", "paired", "compact", "diverse")}
+    anchor = read(root, "anchor", repeat_offset)
     real = json.loads(real_path.read_bytes())
     if set(real) != {"1590", "1461", "37", "31", "1489", "40701", "40975", "1067", "1464"}:
         raise ValueError("unexpected local real sample")
@@ -106,5 +108,6 @@ if __name__ == "__main__":
     parser.add_argument("root", type=Path)
     parser.add_argument("real", type=Path)
     parser.add_argument("out", type=Path)
+    parser.add_argument("--repeat-offset", type=int, choices=(0, 3600), default=0)
     args = parser.parse_args()
-    audit(args.root, args.real, args.out)
+    audit(args.root, args.real, args.out, args.repeat_offset)

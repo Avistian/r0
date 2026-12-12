@@ -132,7 +132,7 @@ def breadth(rows):
     return dict(structure=stats(structure), behavior=stats(behavior), curve=curves, pair=pair)
 
 
-def support(panel, anchor, real, accepted):
+def support(panel, anchor, real, accepted, *, seed=366):
     result = {name: {} for name in panel}
     for task in TASKS:
 
@@ -150,7 +150,7 @@ def support(panel, anchor, real, accepted):
             raise ValueError("insufficient common support")
 
         def sample(rows, size=size):
-            return [rows[i] for i in np.random.default_rng(366).permutation(len(rows))[:size]]
+            return [rows[i] for i in np.random.default_rng(seed).permutation(len(rows))[:size]]
 
         def vector(features):
             return np.array([[f[k] for k in KEYS] for f in features])

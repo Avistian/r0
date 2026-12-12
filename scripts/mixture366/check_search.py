@@ -9,6 +9,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 from confirm import paired_effect
+from leaderboard import build
 from report import gates
 from response import FAMILIES, SETTINGS, N, response
 from screen import schedule
@@ -53,6 +54,18 @@ class SearchChecks(unittest.TestCase):
             plan.write_text(json.dumps(recipe))
             with pytest.raises(ValueError, match="invalid response weights"):
                 list(schedule(plan))
+
+    def test_ranking_retains_the_incumbent_and_refuses_mixed_panels(self):
+        directory = Path(__file__).resolve().parents[2] / "docs/verification/issue366/search"
+        with tempfile.TemporaryDirectory() as folder:
+            out = Path(folder) / "standings"
+            build([directory / "narrow", directory / "repeat"], out)
+            for name in ("best.json", "standings.json"):
+                assert (out / name).read_bytes() == (directory / "current" / name).read_bytes()
+            with pytest.raises(ValueError, match="mismatched comparison panel"):
+                build([directory / "first", directory / "narrow"], Path(folder) / "bad")
+            with pytest.raises(ValueError, match="duplicate contender"):
+                build([directory / "repeat"] * 2, Path(folder) / "dup")
 
     def test_reject_unmatched_pairs_and_gate_boundaries(self):
         with pytest.raises(ValueError, match="unmatched upstream"):

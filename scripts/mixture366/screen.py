@@ -40,7 +40,7 @@ def score(job):
     return info
 
 
-def schedule(name):
+def schedule(name, offset=0):
     if name == "discovery":
         rng = np.random.default_rng(36603)
         for block in range(0, 2400, 84):
@@ -51,7 +51,7 @@ def schedule(name):
                         for k in range(len(SETTINGS)):
                             yield i, str(family), k
     elif name in ("anchor", "baseline", "paired"):
-        start = {"anchor": 3600, "baseline": 4800, "paired": 6000}[name]
+        start = offset + {"anchor": 3600, "baseline": 4800, "paired": 6000}[name]
         for i in range(start, start + 1200):
             yield i, "native", 0
     else:
@@ -60,13 +60,17 @@ def schedule(name):
         profile = plan["profile"]
         if profile not in ("compact", "diverse") or tuple(map(tuple, plan["settings"])) != SETTINGS:
             raise ValueError("unrecognized search profile")
-        expected = FAMILIES if profile == "diverse" else FAMILIES[1:]
+        first = plan.get("offset", 0)
+        if offset < first:
+            raise ValueError("incorrect validation partition")
+        expected = FAMILIES if profile == "diverse" or first else FAMILIES[1:]
         if (
             tuple(f for f, k, w in weights) != expected
             or any(
                 type(w) is not int or w < 1 or type(k) is not int or k not in range(len(SETTINGS))
                 for f, k, w in weights
             )
+            or (profile == "compact" and first and not 15 <= weights[0][2] <= 25)
             or (profile == "diverse" and not 50 <= weights[0][2] <= 60)
         ):
             raise ValueError("invalid response weights")
@@ -75,7 +79,7 @@ def schedule(name):
             if len(names) != 100:
                 raise ValueError("bad weight sum")
             for j, pos in enumerate(np.random.default_rng([36604, slot]).permutation(100)):
-                yield 6000 + slot + 12 * j, *names[pos]
+                yield offset + 6000 + slot + 12 * j, *names[pos]
 
 
 if __name__ == "__main__":
@@ -85,10 +89,11 @@ if __name__ == "__main__":
     parser.add_argument("plan")
     parser.add_argument("out", type=Path)
     parser.add_argument("--workers", type=int, default=8)
+    parser.add_argument("--offset", type=int, choices=(0, 3600), default=0)
     args = parser.parse_args()
     with args.out.open("x") as f, mp.get_context("fork").Pool(args.workers) as pool:
         for i, r in enumerate(
-            pool.imap(score, ((args.root, *job) for job in schedule(args.plan))), 1
+            pool.imap(score, ((args.root, *job) for job in schedule(args.plan, args.offset))), 1
         ):
             print(json.dumps(r, allow_nan=False), file=f, flush=True)
             if i % 500 == 0:
