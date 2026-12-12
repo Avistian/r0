@@ -101,3 +101,7 @@ the winner. The replay file pins the external archive, proposal weights,
 decision, transfer sensitivity and delivery hashes. The scorecard lists
 ordinary and reserved results side by side. The two panels in each inventory
 share the selected tasks, so treat this as two delivery replicates.
+
+Run `python "$S/numeric_metrics.py" "$W"` to reconstruct the extended
+quality, cost, behavior and structural metrics table from the delivery
+records and fresh panel reports.
