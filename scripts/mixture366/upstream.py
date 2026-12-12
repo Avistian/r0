@@ -43,7 +43,7 @@ def install(root):
     torch.set_num_threads(1)
 
 
-def produce(job):
+def produce(job, *, widths=(8, 16, 32, 64)):
     from tabicl.prior import PriorDataset
     from tabicl.prior.graph_lib._config import PriorConfig
 
@@ -54,7 +54,7 @@ def produce(job):
     np.random.seed(seed)  # noqa: NPY002 - external sampler uses legacy global state
     random.seed(seed)
     torch.manual_seed(seed)
-    width = (8, 16, 32, 64)[i % 4]
+    width = widths[i % 4]
     regression = i % 3 == 0
     start = time.monotonic()
     info = dict(index=i, seed=seed, source=PIN, width=width, regression=regression)
