@@ -117,7 +117,12 @@ def assess(o, choice, blocks, planned, prefix="confirm"):
         ):
             raise ValueError("unmatched delivery")
         pinned = verify_sources(
-            o, j, records, profile["native_median_s"], budget=budget, strata=prefix == "strata"
+            o,
+            j,
+            records,
+            profile["native_median_s"],
+            budget=budget,
+            strata=prefix in ("strata", "dense"),
         )
         seeds = list(partition(j)[1])
         reports = [read(d / f"{s}.json")[name] for s in seeds]
@@ -185,8 +190,13 @@ def assess(o, choice, blocks, planned, prefix="confirm"):
     )
 
 
-def run(o, out, *, weighted=False, routed=False, strata=False):
-    if strata:
+def run(o, out, *, weighted=False, routed=False, strata=False, dense=False):
+    if dense:
+        from dense import freeze as dense_freeze
+
+        choice = dense_freeze(o)
+        prefix = "dense"
+    elif strata:
         from class_audit import PILOT
 
         prefix = "strata"
@@ -244,5 +254,13 @@ if __name__ == "__main__":
     mode.add_argument("--weighted", action="store_true")
     mode.add_argument("--routed", action="store_true")
     mode.add_argument("--strata", action="store_true")
+    mode.add_argument("--dense", action="store_true")
     args = p.parse_args()
-    run(args.root, args.out, weighted=args.weighted, routed=args.routed, strata=args.strata)
+    run(
+        args.root,
+        args.out,
+        weighted=args.weighted,
+        routed=args.routed,
+        strata=args.strata,
+        dense=args.dense,
+    )

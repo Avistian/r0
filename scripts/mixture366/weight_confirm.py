@@ -23,18 +23,25 @@ def assemble(pool, choices, by_policy, policy):
 
 def run(args):
     o, w, j = args.out, args.numeric, args.block
-    path = o / "weight-lock.json"
+    prefix = "dense" if args.dense else "weighted"
+    path = o / ("dense-lock.json" if args.dense else "weight-lock.json")
     if digest(path) != args.sha:
         raise ValueError("changed classifier lock")
     policy = json.loads(path.read_bytes())["primary"]
-    offsets, panels, pool, choices, by_policy = selection(o, w, j)
+    if args.dense:
+        from dense import inventory
+
+        data = inventory(o, w, j)
+    else:
+        data = bank(o, w, j)
+    offsets, panels, pool, choices, by_policy = selection(o, w, j, inventory=data)
     regular = checked(o / f"bank{j}", w, j)[2]["breadth"]
-    base, wide, shape = bank(o, w, j)[2:]
+    base, wide, shape = data[2:]
     chosen = {"control": select(regular, packet(w))["mix-6"]}
     chosen.update(assemble(pool, choices, by_policy, policy))
     audit(
         args,
-        o / f"weighted{j}",
+        o / f"{prefix}{j}",
         {"primary": policy},
         chosen,
         regular,
@@ -53,4 +60,5 @@ if __name__ == "__main__":
     for key in ("cache", "openml"):
         p.add_argument(key, type=Path)
     p.add_argument("paths", nargs=3, type=Path)
+    p.add_argument("--dense", action="store_true")
     run(p.parse_args())

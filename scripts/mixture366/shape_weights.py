@@ -23,8 +23,8 @@ def reserve(parts, roles, extra):
     )
 
 
-def selection(o, w, j):
-    offsets, panels, base, wide, shape = bank(o, w, j)
+def selection(o, w, j, *, inventory=None):
+    offsets, panels, base, wide, shape = bank(o, w, j) if inventory is None else inventory
     regular = sorted(
         [r for r in base if r["accepted"] and r["task"] == "classification"],
         key=lambda r: r["address"],
