@@ -1,0 +1,21 @@
+{
+ "fields": [
+  "BeyondArena_classification",
+  "BeyondArena_regression",
+  "CC18_classification",
+  "OpenML_classification",
+  "OpenML_regression",
+  "TabArena_classification",
+  "TabArena_regression"
+ ],
+ "profiles": [
+  "dense",
+  "history",
+  "strata"
+ ],
+ "within_1200": [
+  "concentrated",
+  "exposure",
+  "route"
+ ]
+}

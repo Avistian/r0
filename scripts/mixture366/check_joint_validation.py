@@ -14,7 +14,7 @@ class Validation(unittest.TestCase):
             assert phase == ("development" if i < 12 else "reserved")
             starts.extend(o + 3600 for o in offsets.values())
         assert sorted(starts) == list(range(201600, 547200, 3600))
-        for i in (-1, 48):
+        for i in (-1, 64):
             with pytest.raises(ValueError, match="invalid block"):
                 partition(i)
 
@@ -43,3 +43,23 @@ class Comparison(unittest.TestCase):
         assert changes["delta"] == pytest.approx(0.1)
         with pytest.raises(ValueError, match="unmatched inventories"):
             paired(base, {0: 0.1, 1: 0.2, 3: 0.5})
+
+
+class Extension(unittest.TestCase):
+    def test_new_references_exclude_all_previous_and_supplemental_addresses(self):
+        starts = []
+        for j in range(48, 64):
+            phase, offsets = partition(j)
+            assert phase == "extension"
+            starts.extend(x + 3600 for x in offsets.values())
+        assert starts == list(range(720000, 835200, 3600))
+
+    def test_move_two_supplements_but_preserve_the_fixed_total(self):
+        from paired_shapes import split
+
+        key = (9, 3, 3, 6, 264)
+        assert split(key, 0) == (6, 2, 1, 3)
+        assert split(key, 1) == (3, 1, 2, 3)
+        assert tuple(a + b for a, b in zip(split(key, 0), split(key, 1), strict=True)) == key[:4]
+        with pytest.raises(ValueError, match="frozen"):
+            split((12, 3, 3, 6, 264), 0)

@@ -55,6 +55,6 @@ if __name__ == "__main__":
     warnings.filterwarnings("ignore", message="X does not have valid feature names")
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("out", type=Path)
-    p.add_argument("block", type=int, choices=range(48))
+    p.add_argument("block", type=int, choices=range(64))
     args = p.parse_args()
     run(args.out, args.block)

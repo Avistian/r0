@@ -1,5 +1,8 @@
 # Can width and class coverage improve at a fixed draw budget?
 
+**[Full confirmation is HOLD](confirmation/README.md).** One classification reference missed the floor.
+See the [final paired experiment](paired.md) for the separate extension.
+
 [The nine-wide recipe passed the first six reserved CPU references](six/README.md).
 [Fresh single-worker replay](six/replay/README.md) reproduced all three inventories.
 

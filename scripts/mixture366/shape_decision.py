@@ -132,14 +132,13 @@ def first_reserved(prefix):
     return {"concentrated": 24, "reduced": 32}.get(prefix, 12)
 
 
-def assess(o, choice, blocks, planned, prefix="confirm"):
+def assess(o, choice, blocks, planned, prefix="confirm", *, name="primary"):
     folder_tag = prefix
-    if prefix == "reduced":
+    if prefix in ("reduced", "paired"):
         prefix = "concentrated"
     budget = (
         1200 if prefix in ("routed", "single", "exposure", "balanced", "concentrated") else 2400
     )
-    name = "primary"
     rows = []
     missing = []
     for j in blocks:

@@ -57,7 +57,15 @@ def proposals(o, j, regular, wide, shape):
 
 
 def options(
-    data, prior, task, grid=GRID, labels=None, *, allocation=quotas, wide_priority=wide_order
+    data,
+    prior,
+    task,
+    grid=GRID,
+    labels=None,
+    *,
+    allocation=quotas,
+    wide_priority=wide_order,
+    reservations=None,
 ):
     base, wide, shape = data
     rows = sorted(
@@ -75,10 +83,9 @@ def options(
     ]
     fixed = {}
     for key in grid:
-        extra = [
-            r for group, n in zip(groups, key[:4], strict=True) for r in group[: n * (2 - t) // 3]
-        ]
-        if len(extra) == sum(key[:4]) * (2 - t) // 3:
+        counts = reservations(key, t) if reservations else tuple(n * (2 - t) // 3 for n in key[:4])
+        extra = [r for group, n in zip(groups, counts, strict=True) for r in group[:n]]
+        if len(extra) == sum(counts):
             need = np.array(allocation(key[4])[t]) - np.bincount(
                 [role(r) for r in extra], minlength=3
             )

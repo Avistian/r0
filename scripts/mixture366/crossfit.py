@@ -101,7 +101,7 @@ def run(o, w, j, *, reduced=False):
 
 
 def fit_blocks(j):
-    if j not in range(12) and j not in range(32, 48):
+    if j not in range(12) and j not in range(32, 64):
         raise ValueError("outside predeclared split")
     return [i for i in range(12) if i != j]
 

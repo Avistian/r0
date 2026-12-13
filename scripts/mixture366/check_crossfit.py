@@ -11,9 +11,9 @@ class Fit(unittest.TestCase):
 
         for j in range(12):
             assert set(fit_blocks(j)) == set(range(12)) - {j}
-        for j in range(32, 48):
+        for j in range(32, 64):
             assert set(fit_blocks(j)) == set(range(12))
-        for j in (-1, 12, 31, 48):
+        for j in (-1, 12, 31, 64):
             with pytest.raises(ValueError, match="split"):
                 fit_blocks(j)
 
