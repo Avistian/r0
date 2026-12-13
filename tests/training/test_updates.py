@@ -54,11 +54,28 @@ def test_deferred_metrics_and_fused_adamw_match_immediate_cpu_steps(tmp_path: Pa
         weight_decay=config.weight_decay,
         fused=False,
     )
+    # Isolate the optimizer from differences introduced by subsequent backward passes.
+    reference = Trainer(config, tmp_path / "same-gradients")
+    reference.optimizer = torch.optim.AdamW(
+        reference.model.parameters(),
+        lr=config.learning_rate,
+        weight_decay=config.weight_decay,
+        fused=False,
+    )
     expected: list[StepRecord] = []
     steps = []
     for i in range(3):
         expected.append(immediate.step())
         deferred.advance()
+        for left, right in zip(
+            deferred.model.parameters(), reference.model.parameters(), strict=True
+        ):
+            right.grad = None if left.grad is None else left.grad.detach().clone()
+        reference.optimizer.step()  # pyright: ignore[reportUnknownMemberType] -- upstream torch stub
+        for left, right in zip(
+            deferred.model.parameters(), reference.model.parameters(), strict=True
+        ):
+            torch.testing.assert_close(left, right, atol=1e-6, rtol=1e-5)
         lines = deferred.trace_path.read_text().splitlines() if deferred.trace_path.exists() else []
         rows = [json.loads(line) for line in lines]
         steps = [row for row in rows if row["event"] == "step"]
@@ -69,9 +86,18 @@ def test_deferred_metrics_and_fused_adamw_match_immediate_cpu_steps(tmp_path: Pa
     for (name, left), right in zip(
         deferred.model.named_parameters(), immediate.model.parameters(), strict=True
     ):
-        # Softmax cancels constant key shifts. Adam amplifies roundoff in this zero gradient.
-        atol = 3e-5 if name.endswith(".k.bias") else 1e-6
-        torch.testing.assert_close(left, right, atol=atol, rtol=1e-5)
+        # A constant key shift cancels in softmax. Its zero gradient picks up
+        # CPU-dependent roundoff in independent backward passes. Test its
+        # update above on identical gradients and its effect on all heads below.
+        if not name.endswith(".k.bias"):
+            torch.testing.assert_close(left, right, atol=1e-6, rtol=1e-5)
+    views = [e.predictor_view() for e in deferred.source.next_batch()]
+    with torch.no_grad():
+        actual = deferred.model.forward_batch(views)
+        baseline = immediate.model.forward_batch(views)
+    for result, target in zip(actual, baseline, strict=True):
+        torch.testing.assert_close(result.raw, target.raw, atol=1e-5, rtol=1e-5)
+        torch.testing.assert_close(result.values, target.values, atol=1e-5, rtol=1e-5)
     assert all(math.isfinite(row["gradient_norm"]) for row in steps)
 
 
