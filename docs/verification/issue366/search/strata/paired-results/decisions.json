@@ -1,0 +1,105 @@
+{
+ "files": {
+  "paired-decision-50.json": "d61234b40b87c480d004ae7ed55b1beda2b549e0631ab82796acad169c9726a0",
+  "paired-decision-63.json": "a6caafc67eb266233aa20c6e2e750d7c3456e1c038ada98e8ca93e549c164c0b",
+  "sources.json": "756645cbe86b9b5bd3e0298928f704107efc3740722d0c4c19571e38c4e320a3"
+ },
+ "results": {
+  "primary": {
+   "six_reference": {
+    "decision": "HOLD",
+    "checks": {
+     "complete": true,
+     "synthetic": true,
+     "shares": true,
+     "volume": true,
+     "source": true,
+     "speed": true,
+     "regression": true,
+     "real": false,
+     "metadata": true
+    },
+    "mean_delta": {
+     "california": 9.833333333333334,
+     "house": 35.666666666666664,
+     "classification": -22.833333333333332,
+     "regression": 45.5,
+     "cc18": 3.0933333333333315,
+     "arena": 2.3200000000000003
+    },
+    "missing": []
+   },
+   "full": {
+    "decision": "GO",
+    "checks": {
+     "complete": true,
+     "synthetic": true,
+     "shares": true,
+     "volume": true,
+     "source": true,
+     "speed": true,
+     "regression": true,
+     "real": true,
+     "metadata": true
+    },
+    "mean_delta": {
+     "california": 6.90625,
+     "house": 14.3125,
+     "classification": 28.65625,
+     "regression": 21.21875,
+     "cc18": 3.1112499999999996,
+     "arena": 2.2690625
+    },
+    "missing": []
+   }
+  },
+  "nine": {
+   "six_reference": {
+    "decision": "HOLD",
+    "checks": {
+     "complete": true,
+     "synthetic": true,
+     "shares": true,
+     "volume": true,
+     "source": true,
+     "speed": true,
+     "regression": true,
+     "real": false,
+     "metadata": true
+    },
+    "mean_delta": {
+     "california": 10.5,
+     "house": 35.166666666666664,
+     "classification": -21.166666666666668,
+     "regression": 45.666666666666664,
+     "cc18": 3.0933333333333315,
+     "arena": 2.3200000000000003
+    },
+    "missing": []
+   },
+   "full": {
+    "decision": "GO",
+    "checks": {
+     "complete": true,
+     "synthetic": true,
+     "shares": true,
+     "volume": true,
+     "source": true,
+     "speed": true,
+     "regression": true,
+     "real": true,
+     "metadata": true
+    },
+    "mean_delta": {
+     "california": 6.375,
+     "house": 11.9375,
+     "classification": 28.375,
+     "regression": 18.3125,
+     "cc18": 3.1187499999999995,
+     "arena": 2.27
+    },
+    "missing": []
+   }
+  }
+ }
+}

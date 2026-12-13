@@ -92,3 +92,12 @@ class Extension(unittest.TestCase):
         other[-1]["accepted"] = 0
         with pytest.raises(ValueError, match="different proposals"):
             changes(records, other)
+
+    def test_feature_advantage_uses_inventory_not_individual_resamples(self):
+        from paired_results import paired_differences
+
+        left = [dict(block=j, seed=2 * j + i, metric=2 * j + i) for j in (0, 1) for i in (0, 1)]
+        right = [dict(r, metric=1) for r in reversed(left)]
+        assert paired_differences(left, right, "metric") == [-0.5, 1.5]
+        with pytest.raises(ValueError, match="unpaired"):
+            paired_differences(left, right[:-1], "metric")

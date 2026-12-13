@@ -1,0 +1,77 @@
+{
+ "scope": "offline CPU candidate",
+ "upstream": "0dbff3ec8fc68c123c87af77b0ea8b25cd2d23f3",
+ "archive_sha256": "468df4deffffb6f386d16915a989dee93acd9f3373262a5ddf6927ca59952831",
+ "ranking_lock": "037d2309a974b92a810a258d5e4b4c46df8db234703420ec949902845d6522c4",
+ "policy": [
+  9,
+  3,
+  3,
+  6,
+  264,
+  2,
+  4,
+  "split"
+ ],
+ "inputs": "pinned upstream",
+ "rows": 1024,
+ "context": 614,
+ "proposals": {
+  "classification": 824,
+  "regression": 376
+ },
+ "deliveries": {
+  "classification": 654,
+  "regression": 354
+ },
+ "responses": {
+  "unchanged": 504,
+  "graph_augmented": 96,
+  "other": 408
+ },
+ "reservations": {
+  "classification": {
+   "wide": 6,
+   "narrow": 2,
+   "masked": 1,
+   "skewed": 3
+  },
+  "regression": {
+   "wide": 3,
+   "narrow": 1,
+   "masked": 2,
+   "skewed": 3
+  }
+ },
+ "scripts": {
+  "paired_shapes.py": "c05278776730618030332a508ddee885d859fe4dacfca052cc005d6807237572",
+  "crossfit.py": "381cbdc660d8b3c1188bd491fabf98b65ff323ab37d057a48e01b8482ed8ac0f",
+  "single.py": "82e836f751cbdc7fdad1e5f8ab02ec22aa8690045c4f2691beb104dfd2d96399",
+  "historical.py": "d0cf1af6383c852a7f73c0fa25e2fdc81d5f486f77a219b328b39c814260776a",
+  "stratified.py": "5c6e1fc76a406a473c3b96ecd07cf7310f7048f2f4e1b54d26a4a8b49a523d09",
+  "concentrated.py": "922686fe9bb714cfb991c8ad88e251c9e49affd7d05d75e4d9d0120e62a2ae39",
+  "routed_draw.py": "2d83a7231dc0728a0aa6395b0db1783bc07d2e16ba548b055b06ebff80471207",
+  "shape_joint.py": "85a124681f033c58bbad3eb9b7592fdb2499741aefd82a524d82881808e14fad",
+  "wide_joint.py": "6f9d84e718854cc55abceaa051811d577fbdd853871b4b1e9658b5e3548f08b8",
+  "robust_draws.py": "5bbdc15ed77415de311c8670c510e39e24b0c87f9307ba7797cd30cda40488f2",
+  "shape_decision.py": "97b774b6563de7c235aabc6575844250b94a9980e6352176b1e1c275d297c1b6"
+ },
+ "blocks": [
+  48,
+  49,
+  50,
+  51,
+  52,
+  53,
+  54,
+  55,
+  56,
+  57,
+  58,
+  59,
+  60,
+  61,
+  62,
+  63
+ ]
+}

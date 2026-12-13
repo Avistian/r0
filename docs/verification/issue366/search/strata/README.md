@@ -1,7 +1,9 @@
 # Can width and class coverage improve at a fixed draw budget?
 
-**[Full confirmation is HOLD](confirmation/README.md).** One classification reference missed the floor.
-See the [final paired experiment](paired.md) for the separate extension.
+**[GO on the full paired CPU screen](paired-results/README.md).**
+Both schedules passed all 32 new references. Their first six had a
+local classification shortfall. The [earlier full comparison](confirmation/README.md)
+remains HOLD after a classification coverage miss. See the [paired design](paired.md).
 
 [The nine-wide recipe passed the first six reserved CPU references](six/README.md).
 [Fresh single-worker replay](six/replay/README.md) reproduced all three inventories.
@@ -22,7 +24,8 @@ improvement or a production setup.
 | Wide class groups | 2,400 | Change the class count in three active width bands while holding the source arrays fixed |
 | Context routing | 1,200 | Assign response laws within one fixed inventory before applying the task filter |
 
-Each complete delivery has 672 classification and 336 regression tasks.
+The initial shape experiments deliver 672 classification and 336 regression tasks.
+The later balanced, nine-wide and paired schedules deliver 654 and 354.
 It includes 504 unchanged graph responses, 96 modified graph responses
 and 408 responses from other mechanisms. These counts describe the
 response law. The supplemental input arrays still originate from the
