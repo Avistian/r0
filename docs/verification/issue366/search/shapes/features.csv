@@ -1,0 +1,41 @@
+seed,task,table,width,candidate6,native
+37200,classification,adult (1590),14,5,4
+37200,classification,bank-marketing (1461),16,87,32
+37200,classification,diabetes (37),8,97,99
+37200,classification,credit-g (31),20,97,100
+37200,classification,phoneme (1489),5,99,100
+37200,classification,churn (40701),20,0,0
+37200,classification,car (40975),6,95,100
+37200,classification,kc1 (1067),21,56,34
+37200,classification,blood-transfusion-service-center (1464),4,0,0
+37200,classification,electricity (44120),7,42,6
+37200,classification,MagicTelescope (44125),10,99,100
+37200,classification,higgs-small,28,94,100
+37200,classification,ecom-offers,119,4,0
+37200,classification,homesite-insurance,299,0,0
+37200,classification,cmc,9,100,100
+37200,classification,winequality-red,11,95,99
+37200,classification,winequality-white,11,94,98
+37200,regression,california,8,53,47
+37200,regression,house,16,98,98
+37200,regression,sberbank-housing,392,0,0
+37210,classification,adult (1590),14,0,0
+37210,classification,bank-marketing (1461),16,74,6
+37210,classification,diabetes (37),8,98,100
+37210,classification,credit-g (31),20,97,100
+37210,classification,phoneme (1489),5,100,92
+37210,classification,churn (40701),20,100,100
+37210,classification,car (40975),6,99,100
+37210,classification,kc1 (1067),21,14,39
+37210,classification,blood-transfusion-service-center (1464),4,0,0
+37210,classification,electricity (44120),7,97,98
+37210,classification,MagicTelescope (44125),10,95,98
+37210,classification,higgs-small,28,90,95
+37210,classification,ecom-offers,119,0,8
+37210,classification,homesite-insurance,299,0,0
+37210,classification,cmc,9,65,73
+37210,classification,winequality-red,11,100,100
+37210,classification,winequality-white,11,100,100
+37210,regression,california,8,33,37
+37210,regression,house,16,80,81
+37210,regression,sberbank-housing,392,0,0

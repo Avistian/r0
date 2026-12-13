@@ -1,0 +1,101 @@
+{
+ "native": {
+  "OpenML_classification": 222.0,
+  "CC18_classification": 41.0,
+  "BeyondArena_classification": 30.0,
+  "TabArena_classification": 29.0,
+  "OpenML_regression": 75.0,
+  "BeyondArena_regression": 20.0,
+  "TabArena_regression": 11.0
+ },
+ "control": {
+  "OpenML_classification": 278.28,
+  "CC18_classification": 47.33,
+  "BeyondArena_classification": 39.2,
+  "TabArena_classification": 29.0,
+  "OpenML_regression": 80.0,
+  "BeyondArena_regression": 20.0,
+  "TabArena_regression": 11.0
+ },
+ "wide-0": {
+  "OpenML_classification": 283.87,
+  "CC18_classification": 48.29,
+  "BeyondArena_classification": 41.67,
+  "TabArena_classification": 29.0,
+  "OpenML_regression": 80.0,
+  "BeyondArena_regression": 20.0,
+  "TabArena_regression": 11.0
+ },
+ "wide-6": {
+  "OpenML_classification": 283.09,
+  "CC18_classification": 48.27,
+  "BeyondArena_classification": 41.51,
+  "TabArena_classification": 29.0,
+  "OpenML_regression": 80.0,
+  "BeyondArena_regression": 20.0,
+  "TabArena_regression": 11.0
+ },
+ "wide-12": {
+  "OpenML_classification": 282.77,
+  "CC18_classification": 48.27,
+  "BeyondArena_classification": 41.73,
+  "TabArena_classification": 29.0,
+  "OpenML_regression": 80.0,
+  "BeyondArena_regression": 20.0,
+  "TabArena_regression": 11.0
+ },
+ "wide-18": {
+  "OpenML_classification": 283.27,
+  "CC18_classification": 48.35,
+  "BeyondArena_classification": 41.84,
+  "TabArena_classification": 29.0,
+  "OpenML_regression": 80.0,
+  "BeyondArena_regression": 20.0,
+  "TabArena_regression": 11.0
+ },
+ "wide-24": {
+  "OpenML_classification": 296.14,
+  "CC18_classification": 53.0,
+  "BeyondArena_classification": 46.98,
+  "TabArena_classification": 29.0,
+  "OpenML_regression": 80.0,
+  "BeyondArena_regression": 20.0,
+  "TabArena_regression": 11.0
+ },
+ "wide-30": {
+  "OpenML_classification": 303.15,
+  "CC18_classification": 55.81,
+  "BeyondArena_classification": 48.16,
+  "TabArena_classification": 29.0,
+  "OpenML_regression": 80.0,
+  "BeyondArena_regression": 20.0,
+  "TabArena_regression": 11.0
+ },
+ "wide-36": {
+  "OpenML_classification": 305.44,
+  "CC18_classification": 56.71,
+  "BeyondArena_classification": 49.03,
+  "TabArena_classification": 29.0,
+  "OpenML_regression": 80.0,
+  "BeyondArena_regression": 20.0,
+  "TabArena_regression": 11.0
+ },
+ "wide-48": {
+  "OpenML_classification": 304.63,
+  "CC18_classification": 56.8,
+  "BeyondArena_classification": 48.37,
+  "TabArena_classification": 29.0,
+  "OpenML_regression": 92.35,
+  "BeyondArena_regression": 23.51,
+  "TabArena_regression": 11.96
+ },
+ "wide-60": {
+  "OpenML_classification": 302.98,
+  "CC18_classification": 56.7,
+  "BeyondArena_classification": 48.03,
+  "TabArena_classification": 29.0,
+  "OpenML_regression": 93.87,
+  "BeyondArena_regression": 23.96,
+  "TabArena_regression": 11.99
+ }
+}

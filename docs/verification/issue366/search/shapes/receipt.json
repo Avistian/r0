@@ -1,0 +1,28 @@
+{
+ "proposals": {
+  "attempts": 2400,
+  "scored": 2400,
+  "failures": 0,
+  "accepted": 2311,
+  "delivered": 0,
+  "clf": 1600,
+  "clf_pass": 1589,
+  "weak": 16,
+  "weak_accepted": 12,
+  "ceiling_n": 0,
+  "raw_ceiling": null,
+  "ceiling": null,
+  "gbdt": 0.656017,
+  "after": 0.690741,
+  "rank": 0.591362,
+  "missing": 0.005176,
+  "worker_s": 1024.0285,
+  "accepted_s": 997.0881,
+  "delivered_per_worker_s": 0.0,
+  "median_s": 0.096802,
+  "peak_kib": 862640
+ },
+ "policies": 432,
+ "missing": [],
+ "median_source_s": 0.09680190099606989
+}

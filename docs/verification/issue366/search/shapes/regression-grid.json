@@ -1,0 +1,19 @@
+{
+ "files": {
+  "regression-36710.npz": "177cb5f2fc35b668c5a0e242a851508261431daa75cc98a304f5a10427217495",
+  "regression-36720.npz": "f563033a95134cf1d9e1b7d1867fbdf03208a413fdaadb7486ccdbbc741076e0",
+  "regression-36730.npz": "9774fba0e36bdc8f6b4d66dc1d965a47e7eff0060ceb0eab77ded988ee29fa3c",
+  "regression-36740.npz": "99ad95b1e2dd29d51f79605c2ca5b2b6ba43cc61076b769a81d24cbc4d3e51d4",
+  "regression-36750.npz": "b3713c8a5047b83c472db486607dac891f43f71c734e418e92d9ae0d46c4a020",
+  "regression-36760.npz": "6da44c7d2b0a97ef626eb5dfe53376373deb8e15c4473a0e1392b13d354597c6"
+ },
+ "rows": 76800,
+ "passing": 76755,
+ "counts": {
+  "mean_all": 290,
+  "mean_passing": 290,
+  "floor_all": 55,
+  "floor_passing": 55
+ },
+ "board": "3dfa8b608ccc62291d78919c258099a9254e52de4864b6f64ce564fddeafef48"
+}
