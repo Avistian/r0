@@ -1,17 +1,27 @@
 # Which recipe should the learner comparison use?
 
-Use the **revised split** as the primary CPU candidate, with nine-wide
-retained as the closest alternative. Both passed the same 32-reference
-[paired screen](search/strata/paired-results/README.md). Their differences
-are small. No learner comparison establishes a winner. **Production HOLD.**
+Use **Revised split** as the primary CPU candidate. Keep Nine-wide
+and the 2,400-draw History mixture alongside it, with native and
+equal-weight controls and all open-data challengers in #367.
+**Production HOLD.** No learner comparison establishes a winner.
 
-For this candidate the feature source is the [pinned upstream CPU graph
-generator](search/strata/paired-results/recipe.json). This choice makes
-the measured recipe reproducible. It leaves the global default unchanged.
-The reconstructed I2 median was 4.243 seconds, above its 0.75-second gate.
-The two cores are not interchangeable.
+The [fresh test](confirmation/README.md) delivered 16,128 tasks
+and cleared 32/32 assigned synthetic comparisons. Native cleared
+30/32. Crossing each fresh inventory with every new anchor gave
+502/512. The [separate follow-up](confirmation/cross.md) on the
+same older blocks 48–63 gave History 512/512, Nine-wide 494/512
+and Revised split 490/512. History uses twice the proposal budget.
 
-## Acceptance review for #366
+The pinned upstream CPU graph generator supplies the feature arrays.
+[Offline preparation](https://github.com/Avistian/r0/pull/393)
+and learner adoption have separate scopes. The original reconstructed
+I2 median was 4.243 seconds. [Paired repeats](https://github.com/Avistian/r0/pull/394)
+reached 2.253 seconds with other project jobs idle, above the 0.75 s
+gate. The cores are not interchangeable. The [production audit](https://github.com/Avistian/r0/pull/391)
+and [real-benchmark inventory](https://github.com/Avistian/r0/pull/392)
+record the remaining evidence gaps.
+
+## Earlier acceptance review for #366
 
 | Check | Decision and evidence |
 | --- | --- |
@@ -28,7 +38,7 @@ The two cores are not interchangeable.
 ## Next experiments
 
 For [#367](https://github.com/Avistian/r0/issues/367), compare native,
-the old control and the primary on common support with matched training
+the old control and all three named candidates on common support with matched training
 budgets. Keep the [open-data leaders](https://github.com/Avistian/r0/pull/386)
 as exploratory arms. Breadth improves OpenML metadata support while
 requiring 2,400 proposals and failing three synthetic references. Account
