@@ -98,3 +98,55 @@ weights each dataset equally. It is not the primary score.
 The script flushes stderr immediately. It never writes raw rows, targets,
 prediction vectors, local paths or exception text into progress lines.
 Keep the separate JSON record for exact values, refusal details and hashes.
+
+## Calibration and local per-query audit
+
+Classification also reports r0 accuracy and top-label expected calibration
+error (`ece`). Following [V19](../../../validation-model.md), sort by maximum
+probability with stable ties, split into 15 equal-mass bins (fewer for fewer
+queries) and weight each absolute accuracy–confidence gap by its row share.
+Regression `mae` uses the same decoded predictions in original target units
+as RMSE. These companions do not affect selection. Their slice and overall
+means weight each applicable scored dataset equally.
+
+By default the CLI saves only the summary. To retain private evidence,
+choose an existing local directory outside the repository and any sync or
+artifact folder. Set `RUN` to a unique arm, training seed and step combination.
+Use fresh paths for each evaluation.
+
+```bash
+PYTHONPATH=src python scripts/mixture367/evaluate_arena.py \
+  --tables "$TABLES" --checkpoint "$CHECKPOINT" --arm "$ARM" \
+  --out "$LOCAL/$RUN.json" --queries "$LOCAL/$RUN.queries.json"
+sha256sum "$LOCAL/$RUN.json"
+```
+
+Record the summary file hash independently at evaluation time. Its
+`query_evidence.sha256` pins the exact private file bytes. The private file
+is created exclusively with mode 0600. It binds the canonical summary
+before adding `query_evidence`, the arm, run, seed, step, checkpoint and
+weights. For each evaluated dataset it contains source and split hashes,
+ordered positional query IDs, targets and predictions from all three
+predictors. Classification vectors follow the stored class order.
+It contains no predictor features or context rows. Keep this file local.
+Never include it in logs, artifact uploads or PRs.
+
+For two arms evaluated at the same training seed and step, set `REF` and
+`CAND` to their run names and supply the recorded summary hashes.
+
+```bash
+PYTHONPATH=src python scripts/mixture367/audit_queries.py \
+  --reference "$LOCAL/$REF.json" "$REF_SHA" "$LOCAL/$REF.queries.json" \
+  --candidate "$LOCAL/$CAND.json" "$CAND_SHA" "$LOCAL/$CAND.queries.json" \
+  --out "$LOCAL/$REF-vs-$CAND.json"
+```
+
+The [audit](../../../../scripts/mixture367/audit_queries.py) verifies both
+bindings, regenerates split IDs, checks targets, class order and baselines
+match, and recomputes Brier, RMSE, MAE, accuracy, ECE and normalized skill.
+Log loss comes from the pinned summary because logits are not retained.
+Deltas are candidate minus reference. Incomplete panels retain a null
+primary delta and return exit code 1. This verifies consistency with the
+pinned results. Check source ownership and training exposure separately.
+[Private evidence tests](../../../../tests/comparison/test_arena_queries.py)
+use authored CPU fixtures only.

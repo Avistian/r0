@@ -9,6 +9,8 @@ from pathlib import Path
 from statistics import fmean
 from typing import TYPE_CHECKING
 
+import numpy as np
+
 if TYPE_CHECKING:
     from r0.modules.model import TinyLearner
 
@@ -27,7 +29,7 @@ def _mean(values: Iterable[float]) -> float | None:
 
 
 def _metrics(rows: list[Document]) -> Document:
-    return dict(
+    metrics = dict(
         count=len(rows),
         mean_skill=_mean(r["skill"] for r in rows),
         mean_brier=_mean(r["r0"] for r in rows if r["task"] != "regression"),
@@ -35,6 +37,23 @@ def _metrics(rows: list[Document]) -> Document:
         mean_rmse=_mean(r["r0"] for r in rows if r["task"] == "regression"),
         win_rate=_mean(r["r0"] < r["boosted_tree"] for r in rows),
         mean_rank=_mean(r["rank"] for r in rows),
+    )
+
+    if any("ece" in r for r in rows):
+        for key in ("mae", "accuracy", "ece"):
+            metrics["mean_" + key] = _mean(r[key] for r in rows if r.get(key) is not None)
+    return metrics
+
+
+def top_label_ece(classes: list[str], targets: list[object], predictions: Array) -> float:
+    """V19. Split sorted top-label probabilities into 15 equal-mass bins."""
+    confidence = predictions.max(axis=1)
+    actual = np.asarray([classes.index(str(t)) for t in targets])
+    correct = predictions.argmax(axis=1) == actual
+    order = np.argsort(confidence, kind="stable")
+    bins = np.array_split(order, min(15, len(order)))
+    return math.fsum(abs(float(confidence[b].sum()) - int(correct[b].sum())) for b in bins) / len(
+        order
     )
 
 
@@ -76,7 +95,9 @@ def arena_summary(records: list[Document]) -> Document:
     return dict(primary=primary, overall=_metrics(valid), slices=slices, datasets=datasets)
 
 
-def evaluate_arena_table(table: ArenaTable, learner: TinyLearner) -> Document:
+def evaluate_arena_table(
+    table: ArenaTable, learner: TinyLearner, *, query_records: list[Document] | None = None
+) -> Document:
     """Evaluate every predictor on the same query IDs with context-only fits."""
     import torch
 
@@ -87,11 +108,10 @@ def evaluate_arena_table(table: ArenaTable, learner: TinyLearner) -> Document:
     classes, ids = list(view.classes), list(view.query_ids)
     metric = "brier" if classes else "rmse"
 
-    def loss(prediction_ids: list[str], values: Array) -> float:
-        scores = score(
+    def measures(prediction_ids: list[str], values: Array) -> Document:
+        return score(
             view.task_type, classes, ids, list(episode.query_targets), prediction_ids, values
         )
-        return scores[metric]
 
     context = dict(
         task=view.task_type,
@@ -103,22 +123,44 @@ def evaluate_arena_table(table: ArenaTable, learner: TinyLearner) -> Document:
     )
     queries = dict(row_ids=ids, values=[r.values for r in view.queries])
     losses: dict[str, float] = {}
+    baseline_values: Document = {}
     for name in ("simple", "boosted_tree"):
         baseline = Baseline(name)
         baseline.fit(context)
-        losses[name] = loss(*baseline.predict(queries))
+        baseline_ids, probabilities = baseline.predict(queries)
+        if baseline_ids != ids:
+            raise ValueError("baseline changed query order")
+        losses[name] = measures(ids, probabilities)[metric]
+        if query_records is not None:
+            baseline_values[name] = probabilities.tolist()
 
     with torch.inference_mode():
         pred = learner.forward(view)
     if pred.classes != view.classes or pred.query_ids != view.query_ids:
         raise ValueError("learner changed query or class order")
     values = pred.values.double().cpu()
-    losses["r0"] = loss(ids, (values if classes else values.squeeze(-1)).numpy())
+    predictions: Array = (values if classes else values.squeeze(-1)).numpy()
+    learner_scores = measures(ids, predictions)
+    losses["r0"] = learner_scores[metric]
     log_loss = None
     if classes:
         logits = pred.raw[:, : len(classes)].double().cpu()
         truth = torch.tensor([classes.index(str(t)) for t in episode.query_targets])
         log_loss = torch.nn.functional.cross_entropy(logits, truth).item()
+    if query_records is not None:
+        query_records.append(
+            dict(
+                did=table.spec.did,
+                task=view.task_type,
+                source_sha256=episode.source_task_id,
+                split_sha256=episode.episode_id,
+                classes=classes,
+                query_ids=ids,
+                targets=list(episode.query_targets),
+                r0=predictions.tolist(),
+                **baseline_values,
+            )
+        )
     return dict(
         **asdict(table.spec),
         task=view.task_type,
@@ -129,6 +171,9 @@ def evaluate_arena_table(table: ArenaTable, learner: TinyLearner) -> Document:
         queries=len(ids),
         metric=metric,
         log_loss=log_loss,
+        mae=learner_scores.get("mae"),
+        accuracy=learner_scores.get("accuracy"),
+        ece=top_label_ece(classes, list(episode.query_targets), predictions) if classes else None,
         **losses,
     )
 
@@ -140,6 +185,7 @@ def evaluate_arena(
     *,
     target: str = "target",
     progress: Callable[[int, Document], None] | None = None,
+    query_records: list[Document] | None = None,
 ) -> Document:
     """Visit every pinned ID. Refuse selection when the panel cannot be completed."""
     records: list[Document] = []
@@ -147,7 +193,7 @@ def evaluate_arena(
     for position, spec in enumerate(arena_panel(descriptors), 1):
         try:
             table = arena_table(root, spec, target=target)
-            records.append(evaluate_arena_table(table, learner))
+            records.append(evaluate_arena_table(table, learner, query_records=query_records))
         except FileNotFoundError:
             refusals.append(dict(did=spec.did, reason="missing local table"))
         except (ValueError, OSError) as exc:

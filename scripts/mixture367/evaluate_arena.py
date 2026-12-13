@@ -15,7 +15,7 @@ PANEL = (
 )
 
 
-def score_panel(tables, learner, target, arm, seed, step):
+def score_panel(tables, learner, target, arm, seed, step, *, query_records=None):
     """Emit only IDs, checkpoint labels and aggregate scores to operator logs."""
 
     def emit(event, **values):
@@ -39,10 +39,15 @@ def score_panel(tables, learner, target, arm, seed, step):
             "skill",
             "rank",
             "log_loss",
+            "accuracy",
+            "ece",
+            "mae",
         )
         emit("eval_dataset", dataset=f"{position}/48", **{k: row[k] for k in keys if k in row})
 
-    result = comparison.evaluate_arena(tables, PANEL, learner, target=target, progress=progress)
+    result = comparison.evaluate_arena(
+        tables, PANEL, learner, target=target, progress=progress, query_records=query_records
+    )
     for name, metrics in result["slices"].items():
         emit("eval_slice", slice=name, **metrics)
     emit(
@@ -57,7 +62,7 @@ def score_panel(tables, learner, target, arm, seed, step):
     return result
 
 
-def main() -> int:
+def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--tables", type=Path, required=True, help="Local <did>.parquet directory")
     parser.add_argument("--checkpoint", type=Path, required=True, help="Exact step-* directory")
@@ -70,7 +75,14 @@ def main() -> int:
     parser.add_argument("--target", default="target", help="Target column shared by all files")
     parser.add_argument("--device", choices=("cpu", "cuda"), default="cpu")
     parser.add_argument("--out", type=Path, required=True, help="New local JSON file")
-    args = parser.parse_args()
+    parser.add_argument("--queries", type=Path, help="New private local JSON file for query audit")
+    args = parser.parse_args(argv)
+    if args.queries is not None and (
+        args.queries.exists()
+        or args.queries.is_symlink()
+        or args.queries.resolve() == args.out.resolve()
+    ):
+        parser.error("--queries must be a separate new file")
     if args.out.exists():
         parser.error("--out must be a new file")
     state = training.load_checkpoint(args.checkpoint)
@@ -83,6 +95,7 @@ def main() -> int:
         ).hexdigest(),
         weights_sha256=model.weight_fingerprint(learner),
         step=state["steps"],
+        arm=args.arm,
         training_seed=state["config"]["seed"],
         tasks=state["tasks"],
         examples=state["examples"],
@@ -103,10 +116,20 @@ def main() -> int:
     )
     del state
     learner.to(args.device).eval()
+    records = [] if args.queries is not None else None
     result = score_panel(
-        args.tables, learner, args.target, args.arm, identity["training_seed"], identity["step"]
+        args.tables,
+        learner,
+        args.target,
+        args.arm,
+        identity["training_seed"],
+        identity["step"],
+        query_records=records,
     )
-    output = json.dumps(dict(**identity, **result), allow_nan=False, sort_keys=True, indent=2)
+    report = dict(**identity, **result)
+    if records is not None:
+        report["query_evidence"] = comparison.write_arena_queries(args.queries, report, records)
+    output = json.dumps(report, allow_nan=False, sort_keys=True, indent=2)
     with args.out.open("x") as stream:
         print(output, file=stream)
     print(
