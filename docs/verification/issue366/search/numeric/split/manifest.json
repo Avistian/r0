@@ -1,0 +1,30 @@
+{
+ "files": {
+  "37110-roles.csv": "294c6feffef876adb7e6ed276a0c8df997ebb2c6154d0efb568ca9b443df7430",
+  "37130-roles.csv": "39758257348547af3ce2b6b693a19bb454d42adae06df5d17e60758b680dc28e",
+  "stability.csv": "217f172a90de101d0a4b85d9bb540f4c809fb72e465ba2eb4c0e031295763341"
+ },
+ "cells": [
+  [
+   "periodic",
+   "regression",
+   32
+  ],
+  [
+   "soft-routing",
+   "regression",
+   8
+  ],
+  [
+   "partition",
+   "classification",
+   16
+  ],
+  [
+   "quadratic",
+   "classification",
+   64
+  ]
+ ],
+ "learner": "NOT_RUN"
+}

@@ -1,6 +1,6 @@
 # CPU challenger board for #366
 
-> **Latest results** Review [delivery quotas and TabArena width sensitivity](balance/README.md), [batch compatibility](balance/batching.md) and [the regression leader](effective/README.md). Production remains on hold.
+> **Latest results** [Candidate 6 and all fresh metrics](numeric/README.md) lead the regular-width comparison. Review [delivery quotas and TabArena width sensitivity](balance/README.md), [batch compatibility](balance/batching.md) and [the regression leader](effective/README.md). Production remains on hold.
 >
 > Earlier rounds include [breadth](breadth/README.md) and [the four-panel search](robust/README.md). The results below are historical.
 
