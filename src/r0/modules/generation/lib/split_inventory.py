@@ -193,6 +193,8 @@ def build(
     inputs: Mapping[int, Raw],
     library: Path,
     workers: int,
+    feasible_wide: bool,
+    recipe: str,
 ) -> SplitInventory:
     if type(workers) is not int or workers < 1:
         raise ValueError("workers must be positive")
@@ -217,4 +219,4 @@ def build(
     for r in draws:
         r.table.x.setflags(write=False)
         r.table.y.setflags(write=False)
-    return SplitInventory(block, draws, rank_split(draws, library), hashes)
+    return SplitInventory(block, draws, rank_split(draws, library, feasible_wide), hashes, recipe)

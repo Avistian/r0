@@ -50,3 +50,21 @@ contains the synthetic ranking library, 18 proposal ledgers, refusal
 record and restart evidence. SHA-256 is
 `705e26053c5e75e979606e937f4a3fa049159c8802e1e54f0ece4de51c60fa41`.
 It excludes raw source arrays.
+
+## Additional supply and pairing checks
+
+The [opt-in wide reservation](search/strata/paired-results/public/feasible/README.md)
+fills both diagnostic blocks without extra proposals. The 190-feature
+episode fits the planned 256-feature configuration and exceeds the
+128-feature reference limit. All historical selections stayed unchanged.
+The original rule still refuses block 64. Use separate recipe and
+checkpoint identities.
+
+Crossing every inventory with every historical extension reference
+gave 493/512 passes for the revised split and 496/512 for nine-wide.
+The assigned paired screen remains 32/32 for each. **Uniform support
+and sustained production supply remain HOLD.**
+
+The separate supply review archive `r0-366-feasible-review-092c80f3.zip`
+contains the crossed results, ledgers, refusal and CPU reader check.
+Its SHA-256 is `092c80f31d9a8959799da247f721fad0416923a40a22357f264236733d6c7716`.

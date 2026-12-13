@@ -46,9 +46,9 @@ def export(stage, draw, remaining):
     return dict(identity=identity, stratum=draw.family, sha256=sha(path), size=path.stat().st_size)
 
 
-def prepare(raw, library, out, first, workers):
+def prepare(raw, library, out, first, workers, *, feasible_wide=False):
     start = time.monotonic()
-    plan = TrainingMixture("revised-split", core="official")
+    plan = TrainingMixture("revised-split", core="official", feasible_wide=feasible_wide)
     out.mkdir()
     with tempfile.TemporaryDirectory(dir=out) as name:
         stage = Path(name)
@@ -97,4 +97,5 @@ if __name__ == "__main__":
         parser.add_argument(key, type=Path)
     parser.add_argument("--first", type=int, default=48)
     parser.add_argument("--workers", type=int, default=2)
+    parser.add_argument("--feasible-wide", action="store_true")
     prepare(**vars(parser.parse_args()))

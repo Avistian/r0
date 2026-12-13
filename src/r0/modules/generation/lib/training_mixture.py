@@ -118,8 +118,13 @@ class TrainingMixture:
 
     temperature: float | None = 0.0
     core: str = "reconstructed"
+    feasible_wide: bool = False
 
     def __post_init__(self) -> None:
+        if type(self.feasible_wide) is not bool or (
+            self.feasible_wide and self.profile != "revised-split"
+        ):
+            raise ValueError("feasible wide selection requires the revised split")
         if self.profile not in (
             "control",
             "reference",
@@ -171,11 +176,21 @@ class TrainingMixture:
         The caller verifies the upstream archive and address provenance. The recipe
         validates shapes, distinct content, library identity and disjointness.
         """
-        return build(block, self.inventory_requests(block), inputs, library, workers)
+        return build(
+            block,
+            self.inventory_requests(block),
+            inputs,
+            library,
+            workers,
+            self.feasible_wide,
+            self.identity,
+        )
 
     @property
     def identity(self) -> str:
         if self.profile == "revised-split":
+            if self.feasible_wide:
+                return hashlib.sha256(f"{RECIPE}:first-feasible-wide-v1".encode()).hexdigest()
             return RECIPE
         return hashlib.sha256(
             json.dumps(

@@ -141,8 +141,8 @@ def run(args):
         Path(__file__).resolve().parents[2]
         / "docs/verification/issue366/search/strata/paired-results"
     )
-    plan = TrainingMixture("revised-split", core="official")
-    if plan.identity != sha(root / "recipe.json"):
+    plan = TrainingMixture("revised-split", core="official", feasible_wide=args.feasible_wide)
+    if TrainingMixture("revised-split", core="official").identity != sha(root / "recipe.json"):
         raise ValueError("changed recipe")
     args.out.mkdir()
     if args.fresh_source:
@@ -179,6 +179,7 @@ if __name__ == "__main__":
     )
     p.add_argument("--fresh-block", type=int, choices=(64, 65))
     p.add_argument("--workers", type=int, default=8)
+    p.add_argument("--feasible-wide", action="store_true")
     args = p.parse_args()
     if args.fresh_block and not args.fresh_source:
         p.error("--fresh-block requires --fresh-source")

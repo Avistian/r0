@@ -1,5 +1,6 @@
 # Public revised split inventory
 
+> [Opt-in wide reservation and fresh supply checks](feasible/README.md) preserve the original refusal and all frozen ledger identities.
 Use `TrainingMixture("revised-split", core="official")` for the
 [paired candidate](../README.md). The explicit core for this profile
 is the pinned upstream graph generator. It supplies every feature array.

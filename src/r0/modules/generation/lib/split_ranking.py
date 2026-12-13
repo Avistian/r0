@@ -3,6 +3,7 @@
 import hashlib
 from collections.abc import Iterator, Sequence
 from dataclasses import dataclass
+from itertools import combinations
 from pathlib import Path
 
 import numpy as np
@@ -140,7 +141,7 @@ def _greedy(
     return chosen
 
 
-def rank_split(draws: Sequence[RankedDraw], library: Path) -> tuple[int, ...]:
+def rank_split(draws: Sequence[RankedDraw], library: Path, feasible_wide: bool) -> tuple[int, ...]:
     """Rank 1,152 ordinary, 24 wide and 24 shaped proposals in their scheduled order."""
     raw = _library(library)
     if len(draws) != 1200 or len({r.address for r in draws}) != 1200:
@@ -154,7 +155,13 @@ def rank_split(draws: Sequence[RankedDraw], library: Path) -> tuple[int, ...]:
         }
         base = sorted((r for r in draws[:1152] if r.address in eligible), key=lambda r: r.address)
         wide = sorted(
-            (r for r in draws[1152:1176] if r.address in eligible and r.table.x.shape[1] > 64),
+            (
+                r
+                for r in draws[1152:1176]
+                if r.address in eligible
+                and r.table.x.shape[1] > 64
+                and (not feasible_wide or r.table.x.shape[1] <= 256)
+            ),
             key=lambda r: (r.table.x.shape[1] > 128, r.address),
         )
         counts = (6, 2, 1, 3) if classification else (3, 1, 2, 3)
@@ -166,6 +173,21 @@ def rank_split(draws: Sequence[RankedDraw], library: Path) -> tuple[int, ...]:
             )
         if len(extra) != sum(counts):
             raise ValueError("insufficient accepted shape reservations for revised split")
+        if feasible_wide:
+            # Try the frozen prefix first. Every later choice is in the same preference
+            # order, limited to accepted wide rows of this task. Shape slots are fixed.
+            fixed = extra[counts[0] :]
+            capacity = tuple(sum(r.role == k for r in base) for k in range(3))
+            for choice in combinations(wide, counts[0]):
+                candidate = [*choice, *fixed]
+                if all(
+                    0 <= n - sum(r.role == k for r in candidate) <= capacity[k]
+                    for k, n in enumerate(quota)
+                ):
+                    extra = candidate
+                    break
+            else:
+                raise ValueError("insufficient accepted proposals for revised-split quotas")
         remaining = tuple(n - sum(r.role == k for r in extra) for k, n in enumerate(quota))
         selected.extend(extra)
         selected.extend(

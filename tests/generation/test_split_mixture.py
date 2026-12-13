@@ -67,3 +67,14 @@ def test_library_is_pinned_before_routing_and_separate_from_recipe(tmp_path: Pat
     path.write_bytes(b"changed")
     with pytest.raises(ValueError, match="ranking library"):
         plan.ranked_inventory(48, raw, library=path)
+
+
+def test_feasible_wide_selection_has_an_independent_identity_and_the_same_inputs() -> None:
+    frozen = g.TrainingMixture("revised-split", core="official")
+    variant = g.TrainingMixture("revised-split", core="official", feasible_wide=True)
+    assert variant.identity == "187445e6a74ef74e320c58f933e436724e29425441d50795b46265a5e92c0013"
+    assert variant.identity != frozen.identity
+    assert variant.inventory_requests(64) == frozen.inventory_requests(64)
+    assert variant.ranking_library_sha256 == frozen.ranking_library_sha256
+    with pytest.raises(ValueError, match="feasible wide"):
+        g.TrainingMixture("compact", feasible_wide=True)
