@@ -45,3 +45,25 @@ python "$S/bulk_scale.py" "$lock" "$UPSTREAM" "$O" "$W" "$O/paired-scale"
 python "$S/bulk_scale.py" "$lock" "$UPSTREAM" "$O" "$W" "$O/paired-scale12" --saturation 12
 python "$S/bulk_scale.py" "$lock" "$UPSTREAM" "$O" "$W" "$O/paired-repeat" --repeat
 ```
+
+## Full source replay
+
+The [complete replay](replay-split-all.csv) uses the 12-worker extension
+for blocks 48–50 plus fresh processes for 51–63. All 19,200 raw hashes
+matched the retained inventory. The original and regenerated CSV files
+were byte-identical in each block. Of 19,126 accepted draws, 16,128
+were selected. The other 74 proposals were rejected. These additional
+blocks check reproducibility and do not enter the scaling comparison.
+
+```bash
+mkdir "$O/paired-replay"
+for j in {51..63}
+do
+  python "$S/bulk_replay.py" "$lock" "$UPSTREAM" "$O" "$W" "$O/paired-replay/$j" "$j" --workers 12
+  cmp "$O/paired-replay/$j/delivery.csv" "$O/paired$j/primary-delivery.csv"
+done
+```
+
+The local archive `r0-366-v5-replay-138dd1d7.zip` contains both
+ledgers, per-address source hashes and timing receipts. Its SHA-256 is
+`138dd1d7d197e3bacac6d61ba7242ae2f51d0d023778fbbf03d14e8e80b57fe9`.

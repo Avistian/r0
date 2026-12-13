@@ -86,7 +86,8 @@ portfolio. Nine delivered tables per inventory exceeded 64 active
 columns, three to eight had fewer than five and three had feature-
 dependent missing values. Median [interaction gains](primary-probes.csv)
 were 4.34 and 1.40 percentage points. Only 19 of 5,664 regression
-deliveries were hard under the GBDT threshold.
+deliveries were hard under the GBDT threshold. The [matched audit](regression.md)
+locates most of that loss at target replacement.
 
 The full CPU screen uses a different, pinned upstream core. Reconstructed
 I2 remains above its timing target. The public training profile, loader
