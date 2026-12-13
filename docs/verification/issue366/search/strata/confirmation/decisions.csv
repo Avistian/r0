@@ -1,0 +1,12 @@
+name,first_six,full,planned,observed,failed,source,sha256
+shape,HOLD,HOLD,72,72,synthetic volume,decision-47.json,0cad303d63ba7ffab4a010b0fe73361648afc7f6d82b969e6a5f4ef5c62b42d9
+weight,HOLD,HOLD,72,72,synthetic volume metadata,weight-decision-47.json,beb5e06b43203118cf0738c50750616e045c4f7068174e86b5703c094a03318d
+route,HOLD,HOLD,72,72,synthetic regression,route-decision-47.json,1da4096df357cebd967f84116f5cd5feb235c5b344532b3e2d4aa8c339517433
+strata,HOLD,HOLD,72,72,synthetic volume regression,strata-decision-47.json,2c62f24ee0682ec60b626d975146b1912ee62157829ab9b43f5d625134f9181c
+dense,HOLD,HOLD,72,72,synthetic volume regression,dense-decision-47.json,4ca437a4dab4500115c4cb9ee71b2a32ebab0927b305203f1910733a9c463b50
+history,HOLD,HOLD,72,72,volume regression,history-decision-47.json,9bdb107e99c3ca4d3faad9f5f22e55fa2d5c44c8b8e14b370ad2854580bd39ee
+single,HOLD,HOLD,72,72,synthetic regression metadata,single-decision-47.json,b81a48e7df505a08ec91530a69b1e6434e840dce8dc42ab706ae223bc1482426
+exposure,HOLD,HOLD,72,70,complete synthetic regression real,exposure-decision-47.json,296598b8873526da58d38b85ef24ecd22e6a7a7764fad695a30c7d8eac70eb62
+balanced,HOLD,HOLD,72,72,synthetic metadata,balanced-decision-47.json,310c7e43fdc187937c0924f66b0b4a2d30be7e124c0191a7f36b735c54a32ed8
+concentrated,HOLD,HOLD,48,48,synthetic,concentrated-decision-47.json,e526a67b1cf141354dfb54dc0b220691cad289193ef1329a80008cf3727193dc
+nine,GO,HOLD,32,32,synthetic,reduced-decision-47.json,6e1f37b6941eb89e83c7031f3ddf1d8ee1d58246587797644a4582f47c70a7bc

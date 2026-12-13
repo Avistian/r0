@@ -1,0 +1,69 @@
+{
+ "primary": [
+  18,
+  3,
+  3,
+  3,
+  268,
+  4,
+  10
+ ],
+ "common": 288,
+ "perfect": 0,
+ "passing": 23,
+ "panels": 24,
+ "all_pass": false,
+ "worst": -0.02201492537313432,
+ "mean": 0.02288272715516715,
+ "quality": true,
+ "files": {
+  "exposure-grid0/receipt.json": "eeac3c83b7b2fc08ab1461f647202767237d98307b5a3b942068ba0aba9502d3",
+  "exposure-grid1/receipt.json": "cccaedf0bb7155d627384179b3823f58cb62e1126ec561a3bf403f3593ff6ef3",
+  "exposure-grid2/receipt.json": "e6a29606c950135d526d57f47eaa9a7c39642d02edcde02157bc4cc744fc78a3",
+  "exposure-grid3/receipt.json": "b04e3f0c546fa37c75dbc5845d4fa9dfe189252fff55faf2278f0882ed943c9c",
+  "exposure-grid4/receipt.json": "a2630bc64202131e68d8bdfd792fca63e7f8bd70e04b3fc0752b428b2ff63258",
+  "exposure-grid5/receipt.json": "c71ed5818faed056afc2ccc1fd73e13327cb25a6eb8a13923d194bff4135b266",
+  "exposure-grid6/receipt.json": "da417a8519d273dcffb3607c7d6601a498b7d2c80d537074dc53f7e8de74ba06",
+  "exposure-grid7/receipt.json": "751e60ead7a0b8928fcb1cbb42acd0f789b96495d10b9631ae9910935fc4b644",
+  "exposure-grid8/receipt.json": "999f4dfb9d038d663a2a435b9db8510c697381a42a6eab72ae05de384da2c7f5",
+  "exposure-grid9/receipt.json": "bae387ef1b3b44a61be2ca3d568c030f7169bf97ff977eea4de758645ff6f64f",
+  "exposure-grid10/receipt.json": "f05ba92fb80ee93330411e877ba87611eb0fc5b99ac5e0ab0aa0b69c56dc569f",
+  "exposure-grid11/receipt.json": "93af25c7482e7f696044cad10f356e17aa3fba93765b9f31a3cf93f6a2501fdf"
+ },
+ "reference": {
+  "37110/anchor.jsonl": "06f4b243fd1359f425da2a5b524307477ebd8fdb0a7afaddd570e777f8fc8d74",
+  "37110/baseline.jsonl": "c3040b4acf5d66ae76af1e59d9c2fd7096bea787a4134cc482f53ca6ec5b7226",
+  "37120/anchor.jsonl": "d7b0d45b068ca1f042816540bc55da18957be4a1cb35bcdda559abad4713fa9f",
+  "37120/baseline.jsonl": "031f6c759e25e8fbe3e63b5766c896718ac9fe823f28fc0052d7ef1fde7b506c",
+  "37130/anchor.jsonl": "f4aa483f746c858c4feb239b4f1f2521cfe89a499a4df136438322f19e463759",
+  "37130/baseline.jsonl": "73bb25eef8c3ec71deca32ac706df4fdfe3a9b073b0bf86161bc022077a0d066",
+  "37140/anchor.jsonl": "30f01d0b3b927697c267662b6e038baf9a7267bdaa4e93c32877c223ab6ad9ce",
+  "37140/baseline.jsonl": "83aa724f7c14ee3a666ebbf9bee35c6b53996bc1c7771fb946c68ecda31b6b41"
+ },
+ "settings": [
+  [
+   0.9,
+   0.5
+  ],
+  [
+   0.9,
+   0.85
+  ],
+  [
+   1.0,
+   0.5
+  ],
+  [
+   1.0,
+   0.85
+  ],
+  [
+   1.12,
+   0.5
+  ],
+  [
+   1.12,
+   0.85
+  ]
+ ]
+}

@@ -17,6 +17,9 @@ SIZE = 7200
 
 
 def partition(j):
+    if j in range(48, 64):
+        start = 720000 + SIZE * (j - 48)
+        return "extension", {37200 + 20 * j + 10 * i: start - 3600 + 3600 * i for i in range(2)}
     if j not in range(BLOCKS):
         raise ValueError("invalid block")
     seeds = [37200 + j * 20, 37210 + j * 20]

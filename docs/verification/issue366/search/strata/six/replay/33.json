@@ -1,0 +1,22 @@
+{
+ "block": 33,
+ "lock": "037d2309a974b92a810a258d5e4b4c46df8db234703420ec949902845d6522c4",
+ "delivery": "9c6e07b2e862126c15ca84900f15cd20609c193015f66dead2630dde338cab0c",
+ "seconds": {
+  "source_spool": 460.0711791829963,
+  "supplements": 6.724070650001522,
+  "routing": 26.895607551996363,
+  "observation": 160.06408716199803,
+  "fit_load": 2.1310088799946243,
+  "rank_and_write": 3.7903651499946136
+ },
+ "wall_s": 659.7528651570028,
+ "cpu_s": 537.7036942,
+ "peak_kib": 1102148,
+ "upstream_median_s": 0.15889653999329312,
+ "spool_bytes": 162860440,
+ "attempts": 1200,
+ "accepted": 1194,
+ "delivered": 1008,
+ "delivered_per_s": 1.5278448237737081
+}

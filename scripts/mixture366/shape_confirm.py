@@ -19,6 +19,11 @@ from shape_screen import bank, candidates
 from wide_score import refined
 
 
+def result_directory(root, prefix, block):
+    tag = "balanced-confirm" if prefix == "balanced" else prefix
+    return root / f"{tag}{block}"
+
+
 def run(args):
     o, w, j = args.out, args.numeric, args.block
     decision = lock(o)
@@ -28,7 +33,13 @@ def run(args):
     options = {k: rows for k, rows in candidates(base, wide, shape) if k in policies.values()}
     chosen = {"control": select(regular, packet(w))["mix-6"]}
     chosen.update({name: options[key] for name, key in policies.items() if key in options})
-    dest = o / f"confirm{j}"
+    audit(args, o / f"confirm{j}", policies, chosen, regular, base + wide + shape, offsets, panels)
+
+
+def audit(
+    args, dest, policies, chosen, regular, proposed, offsets, panels, *, budget=2400, shifted=False
+):
+    j = args.block
     dest.mkdir()
     save(
         dest / "choices.json",
@@ -36,7 +47,7 @@ def run(args):
     )
     stats = {}
     for name, rows in chosen.items():
-        pool = regular if name == "control" else base + wide + shape
+        pool = regular if name == "control" else proposed
         ids = {r["identity"] for r in rows}
         records = [dict(z, delivered=z["identity"] in ids) for z in pool]
         validate(records)
@@ -59,7 +70,14 @@ def run(args):
         save(dest / f"{seed}.json", report)
         reports.append(report)
     for name, row in stats.items():
-        row.update(gates([row["counts"]], [r[name] for r in reports]))
+        row.update(
+            gates(
+                [row["counts"]],
+                [r[name] for r in reports],
+                budget=2400 if name == "control" else budget,
+                shifted=shifted and name != "control",
+            )
+        )
     save(dest / "stats.json", stats)
     local = inputs(args)
     tables = expanded(args.cache, args.openml)

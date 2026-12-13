@@ -1,0 +1,102 @@
+{
+ "control": {
+  "counts": {
+   "attempts": 2400,
+   "scored": 2400,
+   "failures": 0,
+   "accepted": 2301,
+   "delivered": 1008,
+   "clf": 1600,
+   "clf_pass": 1589,
+   "weak": 11,
+   "weak_accepted": 8,
+   "ceiling_n": 0,
+   "raw_ceiling": null,
+   "ceiling": null,
+   "gbdt": 0.659166,
+   "after": 0.69674,
+   "rank": 0.60285,
+   "missing": 0.003297,
+   "worker_s": 758.2541,
+   "accepted_s": 730.5908,
+   "delivered_per_worker_s": 1.3294,
+   "median_s": 0.086634,
+   "peak_kib": 488960
+  },
+  "shares": [
+   504,
+   96,
+   408
+  ],
+  "pairs": 2337,
+  "hard": 4,
+  "useful": 259,
+  "native_median_s": 0.08663372850423912,
+  "wide": 0,
+  "narrow": 23,
+  "masked": 65,
+  "classification": {
+   "primary": 0.897436,
+   "lower": 0.878626,
+   "behavior": 0.8235781394178341
+  },
+  "regression": {
+   "primary": 0.890966,
+   "lower": 0.872274,
+   "behavior": 0.8614533561719306
+  },
+  "et": 0.993125,
+  "weak": 0.006875,
+  "pass": true
+ },
+ "primary": {
+  "counts": {
+   "attempts": 2400,
+   "scored": 2400,
+   "failures": 0,
+   "accepted": 2311,
+   "delivered": 1008,
+   "clf": 1600,
+   "clf_pass": 1589,
+   "weak": 16,
+   "weak_accepted": 12,
+   "ceiling_n": 0,
+   "raw_ceiling": null,
+   "ceiling": null,
+   "gbdt": 0.660346,
+   "after": 0.695237,
+   "rank": 0.591362,
+   "missing": 0.005176,
+   "worker_s": 1011.8189,
+   "accepted_s": 985.2445,
+   "delivered_per_worker_s": 0.9962,
+   "median_s": 0.096802,
+   "peak_kib": 862640
+  },
+  "shares": [
+   504,
+   96,
+   408
+  ],
+  "pairs": 2040,
+  "hard": 7,
+  "useful": 267,
+  "native_median_s": 0.09680190099606989,
+  "wide": 60,
+  "narrow": 26,
+  "masked": 64,
+  "classification": {
+   "primary": 0.864504,
+   "lower": 0.8547711,
+   "behavior": 0.823997567318178
+  },
+  "regression": {
+   "primary": 0.856698,
+   "lower": 0.8595015,
+   "behavior": 0.8654726487764322
+  },
+  "et": 0.993125,
+  "weak": 0.01,
+  "pass": true
+ }
+}

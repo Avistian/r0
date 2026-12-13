@@ -1,0 +1,21 @@
+task,table,primary,control,native,mean,wins,ties,losses,worst
+classification,adult (1590),4.65625,6.25,3.78125,0.875,9,3,4,-8.0
+classification,bank-marketing (1461),85.8125,82.40625,67.0625,18.75,11,0,5,-27.5
+classification,diabetes (37),84.34375,94.5,93.4375,-9.09375,3,2,11,-75.5
+classification,credit-g (31),88.6875,88.875,76.15625,12.53125,9,1,6,-18.0
+classification,phoneme (1489),87.96875,93.625,76.84375,11.125,10,2,4,-45.5
+classification,churn (40701),61.09375,59.15625,49.21875,11.875,9,0,7,-57.5
+classification,car (40975),93.78125,91.15625,75.78125,18.0,10,0,6,-40.5
+classification,kc1 (1067),45.5625,53.21875,54.9375,-9.375,7,0,9,-56.5
+classification,blood-transfusion-service-center (1464),21.6875,22.6875,25.34375,-3.65625,6,0,10,-47.0
+classification,electricity (44120),58.21875,70.34375,70.0625,-11.84375,5,0,11,-93.0
+classification,MagicTelescope (44125),96.625,94.96875,95.90625,0.71875,5,3,8,-8.0
+classification,higgs-small,90.8125,89.09375,82.40625,8.40625,11,1,4,-28.5
+classification,ecom-offers,13.03125,18.28125,11.78125,1.25,8,1,7,-13.0
+classification,homesite-insurance,0.0,0.0,0.0,0.0,0,16,0,0.0
+classification,cmc,90.53125,84.46875,84.8125,5.71875,8,1,7,-42.0
+classification,winequality-red,91.03125,94.625,87.09375,3.9375,6,2,8,-8.0
+classification,winequality-white,89.96875,92.71875,86.40625,3.5625,5,0,11,-6.0
+regression,california,35.90625,35.25,35.5,0.40625,7,0,9,-22.0
+regression,house,70.84375,69.5,67.65625,3.1875,11,0,5,-53.5
+regression,sberbank-housing,0.0,0.0,0.0,0.0,0,16,0,0.0

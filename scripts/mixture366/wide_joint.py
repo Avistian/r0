@@ -17,7 +17,7 @@ WIDTHS = (96, 192, 384, 512)
 
 
 def jobs(j):
-    if j not in range(48):
+    if j not in range(64):
         raise ValueError("bad inventory")
     start = 600000 + j * 120
     return [

@@ -1,0 +1,15 @@
+family,task,attempts,accepted,delivered,clf_pass,weak
+additive,classification,696,692,577,692,5
+additive,regression,276,276,248,0,0
+factor,classification,684,683,580,683,3
+factor,regression,252,251,214,0,0
+graph-augmented,classification,5640,5629,4320,5629,27
+graph-augmented,regression,3000,2963,2880,0,0
+partition,classification,684,684,582,684,1
+partition,regression,240,239,229,0,0
+periodic,classification,720,720,591,720,1
+periodic,regression,240,240,225,0,0
+quadratic,classification,696,690,569,690,9
+quadratic,regression,252,250,229,0,0
+soft-routing,classification,768,764,629,764,6
+soft-routing,regression,252,251,223,0,0
