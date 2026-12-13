@@ -1,5 +1,7 @@
 # Can width and class coverage improve at a fixed draw budget?
 
+
+[First six reserved references for the nine-wide recipe](six/README.md)
 **HOLD.** Candidate 6 stays available as the fallback. The single-budget
 test below and the pooled tests measure different resource envelopes.
 Neither establishes I2 speed, public recipe availability, a learner
