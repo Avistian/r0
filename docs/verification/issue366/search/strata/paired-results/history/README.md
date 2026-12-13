@@ -33,8 +33,7 @@ Catalog numbers are mean supported memberships across repeated subsamples.
 TabArena sums 38 classification and 13 regression memberships. The local
 comparison uses feature descriptors. History trails both alternatives on
 local regression and falls slightly below native's 0.890. These are the
-original 20 common feature tables. The separate 25-table follow-up did
-not include History. None of these measures is predictive accuracy.
+original 20 common feature tables. The 25-table check below includes History. None of these measures is predictive accuracy.
 
 All three reuse 16 inventories and 32 references. The 512 pairings are
 dependent. The direct recount applies both point and tenth-percentile
@@ -95,4 +94,25 @@ original synthetic banks. The archive excludes arrays.
 
 ```bash
 python "$S/open_transport.py" "$O" "$W" "$HISTORY" "$O/history-pair" --first 48 --workers 3
+```
+
+## Expanded feature check
+
+Using the same [25 cached tables](https://github.com/Avistian/r0/pull/385)
+keeps the direction of both differences. History matched 12.500 of 20
+classification tables versus 12.236 for revised split, 12.237 for
+nine-wide and 11.953 for native. On regression it matched 1.979 of five
+versus 2.280, 2.245 and 2.005. The separate 128-column stress table had
+zero matches across every arm.
+
+[Expanded means](local-summary.csv) · [Classification](local-classification.csv)
+· [Regression](local-regression.csv)
+
+Use the local inputs and completed output from #385, with its scripts
+on the import path. LOCAL is the directory containing panels.csv. The
+audit reconciles native counts and matched sample sizes, then checks
+each added table via a separate dense-distance calculation.
+
+```bash
+python "$S/history_local.py" "$O" "$W" "$SK" "$PL" "$LAB" "$LOCAL" "$O/history-local"
 ```
