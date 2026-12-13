@@ -330,3 +330,30 @@ def test_public_packing_rejects_full_episodes_with_privileged_query_labels(tmp_p
     for full_task in (episode, compact):
         with pytest.raises(TypeError, match="PredictorView"):
             m.pack_input(cast(Any, full_task), _config(), torch.device("cpu"))
+
+
+@pytest.mark.parametrize("width", [512, 513])
+def test_wide_a100_packing_never_clips_columns(tmp_path: Path, width: int) -> None:
+    config = m.LearnerConfig.a100(scale="small", max_features=512)
+    features = tuple(Feature(f"x{i}", "continuous") for i in range(width))
+    rows = tuple(Row(f"r{i}", (float(i),) * width) for i in range(3))
+    episode = Episode(
+        "wide",
+        "wide-test",
+        "regression",
+        features,
+        rows[:2],
+        (0.0, 1.0),
+        rows[2:],
+        (2.0,),
+        (),
+        None,
+    )
+    compact = _compact(episode, tmp_path / "wide.npz")
+    for view in (episode.predictor_view(), compact.predictor_view()):
+        if width == 513:
+            with pytest.raises(ValueError, match="feature caps"):
+                m.pack_input(view, config, torch.device("cpu"))
+        else:
+            packed = m.pack_input(view, config, torch.device("cpu"))
+            assert packed.numeric.shape == (3, 512)
