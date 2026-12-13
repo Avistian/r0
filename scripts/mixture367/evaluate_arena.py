@@ -1,0 +1,69 @@
+"""Score an explicit r0 checkpoint on the operator's 48 local TabArena development tables."""
+
+import argparse
+import hashlib
+import json
+from pathlib import Path
+
+import torch
+
+from r0.modules import comparison, model, training
+
+PANEL = (
+    Path(__file__).resolve().parents[2] / "docs/verification/issue366/search/robust/tabarena.csv"
+)
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--tables", type=Path, required=True, help="Local <did>.parquet directory")
+    parser.add_argument("--checkpoint", type=Path, required=True, help="Exact step-* directory")
+    parser.add_argument("--target", default="target", help="Target column shared by all files")
+    parser.add_argument("--device", choices=("cpu", "cuda"), default="cpu")
+    parser.add_argument("--out", type=Path, required=True, help="New local JSON file")
+    args = parser.parse_args()
+    if args.out.exists():
+        parser.error("--out must be a new file")
+    state = training.load_checkpoint(args.checkpoint)
+    config = model.LearnerConfig(**state["config"]["model"])
+    learner = model.TinyLearner(config, rng=torch.Generator().manual_seed(367))
+    learner.load_state_dict(state["model"], strict=True)
+    identity = dict(
+        checkpoint_sha256=hashlib.sha256(
+            (args.checkpoint / "manifest.json").read_bytes()
+        ).hexdigest(),
+        weights_sha256=model.weight_fingerprint(learner),
+        step=state["steps"],
+        training_seed=state["config"]["seed"],
+        tasks=state["tasks"],
+        examples=state["examples"],
+        training_config={
+            k: state["config"][k]
+            for k in (
+                "seed",
+                "learning_rate",
+                "learning_rate_schedule",
+                "clip_norm",
+                "weight_decay",
+                "max_steps",
+            )
+        },
+        run_id=state["run_id"],
+        device=args.device,
+        model=state["config"]["model"],
+    )
+    del state
+    learner.to(args.device).eval()
+    result = comparison.evaluate_arena(args.tables, PANEL, learner, target=args.target)
+    output = json.dumps(dict(**identity, **result), allow_nan=False, sort_keys=True, indent=2)
+    with args.out.open("x") as stream:
+        print(output, file=stream)
+    print(
+        f"{result['status']} step={identity['step']} scored={result['overall']['count']}/48 "
+        f"refused={len(result['refusals'])} primary={result['primary']}"
+    )
+    return 0 if result["status"] == "SCORED" else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
