@@ -1,0 +1,77 @@
+profile,family,attempts,scored,scored_known,scored_raw,scored_applied,accepted,accepted_known,accepted_raw,accepted_applied,delivered,delivered_known,delivered_raw,delivered_applied,law
+control,analytic/composition,16,16,16,0.312782,0.312782,1,1,0.680099,0.680099,1,1,0.680099,0.680099,sampled
+control,analytic/gp,16,16,16,0.487421,0.487421,0,0,NA,NA,0,0,NA,NA,sampled
+control,analytic/grouped,16,16,16,0.39774,0.39774,7,7,0.390719,0.390719,7,7,0.390719,0.390719,sampled
+control,analytic/linear,16,16,16,0.473015,0.473015,10,10,0.492477,0.492477,10,10,0.492477,0.492477,sampled
+control,analytic/periodic,16,16,16,0.488314,0.488314,4,4,0.59425,0.59425,4,4,0.59425,0.59425,sampled
+control,analytic/polynomial,16,16,16,0.343983,0.343983,2,2,0.509004,0.509004,2,2,0.509004,0.509004,sampled
+control,analytic/quadratic,16,16,16,0.439467,0.439467,3,3,0.445643,0.445643,3,3,0.445643,0.445643,sampled
+control,analytic/radial,16,16,16,0.457703,0.457703,4,4,0.507875,0.507875,4,4,0.507875,0.507875,sampled
+control,analytic/rff,16,16,16,0.418116,0.418116,1,1,0.672287,0.672287,1,1,0.672287,0.672287,sampled
+control,analytic/sinusoidal,16,16,16,0.457526,0.457526,3,3,0.522911,0.522911,3,3,0.522911,0.522911,sampled
+control,causal/forward,16,16,16,0.386412,0.386412,1,1,0.354645,0.354645,1,1,0.354645,0.354645,sampled
+control,causal/layered,16,16,16,0.429914,0.429914,2,2,0.649565,0.649565,2,2,0.649565,0.649565,sampled
+control,causal/redirection,16,16,16,0.42466,0.42466,2,2,0.32676,0.32676,2,2,0.32676,0.32676,sampled
+control,fitted-tree/dt,16,16,0,NA,NA,16,0,NA,NA,16,0,NA,NA,no probabilities
+control,fitted-tree/extra_trees,16,16,0,NA,NA,16,0,NA,NA,16,0,NA,NA,no probabilities
+control,fitted-tree/gbdt,16,16,0,NA,NA,16,0,NA,NA,16,0,NA,NA,no probabilities
+control,fitted-tree/rf,16,16,0,NA,NA,16,0,NA,NA,16,0,NA,NA,no probabilities
+control,graph/attachment,16,16,16,0.553411,0.553411,6,6,0.687581,0.687581,6,6,0.687581,0.687581,sampled
+control,graph/disc,16,16,16,0.406875,0.406875,2,2,0.626099,0.626099,2,2,0.626099,0.626099,sampled
+control,graph/em,16,16,16,0.262941,0.262941,0,0,NA,NA,0,0,NA,NA,sampled
+control,graph/gp,16,16,16,0.371241,0.371241,0,0,NA,NA,0,0,NA,NA,sampled
+control,graph/lin,16,16,16,0.455695,0.455695,7,7,0.569912,0.569912,7,7,0.569912,0.569912,sampled
+control,graph/mixed,16,16,16,0.38232,0.38232,3,3,0.636227,0.636227,3,3,0.636227,0.636227,sampled
+control,graph/mlp,16,14,14,0.407396,0.407396,7,7,0.44927,0.44927,7,7,0.44927,0.44927,sampled
+control,graph/motif,16,16,16,0.467855,0.467855,6,6,0.644106,0.644106,6,6,0.644106,0.644106,sampled
+control,graph/parents-extension,16,15,15,0.480106,0.480106,3,3,0.535037,0.535037,3,3,0.535037,0.535037,sampled
+control,graph/parents-mitra2,16,15,15,0.424038,0.424038,4,4,0.719769,0.719769,4,4,0.719769,0.719769,sampled
+control,graph/parents-tabiclv2,16,16,16,0.506207,0.506207,8,8,0.567264,0.567264,8,8,0.567264,0.567264,sampled
+control,graph/pipeline,16,15,15,0.308826,0.308826,5,5,0.383326,0.383326,5,5,0.383326,0.383326,sampled
+control,graph/prod,16,15,15,0.391026,0.391026,1,1,0.997728,0.997728,1,1,0.997728,0.997728,sampled
+control,graph/quad,16,16,16,0.810784,0.810784,10,10,0.916034,0.916034,10,10,0.916034,0.916034,sampled
+control,graph/source-i2,16,15,15,0.463414,0.463414,5,5,0.68049,0.68049,5,5,0.68049,0.68049,sampled
+control,graph/tree,16,16,16,0.310076,0.310076,2,2,0.408876,0.408876,2,2,0.408876,0.408876,sampled
+control,network/block-sparse,16,16,16,0.289761,0.289761,0,0,NA,NA,0,0,NA,NA,sampled
+control,network/dense,16,16,16,0.316486,0.316486,1,1,0.475413,0.475413,1,1,0.475413,0.475413,sampled
+control,network/gated,16,16,16,0.309237,0.309237,0,0,NA,NA,0,0,NA,NA,sampled
+control,network/hyperprior,16,16,16,0.313331,0.313331,0,0,NA,NA,0,0,NA,NA,sampled
+control,network/individual-sparse,16,16,16,0.268813,0.268813,1,1,0.361187,0.361187,1,1,0.361187,0.361187,sampled
+control,network/irregular,16,16,16,0.350462,0.350462,5,5,0.547564,0.547564,5,5,0.547564,0.547564,sampled
+control,network/mixed,16,16,16,0.466254,0.466254,8,8,0.612447,0.612447,8,8,0.612447,0.612447,sampled
+control,network/residual,16,16,16,0.621273,0.621273,14,14,0.623099,0.623099,14,14,0.623099,0.623099,sampled
+control,network/skip,16,16,16,0.590553,0.590553,10,10,0.606164,0.606164,10,10,0.606164,0.606164,sampled
+control,tree/direct-forest,16,16,0,NA,NA,14,0,NA,NA,14,0,NA,NA,no probabilities
+control,tree/ensemble,16,16,16,0.452786,0.452786,5,5,0.590127,0.590127,5,5,0.590127,0.590127,sampled
+control,tree/hard,16,16,16,0.504001,0.504001,5,5,0.561931,0.561931,5,5,0.561931,0.561931,sampled
+control,tree/hard-pruned,16,16,16,0.528579,0.528579,4,4,0.648192,0.648192,4,4,0.648192,0.648192,sampled
+control,tree/soft,16,16,16,0.56031,0.56031,4,4,0.673649,0.673649,4,4,0.673649,0.673649,sampled
+control,tree/soft-pruned,16,16,16,0.453687,0.453687,4,4,0.527895,0.527895,4,4,0.527895,0.527895,sampled
+reference,official/graph-scm,800,800,0,NA,NA,558,0,NA,NA,558,0,NA,NA,no probabilities
+compact,analytic/grouped,120,120,120,0.440422,1.0,105,105,0.445093,1.0,105,105,0.445093,1.0,argmax
+compact,analytic/quadratic,80,80,80,0.43622,1.0,43,43,0.451573,1.0,43,43,0.451573,1.0,argmax
+compact,analytic/rff,80,80,80,0.459257,1.0,22,22,0.445001,1.0,22,22,0.445001,1.0,argmax
+compact,fitted-tree/gbdt,120,120,0,NA,NA,80,0,NA,NA,80,0,NA,NA,no probabilities
+compact,network/dense,80,80,80,0.374599,1.0,53,53,0.369976,1.0,53,53,0.369976,1.0,argmax
+compact,network/residual,120,120,120,0.637831,1.0,102,102,0.637013,1.0,102,102,0.637013,1.0,argmax
+compact,tree/direct-forest,120,120,0,NA,NA,81,0,NA,NA,81,0,NA,NA,no probabilities
+compact,tree/soft,80,80,80,0.495681,1.0,33,33,0.476459,1.0,33,33,0.476459,1.0,argmax
+diverse,analytic/grouped,32,32,32,0.423661,1.0,26,26,0.431536,1.0,26,26,0.431536,1.0,argmax
+diverse,analytic/periodic,32,32,32,0.474169,1.0,7,7,0.488338,1.0,7,7,0.488338,1.0,argmax
+diverse,analytic/quadratic,32,32,32,0.445661,1.0,19,19,0.495923,1.0,19,19,0.495923,1.0,argmax
+diverse,analytic/rff,40,40,40,0.462397,1.0,5,5,0.412691,1.0,5,5,0.412691,1.0,argmax
+diverse,fitted-tree/gbdt,64,64,0,NA,NA,43,0,NA,NA,43,0,NA,NA,no probabilities
+diverse,network/dense,32,32,32,0.361439,1.0,23,23,0.361855,1.0,23,23,0.361855,1.0,argmax
+diverse,network/residual,56,56,56,0.624971,1.0,42,42,0.626981,1.0,42,42,0.626981,1.0,argmax
+diverse,official/graph-scm,440,440,0,NA,NA,298,0,NA,NA,298,0,NA,NA,no probabilities
+diverse,tree/direct-forest,48,48,0,NA,NA,38,0,NA,NA,38,0,NA,NA,no probabilities
+diverse,tree/soft,24,24,24,0.427679,1.0,10,10,0.404391,1.0,10,10,0.404391,1.0,argmax
+i2-reg,graph/source-i2-tabiclv2,0,0,0,NA,NA,0,0,NA,NA,0,0,NA,NA,regression only
+i2-clf,graph/source-i2-tabiclv2,24,15,15,0.485643,1.0,12,12,0.491837,1.0,12,12,0.491837,1.0,argmax
+revised-split,additive,928,928,0,NA,NA,925,0,NA,NA,789,0,NA,NA,no probabilities
+revised-split,factor,912,912,0,NA,NA,908,0,NA,NA,768,0,NA,NA,no probabilities
+revised-split,graph-augmented,7520,7520,0,NA,NA,7502,0,NA,NA,5760,0,NA,NA,no probabilities
+revised-split,partition,912,912,0,NA,NA,911,0,NA,NA,765,0,NA,NA,no probabilities
+revised-split,periodic,960,960,0,NA,NA,958,0,NA,NA,781,0,NA,NA,no probabilities
+revised-split,quadratic,928,928,0,NA,NA,925,0,NA,NA,777,0,NA,NA,no probabilities
+revised-split,soft-routing,1024,1024,0,NA,NA,1023,0,NA,NA,824,0,NA,NA,no probabilities
