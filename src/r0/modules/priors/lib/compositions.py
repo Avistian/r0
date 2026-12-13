@@ -8,6 +8,7 @@ from typing import Any
 import numpy as np
 import torch
 
+from r0.modules.priors.lib import row_chunks
 from r0.modules.priors.lib.calibration import stable_calibration
 from r0.modules.priors.lib.exact_gp import GaussianProcessRecipe
 from r0.modules.priors.lib.fourier import FourierRecipe
@@ -214,19 +215,21 @@ def generate_composite(
     raw = composite_scores(mechanism, torch.tensor(calibration))
     center, scale = stable_calibration(np.asarray(raw.numpy(), dtype=np.float64))
     mechanism.update({"center": center.tolist(), "scale": scale.tolist()})
-    inputs = torch.tensor(
-        sample_inputs(recipe.inputs, task.rows, task.features, rng, "input"), device=device
+    inputs = row_chunks.input_tensor(
+        task, sample_inputs(recipe.inputs, task.rows, task.features, rng, "input"), device
     )
     scores = (
         composite_scores(mechanism, inputs) - torch.tensor(center, device=device)
     ) / torch.tensor(scale, device=device)
+    if task.version == row_chunks.VERSION:
+        mechanism["row_chunk_size"] = 256
     config = asdict(recipe)
     source_config = asdict(recipe)
     for component_config in source_config["components"]:
         child_config = component_config["recipe"]
         child_controls = (
             child_config
-            if child_config["version"] in ("linear-v1", "linear-production-v1")
+            if child_config["version"] in ("linear-v1", "linear-production-v1", row_chunks.VERSION)
             else child_config["task"]
         )
         child_controls.pop("split", None)

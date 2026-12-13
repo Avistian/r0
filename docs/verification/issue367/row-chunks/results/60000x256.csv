@@ -1,0 +1,49 @@
+family,default_status,default_table_s,default_process_s,default_peak_rss_bytes,default_error,production_status,production_table_s,production_process_s,production_peak_rss_bytes,production_error
+analytic/linear,COMPLETED,0.7785652500169817,5.968899655999849,657399808,,COMPLETED,0.7872887379780877,6.554026329016779,657391616,
+analytic/grouped,COMPLETED,4.922073291003471,11.124146477988688,662638592,,COMPLETED,2.8955914320249576,9.443961404991569,662626304,
+analytic/polynomial,COMPLETED,1.170611710025696,6.191118634014856,662736896,,COMPLETED,1.3649841749866027,7.094139228982385,660017152,
+analytic/quadratic,COMPLETED,3.757425793999573,9.970483809011057,671543296,,COMPLETED,3.308524544001557,9.150583782000467,671535104,
+analytic/rff,COMPLETED,1.3259519709972665,6.627402064012131,665706496,,COMPLETED,1.4245806999970227,7.790401010017376,665796608,
+analytic/periodic,REFUSED,,7.782812854013173,401391616,ValueError: periodic sampling supports at most 64 active features,REFUSED,,6.432946591987275,401391616,ValueError: periodic sampling supports at most 64 active features
+analytic/radial,COMPLETED,1.2646282580099069,6.26522516499972,667381760,,COMPLETED,1.1567107000155374,6.423323244001949,667516928,
+analytic/sinusoidal,COMPLETED,0.9928687580104452,6.704532828996889,661323776,,COMPLETED,0.970178087009117,6.90466604399262,661315584,
+analytic/gp,REFUSED,,8.372337173990672,401391616,"ValueError: invalid sizes, active-feature count or split identity",REFUSED,,9.107483978994424,401526784,ValueError: exact GP reference tasks support at most 1024 rows
+analytic/composition,TIMEOUT,,121.66063604102237,990433280,,TIMEOUT,,120.23236784199253,990240768,
+causal/forward,REFUSED,,6.649325340986252,401391616,ValueError: estimated causal working memory exceeds declared limit,COMPLETED,1.7892255889892112,8.117983175994596,665612288,
+causal/layered,REFUSED,,4.97456069799955,401391616,ValueError: estimated causal working memory exceeds declared limit,COMPLETED,2.4260532280022744,8.216834438993828,665944064,
+causal/redirection,REFUSED,,5.72626193499309,401391616,ValueError: estimated causal working memory exceeds declared limit,COMPLETED,3.5323089250014164,10.533922568021808,666148864,
+graph/mixed,REFUSED,,6.081557789992075,401391616,"ValueError: invalid sizes, active-feature count or split identity",REFUSED,,5.904761131998384,401788928,GenerationResourceError: aggregate graph construction parameter or working memory limit exceeded
+graph/mlp,REFUSED,,7.842881717020646,401391616,"ValueError: invalid sizes, active-feature count or split identity",COMPLETED,17.64652449497953,24.845427735999692,1619173376,
+graph/tree,REFUSED,,7.325103748997208,401391616,"ValueError: invalid sizes, active-feature count or split identity",REFUSED,,8.468117473996244,401498112,GenerationResourceError: aggregate graph construction parameter or working memory limit exceeded
+graph/disc,REFUSED,,4.602139044000069,401391616,"ValueError: invalid sizes, active-feature count or split identity",REFUSED,,6.085520647990052,401887232,GenerationResourceError: aggregate graph construction parameter or working memory limit exceeded
+graph/lin,REFUSED,,6.0458449790021405,401391616,"ValueError: invalid sizes, active-feature count or split identity",COMPLETED,13.119758368004113,19.798296549997758,1260302336,
+graph/quad,REFUSED,,5.645238484983565,401391616,"ValueError: invalid sizes, active-feature count or split identity",REFUSED,,13.104108211002313,408326144,GenerationResourceError: aggregate graph construction parameter or working memory limit exceeded
+graph/gp,REFUSED,,12.69202477100771,401391616,"ValueError: invalid sizes, active-feature count or split identity",COMPLETED,51.190161473990884,65.39189754301333,1460637696,
+graph/em,REFUSED,,3.98448553099297,401391616,"ValueError: invalid sizes, active-feature count or split identity",REFUSED,,4.034144958975958,401760256,GenerationResourceError: aggregate graph construction parameter or working memory limit exceeded
+graph/prod,REFUSED,,6.53238776201033,401391616,"ValueError: invalid sizes, active-feature count or split identity",REFUSED,,16.83600628899876,412368896,ValueError: parameter preference draw limit exceeded
+graph/attachment,REFUSED,,6.084198969998397,401391616,"ValueError: invalid sizes, active-feature count or split identity",REFUSED,,5.3034805309725925,401752064,GenerationResourceError: aggregate graph construction parameter or working memory limit exceeded
+graph/motif,REFUSED,,6.836809405009262,401391616,"ValueError: invalid sizes, active-feature count or split identity",REFUSED,,5.520767843991052,401801216,GenerationResourceError: aggregate graph construction parameter or working memory limit exceeded
+network/mixed,REFUSED,,6.031194512004731,407498752,ValueError: chunked network retained output and workspace exceed limit,COMPLETED,1.7180444829864427,7.482834846014157,672673792,
+network/dense,REFUSED,,5.444532111985609,404897792,ValueError: chunked network retained output and workspace exceed limit,COMPLETED,1.004776086017955,6.931960302987136,665759744,
+network/individual-sparse,REFUSED,,6.781549933977658,405008384,ValueError: chunked network retained output and workspace exceed limit,COMPLETED,1.058464579982683,6.884432460006792,666882048,
+network/block-sparse,REFUSED,,7.086104409012478,404512768,ValueError: chunked network retained output and workspace exceed limit,COMPLETED,0.6966190550010651,5.434883755020564,665747456,
+network/skip,REFUSED,,4.259458461019676,405041152,ValueError: chunked network retained output and workspace exceed limit,COMPLETED,1.3020572420209646,7.342639311013045,665784320,
+network/residual,REFUSED,,5.7233134919952136,406474752,ValueError: chunked network retained output and workspace exceed limit,COMPLETED,1.543698295019567,8.180739834002452,666861568,
+network/irregular,REFUSED,,6.139953981997678,405278720,ValueError: chunked network retained output and workspace exceed limit,COMPLETED,1.4826700569828972,8.130954827007372,667025408,
+network/gated,REFUSED,,6.191146750003099,407351296,ValueError: chunked network retained output and workspace exceed limit,COMPLETED,1.4076092090108432,6.315673577017151,672026624,
+network/hyperprior,REFUSED,,4.394681134988787,401391616,ValueError: network raw construction worst-case limit exceeded,COMPLETED,1.9911837420077063,8.014741521008546,671219712,
+tree/hard,REFUSED,,6.195019260980189,401391616,"ValueError: invalid sizes, active-feature count or split identity",COMPLETED,13.35333925698069,19.544666172005236,2388201472,
+tree/soft,REFUSED,,6.335386730002938,401391616,"ValueError: invalid sizes, active-feature count or split identity",REFUSED,,6.127605673013022,403451904,ValueError: estimated functional graph working memory exceeds declared limit
+tree/hard-pruned,REFUSED,,7.06910672300728,401391616,"ValueError: invalid sizes, active-feature count or split identity",COMPLETED,14.257113382976968,19.508219832991017,2388213760,
+tree/soft-pruned,REFUSED,,4.441150592989288,401391616,"ValueError: invalid sizes, active-feature count or split identity",REFUSED,,7.96125267498428,403083264,ValueError: estimated functional graph working memory exceeds declared limit
+tree/ensemble,REFUSED,,5.0101486280036625,401391616,"ValueError: invalid sizes, active-feature count or split identity",REFUSED,,6.807402917998843,401530880,ValueError: estimated causal working memory exceeds declared limit
+graph/parents-tabiclv2,REFUSED,,9.175079243985238,401391616,"ValueError: invalid sizes, active-feature count or split identity",REFUSED,,9.077122437010985,401772544,GenerationResourceError: aggregate graph construction parameter or working memory limit exceeded
+graph/parents-mitra2,REFUSED,,5.763734097010456,401391616,"ValueError: invalid sizes, active-feature count or split identity",REFUSED,,4.503685421019327,402026496,GenerationResourceError: aggregate graph construction parameter or working memory limit exceeded
+graph/parents-extension,REFUSED,,4.301176231994759,401391616,"ValueError: invalid sizes, active-feature count or split identity",REFUSED,,4.406986131012673,401920000,GenerationResourceError: aggregate graph construction parameter or working memory limit exceeded
+graph/pipeline,REFUSED,,4.312292803020682,401391616,"ValueError: invalid sizes, active-feature count or split identity",REFUSED,,5.7109824159997515,402833408,GenerationResourceError: aggregate graph construction parameter or working memory limit exceeded
+graph/source-i2,REFUSED,,4.962127484992379,401391616,"ValueError: invalid sizes, active-feature count or split identity",REFUSED,,5.067091288976371,401629184,GenerationResourceError: aggregate graph construction parameter or working memory limit exceeded
+fitted-tree/dt,REFUSED,,5.160317080008099,401391616,"ValueError: invalid sizes, active-feature count or split identity",REFUSED,,4.952261399012059,401391616,ValueError: invalid Mitra task request
+fitted-tree/extra_trees,REFUSED,,5.321625527983997,401391616,"ValueError: invalid sizes, active-feature count or split identity",REFUSED,,10.335076624003705,401391616,ValueError: invalid Mitra task request
+fitted-tree/rf,REFUSED,,9.755405953997979,401391616,"ValueError: invalid sizes, active-feature count or split identity",REFUSED,,4.564664834004361,401391616,ValueError: invalid Mitra task request
+fitted-tree/gbdt,REFUSED,,4.41256614800659,401391616,"ValueError: invalid sizes, active-feature count or split identity",REFUSED,,4.410871799977031,401391616,ValueError: invalid Mitra task request
+tree/direct-forest,REFUSED,,4.2670997270033695,401391616,"ValueError: invalid sizes, active-feature count or split identity",REFUSED,,5.163343113992596,401391616,ValueError: invalid direct forest task request or row ownership

@@ -247,58 +247,15 @@ def generate_functional_causal(
             raw, record_fingerprint(([asdict(n) for n in calibration_source.nodes], recipe.target))
         )
         scores = calibration.apply(scores)
-    _, certificates = functional_certificates(
-        recipe.nodes,
-        mechanism=mechanisms.certify if mechanisms else None,
-        roots=root_populations.certificates if root_populations else None,
+    card = functional_card(
+        recipe,
+        scores,
+        diagnostics,
+        seed=seed,
+        task_id=task_id,
+        mechanisms=mechanisms,
+        root_populations=root_populations,
     )
-    target_sources = frozenset[tuple[int, int]]().union(
-        *(certificates[i][j].sources for i, j in recipe.target)
-    )
-    active = [
-        column
-        for column, (i, j) in enumerate(recipe.observed)
-        if certificates[i][j].sources & target_sources
-    ]
-    flags = [] if active else ["disconnected_target"]
-    if torch.all(scores == scores[0]).item():
-        flags.append("zero_target_dispersion")
-    flags.extend(sorted({flag for entry in diagnostics for flag in entry["flags"]}))
-    card = {
-        "version": recipe.version,
-        "family": "causal",
-        "construction": "authored-frozen-functions-v1",
-        "nodes": [asdict(n) for n in recipe.nodes],
-        "pipelines": [asdict(n.pipeline) if n.pipeline else None for n in recipe.nodes],
-        "observed": recipe.observed,
-        "target": recipe.target,
-        "active": active,
-        "active_definition": (
-            "conservative channel-level exogenous ancestry; potential dependence only"
-        ),
-        "flags": flags,
-        "node_diagnostics": diagnostics,
-        "normalization": "none",
-        "moment_contract": {
-            "target_orders": [
-                "all" if certificates[i][j].order == float("inf") else certificates[i][j].order
-                for i, j in recipe.target
-            ],
-            "meaning": (
-                "positive absolute moments strictly below each bound are certified finite; "
-                "zero means unknown"
-            ),
-            "normalization_requires": (
-                "certified finite second moments, including internal MLP normalization"
-            ),
-        },
-        "seed": seed,
-        "task_id": task_id,
-        "resource_limits": asdict(recipe.limits),
-        "resource_admission": recipe.admit(),
-        "innovation": "recorded exogenous laws; independently keyed root and structural streams",
-        "sampling_provenance": "authored",
-    }
     card.update(recursive_mechanism_metadata(tuple(n.function for n in recipe.nodes)))
     card.update(fitted_card(recipe.version))
     if isinstance(recipe, XGBoostFittedGraph):
@@ -399,3 +356,69 @@ def generate_functional_causal(
         rng=rng,
         source_config=source_config,
     )
+
+
+def functional_card(
+    recipe: FunctionalCausalRecipe,
+    scores: torch.Tensor,
+    diagnostics: list[dict[str, Any]],
+    *,
+    seed: int,
+    task_id: int,
+    mechanisms: NodeMechanisms | None = None,
+    root_populations: RootPopulations | None = None,
+) -> dict[str, Any]:
+    """Describe the frozen DAG from the complete task scores and diagnostics."""
+    _, certificates = functional_certificates(
+        recipe.nodes,
+        mechanism=mechanisms.certify if mechanisms else None,
+        roots=root_populations.certificates if root_populations else None,
+    )
+    target_sources = frozenset[tuple[int, int]]().union(
+        *(certificates[i][j].sources for i, j in recipe.target)
+    )
+    active = [
+        column
+        for column, (i, j) in enumerate(recipe.observed)
+        if certificates[i][j].sources & target_sources
+    ]
+    flags = [] if active else ["disconnected_target"]
+    if torch.all(scores == scores[0]).item():
+        flags.append("zero_target_dispersion")
+    flags.extend(sorted({flag for entry in diagnostics for flag in entry["flags"]}))
+    card = {
+        "version": recipe.version,
+        "family": "causal",
+        "construction": "authored-frozen-functions-v1",
+        "nodes": [asdict(n) for n in recipe.nodes],
+        "pipelines": [asdict(n.pipeline) if n.pipeline else None for n in recipe.nodes],
+        "observed": recipe.observed,
+        "target": recipe.target,
+        "active": active,
+        "active_definition": (
+            "conservative channel-level exogenous ancestry; potential dependence only"
+        ),
+        "flags": flags,
+        "node_diagnostics": diagnostics,
+        "normalization": "none",
+        "moment_contract": {
+            "target_orders": [
+                "all" if certificates[i][j].order == float("inf") else certificates[i][j].order
+                for i, j in recipe.target
+            ],
+            "meaning": (
+                "positive absolute moments strictly below each bound are certified finite; "
+                "zero means unknown"
+            ),
+            "normalization_requires": (
+                "certified finite second moments, including internal MLP normalization"
+            ),
+        },
+        "seed": seed,
+        "task_id": task_id,
+        "resource_limits": asdict(recipe.limits),
+        "resource_admission": recipe.admit(),
+        "innovation": "recorded exogenous laws; independently keyed root and structural streams",
+        "sampling_provenance": "authored",
+    }
+    return card

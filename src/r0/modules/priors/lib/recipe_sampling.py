@@ -5,6 +5,7 @@ from dataclasses import asdict, replace
 
 import numpy as np
 
+from r0.modules.priors.lib import row_chunks
 from r0.modules.priors.lib.causal_limits import CausalLimits
 from r0.modules.priors.lib.causal_sampling import sample_causal_profile
 from r0.modules.priors.lib.compositions import (
@@ -357,8 +358,10 @@ def sample_recipe(
             profile=profile,
             limits=limits,
         )
+    controls = asdict(task)
+    controls["version"] = row_chunks.seed_version(controls)
     rng = np.random.default_rng(
-        int(record_fingerprint((profile, family, asdict(task), seed, task_id)), 16)
+        int(record_fingerprint((profile, family, controls, seed, task_id)), 16)
     )
     if profile == "tabiclv2-adapted-v1":
         return _reference(family, task, rng)

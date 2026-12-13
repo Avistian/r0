@@ -1,0 +1,428 @@
+[
+  {
+    "actual_shape": [
+      60000,
+      512
+    ],
+    "archive": {
+      "status": "NOT_RUN"
+    },
+    "array_hashes": {
+      "context_indices": {
+        "dtype": "int64",
+        "sha256": "c7802c12d8388749d86543bfb6be28a3c4caa6b2964403d6c7b2336a3448e24f",
+        "shape": [
+          30000
+        ]
+      },
+      "inputs": {
+        "dtype": "float64",
+        "sha256": "c07f49fd7d7d22b429ce84532cd4b686379e2ce350de0d9dbfe346f21059fc47",
+        "shape": [
+          60000,
+          512
+        ]
+      },
+      "query_indices": {
+        "dtype": "int64",
+        "sha256": "243e51e9bb0befe3a41f06b70ab21b525ab250aba6b1135ec5a3ee2bed8c7116",
+        "shape": [
+          30000
+        ]
+      },
+      "scores": {
+        "dtype": "float64",
+        "sha256": "ecf4b2b1417f99d065ad633f5f769e7de746d69e98d6487d83d57c9e6b1d1beb",
+        "shape": [
+          60000,
+          1
+        ]
+      },
+      "targets": {
+        "dtype": "float64",
+        "sha256": "ecf4b2b1417f99d065ad633f5f769e7de746d69e98d6487d83d57c9e6b1d1beb",
+        "shape": [
+          60000
+        ]
+      }
+    },
+    "family": "analytic/linear",
+    "features": 512,
+    "hash_only": true,
+    "limits": "production",
+    "memory_estimate": "NOT_MEASURED: public generation receipt has no aggregate estimate",
+    "peak_rss_bytes": 901865472,
+    "process_seconds": 7.131839628011221,
+    "recipe_sha256": "47edec7acef2ed6a346644b70e9a00c6e405aba73e4dde6a0f06f2c8a548abe5",
+    "row_chunked": true,
+    "rows": 60000,
+    "rss_bytes": 4294967296,
+    "seed": 173,
+    "source_task_id": "e3dc064949a996bed187b9b2c6ddfb68a6c874fbb1fee7698b6ba1c588da6fbc",
+    "stage_seconds": {
+      "archive": 3.536988515406847e-06,
+      "generation_validation": 2.0532720860210247,
+      "hash": 0.5245759309909772,
+      "request": 0.006792268977733329,
+      "total_after_import": 2.5846438229782507
+    },
+    "status": "COMPLETED",
+    "task_version": "linear-row-chunked-v1",
+    "training_eligible": true
+  },
+  {
+    "actual_shape": [
+      60000,
+      512
+    ],
+    "archive": {
+      "status": "NOT_RUN"
+    },
+    "array_hashes": {
+      "context_indices": {
+        "dtype": "int64",
+        "sha256": "e7cdae942714e37c6694e8cc84619a2681e8ac0160248c87a911668198ea6f8e",
+        "shape": [
+          30000
+        ]
+      },
+      "inputs": {
+        "dtype": "float64",
+        "sha256": "5bcd2b0e3196edc51bfc32b287704931adfd9b991647e59efbcbb98844d52fbd",
+        "shape": [
+          60000,
+          512
+        ]
+      },
+      "query_indices": {
+        "dtype": "int64",
+        "sha256": "62e0e4e3c2da0acc3a7e821542f17ce35662c1a917c65f7f5c54034c327642e5",
+        "shape": [
+          30000
+        ]
+      },
+      "scores": {
+        "dtype": "float64",
+        "sha256": "b7eb80fc640f4489f38934fe4529418552ff86f4378e00ef5d4b1501e575d447",
+        "shape": [
+          60000,
+          1
+        ]
+      },
+      "targets": {
+        "dtype": "float64",
+        "sha256": "b7eb80fc640f4489f38934fe4529418552ff86f4378e00ef5d4b1501e575d447",
+        "shape": [
+          60000
+        ]
+      }
+    },
+    "family": "analytic/polynomial",
+    "features": 512,
+    "hash_only": true,
+    "limits": "production",
+    "memory_estimate": "NOT_MEASURED: public generation receipt has no aggregate estimate",
+    "peak_rss_bytes": 910893056,
+    "process_seconds": 6.263028446002863,
+    "recipe_sha256": "6fda56cf77df74ed4733378d9315e5b00056cbec96723679a42166a1628456d9",
+    "row_chunked": true,
+    "rows": 60000,
+    "rss_bytes": 4294967296,
+    "seed": 173,
+    "source_task_id": "4150e2d231c1a9f35b5eb8614908f8b4799a6e87c4418fbcf24fb2ceaa724965",
+    "stage_seconds": {
+      "archive": 3.2249954529106617e-06,
+      "generation_validation": 2.3312987349927425,
+      "hash": 0.28144380400772206,
+      "request": 0.007436318002874032,
+      "total_after_import": 2.6201820819987915
+    },
+    "status": "COMPLETED",
+    "task_version": "linear-row-chunked-v1",
+    "training_eligible": true
+  },
+  {
+    "actual_shape": [
+      60000,
+      512
+    ],
+    "archive": {
+      "status": "NOT_RUN"
+    },
+    "array_hashes": {
+      "context_indices": {
+        "dtype": "int64",
+        "sha256": "d32867589595aff717c30d1a401b705aa4e10d811d926eeccb39a20396909a5b",
+        "shape": [
+          30000
+        ]
+      },
+      "inputs": {
+        "dtype": "float64",
+        "sha256": "a891d745e04562f5e4366fd2db84d45bfdeff636a4e89b835dfa4c2fff6fa021",
+        "shape": [
+          60000,
+          512
+        ]
+      },
+      "query_indices": {
+        "dtype": "int64",
+        "sha256": "a1a3758d5275f12ffe2eef71cb4ef7b137eb2d7bfd2cbe81984297eed103ac8c",
+        "shape": [
+          30000
+        ]
+      },
+      "scores": {
+        "dtype": "float64",
+        "sha256": "b0bac7dd4930aac05ad4bfd7f7e79df73dd56f9abec17ab49afc3f9a22ec1816",
+        "shape": [
+          60000,
+          1
+        ]
+      },
+      "targets": {
+        "dtype": "float64",
+        "sha256": "b0bac7dd4930aac05ad4bfd7f7e79df73dd56f9abec17ab49afc3f9a22ec1816",
+        "shape": [
+          60000
+        ]
+      }
+    },
+    "family": "causal/forward",
+    "features": 512,
+    "hash_only": true,
+    "limits": "production",
+    "memory_estimate": "NOT_MEASURED: public generation receipt has no aggregate estimate",
+    "peak_rss_bytes": 916140032,
+    "process_seconds": 10.722308183001587,
+    "recipe_sha256": "f234e71f6fedb6881ad217fd95f83622d4364c6823f5492e189e8bafc3d7755b",
+    "row_chunked": true,
+    "rows": 60000,
+    "rss_bytes": 4294967296,
+    "seed": 173,
+    "source_task_id": "d235660546b548fa3e25af31e169bfb502f8a39eebcb830c6f835c21bfb3b8f9",
+    "stage_seconds": {
+      "archive": 2.7049973141402006e-06,
+      "generation_validation": 4.440259664988844,
+      "hash": 0.3498952029913198,
+      "request": 0.006492165004601702,
+      "total_after_import": 4.796649737982079
+    },
+    "status": "COMPLETED",
+    "task_version": "linear-row-chunked-v1",
+    "training_eligible": true
+  },
+  {
+    "actual_shape": [
+      60000,
+      512
+    ],
+    "archive": {
+      "status": "NOT_RUN"
+    },
+    "array_hashes": {
+      "context_indices": {
+        "dtype": "int64",
+        "sha256": "b87ccdcbde4da5467dbd11d08dd8d7ef7e4ec4794028bf81b8bf3514e4e818ac",
+        "shape": [
+          30000
+        ]
+      },
+      "inputs": {
+        "dtype": "float64",
+        "sha256": "14537006f15e712b4a6ff1a84734f71bcac22fba89ccb4dcf288d20484454295",
+        "shape": [
+          60000,
+          512
+        ]
+      },
+      "query_indices": {
+        "dtype": "int64",
+        "sha256": "4d676ba5cec0a3ab4534f79d301bcdbf9fc8927135fbc67ce414c5bc2b7cd3b8",
+        "shape": [
+          30000
+        ]
+      },
+      "scores": {
+        "dtype": "float64",
+        "sha256": "ff8639640e76dabf08146bd31484b9e5957fb4dd6c2c546a671c68c196587416",
+        "shape": [
+          60000,
+          1
+        ]
+      },
+      "targets": {
+        "dtype": "float64",
+        "sha256": "ff8639640e76dabf08146bd31484b9e5957fb4dd6c2c546a671c68c196587416",
+        "shape": [
+          60000
+        ]
+      }
+    },
+    "family": "network/dense",
+    "features": 512,
+    "hash_only": true,
+    "limits": "production",
+    "memory_estimate": "NOT_MEASURED: public generation receipt has no aggregate estimate",
+    "peak_rss_bytes": 955379712,
+    "process_seconds": 5.454157303000102,
+    "recipe_sha256": "14cfd6b9eda67b8f7a3957a003e2734a2f905dda0a295eb30f7542a9ffcae516",
+    "row_chunked": true,
+    "rows": 60000,
+    "rss_bytes": 4294967296,
+    "seed": 173,
+    "source_task_id": "4494d8ae05d19853622cd1d49516746ac7cfa988cabf8571c18e69f8cb88be17",
+    "stage_seconds": {
+      "archive": 4.058994818478823e-06,
+      "generation_validation": 1.5324857830128167,
+      "hash": 0.2892290590098128,
+      "request": 0.0064438009867444634,
+      "total_after_import": 1.8281627020041924
+    },
+    "status": "COMPLETED",
+    "task_version": "linear-row-chunked-v1",
+    "training_eligible": true
+  },
+  {
+    "actual_shape": [
+      60000,
+      512
+    ],
+    "archive": {
+      "status": "NOT_RUN"
+    },
+    "array_hashes": {
+      "context_indices": {
+        "dtype": "int64",
+        "sha256": "b87ccdcbde4da5467dbd11d08dd8d7ef7e4ec4794028bf81b8bf3514e4e818ac",
+        "shape": [
+          30000
+        ]
+      },
+      "inputs": {
+        "dtype": "float64",
+        "sha256": "14537006f15e712b4a6ff1a84734f71bcac22fba89ccb4dcf288d20484454295",
+        "shape": [
+          60000,
+          512
+        ]
+      },
+      "query_indices": {
+        "dtype": "int64",
+        "sha256": "4d676ba5cec0a3ab4534f79d301bcdbf9fc8927135fbc67ce414c5bc2b7cd3b8",
+        "shape": [
+          30000
+        ]
+      },
+      "scores": {
+        "dtype": "float64",
+        "sha256": "a84dfda17959b911ce15c6e4c07bdf3c241602e1efd12cdce49fc3b2e27ae9e1",
+        "shape": [
+          60000,
+          1
+        ]
+      },
+      "targets": {
+        "dtype": "float64",
+        "sha256": "a84dfda17959b911ce15c6e4c07bdf3c241602e1efd12cdce49fc3b2e27ae9e1",
+        "shape": [
+          60000
+        ]
+      }
+    },
+    "family": "network/gated",
+    "features": 512,
+    "hash_only": true,
+    "limits": "production",
+    "memory_estimate": "NOT_MEASURED: public generation receipt has no aggregate estimate",
+    "peak_rss_bytes": 964980736,
+    "process_seconds": 6.563227251986973,
+    "recipe_sha256": "a9a6ac60b74145af3cfe0eef394fc2858ba97fe432bb2b8f8a512731e3dc0455",
+    "row_chunked": true,
+    "rows": 60000,
+    "rss_bytes": 4294967296,
+    "seed": 173,
+    "source_task_id": "08606857eae64a4098db55da5cf96e0957b11120f28d28dc86d916629dafdeeb",
+    "stage_seconds": {
+      "archive": 3.435998223721981e-06,
+      "generation_validation": 2.7679915760236327,
+      "hash": 0.29037292799330316,
+      "request": 0.006336825987091288,
+      "total_after_import": 3.064704766002251
+    },
+    "status": "COMPLETED",
+    "task_version": "linear-row-chunked-v1",
+    "training_eligible": true
+  },
+  {
+    "actual_shape": [
+      60000,
+      512
+    ],
+    "archive": {
+      "status": "NOT_RUN"
+    },
+    "array_hashes": {
+      "context_indices": {
+        "dtype": "int64",
+        "sha256": "b87ccdcbde4da5467dbd11d08dd8d7ef7e4ec4794028bf81b8bf3514e4e818ac",
+        "shape": [
+          30000
+        ]
+      },
+      "inputs": {
+        "dtype": "float64",
+        "sha256": "14537006f15e712b4a6ff1a84734f71bcac22fba89ccb4dcf288d20484454295",
+        "shape": [
+          60000,
+          512
+        ]
+      },
+      "query_indices": {
+        "dtype": "int64",
+        "sha256": "4d676ba5cec0a3ab4534f79d301bcdbf9fc8927135fbc67ce414c5bc2b7cd3b8",
+        "shape": [
+          30000
+        ]
+      },
+      "scores": {
+        "dtype": "float64",
+        "sha256": "7fd96a623014c251ff55325a5a060d895afb1349a690ec6e9287700ec2aaf981",
+        "shape": [
+          60000,
+          1
+        ]
+      },
+      "targets": {
+        "dtype": "float64",
+        "sha256": "7fd96a623014c251ff55325a5a060d895afb1349a690ec6e9287700ec2aaf981",
+        "shape": [
+          60000
+        ]
+      }
+    },
+    "family": "network/hyperprior",
+    "features": 512,
+    "hash_only": true,
+    "limits": "production",
+    "memory_estimate": "NOT_MEASURED: public generation receipt has no aggregate estimate",
+    "peak_rss_bytes": 974934016,
+    "process_seconds": 7.974224114994286,
+    "recipe_sha256": "c4f66e4382240d940d96d0aa16534c95bd6daf6e803c37dd0b0707c49f2ade48",
+    "row_chunked": true,
+    "rows": 60000,
+    "rss_bytes": 4294967296,
+    "seed": 173,
+    "source_task_id": "dfe1506b404fc2721ffe828ae14aafa948af7a614e896af45de8607af0d5bfc0",
+    "stage_seconds": {
+      "archive": 3.848981577903032e-06,
+      "generation_validation": 3.3395280170079786,
+      "hash": 0.3261787630035542,
+      "request": 0.005016348994104192,
+      "total_after_import": 3.670726977987215
+    },
+    "status": "COMPLETED",
+    "task_version": "linear-row-chunked-v1",
+    "training_eligible": true
+  }
+]

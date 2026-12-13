@@ -27,12 +27,17 @@ def worker(case: dict[str, Any]) -> dict[str, Any]:
     )
     entry = catalog[case["family"]]
     rows, features = case["rows"], case["features"]
+    version = (
+        "linear-production-v1" if rows > 20_000 and case["limits"] == "production" else "linear-v1"
+    )
+    if (
+        case.get("row_chunked")
+        and case["family"].startswith(("analytic/", "causal/", "network/"))
+        and case["family"] != "analytic/gp"
+    ):
+        version = "linear-row-chunked-v1"
     request = g.dataset_family_request(
-        task=p.LinearRecipe(
-            version="linear-production-v1"
-            if rows > 20_000 and case["limits"] == "production"
-            else "linear-v1"
-        ),
+        task=p.LinearRecipe(version=version),
         shape=p.TabICLShapeOptions(
             min_features=features,
             max_features=features,
@@ -93,6 +98,7 @@ def worker(case: dict[str, Any]) -> dict[str, Any]:
         "status": "COMPLETED",
         "training_eligible": item.training_eligible,
         "actual_shape": list(task.inputs.shape),
+        **({"task_version": version} if case.get("row_chunked") else {}),
         "array_hashes": hashes,
         "recipe_sha256": hashlib.sha256(task.recipe_json.encode()).hexdigest(),
         "source_task_id": task.source_task_id,
@@ -173,6 +179,11 @@ def main() -> None:
     )
     families.add_argument("--all-families", action="store_true")
     parser.add_argument("--sizes", help="Comma separated rows x features, e.g. 256x16,1024x64")
+    parser.add_argument(
+        "--row-chunked",
+        action="store_true",
+        help="Opt into analytic, causal and network row blocks",
+    )
     parser.add_argument("--rows", type=int, default=1024)
     parser.add_argument("--features", type=int, default=64)
     parser.add_argument("--seeds", type=int, default=3)
@@ -237,6 +248,7 @@ def main() -> None:
             for seed in range(args.seed_start, args.seed_start + args.seeds):
                 case = dict(
                     family=name,
+                    **({"row_chunked": True} if args.row_chunked else {}),
                     rows=rows,
                     features=features,
                     seed=seed,
