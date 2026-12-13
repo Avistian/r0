@@ -1,0 +1,145 @@
+{
+ "archive": "5793677bd93fd620bbd71eb1d40dd5094f4258909380d13802708afea3e0f2ec",
+ "arms": {
+  "concentrated": {
+   "tag": "concentrated",
+   "policy": [
+    12,
+    3,
+    3,
+    3,
+    264,
+    3,
+    9
+   ],
+   "decision": {
+    "name": "concentrated",
+    "first_six": "HOLD",
+    "full": "HOLD",
+    "planned": "48",
+    "observed": "48",
+    "failed": "synthetic",
+    "source": "concentrated-decision-47.json",
+    "sha256": "e526a67b1cf141354dfb54dc0b220691cad289193ef1329a80008cf3727193dc"
+   },
+   "identities": 16128,
+   "status": "EXPLORATORY_ONLY"
+  },
+  "dense": {
+   "tag": "dense",
+   "policy": [
+    48,
+    9,
+    12,
+    12,
+    7190
+   ],
+   "decision": {
+    "name": "dense",
+    "first_six": "HOLD",
+    "full": "HOLD",
+    "planned": "72",
+    "observed": "72",
+    "failed": "synthetic volume regression",
+    "source": "dense-decision-47.json",
+    "sha256": "4ca437a4dab4500115c4cb9ee71b2a32ebab0927b305203f1910733a9c463b50"
+   },
+   "identities": 16128,
+   "status": "EXPLORATORY_ONLY"
+  },
+  "exposure": {
+   "tag": "exposure",
+   "policy": [
+    18,
+    3,
+    3,
+    3,
+    268,
+    4,
+    10
+   ],
+   "decision": {
+    "name": "exposure",
+    "first_six": "HOLD",
+    "full": "HOLD",
+    "planned": "72",
+    "observed": "70",
+    "failed": "complete synthetic regression real",
+    "source": "exposure-decision-47.json",
+    "sha256": "296598b8873526da58d38b85ef24ecd22e6a7a7764fad695a30c7d8eac70eb62"
+   },
+   "identities": 16128,
+   "status": "EXPLORATORY_ONLY"
+  },
+  "history": {
+   "tag": "history",
+   "policy": [
+    48,
+    15,
+    12,
+    24,
+    0,
+    5
+   ],
+   "decision": {
+    "name": "history",
+    "first_six": "HOLD",
+    "full": "HOLD",
+    "planned": "72",
+    "observed": "72",
+    "failed": "volume regression",
+    "source": "history-decision-47.json",
+    "sha256": "9bdb107e99c3ca4d3faad9f5f22e55fa2d5c44c8b8e14b370ad2854580bd39ee"
+   },
+   "identities": 16128,
+   "status": "EXPLORATORY_ONLY"
+  },
+  "route": {
+   "tag": "routed",
+   "policy": [
+    12,
+    6,
+    6,
+    6,
+    304,
+    3562,
+    32
+   ],
+   "decision": {
+    "name": "route",
+    "first_six": "HOLD",
+    "full": "HOLD",
+    "planned": "72",
+    "observed": "72",
+    "failed": "synthetic regression",
+    "source": "route-decision-47.json",
+    "sha256": "1da4096df357cebd967f84116f5cd5feb235c5b344532b3e2d4aa8c339517433"
+   },
+   "identities": 16128,
+   "status": "EXPLORATORY_ONLY"
+  },
+  "strata": {
+   "tag": "strata",
+   "policy": [
+    60,
+    9,
+    12,
+    12
+   ],
+   "decision": {
+    "name": "strata",
+    "first_six": "HOLD",
+    "full": "HOLD",
+    "planned": "72",
+    "observed": "72",
+    "failed": "synthetic volume regression",
+    "source": "strata-decision-47.json",
+    "sha256": "2c62f24ee0682ec60b626d975146b1912ee62157829ab9b43f5d625134f9181c"
+   },
+   "identities": 16128,
+   "status": "EXPLORATORY_ONLY"
+  }
+ },
+ "ledgers": "c74cdc03990ceff90c27380cf193376ac83cf6e92e81a590a8e8c3593da0f0ad",
+ "scores": "680f08476ae37308ccc081016265543733b613028ed5fb1cfb36bbb5b603c726"
+}
