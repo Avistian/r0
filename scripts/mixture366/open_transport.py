@@ -49,12 +49,12 @@ def selected(o, w, j, name, book):
 def export(job):
     o, j, stage, settings, r = job
     i, f, op = r["address"], r["family"], r["operation"]
-    if 600000 <= i < 650400:
+    if 600000 + 120 * j <= i < 600000 + 120 * (j + 1):
         info, t = replay(
             (o / f"wide{j}", i, f, r["setting"]), widths=WIDTHS, classes=r.get("requested_classes")
         )
     else:
-        special = i >= 650400
+        special = 650400 + 120 * j <= i < 650400 + 120 * (j + 1)
         info, x, y = native(o / (f"shape{j}" if special else f"bank{j}"), i)
         if special:
             x = shaped(x, i, op)
@@ -140,7 +140,7 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     for key in ("root", "numeric", "preserved", "out"):
         p.add_argument(key, type=Path)
-    p.add_argument("--first", type=int, choices=range(32, 47), default=32)
+    p.add_argument("--first", type=int, choices=(*range(32, 47), *range(48, 63)), default=32)
     p.add_argument("--workers", type=int, default=2)
     args = p.parse_args()
     run(args.root, args.numeric, args.preserved, args.out, args.first, args.workers)

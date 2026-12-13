@@ -54,3 +54,18 @@ The portable policy and ledger archive is
 `r0-366-open-leaders-89aa9ab7.zip`, SHA-256
 `89aa9ab7b0b1cf1dfddfd53f05bed1b496f347c8ce8ab068a1dac58802ce4a92`.
 It excludes source arrays and learner outputs.
+
+## Reopen History on the paired extension
+
+Use the separate extension ledger archive for blocks 48–63, with its own
+arms.json and ledgers.csv. Pass the extracted directory as the preserved
+argument to open_transport.py and set `--first 48`. These blocks have
+ordinary addresses above the shape bank. Resolve only the 120 addresses
+assigned to each supplemental bank for the requested block. All older
+block pairs retain their original ordering.
+
+The first History extension pair produced 2,016 tasks occupying
+754,968,445 bytes with schedule SHA-256
+`7845d0e8890962a1511944db52593037d4000ef448588b994a194d428a7a7069`.
+Thirty tasks exceed 256 active columns. The exact History comparison
+requires a learner supporting up to 512 columns.
