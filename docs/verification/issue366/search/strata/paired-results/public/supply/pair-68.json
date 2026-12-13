@@ -1,0 +1,24 @@
+{
+  "publication": {
+    "identity": "95b648dbaf9f939bfae15c3c78998563c6b55e7ea1054fdc881011ad503b501b",
+    "recipe": "187445e6a74ef74e320c58f933e436724e29425441d50795b46265a5e92c0013",
+    "first": 68,
+    "occupied": 590374126,
+    "workers": 3,
+    "tasks": 2016,
+    "cap": 629145600,
+    "schedule": "61a284dc39e043a2e12f446051bd7bf70da148b8fe24e63e989345b00d03c009",
+    "seconds": 203.24837475200184
+  },
+  "recovery": {
+    "recipe": "187445e6a74ef74e320c58f933e436724e29425441d50795b46265a5e92c0013",
+    "schedule": "61a284dc39e043a2e12f446051bd7bf70da148b8fe24e63e989345b00d03c009",
+    "sequence": "f8dd64611f398ca2de90656643f060fd9ce141ac34d503a52130b46fe330e3de",
+    "episodes": 2016,
+    "targets": 826560,
+    "min_width": 3,
+    "max_width": 96,
+    "over128": 0,
+    "over64": 18
+  }
+}

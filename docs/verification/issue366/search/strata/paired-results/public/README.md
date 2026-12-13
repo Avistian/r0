@@ -1,7 +1,9 @@
 # Public revised split inventory
 
 > [Opt-in wide reservation and fresh supply checks](feasible/README.md) preserve the original refusal and all frozen ledger identities.
-Use `TrainingMixture("revised-split", core="official")` for the
+> [Four independent supply blocks](supply/README.md) filled both pairs. The earlier refusal remains part of the evidence.
+
+Use `TrainingMixture()` for the
 [paired candidate](../README.md). The explicit core for this profile
 is the pinned upstream graph generator. It supplies every feature array.
 The original response survives on 504 of 1,008 deliveries. Another 96
@@ -10,8 +12,8 @@ response mechanisms on common upstream inputs.
 
 Reconstructed I2 remains a separate profile and missed its own speed
 target (4.243 seconds versus 0.75 seconds). Changing the feature source
-would require a new validation. The public profile sets no global
-production default and makes no learner, sustained supply or A100 claim.
+would require new validation. This is the default for mixture preparation
+only. The learner, hosted jobs and legacy family configurations are unchanged.
 
 ## Verified results
 
@@ -57,11 +59,11 @@ routing and fixed quotas of this profile. Supply one complete inventory.
 from pathlib import Path
 from r0.modules.generation import TrainingMixture
 
-plan = TrainingMixture("revised-split", core="official")
-requests = plan.inventory_requests(64)
+plan = TrainingMixture()
+requests = plan.inventory_requests(66)
 bank = {request.address: read_upstream(request) for request in requests}
 inventory = plan.ranked_inventory(
-    64, bank, library=Path("r0-366-split-library-b65bf74b.bin"), workers=2
+    66, bank, library=Path("r0-366-split-library-b65bf74b.bin"), workers=2
 )
 episodes = (draw.table.episode() for draw in inventory.delivered)
 ```

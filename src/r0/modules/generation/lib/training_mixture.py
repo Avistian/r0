@@ -111,16 +111,26 @@ class MixtureProposal:
 
 @dataclass(frozen=True)
 class TrainingMixture:
-    profile: str
+    """Prepare a weighted inventory by default, using operator-supplied official arrays.
+
+    Named single-draw profiles retain their original core. Temperature zero
+    takes argmax for eligible probability-backed responses. The revised split
+    consumes native labels and deterministic, addressed response transforms.
+    """
+
+    profile: str = "revised-split"
     seed: int = 366
     rows: int = 1024
     context: int = 614
 
     temperature: float | None = 0.0
-    core: str = "reconstructed"
+    core: str = "auto"
     feasible_wide: bool = False
 
     def __post_init__(self) -> None:
+        if self.core == "auto":
+            core = "official" if self.profile == "revised-split" else "reconstructed"
+            object.__setattr__(self, "core", core)
         if type(self.feasible_wide) is not bool or (
             self.feasible_wide and self.profile != "revised-split"
         ):

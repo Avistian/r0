@@ -1,0 +1,60 @@
+{
+  "blocks": [
+    {
+      "block": 66,
+      "source_s": 22.79838814897812,
+      "accepted": 1191,
+      "original": 1008,
+      "original_width": 96,
+      "feasible": 1008,
+      "feasible_width": 96,
+      "intersection": 1008
+    },
+    {
+      "block": 67,
+      "source_s": 23.695609435002552,
+      "accepted": 1194,
+      "original": 1008,
+      "original_width": 96,
+      "feasible": 1008,
+      "feasible_width": 96,
+      "intersection": 1008
+    },
+    {
+      "block": 68,
+      "source_s": 45.63943340300466,
+      "accepted": 1197,
+      "original": 1008,
+      "original_width": 96,
+      "feasible": 1008,
+      "feasible_width": 96,
+      "intersection": 1008
+    },
+    {
+      "block": 69,
+      "source_s": 32.9101934240025,
+      "accepted": 1198,
+      "original": 1008,
+      "original_width": 96,
+      "feasible": 1008,
+      "feasible_width": 96,
+      "intersection": 1008
+    }
+  ],
+  "pairs": [
+    {
+      "first": 66,
+      "bytes": 589494493,
+      "width": 96,
+      "tasks": 2016,
+      "seconds": 197.49140365800122
+    },
+    {
+      "first": 68,
+      "bytes": 590374126,
+      "width": 96,
+      "tasks": 2016,
+      "seconds": 203.24837475200184
+    }
+  ]
+}

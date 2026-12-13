@@ -1,0 +1,3 @@
+# Independent supply check for #366
+
+Use fresh blocks 66, 67, 68 and 69, consecutive pairs 66–67 and 68–69. No search, replacement, retries, extra draws, cross-block borrowing or changes to gates. Generate once per block with the pinned upstream and ten local CPU processes. Evaluate the original and the opt-in feasible-wide policies on identical inputs. Count any source or quota failure as a failed block and its containing pair for that policy. Retain the timing and all failure records. Unexpected infrastructure errors require diagnosis. This small check may reveal a failure and cannot certify continuous supply or learner quality.

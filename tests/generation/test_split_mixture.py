@@ -78,3 +78,27 @@ def test_feasible_wide_selection_has_an_independent_identity_and_the_same_inputs
     assert variant.ranking_library_sha256 == frozen.ranking_library_sha256
     with pytest.raises(ValueError, match="feasible wide"):
         g.TrainingMixture("compact", feasible_wide=True)
+
+
+def test_default_preparation_uses_the_frozen_weighted_inventory() -> None:
+    plan = g.TrainingMixture()
+    assert plan.identity == "e1feb6564b924bcb94a39b8fa75eb656c872f22059505921deffab4a2fcb8d3f"
+    assert plan.weights["graph-augmented"] == 720
+    assert sum(plan.weights.values()) == 1200
+    assert len(plan.inventory_requests(66)) == 1200
+    with pytest.raises(ValueError, match="complete inventory"):
+        plan.draw(0)
+    # Explicit historical runs retain their independent sampling law and identity.
+    control = g.TrainingMixture("control")
+    assert control.identity == "e365bd46b67d7d03d9c3153f0f3ce28a9f3f57aaf370147874222f682a362bac"
+    assert len(control.weights) == 48
+    with pytest.raises(ValueError, match="pinned official core"):
+        g.TrainingMixture(core="reconstructed")
+
+
+def test_fresh_inventories_end_before_the_upstream_seed_wraps() -> None:
+    plan = g.TrainingMixture()
+    last = 64 + (2**32 - 3_660_000 - 3_600_000) // 7200 - 1
+    assert all(r.seed < 2**32 for r in plan.inventory_requests(last))
+    with pytest.raises(ValueError, match="seed range"):
+        plan.inventory_requests(last + 1)
