@@ -1,12 +1,15 @@
-"""Time a fresh single-worker replay of the locked CPU recipe, with raw source spooling."""
+"""Time a fresh CPU replay of the locked recipe, with raw source spooling."""
 
 import argparse
 import csv
 import json
+import multiprocessing as mp
 import os
 import resource
 import time
 import warnings
+from concurrent.futures import ProcessPoolExecutor
+from contextlib import nullcontext
 from pathlib import Path
 
 import numpy as np
@@ -65,7 +68,35 @@ def features(info, table, family, op):
     )
 
 
-def draw(folder, j):
+def ledger_name(j):
+    if j not in range(32, 64):
+        raise ValueError("outside reserved split")
+    return f"paired{j}" if j >= 48 else f"reduced{j}"
+
+
+def spool(job):
+    raw, i, wide = job
+    if wide:
+        produce((raw, i), widths=WIDTHS)
+    else:
+        produce((raw, i))
+
+
+def signal(job):
+    folder, i = job
+    _, x, y = native(folder, i)
+    return i, quality(x, y, i)
+
+
+def observe(job):
+    folder, i, f, op = job
+    info, x, y = native(folder, i)
+    target = y if op == "native" else curved(x, y, i, f)
+    observer = TrainingMixture("reference", core="official")
+    return features(info, observer.observe(i, x, target), f, op)
+
+
+def draw(folder, j, mapper):
     raw = folder / "native"
     raw.mkdir(parents=True)
     ordinary = draw_ids(j)
@@ -74,10 +105,10 @@ def draw(folder, j):
     shapes = list(range(650400 + 120 * j, 650400 + 120 * j + 24))
     clock = time.monotonic
     start = clock()
-    for i in ordinary + shapes:
-        produce((raw, i))
-    for i, _, _, _ in wide:
-        produce((raw, i), widths=WIDTHS)
+    requests = [(raw, i, True) for i, _, _, _ in wide] + [
+        (raw, i, False) for i in ordinary + shapes
+    ]
+    list(mapper(spool, requests))
     generated = clock()
     observer = TrainingMixture("reference", core="official")
     supplements = []
@@ -99,18 +130,10 @@ def draw(folder, j):
         table = observer.observe(i, x, curved(x, y, i, f))
         shape.append(features(info, table, f, mode))
     ready = clock()
-    scores = {}
-    for i in ordinary:
-        _, x, y = native(folder, i)
-        scores[i] = quality(x, y, i)
+    scores = dict(mapper(signal, [(folder, i) for i in ordinary]))
     plan = assign(scores, sum(role(r) != 2 for r in supplements + shape), ordinary=1152)
     routed = clock()
-    base = []
-    for i in ordinary:
-        info, x, y = native(folder, i)
-        f, op = plan[i]
-        target = y if op == "native" else curved(x, y, i, f)
-        base.append(features(info, observer.observe(i, x, target), f, op))
+    base = list(mapper(observe, [(folder, i, *plan[i]) for i in ordinary]))
     return (base, supplements, shape), dict(
         source_spool=generated - start,
         supplements=ready - generated,
@@ -133,7 +156,13 @@ def run(args):
     cpu = time.process_time()
     start = time.monotonic()
     install(args.source.resolve())
-    data, timing = draw(args.dest, j)
+    pool = (
+        ProcessPoolExecutor(max_workers=args.workers, mp_context=mp.get_context("fork"))
+        if args.workers > 1
+        else nullcontext()
+    )
+    with pool as workers:
+        data, timing = draw(args.dest, j, workers.map if workers else map)
     rows = [r for group in data for r in group]
     seen = {r["sha256"] for r in rows}
     if len(seen) != 1200:
@@ -150,7 +179,14 @@ def run(args):
         panels.extend(add[t])
     timing["fit_load"] = time.monotonic() - tick
     tick = time.monotonic()
-    chosen = delivery(data, ref, policy["primary"], small=True, shifted=True, focus=True)["primary"]
+    if j >= 48:
+        from paired_shapes import revised
+
+        chosen = revised(data, ref, policy["primary"])["primary"]
+    else:
+        chosen = delivery(data, ref, policy["primary"], small=True, shifted=True, focus=True)[
+            "primary"
+        ]
     ids = {r["identity"] for r in chosen}
     if len(ids) != 1008:
         raise ValueError("short delivery")
@@ -166,10 +202,11 @@ def run(args):
     write_csv(args.dest / "delivery.csv", records)
     timing["rank_and_write"] = time.monotonic() - tick
     elapsed = time.monotonic() - start
-    process = time.process_time() - cpu
+    children = resource.getrusage(resource.RUSAGE_CHILDREN)
+    process = time.process_time() - cpu + children.ru_utime + children.ru_stime
     peak = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
     # Open retained candidate outcomes only after writing our own delivery decisions.
-    with (args.root / f"reduced{j}/primary-delivery.csv").open() as stream:
+    with (args.root / ledger_name(j) / "primary-delivery.csv").open() as stream:
         verify(records, list(csv.DictReader(stream)))
     from concentrated import load
 
@@ -178,6 +215,9 @@ def run(args):
         raise ValueError("raw source mismatch")
     result = dict(
         block=j,
+        workers=args.workers,
+        profile="split" if j >= 48 else "nine",
+        largest_child_kib=children.ru_maxrss,
         lock=args.sha,
         delivery=digest(args.dest / "delivery.csv"),
         seconds=timing,
@@ -201,5 +241,6 @@ if __name__ == "__main__":
     p.add_argument("sha")
     for name in ("source", "root", "numeric", "dest"):
         p.add_argument(name, type=Path)
-    p.add_argument("block", type=int, choices=range(32, 48))
+    p.add_argument("block", type=int, choices=range(32, 64))
+    p.add_argument("--workers", type=int, choices=(1, 2, 4, 8, 12, 16), default=1)
     run(p.parse_args())
