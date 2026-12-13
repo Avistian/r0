@@ -30,3 +30,12 @@ def test_production_row_envelope_roundtrips_and_replays() -> None:
     replay = p.generate_linear(restored, seed=13, task_id=5)
     assert torch.equal(task.inputs, replay.inputs)
     assert torch.equal(task.targets, replay.targets)
+
+
+def test_wide_rows_and_columns_require_explicit_v2() -> None:
+    for version in ("linear-v1", "linear-production-v1", "tabicl-large-row-carrier-v1"):
+        with pytest.raises(ValueError, match="invalid sizes"):
+            p.LinearRecipe(version=version, features=257)
+    for rows, features in ((60_001, 512), (60_000, 513)):
+        with pytest.raises(ValueError, match="invalid sizes"):
+            p.LinearRecipe(version="linear-production-v2", rows=rows, features=features)

@@ -1,0 +1,49 @@
+family,default_status,default_table_s,default_process_s,default_peak_rss_bytes,default_error,production_status,production_table_s,production_process_s,production_peak_rss_bytes,production_error
+analytic/linear,COMPLETED,0.06699620198924094,3.383121973980451,445505536,,COMPLETED,0.0627331460127607,3.3845611060096417,445366272,
+analytic/grouped,COMPLETED,0.47423379600513726,3.626705533999484,463396864,,COMPLETED,0.5447481889859773,3.687473667989252,463196160,
+analytic/polynomial,COMPLETED,0.4065812779881526,3.533994345983956,519471104,,COMPLETED,0.40201774702291004,3.73645380398375,519438336,
+analytic/quadratic,COMPLETED,0.2446510150039103,3.535732393997023,505708544,,COMPLETED,0.24392232700483873,3.5357675419945735,505987072,
+analytic/rff,COMPLETED,0.18005992099642754,3.433441789005883,461848576,,COMPLETED,0.2314192850026302,3.434326810995117,461918208,
+analytic/periodic,REFUSED,,3.230545525002526,401113088,ValueError: periodic sampling supports at most 64 active features,REFUSED,,3.3845116950105876,401113088,ValueError: periodic sampling supports at most 64 active features
+analytic/radial,COMPLETED,0.2031949360098224,3.5356347339984495,454193152,,COMPLETED,0.18302720598876476,3.4840977799904067,454078464,
+analytic/sinusoidal,COMPLETED,1.1065379889914766,4.3571304340148345,609021952,,COMPLETED,1.1119544639950618,4.29821457300568,609202176,
+analytic/gp,REFUSED,,3.28578097501304,401125376,ValueError: exact GP reference tasks support at most 1024 rows,REFUSED,,3.2360345940105617,401113088,ValueError: exact GP reference tasks support at most 1024 rows
+analytic/composition,COMPLETED,3.667086704983376,6.9887735240045,647172096,,COMPLETED,3.6688845430035144,6.930792567989556,647135232,
+causal/forward,COMPLETED,0.3192335100029595,4.000396657007514,483991552,,COMPLETED,0.27565834499546327,3.737715716008097,484036608,
+causal/layered,COMPLETED,0.3010601029964164,3.6424101339944173,483725312,,COMPLETED,0.30687109800055623,3.687619357020594,483725312,
+causal/redirection,COMPLETED,0.3138519059866667,3.5851717639889102,483684352,,COMPLETED,0.37170936301117763,3.5390656529925764,483708928,
+graph/mixed,REFUSED,,3.2832605199946556,401518592,GenerationResourceError: aggregate graph construction parameter or working memory limit exceeded,REFUSED,,3.336877600988373,401530880,GenerationResourceError: aggregate graph construction parameter or working memory limit exceeded
+graph/mlp,REFUSED,,3.4883027780160774,402087936,GenerationResourceError: aggregate graph construction parameter or working memory limit exceeded,COMPLETED,10.153524323017336,13.697780228976626,711770112,
+graph/tree,REFUSED,,3.231120449025184,401252352,GenerationResourceError: aggregate graph construction parameter or working memory limit exceeded,COMPLETED,2.2727057799929753,5.553554432000965,615686144,
+graph/disc,REFUSED,,3.7382556420052424,402698240,GenerationResourceError: aggregate graph construction parameter or working memory limit exceeded,REFUSED,,3.7864590300014243,402690048,GenerationResourceError: aggregate graph construction parameter or working memory limit exceeded
+graph/lin,REFUSED,,3.7321333739964757,401956864,GenerationResourceError: aggregate graph construction parameter or working memory limit exceeded,COMPLETED,8.471116530010477,12.066388951003319,678563840,
+graph/quad,REFUSED,,5.147935140994377,407162880,ValueError: parameter preference draw limit exceeded,REFUSED,,5.158707624010276,407158784,ValueError: parameter preference draw limit exceeded
+graph/gp,REFUSED,,3.3820642759965267,401244160,GenerationResourceError: aggregate graph construction parameter or working memory limit exceeded,COMPLETED,98.30012161898776,102.30668836901896,891068416,
+graph/em,REFUSED,,3.379320962005295,401518592,GenerationResourceError: aggregate graph construction parameter or working memory limit exceeded,REFUSED,,3.432094676012639,401514496,GenerationResourceError: aggregate graph construction parameter or working memory limit exceeded
+graph/prod,REFUSED,,6.557644353015348,411607040,ValueError: parameter preference draw limit exceeded,REFUSED,,6.50365724900621,411619328,ValueError: parameter preference draw limit exceeded
+graph/attachment,REFUSED,,3.429616284003714,401645568,GenerationResourceError: aggregate graph construction parameter or working memory limit exceeded,COMPLETED,10.342854124988662,13.931978515989613,1307099136,
+graph/motif,REFUSED,,3.3774971300153993,401649664,ValueError: causal parameter limit exceeded,REFUSED,,3.3798725029919297,401559552,GenerationResourceError: aggregate graph construction parameter or working memory limit exceeded
+network/mixed,REFUSED,,3.385603093978716,405823488,ValueError: estimated causal working memory exceeds declared limit,COMPLETED,1.6655714130029082,5.1004498900147155,683683840,
+network/dense,REFUSED,,3.433204047003528,401956864,ValueError: estimated causal working memory exceeds declared limit,COMPLETED,1.4175035849912092,4.897466597001767,681832448,
+network/individual-sparse,REFUSED,,3.5330734869930893,402870272,ValueError: estimated causal working memory exceeds declared limit,COMPLETED,1.4974085440044291,4.846482044988079,682135552,
+network/block-sparse,REFUSED,,3.3819741570041515,402034688,ValueError: estimated causal working memory exceeds declared limit,COMPLETED,1.3941250070056412,4.793440899986308,681562112,
+network/skip,REFUSED,,3.4303742650081404,402288640,ValueError: estimated causal working memory exceeds declared limit,COMPLETED,1.4467717959778383,4.845160857978044,681889792,
+network/residual,REFUSED,,3.329932266002288,403746816,ValueError: estimated causal working memory exceeds declared limit,COMPLETED,1.5598437299777288,4.996393346984405,682696704,
+network/irregular,REFUSED,,3.431653945997823,403369984,ValueError: estimated causal working memory exceeds declared limit,COMPLETED,1.581773877987871,4.942830560990842,682315776,
+network/gated,REFUSED,,3.430815572006395,405843968,ValueError: estimated causal working memory exceeds declared limit,COMPLETED,1.7112531700113323,5.197834969003452,683814912,
+network/hyperprior,REFUSED,,3.4322560699947644,401113088,ValueError: network raw construction worst-case limit exceeded,COMPLETED,1.7011102389951702,4.791388676996576,683601920,
+tree/hard,REFUSED,,3.0249634660140146,411066368,ValueError: estimated functional graph working memory exceeds declared limit,COMPLETED,1.7005359370086808,4.843876389000798,691703808,
+tree/soft,REFUSED,,3.2279897230037022,401113088,ValueError: estimated causal working memory exceeds declared limit,COMPLETED,2.2215208540146705,5.759365150006488,681234432,
+tree/hard-pruned,REFUSED,,3.532900246005738,410955776,ValueError: estimated functional graph working memory exceeds declared limit,COMPLETED,2.3877623369917274,7.629194963024929,691687424,
+tree/soft-pruned,REFUSED,,4.8497682999877725,401113088,ValueError: estimated causal working memory exceeds declared limit,COMPLETED,1.6360373079951387,5.809498920978513,681218048,
+tree/ensemble,REFUSED,,4.242617173993494,401653760,ValueError: causal total channel limit exceeded,REFUSED,,3.730920932983281,401645568,ValueError: causal total channel limit exceeded
+graph/parents-tabiclv2,REFUSED,,3.879799812013516,401633280,ValueError: estimated causal working memory exceeds declared limit,REFUSED,,3.6326224240183365,401637376,GenerationResourceError: aggregate graph construction parameter or working memory limit exceeded
+graph/parents-mitra2,REFUSED,,3.7329389480000827,401891328,GenerationResourceError: aggregate graph construction parameter or working memory limit exceeded,COMPLETED,17.41848993799067,21.434467502025655,793038848,
+graph/parents-extension,REFUSED,,3.578699418983888,401440768,ValueError: estimated causal working memory exceeds declared limit,REFUSED,,3.479714214015985,401698816,GenerationResourceError: aggregate graph construction parameter or working memory limit exceeded
+graph/pipeline,REFUSED,,4.84259047001251,402833408,GenerationResourceError: aggregate graph construction parameter or working memory limit exceeded,REFUSED,,4.94180840800982,402771968,GenerationResourceError: aggregate graph construction parameter or working memory limit exceeded
+graph/source-i2,REFUSED,,3.5289470390125643,401920000,ValueError: estimated causal working memory exceeds declared limit,REFUSED,,3.428783353010658,401166336,GenerationResourceError: aggregate graph construction parameter or working memory limit exceeded
+fitted-tree/dt,REFUSED,,3.2777343209891114,401113088,ValueError: fitted-tree recipe exceeds its bounded exploration envelope,REFUSED,,3.3786522799928207,401113088,ValueError: fitted-tree recipe exceeds its bounded exploration envelope
+fitted-tree/extra_trees,REFUSED,,3.477924424019875,401113088,ValueError: fitted-tree recipe exceeds its bounded exploration envelope,REFUSED,,3.5818276619829703,401113088,ValueError: fitted-tree recipe exceeds its bounded exploration envelope
+fitted-tree/rf,REFUSED,,3.5307079079793766,401113088,ValueError: fitted-tree recipe exceeds its bounded exploration envelope,REFUSED,,3.530551417003153,401113088,ValueError: fitted-tree recipe exceeds its bounded exploration envelope
+fitted-tree/gbdt,REFUSED,,3.4766684630012605,401113088,ValueError: fitted-tree recipe exceeds its bounded exploration envelope,REFUSED,,3.4764270650048275,401113088,ValueError: fitted-tree recipe exceeds its bounded exploration envelope
+tree/direct-forest,REFUSED,,3.3296735739859287,401113088,ValueError: invalid or oversized fitted-tree array,REFUSED,,3.2812078180140816,401113088,ValueError: invalid or oversized fitted-tree array
