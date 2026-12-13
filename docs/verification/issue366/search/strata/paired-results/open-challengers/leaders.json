@@ -1,0 +1,173 @@
+{
+ "catalog": {
+  "leaders": {
+   "OpenML_classification": [
+    "mix-breadth",
+    "sparse",
+    "support",
+    "useful"
+   ],
+   "CC18_classification": [
+    "mix-breadth",
+    "sparse",
+    "support",
+    "useful"
+   ],
+   "BeyondArena_classification": [
+    "mix-breadth",
+    "sparse",
+    "support",
+    "useful"
+   ],
+   "TabArena_classification": [
+    "nine"
+   ],
+   "OpenML_regression": [
+    "mix-breadth"
+   ],
+   "BeyondArena_regression": [
+    "mix-breadth"
+   ],
+   "TabArena_regression": [
+    "incumbent",
+    "mix-0",
+    "mix-1",
+    "mix-2",
+    "mix-3",
+    "mix-4",
+    "mix-5",
+    "mix-6",
+    "mix-7",
+    "mix-8",
+    "mix-9",
+    "mix-breadth",
+    "native",
+    "nine",
+    "primary",
+    "quota-behavior",
+    "quota-native",
+    "sparse",
+    "support",
+    "useful"
+   ]
+  },
+  "frontier": [
+   "mix-1",
+   "mix-4",
+   "mix-6",
+   "mix-8",
+   "mix-breadth",
+   "nine",
+   "quota-behavior",
+   "quota-native"
+  ]
+ },
+ "local": {
+  "leaders": {
+   "clf_local": [
+    "mix-7"
+   ],
+   "reg_local": [
+    "incumbent"
+   ]
+  },
+  "frontier": [
+   "incumbent",
+   "mix-7"
+  ]
+ },
+ "all": {
+  "leaders": {
+   "OpenML_classification": [
+    "mix-breadth",
+    "sparse",
+    "support",
+    "useful"
+   ],
+   "CC18_classification": [
+    "mix-breadth",
+    "sparse",
+    "support",
+    "useful"
+   ],
+   "BeyondArena_classification": [
+    "mix-breadth",
+    "sparse",
+    "support",
+    "useful"
+   ],
+   "TabArena_classification": [
+    "nine"
+   ],
+   "OpenML_regression": [
+    "mix-breadth"
+   ],
+   "BeyondArena_regression": [
+    "mix-breadth"
+   ],
+   "TabArena_regression": [
+    "incumbent",
+    "mix-0",
+    "mix-1",
+    "mix-2",
+    "mix-3",
+    "mix-4",
+    "mix-5",
+    "mix-6",
+    "mix-7",
+    "mix-8",
+    "mix-9",
+    "mix-breadth",
+    "native",
+    "nine",
+    "primary",
+    "quota-behavior",
+    "quota-native",
+    "sparse",
+    "support",
+    "useful"
+   ],
+   "clf_local": [
+    "mix-7"
+   ],
+   "reg_local": [
+    "incumbent"
+   ]
+  },
+  "frontier": [
+   "incumbent",
+   "mix-1",
+   "mix-3",
+   "mix-4",
+   "mix-5",
+   "mix-6",
+   "mix-7",
+   "mix-8",
+   "mix-breadth",
+   "nine",
+   "primary",
+   "quota-behavior",
+   "quota-native",
+   "useful"
+  ]
+ },
+ "synthetic": {
+  "leaders": {
+   "clf": [
+    "incumbent"
+   ],
+   "clf_q10": [
+    "incumbent"
+   ],
+   "reg": [
+    "incumbent"
+   ],
+   "reg_q10": [
+    "incumbent"
+   ]
+  },
+  "frontier": [
+   "incumbent"
+  ]
+ }
+}

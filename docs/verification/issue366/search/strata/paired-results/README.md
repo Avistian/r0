@@ -119,3 +119,5 @@ The local reviewer archive `r0-366-v5-paired-GO-0379f57d.zip` contains
 1,097 evidence files, a hash manifest and a reading guide. It excludes
 raw input arrays. Archive SHA-256 is
 `0379f57d5034775d395905d92f084c73d7a088030c541ce36fc2ce8d11fec5f3`.
+
+See the [open-data challenger replay](open-challengers/README.md) for all 20 profiles on these same references.
