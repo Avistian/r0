@@ -30,6 +30,31 @@ less process CPU time. The median candidate-to-baseline ratio was
 Pair starts differed by at most 16 ms. Concurrent work and machine
 conditions make the absolute times specific to this run.
 
+## Lower-load repeats
+
+The same snapshots ran on the same addresses twice more. The first
+repeat overlapped three evaluation workers after generation finished.
+The second ran without other project jobs. The two benchmark processes
+still ran together. Times below include all 80 attempts per arm.
+
+| Load | Baseline median | Candidate median | Matched successes | Candidate faster | Different deadline outcomes |
+| --- | ---: | ---: | ---: | ---: | --- |
+| [Evaluation only](quiet.json) | 3.908 s | 2.856 s | 56 | 56 | [Address 3](quiet.csv) |
+| [No other project jobs](isolated.json) | 3.209 s | 2.253 s | 57 | 57 | [Address 102](isolated.csv) |
+
+For the second repeat the baseline generated 57 tables and the candidate
+58. Each had the original 22 non-timeout failures. Address 102 reached
+the baseline deadline and took 48.68 s on the candidate. Its equivalence
+remains unverified. On address 3, which differed in the first repeat,
+both snapshots completed in the second and the digests matched.
+All observations of each completed address across the three trials
+agreed on source, recipe, mechanism and array hashes.
+
+The second repeat reduced the all-attempt median by 29.8%. Its candidate
+median is still three times the 0.75 s target. Only seven successful
+draws finished within that budget. **Speed HOLD** across all three loads.
+The repeats share addresses and are separate timing observations.
+
 ## Method
 
 The [comparison command](../../../../scripts/mixture366/compare_i2_replay.py)
@@ -93,3 +118,7 @@ the wall-time gate.
 | Raw metadata visits | 88,393 | 67,063 |
 | Scalar finite-number checks | 45,000 | 19,650 |
 | Row equality dispatches | 13,919 | 9,437 |
+
+The operator archive `r0-366-i2-86481963.zip` retains all three pair ledgers,
+CSV files and summaries. The shared run is named `paired6` in the archive.
+SHA-256 is `8648196303612a7691c67873541af3dafbb23bfb62adc68b4a9a48c15d2189f5`.
