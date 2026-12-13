@@ -1,0 +1,7 @@
+name,task,rows,width,native,primary,nine,control
+kr-vs-kp,classification,3196,36,2473,2739,2726,2616
+titanic,classification,1309,7,0,10,10,3
+digits,classification,1797,64,1928,1641,1666,1509
+gapminder,regression,1704,7,2429,2416,2399,2792
+parking,regression,35717,3,1139,1353,1353,1445
+ogbn-arxiv,classification,90941,128,0,0,0,0

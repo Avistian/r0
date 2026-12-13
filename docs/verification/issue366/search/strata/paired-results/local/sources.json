@@ -1,0 +1,57 @@
+{
+ "recipe": "e1feb6564b924bcb94a39b8fa75eb656c872f22059505921deffab4a2fcb8d3f",
+ "paired_sources": "756645cbe86b9b5bd3e0298928f704107efc3740722d0c4c19571e38c4e320a3",
+ "sources": {
+  "kr-vs-kp": [
+   0,
+   3196,
+   36,
+   3,
+   "c63fdf8861761f1ca70509f7d2d169a7cc053988c7b7c09c09a6db6124e208be"
+  ],
+  "titanic": [
+   0,
+   1309,
+   7,
+   40945,
+   "516e961f519876e5f89b339a0364a08dd64160ac3a4d76d5ec62955bfd6d6ce5"
+  ],
+  "digits": [
+   0,
+   1797,
+   64,
+   100001,
+   "09f66e6debdee2cd2b5ae59e0d6abbb73fc2b0e0185d2e1957e9ebb51e23aa22"
+  ],
+  "gapminder": [
+   1,
+   1704,
+   7,
+   100002,
+   "fa7af7b739ac5a4cdf47e32a085ce74e351bbf5d2ae33890a298b1904afd0dfd"
+  ],
+  "parking": [
+   1,
+   35717,
+   3,
+   100003,
+   "f1e28b9c697769a1a05cd20148241b60b1a73fee4907611163efc6fd9d12770a"
+  ],
+  "ogbn-arxiv": [
+   0,
+   90941,
+   128,
+   100004,
+   "60a844c7aff2f129335d34da2f6b9271bd1cac03aff8c70c229e6f0d13624718"
+  ]
+ },
+ "train_sha": "84983391900af45194e5db8d977ec9e01d4eda96e20328f3d7575fdd45c6797c",
+ "draws": 100,
+ "files": {
+  "differences.csv": "f4ec66f56758efefb7ca13d94b39bceff4ef30f8dc39e08794c5b56ef80e1778",
+  "hits.csv": "b6b7b4248565f60aaaa804bee4d89cefad1864428d8e1c3b2376c332dbde5ee7",
+  "panels.csv": "3867955223379a261bd6f136909593bbe4be8e31d506cf90166e043dd88b0fc4",
+  "summary.csv": "48a111c3e7b31c0454fc1e6d5e065d32b99644dd5553cec0b232c036b8f95356",
+  "tables.csv": "bd695594010cb9daecfea2eafe130c7025c50caf2b8481221aa0d914e909918b"
+ }
+}

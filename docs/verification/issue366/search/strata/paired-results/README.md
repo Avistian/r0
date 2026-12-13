@@ -7,6 +7,8 @@ all nine CPU checks on 32 new references in 16 inventories. The
 unchanged nine-wide rule also passed this comparison. Keep both
 available. Neither has a demonstrated learner advantage.
 
+[Follow-up on 25 cached feature tables and a separate 128-column stress view](local/README.md)
+
 [Recipe](recipe.json) · [Decisions](decisions.json) · [Matched results](summary.csv)
 · [Catalog entries](catalog/README.md) · [Trial design](../paired.md) · [Earlier HOLD](../confirmation/README.md)
 
