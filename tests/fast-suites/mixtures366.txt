@@ -1,1 +1,2 @@
 tests/generation/test_mixtures366.py
+tests/generation/test_split_mixture.py

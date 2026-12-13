@@ -4,8 +4,10 @@ import copy
 import hashlib
 import json
 import math
+from collections.abc import Mapping
 from dataclasses import dataclass
 from functools import lru_cache
+from pathlib import Path
 from typing import Any
 
 import numpy as np
@@ -16,6 +18,9 @@ from .dataset_family import dataset_family_request
 from .mixture_table import Array, MixtureTable, observe
 from .online_stream import generate_requested_task
 from .production_components import production_family_components
+from .split_inventory import Raw, SplitInventory, build
+from .split_ranking import LIBRARY_SHA256
+from .split_requests import FAMILIES, RECIPE, SplitRequest, requests
 
 CORE = "graph/source-i2-tabiclv2"
 COMPACT = {
@@ -115,7 +120,13 @@ class TrainingMixture:
     core: str = "reconstructed"
 
     def __post_init__(self) -> None:
-        if self.profile not in ("control", "reference", "compact", "diverse") or self.core not in (
+        if self.profile not in (
+            "control",
+            "reference",
+            "compact",
+            "diverse",
+            "revised-split",
+        ) or self.core not in (
             "reconstructed",
             "official",
         ):
@@ -135,8 +146,37 @@ class TrainingMixture:
         ):
             raise ValueError("invalid temperature")
 
+        if self.profile == "revised-split" and (
+            self.core != "official"
+            or (self.seed, self.rows, self.context, self.temperature) != (366, 1024, 614, 0.0)
+        ):
+            raise ValueError("revised split requires the pinned official core and fixed recipe")
+
+    @property
+    def ranking_library_sha256(self) -> str | None:
+        """Pinned synthetic feature library for profiles with inventory-level selection."""
+        return LIBRARY_SHA256 if self.profile == "revised-split" else None
+
+    def inventory_requests(self, block: int) -> tuple[SplitRequest, ...]:
+        """Return the complete upstream schedule, with routing deferred until observation."""
+        if self.profile != "revised-split":
+            raise ValueError("inventory requests require the revised-split profile")
+        return requests(block)
+
+    def ranked_inventory(
+        self, block: int, inputs: Mapping[int, Raw], *, library: Path, workers: int = 1
+    ) -> SplitInventory:
+        """Route and rank one complete block of pinned upstream (features, targets) pairs.
+
+        The caller verifies the upstream archive and address provenance. The recipe
+        validates shapes, distinct content, library identity and disjointness.
+        """
+        return build(block, self.inventory_requests(block), inputs, library, workers)
+
     @property
     def identity(self) -> str:
+        if self.profile == "revised-split":
+            return RECIPE
         return hashlib.sha256(
             json.dumps(
                 dict(
@@ -216,6 +256,8 @@ class TrainingMixture:
 
     @property
     def weights(self) -> dict[str, int]:
+        if self.profile == "revised-split":
+            return dict(zip(FAMILIES, (720, 81, 79, 80, 85, 77, 78), strict=True))
         if self.profile == "control":
             return dict.fromkeys(_catalog(), 1)
         if self.profile == "reference":
@@ -229,6 +271,8 @@ class TrainingMixture:
     def proposal(self, index: int) -> MixtureProposal:
         if type(index) is not int or index < 0:
             raise ValueError("invalid mixture address")
+        if self.profile == "revised-split":
+            raise ValueError("revised split requires a complete inventory")
         weights = self.weights
         names = [name for name, n in weights.items() for _ in range(n)]
         block, slot = divmod(index // 12, len(names))
