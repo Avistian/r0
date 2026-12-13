@@ -137,3 +137,63 @@ the full classification head and label lookups. The count excludes
 elementwise and recomputation overhead. Use separate cost receipts
 for wall time, preparation, storage and evaluation. Actual GPU and
 full-pool results are **NOT MEASURED**.
+
+## Watch the five runs
+
+Use the operator worker's stderr in Modal logs. Call `operator_run`
+directly inside the worker, preserving stderr rather than capturing it.
+Filter for `pilot_progress` and the arm name. Every ten updates by default,
+and at the final update, the line identifies the arm, seed, phase,
+step and total, window mean loss, learning rate, gradient norm, tables
+consumed, tables/s, steps/s and attempt prefix. Change `log_every` to a
+positive integer on the adapter. Start, checkpoint and finish lines use
+`pilot_start`, `pilot_checkpoint` and `pilot_finished`. The process
+flushes each line. Keep the final measurement and checkpoint digests
+for audit. A progress line does not certify training quality or cost.
+
+For example, this is a CPU fixture line from the History test.
+
+```text
+pilot_progress arm=history seed=36701 phase=fixture train step=2/4 loss=1.47868 lr=0.001 grad=8.998 tasks=4 tables/s=10.26 steps/s=5.13 attempt=830978e7
+```
+
+Local progress does not need a W&B account. Supply the operator's
+`entity` for offline W&B in project `r0`. Keep that project private.
+The trainer records aggregate metrics every ten steps and flushes any
+remainder at finish. Each attempt has a distinct ID grouped under the
+training run ID. Arm, seed, phase and batch appear in the summary.
+Offline files stay under `training/attempts/<attempt_id>/wandb`. There
+is no hosted sync or artifact upload. If the SDK cannot initialize,
+the start line says `wandb=unavailable`. Check the local attempt's
+`trace.jsonl` for tracking failures. Omitting the entity keeps W&B off.
+
+CPU verification with W&B 0.31.3 produced five completed fixture runs
+and one incomplete attempt before the native resume. Local record
+inspection found the expected labels and aggregate metrics and no
+artifact records. Live Modal output and hosted W&B remain unverified.
+
+## Resume at a retained checkpoint
+
+Keep the complete worker output on persistent storage, including the
+training budget, run identity, attempts, checkpoints and `resume.json`.
+Keep the same output path and mount. Save the `resume_sha256` printed
+in the trusted checkpoint log separately. To pause deliberately, pass
+`stop_after=625`, `1250` or `1875` to `operator_run`. The worker
+returns INCOMPLETE. The short probe has no intermediate retained point.
+
+On a separately approved restart, repeat the original operator call with
+the same publication, packing audit, budget limits, log interval, entity
+and batch. Remove `stop_after` and supply the saved `resume_sha256`.
+Use the same software and device environment. This validates the receipt,
+original publication, configuration, prior checkpoint digests and persisted
+update count before restoring optimizer, model, RNG, source cursor and
+step. Consumption and tracking records use a fresh attempt. The original
+run ID and checkpoint history remain. Time and input wait from the saved
+prefix are included in training metrics. Worker downtime, startup and
+failed attempts must still be reconciled in the #34 cost ledger.
+
+This supports explicit boundary restarts. It never schedules a retry.
+An active budget, updates spent after the last published boundary, a
+missing output tree, a changed checkpoint or a finished run prevent
+continuation. Preserve the evidence and review charges with the operator.
+Never reset the budget to work around an interruption.

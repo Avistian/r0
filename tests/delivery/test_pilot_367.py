@@ -134,3 +134,66 @@ def test_mixed_probe_counts_unequal_widths_and_heads(tmp_path: Path) -> None:
     ledger.write_text(json.dumps(rows[0]))
     with pytest.raises(ValueError, match="slot"):
         script["forward_work"](ledger, config.model, 2)
+
+
+def test_pilot_progress_is_visible_without_hosted_tracking(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    pilot = api()
+    config = pilot["settings"](
+        36701, probe=False, seconds=1000, memory_gib=12, entity="owner", log_every=2
+    )
+    assert (config.tracking, config.entity, config.project) == ("offline", "owner", "r0")
+    assert config.log_every == 2
+    for arm in pilot["ARMS"]:
+        root = tmp_path / arm
+        fixture(root)
+        receipt = root / "published.json"
+        data = json.loads(receipt.read_text())
+        data["arm"] = arm
+        receipt.write_text(json.dumps(data))
+        result = pilot["exercise"](
+            root, sha(receipt), tmp_path / (arm + "-out"), restart=True, log_every=2
+        )
+        logs = capsys.readouterr().err.splitlines()
+        lines = [line for line in logs if "pilot_progress" in line]
+        assert len(lines) == 2
+        for line, step in zip(lines, (2, 4), strict=True):
+            assert f"arm={arm} seed=36701" in line
+            assert f"step={step}/4" in line
+            assert "loss=" in line
+            assert "grad=" in line
+            assert "tables/s=" in line
+        assert len(set(result["attempts"])) == 2
+        assert result["tracking"] == "disabled"
+
+
+def test_external_resume_uses_pinned_pool_and_budget(tmp_path: Path) -> None:
+    root = tmp_path / "pool"
+    pin = fixture(root)
+    pilot = api()
+    out = tmp_path / "interrupted"
+    exercise = pilot["exercise"]
+    first = exercise(root, pin, out, stop_after=2)
+    assert first["status"] == "INCOMPLETE"
+    resume = first["resume_sha256"]
+    with pytest.raises(ValueError, match="resume digest"):
+        exercise(root, pin, out, resume_sha256="0" * 64)
+    receipt = root / "published.json"
+    original = receipt.read_bytes()
+    receipt.write_text(json.dumps(dict(json.loads(original), arm="history")))
+    with pytest.raises(ValueError, match="resume identity"):
+        exercise(root, sha(receipt), out, resume_sha256=resume)
+    receipt.write_bytes(original)
+    with pytest.raises(ValueError, match="resume identity"):
+        exercise(root, pin, out, resume_sha256=resume, log_every=1)
+    final = exercise(root, pin, out, resume_sha256=resume)
+    uninterrupted = exercise(root, pin, tmp_path / "baseline")
+    assert final["weights"] == uninterrupted["weights"]
+    assert final["run_id"] == first["run_id"]
+    assert len(set(final["attempts"])) == 2
+    assert [r["step"] for r in final["checkpoints"]] == [1, 2, 3, 4]
+    assert final["tasks"] == final["examples"] == 8
+    assert json.loads((out / "training/budget.json").read_text())["updates"] == 4
+    with pytest.raises(ValueError, match="resume digest"):
+        exercise(root, pin, out, resume_sha256=resume)

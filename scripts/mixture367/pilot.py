@@ -3,7 +3,9 @@
 import argparse
 import hashlib
 import json
+import sys
 import time
+from dataclasses import asdict
 from pathlib import Path
 
 import torch
@@ -75,10 +77,12 @@ def checkpoint(trainer):
     return dict(step=trainer.steps, path=str(path), manifest_sha256=digest)
 
 
-def settings(seed, *, probe, seconds, memory_gib):
+def settings(seed, *, probe, seconds, memory_gib, entity=None, log_every=10):
     """Describe the locked experiment. Constructing a config never starts a device."""
     if type(seed) is not int or seed not in (36701, 36702):
         raise ValueError("unapproved training seed")
+    if entity is not None and (not isinstance(entity, str) or not entity.strip()):
+        raise ValueError("invalid W&B entity")
     return training.TrainingConfig(
         seed=seed,
         max_steps=200 if probe else 2500,
@@ -90,7 +94,9 @@ def settings(seed, *, probe, seconds, memory_gib):
         weight_decay=0.01,
         clip_norm=1.0,
         learning_rate_schedule="linear-cooldown",
-        tracking="disabled",
+        tracking="offline" if entity else "disabled",
+        entity=entity,
+        log_every=log_every,
         model=model.LearnerConfig.a100(scale="small", max_features=512),
     )
 
@@ -136,7 +142,22 @@ def forward_work(ledger, config, count):
     return [work[i] for i in range(count)]
 
 
-def operator_run(root, pin, out, *, audit_file, audit_sha256, seconds, memory_gib, probe, batch=4):
+def operator_run(
+    root,
+    pin,
+    out,
+    *,
+    audit_file,
+    audit_sha256,
+    seconds,
+    memory_gib,
+    probe,
+    batch=4,
+    entity=None,
+    log_every=10,
+    resume_sha256=None,
+    stop_after=None,
+):
     """Local adapter for Piotr's separately authorized worker. Never submits a job."""
     packet = validate(root, pin)
     if type(batch) is not int or batch not in ((4, 8) if probe else (4,)):
@@ -151,12 +172,23 @@ def operator_run(root, pin, out, *, audit_file, audit_sha256, seconds, memory_gi
         or report["arm"] != packet["arm"]
     ):
         raise ValueError("packing audit does not match pool")
-    config = settings(packet["seed"], probe=probe, seconds=seconds, memory_gib=memory_gib)
+    config = settings(
+        packet["seed"],
+        probe=probe,
+        seconds=seconds,
+        memory_gib=memory_gib,
+        entity=entity,
+        log_every=log_every,
+    )
     if not torch.cuda.is_available() or "A100" not in torch.cuda.get_device_name():
         raise ValueError("pilot requires operator-owned A100")
     flops = forward_work(root / "selection.jsonl", config.model, config.max_steps * batch)
     torch.cuda.reset_peak_memory_stats()
-    result = run(root, packet, out, config, batch)
+    result = run(
+        root, packet, out, config, batch, resume_sha256=resume_sha256, stop_after=stop_after
+    )
+    if result["status"] == "INCOMPLETE":
+        return result
     result["training_tflops"] = 3 * sum(flops) / result["seconds"] / 1e12
     result["mfu"] = result["training_tflops"] / 312
     result["probe"] = probe
@@ -168,15 +200,114 @@ def operator_run(root, pin, out, *, audit_file, audit_sha256, seconds, memory_gi
     return result
 
 
-def run(root, packet, out, config, batch, *, restart=False, fixture=False):
-    """Use only the supplied local ready directory. No provider or submission API."""
-    out.mkdir()
-    source = open_source(root, packet, out / "consumption", batch)
-    trainer = training.Trainer(config, out / "training", source=source)
+def run(
+    root,
+    packet,
+    out,
+    config,
+    batch,
+    *,
+    restart=False,
+    fixture=False,
+    resume_sha256=None,
+    stop_after=None,
+):
+    """Continue only a pinned, published boundary with its original execution budget."""
+    receipt = out / "resume.json"
+    identity = dict(publication=sha(root / "published.json"), config=asdict(config), batch=batch)
+    elapsed_before = peak_before = wait_before = 0.0
     records = []
+    attempts = []
+    if resume_sha256 is not None:
+        raw = receipt.read_bytes()
+        if hashlib.sha256(raw).hexdigest() != resume_sha256:
+            raise ValueError("resume digest mismatch")
+        saved = json.loads(raw)
+        if saved["identity"] != json.loads(json.dumps(identity)) or restart:
+            raise ValueError("resume identity mismatch")
+        records = saved["checkpoints"]
+        attempts = saved["attempts"]
+        elapsed_before = saved["seconds"]
+        peak_before = saved["peak_gib"]
+        wait_before = saved["wait"]
+        last = records[-1]
+        previous = last["step"]
+        budget = json.loads((out / "training/budget.json").read_bytes())
+        if (
+            previous >= config.max_steps
+            or budget["updates"] != previous
+            or budget["active_since"] is not None
+        ):
+            raise ValueError("resume requires a current idle budget at a nonfinal checkpoint")
+        for record in records:
+            path = Path(record["path"])
+            if (
+                path.parent.resolve() != (out / "training/checkpoints").resolve()
+                or sha(path / "manifest.json") != record["manifest_sha256"]
+            ):
+                raise ValueError("resume checkpoint mismatch")
+    else:
+        previous = 0
+        out.mkdir()
+    if stop_after is not None and (
+        type(stop_after) is not int
+        or not previous < stop_after < config.max_steps
+        or stop_after % config.checkpoint_steps
+    ):
+        raise ValueError("stop requires an intermediate checkpoint")
+    source = open_source(root, packet, out / f"consumption-{len(attempts)}", batch)
+    try:
+        trainer = (
+            training.Trainer.resume(Path(records[-1]["path"]), out / "training", source=source)
+            if records
+            else training.Trainer(config, out / "training", source=source)
+        )
+    except BaseException:
+        source.close()
+        raise
+
+    def peak():
+        return (
+            max(peak_before, torch.cuda.max_memory_allocated() / 2**30)
+            if config.device == "cuda"
+            else 0.0
+        )
+
+    def wait():
+        return wait_before + sum(r["wait_seconds"] for r in source.measurements)
+
+    def progress(line):
+        try:
+            print(line, file=sys.stderr, flush=True)
+        except OSError as error:
+            trainer.journal.event("tracking_failure", error=type(error).__name__, phase="progress")
+
+    def label(current):
+        arm = packet["arm"]
+        phase = "fixture" if fixture else "probe" if config.max_steps == 200 else "screen"
+        attempts.append(current.attempt_id)
+        journal = current.journal
+        journal.progress_label = f"pilot_progress arm={arm} seed={config.seed} phase={phase} "
+        fields = dict(arm=arm, seed=config.seed, phase=phase, batch=batch)
+        journal.event("pilot_attempt", **fields)
+        journal.summary(fields)
+        tracking = (
+            "offline"
+            if journal.sink is not None
+            else "disabled"
+            if config.tracking == "disabled"
+            else "unavailable"
+        )
+        progress(
+            f"pilot_start arm={arm} seed={config.seed} phase={phase} batch={batch} "
+            f"step={current.steps}/{config.max_steps} log_every={config.log_every} "
+            f"wandb={tracking} attempt={current.attempt_id[:8]}",
+        )
+
     started = time.monotonic()
     try:
-        for step in range(1, config.max_steps + 1):
+        label(trainer)
+        for step in range(previous + 1, config.max_steps + 1):
             trainer.budget.check()
             if config.device == "cuda" and hasattr(trainer, "advance"):
                 trainer.advance()
@@ -184,27 +315,63 @@ def run(root, packet, out, config, batch, *, restart=False, fixture=False):
                 trainer.step()
             if step % config.checkpoint_steps == 0:
                 records.append(checkpoint(trainer))
+                saved = dict(
+                    identity=identity,
+                    checkpoints=records,
+                    attempts=attempts,
+                    seconds=elapsed_before + time.monotonic() - started,
+                    wait=wait(),
+                    peak_gib=peak(),
+                )
+                pending = receipt.with_suffix(".pending")
+                pending.write_text(json.dumps(saved, sort_keys=True, allow_nan=False))
+                pending.replace(receipt)
+                digest = sha(receipt)
+                progress(
+                    f"pilot_checkpoint arm={packet['arm']} seed={config.seed} step={step} "
+                    f"manifest={records[-1]['manifest_sha256']} resume_sha256={digest}",
+                )
+                if step == stop_after:
+                    trainer.finish("INCOMPLETE")
+                    return dict(
+                        status="INCOMPLETE", run_id=trainer.run_id, steps=step, resume_sha256=digest
+                    )
                 if restart and step == config.checkpoint_steps:
                     trainer.finish("INCOMPLETE")
                     source = open_source(root, packet, out / "resumed", batch)
                     trainer = training.Trainer.resume(
                         Path(records[-1]["path"]), out / "training", source=source
                     )
+                    label(trainer)
         if trainer.tasks != config.max_steps * batch or trainer.examples != trainer.tasks * (
             1 if fixture else 1024
         ):
             raise ValueError("consumed exposure mismatch")
         if config.device == "cuda":
             torch.cuda.synchronize()
-        elapsed = time.monotonic() - started
-        waited = sum(r["wait_seconds"] for r in source.measurements)
+        elapsed = elapsed_before + time.monotonic() - started
+        waited = wait()
+        trainer.journal.summary(
+            dict(
+                tables_per_second=trainer.tasks / elapsed,
+                tasks=trainer.tasks,
+                examples=trainer.examples,
+            )
+        )
         trainer.finish()
+        progress(
+            f"pilot_finished arm={packet['arm']} seed={config.seed} tables={trainer.tasks} "
+            f"tables/s={trainer.tasks / elapsed:.3f}",
+        )
         return dict(
+            attempts=attempts,
+            tracking=config.tracking,
+            log_every=config.log_every,
             seed=config.seed,
             batch_datasets=batch,
             tables_per_second=trainer.tasks / elapsed,
             wait_fraction=None if restart else waited / elapsed,
-            peak_gib=torch.cuda.max_memory_allocated() / 2**30 if config.device == "cuda" else None,
+            peak_gib=peak() if config.device == "cuda" else None,
             status="FIXTURE_ONLY" if fixture else "COMPLETED",
             arm=packet["arm"],
             schedule=packet["schedule"],
@@ -220,16 +387,30 @@ def run(root, packet, out, config, batch, *, restart=False, fixture=False):
         source.close()
 
 
-def exercise(root, pin, out, *, restart=False):
+def exercise(
+    root, pin, out, *, restart=False, entity=None, log_every=10, resume_sha256=None, stop_after=None
+):
     packet = validate(root, pin, fixture=True)
     config = training.TrainingConfig(
         seed=packet["seed"],
         max_steps=4,
         checkpoint_steps=1,
-        tracking="disabled",
+        tracking="offline" if entity else "disabled",
+        entity=entity,
+        log_every=log_every,
         learning_rate_schedule="linear-cooldown",
     )
-    return run(root, packet, out, config, 2, restart=restart, fixture=True)
+    return run(
+        root,
+        packet,
+        out,
+        config,
+        2,
+        restart=restart,
+        fixture=True,
+        resume_sha256=resume_sha256,
+        stop_after=stop_after,
+    )
 
 
 def audit(root, pin, out):
