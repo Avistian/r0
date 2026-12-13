@@ -36,3 +36,32 @@ class Fit(unittest.TestCase):
             sensitivity={"classification": dict(q10=0.8561565)},
         )
         assert exact_margin(result, "classification", 0.85) == pytest.approx(0.00615671641791049)
+
+    def test_reserved_admission_rejects_wrong_fit_and_non_advancing_rules(self):
+        from reduced_confirm import verify_fit
+
+        files = {
+            f"bank{i}/{s}/{tag}.jsonl": "hash"
+            for i in range(12)
+            for s in (37200 + i * 20, 37210 + i * 20)
+            for tag in ("anchor", "baseline")
+        }
+        choice = {"advance": True, "extended": files}
+        verify_fit(choice, 32, files)
+        with pytest.raises(ValueError, match="not eligible"):
+            verify_fit(dict(choice, advance=False), 32, files)
+        with pytest.raises(ValueError, match="training"):
+            verify_fit(choice, 32, {})
+        with pytest.raises(ValueError, match="split"):
+            verify_fit(choice, 31, files)
+        with pytest.raises(ValueError, match="training"):
+            verify_fit(choice, 0, files)
+
+    def test_decision_and_interactions_share_the_same_reserved_split(self):
+        from history_report import report_blocks
+        from shape_decision import first_reserved
+
+        assert first_reserved("reduced") == 32
+        assert first_reserved("concentrated") == 24
+        assert first_reserved("balanced") == 12
+        assert list(report_blocks(False, focus=True, reduced=True)) == list(range(32, 48))

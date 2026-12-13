@@ -35,14 +35,20 @@ def describe(pairs):
     )
 
 
-def report_blocks(development, *, focus):
-    return range(12) if development else range(24 if focus else 12, 48)
+def report_blocks(development, *, focus, reduced=False):
+    from shape_decision import first_reserved
+
+    name = "reduced" if reduced else "concentrated" if focus else "history"
+    return range(12) if development else range(first_reserved(name), 48)
 
 
-def run(o, out, development, *, locked_development=False, balanced=False, focus=False):
+def run(
+    o, out, development, *, locked_development=False, balanced=False, focus=False, reduced=False
+):
+    focus = focus or reduced
     balanced = balanced or focus
     development = development or locked_development
-    ids = report_blocks(development, focus=focus)
+    ids = report_blocks(development, focus=focus, reduced=reduced)
     policy = [48, 9, 12, 12, 0, 5] if development else None
     prefix = "history-pilot" if development else "history"
     if not development and not balanced:
@@ -57,6 +63,9 @@ def run(o, out, development, *, locked_development=False, balanced=False, focus=
         policy = read(o / "balanced-lock.json")["primary"]
     if focus:
         prefix = "concentrated-development" if development else "concentrated"
+    if reduced:
+        prefix = "reduced-development" if development else "reduced"
+        policy = read(o / "reduced-lock.json")["primary"]
     files = {}
     panels = []
     samples = {name: [] for name in PROFILES}
@@ -180,6 +189,7 @@ if __name__ == "__main__":
     variant = p.add_mutually_exclusive_group()
     variant.add_argument("--balanced", action="store_true")
     variant.add_argument("--concentrated", action="store_true")
+    variant.add_argument("--reduced", action="store_true")
     args = p.parse_args()
     run(
         args.root,
@@ -188,4 +198,5 @@ if __name__ == "__main__":
         locked_development=args.locked_development,
         balanced=args.balanced,
         focus=args.concentrated,
+        reduced=args.reduced,
     )

@@ -43,3 +43,37 @@ done
 python "$S/crossfit.py" "$O" "$W"
 python "$S/crossfit.py" "$O" "$W" --reduced
 ```
+
+## Nine-wide result on development
+
+Of 432 feasible policies, 372 passed all 24 development references.
+The [frozen rule](reduced-lock.json) reserves nine wide, three narrow,
+three masked and six skewed deliveries. The last three parameters
+are 264 unchanged classification responses, label 2 for classification
+and label 4 for regression. Its worst margin improved to 0.78358
+percentage points and its average to 3.05450. It qualifies for fresh
+confirmation. This decision used only synthetic evidence.
+
+The earlier [12-wide decision](concentrated-decision-26.json)
+on six references remains HOLD. It passed volume, shares, source,
+upstream timing, local feature gains, both housing comparisons and
+metadata. Classification tenth percentile coverage in block 24
+was 84.44861%. This block cannot confirm a successor.
+
+Reconstruct the nine-wide choice with the same audit inputs as in
+[the original replay](run.md). The development fit uses 52 synthetic
+panels. The reserved fit uses 56, including all 48 development anchor
+and baseline panels. Confirm the lock before each comparison.
+
+```bash
+sha=$(sha256sum "$O/reduced-lock.json" | cut -d' ' -f1)
+for j in $(seq 0 11) $(seq 32 47); do
+  python "$S/reduced_confirm.py" "$sha" "$O" "$W" "$j" "${audit_inputs[@]}"
+  flags=()
+  if (( j < 12 )); then flags+=(--locked-development); fi
+  python "$S/history_interactions.py" --reduced "${flags[@]}" "$O" "$W" "$j"
+done
+python "$S/history_report.py" --reduced --locked-development "$O" "$O/reduced-locked-report"
+python "$S/history_report.py" --reduced "$O" "$O/reduced-reserved"
+python "$S/shape_decision.py" --reduced "$O" "$O/reduced-decision-47.json"
+```

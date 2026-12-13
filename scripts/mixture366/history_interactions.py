@@ -67,7 +67,8 @@ def routed(bank, row):
     return probe(table.x, table.y, table.context, row["task"] == "classification")
 
 
-def run(o, w, j, *, locked_development=False, balanced=False, focus=False):
+def run(o, w, j, *, locked_development=False, balanced=False, focus=False, reduced=False):
+    focus = focus or reduced
     balanced = balanced or focus
     folder = o / (f"history-pilot{j}" if j < 12 else f"history{j}")
     if locked_development:
@@ -82,6 +83,11 @@ def run(o, w, j, *, locked_development=False, balanced=False, focus=False):
         )
     if focus:
         folder = o / (f"concentrated-development{j}" if locked_development else f"concentrated{j}")
+    if reduced:
+        from crossfit import fit_blocks
+
+        fit_blocks(j)
+        folder = o / (f"reduced-development{j}" if locked_development else f"reduced{j}")
     bank = o / f"bank{j}"
     cache = bank / "interactions"
     stats = json.loads((folder / "stats.json").read_bytes())
@@ -135,6 +141,7 @@ if __name__ == "__main__":
     variant = p.add_mutually_exclusive_group()
     variant.add_argument("--balanced", action="store_true")
     variant.add_argument("--concentrated", action="store_true")
+    variant.add_argument("--reduced", action="store_true")
     args = p.parse_args()
     run(
         args.out,
@@ -143,4 +150,5 @@ if __name__ == "__main__":
         locked_development=args.locked_development,
         balanced=args.balanced,
         focus=args.concentrated,
+        reduced=args.reduced,
     )

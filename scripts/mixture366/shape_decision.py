@@ -128,7 +128,14 @@ def verify_sources(
     )
 
 
+def first_reserved(prefix):
+    return {"concentrated": 24, "reduced": 32}.get(prefix, 12)
+
+
 def assess(o, choice, blocks, planned, prefix="confirm"):
+    folder_tag = prefix
+    if prefix == "reduced":
+        prefix = "concentrated"
     budget = (
         1200 if prefix in ("routed", "single", "exposure", "balanced", "concentrated") else 2400
     )
@@ -136,7 +143,7 @@ def assess(o, choice, blocks, planned, prefix="confirm"):
     rows = []
     missing = []
     for j in blocks:
-        d = result_directory(o, prefix, j)
+        d = result_directory(o, folder_tag, j)
         stats = read(d / "stats.json")
         if read(d / "choices.json")["policies"][name] != list(choice["primary"]):
             raise ValueError("different recipe")
@@ -256,13 +263,25 @@ def assess(o, choice, blocks, planned, prefix="confirm"):
 
 
 def run(o, out, *, prefix="confirm"):
-    if prefix == "concentrated":
-        from historical_grid import freeze as history_freeze
+    if prefix in ("concentrated", "reduced"):
+        if prefix == "reduced":
+            from crossfit import freeze as fit_freeze
 
-        choice = history_freeze(o, balanced=True)
+            choice = fit_freeze(o, reduced=True)
+            if not choice["advance"]:
+                raise ValueError("ineligible policy")
+        else:
+            from historical_grid import freeze as history_freeze
+
+            choice = history_freeze(o, balanced=True)
+        for j in range(12):
+            folder = o / f"{prefix}-development{j}"
+            if not (folder / "done").exists() or read(folder / "choices.json")["policies"][
+                "primary"
+            ] != list(choice["primary"]):
+                raise ValueError("different development policy")
         stats = [
-            read(o / f"concentrated-development{j}/stats.json").get("primary", {})
-            for j in range(12)
+            read(o / f"{prefix}-development{j}/stats.json").get("primary", {}) for j in range(12)
         ]
         choice["all_pass"] = choice["all_pass"] and all(s.get("pass", False) for s in stats)
         choice["quality"] = choice["quality"] and all(
@@ -306,7 +325,7 @@ def run(o, out, *, prefix="confirm"):
         raise ValueError("invalid comparison")
     seen = set()
     blocks = []
-    first = 24 if prefix == "concentrated" else 12
+    first = first_reserved(prefix)
     for j in range(48):
         if j >= first and not (result_directory(o, prefix, j) / "done").exists():
             continue
@@ -343,6 +362,7 @@ if __name__ == "__main__":
         "exposure",
         "balanced",
         "concentrated",
+        "reduced",
     ):
         mode.add_argument("--" + tag, action="store_const", dest="prefix", const=tag)
     args = p.parse_args()
