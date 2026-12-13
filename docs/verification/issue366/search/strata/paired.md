@@ -53,3 +53,32 @@ for j in $(seq 0 11) $(seq 48 63); do
   fi
 done
 ```
+
+## Development replay
+
+The revised rule and nine-wide each passed all 24 development
+references. The [paired summary](paired-development/summary.csv)
+reports 86.61% worst primary classification coverage for the revision
+versus 85.82% for nine-wide. Worst tenth percentile classification
+coverage fell from 85.78% to 85.43%. Worst primary regression coverage
+fell from 83.18% to 81.35%. These are tradeoffs on development only.
+The [changes](paired-development/changes.csv) compare the actual
+delivery identities after checking all proposals and acceptances.
+The [independent recount](paired-development/primary-direct.csv)
+uses direct distances and the same subsampling seeds. Both rules
+receive an interaction probe on the same address priorities.
+
+After each completed block and then once per split, run
+
+```bash
+for j in $(seq 0 11) $(seq 48 63); do
+  python "$S/paired_recount.py" "$O" "$j"
+done
+python "$S/paired_report.py" "$O" "$O/paired-dev-summary" --development
+python "$S/paired_report.py" "$O" "$O/paired-reserved-summary"
+```
+
+All summaries use primary for the revision, nine for the prior
+nine-wide rule, control for candidate 6 and native for the upstream
+baseline. Coverage columns are minima. Other feature and catalog
+measures are means. Incomplete pairs block the matched aggregate.

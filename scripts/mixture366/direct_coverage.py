@@ -36,9 +36,9 @@ def counts(x, y, n):
     return result
 
 
-def selection(o, j, folder):
+def selection(o, j, folder, name="primary"):
     lookup = {r["address"]: r for part in load(o, j) for r in part}
-    with (folder / "primary-delivery.csv").open() as stream:
+    with (folder / f"{name}-delivery.csv").open() as stream:
         items = list(csv.DictReader(stream))
     if not len(lookup) == len(items) == len({int(r["address"]) for r in items}) == 1200:
         raise ValueError("wrong inventory")
@@ -75,6 +75,10 @@ def audit(o, j):
     ):
         raise ValueError("incomplete or different policy")
     chosen = selection(o, j, folder)
+    yield from recount(o, j, folder, chosen, "primary")
+
+
+def recount(o, j, folder, chosen, name):
     with (folder / "control-family.csv").open() as stream:
         control = Counter()
         for row in csv.DictReader(stream):
@@ -86,7 +90,7 @@ def audit(o, j):
             x = matrix(ledger(base / "anchor.jsonl"), task)
             b = matrix(ledger(base / "baseline.jsonl"), task)
             n = min(len(x), len(b), len(y), control[task])
-            rec = read(folder / f"{seed}.json")["primary"]
+            rec = read(folder / f"{seed}.json")[name]
             hits = counts(x, y, n)
             scores = np.array(hits) / n
             q = np.quantile(scores, 0.1)

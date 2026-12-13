@@ -63,3 +63,32 @@ class Extension(unittest.TestCase):
         assert tuple(a + b for a, b in zip(split(key, 0), split(key, 1), strict=True)) == key[:4]
         with pytest.raises(ValueError, match="frozen"):
             split((12, 3, 3, 6, 264), 0)
+
+    def test_both_policies_keep_their_reserved_task_counts(self):
+        from paired_recount import verify_shapes
+
+        rows = []
+        for task, counts in zip(
+            ("classification", "regression"), ((6, 2, 1, 3), (3, 1, 2, 3)), strict=True
+        ):
+            for op, n in zip(("wide", "narrow", "masked", "tail"), counts, strict=True):
+                rows.extend(
+                    dict(task=task, operation=op, address=605760 if op == "wide" else 656160)
+                    for _ in range(n)
+                )
+        verify_shapes(rows, "primary")
+        with pytest.raises(ValueError, match="shape reservations"):
+            verify_shapes(rows, "nine")
+
+    def test_paired_report_refuses_an_unmatched_proposal_ledger(self):
+        from paired_report import changes
+
+        records = [
+            dict(address=i, identity=str(i), accepted=1, delivered=int(i < 1008))
+            for i in range(1200)
+        ]
+        other = [dict(r, delivered=int(2 <= r["address"] < 1010)) for r in records]
+        assert changes(records, other) == 2
+        other[-1]["accepted"] = 0
+        with pytest.raises(ValueError, match="different proposals"):
+            changes(records, other)
