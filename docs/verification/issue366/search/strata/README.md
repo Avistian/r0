@@ -1,8 +1,9 @@
 # Can width and class coverage improve at a fixed draw budget?
 
+[The nine-wide recipe passed the first six reserved CPU references](six/README.md).
+[Fresh single-worker replay](six/replay/README.md) reproduced all three inventories.
 
-[First six reserved references for the nine-wide recipe](six/README.md)
-**HOLD.** Candidate 6 stays available as the fallback. The single-budget
+**Production remains HOLD.** Candidate 6 stays available as the fallback. The single-budget
 test below and the pooled tests measure different resource envelopes.
 Neither establishes I2 speed, public recipe availability, a learner
 improvement or a production setup.
