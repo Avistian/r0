@@ -141,9 +141,17 @@ def run(args):
         Path(__file__).resolve().parents[2]
         / "docs/verification/issue366/search/strata/paired-results"
     )
-    plan = TrainingMixture("revised-split", core="official", feasible_wide=args.feasible_wide)
-    if TrainingMixture("revised-split", core="official").identity != sha(root / "recipe.json"):
+    plan = TrainingMixture(feasible_wide=args.feasible_wide)
+    if TrainingMixture().identity != sha(root / "recipe.json"):
         raise ValueError("changed recipe")
+    if args.workers < 1:
+        raise ValueError("workers must be positive")
+    if args.fresh_source:
+        if args.fresh_block < 64:
+            raise ValueError("fresh blocks start at 64")
+        plan.inventory_requests(args.fresh_block)
+    if sha(args.library) != plan.ranking_library_sha256:
+        raise ValueError("unrecognized split ranking library")
     args.out.mkdir()
     if args.fresh_source:
         fresh(args, plan)
@@ -177,13 +185,14 @@ if __name__ == "__main__":
         type=Path,
         help="Generate one new block from an existing pinned archive.",
     )
-    p.add_argument("--fresh-block", type=int, choices=(64, 65))
+    p.add_argument("--fresh-block", type=int, help="Fresh inventory number, 64 or later.")
     p.add_argument("--workers", type=int, default=8)
     p.add_argument("--feasible-wide", action="store_true")
     args = p.parse_args()
-    if args.fresh_block and not args.fresh_source:
+    if args.fresh_block is not None and not args.fresh_source:
         p.error("--fresh-block requires --fresh-source")
-    args.fresh_block = args.fresh_block or 64
+    if args.fresh_block is None:
+        args.fresh_block = 64
     if args.fresh_source and (args.first, args.last) != (48, 63):
         p.error("choose either a retained range or the fresh block")
     if args.first > args.last:

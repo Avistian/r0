@@ -48,7 +48,7 @@ def export(stage, draw, remaining):
 
 def prepare(raw, library, out, first, workers, *, feasible_wide=False):
     start = time.monotonic()
-    plan = TrainingMixture("revised-split", core="official", feasible_wide=feasible_wide)
+    plan = TrainingMixture(feasible_wide=feasible_wide)
     out.mkdir()
     with tempfile.TemporaryDirectory(dir=out) as name:
         stage = Path(name)
