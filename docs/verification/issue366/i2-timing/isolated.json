@@ -1,0 +1,52 @@
+{
+  "baseline": {
+    "attempts": 80,
+    "outcomes": {
+      "ok": 57,
+      "GenerationResourceError: raw draw retained record limit exceeded": 8,
+      "GenerationResourceError: aggregate graph construction parameter or working memory limit exceeded": 13,
+      "TimeoutError: per-table CPU wall deadline": 1,
+      "ValueError: nonfinite frozen function output; evaluation was not retried": 1
+    },
+    "wall_median_s": 3.209344318995136,
+    "success_median_s": 3.768710844015004,
+    "within_target": 1,
+    "complete_attempt_cpu_median_s": 3.1800263499999915,
+    "complete_attempt_wall_median_s": 3.2123105230130022,
+    "peak_rss_kib": 1135380
+  },
+  "candidate": {
+    "attempts": 80,
+    "outcomes": {
+      "ok": 58,
+      "GenerationResourceError: raw draw retained record limit exceeded": 8,
+      "GenerationResourceError: aggregate graph construction parameter or working memory limit exceeded": 13,
+      "ValueError: nonfinite frozen function output; evaluation was not retried": 1
+    },
+    "wall_median_s": 2.2526885959960055,
+    "success_median_s": 2.610216771994601,
+    "within_target": 7,
+    "complete_attempt_cpu_median_s": 2.247619399999998,
+    "complete_attempt_wall_median_s": 2.260712107003201,
+    "peak_rss_kib": 1114252
+  },
+  "matched_successes": 57,
+  "seconds": {
+    "median_ratio": 0.7308235034194059,
+    "faster": 57
+  },
+  "attempt_cpu_s": {
+    "median_ratio": 0.7310230860358665,
+    "faster": 57
+  },
+  "attempt_s": {
+    "median_ratio": 0.7316894389882135,
+    "faster": 57
+  },
+  "max_start_skew_s": 0.0019386089988984168,
+  "timeout_differences": [
+    102
+  ],
+  "replay_mismatches": [],
+  "pairs_sha256": "7166c6a01c38e67d342e1f80264d60650cd2a73422dbc12db90a64473a56725f"
+}

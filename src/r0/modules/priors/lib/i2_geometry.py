@@ -4,7 +4,7 @@ The source proposal law is retained; downstream calibration/type policies remain
 those explicitly authored in GeometryGraphRequest, not a full GraphSCM claim.
 """
 
-from dataclasses import asdict, dataclass, replace
+from dataclasses import dataclass, replace
 
 import numpy as np
 
@@ -16,6 +16,7 @@ from r0.modules.priors.lib.geometry_graph_request import GeometryGraphRequest
 from r0.modules.priors.lib.geometry_graph_sampling import materialize_geometry_tail
 from r0.modules.priors.lib.geometry_parent_request import GeometryParentRequest
 from r0.modules.priors.lib.geometry_pipeline_request import GeometryPipelineRequest
+from r0.modules.priors.lib.i2_frozen_payload import frozen_payload
 from r0.modules.priors.lib.i2_graph_proposal_sampling import sample_i2_graph_proposals
 from r0.modules.priors.lib.i2_graph_proposals import I2GraphProposalRequest, SampledI2GraphProposals
 from r0.modules.priors.lib.i2_materialized_decoding import materialized_joint_graph_from_dict
@@ -308,7 +309,7 @@ class SampledI2Geometry:
 
             assert isinstance(self.request.geometry, GeometryParentRequest)
             materialized_parent_from_dict(
-                asdict(self.graph),
+                frozen_payload(self.graph),
                 expected_request=request,
                 expected_plan=plan,
                 expected_registry=registry,
@@ -318,8 +319,8 @@ class SampledI2Geometry:
             )
         elif isinstance(self, SampledI2PipelineGeometry):
             restored, pipelines = restore_pipeline_graph(
-                asdict(self.graph),
-                tuple(asdict(p) for p in self.pipelines),
+                frozen_payload(self.graph),
+                tuple(frozen_payload(p) for p in self.pipelines),
                 pipeline_plans=pipeline_plans,
                 expected_request=request,
                 expected_plan=plan,
@@ -334,7 +335,7 @@ class SampledI2Geometry:
                 raise ValueError("I2 pipeline custody differs")
         else:
             materialized_joint_graph_from_dict(
-                asdict(self.graph),
+                frozen_payload(self.graph),
                 expected_request=request,
                 expected_plan=plan,
                 expected_registry=registry,

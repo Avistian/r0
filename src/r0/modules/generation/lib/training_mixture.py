@@ -13,6 +13,7 @@ from typing import Any
 import numpy as np
 
 from r0.modules import priors as p
+from r0.modules.priors.lib.record_cost_scope import scoped_record_costs
 
 from .dataset_family import dataset_family_request
 from .mixture_table import Array, MixtureTable, observe
@@ -103,7 +104,12 @@ class MixtureProposal:
             count=1,
             causal_limits=p.CausalLimits(**entry["causal_limits"]),
         )
-        item = generate_requested_task(request, self.index)
+        # Extend only immutable cost accounting over this one synchronous draw.
+        # Generation, independent reconstruction and all custody checks still run.
+        generate = generate_requested_task
+        if self.family == CORE:
+            generate = scoped_record_costs(generate)
+        item = generate(request, self.index)
         if not item.training_eligible:
             raise ValueError("source rejected")
         return item.task

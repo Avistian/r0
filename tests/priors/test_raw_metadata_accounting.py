@@ -137,3 +137,34 @@ def test_spoofed_container_keeps_scalar_budget_checks() -> None:
         "error": "ValueError",
         "message": "function raw parameter or estimated storage limit exceeded",
     }
+
+
+def test_rectangular_rows_charge_every_container_cell_and_depth() -> None:
+    limits = p.CausalLimits(parameters=33, nodes=1)
+
+    def decode(extra: Any) -> dict[str, Any]:
+        return decode_outcome(
+            {"version": "frozen-linear-function-v1", "matrix": ((1.0,),), "extra": extra},
+            limits,
+        )
+
+    # Reaching the unknown-field check means admission completed. The
+    # heterogeneous container form exercises the original scalar traversal.
+    admitted = {"error": "ValueError", "message": "frozen function record contains unknown fields"}
+    rows = [[1.0] * 4] * 8
+    for matrix in (rows, tuple(map(tuple, rows)), tuple(rows)):
+        # Ten enclosing nodes, 8 row containers and 32 numeric leaves.
+        # With 542 nulls this exactly fills the 16*33 + 64*1 node budget.
+        assert decode([None] * 542 + [matrix]) == admitted
+        assert decode([None] * 543 + [matrix]) == {
+            "error": "ValueError",
+            "message": "function raw array limit exceeded",
+        }
+        nested: Any = matrix
+        for _ in range(21):
+            nested = [nested]
+        assert decode(nested) == admitted
+        assert decode([nested]) == {
+            "error": "ValueError",
+            "message": "function raw traversal limit exceeded",
+        }

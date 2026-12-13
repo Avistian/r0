@@ -1,15 +1,20 @@
 """Finite immutable matrix geometry shared by construction records."""
 
 import math
-from itertools import repeat
+from itertools import chain, repeat
 from operator import is_
 
 from r0.modules.priors.lib.activation_sampling import finite_number
+from r0.modules.priors.lib.float_matrix import float_matrix_width
 
 type Matrix = tuple[tuple[float, ...], ...]
 
 
 def matrix_shape(values: Matrix) -> tuple[int, int]:
+    if type(values) is tuple and (width := float_matrix_width(values)):
+        if not all(map(math.isfinite, chain.from_iterable(values))):
+            raise ValueError("weight factors must be nonempty finite rectangular tuple matrices")
+        return len(values), width
     if (
         type(values) is not tuple
         or not values

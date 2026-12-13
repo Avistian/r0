@@ -6,6 +6,8 @@ import math
 import pickle
 import re
 from dataclasses import dataclass
+from itertools import repeat
+from operator import is_
 from typing import Any, cast
 
 import numpy as np
@@ -211,10 +213,16 @@ class RawDrawRecord:
             or len(self.values) != math.prod(self.shape)
         ):
             raise ValueError("raw draw values must match canonical dtype and shape")
-        if any(
-            not finite_number(v) or integer and (type(v) is not int or not -(2**63) <= v < 2**63)
-            for v in self.values
-        ):
+        # Float draws are usually large, homogeneous tuples. Preserve the
+        # exact scalar checks for integers, subclasses and mixed payloads.
+        if not integer and all(map(is_, map(type, self.values), repeat(float))):
+            valid = all(map(math.isfinite, self.values))
+        else:
+            valid = all(
+                finite_number(v) and (not integer or (type(v) is int and -(2**63) <= v < 2**63))
+                for v in self.values
+            )
+        if not valid:
             raise ValueError("raw draw values must be finite and match their numeric type")
         if self.distribution == "zipf" and any(value < 1 for value in self.values):
             raise ValueError("raw Zipf samples must be positive integers")

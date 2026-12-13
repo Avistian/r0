@@ -5,6 +5,7 @@ from operator import is_
 from typing import TYPE_CHECKING, Any, cast
 
 from r0.modules.priors.lib.causal_limits import CausalLimits
+from r0.modules.priors.lib.float_matrix import float_matrix_width
 
 
 def admit_function_metadata(data: Any, limits: CausalLimits) -> None:
@@ -60,6 +61,24 @@ def admit_function_metadata(data: Any, limits: CausalLimits) -> None:
             count = len(sequence)
             if count > node_limit - nodes:
                 raise ValueError("function raw array limit exceeded")
+            # Each rectangular row costs one container and each cell one number.
+            # Check all three ceilings before looking at any cells, retaining
+            # scalar first-error order for malformed or oversized archives.
+            if count >= 8 and depth <= 22:
+                budget = limits.working_bytes - strings - 32 * (containers + count)
+                cells = count * float_matrix_width(
+                    sequence,
+                    min(
+                        node_limit - nodes - count,
+                        limits.parameters - numbers,
+                        budget // 64 - numbers,
+                    ),
+                )
+                if cells:
+                    numbers += cells
+                    containers += count
+                    nodes += count + cells
+                    return
             # Every numeric leaf has the same charge. Aggregate only after
             # proving every original leaf guard succeeds and checking all types.
             # Near limits or mixed payloads retain the scalar failure ordering.
