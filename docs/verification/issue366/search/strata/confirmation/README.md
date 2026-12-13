@@ -79,3 +79,5 @@ The 48-inventory comparison archive has SHA-256
 It includes the original decisions, incomplete exposure results,
 individual delivery ledgers and the paired comparisons. The rejected
 pre-correction crossfit lock remains separate from the corrected one.
+
+[Reconstruct the six open-data challenger pairs](learner-challengers/README.md) for exploratory learner comparisons.
