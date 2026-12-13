@@ -233,14 +233,20 @@ class Trainer:
         source: TaskSource | None = None,
         device: str | None = None,
         budget: Budget | None = None,
+        only_load_model: bool = False,
+        config: TrainingConfig | None = None,
     ) -> Self:
+        """Continue a run or initialize a fresh stage from its verified weights."""
+        if type(only_load_model) is not bool or (config is not None and not only_load_model):
+            raise ValueError("a new config requires only_load_model=True")
         checkpoint, rejected = resolve_checkpoint(checkpoint)
-        if budget is None and not (out / "budget.json").exists():
+        if not only_load_model and budget is None and not (out / "budget.json").exists():
             raise ValueError("resume requires the persisted execution budget")
         state = load_checkpoint(checkpoint)
         values: dict[str, Any] = dict(state["config"])
         values["model"] = LearnerConfig(**values["model"])
-        config = TrainingConfig(**values)
+        saved = TrainingConfig(**values)
+        config = config or saved
         previous = environment(device or config.device)
         saved_environment = state["environment"]
         ignored: set[str] = {"device", "device_name"} if device is not None else set()
@@ -250,6 +256,26 @@ class Trainer:
             raise ValueError("checkpoint source/environment mismatch")
         if device is not None:
             config = replace(config, device=device)
+        if only_load_model:
+            # Packing limits may grow across stages. Even same-shaped tensors require
+            # identical model semantics (e.g. number of attention heads).
+            if config.model != replace(
+                saved.model,
+                max_context=config.model.max_context,
+                max_queries=config.model.max_queries,
+            ):
+                raise ValueError("stage model architecture differs from checkpoint")
+            trainer = cls(config, out, source=source, budget=budget)
+            trainer.model.load_state_dict(state["model"], strict=True)
+            trainer.journal.event(
+                "stage_initialized",
+                parent_run_id=state["run_id"],
+                parent_step=state["steps"],
+                checkpoint=str(checkpoint),
+                sha256=digest(checkpoint / "manifest.json"),
+                rejected=rejected,
+            )
+            return trainer
         restored_budget = budget or Budget(
             out / "budget.json",
             max_steps=config.max_steps,

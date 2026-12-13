@@ -37,7 +37,11 @@ def main() -> None:
     parser.add_argument("config", type=Path)
     parser.add_argument("--inventory", type=Path, required=True)
     parser.add_argument("--out", type=Path)
-    parser.add_argument("--resume", type=Path)
+    restore = parser.add_mutually_exclusive_group()
+    restore.add_argument("--resume", type=Path)
+    restore.add_argument(
+        "--only-load-model", type=Path, help="Start a fresh stage from these weights"
+    )
     parser.add_argument(
         "--cpu-audit-sha256", help="Digest returned by the CPU preparation function"
     )
@@ -49,6 +53,8 @@ def main() -> None:
         help="Decode compact/rolling arrays directly; disable for the scalar episode reference",
     )
     args = parser.parse_args()
+    if args.only_load_model is not None and args.command not in ("train", "rolling-train"):
+        parser.error("--only-load-model requires train or rolling-train")
     if args.cpu_audit_sha256 is not None and args.command != "train":
         parser.error("CPU audit digest applies only to replay training")
     document = json.loads(args.config.read_text())
@@ -173,7 +179,13 @@ def main() -> None:
             # Device properties are incompletely typed in the upstream stub.
             if torch.cuda.get_device_properties(0).total_memory < 75 * 1024**3:  # pyright: ignore[reportUnknownMemberType]
                 raise ValueError("A100 candidate requires an 80GB-class GPU")
-        result = run_training(config, args.out, source=source, resume=args.resume)
+        result = run_training(
+            config,
+            args.out,
+            source=source,
+            resume=args.only_load_model or args.resume,
+            only_load_model=args.only_load_model is not None,
+        )
         measurement = summarize_prepared_supply(source)
         measurement["config_sha256"] = hashlib.sha256(
             json.dumps(document, sort_keys=True, separators=(",", ":"), allow_nan=False).encode()
