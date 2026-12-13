@@ -17,8 +17,16 @@ SPLIT = 1000
 EXIT = 73
 
 
-def consume(root, out, mode):
-    plan = reopen(root, out)
+def inventory(root, out, split):
+    if split:
+        from split_delivery import standalone
+
+        return standalone(out, split)
+    return reopen(root, out)
+
+
+def consume(root, out, mode, split=False):
+    plan = inventory(root, out, split)
     checkpoint = out / "cursor.json"
     workers, prefetch = (2, 16) if mode == "resume" else (1, 4)
     source = reader(plan, out / "ready", out / mode, workers, prefetch)
@@ -70,14 +78,23 @@ def consume(root, out, mode):
         source.close()
 
 
-def run(root, out):
-    expected = [e.identity for e in reopen(root, out).tasks]
+def run(root, out, split=False):
+    expected = [e.identity for e in inventory(root, out, split).tasks]
     files = {}
     for mode in ("baseline", "interrupt", "resume"):
         if (out / mode).exists():
             raise ValueError("existing trial")
         trial = subprocess.run(
-            [sys.executable, __file__, str(root), str(out), "--mode", mode], check=False
+            [
+                sys.executable,
+                __file__,
+                *([str(root)] if root is not None else []),
+                str(out),
+                "--mode",
+                mode,
+                *(["--split-sha", split] if split else []),
+            ],
+            check=False,
         )
         if trial.returncode != (EXIT if mode == "interrupt" else 0):
             raise ValueError(f"{mode} exited {trial.returncode}")
@@ -113,11 +130,14 @@ def run(root, out):
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("root", type=Path)
+    p.add_argument("root", type=Path, nargs="?")
     p.add_argument("out", type=Path)
     p.add_argument("--mode", choices=("baseline", "interrupt", "resume"))
+    p.add_argument("--split-sha", dest="split")
     args = p.parse_args()
+    if (args.root is None) != bool(args.split):
+        p.error("provide either a candidate 6 root or --split-sha")
     if args.mode:
-        consume(args.root, args.out, args.mode)
+        consume(args.root, args.out, args.mode, args.split)
     else:
-        run(args.root, args.out)
+        run(args.root, args.out, args.split)

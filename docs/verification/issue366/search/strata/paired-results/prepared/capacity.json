@@ -1,0 +1,105 @@
+{
+  "status": "DESIGN_ONLY",
+  "authority": false,
+  "hardware": "A100 80 GB",
+  "production": "HOLD",
+  "recipe": "../recipe.json",
+  "recipe_sha256": "e1feb6564b924bcb94a39b8fa75eb656c872f22059505921deffab4a2fcb8d3f",
+  "model": {
+    "max_context": 4096,
+    "max_queries": 4096,
+    "max_features": 256,
+    "max_classes": 100,
+    "category_capacity": 32,
+    "cell_width": 128,
+    "inducing_states": 128,
+    "cell_heads": 4,
+    "icl_heads": 4,
+    "column_blocks": 3,
+    "row_blocks": 3,
+    "icl_blocks": 12,
+    "execution_profile": "a100-v1",
+    "attention_chunk_tokens": 262144
+  },
+  "precision": "bf16-autocast-fp32-parameters",
+  "optimizer": {
+    "learning_rate": 0.001,
+    "clip_norm": 1.0,
+    "weight_decay": 0.01
+  },
+  "rows": 1024,
+  "context": 614,
+  "query_targets": 410,
+  "source": "prepared_only",
+  "order": "frozen ledger",
+  "per_inventory": {
+    "classification": 654,
+    "regression": 354
+  },
+  "response_counts": {
+    "unchanged": 504,
+    "graph_augmented": 96,
+    "other": 408
+  },
+  "filter": "context-only ExtraTrees, no refill, then fixed ranking",
+  "preparation_workers": 12,
+  "export_workers": 8,
+  "ready_cap_bytes": 629145600,
+  "prepared_tasks": 2016,
+  "targets": 826560,
+  "checkpoint_seconds": 60,
+  "checkpoint_steps": 25,
+  "recovery": "restore source cursor and learner state at a common durable boundary, replay pending tasks",
+  "variants": {
+    "candidate": {
+      "microbatch": 8,
+      "accumulation": 1,
+      "effective_batch": 8,
+      "reader_workers": 2,
+      "prefetch_batches": 4,
+      "queue_limit_tasks": 32,
+      "updates": 252
+    },
+    "fallback": {
+      "microbatch": 4,
+      "accumulation": 1,
+      "effective_batch": 4,
+      "reader_workers": 1,
+      "prefetch_batches": 4,
+      "queue_limit_tasks": 16,
+      "updates": 504
+    }
+  },
+  "sweep": {
+    "microbatches": [
+      4,
+      8,
+      16,
+      32
+    ],
+    "repeats": 3,
+    "headroom_mib": 16384,
+    "matched_episodes": 2016,
+    "matched_targets": 826560,
+    "accumulation_if_validated": [
+      8,
+      4,
+      2,
+      1
+    ],
+    "minimum_sustained_minutes": 30,
+    "minimum_checkpoint_rotations": 10
+  },
+  "measurements": {
+    "gpu_allocated": "NOT_MEASURED",
+    "gpu_reserved": "NOT_MEASURED",
+    "device_sampled": "NOT_MEASURED",
+    "cpu_rss_end_to_end": "NOT_MEASURED",
+    "utilization": "NOT_MEASURED",
+    "learner_wait": "NOT_MEASURED",
+    "supervised_targets_per_second": "NOT_MEASURED",
+    "quality": "NOT_MEASURED",
+    "all_in_cost": "NOT_MEASURED",
+    "settled_billing": "NOT_MEASURED"
+  }
+}
