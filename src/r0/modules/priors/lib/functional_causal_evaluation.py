@@ -7,6 +7,7 @@ from typing import Any
 import numpy as np
 import torch
 
+from r0.modules.priors.lib import bounded_fanin
 from r0.modules.priors.lib.causal_intervention_execution import InterventionExecution
 from r0.modules.priors.lib.construction_provenance import construction_source_config
 from r0.modules.priors.lib.fitted_tree_metadata import fitted_card
@@ -369,6 +370,14 @@ def generate_functional_causal(
             card["construction"] = "sampled-topology-and-functions-v1"
             card["topology"] = asdict(construction.topology)
         if isinstance(construction, SampledGeometryGraph):
+            if construction.request.version == bounded_fanin.VERSION:
+                card["fan_in"] = {
+                    "version": bounded_fanin.VERSION,
+                    "max_parents": bounded_fanin.MAX_PARENTS,
+                    "max_channels": bounded_fanin.MAX_CHANNELS,
+                    "selection": "longest admissible suffix in declared parent order",
+                    "effective_parents": construction.graph.request.parents,
+                }
             card["construction"] = "sampled-geometry-and-functions-v1"
             card["geometry"] = {
                 "latent_widths": construction.widths.latent,

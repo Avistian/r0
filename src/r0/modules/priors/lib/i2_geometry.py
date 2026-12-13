@@ -8,6 +8,7 @@ from dataclasses import dataclass, replace
 
 import numpy as np
 
+from r0.modules.priors.lib import bounded_fanin
 from r0.modules.priors.lib.bounded_activations import construction_policy
 from r0.modules.priors.lib.cauchy_graph import CauchyGraphPrior
 from r0.modules.priors.lib.exact_frozen_record import exact_frozen_equal
@@ -64,6 +65,8 @@ class I2GeometryRequest:
             raise ValueError("I2 integration requires exact plain geometry and proposal controls")
         self.proposals.__post_init__()
         self.geometry.__post_init__()
+        if self.geometry.version == bounded_fanin.VERSION:
+            raise ValueError("I2 selected proposal edges cannot use bounded fan-in")
         if self.geometry.categorical_policy != "shared":
             raise ValueError("I2 continuation requires shared categorical preferences")
         p, g = self.proposals, self.geometry

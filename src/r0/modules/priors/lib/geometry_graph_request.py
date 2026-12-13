@@ -2,6 +2,7 @@
 
 from dataclasses import dataclass, replace
 
+from r0.modules.priors.lib import bounded_fanin
 from r0.modules.priors.lib.activation_sampling import finite_number
 from r0.modules.priors.lib.cauchy_graph import CauchyGraphPrior
 from r0.modules.priors.lib.causal_limits import CausalLimits
@@ -57,7 +58,8 @@ class GeometryGraphRequest:
                 self.version != expected_version
                 and not (
                     type(self) is GeometryGraphRequest
-                    and self.version == "geometry-graph-bounded-activations-v1"
+                    and self.version
+                    in ("geometry-graph-bounded-activations-v1", bounded_fanin.VERSION)
                 )
             )
             or type(self.topology)
@@ -77,6 +79,12 @@ class GeometryGraphRequest:
             or type(self.raw_limits) is not RawDrawLimits
         ):
             raise ValueError("geometry graph requires its version and frozen controls")
+        if self.version == bounded_fanin.VERSION and type(self.topology) not in (
+            CauchyGraphPrior,
+            AttachmentGraphPrior,
+            MotifGraphPrior,
+        ):
+            raise ValueError("bounded fan-in requires a supported sampled topology")
         if (
             type(self.calibration_rows) is not int
             or not 1 <= self.calibration_rows < 2**63
@@ -140,6 +148,10 @@ class GeometryGraphRequest:
         *,
         limits: CausalLimits,
     ) -> JointGraphRequest:
+        if self.version == bounded_fanin.VERSION:
+            parents = bounded_fanin.effective_parents(
+                parents, widths.widths, self.calibration_rows, limits
+            )
         pipelines = tuple(
             CausalNodePipeline(width, converters=tuple(NumericalConverter(i) for i in range(count)))
             for width, count in zip(widths.widths, layout.converter_channels, strict=True)
