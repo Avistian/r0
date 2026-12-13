@@ -1,0 +1,5 @@
+recipe,passes,OpenML_classification,CC18_classification,BeyondArena_classification,TabArena_classification,rows_classification,OpenML_regression,BeyondArena_regression,TabArena_regression,rows_regression,passing_all,passing_classification,passing_regression,passing_rows,passing_metadata
+pool/2111112/cover20/1920,6,223.0,41.1,30.05,29.0,8.91,75.0,20.0,11.0,0.848333,1,1,0,0,1
+pool/2212110/cover3/1200,6,222.0,41.0,30.0,28.99,8.375,75.0,20.0,11.0,1.058333,1,0,1,1,0
+pool/2212110/cover3/1920,6,222.533333,41.053333,30.026667,29.0,8.713333,75.0,20.0,11.0,0.946667,1,0,0,0,0
+pool/2212110/relative/1008,6,222.0,41.0,30.0,29.0,9.241667,75.0,20.0,11.0,0.991667,1,1,0,1,0

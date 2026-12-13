@@ -1,0 +1,145 @@
+{
+ "panels": [
+  36710,
+  36720,
+  36730,
+  36740,
+  36750,
+  36760
+ ],
+ "candidates": 12991,
+ "all_primary": 10,
+ "best": {
+  "OpenML_classification": {
+   "mean": 273.70666666666665,
+   "tied": 3,
+   "example": "difficulty/2222220",
+   "passes": 2
+  },
+  "CC18_classification": {
+   "mean": 46.638333333333335,
+   "tied": 3,
+   "example": "difficulty/2222220",
+   "passes": 2
+  },
+  "BeyondArena_classification": {
+   "mean": 37.538333333333334,
+   "tied": 3,
+   "example": "difficulty/2222220",
+   "passes": 2
+  },
+  "TabArena_classification": {
+   "mean": 29.12,
+   "tied": 576,
+   "example": "visible/40022",
+   "passes": 5
+  },
+  "rows_classification": {
+   "mean": 9.241666666666667,
+   "tied": 1,
+   "example": "pool/2212110/relative/1008",
+   "passes": 6
+  },
+  "OpenML_regression": {
+   "mean": 80.34333333333333,
+   "tied": 64,
+   "example": "visible/13553",
+   "passes": 4
+  },
+  "BeyondArena_regression": {
+   "mean": 21.251666666666665,
+   "tied": 1,
+   "example": "features",
+   "passes": 3
+  },
+  "TabArena_regression": {
+   "mean": 11.0,
+   "tied": 12991,
+   "example": "pool/2111112/cover20/1440",
+   "passes": 6
+  },
+  "rows_regression": {
+   "mean": 1.2416666666666667,
+   "tied": 1,
+   "example": "native",
+   "passes": 0
+  }
+ },
+ "fronts": {
+  "metadata": {
+   "count": 28,
+   "sha256": "3aa1843376e54286a9128840d5cc94c8c6cc0f0499c9f8db75763ce35f47714d"
+  },
+  "floor_metadata": {
+   "count": 76,
+   "sha256": "eef83e89de3c455d68851486296224acefc47fb026faaaa9dffa4c4de635e172"
+  },
+  "passing_metadata": {
+   "count": 1,
+   "sha256": "a641d3f804e2714ecd6dc5336452bbe53185d394651cb99be27647684a601499"
+  },
+  "rows": {
+   "count": 23,
+   "sha256": "e4ad3fc12b4037b1793f5671a8b6a2e7f6d660f11865be0934a2f2497a91d200"
+  },
+  "floor_rows": {
+   "count": 59,
+   "sha256": "9235a4dc6d286f8184647598ba54984c1f591a825836c2421a860ad01221bcd0"
+  },
+  "passing_rows": {
+   "count": 2,
+   "sha256": "a478ec6a302bc00844a13f3a45a445d571bd6376d5220a146c4b61be602725ff"
+  },
+  "all": {
+   "count": 140,
+   "sha256": "9d271915045dd0c1a98123b72cdfb317edee6ad632fde160887a30d84f547e78"
+  },
+  "floor_all": {
+   "count": 130,
+   "sha256": "ed7a0d68235e3c71e2ee8313f5f1de8e298e68aefafb9e448dfa27bd0c2b3d21"
+  },
+  "passing_all": {
+   "count": 4,
+   "sha256": "d6dc4452178e67fc04a3294cd17072273a4ad6f517b7d55d5d8bf206c0d56a4f"
+  },
+  "classification": {
+   "count": 33,
+   "sha256": "6a9feefd098c013dd75b6759f3a409b112171b8e9c55fa64ddbf03e8bd484abf"
+  },
+  "floor_classification": {
+   "count": 70,
+   "sha256": "87eb1770d702bda2da10464051749efdfb70821a3768d9e5931e87bf3a5f472a"
+  },
+  "passing_classification": {
+   "count": 2,
+   "sha256": "01f21beda0648a6b040eddf895d7e12b98aa2f4fbb0c6c9c84d3981c887d113c"
+  },
+  "regression": {
+   "count": 68,
+   "sha256": "e00228b1d4da2f71be9f2138996f145d7a13e2f7afd0790dc65e798e4076fceb"
+  },
+  "floor_regression": {
+   "count": 1099,
+   "sha256": "1405513b9ca3a75a5f6c40d454e24781c4575c03fcbf4f28c74ff987d7da9d7d"
+  },
+  "passing_regression": {
+   "count": 1,
+   "sha256": "4f8cf793976df5edebcd070794e276e81edb0f9fc2d07520154cf52c53843365"
+  }
+ },
+ "full": "4178492b6b4810d7cb1f548a089fca8cddaeaebfeaa8f307465b22fef51dba1b",
+ "files": {
+  "external-36710.csv": "8bfcae22b698213e211cf65c59089144e8702316c0f221509e3a0a866517302b",
+  "synthetic-36710.csv": "e8ca204d77db5ffdbff6577035fc9e07c7e3ade792053fec4f31ac7fbb131fd4",
+  "external-36720.csv": "de14bf524f5b1a642c61792a36cbdff8e109ce7c4b9d39c86bb79ffb982dd098",
+  "synthetic-36720.csv": "82a78aad4bff3b345b673c95bd794bbd3715b8e3493972fb4d6a52c3eae513d3",
+  "external-36730.csv": "7c6932f6d84c3a3f1387d78889cc17b80f4cc048034d03ce20aa768f74ac5d4a",
+  "synthetic-36730.csv": "51d66f7d27de9f0e4a34af8f4e640070e54d3188b27fdcf1585ec15778eff62d",
+  "external-36740.csv": "8444855d86265204045b378f8eebc20132a23c209ad64bd53d5232339e6db4e0",
+  "synthetic-36740.csv": "712a2219688292d10666183d71f6ad70b6afc70f7c6894e7c2f320b116bd2dd5",
+  "external-36750.csv": "11ac6f2e3ddad53ed2a42371df719c32fc2ee806b428923dfbc773745e388141",
+  "synthetic-36750.csv": "ba8a9db32f24e32ae778fe5c716adff7113b18455cad32c709244aeb7cc9ea76",
+  "external-36760.csv": "b59a00498eb758d925529d6e9ef5fa8518d400d7d905ba89bb2bd3fb22aac0bb",
+  "synthetic-36760.csv": "4cd8ab213dc90ba8f6108c87ba65db94dc615601f0fc58456145ba8c87dcb037"
+ }
+}

@@ -1,0 +1,107 @@
+{
+  "status": "SYNTHETIC_PASS_PRODUCTION_HOLD",
+  "leader": "pool/2111112/relative/1008",
+  "fallback": "none/2212110",
+  "base_sha256": "e3c7475b0d519344395254b7fcee072d226f6e72f60ea6282a837f63ff857201",
+  "weights": [
+    [
+      "graph-augmented",
+      0,
+      52
+    ],
+    [
+      "additive",
+      1,
+      9
+    ],
+    [
+      "quadratic",
+      2,
+      5
+    ],
+    [
+      "periodic",
+      2,
+      4
+    ],
+    [
+      "soft-routing",
+      2,
+      22
+    ],
+    [
+      "partition",
+      2,
+      6
+    ],
+    [
+      "factor",
+      2,
+      2
+    ]
+  ],
+  "laws": [
+    "curved",
+    "unmasked",
+    "unmasked",
+    "unmasked",
+    "unmasked",
+    "unmasked",
+    "curved"
+  ],
+  "schedule_seed": 36604,
+  "rows": 1024,
+  "context": 614,
+  "requested_widths": [
+    8,
+    16,
+    32,
+    64
+  ],
+  "upstream": "0dbff3ec8fc68c123c87af77b0ea8b25cd2d23f3",
+  "code": "scripts/mixture366/diversity_draw.py",
+  "selection": "scripts/mixture366/diversity366.py",
+  "method": "relative",
+  "neighbor": 12,
+  "threshold": 0.001,
+  "proposals": 2400,
+  "selected": {
+    "classification": 672,
+    "regression": 336
+  },
+  "pairs": [
+    [
+      36710,
+      36720
+    ],
+    [
+      36730,
+      36740
+    ],
+    [
+      36750,
+      36760
+    ],
+    [
+      36810,
+      36820
+    ]
+  ],
+  "fresh_offsets": [
+    62448,
+    66048
+  ],
+  "ranking_sha256": "fa741ce811edc47534a621bfdff69ba47aef596f35f62de169521ac95d33482c",
+  "fresh": {
+    "36810": {
+      "anchor.jsonl": "536f4a3e74e3ac9aa546fefdc39caedf152df33267fae0f8b262babfbafc49a6",
+      "choices.jsonl": "3f8c847cde8b3e9dcc4ca390ec37fcee65b6e0162daf2897c486b0f56b094639",
+      "baseline.jsonl": "5047b39f98141050b40320d6a0f25e9e999cc0060360c4110e000d268e206305"
+    },
+    "36820": {
+      "anchor.jsonl": "d26b852846637db2dbe122c56505718b68175dd526f5f57a0b56f70bbb3a3ee1",
+      "choices.jsonl": "ad66f533141483406a46769edde0b7c1ddd56c163e5ebf419487ee093c63b1eb",
+      "baseline.jsonl": "7aadd463c3c8858869eaeec92fd69d4407a266bf6309bb5df7d129a131f2a766"
+    }
+  }
+}

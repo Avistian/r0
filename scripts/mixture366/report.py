@@ -67,7 +67,7 @@ def summary(rows):
         missing=avg(r["features"]["missing"] for r in ok),
         worker_s=round(seconds, 4),
         accepted_s=round(sum(map(cost, accepted)), 4),
-        delivered_per_worker_s=round(len(accepted) / seconds, 4),
+        delivered_per_worker_s=round(sum(r["delivered"] for r in rows) / seconds, 4),
         median_s=round(median(r["seconds"] for r in rows), 6),
         peak_kib=max(max(r["rss_kib"], r.get("audit_rss_kib", 0)) for r in rows),
     )
