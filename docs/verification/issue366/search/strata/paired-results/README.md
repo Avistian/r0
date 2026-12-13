@@ -6,7 +6,7 @@ unchanged nine-wide rule also passed this comparison. Keep both
 available. Neither has a demonstrated learner advantage.
 
 [Recipe](recipe.json) · [Decisions](decisions.json) · [Matched results](summary.csv)
-· [Trial design](../paired.md) · [Earlier HOLD](../confirmation/README.md)
+· [Catalog entries](catalog/README.md) · [Trial design](../paired.md) · [Earlier HOLD](../confirmation/README.md)
 
 ## Which result answers which question?
 
