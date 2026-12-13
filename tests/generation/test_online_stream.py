@@ -2,18 +2,16 @@
 
 import json
 from dataclasses import asdict, replace
+from multiprocessing import active_children
 from pathlib import Path
-from threading import Event, Lock
-from typing import Any
 
 import pytest
 import torch
 
 from r0.modules import generation as g
 from r0.modules import priors as p
-from r0.modules.generation.lib import online_stream as module
 from r0.modules.generation.lib.online_state import OnlineStreamState
-from r0.modules.generation.lib.online_stream import OnlineDatasetItem, OnlineDatasetStream
+from r0.modules.generation.lib.online_stream import OnlineDatasetStream
 from r0.modules.generation.lib.requests import generate_requested
 from r0.modules.generation.lib.tabicl_source_construction import source_planning_task
 
@@ -96,72 +94,50 @@ def test_rank_partitions_are_disjoint_exhaustive_and_resume_bound():
         assert list(empty) == []
 
 
-def test_100m_stream_is_lazy_and_prefetch_is_bounded(monkeypatch: pytest.MonkeyPatch):
-    base = request(count=1)
-    task = generate_requested(base, base.start)
-    run = request(count=100_000_000)
-    calls: list[int] = []
-    lock = Lock()
-    three = Event()
-    four = Event()
-
-    def produce(_: g.RunRequest, task_id: int) -> OnlineDatasetItem:
-        with lock:
-            calls.append(task_id)
-            if len(calls) == 3:
-                three.set()
-            if len(calls) == 4:
-                four.set()
-        return OnlineDatasetItem(task_id, task, None)
-
-    monkeypatch.setattr(module, "_produce", produce)
-    with OnlineDatasetStream(run, workers=3) as stream:
-        assert calls == []
+def test_100m_stream_is_lazy_and_prefetch_is_bounded():
+    before = {child.pid for child in active_children()}
+    with OnlineDatasetStream(request(count=100_000_000), workers=3) as stream:
         assert len(json.dumps(stream.state_dict())) < 512
+        assert stream.submitted == 0
         item = next(stream)
-        assert three.wait(5)
-        assert len(calls) == 3
+        assert len({child.pid for child in active_children()} - before) == 3
+        assert stream.submitted == 3
         assert stream.state_dict()["acknowledged"] == 0
         stream.acknowledge(item.task_id)
-        assert four.wait(5)
-        assert len(calls) == 4
+        assert stream.submitted == 4
         assert stream.state_dict()["acknowledged"] == 1
-    assert len(calls) == 4
+    assert stream.submitted == 4
+    assert not {child.pid for child in active_children()} - before
 
 
-def test_failure_does_not_advance_and_retains_original_exception(monkeypatch: pytest.MonkeyPatch):
-    error = MemoryError("resource admission failed")
-
-    def fail(_: g.RunRequest, task_id: int) -> OnlineDatasetItem:
-        assert task_id == 17
-        raise error
-
-    monkeypatch.setattr(module, "_produce", fail)
-    with OnlineDatasetStream(request(), workers=1) as stream:
+def test_failure_does_not_advance_and_retains_original_exception():
+    run = g.dataset_family_request(
+        task=p.LinearRecipe(),
+        shape=p.TabICLShapeOptions(min_features=65, max_features=65, max_seq_len=64),
+        mechanism=g.dataset_family_components()["analytic/periodic"]["mechanism"],
+        seed=173,
+        count=1,
+    )
+    with OnlineDatasetStream(run, workers=1) as stream:
         before = stream.state_dict()
-        with pytest.raises(MemoryError) as exc:
+        with pytest.raises(ValueError, match="64 active features") as exc:
             next(stream)
-        assert exc.value is error
-        assert stream.failure is error
+        assert stream.failure is exc.value
         assert stream.current is None
-        assert stream.next_task_id == 17
+        assert stream.next_task_id == run.start
         assert stream.state_dict() == before
-        with pytest.raises(MemoryError) as repeated:
+        with pytest.raises(ValueError, match="64 active features") as repeated:
             next(stream)
-        assert repeated.value is error
+        assert repeated.value is exc.value
 
 
-def test_state_restore_does_not_generate(monkeypatch: pytest.MonkeyPatch):
+def test_state_restore_does_not_generate():
     run = request()
     with OnlineDatasetStream(run) as stream:
         state = OnlineStreamState.from_dict(stream.state_dict())
-
-    def fail(*args: Any, **kwargs: Any):
-        raise AssertionError("restoring stream state must not generate or fit")
-
-    monkeypatch.setattr(module, "generate_requested", fail)
     with OnlineDatasetStream(run, state=state) as restored:
         assert restored.state_dict() == state.to_dict()
+        assert restored.submitted == 0
     with pytest.raises(ValueError, match="request or rank"):
         OnlineDatasetStream(replace(run, seed=43), state=state)
 

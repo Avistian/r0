@@ -13,6 +13,10 @@ if TYPE_CHECKING:
 
 
 class QualityRetryAborted(ValueError):
+    def __reduce__(self) -> tuple[object, ...]:
+        """Reconstruct evidence with its original constructor across process workers."""
+        return type(self), (str(self), self.evidence), self.__dict__
+
     def __init__(self, message: str, evidence: dict[str, Any]):
         super().__init__(message)
         self.evidence = evidence

@@ -61,7 +61,10 @@ def run_training(
             if trainer.budget.stopping():
                 checkpoint = trainer.checkpoint()
                 raise ValueError("budget orderly stop before deadline")
-            trainer.step()
+            if config.device == "cuda":
+                trainer.advance()
+            else:
+                trainer.step()
             if (
                 trainer.steps - last_step >= config.checkpoint_steps
                 or time.monotonic() - last_time >= config.checkpoint_seconds

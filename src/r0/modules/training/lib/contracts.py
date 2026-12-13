@@ -30,6 +30,11 @@ class TrainingConfig:
     overfit: bool = False
     model: LearnerConfig = field(default_factory=LearnerConfig)
     log_every: int = 10
+    stage: str | None = None
+    stage_a_peak_gib: float | None = None
+    shape_window: int = 32
+    microbatch: int = 32
+    compile_fallback: str | None = None
 
     def __post_init__(self) -> None:
         for name in ("seed", "max_steps", "checkpoint_steps", "log_every"):
@@ -50,6 +55,22 @@ class TrainingConfig:
             raise ValueError("weight_decay must be finite and nonnegative")
         if self.learning_rate_schedule not in ("constant", "linear-cooldown"):
             raise ValueError("unknown learning-rate schedule")
+        if self.stage not in (None, "A", "B", "C"):
+            raise ValueError("unknown training stage")
+        peak = self.stage_a_peak_gib
+        if peak is not None and (
+            self.stage != "A"
+            or type(peak) not in (int, float)
+            or not math.isfinite(peak)
+            or peak <= 0
+        ):
+            raise ValueError("measured peak must be finite and positive for stage A")
+        if type(self.shape_window) is not int or not 32 <= self.shape_window <= 64:
+            raise ValueError("shape window outside 32..64")
+        if type(self.microbatch) is not int or not 8 <= self.microbatch <= 32:
+            raise ValueError("microbatch outside 8..32")
+        if self.compile_fallback not in (None, "recompiles", "mfu-regression"):
+            raise ValueError("fixed buckets require an observed dynamic compilation problem")
         if self.device not in ("cpu", "cuda"):
             raise ValueError("device must be cpu or cuda")
         if self.tracking not in ("disabled", "offline", "online"):

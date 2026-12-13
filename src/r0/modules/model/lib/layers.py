@@ -35,6 +35,7 @@ class AttentionBlock(nn.Module):
     ) -> None:
         super().__init__()
         self.scaled = scaled
+        self.activation_checkpointing = True
         self.chunk_tokens = chunk_tokens
         self.heads = heads
         self.width = width
@@ -72,7 +73,7 @@ class AttentionBlock(nn.Module):
             parts: list[torch.Tensor] = []
             for offset in range(0, queries.shape[-2], self.chunk_tokens):
                 query = queries[:, offset : offset + self.chunk_tokens]
-                if self.training and torch.is_grad_enabled():
+                if self.activation_checkpointing and self.training and torch.is_grad_enabled():
                     result = checkpoint(self._compute, query, keys, {}, "", use_reentrant=False)
                 else:
                     result = self._compute(query, keys, {}, "")
@@ -90,8 +91,8 @@ class AttentionBlock(nn.Module):
         def split(x: torch.Tensor) -> torch.Tensor:
             return x.reshape(*x.shape[:-1], self.heads, self.width // self.heads).transpose(-3, -2)
 
-        q = split(self.q(self.norm_q(receivers)))
-        normalized_source = self.norm_kv(source)
+        q = split(self.q(self.norm_q(receivers.float())))
+        normalized_source = self.norm_kv(source.float())
         k, v = split(self.k(normalized_source)), split(self.v(normalized_source))
         weights: torch.Tensor | None = None
         if self.scaled and not name:
@@ -101,7 +102,9 @@ class AttentionBlock(nn.Module):
             v4 = v.reshape(-1, *v.shape[-3:])
             # The upstream context manager omits its yielded dictionary type.
             backend = (  # pyright: ignore[reportUnknownVariableType]
-                sdpa_kernel(SDPBackend.FLASH_ATTENTION) if q.is_cuda else nullcontext()
+                sdpa_kernel([SDPBackend.FLASH_ATTENTION, SDPBackend.CUDNN_ATTENTION])
+                if q.is_cuda
+                else nullcontext()
             )
             with backend:
                 # CUDA attention kernels have a bounded batch grid. Chunk only
@@ -128,4 +131,4 @@ class AttentionBlock(nn.Module):
             trace[name + ".k"] = k.detach()
             trace[name + ".v"] = v.detach()
             trace[name + ".readout"] = readout.detach()
-        return x + self.down(torch.nn.functional.gelu(self.up(self.norm_ff(x))))
+        return x + self.down(torch.nn.functional.gelu(self.up(self.norm_ff(x.float()))))
