@@ -217,3 +217,96 @@ def test_cpu_floor_respects_whole_blocks_and_serial_assembly() -> None:
     assert sizing.cpu_requirement([10.0], 5000, 2.0)["ideal_lower_bound"] is None
     with pytest.raises(ValueError, match="duration"):
         sizing.cpu_requirement([0], 1, 3.0)
+
+
+def test_packing_trace_must_match_scheduled_id_and_width(tmp_path: Path) -> None:
+    audit = importlib.import_module("mixture367.verify_supply")
+    events = tmp_path / "events.jsonl"
+    ids = [f"{i:064x}" for i in range(4)]
+    widths = [8, 16, 32, 512]
+    rows: list[dict[str, object]] = [
+        dict(
+            event="delivered",
+            exposure=i,
+            key=key,
+            episode_id=key,
+            task_id=key,
+            features=widths[i],
+            rows=4096,
+            context=3072,
+            targets=1024,
+        )
+        for i, key in enumerate(ids)
+    ]
+    rows.append(
+        dict(
+            event="batch_consumed",
+            datasets=4,
+            targets=4096,
+            wait_seconds=0.25,
+            started=0,
+            finished=1,
+        )
+    )
+    rows.extend(
+        dict(event="consumed", exposure=i, key=key, task_id=key, targets=1024)
+        for i, key in enumerate(ids)
+    )
+
+    def write() -> None:
+        events.write_text("".join(json.dumps(r) + "\n" for r in rows))
+
+    write()
+    summary = audit.trace(events, ids, widths)
+    assert summary["audit_tables_s"] == 4
+    assert summary["audit_wait_fraction"] == 0.25
+    with pytest.raises(ValueError, match="order"):
+        audit.trace(events, list(reversed(ids)), widths)
+    with pytest.raises(ValueError, match="shape"):
+        audit.trace(events, ids, [8, 16, 32, 256])
+    last = rows.pop()
+    write()
+    with pytest.raises(ValueError, match="incomplete"):
+        audit.trace(events, ids, widths)
+    rows.append(last)
+    rows.insert(0, rows.pop(4))
+    write()
+    with pytest.raises(ValueError, match="batch"):
+        audit.trace(events, ids, widths)
+
+
+def test_report_distinguishes_accepted_and_packed_family_counts() -> None:
+    audit = importlib.import_module("mixture367.verify_supply")
+    rows = [
+        dict(family="first", accepted=True, decision="scheduled", active=512),
+        dict(family="second", accepted=True, decision="surplus", active=16),
+        dict(family="third", accepted=False, decision="refused", active=None),
+    ]
+    summary = audit.mixture(rows)
+    assert summary["accepted_families"] == {"first": 1, "second": 1}
+    assert summary["families"] == {"first": 1}
+    assert summary["refused_families"] == {"third": 1}
+    assert summary["feature_cells"] == 512 * 4096
+    rows[1]["accepted"] = False
+    with pytest.raises(ValueError, match="decision"):
+        audit.mixture(rows)
+
+
+def test_observed_labels_use_context_only_and_check_payload(tmp_path: Path) -> None:
+    import numpy as np
+
+    audit = importlib.import_module("mixture367.verify_supply")
+    key = "a" * 64
+    meta = dict(
+        episode_id=key,
+        context_targets=["a", "b"] * 1536,
+        query_targets=["c"] * 1024,
+        classes=list("abcdefghij"),
+    )
+    path = tmp_path / f"{key}.npz"
+    np.savez(path, metadata=np.frombuffer(json.dumps(meta).encode(), dtype=np.uint8))
+    row = dict(identity=key, classes=10, sha256=hashlib.sha256(path.read_bytes()).hexdigest())
+    assert audit.context_labels(tmp_path, row) == 2
+    path.write_bytes(b"changed")
+    with pytest.raises(ValueError, match="digest"):
+        audit.context_labels(tmp_path, row)

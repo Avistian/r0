@@ -1,5 +1,8 @@
 # G6 · CPU producer sizing for #367
 
+[Full S1 schedules and CPU packing](final/README.md) supersede the preliminary
+worker estimates below for the five mixed-width arms.
+
 **HOLD for the full catalog.** None of the six sizes admitted every
 requested family in either census. In the original width census at
 4,096 × 512 the 30 production successes alone imply about 0.72 tables/s
