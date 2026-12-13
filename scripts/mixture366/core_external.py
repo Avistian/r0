@@ -2,47 +2,35 @@
 
 import argparse
 import csv
-import json
 from itertools import product
 from pathlib import Path
 
 import numpy as np
 from breadth_audit import inputs
 from confirm import digest
-from core_share import PAIRS, TASKS, controls, plans, select
+from core_share import PAIRS, TASKS, original, plans, settings
 from effective import write_csv
 from frontier_external import measure
+from frontier_save import skyline
 from robust_report import save
 
 
 def frontier(values, keep):
-    candidates = np.unique(values[keep], axis=0)
-    good = set()
-    for v in candidates:
-        if not ((candidates >= v).all(axis=1) & (candidates > v).any(axis=1)).any():
-            good.add(tuple(v))
-    return np.array([int(ok and tuple(v) in good) for ok, v in zip(keep, values, strict=True)])
+    flags = np.zeros(len(values), dtype=int)
+    flags[keep] = skyline(values[keep])
+    return flags
 
 
-def run(args):
+def run(args, *, source=original, grid=settings, pairs=PAIRS, expected=(11304, 264)):
     tables, metadata, arena = inputs(args)
-    plan = json.loads((args.root / "frozen.json").read_bytes())["plans"]["breadth"]
     data = [{}, {}]
     fields = {}
-    for pair in PAIRS:
-        refs, records = controls(
-            args.root / "grid", args.prior, args.difficulty, args.frontier, pair
-        )
+    for pair in pairs:
+        refs, rows = source(args, pair)
         for t, task in enumerate(TASKS):
-            rows = []
-            for c in records:
-                if c[0]["task"] == task:
-                    r = select(c, *plan[task][:3])
-                    unchanged = t or (c[1] is not None and r is c[1]["row"])
-                    rows.append(dict(r, operation="native" if unchanged else "altered"))
-            pool, arms = plans(rows, task)
+            pool, arms = plans(rows, task, grid=grid)
             selected = np.stack(list(arms.values()))
-            for seed, (a, b, _) in zip(pair, refs, strict=True):
+            for seed, (a, b) in zip(pair, refs, strict=True):
                 native = [r for r in b if r["task"] == task]
                 index = np.zeros((len(arms) + 1, len(native)), dtype=np.int32)
                 index[0] = np.arange(1, len(native) + 1)
@@ -84,11 +72,11 @@ def run(args):
         )
         vectors.append(np.hstack((x[:, 2:], y[:, 2:])))
     keep = np.array([r["passed"] == 1 for r in records])
-    if len(records) != 11304 or keep.sum() != 264:
+    if (len(records), keep.sum()) != expected:
         raise ValueError("unexpected eligibility")
     counts = {}
     for prefix, v, scale in [
-        ("mean", np.sum(vectors, axis=1), 600),
+        ("mean", np.sum(vectors, axis=1), 200 * len(pairs)),
         ("floor", np.min(vectors, axis=1), 100),
     ]:
         for record, scores in zip(records, v, strict=True):
@@ -106,7 +94,7 @@ def run(args):
     save(
         args.out / "manifest.json",
         dict(
-            files={p.name: digest(p) for p in sorted(args.out.glob("367*.csv"))},
+            files={p.name: digest(p) for p in sorted(args.out.glob("*-*.csv"))},
             settings=digest(args.out / "plans.json"),
             counts=counts,
             leaderboard=digest(path),

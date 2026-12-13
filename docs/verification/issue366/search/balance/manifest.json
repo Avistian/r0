@@ -1,0 +1,40 @@
+{
+ "files": {
+  "36710-classification.csv": "d8bacd7da1937881df1979ca7efbc2c4e9c341daf0d3d0891d245ab40dfc3fa4",
+  "36710-regression.csv": "4251a0976c9e4ab79f9da88c129055e2882018010b9e51a89cd196cceafbb472",
+  "36720-classification.csv": "f57fbda4d212542181f0775db820076fb6965a760c453f64e4bcce180f54b8da",
+  "36720-regression.csv": "e030f81b82bad595b9acbefe10decc2519a652cd2968ba7a569399483764aa60",
+  "36730-classification.csv": "0139c1b8986292a5975ec26de14eb5cafbf5f7c25eb2329ef71b087c73b7c3bc",
+  "36730-regression.csv": "dce64c91f64b902a7ff0e8a8dfedf3dcd3f115cfb156a6f5d8fe010a6d16d58a",
+  "36740-classification.csv": "509dc93ecb408b4b3bb2b39aa02665be26ee295ee829a2855269a351c8cac30b",
+  "36740-regression.csv": "70d82a4473c4bd82e2d766997fdab5866bc9cf67907bfc4ece29ff877a6ce710",
+  "36750-classification.csv": "3d043689f6395bc38262ecd9cbfc78dab72fa52130a9060251281aa55b07d9b9",
+  "36750-regression.csv": "da6a2d9510b43891500a9c9ea3496028e016e2940a61e492e67fa651b2a1cba2",
+  "36760-classification.csv": "48c477700eacbfc28a605a90bdab25a842e9faa53ded7eec905a571bb77fc16c",
+  "36760-regression.csv": "5479df826aa268f857cbef3db69029447ba4b6034a3a80d0abcd03676ae98c0b",
+  "36840-classification.csv": "1b67ec8833cea6a865584e64d59d0b58b1fc6255a507035e81ccf67ba02028c0",
+  "36840-regression.csv": "8bdeb7aa7fe6b769f35c700eb343f7e036e7c318aba81000d1145b809ab1fe5d",
+  "36850-classification.csv": "face7e90d80d1973300aef9af11febd07720c4289d44f5174082870fb8d3a245",
+  "36850-regression.csv": "d9b7c6b668d8e695dbebc3b35e2222965a85448b8552e85c4ada3fa993f0c6e4",
+  "36860-classification.csv": "a1bcfb9637dfe306bf4189eafaa1563e1e9cb53ddaed2b1f44b9f7a0dda2d2c1",
+  "36860-regression.csv": "abb895bed04cbe4993411f92c2ceef056ee1eccb7e4e95841ab01144b8c09dde",
+  "36870-classification.csv": "e82ec7630094b2ee6539d09cb8d77d51bcbf83d975d127aed1845ee2d14ee617",
+  "36870-regression.csv": "cfe938421977f0661e24f6a7a2ec0879f7eacbacabfddd59c06aceef0750ef87",
+  "36910-classification.csv": "c478a50f3480d87448824f119ef487c177f42a07417b755e3bb9a76ed6b49e9b",
+  "36910-regression.csv": "aa6f092c4015f60071bb7600234aff85bb74292a81649f011eb8eb125e54d9e5",
+  "36920-classification.csv": "ded8ea03d08409998a7b4a0bdef282f98a504d7eccef3c2b44ec3140be612cd2",
+  "36920-regression.csv": "505635c8d9767f7089e944258dfc493d84cedb36069dcd43e2332032fcc0456d",
+  "36930-classification.csv": "9f189bc9270fc65662d0606411574216576b26b5df2c01ad6462805e273681f0",
+  "36930-regression.csv": "8b3899210b1c7556f21abefbeb95fd4c326ecaabe37e0383010df693b4a4f2ff",
+  "36940-classification.csv": "02245f8b6beb4fecc2b310989cd49d58ed86779726eee3597f36eacd717cd2c7",
+  "36940-regression.csv": "39ba98f051634ac77ac4e837de734da7aadd74e1c9a31630d70d7b7912ef6bd4"
+ },
+ "settings": "e972db604cd1f777008aaf59fb79efc10cf882b4861a0b62d6a88d54e20c5ff4",
+ "counts": {
+  "mean_all": 2491,
+  "mean_passing": 168,
+  "floor_all": 366,
+  "floor_passing": 38
+ },
+ "leaderboard": "9360fff0276d3e90b4660d57d22550e1304e275feb9c0b05c0849f436c797c9c"
+}
