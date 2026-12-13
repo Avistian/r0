@@ -197,3 +197,39 @@ An active budget, updates spent after the last published boundary, a
 missing output tree, a changed checkpoint or a finished run prevent
 continuation. Preserve the evidence and review charges with the operator.
 Never reset the budget to work around an interruption.
+
+## Repeated quality failures
+
+Across accepted blocks, distinct draw addresses can yield identical
+constant arrays. The assembler permits a repeated source digest only
+when every occurrence failed quality, was never accepted or selected
+and has zero bytes and no payload digest. Both refusals stay in the
+cost ledger. A collision involving any accepted source still invalidates
+assembly. Address, proposal identity and payload uniqueness are unchanged.
+
+In the S1 equal-weight blocks 101 and 102, graph/mlp regression addresses
+117120 and 118056 both failed for a constant target. Replaying these two
+blocks retained 2,304 attempts, 807 refusals and 1,497 held candidates.
+Neither address received a slot. The two-block input correctly remained
+on HOLD because all 20 blocks are required.
+
+### Matching measurements to evidence
+
+The completed operator measurement binds the exact packing report in
+`audit_sha256`. For attempt i in order, `consumption_sha256[i]` covers
+`consumption-i/events.jsonl` and `trace_sha256[i]` covers
+`training/attempts/<attempt_id>/trace.jsonl`. Keep all attempt directories,
+including the ones that ended early. The measurement records the optimizer
+class and forward precision. A CPU fixture reports fp32. The A100 profile
+uses bf16 autocast with fp32 parameters. These hashes help compare scheduled
+and acknowledged tasks after a restart. They do not prove provider billing.
+
+The optional `stage_a_peak_gib` argument to `operator_run` accepts a
+previously qualified peak for Stage A with activation checkpointing off.
+Use only a comparable A100 measurement covering the intended shapes and
+batch policy. A 256-column compute-only result does not qualify 512-column
+tasks. Without that measurement keep the default. The #402 trainer requires
+a positive, finite measurement below 64 GiB to disable checkpointing and
+the pilot checks the runtime limit. Older trainers reject a supplied value. Keep the
+same setting across compared arms and restarts. No A100 peak has been
+measured here.

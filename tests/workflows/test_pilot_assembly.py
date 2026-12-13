@@ -205,6 +205,8 @@ def test_control_shortage_stays_on_hold_and_includes_refused_work(tmp_path: Path
                 address=row["address"] + i,
                 task="classification" if i % 3 else "regression",
             )
+            if i in (3, 6):
+                r.update(source_sha256="d" * 64, failure="quality", reason="constant target")
             print(json.dumps(r), file=stream)
     recipe = "a" * 64
     details = dict(
@@ -251,6 +253,23 @@ def test_control_shortage_stays_on_hold_and_includes_refused_work(tmp_path: Path
     assert len((out / "selection.jsonl").read_text().splitlines()) == 1200
     with pytest.raises(FileExistsError):
         module.assemble(plan, pin, out, 2**24)
+    entries = [json.loads(line) for line in (out / "selection.jsonl").read_text().splitlines()]
+    assert [r["decision"] for r in entries if r["source_sha256"] == "d" * 64] == [
+        "refused",
+        "refused",
+    ]
+    saved_ledger = ledger.read_bytes()
+    ledger.write_bytes(saved_ledger.replace(b"d" * 64, b"b" * 64))
+    changed = _pin(
+        block / "receipt.json",
+        dict(details, ledger_sha256=hashlib.sha256(ledger.read_bytes()).hexdigest()),
+    )
+    altered = json.loads(plan.read_bytes())
+    altered["blocks"][0]["sha256"] = changed
+    alternate = tmp_path / "conflict.json"
+    with pytest.raises(ValueError, match="duplicate source_sha256"):
+        module.assemble(alternate, _pin(alternate, altered), tmp_path / "conflict", 2**24)
+    ledger.write_bytes(saved_ledger)
     bad = _pin(block / "receipt.json", dict(details, context=614))
     bad_plan = tmp_path / "wrong.json"
     config = json.loads(plan.read_bytes())

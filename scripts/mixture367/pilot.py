@@ -77,13 +77,19 @@ def checkpoint(trainer):
     return dict(step=trainer.steps, path=str(path), manifest_sha256=digest)
 
 
-def settings(seed, *, probe, seconds, memory_gib, entity=None, log_every=10):
+def settings(seed, *, probe, seconds, memory_gib, entity=None, log_every=10, stage_a_peak_gib=None):
     """Describe the locked experiment. Constructing a config never starts a device."""
     if type(seed) is not int or seed not in (36701, 36702):
         raise ValueError("unapproved training seed")
     if entity is not None and (not isinstance(entity, str) or not entity.strip()):
         raise ValueError("invalid W&B entity")
+    stage = {}
+    if stage_a_peak_gib is not None:
+        if "stage_a_peak_gib" not in training.TrainingConfig.__dataclass_fields__:
+            raise ValueError("Stage A measurements require the throughput trainer")
+        stage = dict(stage="A", stage_a_peak_gib=stage_a_peak_gib)
     return training.TrainingConfig(
+        **stage,
         seed=seed,
         max_steps=200 if probe else 2500,
         checkpoint_steps=200 if probe else 625,
@@ -99,6 +105,11 @@ def settings(seed, *, probe, seconds, memory_gib, entity=None, log_every=10):
         log_every=log_every,
         model=model.LearnerConfig.a100(scale="small", max_features=512),
     )
+
+
+def check_peak(qualified, actual):
+    if qualified is not None and qualified < 64 <= actual:
+        raise RuntimeError("Stage A reached 64 GiB without activation checkpointing")
 
 
 def forward_work(ledger, config, count):
@@ -153,6 +164,7 @@ def operator_run(
     memory_gib,
     probe,
     batch=4,
+    stage_a_peak_gib=None,
     entity=None,
     log_every=10,
     resume_sha256=None,
@@ -177,6 +189,7 @@ def operator_run(
         probe=probe,
         seconds=seconds,
         memory_gib=memory_gib,
+        stage_a_peak_gib=stage_a_peak_gib,
         entity=entity,
         log_every=log_every,
     )
@@ -193,6 +206,8 @@ def operator_run(
     result["mfu"] = result["training_tflops"] / 312
     result["probe"] = probe
     result["publication"] = pin
+    result["audit_sha256"] = audit_sha256
+    result["stage_a_peak_gib"] = stage_a_peak_gib
     result["launch_authorized"] = False
     (out / "measurement.json").write_text(
         json.dumps(result, sort_keys=True, allow_nan=False, indent=2)
@@ -313,6 +328,8 @@ def run(
                 trainer.advance()
             else:
                 trainer.step()
+            if config.device == "cuda":
+                check_peak(getattr(config, "stage_a_peak_gib", None), peak())
             if step % config.checkpoint_steps == 0:
                 records.append(checkpoint(trainer))
                 saved = dict(
@@ -363,7 +380,11 @@ def run(
             f"pilot_finished arm={packet['arm']} seed={config.seed} tables={trainer.tasks} "
             f"tables/s={trainer.tasks / elapsed:.3f}",
         )
-        return dict(
+        result = dict(
+            optimizer=type(trainer.optimizer).__name__,
+            precision="bf16"
+            if config.device == "cuda" and config.model.execution_profile == "a100-v1"
+            else "fp32",
             attempts=attempts,
             tracking=config.tracking,
             log_every=config.log_every,
@@ -385,6 +406,12 @@ def run(
         )
     finally:
         source.close()
+    result["trace_sha256"] = [sha(out / "training/attempts" / a / "trace.jsonl") for a in attempts]
+    result["consumption_sha256"] = [
+        sha(out / ("resumed" if restart and i else f"consumption-{i}") / "events.jsonl")
+        for i in range(len(attempts))
+    ]
+    return result
 
 
 def exercise(

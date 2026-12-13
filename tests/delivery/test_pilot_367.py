@@ -192,8 +192,36 @@ def test_external_resume_uses_pinned_pool_and_budget(tmp_path: Path) -> None:
     assert final["weights"] == uninterrupted["weights"]
     assert final["run_id"] == first["run_id"]
     assert len(set(final["attempts"])) == 2
+    assert final["consumption_sha256"] == [
+        sha(out / f"consumption-{i}/events.jsonl") for i in range(2)
+    ]
+    assert final["trace_sha256"] == [
+        sha(out / "training/attempts" / a / "trace.jsonl") for a in final["attempts"]
+    ]
+    assert final["optimizer"] == "AdamW"
+    assert final["precision"] == "fp32"
     assert [r["step"] for r in final["checkpoints"]] == [1, 2, 3, 4]
     assert final["tasks"] == final["examples"] == 8
     assert json.loads((out / "training/budget.json").read_text())["updates"] == 4
     with pytest.raises(ValueError, match="resume digest"):
         exercise(root, pin, out, resume_sha256=resume)
+
+
+def test_measured_stage_a_needs_a_compatible_trainer() -> None:
+    options = dict(probe=False, seconds=1000, memory_gib=80, stage_a_peak_gib=60)
+    if "stage_a_peak_gib" not in t.TrainingConfig.__dataclass_fields__:
+        with pytest.raises(ValueError, match="Stage A"):
+            api()["settings"](36701, **options)
+    else:
+        config = api()["settings"](36701, **options)
+        assert config.stage == "A"
+        assert config.stage_a_peak_gib == 60
+
+
+def test_stage_a_rechecks_runtime_memory_before_publishing() -> None:
+    check = api()["check_peak"]
+    check(None, 70)
+    check(64, 70)
+    check(61, 63.9)
+    with pytest.raises(RuntimeError, match="64 GiB"):
+        check(61, 64)

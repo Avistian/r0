@@ -237,9 +237,24 @@ def load_blocks(plan, pin, out):
         rows.extend(dict(r, block=block) for r in data)
         receipts.append(dict(meta, sha256=entry["sha256"]))
     for key in ("address", "identity", "source_sha256", "sha256"):
-        values = [r[key] for r in rows if r[key] is not None]
-        if len(set(values)) != len(values):
-            raise ValueError(f"duplicate {key}")
+        seen = {}
+        for r in rows:
+            value = r[key]
+            if value is None:
+                continue
+            # Distinct failed draws can collapse to identical constant arrays.
+            # Neither draw can supply a payload. Both still count against cost.
+            refused_only = (
+                key == "source_sha256"
+                and r["failure"] == "quality"
+                and r["accepted"] is False
+                and r["selected"] is False
+                and r["sha256"] is None
+                and r["size"] == 0
+            )
+            if value in seen and not (seen[value] and refused_only):
+                raise ValueError(f"duplicate {key}")
+            seen[value] = refused_only
     return config, rows, receipts, payloads
 
 
