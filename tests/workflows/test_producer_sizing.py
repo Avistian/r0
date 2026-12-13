@@ -310,3 +310,39 @@ def test_observed_labels_use_context_only_and_check_payload(tmp_path: Path) -> N
     path.write_bytes(b"changed")
     with pytest.raises(ValueError, match="digest"):
         audit.context_labels(tmp_path, row)
+
+
+def test_shape_support_preserves_scarce_slots_and_excludes_reused_donors() -> None:
+    audit = importlib.import_module("mixture367.shape_support")
+
+    def row(key: int, width: int, family: str = "reference") -> dict[str, object]:
+        return dict(
+            identity=f"{key:064x}",
+            source_sha256=f"{key + 100:064x}",
+            sha256=f"{key + 200:064x}",
+            active=width,
+            task_type="multiclass",
+            classes=10,
+            observed=2,
+            shape="ordinary",
+            family=family,
+        )
+
+    base = [row(1, 8), row(2, 16), row(3, 16), row(4, 32)]
+    donors = [row(5, 8, "a"), row(6, 8, "b"), row(7, 16, "a"), row(8, 32, "b")]
+    donors[2]["source_sha256"] = base[0]["source_sha256"]
+    donors[3]["classes"] = 4
+    donors[0]["observed"] = 3
+    donors[1]["observed"] = 3
+    stats = audit.compare(base, donors)
+    assert stats["shared_sources"] == 1
+    assert stats["matched_shapes"] == 2
+    assert stats["matched_observed"] == 1
+    assert stats["eligible_observed"] == 0
+    assert stats["eligible_replacements"] == 1
+    assert stats["by_family"] == {"a": 1, "b": 1}
+    assert stats["query_targets"] == 4096
+    assert stats["feature_cells_delta"] == -8 * 4096
+    assert stats["excess_by_width"] == {"8": 1, "16": -1}
+    with pytest.raises(ValueError, match="duplicate"):
+        audit.compare(base, donors[:3] + [donors[0]])

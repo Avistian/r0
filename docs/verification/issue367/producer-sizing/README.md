@@ -1,5 +1,7 @@
 # G6 · CPU producer sizing for #367
 
+[Checkpoint shape matching](shapes/README.md) measures potential E2 substitutions against native.
+
 [Full S1 schedules and CPU packing](final/README.md) supersede the preliminary
 worker estimates below for the five mixed-width arms.
 
