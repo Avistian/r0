@@ -1,0 +1,103 @@
+{
+  "manifest": "6f38f8294f3e4ae3d0b4f058de0454142959fec90fbea79dd8251f04d72b00ba",
+  "decision": {
+    "primary": {
+      "eligible": "HOLD",
+      "full": "HOLD"
+    },
+    "nine": {
+      "eligible": "HOLD",
+      "full": "HOLD"
+    },
+    "history": {
+      "eligible": "HOLD",
+      "full": "HOLD"
+    },
+    "candidate6": {
+      "eligible": "HOLD",
+      "full": "HOLD"
+    }
+  },
+  "groups": {
+    "CC18": {
+      "total": 72,
+      "eligible": 64,
+      "excluded": 4,
+      "short": 4,
+      "missing": 54,
+      "no_context": 0,
+      "measured": 10,
+      "profiles": {
+        "native": {
+          "mean": 5.9971875
+        },
+        "primary": {
+          "mean": 6.304375,
+          "gain": 0.3071875,
+          "lower": -0.149375,
+          "upper": 0.7578124999999999,
+          "wins": 11,
+          "eligible": "HOLD",
+          "full": "HOLD"
+        },
+        "nine": {
+          "mean": 6.2959375,
+          "gain": 0.29875,
+          "lower": -0.155625,
+          "upper": 0.7509375,
+          "wins": 11,
+          "eligible": "HOLD",
+          "full": "HOLD"
+        },
+        "history": {
+          "mean": 6.2928125,
+          "gain": 0.295625,
+          "lower": 0.015000000000000013,
+          "upper": 0.5943750000000001,
+          "wins": 10,
+          "eligible": "HOLD",
+          "full": "HOLD"
+        },
+        "candidate6": {
+          "mean": 6.5084375,
+          "gain": 0.51125,
+          "lower": 0.1778046875,
+          "upper": 0.87625,
+          "wins": 11,
+          "eligible": "HOLD",
+          "full": "HOLD"
+        }
+      }
+    },
+    "TabArena": {
+      "total": 51,
+      "eligible": 51,
+      "excluded": 0,
+      "short": 0,
+      "missing": 51,
+      "no_context": 0,
+      "measured": 0,
+      "profiles": {}
+    },
+    "TabArena-classification": {
+      "total": 38,
+      "eligible": 38,
+      "excluded": 0,
+      "short": 0,
+      "missing": 38,
+      "no_context": 0,
+      "measured": 0,
+      "profiles": {}
+    },
+    "TabArena-regression": {
+      "total": 13,
+      "eligible": 13,
+      "excluded": 0,
+      "short": 0,
+      "missing": 13,
+      "no_context": 0,
+      "measured": 0,
+      "profiles": {}
+    }
+  }
+}
