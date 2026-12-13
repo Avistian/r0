@@ -1,0 +1,5 @@
+profile,family,task,width,attempts,scored,accepted,delivered,failed,rejected,unused,attempts_share,accepted_share,delivered_share,scored_gbdt,scored_weak,scored_hard,scored_learnable,accepted_gbdt,accepted_weak,accepted_hard,accepted_learnable,delivered_gbdt,delivered_weak,delivered_hard,delivered_learnable,worker_s,failed_s,rejected_s,delivered_s,unused_s,scored_active_mean,accepted_active_mean,delivered_active_mean
+i2-reg,graph/source-i2-tabiclv2,regression,8,20,16,11,11,4,5,0,0.25,0.2444444,0.2444444,0.451443,0,5,10,0.671344,0,0,10,0.671344,0,0,10,105.2393,25.8455,35.5841,43.8098,0,8,8,8
+i2-reg,graph/source-i2-tabiclv2,regression,16,20,13,12,12,7,1,0,0.25,0.2666667,0.2666667,0.624029,0,2,12,0.670349,0,1,11,0.670349,0,1,11,115.6097,22.9519,20.4351,72.2227,0,16,16,16
+i2-reg,graph/source-i2-tabiclv2,regression,32,20,14,13,13,6,1,0,0.25,0.2888889,0.2888889,0.660808,0,1,9,0.713842,0,0,9,0.713842,0,0,9,172.509,71.6821,9.8893,90.9377,0,32,32,32
+i2-reg,graph/source-i2-tabiclv2,regression,64,20,11,9,9,9,2,0,0.25,0.2,0.2,0.651357,0,3,6,0.815191,0,1,6,0.815191,0,1,6,273.0755,140.8754,17.9843,114.2158,0,64,64,64
