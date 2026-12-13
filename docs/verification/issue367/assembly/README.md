@@ -1,0 +1,139 @@
+# Stage 1 schedule assembly for #367
+
+The [assembler](../../../../scripts/mixture367/assemble.py) reads only local
+synthetic CPU inventories. It has no generator, training or submission
+calls. Every source block must have its original `receipt.json`,
+`ledger.jsonl` and `payloads/` from the pilot preparer.
+
+## Inputs and run
+
+Freeze the arm, recipe and consecutive block range before preparation.
+Use the same block policy across seeds. Populate the plan with the exact
+receipt hashes after preparation. Example structure for a two-block
+control below the required supply (expected HOLD) follows.
+
+```json
+{
+  "arm": "native",
+  "seed": 36701,
+  "recipe": "<64 lowercase hex characters from the pilot recipe>",
+  "blocks": [
+    {"block": 86, "path": "native/86", "sha256": "<receipt.json SHA-256>"},
+    {"block": 87, "path": "native/87", "sha256": "<receipt.json SHA-256>"}
+  ]
+}
+```
+
+Resolve block directories relative to the plan file. A reviewer pins
+the final plan file's SHA-256. Use a new destination on the same filesystem
+as every source payload. Keep both inputs and outputs immutable since
+the NPZ files share inodes. The cap covers logical payload bytes, schedule,
+selection ledger and publication receipt. It excludes the separate source
+inventories, which have their own storage budgets.
+
+```bash
+PYTHONPATH=src python scripts/mixture367/assemble.py "$PLAN" \
+  --plan-sha256 "$PLAN_SHA256" --storage-bytes "$CAP_BYTES" --out "$OUT"
+sha256sum "$OUT/published.json"
+```
+
+## Selection and evidence
+
+- `history`, `revised-split` and `nine-wide` require ten complete
+  1,008-task blocks from 2,400, 1,200 and 1,200 attempts per block
+  respectively. Keep the wide, narrow, masked and skewed (`tail`)
+  reservations for each task in every inventory. History keeps
+  6,667 classification and 3,333 regression tasks. Revised split and
+  Nine-wide each keep 6,488 and 3,512.
+- `native` requires exactly 14 inventories × 1,200 draws (16,800).
+  `equal-weight` requires exactly 20 × 1,152 (23,040).
+  Stop on HOLD below 10,000 accepted tables even after all inventories.
+  A different block count also puts the arm on HOLD.
+  All accepted tasks from every predeclared control block enter selection.
+  Round 10,000 times the accepted classification share to the nearest
+  integer, ties upward, and allocate the rest to regression.
+- Within each task preserve all reservations and take ordinary slots in
+  ascending SHA-256 order of the JSON list [seed, arm, block, address].
+  The integer seed is 36701 for S1 or 36702 for S2. Bring the retained
+  slots back to proposal ledger order, then stably group inside each
+  32-task window by active columns, task type and class count. The final
+  16 tasks stay inside their own window. All tables have 3,072 context
+  rows and 1,024 query rows. No replacement or retries are allowed.
+- `selection.jsonl` records every attempt and decision. `before_grouping`
+  and `slot` are zero-based. Refusals, accepted proposals left out by
+  ranking and accepted surplus are retained in the ledger. The receipt
+  includes input pins, count and exposure breakdowns, logical payload
+  bytes and time. `prep_seconds` sums each input block's elapsed time,
+  including rejected work. It does not measure CPU core-seconds, parallel
+  elapsed time or settled costs.
+- `HOLD` exits 1 with evidence and no ready directory. Invalid identities,
+  corrupt payloads or insufficient storage fail before publication.
+  `READY` binds a 10,000-table, 10,240,000-query schedule to the plan
+  and selection ledger. Verify the pinned `published.json` digest,
+  then use its `schedule`, `recipe` and `cap` with
+  `delivery.open_prepared_mixture` on `OUT/ready`. Write consumption
+  evidence outside the immutable assembly.
+
+[Fixture tests](../../../../tests/workflows/test_pilot_assembly.py)
+cover the quotas, reservations, seed changes, grouping, shortage handling,
+digest and payload validation, storage and public source reads. Full Stage 1
+pools and learner quality are not measured by these fixtures.
+
+## Verify all 10,000 learner inputs on CPU
+
+Pin the published receipt separately. Run only on a READY directory.
+Choose a new output directory outside the pool.
+
+```bash
+PYTHONPATH=src python scripts/mixture367/pilot.py \
+  --pool "$OUT" --sha256 "$PUBLISHED_SHA256" --out "$AUDIT"
+```
+
+[The audit](../../../../scripts/mixture367/pilot.py) verifies the ledger and
+schedule digests, opens the public prepared source and packs every table
+on CPU. It checks active columns, 3,072 context rows and 1,024 query rows
+per table. It returns a width histogram and no launch permission.
+
+## E0 CPU evidence
+
+[The fixture](../../../../tests/delivery/test_pilot_367.py) trains a tiny
+learner on eight local synthetic tasks, four updates with two tasks each.
+The uninterrupted and restarted runs produced identical weight fingerprints.
+All four retained checkpoints reopened with the expected cursor. The
+fixture is too small to pass pilot exposure checks.
+
+With five heads and one tail, a uniform beta prior yields predictive
+probabilities 6/8 and 2/8. One head and one tail in the two queries give
+mean summed Brier 0.625. The oracle matched those hand calculations.
+For a separate untrained learner, changing only query labels or reversing
+query order and undoing the permutation gave maximum prediction difference
+zero. Reversing the context class balance gave maximum difference 0.00953.
+This checks access to context and isolation of query labels. It cannot
+establish transfer.
+
+## Operator boundary
+
+The CLI only audits CPU inputs. On a separately qualified A100 worker,
+`operator_run` accepts a pinned publication and matching pinned packing
+report. It does not submit a job or validate billing. Piotr owns the
+spending cap, kill switch, token and launch. The operator must enforce
+the #34 admission decision and the separate S2 authorization externally.
+
+The 200-update probe permits batch 4 or 8. The deciding run uses 2,500
+updates at batch 4. Both use the small 512-slot profile, AdamW, peak
+0.001, linear cooldown, weight decay 0.01 and gradient clipping at 1.
+The training adapter retains updates 625, 1,250, 1,875 and 2,500 outside
+ordinary two-checkpoint rotation. Only 2,500 decides. Keep each run
+in a fresh directory. The CPU restart test exercises recovery from
+one retained checkpoint. The adapter does not authorize or retry a
+failed paid run.
+
+`measurement.json` records learner wait, throughput, peak allocated
+memory and MFU. Timing includes optimizer updates and checkpoint
+verification. It excludes pool publication and initial source opening.
+MFU uses three times the per-slot forward matrix and attention FLOP
+count divided by elapsed seconds and 312 TFLOPS. Classification uses
+the full classification head and label lookups. The count excludes
+elementwise and recomputation overhead. Use separate cost receipts
+for wall time, preparation, storage and evaluation. Actual GPU and
+full-pool results are **NOT MEASURED**.
