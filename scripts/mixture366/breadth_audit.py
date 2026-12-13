@@ -23,7 +23,7 @@ from screen import schedule
 FRESH = (tuple(TEST)[:2], tuple(TEST)[2:])
 
 
-def load_test(root, pair, plans):
+def load_test(root, pair, plans, *, offsets=TEST):
     panels = []
     raw = {name: [] for name in plans}
     for seed in pair:
@@ -35,7 +35,7 @@ def load_test(root, pair, plans):
             raise ValueError("unmatched confirmation")
         for group, (i, f, k) in zip(
             ledger(dest / "choices.jsonl"),
-            schedule(SOURCE / "incumbent.json", TEST[seed]),
+            schedule(SOURCE / "incumbent.json", offsets[seed]),
             strict=True,
         ):
             if group.keys() != plans.keys():
@@ -50,7 +50,7 @@ def load_test(root, pair, plans):
                 ):
                     raise ValueError("bad choice schedule")
                 raw[name].append(r)
-        panels.append([scheduled(dest, k, k, TEST[seed]) for k in ("anchor", "baseline")])
+        panels.append([scheduled(dest, k, k, offsets[seed]) for k in ("anchor", "baseline")])
     for rows in raw.values():
         rows.sort(key=lambda r: r["address"])
     return panels, raw

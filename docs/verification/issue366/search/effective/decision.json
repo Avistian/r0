@@ -1,0 +1,296 @@
+{
+ "regression_choice": "useful",
+ "allocation": {
+  "breadth": {
+   "classification": {
+    "primary": 0.873874,
+    "lower": 0.8559635,
+    "behavior": 0.835576451312089
+   },
+   "regression": {
+    "primary": 0.867742,
+    "lower": 0.851613,
+    "behavior": 0.7966459582354668
+   },
+   "et": 0.991875,
+   "weak": 0.006875,
+   "pass": true,
+   "worst_pair_ratio": 1.0,
+   "gain": 0.0,
+   "min_hard": 7,
+   "useful_delta": 0.0,
+   "eligible": false,
+   "external": {
+    "OpenML_classification": 281.455,
+    "CC18_classification": 47.9,
+    "BeyondArena_classification": 41.9925,
+    "OpenML_regression": 80.0,
+    "BeyondArena_regression": 21.47,
+    "TabArena_classification": 29.3275,
+    "rows_classification": 8.85,
+    "native_rows_classification": 8.3875,
+    "TabArena_regression": 11.0,
+    "rows_regression": 0.58,
+    "native_rows_regression": 0.6775
+   }
+  },
+  "sparse": {
+   "classification": {
+    "primary": 0.873874,
+    "lower": 0.8559635,
+    "behavior": 0.835576451312089
+   },
+   "regression": {
+    "primary": 0.896774,
+    "lower": 0.8896778,
+    "behavior": 0.800653492302228
+   },
+   "et": 0.991875,
+   "weak": 0.006875,
+   "pass": true,
+   "worst_pair_ratio": 0.6918580375782881,
+   "gain": 0.0040075340667612425,
+   "min_hard": 9,
+   "useful_delta": 34.0,
+   "eligible": true,
+   "external": {
+    "OpenML_classification": 281.455,
+    "CC18_classification": 47.9,
+    "BeyondArena_classification": 41.9925,
+    "OpenML_regression": 75.0,
+    "BeyondArena_regression": 20.0,
+    "TabArena_classification": 29.3275,
+    "rows_classification": 8.85,
+    "native_rows_classification": 8.3875,
+    "TabArena_regression": 11.0,
+    "rows_regression": 1.035,
+    "native_rows_regression": 0.6775
+   }
+  },
+  "support": {
+   "classification": {
+    "primary": 0.873874,
+    "lower": 0.8559635,
+    "behavior": 0.835576451312089
+   },
+   "regression": {
+    "primary": 0.893548,
+    "lower": 0.883871,
+    "behavior": 0.8347510694364846
+   },
+   "et": 0.991875,
+   "weak": 0.006875,
+   "pass": true,
+   "worst_pair_ratio": 0.8225324027916251,
+   "gain": 0.03810511120101778,
+   "min_hard": 9,
+   "useful_delta": 17.5,
+   "eligible": true,
+   "external": {
+    "OpenML_classification": 281.455,
+    "CC18_classification": 47.9,
+    "BeyondArena_classification": 41.9925,
+    "OpenML_regression": 79.4875,
+    "BeyondArena_regression": 20.0,
+    "TabArena_classification": 29.3275,
+    "rows_classification": 8.85,
+    "native_rows_classification": 8.3875,
+    "TabArena_regression": 11.0,
+    "rows_regression": 1.0325,
+    "native_rows_regression": 0.6775
+   }
+  },
+  "useful": {
+   "classification": {
+    "primary": 0.873874,
+    "lower": 0.8559635,
+    "behavior": 0.835576451312089
+   },
+   "regression": {
+    "primary": 0.877814,
+    "lower": 0.877814,
+    "behavior": 0.8119148633877661
+   },
+   "et": 0.991875,
+   "weak": 0.006875,
+   "pass": true,
+   "worst_pair_ratio": 0.6480167014613779,
+   "gain": 0.015268905152299284,
+   "min_hard": 6,
+   "useful_delta": 34.5,
+   "eligible": true,
+   "external": {
+    "OpenML_classification": 281.455,
+    "CC18_classification": 47.9,
+    "BeyondArena_classification": 41.9925,
+    "OpenML_regression": 75.0,
+    "BeyondArena_regression": 20.0,
+    "TabArena_classification": 29.3275,
+    "rows_classification": 8.85,
+    "native_rows_classification": 8.3875,
+    "TabArena_regression": 11.0,
+    "rows_regression": 1.0325,
+    "native_rows_regression": 0.6775
+   }
+  }
+ },
+ "width": {
+  "incumbent": {
+   "classification": {
+    "primary": 0.904587,
+    "lower": 0.8750455,
+    "behavior": 0.6332471765275491
+   },
+   "regression": {
+    "primary": 0.890675,
+    "lower": 0.88746,
+    "behavior": 0.7805593030565845
+   },
+   "et": 0.996875,
+   "weak": 0.005625,
+   "pass": true,
+   "external": {
+    "OpenML_classification": 222.0,
+    "CC18_classification": 41.0,
+    "BeyondArena_classification": 30.0,
+    "OpenML_regression": 75.0,
+    "BeyondArena_regression": 20.0,
+    "TabArena_classification": 28.995,
+    "rows_classification": 8.9075,
+    "native_rows_classification": 8.3875,
+    "TabArena_regression": 11.0,
+    "rows_regression": 1.0125,
+    "native_rows_regression": 0.6775
+   }
+  },
+  "breadth": {
+   "classification": {
+    "primary": 0.873874,
+    "lower": 0.8559635,
+    "behavior": 0.835576451312089
+   },
+   "regression": {
+    "primary": 0.867742,
+    "lower": 0.851613,
+    "behavior": 0.7966459582354668
+   },
+   "et": 0.991875,
+   "weak": 0.006875,
+   "pass": true,
+   "external": {
+    "OpenML_classification": 281.455,
+    "CC18_classification": 47.9,
+    "BeyondArena_classification": 41.9925,
+    "OpenML_regression": 80.0,
+    "BeyondArena_regression": 21.47,
+    "TabArena_classification": 29.3275,
+    "rows_classification": 8.85,
+    "native_rows_classification": 8.3875,
+    "TabArena_regression": 11.0,
+    "rows_regression": 0.58,
+    "native_rows_regression": 0.6775
+   }
+  },
+  "width-incumbent": {
+   "classification": {
+    "primary": 0.871609,
+    "lower": 0.8677065,
+    "behavior": 0.63923577768886
+   },
+   "regression": {
+    "primary": 0.874598,
+    "lower": 0.8700311000000001,
+    "behavior": 0.7672514038437768
+   },
+   "et": 0.995,
+   "weak": 0.006875,
+   "pass": true,
+   "external": {
+    "OpenML_classification": 320.0,
+    "CC18_classification": 63.0,
+    "BeyondArena_classification": 49.0,
+    "OpenML_regression": 97.0,
+    "BeyondArena_regression": 25.0,
+    "TabArena_classification": 28.9875,
+    "rows_classification": 9.025,
+    "native_rows_classification": 8.3875,
+    "TabArena_regression": 13.0,
+    "rows_regression": 1.03,
+    "native_rows_regression": 0.6775
+   },
+   "fixed_quota_pass": false
+  },
+  "width-breadth": {
+   "classification": {
+    "primary": 0.853211,
+    "lower": 0.8411011,
+    "behavior": 0.8286406763897616
+   },
+   "regression": {
+    "primary": 0.880126,
+    "lower": 0.861199,
+    "behavior": 0.7872481966379746
+   },
+   "et": 0.99,
+   "weak": 0.008125,
+   "pass": false,
+   "external": {
+    "OpenML_classification": 339.955,
+    "CC18_classification": 65.92,
+    "BeyondArena_classification": 58.625,
+    "OpenML_regression": 97.0,
+    "BeyondArena_regression": 25.82,
+    "TabArena_classification": 29.3125,
+    "rows_classification": 8.7375,
+    "native_rows_classification": 8.3875,
+    "TabArena_regression": 13.0,
+    "rows_regression": 0.99,
+    "native_rows_regression": 0.6775
+   },
+   "fixed_quota_pass": false
+  }
+ },
+ "width_budgets": [
+  {
+   "adaptive": false,
+   "slots": [
+    954,
+    24,
+    30
+   ]
+  },
+  {
+   "adaptive": true,
+   "slots": [
+    957,
+    21,
+    30
+   ]
+  }
+ ],
+ "files": {
+  "36910/stats.json": "37e1ee5de868c2ba03a975c6ffc3eeafe8924db0bf5c11f36483b83d86095a07",
+  "36930/stats.json": "d3bafd3c95cf5377298d0eccf21105a327ed263ffa3b6d9433045f6cc35bbb8c",
+  "36910/36910.json": "cf33a9cd3f646bfe87c9932cdf4a772c5829d5f2dbf6c50956d11d6c0e4326dd",
+  "36910/36920.json": "4d2c6b6ac5447aedbdae08aec954ec02312ac19d3e49def5fc73904a26b3530e",
+  "36930/36930.json": "4a1e001ec5c76f1fcd66c3bf0857019a9c58260303ff9fb4828d3bd6319b815d",
+  "36930/36940.json": "0bfd7336359f570d8ba865ae467a8e33a186e5fc9c8f6de34c40349cb0f4916d",
+  "36910/36910-open.json": "aba4f9b50e0eeeccf63ad84f52ad036c88cab66356dbd2e6b55fbe02d1d64a31",
+  "36910/36920-open.json": "3b13a8be9023326003414a257e4f0f7705c4e0682802d6f5ace8220d189e27fd",
+  "36930/36930-open.json": "312a0ab147be439035335fd06684859edbbb23c8bddcec3d2011337c818ab5e2",
+  "36930/36940-open.json": "6707677d78e9c196e8e469972c717d78350e11d2722dae74d0dbfc2dedd6e820",
+  "width/36910/audit.json": "a756d05270471d0fb20ae27818b6d789bde1e3d496464a42c2f8f8e97e150710",
+  "width/36930/audit.json": "00e61f7d9bcf47f930b6daffde9f0e28c6bf26394ac68d99d7d2ef22168f3d90",
+  "width/36910/36910.json": "7bff4a902dd7d6f67e784a6443c703b9b8cf41468eb7c39249be1f4508380f76",
+  "width/36910/36920.json": "75fa6e592efa17b9dbda580d4e1ba6f4cb2e4914d2582e755467106bcc47d7cc",
+  "width/36930/36930.json": "025dfc2b2f0a3d0bba7ff731d0912c125b07a4163328dfe67ef950fe600ab260",
+  "width/36930/36940.json": "b8e89f605181ec38efa5ea5e8f4adef2eb17fb602f9ad56b80c7dceae6cbbd2b",
+  "width/36910/36910-open.json": "52261a61f6a80dd0177a1714d23f76bdb2750e3618df2420ea31027382a44a10",
+  "width/36910/36920-open.json": "296be4587e9ea53ab70822d2a9c068e899d32ffb08700c45c16177b515c26159",
+  "width/36930/36930-open.json": "89a0ae4381708e99055554f00724096070db40cd4f1dfbcf354ac7717fe4a8f7",
+  "width/36930/36940-open.json": "1eb3eb4d0acf5ce8cb83b40e8cc7482b37483a5885f56fc33611f95ccfb4c645",
+  "width/36910/budget.json": "8d5fe46893db1498d2bedf0ad87c08789334b2660753f98b852e1ef7a9cc3f4b",
+  "width/36930/budget.json": "09dcb01104cef8790ceffefee5c3fa3594f9ec114d130af90d8724a3688185e0"
+ },
+ "status": "PRODUCTION_HOLD"
+}

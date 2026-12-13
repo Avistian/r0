@@ -1,0 +1,212 @@
+{
+ "native": {
+  "after": {
+   "classification": {
+    "n": 545,
+    "coverage": 0.884404,
+    "inside": 0.833028,
+    "outside_learnable": 0.119266
+   },
+   "regression": {
+    "n": 311,
+    "coverage": 0.900322,
+    "inside": 0.839228,
+    "outside_learnable": 0.122186
+   }
+  },
+  "sensitivity": {
+   "classification": {
+    "q10": 0.875229,
+    "mean": 0.8806422500000002,
+    "behavior": 0.8587155963302753,
+    "joint": 0.8981651376146789
+   },
+   "regression": {
+    "q10": 0.9000003999999999,
+    "mean": 0.9025724,
+    "behavior": 0.8890675241157556,
+    "joint": 0.8906752411575563
+   }
+  }
+ },
+ "regular-margin": {
+  "after": {
+   "classification": {
+    "n": 545,
+    "coverage": 0.866055,
+    "inside": 0.792661,
+    "outside_learnable": 0.174312
+   },
+   "regression": {
+    "n": 311,
+    "coverage": 0.861736,
+    "inside": 0.768489,
+    "outside_learnable": 0.189711
+   }
+  },
+  "sensitivity": {
+   "classification": {
+    "q10": 0.8508256000000001,
+    "mean": 0.8641284499999999,
+    "behavior": 0.8532110091743119,
+    "joint": 0.844954128440367
+   },
+   "regression": {
+    "q10": 0.861736,
+    "mean": 0.87250815,
+    "behavior": 0.8006430868167203,
+    "joint": 0.8392282958199357
+   }
+  }
+ },
+ "regular-behavior": {
+  "after": {
+   "classification": {
+    "n": 545,
+    "coverage": 0.86055,
+    "inside": 0.763303,
+    "outside_learnable": 0.207339
+   },
+   "regression": {
+    "n": 311,
+    "coverage": 0.884244,
+    "inside": 0.758842,
+    "outside_learnable": 0.186495
+   }
+  },
+  "sensitivity": {
+   "classification": {
+    "q10": 0.845505,
+    "mean": 0.8610092,
+    "behavior": 0.8458715596330275,
+    "joint": 0.8311926605504587
+   },
+   "regression": {
+    "q10": 0.874598,
+    "mean": 0.8829581,
+    "behavior": 0.8295819935691319,
+    "joint": 0.8344051446945338
+   }
+  }
+ },
+ "regular-native": {
+  "after": {
+   "classification": {
+    "n": 545,
+    "coverage": 0.858716,
+    "inside": 0.792661,
+    "outside_learnable": 0.181651
+   },
+   "regression": {
+    "n": 311,
+    "coverage": 0.874598,
+    "inside": 0.77492,
+    "outside_learnable": 0.189711
+   }
+  },
+  "sensitivity": {
+   "classification": {
+    "q10": 0.8517431000000001,
+    "mean": 0.8596330500000002,
+    "behavior": 0.8486238532110092,
+    "joint": 0.8477064220183487
+   },
+   "regression": {
+    "q10": 0.8610928999999999,
+    "mean": 0.8692925999999999,
+    "behavior": 0.8440514469453376,
+    "joint": 0.8585209003215434
+   }
+  }
+ },
+ "width-margin": {
+  "after": {
+   "classification": {
+    "n": 545,
+    "coverage": 0.847706,
+    "inside": 0.765138,
+    "outside_learnable": 0.205505
+   },
+   "regression": {
+    "n": 311,
+    "coverage": 0.881029,
+    "inside": 0.745981,
+    "outside_learnable": 0.202572
+   }
+  },
+  "sensitivity": {
+   "classification": {
+    "q10": 0.8473391,
+    "mean": 0.8588990500000001,
+    "behavior": 0.8330275229357799,
+    "joint": 0.8155963302752294
+   },
+   "regression": {
+    "q10": 0.8678455,
+    "mean": 0.8749197500000001,
+    "behavior": 0.8086816720257235,
+    "joint": 0.8295819935691319
+   }
+  }
+ },
+ "width-behavior": {
+  "after": {
+   "classification": {
+    "n": 545,
+    "coverage": 0.847706,
+    "inside": 0.73945,
+    "outside_learnable": 0.227523
+   },
+   "regression": {
+    "n": 311,
+    "coverage": 0.877814,
+    "inside": 0.742765,
+    "outside_learnable": 0.202572
+   }
+  },
+  "sensitivity": {
+   "classification": {
+    "q10": 0.840367,
+    "mean": 0.85431185,
+    "behavior": 0.8302752293577982,
+    "joint": 0.8119266055045872
+   },
+   "regression": {
+    "q10": 0.864952,
+    "mean": 0.87427665,
+    "behavior": 0.8456591639871383,
+    "joint": 0.8263665594855305
+   }
+  }
+ },
+ "width-native": {
+  "after": {
+   "classification": {
+    "n": 545,
+    "coverage": 0.86055,
+    "inside": 0.744954,
+    "outside_learnable": 0.216514
+   },
+   "regression": {
+    "n": 311,
+    "coverage": 0.893891,
+    "inside": 0.749196,
+    "outside_learnable": 0.196141
+   }
+  },
+  "sensitivity": {
+   "classification": {
+    "q10": 0.851376,
+    "mean": 0.86660535,
+    "behavior": 0.826605504587156,
+    "joint": 0.8128440366972477
+   },
+   "regression": {
+    "q10": 0.871383,
+    "mean": 0.885209,
+    "behavior": 0.842443729903537,
+    "joint": 0.8553054662379421
+   }
+  }
+ }
+}

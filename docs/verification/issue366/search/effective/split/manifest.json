@@ -1,0 +1,41 @@
+{
+ "files": {
+  "36840/behavior.csv": "e563eb93a96e774f463bfb6698548b21713d1e8f9928b373d74caa980ab94bc4",
+  "36840/incumbent.csv": "840d05c7135feecd56b1ace1403e68892cd178c02106e428bb8a50051bc7f6ac",
+  "36840/36850.json": "40db2c7aee7c636f5e6e0eb91588c732ff3c23f5727614d7c69a58533dd35bf9",
+  "36840/breadth.csv": "90e8a8ec57cb6f4ea734ca17d7b8bf65bfc55e584efdf8078054443b53f92b63",
+  "36840/volume.csv": "0e59d789f8ce6ddc52b6838cf70d50946ca8b1be742f8c144eca098523b970d8",
+  "36840/counts.json": "b38d76f13cc8ff2718b76dfb93d69bcdcaf6606d88bcc709f255f72fc6c06d6d",
+  "36840/36840.json": "d1d0b0cef203153c5d1b1de3c1912da008566c2b42c2a756e6e6ebe273d1aa55",
+  "36860/behavior.csv": "0e2b650a873b192aa518dd0d687692e9a3aaa5e06d82a4112063c80408d70cfe",
+  "36860/incumbent.csv": "5fb2b4668ac975b65d917cc3e4e78957f21786fc16ff6f70608ae2031c1203b5",
+  "36860/36870.json": "70eef539c8910c01551c20ce30a6f430d48e4309728bc368d61c5c897cdae98a",
+  "36860/breadth.csv": "94e4b59c56daf59711d09dd90124e748904fe019336d23fadd08cc2f1c05bc8c",
+  "36860/volume.csv": "3e4b35edb10f0403b7426a27e728440e7ebb76a12cda96e2693d6575a40b1645",
+  "36860/counts.json": "e2094ec1c90cc0999e1dad2f50d6e8fef251c6803ed046edfcdd55343a4d0b60",
+  "36860/36860.json": "265e0c02b5a75e92a927c6f76dc9cebbd1fe2bbee0e61159d5a36498b8218384"
+ },
+ "frozen": "b21d32d9291038f6854a3b1d1fa6c21711bbbe559e2810ec1ad3e5cad636bae6",
+ "reserved": [
+  [
+   "periodic",
+   "regression",
+   32
+  ],
+  [
+   "soft-routing",
+   "regression",
+   8
+  ],
+  [
+   "partition",
+   "classification",
+   16
+  ],
+  [
+   "quadratic",
+   "classification",
+   64
+  ]
+ ]
+}

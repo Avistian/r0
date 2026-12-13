@@ -1,0 +1,59 @@
+{
+ "frozen": "b21d32d9291038f6854a3b1d1fa6c21711bbbe559e2810ec1ad3e5cad636bae6",
+ "reserved": [
+  [
+   "periodic",
+   "regression",
+   32
+  ],
+  [
+   "soft-routing",
+   "regression",
+   8
+  ],
+  [
+   "partition",
+   "classification",
+   16
+  ],
+  [
+   "quadratic",
+   "classification",
+   64
+  ]
+ ],
+ "files": {
+  "36840/volume-cards.json": "6987ae4a11a64df94d609f8e0974df7b82e717aedd90fc60df683382a5d18905",
+  "36840/incumbent-mass.csv": "599570a2b00bd4442db134292557347da551ce51b51b05fcef0a6aeab5c01bf1",
+  "36840/breadth-split.csv": "99e7cadb10e56f875f6027483c11671191da8a3064befdbb56cf0c4eb05a4020",
+  "36840/behavior-mass.csv": "a908ab6d71d004d3441cbe8556c7a674c57a52f5f1c6a223e3fd07e17c12da71",
+  "36840/volume-split.csv": "be05dd6566b8d785f92281128a5b8b4a84f7283a6d95949f45d36d15b65621fb",
+  "36840/behavior-split.csv": "8a0176eab4c735288ee6966a3dcfd0c9a7df80209fc54e5ccd7a99c19e5e6881",
+  "36840/behavior-cards.json": "bea1801c3a169576ec8211d5912a846a5aa76426b76955fa3426a297973ecbdf",
+  "36840/behavior.json": "8cc8b9d06fad3d043709c3cda0c6049f64f8c692fc30adf32c92435eb66454dc",
+  "36840/volume.json": "fe29c803ef8a34f52b56414307478865b0fce18c1228defcf1bfafb1f51f4f16",
+  "36840/volume-mass.csv": "540af74364c61672fb9280282f7302ec72042211b606907c25da37d0d01ea428",
+  "36840/incumbent-cards.json": "360cb89c338824b4ae9b2c17bac64d65d1eef45b9aec3a63e32f4083811d8447",
+  "36840/breadth-mass.csv": "08cafcb7aa843ecd6bb4bde53539a98be3bf041853dcb3b836d5ccd12638bcd0",
+  "36840/breadth-cards.json": "bf9d1e58df6232312299e6e3df86186cf55db8c85158de976e5b1faecf6dad91",
+  "36840/incumbent.json": "0b2084646177356bc614eafed513da458fe5affde1725fa9ebbb706f0c587912",
+  "36840/incumbent-split.csv": "efc77ef75cb23561875b293436c19679f1c7d48e12647614f9837914e23cae46",
+  "36840/breadth.json": "86fe9bb3998b138adbd337012088079594a7c0a224e31b21d4d8142ed4c0c472",
+  "36860/volume-cards.json": "d5e1e7d1a9caf124e1770ac59cdd1a7028d68eef0bffbc5349abe766e20c071b",
+  "36860/incumbent-mass.csv": "6979f2541305b68ca2bc2d27b9e40af4a257112c2da5e4554e9374676b9c361d",
+  "36860/breadth-split.csv": "e3bdca28c834633dc5989dfeedc4cbfd5ac67fe3b081ffdd33018b5a9d25e4cd",
+  "36860/behavior-mass.csv": "1300eb7c2778b41f36623ad85db258d51f84964e78e6281cff9aeaa8724ee1c1",
+  "36860/volume-split.csv": "9b25cb6bf7a9c5350198d02318cbce5d6319405b95a5c66eb118a2c854ef6538",
+  "36860/behavior-split.csv": "2dec2a90792a5449616f056297f7e35877c4528ac6f28362864e6353418024d3",
+  "36860/behavior-cards.json": "d07586c94f2e3ce2f41feb33ca3fe774bf674200cb219fcf14fe15210aa57c29",
+  "36860/behavior.json": "98c7c75cbe27a223a80d8b3d594b4f44162de978ced67e727891403c4793443b",
+  "36860/volume.json": "f9f67beab5865df476e6d3b67321aebbb5dd5d6ff96f6769ad7ce37326ae84b1",
+  "36860/volume-mass.csv": "de3d39658aca2c2fe29b90765877ee104680cbd658525215408c648b880f03ab",
+  "36860/incumbent-cards.json": "c83e3f8d85eeeabb31a4b79d93962b59fa932d237ce7017b2db0b5d64f66188e",
+  "36860/breadth-mass.csv": "4c2c4f3ae185651b607a20c29116f3e6052b495c1b42bb3f203526bd74974473",
+  "36860/breadth-cards.json": "1557f4544ad0fda4e929c34f888b4d84571222eab27d6562008cfa7a96a22154",
+  "36860/incumbent.json": "14216dc1761abf2a5f6fa19c3cc278aa46c9e0a088e25099722d733409ad62ad",
+  "36860/incumbent-split.csv": "e44e5f755c64141e0a70f349a4090d66392d14babe225161169784b5cedb5ce2",
+  "36860/breadth.json": "8e842544fc5d5a76627ad9f1c589a375053db56d5ba09d038890aa4faa0dd318"
+ }
+}

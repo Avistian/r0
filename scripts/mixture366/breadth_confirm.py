@@ -73,7 +73,7 @@ def candidate(job):
     return result
 
 
-def generate(root, seed):
+def generate(root, seed, *, offsets=TEST):
     freeze = root / "frozen.json"
     plans = json.loads(freeze.read_bytes())["plans"]
     dest = root / str(seed)
@@ -83,7 +83,7 @@ def generate(root, seed):
             is_mix = name == "choices"
             source = SOURCE / "incumbent.json" if is_mix else name
             jobs = (
-                (root, *j, plans) if is_mix else (root, *j) for j in schedule(source, TEST[seed])
+                (root, *j, plans) if is_mix else (root, *j) for j in schedule(source, offsets[seed])
             )
             with (dest / f"{name}.jsonl").open("x") as stream:
                 for r in pool.imap(candidate if is_mix else score, jobs, chunksize=4):
