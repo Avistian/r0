@@ -1,0 +1,1 @@
+{"actual_shape":[60000,512],"family":"factor","features":512,"limits":"production","peak_rss_bytes":912715776,"probe":"component","process_seconds":5.098199514002772,"rows":60000,"rss_bytes":4294967296,"seconds":0.9453303490008693,"seed":367,"status":"COMPLETED","target_sha256":"001168f550510ac63c957a308dd4213a365347c83c8be4959ae618f2ef3994db"}

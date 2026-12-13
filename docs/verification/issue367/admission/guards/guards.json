@@ -1,0 +1,83 @@
+[
+  {
+    "rows": 4096,
+    "features": 256,
+    "linear-v1": "CONSTRUCTED",
+    "linear-production-v1": "CONSTRUCTED",
+    "revised-split": "ValueError: revised split requires the pinned official core and fixed recipe",
+    "reference": "CONSTRUCTED",
+    "control": "CONSTRUCTED"
+  },
+  {
+    "rows": 4096,
+    "features": 512,
+    "linear-v1": "ValueError: invalid sizes, active-feature count or split identity",
+    "linear-production-v1": "ValueError: invalid sizes, active-feature count or split identity",
+    "revised-split": "ValueError: revised split requires the pinned official core and fixed recipe",
+    "reference": "CONSTRUCTED",
+    "control": "CONSTRUCTED"
+  },
+  {
+    "rows": 10240,
+    "features": 512,
+    "linear-v1": "ValueError: invalid sizes, active-feature count or split identity",
+    "linear-production-v1": "ValueError: invalid sizes, active-feature count or split identity",
+    "revised-split": "ValueError: revised split requires the pinned official core and fixed recipe",
+    "reference": "CONSTRUCTED",
+    "control": "CONSTRUCTED"
+  },
+  {
+    "rows": 25000,
+    "features": 512,
+    "linear-v1": "ValueError: invalid sizes, active-feature count or split identity",
+    "linear-production-v1": "ValueError: invalid sizes, active-feature count or split identity",
+    "revised-split": "ValueError: invalid seed or shape",
+    "reference": "ValueError: invalid seed or shape",
+    "control": "ValueError: invalid seed or shape"
+  },
+  {
+    "rows": 60000,
+    "features": 256,
+    "linear-v1": "ValueError: invalid sizes, active-feature count or split identity",
+    "linear-production-v1": "CONSTRUCTED",
+    "revised-split": "ValueError: invalid seed or shape",
+    "reference": "ValueError: invalid seed or shape",
+    "control": "ValueError: invalid seed or shape"
+  },
+  {
+    "rows": 60000,
+    "features": 512,
+    "linear-v1": "ValueError: invalid sizes, active-feature count or split identity",
+    "linear-production-v1": "ValueError: invalid sizes, active-feature count or split identity",
+    "revised-split": "ValueError: invalid seed or shape",
+    "reference": "ValueError: invalid seed or shape",
+    "control": "ValueError: invalid seed or shape"
+  },
+  {
+    "rows": 25000,
+    "features": 256,
+    "linear-v1": "ValueError: invalid sizes, active-feature count or split identity",
+    "linear-production-v1": "CONSTRUCTED",
+    "revised-split": "ValueError: invalid seed or shape",
+    "reference": "ValueError: invalid seed or shape",
+    "control": "ValueError: invalid seed or shape"
+  },
+  {
+    "rows": 20000,
+    "features": 256,
+    "linear-v1": "CONSTRUCTED",
+    "linear-production-v1": "CONSTRUCTED",
+    "revised-split": "ValueError: revised split requires the pinned official core and fixed recipe",
+    "reference": "CONSTRUCTED",
+    "control": "CONSTRUCTED"
+  },
+  {
+    "rows": 20001,
+    "features": 256,
+    "linear-v1": "ValueError: invalid sizes, active-feature count or split identity",
+    "linear-production-v1": "CONSTRUCTED",
+    "revised-split": "ValueError: invalid seed or shape",
+    "reference": "ValueError: invalid seed or shape",
+    "control": "ValueError: invalid seed or shape"
+  }
+]
