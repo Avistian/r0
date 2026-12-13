@@ -132,10 +132,12 @@ class FrozenFittedTreeFunction:
 
     def __post_init__(self) -> None:
         if (
-            self.version != "frozen-fitted-tree-function-v1"
+            self.version not in ("frozen-fitted-tree-function-v1", "mitra-fit128-function-v1")
             or (not self.fp32 and self.traversal != "finite-float32-leq-float64-v1")
             or type(self.input_width) is not int
-            or not 1 <= self.input_width <= 256
+            or not 1
+            <= self.input_width
+            <= (512 if self.version == "mitra-fit128-function-v1" else 256)
             or type(self.outputs) is not tuple
             or not 1 <= len(self.outputs) <= 16
             or any(type(o) is not FittedTreeOutput for o in self.outputs)

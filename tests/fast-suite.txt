@@ -131,6 +131,7 @@ tests/priors/test_measurement_pipeline.py
 tests/priors/test_missing_observation.py
 tests/priors/test_missingness.py
 tests/priors/test_missingness_censor.py
+tests/priors/test_mitra_compact.py
 tests/priors/test_mitra_population.py
 tests/priors/test_mitra_task.py
 tests/priors/test_mixed_feature_population.py

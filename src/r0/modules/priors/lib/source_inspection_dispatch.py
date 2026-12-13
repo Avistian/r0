@@ -90,7 +90,7 @@ def source_inspection(
         if component is not None:
             raise ValueError("distribution-scaled edges have no composite children")
         return distribution_edge_steps(task, indices, add, limits=limits)
-    if raw.get("version") == "mitra-task-realized-r0-v1":
+    if raw.get("version") in ("mitra-task-realized-r0-v1", "mitra-fit128-realized-r0-v1"):
         from r0.modules.priors.lib.mitra_inspection import mitra_steps
 
         if component is not None:

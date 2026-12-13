@@ -39,9 +39,17 @@ def population_fit_from_dict(
     if fields.get("mixed") is not None:
         fields["mixed"] = mixed_population_from_dict(fields["mixed"])
     for key in ("inputs", "targets"):
-        fields[key] = tuple(fitted_array(row, 256) for row in fitted_array(fields.get(key), 1024))
+        fields[key] = tuple(
+            fitted_array(
+                row, fields["plan"].input_width if key == "inputs" else fields["plan"].output_width
+            )
+            for row in fitted_array(fields.get(key), fields["plan"].rows)
+        )
     for key in ("backend_seeds", "backend_parameters", "cardinalities"):
-        fields[key] = fitted_array(fields.get(key), 256)
+        fields[key] = fitted_array(
+            fields.get(key),
+            fields["plan"].input_width if key == "cardinalities" else fields["plan"].output_width,
+        )
     for key in ("initial_rng", "final_rng"):
         fields[key] = tuple(
             GeneratorSnapshot(**fitted_object(v, GeneratorSnapshot))

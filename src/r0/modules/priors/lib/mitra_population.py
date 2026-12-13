@@ -19,7 +19,7 @@ from r0.modules.priors.lib.generator_snapshot import GeneratorSnapshot, snapshot
 from r0.modules.priors.lib.joint_point_realization import frozen_matrix
 from r0.modules.priors.lib.population_forest_sampling import PopulationForestSamplingPlan
 from r0.modules.priors.lib.raw_draw_capture import RawDrawLedger, raw_transactions, recorded_draw
-from r0.modules.priors.lib.raw_draw_records import RawDrawRecord
+from r0.modules.priors.lib.raw_draw_records import RawDrawRecord, numpy_draw
 from r0.modules.priors.lib.weight_geometry import Matrix, matrix_shape
 
 _DEFAULT_LIMITS = CausalLimits()
@@ -45,8 +45,8 @@ def admit_mitra_population(plan: PopulationTreePlan, rows: int, limits: CausalLi
     )
 
 
-def _features(
-    fit: PopulationTreeFit, rows: int, rng: np.random.Generator, capture: RawDrawLedger
+def prediction_features(
+    fit: PopulationTreeFit, rows: int, rng: np.random.Generator, capture: RawDrawLedger | None
 ) -> NDArray[np.float32 | np.float64]:
     mixed = fit.mixed
     if mixed is None or fit.population != "mixed-independent":
@@ -58,15 +58,20 @@ def _features(
     }
     x = np.empty((rows, fit.plan.input_width), dtype=np.float32 if fit.plan.fp32 else np.float64)
     for column, cardinality in enumerate(fit.cardinalities):
-        values = recorded_draw(
-            rng,
-            capture,
-            owner=("mitra-prediction",),
-            role=f"feature-{column}",
-            distribution=("choice" if cardinality else "normal")
-            + ("-fp32" if fit.plan.fp32 else ""),
-            shape=(rows,),
-            parameters=choices[f"feature-{column}"] if cardinality else (),
+        law = ("choice" if cardinality else "normal") + ("-fp32" if fit.plan.fp32 else "")
+        params = choices[f"feature-{column}"] if cardinality else ()
+        values = (
+            numpy_draw(rng, law, (rows,), params)
+            if capture is None
+            else recorded_draw(
+                rng,
+                capture,
+                owner=("mitra-prediction",),
+                role=f"feature-{column}",
+                distribution=law,
+                shape=(rows,),
+                parameters=params,
+            )
         )
         x[:, column] = (
             values if cardinality else mixed.gaussian_mean + mixed.gaussian_scale * values
@@ -107,7 +112,7 @@ class MitraPredictionPopulation:
         rng = self.initial_rng.restore()
         ledger = RawDrawLedger()
         with ledger.transactions({"prediction": rng}) as (streams, capture):
-            x = _features(self.fit, self.rows, streams["prediction"], capture)
+            x = prediction_features(self.fit, self.rows, streams["prediction"], capture)
         predicted = evaluate_fitted_tree(self.fit.function, torch.as_tensor(x))
         if (
             frozen_matrix(x) != self.inputs
@@ -134,7 +139,7 @@ def predict_mitra_population(
     with ledger.transactions({"prediction": rng}) as (streams, capture):
         staged = streams["prediction"]
         initial = snapshot_generator(staged)
-        x = _features(fit, rows, staged, capture)
+        x = prediction_features(fit, rows, staged, capture)
         y = evaluate_fitted_tree(fit.function, torch.as_tensor(x)).numpy()
         result = MitraPredictionPopulation(
             fit,

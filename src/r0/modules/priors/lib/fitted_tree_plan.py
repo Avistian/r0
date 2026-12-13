@@ -22,10 +22,16 @@ class FittedTreePlan:
     version: str = "independent-fitted-tree-plan-v1"
 
     def __post_init__(self) -> None:
+        if self.version not in (
+            "independent-fitted-tree-plan-v1",
+            "tabforest-sqrt-fitted-tree-plan-v1",
+        ):
+            raise ValueError("invalid fitted-tree recipe version")
+        self._validate(256)
+
+    def _validate(self, max_width: int) -> None:
         if (
-            self.version
-            not in ("independent-fitted-tree-plan-v1", "tabforest-sqrt-fitted-tree-plan-v1")
-            or self.family not in ("dt", "extra_trees", "rf", "gbdt")
+            self.family not in ("dt", "extra_trees", "rf", "gbdt")
             or self.task not in ("regression", "classification")
             or self.splitter not in ("best", "random")
             or self.classification_rule not in ("probability_mean", "majority")
@@ -38,7 +44,7 @@ class FittedTreePlan:
         ):
             raise ValueError("TabForest square-root profile requires a best-split DT regressor")
         for value, low, high in (
-            (self.input_width, 1, 256),
+            (self.input_width, 1, max_width),
             (self.output_width, 1, 16),
             (
                 self.rows,

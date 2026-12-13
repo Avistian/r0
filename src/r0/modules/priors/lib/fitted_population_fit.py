@@ -8,7 +8,10 @@ from numpy.typing import NDArray
 from r0.modules.priors.lib.causal_limits import CausalLimits
 from r0.modules.priors.lib.fitted_fit_validation import validate_backend_fit
 from r0.modules.priors.lib.fitted_population_draws import population_draws
-from r0.modules.priors.lib.fitted_population_plan import MixedFitPopulation, PopulationTreePlan
+from r0.modules.priors.lib.fitted_population_plan import (
+    MixedFitPopulation,
+    PopulationTreePlan,
+)
 from r0.modules.priors.lib.fitted_tree_backend import fit_backend
 from r0.modules.priors.lib.fitted_tree_records import FrozenFittedTreeFunction
 from r0.modules.priors.lib.function_metadata import admit_function_metadata
@@ -87,6 +90,10 @@ class PopulationTreeFit:
             or any(type(v) is not RawDrawRecord for v in self.raw_draws)
         ):
             raise ValueError("population fit geometry, version or provenance differs")
+        if self.plan.compact != (self.function.version == "mitra-fit128-function-v1") or (
+            self.plan.compact and self.population != "mixed-independent"
+        ):
+            raise ValueError("Mitra fit version or population differs")
         streams: dict[str, np.random.Generator] = dict(
             zip(
                 ("input", "target", "backend"), (s.restore() for s in self.initial_rng), strict=True
@@ -149,6 +156,8 @@ def fit_population_tree(
         or type(limits) is not CausalLimits
     ):
         raise ValueError("population fitting requires its plan and caller limits")
+    if plan.compact and population != "mixed-independent":
+        raise ValueError("Mitra compact fit requires independent training rows")
     if population not in ("support-only", "batch-refit-reference", "mixed-independent"):
         raise ValueError("unknown fitting lifecycle")
     if (mixed is not None) != (population == "mixed-independent"):
@@ -185,6 +194,9 @@ def fit_population_tree(
             FrozenFittedTreeFunction(
                 plan.input_width,
                 outputs,
+                version="mitra-fit128-function-v1"
+                if plan.compact
+                else "frozen-fitted-tree-function-v1",
                 traversal="finite-float32-leq-float32-v1"
                 if plan.fp32
                 else "finite-float32-leq-float64-v1",

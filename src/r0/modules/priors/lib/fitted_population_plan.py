@@ -6,6 +6,8 @@ from r0.modules.priors.lib.activation_sampling import finite_number
 from r0.modules.priors.lib.fitted_tree_plan import FittedTreePlan
 
 FP32_POPULATION = "population-tree-fp32-v1"
+FIT128 = "mitra-fit128-plan-r0-v1"
+FP32_FIT128 = "mitra-fit128-plan-fp32-v1"
 
 
 @dataclass(frozen=True, slots=True)
@@ -15,6 +17,11 @@ class PopulationTreePlan(FittedTreePlan):
     version: str = "population-fitted-tree-plan-v1"
 
     def __post_init__(self) -> None:
+        if self.compact:
+            if self.rows != 128 or self.output_width != 1:
+                raise ValueError("Mitra compact fit requires 128 training rows and one output")
+            self._validate(512)
+            return
         if (
             self.version not in ("population-fitted-tree-plan-v1", FP32_POPULATION)
             or type(self.rows) is not int
@@ -28,7 +35,11 @@ class PopulationTreePlan(FittedTreePlan):
 
     @property
     def fp32(self) -> bool:
-        return self.version == FP32_POPULATION
+        return self.version in (FP32_POPULATION, FP32_FIT128)
+
+    @property
+    def compact(self) -> bool:
+        return self.version in (FIT128, FP32_FIT128)
 
 
 @dataclass(frozen=True, slots=True)
