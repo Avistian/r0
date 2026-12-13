@@ -1,0 +1,28 @@
+{
+ "arms": {
+  "history": {
+   "tag": "history",
+   "policy": [
+    48,
+    15,
+    12,
+    24,
+    0,
+    5
+   ],
+   "decision": {
+    "name": "history",
+    "first_six": "HOLD",
+    "full": "HOLD",
+    "planned": "72",
+    "observed": "72",
+    "failed": "volume regression",
+    "source": "history-decision-47.json",
+    "sha256": "9bdb107e99c3ca4d3faad9f5f22e55fa2d5c44c8b8e14b370ad2854580bd39ee"
+   },
+   "identities": 16128,
+   "status": "EXPLORATORY_ONLY"
+  }
+ },
+ "ledgers": "213f329f37817d9c0b0d213907af7cdbbdb9d3792601c1d8c876c1947574cab5"
+}

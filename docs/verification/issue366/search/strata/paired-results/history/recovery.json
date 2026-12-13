@@ -1,0 +1,12 @@
+{
+  "recipe": "8c371d68d38acdb6d694cf3ca6701a77c326f4ed78df5429808d03b491fba726",
+  "schedule": "7845d0e8890962a1511944db52593037d4000ef448588b994a194d428a7a7069",
+  "sequence": "7f5e6c50da15e18687ab1fc94aae0d4abece8239e594c6df50f4007da03f14be",
+  "episodes": 2016,
+  "targets": 826560,
+  "min_width": 2,
+  "max_width": 512,
+  "over128": 62,
+  "over64": 96,
+  "over256": 30
+}

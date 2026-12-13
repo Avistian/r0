@@ -12,6 +12,8 @@ available. Neither has a demonstrated learner advantage.
 [Recipe](recipe.json) · [Decisions](decisions.json) · [Matched results](summary.csv)
 · [Catalog entries](catalog/README.md) · [Trial design](../paired.md) · [Earlier HOLD](../confirmation/README.md)
 
+[Three-way comparison with the 2,400-draw History candidate](history/README.md)
+
 ## Which result answers which question?
 
 | Evidence | Revised split | Nine-wide |
