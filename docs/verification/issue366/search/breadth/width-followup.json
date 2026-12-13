@@ -1,0 +1,390 @@
+{
+ "openml": [
+  {
+   "seed": 36840,
+   "primary": [
+    0.894444,
+    0.933754
+   ],
+   "lower": [
+    0.866667,
+    0.930599
+   ],
+   "real": {
+    "OpenML_classification": 320.0,
+    "CC18_classification": 63.0,
+    "BeyondArena_classification": 49.0,
+    "OpenML_regression": 97.0,
+    "BeyondArena_regression": 25.0,
+    "TabArena_classification": 29.0,
+    "rows_classification": 9.78,
+    "native_rows_classification": 9.61,
+    "TabArena_regression": 13.0,
+    "rows_regression": 0.33,
+    "native_rows_regression": 0.85
+   },
+   "stats": {
+    "attempts": 2400,
+    "scored": 2400,
+    "failures": 0,
+    "accepted": 2312,
+    "delivered": 1008,
+    "clf": 1600,
+    "clf_pass": 1596,
+    "weak": 13,
+    "weak_accepted": 10,
+    "ceiling_n": 0,
+    "raw_ceiling": null,
+    "ceiling": null,
+    "gbdt": 0.626009,
+    "after": 0.657175,
+    "rank": 0.580211,
+    "missing": 0.0,
+    "worker_s": 1223.5756,
+    "accepted_s": 1182.6441,
+    "delivered_per_worker_s": 0.8238,
+    "median_s": 0.143314,
+    "peak_kib": 807728
+   },
+   "over64": 30
+  },
+  {
+   "seed": 36850,
+   "primary": [
+    0.90689,
+    0.853035
+   ],
+   "lower": [
+    0.8918067000000001,
+    0.84984
+   ],
+   "real": {
+    "OpenML_classification": 320.0,
+    "CC18_classification": 63.0,
+    "BeyondArena_classification": 49.0,
+    "OpenML_regression": 97.0,
+    "BeyondArena_regression": 25.0,
+    "TabArena_classification": 29.0,
+    "rows_classification": 9.79,
+    "native_rows_classification": 8.33,
+    "TabArena_regression": 13.0,
+    "rows_regression": 0.84,
+    "native_rows_regression": 0.88
+   },
+   "stats": {
+    "attempts": 2400,
+    "scored": 2400,
+    "failures": 0,
+    "accepted": 2312,
+    "delivered": 1008,
+    "clf": 1600,
+    "clf_pass": 1596,
+    "weak": 13,
+    "weak_accepted": 10,
+    "ceiling_n": 0,
+    "raw_ceiling": null,
+    "ceiling": null,
+    "gbdt": 0.626009,
+    "after": 0.657175,
+    "rank": 0.580211,
+    "missing": 0.0,
+    "worker_s": 1223.5756,
+    "accepted_s": 1182.6441,
+    "delivered_per_worker_s": 0.8238,
+    "median_s": 0.143314,
+    "peak_kib": 807728
+   },
+   "over64": 30
+  },
+  {
+   "seed": 36860,
+   "primary": [
+    0.905204,
+    0.896226
+   ],
+   "lower": [
+    0.8769513,
+    0.9103776
+   ],
+   "real": {
+    "OpenML_classification": 320.0,
+    "CC18_classification": 63.0,
+    "BeyondArena_classification": 49.0,
+    "OpenML_regression": 97.0,
+    "BeyondArena_regression": 25.0,
+    "TabArena_classification": 29.32,
+    "rows_classification": 8.2,
+    "native_rows_classification": 7.67,
+    "TabArena_regression": 13.0,
+    "rows_regression": 0.41,
+    "native_rows_regression": 0.38
+   },
+   "stats": {
+    "attempts": 2400,
+    "scored": 2400,
+    "failures": 0,
+    "accepted": 2314,
+    "delivered": 1008,
+    "clf": 1600,
+    "clf_pass": 1594,
+    "weak": 7,
+    "weak_accepted": 4,
+    "ceiling_n": 0,
+    "raw_ceiling": null,
+    "ceiling": null,
+    "gbdt": 0.636127,
+    "after": 0.658644,
+    "rank": 0.594888,
+    "missing": 0.0,
+    "worker_s": 1052.8723,
+    "accepted_s": 1027.0839,
+    "delivered_per_worker_s": 0.9574,
+    "median_s": 0.136247,
+    "peak_kib": 807728
+   },
+   "over64": 30
+  },
+  {
+   "seed": 36870,
+   "primary": [
+    0.911765,
+    0.903226
+   ],
+   "lower": [
+    0.8931982,
+    0.8900004
+   ],
+   "real": {
+    "OpenML_classification": 320.0,
+    "CC18_classification": 63.0,
+    "BeyondArena_classification": 49.0,
+    "OpenML_regression": 97.0,
+    "BeyondArena_regression": 25.0,
+    "TabArena_classification": 29.35,
+    "rows_classification": 8.9,
+    "native_rows_classification": 8.81,
+    "TabArena_regression": 13.0,
+    "rows_regression": 0.8,
+    "native_rows_regression": 1.21
+   },
+   "stats": {
+    "attempts": 2400,
+    "scored": 2400,
+    "failures": 0,
+    "accepted": 2314,
+    "delivered": 1008,
+    "clf": 1600,
+    "clf_pass": 1594,
+    "weak": 7,
+    "weak_accepted": 4,
+    "ceiling_n": 0,
+    "raw_ceiling": null,
+    "ceiling": null,
+    "gbdt": 0.636127,
+    "after": 0.658644,
+    "rank": 0.594888,
+    "missing": 0.0,
+    "worker_s": 1052.8723,
+    "accepted_s": 1027.0839,
+    "delivered_per_worker_s": 0.9574,
+    "median_s": 0.136247,
+    "peak_kib": 807728
+   },
+   "over64": 30
+  }
+ ],
+ "tabarena": [
+  {
+   "seed": 36840,
+   "primary": [
+    0.862963,
+    0.933754
+   ],
+   "lower": [
+    0.8366666,
+    0.9302836
+   ],
+   "real": {
+    "OpenML_classification": 280.0,
+    "CC18_classification": 59.0,
+    "BeyondArena_classification": 47.0,
+    "OpenML_regression": 92.0,
+    "BeyondArena_regression": 25.0,
+    "TabArena_classification": 30.06,
+    "rows_classification": 9.65,
+    "native_rows_classification": 9.61,
+    "TabArena_regression": 13.0,
+    "rows_regression": 0.13,
+    "native_rows_regression": 0.85
+   },
+   "stats": {
+    "attempts": 2400,
+    "scored": 2400,
+    "failures": 0,
+    "accepted": 2312,
+    "delivered": 1008,
+    "clf": 1600,
+    "clf_pass": 1595,
+    "weak": 15,
+    "weak_accepted": 12,
+    "ceiling_n": 0,
+    "raw_ceiling": null,
+    "ceiling": null,
+    "gbdt": 0.622574,
+    "after": 0.65357,
+    "rank": 0.572564,
+    "missing": 0.0,
+    "worker_s": 1236.3661,
+    "accepted_s": 1194.932,
+    "delivered_per_worker_s": 0.8153,
+    "median_s": 0.147505,
+    "peak_kib": 807728
+   },
+   "over64": 89
+  },
+  {
+   "seed": 36850,
+   "primary": [
+    0.895717,
+    0.853035
+   ],
+   "lower": [
+    0.8711356,
+    0.8399365
+   ],
+   "real": {
+    "OpenML_classification": 280.0,
+    "CC18_classification": 59.0,
+    "BeyondArena_classification": 47.0,
+    "OpenML_regression": 92.0,
+    "BeyondArena_regression": 25.0,
+    "TabArena_classification": 29.99,
+    "rows_classification": 9.54,
+    "native_rows_classification": 8.33,
+    "TabArena_regression": 13.0,
+    "rows_regression": 0.54,
+    "native_rows_regression": 0.88
+   },
+   "stats": {
+    "attempts": 2400,
+    "scored": 2400,
+    "failures": 0,
+    "accepted": 2312,
+    "delivered": 1008,
+    "clf": 1600,
+    "clf_pass": 1595,
+    "weak": 15,
+    "weak_accepted": 12,
+    "ceiling_n": 0,
+    "raw_ceiling": null,
+    "ceiling": null,
+    "gbdt": 0.622574,
+    "after": 0.65357,
+    "rank": 0.572564,
+    "missing": 0.0,
+    "worker_s": 1236.3661,
+    "accepted_s": 1194.932,
+    "delivered_per_worker_s": 0.8153,
+    "median_s": 0.147505,
+    "peak_kib": 807728
+   },
+   "over64": 89
+  },
+  {
+   "seed": 36860,
+   "primary": [
+    0.890335,
+    0.867925
+   ],
+   "lower": [
+    0.8771372,
+    0.874214
+   ],
+   "real": {
+    "OpenML_classification": 280.0,
+    "CC18_classification": 59.0,
+    "BeyondArena_classification": 47.0,
+    "OpenML_regression": 92.0,
+    "BeyondArena_regression": 25.0,
+    "TabArena_classification": 36.67,
+    "rows_classification": 8.12,
+    "native_rows_classification": 7.67,
+    "TabArena_regression": 13.0,
+    "rows_regression": 0.42,
+    "native_rows_regression": 0.38
+   },
+   "stats": {
+    "attempts": 2400,
+    "scored": 2400,
+    "failures": 0,
+    "accepted": 2313,
+    "delivered": 1008,
+    "clf": 1600,
+    "clf_pass": 1593,
+    "weak": 8,
+    "weak_accepted": 4,
+    "ceiling_n": 0,
+    "raw_ceiling": null,
+    "ceiling": null,
+    "gbdt": 0.635866,
+    "after": 0.658072,
+    "rank": 0.589015,
+    "missing": 0.0,
+    "worker_s": 1071.7005,
+    "accepted_s": 1045.3381,
+    "delivered_per_worker_s": 0.9406,
+    "median_s": 0.141368,
+    "peak_kib": 807728
+   },
+   "over64": 90
+  },
+  {
+   "seed": 36870,
+   "primary": [
+    0.897059,
+    0.880645
+   ],
+   "lower": [
+    0.8803311,
+    0.870968
+   ],
+   "real": {
+    "OpenML_classification": 280.0,
+    "CC18_classification": 59.0,
+    "BeyondArena_classification": 47.0,
+    "OpenML_regression": 92.0,
+    "BeyondArena_regression": 25.0,
+    "TabArena_classification": 36.69,
+    "rows_classification": 8.8,
+    "native_rows_classification": 8.81,
+    "TabArena_regression": 13.0,
+    "rows_regression": 0.77,
+    "native_rows_regression": 1.21
+   },
+   "stats": {
+    "attempts": 2400,
+    "scored": 2400,
+    "failures": 0,
+    "accepted": 2313,
+    "delivered": 1008,
+    "clf": 1600,
+    "clf_pass": 1593,
+    "weak": 8,
+    "weak_accepted": 4,
+    "ceiling_n": 0,
+    "raw_ceiling": null,
+    "ceiling": null,
+    "gbdt": 0.635866,
+    "after": 0.658072,
+    "rank": 0.589015,
+    "missing": 0.0,
+    "worker_s": 1071.7005,
+    "accepted_s": 1045.3381,
+    "delivered_per_worker_s": 0.9406,
+    "median_s": 0.141368,
+    "peak_kib": 807728
+   },
+   "over64": 90
+  }
+ ]
+}

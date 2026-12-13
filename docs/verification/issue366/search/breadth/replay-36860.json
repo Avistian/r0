@@ -1,0 +1,28 @@
+{
+ "frozen": "b21d32d9291038f6854a3b1d1fa6c21711bbbe559e2810ec1ad3e5cad636bae6",
+ "addresses": 2400,
+ "comparisons": 9600,
+ "routes": {
+  "incumbent/native": 416,
+  "behavior/native": 913,
+  "volume/native": 861,
+  "breadth/native": 913,
+  "incumbent/unmasked": 1104,
+  "behavior/unmasked": 835,
+  "volume/unmasked": 754,
+  "breadth/unmasked": 686,
+  "incumbent/curved": 880,
+  "behavior/curved": 383,
+  "volume/curved": 435,
+  "breadth/curved": 383,
+  "behavior/noisy": 100,
+  "volume/noisy": 286,
+  "breadth/noisy": 65,
+  "behavior/quantized": 61,
+  "breadth/quantized": 95,
+  "breadth/masked": 157,
+  "behavior/masked": 108,
+  "volume/narrow": 64,
+  "breadth/narrow": 101
+ }
+}

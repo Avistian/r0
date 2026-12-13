@@ -1,0 +1,6 @@
+profile,operation,task,attempts,scored,failures,accepted,delivered,clf,clf_pass,weak,weak_accepted,ceiling_n,raw_ceiling,ceiling,gbdt,after,rank,missing,worker_s,accepted_s,delivered_per_worker_s,median_s,peak_kib
+incumbent,curved,classification,864,864,0,860,365,864,860,12,9,0,,,0.450052,0.452074,0.57919,0.0,488.7115,487.6259,0.7469,0.160883,481892
+incumbent,curved,regression,16,16,0,16,7,0,0,0,0,0,,,0.926697,0.926697,0.546432,0.0,15.7705,15.7705,0.4439,0.130375,481892
+incumbent,native,regression,416,416,0,333,152,0,0,0,0,0,,,0.559203,0.749818,0.578121,0.0,186.1719,146.7281,0.8164,0.109627,481892
+incumbent,unmasked,classification,736,736,0,736,307,736,736,1,1,0,,,0.710291,0.710291,0.592594,0.0,368.9533,368.9533,0.8321,0.139767,481892
+incumbent,unmasked,regression,368,368,0,368,177,0,0,0,0,0,,,0.957789,0.957789,0.588999,0.0,167.5218,167.5218,1.0566,0.130611,481892

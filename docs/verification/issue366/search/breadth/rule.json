@@ -1,0 +1,33 @@
+{
+ "rule": {
+  "classification_gain": 0.05,
+  "regression_gain": -0.03,
+  "primary": [
+   0.85,
+   0.8
+  ],
+  "lower": [
+   0.85,
+   0.8
+  ],
+  "et": 0.9,
+  "weak": 0.03,
+  "delivered": 1000,
+  "priority": [
+   "delivery",
+   "minimum support margin",
+   "classification gain"
+  ]
+ },
+ "shortlist": "b21d32d9291038f6854a3b1d1fa6c21711bbbe559e2810ec1ad3e5cad636bae6",
+ "pairs": [
+  [
+   36840,
+   36850
+  ],
+  [
+   36860,
+   36870
+  ]
+ ]
+}

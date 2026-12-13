@@ -1,0 +1,95 @@
+{
+ "leader": "breadth",
+ "status": "PRODUCTION_HOLD",
+ "results": {
+  "incumbent": {
+   "raw": true,
+   "primary": 4,
+   "stable": 4,
+   "worst": [
+    0.897059,
+    0.878594
+   ],
+   "lower": [
+    0.8849998,
+    0.8619810000000001
+   ],
+   "gain": [
+    0.0,
+    0.0
+   ],
+   "delivery": 1008,
+   "margin": 0.034999800000000025,
+   "eligible": false
+  },
+  "behavior": {
+   "raw": true,
+   "primary": 4,
+   "stable": 4,
+   "worst": [
+    0.87037,
+    0.878594
+   ],
+   "lower": [
+    0.8664818,
+    0.8619810000000001
+   ],
+   "gain": [
+    0.16557286985100073,
+    0.02655392762613254
+   ],
+   "delivery": 1008,
+   "margin": 0.01648179999999999,
+   "eligible": true
+  },
+  "volume": {
+   "raw": true,
+   "primary": 4,
+   "stable": 3,
+   "worst": [
+    0.861111,
+    0.846645
+   ],
+   "lower": [
+    0.844444,
+    0.8463255
+   ],
+   "gain": [
+    0.17806485873048294,
+    0.030092810547420634
+   ],
+   "delivery": 1296,
+   "margin": -0.005556000000000005,
+   "eligible": false
+  },
+  "breadth": {
+   "raw": true,
+   "primary": 4,
+   "stable": 4,
+   "worst": [
+    0.87963,
+    0.880645
+   ],
+   "lower": [
+    0.8683338,
+    0.8616615000000001
+   ],
+   "gain": [
+    0.17876322071720957,
+    0.00800815314170178
+   ],
+   "delivery": 1008,
+   "margin": 0.018333800000000067,
+   "eligible": true
+  }
+ },
+ "inputs": {
+  "audit/36840/audit.json": "a034a33c7a6017d6c8376793bc390632f1fd4aa70daa184bf18e15b8568a78e0",
+  "audit/36860/audit.json": "027da61234098a9003275063d71a082792f4f6ac00d44f7cd0c820d59f19c265",
+  "audit/36840/36840.json": "0878db5458d69e28841e00b9f7d3f6709c727cc7e0be9697ecd55ee13f2ae304",
+  "audit/36840/36850.json": "844b290c91264ec657aa8de10d2e959076324a23a165dd6bdcb23232524f3c53",
+  "audit/36860/36860.json": "8e33a33a694949440dabc661cb4ac62fffe3ae2a91b3139c65d2c19220478f9c",
+  "audit/36860/36870.json": "f0e9c796f181ef6895ec7d998048b576770646963c054879db7cd0cf4485e5d1"
+ },
+ "rule": "7e69b90f9f50916fc593fcd874734c0591a0e43383d940500b11938ce62a5e47"
+}
