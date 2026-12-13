@@ -1,0 +1,48 @@
+{"address": 3760682, "family": "graph-augmented", "requested": 256, "active": 256, "status": "accepted", "reason": null, "seconds": 1.8638177070242818}
+{"address": 3760554, "family": "graph-augmented", "requested": 256, "active": 256, "status": "accepted", "reason": null, "seconds": 3.7285702989902347}
+{"address": 3760658, "family": "graph-augmented", "requested": 256, "active": 256, "status": "refused", "reason": "ValueError: unpredictable", "seconds": 1.1188299369823653}
+{"address": 3759717, "family": "graph-augmented", "requested": 256, "active": 244, "status": "accepted", "reason": null, "seconds": 4.043762223998783}
+{"address": 3759991, "family": "graph-augmented", "requested": 256, "active": 251, "status": "refused", "reason": "ValueError: unpredictable", "seconds": 4.276241024985211}
+{"address": 3760001, "family": "graph-augmented", "requested": 256, "active": 256, "status": "accepted", "reason": null, "seconds": 4.996710838982835}
+{"address": 3760559, "family": "graph-augmented", "requested": 256, "active": 237, "status": "accepted", "reason": null, "seconds": 2.491435472999001}
+{"address": 3760785, "family": "graph-augmented", "requested": 256, "active": 256, "status": "accepted", "reason": null, "seconds": 10.228029651014367}
+{"address": 3760330, "family": "graph-augmented", "requested": 256, "active": 256, "status": "accepted", "reason": null, "seconds": 2.882020298973657}
+{"address": 3760677, "family": "graph-augmented", "requested": 256, "active": 256, "status": "accepted", "reason": null, "seconds": 5.885580671980279}
+{"address": 3760428, "family": "graph-augmented", "requested": 256, "active": 255, "status": "accepted", "reason": null, "seconds": 3.226105282024946}
+{"address": 3760118, "family": "graph-augmented", "requested": 256, "active": 226, "status": "refused", "reason": "ValueError: unpredictable", "seconds": 4.063801295997109}
+{"address": 3759933, "family": "graph-augmented", "requested": 256, "active": 256, "status": "accepted", "reason": null, "seconds": 3.588666793977609}
+{"address": 3759891, "family": "graph-augmented", "requested": 256, "active": 256, "status": "accepted", "reason": null, "seconds": 3.740142342983745}
+{"address": 3760504, "family": "graph-augmented", "requested": 256, "active": 256, "status": "accepted", "reason": null, "seconds": 4.4182754259963986}
+{"address": 3759806, "family": "graph-augmented", "requested": 256, "active": 256, "status": "refused", "reason": "ValueError: unpredictable", "seconds": 1.5877688630134799}
+{"address": 3760162, "family": "graph-augmented", "requested": 256, "active": 251, "status": "accepted", "reason": null, "seconds": 3.6029437450051773}
+{"address": 3760081, "family": "graph-augmented", "requested": 256, "active": 217, "status": "accepted", "reason": null, "seconds": 2.654089796997141}
+{"address": 3760126, "family": "graph-augmented", "requested": 256, "active": 235, "status": "accepted", "reason": null, "seconds": 2.9591206180048175}
+{"address": 3760654, "family": "graph-augmented", "requested": 256, "active": 256, "status": "accepted", "reason": null, "seconds": 4.601164113002596}
+{"address": 3760426, "family": "graph-augmented", "requested": 256, "active": 256, "status": "accepted", "reason": null, "seconds": 3.507196455990197}
+{"address": 3760069, "family": "graph-augmented", "requested": 256, "active": 255, "status": "accepted", "reason": null, "seconds": 12.437389883998549}
+{"address": 3759679, "family": "graph-augmented", "requested": 256, "active": 256, "status": "refused", "reason": "ValueError: unpredictable", "seconds": 2.0353403269837145}
+{"address": 3759803, "family": "graph-augmented", "requested": 256, "active": 256, "status": "accepted", "reason": null, "seconds": 6.768520295998314}
+{"address": 3759742, "family": "graph-augmented", "requested": 256, "active": 256, "status": "accepted", "reason": null, "seconds": 3.9291555089876056}
+{"address": 3759797, "family": "graph-augmented", "requested": 256, "active": 256, "status": "accepted", "reason": null, "seconds": 7.665162449004129}
+{"address": 3760296, "family": "graph-augmented", "requested": 256, "active": 255, "status": "accepted", "reason": null, "seconds": 2.848450635006884}
+{"address": 3760412, "family": "graph-augmented", "requested": 256, "active": 247, "status": "refused", "reason": "ValueError: unpredictable", "seconds": 7.26950384301017}
+{"address": 3760707, "family": "graph-augmented", "requested": 256, "active": 245, "status": "accepted", "reason": null, "seconds": 1.7614431319816504}
+{"address": 3760091, "family": "graph-augmented", "requested": 256, "active": 256, "status": "accepted", "reason": null, "seconds": 5.921125170978485}
+{"address": 3760465, "family": "graph-augmented", "requested": 256, "active": 256, "status": "accepted", "reason": null, "seconds": 3.1745737890014425}
+{"address": 3760039, "family": "graph-augmented", "requested": 256, "active": 254, "status": "accepted", "reason": null, "seconds": 4.179144799010828}
+{"address": 3760630, "family": "graph-augmented", "requested": 256, "active": 256, "status": "accepted", "reason": null, "seconds": 2.7817644239985384}
+{"address": 3759676, "family": "graph-augmented", "requested": 256, "active": 247, "status": "refused", "reason": "ValueError: unpredictable", "seconds": 3.393656745000044}
+{"address": 3759913, "family": "graph-augmented", "requested": 256, "active": 255, "status": "accepted", "reason": null, "seconds": 2.816601045022253}
+{"address": 3760582, "family": "graph-augmented", "requested": 256, "active": 256, "status": "accepted", "reason": null, "seconds": 5.652968988986686}
+{"address": 3760135, "family": "graph-augmented", "requested": 256, "active": 249, "status": "refused", "reason": "ValueError: unpredictable", "seconds": 4.995059125998523}
+{"address": 3759743, "family": "graph-augmented", "requested": 256, "active": 256, "status": "accepted", "reason": null, "seconds": 2.2524310720036738}
+{"address": 3759847, "family": "graph-augmented", "requested": 256, "active": 256, "status": "accepted", "reason": null, "seconds": 6.983099025004776}
+{"address": 3759620, "family": "graph-augmented", "requested": 256, "active": 254, "status": "accepted", "reason": null, "seconds": 3.8558032979781274}
+{"address": 3759957, "family": "graph-augmented", "requested": 256, "active": 249, "status": "accepted", "reason": null, "seconds": 2.937078359973384}
+{"address": 3759920, "family": "graph-augmented", "requested": 256, "active": 256, "status": "accepted", "reason": null, "seconds": 2.9851571310136933}
+{"address": 3760360, "family": "graph-augmented", "requested": 256, "active": 256, "status": "refused", "reason": "ValueError: unpredictable", "seconds": 1.6811241149844136}
+{"address": 3759848, "family": "graph-augmented", "requested": 256, "active": 251, "status": "accepted", "reason": null, "seconds": 2.4788278720225208}
+{"address": 3760316, "family": "graph-augmented", "requested": 256, "active": 255, "status": "accepted", "reason": null, "seconds": 2.752963280014228}
+{"address": 3759910, "family": "graph-augmented", "requested": 256, "active": 220, "status": "accepted", "reason": null, "seconds": 6.333239119994687}
+{"address": 3760445, "family": "graph-augmented", "requested": 256, "active": 242, "status": "accepted", "reason": null, "seconds": 4.749563043995295}
+{"address": 3759973, "family": "graph-augmented", "requested": 256, "active": 256, "status": "accepted", "reason": null, "seconds": 2.493850544997258}

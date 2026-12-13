@@ -1,0 +1,48 @@
+{"address": 99164, "family": "network/skip", "requested": 256, "active": 256, "status": "accepted", "reason": null, "seconds": 2.6539665919844992}
+{"address": 99839, "family": "graph/source-i2", "requested": 256, "active": null, "status": "refused", "reason": "GenerationResourceError: aggregate graph construction parameter or working memory limit exceeded", "seconds": 0.16121779300738126}
+{"address": 99658, "family": "graph/em", "requested": 256, "active": null, "status": "refused", "reason": "GenerationResourceError: aggregate graph construction parameter or working memory limit exceeded", "seconds": 0.2225205299910158}
+{"address": 99256, "family": "tree/ensemble", "requested": 256, "active": 256, "status": "refused", "reason": "ValueError: unpredictable", "seconds": 1.8779542530246545}
+{"address": 99103, "family": "graph/mixed", "requested": 256, "active": null, "status": "refused", "reason": "GenerationResourceError: aggregate graph construction parameter or working memory limit exceeded", "seconds": 0.14508528300211765}
+{"address": 99275, "family": "causal/redirection", "requested": 256, "active": 256, "status": "refused", "reason": "ValueError: unpredictable", "seconds": 0.7718793630192522}
+{"address": 99703, "family": "graph/parents-tabiclv2", "requested": 256, "active": 256, "status": "refused", "reason": "ValueError: unpredictable", "seconds": 21.36337524402188}
+{"address": 100015, "family": "analytic/rff", "requested": 256, "active": 256, "status": "refused", "reason": "ValueError: unpredictable", "seconds": 1.0512542369833682}
+{"address": 99401, "family": "graph/disc", "requested": 256, "active": 256, "status": "refused", "reason": "ValueError: unpredictable", "seconds": 16.317974472010974}
+{"address": 99279, "family": "analytic/polynomial", "requested": 256, "active": 256, "status": "accepted", "reason": null, "seconds": 2.1260539880022407}
+{"address": 100123, "family": "graph/tree", "requested": 256, "active": 256, "status": "refused", "reason": "ValueError: unpredictable", "seconds": 7.688136720011244}
+{"address": 99863, "family": "graph/gp", "requested": 256, "active": 256, "status": "refused", "reason": "ValueError: unpredictable", "seconds": 111.01569950100384}
+{"address": 99720, "family": "analytic/sinusoidal", "requested": 256, "active": 256, "status": "accepted", "reason": null, "seconds": 2.40163171000313}
+{"address": 99445, "family": "graph/prod", "requested": 256, "active": 256, "status": "refused", "reason": "ValueError: unpredictable", "seconds": 21.380862452002475}
+{"address": 99687, "family": "fitted-tree/rf", "requested": 256, "active": null, "status": "refused", "reason": "GenerationResourceError: causal parameter limit exceeded", "seconds": 0.006301378016360104}
+{"address": 99467, "family": "graph/motif", "requested": 256, "active": 256, "status": "accepted", "reason": null, "seconds": 39.48341650600196}
+{"address": 99462, "family": "graph/mlp", "requested": 256, "active": 256, "status": "accepted", "reason": null, "seconds": 7.2407249490206596}
+{"address": 99639, "family": "graph/quad", "requested": 256, "active": null, "status": "refused", "reason": "ValueError: parameter preference draw limit exceeded", "seconds": 0.7050387980125379}
+{"address": 99913, "family": "analytic/composition", "requested": 256, "active": 256, "status": "refused", "reason": "ValueError: unpredictable", "seconds": 10.935991493985057}
+{"address": 100103, "family": "tree/hard", "requested": 256, "active": 256, "status": "refused", "reason": "ValueError: unpredictable", "seconds": 2.609082059992943}
+{"address": 99848, "family": "network/residual", "requested": 256, "active": 256, "status": "accepted", "reason": null, "seconds": 10.134959216986317}
+{"address": 99181, "family": "analytic/linear", "requested": 256, "active": 256, "status": "accepted", "reason": null, "seconds": 1.7501041689829435}
+{"address": 99613, "family": "graph/parents-extension", "requested": 256, "active": 256, "status": "accepted", "reason": null, "seconds": 2.607205159991281}
+{"address": 99665, "family": "network/mixed", "requested": 256, "active": 256, "status": "refused", "reason": "ValueError: unpredictable", "seconds": 1.366535634995671}
+{"address": 99434, "family": "analytic/quadratic", "requested": 256, "active": 256, "status": "refused", "reason": "ValueError: unpredictable", "seconds": 0.6674415949964896}
+{"address": 100033, "family": "analytic/radial", "requested": 256, "active": 256, "status": "refused", "reason": "ValueError: unpredictable", "seconds": 0.6214781199814752}
+{"address": 99368, "family": "fitted-tree/gbdt", "requested": 256, "active": null, "status": "refused", "reason": "GenerationResourceError: causal parameter limit exceeded", "seconds": 0.0024827870074659586}
+{"address": 100109, "family": "graph/lin", "requested": 256, "active": 256, "status": "accepted", "reason": null, "seconds": 6.146361964987591}
+{"address": 99657, "family": "network/block-sparse", "requested": 256, "active": 256, "status": "accepted", "reason": null, "seconds": 2.898351042997092}
+{"address": 100197, "family": "network/gated", "requested": 256, "active": 256, "status": "accepted", "reason": null, "seconds": 4.15040123698418}
+{"address": 100040, "family": "tree/soft", "requested": 256, "active": 256, "status": "refused", "reason": "ValueError: unpredictable", "seconds": 2.3879994520102628}
+{"address": 99310, "family": "fitted-tree/extra_trees", "requested": 256, "active": null, "status": "refused", "reason": "GenerationResourceError: causal parameter limit exceeded", "seconds": 0.002905756002292037}
+{"address": 99606, "family": "network/hyperprior", "requested": 256, "active": 256, "status": "accepted", "reason": null, "seconds": 4.230705283989664}
+{"address": 100200, "family": "network/individual-sparse", "requested": 256, "active": 256, "status": "accepted", "reason": null, "seconds": 4.7328406579908915}
+{"address": 99269, "family": "analytic/gp", "requested": 256, "active": null, "status": "refused", "reason": "ValueError: exact GP reference tasks support at most 1024 rows", "seconds": 0.028415075998054817}
+{"address": 99787, "family": "tree/direct-forest", "requested": 256, "active": null, "status": "refused", "reason": "GenerationResourceError: causal parameter limit exceeded", "seconds": 0.0037872100074309856}
+{"address": 99666, "family": "causal/layered", "requested": 256, "active": 256, "status": "refused", "reason": "ValueError: unpredictable", "seconds": 5.306975193991093}
+{"address": 99082, "family": "graph/pipeline", "requested": 256, "active": 256, "status": "refused", "reason": "ValueError: unpredictable", "seconds": 33.30040721199475}
+{"address": 100210, "family": "network/dense", "requested": 256, "active": 256, "status": "refused", "reason": "ValueError: unpredictable", "seconds": 1.4697333369986154}
+{"address": 99315, "family": "fitted-tree/dt", "requested": 256, "active": null, "status": "refused", "reason": "GenerationResourceError: causal parameter limit exceeded", "seconds": 0.01336201501544565}
+{"address": 99832, "family": "graph/parents-mitra2", "requested": 256, "active": 256, "status": "refused", "reason": "ValueError: unpredictable", "seconds": 8.584494556009304}
+{"address": 99283, "family": "analytic/grouped", "requested": 256, "active": 256, "status": "refused", "reason": "ValueError: unpredictable", "seconds": 1.370048326003598}
+{"address": 99544, "family": "causal/forward", "requested": 256, "active": 256, "status": "refused", "reason": "ValueError: unpredictable", "seconds": 6.75816989998566}
+{"address": 99520, "family": "tree/hard-pruned", "requested": 256, "active": 256, "status": "refused", "reason": "ValueError: unpredictable", "seconds": 2.0989630139956716}
+{"address": 99508, "family": "tree/soft-pruned", "requested": 256, "active": 256, "status": "refused", "reason": "ValueError: unpredictable", "seconds": 1.2970938729995396}
+{"address": 100205, "family": "network/irregular", "requested": 256, "active": 256, "status": "refused", "reason": "ValueError: unpredictable", "seconds": 1.3673486259940546}
+{"address": 99682, "family": "analytic/periodic", "requested": 256, "active": null, "status": "refused", "reason": "ValueError: periodic sampling supports at most 64 active features", "seconds": 0.002019181993091479}
+{"address": 99892, "family": "graph/attachment", "requested": 256, "active": null, "status": "refused", "reason": "GenerationResourceError: aggregate graph construction parameter or working memory limit exceeded", "seconds": 0.026457455998752266}
