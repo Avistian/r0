@@ -32,8 +32,13 @@ class Entry:
 @dataclass(frozen=True)
 class Schedule:
     tasks: tuple[Entry, ...]
+    recipe: str | None = None
 
     def __post_init__(self):
+        if self.recipe is not None and (
+            len(self.recipe) != 64 or any(c not in "0123456789abcdef" for c in self.recipe)
+        ):
+            raise ValueError("invalid recipe digest")
         if not self.tasks or len({e.identity for e in self.tasks}) != len(self.tasks):
             raise ValueError("empty or duplicate schedule")
         if any(
@@ -44,7 +49,8 @@ class Schedule:
     @cached_property
     def identity(self):
         data = dict(
-            recipe=digest(FREEZE.parent / "replay.json"), tasks=[asdict(t) for t in self.tasks]
+            recipe=self.recipe or digest(FREEZE.parent / "replay.json"),
+            tasks=[asdict(t) for t in self.tasks],
         )
         return hashlib.sha256(json.dumps(data, sort_keys=True).encode()).hexdigest()
 

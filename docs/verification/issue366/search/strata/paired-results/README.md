@@ -1,5 +1,7 @@
 # GO on the full paired CPU screen
 
+[Prepared delivery and source recovery](prepared/README.md) · [A100 handoff](prepared/capacity.md)
+
 **Advance the revised split to implementation review.** It passed
 all nine CPU checks on 32 new references in 16 inventories. The
 unchanged nine-wide rule also passed this comparison. Keep both
