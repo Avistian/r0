@@ -1,0 +1,31 @@
+{
+ "files": {
+  "classification-36710.npz": "f6264a7a86ca509b3434e34c333acaf6387184d1475a734e25c01753f30cf13f",
+  "classification-36720.npz": "57dda4c8c5b5e2f5c461810fa55e5268915e45356d3d892629ecdcbb201d17a2",
+  "classification-36730.npz": "1734bfe942b0ee7dfa8912fb0c9608550f0a5fbc477b4faa7652bf60e3370269",
+  "classification-36740.npz": "eb7f872336be16a4f8ee1f61d8aa835257e7beacbe7dcf54e755015de6a38e90",
+  "classification-36750.npz": "494f866227f148bb6a22f3ac2302e71780212e11a4c4d24ff111b77f60449679",
+  "classification-36760.npz": "aee1542b45e312dd46cb1adbf88c9a3e6fb7ce37cb0649773d09690adc9363d7",
+  "classification-36840.npz": "15fd4ec4d884a6984c62734dcedae6da402d47e37a7279b42ee38f32510c9518",
+  "classification-36850.npz": "6d016534f09deb1b2d438174110d1b71f5fd7adb9702f74000861647fc33d655",
+  "classification-36860.npz": "332f1df2c78488a505bcb19d1c7b99a29241968465cf72cb8cefca6ccbe7b126",
+  "classification-36870.npz": "e449e48532398762881d5d291e503e6447d94d83f1268e8feeec4552efbbeca4",
+  "classification-36910.npz": "9fd31a61f1640db5a8028c2441da56c05a5e0f5f7cccf8f33f35d297da546abf",
+  "classification-36920.npz": "924dbd9e0b6d756223fc1837e521654e6fc8bbe195f8b2aefa14b7db3ee33bc3",
+  "classification-36930.npz": "4e25bb9da6ae0d531fa97939d7435fa0b1d5b4f1c0b407cfb610d260646108ac",
+  "classification-36940.npz": "820081c07ae35b46f18e333d0f1d9e00bdf523194c63dac1bff2348ce47cb77d",
+  "classification-37010.npz": "c845f87922c6c033d157a3947b585ffc007a5edd3080bdb4f08712e28e516a39",
+  "classification-37020.npz": "beb47be8486f96aea3593052cf20ffe1a434c16b47f9c17db18d9177c448ee2b",
+  "classification-37030.npz": "c4d32aab17d4c14edd111bc4ebc1637243ed98203dd560995d8d0d3e046759c8",
+  "classification-37040.npz": "f92eda9faaad6e10aac7656e105036d5d45ddca49f5761ecd78636f887436382"
+ },
+ "rows": 8193,
+ "passing": 28,
+ "counts": {
+  "mean_all": 228,
+  "mean_passing": 9,
+  "floor_all": 84,
+  "floor_passing": 10
+ },
+ "board": "2824bc22a3d24e72df09fb660a8b9a2c175db9e88bc79e28236cc187a279e89a"
+}
