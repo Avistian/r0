@@ -1,7 +1,7 @@
 """Strict proposal-to-mechanism archives and frozen episode emission."""
 
 import json
-from dataclasses import asdict, replace
+from dataclasses import replace
 from typing import Any
 
 from r0.modules.priors.lib.causal_limits import CausalLimits
@@ -11,6 +11,7 @@ from r0.modules.priors.lib.generator_snapshot import GeneratorSnapshot
 from r0.modules.priors.lib.geometry_graph_decoding import decode_geometry_graph_request
 from r0.modules.priors.lib.geometry_parent_request import GeometryParentRequest
 from r0.modules.priors.lib.gp_column_decoding import gp_fields
+from r0.modules.priors.lib.i2_frozen_payload import frozen_payload
 from r0.modules.priors.lib.i2_geometry import (
     I2GeometryRequest,
     I2ParentGeometryRequest,
@@ -173,7 +174,7 @@ def generate_i2_geometry(
 
         raise I2ProposalExhaustedError(recipe, seed=seed, task_id=task_id)
     task = generate_functional_causal(recipe.runtime, seed=seed, task_id=task_id, device=device)
-    config = asdict(recipe)
+    config = frozen_payload(recipe)
     record = json.loads(task.recipe_json)
     record["recipe"] = config
     record["execution"]["implementation"] = recipe.version

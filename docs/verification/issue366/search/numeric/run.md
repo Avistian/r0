@@ -72,7 +72,9 @@ result as eligibility for further study. Training and transfer are separate.
 
 ```bash
 python "$S/numeric_split.py" "$W"
-python "$S/i2_scope.py" >"$W/cost.jsonl"
+base=$(mktemp -d)
+git archive bbb92dd5 src | tar -xf - -C "$base"
+PYTHONPATH="$base/src${PYTHONPATH:+:$PYTHONPATH}" python "$S/i2_scope.py" >"$W/cost.jsonl"
 ```
 
 The transfer stress removes the same four [mechanism cells](../effective/diversity.md)
@@ -81,13 +83,15 @@ the fit roles, accepted flags, delivery counts and replacements. Exclude these
 cells across the entire corpus before using them to measure learner transfer.
 The split is a separate sensitivity test. It cannot change the frozen decision.
 
-The second command alternates ordinary execution, two request-local cost
+The historical scope script alternates ordinary execution, two request-local cost
 scopes and ordinary execution for each of five previously profiled successful
 I2 draws. Check retained identities, recipe and mechanism JSON, labels, splits
 and tensors, then verify the cost scope has released its references.
 The script times only raw generation. It uses a single Torch thread and
 reports wall and process CPU seconds separately. Other CPU work ran
-concurrently. No production code uses the experimental outer wrapper.
+concurrently. Pin the earlier source tree for this comparison. The
+[current I2 implementation](../../i2-timing/README.md) already scopes
+the reconstructed draw, so both modes would use that scope on current code.
 
 ## Reconcile the decision
 

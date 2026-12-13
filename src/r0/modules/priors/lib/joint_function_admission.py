@@ -4,6 +4,7 @@ from dataclasses import fields, is_dataclass
 from typing import TYPE_CHECKING, Any, cast
 
 from r0.modules.priors.lib.causal_limits import CausalLimits
+from r0.modules.priors.lib.float_matrix import float_matrix_width
 from r0.modules.priors.lib.joint_activation_plans import JointActivationPlan
 from r0.modules.priors.lib.joint_function_plans import JointFunctionPlan
 from r0.modules.priors.lib.joint_matrix_plans import JointMatrixPlan
@@ -105,10 +106,28 @@ def function_record_cost(value: Any, limits: CausalLimits) -> tuple[int, int]:
                         height,
                     )
                 return height
-            for child in children:
-                child_height = visit(child, depth + 1)
-                immutable = immutable and child_height >= 0
-                height = max(height, child_height + 1)
+            # A complete immutable matrix has a container per row and height two.
+            # Charge every occurrence even if identical rows are shared.
+            cells = 0
+            if count >= 8 and depth <= 30:
+                cells = count * float_matrix_width(
+                    children,
+                    min(
+                        node_limit - nodes - count,
+                        limits.parameters - numbers,
+                        (limits.working_bytes - storage - 32 * count) // 64,
+                    ),
+                )
+            if cells:
+                numbers += cells
+                storage += 32 * count + 64 * cells
+                nodes += count + cells
+                height = 2
+            else:
+                for child in children:
+                    child_height = visit(child, depth + 1)
+                    immutable = immutable and child_height >= 0
+                    height = max(height, child_height + 1)
         elif record_fields:
             for field in record_fields:
                 name = field.name

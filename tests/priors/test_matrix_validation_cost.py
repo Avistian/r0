@@ -45,6 +45,9 @@ def test_float_matrix_checks_each_value_without_python_scalar_callbacks() -> Non
         ((-math.inf,),),
         ((0.0,) * 63 + (math.nan,),),
         ((0.0,) * 63 + (True,),),
+        ((0.0,) * 4,) * 7 + ((0.0,) * 3,),
+        ((0.0,) * 4,) * 7 + ([0.0] * 4,),
+        ((0.0,) * 4,) * 7 + ((0.0, 0.0, 0.0, math.inf),),
     ],
     ids=[
         "empty",
@@ -61,6 +64,9 @@ def test_float_matrix_checks_each_value_without_python_scalar_callbacks() -> Non
         "negative-inf",
         "late-nan",
         "late-bool",
+        "short-final-matrix-row",
+        "list-final-matrix-row",
+        "infinite-final-matrix-cell",
     ],
 )
 def test_matrix_validation_rejects_all_original_invalid_types_and_values(values: Any) -> None:
