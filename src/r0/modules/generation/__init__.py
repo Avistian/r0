@@ -345,5 +345,8 @@ from .lib.ordered_observation_request import (
     ordered_observation_request_from_dict as ordered_observation_request_from_dict,
 )
 from .lib.quality_retry import source_quality_request as source_quality_request
+from .lib.split_inventory import SplitInventory as SplitInventory
+from .lib.split_ranking import RankedDraw as RankedDraw
+from .lib.split_requests import SplitRequest as SplitRequest
 from .lib.training_mixture import MixtureProposal as MixtureProposal
 from .lib.training_mixture import TrainingMixture as TrainingMixture

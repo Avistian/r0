@@ -1,5 +1,6 @@
 # Which mixture can enter the architecture comparison?
 
+> [Current acceptance review and learner handoff](handoff.md)
 > **[GO for the revised split on the paired CPU screen](search/strata/paired-results/README.md)**. All 32 fresh references passed. Production integration and learner evidence remain open. The HOLD below describes the original profiles.
 
 > **Update** See the [representative inventory and open-data frontiers](search/selection/README.md) and [single-panel fallback](search/robust/README.md). The original measurements below remain unchanged.
