@@ -84,3 +84,21 @@ def test_a100_profiles_declare_model_scale_without_claiming_hardware_fit(
     count = sum(p.numel() for p in model.parameters())
     if scale == "target":
         assert 45_000_000 < count < 60_000_000
+
+
+def test_small_a100_can_opt_in_to_512_features() -> None:
+    default = LearnerConfig.a100(scale="small")
+    wide = LearnerConfig.a100(scale="small", max_features=512)
+    assert default == LearnerConfig.a100(scale="small", max_features=256)
+    assert wide == replace(default, max_features=512)
+    for config, expected in ((default, 7_030_775), (wide, 7_047_159)):
+        learner = TinyLearner(config, rng=torch.Generator().manual_seed(7))
+        assert sum(p.numel() for p in learner.parameters()) == expected
+
+
+def test_a100_opt_in_preserves_profile_ceiling_checks() -> None:
+    with pytest.raises(ValueError, match="max_features exceeds declared allocation ceiling 512"):
+        LearnerConfig.a100(max_features=513)
+    assert LearnerConfig(max_features=128).max_features == 128
+    with pytest.raises(ValueError, match="max_features exceeds declared allocation ceiling 128"):
+        LearnerConfig(max_features=129)

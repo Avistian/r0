@@ -40,7 +40,7 @@ class LearnerConfig:
         limits = dict(
             max_context=60_000 if scaled else 4096,
             max_queries=60_000 if scaled else 1024,
-            max_features=256 if scaled else 128,
+            max_features=512 if scaled else 128,
             category_capacity=256,
             cell_width=128,
             inducing_states=128 if scaled else 64,
@@ -56,8 +56,8 @@ class LearnerConfig:
                 raise ValueError(f"{name} exceeds declared allocation ceiling {limit}")
 
     @classmethod
-    def a100(cls, *, scale: str = "pilot") -> "LearnerConfig":
-        """Candidate 60K/256/100 envelope, requiring actual GPU qualification."""
+    def a100(cls, *, scale: str = "pilot", max_features: int = 256) -> "LearnerConfig":
+        """Default to 256 features. Wider profiles up to 512 require GPU qualification."""
         profiles = {
             "pilot": (32, 16, 2, 2),
             "small": (64, 128, 3, 12),
@@ -71,7 +71,7 @@ class LearnerConfig:
             execution_profile="a100-v1",
             max_context=48_000,
             max_queries=12_000,
-            max_features=256,
+            max_features=max_features,
             max_classes=100,
             cell_width=width,
             inducing_states=inducing,
