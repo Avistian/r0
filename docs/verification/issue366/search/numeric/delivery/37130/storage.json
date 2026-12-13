@@ -1,0 +1,40 @@
+{
+ "workers": 8,
+ "trace": "db2ff8c6f6b2632970acdfa9649e421e8b73590ba561decd0f8610058804051a",
+ "delivery": "58a59b4b137b10635ed6aa4a877016cc6e44ff2d1427a3e9370d16b02f9e1a09",
+ "raw_files_bytes": 303750396,
+ "spool_bytes": 649640078,
+ "selected_bytes": 283073854,
+ "windows": {
+  "8": {
+   "first": 1694410,
+   "max": 3920092
+  },
+  "16": {
+   "first": 3692535,
+   "max": 6387359
+  },
+  "32": {
+   "first": 9104859,
+   "max": 11771910
+  },
+  "64": {
+   "first": 18581563,
+   "max": 20729508
+  }
+ },
+ "attempts": 2400,
+ "accepted": 2306,
+ "delivered": 1008,
+ "targets": 413280,
+ "generation_s": 95.54027274299006,
+ "ready_s": 95.7718757679977,
+ "warm_reads_s": [
+  1.1293826720066136,
+  0.9210610129957786,
+  0.9047647580009652
+ ],
+ "episodes_per_s": 10.525010520226488,
+ "targets_per_s": 4315.2543132928595,
+ "consumed": "NOT_MEASURED"
+}

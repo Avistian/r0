@@ -1,0 +1,27 @@
+{
+ "events": {
+  "baseline": "6dae87359dd9ddaf4da89c75bd4683af00690963f49f4230daf9e9493379ac5f",
+  "interrupt": "0cc3ebe6c6eca19646a653d0d6235e1f3a7ab675edeeed344422b03bafdf66be",
+  "resume": "c6a0866bbc6cda294ca2314a08980732dbc8b9cb6651abd24160d623e1fc6a7b"
+ },
+ "checkpoint": "c878668c1262264b2e7b82ab3bee291ff3eaea39f801cf4007dfe92f9efa5217",
+ "source_acknowledged": 2016,
+ "pending_replayed": 8,
+ "targets": 826560,
+ "interruption": 1000,
+ "baseline": {
+  "cursor": 2016,
+  "peak": 32,
+  "workers": 1,
+  "prefetch": 4,
+  "wall": 3.1320260240026983
+ },
+ "resume": {
+  "cursor": 2016,
+  "peak": 128,
+  "workers": 2,
+  "prefetch": 16,
+  "wall": 2.2095400560065173
+ },
+ "learner": "NOT_RUN"
+}
