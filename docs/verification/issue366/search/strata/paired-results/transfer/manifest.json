@@ -1,0 +1,45 @@
+{
+ "reserved": [
+  [
+   "periodic",
+   "regression",
+   32
+  ],
+  [
+   "soft-routing",
+   "regression",
+   8
+  ],
+  [
+   "partition",
+   "classification",
+   16
+  ],
+  [
+   "quadratic",
+   "classification",
+   64
+  ]
+ ],
+ "recipe": "e1feb6564b924bcb94a39b8fa75eb656c872f22059505921deffab4a2fcb8d3f",
+ "files": {
+  "availability.csv": "b86c76d0f97b479a27e5f0c12d4e70b58c19e45d8e45e9ed2a6a2159e970e427",
+  "block48.csv": "6275d774818bf8fcb040b551aa2a0194994590e7247634955272ce7a72fb24fe",
+  "block49.csv": "517e193e261ce931e3974b52f71f0875ca08ce8a2d1f6aabcd133263030db437",
+  "block50.csv": "d3500f3056694a960dded3f9331b1cd78ab08b34dc8cb802e8f3aaacd9262f0d",
+  "block51.csv": "ee093c0b366af9288d24f3b312e37aad608301b66a05708260727470a87e90c7",
+  "block52.csv": "fcc2e39a625bb48bacdf85a76956f54003e198ac42334416a77bac21dc0c32b8",
+  "block53.csv": "7086843cbef7734f7514670e8c576e49780fdd1a98bec81b8ee5277d8aa11fba",
+  "block54.csv": "e4c74445bc929b62913da38bccaa0f85e795353fdb148fc6ae0d8df09c123013",
+  "block55.csv": "c4970170ed36a3bcc4226e3739c54f6ca8ccb7c6a1fd9d46773844ceb15472a8",
+  "block56.csv": "7cd53802f0adfb830fe1ebc71e83a9e2a4393563805fb6a8d8b4b5616ebcbf20",
+  "block57.csv": "c0a833f194bf39027fe3fc42ab96b3f2c6ee4b4ef8756ef61e0c2eb48c413229",
+  "block58.csv": "967fc7d33bb1ba765f676945f987b31b4d7da664e7082b9fd09618b50abf5301",
+  "block59.csv": "44a268654bcf229be0146fe616a186702e094a4213beade7c9026fef3a3a9789",
+  "block60.csv": "e7304f95b8dad7086f12cc65c9505abe7a44faa87aa1cc244b5a28b57ec199e7",
+  "block61.csv": "9e6dcf9bb8385d0da7cd11f7539319c4cf1f4211775df572d4cd9908d23e8f7d",
+  "block62.csv": "a03bff0aab3eead39499558a69dd530be211697f78914b7d2aa2a3a494be02ff",
+  "block63.csv": "3221ecd4a6e76377849b28b866a37bce14cc5cddf56375dc17936d369dc1a22b",
+  "panels.csv": "b650371362452cf6ce9d2511bdc15e831be90bee0a44f26560b0c4d8f6c9c3c2"
+ }
+}
