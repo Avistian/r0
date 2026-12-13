@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import math
-from collections.abc import Iterable
+from collections.abc import Callable, Iterable
 from dataclasses import asdict
 from pathlib import Path
 from statistics import fmean
@@ -134,12 +134,17 @@ def evaluate_arena_table(table: ArenaTable, learner: TinyLearner) -> Document:
 
 
 def evaluate_arena(
-    root: Path, descriptors: Path, learner: TinyLearner, *, target: str = "target"
+    root: Path,
+    descriptors: Path,
+    learner: TinyLearner,
+    *,
+    target: str = "target",
+    progress: Callable[[int, Document], None] | None = None,
 ) -> Document:
     """Visit every pinned ID. Refuse selection when the panel cannot be completed."""
     records: list[Document] = []
     refusals: list[Document] = []
-    for spec in arena_panel(descriptors):
+    for position, spec in enumerate(arena_panel(descriptors), 1):
         try:
             table = arena_table(root, spec, target=target)
             records.append(evaluate_arena_table(table, learner))
@@ -147,6 +152,11 @@ def evaluate_arena(
             refusals.append(dict(did=spec.did, reason="missing local table"))
         except (ValueError, OSError) as exc:
             refusals.append(dict(did=spec.did, reason=f"{type(exc).__name__}: {exc}"))
+        if progress is not None:
+            if records and records[-1]["did"] == spec.did:
+                progress(position, arena_summary([records[-1]])["datasets"][0])
+            else:
+                progress(position, dict(did=spec.did, task=spec.task, status="REFUSED"))
     result = arena_summary(records)
     if refusals:
         result["primary"] = None

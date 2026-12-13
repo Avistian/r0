@@ -1,5 +1,6 @@
 """Public CPU checks for the #367 development panel."""
 
+import runpy
 from collections import Counter
 from importlib import import_module
 from pathlib import Path
@@ -227,7 +228,9 @@ def test_local_evaluation_on_balanced_perfectly_separable_fixture(
     assert c.arena_summary([record])["datasets"][0]["skill"] == pytest.approx(0, abs=1e-6)
 
 
-def test_incomplete_panel_cannot_produce_selection_score(tmp_path: Path) -> None:
+def test_incomplete_panel_cannot_produce_selection_score(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
     config = model.LearnerConfig(max_context=512, max_queries=512)
     learner = model.TinyLearner(config, rng=torch.Generator().manual_seed(7)).eval()
     labels = [i % 2 for i in range(748)]
@@ -242,7 +245,19 @@ def test_incomplete_panel_cannot_produce_selection_score(tmp_path: Path) -> None
         },
     )
     _write(tmp_path / "46921.parquet", {"x": labels, "label": labels})
-    report = c.evaluate_arena(tmp_path, PANEL, learner, target="label")
+    cli = runpy.run_path("scripts/mixture367/evaluate_arena.py")
+    report = cli["score_panel"](tmp_path, learner, "label", "history", 36701, 625)
+    lines = capsys.readouterr().err.splitlines()
+    assert len([line for line in lines if line.startswith("eval_dataset ")]) == 48
+    assert all("arm=history seed=36701 step=625" in line for line in lines)
+    assert "did=46913" in lines[0]
+    assert "metric=brier" in lines[0]
+    assert "status=REFUSED" in lines[1]
+    assert "primary=NA" in lines[-1]
+    assert "refused=47" in lines[-1]
+    assert "mean_rank=" in lines[-1]
+    assert "descriptor" not in "".join(lines)
+    assert any("slice=binary" in line for line in lines)
     assert report["status"] == "INCOMPLETE"
     assert report["primary"] is None
     assert len(report["refusals"]) == 47

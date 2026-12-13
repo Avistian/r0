@@ -3,6 +3,7 @@
 import argparse
 import hashlib
 import json
+import sys
 from pathlib import Path
 
 import torch
@@ -14,10 +15,58 @@ PANEL = (
 )
 
 
+def score_panel(tables, learner, target, arm, seed, step):
+    """Emit only IDs, checkpoint labels and aggregate scores to operator logs."""
+
+    def emit(event, **values):
+        def fmt(value):
+            if value is None:
+                return "NA"
+            return f"{value:.8g}" if isinstance(value, float) else str(value)
+
+        fields = " ".join(f"{key}={fmt(value)}" for key, value in values.items())
+        print(f"{event} arm={arm} seed={seed} step={step} {fields}", file=sys.stderr, flush=True)
+
+    def progress(position, row):
+        keys = (
+            "did",
+            "task",
+            "status",
+            "metric",
+            "r0",
+            "simple",
+            "boosted_tree",
+            "skill",
+            "rank",
+            "log_loss",
+        )
+        emit("eval_dataset", dataset=f"{position}/48", **{k: row[k] for k in keys if k in row})
+
+    result = comparison.evaluate_arena(tables, PANEL, learner, target=target, progress=progress)
+    for name, metrics in result["slices"].items():
+        emit("eval_slice", slice=name, **metrics)
+    emit(
+        "eval_summary",
+        status=result["status"],
+        primary=result["primary"],
+        scored=f"{result['overall']['count']}/48",
+        refused=len(result["refusals"]),
+        excluded=len(result["datasets"]) - result["overall"]["count"],
+        **result["overall"],
+    )
+    return result
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--tables", type=Path, required=True, help="Local <did>.parquet directory")
     parser.add_argument("--checkpoint", type=Path, required=True, help="Exact step-* directory")
+    parser.add_argument(
+        "--arm",
+        choices=("native", "history", "revised-split", "nine-wide", "equal-weight"),
+        default="unlabelled",
+        help="Display label only. Verify against the checkpoint manifest.",
+    )
     parser.add_argument("--target", default="target", help="Target column shared by all files")
     parser.add_argument("--device", choices=("cpu", "cuda"), default="cpu")
     parser.add_argument("--out", type=Path, required=True, help="New local JSON file")
@@ -54,7 +103,9 @@ def main() -> int:
     )
     del state
     learner.to(args.device).eval()
-    result = comparison.evaluate_arena(args.tables, PANEL, learner, target=args.target)
+    result = score_panel(
+        args.tables, learner, args.target, args.arm, identity["training_seed"], identity["step"]
+    )
     output = json.dumps(dict(**identity, **result), allow_nan=False, sort_keys=True, indent=2)
     with args.out.open("x") as stream:
         print(output, file=stream)

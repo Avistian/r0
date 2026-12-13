@@ -31,7 +31,7 @@ Specify a new output file for every evaluation.
 ```bash
 export OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
 PYTHONPATH=src python scripts/mixture367/evaluate_arena.py \
-  --tables "$TABLES" --checkpoint "$CHECKPOINT" --out arena-result.json
+  --tables "$TABLES" --checkpoint "$CHECKPOINT" --arm "$ARM" --out arena-result.json
 ```
 
 The [CLI](../../../../scripts/mixture367/evaluate_arena.py) loads verified
@@ -74,3 +74,27 @@ hashes, source hashes and baseline losses before comparing arms.
 three task types, fixed splits, compact training parity, denominator
 flags, tied ranks and a missing panel. Actual panel scores and GPU
 performance are **NOT MEASURED**.
+
+## Watch evaluation in worker logs
+
+Set `ARM` to native, history, revised-split, nine-wide or equal-weight.
+The arm is a display label. Verify the checkpoint digest against the
+arm's training receipt. The script reads seed and update from that
+checkpoint. Run the evaluation command for each desired retained step
+and arm with a fresh output path and stderr visible. This is a separate
+operator step after checkpoint publication. Only update 2,500 counts for
+the lock-in decision.
+
+Each `eval_dataset` line shows position, dataset ID, task, status and
+available losses and skill. A refused table has no score. A nonpositive
+baseline gap shows `NONPOSITIVE_DENOMINATOR` and skill `NA`.
+The eight `eval_slice` lines cover the task types, width, missingness
+and large tables. The last `eval_summary` line includes task-balanced
+primary skill, coverage, exclusions, refusals, mean Brier, log loss,
+RMSE, win rate and mean rank. `primary=NA` prevents selection on an
+incomplete panel. The separate mean skill over all valid datasets
+weights each dataset equally. It is not the primary score.
+
+The script flushes stderr immediately. It never writes raw rows, targets,
+prediction vectors, local paths or exception text into progress lines.
+Keep the separate JSON record for exact values, refusal details and hashes.
