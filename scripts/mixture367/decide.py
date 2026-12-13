@@ -6,6 +6,7 @@ import hashlib
 import json
 import math
 import re
+import zipfile
 from decimal import Decimal
 from pathlib import Path
 
@@ -298,7 +299,7 @@ def select(packet, root, result, observed, per_arm):
     )
 
 
-def decision(packet, root):
+def _calculate(packet, root):
     require(
         isinstance(packet, dict) and set(packet) <= {"probe", "draws", "S1", "S2", "s2_approval"},
         "unexpected packet fields",
@@ -346,17 +347,43 @@ def decision(packet, root):
     return select(packet, root, result, observed, per_arm)
 
 
+def decision(packet, root, *, fixture=False):
+    from linked367 import verify
+
+    links = verify(packet, root, SEEDS, DRAWS, fixture=fixture)
+    result = _calculate(packet, root)
+    if fixture:
+        return dict(status="FIXTURE_ONLY", simulation=result)
+    return dict(result, kind="experiment", proofs=links)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("packet", type=Path)
+    parser.add_argument(
+        "--fixture", action="store_true", help="Unlinked arithmetic simulation only"
+    )
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
     raw = args.packet.read_bytes()
     try:
-        result = decision(json.loads(raw, object_pairs_hook=unique), args.packet.parent)
+        result = decision(
+            json.loads(raw, object_pairs_hook=unique), args.packet.parent, fixture=args.fixture
+        )
         result.update(packet_sha256=hashlib.sha256(raw).hexdigest(), launch_authorized=False)
         output = json.dumps(result, indent=2, sort_keys=True, allow_nan=False)
-    except (ValueError, KeyError, TypeError, OSError, ArithmeticError) as error:
+    except (
+        ValueError,
+        csv.Error,
+        zipfile.BadZipFile,
+        KeyError,
+        TypeError,
+        OSError,
+        ArithmeticError,
+        IndexError,
+        AttributeError,
+        RuntimeError,
+    ) as error:
         result = dict(status="INVALID", reason=str(error), launch_authorized=False)
         output = json.dumps(result, indent=2)
     with args.out.open("x") as stream:

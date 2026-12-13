@@ -62,7 +62,7 @@ def load(root, entry, arm, seed, specs, common, seen):
     require(
         run not in seen
         and checkpoint not in seen
-        and cost["arm"] == arm
+        and doc.get("arm", arm) == cost["arm"] == arm
         and cost["run_id"] == run
         and cost["status"] == "MEASURED",
         "duplicate or unmatched run",

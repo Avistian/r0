@@ -60,12 +60,16 @@ def packet(root: Path) -> DOC:
     }
 
 
-def decide(root: Path, doc: DOC, monkeypatch: pytest.MonkeyPatch) -> DOC:
+def decide(root: Path, doc: DOC, monkeypatch: pytest.MonkeyPatch, *, fixture: bool = True) -> DOC:
     path, out = root / "packet.json", root / "report.json"
     path.write_text(json.dumps(doc))
     out.unlink(missing_ok=True)
     cli = ROOT / "scripts/mixture367/decide.py"
-    monkeypatch.setattr(sys, "argv", [str(cli), str(path), "--out", str(out)])
+    monkeypatch.setattr(sys, "path", [str(cli.parent), *sys.path])
+    args = [str(cli), str(path), "--out", str(out)]
+    if fixture:
+        args.append("--fixture")
+    monkeypatch.setattr(sys, "argv", args)
     exit_code = 0
     try:
         runpy.run_path(str(cli), run_name="__main__")
@@ -73,6 +77,10 @@ def decide(root: Path, doc: DOC, monkeypatch: pytest.MonkeyPatch) -> DOC:
         exit_code = error.code
     result = json.loads(out.read_text())
     assert exit_code == (2 if result["status"] == "INVALID" else 0)
+    if fixture and not exit_code:
+        assert result["status"] == "FIXTURE_ONLY"
+        assert "winner" not in result
+        return dict(result["simulation"], launch_authorized=False)
     return result
 
 
@@ -437,4 +445,17 @@ def test_consistent_but_unregistered_training_seeds_are_invalid(
         payload = json.loads((tmp_path / entry["evaluation"]).read_text())
         payload["training_config"]["seed"] = payload["training_seed"] = 36703
         rewrite(tmp_path, entry, payload)
+    assert decide(tmp_path, doc, monkeypatch)["status"] == "INVALID"
+
+
+def test_unlinked_packet_cannot_rank_an_arm(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    doc = screen(tmp_path)
+    doc["S1"]["history"] = run_record(tmp_path, "history", (0.8,) * 3)
+    result = decide(tmp_path, doc, monkeypatch, fixture=False)
+    assert result["status"] == "INVALID"
+    assert "winner" not in result
+    assert "proof" in result["reason"]
+    doc["probe"]["proof"] = "proof.json"
     assert decide(tmp_path, doc, monkeypatch)["status"] == "INVALID"

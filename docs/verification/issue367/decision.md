@@ -25,19 +25,21 @@ packet = fixtures["screen"](root)
 packet["S1"]["history"] = fixtures["run_record"](root, "history", (0.48, 0.54, 0.54))
 (root / "packet.json").write_text(json.dumps(packet, indent=2))
 PY
-python scripts/mixture367/decide.py "$work/packet.json" --out "$work/result.json"
+python scripts/mixture367/decide.py "$work/packet.json" --out "$work/result.json" --fixture
 ```
 
 With this fixture native has Skill 0.50 and History has 0.52. Its
 binary delta is exactly −0.02, so it remains eligible. The example
-returns `SELECTED S1_LEAD` for History. This is a mechanics test only.
+returns `FIXTURE_ONLY`. The nested `simulation` shows how History would
+win under S1. This option rejects linked evidence. Omit it for decisions.
 
 ## Build the packet in three phases
 
 Use local files under the packet directory. All paths are relative to
-it. Each `receipt` or `evaluation` path has a sibling field with
+it. Each `proof`, `receipt` or `evaluation` path has a sibling field with
 `_sha256` appended to the key, containing the lowercase SHA-256 of
-the original file bytes.
+the original file bytes. Every entry, including the probe, requires
+`proof` and `proof_sha256` as described below.
 
 1. **Price before screening.** Supply `probe` with `receipt` and
    `receipt_sha256`, plus `draws` mapping each arm to its frozen
@@ -46,7 +48,7 @@ the original file bytes.
    Preserve every proposal and refusal in the preparation ledger.
    Stop on shortages. Never retry into a complete panel or substitute
    another family. The probe receipt records
-   `status="MEASURED"`, `updates=200`, `batch_datasets=4`,
+   `arm`, `run_id`, `status="MEASURED"`, `updates=200`, `batch_datasets=4`,
    `rows=4096`, `context_rows=3072`, `max_features=512`, elapsed
    `seconds`, total `observed_usd`, whole-host `usd_per_hour`,
    `rate_source` and `extra_usd_per_run` for costs outside the timed
@@ -62,7 +64,7 @@ the original file bytes.
    checkpoint. Each cost receipt supplies `status="MEASURED"`, `arm`,
    the matching `run_id` and total `observed_usd`. Include all costs,
    including retries, in the amount attributed to each run. Reconcile
-   against the #34 ledger separately. The observed total including
+   against the #34 ledger in the proof. The observed total including
    the probe is subject to the same $65 ceiling. Retain all other
    checkpoint evaluations separately.
 3. **Break ties.** When the report lists `s2_required`, preserve
@@ -75,6 +77,50 @@ the original file bytes.
    no spending authority. Both estimated and observed
    S2 cost must fit that separate approval. The approval reference is
    recorded by the operator and bound to the screening packet hash.
+
+## Bind each entry to retained evidence
+
+[The verifier](../../../scripts/mixture367/linked367.py) reads a proof
+JSON object with `kind="experiment"` and four path fields. Each path
+requires its own `_sha256` sibling. Resolve all four from the packet
+directory, even if the proof is in a subdirectory.
+
+- `published` points to the READY publication. Preserve adjacent
+  `selection.jsonl` and `ready/schedule.json`. The verifier checks the
+  attempted draws, refusals, slots and task identities. It does not
+  reload the prepared table payloads.
+- `audit` points to the PACKED result with that publication digest
+  and the full active-width histogram.
+- `measurement` points to the completed pilot's `measurement.json`.
+  Preserve adjacent `consumption-<i>/events.jsonl`,
+  `training/attempts/<attempt>/trace.jsonl` and all retained directories
+  under `training/checkpoints/`. The verifier follows the acknowledged
+  tasks through resumes, loads the checkpoints on CPU and fingerprints
+  the final model. Use seed 36701 and batch four for the timed probe.
+  Keep any batch-eight diagnostic separate and include its cost in
+  the budget review.
+- `budget_ledger` points to the frozen #34 `results/budget-ledger.csv`.
+  Keep the referenced files under `results/runs/`. [Reconciliation](../../../scripts/mixture367/pilot_costs.py)
+  sums all six observed charge categories for that run ID across
+  interrupted, failed and completed attempts. The completed record
+  must match the final checkpoint manifest, configuration and training
+  seed. Unknown charges block a decision. A missing settlement remains
+  `UNKNOWN`. This check cannot detect unrecorded spending outside the
+  submitted ledger or authenticate provider records.
+
+For each screen or tie run pass the matching `--arm` to Step 0d.
+An explicit `unlabelled` value fails. Older reports without the field
+still require the matching run, checkpoint and weights. If a report
+declares `query_evidence`, also supply `queries` in the proof. This
+private file's digest comes from the evaluation report. The verifier
+checks the file against the report and returns only its digest. Use
+the separate #401 query audit to recompute scores from predictions.
+Keep all private files local.
+
+[CPU linkage tests](../../../tests/comparison/test_linked367.py)
+exercise the joins with synthetic measurements and a locally serialized
+untrained learner. A consistent packet alone cannot establish that an
+experiment took place.
 
 ## What decides
 

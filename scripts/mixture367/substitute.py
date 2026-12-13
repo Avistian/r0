@@ -25,8 +25,6 @@ def fingerprint(obj):
 
 
 def inventory(root, entry):
-    fields = {"published", "published_sha256", "family", *FACTORS}
-    require(set(entry) in (fields, fields | {"shape_filter"}), "unknown schedule controls")
     receipt = record(root, entry, "published")
     folder = Path(entry["published"]).parent
     require(
@@ -173,6 +171,9 @@ def analyze(root, plan):
     component = plan["component"]
     factor = plan["factor"]
     require(component in COMPONENTS and factor in FACTORS, "unknown component or factor")
+    for entry in (plan["reference"], plan["donor"]):
+        fields = {"published", "published_sha256", "family", *FACTORS}
+        require(set(entry) in (fields, fields | {"shape_filter"}), "unknown schedule controls")
     reference, base, reference_sources = inventory(root, plan["reference"])
     donor, source, donor_sources = inventory(root, plan["donor"])
     require(
