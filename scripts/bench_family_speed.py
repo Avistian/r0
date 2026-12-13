@@ -20,8 +20,11 @@ def worker(case: dict[str, Any]) -> dict[str, Any]:
     from r0.modules import priors as p
 
     started = time.monotonic()
+    profile = case.get("production_profile", "original")
+    if case["limits"] != "production" and profile != "original":
+        raise ValueError("production profile requires production limits")
     catalog = (
-        g.production_family_components()
+        g.production_family_components(profile=profile)
         if case["limits"] == "production"
         else g.dataset_family_components()
     )
@@ -88,7 +91,7 @@ def worker(case: dict[str, Any]) -> dict[str, Any]:
                 }
             archive = {"status": "COMPLETED", "bytes": receipt.size_bytes, "members": members}
     finished = time.monotonic()
-    return {
+    result = {
         **case,
         "status": "COMPLETED",
         "training_eligible": item.training_eligible,
@@ -103,10 +106,17 @@ def worker(case: dict[str, Any]) -> dict[str, Any]:
             "archive": finished - hashed,
             "total_after_import": finished - started,
         },
-        "peak_rss_bytes": resource.getrusage(resource.RUSAGE_SELF).ru_maxrss * 1024,
         "memory_estimate": "NOT_MEASURED: public generation receipt has no aggregate estimate",
         "archive": archive,
     }
+    if case["family"].startswith("graph/"):
+        recipe = json.loads(task.recipe_json)["recipe"]
+        admission = recipe.get("graph", {}).get("admission", {})
+        if admission.get("version") in ("joint-graph-admission-v1", "joint-graph-admission-v2"):
+            result["graph_admission"] = admission
+            result["memory_estimate"] = "graph_admission.planned_working_bytes (joint graph only)"
+    result["peak_rss_bytes"] = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss * 1024
+    return result
 
 
 def run_case(case: dict[str, Any], timeout: float) -> dict[str, Any]:
@@ -172,6 +182,9 @@ def main() -> None:
         "--families", default="graph/lin,graph/tree,graph/em,graph/motif,graph/mlp"
     )
     families.add_argument("--all-families", action="store_true")
+    parser.add_argument(
+        "--production-profile", choices=("original", "calibrated-graph-v1"), default="original"
+    )
     parser.add_argument("--sizes", help="Comma separated rows x features, e.g. 256x16,1024x64")
     parser.add_argument("--rows", type=int, default=1024)
     parser.add_argument("--features", type=int, default=64)
@@ -196,6 +209,8 @@ def main() -> None:
             }
         print(json.dumps(result, sort_keys=True))
         return
+    if args.production_profile != "original" and args.limits != "production":
+        parser.error("--production-profile requires --limits production")
     if args.out is None or min(args.seeds, args.timeout, args.rss_mib) <= 0:
         parser.error("--out and positive seeds, timeout, RSS cap are required")
     from r0.modules import generation as g
@@ -231,11 +246,17 @@ def main() -> None:
         "summary": [],
     }
     args.out.parent.mkdir(parents=True, exist_ok=True)
+    controls = (
+        {"production_profile": args.production_profile}
+        if args.production_profile != "original"
+        else {}
+    )
     for name in names:
         for rows, features in sizes:
             results: list[dict[str, Any]] = []
             for seed in range(args.seed_start, args.seed_start + args.seeds):
                 case = dict(
+                    **controls,
                     family=name,
                     rows=rows,
                     features=features,

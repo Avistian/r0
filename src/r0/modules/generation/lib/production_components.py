@@ -17,7 +17,7 @@ def production_family_components(*, profile: str = "original") -> dict[str, Any]
     The opt-in bounded-activations-v1 profile changes eligible base geometry
     activation laws; it is not an all-family finite-output guarantee.
     """
-    if profile not in ("original", "bounded-activations-v1"):
+    if profile not in ("original", "bounded-activations-v1", "calibrated-graph-v1"):
         raise ValueError("unknown production profile")
     catalog = dataset_family_components()
     limits = asdict(p.CausalLimits(parameters=8_000_000, working_bytes=8 * 1024**3))
@@ -65,6 +65,20 @@ def production_family_components(*, profile: str = "original") -> dict[str, Any]
     catalog["graph/source-i2"]["adaptations"].append(
         "I2 node-count prior range 2..8 instead of 2..32; bounded production adaptation"
     )
+    if profile == "calibrated-graph-v1":
+        for entry in catalog.values():
+            entry["production_profile"] = profile
+            controls = entry["mechanism"].get("construction", {}).get("controls", {})
+            source = controls.get("source", controls)
+            if (
+                source.get("topology") in ("geometry", "attachment-geometry", "motif-geometry")
+                and "composition" not in source
+                and "pipeline_prior" not in source
+            ):
+                source["version"] = "geometry-graph-calibrated-v1"
+                entry["adaptations"].append("Account separately for graph fit and emission peaks")
+            else:
+                entry["adaptations"].append("This family's resource policy is unchanged")
     if profile == "bounded-activations-v1":
         i2_entry = catalog["graph/source-i2"]
         aggregate_limits = {**limits, "working_bytes": 16 * 1024**3}

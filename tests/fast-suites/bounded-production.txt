@@ -1,2 +1,3 @@
 tests/priors/test_bounded_activations.py
 tests/generation/test_bounded_production_profile.py
+tests/generation/test_calibrated_graph_profile.py
