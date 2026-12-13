@@ -53,13 +53,14 @@ def _snapshot(request: SplitRequest, raw: Raw) -> Raw:
     return x, y
 
 
-def _signal(job: tuple[int, Raw]) -> tuple[int, float]:
+def _signal(
+    job: tuple[int, Raw], *, train: int = 410, context: int = _CONTEXT
+) -> tuple[int, float]:
     from sklearn.ensemble import ExtraTreesClassifier, ExtraTreesRegressor  # pyright: ignore[reportMissingTypeStubs]
 
     i, (x, y) = job
-    train = 410
-    z = mixture_numeric(x[:_CONTEXT], train)
-    labels = y[:_CONTEXT].astype(int if i % 3 else float)
+    z = mixture_numeric(x[:context], train)
+    labels = y[:context].astype(int if i % 3 else float)
     if i % 3:
         baseline = np.bincount(labels[:train]).argmax()
         errors = np.count_nonzero(labels[train:] != baseline)
@@ -103,16 +104,16 @@ def _route(
     return plan
 
 
-def _shaped(x: Array, i: int, mode: str) -> Array:
+def _shaped(x: Array, i: int, mode: str, *, context: int = _CONTEXT) -> Array:
     rng = np.random.default_rng([37205, i])
     x = x.astype(float, copy=True)
     cols = rng.permutation(x.shape[1])
     if mode == "narrow":
         return x[:, cols[: int(rng.integers(2, 5))]]
-    z = mixture_numeric(x, _CONTEXT)
+    z = mixture_numeric(x, context)
     if mode == "tail":
         for col in cols[: max(1, int(0.7 * len(cols)))]:
-            if len(np.unique(x[:_CONTEXT, col])) > 10:
+            if len(np.unique(x[:context, col])) > 10:
                 x[:, col] = np.expm1(np.clip(z[:, col] * rng.uniform(0.5, 1.4), -6, 6))
     else:
         selected = cols[1 : 1 + max(1, len(cols) // 2)]
