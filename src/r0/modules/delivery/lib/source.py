@@ -8,6 +8,7 @@ from pathlib import Path
 
 from r0.modules.delivery.lib.contracts import Manifest, TaskSpec, digest
 from r0.modules.delivery.lib.events import Events, content_digest
+from r0.modules.delivery.lib.mixture import PreparedEntry, PreparedSchedule, schedule
 from r0.modules.delivery.lib.store import TaskStore
 from r0.modules.episodes import CompactEpisode, Episode
 from r0.modules.generation import generate_requested_task, task_matches_request
@@ -17,7 +18,7 @@ from r0.modules.priors import TrainingTask
 class DeliverySource:
     def __init__(
         self,
-        manifest: Manifest,
+        manifest: Manifest | PreparedSchedule,
         out: Path,
         *,
         workers: int = 1,
@@ -44,6 +45,10 @@ class DeliverySource:
         self.events = Events(out / "events.jsonl")
         if mode not in ("stream", "saved", "cache"):
             raise ValueError("unknown delivery mode")
+        if isinstance(manifest, PreparedSchedule) and (
+            not prepared_only or episode_reader is not None
+        ):
+            raise ValueError("prepared mixture requires its own saved reader")
         if prepared_only and mode != "saved":
             raise ValueError("prepared-only consumption requires saved mode")
         if episode_reader is not None and not prepared_only:
@@ -62,10 +67,10 @@ class DeliverySource:
         )
         self.prepared = False
         self.cursor = self.submitted = 0
-        self.pending: list[tuple[TaskSpec, Episode | CompactEpisode]] | None = None
-        self.waiting: deque[tuple[TaskSpec, Future[TrainingTask | Episode | CompactEpisode]]] = (
-            deque()
-        )
+        self.pending: list[tuple[TaskSpec | PreparedEntry, Episode | CompactEpisode]] | None = None
+        self.waiting: deque[
+            tuple[TaskSpec | PreparedEntry, Future[TrainingTask | Episode | CompactEpisode]]
+        ] = deque()
         self.pool: ThreadPoolExecutor | None = None
         self.closed = False
         self.last_wait = 0.0
@@ -82,7 +87,9 @@ class DeliverySource:
             }
         )
 
-    def _generate(self, spec: TaskSpec, exposure: int) -> TrainingTask:
+    def _generate(self, spec: TaskSpec | PreparedEntry, exposure: int) -> TrainingTask:
+        if isinstance(spec, PreparedEntry):
+            raise ValueError("no generation for prepared tasks")
         start, cpu = time.monotonic(), time.thread_time()
         self.events.emit("proposed", key=spec.identity, exposure=exposure, stratum=spec.stratum)
         try:
@@ -115,7 +122,11 @@ class DeliverySource:
             )
             raise
 
-    def _read_prepared(self, spec: TaskSpec) -> TrainingTask | Episode | CompactEpisode:
+    def _read_prepared(
+        self, spec: TaskSpec | PreparedEntry
+    ) -> TrainingTask | Episode | CompactEpisode:
+        if isinstance(spec, PreparedEntry):
+            return spec.read()
         if self.episode_reader is not None:
             return self.episode_reader(spec)
         task = self.store.get(spec.identity, touch=False)
@@ -127,8 +138,10 @@ class DeliverySource:
         if self.prepared:
             return
         if self.prepared_only:
-            if self.episode_reader is None and any(
-                spec.identity not in self.store.entries for spec in self.manifest.tasks
+            if (
+                not isinstance(self.manifest, PreparedSchedule)
+                and self.episode_reader is None
+                and any(spec.identity not in self.store.entries for spec in self.manifest.tasks)
             ):
                 raise ValueError("missing prepared inventory; generation is disabled")
             self.prepared = True
@@ -177,7 +190,7 @@ class DeliverySource:
         start = time.monotonic()
         self.prepare()
         self._fill()
-        pending: list[tuple[TaskSpec, Episode | CompactEpisode]] = []
+        pending: list[tuple[TaskSpec | PreparedEntry, Episode | CompactEpisode]] = []
         episodes: list[Episode | CompactEpisode] = []
         for offset in range(self.batch_datasets):
             spec, future = self.waiting.popleft()
@@ -185,7 +198,7 @@ class DeliverySource:
             if isinstance(task, (Episode, CompactEpisode)):
                 episode, content = task, None
             else:
-                if not task_matches_request(task, spec.request):
+                if isinstance(spec, PreparedEntry) or not task_matches_request(task, spec.request):
                     raise ValueError("retained task differs from the scheduled request")
                 if self.mode == "cache":
                     self.store.put(spec.identity, task)
@@ -267,3 +280,29 @@ class DeliverySource:
             self.pool.shutdown(wait=True, cancel_futures=True)
         self.waiting.clear()
         self.pending = None
+
+
+def open_prepared_mixture(
+    folder: Path,
+    *,
+    schedule_sha256: str,
+    recipe_sha256: str,
+    consumption_out: Path,
+    storage_bytes: int,
+    workers: int = 1,
+    prefetch: int = 2,
+    batch_datasets: int = 1,
+) -> DeliverySource:
+    """Open a pinned ready directory. Keep source events outside the immutable data."""
+    if consumption_out.resolve().is_relative_to(folder.resolve()):
+        raise ValueError("consumption evidence must be outside the mixture")
+    manifest = schedule(folder, schedule_sha256, recipe_sha256, storage_bytes)
+    return DeliverySource(
+        manifest,
+        consumption_out,
+        mode="saved",
+        prepared_only=True,
+        workers=workers,
+        prefetch=prefetch,
+        batch_datasets=batch_datasets,
+    )
