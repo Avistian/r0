@@ -80,7 +80,7 @@ def collect(args, folder, rows, stats):
             args.arm in p.SPLIT
             or (args.arm == "history" and r["family"] == "graph-augmented" and i % 3)
         ):
-            r["signal"] = p.signal(r, x, y)
+            r["signal"] = p.signal(r, x, y, fp32=args.fp32)
         r["seconds"] = time.monotonic() - start
     if args.arm in p.RANKED and any(r["failure"] for r in rows):
         raise ValueError("incomplete upstream inventory")
@@ -98,14 +98,19 @@ def stage(args, folder, rows, stats):
         try:
             if control:
                 r["operation"] = "control"
-                table = p.CONTROL.draw(i)
+                table = (p.CONTROL_FP32 if args.fp32 else p.CONTROL).draw(i)
                 r["source_sha256"] = digest(table.x.tobytes() + table.y.tobytes())
             else:
                 source = folder / f"{i}.npz"
                 x, y = read_source(source, r)
                 stats["raw_bytes"] -= source.stat().st_size
                 source.unlink()
-                table = p.render(args.arm, r, x, y)
+                table = p.render(args.arm, r, x, y, fp32=args.fp32)
+            if args.fp32 and (
+                table.x.dtype != np.float32
+                or table.y.dtype != (np.int64 if table.classification else np.float32)
+            ):
+                raise ValueError("pilot requires FP32 features and regression targets")
             if (
                 table.x.shape[0] != p.ROWS
                 or table.context != p.CONTEXT
@@ -123,7 +128,12 @@ def stage(args, folder, rows, stats):
                 r["failure"] = "quality"
                 continue
             if args.arm in p.RANKED:
-                r["features"] = dict(zip(KEYS, _features(table), strict=True))
+                if args.fp32:
+                    from pilot_rank import features
+
+                    r["features"] = features(table)
+                else:
+                    r["features"] = dict(zip(KEYS, _features(table), strict=True))
             episode = table.episode()
             r.update(task_type=episode.task_type, classes=len(episode.classes))
         except (ValueError, RuntimeError, ArithmeticError, TimeoutError) as error:
@@ -134,7 +144,12 @@ def stage(args, folder, rows, stats):
         start = time.monotonic()
         path = folder / f"{table.identity}.npz"
         used = stats["raw_bytes"] + stats["staged_bytes"]
-        d.write_episode(path, episode, available_bytes=args.storage_bytes - used)
+        d.write_episode(
+            path,
+            episode,
+            available_bytes=args.storage_bytes - used,
+            version="compact-episode-fp32-v1" if args.fp32 else None,
+        )
         r.update(sha256=digest(path.read_bytes()), size=path.stat().st_size)
         stats["staged_bytes"] += r["size"]
         stats["peak_bytes"] = max(stats["peak_bytes"], used + r["size"])
@@ -143,6 +158,7 @@ def stage(args, folder, rows, stats):
 
 def prepare(args):
     started = time.monotonic()
+    recipe = p.recipe(args.arm, fp32=args.fp32)
     rows = p.plan(args.arm, args.block)
     for r in rows:
         r.update(
@@ -174,12 +190,14 @@ def prepare(args):
                 p.upstream.install(args.upstream.resolve())
                 collect(args, root, rows, stats)
             if args.arm in p.RANKED:
-                panels = p.reference(args.arm, args.library, [r["source_sha256"] for r in rows])
+                panels = p.reference(
+                    args.arm, args.library, [r["source_sha256"] for r in rows], fp32=args.fp32
+                )
             stage(args, root, rows, stats)
             hashes = [r["source_sha256"] for r in rows if r["source_sha256"]]
             if len(set(hashes)) != len(hashes):
                 raise ValueError("duplicate source within inventory")
-            selected = p.select(args.arm, rows, panels)
+            selected = p.select(args.arm, rows, panels, fp32=args.fp32)
             for r in rows:
                 if r["address"] in selected:
                     name = r["identity"] + ".npz"
@@ -193,13 +211,16 @@ def prepare(args):
             print(json.dumps(r, allow_nan=False), file=stream)
     receipt = dict(
         arm=args.arm,
+        **({"version": p.FP32_VERSION} if args.fp32 else {}),
         block=args.block,
-        recipe=p.recipe(args.arm),
+        recipe=recipe,
         status="READY" if reason is None else "HOLD",
         reason=reason,
         rows=p.ROWS,
         context=p.CONTEXT,
-        source=p.CONTROL.identity if args.arm == "equal-weight" else p.upstream.ARCHIVE,
+        source=(p.CONTROL_FP32 if args.fp32 else p.CONTROL).identity
+        if args.arm == "equal-weight"
+        else p.upstream.ARCHIVE,
         library_sha256=p.LIBRARY_SHA256 if args.arm in p.RANKED else None,
         proposals=len(rows),
         attempts=sum(r["attempted"] for r in rows),
@@ -218,6 +239,11 @@ def prepare(args):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--fp32",
+        action="store_true",
+        help="prepare a fresh FP32 inventory outside the frozen pilot",
+    )
     parser.add_argument("--arm", choices=p.ARMS, required=True)
     parser.add_argument("--block", type=int, required=True)
     parser.add_argument("--storage-bytes", type=int, required=True)
@@ -225,6 +251,8 @@ def main(argv=None):
     parser.add_argument("--upstream", type=Path)
     parser.add_argument("--library", type=Path)
     args = parser.parse_args(argv)
+    if args.fp32 and args.arm == "revised-split":
+        parser.error("revised-split is excluded from FP32 preparation")
     if os.environ.get("PYTHONHASHSEED") != "0":
         parser.error("set PYTHONHASHSEED=0")
     if args.arm != "equal-weight" and not args.upstream:

@@ -95,14 +95,18 @@ class TabICLFilterStatistics:
 
 
 def filter_statistics(
-    outputs: NDArray[np.float32], oob: NDArray[np.float64], options: TabICLFilterOptions
+    outputs: NDArray[np.float32],
+    oob: NDArray[np.float32 | np.float64],
+    options: TabICLFilterOptions,
+    *,
+    fp32: bool = False,
 ) -> TabICLFilterStatistics:
     """NaN-only OOB masking; fixed bootstrap seed/count and source gate ordering."""
     if (
         outputs.ndim != 2
         or oob.shape != outputs.shape
         or outputs.dtype != np.float32
-        or oob.dtype != np.float64
+        or oob.dtype != (np.float32 if fp32 else np.float64)
         or not np.isfinite(outputs).all()
         or np.isinf(oob).any()
     ):
@@ -118,7 +122,9 @@ def filter_statistics(
     model_errors = ((outputs[mask] - oob[mask]) ** 2).sum(axis=1)
     improvement = base_errors - model_errors
     indices = np.random.default_rng(0).integers(0, len(improvement), size=(200, len(improvement)))
-    pvalue = float(np.mean(improvement[indices].mean(axis=1) <= 0.0))
+    pvalue = float(
+        np.mean(improvement[indices].mean(axis=1) <= 0.0, dtype=np.float32 if fp32 else np.float64)
+    )
     base, model = float(base_errors.mean()), float(model_errors.mean())
     if not np.isfinite([base, model]).all():
         raise ValueError("filter error arithmetic overflow")
