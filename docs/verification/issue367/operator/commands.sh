@@ -50,7 +50,7 @@ HASHES
 # Upload the panel. Require all hashes to round-trip.
 # paid python scripts/stage_tabarena_panel.py --out "$TABLES"
 
-# Preview or upload one pool and verify its hashes.
+# Execute shows Hashing, Upload and Verify. Wait for VERIFIED before training.
 pool() { python "$K/upload_pool.py" --arm "$1" --pool "$2/$1/pool" "${@:3}"; }
 # Inspect the native manifest, then publish only that pool.
 # pool native "$POOLS" --dry-run

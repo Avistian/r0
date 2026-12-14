@@ -75,6 +75,18 @@ python scripts/mixture367/upload_pool.py --arm "$arm" --pool "$POOLS/$arm/pool" 
 # approved && python scripts/mixture367/upload_pool.py --arm "$arm" --pool "$POOLS/$arm/pool" --execute
 ```
 
+The existing `paid pool native "$POOLS" --execute` call shows three progress
+bars on stderr. **Hashing** checks local files. **Upload** advances after
+Modal confirms each batch of up to 64 files. **Verify** advances after each
+download matches the local SHA-256. Percentages count files. MiB and MiB/s
+show completed file sizes and average throughput, including any deduplication.
+ETA estimates remaining minutes and seconds from the completed file count.
+
+A slow batch can leave the upload bar stationary. An interruption can leave
+completed batches on the volume. The publication goes in the last batch.
+Wait for `VERIFIED` before using the pool. Logs get periodic lines instead
+of a redrawn bar. Append `--no-progress` to suppress them.
+
 The helper checks the S1 publication against [pins.json](../../docs/verification/issue367/assembly/supply/pins.json)
 and validates the ledger, schedule and scheduled payloads before transfer.
 It uploads only `pool/published.json`, `pool/selection.jsonl`, the files in

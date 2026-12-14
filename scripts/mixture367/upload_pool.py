@@ -5,6 +5,9 @@ import hashlib
 import json
 import os
 import re
+import sys
+import time
+from itertools import batched
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
@@ -18,7 +21,60 @@ def sha(path):
         return hashlib.file_digest(stream, "sha256").hexdigest()
 
 
-def inventory(root, arm, pin, seed):
+class Progress:
+    """Report completed files, never work merely queued with the SDK."""
+
+    def __init__(self, label, sizes, enabled):
+        self.label = label
+        self.sizes = sizes
+        self.enabled = enabled
+        self.terminal = sys.stderr.isatty()
+        self.start = time.monotonic()
+        self.last = self.start
+        self.percent = -1
+        self.width = 0
+        self.count = self.done = 0
+        self.advance(())
+
+    def advance(self, names):
+        if not self.enabled:
+            return
+        self.count += len(names)
+        self.done += sum(self.sizes[name] for name in names)
+        total = len(self.sizes)
+        percent = self.count * 100 // total
+        now = time.monotonic()
+        if self.percent >= 0 and self.count < total:
+            if self.terminal:
+                if now - self.last < 0.2:
+                    return
+            elif percent // 5 == self.percent // 5 and now - self.last < 15:
+                return
+        self.last, self.percent = now, percent
+        filled = percent * 14 // 100
+        bar = "#" * filled + "-" * (14 - filled)
+        mib = self.done / 2**20
+        elapsed = max(now - self.start, 0.001)
+        eta = "--:--"
+        if self.count:
+            minutes, seconds = divmod(round(elapsed * (total - self.count) / self.count), 60)
+            eta = f"{minutes:02}:{seconds:02}"
+        line = (
+            f"{self.label:<7} [{bar}] {percent:3}% {self.count}/{total} "
+            f"{mib:.0f} MiB {mib / elapsed:.1f} MiB/s ETA {eta}"
+        )
+        if self.terminal:
+            line = line.ljust(self.width)
+            self.width = len(line)
+        print(
+            line,
+            file=sys.stderr,
+            end="\r" if self.terminal and self.count < total else "\n",
+            flush=True,
+        )
+
+
+def inventory(root, arm, pin, seed, *, progress=False):
     ready = root / "ready"
     if root.is_symlink() or ready.is_symlink() or not ready.is_dir():
         raise ValueError("invalid pool root or ready directory")
@@ -35,6 +91,9 @@ def inventory(root, arm, pin, seed):
             raise ValueError("expected regular pool file")
         files[name] = path
 
+    hashing = Progress(
+        "Hashing", {name: path.stat().st_size for name, path in files.items()}, progress
+    )
     raw = publication.read_bytes()
     if not pin or hashlib.sha256(raw).hexdigest() != pin:
         raise ValueError("published.json differs from pin")
@@ -61,6 +120,7 @@ def inventory(root, arm, pin, seed):
     for name, path in files.items():
         if name not in digests:
             digests[name] = sha(path)
+        hashing.advance((name,))
     tasks = json.loads(schedule_raw)["tasks"]
     if not tasks:
         raise ValueError("empty pool schedule")
@@ -98,6 +158,7 @@ def main(argv=None, *, pins=PINS, uploader=None):
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument("--arm", choices=ARMS, required=True)
     parser.add_argument("--pool", type=Path, required=True)
+    parser.add_argument("--no-progress", action="store_true", help="Suppress progress on stderr")
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--execute", action="store_true")
     mode.add_argument("--dry-run", action="store_true")
@@ -116,7 +177,10 @@ def main(argv=None, *, pins=PINS, uploader=None):
         pin = args.s2_sha256
     else:
         pin = json.loads(pins.read_bytes()).get(args.arm)
-    files, digests = inventory(args.pool, args.arm, pin, 36702 if args.s2 else 36701)
+    progress = args.execute and not args.no_progress
+    files, digests = inventory(
+        args.pool, args.arm, pin, 36702 if args.s2 else 36701, progress=progress
+    )
     manifest = "".join(f"{digest}  {name}\n" for name, digest in digests.items())
     if not args.execute:
         print(f"DRY RUN {ENVIRONMENT} {volume}")
@@ -132,13 +196,23 @@ def main(argv=None, *, pins=PINS, uploader=None):
         path.write_bytes(manifest.encode())
         files["pool/manifest.sha256"] = path
         digests["pool/manifest.sha256"] = sha(path)
-        uploader.upload(files)
+        sizes = {name: path.stat().st_size for name, path in files.items()}
+        uploading = Progress("Upload", sizes, progress)
+        # put_file only queues work. The batch context must exit successfully
+        # before any files in it can be counted. Publish the receipt last.
+        publication = files.pop("pool/published.json")
+        files["pool/published.json"] = publication
+        for names in batched(files, 64):
+            uploader.upload({name: files[name] for name in names})
+            uploading.advance(names)
+    verifying = Progress("Verify", sizes, progress)
     for name, expected in digests.items():
         downloaded = hashlib.sha256()
         for block in uploader.download(name):
             downloaded.update(block)
         if downloaded.hexdigest() != expected:
             raise ValueError(f"download hash mismatch for {name}")
+        verifying.advance((name,))
     print(f"VERIFIED {ENVIRONMENT} {volume} {len(files)} files")
 
 
