@@ -1,0 +1,146 @@
+"""Plan or explicitly upload one pinned #367 arm to an isolated Modal volume."""
+
+import argparse
+import hashlib
+import json
+import os
+import re
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+PINS = Path(__file__).resolve().parents[2] / "docs/verification/issue367/assembly/supply/pins.json"
+ARMS = ("native", "history", "nine-wide", "equal-weight")
+ENVIRONMENT = "r0-367"
+
+
+def sha(path):
+    with path.open("rb") as stream:
+        return hashlib.file_digest(stream, "sha256").hexdigest()
+
+
+def inventory(root, arm, pin, seed):
+    ready = root / "ready"
+    if root.is_symlink() or ready.is_symlink() or not ready.is_dir():
+        raise ValueError("invalid pool root or ready directory")
+    publication = root / "published.json"
+    ledger = root / "selection.jsonl"
+    files = {}
+    for path in (publication, ledger, *sorted(ready.rglob("*"))):
+        name = f"pool/{path.relative_to(root).as_posix()}"
+        if path.is_symlink() or not name.isprintable() or "\\" in name:
+            raise ValueError("unsafe pool path")
+        if path.is_dir() and path not in (publication, ledger):
+            continue
+        if not path.is_file():
+            raise ValueError("expected regular pool file")
+        files[name] = path
+
+    raw = publication.read_bytes()
+    if not pin or hashlib.sha256(raw).hexdigest() != pin:
+        raise ValueError("published.json differs from pin")
+    packet = json.loads(raw)
+    schedule = ready / "schedule.json"
+    if (
+        packet["version"] != "pilot-367-schedule-v1"
+        or packet["status"] != "READY"
+        or packet["arm"] != arm
+        or packet["seed"] != seed
+        or packet["ledger"] != sha(ledger)
+        or not schedule.is_file()
+    ):
+        raise ValueError("pool arm, seed, ledger or schedule mismatch")
+
+    schedule_raw = schedule.read_bytes()
+    if hashlib.sha256(schedule_raw).hexdigest() != packet["schedule"]:
+        raise ValueError("pool schedule digest mismatch")
+    digests = {
+        "pool/published.json": pin,
+        "pool/selection.jsonl": packet["ledger"],
+        "pool/ready/schedule.json": packet["schedule"],
+    }
+    for name, path in files.items():
+        if name not in digests:
+            digests[name] = sha(path)
+    tasks = json.loads(schedule_raw)["tasks"]
+    if not tasks:
+        raise ValueError("empty pool schedule")
+    for task in tasks:
+        identity = task["identity"]
+        name = f"pool/ready/{identity}.npz"
+        if (
+            not re.fullmatch("[0-9a-f]{64}", identity)
+            or name not in files
+            or files[name].stat().st_size != task["size"]
+            or digests[name] != task["sha256"]
+        ):
+            raise ValueError("pool payload differs from pinned schedule")
+    return files, digests
+
+
+class ModalVolume:
+    def __init__(self, name):
+        import modal
+
+        self.volume = modal.Volume.from_name(
+            name, create_if_missing=True, environment_name=ENVIRONMENT, version=2
+        )
+
+    def upload(self, files):
+        with self.volume.batch_upload(force=False) as batch:
+            for name, path in files.items():
+                batch.put_file(path, "/" + name)
+
+    def download(self, name):
+        return self.volume.read_file("/" + name)
+
+
+def main(argv=None, *, pins=PINS, uploader=None):
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
+    parser.add_argument("--arm", choices=ARMS, required=True)
+    parser.add_argument("--pool", type=Path, required=True)
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--execute", action="store_true")
+    mode.add_argument("--dry-run", action="store_true")
+    parser.add_argument("--s2", action="store_true", help="use a separate tie-break volume")
+    parser.add_argument("--s2-sha256", help="approved S2 published.json digest")
+    args = parser.parse_args(argv)
+    if args.s2 != (args.s2_sha256 is not None):
+        parser.error("--s2 and --s2-sha256 must be supplied together")
+    if args.execute and args.s2 and os.getenv("I_APPROVED_S2") != "yes":
+        raise PermissionError("S2 upload requires I_APPROVED_S2=yes")
+    if args.execute and os.getenv("I_APPROVED_PAID_RUN") != "yes":
+        raise PermissionError("upload requires I_APPROVED_PAID_RUN=yes")
+    volume = f"r0-367-pool-{args.arm}"
+    if args.s2:
+        volume += "-s2"
+        pin = args.s2_sha256
+    else:
+        pin = json.loads(pins.read_bytes()).get(args.arm)
+    files, digests = inventory(args.pool, args.arm, pin, 36702 if args.s2 else 36701)
+    manifest = "".join(f"{digest}  {name}\n" for name, digest in digests.items())
+    if not args.execute:
+        print(f"DRY RUN {ENVIRONMENT} {volume}")
+        print(manifest, end="")
+        return
+
+    if uploader is None:
+        if pins != PINS:
+            raise ValueError("real uploads require repository pins")
+        uploader = ModalVolume(volume)
+    with TemporaryDirectory() as temp:
+        path = Path(temp) / "manifest.sha256"
+        path.write_bytes(manifest.encode())
+        files["pool/manifest.sha256"] = path
+        digests["pool/manifest.sha256"] = sha(path)
+        uploader.upload(files)
+    for name, expected in digests.items():
+        downloaded = hashlib.sha256()
+        for block in uploader.download(name):
+            downloaded.update(block)
+        if downloaded.hexdigest() != expected:
+            raise ValueError(f"download hash mismatch for {name}")
+    print(f"VERIFIED {ENVIRONMENT} {volume} {len(files)} files")
+
+
+if __name__ == "__main__":
+    main()
