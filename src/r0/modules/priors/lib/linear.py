@@ -8,6 +8,7 @@ import numpy as np
 import torch
 
 from r0.modules.episodes import TaskType
+from r0.modules.priors.lib.linear_versions import LINEAR_CONTROLS, WIDE_LINEAR
 from r0.modules.priors.lib.representatives import encode, record_fingerprint
 from r0.modules.priors.lib.signals import evaluate_mechanism
 from r0.modules.priors.lib.targets import adapt_targets
@@ -30,8 +31,9 @@ class LinearRecipe:
     version: str = "linear-v1"
 
     def __post_init__(self) -> None:
-        if self.version not in ("linear-v1", "tabicl-large-row-carrier-v1", "linear-production-v1"):
+        if self.version not in LINEAR_CONTROLS:
             raise ValueError("unsupported linear recipe version")
+        max_features = 512 if self.version == WIDE_LINEAR else 256
         integers = (
             self.rows,
             self.features,
@@ -42,7 +44,7 @@ class LinearRecipe:
         )
         if any(type(v) is not int for v in integers) or not (
             16 <= self.rows <= (20_000 if self.version == "linear-v1" else 60_000)
-            and 1 <= self.active_features <= self.signal_features <= self.features <= 256
+            and 1 <= self.active_features <= self.signal_features <= self.features <= max_features
             and 1 <= self.context_rows < self.rows
             and 0 <= self.split < 2**63
         ):
