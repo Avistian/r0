@@ -8,6 +8,7 @@ import torch
 
 from r0.modules.priors.lib.causal_activations import CausalActivation, activation_diagnostic
 from r0.modules.priors.lib.causal_limits import CausalLimits
+from r0.modules.priors.lib.distance_parts import distance_parts
 from r0.modules.priors.lib.feature_conv_records import FrozenFeatureConv1D
 from r0.modules.priors.lib.feature_conv_sampling_records import SampledFeatureConv1D
 from r0.modules.priors.lib.fitted_tree_evaluation import evaluate_fitted_tree
@@ -161,47 +162,8 @@ def function_geometry(function: FrozenFunction) -> tuple[tuple[int, ...], int, i
     return (*widths, c), 12 * c * function.input_width + 8 * c + 8 * sum(widths), c
 
 
-def _distance_parts(
-    inputs: torch.Tensor, centers: torch.Tensor, p: float
-) -> tuple[torch.Tensor, torch.Tensor]:
-    """Positive norm mantissa/exponent, including distances beyond binary64 range."""
-    difference = inputs[:, None, :] - centers[None, :, :]
-    overflow = ~torch.isfinite(difference).all(dim=-1, keepdim=True)
-    if torch.any(overflow):
-        half = inputs[:, None, :] / 2 - centers[None, :, :] / 2
-        difference = torch.where(overflow, half, difference)
-    absolute = difference.abs()
-    largest = absolute.max(dim=-1).values
-    largest_mantissa, exponent = torch.frexp(largest)
-    coordinates, coordinate_exponents = torch.frexp(absolute)
-    # Power-of-two scaling is exact, unlike division by each pair's maximum,
-    # which can give unequal rounded norms to exact ties such as (15,0)/(13,2).
-    relative_exponents = torch.where(absolute == 0, 0, coordinate_exponents - exponent[..., None])
-    scaled = torch.ldexp(coordinates, relative_exponents)
-    norm = (scaled**p).sum(dim=-1) ** (1 / p)
-    mantissa, adjustment = torch.frexp(norm)
-    scaled_exponent = exponent + adjustment
-    # Preserve the direct equation's rounding when its powers and result are
-    # representable. Rescaling ordinary fractional powers can introduce false
-    # inequalities, e.g. sqrt(64) == sqrt(9) + sqrt(25).
-    powers = absolute**p
-    direct = powers.sum(dim=-1) ** (1 / p)
-    direct_valid = torch.isfinite(direct) & ~((powers == 0) & (absolute != 0)).any(dim=-1)
-    direct_mantissa, direct_exponent = torch.frexp(direct)
-    mantissa = torch.where(direct_valid, direct_mantissa, mantissa)
-    exponent = torch.where(direct_valid, direct_exponent, scaled_exponent)
-    # A distance along one axis is its absolute coordinate for every p. Avoid
-    # a needless pow/root round trip that can erase a one-ULP difference.
-    one_axis = (absolute != 0).sum(dim=-1) <= 1
-    mantissa = torch.where(one_axis, largest_mantissa, mantissa)
-    largest_exponent = torch.frexp(largest)[1]
-    exponent = torch.where(one_axis, largest_exponent, exponent)
-    exponent = exponent + overflow.squeeze(-1).to(exponent.dtype)
-    return mantissa, exponent
-
-
 def _closest(inputs: torch.Tensor, centers: torch.Tensor, p: float) -> torch.Tensor:
-    mantissa, exponent = _distance_parts(inputs, centers, p)
+    mantissa, exponent = distance_parts(inputs, centers, p)
     # Comparing logarithms can collapse adjacent represented distances into ties.
     order = torch.where(mantissa == 0, -(2**30), exponent)
     eligible = order == order.min(dim=1, keepdim=True).values
@@ -209,7 +171,7 @@ def _closest(inputs: torch.Tensor, centers: torch.Tensor, p: float) -> torch.Ten
 
 
 def _log_distances(inputs: torch.Tensor, centers: torch.Tensor, p: float) -> torch.Tensor:
-    mantissa, exponent = _distance_parts(inputs, centers, p)
+    mantissa, exponent = distance_parts(inputs, centers, p)
     return mantissa.log() + exponent.to(inputs.dtype) * math.log(2)
 
 
@@ -415,7 +377,7 @@ def evaluate_admitted_function(
     *,
     diagnostics: list[dict[str, Any]] | None = None,
 ) -> torch.Tensor:
-    """Evaluate validated finite float64 rows after enclosing aggregate admission.
+    """Evaluate validated finite floating rows after enclosing aggregate admission.
 
     Root fitting needs the same arithmetic while charging retained construction,
     calibration and evaluation buffers together. Public standalone calls must
@@ -443,4 +405,9 @@ def evaluate_frozen_function(
     admit_frozen_function(function, len(inputs), limits)
     if not torch.isfinite(inputs).all():
         raise ValueError("function inputs must be finite")
-    return evaluate_admitted_function(function, inputs.to(dtype=torch.float64))
+    dtype = (
+        torch.float32
+        if isinstance(function, FrozenFittedTreeFunction) and function.fp32
+        else torch.float64
+    )
+    return evaluate_admitted_function(function, inputs.to(dtype=dtype))

@@ -15,12 +15,24 @@ from r0.modules.priors.lib.frozen_function_evaluation import (
     evaluate_admitted_function,
 )
 from r0.modules.priors.lib.frozen_parent_function import FrozenParentFunction
+from r0.modules.priors.lib.graph_precision import graph_distribution, graph_dtype
 from r0.modules.priors.lib.joint_function_plans import JointFunctionPlan
 from r0.modules.priors.lib.joint_function_realization import materialize_joint_function
 from r0.modules.priors.lib.joint_root_realization import RootFunctionRealization
 from r0.modules.priors.lib.joint_sampling_records import JointSamplingRecord
 from r0.modules.priors.lib.parent_composition_plans import ParentFunctionPlan
 from r0.modules.priors.lib.raw_draw_capture import RawDrawLedger, recorded_draw
+
+
+def frozen_parent_weights(logits: NDArray[np.float32 | np.float64]) -> tuple[float, ...]:
+    shifted = np.exp(logits - logits.max())
+    weights = tuple(float(v) for v in shifted / shifted.sum())
+    if logits.dtype == np.float32:
+        # FrozenParentFunction requires unit mass within 1e-12. Normalize the
+        # serialized scalars after FP32 softmax without relaxing that check.
+        mass = sum(weights)
+        return tuple(v / mass for v in weights)
+    return weights
 
 
 def _needs_fit(plan: JointFunctionPlan) -> bool:
@@ -85,12 +97,12 @@ def materialize_parent_function(
     *,
     streams: dict[str, np.random.Generator],
     capture: RawDrawLedger,
-    population: Callable[[str], NDArray[np.float64]],
+    population: Callable[[str], NDArray[np.float32 | np.float64]],
     limits: CausalLimits,
     frozen_function: Any = None,
 ) -> ParentFunctionRealization:
     def fit(
-        part: JointFunctionPlan, values: NDArray[np.float64] | None, identity: str
+        part: JointFunctionPlan, values: NDArray[np.float32 | np.float64] | None, identity: str
     ) -> RootFunctionRealization:
         return (frozen_function or materialize_joint_function)(
             part,
@@ -121,7 +133,7 @@ def materialize_parent_function(
     if plan.reducer:
         # Fresh finalized-ancestor population, then the frozen member transforms.
         # It is independent of all member fits and every emitted/query task row.
-        values = torch.tensor(population("reducer-fit"), dtype=torch.float64)
+        values = torch.tensor(population("reducer-fit"), dtype=graph_dtype())
         members = [evaluate_admitted_function(joint.function, values)] if joint else []
         offset = 0
         for child in children:
@@ -142,11 +154,10 @@ def materialize_parent_function(
             capture,
             owner=plan.operation,
             role="r0-softmax-gaussian-logits-v1",
-            distribution="normal",
+            distribution=graph_distribution("normal"),
             shape=(len(children) + int(joint is not None),),
         )
-        shifted = np.exp(logits - logits.max())
-        weights = tuple(float(v) for v in shifted / shifted.sum())
+        weights = frozen_parent_weights(logits)
     reducer_function = reducer.function if reducer else None
     if reducer_function is not None and not isinstance(reducer_function, FrozenMLPFunction):
         raise ValueError("neural reduction requires a frozen MLP")

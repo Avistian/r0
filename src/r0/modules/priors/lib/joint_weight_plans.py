@@ -7,6 +7,7 @@ import numpy as np
 
 from r0.modules.priors.lib.activation_sampling import finite_number
 from r0.modules.priors.lib.causal_limits import CausalLimits
+from r0.modules.priors.lib.graph_precision import graph_distribution
 from r0.modules.priors.lib.joint_plan_bindings import numerical_binding, operation_events
 from r0.modules.priors.lib.joint_sampling import JointSamplingContext
 from r0.modules.priors.lib.joint_sampling_records import JointSamplingRecord, validate_path
@@ -204,7 +205,7 @@ def materialize_joint_weights(
                 capture,
                 owner=plan.operation,
                 role="weight-normals",
-                distribution="normal",
+                distribution=graph_distribution("normal"),
                 shape=(plan.batch, plan.width),
                 parameters=(),
             )
@@ -234,7 +235,7 @@ def materialize_joint_weights(
                 capture,
                 owner=plan.operation,
                 role="weight-uniforms",
-                distribution="random",
+                distribution=graph_distribution("random"),
                 shape=(plan.batch, plan.width),
                 parameters=(),
             )

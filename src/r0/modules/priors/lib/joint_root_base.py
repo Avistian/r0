@@ -4,9 +4,11 @@ import math
 from dataclasses import dataclass
 
 import numpy as np
+from numpy.typing import NDArray
 
 from r0.modules.priors.lib.activation_sampling import finite_number
 from r0.modules.priors.lib.frozen_function_primitives import function_width
+from r0.modules.priors.lib.graph_precision import graph_distribution, graph_numpy
 from r0.modules.priors.lib.joint_point_realization import frozen_matrix
 from r0.modules.priors.lib.raw_draw_capture import (
     RawDrawLedger,
@@ -74,7 +76,7 @@ def root_base_values(
     base: JointRootBase, draws: Matrix, radial_uniform: tuple[float, ...]
 ) -> Matrix:
     """Transform admitted raw draws, rejecting undefined directions without retries."""
-    values = np.asarray(draws, dtype=np.float64)
+    values = np.asarray(draws, dtype=graph_numpy())
     family = base.covariance_base if base.family == "covariance" else base.family
     if family == "uniform":
         values = -1 + 2 * values
@@ -84,11 +86,11 @@ def root_base_values(
             raise ValueError("zero root ball direction; construction was not retried")
         scaled = values / magnitude[:, None]
         unit = scaled / np.sqrt(np.square(scaled).sum(axis=1))[:, None]
-        values = unit * np.asarray(radial_uniform, dtype=np.float64)[:, None] ** (1 / base.width)
+        values = unit * np.asarray(radial_uniform, dtype=graph_numpy())[:, None] ** (1 / base.width)
     if base.family == "covariance":
         assert base.factor is not None
         with np.errstate(over="ignore", invalid="ignore"):
-            values = values @ np.asarray(base.factor, dtype=np.float64).T
+            values = values @ np.asarray(base.factor, dtype=graph_numpy()).T
     result = frozen_matrix(values)
     matrix_shape(result)
     return result
@@ -139,7 +141,7 @@ def draw_root_base(
                     capture,
                     owner=owner,
                     role="root-base-values",
-                    distribution="random" if uniform else "normal",
+                    distribution=graph_distribution("random" if uniform else "normal"),
                     shape=(rows, base.width),
                 )
             )
@@ -152,7 +154,7 @@ def draw_root_base(
                             capture,
                             owner=owner,
                             role="root-base-radii",
-                            distribution="random",
+                            distribution=graph_distribution("random"),
                             shape=(rows,),
                         ),
                     )
@@ -167,3 +169,47 @@ def draw_root_base(
     )
     radii = tuple(map(float, rng.random(rows))) if base.family == "ball" else ()
     return JointRootBaseSample(base, draws, radii, root_base_values(base, draws, radii))
+
+
+def draw_root_fp32(
+    base: JointRootBase,
+    rows: int,
+    rng: np.random.Generator,
+    *,
+    capture: RawDrawLedger | None,
+    owner: tuple[str, ...],
+) -> NDArray[np.float32]:
+    """Draw and transform directly into FP32 without a Python matrix round trip."""
+    family = base.covariance_base if base.family == "covariance" else base.family
+    with raw_transaction(rng, capture) as (stream, ledger):
+        values: NDArray[np.float32] = recorded_draw(
+            stream,
+            ledger,
+            owner=owner,
+            role="root-base-values",
+            distribution="random-fp32" if family == "uniform" else "normal-fp32",
+            shape=(rows, base.width),
+        )
+        if family == "uniform":
+            values = -1 + 2 * values
+        elif family == "ball":
+            radii: NDArray[np.float32] = recorded_draw(
+                stream,
+                ledger,
+                owner=owner,
+                role="root-base-radii",
+                distribution="random-fp32",
+                shape=(rows,),
+            )
+            magnitude = np.abs(values).max(axis=1, keepdims=True)
+            if np.any(magnitude == 0):
+                raise ValueError("zero root ball direction; construction was not retried")
+            scaled = values / magnitude
+            unit = scaled / np.linalg.norm(scaled, axis=1, keepdims=True)
+            np.power(radii, np.float32(1 / base.width), out=radii)
+            np.multiply(unit, radii[:, None], out=values)
+        if base.family == "covariance":
+            values = values @ np.asarray(base.factor, dtype=np.float32).T
+        if not np.isfinite(values).all():
+            raise ValueError("nonfinite FP32 root values")
+        return values

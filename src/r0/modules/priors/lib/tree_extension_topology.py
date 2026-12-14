@@ -1,10 +1,48 @@
 """Bounded tree shapes with internal nodes before terminal models."""
 
 import numpy as np
+from numpy.typing import NDArray
+
+
+def tree_normal(
+    rng: np.random.Generator, scale: float, size: tuple[int, ...], fp32: bool
+) -> NDArray[np.float32 | np.float64]:
+    if fp32:
+        return rng.standard_normal(size, dtype=np.float32) * np.float32(scale)
+    return rng.normal(0, scale, size)
+
+
+def tree_branches(
+    rng: np.random.Generator,
+    size: tuple[int, int],
+    scale: float,
+    density: float,
+    bound: float,
+    temperatures: tuple[float, float],
+    fp32: bool,
+) -> tuple[
+    NDArray[np.float32 | np.float64],
+    NDArray[np.float32 | np.float64],
+    NDArray[np.float32 | np.float64],
+]:
+    import math
+
+    weights = tree_normal(rng, scale, size, fp32)
+    count = size[0]
+    if fp32:
+        weights *= rng.random(size, dtype=np.float32) < np.float32(density)
+        thresholds = (2 * rng.random(count, dtype=np.float32) - 1) * np.float32(bound)
+        low, high = np.log(np.asarray(temperatures, dtype=np.float32))
+        draws = np.exp(low + (high - low) * rng.random(count, dtype=np.float32))
+    else:
+        weights *= rng.random(size) < density
+        thresholds = rng.uniform(-bound, bound, count)
+        draws = np.exp(rng.uniform(math.log(temperatures[0]), math.log(temperatures[1]), count))
+    return weights, thresholds, draws
 
 
 def extension_topology(
-    depth: int, *, pruned: bool, rng: np.random.Generator
+    depth: int, *, pruned: bool, rng: np.random.Generator, fp32: bool = False
 ) -> tuple[tuple[tuple[int, int], ...], tuple[int, ...], tuple[int, ...]]:
     """Keep a depth-length left spine; independently prune other branches at 1/2.
 
@@ -17,7 +55,9 @@ def extension_topology(
     cursor = 0
     while cursor < len(pending):
         level, side, spine = pending[cursor]
-        split = level < depth and (not pruned or spine or rng.random() < 0.5)
+        split = level < depth and (
+            not pruned or spine or rng.random(dtype=np.float32 if fp32 else np.float64) < 0.5
+        )
         if split:
             left = len(pending)
             children[cursor] = (left, left + 1)

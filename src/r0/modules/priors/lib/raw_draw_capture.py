@@ -194,7 +194,7 @@ class RawDrawLedger:
             distribution,
             shape,
             parameters,
-            "<i8" if integer else "<f8",
+            "<i8" if integer else "<f4" if values.dtype == np.float32 else "<f8",
             tuple(map(int if integer else float, values.flat)),
             type(rng.bit_generator).__name__,
             before,

@@ -6,11 +6,14 @@ from typing import TYPE_CHECKING, Any
 import numpy as np
 import torch
 
+from r0.modules.priors.lib.linear_versions import CHUNKED_LINEAR, FP32_LINEAR
+
 if TYPE_CHECKING:
     from r0.modules.priors.lib.causal import CausalRecipe
     from r0.modules.priors.lib.linear import LinearRecipe
 
-VERSION = "linear-row-chunked-v1"
+VERSION = CHUNKED_LINEAR
+VERSIONS = (CHUNKED_LINEAR, FP32_LINEAR)
 ROWS = 1024
 
 
@@ -23,26 +26,29 @@ def seed_version(controls: dict[str, Any]) -> str:
 
 
 def input_tensor(
-    task: "LinearRecipe", values: np.ndarray[tuple[int, ...], np.dtype[np.float64]], device: str
+    task: "LinearRecipe",
+    values: np.ndarray[tuple[int, ...], np.dtype[np.float32 | np.float64]],
+    device: str,
 ) -> torch.Tensor:
     # Each input draw owns its array. The CPU result can reuse that storage.
-    if task.version == VERSION:
-        return torch.as_tensor(values, dtype=torch.float64, device=device)
+    if task.version in VERSIONS:
+        return torch.as_tensor(values, device=device)
     return torch.tensor(values, dtype=torch.float64, device=device)
 
 
 def gaussian_inputs(
     task: "LinearRecipe", rng: Callable[..., np.random.Generator], device: str
 ) -> torch.Tensor:
-    if task.version != VERSION:
+    if task.version not in VERSIONS:
         x = np.column_stack([rng("input", j).normal(size=task.rows) for j in range(task.features)])
         return torch.tensor(x, dtype=torch.float64, device=device)
-    x = np.empty((task.rows, task.features), dtype=np.float64)
+    dtype = np.float32 if task.version == FP32_LINEAR else np.float64
+    x = np.empty((task.rows, task.features), dtype=dtype)
     for j in range(task.features):
         stream = rng("input", j)
         for start in range(0, task.rows, ROWS):
             block = x[start : start + ROWS, j]
-            block[:] = stream.normal(size=len(block))
+            block[:] = stream.standard_normal(size=len(block), dtype=dtype)
     return torch.as_tensor(x, device=device)
 
 
@@ -51,7 +57,7 @@ def analytic_scores(
 ) -> torch.Tensor:
     from r0.modules.priors.lib.signals import evaluate_mechanism
 
-    if task.version != VERSION:
+    if task.version not in VERSIONS:
         return evaluate_mechanism(card, inputs)
     # Fourier and smooth evaluators already project at most 256 rows at once.
     if card["version"] in ("fourier-v1", "smooth-v1"):
@@ -92,6 +98,20 @@ def merge_diagnostics(total: list[dict[str, Any]], block: list[dict[str, Any]]) 
         accumulated["flags"] = flags
 
 
+def supports_causal_blocks(recipe: "CausalRecipe") -> bool:
+    from r0.modules.priors.lib.causal_activations import CausalActivation
+    from r0.modules.priors.lib.causal_nodes import ActivatedCausalNode, CausalNode
+
+    return recipe.node_pipelines is None and not any(
+        type(node) not in (CausalNode, ActivatedCausalNode)
+        or isinstance(node, ActivatedCausalNode)
+        and any(
+            type(a) is not CausalActivation for a in (node.input_activation, node.output_activation)
+        )
+        for node in recipe.nodes
+    )
+
+
 def causal_readouts(
     recipe: "CausalRecipe",
     rng: Callable[..., np.random.Generator],
@@ -100,23 +120,17 @@ def causal_readouts(
 ) -> tuple[torch.Tensor, torch.Tensor]:
     from functools import cache
 
-    from r0.modules.priors.lib.causal_activations import CausalActivation
     from r0.modules.priors.lib.causal_evaluation import causal_values
-    from r0.modules.priors.lib.causal_nodes import ActivatedCausalNode, CausalNode
 
-    if recipe.node_pipelines is not None or any(
-        type(node) not in (CausalNode, ActivatedCausalNode)
-        or isinstance(node, ActivatedCausalNode)
-        and any(
-            type(a) is not CausalActivation for a in (node.input_activation, node.output_activation)
-        )
-        for node in recipe.nodes
-    ):
+    if not supports_causal_blocks(recipe):
         raise ValueError("chunked causal emission requires Gaussian affine or activated nodes")
     # Keep one continuous Gaussian stream per node and channel, including the tail.
     streams = cache(rng)
     rows = recipe.task.rows
-    inputs = torch.empty((rows, len(recipe.observed)), dtype=torch.float64, device=device)
+    fp32 = recipe.task.version == FP32_LINEAR
+    inputs = torch.empty(
+        (rows, len(recipe.observed)), dtype=torch.float32 if fp32 else torch.float64, device=device
+    )
     scores = inputs.new_empty((rows, len(recipe.target)))
     for start in range(0, rows, ROWS):
         end = min(start + ROWS, rows)
@@ -127,6 +141,7 @@ def causal_readouts(
             end - start,
             streams,
             device,
+            fp32=fp32,
             diagnostics=block if recipe.version == "causal-v2" else None,
             readout_values=readouts,
         )
@@ -139,4 +154,5 @@ def causal_readouts(
 def retained_bytes(task: "LinearRecipe") -> int:
     """Full inputs, scores, target-adapter scratch, split indices and labels."""
     outputs = task.classes if task.task_type == "multiclass" else 1
-    return 8 * task.rows * (task.features + 8 * outputs + 8)
+    feature_bytes = 4 if task.version == FP32_LINEAR else 8
+    return task.rows * (feature_bytes * task.features + 8 * (8 * outputs + 8))

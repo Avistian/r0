@@ -7,19 +7,16 @@ from typing import Any
 import numpy as np
 import torch
 
-from r0.modules.priors.lib import row_chunks
-from r0.modules.priors.lib.causal import causal_rng
 from r0.modules.priors.lib.causal_inspection import causal_steps
 from r0.modules.priors.lib.causal_limits import CausalLimits
 from r0.modules.priors.lib.construction_envelope_trace import construction_envelope_trace
-from r0.modules.priors.lib.functional_causal_evaluation import functional_rng
 from r0.modules.priors.lib.functional_steps import functional_steps
 from r0.modules.priors.lib.graph_functions import analytic_steps, composite_steps, gp_steps
 from r0.modules.priors.lib.inspection_admission import inspection_record, validate_inspection_rows
 from r0.modules.priors.lib.inspection_preview import preview_parameters as _preview
+from r0.modules.priors.lib.inspection_rng import inspection_rng
 from r0.modules.priors.lib.native_inspection import native_steps
 from r0.modules.priors.lib.native_vector_inspection import native_vector_steps
-from r0.modules.priors.lib.representatives import record_fingerprint
 from r0.modules.priors.lib.signals import component_inputs, multiply_signals
 from r0.modules.priors.lib.target_inspection import target_steps as target_steps
 from r0.modules.priors.lib.training_task import TrainingTask
@@ -113,7 +110,9 @@ def explain_generation(
                 "formula": formula,
                 "shape": list(matrix.shape),
                 "column_indices": list(range(start, end)),
-                "values": np.asarray(matrix[:, start:end], dtype=np.float64).tolist(),
+                "values": matrix[:, start:end].tolist()
+                if task.inputs.dtype == torch.float32
+                else np.asarray(matrix[:, start:end], dtype=np.float64).tolist(),
                 "parameters": _preview(parameters),
             }
         )
@@ -376,8 +375,13 @@ def explain_generation(
         # readouts produced inside the causal graph, not the other way round.
         nodes.append(observed_step)
     expected = task.scores.detach().cpu()[list(indices)]
-    if not torch.allclose(signal, expected, rtol=1e-10, atol=1e-10):
-        raise ValueError("reconstructed signal differs from saved values beyond 1e-10 tolerance")
+    # A row selection can change reduction order relative to the full batch.
+    # This tolerance applies only to the bounded trace, never to full replay.
+    tolerance = 1e-6 if expected.dtype == torch.float32 else 1e-10
+    if not torch.allclose(signal, expected, rtol=tolerance, atol=tolerance):
+        raise ValueError(
+            f"reconstructed signal differs from saved values beyond {tolerance:g} tolerance"
+        )
     controls = (
         record["recipe"]["request"]["task"]
         if card["version"]
@@ -392,42 +396,15 @@ def explain_generation(
         else record["recipe"].get("task", record["recipe"])
     )
 
-    def rng(stream: str) -> np.random.Generator:
-        recipe = record["recipe"]
-        if recipe["version"] in (
-            "functional-causal-v1",
-            "standalone-network-innovations-v1",
-            "network-observation-recipe-v1",
-            "sampled-hyperprior-graph-v1",
-            "sampled-joint-hyperprior-graph-v1",
-            "fitted-functional-causal-v1",
-            "xgboost-fitted-functional-causal-v1",
-            "sampled-xgboost-functional-causal-v1",
-            "sampled-fitted-functional-causal-v1",
-            "population-fitted-functional-causal-v1",
-            "sampled-population-fitted-functional-causal-v1",
-            "support-population-functional-causal-v1",
-            "functional-causal-v2",
-            "sampled-functional-graph-v1",
-            "sampled-parent-graph-v1",
-            "sampled-topology-graph-v1",
-            "sampled-geometry-graph-v1",
-        ):
-            return functional_rng(record["seed"], record["task_id"], stream)
-        if recipe["version"] in ("causal-v1", "causal-v2"):
-            return causal_rng(record["seed"], record["task_id"], stream)
-        namespace: tuple[object, ...] = (row_chunks.seed_version(recipe),)
-        if recipe["version"] in ("fourier-v1", "smooth-v1"):
-            namespace += (recipe["family"],)
-        if recipe["version"] == "smooth-v1":
-            namespace += (recipe["projection"],)
-        identity = (*namespace, record["seed"], record["task_id"], (stream,))
-        return np.random.default_rng(int(record_fingerprint(identity), 16))
-
-    targets = target_steps(controls, signal, indices, rng, add)
+    targets = target_steps(
+        controls, signal, indices, lambda stream: inspection_rng(record, stream), add
+    )
     original_targets = task.targets.detach().cpu()[list(indices)]
-    if not torch.allclose(targets, original_targets, rtol=1e-10, atol=1e-10):
-        raise ValueError("reconstructed targets differ from saved values beyond 1e-10 tolerance")
+    target_tolerance = tolerance if original_targets.is_floating_point() else 0
+    if not torch.allclose(targets, original_targets, rtol=target_tolerance, atol=target_tolerance):
+        raise ValueError(
+            f"reconstructed targets differ from saved values beyond {target_tolerance:g} tolerance"
+        )
     context = set(task.context_indices.detach().cpu().numpy().tolist())
     add(
         "split",

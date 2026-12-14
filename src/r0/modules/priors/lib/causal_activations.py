@@ -297,7 +297,7 @@ def activation_diagnostic(
         boundary = torch.ones_like(argument, dtype=torch.bool)
     else:
         return None
-    fractions: list[float] = boundary.to(torch.float64).mean(dim=0).detach().cpu().numpy().tolist()
+    fractions: list[float] = boundary.to(value.dtype).mean(dim=0).detach().cpu().numpy().tolist()
     if kind in ("tanh", "sigmoid", "hardtanh", "relu6", "relu") and any(
         f >= 0.95 for f in fractions
     ):

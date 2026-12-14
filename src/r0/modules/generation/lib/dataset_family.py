@@ -123,6 +123,13 @@ def select_dataset_family(request: Any, task_id: int) -> tuple[Any, dict[str, An
         active_features=shape.features,
     )
     mechanism = _bind(raw["mechanism"], task)
+    recipe = mechanism.get("recipe")
+    if isinstance(recipe, dict):
+        fields = cast(dict[str, Any], recipe)
+        if fields.get("version") == "mitra-task-request-r0-v1":
+            p.MitraRecipe.bind_precision(task, fields)
+        elif fields.get("version") == "direct-forest-task-request-r0-v1":
+            p.DirectForestRecipe.bind_precision(task, fields)
     if "construction" in mechanism:
         construction = mechanism["construction"]
         if set(construction) != {"controls", "seed"}:

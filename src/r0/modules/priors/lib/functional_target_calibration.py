@@ -77,11 +77,11 @@ def fit_target_calibration(
     raw: torch.Tensor, prefix_fingerprint: str
 ) -> FunctionalTargetCalibration:
     """The graph caller supplies an admitted independent CPU population, never task rows."""
-    values = np.ascontiguousarray(raw.numpy(), dtype="<f8")
+    values = np.ascontiguousarray(raw.numpy(), dtype="<f4" if raw.dtype == torch.float32 else "<f8")
     if values.ndim != 2 or not np.isfinite(values).all():
         raise ValueError("nonfinite target calibration population; task was not retried")
     rows, width = values.shape
-    center, scale = np.zeros(width), np.ones(width)
+    center, scale = np.zeros(width, dtype=values.dtype), np.ones(width, dtype=values.dtype)
     constant: list[int] = []
     for channel in range(width):
         column = values[:, channel : channel + 1]

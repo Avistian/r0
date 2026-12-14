@@ -88,7 +88,13 @@ def ensemble_prior_from_dict(value: Any) -> TreeEnsemblePrior:
 
 
 def sample_ensemble_prior(
-    prior: TreeEnsemblePrior, pool_size: int, *, construction_seed: int, seed: int, task_id: int
+    prior: TreeEnsemblePrior,
+    pool_size: int,
+    *,
+    construction_seed: int,
+    seed: int,
+    task_id: int,
+    fp32: bool = False,
 ) -> tuple[tuple[int, ...], tuple[float, ...]]:
     rng = np.random.Generator(
         np.random.PCG64(np.random.SeedSequence([0x45505249, construction_seed, seed, task_id]))
@@ -106,6 +112,17 @@ def sample_ensemble_prior(
     )
     if prior.weight_law == "equal":
         weights = (1.0,) * count
+    elif fp32:
+        if prior.weight_law == "dirichlet":
+            mass = rng.standard_gamma(prior.concentration, size=count, dtype=np.float32)
+            if not np.isfinite(mass.sum()) or mass.sum() <= 0:
+                raise ValueError("invalid FP32 ensemble weight mass")
+            draws = mass / mass.sum()
+        else:
+            draws = rng.standard_normal(count, dtype=np.float32) * np.float32(prior.scale)
+            if prior.weight_law == "lognormal":
+                draws = np.exp(draws)
+        weights = tuple(map(float, draws))
     elif prior.weight_law == "dirichlet":
         weights = tuple(float(v) for v in rng.dirichlet(np.full(count, prior.concentration)))
     elif prior.weight_law == "lognormal":

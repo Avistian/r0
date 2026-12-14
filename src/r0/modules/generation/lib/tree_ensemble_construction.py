@@ -79,7 +79,12 @@ def construct_tree_ensemble(
     selection = None
     if prior is not None:
         selection, weights = sample_ensemble_prior(
-            prior, len(requests), construction_seed=construction.seed, seed=seed, task_id=task_id
+            prior,
+            len(requests),
+            construction_seed=construction.seed,
+            seed=seed,
+            task_id=task_id,
+            fp32=requests[0].fp32,
         )
         requests = tuple(requests[index] for index in selection)
     shared = (

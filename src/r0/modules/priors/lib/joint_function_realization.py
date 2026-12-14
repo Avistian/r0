@@ -16,6 +16,7 @@ from r0.modules.priors.lib.frozen_function_primitives import (
     FrozenQuadraticFunction,
 )
 from r0.modules.priors.lib.frozen_kumo_product import FrozenKumoProductFunction
+from r0.modules.priors.lib.graph_precision import graph_numpy
 from r0.modules.priors.lib.joint_discretization_realization import (
     JointDiscretizationFunctionRealization,
     materialize_joint_discretization,
@@ -219,7 +220,7 @@ def materialize_joint_function(
     *,
     rng: np.random.Generator,
     fit_rng: np.random.Generator | None = None,
-    calibration: NDArray[np.float64] | None = None,
+    calibration: NDArray[np.float32 | np.float64] | None = None,
     calibration_id: str = "",
     limits: CausalLimits = _DEFAULT_LIMITS,
     capture: RawDrawLedger | None = None,
@@ -338,7 +339,7 @@ def _materialize_product(
     *,
     rng: np.random.Generator,
     fit_rng: np.random.Generator | None,
-    calibration: NDArray[np.float64] | None,
+    calibration: NDArray[np.float32 | np.float64] | None,
     calibration_id: str,
     limits: CausalLimits,
     capture: RawDrawLedger | None = None,
@@ -351,7 +352,7 @@ def _materialize_product(
         raise ValueError("product fitting requires a separate injected fit RNG")
     admit_product_function(plan, decisions, limits)
     sample = freeze_function_calibration(plan, calibration, calibration_id) if fitted else None
-    shared = np.asarray(sample.sample, dtype=np.float64) if sample is not None else None
+    shared = np.asarray(sample.sample, dtype=graph_numpy()) if sample is not None else None
     with raw_transactions(
         {"raw": rng, **({"fit": fit_rng} if fit_rng is not None else {})}, capture
     ) as (streams, capture):

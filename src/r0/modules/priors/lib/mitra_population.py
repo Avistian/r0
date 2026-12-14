@@ -47,21 +47,24 @@ def admit_mitra_population(plan: PopulationTreePlan, rows: int, limits: CausalLi
 
 def _features(
     fit: PopulationTreeFit, rows: int, rng: np.random.Generator, capture: RawDrawLedger
-) -> NDArray[np.float64]:
+) -> NDArray[np.float32 | np.float64]:
     mixed = fit.mixed
     if mixed is None or fit.population != "mixed-independent":
         raise ValueError("Mitra fresh features require a mixed-independent fit")
     # The fitting ledger binds the categorical probability vectors, including
     # Dirichlet draws. Fresh rows reuse these laws, not the old feature samples.
-    choices = {r.role: r.parameters for r in fit.raw_draws if r.distribution == "choice"}
-    x = np.empty((rows, fit.plan.input_width), dtype=np.float64)
+    choices = {
+        r.role: r.parameters for r in fit.raw_draws if r.distribution in ("choice", "choice-fp32")
+    }
+    x = np.empty((rows, fit.plan.input_width), dtype=np.float32 if fit.plan.fp32 else np.float64)
     for column, cardinality in enumerate(fit.cardinalities):
         values = recorded_draw(
             rng,
             capture,
             owner=("mitra-prediction",),
             role=f"feature-{column}",
-            distribution="choice" if cardinality else "normal",
+            distribution=("choice" if cardinality else "normal")
+            + ("-fp32" if fit.plan.fp32 else ""),
             shape=(rows,),
             parameters=choices[f"feature-{column}"] if cardinality else (),
         )
@@ -105,7 +108,7 @@ class MitraPredictionPopulation:
         ledger = RawDrawLedger()
         with ledger.transactions({"prediction": rng}) as (streams, capture):
             x = _features(self.fit, self.rows, streams["prediction"], capture)
-        predicted = evaluate_fitted_tree(self.fit.function, torch.tensor(x, dtype=torch.float64))
+        predicted = evaluate_fitted_tree(self.fit.function, torch.as_tensor(x))
         if (
             frozen_matrix(x) != self.inputs
             or frozen_matrix(predicted.numpy()) != self.predictions
@@ -132,7 +135,7 @@ def predict_mitra_population(
         staged = streams["prediction"]
         initial = snapshot_generator(staged)
         x = _features(fit, rows, staged, capture)
-        y = evaluate_fitted_tree(fit.function, torch.tensor(x, dtype=torch.float64)).numpy()
+        y = evaluate_fitted_tree(fit.function, torch.as_tensor(x)).numpy()
         result = MitraPredictionPopulation(
             fit,
             rows,

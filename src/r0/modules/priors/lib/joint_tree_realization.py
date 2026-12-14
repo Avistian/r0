@@ -8,6 +8,7 @@ from numpy.typing import NDArray
 from r0.modules.priors.lib.activation_sampling import finite_number
 from r0.modules.priors.lib.causal_limits import CausalLimits
 from r0.modules.priors.lib.frozen_function_primitives import FrozenTreeFunction
+from r0.modules.priors.lib.graph_precision import graph_distribution, graph_numpy
 from r0.modules.priors.lib.joint_function_admission import admit_tree_function
 from r0.modules.priors.lib.joint_function_calibration import (
     FunctionCalibrationSample,
@@ -25,7 +26,7 @@ type IndexTable = tuple[tuple[int, ...], ...]
 def tree_feature_weights(sample: Matrix) -> tuple[float, ...]:
     """NumPy float64 population deviation with the source floor/nonfinite fallback."""
     with np.errstate(over="ignore", invalid="ignore"):
-        std = np.asarray(sample, dtype=np.float64).std(axis=0, ddof=0)
+        std = np.asarray(sample, dtype=graph_numpy()).std(axis=0, ddof=0)
     weights = np.where(np.isfinite(std), np.maximum(std, 1e-8), 1e-8)
     return tuple(float(value) for value in weights)
 
@@ -118,7 +119,7 @@ def materialize_joint_tree(
     *,
     rng: np.random.Generator,
     fit_rng: np.random.Generator | None,
-    calibration: NDArray[np.float64] | None,
+    calibration: NDArray[np.float32 | np.float64] | None,
     calibration_id: str,
     limits: CausalLimits,
     capture: RawDrawLedger | None = None,
@@ -130,7 +131,7 @@ def materialize_joint_tree(
     with raw_transactions({"raw": rng, "fit": fit_rng}, capture) as (streams, capture):
         raw, fit = streams["raw"], streams["fit"]
         weights = tree_feature_weights(sample.sample)
-        probabilities = np.asarray(weights, dtype=np.float64)
+        probabilities = np.asarray(weights, dtype=graph_numpy())
         probabilities = probabilities / probabilities.max()
         probabilities = probabilities / probabilities.sum()
         parameters = dict(plan.parameters)
@@ -142,7 +143,7 @@ def materialize_joint_tree(
                 capture,
                 owner=plan.operation,
                 role="tree-features",
-                distribution="choice",
+                distribution=graph_distribution("choice"),
                 shape=(trees, depth),
                 parameters=(
                     ("count", plan.input_width),
@@ -169,7 +170,7 @@ def materialize_joint_tree(
                 capture,
                 owner=plan.operation,
                 role="tree-leaves",
-                distribution="normal",
+                distribution=graph_distribution("normal"),
                 shape=(trees, 2**depth, plan.output_width),
                 parameters=(),
             )

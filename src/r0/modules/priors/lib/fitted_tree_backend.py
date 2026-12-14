@@ -1,4 +1,9 @@
-"""CPU sklearn fitting/export boundary; no estimator survives this operation."""
+"""CPU sklearn fitting/export boundary.
+
+FP32 plans pass FP32 fit arrays. sklearn retains its own double precision for fit
+statistics and leaf metadata. Round its thresholds toward negative infinity so the
+FP32 exported <= comparison routes every representable input to the original leaf.
+"""
 
 import json
 from typing import Any
@@ -11,11 +16,17 @@ from r0.modules.priors.lib.fitted_tree_plan import FittedTreePlan
 from r0.modules.priors.lib.fitted_tree_records import FittedSplitTable, FittedTreeOutput
 
 
-def _table(estimator: Any) -> FittedSplitTable:
+def _table(estimator: Any, *, fp32: bool) -> FittedSplitTable:
     tree = estimator.tree_
+    thresholds: NDArray[np.float32 | np.float64] = tree.threshold
+    if fp32:
+        rounded = thresholds.astype(np.float32)
+        above = rounded > thresholds
+        rounded[above] = np.nextafter(rounded[above], np.float32(-np.inf))
+        thresholds = rounded
     return FittedSplitTable(
         tuple(map(int, tree.feature)),
-        tuple(map(float, tree.threshold)),
+        tuple(map(float, thresholds)),
         tuple(map(int, tree.children_left)),
         tuple(map(int, tree.children_right)),
         tuple(tuple(map(float, v.reshape(-1))) for v in tree.value),
@@ -24,8 +35,8 @@ def _table(estimator: Any) -> FittedSplitTable:
 
 def fit_backend(
     plan: FittedTreePlan,
-    inputs: NDArray[np.float64],
-    targets: NDArray[np.float64],
+    inputs: NDArray[np.float32 | np.float64],
+    targets: NDArray[np.float32 | np.float64],
     seeds: tuple[int, ...],
 ) -> tuple[tuple[FittedTreeOutput, ...], tuple[str, ...], str]:
     import sklearn  # pyright: ignore[reportMissingTypeStubs]
@@ -60,7 +71,9 @@ def fit_backend(
             # Default Dummy initializer is constant. Retain its actual version-specific
             # raw scores rather than assuming class priors use an un-clipped log.
             initial = tuple(map(float, estimator._raw_predict_init(inputs[:1])[0]))
-            tables = tuple(_table(tree) for tree in estimator.estimators_.flat)
+            tables = tuple(
+                _table(tree, fp32=inputs.dtype == np.float32) for tree in estimator.estimators_.flat
+            )
             combiner = (
                 "boost_softmax"
                 if len(classes) > 2
@@ -73,6 +86,10 @@ def fit_backend(
             trees = (estimator,) if plan.family == "dt" else estimator.estimators_
             combiner = plan.classification_rule if classifier else "mean"
             outputs.append(
-                FittedTreeOutput(tuple(_table(tree) for tree in trees), combiner, classes)
+                FittedTreeOutput(
+                    tuple(_table(tree, fp32=inputs.dtype == np.float32) for tree in trees),
+                    combiner,
+                    classes,
+                )
             )
     return tuple(outputs), tuple(parameters), sklearn.__version__

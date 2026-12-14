@@ -9,6 +9,7 @@ from numpy.typing import NDArray
 from r0.modules.priors.lib.causal_limits import CausalLimits
 from r0.modules.priors.lib.frozen_function_composites import FrozenDiscretizationFunction
 from r0.modules.priors.lib.frozen_function_primitives import FrozenLinearFunction
+from r0.modules.priors.lib.graph_precision import graph_dtype
 from r0.modules.priors.lib.joint_function_admission import admit_discretization_function
 from r0.modules.priors.lib.joint_function_calibration import (
     FunctionCalibrationSample,
@@ -27,8 +28,8 @@ from r0.modules.priors.lib.weight_geometry import Matrix, matrix_shape
 
 def discretization_targets(function: FrozenDiscretizationFunction) -> Matrix:
     """Freeze the source center-map multiplication in CPU float64 arithmetic."""
-    centers = torch.tensor(function.centers, dtype=torch.float64)
-    matrix = torch.tensor(function.linear.matrix, dtype=torch.float64)
+    centers = torch.tensor(function.centers, dtype=graph_dtype())
+    matrix = torch.tensor(function.linear.matrix, dtype=graph_dtype())
     result = frozen_matrix((centers @ matrix.T).numpy())
     matrix_shape(result)
     return result
@@ -101,7 +102,7 @@ def materialize_joint_discretization(
     *,
     rng: np.random.Generator,
     fit_rng: np.random.Generator | None,
-    calibration: NDArray[np.float64] | None,
+    calibration: NDArray[np.float32 | np.float64] | None,
     calibration_id: str,
     limits: CausalLimits,
     capture: RawDrawLedger | None = None,

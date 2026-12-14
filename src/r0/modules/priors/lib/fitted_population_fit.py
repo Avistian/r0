@@ -54,6 +54,7 @@ class PopulationTreeFit:
             or self.backend_semantics != "sklearn-independent-output-r0-v1"
             or type(self.plan) not in (PopulationTreePlan, PopulationForestSamplingPlan)
             or type(self.function) is not FrozenFittedTreeFunction
+            or self.function.fp32 != self.plan.fp32
             or self.population not in ("support-only", "batch-refit-reference", "mixed-independent")
             or (self.mixed is not None) != (self.population == "mixed-independent")
             or self.mixed is not None
@@ -181,7 +182,13 @@ def fit_population_tree(
         outputs, parameters, version = fit_backend(plan, x, y, seeds)
         result = PopulationTreeFit(
             plan,
-            FrozenFittedTreeFunction(plan.input_width, outputs),
+            FrozenFittedTreeFunction(
+                plan.input_width,
+                outputs,
+                traversal="finite-float32-leq-float32-v1"
+                if plan.fp32
+                else "finite-float32-leq-float64-v1",
+            ),
             frozen_matrix(x),
             frozen_matrix(y),
             population,

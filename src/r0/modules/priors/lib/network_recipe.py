@@ -12,6 +12,7 @@ from r0.modules.priors.lib.functional_causal_evaluation import generate_function
 from r0.modules.priors.lib.functional_causal_node import FunctionalCausalNode
 from r0.modules.priors.lib.joint_root_base import JointRootBase
 from r0.modules.priors.lib.linear import LinearRecipe
+from r0.modules.priors.lib.linear_versions import FP32_LINEAR
 from r0.modules.priors.lib.network_hyperprior_records import SampledHyperpriorNetwork
 from r0.modules.priors.lib.network_sampling_records import SampledNetwork
 from r0.modules.priors.lib.prototype_root_base import PrototypeRootBase
@@ -48,7 +49,7 @@ class NetworkRecipe:
         function = self.function
         from r0.modules.priors.lib.frozen_function_evaluation import admit_frozen_function
 
-        chunked = self.task.version == row_chunks.VERSION
+        chunked = self.chunked
         if chunked and (
             type(self) is not NetworkRecipe
             or self.root is not None
@@ -75,6 +76,18 @@ class NetworkRecipe:
                 raise ValueError("chunked network retained output and workspace exceed limit")
         else:
             self.runtime.admit()
+
+    @property
+    def chunked(self) -> bool:
+        return self.task.version == row_chunks.VERSION or (
+            self.task.version == FP32_LINEAR
+            and type(self) is NetworkRecipe
+            and (
+                self.root is None
+                or type(self.root) is JointRootBase
+                and self.root.family == "gaussian"
+            )
+        )
 
     @property
     def function(self) -> FrozenNetworkFunction:
@@ -137,7 +150,7 @@ def generate_network(
         raise ValueError("latent network source requires an explicit observation readout")
     if isinstance(recipe.network, SampledNetwork):
         recipe.network.validate_replay()
-    if recipe.task.version == row_chunks.VERSION:
+    if recipe.chunked:
         from r0.modules.priors.lib.chunked_network import generate_network_blocks
 
         task = generate_network_blocks(recipe, seed=seed, task_id=task_id, device=device)

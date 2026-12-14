@@ -35,14 +35,17 @@ def generate_direct_forest(
     else:
         realized = realize_direct_forest(recipe, seed=seed, task_id=task_id)
     request = realized.request
-    inputs = np.asarray(realized.population.inputs, dtype=np.float64)
+    dtype = torch.float32 if request.plan.fp32 else torch.float64
+    inputs = np.asarray(
+        realized.population.inputs, dtype=np.float32 if request.plan.fp32 else np.float64
+    )
     values = evaluate_recursive_forest(realized.forest, inputs, limits=request.limits)
     targets = (
         torch.tensor(values, dtype=torch.int64)
         if request.plan.classes
-        else torch.tensor(values[:, 0], dtype=torch.float64)
+        else torch.tensor(values[:, 0], dtype=dtype)
     )
-    scores = targets.to(torch.float64)[:, None]
+    scores = targets.to(dtype)[:, None]
     schema = tuple(
         TrainingFeature("categorical", tuple(str(i) for i in range(c))) if c else TrainingFeature()
         for c in realized.population.cardinalities
@@ -78,7 +81,7 @@ def generate_direct_forest(
                 "admission": request.admit(),
             }
         ),
-        torch.tensor(inputs, dtype=torch.float64),
+        torch.tensor(inputs, dtype=dtype),
         targets,
         scores,
         None,

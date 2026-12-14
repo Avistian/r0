@@ -33,7 +33,13 @@ def adapt_targets(
     noise = (
         fixed_noise
         if fixed_noise is not None
-        else torch.tensor(noise_rng.normal(size=recipe.rows), dtype=torch.float64, device=device)
+        else torch.tensor(
+            noise_rng.standard_normal(
+                size=recipe.rows, dtype=np.float32 if scores.dtype == torch.float32 else np.float64
+            ),
+            dtype=scores.dtype,
+            device=device,
+        )
     )
     targets = scores[:, 0] + recipe.noise_ratio * noise
     probabilities: torch.Tensor | None = None
@@ -44,7 +50,12 @@ def adapt_targets(
             fixed_uniforms
             if fixed_uniforms is not None
             else torch.tensor(
-                label_rng.uniform(size=recipe.rows), dtype=torch.float64, device=device
+                label_rng.random(
+                    size=recipe.rows,
+                    dtype=np.float32 if scores.dtype == torch.float32 else np.float64,
+                ),
+                dtype=scores.dtype,
+                device=device,
             )
         )
         targets = torch.sum(uniforms[:, None] >= probabilities.cumsum(dim=1)[:, :-1], dim=1)
@@ -59,7 +70,7 @@ def classification_probabilities(recipe: "LinearRecipe", scores: torch.Tensor) -
     device = scores.device
     outputs = recipe.classes if recipe.task_type == "multiclass" else 1
     offsets = torch.tensor(
-        recipe.class_offsets or (0.0,) * outputs, dtype=torch.float64, device=device
+        recipe.class_offsets or (0.0,) * outputs, dtype=scores.dtype, device=device
     )
     logits = recipe.separation * scores + offsets
     if not torch.isfinite(logits).all():

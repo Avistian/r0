@@ -62,10 +62,18 @@ def evaluate(value: torch.Tensor, kind: str, parameters: dict[str, float]) -> to
         )
     magnitude = torch.relu(value) if base == "relu_power" else value.abs()
     # Saturate in log space before exponentiation, including very large exponents.
-    log_magnitude = magnitude.to(torch.float64).log()
-    threshold = math.log(bound) / exponent
+    if magnitude.dtype == torch.float32:
+        # Even the nearest FP32 neighbors of 1 underflow or saturate for
+        # powers above 2**32. Below 2**-64 every positive finite base rounds
+        # to 1. Keep parity checks on the original exponent below.
+        power = min(max(exponent, 2.0**-64), 2.0**32)
+        log_magnitude = magnitude.log()
+    else:
+        power = exponent
+        log_magnitude = magnitude.to(torch.float64).log()
+    threshold = math.log(bound) / power
     safe = log_magnitude.clamp_max(threshold)
-    result = (safe * exponent).clamp_max(math.log(bound)).exp().clamp_max(bound)
+    result = (safe * power).clamp_max(math.log(bound)).exp().clamp_max(bound)
     result = torch.where(log_magnitude >= threshold, torch.full_like(result, bound), result)
     result = torch.where(magnitude == 0, torch.zeros_like(result), result)
     if base == "signed_power":

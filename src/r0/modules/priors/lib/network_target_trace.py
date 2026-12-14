@@ -5,6 +5,7 @@ from collections.abc import Callable, Sequence
 from dataclasses import asdict
 from typing import Any, cast
 
+import numpy as np
 import torch
 
 from r0.modules.priors.lib.exact_frozen_record import exact_frozen_equal
@@ -90,7 +91,10 @@ def network_target_steps(
             [],
             "independently keyed standard Gaussian observation draw",
             torch.tensor(
-                rng("noise").normal(size=controls.rows)[list(indices)], dtype=torch.float64
+                rng("noise").standard_normal(
+                    size=controls.rows,
+                    dtype=np.float32 if replay.scores.dtype == torch.float32 else np.float64,
+                )[list(indices)]
             ),
             {"stream": "noise", "row_indices": list(indices)},
         )

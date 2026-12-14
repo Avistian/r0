@@ -20,7 +20,7 @@ class CausalGraphPrior:
     version: str = "causal-graph-v1"
 
     def __post_init__(self) -> None:
-        if self.version != "causal-graph-v1" or self.family not in (
+        if self.version not in ("causal-graph-v1", "causal-graph-fp32-v1") or self.family not in (
             "forward",
             "layered",
             "redirection",
@@ -96,6 +96,7 @@ def sample_causal_graph(
     if prior.nodes > min(limits.nodes, limits.total_channels):
         raise ValueError("causal graph node count limit exceeded")
     rng = np.random.default_rng(int(record_fingerprint((asdict(prior), seed, task_id)), 16))
+    dtype = np.float32 if prior.version == "causal-graph-fp32-v1" else np.float64
     parents: list[tuple[int, ...]] = []
     edge_count = 0
     for component in range(prior.components):
@@ -115,13 +116,15 @@ def sample_causal_graph(
                 incoming = ()
                 if node > start:
                     selected = int(rng.integers(start, node))
-                    redirect = rng.random() < prior.redirection_probability
+                    redirect = rng.random(dtype=dtype) < prior.redirection_probability
                     predecessor = parents[selected]
                     incoming = (predecessor[0] if redirect and predecessor else selected,)
             else:
                 incoming = tuple(
                     candidates[int(i)]
-                    for i in np.flatnonzero(rng.random(len(candidates)) < prior.edge_probability)
+                    for i in np.flatnonzero(
+                        rng.random(len(candidates), dtype=dtype) < prior.edge_probability
+                    )
                 )
             edge_count += len(incoming)
             if 2 * prior.nodes + edge_count > limits.parameters:

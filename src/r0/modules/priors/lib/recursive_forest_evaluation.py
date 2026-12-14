@@ -1,4 +1,4 @@
-"""Float64 inclusive-threshold traversal and explicit majority/mean outputs."""
+"""Versioned inclusive-threshold traversal and explicit majority/mean outputs."""
 
 import math
 from typing import Any
@@ -19,14 +19,16 @@ def _admit(
     inputs: NDArray[Any],
     limits: CausalLimits,
 ) -> tuple[RecursiveForest, ...]:
+    fp32 = isinstance(function, SampledRecursiveForest) and function.plan.fp32
+    dtype = np.dtype("float32" if fp32 else "float64")
     if (
         type(inputs) is not np.ndarray
-        or inputs.dtype != np.dtype("float64")
+        or inputs.dtype != dtype
         or inputs.ndim != 2
         or len(inputs) < 1
         or type(limits) is not CausalLimits
     ):
-        raise ValueError("recursive inputs must be a nonempty float64 matrix")
+        raise ValueError(f"recursive inputs must be a nonempty {dtype} matrix")
     if type(function) is SampledRecursiveForest:
         limits = recursive_effective_limits(function.limits, limits)
         report = function.plan.admit(limits, function.raw_limits)
@@ -88,7 +90,7 @@ def evaluate_recursive_forest(
     *,
     limits: CausalLimits = _DEFAULT_LIMITS,
 ) -> NDArray[Any]:
-    """Regression returns float64 (rows,outputs); classification actual int64 (rows,) labels.
+    """Regression returns input precision (rows,outputs); classification int64 (rows,) labels.
 
     Per-row reference populations bind forests by original row position. They are not
     a single frozen function, nor a claim of row-permutation equivariance.
@@ -97,7 +99,7 @@ def evaluate_recursive_forest(
     first = forests[0]
     result = np.empty(
         (len(inputs), first.output_width) if first.task == "regression" else (len(inputs),),
-        dtype=np.float64 if first.task == "regression" else np.int64,
+        dtype=inputs.dtype if first.task == "regression" else np.int64,
     )
     for i, row in enumerate(inputs):
         forest = forests[0] if len(forests) == 1 else forests[i]
@@ -105,7 +107,11 @@ def evaluate_recursive_forest(
         leaves = [tree.nodes[path[-1]] for tree, path in zip(forest.trees, paths, strict=True)]
         if forest.task == "regression":
             for channel in range(forest.output_width):
-                result[i, channel] = math.fsum(n.value[channel] / len(leaves) for n in leaves)
+                if inputs.dtype == np.float32:
+                    values = np.asarray([n.value[channel] for n in leaves], dtype=np.float32)
+                    result[i, channel] = (values / len(leaves)).sum(dtype=np.float32)
+                else:
+                    result[i, channel] = math.fsum(n.value[channel] / len(leaves) for n in leaves)
         else:
             labels = [n.label for n in leaves]
             counts = [labels.count(c) for c in range(forest.classes)]

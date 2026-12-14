@@ -1,6 +1,5 @@
 """Replayable bounded r0 portfolio of hard/soft oblique trees with model leaves."""
 
-import math
 from dataclasses import dataclass, replace
 
 import numpy as np
@@ -18,6 +17,7 @@ from r0.modules.priors.lib.generator_snapshot import GeneratorSnapshot, snapshot
 from r0.modules.priors.lib.joint_function_admission import function_record_cost
 from r0.modules.priors.lib.joint_root_base import JointRootBase
 from r0.modules.priors.lib.linear import LinearRecipe
+from r0.modules.priors.lib.linear_versions import FP32_LINEAR
 from r0.modules.priors.lib.mixed_model_tree import (
     NumericProjectionSplit,
     mixed_model_tree_recipe,
@@ -33,7 +33,11 @@ from r0.modules.priors.lib.sampled_source_root_base import SampledSourceRootBase
 from r0.modules.priors.lib.soft_tree import SoftTreeBranch, compile_soft_tree
 from r0.modules.priors.lib.source_root_base import SourceRootBase
 from r0.modules.priors.lib.structural_network import NetworkAffine
-from r0.modules.priors.lib.tree_extension_topology import extension_topology
+from r0.modules.priors.lib.tree_extension_topology import (
+    extension_topology,
+    tree_branches,
+    tree_normal,
+)
 
 _DEFAULT = CausalLimits()
 
@@ -52,6 +56,10 @@ class TreeExtensionRequest:
     equality: str = "left"
     root: TreeRoot | None = None
     version: str = "r0-tree-extension-request-v1"
+
+    @property
+    def fp32(self) -> bool:
+        return self.task.version == FP32_LINEAR
 
     def __post_init__(self) -> None:
         if (
@@ -252,7 +260,7 @@ def _sample_tree_extension_source(
         family = request.families[int(active.integers(len(request.families)))]
         depth = int(active.integers(request.min_depth, request.max_depth + 1))
         children, levels, sides = extension_topology(
-            depth, pruned=family.endswith("-pruned"), rng=active
+            depth, pruned=family.endswith("-pruned"), rng=active, fp32=request.fp32
         )
         branches = len(children)
         leaves = len(levels) - branches
@@ -297,21 +305,22 @@ def _sample_tree_extension_source(
             thresholds = np.full(branches, 0.5)
             temperatures = np.ones(branches)
         else:
-            weights = active.normal(0, request.coefficient_scale, (branches, width))
-            weights *= active.random((branches, width)) < request.split_density
-            thresholds = active.uniform(-request.threshold_bound, request.threshold_bound, branches)
-            temperatures = np.exp(
-                active.uniform(
-                    math.log(request.temperature_bounds[0]),
-                    math.log(request.temperature_bounds[1]),
-                    branches,
-                )
+            weights, thresholds, temperatures = tree_branches(
+                active,
+                (branches, width),
+                request.coefficient_scale,
+                request.split_density,
+                request.threshold_bound,
+                request.temperature_bounds,
+                request.fp32,
             )
         models: list[NetworkAffine] = []
         for _ in range(leaves):
             kind = request.leaf_families[int(leaf_active.integers(len(request.leaf_families)))]
-            matrix = leaf_active.normal(0, request.coefficient_scale, (outputs, width))
-            bias = leaf_active.normal(0, request.coefficient_scale, outputs)
+            matrix = tree_normal(
+                leaf_active, request.coefficient_scale, (outputs, width), request.fp32
+            )
+            bias = tree_normal(leaf_active, request.coefficient_scale, (outputs,), request.fp32)
             if kind == "constant":
                 matrix[:] = 0
             models.append(
@@ -335,7 +344,10 @@ def _sample_tree_extension_source(
                 for i in range(branches)
             ) + tuple(models)
             recipe: FunctionalCausalRecipe | NetworkRecipe = NetworkRecipe(
-                request.task, compile_soft_tree(width, soft, limits=limits), request.root, limits
+                request.task,
+                compile_soft_tree(width, soft, limits=limits, fp32=request.fp32),
+                request.root,
+                limits,
             )
         else:
             nodes: list[RecursiveTreeNode] = []

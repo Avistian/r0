@@ -10,6 +10,7 @@ from r0.modules.priors.lib import row_chunks
 from r0.modules.priors.lib.calibration import stable_calibration
 from r0.modules.priors.lib.inputs import InputDistribution, sample_inputs
 from r0.modules.priors.lib.linear import LinearRecipe
+from r0.modules.priors.lib.linear_versions import FP32_LINEAR
 from r0.modules.priors.lib.representatives import record_fingerprint
 from r0.modules.priors.lib.signals import smooth_scores
 from r0.modules.priors.lib.task_output import complete_task
@@ -54,6 +55,8 @@ def generate_smooth(
     if device not in ("cpu", "cuda") or (device == "cuda" and not torch.cuda.is_available()):
         raise ValueError("select an available CPU/CUDA device; no fallback")
     task = recipe.task
+    fp32 = task.version == FP32_LINEAR
+    dtype = np.float32 if fp32 else np.float64
 
     def rng(*keys: object) -> np.random.Generator:
         return np.random.default_rng(
@@ -67,35 +70,44 @@ def generate_smooth(
 
     active = rng("active").permutation(task.signal_features)[: task.active_features]
     if recipe.projection == "additive":
-        directions = np.zeros((recipe.terms, task.signal_features))
+        directions = np.zeros((recipe.terms, task.signal_features), dtype=dtype)
         directions[np.arange(recipe.terms), np.resize(active, recipe.terms)] = 1
     else:
-        directions = rng("directions").normal(size=(recipe.terms, task.signal_features))
+        directions = rng("directions").standard_normal(
+            dtype=dtype, size=(recipe.terms, task.signal_features)
+        )
         directions[:, np.setdiff1d(np.arange(task.signal_features), active)] = 0
         directions /= np.linalg.norm(directions, axis=1, keepdims=True)
     with np.errstate(over="ignore", under="ignore", invalid="ignore"):
         centers = recipe.inputs.location * directions.sum(axis=1) + recipe.inputs.scale * rng(
             "centers"
-        ).normal(size=recipe.terms)
-        spread = math.log(recipe.width_spread)
-        widths = np.exp(
-            math.log(recipe.length_scale) + rng("widths").uniform(-spread, spread, recipe.terms)
-        )
+        ).standard_normal(dtype=dtype, size=recipe.terms)
+        if fp32:
+            spread = np.log(np.float32(recipe.width_spread))
+            offsets = (rng("widths").random(recipe.terms, dtype=np.float32) * 2 - 1) * spread
+            widths = np.exp(np.log(np.float32(recipe.length_scale)) + offsets)
+        else:
+            spread = math.log(recipe.width_spread)
+            widths = np.exp(
+                math.log(recipe.length_scale) + rng("widths").uniform(-spread, spread, recipe.terms)
+            )
     if not np.isfinite(centers).all() or not np.isfinite(widths).all() or np.any(widths <= 0):
         raise ValueError("nonfinite or zero sampled widths/centers; task was not retried")
     outputs = task.classes if task.task_type == "multiclass" else 1
     weights = np.column_stack(
-        [rng("weights", c).normal(size=recipe.terms) for c in range(outputs)]
-    ) / math.sqrt(recipe.terms)
+        [rng("weights", c).standard_normal(dtype=dtype, size=recipe.terms) for c in range(outputs)]
+    ) / np.sqrt(dtype(recipe.terms))
     calibration = sample_inputs(
-        recipe.inputs, recipe.calibration_rows, task.signal_features, rng, "calibration"
+        recipe.inputs, recipe.calibration_rows, task.signal_features, rng, "calibration", fp32=fp32
     )
     raw = smooth_scores(
         torch.tensor(calibration), directions, centers, widths, weights, recipe.family
     )
-    center, scale = stable_calibration(np.asarray(raw.numpy(), dtype=np.float64))
+    center, scale = stable_calibration(raw.numpy())
     inputs = row_chunks.input_tensor(
-        task, sample_inputs(recipe.inputs, task.rows, task.features, rng, "input"), device
+        task,
+        sample_inputs(recipe.inputs, task.rows, task.features, rng, "input", fp32=fp32),
+        device,
     )
     mechanism = {
         "family": f"{recipe.projection}_{recipe.family}",

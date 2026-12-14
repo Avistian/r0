@@ -68,9 +68,10 @@ def sample_exogenous(
     rng: Callable[..., np.random.Generator],
     node: int,
     *,
+    fp32: bool = False,
     capture: RawDrawLedger | None = None,
     owner: tuple[str, ...] = (),
-) -> NDArray[np.float64]:
+) -> NDArray[np.float32 | np.float64]:
     def stream(channel: str, column: int, purpose: str) -> np.random.Generator:
         return (
             rng("innovation", node, column)
@@ -79,7 +80,7 @@ def sample_exogenous(
         )
 
     values = sample_inputs(
-        spec.inputs, rows, width, stream, "exogenous", capture=capture, owner=owner
+        spec.inputs, rows, width, stream, "exogenous", fp32=fp32, capture=capture, owner=owner
     )
     if spec.geometry == "ball":
         lengths = np.sqrt(np.square(values).sum(axis=1, keepdims=True))
@@ -90,13 +91,13 @@ def sample_exogenous(
             capture,
             owner=owner,
             role="ball-radii",
-            distribution="random",
+            distribution="random-fp32" if fp32 else "random",
             shape=(rows, 1),
         ) ** (1 / width)
         values = values / lengths * radii
     if spec.factor:
         with np.errstate(over="ignore", invalid="ignore"):
-            values = values @ np.asarray(spec.factor, dtype=np.float64)
+            values = values @ np.asarray(spec.factor, dtype=values.dtype)
         if not np.isfinite(values).all():
             raise ValueError("nonfinite transformed exogenous draw; task was not retried")
     return values

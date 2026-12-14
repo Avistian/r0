@@ -126,10 +126,14 @@ class FrozenFittedTreeFunction:
     version: str = "frozen-fitted-tree-function-v1"
     traversal: str = "finite-float32-leq-float64-v1"
 
+    @property
+    def fp32(self) -> bool:
+        return self.traversal == "finite-float32-leq-float32-v1"
+
     def __post_init__(self) -> None:
         if (
             self.version != "frozen-fitted-tree-function-v1"
-            or self.traversal != "finite-float32-leq-float64-v1"
+            or (not self.fp32 and self.traversal != "finite-float32-leq-float64-v1")
             or type(self.input_width) is not int
             or not 1 <= self.input_width <= 256
             or type(self.outputs) is not tuple

@@ -19,6 +19,8 @@ def construct_hyperprior_network(
     if type(profile.get("template")) is not dict:
         raise ValueError("profiled network template must be a JSON object")
     template = dict(cast(dict[str, Any], profile["template"]))
+    if fields["task"].get("version") == "linear-fp32-v1":
+        template["version"] = "network-sampling-fp32-v1"
     declared = template.pop("limits", asdict(limits))
     if declared != asdict(limits):
         raise ValueError("profiled network limits must match caller exploration limits")

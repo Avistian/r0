@@ -31,6 +31,7 @@ class RecursiveForestPlan:
     def __post_init__(self) -> None:
         if (
             self.version != "recursive-forest-plan-v1"
+            and not self.fp32
             or type(self.input_width) is not int
             or not 1 <= self.input_width <= 256
             or type(self.estimators) is not int
@@ -109,6 +110,10 @@ class RecursiveForestPlan:
             != ("random-start-cycle" if self.source == "mitra-prose-v1" else "zero-start-cycle")
         ):
             raise ValueError("source profile requires disclosed scalar/uniform/cyclic controls")
+
+    @property
+    def fp32(self) -> bool:
+        return self.version == "recursive-forest-plan-fp32-v1"
 
     @property
     def output_width(self) -> int:

@@ -83,6 +83,7 @@ def fit_node_pipeline(
     capture: RawDrawLedger,
     limits: CausalLimits,
     retained: tuple[object, ...],
+    fp32: bool = False,
 ) -> JointPipelineRealization:
     """The final prefix node is its frozen function/root, without later stages.
 
@@ -95,6 +96,7 @@ def fit_node_pipeline(
     start = len(capture.freeze())
     population = sample_functional_prefix(
         prefix,
+        fp32=fp32,
         rng=streams["calibration"],
         owner=(*plan.operation, "calibration"),
         capture=capture,
@@ -140,7 +142,9 @@ def fit_pipeline_population(
             limits=limits,
             capture=capture,
         )[0]
-        factors = np.asarray(weights.values(), dtype=np.float64)
+        factors = np.asarray(
+            weights.values(), dtype=np.float32 if value.dtype == torch.float32 else np.float64
+        )
         maximum = factors.max()
         if not np.isfinite(factors).all() or maximum <= 0:
             raise ValueError("pipeline channel weights have zero or nonfinite RMS")

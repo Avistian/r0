@@ -138,7 +138,7 @@ class TrainingTask:
 
     def episode(self) -> Episode:
         """Materialize the existing immutable contract only when requested."""
-        inputs = np.asarray(self.inputs.detach().cpu().numpy(), dtype=np.float64)
+        inputs = self.inputs.detach().cpu().numpy()
         schema = self.feature_schema or (TrainingFeature(),) * self.inputs.shape[1]
         missing = (
             np.asarray(self.missing_mask.detach().cpu().numpy(), dtype=np.bool_)
@@ -178,7 +178,7 @@ class TrainingTask:
                 )
                 for i, row in enumerate(inputs)
             )
-        values = np.asarray(self.targets.detach().cpu().numpy(), dtype=np.float64)
+        values = self.targets.detach().cpu().numpy()
         targets: tuple[Target, ...] = (
             tuple(self.classes[int(v)] for v in values)
             if self.classes

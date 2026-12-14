@@ -2,7 +2,7 @@
 
 import json
 import math
-from dataclasses import asdict, dataclass, field
+from dataclasses import asdict, dataclass, field, replace
 from typing import Any
 
 import numpy as np
@@ -14,7 +14,7 @@ from r0.modules.priors.lib.exact_gp import GaussianProcessRecipe
 from r0.modules.priors.lib.fourier import FourierRecipe
 from r0.modules.priors.lib.inputs import InputDistribution, sample_inputs
 from r0.modules.priors.lib.linear import LinearRecipe
-from r0.modules.priors.lib.linear_versions import LINEAR_SIGNALS
+from r0.modules.priors.lib.linear_versions import FP32_LINEAR, LINEAR_SIGNALS
 from r0.modules.priors.lib.pfn_gp_hyperprior import PFNGPHyperpriorRecipe
 from r0.modules.priors.lib.polynomial import PolynomialRecipe
 from r0.modules.priors.lib.quadratic import QuadraticRecipe
@@ -177,11 +177,16 @@ def generate_composite(
         )
 
     task = recipe.task
+    fp32 = task.version == FP32_LINEAR
     active = rng("active").permutation(task.signal_features)[: task.active_features]
     components: list[dict[str, Any]] = []
     for i, component in enumerate(recipe.components):
         child_seed = int(rng("component", i).integers(0, 2**63))
-        child = generate_base_task(component.recipe, seed=child_seed, task_id=0, device="cpu")
+        leaf = component.recipe
+        if fp32:
+            controls = replace(_controls(leaf), version=FP32_LINEAR)
+            leaf = controls if isinstance(leaf, LinearRecipe) else replace(leaf, task=controls)
+        child = generate_base_task(leaf, seed=child_seed, task_id=0, device="cpu")
         axes = component.axes or tuple(range(task.active_features))
         components.append(
             {
@@ -211,18 +216,20 @@ def generate_composite(
         "normalization": "estimated from independent shared calibration inputs",
     }
     calibration = sample_inputs(
-        recipe.inputs, recipe.calibration_rows, task.features, rng, "calibration"
+        recipe.inputs, recipe.calibration_rows, task.features, rng, "calibration", fp32=fp32
     )
     raw = composite_scores(mechanism, torch.tensor(calibration))
-    center, scale = stable_calibration(np.asarray(raw.numpy(), dtype=np.float64))
+    center, scale = stable_calibration(np.asarray(raw.numpy(), dtype=calibration.dtype))
     mechanism.update({"center": center.tolist(), "scale": scale.tolist()})
     inputs = row_chunks.input_tensor(
-        task, sample_inputs(recipe.inputs, task.rows, task.features, rng, "input"), device
+        task,
+        sample_inputs(recipe.inputs, task.rows, task.features, rng, "input", fp32=fp32),
+        device,
     )
     scores = (
         composite_scores(mechanism, inputs) - torch.tensor(center, device=device)
     ) / torch.tensor(scale, device=device)
-    if task.version == row_chunks.VERSION:
+    if task.version in row_chunks.VERSIONS:
         mechanism["row_chunk_size"] = 256
     config = asdict(recipe)
     source_config = asdict(recipe)

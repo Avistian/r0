@@ -1,15 +1,21 @@
 """Addressable Mitra fit/predict requests and source-bound retained populations."""
 
 from dataclasses import dataclass
+from typing import Any, cast
 
 import numpy as np
 
 from r0.modules.priors.lib.causal_limits import CausalLimits
 from r0.modules.priors.lib.exact_frozen_record import exact_frozen_equal
-from r0.modules.priors.lib.fitted_population_plan import MixedFitPopulation, PopulationTreePlan
+from r0.modules.priors.lib.fitted_population_plan import (
+    FP32_POPULATION,
+    MixedFitPopulation,
+    PopulationTreePlan,
+)
 from r0.modules.priors.lib.generation_errors import GenerationResourceError
 from r0.modules.priors.lib.generator_snapshot import snapshot_generator
 from r0.modules.priors.lib.linear import LinearRecipe
+from r0.modules.priors.lib.linear_versions import FP32_LINEAR
 from r0.modules.priors.lib.mitra_population import (
     MitraPredictionPopulation,
     admit_mitra_population,
@@ -53,6 +59,14 @@ class MitraRecipe:
         self.admit()
         self.task.__post_init__()
 
+    @staticmethod
+    def bind_precision(task: LinearRecipe, fields: dict[str, Any]) -> None:
+        plan = fields.get("plan")
+        if task.version == FP32_LINEAR and isinstance(plan, dict):
+            values = cast(dict[str, Any], plan)
+            if values.get("version") == "population-fitted-tree-plan-v1":
+                values["version"] = FP32_POPULATION
+
     def admit(self, limits: CausalLimits | None = None) -> None:
         if limits is not None and type(limits) is not CausalLimits:
             raise ValueError("Mitra admission requires caller-owned CausalLimits")
@@ -67,6 +81,7 @@ class MitraRecipe:
     def task(self) -> LinearRecipe:
         classes = self.plan.classes if self.plan.task == "classification" else 0
         return LinearRecipe(
+            version=FP32_LINEAR if self.plan.fp32 else "linear-v1",
             rows=self.rows,
             context_rows=self.context_rows,
             split=self.split,

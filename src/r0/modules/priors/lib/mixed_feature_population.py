@@ -32,8 +32,12 @@ class MixedFeaturePlan:
     concentration: float = 1.0
     version: str = "mitra-mixed-feature-plan-r0-v1"
 
+    @property
+    def fp32(self) -> bool:
+        return self.version == "mitra-mixed-feature-plan-fp32-v1"
+
     def __post_init__(self) -> None:
-        if self.version != "mitra-mixed-feature-plan-r0-v1":
+        if self.version != "mitra-mixed-feature-plan-r0-v1" and not self.fp32:
             raise ValueError("unsupported mixed feature plan")
         fields = asdict(self)
         del fields["version"]
@@ -67,7 +71,9 @@ def mixed_feature_draws(
     features: int,
     rng: np.random.Generator,
     capture: RawDrawLedger,
-) -> tuple[NDArray[np.float64], tuple[int, ...]]:
+) -> tuple[NDArray[np.float32 | np.float64], tuple[int, ...]]:
+    dtype = np.float32 if plan.fp32 else np.float64
+
     def draw(
         role: str, law: str, shape: tuple[int, ...], parameters: tuple[tuple[str, Any], ...] = ()
     ) -> NDArray[Any]:
@@ -76,7 +82,7 @@ def mixed_feature_draws(
             capture,
             owner=("mixed-features",),
             role=role,
-            distribution=law,
+            distribution=law + "-fp32" if plan.fp32 and law != "permutation" else law,
             shape=shape,
             parameters=parameters,
         )
@@ -87,13 +93,13 @@ def mixed_feature_draws(
         if low == high
         else float(draw("categorical-fraction", "uniform", (), (("low", low), ("high", high))))
     )
-    count = math.floor(fraction * (features + 1))
+    count = math.floor(dtype(fraction) * (features + 1))
     if count > features:
         raise ValueError("categorical feature count exceeds width; no silent clipping")
     order = draw("categorical-indices", "permutation", (features,), (("count", features),))
     chosen = set(map(int, order[:count]))
     cardinalities = [0] * features
-    x = np.empty((rows, features), dtype=np.float64)
+    x = np.empty((rows, features), dtype=dtype)
     for column in range(features):
         role = f"feature-{column}"
         if column not in chosen:
@@ -103,13 +109,15 @@ def mixed_feature_draws(
         ratio = (
             0.0
             if plan.geometric_probability == 1
+            else float(np.log1p(-np.float32(u)) / np.log1p(-np.float32(plan.geometric_probability)))
+            if plan.fp32
             else math.log1p(-u) / math.log1p(-plan.geometric_probability)
         )
         if ratio >= plan.maximum_cardinality:
             raise ValueError("geometric category draw exceeds admitted cap; no retry or clipping")
         classes = 1 + math.floor(ratio)
         cardinalities[column] = classes
-        weights = np.ones(classes, dtype=np.float64)
+        weights = np.ones(classes, dtype=dtype)
         if plan.probabilities == "dirichlet-r0":
             weights = draw(
                 role + "-mass", "gamma", (classes,), (("concentration", plan.concentration),)

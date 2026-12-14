@@ -48,7 +48,10 @@ def _load_task(archive: zipfile.ZipFile, task_id: int) -> TrainingTask:
         raise ValueError("saved context/query indices must partition all rows")
     if card["recipe"]["task_id"] != task_id:
         raise ValueError("saved task identity disagrees with its receipt")
-    inputs = torch.empty((rows, len(metadata["feature_names"])), dtype=torch.float64)
+    dtype = predictor["context_x"].dtype
+    if dtype not in (torch.float32, torch.float64) or dtype != predictor["query_x"].dtype:
+        raise ValueError("saved input precision must match across context and query")
+    inputs = torch.empty((rows, len(metadata["feature_names"])), dtype=dtype)
     targets = torch.empty(rows, dtype=predictor["context_y"].dtype)
     inputs[context], inputs[query] = predictor["context_x"], predictor["query_x"]
     targets[context], targets[query] = predictor["context_y"], truth["query_y"]
