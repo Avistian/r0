@@ -3,6 +3,7 @@
 from dataclasses import dataclass
 
 from r0.modules.priors.lib.generation_errors import GenerationResourceError
+from r0.modules.priors.lib.graph_workspace import evaluation_bytes
 from r0.modules.priors.lib.joint_function_admission import (
     admit_discretization_function,
     admit_em_function,
@@ -97,7 +98,29 @@ def admit_joint_graph(
     # Prefix states/readouts, parent concatenation, covariance/root draws and
     # certificates remain live while the receiver is fitted. Root/function costs
     # above already include each retained calibration matrix and derived equation.
-    working += 16 * rows * (48 * total + 4 * fan_in + work_channels + pipeline_work + 8)
+    fit_bytes_per_row = 16 * (48 * total + 4 * fan_in + work_channels + pipeline_work + 8)
+    if request.version == "joint-graph-request-v2":
+        # The receiver fit uses independent calibration rows. Emission runs after
+        # construction and uses the frozen graph. Both retain metadata below.
+        fit = fit_bytes_per_row * max(request.calibration_rows, 256)
+        root_width = max(
+            width
+            for width, parents in zip(request.widths, request.parents, strict=True)
+            if not parents
+        )
+        emit = evaluation_bytes(
+            rows=rows,
+            total=total,
+            fan_in=max(fan_in, root_width),
+            features=request.task.features,
+            outputs=len(request.target),
+            function_work=work_channels,
+            roots=root_width,
+            pipeline_work=pipeline_work,
+        )
+        working += max(fit, emit)
+    else:
+        working += fit_bytes_per_row * rows
     working += 512 * total * total + 512 * total
     # Four streams, original/final snapshots, transaction copies and JSON parsing.
     working += 32 * min(request.raw_limits.state_bytes, 1024**2)
@@ -121,4 +144,6 @@ def admit_joint_graph(
         raw_bytes,
         min(request.raw_limits.state_bytes, 1024**2),
     )
+    if request.version == "joint-graph-request-v2":
+        return JointGraphAdmission(parameters, working, raw, version="joint-graph-admission-v2")
     return JointGraphAdmission(parameters, working, raw)

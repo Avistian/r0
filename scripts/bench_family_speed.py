@@ -20,8 +20,11 @@ def worker(case: dict[str, Any]) -> dict[str, Any]:
     from r0.modules import priors as p
 
     started = time.monotonic()
+    profile = case.get("production_profile", "original")
+    if case["limits"] != "production" and profile != "original":
+        raise ValueError("production profile requires production limits")
     catalog = (
-        g.production_family_components()
+        g.production_family_components(profile=profile)
         if case["limits"] == "production"
         else g.dataset_family_components()
     )
@@ -30,6 +33,8 @@ def worker(case: dict[str, Any]) -> dict[str, Any]:
     version = (
         "linear-production-v1" if rows > 20_000 and case["limits"] == "production" else "linear-v1"
     )
+    if case.get("wide_linear") and features > 256:
+        version = "linear-production-v2"
     if (
         case.get("row_chunked")
         and case["family"].startswith(("analytic/", "causal/", "network/"))
@@ -93,7 +98,7 @@ def worker(case: dict[str, Any]) -> dict[str, Any]:
                 }
             archive = {"status": "COMPLETED", "bytes": receipt.size_bytes, "members": members}
     finished = time.monotonic()
-    return {
+    result = {
         **case,
         "status": "COMPLETED",
         "training_eligible": item.training_eligible,
@@ -109,10 +114,17 @@ def worker(case: dict[str, Any]) -> dict[str, Any]:
             "archive": finished - hashed,
             "total_after_import": finished - started,
         },
-        "peak_rss_bytes": resource.getrusage(resource.RUSAGE_SELF).ru_maxrss * 1024,
         "memory_estimate": "NOT_MEASURED: public generation receipt has no aggregate estimate",
         "archive": archive,
     }
+    if case["family"].startswith("graph/"):
+        recipe = json.loads(task.recipe_json)["recipe"]
+        admission = recipe.get("graph", {}).get("admission", {})
+        if admission.get("version") in ("joint-graph-admission-v1", "joint-graph-admission-v2"):
+            result["graph_admission"] = admission
+            result["memory_estimate"] = "graph_admission.planned_working_bytes (joint graph only)"
+    result["peak_rss_bytes"] = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss * 1024
+    return result
 
 
 def run_case(case: dict[str, Any], timeout: float) -> dict[str, Any]:
@@ -178,6 +190,9 @@ def main() -> None:
         "--families", default="graph/lin,graph/tree,graph/em,graph/motif,graph/mlp"
     )
     families.add_argument("--all-families", action="store_true")
+    parser.add_argument(
+        "--production-profile", choices=("original", "calibrated-graph-v1"), default="original"
+    )
     parser.add_argument("--sizes", help="Comma separated rows x features, e.g. 256x16,1024x64")
     parser.add_argument(
         "--row-chunked",
@@ -191,6 +206,9 @@ def main() -> None:
     parser.add_argument("--limits", choices=("default", "production"), default="default")
     parser.add_argument("--timeout", type=float, default=120)
     parser.add_argument("--rss-mib", type=int, default=4096)
+    parser.add_argument(
+        "--wide-linear", action="store_true", help="Use linear-production-v2 above 256 features"
+    )
     parser.add_argument("--hash-only", action="store_true")
     parser.add_argument("--out", type=Path)
     args = parser.parse_args()
@@ -207,6 +225,8 @@ def main() -> None:
             }
         print(json.dumps(result, sort_keys=True))
         return
+    if args.production_profile != "original" and args.limits != "production":
+        parser.error("--production-profile requires --limits production")
     if args.out is None or min(args.seeds, args.timeout, args.rss_mib) <= 0:
         parser.error("--out and positive seeds, timeout, RSS cap are required")
     from r0.modules import generation as g
@@ -242,11 +262,17 @@ def main() -> None:
         "summary": [],
     }
     args.out.parent.mkdir(parents=True, exist_ok=True)
+    controls = (
+        {"production_profile": args.production_profile}
+        if args.production_profile != "original"
+        else {}
+    )
     for name in names:
         for rows, features in sizes:
             results: list[dict[str, Any]] = []
             for seed in range(args.seed_start, args.seed_start + args.seeds):
                 case = dict(
+                    **controls,
                     family=name,
                     **({"row_chunked": True} if args.row_chunked else {}),
                     rows=rows,
@@ -256,6 +282,8 @@ def main() -> None:
                     hash_only=args.hash_only,
                     rss_bytes=args.rss_mib * 1024**2,
                 )
+                if args.wide_linear and features > 256:
+                    case["wide_linear"] = True
                 result = run_case(case, args.timeout)
                 results.append(result)
                 report["cases"].append(result)

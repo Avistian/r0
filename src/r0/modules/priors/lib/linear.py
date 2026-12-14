@@ -9,6 +9,7 @@ import torch
 
 from r0.modules.episodes import TaskType
 from r0.modules.priors.lib import row_chunks
+from r0.modules.priors.lib.linear_versions import LINEAR_CONTROLS, WIDE_LINEAR
 from r0.modules.priors.lib.representatives import encode, record_fingerprint
 from r0.modules.priors.lib.targets import adapt_targets
 from r0.modules.priors.lib.training_task import TrainingTask
@@ -30,14 +31,9 @@ class LinearRecipe:
     version: str = "linear-v1"
 
     def __post_init__(self) -> None:
-        if self.version not in (
-            "linear-v1",
-            "tabicl-large-row-carrier-v1",
-            "linear-production-v1",
-            row_chunks.VERSION,
-        ):
+        if self.version not in LINEAR_CONTROLS:
             raise ValueError("unsupported linear recipe version")
-        max_features = 512 if self.version == row_chunks.VERSION else 256
+        max_features = 512 if self.version in (WIDE_LINEAR, row_chunks.VERSION) else 256
         integers = (
             self.rows,
             self.features,

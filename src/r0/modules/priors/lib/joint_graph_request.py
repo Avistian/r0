@@ -55,7 +55,7 @@ class JointGraphRequest:
 
     def __post_init__(self) -> None:
         if (
-            self.version != "joint-graph-request-v1"
+            self.version not in ("joint-graph-request-v1", "joint-graph-request-v2")
             or type(self.task) is not LinearRecipe
             or type(self.root_prior) is not JointRootPrior
             or type(self.function_prior) is not JointFunctionPrior

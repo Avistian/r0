@@ -154,3 +154,56 @@ def test_bounded_i2_reserves_aggregate_runtime_headroom_without_changing_laws() 
     # not just the runtime's 2,383,482,980-byte intermediate admission estimate.
     assert original["causal_limits"]["working_bytes"] < 4 * (32_739_031 + 2_383_482_980)
     assert entry["causal_limits"]["working_bytes"] >= 4 * (32_739_031 + 2_383_482_980)
+
+
+@pytest.mark.parametrize(
+    ("stage", "rows", "low", "high"),
+    [("A", 1024, 0.30, 0.90), ("B", 25_000, 0.79, 0.81), ("C", 60_000, 0.79, 0.81)],
+)
+def test_stage_configuration_draws_context_within_its_bounds(
+    stage: str, rows: int, low: float, high: float, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    target = tmp_path / "stage.json"
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        [
+            "configure_production_run",
+            "--out",
+            str(target),
+            "--stage",
+            stage,
+            "--rows",
+            str(rows),
+            "--features",
+            "2",
+            "--datasets",
+            "8",
+            "--device",
+            "cpu",
+            "--learning-rate",
+            "0.002",
+            "--learning-rate-schedule",
+            "warmup-cosine",
+            "--warmup-updates",
+            "2",
+            "--final-fraction",
+            "0.05",
+        ],
+    )
+    runpy.run_path(
+        str(Path(__file__).parents[2] / "scripts/configure_production_run.py"), run_name="__main__"
+    )
+    doc = json.loads(target.read_text())
+    assert doc["training"]["learning_rate"] == 0.002
+    assert doc["training"]["learning_rate_schedule"] == "warmup-cosine"
+    assert doc["training"]["warmup_updates"] == 2
+    assert doc["training"]["final_fraction"] == 0.05
+    manifest = d.Manifest.from_document(doc["manifest"])
+    counts: set[int] = set()
+    for spec in manifest.tasks:
+        task = g.generate_requested_task(spec.request, spec.request.start).task
+        assert len(task.context_indices) + len(task.query_indices) == rows
+        assert low <= len(task.context_indices) / rows <= high
+        counts.add(len(task.context_indices))
+    assert len(counts) > 1

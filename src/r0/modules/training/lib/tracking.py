@@ -82,10 +82,12 @@ class Journal:
             stream.flush()
             os.fsync(stream.fileno())
 
-    def step(self, record: dict[str, Any]) -> None:
+    def step(self, record: dict[str, Any], *, started: float | None = None) -> None:
         self.event("step", **record)
         if self.window_steps == 0:
-            self.window_start = time.monotonic() - record["seconds"]
+            self.window_start = (
+                started if started is not None else time.monotonic() - record["seconds"]
+            )
         self.window_steps += 1
         self.window_tasks += len(record["task_ids"])
         self.window_loss += record["overall_loss"]

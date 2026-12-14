@@ -1,5 +1,14 @@
 """Offline fixture comparison with fixed rows, isolated inputs and immutable evidence."""
 
+from .lib.arena import ArenaDataset as ArenaDataset
+from .lib.arena import ArenaTable as ArenaTable
+from .lib.arena import arena_panel as arena_panel
+from .lib.arena import arena_table as arena_table
+from .lib.arena_queries import audit_arena_pair as audit_arena_pair
+from .lib.arena_queries import write_arena_queries as write_arena_queries
+from .lib.arena_scores import arena_summary as arena_summary
+from .lib.arena_scores import evaluate_arena as evaluate_arena
+from .lib.arena_scores import evaluate_arena_table as evaluate_arena_table
 from .lib.contracts import Predictor as Predictor
 from .lib.execution import environment as environment
 from .lib.execution import run_process as run_process

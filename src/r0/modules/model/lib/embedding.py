@@ -44,7 +44,7 @@ def embed_cells(
             states[i : i + count],
             kinds[i : i + count],
         )
-        if model.training and torch.is_grad_enabled():
+        if model.activation_checkpointing and model.training and torch.is_grad_enabled():
             chunks.append(checkpoint(compute, *args, use_reentrant=False))
         else:
             chunks.append(compute(*args))

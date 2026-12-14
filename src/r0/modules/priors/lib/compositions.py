@@ -14,6 +14,7 @@ from r0.modules.priors.lib.exact_gp import GaussianProcessRecipe
 from r0.modules.priors.lib.fourier import FourierRecipe
 from r0.modules.priors.lib.inputs import InputDistribution, sample_inputs
 from r0.modules.priors.lib.linear import LinearRecipe
+from r0.modules.priors.lib.linear_versions import LINEAR_SIGNALS
 from r0.modules.priors.lib.pfn_gp_hyperprior import PFNGPHyperpriorRecipe
 from r0.modules.priors.lib.polynomial import PolynomialRecipe
 from r0.modules.priors.lib.quadratic import QuadraticRecipe
@@ -228,9 +229,7 @@ def generate_composite(
     for component_config in source_config["components"]:
         child_config = component_config["recipe"]
         child_controls = (
-            child_config
-            if child_config["version"] in ("linear-v1", "linear-production-v1", row_chunks.VERSION)
-            else child_config["task"]
+            child_config if child_config["version"] in LINEAR_SIGNALS else child_config["task"]
         )
         child_controls.pop("split", None)
         child_controls.pop("context_rows", None)

@@ -50,3 +50,36 @@ def test_resume_preserves_cooldown_transition_and_final_weights(tmp_path: Path) 
     assert [r.task_ids for r in actual] == [r.task_ids for r in expected]
     assert weight_fingerprint(resumed.model) == weights
     assert budget.read()["updates"] == 6
+
+
+def test_stage_warmup_and_cosine_use_the_configured_peak() -> None:
+    config = TrainingConfig(
+        max_steps=12,
+        learning_rate=0.004,
+        learning_rate_schedule="warmup-cosine",
+        warmup_updates=4,
+        final_fraction=0.2,
+    )
+    assert config.rate_for_update(1) == pytest.approx(0.001)
+    assert config.rate_for_update(4) == pytest.approx(0.004)
+    assert config.rate_for_update(6) == pytest.approx(0.00353137085)
+    assert config.rate_for_update(8) == pytest.approx(0.0024)
+    assert config.rate_for_update(12) == pytest.approx(0.0008)
+
+
+def test_constant_schedule_stays_fixed_and_warmup_needs_room_for_decay() -> None:
+    config = TrainingConfig(max_steps=4, learning_rate=0.005)
+    assert [config.rate_for_update(i) for i in range(1, 5)] == [0.005] * 4
+    for warmup in (True, 0, -1, 4, 5):
+        with pytest.raises(ValueError, match="warmup_updates"):
+            TrainingConfig(
+                max_steps=4, learning_rate_schedule="warmup-cosine", warmup_updates=warmup
+            )
+    for fraction in (True, -0.01, 1.01, float("nan")):
+        with pytest.raises(ValueError, match="final_fraction"):
+            TrainingConfig(
+                max_steps=4,
+                learning_rate_schedule="warmup-cosine",
+                warmup_updates=1,
+                final_fraction=fraction,
+            )

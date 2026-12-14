@@ -13,6 +13,16 @@ from r0.modules.priors.lib.i2_typed_batch_geometry import SampledI2TypedBatch
 class I2ProposalExhaustedError(ValueError):
     """Retain the validated proposal envelope for bounded failure persistence."""
 
+    def __reduce__(self) -> tuple[object, ...]:
+        """Reconstruct evidence with its original constructor across process workers."""
+        from functools import partial
+
+        return (
+            partial(type(self), seed=self.seed, task_id=self.task_id),
+            (self.recipe,),
+            self.__dict__,
+        )
+
     def __init__(
         self,
         recipe: SampledI2Geometry

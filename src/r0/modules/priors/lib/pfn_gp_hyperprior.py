@@ -21,6 +21,10 @@ _VERSION = "pfn-gp-gamma-hyperprior-v1"
 class PFNGammaDrawRefusal(ValueError):
     """Retain all attempted hyperparameters when binary64 cannot represent the law."""
 
+    def __reduce__(self) -> tuple[object, ...]:
+        """Reconstruct evidence with its original constructor across process workers."""
+        return type(self), (self.draws,), self.__dict__
+
     def __init__(self, draws: tuple[float, ...]):
         self.draws = draws
         super().__init__(f"PFN Gamma draw nonpositive/nonfinite; no clipping or retry: {draws!r}")

@@ -8,6 +8,10 @@ from r0.modules.priors.lib.tabicl_retry_request import TabICLRetryRequest
 class TabICLRetryExhausted(RuntimeError):
     """Strict operational policy preserves every failed candidate for inspection."""
 
+    def __reduce__(self) -> tuple[object, ...]:
+        """Reconstruct evidence with its original constructor across process workers."""
+        return type(self), (self.attempts,), self.__dict__
+
     def __init__(self, attempts: tuple[object, ...]):
         super().__init__(f"TabICL source exhausted {len(attempts)} whole-table attempts")
         self.attempts = attempts

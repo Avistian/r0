@@ -4,6 +4,7 @@ from r0.modules.priors.lib.causal_limits import CausalLimits
 from r0.modules.priors.lib.frozen_function_evaluation import function_geometry
 from r0.modules.priors.lib.frozen_parent_function import FrozenParentFunction
 from r0.modules.priors.lib.functional_causal_node import FunctionalCausalNode
+from r0.modules.priors.lib.graph_workspace import evaluation_bytes
 from r0.modules.priors.lib.joint_function_admission import function_record_cost
 from r0.modules.priors.lib.prototype_root_base import PrototypeRootBase
 from r0.modules.priors.lib.sampled_source_root_admission import admit_sampled_source_root
@@ -78,17 +79,16 @@ def admit_functional_graph(
     # Charge Python set entries separately from numeric evaluation buffers.
     analysis_bytes = 256 * total * source_bound + 256 * total
     working = (
-        8
-        * rows
-        * (
-            6 * total
-            + 2 * fan_in
-            + 2 * features
-            + (8 if target_calibration else 4) * outputs
-            + max(work for _, work, _ in geometries)
-            + 40 * roots
-            + pipeline_work
-            + 4
+        evaluation_bytes(
+            rows=rows,
+            total=total,
+            fan_in=fan_in,
+            features=features,
+            outputs=outputs,
+            function_work=max(work for _, work, _ in geometries),
+            roots=roots,
+            pipeline_work=pipeline_work,
+            target_calibration=target_calibration,
         )
         + analysis_bytes
         + 128 * parameters

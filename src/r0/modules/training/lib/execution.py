@@ -27,11 +27,14 @@ def run_training(
     out: Path,
     *,
     resume: Path | None = None,
+    only_load_model: bool = False,
     source: TaskSource | None = None,
     budget: Budget | None = None,
     stop_after: int | None = None,
 ) -> dict[str, Any]:
     """PASS here means bounded updates completed, never full learning acceptance."""
+    if type(only_load_model) is not bool or (only_load_model and resume is None):
+        raise ValueError("only_load_model requires a checkpoint")
     prepare_device(config)
     if resume is None and (out / "run.json").exists():
         raise ValueError(
@@ -40,7 +43,15 @@ def run_training(
     trainer = (
         Trainer(config, out, source=source, budget=budget)
         if resume is None
-        else Trainer.resume(resume, out, source=source, budget=budget, device=config.device)
+        else Trainer.resume(
+            resume,
+            out,
+            source=source,
+            budget=budget,
+            device=config.device,
+            only_load_model=only_load_model,
+            config=config if only_load_model else None,
+        )
     )
     if trainer.config != config:
         raise ValueError("resume config changed; start a new run instead")
@@ -52,7 +63,7 @@ def run_training(
     }
     target = config.max_steps if stop_after is None else min(config.max_steps, stop_after)
     last_time, last_step = time.monotonic(), trainer.steps
-    checkpoint: Path | None = resume
+    checkpoint: Path | None = None if only_load_model else resume
     trainer.budget.start()
     try:
         if checkpoint is None:
@@ -61,7 +72,10 @@ def run_training(
             if trainer.budget.stopping():
                 checkpoint = trainer.checkpoint()
                 raise ValueError("budget orderly stop before deadline")
-            trainer.step()
+            if config.device == "cuda":
+                trainer.advance()
+            else:
+                trainer.step()
             if (
                 trainer.steps - last_step >= config.checkpoint_steps
                 or time.monotonic() - last_time >= config.checkpoint_seconds
