@@ -4,6 +4,7 @@ import json
 from dataclasses import asdict, dataclass, replace
 from typing import Any, cast
 
+from r0.modules.priors.lib import row_chunks
 from r0.modules.priors.lib.causal_limits import CausalLimits
 from r0.modules.priors.lib.frozen_function_primitives import FrozenLinearFunction
 from r0.modules.priors.lib.functional_causal import FunctionalCausalRecipe
@@ -47,7 +48,15 @@ class NetworkRecipe:
         function = self.function
         from r0.modules.priors.lib.frozen_function_evaluation import admit_frozen_function
 
-        admit_frozen_function(function, self.task.rows, self.limits)
+        chunked = self.task.version == row_chunks.VERSION
+        if chunked and (
+            type(self) is not NetworkRecipe
+            or self.root is not None
+            and (type(self.root) is not JointRootBase or self.root.family != "gaussian")
+        ):
+            raise ValueError("chunked networks require a standalone Gaussian root")
+        rows = min(self.task.rows, row_chunks.ROWS) if chunked else self.task.rows
+        report = admit_frozen_function(function, rows, self.limits)
         expected = self.task.classes if self.task.task_type == "multiclass" else 1
         if function.input_width != self.task.features or (
             type(self) is NetworkRecipe and function.output_width != expected
@@ -59,7 +68,13 @@ class NetworkRecipe:
             or self.root.width != function.input_width
         ):
             raise ValueError("standalone network root must match feature width")
-        self.runtime.admit()
+        if chunked:
+            block = self.block_runtime().admit()
+            peak = max(report["estimated_working_bytes"], block["estimated_working_bytes"])
+            if peak + row_chunks.retained_bytes(self.task) > self.limits.working_bytes:
+                raise ValueError("chunked network retained output and workspace exceed limit")
+        else:
+            self.runtime.admit()
 
     @property
     def function(self) -> FrozenNetworkFunction:
@@ -67,10 +82,19 @@ class NetworkRecipe:
 
     @property
     def runtime(self) -> FunctionalCausalRecipe:
+        return self._runtime(self.task)
+
+    def block_runtime(self) -> FunctionalCausalRecipe:
+        rows = min(self.task.rows, row_chunks.ROWS)
+        return self._runtime(
+            replace(self.task, rows=rows, context_rows=min(rows - 1, self.task.context_rows))
+        )
+
+    def _runtime(self, task: LinearRecipe) -> FunctionalCausalRecipe:
         width = self.function.input_width
         identity = tuple(tuple(float(i == j) for j in range(width)) for i in range(width))
         return FunctionalCausalRecipe(
-            self.task,
+            task,
             (
                 FunctionalCausalNode(
                     (),
@@ -113,7 +137,12 @@ def generate_network(
         raise ValueError("latent network source requires an explicit observation readout")
     if isinstance(recipe.network, SampledNetwork):
         recipe.network.validate_replay()
-    task = generate_functional_causal(recipe.runtime, seed=seed, task_id=task_id, device=device)
+    if recipe.task.version == row_chunks.VERSION:
+        from r0.modules.priors.lib.chunked_network import generate_network_blocks
+
+        task = generate_network_blocks(recipe, seed=seed, task_id=task_id, device=device)
+    else:
+        task = generate_functional_causal(recipe.runtime, seed=seed, task_id=task_id, device=device)
     record = json.loads(task.recipe_json)
     record["recipe"] = asdict(recipe)
     record["execution"]["implementation"] = recipe.version

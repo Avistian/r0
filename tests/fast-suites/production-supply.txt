@@ -15,3 +15,4 @@ tests/generation/test_production_linear_composition.py
 tests/delivery/test_target_delivery.py
 tests/delivery/test_delivery_cost_report.py
 tests/delivery/test_case_storage_measurement.py
+tests/generation/test_row_chunked.py

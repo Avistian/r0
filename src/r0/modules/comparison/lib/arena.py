@@ -1,0 +1,123 @@
+"""Local-only TabArena v0.1 development tables and inference views for #367."""
+
+import csv
+import hashlib
+from dataclasses import dataclass
+from importlib import import_module
+from io import BytesIO
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+
+from r0.modules.episodes import Episode, Feature, Row, TaskType
+
+from .storage import digest
+
+DESCRIPTORS = "47cf502c2ba141e790eb60e886c135d364d7a2492c2acb6b1c21e5f31f026bb0"
+
+
+@dataclass(frozen=True)
+class ArenaDataset:
+    did: int
+    rows: int
+    predictors: int
+    classes: int
+
+    @property
+    def task(self) -> TaskType:
+        if self.classes == 0:
+            return "regression"
+        return "binary" if self.classes == 2 else "multiclass"
+
+
+def arena_panel(path: Path) -> tuple[ArenaDataset, ...]:
+    data = path.read_bytes()
+    if hashlib.sha256(data).hexdigest() != DESCRIPTORS:
+        raise ValueError("changed TabArena descriptors")
+    return tuple(
+        ArenaDataset(**{k: int(v) for k, v in row.items()})
+        for row in csv.DictReader(data.decode().splitlines())
+        if int(row["predictors"]) <= 256
+    )
+
+
+@dataclass(frozen=True)
+class ArenaTable:
+    spec: ArenaDataset
+    episode: Episode
+    missing: bool
+
+
+def arena_table(root: Path, spec: ArenaDataset, *, target: str = "target") -> ArenaTable:
+    """Load one local Parquet file. Seed 367 selects disjoint positional row IDs."""
+    payload = (root / f"{spec.did}.parquet").read_bytes()
+    table = import_module("pyarrow.parquet").read_table(BytesIO(payload), use_threads=False)
+    if table.shape != (spec.rows, spec.predictors + 1) or target not in table.column_names:
+        raise ValueError(f"{spec.did} does not match descriptor or target")
+    count = 4096 if spec.rows >= 4096 else min(spec.rows, 2560)
+    context = 3072 if count == 4096 else count * 3 // 5
+    indices = np.random.default_rng(367).permutation(spec.rows)[:count].tolist()
+    subset: dict[str, list[Any]] = table.take(indices).to_pydict()
+    kinds = import_module("pyarrow").types
+    compute = import_module("pyarrow.compute")
+    if len(table.column_names) != len(set(table.column_names)):
+        raise ValueError("duplicate table column")
+    features: list[Feature] = []
+    missing = False
+    for name in table.column_names:
+        column = table[name]
+        has_gap = column.null_count or (
+            kinds.is_floating(column.type) and compute.any(compute.is_nan(column)).as_py()
+        )
+        if name == target:
+            if has_gap:
+                raise ValueError("missing target")
+            continue
+        missing = missing or bool(has_gap)
+        categorical = (
+            kinds.is_dictionary(column.type)
+            or kinds.is_string(column.type)
+            or kinds.is_large_string(column.type)
+            or kinds.is_boolean(column.type)
+        )
+        if not (
+            categorical
+            or kinds.is_integer(column.type)
+            or kinds.is_floating(column.type)
+            or kinds.is_null(column.type)
+        ):
+            raise ValueError(f"unsupported feature type for {name}")
+        features.append(Feature(name, "categorical" if categorical else "continuous"))
+        subset[name] = [
+            None
+            if v is None or (isinstance(v, float) and np.isnan(v))
+            else str(v)
+            if categorical
+            else v
+            for v in subset[name]
+        ]
+    raw = subset.pop(target)
+    labels = tuple(str(v) if spec.classes else float(v) for v in raw)
+    classes = tuple(sorted(set(str(v) for v in labels[:context]))) if spec.classes else ()
+    if len(classes) != spec.classes:
+        raise ValueError("context does not cover declared classes")
+    rows = tuple(
+        Row(str(index), tuple(values))
+        for index, values in zip(indices, zip(*subset.values(), strict=True), strict=True)
+    )
+    source = hashlib.sha256(payload).hexdigest()
+    split = digest(dict(source=source, context=context, rows=indices, target=target))
+    episode = Episode(
+        source,
+        split,
+        spec.task,
+        tuple(features),
+        rows[:context],
+        labels[:context],
+        rows[context:],
+        labels[context:],
+        classes,
+        "context" if classes else None,
+    )
+    return ArenaTable(spec, episode, missing)

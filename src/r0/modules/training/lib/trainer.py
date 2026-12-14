@@ -10,7 +10,7 @@ from typing import Any, Self
 import torch
 
 from r0.modules.episodes import CompactEpisode, Episode
-from r0.modules.model import LearnerConfig, TinyLearner
+from r0.modules.model import LearnerConfig, TinyLearner, require_finite
 from r0.modules.training.lib.budget import Budget
 from r0.modules.training.lib.checkpoints import (
     digest,
@@ -28,6 +28,7 @@ from r0.modules.training.lib.contracts import (
 )
 from r0.modules.training.lib.loss import query_loss
 from r0.modules.training.lib.sampling import ControlledSource
+from r0.modules.training.lib.step_metrics import PendingStep
 from r0.modules.training.lib.tracking import Journal, TrackingSink
 
 
@@ -56,11 +57,21 @@ class Trainer:
         self.source = source or ControlledSource(config.seed, overfit=config.overfit)
         self.rng = torch.Generator().manual_seed(config.seed)
         self.model = TinyLearner(config.model, rng=self.rng).to(config.device)
+        self.model.window = config.shape_window
+        self.model.microbatch = config.microbatch
+        if config.model.execution_profile == "a100-v1":
+            self.model.set_activation_checkpointing(
+                config.stage_a_peak_gib is None or config.stage_a_peak_gib >= 64
+            )
+            if config.device == "cuda":
+                self.model.compile_batches(fixed=config.compile_fallback is not None)
         self.optimizer = torch.optim.AdamW(
             self.model.parameters(),
             lr=config.learning_rate,
             weight_decay=config.weight_decay,
+            fused=True,
         )
+        self.pending_metrics: list[PendingStep] = []
         self.steps = self.tasks = self.examples = 0
         self.last_checkpoint_time = time.monotonic()
         self.last_checkpoint_step = -1
@@ -81,6 +92,34 @@ class Trainer:
             )
 
     def step(self) -> StepRecord:
+        """Immediate diagnostics for interactive calls and per-step benchmarks."""
+        self._update()
+        return self._flush_metrics()[-1]
+
+    def advance(self) -> None:
+        """Training loop entry point. Drain diagnostics at progress boundaries."""
+        self._update()
+        if self.steps % self.config.log_every == 0 or self.steps == self.config.max_steps:
+            self._flush_metrics()
+
+    def _flush_metrics(self) -> list[StepRecord]:
+        pending = self.pending_metrics
+        if not pending:
+            return []
+        host = torch.cat([p.scalars for p in pending]).cpu()
+        values = [float(v) for v in host]
+        records: list[StepRecord] = []
+        offset = 0
+        for item in pending:
+            end = offset + len(item.scalars)
+            records.append(item.record(values[offset:end]))
+            offset = end
+        for record in records:
+            self.journal.step(asdict(record), started=self._window_started)
+        pending.clear()
+        return records
+
+    def _update(self) -> None:
         if self.failed or self.steps >= self.config.max_steps:
             raise ValueError("training is failed or step limit reached")
         self.budget.start()
@@ -94,6 +133,17 @@ class Trainer:
             for group in self.optimizer.param_groups:
                 group["lr"] = learning_rate
             episodes = self.source.next_batch()
+            if (
+                self.config.stage == "A"
+                and not self.model.activation_checkpointing
+                and any(
+                    not 1024 <= len(e.query_ids) + e.predictor_view().context_count <= 4096
+                    for e in episodes
+                )
+            ):
+                raise ValueError("stage A peak qualification covers 1024..4096 rows")
+            if any(p.dtype != torch.float32 for p in self.model.parameters()):
+                raise ValueError("training requires FP32 parameters")
             self.optimizer.zero_grad(set_to_none=True)
             self.model.train()
             before = [p.detach().clone() for p in self.model.parameters()]
@@ -106,19 +156,28 @@ class Trainer:
                 ),
             ):
                 predictions = self.model.forward_batch([e.predictor_view() for e in episodes])
-                losses = [query_loss(p, e) for p, e in zip(predictions, episodes, strict=True)]
-                loss = torch.stack(losses).mean()
-            if not bool(torch.isfinite(loss)):
-                raise ValueError("nonfinite loss")
+            losses = [query_loss(p, e) for p, e in zip(predictions, episodes, strict=True)]
+            loss = torch.stack(losses).mean()
+            require_finite(loss, "nonfinite loss")
             loss.backward()  # pyright: ignore[reportUnknownMemberType] -- upstream torch stub
             norm = torch.nn.utils.clip_grad_norm_(
                 self.model.parameters(),
                 self.config.clip_norm,
-                error_if_nonfinite=True,
+                error_if_nonfinite=False,
             )
+            require_finite(norm, "nonfinite gradient norm")
             self.optimizer.step()  # pyright: ignore[reportUnknownMemberType] -- upstream torch stub
-            if any(not bool(torch.isfinite(p).all()) for p in self.model.parameters()):
-                raise ValueError("nonfinite updated parameters")
+            delta = (
+                torch.stack(
+                    [
+                        (p.detach() - b).square().sum()
+                        for p, b in zip(self.model.parameters(), before, strict=True)
+                    ]
+                )
+                .sum()
+                .sqrt()
+            )
+            require_finite(delta, "nonfinite updated parameters")
             self.source.acknowledge()
         except Exception as error:
             self.failed = True
@@ -142,35 +201,24 @@ class Trainer:
             )
             self.budget.pause()
             raise
-        delta = (
-            sum(
-                float((p.detach() - b).square().sum())
-                for p, b in zip(self.model.parameters(), before, strict=True)
-            )
-            ** 0.5
-        )
         self.budget.pause()
         self.steps += 1
         self.tasks += len(episodes)
         self.examples += sum(len(e.query_ids) for e in episodes)
-        losses_by_kind: dict[str, list[float]] = {}
-        for episode, task_loss in zip(episodes, losses, strict=True):
-            losses_by_kind.setdefault(episode.task_type, []).append(float(task_loss.detach()))
-        record = StepRecord(
-            self.steps,
-            self.tasks,
-            self.examples,
-            tuple(e.episode_id for e in episodes),
-            {kind: sum(values) / len(values) for kind, values in losses_by_kind.items()},
-            float(loss.detach()),
-            float(norm),
-            delta,
-            float(self.optimizer.param_groups[0]["lr"]),
-            time.monotonic() - start,
+        if not self.pending_metrics:
+            self._window_started = start
+        self.pending_metrics.append(
+            PendingStep(
+                self.steps,
+                self.tasks,
+                self.examples,
+                tuple(e.episode_id for e in episodes),
+                tuple(e.task_type for e in episodes),
+                learning_rate,
+                time.monotonic() - start,
+                torch.stack([loss, norm, delta, *losses]).detach(),
+            )
         )
-
-        self.journal.step(asdict(record))
-        return record
 
     @property
     def trace_path(self) -> Path:
@@ -190,10 +238,12 @@ class Trainer:
         return self._journal
 
     def finish(self, status: str = "COMPLETED") -> None:
+        self._flush_metrics()
         self.journal.finish(status, self.steps)
         self.source.close()
 
     def checkpoint(self) -> Path:
+        self._flush_metrics()
         if self.failed:
             raise ValueError("cannot checkpoint a failed update")
         source_state = self.source.state_dict()
@@ -233,14 +283,20 @@ class Trainer:
         source: TaskSource | None = None,
         device: str | None = None,
         budget: Budget | None = None,
+        only_load_model: bool = False,
+        config: TrainingConfig | None = None,
     ) -> Self:
+        """Continue a run or initialize a fresh stage from its verified weights."""
+        if type(only_load_model) is not bool or (config is not None and not only_load_model):
+            raise ValueError("a new config requires only_load_model=True")
         checkpoint, rejected = resolve_checkpoint(checkpoint)
-        if budget is None and not (out / "budget.json").exists():
+        if not only_load_model and budget is None and not (out / "budget.json").exists():
             raise ValueError("resume requires the persisted execution budget")
         state = load_checkpoint(checkpoint)
         values: dict[str, Any] = dict(state["config"])
         values["model"] = LearnerConfig(**values["model"])
-        config = TrainingConfig(**values)
+        saved = TrainingConfig(**values)
+        config = config or saved
         previous = environment(device or config.device)
         saved_environment = state["environment"]
         ignored: set[str] = {"device", "device_name"} if device is not None else set()
@@ -250,6 +306,26 @@ class Trainer:
             raise ValueError("checkpoint source/environment mismatch")
         if device is not None:
             config = replace(config, device=device)
+        if only_load_model:
+            # Packing limits may grow across stages. Even same-shaped tensors require
+            # identical model semantics (e.g. number of attention heads).
+            if config.model != replace(
+                saved.model,
+                max_context=config.model.max_context,
+                max_queries=config.model.max_queries,
+            ):
+                raise ValueError("stage model architecture differs from checkpoint")
+            trainer = cls(config, out, source=source, budget=budget)
+            trainer.model.load_state_dict(state["model"], strict=True)
+            trainer.journal.event(
+                "stage_initialized",
+                parent_run_id=state["run_id"],
+                parent_step=state["steps"],
+                checkpoint=str(checkpoint),
+                sha256=digest(checkpoint / "manifest.json"),
+                rejected=rejected,
+            )
+            return trainer
         restored_budget = budget or Budget(
             out / "budget.json",
             max_steps=config.max_steps,

@@ -9,6 +9,7 @@ from r0.modules.priors.lib.grouped_linear import GroupedLinearRecipe
 from r0.modules.priors.lib.inputs import InputDistribution
 from r0.modules.priors.lib.kernel_decoding import kernel_from_dict
 from r0.modules.priors.lib.linear import LinearRecipe
+from r0.modules.priors.lib.linear_versions import LINEAR_CONTROLS
 from r0.modules.priors.lib.pfn_gp_hyperprior import pfn_gp_from_dict
 from r0.modules.priors.lib.polynomial import PolynomialRecipe
 from r0.modules.priors.lib.quadratic import QuadraticRecipe
@@ -24,7 +25,7 @@ def base_recipe_from_dict(
     version = fields.get("version", "linear-v1")
     if version == "pfn-gp-gamma-hyperprior-v1":
         return pfn_gp_from_dict(fields, limits or CausalLimits())
-    if version in ("linear-v1", "tabicl-large-row-carrier-v1", "linear-production-v1"):
+    if version in LINEAR_CONTROLS:
         if "class_offsets" in fields:
             fields["class_offsets"] = tuple(fields["class_offsets"])
         return LinearRecipe(**fields)

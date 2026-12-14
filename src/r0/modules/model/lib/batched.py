@@ -13,25 +13,28 @@ if TYPE_CHECKING:
     from r0.modules.model.lib.learner import TinyLearner
 
 
-def forward_group(
-    model: "TinyLearner", views: list[PredictorView | CompactPredictorView]
-) -> tuple[Prediction, ...]:
-    """One tensor program per shape/task-type group, with no cross-dataset attention."""
-    if model.numeric.weight.dtype != torch.float32:
-        raise ValueError("reference learner requires float32 weights")
-    packed = [pack(view, model.config, model.numeric.weight.device) for view in views]
-    first = views[0]
-    b, c, n, f = (
-        len(views),
-        first.context_count,
-        first.context_count + len(first.query_ids),
-        len(first.features),
-    )
-    numeric_values = torch.stack([p.numeric for p in packed])
-    categories = torch.stack([p.category for p in packed])
-    states = torch.stack([p.state for p in packed])
-    kinds = torch.stack([p.kinds for p in packed])
-    targets = torch.stack([p.targets for p in packed])
+def require_finite(value: torch.Tensor, message: str) -> None:
+    valid = torch.isfinite(value).all()
+    if value.is_cuda:
+        # Fail on the device stream without a blocking scalar copy.
+        torch._assert_async(valid, message)  # pyright: ignore[reportPrivateUsage, reportPrivateImportUsage]
+    elif not bool(valid):
+        raise ValueError(message)
+
+
+def tensor_forward(
+    model: "TinyLearner",
+    numeric_values: torch.Tensor,
+    categories: torch.Tensor,
+    states: torch.Tensor,
+    kinds: torch.Tensor,
+    targets: torch.Tensor,
+    *,
+    regression: bool,
+) -> torch.Tensor:
+    """Raw forward on device-resident B x N x F inputs, without data preparation."""
+    b, n, f = numeric_values.shape
+    c = targets.shape[1]
     scaled = model.config.execution_profile == "a100-v1"
     if scaled:
         cells = embed_cells(model, numeric_values, categories, states, kinds)
@@ -43,7 +46,6 @@ def forward_group(
         cells = cells + model.columns[:f][None, None, :, :]
         groups = torch.stack([cells.roll(-offset, dims=2) for offset in (0, 1, 3)], dim=-2)
         cells = model.group(groups.flatten(-2))
-    regression = first.task_type == "regression"
     early = model.early_regression(targets) if regression else model.early_classes[targets]
     late = model.late_regression(targets) if regression else model.late_classes[targets]
     if scaled:
@@ -73,16 +75,49 @@ def forward_group(
         model.regression_hidden(queries) if regression else model.class_hidden(queries)
     )
     raw = model.regression_output(hidden) if regression else model.class_output(hidden)
-    if not bool(torch.isfinite(raw).all()):
-        raise ValueError("nonfinite model output")
+    return raw
+
+
+def forward_group(
+    model: "TinyLearner", views: list[PredictorView | CompactPredictorView]
+) -> tuple[Prediction, ...]:
+    """One tensor program per shape/task-type group, with no cross-dataset attention."""
+    if model.numeric.weight.dtype != torch.float32:
+        raise ValueError("reference learner requires float32 weights")
+    device = model.numeric.weight.device
+    packed = [pack(view, model.config, torch.device("cpu")) for view in views]
+
+    # Round only the independent batch axis. Padding rows or columns would
+    # change attention normalization and cyclic feature grouping.
+    pad = (-len(views)) % 8 if model.fixed_batches else 0
+
+    def stack(name: str) -> torch.Tensor:
+        value = torch.stack([getattr(p, name) for p in packed])
+        if pad:
+            value = torch.cat((value, value[:1].expand(pad, *value.shape[1:])))
+        if device.type == "cuda":
+            return value.pin_memory().to(device, non_blocking=True)
+        return value.to(device)
+
+    regression = views[0].task_type == "regression"
+    raw = model.tensor_program(
+        model,
+        stack("numeric"),
+        stack("category"),
+        stack("state"),
+        stack("kinds"),
+        stack("targets"),
+        regression=regression,
+    )
+    raw = raw[: len(views)]
+    require_finite(raw, "nonfinite model output")
     if regression:
         scales = torch.tensor([p.scale for p in packed], device=raw.device, dtype=torch.float64)
         locations = torch.tensor(
             [p.location for p in packed], device=raw.device, dtype=torch.float64
         )
         decoded = raw.to(torch.float64) * scales[:, None, None] + locations[:, None, None]
-        if not bool(torch.isfinite(decoded).all()):
-            raise ValueError("regression inverse scaling exceeds finite float64 range")
+        require_finite(decoded, "regression inverse scaling exceeds finite float64 range")
         values = decoded.sort(dim=-1).values
     else:
         class_counts = torch.tensor([len(view.classes) for view in views], device=raw.device)

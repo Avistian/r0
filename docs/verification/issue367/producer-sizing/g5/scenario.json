@@ -1,0 +1,32 @@
+{
+  "assumptions": {
+    "batch": 4,
+    "concurrent_fraction": 0.8,
+    "cpu_hour": 3.312,
+    "datasets": 10000,
+    "demand": 3,
+    "disk_gib": 512,
+    "gpu_hour": 6.0012,
+    "host_gib": 64,
+    "prefetch": 2,
+    "read_mib_s": 320,
+    "stall": 2,
+    "storage_gib_hour": 0.000125,
+    "write_mib_s": 256
+  },
+  "census_sha256": "ddf6202ca29b7cc1ec578219506fa1ba2183f47accb635837b0bde07effd700d",
+  "families": "all-48",
+  "files": {
+    "10240x512.csv": "11131616ea58c19fdac325d3396ad3f8488b366b816f892f6e1d91daada8f8ea",
+    "25000x512.csv": "918962d6efae916e50499d7900e4813d1fcc6b7c4d02193cd9cf4459ec713a74",
+    "4096x256.csv": "ef3eb6a010163f539748b6643b591afa0084feeb0c20fadf791401782062b9af",
+    "4096x512.csv": "0f32223d2bf2edd053726aa99c660e771441970e6c78895e907578cb6b660aa0",
+    "60000x256.csv": "b3680c67a9de059614c726ea716fad04ea671c60af3c6a7011fa65ccd6baf90e",
+    "60000x512.csv": "b6f18e501c1f8b653da9cfbc536032ee88da8ca9de805f8096e7f4290cbc7541",
+    "historical.csv": "675fc5839656530b1528f80af16aeb9932df970b4944319a8873603c0d1d0c72",
+    "observations.csv": "61ba4c5f2321dcc6ed428613c0a6c7876127ccc59a1fc1242b129d246031ab2c"
+  },
+  "gpu_measurement": "NOT_MEASURED",
+  "status": "SCENARIO_ONLY",
+  "version": "producer-sizing-367-v1"
+}

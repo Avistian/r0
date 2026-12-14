@@ -59,7 +59,11 @@ class GeometryGraphRequest:
                 and not (
                     type(self) is GeometryGraphRequest
                     and self.version
-                    in ("geometry-graph-bounded-activations-v1", bounded_fanin.VERSION)
+                    in (
+                        "geometry-graph-bounded-activations-v1",
+                        "geometry-graph-calibrated-v1",
+                        bounded_fanin.VERSION,
+                    )
                 )
             )
             or type(self.topology)
@@ -172,4 +176,9 @@ class GeometryGraphRequest:
             self.global_policy,
             limits,
             self.mechanism_raw_limits(),
+            version=(
+                "joint-graph-request-v2"
+                if self.version in ("geometry-graph-calibrated-v1", bounded_fanin.VERSION)
+                else "joint-graph-request-v1"
+            ),
         )

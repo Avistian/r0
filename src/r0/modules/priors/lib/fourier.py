@@ -7,10 +7,10 @@ import numpy as np
 import torch
 from numpy.typing import NDArray
 
+from r0.modules.priors.lib import row_chunks
 from r0.modules.priors.lib.calibration import stable_calibration
 from r0.modules.priors.lib.linear import LinearRecipe
 from r0.modules.priors.lib.representatives import record_fingerprint
-from r0.modules.priors.lib.signals import evaluate_mechanism
 from r0.modules.priors.lib.task_output import complete_task
 from r0.modules.priors.lib.training_task import TrainingTask
 
@@ -111,8 +111,7 @@ def generate_fourier(
         center, scale = stable_calibration(calibration_samples(centered=True))
     if not np.isfinite(samples).all() or not np.isfinite(scale).all() or np.any(scale <= 0):
         raise ValueError("nonfinite or degenerate calibration; task was not retried")
-    x = np.column_stack([rng("input", j).normal(size=task.rows) for j in range(task.features)])
-    inputs = torch.tensor(x, dtype=torch.float64, device=device)
+    inputs = row_chunks.gaussian_inputs(task, rng, device)
     mechanism = {
         "family": recipe.family,
         "version": recipe.version,
@@ -128,7 +127,7 @@ def generate_fourier(
     }
     if centered_basis:
         mechanism["centered_basis"] = True
-    scores = evaluate_mechanism(mechanism, inputs)
+    scores = row_chunks.analytic_scores(task, mechanism, inputs)
     return complete_task(
         task, asdict(recipe), mechanism, inputs, scores, seed=seed, task_id=task_id, rng=rng
     )

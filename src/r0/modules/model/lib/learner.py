@@ -6,11 +6,12 @@ import torch
 from torch import nn
 
 from r0.modules.episodes import CompactPredictorView, PredictorView
-from r0.modules.model.lib.batched import forward_group
+from r0.modules.model.lib.batched import forward_group, tensor_forward
 from r0.modules.model.lib.contracts import InputMask, Inspection, LearnerConfig, Prediction
 from r0.modules.model.lib.embedding import embed_cells
 from r0.modules.model.lib.layers import AttentionBlock, Linear, parameter
 from r0.modules.model.lib.preprocessing import pack, restrict
+from r0.modules.model.lib.shape_windows import shape_microbatches
 
 
 class TinyLearner(nn.Module):
@@ -18,7 +19,11 @@ class TinyLearner(nn.Module):
         super().__init__()
         if rng.device.type != "cpu":
             raise ValueError("initialization requires an explicit CPU generator")
+        self.window, self.microbatch = 32, 32
+        self.fixed_batches = False
+        self.tensor_program = tensor_forward
         self.config = config
+        self.activation_checkpointing = True
         d = config.cell_width
         w = 4 * d
         self.numeric = Linear(1, d, rng)
@@ -86,6 +91,20 @@ class TinyLearner(nn.Module):
         self.regression_hidden = Linear(w, 2 * w, rng)
         self.regression_output = Linear(2 * w, 19, rng)
 
+    def compile_batches(self, *, fixed: bool = False) -> None:
+        """Compile only tensor operations. Keep Python packing and decoding eager."""
+        self.fixed_batches = fixed
+        self.tensor_program = torch.compile(tensor_forward, dynamic=not fixed)
+
+    def set_activation_checkpointing(self, enabled: bool) -> None:
+        """Toggle recomputation without changing parameter or checkpoint identities."""
+        if type(enabled) is not bool:
+            raise ValueError("activation checkpointing requires a boolean")
+        self.activation_checkpointing = enabled
+        for layer in self.modules():
+            if isinstance(layer, AttentionBlock):
+                layer.activation_checkpointing = enabled
+
     def forward(
         self, view: PredictorView | CompactPredictorView, mask: InputMask | None = None
     ) -> Prediction:
@@ -117,19 +136,17 @@ class TinyLearner(nn.Module):
             raise ValueError("batch must be nonempty")
         if masks is not None and len(masks) != len(views):
             raise ValueError("one mask per episode is required")
-        groups: dict[
-            tuple[int, int, int, str], list[tuple[int, PredictorView | CompactPredictorView]]
-        ] = {}
+        selected: list[PredictorView | CompactPredictorView] = []
         for i, view in enumerate(views):
             if type(view) not in (PredictorView, CompactPredictorView):
                 raise TypeError("forward accepts only PredictorView, never Episode or query labels")
             mask = None if masks is None else masks[i]
             if mask is not None:
                 view = restrict(view, mask)
-            key = (view.context_count, len(view.query_ids), len(view.features), view.task_type)
-            groups.setdefault(key, []).append((i, view))
+            selected.append(view)
         result: dict[int, Prediction] = {}
-        for group in groups.values():
+        for indices in shape_microbatches(selected, window=self.window, microbatch=self.microbatch):
+            group = [(i, selected[i]) for i in indices]
             with torch.autocast(
                 device_type=self.numeric.weight.device.type,
                 dtype=torch.bfloat16,
@@ -137,7 +154,7 @@ class TinyLearner(nn.Module):
             ):
                 predictions = (
                     (self.forward(group[0][1]),)
-                    if len(group) == 1
+                    if len(group) == 1 and not self.numeric.weight.is_cuda
                     else forward_group(self, [view for _, view in group])
                 )
             for (index, _), prediction in zip(group, predictions, strict=True):

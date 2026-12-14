@@ -28,7 +28,7 @@ from r0.modules.priors.lib.source_root_base import functional_root_values
 _DEFAULT_LIMITS = CausalLimits()
 
 
-def _constant_diagnostic(
+def constant_diagnostic(
     value: torch.Tensor, node: int, stage: str, diagnostics: list[dict[str, Any]] | None
 ) -> None:
     if diagnostics is None:
@@ -155,7 +155,7 @@ def evaluate_functional_nodes(
         )
         if diagnostics is not None:
             diagnostics.extend({"node": index, **entry} for entry in function_diagnostics or ())
-        _constant_diagnostic(output, index, "function", diagnostics)
+        constant_diagnostic(output, index, "function", diagnostics)
         if population_partitions:
             raw = torch.tensor(
                 population_exogenous(
@@ -220,7 +220,7 @@ def evaluate_functional_nodes(
                 state=state,
                 readout=readout,
             )
-        _constant_diagnostic(state, index, "state", diagnostics)
+        constant_diagnostic(state, index, "state", diagnostics)
         values.append(state)
         if readouts is not None:
             readouts.append(readout)

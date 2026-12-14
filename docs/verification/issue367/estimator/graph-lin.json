@@ -1,0 +1,257 @@
+[
+  {
+    "actual_shape": [
+      25000,
+      256
+    ],
+    "archive": {
+      "status": "NOT_RUN"
+    },
+    "array_hashes": {
+      "context_indices": {
+        "dtype": "int64",
+        "sha256": "1ab6feb61dbb5ae8946d998337e1315332d9c2bf63ba3f1954a451b824828984",
+        "shape": [
+          12500
+        ]
+      },
+      "inputs": {
+        "dtype": "float64",
+        "sha256": "7d2ae856e63be20e5c8977b735c2f179ed44f1d103bc9f6c67720c2712155e18",
+        "shape": [
+          25000,
+          256
+        ]
+      },
+      "query_indices": {
+        "dtype": "int64",
+        "sha256": "b478659de852c00b05918f5c4d23947c71e7634653236965a0a8d50c918b8b20",
+        "shape": [
+          12500
+        ]
+      },
+      "scores": {
+        "dtype": "float64",
+        "sha256": "33075ab9a33141bb66faf6421f5edebcdb864ca9cf6236e93bd649686150d666",
+        "shape": [
+          25000,
+          1
+        ]
+      },
+      "targets": {
+        "dtype": "float64",
+        "sha256": "33075ab9a33141bb66faf6421f5edebcdb864ca9cf6236e93bd649686150d666",
+        "shape": [
+          25000
+        ]
+      }
+    },
+    "family": "graph/lin",
+    "features": 256,
+    "graph_admission": {
+      "planned_parameters": 702376,
+      "planned_working_bytes": 8437634556,
+      "raw_limits": {
+        "draws": 99992,
+        "numbers": 999682,
+        "state_bytes": 1048576,
+        "working_bytes": 63221100
+      },
+      "version": "joint-graph-admission-v1"
+    },
+    "hash_only": true,
+    "limits": "production",
+    "memory_estimate": "graph_admission.planned_working_bytes (joint graph only)",
+    "peak_rss_bytes": 806268928,
+    "process_seconds": 11.276321101991925,
+    "recipe_sha256": "efc5a26dc6382f13cc09df3f33bdf480e8ee531242607b8986bf654de86a0c06",
+    "rows": 25000,
+    "rss_bytes": 4294967296,
+    "seed": 173,
+    "source_task_id": "5a29b6def9499e277b2f0b594944e9409726823b12d4ef221b7ca3d607395242",
+    "stage_seconds": {
+      "archive": 2.4939945433288813e-06,
+      "generation_validation": 6.336037078988738,
+      "hash": 0.06938701000763103,
+      "request": 0.009638440009439364,
+      "total_after_import": 6.415065023000352
+    },
+    "status": "COMPLETED",
+    "training_eligible": true
+  },
+  {
+    "error": "GenerationResourceError: aggregate graph construction parameter or working memory limit exceeded",
+    "family": "graph/lin",
+    "features": 256,
+    "hash_only": true,
+    "limits": "production",
+    "peak_rss_bytes": 401473536,
+    "process_seconds": 6.66558296000585,
+    "rows": 60000,
+    "rss_bytes": 4294967296,
+    "seed": 173,
+    "status": "REFUSED"
+  },
+  {
+    "actual_shape": [
+      25000,
+      256
+    ],
+    "archive": {
+      "status": "NOT_RUN"
+    },
+    "array_hashes": {
+      "context_indices": {
+        "dtype": "int64",
+        "sha256": "1ab6feb61dbb5ae8946d998337e1315332d9c2bf63ba3f1954a451b824828984",
+        "shape": [
+          12500
+        ]
+      },
+      "inputs": {
+        "dtype": "float64",
+        "sha256": "7d2ae856e63be20e5c8977b735c2f179ed44f1d103bc9f6c67720c2712155e18",
+        "shape": [
+          25000,
+          256
+        ]
+      },
+      "query_indices": {
+        "dtype": "int64",
+        "sha256": "b478659de852c00b05918f5c4d23947c71e7634653236965a0a8d50c918b8b20",
+        "shape": [
+          12500
+        ]
+      },
+      "scores": {
+        "dtype": "float64",
+        "sha256": "33075ab9a33141bb66faf6421f5edebcdb864ca9cf6236e93bd649686150d666",
+        "shape": [
+          25000,
+          1
+        ]
+      },
+      "targets": {
+        "dtype": "float64",
+        "sha256": "33075ab9a33141bb66faf6421f5edebcdb864ca9cf6236e93bd649686150d666",
+        "shape": [
+          25000
+        ]
+      }
+    },
+    "family": "graph/lin",
+    "features": 256,
+    "graph_admission": {
+      "planned_parameters": 702376,
+      "planned_working_bytes": 2042434556,
+      "raw_limits": {
+        "draws": 99992,
+        "numbers": 999682,
+        "state_bytes": 1048576,
+        "working_bytes": 233215488
+      },
+      "version": "joint-graph-admission-v2"
+    },
+    "hash_only": true,
+    "limits": "production",
+    "memory_estimate": "graph_admission.planned_working_bytes (joint graph only)",
+    "peak_rss_bytes": 811974656,
+    "process_seconds": 14.227901523991022,
+    "production_profile": "calibrated-graph-v1",
+    "recipe_sha256": "5403e303ae330ba327b72b28d3dfea2e76ba613e7196a3b4e5b8b22fb15a1232",
+    "rows": 25000,
+    "rss_bytes": 4294967296,
+    "seed": 173,
+    "source_task_id": "3beae54d52736be2ee8e623f9323975d35a25e4c35eae21edade02937a160819",
+    "stage_seconds": {
+      "archive": 3.849010681733489e-06,
+      "generation_validation": 8.021920382976532,
+      "hash": 0.1036360950092785,
+      "request": 0.007413237995933741,
+      "total_after_import": 8.132973564992426
+    },
+    "status": "COMPLETED",
+    "training_eligible": true
+  },
+  {
+    "actual_shape": [
+      60000,
+      256
+    ],
+    "archive": {
+      "status": "NOT_RUN"
+    },
+    "array_hashes": {
+      "context_indices": {
+        "dtype": "int64",
+        "sha256": "b87ccdcbde4da5467dbd11d08dd8d7ef7e4ec4794028bf81b8bf3514e4e818ac",
+        "shape": [
+          30000
+        ]
+      },
+      "inputs": {
+        "dtype": "float64",
+        "sha256": "fbbb954542c6c0fb710664e3a8f576ad09e6753a912e6e29f349225c41094ef6",
+        "shape": [
+          60000,
+          256
+        ]
+      },
+      "query_indices": {
+        "dtype": "int64",
+        "sha256": "4d676ba5cec0a3ab4534f79d301bcdbf9fc8927135fbc67ce414c5bc2b7cd3b8",
+        "shape": [
+          30000
+        ]
+      },
+      "scores": {
+        "dtype": "float64",
+        "sha256": "88b3dba31990f5ea2f083c149ac63f1cca92a2d517abb7dc3c86141f50ae7eb0",
+        "shape": [
+          60000,
+          1
+        ]
+      },
+      "targets": {
+        "dtype": "float64",
+        "sha256": "88b3dba31990f5ea2f083c149ac63f1cca92a2d517abb7dc3c86141f50ae7eb0",
+        "shape": [
+          60000
+        ]
+      }
+    },
+    "family": "graph/lin",
+    "features": 256,
+    "graph_admission": {
+      "planned_parameters": 702376,
+      "planned_working_bytes": 4582594556,
+      "raw_limits": {
+        "draws": 99992,
+        "numbers": 999682,
+        "state_bytes": 1048576,
+        "working_bytes": 233215488
+      },
+      "version": "joint-graph-admission-v2"
+    },
+    "hash_only": true,
+    "limits": "production",
+    "memory_estimate": "graph_admission.planned_working_bytes (joint graph only)",
+    "peak_rss_bytes": 1305403392,
+    "process_seconds": 19.267115602007834,
+    "production_profile": "calibrated-graph-v1",
+    "recipe_sha256": "6b5c70604d262acf7d41be1d39c9ce761fa950492b6497a1f5f62f54240c3698",
+    "rows": 60000,
+    "rss_bytes": 4294967296,
+    "seed": 173,
+    "source_task_id": "2fd3f40a6ea5789dfb8b364761d70f17d708e7cab8c2b6fabe2883f0113f0491",
+    "stage_seconds": {
+      "archive": 3.6380079109221697e-06,
+      "generation_validation": 11.57271892100107,
+      "hash": 0.2998797049804125,
+      "request": 0.005223297019256279,
+      "total_after_import": 11.877825561008649
+    },
+    "status": "COMPLETED",
+    "training_eligible": true
+  }
+]

@@ -33,6 +33,8 @@ def test_fanin_preserves_sample_and_replays_bounded_mechanisms() -> None:
     control = json.loads(original.recipe_json)["recipe"]
     recipe = json.loads(task.recipe_json)["recipe"]
     assert recipe["request"]["version"] == VERSION
+    assert recipe["graph"]["admission"]["version"] == "joint-graph-admission-v2"
+    assert control["graph"]["admission"]["version"] == "joint-graph-admission-v1"
     assert task.source_task_id != original.source_task_id
     for key in ("initial", "topology", "observations", "layout", "widths"):
         assert recipe[key] == control[key]

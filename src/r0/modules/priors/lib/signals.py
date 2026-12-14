@@ -8,6 +8,7 @@ import torch
 from numpy.typing import NDArray
 
 from r0.modules.priors.lib.causal_limits import CausalLimits
+from r0.modules.priors.lib.linear_versions import LINEAR_SIGNALS
 from r0.modules.priors.lib.training_task import TrainingTask
 
 _DEFAULT_LIMITS = CausalLimits()
@@ -63,7 +64,7 @@ def evaluate_mechanism(card: dict[str, Any], inputs: torch.Tensor) -> torch.Tens
     version = card["version"]
     if version == "composite-v1":
         scores = composite_scores(card, inputs)
-    elif version in ("linear-v1", "linear-production-v1", "grouped-linear-v1"):
+    elif version in (*LINEAR_SIGNALS, "grouped-linear-v1"):
         weights = tensor("weights")
         scores = inputs[:, : weights.shape[0]] @ weights
     elif version == "polynomial-v1":
@@ -114,7 +115,7 @@ def evaluate_mechanism(card: dict[str, Any], inputs: torch.Tensor) -> torch.Tens
         )
     else:
         raise ValueError(f"unsupported signal version: {version!r}")
-    if version not in ("linear-v1", "linear-production-v1"):
+    if version not in LINEAR_SIGNALS:
         scores = (scores - tensor("center")) / tensor("scale")
     if not torch.isfinite(scores).all():
         raise ValueError("nonfinite evaluated signal; function was not changed or retried")

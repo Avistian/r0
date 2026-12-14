@@ -5,11 +5,11 @@ from dataclasses import asdict, dataclass, field
 import numpy as np
 import torch
 
+from r0.modules.priors.lib import row_chunks
 from r0.modules.priors.lib.calibration import stable_calibration
 from r0.modules.priors.lib.inputs import InputDistribution, sample_inputs
 from r0.modules.priors.lib.linear import LinearRecipe
 from r0.modules.priors.lib.representatives import record_fingerprint
-from r0.modules.priors.lib.signals import evaluate_mechanism
 from r0.modules.priors.lib.task_output import complete_task
 from r0.modules.priors.lib.training_task import TrainingTask
 
@@ -75,7 +75,7 @@ def generate_polynomial(
         # Preserve existing successful records; rescale only a failed estimate.
         center, scale = stable_calibration(raw)
     x = sample_inputs(recipe.inputs, task.rows, task.features, rng, "input")
-    inputs = torch.tensor(x, dtype=torch.float64, device=device)
+    inputs = row_chunks.input_tensor(task, x, device)
     mechanism = {
         "family": "linear" if recipe.degree == 1 else "additive_polynomial",
         "version": recipe.version,
@@ -88,7 +88,7 @@ def generate_polynomial(
         "calibration_rows": recipe.calibration_rows,
         "normalization": "estimated from an independent generating-distribution sample",
     }
-    scores = evaluate_mechanism(mechanism, inputs)
+    scores = row_chunks.analytic_scores(task, mechanism, inputs)
     return complete_task(
         task, asdict(recipe), mechanism, inputs, scores, seed=seed, task_id=task_id, rng=rng
     )

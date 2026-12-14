@@ -34,6 +34,7 @@ class Journal:
         self.window_tasks = 0
         self.window_loss = 0.0
         self.window_steps = 0
+        self.progress_label = ""
         self.sink = sink
         self.buffer: list[dict[str, Any]] = []
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -82,20 +83,23 @@ class Journal:
             stream.flush()
             os.fsync(stream.fileno())
 
-    def step(self, record: dict[str, Any]) -> None:
+    def step(self, record: dict[str, Any], *, started: float | None = None) -> None:
         self.event("step", **record)
         if self.window_steps == 0:
-            self.window_start = time.monotonic() - record["seconds"]
+            self.window_start = (
+                started if started is not None else time.monotonic() - record["seconds"]
+            )
         self.window_steps += 1
         self.window_tasks += len(record["task_ids"])
         self.window_loss += record["overall_loss"]
         if record["step"] % self.interval == 0 or record["step"] == self.limit:
             elapsed = max(time.monotonic() - self.window_start, 1e-9)
-            line = (
+            unit = "tables" if self.progress_label else "tasks"
+            line = self.progress_label + (
                 f"train step={record['step']}/{self.limit} "
                 f"loss={self.window_loss / self.window_steps:.6g} lr={record['learning_rate']:.4g} "
                 f"grad={record['gradient_norm']:.4g} tasks={record['tasks']} "
-                f"tasks/s={self.window_tasks / elapsed:.2f} "
+                f"{unit}/s={self.window_tasks / elapsed:.2f} "
                 f"steps/s={self.window_steps / elapsed:.2f} "
                 f"attempt={self.attempt_id[:8]}"
             )
