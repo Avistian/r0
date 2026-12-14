@@ -6,6 +6,7 @@ support a shape or that a model fits the target GPU. Prepare and measure first.
 
 import argparse
 import json
+import tomllib
 from dataclasses import asdict
 from pathlib import Path
 
@@ -28,7 +29,17 @@ def main() -> None:
     parser.add_argument("--features", type=int, default=64)
     parser.add_argument("--datasets", type=int, default=64)
     parser.add_argument("--batch-datasets", type=int, default=1)
-    parser.add_argument("--context-fraction", type=float, default=0.8)
+    split = parser.add_mutually_exclusive_group()
+    split.add_argument("--context-fraction", type=float, default=0.8)
+    split.add_argument("--stage", choices=("A", "B", "C"), help="Use the configured stage split")
+    parser.add_argument("--learning-rate", type=float, default=0.001)
+    parser.add_argument(
+        "--learning-rate-schedule",
+        choices=("constant", "linear-cooldown", "warmup-cosine"),
+        default="constant",
+    )
+    parser.add_argument("--warmup-updates", type=int, default=0)
+    parser.add_argument("--final-fraction", type=float, default=0.1)
     parser.add_argument(
         "--task", choices=("regression", "binary", "multiclass"), default="regression"
     )
@@ -61,12 +72,21 @@ def main() -> None:
         task_type=args.task,
         classes=classes,
     )
+    low = high = args.context_fraction
+    if args.stage:
+        presets = Path(__file__).resolve().parents[1] / "configs/training/stage_splits.toml"
+        bounds = tomllib.loads(presets.read_text())[args.stage]
+        # Uniform over valid whole counts. Fractional draws can round below the minimum.
+        low = (args.rows * bounds["min_percent"] + 99) // 100
+        high = (args.rows * bounds["max_percent"]) // 100 + 1
+        if not 1 <= low < high <= args.rows:
+            parser.error("no valid context count for this stage and row count")
     shape = p.TabICLShapeOptions(
         min_features=args.features,
         max_features=args.features,
         max_seq_len=args.rows,
-        min_train_size=args.context_fraction,
-        max_train_size=args.context_fraction,
+        min_train_size=low,
+        max_train_size=high,
         version="tabicl-9530bd6-shape-large-rows-v1"
         if args.rows > 20000
         else "tabicl-9530bd6-shape-options-v1",
@@ -90,6 +110,10 @@ def main() -> None:
     model = LearnerConfig(**{**asdict(model), "max_context": args.rows, "max_queries": args.rows})
     config = TrainingConfig(
         model=model,
+        learning_rate=args.learning_rate,
+        learning_rate_schedule=args.learning_rate_schedule,
+        warmup_updates=args.warmup_updates,
+        final_fraction=args.final_fraction,
         max_steps=args.datasets // args.batch_datasets,
         device=args.device,
         max_wall_seconds=args.seconds,
@@ -108,6 +132,8 @@ def main() -> None:
             family: catalog[family]["production_profile"] for family in args.families
         },
     }
+    if args.stage:
+        document["stage"] = args.stage
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(document, indent=2) + "\n")
     print(f"Candidate run configuration: {args.out}")

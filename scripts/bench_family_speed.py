@@ -27,12 +27,13 @@ def worker(case: dict[str, Any]) -> dict[str, Any]:
     )
     entry = catalog[case["family"]]
     rows, features = case["rows"], case["features"]
+    version = (
+        "linear-production-v1" if rows > 20_000 and case["limits"] == "production" else "linear-v1"
+    )
+    if case.get("wide_linear") and features > 256:
+        version = "linear-production-v2"
     request = g.dataset_family_request(
-        task=p.LinearRecipe(
-            version="linear-production-v1"
-            if rows > 20_000 and case["limits"] == "production"
-            else "linear-v1"
-        ),
+        task=p.LinearRecipe(version=version),
         shape=p.TabICLShapeOptions(
             min_features=features,
             max_features=features,
@@ -180,6 +181,9 @@ def main() -> None:
     parser.add_argument("--limits", choices=("default", "production"), default="default")
     parser.add_argument("--timeout", type=float, default=120)
     parser.add_argument("--rss-mib", type=int, default=4096)
+    parser.add_argument(
+        "--wide-linear", action="store_true", help="Use linear-production-v2 above 256 features"
+    )
     parser.add_argument("--hash-only", action="store_true")
     parser.add_argument("--out", type=Path)
     args = parser.parse_args()
@@ -244,6 +248,8 @@ def main() -> None:
                     hash_only=args.hash_only,
                     rss_bytes=args.rss_mib * 1024**2,
                 )
+                if args.wide_linear and features > 256:
+                    case["wide_linear"] = True
                 result = run_case(case, args.timeout)
                 results.append(result)
                 report["cases"].append(result)

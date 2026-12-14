@@ -46,3 +46,32 @@ def test_final_save_preserves_the_previous_checkpoint_boundary(tmp_path: Path, s
     restored = Trainer.resume(tmp_path, tmp_path)
     assert restored.steps == 2
     assert "checkpoint_fallback" in restored.trace_path.read_text()
+
+
+def test_stage_transition_commits_new_step_zero_before_updates(tmp_path: Path) -> None:
+    config = TrainingConfig(max_steps=2, tracking="disabled")
+    original = run_training(config, tmp_path / "a")
+    next_stage = TrainingConfig(
+        max_steps=3,
+        warmup_updates=1,
+        learning_rate_schedule="warmup-cosine",
+        tracking="disabled",
+    )
+    out = tmp_path / "b"
+    report = run_training(
+        next_stage,
+        out,
+        resume=Path(original["checkpoint"]),
+        only_load_model=True,
+        stop_after=0,
+    )
+    assert report["status"] == "PASS"
+    assert report["run_id"] != original["run_id"]
+    assert Path(report["checkpoint"]).is_relative_to(out)
+    assert report["steps"] == 0
+    assert report["budget"]["updates"] == 0
+    continued = run_training(next_stage, out, resume=Path(report["checkpoint"]))
+    assert continued["run_id"] == report["run_id"]
+    assert continued["steps"] == 3
+    with pytest.raises(ValueError, match="requires"):
+        run_training(config, tmp_path / "c", only_load_model=True)

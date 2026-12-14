@@ -9,6 +9,7 @@ import torch
 from r0.modules.priors.lib.exact_gp import GaussianProcessRecipe
 from r0.modules.priors.lib.generate import recipe_from_dict
 from r0.modules.priors.lib.kernels import kernel_covariance
+from r0.modules.priors.lib.linear_versions import LINEAR_SIGNALS
 from r0.modules.priors.lib.signals import (
     combine_signals,
     component_inputs,
@@ -22,7 +23,7 @@ from r0.modules.priors.lib.signals import (
 def _normalize(
     card: dict[str, Any], raw: torch.Tensor, parent: str, add: Callable[..., None]
 ) -> torch.Tensor:
-    if card["version"] == "linear-v1":
+    if card["version"] in LINEAR_SIGNALS:
         signal = raw
         parameters = {"expected_signal_variance": card["expected_signal_variance"]}
         formula = "raw signal (recorded coefficients already have unit L2 norm)"
@@ -44,7 +45,7 @@ def analytic_steps(card: dict[str, Any], x: torch.Tensor, add: Callable[..., Non
 
     version = card["version"]
     parents = ["inputs"]
-    if version in ("linear-v1", "grouped-linear-v1"):
+    if version in (*LINEAR_SIGNALS, "grouped-linear-v1"):
         weights = tensor("weights")
         add(
             "weights",

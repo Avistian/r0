@@ -19,7 +19,7 @@ class TrainingConfig:
     max_memory_gib: float = 2.0
     device: str = "cpu"
     learning_rate: float = 0.001
-    learning_rate_schedule: Literal["constant", "linear-cooldown"] = "constant"
+    learning_rate_schedule: Literal["constant", "linear-cooldown", "warmup-cosine"] = "constant"
     weight_decay: float = 0.01
     clip_norm: float = 1.0
     checkpoint_steps: int = 25
@@ -30,6 +30,8 @@ class TrainingConfig:
     overfit: bool = False
     model: LearnerConfig = field(default_factory=LearnerConfig)
     log_every: int = 10
+    warmup_updates: int = 0
+    final_fraction: float = 0.1
     stage: str | None = None
     stage_a_peak_gib: float | None = None
     shape_window: int = 32
@@ -53,8 +55,16 @@ class TrainingConfig:
                 raise ValueError(f"{name} must be finite and positive")
         if not math.isfinite(self.weight_decay) or self.weight_decay < 0:
             raise ValueError("weight_decay must be finite and nonnegative")
-        if self.learning_rate_schedule not in ("constant", "linear-cooldown"):
+        if self.learning_rate_schedule not in ("constant", "linear-cooldown", "warmup-cosine"):
             raise ValueError("unknown learning-rate schedule")
+        if type(self.warmup_updates) is not int or (
+            not 1 <= self.warmup_updates < self.max_steps
+            if self.learning_rate_schedule == "warmup-cosine"
+            else self.warmup_updates != 0
+        ):
+            raise ValueError("warmup_updates must leave room for decay and requires warmup-cosine")
+        if type(self.final_fraction) not in (int, float) or not 0 <= self.final_fraction <= 1:
+            raise ValueError("final_fraction must be between zero and one")
         if self.stage not in (None, "A", "B", "C"):
             raise ValueError("unknown training stage")
         peak = self.stage_a_peak_gib
@@ -82,6 +92,12 @@ class TrainingConfig:
         """One-indexed stage-local update; progress and config fully determine LR."""
         if type(update) is not int or not 1 <= update <= self.max_steps:
             raise ValueError("learning-rate update is outside the stage")
+        if self.learning_rate_schedule == "warmup-cosine":
+            if update <= self.warmup_updates:
+                return self.learning_rate * (update / self.warmup_updates)
+            progress = (update - self.warmup_updates) / (self.max_steps - self.warmup_updates)
+            cosine = 0.5 * (1 + math.cos(math.pi * progress))
+            return self.learning_rate * (self.final_fraction + (1 - self.final_fraction) * cosine)
         half = self.max_steps // 2
         if self.learning_rate_schedule == "constant" or update <= half:
             return self.learning_rate

@@ -1,0 +1,12 @@
+# Inclusive percentage bounds for the context share at each fixed stage size.
+[A]
+min_percent = 30
+max_percent = 90
+
+[B]
+min_percent = 79
+max_percent = 81
+
+[C]
+min_percent = 79
+max_percent = 81
