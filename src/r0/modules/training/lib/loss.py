@@ -17,8 +17,10 @@ def query_loss(
             device=prediction.raw.device,
             dtype=torch.long,
         )
-        return torch.nn.functional.cross_entropy(prediction.raw[:, : len(episode.classes)], indices)
-    values = prediction.quantiles if decoded else prediction.raw
+        return torch.nn.functional.cross_entropy(
+            prediction.raw[:, : len(episode.classes)].float(), indices
+        )
+    values = prediction.quantiles if decoded else prediction.raw.float()
     assert values is not None
     truth = torch.tensor([float(v) for v in targets], device=values.device, dtype=values.dtype)
     if not decoded:

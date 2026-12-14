@@ -1,11 +1,15 @@
 """Bounded online generation with explicit consumption acknowledgements."""
 
 import json
+import multiprocessing
+import os
 from collections import deque
-from concurrent.futures import Future, ThreadPoolExecutor
+from concurrent.futures import Future, ProcessPoolExecutor
 from dataclasses import dataclass, replace
 from types import TracebackType
 from typing import Any, Self
+
+import torch
 
 from r0.modules.generation.lib.expected_plan import expected_plan_scope, independent_matching
 from r0.modules.generation.lib.online_state import OnlineStreamState, online_request_id
@@ -29,6 +33,17 @@ class OnlineDatasetItem:
         return self.accepted_by_source is not False and selection_allows_training(
             json.loads(self.task.recipe_json)
         )
+
+
+def _initialize_worker() -> None:
+    for variable in (
+        "OMP_NUM_THREADS",
+        "MKL_NUM_THREADS",
+        "TORCH_NUM_THREADS",
+        "OPENBLAS_NUM_THREADS",
+    ):
+        os.environ[variable] = "1"
+    torch.set_num_threads(1)
 
 
 def _produce(request: RunRequest, task_id: int) -> OnlineDatasetItem:
@@ -113,11 +128,16 @@ class OnlineDatasetStream:
         if initial.acknowledged > self._count:
             raise ValueError("online state consumed beyond its rank partition")
         self._next_submit = initial.acknowledged
-        self._pool: ThreadPoolExecutor | None = None
+        self._pool: ProcessPoolExecutor | None = None
         self._waiting: deque[tuple[int, Future[OnlineDatasetItem]]] = deque()
         self._current: OnlineDatasetItem | None = None
         self._failure: Exception | None = None
         self._closed = False
+
+    @property
+    def submitted(self) -> int:
+        """Rank-local cursor including pending items. Only acknowledgements persist."""
+        return self._next_submit
 
     @property
     def request(self) -> RunRequest:
@@ -168,7 +188,11 @@ class OnlineDatasetStream:
 
     def _fill(self) -> None:
         if self._pool is None:
-            self._pool = ThreadPoolExecutor(max_workers=self.workers)
+            self._pool = ProcessPoolExecutor(
+                max_workers=self.workers,
+                mp_context=multiprocessing.get_context("spawn"),
+                initializer=_initialize_worker,
+            )
         while (
             len(self._waiting) + int(self._current is not None) < self.workers
             and self._next_submit < self._count

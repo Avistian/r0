@@ -21,7 +21,9 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument(
-        "--production-profile", choices=("original", "bounded-activations-v1"), default="original"
+        "--production-profile",
+        choices=("original", "bounded-activations-v1", "calibrated-graph-v1"),
+        default="original",
     )
     parser.add_argument("--families", nargs="+", default=["analytic/linear"])
     parser.add_argument("--scale", choices=("pilot", "small", "medium", "target"), default="medium")
