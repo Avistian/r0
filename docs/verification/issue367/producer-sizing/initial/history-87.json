@@ -1,0 +1,21 @@
+{
+  "arm": "history",
+  "block": 87,
+  "recipe": "a6ea11bd945430d91af53eb0338424823c4e187bb9f16fbcc8f7cda5a27c303b",
+  "status": "READY",
+  "reason": null,
+  "rows": 4096,
+  "context": 3072,
+  "source": "468df4deffffb6f386d16915a989dee93acd9f3373262a5ddf6927ca59952831",
+  "library_sha256": "b65bf74b2c704c574e43f6454318f599f00093cddc7690cc26e5c69b7dfabfd4",
+  "proposals": 2400,
+  "attempts": 2400,
+  "accepted": 2357,
+  "refused": 43,
+  "selected": 1008,
+  "ledger_sha256": "b8b3060b8342a66781dbd7473e954f51ab949afe82f832bd796a35787cb63f90",
+  "seconds": 3087.383411167015,
+  "storage_bytes": 25769803776,
+  "peak_bytes": 3757472036,
+  "payload_bytes": 1513839715
+}

@@ -1,0 +1,21 @@
+{
+  "arm": "native",
+  "block": 86,
+  "recipe": "32a126bc271a067044166a95698ce586be323b99d63bd8db56c8fd7680e4299e",
+  "status": "READY",
+  "reason": null,
+  "rows": 4096,
+  "context": 3072,
+  "source": "468df4deffffb6f386d16915a989dee93acd9f3373262a5ddf6927ca59952831",
+  "library_sha256": null,
+  "proposals": 1200,
+  "attempts": 1200,
+  "accepted": 977,
+  "refused": 223,
+  "selected": 977,
+  "ledger_sha256": "235840ef67c872059c2e12dfab10de4f4352686d48a2fa50024fd1ee23d44135",
+  "seconds": 1459.5737101739796,
+  "storage_bytes": 25769803776,
+  "peak_bytes": 1144919156,
+  "payload_bytes": 1144919156
+}

@@ -1,0 +1,12 @@
+{
+  "version": "width-stress-367-v1",
+  "arm": "revised-split",
+  "receipt": "e0f6e13853494a8cccec31768895975db04f114830a36c78a59dd0cc77cd02e8",
+  "width": 256,
+  "attempts": 48,
+  "exact": 24,
+  "narrow": 20,
+  "refused": 4,
+  "seconds": 198.89529725685134,
+  "exact_per_second": 0.12066650308481978
+}

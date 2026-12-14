@@ -1,0 +1,21 @@
+{
+  "arm": "revised-split",
+  "block": 86,
+  "recipe": "4a5dc3fefde122077fefb45bf44cc9637b04485239f951d9fd857be8d4062691",
+  "status": "READY",
+  "reason": null,
+  "rows": 4096,
+  "context": 3072,
+  "source": "468df4deffffb6f386d16915a989dee93acd9f3373262a5ddf6927ca59952831",
+  "library_sha256": "b65bf74b2c704c574e43f6454318f599f00093cddc7690cc26e5c69b7dfabfd4",
+  "proposals": 1200,
+  "attempts": 1200,
+  "accepted": 1200,
+  "refused": 0,
+  "selected": 1008,
+  "ledger_sha256": "799ea8118ac3cdf0a34a2ef6234b43e431aff5d23da7e9bd10a868fe715a1b3d",
+  "seconds": 1397.6106766760058,
+  "storage_bytes": 25769803776,
+  "peak_bytes": 1479351596,
+  "payload_bytes": 1169927955
+}

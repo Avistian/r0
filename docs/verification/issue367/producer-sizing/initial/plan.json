@@ -1,0 +1,105 @@
+{
+  "seed": 36701,
+  "arms": {
+    "native": {
+      "recipe": "32a126bc271a067044166a95698ce586be323b99d63bd8db56c8fd7680e4299e",
+      "blocks": [
+        86,
+        87,
+        88,
+        89,
+        90,
+        91,
+        92,
+        93,
+        94,
+        95,
+        96,
+        97,
+        98,
+        99
+      ],
+      "attempts": 16800,
+      "addresses_sha256": "0482d993a383ebb4833b7fbba2502b466d54f07e73498fd394884ff94cf4a3bd"
+    },
+    "equal-weight": {
+      "recipe": "43ab1ef06efc52390a3c139755dc615a31c562450e72462b98db4641cd25a2bc",
+      "blocks": [
+        86,
+        87,
+        88,
+        89,
+        90,
+        91,
+        92,
+        93,
+        94,
+        95,
+        96,
+        97,
+        98,
+        99,
+        100,
+        101,
+        102,
+        103,
+        104,
+        105
+      ],
+      "attempts": 23040,
+      "addresses_sha256": "42b9508d09962b75dc4e820649c1afc79ff1ecb9bbd3d6ec821cc538d40cc5e1"
+    },
+    "history": {
+      "recipe": "a6ea11bd945430d91af53eb0338424823c4e187bb9f16fbcc8f7cda5a27c303b",
+      "blocks": [
+        86,
+        87,
+        88,
+        89,
+        90,
+        91,
+        92,
+        93,
+        94,
+        95
+      ],
+      "attempts": 24000,
+      "addresses_sha256": "8f995818a4322b555576ed9d34669dd9010cba85b9f00d6b06aed025b32f266c"
+    },
+    "revised-split": {
+      "recipe": "4a5dc3fefde122077fefb45bf44cc9637b04485239f951d9fd857be8d4062691",
+      "blocks": [
+        86,
+        87,
+        88,
+        89,
+        90,
+        91,
+        92,
+        93,
+        94,
+        95
+      ],
+      "attempts": 12000,
+      "addresses_sha256": "7a12cf8ad54d32318ec1d8faa30b9c9bfcdc6d0b2e77366d5d747dd09d42c3ad"
+    },
+    "nine-wide": {
+      "recipe": "f3ed245fd218501babca4755d1c4a4394e6f05d927a1ee5b2efce35903eee25b",
+      "blocks": [
+        86,
+        87,
+        88,
+        89,
+        90,
+        91,
+        92,
+        93,
+        94,
+        95
+      ],
+      "attempts": 12000,
+      "addresses_sha256": "7a12cf8ad54d32318ec1d8faa30b9c9bfcdc6d0b2e77366d5d747dd09d42c3ad"
+    }
+  },
+  "storage_bytes_per_inventory": 25769803776
+}
