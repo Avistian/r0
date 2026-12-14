@@ -57,7 +57,8 @@ class GeometryGraphRequest:
                 self.version != expected_version
                 and not (
                     type(self) is GeometryGraphRequest
-                    and self.version == "geometry-graph-bounded-activations-v1"
+                    and self.version
+                    in ("geometry-graph-bounded-activations-v1", "geometry-graph-calibrated-v1")
                 )
             )
             or type(self.topology)
@@ -160,4 +161,9 @@ class GeometryGraphRequest:
             self.global_policy,
             limits,
             self.mechanism_raw_limits(),
+            version=(
+                "joint-graph-request-v2"
+                if self.version == "geometry-graph-calibrated-v1"
+                else "joint-graph-request-v1"
+            ),
         )
