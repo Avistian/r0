@@ -22,6 +22,7 @@ def production_family_components(*, profile: str = "original") -> dict[str, Any]
         "bounded-activations-v1",
         "calibrated-graph-v1",
         "bounded-fanin-v1",
+        "mitra-fit128-v1",
     ):
         raise ValueError("unknown production profile")
     catalog = dataset_family_components()
@@ -129,4 +130,15 @@ def production_family_components(*, profile: str = "original") -> dict[str, Any]
                 )
             else:
                 entry["adaptations"].append("This family's activation law is unchanged")
+    if profile == "mitra-fit128-v1":
+        for name, entry in catalog.items():
+            if name.startswith("fitted-tree/"):
+                recipe = entry["mechanism"]["recipe"]
+                recipe["version"] = "mitra-fit128-request-r0-v1"
+                recipe["plan"]["version"] = "mitra-fit128-plan-r0-v1"
+                entry["production_profile"] = profile
+                entry["adaptations"].append(
+                    "128 independent synthetic fit rows and fresh prediction features "
+                    "replayed from the retained RNG and fit"
+                )
     return catalog

@@ -198,7 +198,7 @@ def main() -> None:
     families.add_argument("--all-families", action="store_true")
     parser.add_argument(
         "--production-profile",
-        choices=("original", "calibrated-graph-v1", "bounded-fanin-v1"),
+        choices=("original", "calibrated-graph-v1", "bounded-fanin-v1", "mitra-fit128-v1"),
         default="original",
     )
     parser.add_argument("--sizes", help="Comma separated rows x features, e.g. 256x16,1024x64")

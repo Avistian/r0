@@ -51,7 +51,12 @@ def standalone_tree_from_dict(
         return probability_forest_from_dict(data, limits=limits)
     if version in ("direct-forest-task-request-r0-v1", "direct-forest-task-realized-r0-v1"):
         return direct_forest_from_dict(data, limits=limits)
-    if version in ("mitra-task-request-r0-v1", "mitra-task-realized-r0-v1"):
+    if version in (
+        "mitra-task-request-r0-v1",
+        "mitra-task-realized-r0-v1",
+        "mitra-fit128-request-r0-v1",
+        "mitra-fit128-realized-r0-v1",
+    ):
         return mitra_from_dict(data, limits=limits)
     if version in ("tabforest-batch-request-r0-v1", "tabforest-batch-realized-r0-v1"):
         return tabforest_from_dict(data, limits=limits)

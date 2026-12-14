@@ -4,6 +4,7 @@ from dataclasses import asdict
 
 import torch
 
+from r0.modules.priors.lib.mitra_compact import CompactMitraPopulation
 from r0.modules.priors.lib.mitra_recipe import (
     MitraRecipe,
     RealizedMitraRecipe,
@@ -32,8 +33,12 @@ def generate_mitra(
         realized = realize_mitra(recipe, seed=seed, task_id=task_id)
     request, population = realized.request, realized.population
     task = request.task
-    dtype = torch.float32 if request.plan.fp32 else torch.float64
-    scores = torch.tensor(population.predictions, dtype=dtype)
+    if isinstance(population, CompactMitraPopulation):
+        inputs, scores = population.materialize()
+    else:
+        dtype = torch.float32 if request.plan.fp32 else torch.float64
+        inputs = torch.tensor(population.inputs, dtype=dtype)
+        scores = torch.tensor(population.predictions, dtype=dtype)
     targets = scores[:, 0].to(torch.int64) if task.classes else scores[:, 0].clone()
     schema = tuple(
         TrainingFeature("categorical", tuple(str(i) for i in range(count)))
@@ -71,7 +76,7 @@ def generate_mitra(
                 "probabilities": "hard backend predictions; no probability target law",
             }
         ),
-        torch.tensor(population.inputs, dtype=dtype),
+        inputs,
         targets,
         scores,
         None,

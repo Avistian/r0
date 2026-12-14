@@ -126,7 +126,7 @@ def select_dataset_family(request: Any, task_id: int) -> tuple[Any, dict[str, An
     recipe = mechanism.get("recipe")
     if isinstance(recipe, dict):
         fields = cast(dict[str, Any], recipe)
-        if fields.get("version") == "mitra-task-request-r0-v1":
+        if fields.get("version") in ("mitra-task-request-r0-v1", "mitra-fit128-request-r0-v1"):
             p.MitraRecipe.bind_precision(task, fields)
         elif fields.get("version") == "direct-forest-task-request-r0-v1":
             p.DirectForestRecipe.bind_precision(task, fields)
