@@ -21,33 +21,36 @@ from screen import observation, schedule, score
 from r0.modules.generation import TrainingMixture
 
 
-def transform(x, y, i, f, k, settings, quality):
+def transform(x, y, i, f, k, settings, quality, *, context=None):
+    # Preserve the #366 replay when no pilot context was supplied.
+    check = slice(None, context)
+    context = N if context is None else context
     threshold, shape, noise = settings
     if f == "graph-augmented":
         if i % 3 == 0 or quality >= threshold / 100:
             return x, y, "native"
-        return x, curved(x, y, i, f), "curved"
+        return x, curved(x, y, i, f, context=context), "curved"
     if f == "factor":
-        return x, curved(x, y, i, f), "curved"
+        return x, curved(x, y, i, f, context=context), "curved"
     if shape:
-        altered, _ = pair(x, y, i, f, k, 2)
+        altered, _ = pair(x, y, i, f, k, 2, context=context)
         if altered.shape != x.shape and shape in (2, 4, 5):
             if shape in (4, 5):
                 order = np.random.default_rng([36752, i]).permutation(x.shape[1])
-                counts = [len(np.unique(x[:N, j])) for j in order]
+                counts = [len(np.unique(x[:context, j])) for j in order]
                 cols = order[np.argsort(-np.array(counts), kind="stable")[:4]]
                 altered = x[:, cols]
-            return *pair(altered, y, i, f, k, 0), "narrow"
+            return *pair(altered, y, i, f, k, 0, context=context), "narrow"
         if (
             shape in (1, 5)
             and altered.shape == x.shape
-            and not np.array_equal(altered, x, equal_nan=True)
+            and not np.array_equal(altered[check], x[check], equal_nan=True)
         ):
-            _, target = pair(x, y, i, f, k, 0)
-            return altered, target, "masked" if np.isnan(altered).any() else "quantized"
+            _, target = pair(x, y, i, f, k, 0, context=context)
+            return altered, target, "masked" if np.isnan(altered[check]).any() else "quantized"
     if np.random.default_rng([36832, i]).random() * 100 < noise:
-        return *pair(x, y, i, f, k, 1), "noisy"
-    _, target = response(x, y, i, f, k)
+        return *pair(x, y, i, f, k, 1, context=context), "noisy"
+    _, target = response(x, y, i, f, k, context=context)
     return x, target, "unmasked"
 
 

@@ -21,12 +21,12 @@ FRESH = {36750: 48048, 36760: 51648}
 OLD = json.loads((SOURCE.parent / "robust/best.json").read_bytes())["laws"]
 
 
-def pair(x, y, i, family, setting, level):
+def pair(x, y, i, family, setting, level, *, context=N):
     law = OLD[family]
     if law == "curved":
-        y = curved(x, y, i, family)
+        y = curved(x, y, i, family, context=context)
     else:
-        features, y = response(x, y, i, family, setting)
+        features, y = response(x, y, i, family, setting, context=context)
         if law == "incumbent":
             x = features
     if not level or (family == "graph-augmented" and i % 3 == 0):
@@ -36,9 +36,9 @@ def pair(x, y, i, family, setting, level):
     fraction = rng.uniform(0.02, 0.28 if level == 1 else 0.46)
     if i % 3:
         # Draw nominal alternatives from context only. Unselected labels stay unchanged.
-        y = np.where(rng.random(len(y)) < fraction, rng.choice(y[:N], size=len(y)), y)
+        y = np.where(rng.random(len(y)) < fraction, rng.choice(y[:context], size=len(y)), y)
     else:
-        y = y + rng.normal(size=len(y)) * np.std(y[:N]) * fraction * 2
+        y = y + rng.normal(size=len(y)) * np.std(y[:context]) * fraction * 2
     if family == "graph-augmented" or level == 1:
         return x, y
     x = x.astype(float, copy=True)
@@ -53,7 +53,7 @@ def pair(x, y, i, family, setting, level):
         x[rng.random(x.shape) < rng.uniform(0.002, 0.09)] = np.nan
     elif op < 0.32:
         for j in rng.choice(x.shape[1], max(1, x.shape[1] // 6), replace=False):
-            cuts = np.quantile(x[:N, j], rng.uniform(0, 1, int(rng.integers(1, 10))))
+            cuts = np.quantile(x[:context, j], rng.uniform(0, 1, int(rng.integers(1, 10))))
             x[:, j] = np.searchsorted(np.sort(cuts), x[:, j])
     return x, y
 

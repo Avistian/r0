@@ -1,3 +1,4 @@
 tests/generation/test_mixtures366.py
 tests/generation/test_split_mixture.py
 tests/generation/test_i2_mixture_cost.py
+tests/generation/test_pools367.py
