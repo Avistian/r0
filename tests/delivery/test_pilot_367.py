@@ -1,8 +1,9 @@
 """Public CPU replay of the prepared pilot boundary, including rotation and restart."""
 
 import hashlib
+import importlib
 import json
-import runpy
+import sys
 from pathlib import Path
 from typing import Any
 
@@ -12,9 +13,11 @@ from r0.modules import delivery as d
 from r0.modules import training as t
 from r0.modules.episodes import Episode, Feature, Row
 
+sys.path.insert(0, str(Path(__file__).parents[2] / "scripts"))
+
 
 def api() -> dict[str, Any]:
-    return runpy.run_path(str(Path(__file__).parents[2] / "scripts/mixture367/pilot.py"))
+    return vars(importlib.import_module("mixture367.pilot"))
 
 
 def sha(path: Path) -> str:
@@ -225,3 +228,117 @@ def test_stage_a_rechecks_runtime_memory_before_publishing() -> None:
     check(61, 63.9)
     with pytest.raises(RuntimeError, match="64 GiB"):
         check(61, 64)
+
+
+def test_pilot_times_startup_and_restarts_separately(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    root = tmp_path / "pool"
+    pin = fixture(root)
+    out = tmp_path / "experiment"
+    exercise = api()["exercise"]
+    first = exercise(root, pin, out, stop_after=2)
+    setup = first["startup"]
+    assert len(setup) == 1
+    assert setup[0]["open_seconds"] > 0
+    assert setup[0]["setup_seconds"] >= setup[0]["open_seconds"]
+    final = exercise(root, pin, out, resume_sha256=first["resume_sha256"])
+    assert len(final["startup"]) == 2
+    assert final["startup"][:1] == setup
+    assert [r["attempt"] for r in final["startup"]] == final["attempts"]
+    assert final["setup_seconds"] == sum(s["setup_seconds"] for s in final["startup"])
+    assert final["tables_per_second"] == final["tasks"] / final["seconds"]
+    lines = capsys.readouterr().err.splitlines()
+    markers = [s.split()[0] for s in lines if s.startswith(("pilot_open ", "pilot_start "))]
+    assert markers == ["pilot_open", "pilot_start"] * 2
+    assert all("open_seconds=" in s for s in lines if s.startswith("pilot_start "))
+    assert all("tables=8" in s for s in lines if s.startswith("pilot_open "))
+
+
+def test_corrupt_pilot_emits_open_before_failure(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    root = tmp_path / "pool"
+    pin = fixture(root)
+    next((root / "ready").glob("*.npz")).write_bytes(b"bad")
+    with pytest.raises(ValueError, match="payload mismatch"):
+        api()["exercise"](root, pin, tmp_path / "experiment")
+    logs = capsys.readouterr().err
+    assert "pilot_open arm=native seed=36701" in logs
+    assert "pilot_start " not in logs
+
+
+def test_pilot_final_log_includes_mfu_wait_and_startup(capsys: pytest.CaptureFixture[str]) -> None:
+    result = dict(
+        arm="native",
+        seed=36701,
+        steps=200,
+        batch_datasets=4,
+        setup_seconds=12.5,
+        seconds=8,
+        tables_per_second=100,
+        wait_fraction=0.02,
+        peak_gib=41,
+        training_tflops=93.6,
+        mfu=0.3,
+        max_active=64,
+        above_256=0,
+        at_512=0,
+    )
+    api()["report_measurement"](result)
+    line = capsys.readouterr().err
+    assert "pilot_measurement arm=native seed=36701 steps=200 batch=4" in line
+    assert "setup_seconds=12.500 training_seconds=8.000" in line
+    assert "tables/s=100.000 wait_fraction=0.02000" in line
+    assert "max_active=64 above_256=0 at_512=0" in line
+    assert "peak_gib=41.000 training_tflops=93.600 mfu=0.30000" in line
+    api()["report_measurement"](dict(result, setup_seconds=None))
+    assert "setup_seconds=unknown" in capsys.readouterr().err
+
+
+def test_mixed_width_demand_inverts_the_reported_mfu() -> None:
+    metrics = importlib.import_module("mixture367.pilot_metrics")
+    scenario = metrics.demand([100_000_000_000, 300_000_000_000])
+    assert scenario["tables_s_at_30"] == pytest.approx(156)
+    assert scenario["tables_s_at_50"] == pytest.approx(260)
+    assert scenario["mfu_at_3"] == pytest.approx(3 * 3 * 0.2 / 312)
+    with pytest.raises(ValueError, match="work"):
+        metrics.demand([])
+
+
+def test_resume_before_startup_tracking_preserves_unknown_setup(tmp_path: Path) -> None:
+    root = tmp_path / "pool"
+    pin = fixture(root)
+    out = tmp_path / "legacy"
+    exercise = api()["exercise"]
+    exercise(root, pin, out, stop_after=2)
+    receipt = out / "resume.json"
+    old = json.loads(receipt.read_bytes())
+    del old["startup"]
+    receipt.write_text(json.dumps(old, sort_keys=True))
+    final = exercise(root, pin, out, resume_sha256=sha(receipt))
+    assert final["setup_seconds"] is None
+    assert len(final["attempts"]) == 2
+    assert [s["attempt"] for s in final["startup"]] == final["attempts"][1:]
+
+
+def test_probe_distinguishes_configured_width_from_consumed_width(tmp_path: Path) -> None:
+    metrics = importlib.import_module("mixture367.pilot_metrics")
+    config = api()["settings"](36701, probe=True, seconds=1000, memory_gib=12)
+    path = tmp_path / "selection.jsonl"
+    rows = [
+        dict(slot=1, active=512, task_type="regression"),
+        dict(slot=None, active=512),
+        dict(slot=0, active=64, task_type="multiclass"),
+    ]
+    path.write_text("".join(json.dumps(row) + "\n" for row in rows))
+    work, widths = metrics.scheduled_work(path, config.model, 1)
+    assert work == api()["forward_work"](path, config.model, 1)
+    assert widths == {"max_active": 64, "above_256": 0, "at_512": 0}
+    assert metrics.scheduled_work(path, config.model, 2)[1] == {
+        "max_active": 512,
+        "above_256": 1,
+        "at_512": 1,
+    }
+    with pytest.raises(ValueError, match="missing"):
+        metrics.scheduled_work(path, config.model, 3)

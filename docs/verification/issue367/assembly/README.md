@@ -233,3 +233,31 @@ a positive, finite measurement below 64 GiB to disable checkpointing and
 the pilot checks the runtime limit. Older trainers reject a supplied value. Keep the
 same setting across compared arms and restarts. No A100 peak has been
 measured here.
+
+### Startup, progress and the probe
+
+`pilot_open` appears before the worker opens the prepared source. Even a
+200-update probe verifies all 10,000 scheduled files. The opening time
+includes storage checks and computing the content hashes. A failed
+verification leaves the opening line visible and prevents the start line.
+
+`pilot_start` includes the current attempt's `open_seconds` and
+`setup_seconds`. Setup starts at entry to the training loop adapter and
+includes source opening and trainer construction or restore. Never add
+opening to setup again. The same two fields appear in the attempt's
+offline tracking summary. Pinned restart receipts preserve the startup
+records. A completed operator measurement contains those records in
+`startup` and the cumulative setup time in `setup_seconds`. A restart
+from a previous format without startup data leaves the total unknown.
+
+After writing the completed measurement, `pilot_measurement` prints the
+arm, seed, steps, batch size, setup and training seconds, tables/s, wait
+fraction, peak GiB, training TFLOPS and MFU. Both fractions use units
+from 0 to 1 for 0% to 100%. The throughput denominator remains training
+seconds, including scheduled checkpoint verification. Setup and training
+together still omit the operator environment, prechecks outside the
+adapter, evaluation and some finalization. Use provider and #34 records
+for costs. Account for startup once per attempt in cost estimates.
+
+The [CPU supply comparison](supply/README.md) separates startup, reading,
+packing and the modeled A100 demand under the proposed MFU targets.

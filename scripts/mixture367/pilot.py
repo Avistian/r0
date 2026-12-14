@@ -12,6 +12,12 @@ import torch
 
 from r0.modules import delivery, model, training
 
+if __package__:
+    from .pilot_metrics import check_peak, emit, report_measurement, scheduled_work
+else:
+    from pilot_metrics import check_peak, emit, report_measurement, scheduled_work
+
+
 ARMS = ("native", "history", "revised-split", "nine-wide", "equal-weight")
 
 
@@ -107,50 +113,8 @@ def settings(seed, *, probe, seconds, memory_gib, entity=None, log_every=10, sta
     )
 
 
-def check_peak(qualified, actual):
-    if qualified is not None and qualified < 64 <= actual:
-        raise RuntimeError("Stage A reached 64 GiB without activation checkpointing")
-
-
 def forward_work(ledger, config, count):
-    """Count GEMM and attention FLOPs for each consumed slot using its actual width and head."""
-    work = {}
-    d = config.cell_width
-    w = 4 * d
-    m = config.inducing_states
-    n, c = 4096, 3072
-
-    def block(q, k, width):
-        return 2 * ((6 * q + 2 * k) * width**2 + 2 * q * k * width)
-
-    with ledger.open() as stream:
-        for line in stream:
-            row = json.loads(line)
-            i = row["slot"]
-            if i is None:
-                continue
-            if type(i) is not int or i < 0 or i in work:
-                raise ValueError("invalid or duplicate slot")
-            f = row["active"]
-            regression = row["task_type"] == "regression"
-            if (
-                type(f) is not int
-                or not 1 <= f <= 512
-                or row["task_type"] not in ("binary", "multiclass", "regression")
-            ):
-                raise ValueError("invalid width or head")
-            channels = 19 if regression else config.max_classes
-            work[i] = (
-                2 * n * f * (d + 3 * d * d)
-                + (2 * c * (d + w) if regression else 0)
-                + config.column_blocks * f * (block(m, c, d) + block(n, m, d))
-                + config.row_blocks * n * block(f + 4, f + 4, d)
-                + config.icl_blocks * block(n, c, w)
-                + 2 * (n - c) * (w * 2 * w + 2 * w * channels)
-            )
-    if not set(range(count)).issubset(work):
-        raise ValueError("missing scheduled slot")
-    return [work[i] for i in range(count)]
+    return scheduled_work(ledger, config, count)[0]
 
 
 def operator_run(
@@ -195,13 +159,14 @@ def operator_run(
     )
     if not torch.cuda.is_available() or "A100" not in torch.cuda.get_device_name():
         raise ValueError("pilot requires operator-owned A100")
-    flops = forward_work(root / "selection.jsonl", config.model, config.max_steps * batch)
+    flops, widths = scheduled_work(root / "selection.jsonl", config.model, config.max_steps * batch)
     torch.cuda.reset_peak_memory_stats()
     result = run(
         root, packet, out, config, batch, resume_sha256=resume_sha256, stop_after=stop_after
     )
     if result["status"] == "INCOMPLETE":
         return result
+    result.update(widths)
     result["training_tflops"] = 3 * sum(flops) / result["seconds"] / 1e12
     result["mfu"] = result["training_tflops"] / 312
     result["probe"] = probe
@@ -212,6 +177,7 @@ def operator_run(
     (out / "measurement.json").write_text(
         json.dumps(result, sort_keys=True, allow_nan=False, indent=2)
     )
+    report_measurement(result)
     return result
 
 
@@ -228,6 +194,8 @@ def run(
     stop_after=None,
 ):
     """Continue only a pinned, published boundary with its original execution budget."""
+    setup_started = time.monotonic()
+    startup = []
     receipt = out / "resume.json"
     identity = dict(publication=sha(root / "published.json"), config=asdict(config), batch=batch)
     elapsed_before = peak_before = wait_before = 0.0
@@ -242,6 +210,7 @@ def run(
             raise ValueError("resume identity mismatch")
         records = saved["checkpoints"]
         attempts = saved["attempts"]
+        startup = saved.get("startup", [])
         elapsed_before = saved["seconds"]
         peak_before = saved["peak_gib"]
         wait_before = saved["wait"]
@@ -270,7 +239,17 @@ def run(
         or stop_after % config.checkpoint_steps
     ):
         raise ValueError("stop requires an intermediate checkpoint")
-    source = open_source(root, packet, out / f"consumption-{len(attempts)}", batch)
+
+    def opening(folder):
+        emit(
+            f"pilot_open arm={packet['arm']} seed={config.seed} tables={packet['tasks']} "
+            f"attempt={len(attempts) + 1}"
+        )
+        before = time.monotonic()
+        opened = open_source(root, packet, folder, batch)
+        return opened, time.monotonic() - before
+
+    source, open_seconds = opening(out / f"consumption-{len(attempts)}")
     try:
         trainer = (
             training.Trainer.resume(Path(records[-1]["path"]), out / "training", source=source)
@@ -301,11 +280,15 @@ def run(
         arm = packet["arm"]
         phase = "fixture" if fixture else "probe" if config.max_steps == 200 else "screen"
         attempts.append(current.attempt_id)
+        setup_seconds = started - setup_started
+        startup.append(
+            dict(attempt=current.attempt_id, open_seconds=open_seconds, setup_seconds=setup_seconds)
+        )
         journal = current.journal
         journal.progress_label = f"pilot_progress arm={arm} seed={config.seed} phase={phase} "
         fields = dict(arm=arm, seed=config.seed, phase=phase, batch=batch)
         journal.event("pilot_attempt", **fields)
-        journal.summary(fields)
+        journal.summary(dict(**fields, open_seconds=open_seconds, setup_seconds=setup_seconds))
         tracking = (
             "offline"
             if journal.sink is not None
@@ -316,7 +299,8 @@ def run(
         progress(
             f"pilot_start arm={arm} seed={config.seed} phase={phase} batch={batch} "
             f"step={current.steps}/{config.max_steps} log_every={config.log_every} "
-            f"wandb={tracking} attempt={current.attempt_id[:8]}",
+            f"wandb={tracking} attempt={current.attempt_id[:8]} "
+            f"open_seconds={open_seconds:.3f} setup_seconds={setup_seconds:.3f}",
         )
 
     started = time.monotonic()
@@ -336,6 +320,7 @@ def run(
                     identity=identity,
                     checkpoints=records,
                     attempts=attempts,
+                    startup=startup,
                     seconds=elapsed_before + time.monotonic() - started,
                     wait=wait(),
                     peak_gib=peak(),
@@ -351,14 +336,21 @@ def run(
                 if step == stop_after:
                     trainer.finish("INCOMPLETE")
                     return dict(
-                        status="INCOMPLETE", run_id=trainer.run_id, steps=step, resume_sha256=digest
+                        status="INCOMPLETE",
+                        run_id=trainer.run_id,
+                        steps=step,
+                        resume_sha256=digest,
+                        startup=startup,
                     )
                 if restart and step == config.checkpoint_steps:
                     trainer.finish("INCOMPLETE")
-                    source = open_source(root, packet, out / "resumed", batch)
+                    elapsed_before = saved["seconds"]
+                    setup_started = time.monotonic()
+                    source, open_seconds = opening(out / "resumed")
                     trainer = training.Trainer.resume(
                         Path(records[-1]["path"]), out / "training", source=source
                     )
+                    started = time.monotonic()
                     label(trainer)
         if trainer.tasks != config.max_steps * batch or trainer.examples != trainer.tasks * (
             1 if fixture else 1024
@@ -381,6 +373,10 @@ def run(
             f"tables/s={trainer.tasks / elapsed:.3f}",
         )
         result = dict(
+            startup=startup,
+            setup_seconds=sum(s["setup_seconds"] for s in startup)
+            if len(startup) == len(attempts)
+            else None,
             optimizer=type(trainer.optimizer).__name__,
             precision="bf16"
             if config.device == "cuda" and config.model.execution_profile == "a100-v1"
