@@ -67,7 +67,7 @@ def measure(root, packet, tasks, folder, config, mode):
 
 
 def profile(root, pins, out):
-    if set(pins) != set(pilot.ARMS):
+    if set(pins) != set(pilot.RETAINED_ARMS):
         raise ValueError("need a publication digest for every arm")
     order = list(pins)
     config = pilot.settings(36701, probe=True, seconds=1800, memory_gib=64).model

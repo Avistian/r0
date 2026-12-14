@@ -18,7 +18,8 @@ else:
     from pilot_metrics import check_peak, emit, report_measurement, scheduled_work
 
 
-ARMS = ("native", "history", "revised-split", "nine-wide", "equal-weight")
+ARMS = ("native", "history", "nine-wide", "equal-weight")
+RETAINED_ARMS = (*ARMS, "revised-split")
 
 
 def sha(path):
@@ -34,7 +35,7 @@ def validate(root, pin, *, fixture=False):
     if (
         packet["version"] != "pilot-367-schedule-v1"
         or packet["status"] != "READY"
-        or packet["arm"] not in ARMS
+        or packet["arm"] not in RETAINED_ARMS
         or packet["seed"] not in (36701, 36702)
         or packet["window"] != 32
         or sha(root / "selection.jsonl") != packet["ledger"]
@@ -136,6 +137,8 @@ def operator_run(
 ):
     """Local adapter for Piotr's separately authorized worker. Never submits a job."""
     packet = validate(root, pin)
+    if packet["arm"] not in ARMS:
+        raise ValueError("arm retired from training")
     if type(batch) is not int or batch not in ((4, 8) if probe else (4,)):
         raise ValueError("screen requires batch four and probe permits four or eight")
     raw = audit_file.read_bytes()
@@ -194,6 +197,8 @@ def run(
     stop_after=None,
 ):
     """Continue only a pinned, published boundary with its original execution budget."""
+    if packet["arm"] not in ARMS:
+        raise ValueError("arm retired from training")
     setup_started = time.monotonic()
     startup = []
     receipt = out / "resume.json"

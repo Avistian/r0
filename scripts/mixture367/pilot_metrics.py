@@ -1,4 +1,4 @@
-"""Timing and work accounting for the five-arm pilot."""
+"""Timing and work accounting for the four-arm pilot."""
 
 import contextlib
 import json

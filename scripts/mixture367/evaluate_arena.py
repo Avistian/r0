@@ -68,7 +68,7 @@ def main(argv=None) -> int:
     parser.add_argument("--checkpoint", type=Path, required=True, help="Exact step-* directory")
     parser.add_argument(
         "--arm",
-        choices=("native", "history", "revised-split", "nine-wide", "equal-weight"),
+        choices=("native", "history", "nine-wide", "equal-weight"),
         default="unlabelled",
         help="Display label only. Verify against the checkpoint manifest.",
     )
