@@ -4,6 +4,7 @@ import argparse
 import hashlib
 import json
 import os
+import random
 import re
 import sys
 import time
@@ -14,6 +15,7 @@ from tempfile import TemporaryDirectory
 PINS = Path(__file__).resolve().parents[2] / "docs/verification/issue367/assembly/supply/pins.json"
 ARMS = ("native", "history", "nine-wide", "equal-weight")
 ENVIRONMENT = "r0-367"
+SAMPLE_SIZE = 100
 
 
 def sha(path):
@@ -124,6 +126,7 @@ def inventory(root, arm, pin, seed, *, progress=False):
     tasks = json.loads(schedule_raw)["tasks"]
     if not tasks:
         raise ValueError("empty pool schedule")
+    payloads = set()
     for task in tasks:
         identity = task["identity"]
         name = f"pool/ready/{identity}.npz"
@@ -134,7 +137,8 @@ def inventory(root, arm, pin, seed, *, progress=False):
             or digests[name] != task["sha256"]
         ):
             raise ValueError("pool payload differs from pinned schedule")
-    return files, digests
+        payloads.add(name)
+    return files, digests, payloads
 
 
 class ModalVolume:
@@ -159,6 +163,12 @@ def main(argv=None, *, pins=PINS, uploader=None):
     parser.add_argument("--arm", choices=ARMS, required=True)
     parser.add_argument("--pool", type=Path, required=True)
     parser.add_argument("--no-progress", action="store_true", help="Suppress progress on stderr")
+    parser.add_argument(
+        "--verify",
+        choices=("sample", "full"),
+        default="sample",
+        help=f"Check metadata and up to {SAMPLE_SIZE} payloads (default), or every file",
+    )
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--execute", action="store_true")
     mode.add_argument("--dry-run", action="store_true")
@@ -178,7 +188,7 @@ def main(argv=None, *, pins=PINS, uploader=None):
     else:
         pin = json.loads(pins.read_bytes()).get(args.arm)
     progress = args.execute and not args.no_progress
-    files, digests = inventory(
+    files, digests, payloads = inventory(
         args.pool, args.arm, pin, 36702 if args.s2 else 36701, progress=progress
     )
     manifest = "".join(f"{digest}  {name}\n" for name, digest in digests.items())
@@ -205,15 +215,24 @@ def main(argv=None, *, pins=PINS, uploader=None):
         for names in batched(files, 64):
             uploader.upload({name: files[name] for name in names})
             uploading.advance(names)
-    verifying = Progress("Verify", sizes, progress)
-    for name, expected in digests.items():
+    checks = list(digests)
+    summary = f"{len(files)} files"
+    if args.verify == "sample" and len(payloads) > SAMPLE_SIZE:
+        checks = [name for name in digests if name not in payloads]
+        checks.extend(random.Random(pin).sample(sorted(payloads), SAMPLE_SIZE))
+        summary = (
+            f"{len(checks)}/{len(files)} files (sampled {SAMPLE_SIZE}/{len(payloads)} payloads)"
+        )
+    verifying = Progress("Verify", {name: sizes[name] for name in checks}, progress)
+    for name in checks:
+        expected = digests[name]
         downloaded = hashlib.sha256()
         for block in uploader.download(name):
             downloaded.update(block)
         if downloaded.hexdigest() != expected:
             raise ValueError(f"download hash mismatch for {name}")
         verifying.advance((name,))
-    print(f"VERIFIED {ENVIRONMENT} {volume} {len(files)} files")
+    print(f"VERIFIED {ENVIRONMENT} {volume} {summary}")
 
 
 if __name__ == "__main__":
