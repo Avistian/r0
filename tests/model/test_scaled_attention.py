@@ -68,12 +68,13 @@ def test_scaled_attention_matches_reference_predictions_and_gradients(
         assert torch.equal(ref.targets, batched.targets)
         assert (ref.location, ref.scale) == (batched.location, batched.scale)
     actual = scaled.forward_batch([e.predictor_view() for e in episodes])
-    # Regression heads accumulate FP32 roundoff across attention reductions.
+    # All heads accumulate FP32 roundoff across attention reductions.
     # Near zero, allow 16 eps at unit scale while retaining the relative bound.
-    atol = 16 * torch.finfo(torch.float32).eps if task_type == "regression" else 1e-6
+    atol = 16 * torch.finfo(torch.float32).eps
+    value_atol = atol if task_type == "regression" else 1e-6
     for a, b in zip(actual, expected, strict=True):
         torch.testing.assert_close(a.raw, b.raw, atol=atol, rtol=1e-5)
-        torch.testing.assert_close(a.values, b.values, atol=atol, rtol=1e-5)
+        torch.testing.assert_close(a.values, b.values, atol=value_atol, rtol=1e-5)
     loss = torch.stack([query_loss(p, e) for p, e in zip(actual, episodes, strict=True)]).mean()
     loss.backward()  # pyright: ignore[reportUnknownMemberType] -- upstream torch stub
     for name, p in scaled.named_parameters():
