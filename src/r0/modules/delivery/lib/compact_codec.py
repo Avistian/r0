@@ -9,26 +9,45 @@ import numpy as np
 
 from r0.modules.episodes import CompactEpisode, CompactPredictorView, Episode, Feature, Row, Value
 
+_LEGACY = "compact-episode-v1"
+_FP32 = "compact-episode-fp32-v1"
 
-def write_episode(path: Path, episode: Episode, *, available_bytes: int) -> None:
+
+def write_episode(
+    path: Path, episode: Episode, *, available_bytes: int, version: str | None = None
+) -> None:
+    """Use FP32 for losslessly representable cells, with exact legacy transport otherwise."""
+    if version not in (None, _LEGACY, _FP32):
+        raise ValueError("invalid compact episode version")
     rows = episode.context + episode.queries
-    values = np.zeros((len(rows), len(episode.features)), dtype=np.float64)
+    compact = version != _LEGACY
+    values = np.zeros(
+        (len(rows), len(episode.features)), dtype=np.float32 if compact else np.float64
+    )
     tags = np.zeros(values.shape, dtype=np.uint8)
     strings: dict[str, int] = {}
-    for i, row in enumerate(rows):
-        for j, value in enumerate(row.values):
-            if value is None:
-                continue
-            if type(value) is float:
-                values[i, j], tags[i, j] = value, 1
-            else:
-                # Integers are textual too: arbitrary Python integers must not
-                # lose precision through float64. Tags preserve int vs str.
-                token = str(value)
-                values[i, j] = strings.setdefault(token, len(strings))
-                tags[i, j] = 2 if type(value) is int else 3
+    with np.errstate(over="ignore"):
+        for i, row in enumerate(rows):
+            for j, value in enumerate(row.values):
+                if value is None:
+                    continue
+                if type(value) is float:
+                    cell = value
+                    tags[i, j] = 1
+                else:
+                    # Dictionary entries preserve integer timestamps and string types.
+                    cell = strings.setdefault(str(value), len(strings))
+                    tags[i, j] = 2 if type(value) is int else 3
+                values[i, j] = cell
+                if compact and float(values[i, j]) != cell:
+                    if version == _FP32:
+                        raise ValueError("lossless float32 storage impossible for this cell")
+                    # All preceding cells passed the same exact round-trip check.
+                    values = values.astype(np.float64)
+                    values[i, j] = cell
+                    compact = False
     metadata = {
-        "version": "compact-episode-v1",
+        "version": _FP32 if compact else _LEGACY,
         "source_task_id": episode.source_task_id,
         "episode_id": episode.episode_id,
         "task_type": episode.task_type,
@@ -55,13 +74,19 @@ def write_episode(path: Path, episode: Episode, *, available_bytes: int) -> None
         pending.unlink(missing_ok=True)
 
 
+def _matches_version(metadata: dict[str, Any], dtype: np.dtype[Any]) -> bool:
+    version = metadata.get("version")
+    return (version == _LEGACY and dtype == np.float64) or (
+        version == _FP32 and dtype == np.float32
+    )
+
+
 def read_episode(path: Path) -> Episode:
     with np.load(path, allow_pickle=False) as archive:
         values, tags = archive["values"], archive["tags"]
         metadata: dict[str, Any] = json.loads(archive["metadata"].tobytes())
     if (
-        metadata.get("version") != "compact-episode-v1"
-        or values.dtype != np.float64
+        not _matches_version(metadata, values.dtype)
         or tags.dtype != np.uint8
         or values.ndim != 2
         or tags.shape != values.shape
@@ -118,7 +143,7 @@ def read_compact_episode(path: Path) -> CompactEpisode:
     with np.load(path, allow_pickle=False) as archive:
         values, tags = archive["values"], archive["tags"]
         metadata: dict[str, Any] = json.loads(archive["metadata"].tobytes())
-    if metadata.get("version") != "compact-episode-v1":
+    if not _matches_version(metadata, values.dtype):
         raise ValueError("invalid compact episode version")
     view = CompactPredictorView(
         task_type=metadata["task_type"],
