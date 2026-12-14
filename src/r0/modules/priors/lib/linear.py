@@ -8,9 +8,9 @@ import numpy as np
 import torch
 
 from r0.modules.episodes import TaskType
+from r0.modules.priors.lib import row_chunks
 from r0.modules.priors.lib.linear_versions import LINEAR_CONTROLS, WIDE_LINEAR
 from r0.modules.priors.lib.representatives import encode, record_fingerprint
-from r0.modules.priors.lib.signals import evaluate_mechanism
 from r0.modules.priors.lib.targets import adapt_targets
 from r0.modules.priors.lib.training_task import TrainingTask
 
@@ -33,7 +33,7 @@ class LinearRecipe:
     def __post_init__(self) -> None:
         if self.version not in LINEAR_CONTROLS:
             raise ValueError("unsupported linear recipe version")
-        max_features = 512 if self.version == WIDE_LINEAR else 256
+        max_features = 512 if self.version in (WIDE_LINEAR, row_chunks.VERSION) else 256
         integers = (
             self.rows,
             self.features,
@@ -91,13 +91,12 @@ def generate_linear(
     if device == "cuda" and not torch.cuda.is_available():
         raise ValueError("CUDA is unavailable; select CPU explicitly")
 
+    stream = row_chunks.seed_version(asdict(recipe))
+
     def rng(*keys: object) -> np.random.Generator:
-        return np.random.default_rng(
-            int(record_fingerprint((recipe.version, seed, task_id, keys)), 16)
-        )
+        return np.random.default_rng(int(record_fingerprint((stream, seed, task_id, keys)), 16))
 
     # Stable per-column streams preserve active inputs when nuisance columns are added.
-    x = np.column_stack([rng("input", j).normal(size=recipe.rows) for j in range(recipe.features)])
     order = rng("active").permutation(recipe.signal_features)
     outputs = recipe.classes if recipe.task_type == "multiclass" else 1
     weights = np.column_stack(
@@ -107,14 +106,16 @@ def generate_linear(
     weights /= np.linalg.norm(weights, axis=0)
     mechanism = {
         "family": "linear",
-        "version": recipe.version,
+        "version": "linear-v1" if recipe.version == row_chunks.VERSION else recipe.version,
         "weights": weights.tolist(),
         "active": order[: recipe.active_features].tolist(),
         "input": "independent standard normal",
         "expected_signal_variance": 1.0,
     }
-    inputs = torch.tensor(x, dtype=torch.float64, device=device)
-    scores = evaluate_mechanism(mechanism, inputs)
+    if recipe.version == row_chunks.VERSION:
+        mechanism["seed_version"] = stream
+    inputs = row_chunks.gaussian_inputs(recipe, rng, device)
+    scores = row_chunks.analytic_scores(recipe, mechanism, inputs)
     targets, probabilities, classes = adapt_targets(
         recipe, scores, noise_rng=rng("noise"), label_rng=rng("labels")
     )

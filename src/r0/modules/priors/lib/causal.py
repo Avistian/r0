@@ -6,6 +6,7 @@ from typing import Any
 import numpy as np
 import torch
 
+from r0.modules.priors.lib import row_chunks
 from r0.modules.priors.lib.calibration import stable_calibration
 from r0.modules.priors.lib.causal_evaluation import causal_values as causal_values
 from r0.modules.priors.lib.causal_graph import CausalGraph
@@ -186,18 +187,21 @@ def generate_causal(
         return causal_rng(seed, task_id, *keys)
 
     diagnostics: list[dict[str, Any]] = []
-    readouts: list[torch.Tensor] = []
-    causal_values(
-        recipe.nodes,
-        recipe.task.rows,
-        rng,
-        device,
-        diagnostics=diagnostics if recipe.version == "causal-v2" else None,
-        pipelines=recipe.node_pipelines,
-        readout_values=readouts,
-    )
-    inputs = torch.stack([readouts[i][:, j] for i, j in recipe.observed], dim=1)
-    scores = torch.stack([readouts[i][:, j] for i, j in recipe.target], dim=1)
+    if recipe.task.version == row_chunks.VERSION:
+        inputs, scores = row_chunks.causal_readouts(recipe, rng, device, diagnostics)
+    else:
+        readouts: list[torch.Tensor] = []
+        causal_values(
+            recipe.nodes,
+            recipe.task.rows,
+            rng,
+            device,
+            diagnostics=diagnostics if recipe.version == "causal-v2" else None,
+            pipelines=recipe.node_pipelines,
+            readout_values=readouts,
+        )
+        inputs = torch.stack([readouts[i][:, j] for i, j in recipe.observed], dim=1)
+        scores = torch.stack([readouts[i][:, j] for i, j in recipe.target], dim=1)
     center, scale = np.zeros(len(recipe.target)), np.ones(len(recipe.target))
     constant_channels: list[int] = []
     if recipe.normalize:
@@ -344,6 +348,8 @@ def generate_causal(
             ),
             "normalization_requires": "certified finite second moments",
         }
+    if recipe.task.version == row_chunks.VERSION:
+        card["row_chunk_size"] = row_chunks.ROWS
     if recipe.version == "causal-v2":
         card["activation_diagnostics"] = diagnostics
     if recipe.node_pipelines is not None:

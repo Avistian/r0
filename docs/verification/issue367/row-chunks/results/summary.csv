@@ -1,0 +1,13 @@
+rows,features,limits,admitted,refused,other,groups,analytic,causal,graph,network,tree
+4096,256,default,19,29,0,3,8,3,0,8,0
+4096,256,production,36,12,0,5,8,3,11,9,5
+4096,512,default,11,37,0,2,8,3,0,0,0
+4096,512,production,32,15,1,5,8,3,8,9,4
+10240,512,default,8,40,0,1,8,0,0,0,0
+10240,512,production,28,19,1,5,8,3,4,9,4
+25000,512,default,6,41,1,1,6,0,0,0,0
+25000,512,production,25,21,2,5,6,3,3,9,4
+60000,256,default,7,40,1,1,7,0,0,0,0
+60000,256,production,24,23,1,5,7,3,3,9,2
+60000,512,default,7,40,1,1,7,0,0,0,0
+60000,512,production,20,27,1,4,7,3,1,9,0

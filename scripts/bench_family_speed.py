@@ -35,6 +35,12 @@ def worker(case: dict[str, Any]) -> dict[str, Any]:
     )
     if case.get("wide_linear") and features > 256:
         version = "linear-production-v2"
+    if (
+        case.get("row_chunked")
+        and case["family"].startswith(("analytic/", "causal/", "network/"))
+        and case["family"] != "analytic/gp"
+    ):
+        version = "linear-row-chunked-v1"
     request = g.dataset_family_request(
         task=p.LinearRecipe(version=version),
         shape=p.TabICLShapeOptions(
@@ -97,6 +103,7 @@ def worker(case: dict[str, Any]) -> dict[str, Any]:
         "status": "COMPLETED",
         "training_eligible": item.training_eligible,
         "actual_shape": list(task.inputs.shape),
+        **({"task_version": version} if case.get("row_chunked") else {}),
         "array_hashes": hashes,
         "recipe_sha256": hashlib.sha256(task.recipe_json.encode()).hexdigest(),
         "source_task_id": task.source_task_id,
@@ -187,6 +194,11 @@ def main() -> None:
         "--production-profile", choices=("original", "calibrated-graph-v1"), default="original"
     )
     parser.add_argument("--sizes", help="Comma separated rows x features, e.g. 256x16,1024x64")
+    parser.add_argument(
+        "--row-chunked",
+        action="store_true",
+        help="Opt into analytic, causal and network row blocks",
+    )
     parser.add_argument("--rows", type=int, default=1024)
     parser.add_argument("--features", type=int, default=64)
     parser.add_argument("--seeds", type=int, default=3)
@@ -262,6 +274,7 @@ def main() -> None:
                 case = dict(
                     **controls,
                     family=name,
+                    **({"row_chunked": True} if args.row_chunked else {}),
                     rows=rows,
                     features=features,
                     seed=seed,
