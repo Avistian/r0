@@ -138,7 +138,7 @@ def materialize_geometry_tail(
         plan = sample_joint_graph_plan(
             context,
             "graph",
-            parents=topology.parents,
+            parents=graph_request.parents,
             widths=widths.widths,
             calibration_rows=request.calibration_rows,
             root_prior=request.root_prior,
