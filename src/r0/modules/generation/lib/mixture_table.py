@@ -114,7 +114,7 @@ def observe_features(
     return x
 
 
-def gate(x: Array, y: Array, classification: bool) -> tuple[float, str]:
+def gate(x: Array, y: Array, classification: bool, *, fp32: bool = False) -> tuple[float, str]:
     from sklearn.ensemble import ExtraTreesRegressor  # pyright: ignore[reportMissingTypeStubs]
 
     if np.unique(y).size < 2:
@@ -128,7 +128,12 @@ def gate(x: Array, y: Array, classification: bool) -> tuple[float, str]:
     )
     model.fit(x, outputs[:, 0] if outputs.shape[1] == 1 else outputs)
     stats = filter_statistics(
-        outputs, np.asarray(model.oob_prediction_).reshape(outputs.shape), options
+        outputs,
+        np.asarray(model.oob_prediction_, dtype=np.float32 if fp32 else np.float64).reshape(
+            outputs.shape
+        ),
+        options,
+        fp32=fp32,
     )
     return stats.pvalue, "unpredictable" if stats.filtered else "accepted"
 
@@ -147,8 +152,19 @@ def observe(
     transform: str,
     temperature: float | None,
     identity: str,
+    fp32: bool = False,
 ) -> MixtureTable:
-    x = np.array(x, dtype=np.float64, copy=True)
+    if fp32 and (
+        x.dtype != np.float32
+        or y.dtype != (np.int64 if classification else np.float32)
+        or probabilities is not None
+        and probabilities.dtype != np.float32
+    ):
+        raise ValueError("expected FP32 pilot features, scores and continuous targets")
+    if fp32 and (transform != "unchanged" or temperature is not None):
+        raise ValueError("pilot FP32 accepts only unchanged observations")
+    dtype = np.float32 if fp32 else np.float64
+    x = np.array(x, dtype=dtype, copy=True)
     y = np.array(y, copy=True)
     if (
         x.ndim != 2
@@ -167,7 +183,7 @@ def observe(
         raise ValueError("invalid category widths")
     raw = ceiling = None
     if classification and probabilities is not None and probabilities.size:
-        prob = np.asarray(probabilities, dtype=np.float64)
+        prob = np.asarray(probabilities, dtype=dtype)
         if (
             prob.ndim != 2
             or len(prob) != len(y)
@@ -190,8 +206,10 @@ def observe(
         x = observe_features(
             x, context, cats, np.random.default_rng([seed, index, 13]), core=transform == "core"
         )
-    y = y.astype(np.int64 if classification else np.float64)
-    pvalue, reason = gate(mixture_numeric(x[:context], context), y[:context], classification)
+    y = y.astype(np.int64 if classification else dtype)
+    pvalue, reason = gate(
+        mixture_numeric(x[:context], context), y[:context], classification, fp32=fp32
+    )
     h = hashlib.sha256(identity.encode())
     h.update(str((index, context, tuple(cats), classification, x.shape)).encode())
     h.update(x.tobytes())

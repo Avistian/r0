@@ -82,7 +82,8 @@ def test_context_only(pilot: Any) -> None:
         assert left.pvalue == right.pvalue
 
 
-def test_synthetic_rankings(pilot: Any) -> None:
+@pytest.mark.parametrize("fp32", [False, True])
+def test_synthetic_rankings(pilot: Any, fp32: bool) -> None:
     panels = {
         task: [np.arange(32, dtype=float).reshape(4, 8)]
         for task in ("classification", "regression")
@@ -92,6 +93,8 @@ def test_synthetic_rankings(pilot: Any) -> None:
         ("revised-split", 654, 1, 3),
         ("nine-wide", 654, 2, 4),
     ]:
+        if fp32 and arm == "revised-split":
+            continue
         rows = pilot.plan(arm, 86)
         for r in rows:
             r.update(
@@ -116,7 +119,7 @@ def test_synthetic_rankings(pilot: Any) -> None:
                 r["operation"] = (
                     "native" if r["task"] == "regression" or r["address"] % 5 else "curved"
                 )
-        selected = pilot.select(arm, rows, panels)
+        selected = pilot.select(arm, rows, panels, fp32=fp32)
         assert len(selected) == 1008
         shapes = Counter(
             r["shape"] for r in rows if r["task"] == "classification" and r["address"] in selected
@@ -128,10 +131,13 @@ def test_synthetic_rankings(pilot: Any) -> None:
             if r["shape"] == "narrow":
                 r["accepted"] = False
         with pytest.raises(ValueError, match="shortage"):
-            pilot.select(arm, rows, panels)
+            pilot.select(arm, rows, panels, fp32=fp32)
 
 
-def test_tiny_local_inventory(pilot: Any, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+@pytest.mark.parametrize("fp32", [False, True])
+def test_tiny_local_inventory(
+    pilot: Any, fp32: bool, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
     from r0.modules import delivery as d
 
     cli = import_module("prepare_pool")
@@ -184,11 +190,15 @@ def test_tiny_local_inventory(pilot: Any, tmp_path: Path, monkeypatch: pytest.Mo
         str(out),
         "--storage-bytes",
     ]
+    if fp32:
+        args.insert(0, "--fp32")
     assert cli.main(args + ["10000000"]) == 0
     receipt = json.loads((out / "receipt.json").read_bytes())
     records = (out / "ledger.jsonl").read_bytes()
     assert hashlib.sha256(records).hexdigest() == receipt["ledger_sha256"]
     assert receipt["status"] == "READY"
+    assert receipt["recipe"] == pilot.recipe("native", fp32=fp32)
+    assert receipt.get("version") == ("pilot-367-fp32-v2" if fp32 else None)
     assert receipt["attempts"] == 3
     assert receipt["selected"] == 2
     ledger = [json.loads(line) for line in records.splitlines()]
@@ -198,6 +208,7 @@ def test_tiny_local_inventory(pilot: Any, tmp_path: Path, monkeypatch: pytest.Mo
     for row in ledger[:2]:
         path = out / "payloads" / (row["identity"] + ".npz")
         ep = d.read_compact_episode(path)
+        assert ep.view.values.dtype == np.float32
         assert ep.view.task_type == row["task_type"]
         assert len(ep.view.classes) == row["classes"]
         assert ep.episode_id == row["identity"]
@@ -265,3 +276,80 @@ def test_bad_provenance_holds_without_generation(
     assert receipt["attempts"] == 0
     assert receipt["proposals"] == 2400
     assert "unrecognized split" in receipt["reason"]
+
+
+def test_fp32_recipe_is_opt_in(pilot: Any) -> None:
+    # Default pilot hashes captured before adding the optional preparation profile.
+    legacy = {
+        "native": "32a126bc271a067044166a95698ce586be323b99d63bd8db56c8fd7680e4299e",
+        "history": "a6ea11bd945430d91af53eb0338424823c4e187bb9f16fbcc8f7cda5a27c303b",
+        "revised-split": "4a5dc3fefde122077fefb45bf44cc9637b04485239f951d9fd857be8d4062691",
+        "nine-wide": "f3ed245fd218501babca4755d1c4a4394e6f05d927a1ee5b2efce35903eee25b",
+        "equal-weight": "43ab1ef06efc52390a3c139755dc615a31c562450e72462b98db4641cd25a2bc",
+    }
+    assert {arm: pilot.recipe(arm) for arm in pilot.ARMS} == legacy
+    current = {pilot.recipe(arm, fp32=True) for arm in legacy if arm != "revised-split"}
+    assert len(current) == 4
+    assert current.isdisjoint(legacy.values())
+    with pytest.raises(ValueError, match="revised-split"):
+        pilot.recipe("revised-split", fp32=True)
+
+
+def test_pilot_fp32_native_and_control(pilot: Any) -> None:
+    rng = np.random.default_rng(413)
+    x = rng.standard_normal((4096, 8), dtype=np.float32)
+    y = x[:, 0].copy()
+    native = pilot.render("native", pilot.request(3600000, 8, "graph-augmented"), x, y, fp32=True)
+    assert native.x.dtype == native.y.dtype == np.float32
+    assert np.array_equal(native.x, x)
+    assert np.array_equal(native.y, y)
+    address = next(
+        r["address"]
+        for r in pilot.plan("equal-weight", 86)
+        if r["family"] == "analytic/linear" and r["task"] == "regression"
+    )
+    table = pilot.CONTROL_FP32.draw(address)
+    assert table.x.dtype == table.y.dtype == np.float32
+    assert table.x.shape[0] == 4096
+    assert pilot.CONTROL_FP32.draw(address).identity == table.identity
+    from r0.modules.generation import TrainingMixture
+
+    old = TrainingMixture("control", rows=4096, context=3072)
+    assert old.draw(address).x.dtype == np.float64
+    assert old.identity != pilot.CONTROL_FP32.identity
+
+
+def test_pilot_never_narrows_float64_responses_at_delivery(pilot: Any) -> None:
+    rng = np.random.default_rng(413)
+    x = rng.standard_normal((4096, 8), dtype=np.float32)
+    y = x[:, 0].copy()
+    with pytest.raises(ValueError, match="FP32"):
+        pilot.render(
+            "native", pilot.request(3600000, 8, "graph-augmented"), x, y.astype(float), fp32=True
+        )
+
+    for arm in ("history", "nine-wide"):
+        for family in pilot.sr.FAMILIES:
+            for i in (3600000, 3600001):
+                row = pilot.request(i, 8, family)
+                row.update(operation="curved", signal=-1.0)
+                table = pilot.render(
+                    arm, row, x, (y > 0).astype(np.int64) if i % 3 else y, fp32=True
+                )
+                assert table.x.dtype == np.float32
+                assert table.y.dtype == (np.int64 if i % 3 else np.float32)
+
+
+def test_fp32_history_replays_without_query_leakage(pilot: Any) -> None:
+    x = np.random.default_rng(42).normal(size=(4096, 4)).astype(np.float32)
+    y = (x[:, 0] > 0).astype(np.int64)
+    row = pilot.request(3760822, 64, "additive", setting=1)
+    first = pilot.render("history", row, x, y, fp32=True)
+    assert row["operation"] == "quantized"
+    assert pilot.render("history", row.copy(), x, y, fp32=True).identity == first.identity
+    x[3072:] = 99
+    y[3072:] = 1 - y[3072:]
+    changed = pilot.render("history", row.copy(), x, y, fp32=True)
+    assert np.array_equal(first.x[:3072], changed.x[:3072])
+    assert np.array_equal(first.y[:3072], changed.y[:3072])
+    assert changed.pvalue == first.pvalue

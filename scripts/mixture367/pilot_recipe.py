@@ -21,22 +21,27 @@ SPLIT = ("revised-split", "nine-wide")
 RANKED = ("history", *SPLIT)
 ROWS, CONTEXT, ROUTING = 4096, 3072, 2048
 CONTROL = TrainingMixture("control", rows=ROWS, context=CONTEXT)
+CONTROL_FP32 = TrainingMixture("control-fp32", rows=ROWS, context=CONTEXT)
+FP32_VERSION = "pilot-367-fp32-v2"
 INCUMBENT = SOURCE / "incumbent.json"
 PIN = "e3c7475b0d519344395254b7fcee072d226f6e72f60ea6282a837f63ff857201"
 POLICY = {"history": (48, 15, 12, 24, 0, 5), **dict.fromkeys(SPLIT, (9, 3, 3, 6, 264, 2, 4))}
 
 
-def recipe(arm):
+def recipe(arm, *, fp32=False):
+    if fp32 and arm == "revised-split":
+        raise ValueError("revised-split is excluded from FP32 preparation")
+    control = CONTROL_FP32 if fp32 else CONTROL
     if arm not in ARMS:
         raise ValueError("unrecognized pilot arm")
     config = dict(
-        version="pilot-367-v1",
+        version=FP32_VERSION if fp32 else "pilot-367-v1",
         arm=arm,
         rows=ROWS,
         context=CONTEXT,
         max_features=512,
         seed=366,
-        core=CONTROL.identity if arm == "equal-weight" else upstream.ARCHIVE,
+        core=control.identity if arm == "equal-weight" else upstream.ARCHIVE,
     )
     if arm in RANKED:
         config.update(
@@ -102,10 +107,10 @@ def plan(arm, block):
     raise ValueError("unrecognized pilot arm")
 
 
-def signal(row, x, y):
+def signal(row, x, y, *, fp32=False):
     from r0.modules.generation.lib.split_inventory import _signal
 
-    return _signal((row["address"], (x, y)), train=ROUTING, context=CONTEXT)[1]
+    return _signal((row["address"], (x, y)), train=ROUTING, context=CONTEXT, fp32=fp32)[1]
 
 
 def route(arm, block, rows):
@@ -127,25 +132,39 @@ def route(arm, block, rows):
             r["requested_classes"] = classes.get(r["address"])
 
 
-def render(arm, row, x, y):
-    from robust_draws import curved
+def render(arm, row, x, y, *, fp32=False):
+    identity = recipe(arm, fp32=fp32)
+    if fp32:
+        from pilot_response import response as curved
+        from pilot_response import shaped
+
+        if x.dtype != np.float32 or y.dtype != (np.int64 if row["address"] % 3 else np.float32):
+            raise ValueError("pilot response requires FP32 features and regression targets")
+    else:
+        from robust_draws import curved
+
+        from r0.modules.generation.lib.split_inventory import _shaped as shaped
 
     from r0.modules.generation.lib.mixture_table import observe
-    from r0.modules.generation.lib.split_inventory import _shaped
 
     i, f, shape = row["address"], row["family"], row["shape"]
     if arm == "native":
         row["operation"] = "native"
     elif arm == "history" and shape == "ordinary":
-        from breadth_confirm import transform
+        if fp32:
+            from pilot_response import history as transform
 
-        settings = (10, 5, 0) if i % 3 else (200, 5, 25)
-        x, y, row["operation"] = transform(
-            x, y, i, f, row["setting"], settings, row.get("signal"), context=CONTEXT
-        )
+            x, y, row["operation"] = transform(x, y, row, CONTEXT)
+        else:
+            from breadth_confirm import transform as legacy
+
+            settings = (10, 5, 0) if i % 3 else (200, 5, 25)
+            x, y, row["operation"] = legacy(
+                x, y, i, f, row["setting"], settings, row.get("signal"), context=CONTEXT
+            )
     else:
         if shape not in ("wide", "ordinary"):
-            x = _shaped(x, i, shape, context=CONTEXT)
+            x = shaped(x, i, shape, context=CONTEXT)
             row["operation"] = shape
         if shape == "wide":
             row["operation"] = "native" if f == "graph-augmented" and i % 3 == 0 else "curved"
@@ -163,11 +182,12 @@ def render(arm, row, x, y):
         class_count=10,
         transform="unchanged",
         temperature=None,
-        identity=recipe(arm),
+        identity=identity,
+        fp32=fp32,
     )
 
 
-def reference(arm, path, hashes):
+def reference(arm, path, hashes, *, fp32=False):
     from r0.modules.generation.lib.split_ranking import _library, _panels, verify_split_sources
 
     # History has twice the split proposal budget. Check uniqueness across both halves.
@@ -178,12 +198,15 @@ def reference(arm, path, hashes):
     raw = _library(path)
     count = 8 if arm == "history" else 56
     return {
-        task: list(_panels(raw, task == "classification"))[:count]
+        task: [
+            panel.astype(np.float32) if fp32 else panel
+            for panel in list(_panels(raw, task == "classification"))[:count]
+        ]
         for task in ("classification", "regression")
     }
 
 
-def select(arm, rows, panels):
+def select(arm, rows, panels, *, fp32=False):
     tasks = ("classification", "regression")
     if any(
         not any(r["accepted"] and r["task"] == task and r["shape"] == "ordinary" for r in rows)
@@ -192,9 +215,6 @@ def select(arm, rows, panels):
         raise ValueError("shortage of accepted proposals for one or both tasks")
     if arm not in RANKED:
         return {r["address"] for r in rows if r["accepted"]}
-
-    from historical_confirm import delivery
-    from paired_shapes import revised
 
     data = tuple(
         [r for r in rows if test(r["shape"])]
@@ -205,12 +225,22 @@ def select(arm, rows, panels):
         )
     )
     policy = POLICY[arm]
-    if arm == "revised-split":
-        result = revised(data, panels, policy)
+    if fp32:
+        from pilot_rank import select as rank
+
+        if arm == "revised-split":
+            raise ValueError("revised-split is excluded from FP32 preparation")
+        selection = rank(arm, data, panels, policy)
     else:
-        nine = arm == "nine-wide"
-        result = delivery(data, panels, policy, small=nine, shifted=nine, focus=nine)
-    selection = {r["address"] for r in result.get("primary", [])}
+        from historical_confirm import delivery
+        from paired_shapes import revised
+
+        if arm == "revised-split":
+            result = revised(data, panels, policy)
+        else:
+            nine = arm == "nine-wide"
+            result = delivery(data, panels, policy, small=nine, shifted=nine, focus=nine)
+        selection = {r["address"] for r in result.get("primary", [])}
     if len(selection) != 1008:
         raise ValueError("shortage of eligible proposals for frozen quotas")
     return selection

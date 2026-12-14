@@ -54,13 +54,13 @@ def _snapshot(request: SplitRequest, raw: Raw) -> Raw:
 
 
 def _signal(
-    job: tuple[int, Raw], *, train: int = 410, context: int = _CONTEXT
+    job: tuple[int, Raw], *, train: int = 410, context: int = _CONTEXT, fp32: bool = False
 ) -> tuple[int, float]:
     from sklearn.ensemble import ExtraTreesClassifier, ExtraTreesRegressor  # pyright: ignore[reportMissingTypeStubs]
 
     i, (x, y) = job
     z = mixture_numeric(x[:context], train)
-    labels = y[:context].astype(int if i % 3 else float)
+    labels = y[:context].astype(int if i % 3 else np.float32 if fp32 else float)
     if i % 3:
         baseline = np.bincount(labels[:train]).argmax()
         errors = np.count_nonzero(labels[train:] != baseline)
@@ -72,9 +72,13 @@ def _signal(
         n_estimators=16, n_jobs=1, random_state=36831
     )
     pred: Array = model.fit(z[:train], labels[:train]).predict(z[train:])
+    if fp32 and not i % 3:
+        pred = pred.astype(np.float32)
     loss = (
         np.count_nonzero(pred != labels[train:]) if i % 3 else np.sum((labels[train:] - pred) ** 2)
     )
+    if fp32:
+        return i, float(1 - np.float32(loss) / np.float32(errors))
     return i, float(1 - loss / errors)
 
 

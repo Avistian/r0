@@ -34,6 +34,28 @@ frozen delivery quota. Controls require at least one accepted classification
 and one accepted regression table. A short aggregate pool must stop at
 schedule assembly.
 
+## Optional FP32 preparation
+
+**PROPOSED** — add `--fp32` to a local `prepare_pool.py` command and use
+a fresh output directory for Native, History, Nine-wide or Equal-weight.
+Revised split remains available for historical replay only. Omitting the
+flag preserves the original recipe hashes. With the flag, the receipt
+records `pilot-367-fp32-v2` and a separate recipe hash. Keep these blocks
+separate from the pinned training pools. The launch settings stay unchanged.
+
+The optional profile requires FP32 upstream features and regression targets.
+Class IDs remain integers. Equal-weight uses `TrainingMixture("control-fp32")`
+and checks generated arrays before observation. The response functions use
+FP32 noise, masks and context thresholds. Ranking verifies the frozen library
+before converting the panels to FP32 for distances and selection. Trees take
+FP32 numerical inputs and their predictions return to FP32 before scoring.
+Scikit-learn can compute in double precision internally. The writer requires
+lossless `compact-episode-fp32-v1` storage.
+
+**NOT MEASURED** — full inventory yields, throughput and learner scores.
+The random draws and ranking can change with precision, even at the same
+source addresses.
+
 ## Local checks
 
 With the existing r0 environment active, exercise all five plans, synthetic

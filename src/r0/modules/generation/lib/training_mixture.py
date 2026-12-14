@@ -80,10 +80,11 @@ class MixtureProposal:
         ]
         return entry
 
-    def raw(self) -> p.TrainingTask:
+    def raw(self, *, fp32: bool = False) -> p.TrainingTask:
         entry = self.component()
         request = dataset_family_request(
             task=p.LinearRecipe(
+                version="linear-fp32-v1" if fp32 else "linear-v1",
                 task_type="regression"
                 if not self.classes
                 else "binary"
@@ -143,6 +144,7 @@ class TrainingMixture:
             raise ValueError("feasible wide selection requires the revised split")
         if self.profile not in (
             "control",
+            "control-fp32",
             "reference",
             "compact",
             "diverse",
@@ -211,7 +213,9 @@ class TrainingMixture:
         return hashlib.sha256(
             json.dumps(
                 dict(
-                    version="mixture366-v1",
+                    version="mixture367-control-fp32-v1"
+                    if self.profile == "control-fp32"
+                    else "mixture366-v1",
                     profile=self.profile,
                     weights=self.weights,
                     seed=self.seed,
@@ -229,7 +233,14 @@ class TrainingMixture:
         proposal = self.proposal(index)
         if proposal.family == CORE and self.core == "official":
             raise ValueError("external core required at this address")
-        task = proposal.raw()
+        fp32 = self.profile == "control-fp32"
+        task = proposal.raw(fp32=True) if fp32 else proposal.raw()
+        arrays = (task.inputs, task.targets, task.scores, task.probabilities)
+        if fp32 and any(
+            t is not None and t.is_floating_point() and t.numpy().dtype != np.float32
+            for t in arrays
+        ):
+            raise ValueError(f"{proposal.family} did not emit FP32 arrays")
         order = np.concatenate((task.context_indices.numpy(), task.query_indices.numpy()))
         x = task.inputs.numpy()[order]
         if x.shape != (self.rows, proposal.width) or len(task.context_indices) != self.context:
@@ -265,7 +276,7 @@ class TrainingMixture:
             raise ValueError("mixture input outside shape envelope")
         transform = (
             "unchanged"
-            if self.profile == "control" or (core and self.core == "official")
+            if self.profile in ("control", "control-fp32") or (core and self.core == "official")
             else "core"
             if core
             else "augmented"
@@ -283,13 +294,14 @@ class TrainingMixture:
             transform=transform,
             temperature=None if transform == "unchanged" else self.temperature,
             identity=self.identity,
+            fp32=self.profile == "control-fp32",
         )
 
     @property
     def weights(self) -> dict[str, int]:
         if self.profile == "revised-split":
             return dict(zip(FAMILIES, (720, 81, 79, 80, 85, 77, 78), strict=True))
-        if self.profile == "control":
+        if self.profile in ("control", "control-fp32"):
             return dict.fromkeys(_catalog(), 1)
         if self.profile == "reference":
             return {CORE: 1}
