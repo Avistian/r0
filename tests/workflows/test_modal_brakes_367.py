@@ -52,7 +52,8 @@ def test_default_dry_run_lists_every_digest(
     extra.parent.mkdir()
     extra.write_bytes(b"extra")
     upload.main(["--pool", str(root), "--arm", "native"], pins=pins)
-    out = capsys.readouterr().out
+    out, err = capsys.readouterr()
+    assert not err
     assert "DRY RUN" in out
     assert "r0-367-pool-native" in out
     for path in root.rglob("*"):
@@ -89,7 +90,7 @@ class FakeVolume:
         self.read: set[str] = set()
 
     def upload(self, files: dict[str, Path]) -> None:
-        self.files = {name: path.read_bytes() for name, path in files.items()}
+        self.files.update({name: path.read_bytes() for name, path in files.items()})
 
     def download(self, name: str) -> list[bytes]:
         self.read.add(name)
@@ -119,7 +120,10 @@ def test_upload_requires_explicit_approval(tmp_path: Path, monkeypatch: pytest.M
 
 @pytest.mark.parametrize("corrupt", ["", "pool/manifest.sha256", "pool/ready/schedule.json"])
 def test_verify_every_uploaded_byte(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, corrupt: str
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    corrupt: str,
+    capsys: pytest.CaptureFixture[str],
 ) -> None:
     upload = importlib.import_module("mixture367.upload_pool")
     root, pins = fixture_pool(tmp_path)
@@ -129,8 +133,14 @@ def test_verify_every_uploaded_byte(
     if corrupt:
         with pytest.raises(ValueError, match="download"):
             upload.main(args, pins=pins, uploader=fake)
+        out, err = capsys.readouterr()
+        assert "VERIFIED" not in out
+        assert "100%" not in err.split("Verify", 1)[1]
     else:
-        upload.main(args, pins=pins, uploader=fake)
+        upload.main([*args, "--no-progress"], pins=pins, uploader=fake)
+        out, err = capsys.readouterr()
+        assert not err
+        assert out.startswith("VERIFIED")
         assert fake.read == fake.files.keys()
         assert fake.files["pool/published.json"] == (root / "published.json").read_bytes()
         manifest = fake.files["pool/manifest.sha256"].decode().splitlines()
@@ -168,3 +178,52 @@ def test_brake_refuses_unapproved_launch(monkeypatch: pytest.MonkeyPatch) -> Non
     brake = importlib.import_module("modal_brakes.brake_test")
     with pytest.raises(PermissionError, match="I_APPROVED_PAID_RUN"):
         brake.main()
+
+
+def test_pool_shows_confirmed_upload_and_readback_progress(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    upload = importlib.import_module("mixture367.upload_pool")
+    root, pins = fixture_pool(tmp_path)
+    for i in range(130):
+        (root / f"ready/file-{i}").write_bytes(b"fixture")
+    fake = FakeVolume()
+    monkeypatch.setenv("I_APPROVED_PAID_RUN", "yes")
+    upload.main(["--pool", str(root), "--arm", "native", "--execute"], pins=pins, uploader=fake)
+    out, err = capsys.readouterr()
+    assert out == "VERIFIED r0-367 r0-367-pool-native 135 files\n"
+    assert "Hashing" in err
+    uploads = [line for line in err.splitlines() if line.startswith("Upload")]
+    assert "64/135" in uploads[1]
+    assert "135/135" in uploads[-1]
+    assert "100%" in uploads[-1]
+    assert "135/135" in err.splitlines()[-1]
+    assert err.index("Upload") < err.index("Verify")
+    assert "MiB" in err
+    assert "\r" not in err
+    assert len(fake.read) == 135
+
+
+def test_failed_batch_never_claims_upload_or_verification_finished(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    class Interrupted(FakeVolume):
+        def upload(self, files: dict[str, Path]) -> None:
+            if self.files:
+                raise OSError("interrupted upload")
+            super().upload(files)
+
+    upload = importlib.import_module("mixture367.upload_pool")
+    root, pins = fixture_pool(tmp_path)
+    for i in range(65):
+        (root / f"ready/file-{i}").write_bytes(b"fixture")
+    fake = Interrupted()
+    monkeypatch.setenv("I_APPROVED_PAID_RUN", "yes")
+    with pytest.raises(OSError, match="interrupted upload"):
+        upload.main(["--pool", str(root), "--arm", "native", "--execute"], pins=pins, uploader=fake)
+    out, err = capsys.readouterr()
+    assert not out
+    assert "pool/published.json" not in fake.files
+    assert "Verify" not in err
+    assert "100%" not in err.split("Upload", 1)[1]
+    assert "ETA" in err.split("Upload", 1)[1]
