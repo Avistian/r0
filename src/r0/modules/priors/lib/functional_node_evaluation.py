@@ -66,6 +66,7 @@ def evaluate_functional_nodes(
     population_partitions: tuple[tuple[int, ...], ...] = (),
     mechanisms: NodeMechanisms | None = None,
     root_populations: RootPopulations | None = None,
+    fp32: bool = False,
     capture_external_reference: bool = False,
     limits: CausalLimits = _DEFAULT_LIMITS,
 ) -> list[torch.Tensor]:
@@ -114,9 +115,10 @@ def evaluate_functional_nodes(
                         root=True,
                         limits=limits,
                         capture=capture,
+                        fp32=fp32,
                         owner=(*owner, f"node:{index}", "root"),
                     ),
-                    dtype=torch.float64,
+                    dtype=torch.float32 if fp32 else torch.float64,
                     device=device,
                 )
             else:
@@ -125,10 +127,13 @@ def evaluate_functional_nodes(
                     rows,
                     rng("root-base", index),
                     capture=capture,
+                    fp32=fp32,
                     owner=(*owner, f"node:{index}", "root"),
                     limits=limits,
                 )
-                inputs = torch.tensor(sample, dtype=torch.float64, device=device)
+                inputs = torch.tensor(
+                    sample, dtype=torch.float32 if fp32 else torch.float64, device=device
+                )
             if execution:
                 execution.record(index, root=inputs)
             parents = [f"root-{index}"]
@@ -166,9 +171,10 @@ def evaluate_functional_nodes(
                     population_partitions,
                     root=False,
                     capture=capture,
+                    fp32=fp32,
                     owner=(*owner, f"node:{index}", "innovation"),
                 ),
-                dtype=torch.float64,
+                dtype=torch.float32 if fp32 else torch.float64,
                 device=device,
             )
         else:
@@ -180,9 +186,10 @@ def evaluate_functional_nodes(
                     rng,
                     index,
                     capture=capture,
+                    fp32=fp32,
                     owner=(*owner, f"node:{index}", "innovation"),
                 ),
-                dtype=torch.float64,
+                dtype=torch.float32 if fp32 else torch.float64,
                 device=device,
             )
         scale = signal_noise_scale(

@@ -2,6 +2,8 @@
 
 from dataclasses import dataclass
 
+import numpy as np
+
 from r0.modules.priors.lib.activation_sampling import finite_number
 from r0.modules.priors.lib.causal_limits import CausalLimits
 from r0.modules.priors.lib.structural_network import (
@@ -45,6 +47,7 @@ def compile_soft_tree(
     nodes: tuple[SoftTreeBranch | NetworkAffine, ...],
     *,
     limits: CausalLimits = _DEFAULT,
+    fp32: bool = False,
 ) -> FrozenNetworkFunction:
     """Node zero is root; children follow parents; affine records are leaf models.
 
@@ -112,12 +115,13 @@ def compile_soft_tree(
                 )
                 for side in (0, 1)
             )
+            temperature = np.float32(node.temperature) if fp32 else node.temperature
             gate = NetworkAffine(
                 (
                     (0.0,) * width,
-                    tuple(w / node.temperature for w in node.weights) + (0.0,) * (2 * output),
+                    tuple(float(w / temperature) for w in node.weights) + (0.0,) * (2 * output),
                 ),
-                (0.0, -node.threshold / node.temperature),
+                (0.0, float(-node.threshold / temperature)),
             )
             block = NetworkBlock((0, states[node.left], states[node.right]), experts, gate)
         blocks.append(block)

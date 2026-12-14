@@ -147,7 +147,7 @@ def explain_direct_forest(
             key,
             ["inputs"],
             "feature <= threshold goes left; otherwise right",
-            torch.tensor(values, dtype=torch.float64),
+            torch.tensor(values, dtype=task.inputs.dtype),
             {
                 "original_rows": rows,
                 "forest_indices": forest_indices,
@@ -161,7 +161,9 @@ def explain_direct_forest(
     add(
         "target",
         members,
-        "declared majority/tie law or compensated mean of scaled leaf values",
+        "declared majority/tie law or FP32 mean of scaled leaf values"
+        if recipe.request.plan.fp32
+        else "declared majority/tie law or compensated mean of scaled leaf values",
         task.targets[rows],
         {
             "task": recipe.request.plan.task,

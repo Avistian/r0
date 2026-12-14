@@ -108,14 +108,14 @@ def _validate_geometry(
         raise ValueError("kernel axes must be unique and feature_scales must be a tuple")
 
 
-def kernel_covariance(
-    support: NDArray[np.float64],
+def kernel_covariance[F: np.float32 | np.float64](
+    support: NDArray[F],
     kernels: tuple[Kernel, ...],
     combine: str,
-) -> tuple[NDArray[np.float64], list[dict[str, object]]]:
+) -> tuple[NDArray[F], list[dict[str, object]]]:
     if len(support) <= 256:
         return _kernel_rows(support, kernels, combine, slice(None))
-    covariance = np.empty((len(support), len(support)), dtype=np.float64)
+    covariance = np.empty((len(support), len(support)), dtype=support.dtype)
     cards: list[dict[str, object]] = []
     try:
         for start in range(0, len(support), 32):
@@ -132,24 +132,24 @@ def kernel_covariance(
     return _kernel_rows(support, kernels, combine, slice(None))
 
 
-def _kernel_rows(
-    support: NDArray[np.float64],
+def _kernel_rows[F: np.float32 | np.float64](
+    support: NDArray[F],
     kernels: tuple[Kernel, ...],
     combine: str,
     rows: slice,
-) -> tuple[NDArray[np.float64], list[dict[str, object]]]:
+) -> tuple[NDArray[F], list[dict[str, object]]]:
     """Use the original per-entry arithmetic with a smaller elementwise workspace."""
     left = support[rows]
-    weights = np.asarray([k.weight for k in kernels], dtype=np.float64)
+    weights = np.asarray([k.weight for k in kernels], dtype=support.dtype)
     if combine == "sum":
         weights /= weights.max()
         weights /= weights.sum()
         if np.any(weights <= 0):
             raise ValueError("kernel weight normalization underflow; task was not retried")
     covariance = (
-        np.zeros((len(left), len(support)))
+        np.zeros((len(left), len(support)), dtype=support.dtype)
         if combine == "sum"
-        else np.ones((len(left), len(support)))
+        else np.ones((len(left), len(support)), dtype=support.dtype)
     )
     # Preserve the established stationary-only arithmetic. Variable amplitudes need
     # log products so later components can cancel earlier shrinking envelopes.
@@ -164,7 +164,7 @@ def _kernel_rows(
         axes = kernel.axes or tuple(range(support.shape[1]))
         multipliers = kernel.feature_scales or (1.0,) * len(axes)
         with np.errstate(over="ignore", under="ignore", invalid="ignore"):
-            lengths = np.asarray(multipliers) * kernel.length_scale
+            lengths = np.asarray(multipliers, dtype=support.dtype) * kernel.length_scale
         if not np.isfinite(lengths).all() or np.any(lengths <= 0):
             raise ValueError("nonfinite or zero kernel length scales; task was not retried")
         extra: dict[str, object] = {}
@@ -227,8 +227,9 @@ def _kernel_rows(
                             scaled = support[:, axis] * frequency
                             fallback = scaled[rows, None] - scaled[None, :]
                             cycles[overflow] = fallback[overflow]
-                    # Declared cap: float64 spacing at 2**40 cycles is 1/4096 of a cycle.
-                    if not np.isfinite(cycles).all() or np.any(np.abs(cycles) > 2**40):
+                    # Keep phase spacing at most 1/4096 of a cycle in either precision.
+                    cap = 2 ** (np.finfo(support.dtype).nmant - 12)
+                    if not np.isfinite(cycles).all() or np.any(np.abs(cycles) > cap):
                         raise ValueError(
                             "spectral phase exceeds the declared numerical limit; "
                             "task was not retried"
@@ -273,18 +274,18 @@ def _kernel_rows(
     return covariance, cards
 
 
-def _gibbs_log_covariance(
-    support: NDArray[np.float64],
+def _gibbs_log_covariance[F: np.float32 | np.float64](
+    support: NDArray[F],
     kernel: GibbsKernel,
     axes: tuple[int, ...],
-    lengths: NDArray[np.float64],
+    lengths: NDArray[F],
     rows: slice,
-) -> tuple[NDArray[np.float64], dict[str, object]]:
+) -> tuple[NDArray[F], dict[str, object]]:
     centers = kernel.centers or (0.0,) * len(axes)
     transitions = kernel.transition_scales or (1.0,) * len(axes)
     length_slopes = kernel.length_slopes or (0.0,) * len(axes)
     amplitude_slopes = kernel.amplitude_slopes or (0.0,) * len(axes)
-    log_covariance = np.zeros((len(support[rows]), len(support)))
+    log_covariance = np.zeros((len(support[rows]), len(support)), dtype=support.dtype)
     with np.errstate(over="ignore", invalid="ignore", divide="ignore"):
         for axis, base, center, transition, slope, amplitude in zip(
             axes, lengths, centers, transitions, length_slopes, amplitude_slopes, strict=True

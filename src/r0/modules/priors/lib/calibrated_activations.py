@@ -13,6 +13,7 @@ from r0.modules.priors.lib.activation_sampling import finite_number
 from r0.modules.priors.lib.calibrated_transforms import CalibratedTransform, calibration_sample
 from r0.modules.priors.lib.causal_activations import CausalActivation, primitive_activation
 from r0.modules.priors.lib.causal_limits import CausalLimits
+from r0.modules.priors.lib.graph_precision import graph_dtype, graph_storage
 
 _EPSILON = 1e-4
 _DEFAULT_LIMITS = CausalLimits()
@@ -349,11 +350,11 @@ def _fit_source_activation(
             extra_parameters=activation.parameter_count + 6 * width + 2,
             extra_working_channels=10 * width,
         )
-    sample = np.ascontiguousarray(calibration, dtype="<f8")
+    sample = np.ascontiguousarray(calibration, dtype=graph_storage())
     if not np.isfinite(sample).all():
         raise ValueError("activation calibration sample must be finite")
     digest = hashlib.sha256(f"{rows},{width}:".encode() + sample.tobytes()).hexdigest()
-    value = torch.tensor(sample, dtype=torch.float64)
+    value = torch.tensor(sample, dtype=graph_dtype())
     input_mean, input_inverse = _statistics(value)
     standardized = _center_scale(value, input_mean, input_inverse)
     indices = (

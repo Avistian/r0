@@ -17,21 +17,24 @@ _DEFAULT_LIMITS = CausalLimits()
 def evaluate_signal(
     task: TrainingTask, inputs: torch.Tensor, *, limits: CausalLimits = _DEFAULT_LIMITS
 ) -> torch.Tensor:
-    """Evaluate the saved noiseless signal on a bounded float64 input matrix.
+    """Evaluate the saved noiseless signal on a bounded input matrix at the recipe precision.
 
     Returns normalized latent scores on the input device. Targets and observed labels
     are never read. Direct GP draws need separately identified conditional inspection.
     """
+    dtype = task.inputs.dtype
     if (
         inputs.ndim != 2
         or not 1 <= inputs.shape[0] <= 20000
         or inputs.shape[1] != task.inputs.shape[1]
-        or inputs.dtype != torch.float64
+        or dtype not in (torch.float32, torch.float64)
+        or inputs.dtype != dtype
         or inputs.device.type not in ("cpu", "cuda")
         or not torch.isfinite(inputs).all()
     ):
         raise ValueError(
-            "inputs must be finite float64 CPU/CUDA rows, 1..20000, matching task columns"
+            f"inputs must be finite {str(dtype).removeprefix('torch.')} CPU/CUDA rows, "
+            "1..20000, matching task columns"
         )
     record = json.loads(task.recipe_json)
     if record["recipe"].get("version") == "network-input-view-v2":
@@ -53,14 +56,23 @@ def evaluate_signal(
             raise ValueError("network signal requires its standalone recipe")
         # Observed coordinates already contain the root transformation. No root
         # sampling, target adapter, class probabilities or observation noise here.
+        if dtype == torch.float32:
+            from r0.modules.priors.lib.frozen_function_evaluation import (
+                admit_frozen_function,
+                evaluate_admitted_function,
+            )
+
+            admit_frozen_function(recipe.function, len(inputs), recipe.limits)
+            return evaluate_admitted_function(recipe.function, inputs)
         return evaluate_frozen_function(recipe.function, inputs, limits=recipe.limits)
     return evaluate_mechanism(json.loads(task.mechanism_json), inputs)
 
 
 def evaluate_mechanism(card: dict[str, Any], inputs: torch.Tensor) -> torch.Tensor:
     def tensor(key: str) -> torch.Tensor:
-        return torch.tensor(card[key], dtype=torch.float64, device=inputs.device)
+        return torch.tensor(card[key], dtype=inputs.dtype, device=inputs.device)
 
+    dtype = np.float32 if inputs.dtype == torch.float32 else np.float64
     version = card["version"]
     if version == "composite-v1":
         scores = composite_scores(card, inputs)
@@ -73,8 +85,8 @@ def evaluate_mechanism(card: dict[str, Any], inputs: torch.Tensor) -> torch.Tens
         directions, weights = tensor("directions"), tensor("weights")
         signal = inputs[:, : directions.shape[1]]
         # Preserve the recorded generator's CPU diagonal calculation across devices.
-        diagonal = (np.asarray(card["directions"]) ** 2).T @ np.asarray(
-            card["weights"], dtype=np.float64
+        diagonal = (np.asarray(card["directions"], dtype=dtype) ** 2).T @ np.asarray(
+            card["weights"], dtype=dtype
         )
         strength = card["interaction_strength"]
         scores = (
@@ -100,13 +112,13 @@ def evaluate_mechanism(card: dict[str, Any], inputs: torch.Tensor) -> torch.Tens
             ]
         )
     elif version == "smooth-v1":
-        directions = np.asarray(card["directions"], dtype=np.float64)
+        directions = np.asarray(card["directions"], dtype=dtype)
         scores = smooth_scores(
             inputs[:, : directions.shape[1]],
             directions,
-            np.asarray(card["centers"], dtype=np.float64),
-            np.asarray(card["widths"], dtype=np.float64),
-            np.asarray(card["weights"], dtype=np.float64),
+            np.asarray(card["centers"], dtype=dtype),
+            np.asarray(card["widths"], dtype=dtype),
+            np.asarray(card["weights"], dtype=dtype),
             "sinusoidal" if card["family"].endswith("sinusoidal") else "radial",
         )
     elif version == "exact-gp-v1":
@@ -142,10 +154,10 @@ def fourier_basis(
 
 def smooth_scores(
     x: torch.Tensor,
-    directions: NDArray[np.float64],
-    centers: NDArray[np.float64],
-    widths: NDArray[np.float64],
-    weights: NDArray[np.float64],
+    directions: NDArray[np.float32 | np.float64],
+    centers: NDArray[np.float32 | np.float64],
+    widths: NDArray[np.float32 | np.float64],
+    weights: NDArray[np.float32 | np.float64],
     family: str,
 ) -> torch.Tensor:
     direction_tensor = torch.tensor(directions, device=x.device)

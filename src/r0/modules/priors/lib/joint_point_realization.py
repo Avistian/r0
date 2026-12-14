@@ -6,6 +6,7 @@ import numpy as np
 from numpy.typing import NDArray
 
 from r0.modules.priors.lib.causal_limits import CausalLimits
+from r0.modules.priors.lib.graph_precision import graph_distribution
 from r0.modules.priors.lib.joint_point_plans import JointPointPlan
 from r0.modules.priors.lib.joint_sampling_records import JointSamplingRecord
 from r0.modules.priors.lib.joint_weight_plans import materialize_joint_weights
@@ -16,9 +17,13 @@ from r0.modules.priors.lib.weight_geometry import Matrix
 _DEFAULT_LIMITS = CausalLimits()
 
 
-def frozen_matrix(values: NDArray[np.float64]) -> Matrix:
-    if type(values) is np.ndarray and values.ndim == 2 and values.dtype == np.dtype(np.float64):
-        # Convert native float64 scalars in C, retaining one temporary row only.
+def frozen_matrix(values: NDArray[np.float32 | np.float64]) -> Matrix:
+    if (
+        type(values) is np.ndarray
+        and values.ndim == 2
+        and values.dtype in (np.dtype(np.float32), np.dtype(np.float64))
+    ):
+        # Convert native floating scalars in C, retaining one temporary row only.
         # Other dtypes/subclasses keep their original scalar conversion behavior.
         return tuple(tuple(row.tolist()) for row in values)
     return tuple(tuple(float(value) for value in row) for row in values)
@@ -66,7 +71,7 @@ def materialize_joint_points(
                 capture,
                 owner=plan.operation,
                 role="point-assignments",
-                distribution="choice",
+                distribution=graph_distribution("choice"),
                 shape=(n,),
                 parameters=(("count", c), ("probabilities", probabilities)),
             )
@@ -77,7 +82,7 @@ def materialize_joint_points(
                 capture,
                 owner=plan.operation,
                 role="point-centers",
-                distribution="normal",
+                distribution=graph_distribution("normal"),
                 shape=(c, d),
                 parameters=(),
             )
@@ -89,7 +94,7 @@ def materialize_joint_points(
                 capture,
                 owner=plan.operation,
                 role="point-factors",
-                distribution="normal",
+                distribution=graph_distribution("normal"),
                 shape=(c, d, d),
                 parameters=(),
             )
@@ -103,7 +108,7 @@ def materialize_joint_points(
                 capture,
                 owner=plan.operation,
                 role="point-scale-mean",
-                distribution="normal",
+                distribution=graph_distribution("normal"),
                 shape=(),
                 parameters=(),
             )
@@ -114,7 +119,7 @@ def materialize_joint_points(
                 capture,
                 owner=plan.operation,
                 role="point-scale-coefficient",
-                distribution="normal",
+                distribution=graph_distribution("normal"),
                 shape=(),
                 parameters=(),
             )
@@ -126,7 +131,7 @@ def materialize_joint_points(
                 capture,
                 owner=plan.operation,
                 role="point-scales",
-                distribution="normal",
+                distribution=graph_distribution("normal"),
                 shape=(c,),
                 parameters=(),
             )
@@ -137,7 +142,7 @@ def materialize_joint_points(
                 capture,
                 owner=plan.operation,
                 role="point-innovations",
-                distribution="normal",
+                distribution=graph_distribution("normal"),
                 shape=(n, d),
                 parameters=(),
             )

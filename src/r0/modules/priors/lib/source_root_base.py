@@ -70,10 +70,11 @@ def functional_root_values(
     rows: int,
     rng: np.random.Generator,
     *,
+    fp32: bool = False,
     capture: RawDrawLedger | None = None,
     owner: tuple[str, ...] = ("functional-root",),
     limits: CausalLimits = _DEFAULT_LIMITS,
-) -> NDArray[np.float64]:
+) -> NDArray[np.float32 | np.float64]:
     from r0.modules.priors.lib.prototype_root_base import PrototypeRootBase
     from r0.modules.priors.lib.prototype_root_construction import SampledPrototypeRoot
     from r0.modules.priors.lib.prototype_root_emission import draw_prototype_root
@@ -87,6 +88,10 @@ def functional_root_values(
                 base.frozen, rows=rows, rng=rng, capture=capture, owner=owner, limits=limits
             ).values
         )
+    if type(base) is JointRootBase and fp32:
+        from r0.modules.priors.lib.joint_root_base import draw_root_fp32
+
+        return draw_root_fp32(base, rows, rng, capture=capture, owner=owner)
     if type(base) is JointRootBase:
         return np.asarray(draw_root_base(base, rows, rng, capture=capture, owner=owner).values)
     from r0.modules.priors.lib.sampled_source_root_base import SampledSourceRootBase
@@ -98,7 +103,7 @@ def functional_root_values(
     ledger = capture if capture is not None else RawDrawLedger()
     with ledger.transaction(rng) as (stream, staged):
         raw = draw_source_root(
-            base.law, rows=rows, rng=stream, capture=staged, owner=owner, limits=limits
+            base.law, fp32=fp32, rows=rows, rng=stream, capture=staged, owner=owner, limits=limits
         )
         values = base.calibration.apply(raw, limits=limits) if base.calibration else raw
     return values

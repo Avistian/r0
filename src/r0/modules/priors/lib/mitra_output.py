@@ -32,7 +32,8 @@ def generate_mitra(
         realized = realize_mitra(recipe, seed=seed, task_id=task_id)
     request, population = realized.request, realized.population
     task = request.task
-    scores = torch.tensor(population.predictions, dtype=torch.float64)
+    dtype = torch.float32 if request.plan.fp32 else torch.float64
+    scores = torch.tensor(population.predictions, dtype=dtype)
     targets = scores[:, 0].to(torch.int64) if task.classes else scores[:, 0].clone()
     schema = tuple(
         TrainingFeature("categorical", tuple(str(i) for i in range(count)))
@@ -70,7 +71,7 @@ def generate_mitra(
                 "probabilities": "hard backend predictions; no probability target law",
             }
         ),
-        torch.tensor(population.inputs, dtype=torch.float64),
+        torch.tensor(population.inputs, dtype=dtype),
         targets,
         scores,
         None,

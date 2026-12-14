@@ -4,6 +4,7 @@ import math
 from collections.abc import Callable, Sequence
 from typing import Any
 
+import numpy as np
 import torch
 
 from r0.modules.priors.lib.recursive_forest_function import FrozenRecursiveForestFunction
@@ -36,7 +37,14 @@ def recursive_function_outputs(
             leaves.append([list(n.value) for n in reached])
             values.append(
                 [
-                    math.fsum(n.value[j] / len(reached) for n in reached)
+                    float(
+                        (
+                            np.asarray([n.value[j] for n in reached], dtype=np.float32)
+                            / len(reached)
+                        ).sum(dtype=np.float32)
+                    )
+                    if inputs.dtype == torch.float32
+                    else math.fsum(n.value[j] / len(reached) for n in reached)
                     for j in range(forest.output_width)
                 ]
             )

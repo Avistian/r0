@@ -7,6 +7,7 @@ from r0.modules.priors.lib.function_metadata import admit_function_metadata
 from r0.modules.priors.lib.functional_causal_decoding import functional_recipe_from_dict
 from r0.modules.priors.lib.generator_snapshot import GeneratorSnapshot
 from r0.modules.priors.lib.gp_column_decoding import gp_fields
+from r0.modules.priors.lib.graph_precision import graph_precision
 from r0.modules.priors.lib.i2_materialized_decoding import validate_materialized_raw
 from r0.modules.priors.lib.i2_parent_frozen import frozen_parent_from_dict
 from r0.modules.priors.lib.joint_graph_admission import admit_joint_graph
@@ -56,21 +57,25 @@ def materialized_parent_from_dict(
     ):
         raise ValueError("I2 parent realization count differs")
     realizations: list[JointRootRealization | ParentFunctionRealization] = []
-    for node, raw in zip(expected_plan.nodes, values["realizations"], strict=True):
-        if isinstance(node.mechanism, JointRootPlan):
-            realizations.append(
-                joint_root_realization_from_dict(
-                    raw, decisions=expected_registry.decisions, limits=limits
+    with graph_precision(expected_request.task.version):
+        for node, raw in zip(expected_plan.nodes, values["realizations"], strict=True):
+            if isinstance(node.mechanism, JointRootPlan):
+                realizations.append(
+                    joint_root_realization_from_dict(
+                        raw, decisions=expected_registry.decisions, limits=limits
+                    )
                 )
-            )
-        elif isinstance(node.mechanism, ParentFunctionPlan):
-            realizations.append(
-                frozen_parent_from_dict(
-                    raw, plan=node.mechanism, decisions=expected_registry.decisions, limits=limits
+            elif isinstance(node.mechanism, ParentFunctionPlan):
+                realizations.append(
+                    frozen_parent_from_dict(
+                        raw,
+                        plan=node.mechanism,
+                        decisions=expected_registry.decisions,
+                        limits=limits,
+                    )
                 )
-            )
-        else:
-            raise ValueError("I2 parent graph requires parent plans")
+            else:
+                raise ValueError("I2 parent graph requires parent plans")
     if (
         type(values["raw"]) not in (tuple, list)
         or len(values["raw"]) > expected_request.raw_limits.draws
@@ -99,5 +104,6 @@ def materialized_parent_from_dict(
     )
     if not construction_matches(result, data):
         raise ValueError("I2 parent archive differs from frozen reconstruction")
-    validate_materialized_raw(result, initial, final, pipeline_ranges)
+    with graph_precision(expected_request.task.version):
+        validate_materialized_raw(result, initial, final, pipeline_ranges)
     return result

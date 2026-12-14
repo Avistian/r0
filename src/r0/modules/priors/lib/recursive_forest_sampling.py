@@ -32,6 +32,7 @@ def _tree(
     population: int,
     tree: int,
 ) -> RecursiveTree:
+    random = "random-fp32" if plan.fp32 else "random"
     owner = ("recursive-forest", str(population), str(tree))
     start = 0
     if plan.task == "classification" and plan.class_assignment != "iid":
@@ -54,7 +55,7 @@ def _tree(
         index = len(records)
         node_owner = (*owner, str(index))
         if plan.split_probabilities:
-            distribution = "choice"
+            distribution = "choice-fp32" if plan.fp32 else "choice"
             parameters: tuple[tuple[str, Any], ...] = (
                 ("count", plan.input_width),
                 ("probabilities", plan.split_probabilities),
@@ -73,11 +74,15 @@ def _tree(
         )
         quantile = float(
             ledger.draw(
-                rng, owner=node_owner, role="threshold-quantile", distribution="random", shape=(1,)
+                rng, owner=node_owner, role="threshold-quantile", distribution=random, shape=(1,)
             )[0]
         )
         low, high = intervals[feature]
-        threshold = float(low + (high - low) * quantile)
+        if plan.fp32:
+            lo, hi = np.float32(low), np.float32(high)
+            threshold = float(lo + (hi - lo) * np.float32(quantile))
+        else:
+            threshold = float(low + (high - low) * quantile)
         # Algorithm 4 evaluates its left Boolean operand before the minimum-depth override.
         split = False
         if depth < plan.max_depth:
@@ -86,7 +91,7 @@ def _tree(
                     rng,
                     owner=node_owner,
                     role="termination-quantile",
-                    distribution="random",
+                    distribution=random,
                     shape=(1,),
                 )[0]
             )
@@ -115,11 +120,11 @@ def _tree(
                 rng,
                 owner=node_owner,
                 role="leaf-normal",
-                distribution="normal",
+                distribution="normal-fp32" if plan.fp32 else "normal",
                 shape=(plan.output_width,),
             )
             record["value"] = tuple(
-                float(m + s * float(v))
+                float(np.float32(m) + np.float32(s) * v) if plan.fp32 else float(m + s * float(v))
                 for m, s, v in zip(plan.leaf_mean, plan.leaf_scale, z, strict=True)
             )
         else:

@@ -9,6 +9,7 @@ import torch
 from r0.modules.priors.lib import row_chunks
 from r0.modules.priors.lib.functional_causal_evaluation import functional_card, functional_rng
 from r0.modules.priors.lib.functional_node_evaluation import constant_diagnostic
+from r0.modules.priors.lib.linear_versions import FP32_LINEAR
 from r0.modules.priors.lib.network_evaluation import evaluate_network
 from r0.modules.priors.lib.task_output import complete_task
 from r0.modules.priors.lib.training_task import TrainingTask
@@ -30,7 +31,10 @@ def generate_network_blocks(
 
     runtime = recipe.block_runtime()
     task = recipe.task
-    inputs = torch.empty((task.rows, task.features), dtype=torch.float64, device=device)
+    fp32 = task.version == FP32_LINEAR
+    inputs = torch.empty(
+        (task.rows, task.features), dtype=torch.float32 if fp32 else torch.float64, device=device
+    )
     scores = inputs.new_empty((task.rows, recipe.function.output_width))
     # Standalone networks have an identity root map, zero structural noise,
     # and frozen masks. Use the same row-major Gaussian stream across blocks.
@@ -38,7 +42,13 @@ def generate_network_blocks(
     activations: list[dict[str, Any]] = []
     for start in range(0, task.rows, row_chunks.ROWS):
         part = inputs[start : start + row_chunks.ROWS]
-        part.copy_(torch.as_tensor(root.normal(size=tuple(part.shape))))
+        part.copy_(
+            torch.as_tensor(
+                root.standard_normal(
+                    size=tuple(part.shape), dtype=np.float32 if fp32 else np.float64
+                )
+            )
+        )
         block: list[dict[str, Any]] = []
         scores[start : start + len(part)] = evaluate_network(
             recipe.function, part, diagnostics=block

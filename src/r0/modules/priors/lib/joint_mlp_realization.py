@@ -16,6 +16,7 @@ from r0.modules.priors.lib.calibrated_activations import (
 from r0.modules.priors.lib.causal_limits import CausalLimits
 from r0.modules.priors.lib.frozen_function_composites import FrozenMLPFunction
 from r0.modules.priors.lib.frozen_function_primitives import FrozenLinearFunction
+from r0.modules.priors.lib.graph_precision import graph_dtype
 from r0.modules.priors.lib.joint_activation_plans import JointActivationPlan
 from r0.modules.priors.lib.joint_function_admission import admit_mlp_function
 from r0.modules.priors.lib.joint_function_calibration import (
@@ -87,7 +88,7 @@ class JointMLPFunctionRealization:
         )
         if self.function != expected:
             raise ValueError("frozen MLP equation differs from its retained construction")
-        value = torch.tensor(self.calibration.sample, dtype=torch.float64)
+        value = torch.tensor(self.calibration.sample, dtype=graph_dtype())
         matrix_index, activation_index = 0, 0
         for child in plan.ordered_children:
             if isinstance(child, JointMatrixPlan):
@@ -131,7 +132,7 @@ def materialize_joint_mlp(
     *,
     rng: np.random.Generator,
     fit_rng: np.random.Generator | None,
-    calibration: NDArray[np.float64] | None,
+    calibration: NDArray[np.float32 | np.float64] | None,
     calibration_id: str,
     limits: CausalLimits,
     capture: RawDrawLedger | None = None,
@@ -147,7 +148,7 @@ def materialize_joint_mlp(
         {"raw": rng, **({"fit": fit_rng} if fit_rng is not None else {})}, capture
     ) as (streams, capture):
         raw, fit = streams["raw"], streams.get("fit")
-        value = torch.tensor(sample.sample, dtype=torch.float64)
+        value = torch.tensor(sample.sample, dtype=graph_dtype())
         matrices: list[JointMatrixRealization] = []
         linears: list[FrozenLinearFunction] = []
         activations: list[CalibratedActivation] = []

@@ -10,6 +10,7 @@ import torch
 
 from r0.modules.priors.lib.activation_sampling import finite_number
 from r0.modules.priors.lib.causal_activations import CausalActivation, activate
+from r0.modules.priors.lib.graph_precision import graph_dtype
 from r0.modules.priors.lib.weight_matrices import (
     FactorizedWeights,
     ImportanceFactorizedWeights,
@@ -125,7 +126,7 @@ class TransformedWeights:
     def materialize(self) -> Matrix:
         _admit_terms(self.shape, self.exact_terms_limit)
         # One synthetic row couples all matrix entries for rank/softmax/etc.
-        child = torch.tensor(self.child.materialize(), dtype=torch.float64).reshape(1, -1)
+        child = torch.tensor(self.child.materialize(), dtype=graph_dtype()).reshape(1, -1)
         transformed = activate(child, self.activation).reshape(self.shape)
         values = tuple(tuple(float(v) for v in row) for row in transformed)
         return _finish(values, self.jitter, self.jitter_scale, None)

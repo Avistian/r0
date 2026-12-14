@@ -11,6 +11,7 @@ from numpy.typing import NDArray
 from r0.modules.priors.lib.activation_sampling import finite_number
 from r0.modules.priors.lib.causal_activations import CausalActivation
 from r0.modules.priors.lib.causal_limits import CausalLimits
+from r0.modules.priors.lib.graph_precision import graph_dtype, graph_storage
 from r0.modules.priors.lib.range_warp import domain_masks, kumaraswamy_warp
 
 _DEFAULT_LIMITS = CausalLimits()
@@ -118,10 +119,8 @@ class CalibratedTransform(CausalActivation):
             "kind": self.kind,
             "rows": len(value),
             "range_epsilon": 1e-30,
-            "domain_clamp_fraction": [float(v) for v in clamped.to(torch.float64).mean(dim=0)],
-            "outside_calibration_fraction": [
-                float(v) for v in outside.to(torch.float64).mean(dim=0)
-            ],
+            "domain_clamp_fraction": [float(v) for v in clamped.to(value.dtype).mean(dim=0)],
+            "outside_calibration_fraction": [float(v) for v in outside.to(value.dtype).mean(dim=0)],
             "constant_calibration_channels": [
                 i
                 for i, (low, high) in enumerate(zip(self.minimum, self.maximum, strict=True))
@@ -162,11 +161,11 @@ def calibration_sample(
         extra_parameters=parameters,
         extra_working_channels=working_channels_per_feature * width,
     )
-    sample = np.ascontiguousarray(calibration, dtype="<f8")
+    sample = np.ascontiguousarray(calibration, dtype=graph_storage())
     if not np.isfinite(sample).all():
         raise ValueError("transform calibration sample must be finite")
     digest = hashlib.sha256(f"{rows},{width}:".encode() + sample.tobytes()).hexdigest()
-    return torch.tensor(sample, dtype=torch.float64), digest
+    return torch.tensor(sample, dtype=graph_dtype()), digest
 
 
 def calibrate_l2_normalization(

@@ -19,6 +19,7 @@ from r0.modules.priors.lib.causal_nodes import RootInputCausalNode as RootInputC
 from r0.modules.priors.lib.causal_nodes import StochasticCausalNode as StochasticCausalNode
 from r0.modules.priors.lib.causal_nodes import causal_node_from_dict as causal_node_from_dict
 from r0.modules.priors.lib.linear import LinearRecipe
+from r0.modules.priors.lib.linear_versions import FP32_LINEAR
 from r0.modules.priors.lib.node_pipeline import CausalNodePipeline
 from r0.modules.priors.lib.pipeline_ancestry import pipeline_ancestry
 from r0.modules.priors.lib.representatives import record_fingerprint
@@ -186,8 +187,13 @@ def generate_causal(
     def rng(*keys: object) -> np.random.Generator:
         return causal_rng(seed, task_id, *keys)
 
+    fp32 = recipe.task.version == FP32_LINEAR
+    dtype = np.float32 if fp32 else np.float64
     diagnostics: list[dict[str, Any]] = []
-    if recipe.task.version == row_chunks.VERSION:
+    chunked = recipe.task.version == row_chunks.VERSION or (
+        fp32 and row_chunks.supports_causal_blocks(recipe)
+    )
+    if chunked:
         inputs, scores = row_chunks.causal_readouts(recipe, rng, device, diagnostics)
     else:
         readouts: list[torch.Tensor] = []
@@ -196,13 +202,17 @@ def generate_causal(
             recipe.task.rows,
             rng,
             device,
+            fp32=fp32,
             diagnostics=diagnostics if recipe.version == "causal-v2" else None,
             pipelines=recipe.node_pipelines,
             readout_values=readouts,
         )
         inputs = torch.stack([readouts[i][:, j] for i, j in recipe.observed], dim=1)
         scores = torch.stack([readouts[i][:, j] for i, j in recipe.target], dim=1)
-    center, scale = np.zeros(len(recipe.target)), np.ones(len(recipe.target))
+    center, scale = (
+        np.zeros(len(recipe.target), dtype=dtype),
+        np.ones(len(recipe.target), dtype=dtype),
+    )
     constant_channels: list[int] = []
     if recipe.normalize:
         calibration_values: list[torch.Tensor] = []
@@ -211,13 +221,14 @@ def generate_causal(
             recipe.calibration_rows,
             lambda *keys: rng("calibration", *keys),
             "cpu",
+            fp32=fp32,
             pipelines=recipe.node_pipelines,
             readout_values=calibration_values,
         )
         calibration_raw = torch.stack(
             [calibration_values[i][:, j] for i, j in recipe.target], dim=1
         )
-        raw = np.asarray(calibration_raw.numpy(), dtype=np.float64)
+        raw = calibration_raw.numpy()
         for channel in range(raw.shape[1]):
             column = raw[:, channel : channel + 1]
             if np.all(column == column[0]):
@@ -348,8 +359,10 @@ def generate_causal(
             ),
             "normalization_requires": "certified finite second moments",
         }
-    if recipe.task.version == row_chunks.VERSION:
+    if chunked:
         card["row_chunk_size"] = row_chunks.ROWS
+    if fp32:
+        card["dtype"] = "float32"
     if recipe.version == "causal-v2":
         card["activation_diagnostics"] = diagnostics
     if recipe.node_pipelines is not None:

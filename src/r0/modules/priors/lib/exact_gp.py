@@ -15,6 +15,7 @@ from r0.modules.priors.lib.kernels import (
     kernel_covariance,
 )
 from r0.modules.priors.lib.linear import LinearRecipe
+from r0.modules.priors.lib.linear_versions import FP32_LINEAR
 from r0.modules.priors.lib.representatives import record_fingerprint
 from r0.modules.priors.lib.task_output import complete_task
 from r0.modules.priors.lib.training_task import TrainingTask
@@ -82,9 +83,10 @@ def generate_exact_gp(
         )
 
     active = rng("active").permutation(task.signal_features)[: task.active_features]
-    x = sample_inputs(recipe.inputs, task.rows, task.features, rng, "input")
+    fp32 = task.version == FP32_LINEAR
+    x = sample_inputs(recipe.inputs, task.rows, task.features, rng, "input", fp32=fp32)
     calibration = sample_inputs(
-        recipe.inputs, recipe.calibration_rows, task.signal_features, rng, "calibration"
+        recipe.inputs, recipe.calibration_rows, task.signal_features, rng, "calibration", fp32=fp32
     )
     support, inverse = np.unique(
         np.vstack((calibration[:, active], x[:, active])), axis=0, return_inverse=True
@@ -95,7 +97,9 @@ def generate_exact_gp(
     )
     covariance, kernels = kernel_covariance(support, recipe.kernels, recipe.combine)
     eigenvalues, vectors = np.linalg.eigh(covariance)
-    tolerance = 64 * np.finfo(np.float64).eps * len(support) * max(1.0, float(eigenvalues[-1]))
+    tolerance = (
+        64 * float(np.finfo(support.dtype).eps) * len(support) * max(1.0, float(eigenvalues[-1]))
+    )
     if eigenvalues[0] < -tolerance:
         raise ValueError("covariance is indefinite beyond roundoff tolerance; task was not retried")
     expected_variance = float(
@@ -112,7 +116,14 @@ def generate_exact_gp(
     if not np.isfinite(factor).all() or covariance_error > tolerance:
         raise ValueError("GP factorization exceeds roundoff tolerance; task was not retried")
     outputs = task.classes if task.task_type == "multiclass" else 1
-    normals = np.column_stack([rng("normal", c).normal(size=len(support)) for c in range(outputs)])
+    normals = np.column_stack(
+        [
+            rng("normal", c).standard_normal(
+                size=len(support), dtype=np.float32 if fp32 else np.float64
+            )
+            for c in range(outputs)
+        ]
+    )
     raw_calibration = factor[cal_indices] @ normals
     center, scale = stable_calibration(raw_calibration)
     scores = torch.tensor(factor[task_indices], device=device) @ torch.tensor(
@@ -147,7 +158,7 @@ def generate_exact_gp(
         task,
         asdict(recipe),
         mechanism,
-        torch.tensor(x, dtype=torch.float64, device=device),
+        torch.tensor(x, device=device),
         scores,
         seed=seed,
         task_id=task_id,

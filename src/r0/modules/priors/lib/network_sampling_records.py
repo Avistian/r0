@@ -42,7 +42,7 @@ class NetworkSamplingRequest:
 
     def __post_init__(self) -> None:
         if (
-            self.version != "network-sampling-request-v1"
+            self.version not in ("network-sampling-request-v1", "network-sampling-fp32-v1")
             or type(self.input_width) is not int
             or self.input_width < 1
             or type(self.widths) is not tuple

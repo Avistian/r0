@@ -16,8 +16,17 @@ def population_draws(
     inputs: NDArray[np.float64] | None,
     streams: dict[str, np.random.Generator],
     capture: RawDrawLedger,
-) -> tuple[NDArray[np.float64], NDArray[np.float64], tuple[int, ...], tuple[int, ...]]:
+) -> tuple[
+    NDArray[np.float32 | np.float64],
+    NDArray[np.float32 | np.float64],
+    tuple[int, ...],
+    tuple[int, ...],
+]:
     """Return fit tables, backend seeds and categorical feature cardinalities."""
+
+    dtype = np.float32 if plan.fp32 else np.float64
+    if plan.fp32 and mixed is None:
+        raise ValueError("FP32 population fitting requires the independent Mitra law")
 
     def draw(
         stream: str,
@@ -31,7 +40,9 @@ def population_draws(
             capture,
             owner=("population-fit",),
             role=role,
-            distribution=law,
+            distribution=law + "-fp32"
+            if plan.fp32 and law not in ("integers", "permutation")
+            else law,
             shape=shape,
             parameters=parameters,
         )
@@ -41,14 +52,20 @@ def population_draws(
         u = float(draw(stream, role, "random", ()))
         if mixed.geometric_probability == 1:
             return 1
-        ratio = math.log1p(-u) / math.log1p(-mixed.geometric_probability)
+        if plan.fp32:
+            probability = np.float32(mixed.geometric_probability)
+            if not 0 < probability < 1:
+                raise ValueError("geometric probability collapses at FP32 precision")
+            ratio = float(np.log1p(-np.float32(u)) / np.log1p(-probability))
+        else:
+            ratio = math.log1p(-u) / math.log1p(-mixed.geometric_probability)
         if ratio >= mixed.maximum_cardinality:
             raise ValueError("geometric category draw exceeds admitted cap; no retry or clipping")
         return 1 + math.floor(ratio)
 
-    def categories(stream: str, role: str, count: int) -> NDArray[np.float64]:
+    def categories(stream: str, role: str, count: int) -> NDArray[np.float32 | np.float64]:
         assert mixed is not None
-        weights = np.ones(count, dtype=np.float64)
+        weights = np.ones(count, dtype=dtype)
         if mixed.probabilities == "dirichlet-r0":
             weights = draw(
                 stream, role + "-mass", "gamma", (count,), (("concentration", mixed.concentration),)
@@ -62,7 +79,7 @@ def population_draws(
             "choice",
             (plan.rows,),
             (("count", count), ("probabilities", probabilities)),
-        ).astype(np.float64)
+        ).astype(dtype, copy=False)
 
     cardinalities = [0] * plan.input_width
     x = inputs
@@ -77,7 +94,7 @@ def population_draws(
                 draw("input", "categorical-fraction", "uniform", (), (("low", low), ("high", high)))
             )
         )
-        count = math.floor(fraction * (plan.input_width + 1))
+        count = math.floor(dtype(fraction) * (plan.input_width + 1))
         if count > plan.input_width:
             raise ValueError("categorical feature count exceeds width; no silent clipping")
         order = draw(
@@ -88,7 +105,7 @@ def population_draws(
             (("count", plan.input_width),),
         )
         chosen = set(map(int, order[:count]))
-        x = np.empty((plan.rows, plan.input_width), dtype=np.float64)
+        x = np.empty((plan.rows, plan.input_width), dtype=dtype)
         for column in range(plan.input_width):
             if column in chosen:
                 cardinalities[column] = cardinality("input", f"cardinality-{column}")
@@ -100,7 +117,9 @@ def population_draws(
     if x is None:
         raise ValueError("fitting requires an explicit population")
     if plan.task == "regression":
-        y = draw("target", "targets", "normal", (plan.rows, plan.output_width)).astype(np.float64)
+        y = draw("target", "targets", "normal", (plan.rows, plan.output_width)).astype(
+            dtype, copy=False
+        )
         if mixed is not None:
             y = mixed.target_gaussian_mean + mixed.target_gaussian_scale * y
     elif mixed is None:
@@ -110,9 +129,9 @@ def population_draws(
             "integers",
             (plan.rows, plan.output_width),
             (("high", plan.classes),),
-        ).astype(np.float64)
+        ).astype(dtype, copy=False)
     else:
-        y = np.empty((plan.rows, plan.output_width), dtype=np.float64)
+        y = np.empty((plan.rows, plan.output_width), dtype=dtype)
         for column in range(plan.output_width):
             count = (
                 cardinality("target", f"target-cardinality-{column}")

@@ -14,8 +14,11 @@ def target_steps(
     rng: Callable[[str], np.random.Generator],
     add: Callable[..., None],
 ) -> torch.Tensor:
+    dtype = np.float32 if signal.dtype == torch.float32 else np.float64
     if controls["task_type"] == "regression":
-        noise = torch.tensor(rng("noise").normal(size=controls["rows"])[list(indices)])
+        noise = torch.tensor(
+            rng("noise").standard_normal(size=(controls["rows"],), dtype=dtype)[list(indices)]
+        )
         add(
             "noise",
             "Replayed observation noise",
@@ -35,7 +38,7 @@ def target_steps(
         )
         return targets
     logits = controls["separation"] * signal + torch.tensor(
-        controls["class_offsets"] or [0.0] * signal.shape[1], dtype=torch.float64
+        controls["class_offsets"] or [0.0] * signal.shape[1], dtype=signal.dtype
     )
     add(
         "logits",
@@ -53,7 +56,9 @@ def target_steps(
         probabilities = torch.softmax(logits, dim=1)
         formula = "softmax(logits)"
     add("probabilities", "Class probabilities", ["logits"], formula, probabilities, {})
-    uniforms = torch.tensor(rng("labels").uniform(size=controls["rows"])[list(indices)])
+    uniforms = torch.tensor(
+        rng("labels").random(size=(controls["rows"],), dtype=dtype)[list(indices)]
+    )
     add(
         "labels",
         "Replayed label draws",

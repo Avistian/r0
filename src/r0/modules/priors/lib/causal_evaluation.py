@@ -25,6 +25,7 @@ def causal_values(
     device: str,
     indices: Sequence[int] | None = None,
     *,
+    fp32: bool = False,
     diagnostics: list[dict[str, Any]] | None = None,
     exogenous_values: list[torch.Tensor] | None = None,
     noise_scales: list[torch.Tensor] | None = None,
@@ -34,6 +35,7 @@ def causal_values(
     root_values: list[torch.Tensor | None] | None = None,
 ) -> tuple[list[torch.Tensor], list[torch.Tensor]]:
     """Replay selected original rows without retaining all intermediate task values."""
+    dtype = torch.float32 if fp32 else torch.float64
     values: list[torch.Tensor] = []
     innovations: list[torch.Tensor] = []
     for i, node in enumerate(nodes):
@@ -45,16 +47,21 @@ def causal_values(
             else None
         )
         noise = (
-            sample_exogenous(node.exogenous, rows, len(node.bias), rng, i)
+            sample_exogenous(node.exogenous, rows, len(node.bias), rng, i, fp32=fp32)
             if isinstance(node, StochasticCausalNode)
             else np.column_stack(
-                [rng("innovation", i, j).normal(size=rows) for j in range(len(node.bias))]
+                [
+                    rng("innovation", i, j).standard_normal(
+                        size=rows, dtype=np.float32 if fp32 else np.float64
+                    )
+                    for j in range(len(node.bias))
+                ]
             )
         )
         if indices is not None:
             noise = noise[list(indices)]
         if exogenous_values is not None:
-            exogenous_values.append(torch.tensor(noise, dtype=torch.float64, device=device))
+            exogenous_values.append(torch.tensor(noise, dtype=dtype, device=device))
         root_input = None
         if isinstance(node, RootInputCausalNode):
             root_draw = sample_exogenous(
@@ -63,10 +70,11 @@ def causal_values(
                 len(node.bias),
                 lambda *keys: rng("root-input-v1", *keys),
                 i,
+                fp32=fp32,
             )
             if indices is not None:
                 root_draw = root_draw[list(indices)]
-            root_input = torch.tensor(root_draw, dtype=torch.float64, device=device)
+            root_input = torch.tensor(root_draw, dtype=dtype, device=device)
         if root_values is not None:
             root_values.append(root_input)
         if isinstance(node, StochasticCausalNode):
@@ -75,7 +83,7 @@ def causal_values(
             )
             value, innovation, scale = stochastic_value(
                 node,
-                torch.tensor(noise, dtype=torch.float64, device=device),
+                torch.tensor(noise, dtype=dtype, device=device),
                 parent_values,
                 i,
                 diagnostics,
@@ -94,17 +102,15 @@ def causal_values(
             continue
         if noise_scales is not None:
             noise_scales.append(
-                torch.tensor(node.noise_scale, dtype=torch.float64, device=device).expand(
-                    len(noise), -1
-                )
+                torch.tensor(node.noise_scale, dtype=dtype, device=device).expand(len(noise), -1)
             )
-        innovation = torch.tensor(noise, dtype=torch.float64, device=device) * torch.tensor(
-            node.noise_scale, dtype=torch.float64, device=device
+        innovation = torch.tensor(noise, dtype=dtype, device=device) * torch.tensor(
+            node.noise_scale, dtype=dtype, device=device
         )
-        value = innovation + torch.tensor(node.bias, dtype=torch.float64, device=device)
+        value = innovation + torch.tensor(node.bias, dtype=dtype, device=device)
         if isinstance(node, ActivatedCausalNode) and node.noise_position == "after_output":
             value = torch.zeros_like(innovation) + torch.tensor(
-                node.bias, dtype=torch.float64, device=device
+                node.bias, dtype=dtype, device=device
             )
         if node.parents:
             parents = torch.cat([values[p] for p in node.parents], dim=1)
@@ -114,7 +120,7 @@ def causal_values(
                     if diagnostic is not None:
                         diagnostics.append({"node": i, "stage": "input", **diagnostic})
                 parents = activate(parents, node.input_activation)
-            value = value + parents @ torch.tensor(node.weights, dtype=torch.float64, device=device)
+            value = value + parents @ torch.tensor(node.weights, dtype=dtype, device=device)
         if isinstance(node, ActivatedCausalNode):
             if diagnostics is not None:
                 diagnostic = activation_diagnostic(value, node.output_activation)

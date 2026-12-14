@@ -8,11 +8,13 @@ import numpy as np
 
 from r0.modules.priors.lib.causal_limits import CausalLimits
 from r0.modules.priors.lib.exact_frozen_record import exact_frozen_equal
+from r0.modules.priors.lib.graph_precision import graph_distribution, graph_numpy
 from r0.modules.priors.lib.joint_graph_admission import JointGraphAdmission
 from r0.modules.priors.lib.joint_matrix_realization import materialize_joint_matrix
 from r0.modules.priors.lib.joint_operation_registry import JointOperationRegistry
 from r0.modules.priors.lib.joint_rff_realization import materialize_joint_rff
 from r0.modules.priors.lib.joint_weight_plans import materialize_joint_weights
+from r0.modules.priors.lib.parent_function_realization import frozen_parent_weights
 from r0.modules.priors.lib.raw_draw_capture import RawDrawLedger
 from r0.modules.priors.lib.raw_draw_records import RawDrawLimits, RawDrawRecord
 
@@ -73,16 +75,18 @@ class FrozenRawBindings:
         matches = [
             (i, r) for i, r in enumerate(self.graph.raw) if r.owner == owner and r.role == role
         ]
-        array = np.asarray(value)
+        # Compare frozen scalars exactly. Casting incoming metadata to float32
+        # first would hide a tampered value within the same rounding interval.
+        array = np.asarray(value, dtype=object)
         if len(matches) != 1:
             raise ValueError("frozen construction requires one owned raw draw")
         index, draw = matches[0]
         if (
             draw.stream != stream
-            or draw.distribution != distribution
+            or draw.distribution != graph_distribution(distribution)
             or draw.parameters != parameters
             or draw.shape != array.shape
-            or not np.array_equal(np.asarray(draw.values).reshape(draw.shape), array)
+            or not np.array_equal(np.asarray(draw.values, dtype=object).reshape(draw.shape), array)
         ):
             raise ValueError("frozen construction differs from its raw draw")
         self.covered.add(index)
@@ -117,16 +121,14 @@ class FrozenRawBindings:
                 if len(matches) != 1:
                     raise ValueError("parent weights lack raw logits")
                 index, draw = matches[0]
-                logits = np.asarray(draw.values, dtype=np.float64)
-                weights = np.exp(logits - logits.max())
-                weights = weights / weights.sum()
+                logits = np.asarray(draw.values, dtype=graph_numpy())
                 if (
                     draw.stream != "raw"
-                    or draw.distribution != "normal"
+                    or draw.distribution != graph_distribution("normal")
                     or draw.parameters != ()
                     or draw.shape
                     != (len(realization.children) + int(realization.joint is not None),)
-                    or not np.array_equal(weights, np.asarray(realization.function.weights))
+                    or frozen_parent_weights(logits) != realization.function.weights
                 ):
                     raise ValueError("parent frozen weights differ from raw logits")
                 self.covered.add(index)
@@ -167,7 +169,7 @@ class FrozenRawBindings:
         elif plan.family == "gp":
             self._primitive("rff", plan, realization)
         elif plan.family == "tree":
-            weights = np.asarray(realization.feature_weights, dtype=np.float64)
+            weights = np.asarray(realization.feature_weights, dtype=graph_numpy())
             weights = weights / weights.max()
             weights = weights / weights.sum()
             self._field(

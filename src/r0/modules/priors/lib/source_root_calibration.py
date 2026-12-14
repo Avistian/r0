@@ -44,16 +44,21 @@ class SourceRootCalibration:
             if (mode == "identity" and location != 0) or (mode != "standardize" and scale != 1):
                 raise ValueError("unused root normalization controls")
 
-    def apply(
-        self, values: NDArray[np.float64], *, limits: CausalLimits = _DEFAULT_LIMITS
-    ) -> NDArray[np.float64]:
+    def apply[F: np.float32 | np.float64](
+        self, values: NDArray[F], *, limits: CausalLimits = _DEFAULT_LIMITS
+    ) -> NDArray[F]:
         if type(values) is not np.ndarray or values.ndim != 2 or values.shape[1] != self.law.width:
             raise ValueError("root normalization requires a row by coordinate array")
         admit_root_normalization(self.law, values.shape[0], limits)
-        if values.dtype != np.float64 or not np.isfinite(values).all():
-            raise ValueError("root normalization requires finite binary64 input")
+        if (
+            values.dtype not in (np.dtype("float32"), np.dtype("float64"))
+            or not np.isfinite(values).all()
+        ):
+            raise ValueError("root normalization requires finite binary64 or binary32 input")
         with np.errstate(over="ignore", invalid="ignore", divide="ignore"):
-            result = (values - np.asarray(self.locations)) / np.asarray(self.scales)
+            result = np.empty_like(values)
+            np.subtract(values, np.asarray(self.locations, dtype=values.dtype), out=result)
+            np.divide(result, np.asarray(self.scales, dtype=values.dtype), out=result)
         if not np.isfinite(result).all():
             raise ValueError("nonfinite normalized root values; no retry")
         return result

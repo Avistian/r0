@@ -7,6 +7,7 @@ import torch
 
 from r0.modules.priors.lib.causal_limits import CausalLimits
 from r0.modules.priors.lib.frozen_function_evaluation import evaluate_admitted_function
+from r0.modules.priors.lib.graph_precision import graph_distribution, graph_dtype, graph_numpy
 from r0.modules.priors.lib.joint_discretization_realization import (
     JointDiscretizationFunctionRealization,
 )
@@ -107,7 +108,7 @@ class JointRootRealization:
         # Enclosing sampling/decoding admits the aggregate before these arrays.
         expected = frozen_matrix(
             evaluate_admitted_function(
-                self.function.function, torch.tensor(self.calibration.values, dtype=torch.float64)
+                self.function.function, torch.tensor(self.calibration.values, dtype=graph_dtype())
             ).numpy()
         )
         if (
@@ -159,7 +160,7 @@ def materialize_joint_root(
                     capture,
                     owner=plan.operation,
                     role="root-covariance-factor",
-                    distribution="normal",
+                    distribution=graph_distribution("normal"),
                     shape=(plan.width, plan.width),
                     parameters=(),
                 )
@@ -168,11 +169,14 @@ def materialize_joint_root(
             weights = materialize_joint_weights(
                 plan.weights, decisions, rng=raw, limits=limits, capture=capture
             )[0]
-            with np.errstate(over="ignore", invalid="ignore"):
-                factor = frozen_matrix(
-                    np.asarray(gaussian, dtype=np.float64)
-                    * np.asarray(weights.values(), dtype=np.float64)[None, :]
-                )
+            # This frozen control is also decoded outside its graph. Retain the
+            # exact scalar products required by joint-root-base-v1. The matrix
+            # used for sampling is constructed in the task precision.
+            factors = weights.values()
+            factor = tuple(
+                tuple(float(v) * float(w) for v, w in zip(row, factors, strict=True))
+                for row in gaussian
+            )
         base = JointRootBase(
             plan.family, plan.width, gaussian, weights, factor, plan.covariance_base
         )
@@ -184,14 +188,14 @@ def materialize_joint_root(
             decisions,
             rng=raw,
             fit_rng=fit,
-            calibration=np.asarray(calibration.values, dtype=np.float64),
+            calibration=np.asarray(calibration.values, dtype=graph_numpy()),
             calibration_id=calibration_id,
             limits=limits,
             capture=capture,
         )
         outputs = frozen_matrix(
             evaluate_admitted_function(
-                function.function, torch.tensor(calibration.values, dtype=torch.float64)
+                function.function, torch.tensor(calibration.values, dtype=graph_dtype())
             ).numpy()
         )
         result = JointRootRealization(plan, calibration, function, outputs, calibration_id)

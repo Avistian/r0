@@ -3,6 +3,7 @@
 import math
 from collections.abc import Callable
 from dataclasses import dataclass
+from typing import Literal, overload
 
 import numpy as np
 from numpy.typing import NDArray
@@ -41,6 +42,7 @@ class InputDistribution:
             raise ValueError("truncation bound must be finite and at least 0.1")
 
 
+@overload
 def sample_inputs(
     spec: InputDistribution,
     rows: int,
@@ -48,10 +50,38 @@ def sample_inputs(
     rng: Callable[..., np.random.Generator],
     channel: str,
     *,
+    fp32: Literal[False] = False,
     capture: RawDrawLedger | None = None,
     owner: tuple[str, ...] = (),
-) -> NDArray[np.float64]:
-    result = np.empty((rows, columns), dtype=np.float64)
+) -> NDArray[np.float64]: ...
+
+
+@overload
+def sample_inputs(
+    spec: InputDistribution,
+    rows: int,
+    columns: int,
+    rng: Callable[..., np.random.Generator],
+    channel: str,
+    *,
+    fp32: bool,
+    capture: RawDrawLedger | None = None,
+    owner: tuple[str, ...] = (),
+) -> NDArray[np.float32 | np.float64]: ...
+
+
+def sample_inputs(
+    spec: InputDistribution,
+    rows: int,
+    columns: int,
+    rng: Callable[..., np.random.Generator],
+    channel: str,
+    *,
+    fp32: bool = False,
+    capture: RawDrawLedger | None = None,
+    owner: tuple[str, ...] = (),
+) -> NDArray[np.float32 | np.float64]:
+    result = np.empty((rows, columns), dtype=np.float32 if fp32 else np.float64)
     for j in range(columns):
         values_rng, signs_rng = rng(channel, j, "values"), rng(channel, j, "signs")
 
@@ -60,18 +90,19 @@ def sample_inputs(
             values_rng: np.random.Generator = values_rng,
             signs_rng: np.random.Generator = signs_rng,
             draw_owner: tuple[str, ...] = (*owner, f"column:{j}"),
-        ) -> NDArray[np.float64]:
+        ) -> NDArray[np.float32 | np.float64]:
             if spec.distribution == "uniform":
+                bound = float(np.sqrt(np.float32(3))) if fp32 else math.sqrt(3)
                 return recorded_draw(
                     values_rng,
                     capture,
                     owner=draw_owner,
                     role="values",
-                    distribution="uniform",
+                    distribution="uniform-fp32" if fp32 else "uniform",
                     shape=(size,),
-                    parameters=(("low", -math.sqrt(3)), ("high", math.sqrt(3))),
+                    parameters=(("low", -bound), ("high", bound)),
                 )
-            if spec.distribution == "student_t":
+            if spec.distribution == "student_t" and not fp32:
                 return recorded_draw(
                     values_rng,
                     capture,
@@ -86,9 +117,23 @@ def sample_inputs(
                 capture,
                 owner=draw_owner,
                 role="values",
-                distribution="normal",
+                distribution="normal-fp32" if fp32 else "normal",
                 shape=(size,),
             )
+            if spec.distribution == "student_t":
+                # NumPy's standard_t only offers float64. Draw the normal and chi-square separately.
+                half = np.float32(spec.df) / 2
+                gamma = recorded_draw(
+                    values_rng,
+                    capture,
+                    owner=draw_owner,
+                    role="student-denominator",
+                    distribution="gamma-fp32",
+                    shape=(size,),
+                    parameters=(("concentration", float(half)),),
+                )
+                with np.errstate(divide="ignore", invalid="ignore"):
+                    values /= np.sqrt(gamma / half)
             if spec.distribution == "mixture":
                 signs = recorded_draw(
                     signs_rng,
@@ -99,13 +144,15 @@ def sample_inputs(
                     shape=(size,),
                     parameters=(("high", 2),),
                 )
+                if fp32:
+                    signs = signs.astype(np.float32)
                 values += spec.mixture_gap * (2 * signs - 1)
             return values
 
         if spec.bound is None:
             values = draw(rows)
         else:
-            accepted: list[NDArray[np.float64]] = []
+            accepted: list[NDArray[np.float32 | np.float64]] = []
             count = 0
             for _ in range(128):
                 batch = draw(max(rows, 256))

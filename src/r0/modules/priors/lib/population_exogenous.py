@@ -22,13 +22,14 @@ def population_exogenous(
     partitions: tuple[tuple[int, ...], ...],
     *,
     root: bool,
+    fp32: bool = False,
     limits: CausalLimits = _DEFAULT_LIMITS,
     capture: RawDrawLedger | None = None,
     owner: tuple[str, ...] = (),
-) -> NDArray[np.float64]:
+) -> NDArray[np.float32 | np.float64]:
     """Each split owns a keyed stream; query size cannot move support draw offsets."""
     width = node.root.width if root and node.root else node.function.output_width
-    result = np.empty((rows, width), dtype=np.float64)
+    result = np.empty((rows, width), dtype=np.float32 if fp32 else np.float64)
     for label, indices in zip(("support", "query"), partitions, strict=True):
 
         def stream(*keys: object, population_label: str = label) -> np.random.Generator:
@@ -43,6 +44,7 @@ def population_exogenous(
                     stream("root-base", index),
                     limits=limits,
                     capture=capture,
+                    fp32=fp32,
                     owner=(*owner, label),
                 )
             )
@@ -54,6 +56,7 @@ def population_exogenous(
                 stream,
                 index,
                 capture=capture,
+                fp32=fp32,
                 owner=(*owner, label),
             )
         result[list(indices)] = values

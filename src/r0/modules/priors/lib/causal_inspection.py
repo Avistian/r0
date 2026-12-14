@@ -44,6 +44,7 @@ def causal_steps(
         rng,
         "cpu",
         indices,
+        fp32=card.get("dtype") == "float32",
         exogenous_values=exogenous,
         noise_scales=scales,
         root_values=root_values,
@@ -187,8 +188,8 @@ def causal_steps(
             )
     raw = torch.stack([readouts[i][:, j] for i, j in card["target"]], dim=1)
     calibration = card["calibration"]
-    scores = (raw - torch.tensor(calibration["center"], dtype=torch.float64)) / torch.tensor(
-        calibration["scale"], dtype=torch.float64
+    scores = (raw - torch.tensor(calibration["center"], dtype=raw.dtype)) / torch.tensor(
+        calibration["scale"], dtype=raw.dtype
     )
     add(
         "signal",

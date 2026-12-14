@@ -5,6 +5,8 @@ from dataclasses import asdict, dataclass
 from r0.modules.priors.lib.activation_sampling import finite_number
 from r0.modules.priors.lib.fitted_tree_plan import FittedTreePlan
 
+FP32_POPULATION = "population-tree-fp32-v1"
+
 
 @dataclass(frozen=True, slots=True)
 class PopulationTreePlan(FittedTreePlan):
@@ -13,13 +15,20 @@ class PopulationTreePlan(FittedTreePlan):
     version: str = "population-fitted-tree-plan-v1"
 
     def __post_init__(self) -> None:
-        if self.version != "population-fitted-tree-plan-v1" or type(self.rows) is not int:
+        if (
+            self.version not in ("population-fitted-tree-plan-v1", FP32_POPULATION)
+            or type(self.rows) is not int
+        ):
             raise ValueError("population tree plan requires its version and integer rows")
         if not 1 <= self.rows <= 1024:
             raise ValueError("population tree fitting requires 1..1024 actual rows")
         fields = asdict(self)
         fields.update(rows=max(32, self.rows), version="independent-fitted-tree-plan-v1")
         FittedTreePlan(**fields)
+
+    @property
+    def fp32(self) -> bool:
+        return self.version == FP32_POPULATION
 
 
 @dataclass(frozen=True, slots=True)

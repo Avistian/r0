@@ -18,6 +18,7 @@ from r0.modules.priors.lib.functional_target_calibration import (
     fit_target_calibration,
 )
 from r0.modules.priors.lib.joint_sampling_records import validate_path
+from r0.modules.priors.lib.linear_versions import FP32_LINEAR
 from r0.modules.priors.lib.node_mechanisms import NodeMechanisms
 from r0.modules.priors.lib.raw_draw_capture import RawDrawLedger, raw_transactions
 from r0.modules.priors.lib.recursive_function_metadata import recursive_mechanism_metadata
@@ -73,6 +74,7 @@ def functional_values(
         mechanisms=mechanisms,
         root_populations=root_populations,
         population_partitions=partitions,
+        fp32=recipe.task.version == FP32_LINEAR,
         limits=recipe.limits,
     )
 
@@ -122,6 +124,7 @@ def sample_functional_prefix(
     owner: tuple[str, ...],
     capture: RawDrawLedger | None = None,
     device: str = "cpu",
+    fp32: bool = False,
 ) -> PrefixEvaluation:
     """Draw a fresh ancestor population atomically from one calibration stream.
 
@@ -148,6 +151,7 @@ def sample_functional_prefix(
             readouts=readouts,
             capture=ledger,
             owner=owner,
+            fp32=fp32,
             limits=prefix.limits,
         )
         return PrefixEvaluation(tuple(states), tuple(readouts))

@@ -11,6 +11,7 @@ from r0.modules.priors.lib.causal_limits import CausalLimits
 from r0.modules.priors.lib.frozen_function_composites import FrozenEMFunction
 from r0.modules.priors.lib.frozen_function_evaluation import em_assignment_probabilities
 from r0.modules.priors.lib.frozen_function_primitives import FrozenLinearFunction
+from r0.modules.priors.lib.graph_precision import graph_distribution, graph_dtype, graph_numpy
 from r0.modules.priors.lib.joint_function_admission import admit_em_function
 from r0.modules.priors.lib.joint_function_calibration import (
     FunctionCalibrationSample,
@@ -35,15 +36,15 @@ def em_geometry(
     spread_gaussian: tuple[float, ...],
 ) -> tuple[Matrix, tuple[float, ...]]:
     """Derive centers and spreads after validated raw geometry and caller admission."""
-    anchors = np.asarray(calibration.sample, dtype=np.float64)[list(anchor_rows)]
+    anchors = np.asarray(calibration.sample, dtype=graph_numpy())[list(anchor_rows)]
     with np.errstate(over="ignore", invalid="ignore", under="ignore"):
-        centers = frozen_matrix(anchors + np.asarray(center_gaussian, dtype=np.float64))
+        centers = frozen_matrix(anchors + np.asarray(center_gaussian, dtype=graph_numpy()))
         scales = tuple(
             map(
                 float,
                 np.exp(
                     float(dict(plan.parameters)["spread_factor"])
-                    * np.asarray(spread_gaussian, dtype=np.float64)
+                    * np.asarray(spread_gaussian, dtype=graph_numpy())
                 ),
             )
         )
@@ -61,7 +62,7 @@ def em_fit_assignments(
 ) -> Matrix:
     parameters = dict(plan.parameters)
     values = em_assignment_probabilities(
-        torch.tensor(calibration.sample, dtype=torch.float64),
+        torch.tensor(calibration.sample, dtype=graph_dtype()),
         centers,
         scales,
         float(parameters["distance_p"]),
@@ -143,7 +144,7 @@ def materialize_joint_em(
     *,
     rng: np.random.Generator,
     fit_rng: np.random.Generator | None,
-    calibration: NDArray[np.float64] | None,
+    calibration: NDArray[np.float32 | np.float64] | None,
     calibration_id: str,
     limits: CausalLimits,
     capture: RawDrawLedger | None = None,
@@ -175,7 +176,7 @@ def materialize_joint_em(
                 capture,
                 owner=plan.operation,
                 role="em-jitter",
-                distribution="normal",
+                distribution=graph_distribution("normal"),
                 shape=(count, plan.input_width),
                 parameters=(),
             )
@@ -188,7 +189,7 @@ def materialize_joint_em(
                     capture,
                     owner=plan.operation,
                     role="em-spread",
-                    distribution="normal",
+                    distribution=graph_distribution("normal"),
                     shape=(count,),
                     parameters=(),
                 ),

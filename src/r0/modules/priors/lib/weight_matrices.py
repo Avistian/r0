@@ -7,6 +7,7 @@ from decimal import Decimal, localcontext
 import numpy as np
 
 from r0.modules.priors.lib.activation_sampling import finite_number
+from r0.modules.priors.lib.graph_precision import graph_numpy
 from r0.modules.priors.lib.kernel_points import KernelPointCloud
 from r0.modules.priors.lib.weight_geometry import Matrix, matrix_shape
 from r0.modules.priors.lib.weight_vectors import (
@@ -51,16 +52,17 @@ class FactorizedWeights:
         if self._extreme_products():
             return self._exact_product()
         with np.errstate(over="ignore", invalid="ignore"):
-            values = (np.asarray(self.left, dtype=np.float64) * self.diagonal) @ np.asarray(
-                self.right, dtype=np.float64
-            )
+            values = (
+                np.asarray(self.left, dtype=graph_numpy())
+                * np.asarray(self.diagonal, dtype=graph_numpy())
+            ) @ np.asarray(self.right, dtype=graph_numpy())
         if not np.isfinite(values).all():
             return self._exact_product()
         return tuple(tuple(float(value) for value in row) for row in values)
 
     def _extreme_products(self) -> bool:
         """Conservative exponent bounds detect unsafe intermediate products or sums."""
-        low, high = math.log(np.finfo(np.float64).tiny), math.log(np.finfo(np.float64).max)
+        low, high = math.log(np.finfo(graph_numpy()).tiny), math.log(np.finfo(graph_numpy()).max)
         rank = len(self.diagonal)
         for k, coefficient in enumerate(self.diagonal):
             if coefficient == 0:
@@ -197,9 +199,9 @@ def _importance_row(
 ) -> tuple[float, ...]:
     weights = vector.values()
     with np.errstate(over="ignore", invalid="ignore", under="ignore"):
-        row = np.asarray(gaussian, dtype=np.float64) * weights
+        row = np.asarray(gaussian, dtype=graph_numpy()) * np.asarray(weights, dtype=graph_numpy())
     unsafe = not np.isfinite(row).all() or any(
-        g != 0 and abs(v) < np.finfo(np.float64).tiny for g, v in zip(gaussian, row, strict=True)
+        g != 0 and abs(v) < np.finfo(graph_numpy()).tiny for g, v in zip(gaussian, row, strict=True)
     )
     if not unsafe:
         scale = max(float(np.abs(row).max()), epsilon)
@@ -216,14 +218,18 @@ def _importance_row(
         [
             math.log(abs(g)) + w if g else -math.inf
             for g, w in zip(gaussian, weight_logs, strict=True)
-        ]
+        ],
+        dtype=graph_numpy(),
     )
     largest = float(logs.max())
     if largest == -math.inf:
         return (0.0,) * len(row)
     log_norm = largest + math.log(float(np.linalg.norm(np.exp(logs - largest))))
     log_denominator = np.logaddexp(log_norm, math.log(epsilon) if epsilon else -math.inf)
-    return tuple(float(v) for v in np.sign(gaussian) * np.exp(logs - log_denominator))
+    return tuple(
+        float(v)
+        for v in np.sign(np.asarray(gaussian, dtype=graph_numpy())) * np.exp(logs - log_denominator)
+    )
 
 
 @dataclass(frozen=True, slots=True)

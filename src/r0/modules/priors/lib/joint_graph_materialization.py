@@ -10,6 +10,7 @@ from r0.modules.priors.lib.functional_causal_evaluation import sample_functional
 from r0.modules.priors.lib.functional_causal_node import FunctionalCausalNode
 from r0.modules.priors.lib.functional_prefix import FunctionalPrefix
 from r0.modules.priors.lib.generator_snapshot import GeneratorSnapshot
+from r0.modules.priors.lib.graph_precision import graph_precision
 from r0.modules.priors.lib.joint_function_plans import JointFunctionPlan
 from r0.modules.priors.lib.joint_function_realization import materialize_joint_function
 from r0.modules.priors.lib.joint_graph_admission import admit_joint_graph
@@ -28,6 +29,7 @@ from r0.modules.priors.lib.joint_root_realization import (
     RootFunctionRealization,
     materialize_joint_root,
 )
+from r0.modules.priors.lib.linear_versions import FP32_LINEAR
 from r0.modules.priors.lib.materialized_joint_graph import MaterializedJointGraph
 from r0.modules.priors.lib.materialized_parent_graph import MaterializedParentGraph
 from r0.modules.priors.lib.parent_composition_plans import (
@@ -73,9 +75,13 @@ def materialize_joint_graph(
     ] = []
     receipts: list[GraphCalibrationReceipt] = []
     parent_receipts: list[ParentCalibrationReceipt] = []
-    with ledger.transactions({name: staged[name] for name in ("raw", "calibration", "fit")}) as (
-        streams,
-        capture,
+    fp32 = request.task.version == FP32_LINEAR
+    with (
+        graph_precision(request.task.version),
+        ledger.transactions({name: staged[name] for name in ("raw", "calibration", "fit")}) as (
+            streams,
+            capture,
+        ),
     ):
         for i, node in enumerate(plan.nodes):
             mechanism = node.mechanism
@@ -113,6 +119,7 @@ def materialize_joint_graph(
                     start = len(capture.freeze())
                     values = sample_functional_prefix(
                         prefix,
+                        fp32=fp32,
                         rng=streams["calibration"],
                         owner=("graph", "construction", f"node:{node_index}", role),
                         capture=capture,
@@ -153,6 +160,7 @@ def materialize_joint_graph(
                     start = len(capture.freeze())
                     population = sample_functional_prefix(
                         prefix,
+                        fp32=fp32,
                         rng=streams["calibration"],
                         owner=("graph", "construction", f"node:{i}", "function-fit"),
                         capture=capture,
@@ -205,6 +213,7 @@ def materialize_joint_graph(
                     pipeline_plans[i],
                     registry.decisions,
                     (*nodes[:-1], bare),
+                    fp32=fp32,
                     rows=request.calibration_rows,
                     streams=streams,
                     capture=capture,

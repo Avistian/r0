@@ -5,6 +5,7 @@ from dataclasses import dataclass
 import numpy as np
 
 from r0.modules.priors.lib.causal_limits import CausalLimits
+from r0.modules.priors.lib.graph_precision import graph_distribution
 from r0.modules.priors.lib.joint_matrix_plans import JointMatrixPlan
 from r0.modules.priors.lib.joint_point_realization import frozen_matrix, materialize_joint_points
 from r0.modules.priors.lib.joint_sampling_records import JointSamplingRecord
@@ -222,7 +223,7 @@ def materialize_joint_matrix(
                     capture,
                     owner=plan.operation,
                     role="matrix-normals",
-                    distribution="normal",
+                    distribution=graph_distribution("normal"),
                     shape=(b, n, m),
                     parameters=(),
                 )
@@ -240,7 +241,7 @@ def materialize_joint_matrix(
                         capture,
                         owner=plan.operation,
                         role="matrix-normals",
-                        distribution="normal",
+                        distribution=graph_distribution("normal"),
                         shape=(b, n, m),
                         parameters=(),
                     )
@@ -254,7 +255,7 @@ def materialize_joint_matrix(
                 capture,
                 owner=plan.operation,
                 role="left-factor",
-                distribution="normal",
+                distribution=graph_distribution("normal"),
                 shape=(b, n, k),
                 parameters=(),
             )
@@ -266,7 +267,7 @@ def materialize_joint_matrix(
                 capture,
                 owner=plan.operation,
                 role="right-factor",
-                distribution="normal",
+                distribution=graph_distribution("normal"),
                 shape=(b, k, m),
                 parameters=(),
             )
@@ -287,7 +288,7 @@ def materialize_joint_matrix(
                     capture,
                     owner=plan.operation,
                     role="kernel-sign-normals",
-                    distribution="normal",
+                    distribution=graph_distribution("normal"),
                     shape=(b, n, m),
                     parameters=(),
                 )
@@ -322,7 +323,7 @@ def materialize_joint_matrix(
                         capture,
                         owner=plan.operation,
                         role="transform-jitter",
-                        distribution="normal",
+                        distribution=graph_distribution("normal"),
                         shape=(b, n, m),
                         parameters=(),
                     ),
@@ -334,7 +335,7 @@ def materialize_joint_matrix(
             capture,
             owner=plan.operation,
             role="normalization-jitter",
-            distribution="normal",
+            distribution=graph_distribution("normal"),
             shape=(b, n, m),
             parameters=(),
         )

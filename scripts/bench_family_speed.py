@@ -41,6 +41,8 @@ def worker(case: dict[str, Any]) -> dict[str, Any]:
         and case["family"] != "analytic/gp"
     ):
         version = "linear-row-chunked-v1"
+    if case.get("float32"):
+        version = "linear-fp32-v1"
     request = g.dataset_family_request(
         task=p.LinearRecipe(version=version),
         shape=p.TabICLShapeOptions(
@@ -82,6 +84,10 @@ def worker(case: dict[str, Any]) -> dict[str, Any]:
                 "dtype": str(array.dtype),
                 "shape": list(array.shape),
             }
+    if case.get("float32"):
+        for name, info in hashes.items():
+            if info["dtype"].startswith("float") and info["dtype"] != "float32":
+                raise RuntimeError(f"FP32 request widened {name} to {info['dtype']}")
     hashed = time.monotonic()
     archive: dict[str, Any] = {"status": "NOT_RUN"}
     if not case["hash_only"]:
@@ -103,7 +109,7 @@ def worker(case: dict[str, Any]) -> dict[str, Any]:
         "status": "COMPLETED",
         "training_eligible": item.training_eligible,
         "actual_shape": list(task.inputs.shape),
-        **({"task_version": version} if case.get("row_chunked") else {}),
+        **({"task_version": version} if case.get("row_chunked") or case.get("float32") else {}),
         "array_hashes": hashes,
         "recipe_sha256": hashlib.sha256(task.recipe_json.encode()).hexdigest(),
         "source_task_id": task.source_task_id,
@@ -209,6 +215,9 @@ def main() -> None:
     parser.add_argument(
         "--wide-linear", action="store_true", help="Use linear-production-v2 above 256 features"
     )
+    parser.add_argument(
+        "--float32", action="store_true", help="Use the linear-fp32-v1 task profile"
+    )
     parser.add_argument("--hash-only", action="store_true")
     parser.add_argument("--out", type=Path)
     args = parser.parse_args()
@@ -284,6 +293,8 @@ def main() -> None:
                 )
                 if args.wide_linear and features > 256:
                     case["wide_linear"] = True
+                if args.float32:
+                    case["float32"] = True
                 result = run_case(case, args.timeout)
                 results.append(result)
                 report["cases"].append(result)

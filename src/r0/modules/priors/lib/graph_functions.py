@@ -9,7 +9,7 @@ import torch
 from r0.modules.priors.lib.exact_gp import GaussianProcessRecipe
 from r0.modules.priors.lib.generate import recipe_from_dict
 from r0.modules.priors.lib.kernels import kernel_covariance
-from r0.modules.priors.lib.linear_versions import LINEAR_SIGNALS
+from r0.modules.priors.lib.linear_versions import FP32_LINEAR, LINEAR_SIGNALS
 from r0.modules.priors.lib.signals import (
     combine_signals,
     component_inputs,
@@ -28,8 +28,8 @@ def _normalize(
         parameters = {"expected_signal_variance": card["expected_signal_variance"]}
         formula = "raw signal (recorded coefficients already have unit L2 norm)"
     else:
-        signal = (raw - torch.tensor(card["center"], dtype=torch.float64)) / torch.tensor(
-            card["scale"], dtype=torch.float64
+        signal = (raw - torch.tensor(card["center"], dtype=raw.dtype)) / torch.tensor(
+            card["scale"], dtype=raw.dtype
         )
         parameters = {
             key: card[key] for key in ("center", "scale", "normalization", "calibration_rows")
@@ -41,7 +41,7 @@ def _normalize(
 
 def analytic_steps(card: dict[str, Any], x: torch.Tensor, add: Callable[..., None]) -> torch.Tensor:
     def tensor(key: str) -> torch.Tensor:
-        return torch.tensor(card[key], dtype=torch.float64)
+        return torch.tensor(card[key], dtype=x.dtype)
 
     version = card["version"]
     parents = ["inputs"]
@@ -232,7 +232,8 @@ def gp_steps(
     recipe = recipe_from_dict(recipe_record)
     if not isinstance(recipe, GaussianProcessRecipe):
         raise ValueError("direct GP graph requires its original GP recipe")
-    support = np.asarray(card["support"], dtype=np.float64)
+    dtype = np.float32 if recipe.task.version == FP32_LINEAR else np.float64
+    support = np.asarray(card["support"], dtype=dtype)
     task_indices = np.asarray(card["task_support_indices"], dtype=np.int64)[list(indices)]
     selected = support[task_indices]
     for i, kernel in enumerate(recipe.kernels):
@@ -286,7 +287,7 @@ def gp_steps(
     )
     eigenvalues, vectors = np.linalg.eigh(covariance)
     factor = (vectors * np.sqrt(np.maximum(eigenvalues, 0))) @ vectors.T
-    normals = np.asarray(card["standard_normal"], dtype=np.float64)
+    normals = np.asarray(card["standard_normal"], dtype=dtype)
     add(
         "normals",
         "Saved joint standard normals",

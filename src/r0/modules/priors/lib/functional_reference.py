@@ -8,6 +8,7 @@ from r0.modules.priors.lib.exogenous import sample_exogenous
 from r0.modules.priors.lib.frozen_function_evaluation import evaluate_admitted_function
 from r0.modules.priors.lib.functional_causal import FunctionalCausalRecipe
 from r0.modules.priors.lib.functional_causal_evaluation import functional_rng
+from r0.modules.priors.lib.linear_versions import FP32_LINEAR
 from r0.modules.priors.lib.node_pipeline import PipelineEvaluation
 from r0.modules.priors.lib.signal_noise import signal_noise_scale
 from r0.modules.priors.lib.source_root_base import functional_root_values
@@ -34,7 +35,7 @@ def evaluate_functional_reference(
         not isinstance(cast(object, recipe), FunctionalCausalRecipe)
         or type(inputs) is not torch.Tensor
         or inputs.ndim != 2
-        or inputs.dtype != torch.float64
+        or inputs.dtype != (torch.float32 if recipe.task.version == FP32_LINEAR else torch.float64)
         or inputs.device.type not in ("cpu", "cuda")
         or inputs.shape[1] != recipe.task.features
         or not 1 <= inputs.shape[0] <= 20000
@@ -63,7 +64,11 @@ def evaluate_functional_reference(
     for index, node in enumerate(recipe.nodes):
         if node.root is not None:
             root = functional_root_values(
-                node.root, recipe.task.rows, rng("root-base", index), limits=recipe.limits
+                node.root,
+                recipe.task.rows,
+                rng("root-base", index),
+                limits=recipe.limits,
+                fp32=inputs.dtype == torch.float32,
             )
             argument = torch.tensor(root[row : row + 1], dtype=inputs.dtype, device=inputs.device)
             argument = argument.expand(len(inputs), -1)
@@ -76,7 +81,12 @@ def evaluate_functional_reference(
         state = pipeline.before_noise(output) if pipeline else output
         if reference == "original-row":
             raw = sample_exogenous(
-                node.exogenous, recipe.task.rows, node.function.output_width, rng, index
+                node.exogenous,
+                recipe.task.rows,
+                node.function.output_width,
+                rng,
+                index,
+                fp32=inputs.dtype == torch.float32,
             )
             innovation = torch.tensor(raw[row : row + 1], dtype=inputs.dtype, device=inputs.device)
             state = (

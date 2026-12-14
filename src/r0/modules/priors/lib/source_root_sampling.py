@@ -1,5 +1,7 @@
 """Atomic finite root emissions with raw integers retained before transformations."""
 
+from typing import Literal, overload
+
 import numpy as np
 from numpy.typing import NDArray
 
@@ -12,15 +14,42 @@ from r0.modules.priors.lib.source_root_laws import SourceRootLaw
 _DEFAULT_LIMITS = CausalLimits()
 
 
+@overload
 def draw_source_root(
     law: SourceRootLaw,
     *,
     rows: int,
+    fp32: Literal[False] = False,
     rng: np.random.Generator,
     capture: RawDrawLedger | None = None,
     limits: CausalLimits = _DEFAULT_LIMITS,
     owner: tuple[str, ...] = ("source-root",),
-) -> NDArray[np.float64]:
+) -> NDArray[np.float64]: ...
+
+
+@overload
+def draw_source_root(
+    law: SourceRootLaw,
+    *,
+    rows: int,
+    fp32: bool,
+    rng: np.random.Generator,
+    capture: RawDrawLedger | None = None,
+    limits: CausalLimits = _DEFAULT_LIMITS,
+    owner: tuple[str, ...] = ("source-root",),
+) -> NDArray[np.float32 | np.float64]: ...
+
+
+def draw_source_root(
+    law: SourceRootLaw,
+    *,
+    rows: int,
+    fp32: bool = False,
+    rng: np.random.Generator,
+    capture: RawDrawLedger | None = None,
+    limits: CausalLimits = _DEFAULT_LIMITS,
+    owner: tuple[str, ...] = ("source-root",),
+) -> NDArray[np.float32 | np.float64]:
     if type(law) is not SourceRootLaw or type(limits) is not CausalLimits:
         raise ValueError("root emission requires frozen law and limits")
     if type(rows) is not int or not 1 <= rows < 2**63:
@@ -42,10 +71,10 @@ def draw_source_root(
     if capture is not None and type(capture) is not RawDrawLedger:
         raise ValueError("root capture must be a raw draw ledger")
     ledger = capture if capture is not None else RawDrawLedger()
-    declarations = source_root_draw_specs(law, rows, owner)
+    declarations = source_root_draw_specs(law, rows, owner, fp32=fp32)
     ledger.admit_draws(rng, tuple(declarations))
     with ledger.transaction(rng) as (stream, staged):
-        output = np.empty((rows, width), dtype=np.float64)
+        output = np.empty((rows, width), dtype=np.float32 if fp32 else np.float64)
         for column, (coordinate, spec) in enumerate(
             zip(law.coordinates, declarations, strict=True)
         ):
@@ -74,7 +103,7 @@ def draw_source_root(
 
 
 def source_root_draw_specs(
-    law: SourceRootLaw, rows: int, owner: tuple[str, ...]
+    law: SourceRootLaw, rows: int, owner: tuple[str, ...], *, fp32: bool = False
 ) -> tuple[RawDrawSpec, ...]:
     """Declare complete root emissions for enclosing preallocation admission."""
     validate_path(owner)
@@ -90,6 +119,8 @@ def source_root_draw_specs(
             if family == "zipf"
             else "random"
         )
+        if fp32 and distribution in ("normal", "random", "choice"):
+            distribution += "-fp32"
         parameters = (
             (
                 ("count", len(coordinate.probabilities)),

@@ -3,11 +3,14 @@
 import math
 from dataclasses import replace
 
+import numpy as np
+
 from r0.modules.priors.lib.activation_sampling import finite_number
 from r0.modules.priors.lib.causal_limits import CausalLimits
 from r0.modules.priors.lib.frozen_function_primitives import FrozenLinearFunction
 from r0.modules.priors.lib.functional_causal import FunctionalCausalRecipe
 from r0.modules.priors.lib.functional_causal_node import FunctionalCausalNode
+from r0.modules.priors.lib.linear_versions import FP32_LINEAR
 from r0.modules.priors.lib.network_recipe import NetworkRecipe
 
 _DEFAULT = CausalLimits()
@@ -41,12 +44,17 @@ def score_ensemble_recipe(
     if len(weights) != len(members) or any(not finite_number(w) for w in weights):
         raise ValueError("ensemble requires one finite weight per member")
     try:
-        denominator = math.fsum(weights) if reduction == "mean" else 1.0
+        if members[0].task.version == FP32_LINEAR:
+            denominator = (
+                np.sum(weights, dtype=np.float32) if reduction == "mean" else np.float32(1)
+            )
+        else:
+            denominator = math.fsum(weights) if reduction == "mean" else 1.0
     except OverflowError as exc:
         raise ValueError("ensemble weight sum overflows") from exc
     if denominator == 0 or not math.isfinite(denominator):
         raise ValueError("mean ensemble requires a finite nonzero weight sum")
-    coefficients = tuple(w / denominator for w in weights)
+    coefficients = tuple(float(w / denominator) for w in weights)
     if any(not math.isfinite(w) for w in coefficients):
         raise ValueError("normalized ensemble weights overflow")
     recipes = tuple(m.runtime if isinstance(m, NetworkRecipe) else m for m in members)

@@ -1,6 +1,7 @@
 """Source-bound standalone direct forests with explicit ordered-row ownership."""
 
 from dataclasses import dataclass
+from typing import Any, cast
 
 import numpy as np
 
@@ -9,6 +10,7 @@ from r0.modules.priors.lib.exact_frozen_record import exact_frozen_equal
 from r0.modules.priors.lib.generation_errors import GenerationResourceError
 from r0.modules.priors.lib.generator_snapshot import snapshot_generator
 from r0.modules.priors.lib.linear import LinearRecipe
+from r0.modules.priors.lib.linear_versions import FP32_LINEAR
 from r0.modules.priors.lib.mixed_feature_population import (
     MixedFeaturePlan,
     MixedFeaturePopulation,
@@ -52,6 +54,7 @@ class DirectForestRecipe:
             or type(self.features) is not MixedFeaturePlan
             or type(self.limits) is not CausalLimits
             or type(self.raw_limits) is not RawDrawLimits
+            or self.plan.fp32 != self.features.fp32
             or self.plan.output_width != 1
             or any(type(v) is not int for v in (self.rows, self.context_rows, self.split))
             or not 16 <= self.rows <= 20000
@@ -64,10 +67,25 @@ class DirectForestRecipe:
         self.admit()
         self.task.__post_init__()
 
+    @staticmethod
+    def bind_precision(task: LinearRecipe, fields: dict[str, Any]) -> None:
+        if task.version != FP32_LINEAR:
+            return
+        for key, legacy, single in (
+            ("plan", "recursive-forest-plan-v1", "recursive-forest-plan-fp32-v1"),
+            ("features", "mitra-mixed-feature-plan-r0-v1", "mitra-mixed-feature-plan-fp32-v1"),
+        ):
+            item = fields.setdefault(key, {})
+            if isinstance(item, dict):
+                controls = cast(dict[str, Any], item)
+                if controls.get("version", legacy) == legacy:
+                    controls["version"] = single
+
     @property
     def task(self) -> LinearRecipe:
         classes = self.plan.classes
         return LinearRecipe(
+            version=FP32_LINEAR if self.plan.fp32 else "linear-v1",
             rows=self.rows,
             context_rows=self.context_rows,
             split=self.split,

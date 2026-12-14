@@ -20,6 +20,8 @@ def construct_network(
             raise ValueError("authored network controls require a frozen architecture")
     else:
         raw = dict(fields.pop("network_prior"))
+        if task.get("version") == "linear-fp32-v1":
+            raw["version"] = "network-sampling-fp32-v1"
         declared = raw.pop("limits", asdict(limits))
         if declared != asdict(limits):
             raise ValueError("network construction limits must match caller exploration limits")

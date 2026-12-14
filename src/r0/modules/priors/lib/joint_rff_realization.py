@@ -7,6 +7,7 @@ import numpy as np
 from r0.modules.priors.lib.activation_sampling import finite_number
 from r0.modules.priors.lib.causal_limits import CausalLimits
 from r0.modules.priors.lib.frozen_function_primitives import FrozenRFFFunction
+from r0.modules.priors.lib.graph_precision import graph_distribution, graph_numpy
 from r0.modules.priors.lib.joint_function_admission import admit_rff_function
 from r0.modules.priors.lib.joint_function_plans import JointFunctionPlan
 from r0.modules.priors.lib.joint_matrix_realization import bind_weight_batch
@@ -28,28 +29,28 @@ def rff_equation(
     weights: WeightVector | None = None,
 ) -> FrozenRFFFunction:
     a = dict(plan.parameters)["a"]
-    values = np.asarray(uniform, dtype=np.float64)
+    values = np.asarray(uniform, dtype=graph_numpy())
     frequencies = np.clip(values, 1e-6, 1 - 1e-6) ** (1 / (1 - a)) - 1
     if dict(plan.parameters)["product_kernel"] is False:
         assert directions is not None
         assert factor is not None
         assert weights is not None
-        normals = np.asarray(directions, dtype=np.float64)
+        normals = np.asarray(directions, dtype=graph_numpy())
         magnitude = np.abs(normals).max(axis=0)
         if np.any(magnitude == 0):
             raise ValueError("zero Fourier direction; construction was not retried")
         scaled = normals / magnitude
         unit = scaled / np.sqrt(np.square(scaled).sum(axis=0))
-        gaussian = np.asarray(factor, dtype=np.float64)
-        vector = np.asarray(weights.values(), dtype=np.float64)
+        gaussian = np.asarray(factor, dtype=graph_numpy())
+        vector = np.asarray(weights.values(), dtype=graph_numpy())
         with np.errstate(over="ignore", invalid="ignore"):
             transform = gaussian * vector[:, None] * dict(plan.parameters)["scale"]
             frequencies = transform @ (unit * frequencies)
         if not np.isfinite(frequencies).all():
             raise ValueError("nonfinite Fourier construction; task was not retried")
     phases = tuple(float(2 * np.pi * p) for p in phase)
-    scaled_coefficients = np.asarray(coefficients, dtype=np.float64) / np.sqrt(
-        plan.prior.frequencies
+    scaled_coefficients = np.asarray(coefficients, dtype=graph_numpy()) / np.sqrt(
+        graph_numpy()(plan.prior.frequencies)
     )
     return FrozenRFFFunction(frozen_matrix(frequencies), phases, frozen_matrix(scaled_coefficients))
 
@@ -138,7 +139,7 @@ def materialize_joint_rff(
                 capture,
                 owner=plan.operation,
                 role="frequency-uniforms",
-                distribution="random",
+                distribution=graph_distribution("random"),
                 shape=(i if product else 1, k),
                 parameters=(),
             )
@@ -151,7 +152,7 @@ def materialize_joint_rff(
                     capture,
                     owner=plan.operation,
                     role="frequency-directions",
-                    distribution="normal",
+                    distribution=graph_distribution("normal"),
                     shape=(i, k),
                     parameters=(),
                 )
@@ -162,7 +163,7 @@ def materialize_joint_rff(
                     capture,
                     owner=plan.operation,
                     role="frequency-factor",
-                    distribution="normal",
+                    distribution=graph_distribution("normal"),
                     shape=(i, i),
                     parameters=(),
                 )
@@ -178,7 +179,7 @@ def materialize_joint_rff(
                 capture,
                 owner=plan.operation,
                 role="phase-uniforms",
-                distribution="random",
+                distribution=graph_distribution("random"),
                 shape=(k,),
                 parameters=(),
             )
@@ -189,7 +190,7 @@ def materialize_joint_rff(
                 capture,
                 owner=plan.operation,
                 role="fourier-coefficients",
-                distribution="normal",
+                distribution=graph_distribution("normal"),
                 shape=(k, o),
                 parameters=(),
             )

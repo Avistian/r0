@@ -56,6 +56,17 @@ def state_digest(rng: np.random.Generator, limit: int = 1024**2) -> str:
     return hashlib.sha256(raw).hexdigest()
 
 
+_SINGLE = {
+    "cauchy-fp32",
+    "student_t-fp32",
+    "normal-fp32",
+    "uniform-fp32",
+    "random-fp32",
+    "gamma-fp32",
+    "choice-fp32",
+}
+
+
 def draw_arguments(
     distribution: str, shape: tuple[int, ...], parameters: tuple[tuple[str, Any], ...]
 ) -> dict[str, Any]:
@@ -72,6 +83,9 @@ def draw_arguments(
     args = dict(parameters)
     if len(args) != len(parameters):
         raise ValueError("raw draw parameters must have distinct names")
+    single = distribution in _SINGLE
+    if single:
+        distribution = distribution.removesuffix("-fp32")
     expected: dict[str, set[str]] = {
         "normal": set(),
         "cauchy": set(),
@@ -142,7 +156,8 @@ def draw_arguments(
             not finite_number(v) or v < 0 for v in probabilities
         ):
             raise ValueError("raw choice probabilities must be a finite nonnegative vector")
-        if not math.isclose(math.fsum(probabilities), 1.0, rel_tol=1e-10, abs_tol=1e-10):
+        tolerance = 1e-6 if single else 1e-10
+        if not math.isclose(math.fsum(probabilities), 1.0, rel_tol=tolerance, abs_tol=tolerance):
             raise ValueError("raw choice probabilities must sum to one")
     return args
 
@@ -154,6 +169,29 @@ def numpy_draw(
     parameters: tuple[tuple[str, Any], ...],
 ) -> NDArray[Any]:
     args = draw_arguments(distribution, shape, parameters)
+    if distribution in ("student_t-fp32", "cauchy-fp32"):
+        # Cauchy is Student t with one degree of freedom.
+        half = np.float32(args.get("df", 1.0)) / 2
+        normal = rng.standard_normal(size=shape, dtype=np.float32)
+        gamma = rng.standard_gamma(float(half), size=shape, dtype=np.float32)
+        with np.errstate(divide="ignore", invalid="ignore"):
+            return np.asarray(normal / np.sqrt(gamma / half))
+    if distribution == "normal-fp32":
+        return rng.standard_normal(size=shape, dtype=np.float32)
+    if distribution == "random-fp32":
+        return rng.random(size=shape, dtype=np.float32)
+    if distribution == "uniform-fp32":
+        low, high = np.float32(args["low"]), np.float32(args["high"])
+        if not low < high:
+            raise ValueError("raw uniform bounds collapse at FP32 precision")
+        return np.asarray(low + (high - low) * rng.random(size=shape, dtype=np.float32))
+    if distribution == "gamma-fp32":
+        return rng.standard_gamma(args["concentration"], size=shape, dtype=np.float32)
+    if distribution == "choice-fp32":
+        cumulative = np.cumsum(args["probabilities"], dtype=np.float32)
+        cumulative /= cumulative[-1]
+        draws = rng.random(size=shape, dtype=np.float32)
+        return np.asarray(np.searchsorted(cumulative, draws, side="right"), dtype=np.int64)
     if distribution == "normal":
         values = rng.normal(size=shape)
     elif distribution == "cauchy":
@@ -206,9 +244,16 @@ class RawDrawRecord:
         if self.version != "raw-draw-v1" or type(self.sequence) is not int or self.sequence < 0:
             raise ValueError("raw draw requires its version and nonnegative sequence")
         draw_arguments(self.distribution, self.shape, self.parameters)
-        integer = self.distribution in ("integers", "permutation", "choice", "zipf", "multinomial")
+        integer = self.distribution in (
+            "integers",
+            "permutation",
+            "choice",
+            "choice-fp32",
+            "zipf",
+            "multinomial",
+        )
         if (
-            self.dtype != ("<i8" if integer else "<f8")
+            self.dtype != ("<i8" if integer else "<f4" if self.distribution in _SINGLE else "<f8")
             or type(self.values) is not tuple
             or len(self.values) != math.prod(self.shape)
         ):
@@ -224,6 +269,8 @@ class RawDrawRecord:
             )
         if not valid:
             raise ValueError("raw draw values must be finite and match their numeric type")
+        if self.dtype == "<f4" and tuple(self.array().ravel().tolist()) != self.values:
+            raise ValueError("raw FP32 draw values must be exactly representable")
         if self.distribution == "zipf" and any(value < 1 for value in self.values):
             raise ValueError("raw Zipf samples must be positive integers")
         if self.distribution == "multinomial":

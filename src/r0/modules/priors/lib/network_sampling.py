@@ -41,6 +41,15 @@ def sample_network(
             parameters: tuple[tuple[str, Any], ...] = (),
             named: bool = False,
         ) -> NDArray[Any]:
+            if request.version == "network-sampling-fp32-v1" and law in (
+                "normal",
+                "uniform",
+                "random",
+                "gamma",
+                "cauchy",
+                "student_t",
+            ):
+                law += "-fp32"
             return capture.draw(
                 streams["named" if named else "raw"],
                 owner=("network",),

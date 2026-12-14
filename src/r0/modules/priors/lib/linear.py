@@ -9,7 +9,7 @@ import torch
 
 from r0.modules.episodes import TaskType
 from r0.modules.priors.lib import row_chunks
-from r0.modules.priors.lib.linear_versions import LINEAR_CONTROLS, WIDE_LINEAR
+from r0.modules.priors.lib.linear_versions import FP32_LINEAR, LINEAR_CONTROLS, WIDE_LINEAR
 from r0.modules.priors.lib.representatives import encode, record_fingerprint
 from r0.modules.priors.lib.targets import adapt_targets
 from r0.modules.priors.lib.training_task import TrainingTask
@@ -33,7 +33,9 @@ class LinearRecipe:
     def __post_init__(self) -> None:
         if self.version not in LINEAR_CONTROLS:
             raise ValueError("unsupported linear recipe version")
-        max_features = 512 if self.version in (WIDE_LINEAR, row_chunks.VERSION) else 256
+        max_features = (
+            512 if self.version in (WIDE_LINEAR, row_chunks.VERSION, FP32_LINEAR) else 256
+        )
         integers = (
             self.rows,
             self.features,
@@ -96,11 +98,16 @@ def generate_linear(
     def rng(*keys: object) -> np.random.Generator:
         return np.random.default_rng(int(record_fingerprint((stream, seed, task_id, keys)), 16))
 
+    dtype = np.float32 if recipe.version == FP32_LINEAR else np.float64
+
     # Stable per-column streams preserve active inputs when nuisance columns are added.
     order = rng("active").permutation(recipe.signal_features)
     outputs = recipe.classes if recipe.task_type == "multiclass" else 1
     weights = np.column_stack(
-        [rng("weights", channel).normal(size=recipe.signal_features) for channel in range(outputs)]
+        [
+            rng("weights", channel).standard_normal(size=recipe.signal_features, dtype=dtype)
+            for channel in range(outputs)
+        ]
     )
     weights[order[recipe.active_features :], :] = 0
     weights /= np.linalg.norm(weights, axis=0)
@@ -135,7 +142,9 @@ def generate_linear(
                 "seed": seed,
                 "task_id": task_id,
                 "execution": {
-                    "implementation": "r0.priors.linear-v1",
+                    "implementation": "r0.priors.linear-fp32-v1"
+                    if recipe.version == FP32_LINEAR
+                    else "r0.priors.linear-v1",
                     "device": device,
                     "python": platform.python_version(),
                     "numpy": np.__version__,
