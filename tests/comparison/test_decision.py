@@ -53,7 +53,6 @@ def packet(root: Path) -> DOC:
         "draws": {
             "native": 1200,
             "history": 2400,
-            "revised-split": 1200,
             "nine-wide": 1200,
             "equal-weight": 1152,
         },
@@ -84,7 +83,7 @@ def decide(root: Path, doc: DOC, monkeypatch: pytest.MonkeyPatch, *, fixture: bo
     return result
 
 
-def test_probe_prices_all_five_without_authorizing_spend(
+def test_probe_prices_all_four_without_authorizing_spend(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     doc = packet(tmp_path)
@@ -92,10 +91,10 @@ def test_probe_prices_all_five_without_authorizing_spend(
     assert result["status"] == "PRICED"
     assert result["launch_authorized"] is False
     assert result["tables_per_second"] == 4
-    assert result["estimated_screen_with_probe_usd"] == 16
+    assert result["estimated_screen_with_probe_usd"] == 13
     update_cost(tmp_path, doc["probe"], seconds=300)
     assert decide(tmp_path, doc, monkeypatch)["reason"] == "REPRICE_SLOW_PROBE"
-    update_cost(tmp_path, doc["probe"], seconds=200, usd_per_hour=20)
+    update_cost(tmp_path, doc["probe"], seconds=200, usd_per_hour=25)
     assert decide(tmp_path, doc, monkeypatch)["reason"] == "SCREEN_OVER_BUDGET"
     update_cost(tmp_path, doc["probe"], status="ESTIMATED")
     assert decide(tmp_path, doc, monkeypatch)["status"] == "INVALID"
@@ -203,7 +202,7 @@ def test_one_vote_per_task_and_inclusive_slice_guard(
     assert result["status"] == "SELECTED"
     assert result["winner"] == "history"
     assert result["S1"]["history"]["primary"] == pytest.approx(0.52)
-    assert result["observed_screen_with_probe_usd"] == 11
+    assert result["observed_screen_with_probe_usd"] == 9
     doc["S1"]["history"] = run_record(tmp_path, "history", (0.479, 0.6, 0.6))
     assert decide(tmp_path, doc, monkeypatch)["reason"] == "KEEP_NATIVE"
 
@@ -227,7 +226,7 @@ def test_every_arm_at_the_boundary_needs_second_approval_and_distinct_seed(
     assert result["status"] == "HOLD"
     assert result["reason"] == "S2_NEEDS_SECOND_OK"
     assert result["s2_required"] == sorted(doc["draws"])
-    assert result["estimated_s2_usd"] == 15
+    assert result["estimated_s2_usd"] == 12
     approve(doc, result)
     assert decide(tmp_path, doc, monkeypatch)["reason"] == "S2_OVER_BUDGET"
     doc["s2_approval"]["ceiling_usd"] = 20
@@ -239,27 +238,22 @@ def test_every_arm_at_the_boundary_needs_second_approval_and_distinct_seed(
     assert decide(tmp_path, doc, monkeypatch)["status"] == "INVALID"
 
 
-def test_second_seed_mean_then_draws_then_hold(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
+def test_second_seed_mean_then_draws(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     doc = screen(tmp_path)
-    for name, value in (("history", 0.6), ("revised-split", 0.59), ("nine-wide", 0.59)):
+    for name, value in (("history", 0.6), ("nine-wide", 0.59)):
         doc["S1"][name] = run_record(tmp_path, name, (value,) * 3)
     result = decide(tmp_path, doc, monkeypatch)
-    assert result["s2_required"] == ["history", "nine-wide", "revised-split"]
+    assert result["s2_required"] == ["history", "nine-wide"]
     doc["S2"] = {a: run_record(tmp_path, a, (0.6,) * 3, 36702) for a in result["s2_required"]}
     assert decide(tmp_path, doc, monkeypatch)["reason"] == "S2_NEEDS_SECOND_OK"
     approve(doc, result)
     tied = decide(tmp_path, doc, monkeypatch)
-    assert tied["status"] == "HOLD"
-    assert tied["tied"] == ["nine-wide", "revised-split"]
-    doc["S2"]["nine-wide"] = run_record(tmp_path, "nine-wide", (0.5,) * 3, 36702)
-    assert decide(tmp_path, doc, monkeypatch)["winner"] == "revised-split"
+    assert tied["winner"] == "nine-wide"
     doc["S2"]["history"] = run_record(tmp_path, "history", (0.65,) * 3, 36702)
     result = decide(tmp_path, doc, monkeypatch)
     assert result["winner"] == "history"
     assert result["means"]["history"] == 0.625
-    update_cost(tmp_path, doc["S2"]["history"], observed_usd=7)
+    update_cost(tmp_path, doc["S2"]["history"], observed_usd=9)
     assert decide(tmp_path, doc, monkeypatch)["reason"] == "S2_OVER_BUDGET"
 
 
@@ -333,11 +327,11 @@ def test_invalid_denominators_excluded_consistently(
     assert result["scored_counts"]["binary"] == before["scored_counts"]["binary"] - 1
 
 
-def test_five_funded_arms_required(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+def test_four_funded_arms_required(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     doc = screen(tmp_path)
-    update_cost(tmp_path, doc["S1"]["native"], observed_usd=56)
+    update_cost(tmp_path, doc["S1"]["native"], observed_usd=58)
     assert decide(tmp_path, doc, monkeypatch)["reason"] == "KEEP_NATIVE"
-    update_cost(tmp_path, doc["S1"]["native"], observed_usd=56.01)
+    update_cost(tmp_path, doc["S1"]["native"], observed_usd=58.01)
     assert decide(tmp_path, doc, monkeypatch)["reason"] == "SCREEN_OVER_BUDGET"
     del doc["S1"]["native"]["receipt"]
     assert decide(tmp_path, doc, monkeypatch)["status"] == "INVALID"
@@ -459,3 +453,18 @@ def test_unlinked_packet_cannot_rank_an_arm(
     assert "proof" in result["reason"]
     doc["probe"]["proof"] = "proof.json"
     assert decide(tmp_path, doc, monkeypatch)["status"] == "INVALID"
+
+
+def test_drop_duplicate_arm_and_enforce_total_cap(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    doc = screen(tmp_path)
+    doc["draws"]["revised-split"] = 1200
+    assert decide(tmp_path, doc, monkeypatch)["status"] == "INVALID"
+    doc = screen(tmp_path)
+    for arm in ("history", "nine-wide"):
+        doc["S1"][arm] = run_record(tmp_path, arm, (0.6,) * 3)
+    update_cost(tmp_path, doc["S1"]["native"], observed_usd=57)
+    result = decide(tmp_path, doc, monkeypatch)
+    approve(doc, result)
+    assert decide(tmp_path, doc, monkeypatch)["reason"] == "S2_OVER_BUDGET"

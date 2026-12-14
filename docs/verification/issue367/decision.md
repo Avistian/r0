@@ -1,4 +1,10 @@
 # #367 · Offline screening and tie decisions
+**PROPOSED protocol approved by Piotr.** The current comparison uses four
+arms. Revised split remains in the historical inventories only. Piotr
+reported a **MEASURED** overlap of 9,879 out of 10,000 tables with Nine-wide.
+The **MODELED** allowance per arm is (USD 65 minus observed probe cost)
+divided by four. S2 needs separate approval within the same total.
+See the [operator runbook](operator/RUNBOOK.md) for the execution order.
 
 [decide.py](../../../scripts/mixture367/decide.py) reads local JSON and
 writes a fresh report. It never submits jobs. Every result includes
@@ -44,7 +50,7 @@ the original file bytes. Every entry, including the probe, requires
 1. **Price before screening.** Supply `probe` with `receipt` and
    `receipt_sha256`, plus `draws` mapping each arm to its frozen
    prep draws per inventory. Use `native` 1,200, `history` 2,400,
-   `revised-split` 1,200, `nine-wide` 1,200 and `equal-weight` 1,152.
+   `nine-wide` 1,200 and `equal-weight` 1,152.
    Preserve every proposal and refusal in the preparation ledger.
    Stop on shortages. Never retry into a complete panel or substitute
    another family. The probe receipt records
@@ -54,11 +60,11 @@ the original file bytes. Every entry, including the probe, requires
    `rate_source` and `extra_usd_per_run` for costs outside the timed
    updates. Use the same qualified small learner and host for all
    arms. Price each 10,000-table run by scaling elapsed time from
-   800 tables, then adding extras. The five runs plus the observed
+   800 tables, then adding extras. The four runs plus the observed
    probe must fit $65. Below 3 tables/s, HOLD for repricing. A shorter
    test cannot decide the 2,500-update comparison. A `PRICED` result
    still needs operator review.
-2. **Screen.** Use training seed 36701 for every arm. Add `S1` with exactly those five arm keys. Each entry
+2. **Screen.** Use training seed 36701 for every arm. Add `S1` with exactly those four arm keys. Each entry
    contains `evaluation`, `evaluation_sha256`, `receipt` and
    `receipt_sha256`. Use the Step 0d CLI output for the final
    checkpoint. Each cost receipt supplies `status="MEASURED"`, `arm`,
@@ -75,7 +81,7 @@ the original file bytes. Every entry, including the probe, requires
    Add `S2` in the same format as `S1` for exactly the requested arms,
    with training seed 36702 for all of them. The seed reservation grants
    no spending authority. Both estimated and observed
-   S2 cost must fit that separate approval. The approval reference is
+   S2 cost must fit that separate approval and the remaining $65 total budget. The approval reference is
    recorded by the operator and bound to the screening packet hash.
 
 ## Bind each entry to retained evidence
@@ -158,7 +164,7 @@ establish different kinds of evidence.
   compatibility and feasibility unverified. Keep TabPFN descriptive.
 - [#32 v2](../issue32-v2/README.md) records the learning and recovery
   protocol. The [checkpoint-order fix](https://github.com/Avistian/r0/pull/356)
-  addresses clock rollback. Neither measures the five new 4,096-row arms.
+  addresses clock rollback. Neither measures the four new 4,096-row arms.
 - The [#34 receipt](../issue34/receipt.json) explicitly says
   `fixture-only`. The [gate exercise](../issue34/decisions.txt) tests
   rejection and durable claims. Neither establishes live authorization,
@@ -166,7 +172,7 @@ establish different kinds of evidence.
 - [#366 handoff](../issue366/handoff.md) preserves the paired CPU findings
   and unresolved coverage and cost gaps. Its 1,024-row candidate results
   cannot establish transfer at 4,096 rows. Retain the exploratory
-  open-data leaders separately from the five screening arms.
+  open-data leaders separately from the four screening arms.
 
 A mechanical selection here is specific to the TabArena development
 panel. Family substitution, held-out mechanism and independent challenge

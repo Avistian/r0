@@ -13,7 +13,6 @@ from pathlib import Path
 DRAWS = {
     "native": 1200,
     "history": 2400,
-    "revised-split": 1200,
     "nine-wide": 1200,
     "equal-weight": 1152,
 }
@@ -230,7 +229,7 @@ def read_runs(root, records, result):
 
 def select(packet, root, result, observed, per_arm):
     screen = packet["S1"]
-    require(set(screen) == set(DRAWS), "need all five screening arms")
+    require(set(screen) == set(DRAWS), "need all four screening arms")
     phases = {"S1": screen}
     if "S2" in packet:
         phases["S2"] = packet["S2"]
@@ -278,7 +277,7 @@ def select(packet, root, result, observed, per_arm):
     )
     ceiling = number(approval["ceiling_usd"], positive=True)
     observed_s2 = costs.get("S2", 0)
-    if max(observed_s2, price) > ceiling:
+    if max(observed_s2, price) > min(ceiling, CAP - total):
         return dict(result, status="HOLD", reason="S2_OVER_BUDGET")
     if "S2" not in packet:
         return dict(result, status="HOLD", reason="S2_RESULTS_REQUIRED")
@@ -325,13 +324,14 @@ def _calculate(packet, root):
     hourly = number(probe["usd_per_hour"], positive=True)
     speed = 800 / seconds
     per_arm = 10000 * seconds * hourly / (800 * 3600) + number(probe["extra_usd_per_run"])
-    estimate = observed + 5 * per_arm
+    estimate = observed + len(DRAWS) * per_arm
     result = dict(
         status="PRICED",
         tables_per_second=float(speed),
         probe_receipt_sha256=identity(packet["probe"]["receipt_sha256"]),
         estimated_screen_with_probe_usd=float(estimate),
         observed_probe_usd=float(observed),
+        available_per_arm_usd=float((CAP - observed) / len(DRAWS)),
         estimated_per_arm_usd=float(per_arm),
         screen_cap_usd=65,
         draws=draws,
