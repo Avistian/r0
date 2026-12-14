@@ -50,6 +50,7 @@ HASHES
 # Upload the panel. Require all hashes to round-trip.
 # paid python scripts/stage_tabarena_panel.py --out "$TABLES"
 
+# PROPOSED default reads back metadata and up to 100 payloads. Append --verify full for all.
 # Execute shows Hashing, Upload and Verify. Wait for VERIFIED before training.
 pool() { python "$K/upload_pool.py" --arm "$1" --pool "$2/$1/pool" "${@:3}"; }
 # Inspect the native manifest, then publish only that pool.
@@ -169,7 +170,7 @@ PY
 }
 # Enter a tied arm and review the new publication. Confirm its hash independently.
 # read -rp "Tied arm: " arm && prepare_s2 "$arm" && read -rp "Approved publication SHA: " S2_PIN
-# Upload only the reviewed S2 pool to the separate volume. Expect hash equality.
+# Upload only the reviewed S2 pool to the separate volume. Expect VERIFIED after the selected readback.
 # paid pool "$arm" "$S2BASE" --s2 --s2-sha256 "$S2_PIN" --execute
 # Run, score and record the tie-break. Repeat from the arm prompt for each remaining tied arm.
 # paid screen_arm S2 "$arm" "$S2BASE" --s2 --s2-sha256 "$S2_PIN"

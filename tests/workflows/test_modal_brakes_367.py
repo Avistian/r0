@@ -15,16 +15,17 @@ def digest(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 
 
-def fixture_pool(tmp_path: Path, seed: int = 36701) -> tuple[Path, Path]:
+def fixture_pool(tmp_path: Path, seed: int = 36701, *, count: int = 1) -> tuple[Path, Path]:
     root = tmp_path / "native/pool"
     ready = root / "ready"
     ready.mkdir(parents=True)
     (root / "selection.jsonl").write_bytes(b"{}\n")
-    identity = "1" * 64
-    (ready / f"{identity}.npz").write_bytes(b"sample")
-    (ready / "schedule.json").write_text(
-        json.dumps({"tasks": [{"identity": identity, "size": 6, "sha256": digest(b"sample")}]})
-    )
+    tasks: list[dict[str, str | int]] = []
+    for i in range(count):
+        identity = f"{i:064x}"
+        (ready / f"{identity}.npz").write_bytes(b"sample")
+        tasks.append({"identity": identity, "size": 6, "sha256": digest(b"sample")})
+    (ready / "schedule.json").write_text(json.dumps({"tasks": tasks}))
     pub = root / "published.json"
     pub.write_text(
         json.dumps(
@@ -227,3 +228,68 @@ def test_failed_batch_never_claims_upload_or_verification_finished(
     assert "Verify" not in err
     assert "100%" not in err.split("Upload", 1)[1]
     assert "ETA" in err.split("Upload", 1)[1]
+
+
+def test_pool_samples_pinned_payloads_and_checks_all_metadata(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    upload = importlib.import_module("mixture367.upload_pool")
+    root, pins = fixture_pool(tmp_path, count=200)
+    args = ["--pool", str(root), "--arm", "native", "--execute"]
+    monkeypatch.setenv("I_APPROVED_PAID_RUN", "yes")
+    fake = FakeVolume()
+    upload.main(args, pins=pins, uploader=fake)
+    out, err = capsys.readouterr()
+    assert len(fake.files) == 204
+    assert len(fake.read) == 104
+    assert {
+        "pool/manifest.sha256",
+        "pool/published.json",
+        "pool/selection.jsonl",
+        "pool/ready/schedule.json",
+    } <= fake.read
+    assert "204/204" in err
+    assert "104/104" in err.splitlines()[-1]
+    assert "VERIFIED" in out
+    assert "sampled 100/200 payloads" in out
+    replay = FakeVolume()
+    upload.main(args, pins=pins, uploader=replay)
+    assert replay.read == fake.read
+
+
+def test_full_readback_catches_corruption_outside_the_sample(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    upload = importlib.import_module("mixture367.upload_pool")
+    root, pins = fixture_pool(tmp_path, count=101)
+    args = ["--pool", str(root), "--arm", "native", "--execute"]
+    monkeypatch.setenv("I_APPROVED_PAID_RUN", "yes")
+    fake = FakeVolume()
+    upload.main(args, pins=pins, uploader=fake)
+    capsys.readouterr()
+    (missed,) = fake.files.keys() - fake.read
+    with pytest.raises(ValueError, match="download"):
+        upload.main([*args, "--verify", "full"], pins=pins, uploader=FakeVolume(missed))
+    assert "VERIFIED" not in capsys.readouterr().out
+    full = FakeVolume()
+    upload.main([*args, "--verify", "full"], pins=pins, uploader=full)
+    assert full.read == full.files.keys()
+    assert "105 files" in capsys.readouterr().out
+
+
+def test_corrupt_sampled_payload_refuses_verification(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    upload = importlib.import_module("mixture367.upload_pool")
+    root, pins = fixture_pool(tmp_path, count=120)
+    args = ["--pool", str(root), "--arm", "native", "--execute"]
+    monkeypatch.setenv("I_APPROVED_PAID_RUN", "yes")
+    fake = FakeVolume()
+    upload.main(args, pins=pins, uploader=fake)
+    capsys.readouterr()
+    sampled = next(name for name in fake.read if name.endswith(".npz"))
+    with pytest.raises(ValueError, match="download"):
+        upload.main(args, pins=pins, uploader=FakeVolume(sampled))
+    out, err = capsys.readouterr()
+    assert "VERIFIED" not in out
+    assert "100%" not in err.split("Verify", 1)[1]

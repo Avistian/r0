@@ -71,9 +71,21 @@ Use `native`, `history`, `nine-wide` or `equal-weight`. Revised split is exclude
 arm=native
 # Print the local manifest and destination. This is the default mode.
 python scripts/mixture367/upload_pool.py --arm "$arm" --pool "$POOLS/$arm/pool" --dry-run
-# After approval, upload and check every downloaded file against its local SHA-256.
+# After approval, upload the entire pool and verify a sample by default.
 # approved && python scripts/mixture367/upload_pool.py --arm "$arm" --pool "$POOLS/$arm/pool" --execute
 ```
+
+**PROPOSED** default `--verify sample` hashes every local file and uploads the
+whole pool. It reads back the manifest, publication, ledger, schedule, any
+extra files and up to 100 distinct scheduled payloads. The publication pin
+seeds the sample so repeated checks cover the same files. The Verify bar
+counts only the files chosen for readback. The final `VERIFIED` line reports
+the sampled count whenever some payloads were skipped.
+
+An unsampled transfer error may surface only when the trainer validates the
+payload, after paid work begins. Append `--verify full` to the upload command
+to read back every file before training. Choose the mode before starting
+the upload. Do not upload again to verify an existing volume.
 
 The existing `paid pool native "$POOLS" --execute` call shows three progress
 bars on stderr. **Hashing** checks local files. **Upload** advances after
