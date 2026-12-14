@@ -33,7 +33,7 @@ def fixture() -> e.Episode:
 def test_compact_decode_matches_scalar_cells_and_exact_dictionary_integers(tmp_path: Path) -> None:
     episode = fixture()
     path = tmp_path / "episode.npz"
-    d.write_episode(path, episode, available_bytes=100000)
+    d.write_episode(path, episode, available_bytes=100000, version="compact-episode-v1")
     assert d.read_episode(path) == episode
     result = d.read_compact_episode(path)
     view = result.predictor_view()

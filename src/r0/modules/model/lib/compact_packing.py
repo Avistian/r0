@@ -1,6 +1,5 @@
 """Array packing with the scalar reference's context fitting and typed semantics."""
 
-import math
 from typing import TYPE_CHECKING
 
 import numpy as np
@@ -8,40 +7,20 @@ import torch
 from numpy.typing import NDArray
 
 from r0.modules.episodes import CompactPredictorView
-from r0.modules.model.lib.compact_numeric import pack_float_columns
+from r0.modules.model.lib.compact_numeric import pack_column, timestamp_offset
 from r0.modules.model.lib.contracts import LearnerConfig
 
 if TYPE_CHECKING:
     from r0.modules.model.lib.preprocessing import Packed
 
 
-def fit(values: NDArray[np.float64]) -> tuple[float, float]:
-    if not values.size:
-        return 0.0, 1.0
-    magnitude = float(np.max(np.abs(values)))
-    if magnitude == 0:
-        return 0.0, 1.0
-    scaled = values / magnitude
-    # Keep correctly rounded, sorted summation rather than substituting mean/std.
-    center = math.fsum(np.sort(scaled).tolist()) / len(scaled)
-    variance = math.fsum(np.sort(np.float_power(scaled - center, 2)).tolist()) / len(scaled)
-    location, scale = center * magnitude, math.sqrt(variance) * magnitude
-    return location, scale if scale > 0 else 1.0
-
-
-def normalize(values: NDArray[np.float64], location: float, scale: float) -> NDArray[np.float64]:
-    with np.errstate(over="ignore", invalid="ignore", divide="ignore"):
-        difference = values - location
-        result = difference / scale
-        overflow = ~np.isfinite(difference)
-        result[overflow] = values[overflow] / scale - location / scale
-    return result
-
-
-def numeric_column(view: CompactPredictorView, j: int) -> tuple[NDArray[np.float64], int | float]:
+def numeric_column(view: CompactPredictorView, j: int) -> tuple[NDArray[np.float32], int | float]:
     feature, c = view.features[j], view.context_count
     values, tags = view.values[:, j], view.tags[:, j]
-    result = np.array(values, copy=True)
+    with np.errstate(over="ignore"):
+        result = np.array(values, dtype=np.float32, copy=True)
+    if feature.kind in ("continuous", "count", "binary") and (tags <= 1).all():
+        return result, 0
     integer = tags == 2
     indices = values[integer].astype(np.intp)
     used = np.unique(indices)
@@ -55,7 +34,7 @@ def numeric_column(view: CompactPredictorView, j: int) -> tuple[NDArray[np.float
         mapping = {value: i for i, value in enumerate(feature.order)}
         observed = tags != 0
         codes = values[observed].astype(np.intp)
-        lookup = np.zeros(len(view.strings), dtype=np.float64)
+        lookup = np.zeros(len(view.strings), dtype=np.float32)
         for k in np.unique(codes):
             lookup[k] = mapping[view.strings[int(k)]]
         result[observed] = lookup[codes]
@@ -74,20 +53,26 @@ def numeric_column(view: CompactPredictorView, j: int) -> tuple[NDArray[np.float
                 for k, first in zip(keys, firsts, strict=True)
             )
             origin = min(candidates, key=lambda pair: (pair[0], pair[1]))[0] if candidates else 0
-            # Float cells obey Python's float/int mixed subtraction. Integer
-            # dictionary entries subtract exact integers before conversion.
-            if np.any(tags == 1):
-                result[tags == 1] = values[tags == 1] - float(origin)
+            float_cells = tags == 1
+            if float_cells.any():
+                with np.errstate(over="ignore"):
+                    result[float_cells] = np.fromiter(
+                        (float(timestamp_offset(float(v), origin)) for v in values[float_cells]),
+                        dtype=np.float32,
+                    )
         if integer.any():
-            lookup = np.zeros(len(view.strings), dtype=np.float64)
+            lookup = np.zeros(len(view.strings), dtype=np.float32)
             try:
-                for k, number in integers.items():
-                    lookup[k] = float(number - origin if feature.kind == "timestamp" else number)
+                with np.errstate(over="ignore"):
+                    for k, number in integers.items():
+                        lookup[k] = float(
+                            timestamp_offset(number, origin)
+                            if feature.kind == "timestamp"
+                            else number
+                        )
             except OverflowError as error:
                 raise ValueError("numeric input exceeds float64 range") from error
             result[integer] = lookup[indices]
-    if not np.isfinite(result[tags != 0]).all():
-        raise ValueError("numeric input exceeds float64 range")
     result[tags == 0] = 0
     return result, origin
 
@@ -95,7 +80,7 @@ def numeric_column(view: CompactPredictorView, j: int) -> tuple[NDArray[np.float
 def pack_compact(
     view: CompactPredictorView, config: LearnerConfig, device: torch.device
 ) -> "Packed":
-    from r0.modules.model.lib.preprocessing import KINDS, Packed
+    from r0.modules.model.lib.preprocessing import KINDS, Packed, pack_targets
 
     c, n, f = view.context_count, view.row_count, len(view.features)
     if config.execution_profile == "a100-v1" and n > 60_000:
@@ -108,11 +93,7 @@ def pack_compact(
     categories = np.zeros((n, f), dtype=np.int64)
     states = np.asarray(view.tags == 0, dtype=np.int64)
     records: list[dict[str, object]] = []
-    dense = pack_float_columns(view, numbers, states)
     for j, feature in enumerate(view.features):
-        if j in dense:
-            records.append(dense[j])
-            continue
         observed = view.tags[:, j] != 0
         if feature.kind == "categorical":
             codes = view.values[observed, j].astype(np.intp)
@@ -142,41 +123,20 @@ def pack_compact(
             )
             continue
         values, origin = numeric_column(view, j)
-        location, scale = fit(values[:c][observed[:c]])
-        x = normalize(values[observed], location, scale)
-        clipped = ~np.isfinite(x) | (np.abs(x) > 1e4)
-        saturated = np.flatnonzero(observed)[clipped]
-        x[clipped] = np.copysign(1e4, x[clipped])
-        numbers[observed, j] = x
-        all_missing = not bool(observed[:c].any())
-        if all_missing:
-            states[observed, j] = 2
         records.append(
-            dict(
-                name=feature.name,
-                kind=feature.kind,
-                origin=origin,
-                location=location,
-                scale=scale,
-                all_missing=all_missing,
-                saturated_rows=[view.row_ids[int(k)] for k in saturated],
-                saturation=1e4,
+            pack_column(
+                values,
+                observed,
+                c,
+                view.row_ids,
+                feature.name,
+                feature.kind,
+                origin,
+                numbers[:, j],
+                states[:, j],
             )
         )
-    location, scale = 0.0, 1.0
-    if view.task_type == "regression":
-        ys = np.asarray(view.context_targets, dtype=np.float64)
-        location, scale = fit(ys)
-        targets = normalize(ys, location, scale)
-        if not np.isfinite(targets).all() or bool((np.abs(targets) > 1e4).any()):
-            raise ValueError("context target normalization exceeds supported range")
-        tensor = torch.asarray(targets.astype(np.float32)).unsqueeze(-1).to(device)
-    else:
-        tensor = torch.tensor(
-            [view.classes.index(str(y)) for y in view.context_targets],
-            dtype=torch.long,
-            device=device,
-        )
+    tensor, location, scale = pack_targets(view, device)
     return Packed(
         view,
         torch.asarray(numbers).to(device),

@@ -5,9 +5,11 @@ from collections import Counter
 from dataclasses import dataclass, replace
 from typing import cast
 
+import numpy as np
 import torch
 
 from r0.modules.episodes import CompactPredictorView, Feature, PredictorView, Row, Value
+from r0.modules.model.lib.compact_numeric import fit, normalize, pack_column, timestamp_offset
 from r0.modules.model.lib.contracts import InputMask, LearnerConfig
 
 KINDS = ("continuous", "count", "binary", "categorical", "ordinal", "timestamp")
@@ -41,8 +43,6 @@ def restrict(
     view: PredictorView | CompactPredictorView, mask: InputMask
 ) -> PredictorView | CompactPredictorView:
     if isinstance(view, CompactPredictorView):
-        import numpy as np
-
         c = selected(mask.context, view.context_count)
         q = selected(mask.queries, view.row_count - view.context_count)
         f = selected(mask.features, len(view.features))
@@ -75,37 +75,34 @@ def restrict(
     )
 
 
-def fit_scale(values: list[float]) -> tuple[float, float]:
-    if not values:
-        return 0.0, 1.0
-    # Scale before summation/squaring so finite extreme context does not overflow.
-    magnitude = max(abs(v) for v in values)
-    if magnitude == 0:
-        return 0.0, 1.0
-    scaled = [v / magnitude for v in values]
-    center = math.fsum(sorted(scaled)) / len(scaled)
-    variance = math.fsum(sorted((v - center) ** 2 for v in scaled)) / len(scaled)
-    location = center * magnitude
-    scale = math.sqrt(variance) * magnitude
-    return location, scale if scale > 0 else 1.0
+def pack_targets(
+    view: PredictorView | CompactPredictorView, device: torch.device
+) -> tuple[torch.Tensor, float, float]:
+    if view.task_type != "regression":
+        classes = torch.tensor(
+            [view.classes.index(str(y)) for y in view.context_targets],
+            dtype=torch.long,
+            device=device,
+        )
+        return classes, 0.0, 1.0
 
-
-def normalized(value: float, location: float, scale: float) -> float:
-    # Divide before subtracting when the ordinary difference overflows.
-    difference = value - location
-    result = difference / scale if math.isfinite(difference) else value / scale - location / scale
-    return result
+    with np.errstate(over="ignore"):
+        ys = np.asarray(view.context_targets, dtype=np.float32)
+    if not np.isfinite(ys).all():
+        raise ValueError("context target exceeds float32 range")
+    center, scale = fit(ys)
+    targets = normalize(ys, center, scale)
+    if not np.isfinite(targets).all() or bool((np.abs(targets) > 1e4).any()):
+        raise ValueError("context target normalization exceeds supported range")
+    return torch.asarray(targets).unsqueeze(-1).to(device), float(center), float(scale)
 
 
 def numeric_value(value: Value, feature: Feature, origin: int | float) -> float:
     if feature.kind == "ordinal":
         return float(feature.order.index(cast(str, value)))
     number = cast(int | float, value)
-    # Subtract exact integers BEFORE float conversion (nanosecond timestamps).
-    if feature.kind == "timestamp":
-        number = number - origin
     try:
-        result = float(number)
+        result = float(timestamp_offset(number, origin) if feature.kind == "timestamp" else number)
     except OverflowError as error:
         raise ValueError("numeric input exceeds float64 range") from error
     if not math.isfinite(result):
@@ -133,9 +130,11 @@ def pack(
     if len(view.classes) > config.max_classes:
         raise ValueError("declared class count exceeds configured cap")
     rows = view.context + view.queries
-    numbers = [[0.0] * f for _ in rows]
+    numbers = np.zeros((len(rows), f), dtype=np.float32)
+    row_ids = tuple(row.id for row in rows)
     categories = [[0] * f for _ in rows]
-    states = [[0] * f for _ in rows]  # 0 observed, 1 missing, 2 all-missing context
+    # 0 observed, 1 missing, 2 all-missing context
+    states = np.zeros((len(rows), f), dtype=np.int64)
     records: list[dict[str, object]] = []
     for j, feature in enumerate(view.features):
         observed = [row.values[j] for row in view.context if row.values[j] is not None]
@@ -162,53 +161,36 @@ def pack(
         origin: int | float = 0
         if feature.kind == "timestamp" and observed:
             origin = min(cast(list[int | float], observed))
-        context_values = [numeric_value(value, feature, origin) for value in observed]
-        location, scale = fit_scale(context_values)
-        clipped: list[str] = []
-        for i, row in enumerate(rows):
-            value = row.values[j]
-            if value is None:
-                states[i][j] = 1
-                continue
-            if not observed:
-                states[i][j] = 2
-            x = normalized(numeric_value(value, feature, origin), location, scale)
-            # Named, row-local saturation. Never refit or clip other queries on failure.
-            if not math.isfinite(x) or abs(x) > 1e4:
-                clipped.append(row.id)
-                x = math.copysign(1e4, x)
-            numbers[i][j] = x
+        with np.errstate(over="ignore"):
+            values = np.fromiter(
+                (
+                    numeric_value(row.values[j], feature, origin)
+                    if row.values[j] is not None
+                    else 0
+                    for row in rows
+                ),
+                dtype=np.float32,
+            )
+        present = np.fromiter((row.values[j] is not None for row in rows), dtype=np.bool_)
         records.append(
-            dict(
-                name=feature.name,
-                kind=feature.kind,
-                origin=origin,
-                location=location,
-                scale=scale,
-                all_missing=not observed,
-                saturated_rows=clipped,
-                saturation=1e4,
+            pack_column(
+                values,
+                present,
+                c,
+                row_ids,
+                feature.name,
+                feature.kind,
+                origin,
+                numbers[:, j],
+                states[:, j],
             )
         )
-    location, scale = 0.0, 1.0
-    if view.task_type == "regression":
-        ys = [float(y) for y in view.context_targets]
-        location, scale = fit_scale(ys)
-        target_values = [normalized(y, location, scale) for y in ys]
-        if any(not math.isfinite(y) or abs(y) > 1e4 for y in target_values):
-            raise ValueError("context target normalization exceeds supported range")
-        targets = torch.tensor(target_values, dtype=torch.float32, device=device).unsqueeze(-1)
-    else:
-        targets = torch.tensor(
-            [view.classes.index(str(y)) for y in view.context_targets],
-            dtype=torch.long,
-            device=device,
-        )
+    targets, location, scale = pack_targets(view, device)
     return Packed(
         view,
-        torch.tensor(numbers, dtype=torch.float32, device=device),
+        torch.asarray(numbers).to(device),
         torch.tensor(categories, dtype=torch.long, device=device),
-        torch.tensor(states, dtype=torch.long, device=device),
+        torch.asarray(states).to(device),
         torch.tensor([KINDS.index(ft.kind) for ft in view.features], device=device),
         targets,
         location,

@@ -6,6 +6,7 @@ from dataclasses import replace
 from pathlib import Path
 from typing import Any, cast
 
+import numpy as np
 import pytest
 import torch
 
@@ -357,3 +358,124 @@ def test_wide_a100_packing_never_clips_columns(tmp_path: Path, width: int) -> No
         else:
             packed = m.pack_input(view, config, torch.device("cpu"))
             assert packed.numeric.shape == (3, 512)
+
+
+def test_numeric_features_round_before_context_fit_and_saturate_only_outliers(
+    tmp_path: Path,
+) -> None:
+    # Consecutive integers collapse at 2**24 in binary32. Both observed context
+    # rows therefore yield a constant column, with unit fallback scale.
+    base = 2**24
+    episode = Episode(
+        "rounding",
+        "features",
+        "regression",
+        (Feature("float", "continuous"), Feature("integer", "count")),
+        (
+            Row("a", (float(base), base)),
+            Row("b", (float(base + 1), base + 1)),
+            Row("missing", (None, None)),
+        ),
+        (1.0, 2.0, 3.0),
+        (Row("near", (float(base + 2), base + 2)), Row("far", (-1e12, 10**12))),
+        (1.0, 2.0),
+    )
+    compact = _compact(episode, tmp_path / "rounding.npz")
+    for view in (episode.predictor_view(), compact.predictor_view()):
+        packed = m.pack_input(view, _config(), torch.device("cpu"))
+        _bits(
+            packed.numeric,
+            torch.tensor([[0.0, 0.0], [0.0, 0.0], [0.0, 0.0], [2.0, 2.0], [-1e4, 1e4]]),
+        )
+        assert packed.state[2].numpy().tolist() == [1, 1]
+        for record in cast(list[dict[str, Any]], packed.record["features"]):
+            assert (record["location"], record["scale"]) == (base, 1.0)
+            assert record["saturated_rows"] == ["far"]
+
+
+def test_regression_labels_round_to_fp32_before_context_scaling(tmp_path: Path) -> None:
+    episode = replace(_mixed(), context_targets=(2**24, 2**24 + 1) * 4)
+    compact = _compact(episode, tmp_path / "labels.npz")
+    for view in (episode.predictor_view(), compact.predictor_view()):
+        packed = m.pack_input(view, _config(), torch.device("cpu"))
+        assert (packed.location, packed.scale) == (2**24, 1.0)
+        _bits(packed.targets, torch.zeros((8, 1), dtype=torch.float32))
+
+
+def test_mixed_timestamp_origin_preserves_integer_offsets_before_fp32(tmp_path: Path) -> None:
+    base = 10**18
+    episode = Episode(
+        "timestamps",
+        "mixed",
+        "regression",
+        (Feature("time", "timestamp", unit="ns", timezone="UTC"),),
+        (Row("a", (float(base),)), Row("b", (base + 2,))),
+        (1.0, 3.0),
+        (Row("middle", (base + 1,)),),
+        (2.0,),
+    )
+    compact = _compact(episode, tmp_path / "time.npz")
+    for view in (episode.predictor_view(), compact.predictor_view()):
+        packed = m.pack_input(view, _config(), torch.device("cpu"))
+        _bits(packed.numeric[:, 0], torch.tensor([-1.0, 1.0, 0.0]))
+
+
+def test_query_beyond_fp32_range_saturates_even_with_large_context_scale(tmp_path: Path) -> None:
+    episode = Episode(
+        "overflow",
+        "query",
+        "regression",
+        (Feature("value", "continuous"),),
+        (Row("a", (-1e38,)), Row("b", (1e38,))),
+        (1.0, 3.0),
+        (Row("high", (1e308,)), Row("low", (-1e308,))),
+        (2.0, 3.0),
+    )
+    compact = _compact(episode, tmp_path / "overflow.npz")
+    for view in (episode.predictor_view(), compact.predictor_view()):
+        packed = m.pack_input(view, _config(), torch.device("cpu"))
+        _bits(packed.numeric[:, 0], torch.tensor([-1.0, 1.0, 1e4, -1e4]))
+        record = cast(list[dict[str, Any]], packed.record["features"])[0]
+        assert record["saturated_rows"] == ["high", "low"]
+
+
+def test_fp32_compact_pack_preserves_exact_cells_integer_offsets_and_legacy_replay(
+    tmp_path: Path,
+) -> None:
+    episode = _mixed()
+    reference = m.pack_input(episode.predictor_view(), _config(), torch.device("cpu"))
+    new = _compact(episode, tmp_path / "fp32.npz")
+    assert new.diagnostic_document()["version"] == "compact-episode-fp32-v1"
+    assert new.predictor_view().values.dtype == np.float32
+    assert not new.predictor_view().values.flags.writeable
+    _same_packed(m.pack_input(new.predictor_view(), _config(), torch.device("cpu")), reference)
+
+    legacy = tmp_path / "legacy.npz"
+    d.write_episode(legacy, episode, available_bytes=1024**2, version="compact-episode-v1")
+    assert d.read_episode(legacy) == episode
+    old = d.read_compact_episode(legacy)
+    assert old.diagnostic_document()["version"] == "compact-episode-v1"
+    assert old.predictor_view().values.dtype == np.float64
+    _same_packed(m.pack_input(old.predictor_view(), _config(), torch.device("cpu")), reference)
+
+
+def test_pinned_fp32_transport_refuses_precision_loss_without_replacing_replay(
+    tmp_path: Path,
+) -> None:
+    episode = _mixed()
+    precise = replace(
+        episode, context=(Row("a", (0.1, *episode.context[0].values[1:])), *episode.context[1:])
+    )
+    path = tmp_path / "precise.npz"
+    compact = _compact(precise, path)
+    assert compact.predictor_view().values.dtype == np.float64
+    before = path.read_bytes()
+    with pytest.raises(ValueError, match="lossless"):
+        d.write_episode(path, precise, available_bytes=1024**2, version="compact-episode-fp32-v1")
+    with pytest.raises(ValueError, match="version"):
+        d.write_episode(path, episode, available_bytes=1024**2, version="compact-episode-v99")
+    assert path.read_bytes() == before
+    _same_packed(
+        m.pack_input(d.read_compact_episode(path).predictor_view(), _config(), torch.device("cpu")),
+        m.pack_input(precise.predictor_view(), _config(), torch.device("cpu")),
+    )

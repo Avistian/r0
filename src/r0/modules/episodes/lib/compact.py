@@ -22,7 +22,7 @@ def _targets(task_type: TaskType, classes: tuple[str, ...], targets: tuple[Targe
 class CompactPredictorView:
     task_type: TaskType
     features: tuple[Feature, ...]
-    _values: npt.NDArray[np.float64]
+    _values: npt.NDArray[np.float32 | np.float64]
     _tags: npt.NDArray[np.uint8]
     strings: tuple[str, ...]
     row_ids: tuple[str, ...]
@@ -36,7 +36,7 @@ class CompactPredictorView:
         self,
         task_type: TaskType,
         features: tuple[Feature, ...],
-        values: npt.NDArray[np.float64],
+        values: npt.NDArray[np.float32 | np.float64],
         tags: npt.NDArray[np.uint8],
         strings: tuple[str, ...],
         row_ids: tuple[str, ...],
@@ -58,7 +58,7 @@ class CompactPredictorView:
         self.__post_init__()
 
     @property
-    def values(self) -> npt.NDArray[np.float64]:
+    def values(self) -> npt.NDArray[np.float32 | np.float64]:
         return self._values.view()
 
     @property
@@ -98,7 +98,7 @@ class CompactPredictorView:
             raise ValueError("every context row must have a target")
         if (
             type(self._values) is not np.ndarray
-            or self.values.dtype != np.float64
+            or self.values.dtype not in (np.dtype(np.float32), np.dtype(np.float64))
             or self.values.shape != (len(self.row_ids), len(features))
             or type(self._tags) is not np.ndarray
             or self.tags.dtype != np.uint8
@@ -106,7 +106,7 @@ class CompactPredictorView:
         ):
             raise ValueError("invalid compact episode arrays")
         # Own immutable bytes, not a read-only flag on caller-owned mutable memory.
-        values = np.frombuffer(self.values.tobytes(order="C"), dtype=np.float64).reshape(
+        values = np.frombuffer(self.values.tobytes(order="C"), dtype=self.values.dtype).reshape(
             self.values.shape
         )
         tags = np.frombuffer(self.tags.tobytes(order="C"), dtype=np.uint8).reshape(self.tags.shape)
@@ -228,7 +228,11 @@ class CompactEpisode:
     def diagnostic_document(self) -> dict[str, Any]:
         view = self.view
         return dict(
-            version="compact-episode-v1",
+            version=(
+                "compact-episode-fp32-v1"
+                if view.values.dtype == np.float32
+                else "compact-episode-v1"
+            ),
             source_task_id=self.source_task_id,
             episode_id=self.episode_id,
             task_type=self.task_type,

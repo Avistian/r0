@@ -4,15 +4,17 @@ import pytest
 import torch
 
 from r0.modules.episodes import Episode, Feature, Row, TaskType
-from r0.modules.model import LearnerConfig, TinyLearner
+from r0.modules.model import LearnerConfig, TinyLearner, pack_input
 from r0.modules.priors import LinearRecipe, generate_linear
 from r0.modules.training import query_loss
 
 
-@pytest.mark.parametrize("task_type", ["regression", "binary", "multiclass"])
+@pytest.mark.parametrize(
+    ("task_type", "seed"), [("regression", 0), ("regression", 48), ("binary", 0), ("multiclass", 0)]
+)
 @pytest.mark.parametrize("typed", [False, True])
 def test_scaled_attention_matches_reference_predictions_and_gradients(
-    task_type: TaskType, typed: bool
+    task_type: TaskType, typed: bool, seed: int
 ) -> None:
     recipe = LinearRecipe(
         rows=16,
@@ -24,7 +26,7 @@ def test_scaled_attention_matches_reference_predictions_and_gradients(
         classes=0 if task_type == "regression" else 3 if task_type == "multiclass" else 2,
     )
     episodes: list[Episode] = [
-        generate_linear(recipe, seed=i, task_id=i).episode() for i in range(3)
+        generate_linear(recipe, seed=seed + i, task_id=i).episode() for i in range(3)
     ]
     if typed:
 
@@ -58,10 +60,21 @@ def test_scaled_attention_matches_reference_predictions_and_gradients(
         replace(model.config, execution_profile="a100-v1", attention_chunk_tokens=8),
         rng=torch.Generator().manual_seed(7),
     )
+    for episode in episodes:
+        view = episode.predictor_view()
+        ref = pack_input(view, model.config, torch.device("cpu"))
+        batched = pack_input(view, scaled.config, torch.device("cpu"))
+        assert torch.equal(ref.numeric, batched.numeric)
+        assert torch.equal(ref.targets, batched.targets)
+        assert (ref.location, ref.scale) == (batched.location, batched.scale)
     actual = scaled.forward_batch([e.predictor_view() for e in episodes])
+    # All heads accumulate FP32 roundoff across attention reductions.
+    # Near zero, allow 16 eps at unit scale while retaining the relative bound.
+    atol = 16 * torch.finfo(torch.float32).eps
+    value_atol = atol if task_type == "regression" else 1e-6
     for a, b in zip(actual, expected, strict=True):
-        torch.testing.assert_close(a.raw, b.raw, atol=1e-6, rtol=1e-5)
-        torch.testing.assert_close(a.values, b.values, atol=1e-6, rtol=1e-5)
+        torch.testing.assert_close(a.raw, b.raw, atol=atol, rtol=1e-5)
+        torch.testing.assert_close(a.values, b.values, atol=value_atol, rtol=1e-5)
     loss = torch.stack([query_loss(p, e) for p, e in zip(actual, episodes, strict=True)]).mean()
     loss.backward()  # pyright: ignore[reportUnknownMemberType] -- upstream torch stub
     for name, p in scaled.named_parameters():
