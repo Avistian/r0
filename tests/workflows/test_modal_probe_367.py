@@ -1,0 +1,321 @@
+"""Public #367 wrapper checks using generated receipts and an offline adapter."""
+
+import hashlib
+import importlib
+import json
+import sys
+from pathlib import Path
+
+import pytest
+
+sys.path.insert(0, str(Path(__file__).parents[2] / "scripts"))
+wrapper = importlib.import_module("mixture367.modal_probe")
+
+
+def test_no_argument_dry_run_needs_no_client(capsys: pytest.CaptureFixture[str]) -> None:
+    assert wrapper.main([]) == 0
+    plan = json.loads(capsys.readouterr().out)
+    assert plan["mode"] == "DRY_RUN"
+    assert plan["environment"] == "r0-367"
+    assert plan["gpu"] == "A100-80GB"
+    assert set(plan["read_only"]) == {"r0-367-pool-native", "r0-tabarena-v01"}
+    assert plan["commands"][0].startswith("python scripts/bench_a100_mfu.py --out ")
+    assert plan["commands"][0].endswith(" --scale small")
+    assert "pilot.operator_run(" in plan["commands"][1]
+    assert "probe=True, batch=4, log_every=10, seconds=1800" in plan["commands"][1]
+    assert float(plan["modeled_usd"]) < 2
+    assert set(plan["extra_cpu_usd"]) == {"0", "8", "16"}
+
+
+@pytest.mark.parametrize(
+    ("arguments", "reason"),
+    [
+        (["--batch", "8"], "diagnostic"),
+        (["--diagnostic-batch8"], "diagnostic"),
+        (["--arm", "history"], "native"),
+        (["--full-run", "--batch", "8", "--diagnostic-batch8"], "diagnostic"),
+        (["--s2"], "S2"),
+        (["--full-run", "--s2"], "S2"),
+        (["--s2-sha256", "0" * 64], "S2"),
+        (["--seconds", "0"], "seconds"),
+        (["--full-run", "--seconds", "0"], "seconds"),
+        (["--cores", "0"], "cores"),
+    ],
+)
+def test_invalid_plan(arguments: list[str], reason: str) -> None:
+    with pytest.raises(ValueError, match=reason):
+        wrapper.main(arguments)
+
+
+def test_diagnostic_has_separate_quote(capsys: pytest.CaptureFixture[str]) -> None:
+    wrapper.main(["--batch", "8", "--diagnostic-batch8"])
+    plan = json.loads(capsys.readouterr().out)
+    assert plan["diagnostic_batch8_usd"] == plan["modeled_usd"]
+    assert "batch=8" in plan["commands"][1]
+
+
+def test_revised_split_is_excluded() -> None:
+    with pytest.raises(SystemExit):
+        wrapper.main(["--full-run", "--arm", "revised-split"])
+
+
+def digest(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()
+
+
+def fixture(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, *, arm: str = "native", seed: int = 36701
+) -> list[str]:
+    pool = tmp_path / "pool"
+    (pool / "ready").mkdir(parents=True)
+    (pool / "selection.jsonl").write_text("")
+    schedule = json.dumps(dict(tasks=[0] * 10000, recipe="fixture", identity="one")).encode()
+    (pool / "ready/schedule.json").write_bytes(schedule)
+    pub = json.dumps(
+        dict(
+            version="pilot-367-schedule-v1",
+            status="READY",
+            arm=arm,
+            seed=seed,
+            window=32,
+            tasks=10000,
+            examples=10240000,
+            schedule=digest(schedule),
+            recipe="fixture",
+            identity="one",
+            ledger=digest(b""),
+        )
+    ).encode()
+    (pool / "published.json").write_bytes(pub)
+    pins = tmp_path / "pins.json"
+    pins.write_text(json.dumps({arm: digest(pub) if seed == 36701 else "0" * 64}))
+    audit = tmp_path / "result.json"
+    audit.write_text(
+        json.dumps(
+            dict(
+                status="PACKED",
+                publication=digest(pub),
+                arm=arm,
+                widths={"8": 10000},
+                launch_authorized=False,
+            )
+        )
+    )
+    monkeypatch.setattr(wrapper, "PINS", pins)
+    monkeypatch.setattr(wrapper, "LEDGER", tmp_path / "ledger.jsonl")
+    return [
+        "--pool",
+        str(pool),
+        "--audit",
+        str(audit),
+        "--audit-sha256",
+        digest(audit.read_bytes()),
+        "--out",
+        str(tmp_path / "receipt"),
+        "--spent-usd",
+        "0",
+        "--execute-paid-run",
+        "--arm",
+        arm,
+    ]
+
+
+def approved() -> dict[str, object]:
+    return dict(I_APPROVED_PAID_RUN="yes", MODAL_TOKEN_ID=object(), MODAL_TOKEN_SECRET=object())
+
+
+@pytest.mark.parametrize("key", ["I_APPROVED_PAID_RUN", "MODAL_TOKEN_ID", "MODAL_TOKEN_SECRET"])
+def test_missing_scope_fails_locally(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, key: str
+) -> None:
+    args = fixture(tmp_path, monkeypatch)
+    env = approved()
+    del env[key]
+    with pytest.raises(ValueError, match=key):
+        wrapper.main(args, env=env, provider=object())
+    assert not (tmp_path / "ledger.jsonl").exists()
+
+
+@pytest.mark.parametrize(
+    ("extra", "reason"),
+    [
+        (["--cores", "16"], "2 USD"),
+        (["--full-run"], "I_APPROVED_ARM_RUNS"),
+        (["--spent-usd", "64.9"], "65 USD"),
+        (["--spent-usd", "NaN"], "spent-usd"),
+        (["--spent-usd", "-1"], "spent-usd"),
+    ],
+)
+def test_preflight_guards(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, extra: list[str], reason: str
+) -> None:
+    args = fixture(tmp_path, monkeypatch)
+    with pytest.raises(ValueError, match=reason):
+        wrapper.main(args + extra, env=approved(), provider=object())
+
+
+@pytest.mark.parametrize(
+    "path",
+    ["pool/published.json", "result.json", "pool/selection.jsonl", "pool/ready/schedule.json"],
+)
+def test_changed_local_evidence_prevents_submission(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, path: str
+) -> None:
+    args = fixture(tmp_path, monkeypatch)
+    with (tmp_path / path).open("ab") as stream:
+        stream.write(b" ")
+    with pytest.raises(ValueError, match="digest|schedule|audit"):
+        wrapper.main(args, env=approved(), provider=object())
+
+
+class FakeProvider:
+    def __init__(self) -> None:
+        self.principal = "r0-367-run"
+        self.submissions: list[str] = []
+
+    def service_user(self) -> str:
+        return self.principal
+
+    def submit(self, plan: dict[str, object], audit: bytes, out: Path) -> None:
+        assert json.loads(audit)["arm"] == plan["arm"]
+        assert out.is_dir()
+        self.submissions.append(str(plan["arm"]))
+
+
+def test_personal_or_wrong_service_user_rejected(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    args = fixture(tmp_path, monkeypatch)
+    client = FakeProvider()
+    client.principal = "somebody-else"
+    with pytest.raises(ValueError, match="service user"):
+        wrapper.main(args, env=approved(), provider=client)
+    assert not client.submissions
+
+
+@pytest.mark.parametrize("arm", ["native", "history", "nine-wide", "equal-weight"])
+def test_full_execution_is_pinned_and_budgeted_once(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, arm: str, capsys: pytest.CaptureFixture[str]
+) -> None:
+    args = fixture(tmp_path, monkeypatch, arm=arm) + ["--full-run"]
+    env = dict(approved(), I_APPROVED_ARM_RUNS="yes")
+    client = FakeProvider()
+    assert wrapper.main(args, env=env, provider=client) == 0
+    plan = json.loads(capsys.readouterr().out)
+    assert plan["updates"] == 2500
+    assert len(plan["commands"]) == 1
+    assert "probe=False, batch=4" in plan["commands"][0]
+    assert plan["seed"] == 36701
+    assert client.submissions == [arm]
+    assert (tmp_path / "ledger.jsonl").is_file()
+    with pytest.raises(ValueError, match="fresh"):
+        wrapper.main(args, env=env, provider=client)
+    assert client.submissions == [arm]
+
+
+def test_s2_separate_approval_volume_and_cap(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    args = fixture(tmp_path, monkeypatch, arm="history", seed=36702)
+    pin = digest((tmp_path / "pool/published.json").read_bytes())
+    args += ["--full-run", "--s2", "--s2-sha256", pin]
+    env = dict(approved(), I_APPROVED_ARM_RUNS="yes")
+    client = FakeProvider()
+    with pytest.raises(ValueError, match="I_APPROVED_S2"):
+        wrapper.main(args, env=env, provider=client)
+    env["I_APPROVED_S2"] = "yes"
+    with pytest.raises(ValueError, match="65 USD"):
+        wrapper.main(args + ["--spent-usd", "64"], env=env, provider=client)
+    assert wrapper.main(args, env=env, provider=client) == 0
+    plan = json.loads(capsys.readouterr().out)
+    assert "r0-367-pool-history-s2" in plan["read_only"]
+    assert plan["seed"] == 36702
+    assert plan["publication"] == pin
+    assert client.submissions == ["history"]
+
+
+def test_failed_attempt_retains_reservation(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    args = fixture(tmp_path, monkeypatch) + ["--spent-usd", "62"]
+
+    class Failed(FakeProvider):
+        def submit(self, plan: dict[str, object], audit: bytes, out: Path) -> None:
+            raise TimeoutError
+
+    with pytest.raises(TimeoutError):
+        wrapper.main(args, env=approved(), provider=Failed())
+    client = FakeProvider()
+    with pytest.raises(ValueError, match="65 USD"):
+        wrapper.main(args + ["--out", str(tmp_path / "retry")], env=approved(), provider=client)
+    assert not client.submissions
+
+
+def test_token_info_is_checked_without_echo(capsys: pytest.CaptureFixture[str]) -> None:
+    provider = importlib.import_module("mixture367.probe_provider")
+    marker = digest(b"synthetic identity")
+    text = f"Token: {marker}\nService User: r0-367-run (fixture)\n"
+    assert provider.identify(text, marker) == "r0-367-run"
+    for other in (
+        text.replace("Service User:", "User:"),
+        text.replace(marker, "other"),
+        text + text,
+    ):
+        with pytest.raises(ValueError, match="service user"):
+            provider.identify(other, marker)
+    assert marker not in str(capsys.readouterr())
+
+
+def test_read_back_verified_files(tmp_path: Path) -> None:
+    provider = importlib.import_module("mixture367.probe_provider")
+    files = {
+        "measurement.json": b"{}",
+        "consumption-0/events.jsonl": b"event",
+        "training/attempts/a/trace.jsonl": b"step",
+        "training/checkpoints/step-002500/tensors.npz": b"checkpoint",
+    }
+
+    class Evidence:
+        def read_file(self, path: str) -> list[bytes]:
+            assert path.startswith("fixture/")
+            return [files[path.removeprefix("fixture/")]]
+
+    manifest = {k: digest(v) for k, v in files.items()}
+    provider.restore(Evidence(), "fixture", manifest, tmp_path)
+    for name, value in files.items():
+        assert (tmp_path / name).read_bytes() == value
+    with pytest.raises(ValueError, match="digest"):
+        provider.restore(Evidence(), "fixture", {"measurement.json": "0" * 64}, tmp_path / "bad")
+    with pytest.raises(ValueError, match="unsafe"):
+        provider.restore(Evidence(), "fixture", {"../escape": digest(b"")}, tmp_path)
+
+
+def test_abbreviated_paid_flag_never_executes() -> None:
+    with pytest.raises(SystemExit):
+        wrapper.main(["--execute"], provider=object(), env={})
+
+
+def test_s2_cannot_reuse_seed_one(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    args = fixture(tmp_path, monkeypatch)
+    pin = digest((tmp_path / "pool/published.json").read_bytes())
+    client = FakeProvider()
+    env = dict(approved(), I_APPROVED_ARM_RUNS="yes", I_APPROVED_S2="yes")
+    with pytest.raises(ValueError, match="seed"):
+        wrapper.main(args + ["--full-run", "--s2", "--s2-sha256", pin], env=env, provider=client)
+    assert not client.submissions
+
+
+def test_new_digest_does_not_authorize_wrong_audit(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    args = fixture(tmp_path, monkeypatch)
+    report = tmp_path / "result.json"
+    values = json.loads(report.read_bytes())
+    values["arm"] = "equal-weight"
+    report.write_text(json.dumps(values))
+    with pytest.raises(ValueError, match="packing audit"):
+        wrapper.main(
+            args + ["--audit-sha256", digest(report.read_bytes())],
+            env=approved(),
+            provider=object(),
+        )

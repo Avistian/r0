@@ -1,0 +1,200 @@
+"""Modal boundary used only after explicit operator approval and local validation."""
+
+import hashlib
+import importlib
+import json
+import os
+import re
+import subprocess
+import sys
+import tempfile
+from pathlib import Path, PurePosixPath
+
+ROOT = Path(__file__).resolve().parents[2]
+
+
+def identify(output, token_id):
+    """Refuse ambiguous output or authentication via a different active profile."""
+    ids = re.findall(r"^Token: (\S+)\s*$", output, re.MULTILINE)
+    users = re.findall(r"^Service User: (\S+) \([^()\n]+\)\s*$", output, re.MULTILINE)
+    if ids != [token_id] or len(users) != 1 or re.search("^User:", output, re.MULTILINE):
+        raise ValueError("could not verify the active service user")
+    return users[0]
+
+
+def service_user():
+    # The CLI displays the token ID. Keep both output streams private, even on failure.
+    try:
+        result = subprocess.run(
+            [sys.executable, "-m", "modal", "token", "info"],
+            env=dict(os.environ, NO_COLOR="1", COLUMNS="512"),
+            capture_output=True,
+            text=True,
+            timeout=30,
+        )
+    except (OSError, UnicodeError, subprocess.SubprocessError):
+        raise ValueError("service user check unavailable") from None
+    if result.returncode:
+        raise ValueError("service user check failed")
+    return identify(result.stdout, os.environ["MODAL_TOKEN_ID"])
+
+
+def restore(volume, key, manifest, out):
+    """Fetch only the declared run evidence, checking each file before publishing it."""
+    for name, expected in manifest.items():
+        relative = PurePosixPath(name)
+        if (
+            not relative.parts
+            or relative.is_absolute()
+            or ".." in relative.parts
+            or "\\" in name
+            or str(relative) != name
+            or not (out / name).resolve().is_relative_to(out.resolve())
+        ):
+            raise ValueError("unsafe evidence path")
+        target = out / name
+        target.parent.mkdir(parents=True, exist_ok=True)
+        digest = hashlib.sha256()
+        with tempfile.NamedTemporaryFile(dir=target.parent) as stream:
+            for chunk in volume.read_file(f"{key}/{name}"):
+                stream.write(chunk)
+                digest.update(chunk)
+            if digest.hexdigest() != expected:
+                raise ValueError("evidence digest mismatch")
+            stream.flush()
+            os.link(stream.name, target)
+
+
+def _image(modal, archive):
+    # Use the CUDA PyTorch distribution. The repo's uv lock deliberately selects CPU.
+    return (
+        modal.Image.debian_slim(python_version="3.12")
+        .apt_install("libgomp1")
+        .uv_pip_install(
+            "numpy==2.5.5",
+            "torch==2.15.0",
+            "scipy==1.18.1",
+            "scikit-learn==1.9.1",
+            "xgboost-cpu==3.4.1",
+            "lightgbm==4.7.0",
+            "pandas==3.1.1",
+            "pyarrow==26.0.1",
+        )
+        .env(
+            {
+                "PYTHONPATH": "/opt/r0/src:/opt/r0/scripts",
+                "OMP_NUM_THREADS": "1",
+                "MKL_NUM_THREADS": "1",
+                "OPENBLAS_NUM_THREADS": "1",
+                "WANDB_MODE": "disabled",
+                "PYTHONDONTWRITEBYTECODE": "1",
+            }
+        )
+        .add_local_file(archive, remote_path="/tmp/r0-source.tar", copy=True)
+        .run_commands("mkdir -p /opt/r0 && tar -xf /tmp/r0-source.tar -C /opt/r0")
+        .workdir("/opt/r0")
+    )
+
+
+def submit(plan, audit, out):
+    """Execute one approved plan, with no automatic retries or extra GPU workers."""
+    modal = importlib.import_module("modal")
+    environment = plan["environment"]
+    mounts = {}
+    for name, mount in plan["read_only"].items():
+        volume = modal.Volume.from_name(name, environment_name=environment)
+        if mount == "/mnt/input":
+            digest = hashlib.sha256()
+            for chunk in volume.read_file("pool/published.json"):
+                digest.update(chunk)
+            if digest.hexdigest() != plan["publication"]:
+                raise ValueError("remote publication digest mismatch")
+        elif not any(volume.read_file("manifest.sha256")):
+            raise ValueError("missing panel manifest")
+        mounts[mount] = volume.with_mount_options(read_only=True)
+
+    evidence = modal.Volume.from_name(
+        plan["evidence_volume"], environment_name=environment, create_if_missing=True, version=2
+    )
+    mounts["/evidence"] = evidence
+    app = modal.App(plan["app"], include_source=False)
+
+    def worker(key, lines, report):
+        import hashlib
+        import shlex
+        import shutil
+        import subprocess
+        from pathlib import Path
+
+        import torch
+
+        if (
+            "A100" not in torch.cuda.get_device_name()
+            or torch.cuda.get_device_properties(0).total_memory < 75 * 2**30
+            or not torch.cuda.is_bf16_supported()
+        ):
+            raise ValueError("requires A100 80 GB and BF16")
+        destination = Path("/evidence") / key
+        destination.mkdir()
+        Path("audit.json").write_bytes(report)
+        try:
+            for line in lines:
+                subprocess.run(shlex.split(line), check=True)
+        finally:
+            # Pilot uses file locks and atomic checkpoint writes on the container disk.
+            if Path("run").is_dir():
+                shutil.copytree("run", destination, dirs_exist_ok=True)
+            for name in ("audit.json", "mfu.jsonl"):
+                if Path(name).is_file():
+                    shutil.copyfile(name, destination / name)
+            evidence.commit()
+        result = {}
+        for file in destination.rglob("*"):
+            if file.is_file():
+                with file.open("rb") as stream:
+                    result[file.relative_to(destination).as_posix()] = hashlib.file_digest(
+                        stream, "sha256"
+                    ).hexdigest()
+        if "measurement.json" not in result:
+            raise ValueError("incomplete measurement")
+        return result
+
+    key = plan["evidence_key"]
+    with tempfile.TemporaryDirectory() as scratch:
+        archive = Path(scratch) / "source.tar"
+        source = [
+            "src/r0",
+            "scripts/bench_a100_mfu.py",
+            "scripts/mixture367/pilot.py",
+            "scripts/mixture367/pilot_metrics.py",
+        ]
+        revision = subprocess.check_output(
+            ["git", "rev-parse", "HEAD"], cwd=ROOT, text=True
+        ).strip()
+        subprocess.run(
+            ["git", "archive", f"--output={archive}", revision, *source], cwd=ROOT, check=True
+        )
+        run = app.function(
+            name="train",
+            image=_image(modal, archive),
+            serialized=True,
+            include_source=False,
+            volumes=mounts,
+            cpu=(plan["cores"], plan["cores"]),
+            memory=(plan["memory_mib"], plan["memory_mib"]),
+            timeout=plan["timeout"],
+            startup_timeout=plan["startup_timeout"],
+            gpu=plan["gpu"],
+            retries=0,
+            min_containers=0,
+            max_containers=1,
+            buffer_containers=0,
+            scaledown_window=plan["scaledown_window"],
+            single_use_containers=True,
+            block_network=True,
+        )(worker)
+        with modal.enable_output(), app.run(environment_name=environment):
+            (out / "app.json").write_text(json.dumps(dict(app_id=app.app_id, revision=revision)))
+            manifest = run.remote(key, plan["commands"], audit)
+    (out / "manifest.json").write_text(json.dumps(manifest, sort_keys=True))
+    restore(evidence, key, manifest, out)
