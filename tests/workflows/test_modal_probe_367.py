@@ -319,3 +319,51 @@ def test_new_digest_does_not_authorize_wrong_audit(
             env=approved(),
             provider=object(),
         )
+
+
+def test_probe_bounds_benchmark_without_taking_training_time() -> None:
+    plan = wrapper.plan_run(wrapper.arguments([]))
+    assert "--eager" in plan["commands"][0].split()
+    assert plan["benchmark_timeout"] == 180
+    assert plan["timeout"] == 2100
+    assert plan["timeout"] - plan["benchmark_timeout"] - plan["seconds"] == 120
+    assert wrapper.plan_run(wrapper.arguments(["--full-run"]))["benchmark_timeout"] is None
+
+
+def test_stalled_benchmark_stops_before_training(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    import shlex
+    import subprocess
+    import time
+
+    provider = importlib.import_module("mixture367.probe_provider")
+    marker = tmp_path / "training"
+    lines = [
+        shlex.join([sys.executable, "-c", "import time; time.sleep(3)"]),
+        shlex.join([sys.executable, "-c", f"open({str(marker)!r}, 'w').close()"]),
+    ]
+    with pytest.raises(subprocess.TimeoutExpired):
+        provider.run_stages(lines, time.monotonic() + 0.25)
+    assert not marker.exists()
+    assert "stage=benchmark timeout" in capsys.readouterr().out
+    provider.run_stages(lines[1:], None)
+    assert marker.exists()
+
+
+def test_completed_benchmark_hands_off_to_training(tmp_path: Path) -> None:
+    import shlex
+    import subprocess
+    import time
+
+    provider = importlib.import_module("mixture367.probe_provider")
+    marker = tmp_path / "order"
+    lines = [
+        shlex.join([sys.executable, "-c", f"open({str(marker)!r}, 'a').write('{stage}')"])
+        for stage in ("benchmark", "training")
+    ]
+    with pytest.raises(subprocess.TimeoutExpired):
+        provider.run_stages(lines, time.monotonic() - 1)
+    assert not marker.exists()
+    provider.run_stages(lines, time.monotonic() + 10)
+    assert marker.read_text() == "benchmarktraining"

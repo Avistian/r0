@@ -52,6 +52,14 @@ Unset approvals after use. Never retry a failed submission automatically.
 batch-eight diagnostic needs separate pricing and cannot replace this probe.
 Read the Modal progress log every ten updates. Inspect the downloaded
 `mfu.jsonl` for compute-only results and `measurement.json` for training.
+The wrapper runs all eight compute cases in eager mode (`dynamic=false`).
+Keep them separate from standalone compiled results. The 180-second sweep
+deadline starts at worker entry. Setup consumes part of that allowance.
+A late or failed sweep stops the probe before training. Check the last
+`stage=` line and retain any partial evidence. The 2,100-second worker cap
+still includes 1,800 seconds for training and 120 seconds of headroom for
+pilot startup and saving evidence.
+
 Require at least 3 tables/s, reader wait below 0.05 and peak below 64 GiB.
 Report MFU even below 30%. Piotr waived that floor only for #367.
 The first 800 native tables cover at most 64 active features. They cannot

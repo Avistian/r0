@@ -46,7 +46,15 @@ def commands(plan):
     lines = []
     if plan["probe"]:
         lines.append(
-            ["python", "scripts/bench_a100_mfu.py", "--out", "mfu.jsonl", "--scale", "small"]
+            [
+                "python",
+                "scripts/bench_a100_mfu.py",
+                "--out",
+                "mfu.jsonl",
+                "--eager",
+                "--scale",
+                "small",
+            ]
         )
     code = (
         "from pathlib import Path; from mixture367 import pilot; "
@@ -96,6 +104,7 @@ def plan_run(args):
         cores=args.cores,
         memory_mib=MEMORY_GIB * 1024,
         timeout=timeout,
+        benchmark_timeout=180 if probe else None,
         startup_timeout=STARTUP,
         scaledown_window=COOLDOWN,
         read_only={pool: "/mnt/input", "r0-tabarena-v01": "/mnt/panel"},
