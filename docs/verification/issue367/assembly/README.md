@@ -236,10 +236,14 @@ measured here.
 
 ### Startup, progress and the probe
 
-`pilot_open` appears before the worker opens the prepared source. Even a
-200-update probe verifies all 10,000 scheduled files. The opening time
-includes storage checks and computing the content hashes. A failed
-verification leaves the opening line visible and prevents the start line.
+`pilot_open` precedes verification. Every run checks the pinned schedule,
+storage allowance and complete directory listing. Four readers hash the
+payloads in the requested prefix (800 for the standard probe, 1,600 for
+the batch-eight diagnostic, 10,000 for a full arm or packing audit).
+Prefetch ends at that boundary. Each delivery hashes the exact bytes it
+decodes. A probe cannot establish the integrity of unused payloads.
+`stage=verification` reports progress every ten seconds during hashing
+and on completion. Failed verification prevents training.
 
 `pilot_start` includes the current attempt's `open_seconds` and
 `setup_seconds`. Setup starts at entry to the training loop adapter and

@@ -217,3 +217,27 @@ def test_mfu_forward_count_matches_cpu_matrix_operations() -> None:
     with sdpa_kernel(SDPBackend.MATH), FlopCounterMode(display=False) as counter:
         tensor_forward(model, x, x.long(), x.long(), x[:, 0].long(), x[:, :8, :1], regression=True)
     assert counter.get_total_flops() == 2 * regression_flops(config, 16, 4, 8)
+
+
+def test_multi_chunk_attention_matches_single_chunk_without_singleton_copies() -> None:
+    from unittest.mock import patch
+
+    from r0.modules.model import tensor_forward
+
+    x = torch.linspace(-1, 1, 2 * 24 * 5).reshape(2, 24, 5)
+    zeros = torch.zeros_like(x, dtype=torch.long)
+
+    def evaluate(tokens: int) -> list[torch.Tensor]:
+        config = LearnerConfig(
+            execution_profile="a100-v1", max_features=5, attention_chunk_tokens=tokens
+        )
+        model = TinyLearner(config, rng=torch.Generator().manual_seed(7))
+        output = tensor_forward(model, x, zeros, zeros, zeros[:, 0], x[:, :16, :1], regression=True)
+        output.square().mean().backward()  # pyright: ignore[reportUnknownMemberType]
+        return [output.detach(), *(p.grad for p in model.parameters() if p.grad is not None)]
+
+    expected = evaluate(4096)
+    with patch.object(torch, "cat", wraps=torch.cat) as cat:
+        actual = evaluate(32)
+    assert all(len(call.args[0]) > 1 for call in cat.call_args_list)
+    torch.testing.assert_close(actual, expected, rtol=1e-4, atol=1e-5)

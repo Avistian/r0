@@ -52,7 +52,12 @@ Unset approvals after use. Never retry a failed submission automatically.
 batch-eight diagnostic needs separate pricing and cannot replace this probe.
 Read the Modal progress log every ten updates. Inspect the downloaded
 `mfu.jsonl` for compute-only results and `measurement.json` for training.
-The wrapper runs all eight compute cases in eager mode (`dynamic=false`).
+The wrapper uses eager execution and activation checkpointing for up to
+eight compute cases. At each row count it stops increasing the batch after
+an OOM or a peak allocation of at least 64 GiB. Look for first forward and
+backward times during warmup. Memory logs show live allocations, allocator
+reservations and peak allocations in GiB. Training reports them at the
+first update and each progress interval.
 Keep them separate from standalone compiled results. The 180-second sweep
 deadline starts at worker entry. Setup consumes part of that allowance.
 On `stage=benchmark timeout` the worker keeps any partial `mfu.jsonl` and

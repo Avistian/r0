@@ -324,6 +324,7 @@ def test_new_digest_does_not_authorize_wrong_audit(
 def test_probe_bounds_benchmark_without_taking_training_time() -> None:
     plan = wrapper.plan_run(wrapper.arguments([]))
     assert "--eager" in plan["commands"][0].split()
+    assert "--checkpoint" in plan["commands"][0].split()
     assert plan["benchmark_timeout"] == 180
     assert plan["timeout"] == 2100
     assert plan["timeout"] - plan["benchmark_timeout"] - plan["seconds"] == 120
@@ -377,3 +378,27 @@ def test_benchmark_handoff_and_errors(tmp_path: Path) -> None:
     with pytest.raises(subprocess.CalledProcessError):
         provider.run_stages([lines[0], failure], time.monotonic() - 1)
     assert marker.read_text() == "trainingbenchmarktrainingtraining"
+
+
+def test_probe_stops_escalating_after_oom(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    from unittest.mock import patch
+
+    import torch
+
+    bench = importlib.import_module("bench_a100_mfu")
+    out = tmp_path / "mfu.jsonl"
+    monkeypatch.setattr(sys, "argv", ["bench", "--out", str(out), "--checkpoint", "--eager"])
+    with (
+        patch.object(torch.cuda, "is_available", return_value=True),
+        patch.object(torch.cuda, "get_device_name", return_value="A100"),
+        patch.object(torch.cuda, "empty_cache"),
+        patch.object(torch.cuda, "max_memory_allocated", return_value=78 * 2**30),
+        patch.object(bench, "probe", side_effect=torch.cuda.OutOfMemoryError) as probe,
+    ):
+        bench.main()
+    rows = [json.loads(line) for line in out.read_text().splitlines()]
+    assert [(r["rows"], r["batch"], r["status"]) for r in rows] == [
+        (4096, 4, "OOM"),
+        (1024, 4, "OOM"),
+    ]
+    assert probe.call_count == 2

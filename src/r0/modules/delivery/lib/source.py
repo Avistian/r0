@@ -292,11 +292,25 @@ def open_prepared_mixture(
     workers: int = 1,
     prefetch: int = 2,
     batch_datasets: int = 1,
+    task_limit: int | None = None,
+    progress: Callable[[str], None] | None = None,
 ) -> DeliverySource:
     """Open a pinned ready directory. Keep source events outside the immutable data."""
     if consumption_out.resolve().is_relative_to(folder.resolve()):
         raise ValueError("consumption evidence must be outside the mixture")
-    manifest = schedule(folder, schedule_sha256, recipe_sha256, storage_bytes)
+    if type(workers) is not int or workers not in (1, 2, 4):
+        raise ValueError("unsupported worker count")
+    if progress is not None:
+        progress("stage=verification checking schedule and directory")
+    manifest = schedule(
+        folder,
+        schedule_sha256,
+        recipe_sha256,
+        storage_bytes,
+        task_limit=task_limit,
+        workers=workers,
+        progress=progress,
+    )
     return DeliverySource(
         manifest,
         consumption_out,

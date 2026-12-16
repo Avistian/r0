@@ -31,17 +31,35 @@ def probe(config, rows, batch, steps, warmup, checkpoint, compile_mode):
     zeros = torch.zeros(shape, dtype=torch.long, device=device)
     kinds = torch.zeros((batch, features), dtype=torch.long, device=device)
 
-    def update():
+    def memory(stage, started):
+        torch.cuda.synchronize()
+        print(
+            f"stage=benchmark {stage} seconds={time.perf_counter() - started:.3f} "
+            f"allocated_gib={torch.cuda.memory_allocated() / 2**30:.3f} "
+            f"reserved_gib={torch.cuda.memory_reserved() / 2**30:.3f} "
+            f"peak_gib={torch.cuda.max_memory_allocated() / 2**30:.3f}",
+            flush=True,
+        )
+
+    def update(*, report=False):
         model.zero_grad(set_to_none=True)
+        if report:
+            torch.cuda.synchronize()
+            started = time.perf_counter()
         with torch.autocast("cuda", dtype=torch.bfloat16):
             raw = forward(model, x, zeros, zeros, kinds, y, regression=True)
         loss = raw.float().square().mean()
+        if report:
+            memory("first_forward", started)
+            started = time.perf_counter()
         loss.backward()
+        if report:
+            memory("first_backward", started)
         return loss.detach()
 
     print("stage=benchmark warmup", flush=True)
-    for _ in range(warmup):
-        update()
+    for step in range(warmup):
+        update(report=step == 0)
     torch.cuda.synchronize()
     print("stage=benchmark measuring", flush=True)
     start = time.perf_counter()
@@ -56,6 +74,7 @@ def probe(config, rows, batch, steps, warmup, checkpoint, compile_mode):
         status="COMPLETED",
         seconds=elapsed,
         peak_gib=peak,
+        peak_reserved_gib=torch.cuda.max_memory_reserved() / 2**30,
         below_stage_a_limit=peak < 64,
         forward_flops=flops,
         **training_rates(forward_flops=flops, tables=batch * steps, seconds=elapsed),
@@ -80,7 +99,8 @@ def main():
         for rows in (4096, 1024):
             for batch in (4, 8, 16, 32):
                 print(
-                    f"stage=benchmark rows={rows} batch={batch} eager={args.eager}",
+                    f"stage=benchmark rows={rows} batch={batch} eager={args.eager} "
+                    f"checkpoint={args.checkpoint}",
                     flush=True,
                 )
                 gc.collect()
@@ -112,6 +132,9 @@ def main():
                 )
                 print(json.dumps(record, allow_nan=False), file=stream, flush=True)
                 print(record, flush=True)
+                if result["status"] == "OOM" or result["peak_gib"] >= 64:
+                    print(f"stage=benchmark stop_batch_growth rows={rows}", flush=True)
+                    break
 
 
 if __name__ == "__main__":
