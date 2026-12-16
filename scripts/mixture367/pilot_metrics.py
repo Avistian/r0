@@ -11,6 +11,16 @@ def emit(line):
         print(line, file=sys.stderr, flush=True)
 
 
+def memory_progress(step):
+    import torch
+
+    emit(
+        f"stage=training step={step} allocated_gib={torch.cuda.memory_allocated() / 2**30:.3f} "
+        f"reserved_gib={torch.cuda.memory_reserved() / 2**30:.3f} "
+        f"peak_gib={torch.cuda.max_memory_allocated() / 2**30:.3f}"
+    )
+
+
 def report_measurement(result):
     setup = result["setup_seconds"]
     seconds = f"{setup:.3f}" if setup is not None else "unknown"

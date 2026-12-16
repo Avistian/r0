@@ -67,19 +67,28 @@ class AttentionBlock(nn.Module):
             raise ValueError("attention requires matching independent sequences")
         sequences = max(1, min(32_768, self.chunk_tokens // max(shape[-2], source.shape[-2])))
         outputs: list[torch.Tensor] = []
-        for start in range(0, len(receivers), sequences):
-            queries = receivers[start : start + sequences]
-            keys = source[start : start + sequences]
+        # One split joins chunk gradients once. Independent slices each
+        # materialize a zero-filled gradient the size of the entire input.
+        batches = (
+            ((receivers, source),)
+            if len(receivers) <= sequences
+            else zip(torch.split(receivers, sequences), torch.split(source, sequences), strict=True)
+        )
+        for queries, keys in batches:
             parts: list[torch.Tensor] = []
-            for offset in range(0, queries.shape[-2], self.chunk_tokens):
-                query = queries[:, offset : offset + self.chunk_tokens]
+            segments = (
+                (queries,)
+                if queries.shape[-2] <= self.chunk_tokens
+                else torch.split(queries, self.chunk_tokens, dim=-2)
+            )
+            for query in segments:
                 if self.activation_checkpointing and self.training and torch.is_grad_enabled():
                     result = checkpoint(self._compute, query, keys, {}, "", use_reentrant=False)
                 else:
                     result = self._compute(query, keys, {}, "")
                 parts.append(result)
-            outputs.append(torch.cat(parts, dim=-2))
-        return torch.cat(outputs).reshape(shape)
+            outputs.append(parts[0] if len(parts) == 1 else torch.cat(parts, dim=-2))
+        return (outputs[0] if len(outputs) == 1 else torch.cat(outputs)).reshape(shape)
 
     def _compute(
         self,
@@ -107,16 +116,10 @@ class AttentionBlock(nn.Module):
                 else nullcontext()
             )
             with backend:
-                # CUDA attention kernels have a bounded batch grid. Chunk only
-                # independent sequences, preserving every receiver/source pair.
-                readout = torch.cat(
-                    [
-                        torch.nn.functional.scaled_dot_product_attention(
-                            q4[i : i + 32_768], k4[i : i + 32_768], v4[i : i + 32_768]
-                        )
-                        for i in range(0, len(q4), 32_768)
-                    ]
-                ).reshape(shape)
+                # forward already bounds independent sequences to the CUDA grid.
+                readout = torch.nn.functional.scaled_dot_product_attention(q4, k4, v4).reshape(
+                    shape
+                )
         else:
             weights = torch.softmax(
                 q @ k.transpose(-2, -1) / math.sqrt(self.width // self.heads), -1

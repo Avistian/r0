@@ -13,9 +13,9 @@ import torch
 from r0.modules import delivery, model, training
 
 if __package__:
-    from .pilot_metrics import check_peak, emit, report_measurement, scheduled_work
+    from .pilot_metrics import check_peak, emit, memory_progress, report_measurement, scheduled_work
 else:
-    from pilot_metrics import check_peak, emit, report_measurement, scheduled_work
+    from pilot_metrics import check_peak, emit, memory_progress, report_measurement, scheduled_work
 
 
 ARMS = ("native", "history", "nine-wide", "equal-weight")
@@ -56,14 +56,16 @@ def validate(root, pin, *, fixture=False):
     return packet
 
 
-def open_source(root, packet, output, batch):
+def open_source(root, packet, output, batch, limit=None):
     return delivery.open_prepared_mixture(
         root / "ready",
         schedule_sha256=packet["schedule"],
         recipe_sha256=packet["recipe"],
         storage_bytes=packet["cap"],
         consumption_out=output,
-        workers=2,
+        workers=4,
+        task_limit=limit,
+        progress=emit,
         prefetch=2,
         batch_datasets=batch,
     )
@@ -85,7 +87,7 @@ def checkpoint(trainer):
 
 
 def settings(seed, *, probe, seconds, memory_gib, entity=None, log_every=10, stage_a_peak_gib=None):
-    """Describe the locked experiment. Constructing a config never starts a device."""
+    """Construct the pilot configuration offline."""
     if type(seed) is not int or seed not in (36701, 36702):
         raise ValueError("unapproved training seed")
     if entity is not None and (not isinstance(entity, str) or not entity.strip()):
@@ -252,7 +254,7 @@ def run(
             f"attempt={len(attempts) + 1}"
         )
         before = time.monotonic()
-        opened = open_source(root, packet, folder, batch)
+        opened = open_source(root, packet, folder, batch, config.max_steps * batch)
         return opened, time.monotonic() - before
 
     source, open_seconds = opening(out / f"consumption-{len(attempts)}")
@@ -327,7 +329,9 @@ def run(
                     f"stage=training first_update seconds={time.monotonic() - first_start:.6f}"
                 )
             if config.device == "cuda":
-                check_peak(getattr(config, "stage_a_peak_gib", None), peak())
+                if step == 1 or step % config.log_every == 0:
+                    memory_progress(step)
+                check_peak(config.stage_a_peak_gib, peak())
             if step % config.checkpoint_steps == 0:
                 records.append(checkpoint(trainer))
                 saved = dict(

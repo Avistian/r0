@@ -2,6 +2,7 @@
 
 import json
 from dataclasses import asdict
+from io import BytesIO
 from pathlib import Path
 from typing import Any
 
@@ -138,7 +139,7 @@ def read_episode(path: Path) -> Episode:
     )
 
 
-def read_compact_episode(path: Path) -> CompactEpisode:
+def read_compact_episode(path: Path | BytesIO) -> CompactEpisode:
     """Decode immutable columnar data without constructing Python cells or Rows."""
     with np.load(path, allow_pickle=False) as archive:
         values, tags = archive["values"], archive["tags"]

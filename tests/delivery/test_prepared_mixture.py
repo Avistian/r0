@@ -187,3 +187,90 @@ def test_malformed_identity_fails_validation_before_lookup(tmp_path: Path) -> No
             consumption_out=tmp_path / "bad",
             storage_bytes=2**20,
         )
+
+
+def test_prefix_checks_full_schedule_and_bounds_payload_access(tmp_path: Path) -> None:
+    import pytest
+
+    folder = tmp_path / "ready"
+    pin = inventory(folder)
+    logs: list[str] = []
+
+    def reader(limit: int | None) -> d.DeliverySource:
+        return d.open_prepared_mixture(
+            folder,
+            schedule_sha256=pin,
+            recipe_sha256=RECIPE,
+            consumption_out=tmp_path / "events",
+            storage_bytes=2**20,
+            batch_datasets=2,
+            workers=2,
+            task_limit=limit,
+            progress=logs.append,
+        )
+
+    # A probe must never open or speculate into unused payloads.
+    tail = folder / f"{3:064x}.npz"
+    tail.write_bytes(b"bad")
+    source = reader(2)
+    try:
+        assert len(source.next_batch()) == 2
+        source.acknowledge()
+        assert source.submitted == 2
+        with pytest.raises(StopIteration):
+            source.next_batch()
+    finally:
+        source.close()
+    assert "verified=2/2" in logs[-1]
+    assert "files_per_second=" in logs[-1]
+    assert "eta_seconds=" in logs[-1]
+    with pytest.raises(ValueError, match="payload mismatch"):
+        reader(None)
+    for count in (0, 3, 6):
+        with pytest.raises(ValueError, match="task limit|complete dataset batches"):
+            reader(count)
+    tail.unlink()
+    with pytest.raises(ValueError, match="inventory file mismatch"):
+        reader(2)
+    tail.write_bytes(b"bad")
+    (folder / f"{1:064x}.npz").write_bytes(b"bad")
+    with pytest.raises(ValueError, match="payload mismatch"):
+        reader(2)
+
+
+def test_verification_reports_a_stalled_read(tmp_path: Path) -> None:
+    from threading import Event
+    from unittest.mock import patch
+
+    folder = tmp_path / "ready"
+    pin = inventory(folder)
+    logs: list[str] = []
+    release = Event()
+    read = Path.read_bytes
+
+    def slow_read(path: Path) -> bytes:
+        if path.suffix == ".npz":
+            assert release.wait(5)
+        return read(path)
+
+    def report(line: str) -> None:
+        logs.append(line)
+        if "verified=0/4 elapsed_seconds=10.1" in line:
+            release.set()
+
+    with (
+        patch("r0.modules.delivery.lib.mixture.time") as clock,
+        patch.object(Path, "read_bytes", slow_read),
+    ):
+        clock.monotonic.side_effect = [0.0, 0.0, 10.1, 10.1, 10.1, 10.1] + [10.2] * 30
+        source = d.open_prepared_mixture(
+            folder,
+            schedule_sha256=pin,
+            recipe_sha256=RECIPE,
+            consumption_out=tmp_path / "events",
+            storage_bytes=2**20,
+            progress=report,
+        )
+        source.close()
+    assert release.is_set()
+    assert "verified=4/4" in logs[-1]

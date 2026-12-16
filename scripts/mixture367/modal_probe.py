@@ -52,6 +52,7 @@ def commands(plan):
                 "--out",
                 "mfu.jsonl",
                 "--eager",
+                "--checkpoint",
                 "--scale",
                 "small",
             ]
