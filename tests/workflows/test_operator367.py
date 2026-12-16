@@ -49,6 +49,7 @@ def measurement(path: Path, **changes: Any) -> Path:
 def test_lower_mfu_is_visible_but_waived(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
+    (tmp_path / "mfu.jsonl").write_text('{"rows":4096')
     assert cli(monkeypatch, "read_probe_gate", measurement(tmp_path / "measurement.json")) == 0
     text = capsys.readouterr().out
     for term in (

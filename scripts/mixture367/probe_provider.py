@@ -112,8 +112,8 @@ def run_stages(lines, benchmark_deadline):
             subprocess.run(shlex.split(benchmarks[0]), check=True, timeout=remaining)
         except subprocess.TimeoutExpired:
             print("stage=benchmark timeout", flush=True)
-            raise
-        print("stage=benchmark complete", flush=True)
+        else:
+            print("stage=benchmark complete", flush=True)
     print("stage=training start", flush=True)
     subprocess.run(shlex.split(training), check=True)
     print("stage=training complete", flush=True)

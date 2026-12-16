@@ -55,8 +55,12 @@ Read the Modal progress log every ten updates. Inspect the downloaded
 The wrapper runs all eight compute cases in eager mode (`dynamic=false`).
 Keep them separate from standalone compiled results. The 180-second sweep
 deadline starts at worker entry. Setup consumes part of that allowance.
-A late or failed sweep stops the probe before training. Check the last
-`stage=` line and retain any partial evidence. The 2,100-second worker cap
+On `stage=benchmark timeout` the worker keeps any partial `mfu.jsonl` and
+continues to training. Other benchmark errors stop the run. Use
+`read_probe_gate.py` with `measurement.json` even if the sweep timed out.
+Probe training runs eagerly. Full arms still log `stage=training compiling`
+before compilation. Look for `stage=training first_update seconds=...`
+after the first completed update. The 2,100-second worker cap
 still includes 1,800 seconds for training and 120 seconds of headroom for
 pilot startup and saving evidence.
 

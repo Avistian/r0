@@ -49,7 +49,9 @@ to qualify VRAM, wait fraction, actual rate and costs.
   four. No cross-update buffering or change to gradient weighting
   occurs. CPU stacking precedes pinned CUDA transfers with
   `non_blocking=True`.
-- CUDA A100 training compiles the tensor path with `dynamic=True`.
+- The 200-update probe uses `compile_fallback="eager"` to avoid compiler
+  startup and shape specialization. Its timing measures eager throughput.
+  Full CUDA A100 arms compile the tensor path with `dynamic=True`.
   Only after observing recompilation or reduced MFU, set
   `compile_fallback` to `recompiles` or `mfu-regression`. Static
   execution rounds the independent batch dimension up to a multiple

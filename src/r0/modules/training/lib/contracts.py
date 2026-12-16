@@ -79,8 +79,8 @@ class TrainingConfig:
             raise ValueError("shape window outside 32..64")
         if type(self.microbatch) is not int or not 8 <= self.microbatch <= 32:
             raise ValueError("microbatch outside 8..32")
-        if self.compile_fallback not in (None, "recompiles", "mfu-regression"):
-            raise ValueError("fixed buckets require an observed dynamic compilation problem")
+        if self.compile_fallback not in (None, "recompiles", "mfu-regression", "eager"):
+            raise ValueError("unknown compile fallback")
         if self.device not in ("cpu", "cuda"):
             raise ValueError("device must be cpu or cuda")
         if self.tracking not in ("disabled", "offline", "online"):
