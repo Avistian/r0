@@ -5,9 +5,11 @@ import importlib
 import json
 import os
 import re
+import shlex
 import subprocess
 import sys
 import tempfile
+import time
 from pathlib import Path, PurePosixPath
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -96,6 +98,27 @@ def _image(modal, archive):
     )
 
 
+def run_stages(lines, benchmark_deadline):
+    """Stop a slow compute sweep before it consumes the pilot budget."""
+    *benchmarks, training = lines
+    if len(benchmarks) != int(benchmark_deadline is not None):
+        raise ValueError("unexpected benchmark plan")
+    if benchmarks:
+        remaining = benchmark_deadline - time.monotonic()
+        print(f"stage=benchmark start remaining_seconds={remaining:.2f}", flush=True)
+        try:
+            if remaining <= 0:
+                raise subprocess.TimeoutExpired(benchmarks[0], 0)
+            subprocess.run(shlex.split(benchmarks[0]), check=True, timeout=remaining)
+        except subprocess.TimeoutExpired:
+            print("stage=benchmark timeout", flush=True)
+        else:
+            print("stage=benchmark complete", flush=True)
+    print("stage=training start", flush=True)
+    subprocess.run(shlex.split(training), check=True)
+    print("stage=training complete", flush=True)
+
+
 def submit(plan, audit, out):
     """Execute one approved plan, with no automatic retries or extra GPU workers."""
     modal = importlib.import_module("modal")
@@ -119,14 +142,17 @@ def submit(plan, audit, out):
     mounts["/evidence"] = evidence
     app = modal.App(plan["app"], include_source=False)
 
-    def worker(key, lines, report):
+    def worker(key, lines, report, benchmark_timeout):
         import hashlib
-        import shlex
         import shutil
-        import subprocess
+        import time
         from pathlib import Path
 
+        started = time.monotonic()
+        deadline = started + benchmark_timeout if benchmark_timeout is not None else None
+        print("stage=setup checking GPU", flush=True)
         import torch
+        from mixture367.probe_provider import run_stages
 
         if (
             "A100" not in torch.cuda.get_device_name()
@@ -134,13 +160,14 @@ def submit(plan, audit, out):
             or not torch.cuda.is_bf16_supported()
         ):
             raise ValueError("requires A100 80 GB and BF16")
+        print("stage=setup preparing evidence", flush=True)
         destination = Path("/evidence") / key
         destination.mkdir()
         Path("audit.json").write_bytes(report)
         try:
-            for line in lines:
-                subprocess.run(shlex.split(line), check=True)
+            run_stages(lines, deadline)
         finally:
+            print("stage=evidence saving", flush=True)
             # Pilot uses file locks and atomic checkpoint writes on the container disk.
             if Path("run").is_dir():
                 shutil.copytree("run", destination, dirs_exist_ok=True)
@@ -148,6 +175,7 @@ def submit(plan, audit, out):
                 if Path(name).is_file():
                     shutil.copyfile(name, destination / name)
             evidence.commit()
+            print("stage=evidence committed", flush=True)
         result = {}
         for file in destination.rglob("*"):
             if file.is_file():
@@ -165,6 +193,7 @@ def submit(plan, audit, out):
         source = [
             "src/r0",
             "scripts/bench_a100_mfu.py",
+            "scripts/mixture367/probe_provider.py",
             "scripts/mixture367/pilot.py",
             "scripts/mixture367/pilot_metrics.py",
         ]
@@ -195,6 +224,6 @@ def submit(plan, audit, out):
         )(worker)
         with modal.enable_output(), app.run(environment_name=environment):
             (out / "app.json").write_text(json.dumps(dict(app_id=app.app_id, revision=revision)))
-            manifest = run.remote(key, plan["commands"], audit)
+            manifest = run.remote(key, plan["commands"], audit, plan["benchmark_timeout"])
     (out / "manifest.json").write_text(json.dumps(manifest, sort_keys=True))
     restore(evidence, key, manifest, out)

@@ -319,3 +319,61 @@ def test_new_digest_does_not_authorize_wrong_audit(
             env=approved(),
             provider=object(),
         )
+
+
+def test_probe_bounds_benchmark_without_taking_training_time() -> None:
+    plan = wrapper.plan_run(wrapper.arguments([]))
+    assert "--eager" in plan["commands"][0].split()
+    assert plan["benchmark_timeout"] == 180
+    assert plan["timeout"] == 2100
+    assert plan["timeout"] - plan["benchmark_timeout"] - plan["seconds"] == 120
+    assert wrapper.plan_run(wrapper.arguments(["--full-run"]))["benchmark_timeout"] is None
+
+
+def test_stalled_benchmark_keeps_partial_results_and_trains(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    import shlex
+    import time
+
+    provider = importlib.import_module("mixture367.probe_provider")
+    partial = tmp_path / "mfu.jsonl"
+    marker = tmp_path / "training"
+    benchmark = (
+        f"import time; from pathlib import Path; Path({str(partial)!r}).write_text('{{}}'); "
+        "time.sleep(30)"
+    )
+    lines = [
+        shlex.join([sys.executable, "-c", benchmark]),
+        shlex.join([sys.executable, "-c", f"open({str(marker)!r}, 'a').write('trained')"]),
+    ]
+    provider.run_stages(lines, time.monotonic() + 1)
+    assert marker.read_text() == "trained"
+    assert partial.read_text() == "{}"
+    logs = capsys.readouterr().out.splitlines()
+    assert logs.index("stage=benchmark timeout") < logs.index("stage=training start")
+    assert "stage=benchmark complete" not in logs
+
+
+def test_benchmark_handoff_and_errors(tmp_path: Path) -> None:
+    import shlex
+    import subprocess
+    import time
+
+    provider = importlib.import_module("mixture367.probe_provider")
+    marker = tmp_path / "order"
+    lines = [
+        shlex.join([sys.executable, "-c", f"open({str(marker)!r}, 'a').write('{stage}')"])
+        for stage in ("benchmark", "training")
+    ]
+    provider.run_stages(lines, time.monotonic() - 1)
+    assert marker.read_text() == "training"
+    provider.run_stages(lines, time.monotonic() + 10)
+    assert marker.read_text() == "trainingbenchmarktraining"
+    provider.run_stages(lines[1:], None)
+    failure = shlex.join([sys.executable, "-c", "raise SystemExit(1)"])
+    with pytest.raises(subprocess.CalledProcessError):
+        provider.run_stages([failure, lines[1]], time.monotonic() + 10)
+    with pytest.raises(subprocess.CalledProcessError):
+        provider.run_stages([lines[0], failure], time.monotonic() - 1)
+    assert marker.read_text() == "trainingbenchmarktrainingtraining"

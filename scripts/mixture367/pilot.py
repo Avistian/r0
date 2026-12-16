@@ -98,6 +98,7 @@ def settings(seed, *, probe, seconds, memory_gib, entity=None, log_every=10, sta
     return training.TrainingConfig(
         **stage,
         seed=seed,
+        compile_fallback="eager" if probe else None,
         max_steps=200 if probe else 2500,
         checkpoint_steps=200 if probe else 625,
         max_wall_seconds=seconds,
@@ -313,10 +314,18 @@ def run(
         label(trainer)
         for step in range(previous + 1, config.max_steps + 1):
             trainer.budget.check()
+            if step == 1:
+                first_start = time.monotonic()
             if config.device == "cuda" and hasattr(trainer, "advance"):
                 trainer.advance()
             else:
                 trainer.step()
+            if step == 1:
+                if config.device == "cuda":
+                    torch.cuda.synchronize()
+                progress(
+                    f"stage=training first_update seconds={time.monotonic() - first_start:.6f}"
+                )
             if config.device == "cuda":
                 check_peak(getattr(config, "stage_a_peak_gib", None), peak())
             if step % config.checkpoint_steps == 0:

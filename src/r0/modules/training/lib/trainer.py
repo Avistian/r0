@@ -1,6 +1,8 @@
 """Optimizer updates with explicit source acknowledgements and query-only losses."""
 
+import contextlib
 import json
+import sys
 import time
 import uuid
 from dataclasses import asdict, replace
@@ -64,7 +66,12 @@ class Trainer:
                 config.stage_a_peak_gib is None or config.stage_a_peak_gib >= 64
             )
             if config.device == "cuda":
-                self.model.compile_batches(fixed=config.compile_fallback is not None)
+                eager = config.compile_fallback == "eager"
+                with contextlib.suppress(OSError):
+                    mode = "eager" if eager else "compiling"
+                    print(f"stage=training {mode}", file=sys.stderr, flush=True)
+                if not eager:
+                    self.model.compile_batches(fixed=config.compile_fallback is not None)
         self.optimizer = torch.optim.AdamW(
             self.model.parameters(),
             lr=config.learning_rate,

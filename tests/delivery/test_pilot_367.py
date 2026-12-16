@@ -249,6 +249,12 @@ def test_pilot_times_startup_and_restarts_separately(
     assert final["setup_seconds"] == sum(s["setup_seconds"] for s in final["startup"])
     assert final["tables_per_second"] == final["tasks"] / final["seconds"]
     lines = capsys.readouterr().err.splitlines()
+    updates = [s for s in lines if s.startswith("stage=training first_update seconds=")]
+    assert len(updates) == 1
+    assert float(updates[0].split("seconds=")[1]) >= 0
+    assert lines.index(updates[0]) < next(
+        i for i, s in enumerate(lines) if s.startswith("pilot_checkpoint")
+    )
     markers = [s.split()[0] for s in lines if s.startswith(("pilot_open ", "pilot_start "))]
     assert markers == ["pilot_open", "pilot_start"] * 2
     assert all("open_seconds=" in s for s in lines if s.startswith("pilot_start "))
@@ -342,3 +348,40 @@ def test_probe_distinguishes_configured_width_from_consumed_width(tmp_path: Path
     }
     with pytest.raises(ValueError, match="missing"):
         metrics.scheduled_work(path, config.model, 3)
+
+
+@pytest.mark.parametrize("probe", [True, False])
+def test_cuda_pilot_compile_policy(
+    probe: bool, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    from unittest.mock import patch
+
+    import torch
+
+    from r0.modules.model import TinyLearner
+
+    config = api()["settings"](36701, probe=probe, seconds=1800, memory_gib=16)
+    assert config.max_steps == (200 if probe else 2500)
+    assert config.max_wall_seconds == 1800
+
+    # Keep weights on CPU and intercept the actual compile boundary.
+    def keep_on_cpu(learner: TinyLearner, device: str) -> TinyLearner:
+        assert device == "cuda"
+        return learner
+
+    monkeypatch.setattr(TinyLearner, "to", keep_on_cpu)
+
+    def capture_compile(program: Any, *, dynamic: bool) -> Any:
+        assert "stage=training compiling" in capsys.readouterr().err.splitlines()
+        assert dynamic
+        return program
+
+    with patch.object(torch, "compile", side_effect=capture_compile) as compile_call:
+        t.Trainer(config, tmp_path)
+    if probe:
+        compile_call.assert_not_called()
+        assert config.compile_fallback == "eager"
+        assert "stage=training compiling" not in capsys.readouterr().err
+    else:
+        compile_call.assert_called_once()
+        assert config.compile_fallback is None

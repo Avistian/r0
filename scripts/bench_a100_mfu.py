@@ -39,9 +39,11 @@ def probe(config, rows, batch, steps, warmup, checkpoint, compile_mode):
         loss.backward()
         return loss.detach()
 
+    print("stage=benchmark warmup", flush=True)
     for _ in range(warmup):
         update()
     torch.cuda.synchronize()
+    print("stage=benchmark measuring", flush=True)
     start = time.perf_counter()
     losses = [update() for _ in range(steps)]
     torch.cuda.synchronize()
@@ -77,6 +79,10 @@ def main():
     with args.out.open("x") as stream:
         for rows in (4096, 1024):
             for batch in (4, 8, 16, 32):
+                print(
+                    f"stage=benchmark rows={rows} batch={batch} eager={args.eager}",
+                    flush=True,
+                )
                 gc.collect()
                 torch.cuda.empty_cache()
                 try:
