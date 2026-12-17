@@ -1,0 +1,238 @@
+"""Local synthetic-only training and evaluation of one TabICLv2 checkpoint."""
+
+import argparse
+import hashlib
+import json
+import math
+import time
+from pathlib import Path
+from statistics import fmean
+
+import torch
+
+from r0.modules import model
+from r0.modules.episodes import CompactPredictorView
+
+from .similarity_screen import PINS, episode, error, inventory
+
+
+def sample(pool, record, context, queries):
+    view, targets = episode(pool, record, queries)
+    if context == view.context_count:
+        return view, targets
+    # Draw a prefix, retaining the first representative of each context class.
+    # This never inspects the queries to determine the vocabulary or the support.
+    keep = {view.context_targets.index(k) for k in view.classes}
+    if context < len(keep):
+        raise ValueError("context is smaller than the class vocabulary")
+    for i in range(context):
+        if len(keep) == context:
+            break
+        keep.add(i)
+    indices = sorted(keep) + list(range(view.context_count, view.row_count))
+    return CompactPredictorView(
+        view.task_type,
+        view.features,
+        view.values[indices],
+        view.tags[indices],
+        view.strings,
+        tuple(view.row_ids[i] for i in indices),
+        context,
+        tuple(view.context_targets[i] for i in indices[:context]),
+        view.classes,
+        view.class_provenance,
+    ), targets
+
+
+def schedule(pool, spec):
+    train, held = inventory(pool, spec["seed"])
+    task = spec["task"]
+    if task != "shared":
+
+        def eligible(row):
+            return (row["task_type"] == "regression") == (task == "regression")
+
+        train, held = list(filter(eligible, train)), list(filter(eligible, held))
+    if spec["validation"] > len(held) or not train:
+        raise ValueError("insufficient tables")
+    return train, held[: spec["validation"]]
+
+
+def objective(pred, targets, task):
+    loss = model.tabicl_loss(pred, targets)
+    # Balance the two losses when a backbone serves both tasks.
+    return loss / 999 if task == "shared" and not pred.classes else loss
+
+
+@torch.inference_mode()
+def evaluate(net, data):
+    groups = {}
+    net.eval()
+    for view, targets in data:
+        prediction = net(view)
+        metric = float(error(prediction, targets))
+        if not prediction.classes:
+            metric = math.sqrt(metric)
+        if not math.isfinite(metric):
+            raise ValueError("nonfinite evaluation")
+        groups.setdefault(view.task_type, []).append(metric)
+    return {k: dict(count=len(values), mean=fmean(values)) for k, values in groups.items()}
+
+
+def build(spec, device):
+    config = model.TabICLv2Config(task=spec["task"], profile=spec["profile"])
+    return model.TabICLv2(config, rng=torch.Generator().manual_seed(spec["seed"])).to(device)
+
+
+def save(path, data):
+    temp = path.with_suffix(".tmp")
+    torch.save(data, temp)
+    temp.replace(path)
+
+
+def warm_start(net, path):
+    previous = model.load_tabicl(path)
+    if previous.config != net.config:
+        raise ValueError("incompatible previous stage")
+    net.load_state_dict(previous.state_dict())
+    return model.weight_fingerprint(previous)
+
+
+def run(pool, out, spec, device="cpu", *, resume=False, stop=None, initial=None):
+    if (
+        not 10 <= spec["context"] <= 3072
+        or not 1 <= spec["queries"] <= 1024
+        or not 0 < spec["lr"] < 1
+        or min(spec[k] for k in ("batch", "steps", "validation", "interval")) < 1
+    ):
+        raise ValueError("invalid training configuration")
+    net = build(spec, device)
+    train, held = schedule(pool, spec)
+    plan = dict(
+        spec=spec,
+        publication=json.loads(PINS.read_bytes())["native"],
+        train_order=hashlib.sha256(json.dumps([r["identity"] for r in train]).encode()).hexdigest(),
+        validation=[r["identity"] for r in held],
+    )
+    if initial is not None:
+        plan["initial_fingerprint"] = warm_start(net, initial)
+    optimizer = torch.optim.AdamW(net.parameters(), lr=spec["lr"])
+    checkpoint = out / "checkpoint.pt"
+    log = out / "metrics.jsonl"
+    start = 0
+    history = []
+    if resume:
+        state = torch.load(checkpoint, map_location="cpu", weights_only=True)
+        if state["plan"] != plan:
+            raise ValueError("changed training schedule")
+        net.load_state_dict(state["model"])
+        if model.weight_fingerprint(net) != state["fingerprint"]:
+            raise ValueError("changed model weights")
+        optimizer.load_state_dict(state["optimizer"])
+        start = state["step"]
+        history = state["history"]
+        if not 0 <= start <= spec["steps"] or history[-1]["step"] != start:
+            raise ValueError("invalid checkpoint step")
+    else:
+        out.mkdir(parents=True)
+    print(
+        f"stage=setup parameters={sum(p.numel() for p in net.parameters())} step={start}",
+        flush=True,
+    )
+
+    def read(record):
+        return sample(pool, record, spec["context"], spec["queries"])
+
+    validation = [read(row) for row in held]
+
+    def record(step, train_loss):
+        print(f"stage=validation step={step}", flush=True)
+        metrics = evaluate(net, validation)
+        event = dict(step=step, training_loss=train_loss, metrics=metrics)
+        print(json.dumps(event), flush=True)
+        history.append(event)
+        save(
+            checkpoint,
+            dict(
+                plan=plan,
+                model=net.state_dict(),
+                optimizer=optimizer.state_dict(),
+                step=step,
+                fingerprint=model.weight_fingerprint(net),
+                history=history,
+            ),
+        )
+        log.write_text("".join(json.dumps(x, allow_nan=False) + "\n" for x in history))
+
+    if not resume:
+        record(0, None)
+    total = 0.0
+    count = 0
+    tick = time.monotonic()
+    for step in range(start + 1, spec["steps"] + 1):
+        net.train()
+        optimizer.zero_grad(set_to_none=True)
+        for offset in range(spec["batch"]):
+            index = ((step - 1) * spec["batch"] + offset) % len(train)
+            view, targets = read(train[index])
+            loss = objective(net(view), targets, spec["task"])
+            (loss / spec["batch"]).backward()
+            total += float(loss.detach())
+            count += 1
+        norm = torch.nn.utils.clip_grad_norm_(net.parameters(), 1, error_if_nonfinite=True)
+        optimizer.step()
+        if step == 1 or step % 16 == 0 or step in (stop, spec["steps"]):
+            peak = torch.cuda.max_memory_allocated(device) / 2**30 if device == "cuda" else None
+            memory = f" peak_gib={peak:.3f}" if peak is not None else " device=cpu"
+            print(
+                f"stage=training step={step}/{spec['steps']} loss={total / count:.6f} "
+                f"grad_norm={float(norm):.4f} elapsed={time.monotonic() - tick:.2f}{memory}",
+                flush=True,
+            )
+        if step % spec["interval"] == 0 or step in (stop, spec["steps"]):
+            record(step, total / count)
+            total = count = 0
+        if step == stop:
+            return net
+    path = out / "inference.npz"
+    if not path.exists():
+        model.save_tabicl(net, path)
+    restored = model.load_tabicl(path)
+    if restored.config != net.config or model.weight_fingerprint(
+        restored
+    ) != model.weight_fingerprint(net):
+        raise ValueError("different saved inference checkpoint")
+    return net
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--pool", type=Path, required=True)
+    parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--profile", choices=["cpu", "paper"], default="cpu")
+    parser.add_argument(
+        "--task", choices=["shared", "classification", "regression"], default="shared"
+    )
+    parser.add_argument("--device", choices=["cpu", "cuda"], default="cpu")
+    parser.add_argument("--seed", type=int, default=36701)
+    parser.add_argument("--steps", type=int, default=256)
+    parser.add_argument("--batch", type=int, default=4)
+    parser.add_argument("--context", type=int, default=96)
+    parser.add_argument("--queries", type=int, default=32)
+    parser.add_argument("--lr", type=float, default=0.001)
+    parser.add_argument("--interval", type=int, default=64)
+    parser.add_argument("--validation", type=int, default=128)
+    parser.add_argument("--initial", type=Path, help="start a new stage from a previous NPZ")
+    parser.add_argument("--resume", action="store_true")
+    args = parser.parse_args()
+    torch.set_num_threads(1)
+    spec = {
+        k: v
+        for k, v in vars(args).items()
+        if k not in {"pool", "out", "device", "resume", "initial"}
+    }
+    run(args.pool, args.out, spec, args.device, resume=args.resume, initial=args.initial)
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,142 @@
+"""Single-network TabICLv2 backbone. See https://arxiv.org/abs/2602.11139."""
+
+from dataclasses import dataclass
+from typing import Literal
+
+import torch
+from torch import nn
+from torch.nn import functional as F
+
+from r0.modules.episodes import CompactPredictorView, PredictorView, Target
+
+from .contracts import LearnerConfig, Prediction
+from .layers import Linear, parameter
+from .preprocessing import Packed, pack
+from .tabicl_attention import Block, InducedColumn
+
+
+@dataclass(frozen=True)
+class TabICLv2Config:
+    """The published task-specific sizes, or a reduced CPU model with the same stages."""
+
+    task: Literal["classification", "regression", "shared"] = "shared"
+    profile: Literal["paper", "cpu"] = "paper"
+
+    def __post_init__(self) -> None:
+        if self.task not in ("classification", "regression", "shared") or self.profile not in (
+            "paper",
+            "cpu",
+        ):
+            raise ValueError("unknown TabICLv2 task or profile")
+
+    @property
+    def dimensions(self) -> tuple[int, int, int, int, int, int]:
+        # Cell width, heads, inducing states, column layers, row layers, ICL layers.
+        return (128, 8, 128, 3, 3, 12) if self.profile == "paper" else (16, 2, 8, 1, 1, 2)
+
+
+class TaskLayers(nn.Module):
+    def __init__(self, d: int, regression: bool, rng: torch.Generator) -> None:
+        super().__init__()
+        inputs, outputs = (1, 999) if regression else (10, 10)
+        if regression:
+            self.early: nn.Module = Linear(inputs, d, rng)
+            self.late: nn.Module = Linear(inputs, 4 * d, rng)
+        else:
+            self.early = nn.Embedding(inputs, d, _weight=parameter((inputs, d), rng, 0.2))
+            self.late = nn.Embedding(inputs, 4 * d, _weight=parameter((inputs, 4 * d), rng, 0.2))
+        self.head = nn.Sequential(Linear(4 * d, 8 * d, rng), nn.GELU(), Linear(8 * d, outputs, rng))
+
+
+class TabICLv2(nn.Module):
+    """All predictions go through column, row and in-context transformers."""
+
+    def __init__(self, config: TabICLv2Config, *, rng: torch.Generator) -> None:
+        super().__init__()
+        if rng.device.type != "cpu":
+            raise ValueError("use a CPU initialization generator")
+        self.config = config
+        d, heads, states, cols, rows, icl = config.dimensions
+        bias = config.task != "regression"
+        self.packing = LearnerConfig.a100(scale="small", max_features=512)
+        self.group = Linear(3, d, rng)
+        self.column = nn.ModuleList(InducedColumn(d, heads, states, bias, rng) for _ in range(cols))
+        self.cls = parameter((4, d), rng)
+        self.row = nn.ModuleList(Block(d, heads, bias, rng, rotary=True) for _ in range(rows))
+        self.icl = nn.ModuleList(Block(4 * d, heads, bias, rng, scalable=True) for _ in range(icl))
+        self.row_norm = nn.LayerNorm(d, bias=bias)
+        self.final_norm = nn.LayerNorm(4 * d, bias=bias)
+        self.classification = TaskLayers(d, False, rng) if config.task != "regression" else None
+        self.regression = TaskLayers(d, True, rng) if config.task != "classification" else None
+
+    def encode(self, p: Packed, layers: TaskLayers) -> torch.Tensor:
+        c = p.view.context_count
+        # Context-ranked categorical codes are standardized only on observed context.
+        # Missing, rare and unseen categories use the neutral value.
+        observed = p.category >= 3
+        codes = p.category.float()
+        count = observed[:c].sum(0).clamp_min(1)
+        center = (codes[:c] * observed[:c]).sum(0) / count
+        diff = (codes - center) * observed
+        std = (diff[:c].square().sum(0) / count).clamp_min(1e-6).sqrt()
+        values = torch.where(p.kinds == 3, diff / std, p.numeric).clamp(-10, 10)
+        grouped = torch.stack([values.roll(-i, 1) for i in (0, 1, 3)], -1)
+        cells = self.group(grouped)
+        cells = torch.cat((cells[:c] + layers.early(p.targets)[:, None], cells[c:]), 0)
+        columns = cells.transpose(0, 1)
+        for block in self.column:
+            columns = block(columns, c)
+        # Each batch item here is a row. RoPE is never applied to the ordering of rows.
+        parts: list[torch.Tensor] = []
+        chunk = max(1, 16384 // (columns.size(0) + 4))
+        for cells_in_row in torch.split(columns.transpose(0, 1), chunk):
+            tokens = torch.cat((self.cls.expand(len(cells_in_row), -1, -1), cells_in_row), 1)
+            for block in self.row:
+                tokens = block(tokens)
+            parts.append(self.row_norm(tokens[:, :4]).flatten(1))
+        rows = torch.cat(parts)
+        rows = torch.cat((rows[:c] + layers.late(p.targets), rows[c:]))
+        rows = rows.unsqueeze(0)
+        for block in self.icl:
+            rows = block(rows, context=c)
+        return self.final_norm(rows[0, c:])
+
+    def forward(self, view: PredictorView | CompactPredictorView) -> Prediction:
+        p = pack(view, self.packing, self.cls.device)
+        if len(view.classes) > 10:
+            raise ValueError("the direct classification head supports at most ten classes")
+        layers = self.classification if view.classes else self.regression
+        if layers is None:
+            raise ValueError("task is incompatible with this checkpoint")
+        raw = layers.head(self.encode(p, layers)).float()
+        if not bool(torch.isfinite(raw).all()):
+            raise ValueError("nonfinite TabICLv2 output")
+        if view.classes:
+            probabilities = raw[:, : len(view.classes)].softmax(-1)
+            return Prediction(view.query_ids, view.classes, probabilities, raw)
+        decoded = raw.double() * p.scale + p.location
+        return Prediction(
+            view.query_ids,
+            (),
+            decoded.mean(-1, keepdim=True),
+            raw,
+            decoded.sort(-1).values,
+            tuple(i / 1000 for i in range(1, 1000)),
+            p.location,
+            p.scale,
+        )
+
+
+def tabicl_loss(prediction: Prediction, targets: tuple[Target, ...]) -> torch.Tensor:
+    """Cross-entropy or summed pinball over the original unsorted quantile channels."""
+    if len(targets) != len(prediction.query_ids):
+        raise ValueError("one target per query is required")
+    raw = prediction.raw
+    if prediction.classes:
+        truth = torch.tensor([prediction.classes.index(str(v)) for v in targets], device=raw.device)
+        return F.cross_entropy(raw[:, : len(prediction.classes)], truth)
+    truth = torch.tensor(targets, dtype=torch.float64, device=raw.device)
+    normalized = ((truth - prediction.target_location) / prediction.target_scale).float()
+    diff = normalized[:, None] - raw
+    levels = raw.new_tensor(prediction.levels)
+    return torch.maximum(levels * diff, (levels - 1) * diff).sum(-1).mean()

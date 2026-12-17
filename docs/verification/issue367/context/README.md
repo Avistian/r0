@@ -31,8 +31,13 @@ from pathlib import Path
 from mixture367.context_predict import predict, restore
 
 net = restore(Path("joint.npz"))
-result = predict(net, kinds=["continuous"], context=[[0], [1], [2]],
-                 targets=[1.0, 3.0, 5.0], queries=[[0.4], [1.7]])
+result = predict(
+    net,
+    kinds=["continuous"],
+    context=[[0], [1], [2]],
+    targets=[1.0, 3.0, 5.0],
+    queries=[[0.4], [1.7]],
+)
 print(result["predictions"])
 ```
 

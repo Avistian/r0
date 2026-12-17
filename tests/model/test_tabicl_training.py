@@ -1,0 +1,75 @@
+"""Local single-checkpoint training recovery and verification."""
+
+import json
+import sys
+from importlib import import_module
+from pathlib import Path
+from typing import Any
+
+import pytest
+import torch
+
+from r0.modules import model
+
+sys.path.insert(0, str(Path(__file__).parents[2] / "scripts"))
+trainer = import_module("mixture367.tabicl_train")
+tasks = import_module("mixture367.context_tasks")
+
+
+def test_native_trainer_restores_exact_trajectory(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def inventory(pool: Path, seed: int) -> tuple[list[dict[str, str]], list[dict[str, str]]]:
+        assert pool == tmp_path
+        assert seed == 7
+        records = [dict(identity=str(i), task_type="multiclass") for i in range(8)]
+        return records[:6], records[6:]
+
+    def sample(pool: Path, record: dict[str, str], context: int, queries: int) -> Any:
+        return tasks.challenge("conditional", int(record["identity"]), context, queries)
+
+    monkeypatch.setattr(trainer, "inventory", inventory)
+    monkeypatch.setattr(trainer, "sample", sample)
+    spec = dict(
+        profile="cpu",
+        task="shared",
+        seed=7,
+        context=32,
+        queries=8,
+        lr=0.001,
+        batch=2,
+        steps=3,
+        interval=1,
+        validation=2,
+    )
+    a, b = tmp_path / "a", tmp_path / "b"
+    trainer.run(tmp_path, a, spec)
+    trainer.run(tmp_path, b, spec, stop=1)
+    with pytest.raises(ValueError, match="changed training"):
+        trainer.run(tmp_path, b, dict(spec, lr=0.01), resume=True)
+    trainer.run(tmp_path, b, spec, resume=True)
+    first, second = (model.load_tabicl(p / "inference.npz") for p in (a, b))
+    assert model.weight_fingerprint(first) == model.weight_fingerprint(second)
+    history = [json.loads(line) for line in (b / "metrics.jsonl").read_text().splitlines()]
+    assert [row["step"] for row in history] == [0, 1, 2, 3]
+    assert history[0]["metrics"] != history[-1]["metrics"]
+    assert (a / "metrics.jsonl").read_bytes() == (b / "metrics.jsonl").read_bytes()
+    example = Path(__file__).parents[2] / "docs/verification/issue367/tabicl/example.json"
+    assert torch.isfinite(second(model.load_predictor_view(example)).values).all()
+
+    # A new stage starts from the previous predictions with a fresh optimizer.
+    stage = tmp_path / "long"
+    initial = a / "inference.npz"
+    trainer.run(tmp_path, stage, spec, initial=initial, stop=1)
+    boundary = json.loads((stage / "metrics.jsonl").read_text().splitlines()[0])
+    assert boundary["metrics"] == history[-1]["metrics"]
+    with pytest.raises(ValueError, match="changed training"):
+        trainer.run(tmp_path, stage, spec, resume=True)
+    trainer.run(tmp_path, stage, spec, initial=initial, resume=True)
+    third = model.load_tabicl(stage / "inference.npz")
+    assert model.weight_fingerprint(third) != model.weight_fingerprint(first)
+    other = model.TabICLv2(
+        model.TabICLv2Config("regression", "cpu"), rng=torch.Generator().manual_seed(7)
+    )
+    with pytest.raises(ValueError, match="incompatible"):
+        trainer.warm_start(other, initial)
