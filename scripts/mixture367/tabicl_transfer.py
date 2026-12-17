@@ -1,0 +1,151 @@
+"""Evaluate one frozen mixture checkpoint at short and long context or on local development data."""
+
+import argparse
+import hashlib
+import json
+from pathlib import Path
+
+import torch
+
+from r0.modules import comparison, model
+
+from . import mixture_schedule, mixture_validation
+from .evaluate_arena import PANEL
+from .similarity_replay import measure
+from .tabicl_train import build, sample, training_order
+
+
+def load_run(run):
+    state = torch.load(run / "checkpoint.pt", map_location="cpu", weights_only=True)
+    spec = state["plan"]["spec"]
+    plan = json.loads((run / "schedule.json").read_bytes())
+    if (
+        "mixture" not in spec
+        or spec["task"] != "shared"
+        or state["step"] != spec["steps"]
+        or mixture_schedule.digest(plan) != state["plan"]["schedule_sha256"]
+        or training_order(plan["training"]) != state["plan"]["train_order"]
+        or len(plan["training"]) != spec["batch"] * spec["steps"]
+    ):
+        raise ValueError("expected a completed shared mixture run with its exact schedule")
+    net = model.load_tabicl(run / "inference.npz").eval()
+    digest = model.weight_fingerprint(net)
+    original = build(spec, "cpu")
+    original.load_state_dict(state["model"])
+    if (
+        digest != state["fingerprint"]
+        or model.weight_fingerprint(original) != digest
+        or original.config != net.config
+    ):
+        raise ValueError("inference weights differ from the final checkpoint")
+    metadata = dict(
+        fingerprint=digest,
+        spec=spec,
+        schedule_sha256=state["plan"]["schedule_sha256"],
+        extensions=state.get("extensions", []),
+    )
+    return net, plan, metadata
+
+
+@torch.inference_mode()
+def paired_context(net, pool, record, short, long, queries):
+    a, y = sample(pool, record, short, queries)
+    b, z = sample(pool, record, long, queries)
+    if (
+        a.classes != b.classes
+        or a.query_ids != b.query_ids
+        or y != z
+        or not set(a.row_ids[:short]).issubset(b.row_ids[:long])
+        or (a.context_count, b.context_count) != (short, long)
+    ):
+        raise ValueError("expected nested support and identical scored queries")
+    first = net(a)
+    second = net(b)
+    if first.query_ids != a.query_ids or second.query_ids != b.query_ids:
+        raise ValueError("changed query order")
+    seed = int(record["source_sha256"][:16], 16)
+    shuffled = net(mixture_validation.shuffled(b, seed))
+    # Keep one regression scale when comparing the same targets across context lengths.
+    ratio = 1 if a.classes else first.target_scale / second.target_scale
+    return dict(
+        identity=record["identity"],
+        arm=record["arm"],
+        task=a.task_type,
+        short=mixture_validation.metric(first, y) * ratio,
+        long=mixture_validation.metric(second, z),
+        shuffled=mixture_validation.metric(shuffled, z),
+        constant=mixture_validation.constant_error(b, z, second),
+    )
+
+
+def synthetic(net, pool, plan, metadata, skip, count, long):
+    spec = metadata["spec"]
+    short = spec["context"]
+    if not short < long <= 3072:
+        raise ValueError("supply a longer validation context through 3072")
+    records = mixture_schedule.extra_validation(pool, spec, plan, count, skip=skip)
+    rows = []
+    for i, record in enumerate(records, 1):
+        rows.append(paired_context(net, pool, record, short, long, spec["queries"]))
+        if i % 32 == 0 or i == len(records):
+            print(f"validation={i}/{len(records)}", flush=True)
+    return dict(
+        split="validation",
+        start=spec["validation"] + skip,
+        panel_sha256=mixture_schedule.digest(records),
+        short=short,
+        long=long,
+        rows=rows,
+    )
+
+
+def development(net, tables):
+    rows = []
+    for descriptor in comparison.arena_panel(PANEL):
+        episode = comparison.arena_table(tables, descriptor).episode
+        rows.append(
+            dict(
+                did=descriptor.did,
+                task=episode.task_type,
+                source_sha256=episode.source_task_id,
+                split_sha256=episode.episode_id,
+                error=measure(episode, net),
+            )
+        )
+        print(f"development={len(rows)}/48", flush=True)
+    if len({r["did"] for r in rows}) != 48 or len(rows) != 48:
+        raise ValueError("incomplete local development panel")
+    return dict(
+        split="development", panel_sha256=hashlib.sha256(PANEL.read_bytes()).hexdigest(), rows=rows
+    )
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--run", type=Path, required=True)
+    parser.add_argument("--out", type=Path, required=True)
+    source = parser.add_mutually_exclusive_group(required=True)
+    source.add_argument("--pool", type=Path)
+    source.add_argument("--tables", type=Path)
+    parser.add_argument("--skip-extra", type=int)
+    parser.add_argument("--count", type=int)
+    parser.add_argument("--long", type=int)
+    args = parser.parse_args()
+    options = (args.skip_extra, args.count, args.long)
+    if args.pool and None in options:
+        parser.error("--pool requires --skip-extra, --count and --long")
+    if args.tables and any(x is not None for x in options):
+        parser.error("development inputs use the fixed local split")
+    torch.set_num_threads(1)
+    net, plan, metadata = load_run(args.run)
+    result = (
+        synthetic(net, args.pool, plan, metadata, *options)
+        if args.pool
+        else development(net, args.tables)
+    )
+    with args.out.open("x") as stream:
+        json.dump(dict(**metadata, **result), stream, allow_nan=False)
+
+
+if __name__ == "__main__":
+    main()
