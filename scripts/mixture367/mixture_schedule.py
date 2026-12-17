@@ -6,6 +6,7 @@ from collections import Counter
 
 import numpy as np
 
+from .context_screen import inspect
 from .pilot import ARMS, validate
 from .similarity_screen import PINS
 
@@ -54,7 +55,7 @@ def read_pools(root):
     return pools, {a: pins[a] for a in ARMS}
 
 
-def draw(pools, shares, count, seed, seen):
+def draw(pools, shares, count, seed, seen, *, reject=None):
     """Weighted round robin. Never cycle a short arm or count a shared source twice."""
     queues = {}
     for arm in shares:
@@ -71,6 +72,8 @@ def draw(pools, shares, count, seed, seen):
         while queues[arm]:
             row = queues[arm].pop()
             if row["source_sha256"] not in seen:
+                if reject is not None and reject(row, len(result)):
+                    continue
                 seen.add(row["source_sha256"])
                 result.append(row)
                 break
@@ -91,7 +94,7 @@ def eligible(pools, task, blocks):
     }
 
 
-def schedule(pools, spec):
+def schedule(pools, spec, *, reject=None):
     task = spec["task"]
     hold = {arm: 1 for arm in ARMS}
     seen = set()
@@ -105,6 +108,7 @@ def schedule(pools, spec):
         spec["steps"] * spec["batch"],
         spec.get("data_seed", spec["seed"]),
         seen,
+        reject=reject,
     )
     if {r["arm"] for r in training} != set(shares):
         raise ValueError("too few draws to represent every requested arm")
@@ -130,23 +134,36 @@ def training_context(spec, step):
 def manifest(root, spec):
     stage = spec.get("context_stage")
     if stage is not None and (
-        spec.get("schedule_version") != 2
+        spec.get("schedule_version") not in (2, 3)
         or type(stage) is not list
         or len(stage) != 2
         or any(type(x) is not int for x in stage)
         or not 0 < stage[0] < spec["steps"]
         or not spec["context"] < stage[1] <= 3072
     ):
-        raise ValueError("use a longer context after an intermediate update on schedule v2")
+        raise ValueError("use a longer context after an intermediate update on schedule v2 or v3")
     pools, pins = read_pools(root)
-    splits = schedule(pools, spec)
     # Archived plans predate the schedule_version field. Reproduce their
     # context-only vocabulary exactly when resuming or scoring them.
     version = spec.get("schedule_version", 1)
-    if version not in (1, 2):
+    if version not in (1, 2, 3):
         raise ValueError("unsupported mixture schedule version")
-    if version == 2:
-        for rows in splits.values():
+    rejected = []
+
+    def reject(record, position):
+        reason = inspect(root, record, spec["context"])
+        if reason is None:
+            return False
+        rejected.append(
+            dict(position=position, arm=record["arm"], identity=record["identity"], reason=reason)
+        )
+        return True
+
+    splits = schedule(pools, spec, reject=reject if version == 3 else None)
+    if version == 3:
+        splits["rejected"] = rejected
+    if version in (2, 3):
+        for rows in (splits["training"], splits["validation"], splits["test"]):
             for record in rows:
                 if record["arm"] == "equal-weight":
                     record["vocabulary"] = "declared"

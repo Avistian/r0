@@ -168,6 +168,8 @@ def extend_checkpoint(parent, manifest, plan):
         raise ValueError("extend a completed shorter run")
     prefix = manifest["training"][: step * spec["batch"]]
     original = dict(manifest, training=prefix)
+    if "rejected" in manifest:
+        original["rejected"] = [r for r in manifest["rejected"] if r["position"] < len(prefix)]
     parent_spec = dict(spec, steps=step)
     # A new stage can affect future updates only. An existing stage must
     # already be bound to the exact same boundary and length in the parent.
@@ -214,6 +216,13 @@ def run(pool, out, spec, device="cpu", *, resume=False, stop=None, initial=None,
             raise ValueError("mixture screens require fresh weights to preserve the split")
         manifest = mixture_schedule.manifest(pool, spec)
         train, held = manifest["training"], manifest["validation"]
+        if "rejected" in manifest:
+            reasons = Counter(r["reason"] for r in manifest["rejected"])
+            print(
+                f"stage=data context_screen rejected={len(manifest['rejected'])}"
+                f" reasons={dict(reasons)}",
+                flush=True,
+            )
     else:
         train, held = schedule(pool, spec)
     plan = dict(
@@ -380,9 +389,9 @@ def main():
     )
     parser.add_argument(
         "--schedule-version",
-        choices=(1, 2),
+        choices=(1, 2, 3),
         type=int,
-        help="new mixtures use 2 (declared Equal-weight vocabulary). Use 1 for historical replays.",
+        help="2 (default) uses declared Equal-weight classes. 3 also screens training contexts.",
     )
     parser.add_argument("--data-seed", type=int, help="override training order seed for --mixture")
     parser.add_argument("--out", type=Path, required=True)

@@ -1,0 +1,141 @@
+"""New training schedules screen context only and preserve archived schedules."""
+
+import hashlib
+import json
+import sys
+from collections import Counter
+from importlib import import_module
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+import pytest
+
+sys.path.insert(0, str(Path(__file__).parents[2] / "scripts"))
+scheduler = import_module("mixture367.mixture_schedule")
+guard = import_module("mixture367.context_screen")
+trainer = import_module("mixture367.tabicl_train")
+tasks = import_module("mixture367.context_tasks")
+
+
+def test_context_copy_and_constant_prefix_are_distinct_from_learnable_examples() -> None:
+    x = np.arange(12.0).reshape(-1, 1)
+    tags = np.ones_like(x)
+    y = list(range(12))
+    assert guard.screen(x, tags, [], y, 10, False) == "target_copy"
+    assert guard.screen(x, tags, [], [1.0] * 10 + [2.0, 3.0], 10, False) == "constant_target"
+    assert guard.screen(x, tags, [], ["0"] * 10 + ["1", "0"], 10, True) is None
+    tags[1] = 0
+    assert guard.screen(x, tags, [], y, 10, False) is None
+    cats = np.tile([[1.0], [0.0]], (6, 1))
+    # Interned indices equal to the labels are harmless when the decoded cells differ.
+    assert guard.screen(cats, tags * 0 + 3, ["1", "0"], ["1", "0"] * 6, 10, True) is None
+    assert guard.screen(cats, tags * 0 + 3, ["1", "0"], ["0", "1"] * 6, 10, True) == "target_copy"
+
+
+def test_query_mutation_cannot_change_training_admission(tmp_path: Path) -> None:
+    root = tmp_path / "native/pool/ready"
+    root.mkdir(parents=True)
+    file = root / "test.npz"
+    for value in (0.0, 5.0):
+        x = np.arange(4096.0).reshape(-1, 1)
+        x[3072:] = value
+        meta = dict(
+            episode_id="test",
+            task_type="regression",
+            context_count=3072,
+            strings=[],
+            context_targets=list(range(3072)),
+            classes=[],
+            query_targets=[value] * 1024,
+        )
+        np.savez(
+            file,
+            metadata=np.frombuffer(json.dumps(meta).encode(), dtype=np.uint8),
+            values=x,
+            tags=np.ones_like(x),
+        )
+        row = dict(
+            identity="test",
+            arm="native",
+            task_type="regression",
+            sha256=hashlib.sha256(file.read_bytes()).hexdigest(),
+        )
+        assert guard.inspect(tmp_path, row, 96) == "target_copy"
+    file.write_bytes(b"bad")
+    with pytest.raises(ValueError, match="changed synthetic"):
+        guard.inspect(tmp_path, row, 96)
+
+
+def test_same_arm_replacements_replay_after_extension_and_exhaustion(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    data = {
+        arm: [
+            dict(
+                identity=str(k * 100000 + block * 1000 + i),
+                arm=arm,
+                block=block,
+                sha256=f"file-{arm}-{block}-{i}",
+                source_sha256=f"{arm}-{block}-{i}",
+                task_type="binary",
+            )
+            for block in (86, 94, 95)
+            for i in range(100)
+        ]
+        for k, arm in enumerate(scheduler.ARMS)
+    }
+
+    def pools(root: Path) -> Any:
+        assert root == tmp_path
+        return data, {"fixture": "training"}
+
+    def sample(root: Path, record: dict[str, str], context: int, queries: int) -> Any:
+        return tasks.challenge("conditional", int(record["identity"]), context, queries)
+
+    monkeypatch.setattr(scheduler, "read_pools", pools)
+    monkeypatch.setattr(trainer, "sample", sample)
+    spec = dict(
+        mixture="native,equal-weight",
+        task="shared",
+        profile="cpu",
+        seed=36701,
+        context=32,
+        steps=2,
+        queries=8,
+        batch=4,
+        lr=0.001,
+        interval=1,
+        validation=4,
+        schedule_version=2,
+    )
+    old = scheduler.manifest(tmp_path, spec)
+    copies = {old["training"][i]["identity"] for i in (0, 5)}
+
+    def inspect(root: Path, record: dict[str, Any], context: int) -> str | None:
+        assert root == tmp_path
+        assert record["block"] == 86
+        assert context == 32
+        return "target_copy" if record["identity"] in copies else None
+
+    monkeypatch.setattr(scheduler, "inspect", inspect)
+    new = dict(spec, schedule_version=3, context_stage=[1, 64])
+    plan = scheduler.manifest(tmp_path, new)
+    assert plan["validation"] == old["validation"]
+    assert plan["test"] == old["test"]
+    assert scheduler.manifest(tmp_path, spec) == old
+    assert "rejected" not in old
+    assert [r["position"] for r in plan["rejected"]] == [0, 5]
+    assert not copies.intersection(r["identity"] for r in plan["training"])
+    assert Counter(r["arm"] for r in plan["training"]) == {"native": 4, "equal-weight": 4}
+    assert all(
+        r["vocabulary"] == "declared" for r in plan["training"] if r["arm"] == "equal-weight"
+    )
+    assert len(scheduler.extra_validation(tmp_path, new, plan, 4)) == 4
+    first = tmp_path / "first"
+    trainer.run(tmp_path, first, dict(spec, schedule_version=3, steps=1))
+    extended = trainer.run(tmp_path, tmp_path / "extended", new, extend_from=first)
+    direct = trainer.run(tmp_path, tmp_path / "direct", new)
+    assert trainer.model.weight_fingerprint(direct) == trainer.model.weight_fingerprint(extended)
+    with pytest.raises(ValueError, match="insufficient unique"):
+        scheduler.manifest(tmp_path, dict(new, steps=50))
