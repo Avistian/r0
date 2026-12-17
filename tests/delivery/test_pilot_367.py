@@ -261,17 +261,19 @@ def test_pilot_times_startup_and_restarts_separately(
     assert all("tables=8" in s for s in lines if s.startswith("pilot_open "))
 
 
-def test_corrupt_pilot_emits_open_before_failure(
+def test_corrupt_pilot_rejects_bad_first_payload_on_read(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
     root = tmp_path / "pool"
     pin = fixture(root)
-    next((root / "ready").glob("*.npz")).write_bytes(b"bad")
+    (root / "ready" / f"{0:064x}.npz").write_bytes(b"bad")
     with pytest.raises(ValueError, match="payload mismatch"):
         api()["exercise"](root, pin, tmp_path / "experiment")
     logs = capsys.readouterr().err
     assert "pilot_open arm=native seed=36701" in logs
-    assert "pilot_start " not in logs
+    assert "pilot_start " in logs
+    assert "stage=verification" not in logs
+    assert "first_update" not in logs
 
 
 def test_pilot_final_log_includes_mfu_wait_and_startup(capsys: pytest.CaptureFixture[str]) -> None:
@@ -385,3 +387,27 @@ def test_cuda_pilot_compile_policy(
     else:
         compile_call.assert_called_once()
         assert config.compile_fallback is None
+
+
+def test_training_open_skips_directory_and_payload_scan(tmp_path: Path) -> None:
+    from unittest.mock import patch
+
+    root = tmp_path / "pool"
+    pin = fixture(root)
+    pilot = api()
+    packet = pilot["validate"](root, pin, fixture=True)
+    read = Path.read_bytes
+
+    def metadata_only(path: Path) -> bytes:
+        assert path.suffix != ".npz"
+        return read(path)
+
+    with (
+        patch.object(Path, "iterdir", side_effect=AssertionError("unexpected listing")),
+        patch.object(Path, "read_bytes", metadata_only),
+    ):
+        source = pilot["open_source"](root, packet, tmp_path / "events", 2, 8)
+    try:
+        assert [e.episode_id for e in source.next_batch()] == [f"{i:064x}" for i in range(2)]
+    finally:
+        source.close()

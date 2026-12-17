@@ -119,6 +119,31 @@ def run_stages(lines, benchmark_deadline):
     print("stage=training complete", flush=True)
 
 
+def wait_for_result(call, connection_error, deadline):
+    """Poll one existing call. A transport failure never submits another input."""
+    delay = 1
+    while True:
+        remaining = deadline - time.monotonic()
+        if remaining <= 0:
+            raise TimeoutError(f"Result wait expired for {call.object_id}. Worker status unknown.")
+        try:
+            return call.get(timeout=min(15, remaining))
+        except TimeoutError as error:
+            # FunctionCall.get raises an empty built-in TimeoutError while pending.
+            # Preserve errors from the worker and Modal's distinct FunctionTimeoutError.
+            if error.args:
+                raise
+            delay = 1
+        except connection_error:
+            print(
+                f"stage=result connection_lost call_id={call.object_id} retry_read_seconds={delay}",
+                file=sys.stderr,
+                flush=True,
+            )
+            time.sleep(min(delay, max(0, deadline - time.monotonic())))
+            delay = min(15, delay * 2)
+
+
 def submit(plan, audit, out):
     """Execute one approved plan, with no automatic retries or extra GPU workers."""
     modal = importlib.import_module("modal")
@@ -224,6 +249,11 @@ def submit(plan, audit, out):
         )(worker)
         with modal.enable_output(), app.run(environment_name=environment):
             (out / "app.json").write_text(json.dumps(dict(app_id=app.app_id, revision=revision)))
-            manifest = run.remote(key, plan["commands"], audit, plan["benchmark_timeout"])
+            call = run.spawn(key, plan["commands"], audit, plan["benchmark_timeout"])
+            (out / "call.json").write_text(json.dumps(dict(call_id=call.object_id)))
+            print(f"stage=result waiting call_id={call.object_id}", flush=True)
+            # Bound client waiting without changing the worker lease or spend reservation.
+            deadline = time.monotonic() + plan["startup_timeout"] + plan["timeout"] + 60
+            manifest = wait_for_result(call, modal.exception.ConnectionError, deadline)
     (out / "manifest.json").write_text(json.dumps(manifest, sort_keys=True))
     restore(evidence, key, manifest, out)

@@ -46,6 +46,21 @@ For S1 also export I_APPROVED_ARM_RUNS=yes after reviewing the probe.
 S2 additionally requires I_APPROVED_S2=yes and a separate approval reference.
 Unset approvals after use. Never retry a failed submission automatically.
 
+## Waiting for results
+
+The wrapper submits one call and records its ID in `call.json` next to
+`app.json`. Keep the wrapper running. It polls that call in 15-second
+intervals. A transient connection failure prints `stage=result connection_lost`
+and retries only the result read with bounded backoff. The local wait limit
+covers startup, the worker timeout and 60 seconds of grace. It does not
+extend the worker lease. If the client exits without a manifest, check the
+app and retained evidence before considering any new run. The worker's
+terminal state and actual cost may still be unknown.
+
+Training proceeds from `pilot_open` without a full-volume scan. Each
+payload is checked during prefetch. Use the separate packing audit to
+check all files before a launch.
+
 ## Read the evidence
 
 **PROPOSED** use batch four for the 200-update native probe. The optional
