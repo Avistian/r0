@@ -185,11 +185,14 @@ for step in range(257):
             x = torch.randn(128, generator=rng)
             rows = tuple(Row(str(i), (float(v),)) for i, v in enumerate(x))
             for sign in (-1, 1):
-                y = tuple(float(v) if reg else ("a" if v < 0 else "b")
-                          for v in x * sign)
+                y = tuple(float(v) if reg else ("a" if v < 0 else "b") for v in x * sign)
                 view = PredictorView(
-                    "regression" if reg else "binary", (Feature("x", "continuous"),),
-                    rows[:96], y[:96], rows[96:], () if reg else ("a", "b"),
+                    "regression" if reg else "binary",
+                    (Feature("x", "continuous"),),
+                    rows[:96],
+                    y[:96],
+                    rows[96:],
+                    () if reg else ("a", "b"),
                     None if reg else "declared",
                 )
                 (objective(net(view), y[96:], "shared") / 4).backward()
@@ -199,8 +202,9 @@ for step in range(257):
         net.eval()
         with torch.inference_mode():
             for reg in (False, True):
-                print(step, reg, fmean(sign_agreement(net, seed, reg)
-                                       for seed in range(48001, 48041)))
+                print(
+                    step, reg, fmean(sign_agreement(net, seed, reg) for seed in range(48001, 48041))
+                )
 ```
 
 ### Size and length checks
@@ -330,6 +334,7 @@ def measure(stage):
         assert x.size(0) == q
         scale = x.square().mean().sqrt().clamp_min(1e-12)
         record[stage] = float(x.var(0, correction=0).mean().sqrt() / scale)
+
     return trace
 
 

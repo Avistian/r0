@@ -201,6 +201,7 @@ The wrapper reserved $1.86519224 per submission at the
 The first image initialization failed before a training call. The builder
 override allowed the next submission to finish. Both reservations remain
 in the shared ledger. Cumulative reservations reached $53.84228288 against
-the $65 cap. Reservations are conservative estimates. The provider had
-yet to post a charge for the two apps at the time of this check. Cost
+the $65 cap. Reservations are conservative estimates. A later billing snapshot on
+17 December at 16:00 UTC showed $0.20058385 for the completed app and
+no entry for the failed image setup. These are observed charges. Final
 settlement, end-to-end MFU and full pilot qualification remain open.

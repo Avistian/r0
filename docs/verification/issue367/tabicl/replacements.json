@@ -1,0 +1,247 @@
+{
+  "a": {
+    "seed": 36701,
+    "original": "573b33d18676fe837bb942a89b67f933e0d6dff628ce2cd5595a991bcf453a70",
+    "strict": "bb9a3d93752fb7e788b4abe64d095ac93f2a68a5f2579c0681a2baf12e92fcb4",
+    "discrete": "92de4999177883e5ae69380417b2d74e6a6530442c5079bd92868d40de5bace9",
+    "total": 3584,
+    "replaced": 64,
+    "changes": {
+      "equal-weight/regression": 8,
+      "native/multiclass": 16,
+      "nine-wide/regression": 12,
+      "history/regression": 4,
+      "native/regression": 10,
+      "nine-wide/multiclass": 9,
+      "history/multiclass": 5
+    },
+    "rejected": {
+      "affine_recode": 37,
+      "class_recode": 36,
+      "deferred_class_count": 159,
+      "constant_target": 1
+    },
+    "coverage": {
+      "original": {
+        "tables": 3584,
+        "multiclass": 1976,
+        "features": 112490,
+        "categorical_features": 1929,
+        "categorical_tables": 133,
+        "mixed_tables": 125,
+        "with_missing": 16,
+        "context_rows": 557056,
+        "queries": 114688,
+        "wide_above_64": 51,
+        "wide_above_256": 14,
+        "with_unseen_level": 0,
+        "above_256_levels": 0,
+        "binary": 318,
+        "regression": 1290
+      },
+      "discrete-v1": {
+        "tables": 3584,
+        "multiclass": 1976,
+        "features": 112490,
+        "categorical_features": 13912,
+        "categorical_tables": 1663,
+        "mixed_tables": 1655,
+        "with_missing": 16,
+        "context_rows": 557056,
+        "queries": 114688,
+        "wide_above_64": 51,
+        "wide_above_256": 14,
+        "with_unseen_level": 209,
+        "above_256_levels": 0,
+        "binary": 318,
+        "regression": 1290
+      }
+    },
+    "converted": {
+      "3": 1822,
+      "2": 6616,
+      "4": 1062,
+      "6": 449,
+      "14": 43,
+      "11": 90,
+      "7": 336,
+      "10": 105,
+      "5": 651,
+      "15": 92,
+      "13": 67,
+      "9": 219,
+      "8": 243,
+      "16": 66,
+      "12": 122
+    },
+    "active_classes": {
+      "5": 274,
+      "2": 318,
+      "0": 1290,
+      "9": 228,
+      "4": 271,
+      "10": 218,
+      "7": 261,
+      "3": 251,
+      "8": 239,
+      "6": 234
+    },
+    "by_arm": {
+      "native": {
+        "multiclass": 471,
+        "regression": 332,
+        "binary": 93
+      },
+      "history": {
+        "binary": 99,
+        "multiclass": 513,
+        "regression": 284
+      },
+      "nine-wide": {
+        "regression": 319,
+        "multiclass": 497,
+        "binary": 80
+      },
+      "equal-weight": {
+        "regression": 355,
+        "binary": 46,
+        "multiclass": 495
+      }
+    },
+    "effective_changes": {
+      "equal-weight/regression": 8,
+      "native/binary": 13,
+      "nine-wide/regression": 12,
+      "native/multiclass": 3,
+      "history/regression": 4,
+      "native/regression": 10,
+      "nine-wide/binary": 7,
+      "history/binary": 3,
+      "history/multiclass": 2,
+      "nine-wide/multiclass": 2
+    }
+  },
+  "b": {
+    "seed": 36702,
+    "original": "b84c73ff457ffc93bcc62053b358a0fe6e25e22da2ad1b7ca732f4a5b0ac0782",
+    "strict": "c0cdde74a6160f441ec3705183c72141471627cf2f439d61f68691ef1ad1a461",
+    "discrete": "239910e059bbf44927bd66d4927cb56e3676c6768761934668f362a9f8da5c8c",
+    "total": 3584,
+    "replaced": 54,
+    "changes": {
+      "native/regression": 9,
+      "history/multiclass": 3,
+      "history/regression": 2,
+      "nine-wide/multiclass": 4,
+      "equal-weight/regression": 14,
+      "nine-wide/regression": 7,
+      "native/multiclass": 15
+    },
+    "rejected": {
+      "affine_recode": 34,
+      "class_recode": 24,
+      "deferred_class_count": 125,
+      "target_copy": 2,
+      "constant_target": 1
+    },
+    "coverage": {
+      "original": {
+        "tables": 3584,
+        "multiclass": 1969,
+        "features": 115511,
+        "categorical_features": 2196,
+        "categorical_tables": 130,
+        "mixed_tables": 125,
+        "with_missing": 15,
+        "context_rows": 557056,
+        "queries": 114688,
+        "wide_above_64": 55,
+        "wide_above_256": 16,
+        "with_unseen_level": 0,
+        "above_256_levels": 0,
+        "regression": 1298,
+        "binary": 317
+      },
+      "discrete-v1": {
+        "tables": 3584,
+        "multiclass": 1969,
+        "features": 115511,
+        "categorical_features": 14254,
+        "categorical_tables": 1652,
+        "mixed_tables": 1647,
+        "with_missing": 15,
+        "context_rows": 557056,
+        "queries": 114688,
+        "wide_above_64": 55,
+        "wide_above_256": 16,
+        "with_unseen_level": 229,
+        "above_256_levels": 0,
+        "regression": 1298,
+        "binary": 317
+      }
+    },
+    "converted": {
+      "5": 688,
+      "3": 2197,
+      "4": 1159,
+      "2": 5989,
+      "8": 306,
+      "6": 452,
+      "13": 147,
+      "14": 100,
+      "10": 68,
+      "9": 232,
+      "7": 287,
+      "15": 110,
+      "11": 174,
+      "12": 101,
+      "16": 48
+    },
+    "active_classes": {
+      "10": 197,
+      "4": 273,
+      "6": 275,
+      "7": 221,
+      "0": 1298,
+      "5": 249,
+      "8": 257,
+      "2": 317,
+      "9": 217,
+      "3": 280
+    },
+    "by_arm": {
+      "native": {
+        "multiclass": 479,
+        "regression": 336,
+        "binary": 81
+      },
+      "history": {
+        "multiclass": 517,
+        "regression": 288,
+        "binary": 91
+      },
+      "nine-wide": {
+        "multiclass": 499,
+        "regression": 314,
+        "binary": 83
+      },
+      "equal-weight": {
+        "multiclass": 474,
+        "regression": 360,
+        "binary": 62
+      }
+    },
+    "effective_changes": {
+      "native/regression": 9,
+      "history/multiclass": 2,
+      "history/regression": 2,
+      "nine-wide/multiclass": 1,
+      "equal-weight/regression": 14,
+      "nine-wide/regression": 7,
+      "native/binary": 11,
+      "nine-wide/binary": 3,
+      "native/multiclass": 4,
+      "history/binary": 1
+    }
+  }
+}
