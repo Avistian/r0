@@ -111,7 +111,7 @@ def example(task, family, draw):
     ), targets
 
 
-def relative_skill(loss, baseline):
+def relative_skill(loss: float, baseline: float) -> float:
     """Symmetric, bounded and invariant to the common units of the two losses."""
     if any(v < 0 or not math.isfinite(v) for v in (loss, baseline)):
         raise ValueError("expected finite nonnegative losses")

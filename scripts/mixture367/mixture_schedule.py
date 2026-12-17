@@ -119,7 +119,7 @@ def schedule(pools, spec, *, reject=None):
     return dict(training=training, validation=validation, test=test)
 
 
-def digest(value):
+def digest(value: object) -> str:
     return hashlib.sha256(
         json.dumps(value, sort_keys=True, separators=(",", ":")).encode()
     ).hexdigest()

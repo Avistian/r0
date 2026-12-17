@@ -4,6 +4,7 @@ import argparse
 import hashlib
 import json
 from pathlib import Path
+from typing import Any
 
 import torch
 
@@ -15,7 +16,7 @@ from .similarity_replay import measure
 from .tabicl_train import build, sample, training_order
 
 
-def load_run(run):
+def load_run(run: Path) -> tuple[model.TabICLv2, dict[str, Any], dict[str, Any]]:
     state = torch.load(run / "checkpoint.pt", map_location="cpu", weights_only=True)
     spec = state["plan"]["spec"]
     plan = json.loads((run / "schedule.json").read_bytes())

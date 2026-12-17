@@ -7,7 +7,8 @@ from statistics import fmean, median
 import numpy as np
 import torch
 
-from r0.modules.episodes import CompactPredictorView
+from r0.modules.episodes import CompactPredictorView, PredictorView, Target
+from r0.modules.model import Prediction
 
 from .similarity_screen import error
 
@@ -28,16 +29,22 @@ def shuffled(view, seed):
     )
 
 
-def constant_error(view, targets, prediction):
+def constant_error(
+    view: CompactPredictorView | PredictorView,
+    targets: tuple[Target, ...],
+    prediction: Prediction | None,
+) -> float:
     """What can we predict from the context label distribution alone?"""
     if view.classes:
         frequencies = {k: view.context_targets.count(k) / view.context_count for k in view.classes}
         return fmean(sum((p - (k == y)) ** 2 for k, p in frequencies.items()) for y in targets)
+    if prediction is None:
+        raise ValueError("regression requires the context location and scale")
     center, scale = prediction.target_location, prediction.target_scale
-    return math.sqrt(fmean(((y - center) / scale) ** 2 for y in targets))
+    return math.sqrt(fmean(((float(y) - center) / scale) ** 2 for y in targets))
 
 
-def metric(prediction, targets):
+def metric(prediction: Prediction, targets: tuple[Target, ...]) -> float:
     value = float(error(prediction, targets))
     if not math.isfinite(value):
         raise ValueError("nonfinite validation error")
