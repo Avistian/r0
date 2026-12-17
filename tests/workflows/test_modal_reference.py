@@ -97,7 +97,7 @@ def test_paper_size_pretraining_uses_unmodified_backbones_and_bounded_stage_one_
     assert settings["validation_mix"] == "balanced-v1"
     assert settings["lr"] == 0.0008
     assert settings["optimizer"] == "muon"
-    assert settings["precision"] == "bf16"
+    assert settings["precision"] == "fp32"
     audit = dict(spec=settings, schedule={"publications": {}}, schedule_sha256="schedule")
     plan, raw = probe.plan_run(audit, "commit", False)
     assert json.loads(raw)["spec"] == settings

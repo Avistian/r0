@@ -32,12 +32,17 @@ class QueryScale(nn.Module):
         return query * base * (1 + self.gate(query).tanh())
 
 
-def rotate(x: torch.Tensor) -> torch.Tensor:
+def rotate(x: torch.Tensor, *, v2_layout: bool = False) -> torch.Tensor:
     """Apply RoPE along the feature sequence including the four leading CLS positions."""
     dim = x.size(-1)
-    frequency = 10000.0 ** (-torch.arange(0, dim, 2, device=x.device).float() / dim)
+    base = 100000.0 if v2_layout else 10000.0
+    frequency = base ** (-torch.arange(0, dim, 2, device=x.device).float() / dim)
     phase = torch.outer(torch.arange(x.size(-2), device=x.device).float(), frequency)
     sine, cosine = phase.sin().to(x.dtype), phase.cos().to(x.dtype)
+    if v2_layout:
+        # The published checkpoints pair the first half with the second half.
+        left, right = x.chunk(2, dim=-1)
+        return torch.cat((left * cosine - right * sine, left * sine + right * cosine), -1)
     real, imag = x[..., ::2], x[..., 1::2]
     return torch.stack((real * cosine - imag * sine, real * sine + imag * cosine), -1).flatten(-2)
 
@@ -54,10 +59,12 @@ class Block(nn.Module):
         *,
         scalable: bool = False,
         rotary: bool = False,
+        v2_layout: bool = False,
     ) -> None:
         super().__init__()
         self.heads = heads
         self.rotary = rotary
+        self.v2_layout = v2_layout
         self.norm = nn.LayerNorm(width, bias=bias)
         self.q = Linear(width, width, rng)
         self.k = Linear(width, width, rng)
@@ -83,7 +90,7 @@ class Block(nn.Module):
             keys = keys[..., :context, :]
         q, k, v = self.split(self.q(normalized)), self.split(self.k(keys)), self.split(self.v(keys))
         if self.rotary:
-            q, k = rotate(q), rotate(k)
+            q, k = rotate(q, v2_layout=self.v2_layout), rotate(k, v2_layout=self.v2_layout)
         if self.scale is not None:
             q = self.scale(q, k.size(-2))
         value = F.scaled_dot_product_attention(q, k, v)

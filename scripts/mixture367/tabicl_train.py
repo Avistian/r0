@@ -77,18 +77,23 @@ def schedule(pool, spec):
     return train, held[: spec["validation"]]
 
 
-def objective(pred, targets, task):
+def objective(pred, targets, task, *, separate=False):
     loss = model.tabicl_loss(pred, targets)
     # Balance the two losses when a backbone serves both tasks.
-    return loss / 999 if task == "shared" and not pred.classes else loss
+    return loss / 999 if task == "shared" and not separate and not pred.classes else loss
 
 
 def build(spec, device):
     if spec.get("separate_tasks"):
         return tabicl_specialists.build(spec, device, build)
     config = model.TabICLv2Config(
-        task=spec["task"], profile=spec["profile"], encoding=spec.get("encoding", "rank")
+        task=spec["task"],
+        profile=spec["profile"],
+        encoding=spec.get("encoding", "rank"),
+        v2_layout=spec.get("v2_layout", False),
     )
+    if config.v2_layout and spec.get("init", "default") != "default":
+        raise ValueError("the released layout requires standard initialization")
     net = model.TabICLv2(config, rng=torch.Generator().manual_seed(spec["seed"]))
     initialize(net, spec.get("init", "default"))
     return net.to(device)
@@ -153,6 +158,13 @@ def run(pool, out, spec, device="cpu", *, resume=False, stop=None, initial=None,
     precision = spec.get("precision", "fp32")
     if precision not in ("fp32", "bf16"):
         raise ValueError("unsupported training precision")
+    maximum = spec.get("gradient_clip", 1.0)
+    # Older specialist screens used a mean pinball gradient. Keep their replay exact.
+    separate = bool(spec.get("v2_layout") and spec.get("separate_tasks"))
+    if not 0 < maximum < float("inf"):
+        raise ValueError("expected a positive finite gradient limit")
+    if extend_from is not None and "lr_schedule" in spec:
+        raise ValueError("a cosine schedule cannot be extended without changing past rates")
     if (
         not 10 <= spec["context"] <= 3072
         or not 1 <= spec["queries"] <= 1024
@@ -319,9 +331,12 @@ def run(pool, out, spec, device="cpu", *, resume=False, stop=None, initial=None,
                     if precision == "bf16"
                     else nullcontext()
                 ):
-                    loss = objective(predictor(view), targets, spec["task"])
+                    loss = objective(predictor(view), targets, spec["task"], separate=separate)
                 (loss / divisor).backward()
             value = float(loss.detach())
+            if separate and not view.classes:
+                # Only the report is per quantile. Backward used their sum.
+                value /= 999
             total += value
             if view.classes:
                 key = "cross_entropy"
@@ -332,7 +347,7 @@ def run(pool, out, spec, device="cpu", *, resume=False, stop=None, initial=None,
             losses[key] += value
             counts[key] += 1
             count += 1
-        norm = tabicl_specialists.clip(net)
+        norm = tabicl_specialists.clip(net, maximum)
         optimizer.step()
         if step == 1 or step % 16 == 0 or step in (stop, spec["steps"]):
             peak = torch.cuda.max_memory_allocated(device) / 2**30 if device == "cuda" else None
@@ -410,6 +425,9 @@ def main():
     parser.add_argument("--queries", type=int, default=32)
     parser.add_argument("--lr", type=float, default=0.001)
     parser.add_argument("--optimizer", choices=["adamw", "muon"])
+    parser.add_argument("--v2-layout", action="store_true", default=None)
+    parser.add_argument("--lr-schedule", choices=["cosine"])
+    parser.add_argument("--gradient-clip", type=float)
     parser.add_argument("--precision", choices=["fp32", "bf16"])
     parser.add_argument("--interval", type=int, default=64)
     parser.add_argument("--validation", type=int, default=128)

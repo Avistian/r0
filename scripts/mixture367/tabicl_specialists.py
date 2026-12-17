@@ -63,12 +63,12 @@ def batches(net, training, step, size):
     ]
 
 
-def clip(net):
+def clip(net, maximum=1):
     # With set_to_none=True, AdamW skips every absent task, including its
     # momentum, weight decay, and step counter. Clipping is independent too.
     models = (net.classification, net.regression) if isinstance(net, Specialists) else (net,)
     norms = [
-        torch.nn.utils.clip_grad_norm_(m.parameters(), 1, error_if_nonfinite=True)
+        torch.nn.utils.clip_grad_norm_(m.parameters(), maximum, error_if_nonfinite=True)
         for m in models
         if any(p.grad is not None for p in m.parameters())
     ]

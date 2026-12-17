@@ -28,8 +28,11 @@ class TabICLv2Config:
     encoding: Literal[
         "rank", "support", "pairs", "symmetric", "equivariant", "equivariant-pairs", "relative"
     ] = "rank"
+    v2_layout: bool = False
 
     def __post_init__(self) -> None:
+        if type(self.v2_layout) is not bool or (self.v2_layout and self.encoding != "rank"):
+            raise ValueError("the released layout requires the original feature path")
         if self.encoding not in (
             "rank",
             "support",
@@ -59,13 +62,25 @@ class TabICLv2Config:
         }[self.profile]
 
 
+class LabelProjection(Linear):
+    """A lookup with an additional shared bias, including for the ICL target embedding."""
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        return F.embedding(x, self.weight.T) + self.bias
+
+
 class TaskLayers(nn.Module):
-    def __init__(self, d: int, regression: bool, rng: torch.Generator) -> None:
+    def __init__(
+        self, d: int, regression: bool, rng: torch.Generator, *, v2_layout: bool = False
+    ) -> None:
         super().__init__()
         inputs, outputs = (1, 999) if regression else (10, 10)
         if regression:
             self.early: nn.Module = Linear(inputs, d, rng)
             self.late: nn.Module = Linear(inputs, 4 * d, rng)
+        elif v2_layout:
+            self.early = LabelProjection(inputs, d, rng)
+            self.late = LabelProjection(inputs, 4 * d, rng)
         else:
             self.early = nn.Embedding(inputs, d, _weight=parameter((inputs, d), rng, 0.2))
             self.late = nn.Embedding(inputs, 4 * d, _weight=parameter((inputs, 4 * d), rng, 0.2))
@@ -89,12 +104,17 @@ class TabICLv2(nn.Module):
         self.reflect = config.encoding in ("equivariant", "equivariant-pairs", "relative")
         symmetric = config.encoding == "symmetric" or self.reflect
         self.row = nn.ModuleList(
-            Block(d, heads, bias, rng, rotary=not symmetric) for _ in range(rows)
+            Block(d, heads, bias, rng, rotary=not symmetric, v2_layout=config.v2_layout)
+            for _ in range(rows)
         )
         self.icl = nn.ModuleList(Block(4 * d, heads, bias, rng, scalable=True) for _ in range(icl))
         self.row_norm = nn.LayerNorm(d, bias=bias)
         self.final_norm = nn.LayerNorm(4 * d, bias=bias)
-        self.classification = TaskLayers(d, False, rng) if config.task != "regression" else None
+        self.classification = (
+            TaskLayers(d, False, rng, v2_layout=config.v2_layout)
+            if config.task != "regression"
+            else None
+        )
         self.regression = TaskLayers(d, True, rng) if config.task != "classification" else None
 
         # Allocate after all shared weights to preserve matched initialization.
@@ -112,6 +132,31 @@ class TabICLv2(nn.Module):
             else None
         )
         self.relative = RelativeBias(d, heads, rng) if config.encoding == "relative" else None
+        if config.v2_layout:
+            self._initialize_v2(rng)
+
+    @torch.no_grad()
+    def _initialize_v2(self, rng: torch.Generator) -> None:
+        """Use standard linear and attention scales with nonzero residual projections."""
+        for module in self.modules():
+            if isinstance(module, Linear):
+                limit = module.weight.shape[1] ** -0.5
+                module.weight.uniform_(-limit, limit, generator=rng)
+                module.bias.uniform_(-limit, limit, generator=rng)
+        for block in self.modules():
+            if isinstance(block, Block):
+                # Xavier uniform on a projection with three stacked output matrices.
+                width = block.q.weight.shape[1]
+                bound = (1.5 / width) ** 0.5
+                for projection in (block.q, block.k, block.v):
+                    projection.weight.uniform_(-bound, bound, generator=rng)
+                    projection.bias.zero_()
+                block.out.bias.zero_()
+                if block.scale is not None:
+                    gate = block.scale.gate[-1]
+                    assert isinstance(gate, Linear)
+                    gate.weight.zero_()
+                    gate.bias.zero_()
 
     def _values(self, p: Packed) -> torch.Tensor:
         if self.support is not None:
@@ -137,7 +182,9 @@ class TabICLv2(nn.Module):
         if symmetric:
             grouped = torch.stack((values, values.abs(), values.clamp(-1, 1)), dim=-1)
         else:
-            grouped = torch.stack([values.roll(-i, 1) for i in (0, 1, 3)], -1)
+            # The cyclic starting position matters once the rows receive RoPE.
+            shifts = (1, 2, 4) if self.config.v2_layout else (0, 1, 3)
+            grouped = torch.stack([values.roll(-i, 1) for i in shifts], -1)
         cells = self.group(grouped)
         extra = None
         if self.support is not None:
