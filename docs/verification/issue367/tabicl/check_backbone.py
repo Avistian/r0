@@ -117,7 +117,7 @@ def translation(net):
     return names
 
 
-def check(task, profile, seed, width):
+def check(task, profile, seed, width, *, perturb=False):
     torch.manual_seed(seed)
     config = model.TabICLv2Config(v2_layout=True, profile=profile, task=task)
     net = model.TabICLv2(config, rng=torch.Generator().manual_seed(seed)).train()
@@ -128,6 +128,13 @@ def check(task, profile, seed, width):
     if set(remote) != set(mapping):
         raise ValueError(f"unmatched reference parameters {set(remote) ^ set(mapping)}")
     with torch.no_grad():
+        if perturb:
+            # At initialization the last query gate is zero. Exercise both
+            # nonlinear paths and nontrivial normalization after optimizers move.
+            generator = torch.Generator().manual_seed(seed + 17)
+            for name, value in local.items():
+                if ".gate.2." in name or ".norm." in name or name.endswith(".bias"):
+                    value.add_(torch.randn(value.shape, generator=generator) * 0.02)
         for key, labels in mapping.items():
             remote[key].copy_(torch.cat([local[k] for k in labels]))
     view = example(task == "regression", width, seed)
@@ -169,6 +176,7 @@ def check(task, profile, seed, width):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--perturb", action="store_true")
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
     version = importlib.metadata.version("tabicl")
@@ -185,10 +193,16 @@ def main():
     rows = []
     for profile, width in [("cpu", 7), ("cpu", 1), ("small", 17), ("paper", 13)]:
         for task in ("classification", "regression"):
-            rows.append(check(task, profile, 36700 + width, width))
+            rows.append(check(task, profile, 36700 + width, width, perturb=args.perturb))
     with args.out.open("x") as stream:
         json.dump(
-            dict(tabicl=version, torch=torch.__version__, fresh_weights=True, results=rows),
+            dict(
+                tabicl=version,
+                torch=torch.__version__,
+                fresh_weights=True,
+                results=rows,
+                **({"perturbed": True} if args.perturb else {}),
+            ),
             stream,
             indent=2,
             allow_nan=False,

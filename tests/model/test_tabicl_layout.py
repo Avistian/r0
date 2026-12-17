@@ -1,6 +1,7 @@
 """Compatibility with the released model's row positions and target encoders."""
 
 import math
+import random
 import sys
 from importlib import import_module
 from pathlib import Path
@@ -126,3 +127,37 @@ def test_v2_regressor_uses_the_sum_of_all_pinball_gradients() -> None:
     total = model.tabicl_loss(pred, targets)
     torch.testing.assert_close(train.objective(pred, targets, "shared", separate=True), total)
     torch.testing.assert_close(train.objective(pred, targets, "shared"), total / 999)
+
+
+@pytest.mark.parametrize("regression", [False, True])
+def test_large_inference_bounds_column_batches_and_matches_training_forward(
+    regression: bool,
+) -> None:
+    config = model.TabICLv2Config(
+        profile="cpu", task="regression" if regression else "classification", v2_layout=True
+    )
+    net = model.TabICLv2(config, rng=torch.Generator().manual_seed(7))
+    rng = random.Random(3)
+    rows = tuple(Row(str(i), tuple(rng.gauss(0, 1) for _ in range(131))) for i in range(265))
+    view = PredictorView(
+        "regression" if regression else "binary",
+        tuple(Feature(str(j), "continuous") for j in range(131)),
+        rows[:256],
+        tuple(float(i % 4) for i in range(256)) if regression else ("a", "b") * 128,
+        rows[256:],
+        () if regression else ("a", "b"),
+        None if regression else "fixture",
+    )
+    expected = net(view).raw.detach()
+    batches: list[int] = []
+
+    def capture(module: torch.nn.Module, args: tuple[torch.Tensor, ...]) -> None:
+        batches.append(args[0].shape[0])
+
+    hook = net.column[0].register_forward_pre_hook(capture)
+    with torch.inference_mode():
+        actual = net.eval()(view).raw
+    hook.remove()
+    assert sum(batches) == 131
+    assert max(batches) * 265 <= 32768
+    torch.testing.assert_close(actual, expected, rtol=1e-4, atol=1e-5)

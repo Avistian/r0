@@ -173,6 +173,19 @@ class TabICLv2(nn.Module):
         std = (diff[:c].square().sum(0) / count).clamp_min(1e-6).sqrt()
         return torch.where(p.kinds == 3, diff / std, p.numeric).clamp(-10, 10)
 
+    def _cpu_columns(self, groups: torch.Tensor, labels: torch.Tensor) -> torch.Tensor:
+        """Evaluate independent columns in small batches without storing all activations."""
+        rows, features = groups.shape[:2]
+        size = max(1, 32768 // rows)
+        outputs = labels.new_empty((features, rows, labels.shape[-1]))
+        for start in range(0, features, size):
+            batch = self.group(groups[:, start : start + size]).transpose(0, 1)
+            batch[:, : len(labels)] += labels
+            for block in self.column:
+                batch = block(batch, len(labels))
+            outputs[start : start + size].copy_(batch)
+        return outputs
+
     def _encode(
         self, p: Packed, layers: TaskLayers
     ) -> tuple[torch.Tensor, torch.Tensor | None, torch.Tensor | None]:
@@ -185,18 +198,26 @@ class TabICLv2(nn.Module):
             # The cyclic starting position matters once the rows receive RoPE.
             shifts = (1, 2, 4) if self.config.v2_layout else (0, 1, 3)
             grouped = torch.stack([values.roll(-i, 1) for i in shifts], -1)
-        cells = self.group(grouped)
         extra = None
-        if self.support is not None:
-            summary, extra = self.support(p, symmetric=symmetric, reflect=self.reflect)
-            cells = cells + summary
         roles = frequency_rank(p) if symmetric else p.targets
         if self.reflect and not p.view.classes:
             roles = roles.abs()
-        cells = torch.cat((cells[:c] + layers.early(roles)[:, None], cells[c:]), 0)
-        columns = cells.transpose(0, 1)
-        for block in self.column:
-            columns = block(columns, c)
+        if (
+            self.config.v2_layout
+            and not torch.is_grad_enabled()
+            and values.device.type == "cpu"
+            and values.numel() > 32768
+        ):
+            columns = self._cpu_columns(grouped, layers.early(roles))
+        else:
+            cells = self.group(grouped)
+            if self.support is not None:
+                summary, extra = self.support(p, symmetric=symmetric, reflect=self.reflect)
+                cells = cells + summary
+            cells = torch.cat((cells[:c] + layers.early(roles)[:, None], cells[c:]), 0)
+            columns = cells.transpose(0, 1)
+            for block in self.column:
+                columns = block(columns, c)
         bias = (
             self.relative(p, columns, extra[1])
             if self.relative is not None and extra is not None
