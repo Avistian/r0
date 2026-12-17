@@ -136,14 +136,30 @@ def approvals(args, plan, env):
     check_budget(args, plan)
 
 
+def cumulative_limit(plan):
+    """Only an explicitly raised transformer diagnostic can use the second ceiling."""
+    limit = plan.get("cumulative_limit_usd", 65)
+    if limit == 65:
+        return 65
+    if (
+        limit == 150
+        and plan.get("app") == "r0-367-tabicl-probe"
+        and plan.get("diagnostic_only") is True
+        and plan.get("probe") is True
+    ):
+        return 150
+    raise ValueError("unexpected #367 cumulative limit")
+
+
 def check_budget(args, plan):
     if not re.fullmatch(r"[0-9]{1,6}(?:\.[0-9]{1,12})?", args.spent_usd or ""):
         raise ValueError("supply cumulative observed --spent-usd")
     estimate = Decimal(plan["modeled_usd"])
     if plan["probe"] and estimate >= 2:
         raise ValueError("verify must cost less than 2 USD")
-    if Decimal(args.spent_usd) + estimate > 65:
-        raise ValueError("65 USD cumulative cap exceeded")
+    limit = cumulative_limit(plan)
+    if Decimal(args.spent_usd) + estimate > limit:
+        raise ValueError(f"{limit} USD cumulative cap exceeded")
     if args.out is None or args.out.exists() or args.out.is_symlink():
         raise ValueError("provide a fresh --out directory")
 
@@ -180,6 +196,7 @@ def reserve(args, plan, *, ledger=None):
     """Make a conservative reservation before submission. Never refund a failed call."""
     import fcntl
 
+    limit = cumulative_limit(plan)
     ledger = LEDGER if ledger is None else ledger
     ledger.parent.mkdir(parents=True, exist_ok=True)
     with ledger.open("a+") as stream:
@@ -190,12 +207,15 @@ def reserve(args, plan, *, ledger=None):
             entry = json.loads(line)
             spent = Decimal(entry["spent_usd"])
             cost = Decimal(entry["modeled_usd"])
-            if not (0 <= spent <= 65 and 0 < cost <= 65):
+            ceiling = cumulative_limit(entry)
+            if not (0 <= spent <= ceiling and 0 < cost <= ceiling):
                 raise ValueError("invalid reservation ledger")
             reserved = max(reserved, spent) + cost
+            if "reserved_total_usd" in entry and Decimal(entry["reserved_total_usd"]) != reserved:
+                raise ValueError("inconsistent reservation ledger")
         total = max(reserved, Decimal(args.spent_usd)) + Decimal(plan["modeled_usd"])
-        if total > 65:
-            raise ValueError("65 USD cumulative reservation exceeded")
+        if total > limit:
+            raise ValueError(f"{limit} USD cumulative reservation exceeded")
         args.out.mkdir(parents=True)
         record = dict(plan, spent_usd=args.spent_usd, reserved_total_usd=str(total))
         stream.write(json.dumps(record, sort_keys=True) + "\n")

@@ -179,6 +179,59 @@ def test_new_launcher_requires_approval_an_existing_ledger_and_account(
     assert len(ledger.read_text().splitlines()) == 2
 
 
+def test_authorized_150_limit_counts_previous_reservations_and_never_raises_probe_cap(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    audit = dict(
+        spec=probe.spec("v2-2500-a"), schedule={"publications": {}}, schedule_sha256="plan"
+    )
+    monkeypatch.setattr(probe, "preflight", Mock(return_value=audit))
+    monkeypatch.setattr(probe, "personal_account", Mock())
+    submit = Mock(side_effect=TimeoutError)
+    monkeypatch.setattr(probe.probe_provider, "submit", submit)
+    monkeypatch.setenv("I_APPROVED_PAID_RUN", "yes")
+    ledger = tmp_path / "ledger"
+    ledger.write_text('{"spent_usd":"62","modeled_usd":"2"}\n')
+    args = [
+        "--condition",
+        "v2-2500-a",
+        "--pool",
+        str(tmp_path),
+        "--ledger",
+        str(ledger),
+        "--execute-paid-run",
+        "--personal-workspace",
+        "test",
+        "--spent-usd",
+        "148",
+    ]
+    out = tmp_path / "first"
+    with pytest.raises(ValueError, match="65 USD"):
+        probe.main([*args, "--out", str(out)])
+    args.extend(["--cumulative-limit-usd", "150"])
+    with pytest.raises(TimeoutError):
+        probe.main([*args, "--out", str(out)])
+    record = json.loads((out / "submission.json").read_bytes())
+    assert record["cumulative_limit_usd"] == 150
+    cost = Decimal(record["modeled_usd"])
+    assert 0 < cost < 2
+    assert Decimal(record["reserved_total_usd"]) == 148 + cost
+    retry = tmp_path / "retry"
+    with pytest.raises(ValueError, match="150 USD cumulative reservation"):
+        probe.main([*args, "--spent-usd", "11", "--out", str(retry)])
+    with pytest.raises(ValueError, match="150 USD cumulative cap"):
+        probe.main([*args, "--spent-usd", "149", "--out", str(retry)])
+    with pytest.raises(SystemExit):
+        probe.main([*args, "--cumulative-limit-usd", "151", "--out", str(retry)])
+    assert not retry.exists()
+    assert len(ledger.read_text().splitlines()) == 2
+    submit.assert_called_once()
+    monkeypatch.setattr(probe.modal_probe, "GPU", Decimal("0.001"))
+    with pytest.raises(ValueError, match="less than 2"):
+        probe.main([*args, "--out", str(retry)])
+    submit.assert_called_once()
+
+
 def test_profile_check_does_not_log_command_output(
     monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:

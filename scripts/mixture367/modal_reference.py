@@ -280,6 +280,13 @@ def main(argv=None):
     parser.add_argument("--out", type=Path)
     parser.add_argument("--spent-usd")
     parser.add_argument(
+        "--cumulative-limit-usd",
+        type=int,
+        choices=(65, 150),
+        default=65,
+        help="Authorized #367 cumulative ceiling for transformer probes (default 65 USD)",
+    )
+    parser.add_argument(
         "--personal-workspace", help="Explicitly authorized personal account and workspace"
     )
     mode = parser.add_mutually_exclusive_group()
@@ -293,6 +300,7 @@ def main(argv=None):
         parser.error("--pool is required")
     revision = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
     plan, raw = plan_run(preflight(args.pool, args.condition), revision, args.execute_paid_run)
+    plan["cumulative_limit_usd"] = args.cumulative_limit_usd
     print(json.dumps(plan, indent=2), flush=True)
     if not args.execute_paid_run:
         return
