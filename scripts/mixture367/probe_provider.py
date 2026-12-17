@@ -89,6 +89,7 @@ def _image(modal, archive):
                 "MKL_NUM_THREADS": "1",
                 "OPENBLAS_NUM_THREADS": "1",
                 "WANDB_MODE": "disabled",
+                "TRITON_DEFAULT_FP_FUSION": "1",
                 "PYTHONDONTWRITEBYTECODE": "1",
             }
         )

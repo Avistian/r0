@@ -373,20 +373,12 @@ def test_cuda_pilot_compile_policy(
 
     monkeypatch.setattr(TinyLearner, "to", keep_on_cpu)
 
-    def capture_compile(program: Any, *, dynamic: bool) -> Any:
-        assert "stage=training compiling" in capsys.readouterr().err.splitlines()
-        assert dynamic
-        return program
-
-    with patch.object(torch, "compile", side_effect=capture_compile) as compile_call:
+    with patch.object(torch, "compile") as compile_call:
         t.Trainer(config, tmp_path)
-    if probe:
-        compile_call.assert_not_called()
-        assert config.compile_fallback == "eager"
-        assert "stage=training compiling" not in capsys.readouterr().err
-    else:
-        compile_call.assert_called_once()
-        assert config.compile_fallback is None
+    compile_call.assert_not_called()
+    assert config.compile_fallback == "eager"
+    assert config.max_memory_gib == 16
+    assert "stage=training eager" in capsys.readouterr().err
 
 
 def test_training_open_skips_directory_and_payload_scan(tmp_path: Path) -> None:
@@ -411,3 +403,56 @@ def test_training_open_skips_directory_and_payload_scan(tmp_path: Path) -> None:
         assert [e.episode_id for e in source.next_batch()] == [f"{i:064x}" for i in range(2)]
     finally:
         source.close()
+
+
+def test_slow_first_update_reports_memory_then_actual_loss(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    from threading import Event
+    from types import SimpleNamespace
+    from unittest.mock import Mock, patch
+
+    import torch
+
+    metrics = importlib.import_module("mixture367.pilot_metrics")
+    heartbeat = Event()
+    emitted = metrics.emit
+
+    def observe(line: str) -> None:
+        emitted(line)
+        if "heartbeat" in line:
+            heartbeat.set()
+
+    def slow_step() -> SimpleNamespace:
+        assert heartbeat.wait(3)
+        return SimpleNamespace(
+            overall_loss=0.875, gradient_norm=1.5, learning_rate=0.001, tasks=4, task_ids=range(4)
+        )
+
+    trainer = Mock()
+    trainer.step.side_effect = slow_step
+    config = SimpleNamespace(device="cuda", log_every=10, max_steps=20, max_memory_gib=16)
+    with (
+        patch.object(metrics, "emit", observe),
+        patch.object(t, "memory_bytes", return_value=5 * 2**30),
+        patch.object(torch.cuda, "memory_allocated", return_value=2**30),
+        patch.object(torch.cuda, "memory_reserved", return_value=3 * 2**30),
+        patch.object(torch.cuda, "max_memory_allocated", return_value=2 * 2**30),
+        patch.object(torch.cuda, "synchronize"),
+    ):
+        monitor = metrics.LiveUpdates(config, interval=0.01)
+        try:
+            monitor.update(trainer, 1)
+            monitor.update(trainer, 2)
+        finally:
+            monitor.close()
+    trainer.step.assert_called_once()
+    trainer.advance.assert_called_once()
+    logs = capsys.readouterr().err.splitlines()
+    assert "peak_gib=2.000" in logs[0]
+    assert "loss=pending" in logs[0]
+    assert "host_rss_gib=5.000 host_limit_gib=16" in logs[0]
+    report = next(line for line in logs if "loss=0.875" in line)
+    for field in ("step=1/20", "grad=1.5", "lr=0.001", "tables/s=", "peak_gib=2.000"):
+        assert field in report
+    assert not monitor.thread.is_alive()

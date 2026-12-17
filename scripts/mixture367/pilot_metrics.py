@@ -3,6 +3,8 @@
 import contextlib
 import json
 import sys
+import threading
+import time
 
 
 def emit(line):
@@ -11,14 +13,93 @@ def emit(line):
         print(line, file=sys.stderr, flush=True)
 
 
-def memory_progress(step):
+def memory_fields(limit):
     import torch
 
-    emit(
-        f"stage=training step={step} allocated_gib={torch.cuda.memory_allocated() / 2**30:.3f} "
+    from r0.modules import training
+
+    try:
+        rss = f"{training.memory_bytes() / 2**30:.3f}"
+    except (OSError, ValueError):
+        rss = "unknown"
+
+    return (
+        f"allocated_gib={torch.cuda.memory_allocated() / 2**30:.3f} "
         f"reserved_gib={torch.cuda.memory_reserved() / 2**30:.3f} "
-        f"peak_gib={torch.cuda.max_memory_allocated() / 2**30:.3f}"
+        f"peak_gib={torch.cuda.max_memory_allocated() / 2**30:.3f} "
+        f"host_rss_gib={rss} host_limit_gib={limit:g}"
     )
+
+
+class LiveUpdates:
+    """Report the first result immediately and show memory during long CUDA updates."""
+
+    def __init__(self, config, interval=15):
+        self.config = config
+        self.interval = interval
+        self.cuda = config.device == "cuda"
+        self.stop = threading.Event()
+        self.thread = None
+        self.pending = None
+        self.last_report = time.monotonic()
+
+    def heartbeat(self):
+        while not self.stop.wait(self.interval):
+            pending = self.pending
+            if pending is None:
+                continue
+            step, started = pending
+            now = time.monotonic()
+            if now - self.last_report >= self.interval:
+                emit(
+                    f"stage=training heartbeat update={step}/{self.config.max_steps} "
+                    f"update_seconds={now - started:.1f} loss=pending "
+                    f"{memory_fields(self.config.max_memory_gib)}"
+                )
+
+    def update(self, trainer, step):
+        started = time.monotonic()
+        first = self.cuda and self.thread is None
+        self.pending = (step, started)
+        if first:
+            emit(
+                f"stage=training update={step}/{self.config.max_steps} loss=pending "
+                f"{memory_fields(self.config.max_memory_gib)}"
+            )
+            self.thread = threading.Thread(target=self.heartbeat, daemon=True)
+            self.thread.start()
+        boundary = step % self.config.log_every == 0 or step == self.config.max_steps
+        immediate = first or started - self.last_report >= self.interval
+        try:
+            if self.cuda and not immediate:
+                trainer.advance()
+            else:
+                record = trainer.step()
+            if step == 1 and self.cuda:
+                import torch
+
+                torch.cuda.synchronize()
+        finally:
+            self.pending = None
+        elapsed = time.monotonic() - started
+        if step == 1:
+            emit(f"stage=training first_update seconds={elapsed:.6f}")
+        if self.cuda and (immediate or boundary):
+            line = f"stage=training step={step}/{self.config.max_steps}"
+            if immediate:
+                line += (
+                    f" loss={record.overall_loss:.6g} grad={record.gradient_norm:.4g}"
+                    f" lr={record.learning_rate:.4g} tasks={record.tasks}"
+                    f" tables/s={len(record.task_ids) / max(elapsed, 1e-9):.2f}"
+                    f" steps/s={1 / max(elapsed, 1e-9):.2f}"
+                )
+            emit(f"{line} {memory_fields(self.config.max_memory_gib)}")
+            self.last_report = time.monotonic()
+
+    def close(self):
+        self.stop.set()
+        if self.thread is not None:
+            self.thread.join()
 
 
 def report_measurement(result):
