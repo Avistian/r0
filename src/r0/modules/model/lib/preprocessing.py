@@ -123,7 +123,7 @@ def pack(
 
         return pack_compact(view, config, device)
     c, q, f = len(view.context), len(view.queries), len(view.features)
-    if config.execution_profile == "a100-v1" and c + q > 60_000:
+    if config.scaled and c + q > 60_000:
         raise ValueError("A100 candidate envelope exceeds 60000 total rows")
     if c > config.max_context or q > config.max_queries or f > config.max_features:
         raise ValueError("episode shape exceeds configured context/query/feature caps")

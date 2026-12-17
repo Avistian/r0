@@ -83,7 +83,7 @@ def pack_compact(
     from r0.modules.model.lib.preprocessing import KINDS, Packed, pack_targets
 
     c, n, f = view.context_count, view.row_count, len(view.features)
-    if config.execution_profile == "a100-v1" and n > 60_000:
+    if config.scaled and n > 60_000:
         raise ValueError("A100 candidate envelope exceeds 60000 total rows")
     if c > config.max_context or n - c > config.max_queries or f > config.max_features:
         raise ValueError("episode shape exceeds configured context/query/feature caps")

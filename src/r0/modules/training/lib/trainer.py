@@ -61,7 +61,7 @@ class Trainer:
         self.model = TinyLearner(config.model, rng=self.rng).to(config.device)
         self.model.window = config.shape_window
         self.model.microbatch = config.microbatch
-        if config.model.execution_profile == "a100-v1":
+        if config.model.scaled:
             self.model.set_activation_checkpointing(
                 config.stage_a_peak_gib is None or config.stage_a_peak_gib >= 64
             )
@@ -157,10 +157,7 @@ class Trainer:
             with torch.autocast(
                 device_type=self.config.device,
                 dtype=torch.bfloat16,
-                enabled=(
-                    self.config.device == "cuda"
-                    and self.config.model.execution_profile == "a100-v1"
-                ),
+                enabled=(self.config.device == "cuda" and self.config.model.scaled),
             ):
                 predictions = self.model.forward_batch([e.predictor_view() for e in episodes])
             losses = [query_loss(p, e) for p, e in zip(predictions, episodes, strict=True)]

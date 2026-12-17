@@ -5,6 +5,7 @@ from typing import TYPE_CHECKING
 import torch
 
 from r0.modules.episodes import CompactPredictorView, PredictorView
+from r0.modules.model.lib.context_readout import readout
 from r0.modules.model.lib.contracts import Prediction
 from r0.modules.model.lib.embedding import embed_cells
 from r0.modules.model.lib.preprocessing import pack
@@ -35,7 +36,7 @@ def tensor_forward(
     """Raw forward on device-resident B x N x F inputs, without data preparation."""
     b, n, f = numeric_values.shape
     c = targets.shape[1]
-    scaled = model.config.execution_profile == "a100-v1"
+    scaled = model.config.scaled
     if scaled:
         cells = embed_cells(model, numeric_values, categories, states, kinds)
     else:
@@ -71,10 +72,7 @@ def tensor_forward(
     for block in model.icl:
         rows = block(rows, rows[:, :c], {}, "")
     queries = rows[:, c:]
-    hidden = torch.nn.functional.gelu(
-        model.regression_hidden(queries) if regression else model.class_hidden(queries)
-    )
-    raw = model.regression_output(hidden) if regression else model.class_output(hidden)
+    _, raw = readout(model, queries, numeric_values, categories, targets, regression)
     return raw
 
 

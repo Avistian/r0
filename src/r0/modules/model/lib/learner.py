@@ -7,6 +7,7 @@ from torch import nn
 
 from r0.modules.episodes import CompactPredictorView, PredictorView
 from r0.modules.model.lib.batched import forward_group, tensor_forward
+from r0.modules.model.lib.context_readout import readout
 from r0.modules.model.lib.contracts import InputMask, Inspection, LearnerConfig, Prediction
 from r0.modules.model.lib.embedding import embed_cells
 from r0.modules.model.lib.layers import AttentionBlock, Linear, parameter
@@ -15,6 +16,8 @@ from r0.modules.model.lib.shape_windows import shape_microbatches
 
 
 class TinyLearner(nn.Module):
+    category_codes: torch.Tensor
+
     def __init__(self, config: LearnerConfig, *, rng: torch.Generator) -> None:
         super().__init__()
         if rng.device.type != "cpu":
@@ -44,7 +47,7 @@ class TinyLearner(nn.Module):
                     d,
                     config.cell_heads,
                     rng,
-                    scaled=config.execution_profile == "a100-v1",
+                    scaled=config.scaled,
                     chunk_tokens=config.attention_chunk_tokens,
                 )
                 for _ in range(config.column_blocks)
@@ -56,7 +59,7 @@ class TinyLearner(nn.Module):
                     d,
                     config.cell_heads,
                     rng,
-                    scaled=config.execution_profile == "a100-v1",
+                    scaled=config.scaled,
                     chunk_tokens=config.attention_chunk_tokens,
                 )
                 for _ in range(config.column_blocks)
@@ -68,7 +71,7 @@ class TinyLearner(nn.Module):
                     d,
                     config.cell_heads,
                     rng,
-                    scaled=config.execution_profile == "a100-v1",
+                    scaled=config.scaled,
                     chunk_tokens=config.attention_chunk_tokens,
                 )
                 for _ in range(config.row_blocks)
@@ -80,7 +83,7 @@ class TinyLearner(nn.Module):
                     w,
                     config.icl_heads,
                     rng,
-                    scaled=config.execution_profile == "a100-v1",
+                    scaled=config.scaled,
                     chunk_tokens=config.attention_chunk_tokens,
                 )
                 for _ in range(config.icl_blocks)
@@ -90,6 +93,19 @@ class TinyLearner(nn.Module):
         self.class_output = Linear(2 * w, config.max_classes, rng)
         self.regression_hidden = Linear(w, 2 * w, rng)
         self.regression_output = Linear(2 * w, 19, rng)
+
+        if config.context_readout:
+            # A small initial residual keeps the context prediction visible at startup.
+            with torch.no_grad():
+                self.class_output.weight.mul_(0.02)
+                self.regression_output.weight.mul_(0.02)
+            codes = torch.randn(
+                (config.category_capacity + 3, 4), generator=torch.Generator().manual_seed(367)
+            )
+            codes[:3].zero_()
+            self.register_buffer(
+                "category_codes", torch.nn.functional.normalize(codes), persistent=False
+            )
 
     def compile_batches(self, *, fixed: bool = False) -> None:
         """Compile only tensor operations. Keep Python packing and decoding eager."""
@@ -111,7 +127,7 @@ class TinyLearner(nn.Module):
         with torch.autocast(
             device_type=self.numeric.weight.device.type,
             dtype=torch.bfloat16,
-            enabled=self.numeric.weight.is_cuda and self.config.execution_profile == "a100-v1",
+            enabled=self.numeric.weight.is_cuda and self.config.scaled,
         ):
             return self._run(view, mask, inspect=False).prediction
 
@@ -120,7 +136,7 @@ class TinyLearner(nn.Module):
             raise TypeError("inspection requires the scalar PredictorView reference")
         if self.training:
             raise ValueError("inspection requires eval mode")
-        if self.config.execution_profile == "a100-v1" and (
+        if self.config.scaled and (
             view.context_count > 4096 or len(view.query_ids) > 1024 or len(view.features) > 128
         ):
             raise ValueError("attention inspection exceeds the reference allocation envelope")
@@ -150,7 +166,7 @@ class TinyLearner(nn.Module):
             with torch.autocast(
                 device_type=self.numeric.weight.device.type,
                 dtype=torch.bfloat16,
-                enabled=self.numeric.weight.is_cuda and self.config.execution_profile == "a100-v1",
+                enabled=self.numeric.weight.is_cuda and self.config.scaled,
             ):
                 predictions = (
                     (self.forward(group[0][1]),)
@@ -173,7 +189,7 @@ class TinyLearner(nn.Module):
         packed = pack(view, self.config, self.numeric.weight.device)
         c, n, f = view.context_count, view.context_count + len(view.query_ids), len(view.features)
         trace: dict[str, torch.Tensor] = {}
-        scaled = self.config.execution_profile == "a100-v1" and not inspect
+        scaled = self.config.scaled and not inspect
         if scaled:
             cells = embed_cells(
                 self,
@@ -236,9 +252,10 @@ class TinyLearner(nn.Module):
             # One key/value set for context and queries: there is no query-to-query edge.
             rows = block(rows, rows[:c], trace, f"icl.{i}" if inspect else "")
         query_rows = rows[c:]
+        hidden, raw = readout(
+            self, query_rows, packed.numeric, packed.category, packed.targets, regression
+        )
         if regression:
-            hidden = torch.nn.functional.gelu(self.regression_hidden(query_rows))
-            raw = self.regression_output(hidden)
             decoded = raw.to(torch.float64) * packed.scale + packed.location
             if not bool(torch.isfinite(decoded).all()):
                 raise ValueError("regression inverse scaling exceeds finite float64 range")
@@ -254,8 +271,6 @@ class TinyLearner(nn.Module):
                 packed.scale,
             )
         else:
-            hidden = torch.nn.functional.gelu(self.class_hidden(query_rows))
-            raw = self.class_output(hidden)
             valid = torch.arange(self.config.max_classes, device=raw.device) < len(view.classes)
             probabilities = torch.softmax(raw.masked_fill(~valid, -torch.inf), -1)
             result = Prediction(

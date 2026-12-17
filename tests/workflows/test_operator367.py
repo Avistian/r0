@@ -181,3 +181,15 @@ def test_packet_binds_charged_attempt_and_detects_missing_cost(
     proof = json.loads((tmp_path / packet["probe"]["proof"]).read_bytes())
     assert "attempt1" in (tmp_path / proof["budget_ledger"]).read_text()
     assert set(packet["draws"]) == {"native", "history", "nine-wide", "equal-weight"}
+
+
+def test_context_gate_rejects_constant_predictions(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    for binary, expected in ((0.5, 0), (1.0, 2)):
+        path = measurement(
+            tmp_path / "m",
+            execution_profile="a100-context-v2",
+            context_ratios={"binary": binary, "regression": 0.2},
+        )
+        assert cli(monkeypatch, "read_probe_gate", path) == expected

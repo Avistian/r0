@@ -180,6 +180,9 @@ def test_known_skill_task_weighting_and_nonpositive_denominators() -> None:
         dict(
             count=4,
             mean_skill=0.5,
+            median_skill=0.5,
+            win_rate_vs_simple=0.5,
+            min_baseline_gap=0.25,
             mean_brier=1 / 3,
             mean_log_loss=None,
             mean_rmse=6.0,
@@ -283,3 +286,26 @@ def test_missingness_slice_uses_even_unselected_rows(tmp_path: Path) -> None:
     table = c.arena_table(tmp_path, c.ArenaDataset(1, n, 1, 0))
     assert table.missing
     assert all(r.values[0] is not None for r in table.episode.context + table.episode.queries)
+
+
+def test_robust_companion_for_nearly_tied_baselines() -> None:
+    result = c.arena_summary(
+        [
+            dict(
+                did=i,
+                task="binary",
+                rows=100,
+                predictors=2,
+                missing=False,
+                simple=0.5,
+                boosted_tree=tree,
+                r0=loss,
+            )
+            for i, (tree, loss) in enumerate([(0.25, 0.25), (0.25, 0.375), (0.499999, 1.0)])
+        ]
+    )
+    summary = result["overall"]
+    assert summary["mean_skill"] < -10000
+    assert summary["median_skill"] == 0.5
+    assert summary["win_rate_vs_simple"] == pytest.approx(2 / 3)
+    assert summary["min_baseline_gap"] == pytest.approx(1e-6)

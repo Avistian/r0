@@ -114,6 +114,9 @@ def main(argv=None) -> int:
         device=args.device,
         model=state["config"]["model"],
     )
+    if config.context_readout:
+        for field in ("warmup_updates", "final_fraction"):
+            identity["training_config"][field] = state["config"][field]
     del state
     learner.to(args.device).eval()
     records = [] if args.queries is not None else None

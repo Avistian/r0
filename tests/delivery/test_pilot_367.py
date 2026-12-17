@@ -100,8 +100,11 @@ def test_pilot_fixed_optimizer_and_screen_checkpoint_cadence() -> None:
     config = api()["settings"](36701, probe=False, seconds=1000, memory_gib=12)
     assert config.model.max_features == 512
     assert config.model.cell_width == 64
-    assert config.learning_rate_schedule == "linear-cooldown"
-    assert (config.learning_rate, config.weight_decay, config.clip_norm) == (0.001, 0.01, 1.0)
+    assert config.learning_rate_schedule == "warmup-cosine"
+    assert config.model.context_readout
+    assert config.warmup_updates == 125
+    assert config.rate_for_update(1) < config.rate_for_update(125)
+    assert (config.learning_rate, config.weight_decay, config.clip_norm) == (0.0003, 0.01, 1.0)
     assert list(range(config.checkpoint_steps, config.max_steps + 1, config.checkpoint_steps)) == [
         625,
         1250,

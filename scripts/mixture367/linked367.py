@@ -31,6 +31,9 @@ def verify(packet, root, seeds, draws, *, fixture):
     require(len(attempts) == len(set(attempts)), "duplicate charged attempt")
     settings = None
     for phase, link in links.items():
+        require(
+            link["settings"]["model"] == links["probe"]["settings"]["model"], "probe model mismatch"
+        )
         if phase == "probe":
             continue
         if settings is None:
@@ -151,13 +154,24 @@ def physical(out, measurement, source, rows):
 
 
 def retained(out, measurement, source, trace, config):
-    from dataclasses import asdict
+    from dataclasses import asdict, replace
 
     import torch
 
     from r0.modules import model, training
 
     expected = model.LearnerConfig.a100(scale="small", max_features=512)
+    v2 = config["model"]["execution_profile"] == "a100-context-v2"
+    if v2:
+        expected = replace(expected, execution_profile="a100-context-v2")
+        require(
+            measurement.get("execution_profile") == expected.execution_profile
+            and all(
+                0 <= number(measurement["context_ratios"][task]) < 1
+                for task in ("binary", "regression")
+            ),
+            "failed context checks",
+        )
     steps = measurement["steps"]
     cadence = 200 if measurement["probe"] else 625
     required = dict(
@@ -173,6 +187,14 @@ def retained(out, measurement, source, trace, config):
         overfit=False,
         log_every=measurement["log_every"],
     )
+    if v2:
+        required.update(
+            learning_rate=0.0003,
+            learning_rate_schedule="warmup-cosine",
+            warmup_updates=20 if measurement["probe"] else 125,
+            final_fraction=0.1,
+            compile_fallback="eager",
+        )
     require(
         all(config[k] == v for k, v in required.items())
         and config.get("shape_window", 32) == 32

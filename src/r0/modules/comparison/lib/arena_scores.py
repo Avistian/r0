@@ -6,7 +6,7 @@ import math
 from collections.abc import Callable, Iterable
 from dataclasses import asdict
 from pathlib import Path
-from statistics import fmean
+from statistics import fmean, median
 from typing import TYPE_CHECKING
 
 import numpy as np
@@ -31,6 +31,9 @@ def _mean(values: Iterable[float]) -> float | None:
 def _metrics(rows: list[Document]) -> Document:
     metrics = dict(
         count=len(rows),
+        median_skill=median(r["skill"] for r in rows) if rows else None,
+        win_rate_vs_simple=_mean(r["r0"] < r["simple"] for r in rows),
+        min_baseline_gap=min((r["simple"] - r["boosted_tree"] for r in rows), default=None),
         mean_skill=_mean(r["skill"] for r in rows),
         mean_brier=_mean(r["r0"] for r in rows if r["task"] != "regression"),
         mean_log_loss=_mean(r["log_loss"] for r in rows if r.get("log_loss") is not None),

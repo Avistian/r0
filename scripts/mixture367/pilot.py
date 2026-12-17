@@ -5,7 +5,7 @@ import hashlib
 import json
 import sys
 import time
-from dataclasses import asdict
+from dataclasses import asdict, replace
 from pathlib import Path
 
 import torch
@@ -13,8 +13,12 @@ import torch
 from r0.modules import delivery, model, training
 
 if __package__:
+    from .pilot_context import ActiveVocabularySource, context_check
+    from .pilot_context import controls as controls
     from .pilot_metrics import LiveUpdates, check_peak, emit, report_measurement, scheduled_work
 else:
+    from pilot_context import ActiveVocabularySource, context_check
+    from pilot_context import controls as controls
     from pilot_metrics import LiveUpdates, check_peak, emit, report_measurement, scheduled_work
 
 
@@ -106,14 +110,18 @@ def settings(seed, *, probe, seconds, memory_gib, entity=None, log_every=10, sta
         max_wall_seconds=seconds,
         max_memory_gib=memory_gib,
         device="cuda",
-        learning_rate=0.001,
+        learning_rate=0.0003,
         weight_decay=0.01,
         clip_norm=1.0,
-        learning_rate_schedule="linear-cooldown",
+        learning_rate_schedule="warmup-cosine",
+        warmup_updates=20 if probe else 125,
         tracking="offline" if entity else "disabled",
         entity=entity,
         log_every=log_every,
-        model=model.LearnerConfig.a100(scale="small", max_features=512),
+        model=replace(
+            model.LearnerConfig.a100(scale="small", max_features=512),
+            execution_profile="a100-context-v2",
+        ),
     )
 
 
@@ -255,6 +263,8 @@ def run(
         )
         before = time.monotonic()
         opened = open_source(root, packet, folder, batch, config.max_steps * batch)
+        if config.model.context_readout and packet["arm"] != "equal-weight":
+            opened = ActiveVocabularySource(opened)
         return opened, time.monotonic() - before
 
     source, open_seconds = opening(out / f"consumption-{len(attempts)}")
@@ -307,10 +317,12 @@ def run(
         progress(
             f"pilot_start arm={arm} seed={config.seed} phase={phase} batch={batch} "
             f"step={current.steps}/{config.max_steps} log_every={config.log_every} "
-            f"wandb={tracking} attempt={current.attempt_id[:8]} "
+            f"profile={config.model.execution_profile} wandb={tracking} "
+            f"attempt={current.attempt_id[:8]} "
             f"open_seconds={open_seconds:.3f} setup_seconds={setup_seconds:.3f}",
         )
 
+    context_ratios = None
     live = LiveUpdates(config)
     started = time.monotonic()
     try:
@@ -321,6 +333,15 @@ def run(
             if config.device == "cuda":
                 check_peak(config.stage_a_peak_gib, peak())
             if step % config.checkpoint_steps == 0:
+                if config.model.context_readout:
+                    context_ratios = context_check(trainer.model)
+                    emit(
+                        f"stage=context_check step={step} "
+                        f"binary_ratio={context_ratios['binary']:.5g} "
+                        f"regression_ratio={context_ratios['regression']:.5g}"
+                    )
+                    if not all(0 <= value < 1 for value in context_ratios.values()):
+                        raise RuntimeError("context check failed to beat frequency or mean")
                 records.append(checkpoint(trainer))
                 saved = dict(
                     identity=identity,
@@ -384,9 +405,7 @@ def run(
             if len(startup) == len(attempts)
             else None,
             optimizer=type(trainer.optimizer).__name__,
-            precision="bf16"
-            if config.device == "cuda" and config.model.execution_profile == "a100-v1"
-            else "fp32",
+            precision="bf16" if config.device == "cuda" and config.model.scaled else "fp32",
             attempts=attempts,
             tracking=config.tracking,
             log_every=config.log_every,
@@ -405,6 +424,8 @@ def run(
             seconds=elapsed,
             checkpoints=records,
             weights=model.weight_fingerprint(trainer.model),
+            execution_profile=config.model.execution_profile,
+            context_ratios=context_ratios,
         )
     finally:
         live.close()
@@ -471,57 +492,6 @@ def audit(root, pin, out):
         )
     finally:
         source.close()
-
-
-def controls():
-    """Tiny synthetic E0 probe with an independent posterior and shortcut controls."""
-    from dataclasses import replace
-
-    from r0.modules.episodes import Episode, Feature, Row
-    from r0.modules.oracles import ClassificationSpec, classification
-
-    episode = Episode(
-        "pilot-coin",
-        "pilot-coin",
-        "binary",
-        (Feature("x", "continuous"),),
-        tuple(Row(f"c{i}", (float(i),)) for i in range(6)),
-        ("H",) * 5 + ("T",),
-        (Row("a", (-1.0,)), Row("b", (10.0,))),
-        ("H", "T"),
-        ("H", "T"),
-        "declared",
-    )
-    oracle = classification(
-        episode.predictor_view(), ClassificationSpec("beta_bernoulli", ("H", "T"), (1.0, 1.0), "H")
-    )
-    learner = model.TinyLearner(
-        model.LearnerConfig(), rng=torch.Generator().manual_seed(36701)
-    ).eval()
-
-    def predict(e):
-        with torch.no_grad():
-            return learner(e.predictor_view()).values
-
-    original = predict(episode)
-    mutated = predict(replace(episode, query_targets=("T", "H")))
-    permuted = predict(replace(episode, queries=episode.queries[::-1], query_targets=("T", "H")))
-    altered = predict(replace(episode, context_targets=("T",) * 5 + ("H",)))
-    probabilities = oracle.probabilities
-    brier = (
-        sum(
-            sum((p - float(i == j)) ** 2 for i, p in enumerate(row))
-            for j, row in enumerate(probabilities)
-        )
-        / 2
-    )
-    return dict(
-        posterior=probabilities[0],
-        exact_brier=brier,
-        query_mutation_delta=float((original - mutated).abs().max()),
-        query_order_delta=float((original - permuted.flip(0)).abs().max()),
-        context_mutation_delta=float((original - altered).abs().max()),
-    )
 
 
 if __name__ == "__main__":

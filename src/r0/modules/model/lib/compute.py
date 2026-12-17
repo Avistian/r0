@@ -31,5 +31,6 @@ def regression_flops(config: LearnerConfig, rows: int, features: int, context: i
         + config.column_blocks * features * (block(i, context, d) + block(rows, i, d))
         + config.row_blocks * rows * block(features + 4, features + 4, d)
         + config.icl_blocks * block(rows, context, w)
+        + (2 * (rows - context) * context * (5 * features + 1) if config.context_readout else 0)
         + 2 * (rows - context) * (w * 2 * w + 2 * w * 19)
     )

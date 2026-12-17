@@ -150,3 +150,30 @@ primary delta and return exit code 1. This verifies consistency with the
 pinned results. Check source ownership and training exposure separately.
 [Private evidence tests](../../../../tests/comparison/test_arena_queries.py)
 use authored CPU fixtures only.
+
+## Context profile (v2)
+
+Fresh #367 runs use `a100-context-v2`. Keep the probe and all arms on
+the same profile. Existing checkpoints retain their original forward
+path and scores. Start a fresh run for v2. The source schedule, pool
+hashes, exposure and dollar caps stay unchanged.
+
+- Native, History and Nine-wide used ten as a capacity. Their training
+  adapter now takes the declared labels present in context, in source
+  order, and rejects any query label outside that vocabulary. Equal-weight
+  has an explicit per-task vocabulary and can have query-only labels.
+- A Gaussian kernel over context-standardized features reads context
+  labels directly. Classification uses smoothed log probabilities and
+  regression uses a standardized local mean. The transformer learns
+  residual logits or quantile offsets from normalized row representations.
+  New heads start at 2% of their previous weight scale. A useful prediction
+  at initialization is possible. Compare to initialization to measure the
+  contribution from training.
+- Peak learning rate is 0.0003 with cosine decay after 20 probe or 125
+  screen warmup updates. Each checkpoint tests both signs of a balanced
+  synthetic rule. The worse mean squared error divided by the constant
+  baseline error must be below one for both binary and regression tasks.
+  This smoke test detects collapse, and says little about generalization.
+- Read `median_skill`, `win_rate_vs_simple` and `min_baseline_gap` alongside
+  the frozen mean. A tiny positive baseline gap can dominate the mean.
+  These diagnostics do not change the selection rule or remove any table.

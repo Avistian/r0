@@ -36,6 +36,11 @@ def read_gate(m):
     print("The first 800 pinned tables do not test widths above 64.")
     require(active <= 64, "unexpected width for the pinned native prefix")
     passed = True
+    if m.get("execution_profile") == "a100-context-v2":
+        for task in ("binary", "regression"):
+            ratio = m["context_ratios"][task]
+            require(type(ratio) in (float, int) and 0 <= ratio < 1, f"failed {task} context check")
+            print(f"MEASURED {task}_ratio={ratio} PASS")
     for field, ok in (
         ("tables_per_second", m["tables_per_second"] >= 3),
         ("wait_fraction", m["wait_fraction"] < 0.05),
