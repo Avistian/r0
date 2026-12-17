@@ -44,6 +44,15 @@ from 1.77% to 12.73%. The 48 development datasets have 524 categorical
 columns out of 1,578 (33.21%). These are descriptive statistics. Matching
 the development distribution is not an optimization target.
 
+The [class-balance audit](imbalance.json) counts minority labels on
+support alone. Across both schedules, the minority share falls below
+20% on 193 of 1,773 original binary tasks (10.9%) and 1,735 of 6,602
+after the change (26.3%). That occurs on 16 of 29 real binary development
+datasets (55.2%). Both seeds have a median training minority share near
+38% originally and 30% after the change. The development median is 18.8%.
+These statistics distinguish adding two-class problems from adding
+examples with rare outcomes.
+
 ## What changes numerically?
 
 The v2 path standardizes categorical codes ranked on context.
@@ -113,4 +122,6 @@ do
   python "$doc/check_exact_support.py" --pool "$S1" --root "$out" \
     --letter "$letter" --out "$out/exact-$letter.json"
 done
+python "$doc/check_imbalance.py" --root "$out" --tables "$TABLES" --pool "$S1" \
+  --out "$out/imbalance.json"
 ```

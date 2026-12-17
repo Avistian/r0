@@ -11,6 +11,7 @@ from context_study import TASKS, read
 from encoding_study import save
 from mixture367 import tabicl_queries as queries
 from mixture367.evaluate_arena import PANEL
+from mixture367.tabicl_panel import relative_skill
 
 from r0.modules import comparison
 
@@ -108,6 +109,9 @@ def analyze(root, reference, tables, study):
             classes=list(view.classes),
             query_ids=list(view.query_ids),
         )
+        control = reference["rows"][i]
+        if any(control[key] != expected[key] for key in IDENTITY[:4]):
+            raise ValueError("unmatched context constant")
         tags = [view.task_type]
         if view.task_type == "binary":
             n0 = sum(v == view.classes[0] for v in view.context_targets)
@@ -120,11 +124,10 @@ def analyze(root, reference, tables, study):
             entry = details[i]
             if any(entry[k] != expected[k] for k in IDENTITY) or scores[i]["did"] != descriptor.did:
                 raise ValueError("query or label identities differ")
-            results[name].append(
-                parts(
-                    episode.query_targets, entry["values"], scores[i]["error"], expected["classes"]
-                )
-            )
+            error = scores[i]["error"]
+            values = parts(episode.query_targets, entry["values"], error, expected["classes"])
+            values["skill"] = relative_skill(error, control["simple"])
+            results[name].append(values)
         if (i + 1) % 8 == 0:
             print(f"decomposition={i + 1}/{len(panel)}", flush=True)
 

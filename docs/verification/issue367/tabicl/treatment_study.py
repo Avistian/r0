@@ -86,7 +86,7 @@ def effects(controls, data):
 
 def compare(root, reference):
     controls = reference["rows"]
-    ref, raw, _ = official(root / "official" / "single", reference)
+    ref, raw, meta = official(root / "official" / "single", reference)
     checks = simple_models(root / "paper-controls.json", reference["panel_sha256"], ref)
     checks["released"] = ref
     checks["tree"] = [dict(c, error=c["boosted_tree"]) for c in controls]
@@ -125,7 +125,7 @@ def compare(root, reference):
         queries=sum(r["queries"] for r in ref),
         seeds=list(SEEDS.values()),
         scores=scores,
-        files=files,
+        reports={"released": meta["sha256"], **files},
         effects=effects(controls, data),
         gaps=gaps,
     )

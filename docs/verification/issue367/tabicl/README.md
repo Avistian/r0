@@ -1,7 +1,9 @@
 # TabICLv2 architecture in r0
 
-Start with the [released checkpoint comparison](released.md) for scores on
-48 development datasets and independent checks of the local implementation.
+Start with the [from-scratch learning curves](from-scratch.md) for the
+two-seed comparison on 48 development datasets. The [training input audit](task-mix.md)
+counts the actual binary, multiclass, regression and categorical examples.
+The [released checkpoint comparison](released.md) checks the local implementation.
 The paper-size experiments use two separate predictors and the v2 layout.
 The earlier experiments below used a shared backbone unless specified.
 
