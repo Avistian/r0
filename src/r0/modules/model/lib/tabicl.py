@@ -23,10 +23,10 @@ class TabICLv2Config:
     task: Literal["classification", "regression", "shared"] = "shared"
     profile: Literal["paper", "medium", "small", "cpu"] = "paper"
 
-    encoding: Literal["rank", "support"] = "rank"
+    encoding: Literal["rank", "support", "pairs"] = "rank"
 
     def __post_init__(self) -> None:
-        if self.encoding not in ("rank", "support"):
+        if self.encoding not in ("rank", "support", "pairs"):
             raise ValueError("unknown feature encoding")
         if self.task not in ("classification", "regression", "shared") or self.profile not in (
             "paper",
@@ -82,7 +82,11 @@ class TabICLv2(nn.Module):
         self.regression = TaskLayers(d, True, rng) if config.task != "classification" else None
 
         # Allocate after all shared weights to preserve matched initialization.
-        self.support = SupportEmbedding(d, rng) if config.encoding == "support" else None
+        self.support = (
+            SupportEmbedding(d, rng, pairs=config.encoding == "pairs")
+            if config.encoding != "rank"
+            else None
+        )
 
     def _values(self, p: Packed) -> torch.Tensor:
         if self.support is not None:

@@ -8,8 +8,7 @@ from torch.nn import functional as F
 
 from .layers import Linear
 from .preprocessing import Packed
-
-BINS = 16
+from .tabicl_pairs import BINS, SPAN, partners
 
 
 def group_ids(p: Packed) -> torch.Tensor:
@@ -27,14 +26,17 @@ def group_ids(p: Packed) -> torch.Tensor:
     return torch.where(p.kinds == 3, p.category, numeric.masked_fill(p.state == 2, 1))
 
 
-def peers(groups: torch.Tensor, response: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]:
+def peers(
+    groups: torch.Tensor, response: torch.Tensor, *, span: int | None = None
+) -> tuple[torch.Tensor, torch.Tensor]:
     """Group means excluding the receiving row itself. Only context rows supply values."""
     c, f = len(response), groups.size(1)
     # IDs come from context alone. Every feature has its own vocabulary.
-    index = groups + torch.arange(f, device=groups.device) * (max(c, BINS) + 3)
+    stride = span if span is not None else max(c, BINS) + 3
+    index = groups + torch.arange(f, device=groups.device) * stride
     values = torch.cat((response.new_ones(c, 1), response), dim=1)
     keys = index[:c].flatten()
-    sums = response.new_zeros(f * (max(c, BINS) + 3), values.size(1))
+    sums = response.new_zeros(f * stride, values.size(1))
     sums.index_add_(0, keys, values[:, None].expand(-1, f, -1).flatten(0, 1))
     other = sums[index]
     other[:c] -= values[:, None]
@@ -46,12 +48,15 @@ def peers(groups: torch.Tensor, response: torch.Tensor) -> tuple[torch.Tensor, t
 class SupportEmbedding(nn.Module):
     """Project local label distributions and their context agreement into feature tokens."""
 
-    def __init__(self, width: int, rng: torch.Generator) -> None:
+    def __init__(self, width: int, rng: torch.Generator, *, pairs: bool) -> None:
         super().__init__()
         # Ten class coordinates and one standardized regression coordinate.
         self.local = Linear(11, width, rng)
         self.reliable = Linear(11, width, rng)
         self.meta = Linear(5, width, rng)
+        # Trainable logit for the extra group. Initially favor pairs only when
+        # they reduce held-out context error appreciably.
+        self.gate = nn.Parameter(torch.tensor([10.0, -3.0])) if pairs else None
 
     def forward(self, p: Packed) -> torch.Tensor:
         c = p.view.context_count
@@ -60,6 +65,7 @@ class SupportEmbedding(nn.Module):
         centered = y - y.mean(0)
         energy = centered.square().sum().clamp_min(1.0e-6)
         ids = group_ids(p)
+        cross = partners(p, ids, centered) if self.gate is not None else None
         outputs: list[torch.Tensor] = []
         # Bound group summaries by chunking independent features. No row-pair matrix.
         chunk = max(1, 131072 // len(ids))
@@ -67,6 +73,16 @@ class SupportEmbedding(nn.Module):
             sl = slice(start, start + chunk)
             groups = ids[:, sl]
             effect, count = peers(groups, centered)
+            if self.gate is not None and cross is not None:
+                keys, eligible = cross
+                paired, size = peers(keys[:, sl], centered, span=SPAN * SPAN)
+                paired = torch.where((size > 0)[..., None], paired, effect)
+                truth = centered[:, None]
+                base_error = (truth - effect[:c]).square().sum((0, 2))
+                pair_error = (truth - paired[:c]).square().sum((0, 2))
+                gain = (base_error - pair_error) / energy
+                weight = torch.sigmoid(self.gate[0] * gain + self.gate[1]) * eligible[sl]
+                effect = torch.lerp(effect, paired, weight[None, :, None])
             agreement = (centered[:, None] * effect[:c]).sum((0, 2)) / energy
             effect = F.pad(effect.clamp(-10, 10), (10, 0) if regression else (0, 1))
             meta = torch.stack(
