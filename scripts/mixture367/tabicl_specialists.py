@@ -17,6 +17,7 @@ def add_arguments(parser):
     parser.add_argument("--loss-recipe", choices=["v2"])
     parser.add_argument("--target-policy", choices=["binary-v1"])
     parser.add_argument("--support-screen", choices=["exact-v1"])
+    parser.add_argument("--table-batch-columns", type=int)
     parser.add_argument("--v2-layout", action="store_true", default=None)
     parser.add_argument(
         "--snapshot-step",

@@ -6,7 +6,6 @@ import io
 import json
 import time
 from collections import Counter
-from contextlib import nullcontext
 from pathlib import Path
 
 import torch
@@ -14,13 +13,14 @@ import torch
 from r0.modules import model
 from r0.modules.episodes import CompactPredictorView
 
-from . import mixture_schedule, nominal, tabicl_optimization, tabicl_specialists
+from . import mixture_schedule, nominal, tabicl_batches, tabicl_optimization, tabicl_specialists
 from .context_screen import support_indices
 from .mixture_validation import balanced_scores
 from .mixture_validation import evaluate as evaluate
 from .similarity_screen import PINS, episode, inventory
+from .tabicl_batches import objective as objective
 from .tabicl_initialization import initialize
-from .tabicl_recompute import activation_context
+from .tabicl_recompute import activation_context as activation_context
 from .tabicl_recompute import recompute as recompute
 
 ENCODINGS = (
@@ -68,12 +68,6 @@ def schedule(pool, spec):
     if spec["validation"] > len(held) or not train:
         raise ValueError("insufficient tables")
     return train, held[: spec["validation"]]
-
-
-def objective(pred, targets, task, *, separate=False):
-    loss = model.tabicl_loss(pred, targets)
-    # Balance the two losses when a backbone serves both tasks.
-    return loss / 999 if task == "shared" and not separate and not pred.classes else loss
 
 
 def build(spec, device):
@@ -164,7 +158,7 @@ def run(
         raise ValueError("unsupported training precision")
     maximum = spec.get("gradient_clip", 1.0)
     snapshot = tabicl_specialists.snapshot_step(spec, extend_from)
-    v2_loss, separate = tabicl_specialists.loss_modes(spec)
+    tabicl_batches.validate(spec)
     if not 0 < maximum < float("inf"):
         raise ValueError("expected a positive finite gradient limit")
     if extend_from is not None and "lr_schedule" in spec:
@@ -332,36 +326,11 @@ def run(
         if isinstance(optimizer, tabicl_optimization.MuonTraining):
             optimizer.prepare(step)
         optimizer.zero_grad(set_to_none=True)
-        for index, predictor, divisor in tabicl_specialists.batches(
-            net, train, step, spec["batch"]
+        for key, value, reported in tabicl_batches.accumulate(
+            net, train, step, lambda row, size=context: read(row, size), spec, device
         ):
-            view, targets = read(train[index], context)
-            view, targets = nominal.training_view(view, targets, index, spec)
-            with activation_context(predictor, spec, len(view.features)):
-                with (
-                    torch.autocast(torch.device(device).type, dtype=torch.bfloat16)
-                    if precision == "bf16"
-                    else nullcontext()
-                ):
-                    pred = predictor(view)
-                    loss = (
-                        tabicl_specialists.v2_loss(pred, targets)
-                        if v2_loss
-                        else objective(pred, targets, spec["task"], separate=separate)
-                    )
-                (loss / divisor).backward()
-            value = float(loss.detach())
-            if separate and not view.classes:
-                # Only the report is per quantile. Backward used their sum.
-                value /= 999
             total += value
-            if view.classes:
-                key = "cross_entropy"
-            else:
-                key = "pinball_per_quantile"
-                if spec["task"] == "regression":
-                    value /= 999
-            losses[key] += value
+            losses[key] += reported
             counts[key] += 1
             count += 1
         norm = tabicl_specialists.clip(net, maximum)

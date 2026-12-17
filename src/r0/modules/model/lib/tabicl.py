@@ -1,5 +1,6 @@
 """Single-network TabICLv2 backbone. See https://arxiv.org/abs/2602.11139."""
 
+from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Literal
 
@@ -186,6 +187,17 @@ class TabICLv2(nn.Module):
             outputs[start : start + size].copy_(batch)
         return outputs
 
+    def _groups(self, values: torch.Tensor) -> torch.Tensor:
+        # Wrap around the end of one table, never into its neighbour.
+        shifts = (1, 2, 4) if self.config.v2_layout else (0, 1, 3)
+        return torch.stack([values.roll(-i, 1) for i in shifts], -1)
+
+    def _row_tokens(self, cells: torch.Tensor) -> torch.Tensor:
+        tokens = torch.cat((self.cls.expand(len(cells), -1, -1), cells), 1)
+        for block in self.row:
+            tokens = block(tokens)
+        return tokens
+
     def _encode(
         self, p: Packed, layers: TaskLayers
     ) -> tuple[torch.Tensor, torch.Tensor | None, torch.Tensor | None]:
@@ -195,9 +207,7 @@ class TabICLv2(nn.Module):
         if symmetric:
             grouped = torch.stack((values, values.abs(), values.clamp(-1, 1)), dim=-1)
         else:
-            # The cyclic starting position matters once the rows receive RoPE.
-            shifts = (1, 2, 4) if self.config.v2_layout else (0, 1, 3)
-            grouped = torch.stack([values.roll(-i, 1) for i in shifts], -1)
+            grouped = self._groups(values)
         extra = None
         roles = frequency_rank(p) if symmetric else p.targets
         if self.reflect and not p.view.classes:
@@ -229,9 +239,7 @@ class TabICLv2(nn.Module):
         start = 0
         chunk = max(1, 16384 // (columns.size(0) + 4))
         for cells_in_row in torch.split(columns.transpose(0, 1), chunk):
-            tokens = torch.cat((self.cls.expand(len(cells_in_row), -1, -1), cells_in_row), 1)
-            for block in self.row:
-                tokens = block(tokens)
+            tokens = self._row_tokens(cells_in_row)
             parts.append(self.row_norm(tokens[:, :4]).flatten(1))
             end = start + len(tokens)
             if self.readout is not None and extra is not None and end > c:
@@ -254,6 +262,70 @@ class TabICLv2(nn.Module):
         rows, pooled, _ = self._encode(p, layers)
         return rows if pooled is None else rows[p.view.context_count :]
 
+    def _table_rows(self, columns: torch.Tensor) -> torch.Tensor:
+        """Only batch row attention over tables of the same width, with no padding."""
+        widths, rows = columns.shape[:2]
+        chunk = max(1, 16384 // (widths + 4))
+        outputs = [
+            self.row_norm(self._row_tokens(x)[:, :4]).flatten(1)
+            for x in torch.split(columns.transpose(0, 1), chunk)
+        ]
+        return torch.cat(outputs).reshape(rows, -1)
+
+    def forward_tables(
+        self, views: Sequence[PredictorView | CompactPredictorView]
+    ) -> tuple[Prediction, ...]:
+        """Process independent v2 training examples with a common task family and row split."""
+        if not self.config.v2_layout or not views:
+            raise ValueError("expected a nonempty v2 table batch")
+        n = views[0].row_count
+        c = views[0].context_count
+        classification = bool(views[0].classes)
+        layers = self.classification if classification else self.regression
+        if layers is None or any(
+            v.row_count != n
+            or v.context_count != c
+            or bool(v.classes) != classification
+            or len(v.classes) > 10
+            for v in views
+        ):
+            raise ValueError("incompatible task or row split in table batch")
+        packed = [pack(v, self.packing, self.cls.device) for v in views]
+        widths = [len(v.features) for v in views]
+        groups = torch.cat([self._groups(self._values(p)) for p in packed], 1)
+        targets = torch.stack([p.targets for p in packed])
+        labels = layers.early(targets)
+        cells = self.group(groups)
+        support = torch.cat(
+            [
+                x + y[:, None]
+                for x, y in zip(torch.split(cells[:c], widths, 1), labels, strict=True)
+            ],
+            1,
+        )
+        # Induced attention treats columns as batch elements. Reconstruct the
+        # table boundary before attention across features can mix information.
+        columns = torch.cat((support, cells[c:])).transpose(0, 1)
+        for block in self.column:
+            columns = block(columns, c)
+        by_width: dict[int, list[int]] = {}
+        for index, width in enumerate(widths):
+            by_width.setdefault(width, []).append(index)
+        pieces = torch.split(columns, widths)
+        encoded: dict[int, torch.Tensor] = {}
+        for indices in by_width.values():
+            items = [pieces[i] for i in indices]
+            merged = items[0] if len(items) == 1 else torch.cat(items, dim=1)
+            encoded.update(zip(indices, torch.split(self._table_rows(merged), n), strict=True))
+        rows = torch.stack([encoded[i] for i in range(len(views))])
+        rows = torch.cat((rows[:, :c] + layers.late(targets), rows[:, c:]), dim=1)
+        for block in self.icl:
+            rows = block(rows, context=c)
+        raw = layers.head(self.final_norm(rows[:, c:])).float()
+        if not bool(torch.isfinite(raw).all()):
+            raise ValueError("nonfinite TabICLv2 output")
+        return tuple(self._decode(p, x) for p, x in zip(packed, raw, strict=True))
+
     def forward(self, view: PredictorView | CompactPredictorView) -> Prediction:
         p = pack(view, self.packing, self.cls.device, all_categories=self.support is not None)
         if len(view.classes) > 10:
@@ -268,6 +340,11 @@ class TabICLv2(nn.Module):
             raw = layers.head(rows).float()
         if not bool(torch.isfinite(raw).all()):
             raise ValueError("nonfinite TabICLv2 output")
+        return self._decode(p, raw)
+
+    @staticmethod
+    def _decode(p: Packed, raw: torch.Tensor) -> Prediction:
+        view = p.view
         if view.classes:
             probabilities = raw[:, : len(view.classes)].softmax(-1)
             return Prediction(view.query_ids, view.classes, probabilities, raw)
