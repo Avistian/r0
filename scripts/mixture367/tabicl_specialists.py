@@ -15,6 +15,7 @@ def add_arguments(parser):
         help="train two independent transformers on a common schedule",
     )
     parser.add_argument("--loss-recipe", choices=["v2"])
+    parser.add_argument("--target-policy", choices=["binary-v1"])
     parser.add_argument("--v2-layout", action="store_true", default=None)
     parser.add_argument(
         "--snapshot-step",

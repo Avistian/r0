@@ -232,6 +232,12 @@ def replace_aliases(root, pools, spec, splits, flagged, rejected):
 
 def manifest(root, spec, *, validation_extension=0):
     stage = spec.get("context_stage")
+    if "target_policy" in spec and (
+        spec["target_policy"] != "binary-v1"
+        or spec.get("schedule_version") != 4
+        or spec["task"] != "shared"
+    ):
+        raise ValueError("the binary target policy requires a shared v4 schedule")
     if "observation" in spec and (
         spec["observation"] not in POLICIES or spec.get("schedule_version") not in (3, 4)
     ):
@@ -306,6 +312,7 @@ def manifest(root, spec, *, validation_extension=0):
         task=spec["task"],
         **({"context_stage": stage} if stage else {}),
         **({"observation": spec["observation"]} if "observation" in spec else {}),
+        **({"target_policy": spec["target_policy"]} if "target_policy" in spec else {}),
         **splits,
     )
 

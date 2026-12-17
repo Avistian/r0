@@ -17,7 +17,24 @@ from . import modal_probe, probe_provider, reference_resume
 ROOT = modal_probe.ROOT
 V2_SEEDS = {"v2-896-a": 36701, "v2-896-b": 36702}
 LONGER = {"v2-2500-a": "v2-896-a", "v2-2500-b": "v2-896-b"}
-CONDITIONS = ("nominal-v1", "equivariant-pairs", "relative", "paper-stage1", *V2_SEEDS, *LONGER)
+TREATMENTS = {
+    f"v2-{name}-{letter}": (f"v2-2500-{letter}", changes)
+    for letter in ("a", "b")
+    for name, changes in (
+        ("binary", dict(target_policy="binary-v1")),
+        ("categorical", dict(observation="discrete-v1")),
+        ("combined", dict(target_policy="binary-v1", observation="discrete-v1")),
+    )
+}
+CONDITIONS = (
+    "nominal-v1",
+    "equivariant-pairs",
+    "relative",
+    "paper-stage1",
+    *V2_SEEDS,
+    *LONGER,
+    *TREATMENTS,
+)
 
 
 def spec(condition="nominal-v1"):
@@ -25,6 +42,9 @@ def spec(condition="nominal-v1"):
 
     if condition not in CONDITIONS:
         raise ValueError("unexpected transformer probe condition")
+    if condition in TREATMENTS:
+        baseline, changes = TREATMENTS[condition]
+        return dict(spec(baseline), **changes)
     if condition in LONGER:
         return dict(
             spec(LONGER[condition]),
@@ -92,17 +112,33 @@ def exposure(settings):
 
 
 def preflight(pool, condition="nominal-v1"):
+    from collections import Counter
+
     from . import mixture_schedule as schedules
-    from .tabicl_reference import summarize
+    from .nominal import training_view
+    from .tabicl_reference import coverage, summarize
     from .tabicl_train import sample
 
     settings = spec(condition)
     plan = schedules.manifest(pool, settings)
     # Verify the full query vocabulary and every actual payload before reserving a GPU.
-    for r in plan["training"] + plan["validation"] + plan.get("balanced_validation", []):
-        sample(pool, r, settings["context"], settings["queries"])
+    counts = Counter()
+    for i, r in enumerate(
+        plan["training"] + plan["validation"] + plan.get("balanced_validation", [])
+    ):
+        view, labels = sample(pool, r, settings["context"], settings["queries"])
+        if i < len(plan["training"]) and condition in TREATMENTS:
+            view, labels = training_view(view, labels, i, settings)
+            if view.classes and set(labels) - set(view.classes):
+                raise ValueError("training target outside generated vocabulary")
+            coverage(counts, view)
+        if (i + 1) % 1000 == 0:
+            print(f"stage=preflight verified={i + 1} tables", file=sys.stderr, flush=True)
     summary = summarize(plan, settings)
-    return dict(schedule=plan, schedule_sha256=summary["schedule_sha256"], spec=settings)
+    result = dict(schedule=plan, schedule_sha256=summary["schedule_sha256"], spec=settings)
+    if counts:
+        result["training_views"] = dict(counts)
+    return result
 
 
 def plan_run(audit, revision, execute):
@@ -145,6 +181,7 @@ def plan_run(audit, revision, execute):
         schedule_sha256=audit["schedule_sha256"],
         audit_sha256=digest,
         commands=[cmd],
+        **({"training_views": audit["training_views"]} if "training_views" in audit else {}),
         **({"continuation": audit["continuation"]} if "continuation" in audit else {}),
     ), report
 

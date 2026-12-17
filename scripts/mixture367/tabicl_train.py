@@ -184,7 +184,7 @@ def run(
         or min(spec[k] for k in ("batch", "steps", "validation", "interval")) < 1
     ):
         raise ValueError("invalid training configuration")
-    if "observation" in spec and "mixture" not in spec:
+    if ("observation" in spec or "target_policy" in spec) and "mixture" not in spec:
         raise ValueError("synthetic observations require a mixture")
     if "validation_mix" in spec and "mixture" not in spec:
         raise ValueError("balanced validation requires a mixture")
@@ -344,8 +344,7 @@ def run(
             net, train, step, spec["batch"]
         ):
             view, targets = read(train[index], context)
-            if "observation" in spec:
-                view = nominal.apply(view, index, spec["observation"])
+            view, targets = nominal.training_view(view, targets, index, spec)
             with activation_context(predictor, spec, len(view.features)):
                 with (
                     torch.autocast(torch.device(device).type, dtype=torch.bfloat16)
