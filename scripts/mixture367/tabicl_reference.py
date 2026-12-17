@@ -17,10 +17,10 @@ ARMS = ("native", "history", "nine-wide", "equal-weight")
 SEEDS = (36701, 36702)
 
 
-def recipe(arm, seed, observation=None):
+def recipe(arm, seed, observation=None, *, schedule_version=3, encoding=None):
     spec = dict(
         mixture=arm,
-        schedule_version=3,
+        schedule_version=schedule_version,
         profile="small",
         task="shared",
         init="labels",
@@ -36,6 +36,8 @@ def recipe(arm, seed, observation=None):
     )
     if observation:
         spec["observation"] = observation
+    if encoding:
+        spec["encoding"] = encoding
     return spec
 
 
@@ -128,15 +130,22 @@ def summarize(plan, spec):
     )
 
 
-def check(pool, *, runs=None, inspect_views=False, observation=None):
+def check(
+    pool, *, runs=None, inspect_views=False, observation=None, schedule_version=3, encoding=None
+):
     """With --runs, verify the two paired mixed schedules. Otherwise plan each arm afresh."""
+    if runs and (observation is not None or schedule_version != 3 or encoding is not None):
+        raise ValueError("--runs requires the archived schedule v3 and default encoding")
     result = dict(publications=None, held=None, seeds={}, diagnostic_only=True)
     arms = [",".join(ARMS)] if runs else ARMS
     for seed, letter in zip(SEEDS, "ab", strict=True):
-        init = tabicl_train.build(recipe("native", seed), "cpu")
+        base = recipe(
+            arms[0], seed, observation, schedule_version=schedule_version, encoding=encoding
+        )
+        init = tabicl_train.build(base, "cpu")
         entry = dict(initial_weights=model.weight_fingerprint(init), plans={})
         for arm in arms:
-            spec = recipe(arm, seed, observation)
+            spec = dict(base, mixture=arm)
             plan = schedules.manifest(pool, spec)
             held = {part: schedules.digest(plan[part]) for part in ("validation", "test")}
             if result["held"] is None:
@@ -168,6 +177,8 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--pool", required=True, type=Path)
     parser.add_argument("--out", required=True, type=Path)
+    parser.add_argument("--schedule-version", choices=(3, 4), type=int, default=3)
+    parser.add_argument("--encoding", choices=tabicl_train.ENCODINGS)
     parser.add_argument(
         "--inspect-views", action="store_true", help="also replay both observation policies"
     )
@@ -180,7 +191,12 @@ if __name__ == "__main__":
     mode.add_argument("--observation", choices=nominal.POLICIES)
     args = parser.parse_args()
     report = check(
-        args.pool, runs=args.runs, inspect_views=args.inspect_views, observation=args.observation
+        args.pool,
+        runs=args.runs,
+        inspect_views=args.inspect_views,
+        observation=args.observation,
+        schedule_version=args.schedule_version,
+        encoding=args.encoding,
     )
     with args.out.open("x") as stream:
         print(json.dumps(report, indent=2, allow_nan=False), file=stream)

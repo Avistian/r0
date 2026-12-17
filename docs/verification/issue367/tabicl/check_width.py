@@ -28,7 +28,7 @@ def check_parity(net, pool, record):
     net.zero_grad(set_to_none=True)
 
 
-def check(root):
+def check(root, encoding="rank"):
     spec = dict(
         profile="small",
         task="shared",
@@ -40,7 +40,8 @@ def check(root):
         context=3072,
         queries=1024,
         validation=64,
-        schedule_version=2,
+        schedule_version=2 if encoding == "rank" else 3,
+        **({"encoding": encoding} if encoding != "rank" else {}),
     )
     plan = mixture_schedule.manifest(root, spec)
     record = next(r for r in plan["training"] if r["arm"] == "history" and r["active"] == 512)
@@ -70,8 +71,13 @@ def check(root):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--pool", type=Path, required=True)
+    parser.add_argument(
+        "--encoding",
+        choices=tabicl_train.ENCODINGS,
+        default="rank",
+    )
     args = parser.parse_args()
     if not __debug__:
         raise RuntimeError("run with assertions enabled")
     torch.set_num_threads(1)
-    check(args.pool)
+    check(args.pool, args.encoding)

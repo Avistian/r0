@@ -20,6 +20,8 @@ from . import mixture_schedule, nominal
 from .similarity_screen import PINS, episode, error, inventory
 from .tabicl_recompute import recompute
 
+ENCODINGS = ("rank", "support", "pairs", "symmetric", "equivariant", "equivariant-pairs")
+
 
 def sample(pool, record, context, queries):
     if "arm" in record:
@@ -404,10 +406,7 @@ def main():
         choices=nominal.POLICIES,
         help="sample categorical features on synthetic training tables only (schedule 3 or 4)",
     )
-    parser.add_argument(
-        "--encoding",
-        choices=["rank", "support", "pairs", "symmetric", "equivariant", "equivariant-pairs"],
-    )
+    parser.add_argument("--encoding", choices=ENCODINGS)
     parser.add_argument("--data-seed", type=int, help="override training order seed for --mixture")
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--profile", choices=["cpu", "small", "medium", "paper"], default="cpu")

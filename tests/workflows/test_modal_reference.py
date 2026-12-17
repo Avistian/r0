@@ -16,6 +16,35 @@ probe = import_module("mixture367.modal_reference")
 reference = import_module("mixture367.tabicl_reference")
 
 
+def test_standalone_recipes_replay_the_requested_transformer_without_changing_exposure() -> None:
+    for arm in reference.ARMS:
+        original = reference.recipe(arm, 36702)
+        assert original["schedule_version"] == 3
+        assert "encoding" not in original
+        current = reference.recipe(
+            arm, 36702, "discrete-v1", schedule_version=4, encoding="equivariant-pairs"
+        )
+        assert current == {
+            **original,
+            "schedule_version": 4,
+            "encoding": "equivariant-pairs",
+            "observation": "discrete-v1",
+        }
+        args = reference.command(current)
+        assert "--encoding equivariant-pairs" in args
+        assert "--observation discrete-v1" in args
+        assert "--schedule-version 4" in args
+        assert f"--mixture {arm} " in args
+
+
+@pytest.mark.parametrize("override", [dict(schedule_version=4), dict(encoding="pairs")])
+def test_archived_observation_check_refuses_another_recipe(
+    tmp_path: Path, override: dict[str, object]
+) -> None:
+    with pytest.raises(ValueError, match="archived"):
+        reference.check(tmp_path, runs=tmp_path, **override)
+
+
 def test_only_pinned_synthetic_sources_and_a_bounded_quote() -> None:
     settings = probe.spec()
     assert settings["observation"] == "nominal-v1"
