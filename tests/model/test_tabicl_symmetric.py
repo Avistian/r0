@@ -15,9 +15,9 @@ sys.path.insert(0, str(Path(__file__).parents[2] / "scripts"))
 train = import_module("mixture367.tabicl_train")
 
 
-def build() -> model.TabICLv2:
+def build(encoding: str = "symmetric") -> model.TabICLv2:
     return train.build(
-        dict(profile="cpu", task="shared", seed=36701, init="labels", encoding="symmetric"), "cpu"
+        dict(profile="cpu", task="shared", seed=36701, init="labels", encoding=encoding), "cpu"
     )
 
 
@@ -43,8 +43,11 @@ def table(*, regression: bool = False, balanced: bool = True) -> PredictorView:
 
 
 @pytest.mark.parametrize("balanced", [True, False])
-def test_relabeling_permutations_preserve_predictions_and_gradients(balanced: bool) -> None:
-    net = build()
+@pytest.mark.parametrize("encoding", ["symmetric", "equivariant-pairs"])
+def test_relabeling_permutations_preserve_predictions_and_gradients(
+    balanced: bool, encoding: str
+) -> None:
+    net = build(encoding)
     view = table(balanced=balanced)
     names = ("4", "1", "3", "2")
     order = [2, 0, 3, 1]
@@ -70,8 +73,11 @@ def test_relabeling_permutations_preserve_predictions_and_gradients(balanced: bo
 
 
 @pytest.mark.parametrize("regression", [True, False])
-def test_only_context_and_own_values_matter(regression: bool, tmp_path: Path) -> None:
-    net = build().eval()
+@pytest.mark.parametrize("encoding", ["symmetric", "equivariant-pairs"])
+def test_only_context_and_own_values_matter(
+    regression: bool, tmp_path: Path, encoding: str
+) -> None:
+    net = build(encoding).eval()
     v = table(regression=regression)
     perm = [2, 3, 1, 0]
 
@@ -97,7 +103,7 @@ def test_only_context_and_own_values_matter(regression: bool, tmp_path: Path) ->
     path = tmp_path / "inference.npz"
     model.save_tabicl(net, path)
     restored = model.load_tabicl(path)
-    assert restored.config.encoding == "symmetric"
+    assert restored.config.encoding == encoding
     assert torch.equal(restored(v).values, a.values)
 
 
@@ -124,3 +130,64 @@ def test_query_pool_crosses_row_attention_chunks_without_changing_results() -> N
         for i in (0, 3, 4, 39):
             offset = net(replace(v, queries=(v.queries[i],)))
             torch.testing.assert_close(baseline.values[i], offset.values[0], rtol=1e-4, atol=2e-6)
+
+
+@pytest.mark.parametrize("encoding", ["equivariant", "equivariant-pairs"])
+def test_reflecting_target_units_reflects_quantile_distribution(encoding: str) -> None:
+    net: model.TabICLv2 = train.build(
+        dict(profile="cpu", task="shared", seed=36701, init="labels", encoding=encoding),
+        "cpu",
+    )
+    base = table(regression=True)
+    flipped = replace(base, context_targets=tuple(3 - 2 * float(y) for y in base.context_targets))
+    a, b = net(base), net(flipped)
+    assert a.quantiles is not None
+    assert b.quantiles is not None
+    torch.testing.assert_close(b.values, 3 - 2 * a.values, rtol=2e-5, atol=2e-5)
+    torch.testing.assert_close(b.quantiles, 3 - 2 * a.quantiles.flip(1), rtol=2e-5, atol=2e-5)
+    y = tuple(float(i) - 2 for i in range(len(base.queries)))
+    loss = model.tabicl_loss(a, y)
+    reverse = model.tabicl_loss(b, tuple(3 - 2 * t for t in y))
+    torch.testing.assert_close(loss, reverse)
+    loss.backward()  # pyright: ignore[reportUnknownMemberType] -- upstream torch stub
+    grads = {k: p.grad for k, p in net.named_parameters() if p.grad is not None}
+    for path in (
+        "readout.quantiles.",
+        "readout.select.",
+        "readout.query.",
+        "icl.",
+        "regression.head.",
+    ):
+        assert any(k.startswith(path) and bool(g.abs().max() > 0) for k, g in grads.items())
+    assert all(bool(torch.isfinite(g).all()) for g in grads.values())
+
+
+def test_tied_interaction_does_not_depend_on_the_first_column() -> None:
+    from r0.modules.model.lib.preprocessing import pack
+    from r0.modules.model.lib.tabicl_pairs import partners
+    from r0.modules.model.lib.tabicl_support import group_ids
+
+    net = build("equivariant-pairs")
+    keys = [(a, b) for a in range(2) for b in range(2)] * 24
+    features = tuple(Feature(k, "continuous") for k in ("a", "b", "b-copy"))
+    rows = tuple(Row(str(i), (a, b, b)) for i, (a, b) in enumerate(keys))
+    x = PredictorView(
+        "binary",
+        features,
+        rows,
+        tuple(str(a ^ b) for a, b in keys),
+        (Row("q", (0, 1, 1)),),
+        ("0", "1"),
+        "declared",
+    )
+    p = pack(x, net.packing, torch.device("cpu"), all_categories=True)
+    y = torch.nn.functional.one_hot(p.targets, 10).float()
+    _, unique = partners(p, group_ids(p), y - y.mean(0), require_unique=True)
+    assert torch.equal(unique, torch.tensor([False, True, True]))
+    with torch.no_grad():
+        output = net(x)
+        assert output.values.shape == (1, 2)
+        params = dict(net.named_parameters())
+        params["readout.classifier.2.weight"].zero_()
+        params["readout.classifier.2.bias"].zero_()
+        torch.testing.assert_close(net(x).values, torch.full((1, 2), 0.5))

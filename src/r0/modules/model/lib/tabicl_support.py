@@ -59,7 +59,7 @@ class SupportEmbedding(nn.Module):
         self.gate = nn.Parameter(torch.tensor([10.0, -3.0])) if pairs else None
 
     def forward(
-        self, p: Packed, *, symmetric: bool = False
+        self, p: Packed, *, symmetric: bool = False, reflect: bool = False
     ) -> tuple[torch.Tensor, tuple[torch.Tensor, torch.Tensor] | None]:
         c = p.view.context_count
         regression = p.view.task_type == "regression"
@@ -67,7 +67,9 @@ class SupportEmbedding(nn.Module):
         centered = y - y.mean(0)
         energy = centered.square().sum().clamp_min(1.0e-6)
         ids = group_ids(p)
-        cross = partners(p, ids, centered) if self.gate is not None else None
+        cross = (
+            partners(p, ids, centered, require_unique=symmetric) if self.gate is not None else None
+        )
         outputs: list[torch.Tensor] = []
         values: list[torch.Tensor] = []
         reliability: list[torch.Tensor] = []
@@ -99,6 +101,10 @@ class SupportEmbedding(nn.Module):
                 own = effect[:c].gather(-1, indices)
                 alignment = F.pad(own, (0, 0, 0, 0, 0, len(groups) - c))
                 effect = torch.cat((effect.sort(dim=-1).values, alignment), dim=-1)
+            elif regression and reflect:
+                alignment = centered[:, None] * effect[:c]
+                alignment = F.pad(alignment, (0, 0, 0, 0, 0, len(groups) - c))
+                effect = F.pad(torch.cat((alignment.clamp(-10, 10), effect.abs()), dim=-1), (9, 0))
             else:
                 effect = F.pad(effect, (10, 0) if regression else (0, 1))
             meta = torch.stack(

@@ -404,7 +404,10 @@ def main():
         choices=nominal.POLICIES,
         help="sample categorical features on synthetic training tables only (schedule 3)",
     )
-    parser.add_argument("--encoding", choices=["rank", "support", "pairs", "symmetric"])
+    parser.add_argument(
+        "--encoding",
+        choices=["rank", "support", "pairs", "symmetric", "equivariant", "equivariant-pairs"],
+    )
     parser.add_argument("--data-seed", type=int, help="override training order seed for --mixture")
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--profile", choices=["cpu", "small", "medium", "paper"], default="cpu")

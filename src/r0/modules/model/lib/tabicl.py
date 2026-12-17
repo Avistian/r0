@@ -24,10 +24,19 @@ class TabICLv2Config:
     task: Literal["classification", "regression", "shared"] = "shared"
     profile: Literal["paper", "medium", "small", "cpu"] = "paper"
 
-    encoding: Literal["rank", "support", "pairs", "symmetric"] = "rank"
+    encoding: Literal[
+        "rank", "support", "pairs", "symmetric", "equivariant", "equivariant-pairs"
+    ] = "rank"
 
     def __post_init__(self) -> None:
-        if self.encoding not in ("rank", "support", "pairs", "symmetric"):
+        if self.encoding not in (
+            "rank",
+            "support",
+            "pairs",
+            "symmetric",
+            "equivariant",
+            "equivariant-pairs",
+        ):
             raise ValueError("unknown feature encoding")
         if self.task not in ("classification", "regression", "shared") or self.profile not in (
             "paper",
@@ -75,7 +84,8 @@ class TabICLv2(nn.Module):
         self.group = Linear(3, d, rng)
         self.column = nn.ModuleList(InducedColumn(d, heads, states, bias, rng) for _ in range(cols))
         self.cls = parameter((4, d), rng)
-        symmetric = config.encoding == "symmetric"
+        self.reflect = config.encoding in ("equivariant", "equivariant-pairs")
+        symmetric = config.encoding == "symmetric" or self.reflect
         self.row = nn.ModuleList(
             Block(d, heads, bias, rng, rotary=not symmetric) for _ in range(rows)
         )
@@ -87,12 +97,16 @@ class TabICLv2(nn.Module):
 
         # Allocate after all shared weights to preserve matched initialization.
         self.support = (
-            SupportEmbedding(d, rng, pairs=config.encoding == "pairs")
+            SupportEmbedding(d, rng, pairs=config.encoding in ("pairs", "equivariant-pairs"))
             if config.encoding != "rank"
             else None
         )
 
-        self.readout = SymmetricReadout(d, heads, config.task, rng) if symmetric else None
+        self.readout = (
+            SymmetricReadout(d, heads, config.task, rng, reflect=self.reflect)
+            if symmetric
+            else None
+        )
 
     def _values(self, p: Packed) -> torch.Tensor:
         if self.support is not None:
@@ -120,9 +134,11 @@ class TabICLv2(nn.Module):
         cells = self.group(grouped)
         extra = None
         if self.support is not None:
-            summary, extra = self.support(p, symmetric=symmetric)
+            summary, extra = self.support(p, symmetric=symmetric, reflect=self.reflect)
             cells = cells + summary
         roles = frequency_rank(p) if symmetric else p.targets
+        if self.reflect and not p.view.classes:
+            roles = roles.abs()
         cells = torch.cat((cells[:c] + layers.early(roles)[:, None], cells[c:]), 0)
         columns = cells.transpose(0, 1)
         for block in self.column:

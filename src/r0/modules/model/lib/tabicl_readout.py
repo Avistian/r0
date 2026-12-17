@@ -4,7 +4,7 @@ import torch
 from torch import nn
 from torch.nn import functional as F
 
-from .layers import Linear
+from .layers import Linear, parameter
 from .preprocessing import Packed
 
 
@@ -17,10 +17,38 @@ def frequency_rank(p: Packed) -> torch.Tensor:
     return rank[p.targets]
 
 
+class ReflectedQuantiles(nn.Module):
+    """Tie opposite tails so negating all support labels reverses the distribution."""
+
+    def __init__(self, width: int, heads: int, rng: torch.Generator) -> None:
+        super().__init__()
+        self.location = Linear(4 * width, 2 * heads, rng)
+        self.shape = parameter((500, 2 * heads), rng, (2 * heads) ** -0.5)
+        with torch.no_grad():
+            self.location.weight.mul_(0.05)
+            self.location.bias.fill_(1.0 / (2 * heads))
+
+    def forward(
+        self, hidden: torch.Tensor, signal: torch.Tensor, head: nn.Sequential
+    ) -> torch.Tensor:
+        # The transformer states and spreads are unchanged by a sign reversal.
+        # Only the attention values change sign. The conditional location and
+        # each pair's midpoint are odd functions of those values.
+        raw = head(hidden)
+        location = (self.location(hidden) * signal).sum(-1, keepdim=True)
+        midpoint = location + torch.tanh(raw[:, :500]) * F.linear(signal, self.shape)
+        spread = F.softplus(raw[:, 500:])
+        below = midpoint[:, 1:] - spread
+        above = (midpoint[:, 1:] + spread).flip(1)
+        return torch.cat((below, midpoint[:, :1], above), dim=1)
+
+
 class SymmetricReadout(nn.Module):
     """Use context labels as attention values and score each class with the same weights."""
 
-    def __init__(self, width: int, heads: int, task: str, rng: torch.Generator) -> None:
+    def __init__(
+        self, width: int, heads: int, task: str, rng: torch.Generator, *, reflect: bool
+    ) -> None:
         super().__init__()
         self.heads = heads
         self.select = Linear(width, heads, rng)
@@ -39,7 +67,9 @@ class SymmetricReadout(nn.Module):
             if task != "regression"
             else None
         )
-        self.regressor = Linear(2 * heads, 4 * width, rng) if task != "classification" else None
+        regression = task != "classification"
+        self.regressor = Linear(2 * heads, 4 * width, rng) if regression and not reflect else None
+        self.quantiles = ReflectedQuantiles(width, heads, rng) if regression and reflect else None
 
     def pool(
         self, features: torch.Tensor, effects: torch.Tensor, agreement: torch.Tensor
@@ -64,9 +94,11 @@ class SymmetricReadout(nn.Module):
         c = p.view.context_count
         row_values = self.attend(rows, p)
         if not p.view.classes:
+            signal = torch.cat((grouped, row_values), dim=1).squeeze(-1)
+            if self.quantiles is not None:
+                return self.quantiles(rows[c:], signal, head)
             if self.regressor is None:
                 raise ValueError("missing regression readout")
-            signal = torch.cat((grouped, row_values), dim=1).squeeze(-1)
             return head(rows[c:] + self.regressor(signal))
         if self.classifier is None:
             raise ValueError("missing classification readout")

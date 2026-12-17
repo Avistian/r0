@@ -12,7 +12,7 @@ SPAN = LEVELS + 3
 
 
 def partners(
-    p: Packed, ids: torch.Tensor, response: torch.Tensor
+    p: Packed, ids: torch.Tensor, response: torch.Tensor, *, require_unique: bool = False
 ) -> tuple[torch.Tensor, torch.Tensor]:
     """A cross-moment of two features and the centered target detects pure interactions."""
     c, f = len(response), ids.size(1)
@@ -54,4 +54,10 @@ def partners(
     rank = torch.div(ids - 3, BINS // 4, rounding_mode="floor") + 3
     key = torch.where(numeric & (ids >= 3), rank, ids).clamp_max(SPAN - 1)
     pairs = key * SPAN + key[:, other]
-    return pairs, best > 0
+    enabled = best > 0
+    if require_unique and f > 1:
+        # Argmax alone would break a tie by column position. Use the marginal
+        # channel if two candidates have indistinguishable cross-moments.
+        runner_up = strength.topk(2, dim=1).values[:, 1]
+        enabled = enabled & ~torch.isclose(best, runner_up, rtol=1.0e-5, atol=1.0e-6)
+    return pairs, enabled
