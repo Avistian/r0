@@ -75,11 +75,12 @@ def coverage(counts, view):
 
 def audit(pool, plan, spec):
     """Use the same views that reach forward(). This check never alters a draw."""
-    counts = {name: Counter() for name in ("original", "nominal-v1")}
+    policy = spec.get("observation", "nominal-v1")
+    counts = {name: Counter() for name in ("original", policy)}
     for i, record in enumerate(plan["training"]):
         n = schedules.training_context(spec, i // spec["batch"] + 1)
         x, y = tabicl_train.sample(pool, record, n, spec["queries"])
-        z = nominal.observe(x, i)
+        z = nominal.apply(x, i, policy)
         if (
             len(x.features) != record["active"]
             or len(y) != spec["queries"]
@@ -92,7 +93,7 @@ def audit(pool, plan, spec):
         ):
             raise ValueError(f"mismatched training example at position {i}")
         coverage(counts["original"], x)
-        coverage(counts["nominal-v1"], z)
+        coverage(counts[policy], z)
         if (i + 1) % 512 == 0:
             print(
                 f"stage=inspection seed={spec['seed']} mixture={spec['mixture']} tables={i + 1}",
@@ -176,7 +177,7 @@ if __name__ == "__main__":
         type=Path,
         help="verify the paired mixed experiment instead of planning single arms",
     )
-    mode.add_argument("--observation", choices=["nominal-v1"])
+    mode.add_argument("--observation", choices=nominal.POLICIES)
     args = parser.parse_args()
     report = check(
         args.pool, runs=args.runs, inspect_views=args.inspect_views, observation=args.observation

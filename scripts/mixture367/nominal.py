@@ -30,7 +30,7 @@ def categories(column, present, context, rng):
     return rng.permutation(size)[code], size
 
 
-def observe(view, position):
+def observe(view, position, *, discrete=False):
     """One draw per training slot, independent of source contents and labels."""
     rng = np.random.default_rng([36703, position])
     if rng.random() >= 2 / 3:
@@ -39,7 +39,20 @@ def observe(view, position):
     candidates = [i for i, f in enumerate(features) if f.kind == "continuous"]
     if len(candidates) < 2:
         return view
-    count = min(len(candidates) - 1, max(1, round(len(candidates) * rng.uniform(0.15, 0.75))))
+    limit = len(candidates) - 1
+    if discrete:
+        # Keep the original value partition of every observed context column.
+        # Avoid treating a high fraction of distinct values as repeated support.
+        n = view.context_count
+        selected = []
+        for j in candidates:
+            x = view.values[:n, j][view.tags[:n, j] == 1]
+            if 2 <= np.unique(x).size <= min(16, len(x) // 4):
+                selected.append(j)
+        if not selected:
+            return view
+        candidates = selected
+    count = min(limit, max(1, round(len(candidates) * rng.uniform(0.15, 0.75))))
     values, tags = view.values.copy(), view.tags.copy()
     strings = list(view.strings)
     for j in rng.choice(candidates, count, replace=False):
@@ -66,3 +79,15 @@ def observe(view, position):
         view.classes,
         view.class_provenance,
     )
+
+
+POLICIES = ("nominal-v1", "discrete-v1")
+
+
+def apply(view: CompactPredictorView, position: int, policy: str) -> CompactPredictorView:
+    """Apply exactly one versioned observation to the training slot."""
+    if policy == "discrete-v1":
+        return observe(view, position, discrete=True)
+    if policy == "nominal-v1":
+        return observe(view, position)
+    raise ValueError(f"unknown synthetic observation {policy}")

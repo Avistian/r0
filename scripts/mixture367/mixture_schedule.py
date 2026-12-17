@@ -7,6 +7,7 @@ from collections import Counter
 import numpy as np
 
 from .context_screen import inspect
+from .nominal import POLICIES
 from .pilot import ARMS, validate
 from .similarity_screen import PINS
 
@@ -134,9 +135,9 @@ def training_context(spec, step):
 def manifest(root, spec):
     stage = spec.get("context_stage")
     if "observation" in spec and (
-        spec["observation"] != "nominal-v1" or spec.get("schedule_version") != 3
+        spec["observation"] not in POLICIES or spec.get("schedule_version") != 3
     ):
-        raise ValueError("nominal-v1 observations require schedule v3")
+        raise ValueError("recognized categorical observations require schedule v3")
     if stage is not None and (
         spec.get("schedule_version") not in (2, 3)
         or type(stage) is not list

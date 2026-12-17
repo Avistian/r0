@@ -71,8 +71,9 @@ def test_discrete_levels_get_stable_distinct_tokens_and_an_unseen_code() -> None
     assert nominal.categories(x, np.zeros(len(x), dtype=bool), 4, np.random.default_rng(42)) is None
 
 
+@pytest.mark.parametrize("version", ["nominal-v1", "discrete-v1"])
 def test_training_only_replay_and_refuse_changed_observation(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, version: str
 ) -> None:
     actual: list[int] = []
 
@@ -99,16 +100,17 @@ def test_training_only_replay_and_refuse_changed_observation(
     def read(root: Path, row: dict[str, Any], context: int, queries: int) -> Any:
         return data(), ("b", "a") * 2
 
-    raw = nominal.observe
+    raw = nominal.apply
 
-    def observe(view: CompactPredictorView, index: int) -> CompactPredictorView:
+    def observe(view: CompactPredictorView, index: int, mode: str) -> CompactPredictorView:
+        assert mode == version
         actual.append(index)
-        return raw(view, index)
+        return raw(view, index, mode)
 
     monkeypatch.setattr(scheduler, "read_pools", pools)
     monkeypatch.setattr(scheduler, "inspect", inspect)
     monkeypatch.setattr(trainer, "sample", read)
-    monkeypatch.setattr(nominal, "observe", observe)
+    monkeypatch.setattr(nominal, "apply", observe)
     spec = dict(
         mixture="native",
         task="shared",
@@ -123,12 +125,12 @@ def test_training_only_replay_and_refuse_changed_observation(
         validation=4,
         schedule_version=3,
     )
-    policy = dict(spec, observation="nominal-v1")
+    policy = dict(spec, observation=version)
     with pytest.raises(ValueError, match="schedule v3"):
         scheduler.manifest(tmp_path, dict(policy, schedule_version=2))
     clean = scheduler.manifest(tmp_path, spec)
     plan = scheduler.manifest(tmp_path, policy)
-    assert plan == dict(clean, observation="nominal-v1")
+    assert plan == dict(clean, observation=version)
     run = tmp_path / "run"
     trainer.run(tmp_path, run, policy, stop=1)
     assert json.loads((run / "schedule.json").read_bytes()) == plan
@@ -138,3 +140,34 @@ def test_training_only_replay_and_refuse_changed_observation(
     assert actual == list(range(8))
     direct = trainer.run(tmp_path, tmp_path / "full", policy)
     assert trainer.model.weight_fingerprint(restored) == trainer.model.weight_fingerprint(direct)
+
+
+def test_discrete_policy_relabels_only_repeated_values_without_binning_continuous_data() -> None:
+    raw = data()
+    alternative = data(query=-4.5, reverse=True)
+    converted: set[int] = set()
+    for i in range(32):
+        v = nominal.apply(raw, i, "discrete-v1")
+        w = nominal.apply(alternative, i, "discrete-v1")
+        assert v.strings == w.strings
+        assert np.array_equal(v.values[:32], w.values[:32])
+        assert v.features == w.features
+        assert w.context_targets == alternative.context_targets
+        assert v.context_targets == raw.context_targets
+        assert np.array_equal(v.tags == 0, raw.tags == 0)
+        assert v.strings[:2] == raw.strings
+        for j in [0, 3, 4]:
+            assert np.array_equal(raw.values[:, j], v.values[:, j])
+            assert v.features[j] == raw.features[j]
+        for j in (1, 2):
+            if v.features[j].kind != "categorical":
+                continue
+            converted.add(j)
+            x = raw.values[1:32, j]
+            ids = v.values[1:32, j]
+            assert np.array_equal(x[:, None] == x, ids[:, None] == ids)
+            assert v.values[32, j] == v.values[1, j]
+            assert w.values[32, j] not in ids
+    assert converted == {1, 2}
+    with pytest.raises(ValueError, match="observation"):
+        nominal.apply(raw, 0, "arbitrary")

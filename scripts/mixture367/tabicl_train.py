@@ -342,8 +342,8 @@ def run(pool, out, spec, device="cpu", *, resume=False, stop=None, initial=None,
         for offset in range(spec["batch"]):
             index = ((step - 1) * spec["batch"] + offset) % len(train)
             view, targets = read(train[index], context)
-            if spec.get("observation") == "nominal-v1":
-                view = nominal.observe(view, index)
+            if "observation" in spec:
+                view = nominal.apply(view, index, spec["observation"])
             with recompute(net) if spec.get("checkpoint_activations") else nullcontext():
                 loss = objective(net(view), targets, spec["task"])
                 (loss / spec["batch"]).backward()
@@ -401,7 +401,7 @@ def main():
     )
     parser.add_argument(
         "--observation",
-        choices=("nominal-v1",),
+        choices=nominal.POLICIES,
         help="sample categorical features on synthetic training tables only (schedule 3)",
     )
     parser.add_argument("--encoding", choices=["rank", "support", "pairs"])
