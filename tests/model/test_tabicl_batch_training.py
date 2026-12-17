@@ -53,7 +53,7 @@ def spec(monkeypatch: pytest.MonkeyPatch) -> dict[str, Any]:
         for i, w in enumerate((5, 4, 6, 8, 3, 11, 5, 3, 4, 3, 7, 7, 2, 4, 3, 5))
     ]
 
-    def schedule(pool: Path, settings: dict[str, Any]) -> Any:
+    def schedule(pool: Path, settings: dict[str, Any], *, progress: bool = False) -> Any:
         return dict(training=rows[:12], validation=rows[12:], test=[], publications={})
 
     def read(pool: Path, row: dict[str, Any], context: int, queries: int) -> Any:

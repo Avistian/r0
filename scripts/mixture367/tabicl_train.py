@@ -196,7 +196,7 @@ def run(
         manifest = (
             expected_schedule
             if resume and expected_schedule is not None
-            else mixture_schedule.manifest(pool, spec)
+            else mixture_schedule.manifest(pool, spec, progress=True)
         )
         train, held = manifest["training"], manifest["validation"]
         if "rejected" in manifest:

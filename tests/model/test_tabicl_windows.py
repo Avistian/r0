@@ -126,7 +126,7 @@ def test_only_context_determines_if_all_four_windows_can_be_trained(tmp_path: Pa
 
 
 def test_one_plan_has_four_distinct_windows_and_unchanged_holdouts(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
     def pools(root: Path) -> Any:
         return {
@@ -169,7 +169,12 @@ def test_one_plan_has_four_distinct_windows_and_unchanged_holdouts(
     )
     earlier = schedule.manifest(tmp_path, base)
     spec = dict(base, support_screen="windows-v1", steps=32)
-    plan = schedule.manifest(tmp_path, spec)
+    assert capsys.readouterr().err == ""
+    plan = schedule.manifest(tmp_path, spec, progress=True)
+    captured = capsys.readouterr()
+    assert captured.out == ""
+    assert "stage=data screening sources=0/32" in captured.err
+    assert "stage=data screened sources=32/32" in captured.err
     assert plan["support_screen"] == "windows-v1"
     assert plan["validation"] == earlier["validation"]
     assert plan["test"] == earlier["test"]

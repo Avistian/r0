@@ -134,7 +134,7 @@ def preflight(pool, condition="nominal-v1"):
     from .tabicl_train import sample
 
     settings = spec(condition)
-    plan = schedules.manifest(pool, settings)
+    plan = schedules.manifest(pool, settings, progress=True)
     summary = summarize(plan, settings)
     # Verify the full query vocabulary and every actual payload before reserving a GPU.
     counts = Counter()

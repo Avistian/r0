@@ -149,7 +149,7 @@ def test_task_weights_are_independent_exactly_resumable_and_separately_deployabl
         for i, k in enumerate(kinds + ["classification", "regression"])
     ]
 
-    def schedule(pool: Path, spec: dict[str, Any]) -> Any:
+    def schedule(pool: Path, spec: dict[str, Any], *, progress: bool = False) -> Any:
         return dict(training=records[:12], validation=records[12:], test=[], publications={})
 
     changed = False

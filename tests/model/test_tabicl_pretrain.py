@@ -25,7 +25,7 @@ def test_muon_and_adamw_resume_with_both_task_states(
         for i in range(10)
     ]
 
-    def schedule(pool: Path, spec: dict[str, Any]) -> Any:
+    def schedule(pool: Path, spec: dict[str, Any], *, progress: bool = False) -> Any:
         return dict(training=records[:8], validation=records[8:], test=[], publications={})
 
     def sample(pool: Path, row: dict[str, str], context: int, queries: int) -> Any:

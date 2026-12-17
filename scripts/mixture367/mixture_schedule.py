@@ -2,6 +2,8 @@
 
 import hashlib
 import json
+import sys
+import time
 from collections import Counter, defaultdict, deque
 
 import numpy as np
@@ -242,7 +244,7 @@ def replace_aliases(root, pools, spec, splits, flagged, rejected):
             raise ValueError(f"duplicated {field} after replacement")
 
 
-def manifest(root, spec, *, validation_extension=0):
+def manifest(root, spec, *, validation_extension=0, progress=False):
     stage = spec.get("context_stage")
     if "support_screen" in spec and (
         spec["support_screen"] not in ("exact-v1", "windows-v1")
@@ -272,6 +274,19 @@ def manifest(root, spec, *, validation_extension=0):
         )
     windows = spec.get("support_screen") == "windows-v1"
     steps = training_windows.steps_per_pass(spec) if windows else spec["steps"]
+    total = steps * spec["batch"]
+    started = time.monotonic()
+
+    def report(phase, count):
+        if progress:
+            print(
+                f"stage=data {phase} sources={count}/{total} "
+                f"elapsed_seconds={time.monotonic() - started:.1f}",
+                file=sys.stderr,
+                flush=True,
+            )
+
+    report("screening", 0)
     pools, pins = read_pools(root)
     # Archived plans predate the schedule_version field. Reproduce their
     # context-only vocabulary exactly when resuming or scoring them.
@@ -280,8 +295,13 @@ def manifest(root, spec, *, validation_extension=0):
         raise ValueError("unsupported mixture schedule version")
     rejected = []
     flagged = {}
+    next_report = 500
 
     def reject(record, position):
+        nonlocal next_report
+        if progress and position >= next_report:
+            report("screening", position)
+            next_report += 500
         if version == 4:
             reason = training_screen(root, record, spec)
             if reason and (
@@ -301,7 +321,10 @@ def manifest(root, spec, *, validation_extension=0):
     draw_spec = dict(spec, steps=steps, validation=spec["validation"] + validation_extension)
     splits = schedule(pools, draw_spec, reject=reject if version >= 3 else None)
     if version == 4:
+        if flagged:
+            report("checking_replacements", total)
         replace_aliases(root, pools, spec, splits, flagged, rejected)
+    report("screened", len(splits["training"]))
     if version >= 3:
         splits["rejected"] = rejected
     if "validation_mix" in spec:
