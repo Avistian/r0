@@ -4,6 +4,7 @@ import hashlib
 import json
 import shutil
 import sys
+from dataclasses import asdict, replace
 from importlib import import_module
 from pathlib import Path
 from typing import Any
@@ -67,6 +68,41 @@ def test_task_routing_is_identical_to_one_ordinary_transformer_per_table() -> No
         assert single.relative is None
     with pytest.raises(ValueError, match="shared"):
         train.build(dict(config, task="classification"), "cpu")
+
+
+@pytest.mark.parametrize("task", ["binary", "multiclass", "regression"])
+def test_offline_prediction_loads_only_the_requested_transformer(
+    tmp_path: Path, task: str, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    cli = import_module("mixture367.tabicl_predict")
+    kind = "regression" if task == "regression" else "classification"
+    view, _ = example(kind, 1)
+    if task == "multiclass":
+        view = replace(
+            view,
+            task_type="multiclass",
+            context_targets=tuple("abc"[i % 3] for i in range(len(view.context))),
+            classes=("a", "b", "c"),
+        )
+    table = tmp_path / "table.json"
+    table.write_text(json.dumps(asdict(view)))
+    predictor = train.build(dict(settings(), task=kind, separate_tasks=False), "cpu").eval()
+    weights = tmp_path / f"{kind}.npz"
+    model.save_tabicl(predictor, weights)
+    # No training checkpoint or other task's weights are present.
+    for location in (weights, tmp_path):
+        argv = ["predict", "--input", str(table), "--weights", str(location)]
+        monkeypatch.setattr(sys, "argv", argv)
+        cli.main()
+        answer = json.loads(capsys.readouterr().out)
+        assert answer["query_ids"] == list(view.query_ids)
+        with torch.inference_mode():
+            expected = predictor(view).values
+        if view.classes:
+            assert answer["classes"] == list(view.classes)
+            assert answer["probabilities"] == expected.tolist()
+        else:
+            assert answer["predictions"] == expected[:, 0].tolist()
 
 
 def replay_remote_stop(

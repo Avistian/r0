@@ -88,7 +88,24 @@ The shared model retains normalization biases. These details, the CPU
 profile, Native training schedule and AdamW optimizer are local choices.
 No weights or source code from the upstream package were used.
 
-## Use one checkpoint
+## Use a task-specific predictor
+
+Pass the directory containing the two exported NPZ files to load only
+the requested task. For the paper-size classifier this works for both
+binary and multiclass inputs. See the [offline examples](offline.md).
+The [archive builder](package_predictor.py) checks the training checkpoint,
+exported weights and run condition and includes three synthetic examples.
+Set `RUN` to a completed local export. Match `CONDITION` to that run.
+
+```bash
+export PYTHONPATH="$PWD/src:$PWD/scripts:$PWD/scripts/mixture367"
+doc=docs/verification/issue367/tabicl
+python -m mixture367.tabicl_predict --weights "$RUN" --input "$doc/example.json"
+python "$doc/package_predictor.py" --condition "$CONDITION" --run "$RUN" \
+  --out "outputs/$CONDITION.zip"
+```
+
+## Use an earlier shared checkpoint
 
 In a project environment, run from the repository root with `RUN` set to the
 training output directory. Inference uses only the single NPZ artifact.
