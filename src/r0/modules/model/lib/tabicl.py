@@ -13,6 +13,7 @@ from .contracts import LearnerConfig, Prediction
 from .layers import Linear, parameter
 from .preprocessing import Packed, pack
 from .tabicl_attention import Block, InducedColumn
+from .tabicl_support import SupportEmbedding
 
 
 @dataclass(frozen=True)
@@ -22,7 +23,11 @@ class TabICLv2Config:
     task: Literal["classification", "regression", "shared"] = "shared"
     profile: Literal["paper", "medium", "small", "cpu"] = "paper"
 
+    encoding: Literal["rank", "support"] = "rank"
+
     def __post_init__(self) -> None:
+        if self.encoding not in ("rank", "support"):
+            raise ValueError("unknown feature encoding")
         if self.task not in ("classification", "regression", "shared") or self.profile not in (
             "paper",
             "medium",
@@ -76,7 +81,13 @@ class TabICLv2(nn.Module):
         self.classification = TaskLayers(d, False, rng) if config.task != "regression" else None
         self.regression = TaskLayers(d, True, rng) if config.task != "classification" else None
 
-    def encode(self, p: Packed, layers: TaskLayers) -> torch.Tensor:
+        # Allocate after all shared weights to preserve matched initialization.
+        self.support = SupportEmbedding(d, rng) if config.encoding == "support" else None
+
+    def _values(self, p: Packed) -> torch.Tensor:
+        if self.support is not None:
+            # Nominal columns have no numeric magnitude or lexical ordering.
+            return p.numeric.clamp(-10, 10)
         c = p.view.context_count
         # Context-ranked categorical codes are standardized only on observed context.
         # Missing, rare and unseen categories use the neutral value.
@@ -86,9 +97,15 @@ class TabICLv2(nn.Module):
         center = (codes[:c] * observed[:c]).sum(0) / count
         diff = (codes - center) * observed
         std = (diff[:c].square().sum(0) / count).clamp_min(1e-6).sqrt()
-        values = torch.where(p.kinds == 3, diff / std, p.numeric).clamp(-10, 10)
+        return torch.where(p.kinds == 3, diff / std, p.numeric).clamp(-10, 10)
+
+    def encode(self, p: Packed, layers: TaskLayers) -> torch.Tensor:
+        c = p.view.context_count
+        values = self._values(p)
         grouped = torch.stack([values.roll(-i, 1) for i in (0, 1, 3)], -1)
         cells = self.group(grouped)
+        if self.support is not None:
+            cells = cells + self.support(p)
         cells = torch.cat((cells[:c] + layers.early(p.targets)[:, None], cells[c:]), 0)
         columns = cells.transpose(0, 1)
         for block in self.column:
@@ -109,7 +126,7 @@ class TabICLv2(nn.Module):
         return self.final_norm(rows[0, c:])
 
     def forward(self, view: PredictorView | CompactPredictorView) -> Prediction:
-        p = pack(view, self.packing, self.cls.device)
+        p = pack(view, self.packing, self.cls.device, all_categories=self.support is not None)
         if len(view.classes) > 10:
             raise ValueError("the direct classification head supports at most ten classes")
         layers = self.classification if view.classes else self.regression

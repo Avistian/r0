@@ -134,7 +134,9 @@ def initialize(net, mode):
 
 
 def build(spec, device):
-    config = model.TabICLv2Config(task=spec["task"], profile=spec["profile"])
+    config = model.TabICLv2Config(
+        task=spec["task"], profile=spec["profile"], encoding=spec.get("encoding", "rank")
+    )
     net = model.TabICLv2(config, rng=torch.Generator().manual_seed(spec["seed"]))
     initialize(net, spec.get("init", "default"))
     return net.to(device)
@@ -402,6 +404,7 @@ def main():
         choices=("nominal-v1",),
         help="sample categorical features on synthetic training tables only (schedule 3)",
     )
+    parser.add_argument("--encoding", choices=["rank", "support"])
     parser.add_argument("--data-seed", type=int, help="override training order seed for --mixture")
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--profile", choices=["cpu", "small", "medium", "paper"], default="cpu")
