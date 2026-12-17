@@ -3,6 +3,8 @@
 Start with the [from-scratch learning curves](from-scratch.md) for the
 two-seed comparison on 48 development datasets. The [training input audit](task-mix.md)
 counts the actual binary, multiclass, regression and categorical examples.
+The [input experiments](task-results.md) compare changes to the task mix
+and feature encoding on the same examples.
 The [released checkpoint comparison](released.md) checks the local implementation.
 The paper-size experiments use two separate predictors and the v2 layout.
 The earlier experiments below used a shared backbone unless specified.

@@ -1,6 +1,6 @@
 # What reaches the transformer during mixture development?
 
-The four original S1 pools are immutable. Two independent 10,000-table
+The four original S1 pools are immutable. Two seeded 10,000-table
 training schedules use 2,500 tables per source. Source identity, row
 membership, validation labels and reserved tables stay fixed within each
 seed when testing the two training changes. Seeds 36701 and 36702 change
@@ -12,12 +12,13 @@ both schedules, so pooled counts describe exposures.
 | Binary tasks | 903 | 3,310 | 870 | 3,292 |
 | Multiclass tasks | 5,417 | 3,010 | 5,485 | 3,063 |
 | Regression tasks | 3,680 | 3,680 | 3,645 | 3,645 |
-| Tables with a categorical feature | 381 | 4,596 | 370 | 4,577 |
-| Categorical features | 5,469 | 39,384 | 5,758 | 41,350 |
+| Tables with a typed categorical feature | 381 | 4,596 | 370 | 4,577 |
+| Explicitly typed categorical features | 5,469 | 39,384 | 5,758 | 41,350 |
 | All features | 314,047 | 314,047 | 320,224 | 320,224 |
 
 [Seed A audit](treatments-a.json) · [Seed B audit](treatments-b.json) ·
-[Real input inventory](dev-inputs.json) · [Original pool audit](observations.md)
+[Real input inventory](dev-inputs.json) · [Original pool audit](observations.md) ·
+[What the models learned](task-results.md)
 
 ## Two separate changes
 
@@ -33,14 +34,15 @@ both schedules, so pooled counts describe exposures.
   enough repeated observations. Select a subset and preserve each
   observed level as a distinct token. New values share an unseen token.
   This removes order and can be harmful when the values are genuinely
-  ordered. The original intent of each low-cardinality column is unknown.
+  ordered. The policy has no access to the original graph's column types.
   The treatment adds no new causal dependencies or high-cardinality lookups.
 
 The four conditions are original, binary only, categorical only and both.
 [The row audit](check_treatments.py) decodes the changed columns and
 compares labels and every unaffected column. It also checks that the two
-changes compose exactly. The new views raise categorical feature exposure
-from 1.77% to 12.73%. The 48 development datasets have 524 categorical
+changes compose exactly. The share of features explicitly marked
+categorical rises from 1.77% to 12.73%. The 48 development datasets
+have 524 categorical
 columns out of 1,578 (33.21%). These are descriptive statistics. Matching
 the development distribution is not an optimization target.
 
