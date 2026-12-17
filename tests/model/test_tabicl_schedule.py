@@ -57,6 +57,29 @@ def config() -> dict[str, Any]:
     )
 
 
+def test_replacements_prefer_an_independent_source_to_one_shared_with_another_arm(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    data = pools()
+    spec = config()
+    native = data["native"][:200]
+    np.random.default_rng([10, scheduler.ARMS.index("native")]).shuffle(native)
+    options = [r for r in native if r["task_type"] == "regression"]
+    first, alternative, flagged = options[0], options[1], options[-1]
+    later = data["history"][1]
+    later["source_sha256"] = first["source_sha256"]
+    split = dict(training=[flagged, later], validation=[], test=[])
+
+    def accept(*args: object, **kwargs: object) -> None:
+        return None
+
+    monkeypatch.setattr(scheduler, "inspect", accept)
+    scheduler.replace_aliases(
+        tmp_path, data, spec, split, {flagged["identity"]: "affine_recode"}, []
+    )
+    assert split["training"] == [alternative, later]
+
+
 def test_order_independent_of_architecture_and_holdouts_independent_of_training() -> None:
     data = pools()
     spec = config()

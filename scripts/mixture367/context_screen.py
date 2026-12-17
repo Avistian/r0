@@ -3,6 +3,7 @@
 import hashlib
 import io
 import json
+from contextlib import contextmanager
 
 import numpy as np
 
@@ -61,7 +62,8 @@ def screen(values, tags, strings, targets, context, classification, *, aliases=F
     return recoded(values, tags, strings, y, classification) if aliases else None
 
 
-def inspect(root, row, context, *, aliases=False):
+@contextmanager
+def archive_for(root, row):
     path = root / row["arm"] / "pool/ready" / (row["identity"] + ".npz")
     raw = path.read_bytes()
     if hashlib.sha256(raw).hexdigest() != row["sha256"]:
@@ -71,6 +73,22 @@ def inspect(root, row, context, *, aliases=False):
         n = meta["context_count"]
         if (meta["episode_id"], n, meta["task_type"]) != (row["identity"], 3072, row["task_type"]):
             raise ValueError("unexpected training screen input")
+        yield archive, meta
+
+
+def class_count(root, row):
+    """Mirror episode vocabulary selection without reading query labels."""
+    if row["task_type"] == "regression":
+        return 0
+    with archive_for(root, row) as (_, meta):
+        if row["arm"] == "equal-weight":
+            return len(meta["classes"])
+        return len(set(meta["context_targets"]))
+
+
+def inspect(root, row, context, *, aliases=False):
+    with archive_for(root, row) as (archive, meta):
+        n = meta["context_count"]
         return screen(
             archive["values"][:n],
             archive["tags"][:n],

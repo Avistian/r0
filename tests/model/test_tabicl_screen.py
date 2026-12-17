@@ -200,6 +200,11 @@ def test_recode_replacement_matches_source_and_task_and_keeps_other_positions(
 
     monkeypatch.setattr(scheduler, "read_pools", pools)
     monkeypatch.setattr(scheduler, "inspect", screen)
+
+    def count(root: Path, row: dict[str, Any]) -> int:
+        return {"binary": 2, "multiclass": 3, "regression": 0}[row["task_type"]]
+
+    monkeypatch.setattr(scheduler, "class_count", count)
     prior = dict(
         mixture="native,history",
         task="shared",
@@ -231,3 +236,59 @@ def test_recode_replacement_matches_source_and_task_and_keeps_other_positions(
     flagged.update(str(r["identity"]) for r in data["native"])
     with pytest.raises(ValueError, match="replacement"):
         scheduler.manifest(tmp_path, current)
+
+
+def test_replacement_preserves_active_classes_when_stored_capacity_is_ten(tmp_path: Path) -> None:
+    directory = tmp_path / "native/pool/ready"
+    directory.mkdir(parents=True)
+    seed = 36701
+    rng = np.random.default_rng([seed, scheduler.ARMS.index("native")])
+    order = [int(i) for i in rng.permutation(4)]
+    records: list[dict[str, Any]] = []
+    for i in range(4):
+        labels = 3 if i in (order[0], order[-2]) else 2
+        meta = dict(
+            episode_id=str(i),
+            task_type="multiclass",
+            context_count=3072,
+            strings=[],
+            context_targets=[str(j % labels) for j in range(3072)],
+            classes=list(map(str, range(10))),
+            query_targets=["9"] * 1024,
+        )
+        path = directory / f"{i}.npz"
+        x = np.arange(4096, dtype=float).reshape(-1, 1)
+        np.savez(
+            path,
+            metadata=np.frombuffer(json.dumps(meta).encode(), dtype=np.uint8),
+            values=x,
+            tags=np.ones_like(x),
+        )
+        records.append(
+            dict(
+                arm="native",
+                task_type="multiclass",
+                block=86,
+                identity=str(i),
+                source_sha256=f"source-{i}",
+                sha256=hashlib.sha256(path.read_bytes()).hexdigest(),
+            )
+        )
+    original = [records[order[-1]], records[order[-2]]]
+    split: dict[str, list[dict[str, Any]]] = {
+        "training": original.copy(),
+        "validation": [],
+        "test": [],
+    }
+    spec = dict(mixture="native", seed=seed, context=96, task="shared")
+    rejected: list[dict[str, Any]] = []
+    scheduler.replace_aliases(
+        tmp_path,
+        {"native": records},
+        spec,
+        split,
+        {r["identity"]: "class_recode" for r in original},
+        rejected,
+    )
+    # Pop from the front. The first three-class spare belongs to the second slot.
+    assert split["training"] == [records[order[1]], records[order[0]]]

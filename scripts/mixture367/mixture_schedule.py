@@ -6,7 +6,7 @@ from collections import Counter, defaultdict, deque
 
 import numpy as np
 
-from .context_screen import inspect
+from .context_screen import class_count, inspect
 from .nominal import POLICIES
 from .pilot import ARMS, validate
 from .similarity_screen import PINS
@@ -136,30 +136,60 @@ def replace_aliases(root, pools, spec, splits, flagged, rejected):
     """Keep the original v3 draw positions. Fill holes from the opposite end of the same queue."""
     spare = defaultdict(deque)
     queues = eligible(pools, spec["task"], range(86, 94))
-    for arm in weights(spec["mixture"]):
+    arms = weights(spec["mixture"])
+    frequency = Counter(r["source_sha256"] for arm in arms for r in queues[arm])
+    for arm in arms:
         rows = queues[arm]
         seed = spec.get("data_seed", spec["seed"])
         np.random.default_rng([seed, ARMS.index(arm)]).shuffle(rows)
+        # A shared source near this end of a queue can occur early in the
+        # other arm. Prefer unique spares without looking ahead in the draw.
+        rows.sort(key=lambda r: frequency[r["source_sha256"]] > 1)
         for row in rows:
             spare[arm, row["task_type"]].append(row)
     held = splits["validation"] + splits["test"]
     used = {r["source_sha256"] for r in held}
+    deferred = defaultdict(deque)
     for pos, original in enumerate(splits["training"]):
         row = original
         reason = flagged.get(row["identity"])
         if reason is None and row["source_sha256"] in used:
             # An extension can reach a slot already consumed as an earlier replacement.
             reason = "prior_replacement"
-        queue = spare[row["arm"], row["task_type"]]
+        if reason is None:
+            used.add(row["source_sha256"])
+            continue
+        key = row["arm"], row["task_type"]
+        wanted = class_count(root, original)
+        queue = spare[key]
+        matches = deferred[key, wanted]
         while reason:
             rejected.append(
                 dict(position=pos, arm=row["arm"], identity=row["identity"], reason=reason)
             )
-            while queue and queue[0]["source_sha256"] in used:
-                queue.popleft()
-            if not queue:
-                raise ValueError(f"no same-arm, same-task replacement for slot {pos}")
-            row = queue.popleft()
+            # A stored ten-class schema can encode a binary episode. Preserve
+            # the effective vocabulary size and save other spares for later.
+            while True:
+                if matches:
+                    row = matches.popleft()
+                elif queue:
+                    row = queue.popleft()
+                else:
+                    raise ValueError(f"no same-arm, same-task replacement for slot {pos}")
+                if row["source_sha256"] in used:
+                    continue
+                count = class_count(root, row)
+                if count == wanted:
+                    break
+                deferred[key, count].append(row)
+                rejected.append(
+                    dict(
+                        position=pos,
+                        arm=row["arm"],
+                        identity=row["identity"],
+                        reason="deferred_class_count",
+                    )
+                )
             reason = inspect(root, row, spec["context"], aliases=True)
         splits["training"][pos] = row
         used.add(row["source_sha256"])
