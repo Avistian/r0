@@ -132,15 +132,22 @@ def training_context(spec, step):
     return stage[1] if stage and step > stage[0] else spec["context"]
 
 
-def balanced(root, pools, splits):
-    """Eight tasks of each type per source, between validation and transfer in block 94."""
+def monitor_candidates(pools, splits):
+    """Recreate the same prefix before and after the vocabulary metadata is attached."""
     seen = {r["source_sha256"] for r in splits["test"]}
     candidates = draw(eligible(pools, "shared", [94]), {arm: 1 for arm in ARMS}, 768, 368, seen)
-    if candidates[:64] != splits["validation"][:64]:
+    if [r["identity"] for r in candidates[:64]] != [
+        r["identity"] for r in splits["validation"][:64]
+    ]:
         raise ValueError("unexpected balanced validation prefix")
+    return candidates[64:]
+
+
+def balanced(root, pools, splits):
+    """Eight tasks of each type per source, between validation and transfer in block 94."""
     counts = Counter()
     rows = []
-    for r in candidates[64:]:
+    for r in monitor_candidates(pools, splits):
         n = class_count(root, r)
         task = "regression" if not n else "binary" if n == 2 else "multiclass"
         key = r["arm"], task
@@ -149,7 +156,7 @@ def balanced(root, pools, splits):
             counts[key] += 1
             if len(rows) == 96:
                 break
-    combined = rows + splits["training"] + candidates[:64] + splits["test"]
+    combined = rows + splits["training"] + splits["validation"][:64] + splits["test"]
     if len(rows) != 96 or len({r["source_sha256"] for r in combined}) != len(combined):
         raise ValueError("expected 96 independent balanced validation tables")
     return rows

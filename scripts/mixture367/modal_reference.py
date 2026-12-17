@@ -15,7 +15,7 @@ from pathlib import Path
 from . import modal_probe, probe_provider
 
 ROOT = modal_probe.ROOT
-CONDITIONS = ("nominal-v1", "equivariant-pairs", "relative")
+CONDITIONS = ("nominal-v1", "equivariant-pairs", "relative", "paper-stage1")
 
 
 def spec(condition="nominal-v1"):
@@ -24,6 +24,23 @@ def spec(condition="nominal-v1"):
     if condition not in CONDITIONS:
         raise ValueError("unexpected transformer probe condition")
     arms = ",".join(modal_probe.ARMS)
+    if condition == "paper-stage1":
+        settings = recipe(arms, 36701, schedule_version=4)
+        del settings["context_stage"]
+        return dict(
+            settings,
+            context=768,
+            queries=256,
+            profile="paper",
+            separate_tasks=True,
+            validation_mix="balanced-v1",
+            lr=0.0008,
+            optimizer="muon",
+            precision="bf16",
+            checkpoint_activations=True,
+            steps=200,
+            interval=50,
+        )
     if condition == "nominal-v1":
         settings = recipe(arms, 36701, condition)
     else:
@@ -35,7 +52,13 @@ def spec(condition="nominal-v1"):
 
 
 def checked_settings(audit):
-    settings = spec(audit["spec"].get("encoding", "nominal-v1"))
+    requested = audit["spec"]
+    condition = (
+        "paper-stage1"
+        if requested["profile"] == "paper"
+        else requested.get("encoding", "nominal-v1")
+    )
+    settings = spec(condition)
     if settings != audit["spec"]:
         raise ValueError("unexpected transformer probe settings")
     return settings
@@ -49,20 +72,19 @@ def preflight(pool, condition="nominal-v1"):
     settings = spec(condition)
     plan = schedules.manifest(pool, settings)
     # Verify the full query vocabulary and every actual payload before reserving a GPU.
-    for r in plan["training"] + plan["validation"]:
-        sample(pool, r, 3072, 1024)
+    for r in plan["training"] + plan["validation"] + plan.get("balanced_validation", []):
+        sample(pool, r, settings["context"], settings["queries"])
     summary = summarize(plan, settings)
     return dict(schedule=plan, schedule_sha256=summary["schedule_sha256"], spec=settings)
 
 
 def plan_run(audit, revision, execute):
-    checked_settings(audit)
+    settings = checked_settings(audit)
     timeout = 2100
     billed = timeout + modal_probe.STARTUP + modal_probe.COOLDOWN
-    # Reserve one cent in addition to compute for the small checkpoint return.
-    cost = billed * (modal_probe.GPU + 4 * modal_probe.CORE + 16 * modal_probe.RAM) + Decimal(
-        "0.01"
-    )
+    # Allow for up to 1 GiB of egress and one month of storage for the two large models.
+    artifacts = Decimal("0.13" if settings["profile"] == "paper" else "0.01")
+    cost = billed * (modal_probe.GPU + 4 * modal_probe.CORE + 16 * modal_probe.RAM) + artifacts
     report = json.dumps(audit, sort_keys=True, separators=(",", ":")).encode()
     digest = hashlib.sha256(report).hexdigest()
     cmd = shlex.join(["python", "-m", "mixture367.modal_reference", "--worker", digest])
@@ -88,6 +110,7 @@ def plan_run(audit, revision, execute):
         read_only={f"r0-367-pool-{a}": f"/mnt/s1/{a}" for a in modal_probe.ARMS},
         evidence_volume="r0-367-evidence",
         benchmark_timeout=None,
+        artifact_reserve_usd=str(artifacts),
         modeled_usd=str(cost),
         pricing="https://modal.com/pricing",
         publications=audit["schedule"]["publications"],
@@ -124,10 +147,23 @@ def stage(source, root, plan):
         (root / base / "ready").mkdir(parents=True)
         for file in ("published.json", "selection.jsonl", "ready/schedule.json"):
             shutil.copyfile(source / base / file, root / base / file)
+    records = plan["training"] + plan["validation"] + plan["rejected"]
+    if "balanced_validation" in plan:
+        from . import mixture_schedule as schedules
+
+        # Replaying selection reads the rejected candidates up to the last
+        # selected task. Do not stage the transfer and test files.
+        pools, _ = schedules.read_pools(root)
+        for row in schedules.monitor_candidates(pools, plan):
+            records.append(row)
+            if row["identity"] == plan["balanced_validation"][-1]["identity"]:
+                break
+        else:
+            raise ValueError("missing final balanced validation task")
     # A deferred spare can be trained at a later slot. Copy it once, keeping
     # the training hash, so two threads never write the same path.
     inputs = {}
-    for row in plan["training"] + plan["validation"] + plan["rejected"]:
+    for row in records:
         key = row["arm"], row["identity"]
         if key in inputs:
             previous = inputs[key].get("sha256")
@@ -195,7 +231,7 @@ def worker(expected):
         diagnostic_only=True,
         steps=settings["steps"],
         tables=800,
-        query_targets=819200,
+        query_targets=800 * settings["queries"],
         seconds=elapsed,
         staging_seconds=ready - started,
         tables_per_second=800 / elapsed,

@@ -9,7 +9,7 @@ from pathlib import Path
 import torch
 from mixture367 import mixture_schedule as schedules
 from mixture367.modal_reference import CONDITIONS, spec
-from mixture367.tabicl_train import evaluate, sample
+from mixture367.tabicl_train import balanced_scores, evaluate, sample
 from mixture367.tabicl_transfer import load_run
 
 
@@ -28,7 +28,7 @@ def check(run, pool, condition="nominal-v1"):
     assert plan == schedules.manifest(pool, settings)
     assert meta["fingerprint"] == measurement["fingerprint"]
     assert measurement["status"] == "MEASURED"
-    assert measurement["query_targets"] == 819200
+    assert measurement["query_targets"] == len(plan["training"]) * settings["queries"]
     assert measurement["tables"] == 800
     assert measurement["steps"] == 200
     assert len(plan["validation"]) == 64
@@ -40,10 +40,15 @@ def check(run, pool, condition="nominal-v1"):
     )
     assert read(run / "audit.json")["schedule"] == plan
     manifest = read(run / "manifest.json")
+    bundles = (
+        ("classification.npz", "regression.npz")
+        if settings.get("separate_tasks")
+        else ("inference.npz",)
+    )
     for path in (
         "metrics.jsonl",
         "schedule.json",
-        "inference.npz",
+        *bundles,
         "checkpoint.pt",
         "measurement.json",
     ):
@@ -52,9 +57,12 @@ def check(run, pool, condition="nominal-v1"):
     assert [r["step"] for r in events] == list(range(0, 201, 50))
     assert events[-1]["query_targets"] == measurement["query_targets"]
 
+    def example(row):
+        return sample(pool, row, settings["context"], settings["queries"])
+
     def validation():
         for i, row in enumerate(plan["validation"], 1):
-            yield sample(pool, row, 3072, 1024)
+            yield example(row)
             if i % 8 == 0:
                 print(f"validation={i}/64", flush=True)
 
@@ -65,7 +73,7 @@ def check(run, pool, condition="nominal-v1"):
         assert cpu[task]["count"] == gpu[task]["count"]
         if not math.isclose(cpu[task]["mean"], gpu[task]["mean"], abs_tol=1e-4, rel_tol=1e-4):
             raise ValueError(f"{task} CPU replay differs from saved GPU scores")
-    return dict(
+    result = dict(
         revision=app["revision"],
         measurement=measurement,
         cpu=cpu,
@@ -74,6 +82,21 @@ def check(run, pool, condition="nominal-v1"):
         modeled_usd=submission["modeled_usd"],
         manifest=manifest,
     )
+    if "balanced_validation" in plan:
+        balanced = balanced_scores(net, plan["balanced_validation"], example)
+        expected = events[-1]["balanced_validation"]
+        assert expected["tables"] == balanced["tables"] == 96
+        for arm, metrics in balanced["cells"].items():
+            for task, metric in metrics.items():
+                if not math.isclose(
+                    metric, expected["cells"][arm][task], abs_tol=1e-4, rel_tol=1e-4
+                ):
+                    raise ValueError(f"{arm} {task} CPU replay differs from saved GPU scores")
+        for task, metric in balanced["task"].items():
+            assert math.isclose(metric, expected["task"][task], abs_tol=1e-4, rel_tol=1e-4)
+        assert math.isclose(balanced["macro"], expected["macro"], abs_tol=1e-4, rel_tol=1e-4)
+        result["cpu_balanced"] = balanced
+    return result
 
 
 if __name__ == "__main__":

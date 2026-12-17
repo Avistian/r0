@@ -83,6 +83,30 @@ def test_screened_probe_changes_only_data_policy_and_learned_encoding(encoding: 
         probe.spec("unbounded")
 
 
+def test_paper_size_pretraining_uses_unmodified_backbones_and_bounded_stage_one_views() -> None:
+    settings = probe.spec("paper-stage1")
+    assert settings["profile"] == "paper"
+    assert settings["separate_tasks"] is True
+    assert settings.get("encoding", "rank") == "rank"
+    assert "observation" not in settings
+    assert settings["context"] == 768
+    assert settings["queries"] == 256
+    assert settings["steps"] == 200
+    assert settings["batch"] == 4
+    assert settings["schedule_version"] == 4
+    assert settings["validation_mix"] == "balanced-v1"
+    assert settings["lr"] == 0.0008
+    assert settings["optimizer"] == "muon"
+    assert settings["precision"] == "bf16"
+    audit = dict(spec=settings, schedule={"publications": {}}, schedule_sha256="schedule")
+    plan, raw = probe.plan_run(audit, "commit", False)
+    assert json.loads(raw)["spec"] == settings
+    assert plan["mode"] == "DRY_RUN"
+    assert Decimal("1.98") < Decimal(plan["modeled_usd"]) < 2
+    with pytest.raises(ValueError, match="unexpected"):
+        probe.plan_run(dict(audit, spec=dict(settings, profile="small")), "commit", True)
+
+
 def test_new_launcher_requires_approval_an_existing_ledger_and_account(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -173,3 +197,36 @@ def test_staging_validates_even_when_source_has_changed(
     (src / path).write_bytes(b"corrupt")
     with pytest.raises(ValueError, match="mismatch"):
         probe.stage(src, tmp_path / "fail", plan)
+
+
+def test_balanced_replay_copies_only_the_inspected_candidate_prefix(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    scheduler = import_module("mixture367.mixture_schedule")
+    src = tmp_path / "source"
+    for arm in reference.ARMS:
+        path = src / arm / "pool"
+        (path / "ready").mkdir(parents=True)
+        for file in ("published.json", "selection.jsonl", "ready/schedule.json"):
+            (path / file).write_bytes(b"fixture")
+    candidates = [
+        dict(arm="native", identity=c * 64, sha256=hashlib.sha256(c.encode()).hexdigest())
+        for c in "abcd"
+    ]
+    monkeypatch.setattr(scheduler, "read_pools", Mock(return_value=({}, {})))
+    monkeypatch.setattr(scheduler, "monitor_candidates", Mock(return_value=candidates))
+    plan = dict(
+        training=[], validation=[], rejected=[], balanced_validation=[candidates[0], candidates[2]]
+    )
+    ready = Path("native/pool/ready")
+    for c in "abc":
+        (src / ready / (c * 64 + ".npz")).write_bytes(c.encode())
+    probe.stage(src, tmp_path / "dst", plan)
+    assert sorted(p.stem for p in (tmp_path / "dst" / ready).glob("*.npz")) == [
+        c * 64 for c in "abc"
+    ]
+    assert plan["training"] == []
+    with pytest.raises(ValueError, match="missing final"):
+        probe.stage(
+            src, tmp_path / "bad", dict(plan, balanced_validation=[dict(identity="f" * 64)])
+        )
