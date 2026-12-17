@@ -1,0 +1,132 @@
+[
+  {
+    "seed": 36701,
+    "slot": 19,
+    "identity": "bbfc3ce1d9fc98c2c24779ef1db22ed0989d049d4f1d6c511479b0bdfb2857c6",
+    "source": "nine-wide",
+    "context": 768,
+    "queries": 256,
+    "features": 18,
+    "converted_columns": 3,
+    "column": 6,
+    "mapping": [
+      {
+        "value": -1.516631007194519,
+        "token": "nom5-1",
+        "count": 136
+      },
+      {
+        "value": -0.8314958214759827,
+        "token": "nom5-4",
+        "count": 120
+      },
+      {
+        "value": -0.14636066555976868,
+        "token": "nom5-5",
+        "count": 163
+      },
+      {
+        "value": 0.5387744903564453,
+        "token": "nom5-2",
+        "count": 151
+      },
+      {
+        "value": 1.2239097356796265,
+        "token": "nom5-3",
+        "count": 198
+      }
+    ],
+    "groups": [
+      {
+        "label": "0",
+        "group": "0",
+        "count": 71
+      },
+      {
+        "label": "1",
+        "group": "1",
+        "count": 132
+      },
+      {
+        "label": "2",
+        "group": "1",
+        "count": 58
+      },
+      {
+        "label": "3",
+        "group": "0",
+        "count": 255
+      },
+      {
+        "label": "4",
+        "group": "1",
+        "count": 149
+      },
+      {
+        "label": "5",
+        "group": "0",
+        "count": 103
+      }
+    ]
+  },
+  {
+    "seed": 36702,
+    "slot": 14,
+    "identity": "4ae348804bf51219f54afb7a9b0e4ded35996ae8e692f82f283491b2b82affeb",
+    "source": "history",
+    "context": 768,
+    "queries": 256,
+    "features": 32,
+    "converted_columns": 5,
+    "column": 5,
+    "mapping": [
+      {
+        "value": -1.4137459993362427,
+        "token": "nom4-2",
+        "count": 169
+      },
+      {
+        "value": -0.7039269804954529,
+        "token": "nom4-3",
+        "count": 158
+      },
+      {
+        "value": 0.005892052315175533,
+        "token": "nom4-4",
+        "count": 140
+      },
+      {
+        "value": 0.7157111167907715,
+        "token": "nom4-0",
+        "count": 161
+      },
+      {
+        "value": 1.4255300760269165,
+        "token": "nom4-1",
+        "count": 140
+      }
+    ],
+    "groups": [
+      {
+        "label": "0",
+        "group": "1",
+        "count": 186
+      },
+      {
+        "label": "1",
+        "group": "0",
+        "count": 101
+      },
+      {
+        "label": "2",
+        "group": "0",
+        "count": 141
+      },
+      {
+        "label": "3",
+        "group": "0",
+        "count": 340
+      }
+    ]
+  }
+]

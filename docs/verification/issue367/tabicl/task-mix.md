@@ -53,6 +53,22 @@ datasets (55.2%). Both seeds have a median training minority share near
 These statistics distinguish adding two-class problems from adding
 examples with rare outcomes.
 
+## Inspect a changed training example
+
+The [two examples](samples.json) show the first slot in each combined
+schedule where both changes apply and a converted column has at least
+three observed values. They include original class counts, the new class
+assignment, and each original feature value with its categorical token.
+Counts cover only the 768 context rows.
+
+- A, slot 19, Nine-wide. Six classes become groups of 429 and 339 rows.
+  Three input columns change type. Column 6 has five distinct levels.
+- B, slot 14, History. Four classes become groups of 582 and 186 rows.
+  Five input columns change type. Column 5 has five distinct levels.
+
+The [sample reader](sample_changes.py) also checks the assignment on
+the 256 training queries and that all other feature values stayed fixed.
+
 ## What changes numerically?
 
 The v2 path standardizes categorical codes ranked on context.
@@ -97,6 +113,29 @@ class, rejects classes with fewer than four examples and screens every
 window. Each source row has one use in its original role. This increases
 row exposure without creating more independent source tables.
 
+## How many independent tables can we draw?
+
+The [source inventory](supply.json) covers training blocks 86–93.
+It counts the physical table behind each entry. Some entries in
+History and Nine-wide refer to the same table.
+
+| Source | Available | Pass all four windows | Also pass the tree signal screen |
+|---|---:|---:|---:|
+| Native | 5,718 | 5,429 | 4,848 |
+| History | 7,997 | 7,835 | 7,689 |
+| Nine-wide | 8,001 | 7,783 | 7,769 |
+| Equal-weight | 3,987 | 3,900 | 2,921 |
+| Distinct across sources | 22,205 | 21,562 | 19,907 |
+
+The last column reports a separate out-of-bag ExtraTrees check.
+It is a diagnostic. The four-window runs use the middle column of
+screened tables. A balanced 10,000-table run needs 2,500 per source,
+leaving 1,400 from Equal-weight. A second nonoverlapping draw of that
+size and composition requires fresh generation. A single-source run
+of 10,000 distinct tables is infeasible for every source here.
+Reusing tables across matched conditions can control random variation.
+Reusing the same table within a run would change the experiment.
+
 ## Reproduce the input counts
 
 Use an existing local S1 pool and downloaded synthetic run evidence.
@@ -124,4 +163,15 @@ do
 done
 python "$doc/check_imbalance.py" --root "$out" --tables "$TABLES" --pool "$S1" \
   --out "$out/imbalance.json"
+python "$doc/sample_changes.py" --root "$out" --pool "$S1" --out "$out/samples.json"
+```
+
+For the supply audit, set `FILTERS` to the four per-source training
+logs from [check_filter.py](check_filter.py). The reader checks the
+publication, inventory, filter code, library version, record order and
+decision threshold before combining them with the window checks.
+
+```bash
+python "$doc/check_supply.py" --pool "$S1" --filters "$FILTERS" \
+  --inventory "$out/window-inventory.jsonl" --out "$out/supply.json"
 ```
