@@ -12,6 +12,7 @@ from mixture367 import nominal, tabicl_train, training_windows
 from mixture367.context_screen import screen
 from mixture367.tabicl_reference import coverage
 from paired_audit import optimizer_steps
+from plan_mixtures import DRAWS
 
 
 def partition_evidence(source, labels, pieces):
@@ -73,6 +74,18 @@ def audit(pool, run, baseline):
     ):
         raise ValueError("changed schedule")
     sources = training_windows.sources(rows, spec)
+    mixed = spec["mixture"] != ",".join(schedules.ARMS)
+    if mixed:
+        from mixture367 import modal_reference
+
+        chosen = [
+            counts
+            for name, counts in DRAWS.items()
+            for letter in ("a", "b")
+            if modal_reference.spec(f"v2-{name}-{letter}") == spec
+        ]
+        if len(chosen) != 1 or Counter(r["arm"] for r in sources) != chosen[0]:
+            raise ValueError("unexpected source proportions")
     held = ("validation", "balanced_validation", "test")
     if any(plan[split] != baseline[split] for split in held):
         raise ValueError("changed held-out membership")
@@ -87,7 +100,7 @@ def audit(pool, run, baseline):
         if key in seen or row["block"] not in range(86, 94):
             raise ValueError("held-out or repeated physical source")
         seen.add(key)
-        if any(row[k] != old[k] for k in ("arm", "task_type")):
+        if not mixed and any(row[k] != old[k] for k in ("arm", "task_type")):
             raise ValueError("different source arm or task")
         replaced += int(row != old)
         by_arm[row["arm"]] += 1
@@ -123,7 +136,7 @@ def audit(pool, run, baseline):
         steps_with_task=optimizer_steps(plan),
         physical=len(sources),
         by_arm=by_arm,
-        replaced=replaced,
+        **({"changed_positions": replaced} if mixed else {"replaced": replaced}),
         rejections=Counter(r["reason"] for r in plan["rejected"]),
         coverage=inputs,
         training_counts=counts,

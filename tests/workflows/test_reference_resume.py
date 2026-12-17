@@ -15,6 +15,29 @@ continuation = import_module("mixture367.reference_resume")
 
 
 @pytest.mark.parametrize("letter", ["a", "b"])
+@pytest.mark.parametrize(
+    ("name", "shares"),
+    [
+        ("native45", "native=9,history=5,nine-wide=5,equal-weight"),
+        ("history-nine", "history,nine-wide"),
+    ],
+)
+def test_mixture_screen_changes_only_the_source_shares(name: str, shares: str, letter: str) -> None:
+    config = probe.spec(f"v2-{name}-{letter}")
+    baseline = probe.spec(f"v2-10000-{letter}")
+    assert config == dict(baseline, mixture=shares)
+    audit = dict(spec=config, schedule={"publications": {}}, schedule_sha256="hash")
+    plan, _ = probe.plan_run(audit, "rev", False)
+    assert plan["segment"] == dict(start_step=0, end_step=2500, total_steps=10000)
+    assert plan["seconds"] == 1800
+    assert 0 < float(plan["modeled_usd"]) < 2
+    with pytest.raises(ValueError, match="settings"):
+        probe.plan_run(
+            dict(audit, spec=dict(config, mixture="native=2,history,nine-wide")), "rev", False
+        )
+
+
+@pytest.mark.parametrize("letter", ["a", "b"])
 def test_each_disjoint_training_segment_needs_a_separate_bounded_reservation(letter: str) -> None:
     config = probe.spec(f"v2-10000-{letter}")
     base = probe.spec(f"v2-2500-{letter}")

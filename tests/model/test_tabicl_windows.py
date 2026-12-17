@@ -196,6 +196,20 @@ def test_one_plan_has_four_distinct_windows_and_unchanged_holdouts(
     measured = reference.summarize(plan, spec)
     assert measured["distinct_training_tables"] == 32
     assert measured["queries"] == 128 * 256
+    weighted = dict(spec, mixture="native=2,history,nine-wide")
+    mixed = schedule.manifest(tmp_path, weighted)
+    for r in mixed["training"]:
+        r["active"] = 5
+    assert mixed["validation"] == plan["validation"]
+    assert mixed["test"] == plan["test"]
+    assert reference.summarize(mixed, weighted)["tables"] == {
+        "native": 64,
+        "history": 32,
+        "nine-wide": 32,
+    }
+    for wrong in ("native,history,nine-wide", "native=2,history,equal-weight"):
+        with pytest.raises(ValueError, match="unmatched exposure"):
+            reference.summarize(mixed, dict(spec, mixture=wrong))
     plan["training"][-1]["window"] = 2
     with pytest.raises(ValueError, match="window"):
         reference.summarize(plan, spec)

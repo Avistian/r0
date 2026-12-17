@@ -110,10 +110,12 @@ def audit(pool, plan, spec):
 def summarize(plan, spec):
     rows = plan["training"]
     counts = Counter(r["arm"] for r in rows)
+    shares = schedules.weights(spec["mixture"])
+    total = sum(shares.values())
     if (
         len(rows) != spec["batch"] * spec["steps"]
-        or len(set(counts.values())) != 1
-        or set(counts) != set(spec["mixture"].split(","))
+        or set(counts) != set(shares)
+        or any(counts[arm] * total != share * len(rows) for arm, share in shares.items())
     ):
         raise ValueError("unmatched exposure")
     if spec.get("support_screen") == "windows-v1":

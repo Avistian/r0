@@ -17,7 +17,15 @@ from . import modal_probe, probe_provider, reference_resume
 ROOT = modal_probe.ROOT
 V2_SEEDS = {"v2-896-a": 36701, "v2-896-b": 36702}
 LONGER = {"v2-2500-a": "v2-896-a", "v2-2500-b": "v2-896-b"}
-WINDOWS = {f"v2-10000-{letter}": f"v2-2500-{letter}" for letter in ("a", "b")}
+WINDOWS = {
+    f"v2-{name}-{letter}": (f"v2-2500-{letter}", mixture)
+    for letter in ("a", "b")
+    for name, mixture in (
+        ("10000", ",".join(modal_probe.ARMS)),
+        ("native45", "native=9,history=5,nine-wide=5,equal-weight"),
+        ("history-nine", "history,nine-wide"),
+    )
+}
 TREATMENTS = {
     f"v2-{name}-{letter}": (f"v2-2500-{letter}", changes)
     for letter in ("a", "b")
@@ -45,10 +53,12 @@ def spec(condition="nominal-v1"):
     if condition not in CONDITIONS:
         raise ValueError("unexpected transformer probe condition")
     if condition in WINDOWS:
-        settings = spec(WINDOWS[condition])
+        base, mixture = WINDOWS[condition]
+        settings = spec(base)
         del settings["snapshot_step"]
         return dict(
             settings,
+            mixture=mixture,
             steps=10000,
             interval=500,
             segment_steps=2500,
