@@ -1,0 +1,117 @@
+"""Offline-only checks for the bounded synthetic transformer probe."""
+
+import hashlib
+import json
+import sys
+from decimal import Decimal
+from importlib import import_module
+from pathlib import Path
+from unittest.mock import Mock
+
+import pytest
+
+sys.path.insert(0, str(Path(__file__).parents[2] / "scripts"))
+probe = import_module("mixture367.modal_reference")
+reference = import_module("mixture367.tabicl_reference")
+
+
+def test_only_pinned_synthetic_sources_and_a_bounded_quote() -> None:
+    settings = probe.spec()
+    assert settings["observation"] == "nominal-v1"
+    assert settings["schedule_version"] == 3
+    assert settings["steps"] * settings["batch"] * settings["queries"] == 819200
+    assert settings["context"] == 3072
+    assert settings["checkpoint_activations"]
+    args = reference.command(reference.recipe("history", 36701, "nominal-v1"))
+    assert "--context-stage 768 512" in args
+    assert "--initial" not in args
+    assert "--extend-from" not in args
+    audit = dict(spec=settings, schedule={"publications": {}}, schedule_sha256="schedule")
+    plan, raw = probe.plan_run(audit, "commit", False)
+    assert plan["mode"] == "DRY_RUN"
+    assert set(plan["read_only"].values()) == {f"/mnt/s1/{arm}" for arm in reference.ARMS}
+    assert Decimal("1.85") < Decimal(plan["modeled_usd"]) < 2
+    assert hashlib.sha256(raw).hexdigest() == plan["audit_sha256"]
+    assert json.loads(raw) == audit
+
+
+def test_new_launcher_requires_approval_an_existing_ledger_and_account(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.delenv("I_APPROVED_PAID_RUN", raising=False)
+    audit = dict(spec=probe.spec(), schedule={"publications": {}}, schedule_sha256="schedule")
+    monkeypatch.setattr(probe, "preflight", Mock(return_value=audit))
+    submit = Mock()
+    monkeypatch.setattr(probe.probe_provider, "submit", submit)
+    ledger = tmp_path / "ledger"
+    out = tmp_path / "capture"
+    args = [
+        "--pool",
+        str(tmp_path),
+        "--ledger",
+        str(ledger),
+        "--spent-usd",
+        "7",
+        "--out",
+        str(out),
+        "--personal-workspace",
+        "test",
+    ]
+    probe.main(args)
+    args.append("--execute-paid-run")
+    with pytest.raises(ValueError, match="I_APPROVED"):
+        probe.main(args)
+    monkeypatch.setenv("I_APPROVED_PAID_RUN", "yes")
+    with pytest.raises(ValueError, match="existing"):
+        probe.main(args)
+    ledger.write_text('{"spent_usd":"62","modeled_usd":"2"}\n')
+    monkeypatch.setattr(probe, "personal_account", Mock(side_effect=ValueError("wrong account")))
+    with pytest.raises(ValueError, match="wrong account"):
+        probe.main(args)
+    monkeypatch.setattr(probe, "personal_account", Mock())
+    with pytest.raises(ValueError, match="reservation"):
+        probe.main(args)
+    with pytest.raises(ValueError, match="cumulative cap"):
+        probe.main(args + ["--spent-usd", "64"])
+    submit.assert_not_called()
+    assert not out.exists()
+    ledger.write_text('{"spent_usd":"10","modeled_usd":"3"}\n')
+    probe.main(args)
+    submit.assert_called_once()
+    record = json.loads((out / "submission.json").read_bytes())
+    assert Decimal(record["reserved_total_usd"]) == Decimal(13) + Decimal(record["modeled_usd"])
+    assert len(ledger.read_text().splitlines()) == 2
+
+
+def test_profile_check_does_not_log_command_output(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    result = Mock(returncode=0, stdout="Workspace: test (wk-id)\nUser: test (id)\nToken: sentinel")
+    monkeypatch.setattr(probe.subprocess, "run", Mock(return_value=result))
+    probe.personal_account("test")
+    with pytest.raises(ValueError, match="workspace"):
+        probe.personal_account("other")
+    result.stdout = "Workspace: test (wk-id)\nService User: test (id)\nToken: sentinel"
+    with pytest.raises(ValueError, match="workspace"):
+        probe.personal_account("test")
+    captured = capsys.readouterr()
+    assert "sentinel" not in captured.out + captured.err
+
+
+def test_staging_validates_even_when_source_has_changed(tmp_path: Path) -> None:
+    src = tmp_path / "source"
+    for arm in reference.ARMS:
+        path = src / arm / "pool"
+        (path / "ready").mkdir(parents=True)
+        for file in ("published.json", "selection.jsonl", "ready/schedule.json"):
+            (path / file).write_bytes(b"fixture")
+    name = "a" * 64
+    row = dict(arm="native", identity=name, sha256=hashlib.sha256(b"test").hexdigest())
+    path = Path("native/pool/ready") / (name + ".npz")
+    plan = dict(training=[row], validation=[], rejected=[])
+    (src / path).write_bytes(b"test")
+    probe.stage(src, tmp_path / "ok", plan)
+    assert (tmp_path / "ok" / path).read_bytes() == b"test"
+    (src / path).write_bytes(b"corrupt")
+    with pytest.raises(ValueError, match="mismatch"):
+        probe.stage(src, tmp_path / "fail", plan)

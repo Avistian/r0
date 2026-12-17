@@ -1,0 +1,223 @@
+"""One bounded A100 capacity probe of the synthetic-only TabICL transformer."""
+
+import argparse
+import hashlib
+import json
+import os
+import re
+import shlex
+import subprocess
+import sys
+import uuid
+from decimal import Decimal
+from pathlib import Path
+
+from . import modal_probe, probe_provider
+
+ROOT = modal_probe.ROOT
+
+
+def spec():
+    from .tabicl_reference import recipe
+
+    settings = recipe(",".join(modal_probe.ARMS), 36701, "nominal-v1")
+    del settings["context_stage"]
+    return dict(
+        settings, context=3072, queries=1024, checkpoint_activations=True, steps=200, interval=50
+    )
+
+
+def preflight(pool):
+    from . import mixture_schedule as schedules
+    from .tabicl_reference import summarize
+    from .tabicl_train import sample
+
+    settings = spec()
+    plan = schedules.manifest(pool, settings)
+    # Verify the full query vocabulary and every actual payload before reserving a GPU.
+    for r in plan["training"] + plan["validation"]:
+        sample(pool, r, 3072, 1024)
+    summary = summarize(plan, settings)
+    return dict(schedule=plan, schedule_sha256=summary["schedule_sha256"], spec=settings)
+
+
+def plan_run(audit, revision, execute):
+    timeout = 2100
+    billed = timeout + modal_probe.STARTUP + modal_probe.COOLDOWN
+    # Reserve one cent in addition to compute for the small checkpoint return.
+    cost = billed * (modal_probe.GPU + 4 * modal_probe.CORE + 16 * modal_probe.RAM) + Decimal(
+        "0.01"
+    )
+    report = json.dumps(audit, sort_keys=True, separators=(",", ":")).encode()
+    digest = hashlib.sha256(report).hexdigest()
+    cmd = shlex.join(["python", "-m", "mixture367.modal_reference", "--worker", digest])
+    return dict(
+        mode="EXECUTE_REQUESTED" if execute else "DRY_RUN",
+        arm="tabicl-mixed",
+        app="r0-367-tabicl-probe",
+        environment="r0-367",
+        probe=True,
+        updates=200,
+        batch=4,
+        seconds=1800,
+        revision=revision,
+        seed=36701,
+        spec=audit["spec"],
+        gpu="A100-80GB",
+        cores=4,
+        memory_mib=16384,
+        timeout=timeout,
+        startup_timeout=modal_probe.STARTUP,
+        scaledown_window=modal_probe.COOLDOWN,
+        read_only={f"r0-367-pool-{a}": f"/mnt/s1/{a}" for a in modal_probe.ARMS},
+        evidence_volume="r0-367-evidence",
+        benchmark_timeout=None,
+        modeled_usd=str(cost),
+        pricing="https://modal.com/pricing",
+        publications=audit["schedule"]["publications"],
+        schedule_sha256=audit["schedule_sha256"],
+        audit_sha256=digest,
+        commands=[cmd],
+    ), report
+
+
+def personal_account(workspace):
+    """Check the operator's explicit workspace binding without logging any CLI output."""
+    result = subprocess.run(
+        [sys.executable, "-m", "modal", "token", "info"],
+        capture_output=True,
+        text=True,
+        env=dict(os.environ, NO_COLOR="1", COLUMNS="512"),
+        timeout=30,
+    )
+
+    def matches(key):
+        return re.findall(rf"^{key}: (\S+)", result.stdout, re.MULTILINE) == [workspace]
+
+    if result.returncode or not matches("Workspace") or not matches("User"):
+        raise ValueError("expected the explicitly selected personal workspace and user")
+
+
+def stage(source, root, plan):
+    """Copy the exact synthetic subset to ephemeral disk. Check bytes before training."""
+    import shutil
+    from concurrent.futures import ThreadPoolExecutor
+
+    for arm in modal_probe.ARMS:
+        base = Path(arm) / "pool"
+        (root / base / "ready").mkdir(parents=True)
+        for file in ("published.json", "selection.jsonl", "ready/schedule.json"):
+            shutil.copyfile(source / base / file, root / base / file)
+    rows = plan["training"] + plan["validation"] + plan["rejected"]
+
+    def fetch(row):
+        if row["arm"] not in modal_probe.ARMS or not re.fullmatch("[0-9a-f]{64}", row["identity"]):
+            raise ValueError("invalid input record")
+        path = Path(row["arm"]) / "pool/ready" / (row["identity"] + ".npz")
+        raw = (source / path).read_bytes()
+        if "sha256" in row and hashlib.sha256(raw).hexdigest() != row["sha256"]:
+            raise ValueError("synthetic payload mismatch")
+        (root / path).write_bytes(raw)
+
+    with ThreadPoolExecutor(max_workers=8) as workers:
+        for i, _ in enumerate(workers.map(fetch, rows), 1):
+            if i % 100 == 0 or i == len(rows):
+                print(f"stage=staging files={i}/{len(rows)}", flush=True)
+
+
+def worker(expected):
+    import signal
+    import time
+
+    import torch
+
+    from . import mixture_schedule as schedules
+    from . import tabicl_train
+    from .pilot_metrics import memory_fields
+
+    raw = Path("audit.json").read_bytes()
+    if hashlib.sha256(raw).hexdigest() != expected:
+        raise ValueError("wrong preflight")
+    audit = json.loads(raw)
+    settings = spec()
+    if audit["spec"] != settings or audit["schedule_sha256"] != schedules.digest(audit["schedule"]):
+        raise ValueError("unexpected transformer probe")
+
+    def expired(signum, frame):
+        raise TimeoutError("transformer probe reached its 1800 second budget")
+
+    signal.signal(signal.SIGALRM, expired)
+    signal.alarm(1800)
+    torch.set_num_threads(1)
+    pool = Path("staged")
+    out = Path("run")
+    started = time.monotonic()
+    stage(Path("/mnt/s1"), pool, audit["schedule"])
+    if schedules.manifest(pool, settings) != audit["schedule"]:
+        raise ValueError("different remote training inputs")
+    ready = time.monotonic()
+    print(f"stage=staging seconds={ready - started:.3f} {memory_fields(16)}", flush=True)
+    net = tabicl_train.run(pool, out, settings, device="cuda")
+    torch.cuda.synchronize()
+    finished = time.monotonic()
+    signal.alarm(0)
+    elapsed = finished - ready
+    result = dict(
+        status="MEASURED",
+        diagnostic_only=True,
+        steps=settings["steps"],
+        tables=800,
+        query_targets=819200,
+        seconds=elapsed,
+        staging_seconds=ready - started,
+        tables_per_second=800 / elapsed,
+        gpu=torch.cuda.get_device_name(),
+        torch_version=torch.__version__,
+        peak_gib=torch.cuda.max_memory_allocated() / 2**30,
+        schedule_sha256=audit["schedule_sha256"],
+        fingerprint=tabicl_train.model.weight_fingerprint(net),
+        spec=settings,
+    )
+    (out / "measurement.json").write_text(json.dumps(result, allow_nan=False))
+    print(f"stage=measurement {json.dumps(result)} {memory_fields(16)}", flush=True)
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
+    parser.add_argument("--pool", type=Path)
+    parser.add_argument("--ledger", type=Path, help="Existing shared #367 reservation ledger")
+    parser.add_argument("--out", type=Path)
+    parser.add_argument("--spent-usd")
+    parser.add_argument(
+        "--personal-workspace", help="Explicitly authorized personal account and workspace"
+    )
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--execute-paid-run", action="store_true")
+    mode.add_argument("--worker", help=argparse.SUPPRESS)
+    args = parser.parse_args(argv)
+    if args.worker:
+        worker(args.worker)
+        return
+    if not args.pool:
+        parser.error("--pool is required")
+    revision = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
+    plan, raw = plan_run(preflight(args.pool), revision, args.execute_paid_run)
+    print(json.dumps(plan, indent=2), flush=True)
+    if not args.execute_paid_run:
+        return
+    if os.environ.get("I_APPROVED_PAID_RUN") != "yes":
+        raise ValueError("I_APPROVED_PAID_RUN=yes required")
+    if not args.ledger or not args.ledger.is_file() or not args.ledger.stat().st_size:
+        raise ValueError("expected existing #367 reservations")
+    modal_probe.check_budget(args, plan)
+    if args.personal_workspace:
+        personal_account(args.personal_workspace)
+    elif probe_provider.service_user() != "r0-367-run":
+        raise ValueError("expected the r0-367-run service user")
+    plan["evidence_key"] = uuid.uuid4().hex
+    modal_probe.reserve(args, plan, ledger=args.ledger)
+    probe_provider.submit(plan, raw, args.out)
+
+
+if __name__ == "__main__":
+    main()

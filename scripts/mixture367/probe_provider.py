@@ -152,11 +152,16 @@ def submit(plan, audit, out):
     mounts = {}
     for name, mount in plan["read_only"].items():
         volume = modal.Volume.from_name(name, environment_name=environment)
-        if mount == "/mnt/input":
+        if mount == "/mnt/input" or mount.startswith("/mnt/s1/"):
+            expected = (
+                plan["publication"]
+                if mount == "/mnt/input"
+                else plan["publications"][mount.split("/")[-1]]
+            )
             digest = hashlib.sha256()
             for chunk in volume.read_file("pool/published.json"):
                 digest.update(chunk)
-            if digest.hexdigest() != plan["publication"]:
+            if digest.hexdigest() != expected:
                 raise ValueError("remote publication digest mismatch")
         elif not any(volume.read_file("manifest.sha256")):
             raise ValueError("missing panel manifest")
@@ -224,9 +229,17 @@ def submit(plan, audit, out):
             "scripts/mixture367/pilot_metrics.py",
             "scripts/mixture367/pilot_context.py",
         ]
+        if plan["app"] == "r0-367-tabicl-probe":
+            source = [
+                "src/r0",
+                "scripts/mixture367",
+                "docs/verification/issue367/assembly/supply/pins.json",
+            ]
         revision = subprocess.check_output(
             ["git", "rev-parse", "HEAD"], cwd=ROOT, text=True
         ).strip()
+        if plan.get("revision", revision) != revision:
+            raise ValueError("source changed after preflight")
         subprocess.run(
             ["git", "archive", f"--output={archive}", revision, *source], cwd=ROOT, check=True
         )

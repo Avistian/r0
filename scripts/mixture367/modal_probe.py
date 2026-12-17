@@ -133,6 +133,10 @@ def approvals(args, plan, env):
     for name in ("MODAL_TOKEN_ID", "MODAL_TOKEN_SECRET"):
         if not env.get(name):
             raise ValueError(f"{name} required")
+    check_budget(args, plan)
+
+
+def check_budget(args, plan):
     if not re.fullmatch(r"[0-9]{1,6}(?:\.[0-9]{1,12})?", args.spent_usd or ""):
         raise ValueError("supply cumulative observed --spent-usd")
     estimate = Decimal(plan["modeled_usd"])
@@ -172,12 +176,13 @@ def validate_evidence(args, plan):
     return raw
 
 
-def reserve(args, plan):
+def reserve(args, plan, *, ledger=None):
     """Make a conservative reservation before submission. Never refund a failed call."""
     import fcntl
 
-    LEDGER.parent.mkdir(parents=True, exist_ok=True)
-    with LEDGER.open("a+") as stream:
+    ledger = LEDGER if ledger is None else ledger
+    ledger.parent.mkdir(parents=True, exist_ok=True)
+    with ledger.open("a+") as stream:
         fcntl.flock(stream, fcntl.LOCK_EX)
         stream.seek(0)
         reserved = Decimal(0)
