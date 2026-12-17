@@ -1,0 +1,136 @@
+{
+  "publications": {
+    "native": "da3215745725533968ca2bf285878b348c1c95523390ad8895f16c7f72a71309",
+    "history": "fa348af96f3049af17cf09c1facf554f1bde6b4e0b8cdeea691972896dac9e28",
+    "nine-wide": "610234435b35fb0fb3e64557df479a336666b03cd93b402757459a707cc3d588",
+    "equal-weight": "fc5fbcd9cc28c5a48cd24ac04c014364cf2c8cdd7cb37287335775f4d761abbc"
+  },
+  "held": {
+    "validation": "d9e4a9c1052671f8192d7456084f4b4d781517b9dc73ffc36f78b197627bef17",
+    "test": "7ed8f58c19d884007f1549609ac58c3a3f7078d097541b0878c0d00c7128e09c"
+  },
+  "seeds": {
+    "36701": {
+      "initial_weights": "a5dfeed191d3a211322de802a97d66aba7aa17949410dc40721d0860848cb9d0",
+      "plans": {
+        "native,history,nine-wide,equal-weight": {
+          "schedule_sha256": "573b33d18676fe837bb942a89b67f933e0d6dff628ce2cd5595a991bcf453a70",
+          "train_order": "19c4a8cb8e92de57ed5cc90b3217b896c4cf56f2db50f3c37607af971baa992e",
+          "tables": {
+            "native": 896,
+            "history": 896,
+            "nine-wide": 896,
+            "equal-weight": 896
+          },
+          "queries": 114688,
+          "context_rows": 557056,
+          "classification": 2294,
+          "wide_above_256": 14,
+          "rejected": {
+            "constant_target": 1
+          },
+          "command": "python -m mixture367.tabicl_train --pool \"$S1\" --out \"$RUN\" --mixture native,history,nine-wide,equal-weight --schedule-version 3 --profile small --task shared --init labels --seed 36701 --steps 896 --batch 4 --context 96 --context-stage 768 512 --queries 32 --lr 0.0005 --interval 128 --validation 64",
+          "nominal_schedule_sha256": "42fd2668326e500b3e39e039f195175806bd9e0cd162c143805a8b980a84d909",
+          "coverage": {
+            "original": {
+              "tables": 3584,
+              "multiclass": 1976,
+              "features": 112481,
+              "categorical_features": 1929,
+              "categorical_tables": 133,
+              "mixed_tables": 125,
+              "with_missing": 15,
+              "context_rows": 557056,
+              "queries": 114688,
+              "wide_above_64": 51,
+              "wide_above_256": 14,
+              "with_unseen_level": 0,
+              "above_256_levels": 0,
+              "binary": 318,
+              "regression": 1290
+            },
+            "nominal-v1": {
+              "tables": 3584,
+              "multiclass": 1976,
+              "features": 112481,
+              "categorical_features": 33754,
+              "categorical_tables": 2446,
+              "mixed_tables": 2438,
+              "with_missing": 15,
+              "context_rows": 557056,
+              "queries": 114688,
+              "wide_above_64": 51,
+              "wide_above_256": 14,
+              "with_unseen_level": 1257,
+              "above_256_levels": 135,
+              "binary": 318,
+              "regression": 1290
+            }
+          }
+        }
+      }
+    },
+    "36702": {
+      "initial_weights": "4a3f5af2209c4535650476b8a20f26820e8bd9ffa8a0637317c66fa015d93365",
+      "plans": {
+        "native,history,nine-wide,equal-weight": {
+          "schedule_sha256": "b84c73ff457ffc93bcc62053b358a0fe6e25e22da2ad1b7ca732f4a5b0ac0782",
+          "train_order": "499ef6a904ecd4a8034b0af9d0c0340ba05e0daf010e0368f12dc6eb7f8f3749",
+          "tables": {
+            "native": 896,
+            "history": 896,
+            "nine-wide": 896,
+            "equal-weight": 896
+          },
+          "queries": 114688,
+          "context_rows": 557056,
+          "classification": 2286,
+          "wide_above_256": 15,
+          "rejected": {
+            "target_copy": 2,
+            "constant_target": 1
+          },
+          "command": "python -m mixture367.tabicl_train --pool \"$S1\" --out \"$RUN\" --mixture native,history,nine-wide,equal-weight --schedule-version 3 --profile small --task shared --init labels --seed 36702 --steps 896 --batch 4 --context 96 --context-stage 768 512 --queries 32 --lr 0.0005 --interval 128 --validation 64",
+          "nominal_schedule_sha256": "b7acc2f669361a1b0e5c8d22fd3ddba69c9853aae74fa899580dadda63f51ca6",
+          "coverage": {
+            "original": {
+              "tables": 3584,
+              "multiclass": 1969,
+              "features": 115203,
+              "categorical_features": 2196,
+              "categorical_tables": 130,
+              "mixed_tables": 125,
+              "with_missing": 15,
+              "context_rows": 557056,
+              "queries": 114688,
+              "wide_above_64": 54,
+              "wide_above_256": 15,
+              "with_unseen_level": 0,
+              "above_256_levels": 0,
+              "regression": 1298,
+              "binary": 317
+            },
+            "nominal-v1": {
+              "tables": 3584,
+              "multiclass": 1969,
+              "features": 115203,
+              "categorical_features": 35353,
+              "categorical_tables": 2448,
+              "mixed_tables": 2443,
+              "with_missing": 15,
+              "context_rows": 557056,
+              "queries": 114688,
+              "wide_above_64": 54,
+              "wide_above_256": 15,
+              "with_unseen_level": 1279,
+              "above_256_levels": 132,
+              "regression": 1298,
+              "binary": 317
+            }
+          }
+        }
+      }
+    }
+  },
+  "diagnostic_only": true
+}

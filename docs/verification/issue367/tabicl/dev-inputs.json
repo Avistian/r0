@@ -1,0 +1,9 @@
+{
+  "tables": 48,
+  "features": 1578,
+  "tables_with_categorical": 33,
+  "tables_with_missing": 11,
+  "features_continuous": 1054,
+  "tables_with_categorical_or_missing": 37,
+  "features_categorical": 524
+}
