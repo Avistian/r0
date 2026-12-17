@@ -46,7 +46,15 @@ def main():
         type=int,
         help="run --check-context only on this many additional validation tables",
     )
+    parser.add_argument(
+        "--skip-extra",
+        type=int,
+        default=0,
+        help="skip previously used additional validation tables before scoring the next slice",
+    )
     args = parser.parse_args()
+    if args.skip_extra < 0 or (args.skip_extra and args.extra_validation is None):
+        parser.error("--skip-extra requires --extra-validation and a nonnegative offset")
     if args.extra_validation is not None and (not args.check_context or args.extra_validation < 1):
         parser.error("--extra-validation requires --check-context and a positive count")
     if args.pool is None and not (args.tables and args.reference):
@@ -95,8 +103,9 @@ def main():
             rows = manifest["validation" if args.check_context else "test"]
             if args.extra_validation is not None:
                 rows = mixture_schedule.extra_validation(
-                    args.pool, spec, manifest, args.extra_validation
+                    args.pool, spec, manifest, args.extra_validation, skip=args.skip_extra
                 )
+                report["extra_validation_start"] = spec["validation"] + args.skip_extra
                 report["extra_validation_sha256"] = mixture_schedule.digest(rows)
         else:
             _, held = inventory(args.pool, spec["seed"])

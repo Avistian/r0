@@ -1,5 +1,6 @@
 """One reproducible data plan across mixture and architecture experiments."""
 
+import hashlib
 import json
 import sys
 from collections import Counter
@@ -104,9 +105,8 @@ def test_deduplicate_across_arms_and_splits_and_never_repeat_on_shortage() -> No
             scheduler.weights(invalid)
 
 
-def test_recovery_checks_exact_draws_and_rejects_untracked_warm_starts(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
+@pytest.fixture
+def fixture_pool(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     def sample(pool: Path, record: dict[str, str], context: int, queries: int) -> Any:
         return tasks.challenge("conditional", int(record["identity"]), context, queries)
 
@@ -116,6 +116,10 @@ def test_recovery_checks_exact_draws_and_rejects_untracked_warm_starts(
 
     monkeypatch.setattr(scheduler, "read_pools", read_pools)
     monkeypatch.setattr(trainer, "sample", sample)
+
+
+@pytest.mark.usefixtures("fixture_pool")
+def test_recovery_checks_exact_draws_and_rejects_untracked_warm_starts(tmp_path: Path) -> None:
     spec = config()
     run = tmp_path / "run"
     with pytest.raises(ValueError, match="fresh weights"):
@@ -189,6 +193,10 @@ def test_extra_validation_preserves_original_exposure(
     spec = config()
     manifest = scheduler.manifest(tmp_path, spec)
     extra = scheduler.extra_validation(tmp_path, spec, manifest, 12)
+    suffix = scheduler.extra_validation(tmp_path, spec, manifest, 8, skip=4)
+    assert suffix == extra[4:]
+    with pytest.raises(ValueError, match="nonnegative"):
+        scheduler.extra_validation(tmp_path, spec, manifest, 3, skip=-1)
     assert len(extra) == 12
     assert Counter(row["arm"] for row in extra) == {k: 3 for k in scheduler.ARMS}
     excluded = {
@@ -200,3 +208,78 @@ def test_extra_validation_preserves_original_exposure(
         scheduler.extra_validation(tmp_path, spec, dict(manifest, training=[]), 12)
     with pytest.raises(ValueError, match="positive"):
         scheduler.extra_validation(tmp_path, spec, manifest, 0)
+
+
+@pytest.mark.usefixtures("fixture_pool")
+def test_extension_matches_uninterrupted_weights_metrics_and_optimizer(tmp_path: Path) -> None:
+    prefix = dict(config(), init="labels")
+    spec = dict(prefix, steps=4)
+    parent, extended, full = [tmp_path / name for name in ("parent", "extended", "full")]
+    trainer.run(tmp_path, full, spec)
+    trainer.run(tmp_path, parent, prefix)
+    before = {p.name: p.read_bytes() for p in parent.iterdir()}
+    trainer.run(tmp_path, extended, spec, extend_from=parent, stop=3)
+    assert before == {p.name: p.read_bytes() for p in parent.iterdir()}
+    parent.rename(tmp_path / "archived")
+    trainer.run(tmp_path, extended, spec, resume=True)
+    state = torch.load(extended / "checkpoint.pt", weights_only=True)
+    baseline = torch.load(full / "checkpoint.pt", weights_only=True)
+    assert state["extensions"] == [
+        dict(
+            step=2,
+            checkpoint_sha256=hashlib.sha256(before["checkpoint.pt"]).hexdigest(),
+            schedule_sha256=hashlib.sha256(before["schedule.json"]).hexdigest(),
+            fingerprint=torch.load(tmp_path / "archived/checkpoint.pt", weights_only=True)[
+                "fingerprint"
+            ],
+        )
+    ]
+    assert [r["step"] for r in state["history"]] == list(range(5))
+    assert state["fingerprint"] == baseline["fingerprint"]
+    torch.testing.assert_close(state["optimizer"], baseline["optimizer"], rtol=0, atol=0)
+    for name in ("metrics.jsonl", "schedule.json"):
+        assert (extended / name).read_bytes() == (full / name).read_bytes()
+    with np.load(extended / "inference.npz") as a, np.load(full / "inference.npz") as b:
+        assert a.files == b.files
+        for key in a.files:
+            np.testing.assert_array_equal(a[key], b[key])
+
+
+@pytest.mark.usefixtures("fixture_pool")
+def test_extension_rejects_changed_plan_or_unfinished_parent(tmp_path: Path) -> None:
+    parent, out = tmp_path / "base", tmp_path / "new"
+    base = config()
+    spec = dict(base, steps=4)
+    trainer.run(tmp_path, parent, base, stop=1)
+    with pytest.raises(ValueError, match="completed shorter"):
+        trainer.run(tmp_path, out, spec, extend_from=parent)
+    trainer.run(tmp_path, parent, base, resume=True)
+    with pytest.raises(ValueError, match="completed shorter"):
+        trainer.run(tmp_path, out, base, extend_from=parent)
+    for change in (
+        dict(lr=0.005),
+        dict(profile="small"),
+        dict(seed=8),
+        dict(data_seed=11),
+        dict(task="regression"),
+        dict(init="labels"),
+        dict(mixture="native"),
+    ):
+        with pytest.raises(ValueError, match="original schedule"):
+            trainer.run(tmp_path, out, dict(spec, **change), extend_from=parent)
+    for kwargs in (dict(resume=True), dict(initial=parent / "inference.npz")):
+        with pytest.raises(ValueError, match="extend a mixture"):
+            trainer.run(tmp_path, out, spec, extend_from=parent, **kwargs)
+    with pytest.raises(ValueError, match="extend a mixture"):
+        trainer.run(
+            tmp_path, out, {k: v for k, v in spec.items() if k != "mixture"}, extend_from=parent
+        )
+    state = torch.load(parent / "checkpoint.pt", weights_only=True)
+    state["fingerprint"] = "changed"
+    torch.save(state, parent / "checkpoint.pt")
+    with pytest.raises(ValueError, match="changed model weights"):
+        trainer.run(tmp_path, out, spec, extend_from=parent)
+    (parent / "schedule.json").write_text("{}")
+    with pytest.raises(ValueError, match="original schedule"):
+        trainer.run(tmp_path, out, spec, extend_from=parent)
+    assert not out.exists()

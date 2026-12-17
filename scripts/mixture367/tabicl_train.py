@@ -2,6 +2,7 @@
 
 import argparse
 import hashlib
+import io
 import json
 import math
 import time
@@ -150,7 +151,40 @@ def warm_start(net, path):
     return model.weight_fingerprint(previous)
 
 
-def run(pool, out, spec, device="cpu", *, resume=False, stop=None, initial=None):
+def training_order(rows):
+    return hashlib.sha256(json.dumps([r["identity"] for r in rows]).encode()).hexdigest()
+
+
+def extend_checkpoint(parent, manifest, plan):
+    """Continue a completed mixed run only on a strict extension of its exact schedule."""
+    raw = (parent / "checkpoint.pt").read_bytes()
+    state = torch.load(io.BytesIO(raw), map_location="cpu", weights_only=True)
+    spec = plan["spec"]
+    step = state["step"]
+    if not 0 < step < spec["steps"] or step != state["plan"]["spec"]["steps"]:
+        raise ValueError("extend a completed shorter run")
+    prefix = manifest["training"][: step * spec["batch"]]
+    original = dict(manifest, training=prefix)
+    expected = dict(
+        plan,
+        spec=dict(spec, steps=step),
+        train_order=training_order(prefix),
+        schedule_sha256=mixture_schedule.digest(original),
+    )
+    if state["plan"] != expected or json.loads((parent / "schedule.json").read_bytes()) != original:
+        raise ValueError("extension must preserve the original schedule and settings")
+    source = dict(
+        checkpoint_sha256=hashlib.sha256(raw).hexdigest(),
+        schedule_sha256=expected["schedule_sha256"],
+        step=step,
+        fingerprint=state["fingerprint"],
+    )
+    state["extensions"] = [*state.get("extensions", []), source]
+    state["plan"] = plan
+    return state
+
+
+def run(pool, out, spec, device="cpu", *, resume=False, stop=None, initial=None, extend_from=None):
     if (
         not 10 <= spec["context"] <= 3072
         or not 1 <= spec["queries"] <= 1024
@@ -158,6 +192,8 @@ def run(pool, out, spec, device="cpu", *, resume=False, stop=None, initial=None)
         or min(spec[k] for k in ("batch", "steps", "validation", "interval")) < 1
     ):
         raise ValueError("invalid training configuration")
+    if extend_from is not None and (resume or initial is not None or "mixture" not in spec):
+        raise ValueError("extend a mixture into a new run without resume or warm start")
     if initial is not None and spec.get("init", "default") != "default":
         raise ValueError("initialization cannot be combined with a warm start")
     net = build(spec, device)
@@ -174,7 +210,7 @@ def run(pool, out, spec, device="cpu", *, resume=False, stop=None, initial=None)
         publication=manifest["publications"]
         if manifest
         else json.loads(PINS.read_bytes())["native"],
-        train_order=hashlib.sha256(json.dumps([r["identity"] for r in train]).encode()).hexdigest(),
+        train_order=training_order(train),
         validation=[r["identity"] for r in held],
     )
     schedule_file = out / "schedule.json"
@@ -192,8 +228,13 @@ def run(pool, out, spec, device="cpu", *, resume=False, stop=None, initial=None)
     log = out / "metrics.jsonl"
     start = 0
     history = []
-    if resume:
-        state = torch.load(checkpoint, map_location="cpu", weights_only=True)
+    extensions = []
+    if resume or extend_from is not None:
+        if resume:
+            state = torch.load(checkpoint, map_location="cpu", weights_only=True)
+        else:
+            state = extend_checkpoint(extend_from, manifest, plan)
+        extensions = state.get("extensions", [])
         if state["plan"] != plan:
             raise ValueError("changed training schedule")
         net.load_state_dict(state["model"])
@@ -204,10 +245,17 @@ def run(pool, out, spec, device="cpu", *, resume=False, stop=None, initial=None)
         history = state["history"]
         if not 0 <= start <= spec["steps"] or history[-1]["step"] != start:
             raise ValueError("invalid checkpoint step")
-    else:
+    if not resume:
         out.mkdir(parents=True)
         if manifest:
             schedule_file.write_text(json.dumps(manifest, sort_keys=True, separators=(",", ":")))
+        if extend_from is not None:
+            save(checkpoint, state)
+            log.write_text("".join(json.dumps(x, allow_nan=False) + "\n" for x in history))
+            print(
+                f"stage=extend step={start} parent_sha256={extensions[-1]['checkpoint_sha256']}",
+                flush=True,
+            )
     print(
         f"stage=setup parameters={sum(p.numel() for p in net.parameters())} step={start}",
         flush=True,
@@ -245,11 +293,12 @@ def run(pool, out, spec, device="cpu", *, resume=False, stop=None, initial=None)
                 step=step,
                 fingerprint=model.weight_fingerprint(net),
                 history=history,
+                extensions=extensions,
             ),
         )
         log.write_text("".join(json.dumps(x, allow_nan=False) + "\n" for x in history))
 
-    if not resume:
+    if start == 0 and not resume:
         record(0, None)
     total = 0.0
     count = 0
@@ -330,6 +379,11 @@ def main():
     parser.add_argument("--validation", type=int, default=128)
     parser.add_argument("--initial", type=Path, help="start a new stage from a previous NPZ")
     parser.add_argument("--resume", action="store_true")
+    parser.add_argument(
+        "--extend-from",
+        type=Path,
+        help="continue a finished mixture run to a higher total --steps in a fresh --out",
+    )
     args = parser.parse_args()
     if args.data_seed is not None and not args.mixture:
         parser.error("--data-seed requires --mixture")
@@ -337,9 +391,17 @@ def main():
     spec = {
         k: v
         for k, v in vars(args).items()
-        if v is not None and k not in {"pool", "out", "device", "resume", "initial"}
+        if v is not None and k not in {"pool", "out", "device", "resume", "initial", "extend_from"}
     }
-    run(args.pool, args.out, spec, args.device, resume=args.resume, initial=args.initial)
+    run(
+        args.pool,
+        args.out,
+        spec,
+        args.device,
+        resume=args.resume,
+        initial=args.initial,
+        extend_from=args.extend_from,
+    )
 
 
 if __name__ == "__main__":

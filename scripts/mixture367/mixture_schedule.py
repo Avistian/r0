@@ -135,12 +135,14 @@ def manifest(root, spec):
     )
 
 
-def extra_validation(root, spec, original, count):
+def extra_validation(root, spec, original, count, *, skip=0):
     """Extend validation without altering the training or reserved test stream."""
     if type(count) is not int or count < 1:
         raise ValueError("expected a positive number of additional validation tables")
+    if type(skip) is not int or skip < 0:
+        raise ValueError("expected a nonnegative validation offset")
     n = spec["validation"]
-    extended = manifest(root, dict(spec, validation=n + count))
+    extended = manifest(root, dict(spec, validation=n + skip + count))
     if dict(extended, validation=extended["validation"][:n]) != original:
         raise ValueError("validation extension would change the original schedule")
-    return extended["validation"][n:]
+    return extended["validation"][n + skip :]
