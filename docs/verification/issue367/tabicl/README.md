@@ -12,6 +12,10 @@ participate in inference.
 See [scaling and mixture checks](scaling.md) for two intermediate sizes,
 four-source replay, context-label controls and long-row CPU measurements.
 
+The [initialization experiments](optimization.md) follow the 1.93M
+model through 768 updates and check a candidate on 320 additional
+synthetic validation tables.
+
 ## Architecture
 
 | Component | Paper dimensions | CPU pilot |
