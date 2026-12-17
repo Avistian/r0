@@ -65,6 +65,24 @@ def test_only_pinned_synthetic_sources_and_a_bounded_quote() -> None:
     assert json.loads(raw) == audit
 
 
+@pytest.mark.parametrize("encoding", ["equivariant-pairs", "relative"])
+def test_screened_probe_changes_only_data_policy_and_learned_encoding(encoding: str) -> None:
+    current = probe.spec(encoding)
+    original = probe.spec()
+    original.pop("observation")
+    assert current == {**original, "encoding": encoding, "schedule_version": 4}
+    audit = dict(spec=current, schedule={"publications": {}}, schedule_sha256="schedule")
+    plan, raw = probe.plan_run(audit, "commit", False)
+    assert plan["mode"] == "DRY_RUN"
+    assert plan["updates"] == 200
+    assert Decimal(plan["modeled_usd"]) < 2
+    assert json.loads(raw)["spec"] == current
+    with pytest.raises(ValueError, match="unexpected"):
+        probe.plan_run(dict(audit, spec=dict(current, steps=201)), "commit", True)
+    with pytest.raises(ValueError, match="unexpected"):
+        probe.spec("unbounded")
+
+
 def test_new_launcher_requires_approval_an_existing_ledger_and_account(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -134,7 +152,9 @@ def test_profile_check_does_not_log_command_output(
     assert "sentinel" not in captured.out + captured.err
 
 
-def test_staging_validates_even_when_source_has_changed(tmp_path: Path) -> None:
+def test_staging_validates_even_when_source_has_changed(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
     src = tmp_path / "source"
     for arm in reference.ARMS:
         path = src / arm / "pool"
@@ -144,9 +164,11 @@ def test_staging_validates_even_when_source_has_changed(tmp_path: Path) -> None:
     name = "a" * 64
     row = dict(arm="native", identity=name, sha256=hashlib.sha256(b"test").hexdigest())
     path = Path("native/pool/ready") / (name + ".npz")
-    plan = dict(training=[row], validation=[], rejected=[])
+    deferred = dict(arm="native", identity=name, reason="deferred_class_count")
+    plan = dict(training=[row], validation=[], rejected=[deferred])
     (src / path).write_bytes(b"test")
     probe.stage(src, tmp_path / "ok", plan)
+    assert capsys.readouterr().out.strip() == "stage=staging files=1/1"
     assert (tmp_path / "ok" / path).read_bytes() == b"test"
     (src / path).write_bytes(b"corrupt")
     with pytest.raises(ValueError, match="mismatch"):

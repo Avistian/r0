@@ -8,7 +8,7 @@ from pathlib import Path
 
 import torch
 from mixture367 import mixture_schedule as schedules
-from mixture367.modal_reference import spec
+from mixture367.modal_reference import CONDITIONS, spec
 from mixture367.tabicl_train import evaluate, sample
 from mixture367.tabicl_transfer import load_run
 
@@ -17,8 +17,8 @@ def read(path):
     return json.loads(path.read_bytes())
 
 
-def check(run, pool):
-    settings = spec()
+def check(run, pool, condition="nominal-v1"):
+    settings = spec(condition)
     net, plan, meta = load_run(run)
     submission = read(run / "submission.json")
     measurement = read(run / "measurement.json")
@@ -80,11 +80,12 @@ if __name__ == "__main__":
     if not __debug__:
         raise RuntimeError("enable assertions")
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--condition", choices=CONDITIONS, default="nominal-v1")
     parser.add_argument("--run", type=Path, required=True)
     parser.add_argument("--pool", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
     torch.set_num_threads(1)
-    report = check(args.run, args.pool)
+    report = check(args.run, args.pool, args.condition)
     with args.out.open("x") as stream:
         print(json.dumps(report, indent=2, allow_nan=False), file=stream)

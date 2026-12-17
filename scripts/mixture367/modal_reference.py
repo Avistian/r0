@@ -15,24 +15,38 @@ from pathlib import Path
 from . import modal_probe, probe_provider
 
 ROOT = modal_probe.ROOT
+CONDITIONS = ("nominal-v1", "equivariant-pairs", "relative")
 
 
-def spec():
+def spec(condition="nominal-v1"):
     from .tabicl_reference import recipe
 
-    settings = recipe(",".join(modal_probe.ARMS), 36701, "nominal-v1")
+    if condition not in CONDITIONS:
+        raise ValueError("unexpected transformer probe condition")
+    arms = ",".join(modal_probe.ARMS)
+    if condition == "nominal-v1":
+        settings = recipe(arms, 36701, condition)
+    else:
+        settings = recipe(arms, 36701, encoding=condition, schedule_version=4)
     del settings["context_stage"]
     return dict(
         settings, context=3072, queries=1024, checkpoint_activations=True, steps=200, interval=50
     )
 
 
-def preflight(pool):
+def checked_settings(audit):
+    settings = spec(audit["spec"].get("encoding", "nominal-v1"))
+    if settings != audit["spec"]:
+        raise ValueError("unexpected transformer probe settings")
+    return settings
+
+
+def preflight(pool, condition="nominal-v1"):
     from . import mixture_schedule as schedules
     from .tabicl_reference import summarize
     from .tabicl_train import sample
 
-    settings = spec()
+    settings = spec(condition)
     plan = schedules.manifest(pool, settings)
     # Verify the full query vocabulary and every actual payload before reserving a GPU.
     for r in plan["training"] + plan["validation"]:
@@ -42,6 +56,7 @@ def preflight(pool):
 
 
 def plan_run(audit, revision, execute):
+    checked_settings(audit)
     timeout = 2100
     billed = timeout + modal_probe.STARTUP + modal_probe.COOLDOWN
     # Reserve one cent in addition to compute for the small checkpoint return.
@@ -109,7 +124,19 @@ def stage(source, root, plan):
         (root / base / "ready").mkdir(parents=True)
         for file in ("published.json", "selection.jsonl", "ready/schedule.json"):
             shutil.copyfile(source / base / file, root / base / file)
-    rows = plan["training"] + plan["validation"] + plan["rejected"]
+    # A deferred spare can be trained at a later slot. Copy it once, keeping
+    # the training hash, so two threads never write the same path.
+    inputs = {}
+    for row in plan["training"] + plan["validation"] + plan["rejected"]:
+        key = row["arm"], row["identity"]
+        if key in inputs:
+            previous = inputs[key].get("sha256")
+            if previous is not None and row.get("sha256", previous) != previous:
+                raise ValueError("synthetic payload mismatch")
+            if previous is not None:
+                continue
+        inputs[key] = row
+    rows = list(inputs.values())
 
     def fetch(row):
         if row["arm"] not in modal_probe.ARMS or not re.fullmatch("[0-9a-f]{64}", row["identity"]):
@@ -140,8 +167,8 @@ def worker(expected):
     if hashlib.sha256(raw).hexdigest() != expected:
         raise ValueError("wrong preflight")
     audit = json.loads(raw)
-    settings = spec()
-    if audit["spec"] != settings or audit["schedule_sha256"] != schedules.digest(audit["schedule"]):
+    settings = checked_settings(audit)
+    if audit["schedule_sha256"] != schedules.digest(audit["schedule"]):
         raise ValueError("unexpected transformer probe")
 
     def expired(signum, frame):
@@ -185,6 +212,7 @@ def worker(expected):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
+    parser.add_argument("--condition", choices=CONDITIONS, default="nominal-v1")
     parser.add_argument("--pool", type=Path)
     parser.add_argument("--ledger", type=Path, help="Existing shared #367 reservation ledger")
     parser.add_argument("--out", type=Path)
@@ -202,7 +230,7 @@ def main(argv=None):
     if not args.pool:
         parser.error("--pool is required")
     revision = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
-    plan, raw = plan_run(preflight(args.pool), revision, args.execute_paid_run)
+    plan, raw = plan_run(preflight(args.pool, args.condition), revision, args.execute_paid_run)
     print(json.dumps(plan, indent=2), flush=True)
     if not args.execute_paid_run:
         return
