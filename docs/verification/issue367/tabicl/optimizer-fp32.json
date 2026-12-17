@@ -1,0 +1,203 @@
+{
+  "tabicl": "2.2.1",
+  "torch": "2.15.0+cpu",
+  "optimizer": "muon-v2-fp32",
+  "results": [
+    {
+      "task": "classification",
+      "profile": "cpu",
+      "tensors": 100,
+      "updates": [
+        {
+          "step": 1,
+          "lr": 8.888888888888889e-05,
+          "all": {
+            "cosine": 0.9999999999999688,
+            "relative_error": 2.492058320493641e-07,
+            "norm_ratio": 0.9999999935810773
+          },
+          "vectors": {
+            "cosine": 0.9999999999998591,
+            "relative_error": 5.368386447798019e-07,
+            "norm_ratio": 0.9999999244532454
+          }
+        },
+        {
+          "step": 2,
+          "lr": 0.00017777777777777779,
+          "all": {
+            "cosine": 0.9999999999994587,
+            "relative_error": 1.0405451600755172e-06,
+            "norm_ratio": 0.99999999604931
+          },
+          "vectors": {
+            "cosine": 0.999999999992357,
+            "relative_error": 3.91006781202295e-06,
+            "norm_ratio": 0.9999999477690152
+          }
+        },
+        {
+          "step": 3,
+          "lr": 0.0002666666666666667,
+          "all": {
+            "cosine": 0.9999999999979625,
+            "relative_error": 2.0187072231447417e-06,
+            "norm_ratio": 0.9999999854019954
+          },
+          "vectors": {
+            "cosine": 0.9999999999669987,
+            "relative_error": 8.127318571204534e-06,
+            "norm_ratio": 0.9999997752599583
+          }
+        }
+      ]
+    },
+    {
+      "task": "regression",
+      "profile": "cpu",
+      "tensors": 88,
+      "updates": [
+        {
+          "step": 1,
+          "lr": 8.888888888888889e-05,
+          "all": {
+            "cosine": 0.9999999980986649,
+            "relative_error": 6.166585328523488e-05,
+            "norm_ratio": 0.999999911723916
+          },
+          "vectors": {
+            "cosine": 0.9999999999451135,
+            "relative_error": 1.0477294704066209e-05,
+            "norm_ratio": 0.9999999715966491
+          }
+        },
+        {
+          "step": 2,
+          "lr": 0.00017777777777777779,
+          "all": {
+            "cosine": 0.9999999993981448,
+            "relative_error": 3.4694551240344424e-05,
+            "norm_ratio": 1.0000000353979348
+          },
+          "vectors": {
+            "cosine": 0.999999999972775,
+            "relative_error": 7.382159870964121e-06,
+            "norm_ratio": 0.9999997841109352
+          }
+        },
+        {
+          "step": 3,
+          "lr": 0.0002666666666666667,
+          "all": {
+            "cosine": 0.9999999995866488,
+            "relative_error": 2.875245760558877e-05,
+            "norm_ratio": 1.0000000384284473
+          },
+          "vectors": {
+            "cosine": 0.9999999996325739,
+            "relative_error": 2.7119869809965213e-05,
+            "norm_ratio": 1.0000007965542264
+          }
+        }
+      ]
+    },
+    {
+      "task": "classification",
+      "profile": "paper",
+      "tensors": 390,
+      "updates": [
+        {
+          "step": 1,
+          "lr": 8.888888888888889e-05,
+          "all": {
+            "cosine": 0.999999997175506,
+            "relative_error": 7.51597512530311e-05,
+            "norm_ratio": 0.9999999987916004
+          },
+          "vectors": {
+            "cosine": 0.9999999998627611,
+            "relative_error": 1.6567910205616674e-05,
+            "norm_ratio": 0.9999998659531362
+          }
+        },
+        {
+          "step": 2,
+          "lr": 0.00017777777777777779,
+          "all": {
+            "cosine": 0.9999999987676715,
+            "relative_error": 4.9645299602502593e-05,
+            "norm_ratio": 1.00000000448538
+          },
+          "vectors": {
+            "cosine": 0.9999999996785315,
+            "relative_error": 2.535633235368682e-05,
+            "norm_ratio": 0.9999999159297271
+          }
+        },
+        {
+          "step": 3,
+          "lr": 0.0002666666666666667,
+          "all": {
+            "cosine": 0.9999999991814018,
+            "relative_error": 4.046227570262593e-05,
+            "norm_ratio": 0.9999999788886961
+          },
+          "vectors": {
+            "cosine": 0.9999999998282018,
+            "relative_error": 1.853716298927892e-05,
+            "norm_ratio": 0.9999998253582598
+          }
+        }
+      ]
+    },
+    {
+      "task": "regression",
+      "profile": "paper",
+      "tensors": 346,
+      "updates": [
+        {
+          "step": 1,
+          "lr": 8.888888888888889e-05,
+          "all": {
+            "cosine": 0.9999999955165573,
+            "relative_error": 9.469364159457776e-05,
+            "norm_ratio": 1.0000000290483944
+          },
+          "vectors": {
+            "cosine": 0.9999999996831678,
+            "relative_error": 2.51770230071729e-05,
+            "norm_ratio": 1.0000004656635908
+          }
+        },
+        {
+          "step": 2,
+          "lr": 0.00017777777777777779,
+          "all": {
+            "cosine": 0.9999999980482087,
+            "relative_error": 6.247864826818953e-05,
+            "norm_ratio": 1.0000000001329645
+          },
+          "vectors": {
+            "cosine": 0.9999999997664812,
+            "relative_error": 2.1611617349716653e-05,
+            "norm_ratio": 0.9999998416483991
+          }
+        },
+        {
+          "step": 3,
+          "lr": 0.0002666666666666667,
+          "all": {
+            "cosine": 0.9999999987206685,
+            "relative_error": 5.058323065785179e-05,
+            "norm_ratio": 0.9999999980621829
+          },
+          "vectors": {
+            "cosine": 0.9999999999138593,
+            "relative_error": 1.312587614580255e-05,
+            "norm_ratio": 0.9999999180231959
+          }
+        }
+      ]
+    }
+  ]
+}

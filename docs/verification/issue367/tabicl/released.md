@@ -85,9 +85,46 @@ tokens, embeddings and heads. PyTorch Muon and the upstream implementation
 have different numerical details. Data, batch size, context fraction and
 training duration also differ from the published pretraining.
 
+## Does r0 reproduce the working predictor?
+
+For [one offline inference check](released-path.json), load the release
+directly into the r0 classifier and regressor in memory. Verify all keys,
+shapes and rotary frequencies, split the attention projections, freeze
+the parameters and use the same local development panel. The maximum
+absolute raw difference on four common tensor fixtures is 0.0000194.
+The development pass includes each predictor's input processing.
+
+| Same two released checkpoints | Binary | Multiclass | Regression | Task mean |
+|---|---:|---:|---:|---:|
+| Official single view | .24284 | .61500 | .43892 | .43225 |
+| r0, temperature 1 | .24411 | .61634 | .43814 | .43286 |
+| r0, temperature 0.9 | .24351 | .61577 | .43814 | .43248 |
+
+Temperature 0.9 reuses the saved classification logits. The default r0
+result differs by +0.00061 with a paired interval of [−0.00225, 0.00345].
+Both pipelines beat the constant on all 48 datasets. Small aggregate
+differences can hide larger per-dataset changes. This makes a broken
+forward path unlikely to explain the large [from-scratch gap](from-scratch.md).
+The [reader](check_released_path.py) writes private predictions and
+diagnostics locally. It never writes a new checkpoint. The training code
+always starts from random weights or its own prior training state.
+
+## What about optimizer updates?
+
+The [optimizer check](check_optimizer.py) uses fresh networks. For each
+step, give the two optimizers the same starting parameters and gradients,
+keeping their separate momentum histories. Compare the changes to the
+weights over three steps on each of two sizes and both tasks. Across
+these 12 CPU comparisons, the minimum cosine with the isolated package
+is 0.91489 for [the earlier implementation](optimizer-drift.json) and
+above 0.99999999 for [the FP32 update](optimizer-fp32.json). The latter
+has maximum relative error below 0.000095. Runs from 2,500 steps onward
+use this update with BF16 autocast on the forward path. These CPU checks
+cannot establish GPU numerical identity or a causal training benefit.
+
 ## Reproduce locally
 
-Set `DOC=docs/verification/issue367/tabicl`, `PYTHONPATH=src:scripts` and
+Set `DOC=docs/verification/issue367/tabicl`, `PYTHONPATH=src:scripts:scripts/mixture367` and
 `OMP_NUM_THREADS=1`. Set `VCPU` to the isolated Python executable, `UP` to
 the directory containing both official checkpoints and `TABLES` to the
 populated local development directory. `OUT` is the private output root,
@@ -105,6 +142,13 @@ export HF_HUB_OFFLINE=1 HF_HUB_DISABLE_TELEMETRY=1 TRANSFORMERS_OFFLINE=1
 "$VCPU" "$DOC/check_backbone.py" --out "$OUT/backbone-conformance.json"
 "$VCPU" "$DOC/check_backbone.py" --perturb --out "$OUT/backbone-perturbed.json"
 "$VCPU" "$DOC/check_objective.py" --out "$OUT/loss-conformance.json"
+"$VCPU" "$DOC/check_optimizer.py" --optimizer muon-v2 --out "$OUT/optimizer-drift.json"
+"$VCPU" "$DOC/check_optimizer.py" --optimizer muon-v2-fp32 --out "$OUT/optimizer-fp32.json"
+for option in "" "--verify"
+do
+  "$VCPU" "$DOC/check_released_path.py" --tables "$TABLES" --checkpoints "$UP" \
+    --reference "$BASE/reference.json" --out "$UP/through-r0" $option
+done
 python "$DOC/compare_reference.py" --root "$OUT" --reference "$BASE/reference.json" \
     --names equivariant-pairs-a equivariant-pairs-b --out "$OUT/released-reference.json"
 ```
