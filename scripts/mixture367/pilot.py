@@ -13,9 +13,9 @@ import torch
 from r0.modules import delivery, model, training
 
 if __package__:
-    from .pilot_metrics import check_peak, emit, memory_progress, report_measurement, scheduled_work
+    from .pilot_metrics import LiveUpdates, check_peak, emit, report_measurement, scheduled_work
 else:
-    from pilot_metrics import check_peak, emit, memory_progress, report_measurement, scheduled_work
+    from pilot_metrics import LiveUpdates, check_peak, emit, report_measurement, scheduled_work
 
 
 ARMS = ("native", "history", "nine-wide", "equal-weight")
@@ -100,7 +100,7 @@ def settings(seed, *, probe, seconds, memory_gib, entity=None, log_every=10, sta
     return training.TrainingConfig(
         **stage,
         seed=seed,
-        compile_fallback="eager" if probe else None,
+        compile_fallback="eager",
         max_steps=200 if probe else 2500,
         checkpoint_steps=200 if probe else 625,
         max_wall_seconds=seconds,
@@ -311,26 +311,14 @@ def run(
             f"open_seconds={open_seconds:.3f} setup_seconds={setup_seconds:.3f}",
         )
 
+    live = LiveUpdates(config)
     started = time.monotonic()
     try:
         label(trainer)
         for step in range(previous + 1, config.max_steps + 1):
             trainer.budget.check()
-            if step == 1:
-                first_start = time.monotonic()
-            if config.device == "cuda" and hasattr(trainer, "advance"):
-                trainer.advance()
-            else:
-                trainer.step()
-            if step == 1:
-                if config.device == "cuda":
-                    torch.cuda.synchronize()
-                progress(
-                    f"stage=training first_update seconds={time.monotonic() - first_start:.6f}"
-                )
+            live.update(trainer, step)
             if config.device == "cuda":
-                if step == 1 or step % config.log_every == 0:
-                    memory_progress(step)
                 check_peak(config.stage_a_peak_gib, peak())
             if step % config.checkpoint_steps == 0:
                 records.append(checkpoint(trainer))
@@ -419,6 +407,7 @@ def run(
             weights=model.weight_fingerprint(trainer.model),
         )
     finally:
+        live.close()
         source.close()
     result["trace_sha256"] = [sha(out / "training/attempts" / a / "trace.jsonl") for a in attempts]
     result["consumption_sha256"] = [

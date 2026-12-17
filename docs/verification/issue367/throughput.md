@@ -81,16 +81,10 @@ synchronizations occur outside the ten timed benchmark steps.
   four. No cross-update buffering or change to gradient weighting
   occurs. CPU stacking precedes pinned CUDA transfers with
   `non_blocking=True`.
-- The 200-update probe uses `compile_fallback="eager"` to avoid compiler
-  startup and shape specialization. Its timing measures eager throughput.
-  Full CUDA A100 arms compile the tensor path with `dynamic=True`.
-  Only after observing recompilation or reduced MFU, set
-  `compile_fallback` to `recompiles` or `mfu-regression`. Static
-  execution rounds the independent batch dimension up to a multiple
-  of eight, discards duplicate outputs before loss and preserves exact
-  row and feature counts. This can still specialize per distinct
-  table shape. Padding rows or columns would change attention and
-  feature grouping.
+- The 200-update probe and all 2,500-update #367 arms use
+  `compile_fallback="eager"`. This avoids compiler startup, recompilation
+  across shapes and compiler subprocess memory. Compare arms with the
+  same execution mode. The shared trainer defaults remain unchanged.
 - CUDA scaled attention permits Flash or cuDNN only. The CPU reference
   test uses math attention. Parameters, LayerNorm and training loss
   remain FP32. The two AdamW paths agree on three CPU fixture losses.

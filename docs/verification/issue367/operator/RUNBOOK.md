@@ -78,9 +78,14 @@ deadline starts at worker entry. Setup consumes part of that allowance.
 On `stage=benchmark timeout` the worker keeps any partial `mfu.jsonl` and
 continues to training. Other benchmark errors stop the run. Use
 `read_probe_gate.py` with `measurement.json` even if the sweep timed out.
-Probe training runs eagerly. Full arms still log `stage=training compiling`
-before compilation. Look for `stage=training first_update seconds=...`
-after the first completed update. The 2,100-second worker cap
+The probe and all full arms log `stage=training eager`. The worker image
+pins `TRITON_DEFAULT_FP_FUSION=1` to preserve the Triton 3.9 default.
+Before the first update, expect `loss=pending` with GPU memory, process-tree
+host RSS and its limit. A heartbeat reports the current update during long
+waits at 15-second intervals. After update one, expect `first_update` timing,
+loss, gradient norm, learning rate and throughput. These early metrics are
+per update. Regular `pilot_progress` lines still summarize ten updates.
+The 2,100-second probe worker cap
 still includes 1,800 seconds for training and 120 seconds of headroom for
 pilot startup and saving evidence.
 

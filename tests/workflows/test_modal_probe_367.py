@@ -467,3 +467,15 @@ def test_result_wait_stops_on_worker_errors_or_local_deadline() -> None:
             provider.wait_for_result(call, ConnectionError, 2)
         assert call.get.call_count == 2
         assert [c.args[0] for c in clock.sleep.call_args_list] == [1, 1]
+
+
+def test_worker_pins_existing_triton_fusion_default(tmp_path: Path) -> None:
+    from unittest.mock import MagicMock
+
+    provider = importlib.import_module("mixture367.probe_provider")
+    modal = MagicMock()
+    image = (
+        modal.Image.debian_slim.return_value.apt_install.return_value.uv_pip_install.return_value
+    )
+    provider._image(modal, tmp_path / "source.tar")
+    assert image.env.call_args.args[0]["TRITON_DEFAULT_FP_FUSION"] == "1"
