@@ -209,7 +209,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--pool", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
-    parser.add_argument("--profile", choices=["cpu", "paper"], default="cpu")
+    parser.add_argument("--profile", choices=["cpu", "small", "medium", "paper"], default="cpu")
     parser.add_argument(
         "--task", choices=["shared", "classification", "regression"], default="shared"
     )

@@ -2,6 +2,7 @@
 
 from dataclasses import replace
 from pathlib import Path
+from typing import Literal
 
 import numpy as np
 import pytest
@@ -157,3 +158,23 @@ def test_export_is_exact_rng_isolated_and_detects_tampering(tmp_path: Path) -> N
     np.savez(path, **arrays)
     with pytest.raises(ValueError, match="weights"):
         model.load_tabicl(path)
+
+
+@pytest.mark.parametrize("profile", ["small", "medium"])
+def test_intermediate_models_train_and_reload(
+    profile: Literal["small", "medium"], tmp_path: Path
+) -> None:
+    config = model.TabICLv2Config(profile=profile)
+    net = model.TabICLv2(config, rng=torch.Generator().manual_seed(7))
+    n = sum(p.numel() for p in net.parameters())
+    assert 1_000_000 < n < 5_000_000 if profile == "small" else 5_000_000 < n < 15_000_000
+    for regression in (True, False):
+        output = net(example(regression))
+        targets: tuple[Target, ...] = (-1.0, 1.0) if regression else ("a", "b")
+        model.tabicl_loss(output, targets).backward()  # pyright: ignore[reportUnknownMemberType]
+    assert all(p.grad is not None and torch.isfinite(p.grad).all() for p in net.parameters())
+    path = tmp_path / "weights.npz"
+    model.save_tabicl(net, path)
+    restored = model.load_tabicl(path)
+    assert restored.config == config
+    torch.testing.assert_close(restored(example()).raw, net(example()).raw)

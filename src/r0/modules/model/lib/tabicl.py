@@ -17,14 +17,16 @@ from .tabicl_attention import Block, InducedColumn
 
 @dataclass(frozen=True)
 class TabICLv2Config:
-    """The published task-specific sizes, or a reduced CPU model with the same stages."""
+    """A fixed three-stage architecture at four scales."""
 
     task: Literal["classification", "regression", "shared"] = "shared"
-    profile: Literal["paper", "cpu"] = "paper"
+    profile: Literal["paper", "medium", "small", "cpu"] = "paper"
 
     def __post_init__(self) -> None:
         if self.task not in ("classification", "regression", "shared") or self.profile not in (
             "paper",
+            "medium",
+            "small",
             "cpu",
         ):
             raise ValueError("unknown TabICLv2 task or profile")
@@ -32,7 +34,12 @@ class TabICLv2Config:
     @property
     def dimensions(self) -> tuple[int, int, int, int, int, int]:
         # Cell width, heads, inducing states, column layers, row layers, ICL layers.
-        return (128, 8, 128, 3, 3, 12) if self.profile == "paper" else (16, 2, 8, 1, 1, 2)
+        return {
+            "cpu": (16, 2, 8, 1, 1, 2),
+            "small": (48, 4, 32, 2, 2, 4),
+            "medium": (80, 8, 64, 2, 2, 8),
+            "paper": (128, 8, 128, 3, 3, 12),
+        }[self.profile]
 
 
 class TaskLayers(nn.Module):
