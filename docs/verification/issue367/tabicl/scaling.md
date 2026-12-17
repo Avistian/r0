@@ -255,3 +255,101 @@ print(n, elapsed, resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 2**20)
 PY
 done
 ```
+
+### Tracing the nearly constant predictions
+
+We traced differences between the 32 queries within each table. For each
+stage, divide the root mean square deviation from the mean query vector by
+the root mean square activation. The table shows medians across the same
+64 validation tables. Column measurements retain every feature. Row
+measurements use the four CLS vectors. All rows fit in one row chunk for
+these specific inputs.
+
+| Model | Step | Last column block | Last row block | First ICL block | Final normalization |
+|---|---:|---:|---:|---:|---:|
+| 1.93M | 0 | .73350 | .33328 | .26128 | .20456 |
+| 1.93M | 128 | .53494 | .10456 | .03589 | .01182 |
+| 1.93M | 768 | .48327 | .11919 | .02655 | .00904 |
+| 241K | 768 | .85681 | .32264 | .26345 | .22393 |
+
+After 768 updates the 1.93M network still distinguishes queries in the
+column stage. Relative variation drops through the row stage and falls
+again in the first ICL block. The effect is visible before the prediction
+head. These measurements locate the symptom. They cannot distinguish
+shrinking absolute differences from growing common activations.
+
+For classification we also measured the average total variation distance
+from each query's probabilities to the mean probability vector within the
+table. For regression we measured the standard deviation of query predictions
+divided by the context standard deviation.
+
+| Median across tables at 768 updates | 241K | 1.93M |
+|---|---:|---:|
+| Binary | .127807 | .000519 |
+| Multiclass | .094307 | .000940 |
+| Regression | .474736 | .006152 |
+
+To inspect the same stages, export `S1` and `RUN` for one run from the
+first two schedules above. Set `INIT=1` for its initialization. The trace
+assumes a single row chunk and a fresh start. The check applies to these
+specific 128-row schedules.
+
+```python
+import os
+from pathlib import Path
+from statistics import median
+
+import torch
+
+from mixture367 import mixture_schedule
+from mixture367.tabicl_train import build, sample
+from r0.modules import model
+
+root, run = Path(os.environ["S1"]), Path(os.environ["RUN"])
+state = torch.load(run / "checkpoint.pt", map_location="cpu", weights_only=True)
+spec = state["plan"]["spec"]
+manifest = mixture_schedule.manifest(root, spec)
+assert mixture_schedule.digest(manifest) == state["plan"]["schedule_sha256"]
+net = model.load_tabicl(run / "inference.npz")
+assert model.weight_fingerprint(net) == state["fingerprint"]
+if os.environ.get("INIT") == "1":
+    net = build(spec, "cpu").eval()
+q = spec["queries"]
+
+
+def measure(stage):
+    def trace(module, inputs, output):
+        if stage == "column":
+            x = output[:, -q:].transpose(0, 1)
+        elif stage == "row":
+            x = output[-q:, :4]
+        elif stage == "icl":
+            x = output[0, -q:]
+        else:
+            x = output
+        assert x.size(0) == q
+        scale = x.square().mean().sqrt().clamp_min(1e-12)
+        record[stage] = float(x.var(0, correction=0).mean().sqrt() / scale)
+    return trace
+
+
+net.column[-1].register_forward_hook(measure("column"))
+net.row[-1].register_forward_hook(measure("row"))
+net.icl[0].register_forward_hook(measure("icl"))
+net.final_norm.register_forward_hook(measure("norm"))
+records = []
+with torch.inference_mode():
+    for row in manifest["validation"]:
+        record = {}
+        view, _ = sample(root, row, spec["context"], q)
+        pred = net(view)
+        values = pred.values
+        if view.classes:
+            spread = (values - values.mean(0)).abs().sum(1).mean() / 2
+        else:
+            spread = values.std(correction=0) / pred.target_scale
+        record[view.task_type] = float(spread)
+        records.append(record)
+for key in ("column", "row", "icl", "norm", "binary", "multiclass", "regression"):
+    print(key, round(median(r[key] for r in records if key in r), 6))
+```
