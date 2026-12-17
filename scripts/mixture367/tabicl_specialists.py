@@ -7,6 +7,21 @@ from r0.modules import model
 TASKS = ("classification", "regression")
 
 
+def v2_loss(pred, targets):
+    """Train all ten classification outputs, or average over rows and quantile levels."""
+    raw = pred.raw
+    if len(targets) != len(pred.query_ids):
+        raise ValueError("one target per query is required")
+    if pred.classes:
+        indices = [pred.classes.index(str(v)) for v in targets]
+        return torch.nn.functional.cross_entropy(raw, torch.tensor(indices, device=raw.device))
+    y = torch.tensor(targets, dtype=torch.float64, device=raw.device)
+    y = ((y - pred.target_location) / pred.target_scale).to(raw.dtype)
+    levels = torch.linspace(0, 1, raw.size(-1) + 2, device=raw.device, dtype=raw.dtype)[1:-1]
+    error = y[:, None] - raw
+    return torch.maximum(error * levels, error * (levels - 1)).mean()
+
+
 class Specialists(torch.nn.Module):
     def __init__(self, classification, regression):
         super().__init__()

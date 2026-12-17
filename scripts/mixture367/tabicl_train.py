@@ -159,8 +159,13 @@ def run(pool, out, spec, device="cpu", *, resume=False, stop=None, initial=None,
     if precision not in ("fp32", "bf16"):
         raise ValueError("unsupported training precision")
     maximum = spec.get("gradient_clip", 1.0)
-    # Older specialist screens used a mean pinball gradient. Keep their replay exact.
-    separate = bool(spec.get("v2_layout") and spec.get("separate_tasks"))
+    v2_loss = spec.get("loss_recipe") == "v2"
+    if "loss_recipe" in spec and not (
+        v2_loss and spec.get("v2_layout") and spec.get("separate_tasks")
+    ):
+        raise ValueError("v2 losses require separate v2 predictors")
+    # Only the archived paper pilot summed the 999 pinball gradients.
+    separate = bool(not v2_loss and spec.get("v2_layout") and spec.get("separate_tasks"))
     if not 0 < maximum < float("inf"):
         raise ValueError("expected a positive finite gradient limit")
     if extend_from is not None and "lr_schedule" in spec:
@@ -331,7 +336,12 @@ def run(pool, out, spec, device="cpu", *, resume=False, stop=None, initial=None,
                     if precision == "bf16"
                     else nullcontext()
                 ):
-                    loss = objective(predictor(view), targets, spec["task"], separate=separate)
+                    pred = predictor(view)
+                    loss = (
+                        tabicl_specialists.v2_loss(pred, targets)
+                        if v2_loss
+                        else objective(pred, targets, spec["task"], separate=separate)
+                    )
                 (loss / divisor).backward()
             value = float(loss.detach())
             if separate and not view.classes:
@@ -426,6 +436,7 @@ def main():
     parser.add_argument("--lr", type=float, default=0.001)
     parser.add_argument("--optimizer", choices=["adamw", "muon", "muon-v2"])
     parser.add_argument("--v2-layout", action="store_true", default=None)
+    parser.add_argument("--loss-recipe", choices=["v2"])
     parser.add_argument("--lr-schedule", choices=["cosine"])
     parser.add_argument("--gradient-clip", type=float)
     parser.add_argument("--precision", choices=["fp32", "bf16"])

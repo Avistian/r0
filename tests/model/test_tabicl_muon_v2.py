@@ -76,7 +76,12 @@ def test_bounded_longer_reference_uses_the_same_lease_and_fixed_exposure(
 
     settings = probe.spec(name)
     assert settings == dict(
-        probe.spec("paper-stage1"), steps=896, interval=128, seed=seed, optimizer="muon-v2"
+        probe.spec("paper-stage1"),
+        steps=896,
+        interval=128,
+        seed=seed,
+        optimizer="muon-v2",
+        loss_recipe="v2",
     )
     audit = dict(spec=settings, schedule={"publications": {}}, schedule_sha256="schedule")
     plan, _ = probe.plan_run(audit, "commit", False)

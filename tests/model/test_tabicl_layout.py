@@ -110,7 +110,7 @@ def test_v2_triples_are_anchored_at_the_next_feature() -> None:
         torch.testing.assert_close(seen[0][:, j], expected[:, [(j + k) % 7 for k in (1, 2, 4)]])
 
 
-def test_v2_regressor_uses_the_sum_of_all_pinball_gradients() -> None:
+def test_archived_pilot_and_v2_regression_use_distinct_pinball_reductions() -> None:
     config = model.TabICLv2Config(profile="cpu", task="regression", v2_layout=True)
     net = model.TabICLv2(config, rng=torch.Generator().manual_seed(7))
     view = PredictorView(
@@ -127,6 +127,46 @@ def test_v2_regressor_uses_the_sum_of_all_pinball_gradients() -> None:
     total = model.tabicl_loss(pred, targets)
     torch.testing.assert_close(train.objective(pred, targets, "shared", separate=True), total)
     torch.testing.assert_close(train.objective(pred, targets, "shared"), total / 999)
+    averaged = train.tabicl_specialists.v2_loss(pred, targets)
+    torch.testing.assert_close(averaged, total / 999)
+    averaged.backward()
+    assert net.regression is not None
+    gradient = net.regression.head[-1].bias.grad
+    expected = (
+        (pred.raw[0] > (3 - pred.target_location) / pred.target_scale).float()
+        - torch.arange(1, 1000) / 1000
+    ) / 999
+    torch.testing.assert_close(gradient, expected, rtol=1e-5, atol=1e-9)
+
+
+@pytest.mark.parametrize("classes", [2, 4, 10])
+def test_v2_training_uses_all_ten_logits_and_inference_uses_the_declared_classes(
+    classes: int,
+) -> None:
+    config = model.TabICLv2Config(profile="cpu", task="classification", v2_layout=True)
+    net = model.TabICLv2(config, rng=torch.Generator().manual_seed(7))
+    labels = tuple(str(i) for i in range(classes))
+    view = PredictorView(
+        "binary" if classes == 2 else "multiclass",
+        (Feature("x", "continuous"),),
+        tuple(Row(str(k), (float(k),)) for k in range(20)),
+        tuple(labels[i % classes] for i in range(20)),
+        (Row("q", (1.0,)),),
+        labels,
+        "fixture",
+    )
+    pred = net(view)
+    assert pred.values.shape == (1, classes)
+    raw = pred.raw
+    raw.retain_grad()
+    loss = train.tabicl_specialists.v2_loss(pred, (labels[1],))
+    torch.testing.assert_close(loss, -raw.log_softmax(-1)[0, 1])
+    loss.backward()
+    expected = raw.detach().softmax(-1)
+    expected[0, 1] -= 1
+    torch.testing.assert_close(raw.grad, expected)
+    if classes < 10:
+        assert loss > train.objective(pred, (labels[1],), "shared", separate=True)
 
 
 @pytest.mark.parametrize("regression", [False, True])

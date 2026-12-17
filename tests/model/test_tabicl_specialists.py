@@ -96,6 +96,7 @@ def test_task_weights_are_independent_exactly_resumable_and_separately_deployabl
             init="default",
             v2_layout=True,
             optimizer="muon-v2",
+            loss_recipe="v2",
             lr_schedule="cosine",
             gradient_clip=10.0,
             checkpoint_activations=True,

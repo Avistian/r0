@@ -31,6 +31,7 @@ def spec(condition="nominal-v1"):
             interval=128,
             seed=V2_SEEDS[condition],
             optimizer="muon-v2",
+            loss_recipe="v2",
         )
     arms = ",".join(modal_probe.ARMS)
     if condition == "paper-stage1":
