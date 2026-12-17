@@ -53,6 +53,7 @@ def plan_run(audit, revision, execute):
     cmd = shlex.join(["python", "-m", "mixture367.modal_reference", "--worker", digest])
     return dict(
         mode="EXECUTE_REQUESTED" if execute else "DRY_RUN",
+        builder="2025.06",
         arm="tabicl-mixed",
         app="r0-367-tabicl-probe",
         environment="r0-367",
@@ -216,7 +217,17 @@ def main(argv=None):
         raise ValueError("expected the r0-367-run service user")
     plan["evidence_key"] = uuid.uuid4().hex
     modal_probe.reserve(args, plan, ledger=args.ledger)
-    probe_provider.submit(plan, raw, args.out)
+    # This workspace defaults to an image builder retired by the installed client.
+    # Limit the override to this submission and leave operator configuration untouched.
+    previous = os.environ.get("MODAL_IMAGE_BUILDER_VERSION")
+    os.environ["MODAL_IMAGE_BUILDER_VERSION"] = plan["builder"]
+    try:
+        probe_provider.submit(plan, raw, args.out)
+    finally:
+        if previous is None:
+            os.environ.pop("MODAL_IMAGE_BUILDER_VERSION", None)
+        else:
+            os.environ["MODAL_IMAGE_BUILDER_VERSION"] = previous
 
 
 if __name__ == "__main__":

@@ -2,6 +2,7 @@
 
 import hashlib
 import json
+import os
 import sys
 from decimal import Decimal
 from importlib import import_module
@@ -41,7 +42,12 @@ def test_new_launcher_requires_approval_an_existing_ledger_and_account(
     monkeypatch.delenv("I_APPROVED_PAID_RUN", raising=False)
     audit = dict(spec=probe.spec(), schedule={"publications": {}}, schedule_sha256="schedule")
     monkeypatch.setattr(probe, "preflight", Mock(return_value=audit))
-    submit = Mock()
+    monkeypatch.setenv("MODAL_IMAGE_BUILDER_VERSION", "2024.10")
+
+    def check_builder(*values: object) -> None:
+        assert os.environ["MODAL_IMAGE_BUILDER_VERSION"] == "2025.06"
+
+    submit = Mock(side_effect=check_builder)
     monkeypatch.setattr(probe.probe_provider, "submit", submit)
     ledger = tmp_path / "ledger"
     out = tmp_path / "capture"
@@ -78,6 +84,7 @@ def test_new_launcher_requires_approval_an_existing_ledger_and_account(
     ledger.write_text('{"spent_usd":"10","modeled_usd":"3"}\n')
     probe.main(args)
     submit.assert_called_once()
+    assert os.environ["MODAL_IMAGE_BUILDER_VERSION"] == "2024.10"
     record = json.loads((out / "submission.json").read_bytes())
     assert Decimal(record["reserved_total_usd"]) == Decimal(13) + Decimal(record["modeled_usd"])
     assert len(ledger.read_text().splitlines()) == 2
