@@ -51,6 +51,7 @@ for letter in a b; do
 done
 python "$DOC/rule_control.py" --run "$OUT/prefix-a" --pool "$S1" --out "$OUT/rule-control.json"
 python -m mixture367.tabicl_reference --pool "$S1" --runs "$OUT" --out "$OUT/paired-inputs.json"
+python "$DOC/category_slices.py" --runs "$OUT" --pool "$S1"
 python -m mixture367.tabicl_reference --pool "$S1" --inspect-views --out "$OUT/standalone.json"
 ```
 
@@ -141,3 +142,30 @@ tolerances are both 0.0001 for the task means.
 ```bash
 python "$DOC/verify_capacity.py" --run "$GPU_OUT" --pool "$S1" --out "$OUT/capacity.json"
 ```
+
+## Balanced evaluation
+
+Set GPU_OUT to the recovered run above. The four matched CPU runs use the
+same total exposure. Report the shorter GPU probe as a capacity diagnostic
+on its own. Evaluation needs no accelerator.
+
+```bash
+python -m mixture367.tabicl_transfer --run "$GPU_OUT" --tables "$TABLES" --out "$OUT/gpu-dev.json"
+python "$DOC/lookup.py" --run "$GPU_OUT" --out "$OUT/gpu-lookup.json"
+for name in screen-a screen-b nominal-a nominal-b gpu; do
+  run="$OUT/$name"
+  if [ "$name" = gpu ]; then run="$GPU_OUT"; fi
+  python -m mixture367.tabicl_panel --run "$run" --out "$OUT/$name-panel.json"
+done
+python "$DOC/panel_study.py" --runs "$OUT"
+python "$DOC/category_slices.py" --runs "$OUT" --tables "$TABLES" --gpu "$GPU_OUT"
+python "$DOC/lookup_controls.py" --runs "$OUT" --gpu "$GPU_OUT"
+```
+
+[The panel](../../../../scripts/mixture367/tabicl_panel.py) runs on any
+completed shared mixture checkpoint. The aggregate study expects the five
+runs above, the verified capacity receipt and the matching development
+and baseline reports. The latter use a separate invocation of the model.
+The two panels never feed training. Each per-run JSON stores ordered
+synthetic identities, all errors and cell summaries. Only aggregated
+results go into this review.

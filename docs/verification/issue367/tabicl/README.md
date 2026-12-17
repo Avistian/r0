@@ -21,6 +21,13 @@ sizes, doubles training exposure and exercises full 4,096-row inputs.
 It also records the Equal-weight vocabulary correction and a 512-feature
 CPU training step with `--checkpoint-activations`.
 
+The [context-length study](context-study.md) checks the longer training
+stage at fixed query count. The [training distribution study](observations.md)
+measures categorical coverage and tests a new generator. The
+[balanced evaluation](evaluation-mix.md) diagnoses lookup, irrelevant
+columns, high cardinality, missingness and distribution shifts. See the
+[reproduction guide](replay.md) for the offline schedules and GPU probe.
+
 ## Architecture
 
 | Component | Paper dimensions | CPU pilot |
@@ -151,7 +158,9 @@ Both published-size task-specific configurations completed a forward pass
 and backpropagation on small inputs. The 29.1M-parameter shared model
 completed two AdamW updates, evaluation and weight export on CPU with
 24 context and eight query rows. That is a training smoke test only.
-We did not run full-size pretraining, CUDA, cloud jobs or upstream weights.
+The initial smoke test used CPU only. The later
+[A100 probe](observations.md) used the small shared profile. Full-size
+pretraining and upstream weights remain unevaluated.
 
 The CPU pilot used the command above with 7,128 training tables. On its
 separate 384-table check with 96 context rows and 32 queries, scores were

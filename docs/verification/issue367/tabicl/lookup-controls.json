@@ -1,0 +1,42 @@
+{
+  "screen-a": {
+    "lookup-8/columns-8/cap-32": 0.03254857894369632,
+    "lookup-8/columns-1/cap-32": 0.2607874985306909,
+    "lookup-320/columns-8/cap-32": -0.021548933734791817,
+    "lookup-320/columns-1/cap-32": -0.02125431596528181,
+    "lookup-320/columns-8/cap-256": -0.02097455276581554,
+    "lookup-320/columns-1/cap-256": -0.0189369207549407
+  },
+  "screen-b": {
+    "lookup-8/columns-8/cap-32": 0.012779123770426984,
+    "lookup-8/columns-1/cap-32": 0.26485581630939026,
+    "lookup-320/columns-8/cap-32": -0.0227714995986497,
+    "lookup-320/columns-1/cap-32": -0.04913087919096006,
+    "lookup-320/columns-8/cap-256": -0.021501763236437474,
+    "lookup-320/columns-1/cap-256": -0.02646711477974696
+  },
+  "nominal-a": {
+    "lookup-8/columns-8/cap-32": 0.012650242723310312,
+    "lookup-8/columns-1/cap-32": 0.17117920957802737,
+    "lookup-320/columns-8/cap-32": -0.019441673477340413,
+    "lookup-320/columns-1/cap-32": -0.01295236777716774,
+    "lookup-320/columns-8/cap-256": -0.01532172804083212,
+    "lookup-320/columns-1/cap-256": -0.008625652836485769
+  },
+  "nominal-b": {
+    "lookup-8/columns-8/cap-32": -0.003511364396468005,
+    "lookup-8/columns-1/cap-32": 0.37653229118727,
+    "lookup-320/columns-8/cap-32": -0.02035810404817962,
+    "lookup-320/columns-1/cap-32": -0.05836784134665676,
+    "lookup-320/columns-8/cap-256": -0.01870905270725515,
+    "lookup-320/columns-1/cap-256": -0.011336708721461808
+  },
+  "gpu": {
+    "lookup-8/columns-8/cap-32": -0.00030336472224021016,
+    "lookup-8/columns-1/cap-32": 0.20192573718141418,
+    "lookup-320/columns-8/cap-32": -0.02408920472001075,
+    "lookup-320/columns-1/cap-32": -0.0051122170918003465,
+    "lookup-320/columns-8/cap-256": -0.022692858610437145,
+    "lookup-320/columns-1/cap-256": -0.011558243951141347
+  }
+}

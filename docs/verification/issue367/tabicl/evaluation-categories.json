@@ -1,0 +1,64 @@
+{
+  "development": {
+    "tables": 48,
+    "categorical_tables": 33,
+    "categorical_features": 524,
+    "tables_over_capacity": 10,
+    "columns_over_capacity": 34,
+    "query_cells": 460142,
+    "missing": 1960,
+    "unknown": 4820,
+    "pooled": 12567,
+    "retained": 440795
+  },
+  "queries": {
+    "lookup-320/pooled": 2768,
+    "lookup-320/retained": 304,
+    "missing/missing": 759,
+    "missing/retained": 2313,
+    "unseen/unknown": 768,
+    "unseen/retained": 2304
+  },
+  "skill": {
+    "screen-a": {
+      "lookup-320/pooled": -0.022241104531852504,
+      "lookup-320/retained": -0.017066715887718194,
+      "missing/missing": 0.061377057982394394,
+      "missing/retained": 0.02117215178869478,
+      "unseen/unknown": 0.18508935248813438,
+      "unseen/retained": 0.16345682971368938
+    },
+    "screen-b": {
+      "lookup-320/pooled": -0.02246407717909286,
+      "lookup-320/retained": -0.02477387687095987,
+      "missing/missing": 0.012367723711057384,
+      "missing/retained": -0.00140405501853912,
+      "unseen/unknown": 0.07520213303044344,
+      "unseen/retained": 0.04560585524800115
+    },
+    "nominal-a": {
+      "lookup-320/pooled": -0.01980970682854524,
+      "lookup-320/retained": -0.01782212652524075,
+      "missing/missing": -0.03211692207296963,
+      "missing/retained": 0.019785669378263235,
+      "unseen/unknown": 0.08614541729837322,
+      "unseen/retained": 0.04645679525166151
+    },
+    "nominal-b": {
+      "lookup-320/pooled": -0.020393206180931964,
+      "lookup-320/retained": -0.015293119683172993,
+      "missing/missing": 0.029139272032918852,
+      "missing/retained": -0.010604836523870906,
+      "unseen/unknown": 0.019006039121847406,
+      "unseen/retained": 0.0237963352459668
+    },
+    "gpu": {
+      "lookup-320/pooled": -0.02232249618775388,
+      "lookup-320/retained": -0.03965997256210891,
+      "missing/missing": 0.024312398275222812,
+      "missing/retained": -0.02243993239308383,
+      "unseen/unknown": 0.043353312951681856,
+      "unseen/retained": 0.01604513753944715
+    }
+  }
+}
