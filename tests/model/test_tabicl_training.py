@@ -16,8 +16,9 @@ trainer = import_module("mixture367.tabicl_train")
 tasks = import_module("mixture367.context_tasks")
 
 
+@pytest.mark.parametrize("init", [None, "labels"])
 def test_native_trainer_restores_exact_trajectory(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, init: str | None
 ) -> None:
     def inventory(pool: Path, seed: int) -> tuple[list[dict[str, str]], list[dict[str, str]]]:
         assert pool == tmp_path
@@ -42,11 +43,15 @@ def test_native_trainer_restores_exact_trajectory(
         interval=1,
         validation=2,
     )
+    if init is not None:
+        spec["init"] = init
     a, b = tmp_path / "a", tmp_path / "b"
     trainer.run(tmp_path, a, spec)
     trainer.run(tmp_path, b, spec, stop=1)
     with pytest.raises(ValueError, match="changed training"):
         trainer.run(tmp_path, b, dict(spec, lr=0.01), resume=True)
+    with pytest.raises(ValueError, match="changed training"):
+        trainer.run(tmp_path, b, dict(spec, init="scaled"), resume=True)
     trainer.run(tmp_path, b, spec, resume=True)
     first, second = (model.load_tabicl(p / "inference.npz") for p in (a, b))
     assert model.weight_fingerprint(first) == model.weight_fingerprint(second)
@@ -60,6 +65,10 @@ def test_native_trainer_restores_exact_trajectory(
     # A new stage starts from the previous predictions with a fresh optimizer.
     stage = tmp_path / "long"
     initial = a / "inference.npz"
+    if init is not None:
+        with pytest.raises(ValueError, match="warm start"):
+            trainer.run(tmp_path, stage, spec, initial=initial)
+        del spec["init"]
     trainer.run(tmp_path, stage, spec, initial=initial, stop=1)
     boundary = json.loads((stage / "metrics.jsonl").read_text().splitlines()[0])
     assert boundary["metrics"] == history[-1]["metrics"]
