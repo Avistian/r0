@@ -37,6 +37,13 @@ ENCODINGS = (
 def sample(pool, record, context, queries):
     if "arm" in record:
         pool = pool / record["arm"] / "pool"
+    if "window" in record:
+        from . import training_windows as windows
+
+        if (context, queries) != (windows.CONTEXT, windows.QUERIES):
+            raise ValueError("unexpected training window size")
+        view, targets = episode(pool, record, queries * windows.COUNT)
+        return next(windows.views(view, targets, [record["window"]]))
     view, targets = episode(pool, record, queries)
     if context == view.context_count:
         return view, targets

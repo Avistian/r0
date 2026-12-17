@@ -101,7 +101,7 @@ def support_indices(targets, classes, context):
     return sorted(keep)
 
 
-def inspect(root, row, context, *, aliases=False, supports=()):
+def inspect(root, row, context, *, aliases=False, supports=(), windows=False):
     with archive_for(root, row) as (archive, meta):
         n = meta["context_count"]
         values = archive["values"][:n]
@@ -111,6 +111,10 @@ def inspect(root, row, context, *, aliases=False, supports=()):
         reason = screen(values, tags, strings, labels, context, bool(classes), aliases=aliases)
         if reason:
             return reason
+        if windows:
+            from . import training_windows
+
+            return training_windows.inspect(values, tags, strings, labels, classes, screen)
         for size in supports:
             if size == n:
                 continue

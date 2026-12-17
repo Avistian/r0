@@ -6,6 +6,7 @@ from collections import Counter, defaultdict, deque
 
 import numpy as np
 
+from . import training_windows
 from .context_screen import class_count, inspect
 from .nominal import POLICIES
 from .pilot import ARMS, validate
@@ -165,6 +166,8 @@ def balanced(root, pools, splits):
 def training_screen(root, row, spec):
     if "support_screen" not in spec:
         return inspect(root, row, spec["context"], aliases=True)
+    if spec["support_screen"] == "windows-v1":
+        return inspect(root, row, spec["context"], aliases=True, windows=True)
     # Check every support length so an update extension cannot change earlier admissions.
     stage = spec.get("context_stage")
     sizes = (spec["context"],) + ((stage[1],) if stage else ())
@@ -242,7 +245,8 @@ def replace_aliases(root, pools, spec, splits, flagged, rejected):
 def manifest(root, spec, *, validation_extension=0):
     stage = spec.get("context_stage")
     if "support_screen" in spec and (
-        spec["support_screen"] != "exact-v1" or spec.get("schedule_version") != 4
+        spec["support_screen"] not in ("exact-v1", "windows-v1")
+        or spec.get("schedule_version") != 4
     ):
         raise ValueError("the exact support screen requires schedule v4")
     if "target_policy" in spec and (
@@ -266,6 +270,8 @@ def manifest(root, spec, *, validation_extension=0):
         raise ValueError(
             "use a longer context after an intermediate update on schedule v2, v3 or v4"
         )
+    windows = spec.get("support_screen") == "windows-v1"
+    steps = training_windows.steps_per_pass(spec) if windows else spec["steps"]
     pools, pins = read_pools(root)
     # Archived plans predate the schedule_version field. Reproduce their
     # context-only vocabulary exactly when resuming or scoring them.
@@ -292,7 +298,7 @@ def manifest(root, spec, *, validation_extension=0):
         )
         return True
 
-    draw_spec = dict(spec, validation=spec["validation"] + validation_extension)
+    draw_spec = dict(spec, steps=steps, validation=spec["validation"] + validation_extension)
     splits = schedule(pools, draw_spec, reject=reject if version >= 3 else None)
     if version == 4:
         replace_aliases(root, pools, spec, splits, flagged, rejected)
@@ -318,6 +324,10 @@ def manifest(root, spec, *, validation_extension=0):
             for record in rows:
                 if record["arm"] == "equal-weight":
                     record["vocabulary"] = "declared"
+    if windows:
+        splits["training"] = training_windows.expand(
+            splits["training"], spec.get("data_seed", spec["seed"])
+        )
     return dict(
         version=version,
         publications=pins,

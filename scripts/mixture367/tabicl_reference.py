@@ -116,12 +116,19 @@ def summarize(plan, spec):
         or set(counts) != set(spec["mixture"].split(","))
     ):
         raise ValueError("unmatched exposure")
-    all_rows = rows + plan["validation"] + plan["test"]
+    if spec.get("support_screen") == "windows-v1":
+        from . import training_windows
+
+        physical = training_windows.sources(rows, spec)
+    else:
+        physical = rows
+    all_rows = physical + plan["validation"] + plan["test"] + plan.get("balanced_validation", [])
     if len({r["source_sha256"] for r in all_rows}) != len(all_rows):
         raise ValueError("duplicate training or evaluation source")
     return dict(
         schedule_sha256=schedules.digest(plan),
         train_order=tabicl_train.training_order(rows),
+        **({"distinct_training_tables": len(physical)} if physical is not rows else {}),
         tables=counts,
         queries=len(rows) * spec["queries"],
         context_rows=spec["batch"]
