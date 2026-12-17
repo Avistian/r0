@@ -1,4 +1,4 @@
-"""Measure learning in one frozen shared TabICLv2 run, separately from training."""
+"""Measure learning in one frozen TabICLv2 run, separately from training."""
 
 import argparse
 import json
@@ -8,10 +8,24 @@ import torch
 
 from r0.modules import model
 
+from . import mixture_schedule, mixture_validation
 from .similarity import SimilarityLearner
 from .similarity_replay import replay
 from .similarity_screen import inventory
 from .tabicl_train import build, evaluate, sample, warm_start
+
+
+def synthetic_test(nets, rows, spec, plan, read):
+    ids = {r["identity"] for r in rows}
+    if len(ids) != 384 or ids.intersection(plan["validation"]):
+        raise ValueError("expected separate synthetic tables")
+    if spec["task"] != "shared":
+        rows = [
+            r for r in rows if (r["task_type"] == "regression") == (spec["task"] == "regression")
+        ]
+    metrics = {k: evaluate(v, map(read, rows)) for k, v in nets.items()}
+    print(metrics, flush=True)
+    return dict(synthetic=metrics, identities=[r["identity"] for r in rows])
 
 
 def main():
@@ -22,6 +36,11 @@ def main():
     parser.add_argument("--pool", type=Path)
     parser.add_argument("--tables", type=Path)
     parser.add_argument("--reference", type=Path)
+    parser.add_argument(
+        "--check-context",
+        action="store_true",
+        help="only check label use on mixture validation tables",
+    )
     args = parser.parse_args()
     if args.pool is None and not (args.tables and args.reference):
         parser.error("supply the synthetic pool or a development reference and its tables")
@@ -32,6 +51,8 @@ def main():
     state = torch.load(args.run / "checkpoint.pt", map_location="cpu", weights_only=True)
     plan = state["plan"]
     spec = plan["spec"]
+    if args.check_context and ("mixture" not in spec or args.pool is None or args.tables):
+        parser.error("--check-context requires a mixture run and only the synthetic pool")
     initial = build(spec, "cpu").eval()
     prior = warm_start(initial, args.initial) if args.initial else None
     if prior != plan.get("initial_fingerprint"):
@@ -41,27 +62,39 @@ def main():
         fingerprint != state["fingerprint"]
         or state["step"] != spec["steps"]
         or net.config != initial.config
-        or spec["task"] != "shared"
+        or (args.tables and spec["task"] != "shared")
     ):
-        raise ValueError("expected the final shared checkpoint")
+        raise ValueError("expected a final checkpoint and a shared model for real-table replay")
     del state
-    nets = dict(
-        tabicl=net, initial=initial, kernel=SimilarityLearner("kernel", spec["seed"]).eval()
-    )
+    nets = dict(tabicl=net, initial=initial)
+    if not args.check_context:
+        nets["kernel"] = SimilarityLearner("kernel", spec["seed"]).eval()
     report = dict(
         spec=spec, fingerprint=fingerprint, initial_fingerprint=prior, launch_authorized=False
     )
     if args.pool:
-        _, held = inventory(args.pool, spec["seed"])
-        # Keep the first 1408 tables used in earlier experiments out of this check.
-        rows = held[1408:1792]
-        ids = [r["identity"] for r in rows]
-        if len(rows) != 384 or set(ids) & set(plan["validation"]):
-            raise ValueError("expected untouched synthetic tables")
-        data = [sample(args.pool, r, spec["context"], spec["queries"]) for r in rows]
-        metrics = {k: evaluate(v, data) for k, v in nets.items()}
-        print(metrics, flush=True)
-        report.update(synthetic=metrics, identities=ids)
+
+        def read(row):
+            return sample(args.pool, row, spec["context"], spec["queries"])
+
+        if "mixture" in spec:
+            manifest = mixture_schedule.manifest(args.pool, spec)
+            if (
+                mixture_schedule.digest(manifest) != plan["schedule_sha256"]
+                or json.loads((args.run / "schedule.json").read_bytes()) != manifest
+            ):
+                raise ValueError("changed training schedule")
+            report["schedule_sha256"] = plan["schedule_sha256"]
+            rows = manifest["validation" if args.check_context else "test"]
+        else:
+            _, held = inventory(args.pool, spec["seed"])
+            # Keep the first 1408 tables used in earlier experiments out of this check.
+            rows = held[1408:1792]
+        if args.check_context:
+            report["context"] = mixture_validation.check_context(net, rows, read)
+            print(report["context"]["summary"], flush=True)
+        else:
+            report.update(synthetic_test(nets, rows, spec, plan, read))
     if args.tables:
         result = replay(nets, args.reference, args.tables)
         print(result["paired_comparison"], flush=True)

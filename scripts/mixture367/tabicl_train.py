@@ -5,6 +5,7 @@ import hashlib
 import json
 import math
 import time
+from collections import Counter
 from pathlib import Path
 from statistics import fmean
 
@@ -13,10 +14,13 @@ import torch
 from r0.modules import model
 from r0.modules.episodes import CompactPredictorView
 
+from . import mixture_schedule
 from .similarity_screen import PINS, episode, error, inventory
 
 
 def sample(pool, record, context, queries):
+    if "arm" in record:
+        pool = pool / record["arm"] / "pool"
     view, targets = episode(pool, record, queries)
     if context == view.context_count:
         return view, targets
@@ -107,13 +111,30 @@ def run(pool, out, spec, device="cpu", *, resume=False, stop=None, initial=None)
     ):
         raise ValueError("invalid training configuration")
     net = build(spec, device)
-    train, held = schedule(pool, spec)
+    manifest = None
+    if "mixture" in spec:
+        if initial is not None:
+            raise ValueError("mixture screens require fresh weights to preserve the split")
+        manifest = mixture_schedule.manifest(pool, spec)
+        train, held = manifest["training"], manifest["validation"]
+    else:
+        train, held = schedule(pool, spec)
     plan = dict(
         spec=spec,
-        publication=json.loads(PINS.read_bytes())["native"],
+        publication=manifest["publications"]
+        if manifest
+        else json.loads(PINS.read_bytes())["native"],
         train_order=hashlib.sha256(json.dumps([r["identity"] for r in train]).encode()).hexdigest(),
         validation=[r["identity"] for r in held],
     )
+    schedule_file = out / "schedule.json"
+    if manifest:
+        plan["schedule_sha256"] = mixture_schedule.digest(manifest)
+        if resume and json.loads(schedule_file.read_bytes()) != manifest:
+            raise ValueError("changed training schedule")
+        print(
+            f"stage=data schedule_sha256={plan['schedule_sha256']} tables={len(train)}", flush=True
+        )
     if initial is not None:
         plan["initial_fingerprint"] = warm_start(net, initial)
     optimizer = torch.optim.AdamW(net.parameters(), lr=spec["lr"])
@@ -135,6 +156,8 @@ def run(pool, out, spec, device="cpu", *, resume=False, stop=None, initial=None)
             raise ValueError("invalid checkpoint step")
     else:
         out.mkdir(parents=True)
+        if manifest:
+            schedule_file.write_text(json.dumps(manifest, sort_keys=True, separators=(",", ":")))
     print(
         f"stage=setup parameters={sum(p.numel() for p in net.parameters())} step={start}",
         flush=True,
@@ -143,12 +166,24 @@ def run(pool, out, spec, device="cpu", *, resume=False, stop=None, initial=None)
     def read(record):
         return sample(pool, record, spec["context"], spec["queries"])
 
-    validation = [read(row) for row in held]
+    losses = Counter()
+    counts = Counter()
+
+    def breakdown():
+        return {key: losses[key] / count for key, count in counts.items()}
 
     def record(step, train_loss):
         print(f"stage=validation step={step}", flush=True)
-        metrics = evaluate(net, validation)
-        event = dict(step=step, training_loss=train_loss, metrics=metrics)
+        metrics = evaluate(net, (read(row) for row in held))
+        event = dict(
+            step=step,
+            tables=step * spec["batch"],
+            query_targets=step * spec["batch"] * spec["queries"],
+            training_loss=train_loss,
+            training_means=breakdown(),
+            training_counts=dict(counts),
+            metrics=metrics,
+        )
         print(json.dumps(event), flush=True)
         history.append(event)
         save(
@@ -177,21 +212,33 @@ def run(pool, out, spec, device="cpu", *, resume=False, stop=None, initial=None)
             view, targets = read(train[index])
             loss = objective(net(view), targets, spec["task"])
             (loss / spec["batch"]).backward()
-            total += float(loss.detach())
+            value = float(loss.detach())
+            total += value
+            if view.classes:
+                key = "cross_entropy"
+            else:
+                key = "pinball_per_quantile"
+                if spec["task"] == "regression":
+                    value /= 999
+            losses[key] += value
+            counts[key] += 1
             count += 1
         norm = torch.nn.utils.clip_grad_norm_(net.parameters(), 1, error_if_nonfinite=True)
         optimizer.step()
         if step == 1 or step % 16 == 0 or step in (stop, spec["steps"]):
             peak = torch.cuda.max_memory_allocated(device) / 2**30 if device == "cuda" else None
             memory = f" peak_gib={peak:.3f}" if peak is not None else " device=cpu"
+            by_task = " ".join(f"{key}={value:.6f}" for key, value in breakdown().items())
             print(
-                f"stage=training step={step}/{spec['steps']} loss={total / count:.6f} "
+                f"stage=training step={step}/{spec['steps']} loss={total / count:.6f} {by_task} "
                 f"grad_norm={float(norm):.4f} elapsed={time.monotonic() - tick:.2f}{memory}",
                 flush=True,
             )
         if step % spec["interval"] == 0 or step in (stop, spec["steps"]):
             record(step, total / count)
             total = count = 0
+            counts.clear()
+            losses.clear()
         if step == stop:
             return net
     path = out / "inference.npz"
@@ -208,6 +255,10 @@ def run(pool, out, spec, device="cpu", *, resume=False, stop=None, initial=None)
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--pool", type=Path, required=True)
+    parser.add_argument(
+        "--mixture", help="active arm or weighted blend, --pool points to the S1 root"
+    )
+    parser.add_argument("--data-seed", type=int, help="override training order seed for --mixture")
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--profile", choices=["cpu", "small", "medium", "paper"], default="cpu")
     parser.add_argument(
@@ -225,11 +276,13 @@ def main():
     parser.add_argument("--initial", type=Path, help="start a new stage from a previous NPZ")
     parser.add_argument("--resume", action="store_true")
     args = parser.parse_args()
+    if args.data_seed is not None and not args.mixture:
+        parser.error("--data-seed requires --mixture")
     torch.set_num_threads(1)
     spec = {
         k: v
         for k, v in vars(args).items()
-        if k not in {"pool", "out", "device", "resume", "initial"}
+        if v is not None and k not in {"pool", "out", "device", "resume", "initial"}
     }
     run(args.pool, args.out, spec, args.device, resume=args.resume, initial=args.initial)
 

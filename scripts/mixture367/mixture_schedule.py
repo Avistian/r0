@@ -1,0 +1,135 @@
+"""Model-independent draws from the four active pinned #367 synthetic pools."""
+
+import hashlib
+import json
+from collections import Counter
+
+import numpy as np
+
+from .pilot import ARMS, validate
+from .similarity_screen import PINS
+
+
+def weights(value):
+    """Integer shares, e.g. native=3,history=1. A single arm needs no weight."""
+    result = {}
+    for pair in value.split(","):
+        arm, sep, raw = pair.partition("=")
+        share = int(raw) if sep else 1
+        if arm not in ARMS or arm in result or share <= 0:
+            raise ValueError("use distinct active arms with positive weights")
+        result[arm] = share
+    return {arm: result[arm] for arm in ARMS if arm in result}
+
+
+def read_pools(root):
+    pins = json.loads(PINS.read_bytes())
+    pools = {}
+    for arm in ARMS:
+        pool = root / arm / "pool"
+        if validate(pool, pins[arm])["arm"] != arm:
+            raise ValueError("wrong pool arm")
+        with (pool / "selection.jsonl").open() as stream:
+            rows = [
+                dict(
+                    arm=arm,
+                    **{
+                        k: row[k]
+                        for k in (
+                            "identity",
+                            "sha256",
+                            "source_sha256",
+                            "block",
+                            "task_type",
+                            "active",
+                        )
+                    },
+                )
+                for row in map(json.loads, stream)
+                if row["slot"] is not None
+            ]
+        if len(rows) != 10000 or len({r["source_sha256"] for r in rows}) != len(rows):
+            raise ValueError("unexpected pool inventory")
+        pools[arm] = rows
+    return pools, {a: pins[a] for a in ARMS}
+
+
+def draw(pools, shares, count, seed, seen):
+    """Weighted round robin. Never cycle a short arm or count a shared source twice."""
+    queues = {}
+    for arm in shares:
+        rows = list(pools[arm])
+        np.random.default_rng([seed, ARMS.index(arm)]).shuffle(rows)
+        queues[arm] = rows
+    total = sum(shares.values())
+    credit = Counter()
+    result = []
+    for _ in range(count):
+        credit.update(shares)
+        arm = max(shares, key=credit.__getitem__)
+        credit[arm] -= total
+        while queues[arm]:
+            row = queues[arm].pop()
+            if row["source_sha256"] not in seen:
+                seen.add(row["source_sha256"])
+                result.append(row)
+                break
+        else:
+            raise ValueError(f"insufficient unique {arm} tables for this schedule")
+    return result
+
+
+def eligible(pools, task, blocks):
+    return {
+        arm: [
+            row
+            for row in rows
+            if row["block"] in blocks
+            and (task == "shared" or (task == "regression") == (row["task_type"] == "regression"))
+        ]
+        for arm, rows in pools.items()
+    }
+
+
+def schedule(pools, spec):
+    task = spec["task"]
+    hold = {arm: 1 for arm in ARMS}
+    seen = set()
+    # Reserve both evaluation sets before drawing any training tables.
+    test = draw(eligible(pools, task, [95]), hold, 384, 369, seen)
+    validation = draw(eligible(pools, task, [94]), hold, spec["validation"], 368, seen)
+    shares = weights(spec["mixture"])
+    training = draw(
+        eligible(pools, task, range(86, 94)),
+        shares,
+        spec["steps"] * spec["batch"],
+        spec.get("data_seed", spec["seed"]),
+        seen,
+    )
+    if {r["arm"] for r in training} != set(shares):
+        raise ValueError("too few draws to represent every requested arm")
+    all_rows = training + validation + test
+    for key in ("identity", "sha256"):
+        if len({r[key] for r in all_rows}) != len(all_rows):
+            raise ValueError(f"duplicate table {key} in mixture plan")
+    return dict(training=training, validation=validation, test=test)
+
+
+def digest(value):
+    return hashlib.sha256(
+        json.dumps(value, sort_keys=True, separators=(",", ":")).encode()
+    ).hexdigest()
+
+
+def manifest(root, spec):
+    pools, pins = read_pools(root)
+    splits = schedule(pools, spec)
+    return dict(
+        version=1,
+        publications=pins,
+        context=spec["context"],
+        queries=spec["queries"],
+        batch=spec["batch"],
+        task=spec["task"],
+        **splits,
+    )
