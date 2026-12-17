@@ -9,7 +9,6 @@ import time
 from collections import Counter
 from contextlib import nullcontext
 from pathlib import Path
-from statistics import fmean
 
 import torch
 
@@ -17,7 +16,9 @@ from r0.modules import model
 from r0.modules.episodes import CompactPredictorView
 
 from . import mixture_schedule, nominal
-from .similarity_screen import PINS, episode, error, inventory
+from .mixture_validation import balanced_scores
+from .mixture_validation import evaluate as evaluate
+from .similarity_screen import PINS, episode, inventory
 from .tabicl_recompute import recompute
 
 ENCODINGS = (
@@ -80,21 +81,6 @@ def objective(pred, targets, task):
     loss = model.tabicl_loss(pred, targets)
     # Balance the two losses when a backbone serves both tasks.
     return loss / 999 if task == "shared" and not pred.classes else loss
-
-
-@torch.inference_mode()
-def evaluate(net, data):
-    groups = {}
-    net.eval()
-    for view, targets in data:
-        prediction = net(view)
-        metric = float(error(prediction, targets))
-        if not prediction.classes:
-            metric = math.sqrt(metric)
-        if not math.isfinite(metric):
-            raise ValueError("nonfinite evaluation")
-        groups.setdefault(view.task_type, []).append(metric)
-    return {k: dict(count=len(values), mean=fmean(values)) for k, values in groups.items()}
 
 
 def _label_initialization(net):
@@ -217,6 +203,8 @@ def run(pool, out, spec, device="cpu", *, resume=False, stop=None, initial=None,
         raise ValueError("invalid training configuration")
     if "observation" in spec and "mixture" not in spec:
         raise ValueError("synthetic observations require a mixture")
+    if "validation_mix" in spec and "mixture" not in spec:
+        raise ValueError("balanced validation requires a mixture")
     if "context_stage" in spec and "mixture" not in spec:
         raise ValueError("context stages require a mixture")
     if extend_from is not None and (resume or initial is not None or "mixture" not in spec):
@@ -316,6 +304,11 @@ def run(pool, out, spec, device="cpu", *, resume=False, stop=None, initial=None,
             training_counts=dict(counts),
             metrics=metrics,
         )
+        if manifest and "balanced_validation" in manifest:
+            print(f"stage=validation step={step} panel=balanced-v1", flush=True)
+            event["balanced_validation"] = balanced_scores(
+                net, manifest["balanced_validation"], read
+            )
         if "context_stage" in spec and step > spec["context_stage"][0]:
             boundary, length = spec["context_stage"]
             event["training_context"] = length
@@ -448,6 +441,7 @@ def main():
     parser.add_argument("--lr", type=float, default=0.001)
     parser.add_argument("--interval", type=int, default=64)
     parser.add_argument("--validation", type=int, default=128)
+    parser.add_argument("--validation-mix", choices=["balanced-v1"])
     parser.add_argument("--initial", type=Path, help="start a new stage from a previous NPZ")
     parser.add_argument("--resume", action="store_true")
     parser.add_argument(

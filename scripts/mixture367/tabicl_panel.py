@@ -3,7 +3,6 @@
 import argparse
 import hashlib
 import json
-import math
 from pathlib import Path
 from statistics import fmean
 
@@ -14,6 +13,7 @@ from r0.modules.episodes import Feature, PredictorView, Row
 
 from . import mixture_validation as metrics
 from .mixture_schedule import digest
+from .mixture_validation import relative_skill
 from .tabicl_transfer import load_run
 
 VERSION = "r0-367-diagnostic-v1"
@@ -109,17 +109,6 @@ def example(task, family, draw):
     return PredictorView(
         task, features, support, labels, future, classes, "diagnostic context" if classes else None
     ), targets
-
-
-def relative_skill(loss: float, baseline: float) -> float:
-    """Symmetric, bounded and invariant to the common units of the two losses."""
-    if any(v < 0 or not math.isfinite(v) for v in (loss, baseline)):
-        raise ValueError("expected finite nonnegative losses")
-    scale = max(loss, baseline)
-    if not scale:
-        return 0.0
-    a, b = loss / scale, baseline / scale
-    return (b - a) / (a + b)
 
 
 def summarize(rows):

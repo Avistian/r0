@@ -93,3 +93,58 @@ def check_context(net, rows, read):
         for task, group in groups.items()
     }
     return dict(rows=results, summary=summary, permutations=3)
+
+
+def relative_skill(loss: float, baseline: float) -> float:
+    """Symmetric, bounded and invariant to the common units of the two losses."""
+    if any(v < 0 or not math.isfinite(v) for v in (loss, baseline)):
+        raise ValueError("expected finite nonnegative losses")
+    scale = max(loss, baseline)
+    if not scale:
+        return 0.0
+    a, b = loss / scale, baseline / scale
+    return (b - a) / (a + b)
+
+
+@torch.inference_mode()
+def evaluate(net, data):
+    groups = {}
+    net.eval()
+    for view, targets in data:
+        prediction = net(view)
+        metric = float(error(prediction, targets))
+        if not prediction.classes:
+            metric = math.sqrt(metric)
+        if not math.isfinite(metric):
+            raise ValueError("nonfinite evaluation")
+        groups.setdefault(view.task_type, []).append(metric)
+    return {k: dict(count=len(values), mean=fmean(values)) for k, values in groups.items()}
+
+
+@torch.inference_mode()
+def balanced_scores(net, rows, read):
+    """Report each of the 12 cells separately from the original validation loss."""
+    net.eval()
+    cells = defaultdict(list)
+    for row in rows:
+        view, targets = read(row)
+        if view.task_type != row["effective_task"]:
+            raise ValueError("unexpected task in balanced validation")
+        pred = net(view)
+        if pred.query_ids != view.query_ids or pred.classes != view.classes:
+            raise ValueError("unexpected prediction order in balanced validation")
+        score = relative_skill(metric(pred, targets), constant_error(view, targets, pred))
+        cells[row["arm"], view.task_type].append(score)
+    arms = sorted({arm for arm, _ in cells})
+    tasks = ("binary", "multiclass", "regression")
+    if len(arms) != 4 or len(cells) != 12 or any(len(v) != 8 for v in cells.values()):
+        raise ValueError("incomplete balanced validation")
+    values = {a: {t: fmean(cells[a, t]) for t in tasks} for a in arms}
+    by_task = {t: fmean(values[a][t] for a in arms) for t in tasks}
+    return dict(
+        tables=len(rows),
+        task=by_task,
+        source={a: fmean(v.values()) for a, v in values.items()},
+        macro=fmean(by_task.values()),
+        cells=values,
+    )

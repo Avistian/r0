@@ -132,6 +132,29 @@ def training_context(spec, step):
     return stage[1] if stage and step > stage[0] else spec["context"]
 
 
+def balanced(root, pools, splits):
+    """Eight tasks of each type per source, between validation and transfer in block 94."""
+    seen = {r["source_sha256"] for r in splits["test"]}
+    candidates = draw(eligible(pools, "shared", [94]), {arm: 1 for arm in ARMS}, 768, 368, seen)
+    if candidates[:64] != splits["validation"][:64]:
+        raise ValueError("unexpected balanced validation prefix")
+    counts = Counter()
+    rows = []
+    for r in candidates[64:]:
+        n = class_count(root, r)
+        task = "regression" if not n else "binary" if n == 2 else "multiclass"
+        key = r["arm"], task
+        if counts[key] < 8:
+            rows.append(dict(r, effective_task=task))
+            counts[key] += 1
+            if len(rows) == 96:
+                break
+    combined = rows + splits["training"] + candidates[:64] + splits["test"]
+    if len(rows) != 96 or len({r["source_sha256"] for r in combined}) != len(combined):
+        raise ValueError("expected 96 independent balanced validation tables")
+    return rows
+
+
 def replace_aliases(root, pools, spec, splits, flagged, rejected):
     """Keep the original v3 draw positions. Fill holes from the opposite end of the same queue."""
     spare = defaultdict(deque)
@@ -200,7 +223,7 @@ def replace_aliases(root, pools, spec, splits, flagged, rejected):
             raise ValueError(f"duplicated {field} after replacement")
 
 
-def manifest(root, spec):
+def manifest(root, spec, *, validation_extension=0):
     stage = spec.get("context_stage")
     if "observation" in spec and (
         spec["observation"] not in POLICIES or spec.get("schedule_version") not in (3, 4)
@@ -241,13 +264,29 @@ def manifest(root, spec):
         )
         return True
 
-    splits = schedule(pools, spec, reject=reject if version >= 3 else None)
+    draw_spec = dict(spec, validation=spec["validation"] + validation_extension)
+    splits = schedule(pools, draw_spec, reject=reject if version >= 3 else None)
     if version == 4:
         replace_aliases(root, pools, spec, splits, flagged, rejected)
     if version >= 3:
         splits["rejected"] = rejected
+    if "validation_mix" in spec:
+        if (
+            spec["validation_mix"] != "balanced-v1"
+            or version != 4
+            or spec["task"] != "shared"
+            or spec["validation"] != 64
+        ):
+            raise ValueError("balanced-v1 requires the shared schedule v4 and 64 validation tables")
+        splits["validation_mix"] = spec["validation_mix"]
+        splits["balanced_validation"] = balanced(root, pools, splits)
     if version >= 2:
-        for rows in (splits["training"], splits["validation"], splits["test"]):
+        for rows in (
+            splits["training"],
+            splits["validation"],
+            splits["test"],
+            splits.get("balanced_validation", []),
+        ):
             for record in rows:
                 if record["arm"] == "equal-weight":
                     record["vocabulary"] = "declared"
@@ -271,7 +310,11 @@ def extra_validation(root, spec, original, count, *, skip=0):
     if type(skip) is not int or skip < 0:
         raise ValueError("expected a nonnegative validation offset")
     n = spec["validation"]
-    extended = manifest(root, dict(spec, validation=n + skip + count))
+    extended = manifest(root, spec, validation_extension=skip + count)
     if dict(extended, validation=extended["validation"][:n]) != original:
         raise ValueError("validation extension would change the original schedule")
-    return extended["validation"][n + skip :]
+    extra = extended["validation"][n + skip :]
+    ids = {r["source_sha256"] for r in original.get("balanced_validation", [])}
+    if any(r["source_sha256"] in ids for r in extra):
+        raise ValueError("transfer tables overlap balanced validation")
+    return extra
