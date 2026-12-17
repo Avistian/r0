@@ -16,7 +16,7 @@ import torch
 from r0.modules import model
 from r0.modules.episodes import CompactPredictorView
 
-from . import mixture_schedule
+from . import mixture_schedule, nominal
 from .similarity_screen import PINS, episode, error, inventory
 from .tabicl_recompute import recompute
 
@@ -203,6 +203,8 @@ def run(pool, out, spec, device="cpu", *, resume=False, stop=None, initial=None,
         or min(spec[k] for k in ("batch", "steps", "validation", "interval")) < 1
     ):
         raise ValueError("invalid training configuration")
+    if "observation" in spec and "mixture" not in spec:
+        raise ValueError("synthetic observations require a mixture")
     if "context_stage" in spec and "mixture" not in spec:
         raise ValueError("context stages require a mixture")
     if extend_from is not None and (resume or initial is not None or "mixture" not in spec):
@@ -338,6 +340,8 @@ def run(pool, out, spec, device="cpu", *, resume=False, stop=None, initial=None,
         for offset in range(spec["batch"]):
             index = ((step - 1) * spec["batch"] + offset) % len(train)
             view, targets = read(train[index], context)
+            if spec.get("observation") == "nominal-v1":
+                view = nominal.observe(view, index)
             with recompute(net) if spec.get("checkpoint_activations") else nullcontext():
                 loss = objective(net(view), targets, spec["task"])
                 (loss / spec["batch"]).backward()
@@ -392,6 +396,11 @@ def main():
         choices=(1, 2, 3),
         type=int,
         help="2 (default) uses declared Equal-weight classes. 3 also screens training contexts.",
+    )
+    parser.add_argument(
+        "--observation",
+        choices=("nominal-v1",),
+        help="sample categorical features on synthetic training tables only (schedule 3)",
     )
     parser.add_argument("--data-seed", type=int, help="override training order seed for --mixture")
     parser.add_argument("--out", type=Path, required=True)

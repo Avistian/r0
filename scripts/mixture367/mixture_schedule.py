@@ -133,6 +133,10 @@ def training_context(spec, step):
 
 def manifest(root, spec):
     stage = spec.get("context_stage")
+    if "observation" in spec and (
+        spec["observation"] != "nominal-v1" or spec.get("schedule_version") != 3
+    ):
+        raise ValueError("nominal-v1 observations require schedule v3")
     if stage is not None and (
         spec.get("schedule_version") not in (2, 3)
         or type(stage) is not list
@@ -175,6 +179,7 @@ def manifest(root, spec):
         batch=spec["batch"],
         task=spec["task"],
         **({"context_stage": stage} if stage else {}),
+        **({"observation": spec["observation"]} if "observation" in spec else {}),
         **splits,
     )
 
