@@ -133,3 +133,14 @@ def manifest(root, spec):
         task=spec["task"],
         **splits,
     )
+
+
+def extra_validation(root, spec, original, count):
+    """Extend validation without altering the training or reserved test stream."""
+    if type(count) is not int or count < 1:
+        raise ValueError("expected a positive number of additional validation tables")
+    n = spec["validation"]
+    extended = manifest(root, dict(spec, validation=n + count))
+    if dict(extended, validation=extended["validation"][:n]) != original:
+        raise ValueError("validation extension would change the original schedule")
+    return extended["validation"][n:]

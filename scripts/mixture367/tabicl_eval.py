@@ -41,7 +41,14 @@ def main():
         action="store_true",
         help="only check label use on mixture validation tables",
     )
+    parser.add_argument(
+        "--extra-validation",
+        type=int,
+        help="run --check-context only on this many additional validation tables",
+    )
     args = parser.parse_args()
+    if args.extra_validation is not None and (not args.check_context or args.extra_validation < 1):
+        parser.error("--extra-validation requires --check-context and a positive count")
     if args.pool is None and not (args.tables and args.reference):
         parser.error("supply the synthetic pool or a development reference and its tables")
     if bool(args.tables) != bool(args.reference):
@@ -86,6 +93,11 @@ def main():
                 raise ValueError("changed training schedule")
             report["schedule_sha256"] = plan["schedule_sha256"]
             rows = manifest["validation" if args.check_context else "test"]
+            if args.extra_validation is not None:
+                rows = mixture_schedule.extra_validation(
+                    args.pool, spec, manifest, args.extra_validation
+                )
+                report["extra_validation_sha256"] = mixture_schedule.digest(rows)
         else:
             _, held = inventory(args.pool, spec["seed"])
             # Keep the first 1408 tables used in earlier experiments out of this check.

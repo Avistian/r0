@@ -176,3 +176,27 @@ def test_permutation_breaks_row_label_pairs_only() -> None:
     assert report["summary"]["binary"]["aligned"] == 0
     assert report["summary"]["binary"]["shuffled"] > 0.5
     assert report["summary"]["binary"]["aligned_wins"] == 1
+
+
+def test_extra_validation_preserves_original_exposure(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def read_pools(root: Path) -> Any:
+        assert root == tmp_path
+        return pools(), {"fixture": "v1"}
+
+    monkeypatch.setattr(scheduler, "read_pools", read_pools)
+    spec = config()
+    manifest = scheduler.manifest(tmp_path, spec)
+    extra = scheduler.extra_validation(tmp_path, spec, manifest, 12)
+    assert len(extra) == 12
+    assert Counter(row["arm"] for row in extra) == {k: 3 for k in scheduler.ARMS}
+    excluded = {
+        r["source_sha256"] for key in ("training", "validation", "test") for r in manifest[key]
+    }
+    assert not excluded.intersection(row["source_sha256"] for row in extra)
+    assert all(r["block"] == 94 for r in extra)
+    with pytest.raises(ValueError, match="original schedule"):
+        scheduler.extra_validation(tmp_path, spec, dict(manifest, training=[]), 12)
+    with pytest.raises(ValueError, match="positive"):
+        scheduler.extra_validation(tmp_path, spec, manifest, 0)

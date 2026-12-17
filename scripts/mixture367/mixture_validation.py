@@ -2,7 +2,7 @@
 
 import math
 from collections import defaultdict
-from statistics import fmean
+from statistics import fmean, median
 
 import numpy as np
 import torch
@@ -44,6 +44,14 @@ def metric(prediction, targets):
     return value if prediction.classes else math.sqrt(value)
 
 
+def query_spread(prediction):
+    """Variation across queries, in total variation or units of context target std."""
+    values = prediction.values
+    if prediction.classes:
+        return float((values - values.mean(0)).abs().sum(1).mean() / 2)
+    return float(values.std(correction=0) / prediction.target_scale)
+
+
 @torch.inference_mode()
 def check_context(net, rows, read):
     """Take a callable predictor and a table reader, independent of model architecture."""
@@ -60,6 +68,7 @@ def check_context(net, rows, read):
             identity=row["identity"],
             task=view.task_type,
             aligned=aligned,
+            spread=query_spread(prediction),
             constant=constant_error(view, targets, prediction),
             shuffled=permuted,
         )
@@ -68,6 +77,7 @@ def check_context(net, rows, read):
     summary = {
         task: dict(
             count=len(group),
+            median_spread=median(r["spread"] for r in group),
             constant=fmean(r["constant"] for r in group),
             aligned=fmean(r["aligned"] for r in group),
             shuffled=fmean(r["shuffled"] for r in group),
