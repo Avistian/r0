@@ -41,6 +41,22 @@ consumed task and query counts and update number.
 Only update 2,500 decides the pilot. Compare the same dataset IDs, split
 hashes, source hashes and baseline losses before comparing arms.
 
+For a completed full run, set `RUN` to the directory containing
+`measurement.json`. Score the full series with one command.
+
+```bash
+PYTHONPATH=src python scripts/mixture367/evaluate_arena.py \
+  --tables "$TABLES" --arm "$ARM" --run "$RUN"
+```
+
+Fresh v2 runs retain the exact initial weights before any update or
+source consumption. The CPU evaluator writes `score-0.json` first, then
+reports for 625, 1250, 1875 and 2500. Legacy v1 runs have four reports.
+The evaluator checks run ID, step and manifest hash. An incomplete panel
+allows the remaining evaluations to run and leaves the command with exit
+code 1. Existing reports are never overwritten. The timing probe stays
+at one checkpoint after 200 updates.
+
 ## Reading the result
 
 - A new NumPy generator seeded with 367 permutes positional indices once

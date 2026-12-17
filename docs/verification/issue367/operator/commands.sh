@@ -87,15 +87,9 @@ decide() { python "$K/decide.py" "$WORK/$1.json" --out "$WORK/$1-result.json" &&
 # for arm in history nine-wide equal-weight; do pool "$arm" "$POOLS" --dry-run || break; done
 # for arm in history nine-wide equal-weight; do paid pool "$arm" "$POOLS" --execute || break; done
 
-# Score every checkpoint on local CPU. Expect four reports per arm.
+# Score v2 initialization and all four trained checkpoints on local CPU.
 score() {
-  local arm=$1 out=$2 step paths
-  for step in 625 1250 1875 2500; do
-    paths=("$out"/training/checkpoints/step-"$(printf '%08d' "$step")"-*)
-    [[ ${#paths[@]} == 1 && -d ${paths[0]} ]] || return 1
-    python "$K/evaluate_arena.py" --tables "$TABLES" --arm "$arm" --device cpu \
-      --checkpoint "${paths[0]}" --out "$out/score-$step.json" || return 1
-  done
+  python "$K/evaluate_arena.py" --tables "$TABLES" --arm "$1" --device cpu --run "$2"
 }
 # One approved full run followed by local scoring and cost entry.
 screen_arm() {

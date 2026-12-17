@@ -309,3 +309,70 @@ def test_robust_companion_for_nearly_tied_baselines() -> None:
     assert summary["median_skill"] == 0.5
     assert summary["win_rate_vs_simple"] == pytest.approx(2 / 3)
     assert summary["min_baseline_gap"] == pytest.approx(1e-6)
+
+
+def test_full_run_scores_initial_weights_and_keeps_incomplete_series(tmp_path: Path) -> None:
+    import hashlib
+    import json
+    from dataclasses import asdict
+    from typing import Any
+
+    from r0.modules import training
+    from r0.modules.training.lib.checkpoints import save_checkpoint
+
+    config = model.LearnerConfig(
+        max_context=512, max_queries=512, execution_profile="a100-context-v2"
+    )
+    learner = model.TinyLearner(config, rng=torch.Generator().manual_seed(36701))
+    initial = model.weight_fingerprint(learner)
+    labels = [i % 2 for i in range(748)]
+    _write(tmp_path / "46913.parquet", dict(x=labels, y=labels, z=labels, w=labels, target=labels))
+    cli = runpy.run_path("scripts/mixture367/evaluate_arena.py")
+    args = ["--tables", str(tmp_path), "--run", str(tmp_path), "--arm", "native"]
+    records: list[dict[str, Any]] = []
+    steps = [0, 625, 1250, 1875, 2500]
+    for step in steps:
+        path = save_checkpoint(
+            tmp_path / "training/checkpoints",
+            dict(
+                steps=step,
+                tasks=4 * step,
+                examples=4096 * step,
+                run_id="fixture",
+                model=learner.state_dict(),
+                config=asdict(training.TrainingConfig(model=config, seed=36701, max_steps=2500)),
+            ),
+        )
+        digest = hashlib.sha256((path / "manifest.json").read_bytes()).hexdigest()
+        (path / "published.json").write_text(json.dumps(dict(step=step, manifest=digest)))
+        records.append(
+            dict(step=step, path="run/training/checkpoints/" + path.name, manifest_sha256=digest)
+        )
+        with torch.no_grad():
+            learner.class_output.bias[0].add_(1)
+    measurement = tmp_path / "measurement.json"
+    run = dict(
+        status="COMPLETED",
+        probe=False,
+        steps=2500,
+        arm="native",
+        run_id="fixture",
+        execution_profile=config.execution_profile,
+        checkpoints=records,
+    )
+    measurement.write_text(json.dumps(dict(run, checkpoints=records[1:])))
+    with pytest.raises(ValueError, match="checkpoint series"):
+        cli["main"](args)
+    measurement.write_text(json.dumps(dict(run, run_id="different")))
+    with pytest.raises(ValueError, match="measured run"):
+        cli["main"](args)
+    measurement.write_text(json.dumps(run))
+    assert cli["main"](args) == 1
+    reports = [json.loads((tmp_path / f"score-{step}.json").read_bytes()) for step in steps]
+    assert [r["step"] for r in reports] == steps
+    assert all(r["status"] == "INCOMPLETE" and r["overall"]["count"] == 1 for r in reports)
+    assert reports[0]["weights_sha256"] == initial
+    assert reports[0]["tasks"] == reports[0]["examples"] == 0
+    assert reports[0]["weights_sha256"] != reports[-1]["weights_sha256"]
+    with pytest.raises(FileExistsError):
+        cli["main"](args)

@@ -121,7 +121,8 @@ the #34 admission decision and the separate S2 authorization externally.
 
 The 200-update probe permits batch 4 or 8. The deciding run uses 2,500
 updates at batch 4. Both use the small 512-slot profile, AdamW, peak
-0.001, linear cooldown, weight decay 0.01 and gradient clipping at 1.
+0.0003, warmup and cosine decay, weight decay 0.01 and gradient clipping at 1.
+The full run saves the untrained model at step 0 for local comparison.
 The training adapter retains updates 625, 1,250, 1,875 and 2,500 outside
 ordinary two-checkpoint rotation. Only 2,500 decides. Keep each run
 in a fresh directory. The CPU restart test exercises recovery from

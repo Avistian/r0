@@ -327,6 +327,13 @@ def run(
     started = time.monotonic()
     try:
         label(trainer)
+        if not records and config.max_steps != 200:
+            # Evaluation only. No source consumption or resumable update at initialization.
+            records.append(checkpoint(trainer))
+            progress(
+                f"pilot_initial_checkpoint arm={packet['arm']} seed={config.seed} step=0 "
+                f"manifest={records[0]['manifest_sha256']}"
+            )
         for step in range(previous + 1, config.max_steps + 1):
             trainer.budget.check()
             live.update(trainer, step)

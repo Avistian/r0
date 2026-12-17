@@ -201,8 +201,9 @@ def retained(out, measurement, source, trace, config):
         and config.get("stage_a_peak_gib") == measurement["stage_a_peak_gib"],
         "wrong pilot settings",
     )
+    first = 0 if v2 and not measurement["probe"] else cadence
     require(
-        [step for step, _, _ in trace] == list(range(cadence, steps + 1, cadence)),
+        [step for step, _, _ in trace] == list(range(first, steps + 1, cadence)),
         "missing checkpoint boundary",
     )
     folder = out / "training/checkpoints"
