@@ -10,7 +10,7 @@ import torch
 
 from r0.modules import comparison, model
 
-from . import mixture_schedule, mixture_validation, tabicl_queries
+from . import mixture_schedule, mixture_validation, tabicl_queries, tabicl_specialists
 from .evaluate_arena import PANEL
 from .similarity_replay import measure
 from .tabicl_train import build, sample, training_order
@@ -29,7 +29,7 @@ def load_run(run: Path) -> tuple[model.TabICLv2, dict[str, Any], dict[str, Any]]
         or len(plan["training"]) != spec["batch"] * spec["steps"]
     ):
         raise ValueError("expected a completed shared mixture run with its exact schedule")
-    net = model.load_tabicl(run / "inference.npz").eval()
+    net = tabicl_specialists.load(run, spec)
     digest = model.weight_fingerprint(net)
     original = build(spec, "cpu")
     original.load_state_dict(state["model"])

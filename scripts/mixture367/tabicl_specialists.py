@@ -1,0 +1,75 @@
+"""Two independently trained checkpoints. Each table sees only its task's transformer."""
+
+import torch
+
+from r0.modules import model
+
+TASKS = ("classification", "regression")
+
+
+class Specialists(torch.nn.Module):
+    def __init__(self, classification, regression):
+        super().__init__()
+        if (classification.config.task, regression.config.task) != TASKS:
+            raise ValueError("expected separate classification and regression checkpoints")
+        self.classification = classification
+        self.regression = regression
+        self.config = {task: getattr(self, task).config for task in TASKS}
+
+    def select(self, view):
+        return self.classification if view.classes else self.regression
+
+    def forward(self, view):
+        return self.select(view)(view)
+
+
+def build(spec, device, builder):
+    if spec["task"] != "shared" or not spec.get("mixture"):
+        raise ValueError("separate checkpoints require a shared mixture schedule")
+    return Specialists(*(builder(dict(spec, task=t, separate_tasks=False), device) for t in TASKS))
+
+
+def load(run, spec):
+    if spec.get("separate_tasks"):
+        return Specialists(*(model.load_tabicl(run / f"{task}.npz") for task in TASKS)).eval()
+    return model.load_tabicl(run / "inference.npz").eval()
+
+
+def export(run, spec, net):
+    models = (
+        {t: getattr(net, t) for t in TASKS} if isinstance(net, Specialists) else {"inference": net}
+    )
+    for name, predictor in models.items():
+        path = run / f"{name}.npz"
+        if not path.exists():
+            model.save_tabicl(predictor, path)
+    restored = load(run, spec)
+    if restored.config != net.config or model.weight_fingerprint(
+        restored
+    ) != model.weight_fingerprint(net):
+        raise ValueError("different saved inference checkpoint")
+
+
+def batches(net, training, step, size):
+    """Keep the original table order and normalize each task's gradient separately."""
+    indices = [((step - 1) * size + i) % len(training) for i in range(size)]
+    if not isinstance(net, Specialists):
+        return [(i, net, size) for i in indices]
+    kinds = [training[i]["task_type"] == "regression" for i in indices]
+    regressions = sum(kinds)
+    return [
+        (i, net.regression, regressions) if flag else (i, net.classification, size - regressions)
+        for i, flag in zip(indices, kinds, strict=True)
+    ]
+
+
+def clip(net):
+    # With set_to_none=True, AdamW skips every absent task, including its
+    # momentum, weight decay, and step counter. Clipping is independent too.
+    models = (net.classification, net.regression) if isinstance(net, Specialists) else (net,)
+    norms = [
+        torch.nn.utils.clip_grad_norm_(m.parameters(), 1, error_if_nonfinite=True)
+        for m in models
+        if any(p.grad is not None for p in m.parameters())
+    ]
+    return torch.stack(norms).max()

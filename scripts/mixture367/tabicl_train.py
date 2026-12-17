@@ -1,10 +1,9 @@
-"""Local synthetic-only training and evaluation of one TabICLv2 checkpoint."""
+"""Synthetic-only training and evaluation of shared or separate TabICLv2 checkpoints."""
 
 import argparse
 import hashlib
 import io
 import json
-import math
 import time
 from collections import Counter
 from contextlib import nullcontext
@@ -15,10 +14,11 @@ import torch
 from r0.modules import model
 from r0.modules.episodes import CompactPredictorView
 
-from . import mixture_schedule, nominal
+from . import mixture_schedule, nominal, tabicl_specialists
 from .mixture_validation import balanced_scores
 from .mixture_validation import evaluate as evaluate
 from .similarity_screen import PINS, episode, inventory
+from .tabicl_initialization import initialize
 from .tabicl_recompute import recompute
 
 ENCODINGS = (
@@ -83,53 +83,9 @@ def objective(pred, targets, task):
     return loss / 999 if task == "shared" and not pred.classes else loss
 
 
-def _label_initialization(net):
-    """Give the last attention layer and heads a common basis for the context labels."""
-    last = net.icl[-1]
-    d = last.v.weight.shape[0]
-    tasks = [head for head in (net.classification, net.regression) if head is not None]
-    vectors = [head.late.weight.reshape(-1, d) for head in tasks]
-    labels = torch.cat(vectors)
-    basis = torch.linalg.qr((labels - labels.mean(1, keepdim=True)).T, mode="reduced").Q
-    projection = basis @ basis.T
-    # Match queries and keys in the orthogonal complement. Pass the label
-    # coordinates through the value branch. All projections remain trainable.
-    last.q.weight.sub_(last.q.weight @ projection)
-    last.k.weight.copy_(last.q.weight)
-    last.v.weight.copy_(projection)
-    last.out.weight.copy_(projection)
-    eye = torch.eye(d)
-    for task, embedding, axes in zip(
-        tasks, vectors, basis.T.split([len(v) for v in vectors]), strict=True
-    ):
-        embedding.copy_(axes * math.sqrt(d))
-        # GELU(x) - GELU(-x) = x, giving a linear decoder at initialization.
-        task.head[0].weight.copy_(torch.cat((eye, -eye)))
-        factor = 4.0 if task is net.classification else 1.0
-        decoder = axes * (factor / math.sqrt(d))
-        task.head[-1].weight.copy_(torch.cat((decoder, -decoder), dim=1))
-
-
-@torch.no_grad()
-def initialize(net, mode):
-    """Adjust initial weights only. No weights are frozen or tied during training."""
-    if mode == "default":
-        return
-    if mode not in ("zero", "scaled", "aligned", "labels"):
-        raise ValueError("unknown initialization")
-    factor = 0.0 if mode == "zero" else 0.1
-    columns = [block for layer in net.column for block in (layer.summarize, layer.broadcast)]
-    for block in (*columns, *net.row, *net.icl):
-        block.out.weight.mul_(factor)
-        block.ff[-1].weight.mul_(factor)
-    if mode in ("aligned", "labels"):
-        for block in net.icl:
-            block.k.weight.copy_(block.q.weight)
-    if mode == "labels":
-        _label_initialization(net)
-
-
 def build(spec, device):
+    if spec.get("separate_tasks"):
+        return tabicl_specialists.build(spec, device, build)
     config = model.TabICLv2Config(
         task=spec["task"], profile=spec["profile"], encoding=spec.get("encoding", "rank")
     )
@@ -342,14 +298,15 @@ def run(pool, out, spec, device="cpu", *, resume=False, stop=None, initial=None,
             print(f"stage=training step={step} context={context}", flush=True)
         net.train()
         optimizer.zero_grad(set_to_none=True)
-        for offset in range(spec["batch"]):
-            index = ((step - 1) * spec["batch"] + offset) % len(train)
+        for index, predictor, divisor in tabicl_specialists.batches(
+            net, train, step, spec["batch"]
+        ):
             view, targets = read(train[index], context)
             if "observation" in spec:
                 view = nominal.apply(view, index, spec["observation"])
-            with recompute(net) if spec.get("checkpoint_activations") else nullcontext():
-                loss = objective(net(view), targets, spec["task"])
-                (loss / spec["batch"]).backward()
+            with recompute(predictor) if spec.get("checkpoint_activations") else nullcontext():
+                loss = objective(predictor(view), targets, spec["task"])
+                (loss / divisor).backward()
             value = float(loss.detach())
             total += value
             if view.classes:
@@ -361,7 +318,7 @@ def run(pool, out, spec, device="cpu", *, resume=False, stop=None, initial=None,
             losses[key] += value
             counts[key] += 1
             count += 1
-        norm = torch.nn.utils.clip_grad_norm_(net.parameters(), 1, error_if_nonfinite=True)
+        norm = tabicl_specialists.clip(net)
         optimizer.step()
         if step == 1 or step % 16 == 0 or step in (stop, spec["steps"]):
             peak = torch.cuda.max_memory_allocated(device) / 2**30 if device == "cuda" else None
@@ -379,14 +336,7 @@ def run(pool, out, spec, device="cpu", *, resume=False, stop=None, initial=None,
             losses.clear()
         if step == stop:
             return net
-    path = out / "inference.npz"
-    if not path.exists():
-        model.save_tabicl(net, path)
-    restored = model.load_tabicl(path)
-    if restored.config != net.config or model.weight_fingerprint(
-        restored
-    ) != model.weight_fingerprint(net):
-        raise ValueError("different saved inference checkpoint")
+    tabicl_specialists.export(out, spec, net)
     return net
 
 
@@ -408,6 +358,12 @@ def main():
         help="sample categorical features on synthetic training tables only (schedule 3 or 4)",
     )
     parser.add_argument("--encoding", choices=ENCODINGS)
+    parser.add_argument(
+        "--separate-tasks",
+        action="store_true",
+        default=None,
+        help="train two independent transformers on a common schedule",
+    )
     parser.add_argument("--data-seed", type=int, help="override training order seed for --mixture")
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--profile", choices=["cpu", "small", "medium", "paper"], default="cpu")

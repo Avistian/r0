@@ -1,0 +1,123 @@
+"""The paper-shaped baseline uses separate transformer weights for the two task types."""
+
+import json
+import sys
+from importlib import import_module
+from pathlib import Path
+from typing import Any
+
+import pytest
+import torch
+
+from r0.modules import model
+from r0.modules.episodes import Feature, PredictorView, Row
+
+sys.path.insert(0, str(Path(__file__).parents[2] / "scripts"))
+train = import_module("mixture367.tabicl_train")
+transfer = import_module("mixture367.tabicl_transfer")
+
+
+def settings() -> dict[str, Any]:
+    return dict(
+        mixture="native",
+        schedule_version=3,
+        task="shared",
+        profile="cpu",
+        init="labels",
+        seed=36701,
+        context=16,
+        queries=4,
+        batch=4,
+        steps=3,
+        validation=2,
+        lr=0.0005,
+        interval=1,
+        separate_tasks=True,
+    )
+
+
+def example(kind: str, offset: int, reverse: bool = False) -> tuple[PredictorView, tuple[Any, ...]]:
+    rows = tuple(Row(str(i), (float((i + offset) % 9), float(i % 2))) for i in range(20))
+    features = (Feature("value", "continuous"), Feature("flag", "continuous"))
+    if kind == "classification":
+        labels = tuple("a" if (i + offset) % 9 < 4 else "b" for i in range(20))
+        return PredictorView(
+            "binary", features, rows[:16], labels[:16], rows[16:], ("a", "b"), "fixture"
+        ), labels[16:]
+    sign = -1 if reverse else 1
+    y = tuple(float(sign * (i + offset) % 9) for i in range(20))
+    return PredictorView("regression", features, rows[:16], y[:16], rows[16:], (), None), y[16:]
+
+
+def test_task_routing_is_identical_to_one_ordinary_transformer_per_table() -> None:
+    config = settings()
+    both = train.build(config, "cpu")
+    assert set(both.config) == {"classification", "regression"}
+    for kind in ("classification", "regression"):
+        spec = dict(config, task=kind, separate_tasks=False)
+        single = train.build(spec, "cpu")
+        view, _ = example(kind, 1)
+        assert both.config[kind] == single.config
+        assert single.config.encoding == "rank"
+        assert torch.equal(both(view).raw, single(view).raw)
+        assert single.support is None
+        assert single.readout is None
+        assert single.relative is None
+    with pytest.raises(ValueError, match="shared"):
+        train.build(dict(config, task="classification"), "cpu")
+
+
+def test_task_weights_are_independent_exactly_resumable_and_separately_deployable(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    kinds = ["classification", "regression"] * 2 + ["regression"] * 4 + ["classification"] * 4
+    records = [
+        dict(
+            identity=str(i), arm="native", task_type="regression" if k == "regression" else "binary"
+        )
+        for i, k in enumerate(kinds + ["classification", "regression"])
+    ]
+
+    def schedule(pool: Path, spec: dict[str, Any]) -> Any:
+        return dict(training=records[:12], validation=records[12:], test=[], publications={})
+
+    changed = False
+
+    def sample(pool: Path, row: dict[str, str], context: int, queries: int) -> Any:
+        kind = "regression" if row["task_type"] == "regression" else "classification"
+        return example(kind, int(row["identity"]), changed)
+
+    monkeypatch.setattr(train.mixture_schedule, "manifest", schedule)
+    monkeypatch.setattr(train, "sample", sample)
+    spec = settings()
+    direct = tmp_path / "direct"
+    trained = train.run(tmp_path, direct, spec)
+    pair, plan, metadata = transfer.load_run(direct)
+    assert metadata["spec"] == spec
+    assert plan["training"] == records[:12]
+    assert not (direct / "inference.npz").exists()
+    for kind in ("classification", "regression"):
+        net = model.load_tabicl(direct / f"{kind}.npz")
+        view, _ = example(kind, 4)
+        assert torch.equal(trained(view).raw, net(view).raw)
+        assert torch.equal(pair(view).raw, net(view).raw)
+    resumed = tmp_path / "resumed"
+    train.run(tmp_path, resumed, spec, stop=1)
+    replayed = train.run(tmp_path, resumed, spec, resume=True)
+    assert model.weight_fingerprint(replayed) == model.weight_fingerprint(trained)
+    assert (resumed / "metrics.jsonl").read_bytes() == (direct / "metrics.jsonl").read_bytes()
+    events = list(map(json.loads, (direct / "metrics.jsonl").read_text().splitlines()))
+    assert [r["step"] for r in events] == [0, 1, 2, 3]
+    assert events[-1]["tables"] == 12
+    assert events[-1]["query_targets"] == 48
+    changed = True
+    second = train.run(tmp_path, tmp_path / "other", spec)
+    assert model.weight_fingerprint(trained.classification) == model.weight_fingerprint(
+        second.classification
+    )
+    assert model.weight_fingerprint(trained.regression) != model.weight_fingerprint(
+        second.regression
+    )
+    (direct / "regression.npz").write_bytes((tmp_path / "other/regression.npz").read_bytes())
+    with pytest.raises(ValueError, match="weights differ"):
+        transfer.load_run(direct)
