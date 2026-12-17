@@ -7,6 +7,7 @@ import json
 import math
 import time
 from collections import Counter
+from contextlib import nullcontext
 from pathlib import Path
 from statistics import fmean
 
@@ -17,6 +18,7 @@ from r0.modules.episodes import CompactPredictorView
 
 from . import mixture_schedule
 from .similarity_screen import PINS, episode, error, inventory
+from .tabicl_recompute import recompute
 
 
 def sample(pool, record, context, queries):
@@ -310,8 +312,9 @@ def run(pool, out, spec, device="cpu", *, resume=False, stop=None, initial=None,
         for offset in range(spec["batch"]):
             index = ((step - 1) * spec["batch"] + offset) % len(train)
             view, targets = read(train[index])
-            loss = objective(net(view), targets, spec["task"])
-            (loss / spec["batch"]).backward()
+            with recompute(net) if spec.get("checkpoint_activations") else nullcontext():
+                loss = objective(net(view), targets, spec["task"])
+                (loss / spec["batch"]).backward()
             value = float(loss.detach())
             total += value
             if view.classes:
@@ -374,6 +377,12 @@ def main():
         "--init",
         choices=["default", "zero", "scaled", "aligned", "labels"],
         help="experimental weight initialization for fresh runs, saved in the checkpoint plan",
+    )
+    parser.add_argument(
+        "--checkpoint-activations",
+        action="store_true",
+        default=None,
+        help="recompute column and row stacks in backward to reduce training memory",
     )
     parser.add_argument("--device", choices=["cpu", "cuda"], default="cpu")
     parser.add_argument("--seed", type=int, default=36701)

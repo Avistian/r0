@@ -213,7 +213,7 @@ def test_extra_validation_preserves_original_exposure(
 
 @pytest.mark.usefixtures("fixture_pool")
 def test_extension_matches_uninterrupted_weights_metrics_and_optimizer(tmp_path: Path) -> None:
-    prefix = dict(config(), init="labels")
+    prefix = dict(config(), init="labels", checkpoint_activations=True)
     spec = dict(prefix, steps=4)
     parent, extended, full = [tmp_path / name for name in ("parent", "extended", "full")]
     trainer.run(tmp_path, full, spec)
@@ -265,6 +265,7 @@ def test_extension_rejects_changed_plan_or_unfinished_parent(tmp_path: Path) -> 
         dict(task="regression"),
         dict(init="labels"),
         dict(schedule_version=2),
+        dict(checkpoint_activations=True),
         dict(mixture="native"),
     ):
         with pytest.raises(ValueError, match="original schedule"):

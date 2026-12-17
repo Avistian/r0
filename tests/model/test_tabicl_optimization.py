@@ -102,3 +102,34 @@ def test_query_spread_uses_total_variation_or_standardized_units() -> None:
     y = torch.tensor([[2.0], [6.0]])
     assert validation.query_spread(model.Prediction(("1", "2"), (), y, y, target_scale=4.0)) == 0.5
     assert validation.query_spread(model.Prediction(("1",), (), y[:1], y[:1])) == 0
+
+
+@pytest.mark.parametrize("regression", [False, True])
+def test_activation_recomputation_keeps_gradients_and_restores_layout(regression: bool) -> None:
+    net = build(init="labels")
+    rows = tuple(Row(str(i), tuple(float((i + j) % 7) for j in range(17))) for i in range(20))
+    view = PredictorView(
+        "regression" if regression else "binary",
+        tuple(Feature(str(j), "continuous") for j in range(17)),
+        rows[:16],
+        (-1.0, 1.0) * 8 if regression else ("a", "b") * 8,
+        rows[16:],
+        () if regression else ("a", "b"),
+        None if regression else "declared",
+    )
+    targets: tuple[Target, ...] = (-1.0, 1.0) * 2 if regression else ("a", "b") * 2
+    params = {k: id(p) for k, p in net.named_parameters()}
+    before = net(view)
+    trainer.objective(before, targets, "shared").backward()
+    gradients = {k: p.grad for k, p in net.named_parameters()}
+    net.zero_grad(set_to_none=True)
+    with trainer.recompute(net):
+        after = net(view)
+        trainer.objective(after, targets, "shared").backward()
+    torch.testing.assert_close(before.raw, after.raw, atol=1e-5, rtol=1e-4)
+    torch.testing.assert_close(
+        gradients, {k: p.grad for k, p in net.named_parameters()}, atol=1e-5, rtol=1e-4
+    )
+    with pytest.raises(RuntimeError, match="stop"), trainer.recompute(net):
+        raise RuntimeError("stop")
+    assert params == {k: id(p) for k, p in net.named_parameters()}
