@@ -1,6 +1,7 @@
 """Versioned Muon choices for the standalone transformer experiments."""
 
 import math
+from collections import defaultdict
 
 import torch
 
@@ -71,10 +72,55 @@ def packed_parameters(net):
             yield (value,)
 
 
-class FullMuon(MuonTraining):
-    """Apply PyTorch Muon to all parameters in the v2 layout, including vectors."""
+class FP32Muon(torch.optim.Optimizer):
+    """Apply the v2 quintic to many independent, equally shaped matrices per call."""
 
-    def __init__(self, net, lr, *, cosine_steps):
+    def __init__(self, matrices, lr):
+        super().__init__(matrices, dict(lr=lr, momentum=0.9, weight_decay=0.01))
+        for group in self.param_groups:
+            if any(p.dtype != torch.float32 or p.ndim != 2 for p in group["params"]):
+                raise ValueError("the reference optimizer expects FP32 matrices")
+
+    @staticmethod
+    def orthogonalize(batch):
+        # Form a separate small Gram matrix and Frobenius norm for each parameter.
+        # Accumulating in FP32 also preserves the behavior of very small gradients.
+        tall = batch.shape[1] > batch.shape[2]
+        x = batch.mT if tall else batch
+        x = x / (torch.linalg.vector_norm(x, dim=(1, 2), keepdim=True) + 1e-7)
+        for _ in range(5):
+            gram = torch.bmm(x, x.mT)
+            correction = torch.bmm(2.0315 * gram, gram) - 4.775 * gram
+            x = 3.4445 * x + torch.bmm(correction, x)
+        return x.mT if tall else x
+
+    @torch.no_grad()
+    def step(self):
+        for group in self.param_groups:
+            batches = defaultdict(list)
+            for p in group["params"]:
+                if p.grad is not None:
+                    batches[p.device, p.shape].append(p)
+            beta = group["momentum"]
+            shrink = 1 - group["lr"] * group["weight_decay"]
+            for (_, size), params in batches.items():
+                directions = []
+                for p in params:
+                    state = self.state[p]
+                    if "momentum_buffer" not in state:
+                        state["momentum_buffer"] = torch.zeros_like(p)
+                    history = state["momentum_buffer"].mul_(beta).add_(p.grad)
+                    directions.append(p.grad.add(history, alpha=beta))
+                updates = self.orthogonalize(torch.stack(directions))
+                rate = group["lr"] * 0.2 * math.sqrt(max(size))
+                for p, direction in zip(params, updates.unbind(), strict=True):
+                    p.mul_(shrink).add_(direction, alpha=-rate)
+
+
+class FullMuon(MuonTraining):
+    """Apply Muon to all parameters in the v2 layout, including vectors."""
+
+    def __init__(self, net, lr, *, cosine_steps, fp32=False):
         self.net = net
         self.peak = lr
         self.cosine_steps = cosine_steps
@@ -87,7 +133,9 @@ class FullMuon(MuonTraining):
             value = views[0] if len(group) == 1 else torch.cat(views)
             self.matrices.append(torch.nn.Parameter(value))
         self.groups = {
-            "muon": torch.optim.Muon(
+            "muon": FP32Muon(self.matrices, lr)
+            if fp32
+            else torch.optim.Muon(
                 self.matrices,
                 lr=lr,
                 momentum=0.9,
@@ -128,14 +176,15 @@ class FullMuon(MuonTraining):
 
 def build(net, spec):
     choice = spec.get("optimizer", "adamw")
+    full = choice in ("muon-v2", "muon-v2-fp32")
     if "lr_schedule" in spec and (
-        spec["lr_schedule"] != "cosine" or choice not in ("muon", "muon-v2") or spec["steps"] < 2
+        spec["lr_schedule"] != "cosine" or not (choice == "muon" or full) or spec["steps"] < 2
     ):
         raise ValueError("the cosine schedule requires at least two Muon steps")
-    if choice == "muon-v2":
+    if full:
         if not spec.get("v2_layout") or "lr_schedule" not in spec:
             raise ValueError("muon-v2 requires the v2 layout and cosine schedule")
-        return FullMuon(net, spec["lr"], cosine_steps=spec["steps"])
+        return FullMuon(net, spec["lr"], cosine_steps=spec["steps"], fp32=choice == "muon-v2-fp32")
     if choice == "muon":
         return MuonTraining(
             net, spec["lr"], cosine_steps=spec["steps"] if "lr_schedule" in spec else None

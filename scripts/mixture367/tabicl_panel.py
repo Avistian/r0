@@ -177,10 +177,11 @@ def measure(net):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--run", type=Path, required=True)
+    parser.add_argument("--step", type=int, help="score a retained intermediate snapshot")
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
     torch.set_num_threads(1)
-    net, _, metadata = load_run(args.run)
+    net, _, metadata = load_run(args.run, step=args.step)
     rows = measure(net)
     panel = digest([r["identity"] for r in rows])
     summary = summarize(rows)

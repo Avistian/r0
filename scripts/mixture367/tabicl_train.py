@@ -171,6 +171,7 @@ def run(
     if precision not in ("fp32", "bf16"):
         raise ValueError("unsupported training precision")
     maximum = spec.get("gradient_clip", 1.0)
+    snapshot = tabicl_specialists.snapshot_step(spec, extend_from)
     v2_loss, separate = tabicl_specialists.loss_modes(spec)
     if not 0 < maximum < float("inf"):
         raise ValueError("expected a positive finite gradient limit")
@@ -303,6 +304,8 @@ def run(
             event["context_rows"] = spec["batch"] * (
                 boundary * spec["context"] + (step - boundary) * length
             )
+        if step == snapshot:
+            tabicl_specialists.snapshot(out, spec, net, event)
         print(json.dumps(event), flush=True)
         history.append(event)
         save(
@@ -376,7 +379,7 @@ def run(
                 f"grad_norm={float(norm):.4f} elapsed={time.monotonic() - tick:.2f}{memory}",
                 flush=True,
             )
-        if step % spec["interval"] == 0 or step in (stop, spec["steps"]):
+        if step % spec["interval"] == 0 or step in (stop, snapshot, spec["steps"]):
             record(step, total / count)
             total = count = 0
             counts.clear()
@@ -405,12 +408,7 @@ def main():
         help="sample categorical features on synthetic training tables only (schedule 3 or 4)",
     )
     parser.add_argument("--encoding", choices=ENCODINGS)
-    parser.add_argument(
-        "--separate-tasks",
-        action="store_true",
-        default=None,
-        help="train two independent transformers on a common schedule",
-    )
+    tabicl_specialists.add_arguments(parser)
     parser.add_argument("--data-seed", type=int, help="override training order seed for --mixture")
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--profile", choices=["cpu", "small", "medium", "paper"], default="cpu")
@@ -442,9 +440,7 @@ def main():
     )
     parser.add_argument("--queries", type=int, default=32)
     parser.add_argument("--lr", type=float, default=0.001)
-    parser.add_argument("--optimizer", choices=["adamw", "muon", "muon-v2"])
-    parser.add_argument("--v2-layout", action="store_true", default=None)
-    parser.add_argument("--loss-recipe", choices=["v2"])
+    parser.add_argument("--optimizer", choices=["adamw", "muon", "muon-v2", "muon-v2-fp32"])
     parser.add_argument("--lr-schedule", choices=["cosine"])
     parser.add_argument("--gradient-clip", type=float)
     parser.add_argument("--precision", choices=["fp32", "bf16"])

@@ -67,7 +67,7 @@ def test_task_routing_is_identical_to_one_ordinary_transformer_per_table() -> No
         train.build(dict(config, task="classification"), "cpu")
 
 
-@pytest.mark.parametrize("recipe", ["legacy", "fp32", "bf16"])
+@pytest.mark.parametrize("recipe", ["legacy", "fp32", "bf16", "snapshot"])
 def test_task_weights_are_independent_exactly_resumable_and_separately_deployable(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, recipe: str
 ) -> None:
@@ -101,8 +101,13 @@ def test_task_weights_are_independent_exactly_resumable_and_separately_deployabl
             gradient_clip=10.0,
             checkpoint_activations=True,
         )
-    if recipe == "bf16":
+    if recipe in ("bf16", "snapshot"):
         spec.update(precision="bf16", checkpoint_above=2)
+    if recipe == "snapshot":
+        spec.update(optimizer="muon-v2-fp32", snapshot_step=1, interval=2)
+        for value in (0, 3, 4, True):
+            with pytest.raises(ValueError, match="snapshot"):
+                train.run(tmp_path, tmp_path / "invalid", dict(spec, snapshot_step=value))
     direct = tmp_path / "direct"
     trained = train.run(tmp_path, direct, spec)
     pair, plan, metadata = transfer.load_run(direct)
@@ -115,7 +120,7 @@ def test_task_weights_are_independent_exactly_resumable_and_separately_deployabl
         assert torch.equal(trained(view).raw, net(view).raw)
         assert torch.equal(pair(view).raw, net(view).raw)
     resumed = tmp_path / "resumed"
-    train.run(tmp_path, resumed, spec, stop=1)
+    stopped = train.run(tmp_path, resumed, spec, stop=1)
     replayed = train.run(tmp_path, resumed, spec, resume=True)
     assert model.weight_fingerprint(replayed) == model.weight_fingerprint(trained)
     assert (resumed / "metrics.jsonl").read_bytes() == (direct / "metrics.jsonl").read_bytes()
@@ -123,6 +128,20 @@ def test_task_weights_are_independent_exactly_resumable_and_separately_deployabl
     assert [r["step"] for r in events] == [0, 1, 2, 3]
     assert events[-1]["tables"] == 12
     assert events[-1]["query_targets"] == 48
+    if recipe == "snapshot":
+        earlier, same_plan, info = transfer.load_run(direct, step=1)
+        assert info["step"] == 1
+        assert same_plan == plan
+        assert info["fingerprint"] == events[1]["snapshot_fingerprint"]
+        assert info["fingerprint"] == model.weight_fingerprint(stopped)
+        assert info["fingerprint"] == model.weight_fingerprint(earlier)
+        assert info["fingerprint"] != metadata["fingerprint"]
+        assert info["schedule_sha256"] == metadata["schedule_sha256"]
+        with pytest.raises(ValueError, match="snapshot"):
+            transfer.load_run(direct, step=2)
+        (direct / "step-1/regression.npz").write_bytes((direct / "regression.npz").read_bytes())
+        with pytest.raises(ValueError, match="snapshot"):
+            transfer.load_run(direct, step=1)
     changed = True
     second = train.run(tmp_path, tmp_path / "other", spec)
     assert model.weight_fingerprint(trained.classification) == model.weight_fingerprint(

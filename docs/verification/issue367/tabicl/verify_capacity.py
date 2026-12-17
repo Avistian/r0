@@ -17,6 +17,15 @@ def read(path):
     return json.loads(path.read_bytes())
 
 
+def validation_steps(settings):
+    stop = settings["steps"]
+    steps = set(range(0, stop, settings["interval"]))
+    steps.add(stop)
+    if "snapshot_step" in settings:
+        steps.add(settings["snapshot_step"])
+    return sorted(steps)
+
+
 def check(run, pool, condition="nominal-v1"):
     settings = spec(condition)
     net, plan, meta = load_run(run)
@@ -58,10 +67,39 @@ def check(run, pool, condition="nominal-v1"):
     ):
         assert hashlib.sha256((run / path).read_bytes()).hexdigest() == manifest[path]
     events = list(map(json.loads, (run / "metrics.jsonl").read_text().splitlines()))
-    assert [r["step"] for r in events] == list(
-        range(0, settings["steps"] + 1, settings["interval"])
-    )
+    assert [r["step"] for r in events] == validation_steps(settings)
     assert events[-1]["query_targets"] == measurement["query_targets"]
+    result = dict(
+        revision=app["revision"],
+        measurement=measurement,
+        width=max(r["active"] for r in plan["training"]),
+        history=events,
+        modeled_usd=submission["modeled_usd"],
+        manifest=manifest,
+        **replay(net, plan, settings, pool, events[-1]),
+    )
+    if "snapshot_step" in settings:
+        step = settings["snapshot_step"]
+        [event] = [e for e in events if e["step"] == step]
+        for bundle in bundles:
+            path = f"step-{step}/{bundle}"
+            assert hashlib.sha256((run / path).read_bytes()).hexdigest() == manifest[path]
+        size = sum((run / file).stat().st_size for file in manifest)
+        assert size < 2**30
+        earlier, same, details = load_run(run, step=step)
+        assert same == plan
+        assert details["fingerprint"] == event["snapshot_fingerprint"] != meta["fingerprint"]
+        result["artifact_bytes"] = size
+        result["snapshot"] = dict(
+            step=step,
+            fingerprint=details["fingerprint"],
+            **replay(earlier, same, settings, pool, event),
+        )
+    return result
+
+
+def replay(net, plan, settings, pool, event):
+    print(f"replaying step={event['step']}", flush=True)
 
     def example(row):
         return sample(pool, row, settings["context"], settings["queries"])
@@ -73,24 +111,16 @@ def check(run, pool, condition="nominal-v1"):
                 print(f"validation={i}/64", flush=True)
 
     cpu = evaluate(net, validation())
-    gpu = events[-1]["metrics"]
+    gpu = event["metrics"]
     assert set(cpu) == set(gpu) == {"binary", "multiclass", "regression"}
     for task in cpu:
         assert cpu[task]["count"] == gpu[task]["count"]
         if not math.isclose(cpu[task]["mean"], gpu[task]["mean"], abs_tol=1e-4, rel_tol=1e-4):
             raise ValueError(f"{task} CPU replay differs from saved GPU scores")
-    result = dict(
-        revision=app["revision"],
-        measurement=measurement,
-        cpu=cpu,
-        width=max(r["active"] for r in plan["training"]),
-        history=events,
-        modeled_usd=submission["modeled_usd"],
-        manifest=manifest,
-    )
+    result = dict(cpu=cpu)
     if "balanced_validation" in plan:
         balanced = balanced_scores(net, plan["balanced_validation"], example)
-        expected = events[-1]["balanced_validation"]
+        expected = event["balanced_validation"]
         assert expected["tables"] == balanced["tables"] == 96
         for arm, metrics in balanced["cells"].items():
             for task, metric in metrics.items():

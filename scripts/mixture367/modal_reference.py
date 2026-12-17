@@ -27,7 +27,13 @@ def spec(condition="nominal-v1"):
         raise ValueError("unexpected transformer probe condition")
     if condition in LONGER:
         return dict(
-            spec(LONGER[condition]), steps=2500, interval=250, precision="bf16", checkpoint_above=96
+            spec(LONGER[condition]),
+            steps=2500,
+            interval=250,
+            precision="bf16",
+            checkpoint_above=96,
+            optimizer="muon-v2-fp32",
+            snapshot_step=896,
         )
     if condition in V2_SEEDS:
         return dict(

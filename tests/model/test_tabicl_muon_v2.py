@@ -110,7 +110,13 @@ def test_ten_thousand_tables_keep_the_same_inputs_per_step_and_budget(suffix: st
     previous = probe.spec("v2-896-" + suffix)
     settings = probe.spec("v2-2500-" + suffix)
     assert settings == dict(
-        previous, steps=2500, interval=250, precision="bf16", checkpoint_above=96
+        previous,
+        steps=2500,
+        interval=250,
+        precision="bf16",
+        checkpoint_above=96,
+        optimizer="muon-v2-fp32",
+        snapshot_step=896,
     )
     audit = dict(spec=settings, schedule={"publications": {}}, schedule_sha256="hash")
     plan, _ = probe.plan_run(audit, "commit", False)
@@ -120,6 +126,12 @@ def test_ten_thousand_tables_keep_the_same_inputs_per_step_and_budget(suffix: st
     assert plan["timeout"] == 2100
     assert Decimal("1.98") < Decimal(plan["modeled_usd"]) < 2
     assert probe.exposure(settings) == dict(steps=2500, tables=10000, query_targets=2560000)
-    for key, value in (("steps", 2501), ("precision", "fp32"), ("checkpoint_above", 512)):
+    for key, value in (
+        ("steps", 2501),
+        ("precision", "fp32"),
+        ("checkpoint_above", 512),
+        ("optimizer", "muon-v2"),
+        ("snapshot_step", 1250),
+    ):
         with pytest.raises(ValueError, match="unexpected"):
             probe.plan_run(dict(audit, spec={**settings, key: value}), "commit", True)

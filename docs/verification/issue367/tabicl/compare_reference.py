@@ -91,6 +91,10 @@ def matched(root, name, reference, records):
         meta["step"] = 0
     else:
         meta["extensions"] = data["extensions"]
+        if "step" in data:
+            if data["step"] != meta["spec"].get("snapshot_step"):
+                raise ValueError("unrecognized intermediate checkpoint")
+            meta["step"] = data["step"]
     raw = queries.read(private, meta, data["private_sha256"])
     for row, saved, base in zip(data["rows"], raw, records, strict=True):
         if (

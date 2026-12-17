@@ -7,6 +7,41 @@ from r0.modules import model
 TASKS = ("classification", "regression")
 
 
+def add_arguments(parser):
+    parser.add_argument(
+        "--separate-tasks",
+        action="store_true",
+        default=None,
+        help="train two independent transformers on a common schedule",
+    )
+    parser.add_argument("--loss-recipe", choices=["v2"])
+    parser.add_argument("--v2-layout", action="store_true", default=None)
+    parser.add_argument(
+        "--snapshot-step",
+        type=int,
+        help="retain one intermediate mixture predictor for offline evaluation",
+    )
+
+
+def snapshot_step(spec, extend_from):
+    step = spec.get("snapshot_step")
+    if "snapshot_step" in spec and (
+        type(step) is not int
+        or not 0 < step < spec["steps"]
+        or not spec.get("mixture")
+        or extend_from is not None
+    ):
+        raise ValueError("the snapshot must be an intermediate step of a fresh mixture run")
+    return step
+
+
+def snapshot(run, spec, net, event):
+    path = run / f"step-{event['step']}"
+    path.mkdir(exist_ok=True)
+    export(path, spec, net)
+    event["snapshot_fingerprint"] = model.weight_fingerprint(net)
+
+
 def loss_modes(spec):
     pair = bool(spec.get("v2_layout") and spec.get("separate_tasks"))
     v2 = spec.get("loss_recipe") == "v2"

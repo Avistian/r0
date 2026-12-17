@@ -16,7 +16,9 @@ from .similarity_replay import measure
 from .tabicl_train import build, sample, training_order
 
 
-def load_run(run: Path) -> tuple[model.TabICLv2, dict[str, Any], dict[str, Any]]:
+def load_run(
+    run: Path, *, step: int | None = None
+) -> tuple[model.TabICLv2, dict[str, Any], dict[str, Any]]:
     state = torch.load(run / "checkpoint.pt", map_location="cpu", weights_only=True)
     spec = state["plan"]["spec"]
     plan = json.loads((run / "schedule.json").read_bytes())
@@ -45,6 +47,22 @@ def load_run(run: Path) -> tuple[model.TabICLv2, dict[str, Any], dict[str, Any]]
         schedule_sha256=state["plan"]["schedule_sha256"],
         extensions=state.get("extensions", []),
     )
+    if step is not None:
+        events = [e for e in state["history"] if e["step"] == step]
+        if (
+            type(step) is not int
+            or step != spec.get("snapshot_step")
+            or not 0 < step < state["step"]
+            or len(events) != 1
+            or events[0]["tables"] != step * spec["batch"]
+        ):
+            raise ValueError("no retained snapshot at this step")
+        earlier = tabicl_specialists.load(run / f"step-{step}", spec)
+        fingerprint = model.weight_fingerprint(earlier)
+        if earlier.config != net.config or events[0].get("snapshot_fingerprint") != fingerprint:
+            raise ValueError("snapshot differs from the training record")
+        metadata.update(step=step, fingerprint=fingerprint)
+        return earlier, plan, metadata
     return net, plan, metadata
 
 
@@ -124,6 +142,7 @@ def development(net, tables):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--run", type=Path, required=True)
+    parser.add_argument("--step", type=int, help="score a retained intermediate snapshot")
     parser.add_argument("--out", type=Path, required=True)
     source = parser.add_mutually_exclusive_group(required=True)
     source.add_argument("--pool", type=Path)
@@ -150,7 +169,7 @@ def main():
     if args.tables and any(x is not None for x in options):
         parser.error("development inputs use the fixed local split")
     torch.set_num_threads(1)
-    net, plan, metadata = load_run(args.run)
+    net, plan, metadata = load_run(args.run, step=args.step)
     if args.private_queries:
         saved = json.loads(args.out.read_bytes()) if args.verify else None
         details = tabicl_queries.measure_panel(
