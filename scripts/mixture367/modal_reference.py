@@ -16,7 +16,8 @@ from . import modal_probe, probe_provider
 
 ROOT = modal_probe.ROOT
 V2_SEEDS = {"v2-896-a": 36701, "v2-896-b": 36702}
-CONDITIONS = ("nominal-v1", "equivariant-pairs", "relative", "paper-stage1", *V2_SEEDS)
+LONGER = {"v2-2500-a": "v2-896-a", "v2-2500-b": "v2-896-b"}
+CONDITIONS = ("nominal-v1", "equivariant-pairs", "relative", "paper-stage1", *V2_SEEDS, *LONGER)
 
 
 def spec(condition="nominal-v1"):
@@ -24,6 +25,10 @@ def spec(condition="nominal-v1"):
 
     if condition not in CONDITIONS:
         raise ValueError("unexpected transformer probe condition")
+    if condition in LONGER:
+        return dict(
+            spec(LONGER[condition]), steps=2500, interval=250, precision="bf16", checkpoint_above=96
+        )
     if condition in V2_SEEDS:
         return dict(
             spec("paper-stage1"),

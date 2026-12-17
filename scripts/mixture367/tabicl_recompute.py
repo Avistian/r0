@@ -1,6 +1,6 @@
 """Bound memory during a TabICLv2 pilot update by recomputing activations."""
 
-from contextlib import contextmanager
+from contextlib import contextmanager, nullcontext
 
 import torch
 from torch import nn
@@ -37,3 +37,14 @@ def recompute(net):
         yield
     finally:
         net.column, net.row = columns, rows
+
+
+def activation_context(net, spec, width):
+    """Keep ordinary tables in memory and recompute wide ones during backward."""
+    enabled = spec.get("checkpoint_activations")
+    if "checkpoint_above" in spec:
+        cutoff = spec["checkpoint_above"]
+        if not enabled or type(cutoff) is not int or cutoff < 0:
+            raise ValueError("checkpoint threshold requires activation checkpointing and a width")
+        enabled = width > cutoff
+    return recompute(net) if enabled else nullcontext()

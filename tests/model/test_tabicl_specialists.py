@@ -67,9 +67,9 @@ def test_task_routing_is_identical_to_one_ordinary_transformer_per_table() -> No
         train.build(dict(config, task="classification"), "cpu")
 
 
-@pytest.mark.parametrize("full_muon", [False, True])
+@pytest.mark.parametrize("recipe", ["legacy", "fp32", "bf16"])
 def test_task_weights_are_independent_exactly_resumable_and_separately_deployable(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, full_muon: bool
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, recipe: str
 ) -> None:
     kinds = ["classification", "regression"] * 2 + ["regression"] * 4 + ["classification"] * 4
     records = [
@@ -91,7 +91,7 @@ def test_task_weights_are_independent_exactly_resumable_and_separately_deployabl
     monkeypatch.setattr(train.mixture_schedule, "manifest", schedule)
     monkeypatch.setattr(train, "sample", sample)
     spec = settings()
-    if full_muon:
+    if recipe != "legacy":
         spec.update(
             init="default",
             v2_layout=True,
@@ -101,6 +101,8 @@ def test_task_weights_are_independent_exactly_resumable_and_separately_deployabl
             gradient_clip=10.0,
             checkpoint_activations=True,
         )
+    if recipe == "bf16":
+        spec.update(precision="bf16", checkpoint_above=2)
     direct = tmp_path / "direct"
     trained = train.run(tmp_path, direct, spec)
     pair, plan, metadata = transfer.load_run(direct)
@@ -132,3 +134,31 @@ def test_task_weights_are_independent_exactly_resumable_and_separately_deployabl
     (direct / "regression.npz").write_bytes((tmp_path / "other/regression.npz").read_bytes())
     with pytest.raises(ValueError, match="weights differ"):
         transfer.load_run(direct)
+
+
+def test_checkpoint_only_the_wider_tables_and_preserve_legacy_behavior() -> None:
+    config = settings()
+    model_pair = train.build(config, "cpu")
+    net = model_pair.classification
+    columns, rows = net.column, net.row
+    enabled = dict(config, checkpoint_activations=True)
+    limited = dict(enabled, checkpoint_above=96)
+    for spec, width, expected in (
+        (config, 512, False),
+        (enabled, 1, True),
+        (limited, 96, False),
+        (limited, 97, True),
+        (limited, 512, True),
+    ):
+        with train.activation_context(net, spec, width):
+            assert (net.column is not columns) == expected
+            assert (net.row is not rows) == expected
+        assert net.column is columns
+        assert net.row is rows
+    for invalid in (
+        dict(config, checkpoint_above=96),
+        dict(enabled, checkpoint_above=-1),
+        dict(enabled, checkpoint_above=True),
+    ):
+        with pytest.raises(ValueError, match="checkpoint"):
+            train.activation_context(net, invalid, 8)

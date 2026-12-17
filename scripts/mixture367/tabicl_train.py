@@ -19,7 +19,8 @@ from .mixture_validation import balanced_scores
 from .mixture_validation import evaluate as evaluate
 from .similarity_screen import PINS, episode, inventory
 from .tabicl_initialization import initialize
-from .tabicl_recompute import recompute
+from .tabicl_recompute import activation_context
+from .tabicl_recompute import recompute as recompute
 
 ENCODINGS = (
     "rank",
@@ -330,7 +331,7 @@ def run(pool, out, spec, device="cpu", *, resume=False, stop=None, initial=None,
             view, targets = read(train[index], context)
             if "observation" in spec:
                 view = nominal.apply(view, index, spec["observation"])
-            with recompute(predictor) if spec.get("checkpoint_activations") else nullcontext():
+            with activation_context(predictor, spec, len(view.features)):
                 with (
                     torch.autocast(torch.device(device).type, dtype=torch.bfloat16)
                     if precision == "bf16"
@@ -440,6 +441,7 @@ def main():
     parser.add_argument("--lr-schedule", choices=["cosine"])
     parser.add_argument("--gradient-clip", type=float)
     parser.add_argument("--precision", choices=["fp32", "bf16"])
+    parser.add_argument("--checkpoint-above", type=int, metavar="FEATURES")
     parser.add_argument("--interval", type=int, default=64)
     parser.add_argument("--validation", type=int, default=128)
     parser.add_argument("--validation-mix", choices=["balanced-v1"])

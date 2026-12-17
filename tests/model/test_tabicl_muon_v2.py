@@ -101,3 +101,25 @@ def test_bounded_longer_reference_uses_the_same_lease_and_fixed_exposure(
     for key, value in (("steps", 897), ("seed", 36703), ("batch", 8), ("optimizer", "muon")):
         with pytest.raises(ValueError, match="unexpected"):
             probe.plan_run(dict(audit, spec={**settings, key: value}), "commit", True)
+
+
+@pytest.mark.parametrize("suffix", ["a", "b"])
+def test_ten_thousand_tables_keep_the_same_inputs_per_step_and_budget(suffix: str) -> None:
+    from decimal import Decimal
+
+    previous = probe.spec("v2-896-" + suffix)
+    settings = probe.spec("v2-2500-" + suffix)
+    assert settings == dict(
+        previous, steps=2500, interval=250, precision="bf16", checkpoint_above=96
+    )
+    audit = dict(spec=settings, schedule={"publications": {}}, schedule_sha256="hash")
+    plan, _ = probe.plan_run(audit, "commit", False)
+    assert plan["mode"] == "DRY_RUN"
+    assert plan["diagnostic_only"]
+    assert plan["seconds"] == 1800
+    assert plan["timeout"] == 2100
+    assert Decimal("1.98") < Decimal(plan["modeled_usd"]) < 2
+    assert probe.exposure(settings) == dict(steps=2500, tables=10000, query_targets=2560000)
+    for key, value in (("steps", 2501), ("precision", "fp32"), ("checkpoint_above", 512)):
+        with pytest.raises(ValueError, match="unexpected"):
+            probe.plan_run(dict(audit, spec={**settings, key: value}), "commit", True)
