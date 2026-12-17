@@ -2,7 +2,7 @@
 
 import hashlib
 import json
-from collections import Counter
+from collections import Counter, defaultdict, deque
 
 import numpy as np
 
@@ -132,31 +132,78 @@ def training_context(spec, step):
     return stage[1] if stage and step > stage[0] else spec["context"]
 
 
+def replace_aliases(root, pools, spec, splits, flagged, rejected):
+    """Keep the original v3 draw positions. Fill holes from the opposite end of the same queue."""
+    spare = defaultdict(deque)
+    queues = eligible(pools, spec["task"], range(86, 94))
+    for arm in weights(spec["mixture"]):
+        rows = queues[arm]
+        seed = spec.get("data_seed", spec["seed"])
+        np.random.default_rng([seed, ARMS.index(arm)]).shuffle(rows)
+        for row in rows:
+            spare[arm, row["task_type"]].append(row)
+    held = splits["validation"] + splits["test"]
+    used = {r["source_sha256"] for r in held}
+    for pos, original in enumerate(splits["training"]):
+        row = original
+        reason = flagged.get(row["identity"])
+        if reason is None and row["source_sha256"] in used:
+            # An extension can reach a slot already consumed as an earlier replacement.
+            reason = "prior_replacement"
+        queue = spare[row["arm"], row["task_type"]]
+        while reason:
+            rejected.append(
+                dict(position=pos, arm=row["arm"], identity=row["identity"], reason=reason)
+            )
+            while queue and queue[0]["source_sha256"] in used:
+                queue.popleft()
+            if not queue:
+                raise ValueError(f"no same-arm, same-task replacement for slot {pos}")
+            row = queue.popleft()
+            reason = inspect(root, row, spec["context"], aliases=True)
+        splits["training"][pos] = row
+        used.add(row["source_sha256"])
+    rejected.sort(key=lambda r: r["position"])
+    all_rows = held + splits["training"]
+    for field in ("identity", "sha256", "source_sha256"):
+        if len({r[field] for r in all_rows}) != len(all_rows):
+            raise ValueError(f"duplicated {field} after replacement")
+
+
 def manifest(root, spec):
     stage = spec.get("context_stage")
     if "observation" in spec and (
-        spec["observation"] not in POLICIES or spec.get("schedule_version") != 3
+        spec["observation"] not in POLICIES or spec.get("schedule_version") not in (3, 4)
     ):
-        raise ValueError("recognized categorical observations require schedule v3")
+        raise ValueError("recognized categorical observations require schedule v3 or v4")
     if stage is not None and (
-        spec.get("schedule_version") not in (2, 3)
+        spec.get("schedule_version") not in (2, 3, 4)
         or type(stage) is not list
         or len(stage) != 2
         or any(type(x) is not int for x in stage)
         or not 0 < stage[0] < spec["steps"]
         or not spec["context"] < stage[1] <= 3072
     ):
-        raise ValueError("use a longer context after an intermediate update on schedule v2 or v3")
+        raise ValueError(
+            "use a longer context after an intermediate update on schedule v2, v3 or v4"
+        )
     pools, pins = read_pools(root)
     # Archived plans predate the schedule_version field. Reproduce their
     # context-only vocabulary exactly when resuming or scoring them.
     version = spec.get("schedule_version", 1)
-    if version not in (1, 2, 3):
+    if version not in (1, 2, 3, 4):
         raise ValueError("unsupported mixture schedule version")
     rejected = []
+    flagged = {}
 
     def reject(record, position):
-        reason = inspect(root, record, spec["context"])
+        if version == 4:
+            reason = inspect(root, record, spec["context"], aliases=True)
+            if reason in ("class_recode", "affine_recode"):
+                flagged[record["identity"]] = reason
+                return False
+        else:
+            reason = inspect(root, record, spec["context"])
         if reason is None:
             return False
         rejected.append(
@@ -164,10 +211,12 @@ def manifest(root, spec):
         )
         return True
 
-    splits = schedule(pools, spec, reject=reject if version == 3 else None)
-    if version == 3:
+    splits = schedule(pools, spec, reject=reject if version >= 3 else None)
+    if version == 4:
+        replace_aliases(root, pools, spec, splits, flagged, rejected)
+    if version >= 3:
         splits["rejected"] = rejected
-    if version in (2, 3):
+    if version >= 2:
         for rows in (splits["training"], splits["validation"], splits["test"]):
             for record in rows:
                 if record["arm"] == "equal-weight":

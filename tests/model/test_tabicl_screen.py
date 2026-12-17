@@ -139,3 +139,95 @@ def test_same_arm_replacements_replay_after_extension_and_exhaustion(
     assert trainer.model.weight_fingerprint(direct) == trainer.model.weight_fingerprint(extended)
     with pytest.raises(ValueError, match="insufficient unique"):
         scheduler.manifest(tmp_path, dict(new, steps=50))
+
+
+def test_simple_aliases_need_a_complete_one_to_one_column() -> None:
+    labels = [str(i % 3) for i in range(60)]
+    x = np.array([3.0, -5.0, 9.0] * 20).reshape(-1, 1)
+    tags = np.ones_like(x)
+    assert guard.screen(x, tags, [], labels, 32, True) is None
+    assert guard.screen(x, tags, [], labels, 32, True, aliases=True) == "class_recode"
+    x[-1] = -3
+    assert guard.screen(x, tags, [], labels, 32, True, aliases=True) is None
+    x[x == -3] = 9
+    x[x == -5] = 9
+    assert guard.screen(x, tags, [], labels, 32, True, aliases=True) is None
+    y = np.arange(60).astype(float)
+    nominal = (y % 3).reshape(-1, 1)
+    assert (
+        guard.screen(nominal, 3 * tags, ["u", "v", "w"], labels, 32, True, aliases=True)
+        == "class_recode"
+    )
+    numeric = (3 - 0.21 * y).astype(np.float32).reshape(-1, 1)
+    assert guard.screen(numeric, tags, [], y, 32, False) is None
+    assert guard.screen(numeric, tags, [], y, 32, False, aliases=True) == "affine_recode"
+    tags[-1] = 0
+    assert guard.screen(numeric, tags, [], y, 32, False, aliases=True) is None
+    tags[-1] = 1
+    numeric[-2] += 0.01
+    assert guard.screen(numeric, tags, [], y, 32, False, aliases=True) is None
+
+
+def test_recode_replacement_matches_source_and_task_and_keeps_other_positions(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    data = {
+        arm: [
+            dict(
+                identity=f"{arm}-{block}-{i}",
+                arm=arm,
+                block=block,
+                sha256=f"file-{arm}-{block}-{i}",
+                source_sha256=f"s-{arm}-{block}-{i}",
+                task_type=("binary", "multiclass", "regression")[i % 3],
+            )
+            for block in (86, 94, 95)
+            for i in range(100)
+        ]
+        for arm in scheduler.ARMS
+    }
+
+    def pools(_root: Path) -> Any:
+        return data, {"fixture": "training"}
+
+    flagged: set[str] = set()
+
+    def screen(
+        root: Path, record: dict[str, Any], context: int, *, aliases: bool = False
+    ) -> str | None:
+        assert record["block"] == 86
+        return "class_recode" if aliases and record["identity"] in flagged else None
+
+    monkeypatch.setattr(scheduler, "read_pools", pools)
+    monkeypatch.setattr(scheduler, "inspect", screen)
+    prior = dict(
+        mixture="native,history",
+        task="shared",
+        seed=36701,
+        context=32,
+        steps=4,
+        queries=8,
+        batch=4,
+        validation=4,
+        schedule_version=3,
+    )
+    v3 = scheduler.manifest(tmp_path, prior)
+    flagged.update(v3["training"][i]["identity"] for i in (0, 1, 7))
+    current = dict(prior, schedule_version=4, observation="discrete-v1")
+    v4 = scheduler.manifest(tmp_path, current)
+    assert v4["validation"] == v3["validation"]
+    assert v4["test"] == v3["test"]
+    assert [r["position"] for r in v4["rejected"]] == [0, 1, 7]
+    assert len({r["source_sha256"] for r in v4["training"]}) == 16
+    for before, after in zip(v3["training"], v4["training"], strict=True):
+        assert after["identity"] not in flagged
+        assert (after["arm"], after["task_type"]) == (before["arm"], before["task_type"])
+        if before["identity"] not in flagged:
+            assert before == after
+    extended = scheduler.manifest(tmp_path, dict(current, steps=12))
+    assert extended["training"][:16] == v4["training"]
+    assert scheduler.manifest(tmp_path, prior) == v3
+    assert len(scheduler.extra_validation(tmp_path, current, v4, 7)) == 7
+    flagged.update(str(r["identity"]) for r in data["native"])
+    with pytest.raises(ValueError, match="replacement"):
+        scheduler.manifest(tmp_path, current)

@@ -7,7 +7,38 @@ import json
 import numpy as np
 
 
-def screen(values, tags, strings, targets, context, classification):
+def recoded(values, tags, strings, y, classification):
+    """Report only complete relations. Candidates are defined on context, never on a query."""
+    numeric = (tags == 1).all(0)
+    if classification:
+        labels, first, ids = np.unique(y, return_index=True, return_inverse=True)
+        for j in np.flatnonzero(numeric | (tags == 3).all(0)):
+            column = values[:, j]
+            if not numeric[j]:
+                column = np.asarray(strings)[column.astype(np.intp)]
+            codes = column[first]
+            if len(np.unique(codes)) == len(labels) and np.array_equal(codes[ids], column):
+                return "class_recode"
+    else:
+        lo, hi = int(y.argmin()), int(y.argmax())
+        # Constant contexts were already rejected. Align extremes, including negative slopes.
+        scale = (y - y[lo]) / (y[hi] - y[lo])
+        x = values[:, numeric].astype(np.float64, copy=False)
+        delta = x[hi] - x[lo]
+        candidates = np.flatnonzero(delta != 0)
+        # Reject unlikely candidates cheaply before the full-column proof.
+        for rows in (slice(None, None, 31), slice(None)):
+            if not len(candidates):
+                break
+            scaled = (x[rows][:, candidates] - x[lo, candidates]) / delta[candidates]
+            ok = np.abs(scaled - scale[rows, None]) <= 1e-6
+            candidates = candidates[ok.all(0)]
+        if len(candidates):
+            return "affine_recode"
+    return None
+
+
+def screen(values, tags, strings, targets, context, classification, *, aliases=False):
     """Use only the original context. Never adapt the screen to the query labels."""
     n = len(targets)
     if not 1 <= context <= n or values.shape != tags.shape or len(values) != n:
@@ -27,10 +58,10 @@ def screen(values, tags, strings, targets, context, classification):
         decoded = np.asarray(strings)[values[:, j].astype(np.intp)]
         if np.array_equal(decoded, np.asarray(targets, dtype=str)):
             return "target_copy"
-    return None
+    return recoded(values, tags, strings, y, classification) if aliases else None
 
 
-def inspect(root, row, context):
+def inspect(root, row, context, *, aliases=False):
     path = root / row["arm"] / "pool/ready" / (row["identity"] + ".npz")
     raw = path.read_bytes()
     if hashlib.sha256(raw).hexdigest() != row["sha256"]:
@@ -47,4 +78,5 @@ def inspect(root, row, context):
             meta["context_targets"],
             context,
             bool(meta["classes"]),
+            aliases=aliases,
         )

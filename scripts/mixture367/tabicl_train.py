@@ -395,14 +395,14 @@ def main():
     )
     parser.add_argument(
         "--schedule-version",
-        choices=(1, 2, 3),
+        choices=(1, 2, 3, 4),
         type=int,
-        help="2 (default) uses declared Equal-weight classes. 3 also screens training contexts.",
+        help="2 uses declared classes, 3 screens copies, 4 also excludes simple recodes.",
     )
     parser.add_argument(
         "--observation",
         choices=nominal.POLICIES,
-        help="sample categorical features on synthetic training tables only (schedule 3)",
+        help="sample categorical features on synthetic training tables only (schedule 3 or 4)",
     )
     parser.add_argument(
         "--encoding",

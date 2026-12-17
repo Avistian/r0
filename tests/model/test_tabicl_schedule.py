@@ -353,7 +353,7 @@ def test_mixture_version_pins_only_the_equal_weight_schema(tmp_path: Path) -> No
             else:
                 assert old == new
     with pytest.raises(ValueError, match="version"):
-        scheduler.manifest(tmp_path, dict(spec, schedule_version=4))
+        scheduler.manifest(tmp_path, dict(spec, schedule_version=999))
 
 
 def test_cli_defaults_to_declared_and_inherits_parent_version(
