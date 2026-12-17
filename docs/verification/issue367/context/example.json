@@ -1,0 +1,7 @@
+{
+  "kinds": ["continuous", "categorical"],
+  "context": [[-2.0, "red"], [1.5, "red"], [2.4, "blue"], [-1.4, "blue"]],
+  "targets": ["low", "high", "high", "low"],
+  "classes": ["low", "high"],
+  "queries": [[-1.6, "blue"], [2.0, "red"]]
+}

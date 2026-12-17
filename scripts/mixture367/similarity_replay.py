@@ -112,16 +112,10 @@ def matched_stats(rows, key):
     )
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--screen", required=True, type=Path)
-    parser.add_argument("--reference", required=True, type=Path, help="Native v2 score-2500.json")
-    parser.add_argument("--tables", required=True, type=Path)
-    parser.add_argument("--out", required=True, type=Path)
-    args = parser.parse_args()
-    torch.set_num_threads(1)
-    nets = candidates(args.screen)
-    raw = args.reference.read_bytes()
+def replay(nets, reference_path, tables):
+    if "kernel" not in nets:
+        raise ValueError("development replay requires the kernel baseline")
+    raw = reference_path.read_bytes()
     reference = json.loads(raw)
     if (
         reference["arm"] != "native"
@@ -138,7 +132,7 @@ def main():
         raise ValueError("duplicate comparison dataset")
     rows = []
     for spec in comparison.arena_panel(PANEL):
-        table = comparison.arena_table(args.tables, spec, target=reference["target"])
+        table = comparison.arena_table(tables, spec, target=reference["target"])
         e = table.episode
         row = dict(
             did=spec.did,
@@ -165,15 +159,29 @@ def main():
         )
         for name in nets
     }
-    report = dict(
+    return dict(
         status="DIAGNOSTIC_ONLY",
         launch_authorized=False,
         reference_sha256=hashlib.sha256(raw).hexdigest(),
-        screen_sha256=hashlib.sha256((args.screen / "summary.json").read_bytes()).hexdigest(),
         summary=summary,
         paired_comparison={k: matched_stats(paired, k) for k in (*nets, "v2", "boosted_tree")},
         rows=rows,
     )
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--screen", required=True, type=Path)
+    parser.add_argument("--reference", required=True, type=Path, help="Native v2 score-2500.json")
+    parser.add_argument("--tables", required=True, type=Path)
+    parser.add_argument("--out", required=True, type=Path)
+    args = parser.parse_args()
+    torch.set_num_threads(1)
+    nets = candidates(args.screen)
+    report = replay(nets, args.reference, args.tables)
+    report["screen_sha256"] = hashlib.sha256(
+        (args.screen / "summary.json").read_bytes()
+    ).hexdigest()
     with args.out.open("x") as stream:
         json.dump(report, stream, allow_nan=False, indent=2)
 

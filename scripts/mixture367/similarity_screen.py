@@ -25,7 +25,7 @@ SEEDS = (36701, 36702)
 TRAIN, TEST, CONFIRM, BATCH = 1536, 384, 256, 4
 
 
-def split(pool, seed, *, confirmation=False):
+def inventory(pool, seed):
     pin = json.loads(PINS.read_bytes())["native"]
     validate(pool, pin)
     rows = [
@@ -43,6 +43,11 @@ def split(pool, seed, *, confirmation=False):
     np.random.default_rng(367).shuffle(test)
     if len(train) < TRAIN or len(test) < TEST + CONFIRM:
         raise ValueError("short Native split")
+    return train, test
+
+
+def split(pool, seed, *, confirmation=False):
+    train, test = inventory(pool, seed)
     return train[:TRAIN], test[TEST : TEST + CONFIRM] if confirmation else test[:TEST]
 
 
@@ -72,10 +77,10 @@ def episode(pool, row, queries):
 
 def error(pred, targets):
     if pred.classes:
-        y = torch.tensor([pred.classes.index(y) for y in targets])
+        y = torch.tensor([pred.classes.index(y) for y in targets], device=pred.values.device)
         truth = torch.nn.functional.one_hot(y, len(pred.classes))
         return (pred.values - truth).square().sum(1).mean()
-    y = torch.tensor(targets, dtype=torch.float64)
+    y = torch.tensor(targets, dtype=torch.float64, device=pred.values.device)
     return ((pred.values[:, 0] - y) / pred.target_scale).square().mean()
 
 
