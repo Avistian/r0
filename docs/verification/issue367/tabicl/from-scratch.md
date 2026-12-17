@@ -8,6 +8,7 @@ by 0.137 skill points. There is still a large gap to close.
 [Training curves and CPU replay](paper-learning-2500.json) ·
 [Paired comparisons](paper-real-2500.json) ·
 [Error analysis](paper-errors-2500.json) ·
+[Pilot readiness](readiness-2500.json) ·
 [Training input audit](task-mix.md) · [Released model](released.md)
 
 ## What changes with more training?
@@ -113,13 +114,27 @@ attempts. A reservation is an upper-bound estimate, not settled billing.
 
 ## When to start screening mixtures
 
-For a pilot ranking, I would first require both seeds to beat the linear
-and five-neighbor controls, a positive lower bound for each paired
-difference, and degradation under context-label permutation on independent
-synthetic tasks. Compare candidates with identical optimizer and example
-budgets, fixed validation queries and at least two seeds. Inspect the
-task-level results and repeat the most promising comparison at a second
-scale. This is a working diagnostic for model development. The
+**Hold at 2,500 steps.** The [readiness check](screen_readiness.py)
+requires both seeds to beat the linear and five-neighbor controls on
+development datasets. It also checks for degradation after permuting
+context labels on 192 independent synthetic problems. Each comparison
+requires a positive lower bound for its paired interval.
+
+| Comparison | Gain A | Gain B | 95% paired interval | Result |
+|---|---:|---:|---:|---|
+| Over linear | .0034 | .0025 | [−.0245, .0269] | Uncertain |
+| Over 5-NN | .0466 | .0458 | [.0154, .0833] | Pass |
+| Over permuted labels | .3418 | .3524 | [.3344, .3600] | Pass |
+
+Permuting labels retains their frequency and destroys their relationship
+with the rows. It hurts 186/192 and 187/192 predictions at the table
+level. Mean skill falls from .3271 to −.0146 and from .3347 to −.0178.
+For this check we resample whole tables within each task and mechanism.
+
+Compare candidates with identical optimizer settings and example budgets,
+fixed validation queries and at least two seeds. Inspect the task-level
+results and repeat the most promising comparison at a second scale.
+This is a working diagnostic for model development. The
 [approved #367 decision procedure](../decision.md) remains separate.
 
 ## Reproduce the local comparisons
@@ -149,4 +164,12 @@ python "$doc/paper_transfer.py" --root "$OUT" --steps 2500 \
 python "$doc/paper_errors.py" --root "$OUT" --tables "$TABLES" \
   --study "$OUT/paper-real-2500.json" --reference "$BASE/reference.json" \
   --out "$OUT/paper-errors-2500.json"
+for letter in a b
+do
+  run="paper-v2-2500-$letter"
+  python -m mixture367.tabicl_panel --run "outputs/issue367-tabicl/$run/continuation" \
+    --out "$OUT/$run-panel.json"
+done
+python "$doc/screen_readiness.py" --root "$OUT" --step 2500 \
+  --reference "$BASE/reference.json" --out "$OUT/readiness-2500.json"
 ```

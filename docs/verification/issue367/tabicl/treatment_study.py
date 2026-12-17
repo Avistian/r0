@@ -65,7 +65,7 @@ def learn(root, letter):
 
 def effects(controls, data):
     def contrast(x):
-        result = estimate(controls, x)
+        result = estimate(controls, x, by_task=True)
         # Within-slice means weight datasets equally, without changing the primary task weights.
         slices = {}
         for label, mask in SLICES.items():

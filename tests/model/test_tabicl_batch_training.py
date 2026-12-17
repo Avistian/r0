@@ -120,10 +120,13 @@ def test_groups_respect_task_width_limit_and_original_per_task_divisor(
 
 
 @pytest.mark.parametrize("precision", ["fp32", "bf16"])
+@pytest.mark.parametrize("batched", [False, True])
 def test_split_restore_and_binary_treatment_preserve_independent_regressor(
-    tmp_path: Path, spec: dict[str, Any], precision: str
+    tmp_path: Path, spec: dict[str, Any], precision: str, batched: bool
 ) -> None:
-    setting = dict(spec, table_batch_columns=64, precision=precision)
+    setting = dict(spec, precision=precision)
+    if batched:
+        setting.update(table_batch_columns=64)
     full = train.run(tmp_path, tmp_path / "full", setting)
     train.run(tmp_path, tmp_path / "checkpoint", setting, stop=1)
     restored = train.run(tmp_path, tmp_path / "checkpoint", setting, resume=True)

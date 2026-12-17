@@ -48,21 +48,29 @@ def official(root, reference):
     return data["rows"], records, dict(sha256=digest(path), **meta)
 
 
-def estimate(rows, delta):
+def estimate(rows, delta, *, by_task=False, comparisons=1):
     """Stratify by task. In a multi-seed comparison, resample each whole dataset once."""
     if delta.ndim != 2 or delta.shape[1] != len(rows) or not np.isfinite(delta).all():
         raise ValueError("missing matched dataset")
+    if type(comparisons) is not int or comparisons < 1:
+        raise ValueError("expected a positive comparison count")
     rng = np.random.default_rng(36709)
     draws = np.zeros(10000)
     grouped = {}
+    intervals = {}
     for task in TASKS:
         indices = [i for i, r in enumerate(rows) if r["task"] == task]
+        if not indices:
+            raise ValueError("missing development task")
         task_values = delta[:, indices]
         ids = rng.integers(len(indices), size=(len(draws), len(indices)))
-        draws += task_values.mean(0)[ids].mean(1) / len(TASKS)
+        task_draws = task_values.mean(0)[ids].mean(1)
+        draws += task_draws / len(TASKS)
         grouped[task] = task_values.mean(1).tolist()
+        if by_task:
+            intervals[task] = np.quantile(task_draws, (0.025, 0.975)).tolist()
     per_seed = np.mean(list(grouped.values()), axis=0)
-    return dict(
+    result = dict(
         gain=float(per_seed.mean()),
         per_seed=per_seed.tolist(),
         task=grouped,
@@ -70,6 +78,14 @@ def estimate(rows, delta):
         wins_each_seed=(delta > 0).sum(axis=1).tolist(),
         wins_every_seed=int((delta.min(0) > 0).sum()),
     )
+    if by_task:
+        result["task_intervals"] = intervals
+    if comparisons > 1:
+        tail = 0.025 / comparisons
+        result["bonferroni"] = dict(
+            comparisons=comparisons, interval=np.quantile(draws, (tail, 1 - tail)).tolist()
+        )
+    return result
 
 
 def matched(root, name, reference, records):
