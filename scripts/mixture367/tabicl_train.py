@@ -14,7 +14,7 @@ import torch
 from r0.modules import model
 from r0.modules.episodes import CompactPredictorView
 
-from . import mixture_schedule, nominal, tabicl_specialists
+from . import mixture_schedule, nominal, tabicl_optimization, tabicl_specialists
 from .mixture_validation import balanced_scores
 from .mixture_validation import evaluate as evaluate
 from .similarity_screen import PINS, episode, inventory
@@ -150,6 +150,9 @@ def extend_checkpoint(parent, manifest, plan):
 
 
 def run(pool, out, spec, device="cpu", *, resume=False, stop=None, initial=None, extend_from=None):
+    precision = spec.get("precision", "fp32")
+    if precision not in ("fp32", "bf16"):
+        raise ValueError("unsupported training precision")
     if (
         not 10 <= spec["context"] <= 3072
         or not 1 <= spec["queries"] <= 1024
@@ -201,7 +204,7 @@ def run(pool, out, spec, device="cpu", *, resume=False, stop=None, initial=None,
         )
     if initial is not None:
         plan["initial_fingerprint"] = warm_start(net, initial)
-    optimizer = torch.optim.AdamW(net.parameters(), lr=spec["lr"])
+    optimizer = tabicl_optimization.build(net, spec)
     checkpoint = out / "checkpoint.pt"
     log = out / "metrics.jsonl"
     start = 0
@@ -260,6 +263,10 @@ def run(pool, out, spec, device="cpu", *, resume=False, stop=None, initial=None,
             training_counts=dict(counts),
             metrics=metrics,
         )
+        if isinstance(optimizer, tabicl_optimization.MuonTraining):
+            event["learning_rates"] = optimizer.rates(step)
+        if "precision" in spec:
+            event["training_precision"] = precision
         if manifest and "balanced_validation" in manifest:
             print(f"stage=validation step={step} panel=balanced-v1", flush=True)
             event["balanced_validation"] = balanced_scores(
@@ -297,6 +304,8 @@ def run(pool, out, spec, device="cpu", *, resume=False, stop=None, initial=None,
         if "context_stage" in spec and step == spec["context_stage"][0] + 1:
             print(f"stage=training step={step} context={context}", flush=True)
         net.train()
+        if isinstance(optimizer, tabicl_optimization.MuonTraining):
+            optimizer.prepare(step)
         optimizer.zero_grad(set_to_none=True)
         for index, predictor, divisor in tabicl_specialists.batches(
             net, train, step, spec["batch"]
@@ -305,7 +314,12 @@ def run(pool, out, spec, device="cpu", *, resume=False, stop=None, initial=None,
             if "observation" in spec:
                 view = nominal.apply(view, index, spec["observation"])
             with recompute(predictor) if spec.get("checkpoint_activations") else nullcontext():
-                loss = objective(predictor(view), targets, spec["task"])
+                with (
+                    torch.autocast(torch.device(device).type, dtype=torch.bfloat16)
+                    if precision == "bf16"
+                    else nullcontext()
+                ):
+                    loss = objective(predictor(view), targets, spec["task"])
                 (loss / divisor).backward()
             value = float(loss.detach())
             total += value
@@ -395,6 +409,8 @@ def main():
     )
     parser.add_argument("--queries", type=int, default=32)
     parser.add_argument("--lr", type=float, default=0.001)
+    parser.add_argument("--optimizer", choices=["adamw", "muon"])
+    parser.add_argument("--precision", choices=["fp32", "bf16"])
     parser.add_argument("--interval", type=int, default=64)
     parser.add_argument("--validation", type=int, default=128)
     parser.add_argument("--validation-mix", choices=["balanced-v1"])
