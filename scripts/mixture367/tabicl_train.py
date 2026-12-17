@@ -27,7 +27,8 @@ def sample(pool, record, context, queries):
         return view, targets
     # Draw a prefix, retaining the first representative of each context class.
     # This never inspects the queries to determine the vocabulary or the support.
-    keep = {view.context_targets.index(k) for k in view.classes}
+    observed = set(view.context_targets)
+    keep = {view.context_targets.index(k) for k in view.classes if k in observed}
     if context < len(keep):
         raise ValueError("context is smaller than the class vocabulary")
     for i in range(context):
@@ -357,6 +358,12 @@ def main():
     parser.add_argument(
         "--mixture", help="active arm or weighted blend, --pool points to the S1 root"
     )
+    parser.add_argument(
+        "--schedule-version",
+        choices=(1, 2),
+        type=int,
+        help="new mixtures use 2 (declared Equal-weight vocabulary). Use 1 for historical replays.",
+    )
     parser.add_argument("--data-seed", type=int, help="override training order seed for --mixture")
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--profile", choices=["cpu", "small", "medium", "paper"], default="cpu")
@@ -387,6 +394,18 @@ def main():
     args = parser.parse_args()
     if args.data_seed is not None and not args.mixture:
         parser.error("--data-seed requires --mixture")
+    if args.schedule_version is not None and not args.mixture:
+        parser.error("--schedule-version requires --mixture")
+    if args.mixture:
+        source = args.out if args.resume else args.extend_from
+        if args.schedule_version is None:
+            args.schedule_version = (
+                2
+                if source is None
+                else json.loads((source / "schedule.json").read_bytes())["version"]
+            )
+        if args.schedule_version == 1:
+            args.schedule_version = None  # The original checkpoint spec omitted this field.
     torch.set_num_threads(1)
     spec = {
         k: v

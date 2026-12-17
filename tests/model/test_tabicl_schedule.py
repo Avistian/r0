@@ -12,7 +12,8 @@ import numpy as np
 import pytest
 import torch
 
-from r0.modules.episodes import CompactPredictorView, Feature
+from r0.modules import delivery
+from r0.modules.episodes import CompactPredictorView, Episode, Feature, Row
 from r0.modules.model import Prediction
 
 sys.path.insert(0, str(Path(__file__).parents[2] / "scripts"))
@@ -263,6 +264,7 @@ def test_extension_rejects_changed_plan_or_unfinished_parent(tmp_path: Path) -> 
         dict(data_seed=11),
         dict(task="regression"),
         dict(init="labels"),
+        dict(schedule_version=2),
         dict(mixture="native"),
     ):
         with pytest.raises(ValueError, match="original schedule"):
@@ -283,3 +285,89 @@ def test_extension_rejects_changed_plan_or_unfinished_parent(tmp_path: Path) -> 
     with pytest.raises(ValueError, match="original schedule"):
         trainer.run(tmp_path, out, spec, extend_from=parent)
     assert not out.exists()
+
+
+def test_query_prefix_and_declared_equal_weight_vocabulary(tmp_path: Path) -> None:
+    # Mimic a real mixed training episode. A rare declared class is absent
+    # from context and first appears after the short query prefix.
+    path = tmp_path / "equal-weight/pool/ready/rare.npz"
+    path.parent.mkdir(parents=True)
+    rows = tuple(Row(str(i), (float(i),)) for i in range(4096))
+
+    def publish(first: str) -> dict[str, str]:
+        source = Episode(
+            "rare",
+            "rare",
+            "multiclass",
+            (Feature("x", "continuous"),),
+            rows[:3072],
+            ("2", "7") * 1536,
+            rows[3072:],
+            (first,) + ("2",) * 1022 + ("9",),
+            ("2", "7", "9"),
+            "declared source vocabulary",
+        )
+        delivery.write_episode(path, source, available_bytes=2**20)
+        return dict(
+            identity="rare",
+            arm="equal-weight",
+            sha256=hashlib.sha256(path.read_bytes()).hexdigest(),
+        )
+
+    record = publish("7")
+    legacy, _ = trainer.sample(tmp_path, record, 96, 32)
+    assert legacy.task_type == "binary"
+    assert legacy.classes == ("2", "7")
+    with pytest.raises(ValueError, match="outside declared"):
+        trainer.sample(tmp_path, record, 96, 1024)
+    declared = dict(record, vocabulary="declared")
+    view, y = trainer.sample(tmp_path, declared, 96, 32)
+    full, labels = trainer.sample(tmp_path, declared, 96, 1024)
+    assert full.classes == view.classes == ("2", "7", "9")
+    assert labels[-1] == "9"
+    assert y[0] == "7"
+    assert view.task_type == "multiclass"
+    record = publish("9")
+    mutated, targets = trainer.sample(tmp_path, dict(record, vocabulary="declared"), 96, 32)
+    assert mutated.classes == view.classes
+    assert mutated.context_targets == view.context_targets
+    assert mutated.row_ids == view.row_ids
+    np.testing.assert_array_equal(mutated.values, view.values)
+    assert targets[0] == "9"
+    with pytest.raises(ValueError, match="outside declared"):
+        trainer.sample(tmp_path, record, 96, 32)
+
+
+@pytest.mark.usefixtures("fixture_pool")
+def test_mixture_version_pins_only_the_equal_weight_schema(tmp_path: Path) -> None:
+    spec = dict(config(), mixture="native,history,nine-wide,equal-weight")
+    v1 = scheduler.manifest(tmp_path, spec)
+    v2 = scheduler.manifest(tmp_path, dict(spec, schedule_version=2))
+    assert v1["version"] == 1
+    assert v2["version"] == 2
+    for part in ("training", "validation", "test"):
+        for old, new in zip(v1[part], v2[part], strict=True):
+            if old["arm"] == "equal-weight":
+                assert new == dict(old, vocabulary="declared")
+            else:
+                assert old == new
+    with pytest.raises(ValueError, match="version"):
+        scheduler.manifest(tmp_path, dict(spec, schedule_version=3))
+
+
+def test_cli_defaults_to_declared_and_inherits_parent_version(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    specs: list[dict[str, Any]] = []
+
+    def capture(pool: Path, out: Path, spec: dict[str, Any], device: str, **kwargs: Any) -> None:
+        specs.append(spec)
+
+    monkeypatch.setattr(trainer, "run", capture)
+    args = ["train", "--pool", str(tmp_path), "--out", str(tmp_path), "--mixture", "native"]
+    for flags in ([], ["--schedule-version", "1"], ["--resume"], ["--extend-from", str(tmp_path)]):
+        (tmp_path / "schedule.json").write_text('{"version":1}')
+        monkeypatch.setattr(sys, "argv", args + flags)
+        trainer.main()
+    assert specs[0]["schedule_version"] == 2
+    assert all("schedule_version" not in spec for spec in specs[1:])

@@ -186,7 +186,7 @@ export OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
 train_condition() {
     local run="$OUT/$1"
     python -m mixture367.tabicl_train --pool "$S1" --out "$run" \
-        --mixture native,history,nine-wide,equal-weight --profile "$2" \
+        --schedule-version 1 --mixture native,history,nine-wide,equal-weight --profile "$2" \
         --steps "$3" --interval 128 --validation 64 --context 96 --queries 32 \
         --batch 4 --init "$4" --lr "$5" --seed "$6" --data-seed 36701 &&
     python -m mixture367.tabicl_eval --run "$run" --pool "$S1" \

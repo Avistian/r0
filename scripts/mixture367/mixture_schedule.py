@@ -124,8 +124,18 @@ def digest(value):
 def manifest(root, spec):
     pools, pins = read_pools(root)
     splits = schedule(pools, spec)
+    # Archived plans predate the schedule_version field. Reproduce their
+    # context-only vocabulary exactly when resuming or scoring them.
+    version = spec.get("schedule_version", 1)
+    if version not in (1, 2):
+        raise ValueError("unsupported mixture schedule version")
+    if version == 2:
+        for rows in splits.values():
+            for record in rows:
+                if record["arm"] == "equal-weight":
+                    record["vocabulary"] = "declared"
     return dict(
-        version=1,
+        version=version,
         publications=pins,
         context=spec["context"],
         queries=spec["queries"],

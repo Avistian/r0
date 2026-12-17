@@ -6,6 +6,7 @@ import io
 import json
 import math
 from collections import Counter
+from dataclasses import replace
 from pathlib import Path
 from statistics import fmean
 
@@ -55,7 +56,7 @@ def episode(pool, row, queries):
     data = (pool / "ready" / (row["identity"] + ".npz")).read_bytes()
     if hashlib.sha256(data).hexdigest() != row["sha256"]:
         raise ValueError("changed synthetic table")
-    e = active_vocabulary(delivery.read_compact_episode(io.BytesIO(data)))
+    e = delivery.read_compact_episode(io.BytesIO(data))
     v = e.view
     if e.episode_id != row["identity"] or v.context_count != 3072 or len(v.query_ids) != 1024:
         raise ValueError("unexpected episode or split")
@@ -72,7 +73,12 @@ def episode(pool, row, queries):
         v.classes,
         v.class_provenance,
     )
-    return view, e.query_targets[:queries]
+    # Fit the capacity-only vocabulary on context, validating only the query
+    # prefix being used. The declared source schema still validates the full file.
+    selected = replace(e, view=view, query_targets=e.query_targets[:queries])
+    if row.get("vocabulary") != "declared":
+        selected = active_vocabulary(selected)
+    return selected.view, selected.query_targets
 
 
 def error(pred, targets):

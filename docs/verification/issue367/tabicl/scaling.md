@@ -38,7 +38,7 @@ export OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
 for profile in cpu small medium; do
     run="$OUT/$profile"
     python -m mixture367.tabicl_train --pool "$S1" \
-        --mixture native,history,nine-wide,equal-weight --profile "$profile" \
+        --schedule-version 1 --mixture native,history,nine-wide,equal-weight --profile "$profile" \
         --out "$run" --steps 128 --interval 64 --validation 64 \
         --context 96 --queries 32 --batch 4 --lr 0.0005
     python -m mixture367.tabicl_eval --pool "$S1" --run "$run" \
@@ -212,7 +212,7 @@ with the same environment and a fresh output directory.
 
 ```bash
 /usr/bin/time -v python -m mixture367.tabicl_train \
-    --pool "$S1" --mixture native --profile paper --out "$OUT/paper-1024" \
+    --pool "$S1" --schedule-version 1 --mixture native --profile paper --out "$OUT/paper-1024" \
     --steps 2 --batch 1 --validation 4 --interval 2 \
     --context 768 --queries 256 --lr 0.0005
 ```
