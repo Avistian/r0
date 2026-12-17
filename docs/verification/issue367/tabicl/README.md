@@ -16,6 +16,11 @@ The [initialization experiments](optimization.md) follow the 1.93M
 model through 768 updates and check a candidate on 320 additional
 synthetic validation tables.
 
+The [two-seed repeat](replication.md) checks the initialization at two
+sizes, doubles training exposure and exercises full 4,096-row inputs.
+It also records the Equal-weight vocabulary correction and a 512-feature
+CPU training step with `--checkpoint-activations`.
+
 ## Architecture
 
 | Component | Paper dimensions | CPU pilot |
