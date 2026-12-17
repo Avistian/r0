@@ -1,5 +1,10 @@
 # TabICLv2 architecture in r0
 
+Start with the [released checkpoint comparison](released.md) for scores on
+48 development datasets and independent checks of the local implementation.
+The paper-size experiments use two separate predictors and the v2 layout.
+The earlier experiments below used a shared backbone unless specified.
+
 This is a clean-room implementation of the three-stage transformer in
 [Qu et al., TabICLv2, §3 and Appendix A](https://arxiv.org/html/2602.11139v1#S3).
 The [paper](https://proceedings.mlr.press/v306/qu26a.html) describes separate

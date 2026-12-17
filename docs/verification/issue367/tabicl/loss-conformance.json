@@ -1,0 +1,87 @@
+{
+  "tabicl": "2.2.1",
+  "torch": "2.15.0+cpu",
+  "fresh_weights": true,
+  "results": [
+    {
+      "profile": "cpu",
+      "task": "binary",
+      "classes": 2,
+      "seed": 36712,
+      "loss": 2.382450580596924,
+      "upstream_loss": 2.3824501037597656,
+      "tensors": 100,
+      "max_gradient_difference": 5.364418029785156e-07
+    },
+    {
+      "profile": "cpu",
+      "task": "multiclass",
+      "classes": 4,
+      "seed": 36714,
+      "loss": 2.4284512996673584,
+      "upstream_loss": 2.4284512996673584,
+      "tensors": 100,
+      "max_gradient_difference": 2.5331974029541016e-07
+    },
+    {
+      "profile": "cpu",
+      "task": "multiclass",
+      "classes": 10,
+      "seed": 36720,
+      "loss": 2.3290462493896484,
+      "upstream_loss": 2.3290462493896484,
+      "tensors": 100,
+      "max_gradient_difference": 5.289912223815918e-07
+    },
+    {
+      "profile": "cpu",
+      "task": "regression",
+      "classes": 0,
+      "seed": 36710,
+      "loss": 0.48660922050476074,
+      "upstream_loss": 0.48660922050476074,
+      "tensors": 88,
+      "max_gradient_difference": 6.51925802230835e-09
+    },
+    {
+      "profile": "paper",
+      "task": "binary",
+      "classes": 2,
+      "seed": 36712,
+      "loss": 2.4279685020446777,
+      "upstream_loss": 2.4279685020446777,
+      "tensors": 390,
+      "max_gradient_difference": 3.8743019104003906e-07
+    },
+    {
+      "profile": "paper",
+      "task": "multiclass",
+      "classes": 4,
+      "seed": 36714,
+      "loss": 2.319971799850464,
+      "upstream_loss": 2.319972038269043,
+      "tensors": 390,
+      "max_gradient_difference": 2.682209014892578e-07
+    },
+    {
+      "profile": "paper",
+      "task": "multiclass",
+      "classes": 10,
+      "seed": 36720,
+      "loss": 2.313948631286621,
+      "upstream_loss": 2.313948631286621,
+      "tensors": 390,
+      "max_gradient_difference": 2.4959444999694824e-07
+    },
+    {
+      "profile": "paper",
+      "task": "regression",
+      "classes": 0,
+      "seed": 36710,
+      "loss": 0.48532834649086,
+      "upstream_loss": 0.48532834649086,
+      "tensors": 346,
+      "max_gradient_difference": 3.041350282728672e-09
+    }
+  ]
+}

@@ -5,7 +5,8 @@ defer mixture selection.** The transformer learns from context and fits
 full-row training on an A100. Heavy categorical augmentation reduced
 transfer on both seeds. The [balanced evaluation](evaluation-mix.md)
 shows where the model fails even when the answer is present in context.
-There is no head-to-head result against TabICLv2 or Mitra.
+The [later single-view comparison](released.md) measures the gap to the
+released TabICLv2 on the same local development split. Mitra remains unmeasured.
 
 [Context experiment](context-study.md) · [Local reproduction](replay.md) ·
 [Input audit](quality.json) · [Paired inputs](paired-inputs.json) ·
