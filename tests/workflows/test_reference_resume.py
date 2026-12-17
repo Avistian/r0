@@ -1,0 +1,93 @@
+"""An interrupted transformer probe keeps its evidence and cannot replay spent updates."""
+
+import hashlib
+import json
+import sys
+from importlib import import_module
+from pathlib import Path
+from unittest.mock import Mock
+
+import pytest
+
+sys.path.insert(0, str(Path(__file__).parents[2] / "scripts"))
+probe = import_module("mixture367.modal_reference")
+continuation = import_module("mixture367.reference_resume")
+
+
+def test_resubmitted_container_preserves_partial_checkpoint_and_refuses_other_input(
+    tmp_path: Path,
+) -> None:
+    folder = tmp_path / "evidence"
+    folder.mkdir()
+    raw = b"original"
+    (folder / "audit.json").write_bytes(raw)
+    with pytest.raises(ValueError, match="checkpoint"):
+        continuation.retained(folder, raw)
+    for name in ("schedule.json", "metrics.jsonl", "checkpoint.pt"):
+        (folder / name).write_bytes(b"saved")
+    (folder / "checkpoint.tmp").write_bytes(b"partial")
+    with pytest.raises(ValueError, match="audit"):
+        continuation.retained(folder, b"other")
+    saved = continuation.retained(folder, raw)
+    assert set(saved) == {"audit.json", "schedule.json", "metrics.jsonl", "checkpoint.pt"}
+    assert saved["checkpoint.pt"] == hashlib.sha256(b"saved").hexdigest()
+    assert (folder / "audit.json").read_bytes() == raw
+
+
+def test_recovery_only_stages_remaining_training_and_validation(tmp_path: Path) -> None:
+    src = tmp_path / "source"
+    for arm in probe.modal_probe.ARMS:
+        path = src / arm / "pool"
+        (path / "ready").mkdir(parents=True)
+        for file in ("published.json", "selection.jsonl", "ready/schedule.json"):
+            (path / file).write_bytes(b"fixture")
+    rows = [
+        dict(arm="native", identity=s * 64, sha256=hashlib.sha256(s.encode()).hexdigest())
+        for s in "abc"
+    ]
+    for s in "bc":
+        (src / "native/pool/ready" / (s * 64 + ".npz")).write_bytes(s.encode())
+    plan = dict(training=rows[:2], validation=rows[2:], rejected=[rows[0]])
+    probe.stage(src, tmp_path / "copy", plan, skip_tables=1)
+    assert {p.stem for p in (tmp_path / "copy").rglob("*.npz")} == {"b" * 64, "c" * 64}
+
+
+def test_recovery_is_a_new_paid_call_with_pinned_prior_evidence(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    spec = probe.spec("v2-2500-b")
+    recovery = dict(step=250, evidence_key="a" * 32, files={"checkpoint.pt": "d" * 64})
+    audit = dict(
+        spec=spec, schedule={"publications": {}}, schedule_sha256="schedule", continuation=recovery
+    )
+    monkeypatch.setattr(continuation, "prepare", Mock(return_value=audit))
+    monkeypatch.setattr(probe, "personal_account", Mock())
+    submit = Mock()
+    monkeypatch.setattr(probe.probe_provider, "submit", submit)
+    ledger = tmp_path / "ledger"
+    ledger.write_text('{"spent_usd":"62","modeled_usd":"2"}\n')
+    args = [
+        "--condition",
+        "v2-2500-b",
+        "--ledger",
+        str(ledger),
+        "--continue-from",
+        str(tmp_path / "first"),
+        "--execute-paid-run",
+        "--personal-workspace",
+        "test",
+        "--spent-usd",
+        "7",
+        "--out",
+        str(tmp_path / "second"),
+    ]
+    monkeypatch.setenv("I_APPROVED_PAID_RUN", "yes")
+    with pytest.raises(ValueError, match="reservation"):
+        probe.main(args)
+    probe.main([*args, "--cumulative-limit-usd", "150"])
+    submit.assert_called_once()
+    record = json.loads((tmp_path / "second/submission.json").read_bytes())
+    assert record["continuation"] == recovery
+    assert record["evidence_key"] != recovery["evidence_key"]
+    assert float(record["reserved_total_usd"]) > 65
+    assert json.loads(submit.call_args.args[1]) == audit

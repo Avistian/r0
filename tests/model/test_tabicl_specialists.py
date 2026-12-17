@@ -1,6 +1,8 @@
 """The paper-shaped baseline uses separate transformer weights for the two task types."""
 
+import hashlib
 import json
+import shutil
 import sys
 from importlib import import_module
 from pathlib import Path
@@ -67,6 +69,62 @@ def test_task_routing_is_identical_to_one_ordinary_transformer_per_table() -> No
         train.build(dict(config, task="classification"), "cpu")
 
 
+def replay_remote_stop(
+    parent: Path, interrupted: Path, spec: dict[str, Any], plan: dict[str, Any]
+) -> Path:
+    resume = import_module("mixture367.reference_resume")
+    key = "a" * 32
+    ledger = parent / "ledger"
+    src = parent / key
+    archive = src / "interrupted"
+    shutil.copytree(interrupted, archive)
+    schedule_digest = train.mixture_schedule.digest(plan)
+    audit = dict(schedule=plan, spec=spec, schedule_sha256=schedule_digest)
+    (archive / "audit.json").write_text(json.dumps(audit))
+    fingerprints = {
+        file.relative_to(archive).as_posix(): hashlib.sha256(file.read_bytes()).hexdigest()
+        for file in archive.rglob("*")
+        if file.is_file()
+    }
+    (archive / "manifest.json").write_text(json.dumps(fingerprints))
+    receipt = dict(
+        app="r0-367-tabicl-probe",
+        mode="EXECUTE_REQUESTED",
+        revision="1" * 40,
+        environment="r0-367",
+        evidence_key=key,
+        evidence_volume="r0-367-evidence",
+        audit_sha256=fingerprints["audit.json"],
+        spec=spec,
+        schedule_sha256=schedule_digest,
+        probe=True,
+        diagnostic_only=True,
+        modeled_usd="1.98",
+    )
+    (src / "submission.json").write_text(json.dumps(receipt))
+    (src / "app.json").write_text(json.dumps(dict(revision="1" * 40, app_id="ap-test")))
+    ledger.write_text("")
+    with pytest.raises(ValueError, match="reservation"):
+        resume.prepare(src, ledger, spec)
+    ledger.write_text(json.dumps(receipt) + "\n")
+    with pytest.raises(ValueError, match="different"):
+        resume.prepare(src, ledger, dict(spec, seed=spec["seed"] + 1))
+    recovered = resume.prepare(src, ledger, spec)
+    assert recovered["continuation"]["step"] == 1
+    assert recovered["schedule"] == plan
+    old = parent / "remote" / key
+    shutil.copytree(archive, old)
+    restored = parent / "restored"
+    assert resume.restore(old.parent, restored, recovered) == 1
+    (old / "checkpoint.pt").write_bytes(b"bad")
+    with pytest.raises(ValueError, match="digest"):
+        resume.restore(old.parent, parent / "bad", recovered)
+    (archive / "metrics.jsonl").write_text("")
+    with pytest.raises(ValueError, match="digest"):
+        resume.prepare(src, ledger, spec)
+    return restored
+
+
 @pytest.mark.parametrize("recipe", ["legacy", "fp32", "bf16", "snapshot"])
 def test_task_weights_are_independent_exactly_resumable_and_separately_deployable(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, recipe: str
@@ -121,7 +179,9 @@ def test_task_weights_are_independent_exactly_resumable_and_separately_deployabl
         assert torch.equal(pair(view).raw, net(view).raw)
     resumed = tmp_path / "resumed"
     stopped = train.run(tmp_path, resumed, spec, stop=1)
-    replayed = train.run(tmp_path, resumed, spec, resume=True)
+    if recipe == "snapshot":
+        resumed = replay_remote_stop(tmp_path, resumed, spec, plan)
+    replayed = train.run(tmp_path, resumed, spec, resume=True, expected_schedule=plan)
     assert model.weight_fingerprint(replayed) == model.weight_fingerprint(trained)
     assert (resumed / "metrics.jsonl").read_bytes() == (direct / "metrics.jsonl").read_bytes()
     events = list(map(json.loads, (direct / "metrics.jsonl").read_text().splitlines()))

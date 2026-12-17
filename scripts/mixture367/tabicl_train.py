@@ -199,7 +199,12 @@ def run(
     if "mixture" in spec:
         if initial is not None:
             raise ValueError("mixture screens require fresh weights to preserve the split")
-        manifest = mixture_schedule.manifest(pool, spec)
+        # The full selection and its digest must also match both saved copies below.
+        manifest = (
+            expected_schedule
+            if resume and expected_schedule is not None
+            else mixture_schedule.manifest(pool, spec)
+        )
         train, held = manifest["training"], manifest["validation"]
         if "rejected" in manifest:
             reasons = Counter(r["reason"] for r in manifest["rejected"])

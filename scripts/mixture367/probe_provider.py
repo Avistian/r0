@@ -172,10 +172,12 @@ def submit(plan, audit, out):
     )
     mounts["/evidence"] = evidence
     app = modal.App(plan["app"], include_source=False)
+    transformer_probe = plan["app"] == "r0-367-tabicl-probe"
 
     def worker(key, lines, report, benchmark_timeout):
         import hashlib
         import shutil
+        import subprocess
         import time
         from pathlib import Path
 
@@ -193,10 +195,18 @@ def submit(plan, audit, out):
             raise ValueError("requires A100 80 GB and BF16")
         print("stage=setup preparing evidence", flush=True)
         destination = Path("/evidence") / key
+        if transformer_probe and destination.exists():
+            from mixture367.reference_resume import retained
+
+            return retained(destination, report)
         destination.mkdir()
         Path("audit.json").write_bytes(report)
         try:
             run_stages(lines, deadline)
+        except subprocess.CalledProcessError:
+            if not transformer_probe or not Path("run/checkpoint.pt").is_file():
+                raise
+            print("stage=training interrupted retaining checkpoint", flush=True)
         finally:
             print("stage=evidence saving", flush=True)
             # Pilot uses file locks and atomic checkpoint writes on the container disk.
@@ -215,6 +225,10 @@ def submit(plan, audit, out):
                         stream, "sha256"
                     ).hexdigest()
         if "measurement.json" not in result:
+            if transformer_probe:
+                from mixture367.reference_resume import retained
+
+                return retained(destination, report)
             raise ValueError("incomplete measurement")
         return result
 
@@ -270,5 +284,11 @@ def submit(plan, audit, out):
             # Bound client waiting without changing the worker lease or spend reservation.
             deadline = time.monotonic() + plan["startup_timeout"] + plan["timeout"] + 60
             manifest = wait_for_result(call, modal.exception.ConnectionError, deadline)
-    (out / "manifest.json").write_text(json.dumps(manifest, sort_keys=True))
-    restore(evidence, key, manifest, out)
+    incomplete = transformer_probe and "measurement.json" not in manifest
+    target = out / "interrupted" if incomplete else out
+    if incomplete:
+        target.mkdir()
+    (target / "manifest.json").write_text(json.dumps(manifest, sort_keys=True))
+    restore(evidence, key, manifest, target)
+    if incomplete:
+        raise InterruptedError("training incomplete, retained the checkpoint for --continue-from")

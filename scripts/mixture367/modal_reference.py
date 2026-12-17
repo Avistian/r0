@@ -12,7 +12,7 @@ import uuid
 from decimal import Decimal
 from pathlib import Path
 
-from . import modal_probe, probe_provider
+from . import modal_probe, probe_provider, reference_resume
 
 ROOT = modal_probe.ROOT
 V2_SEEDS = {"v2-896-a": 36701, "v2-896-b": 36702}
@@ -145,6 +145,7 @@ def plan_run(audit, revision, execute):
         schedule_sha256=audit["schedule_sha256"],
         audit_sha256=digest,
         commands=[cmd],
+        **({"continuation": audit["continuation"]} if "continuation" in audit else {}),
     ), report
 
 
@@ -165,7 +166,7 @@ def personal_account(workspace):
         raise ValueError("expected the explicitly selected personal workspace and user")
 
 
-def stage(source, root, plan):
+def stage(source, root, plan, *, skip_tables=0):
     """Copy the exact synthetic subset to ephemeral disk. Check bytes before training."""
     import shutil
     from concurrent.futures import ThreadPoolExecutor
@@ -175,8 +176,18 @@ def stage(source, root, plan):
         (root / base / "ready").mkdir(parents=True)
         for file in ("published.json", "selection.jsonl", "ready/schedule.json"):
             shutil.copyfile(source / base / file, root / base / file)
-    records = plan["training"] + plan["validation"] + plan["rejected"]
-    if "balanced_validation" in plan:
+    if skip_tables:
+        if not 0 < skip_tables < len(plan["training"]):
+            raise ValueError("invalid number of completed tables")
+        # The parent checkpoint and audit already commit to the entire selection.
+        records = (
+            plan["training"][skip_tables:]
+            + plan["validation"]
+            + plan.get("balanced_validation", [])
+        )
+    else:
+        records = plan["training"] + plan["validation"] + plan["rejected"]
+    if "balanced_validation" in plan and not skip_tables:
         from . import mixture_schedule as schedules
 
         # Replaying selection reads the rejected candidates up to the last
@@ -244,12 +255,23 @@ def worker(expected):
     pool = Path("staged")
     out = Path("run")
     started = time.monotonic()
-    stage(Path("/mnt/s1"), pool, audit["schedule"])
+    start_step = (
+        reference_resume.restore(Path("/evidence"), out, audit) if "continuation" in audit else 0
+    )
+    skipped = start_step * settings["batch"]
+    stage(Path("/mnt/s1"), pool, audit["schedule"], skip_tables=skipped)
     ready = time.monotonic()
     print(f"stage=staging seconds={ready - started:.3f} {memory_fields(16)}", flush=True)
-    # The trainer independently reconstructs the plan from staged data before step zero.
-    # Compare that exact plan to the audit without decoding every table twice.
-    net = tabicl_train.run(pool, out, settings, device="cuda", expected_schedule=audit["schedule"])
+    # A fresh run reconstructs the plan from staged data. A continuation verifies
+    # the parent plan and loads its model, optimizer and history together.
+    net = tabicl_train.run(
+        pool,
+        out,
+        settings,
+        device="cuda",
+        resume=bool(start_step),
+        expected_schedule=audit["schedule"],
+    )
     torch.cuda.synchronize()
     finished = time.monotonic()
     signal.alarm(0)
@@ -260,7 +282,9 @@ def worker(expected):
         **exposure(settings),
         seconds=elapsed,
         staging_seconds=ready - started,
-        tables_per_second=exposure(settings)["tables"] / elapsed,
+        start_step=start_step,
+        measured_tables=exposure(settings)["tables"] - skipped,
+        tables_per_second=(exposure(settings)["tables"] - skipped) / elapsed,
         gpu=torch.cuda.get_device_name(),
         torch_version=torch.__version__,
         peak_gib=torch.cuda.max_memory_allocated() / 2**30,
@@ -276,6 +300,11 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument("--condition", choices=CONDITIONS, default="nominal-v1")
     parser.add_argument("--pool", type=Path)
+    parser.add_argument(
+        "--continue-from",
+        type=Path,
+        help="Interrupted probe directory with verified local evidence",
+    )
     parser.add_argument("--ledger", type=Path, help="Existing shared #367 reservation ledger")
     parser.add_argument("--out", type=Path)
     parser.add_argument("--spent-usd")
@@ -296,10 +325,17 @@ def main(argv=None):
     if args.worker:
         worker(args.worker)
         return
-    if not args.pool:
-        parser.error("--pool is required")
+    if bool(args.pool) == bool(args.continue_from):
+        parser.error("supply exactly one of --pool and --continue-from")
+    if args.continue_from and not args.ledger:
+        parser.error("--continue-from requires the shared --ledger")
     revision = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
-    plan, raw = plan_run(preflight(args.pool, args.condition), revision, args.execute_paid_run)
+    audit = (
+        reference_resume.prepare(args.continue_from, args.ledger, spec(args.condition))
+        if args.continue_from
+        else preflight(args.pool, args.condition)
+    )
+    plan, raw = plan_run(audit, revision, args.execute_paid_run)
     plan["cumulative_limit_usd"] = args.cumulative_limit_usd
     print(json.dumps(plan, indent=2), flush=True)
     if not args.execute_paid_run:

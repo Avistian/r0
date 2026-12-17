@@ -41,9 +41,14 @@ def check(run, pool, condition="nominal-v1"):
     assert measurement["tables"] == len(plan["training"]) == settings["steps"] * settings["batch"]
     assert measurement["steps"] == submission["updates"] == settings["steps"]
     assert submission["seed"] == settings["seed"]
-    assert math.isclose(
-        measurement["tables_per_second"], measurement["tables"] / measurement["seconds"]
-    )
+    prior = submission.get("continuation")
+    assert prior == read(run / "audit.json").get("continuation")
+    start = prior["step"] if prior else 0
+    measured = measurement["tables"] - start * settings["batch"]
+    assert measurement.get("start_step", 0) == start
+    assert measured > 0
+    assert measurement.get("measured_tables", measurement["tables"]) == measured
+    assert math.isclose(measurement["tables_per_second"], measured / measurement["seconds"])
     assert len(plan["validation"]) == 64
     assert (
         meta["schedule_sha256"] == measurement["schedule_sha256"] == submission["schedule_sha256"]
@@ -68,6 +73,19 @@ def check(run, pool, condition="nominal-v1"):
         assert hashlib.sha256((run / path).read_bytes()).hexdigest() == manifest[path]
     events = list(map(json.loads, (run / "metrics.jsonl").read_text().splitlines()))
     assert [r["step"] for r in events] == validation_steps(settings)
+    if prior:
+        # A resumed segment includes the old events exactly once. Its elapsed
+        # time and throughput cover only work after the copied checkpoint.
+        index = validation_steps(settings).index(start)
+        original = "".join(json.dumps(e, allow_nan=False) + "\n" for e in events[: index + 1])
+        assert prior["files"]["metrics.jsonl"] == hashlib.sha256(original.encode()).hexdigest()
+        assert prior["files"]["schedule.json"] == manifest["schedule.json"]
+        assert prior["evidence_key"] != submission["evidence_key"]
+        assert all(
+            manifest[name] == value
+            for name, value in prior["files"].items()
+            if name.startswith("step-")
+        )
     assert events[-1]["query_targets"] == measurement["query_targets"]
     result = dict(
         revision=app["revision"],
@@ -75,6 +93,7 @@ def check(run, pool, condition="nominal-v1"):
         width=max(r["active"] for r in plan["training"]),
         history=events,
         modeled_usd=submission["modeled_usd"],
+        measured_after_step=start,
         manifest=manifest,
         **replay(net, plan, settings, pool, events[-1]),
     )
