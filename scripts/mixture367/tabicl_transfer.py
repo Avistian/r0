@@ -9,7 +9,7 @@ import torch
 
 from r0.modules import comparison, model
 
-from . import mixture_schedule, mixture_validation
+from . import mixture_schedule, mixture_validation, tabicl_queries
 from .evaluate_arena import PANEL
 from .similarity_replay import measure
 from .tabicl_train import build, sample, training_order
@@ -130,7 +130,19 @@ def main():
     parser.add_argument("--skip-extra", type=int)
     parser.add_argument("--count", type=int)
     parser.add_argument("--long", type=int)
+    parser.add_argument(
+        "--private-queries", type=Path, help="retain predictions locally for --tables"
+    )
+    parser.add_argument(
+        "--verify", action="store_true", help="recompute scores from retained predictions"
+    )
     args = parser.parse_args()
+    if args.private_queries and (args.pool or args.private_queries.resolve() == args.out.resolve()):
+        parser.error("--private-queries requires --tables and a separate output path")
+    if args.verify and not args.private_queries:
+        parser.error("--verify requires a prior --private-queries run")
+    if not args.verify and args.out.exists():
+        parser.error("use a new --out path")
     options = (args.skip_extra, args.count, args.long)
     if args.pool and None in options:
         parser.error("--pool requires --skip-extra, --count and --long")
@@ -138,11 +150,30 @@ def main():
         parser.error("development inputs use the fixed local split")
     torch.set_num_threads(1)
     net, plan, metadata = load_run(args.run)
-    result = (
-        synthetic(net, args.pool, plan, metadata, *options)
-        if args.pool
-        else development(net, args.tables)
-    )
+    if args.private_queries:
+        saved = json.loads(args.out.read_bytes()) if args.verify else None
+        details = tabicl_queries.measure_panel(
+            comparison.arena_panel(PANEL),
+            args.tables,
+            net if not args.verify else None,
+            metadata,
+            args.private_queries,
+            replay=saved["private_sha256"] if args.verify else None,
+        )
+        result = dict(
+            split="development",
+            panel_sha256=hashlib.sha256(PANEL.read_bytes()).hexdigest(),
+            **details,
+        )
+        if args.verify:
+            if dict(**metadata, **result) != saved:
+                raise ValueError("replayed scores disagree with report")
+            print("verified all private development predictions", flush=True)
+            return
+    elif args.pool:
+        result = synthetic(net, args.pool, plan, metadata, *options)
+    else:
+        result = development(net, args.tables)
     with args.out.open("x") as stream:
         json.dump(dict(**metadata, **result), stream, allow_nan=False)
 
