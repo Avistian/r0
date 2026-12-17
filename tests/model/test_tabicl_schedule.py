@@ -372,3 +372,64 @@ def test_cli_defaults_to_declared_and_inherits_parent_version(
         trainer.main()
     assert specs[0]["schedule_version"] == 2
     assert all("schedule_version" not in spec for spec in specs[1:])
+
+
+@pytest.mark.usefixtures("fixture_pool")
+def test_long_context_switch_matches_split_and_resumed_runs(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    base = dict(config(), schedule_version=2)
+    spec = dict(base, steps=4, context_stage=[2, 64])
+    plan = scheduler.manifest(tmp_path, spec)
+    fixed = scheduler.manifest(tmp_path, dict(base, steps=4))
+    assert plan == dict(fixed, context_stage=[2, 64])
+    assert scheduler.digest(plan) != scheduler.digest(fixed)
+    seen: list[tuple[int, int, int]] = []
+    original = trainer.sample
+
+    def trace(root: Path, record: dict[str, Any], context: int, queries: int) -> Any:
+        seen.append((record["block"], context, queries))
+        return original(root, record, context, queries)
+
+    monkeypatch.setattr(trainer, "sample", trace)
+    full, prefix, split = (tmp_path / key for key in ("full", "prefix", "split"))
+    trainer.run(tmp_path, full, spec)
+    assert [(n, q) for block, n, q in seen if block == 86] == [(32, 8)] * 8 + [(64, 8)] * 8
+    assert [(n, q) for block, n, q in seen if block == 94] == [(32, 8)] * 20
+    trainer.run(tmp_path, prefix, base)
+    trainer.run(tmp_path, split, spec, extend_from=prefix, stop=3)
+    with pytest.raises(ValueError, match="changed training"):
+        trainer.run(tmp_path, split, dict(spec, context_stage=[2, 65]), resume=True)
+    trainer.run(tmp_path, split, spec, resume=True)
+    assert (full / "metrics.jsonl").read_bytes() == (split / "metrics.jsonl").read_bytes()
+    state = torch.load(split / "checkpoint.pt", weights_only=True)
+    assert (
+        state["fingerprint"] == torch.load(full / "checkpoint.pt", weights_only=True)["fingerprint"]
+    )
+    assert state["history"][-1]["context_rows"] == 8 * (32 + 64)
+    assert state["history"][-1]["query_targets"] == 16 * 8
+    with pytest.raises(ValueError, match="original schedule"):
+        trainer.run(
+            tmp_path, tmp_path / "bad", dict(spec, context_stage=[1, 64]), extend_from=prefix
+        )
+    with pytest.raises(ValueError, match="original schedule"):
+        trainer.run(
+            tmp_path,
+            tmp_path / "bad",
+            dict(spec, steps=5, context_stage=[4, 64]),
+            extend_from=split,
+        )
+    trainer.run(tmp_path, tmp_path / "continued", dict(spec, steps=5), extend_from=split)
+
+
+@pytest.mark.usefixtures("fixture_pool")
+def test_invalid_context_stages_fail_before_training(tmp_path: Path) -> None:
+    spec = dict(config(), schedule_version=2)
+    for stage in ([0, 64], [2, 64], [1, 32], [1, 3073], [1], [True, 128]):
+        with pytest.raises(ValueError, match="longer context"):
+            scheduler.manifest(tmp_path, dict(spec, context_stage=stage))
+    with pytest.raises(ValueError, match="schedule v2"):
+        scheduler.manifest(tmp_path, dict(config(), context_stage=[1, 80]))
+    del spec["mixture"]
+    with pytest.raises(ValueError, match="require a mixture"):
+        trainer.run(tmp_path, tmp_path / "bad", dict(spec, context_stage=[1, 80]))

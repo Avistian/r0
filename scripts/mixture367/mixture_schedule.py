@@ -121,7 +121,23 @@ def digest(value):
     ).hexdigest()
 
 
+def training_context(spec, step):
+    """One-based training updates. Validation stays at the original context length."""
+    stage = spec.get("context_stage")
+    return stage[1] if stage and step > stage[0] else spec["context"]
+
+
 def manifest(root, spec):
+    stage = spec.get("context_stage")
+    if stage is not None and (
+        spec.get("schedule_version") != 2
+        or type(stage) is not list
+        or len(stage) != 2
+        or any(type(x) is not int for x in stage)
+        or not 0 < stage[0] < spec["steps"]
+        or not spec["context"] < stage[1] <= 3072
+    ):
+        raise ValueError("use a longer context after an intermediate update on schedule v2")
     pools, pins = read_pools(root)
     splits = schedule(pools, spec)
     # Archived plans predate the schedule_version field. Reproduce their
@@ -141,6 +157,7 @@ def manifest(root, spec):
         queries=spec["queries"],
         batch=spec["batch"],
         task=spec["task"],
+        **({"context_stage": stage} if stage else {}),
         **splits,
     )
 

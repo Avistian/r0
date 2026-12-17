@@ -168,9 +168,15 @@ def extend_checkpoint(parent, manifest, plan):
         raise ValueError("extend a completed shorter run")
     prefix = manifest["training"][: step * spec["batch"]]
     original = dict(manifest, training=prefix)
+    parent_spec = dict(spec, steps=step)
+    # A new stage can affect future updates only. An existing stage must
+    # already be bound to the exact same boundary and length in the parent.
+    if "context_stage" in spec and spec["context_stage"][0] >= step:
+        del parent_spec["context_stage"]
+        del original["context_stage"]
     expected = dict(
         plan,
-        spec=dict(spec, steps=step),
+        spec=parent_spec,
         train_order=training_order(prefix),
         schedule_sha256=mixture_schedule.digest(original),
     )
@@ -195,6 +201,8 @@ def run(pool, out, spec, device="cpu", *, resume=False, stop=None, initial=None,
         or min(spec[k] for k in ("batch", "steps", "validation", "interval")) < 1
     ):
         raise ValueError("invalid training configuration")
+    if "context_stage" in spec and "mixture" not in spec:
+        raise ValueError("context stages require a mixture")
     if extend_from is not None and (resume or initial is not None or "mixture" not in spec):
         raise ValueError("extend a mixture into a new run without resume or warm start")
     if initial is not None and spec.get("init", "default") != "default":
@@ -264,8 +272,8 @@ def run(pool, out, spec, device="cpu", *, resume=False, stop=None, initial=None,
         flush=True,
     )
 
-    def read(record):
-        return sample(pool, record, spec["context"], spec["queries"])
+    def read(record, context=spec["context"]):
+        return sample(pool, record, context, spec["queries"])
 
     losses = Counter()
     counts = Counter()
@@ -285,6 +293,12 @@ def run(pool, out, spec, device="cpu", *, resume=False, stop=None, initial=None,
             training_counts=dict(counts),
             metrics=metrics,
         )
+        if "context_stage" in spec and step > spec["context_stage"][0]:
+            boundary, length = spec["context_stage"]
+            event["training_context"] = length
+            event["context_rows"] = spec["batch"] * (
+                boundary * spec["context"] + (step - boundary) * length
+            )
         print(json.dumps(event), flush=True)
         history.append(event)
         save(
@@ -307,11 +321,14 @@ def run(pool, out, spec, device="cpu", *, resume=False, stop=None, initial=None,
     count = 0
     tick = time.monotonic()
     for step in range(start + 1, spec["steps"] + 1):
+        context = mixture_schedule.training_context(spec, step)
+        if "context_stage" in spec and step == spec["context_stage"][0] + 1:
+            print(f"stage=training step={step} context={context}", flush=True)
         net.train()
         optimizer.zero_grad(set_to_none=True)
         for offset in range(spec["batch"]):
             index = ((step - 1) * spec["batch"] + offset) % len(train)
-            view, targets = read(train[index])
+            view, targets = read(train[index], context)
             with recompute(net) if spec.get("checkpoint_activations") else nullcontext():
                 loss = objective(net(view), targets, spec["task"])
                 (loss / spec["batch"]).backward()
@@ -389,6 +406,13 @@ def main():
     parser.add_argument("--steps", type=int, default=256)
     parser.add_argument("--batch", type=int, default=4)
     parser.add_argument("--context", type=int, default=96)
+    parser.add_argument(
+        "--context-stage",
+        type=int,
+        nargs=2,
+        metavar=("AFTER_STEP", "ROWS"),
+        help="increase training context after this many updates, leaving validation fixed",
+    )
     parser.add_argument("--queries", type=int, default=32)
     parser.add_argument("--lr", type=float, default=0.001)
     parser.add_argument("--interval", type=int, default=64)
