@@ -57,6 +57,7 @@ def schedule(
     *,
     task_limit: int | None,
     workers: int,
+    preverify: bool,
     progress: Callable[[str], None] | None,
 ) -> PreparedSchedule:
     path = folder / "schedule.json"
@@ -102,18 +103,19 @@ def schedule(
         raise ValueError("empty or duplicate prepared inventory")
     if len(raw) + sum(t.size for t in tasks) > storage_bytes:
         raise ValueError("prepared inventory exceeds storage allowance")
-    if {p.name for p in folder.iterdir()} != {
+    if preverify and {p.name for p in folder.iterdir()} != {
         "schedule.json",
         *(f"{t.identity}.npz" for t in tasks),
     }:
         raise ValueError("prepared inventory file mismatch")
-    # Pin the complete schedule and file set, then restrict both verification
-    # and speculative reads to the requested prefix. Keep original slot IDs.
+    # Keep the original schedule identity and bound speculative reads.
+    # PreparedEntry.read hashes the bytes it decodes in either mode.
     if task_limit is not None:
         if type(task_limit) is not int or not 1 <= task_limit <= len(tasks):
             raise ValueError("invalid prepared task limit")
         tasks = tasks[:task_limit]
-    _verify(tasks, workers, progress)
+    if preverify:
+        _verify(tasks, workers, progress)
     return PreparedSchedule(identity, tasks)
 
 

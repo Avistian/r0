@@ -236,14 +236,13 @@ measured here.
 
 ### Startup, progress and the probe
 
-`pilot_open` precedes verification. Every run checks the pinned schedule,
-storage allowance and complete directory listing. Four readers hash the
-payloads in the requested prefix (800 for the standard probe, 1,600 for
-the batch-eight diagnostic, 10,000 for a full arm or packing audit).
-Prefetch ends at that boundary. Each delivery hashes the exact bytes it
-decodes. A probe cannot establish the integrity of unused payloads.
-`stage=verification` reports progress every ten seconds during hashing
-and on completion. Failed verification prevents training.
+`pilot_open` precedes opening the pinned schedule. Training skips the directory
+listing and upfront payload scan. Four readers check the size and SHA-256
+of each file when fetching it and decode those exact bytes. A corrupt or
+missing task stops the run before that batch reaches the learner. Unused
+payloads and extra files are outside this check. Prefetch stays within
+the scheduled training prefix. The separate packing audit still verifies
+the entire directory and reports `stage=verification` progress.
 
 `pilot_start` includes the current attempt's `open_seconds` and
 `setup_seconds`. Setup starts at entry to the training loop adapter and

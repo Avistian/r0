@@ -402,3 +402,68 @@ def test_probe_stops_escalating_after_oom(monkeypatch: pytest.MonkeyPatch, tmp_p
         (1024, 4, "OOM"),
     ]
     assert probe.call_count == 2
+
+
+def test_deadline_recovers_same_call_and_restores_evidence(tmp_path: Path) -> None:
+    from unittest.mock import MagicMock, patch
+
+    class Disconnected(Exception):
+        pass
+
+    provider = importlib.import_module("mixture367.probe_provider")
+    plan = wrapper.plan_run(wrapper.arguments(["--full-run"]))
+    plan.update(evidence_key="fixture", read_only={})
+    modal = MagicMock()
+    modal.exception.ConnectionError = Disconnected
+    app = modal.App.return_value
+    app.app_id = "ap-test"
+    run = app.function.return_value.return_value
+    run.remote.side_effect = Disconnected("Deadline exceeded")
+    call = run.spawn.return_value
+    call.object_id = "fc-test"
+    payload = b'{"status":"COMPLETED"}'
+    manifest = {"measurement.json": digest(payload)}
+    modal.Volume.from_name.return_value.read_file.return_value = [payload]
+
+    def poll(*, timeout: float) -> dict[str, str]:
+        assert 0 < timeout <= 20
+        assert json.loads((tmp_path / "call.json").read_text())["call_id"] == "fc-test"
+        if call.get.call_count == 1:
+            raise TimeoutError
+        if call.get.call_count == 2:
+            raise Disconnected("Deadline exceeded")
+        return manifest
+
+    call.get.side_effect = poll
+    with (
+        patch.dict(sys.modules, {"modal": modal}),
+        patch.object(provider, "_image"),
+        patch.object(provider.time, "sleep"),
+    ):
+        provider.submit(plan, b"audit", tmp_path)
+    run.remote.assert_not_called()
+    run.spawn.assert_called_once()
+    assert call.get.call_count == 3
+    assert app.function.call_args.kwargs["retries"] == 0
+    assert (tmp_path / "measurement.json").read_bytes() == payload
+
+
+def test_result_wait_stops_on_worker_errors_or_local_deadline() -> None:
+    from unittest.mock import Mock, patch
+
+    provider = importlib.import_module("mixture367.probe_provider")
+    call = Mock(object_id="fc-offline")
+    with patch.object(provider, "time") as clock:
+        clock.monotonic.return_value = 0
+        for error in (ValueError("worker"), TimeoutError("worker")):
+            call.get.side_effect = error
+            with pytest.raises(type(error), match="worker"):
+                provider.wait_for_result(call, ConnectionError, 100)
+        clock.sleep.assert_not_called()
+        call.get.reset_mock()
+        call.get.side_effect = ConnectionError("Deadline exceeded")
+        clock.monotonic.side_effect = [0, 0, 1, 1, 2]
+        with pytest.raises(TimeoutError, match="fc-offline"):
+            provider.wait_for_result(call, ConnectionError, 2)
+        assert call.get.call_count == 2
+        assert [c.args[0] for c in clock.sleep.call_args_list] == [1, 1]

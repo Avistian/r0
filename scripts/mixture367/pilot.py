@@ -56,7 +56,7 @@ def validate(root, pin, *, fixture=False):
     return packet
 
 
-def open_source(root, packet, output, batch, limit=None):
+def open_source(root, packet, output, batch, training_tasks=None):
     return delivery.open_prepared_mixture(
         root / "ready",
         schedule_sha256=packet["schedule"],
@@ -64,7 +64,8 @@ def open_source(root, packet, output, batch, limit=None):
         storage_bytes=packet["cap"],
         consumption_out=output,
         workers=4,
-        task_limit=limit,
+        task_limit=training_tasks,
+        preverify=training_tasks is None,
         progress=emit,
         prefetch=2,
         batch_datasets=batch,
@@ -87,7 +88,6 @@ def checkpoint(trainer):
 
 
 def settings(seed, *, probe, seconds, memory_gib, entity=None, log_every=10, stage_a_peak_gib=None):
-    """Construct the pilot configuration offline."""
     if type(seed) is not int or seed not in (36701, 36702):
         raise ValueError("unapproved training seed")
     if entity is not None and (not isinstance(entity, str) or not entity.strip()):
@@ -138,7 +138,7 @@ def operator_run(
     resume_sha256=None,
     stop_after=None,
 ):
-    """Local adapter for Piotr's separately authorized worker. Never submits a job."""
+    """Run on an existing worker."""
     packet = validate(root, pin)
     if packet["arm"] not in ARMS:
         raise ValueError("arm retired from training")
