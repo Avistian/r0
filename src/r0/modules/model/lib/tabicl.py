@@ -13,6 +13,7 @@ from .contracts import LearnerConfig, Prediction
 from .layers import Linear, parameter
 from .preprocessing import Packed, pack
 from .tabicl_attention import Block, InducedColumn
+from .tabicl_readout import SymmetricReadout, frequency_rank
 from .tabicl_support import SupportEmbedding
 
 
@@ -23,10 +24,10 @@ class TabICLv2Config:
     task: Literal["classification", "regression", "shared"] = "shared"
     profile: Literal["paper", "medium", "small", "cpu"] = "paper"
 
-    encoding: Literal["rank", "support", "pairs"] = "rank"
+    encoding: Literal["rank", "support", "pairs", "symmetric"] = "rank"
 
     def __post_init__(self) -> None:
-        if self.encoding not in ("rank", "support", "pairs"):
+        if self.encoding not in ("rank", "support", "pairs", "symmetric"):
             raise ValueError("unknown feature encoding")
         if self.task not in ("classification", "regression", "shared") or self.profile not in (
             "paper",
@@ -74,7 +75,10 @@ class TabICLv2(nn.Module):
         self.group = Linear(3, d, rng)
         self.column = nn.ModuleList(InducedColumn(d, heads, states, bias, rng) for _ in range(cols))
         self.cls = parameter((4, d), rng)
-        self.row = nn.ModuleList(Block(d, heads, bias, rng, rotary=True) for _ in range(rows))
+        symmetric = config.encoding == "symmetric"
+        self.row = nn.ModuleList(
+            Block(d, heads, bias, rng, rotary=not symmetric) for _ in range(rows)
+        )
         self.icl = nn.ModuleList(Block(4 * d, heads, bias, rng, scalable=True) for _ in range(icl))
         self.row_norm = nn.LayerNorm(d, bias=bias)
         self.final_norm = nn.LayerNorm(4 * d, bias=bias)
@@ -87,6 +91,8 @@ class TabICLv2(nn.Module):
             if config.encoding != "rank"
             else None
         )
+
+        self.readout = SymmetricReadout(d, heads, config.task, rng) if symmetric else None
 
     def _values(self, p: Packed) -> torch.Tensor:
         if self.support is not None:
@@ -103,31 +109,54 @@ class TabICLv2(nn.Module):
         std = (diff[:c].square().sum(0) / count).clamp_min(1e-6).sqrt()
         return torch.where(p.kinds == 3, diff / std, p.numeric).clamp(-10, 10)
 
-    def encode(self, p: Packed, layers: TaskLayers) -> torch.Tensor:
+    def _encode(self, p: Packed, layers: TaskLayers) -> tuple[torch.Tensor, torch.Tensor | None]:
         c = p.view.context_count
         values = self._values(p)
-        grouped = torch.stack([values.roll(-i, 1) for i in (0, 1, 3)], -1)
+        symmetric = self.readout is not None
+        if symmetric:
+            grouped = torch.stack((values, values.abs(), values.clamp(-1, 1)), dim=-1)
+        else:
+            grouped = torch.stack([values.roll(-i, 1) for i in (0, 1, 3)], -1)
         cells = self.group(grouped)
+        extra = None
         if self.support is not None:
-            cells = cells + self.support(p)
-        cells = torch.cat((cells[:c] + layers.early(p.targets)[:, None], cells[c:]), 0)
+            summary, extra = self.support(p, symmetric=symmetric)
+            cells = cells + summary
+        roles = frequency_rank(p) if symmetric else p.targets
+        cells = torch.cat((cells[:c] + layers.early(roles)[:, None], cells[c:]), 0)
         columns = cells.transpose(0, 1)
         for block in self.column:
             columns = block(columns, c)
         # Each batch item here is a row. RoPE is never applied to the ordering of rows.
         parts: list[torch.Tensor] = []
+        pooled: list[torch.Tensor] = []
+        start = 0
         chunk = max(1, 16384 // (columns.size(0) + 4))
         for cells_in_row in torch.split(columns.transpose(0, 1), chunk):
             tokens = torch.cat((self.cls.expand(len(cells_in_row), -1, -1), cells_in_row), 1)
             for block in self.row:
                 tokens = block(tokens)
             parts.append(self.row_norm(tokens[:, :4]).flatten(1))
+            end = start + len(tokens)
+            if self.readout is not None and extra is not None and end > c:
+                effects, agreement = extra
+                query = tokens[max(0, c - start) :, 4:]
+                sl = slice(max(0, start - c), end - c)
+                pooled.append(self.readout.pool(query, effects[sl], agreement))
+            start = end
         rows = torch.cat(parts)
-        rows = torch.cat((rows[:c] + layers.late(p.targets), rows[c:]))
+        rows = torch.cat((rows[:c] + layers.late(roles), rows[c:]))
         rows = rows.unsqueeze(0)
         for block in self.icl:
             rows = block(rows, context=c)
-        return self.final_norm(rows[0, c:])
+        if self.readout is not None:
+            return self.final_norm(rows[0]), torch.cat(pooled)
+        return self.final_norm(rows[0, c:]), None
+
+    def encode(self, p: Packed, layers: TaskLayers) -> torch.Tensor:
+        """Return the query embeddings before the task-specific decoder."""
+        rows, pooled = self._encode(p, layers)
+        return rows if pooled is None else rows[p.view.context_count :]
 
     def forward(self, view: PredictorView | CompactPredictorView) -> Prediction:
         p = pack(view, self.packing, self.cls.device, all_categories=self.support is not None)
@@ -136,7 +165,11 @@ class TabICLv2(nn.Module):
         layers = self.classification if view.classes else self.regression
         if layers is None:
             raise ValueError("task is incompatible with this checkpoint")
-        raw = layers.head(self.encode(p, layers)).float()
+        rows, pooled = self._encode(p, layers)
+        if self.readout is not None and pooled is not None:
+            raw = self.readout(rows, pooled, p, layers.head).float()
+        else:
+            raw = layers.head(rows).float()
         if not bool(torch.isfinite(raw).all()):
             raise ValueError("nonfinite TabICLv2 output")
         if view.classes:

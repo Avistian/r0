@@ -1,0 +1,126 @@
+"""Class names and column positions must not change a predictive distribution."""
+
+import sys
+from dataclasses import replace
+from importlib import import_module
+from pathlib import Path
+
+import pytest
+import torch
+
+from r0.modules import model
+from r0.modules.episodes import Feature, PredictorView, Row
+
+sys.path.insert(0, str(Path(__file__).parents[2] / "scripts"))
+train = import_module("mixture367.tabicl_train")
+
+
+def build() -> model.TabICLv2:
+    return train.build(
+        dict(profile="cpu", task="shared", seed=36701, init="labels", encoding="symmetric"), "cpu"
+    )
+
+
+def table(*, regression: bool = False, balanced: bool = True) -> PredictorView:
+    classes = ("black", "red", "white", "grey")
+    rows = tuple(
+        Row(str(i), (float(i % 5), float(i % 13) if i % 7 else None, f"id-{i % 9}", float(i // 4)))
+        for i in range(84)
+    )
+    features = tuple(Feature(str(i), "categorical" if i == 2 else "continuous") for i in range(4))
+    return PredictorView(
+        "regression" if regression else "multiclass",
+        features,
+        rows[:72],
+        tuple(
+            float(i % 7) if regression else classes[i % 4 if balanced or i < 50 else 2]
+            for i in range(72)
+        ),
+        rows[72:],
+        () if regression else classes,
+        None if regression else "declared",
+    )
+
+
+@pytest.mark.parametrize("balanced", [True, False])
+def test_relabeling_permutations_preserve_predictions_and_gradients(balanced: bool) -> None:
+    net = build()
+    view = table(balanced=balanced)
+    names = ("4", "1", "3", "2")
+    order = [2, 0, 3, 1]
+    mapping = {k: names[order[i]] for i, k in enumerate(view.classes)}
+    other = replace(
+        view, classes=names, context_targets=tuple(mapping[str(v)] for v in view.context_targets)
+    )
+    base, changed = net(view), net(other)
+    torch.testing.assert_close(base.values, changed.values[:, order], rtol=1e-4, atol=2e-6)
+    y = tuple(view.classes[i % 4] for i in range(12))
+    a = model.tabicl_loss(base, y)
+    b = model.tabicl_loss(changed, tuple(mapping[k] for k in y))
+    torch.testing.assert_close(a, b)
+    a.backward()  # pyright: ignore[reportUnknownMemberType] -- upstream torch stub
+    gradients = {k: v.grad.clone() for k, v in net.named_parameters() if v.grad is not None}
+    net.zero_grad(set_to_none=True)
+    b.backward()  # pyright: ignore[reportUnknownMemberType] -- upstream torch stub
+    for k, v in net.named_parameters():
+        if v.grad is not None:
+            torch.testing.assert_close(v.grad, gradients[k], rtol=1e-3, atol=2e-5)
+    for block in ("support.", "column.", "row.", "icl.", "readout."):
+        assert any(k.startswith(block) and bool(g.abs().max() > 0) for k, g in gradients.items())
+
+
+@pytest.mark.parametrize("regression", [True, False])
+def test_only_context_and_own_values_matter(regression: bool, tmp_path: Path) -> None:
+    net = build().eval()
+    v = table(regression=regression)
+    perm = [2, 3, 1, 0]
+
+    def move(row: Row) -> Row:
+        return replace(row, values=tuple(row.values[j] for j in perm))
+
+    w = replace(
+        v,
+        features=tuple(v.features[j] for j in perm),
+        context=tuple(move(r) for r in reversed(v.context)),
+        context_targets=v.context_targets[::-1],
+        queries=(move(v.queries[0]),),
+    )
+    a, b = net(v), net(w)
+    torch.testing.assert_close(a.values[:1], b.values, atol=2e-5, rtol=1e-4)
+    if regression:
+        assert a.quantiles is not None
+        assert b.quantiles is not None
+        torch.testing.assert_close(a.quantiles[:1], b.quantiles, atol=2e-5, rtol=1e-4)
+    # A different assignment of context responses must still matter.
+    different = net(replace(v, context_targets=v.context_targets[::-1]))
+    assert not torch.allclose(a.values, different.values)
+    path = tmp_path / "inference.npz"
+    model.save_tabicl(net, path)
+    restored = model.load_tabicl(path)
+    assert restored.config.encoding == "symmetric"
+    assert torch.equal(restored(v).values, a.values)
+
+
+def test_query_pool_crosses_row_attention_chunks_without_changing_results() -> None:
+    net = build().eval()
+    n = 217
+    features = tuple(Feature(str(j), "continuous") for j in range(70))
+    rows = tuple(
+        Row(str(i), tuple(float(((i + 1) * (j + 1)) % 23) for j in range(70)))
+        for i in range(n + 40)
+    )
+    v = PredictorView(
+        "binary",
+        features,
+        rows[:n],
+        tuple(str(i % 2) for i in range(n)),
+        rows[n:],
+        ("0", "1"),
+        "declared",
+    )
+    with torch.inference_mode():
+        baseline = net(v)
+        assert len(baseline.query_ids) == 40
+        for i in (0, 3, 4, 39):
+            offset = net(replace(v, queries=(v.queries[i],)))
+            torch.testing.assert_close(baseline.values[i], offset.values[0], rtol=1e-4, atol=2e-6)

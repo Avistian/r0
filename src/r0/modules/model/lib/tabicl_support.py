@@ -58,7 +58,9 @@ class SupportEmbedding(nn.Module):
         # they reduce held-out context error appreciably.
         self.gate = nn.Parameter(torch.tensor([10.0, -3.0])) if pairs else None
 
-    def forward(self, p: Packed) -> torch.Tensor:
+    def forward(
+        self, p: Packed, *, symmetric: bool = False
+    ) -> tuple[torch.Tensor, tuple[torch.Tensor, torch.Tensor] | None]:
         c = p.view.context_count
         regression = p.view.task_type == "regression"
         y = p.targets.float() if regression else F.one_hot(p.targets, 10).float()
@@ -67,6 +69,8 @@ class SupportEmbedding(nn.Module):
         ids = group_ids(p)
         cross = partners(p, ids, centered) if self.gate is not None else None
         outputs: list[torch.Tensor] = []
+        values: list[torch.Tensor] = []
+        reliability: list[torch.Tensor] = []
         # Bound group summaries by chunking independent features. No row-pair matrix.
         chunk = max(1, 131072 // len(ids))
         for start in range(0, ids.size(1), chunk):
@@ -84,7 +88,19 @@ class SupportEmbedding(nn.Module):
                 weight = torch.sigmoid(self.gate[0] * gain + self.gate[1]) * eligible[sl]
                 effect = torch.lerp(effect, paired, weight[None, :, None])
             agreement = (centered[:, None] * effect[:c]).sum((0, 2)) / energy
-            effect = F.pad(effect.clamp(-10, 10), (10, 0) if regression else (0, 1))
+            effect = effect.clamp(-10, 10)
+            if symmetric:
+                values.append(effect[c:])
+                reliability.append(agreement)
+            if symmetric and not regression:
+                # The backbone can see the shape of the distribution and the
+                # mass of each labeled row's own class, without a class index.
+                indices = p.targets[:, None, None].expand(-1, groups.size(1), 1)
+                own = effect[:c].gather(-1, indices)
+                alignment = F.pad(own, (0, 0, 0, 0, 0, len(groups) - c))
+                effect = torch.cat((effect.sort(dim=-1).values, alignment), dim=-1)
+            else:
+                effect = F.pad(effect, (10, 0) if regression else (0, 1))
             meta = torch.stack(
                 (
                     (p.kinds[sl] == 3).expand_as(count).float(),
@@ -100,4 +116,5 @@ class SupportEmbedding(nn.Module):
                 + self.reliable(effect) * agreement[None, :, None]
                 + self.meta(meta)
             )
-        return torch.cat(outputs, dim=1)
+        extra = (torch.cat(values, dim=1), torch.cat(reliability)) if symmetric else None
+        return torch.cat(outputs, dim=1), extra
