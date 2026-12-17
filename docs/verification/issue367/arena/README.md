@@ -41,6 +41,22 @@ consumed task and query counts and update number.
 Only update 2,500 decides the pilot. Compare the same dataset IDs, split
 hashes, source hashes and baseline losses before comparing arms.
 
+For a completed full run, set `RUN` to the directory containing
+`measurement.json`. Score the full series with one command.
+
+```bash
+PYTHONPATH=src python scripts/mixture367/evaluate_arena.py \
+  --tables "$TABLES" --arm "$ARM" --run "$RUN"
+```
+
+Fresh v2 runs retain the exact initial weights before any update or
+source consumption. The CPU evaluator writes `score-0.json` first, then
+reports for 625, 1250, 1875 and 2500. Legacy v1 runs have four reports.
+The evaluator checks run ID, step and manifest hash. An incomplete panel
+allows the remaining evaluations to run and leaves the command with exit
+code 1. Existing reports are never overwritten. The timing probe stays
+at one checkpoint after 200 updates.
+
 ## Reading the result
 
 - A new NumPy generator seeded with 367 permutes positional indices once
@@ -150,3 +166,30 @@ primary delta and return exit code 1. This verifies consistency with the
 pinned results. Check source ownership and training exposure separately.
 [Private evidence tests](../../../../tests/comparison/test_arena_queries.py)
 use authored CPU fixtures only.
+
+## Context profile (v2)
+
+Fresh #367 runs use `a100-context-v2`. Keep the probe and all arms on
+the same profile. Existing checkpoints retain their original forward
+path and scores. Start a fresh run for v2. The source schedule, pool
+hashes, exposure and dollar caps stay unchanged.
+
+- Native, History and Nine-wide used ten as a capacity. Their training
+  adapter now takes the declared labels present in context, in source
+  order, and rejects any query label outside that vocabulary. Equal-weight
+  has an explicit per-task vocabulary and can have query-only labels.
+- A Gaussian kernel over context-standardized features reads context
+  labels directly. Classification uses smoothed log probabilities and
+  regression uses a standardized local mean. The transformer learns
+  residual logits or quantile offsets from normalized row representations.
+  New heads start at 2% of their previous weight scale. A useful prediction
+  at initialization is possible. Compare to initialization to measure the
+  contribution from training.
+- Peak learning rate is 0.0003 with cosine decay after 20 probe or 125
+  screen warmup updates. Each checkpoint tests both signs of a balanced
+  synthetic rule. The worse mean squared error divided by the constant
+  baseline error must be below one for both binary and regression tasks.
+  This smoke test detects collapse, and says little about generalization.
+- Read `median_skill`, `win_rate_vs_simple` and `min_baseline_gap` alongside
+  the frozen mean. A tiny positive baseline gap can dominate the mean.
+  These diagnostics do not change the selection rule or remove any table.

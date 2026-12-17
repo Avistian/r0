@@ -113,7 +113,10 @@ proceeding. Preserve original evidence. The helpers refuse overwrites.
 If a cost prompt fails before ledger creation, rerun operator_packet.py
 with the same arguments from record_cost and the retained receipt.
 
-**PROPOSED** run S1 at seed 36701 and score all four checkpoints locally.
+**PROPOSED** run S1 at seed 36701 and score initialization and all four trained
+checkpoints locally. Compare `score-0.json` with each trained result on
+the same datasets. The scorer retains incomplete panels and continues
+through the series, then returns failure if any report is incomplete.
 Only the final checkpoint enters the [decision](../decision.md).
 Review HOLD reasons. S2 uses seed 36702, the entire requested tie band,
 the existing pinned source inventories and a new audited schedule.

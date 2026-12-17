@@ -65,7 +65,9 @@ def score_panel(tables, learner, target, arm, seed, step, *, query_records=None)
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--tables", type=Path, required=True, help="Local <did>.parquet directory")
-    parser.add_argument("--checkpoint", type=Path, required=True, help="Exact step-* directory")
+    source = parser.add_mutually_exclusive_group(required=True)
+    source.add_argument("--checkpoint", type=Path, help="Exact step-* directory")
+    source.add_argument("--run", type=Path, help="Score every retained full-run checkpoint")
     parser.add_argument(
         "--arm",
         choices=("native", "history", "nine-wide", "equal-weight"),
@@ -74,9 +76,15 @@ def main(argv=None) -> int:
     )
     parser.add_argument("--target", default="target", help="Target column shared by all files")
     parser.add_argument("--device", choices=("cpu", "cuda"), default="cpu")
-    parser.add_argument("--out", type=Path, required=True, help="New local JSON file")
+    parser.add_argument("--out", type=Path, help="New local JSON file")
     parser.add_argument("--queries", type=Path, help="New private local JSON file for query audit")
     args = parser.parse_args(argv)
+    if args.run is not None:
+        if args.out is not None or args.queries is not None:
+            parser.error("--run writes score-<step>.json in the run directory")
+        return score_run(args)
+    if args.out is None:
+        parser.error("--checkpoint requires --out")
     if args.queries is not None and (
         args.queries.exists()
         or args.queries.is_symlink()
@@ -85,14 +93,45 @@ def main(argv=None) -> int:
         parser.error("--queries must be a separate new file")
     if args.out.exists():
         parser.error("--out must be a new file")
+    return score_checkpoint(args)
+
+
+def score_run(args):
+    run = json.loads((args.run / "measurement.json").read_bytes())
+    if run["status"] != "COMPLETED" or run["probe"] or run["steps"] != 2500:
+        raise ValueError("expected a completed full run")
+    if args.arm not in ("unlabelled", run["arm"]):
+        raise ValueError("arm mismatch")
+    steps = [625, 1250, 1875, 2500]
+    if run.get("execution_profile") == "a100-context-v2":
+        steps.insert(0, 0)
+    if [item["step"] for item in run["checkpoints"]] != steps:
+        raise ValueError("unexpected checkpoint series")
+    status = 0
+    for item in run["checkpoints"]:
+        step = item["step"]
+        checkpoint = args.run / "training/checkpoints" / Path(item["path"]).name
+        output = args.run / f"score-{step}.json"
+        if output.exists() or output.is_symlink():
+            raise FileExistsError(output)
+        current = argparse.Namespace(**vars(args))
+        current.arm, current.checkpoint, current.out = run["arm"], checkpoint, output
+        # A refused dataset should not hide later diagnostics. Preserve the failure
+        # status for the operator and propagate all actual execution errors.
+        status |= score_checkpoint(current, expected=(run["run_id"], step, item["manifest_sha256"]))
+    return status
+
+
+def score_checkpoint(args, expected=None):
     state = training.load_checkpoint(args.checkpoint)
+    digest = hashlib.sha256((args.checkpoint / "manifest.json").read_bytes()).hexdigest()
+    if expected is not None and (state["run_id"], state["steps"], digest) != expected:
+        raise ValueError("checkpoint does not match the measured run")
     config = model.LearnerConfig(**state["config"]["model"])
     learner = model.TinyLearner(config, rng=torch.Generator().manual_seed(367))
     learner.load_state_dict(state["model"], strict=True)
     identity = dict(
-        checkpoint_sha256=hashlib.sha256(
-            (args.checkpoint / "manifest.json").read_bytes()
-        ).hexdigest(),
+        checkpoint_sha256=digest,
         weights_sha256=model.weight_fingerprint(learner),
         step=state["steps"],
         arm=args.arm,
@@ -114,6 +153,9 @@ def main(argv=None) -> int:
         device=args.device,
         model=state["config"]["model"],
     )
+    if config.context_readout:
+        for field in ("warmup_updates", "final_fraction"):
+            identity["training_config"][field] = state["config"][field]
     del state
     learner.to(args.device).eval()
     records = [] if args.queries is not None else None

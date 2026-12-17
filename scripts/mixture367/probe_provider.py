@@ -222,6 +222,7 @@ def submit(plan, audit, out):
             "scripts/mixture367/probe_provider.py",
             "scripts/mixture367/pilot.py",
             "scripts/mixture367/pilot_metrics.py",
+            "scripts/mixture367/pilot_context.py",
         ]
         revision = subprocess.check_output(
             ["git", "rev-parse", "HEAD"], cwd=ROOT, text=True

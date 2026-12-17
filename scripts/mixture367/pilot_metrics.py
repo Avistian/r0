@@ -160,6 +160,8 @@ def scheduled_work(ledger, config, count):
                 + config.icl_blocks * block(n, c, w)
                 + 2 * (n - c) * (w * 2 * w + 2 * w * channels)
             )
+            if config.context_readout:
+                work[i] += 2 * (n - c) * c * (5 * f + (1 if regression else channels))
     if count < 1 or not set(range(count)).issubset(work):
         raise ValueError("missing scheduled slot")
     return [work[i] for i in range(count)], dict(

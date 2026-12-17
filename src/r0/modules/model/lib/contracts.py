@@ -25,9 +25,9 @@ class LearnerConfig:
     attention_chunk_tokens: int = 262_144
 
     def __post_init__(self) -> None:
-        if self.execution_profile not in ("reference", "a100-v1"):
+        if self.execution_profile not in ("reference", "a100-v1", "a100-context-v2"):
             raise ValueError("unknown learner execution profile")
-        scaled = self.execution_profile == "a100-v1"
+        scaled = self.scaled
         for name, value in vars(self).items():
             if name == "execution_profile":
                 continue
@@ -54,6 +54,14 @@ class LearnerConfig:
         for name, limit in limits.items():
             if getattr(self, name) > limit:
                 raise ValueError(f"{name} exceeds declared allocation ceiling {limit}")
+
+    @property
+    def scaled(self) -> bool:
+        return self.execution_profile != "reference"
+
+    @property
+    def context_readout(self) -> bool:
+        return self.execution_profile == "a100-context-v2"
 
     @classmethod
     def a100(cls, *, scale: str = "pilot", max_features: int = 256) -> "LearnerConfig":

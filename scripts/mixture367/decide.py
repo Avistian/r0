@@ -190,6 +190,15 @@ def read_runs(root, records, result):
                 clip_norm=1.0,
                 learning_rate_schedule="linear-cooldown",
             )
+            profile = model
+            if doc["model"]["execution_profile"] == "a100-context-v2":
+                profile = replace(model, execution_profile="a100-context-v2")
+                expected.update(
+                    learning_rate=0.0003,
+                    learning_rate_schedule="warmup-cosine",
+                    warmup_updates=125,
+                    final_fraction=0.1,
+                )
             require(
                 all(cfg[k] == v for k, v in expected.items())
                 and doc["step"] == 2500
@@ -203,7 +212,9 @@ def read_runs(root, records, result):
                 and learner.max_queries >= 1024
                 and doc["model"]
                 == asdict(
-                    replace(model, max_context=learner.max_context, max_queries=learner.max_queries)
+                    replace(
+                        profile, max_context=learner.max_context, max_queries=learner.max_queries
+                    )
                 ),
                 "wrong learner profile",
             )

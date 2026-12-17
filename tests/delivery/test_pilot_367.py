@@ -89,19 +89,34 @@ def test_pilot_rejects_small_schedule_for_screen_and_replays_cpu_fixture(tmp_pat
     assert first["tasks"] == restarted["tasks"] == 8
     assert first["examples"] == restarted["examples"] == 8
     assert first["status"] == "FIXTURE_ONLY"
+    from r0.modules import model
+
     for record in restarted["checkpoints"]:
         state = t.load_checkpoint(Path(record["path"]))
         assert state["steps"] == record["step"]
         assert state["source"]["cursor"] == 2 * record["step"]
-    assert [r["step"] for r in restarted["checkpoints"]] == [1, 2, 3, 4]
+        if record["step"] == 0:
+            import torch
+
+            assert state["run_id"] == restarted["run_id"]
+            assert state["tasks"] == state["examples"] == 0
+            initial = model.TinyLearner(
+                model.LearnerConfig(), rng=torch.Generator().manual_seed(36701)
+            )
+            torch.testing.assert_close(state["model"], initial.state_dict(), rtol=0, atol=0)
+            assert not state["optimizer"]["state"]
+    assert [r["step"] for r in restarted["checkpoints"]] == [0, 1, 2, 3, 4]
 
 
 def test_pilot_fixed_optimizer_and_screen_checkpoint_cadence() -> None:
     config = api()["settings"](36701, probe=False, seconds=1000, memory_gib=12)
     assert config.model.max_features == 512
     assert config.model.cell_width == 64
-    assert config.learning_rate_schedule == "linear-cooldown"
-    assert (config.learning_rate, config.weight_decay, config.clip_norm) == (0.001, 0.01, 1.0)
+    assert config.learning_rate_schedule == "warmup-cosine"
+    assert config.model.context_readout
+    assert config.warmup_updates == 125
+    assert config.rate_for_update(1) < config.rate_for_update(125)
+    assert (config.learning_rate, config.weight_decay, config.clip_norm) == (0.0003, 0.01, 1.0)
     assert list(range(config.checkpoint_steps, config.max_steps + 1, config.checkpoint_steps)) == [
         625,
         1250,
@@ -203,7 +218,7 @@ def test_external_resume_uses_pinned_pool_and_budget(tmp_path: Path) -> None:
     ]
     assert final["optimizer"] == "AdamW"
     assert final["precision"] == "fp32"
-    assert [r["step"] for r in final["checkpoints"]] == [1, 2, 3, 4]
+    assert [r["step"] for r in final["checkpoints"]] == [0, 1, 2, 3, 4]
     assert final["tasks"] == final["examples"] == 8
     assert json.loads((out / "training/budget.json").read_text())["updates"] == 4
     with pytest.raises(ValueError, match="resume digest"):
@@ -252,8 +267,12 @@ def test_pilot_times_startup_and_restarts_separately(
     updates = [s for s in lines if s.startswith("stage=training first_update seconds=")]
     assert len(updates) == 1
     assert float(updates[0].split("seconds=")[1]) >= 0
-    assert lines.index(updates[0]) < next(
-        i for i, s in enumerate(lines) if s.startswith("pilot_checkpoint")
+    initial = [s for s in lines if s.startswith("pilot_initial_checkpoint ")]
+    assert len(initial) == 1
+    assert (
+        lines.index(initial[0])
+        < lines.index(updates[0])
+        < next(i for i, s in enumerate(lines) if s.startswith("pilot_checkpoint"))
     )
     markers = [s.split()[0] for s in lines if s.startswith(("pilot_open ", "pilot_start "))]
     assert markers == ["pilot_open", "pilot_start"] * 2
