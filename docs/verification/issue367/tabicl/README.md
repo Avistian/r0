@@ -9,6 +9,9 @@ output heads. Only the relevant head runs on each table. No votes, fixed
 distance prediction, feature-importance formula or residual prediction path
 participate in inference.
 
+See [scaling and mixture checks](scaling.md) for two intermediate sizes,
+four-source replay, context-label controls and long-row CPU measurements.
+
 ## Architecture
 
 | Component | Paper dimensions | CPU pilot |

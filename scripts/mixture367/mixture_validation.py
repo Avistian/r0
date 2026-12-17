@@ -28,11 +28,20 @@ def shuffled(view, seed):
     )
 
 
-def metric(net, view, targets):
-    value = float(error(net(view), targets))
+def constant_error(view, targets, prediction):
+    """What can we predict from the context label distribution alone?"""
+    if view.classes:
+        frequencies = {k: view.context_targets.count(k) / view.context_count for k in view.classes}
+        return fmean(sum((p - (k == y)) ** 2 for k, p in frequencies.items()) for y in targets)
+    center, scale = prediction.target_location, prediction.target_scale
+    return math.sqrt(fmean(((y - center) / scale) ** 2 for y in targets))
+
+
+def metric(prediction, targets):
+    value = float(error(prediction, targets))
     if not math.isfinite(value):
         raise ValueError("nonfinite validation error")
-    return value if view.classes else math.sqrt(value)
+    return value if prediction.classes else math.sqrt(value)
 
 
 @torch.inference_mode()
@@ -42,14 +51,16 @@ def check_context(net, rows, read):
     groups = defaultdict(list)
     for row in rows:
         view, targets = read(row)
-        aligned = metric(net, view, targets)
+        prediction = net(view)
+        aligned = metric(prediction, targets)
         seed = int(row["source_sha256"][:16], 16)
-        permuted = fmean(metric(net, shuffled(view, seed + i), targets) for i in range(3))
+        permuted = fmean(metric(net(shuffled(view, seed + i)), targets) for i in range(3))
         record = dict(
             arm=row["arm"],
             identity=row["identity"],
             task=view.task_type,
             aligned=aligned,
+            constant=constant_error(view, targets, prediction),
             shuffled=permuted,
         )
         results.append(record)
@@ -57,6 +68,7 @@ def check_context(net, rows, read):
     summary = {
         task: dict(
             count=len(group),
+            constant=fmean(r["constant"] for r in group),
             aligned=fmean(r["aligned"] for r in group),
             shuffled=fmean(r["shuffled"] for r in group),
             aligned_wins=sum(r["aligned"] < r["shuffled"] for r in group),

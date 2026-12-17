@@ -172,6 +172,7 @@ def test_permutation_breaks_row_label_pairs_only() -> None:
         return view, y
 
     report = validation.check_context(copy_labels, records, read)
+    assert report["summary"]["binary"]["constant"] == 0.5
     assert report["summary"]["binary"]["aligned"] == 0
     assert report["summary"]["binary"]["shuffled"] > 0.5
     assert report["summary"]["binary"]["aligned_wins"] == 1
