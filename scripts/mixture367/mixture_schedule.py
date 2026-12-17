@@ -162,6 +162,15 @@ def balanced(root, pools, splits):
     return rows
 
 
+def training_screen(root, row, spec):
+    if "support_screen" not in spec:
+        return inspect(root, row, spec["context"], aliases=True)
+    # Check every support length so an update extension cannot change earlier admissions.
+    stage = spec.get("context_stage")
+    sizes = (spec["context"],) + ((stage[1],) if stage else ())
+    return inspect(root, row, spec["context"], aliases=True, supports=sizes)
+
+
 def replace_aliases(root, pools, spec, splits, flagged, rejected):
     """Keep the original v3 draw positions. Fill holes from the opposite end of the same queue."""
     spare = defaultdict(deque)
@@ -220,7 +229,7 @@ def replace_aliases(root, pools, spec, splits, flagged, rejected):
                         reason="deferred_class_count",
                     )
                 )
-            reason = inspect(root, row, spec["context"], aliases=True)
+            reason = training_screen(root, row, spec)
         splits["training"][pos] = row
         used.add(row["source_sha256"])
     rejected.sort(key=lambda r: r["position"])
@@ -232,6 +241,10 @@ def replace_aliases(root, pools, spec, splits, flagged, rejected):
 
 def manifest(root, spec, *, validation_extension=0):
     stage = spec.get("context_stage")
+    if "support_screen" in spec and (
+        spec["support_screen"] != "exact-v1" or spec.get("schedule_version") != 4
+    ):
+        raise ValueError("the exact support screen requires schedule v4")
     if "target_policy" in spec and (
         spec["target_policy"] != "binary-v1"
         or spec.get("schedule_version") != 4
@@ -264,8 +277,10 @@ def manifest(root, spec, *, validation_extension=0):
 
     def reject(record, position):
         if version == 4:
-            reason = inspect(root, record, spec["context"], aliases=True)
-            if reason in ("class_recode", "affine_recode"):
+            reason = training_screen(root, record, spec)
+            if reason and (
+                reason in ("class_recode", "affine_recode") or reason.startswith("support_")
+            ):
                 flagged[record["identity"]] = reason
                 return False
         else:
@@ -313,6 +328,7 @@ def manifest(root, spec, *, validation_extension=0):
         **({"context_stage": stage} if stage else {}),
         **({"observation": spec["observation"]} if "observation" in spec else {}),
         **({"target_policy": spec["target_policy"]} if "target_policy" in spec else {}),
+        **({"support_screen": spec["support_screen"]} if "support_screen" in spec else {}),
         **splits,
     )
 

@@ -86,15 +86,44 @@ def class_count(root, row):
         return len(set(meta["context_targets"]))
 
 
-def inspect(root, row, context, *, aliases=False):
+def support_indices(targets, classes, context):
+    """Match the learner's prefix, retaining a representative of every observed class."""
+    if not 0 < context <= len(targets):
+        raise ValueError("invalid training support")
+    observed = set(targets) if classes else set()
+    keep = {targets.index(k) for k in classes if k in observed}
+    if context < len(keep):
+        raise ValueError("context is smaller than the class vocabulary")
+    for i in range(context):
+        if len(keep) == context:
+            break
+        keep.add(i)
+    return sorted(keep)
+
+
+def inspect(root, row, context, *, aliases=False, supports=()):
     with archive_for(root, row) as (archive, meta):
         n = meta["context_count"]
-        return screen(
-            archive["values"][:n],
-            archive["tags"][:n],
-            meta["strings"],
-            meta["context_targets"],
-            context,
-            bool(meta["classes"]),
-            aliases=aliases,
-        )
+        values = archive["values"][:n]
+        tags = archive["tags"][:n]
+        labels, classes = meta["context_targets"], meta["classes"]
+        strings = meta["strings"]
+        reason = screen(values, tags, strings, labels, context, bool(classes), aliases=aliases)
+        if reason:
+            return reason
+        for size in supports:
+            if size == n:
+                continue
+            rows = support_indices(labels, classes, size)
+            reason = screen(
+                values[rows],
+                tags[rows],
+                strings,
+                [labels[i] for i in rows],
+                size,
+                bool(classes),
+                aliases=aliases,
+            )
+            if reason:
+                return "support_" + reason
+        return None

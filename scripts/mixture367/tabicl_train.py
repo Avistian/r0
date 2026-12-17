@@ -15,6 +15,7 @@ from r0.modules import model
 from r0.modules.episodes import CompactPredictorView
 
 from . import mixture_schedule, nominal, tabicl_optimization, tabicl_specialists
+from .context_screen import support_indices
 from .mixture_validation import balanced_scores
 from .mixture_validation import evaluate as evaluate
 from .similarity_screen import PINS, episode, inventory
@@ -39,17 +40,8 @@ def sample(pool, record, context, queries):
     view, targets = episode(pool, record, queries)
     if context == view.context_count:
         return view, targets
-    # Draw a prefix, retaining the first representative of each context class.
-    # This never inspects the queries to determine the vocabulary or the support.
-    observed = set(view.context_targets)
-    keep = {view.context_targets.index(k) for k in view.classes if k in observed}
-    if context < len(keep):
-        raise ValueError("context is smaller than the class vocabulary")
-    for i in range(context):
-        if len(keep) == context:
-            break
-        keep.add(i)
-    indices = sorted(keep) + list(range(view.context_count, view.row_count))
+    indices = support_indices(view.context_targets, view.classes, context)
+    indices.extend(range(view.context_count, view.row_count))
     return CompactPredictorView(
         view.task_type,
         view.features,
@@ -184,7 +176,7 @@ def run(
         or min(spec[k] for k in ("batch", "steps", "validation", "interval")) < 1
     ):
         raise ValueError("invalid training configuration")
-    if ("observation" in spec or "target_policy" in spec) and "mixture" not in spec:
+    if {"observation", "target_policy", "support_screen"} & spec.keys() and "mixture" not in spec:
         raise ValueError("synthetic observations require a mixture")
     if "validation_mix" in spec and "mixture" not in spec:
         raise ValueError("balanced validation requires a mixture")
