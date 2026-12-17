@@ -14,6 +14,36 @@ probe = import_module("mixture367.modal_reference")
 continuation = import_module("mixture367.reference_resume")
 
 
+@pytest.mark.parametrize("letter", ["a", "b"])
+def test_each_disjoint_training_segment_needs_a_separate_bounded_reservation(letter: str) -> None:
+    config = probe.spec(f"v2-10000-{letter}")
+    base = probe.spec(f"v2-2500-{letter}")
+    base.pop("snapshot_step")
+    assert config == dict(
+        base,
+        steps=10000,
+        interval=500,
+        segment_steps=2500,
+        support_screen="windows-v1",
+        table_batch_columns=256,
+    )
+    audit = dict(spec=config, schedule={"publications": {}}, schedule_sha256="hash")
+    for start, end in [(0, 2500), (1500, 2500), (2500, 5000), (5000, 7500), (7500, 10000)]:
+        if start:
+            audit["continuation"] = {"step": start}
+        plan, raw = probe.plan_run(audit, "rev", False)
+        assert json.loads(raw) == audit
+        assert plan["segment"] == dict(start_step=start, end_step=end, total_steps=10000)
+        assert plan["updates"] == end - start
+        assert plan["seconds"] == 1800
+        assert 0 < float(plan["modeled_usd"]) < 2
+    for bad in (-1, 10000, 10001, True):
+        with pytest.raises(ValueError, match="segment"):
+            probe.plan_run(dict(audit, continuation=dict(step=bad)), "rev", False)
+    with pytest.raises(ValueError, match="settings"):
+        probe.plan_run(dict(audit, spec=dict(config, segment_steps=10000)), "rev", False)
+
+
 def test_resubmitted_container_preserves_partial_checkpoint_and_refuses_other_input(
     tmp_path: Path,
 ) -> None:

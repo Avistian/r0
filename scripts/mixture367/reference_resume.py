@@ -83,11 +83,48 @@ def check_state(folder, audit, step):
     return state["fingerprint"]
 
 
+def segment(spec, start):
+    """Reserve only through the next boundary of a single continuous training schedule."""
+    total = spec["steps"]
+    length = spec["segment_steps"]
+    if (
+        type(start) is not int
+        or not 0 <= start < total
+        or type(length) is not int
+        or not 0 < length < total
+        or total % length
+    ):
+        raise ValueError("invalid training segment")
+    return dict(start_step=start, end_step=(start // length + 1) * length, total_steps=total)
+
+
+def verify_segment(folder, spec, step, fingerprint, schedule_sha256):
+    """A planned stop has a complete inference export, but more training is due."""
+    data = json.loads((folder / "measurement.json").read_bytes())
+    span = segment(spec, data["start_step"])
+    if (
+        span["end_step"] != step
+        or step >= spec["steps"]
+        or data["status"] != "SEGMENT_COMPLETE"
+        or not data["diagnostic_only"]
+        or data["steps"] != step
+        or data["spec"] != spec
+        or data["fingerprint"] != fingerprint
+        or data["schedule_sha256"] != schedule_sha256
+        or data["tables"] != step * spec["batch"]
+        or data["query_targets"] != data["tables"] * spec["queries"]
+        or data["measured_tables"] != (step - span["start_step"]) * spec["batch"]
+    ):
+        raise ValueError("invalid completed training segment")
+    return span
+
+
 def prepare(parent, ledger, spec):
     """Reuse the exact preflight already validated by the first GPU, including the split."""
     submission = json.loads((parent / "submission.json").read_bytes())
     app = json.loads((parent / "app.json").read_bytes())
     key = submission["evidence_key"]
+    planned = (parent / "measurement.json").exists()
     if (
         submission not in [json.loads(line) for line in ledger.read_text().splitlines()]
         or submission["app"] != "r0-367-tabicl-probe"
@@ -98,10 +135,10 @@ def prepare(parent, ledger, spec):
         or app["revision"] != submission["revision"]
         or not (submission["probe"] and submission["diagnostic_only"])
         or not 0 < Decimal(submission["modeled_usd"]) < 2
-        or (parent / "measurement.json").exists()
+        or (planned and ("segment_steps" not in spec or (parent / "interrupted").exists()))
     ):
         raise ValueError("expected an interrupted transformer reservation in the shared ledger")
-    folder = parent / "interrupted"
+    folder = parent if planned else parent / "interrupted"
     manifest = json.loads((folder / "manifest.json").read_bytes())
     raw = (folder / "audit.json").read_bytes()
     if submission["audit_sha256"] != hashlib.sha256(raw).hexdigest():
@@ -118,12 +155,21 @@ def prepare(parent, ledger, spec):
             raise ValueError("parent evidence digest mismatch")
     step = json.loads((folder / "metrics.jsonl").read_text().splitlines()[-1])["step"]
     files = required(spec, step)
-    if set(manifest) != files | {"audit.json"}:
+    exports = {"measurement.json", "classification.npz", "regression.npz"} if planned else set()
+    if set(manifest) != files | {"audit.json"} | exports:
         raise ValueError("incomplete or unexpected parent files")
-    for name in files:
-        if name.startswith("step-") and digest(folder / name) != manifest[name]:
+    for name in files | exports:
+        if (name in exports or name.startswith("step-")) and digest(folder / name) != manifest[
+            name
+        ]:
             raise ValueError("parent snapshot digest mismatch")
     fingerprint = check_state(folder, audit, step)
+    if planned:
+        span = verify_segment(folder, spec, step, fingerprint, audit["schedule_sha256"])
+        if span != submission.get("segment") or span["start_step"] != audit.get(
+            "continuation", {}
+        ).get("step", 0):
+            raise ValueError("segment does not match the reserved interval")
     audit["continuation"] = dict(
         evidence_key=key,
         revision=app["revision"],

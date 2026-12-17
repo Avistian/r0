@@ -22,10 +22,16 @@ def load_run(
     state = torch.load(run / "checkpoint.pt", map_location="cpu", weights_only=True)
     spec = state["plan"]["spec"]
     plan = json.loads((run / "schedule.json").read_bytes())
+    segment = (
+        "segment_steps" in spec
+        and type(step) is int
+        and step == state["step"]
+        and 0 < step < spec["steps"]
+    )
     if (
         "mixture" not in spec
         or spec["task"] != "shared"
-        or state["step"] != spec["steps"]
+        or (state["step"] != spec["steps"] and not segment)
         or mixture_schedule.digest(plan) != state["plan"]["schedule_sha256"]
         or training_order(plan["training"]) != state["plan"]["train_order"]
         or len(plan["training"]) != spec["batch"] * spec["steps"]
@@ -47,7 +53,12 @@ def load_run(
         schedule_sha256=state["plan"]["schedule_sha256"],
         extensions=state.get("extensions", []),
     )
-    if step is not None:
+    if segment:
+        from .reference_resume import verify_segment
+
+        verify_segment(run, spec, step, digest, metadata["schedule_sha256"])
+        metadata["step"] = step
+    elif step is not None:
         events = [e for e in state["history"] if e["step"] == step]
         if (
             type(step) is not int

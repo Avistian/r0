@@ -76,7 +76,8 @@ def replay_remote_stop(
     key = "a" * 32
     ledger = parent / "ledger"
     src = parent / key
-    archive = src / "interrupted"
+    segment = "segment_steps" in spec
+    archive = src if segment else src / "interrupted"
     shutil.copytree(interrupted, archive)
     schedule_digest = train.mixture_schedule.digest(plan)
     audit = dict(schedule=plan, spec=spec, schedule_sha256=schedule_digest)
@@ -101,6 +102,8 @@ def replay_remote_stop(
         diagnostic_only=True,
         modeled_usd="1.98",
     )
+    if segment:
+        receipt["segment"] = dict(start_step=0, end_step=1, total_steps=3)
     (src / "submission.json").write_text(json.dumps(receipt))
     (src / "app.json").write_text(json.dumps(dict(revision="1" * 40, app_id="ap-test")))
     ledger.write_text("")
@@ -112,6 +115,15 @@ def replay_remote_stop(
     recovered = resume.prepare(src, ledger, spec)
     assert recovered["continuation"]["step"] == 1
     assert recovered["schedule"] == plan
+    if segment:
+        assert "measurement.json" not in recovered["continuation"]["files"]
+        assert "regression.npz" not in recovered["continuation"]["files"]
+        measurement = archive / "measurement.json"
+        original = measurement.read_bytes()
+        measurement.write_bytes(b"{}")
+        with pytest.raises(ValueError, match="digest"):
+            resume.prepare(src, ledger, spec)
+        measurement.write_bytes(original)
     old = parent / "remote" / key
     shutil.copytree(archive, old)
     restored = parent / "restored"
@@ -125,7 +137,7 @@ def replay_remote_stop(
     return restored
 
 
-@pytest.mark.parametrize("recipe", ["legacy", "fp32", "bf16", "snapshot"])
+@pytest.mark.parametrize("recipe", ["legacy", "fp32", "bf16", "snapshot", "segment"])
 def test_task_weights_are_independent_exactly_resumable_and_separately_deployable(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, recipe: str
 ) -> None:
@@ -166,6 +178,8 @@ def test_task_weights_are_independent_exactly_resumable_and_separately_deployabl
         for value in (0, 3, 4, True):
             with pytest.raises(ValueError, match="snapshot"):
                 train.run(tmp_path, tmp_path / "invalid", dict(spec, snapshot_step=value))
+    if recipe == "segment":
+        spec.update(optimizer="muon-v2-fp32", segment_steps=1, table_batch_columns=64)
     direct = tmp_path / "direct"
     trained = train.run(tmp_path, direct, spec)
     pair, plan, metadata = transfer.load_run(direct)
@@ -179,7 +193,27 @@ def test_task_weights_are_independent_exactly_resumable_and_separately_deployabl
         assert torch.equal(pair(view).raw, net(view).raw)
     resumed = tmp_path / "resumed"
     stopped = train.run(tmp_path, resumed, spec, stop=1)
-    if recipe == "snapshot":
+    if recipe == "segment":
+        train.tabicl_specialists.export(resumed, spec, stopped)
+        measurement = dict(
+            status="SEGMENT_COMPLETE",
+            diagnostic_only=True,
+            spec=spec,
+            steps=1,
+            start_step=0,
+            tables=4,
+            measured_tables=4,
+            query_targets=16,
+            fingerprint=model.weight_fingerprint(stopped),
+            schedule_sha256=train.mixture_schedule.digest(plan),
+        )
+        (resumed / "measurement.json").write_text(json.dumps(measurement))
+        with pytest.raises(ValueError, match="completed"):
+            transfer.load_run(resumed)
+        partial, _, meta = transfer.load_run(resumed, step=1)
+        assert model.weight_fingerprint(partial) == measurement["fingerprint"]
+        assert meta["step"] == 1
+    if recipe in ("snapshot", "segment"):
         resumed = replay_remote_stop(tmp_path, resumed, spec, plan)
     replayed = train.run(tmp_path, resumed, spec, resume=True, expected_schedule=plan)
     assert model.weight_fingerprint(replayed) == model.weight_fingerprint(trained)

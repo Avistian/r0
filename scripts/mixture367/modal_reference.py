@@ -17,6 +17,7 @@ from . import modal_probe, probe_provider, reference_resume
 ROOT = modal_probe.ROOT
 V2_SEEDS = {"v2-896-a": 36701, "v2-896-b": 36702}
 LONGER = {"v2-2500-a": "v2-896-a", "v2-2500-b": "v2-896-b"}
+WINDOWS = {f"v2-10000-{letter}": f"v2-2500-{letter}" for letter in ("a", "b")}
 TREATMENTS = {
     f"v2-{name}-{letter}": (f"v2-2500-{letter}", changes)
     for letter in ("a", "b")
@@ -34,6 +35,7 @@ CONDITIONS = (
     *V2_SEEDS,
     *LONGER,
     *TREATMENTS,
+    *WINDOWS,
 )
 
 
@@ -42,6 +44,17 @@ def spec(condition="nominal-v1"):
 
     if condition not in CONDITIONS:
         raise ValueError("unexpected transformer probe condition")
+    if condition in WINDOWS:
+        settings = spec(WINDOWS[condition])
+        del settings["snapshot_step"]
+        return dict(
+            settings,
+            steps=10000,
+            interval=500,
+            segment_steps=2500,
+            table_batch_columns=256,
+            support_screen="windows-v1",
+        )
     if condition in TREATMENTS:
         baseline, changes = TREATMENTS[condition]
         return dict(spec(baseline), **changes)
@@ -115,27 +128,37 @@ def preflight(pool, condition="nominal-v1"):
     from collections import Counter
 
     from . import mixture_schedule as schedules
+    from . import training_windows
     from .nominal import training_view
     from .tabicl_reference import coverage, summarize
     from .tabicl_train import sample
 
     settings = spec(condition)
     plan = schedules.manifest(pool, settings)
+    summary = summarize(plan, settings)
     # Verify the full query vocabulary and every actual payload before reserving a GPU.
     counts = Counter()
-    for i, r in enumerate(
-        plan["training"] + plan["validation"] + plan.get("balanced_validation", [])
-    ):
-        view, labels = sample(pool, r, settings["context"], settings["queries"])
-        if i < len(plan["training"]) and condition in TREATMENTS:
-            view, labels = training_view(view, labels, i, settings)
+    rows = plan["training"]
+    if condition in WINDOWS:
+        examples = training_windows.preflight(rows, pool, settings, sample)
+    else:
+        examples = (
+            (i, *sample(pool, r, settings["context"], settings["queries"]))
+            for i, r in enumerate(rows)
+        )
+    for i, (position, view, labels) in enumerate(examples, 1):
+        if condition in TREATMENTS or condition in WINDOWS:
+            view, labels = training_view(view, labels, position, settings)
             if view.classes and set(labels) - set(view.classes):
                 raise ValueError("training target outside generated vocabulary")
             coverage(counts, view)
-        if (i + 1) % 1000 == 0:
-            print(f"stage=preflight verified={i + 1} tables", file=sys.stderr, flush=True)
-    summary = summarize(plan, settings)
+        if i % 1000 == 0:
+            print(f"stage=preflight verified={i} training views", file=sys.stderr, flush=True)
+    for r in plan["validation"] + plan.get("balanced_validation", []):
+        sample(pool, r, settings["context"], settings["queries"])
     result = dict(schedule=plan, schedule_sha256=summary["schedule_sha256"], spec=settings)
+    if condition in WINDOWS:
+        result["distinct_training_tables"] = summary["distinct_training_tables"]
     if counts:
         result["training_views"] = dict(counts)
     return result
@@ -143,6 +166,8 @@ def preflight(pool, condition="nominal-v1"):
 
 def plan_run(audit, revision, execute):
     settings = checked_settings(audit)
+    start = audit.get("continuation", {}).get("step", 0)
+    span = reference_resume.segment(settings, start) if "segment_steps" in settings else None
     timeout = 2100
     billed = timeout + modal_probe.STARTUP + modal_probe.COOLDOWN
     # Allow for up to 1 GiB of egress and one month of storage for the two large models.
@@ -159,7 +184,13 @@ def plan_run(audit, revision, execute):
         environment="r0-367",
         probe=True,
         diagnostic_only=True,
-        updates=settings["steps"],
+        updates=span["end_step"] - start if span else settings["steps"],
+        **({"segment": span} if span else {}),
+        **(
+            {"distinct_training_tables": audit["distinct_training_tables"]}
+            if "distinct_training_tables" in audit
+            else {}
+        ),
         batch=settings["batch"],
         seconds=1800,
         revision=revision,
@@ -272,7 +303,7 @@ def worker(expected):
     import torch
 
     from . import mixture_schedule as schedules
-    from . import tabicl_train
+    from . import tabicl_specialists, tabicl_train
     from .pilot_metrics import memory_fields
 
     raw = Path("audit.json").read_bytes()
@@ -296,6 +327,13 @@ def worker(expected):
         reference_resume.restore(Path("/evidence"), out, audit) if "continuation" in audit else 0
     )
     skipped = start_step * settings["batch"]
+    end = settings["steps"]
+    if "segment_steps" in settings:
+        end = reference_resume.segment(settings, start_step)["end_step"]
+        print(
+            f"stage=training segment={start_step + 1}-{end} total={settings['steps']}", flush=True
+        )
+    partial = end < settings["steps"]
     stage(Path("/mnt/s1"), pool, audit["schedule"], skip_tables=skipped)
     ready = time.monotonic()
     print(f"stage=staging seconds={ready - started:.3f} {memory_fields(16)}", flush=True)
@@ -307,21 +345,25 @@ def worker(expected):
         settings,
         device="cuda",
         resume=bool(start_step),
+        stop=end if partial else None,
         expected_schedule=audit["schedule"],
     )
+    if partial:
+        tabicl_specialists.export(out, settings, net)
     torch.cuda.synchronize()
     finished = time.monotonic()
     signal.alarm(0)
     elapsed = finished - ready
+    completed = exposure(dict(settings, steps=end))
     result = dict(
-        status="MEASURED",
+        status="SEGMENT_COMPLETE" if partial else "MEASURED",
         diagnostic_only=True,
-        **exposure(settings),
+        **completed,
         seconds=elapsed,
         staging_seconds=ready - started,
         start_step=start_step,
-        measured_tables=exposure(settings)["tables"] - skipped,
-        tables_per_second=(exposure(settings)["tables"] - skipped) / elapsed,
+        measured_tables=completed["tables"] - skipped,
+        tables_per_second=(completed["tables"] - skipped) / elapsed,
         gpu=torch.cuda.get_device_name(),
         torch_version=torch.__version__,
         peak_gib=torch.cuda.max_memory_allocated() / 2**30,

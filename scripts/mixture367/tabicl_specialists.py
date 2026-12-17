@@ -18,6 +18,11 @@ def add_arguments(parser):
     parser.add_argument("--target-policy", choices=["binary-v1"])
     parser.add_argument("--support-screen", choices=["exact-v1", "windows-v1"])
     parser.add_argument("--table-batch-columns", type=int)
+    parser.add_argument(
+        "--segment-steps",
+        type=int,
+        help="record the Modal reservation interval, leaving local training uninterrupted",
+    )
     parser.add_argument("--v2-layout", action="store_true", default=None)
     parser.add_argument(
         "--snapshot-step",
