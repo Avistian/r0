@@ -8,6 +8,7 @@ from pathlib import Path
 
 import torch
 from mixture367 import mixture_schedule as schedules
+from mixture367 import reference_resume
 from mixture367.modal_reference import CONDITIONS, spec
 from mixture367.tabicl_train import balanced_scores, evaluate, sample
 from mixture367.tabicl_transfer import load_run
@@ -28,22 +29,31 @@ def validation_steps(settings):
 
 def check(run, pool, condition="nominal-v1"):
     settings = spec(condition)
-    net, plan, meta = load_run(run)
     submission = read(run / "submission.json")
     measurement = read(run / "measurement.json")
+    stop = measurement["steps"]
+    partial = stop < settings["steps"]
+    net, plan, meta = load_run(run, step=stop if partial else None)
     app = read(run / "app.json")
     assert app["revision"] == submission["revision"]
     assert meta["spec"] == settings == measurement["spec"] == submission["spec"]
     assert plan == schedules.manifest(pool, settings)
     assert meta["fingerprint"] == measurement["fingerprint"]
-    assert measurement["status"] == "MEASURED"
-    assert measurement["query_targets"] == len(plan["training"]) * settings["queries"]
-    assert measurement["tables"] == len(plan["training"]) == settings["steps"] * settings["batch"]
-    assert measurement["steps"] == submission["updates"] == settings["steps"]
+    assert measurement["status"] == ("SEGMENT_COMPLETE" if partial else "MEASURED")
+    assert len(plan["training"]) == settings["steps"] * settings["batch"]
+    assert measurement["tables"] == stop * settings["batch"]
+    assert measurement["query_targets"] == measurement["tables"] * settings["queries"]
     assert submission["seed"] == settings["seed"]
     prior = submission.get("continuation")
     assert prior == read(run / "audit.json").get("continuation")
     start = prior["step"] if prior else 0
+    if "segment_steps" in settings:
+        span = reference_resume.segment(settings, start)
+        assert span == submission["segment"]
+        assert stop == span["end_step"]
+        assert submission["updates"] == stop - start
+    else:
+        assert stop == submission["updates"] == settings["steps"]
     measured = measurement["tables"] - start * settings["batch"]
     assert measurement.get("start_step", 0) == start
     assert measured > 0
@@ -72,7 +82,7 @@ def check(run, pool, condition="nominal-v1"):
     ):
         assert hashlib.sha256((run / path).read_bytes()).hexdigest() == manifest[path]
     events = list(map(json.loads, (run / "metrics.jsonl").read_text().splitlines()))
-    assert [r["step"] for r in events] == validation_steps(settings)
+    assert [r["step"] for r in events] == [n for n in validation_steps(settings) if n <= stop]
     if prior:
         # A resumed segment includes the old events exactly once. Its elapsed
         # time and throughput cover only work after the copied checkpoint.

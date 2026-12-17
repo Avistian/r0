@@ -7,6 +7,7 @@ from pathlib import Path
 import numpy as np
 from context_study import TASKS, read
 from encoding_study import breakdown, save, skill
+from mixture367 import reference_resume
 from mixture367 import tabicl_queries as queries
 from official_reference import CHECKPOINTS, CLASS_OPTIONS, OPTIONS, REVISION
 from panel_study import development
@@ -92,9 +93,17 @@ def matched(root, name, reference, records):
     else:
         meta["extensions"] = data["extensions"]
         if "step" in data:
-            if data["step"] != meta["spec"].get("snapshot_step"):
+            step = data["step"]
+            spec = meta["spec"]
+            if type(step) is not int or not 0 < step < spec["steps"]:
+                raise ValueError("invalid intermediate step")
+            boundary = (
+                "segment_steps" in spec
+                and reference_resume.segment(spec, step - 1)["end_step"] == step
+            )
+            if step != spec.get("snapshot_step") and not boundary:
                 raise ValueError("unrecognized intermediate checkpoint")
-            meta["step"] = data["step"]
+            meta["step"] = step
     raw = queries.read(private, meta, data["private_sha256"])
     for row, saved, base in zip(data["rows"], raw, records, strict=True):
         if (
