@@ -77,7 +77,7 @@ class SymmetricReadout(nn.Module):
         score = self.select(features) + agreement[:, None] * self.relevance
         return score.transpose(1, 2).softmax(-1) @ effects
 
-    def attend(self, rows: torch.Tensor, p: Packed) -> torch.Tensor:
+    def attend(self, rows: torch.Tensor, p: Packed, bias: torch.Tensor | None) -> torch.Tensor:
         c = p.view.context_count
         labels = F.one_hot(p.targets, 10).float() if p.view.classes else p.targets
         q = self.query(rows[c:]).reshape(-1, self.heads, rows.size(1) // self.heads)
@@ -85,14 +85,19 @@ class SymmetricReadout(nn.Module):
         # A query may read all context rows, never any other query.
         values = labels.expand(self.heads, -1, -1)
         return F.scaled_dot_product_attention(
-            q.transpose(0, 1), k.transpose(0, 1), values
+            q.transpose(0, 1), k.transpose(0, 1), values, attn_mask=bias
         ).transpose(0, 1)
 
     def forward(
-        self, rows: torch.Tensor, grouped: torch.Tensor, p: Packed, head: nn.Sequential
+        self,
+        rows: torch.Tensor,
+        grouped: torch.Tensor,
+        p: Packed,
+        head: nn.Sequential,
+        bias: torch.Tensor | None = None,
     ) -> torch.Tensor:
         c = p.view.context_count
-        row_values = self.attend(rows, p)
+        row_values = self.attend(rows, p, bias)
         if not p.view.classes:
             signal = torch.cat((grouped, row_values), dim=1).squeeze(-1)
             if self.quantiles is not None:

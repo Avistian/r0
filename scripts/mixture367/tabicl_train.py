@@ -20,7 +20,15 @@ from . import mixture_schedule, nominal
 from .similarity_screen import PINS, episode, error, inventory
 from .tabicl_recompute import recompute
 
-ENCODINGS = ("rank", "support", "pairs", "symmetric", "equivariant", "equivariant-pairs")
+ENCODINGS = (
+    "rank",
+    "support",
+    "pairs",
+    "symmetric",
+    "equivariant",
+    "equivariant-pairs",
+    "relative",
+)
 
 
 def sample(pool, record, context, queries):

@@ -43,7 +43,7 @@ def table(*, regression: bool = False, balanced: bool = True) -> PredictorView:
 
 
 @pytest.mark.parametrize("balanced", [True, False])
-@pytest.mark.parametrize("encoding", ["symmetric", "equivariant-pairs"])
+@pytest.mark.parametrize("encoding", ["symmetric", "equivariant-pairs", "relative"])
 def test_relabeling_permutations_preserve_predictions_and_gradients(
     balanced: bool, encoding: str
 ) -> None:
@@ -73,7 +73,7 @@ def test_relabeling_permutations_preserve_predictions_and_gradients(
 
 
 @pytest.mark.parametrize("regression", [True, False])
-@pytest.mark.parametrize("encoding", ["symmetric", "equivariant-pairs"])
+@pytest.mark.parametrize("encoding", ["symmetric", "equivariant-pairs", "relative"])
 def test_only_context_and_own_values_matter(
     regression: bool, tmp_path: Path, encoding: str
 ) -> None:
@@ -132,7 +132,7 @@ def test_query_pool_crosses_row_attention_chunks_without_changing_results() -> N
             torch.testing.assert_close(baseline.values[i], offset.values[0], rtol=1e-4, atol=2e-6)
 
 
-@pytest.mark.parametrize("encoding", ["equivariant", "equivariant-pairs"])
+@pytest.mark.parametrize("encoding", ["equivariant", "equivariant-pairs", "relative"])
 def test_reflecting_target_units_reflects_quantile_distribution(encoding: str) -> None:
     net: model.TabICLv2 = train.build(
         dict(profile="cpu", task="shared", seed=36701, init="labels", encoding=encoding),
@@ -191,3 +191,57 @@ def test_tied_interaction_does_not_depend_on_the_first_column() -> None:
         params["readout.classifier.2.weight"].zero_()
         params["readout.classifier.2.bias"].zero_()
         torch.testing.assert_close(net(x).values, torch.full((1, 2), 0.5))
+
+
+def test_contextual_relative_attention_is_learned_and_preserves_common_initialization() -> None:
+    reference = build("equivariant-pairs")
+    net = build("relative")
+    shared = reference.state_dict()
+    for key, tensor in shared.items():
+        assert torch.equal(net.state_dict()[key], tensor)
+    view = table()
+    # Give one feature positive context agreement, so the learned slope
+    # participates as well as the per-column and per-head parameters.
+    labels = tuple(view.classes[(i % 5) % 4] for i in range(84))
+    view = replace(view, context_targets=labels[:72])
+    out = net(view)
+    assert not torch.allclose(out.values, reference(view).values)
+    loss = model.tabicl_loss(out, labels[72:])
+    loss.backward()  # pyright: ignore[reportUnknownMemberType] -- upstream torch stub
+    learned = [p for k, p in net.named_parameters() if k not in shared]
+    assert learned
+    for param in learned:
+        assert param.grad is not None
+        assert torch.isfinite(param.grad).all()
+        assert param.grad.abs().max() > 0
+
+
+def test_relative_attention_matches_direct_distances_with_unequal_feature_weights() -> None:
+    from r0.modules.model.lib.tabicl_relative import compatibility
+
+    x = torch.randn(17, 7, 3, generator=torch.Generator().manual_seed(7), dtype=torch.float64)
+    weights = torch.tensor([[2, 0, 0, 1, 0, 0, 0], [1, 2, 3, 5, 6, 8, 1]], dtype=x.dtype)
+    differences = (x[12:, None] - x[None, :12]).square().sum(-1)
+    direct = -torch.einsum("qcf,hf->hqc", differences, weights)
+    actual = compatibility(x, weights, 12)
+    torch.testing.assert_close(actual.softmax(-1), direct.softmax(-1))
+
+
+@pytest.mark.parametrize("levels", [1, 8, 16, 17, 72])
+def test_relative_attention_treats_nominal_names_as_arbitrary(levels: int) -> None:
+    net = build("relative")
+    v = table()
+
+    def recode(i: int, r: Row, reverse: bool) -> Row:
+        j = i % levels
+        token = f"level-{levels - j if reverse else j:03}" if i < 72 else "new"
+        return replace(r, values=(*r.values[:2], token, r.values[3]))
+
+    def renamed(reverse: bool) -> PredictorView:
+        return replace(
+            v,
+            context=tuple(recode(i, r, reverse) for i, r in enumerate(v.context)),
+            queries=tuple(recode(72 if i == 0 else i, r, reverse) for i, r in enumerate(v.queries)),
+        )
+
+    torch.testing.assert_close(net(renamed(True)).values, net(renamed(False)).values)

@@ -14,6 +14,7 @@ from .layers import Linear, parameter
 from .preprocessing import Packed, pack
 from .tabicl_attention import Block, InducedColumn
 from .tabicl_readout import SymmetricReadout, frequency_rank
+from .tabicl_relative import RelativeBias
 from .tabicl_support import SupportEmbedding
 
 
@@ -25,7 +26,7 @@ class TabICLv2Config:
     profile: Literal["paper", "medium", "small", "cpu"] = "paper"
 
     encoding: Literal[
-        "rank", "support", "pairs", "symmetric", "equivariant", "equivariant-pairs"
+        "rank", "support", "pairs", "symmetric", "equivariant", "equivariant-pairs", "relative"
     ] = "rank"
 
     def __post_init__(self) -> None:
@@ -36,6 +37,7 @@ class TabICLv2Config:
             "symmetric",
             "equivariant",
             "equivariant-pairs",
+            "relative",
         ):
             raise ValueError("unknown feature encoding")
         if self.task not in ("classification", "regression", "shared") or self.profile not in (
@@ -84,7 +86,7 @@ class TabICLv2(nn.Module):
         self.group = Linear(3, d, rng)
         self.column = nn.ModuleList(InducedColumn(d, heads, states, bias, rng) for _ in range(cols))
         self.cls = parameter((4, d), rng)
-        self.reflect = config.encoding in ("equivariant", "equivariant-pairs")
+        self.reflect = config.encoding in ("equivariant", "equivariant-pairs", "relative")
         symmetric = config.encoding == "symmetric" or self.reflect
         self.row = nn.ModuleList(
             Block(d, heads, bias, rng, rotary=not symmetric) for _ in range(rows)
@@ -97,7 +99,9 @@ class TabICLv2(nn.Module):
 
         # Allocate after all shared weights to preserve matched initialization.
         self.support = (
-            SupportEmbedding(d, rng, pairs=config.encoding in ("pairs", "equivariant-pairs"))
+            SupportEmbedding(
+                d, rng, pairs=config.encoding in ("pairs", "equivariant-pairs", "relative")
+            )
             if config.encoding != "rank"
             else None
         )
@@ -107,6 +111,7 @@ class TabICLv2(nn.Module):
             if symmetric
             else None
         )
+        self.relative = RelativeBias(d, heads, rng) if config.encoding == "relative" else None
 
     def _values(self, p: Packed) -> torch.Tensor:
         if self.support is not None:
@@ -123,7 +128,9 @@ class TabICLv2(nn.Module):
         std = (diff[:c].square().sum(0) / count).clamp_min(1e-6).sqrt()
         return torch.where(p.kinds == 3, diff / std, p.numeric).clamp(-10, 10)
 
-    def _encode(self, p: Packed, layers: TaskLayers) -> tuple[torch.Tensor, torch.Tensor | None]:
+    def _encode(
+        self, p: Packed, layers: TaskLayers
+    ) -> tuple[torch.Tensor, torch.Tensor | None, torch.Tensor | None]:
         c = p.view.context_count
         values = self._values(p)
         symmetric = self.readout is not None
@@ -143,6 +150,11 @@ class TabICLv2(nn.Module):
         columns = cells.transpose(0, 1)
         for block in self.column:
             columns = block(columns, c)
+        bias = (
+            self.relative(p, columns, extra[1])
+            if self.relative is not None and extra is not None
+            else None
+        )
         # Each batch item here is a row. RoPE is never applied to the ordering of rows.
         parts: list[torch.Tensor] = []
         pooled: list[torch.Tensor] = []
@@ -166,12 +178,12 @@ class TabICLv2(nn.Module):
         for block in self.icl:
             rows = block(rows, context=c)
         if self.readout is not None:
-            return self.final_norm(rows[0]), torch.cat(pooled)
-        return self.final_norm(rows[0, c:]), None
+            return self.final_norm(rows[0]), torch.cat(pooled), bias
+        return self.final_norm(rows[0, c:]), None, None
 
     def encode(self, p: Packed, layers: TaskLayers) -> torch.Tensor:
         """Return the query embeddings before the task-specific decoder."""
-        rows, pooled = self._encode(p, layers)
+        rows, pooled, _ = self._encode(p, layers)
         return rows if pooled is None else rows[p.view.context_count :]
 
     def forward(self, view: PredictorView | CompactPredictorView) -> Prediction:
@@ -181,9 +193,9 @@ class TabICLv2(nn.Module):
         layers = self.classification if view.classes else self.regression
         if layers is None:
             raise ValueError("task is incompatible with this checkpoint")
-        rows, pooled = self._encode(p, layers)
+        rows, pooled, bias = self._encode(p, layers)
         if self.readout is not None and pooled is not None:
-            raw = self.readout(rows, pooled, p, layers.head).float()
+            raw = self.readout(rows, pooled, p, layers.head, bias).float()
         else:
             raw = layers.head(rows).float()
         if not bool(torch.isfinite(raw).all()):
