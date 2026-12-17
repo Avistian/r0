@@ -1,4 +1,4 @@
-"""Opt-in Muon on transformer matrix weights, with AdamW for remaining parameters."""
+"""Versioned Muon choices for the standalone transformer experiments."""
 
 import math
 
@@ -60,12 +60,82 @@ class MuonTraining:
             group.load_state_dict(state[key])
 
 
+def packed_parameters(net):
+    """Keep one matrix per upstream tensor, including the combined QKV projections."""
+    named = dict(net.named_parameters())
+    for name, value in named.items():
+        if name.endswith((".q.weight", ".q.bias")):
+            prefix, _, suffix = name.rsplit(".", 2)
+            yield tuple(named[f"{prefix}.{part}.{suffix}"] for part in "qkv")
+        elif not name.endswith((".k.weight", ".v.weight", ".k.bias", ".v.bias")):
+            yield (value,)
+
+
+class FullMuon(MuonTraining):
+    """Apply PyTorch Muon to all parameters in the v2 layout, including vectors."""
+
+    def __init__(self, net, lr, *, cosine_steps):
+        self.net = net
+        self.peak = lr
+        self.cosine_steps = cosine_steps
+        self.sources = list(packed_parameters(net))
+        self.matrices = []
+        for group in self.sources:
+            views = [p.detach().view(len(p), -1) for p in group]
+            # Single matrices share storage with the original parameters. Only
+            # QKV needs a copy and a scatter back into the three projections.
+            value = views[0] if len(group) == 1 else torch.cat(views)
+            self.matrices.append(torch.nn.Parameter(value))
+        self.groups = {
+            "muon": torch.optim.Muon(
+                self.matrices,
+                lr=lr,
+                momentum=0.9,
+                weight_decay=0.01,
+                adjust_lr_fn="match_rms_adamw",
+            )
+        }
+
+    def rates(self, step):
+        return {"muon": super().rates(step)["muon"]}
+
+    def zero_grad(self, *, set_to_none):
+        self.net.zero_grad(set_to_none=set_to_none)
+        super().zero_grad(set_to_none=set_to_none)
+
+    @torch.no_grad()
+    def step(self):
+        scatter = []
+        for group, matrix in zip(self.sources, self.matrices, strict=True):
+            grads = [p.grad.reshape(len(p), -1) for p in group if p.grad is not None]
+            if not grads:
+                # Exclude an absent task from both decay and momentum.
+                matrix.grad = None
+            elif len(grads) != len(group):
+                raise ValueError("partial QKV gradients")
+            elif len(group) == 1:
+                matrix.grad = grads[0]
+            else:
+                # A resume can load model weights after the optimizer was built.
+                torch.cat([p.view(len(p), -1) for p in group], out=matrix)
+                matrix.grad = torch.cat(grads)
+                scatter.append((group, matrix))
+        super().step()
+        for group, matrix in scatter:
+            for p, updated in zip(group, matrix.chunk(3), strict=True):
+                p.copy_(updated.view_as(p))
+
+
 def build(net, spec):
     choice = spec.get("optimizer", "adamw")
     if "lr_schedule" in spec and (
-        spec["lr_schedule"] != "cosine" or choice != "muon" or spec["steps"] < 2
+        spec["lr_schedule"] != "cosine" or choice not in ("muon", "muon-v2") or spec["steps"] < 2
     ):
         raise ValueError("the cosine schedule requires at least two Muon steps")
+    if choice == "muon-v2":
+        if not spec.get("v2_layout") or "lr_schedule" not in spec:
+            raise ValueError("muon-v2 requires the v2 layout and cosine schedule")
+        return FullMuon(net, spec["lr"], cosine_steps=spec["steps"])
     if choice == "muon":
         return MuonTraining(
             net, spec["lr"], cosine_steps=spec["steps"] if "lr_schedule" in spec else None

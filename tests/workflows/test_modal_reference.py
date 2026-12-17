@@ -107,6 +107,24 @@ def test_paper_size_pretraining_uses_unmodified_backbones_and_bounded_stage_one_
         probe.plan_run(dict(audit, spec=dict(settings, profile="small")), "commit", True)
 
 
+def test_reproduction_command_emits_flags_and_preserves_the_pinned_settings(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    import shlex
+
+    training = import_module("mixture367.tabicl_train")
+    run = Mock()
+    monkeypatch.setattr(training, "run", run)
+    for name in probe.CONDITIONS:
+        settings = probe.spec(name)
+        command = shlex.split(reference.command(dict(settings, resume=False)))
+        assert command[:3] == ["python", "-m", "mixture367.tabicl_train"]
+        monkeypatch.setattr(sys, "argv", command[2:])
+        training.main()
+        assert run.call_args.args[2] == settings
+        assert run.call_args.kwargs["resume"] is False
+
+
 def test_new_launcher_requires_approval_an_existing_ledger_and_account(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

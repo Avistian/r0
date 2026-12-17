@@ -424,7 +424,7 @@ def main():
     )
     parser.add_argument("--queries", type=int, default=32)
     parser.add_argument("--lr", type=float, default=0.001)
-    parser.add_argument("--optimizer", choices=["adamw", "muon"])
+    parser.add_argument("--optimizer", choices=["adamw", "muon", "muon-v2"])
     parser.add_argument("--v2-layout", action="store_true", default=None)
     parser.add_argument("--lr-schedule", choices=["cosine"])
     parser.add_argument("--gradient-clip", type=float)

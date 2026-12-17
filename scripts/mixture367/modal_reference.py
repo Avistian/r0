@@ -15,7 +15,8 @@ from pathlib import Path
 from . import modal_probe, probe_provider
 
 ROOT = modal_probe.ROOT
-CONDITIONS = ("nominal-v1", "equivariant-pairs", "relative", "paper-stage1")
+V2_SEEDS = {"v2-896-a": 36701, "v2-896-b": 36702}
+CONDITIONS = ("nominal-v1", "equivariant-pairs", "relative", "paper-stage1", *V2_SEEDS)
 
 
 def spec(condition="nominal-v1"):
@@ -23,6 +24,14 @@ def spec(condition="nominal-v1"):
 
     if condition not in CONDITIONS:
         raise ValueError("unexpected transformer probe condition")
+    if condition in V2_SEEDS:
+        return dict(
+            spec("paper-stage1"),
+            steps=896,
+            interval=128,
+            seed=V2_SEEDS[condition],
+            optimizer="muon-v2",
+        )
     arms = ",".join(modal_probe.ARMS)
     if condition == "paper-stage1":
         settings = recipe(arms, 36701, schedule_version=4)
@@ -56,16 +65,18 @@ def spec(condition="nominal-v1"):
 
 
 def checked_settings(audit):
-    requested = audit["spec"]
-    condition = (
-        "paper-stage1"
-        if requested["profile"] == "paper"
-        else requested.get("encoding", "nominal-v1")
-    )
-    settings = spec(condition)
-    if settings != audit["spec"]:
-        raise ValueError("unexpected transformer probe settings")
-    return settings
+    requested = json.dumps(audit["spec"], sort_keys=True)
+    for condition in CONDITIONS:
+        settings = spec(condition)
+        if requested == json.dumps(settings, sort_keys=True):
+            return settings
+    raise ValueError("unexpected transformer probe settings")
+
+
+def exposure(settings):
+    steps = settings["steps"]
+    tables = steps * settings["batch"]
+    return dict(steps=steps, tables=tables, query_targets=tables * settings["queries"])
 
 
 def preflight(pool, condition="nominal-v1"):
@@ -99,11 +110,12 @@ def plan_run(audit, revision, execute):
         app="r0-367-tabicl-probe",
         environment="r0-367",
         probe=True,
-        updates=200,
-        batch=4,
+        diagnostic_only=True,
+        updates=settings["steps"],
+        batch=settings["batch"],
         seconds=1800,
         revision=revision,
-        seed=36701,
+        seed=settings["seed"],
         spec=audit["spec"],
         gpu="A100-80GB",
         cores=4,
@@ -233,12 +245,10 @@ def worker(expected):
     result = dict(
         status="MEASURED",
         diagnostic_only=True,
-        steps=settings["steps"],
-        tables=800,
-        query_targets=800 * settings["queries"],
+        **exposure(settings),
         seconds=elapsed,
         staging_seconds=ready - started,
-        tables_per_second=800 / elapsed,
+        tables_per_second=exposure(settings)["tables"] / elapsed,
         gpu=torch.cuda.get_device_name(),
         torch_version=torch.__version__,
         peak_gib=torch.cuda.max_memory_allocated() / 2**30,

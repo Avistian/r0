@@ -29,8 +29,12 @@ def check(run, pool, condition="nominal-v1"):
     assert meta["fingerprint"] == measurement["fingerprint"]
     assert measurement["status"] == "MEASURED"
     assert measurement["query_targets"] == len(plan["training"]) * settings["queries"]
-    assert measurement["tables"] == 800
-    assert measurement["steps"] == 200
+    assert measurement["tables"] == len(plan["training"]) == settings["steps"] * settings["batch"]
+    assert measurement["steps"] == submission["updates"] == settings["steps"]
+    assert submission["seed"] == settings["seed"]
+    assert math.isclose(
+        measurement["tables_per_second"], measurement["tables"] / measurement["seconds"]
+    )
     assert len(plan["validation"]) == 64
     assert (
         meta["schedule_sha256"] == measurement["schedule_sha256"] == submission["schedule_sha256"]
@@ -54,7 +58,9 @@ def check(run, pool, condition="nominal-v1"):
     ):
         assert hashlib.sha256((run / path).read_bytes()).hexdigest() == manifest[path]
     events = list(map(json.loads, (run / "metrics.jsonl").read_text().splitlines()))
-    assert [r["step"] for r in events] == list(range(0, 201, 50))
+    assert [r["step"] for r in events] == list(
+        range(0, settings["steps"] + 1, settings["interval"])
+    )
     assert events[-1]["query_targets"] == measurement["query_targets"]
 
     def example(row):

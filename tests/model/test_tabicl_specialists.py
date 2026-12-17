@@ -67,8 +67,9 @@ def test_task_routing_is_identical_to_one_ordinary_transformer_per_table() -> No
         train.build(dict(config, task="classification"), "cpu")
 
 
+@pytest.mark.parametrize("full_muon", [False, True])
 def test_task_weights_are_independent_exactly_resumable_and_separately_deployable(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, full_muon: bool
 ) -> None:
     kinds = ["classification", "regression"] * 2 + ["regression"] * 4 + ["classification"] * 4
     records = [
@@ -90,6 +91,15 @@ def test_task_weights_are_independent_exactly_resumable_and_separately_deployabl
     monkeypatch.setattr(train.mixture_schedule, "manifest", schedule)
     monkeypatch.setattr(train, "sample", sample)
     spec = settings()
+    if full_muon:
+        spec.update(
+            init="default",
+            v2_layout=True,
+            optimizer="muon-v2",
+            lr_schedule="cosine",
+            gradient_clip=10.0,
+            checkpoint_activations=True,
+        )
     direct = tmp_path / "direct"
     trained = train.run(tmp_path, direct, spec)
     pair, plan, metadata = transfer.load_run(direct)

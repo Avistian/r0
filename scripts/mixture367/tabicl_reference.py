@@ -44,8 +44,11 @@ def recipe(arm, seed, observation=None, *, schedule_version=3, encoding=None):
 def command(spec):
     args = []
     for k, v in spec.items():
+        if v is False:
+            continue
         args.append("--" + k.replace("_", "-"))
-        args.extend(map(str, v) if isinstance(v, list) else [str(v)])
+        if v is not True:
+            args.extend(map(str, v) if isinstance(v, list) else [str(v)])
     return 'python -m mixture367.tabicl_train --pool "$S1" --out "$RUN" ' + shlex.join(args)
 
 
