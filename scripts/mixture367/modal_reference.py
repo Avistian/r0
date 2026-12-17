@@ -205,7 +205,7 @@ def stage(source, root, plan):
             raise ValueError("synthetic payload mismatch")
         (root / path).write_bytes(raw)
 
-    with ThreadPoolExecutor(max_workers=8) as workers:
+    with ThreadPoolExecutor(max_workers=16 if len(rows) >= 10000 else 8) as workers:
         for i, _ in enumerate(workers.map(fetch, rows), 1):
             if i % 100 == 0 or i == len(rows):
                 print(f"stage=staging files={i}/{len(rows)}", flush=True)
@@ -239,11 +239,11 @@ def worker(expected):
     out = Path("run")
     started = time.monotonic()
     stage(Path("/mnt/s1"), pool, audit["schedule"])
-    if schedules.manifest(pool, settings) != audit["schedule"]:
-        raise ValueError("different remote training inputs")
     ready = time.monotonic()
     print(f"stage=staging seconds={ready - started:.3f} {memory_fields(16)}", flush=True)
-    net = tabicl_train.run(pool, out, settings, device="cuda")
+    # The trainer independently reconstructs the plan from staged data before step zero.
+    # Compare that exact plan to the audit without decoding every table twice.
+    net = tabicl_train.run(pool, out, settings, device="cuda", expected_schedule=audit["schedule"])
     torch.cuda.synchronize()
     finished = time.monotonic()
     signal.alarm(0)

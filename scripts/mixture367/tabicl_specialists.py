@@ -7,6 +7,15 @@ from r0.modules import model
 TASKS = ("classification", "regression")
 
 
+def loss_modes(spec):
+    pair = bool(spec.get("v2_layout") and spec.get("separate_tasks"))
+    v2 = spec.get("loss_recipe") == "v2"
+    if "loss_recipe" in spec and not (v2 and pair):
+        raise ValueError("v2 losses require separate v2 predictors")
+    # Only the archived paper pilot summed the 999 pinball gradients.
+    return v2, pair and not v2
+
+
 def v2_loss(pred, targets):
     """Train all ten classification outputs, or average over rows and quantile levels."""
     raw = pred.raw

@@ -155,18 +155,23 @@ def extend_checkpoint(parent, manifest, plan):
     return state
 
 
-def run(pool, out, spec, device="cpu", *, resume=False, stop=None, initial=None, extend_from=None):
+def run(
+    pool,
+    out,
+    spec,
+    device="cpu",
+    *,
+    resume=False,
+    stop=None,
+    initial=None,
+    extend_from=None,
+    expected_schedule=None,
+):
     precision = spec.get("precision", "fp32")
     if precision not in ("fp32", "bf16"):
         raise ValueError("unsupported training precision")
     maximum = spec.get("gradient_clip", 1.0)
-    v2_loss = spec.get("loss_recipe") == "v2"
-    if "loss_recipe" in spec and not (
-        v2_loss and spec.get("v2_layout") and spec.get("separate_tasks")
-    ):
-        raise ValueError("v2 losses require separate v2 predictors")
-    # Only the archived paper pilot summed the 999 pinball gradients.
-    separate = bool(not v2_loss and spec.get("v2_layout") and spec.get("separate_tasks"))
+    v2_loss, separate = tabicl_specialists.loss_modes(spec)
     if not 0 < maximum < float("inf"):
         raise ValueError("expected a positive finite gradient limit")
     if extend_from is not None and "lr_schedule" in spec:
@@ -204,6 +209,8 @@ def run(pool, out, spec, device="cpu", *, resume=False, stop=None, initial=None,
             )
     else:
         train, held = schedule(pool, spec)
+    if expected_schedule is not None and manifest != expected_schedule:
+        raise ValueError("different remote training inputs")
     plan = dict(
         spec=spec,
         publication=manifest["publications"]

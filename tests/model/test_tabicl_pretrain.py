@@ -63,7 +63,12 @@ def test_muon_and_adamw_resume_with_both_task_states(
         precision=precision,
         checkpoint_activations=True,
     )
-    full = train.run(tmp_path, tmp_path / "full", spec)
+    expected = schedule(tmp_path, spec)
+    full = train.run(tmp_path, tmp_path / "full", spec, expected_schedule=expected)
+    changed = dict(expected, training=list(reversed(expected["training"])))
+    with pytest.raises(ValueError, match="different remote training inputs"):
+        train.run(tmp_path, tmp_path / "mismatch", spec, expected_schedule=changed)
+    assert not (tmp_path / "mismatch").exists()
     resume = tmp_path / "resume"
     train.run(tmp_path, resume, spec, stop=2)
     replayed = train.run(tmp_path, resume, spec, resume=True)
