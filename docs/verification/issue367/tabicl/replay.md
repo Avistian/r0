@@ -105,8 +105,9 @@ changes only the tree. The original comparison stays incomplete.
 
 ## Bounded GPU capacity check
 
-The new launcher has a fixed 200-update configuration. Its default action
-is local validation and a quote. It reads all training and validation
+The default configuration has 200 updates. The launcher also accepts
+named, fixed training schedules. Its default action is local validation
+and a quote. For a fresh schedule it reads all training and validation
 payloads before any lease. It never mounts a real panel. It uses
 the [same reservation logic](../../../../scripts/mixture367/modal_probe.py)
 and [evidence transport](../../../../scripts/mixture367/probe_provider.py)
@@ -142,6 +143,35 @@ tolerances are both 0.0001 for the task means.
 ```bash
 python "$DOC/verify_capacity.py" --run "$GPU_OUT" --pool "$S1" --out "$OUT/capacity.json"
 ```
+
+## Recover a client disconnect during a segmented run
+
+The [provider](../../../../scripts/mixture367/probe_provider.py) detaches
+new segmented transformer runs from the client. A client disconnect may
+leave the **same paid call running** until its scheduled stop or timeout.
+Each submission still has one worker, zero retries and the original
+deadline. Every segment requires its own reservation. The original pilot
+and single-segment configurations keep their existing lifecycle.
+
+If the directory already contains `submission.json`, `app.json` and
+`call.json`, retrieve the result of that call first. Use the same
+authorized account as the original submission. Set `GPU_OUT` to that
+segment's directory and `LEDGER` to its original ledger. With an approved
+personal account also pass `--personal-workspace` with that workspace.
+
+```bash
+python -m mixture367.collect_reference --run "$GPU_OUT" --ledger "$LEDGER"
+```
+
+The [collector](../../../../scripts/mixture367/collect_reference.py)
+checks the reservation, client records and returned file list. It polls
+the [existing call](https://modal.com/docs/sdk/py/latest/FunctionCall#from_id)
+and fetches only missing evidence. It checks every saved file against the
+returned digests. It never submits work or changes the ledger. An
+interrupted checkpoint stays under `interrupted/`. Use the separate
+`--continue-from` path only after verifying the checkpoint and charging
+a fresh reservation. A missing call ID or a client timeout does not
+establish that training stopped. Inspect the existing app first.
 
 ## Balanced evaluation
 

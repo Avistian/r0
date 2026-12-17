@@ -404,7 +404,8 @@ def test_probe_stops_escalating_after_oom(monkeypatch: pytest.MonkeyPatch, tmp_p
     assert probe.call_count == 2
 
 
-def test_deadline_recovers_same_call_and_restores_evidence(tmp_path: Path) -> None:
+@pytest.mark.parametrize("kind", ["pilot", "short", "segmented"])
+def test_deadline_recovers_same_call_and_restores_evidence(tmp_path: Path, kind: str) -> None:
     from unittest.mock import MagicMock, patch
 
     class Disconnected(Exception):
@@ -413,6 +414,10 @@ def test_deadline_recovers_same_call_and_restores_evidence(tmp_path: Path) -> No
     provider = importlib.import_module("mixture367.probe_provider")
     plan = wrapper.plan_run(wrapper.arguments(["--full-run"]))
     plan.update(evidence_key="fixture", read_only={})
+    if kind != "pilot":
+        plan["app"] = "r0-367-tabicl-probe"
+    if kind == "segmented":
+        plan["segment"] = dict(start_step=0, end_step=2500, total_steps=10000)
     modal = MagicMock()
     modal.exception.ConnectionError = Disconnected
     app = modal.App.return_value
@@ -442,6 +447,7 @@ def test_deadline_recovers_same_call_and_restores_evidence(tmp_path: Path) -> No
     ):
         provider.submit(plan, b"audit", tmp_path)
     run.remote.assert_not_called()
+    app.run.assert_called_once_with(environment_name="r0-367", detach=kind == "segmented")
     run.spawn.assert_called_once()
     assert call.get.call_count == 3
     assert app.function.call_args.kwargs["retries"] == 0

@@ -276,7 +276,9 @@ def submit(plan, audit, out):
             single_use_containers=True,
             block_network=True,
         )(worker)
-        with modal.enable_output(), app.run(environment_name=environment):
+        # A transformer segment has its own hard deadline and can be collected by call ID.
+        detached = transformer_probe and "segment" in plan
+        with modal.enable_output(), app.run(environment_name=environment, detach=detached):
             (out / "app.json").write_text(json.dumps(dict(app_id=app.app_id, revision=revision)))
             call = run.spawn(key, plan["commands"], audit, plan["benchmark_timeout"])
             (out / "call.json").write_text(json.dumps(dict(call_id=call.object_id)))
