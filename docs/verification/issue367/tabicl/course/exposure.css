@@ -1,0 +1,10 @@
+#reach .numbers thead th,#anchors .numbers thead th{overflow-wrap:normal}
+#anchors .numbers td,#reach .numbers td{white-space:nowrap}
+#recheckRows tr td{width:30%}
+#reach .compareControls,#anchors .compareControls{justify-content:flex-start;align-items:flex-end}
+#reach .compareControls label,#anchors .compareControls label{flex:1 1 11rem;max-width:19rem}
+#reach .compareControls select,#anchors .compareControls select{max-width:100%;width:100%;min-width:0}
+@media print{
+  #reach .tight td,#reach .tight th,#anchors .tight td,#anchors .tight th{padding-block:.32rem}
+  #anchors .caption{margin-bottom:.55rem}
+}

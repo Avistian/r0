@@ -143,11 +143,13 @@ def check_outcomes(data, result):
                 raise ValueError("different control metrics")
 
 
-def build(folder, *, catalog=None, seal=None, outcomes=None, study_digest=None):
+def build(folder, *, catalog=None, seal=None, coverage=None, outcomes=None, study_digest=None):
     if (outcomes is None) != (study_digest is None):
         raise ValueError("provide outcome directory with study digest")
     if outcomes is not None and catalog is None:
         raise ValueError("the outcome comparison requires the selected recipe catalog")
+    if coverage is not None and catalog is None:
+        raise ValueError("actual exposure requires the selected recipe catalog")
     source = folder / "course"
     data = base(folder)
     title = content(source / "cover.html.in")
@@ -167,6 +169,18 @@ def build(folder, *, catalog=None, seal=None, outcomes=None, study_digest=None):
         styles.append(content(source / "catalog.css"))
         title = title.replace(
             '<a href="#sources">', '<a href="#recipes">Explore recipes ↓</a><a href="#sources">'
+        )
+    if coverage is not None:
+        import course_coverage
+
+        data["exposure"] = course_coverage.load(
+            folder, coverage, data["catalog"]["decision"], seal, data["files"]
+        )
+        chapters.append(content(source / "exposure.html.in"))
+        scripts.append(content(source / "exposure.js"))
+        styles.append(content(source / "exposure.css"))
+        title = title.replace(
+            '<a href="#sources">', '<a href="#reach">Check actual exposure ↓</a><a href="#sources">'
         )
     if outcomes is not None:
         import course_archive
@@ -206,6 +220,7 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--catalog", type=Path)
     ap.add_argument("--seal")
+    ap.add_argument("--coverage", type=Path)
     ap.add_argument("--outcomes", type=Path)
     ap.add_argument("--study-digest")
     ap.add_argument("--out", type=Path, required=True)
@@ -214,6 +229,7 @@ if __name__ == "__main__":
         HERE,
         catalog=args.catalog,
         seal=args.seal,
+        coverage=args.coverage,
         outcomes=args.outcomes,
         study_digest=args.study_digest,
     )
