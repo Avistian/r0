@@ -1,5 +1,13 @@
 # Teach the mixture experiment
 
+## Prepare a two-part class
+
+The [instructor guide](course/instructor.md) includes a teaching plan,
+worked numerical examples and a 20-point marking guide. Keep both
+solutions and the interactive report with the instructor until the
+corresponding decision has been recorded. The [selection exercise](course/assignment.md)
+and [evaluation exercise](course/evaluation.md) take 105 minutes in total.
+
 ## Choose the extra training pair in class
 
 Give students [the 30-minute assignment](course/assignment.md) and
@@ -20,6 +28,37 @@ The solutions use the Python standard library. The builder uses the
 project environment. The two decisions serve different purposes. This
 exercise spends the last training slot using synthetic evidence. The
 second exercise uses paired model errors to choose a training population.
+
+## Choose the next training population
+
+After all six conditions finish, create the error matrix with
+[the scoring script](matched_scores.py). It checks local predictions
+against the corresponding targets and checkpoints. Only aggregate
+errors for anonymous dataset numbers are used for the class. Use a
+new destination for each command.
+
+```bash
+set -euo pipefail
+DOC=docs/verification/issue367/tabicl
+sha=$(python - "$OUT/matched-scores.json" <<'PY'
+import json
+import sys
+with open(sys.argv[1]) as f:
+    print(json.load(f)["errors_sha256"])
+PY
+)
+python "$DOC/course_lab.py" --errors "$OUT/matched-scores.csv" --sha256 "$sha" --out evaluation-lab
+(cd evaluation-lab && python -I course_replay.py errors.csv --sha256 "$sha")
+(cd evaluation-lab && python -I workshop.py)
+```
+
+Give students [the 75-minute assignment](course/evaluation.md) and
+`evaluation-lab/errors.csv`. The [worked notebook](course_lab.py)
+includes the five calculations, the 15 paired comparisons, task
+exclusions and the sensitivity checks. The [independent script](course_replay.py)
+computes the same decision directly from the error matrix with NumPy.
+Both programs run on CPU without weights, local dataset files or
+network access.
 
 ## Walk through the training experiment
 
