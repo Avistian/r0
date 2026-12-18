@@ -40,6 +40,7 @@ def test_requested_tasks_and_feature_regimes_are_crossed(pilot: ModuleType) -> N
         if r.quarters == 3:
             assert max(r.levels) > 32
         assert pilot.proposal(r.slot, 1).classes == r.classes
+        assert pilot.proposal(r.slot, 127).levels == r.levels
     for invalid in (-1, 0.5, True):
         with pytest.raises(ValueError, match="address"):
             pilot.proposal(invalid, 0)
@@ -392,6 +393,7 @@ def test_fresh_training_schedule_pins_order_types_and_all_four_windows(
     assert len(train) == 40000
     assert len({(r["source_sha256"], r["window"]) for r in train}) == 40000
     assert all(r["vocabulary"] == "declared" and "arm" not in r for r in train)
+    assert all(("class_order" in r) == (r["task_type"] != "regression") for r in train)
     assert train[:10] == fresh.training(rows, index, 36701)[:10]
     assert train[:10] != fresh.training(rows, index, 36702)[:10]
     assert rows[0]["slot"] == 768

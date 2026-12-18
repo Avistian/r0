@@ -14,6 +14,7 @@ MONITORS = {
     "balanced_validation": "abcfaecf6a20c9f8ef7c331e6a9a91c3c87cd740ad83d3987adf05a7aede4ec3",
 }
 KEYS = ("identity", "source_sha256", "sha256")
+LAST = tuple(10752 + 3 * (4 * width + q) + (width + q) % 3 for width in range(4) for q in range(4))
 
 
 def observation(spec):
@@ -33,8 +34,7 @@ def observation(spec):
 
 def addresses():
     """Cover 208 complete blocks, then one task per width and fraction cell."""
-    last = [10752 + 3 * (4 * width + q) + (width + q) % 3 for width in range(4) for q in range(4)]
-    return list(range(768, 10752)) + last
+    return [*range(768, 10752), *LAST]
 
 
 def monitors(plan):
@@ -46,15 +46,55 @@ def monitors(plan):
     return {k: plan[k] for k in MONITORS}
 
 
-def check(row, slot, seen):
+def class_count(slot):
     draw, cell = divmod(slot, 48)
+    return (2, 3 + (draw + cell // 3) % 8, 0)[cell % 3]
+
+
+def class_order(slot):
+    """Assign output indices independently of graph values, retries, model seed and row split."""
+    if type(slot) is not int or not (768 <= slot < 10752 or slot in LAST) or not class_count(slot):
+        raise ValueError("unexpected graph class order slot")
+    return np.random.default_rng([36775, slot]).permutation(class_count(slot)).tolist()
+
+
+def ordered_vocabulary(view, row):
+    """Change which logit names each class, keeping the original label on every row."""
+    from r0.modules.episodes import CompactPredictorView
+
+    order = row["class_order"]
+    if (
+        row.get("vocabulary") != "declared"
+        or "arm" in row
+        or row.get("task_type") != view.task_type
+        or type(order) is not list
+        or len(order) != len(view.classes)
+        or any(type(i) is not int for i in order)
+        or order != class_order(row.get("slot"))
+    ):
+        raise ValueError("unexpected graph class order")
+    return CompactPredictorView(
+        view.task_type,
+        view.features,
+        view.values,
+        view.tags,
+        view.strings,
+        view.row_ids,
+        view.context_count,
+        view.context_targets,
+        tuple(view.classes[i] for i in order),
+        "declared graph classes in slot order v1",
+    )
+
+
+def check(row, slot, seen):
+    cell = slot % 48
     width = (8, 16, 32, 64)[cell // 12]
     task = ("binary", "multiclass", "regression")[cell % 3]
-    classes = (2, 3 + (draw + cell // 3) % 8, 0)[cell % 3]
     meta = dict(
         vocabulary="declared",
         task_type=task,
-        classes=classes,
+        classes=class_count(slot),
         slot=slot,
         width=width,
         quarters=(cell // 3) % 4,
@@ -84,6 +124,9 @@ def training(rows, index, seed, *, exclude=()):
     for slot, row in zip(addresses(), rows, strict=True):
         check(row, slot, seen)
     ordered = [{k: row[k] for k in (*KEYS, "vocabulary", "task_type", "slot")} for row in rows]
+    for row in ordered:
+        if row["task_type"] != "regression":
+            row["class_order"] = class_order(row["slot"])
     np.random.default_rng([36743, seed]).shuffle(ordered)
     return training_windows.expand(ordered, seed)
 

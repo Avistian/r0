@@ -34,6 +34,15 @@ ENCODINGS = (
 )
 
 
+def training_episode(pool, record, queries):
+    view, targets = episode(pool, record, queries)
+    if "class_order" in record:
+        from .typed_schedule import ordered_vocabulary
+
+        view = ordered_vocabulary(view, record)
+    return view, targets
+
+
 def sample(pool, record, context, queries):
     if "arm" in record:
         pool = pool / record["arm"] / "pool"
@@ -42,9 +51,9 @@ def sample(pool, record, context, queries):
 
         if (context, queries) != (windows.CONTEXT, windows.QUERIES):
             raise ValueError("unexpected training window size")
-        view, targets = episode(pool, record, queries * windows.COUNT)
+        view, targets = training_episode(pool, record, queries * windows.COUNT)
         return next(windows.views(view, targets, [record["window"]]))
-    view, targets = episode(pool, record, queries)
+    view, targets = training_episode(pool, record, queries)
     if context == view.context_count:
         return view, targets
     indices = support_indices(view.context_targets, view.classes, context)

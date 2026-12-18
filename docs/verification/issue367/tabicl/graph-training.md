@@ -63,6 +63,16 @@ sizes and in the numeric-code control. Count replacements among the
 10,000 assigned slots separately from the 32 unused addresses. All
 earlier results retain their original selection.
 
+The [class-order check](label-order.md) identified a second issue in the
+revised pilot. Draw one independent permutation of the class vocabulary
+per assigned classification slot. Keep it across all four windows, both
+training seeds, both model sizes and the numeric-code comparison. The
+learner uses the permuted index for both labeled context and query loss.
+Labels stay attached to their original rows. The synthetic publication
+retains the original vocabulary for replay. Only the training schedule
+carries the permutation. Regression, the original source mix and all
+evaluation inputs keep their original interpretation.
+
 ## Where the filter overflowed
 
 The original sampler stopped in the second batch. The first graph had
@@ -97,6 +107,12 @@ original log retained 362 proposals and 110 complete payloads. The
 restart matched every retained record and file byte for byte. It
 also reproduced all three proposals and the accepted file from the
 separate replay.
+
+The first proposal at slot 6,800, seed 605740800, reached a context
+magnitude of 6.391 × 10²³. All 3,072 squares were nonfinite. The
+[individual replay](graph-6800.json) records eight proposals, with
+the last providing the sole accepted file. The original run had
+already written 1,003 records and 272 payloads before this failure.
 
 The first proposal for slot 8,060, seed 606063360, exposed a different
 failure. The largest context magnitude was 9.950 × 10¹⁸. All 3,072
@@ -221,7 +237,8 @@ do
   fi
   target=$(printf '%s/s%02d' "$root" "$i")
   driver=typed_graph
-  if (( (i >= 1 && i <= 5) || (i >= 9 && i <= 11) || (i >= 18 && i <= 21) ))
+  if (( (i >= 1 && i <= 5) || (i >= 9 && i <= 11) ||
+        (i >= 15 && i <= 16) || (i >= 18 && i <= 21) ))
   then
     driver=recover_graph
   fi

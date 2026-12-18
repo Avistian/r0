@@ -34,8 +34,10 @@ independently confirm the effectiveness of the new rule.
 Preserve each accepted graph that passes this test. For a failed
 support continue with the next attempt in the same slot using the
 original attempt limit. Keep the assigned target family, class count,
-requested width and fraction of categorical features fixed. Individual
-category ceilings can change across attempts as in the original draw.
+requested width and fraction of categorical features fixed. The
+[proposal generator](typed_graph.py) also fixes the requested ceiling
+of each column by slot. Which columns survive and how many distinct
+values appear can change when a graph is replaced.
 Preserve the previous selection and files separately. Record the
 earlier rejection history, every new attempt and the new selection.
 A missing slot prevents publication.
