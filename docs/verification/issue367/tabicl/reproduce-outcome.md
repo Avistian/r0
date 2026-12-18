@@ -82,6 +82,26 @@ private predictions. That is the job of the previous step.
 
 ## A practical workshop
 
+Build the [student materials](course_lab.py) only from a complete,
+verified six-recipe comparison. Use the hash stored with the results.
+
+```sh
+CSV=$(python -c 'import json,sys
+print(json.load(open(sys.argv[1]))["errors_sha256"])' "$OUT/matched-scores.json")
+python "$DOC/course_lab.py" --errors "$OUT/matched-scores.csv" \
+  --sha256 "$CSV" --out "$OUT/workshop"
+cd "$OUT/workshop"
+python -I workshop.py
+python -I course_replay.py errors.csv --sha256 "$CSV"
+```
+
+Keep all four files together. Open `workshop.ipynb` in a Python
+notebook environment with NumPy, or use `workshop.py` from the
+command line. Both use the [same exercises](course/workshop.py.in).
+The notebook starts with no answers displayed. In class, ask for a
+prediction before running each section. The separate `course_replay.py`
+calculation checks the choice without importing any notebook code.
+
 Allow about 75 minutes. Use the same error matrix in each exercise.
 
 1. **10 minutes.** Ask learners to calculate the Brier score of a
