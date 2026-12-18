@@ -65,6 +65,38 @@ shuffle effect can accompany lower overall skill. Keep the original
 [source comparison](screen-plan.md) and its task-balanced score as
 specified. These checks are exploratory and use no confirmation data.
 
+## What the original controls do
+
+The [matched replay](feature-study-base.json) shows that the original
+10,000-step models use the category information even though few of the
+training windows had explicit category types. The larger score drop
+for the released model is consistent with making better use of those
+inputs. Its original scores were higher as well.
+
+| Change and predictor | Original skill | Changed skill | Drop | 95% interval |
+|---|---:|---:|---:|---:|
+| Shuffle categories, control A and B | .27991 | .07751 | .20240 | .10940 to .30421 |
+| Shuffle categories, released | .34664 | .08601 | .26063 | .15468 to .37741 |
+| Reduce context, control A and B | .21586 | .19082 | .02504 | .01288 to .04005 |
+| Reduce context, released | .30502 | .25055 | .05447 | .03173 to .08495 |
+
+These are averages of per-dataset scores. The control row gives each
+seed half the weight. Shuffling categories hurt 32 and 29 of 33
+datasets respectively, with 28 in common. Having the larger context
+helped on 24 and 25 of 29, with 22 in common. Comparing drops on
+the same datasets, released minus control was +.05823 for categories
+(95% interval +.03033 to +.09053) and +.02943 for labeled rows
+(+.00687 to +.05869).
+
+| Information removed | Binary A / B / released | Multiclass A / B / released | Regression A / B / released |
+|---|---:|---:|---:|
+| Category associations | .128 / .125 / .191 | .551 / .543 / .577 | .121 / .127 / .188 |
+| Extra context rows | .023 / .025 / .057 | .024 / .049 / .015 | .022 / .026 / .059 |
+
+Only two multiclass datasets enter the context comparison. The
+categories and context changes affect different sets of queries and can
+interact. Adding the two estimates would double count some information.
+
 ## Local reproduction
 
 Use the checkpoints and development table paths from the

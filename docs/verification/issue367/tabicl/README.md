@@ -12,6 +12,13 @@ categorical nodes directly and test whether the categories are informative.
 The [new training pool](graph-training.md) specifies how to build a
 10,000-table draw and train the same learner on those inputs. The
 [diversity check](graph-diversity.md) counts distinct labeled inputs.
+The [task breakdown](task-inputs.md) shows which classification and
+regression tasks contain categories, missing values or wide inputs.
+The [coverage comparison](transfer-width.md) measures the share of the
+development gap on complete datasets with at most 64 features.
+The [label audit](label-order.md) checks the order of generated classes.
+The [prediction check](order-study.md) tests the sensitivity of the
+trained models to renaming the classes and reordering features.
 The [vocabulary test](vocabulary.md) checks pooling on real tables
 and controlled category lookups.
 The [input experiments](task-results.md) compare changes to the task mix

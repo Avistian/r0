@@ -267,3 +267,50 @@ def test_context_comparison_excludes_nulls_and_pairs_widths(
     broken[0]["draw"] = 1
     with pytest.raises(ValueError, match="signal"):
         analysis.strata(broken)
+
+
+def test_class_recoding_measures_changes_after_undoing_the_permutation(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    check = diagnostic("order_study", monkeypatch)
+    original = torch.tensor([[0.7, 0.1, 0.2], [0.2, 0.3, 0.5], [0.0, 0.4, 0.6]])
+    unpermuted = torch.tensor([[0.3, 0.5, 0.2], [0.2, 0.5, 0.3], [0.6, 0.4, 0.0]])
+    order = [1, 2, 0]
+    changed = unpermuted[:, np.argsort(order)]
+    labels = [0, 1, 1]
+    result = check.disagreement(original, changed, labels, order)
+    assert result["flipped"] == 3
+    assert result["lost"] == 1
+    assert result["gained"] == 1
+    assert result["both_wrong"] == 1
+    assert result["mean_tv"] == pytest.approx((0.4 + 0.2 + 0.6) / 3)
+    same = check.disagreement(original, original[:, np.argsort(order)], labels, order)
+    assert same["flipped"] == same["lost"] == same["gained"] == same["both_wrong"] == 0
+    assert same["mean_tv"] == 0
+    for bad in ([1, 2, 2], [1, 2], [-1, 1, 0]):
+        with pytest.raises(ValueError, match="permutation"):
+            check.disagreement(original, changed, labels, bad)
+    with pytest.raises(ValueError, match="labels"):
+        check.disagreement(original, changed, [0, 1], order)
+
+
+def test_order_study_distinguishes_early_export_from_shorter_optimizer_schedule(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    check = diagnostic("order_study", monkeypatch)
+    probe = diagnostic("mixture367.modal_reference", monkeypatch)
+    spec = probe.spec("v2-10000-a")
+    early = dict(steps=2500, status="SEGMENT_COMPLETE", spec=spec)
+    label = "paper-v2-10000-a-step-2500"
+    check.validate(label, early)
+    complete = dict(early, steps=10000, status="MEASURED")
+    check.validate("paper-v2-10000-a", complete)
+    for wrong in (
+        complete,
+        dict(early, steps=2000),
+        dict(early, status="MEASURED"),
+        dict(early, spec=probe.spec("v2-2500-a")),
+        dict(early, spec=probe.spec("v2-10000-b")),
+    ):
+        with pytest.raises(ValueError, match="checkpoint"):
+            check.validate(label, wrong)
