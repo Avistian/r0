@@ -27,6 +27,18 @@ def sha(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def progress_lines(text):
+    """Keep the original log digest and count immediately repeated, identical messages."""
+    lines = []
+    repeated = []
+    for line in text.splitlines():
+        if lines and line == lines[-1] and (match := STEP.fullmatch(line)):
+            repeated.append(int(match[1]))
+        else:
+            lines.append(line)
+    return "\n".join(lines), repeated
+
+
 def parse(text, start, end):
     kept = {}
     abandoned = 0
@@ -143,6 +155,7 @@ def trace(root, mix, letter):
     kept = {}
     skipped = 0
     logs = []
+    repeated = []
     for i, part in enumerate(run["reservations"]):
         if i:
             folder /= "continuation"
@@ -163,7 +176,9 @@ def trace(root, mix, letter):
         log = root / "operations" / f"gpu-{key}{suffix}.log"
         raw = log.read_bytes()
         logs.append(hashlib.sha256(raw).hexdigest())
-        batch, lost = parse(raw.decode(), part["start"], part["end"])
+        lines, copies = progress_lines(raw.decode())
+        repeated.extend(dict(segment=i + 1, step=step) for step in copies)
+        batch, lost = parse(lines, part["start"], part["end"])
         skipped += lost
         for step, row in batch.items():
             kept[step] = dict(condition=mix, seed=run["seed"], segment=i + 1, step=step, **row)
@@ -178,6 +193,8 @@ def trace(root, mix, letter):
     reconcile(training, rows, events, run["curve"], kept)
     values = list(kept.values())
     result = summarize(values)
+    if repeated:
+        result["repeated_messages"] = repeated
     result.update(
         discarded_lines=skipped,
         log_sha256=logs,

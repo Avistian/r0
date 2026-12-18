@@ -53,6 +53,18 @@ def test_incomplete_or_corrupt_samples_are_not_zeroes(study: ModuleType, text: s
         study.parse(text, 0, 16)
 
 
+def test_log_reader_records_only_exact_consecutive_copies(study: ModuleType) -> None:
+    text = "\n".join([line(1), line(16), line(16), line(32)])
+    unique, repeated = study.progress_lines(text)
+    assert repeated == [16]
+    assert list(study.parse(unique, 0, 32)[0]) == [1, 16, 32]
+    for other in [line(16, 5), "unrelated\n" + line(16), line(16) + " "]:
+        changed, copies = study.progress_lines("\n".join([line(1), line(16), other]))
+        assert copies == []
+        with pytest.raises(ValueError, match="duplicate"):
+            study.parse(changed, 0, 16)
+
+
 def test_logged_loss_averages_tables_since_last_validation(study: ModuleType):
     sample = study.parse(line(1), 0, 1)[0][1]
     study.check_loss(sample, 3, 1)
