@@ -53,7 +53,7 @@ never changes training eligibility. It measures the information available
 to a simple tree within the original context. The separate
 [graph development panel](graph-holdout.md) tests the trained models.
 
-## Two examples of filter overflow
+## Where the filter overflowed
 
 The original sampler stopped in the second batch. The first graph had
 nonfinite cells. The next proposal, seed 604348417, had finite regression
@@ -77,8 +77,15 @@ had a maximum absolute context target of 1.719 × 10²⁵. All 3,072 squared
 residuals from the mean were nonfinite in FP32. The third proposal
 failed the affine copy check. The fourth passed. The unmodified sampler
 had written 643 proposal records and 194 complete payloads before this
-failure. The recovery uses the same fixed addresses in batches 2 through
-5 of the zero-based batch numbering below.
+failure.
+
+The first proposal for slot 8,060, seed 606063360, exposed a different
+failure. The largest context magnitude was 9.950 × 10¹⁸. All 3,072
+individual squared errors were finite for each predictor. The sums of
+the FP32 errors, measured in FP64, were 3.094 × 10³⁹ for the constant
+and 3.216 × 10³⁹ for the forest. FP32 cannot represent either sum. Both
+FP32 means became infinite during summation. The [slot replay](graph-8060.json)
+records the rejection and the success of the next proposal.
 
 The check below reproduces the failure with the original driver. Using
 `recover_graph.py` with a fresh destination reproduces the retained
@@ -90,13 +97,32 @@ env -u PYTHONPATH PYTHONHASHSEED=0 HF_HUB_OFFLINE=1 "$VCPU" -s -P -B \
   --attempts 128 --out "$OUT/original-1361"
 ```
 
-Both affected batches replayed from the beginning. The first reproduced
+The first two affected batches replayed from the beginning. The first reproduced
 all 603 earlier proposal records and all 209 payloads byte for byte.
 The second reproduced all 643 records and all 194 payloads. At each
 failure address, the subsequent proposals also matched the separate
 single-slot replay. Each batch records the SHA-256 of the recovery
 driver. The aggregate receipt retains those hashes and counts each
 proposal once.
+
+## What survives the filter
+
+The [regression audit](graph_limits.py) separately checks each support
+of 3,072 rows and each training window. For the raw support it computes
+all squared errors from the mean and their FP32 mean. It also reports
+the fraction of the FP32 maximum occupied by 3,072 × (2 × M)², where
+M is the largest absolute support target. This bounds the exact squared
+error sum for predictions inside the same range, including the mean
+and convex averages of targets. The check covers all support rows
+regardless of which rows have out-of-bag predictions.
+
+For each 768-row context the audit fits the normalizer again, applies
+the training loss's FP64 subtraction and division to the 256 queries
+and casts the result to FP32. It checks the counts against the
+independently packed views. The [pilot audit](graph-limits-fresh.json)
+found 10 of 131,072 regression queries beyond 10 standard deviations
+and none beyond 100. The largest was 22.39. No window is removed by
+these diagnostics.
 
 ## What the learner sees
 
@@ -172,7 +198,7 @@ do
   fi
   target=$(printf '%s/s%02d' "$root" "$i")
   driver=typed_graph
-  if (( i >= 1 && i <= 5 ))
+  if (( (i >= 1 && i <= 5) || (i >= 18 && i <= 21) ))
   then
     driver=recover_graph
   fi
@@ -187,6 +213,8 @@ python "$doc/graph_profile.py" --root "$OUT" \
   --out "$OUT/graph-profile-10000.json"
 python "$doc/check_graph_values.py" --workers 3 --published --root "$pool" \
   --out "$OUT/graph-values-10000.json"
+python "$doc/graph_limits.py" --published --root "$pool" \
+  --values "$OUT/graph-values-10000.json" --out "$OUT/graph-limits-10000.json"
 python "$doc/graph_signal.py" --published --root "$pool" \
   --out "$OUT/graph-signal-10000.json"
 for letter in a b
