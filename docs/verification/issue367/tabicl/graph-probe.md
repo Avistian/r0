@@ -29,6 +29,18 @@ limit, 2,100 second function timeout and one A100 as the earlier probes.
 A timeout can leave a partial checkpoint and require another reservation.
 Recheck the original schedule and ledger on any continuation.
 
+In one earlier control run the worker reached step 2,352 before timing
+out. It could only resume from step 2,000. To reduce repeated work, the
+new graph conditions print the remaining wall time at each complete
+checkpoint. After two full intervals the worker compares that time with
+the fastest of the last three intervals available in this reservation.
+Each interval includes 500 updates, validation and the checkpoint write.
+When even that time would exceed the balance, the worker returns the
+checkpoint for a separately budgeted continuation. A pause produces no
+measurement or inference export. The 1,800 second alarm still applies
+to the entire worker including staging. Prior S1 runs and CPU training
+use their existing stopping rules.
+
 All probes must cost less than $2 each under the existing reservation
 model, including setup, artifacts and idle time. The shared #367 ledger
 defaults to a $65 cumulative limit. The separately authorized $150

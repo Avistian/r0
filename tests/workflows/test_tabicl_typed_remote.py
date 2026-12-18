@@ -3,12 +3,13 @@
 import hashlib
 import json
 import shlex
+import signal
 import sys
 from decimal import Decimal
 from importlib import import_module
 from pathlib import Path
 from types import ModuleType
-from unittest.mock import Mock
+from unittest.mock import Mock, call
 
 import pytest
 
@@ -33,6 +34,70 @@ def launch(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> tuple[ModuleType,
     monkeypatch.setattr(typed, "PINS", typed.read_pins(path))
     monkeypatch.setattr(probe, "CONDITIONS", tuple(set(probe.CONDITIONS) | set(typed.BASES)))
     return probe, typed, src
+
+
+def test_stop_before_spending_the_tail_on_unsavable_updates(
+    launch: tuple[ModuleType, ModuleType, Path], capsys: pytest.CaptureFixture[str]
+) -> None:
+    _, typed, _ = launch
+    # Staging and initialization already used 260 seconds. The earlier timed-out
+    # run reached 2,352 updates but only completed its checkpoint at 2,000.
+    clock = Mock(side_effect=[260, 600, 916, 1252, 1570])
+    before = typed.interval_guard(1800, clock)
+    for step in (0, 500, 1000, 1500):
+        before(step)
+    with pytest.raises(typed.SegmentPause):
+        before(2000)
+    output = capsys.readouterr().out
+    assert "checkpoint=2000" in output
+    assert "remaining_seconds=230.0" in output
+    assert "fastest_seconds=316.0" in output
+
+
+def test_a_slow_interval_alone_does_not_stop_a_continuation(
+    launch: tuple[ModuleType, ModuleType, Path],
+) -> None:
+    _, typed, _ = launch
+    clock = Mock(side_effect=[40, 240, 450, 900, 1100, 1300, 1600])
+    before = typed.interval_guard(1800, clock)
+    for step in (5000, 5500, 6000, 6500, 7000, 7500, 8000):
+        before(step)
+    assert clock.call_count == 7
+
+
+def test_worker_keeps_hard_alarm_and_never_promotes_a_pause_to_a_measurement(
+    launch: tuple[ModuleType, ModuleType, Path],
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    probe, typed, _ = launch
+    schedules = import_module("mixture367.mixture_schedule")
+    training = import_module("mixture367.tabicl_train")
+    settings = probe.spec("v2-typed-a")
+    inputs = {"publications": {"typed": settings["graph_index"]}}
+    data = dict(spec=settings, schedule=inputs, schedule_sha256=schedules.digest(inputs))
+    raw = json.dumps(data).encode()
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / "audit.json").write_bytes(raw)
+    stage, guard, alarm, export = Mock(), Mock(), Mock(), Mock()
+    run = Mock(side_effect=typed.SegmentPause)
+    monkeypatch.setattr(typed, "stage", stage)
+    monkeypatch.setattr(typed, "interval_guard", guard)
+    monkeypatch.setattr(training, "run", run)
+    monkeypatch.setattr(training.tabicl_specialists, "export", export)
+    monkeypatch.setattr(training.torch, "set_num_threads", Mock())
+    with monkeypatch.context() as scoped:
+        scoped.setattr(signal, "alarm", alarm)
+        scoped.setattr(signal, "signal", Mock())
+        probe.worker(hashlib.sha256(raw).hexdigest())
+    assert alarm.call_args_list == [call(1800), call(0)]
+    stage.assert_called_once_with(Path("staged"), data)
+    assert run.call_args.kwargs["before_interval"] is guard.return_value
+    assert run.call_args.kwargs["stop"] == 5000
+    assert "paused retaining checkpoint" in capsys.readouterr().out
+    export.assert_not_called()
+    assert not (tmp_path / "run/measurement.json").exists()
 
 
 @pytest.mark.parametrize("letter", ["a", "b"])

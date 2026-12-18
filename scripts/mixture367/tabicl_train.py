@@ -159,6 +159,7 @@ def run(
     initial=None,
     extend_from=None,
     expected_schedule=None,
+    before_interval=None,
 ):
     precision = spec.get("precision", "fp32")
     if precision not in ("fp32", "bf16"):
@@ -326,6 +327,8 @@ def run(
     count = 0
     tick = time.monotonic()
     for step in range(start + 1, spec["steps"] + 1):
+        if before_interval is not None and (step - 1) % spec["interval"] == 0:
+            before_interval(step - 1)
         context = mixture_schedule.training_context(spec, step)
         if "context_stage" in spec and step == spec["context_stage"][0] + 1:
             print(f"stage=training step={step} context={context}", flush=True)

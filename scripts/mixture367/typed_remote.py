@@ -10,6 +10,35 @@ BASES = {f"v2-typed-{k}": f"v2-10000-{k}" for k in ("a", "b")}
 REMOTE = "/tmp/r0-graph.zip"
 
 
+class SegmentPause(Exception):
+    """Keep the last resumable checkpoint when the next interval is unlikely to fit."""
+
+
+def interval_guard(deadline, clock):
+    """Time complete intervals including validation and saving, excluding initialization."""
+    last = None
+    times = []
+
+    def before(completed):
+        nonlocal last
+        now = clock()
+        if last is not None:
+            times.append(now - last)
+        last = now
+        remaining = deadline - now
+        fastest = min(times[-3:]) if times else None
+        estimate = "unknown" if fastest is None else f"{fastest:.1f}"
+        print(
+            f"stage=training checkpoint={completed} remaining_seconds={remaining:.1f} "
+            f"fastest_seconds={estimate}",
+            flush=True,
+        )
+        if len(times) >= 2 and fastest is not None and remaining < fastest:
+            raise SegmentPause
+
+    return before
+
+
 def read_pins(path):
     if not path.is_file():
         return None

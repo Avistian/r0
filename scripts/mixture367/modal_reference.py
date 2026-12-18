@@ -15,6 +15,7 @@ from pathlib import Path
 from . import modal_probe, probe_provider, reference_resume, typed_remote
 
 ROOT = modal_probe.ROOT
+WORKER_SECONDS = 1800
 V2_SEEDS = {"v2-896-a": 36701, "v2-896-b": 36702}
 LONGER = {"v2-2500-a": "v2-896-a", "v2-2500-b": "v2-896-b"}
 WINDOWS = {
@@ -212,7 +213,7 @@ def plan_run(audit, revision, execute):
             else {}
         ),
         batch=settings["batch"],
-        seconds=1800,
+        seconds=WORKER_SECONDS,
         revision=revision,
         seed=settings["seed"],
         spec=audit["spec"],
@@ -335,10 +336,11 @@ def worker(expected):
         raise ValueError("unexpected transformer probe")
 
     def expired(signum, frame):
-        raise TimeoutError("transformer probe reached its 1800 second budget")
+        raise TimeoutError(f"transformer probe reached its {WORKER_SECONDS} second budget")
 
     signal.signal(signal.SIGALRM, expired)
-    signal.alarm(1800)
+    deadline = time.monotonic() + WORKER_SECONDS
+    signal.alarm(WORKER_SECONDS)
     torch.set_num_threads(1)
     pool = Path("staged")
     out = Path("run")
@@ -362,15 +364,24 @@ def worker(expected):
     print(f"stage=staging seconds={ready - started:.3f} {memory_fields(16)}", flush=True)
     # A fresh run reconstructs the plan from staged data. A continuation verifies
     # the parent plan and loads its model, optimizer and history together.
-    net = tabicl_train.run(
-        pool,
-        out,
-        settings,
-        device="cuda",
-        resume=bool(start_step),
-        stop=end if partial else None,
-        expected_schedule=audit["schedule"],
-    )
+    guard = {}
+    if "graph_index" in settings:
+        guard["before_interval"] = typed_remote.interval_guard(deadline, time.monotonic)
+    try:
+        net = tabicl_train.run(
+            pool,
+            out,
+            settings,
+            device="cuda",
+            resume=bool(start_step),
+            stop=end if partial else None,
+            expected_schedule=audit["schedule"],
+            **guard,
+        )
+    except typed_remote.SegmentPause:
+        signal.alarm(0)
+        print("stage=training paused retaining checkpoint before timeout", flush=True)
+        return
     if partial:
         tabicl_specialists.export(out, settings, net)
     torch.cuda.synchronize()

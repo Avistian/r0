@@ -59,6 +59,29 @@ def test_native_trainer_restores_exact_trajectory(
     assert [row["step"] for row in history] == [0, 1, 2, 3]
     assert history[0]["metrics"] != history[-1]["metrics"]
     assert (a / "metrics.jsonl").read_bytes() == (b / "metrics.jsonl").read_bytes()
+    if init is None:
+        # A provider may stop at an interval boundary after both files are durable.
+        partial = tmp_path / "partial"
+        starts: list[int] = []
+
+        def pause(completed: int) -> None:
+            starts.append(completed)
+            saved = torch.load(partial / "checkpoint.pt", map_location="cpu", weights_only=True)
+            assert saved["step"] == completed
+            log = (partial / "metrics.jsonl").read_text().splitlines()
+            assert saved["history"] == list(map(json.loads, log))
+            if completed == 2:
+                raise TimeoutError("save time")
+
+        with pytest.raises(TimeoutError, match="save time"):
+            trainer.run(tmp_path, partial, spec, before_interval=pause)
+        assert starts == [0, 1, 2]
+        assert not (partial / "inference.npz").exists()
+        trainer.run(tmp_path, partial, spec, resume=True, before_interval=starts.append)
+        assert starts == [0, 1, 2, 2]
+        assert (partial / "metrics.jsonl").read_bytes() == (a / "metrics.jsonl").read_bytes()
+        loaded = model.load_tabicl(partial / "inference.npz")
+        assert model.weight_fingerprint(loaded) == model.weight_fingerprint(first)
     example = Path(__file__).parents[2] / "docs/verification/issue367/tabicl/example.json"
     assert torch.isfinite(second(model.load_predictor_view(example)).values).all()
 
