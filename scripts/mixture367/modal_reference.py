@@ -326,7 +326,7 @@ def worker(expected):
     import torch
 
     from . import mixture_schedule as schedules
-    from . import tabicl_specialists, tabicl_train
+    from . import tabicl_specialists, tabicl_train, training_attempt
     from .pilot_metrics import memory_fields
 
     raw = Path("audit.json").read_bytes()
@@ -409,7 +409,7 @@ def worker(expected):
         fingerprint=tabicl_train.model.weight_fingerprint(net),
         spec=settings,
     )
-    (out / "measurement.json").write_text(json.dumps(result, allow_nan=False))
+    training_attempt.atomic(out / "measurement.json", result, scratch=out.parent)
     print(f"stage=measurement {json.dumps(result)} {memory_fields(16)}", flush=True)
 
 

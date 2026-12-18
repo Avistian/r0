@@ -129,7 +129,10 @@ def test_resume_reproduces_continuous_training(
     monkeypatch.setattr(train, "episode", synthetic)
     uninterrupted = train.train(tmp_path, tmp_path / "first", rows, spec, "cpu")
     partial = train.train(tmp_path, tmp_path / "other", rows, spec, "cpu", stop=1)
+    original = (tmp_path / "other" / "checkpoint.pt").read_bytes()
     resumed = train.train(tmp_path, tmp_path / "other", rows, spec, "cpu", resume=True)
+    [archived] = list((tmp_path / ".other.training" / "attempts").glob("*/evidence/checkpoint.pt"))
+    assert archived.read_bytes() == original
     view = examples()
     assert not torch.equal(partial["joint"](view).values, resumed["joint"](view).values)
     for k, v in uninterrupted["joint"].state_dict().items():

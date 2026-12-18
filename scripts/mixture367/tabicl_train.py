@@ -13,7 +13,14 @@ import torch
 from r0.modules import model
 from r0.modules.episodes import CompactPredictorView
 
-from . import mixture_schedule, nominal, tabicl_batches, tabicl_optimization, tabicl_specialists
+from . import (
+    mixture_schedule,
+    nominal,
+    tabicl_batches,
+    tabicl_optimization,
+    tabicl_specialists,
+    training_attempt,
+)
 from .context_screen import support_indices
 from .mixture_validation import balanced_scores
 from .mixture_validation import evaluate as evaluate
@@ -100,12 +107,6 @@ def build(spec, device):
     net = model.TabICLv2(config, rng=torch.Generator().manual_seed(spec["seed"]))
     initialize(net, spec.get("init", "default"))
     return net.to(device)
-
-
-def save(path, data):
-    temp = path.with_suffix(".tmp")
-    torch.save(data, temp)
-    temp.replace(path)
 
 
 def warm_start(net, path):
@@ -240,12 +241,12 @@ def run(
         plan["initial_fingerprint"] = warm_start(net, initial)
     optimizer = tabicl_optimization.build(net, spec)
     checkpoint = out / "checkpoint.pt"
-    log = out / "metrics.jsonl"
     start = 0
     history = []
     extensions = []
     if resume or extend_from is not None:
         if resume:
+            training_attempt.recover(out)
             state = torch.load(checkpoint, map_location="cpu", weights_only=True)
         else:
             state = extend_checkpoint(extend_from, manifest, plan)
@@ -262,11 +263,12 @@ def run(
             raise ValueError("invalid checkpoint step")
     if not resume:
         out.mkdir(parents=True)
+    training_attempt.begin(out, start, resume=resume)
+    if not resume:
         if manifest:
             schedule_file.write_text(json.dumps(manifest, sort_keys=True, separators=(",", ":")))
         if extend_from is not None:
-            save(checkpoint, state)
-            log.write_text("".join(json.dumps(x, allow_nan=False) + "\n" for x in history))
+            training_attempt.save(checkpoint, state)
             print(
                 f"stage=extend step={start} parent_sha256={extensions[-1]['checkpoint_sha256']}",
                 flush=True,
@@ -316,7 +318,7 @@ def run(
             tabicl_specialists.snapshot(out, spec, net, event)
         print(json.dumps(event), flush=True)
         history.append(event)
-        save(
+        training_attempt.save(
             checkpoint,
             dict(
                 plan=plan,
@@ -328,7 +330,6 @@ def run(
                 extensions=extensions,
             ),
         )
-        log.write_text("".join(json.dumps(x, allow_nan=False) + "\n" for x in history))
 
     if start == 0 and not resume:
         record(0, None)

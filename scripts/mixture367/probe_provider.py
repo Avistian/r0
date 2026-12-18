@@ -212,6 +212,10 @@ def submit(plan, audit, out, *, typed_archive=None):
         try:
             run_stages(lines, deadline)
         except subprocess.CalledProcessError:
+            if transformer_probe and Path("run").is_dir():
+                from mixture367.training_attempt import recover
+
+                recover(Path("run"))
             if not transformer_probe or not Path("run/checkpoint.pt").is_file():
                 raise
             print("stage=training interrupted retaining checkpoint", flush=True)

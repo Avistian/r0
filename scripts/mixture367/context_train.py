@@ -10,6 +10,7 @@ import torch
 
 from r0.modules import model
 
+from . import training_attempt
 from .context_predict import export, restore
 from .contextual import ARCHITECTURES, ContextualLearner
 from .similarity import SimilarityLearner
@@ -25,12 +26,6 @@ from .similarity_screen import (
     inventory,
     summarize,
 )
-
-
-def save(path, data):
-    tmp = path.with_suffix(".tmp")
-    torch.save(data, tmp)
-    tmp.replace(path)
 
 
 def load(path, device="cpu"):
@@ -64,6 +59,7 @@ def train(pool, out, rows, spec, device, resume=False, stop=None, initial=None):
         (out / "initial.json").write_text(json.dumps(initial, allow_nan=False))
     path = out / "checkpoint.pt"
     if resume:
+        training_attempt.recover(out)
         state, nets = load(path, device)
         if state["spec"] != spec:
             raise ValueError("checkpoint configuration mismatch")
@@ -81,6 +77,7 @@ def train(pool, out, rows, spec, device, resume=False, stop=None, initial=None):
     start = state["step"]
     if len(rows) % BATCH or not 0 <= start <= steps:
         raise ValueError("invalid training schedule")
+    training_attempt.begin(out, start, resume=resume)
     total = {k: 0.0 for k in nets}
     tick = time.monotonic()
     count = 0
@@ -111,7 +108,7 @@ def train(pool, out, rows, spec, device, resume=False, stop=None, initial=None):
             total = {k: 0.0 for k in nets}
             count = 0
             tick = time.monotonic()
-            save(
+            training_attempt.save(
                 path,
                 dict(
                     spec=spec,

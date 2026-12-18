@@ -52,6 +52,29 @@ def example(kind: str, offset: int, reverse: bool = False) -> tuple[PredictorVie
     return PredictorView("regression", features, rows[:16], y[:16], rows[16:], (), None), y[16:]
 
 
+def test_export_interrupted_while_writing_second_model_can_be_retried(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    config = settings()
+    net = train.build(config, "cpu")
+    export = train.tabicl_specialists.export
+    actual = model.save_tabicl
+
+    def fail(model_to_save: model.TabICLv2, path: Path) -> None:
+        if path.name == "regression.npz":
+            path.write_bytes(b"partial")
+            raise TimeoutError("interrupted regression")
+        actual(model_to_save, path)
+
+    with monkeypatch.context() as broken:
+        broken.setattr(model, "save_tabicl", fail)
+        with pytest.raises(TimeoutError, match="regression"):
+            export(tmp_path, config, net)
+    assert not list(tmp_path.iterdir())
+    export(tmp_path, config, net)
+    assert {p.name for p in tmp_path.iterdir()} == {"classification.npz", "regression.npz"}
+
+
 def test_task_routing_is_identical_to_one_ordinary_transformer_per_table() -> None:
     config = settings()
     both = train.build(config, "cpu")

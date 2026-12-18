@@ -48,11 +48,16 @@ def test_native_trainer_restores_exact_trajectory(
     a, b = tmp_path / "a", tmp_path / "b"
     trainer.run(tmp_path, a, spec)
     trainer.run(tmp_path, b, spec, stop=1)
+    partial_weights = (b / "checkpoint.pt").read_bytes()
+    partial_log = (b / "metrics.jsonl").read_bytes()
     with pytest.raises(ValueError, match="changed training"):
         trainer.run(tmp_path, b, dict(spec, lr=0.01), resume=True)
     with pytest.raises(ValueError, match="changed training"):
         trainer.run(tmp_path, b, dict(spec, init="scaled"), resume=True)
     trainer.run(tmp_path, b, spec, resume=True)
+    [original] = list((tmp_path / ".b.training" / "attempts").glob("*/evidence"))
+    assert (original / "checkpoint.pt").read_bytes() == partial_weights
+    assert (original / "metrics.jsonl").read_bytes() == partial_log
     first, second = (model.load_tabicl(p / "inference.npz") for p in (a, b))
     assert model.weight_fingerprint(first) == model.weight_fingerprint(second)
     history = [json.loads(line) for line in (b / "metrics.jsonl").read_text().splitlines()]

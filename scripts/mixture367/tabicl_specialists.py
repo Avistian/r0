@@ -1,5 +1,8 @@
 """Two independently trained checkpoints. Each table sees only its task's transformer."""
 
+import tempfile
+from pathlib import Path
+
 import torch
 
 from r0.modules import model
@@ -107,15 +110,27 @@ def export(run, spec, net):
     models = (
         {t: getattr(net, t) for t in TASKS} if isinstance(net, Specialists) else {"inference": net}
     )
-    for name, predictor in models.items():
-        path = run / f"{name}.npz"
-        if not path.exists():
-            model.save_tabicl(predictor, path)
-    restored = load(run, spec)
-    if restored.config != net.config or model.weight_fingerprint(
-        restored
-    ) != model.weight_fingerprint(net):
-        raise ValueError("different saved inference checkpoint")
+    # A timeout while writing a model must not leave a truncated export at its final path.
+    with tempfile.TemporaryDirectory(dir=run.parent) as tmp:
+        staged = Path(tmp)
+        new = []
+        for name, predictor in models.items():
+            path = run / f"{name}.npz"
+            target = staged / path.name
+            if path.is_symlink():
+                raise ValueError("unexpected inference checkpoint link")
+            if path.is_file():
+                target.hardlink_to(path)
+            else:
+                model.save_tabicl(predictor, target)
+                new.append(path)
+        restored = load(staged, spec)
+        if restored.config != net.config or model.weight_fingerprint(
+            restored
+        ) != model.weight_fingerprint(net):
+            raise ValueError("different saved inference checkpoint")
+        for path in new:
+            path.hardlink_to(staged / path.name)
 
 
 def batches(net, training, step, size):
