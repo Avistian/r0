@@ -61,31 +61,8 @@ The earlier experiments below used a shared backbone unless specified.
 
 ## Inspect the evidence offline
 
-The [course reader](course_book.py) walks through a prediction, the training
-schedule, the first six comparisons and the design of the next experiment.
-It includes 18 worked examples from the exported control checkpoint, a score
-calculator, and a printable version. Build it from the committed aggregate
-records and synthetic examples. Open the output locally.
-
-```sh
-python docs/verification/issue367/tabicl/course_book.py --out training-mixtures.html
-```
-
-To reproduce the examples, extract the control's seed A inference archive
-in a fresh directory, check the archive digest, and point `WEIGHTS` to it.
-Run the following command using the project environment. It checks every
-listed file, then compares running each query alone and in a group.
-
-```sh
-DOC=docs/verification/issue367/tabicl
-PYTHONPATH="$PWD/src:$PWD/scripts:$PWD/scripts/mixture367" python -B \
-  "$DOC/course_example.py" --weights "$WEIGHTS" \
-  --report "$DOC/paper-v2-10000-a-learning-10000.json" --out lesson.json
-cmp "$DOC/lesson-v2-10000-a.json" lesson.json
-```
-
-The exact byte comparison is for a replay with the same CPU and numerical
-environment. An environment change can affect floating-point results.
+The [teaching guide](teaching.md) includes the offline course reader,
+an assignment to select one of 72 recipes and a replay of 18 predictions.
 
 ### Inspect the earlier model comparisons
 
