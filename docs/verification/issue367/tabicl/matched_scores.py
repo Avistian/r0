@@ -50,18 +50,27 @@ def check_windows(plan, baseline, seed, index, proof):
         raise ValueError("different schedule exposure, index or publication")
 
 
-def training(root, seal, key, mix, letter):
+def training(root, seal, key, mix, letter, *, repeat=None):
     if mix == matched_rank.CONTROL:
         return record(root, "paper", mix, letter)
+    source = root
+    if mix.endswith("-repeat"):
+        from context_population import certificate
+
+        if repeat is None:
+            raise ValueError("the repeat requires its own publication")
+        source, digest_key = repeat
+        seal = certificate(source, seal, key, mix.removesuffix("-repeat"), digest_key)
+        key = digest_key
     label = f"paper-v2-{mix}-{letter}"
-    plan = read(root / f"{label}-windows.json")
+    plan = read(source / f"{label}-windows.json")
     witness = read(root / f"paper-v2-typed-{letter}-windows.json")
     if mix == "typed":
         index = seal["original_index"]
         receipt = root / "typed-10000/receipt.json"
     else:
         index = seal["populations"][mix]["index_sha256"]
-        receipt = root / "selected" / mix / "receipt.json"
+        receipt = source / "selected" / mix / "receipt.json"
         if read(receipt)["seal"] != key:
             raise ValueError("different synthetic study")
     check_windows(plan, witness, SEEDS[letter], index, digest(receipt))
@@ -89,7 +98,7 @@ def reference_data(root, reference):
     return official(root / "official" / "single", reference)
 
 
-def evidence(root, reference, seal, key, names):
+def evidence(root, reference, seal, key, names, *, repeat=None):
     ref, raw, meta = reference_data(root, reference)
     initial = {}
     files = {"released": meta["sha256"]}
@@ -98,7 +107,7 @@ def evidence(root, reference, seal, key, names):
     for mix in names:
         cases = {}
         for letter in SEEDS:
-            label, run = training(root, seal, key, mix, letter)
+            label, run = training(root, seal, key, mix, letter, repeat=repeat)
             if initial.setdefault(letter, run["initial"]) != run["initial"]:
                 raise ValueError("changed initialization")
             cases[label] = (run["exports"][10000], run["schedule"])
