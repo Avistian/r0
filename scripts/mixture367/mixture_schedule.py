@@ -245,7 +245,7 @@ def replace_aliases(root, pools, spec, splits, flagged, rejected):
 
 
 def manifest(root, spec, *, validation_extension=0, progress=False):
-    if spec.get("mixture") == typed_schedule.VERSION:
+    if spec.get("mixture") in typed_schedule.VERSIONS:
         return typed_schedule.manifest(root, spec, validation_extension)
     stage = spec.get("context_stage")
     if "support_screen" in spec and (

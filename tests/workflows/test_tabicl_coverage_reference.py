@@ -51,3 +51,78 @@ def test_repeated_or_mismatched_comparison_inputs_fail(walk: ModuleType) -> None
             walk.disjoint([row, dict(other, **{key: row[key]})], set())
     with pytest.raises(ValueError, match="overlap"):
         walk.disjoint([row, other], {"two"})
+
+
+def test_training_draw_is_bound_to_physical_sources_and_tasks(walk: ModuleType) -> None:
+    study = import_module("walkthrough_study")
+    first = dict(identity="a", source_sha256="x", sha256="p", task_type="multiclass")
+    second = dict(identity="b", source_sha256="y", sha256="q", task_type="regression")
+    a = dict(first, effective="binary", task="classification", accepted=True)
+    b = dict(second, effective="regression", task="regression", accepted=True)
+    study.check_draw([a, b], [dict(first, effective="binary"), second], set())
+    with pytest.raises(ValueError, match="overlap"):
+        study.check_draw([a, b], [dict(first, effective="binary"), second], {"x"})
+    with pytest.raises(ValueError, match="task"):
+        study.check_draw([a, b], [first, second], set())
+    with pytest.raises(ValueError, match="physical"):
+        study.check_draw(
+            [a, dict(b, source_sha256="x")],
+            [dict(first, effective="binary"), dict(second, source_sha256="x")],
+            set(),
+        )
+    with pytest.raises(ValueError, match="incomplete"):
+        study.check_draw([a], [first, second], set())
+
+
+def test_real_descriptors_use_only_feature_rows_and_keep_missingness(walk: ModuleType) -> None:
+    real = import_module("walkthrough_real")
+    values = [(None, "z", 1.0), (None, "a", None), (None, "z", 2.0)]
+    row, empty = real.describe(values, (False, True, False))
+    assert empty == 1
+    assert row["width"] == 3
+    assert row["missing"] == pytest.approx(4 / 9)
+    assert row["categorical"] == 1
+    assert real.describe(values[::-1], (False, True, False))[0] == pytest.approx(row)
+    with pytest.raises(ValueError, match="schema"):
+        real.describe(values, (True, False))
+
+
+def test_difficulty_uses_distinct_rows_and_keeps_unseen_classes(walk: ModuleType) -> None:
+    import numpy as np
+
+    probes = import_module("contrast_probes")
+    key = "1234" * 16
+    ids = probes.indices(key)
+    assert ids.shape == (3, 1024)
+    assert np.array_equal(np.sort(ids.reshape(-1)), np.arange(3072))
+    assert np.array_equal(ids[0], import_module("walkthrough_inputs").sample_rows(key))
+    y = np.arange(1024) % 2
+    x = y[:, None].astype(float)
+    score = probes.evaluate(x, y, 2, [False])
+    assert score["split"] == 1
+    assert score["reduction"] > 0.9
+    assert score["loss"] < score["baseline"]
+    # A third class appears only in the held rows. It must still incur a full loss.
+    y[614:] = 2
+    score = probes.evaluate(x, y, 3, [False])
+    assert score["loss"] >= 1.5
+    assert score["reduction"] <= 0
+    with pytest.raises(ValueError, match="sample"):
+        probes.evaluate(x[:-1], y, 3, [False])
+
+
+def test_disjoint_recheck_does_not_change_selection(walk: ModuleType) -> None:
+    import numpy as np
+
+    probes = import_module("contrast_probes")
+    key = "4567" * 16
+    x = np.arange(3072, dtype=float)[:, None]
+    y = x[:, 0].copy()
+    before = probes.samples(x, y, 0, [False], key)
+    y[probes.indices(key)[2]] = 0
+    after = probes.samples(x, y, 0, [False], key)
+    assert len(before) == 3
+    assert before[2] != after[2]
+    assert probes.aggregate(before) == probes.aggregate(after)
+    with pytest.raises(ValueError, match="labeled"):
+        probes.samples(x[:-1], y[:-1], 0, [False], key)

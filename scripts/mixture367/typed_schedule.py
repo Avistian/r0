@@ -5,9 +5,10 @@ import re
 
 import numpy as np
 
-from . import training_windows
+from . import blend_schedule, training_windows
 
 VERSION = "typed-graph-trial-3"
+VERSIONS = (VERSION, *blend_schedule.VERSIONS.values())
 CODES = "graph-codes-v1"
 MONITORS = {
     "validation": "d9e4a9c1052671f8192d7456084f4b4d781517b9dc73ffc36f78b197627bef17",
@@ -108,6 +109,10 @@ def check(row, slot, seen):
         or not 0 <= row["seed"] - 604_000_000 - slot * 256 < 128
     ):
         raise ValueError("unexpected graph request or vocabulary")
+    check_keys(row, seen)
+
+
+def check_keys(row, seen):
     for k in KEYS:
         value = row[k]
         if not isinstance(value, str) or not re.fullmatch("[0-9a-f]{64}", value) or value in seen:
@@ -115,14 +120,17 @@ def check(row, slot, seen):
         seen.add(value)
 
 
-def training(rows, index, seed, *, exclude=()):
+def training(rows, index, seed, *, exclude=(), version=VERSION):
     from .mixture_schedule import digest
 
     if len(rows) != 10000 or digest(rows) != index:
         raise ValueError("different typed training index")
     seen = set(exclude)
-    for slot, row in zip(addresses(), rows, strict=True):
-        check(row, slot, seen)
+    if version == VERSION:
+        for slot, row in zip(addresses(), rows, strict=True):
+            check(row, slot, seen)
+    else:
+        blend_schedule.check(rows, version, seen)
     ordered = [{k: row[k] for k in (*KEYS, "vocabulary", "task_type", "slot")} for row in rows]
     for row in ordered:
         if row["task_type"] != "regression":
@@ -132,8 +140,8 @@ def training(rows, index, seed, *, exclude=()):
 
 
 def manifest(root, spec, validation_extension):
+    version = spec.get("mixture")
     required = dict(
-        mixture=VERSION,
         schedule_version=4,
         support_screen="windows-v1",
         task="shared",
@@ -145,7 +153,8 @@ def manifest(root, spec, validation_extension):
         validation=64,
     )
     if (
-        any(spec.get(k) != v for k, v in required.items())
+        version not in VERSIONS
+        or any(spec.get(k) != v for k, v in required.items())
         or spec.get("seed") not in (36701, 36702)
         or not spec.get("graph_index")
         or validation_extension
@@ -157,9 +166,9 @@ def manifest(root, spec, validation_extension):
     reserved = {row[k] for rows in held.values() for row in rows for k in KEYS}
     index = spec["graph_index"]
     rows = json.loads((root / "index.json").read_bytes())
-    train = training(rows, index, spec["seed"], exclude=reserved)
+    train = training(rows, index, spec["seed"], exclude=reserved, version=version)
     return dict(
-        version=VERSION,
+        version=version,
         publications=dict(typed=index, **MONITORS),
         training=train,
         test=[],

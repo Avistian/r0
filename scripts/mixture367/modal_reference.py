@@ -55,7 +55,7 @@ def spec(condition="nominal-v1"):
     if condition not in CONDITIONS:
         raise ValueError("unexpected transformer probe condition")
     if condition in typed_remote.BASES:
-        return typed_remote.recipe(spec(typed_remote.BASES[condition]))
+        return typed_remote.recipe(spec(typed_remote.BASES[condition]), condition)
     if condition in WINDOWS:
         base, mixture = WINDOWS[condition]
         settings = spec(base)

@@ -1,10 +1,12 @@
-"""Use one immutable synthetic graph publication for the two bounded #367 probes."""
+"""Use the immutable synthetic publication associated with each bounded #367 probe."""
 
 import json
 import re
 import shutil
 from collections import Counter
 from pathlib import Path
+
+from . import blend_schedule, typed_schedule
 
 BASES = {f"v2-typed-{k}": f"v2-10000-{k}" for k in ("a", "b")}
 REMOTE = "/tmp/r0-graph.zip"
@@ -60,18 +62,38 @@ def read_pins(path):
 
 
 PINS = read_pins(Path(__file__).with_name("typed-pins.json"))
+BLENDS = {
+    version: pin
+    for name, version in blend_schedule.VERSIONS.items()
+    if (pin := read_pins(Path(__file__).with_name(f"{name}-pins.json"))) is not None
+}
+BASES.update(
+    {
+        f"v2-{name}-{letter}": f"v2-10000-{letter}"
+        for name, version in blend_schedule.VERSIONS.items()
+        if version in BLENDS
+        for letter in "ab"
+    }
+)
 
 
-def pins():
-    if PINS is None:
+def pins(version):
+    fixed = PINS if version == typed_schedule.VERSION else BLENDS.get(version)
+    if fixed is None:
         raise ValueError("no synthetic bundle pin")
-    return PINS
+    return fixed
 
 
-def recipe(control):
-    from .typed_schedule import VERSION
+def version(condition):
+    if condition not in BASES:
+        raise ValueError("unknown synthetic condition")
+    name = condition.split("-")[1]
+    return typed_schedule.VERSION if name == "typed" else blend_schedule.VERSIONS[name]
 
-    return dict(control, mixture=VERSION, graph_index=pins()["index"], segment_steps=5000)
+
+def recipe(control, condition):
+    key = version(condition)
+    return dict(control, mixture=key, graph_index=pins(key)["index"], segment_steps=5000)
 
 
 def check(condition, archive):
@@ -81,24 +103,29 @@ def check(condition, archive):
         return
     from .typed_bundle import check_file
 
-    fixed = pins()
+    fixed = pins(version(condition))
     if archive is None or not archive.is_file() or archive.stat().st_size != fixed["size"]:
         raise ValueError("expected the pinned synthetic archive")
     check_file(archive, fixed["archive"])
 
 
-def publication(plan):
-    from .typed_schedule import MONITORS
-
-    if plan["publications"] != dict(typed=pins()["index"], **MONITORS):
+def publication(plan, settings):
+    key = settings["mixture"]
+    fixed = pins(key)
+    if (
+        plan.get("version", key) != key
+        or settings.get("graph_index") != fixed["index"]
+        or plan["publications"] != dict(typed=fixed["index"], **typed_schedule.MONITORS)
+    ):
         raise ValueError("different synthetic publication")
+    return fixed
 
 
 def summary(plan, settings):
-    from . import training_windows, typed_schedule
+    from . import training_windows
     from .mixture_schedule import digest
 
-    publication(plan)
+    publication(plan, settings)
     monitors = typed_schedule.monitors(plan)
     physical = training_windows.sources(plan["training"], settings)
     sources = physical + monitors["validation"] + monitors["balanced_validation"]
@@ -114,17 +141,17 @@ def summary(plan, settings):
 
 
 def plan_inputs(audit):
-    publication(audit["schedule"])
+    fixed = publication(audit["schedule"], audit["spec"])
     if audit.get("distinct_training_tables") != 10000:
         raise ValueError("incomplete synthetic draw")
-    return dict(read_only={}, typed_archive_sha256=pins()["archive"])
+    return dict(read_only={}, typed_archive_sha256=fixed["archive"])
 
 
 def attach(image, archive, scratch, plan):
     """Mount only an independently rehashed copy inside the provider's private staging root."""
     from .typed_bundle import check_file
 
-    fixed = pins()
+    fixed = publication(plan, plan["spec"])
     if (
         plan.get("app") != "r0-367-tabicl-probe"
         or plan["spec"].get("graph_index") != fixed["index"]
@@ -136,7 +163,6 @@ def attach(image, archive, scratch, plan):
         or archive.stat().st_size != fixed["size"]
     ):
         raise ValueError("unexpected synthetic mount")
-    publication(plan)
     local = scratch / "graph.zip"
     with archive.open("rb") as src, local.open("xb") as dst:
         shutil.copyfileobj(src, dst, length=4 << 20)
@@ -145,9 +171,9 @@ def attach(image, archive, scratch, plan):
 
 
 def stage(pool, audit):
-    from . import typed_bundle, typed_schedule
+    from . import typed_bundle
 
-    fixed = pins()
+    fixed = publication(audit["schedule"], audit["spec"])
     typed_bundle.stage(Path(REMOTE), pool, fixed["index"], fixed["archive"])
     if typed_schedule.manifest(pool, audit["spec"], 0) != audit["schedule"]:
         raise ValueError("different remote training inputs")

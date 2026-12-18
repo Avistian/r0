@@ -27,7 +27,8 @@ def metadata(rows, validation, index):
     held = typed_schedule.monitors(validation)
     held_rows = [r for key in typed_schedule.MONITORS for r in held[key]]
     exclude = {r[k] for r in held_rows for k in typed_schedule.KEYS}
-    typed_schedule.training(rows, index, 36701, exclude=exclude)
+    version = rows[0].get("blend", typed_schedule.VERSION) if rows else None
+    typed_schedule.training(rows, index, 36701, exclude=exclude, version=version)
     selected = {f"ready/{r['identity']}.npz": r["sha256"] for r in rows}
     for r in held_rows:
         selected[f"{r['arm']}/pool/ready/{r['identity']}.npz"] = r["sha256"]
@@ -113,12 +114,14 @@ def pack(pool, out):
     if (
         receipt["split"] != "synthetic training"
         or receipt["diagnostic_only"] is not True
-        or receipt["program"]["version"] != typed_schedule.VERSION
+        or receipt["program"]["version"] not in typed_schedule.VERSIONS
         or receipt["validation_sha256"] != typed_schedule.MONITORS
     ):
         raise ValueError("expected an offline verified graph publication")
     index = receipt["index_sha256"]
     rows, held = (json.loads((pool / k).read_bytes()) for k in META)
+    if not rows or rows[0].get("blend", typed_schedule.VERSION) != receipt["program"]["version"]:
+        raise ValueError("different synthetic training version")
     meta, expected = metadata(rows, held, index)
     write(pool, out, meta, expected)
     with out.open("rb") as f:
