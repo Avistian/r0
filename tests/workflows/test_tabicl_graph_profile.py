@@ -5,6 +5,7 @@ from importlib import import_module
 from pathlib import Path
 from types import ModuleType, SimpleNamespace
 
+import numpy as np
 import pytest
 
 
@@ -77,3 +78,41 @@ def test_offline_audit_preserves_order_and_surfaces_the_first_bad_source(
             next(iterator)
     with pytest.raises(ValueError, match="positive"):
         list(pool.ordered(int, values, 0))
+
+
+def test_binary_imbalance_uses_actual_four_supports_not_pooled_fraction(
+    profile: ModuleType,
+) -> None:
+    signal = import_module("graph_signal")
+    for n, expected in ((4, 4), (612, 4), (613, 3), (615, 1), (616, 0), (1536, 0)):
+        y = np.asarray([1] * n + [0] * (3072 - n))
+        assert signal.rare_windows(y) == expected
+        assert signal.rare_windows(1 - y) == expected
+    with pytest.raises(ValueError, match="binary"):
+        signal.rare_windows(np.arange(3072) % 3)
+
+
+def test_signal_counts_each_physical_table_once(profile: ModuleType) -> None:
+    signal = import_module("graph_signal")
+    rows = [
+        dict(
+            task="binary",
+            rare=x,
+            score=0.1,
+            has_categories=c,
+            drop_categories=drop,
+            has_numbers=True,
+            drop_numbers=0.08,
+            has_above_32=False,
+            drop_above_32=0.0,
+        )
+        for x, c, drop in [(4, False, 0.0), (4, True, 0.3), (1, True, 0.23), (0, True, 0.08)]
+    ]
+    rows.append(dict(task="regression"))
+    result = signal.binary_groups(rows)
+    assert result["below_20pct"] == 9
+    assert result["categorical_below_20pct"] == 5
+    assert result["all_four"]["tables"] == 2
+    assert result["all_four"]["categories"]["mean_drop"] == pytest.approx(0.3)
+    assert result["some"]["tables"] == 1
+    assert result["none"]["tables"] == 1

@@ -53,6 +53,26 @@ never changes training eligibility. It measures the information available
 to a simple tree within the original context. The separate
 [graph development panel](graph-holdout.md) tests the trained models.
 
+The [binary transfer check](binary-transfer.md) motivates a separate
+breakdown by class balance. Count binary tables with zero, one to
+three, or all four 768-row supports having a minority fraction below
+20%. For example, 613 minority examples across 3,072 rows give
+three supports with 153 and one with 154. Only the former count as
+below 20%. For each group report the same tree scores and the change
+after shuffling categories, giving every table one vote. Check the
+total number of affected windows and the count with categorical
+features against the independent [input audit](task-inputs.md).
+
+On the revised [384-table pilot](graph-diversity.md), 34 of 128 binary
+graphs had the minority below 20% on all four supports. The other 94
+had zero such windows. Of the 34 graphs, 25 had categorical features.
+Shuffling these features reduced skill by more than .01 in 13 of the
+25 cases. The mean decline was .19291 and the median was .01335.
+This measures signal available to a tree. The transformer gets a
+separate check on new tasks. To reproduce the [pilot breakdown](graph-signal-binary-pilot.json)
+add `--binary-supports` to the pilot's `graph_signal.py` command with a
+new output file. The published training draw always reports this split.
+
 ### Change before publication and training
 
 The [384-table check](graph-diversity.md) showed that some graphs produce
@@ -113,6 +133,9 @@ magnitude of 6.391 × 10²³. All 3,072 squares were nonfinite. The
 [individual replay](graph-6800.json) records eight proposals, with
 the last providing the sole accepted file. The original run had
 already written 1,003 records and 272 payloads before this failure.
+The restart reproduced every earlier record and file byte for byte,
+then matched all eight new proposals and the accepted payload at slot
+6,800 against the individual replay.
 
 The first proposal for slot 8,060, seed 606063360, exposed a different
 failure. The largest context magnitude was 9.950 × 10¹⁸. All 3,072

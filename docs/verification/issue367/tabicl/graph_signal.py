@@ -90,6 +90,27 @@ def describe(rows):
     return results
 
 
+def rare_windows(labels):
+    """Count actual supports whose minority share is strictly below one fifth."""
+    if labels.shape != (3072,) or not np.array_equal(np.unique(labels), [0, 1]):
+        raise ValueError("need a complete binary support")
+    groups = training_windows.partition(labels, 2)
+    ones = np.count_nonzero(labels[groups], axis=1)
+    return int(np.count_nonzero(5 * np.minimum(ones, groups.shape[1] - ones) < groups.shape[1]))
+
+
+def binary_groups(rows):
+    binary = [r for r in rows if r["task"] == "binary"]
+    result = dict(
+        below_20pct=sum(r["rare"] for r in binary),
+        categorical_below_20pct=sum(r["rare"] for r in binary if r["has_categories"]),
+    )
+    for name, sizes in (("none", (0,)), ("some", (1, 2, 3)), ("all_four", (4,))):
+        chosen = [r for r in binary if r["rare"] in sizes]
+        result[name] = describe(chosen) if chosen else dict(tables=0)
+    return result
+
+
 def sources(root, audit):
     if audit is None:
         receipt, rows = published(root)
@@ -106,7 +127,7 @@ def sources(root, audit):
     )
 
 
-def check(root, audit):
+def check(root, audit, *, binary=False):
     accepted, provenance = sources(root, audit)
     rows = []
     for i, (row, task, classes, seed) in enumerate(accepted, 1):
@@ -119,6 +140,8 @@ def check(root, audit):
         categorical = np.asarray([f.kind == "categorical" for f in view.features])
         y = np.asarray(view.context_targets, dtype=int if classes else float)
         result = measure(x, y, classes, categorical, seed)
+        if task == "binary" and binary:
+            result["rare"] = rare_windows(y)
         rows.append(dict(task=task, **result))
         if i % 48 == 0 or i == len(accepted):
             print(f"scored={i}/{len(accepted)}", flush=True)
@@ -135,6 +158,7 @@ def check(root, audit):
         permutations=8,
         all=describe(rows),
         by_task=by_task,
+        **({"binary_supports": binary_groups(rows)} if binary else {}),
     )
 
 
@@ -145,6 +169,8 @@ if __name__ == "__main__":
     source = parser.add_mutually_exclusive_group(required=True)
     source.add_argument("--audit", type=Path)
     source.add_argument("--published", action="store_true")
+    parser.add_argument("--binary-supports", action="store_true")
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
-    save(args.out, check(args.root, None if args.published else read(args.audit)))
+    audit = None if args.published else read(args.audit)
+    save(args.out, check(args.root, audit, binary=args.binary_supports or args.published))
