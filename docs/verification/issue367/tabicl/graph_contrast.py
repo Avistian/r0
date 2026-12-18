@@ -78,7 +78,9 @@ def checked(result, expected, label, tasks, receipt):
     }
 
 
-def compare(root, labels):
+def matched(root, labels):
+    if not labels or len(set(labels)) != len(labels):
+        raise ValueError("need distinct graph predictors")
     tasks = population(root)
     receipt = digest(root / "graph-held.json")
     anchor = None
@@ -102,6 +104,11 @@ def compare(root, labels):
             scores.append(arrays)
             files[label] = digest(path)
         by_model[family] = {k: np.stack([r[k] for r in scores]) for k in FIELDS}
+    return tasks, receipt, files, anchor, by_model
+
+
+def compare(root, labels):
+    _, receipt, files, anchor, by_model = matched(root, labels)
     summary = {}
     contrasts = {}
     for family, rep in by_model.items():

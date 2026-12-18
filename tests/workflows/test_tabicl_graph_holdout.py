@@ -149,3 +149,41 @@ def test_paired_graph_resampling_holds_seeds_together_within_each_design_cell(
         study.estimate([*rows[:-1], rows[0]], paired)
     with pytest.raises(ValueError, match="scores"):
         study.estimate(rows, paired[:, :-1])
+
+
+def test_clean_graph_scores_exclude_repeats_and_balance_tasks(panel: ModuleType) -> None:
+    overlap = import_module("graph_overlap")
+    examples = [
+        dict(task=task, categorical=cat, imbalanced=False, matches=count, diverse=clean)
+        for task, cat, count, clean in (
+            ("binary", True, 0, True),
+            ("binary", True, 0, True),
+            ("binary", True, 1, True),
+            ("binary", False, 6, False),
+            ("multiclass", True, 0, True),
+            ("regression", True, 0, True),
+        )
+    ]
+    values = np.array([[0.8, 0.6, -0.5, 0.4, 0.5, 0.0], [1.0, 0.8, -0.1, 0.0, 0.3, 0.0]])
+    result = overlap.subset(examples, values, category=False)
+    assert result["tables"] == 4
+    assert result["per_seed"] == pytest.approx([0.4, 0.4])
+    assert result["task"] == pytest.approx(dict(binary=0.8, multiclass=0.4, regression=0))
+    assert result["interval"][0] < result["mean"] < result["interval"][1]
+    result = overlap.subset(examples, values - values.mean(0), category=True)
+    assert result["interval"] == pytest.approx([0.0, 0.0], abs=1e-14)
+    examples[-1]["categorical"] = False
+    with pytest.raises(ValueError, match="missing task"):
+        overlap.subset(examples, values, category=True)
+    with pytest.raises(ValueError, match="matched"):
+        overlap.subset(examples, values[:, :3], category=False)
+
+
+def test_two_regression_values_do_not_create_a_binary_task(panel: ModuleType) -> None:
+    overlap = import_module("graph_overlap")
+    labels = [1] * 98 + [0, 0]
+    assert not overlap.imbalanced("regression", labels)
+    assert overlap.imbalanced("binary", labels)
+    assert not overlap.imbalanced("binary", [1] * 80 + [0] * 20)
+    with pytest.raises(ValueError, match="classes"):
+        overlap.imbalanced("binary", [1] * 80)
