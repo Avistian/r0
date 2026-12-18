@@ -130,3 +130,20 @@ def test_interrupted_call_recovers_only_the_retained_checkpoint(tmp_path: Path) 
         collector.collect(modal, run, ledger)
     assert (run / "interrupted" / "checkpoint.pt").read_bytes() == b"checkpoint"
     assert not (run / "measurement.json").exists()
+
+
+@pytest.mark.parametrize("step", [0, 500])
+def test_recovery_guidance_depends_on_actual_checkpoint(tmp_path: Path, step: int) -> None:
+    collector = import_module("mixture367.collect_reference")
+    modal = MagicMock()
+    run, ledger, files = fixture(tmp_path, modal)
+    manifest = modal.FunctionCall.from_id.return_value.get.return_value
+    for name in ("measurement.json", "classification.npz", "regression.npz"):
+        del manifest[name]
+    files["metrics.jsonl"] = json.dumps(dict(step=step)).encode() + b"\n"
+    manifest["metrics.jsonl"] = hashlib.sha256(files["metrics.jsonl"]).hexdigest()
+    with pytest.raises(InterruptedError, match="checkpoint") as caught:
+        collector.collect(modal, run, ledger)
+    message = str(caught.value)
+    assert ("--continue-from" in message) == bool(step)
+    assert ("--pool" in message) == (step == 0)

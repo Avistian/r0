@@ -103,6 +103,57 @@ def test_changed_upload_is_rejected_before_billing_or_remote_access(
     module.assert_not_called()
 
 
+@pytest.mark.parametrize("changed", [True, False])
+def test_source_preparation_precedes_any_reservation(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, changed: bool
+) -> None:
+    src = tmp_path / "upload.zip"
+    src.write_bytes(b"fixture")
+    request = dict(plan("d"), typed_archive_sha256="e" * 64)
+    monkeypatch.setattr(typed, "prepare_upload", Mock(return_value=src))
+    monkeypatch.setattr(
+        provider.subprocess, "check_output", Mock(return_value=("f" if changed else "a") * 40)
+    )
+    archive = Mock(side_effect=OSError("cannot write source"))
+    monkeypatch.setattr(provider.subprocess, "run", archive)
+    reserve = Mock()
+    submit = Mock()
+    monkeypatch.setattr(provider, "_submit", submit)
+    with pytest.raises(ValueError if changed else OSError, match="source"):
+        provider.submit(request, b"raw", tmp_path, typed_archive=src, reserve=reserve)
+    assert archive.call_count == int(not changed)
+    reserve.assert_not_called()
+    submit.assert_not_called()
+
+
+def test_initial_repeat_can_recover_a_verified_refusal_only_once(tmp_path: Path) -> None:
+    ledger = tmp_path / "ledger"
+    refused = tmp_path / "no-call-1"
+    record = plan("a")
+    del record["continuation"]
+    record.update(context_repeat=True, seed=36701, spec=dict(graph_index="e" * 64))
+    guard.reserve(argparse.Namespace(out=refused, spent_usd="210"), record, ledger=ledger)
+    (refused / "app.json").write_text(json.dumps(dict(app_id="ap-123", revision="a" * 40)))
+    args = argparse.Namespace(out=tmp_path / "evidence", spent_usd="210")
+    again = dict(record, evidence_key="d" * 32)
+    notice = "ap-123\ncall = run.spawn(\nConflictError: The app is stopped or disabled"
+    (refused / "submit.log").write_text(notice)
+    call = refused / "call.json"
+    call.write_text('{"call_id":"fc-existing"}')
+    with pytest.raises(ValueError, match="repeat"):
+        guard.reserve(args, again, ledger=ledger)
+    call.unlink()
+    with pytest.raises(ValueError, match="repeat"):
+        guard.reserve(args, dict(again, audit_sha256="c" * 64), ledger=ledger)
+    guard.reserve(args, again, ledger=ledger)
+    args.out = tmp_path / "duplicate"
+    with pytest.raises(ValueError, match="repeat"):
+        guard.reserve(args, dict(again, evidence_key="e" * 32), ledger=ledger)
+    lines = ledger.read_bytes().splitlines()
+    assert len(lines) == 2
+    assert json.loads(lines[-1])["reserved_total_usd"] == "213.96"
+
+
 def test_a_verified_private_upload_is_reserved_once(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -122,6 +173,7 @@ def test_a_verified_private_upload_is_reserved_once(
         request: object, raw: bytes, out: Path, *, scratch: Path, typed_archive: Path
     ) -> None:
         assert typed_archive.parent == scratch
+        assert (scratch / "source.tar").stat().st_size > 0
         reserve.assert_called_once_with()
         assert typed_archive.read_bytes() == b"verified"
         assert not typed_archive.samefile(src)
@@ -129,6 +181,9 @@ def test_a_verified_private_upload_is_reserved_once(
     monkeypatch.setattr(provider, "_submit", submit)
     request = dict(
         plan("d"),
+        revision=provider.subprocess.check_output(
+            ["git", "rev-parse", "HEAD"], cwd=provider.ROOT, text=True
+        ).strip(),
         spec=dict(graph_index=fixed["index"]),
         typed_archive_sha256=fixed["archive"],
         read_only={},

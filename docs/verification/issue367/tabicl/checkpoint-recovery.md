@@ -67,14 +67,32 @@ A prior reservation remains in the cumulative total even if training
 was interrupted. Checkpoint recovery neither authorizes a submission
 nor releases a previous reservation.
 
-The launcher verifies the temporary upload copy before adding a
-reservation to the ledger. While holding the ledger lock it checks for
+The transformer launcher verifies the temporary upload copy, checks
+the approved revision and extracts its committed source before adding
+a reservation to the ledger. A changed revision or failed local archive
+therefore leaves the ledger alone. While holding the ledger lock it checks for
 an existing continuation of the same parent. A lost client connection
 can leave a live call. Recover that call by its identifier. A second
 output directory alone cannot authorize a duplicate. An earlier
 provider refusal at spawn can be reconciled with the original app
 and submission files and a matching refusal log. The ledger continues
 to count its full reservation.
+
+The same rule applies to a refused first call and to a refused
+continuation. Preserve the refusal directory as a sibling named
+`no-call-<identifier>` beside the intended run. Keep the original
+`app.json`, `submission.json` and `submit.log` together. The log must
+identify the same app, show the call to spawn and the specific
+provider conflict for a stopped or disabled app. A call receipt or
+a log showing the client waiting for a result prevents this exception.
+A lost connection alone gives no evidence that the worker never started.
+
+After a genuine step-zero checkpoint, verify the initial state before
+starting from the same pool, seed and revision with a new reservation
+under `continuation/`. A positive checkpoint uses `--continue-from`.
+The [trajectory reader](scale_learning.py) records refused attempts
+separately, counts all charges and checks that every reservation with
+the same audit digest is accounted for once the run makes progress.
 
 The context-only repeat is one pair. The first reservation checks for
 room for ten attempts, twice the largest observed count for one seed

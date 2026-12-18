@@ -472,18 +472,14 @@ def main(argv=None):
         raise ValueError("expected the r0-367-run service user")
     plan["evidence_key"] = uuid.uuid4().hex
     reserve = partial(modal_probe.reserve, args, plan, ledger=args.ledger)
-    extra = {}
-    if args.typed_archive:
-        # Verify the private upload before consuming a reservation.
-        extra = {"typed_archive": args.typed_archive, "reserve": reserve}
-    else:
-        reserve()
     # This workspace defaults to an image builder retired by the installed client.
     # Limit the override to this submission and leave operator configuration untouched.
     previous = os.environ.get("MODAL_IMAGE_BUILDER_VERSION")
     os.environ["MODAL_IMAGE_BUILDER_VERSION"] = plan["builder"]
     try:
-        probe_provider.submit(plan, raw, args.out, **extra)
+        probe_provider.submit(
+            plan, raw, args.out, typed_archive=args.typed_archive, reserve=reserve
+        )
     finally:
         if previous is None:
             os.environ.pop("MODAL_IMAGE_BUILDER_VERSION", None)

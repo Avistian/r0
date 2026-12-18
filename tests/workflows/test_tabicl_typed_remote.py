@@ -311,7 +311,6 @@ def test_paid_launcher_reserves_only_after_the_private_copy_is_verified(
     monkeypatch.setattr(probe.probe_provider, "_submit", submit)
     monkeypatch.setattr(probe, "personal_account", account)
     monkeypatch.setattr(probe, "preflight", Mock(return_value=audit))
-    monkeypatch.setattr(probe.subprocess, "check_output", Mock(return_value="a" * 40))
     monkeypatch.setenv("I_APPROVED_PAID_RUN", "yes")
     flags = [
         "--condition",

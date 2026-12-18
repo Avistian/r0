@@ -133,11 +133,11 @@ def test_new_launcher_requires_approval_an_existing_ledger_and_account(
     monkeypatch.setattr(probe, "preflight", Mock(return_value=audit))
     monkeypatch.setenv("MODAL_IMAGE_BUILDER_VERSION", "2024.10")
 
-    def check_builder(*values: object) -> None:
+    def check_builder(*values: object, **options: object) -> None:
         assert os.environ["MODAL_IMAGE_BUILDER_VERSION"] == "2025.06"
 
     submit = Mock(side_effect=check_builder)
-    monkeypatch.setattr(probe.probe_provider, "submit", submit)
+    monkeypatch.setattr(probe.probe_provider, "_submit", submit)
     ledger = tmp_path / "ledger"
     out = tmp_path / "capture"
     args = [
@@ -189,7 +189,7 @@ def test_authorized_limit_counts_previous_reservations_and_never_raises_probe_ca
     monkeypatch.setattr(probe, "preflight", Mock(return_value=audit))
     monkeypatch.setattr(probe, "personal_account", Mock())
     submit = Mock(side_effect=TimeoutError)
-    monkeypatch.setattr(probe.probe_provider, "submit", submit)
+    monkeypatch.setattr(probe.probe_provider, "_submit", submit)
     monkeypatch.setenv("I_APPROVED_PAID_RUN", "yes")
     ledger = tmp_path / "ledger"
     ledger.write_text('{"spent_usd":"62","modeled_usd":"2"}\n')

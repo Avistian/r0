@@ -21,6 +21,42 @@ def study(monkeypatch: pytest.MonkeyPatch) -> ModuleType:
     return import_module("scale_learning")
 
 
+def test_initial_refusal_then_step_zero_remain_in_the_charged_history(
+    study: ModuleType, tmp_path: Path
+) -> None:
+    import json
+
+    plan = dict(
+        audit_sha256="hash",
+        revision="rev",
+        segment={"start_step": 0},
+        modeled_usd="1.98",
+        context_repeat=True,
+    )
+    rejected, empty, launched = [dict(plan, evidence_key=k) for k in ("refusal", "zero", "ok")]
+    entries = [rejected, empty, launched]
+    path = tmp_path / "no-call-first"
+    path.mkdir()
+    (path / "submission.json").write_text(json.dumps(rejected))
+    (path / "app.json").write_text(json.dumps(dict(revision="rev", app_id="ap-test")))
+    (path / "submit.log").write_text(
+        "ap-test\ncall = run.spawn(\nConflictError: The app is stopped or disabled"
+    )
+    run = tmp_path / "initial"
+    run.mkdir()
+    seen = {"zero"}
+    assert study.failed_submissions(run, entries, plan, seen, initial_only=True) == [
+        dict(start=0, modeled_usd="1.98")
+    ]
+    assert seen == {"zero", "refusal"}
+    seen.add("ok")
+    assert not study.failed_submissions(run / "continuation", entries, plan, seen)
+    with pytest.raises(ValueError, match="unaccounted"):
+        study.failed_submissions(run / "continuation", entries, plan, {"zero", "ok"})
+    with pytest.raises(ValueError, match="unaccounted"):
+        study.failed_submissions(run / "continuation", [], plan, seen)
+
+
 def test_only_verified_initial_state_can_justify_a_fresh_restart(
     study: ModuleType, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

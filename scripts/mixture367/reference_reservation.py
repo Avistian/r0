@@ -6,7 +6,14 @@ from decimal import Decimal
 
 def failed_spawn(folder, entry):
     """Only the known provider refusal before issuing a call can release a parent."""
-    if (folder / "call.json").exists() or folder.is_symlink():
+    if (
+        (folder / "call.json").exists()
+        or folder.is_symlink()
+        or any(
+            (folder / f).is_symlink()
+            for f in ("app.json", "submit.log", "call.json", "submission.json")
+        )
+    ):
         return False
     try:
         log = (folder / "submit.log").read_text()
@@ -16,7 +23,9 @@ def failed_spawn(folder, entry):
         return False
     return (
         saved == entry
-        and app["revision"] == entry["revision"]
+        and isinstance(app, dict)
+        and app.get("revision") == entry["revision"]
+        and isinstance(app.get("app_id"), str)
         and app["app_id"].startswith("ap-")
         and app["app_id"] in log
         and "stage=result waiting" not in log
@@ -76,8 +85,11 @@ def check(out, plan, entries, before, limit):
     if not parent:
         earlier = [r for r in same if r["seed"] == plan["seed"]]
         for record in reversed(earlier):
-            if record.get("audit_sha256") != plan["audit_sha256"] or not initial_restart(
-                out.parent, record
-            ):
+            if record.get("audit_sha256") != plan["audit_sha256"]:
+                raise ValueError("already started this repeat seed")
+            if any(failed_spawn(p, record) for p in out.parent.glob("no-call-*")):
+                # The refusal is charged. It did not create a checkpoint or a parent.
+                continue
+            if not initial_restart(out.parent, record):
                 raise ValueError("already started this repeat seed")
             out = out.parent

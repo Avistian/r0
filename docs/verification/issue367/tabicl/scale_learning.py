@@ -8,7 +8,7 @@ from pathlib import Path
 from context_study import TASKS, read
 from encoding_study import save
 from mixture367 import mixture_schedule as schedules
-from mixture367 import modal_reference, reference_resume, tabicl_train
+from mixture367 import modal_reference, reference_reservation, reference_resume, tabicl_train
 from paper_learning import SEEDS, comparable, start
 from verify_capacity import validation_steps
 
@@ -85,7 +85,7 @@ def confirmed(root, condition, run, history, span):
     return dict(cpu_replay=cpu["macro"], **{k: measurement[k] for k in keys})
 
 
-def failed_submissions(run, entries, plan, seen):
+def failed_submissions(run, entries, plan, seen, *, initial_only=False):
     """Include the full reservation even when the provider rejected the call."""
     audit = plan["audit_sha256"]
     attempts = [entry for entry in entries if entry.get("audit_sha256") == audit]
@@ -95,15 +95,8 @@ def failed_submissions(run, entries, plan, seen):
         if entry["audit_sha256"] != audit:
             continue
         key = entry["evidence_key"]
-        log = (path / "submit.log").read_text()
-        app = read(path / "app.json")
         if (
-            (path / "call.json").exists()
-            or "stage=result waiting" in log
-            or "call = run.spawn(" not in log
-            or "ConflictError: The app is stopped or disabled" not in log
-            or app["app_id"] not in log
-            or app["revision"] != plan["revision"]
+            not reference_reservation.failed_spawn(path, entry)
             or attempts.count(entry) != 1
             or any(entry[k] != v for k, v in plan.items())
             or key in seen
@@ -111,7 +104,10 @@ def failed_submissions(run, entries, plan, seen):
             raise ValueError("unverified failed submission")
         failures.append(dict(start=plan["segment"]["start_step"], modeled_usd=entry["modeled_usd"]))
         seen.add(key)
-    if len(attempts) != 1 + len(failures):
+    # A verified zero-step restart uses the same audit again. Wait until the
+    # first productive reservation to reconcile every key with that audit.
+    keys = {record["evidence_key"] for record in attempts}
+    if not keys or len(keys) != len(attempts) or (not initial_only and not keys <= seen):
         raise ValueError("unaccounted reservation for this training segment")
     return failures
 
@@ -189,13 +185,14 @@ def study(root, ledger, condition, stop):
         ):
             raise ValueError("unmatched submission, preflight or checkpoint parent")
         seen.add(key)
-        if "continuation" in audit:
-            failures.extend(failed_submissions(run, entries, plan, seen))
         budget += Decimal(plan["modeled_usd"])
         events = list(map(json.loads, (folder / "metrics.jsonl").read_text().splitlines()))
         step = events[-1]["step"]
         span = plan["segment"]
-        if not planned and step == 0 and span["start_step"] == 0:
+        initial_only = not planned and step == 0 and span["start_step"] == 0
+        if "continuation" in audit or plan.get("context_repeat"):
+            failures.extend(failed_submissions(run, entries, plan, seen, initial_only=initial_only))
+        if initial_only:
             if prior and events != prior:
                 raise ValueError("different initial history")
             trajectory(events, [], settings, inputs["training_counts"], 0)

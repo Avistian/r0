@@ -151,11 +151,53 @@ def wait_for_result(call, connection_error, deadline):
             delay = min(15, delay * 2)
 
 
+def _stage_source(plan, scratch):
+    """Make an immutable upload from the approved revision before reserving."""
+    archive = scratch / "source.tar"
+    source = [
+        "src/r0",
+        "scripts/bench_a100_mfu.py",
+        "scripts/mixture367/probe_provider.py",
+        "scripts/mixture367/pilot.py",
+        "scripts/mixture367/pilot_metrics.py",
+        "scripts/mixture367/pilot_context.py",
+    ]
+    if plan["app"] == "r0-367-tabicl-probe":
+        source = [
+            "src/r0",
+            "scripts/mixture367",
+            "docs/verification/issue367/assembly/supply/pins.json",
+        ]
+    revision = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
+    if plan.get("revision", revision) != revision:
+        raise ValueError("source changed after preflight")
+    subprocess.run(
+        ["git", "archive", f"--output={archive}", revision, *source], cwd=ROOT, check=True
+    )
+    return revision
+
+
+def interruption(folder):
+    try:
+        rows = (folder / "metrics.jsonl").read_bytes().splitlines()
+        step = json.loads(rows[-1])["step"]
+    except (OSError, ValueError, TypeError, IndexError, KeyError):
+        return InterruptedError("training incomplete, verify the retained checkpoint and metrics")
+    if type(step) is int and step == 0:
+        return InterruptedError(
+            "retained a step-zero checkpoint. Verify the initial state before a new reservation "
+            "with the original --pool, seed and revision in a fresh continuation directory"
+        )
+    if type(step) is int and step > 0:
+        return InterruptedError("training incomplete, retained the checkpoint for --continue-from")
+    return InterruptedError("training incomplete, verify the retained checkpoint step")
+
+
 def submit(plan, audit, out, *, typed_archive=None, reserve=None):
     """Execute one approved plan, with no automatic retries or extra GPU workers."""
     if ("typed_archive_sha256" in plan) != (typed_archive is not None):
         raise ValueError("unexpected synthetic archive")
-    if (typed_archive is None) != (reserve is None):
+    if typed_archive is not None and reserve is None:
         raise ValueError("the typed archive requires a reservation after staging")
     with tempfile.TemporaryDirectory() as temp:
         scratch = Path(temp)
@@ -164,8 +206,10 @@ def submit(plan, audit, out, *, typed_archive=None, reserve=None):
             from . import typed_remote
 
             local = typed_remote.prepare_upload(typed_archive, scratch, plan)
+        revision = _stage_source(plan, scratch)
+        if reserve is not None:
             reserve()
-        _submit(plan, audit, out, scratch=scratch, typed_archive=local)
+        _submit(dict(plan, revision=revision), audit, out, scratch=scratch, typed_archive=local)
 
 
 def _submit(plan, audit, out, *, scratch, typed_archive):
@@ -259,28 +303,8 @@ def _submit(plan, audit, out, *, scratch, typed_archive):
         return result
 
     key = plan["evidence_key"]
-    archive = scratch / "source.tar"
-    source = [
-        "src/r0",
-        "scripts/bench_a100_mfu.py",
-        "scripts/mixture367/probe_provider.py",
-        "scripts/mixture367/pilot.py",
-        "scripts/mixture367/pilot_metrics.py",
-        "scripts/mixture367/pilot_context.py",
-    ]
-    if plan["app"] == "r0-367-tabicl-probe":
-        source = [
-            "src/r0",
-            "scripts/mixture367",
-            "docs/verification/issue367/assembly/supply/pins.json",
-        ]
-    revision = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
-    if plan.get("revision", revision) != revision:
-        raise ValueError("source changed after preflight")
-    subprocess.run(
-        ["git", "archive", f"--output={archive}", revision, *source], cwd=ROOT, check=True
-    )
-    image = _image(modal, archive)
+    revision = plan["revision"]
+    image = _image(modal, scratch / "source.tar")
     if typed_archive is not None:
         from . import typed_remote
 
@@ -329,4 +353,4 @@ def _submit(plan, audit, out, *, scratch, typed_archive):
     (target / "manifest.json").write_text(json.dumps(manifest, sort_keys=True))
     restore(evidence, key, manifest, target)
     if incomplete:
-        raise InterruptedError("training incomplete, retained the checkpoint for --continue-from")
+        raise interruption(target)

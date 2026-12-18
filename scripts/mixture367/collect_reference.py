@@ -89,7 +89,7 @@ def collect(modal, run, ledger):
         )
         probe_provider.restore(evidence, record["evidence_key"], missing, target)
     if not full:
-        raise InterruptedError("training incomplete, retained the checkpoint for --continue-from")
+        raise probe_provider.interruption(target)
     print(f"stage=evidence verified_files={len(manifest)} fetched={len(missing)}", flush=True)
 
 

@@ -140,7 +140,7 @@ def test_recovery_is_a_new_paid_call_with_pinned_prior_evidence(
     monkeypatch.setattr(continuation, "prepare", Mock(return_value=audit))
     monkeypatch.setattr(probe, "personal_account", Mock())
     submit = Mock()
-    monkeypatch.setattr(probe.probe_provider, "submit", submit)
+    monkeypatch.setattr(probe.probe_provider, "_submit", submit)
     ledger = tmp_path / "ledger"
     ledger.write_text('{"spent_usd":"62","modeled_usd":"2"}\n')
     args = [
