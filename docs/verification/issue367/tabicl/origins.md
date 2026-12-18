@@ -32,6 +32,28 @@ In the long control, 203,150 of 634,247 feature exposures (32.03%) had
 known categorical origins and 10,668 (1.68%) had explicit types.
 The [four-window runs](window-results.md) keep their original inputs.
 
+## What changed across the three source mixtures?
+
+The [six audited schedules](category-origins-mixtures.json) use
+20,000 physical table exposures per condition across the two seeds.
+Each table contributes its columns once. The same source can occur on
+both seeds. All selected columns have a resolved origin. Counts include
+the last two source mixtures from the [screening plan](screen-plan.md).
+
+| Schedule | Binary tasks | Explicitly categorical features | Known categories including numerical codes | Total features | Tables with any known category |
+|---|---:|---:|---:|---:|---:|
+| Four sources | 1,773 (8.87%) | 10,668 (1.68%) | 203,150 (32.03%) | 634,247 | 10,929 |
+| 45% Native | 1,935 (9.68%) | 1,825 (0.29%) | 242,479 (37.89%) | 639,949 | 13,099 |
+| History and Nine-wide | 2,032 (10.16%) | 0 | 278,249 (39.93%) | 696,772 | 13,669 |
+
+Only Equal-weight declares categorical features in these training
+files. Reducing its share from 25% to 5% and then zero increased the
+number of graph categories but left only 729, 125 and zero tables
+respectively with a declared categorical feature. Increasing the
+fraction of graph categories does not by itself exercise the learner's
+categorical vocabulary. The [new generator](typed-graph.md) declares
+the types directly and draws genuine binary targets in fixed proportions.
+
 ## What did the recoding change?
 
 On the short schedules the learner received 69,507 additional explicitly
@@ -143,4 +165,13 @@ done
 python "$doc/category_origins.py" --root "$OUT" --pool "$S1" \
   --conditions 10000 --out "$OUT/category-origins.json"
 cmp "$doc/category-origins.json" "$OUT/category-origins.json"
+```
+
+Once all three conditions have [window audits](replay-windows.md), reuse
+the same cached origin records and run the wider comparison.
+
+```bash
+python "$doc/category_origins.py" --root "$OUT" --pool "$S1" \
+  --conditions 10000 native45 history-nine --out "$OUT/category-origins-mixtures.json"
+cmp "$doc/category-origins-mixtures.json" "$OUT/category-origins-mixtures.json"
 ```

@@ -21,6 +21,21 @@ The paper-size experiments use two separate predictors and the v2 layout.
 The [smaller model](second-scale.md) uses that layout on CPU.
 The earlier experiments below used a shared backbone unless specified.
 
+## Inspect the evidence offline
+
+From the repository root, run the following command with a fresh output path.
+The report uses only the aggregate JSON files committed in this directory.
+
+```sh
+python docs/verification/issue367/tabicl/review_model.py --stop 10000 --out mixture-review.html
+```
+
+Open the file locally. Choose a training schedule and task to compare the
+two seeds at matching steps. Expand the error table for accuracy, Brier
+score, log loss and regression interval coverage. The input tables separate
+category markers seen by the loader from the features originally generated
+as categories. The final section lists the checksums of the inputs.
+
 This is a clean-room implementation of the three-stage transformer in
 [Qu et al., TabICLv2, §3 and Appendix A](https://arxiv.org/html/2602.11139v1#S3).
 The [paper](https://proceedings.mlr.press/v306/qu26a.html) describes separate
