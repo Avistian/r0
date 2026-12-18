@@ -8,11 +8,27 @@ import numpy as np
 from . import training_windows
 
 VERSION = "typed-graph-trial-3"
+CODES = "graph-codes-v1"
 MONITORS = {
     "validation": "d9e4a9c1052671f8192d7456084f4b4d781517b9dc73ffc36f78b197627bef17",
     "balanced_validation": "abcfaecf6a20c9f8ef7c331e6a9a91c3c87cd740ad83d3987adf05a7aede4ec3",
 }
 KEYS = ("identity", "source_sha256", "sha256")
+
+
+def observation(spec):
+    """Keep the original graph observation as the default in every run."""
+    if "observation" not in spec:
+        return {}
+    if (
+        spec["observation"] != CODES
+        or spec.get("profile") != "cpu"
+        or spec.get("mixture") != VERSION
+        or not spec.get("graph_index")
+        or "target_policy" in spec
+    ):
+        raise ValueError("unexpected typed graph observation")
+    return {"observation": CODES}
 
 
 def addresses():
@@ -90,9 +106,10 @@ def manifest(root, spec, validation_extension):
         or spec.get("seed") not in (36701, 36702)
         or not spec.get("graph_index")
         or validation_extension
-        or {"context_stage", "target_policy", "observation", "data_seed"} & spec.keys()
+        or {"context_stage", "target_policy", "data_seed"} & spec.keys()
     ):
         raise ValueError("unexpected typed graph training settings")
+    policy = observation(spec)
     held = monitors(json.loads((root / "monitors.json").read_bytes()))
     reserved = {row[k] for rows in held.values() for row in rows for k in KEYS}
     index = spec["graph_index"]
@@ -103,6 +120,7 @@ def manifest(root, spec, validation_extension):
         publications=dict(typed=index, **MONITORS),
         training=train,
         test=[],
+        **policy,
         **{
             k: spec[k]
             for k in ("context", "queries", "batch", "task", "support_screen", "validation_mix")

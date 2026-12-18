@@ -90,6 +90,26 @@ task means from the source experiment. Compare the final steps. The new
 sample changes the prior, task proportions, widths and observation types
 together. An overall gain would not identify which change caused it.
 
+## What do explicit categories contribute?
+
+Repeat the small-model experiment on both seeds with
+[`graph-codes-v1`](../../../../scripts/mixture367/nominal.py).
+This restores the original integer code of each categorical value and
+passes it through the ordinary numeric preprocessing path. For example,
+the string "17" means the number 17 regardless of its position in the
+compact dictionary. Keep the synthetic graph, class labels, feature order,
+training order, optimizer and all 40,000 windows fixed. Both alternatives
+get the same original validation and development inputs.
+
+The [paired comparison](source_effect.py) checks initialization,
+publication, ordering and per-interval training counts. Subtract the
+numeric-code score from the typed score at step 10,000. Report both seeds
+and the same paired dataset intervals and task slices as above. Treat
+step 5,000 as descriptive. This isolates the presentation of categories
+during training on this particular graph draw. It cannot say whether
+generating fewer categorical nodes or fewer binary tasks would help.
+These two additional trainings use local CPU only.
+
 ## Reproduction
 
 Use the paths, offline environment and pinned prior in
@@ -147,3 +167,13 @@ The existing S1 conditions keep their original inputs and resource limits.
 Use the [second-scale evaluation commands](second-scale.md) with
 `mix=typed` for `tabicl_panel` and `tabicl_transfer`. Keep the two
 seed predictions separate and the private query reports local.
+
+For the numeric-code control use the same commands with
+`label="cpu-v2-codes-$letter"` and add `--codes` to the `args` array
+for all three calls to `train_candidate.py`. After the same independent
+evaluation, compute the paired contrasts.
+
+```bash
+python "$doc/source_effect.py" --root "$OUT" --reference "$BASE/reference.json" \
+  --scale cpu --candidate typed --control codes --out "$OUT/cpu-typed-minus-codes.json"
+```

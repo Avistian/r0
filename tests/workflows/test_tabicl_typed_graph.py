@@ -1,8 +1,10 @@
 """An independently addressed graph draw fixes types and target size before labels exist."""
 
 import hashlib
+import json
 import sys
 from collections import Counter
+from functools import partial
 from importlib import import_module
 from pathlib import Path
 from types import ModuleType
@@ -224,6 +226,10 @@ def test_training_loader_reads_graph_types_and_rejects_relabeling_or_corruption(
     assert evidence["query_targets"] == 1024
     assert evidence["binary_views"] == 4
     learner = import_module("learn_typed_graph")
+    batches = import_module("mixture367.tabicl_batches")
+    spec = dict(
+        mixture=pilot.VERSION, profile="cpu", graph_index="4" * 64, observation="graph-codes-v1"
+    )
     for window in range(4):
         record = dict(row, window=window)
         typed, targets = learner.example(tmp_path, record, "typed")
@@ -238,6 +244,17 @@ def test_training_loader_reads_graph_types_and_rejects_relabeling_or_corruption(
         indices = [int(i[1:]) for i in typed.row_ids]
         assert np.array_equal(coded.values, x[indices][:, row["kept"]])
         assert targets == tuple(str(label) for label in y[indices[768:]])
+        [(_, _, [(_, observed, labels)])] = batches.microbatches(
+            [(0, None, 1)], [record], partial(learner.example, tmp_path, policy="typed"), spec
+        )
+        assert labels == targets
+        assert observed.row_ids == typed.row_ids
+        assert observed.classes == typed.classes
+        assert observed.context_targets == typed.context_targets
+        assert observed.features == coded.features
+        assert not observed.strings
+        np.testing.assert_array_equal(observed.values, x[indices][:, row["kept"]])
+        assert np.all(observed.tags == 1)
         if window == 0:
             diagnostic = import_module("graph_packing")
             model = diagnostic.encoder()
@@ -348,7 +365,7 @@ def test_full_training_sample_is_fixed_before_observing_a_graph(pilot: ModuleTyp
 
 
 def test_fresh_training_schedule_pins_order_types_and_all_four_windows(
-    pilot: ModuleType, tmp_path: Path
+    pilot: ModuleType, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     schedule = import_module("mixture367.mixture_schedule")
     fresh = import_module("mixture367.typed_schedule")
@@ -397,6 +414,22 @@ def test_fresh_training_schedule_pins_order_types_and_all_four_windows(
         schedule.manifest(tmp_path, {"mixture": fresh.VERSION})
     with pytest.raises(ValueError, match="validation"):
         fresh.monitors({"validation": [], "balanced_validation": []})
+    monitors = {
+        part: [{k: f"{i * 3 + j:064x}" for j, k in enumerate(fresh.KEYS)}]
+        for i, part in enumerate(fresh.MONITORS)
+    }
+    pins = {k: schedule.digest(v) for k, v in monitors.items()}
+    monkeypatch.setattr(fresh, "MONITORS", pins)
+    (tmp_path / "index.json").write_text(json.dumps(rows))
+    (tmp_path / "monitors.json").write_text(json.dumps(monitors))
+    settings = import_module("scale_cpu").settings("10000", "a")
+    spec = dict(settings, mixture=fresh.VERSION, graph_index=index)
+    raw = dict(spec, observation="graph-codes-v1")
+    typed = schedule.manifest(tmp_path, spec)
+    assert schedule.manifest(tmp_path, raw) == dict(typed, observation="graph-codes-v1")
+    for bad in (dict(raw, profile="paper"), dict(raw, observation="nominal-v1")):
+        with pytest.raises(ValueError, match="typed"):
+            schedule.manifest(tmp_path, bad)
 
 
 def test_candidate_changes_only_inputs_for_the_same_local_model(pilot: ModuleType) -> None:
@@ -419,6 +452,9 @@ def test_candidate_changes_only_inputs_for_the_same_local_model(pilot: ModuleTyp
             graph_index="b" * 64,
         )
         assert launch.candidate_spec(receipt, letter) == expected
+        assert launch.candidate_spec(receipt, letter, codes=True) == dict(
+            expected, observation="graph-codes-v1"
+        )
     for bad in (
         dict(receipt, split="development"),
         dict(receipt, validation_sha256={}),

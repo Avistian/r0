@@ -131,6 +131,33 @@ def test_second_scale_requires_two_distinct_verified_training_runs(cpu_scale: Mo
             study.identities(invalid, "10000")
 
 
+def test_codes_comparison_requires_same_rows_and_batch_counts(cpu_scale: ModuleType) -> None:
+    study = import_module("source_effect")
+    typed = {
+        "seed": 36701,
+        "training_counts": {"500": {"cross_entropy": 1200, "pinball_per_quantile": 800}},
+        "training_order": "same four passes",
+        "coverage": {"tables": 10000},
+        "schedule_sha256": "typed",
+        "diagnostic_only": True,
+    }
+    codes = dict(typed, schedule_sha256="codes")
+    study.check_pair(typed, codes)
+    for bad in (
+        typed,
+        dict(codes, training_counts={}),
+        dict(codes, training_order="swapped"),
+        dict(codes, coverage={}),
+        dict(codes, seed=36702),
+    ):
+        with pytest.raises(ValueError, match="observation"):
+            study.check_pair(typed, bad)
+    with pytest.raises(ValueError, match="codes"):
+        study.paired(None, None, "paper", "typed", control="codes")
+    with pytest.raises(ValueError, match="codes"):
+        study.paired(None, None, "cpu", "native45", control="codes")
+
+
 def test_cross_scale_comparison_matches_initialization_and_training_schedule(
     cpu_scale: ModuleType,
 ) -> None:

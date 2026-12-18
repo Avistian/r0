@@ -4,6 +4,8 @@ import numpy as np
 
 from r0.modules.episodes import CompactPredictorView, Feature
 
+from . import typed_schedule
+
 
 def categories(column, present, context, rng):
     """Preserve small discrete support or group a richer column by context quantiles."""
@@ -132,8 +134,44 @@ def binary_task(view, targets, position):
     ), tuple(mapping[v] for v in targets)
 
 
+def graph_codes(view: CompactPredictorView) -> CompactPredictorView:
+    """Restore the generator's numeric labels, independently of the compact string order."""
+    if not view.strings:
+        if any(f.kind == "categorical" for f in view.features):
+            raise ValueError("missing graph labels")
+        return view
+    levels = np.asarray(view.strings, dtype=view.values.dtype)
+    if not np.isfinite(levels).all() or not np.array_equal(levels, np.floor(levels)):
+        raise ValueError("expected integer graph labels")
+    values = view.values.copy()
+    tags = view.tags.copy()
+    features = list(view.features)
+    for i, feature in enumerate(features):
+        if feature.kind == "categorical":
+            if not np.all(tags[:, i] == 3):
+                raise ValueError("expected observed graph categories")
+            values[:, i] = levels[values[:, i].astype(np.intp)]
+            tags[:, i] = 1
+            features[i] = Feature(feature.name, "continuous")
+    return CompactPredictorView(
+        view.task_type,
+        tuple(features),
+        values,
+        tags,
+        (),
+        view.row_ids,
+        view.context_count,
+        view.context_targets,
+        view.classes,
+        view.class_provenance,
+    )
+
+
 def training_view(view, targets, position, spec):
     """Keep the two interventions independently switchable on the same scheduled table."""
+    if spec.get("observation") == typed_schedule.CODES:
+        typed_schedule.observation(spec)
+        return graph_codes(view), targets
     if "target_policy" in spec:
         if spec["target_policy"] != "binary-v1":
             raise ValueError("unexpected synthetic target policy")

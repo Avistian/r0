@@ -14,6 +14,7 @@ from audit_typed_graph import stream
 from context_study import read
 from mixture367 import mixture_schedule as schedules
 from mixture367 import (
+    nominal,
     tabicl_batches,
     tabicl_optimization,
     tabicl_specialists,
@@ -26,7 +27,6 @@ from replay_origins import sha
 from scale_cpu import settings
 
 from r0.modules import model
-from r0.modules.episodes import CompactPredictorView, Feature
 
 DOC = Path(__file__).parent
 
@@ -36,33 +36,9 @@ def example(root, row, policy):
     if policy not in ("typed", "codes") or row["vocabulary"] != "declared":
         raise ValueError("use a declared graph vocabulary with a known policy")
     view, targets = tabicl_train.sample(root, row, 768, 256)
-    if policy == "typed" or not view.strings:
-        return view, targets
-    values = view.values.copy()
-    tags = view.tags.copy()
-    features = list(view.features)
-    for i, feature in enumerate(features):
-        if feature.kind == "categorical":
-            if not np.all(tags[:, i] == 3):
-                raise ValueError("expected observed category")
-            values[:, i] = np.asarray(view.strings)[values[:, i].astype(np.intp)].astype(
-                values.dtype
-            )
-            tags[:, i] = 1
-            features[i] = Feature(feature.name, "continuous")
-    altered = CompactPredictorView(
-        view.task_type,
-        tuple(features),
-        values,
-        tags,
-        (),
-        view.row_ids,
-        view.context_count,
-        view.context_targets,
-        view.classes,
-        view.class_provenance,
-    )
-    return altered, targets
+    if policy == "codes":
+        view = nominal.graph_codes(view)
+    return view, targets
 
 
 def prepare(root, audit, control, letter):

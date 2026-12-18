@@ -20,7 +20,10 @@ STEPS = (5000, 10000)
 
 
 def local(report, mix, letter, schedule, receipt=None):
-    spec = candidate_spec(receipt, letter) if mix == "typed" else settings(mix, letter)
+    if mix in ("typed", "codes"):
+        spec = candidate_spec(receipt, letter, codes=mix == "codes")
+    else:
+        spec = settings(mix, letter)
     points = report["checkpoints"]
     if (
         report["seed"] != SEEDS[letter]
@@ -65,12 +68,24 @@ def paper(report, mix, letter, schedule):
     )
 
 
+def check_pair(typed, codes):
+    """The schedule includes the observation choice. The table order must match exactly."""
+    if (
+        typed["schedule_sha256"] == codes["schedule_sha256"]
+        or typed != dict(codes, schedule_sha256=typed["schedule_sha256"])
+        or typed["diagnostic_only"] is not True
+    ):
+        raise ValueError("the observation policy must be the only schedule change")
+
+
 def record(root, scale, mix, letter):
     label = f"{scale}-v2-{mix}-{letter}"
     receipt = None
-    if mix == "typed":
+    if mix in ("typed", "codes"):
         receipt = read(root / "typed-10000/receipt.json")
-        plan = read(root / f"cpu-v2-typed-{letter}-inputs.json")
+        plan = read(root / f"cpu-v2-{mix}-{letter}-inputs.json")
+        if mix == "codes":
+            check_pair(read(root / f"cpu-v2-typed-{letter}-inputs.json"), plan)
         if plan["seed"] != SEEDS[letter] or plan["coverage"] != receipt["accepted"]:
             raise ValueError("typed plan does not match the publication")
         schedule = plan["schedule_sha256"]
@@ -88,7 +103,9 @@ def record(root, scale, mix, letter):
     return label, dict(info, report=digest(path))
 
 
-def paired(root, reference, scale, candidate):
+def paired(root, reference, scale, candidate, *, control="10000"):
+    if control != "10000" and (control, scale, candidate) != ("codes", "cpu", "typed"):
+        raise ValueError("codes are a matched control for the local typed model only")
     if reference["frozen_primary"] is not None:
         raise ValueError("development comparisons only")
     ref, raw, _ = official(root / "official" / "single", reference)
@@ -100,7 +117,7 @@ def paired(root, reference, scale, candidate):
     contrasts = {}
     real = {}
     mechanism = {}
-    for mix in ("10000", candidate):
+    for mix in (control, candidate):
         cases = {}
         scores = {}
         real[mix] = {step: [] for step in STEPS}
@@ -146,7 +163,7 @@ def paired(root, reference, scale, candidate):
     if len(set(initial.values())) != 2:
         raise ValueError("expected two initializations")
     for step in STEPS:
-        diff = np.stack(real[candidate][step]) - np.stack(real["10000"][step])
+        diff = np.stack(real[candidate][step]) - np.stack(real[control][step])
         result = estimate(ref, diff, by_task=True)
         for key in ("categorical", "numeric"):
             indices = [
@@ -158,7 +175,7 @@ def paired(root, reference, scale, candidate):
                 raise ValueError("need both feature slices")
             result[key] = dict(datasets=len(indices), per_seed=diff[:, indices].mean(1).tolist())
         contrasts[str(step)] = result
-    delta = np.stack(mechanism[candidate]) - np.stack(mechanism["10000"])
+    delta = np.stack(mechanism[candidate]) - np.stack(mechanism[control])
     panel = bootstrap(anchor["rows"], delta, "panel")
     panel["family"] = {
         f: delta[:, [r["family"] == f for r in anchor["rows"]]].mean(1).tolist()
@@ -170,7 +187,7 @@ def paired(root, reference, scale, candidate):
         frozen_primary=None,
         scale=scale,
         candidate=candidate,
-        control="10000",
+        control=control,
         seeds=list(SEEDS.values()),
         conditions=conditions,
         reports=reports,
@@ -186,7 +203,11 @@ if __name__ == "__main__":
     parser.add_argument("--root", type=Path, required=True)
     parser.add_argument("--reference", type=Path, required=True)
     parser.add_argument("--scale", choices=["cpu", "paper"], required=True)
+    parser.add_argument("--control", choices=["10000", "codes"], default="10000")
     parser.add_argument("--candidate", choices=["native45", "history-nine", "typed"], required=True)
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
-    save(args.out, paired(args.root, read(args.reference), args.scale, args.candidate))
+    save(
+        args.out,
+        paired(args.root, read(args.reference), args.scale, args.candidate, control=args.control),
+    )

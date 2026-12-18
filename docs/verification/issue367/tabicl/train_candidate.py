@@ -21,7 +21,7 @@ from r0.modules import model
 PROGRAM = "507ed2c7178b3c8c638e51d51a7affcae96a87d4f4f03c9a7917f77b54147672"
 
 
-def candidate_spec(receipt, letter):
+def candidate_spec(receipt, letter, *, codes=False):
     if (
         receipt["split"] != "synthetic training"
         or receipt["diagnostic_only"] is not True
@@ -38,6 +38,7 @@ def candidate_spec(receipt, letter):
         settings("10000", letter),
         mixture=typed_schedule.VERSION,
         graph_index=receipt["index_sha256"],
+        **({"observation": typed_schedule.CODES} if codes else {}),
     )
 
 
@@ -71,10 +72,10 @@ def audit(spec, plan, receipt):
     )
 
 
-def run(pool, out, letter, *, resume=False, verify=None, plan_only=None):
+def run(pool, out, letter, *, resume=False, verify=None, plan_only=None, codes=False):
     torch.set_num_threads(1)
     receipt = read(pool / "receipt.json")
-    spec = candidate_spec(receipt, letter)
+    spec = candidate_spec(receipt, letter, codes=codes)
     plan = schedules.manifest(pool, spec)
     expected = audit(spec, plan, receipt)
     if plan_only:
@@ -93,6 +94,7 @@ def run(pool, out, letter, *, resume=False, verify=None, plan_only=None):
         raise ValueError("different small model")
     print(
         f"stage=local seed={spec['seed']} parameters=333921 "
+        f"observation={spec.get('observation', 'typed')} "
         f"initial={model.weight_fingerprint(net)} "
         f"schedule={expected['schedule_sha256']} index={spec['graph_index']}",
         flush=True,
@@ -106,6 +108,9 @@ if __name__ == "__main__":
     parser.add_argument("--pool", required=True, type=Path)
     parser.add_argument("--out", required=True, type=Path)
     parser.add_argument("--letter", required=True, choices=SEEDS)
+    parser.add_argument(
+        "--codes", action="store_true", help="restore numeric codes in training only"
+    )
     action = parser.add_mutually_exclusive_group()
     action.add_argument("--resume", action="store_true")
     action.add_argument("--plan-only", type=Path)
