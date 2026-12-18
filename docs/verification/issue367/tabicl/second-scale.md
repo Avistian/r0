@@ -56,6 +56,8 @@ do
   run="$(dirname "$OUT")/$tag"
   python -u "$doc/scale_cpu.py" --mix "$mix" --letter "$letter" \
     --pool "$S1" --original "$original" --out "$run"
+  python -u "$doc/cpu_study.py" --mix "$mix" --letter "$letter" \
+    --root "$OUT" --pool "$S1" --out "$OUT/$tag-replay.json"
   python -m mixture367.tabicl_panel --run "$run" --out "$OUT/$tag-panel.json"
   for step in 5000 10000
   do
@@ -72,8 +74,16 @@ do
     python -m mixture367.tabicl_transfer "${args[@]}" --verify
   done
 done
+python "$doc/cpu_study.py" --mix "$mix" --root "$OUT" \
+  --reference "$BASE/reference.json" --out "$OUT/cpu-v2-$mix-study.json"
 ```
 
 If a local job has stopped and has a verified `checkpoint.pt`, repeat the
 same training command with `--resume`. Do not mix output folders or resume
 from the paper-size weights.
+
+[The verification script](cpu_study.py) compares the optimizer history and
+training counts with the main schedule audit. It replays the synthetic
+monitor at initialization, step 5,000 and step 10,000 and links the saved
+predictors to the same development queries. Keep the CPU parameter files,
+GPU reservation records and private predictions outside version control.

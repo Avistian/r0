@@ -44,8 +44,19 @@ def weights(root, label, step, letter):
 
 
 def evaluate(root, reference, step):
+    cases = {}
+    for letter in SEEDS:
+        label = name(step, letter)
+        cases[label] = weights(root, label, step, letter)
+    return paired_checks(root, reference, step, cases)
+
+
+def paired_checks(root, reference, step, cases):
+    """Keep the original checks identical for the two model sizes."""
     if reference["frozen_primary"] is not None:
         raise ValueError("development comparisons only")
+    if len(cases) != len(SEEDS) or len({w for w, _ in cases.values()}) != len(SEEDS):
+        raise ValueError("expected different weights for both seeds")
     ref, raw, meta = official(root / "official" / "single", reference)
     controls = reference["rows"]
     linear = root / "paper-controls.json"
@@ -55,9 +66,7 @@ def evaluate(root, reference, step):
     real = []
     reports = {"controls": digest(linear), "released": meta["sha256"]}
     anchor = None
-    for letter in SEEDS:
-        label = name(step, letter)
-        fingerprint, schedule = weights(root, label, step, letter)
+    for label, (fingerprint, schedule) in cases.items():
         rows, info = matched(root, label, reference, raw)
         if info["weights"] != fingerprint or info["schedule"] != schedule:
             raise ValueError("evaluation and training checkpoints differ")

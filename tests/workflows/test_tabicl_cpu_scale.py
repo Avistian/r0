@@ -44,3 +44,30 @@ def test_second_scale_checks_the_original_plan_before_using_it(cpu_scale: Module
         cpu_scale.checked_plan(record, "10000", "b", {"training": []})
     with pytest.raises(ValueError, match="prespecified"):
         cpu_scale.settings("binary", "a")
+
+
+def test_second_scale_requires_two_distinct_verified_training_runs(cpu_scale: ModuleType) -> None:
+    study = import_module("cpu_study")
+    runs: dict[str, dict[str, object]] = {}
+    for letter, seed in (("a", 36701), ("b", 36702)):
+        control = cpu_scale.read(cpu_scale.DOC / f"mixture-plans-{letter}.json")
+        runs[letter] = dict(
+            diagnostic_only=True,
+            seed=seed,
+            spec=cpu_scale.settings("10000", letter),
+            schedule=control["schedules"]["10000"]["schedule"],
+            checkpoints={str(n): dict(fingerprint=letter + str(n)) for n in (0, 5000, 10000)},
+        )
+    a, b = runs.values()
+    assert study.identities(runs, "10000") == {
+        f"cpu-v2-10000-{k}": (k + "10000", v["schedule"]) for k, v in runs.items()
+    }
+    for invalid in (
+        {"a": a},
+        {"a": a, "b": a},
+        {"a": a, "b": dict(b, schedule=a["schedule"])},
+        {"a": a, "b": dict(b, checkpoints=a["checkpoints"])},
+        {"a": a, "b": dict(b, spec=dict(cpu_scale.settings("10000", "b"), steps=9999))},
+    ):
+        with pytest.raises(ValueError, match="paired"):
+            study.identities(invalid, "10000")
