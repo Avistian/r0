@@ -113,6 +113,9 @@ synthetic checks with [screen_readiness.py](screen_readiness.py).
 ```bash
 python "$doc/screen_readiness.py" --root "$OUT" --step 10000 \
   --reference "$BASE/reference.json" --out "$OUT/readiness-10000.json"
+python "$doc/development_scores.py" --root "$OUT" --mixes 10000 \
+  --reference "$BASE/reference.json" --out "$OUT/development-control.json"
+cmp "$doc/development-control.json" "$OUT/development-control.json"
 ```
 
 The [two planned comparisons](screen_mixtures.py) require all six completed

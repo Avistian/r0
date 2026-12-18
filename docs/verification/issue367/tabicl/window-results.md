@@ -74,6 +74,30 @@ seven multiclass datasets and repeated use of this panel, these are
 development estimates conditional on the observed seeds. Six tree results
 use grouped categories. The primary #367 comparison remains unavailable.
 
+## What does that mean for a prediction?
+
+On the 29 binary datasets the mean accuracy gap to released TabICLv2
+is about two percentage points. The multiclass gap is 3.3 points.
+The [companion scores](development-control.json) average each metric
+over datasets in its task. Lower Brier and log loss are better.
+
+| Model | Binary accuracy | Binary Brier | Binary log loss | Multiclass accuracy | Multiclass Brier | Multiclass log loss | 90% regression interval coverage |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Fresh A | 85.59% | .20265 | .32836 | 87.60% | .17980 | .33638 | 90.67% |
+| Fresh B | 85.55% | .20341 | .32948 | 87.57% | .18146 | .33901 | 91.51% |
+| Released | 87.62% | .17802 | .28772 | 90.88% | .13755 | .26571 | 90.33% |
+
+Coverage describes how often the nominal interval contains the target.
+Wide intervals can also achieve high coverage. Raw RMSE mixes different
+target units, so the file includes it for inspection only.
+
+Ranking the six predictors by loss on each dataset gives mean ranks
+of 1.13 for released TabICLv2, 2.68 for the tree, 3.09 for the fresh
+learner, 3.71 for linear, 4.78 for 5-NN and 5.61 for the constant.
+Lower ranks are better. This statistic gives every dataset equal weight,
+so the 29 binary datasets have more influence than in the main score.
+Each fresh seed enters a separate ranking against the same five controls.
+
 ## Are context labels useful?
 
 The independent [mechanism panel](evaluation-mix.md) crosses three tasks
