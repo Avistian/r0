@@ -22,6 +22,8 @@ The [synthetic search](matched-search.md) scores 72 candidate mixtures
 and chooses one additional challenger before opening the new scores.
 The [choice and physical indexes](matched-selection.md) record the
 exact compositions and the sensitivity of the search ranking.
+The [training input audit](matched-publication.md) checks all 160,000
+views, the four archives and the eight seed-specific training schedules.
 The [coverage checks](matched-coverage.md) distinguish historical
 synthetic coverage from matches to real context features.
 The [graph-only results](graph-results.md) compare both seeds with

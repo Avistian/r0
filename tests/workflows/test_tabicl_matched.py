@@ -155,10 +155,7 @@ def test_matched_archive_cannot_cross_conditions(
         files=10160,
     )
     version = match.VERSIONS["more"]
-    names = {f"v2-more-{k}": f"v2-10000-{k}" for k in "ab"}
-    monkeypatch.setattr(remote, "BLENDS", {version: pins})
-    monkeypatch.setattr(remote, "BASES", {**remote.BASES, **names})
-    monkeypatch.setattr(probe, "CONDITIONS", (*probe.CONDITIONS, *names))
+    monkeypatch.setattr(remote, "BLENDS", {**remote.BLENDS, version: pins})
     remote.check("v2-more-a", archive)
     for letter in "ab":
         spec = probe.spec(f"v2-more-{letter}")
@@ -180,7 +177,26 @@ def test_matched_archive_cannot_cross_conditions(
         wrong = dict(publications=dict(typed=remote.PINS["index"], **typed.MONITORS))
         with pytest.raises(ValueError, match="publication"):
             probe.plan_run(dict(audit, schedule=wrong), "rev", True)
-    with pytest.raises(ValueError, match="archive"):
-        remote.check("v2-typed-a", archive)
-    with pytest.raises(ValueError, match="archive"):
-        remote.check("v2-10000-a", archive)
+    for other in ("typed", "10000", "blend", "pair", "search"):
+        with pytest.raises(ValueError, match="archive"):
+            remote.check(f"v2-{other}-a", archive)
+
+
+def test_each_matched_pin_identifies_the_audited_views_for_both_seeds(match: ModuleType) -> None:
+    probe = import_module("mixture367.modal_reference")
+    remote = import_module("mixture367.typed_remote")
+    doc = Path(__file__).parents[2] / "docs" / "verification" / "issue367" / "tabicl"
+    populations = json.loads((doc / "matched-publication.json").read_bytes())["populations"]
+    assert set(populations) == set(match.VERSIONS) == {"blend", "more", "pair", "search"}
+    assert len({remote.pins(v)["archive"] for v in match.VERSIONS.values()}) == 4
+    for name, version in match.VERSIONS.items():
+        pin = remote.pins(version)
+        assert pin["index"] == populations[name]["index_sha256"]
+        for letter in "ab":
+            condition = f"v2-{name}-{letter}"
+            settings = probe.spec(condition)
+            windows = json.loads((doc / f"paper-{condition}-windows.json").read_bytes())
+            assert settings["mixture"] == version
+            assert settings["graph_index"] == windows["index_sha256"] == pin["index"]
+            assert settings["seed"] == windows["seed"]
+            assert windows["coverage"] == populations[name]["views"]
