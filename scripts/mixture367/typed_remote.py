@@ -95,17 +95,33 @@ def pins(version):
 def repeats(folder):
     """Keep the repeat separate even though it uses the same sampling policy."""
     extra = {}
+    if sum((folder / f"{name}-repeat-pins.json").is_file() for name in blend_schedule.VERSIONS) > 1:
+        raise ValueError("expected a single context repeat")
     for name, key in blend_schedule.VERSIONS.items():
         pin = read_pins(folder / f"{name}-repeat-pins.json")
         if pin is None:
             continue
-        if extra:
-            raise ValueError("expected a single context repeat")
         if key not in BLENDS or any(
             old and (old["index"] == pin["index"] or old["archive"] == pin["archive"])
             for old in (PINS, *BLENDS.values())
         ):
             raise ValueError("expected a distinct context repeat")
+        proof = folder / "repeat-decision.json"
+        if not proof.is_file():
+            raise ValueError("missing primary decision for the context repeat")
+        record = json.loads(proof.read_bytes())
+        digests = {"primary", "selection", "errors", "seal", "replay", "original", "index"}
+        if (
+            set(record) != digests | {"selected"}
+            or record["selected"] != name
+            or record["original"] != BLENDS[key]["index"]
+            or record["index"] != pin["index"]
+            or any(
+                not isinstance(record[k], str) or not re.fullmatch("[0-9a-f]{64}", record[k])
+                for k in digests
+            )
+        ):
+            raise ValueError("different decision or index for the context repeat")
         extra[key] = pin
     return extra
 
@@ -193,11 +209,14 @@ def plan_inputs(audit):
     fixed = publication(audit["schedule"], audit["spec"])
     if audit.get("distinct_training_tables") != 10000:
         raise ValueError("incomplete synthetic draw")
-    return dict(read_only={}, typed_archive_sha256=fixed["archive"])
+    inputs = dict(read_only={}, typed_archive_sha256=fixed["archive"])
+    if fixed in REPEATS.values():
+        inputs["context_repeat"] = True
+    return inputs
 
 
-def attach(image, archive, scratch, plan):
-    """Mount only an independently rehashed copy inside the provider's private staging root."""
+def prepare_upload(archive, scratch, plan):
+    """Prepare and verify a private upload copy before billing or provider access."""
     from .typed_bundle import check_file
 
     fixed = publication(plan, plan["spec"])
@@ -216,7 +235,7 @@ def attach(image, archive, scratch, plan):
     with archive.open("rb") as src, local.open("xb") as dst:
         shutil.copyfileobj(src, dst, length=4 << 20)
     check_file(local, fixed["archive"])
-    return image.add_local_file(local, remote_path=REMOTE)
+    return local
 
 
 def stage(pool, audit):

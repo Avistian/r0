@@ -67,6 +67,22 @@ A prior reservation remains in the cumulative total even if training
 was interrupted. Checkpoint recovery neither authorizes a submission
 nor releases a previous reservation.
 
+The launcher verifies the temporary upload copy before adding a
+reservation to the ledger. While holding the ledger lock it checks for
+an existing continuation of the same parent. A lost client connection
+can leave a live call. Recover that call by its identifier. A second
+output directory alone cannot authorize a duplicate. An earlier
+provider refusal at spawn can be reconciled with the original app
+and submission files and a matching refusal log. The ledger continues
+to count its full reservation.
+
+The context-only repeat is one pair. The first reservation checks for
+room for ten attempts, twice the largest observed count for one seed
+of the comparable mixed draws. Only the current attempt gets added.
+Each later attempt must also fit under the cumulative limit. This
+allowance cannot guarantee that both seeds finish if the provider
+interrupts a large number of attempts.
+
 ## Verify locally
 
 The [interruption tests](../../../../tests/workflows/test_tabicl_training_attempt.py)

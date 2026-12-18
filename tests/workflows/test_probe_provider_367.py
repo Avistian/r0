@@ -116,15 +116,19 @@ def test_local_upload_copy_released_after_spawn_before_polling(tmp_path: Path, b
     attempts: list[Path] = []
     original = Path.unlink
 
-    def attach(image: object, archive: Path, scratch: Path, audit: object) -> object:
+    reserve = MagicMock()
+
+    def prepare_upload(archive: Path, scratch: Path, audit: object) -> Path:
+        reserve.assert_not_called()
         assert audit == plan
         assert archive == src
         local = scratch / "graph.zip"
         local.write_bytes(archive.read_bytes())
         copies.append(local)
-        return image
+        return local
 
     def spawn(*args: object) -> object:
+        reserve.assert_called_once_with()
         assert copies[0].read_bytes() == src.read_bytes()
         assert not (out / "call.json").exists()
         return call
@@ -147,12 +151,15 @@ def test_local_upload_copy_released_after_spawn_before_polling(tmp_path: Path, b
     run.spawn.side_effect = spawn
     with (
         patch.dict(sys.modules, {"modal": modal}),
-        patch.object(provider, "_image"),
-        patch.object(typed, "attach", side_effect=attach),
+        patch.object(provider, "_image") as image,
+        patch.object(typed, "prepare_upload", side_effect=prepare_upload),
         patch.object(Path, "unlink", remove),
         patch.object(provider, "wait_for_result", side_effect=poll),
     ):
-        provider.submit(plan, b"audit", out, typed_archive=src)
+        provider.submit(plan, b"audit", out, typed_archive=src, reserve=reserve)
+        image.return_value.add_local_file.assert_called_once_with(
+            copies[0], remote_path=typed.REMOTE
+        )
     run.spawn.assert_called_once()
     assert not copies[0].exists()
     assert src.read_bytes() == b"synthetic archive"

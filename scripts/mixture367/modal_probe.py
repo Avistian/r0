@@ -203,8 +203,10 @@ def reserve(args, plan, *, ledger=None):
         fcntl.flock(stream, fcntl.LOCK_EX)
         stream.seek(0)
         reserved = Decimal(0)
+        entries = []
         for line in stream:
             entry = json.loads(line)
+            entries.append(entry)
             spent = Decimal(entry["spent_usd"])
             cost = Decimal(entry["modeled_usd"])
             ceiling = cumulative_limit(entry)
@@ -213,9 +215,14 @@ def reserve(args, plan, *, ledger=None):
             reserved = max(reserved, spent) + cost
             if "reserved_total_usd" in entry and Decimal(entry["reserved_total_usd"]) != reserved:
                 raise ValueError("inconsistent reservation ledger")
-        total = max(reserved, Decimal(args.spent_usd)) + Decimal(plan["modeled_usd"])
+        before = max(reserved, Decimal(args.spent_usd))
+        total = before + Decimal(plan["modeled_usd"])
         if total > limit:
             raise ValueError(f"{limit} USD cumulative reservation exceeded")
+        if plan.get("app") == "r0-367-tabicl-probe":
+            from . import reference_reservation
+
+            reference_reservation.check(args.out, plan, entries, before, limit)
         args.out.mkdir(parents=True)
         record = dict(plan, spent_usd=args.spent_usd, reserved_total_usd=str(total))
         stream.write(json.dumps(record, sort_keys=True) + "\n")

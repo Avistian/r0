@@ -31,6 +31,29 @@ def test_only_a_distinct_audited_repeat_can_be_registered(
             remote.repeats(tmp_path)
     valid = dict(original, index="2" * 64, archive="1" * 64)
     path.write_text(json.dumps(valid))
+    with pytest.raises(ValueError, match="decision"):
+        remote.repeats(tmp_path)
+    record = dict(
+        selected="search",
+        original=original["index"],
+        index=valid["index"],
+        primary="3" * 64,
+        errors="4" * 64,
+        selection="5" * 64,
+        replay="6" * 64,
+        seal="7" * 64,
+    )
+    decision = tmp_path / "repeat-decision.json"
+    for changed in (
+        dict(record, selected="more"),
+        dict(record, original="0" * 64),
+        dict(record, index="a" * 64),
+        dict(record, primary=None),
+    ):
+        decision.write_text(json.dumps(changed))
+        with pytest.raises(ValueError, match="decision"):
+            remote.repeats(tmp_path)
+    decision.write_text(json.dumps(record))
     assert remote.repeats(tmp_path) == {version: valid}
     (tmp_path / "pair-repeat-pins.json").write_text(json.dumps(valid))
     with pytest.raises(ValueError, match="single"):
@@ -76,6 +99,7 @@ def test_repeat_preserves_spec_and_guards_for_each_seed(
                 distinct_training_tables=10000,
             )
             plan, _ = probe.plan_run(audit, "rev", False)
+            assert plan.get("context_repeat", False) == (publication == extra)
             assert plan["typed_archive_sha256"] == publication["archive"]
             assert 0 < Decimal(plan["modeled_usd"]) < 2
             with pytest.raises(ValueError, match="publication"):

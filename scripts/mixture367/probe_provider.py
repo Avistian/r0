@@ -151,10 +151,24 @@ def wait_for_result(call, connection_error, deadline):
             delay = min(15, delay * 2)
 
 
-def submit(plan, audit, out, *, typed_archive=None):
+def submit(plan, audit, out, *, typed_archive=None, reserve=None):
     """Execute one approved plan, with no automatic retries or extra GPU workers."""
     if ("typed_archive_sha256" in plan) != (typed_archive is not None):
         raise ValueError("unexpected synthetic archive")
+    if (typed_archive is None) != (reserve is None):
+        raise ValueError("the typed archive requires a reservation after staging")
+    with tempfile.TemporaryDirectory() as temp:
+        scratch = Path(temp)
+        local = None
+        if typed_archive is not None:
+            from . import typed_remote
+
+            local = typed_remote.prepare_upload(typed_archive, scratch, plan)
+            reserve()
+        _submit(plan, audit, out, scratch=scratch, typed_archive=local)
+
+
+def _submit(plan, audit, out, *, scratch, typed_archive):
     modal = importlib.import_module("modal")
     environment = plan["environment"]
     mounts = {}
@@ -245,72 +259,69 @@ def submit(plan, audit, out, *, typed_archive=None):
         return result
 
     key = plan["evidence_key"]
-    with tempfile.TemporaryDirectory() as scratch:
-        archive = Path(scratch) / "source.tar"
+    archive = scratch / "source.tar"
+    source = [
+        "src/r0",
+        "scripts/bench_a100_mfu.py",
+        "scripts/mixture367/probe_provider.py",
+        "scripts/mixture367/pilot.py",
+        "scripts/mixture367/pilot_metrics.py",
+        "scripts/mixture367/pilot_context.py",
+    ]
+    if plan["app"] == "r0-367-tabicl-probe":
         source = [
             "src/r0",
-            "scripts/bench_a100_mfu.py",
-            "scripts/mixture367/probe_provider.py",
-            "scripts/mixture367/pilot.py",
-            "scripts/mixture367/pilot_metrics.py",
-            "scripts/mixture367/pilot_context.py",
+            "scripts/mixture367",
+            "docs/verification/issue367/assembly/supply/pins.json",
         ]
-        if plan["app"] == "r0-367-tabicl-probe":
-            source = [
-                "src/r0",
-                "scripts/mixture367",
-                "docs/verification/issue367/assembly/supply/pins.json",
-            ]
-        revision = subprocess.check_output(
-            ["git", "rev-parse", "HEAD"], cwd=ROOT, text=True
-        ).strip()
-        if plan.get("revision", revision) != revision:
-            raise ValueError("source changed after preflight")
-        subprocess.run(
-            ["git", "archive", f"--output={archive}", revision, *source], cwd=ROOT, check=True
-        )
-        image = _image(modal, archive)
-        if typed_archive is not None:
-            from . import typed_remote
+    revision = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
+    if plan.get("revision", revision) != revision:
+        raise ValueError("source changed after preflight")
+    subprocess.run(
+        ["git", "archive", f"--output={archive}", revision, *source], cwd=ROOT, check=True
+    )
+    image = _image(modal, archive)
+    if typed_archive is not None:
+        from . import typed_remote
 
-            image = typed_remote.attach(image, typed_archive, Path(scratch), plan)
-        run = app.function(
-            name="train",
-            image=image,
-            serialized=True,
-            include_source=False,
-            volumes=mounts,
-            cpu=(plan["cores"], plan["cores"]),
-            memory=(plan["memory_mib"], plan["memory_mib"]),
-            timeout=plan["timeout"],
-            startup_timeout=plan["startup_timeout"],
-            gpu=plan["gpu"],
-            retries=0,
-            min_containers=0,
-            max_containers=1,
-            buffer_containers=0,
-            scaledown_window=plan["scaledown_window"],
-            single_use_containers=True,
-            block_network=True,
-        )(worker)
-        # A transformer segment has its own hard deadline and can be collected by call ID.
-        detached = transformer_probe and "segment" in plan
-        with modal.enable_output(), app.run(environment_name=environment, detach=detached):
-            (out / "app.json").write_text(json.dumps(dict(app_id=app.app_id, revision=revision)))
-            call = run.spawn(key, plan["commands"], audit, plan["benchmark_timeout"])
-            (out / "call.json").write_text(json.dumps(dict(call_id=call.object_id)))
-            if typed_archive is not None:
-                # The mount has been uploaded and the call can be recovered by ID.
-                # Only release the private upload copy, never the pinned input.
-                try:
-                    (Path(scratch) / "graph.zip").unlink()
-                except OSError:
-                    # The temporary directory will retry cleanup after collecting the result.
-                    print("stage=upload cleanup=deferred", file=sys.stderr, flush=True)
-            print(f"stage=result waiting call_id={call.object_id}", flush=True)
-            # Bound client waiting without changing the worker lease or spend reservation.
-            deadline = time.monotonic() + plan["startup_timeout"] + plan["timeout"] + 60
-            manifest = wait_for_result(call, modal.exception.ConnectionError, deadline)
+        image = image.add_local_file(typed_archive, remote_path=typed_remote.REMOTE)
+    run = app.function(
+        name="train",
+        image=image,
+        serialized=True,
+        include_source=False,
+        volumes=mounts,
+        cpu=(plan["cores"], plan["cores"]),
+        memory=(plan["memory_mib"], plan["memory_mib"]),
+        timeout=plan["timeout"],
+        startup_timeout=plan["startup_timeout"],
+        gpu=plan["gpu"],
+        retries=0,
+        min_containers=0,
+        max_containers=1,
+        buffer_containers=0,
+        scaledown_window=plan["scaledown_window"],
+        single_use_containers=True,
+        block_network=True,
+    )(worker)
+    # A transformer segment has its own hard deadline and can be collected by call ID.
+    detached = transformer_probe and "segment" in plan
+    with modal.enable_output(), app.run(environment_name=environment, detach=detached):
+        (out / "app.json").write_text(json.dumps(dict(app_id=app.app_id, revision=revision)))
+        call = run.spawn(key, plan["commands"], audit, plan["benchmark_timeout"])
+        (out / "call.json").write_text(json.dumps(dict(call_id=call.object_id)))
+        if typed_archive is not None:
+            # The mount has been uploaded and the call can be recovered by ID.
+            # Only release the private upload copy, never the pinned input.
+            try:
+                typed_archive.unlink()
+            except OSError:
+                # The temporary directory will retry cleanup after collecting the result.
+                print("stage=upload cleanup=deferred", file=sys.stderr, flush=True)
+        print(f"stage=result waiting call_id={call.object_id}", flush=True)
+        # Bound client waiting without changing the worker lease or spend reservation.
+        deadline = time.monotonic() + plan["startup_timeout"] + plan["timeout"] + 60
+        manifest = wait_for_result(call, modal.exception.ConnectionError, deadline)
     incomplete = transformer_probe and "measurement.json" not in manifest
     target = out / "interrupted" if incomplete else out
     if incomplete:

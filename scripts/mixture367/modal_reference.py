@@ -10,6 +10,7 @@ import subprocess
 import sys
 import uuid
 from decimal import Decimal
+from functools import partial
 from pathlib import Path
 
 from . import modal_probe, probe_provider, reference_resume, typed_remote
@@ -470,13 +471,18 @@ def main(argv=None):
     elif probe_provider.service_user() != "r0-367-run":
         raise ValueError("expected the r0-367-run service user")
     plan["evidence_key"] = uuid.uuid4().hex
-    modal_probe.reserve(args, plan, ledger=args.ledger)
+    reserve = partial(modal_probe.reserve, args, plan, ledger=args.ledger)
+    extra = {}
+    if args.typed_archive:
+        # Verify the private upload before consuming a reservation.
+        extra = {"typed_archive": args.typed_archive, "reserve": reserve}
+    else:
+        reserve()
     # This workspace defaults to an image builder retired by the installed client.
     # Limit the override to this submission and leave operator configuration untouched.
     previous = os.environ.get("MODAL_IMAGE_BUILDER_VERSION")
     os.environ["MODAL_IMAGE_BUILDER_VERSION"] = plan["builder"]
     try:
-        extra = {"typed_archive": args.typed_archive} if args.typed_archive else {}
         probe_provider.submit(plan, raw, args.out, **extra)
     finally:
         if previous is None:

@@ -207,20 +207,17 @@ def test_stage_only_a_second_verified_copy_and_check_remote_schedule(
         distinct_training_tables=10000,
     )
     plan, _ = probe.plan_run(audit, "revision", True)
-    image = Mock()
     scratch = tmp_path / "scratch"
     scratch.mkdir()
-    new = typed.attach(image, src, scratch, plan)
-    assert new is image.add_local_file.return_value
-    image.add_local_file.assert_called_once_with(scratch / "graph.zip", remote_path=typed.REMOTE)
+    new = typed.prepare_upload(src, scratch, plan)
+    assert new == scratch / "graph.zip"
+    assert not new.samefile(src)
     assert (scratch / "graph.zip").read_bytes() == src.read_bytes()
-    image.reset_mock()
     with pytest.raises(ValueError, match="unexpected"):
-        typed.attach(image, src, tmp_path, dict(plan, typed_archive_sha256="x"))
+        typed.prepare_upload(src, tmp_path, dict(plan, typed_archive_sha256="x"))
     src.write_bytes(b"Y" * typed.PINS["size"])
     with pytest.raises(ValueError, match="digest"):
-        typed.attach(image, src, tmp_path, plan)
-    image.add_local_file.assert_not_called()
+        typed.prepare_upload(src, tmp_path, plan)
     stage, manifest = Mock(), Mock(return_value=audit["schedule"])
     monkeypatch.setattr(bundle, "stage", stage)
     monkeypatch.setattr(schedule, "manifest", manifest)
@@ -282,3 +279,66 @@ def test_distinct_source_check_includes_the_held_out_monitors(
         invalid = dict(plan, training=windows.expand(changed, cfg["seed"]))
         with pytest.raises(ValueError, match="overlapping"):
             typed.summary(invalid, cfg)
+
+
+@pytest.mark.parametrize("mutate", [False, True])
+def test_paid_launcher_reserves_only_after_the_private_copy_is_verified(
+    launch: tuple[ModuleType, ModuleType, Path],
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+    mutate: bool,
+) -> None:
+    probe, typed, src = launch
+    settings = probe.spec("v2-typed-a")
+    audit = dict(
+        spec=settings,
+        schedule=dict(
+            publications=dict(typed=typed.PINS["index"], **typed.typed_schedule.MONITORS)
+        ),
+        schedule_sha256="plan",
+        distinct_training_tables=10000,
+    )
+    out = tmp_path / "evidence"
+    ledger = tmp_path / "ledger"
+    previous = '{"spent_usd":"1","modeled_usd":"1"}\n'
+    ledger.write_text(previous)
+
+    def account(_user: str) -> None:
+        if mutate:
+            src.write_bytes(b"X" * typed.PINS["size"])
+
+    submit = Mock()
+    monkeypatch.setattr(probe.probe_provider, "_submit", submit)
+    monkeypatch.setattr(probe, "personal_account", account)
+    monkeypatch.setattr(probe, "preflight", Mock(return_value=audit))
+    monkeypatch.setattr(probe.subprocess, "check_output", Mock(return_value="a" * 40))
+    monkeypatch.setenv("I_APPROVED_PAID_RUN", "yes")
+    flags = [
+        "--condition",
+        "v2-typed-a",
+        "--execute-paid-run",
+        "--personal-workspace",
+        "example",
+        "--pool",
+        "x",
+        "--typed-archive",
+        str(src),
+        "--out",
+        str(out),
+        "--ledger",
+        str(ledger),
+        "--spent-usd",
+        "2",
+    ]
+    if mutate:
+        with pytest.raises(ValueError, match="digest"):
+            probe.main(flags)
+        assert ledger.read_text() == previous
+        assert not out.exists()
+        submit.assert_not_called()
+    else:
+        probe.main(flags)
+        submit.assert_called_once()
+        receipts = ledger.read_text().splitlines()
+        assert len(receipts) == 2
+        assert json.loads(receipts[1]) == json.loads((out / "submission.json").read_bytes())
