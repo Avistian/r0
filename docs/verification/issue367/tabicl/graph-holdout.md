@@ -141,3 +141,36 @@ python "$doc/graph_overlap.py" --root "$OUT" \
   --families released paper-v2-10000 paper-v2-typed \
   cpu-v2-10000 cpu-v2-typed cpu-v2-codes --out "$OUT/graph-overlap-full.json"
 ```
+
+## How predictable are these graphs?
+
+The [control results](graph-controls.json) include the
+[linear and uniform five-neighbor predictors](paper_controls.py) and
+the frozen boosted tree. Each predictor fits only the original 768
+labeled rows and receives the same 256 query rows and category strings
+as the transformer. No category grouping was required here. The largest
+number of observed levels was 187. Verify the constant error in each
+window and divide regression RMSE by the same context scale.
+
+| Predictor | All 192 | Categorical 144 | No matches 146 | Binary, categorical and imbalanced 15 | Same group without matches 8 |
+|---|---:|---:|---:|---:|---:|
+| Linear | .36395 | .35800 | .33176 | .60538 | .53041 |
+| Five neighbors | .30762 | .29890 | .25505 | .54476 | .45073 |
+| Boosted tree | .42943 | .42984 | .39271 | .64836 | .69552 |
+| Released TabICLv2 through r0 | .51670 | .51285 | .49169 | .72852 | .78537 |
+
+The paired skill improvement of the reference over the tree was .08727
+on the full panel, with a 95% interval of [.07332, .10214]. On the 146
+graphs with no matches it was .09898 [.08273, .11804]. For the binary
+tasks with both categories and a minority share below 20%, even simple
+predictors benefit greatly from the inputs.
+
+On the [11 real development datasets](binary-transfer.md) with the same
+two properties, the official single-view reference scored .14990. These
+are different graphs and datasets with different support lengths and
+different inference wrappers. The large difference motivates checking
+the strength of individual features. It cannot measure a training effect.
+
+```bash
+python "$doc/graph_controls.py" --root "$OUT" --out "$OUT/graph-controls.json"
+```

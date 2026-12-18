@@ -187,3 +187,60 @@ def test_two_regression_values_do_not_create_a_binary_task(panel: ModuleType) ->
     assert not overlap.imbalanced("binary", [1] * 80 + [0] * 20)
     with pytest.raises(ValueError, match="classes"):
         overlap.imbalanced("binary", [1] * 80)
+
+
+def test_binary_graph_baselines_fit_typed_support_and_score_matched_queries(
+    panel: ModuleType,
+) -> None:
+    controls = import_module("graph_controls")
+    codes = np.array([0, 1] * 64, dtype=np.float32)
+    ids = tuple(f"r{i}" for i in range(len(codes)))
+    labels = tuple("B" if c else "A" for c in codes)
+    view = CompactPredictorView(
+        "binary",
+        (Feature("group", "categorical"),),
+        codes[:, None],
+        np.full((len(ids), 1), 3, dtype=np.uint8),
+        ("23", "5"),
+        ids,
+        96,
+        labels[:96],
+        ("A", "B"),
+        "declared test",
+    )
+    fit, predict = controls.members(view)
+    assert fit["values"][:2] == [["23"], ["5"]]
+    assert fit["row_ids"] == list(ids[:96])
+    assert predict["row_ids"] == list(ids[96:])
+    assert "targets" not in predict
+    actual = controls.score(view, labels[96:], 0.5)
+    assert actual["knn"] == pytest.approx(1.0)
+    assert actual["linear"] > 0.95
+    assert actual["tree"] > 0.95
+    reversed_truth = tuple(reversed(labels[96:]))
+    wrong = controls.score(view, reversed_truth, 0.5)
+    assert wrong["knn"] == pytest.approx(-0.6)
+    with pytest.raises(ValueError, match="constant"):
+        controls.score(view, reversed_truth, 0.6)
+
+
+def test_graph_regression_control_uses_same_target_units(panel: ModuleType) -> None:
+    controls = import_module("graph_controls")
+    row = np.arange(120, dtype=np.float32)
+    labels = tuple(float(7 + 4 * (v % 2)) for v in row)
+    view = CompactPredictorView(
+        "regression",
+        (Feature("x", "continuous"),),
+        (row % 2)[:, None],
+        np.ones((120, 1), dtype=np.uint8),
+        (),
+        tuple(map(str, range(120))),
+        100,
+        labels[:100],
+    )
+    _, _, scale = controls.pack_targets(view, torch.device("cpu"))
+    result = controls.score(view, labels[100:], 2.0 / scale)
+    assert result["knn"] == pytest.approx(1.0)
+    assert result["linear"] > 0.95
+    with pytest.raises(ValueError, match="constant"):
+        controls.score(view, labels[100:], 2.0)
