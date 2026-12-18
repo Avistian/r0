@@ -59,3 +59,38 @@ bootstrap resamples of graphs within task, width and requested categorical
 fraction, preserving each cell's weight. Report paired 95% intervals.
 The intervals describe uncertainty over this panel conditional on the
 chosen seeds. They do not measure variation across training draws.
+
+## Local reproduction
+
+Use the [graph training paths](graph-training.md), the isolated official
+environment and the original source archive. Keep `$OUT/graph-held`
+separate from `$OUT/graph-candidate`. The two sets of validation tables
+inside the training publication contain only S1 block 94.
+
+```bash
+set -euo pipefail
+env -u PYTHONPATH PYTHONHASHSEED=0 HF_HUB_OFFLINE=1 "$VCPU" -s -P -B \
+  "$doc/recover_graph.py" --upstream "$SRC" --start 432 --stop 624 \
+  --attempts 128 --out "$OUT/graph-held"
+python "$doc/graph_holdout.py" --root "$OUT/graph-held" \
+  --out "$OUT/graph-held.json"
+HF_HUB_OFFLINE=1 HF_HUB_DISABLE_TELEMETRY=1 TRANSFORMERS_OFFLINE=1 \
+  "$VCPU" -s -B "$doc/score_graphs.py" --root "$OUT" --label released \
+  --out "$OUT/held-released.json"
+```
+
+For each paired condition, use the directory of its final export. For
+example `label=paper-v2-10000-b` uses the last of the segments described
+in the [control study](window-results.md). Each report is checked against
+the schedule, weights and [replayed training receipt](source_effect.py).
+The small-model controls use `cpu-v2-10000`, `cpu-v2-typed` and
+`cpu-v2-codes`, each followed by `-a` or `-b`. The paper-size conditions
+use `paper-v2-10000` and `paper-v2-typed` with the same suffixes.
+
+```bash
+python -u "$doc/score_graphs.py" --root "$OUT" --run "$run" \
+  --label "$label" --out "$OUT/held-$label.json"
+python "$doc/graph_contrast.py" --root "$OUT" \
+  --families released paper-v2-10000 paper-v2-typed \
+  cpu-v2-10000 cpu-v2-typed cpu-v2-codes --out "$OUT/graph-contrast-full.json"
+```

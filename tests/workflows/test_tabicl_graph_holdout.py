@@ -1,0 +1,151 @@
+"""The extra graph panel is separate from all synthetic training inputs."""
+
+import sys
+from importlib import import_module
+from pathlib import Path
+from types import ModuleType, SimpleNamespace
+
+import numpy as np
+import pytest
+import torch
+
+from r0.modules.episodes import CompactPredictorView, Feature
+
+
+@pytest.fixture
+def panel(monkeypatch: pytest.MonkeyPatch) -> ModuleType:
+    root = Path(__file__).parents[2]
+    paths = ["docs/verification/issue367/tabicl", "scripts/mixture367", "scripts"]
+    monkeypatch.setattr(sys, "path", [*(str(root / p) for p in paths), *sys.path])
+    return import_module("graph_holdout")
+
+
+def test_panel_slots_are_distinct_from_pilot_and_training_and_cover_all_windows(
+    panel: ModuleType,
+) -> None:
+    assert [panel.window(s) for s in range(432, 624)] == np.repeat(range(4), 48).tolist()
+    assert not set(range(432, 624)).intersection(panel.typed_schedule.addresses())
+    for slot in (431, 624, 957):
+        with pytest.raises(ValueError, match="address"):
+            panel.window(slot)
+    accepted: list[tuple[dict[str, str], SimpleNamespace]] = []
+    for i in range(432, 624):
+        record = {k: f"{k}-{i}" for k in panel.typed_schedule.KEYS}
+        accepted.append((record, SimpleNamespace(slot=i)))
+    plan = [{"identity": "abc", "source_sha256": "foo", "sha256": "bar"}]
+    panel.separate(accepted, plan)
+    for k in panel.typed_schedule.KEYS:
+        with pytest.raises(ValueError, match="overlap"):
+            panel.separate(accepted, [dict(plan[0], **{k: f"{k}-621"})])
+    with pytest.raises(ValueError, match="addresses"):
+        panel.separate([*accepted[:-1], accepted[0]], plan)
+
+
+def test_one_query_permutation_preserves_joint_levels_context_labels_and_numeric_inputs(
+    panel: ModuleType,
+) -> None:
+    rows = np.arange(32)
+    values = np.column_stack([rows % 7, rows**2, rows % 7 + 1]).astype(np.float32)
+    tags = np.tile(np.array([[3, 1, 3]], dtype=np.uint8), (len(rows), 1))
+    v = CompactPredictorView(
+        "regression",
+        (Feature("a", "categorical"), Feature("b", "continuous"), Feature("c", "categorical")),
+        values,
+        tags,
+        tuple(map(str, range(8))),
+        tuple(map(str, range(len(rows)))),
+        16,
+        tuple(map(float, rows[:16])),
+    )
+    altered = panel.shuffle_queries(v, 782)
+    np.testing.assert_array_equal(altered.values[:16], v.values[:16])
+    np.testing.assert_array_equal(altered.values[:, 1], v.values[:, 1])
+    np.testing.assert_array_equal(altered.tags, v.tags)
+    assert altered.context_targets == v.context_targets
+    assert altered.row_ids == v.row_ids
+    assert altered.strings == v.strings
+    assert altered.features == v.features
+    shuffled = altered.values[16:, ::2].tolist()
+    original = v.values[16:, ::2].tolist()
+    assert sorted(shuffled) == sorted(original)
+    assert shuffled != original
+    expected = np.random.default_rng([36767, 782]).permutation(16)
+    np.testing.assert_array_equal(altered.values[16:, ::2], v.values[expected + 16, ::2])
+    np.testing.assert_array_equal(panel.shuffle_queries(v, 782).values, altered.values)
+    numeric = panel.nominal.graph_codes(v)
+    assert panel.shuffle_queries(numeric, 782) is numeric
+
+
+def test_score_keeps_three_conditions_separate_and_reuses_numeric_controls(
+    panel: ModuleType,
+) -> None:
+    data = np.column_stack((np.arange(12) % 3, np.arange(12))).astype(np.float32)
+    tags = np.tile(np.array([[3, 1]], dtype=np.uint8), (12, 1))
+    view = CompactPredictorView(
+        "regression",
+        (Feature("group", "categorical"), Feature("x", "continuous")),
+        data,
+        tags,
+        ("12", "9", "8"),
+        tuple(map(str, range(12))),
+        6,
+        tuple(map(float, range(6))),
+    )
+    targets = tuple(map(float, range(6)))
+    calls: list[int] = []
+
+    def predictor(v: CompactPredictorView) -> SimpleNamespace:
+        calls.append(len(v.strings))
+        return SimpleNamespace(
+            values=torch.tensor(v.values[6:, :1].copy()),
+            target_scale=1,
+            target_location=0,
+            query_ids=v.query_ids,
+            classes=v.classes,
+        )
+
+    result = panel.score(predictor, view, targets, 56)
+    assert calls == [3, 3, 0]
+    np.testing.assert_allclose(result["typed"], np.sqrt(4.5))
+    assert result["shuffled"] != result["typed"]
+    assert result["codes"] > result["typed"]
+    calls.clear()
+    control = panel.score(predictor, panel.nominal.graph_codes(view), targets, 56)
+    assert calls == [0]
+    assert control["typed"] == control["shuffled"] == control["codes"] == result["codes"]
+
+    def mismatch(v: CompactPredictorView) -> SimpleNamespace:
+        pred = predictor(v)
+        pred.query_ids = v.query_ids[::-1]
+        return pred
+
+    with pytest.raises(ValueError, match="order"):
+        panel.score(mismatch, view, targets, 56)
+
+
+def test_paired_graph_resampling_holds_seeds_together_within_each_design_cell(
+    panel: ModuleType,
+) -> None:
+    study = import_module("graph_contrast")
+    rows = [
+        {"task": t, "width": w, "quarters": q, "window": k}
+        for t in ("binary", "multiclass", "regression")
+        for w in (8, 16, 32, 64)
+        for q in range(4)
+        for k in range(4)
+    ]
+    first = np.arange(192, dtype=np.float64) / 192
+    change = np.array([int(r["quarters"] != 0) for r in rows]) / 4
+    paired = np.stack([first, 2 * change - first])
+    all_cells = study.estimate(rows, paired)
+    assert all_cells["tables"] == 192
+    assert all_cells["mean"] == pytest.approx(3 / 16)
+    assert all_cells["interval"] == pytest.approx([3 / 16, 3 / 16])
+    assert all_cells["per_seed"] == pytest.approx(list(paired.mean(1)))
+    categories = study.estimate(rows, paired, categorical=True)
+    assert categories["tables"] == 144
+    assert categories["interval"] == pytest.approx([0.25, 0.25])
+    with pytest.raises(ValueError, match="cells"):
+        study.estimate([*rows[:-1], rows[0]], paired)
+    with pytest.raises(ValueError, match="scores"):
+        study.estimate(rows, paired[:, :-1])

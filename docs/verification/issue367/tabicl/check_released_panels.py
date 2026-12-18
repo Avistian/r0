@@ -41,15 +41,13 @@ def score(net, part, fingerprint):
     )
 
 
-def main(args):
-    sys.addaudithook(no_network)
+def frozen(root):
     from check_released_path import load
 
-    torch.set_num_threads(1)
     roles = []
     pin = read(DOC / "released-path.json")["model"]
     for role in ("classifier", "regressor"):
-        net, actual = load(args.root / "official", role)
+        net, actual = load(root / "official", role)
         if any(actual[k] != pin[role][k] for k in ("fingerprint", "parameters")):
             raise ValueError("unexpected released predictor")
         roles.append(net)
@@ -57,6 +55,13 @@ def main(args):
     expected = read(DOC / "retention-study.json")["reports"]["released"]["fingerprint"]
     if model.weight_fingerprint(net) != expected or any(p.requires_grad for p in net.parameters()):
         raise ValueError("expected prechecked frozen weights")
+    return net, expected
+
+
+def main(args):
+    sys.addaudithook(no_network)
+    torch.set_num_threads(1)
+    net, expected = frozen(args.root)
     for part in args.parts:
         name = "tree-stress" if part == "stress" else "paper-v2-10000-a-panel"
         result = score(net, part, expected)
