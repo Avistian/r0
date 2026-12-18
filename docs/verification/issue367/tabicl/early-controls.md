@@ -50,6 +50,33 @@ the other makes them look harmful. The later [larger transformer](from-scratch.m
 uses a different representation. This small experiment cannot determine
 the best architecture at the larger scale.
 
+## What 896 updates bought at the larger scale
+
+The [56M-parameter runs](paper-learning-896.json) used separate task
+predictors, the v2 layout and 3,584 tables per seed. They ran for 896
+updates with their own schedule. They are separate from the checkpoints
+of the longer, 10,000-update runs.
+
+| Evaluation | Seed A | Seed B |
+|---|---:|---:|
+| [Same-generator validation](paper-synthetic-896.json), 384 tables | .30642 | .32472 |
+| [Additional mechanisms](paper-panel-896.json) | .17179 | .18888 |
+| [Real development](paper-real-896.json), 48 datasets | .17766 | .19719 |
+
+On the 384 validation tables both seeds beat the version with shuffled
+context labels on 378 tables. The mean advantage was .32563, with a
+paired 95% interval of [.28213, .36836]. The validation mix had 38
+binary, 199 multiclass and 147 regression tables. The task-balanced
+mean gives each task one third of the weight.
+
+The model was already using its context, yet it trailed the linear
+control on real development data by .10522 on average. The paired
+95% interval for that difference was [−.16811, −.05309]. A diagnostic
+that confirms learning can still leave a poor predictor for comparing
+training populations. Check the [error breakdown](paper-errors-896.json),
+[longer contexts](paper-stress-896.json) and [longer training](window-results.md)
+before attributing the difference to the choice of mixture.
+
 ## Reproduce the paired check
 
 Use the original S1 source pools, the archived training reports in

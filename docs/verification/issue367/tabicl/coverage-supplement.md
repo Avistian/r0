@@ -44,6 +44,11 @@ rule uses a target. Mask rates of .004, .025, .10 and .26 are nominal.
 The conditional rule leaves one column unmasked. The surviving tasks
 can have a different distribution.
 
+The upper acceptance band nominally extends to 256 columns. In this
+version of the policy, wide requests use 85–128 or 150–192 columns.
+Dropping constant predictors can reduce those widths. None of the
+additional draws tests 193–256 active columns.
+
 ## What counts as a hard problem?
 
 Use a 24-tree LightGBM regressor and squared error reduction against
@@ -142,3 +147,28 @@ PYTHONPATH="$PWD/$doc:$PWD/scripts/mixture366:$PWD/scripts:$PWD/scripts/mixture3
 Apply the full receipt check above after all four ranges finish. A
 successful restart verifies the prefix. The receipt checks the complete
 sequence including unfilled positions and the resulting examples.
+
+## What actually reached the candidate bank
+
+| Draw | Proposals | Tables | Categorical | With missing cells | Over 64 inputs | Imbalanced binary windows |
+|---|---:|---:|---:|---:|---:|---:|
+| [Mixed](supplement-audit.json) | 3,883 | 480 | 360 | 240 | 120 | 396 |
+| [Rare binary](rare-audit.json) | 10,534 | 767 | 575 | 383 | 192 | 3,068 |
+| [Wide](wide-audit.json) | 3,702 | 512 | 384 | 256 | 512 | 0 |
+| Total | 18,119 | 1,759 | 1,319 | 879 | 824 | 3,464 |
+
+The three draws contain 927 binary, 416 multiclass and 416 regression
+tables. All 7,036 windows passed the packing checks. The supplements
+provide 1,801,216 query targets before the mixture search. The
+[search](matched-search.md) can retain different subsets in different
+recipes. Use the chosen windows when reporting training exposure.
+
+One rare binary position did not fill. Offset 12,399 corresponds to
+absolute address 32,399. It requested 27 categorical predictors with
+independent missingness at rate .004. Of 128 proposals, 110 lost too
+many columns, 13 missed the minority band, and two lacked a context
+class. The other three failed the signal, input diversity and class
+alias checks respectively. We kept the rejection records and left
+that slot empty. No replacement was taken from another part of the
+design. All 767 accepted binary tables met the minority requirement
+in every training window.
