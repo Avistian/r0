@@ -84,6 +84,81 @@ directly from the training log. Compare seeds separately. The short CPU
 test checks the data path and early learning. It cannot pick the best
 mixture for the paper-size model.
 
+### What reached the model
+
+The [loader audit](graph-fresh.json) found a valid draw for every slot.
+It took 1,248 proposals to fill all 384 slots. The most frequent
+rejections were incomplete class support (485), low predictability
+(154) and nonfinite graph values (128). The training loader recovered
+1,536 disjoint views with 393,216 query targets.
+
+| Target | Tables | Tables with categorical features | Training views |
+|---|---:|---:|---:|
+| Binary | 128 | 96 | 512 |
+| Multiclass | 128 | 96 | 512 |
+| Regression | 128 | 96 | 512 |
+
+Across the tables, 3,532 of 10,293 features (34.3%) were categorical.
+Of these, 42 had more than 32 observed levels, 12 had more than 128
+and five had more than 256. The minority class made up less than 20%
+of the labeled rows in 140 binary views and less than 10% in 74.
+
+The [permutation check](graph-signal-fresh.json) found that shuffling
+categorical columns reduced tree skill by more than .01 on 193 of 288
+tables with categories. The median drop was .0555. On the 41 tables
+with a column exceeding 32 levels in the 2,304 fitting rows, shuffling
+only those columns gave a median drop of .0009. Eleven of those drops
+exceeded .01.
+
+### Does the information survive preprocessing?
+
+The [packing check](graph_packing.py) takes the exact input values
+produced by the transformer before feature grouping. It fits one
+depth-limited tree per view using the 768 context rows, then scores the
+256 synthetic queries. No table is selected using these results.
+The [scores](graph-packing.json) below cover the 288 tables with
+categorical features. The last column gives the mean loss of skill
+after shuffling the categorical columns jointly across query rows.
+
+| Encoding | Mean skill | Drop after shuffling |
+|---|---:|---:|
+| Original integer codes treated as numbers | .36210 | .23485 |
+| Ordinary context ranks, cap 32 | .35587 | .21138 |
+| Context ranks, retain all levels | .35618 | .21223 |
+
+Keeping all levels gained .00031 [−.00070, .00194] over ordinary
+ranks. Using original codes gained .00623 [.00020, .01378]. These
+paired 95% intervals resample physical tables 10,000 times and keep
+their four views together. On the 39 tables with at least one affected
+view, the corresponding gains were .00205 [−.00552, .01393] and
+.03515 [−.00281, .08407]. The fit on an integer encoding can exploit
+the order assigned by the graph. That order may have no counterpart
+in a real nominal variable. A tree can recover useful signal from the
+ranked features, but this test alone says little about what attention
+will learn.
+
+### What did the small transformer learn in 384 updates?
+
+[All four runs](graph-fresh-study.json) reproduced their initial and
+final scores on the 96 synthetic validation examples. Within each seed
+the initial weights and training order matched. The trained weights
+differed by input policy. Skill zero denotes the constant predictor.
+
+| Seed | Encoding | Step 0 | Step 192 | Step 384 | Binary at 384 | Multiclass at 384 | Regression at 384 |
+|---|---|---:|---:|---:|---:|---:|---:|
+| A | Declared categories | −.04280 | −.00696 | .00159 | .01571 | −.01955 | .00861 |
+| A | Numerical codes | −.04280 | −.00816 | .00143 | .01685 | −.02115 | .00860 |
+| B | Declared categories | −.03668 | −.01638 | −.00938 | −.00465 | −.02854 | .00505 |
+| B | Numerical codes | −.03668 | −.01551 | −.00904 | −.00248 | −.02725 | .00262 |
+
+Both encodings gained from initialization. The final score difference
+for declared categories minus numerical codes was +.00015 on A and
+−.00034 on B. Both policies still trailed the constant on multiclass
+tasks. This short run verifies training on the new examples and shows
+little separation between the two input encodings. It does not show
+that the new prior transfers better than S1. The [longer experiment](graph-training.md)
+uses declared types, two training seeds and 10,000 updates.
+
 ## Reproduce locally
 
 Use `SRC`, `VCPU` and the single-thread environment in [the source
@@ -110,6 +185,8 @@ generate_trial probe3 0 48 1
 generate_trial repeat 0 48 1
 diff -qr "$OUT/graph-probe3" "$OUT/graph-repeat"
 generate_trial fresh 48 432 48
+python "$doc/graph_packing.py" --root "$OUT/graph-fresh" \
+  --audit "$OUT/graph-fresh.json" --out "$OUT/graph-packing.json"
 for letter in a b
 do
   control="$(dirname "$OUT")/paper-v2-10000-$letter"

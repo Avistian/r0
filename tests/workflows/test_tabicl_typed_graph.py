@@ -169,6 +169,20 @@ def test_training_loader_reads_graph_types_and_rejects_relabeling_or_corruption(
         indices = [int(i[1:]) for i in typed.row_ids]
         assert np.array_equal(coded.values, x[indices][:, row["kept"]])
         assert targets == tuple(str(label) for label in y[indices[768:]])
+        if window == 0:
+            diagnostic = import_module("graph_packing")
+            model = diagnostic.encoder()
+            inputs, counts = diagnostic.representations(model, typed, coded)
+            assert counts["pooled_context"] > 0
+            assert counts["pooled_query"] > 0
+            assert counts["above_32"] == 1
+            assert set(inputs) == {"codes", "rank", "unlimited"}
+            a = diagnostic.evaluate(model, typed, coded, targets, seed=13)
+            b = diagnostic.evaluate(model, typed, coded, targets, seed=13)
+            assert a == b
+            assert all(-1 <= v["skill"] <= 1 for v in a["scores"].values())
+            with pytest.raises(ValueError, match="matched"):
+                diagnostic.representations(model, typed, typed)
     for bad in (
         dict(vocabulary="active"),
         dict(levels=[0] * 7),
