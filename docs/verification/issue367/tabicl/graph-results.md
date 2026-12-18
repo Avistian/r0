@@ -66,6 +66,36 @@ reference by .10051. The comparison with a separate set of 192
 control by .03422, with a paired 95% interval [.02613, .04252].
 Mechanism tests and the training monitor serve different purposes.
 
+### Fresh tasks made by the same generator
+
+There is a useful diagnostic contrast. The **separate 192
+[graph tasks](graph-holdout.md)** come from the same generator as the
+new training draw. They have 768 labeled rows each. The 192 independent
+mechanism tests above use different generators and 512 labeled rows.
+Each panel has 64 examples per task. The two panels answer different
+questions and are scored separately.
+
+| Panel or subset | Control | Graphs only | Paired change | 95% interval |
+|---|---:|---:|---:|---|
+| All 192 additional graphs | .40644 | .41712 | +.01068 | [+.00240, +.01985] |
+| 144 with categories | .41438 | .42516 | +.01078 | [+.00181, +.02048] |
+| 146 without repeated query inputs | .36705 | .37392 | +.00687 | [−.00114, +.01600] |
+| 107 with categories and no repeated query inputs | .37513 | .38443 | +.00930 | [−.00088, +.02114] |
+
+The [two seeds](graph-contrast-typed.json) gained .00572 and .01563
+on fresh tasks from this generator. Shuffling query categories together
+lowered skill by .27907 in the control and .25616 after graph training.
+The models use the information in those columns. Part of the apparent
+benefit can come from exact matches. The [overlap audit](graph-overlap-typed.json)
+counts a match when an entire query input also appears among its
+labeled rows. Restricting to tables with no such matches still gives
+a positive mean difference. Its interval includes zero.
+
+The graph predictor learned relationships that transfer to more graphs
+from its own generator. Performance fell on both independent mechanisms
+and real development data. Within-generator validation alone would have
+supported a different choice.
+
 ## Why an increase in binary skill was insufficient
 
 For the 16 binary datasets with a minority share below 20% in the
