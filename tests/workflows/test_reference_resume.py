@@ -53,7 +53,7 @@ def test_each_disjoint_training_segment_needs_a_separate_bounded_reservation(let
     audit = dict(spec=config, schedule={"publications": {}}, schedule_sha256="hash")
     for start, end in [(0, 2500), (1500, 2500), (2500, 5000), (5000, 7500), (7500, 10000)]:
         if start:
-            audit["continuation"] = {"step": start}
+            audit["continuation"] = {"step": start, "revision": "rev"}
         plan, raw = probe.plan_run(audit, "rev", False)
         assert json.loads(raw) == audit
         assert plan["segment"] == dict(start_step=start, end_step=end, total_steps=10000)
@@ -65,6 +65,30 @@ def test_each_disjoint_training_segment_needs_a_separate_bounded_reservation(let
             probe.plan_run(dict(audit, continuation=dict(step=bad)), "rev", False)
     with pytest.raises(ValueError, match="settings"):
         probe.plan_run(dict(audit, spec=dict(config, segment_steps=10000)), "rev", False)
+
+
+@pytest.mark.parametrize("paid", [False, True])
+@pytest.mark.parametrize("previous", ["a" * 40, None])
+def test_segment_refuses_revision_drift_before_billing(paid: bool, previous: str | None) -> None:
+    parent = {"step": 1500, "revision": previous}
+    audit = dict(
+        spec=probe.spec("v2-10000-b"),
+        schedule={"publications": {}},
+        schedule_sha256="hash",
+        continuation=parent,
+    )
+    with pytest.raises(ValueError, match="revision"):
+        probe.plan_run(audit, "b" * 40, paid)
+
+
+def test_interrupted_boundary_cannot_consume_the_next_reservation() -> None:
+    config = probe.spec("v2-10000-a")
+    span = continuation.segment(config, 1500)
+    continuation.check_progress(config, span, 2000, False)
+    continuation.check_progress(config, span, 2500, True)
+    for step, planned in ((1500, False), (2500, False), (3000, False), (2000, True)):
+        with pytest.raises(ValueError, match="segment"):
+            continuation.check_progress(config, span, step, planned)
 
 
 def test_resubmitted_container_preserves_partial_checkpoint_and_refuses_other_input(

@@ -106,6 +106,17 @@ def segment(spec, start):
     return dict(start_step=start, end_step=(start // length + 1) * length, total_steps=total)
 
 
+def check_progress(spec, span, step, planned):
+    """Only a measured boundary may advance to the next paid segment."""
+    if (
+        not span
+        or span != segment(spec, span["start_step"])
+        or not span["start_step"] < step <= span["end_step"]
+        or planned != (step == span["end_step"])
+    ):
+        raise ValueError("invalid segment progress or missing inference export at boundary")
+
+
 def verify_segment(folder, spec, step, fingerprint, schedule_sha256):
     """A planned stop has a complete inference export, but more training is due."""
     data = json.loads((folder / "measurement.json").read_bytes())
@@ -162,6 +173,11 @@ def prepare(parent, ledger, spec):
         if digest(folder / name) != manifest.get(name):
             raise ValueError("parent evidence digest mismatch")
     step = json.loads((folder / "metrics.jsonl").read_text().splitlines()[-1])["step"]
+    if "segment_steps" in spec:
+        expected = segment(spec, audit.get("continuation", {}).get("step", 0))
+        if submission.get("segment") != expected:
+            raise ValueError("segment does not match the reserved interval")
+        check_progress(spec, expected, step, planned)
     files = required(spec, step)
     exports = {"measurement.json", "classification.npz", "regression.npz"} if planned else set()
     if set(manifest) != files | {"audit.json"} | exports:

@@ -142,7 +142,9 @@ def test_match_the_original_training_spec_and_budget(
         spec=settings, schedule=inputs, schedule_sha256="plan", distinct_training_tables=10000
     )
     for start in (0, 5000, 9000):
-        current = dict(audit, continuation=dict(step=start)) if start else audit
+        current = (
+            dict(audit, continuation=dict(step=start, revision="revision")) if start else audit
+        )
         plan, raw = probe.plan_run(current, "revision", False)
         assert plan["mode"] == "DRY_RUN"
         assert plan["read_only"] == {}

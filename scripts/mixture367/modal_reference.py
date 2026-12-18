@@ -184,6 +184,8 @@ def plan_run(audit, revision, execute):
     settings = checked_settings(audit)
     start = audit.get("continuation", {}).get("step", 0)
     span = reference_resume.segment(settings, start) if "segment_steps" in settings else None
+    if span and "continuation" in audit and audit["continuation"].get("revision") != revision:
+        raise ValueError("use the parent revision for every segment of this training run")
     timeout = 2100
     billed = timeout + modal_probe.STARTUP + modal_probe.COOLDOWN
     # Allow for up to 1 GiB of egress and one month of storage for the two large models.
