@@ -26,6 +26,30 @@ with disjoint rows, so the percentages also hold for the 40,000 table
 views. If you generate 35% of each task from new graphs, you create a
 different training population even with the same overall percentages.
 
+## How much training did one model see?
+
+The 12 primary runs total 120,000 updates. No single predictor received
+all of that training. One seed ran for 10,000 updates of four table
+views. In the chosen recipe, 26,668 views trained the classifier and
+13,332 trained the regressor. Each view supplied 768 labeled rows and
+256 queries. That makes 10,240,000 supervised query positions across
+the two predictors. The four views of any one table share a generator
+draw even though they use disjoint rows.
+
+For perspective, [TabICLv2 §4.1](https://arxiv.org/html/2602.11139v1#S4.SS1)
+reports 500,000 first-stage updates of 64 datasets, each with 1,024
+rows. That is 32 million dataset presentations, **800 times** the
+40,000 views in one of our runs. This ratio counts presentations only.
+It cannot predict relative training time, effective data diversity
+or how much performance another 10,000 updates would buy.
+
+The paper's [stage comparison](https://arxiv.org/html/2602.11139v1#A2.SS1)
+also illustrates why row count matters. On TALENT datasets over 10,000
+rows, mean rank improved from 14.91 to 5.50 to 4.71 as the authors added
+stages with larger tables. Lower rank is better. Our development metric
+uses a different dataset panel and scale. The next comparison should
+test longer contexts separately, holding the data recipe fixed.
+
 ## Trace update 4 of the challenger
 
 Look up the fourth line of data in `batches.csv`, column `search-a`.
