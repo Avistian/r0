@@ -112,6 +112,26 @@ exceeded .01.
 
 ### Does the information survive preprocessing?
 
+The [input audit](check_graph_values.py) reconstructs category frequencies
+from the 768 context tokens in each column. It checks every packed code
+and the standardized value that enters the model. The [counts](graph-values-fresh.json)
+cover all 1,536 views. They agree with the separate packing check below.
+
+- Of 3,616,768 categorical query cells, 9,270 (0.26%) had a context
+  level outside the 32 retained ones. Another 1,941 (0.05%) were new.
+  The model receives zero for both groups.
+- Each source has four views. Of 14,128 categorical columns counted
+  over these views, 152 had a single level in that view's support.
+  Their packed values had zero range. A feature that varies on the
+  full table can still be constant in an individual window.
+- Every classification support included all declared classes. Eight
+  binary query windows had a single class. Ten regression queries were
+  more than ten context standard deviations from the mean. Every
+  normalized target was finite.
+
+These are checks of already accepted examples. No query outcome edits
+the selection or training schedule.
+
 The [packing check](graph_packing.py) takes the exact input values
 produced by the transformer before feature grouping. It fits one
 depth-limited tree per view using the 768 context rows, then scores the
@@ -185,6 +205,8 @@ generate_trial probe3 0 48 1
 generate_trial repeat 0 48 1
 diff -qr "$OUT/graph-probe3" "$OUT/graph-repeat"
 generate_trial fresh 48 432 48
+python "$doc/check_graph_values.py" --root "$OUT/graph-fresh" \
+  --out "$OUT/graph-values-fresh.json"
 python "$doc/graph_packing.py" --root "$OUT/graph-fresh" \
   --audit "$OUT/graph-fresh.json" --out "$OUT/graph-packing.json"
 for letter in a b

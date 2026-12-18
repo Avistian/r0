@@ -11,6 +11,7 @@ import numpy as np
 import pytest
 
 from r0.modules import delivery
+from r0.modules.episodes import CompactPredictorView, Feature
 
 
 @pytest.fixture
@@ -115,6 +116,74 @@ def test_nonfinite_graph_is_recorded_and_never_used_for_training(
     assert result["invalid_cells"] == 3072
     assert result["invalid_targets"] == 1
     assert "sha256" not in result
+
+
+def test_training_values_use_only_support_for_category_ranks(
+    pilot: ModuleType, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    check = import_module("check_graph_values")
+    net = check.encoder()
+    tokens = tuple(f"k{i:02}" for i in reversed(range(34)))
+    # 32 tied categories, one singleton and one new category dominating the query.
+    column = [2 + i % 32 for i in range(767)] + [1] + [0] * 252 + [1, 2, 1, 2]
+    cols = np.asarray([column, np.arange(1024)], dtype=np.float32).T.copy()
+    tags = np.tile(np.array([[3, 1]], dtype=np.uint8), (1024, 1))
+    view = CompactPredictorView(
+        "binary",
+        (Feature("x", "categorical"), Feature("z", "continuous")),
+        cols,
+        tags,
+        tokens,
+        tuple(map(str, range(1024))),
+        768,
+        ("0",) * 650 + ("1",) * 118,
+        ("0", "1"),
+        "declared source vocabulary",
+    )
+    targets = ("1",) * 256
+    counts = check.inspect_window(net, view, targets)
+    assert counts["category_columns"] == 1
+    assert counts["support_levels"] == 33
+    assert counts["pooled_context"] == 1
+    assert counts["pooled_query"] == 2
+    assert counts["novel_query"] == 252
+    assert counts["minority_below_20pct"] == 1
+    assert counts["single_label_queries"] == 1
+    with pytest.raises(ValueError, match="target"):
+        check.inspect_window(net, view, (*targets[:-1], "2"))
+    pack = check.pack
+
+    def corrupt(*args: object) -> object:
+        packed = pack(*args)
+        packed.category[768, 0] = 3
+        return packed
+
+    monkeypatch.setattr(check, "pack", corrupt)
+    with pytest.raises(ValueError, match="rank"):
+        check.inspect_window(net, view, targets)
+
+
+def test_training_values_track_continuous_targets_and_empty_category_lists(
+    pilot: ModuleType,
+) -> None:
+    check = import_module("check_graph_values")
+    net = check.encoder()
+    view = CompactPredictorView(
+        "regression",
+        (Feature("x", "continuous"),),
+        np.arange(1024, dtype=np.float32).reshape(-1, 1),
+        np.ones((1024, 1), dtype=np.uint8),
+        (),
+        tuple(map(str, range(1024))),
+        768,
+        (0.0, 2.0) * 384,
+    )
+    targets = (13.0,) + (1.0,) * 255
+    counts = check.inspect_window(net, view, targets)
+    assert counts["category_columns"] == 0
+    assert counts["query_targets_beyond_10sd"] == 1
+    with pytest.raises(ValueError, match="target"):
+        check.inspect_window(net, view, (float("inf"),) * 256)
 
 
 def test_training_loader_reads_graph_types_and_rejects_relabeling_or_corruption(

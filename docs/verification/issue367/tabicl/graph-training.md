@@ -127,6 +127,8 @@ do
 done
 python "$doc/graph_pool.py" --root "$root" --pool "$S1" \
   --control "$CONTROL" --out "$pool"
+python "$doc/check_graph_values.py" --published --root "$pool" \
+  --out "$OUT/graph-values-10000.json"
 for letter in a b
 do
   label="cpu-v2-typed-$letter"
