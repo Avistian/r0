@@ -1,0 +1,134 @@
+"""Does permuting a group of synthetic features change held-out context predictions?"""
+
+import argparse
+from pathlib import Path
+from statistics import fmean
+
+import numpy as np
+from audit_typed_graph import stream
+from context_study import read
+from encoding_study import save
+from mixture367 import tabicl_train, training_windows
+from mixture367.mixture_validation import relative_skill
+from replay_origins import sha
+from sklearn.tree import DecisionTreeRegressor
+
+
+def shuffle(x, mask, rng):
+    """Preserve joint values within a feature group, breaking its link to the other columns."""
+    changed = x.copy()
+    changed[:, mask] = x[rng.permutation(len(x))][:, mask]
+    return changed
+
+
+def measure(x, labels, classes, categorical, seed):
+    if (
+        x.ndim != 2
+        or x.shape[0] != 3072
+        or labels.shape != (3072,)
+        or categorical.shape != (x.shape[1],)
+        or categorical.dtype != bool
+        or not np.isfinite(x).all()
+        or not np.isfinite(labels).all()
+    ):
+        raise ValueError("use only the 3072 context rows and their feature types")
+    groups = training_windows.partition(labels, classes)
+    fit, test = groups[:3].ravel(), groups[3]
+    if classes:
+        y = np.eye(classes)[labels]
+    else:
+        y = labels.astype(np.float64)[:, None]
+        y /= np.max(np.abs(y[fit])) or 1
+    x = x.astype(np.float64)
+    x /= np.maximum(np.max(np.abs(x[fit]), axis=0), np.finfo(np.float32).tiny)
+    x = x.clip(-1e8, 1e8)
+    above = np.array(
+        [flag and np.unique(x[fit, j]).size > 32 for j, flag in enumerate(categorical)]
+    )
+    learner = DecisionTreeRegressor(max_depth=10, min_samples_leaf=8, random_state=seed)
+    learner.fit(x[fit], y[fit])
+
+    def loss(prediction):
+        squared = np.square(y[test] - prediction).sum(axis=1).mean()
+        return float(squared if classes else np.sqrt(squared))
+
+    constant = loss(y[fit].mean(axis=0))
+
+    def predict(values):
+        return relative_skill(loss(learner.predict(values).reshape(len(test), -1)), constant)
+
+    skill = predict(x[test])
+    out = dict(score=skill)
+    for name, mask in (("categories", categorical), ("numbers", ~categorical), ("above_32", above)):
+        out[f"has_{name}"] = bool(mask.any())
+        rng = np.random.default_rng([36745, seed])
+        out[f"drop_{name}"] = (
+            skill - fmean(predict(shuffle(x[test], mask, rng)) for _ in range(8))
+            if mask.any()
+            else 0.0
+        )
+    return out
+
+
+def describe(rows):
+    results = dict(tables=len(rows), skill=fmean(r["score"] for r in rows))
+    for group in ("categories", "numbers", "above_32"):
+        exposed = [r for r in rows if r[f"has_{group}"]]
+        values = np.asarray([r[f"drop_{group}"] for r in exposed])
+        if len(values):
+            results[group] = dict(
+                tables=len(exposed),
+                skill=fmean(r["score"] for r in exposed),
+                mean_drop=float(values.mean()),
+                median_drop=float(np.median(values)),
+                above_0_01=int((values > 0.01).sum()),
+                below_minus_0_01=int((values < -0.01).sum()),
+            )
+    return results
+
+
+def check(root, audit):
+    _, outcomes, accepted = stream(root)
+    if outcomes != audit["outcomes"] or audit["selection_sha256"] != sha(
+        (root / "selection.jsonl").read_bytes()
+    ):
+        raise ValueError("different accepted inputs")
+    rows = []
+    for i, (row, req) in enumerate(accepted, 1):
+        if row["vocabulary"] != "declared":
+            raise ValueError("use the original declared graph vocabulary")
+        view, _ = tabicl_train.sample(root, row, 3072, 1024)
+        x = view.values[:3072].copy()
+        categorical = np.asarray([f.kind == "categorical" for f in view.features])
+        if categorical.any():
+            x[:, categorical] = np.asarray(view.strings)[x[:, categorical].astype(np.intp)].astype(
+                x.dtype
+            )
+        y = np.asarray(view.context_targets, dtype=int if req.classes else float)
+        result = measure(x, y, req.classes, categorical, req.seed)
+        rows.append(dict(task=req.task, **result))
+        if i % 48 == 0:
+            print(f"scored={i}/{len(accepted)}", flush=True)
+    by_task = {
+        task: describe([r for r in rows if r["task"] == task])
+        for task in ("binary", "multiclass", "regression")
+    }
+    return dict(
+        diagnostic_only=True,
+        split="within synthetic context",
+        selection_sha256=audit["selection_sha256"],
+        fitting_rows=2304,
+        scoring_rows=768,
+        permutations=8,
+        all=describe(rows),
+        by_task=by_task,
+    )
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--root", type=Path, required=True)
+    parser.add_argument("--audit", type=Path, required=True)
+    parser.add_argument("--out", type=Path, required=True)
+    args = parser.parse_args()
+    save(args.out, check(args.root, read(args.audit)))

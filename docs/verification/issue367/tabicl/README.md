@@ -6,6 +6,8 @@ The [shorter learning curves](from-scratch.md) track early progress.
 The [training input audit](task-mix.md) counts the actual binary,
 multiclass, regression and explicitly categorical examples. The
 [generator replay](origins.md) recovers categories stored as numbers.
+The [new synthetic graphs](typed-graph.md) request binary targets and
+categorical nodes directly and test whether the categories are informative.
 The [vocabulary test](vocabulary.md) checks pooling on real tables
 and controlled category lookups.
 The [input experiments](task-results.md) compare changes to the task mix
@@ -196,9 +198,11 @@ Both published-size task-specific configurations completed a forward pass
 and backpropagation on small inputs. The 29.1M-parameter shared model
 completed two AdamW updates, evaluation and weight export on CPU with
 24 context and eight query rows. That is a training smoke test only.
-The initial smoke test used CPU only. The later
-[A100 probe](observations.md) used the small shared profile. Full-size
-pretraining and upstream weights remain unevaluated.
+The [first A100 probe](observations.md) used the small shared profile.
+The [later runs](window-results.md) trained the paper-size predictors
+from scratch for 10,000 updates. The [released predictors](released.md)
+ran separately for inference. Reproducing the full pretraining budget
+remains outside this experiment.
 
 The CPU pilot used the command above with 7,128 training tables. On its
 separate 384-table check with 96 context rows and 32 queries, scores were

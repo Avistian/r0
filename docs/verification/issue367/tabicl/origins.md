@@ -7,6 +7,8 @@ tables. Across the two short training schedules, 203,857 of 634,271
 feature exposures (32.14%) came from a graph category or a declared
 Equal-weight category. Only 11,227 (1.77%) were explicitly marked
 categorical when the original learner received them.
+See the [new graph experiment](typed-graph.md) for a separate draw
+with explicit categorical nodes and binary targets at generation time.
 
 | Delivered S1 source | Tables | Tables with a graph category | Originally categorical columns | All columns |
 |---|---:|---:|---:|---:|
