@@ -197,7 +197,10 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, required=True)
     parser.add_argument("--ledger", type=Path, required=True)
-    parser.add_argument("--condition", choices=modal_reference.WINDOWS, required=True)
+    windows = [
+        key for key in modal_reference.CONDITIONS if "segment_steps" in modal_reference.spec(key)
+    ]
+    parser.add_argument("--condition", choices=windows, required=True)
     parser.add_argument("--stop", type=int, required=True)
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()

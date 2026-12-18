@@ -151,9 +151,19 @@ def replay(net, plan, settings, pool, event):
             raise ValueError(f"{task} CPU replay differs from saved GPU scores")
     result = dict(cpu=cpu)
     if "balanced_validation" in plan:
-        balanced = balanced_scores(net, plan["balanced_validation"], example)
+        done = 0
+
+        def balanced_example(row):
+            nonlocal done
+            if done % 8 == 0:
+                print(f"balanced={done}/96", flush=True)
+            done += 1
+            return example(row)
+
+        balanced = balanced_scores(net, plan["balanced_validation"], balanced_example)
+        print(f"balanced={done}/96", flush=True)
         expected = event["balanced_validation"]
-        assert expected["tables"] == balanced["tables"] == 96
+        assert expected["tables"] == balanced["tables"] == done == 96
         for arm, metrics in balanced["cells"].items():
             for task, metric in metrics.items():
                 if not math.isclose(

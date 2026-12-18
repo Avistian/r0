@@ -90,12 +90,9 @@ def audit(pool, run, baseline):
     if any(plan[split] != baseline[split] for split in held):
         raise ValueError("changed held-out membership")
     seen = {r["source_sha256"] for key in held for r in plan[key]}
-    positions = {(row["source_sha256"], row["window"]): i for i, row in enumerate(rows)}
     replaced = 0
-    inputs = Counter()
     by_arm = Counter()
-    tasks = [""] * len(rows)
-    for i, (row, old) in enumerate(zip(sources, baseline["training"], strict=True), 1):
+    for row, old in zip(sources, baseline["training"], strict=True):
         key = row["source_sha256"]
         if key in seen or row["block"] not in range(86, 94):
             raise ValueError("held-out or repeated physical source")
@@ -104,6 +101,31 @@ def audit(pool, run, baseline):
             raise ValueError("different source arm or task")
         replaced += int(row != old)
         by_arm[row["arm"]] += 1
+    stats = trace(pool, data, sources)
+    return dict(
+        schedule_sha256=stats["schedule_sha256"],
+        seed=stats["seed"],
+        baseline_sha256=schedules.digest(baseline),
+        training_order=stats["training_order"],
+        steps_with_task=stats["steps_with_task"],
+        physical=stats["physical"],
+        by_arm=by_arm,
+        **({"changed_positions": replaced} if mixed else {"replaced": replaced}),
+        rejections=Counter(r["reason"] for r in plan["rejected"]),
+        coverage=stats["coverage"],
+        training_counts=stats["training_counts"],
+    )
+
+
+def trace(pool, data, sources):
+    """Reconstruct the physical inputs, counts and interval exposure from training views."""
+    spec, plan = data["spec"], data["schedule"]
+    rows = plan["training"]
+    positions = {(row["source_sha256"], row["window"]): i for i, row in enumerate(rows)}
+    inputs = Counter()
+    tasks = [""] * len(rows)
+    for i, row in enumerate(sources, 1):
+        key = row["source_sha256"]
         source, y = tabicl_train.sample(pool, row, 3072, 1024)
         pieces = list(training_windows.views(source, y, range(4)))
         partition_evidence(source, y, pieces)
@@ -131,13 +153,9 @@ def audit(pool, run, baseline):
     return dict(
         schedule_sha256=data["schedule_sha256"],
         seed=spec["seed"],
-        baseline_sha256=schedules.digest(baseline),
         training_order=tabicl_train.training_order(rows),
         steps_with_task=optimizer_steps(plan),
         physical=len(sources),
-        by_arm=by_arm,
-        **({"changed_positions": replaced} if mixed else {"replaced": replaced}),
-        rejections=Counter(r["reason"] for r in plan["rejected"]),
         coverage=inputs,
         training_counts=counts,
     )

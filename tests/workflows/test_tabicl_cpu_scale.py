@@ -46,6 +46,40 @@ def test_second_scale_checks_the_original_plan_before_using_it(cpu_scale: Module
         cpu_scale.settings("binary", "a")
 
 
+def test_typed_graph_coverage_uses_four_views_per_physical_table(
+    cpu_scale: ModuleType,
+) -> None:
+    probe = import_module("graph_exposure")
+    receipt = dict(
+        tables=10000,
+        features=123456,
+        categorical_features=61234,
+        categorical_tables=7500,
+        binary_views=13336,
+        multiclass_views=13332,
+        regression_views=13332,
+        context_rows=30720000,
+        query_targets=10240000,
+    )
+    views = dict(
+        tables=40000,
+        features=493824,
+        categorical_features=244936,
+        categorical_tables=30000,
+        binary=13336,
+        multiclass=13332,
+        regression=13332,
+        wide_above_64=0,
+        context_rows=30720000,
+        queries=10240000,
+        mixed_tables=29996,
+    )
+    probe.check_counts(receipt, views)
+    for key in views.keys() - {"mixed_tables"}:
+        with pytest.raises(ValueError, match="coverage"):
+            probe.check_counts(receipt, {**views, key: views[key] + 1})
+
+
 def test_second_scale_requires_two_distinct_verified_training_runs(cpu_scale: ModuleType) -> None:
     study = import_module("cpu_study")
     runs: dict[str, dict[str, object]] = {}
@@ -71,3 +105,36 @@ def test_second_scale_requires_two_distinct_verified_training_runs(cpu_scale: Mo
     ):
         with pytest.raises(ValueError, match="paired"):
             study.identities(invalid, "10000")
+
+
+def test_cross_scale_comparison_matches_initialization_and_training_schedule(
+    cpu_scale: ModuleType,
+) -> None:
+    study = import_module("source_effect")
+    spec = cpu_scale.settings("native45", "a")
+    info = cpu_scale.read(cpu_scale.DOC / "mixture-plans-a.json")["schedules"]["native45"]
+    steps = {
+        str(step): dict(fingerprint=f"weight{step}", macro=step / 20000)
+        for step in (0, 5000, 10000)
+    }
+    replay = dict(
+        seed=36701,
+        spec=spec,
+        diagnostic_only=True,
+        checkpoints=steps,
+        schedule=info["schedule"],
+        parameters=333921,
+    )
+    run = study.local(replay, "native45", "a", info["schedule"])
+    assert run["initial"] == "weight0"
+    assert run["exports"] == {5000: "weight5000", 10000: "weight10000"}
+    for changed in (
+        dict(replay, schedule="bad"),
+        dict(replay, seed=36702),
+        dict(replay, parameters=333920),
+        dict(replay, spec=dict(spec, steps=5000)),
+        dict(replay, checkpoints={"0": steps["0"], "10000": steps["10000"]}),
+        dict(replay, checkpoints={**steps, "5000": steps["0"]}),
+    ):
+        with pytest.raises(ValueError, match="checkpoint"):
+            study.local(changed, "native45", "a", info["schedule"])

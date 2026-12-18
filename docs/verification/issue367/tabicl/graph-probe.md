@@ -94,3 +94,40 @@ The worker rechecks the digest, canonical headers, exact member list,
 individual table bytes and reconstructed schedule, including on resume.
 The only mounted volume is the existing evidence volume. No development
 queries, real data, pretrained weights or test files enter the archive.
+
+## Validate retained evidence
+
+The [exposure check](graph_exposure.py) verifies the published and
+effective task counts and the exact schedule shared across model sizes.
+It reopens each training file and traces all 4,096 row IDs to the
+context and query positions consumed by the two predictors. The
+[training study](scale_learning.py) links each reservation, interruption,
+continuation and CPU replay to the original preflight.
+
+Use the [local replay workflow](replay-windows.md) for the corresponding
+retained runs with `mix=typed`, steps 5,000 and 10,000, and training
+pool `$OUT/typed-10000`. Replace the first `check_windows.py` call with
+the command below on the first exported segment. If that first segment
+was interrupted, use its retained child with `audit.json` and
+`schedule.json`. Set `letter` to `a` or `b` and `run` to that folder.
+
+```bash
+python "$doc/graph_exposure.py" --pool "$OUT/typed-10000" \
+  --letter "$letter" --run "$run" --out "$OUT/paper-v2-typed-$letter-windows.json"
+```
+
+For both model sizes, keep the same development query IDs and classes.
+Rerun the private query checks on all 48 development datasets and retain
+the 192-table synthetic mechanism report at the final step. Compare the
+two seeds as a pair within each dataset. The [comparison](source_effect.py)
+also verifies initialization, checkpoint, schedule and query identity.
+Its category slices use simple averages across datasets in each slice.
+The primary development summary gives each of the three tasks equal weight.
+
+```bash
+for scale in cpu paper
+do
+  python "$doc/source_effect.py" --root "$OUT" --reference "$BASE/reference.json" \
+    --scale "$scale" --candidate typed --out "$OUT/$scale-typed-effect.json"
+done
+```
