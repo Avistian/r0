@@ -14,7 +14,7 @@ import numpy.typing as npt
 import torch
 
 from r0.modules import comparison
-from r0.modules.comparison.lib.predictors import Baseline
+from r0.modules.comparison import Baseline
 from r0.modules.episodes import Feature, PredictorView, Row, Target, TaskType
 from r0.modules.model import Prediction, TabICLv2
 

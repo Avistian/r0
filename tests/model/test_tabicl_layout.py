@@ -11,8 +11,7 @@ import torch
 
 from r0.modules import model
 from r0.modules.episodes import Feature, PredictorView, Row
-from r0.modules.model.lib.preprocessing import pack
-from r0.modules.model.lib.tabicl_attention import rotate
+from r0.modules.model import pack, rotate
 
 sys.path.insert(0, str(Path(__file__).parents[2] / "scripts"))
 train = import_module("mixture367.tabicl_train")

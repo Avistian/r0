@@ -15,7 +15,7 @@ from graph_profile import earlier
 from mixture367 import mixture_schedule, tabicl_train, training_windows, typed_schedule
 from official_reference import no_network
 
-from r0.modules.model.lib.preprocessing import pack_targets
+from r0.modules.model import pack_targets
 
 DOC = Path(__file__).parent
 

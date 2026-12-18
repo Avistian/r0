@@ -17,7 +17,7 @@ from official_reference import CLASS_OPTIONS, metadata, no_network, weights
 from panel_study import development
 
 from r0.modules import comparison, model
-from r0.modules.model.lib.preprocessing import pack
+from r0.modules.model import pack
 
 
 @torch.inference_mode()

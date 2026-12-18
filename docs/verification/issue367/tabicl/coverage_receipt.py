@@ -22,7 +22,7 @@ from mixture367 import tabicl_train, training_windows
 from official_reference import no_network
 from replay_origins import sha
 
-from r0.modules.model.lib.preprocessing import pack
+from r0.modules.model import pack
 
 ARCHIVE = "468df4deffffb6f386d16915a989dee93acd9f3373262a5ddf6927ca59952831"
 

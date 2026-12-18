@@ -143,7 +143,7 @@ def test_same_initial_trunk_and_no_bypass_of_trained_head(tmp_path: Path) -> Non
 
 
 def test_group_means_exclude_self_and_do_not_mix_columns_or_queries() -> None:
-    from r0.modules.model.lib.tabicl_support import peers
+    from r0.modules.model import peers
 
     # Group 3 in column 0 maps to 2 and 4, while in column 1 it maps to 4 and 9.
     keys = torch.tensor([[3, 4], [3, 3], [4, 3], [3, 3], [4, 1], [1, 1]])

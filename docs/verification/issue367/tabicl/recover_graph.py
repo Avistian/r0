@@ -17,7 +17,7 @@ def guarded_sample(req):
     """Preserve all original outcomes. Only an overflow in the filter becomes a rejection."""
     import typed_graph as trial
 
-    from r0.modules.priors.lib.tabicl_filter import filter_statistics
+    from r0.modules.priors import filter_statistics
 
     try:
         return trial.sample(req)

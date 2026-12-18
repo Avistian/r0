@@ -22,11 +22,10 @@ def narrow(row, source, table):
     """Use column identity when two graph nodes produced identical values."""
     i = row["address"]
     if row["shape"] == "narrow":
-        from r0.modules.generation.lib.split_inventory import _shaped
-
-        # This shape permutes and slices columns independently of their contents.
-        markers = np.arange(source.shape[1])[None, :]
-        indices = _shaped(markers, i, "narrow", context=3072)[0].astype(int)
+        # Replay the archived S1 permutation and width draw independently of
+        # the generator. Identical columns can have different categorical origins.
+        rng = np.random.default_rng([37205, i])
+        indices = rng.permutation(source.shape[1])[: int(rng.integers(2, 5))]
     elif row["shape"] == "ordinary" and row["arm"] == "history":
         # The History response keeps the most varied columns, breaking ties by seed.
         order = np.random.default_rng([36752, i]).permutation(source.shape[1])

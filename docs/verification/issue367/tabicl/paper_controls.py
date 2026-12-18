@@ -13,7 +13,7 @@ from mixture367.evaluate_arena import PANEL
 from sklearn.metrics.pairwise import euclidean_distances
 
 from r0.modules import comparison
-from r0.modules.comparison.lib.predictors import Baseline
+from r0.modules.comparison import Baseline
 
 
 def predict(context, queries):

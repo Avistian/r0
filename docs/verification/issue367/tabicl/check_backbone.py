@@ -16,7 +16,7 @@ import torch
 
 from r0.modules import model
 from r0.modules.episodes import Feature, PredictorView, Row
-from r0.modules.model.lib.preprocessing import pack
+from r0.modules.model import pack
 
 
 def example(regression, width, seed):

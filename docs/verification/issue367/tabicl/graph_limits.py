@@ -13,7 +13,7 @@ from mixture367 import tabicl_train, training_windows
 from official_reference import no_network
 from replay_origins import sha
 
-from r0.modules.model.lib.preprocessing import pack_targets
+from r0.modules.model import pack_targets
 
 
 def context(targets):

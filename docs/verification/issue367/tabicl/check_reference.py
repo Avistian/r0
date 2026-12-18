@@ -10,7 +10,7 @@ from pathlib import Path
 from mixture367.evaluate_arena import PANEL
 
 from r0.modules import comparison
-from r0.modules.comparison.lib.predictors import Baseline, Unsupported
+from r0.modules.comparison import Baseline, Unsupported
 
 
 def group_rare(context, queries):

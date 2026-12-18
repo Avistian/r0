@@ -8,7 +8,7 @@ from torch.nn import functional as F
 
 from r0.modules import model
 from r0.modules.episodes import CompactPredictorView, PredictorView
-from r0.modules.model.lib.layers import AttentionBlock, Linear
+from r0.modules.model import AttentionBlock, Linear
 
 VARIANTS = ("kernel", "temperature", "feature", "transformer")
 

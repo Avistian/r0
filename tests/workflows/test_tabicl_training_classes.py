@@ -11,7 +11,7 @@ import pytest
 import torch
 
 from r0.modules.episodes import CompactPredictorView, Feature
-from r0.modules.model.lib.preprocessing import pack_targets
+from r0.modules.model import pack_targets
 
 
 @pytest.fixture

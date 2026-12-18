@@ -338,6 +338,7 @@ from .lib.family_binding import construction_family_mechanism as construction_fa
 from .lib.family_components import dataset_family_components as dataset_family_components
 from .lib.mixture_table import MixtureTable as MixtureTable
 from .lib.mixture_table import mixture_numeric as mixture_numeric
+from .lib.mixture_table import observe as observe
 from .lib.ordered_observation_request import (
     OrderedObservationRequest as OrderedObservationRequest,
 )

@@ -163,9 +163,7 @@ def test_reflecting_target_units_reflects_quantile_distribution(encoding: str) -
 
 
 def test_tied_interaction_does_not_depend_on_the_first_column() -> None:
-    from r0.modules.model.lib.preprocessing import pack
-    from r0.modules.model.lib.tabicl_pairs import partners
-    from r0.modules.model.lib.tabicl_support import group_ids
+    from r0.modules.model import group_ids, pack, partners
 
     net = build("equivariant-pairs")
     keys = [(a, b) for a in range(2) for b in range(2)] * 24
@@ -217,7 +215,7 @@ def test_contextual_relative_attention_is_learned_and_preserves_common_initializ
 
 
 def test_relative_attention_matches_direct_distances_with_unequal_feature_weights() -> None:
-    from r0.modules.model.lib.tabicl_relative import compatibility
+    from r0.modules.model import compatibility
 
     x = torch.randn(17, 7, 3, generator=torch.Generator().manual_seed(7), dtype=torch.float64)
     weights = torch.tensor([[2, 0, 0, 1, 0, 0, 0], [1, 2, 3, 5, 6, 8, 1]], dtype=x.dtype)

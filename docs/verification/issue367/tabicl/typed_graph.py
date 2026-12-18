@@ -134,7 +134,7 @@ def _sample_prior(req):
 
 
 def sample(req):
-    from r0.modules.generation.lib.mixture_table import observe
+    from r0.modules.generation import observe
 
     x, y = generate(req)
     raw = hashlib.sha256(x.tobytes() + y.tobytes()).hexdigest()

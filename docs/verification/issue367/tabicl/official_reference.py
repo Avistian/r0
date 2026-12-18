@@ -19,7 +19,7 @@ from mixture367 import tabicl_queries as queries
 from mixture367.evaluate_arena import PANEL
 
 from r0.modules import comparison
-from r0.modules.comparison.lib.arena_scores import top_label_ece
+from r0.modules.comparison import top_label_ece
 
 REVISION = "4dcd344ece2c00be9e831fdd35bed57b5ad83e19"
 CHECKPOINTS = {

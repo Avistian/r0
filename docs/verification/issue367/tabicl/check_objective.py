@@ -21,7 +21,7 @@ from mixture367 import tabicl_specialists
 from official_reference import no_network
 
 from r0.modules import model
-from r0.modules.model.lib.preprocessing import pack
+from r0.modules.model import pack
 
 
 def disabled(*args, **kwargs):

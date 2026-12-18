@@ -20,7 +20,7 @@ from official_reference import no_network
 from panel_study import checked
 
 from r0.modules import model
-from r0.modules.model.lib.preprocessing import pack
+from r0.modules.model import pack
 
 
 @torch.inference_mode()

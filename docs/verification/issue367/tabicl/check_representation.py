@@ -13,7 +13,7 @@ from mixture367 import nominal, tabicl_train
 from mixture367.context_screen import screen
 
 from r0.modules import model
-from r0.modules.model.lib.preprocessing import pack
+from r0.modules.model import pack
 
 
 def kind(a, b):

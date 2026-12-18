@@ -8,7 +8,7 @@ import numpy as np
 import torch
 
 from r0.modules import comparison
-from r0.modules.comparison.lib.arena_scores import top_label_ece
+from r0.modules.comparison import top_label_ece
 
 VERSION = "r0-367-tabicl-queries-v1"
 INTERVAL = (0.05, 0.95)

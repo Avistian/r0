@@ -76,8 +76,8 @@ def sample(req):
     import typed_graph as raw
     from mixture367 import coverage_policy as policy
 
-    from r0.modules.generation.lib.mixture_table import observe
-    from r0.modules.priors.lib.tabicl_filter import filter_statistics
+    from r0.modules.generation import observe
+    from r0.modules.priors import filter_statistics
 
     x, y = raw.generate(req)
     key = digest(x.tobytes() + y.tobytes())

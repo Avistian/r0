@@ -7,7 +7,7 @@ from torch import nn
 from torch.nn import functional as F
 
 from r0.modules import model
-from r0.modules.model.lib.layers import Linear
+from r0.modules.model import Linear
 
 ARCHITECTURES = ("query", "cell", "axial", "joint")
 BINS = 35

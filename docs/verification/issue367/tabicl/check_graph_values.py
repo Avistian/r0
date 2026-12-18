@@ -18,7 +18,7 @@ from mixture367 import tabicl_train, training_windows
 from official_reference import no_network
 from replay_origins import sha
 
-from r0.modules.model.lib.preprocessing import pack
+from r0.modules.model import pack
 
 TASKS = ("binary", "multiclass", "regression")
 

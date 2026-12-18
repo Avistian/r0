@@ -26,7 +26,7 @@ from paper_panels import measure
 from retention_transfer import inputs
 
 from r0.modules import comparison, model
-from r0.modules.model.lib.tabicl_attention import QueryScale
+from r0.modules.model import QueryScale
 
 DOC = Path(__file__).parent
 TRAINING_LENGTH = 768

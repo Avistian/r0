@@ -19,8 +19,8 @@ from official_reference import no_network
 from paper_controls import predict
 
 from r0.modules import comparison
-from r0.modules.comparison.lib.predictors import Baseline
-from r0.modules.model.lib.preprocessing import pack_targets
+from r0.modules.comparison import Baseline
+from r0.modules.model import pack_targets
 
 
 def members(view):

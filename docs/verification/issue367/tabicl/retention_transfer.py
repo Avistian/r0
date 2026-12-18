@@ -20,7 +20,7 @@ from panel_study import development
 from paper_learning import SEEDS, name
 
 from r0.modules import comparison, model
-from r0.modules.model.lib.preprocessing import pack
+from r0.modules.model import pack
 
 DOC = Path(__file__).parent
 

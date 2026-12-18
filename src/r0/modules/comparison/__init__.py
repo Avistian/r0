@@ -9,12 +9,14 @@ from .lib.arena_queries import write_arena_queries as write_arena_queries
 from .lib.arena_scores import arena_summary as arena_summary
 from .lib.arena_scores import evaluate_arena as evaluate_arena
 from .lib.arena_scores import evaluate_arena_table as evaluate_arena_table
+from .lib.arena_scores import top_label_ece as top_label_ece
 from .lib.contracts import Predictor as Predictor
 from .lib.execution import environment as environment
 from .lib.execution import run_process as run_process
 from .lib.external import ExternalPredictor as ExternalPredictor
 from .lib.prediction import predict as predict
 from .lib.prediction import prediction_worker as prediction_worker
+from .lib.predictors import Baseline as Baseline
 from .lib.predictors import Unsupported as Unsupported
 from .lib.predictors import recipe as recipe
 from .lib.prepare import prepare as prepare
