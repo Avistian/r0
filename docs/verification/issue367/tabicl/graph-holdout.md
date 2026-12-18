@@ -246,10 +246,14 @@ development comparison determines the recommendation.
 Set `RUN` to the final segment directory of each condition. Keep
 the released-model and original-control results from the earlier
 checks. For the all-graph condition use `mix=typed`.
+Use `imports` from the [archive guide](archive-pins.md) for the frozen
+generator. A new generator import can change a source digest even
+when the graph bytes have not changed. The first verification of the
+History and Nine-wide mix stopped on that check. The replay used
+the original revision and verified the files before scoring.
 
 ```bash
-export PYTHONPATH="$PWD/scripts/mixture366:$PWD/scripts:$PWD/src"
-python "$doc/score_graphs.py" --root "$OUT" --run "$RUN" \
+PYTHONPATH="$imports" python -BP "$doc/score_graphs.py" --root "$OUT" --run "$RUN" \
   --label "paper-v2-$mix-$letter" --out "$OUT/held-paper-v2-$mix-$letter.json"
 ```
 
@@ -258,7 +262,7 @@ With both seeds present for every condition, reproduce the comparisons.
 ```bash
 for check in contrast overlap
 do
-  python "$doc/graph_$check.py" --root "$OUT" \
+  PYTHONPATH="$imports" python -BP "$doc/graph_$check.py" --root "$OUT" \
     --families released paper-v2-{10000,typed,blend,more,pair,search} \
     --out "$OUT/graph-$check-matched.json"
 done
@@ -270,3 +274,36 @@ coexist with worse transfer to real datasets. Permuting categorical
 values across queries tests sensitivity to those values, including
 their relationships with other features. It cannot by itself show
 that a particular encoder is better.
+
+## What did the six recipes learn on fresh graphs?
+
+The [paired results](graph-contrast-matched.json) and
+[overlap audit](graph-overlap-matched.json) cover twelve final
+checkpoints and one frozen reference. The first four columns report
+skill on 192 synthetic tables, with 64 per task. The next column uses
+the 146 tables without a query that exactly matches a labeled row.
+The last shows the drop in skill after shuffling categories on the
+144 tables that have them.
+
+| Training data | All | Binary | Multiclass | Regression | No matches | Shuffle drop |
+|---|---:|---:|---:|---:|---:|---:|
+| Original equal | .40644 | .42265 | .29205 | .50463 | .36705 | .27907 |
+| All graphs | .41712 | .44765 | .29095 | .51276 | .37392 | .25616 |
+| Matched equal | .41635 | .45207 | .29305 | .50395 | .37754 | .26171 |
+| Native-heavy | .42153 | .45616 | .29594 | .51249 | .38015 | .26483 |
+| History + Nine-wide | .41812 | .44869 | .29523 | .51043 | .37892 | .25945 |
+| Search challenger | .42084 | .45274 | .29833 | .51144 | .38079 | .26838 |
+| Released TabICLv2 | .51670 | .56004 | .38407 | .60598 | .49169 | .22467 |
+
+Relative to the original control the challenger gains .01439 with a
+paired 95% interval of [.00695, .02187]. On the 146 tables without
+matches, it gains .01374 [.00680, .02169]. Relative to graph-only
+training, the respective gains are .00372 [−.00295, .00979] and
+.00687 [.00262, .01120]. All intervals here are descriptive.
+
+Native-heavy leads on all 192 graphs by .00069 over the challenger.
+On the subset without matches, the challenger leads by .00064.
+Both mixed recipes look promising here. The much larger difference
+between all-graph training and the challenger on
+[real development tasks](matched-results.md) illustrates why the
+choice depends on transfer.

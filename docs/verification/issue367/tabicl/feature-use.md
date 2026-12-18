@@ -137,6 +137,38 @@ This is an exploratory test of how the fitted model uses its inputs.
 It cannot attribute changes to one part of a recipe. The responses to
 either intervention have no role in the [decision rule](matched-plan.md).
 
+## Results on the four mixed recipes
+
+The [matched analysis](feature-study-matched.json) checks all thirteen
+predictors and reproduces the earlier five. Each entry is the loss of
+skill when we remove information at prediction time. The two columns
+use different sets of datasets. The common constant and the test
+queries stay fixed within each comparison.
+
+| Training data | Shuffle categorical values on 33 datasets | Use 768 of 3,072 labels on 29 datasets |
+|---|---:|---:|
+| Original equal | .20240 | .02504 |
+| All graphs | .19079 | .01765 |
+| Matched equal | .19824 | .02503 |
+| Native-heavy | .19687 | .02238 |
+| History + Nine-wide | .19843 | .02241 |
+| Search challenger | .20115 | .02240 |
+| Released TabICLv2 | .26063 | .05447 |
+
+With the search challenger, shuffling categorical values reduced skill
+on 29 of 33 datasets for both seeds. The mean drop was .20115, with a
+paired 95% interval of [.10653, .30633]. Reducing the labeled context
+hurt both seeds on 21 of 29 datasets. The mean drop was .02240
+[.01315, .03298]. Both tests give evidence that the predictor uses
+these inputs.
+
+Compared with the original control, the differences in the size of
+these drops were −.00125 [−.00806, .00555] and −.00264
+[−.01190, .00410]. The challenger saw many more categorical columns
+in training, yet its measured dependence on them did not clearly
+increase. The training mixture also changed other properties. Use a
+controlled encoding comparison to isolate that question.
+
 ## Local reproduction
 
 Use the checkpoints and development table paths from the
