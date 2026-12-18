@@ -100,7 +100,10 @@ def check(run, pool, condition="nominal-v1"):
     result = dict(
         revision=app["revision"],
         measurement=measurement,
-        width=max(r["active"] for r in plan["training"]),
+        width=max(
+            r["active"]
+            for r in (read(pool / "index.json") if "graph_index" in settings else plan["training"])
+        ),
         history=events,
         modeled_usd=submission["modeled_usd"],
         measured_after_step=start,

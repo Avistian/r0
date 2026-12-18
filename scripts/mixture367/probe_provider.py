@@ -145,8 +145,10 @@ def wait_for_result(call, connection_error, deadline):
             delay = min(15, delay * 2)
 
 
-def submit(plan, audit, out):
+def submit(plan, audit, out, *, typed_archive=None):
     """Execute one approved plan, with no automatic retries or extra GPU workers."""
+    if ("typed_archive_sha256" in plan) != (typed_archive is not None):
+        raise ValueError("unexpected synthetic archive")
     modal = importlib.import_module("modal")
     environment = plan["environment"]
     mounts = {}
@@ -257,9 +259,14 @@ def submit(plan, audit, out):
         subprocess.run(
             ["git", "archive", f"--output={archive}", revision, *source], cwd=ROOT, check=True
         )
+        image = _image(modal, archive)
+        if typed_archive is not None:
+            from . import typed_remote
+
+            image = typed_remote.attach(image, typed_archive, Path(scratch), plan)
         run = app.function(
             name="train",
-            image=_image(modal, archive),
+            image=image,
             serialized=True,
             include_source=False,
             volumes=mounts,

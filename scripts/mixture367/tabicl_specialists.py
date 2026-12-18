@@ -17,6 +17,7 @@ def add_arguments(parser):
     parser.add_argument("--loss-recipe", choices=["v2"])
     parser.add_argument("--target-policy", choices=["binary-v1"])
     parser.add_argument("--support-screen", choices=["exact-v1", "windows-v1"])
+    parser.add_argument("--graph-index", help="SHA-256 of the fixed synthetic graph index")
     parser.add_argument("--table-batch-columns", type=int)
     parser.add_argument(
         "--segment-steps",

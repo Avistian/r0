@@ -1,0 +1,194 @@
+"""An offline provider test for the fixed, synthetic graph comparison."""
+
+import hashlib
+import json
+import shlex
+import sys
+from decimal import Decimal
+from importlib import import_module
+from pathlib import Path
+from types import ModuleType
+from unittest.mock import Mock
+
+import pytest
+
+
+@pytest.fixture
+def launch(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> tuple[ModuleType, ModuleType, Path]:
+    scripts = Path(__file__).parents[2] / "scripts"
+    monkeypatch.setattr(sys, "path", [str(scripts), *sys.path])
+    probe = import_module("mixture367.modal_reference")
+    typed = import_module("mixture367.typed_remote")
+    src = tmp_path / "synthetic.zip"
+    data = b"synthetic test data"
+    src.write_bytes(data)
+    pins = dict(
+        archive=hashlib.sha256(data).hexdigest(),
+        index="b" * 64,
+        size=len(data),
+        files=10160,
+    )
+    path = tmp_path / "pins.json"
+    path.write_text(json.dumps(pins))
+    monkeypatch.setattr(typed, "PINS", typed.read_pins(path))
+    monkeypatch.setattr(probe, "CONDITIONS", tuple(set(probe.CONDITIONS) | set(typed.BASES)))
+    return probe, typed, src
+
+
+@pytest.mark.parametrize("letter", ["a", "b"])
+def test_match_the_original_training_spec_and_budget(
+    launch: tuple[ModuleType, ModuleType, Path], letter: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    probe, typed, _ = launch
+    schedule = import_module("mixture367.typed_schedule")
+    control = probe.spec(f"v2-10000-{letter}")
+    settings = probe.spec(f"v2-typed-{letter}")
+    assert settings == {
+        **control,
+        "mixture": schedule.VERSION,
+        "graph_index": typed.PINS["index"],
+        "segment_steps": 5000,
+    }
+    inputs = dict(publications=dict(typed=typed.PINS["index"], **schedule.MONITORS))
+    audit = dict(
+        spec=settings, schedule=inputs, schedule_sha256="plan", distinct_training_tables=10000
+    )
+    for start in (0, 5000, 9000):
+        current = dict(audit, continuation=dict(step=start)) if start else audit
+        plan, raw = probe.plan_run(current, "revision", False)
+        assert plan["mode"] == "DRY_RUN"
+        assert plan["read_only"] == {}
+        assert plan["typed_archive_sha256"] == typed.PINS["archive"]
+        assert plan["updates"] == min(5000, 10000 - start)
+        assert plan["segment"]["start_step"] == start
+        assert plan["distinct_training_tables"] == 10000
+        assert plan["timeout"] == 2100
+        assert plan["seconds"] == 1800
+        assert 0 < Decimal(plan["modeled_usd"]) < 2
+        assert json.loads(raw) == current
+    with pytest.raises(ValueError, match="unexpected"):
+        probe.plan_run(dict(audit, spec=dict(settings, graph_index="d" * 64)), "revision", True)
+    with pytest.raises(ValueError, match="publication"):
+        probe.plan_run(dict(audit, schedule=dict(publications={"unknown": "x"})), "revision", True)
+    training = import_module("mixture367.tabicl_train")
+    run = Mock()
+    monkeypatch.setattr(training, "run", run)
+    reference = import_module("mixture367.tabicl_reference")
+    monkeypatch.setattr(sys, "argv", shlex.split(reference.command(settings))[2:])
+    training.main()
+    assert run.call_args.args[2] == settings
+
+
+def test_fail_before_account_check_and_reservation_for_any_other_bytes(
+    launch: tuple[ModuleType, ModuleType, Path], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    probe, typed, src = launch
+    reserve, account, preflight = Mock(), Mock(), Mock()
+    monkeypatch.setattr(probe.modal_probe, "reserve", reserve)
+    monkeypatch.setattr(probe, "personal_account", account)
+    monkeypatch.setattr(probe, "preflight", preflight)
+    monkeypatch.setenv("I_APPROVED_PAID_RUN", "yes")
+    flags = ["--pool", "x", "--execute-paid-run", "--personal-workspace", "example"]
+    with pytest.raises(ValueError, match="archive"):
+        probe.main([*flags, "--condition", "v2-typed-a"])
+    flags.extend(["--typed-archive", str(src)])
+    with pytest.raises(ValueError, match="archive"):
+        probe.main([*flags, "--condition", "v2-10000-a"])
+    typed.check("v2-typed-a", src)
+    src.write_bytes(b"X" * typed.PINS["size"])
+    with pytest.raises(ValueError, match="digest"):
+        probe.main([*flags, "--condition", "v2-typed-a"])
+    preflight.assert_not_called()
+    account.assert_not_called()
+    reserve.assert_not_called()
+
+
+def test_stage_only_a_second_verified_copy_and_check_remote_schedule(
+    launch: tuple[ModuleType, ModuleType, Path], tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    probe, typed, src = launch
+    schedule = import_module("mixture367.typed_schedule")
+    bundle = import_module("mixture367.typed_bundle")
+    settings = probe.spec("v2-typed-a")
+    audit = dict(
+        spec=settings,
+        schedule=dict(publications=dict(typed=typed.PINS["index"], **schedule.MONITORS)),
+        schedule_sha256="plan",
+        distinct_training_tables=10000,
+    )
+    plan, _ = probe.plan_run(audit, "revision", True)
+    image = Mock()
+    scratch = tmp_path / "scratch"
+    scratch.mkdir()
+    new = typed.attach(image, src, scratch, plan)
+    assert new is image.add_local_file.return_value
+    image.add_local_file.assert_called_once_with(scratch / "graph.zip", remote_path=typed.REMOTE)
+    assert (scratch / "graph.zip").read_bytes() == src.read_bytes()
+    image.reset_mock()
+    with pytest.raises(ValueError, match="unexpected"):
+        typed.attach(image, src, tmp_path, dict(plan, typed_archive_sha256="x"))
+    src.write_bytes(b"Y" * typed.PINS["size"])
+    with pytest.raises(ValueError, match="digest"):
+        typed.attach(image, src, tmp_path, plan)
+    image.add_local_file.assert_not_called()
+    stage, manifest = Mock(), Mock(return_value=audit["schedule"])
+    monkeypatch.setattr(bundle, "stage", stage)
+    monkeypatch.setattr(schedule, "manifest", manifest)
+    typed.stage(tmp_path, audit)
+    stage.assert_called_once_with(
+        Path(typed.REMOTE), tmp_path, typed.PINS["index"], typed.PINS["archive"]
+    )
+    manifest.return_value = {"different": "order"}
+    with pytest.raises(ValueError, match="different"):
+        typed.stage(tmp_path, audit)
+
+
+def test_typed_condition_requires_both_pins(
+    launch: tuple[ModuleType, ModuleType, Path], tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _, typed, _ = launch
+    path = tmp_path / "new.json"
+    assert typed.read_pins(path) is None
+    for changes in (dict(index=""), dict(files=10159), dict(size=0), dict(archive="../x")):
+        path.write_text(json.dumps(dict(typed.PINS, **changes)))
+        with pytest.raises(ValueError, match="pin"):
+            typed.read_pins(path)
+    monkeypatch.setattr(typed, "PINS", None)
+    with pytest.raises(ValueError, match="pin"):
+        typed.check("v2-typed-a", tmp_path)
+
+
+def test_distinct_source_check_includes_the_held_out_monitors(
+    launch: tuple[ModuleType, ModuleType, Path], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    probe, typed, _ = launch
+    schedules = import_module("mixture367.mixture_schedule")
+    graphs = import_module("mixture367.typed_schedule")
+    windows = import_module("mixture367.training_windows")
+    cfg = probe.spec("v2-typed-a")
+    rows = [
+        {
+            "identity": f"i{j}",
+            "source_sha256": f"s{j}",
+            "sha256": f"p{j}",
+            "task_type": ("binary", "multiclass", "regression")[j % 3],
+        }
+        for j in range(10160)
+    ]
+    held = dict(validation=rows[10000:10064], balanced_validation=rows[10064:])
+    pins = {k: schedules.digest(v) for k, v in held.items()}
+    monkeypatch.setattr(graphs, "MONITORS", pins)
+    plan = dict(
+        publications=dict(typed=typed.PINS["index"], **pins),
+        training=windows.expand(rows[:10000], cfg["seed"]),
+        test=list[str](),
+        **held,
+    )
+    result = typed.summary(plan, cfg)
+    assert result["distinct_training_tables"] == 10000
+    assert result["schedule_sha256"] == schedules.digest(plan)
+    for key in ("identity", "source_sha256", "sha256", "task_type"):
+        changed = [dict(rows[0], **{key: rows[10000][key]}), *rows[1:10000]]
+        invalid = dict(plan, training=windows.expand(changed, cfg["seed"]))
+        with pytest.raises(ValueError, match="overlapping"):
+            typed.summary(invalid, cfg)

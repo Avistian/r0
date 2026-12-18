@@ -12,7 +12,7 @@ import uuid
 from decimal import Decimal
 from pathlib import Path
 
-from . import modal_probe, probe_provider, reference_resume
+from . import modal_probe, probe_provider, reference_resume, typed_remote
 
 ROOT = modal_probe.ROOT
 V2_SEEDS = {"v2-896-a": 36701, "v2-896-b": 36702}
@@ -44,6 +44,7 @@ CONDITIONS = (
     *LONGER,
     *TREATMENTS,
     *WINDOWS,
+    *(typed_remote.BASES if typed_remote.PINS else ()),
 )
 
 
@@ -52,6 +53,8 @@ def spec(condition="nominal-v1"):
 
     if condition not in CONDITIONS:
         raise ValueError("unexpected transformer probe condition")
+    if condition in typed_remote.BASES:
+        return typed_remote.recipe(spec(typed_remote.BASES[condition]))
     if condition in WINDOWS:
         base, mixture = WINDOWS[condition]
         settings = spec(base)
@@ -145,11 +148,13 @@ def preflight(pool, condition="nominal-v1"):
 
     settings = spec(condition)
     plan = schedules.manifest(pool, settings, progress=True)
-    summary = summarize(plan, settings)
+    graph = condition in typed_remote.BASES
+    windows = condition in WINDOWS or graph
+    summary = typed_remote.summary(plan, settings) if graph else summarize(plan, settings)
     # Verify the full query vocabulary and every actual payload before reserving a GPU.
     counts = Counter()
     rows = plan["training"]
-    if condition in WINDOWS:
+    if windows:
         examples = training_windows.preflight(rows, pool, settings, sample)
     else:
         examples = (
@@ -157,7 +162,7 @@ def preflight(pool, condition="nominal-v1"):
             for i, r in enumerate(rows)
         )
     for i, (position, view, labels) in enumerate(examples, 1):
-        if condition in TREATMENTS or condition in WINDOWS:
+        if condition in TREATMENTS or windows:
             view, labels = training_view(view, labels, position, settings)
             if view.classes and set(labels) - set(view.classes):
                 raise ValueError("training target outside generated vocabulary")
@@ -167,7 +172,7 @@ def preflight(pool, condition="nominal-v1"):
     for r in plan["validation"] + plan.get("balanced_validation", []):
         sample(pool, r, settings["context"], settings["queries"])
     result = dict(schedule=plan, schedule_sha256=summary["schedule_sha256"], spec=settings)
-    if condition in WINDOWS:
+    if windows:
         result["distinct_training_tables"] = summary["distinct_training_tables"]
     if counts:
         result["training_views"] = dict(counts)
@@ -186,6 +191,11 @@ def plan_run(audit, revision, execute):
     report = json.dumps(audit, sort_keys=True, separators=(",", ":")).encode()
     digest = hashlib.sha256(report).hexdigest()
     cmd = shlex.join(["python", "-m", "mixture367.modal_reference", "--worker", digest])
+    inputs = (
+        typed_remote.plan_inputs(audit)
+        if "graph_index" in settings
+        else dict(read_only={f"r0-367-pool-{a}": f"/mnt/s1/{a}" for a in modal_probe.ARMS})
+    )
     return dict(
         mode="EXECUTE_REQUESTED" if execute else "DRY_RUN",
         builder="2025.06",
@@ -212,7 +222,7 @@ def plan_run(audit, revision, execute):
         timeout=timeout,
         startup_timeout=modal_probe.STARTUP,
         scaledown_window=modal_probe.COOLDOWN,
-        read_only={f"r0-367-pool-{a}": f"/mnt/s1/{a}" for a in modal_probe.ARMS},
+        **inputs,
         evidence_volume="r0-367-evidence",
         benchmark_timeout=None,
         artifact_reserve_usd=str(artifacts),
@@ -344,7 +354,10 @@ def worker(expected):
             f"stage=training segment={start_step + 1}-{end} total={settings['steps']}", flush=True
         )
     partial = end < settings["steps"]
-    stage(Path("/mnt/s1"), pool, audit["schedule"], skip_tables=skipped)
+    if "graph_index" in settings:
+        typed_remote.stage(pool, audit)
+    else:
+        stage(Path("/mnt/s1"), pool, audit["schedule"], skip_tables=skipped)
     ready = time.monotonic()
     print(f"stage=staging seconds={ready - started:.3f} {memory_fields(16)}", flush=True)
     # A fresh run reconstructs the plan from staged data. A continuation verifies
@@ -389,6 +402,7 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument("--condition", choices=CONDITIONS, default="nominal-v1")
     parser.add_argument("--pool", type=Path)
+    parser.add_argument("--typed-archive", type=Path, help="Pinned synthetic graph bundle only")
     parser.add_argument(
         "--continue-from",
         type=Path,
@@ -418,6 +432,7 @@ def main(argv=None):
         parser.error("supply exactly one of --pool and --continue-from")
     if args.continue_from and not args.ledger:
         parser.error("--continue-from requires the shared --ledger")
+    typed_remote.check(args.condition, args.typed_archive)
     revision = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
     audit = (
         reference_resume.prepare(args.continue_from, args.ledger, spec(args.condition))
@@ -445,7 +460,8 @@ def main(argv=None):
     previous = os.environ.get("MODAL_IMAGE_BUILDER_VERSION")
     os.environ["MODAL_IMAGE_BUILDER_VERSION"] = plan["builder"]
     try:
-        probe_provider.submit(plan, raw, args.out)
+        extra = {"typed_archive": args.typed_archive} if args.typed_archive else {}
+        probe_provider.submit(plan, raw, args.out, **extra)
     finally:
         if previous is None:
             os.environ.pop("MODAL_IMAGE_BUILDER_VERSION", None)

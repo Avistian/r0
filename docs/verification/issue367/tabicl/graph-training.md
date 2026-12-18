@@ -101,8 +101,9 @@ done
 ```
 
 The [local runner](train_candidate.py) also supports `--resume` from
-its own validated checkpoint. Only this offline runner selects the
-new publication. None of the paid launcher conditions change.
+its own validated checkpoint. The separate [bounded paper-size trial](graph-probe.md)
+requires an exact publication and bundle pin before a dry run can succeed.
+The existing S1 conditions keep their original inputs and resource limits.
 Use the [second-scale evaluation commands](second-scale.md) with
 `mix=typed` for `tabicl_panel` and `tabicl_transfer`. Keep the two
 seed predictions separate and the private query reports local.
