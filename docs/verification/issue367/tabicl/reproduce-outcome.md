@@ -94,6 +94,42 @@ python "$DOC/course_gap.py" "$OUT/matched-scores.csv" \
   --sha256 "$CSV_SHA256" --out "$OUT/reference-gap.json"
 ```
 
+### 5. Check the choice on the second synthetic draw
+
+Keep the six original scores fixed. Follow the [repeat plan](context-replication-plan.md)
+and [checkout guide](archive-pins.md) for the alternative draw and
+the two schedules. Use the same step-zero and 500-step training
+checks. Verify the 5,000- and 10,000-update exports on the original
+development panel and save the two trajectory receipts in the same
+study directory. A missing seed, schedule or prior comparison is a
+reason to report the repeat as incomplete.
+
+Run [the follow-up scorer](repeat_results.py) only with the verified
+export files and a complete original study. For this repeat the
+selection receipt has the following digest.
+
+```sh
+DRAW=8e295c2f83f70f7704dbf9501a318652dc0fef4e2c39c5cf843e6c095bdd1991
+echo "$DRAW  $OUT/repeat/selection.json" | sha256sum --check
+python -BP "$DOC/repeat_results.py" --root "$OUT" --repeat "$OUT/repeat" \
+  --tables "$TABLES" --reference "$BASE/reference.json" --study "$STUDY" \
+  --digest "$DRAW" --seal "$SEAL" --out "$OUT/repeat/repeat-results.json" \
+  --errors "$OUT/repeat/repeat-errors.csv"
+sha256sum "$OUT/repeat/repeat-results.json" "$OUT/repeat/repeat-errors.csv"
+```
+
+The check replays the original control and the selected mixture
+on the private queries and compares them with the published results.
+It reports the second draw's two checkpoints separately. To repeat
+the arithmetic without any private data, use the two anonymous CSV
+files and [the offline reader](course_repeat.py) in the instructor
+pack. The main question is whether both seeds beat their matching
+controls and the three task means stay within the specified guard.
+Review the comparison with the first draw too. The repeat shares
+many training sources and all development datasets with the first
+experiment. A second positive result still cannot establish a win
+on a new population.
+
 ## A practical workshop
 
 Build the [student materials](course_lab.py) only from a complete,

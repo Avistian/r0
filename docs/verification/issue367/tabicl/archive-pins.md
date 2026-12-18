@@ -18,8 +18,45 @@ always pair models by the seed recorded in their schedules.
 | Original control | `55643782b014c26bebe6be00b9966bcdb5460da6` |
 | All new graphs | `f82c36edadb566b916092193e48933121b97cb49` |
 | Three matched draws and synthetic challenger | `4709674e9abde87801ae41ed57d2423f78995f1e` |
+| Context-only repeat of the selected policy | `03efa5b8d96b114ea18b10220142b0e210c959dd` |
 
-Subsequent code review added [interruption recovery](checkpoint-recovery.md),
+### Did the repeat change the training method?
+
+For the first search draw and the repeat, compare the code that computes
+each update before comparing scores. The following command must produce
+an empty diff from the repository root.
+
+```sh
+first=4709674e9abde87801ae41ed57d2423f78995f1e
+second=03efa5b8d96b114ea18b10220142b0e210c959dd
+git diff --exit-code "$first" "$second" -- src/r0/modules/model/lib \
+  scripts/mixture367/tabicl_batches.py scripts/mixture367/tabicl_optimization.py \
+  scripts/mixture367/mixture_schedule.py scripts/mixture367/training_windows.py \
+  scripts/mixture367/typed_schedule.py scripts/mixture367/blend_schedule.py \
+  scripts/mixture367/mixture_validation.py
+```
+
+Also compare `tabicl_train.py` and `tabicl_specialists.py` under
+`scripts/mixture367`. Their diffs are nonempty. The repeat stages the
+checkpoint, metrics and inference weights to recover from interruptions.
+The training loop from the first optimizer step through the stopping
+condition is unchanged. The episode reader, loss functions, predictor
+construction and gradient clipping also match. These checks cover source
+code. Two GPU runs can differ numerically even on the same inputs.
+
+The original control is a different comparison. Its two seeds use
+different draws, the original task frequencies and the original class
+order. Within the five corrected recipes the class permutation for
+each training slot is fixed. Exactly 1,708 of 3,334 binary tables and
+3,250 of 3,333 multiclass tables receive a nonidentity permutation.
+Each table has four training views. To reproduce the counts, read a
+seed's `tables` list in the compact schedule and compare each
+`class_order` with its sorted version. The original control has no
+such field. A gain over that control can reflect any of these changes.
+
+### Other revision differences
+
+After the primary runs, code review added [interruption recovery](checkpoint-recovery.md),
 moved clients to public module entry points, shared the class-preserving
 support selection between the learner and tree screen, and isolated the
 upstream CPU random generators. Keep those changes distinct from the
