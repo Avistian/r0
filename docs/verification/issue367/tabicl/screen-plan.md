@@ -12,6 +12,9 @@ or use the protected reporting split.
 
 ## When the learner is informative
 
+The [control results](window-results.md) and [three checks](readiness-10000.json)
+meet the following criteria on both seeds.
+
 Before training the new source blends, check the unchanged four-source
 baseline after 10,000 updates. Both seeds must beat linear and five-neighbor
 prediction on 48 local development datasets. On 192 independent synthetic

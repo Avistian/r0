@@ -1,0 +1,204 @@
+"""Link every charged segment, retained checkpoint, training count and CPU replay."""
+
+import argparse
+import json
+from decimal import Decimal
+from pathlib import Path
+
+from context_study import TASKS, read
+from encoding_study import save
+from mixture367 import mixture_schedule as schedules
+from mixture367 import modal_reference, reference_resume, tabicl_train
+from paper_learning import SEEDS, comparable, start
+from verify_capacity import validation_steps
+
+
+def tag(condition, step):
+    base = f"paper-{condition}"
+    return base if step == modal_reference.spec(condition)["steps"] else f"{base}-step-{step}"
+
+
+def trajectory(events, prior, spec, counts, stop):
+    if (
+        events[: len(prior)] != prior
+        or len(events) <= len(prior)
+        or [e["step"] for e in events] != [s for s in validation_steps(spec) if s <= stop]
+        or events[-1]["step"] != stop
+    ):
+        raise ValueError("the saved curve diverged across reservations")
+    result = []
+    for event in events:
+        step = event["step"]
+        score = event["balanced_validation"]
+        if (
+            event["tables"] != step * spec["batch"]
+            or event["query_targets"] != event["tables"] * spec["queries"]
+            or event["training_counts"] != (counts[str(step)] if step else {})
+            or event["training_precision"] != spec["precision"]
+            or score.get("tables") != 96
+            or set(score["task"]) != set(TASKS)
+        ):
+            raise ValueError("incomplete or inconsistent history")
+        result.append(dict(step=step, macro=score["macro"], **score["task"]))
+    return result
+
+
+def confirmed(root, condition, run, history, span):
+    end = span["end_step"]
+    measurement = read(run / "measurement.json")
+    verified = read(root / f"{tag(condition, end)}-capacity.json")
+    cpu = verified["cpu_balanced"]
+    manifest = read(run / "manifest.json")
+    if (
+        verified["measurement"] != measurement
+        or history != verified["history"]
+        or verified["manifest"] != manifest
+        or end != history[-1]["step"]
+        or measurement["start_step"] != span["start_step"]
+        or measurement["steps"] != end
+        or not comparable(cpu, history[-1]["balanced_validation"])
+        or any(reference_resume.digest(run / k) != v for k, v in manifest.items())
+    ):
+        raise ValueError("changed segment or CPU evidence")
+    keys = (
+        "fingerprint",
+        "gpu",
+        "measured_tables",
+        "staging_seconds",
+        "seconds",
+        "tables_per_second",
+        "peak_gib",
+    )
+    return dict(cpu_replay=cpu["macro"], **{k: measurement[k] for k in keys})
+
+
+def failed_submissions(run, entries, plan, seen):
+    """Include the full reservation even when the provider rejected the call."""
+    audit = plan["audit_sha256"]
+    attempts = [entry for entry in entries if entry.get("audit_sha256") == audit]
+    failures = []
+    for path in sorted(run.parent.glob("no-call-*")):
+        entry = read(path / "submission.json")
+        if entry["audit_sha256"] != audit:
+            continue
+        key = entry["evidence_key"]
+        log = (path / "submit.log").read_text()
+        app = read(path / "app.json")
+        if (
+            (path / "call.json").exists()
+            or "stage=result waiting" in log
+            or "call = run.spawn(" not in log
+            or "ConflictError: The app is stopped or disabled" not in log
+            or app["app_id"] not in log
+            or app["revision"] != plan["revision"]
+            or attempts.count(entry) != 1
+            or any(entry[k] != v for k, v in plan.items())
+            or key in seen
+        ):
+            raise ValueError("unverified failed submission")
+        failures.append(dict(start=plan["segment"]["start_step"], modeled_usd=entry["modeled_usd"]))
+        seen.add(key)
+    if len(attempts) != 1 + len(failures):
+        raise ValueError("unaccounted reservation for this training segment")
+    return failures
+
+
+def study(root, ledger, condition, stop):
+    settings = modal_reference.spec(condition)
+    if stop <= 0 or stop > settings["steps"] or stop % settings["segment_steps"]:
+        raise ValueError("expected an exported segment boundary")
+    letter = condition.split("-")[-1]
+    inputs = read(root / f"paper-{condition}-windows.json")
+    entries = list(map(json.loads, ledger.read_text().splitlines()))
+    run = root.parent / f"paper-{condition}"
+    receipts = []
+    failures = []
+    seen = set()
+    prior = []
+    expected = None
+    budget = Decimal(0)
+    while True:
+        planned = (run / "measurement.json").is_file()
+        folder = run if planned else run / "interrupted"
+        submission = read(run / "submission.json")
+        key = submission["evidence_key"]
+        app = read(run / "app.json")
+        revision = app["revision"]
+        audit = read(folder / "audit.json")
+        plan, raw = modal_reference.plan_run(audit, revision, True)
+        if (
+            submission not in entries
+            or sum(r.get("evidence_key") == key for r in entries) != 1
+            or any(submission[k] != v for k, v in plan.items())
+            or not 0 < Decimal(plan["modeled_usd"]) < 2
+            or key in seen
+            or audit["spec"] != settings
+            or audit["training_views"] != inputs["coverage"]
+            or audit["schedule_sha256"] != inputs["schedule_sha256"]
+            or audit["schedule_sha256"] != schedules.digest(audit["schedule"])
+            or tabicl_train.training_order(audit["schedule"]["training"])
+            != inputs["training_order"]
+            or inputs["seed"] != SEEDS[letter]
+            or raw != (folder / "audit.json").read_bytes()
+            or (expected is not None and audit != expected)
+            or (expected is None and "continuation" in audit)
+            or (receipts and revision != receipts[0]["revision"])
+        ):
+            raise ValueError("unmatched submission, preflight or checkpoint parent")
+        seen.add(key)
+        if "continuation" in audit:
+            failures.extend(failed_submissions(run, entries, plan, seen))
+        budget += Decimal(plan["modeled_usd"])
+        events = list(map(json.loads, (folder / "metrics.jsonl").read_text().splitlines()))
+        step = events[-1]["step"]
+        span = plan["segment"]
+        if not span["start_step"] < step <= span["end_step"] <= stop:
+            raise ValueError("invalid or unproductive reservation")
+        curve = trajectory(events, prior, settings, inputs["training_counts"], step)
+        receipt = dict(
+            revision=revision,
+            start=span["start_step"],
+            end=step,
+            planned=planned,
+            modeled_usd=plan["modeled_usd"],
+        )
+        if planned:
+            receipt.update(confirmed(root, condition, run, events, span))
+        receipts.append(receipt)
+        if step == stop and planned:
+            break
+        if not planned and step == span["end_step"]:
+            raise ValueError("missing inference export at boundary")
+        expected = reference_resume.prepare(run, ledger, settings)
+        prior = events
+        run = run / "continuation"
+    initial = start(root, letter, settings, events[0])
+    exports = [r["fingerprint"] for r in receipts if r["planned"]]
+    if len(set(exports + [initial])) != 1 + stop // settings["segment_steps"]:
+        raise ValueError("missing or duplicate weights")
+    budget += sum(Decimal(item["modeled_usd"]) for item in failures)
+    return dict(
+        diagnostic_only=True,
+        seed=settings["seed"],
+        condition=condition,
+        steps=stop,
+        total_steps=settings["steps"],
+        initial=initial,
+        modeled_total_usd=str(budget),
+        schedule_sha256=inputs["schedule_sha256"],
+        balanced_validation_sha256=schedules.digest(audit["schedule"]["balanced_validation"]),
+        reservations=receipts,
+        rejected_submissions=failures,
+        curve=curve,
+    )
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--root", type=Path, required=True)
+    parser.add_argument("--ledger", type=Path, required=True)
+    parser.add_argument("--condition", choices=modal_reference.WINDOWS, required=True)
+    parser.add_argument("--stop", type=int, required=True)
+    parser.add_argument("--out", type=Path, required=True)
+    args = parser.parse_args()
+    save(args.out, study(args.root, args.ledger, args.condition, args.stop))

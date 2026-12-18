@@ -1,7 +1,9 @@
 # TabICLv2 architecture in r0
 
-Start with the [from-scratch learning curves](from-scratch.md) for the
-two-seed comparison on 48 development datasets. The [training input audit](task-mix.md)
+Start with the [10,000-step results](window-results.md) for the two-seed
+comparison on 48 development datasets and the [source comparison plan](screen-plan.md).
+The [shorter learning curves](from-scratch.md) track early progress.
+The [training input audit](task-mix.md)
 counts the actual binary, multiclass, regression and categorical examples.
 The [input experiments](task-results.md) compare changes to the task mix
 and feature encoding on the same examples.
@@ -55,7 +57,8 @@ columns, high cardinality, missingness and distribution shifts. See the
 | Shared parameters | 29,102,177 | 241,017 |
 
 The [implementation](../../../../src/r0/modules/model/lib/tabicl.py)
-projects overlapping triples of columns at circular offsets 0, 1 and 3.
+projects overlapping triples of columns at circular offsets 1, 2 and 4
+in the v2 layout. The earlier layout uses 0, 1 and 3.
 Only context cells receive target embeddings. Each column's inducing
 vectors read the labeled context, then both context and query cells read
 those summaries. The row transformer uses rotary positions along the
@@ -73,22 +76,27 @@ starts with zero final weights and bias, and the length scale starts near
 one. The head uses a two-layer MLP. A test zeros its final projection and
 checks that the classifier becomes uniform.
 
-The direct head accepts 2–10 classes. The softmax and cross-entropy exclude
-undeclared output slots. For regression the network trains on the original
-unsorted channels at levels 0.001 through 0.999 using summed pinball loss.
-The shared training loop divides this loss by 999 to balance it against
-classification. Point estimates average all decoded quantiles. The public
+The direct head accepts 2–10 classes. [The v2 training loss](../../../../scripts/mixture367/tabicl_specialists.py)
+uses cross-entropy on all ten logits. Inference limits the softmax to
+declared classes. Regression averages pinball losses on the original
+unsorted channels at levels 0.001 through 0.999. The earlier shared
+training loop uses cross-entropy on declared classes and divides summed
+pinball loss by 999. Point estimates average all decoded quantiles. The public
 quantiles are sorted. The implementation omits many-class ensembling and
 tail extrapolation. These are point and quantile predictions without
 calibration guarantees.
 
 The typed r0 packer uses context-only statistics, frequency-ranked retained
 categories and a neutral value for missing, rare and unseen categories. The
-implementation clips standardized inputs to ±10 and uses RoPE base 10,000.
+implementation clips standardized inputs to ±10 and uses RoPE base
+100,000 with the v2 layout and 10,000 with the earlier layout.
 The task-specific regression model uses bias-free layer normalization.
 The shared model retains normalization biases. These details, the CPU
-profile, Native training schedule and AdamW optimizer are local choices.
-No weights or source code from the upstream package were used.
+profile, Native training schedule and AdamW optimizer describe the earlier
+experiments. The new runs use separate predictors and the Muon training
+recipe. Every training run starts from fresh local parameters or resumes
+its own saved state. [The isolated reference](released.md) uses released
+weights for inference only.
 
 ## Use a task-specific predictor
 

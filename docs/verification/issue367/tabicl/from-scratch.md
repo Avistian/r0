@@ -1,5 +1,8 @@
 # How much does the paper-size transformer learn from scratch?
 
+The [10,000-step follow-up](window-results.md) passes the readiness checks
+on both seeds. This page records the earlier 2,500-step endpoint.
+
 **The 2,500-step model learns on both seeds. It clears 5-NN on average
 and is tied within uncertainty with a linear predictor.** On the same
 48 real development datasets it trails the released TabICLv2 predictor
