@@ -39,6 +39,15 @@ values again after packing the labeled targets reproduced every count
 in the last two columns. No window had a constant context. Neither
 audit changes the task, loss or sample membership.
 
+On the [full training draw](graph-limits-10000.json), 232 of 3,333
+regressions have just two distinct targets among the 3,072 labels.
+Of 13,332 windows, 1,012 (7.59%) have two and 2,284 (17.13%) have
+at most ten. No window is constant. The largest query deviation is
+2,882.54 standard deviations, using the corresponding context for
+normalization. Eleven of 3,412,992 queries exceed 100. All are finite.
+Report this tail separately. Choosing tasks by their query labels
+would compromise the comparison.
+
 ## Reproduce locally
 
 The [counting script](target_support.py) checks the source schedules

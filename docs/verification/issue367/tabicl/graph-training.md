@@ -83,6 +83,35 @@ sizes and in the numeric-code control. Count replacements among the
 10,000 assigned slots separately from the 32 unused addresses. All
 earlier results retain their original selection.
 
+### Results on the full draw
+
+The [assembly record](graph-receipt-10000.json) counts 39,223 proposals
+across 10,032 positions. The [assigned positions](graph-profile-10000.json)
+used 39,137 proposals, with 1,267 tables replaced to satisfy the diversity
+rule. This required 4,923 further proposals, already included in the
+totals. The 10,000 selected tables have 268,790 active predictors,
+including 92,300 categorical predictors. Three tables have only
+categorical columns, 7,497 have both kinds and 2,500 have none.
+There are 1,075 columns with more than 32 levels in the full support.
+The identity checks cover the original publications, two pilot draws
+and 192 separate development graphs.
+
+The [packing check](graph-values-10000.json) reads all 40,000 windows.
+Among 10,240,000 queries, 140,943 (1.38%) already have a matching
+feature row in their own raw support. Encoding increases that count to
+166,210 (1.62%). The learner sees 52,102 categorical query cells with a
+level absent from the corresponding support and 4,568 categorical
+columns that are constant within one support. Of 13,336 binary windows,
+4,332 have a minority below 20%. The 131 single-label classification
+query sets still have multiple classes in their supports.
+
+On all 3,333 multiclass tables, the [class adjacency measure](label-order.md)
+falls from .03074 before index permutation to .00168 after permutation
+(95% interval −.00350 to .00694). The [replay](label-order-fresh.json)
+checks each support and query label against the inverse index mapping.
+This result concerns class indices. No label was dropped or reassigned
+to another row.
+
 The [class-order check](label-order.md) identified a second issue in the
 revised pilot. Draw one independent permutation of the class vocabulary
 per assigned classification slot. Keep it across all four windows, both
