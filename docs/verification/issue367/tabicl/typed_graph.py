@@ -102,12 +102,25 @@ def reason(req, x, y):
 
 def generate(req):
     """Ask the pinned prior to generate categorical variables at their graph nodes."""
+    # The upstream package requires process-wide RNGs. Each worker samples one
+    # graph at a time. Save state before imports and restore even on rejection.
+    python_state = random.getstate()
+    numpy_state = np.random.get_state()  # noqa: NPY002
+    with torch.random.fork_rng(devices=[]):
+        try:
+            return _sample_prior(req)
+        finally:
+            random.setstate(python_state)
+            np.random.set_state(numpy_state)  # noqa: NPY002
+
+
+def _sample_prior(req):
     from tabicl.prior.graph_lib._base import Context, DatasetProperties, FeatureSpec
     from tabicl.prior.graph_lib._config import PriorConfig
     from tabicl.prior.graph_lib._dataset import RandomDataset
 
     np.random.seed(req.seed)  # noqa: NPY002 - external sampler consumes the global state
-    torch.manual_seed(req.seed)
+    torch.default_generator.manual_seed(req.seed)
     random.seed(req.seed)
     features = {f"x{i}": FeatureSpec(group="x", cat_size=k) for i, k in enumerate(req.levels)}
     features["y"] = FeatureSpec(group="y", cat_size=req.classes)

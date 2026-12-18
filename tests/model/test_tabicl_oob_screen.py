@@ -78,3 +78,18 @@ def test_context_screen_preserves_extreme_finite_features_before_the_tree_cast()
     assert np.isfinite(x).all()
     assert np.all(x[1] > x[0])
     assert screen.bootstrap_wins(x, y) == 200
+
+
+def test_oob_support_preserves_late_classes_and_rejects_short_contexts() -> None:
+    screen = import_module("mixture367.tabicl_filter")
+    values = np.arange(1024, dtype=float)[:, None]
+    tags = np.ones_like(values)
+    labels = ["a"] * 1023 + ["b"]
+    meta = {"classes": ["a", "b", "c"], "context_targets": labels}
+    x, y = screen.inputs(values, tags, meta)
+    assert x.shape == (768, 1)
+    assert x[-2, 0] == pytest.approx(766 / 1023)
+    assert x[-1, 0] == 1
+    np.testing.assert_array_equal(y.sum(0), [767, 1])
+    with pytest.raises(ValueError, match="invalid training support"):
+        screen.inputs(values, tags, dict(meta, context_targets=labels[:767]))

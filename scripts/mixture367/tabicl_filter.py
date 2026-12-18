@@ -7,7 +7,7 @@ the 768 training context rows. The model never sees a tree prediction.
 import numpy as np
 from sklearn.ensemble import ExtraTreesRegressor
 
-from .context_screen import archive_for, screen
+from .context_screen import archive_for, screen, support_indices
 
 CONTEXT = 768
 SEED = 36719
@@ -16,14 +16,7 @@ SEED = 36719
 def inputs(values, tags, meta):
     """The same class-preserving support as tabicl_train.sample, without query access."""
     labels = meta["context_targets"]
-    keep = set()
-    if meta["classes"]:
-        keep = {labels.index(k) for k in set(labels)}
-    for index in range(CONTEXT):
-        if len(keep) == CONTEXT:
-            break
-        keep.add(index)
-    indices = sorted(keep)
+    indices = support_indices(labels, meta["classes"], CONTEXT)
     x = values[indices].astype(np.float64)
     seen = tags[indices]
     if not np.isin(seen, (0, 1, 3)).all() or not np.isfinite(x).all():

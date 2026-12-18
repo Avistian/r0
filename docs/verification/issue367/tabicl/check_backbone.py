@@ -118,10 +118,12 @@ def translation(net):
 
 
 def check(task, profile, seed, width, *, perturb=False):
-    torch.manual_seed(seed)
     config = model.TabICLv2Config(v2_layout=True, profile=profile, task=task)
     net = model.TabICLv2(config, rng=torch.Generator().manual_seed(seed)).train()
-    ref = upstream(config)
+    # Only the external constructor consumes the default CPU generator.
+    with torch.random.fork_rng(devices=[]):
+        torch.default_generator.manual_seed(seed)
+        ref = upstream(config)
     mapping = translation(net)
     local = dict(net.named_parameters())
     remote = {k: v for k, v in ref.named_parameters() if v.requires_grad}
