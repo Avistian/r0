@@ -16,6 +16,30 @@ def cpu_scale(monkeypatch: pytest.MonkeyPatch) -> ModuleType:
     return import_module("scale_cpu")
 
 
+def test_binary_exposure_uses_the_classifiers_per_update_denominator(
+    cpu_scale: ModuleType,
+) -> None:
+    balance = import_module("batch_balance")
+    tasks = ["binary", "regression", "regression", "regression"]
+    tasks += ["binary", "multiclass", "multiclass", "multiclass"]
+    tasks += ["regression"] * 4
+    counts = balance.measure([{"task_type": t} for t in tasks])
+    assert counts["views"] == {"binary": 2, "multiclass": 3, "regression": 7}
+    assert counts["steps"] == {"classification": 2, "regression": 2}
+    assert counts["binary_only_steps"] == 1
+    assert counts["binary_with_multiclass_steps"] == 1
+    assert counts["binary_share_of_classification_views"] == pytest.approx(2 / 5)
+    assert counts["binary_share_of_classification_loss_weight"] == pytest.approx(1.25 / 2)
+    declared = [dict(task_type="multiclass" if t == "binary" else t) for t in tasks]
+    assert balance.measure(declared, tasks) == counts
+    with pytest.raises(ValueError, match="routing"):
+        balance.measure(declared, [*tasks[:1], "binary", *tasks[2:]])
+    with pytest.raises(ValueError, match="complete"):
+        balance.measure([{"task_type": t} for t in tasks[:-1]])
+    with pytest.raises(ValueError, match="task"):
+        balance.measure([{"task_type": t} for t in ["wrong", *tasks[1:]]])
+
+
 @pytest.mark.parametrize("mix", ["10000", "native45", "history-nine"])
 @pytest.mark.parametrize("letter", ["a", "b"])
 def test_second_scale_preserves_task_optimization_and_rows(

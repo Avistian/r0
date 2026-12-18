@@ -170,6 +170,42 @@ declare two labels. Both classes appear in every context window.
 The inventory counts only training blocks 86–93 and never uses query
 labels to choose the task or the class balance.
 
+## How much weight do binary tasks get?
+
+The [source comparison](screen-plan.md) uses 40,000 views per seed
+and two separate predictors. The classifier averages its loss over the
+classification views in each four-table batch. With a binary table and
+three regression tables, the binary table supplies the entire classifier
+loss. With a binary table and three multiclass tables, it supplies a
+quarter. Averaging this fraction over classifier updates gives the last
+column below. It describes the coefficients in the objective before
+gradient clipping and the optimizer. Individual gradients vary in size.
+
+The [replay](batch_balance.py) calls the original batch routing function
+and checks each divisor. It obtains effective tasks from the pinned
+context inventory, then checks the totals against the actual loaded
+views. [Both seeds](batch-balance.json) are shown in A / B order.
+
+| Source mix | Views marked binary on disk | Effective binary views | Classifier updates | Updates including binary | Binary loss weight |
+|---|---:|---:|---:|---:|---:|
+| Original | 560 / 544 | 3,612 / 3,480 | 9,816 / 9,812 | 3,132 / 3,027 | 14.32% / 13.75% |
+| 45% Native | 96 / 128 | 3,880 / 3,860 | 9,837 / 9,849 | 3,320 / 3,338 | 15.06% / 14.91% |
+| History and Nine-wide | 0 / 0 | 4,096 / 4,032 | 9,863 / 9,862 | 3,507 / 3,476 | 15.66% / 15.41% |
+
+The archived task field alone misses most binary examples. Changing
+source proportions supplies little additional binary weight. The
+[new graph draw](graph-training.md) requests two classes directly
+on 3,334 of 10,000 tables. The binary fraction among classification
+tables is therefore about half in that separate draw.
+
+After [replaying the training windows](replay-windows.md) and creating
+`window-inventory.jsonl`, use the shared analysis directory containing
+the input reports. Its parent holds the matching training runs.
+
+```bash
+python "$doc/batch_balance.py" --root "$OUT" --out "$OUT/batch-balance.json"
+```
+
 ## Reproduce the input counts
 
 Use an existing local S1 pool and downloaded synthetic run evidence.
