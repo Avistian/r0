@@ -312,6 +312,8 @@ def linked_upload(archive, scratch, plan):
             check_file(local, digest)
             yield local, verify
             verify()
+            # The mount is complete. Release this name before the network call.
+            local.unlink()
     finally:
         signal.signal(signal.SIGIO, previous)
         # If the owner replaced the input while mounting it, cleanup must

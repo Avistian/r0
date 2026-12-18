@@ -362,7 +362,7 @@ def _submit(plan, audit, out, *, scratch, typed_archive, finish_upload=None):
                 raise
         call = run.spawn(key, plan["commands"], audit, plan["benchmark_timeout"])
         (out / "call.json").write_text(json.dumps(dict(call_id=call.object_id)))
-        if typed_archive is not None:
+        if typed_archive is not None and finish_upload is None:
             # The mount has been uploaded and the call can be recovered by ID.
             # Only remove the private upload path, never the pinned input.
             try:

@@ -93,8 +93,10 @@ kernel read lease and rechecks the full SHA-256 before reserving. It
 checks the lease again after upload and before starting the GPU. An
 existing open writer prevents reservation. A lease break during upload
 prevents the call and leaves the reservation charged. A path replacement
-cannot redirect the private link. After recording the call identifier,
-cleanup removes only the private path. Every continuation must meet the
+cannot redirect the private link. The launcher removes the private link
+immediately after the mount check and before requesting a worker.
+The default copy survives until the call identifier is recorded.
+Every continuation must meet the
 same checks. The worker verifies the bundle digest before using it.
 
 The [lease tests](../../../../tests/workflows/test_tabicl_linked_upload.py)

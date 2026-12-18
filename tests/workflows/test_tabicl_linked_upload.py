@@ -88,7 +88,8 @@ def test_private_link_holds_the_verified_inode_until_upload_finishes(
         release = kwargs["finish_upload"]
         assert callable(release)
         release()
-        local.unlink()
+        assert not local.exists()
+        assert (tmp_path / "original.zip").stat().st_nlink == 1
         assert signal.getsignal(signal.SIGIO) == before
 
     monkeypatch.setattr(probe.probe_provider, "_submit", read_mount)
