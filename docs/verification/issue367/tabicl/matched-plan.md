@@ -123,6 +123,45 @@ and the exact recommended recipe. The intervals cover dataset resampling.
 They cannot correct reuse of the development panel or establish
 performance on fresh training populations.
 
+### Check sensitivity to individual datasets
+
+The [ranking code](matched_rank.py) reruns the empirical and guarded
+choice after removing each dataset in turn. It also recomputes both
+choices on the same 10,000 paired, task-stratified bootstrap samples
+used for the intervals. Every repeat keeps both seeds together and
+checks the three task losses against its resampled control. Counts of
+how often a mixture leads describe sensitivity to panel composition.
+They cannot measure the probability of winning on future data. Record
+the mean over 48 equally weighted datasets to illustrate the effect of
+giving binary tasks more weight. The primary ranking still uses equal
+weights on the three task means.
+
+### Explain changes in predictive behavior
+
+The [task diagnostics](matched_metrics.py) operate on verified predictions
+at 10,000 updates. Recompute the area under the ROC curve, balanced
+accuracy, Brier error and top-label calibration error for binary tasks.
+Identify the 16 datasets whose less frequent class accounts for under
+20% of labeled rows. On each one measure recall for that class and for
+the other class separately. Pick the most probable class with a fixed
+class order. The query frequencies never define the minority class.
+Keep the original probabilities and thresholds.
+
+Report accuracy, Brier error and log loss for multiclass predictions.
+For regression divide RMSE and average 90% interval width by the
+within-query standard deviation of each dataset. Also report R² and
+observed interval coverage. The scale uses the population convention,
+with denominator equal to the number of query rows. These statistics
+are for evaluation only.
+
+Calculate each metric per dataset and seed first, then average the two
+seeds and finally the datasets within a group. For prespecified metrics
+compare each recipe with the control and released reference. Report
+candidate minus comparator in the metric's natural units. The diagnostic
+95% intervals resample paired datasets within a group 10,000 times and
+are unadjusted for multiplicity. These measurements do not affect the
+choice of recipe or the definition of a clear winner.
+
 The separate small CPU runs compare the old control, new graph draw and
 the same graphs with categories exposed as numeric codes. Check the
 effect on independent synthetic graphs and repeat promising differences

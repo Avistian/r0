@@ -92,6 +92,32 @@ def test_a_tie_prefers_the_stronger_weaker_seed_then_the_original(study: ModuleT
     assert study.rank(_panel(), scores)["carry_forward"] == "10000"
 
 
+def test_sensitivity_changes_only_when_the_decisive_table_is_absent(study: ModuleType) -> None:
+    import numpy as np
+
+    scores = {"10000": _scores(0.0), "typed": _scores(0.0)}
+    for seed in range(2):
+        scores["typed"][seed][0] = 0.9
+    result = study.rank(_panel(), scores)
+    trial = result["sensitivity"]
+    assert trial["omit_one"]["carry_forward"] == {"10000": 1, "typed": 47}
+    draws = np.random.default_rng(36709).integers(29, size=(10000, 29))
+    empty = int((draws != 0).all(axis=1).sum())
+    assert trial["resample"]["empirical"] == {"10000": empty, "typed": 10000 - empty}
+    assert trial["resample"]["carry_forward"] == trial["resample"]["empirical"]
+    assert trial["each_dataset"]["typed"] == pytest.approx(0.9 / 48)
+    assert result["scores"]["typed"]["macro"] == pytest.approx(0.9 / 87)
+
+
+def test_each_resample_reapplies_the_task_guard(study: ModuleType) -> None:
+    scores = {"10000": _scores(0.0), "typed": _scores(0.25)}
+    scores["typed"] = [[0.25] * 29 + [-0.3] + [0.0] * 11 + [0.25] * 7 for _ in range(2)]
+    trial = study.rank(_panel(), scores)["sensitivity"]
+    assert trial["omit_one"]["empirical"] == {"typed": 48}
+    assert trial["omit_one"]["carry_forward"] == {"10000": 47, "typed": 1}
+    assert 0 < trial["resample"]["carry_forward"]["typed"] < 10000
+
+
 def test_two_points_exactly_is_inside_the_task_guard(study: ModuleType) -> None:
     candidate = [[0.08] * 29 + [0.03] * 12 + [0.08] * 7 for _ in range(2)]
     outcome = study.rank(_panel(), {"10000": _scores(0.05), "typed": candidate})

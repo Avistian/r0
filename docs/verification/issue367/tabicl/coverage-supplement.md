@@ -121,3 +121,24 @@ do
 done
 python "$doc/coverage_receipt.py" --out "$OUT/rare-audit.json" "${rare[@]}"
 ```
+
+### Recover a stopped binary draw
+
+If a local worker stops, retain its directory as `PREVIOUS`. Use a new
+output directory at the original position in the four-directory list.
+The [restart tool](coverage_restart.py) checks the source programs and
+environment, every saved request, the ordering of attempts, and all
+accepted payload digests. It repeats the incomplete position from its
+original seed and requires every recorded rejection to match byte for
+byte. A partial line fails verification. In that case preserve the
+original directory and regenerate that range separately.
+
+```bash
+PYTHONPATH="$PWD/$doc:$PWD/scripts/mixture366:$PWD/scripts:$PWD/scripts/mixture367:$PWD/src" \
+  PYTHONHASHSEED=0 HF_HUB_OFFLINE=1 "$VCPU" -s -P -B \
+  "$doc/coverage_restart.py" --source "$PREVIOUS" --out "$d" --upstream "$SRC"
+```
+
+Apply the full receipt check above after all four ranges finish. A
+successful restart verifies the prefix. The receipt checks the complete
+sequence including unfilled positions and the resulting examples.

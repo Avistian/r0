@@ -5,6 +5,7 @@ import sys
 from pathlib import Path
 
 import matched_freeze as freeze
+import matched_metrics
 import matched_rank
 import numpy as np
 import official_reference
@@ -130,7 +131,7 @@ def evidence(root, reference, seal, key, names):
     return ref, raw, blocks, files, facts
 
 
-def replay(tables, reference, ref, raw, blocks):
+def replay(tables, reference, ref, raw, blocks, *, metrics=None):
     rows = []
     actual = {k: [] for k in blocks}
     panel = comparison.arena_panel(PANEL)
@@ -142,10 +143,22 @@ def replay(tables, reference, ref, raw, blocks):
         row, _ = official_reference.dataset(table, None, saved)
         if row != released:
             raise ValueError("released prediction changed")
+        if metrics is not None:
+            metrics.setdefault("released", []).append(
+                matched_metrics.describe(
+                    table.episode.query_targets, view.context_targets, saved, row
+                )
+            )
         rows.append(dict(control, imbalanced=view.task_type == "binary" and fraction(view) < 0.2))
         for k, (_, _, private, _) in blocks.items():
             dataset, _ = queries.dataset(table, None, saved=private[i])
             actual[k].append(dataset)
+            if metrics is not None and k[2] == 10000:
+                metrics.setdefault(k[:2], []).append(
+                    matched_metrics.describe(
+                        table.episode.query_targets, view.context_targets, private[i], dataset
+                    )
+                )
         if (i + 1) % 8 == 0:
             print(f"verified {i + 1}/48 across {len(blocks)} scratch checkpoints", flush=True)
     development(ref, rows)
@@ -164,7 +177,8 @@ def study(root, tables, reference, key, names):
     ):
         raise ValueError("unknown or repeated condition, or missing control")
     ref, raw, blocks, files, facts = evidence(root, reference, seal, key, names)
-    rows, actual = replay(tables, reference, ref, raw, blocks)
+    metrics = {}
+    rows, actual = replay(tables, reference, ref, raw, blocks, metrics=metrics)
     values = {}
     reports = {}
     for step in STEPS:
@@ -195,6 +209,8 @@ def study(root, tables, reference, key, names):
         checks=facts,
         references={k: estimate(rows, v[None, :], by_task=True) for k, v in references.items()},
         learning=reports,
+        diagnostics=matched_metrics.summarize(rows, metrics, names, SEEDS),
+        metric_differences=matched_metrics.differences(rows, metrics, names, SEEDS),
         decision=decision,
     )
 

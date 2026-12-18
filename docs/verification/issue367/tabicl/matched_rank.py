@@ -61,6 +61,46 @@ def summarize(rows, values, control):
     )
 
 
+def recount(trials, names):
+    """Apply the same two-stage decision to repeated, paired samples of datasets."""
+    per_seed = trials.mean(axis=3)
+    scores = per_seed.mean(axis=2)
+    weaker = per_seed.min(axis=2)
+    valid = ((trials - trials[:, :1]).mean(axis=2) >= -0.02 - 1e-14).all(axis=2)
+    # names follow NAMES with the original control first. Lexsort preserves a full tie.
+    order = np.lexsort((-weaker, -scores), axis=1)
+    eligible = np.take_along_axis(valid, order, axis=1)
+    chosen = order[np.arange(len(order)), eligible.argmax(axis=1)]
+    return dict(
+        empirical=dict(Counter(names[j] for j in order[:, 0])),
+        carry_forward=dict(Counter(names[j] for j in chosen)),
+    )
+
+
+def sensitivity(rows, values):
+    """Quantify dependence on the development sample without altering the primary result."""
+    names = list(values)
+    all_scores = np.stack(list(values.values()))
+    rng = np.random.default_rng(36709)
+    omit = []
+    draws = []
+    for task in TASKS:
+        indices = np.array([i for i, row in enumerate(rows) if row["task"] == task])
+        omit.append(
+            np.stack(
+                [all_scores[:, :, indices[indices != j]].mean(axis=2) for j in range(len(rows))]
+            )
+        )
+        sample = rng.integers(len(indices), size=(10000, len(indices)))
+        values_by_dataset = all_scores[:, :, indices].transpose(2, 0, 1)
+        draws.append(values_by_dataset[sample].mean(axis=1))
+    return dict(
+        omit_one=recount(np.stack(omit, axis=3), names),
+        resample=recount(np.stack(draws, axis=3), names),
+        each_dataset={k: float(v.mean()) for k, v in values.items()},
+    )
+
+
 def rank(rows, raw):
     check_panel(rows)
     if CONTROL not in raw or set(raw).difference(NAMES):
@@ -99,4 +139,5 @@ def rank(rows, raw):
         missing=missing,
         scores=scores,
         contrasts=contrasts,
+        sensitivity=sensitivity(rows, values),
     )

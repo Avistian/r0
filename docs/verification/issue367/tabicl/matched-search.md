@@ -154,3 +154,19 @@ code, validation sets, schedule signatures and selected indexes. Retain
 `grid.jsonl` with all scores, settings, counts and exclusion reasons.
 Verify these files and the selected table bytes before any training
 submission. Store private prediction records separately.
+
+The [catalog reader](matched_catalog.py) independently recomputes all
+eligibility checks and the five contributions from the saved measurements.
+It checks each distinct index and preserves the exact ledger bytes in
+nine files of eight lines. Concatenating these files in the order returned
+by `parts()` must reproduce the digest in the seal.
+
+```sh
+python "$DOC/matched_catalog.py" --source "$OUT/frozen" --seal "$SEAL" \
+  --out "$OUT/recipe-catalog"
+```
+
+After selecting the challenger, inspect how much the weights matter.
+Drop one component at a time, keeping the relative weights of the others
+and all exclusions. Also compare equal weights. These are diagnostics.
+The original five weights and the selected index remain fixed.
