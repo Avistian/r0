@@ -122,6 +122,21 @@ The new draw also changed the task frequencies, class balance,
 generating mechanisms and label difficulty. Use the
 [matched mixes](matched-plan.md) to compare recipes at fixed task counts.
 
+## Extend the same test to mixed recipes
+
+After inspecting the first two halfway comparisons, we chose to repeat
+both input changes on all four mixed recipes. Include both 10,000-update
+checkpoints for each recipe. Use the same masks, label counts, shuffle,
+reference losses and bootstrap draws. Check whether the loss of skill
+from shuffling categories or removing labeled rows differs from that of
+the original control. A positive difference means that the intact input
+helps the mixed model more. This might also reflect a lower score on
+the altered input. Report both scores alongside the drop.
+
+This is an exploratory test of how the fitted model uses its inputs.
+It cannot attribute changes to one part of a recipe. The responses to
+either intervention have no role in the [decision rule](matched-plan.md).
+
 ## Local reproduction
 
 Use the checkpoints and development table paths from the
@@ -156,3 +171,11 @@ python -u "${args[@]}" --reference "$BASE/reference.json" --include-typed \
 For the earlier controls alone, omit `typed` from the loop and
 `--include-typed` from the final command. Use a separate output
 path for each summary. Keep all private files outside version control.
+
+For the mixed comparison, add `scripts/mixture366` to `PYTHONPATH`
+for the [source checks](matched-publication.md). Extend the loop over
+mixtures to `10000 typed blend more pair search`. Reuse the saved
+predictor files for any labels that have already been evaluated. In
+the final command replace `--include-typed` with `--include-matched`
+and write to `$OUT/feature-study-matched.json`. Every entry in the
+earlier summary should remain identical.

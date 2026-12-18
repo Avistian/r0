@@ -12,8 +12,8 @@ from check_released_panels import frozen
 from compare_reference import IDENTITY, digest, official
 from context_study import SEEDS, TASKS, read
 from encoding_study import save, skill
+from mixture367 import blend_schedule, tabicl_transfer, training_windows
 from mixture367 import tabicl_queries as queries
-from mixture367 import tabicl_transfer, training_windows
 from mixture367.evaluate_arena import PANEL
 from official_reference import no_network
 from retention_transfer import inputs
@@ -226,13 +226,22 @@ def contrast(scores, mask, mode, families, tasks):
     return dict(predictors=out, difference_in_drop_against_control=pairs)
 
 
-def compare(root, tables, reference, include_typed):
+def predictor_families(*, include_typed=False, include_matched=False):
+    """Keep the original contrasts and require complete pairs for the mixed draws."""
+    names = FAMILIES[1:] if include_typed or include_matched else FAMILIES[1:2]
+    if include_matched:
+        names += tuple(f"paper-v2-{mix}" for mix in blend_schedule.VERSIONS)
+    return {
+        "released": ["released"],
+        **{name: [f"{name}-{letter}" for letter in SEEDS] for name in names},
+    }
+
+
+def compare(root, tables, reference, include_typed, include_matched=False):
     if reference["frozen_primary"] is not None:
         raise ValueError("development use only")
     _, raw, _ = official(root / "official/single", reference)
-    families = {"released": ["released"]}
-    for family in FAMILIES[1:] if include_typed else FAMILIES[1:2]:
-        families[family] = [f"{family}-{letter}" for letter in SEEDS]
+    families = predictor_families(include_typed=include_typed, include_matched=include_matched)
     data = {n: bundle(root, n) for names in families.values() for n in names}
     rows = {name: {k: [] for k in MODES} for name in data}
     masks = {k: [] for k in MODES}
@@ -285,13 +294,17 @@ if __name__ == "__main__":
     parser.add_argument("--label")
     parser.add_argument("--reference", type=Path)
     parser.add_argument("--include-typed", action="store_true")
+    parser.add_argument("--include-matched", action="store_true")
     parser.add_argument("--out", type=Path)
     args = parser.parse_args()
     if args.label:
-        if args.out or args.reference or args.include_typed:
+        if args.out or args.reference or args.include_typed or args.include_matched:
             parser.error("analysis options belong to --reference")
         measure(args.root, args.tables, args.run, args.label)
     elif args.reference and args.out and args.run is None:
-        save(args.out, compare(args.root, args.tables, read(args.reference), args.include_typed))
+        report = compare(
+            args.root, args.tables, read(args.reference), args.include_typed, args.include_matched
+        )
+        save(args.out, report)
     else:
         parser.error("provide a predictor or a reference and an output path")
