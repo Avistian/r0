@@ -103,7 +103,7 @@ def record(root, scale, mix, letter):
     return label, dict(info, report=digest(path))
 
 
-def paired(root, reference, scale, candidate, *, control="10000"):
+def measure_pair(root, reference, scale, candidate, control):
     if control != "10000" and (control, scale, candidate) != ("codes", "cpu", "typed"):
         raise ValueError("codes are a matched control for the local typed model only")
     if reference["frozen_primary"] is not None:
@@ -114,7 +114,9 @@ def paired(root, reference, scale, candidate, *, control="10000"):
     conditions = {}
     anchor = None
     initial = {}
+    schedules = {}
     contrasts = {}
+    effects = {}
     real = {}
     mechanism = {}
     for mix in (control, candidate):
@@ -124,6 +126,7 @@ def paired(root, reference, scale, candidate, *, control="10000"):
         mechanism[mix] = []
         for letter in SEEDS:
             label, run = record(root, scale, mix, letter)
+            schedules[f"{mix}-{letter}"] = run["schedule"]
             if initial.setdefault(letter, run["initial"]) != run["initial"]:
                 raise ValueError("different initial weights")
             reports[label] = dict(training=run["report"])
@@ -164,6 +167,7 @@ def paired(root, reference, scale, candidate, *, control="10000"):
         raise ValueError("expected two initializations")
     for step in STEPS:
         diff = np.stack(real[candidate][step]) - np.stack(real[control][step])
+        effects[step] = diff
         result = estimate(ref, diff, by_task=True)
         for key in ("categorical", "numeric"):
             indices = [
@@ -181,7 +185,7 @@ def paired(root, reference, scale, candidate, *, control="10000"):
         f: delta[:, [r["family"] == f for r in anchor["rows"]]].mean(1).tolist()
         for f in sorted({r["family"] for r in anchor["rows"]})
     }
-    return dict(
+    report = dict(
         split="development",
         diagnostic_only=True,
         frozen_primary=None,
@@ -196,13 +200,67 @@ def paired(root, reference, scale, candidate, *, control="10000"):
         mechanisms_sha256=anchor["panel_sha256"],
         development_sha256=reference["panel_sha256"],
     )
+    return report, effects, schedules
+
+
+def across_scales(rows, cpu, paper):
+    """Keep predictions paired by dataset and seed through both subtractions."""
+    if len(rows) != 48 or any(v.shape != (2, 48) or not np.isfinite(v).all() for v in (cpu, paper)):
+        raise ValueError("need two matched seeds and all 48 development datasets")
+    positive = (cpu > 0) & (paper > 0)
+    negative = (cpu < 0) & (paper < 0)
+    tie = (cpu == 0) | (paper == 0)
+    same = positive | negative
+    return dict(
+        paper_minus_cpu=estimate(rows, paper - cpu, by_task=True),
+        same_sign=same.sum(axis=1).tolist(),
+        opposite_sign=(~(same | tie)).sum(axis=1).tolist(),
+        ties_on_either_scale=tie.sum(axis=1).tolist(),
+        same_direction_both_seeds=int((positive.all(0) | negative.all(0)).sum()),
+    )
+
+
+def paired(root, reference, scale, candidate, *, control="10000"):
+    if scale in ("cpu", "paper"):
+        return measure_pair(root, reference, scale, candidate, control)[0]
+    if scale != "both" or control != "10000":
+        raise ValueError("the codes control is unavailable across scales")
+    cpu, small, schedules = measure_pair(root, reference, "cpu", candidate, control)
+    paper, large, other = measure_pair(root, reference, "paper", candidate, control)
+    shared = (
+        "split",
+        "diagnostic_only",
+        "frozen_primary",
+        "control",
+        "candidate",
+        "seeds",
+        "mechanisms_sha256",
+        "development_sha256",
+    )
+    if schedules != other or any(cpu[k] != paper[k] for k in shared):
+        raise ValueError("different inputs for the two model sizes")
+    return dict(
+        **{k: cpu[k] for k in shared},
+        scale="both",
+        schedules=schedules,
+        models={
+            r["scale"]: dict(
+                reports=r["reports"],
+                control_ready=r["conditions"][control]["ready"],
+                candidate_ready=r["conditions"][candidate]["ready"],
+                effects={s: c["per_seed"] for s, c in r["development_effects"].items()},
+            )
+            for r in (cpu, paper)
+        },
+        comparisons={str(s): across_scales(reference["rows"], small[s], large[s]) for s in STEPS},
+    )
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, required=True)
     parser.add_argument("--reference", type=Path, required=True)
-    parser.add_argument("--scale", choices=["cpu", "paper"], required=True)
+    parser.add_argument("--scale", choices=["cpu", "paper", "both"], required=True)
     parser.add_argument("--control", choices=["10000", "codes"], default="10000")
     parser.add_argument("--candidate", choices=["native45", "history-nine", "typed"], required=True)
     parser.add_argument("--out", type=Path, required=True)

@@ -136,8 +136,23 @@ also verifies initialization, checkpoint, schedule and query identity.
 Its category slices use simple averages across datasets in each slice.
 The primary development summary gives each of the three tasks equal weight.
 
+The third invocation checks whether the effect changes with model size.
+For each dataset and seed, subtract the control skill from the new
+graph skill at each size, then subtract the CPU gain from the paper-size
+gain. The 10,000 bootstrap samples draw whole datasets within task,
+keeping all eight scores for each dataset together. A positive estimate
+means the paper-size model benefited more, including cases where both
+got worse. Report sign agreement separately, with exact ties counted
+on their own. The strictest count requires the same direction in all
+four differences across the two seeds and two sizes.
+
+The comparison checks the same schedules and panels across model sizes
+and repeats the [readiness checks](second-scale.md) at each size. Keep
+the CPU result even when a check fails. One source comparison cannot
+establish that a small model will rank future mixtures correctly.
+
 ```bash
-for scale in cpu paper
+for scale in cpu paper both
 do
   python "$doc/source_effect.py" --root "$OUT" --reference "$BASE/reference.json" \
     --scale "$scale" --candidate typed --out "$OUT/$scale-typed-effect.json"

@@ -5,6 +5,7 @@ from importlib import import_module
 from pathlib import Path
 from types import ModuleType
 
+import numpy as np
 import pytest
 
 
@@ -156,6 +157,76 @@ def test_codes_comparison_requires_same_rows_and_batch_counts(cpu_scale: ModuleT
         study.paired(None, None, "paper", "typed", control="codes")
     with pytest.raises(ValueError, match="codes"):
         study.paired(None, None, "cpu", "native45", control="codes")
+
+
+def test_source_effect_is_paired_between_scales_before_resampling(cpu_scale: ModuleType) -> None:
+    study = import_module("source_effect")
+    rows = [{"task": t} for t in ["binary"] * 6 + ["multiclass"] * 12 + ["regression"] * 30]
+    low = np.array([[-0.1, 0.1] * 24] * 2)
+    high = low.copy()
+    high[:, :6] += 0.3
+    result = study.across_scales(rows, low, high)
+    assert result["paper_minus_cpu"]["gain"] == pytest.approx(0.1)
+    assert result["paper_minus_cpu"]["interval"] == pytest.approx([0.1, 0.1])
+    assert result["same_sign"] == [45, 45]
+    assert result["opposite_sign"] == [3, 3]
+    assert result["same_direction_both_seeds"] == 45
+    high[0, 0] = 0
+    high[1, 1] = -0.5
+    result = study.across_scales(rows, low, high)
+    assert result["same_direction_both_seeds"] == 44
+    assert result["opposite_sign"] == [2, 4]
+    assert result["ties_on_either_scale"] == [1, 0]
+    high[0, 0] = np.inf
+    for bad in (high, low[0], low[:, :-1], low[:1, :]):
+        with pytest.raises(ValueError, match="matched"):
+            study.across_scales(rows, low, bad)
+    with pytest.raises(ValueError, match="codes"):
+        study.paired(None, None, "both", "typed", control="codes")
+
+
+def test_scale_comparison_preserves_failed_checks_and_rejects_mismatches(
+    cpu_scale: ModuleType, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    study = import_module("source_effect")
+    data = {"rows": [dict(task=t) for t in ("binary", "multiclass", "regression")] * 16}
+    schedule = {"cpu": "same", "paper": "same"}
+    panels = {"cpu": "dev", "paper": "dev"}
+
+    def fake(
+        root: object, reference: object, scale: str, candidate: str, control: str
+    ) -> tuple[dict[str, object], dict[int, object], dict[str, str]]:
+        report: dict[str, object] = dict(
+            split="development",
+            diagnostic_only=True,
+            frozen_primary=None,
+            control=control,
+            candidate=candidate,
+            scale=scale,
+            seeds=[36701, 36702],
+            development_sha256=panels[scale],
+            mechanisms_sha256="synthetic",
+            reports={},
+            conditions={control: dict(ready=scale == "paper"), candidate: dict(ready=True)},
+            development_effects={},
+        )
+        return (
+            report,
+            {s: np.zeros((2, 48)) for s in (5000, 10000)},
+            {"typed-a": schedule[scale]},
+        )
+
+    monkeypatch.setattr(study, "measure_pair", fake)
+    result = study.paired(None, data, "both", "typed")
+    assert result["models"]["cpu"]["control_ready"] is False
+    assert result["models"]["paper"]["control_ready"] is True
+    assert result["comparisons"]["10000"]["ties_on_either_scale"] == [48, 48]
+    for fields in (schedule, panels):
+        old = fields["paper"]
+        fields["paper"] = "different"
+        with pytest.raises(ValueError, match="different inputs"):
+            study.paired(None, data, "both", "typed")
+        fields["paper"] = old
 
 
 def test_cross_scale_comparison_matches_initialization_and_training_schedule(
