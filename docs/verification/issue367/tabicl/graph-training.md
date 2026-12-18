@@ -89,6 +89,15 @@ failed the affine copy check. The fourth passed. The unmodified sampler
 had written 643 proposal records and 194 complete payloads before this
 failure.
 
+The [replay for slot 4,334](graph-4334.json) includes a nonfinite graph,
+a filter overflow and a successful proposal. The second proposal,
+seed 605109505, reached a context magnitude of 1.704 × 10³⁰. Squaring
+the residuals from the mean was nonfinite on all 3,072 rows. The
+original log retained 362 proposals and 110 complete payloads. The
+restart matched every retained record and file byte for byte. It
+also reproduced all three proposals and the accepted file from the
+separate replay.
+
 The first proposal for slot 8,060, seed 606063360, exposed a different
 failure. The largest context magnitude was 9.950 × 10¹⁸. All 3,072
 individual squared errors were finite for each predictor. The sums of
@@ -96,6 +105,9 @@ the FP32 errors, measured in FP64, were 3.094 × 10³⁹ for the constant
 and 3.216 × 10³⁹ for the forest. FP32 cannot represent either sum. Both
 FP32 means became infinite during summation. The [slot replay](graph-8060.json)
 records the rejection and the success of the next proposal.
+The recovered batch reproduced all 1,286 earlier proposal records and
+380 payloads byte for byte. The two proposals at slot 8,060 and the
+accepted file matched the [separate replay](graph-8060.json) exactly.
 
 The check below reproduces the failure with the original driver. Using
 `recover_graph.py` with a fresh destination reproduces the retained
@@ -209,7 +221,7 @@ do
   fi
   target=$(printf '%s/s%02d' "$root" "$i")
   driver=typed_graph
-  if (( (i >= 1 && i <= 5) || (i >= 18 && i <= 21) ))
+  if (( (i >= 1 && i <= 5) || (i >= 9 && i <= 11) || (i >= 18 && i <= 21) ))
   then
     driver=recover_graph
   fi
