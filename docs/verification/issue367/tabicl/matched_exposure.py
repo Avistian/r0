@@ -116,6 +116,13 @@ def verified(root, key, name, letter, *, repeat=None, digest=None):
     )
 
 
+def save_windows(root, source, name, report):
+    """Store the repeat receipt where both publication and trajectory checks look for it."""
+    freeze.write_new(source / name, report)
+    if source.resolve() != root.resolve():
+        freeze.write_new(root / name, report)
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--root", type=Path, required=True)
@@ -131,5 +138,5 @@ if __name__ == "__main__":
         result = verified(
             args.root, args.seal, args.name, letter, repeat=args.repeat, digest=args.digest
         )
-        freeze.write_new(source / f"paper-v2-{name}-{letter}-windows.json", result)
+        save_windows(args.root, source, f"paper-v2-{name}-{letter}-windows.json", result)
         print(letter, result["schedule_sha256"])

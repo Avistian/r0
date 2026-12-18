@@ -114,6 +114,21 @@ def verified(path, digest):
     return data
 
 
+def check_choice(result, recorded, info, grid, index):
+    choice = result["choice"]
+    if (
+        choice not in ("search", "blend", "more", "pair")
+        or recorded["carry_forward"] != choice
+        or set(result["ranking"]) != set(replay.NAMES)
+        or recorded["ranking"] != result["ranking"]
+    ):
+        raise ValueError("unexpected primary choice")
+    if choice == "search":
+        entry = grid[info["search"]["originally_selected"]]
+        if entry["violations"] or entry["index_sha256"] != index:
+            raise ValueError("different index for the original search policy")
+
+
 def run(folder, digest, measured=None):
     info = json.loads(verified(folder / "context-replay.json", digest))
     original = catalog.read_export(folder.parent / "catalog", info["original_seal"])
@@ -129,6 +144,8 @@ def run(folder, digest, measured=None):
     selection = json.loads(verified(folder / "selection.json", study["repeat_sha256"]))
     if (
         choice != study["selected"]
+        or selection["primary_sha256"] != study["primary_sha256"]
+        or selection["errors_sha256"] != primary["errors_sha256"]
         or selection["replay_sha256"] != digest
         or info["original_seal"] != primary["seal"]
         or selection["source_seal"] != primary["seal"]
@@ -136,6 +153,14 @@ def run(folder, digest, measured=None):
     ):
         raise ValueError("wrong repeat, population or original decision")
     first = verified(folder / "errors.csv", primary["errors_sha256"])
+    index = selection["populations"][choice + "-repeat"]["index_sha256"]
+    check_choice(replay.analyze(first), primary["decision"], info, catalog.checked_rows(raw), index)
+    publication = json.loads((folder / "verification.json").read_bytes())
+    if (
+        publication["seal"] != study["repeat_sha256"]
+        or publication["populations"][choice + "-repeat"]["index_sha256"] != index
+    ):
+        raise ValueError("different publication or index")
     second = verified(folder / "repeat-errors.csv", study["errors_sha256"])
     scores = compare_errors(first, second, choice)
     confirm(scores, study)

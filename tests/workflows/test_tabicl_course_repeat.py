@@ -82,3 +82,20 @@ def test_anonymous_repeat_keeps_the_rows_and_seeds_aligned(lesson: ModuleType) -
     ):
         with pytest.raises(ValueError, match="repeat"):
             lesson.compare_errors(raw, bad, "search")
+
+
+def test_a_repeat_cannot_substitute_the_replay_leader(lesson: ModuleType) -> None:
+    grid = {
+        "first": dict(index_sha256="repeat", violations=[]),
+        "other": dict(index_sha256="new-best", violations=[]),
+    }
+    info = dict(search=dict(originally_selected="first"))
+    result = dict(choice="search", ranking=list(lesson.replay.NAMES))
+    recorded = dict(carry_forward="search", ranking=list(lesson.replay.NAMES))
+    lesson.check_choice(result, recorded, info, grid, "repeat")
+    for choice, index in (("search", "new-best"), ("pair", "repeat")):
+        with pytest.raises(ValueError, match="choice|index"):
+            lesson.check_choice(result, dict(recorded, carry_forward=choice), info, grid, index)
+    grid["first"]["violations"] = ["wide"]
+    with pytest.raises(ValueError, match="index"):
+        lesson.check_choice(result, recorded, info, grid, "repeat")

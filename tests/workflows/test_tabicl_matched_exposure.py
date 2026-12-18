@@ -68,3 +68,16 @@ def test_window_counts_must_reproduce_physical_coverage(study: ModuleType) -> No
     for k in views:
         with pytest.raises(ValueError, match="exposure"):
             study.exposure(counts, {**views, k: views[k] + 1})
+
+
+def test_repeat_windows_are_available_to_the_trajectory_reader(
+    study: ModuleType, tmp_path: Path
+) -> None:
+    base = tmp_path / "repeat"
+    base.mkdir()
+    name = "paper-v2-search-repeat-a-windows.json"
+    study.save_windows(tmp_path, base, name, dict(seed=36701))
+    assert (tmp_path / name).read_bytes() == (base / name).read_bytes()
+    with pytest.raises(FileExistsError):
+        study.save_windows(tmp_path, base, name, dict(seed=36702))
+    assert (tmp_path / name).read_bytes() == (base / name).read_bytes()

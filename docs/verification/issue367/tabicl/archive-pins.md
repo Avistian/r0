@@ -86,3 +86,55 @@ also reproduced their reports byte for byte, including the deliberately
 perturbed weights. The generator test covers one complete task, width and
 categorical fraction block. The archive checks still need the exact code
 that generated the original files.
+
+## Check the policy and the second publication
+
+Start with the unmodified study and anonymous errors from
+[the original evaluation](reproduce-outcome.md). Take the trusted
+study digest from the published results. The [publication script](context_population.py)
+runs the independent ranking on those errors, checks the selected
+condition and re-creates the physical draw. It needs the current
+driver and the historical imports above. No GPU is involved.
+
+```sh
+# For the historical replay, start with empty measurement directories.
+test -n "$STUDY"
+echo "$STUDY  $OUT/matched-scores.json" | sha256sum --check
+name=$(python -I -c 'import json,sys
+print(json.load(open(sys.argv[1]))["decision"]["carry_forward"])' "$OUT/matched-scores.json")
+digest=$(sha256sum "$grid/context-replay.json" | cut -d ' ' -f1)
+PYTHONPATH="$imports" python -BPu "$DOC/context_population.py" \
+  --root "$OUT" --pool "$S1" --bank "$SOURCE366" --measured "$measured" \
+  --grid "$grid" --digest "$digest" --seal "$seal" --primary "$STUDY" \
+  --name "$name" --workers 3 --out "$OUT/repeat"
+```
+
+The original grid policy must still pass admission on the second
+draw. Check the publication's count of distinct files, its 40,000
+training views and the unchanged validation manifests. Follow
+[the archive check](matched-publication.md) with the selected directory
+under `$OUT/repeat` and the name suffixed by `-repeat`. Check the
+generated archive digest, byte count and index against the repeat pin.
+Compare `repeat-decision.json` with the one in the training revision.
+It binds the selected condition, two physical indices, two selection
+receipts, context replay, original study and anonymous error digest.
+Only these small receipts are needed by the training launcher.
+
+Use the current verification code with the separately registered
+repeat. The next command writes both window receipts to the publication
+directory and to the study root for the trajectory reader. Use fresh
+output paths.
+
+```sh
+key=$(sha256sum "$OUT/repeat/selection.json" | cut -d ' ' -f1)
+PYTHONPATH="$PWD/scripts/mixture366:$DOC:$PWD/scripts:$PWD/scripts/mixture367:$PWD/src" \
+  python -BPu "$DOC/matched_exposure.py" --root "$OUT" --seal "$seal" \
+  --name "$name" --repeat "$OUT/repeat" --digest "$key"
+```
+
+Recompute both [dry-run plans](matched-publication.md) with
+`v2-$name-repeat-a` and `v2-$name-repeat-b`. Compare the schedule
+digests and optimizer counts with those receipts before considering
+any training. The private development inputs stay on the evaluation
+machine. The offline repeat exercise in the instructor pack checks
+the grid and both pairs of errors independently.

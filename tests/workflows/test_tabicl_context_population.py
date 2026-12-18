@@ -94,3 +94,66 @@ def test_repetition_cannot_use_another_seal_or_change_its_order(
     ):
         with pytest.raises(ValueError, match="replication"):
             read(bad)
+
+
+def test_only_the_complete_replayed_choice_can_be_published(
+    publish: ModuleType, tmp_path: Path
+) -> None:
+    import csv
+    import hashlib
+    import io
+
+    stream = io.StringIO()
+    writer = csv.writer(stream)
+    names = publish.course_replay.NAMES
+    writer.writerow(
+        [
+            "number",
+            "task",
+            "constant",
+            "tree",
+            "released",
+            *[n + "_" + k for n in names for k in "ab"],
+        ]
+    )
+    i = 0
+    for task, count in publish.course_replay.TASKS.items():
+        for _ in range(count):
+            i += 1
+            writer.writerow([i, task, 1, 1, 1, *[1] * 10, 0.2, 0.3])
+    raw = stream.getvalue().encode()
+    (tmp_path / "matched-scores.csv").write_bytes(raw)
+    replay = publish.course_replay.analyze(raw)
+    selection = dict(
+        carry_forward="search",
+        missing=[],
+        ranking=replay["ranking"],
+        clear=replay["clear"],
+        contrasts=replay["comparisons"],
+    )
+    report = dict(
+        seal="frozen",
+        split="development",
+        frozen_primary=None,
+        diagnostic_only=True,
+        errors_sha256=hashlib.sha256(raw).hexdigest(),
+        decision=selection,
+    )
+
+    def write() -> str:
+        data = json.dumps(report).encode()
+        (tmp_path / "matched-scores.json").write_bytes(data)
+        return hashlib.sha256(data).hexdigest()
+
+    digest = write()
+    assert publish.primary(tmp_path, "frozen", "search", digest) == report["errors_sha256"]
+    for key in ("blend", "typed", "10000"):
+        with pytest.raises(ValueError, match="primary"):
+            publish.primary(tmp_path, "frozen", key, digest)
+    selection["carry_forward"] = "blend"
+    with pytest.raises(ValueError, match="primary"):
+        publish.primary(tmp_path, "frozen", "blend", write())
+    selection["carry_forward"] = "search"
+    selection["missing"] = ["pair"]
+    with pytest.raises(ValueError, match="primary"):
+        publish.primary(tmp_path, "frozen", "search", write())

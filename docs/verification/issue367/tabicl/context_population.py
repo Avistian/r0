@@ -9,6 +9,7 @@ from functools import partial
 from pathlib import Path
 
 import context_grid as replay
+import course_replay
 import graph_pool
 import matched_coverage as coverage
 import matched_design as design
@@ -18,6 +19,34 @@ import matched_table as table
 import walkthrough_reference as reference
 from mixture367 import typed_bundle, typed_schedule
 from official_reference import no_network
+
+
+def primary(root, seal, name, expected):
+    """Reconstruct the carry-forward decision before publishing a second draw."""
+    data = (root / "matched-scores.json").read_bytes()
+    errors = (root / "matched-scores.csv").read_bytes()
+    if table.sha(data) != expected:
+        raise ValueError("unexpected primary study digest")
+    report = json.loads(data)
+    decision = report["decision"]
+    score = course_replay.analyze(errors)
+    if (
+        report["seal"] != seal
+        or report["split"] != "development"
+        or report["frozen_primary"] is not None
+        or report["diagnostic_only"] is not True
+        or report["errors_sha256"] != score["errors_sha256"]
+        or name not in freeze.NAMES
+        or decision["missing"]
+        or len(decision["contrasts"]) != 15
+        or set(score["ranking"]) != set(course_replay.NAMES)
+        or decision["ranking"] != score["ranking"]
+        or decision["clear"] != score["clear"]
+        or decision["carry_forward"] != name
+        or score["choice"] != name
+    ):
+        raise ValueError("expected the mixed policy selected by the complete primary study")
+    return score["errors_sha256"]
 
 
 def original_entry(board, previous):
@@ -116,6 +145,7 @@ def selected(args, study, report, sources):
 
 
 def reconstruct(args):
+    errors = primary(args.root, args.seal, args.name, args.primary)
     raw = (args.grid / "context-replay.json").read_bytes()
     if table.sha(raw) != args.digest:
         raise ValueError("different replay digest")
@@ -144,6 +174,9 @@ def reconstruct(args):
     info = dict(index_sha256=index, version=version, profile=coverage.profile(items))
     decision = dict(
         diagnostic_only=True,
+        primary_sha256=args.primary,
+        errors_sha256=errors,
+        prior_index=study["populations"][args.name]["index_sha256"],
         program=table.sha(Path(__file__).read_bytes()),
         original_index=study["original_index"],
         source_seal=args.seal,
@@ -214,6 +247,19 @@ def run(args):
     )
     freeze.write_new(folder / "receipt.json", receipt)
     freeze.write_new(folder.parent / "audit.json", report)
+    freeze.write_new(
+        out / "repeat-decision.json",
+        dict(
+            selected=args.name,
+            primary=args.primary,
+            errors=selection["errors_sha256"],
+            selection=key,
+            seal=args.seal,
+            replay=args.digest,
+            original=selection["prior_index"],
+            index=info["index_sha256"],
+        ),
+    )
     print("verified", name, key, info["index_sha256"], flush=True)
 
 
@@ -222,6 +268,7 @@ if __name__ == "__main__":
     for path in ("root", "pool", "bank", "measured", "grid", "out"):
         p.add_argument("--" + path, type=Path, required=True)
     p.add_argument("--seal", required=True)
+    p.add_argument("--primary", required=True)
     p.add_argument("--digest", required=True)
     p.add_argument("--name", choices=freeze.NAMES, required=True)
     p.add_argument("--workers", type=int, default=1)
