@@ -68,6 +68,39 @@ raw errors, accuracy and ranks. Mean ranks were 1.24 for released TabICLv2,
 and 4.30 for History and Nine-wide. Ranks weigh datasets equally and
 ignore the size of the gain.
 
+### Do repeated feature vectors explain the gap?
+
+The [row audit](graph-diversity.md) found 1,726 of the 40,837 development
+queries had exactly the same features as at least one labeled row.
+As a follow-up, [re-score the saved predictions](novel_queries.py)
+on just the 39,111 queries without a labeled match. All 48 datasets
+still contribute. Keep each prediction and the context mean or class
+frequencies fixed. Recompute the model and constant errors on the
+remaining queries before computing skill. The [results](unmatched-queries-base.json)
+use the original task and seed weighting.
+
+| Predictor | All queries | No exact labeled match |
+|---|---:|---:|
+| Released TabICLv2 | .43225 | .42403 |
+| Four sources | .34301 | .33511 |
+| 45% Native | .34256 | .33342 |
+| History and Nine-wide | .33373 | .32517 |
+
+The gap between released and four-source predictions was .08924
+before the exclusion and .08892 afterwards. Both alternatives still
+trailed the control on average. Exact matches during evaluation
+explain little of this difference. This check cannot determine the
+effect of training on tables dominated by repeated inputs.
+
+After the [local replays](replay-windows.md) and
+[row audit](graph-diversity.md), run the following command.
+
+```bash
+python "$doc/novel_queries.py" --root "$OUT" --tables "$TABLES" \
+  --reference "$BASE/reference.json" --scale paper --mixes 10000 native45 history-nine \
+  --out "$OUT/unmatched-queries-base.json"
+```
+
 ## Do synthetic scores predict this choice?
 
 | Training data | 96-table synthetic validation | 192 independent synthetic tables | Change on the 192, A / B |
