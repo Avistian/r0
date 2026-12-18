@@ -57,6 +57,9 @@ source mix are unchanged.
 
 The real panel is small and the support lengths differ. These counts
 identify cases to test. They do not specify optimal sampling weights.
+The [development breakdown](transfer-width.md) locates the existing gap
+by width and missingness. The [indicator experiment](missing-flags.md)
+tests whether explicitly exposing missing cells changes performance.
 
 ## What the counts mean
 
