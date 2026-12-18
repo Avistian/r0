@@ -179,8 +179,9 @@ def test_new_launcher_requires_approval_an_existing_ledger_and_account(
     assert len(ledger.read_text().splitlines()) == 2
 
 
-def test_authorized_150_limit_counts_previous_reservations_and_never_raises_probe_cap(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+@pytest.mark.parametrize("ceiling", [150, 200])
+def test_authorized_limit_counts_previous_reservations_and_never_raises_probe_cap(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, ceiling: int
 ) -> None:
     audit = dict(
         spec=probe.spec("v2-2500-a"), schedule={"publications": {}}, schedule_sha256="plan"
@@ -203,26 +204,26 @@ def test_authorized_150_limit_counts_previous_reservations_and_never_raises_prob
         "--personal-workspace",
         "test",
         "--spent-usd",
-        "148",
+        str(ceiling - 2),
     ]
     out = tmp_path / "first"
     with pytest.raises(ValueError, match="65 USD"):
         probe.main([*args, "--out", str(out)])
-    args.extend(["--cumulative-limit-usd", "150"])
+    args.extend(["--cumulative-limit-usd", str(ceiling)])
     with pytest.raises(TimeoutError):
         probe.main([*args, "--out", str(out)])
     record = json.loads((out / "submission.json").read_bytes())
-    assert record["cumulative_limit_usd"] == 150
+    assert record["cumulative_limit_usd"] == ceiling
     cost = Decimal(record["modeled_usd"])
     assert 0 < cost < 2
-    assert Decimal(record["reserved_total_usd"]) == 148 + cost
+    assert Decimal(record["reserved_total_usd"]) == ceiling - 2 + cost
     retry = tmp_path / "retry"
-    with pytest.raises(ValueError, match="150 USD cumulative reservation"):
+    with pytest.raises(ValueError, match=f"{ceiling} USD cumulative reservation"):
         probe.main([*args, "--spent-usd", "11", "--out", str(retry)])
-    with pytest.raises(ValueError, match="150 USD cumulative cap"):
-        probe.main([*args, "--spent-usd", "149", "--out", str(retry)])
+    with pytest.raises(ValueError, match=f"{ceiling} USD cumulative cap"):
+        probe.main([*args, "--spent-usd", str(ceiling - 1), "--out", str(retry)])
     with pytest.raises(SystemExit):
-        probe.main([*args, "--cumulative-limit-usd", "151", "--out", str(retry)])
+        probe.main([*args, "--cumulative-limit-usd", str(ceiling + 1), "--out", str(retry)])
     assert not retry.exists()
     assert len(ledger.read_text().splitlines()) == 2
     submit.assert_called_once()
@@ -230,6 +231,9 @@ def test_authorized_150_limit_counts_previous_reservations_and_never_raises_prob
     with pytest.raises(ValueError, match="less than 2"):
         probe.main([*args, "--out", str(retry)])
     submit.assert_called_once()
+    for k, v in (("app", "unrelated"), ("probe", False), ("diagnostic_only", False)):
+        with pytest.raises(ValueError, match="unexpected #367"):
+            probe.modal_probe.cumulative_limit(dict(record, **{k: v}))
 
 
 def test_profile_check_does_not_log_command_output(

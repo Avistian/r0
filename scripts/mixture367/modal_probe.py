@@ -137,17 +137,17 @@ def approvals(args, plan, env):
 
 
 def cumulative_limit(plan):
-    """Only an explicitly raised transformer diagnostic can use the second ceiling."""
+    """Only the transformer probe can use an explicitly raised ceiling."""
     limit = plan.get("cumulative_limit_usd", 65)
     if limit == 65:
         return 65
     if (
-        limit == 150
+        limit in (150, 200)
         and plan.get("app") == "r0-367-tabicl-probe"
         and plan.get("diagnostic_only") is True
         and plan.get("probe") is True
     ):
-        return 150
+        return limit
     raise ValueError("unexpected #367 cumulative limit")
 
 

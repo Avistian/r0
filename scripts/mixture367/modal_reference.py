@@ -425,7 +425,7 @@ def main(argv=None):
     parser.add_argument(
         "--cumulative-limit-usd",
         type=int,
-        choices=(65, 150),
+        choices=(65, 150, 200),
         default=65,
         help="Authorized #367 cumulative ceiling for transformer probes (default 65 USD)",
     )
