@@ -162,3 +162,33 @@ def test_replay_preserves_the_physical_index_and_fails_closed_on_truncation(
     file.write_bytes(file.read_bytes()[:-1])
     with pytest.raises(ValueError, match="context measurements"):
         study.read(file, receipt, [original])
+
+
+@pytest.mark.parametrize("field", ["selection_sha256", "quality"])
+def test_resume_verifies_all_cached_draws_before_sealing(
+    field: str, study: ModuleType, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    directory = tmp_path / "bank" / "native"
+    directory.mkdir(parents=True)
+    row = payload(directory, 0)
+    item = study.base_observation(directory, row)
+    source = study.supply.Option("native", None, "original", item, item["quality"], None)
+    monkeypatch.setattr(study, "checked_bank", Mock(return_value=[source]))
+    out = tmp_path / "replay"
+    home = out / "native"
+    (home / "ready").mkdir(parents=True)
+    file = home / "rows.jsonl"
+    record = study.redraw(tmp_path, home, source)
+    correct = study.freeze.compact(record)
+    record["base"][field] = source.key if field == "selection_sha256" else {"fake_score": 1.0}
+    header = study.freeze.compact(study.header("native", "fixed", 1)) + b"\n"
+    file.write_bytes(header + study.freeze.compact(record) + b"\n")
+    with pytest.raises(ValueError, match="cached"):
+        study.run(tmp_path, tmp_path, "native", "fixed", out)
+    assert not (home / "receipt.json").exists()
+    file.write_bytes(header + correct + b"\n")
+    study.run(tmp_path, tmp_path, "native", "fixed", out)
+    assert (
+        json.loads((home / "receipt.json").read_bytes())["sha256"]
+        == hashlib.sha256(file.read_bytes()).hexdigest()
+    )

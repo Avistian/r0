@@ -53,11 +53,20 @@ sources and the historical coverage bank respectively. The authorized
 reader needs the [original decision](recipe-catalog/sealed.json) and
 its preserved local files. The added replay writes to new directories.
 
+Start each arm with an empty directory when using this revision.
+The historical driver trusted the measurements in a partially written
+file. Every completed run of the first pass started with table one.
+The current [driver](context_draw.py) recomputes all cached probe results
+and selection keys before it can sign off a resumed arm. It compares
+the expected digest with the complete file before writing the receipt.
+The new source has a different program digest. Keep that evidence separate.
+
 ```sh
 seal=85e8a6d27ebeb638f5df27b9c85ebafa9f2060d627891fecc5d037d17f458611
 echo "$seal  $OUT/frozen/sealed.json" | sha256sum --check
 measured="$OUT/replay-measurements"
 grid="$OUT/replay-grid"
+test ! -e "$measured" && test ! -e "$grid" || exit 1
 for arm in native history nine-wide equal-weight fresh supplement rare wide
 do
   PYTHONPATH="$imports" python -BPu "$frozen/context_draw.py" \
@@ -67,6 +76,14 @@ PYTHONPATH="$imports" python -BPu "$frozen/context_grid.py" \
   --root "$OUT" --pool "$S1" --bank "$SOURCE366" --measured "$measured" \
   --seal "$seal" --out "$grid"
 ```
+
+For a second, fresh pass, use another empty measurement directory.
+Compare each `rows.jsonl`, `receipt.json` and every file under
+`ready/` byte for byte. To check a mask directory digest, run
+`(export LC_ALL=C; sha256sum *.npz) | sha256sum` inside a nonempty directory.
+An empty directory contributes the SHA-256 digest of
+an empty byte string. The second pass tests repeatability of these
+measurements. It supplies no additional training observations.
 
 The same historical environment can read the original [192 independent
 synthetic graphs](graph-holdout.md) with `score_graphs.py`. Use the

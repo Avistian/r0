@@ -178,12 +178,25 @@ def run(root, pool, arm, seal, out):
         with file.open("xb") as f:
             f.write(freeze.compact(info) + b"\n")
     start = len(read(file, info, sources))
+    # A partial file has no trusted receipt yet. Recompute the completed
+    # prefix, including all probe outputs, before accepting any of its rows.
+    verified = hashlib.sha256()
+    with file.open("rb") as saved:
+        verified.update(freeze.compact(info) + b"\n")
+        saved.readline()
+        for source in sources[:start]:
+            expected = freeze.compact(redraw(root, home, source)) + b"\n"
+            if saved.readline() != expected:
+                raise ValueError("different cached context measurement")
+            verified.update(expected)
     t = time.monotonic()
     with file.open("ab") as f:
         for i, source in enumerate(sources[start:], start + 1):
             record = redraw(root, home, source)
             restore(source, record)
-            f.write(freeze.compact(record) + b"\n")
+            line = freeze.compact(record) + b"\n"
+            f.write(line)
+            verified.update(line)
             f.flush()
             if i == start + 1 or i % 100 == 0 or i == len(sources):
                 print(
@@ -192,7 +205,9 @@ def run(root, pool, arm, seal, out):
                 )
     if len(read(file, info, sources)) != len(sources):
         raise ValueError("missing context measurements")
-    freeze.write_new(home / "receipt.json", dict(info, sha256=table.sha(file.read_bytes())))
+    if table.sha(file.read_bytes()) != verified.hexdigest():
+        raise ValueError("context measurements changed during publication")
+    freeze.write_new(home / "receipt.json", dict(info, sha256=verified.hexdigest()))
 
 
 if __name__ == "__main__":
