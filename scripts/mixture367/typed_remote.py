@@ -2,9 +2,14 @@
 
 import hashlib
 import json
+import os
 import re
 import shutil
+import signal
+import stat
+import sys
 from collections import Counter
+from contextlib import contextmanager
 from pathlib import Path
 
 from . import blend_schedule, typed_schedule
@@ -227,10 +232,7 @@ def plan_inputs(audit):
     return inputs
 
 
-def prepare_upload(archive, scratch, plan):
-    """Prepare and verify a private upload copy before billing or provider access."""
-    from .typed_bundle import check_file
-
+def upload_digest(archive, plan):
     fixed = publication(plan, plan["spec"])
     if (
         plan.get("app") != "r0-367-tabicl-probe"
@@ -243,11 +245,81 @@ def prepare_upload(archive, scratch, plan):
         or archive.stat().st_size != fixed["size"]
     ):
         raise ValueError("unexpected synthetic mount")
+    return fixed["archive"]
+
+
+def prepare_upload(archive, scratch, plan):
+    """Prepare and verify a private upload copy before billing or provider access."""
+    from .typed_bundle import check_file
+
+    digest = upload_digest(archive, plan)
     local = scratch / "graph.zip"
     with archive.open("rb") as src, local.open("xb") as dst:
         shutil.copyfileobj(src, dst, length=4 << 20)
-    check_file(local, fixed["archive"])
+    check_file(local, digest)
     return local
+
+
+def check_readonly(archive):
+    if sys.platform != "linux" or archive is None:
+        raise ValueError("a local Linux archive is required for a read lease")
+    info = archive.lstat()
+    if (
+        not stat.S_ISREG(info.st_mode)
+        or stat.S_IMODE(info.st_mode) != 0o400
+        or info.st_uid != os.geteuid()
+        or info.st_nlink != 1
+    ):
+        raise ValueError("expected a read-only (0400) archive owned by this user with one link")
+    return info
+
+
+@contextmanager
+def linked_upload(archive, scratch, plan):
+    """Hold a Linux read lease on a verified private link until the mount is uploaded."""
+    from .typed_bundle import check_file
+
+    digest = upload_digest(archive, plan)
+    original = check_readonly(archive)
+    import fcntl
+
+    local = scratch / "graph.zip"
+    os.link(archive, local, follow_symlinks=False)
+    if not os.path.samestat(original, local.lstat()):
+        raise ValueError("archive changed before linking")
+    if signal.getsignal(signal.SIGIO) not in (signal.SIG_DFL, signal.SIG_IGN):
+        raise ValueError("an existing signal handler prevents an archive read lease")
+    # Poll the lease at both boundaries. Raising from SIGIO could interrupt a ledger write.
+    previous = signal.signal(signal.SIGIO, signal.SIG_IGN)
+    try:
+        with local.open("rb") as handle:
+            try:
+                # The kernel rejects this if a writer already has the file open.
+                fcntl.fcntl(handle, fcntl.F_SETLEASE, fcntl.F_RDLCK)
+            except OSError as exc:
+                raise ValueError("could not acquire the archive read lease") from exc
+
+            def verify():
+                held = os.fstat(handle.fileno())
+                if (
+                    not os.path.samestat(original, local.lstat())
+                    or stat.S_IMODE(held.st_mode) != 0o400
+                    or held.st_nlink != 2
+                    or fcntl.fcntl(handle, fcntl.F_GETLEASE) != fcntl.F_RDLCK
+                ):
+                    raise ValueError("archive protection changed or a writer requested access")
+
+            check_file(local, digest)
+            yield local, verify
+            verify()
+    finally:
+        signal.signal(signal.SIGIO, previous)
+        # If the owner replaced the input while mounting it, cleanup must
+        # not remove the last link to the original approved archive.
+        if local.exists() and local.stat().st_nlink == 1:
+            kept = archive.parent / f"{scratch.name}-recovered.zip"
+            os.link(local, kept, follow_symlinks=False)
+            print(f"stage=upload recovered={kept.name}", file=sys.stderr, flush=True)
 
 
 def stage(pool, audit):

@@ -67,9 +67,9 @@ A prior reservation remains in the cumulative total even if training
 was interrupted. Checkpoint recovery neither authorizes a submission
 nor releases a previous reservation.
 
-The transformer launcher verifies the temporary upload copy, checks
-the approved revision and extracts its committed source before adding
-a reservation to the ledger. A changed revision or failed local archive
+The transformer launcher checks the approved revision, extracts its
+committed source and verifies the upload before adding a reservation
+to the ledger. A changed revision or failed local archive
 therefore leaves the ledger alone. While holding the ledger lock it checks for
 an existing continuation of the same parent. A lost client connection
 can leave a live call. Recover that call by its identifier. A second
@@ -77,6 +77,29 @@ output directory alone cannot authorize a duplicate. An earlier
 provider refusal at spawn can be reconciled with the original app
 and submission files and a matching refusal log. The ledger continues
 to count its full reservation.
+
+### Can the launcher reuse an existing archive?
+
+By default the launcher makes a separate private copy. If another
+12 GB copy would exhaust local storage, `--link-readonly-archive`
+allows an operator to use a private hard link to an existing verified
+synthetic ZIP. The operator must own the archive, set its mode to
+`0400` and keep exactly one link before submission. The temporary
+directory and the archive must share a Linux filesystem with read
+leases. Leave the input unchanged until the launcher finishes mounting it.
+
+The launcher binds the private path to the original file, acquires a
+kernel read lease and rechecks the full SHA-256 before reserving. It
+checks the lease again after upload and before starting the GPU. An
+existing open writer prevents reservation. A lease break during upload
+prevents the call and leaves the reservation charged. A path replacement
+cannot redirect the private link. After recording the call identifier,
+cleanup removes only the private path. Every continuation must meet the
+same checks. The worker verifies the bundle digest before using it.
+
+The [lease tests](../../../../tests/workflows/test_tabicl_linked_upload.py)
+use real files and conflicting opens. The [provider test](../../../../tests/workflows/test_probe_provider_367.py)
+also breaks a lease after reservation and checks the simulated call count.
 
 The same rule applies to a refused first call and to a refused
 continuation. Preserve the refusal directory as a sibling named
@@ -86,6 +109,16 @@ identify the same app, show the call to spawn and the specific
 provider conflict for a stopped or disabled app. A call receipt or
 a log showing the client waiting for a result prevents this exception.
 A lost connection alone gives no evidence that the worker never started.
+
+For a local lease failure before spawn, keep `lease-refused.json`
+and the matching `stage=upload lease_refused` line in `submit.log`
+with that same evidence. The verifier matches the application, source
+revision, archive, audit and reservation. A call receipt blocks a retry.
+An external replacement can leave the temporary link as the last copy.
+The launcher preserves it next to the input with a `-recovered.zip`
+suffix. After an abrupt process death, check for a live call and
+confirm the second link belongs to abandoned scratch before cleanup.
+The launcher refuses extra links.
 
 After a genuine step-zero checkpoint, verify the initial state before
 starting from the same pool, seed and revision with a new reservation

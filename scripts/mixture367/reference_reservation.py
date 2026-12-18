@@ -1,17 +1,42 @@
 """Check the shape of the paid #367 study while holding the existing ledger lock."""
 
 import json
+import sys
 from decimal import Decimal
 
 
+def lease_refusal(entry, app_id):
+    return dict(
+        app_id=app_id,
+        evidence_key=entry["evidence_key"],
+        revision=entry["revision"],
+        audit_sha256=entry["audit_sha256"],
+        archive_sha256=entry["typed_archive_sha256"],
+    )
+
+
+def record_lease_refusal(out, entry, app_id):
+    """Only called on a failed local check immediately before spawn."""
+    data = json.dumps(lease_refusal(entry, app_id), sort_keys=True)
+    with (out / "lease-refused.json").open("x") as f:
+        f.write(data)
+    print(f"stage=upload lease_refused {data}", file=sys.stderr, flush=True)
+
+
 def failed_spawn(folder, entry):
-    """Only the known provider refusal before issuing a call can release a parent."""
+    """Require positive evidence of a provider refusal or a failed pre-spawn lease."""
     if (
         (folder / "call.json").exists()
         or folder.is_symlink()
         or any(
             (folder / f).is_symlink()
-            for f in ("app.json", "submit.log", "call.json", "submission.json")
+            for f in (
+                "app.json",
+                "submit.log",
+                "call.json",
+                "submission.json",
+                "lease-refused.json",
+            )
         )
     ):
         return False
@@ -21,7 +46,7 @@ def failed_spawn(folder, entry):
         saved = json.loads((folder / "submission.json").read_bytes())
     except (OSError, ValueError):
         return False
-    return (
+    if not (
         saved == entry
         and isinstance(app, dict)
         and app.get("revision") == entry["revision"]
@@ -29,9 +54,21 @@ def failed_spawn(folder, entry):
         and app["app_id"].startswith("ap-")
         and app["app_id"] in log
         and "stage=result waiting" not in log
-        and "call = run.spawn(" in log
-        and "ConflictError: The app is stopped or disabled" in log
-    )
+    ):
+        return False
+    marker = folder / "lease-refused.json"
+    if not marker.exists():
+        return "call = run.spawn(" in log and "ConflictError: The app is stopped or disabled" in log
+    if entry.get("linked_readonly_archive") is not True or "call = run.spawn(" in log:
+        return False
+    try:
+        expected = json.dumps(lease_refusal(entry, app["app_id"]), sort_keys=True)
+        return (
+            marker.read_text() == expected
+            and f"stage=upload lease_refused {expected}" in log.splitlines()
+        )
+    except (OSError, KeyError, ValueError):
+        return False
 
 
 def initial_restart(folder, entry):

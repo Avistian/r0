@@ -10,6 +10,7 @@ import subprocess
 import sys
 import tempfile
 import time
+from contextlib import ExitStack
 from pathlib import Path, PurePosixPath
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -193,26 +194,43 @@ def interruption(folder):
     return InterruptedError("training incomplete, verify the retained checkpoint step")
 
 
-def submit(plan, audit, out, *, typed_archive=None, reserve=None):
+def submit(plan, audit, out, *, typed_archive=None, reserve=None, link_readonly=False):
     """Execute one approved plan, with no automatic retries or extra GPU workers."""
-    if ("typed_archive_sha256" in plan) != (typed_archive is not None):
+    if ("typed_archive_sha256" in plan) != (typed_archive is not None) or (
+        link_readonly and typed_archive is None
+    ):
         raise ValueError("unexpected synthetic archive")
     if typed_archive is not None and reserve is None:
         raise ValueError("the typed archive requires a reservation after staging")
-    with tempfile.TemporaryDirectory() as temp:
+    with tempfile.TemporaryDirectory() as temp, ExitStack() as lease:
         scratch = Path(temp)
         local = None
+        verify_lease = None
         if typed_archive is not None:
             from . import typed_remote
 
-            local = typed_remote.prepare_upload(typed_archive, scratch, plan)
+            if link_readonly:
+                local, verify_lease = lease.enter_context(
+                    typed_remote.linked_upload(typed_archive, scratch, plan)
+                )
+            else:
+                local = typed_remote.prepare_upload(typed_archive, scratch, plan)
         revision = _stage_source(plan, scratch)
+        if verify_lease is not None:
+            verify_lease()
         if reserve is not None:
             reserve()
-        _submit(dict(plan, revision=revision), audit, out, scratch=scratch, typed_archive=local)
+        _submit(
+            dict(plan, revision=revision),
+            audit,
+            out,
+            scratch=scratch,
+            typed_archive=local,
+            **({"finish_upload": lease.close} if link_readonly else {}),
+        )
 
 
-def _submit(plan, audit, out, *, scratch, typed_archive):
+def _submit(plan, audit, out, *, scratch, typed_archive, finish_upload=None):
     modal = importlib.import_module("modal")
     environment = plan["environment"]
     mounts = {}
@@ -332,11 +350,21 @@ def _submit(plan, audit, out, *, scratch, typed_archive):
     detached = transformer_probe and "segment" in plan
     with modal.enable_output(), app.run(environment_name=environment, detach=detached):
         (out / "app.json").write_text(json.dumps(dict(app_id=app.app_id, revision=revision)))
+        # At this point the mount is uploaded. Reject a broken lease before starting a GPU.
+        if finish_upload is not None:
+            try:
+                finish_upload()
+            except (OSError, ValueError):
+                if plan.get("linked_readonly_archive"):
+                    from . import reference_reservation
+
+                    reference_reservation.record_lease_refusal(out, plan, app.app_id)
+                raise
         call = run.spawn(key, plan["commands"], audit, plan["benchmark_timeout"])
         (out / "call.json").write_text(json.dumps(dict(call_id=call.object_id)))
         if typed_archive is not None:
             # The mount has been uploaded and the call can be recovered by ID.
-            # Only release the private upload copy, never the pinned input.
+            # Only remove the private upload path, never the pinned input.
             try:
                 typed_archive.unlink()
             except OSError:

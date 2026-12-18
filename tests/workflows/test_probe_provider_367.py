@@ -209,3 +209,68 @@ def test_training_exit_reports_outputs_without_claiming_completion(
         "stage=training start",
         f"stage=training {message}",
     ]
+
+
+@pytest.mark.skipif(sys.platform != "linux", reason="Linux file leases")
+def test_broken_read_lease_prevents_spawn_after_the_upload(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    import os
+    from unittest.mock import MagicMock, patch
+
+    provider = importlib.import_module("mixture367.probe_provider")
+    typed = importlib.import_module("mixture367.typed_remote")
+    src = tmp_path / "training.zip"
+    payload = b"synthetic tables"
+    src.write_bytes(payload)
+    src.chmod(0o400)
+    out = tmp_path / "results"
+    out.mkdir()
+    fixed = dict(index="e" * 64, archive=digest(payload), size=len(payload))
+    plan = wrapper.plan_run(wrapper.arguments(["--full-run"]))
+    plan.update(
+        app="r0-367-tabicl-probe",
+        evidence_key="fixture",
+        read_only={},
+        spec={"graph_index": fixed["index"]},
+        typed_archive_sha256=fixed["archive"],
+        linked_readonly_archive=True,
+        audit_sha256="b" * 64,
+        revision=provider.subprocess.check_output(
+            ["git", "rev-parse", "HEAD"], cwd=provider.ROOT, text=True
+        ).strip(),
+    )
+    reserve = MagicMock()
+    modal = MagicMock()
+    app = modal.App.return_value
+    app.app_id = "ap-test"
+
+    def conflict() -> None:
+        reserve.assert_called_once_with()
+        src.chmod(0o600)
+        with pytest.raises(BlockingIOError):
+            os.close(os.open(src, os.O_WRONLY | os.O_NONBLOCK))
+        src.chmod(0o400)
+
+    app.run.return_value.__enter__.side_effect = conflict
+    with (
+        patch.dict(sys.modules, {"modal": modal}),
+        patch.object(provider, "_image"),
+        patch.object(typed, "publication", return_value=fixed),
+        pytest.raises(ValueError, match="writer requested"),
+    ):
+        provider.submit(plan, b"audit", out, typed_archive=src, reserve=reserve, link_readonly=True)
+    app.function.return_value.return_value.spawn.assert_not_called()
+    assert src.read_bytes() == payload
+    assert src.stat().st_nlink == 1
+    assert not (out / "call.json").exists()
+    guard = importlib.import_module("mixture367.reference_reservation")
+    (out / "submission.json").write_text(json.dumps(plan))
+    (out / "submit.log").write_text(capsys.readouterr().err)
+    assert guard.failed_spawn(out, plan)
+    (out / "call.json").write_text("{}")
+    assert not guard.failed_spawn(out, plan)
+    (out / "call.json").unlink()
+    marker = out / "lease-refused.json"
+    marker.write_text(json.dumps(dict(json.loads(marker.read_bytes()), audit_sha256="c" * 64)))
+    assert not guard.failed_spawn(out, plan)

@@ -421,6 +421,11 @@ def main(argv=None):
     parser.add_argument("--pool", type=Path)
     parser.add_argument("--typed-archive", type=Path, help="Pinned synthetic graph bundle only")
     parser.add_argument(
+        "--link-readonly-archive",
+        action="store_true",
+        help="Lease a private link to an owned 0400 Linux archive on the scratch filesystem",
+    )
+    parser.add_argument(
         "--continue-from",
         type=Path,
         help="Interrupted probe directory with verified local evidence",
@@ -449,6 +454,8 @@ def main(argv=None):
         parser.error("supply exactly one of --pool and --continue-from")
     if args.continue_from and not args.ledger:
         parser.error("--continue-from requires the shared --ledger")
+    if args.link_readonly_archive:
+        typed_remote.check_readonly(args.typed_archive)
     typed_remote.check(args.condition, args.typed_archive)
     revision = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
     audit = (
@@ -457,6 +464,8 @@ def main(argv=None):
         else preflight(args.pool, args.condition)
     )
     plan, raw = plan_run(audit, revision, args.execute_paid_run)
+    if args.link_readonly_archive:
+        plan["linked_readonly_archive"] = True
     plan["cumulative_limit_usd"] = args.cumulative_limit_usd
     print(json.dumps(plan, indent=2), flush=True)
     if not args.execute_paid_run:
@@ -478,7 +487,12 @@ def main(argv=None):
     os.environ["MODAL_IMAGE_BUILDER_VERSION"] = plan["builder"]
     try:
         probe_provider.submit(
-            plan, raw, args.out, typed_archive=args.typed_archive, reserve=reserve
+            plan,
+            raw,
+            args.out,
+            typed_archive=args.typed_archive,
+            reserve=reserve,
+            link_readonly=args.link_readonly_archive,
         )
     finally:
         if previous is None:
