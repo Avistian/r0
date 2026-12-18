@@ -45,3 +45,33 @@ No query label or query match enters the diversity rule. Keep the
 panels, real development inputs and four-source control unchanged.
 Report matches again on all selected tables before training. A lower
 match rate alone cannot demonstrate better transfer.
+
+## Reproduce the replacement experiment
+
+Keep the [original files](typed-graph.md) in place. Use the same
+offline environment, pinned graph prior, seeds and Python hash seed.
+The [driver](diverse_graph.py) reads the original acceptance log and
+payload hashes, then writes a new directory. Its header records its own
+hash and the original selection digest. The [independent check](audit_typed_graph.py)
+groups full rows by their bytes after canonicalizing zero, verifies
+the counts in each support and compares the complete earlier history
+of each slot. A payload that passes has to keep its original hash.
+
+```bash
+set -euo pipefail
+export PYTHONPATH="$PWD/src:$PWD/scripts:$PWD/scripts/mixture367"
+export OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+doc=docs/verification/issue367/tabicl
+base="$OUT/graph-fresh"
+next="$OUT/graph-extended-1"
+env -u PYTHONPATH PYTHONHASHSEED=0 HF_HUB_OFFLINE=1 "$VCPU" -s -P -B \
+  "$doc/diverse_graph.py" --upstream "$SRC" --source "$base" --out "$next"
+python "$doc/audit_typed_graph.py" --root "$next" --source "$base" --out "$next.json"
+python "$doc/check_graph_values.py" --root "$next" --out "$OUT/graph-values-extended-1.json"
+python "$doc/graph_limits.py" --root "$next" --values "$OUT/graph-values-extended-1.json" \
+  --out "$OUT/graph-limits-extended-1.json"
+```
+
+The [larger draw](graph-training.md) runs this procedure independently
+on each original batch. The publication records the digest of each
+parent log and the number of replacements and extra proposals.

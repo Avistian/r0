@@ -53,6 +53,16 @@ never changes training eligibility. It measures the information available
 to a simple tree within the original context. The separate
 [graph development panel](graph-holdout.md) tests the trained models.
 
+### Change before publication and training
+
+The [384-table check](graph-diversity.md) showed that some graphs produce
+only a few distinct rows. Keep the original draw in `graph-candidate`.
+Use the [context diversity rule](diverse_graph.py) for the separate
+`graph-diverse` training draw. Apply this same change at both model
+sizes and in the numeric-code control. Count replacements among the
+10,000 assigned slots separately from the 32 unused addresses. All
+earlier results retain their original selection.
+
 ## Where the filter overflowed
 
 The original sampler stopped in the second batch. The first graph had
@@ -186,8 +196,9 @@ export PYTHONPATH="$PWD/src:$PWD/scripts:$PWD/scripts/mixture367"
 export OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
 doc=docs/verification/issue367/tabicl
 root="$OUT/graph-candidate"
+checked="$OUT/graph-diverse"
 pool="$OUT/typed-10000"
-mkdir -p "$root"
+mkdir -p "$root" "$checked"
 for i in {0..26}
 do
   start=$((768 + 384 * i))
@@ -206,8 +217,13 @@ do
     "$doc/$driver.py" --upstream "$SRC" --start "$start" --stop "$stop" \
     --attempts 128 --out "$target"
   python "$doc/audit_typed_graph.py" --root "$target" --out "$target.json"
+  next="$checked/$(basename "$target")"
+  env -u PYTHONPATH PYTHONHASHSEED=0 HF_HUB_OFFLINE=1 "$VCPU" -s -P -B \
+    "$doc/diverse_graph.py" --upstream "$SRC" --source "$target" --out "$next"
+  python "$doc/audit_typed_graph.py" --root "$next" --source "$target" \
+    --out "$next.json"
 done
-python "$doc/graph_pool.py" --workers 4 --root "$root" --pool "$S1" \
+python "$doc/graph_pool.py" --workers 4 --root "$checked" --pool "$S1" \
   --control "$CONTROL" --out "$pool"
 python "$doc/graph_profile.py" --root "$OUT" \
   --out "$OUT/graph-profile-10000.json"

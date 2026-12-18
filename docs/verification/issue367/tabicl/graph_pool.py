@@ -77,11 +77,24 @@ def verify_slice(root, bounds):
     return saved, records
 
 
+def parent_receipt(parent, proof, digest, selected):
+    if (
+        sha((parent / "selection.jsonl").read_bytes()) != digest
+        or proof["selection_sha256"] != digest
+        or proof["tables"] != selected
+        or not 0 <= proof["replaced"] <= selected
+        or proof["extra_proposals"] < proof["replaced"]
+    ):
+        raise ValueError("unmatched parent selection for the diversity screen")
+    return proof
+
+
 def collect(root):
     chosen = set(addresses())
     fixed = None
     results, parts, groups = [], [], {}
     guarded = {}
+    parents = {}
     all_outcomes = Counter()
     seen = set()
     for i, bounds in enumerate(ranges()):
@@ -92,6 +105,13 @@ def collect(root):
         version = {k: v for k, v in saved["header"].items() if k not in ("start", "stop")}
         if "overflow_driver" in version:
             guarded[path.name] = version.pop("overflow_driver")
+        if "diversity_driver" in version:
+            parents[path.name] = parent_receipt(
+                root.parent / "graph-candidate" / path.name,
+                saved["parent"],
+                version.pop("parent_selection_sha256"),
+                len(records),
+            )
         if i and version != fixed:
             raise ValueError("different proposal environment")
         fixed = version
@@ -105,9 +125,12 @@ def collect(root):
         print(f"shards={i + 1}/27 selected={len(results)}", flush=True)
     if [r.slot for _, _, r in results] != addresses():
         raise ValueError("one or more assigned slots exhausted the proposal cap")
-    return results, dict(
+    report = dict(
         program=fixed, proposals=all_outcomes, logs=parts, groups=groups, overflow_drivers=guarded
     )
+    if parents:
+        report["parents"] = parents
+    return results, report
 
 
 def copy_validation(pool, control, out):

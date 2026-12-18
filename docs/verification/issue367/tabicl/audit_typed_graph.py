@@ -5,23 +5,100 @@ import hashlib
 import json
 from collections import Counter
 from dataclasses import asdict
+from itertools import groupby
 from pathlib import Path
 
+import diverse_graph
 import numpy as np
 import typed_graph as trial
 from check_windows import check_support, partition_evidence
 from context_study import read
 from encoding_study import save
-from mixture367 import tabicl_train
+from mixture367 import tabicl_train, training_windows
 from replay_origins import sha
 
 DOC = Path(__file__).parent
+
+
+def distinct(view):
+    """Recount with exact row bytes and sets, independently of numpy row grouping."""
+    data = np.array(view.values[:3072], copy=True)
+    data[data == 0] = 0
+    rows = [r.tobytes() for r in data]
+    groups = training_windows.partition(view.context_targets, view.classes)
+    return [len(set(rows)), *(len({rows[j] for j in g}) for g in groups)]
+
+
+def check_diversity(row, screened):
+    reason = row["reason"]
+    annotated = "support_distinct" in row
+    if not screened:
+        if annotated or reason == "support_repetition":
+            raise ValueError("unexpected diversity screen")
+        return
+    if annotated != (reason in ("accepted", "support_repetition")) or (
+        annotated and diverse_graph.enough(row["support_distinct"]) != (reason == "accepted")
+    ):
+        raise ValueError("incorrect diversity outcome")
+
+
+def check_prefix(old, new, counts):
+    """The first difference must be the old accepted entry with its support counts."""
+    cut = len(old) - 1
+    expected = diverse_graph.decide(old[cut], counts)
+    replace = expected["reason"] == "support_repetition"
+    if (
+        new[: cut + 1] != [*old[:cut], expected]
+        or (len(new) > len(old)) != replace
+        or new[-1]["reason"] != "accepted"
+    ):
+        raise ValueError("changed parent history or replacement")
+    return replace
+
+
+def histories(root):
+    with (root / "selection.jsonl").open() as f:
+        next(f)
+        for _, group in groupby(map(json.loads, f), lambda r: r["request"]["slot"]):
+            yield list(group)
+
+
+def trace(root, header, source):
+    original, outcomes, records = stream(source)
+    audit = read(source.with_suffix(".json"))
+    key = sha((source / "selection.jsonl").read_bytes())
+    if (
+        "diversity_driver" in original
+        or original != audit["header"]
+        or outcomes != audit["outcomes"]
+        or audit["selection_sha256"] != key
+        or audit["split"] != "synthetic training"
+        or audit["diagnostic_only"] is not True
+        or len(records) != original["stop"] - original["start"]
+        or header
+        != dict(
+            original,
+            overflow_driver=sha((DOC / "recover_graph.py").read_bytes()),
+            diversity_driver=sha((DOC / "diverse_graph.py").read_bytes()),
+            parent_selection_sha256=key,
+        )
+    ):
+        raise ValueError("different parent draw")
+    replaced = 0
+    extra = 0
+    for old, new in zip(histories(source), histories(root), strict=True):
+        view, _ = tabicl_train.sample(source, old[-1], 3072, 1024)
+        replaced += check_prefix(old, new, distinct(view))
+        extra += len(new) - len(old)
+    return dict(selection_sha256=key, tables=len(records), replaced=replaced, extra_proposals=extra)
 
 
 def check_episode(root, row, req):
     if row["task_type"] != req.task or row["vocabulary"] != "declared":
         raise ValueError("unexpected training metadata")
     full, labels = tabicl_train.sample(root, row, 3072, 1024)
+    if "support_distinct" in row and distinct(full) != row["support_distinct"]:
+        raise ValueError("changed distinct labeled inputs")
     kept = row["kept"]
     if (
         not kept
@@ -99,12 +176,23 @@ def stream(root):
     guarded = "overflow_driver" in header
     if guarded and header["overflow_driver"] != sha((DOC / "recover_graph.py").read_bytes()):
         raise ValueError("different overflow recovery driver")
+    screened = "diversity_driver" in header
+    if (
+        screened != ("parent_selection_sha256" in header)
+        or screened
+        and (
+            not guarded
+            or header["diversity_driver"] != sha((DOC / "diverse_graph.py").read_bytes())
+        )
+    ):
+        raise ValueError("different diversity driver")
     slot = header["start"]
     attempt = 0
     accepted = []
     reasons = Counter()
     seen = set()
     for row in rows:
+        check_diversity(row, screened)
         req = trial.proposal(slot, attempt)
         expected = json.loads(json.dumps(asdict(req)))
         if slot >= header["stop"] or row["request"] != expected:
@@ -141,8 +229,11 @@ def stream(root):
     return header, reasons, accepted
 
 
-def inspect(root):
+def inspect(root, source=None):
     header, reasons, records = stream(root)
+    if ("diversity_driver" in header) != (source is not None):
+        raise ValueError("supply the parent batch for a diversity draw only")
+    proof = {} if source is None else dict(parent=trace(root, header, source))
     total = Counter()
     breakdown = {}
     seeds = set()
@@ -164,12 +255,14 @@ def inspect(root):
         outcomes=reasons,
         accepted=total,
         groups=breakdown,
+        **proof,
     )
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, required=True)
+    parser.add_argument("--source", type=Path, help="Original batch for diversity replay")
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
-    save(args.out, inspect(args.root))
+    save(args.out, inspect(args.root, args.source))

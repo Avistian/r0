@@ -112,6 +112,39 @@ def reconcile(records, expected):
     return info
 
 
+def replacements(previous, revised):
+    """Count only assigned slots. Omit the unassigned part of the last block."""
+    by_task = Counter()
+    by_fraction = Counter()
+    total = extra = 0
+    sizes, windows = [], []
+    for (before, a), (after, b) in zip(previous, revised, strict=True):
+        if (
+            (a.slot, a.task, a.classes, a.width, a.quarters)
+            != (b.slot, b.task, b.classes, b.width, b.quarters)
+            or b.attempt < a.attempt
+            or (a.attempt == b.attempt) != (before["sha256"] == after["sha256"])
+        ):
+            raise ValueError("changed assigned cell or unexplained replacement")
+        n, *parts = after["support_distinct"]
+        sizes.append(n)
+        windows.extend(parts)
+        if b.attempt > a.attempt:
+            total += 1
+            extra += b.attempt - a.attempt
+            by_task[b.task] += 1
+            by_fraction[b.quarters] += 1
+    return dict(
+        tables=len(sizes),
+        replaced=total,
+        extra_proposals=extra,
+        by_task=by_task,
+        by_quarters=by_fraction,
+        minimum_distinct=min(sizes),
+        minimum_distinct_per_window=min(windows),
+    )
+
+
 def study(root, pilot):
     if pilot:
         records, raw = earlier(root / "graph-fresh")
@@ -119,8 +152,11 @@ def study(root, pilot):
         key = dict(selection_sha256=raw)
     else:
         audit, rows = published(root / "typed-10000")
-        selected, proof = collect(root / "graph-candidate")
-        if any(audit[k] != proof[k] for k in ("logs", "proposals", "program", "overflow_drivers")):
+        screened = "diversity_driver" in audit["program"]
+        selected, proof = collect(root / ("graph-diverse" if screened else "graph-candidate"))
+        if any(
+            audit[k] != proof[k] for k in ("logs", "proposals", "program", "overflow_drivers")
+        ) or audit.get("parents") != proof.get("parents"):
             raise ValueError("different generator logs")
         records = []
         for (_, row, req), source in zip(selected, rows, strict=True):
@@ -147,6 +183,14 @@ def study(root, pilot):
             other_training_tables=len(training) - len(rows),
             development_tables=len(held),
         )
+        if screened:
+            initial, _ = collect(root / "graph-candidate")
+            key["diversity"] = replacements([(r, p) for _, r, p in initial], records)
+            extended, other["graph-extended-1"] = earlier(root / "graph-extended-1")
+            separate(held, [r for r, _ in extended])
+            if {r[k] for r, _ in extended for k in KEYS} & {r[k] for r in rows for k in KEYS}:
+                raise ValueError("overlap with the revised pilot")
+            key["revised_pilot_tables"] = len(extended)
     return dict(
         diagnostic_only=True,
         split="synthetic training",
