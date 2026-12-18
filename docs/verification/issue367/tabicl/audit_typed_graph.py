@@ -96,6 +96,9 @@ def stream(root):
         or not 0 <= header["start"] < header["stop"]
     ):
         raise ValueError("different proposal generator")
+    guarded = "overflow_driver" in header
+    if guarded and header["overflow_driver"] != sha((DOC / "recover_graph.py").read_bytes()):
+        raise ValueError("different overflow recovery driver")
     slot = header["start"]
     attempt = 0
     accepted = []
@@ -114,6 +117,15 @@ def stream(root):
             accepted.append((row, req))
         elif "sha256" in row:
             raise ValueError("rejected graph has a payload")
+        elif row["reason"] == "filter_overflow" and (
+            not guarded
+            or req.task != "regression"
+            or type(row.get("nonfinite_baseline_squares")) is not int
+            or not 0 <= row["nonfinite_baseline_squares"] <= trial.N
+            or type(row.get("max_context_abs")) is not float
+            or not 0 < row["max_context_abs"] < float("inf")
+        ):
+            raise ValueError("unverified filter overflow recovery")
         attempt += 1
         if attempt == header["attempts"] or row["reason"] == "accepted":
             slot += 1

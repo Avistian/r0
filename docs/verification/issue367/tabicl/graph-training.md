@@ -36,6 +36,39 @@ in advance. Report proposals across all generator runs, including those
 Any shortage prevents publication. A retry in one cell cannot change the
 requests or random states in any other cell.
 
+## What happened at slot 1,361
+
+The original sampler stopped in the second batch. The first graph had
+nonfinite cells. The next proposal, seed 604348417, had finite regression
+targets with context magnitude up to 2.783 × 10¹⁹. Squaring the residual
+from the context mean overflowed FP32 on 12 of 3,072 rows. The forest
+residuals were finite. Substituting perfect forest predictions reproduced
+the failure. Accumulating the already infinite squares in FP64 did too.
+Scaling the targets removed the overflow in a diagnostic calculation.
+
+The [recovery driver](recover_graph.py) leaves the original draws and
+the FP32 acceptance test intact. It records that specific regression
+filter exception as a rejected proposal with a raw digest and no episode.
+All other exceptions still stop the batch. The next proposal failed
+the predictability check. Attempt 3 passed and provided the only payload
+for slot 1,361. The [single-slot replay](graph-1361.json) checks its
+four disjoint windows and the counts of all four outcomes.
+
+The check below reproduces the failure with the original driver. Using
+`recover_graph.py` with a fresh destination reproduces the retained
+result. The scripts use the offline environment defined below.
+
+```bash
+env -u PYTHONPATH PYTHONHASHSEED=0 HF_HUB_OFFLINE=1 "$VCPU" -s -P -B \
+  "$doc/typed_graph.py" --upstream "$SRC" --start 1361 --stop 1362 \
+  --attempts 128 --out "$OUT/original-1361"
+```
+
+The full draw replays affected batches from the beginning. Keep the
+original log, compare every completed proposal and payload with the
+replay, and count only one copy. Each affected batch records the SHA-256
+of the recovery driver. The aggregate receipt retains those hashes.
+
 ## What the learner sees
 
 Use the [same small transformer](second-scale.md) and its two original
@@ -82,8 +115,13 @@ do
     stop=$((start + 48))
   fi
   target=$(printf '%s/s%02d' "$root" "$i")
+  driver=typed_graph
+  if test "$i" = 1
+  then
+    driver=recover_graph
+  fi
   env -u PYTHONPATH PYTHONHASHSEED=0 HF_HUB_OFFLINE=1 "$VCPU" -s -P -B \
-    "$doc/typed_graph.py" --upstream "$SRC" --start "$start" --stop "$stop" \
+    "$doc/$driver.py" --upstream "$SRC" --start "$start" --stop "$stop" \
     --attempts 128 --out "$target"
   python "$doc/audit_typed_graph.py" --root "$target" --out "$target.json"
 done

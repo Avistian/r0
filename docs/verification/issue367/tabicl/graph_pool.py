@@ -43,6 +43,7 @@ def collect(root):
     chosen = set(addresses())
     fixed = None
     results, parts, groups = [], [], {}
+    guarded = {}
     all_outcomes = Counter()
     seen = set()
     for i, bounds in enumerate(ranges()):
@@ -51,6 +52,8 @@ def collect(root):
         all_outcomes.update(saved["outcomes"])
         parts.append(saved["selection_sha256"])
         version = {k: v for k, v in saved["header"].items() if k not in ("start", "stop")}
+        if "overflow_driver" in version:
+            guarded[path.name] = version.pop("overflow_driver")
         if i and version != fixed:
             raise ValueError("different proposal environment")
         fixed = version
@@ -64,7 +67,9 @@ def collect(root):
         print(f"shards={i + 1}/27 selected={len(results)}", flush=True)
     if [r.slot for _, _, r in results] != addresses():
         raise ValueError("one or more assigned slots exhausted the proposal cap")
-    return results, dict(program=fixed, proposals=all_outcomes, logs=parts, groups=groups)
+    return results, dict(
+        program=fixed, proposals=all_outcomes, logs=parts, groups=groups, overflow_drivers=guarded
+    )
 
 
 def copy_validation(pool, control, out):
