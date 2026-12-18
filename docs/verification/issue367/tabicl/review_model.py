@@ -104,6 +104,112 @@ def raw_scores(read, report, study):
     return result
 
 
+def checked_effect(effect, control, alternative, *, adjusted):
+    changes = {}
+    for key in ("macro", *TASKS):
+        if key == "macro":
+            measured = effect["per_seed"]
+            interval = (effect["bonferroni"] if adjusted else effect)["interval"]
+        else:
+            measured = effect["task"][key]
+            interval = effect["task_intervals"][key]
+        gains = [r[key] - b[key] for r, b in zip(alternative, control, strict=True)]
+        if any(abs(x - y) > 2e-7 for x, y in zip(gains, measured, strict=True)):
+            raise ValueError("different source predictions or seed order")
+        changes[key] = dict(gain=fmean(measured), interval=interval, per_seed=measured)
+    if abs(changes["macro"]["gain"] - effect["gain"]) > 2e-7:
+        raise ValueError("different aggregate source effect")
+    return changes
+
+
+def comparison_inputs(read, files, effect, mix, binary, screen):
+    condition = effect["conditions"][mix]
+    label = "paper-v2-" + mix + "-{}"
+    real = pair(condition["real"], label)
+    synthetic = []
+    for i, letter in enumerate(LETTERS):
+        name = label.format(letter)
+        run = read(name + "-learning-10000")
+        pinned = effect["reports"][name]
+        panel = condition["panel"][name]
+        if (
+            run["steps"] != 10000
+            or run["seed"] != screen["seeds"][i]
+            or files[name + "-learning-10000.json"] != pinned["training"]
+            or pinned["10000"] != binary["reports"][name]
+            or pinned["10000"] != screen["reports"][name]
+            or pinned["5000"] != screen["reports"][name + "-step-5000"]
+            or abs(real[i]["binary"] - binary["groups"]["all"]["scores"][mix]["skill"][i]) > 2e-7
+            or abs(panel["macro"] - fmean(panel["task"][k] for k in TASKS)) > 2e-7
+        ):
+            raise ValueError("different training, binary or synthetic records")
+        synthetic.append(dict(macro=panel["macro"], **panel["task"]))
+    return real, synthetic
+
+
+def source_comparison(read, report, study):
+    screen = read("screen-mixtures")
+    binary = read("binary-transfer-base")
+    if (
+        screen["split"] != "development"
+        or screen["frozen_primary"] is not None
+        or screen["panel_sha256"] != study["panel_sha256"]
+        or screen["seeds"] != study["seeds"]
+        or screen["control"] != "10000"
+        or not all(screen["readiness"].values())
+        or binary["split"] != "development"
+        or binary["scale"] != "paper"
+        or binary["panel_sha256"] != screen["panel_sha256"]
+        or binary["reports"]["released"] != study["reports"]["released"]
+        or screen["reports"]["released"] != study["reports"]["released"]
+        or binary["groups"]["both"]["datasets"] != 11
+        or binary["groups"]["all"]["datasets"] != 29
+    ):
+        raise ValueError("different source or binary comparison")
+    real = {"10000": report["long"]["evaluations"][10000]}
+    panel = {}
+    effects = {}
+    chosen = []
+    anchor = None
+    for mix in ("native45", "history-nine"):
+        data = read("paper-" + mix + "-effect")
+        if (
+            data["candidate"] != mix
+            or data["control"] != "10000"
+            or data["split"] != "development"
+            or data["frozen_primary"] is not None
+            or data["development_sha256"] != screen["panel_sha256"]
+            or data["seeds"] != study["seeds"]
+            or data["scale"] != "paper"
+            or not data["diagnostic_only"]
+        ):
+            raise ValueError("different source study")
+        base = data["conditions"]["10000"]
+        identity = (base, data["mechanisms_sha256"])
+        if anchor is not None and anchor != identity:
+            raise ValueError("different control or synthetic panel")
+        anchor = identity
+        for k in ("10000", mix):
+            values, checks = comparison_inputs(read, report["files"], data, k, binary, screen)
+            if k in real and real[k] != values:
+                raise ValueError("different control results")
+            real[k], panel[k] = values, checks
+        effect = screen["effects"][mix]["10000"]
+        paired = data["development_effects"]["10000"]
+        if (
+            any(effect[k] != value for k, value in paired.items())
+            or effect["bonferroni"]["comparisons"] != 2
+        ):
+            raise ValueError("different source effect")
+        effects[mix] = checked_effect(effect, real["10000"], real[mix], adjusted=True)
+        passed = min(effect["per_seed"]) > 0 and effect["bonferroni"]["interval"][0] > 0
+        if passed != effect["positive_both_and_adjusted"]:
+            raise ValueError("different screen result")
+        if passed:
+            chosen.append(mix)
+    return dict(real=real, panel=panel, effects=effects, chosen=chosen, binary=binary["groups"])
+
+
 def read_panel(folder, report, stop):
     def read(name):
         path = folder / (name + ".json")
@@ -196,6 +302,8 @@ def read_panel(folder, report, stop):
     if stop == 10000 and (folder / "readiness-10000.json").exists():
         report["long"]["readiness"] = read("readiness-10000")
         report["raw"] = raw_scores(read, report, study)
+        if (folder / "screen-mixtures.json").exists():
+            report["screen"] = source_comparison(read, report, study)
 
 
 def build(folder, stop, out):

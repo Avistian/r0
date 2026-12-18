@@ -46,7 +46,10 @@ python docs/verification/issue367/tabicl/review_model.py --stop 10000 --out mixt
 
 Open the file locally. Choose a training schedule and task to compare the
 two seeds at matching steps. Expand the error table for accuracy, Brier
-score, log loss and regression interval coverage. The input tables separate
+score, log loss and regression interval coverage. At 10,000 updates the
+mixture comparison shows each seed, the changes on real development
+data, scores on 192 independent synthetic tables and a breakdown for
+11 imbalanced binary datasets with categories. The input tables separate
 category markers seen by the loader from the features originally generated
 as categories. The final section lists the checksums of the inputs.
 

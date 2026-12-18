@@ -21,3 +21,42 @@ function auditTables() {
     '<h3>Regression · 12 datasets</h3>'+table(['Predictor','90% interval coverage'],
       models.map(([label,m])=>[label,share(m.regression.coverage90)]))
 }
+
+function renderScreen(schedule,task) {
+  const d=data.screen
+  el('screen').hidden=!(d&&schedule==='long')
+  if(el('screen').hidden) return
+  const mixes=[['10000','Four sources'],['native45','45% Native'],['history-nine','History and Nine-wide']]
+  const variants=mixes.slice(1)
+  const field={macro:'Equal task mean',binary:'Binary',multiclass:'Multiclass',regression:'Regression'}[task]
+  const labels=new Map(mixes)
+  const lower=variants.every(([k])=>d.effects[k].macro.per_seed.every(v=>v<0))
+  const uncertain=variants.every(([k])=>d.effects[k].macro.interval[0]<=0&&d.effects[k].macro.interval[1]>=0)
+  el('choice').textContent=d.chosen.length?
+    d.chosen.map(k=>labels.get(k)).join(', ')+' passed the two-seed check with an adjusted interval above zero.':
+    'Keep four sources as the control. '+(lower&&uncertain?
+      'Both alternatives scored lower on the equal task mean for each seed. Both intervals include zero.':
+      'The two alternatives failed the paired test for an improvement on the equal task mean.')
+  el('mix-task').textContent=field+' · 10,000 steps'
+  el('mix-table').innerHTML=table(['Training mix','Real','Synthetic'],
+    mixes.map(([k,label])=>[label,fmt(mean(d.real[k],task)),fmt(mean(d.panel[k],task))]))
+  el('mix-difference').innerHTML=intervals(variants.map(([k,label])=>[label,d.effects[k][task]]))
+  el('mix-method').textContent=(task==='macro'?
+    'Paired 97.5% intervals adjust for the two planned comparisons.':
+    'Paired 95% intervals describe this task alone. The mixture decision uses the equal task mean.')+
+    ' Each interval resamples datasets and keeps both seeds together. The middle of each track is zero.'
+  el('mix-seeds').innerHTML=table(['Real data','Seed A','Seed B'],
+    mixes.map(([k,label])=>[label,...d.real[k].map(p=>fmt(p[task]))]))+
+    table(['Synthetic data','Seed A','Seed B'],
+    mixes.map(([k,label])=>[label,...d.panel[k].map(p=>fmt(p[task]))]))
+  const binary=d.binary.both
+  el('mix-binary').innerHTML=table(['Predictor','Skill','AUC','Average precision'],
+    [...mixes,['released','Released']].map(([k,label])=>[label,...['skill','auc','ap'].map(m=>{
+       const a=binary.scores[k][m]
+       return fmt(a.reduce((x,y)=>x+y,0)/a.length)
+    })]))
+  el('mix-minority').innerHTML=table(['Training mix','Minority','Other','Total'],variants.map(([k,label])=>{
+    const v=binary.effects[k+'_minus_10000']
+    return [label,...['minority','other','skill'].map(t=>diff(v[t].gain))]
+  }))
+}

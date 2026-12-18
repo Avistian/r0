@@ -118,8 +118,25 @@ code { overflow-wrap:anywhere; font-size:12px }
     <p class="note">The pilot check requires a positive difference for each seed and a lower bound above zero against linear and five-neighbor predictions. It separately checks context-label use on 192 synthetic tasks. It does not choose a mixture or establish performance on a protected benchmark.</p>
   </details>
 </section>
+<section id="screen" hidden>
+  <h2>Which training mixture transfers best?</h2>
+  <p id="choice"></p>
+  <h3 id="mix-task" aria-live="polite"></h3>
+  <div id="mix-table"></div>
+  <p class="note">Each row shows mean skill across two training seeds. The real datasets and the 192 independent synthetic tables measure different kinds of transfer.</p>
+  <h3>Change from four sources on real data</h3>
+  <div id="mix-difference"></div>
+  <p id="mix-method" class="note"></p>
+  <details><summary>Inspect each seed</summary><div id="mix-seeds"></div></details>
+  <details><summary>Inspect imbalanced binary tasks with categories</summary>
+    <p class="note">The less frequent class has under 20% of the labeled rows on these 11 datasets. Average precision and ROC AUC measure how well a model ranks that class.</p>
+    <div id="mix-binary"></div>
+    <p class="note">The two contributions below split the change in skill from four sources by the true class of each query. A positive contribution means those predictions improved.</p>
+    <div id="mix-minority"></div>
+  </details>
+</section>
 <section>
-  <h2>What changed in training?</h2>
+  <h2>What changed at 2,500 steps?</h2>
   <p class="note">Each condition used the same 10,000 sources per seed and trained for 2,500 updates. Counts below cover 20,000 training examples per condition. A source may appear in both seeds.</p>
   <div class="input" id="inputs"></div>
   <p class="note" id="origins"></p>
@@ -214,6 +231,7 @@ function intervals(items) {
 }
 function update() {
   const name=el('schedule').value, info=data[name], task=el('task').value, current=info.evaluations[info.final]
+  renderScreen(name,task)
   const control=data.controls.released[task], value=mean(current,task)
   el('reading').textContent='At '+nums(info.final)+' steps, the two-seed mean is '+fmt(value)+
     '. Released TabICLv2 scores '+fmt(control)+'.'

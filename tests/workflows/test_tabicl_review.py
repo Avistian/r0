@@ -64,3 +64,44 @@ def test_review_rejects_mismatched_training_order_and_monitor(
         with pytest.raises(ValueError, match="different"):
             review.build(folder, 10000, tmp_path / "bad.html")
         assert not (tmp_path / "bad.html").exists()
+
+
+def test_report_preserves_source_comparison_and_minority_slice(
+    review: ModuleType, tmp_path: Path
+) -> None:
+    out = tmp_path / "study.html"
+    review.build(review.HERE, 10000, out)
+    report = json.loads(
+        out.read_text().split('<script id="data" type="application/json">')[1].split("</script>")[0]
+    )
+    screen = report["screen"]
+    assert screen["chosen"] == []
+    a = screen["effects"]["native45"]
+    assert a["macro"]["interval"] == pytest.approx([-0.00504, 0.00380], abs=1e-5)
+    assert a["binary"]["gain"] == pytest.approx(0.00270, abs=1e-5)
+    assert screen["effects"]["history-nine"]["macro"]["gain"] < 0
+    assert a["binary"]["interval"] == pytest.approx([0.00012533, 0.00547321])
+    assert screen["binary"]["both"]["datasets"] == 11
+    assert len(screen["real"]["native45"]) == 2
+    assert screen["panel"]["history-nine"][0]["macro"] > screen["panel"]["10000"][0]["macro"]
+    assert screen["binary"]["both"]["scores"]["10000"]["ap"][0] > 0
+    assert "screen-mixtures.json" in report["files"]
+    assert "binary-transfer-base.json" in report["files"]
+    for name in ("screen-mixtures", "paper-native45-effect", "binary-transfer-base"):
+        folder = tmp_path / name
+        folder.mkdir()
+        for src in review.HERE.glob("*.json"):
+            if src.stem != name:
+                (folder / src.name).symlink_to(src)
+                continue
+            data = json.loads(src.read_bytes())
+            if name == "screen-mixtures":
+                data["effects"]["history-nine"]["10000"]["per_seed"][0] *= -1
+            elif name == "paper-native45-effect":
+                data["conditions"]["native45"]["real"]["paper-v2-native45-a"]["macro"] += 0.1
+            else:
+                data["reports"]["paper-v2-10000-b"] = "different"
+            (folder / src.name).write_text(json.dumps(data))
+        with pytest.raises(ValueError, match="different|unexpected"):
+            review.build(folder, 10000, tmp_path / "bad.html")
+        assert not (tmp_path / "bad.html").exists()
