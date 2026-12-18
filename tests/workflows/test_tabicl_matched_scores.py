@@ -71,6 +71,30 @@ def test_separate_checkpoints_even_for_identical_metrics(study: ModuleType) -> N
         study.linked(meta, datasets, [{"did": 1, "error": 0.2}], run, 10000)
 
 
+@pytest.mark.parametrize(
+    ("context", "classes", "truth", "error"),
+    [
+        (("A", "A", "A", "B"), ("A", "B"), ("B", "A"), 0.625),
+        (("B", "A", "A", "B"), ("C", "B", "A"), ("C",), 1.5),
+        ((-1.0, 1.0), (), (3.0, 4.0), 12.5**0.5),
+    ],
+)
+def test_replay_checks_the_actual_constant_even_with_consistent_saved_predictions(
+    study: ModuleType,
+    context: tuple[object, ...],
+    classes: tuple[str, ...],
+    truth: tuple[object, ...],
+    error: float,
+) -> None:
+    from types import SimpleNamespace
+
+    view = SimpleNamespace(context_targets=context, classes=classes)
+    study.check_constant(view, truth, error)
+    for changed in (error * 1.01, float("nan"), -error):
+        with pytest.raises(ValueError, match="constant"):
+            study.check_constant(view, truth, changed)
+
+
 def test_extra_graph_comparison_uses_the_same_published_pair(
     study: ModuleType, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:

@@ -1,6 +1,7 @@
 """Recheck every query against local truth, then rank two-seed mixtures on development."""
 
 import argparse
+import math
 import sys
 from pathlib import Path
 
@@ -8,6 +9,7 @@ import course_errors
 import matched_freeze as freeze
 import matched_metrics
 import matched_rank
+import novel_queries
 import numpy as np
 import official_reference
 from check_imbalance import fraction
@@ -132,6 +134,16 @@ def evidence(root, reference, seal, key, names):
     return ref, raw, blocks, files, facts
 
 
+def check_constant(view, truth, saved):
+    """Rebuild the denominator from labeled context and score it against local truth."""
+    prediction = novel_queries.constant(view.context_targets, view.classes, len(truth))
+    actual, _ = novel_queries.errors(
+        truth, view.classes, prediction, np.ones(len(truth), dtype=bool)
+    )
+    if not math.isclose(actual, saved, rel_tol=1e-10, abs_tol=1e-12):
+        raise ValueError("constant error differs from local replay")
+
+
 def replay(tables, reference, ref, raw, blocks, *, metrics=None):
     rows = []
     actual = {k: [] for k in blocks}
@@ -141,6 +153,7 @@ def replay(tables, reference, ref, raw, blocks, *, metrics=None):
     ):
         table = comparison.arena_table(tables, spec)
         view = table.episode.predictor_view()
+        check_constant(view, table.episode.query_targets, control["simple"])
         row, _ = official_reference.dataset(table, None, saved)
         if row != released:
             raise ValueError("released prediction changed")
