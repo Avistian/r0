@@ -15,6 +15,8 @@ and controlled category lookups.
 The [input experiments](task-results.md) compare changes to the task mix
 and feature encoding on the same examples.
 The [released checkpoint comparison](released.md) checks the local implementation.
+The [synthetic controls](control-panels.md) compare how the fresh and
+released models handle noisy tasks, shorter context and shuffled labels.
 The paper-size experiments use two separate predictors and the v2 layout.
 The [smaller model](second-scale.md) uses that layout on CPU.
 The earlier experiments below used a shared backbone unless specified.
