@@ -16,6 +16,11 @@ locate the second visit to one table, verify which rows changed and
 predict the query labels before opening the answer key. Ask why even
 a perfect score here would leave transfer to real datasets uncertain.
 
+The [source and task exercise](training-weights.md) follows the loss
+calculation in a real update. Ask students to predict the graph share
+of each task before opening the table. Use the anonymous batch codes
+to contrast draw probabilities with loss weights over a full run.
+
 ## Choose the extra training pair in class
 
 Give students [the 30-minute assignment](course/assignment.md) and

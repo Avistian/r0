@@ -34,7 +34,9 @@ The [paired training reader](paired-stream.md) reconstructs the exact
 four-table updates for reuse when comparing architectures. The
 [first batch exercise](batch-exercise.md) follows all four synthetic
 tables through their four visits and scores predictions with the
-query targets stored separately. The
+query targets stored separately. The [loss exercise](training-weights.md)
+shows why the graph fraction differs across tasks and how the four
+examples contribute to the two predictors. The
 [reference comparison](reference-gap.md) asks how far even a hindsight
 choice among the same runs could go on the development panel.
 The [task breakdown](task-inputs.md) shows which classification and
