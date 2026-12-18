@@ -123,6 +123,37 @@ overlap. The original source proportions alone cannot reproduce the
 difficulty, width and class balance or the order in which the two
 specialists received updates.
 
+## Did a fresh pass reproduce the selection inputs?
+
+Yes. We ran the same pinned measurement code twice from empty
+directories, starting each source at its first table. We compared
+every record and every receipt directly, then read each pair of
+masked files and compared the full bytes. No result from a partial
+measurement cache was needed.
+
+| Source | Measured presentations per pass | Masked alternatives per pass |
+|---|---:|---:|
+| Native | 4,474 | 0 |
+| History | 6,441 | 1,816 |
+| Nine-wide | 6,482 | 1,866 |
+| Equal-weight | 3,523 | 0 |
+| Initial graphs | 9,999 | 2,782 |
+| Additional mixed graphs | 480 | 0 |
+| Rare binary graphs | 767 | 0 |
+| Wide graphs | 512 | 0 |
+| **Total** | **32,678** | **6,464** |
+
+All 32,678 presentation records and 6,464 alternate files agreed
+byte for byte. The [comparison receipt](context-catalog/context-reproduced.json)
+records the two passes, the program and replay hashes, and the digest
+of each source's measurements and sorted file manifest. Its SHA-256 is
+`391cfeec7329ff9ae4b7c2178b3a4da7013dd57f3ebed9c628d1660c92ceb0b6`.
+
+A masked alternative is an additional version that the search can
+choose. It does not increase the number of source graphs. Running the
+same deterministic procedure twice checks reproducibility. It supplies
+no additional independent evidence about transfer to real data.
+
 ## Audit trail
 
 - The [first grid](recipe-catalog/) and [second grid](context-catalog/)
