@@ -18,6 +18,8 @@ The [supplemental generator](coverage-supplement.md) requests missing
 values, rare classes, wider and narrower inputs, and harder regression.
 The [source preparation](matched-inputs.md) measures actual coverage,
 restores feature types and prepares paired missing-value variants.
+The [synthetic search](matched-search.md) scores 72 candidate mixtures
+and chooses one additional challenger before opening the new scores.
 The [matched comparison](matched-plan.md) fixes the task, class count
 and optimizer exposure at every step before comparing source shares.
 The [task breakdown](task-inputs.md) shows which classification and
@@ -35,6 +37,10 @@ The [vocabulary test](vocabulary.md) checks pooling on real tables
 and controlled category lookups.
 The [input experiments](task-results.md) compare changes to the task mix
 and feature encoding on the same examples.
+The [early controls](early-controls.md) separate the effects of shortcut
+removal, the representation and using separate predictors.
+The [missingness check](missing-flags.md) tests explicit indicator
+columns against a shuffled placebo on the same queries.
 The [released checkpoint comparison](released.md) checks the local implementation.
 The [synthetic controls](control-panels.md) compare how the fresh and
 released models handle noisy tasks, shorter context and shuffled labels.

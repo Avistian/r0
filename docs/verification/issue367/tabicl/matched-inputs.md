@@ -83,6 +83,30 @@ key with the fixed prefix `owner-367-v1` and take the parity of the first
 32 bits. Fail on any other unexpected overlap. The held-back evaluation
 blocks, private real examples and model predictions never enter this join.
 
+### What the first checks caught
+
+The [480 additional draws](supplement-audit.json) passed all four
+window checks, covering 491,520 query targets. The draw contains
+160 tasks of each kind, 360 tables with categorical predictors,
+240 with missingness, 120 with 2–4 columns and 120 with 65–192.
+Of 40 regression tasks selected for low but measurable predictive
+signal, 25 were still in that band on a different sample, 9 were
+easier and 6 had weaker signal. A single estimate of difficulty is noisy.
+
+Of the 10,000 [original typed graphs](graph-training.md), the new
+two-column minimum excluded one binary task at slot 1,728. It has
+3,057 distinct labeled rows but only one active predictor. The
+original training run retains it. The comparison bank keeps 9,999
+originals and 2,789 optional masked variants. The other 29 mask
+assignments left a constant column. A rejected mask does not remove
+the original example.
+
+Removing constant features recovered all 492 previously excluded
+Equal-weight tables and all 92 Native tables in that category.
+Of these recovered examples, 387 and 91 respectively still contain
+varying categorical predictors. Dropping every table with any constant
+feature would have distorted the candidate population.
+
 ## Reproduce the local preparation
 
 Use a fresh output directory containing the earlier audits. Set `DOC` to

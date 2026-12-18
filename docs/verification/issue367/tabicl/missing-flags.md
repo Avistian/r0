@@ -51,3 +51,23 @@ information on variation across multiclass datasets. Show the effect on
 the standard equal-task mean across all 48 development datasets too.
 These checks are descriptive. No reporting split or benchmark ranking
 uses these alternative inputs.
+
+## What happened on the original control
+
+The [replay](missing-study-base.json) measures aligned flags minus
+each comparison. The first two columns give one vote to each of the
+11 datasets. The final column weights all three task means equally
+over the full panel, including the 37 untouched datasets.
+
+| Model | Versus original, 11 | Versus shuffled flags, 11 | Versus original, all 48 |
+|---|---:|---:|---:|
+| Original, mean of two seeds | +.00311 | +.01039 | +.00063 |
+| Released through r0 | +.00288 | +.00556 | +.00050 |
+
+For the original control, the paired 95% intervals are
+[−.01684, +.02739], [−.00254, +.03183] and
+[−.00177, +.00371] respectively. On the ten binary datasets
+the change from the original is −.00144 under A and +.00701
+under B. The released model gains .00279 on those ten. We kept
+the original inference inputs for the mixture comparison. These
+results leave open whether training with missing data helps.

@@ -96,6 +96,16 @@ There are 1,075 columns with more than 32 levels in the full support.
 The identity checks cover the original publications, two pilot draws
 and 192 separate development graphs.
 
+On the [categorical signal check](graph-signal-10000.json), the
+[depth-limited tree](graph_signal.py) fits on 2,304 labeled rows.
+On the remaining 768 labeled rows, jointly permute the categorical
+columns across rows, eight times. Mean skill falls by .22166 across
+the 7,500 tables containing categories. The median drop is .04204.
+For 4,767 tables the loss of skill exceeds .01. Some of these
+predictors carry signal even when the learner sees only the support.
+The tree measures information available to that predictor. A
+transformer could still ignore the same features.
+
 The [packing check](graph-values-10000.json) reads all 40,000 windows.
 Among 10,240,000 queries, 140,943 (1.38%) already have a matching
 feature row in their own raw support. Encoding increases that count to
@@ -104,6 +114,17 @@ level absent from the corresponding support and 4,568 categorical
 columns that are constant within one support. Of 13,336 binary windows,
 4,332 have a minority below 20%. The 131 single-label classification
 query sets still have multiple classes in their supports.
+
+The [task breakdown](task-inputs-fresh.json) finds 3,152 binary windows
+with both a categorical input and minority share below 20%. The
+[single-split probe](binary-signal-fresh.json) reaches .80 skill on
+2,155 of 13,336 binary windows and predicts 1,198 perfectly.
+This motivates the [two-sample shortcut penalty](matched-search.md).
+The [batch audit](batch-balance-typed.json) also measures how much
+weight each task receives when its batch is reduced. Mean binary
+weight per classifier update moved from 14.32% to 50.12% on seed A
+and from 13.75% to 50.04% on seed B. This is a material change to the
+optimization problem even at the same batch size and update count.
 
 On all 3,333 multiclass tables, the [class adjacency measure](label-order.md)
 falls from .03074 before index permutation to .00168 after permutation

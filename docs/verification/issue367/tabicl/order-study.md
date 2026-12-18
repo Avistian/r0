@@ -29,6 +29,18 @@ wrong, 300 went from wrong to correct and 314 changed between wrong
 classes. B lost 301 correct answers and gained 301. B therefore kept
 exactly the same accuracy despite changing over a tenth of the answers.
 
+## Does training reduce this sensitivity?
+
+At 2,500 updates on the **same 10,000-step schedules**, renaming classes
+changed 1,932 multiclass answers on [A](order-paper-v2-10000-a-step-2500.json)
+and 2,169 on [B](order-paper-v2-10000-b-step-2500.json). Those are 23.58%
+and 26.48% of the queries. At the final checkpoint the rates fell to
+11.38% and 10.74%. On binary tasks, the corresponding change was from
+13.18% and 11.15% to 3.66% and 3.60%. More training reduced sensitivity
+under both seeds. The released reference still changes fewer answers.
+This comparison cannot isolate the effect of program changes from
+differences in the reference model's pretraining.
+
 ## How far predictions move
 
 The first four rows give mean total variation in the class probabilities.
@@ -66,6 +78,13 @@ for letter in a b
 do
   name=paper-v2-10000-$letter
   run="outputs/issue367-tabicl/$name"
+  early="$run"
+  while ! test -f "$early/measurement.json" && test -d "$early/continuation"
+  do
+    early="$early/continuation"
+  done
+  python "$doc/order_study.py" --root "$OUT" --run "$early" --pool "$S1" \
+    --label "$name-step-2500" --out "$OUT/order-$name-step-2500.json"
   while test -d "$run/continuation"
   do
     run="$run/continuation"
