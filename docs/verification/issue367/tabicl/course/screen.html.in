@@ -51,7 +51,7 @@
 <h2>Make the comparison fairer</h2>
 <p class="intro">Changing a source can change which predictor gets an update. We fixed the task, class count, output permutation, view number and position of every training example across the corrected schedules.</p>
 <figure>
-<figcaption><strong>Physical tables in the three matched blends</strong><span>Each row totals 10,000. The first 5,000 graphs are shared.</span></figcaption>
+<figcaption><strong>Physical tables in the three matched blends</strong><span>Each row totals 10,000. The same 5,000 new graphs appear in all three blends.</span></figcaption>
 <div id="allocations"></div>
 <table class="numbers tight"><thead><tr><th>Source</th><th>Matched equal</th><th>Native-heavy</th><th>History + Nine</th></tr></thead>
 <tbody id="sourcesTable"></tbody></table>

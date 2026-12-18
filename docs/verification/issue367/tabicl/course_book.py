@@ -7,11 +7,12 @@ import math
 from pathlib import Path
 from statistics import fmean
 
+import matched_catalog
 import review_model
 
 HERE = Path(__file__).resolve().parent
 TASKS = ("binary", "multiclass", "regression")
-CHAPTERS = ("start", "model", "training", "screen", "credits")
+CHAPTERS = ("start", "model", "training", "screen", "imbalance")
 
 
 def read(path):
@@ -69,6 +70,26 @@ def check(lab, weights):
             raise ValueError("incomplete lesson examples")
 
 
+def check_behavior(behavior):
+    source = behavior["report"]
+    control = source["10000"]["imbalanced"]
+    official = source["released"]["imbalanced"]
+    for row in (control, official):
+        if (
+            row["datasets"] != 16
+            or abs((row["rare_recall"] + row["other_recall"]) / 2 - row["balanced_accuracy"]) > 1e-7
+        ):
+            raise ValueError("unmatched class recall")
+    for metric, change in behavior["contrasts"]["10000"]["released"]["imbalanced"].items():
+        if (
+            abs(control[metric] - official[metric] - change["delta"]) > 1e-7
+            or len(change["per_seed"]) != 2
+            or abs(fmean(change["per_seed"]) - change["delta"]) > 1e-7
+            or not change["interval"][0] <= change["delta"] <= change["interval"][1]
+        ):
+            raise ValueError("unmatched metric difference")
+
+
 def base(directory):
     data = {"files": {}}
     review_model.read_panel(directory, data, 10000)
@@ -78,6 +99,10 @@ def base(directory):
     run = read(directory / "paper-v2-10000-a-learning-10000.json")
     check(lesson, run["reservations"][-1]["fingerprint"])
     data["lesson"] = lesson
+    measures = directory / "control-metrics.json"
+    data["behavior"] = read(measures)
+    check_behavior(data["behavior"])
+    data["files"][measures.name] = hashlib.sha256(measures.read_bytes()).hexdigest()
     original = data["long"]["evaluations"][10000]
     if (
         original != data["screen"]["real"]["10000"]
@@ -100,17 +125,33 @@ def content(path):
     return path.read_text(encoding="utf-8").strip()
 
 
-def build(folder):
+def build(folder, *, catalog=None, seal=None):
     source = folder / "course"
     data = base(folder)
     title = content(source / "cover.html.in")
     chapters = [content(source / f"{name}.html.in") for name in CHAPTERS]
-    body = "\n".join([title, *chapters])
     template = content(source / "book.html.in")
+    scripts = [content(source / "reader.js")]
+    styles = [content(source / "book.css")]
+    if (catalog is None) != (seal is None):
+        raise ValueError("provide a recipe catalog and its corresponding seal together")
+    if catalog is not None:
+        study = matched_catalog.read_export(catalog, seal)
+        data["catalog"] = study
+        data["files"]["sealed.json"] = seal
+        data["files"]["grid.jsonl"] = study["decision"]["search"]["grid_sha256"]
+        chapters.append(content(source / "catalog.html.in"))
+        scripts.append(content(source / "catalog.js"))
+        styles.append(content(source / "catalog.css"))
+        title = title.replace(
+            '<a href="#sources">', '<a href="#recipes">Explore recipes ↓</a><a href="#sources">'
+        )
+    chapters.append(content(source / "credits.html.in"))
+    body = "\n".join([title, *chapters])
     replacements = {
         "__EVIDENCE__": inline(data),
-        "__CSS__": content(source / "book.css"),
-        "__READER__": content(source / "reader.js"),
+        "__CSS__": "\n".join(styles),
+        "__READER__": "\n".join(scripts),
         "__CONTENT__": body,
         "__BASELINE__": f"{fmean(r['macro'] for r in data['screen']['real']['10000']):.5f}",
         "__REFERENCE__": f"{data['controls']['released']['macro']:.5f}",
@@ -124,9 +165,11 @@ def build(folder):
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--catalog", type=Path)
+    ap.add_argument("--seal")
     ap.add_argument("--out", type=Path, required=True)
     args = ap.parse_args()
-    result = build(HERE)
+    result = build(HERE, catalog=args.catalog, seal=args.seal)
     with args.out.open("x", encoding="utf-8") as f:
         f.write(result)
     print(hashlib.sha256(result.encode()).hexdigest(), args.out)

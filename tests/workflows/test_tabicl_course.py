@@ -52,3 +52,22 @@ def test_the_reader_handles_local_data_without_network_or_html_injection(study: 
     assert "__EVIDENCE__" not in html
     assert "0.34301" in html
     assert "0.43225" in html
+
+
+def test_report_distinguishes_minority_recall_from_accuracy(study: ModuleType) -> None:
+    data = study.base(study.HERE)
+    original = data["behavior"]["report"]["10000"]["imbalanced"]
+    assert original["datasets"] == 16
+    assert original["accuracy"] > 0.9
+    assert original["rare_recall"] < 0.2
+    assert 'id="imbalance"' in study.build(study.HERE)
+    original["rare_recall"] += 0.1
+    with pytest.raises(ValueError, match="recall|difference"):
+        study.check_behavior(data["behavior"])
+
+
+def test_the_recipe_catalog_must_have_a_matching_seal(study: ModuleType, tmp_path: Path) -> None:
+    with pytest.raises(ValueError, match="seal"):
+        study.build(study.HERE, catalog=tmp_path)
+    with pytest.raises(ValueError, match="catalog"):
+        study.build(study.HERE, seal="a" * 64)

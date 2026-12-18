@@ -1,5 +1,5 @@
 <section class="leaf" id="operations">
-<div class="kicker"><span>13 · Operations</span><span>What to do when a run fails</span></div>
+<div class="kicker"><span>Appendix A · Operations</span><span>What to do when a run fails</span></div>
 <h2>Locate the last completed stage</h2>
 <p class="intro">A silent worker, a slow input check and an interrupted training run require different remedies. Stage logs, retained checkpoints and an independent replay make the distinction visible.</p>
 <dl class="terms">
@@ -13,7 +13,7 @@
 <div class="finding"><strong>Account for failures too</strong><p>The first six long comparisons reserved $55.59 in total. The corrected graph pair used six reservations, including two interruptions. Each attempt reserved under $2. A gross reservation is the maximum set aside for the attempt. Actual charges can arrive later.</p></div>
 </section>
 <section class="leaf" id="sources">
-<div class="kicker"><span>14 · Reproduction</span><span>Instructor notes</span></div>
+<div class="kicker"><span>Appendix B · Reproduction</span><span>Instructor notes</span></div>
 <h2>Rebuild the chain of evidence</h2>
 <p>Use the project verification directory <code>docs/verification/issue367/tabicl</code>. Each guide describes the required local inputs, scripts and provenance. Private prediction files and real datasets stay outside the code repository.</p>
 <ol class="plain">

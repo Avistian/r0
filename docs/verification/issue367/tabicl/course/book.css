@@ -188,6 +188,7 @@ summary{color:var(--teal);font-size:.9rem;font-weight:550}
   .numbers,.numbers thead th{font-size:clamp(.71rem,2.94vw,.86rem)}
   .numbers th,.numbers td{padding:.55rem .18rem}
   .numbers th{overflow-wrap:anywhere}
+  #imbalance thead th{white-space:nowrap}
   .numbers tr>:first-child{padding-left:0}
   .view{grid-template-columns:3.3rem 1fr;font-size:.78rem}
   .alloc-row{grid-template-columns:6.5rem 1fr;gap:.5rem}

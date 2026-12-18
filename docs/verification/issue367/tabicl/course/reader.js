@@ -99,7 +99,7 @@ function trajectory(){
   const gain=(endpoint.a+endpoint.b-start.a-start.b)/2;
   byId("curveNote").textContent=`${tasks[key]} on real development data gained ${fixed(gain,4)} from initialization, averaged over both seeds. The synthetic measure uses the 96-table monitor.`;
 }
-function intervals(host,items,places=5){
+function intervals(host,items,places=5,measure="skill"){
   const w=Math.floor(host.getBoundingClientRect().width);
   if(w<160)return;
   const bound=Math.max(...items.flatMap(item=>item.interval).map(Math.abs),.0001)*1.12;
@@ -114,7 +114,21 @@ function intervals(host,items,places=5){
     <path d="M${x(lo)} 12v12 M${x(lo)} 18H${x(hi)} M${x(hi)} 12v12" fill="none" stroke="${color}" stroke-width="2"/>
     <circle cx="${x(gain)}" cy="18" r="4.6" fill="${color}"/>
     </svg></div>`;
-  }).join("")+`<div class="three"><span>Lower skill ←</span><span>Zero</span><span>→ Higher skill</span></div>`;
+  }).join("")+`<div class="three"><span>Lower ${measure} ←</span><span>Zero</span><span>→ Higher ${measure}</span></div>`;
+}
+function compareRecall(){
+  const {report,contrasts}=evidence.behavior;
+  const control=report["10000"].imbalanced, official=report.released.imbalanced;
+  const names={accuracy:"Accuracy",rare_recall:"Minority recall",other_recall:"Majority recall",balanced_accuracy:"Balanced accuracy"};
+  byId("recallScores").innerHTML=Object.entries(names).map(([k,label])=>
+    `<tr${k==="rare_recall"?" data-accent":""}><th>${label}</th><td>${fixed(control[k]*100,2)}%</td>`+
+    `<td>${fixed(official[k]*100,2)}%</td><td>${signed((control[k]-official[k])*100,2)}</td></tr>`).join("");
+  const change=contrasts["10000"].released.imbalanced;
+  intervals(byId("recallIntervals"),["rare_recall","other_recall"].map(k=>({
+    label:names[k],gain:100*change[k].delta,interval:change[k].interval.map(n=>100*n)
+  })),2,"recall");
+  byId("aucControl").textContent=fixed(control.auc,4);
+  byId("aucOfficial").textContent=fixed(official.auc,4);
 }
 function compareFirst(){
   const rows=firstRows.map((key,i)=>[key,[2500,5000,7500,10000].map(step=>{
@@ -144,7 +158,7 @@ function citations(){
   }
 }
 function redraw(){
-  trajectory();compareFirst();
+  trajectory();compareFirst();compareRecall();
 }
 for(const id of ["kind","size","alternate"])byId(id).addEventListener("change",runLesson);
 byId("prob").addEventListener("input",metric);
