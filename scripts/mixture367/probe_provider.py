@@ -117,7 +117,13 @@ def run_stages(lines, benchmark_deadline):
             print("stage=benchmark complete", flush=True)
     print("stage=training start", flush=True)
     subprocess.run(shlex.split(training), check=True)
-    print("stage=training complete", flush=True)
+    # A planned pause also exits successfully. A measurement can cover one segment.
+    if Path("run/measurement.json").is_file():
+        print("stage=training measurement_saved", flush=True)
+    elif Path("run/checkpoint.pt").is_file():
+        print("stage=training checkpoint_only", flush=True)
+    else:
+        print("stage=training process_exited", flush=True)
 
 
 def wait_for_result(call, connection_error, deadline):

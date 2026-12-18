@@ -169,3 +169,36 @@ def test_worker_pins_existing_triton_fusion_default(tmp_path: Path) -> None:
     )
     provider._image(modal, tmp_path / "source.tar")
     assert image.env.call_args.args[0]["TRITON_DEFAULT_FP_FUSION"] == "1"
+
+
+@pytest.mark.parametrize(
+    ("files", "message"),
+    [
+        ([], "process_exited"),
+        (["checkpoint.pt"], "checkpoint_only"),
+        (["measurement.json"], "measurement_saved"),
+        (["checkpoint.pt", "measurement.json"], "measurement_saved"),
+    ],
+)
+def test_training_exit_reports_outputs_without_claiming_completion(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    files: list[str],
+    message: str,
+) -> None:
+    import shlex
+
+    provider = importlib.import_module("mixture367.probe_provider")
+    monkeypatch.chdir(tmp_path)
+    script = (
+        "import pathlib, sys\n"
+        "run = pathlib.Path('run')\n"
+        "run.mkdir()\n"
+        "for name in sys.argv[1:]: (run / name).touch()"
+    )
+    provider.run_stages([shlex.join([sys.executable, "-c", script, *files])], None)
+    assert capsys.readouterr().out.splitlines() == [
+        "stage=training start",
+        f"stage=training {message}",
+    ]
