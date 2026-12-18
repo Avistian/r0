@@ -49,6 +49,14 @@ among many columns.
   at least 1,536 distinct input rows there and at least 384 in every
   training support. Recheck constants, aliases and float32 diversity
   on the actual observations.
+* Keep all original exclusions. For the four older arms, isolate the
+  tables excluded solely at the constant-column check. In a separate
+  [pass](matched_trim.py), remove columns with fewer than two distinct
+  observed values among the labeled rows. A new level in a query row
+  cannot rescue a column. Preserve every remaining value, tag, label
+  and row identity. Measure the narrower input again and repeat the
+  eligibility checks. Retain the original and new digests, the column
+  indices and the reason for any second exclusion.
 * In Native, History and Nine-wide use the [recovered type masks](origins.md)
   to restore categorical columns. Assert [exact preservation](matched_table.py)
   of observed values, targets, row identifiers and the source. Keep
@@ -104,6 +112,10 @@ do
     --arm "$arm" --out "$OUT/bank/$arm"
 done
 python "$DOC/matched_width.py" --root "$OUT" --out "$OUT/bank/wide"
+for arm in native history nine-wide equal-weight
+do
+  python "$DOC/matched_trim.py" --root "$OUT" --pool "$S1" --arm "$arm"
+done
 ```
 
 Read the [matched experiment plan](matched-plan.md) before comparing

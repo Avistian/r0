@@ -8,8 +8,8 @@ from pathlib import Path
 
 from context_study import read
 from encoding_study import save
+from mixture367 import blend_schedule, tabicl_specialists, tabicl_train, training_windows
 from mixture367 import mixture_schedule as schedules
-from mixture367 import tabicl_specialists, tabicl_train, training_windows
 from official_reference import no_network
 from paper_learning import SEEDS
 from plan_mixtures import inventory
@@ -98,7 +98,7 @@ def study(root, mix, letter):
     # Legacy upstream files have space for ten classes even on binary tasks.
     # Use the same context inventory as the source plan. Preserve the actual
     # schedule when calling the optimizer's routing and divisor code.
-    if mix == "typed":
+    if mix == "typed" or mix in blend_schedule.VERSIONS:
         tasks = [r["task_type"] for r in rows]
     else:
         supply = read(Path(__file__).parent / "supply.json")
@@ -129,7 +129,9 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, required=True)
     parser.add_argument(
-        "--mixes", nargs="+", choices=("10000", "native45", "history-nine", "typed")
+        "--mixes",
+        nargs="+",
+        choices=("10000", "native45", "history-nine", "typed", *blend_schedule.VERSIONS),
     )
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()

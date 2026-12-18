@@ -7,6 +7,7 @@ from dataclasses import dataclass
 import contrast_probes as contrast
 import matched_bank as bank
 import matched_table as table
+import matched_trim as trim
 import matched_width as wide
 from mixture367 import typed_schedule
 
@@ -39,6 +40,7 @@ class Option:
     obs: dict
     quality: dict
     corruption: list | None
+    kept: tuple[int, ...] = ()
 
     @property
     def key(self):
@@ -115,7 +117,15 @@ def option(arm, record, item, probe):
             raise ValueError("missing probe")
         original = dict(obs, identity=record["original"], sha256=record["raw"])
         quality = signal(original, probe)
-    return Option(arm, record.get("slot"), record["original"], obs, quality, item["corruption"])
+    return Option(
+        arm,
+        record.get("slot"),
+        record["original"],
+        obs,
+        quality,
+        item["corruption"],
+        tuple(record.get("trim", ())),
+    )
 
 
 def validated(record, arm, probe):
@@ -153,6 +163,8 @@ def load_arm(root, pool, arm):
     ):
         raise ValueError(f"{arm} candidate manifest changed")
     result = dict(bank=table.sha(proof), positions=len(records))
+    if arm in trim.ARMS:
+        result["trim"] = trim.merge(root, arm, proof, records)
     probes = {}
     if arm not in (*bank.EXTRA, "wide"):
         _, meta, original = contrast.plan(root, pool, arm)

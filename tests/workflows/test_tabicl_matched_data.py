@@ -25,11 +25,16 @@ def prepare(monkeypatch: pytest.MonkeyPatch) -> ModuleType:
     return import_module("matched_table")
 
 
-def data(*, new_value: float = 99.0, unknown: bool = False) -> tuple[bytes, dict[str, object]]:
+def data(
+    *, new_value: float = 99.0, unknown: bool = False, constant: bool = False
+) -> tuple[bytes, dict[str, object]]:
     rng = np.random.default_rng(42)
     values = rng.normal(size=(4096, 4)).astype(np.float32)
     values[:, 0] = rng.choice([-0.43, 0.63, 1.83], size=len(values))
     values[-1, 0] = new_value
+    if constant:
+        values[:3072, 1] = 4
+        values[3072:, 1] = new_value
     tags = np.ones_like(values, dtype=np.uint8)
     values[2, 0], tags[2, 0] = 0, 0
     metadata = dict(
@@ -86,6 +91,28 @@ def test_nominal_recovery_preserves_numeric_values_and_query_blind_vocabulary(
     assert other.view.strings[:-1] == actual.view.strings[:-1]
     assert other.view.strings[-1] != actual.view.strings[-1]
     assert prepare.transform(raw, row, "CNNN") == result
+
+
+def test_constant_removal_uses_only_labeled_rows_and_preserves_every_other_value(
+    prepare: ModuleType,
+) -> None:
+    trim = import_module("matched_trim")
+    for level in (4.0, -89.0):
+        raw = prepare.transform(*data(constant=True, new_value=level), "CCNN")
+        before = prepare.decode(raw)
+        assert prepare.reason(before) == "constant"
+        result, indices = trim.drop(raw)
+        assert indices == [0, 2, 3]
+        after = prepare.decode(result)
+        assert prepare.reason(after) is None
+        assert after.episode_id != before.episode_id
+        assert after.view.features == tuple(before.view.features[i] for i in indices)
+        assert after.view.context_targets == before.view.context_targets
+        assert after.query_targets == before.query_targets
+        assert np.array_equal(after.view.values, before.view.values[:, indices])
+        assert np.array_equal(after.view.tags, before.view.tags[:, indices])
+    with pytest.raises(ValueError, match="constant"):
+        trim.drop(prepare.transform(*data(), "CNNN"))
 
 
 def test_bad_provenance_and_unseen_query_response_fail(prepare: ModuleType) -> None:

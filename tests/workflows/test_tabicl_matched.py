@@ -114,6 +114,31 @@ def test_wrong_draw_role_overlap_and_class_capacity_fail(match: ModuleType) -> N
         typed.training(replaced, schedules.digest(replaced), 36701, version=match.VERSIONS["more"])
 
 
+def test_search_grid_preserves_class_capacity_and_rejects_relabeling(match: ModuleType) -> None:
+    typed = import_module("mixture367.typed_schedule")
+    scripts = import_module("mixture367.mixture_schedule")
+    total = Counter(typed.class_count(n) for n in typed.addresses())
+    quotas = [match.grid_counts(n, p) for n in match.GRAPHS for p in match.RATIOS]
+    assert len(quotas) == 9
+    for quota in quotas:
+        assert sum(quota.values()) == 10000
+        assert quota["common", 2] == 2950
+        assert sum(v for (a, _), v in quota.items() if a == "common") in (3500, 5000, 6500)
+        assert Counter(k for (_, k), v in quota.items() for _ in range(v)) == total
+    version = match.VERSIONS["search"]
+    rows = fixture(match, "more")
+    counts = quotas[0].copy()
+    for r in rows:
+        k = r["classes"]
+        label = next(a for (a, c), v in counts.items() if k == c and v)
+        counts[label, k] -= 1
+        r.update(origin="fresh" if label == "common" else label, role="search", blend=version)
+    assert len(typed.training(rows, scripts.digest(rows), 36701, version=version)) == 40000
+    rows[0]["origin"] = "native" if rows[0]["origin"] != "native" else "history"
+    with pytest.raises(ValueError, match="quota"):
+        typed.training(rows, scripts.digest(rows), 36701, version=version)
+
+
 def test_matched_archive_cannot_cross_conditions(
     match: ModuleType, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

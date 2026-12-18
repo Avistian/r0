@@ -19,7 +19,7 @@ matched blends. Numbers are **distinct physical tables per condition**.
 | Matched Native-heavy | 5,000 | 2,250 | 1,250 | 1,250 | 250 |
 | Matched History and Nine-wide | 5,000 | 0 | 2,500 | 2,500 | 0 |
 
-Add a sixth condition chosen by a separate **synthetic-only search**.
+Add a sixth condition chosen by a separate [synthetic-only search](matched-search.md).
 Vary the graph share, breadth, missingness and task difficulty beyond
 the three fixed substitutions. Select a single challenger before
 reading any corrected development scores. Record every recipe and
