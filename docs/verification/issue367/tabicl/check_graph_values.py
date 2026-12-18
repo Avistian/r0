@@ -100,6 +100,46 @@ def label_counts(view, targets, packed):
 
 
 @torch.inference_mode()
+def first_row(values):
+    """First occurrence of each exact feature vector. Treat signed zeros as equal."""
+    data = np.array(values, copy=True, order="C")
+    if data.ndim != 2 or not data.shape[1] or data.dtype.kind != "f" or not np.isfinite(data).all():
+        raise ValueError("invalid input to row comparison")
+    data[data == 0] = 0
+    records = data.view(np.dtype((np.void, data.strides[0]))).ravel()
+    _, first, groups = np.unique(records, return_index=True, return_inverse=True)
+    return first[groups]
+
+
+def row_overlap(view, targets, values):
+    """Count queries, including repeated queries, instead of counting matching pairs."""
+    c = len(view.context_targets)
+    labels = np.asarray([*view.context_targets, *targets])
+    raw = first_row(view.values)
+    encoded = first_row(values)
+    if (
+        raw.shape != labels.shape
+        or encoded.shape != labels.shape
+        or np.any(encoded[raw] != encoded)
+    ):
+        raise ValueError("same raw input mapped to different learner values")
+    new = (encoded[c:] < c) & (raw[c:] >= c)
+    result = dict(new_matching_queries=int(new.sum()), views_new_matches=int(new.any()))
+    for kind, first in (("raw", raw), ("encoded", encoded)):
+        disagree = np.zeros(len(labels), dtype=bool)
+        support = first[:c]
+        disagree[support[labels[support] != labels[:c]]] = True
+        queries = first[c:]
+        match = queries < c
+        conflict = disagree[queries]
+        correct = match & ~conflict & (labels[queries] == labels[c:])
+        result[f"{kind}_matching_queries"] = int(match.sum())
+        result[f"{kind}_conflicting_support"] = int((match & conflict).sum())
+        result[f"{kind}_unanimous_correct"] = int(correct.sum())
+        result[f"{kind}_views_with_matches"] = int(match.any())
+    return result
+
+
 def inspect_window(net, view, targets):
     if view.context_count != 768 or view.row_count != 1024 or net.packing.category_capacity != 32:
         raise ValueError("unexpected training window or model configuration")
@@ -116,6 +156,7 @@ def inspect_window(net, view, targets):
         clipped_numeric_query=int((packed.numeric[768:].abs() > 10).sum()),
         **level_counts(view, packed, values),
         **label_counts(view, targets, packed),
+        **row_overlap(view, targets, values),
     )
 
 
@@ -131,6 +172,8 @@ def check_totals(actual, groups, expected):
         or actual["minority_below_20pct"] != expected.get("below_20pct", 0)
         or any(by_task[k] != expected.get(k + "_views", 0) for k in TASKS)
         or actual["constant_categories"] != actual["zero_range_categories"]
+        or actual["raw_matching_queries"] + actual["new_matching_queries"]
+        != actual["encoded_matching_queries"]
     ):
         raise ValueError("different learner inputs from the published graph draw")
 

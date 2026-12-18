@@ -1,4 +1,4 @@
-"""Raw context FP32 reduction and model-scale targets need different checks."""
+"""Check feature collisions and extreme targets in the synthetic learner inputs."""
 
 import json
 import sys
@@ -16,6 +16,53 @@ def limits(monkeypatch: pytest.MonkeyPatch) -> ModuleType:
     paths = ["docs/verification/issue367/tabicl", "scripts/mixture367", "scripts"]
     monkeypatch.setattr(sys, "path", [*(str(root / p) for p in paths), *sys.path])
     return import_module("graph_limits")
+
+
+def test_query_matches_are_by_value_not_row_id_or_multiplicity(limits: ModuleType) -> None:
+    check = import_module("check_graph_values")
+    # First two rows differ by signed zero. The query matches both with different
+    # labels. The 3 and 4 are distinct raw inputs that collide after packing.
+    raw = np.array([[0, -0.0], [0, 0.0], [1, 0], [3, 0], [4, 0], [1, 0], [0, 0], [5, 0]])
+    view = SimpleNamespace(values=raw, context_targets=("a", "b", "b", "a"))
+    packed = raw.astype(np.float32)
+    packed[4, 0] = 3
+    result = check.row_overlap(view, ("b", "b", "a", "b"), packed)
+    assert result["raw_matching_queries"] == 2
+    assert result["raw_unanimous_correct"] == 1
+    assert result["raw_conflicting_support"] == 1
+    assert result["encoded_matching_queries"] == 3
+    assert result["encoded_unanimous_correct"] == 1
+    assert result["encoded_conflicting_support"] == 1
+    assert result["new_matching_queries"] == result["views_new_matches"] == 1
+    assert raw[4, 0] == 4
+    assert np.signbit(raw[0, 1])
+    packed[6, 0] = -1
+    with pytest.raises(ValueError, match="same raw"):
+        check.row_overlap(view, ("b", "b", "a", "b"), packed)
+
+
+def test_actual_clipping_can_produce_new_matching_rows(limits: ModuleType) -> None:
+    from r0.modules.episodes import CompactPredictorView, Feature
+
+    check = import_module("check_graph_values")
+    x = np.zeros((1024, 1), dtype=np.float32)
+    x[0] = 50
+    x[768] = 100
+    view = CompactPredictorView(
+        "regression",
+        (Feature("x", "continuous"),),
+        x,
+        np.ones(x.shape, dtype=np.uint8),
+        (),
+        tuple(map(str, range(1024))),
+        768,
+        (1.0,) + (0.0,) * 767,
+    )
+    targets = (1.0,) + (0.0,) * 255
+    stats = check.inspect_window(check.encoder(), view, targets)
+    assert stats["raw_matching_queries"] == stats["raw_unanimous_correct"] == 255
+    assert stats["encoded_matching_queries"] == stats["encoded_unanimous_correct"] == 256
+    assert stats["new_matching_queries"] == 1
 
 
 def test_reduction_can_overflow_with_every_square_finite(limits: ModuleType) -> None:

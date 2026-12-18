@@ -144,6 +144,28 @@ cover all 1,536 views. They agree with the separate packing check below.
 These are checks of already accepted examples. No query outcome edits
 the selection or training schedule.
 
+### Can a query repeat an entire labeled feature vector?
+
+Yes. The [row audit](check_graph_values.py) checks exact equality
+within each 768 + 256 view, both before encoding and at the scalar
+inputs to the transformer. Row IDs are disjoint. Two different rows
+may still have the same values. A query counts once no matter how many
+support rows match. In the last column, every matching labeled example
+must agree on the target and that target must equal the query target.
+
+| Target | Queries | Raw input matches | After encoding | Exact unanimous answers on raw inputs |
+|---|---:|---:|---:|---:|
+| Binary | 131,072 | 10,964 | 11,045 | 9,651 |
+| Multiclass | 131,072 | 10,052 | 10,154 | 5,617 |
+| Regression | 131,072 | 24,397 | 24,690 | 18,679 |
+| All | 393,216 | 45,413 | 45,889 | 33,947 |
+
+Encoding created 476 additional matches. In 10,849 of the original
+matches, the labeled rows disagreed on the target. An exact match
+therefore need not determine the answer. No model predictions are
+used here. See the [context diversity check](graph-diversity.md)
+for the separate follow-up draw.
+
 The [packing check](graph_packing.py) takes the exact input values
 produced by the transformer before feature grouping. It fits one
 depth-limited tree per view using the 768 context rows, then scores the
