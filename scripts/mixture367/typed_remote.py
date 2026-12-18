@@ -92,6 +92,37 @@ def pins(version):
     return fixed
 
 
+def repeats(folder):
+    """Keep the repeat separate even though it uses the same sampling policy."""
+    extra = {}
+    for name, key in blend_schedule.VERSIONS.items():
+        pin = read_pins(folder / f"{name}-repeat-pins.json")
+        if pin is None:
+            continue
+        if extra:
+            raise ValueError("expected a single context repeat")
+        if key not in BLENDS or any(
+            old and (old["index"] == pin["index"] or old["archive"] == pin["archive"])
+            for old in (PINS, *BLENDS.values())
+        ):
+            raise ValueError("expected a distinct context repeat")
+        extra[key] = pin
+    return extra
+
+
+def repeat_conditions(extra):
+    return {
+        f"v2-{name}-repeat-{letter}": f"v2-10000-{letter}"
+        for name, key in blend_schedule.VERSIONS.items()
+        if key in extra
+        for letter in "ab"
+    }
+
+
+REPEATS = repeats(Path(__file__).parent)
+BASES.update(repeat_conditions(REPEATS))
+
+
 def version(condition):
     if condition not in BASES:
         raise ValueError("unknown synthetic condition")
@@ -99,9 +130,17 @@ def version(condition):
     return typed_schedule.VERSION if name == "typed" else blend_schedule.VERSIONS[name]
 
 
+def condition_pins(condition):
+    key = version(condition)
+    if "-repeat-" in condition:
+        return REPEATS[key]
+    return pins(key)
+
+
 def recipe(control, condition):
     key = version(condition)
-    return dict(control, mixture=key, graph_index=pins(key)["index"], segment_steps=5000)
+    fixed = condition_pins(condition)
+    return dict(control, mixture=key, graph_index=fixed["index"], segment_steps=5000)
 
 
 def check(condition, archive):
@@ -111,7 +150,7 @@ def check(condition, archive):
         return
     from .typed_bundle import check_file
 
-    fixed = pins(version(condition))
+    fixed = condition_pins(condition)
     if archive is None or not archive.is_file() or archive.stat().st_size != fixed["size"]:
         raise ValueError("expected the pinned synthetic archive")
     check_file(archive, fixed["archive"])
@@ -120,6 +159,8 @@ def check(condition, archive):
 def publication(plan, settings):
     key = settings["mixture"]
     fixed = pins(key)
+    if key in REPEATS and settings.get("graph_index") == REPEATS[key]["index"]:
+        fixed = REPEATS[key]
     if (
         plan.get("version", key) != key
         or settings.get("graph_index") != fixed["index"]

@@ -50,11 +50,19 @@ def exposure(counts, views):
         raise ValueError("different physical and packed exposure")
 
 
-def verified(root, key, name, letter):
+def verified(root, key, name, letter, *, repeat=None, digest=None):
     """Check all transfer-independent invariants before reserving any new GPU time."""
     seal = freeze.read_seal(root / "frozen", key)
-    folder = root / "selected" / name
-    pin = typed_remote.read_pins(root / f"{name}-pins.json")
+    if (repeat is None) != (digest is None):
+        raise ValueError("the repeat folder and digest must be supplied together")
+    source = root
+    if repeat is not None:
+        from context_population import certificate
+
+        seal = certificate(repeat, seal, key, name, digest)
+        key, source, name = digest, repeat, name + "-repeat"
+    folder = source / "selected" / name
+    pin = typed_remote.read_pins(source / f"{name}-pins.json")
     report = read(folder.parent / "audit.json")
     receipt = read(folder / "receipt.json")
     summary = report["populations"][name]
@@ -67,7 +75,7 @@ def verified(root, key, name, letter):
         or receipt["seal"] != key
         or pin["index"] != index
         or index != spec["graph_index"]
-        or pin != typed_remote.pins(spec["mixture"])
+        or pin != typed_remote.condition_pins(condition)
         or summary["index_sha256"] != index
         or receipt["index_sha256"] != index
         or spec
@@ -113,9 +121,15 @@ if __name__ == "__main__":
     ap.add_argument("--root", type=Path, required=True)
     ap.add_argument("--seal", required=True)
     ap.add_argument("--name", choices=freeze.NAMES, required=True)
+    ap.add_argument("--repeat", type=Path)
+    ap.add_argument("--digest")
     args = ap.parse_args()
     sys.addaudithook(no_network)
+    source = args.repeat or args.root
+    name = args.name + ("-repeat" if args.repeat else "")
     for letter in ("a", "b"):
-        result = verified(args.root, args.seal, args.name, letter)
-        freeze.write_new(args.root / f"paper-v2-{args.name}-{letter}-windows.json", result)
+        result = verified(
+            args.root, args.seal, args.name, letter, repeat=args.repeat, digest=args.digest
+        )
+        freeze.write_new(source / f"paper-v2-{name}-{letter}-windows.json", result)
         print(letter, result["schedule_sha256"])
