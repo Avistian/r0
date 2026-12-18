@@ -56,6 +56,16 @@ signal filter sees the full context, so this second sample is a
 stability check. Actual training queries remain outside selection.
 The procedure cannot establish transfer to new datasets.
 
+The [first 96 positions](pilot-audit.json) filled all 96 slots in
+648 proposals. There are 24 wide tables, five of them above 128
+features. Of 48 masked tables, 36 have at least one masked category.
+The four supports per table yield 80 imbalanced binary windows out of
+128. All 384 windows and 98,304 query targets pass the packing checks.
+Only three of the eight selected regressions stayed inside the original
+difficulty band on the second sample. Two became weak and three easier.
+The median reduction on that sample was .09273. Do not count all eight
+as reliably hard or discard the five whose scores moved.
+
 ## Reproduce and inspect
 
 Use the [local generation environment](graph-training.md). The first
@@ -84,3 +94,30 @@ program identities, episode hashes, category levels, target vocabulary,
 window membership, observed missingness and finite packed values.
 A successful audit means the recorded examples are usable. The counts
 and remaining gaps determine whether they cover the requested cases.
+
+## Additional imbalanced binary examples
+
+The full graph draw has 4,332 of 13,336 binary windows below 20%
+minority prevalence, compared with 16 of 29 [development datasets](task-inputs.md).
+The [binary supplement](coverage_rare.py) takes the designated rare
+positions from 12 further periods of 384 requests. These positions
+precede graph generation and all feature and response values. They
+use exactly the same sampling code, filters and record format. There
+are 768 positions. Each width band has 192, including 96 with
+missingness and 144 with at least one requested categorical column.
+The cap remains 128 proposals per position. Count unfilled positions.
+This draw leaves the balanced graph control unchanged.
+
+```bash
+rare=()
+for start in 9600 10752 11904 13056
+do
+  stop=$((start + 1152))
+  d="$OUT/supplement/rare-$start-$stop-1"
+  rare+=("$d")
+  env -u PYTHONPATH PYTHONHASHSEED=0 HF_HUB_OFFLINE=1 "$VCPU" -s -P -B \
+    "$doc/coverage_rare.py" --upstream "$SRC" --start "$start" \
+    --stop "$stop" --out "$d"
+done
+python "$doc/coverage_receipt.py" --out "$OUT/rare-audit.json" "${rare[@]}"
+```

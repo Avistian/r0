@@ -10,6 +10,7 @@ from itertools import groupby
 from pathlib import Path
 
 import coverage_draw
+import coverage_rare
 import numpy as np
 import torch
 import typed_graph
@@ -61,6 +62,14 @@ def intake(folder):
     path = folder / "selection.jsonl"
     head, *records = list(map(json.loads, path.read_bytes().splitlines()))
     programs = [Path(mod.__file__) for mod in (coverage_draw, typed_graph, policy)]
+    positions = range(head["start"], head["stop"])
+    if "plan" in head:
+        if head["plan"] != coverage_rare.PLAN or head["attempts"] != 128:
+            raise ValueError("unexpected supplemental plan")
+        programs.append(Path(coverage_rare.__file__))
+        positions = coverage_rare.positions(head["start"], head["stop"])
+    elif not 0 <= head["start"] < head["stop"] <= 80000:
+        raise ValueError("unexpected supplement range")
     if (
         head["programs"] != {p.name: sha(p.read_bytes()) for p in programs}
         or head["archive"] != ARCHIVE
@@ -72,7 +81,7 @@ def intake(folder):
     accepted = []
     missing = []
     groups = groupby(records, key=lambda r: r["request"]["slot"])
-    for index, (slot, group) in zip(range(head["start"], head["stop"]), groups, strict=True):
+    for index, (slot, group) in zip(positions, groups, strict=True):
         if slot != policy.BASE + index:
             raise ValueError("unexpected slot")
         result = history(index, list(group), head["attempts"])
