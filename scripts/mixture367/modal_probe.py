@@ -142,7 +142,7 @@ def cumulative_limit(plan):
     if limit == 65:
         return 65
     if (
-        limit in (150, 200)
+        limit in (150, 200, 250)
         and plan.get("app") == "r0-367-tabicl-probe"
         and plan.get("diagnostic_only") is True
         and plan.get("probe") is True

@@ -43,8 +43,10 @@ use their existing stopping rules.
 
 All probes must cost less than $2 each under the existing reservation
 model, including setup, artifacts and idle time. The shared #367 ledger
-defaults to a $65 cumulative limit. The separately authorized $150 and $200
-settings apply only to transformer probes. A dry run neither authorizes
+defaults to a $65 cumulative limit. The separately authorized $150, $200 and
+$250 settings apply only to transformer probes. The last setting keeps
+all prior reservations, including interrupted attempts and any unused
+portion of each maximum. A dry run neither authorizes
 nor reserves any spend. See [Modal pricing](https://modal.com/pricing)
 and [egress accounting](https://modal.com/docs/guide/network-egress-billing).
 The archive is an inbound transfer. Trained checkpoints and receipts

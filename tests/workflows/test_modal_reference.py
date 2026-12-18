@@ -179,7 +179,7 @@ def test_new_launcher_requires_approval_an_existing_ledger_and_account(
     assert len(ledger.read_text().splitlines()) == 2
 
 
-@pytest.mark.parametrize("ceiling", [150, 200])
+@pytest.mark.parametrize("ceiling", [150, 200, 250])
 def test_authorized_limit_counts_previous_reservations_and_never_raises_probe_cap(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, ceiling: int
 ) -> None:
