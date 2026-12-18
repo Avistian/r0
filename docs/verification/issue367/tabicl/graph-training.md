@@ -36,6 +36,14 @@ in advance. Report proposals across all generator runs, including those
 Any shortage prevents publication. A retry in one cell cannot change the
 requests or random states in any other cell.
 
+The [request audit](graph_profile.py) uses the 10,000 assigned slots
+and their retries. It checks every selection against the published
+index and counts surviving levels per requested ceiling. It checks the
+identity, raw graph digest and serialized digest against the two
+[pilot draws](typed-graph.md) and [development graphs](graph-holdout.md).
+Keep these three earlier draws in the same local analysis directory
+for this check.
+
 On the completed publication, repeat the [category permutation check](graph_signal.py)
 from the pilot. For each of the 10,000 graphs fit one depth-limited
 decision tree on 2,304 support rows and score the remaining 768. Measure
@@ -82,10 +90,13 @@ env -u PYTHONPATH PYTHONHASHSEED=0 HF_HUB_OFFLINE=1 "$VCPU" -s -P -B \
   --attempts 128 --out "$OUT/original-1361"
 ```
 
-The full draw replays affected batches from the beginning. Keep the
-original log, compare every completed proposal and payload with the
-replay, and count only one copy. Each affected batch records the SHA-256
-of the recovery driver. The aggregate receipt retains those hashes.
+Both affected batches replayed from the beginning. The first reproduced
+all 603 earlier proposal records and all 209 payloads byte for byte.
+The second reproduced all 643 records and all 194 payloads. At each
+failure address, the subsequent proposals also matched the separate
+single-slot replay. Each batch records the SHA-256 of the recovery
+driver. The aggregate receipt retains those hashes and counts each
+proposal once.
 
 ## What the learner sees
 
@@ -165,6 +176,8 @@ do
 done
 python "$doc/graph_pool.py" --root "$root" --pool "$S1" \
   --control "$CONTROL" --out "$pool"
+python "$doc/graph_profile.py" --root "$OUT" \
+  --out "$OUT/graph-profile-10000.json"
 python "$doc/check_graph_values.py" --published --root "$pool" \
   --out "$OUT/graph-values-10000.json"
 python "$doc/graph_signal.py" --published --root "$pool" \

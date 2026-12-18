@@ -103,6 +103,18 @@ Of these, 42 had more than 32 observed levels, 12 had more than 128
 and five had more than 256. The minority class made up less than 20%
 of the labeled rows in 140 binary views and less than 10% in 74.
 
+The [proposal counts](graph-profile-fresh.json) explain why a fixed
+number of raw draws would give a different training mix. Of 128 slots
+per task, 70 regression, 43 binary and 18 multiclass slots succeeded on
+the first proposal. Filling them took 223, 357 and 668 proposals
+respectively. Each retry kept the requested task and feature types.
+
+The [same audit](graph_profile.py) counts columns that disappeared
+when the generator produced a constant in the context. Of the 96
+requests for a category with a ceiling above 32, 11 disappeared,
+43 had at most 32 observed levels and 42 exceeded 32. Only five of
+the 22 requests for a ceiling of 320 yielded more than 256 levels.
+
 The [permutation check](graph-signal-fresh.json) found that shuffling
 categorical columns reduced tree skill by more than .01 on 193 of 288
 tables with categories. The median drop was .0555. On the 41 tables
@@ -205,6 +217,8 @@ generate_trial probe3 0 48 1
 generate_trial repeat 0 48 1
 diff -qr "$OUT/graph-probe3" "$OUT/graph-repeat"
 generate_trial fresh 48 432 48
+python "$doc/graph_profile.py" --root "$OUT" --pilot \
+  --out "$OUT/graph-profile-fresh.json"
 python "$doc/check_graph_values.py" --root "$OUT/graph-fresh" \
   --out "$OUT/graph-values-fresh.json"
 python "$doc/graph_packing.py" --root "$OUT/graph-fresh" \
