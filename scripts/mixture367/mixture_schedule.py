@@ -8,7 +8,7 @@ from collections import Counter, defaultdict, deque
 
 import numpy as np
 
-from . import training_windows
+from . import training_windows, typed_schedule
 from .context_screen import class_count, inspect
 from .nominal import POLICIES
 from .pilot import ARMS, validate
@@ -245,6 +245,8 @@ def replace_aliases(root, pools, spec, splits, flagged, rejected):
 
 
 def manifest(root, spec, *, validation_extension=0, progress=False):
+    if spec.get("mixture") == typed_schedule.VERSION:
+        return typed_schedule.manifest(root, spec, validation_extension)
     stage = spec.get("context_stage")
     if "support_screen" in spec and (
         spec["support_screen"] not in ("exact-v1", "windows-v1")

@@ -60,6 +60,12 @@ def verify(root, pool, mix, letter):
     plan = checked_plan(
         read(DOC / f"mixture-plans-{letter}.json"), mix, letter, read(run / "schedule.json")
     )
+    return replay_local(run, pool, spec, plan, original)
+
+
+@torch.inference_mode()
+def replay_local(run, pool, spec, plan, original):
+    """Recompute the saved metrics and match the actual task counts to an independent audit."""
     final, received, meta = tabicl_transfer.load_run(run)
     state = torch.load(run / "checkpoint.pt", map_location="cpu", weights_only=True)
     history = list(map(json.loads, (run / "metrics.jsonl").read_text().splitlines()))

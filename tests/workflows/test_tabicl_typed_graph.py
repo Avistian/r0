@@ -237,3 +237,111 @@ def test_fresh_comparison_requires_matching_training_examples_and_initialization
     ):
         with pytest.raises(ValueError, match="paired"):
             check.compare({"typed": right, "codes": bad})
+
+
+def test_full_training_sample_is_fixed_before_observing_a_graph(pilot: ModuleType) -> None:
+    planning = import_module("graph_pool")
+    addresses = planning.addresses()
+    assert len(addresses) == len(set(addresses)) == 10000
+    assert addresses == sorted(addresses)
+    assert min(addresses) == 768
+    assert max(addresses) < 10800
+    assert planning.ranges() == [(768 + 384 * i, 1152 + 384 * i) for i in range(26)] + [
+        (10752, 10800)
+    ]
+    requests = [pilot.proposal(i, 0) for i in addresses]
+    assert Counter(r.task for r in requests) == {
+        "binary": 3334,
+        "multiclass": 3333,
+        "regression": 3333,
+    }
+    assert Counter(r.quarters for r in requests) == dict.fromkeys(range(4), 2500)
+    assert Counter(r.width for r in requests) == dict.fromkeys([8, 16, 32, 64], 2500)
+    assert set(Counter((r.width, r.quarters) for r in requests).values()) == {625}
+    classes = Counter(r.classes for r in requests if r.task == "multiclass")
+    assert set(classes) == set(range(3, 11))
+    assert set(classes.values()) == {416, 417}
+    assert max(r.seed for r in requests) < 2**32
+
+
+def test_fresh_training_schedule_pins_order_types_and_all_four_windows(
+    pilot: ModuleType, tmp_path: Path
+) -> None:
+    schedule = import_module("mixture367.mixture_schedule")
+    fresh = import_module("mixture367.typed_schedule")
+    rows: list[dict[str, int | str]] = []
+    for slot in fresh.addresses():
+        req = pilot.proposal(slot, 3)
+        rows.append(
+            dict(
+                identity=f"{slot:064x}",
+                sha256=f"{slot + 11000:064x}",
+                source_sha256=f"{slot + 22000:064x}",
+                vocabulary="declared",
+                task_type=req.task,
+                seed=req.seed,
+                classes=req.classes,
+                width=req.width,
+                quarters=req.quarters,
+                slot=slot,
+                active=req.width - 1,
+            )
+        )
+    index = schedule.digest(rows)
+    train = fresh.training(rows, index, 36701)
+    assert len(train) == 40000
+    assert len({(r["source_sha256"], r["window"]) for r in train}) == 40000
+    assert all(r["vocabulary"] == "declared" and "arm" not in r for r in train)
+    assert train[:10] == fresh.training(rows, index, 36701)[:10]
+    assert train[:10] != fresh.training(rows, index, 36702)[:10]
+    assert rows[0]["slot"] == 768
+    assert "window" not in rows[0]
+    with pytest.raises(ValueError, match="index"):
+        fresh.training(rows, "a" * 64, 36701)
+    for replacement in [
+        {"seed": rows[1]["seed"]},
+        {"source_sha256": rows[1]["source_sha256"]},
+        {"arm": "native"},
+        {"vocabulary": "active"},
+        {"task_type": "multiclass"},
+        {"identity": "../x"},
+        {"active": 0},
+    ]:
+        invalid = [{**rows[0], **replacement}, *rows[1:]]
+        with pytest.raises(ValueError, match="graph"):
+            fresh.training(invalid, schedule.digest(invalid), 36701)
+    with pytest.raises(ValueError, match="typed"):
+        schedule.manifest(tmp_path, {"mixture": fresh.VERSION})
+    with pytest.raises(ValueError, match="validation"):
+        fresh.monitors({"validation": [], "balanced_validation": []})
+
+
+def test_candidate_changes_only_inputs_for_the_same_local_model(pilot: ModuleType) -> None:
+    launch = import_module("train_candidate")
+    control = import_module("scale_cpu")
+    fresh = import_module("mixture367.typed_schedule")
+    receipt = dict(
+        split="synthetic training",
+        diagnostic_only=True,
+        index_sha256="b" * 64,
+        assigned_sha256=launch.schedules.digest(fresh.addresses()),
+        program={"version": fresh.VERSION, "program": launch.PROGRAM},
+        validation_sha256=fresh.MONITORS,
+        accepted={"tables": 10000, "query_targets": 10240000},
+    )
+    for letter in ("a", "b"):
+        expected = dict(
+            control.settings("10000", letter),
+            mixture=fresh.VERSION,
+            graph_index="b" * 64,
+        )
+        assert launch.candidate_spec(receipt, letter) == expected
+    for bad in (
+        dict(receipt, split="development"),
+        dict(receipt, validation_sha256={}),
+        dict(receipt, program={}),
+        dict(receipt, assigned_sha256="a" * 64),
+        dict(receipt, diagnostic_only=False),
+    ):
+        with pytest.raises(ValueError, match="candidate"):
+            launch.candidate_spec(bad, "a")

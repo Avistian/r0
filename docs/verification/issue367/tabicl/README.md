@@ -8,6 +8,8 @@ multiclass, regression and explicitly categorical examples. The
 [generator replay](origins.md) recovers categories stored as numbers.
 The [new synthetic graphs](typed-graph.md) request binary targets and
 categorical nodes directly and test whether the categories are informative.
+The [new training pool](graph-training.md) specifies how to build a
+10,000-table draw and train the same learner on those inputs.
 The [vocabulary test](vocabulary.md) checks pooling on real tables
 and controlled category lookups.
 The [input experiments](task-results.md) compare changes to the task mix

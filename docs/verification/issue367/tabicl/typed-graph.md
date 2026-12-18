@@ -7,6 +7,8 @@ in the checked training draws. Recoding existing columns or grouping
 class labels [had mixed effects](task-results.md). This experiment creates
 new graph nodes and new targets. The existing S1 publication and the
 [three source comparisons](screen-plan.md) stay unchanged.
+The [10,000-table plan](graph-training.md) keeps the larger draw
+separate from the two small trials below.
 
 ## Request the types before generating the data
 

@@ -1,0 +1,108 @@
+# A separate 10,000-table training pool
+
+The [small trial](typed-graph.md) exercises the graph sampler, the feature
+types and the training loop. This larger draw changes the underlying tasks.
+It leaves the S1 publication, the fixed [source comparison](screen-plan.md)
+and all previous checkpoints intact.
+
+## Plan fixed before evaluating the new predictor
+
+Use 208 complete 48-slot blocks and one extra slot for each combination
+of requested width and category fraction. The [fixed addresses](../../../../scripts/mixture367/typed_schedule.py)
+give the following design before the prior draws predictor or target values.
+
+| Target or feature property | Planned number of tables |
+|---|---:|
+| Binary generated directly at the target node | 3,334 |
+| Multiclass generated with 3 through 10 classes | 3,333 |
+| Continuous target | 3,333 |
+| Each width of 8, 16, 32, 64 | 2,500 |
+| Each categorical fraction of 0, ¼, ½, ¾ | 2,500 |
+| Each combination of width and fraction | 625 |
+| A node with a vocabulary ceiling above 32 | 2,500 |
+
+These are requests. The [assembly check](graph_pool.py) verifies the
+surviving features, true categorical counts, class support, disjoint rows
+and hashes of every file. Report actual level counts, imbalanced supports
+and rejected candidates. In particular a 320-value ceiling does not
+guarantee 320 distinct values in a window. A quarter of the tables are
+deliberately numeric only. This draw makes no missingness intervention.
+
+Slots 0–431 belong to the separate pilot. Full-pool slots start at 768.
+Each gets up to 128 proposals within its fixed cell. The final partial
+block generates 48 slots, of which exactly 16 addresses are assigned
+in advance. Report proposals across all generator runs, including those
+32 extra slots. The selected pool must have all 10,000 assigned slots.
+Any shortage prevents publication. A retry in one cell cannot change the
+requests or random states in any other cell.
+
+## What the learner sees
+
+Use the [same small transformer](second-scale.md) and its two original
+seeds. The only configuration differences are the source and its index
+hash. For each seed, permute the physical tables, use every row once
+across four 768-context and 256-query views, and train from scratch
+at batch four for 10,000 global updates. Each predictor gets one
+task-specific update whenever a batch includes its task. The total is
+40,000 views and 10,240,000 query targets per run. Both seeds use the
+same fresh pool. This checks sensitivity to initialization and order on
+one population of graphs.
+
+Reuse the 64 synthetic validation examples and the 96 balanced examples
+from block 94. Their membership and order are pinned. The new schedule
+has an empty test list. Establish exact replay at steps zero, 5,000 and
+10,000 and check training counts at each interval. For real development
+evaluation reuse the 48 local datasets, single predictions and paired
+task means from the source experiment. Compare the final steps. The new
+sample changes the prior, task proportions, widths and observation types
+together. An overall gain would not identify which change caused it.
+
+## Reproduction
+
+Use the paths, offline environment and pinned prior in
+[the generator replay](origins.md). Keep the results local. The table
+files in `$OUT` are synthetic. `CONTROL` points to the original 10,000-step
+control folder containing `schedule.json`. Use the `interrupted` child if
+it holds that first schedule. Each batch can run independently.
+
+```bash
+set -euo pipefail
+export PYTHONPATH="$PWD/src:$PWD/scripts:$PWD/scripts/mixture367"
+export OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+doc=docs/verification/issue367/tabicl
+root="$OUT/graph-candidate"
+pool="$OUT/typed-10000"
+mkdir -p "$root"
+for i in {0..26}
+do
+  start=$((768 + 384 * i))
+  stop=$((start + 384))
+  if test "$i" = 26
+  then
+    stop=$((start + 48))
+  fi
+  target=$(printf '%s/s%02d' "$root" "$i")
+  env -u PYTHONPATH PYTHONHASHSEED=0 HF_HUB_OFFLINE=1 "$VCPU" -s -P -B \
+    "$doc/typed_graph.py" --upstream "$SRC" --start "$start" --stop "$stop" \
+    --attempts 128 --out "$target"
+  python "$doc/audit_typed_graph.py" --root "$target" --out "$target.json"
+done
+python "$doc/graph_pool.py" --root "$root" --pool "$S1" \
+  --control "$CONTROL" --out "$pool"
+for letter in a b
+do
+  label="cpu-v2-typed-$letter"
+  run="$(dirname "$OUT")/$label"
+  args=("$doc/train_candidate.py" --pool "$pool" --letter "$letter" --out "$run")
+  python "${args[@]}" --plan-only "$OUT/$label-inputs.json"
+  python -u "${args[@]}"
+  python -u "${args[@]}" --verify "$OUT/$label-replay.json"
+done
+```
+
+The [local runner](train_candidate.py) also supports `--resume` from
+its own validated checkpoint. Only this offline runner selects the
+new publication. None of the paid launcher conditions change.
+Use the [second-scale evaluation commands](second-scale.md) with
+`mix=typed` for `tabicl_panel` and `tabicl_transfer`. Keep the two
+seed predictions separate and the private query reports local.
