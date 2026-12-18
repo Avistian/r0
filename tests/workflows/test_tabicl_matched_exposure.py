@@ -1,5 +1,7 @@
 """Local verification for matched_exposure."""
 
+import hashlib
+import json
 import sys
 from importlib import import_module
 from pathlib import Path
@@ -19,6 +21,51 @@ def study(monkeypatch: pytest.MonkeyPatch) -> ModuleType:
     ]
     monkeypatch.setattr(sys, "path", [*(str(root / p) for p in paths), *sys.path])
     return import_module("matched_exposure")
+
+
+def test_repeat_inputs_must_match_the_registered_decision(
+    study: ModuleType, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    record = dict(
+        selected="search",
+        original="a" * 64,
+        index="b" * 64,
+        primary="c" * 64,
+        errors="d" * 64,
+        selection="e" * 64,
+        replay="f" * 64,
+        seal="1" * 64,
+    )
+    encoded = json.dumps(record).encode()
+    decision = tmp_path / "repeat-decision.json"
+    decision.write_bytes(encoded)
+    monkeypatch.setattr(
+        study.typed_remote,
+        "REPEAT_DECISION_SHA256",
+        hashlib.sha256(encoded).hexdigest(),
+        raising=False,
+    )
+    proof: dict[str, object] = dict(
+        primary_sha256=record["primary"],
+        errors_sha256=record["errors"],
+        source_seal=record["seal"],
+        replay_sha256=record["replay"],
+        prior_index=record["original"],
+        populations={"search-repeat": {"index_sha256": record["index"]}},
+    )
+
+    def check(info: dict[str, object], digest: str = record["selection"]) -> None:
+        study.check_repeat(tmp_path, info, "search", digest)
+
+    check(proof)
+    for field in ("primary_sha256", "errors_sha256", "source_seal", "replay_sha256", "prior_index"):
+        with pytest.raises(ValueError, match="decision"):
+            check({**proof, field: "0" * 64})
+    with pytest.raises(ValueError, match="decision"):
+        check(proof, "0" * 64)
+    decision.write_bytes(encoded + b"\n")
+    with pytest.raises(ValueError, match="decision"):
+        check(proof)
 
 
 def test_history_and_divisor_counts_are_identical_to_the_typed_schedule(study: ModuleType) -> None:

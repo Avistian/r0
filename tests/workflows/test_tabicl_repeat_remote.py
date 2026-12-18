@@ -19,7 +19,7 @@ def remote(monkeypatch: pytest.MonkeyPatch) -> ModuleType:
 
 
 def test_only_a_distinct_audited_repeat_can_be_registered(
-    remote: ModuleType, tmp_path: Path
+    remote: ModuleType, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     version = remote.blend_schedule.VERSIONS["search"]
     original = remote.pins(version)
@@ -44,11 +44,17 @@ def test_only_a_distinct_audited_repeat_can_be_registered(
         seal="7" * 64,
     )
     decision = tmp_path / "repeat-decision.json"
+    expected = hashlib.sha256(json.dumps(record).encode()).hexdigest()
+    monkeypatch.setattr(remote, "REPEAT_DECISION_SHA256", expected, raising=False)
     for changed in (
         dict(record, selected="more"),
         dict(record, original="0" * 64),
         dict(record, index="a" * 64),
         dict(record, primary=None),
+        *(
+            dict(record, **{k: "8" * 64})
+            for k in ("primary", "errors", "selection", "replay", "seal")
+        ),
     ):
         decision.write_text(json.dumps(changed))
         with pytest.raises(ValueError, match="decision"):

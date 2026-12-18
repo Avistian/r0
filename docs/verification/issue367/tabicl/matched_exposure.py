@@ -50,6 +50,22 @@ def exposure(counts, views):
         raise ValueError("different physical and packed exposure")
 
 
+def check_repeat(folder, proof, name, digest):
+    """Reconstruct the complete launch receipt from the local publication."""
+    expected = dict(
+        selected=name,
+        primary=proof["primary_sha256"],
+        errors=proof["errors_sha256"],
+        selection=digest,
+        seal=proof["source_seal"],
+        replay=proof["replay_sha256"],
+        original=proof["prior_index"],
+        index=proof["populations"][name + "-repeat"]["index_sha256"],
+    )
+    if expected != typed_remote.read_decision(folder):
+        raise ValueError("different decision and measured repeat")
+
+
 def verified(root, key, name, letter, *, repeat=None, digest=None):
     """Check all transfer-independent invariants before reserving any new GPU time."""
     seal = freeze.read_seal(root / "frozen", key)
@@ -60,6 +76,7 @@ def verified(root, key, name, letter, *, repeat=None, digest=None):
         from context_population import certificate
 
         seal = certificate(repeat, seal, key, name, digest)
+        check_repeat(repeat, seal, name, digest)
         key, source, name = digest, repeat, name + "-repeat"
     folder = source / "selected" / name
     pin = typed_remote.read_pins(source / f"{name}-pins.json")

@@ -57,11 +57,13 @@ def training(root, seal, key, mix, letter, *, repeat=None):
     source = root
     if mix.endswith("-repeat"):
         from context_population import certificate
+        from matched_exposure import check_repeat
 
         if repeat is None:
             raise ValueError("the repeat requires its own publication")
         source, digest_key = repeat
         seal = certificate(source, seal, key, mix.removesuffix("-repeat"), digest_key)
+        check_repeat(source, seal, mix.removesuffix("-repeat"), digest_key)
         key = digest_key
     label = f"paper-v2-{mix}-{letter}"
     plan = read(source / f"{label}-windows.json")

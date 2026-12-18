@@ -1,5 +1,6 @@
 """Use the immutable synthetic publication associated with each bounded #367 probe."""
 
+import hashlib
 import json
 import re
 import shutil
@@ -10,6 +11,10 @@ from . import blend_schedule, typed_schedule
 
 BASES = {f"v2-typed-{k}": f"v2-10000-{k}" for k in ("a", "b")}
 REMOTE = "/tmp/r0-graph.zip"
+
+# Commit to the verified study, error table, selection, grid and both indices.
+# The worker only needs this receipt. Development records stay off the worker.
+REPEAT_DECISION_SHA256 = "1f40bd7ca8f133aa05781229abb77db1a50c410d070126719681bf4296802366"
 
 
 class SegmentPause(Exception):
@@ -92,6 +97,16 @@ def pins(version):
     return fixed
 
 
+def read_decision(folder):
+    proof = folder / "repeat-decision.json"
+    if not proof.is_file():
+        raise ValueError("missing primary decision for the context repeat")
+    raw = proof.read_bytes()
+    if hashlib.sha256(raw).hexdigest() != REPEAT_DECISION_SHA256:
+        raise ValueError("different primary decision for the context repeat")
+    return json.loads(raw)
+
+
 def repeats(folder):
     """Keep the repeat separate even though it uses the same sampling policy."""
     extra = {}
@@ -106,10 +121,7 @@ def repeats(folder):
             for old in (PINS, *BLENDS.values())
         ):
             raise ValueError("expected a distinct context repeat")
-        proof = folder / "repeat-decision.json"
-        if not proof.is_file():
-            raise ValueError("missing primary decision for the context repeat")
-        record = json.loads(proof.read_bytes())
+        record = read_decision(folder)
         digests = {"primary", "selection", "errors", "seal", "replay", "original", "index"}
         if (
             set(record) != digests | {"selected"}
