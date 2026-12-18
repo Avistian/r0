@@ -87,6 +87,10 @@ synthetic ZIP. The operator must own the archive, set its mode to
 `0400` and keep exactly one link before submission. The temporary
 directory and the archive must share a Linux filesystem with read
 leases. Leave the input unchanged until the launcher finishes mounting it.
+Use this option only when you control the archive directory. A read
+lease protects file contents. Another process can still rename or
+remove the directory entry between a link-count check and cleanup.
+Use the default copy in a shared directory where this can happen.
 
 The launcher binds the private path to the original file, acquires a
 kernel read lease and rechecks the full SHA-256 before reserving. It
@@ -117,9 +121,10 @@ and the matching `stage=upload lease_refused` line in `submit.log`
 with that same evidence. The verifier matches the application, source
 revision, archive, audit and reservation. A call receipt blocks a retry.
 An external replacement can leave the temporary link as the last copy.
-The launcher preserves it next to the input with a `-recovered.zip`
-suffix. After an abrupt process death, check for a live call and
-confirm the second link belongs to abandoned scratch before cleanup.
+When the launcher detects that condition, it preserves the file next
+to the input with a `-recovered.zip` suffix. After an abrupt process
+death, check for a live call and confirm the second link belongs to
+abandoned scratch before cleanup.
 The launcher refuses extra links.
 
 After a genuine step-zero checkpoint, verify the initial state before
