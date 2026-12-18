@@ -150,3 +150,39 @@ do
   done
 done
 ```
+
+## What changed across the six mixtures?
+
+The [development leader](matched-results.md) still changed **2,119 of
+16,384 multiclass answers (12.93%)** when we renamed the classes.
+In 662 cases a correct answer became wrong, in 687 the reverse
+happened, and in 770 the model switched between wrong classes. That
+is 25 more correct answers overall. Mean multiclass skill fell by
+.00044 because that score also depends on the probability assigned
+to the correct class. A small score change can hide many different
+answers.
+
+Each row below averages the two final seeds. The first four columns
+show how often the predicted class changed. The last two show mean
+absolute movement in regression predictions in units of the original
+target scale. The released model contributes one prediction per
+query in each representation. Follow the seed links for probability
+movement, flip counts and skill before and after each change.
+
+| Recipe and records | Binary columns | Binary names | Multiclass columns | Multiclass names | Regression columns | Regression sign |
+|---|---:|---:|---:|---:|---:|---:|
+| Original equal [A](order-paper-v2-10000-a.json) [B](order-paper-v2-10000-b.json) | 4.27% | 3.63% | 9.41% | 11.06% | .06037 | .06865 |
+| All graphs [A](order-paper-v2-typed-a.json) [B](order-paper-v2-typed-b.json) | 5.92% | 3.93% | 13.27% | 13.65% | .07826 | .08767 |
+| Matched equal [A](order-paper-v2-blend-a.json) [B](order-paper-v2-blend-b.json) | 5.12% | 3.37% | 11.43% | 11.89% | .06083 | .07123 |
+| Native-heavy [A](order-paper-v2-more-a.json) [B](order-paper-v2-more-b.json) | 5.30% | 3.26% | 12.20% | 12.37% | .05982 | .07371 |
+| History + Nine-wide [A](order-paper-v2-pair-a.json) [B](order-paper-v2-pair-b.json) | 5.46% | 3.83% | 12.74% | 13.89% | .06360 | .07046 |
+| Search challenger [A](order-paper-v2-search-a.json) [B](order-paper-v2-search-b.json) | 5.39% | 3.44% | 11.96% | 12.93% | .05983 | .07087 |
+| [Released through r0](order-released.json) | 1.57% | 2.21% | 2.66% | 4.74% | .01863 | .02442 |
+
+The original equal mixture had the lowest multiclass flip rates
+among the six trained here. The selected recipe performed better on
+the real development datasets. None of our six approached the released
+model's multiclass stability. For the next training comparison, keep
+these checks alongside development skill and vary one training choice
+at a time. This experiment alone cannot tell whether more updates,
+different data or a change to the model would close the gap.
