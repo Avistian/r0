@@ -1,0 +1,16 @@
+<section class="leaf opening" id="top">
+<div class="kicker"><span>Experiment 367</span><span>Development study · 18 December 2026</span></div>
+<h1>Choosing a training mixture for a tabular transformer</h1>
+<p class="intro">Can a model trained entirely on invented tables learn to predict on real ones? We trained a transformer from scratch, changed which problems it saw and checked what transferred to 48 real datasets.</p>
+<figure class="lead">
+<figcaption><strong>Where the original learner stands</strong><span>Average skill across three tasks · higher is better</span></figcaption>
+<div id="ladder" class="ladder" role="group" aria-label="Performance of the 10,000-update control and comparison models"></div>
+<p class="caption">One predictor per query. Equal weights on the binary, multiclass and regression means. A constant fitted to the labeled rows scores zero.</p>
+</figure>
+<div class="finding">
+<strong>The first decision</strong>
+<p>Keep the original four equal shares as the control. At 10,000 updates it scored <b>__BASELINE__</b>. Neither of the first two alternatives improved that result reliably. The released TabICLv2 scored <b>__REFERENCE__</b>.</p>
+</div>
+<p class="small">The goal is a repeatable way to choose the next training population. This development experiment cannot certify production performance. Mitra was not evaluated.</p>
+<div class="paths"><a href="#lab">Try the checkpoint ↓</a><a href="#stages">Inspect the first comparisons ↓</a><a href="#sources">Reproduce the study ↓</a></div>
+</section>

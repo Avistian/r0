@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>Choosing a training mixture for a tabular transformer · r0 field notes</title>
+<style>__CSS__</style>
+</head>
+<body>
+<a class="skip" href="#reading">Skip to the study</a>
+<header><div class="mast"><a href="#top" class="signature" aria-label="r0 field notes, back to top"><span>r0</span> Field notes</a>
+<nav aria-label="Reading guide">
+<a href="#lab">Try a model</a><a href="#architecture">Model</a><a href="#data">Data</a><a href="#scoring">Scoring</a><a href="#stages">Trials</a><a href="#sources">Replay</a>
+</nav>
+</div></header>
+<main id="reading">
+__CONTENT__
+</main>
+<footer><span>r0 · Experiment 367</span><a href="#top">Back to the study ↑</a></footer>
+<script type="application/json" id="evidence">__EVIDENCE__</script>
+<script>
+__READER__
+</script>
+</body>
+</html>

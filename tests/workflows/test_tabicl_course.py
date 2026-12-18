@@ -1,0 +1,54 @@
+"""Local verification for course_book."""
+
+import sys
+from importlib import import_module
+from pathlib import Path
+from types import ModuleType
+
+import pytest
+
+
+@pytest.fixture
+def study(monkeypatch: pytest.MonkeyPatch) -> ModuleType:
+    root = Path(__file__).parents[2]
+    paths = [
+        "docs/verification/issue367/tabicl",
+        "scripts/mixture366",
+        "scripts/mixture367",
+        "scripts",
+    ]
+    monkeypatch.setattr(sys, "path", [*(str(root / p) for p in paths), *sys.path])
+    return import_module("course_book")
+
+
+def test_the_lesson_bound_to_weights_and_inference_examples(study: ModuleType) -> None:
+    data = study.base(study.HERE)
+    assert data["lesson"]["condition"] == "v2-10000-a"
+    assert data["lesson"]["max_alone_difference"] < 1e-5
+    assert len(data["lesson"]["results"]["binary"]["observations"]) == 6
+    assert data["controls"]["released"]["macro"] > data["long"]["evaluations"][10000][0]["macro"]
+    assert set(data["screen"]["real"]) == {"10000", "native45", "history-nine"}
+
+
+def test_the_report_cannot_add_a_fourth_query_or_change_the_answers(study: ModuleType) -> None:
+    lab = study.base(study.HERE)["lesson"]
+    lab["queries"].append(lab["queries"][0])
+    with pytest.raises(ValueError, match="example"):
+        study.check(lab, lab["fingerprint"])
+    lab["queries"].pop()
+    lab["results"]["binary"]["observations"][0]["actual"][0] = "unknown"
+    with pytest.raises(ValueError, match="example"):
+        study.check(lab, lab["fingerprint"])
+
+
+def test_the_reader_handles_local_data_without_network_or_html_injection(study: ModuleType) -> None:
+    source = study.inline({"word": "</script>"})
+    assert "<" not in source
+    html = study.build(study.HERE)
+    assert "<!doctype html>" in html
+    assert "data-lesson" in html
+    assert "<script src=" not in html
+    assert "fetch(" not in html
+    assert "__EVIDENCE__" not in html
+    assert "0.34301" in html
+    assert "0.43225" in html

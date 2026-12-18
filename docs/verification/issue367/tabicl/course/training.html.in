@@ -1,0 +1,77 @@
+<section class="leaf" id="data">
+<div class="kicker"><span>05 · Generation</span><span>Start with a source audit</span></div>
+<h2>Count what reaches the learner</h2>
+<p class="intro">A generator may create a category, store it as a number and pass it to the transformer as a continuous feature. Counting generator settings misses this failure.</p>
+<h3>Four pools supplied the original experiment</h3>
+<dl class="terms">
+<dt>Native</dt><dd>A pinned upstream graph sampler. Only synthetic sources in the specified training blocks are eligible.</dd>
+<dt>History</dt><dd>An earlier weighted proposal schedule, plus extra width and shape proposals. It routes some classification tasks toward curved responses.</dd>
+<dt>Nine-wide</dt><dd>A variant with inventory-wide routing, 56 response panels per task and explicit reservations for masked and tail examples.</dd>
+<dt>Equal-weight</dt><dd>Equal proposal counts from 48 local generator families, spanning analytic, causal, graph, neural and tree-based functions.</dd>
+</dl>
+<p>History and Nine-wide share seven response families, including additive, quadratic, periodic and routed functions. A fixed proposal share does not guarantee the same share after rejection. A 25% share of each of these <em>four pools</em> defines the original control. Its last quarter comes from the pool named Equal-weight.</p>
+<h3>The hidden change in a source comparison</h3>
+<p>In the original training files, only Equal-weight explicitly declared categorical predictors. Dropping that pool removed the type information even when many graph nodes were categorical.</p>
+<table class="numbers tight"><thead><tr><th>Per 20,000 draws across two seeds</th><th>Tables labeled categorical</th><th>Graph origin or declared*</th></tr></thead>
+<tbody><tr><th>Four equal shares</th><td>729</td><td>32.03%</td></tr><tr><th>45% Native</th><td>125</td><td>37.89%</td></tr><tr><th>History + Nine-wide</th><td>0</td><td>39.93%</td></tr></tbody></table>
+<p class="caption">*The percentage counts columns, whereas the middle column counts tables with at least one declared category. The two measures have different denominators. A replay of the generators recovers the original column types.</p>
+<div class="finding"><strong>Correction</strong><p>Restore the types of known columns. Remove constant predictors using only labeled rows. Recheck the values, row identities, label vocabulary, aliases and available signal. Keep one observation per source in each draw.</p></div>
+</section>
+<section class="leaf" id="generator">
+<div class="kicker"><span>06 · Generation</span><span>Build a corrected population</span></div>
+<h2>Generate the task you want to teach</h2>
+<p class="intro">Binary tasks were scarce. Combining existing classes into two groups sometimes helped binary performance at a cost to multiclass transfer. We instead assigned binary targets at generation time.</p>
+<h3>One block of 48 requests</h3>
+<p>Cross three tasks with four requested widths and four categorical fractions. Each dot below represents one requested table. A failed proposal retries within the same cell using another seed.</p>
+<figure class="request"><div class="key"><span class="dot teal">Binary</span><span class="dot orange">Multiclass</span><span class="dot blue">Regression</span></div>
+<table class="slots"><caption>Requested features × share categorical</caption>
+<thead><tr><th>Width</th><th>0%</th><th>25%</th><th>50%</th><th>75%</th></tr></thead><tbody id="block"></tbody></table></figure>
+<p>Use 208 complete blocks, then 16 fixed positions to reach 10,000. Rotate multiclass vocabularies from 3 to 10. Assign some features up to 320 possible levels. Count the levels actually observed. Reject nonfinite cells, labels absent from support, copies of the answer and inputs with too few distinct rows.</p>
+<ul class="facts">
+<li><b>3,334 / 3,333 / 3,333</b><span>Binary, multiclass and regression tasks in the finished draw.</span></li>
+<li><b>7,500 tables</b><span>At least one categorical feature. Shuffling those features reduced a tree's skill by more than .01 on 4,767 tables.</span></li>
+<li><b>39,137 proposals</b><span>For the assigned positions, including 4,923 additional proposals to replace 1,267 tables under the diversity check.</span></li>
+</ul>
+<aside class="exercise"><h3>A failure worth reproducing</h3><p>One regression proposal had finite values as large as 2.783 × 10<sup>19</sup>. Squaring deviations in FP32 overflowed on 12 rows, even with a perfect predictor. We recorded that specific failed proposal and retried its assigned slot. Casting the already infinite squares to FP64 could not recover them.</p></aside>
+</section>
+<section class="leaf" id="windows">
+<div class="kicker"><span>07 · Optimization</span><span>Account for every target</span></div>
+<h2>Turn a table into four lessons</h2>
+<p class="intro">One synthetic table contains 4,096 rows. Split it into four disjoint views. Each gives the learner 768 examples and asks it for 256 predictions.</p>
+<figure class="windows">
+<div class="key"><span class="dot teal">768 labeled rows</span><span class="dot orange">256 hidden labels</span></div>
+<div class="view"><b>Pass 1</b><div><span>Support 1</span><span>Query 1</span></div></div>
+<div class="view"><b>Pass 2</b><div><span>Support 2</span><span>Query 2</span></div></div>
+<div class="view"><b>Pass 3</b><div><span>Support 3</span><span>Query 3</span></div></div>
+<div class="view"><b>Pass 4</b><div><span>Support 4</span><span>Query 4</span></div></div>
+<p class="caption">Views share the generating process. They use different row IDs. The 1,024 query labels in a table are excluded from difficulty-based selection.</p>
+</figure>
+<div class="equation"><span>10,000 tables × 4 views × 256 predictions</span><b>10,240,000 training targets</b></div>
+<p>Randomize table order between passes. Group four views into one global update. Each predictor steps only when its task is present. For the new graph schedule, the classifier stepped 9,873 times on seed A and 9,880 on B. The regressor stepped 8,058 times on each.</p>
+<h3>What each optimizer learns</h3>
+<p>The classifier trains over ten logits and restricts inference to the declared classes. For regression we average 999 pinball losses. The <a href="https://arxiv.org/html/2602.11139v1#S3">paper</a> sums them. Both approaches average the predicted quantiles to return one number.</p>
+<p>The runs used BF16 autocast on an A100, the local Muon implementation with FP32 arithmetic for the update, a peak learning rate of 0.0008, 1% warmup and cosine decay, with gradients clipped at 10.</p>
+<div class="finding"><strong>Check the weight of an example</strong><p>In a batch with one binary, two multiclass and one regression table, the binary table supplies one third of the classifier loss. Measured over classifier updates, binary weight grew from about 14% to 50% in the corrected runs.</p></div>
+</section>
+<section class="leaf" id="scoring">
+<div class="kicker"><span>08 · Evaluation</span><span>Compute the score by hand</span></div>
+<h2>Give each task an equal say</h2>
+<p class="intro">Every predictor sees the same labeled rows on a dataset and answers the same hidden queries. Normalize errors within a dataset before averaging across datasets.</p>
+<ol class="plain">
+<li><strong>Choose the baseline.</strong> Predict class frequencies for classification or the mean for regression, using the labeled rows.</li>
+<li><strong>Compute the error.</strong> For classification sum squared probability errors across classes, then average over queries. For regression take the root mean squared error.</li>
+<li><strong>Turn the two errors into skill.</strong> If both errors are zero, set skill to zero. Otherwise use the formula below.</li>
+</ol>
+<div class="equation"><b>Skill = (C − M) / (C + M)</b><span>C is the constant's error. M is the model's error.</span></div>
+<div class="experiment calculator">
+<h3>Try one binary query</h3>
+<p>The correct answer is the second class. The baseline predicts [0.50, 0.50], so C = 0.50. Move the model's probability for the correct class.</p>
+<label for="prob">Probability of the correct class <output id="probability" for="prob">0.80</output></label>
+<input id="prob" type="range" min="0" max="1" value=".8" step=".01">
+<div class="comparison" aria-live="polite"><div><small>Model Brier error</small><b id="brier">0.080</b></div><div><small>Skill</small><b id="skill">+0.724</b></div><div><small>Change in error</small><b id="relative">−84.0%</b></div></div>
+<p class="caption">A skill of .724 and an 84% reduction describe the same example on different scales. Compute the real score from the average error across queries first.</p>
+</div>
+<h3>From one dataset to 48</h3>
+<p>Average the two seeds' skills for a dataset, never their predictions. Average those results separately for 29 binary, seven multiclass and 12 regression datasets. The mean of the three results is the headline score. This gives each multiclass dataset more influence than each binary dataset.</p>
+<p class="caption">The 40,837 development queries have fixed identifiers and class order. Real rows stay local. The training code sees synthetic examples only. Repeated development use limits what we can infer about new datasets.</p>
+</section>
