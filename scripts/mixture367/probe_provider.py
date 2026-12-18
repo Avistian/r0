@@ -289,6 +289,14 @@ def submit(plan, audit, out, *, typed_archive=None):
             (out / "app.json").write_text(json.dumps(dict(app_id=app.app_id, revision=revision)))
             call = run.spawn(key, plan["commands"], audit, plan["benchmark_timeout"])
             (out / "call.json").write_text(json.dumps(dict(call_id=call.object_id)))
+            if typed_archive is not None:
+                # The mount has been uploaded and the call can be recovered by ID.
+                # Only release the private upload copy, never the pinned input.
+                try:
+                    (Path(scratch) / "graph.zip").unlink()
+                except OSError:
+                    # The temporary directory will retry cleanup after collecting the result.
+                    print("stage=upload cleanup=deferred", file=sys.stderr, flush=True)
             print(f"stage=result waiting call_id={call.object_id}", flush=True)
             # Bound client waiting without changing the worker lease or spend reservation.
             deadline = time.monotonic() + plan["startup_timeout"] + plan["timeout"] + 60

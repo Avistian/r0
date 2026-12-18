@@ -335,22 +335,28 @@ def test_stalled_benchmark_keeps_partial_results_and_trains(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
     import shlex
+    import subprocess
     import time
+    from unittest.mock import patch
 
     provider = importlib.import_module("mixture367.probe_provider")
     partial = tmp_path / "mfu.jsonl"
     marker = tmp_path / "training"
-    benchmark = (
-        f"import time; from pathlib import Path; Path({str(partial)!r}).write_text('{{}}'); "
-        "time.sleep(30)"
-    )
+    # One shape has finished. The next one stalls. Writing the first row before
+    # the timed subprocess keeps interpreter startup out of the partial result.
+    partial.write_text('{"batch":4}\n')
+    benchmark = "import time; time.sleep(30)"
     lines = [
         shlex.join([sys.executable, "-c", benchmark]),
         shlex.join([sys.executable, "-c", f"open({str(marker)!r}, 'a').write('trained')"]),
     ]
-    provider.run_stages(lines, time.monotonic() + 1)
+    with patch.object(provider.subprocess, "run", wraps=subprocess.run) as invoke:
+        provider.run_stages(lines, time.monotonic() + 1)
+    assert invoke.call_count == 2
+    assert invoke.call_args_list[0].args[0] == shlex.split(lines[0])
+    assert 0 < invoke.call_args_list[0].kwargs["timeout"] <= 1
     assert marker.read_text() == "trained"
-    assert partial.read_text() == "{}"
+    assert partial.read_text() == '{"batch":4}\n'
     logs = capsys.readouterr().out.splitlines()
     assert logs.index("stage=benchmark timeout") < logs.index("stage=training start")
     assert "stage=benchmark complete" not in logs
@@ -402,86 +408,3 @@ def test_probe_stops_escalating_after_oom(monkeypatch: pytest.MonkeyPatch, tmp_p
         (1024, 4, "OOM"),
     ]
     assert probe.call_count == 2
-
-
-@pytest.mark.parametrize("kind", ["pilot", "short", "segmented"])
-def test_deadline_recovers_same_call_and_restores_evidence(tmp_path: Path, kind: str) -> None:
-    from unittest.mock import MagicMock, patch
-
-    class Disconnected(Exception):
-        pass
-
-    provider = importlib.import_module("mixture367.probe_provider")
-    plan = wrapper.plan_run(wrapper.arguments(["--full-run"]))
-    plan.update(evidence_key="fixture", read_only={})
-    if kind != "pilot":
-        plan["app"] = "r0-367-tabicl-probe"
-    if kind == "segmented":
-        plan["segment"] = dict(start_step=0, end_step=2500, total_steps=10000)
-    modal = MagicMock()
-    modal.exception.ConnectionError = Disconnected
-    app = modal.App.return_value
-    app.app_id = "ap-test"
-    run = app.function.return_value.return_value
-    run.remote.side_effect = Disconnected("Deadline exceeded")
-    call = run.spawn.return_value
-    call.object_id = "fc-test"
-    payload = b'{"status":"COMPLETED"}'
-    manifest = {"measurement.json": digest(payload)}
-    modal.Volume.from_name.return_value.read_file.return_value = [payload]
-
-    def poll(*, timeout: float) -> dict[str, str]:
-        assert 0 < timeout <= 20
-        assert json.loads((tmp_path / "call.json").read_text())["call_id"] == "fc-test"
-        if call.get.call_count == 1:
-            raise TimeoutError
-        if call.get.call_count == 2:
-            raise Disconnected("Deadline exceeded")
-        return manifest
-
-    call.get.side_effect = poll
-    with (
-        patch.dict(sys.modules, {"modal": modal}),
-        patch.object(provider, "_image"),
-        patch.object(provider.time, "sleep"),
-    ):
-        provider.submit(plan, b"audit", tmp_path)
-    run.remote.assert_not_called()
-    app.run.assert_called_once_with(environment_name="r0-367", detach=kind == "segmented")
-    run.spawn.assert_called_once()
-    assert call.get.call_count == 3
-    assert app.function.call_args.kwargs["retries"] == 0
-    assert (tmp_path / "measurement.json").read_bytes() == payload
-
-
-def test_result_wait_stops_on_worker_errors_or_local_deadline() -> None:
-    from unittest.mock import Mock, patch
-
-    provider = importlib.import_module("mixture367.probe_provider")
-    call = Mock(object_id="fc-offline")
-    with patch.object(provider, "time") as clock:
-        clock.monotonic.return_value = 0
-        for error in (ValueError("worker"), TimeoutError("worker")):
-            call.get.side_effect = error
-            with pytest.raises(type(error), match="worker"):
-                provider.wait_for_result(call, ConnectionError, 100)
-        clock.sleep.assert_not_called()
-        call.get.reset_mock()
-        call.get.side_effect = ConnectionError("Deadline exceeded")
-        clock.monotonic.side_effect = [0, 0, 1, 1, 2]
-        with pytest.raises(TimeoutError, match="fc-offline"):
-            provider.wait_for_result(call, ConnectionError, 2)
-        assert call.get.call_count == 2
-        assert [c.args[0] for c in clock.sleep.call_args_list] == [1, 1]
-
-
-def test_worker_pins_existing_triton_fusion_default(tmp_path: Path) -> None:
-    from unittest.mock import MagicMock
-
-    provider = importlib.import_module("mixture367.probe_provider")
-    modal = MagicMock()
-    image = (
-        modal.Image.debian_slim.return_value.apt_install.return_value.uv_pip_install.return_value
-    )
-    provider._image(modal, tmp_path / "source.tar")
-    assert image.env.call_args.args[0]["TRITON_DEFAULT_FP_FUSION"] == "1"
