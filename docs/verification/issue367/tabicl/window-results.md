@@ -67,6 +67,8 @@ falling to .7839 and .7743 across the 16 datasets whose context minority
 share is below 20%. Regression predictions have about 79.5% of the target
 standard deviation on average. The [error analysis](paper_errors.py)
 checks the decomposition against each saved squared error.
+An [upper bound for changing the mean and scale](loss-bound.md) gives
+.3474 on this panel, just .0044 higher than the original predictions.
 
 Each interval uses 10,000 paired resamples of whole datasets within task.
 It averages seed differences on each dataset before resampling. With just

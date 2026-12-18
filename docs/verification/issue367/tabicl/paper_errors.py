@@ -79,7 +79,7 @@ def scratch(root, name, pins):
     return data["rows"], queries.read(private, meta, data["private_sha256"])
 
 
-def analyze(root, reference, tables, study):
+def measurements(root, reference, tables, study):
     if study["split"] != "development" or study["frozen_primary"] is not None:
         raise ValueError("expected private development diagnostics")
     pins = study["reports"]
@@ -130,6 +130,11 @@ def analyze(root, reference, tables, study):
             results[name].append(values)
         if (i + 1) % 8 == 0:
             print(f"decomposition={i + 1}/{len(panel)}", flush=True)
+    return results, masks
+
+
+def analyze(root, reference, tables, study):
+    results, masks = measurements(root, reference, tables, study)
 
     def report(items, tag):
         group = [r for mask, r in zip(masks, items, strict=True) if tag in mask]
