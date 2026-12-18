@@ -380,6 +380,7 @@ def worker(expected):
             resume=bool(start_step),
             stop=end if partial else None,
             expected_schedule=audit["schedule"],
+            defer_boundary=True,
             **guard,
         )
     except typed_remote.SegmentPause:
@@ -409,7 +410,7 @@ def worker(expected):
         fingerprint=tabicl_train.model.weight_fingerprint(net),
         spec=settings,
     )
-    training_attempt.atomic(out / "measurement.json", result, scratch=out.parent)
+    training_attempt.complete(out, result)
     print(f"stage=measurement {json.dumps(result)} {memory_fields(16)}", flush=True)
 
 

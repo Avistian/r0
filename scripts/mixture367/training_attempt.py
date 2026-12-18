@@ -68,6 +68,8 @@ def install(run, record):
             link = Path(tmp) / name
             os.link(src, link)
             link.replace(dest)
+    if "measurement" in record:
+        atomic(run / "measurement.json", record["measurement"], scratch=root)
     atomic(root / "installed.json", record["generation"])
 
 
@@ -86,7 +88,7 @@ def recover(run):
     install(run, record)
 
 
-def save(path, data):
+def save(path, data, *, defer=False):
     """One rename publishes the checkpoint together with the corresponding metric history."""
     import torch
 
@@ -115,7 +117,33 @@ def save(path, data):
             files[src.name] = digest(src)
             src.replace(slot / src.name)
         record = dict(slot=slot.name, step=data["step"], generation=uuid.uuid4().hex, files=files)
+        if defer:
+            # Keep the last resumable update visible until we also have the inference files.
+            record["fingerprint"] = data["fingerprint"]
+            atomic(root / "boundary.json", record)
+            return
         atomic(root / "current.json", record)
+    install(run, record)
+
+
+def complete(run, measurement):
+    """Commit a remote segment and its measurement together after the verified export."""
+    root = home(run)
+    record = json.loads((root / "boundary.json").read_bytes())
+    if (
+        record["step"] != measurement["steps"]
+        or record["fingerprint"] != measurement["fingerprint"]
+    ):
+        raise ValueError("measurement differs from the training boundary")
+    names = (
+        ("classification", "regression")
+        if measurement["spec"].get("separate_tasks")
+        else ("inference",)
+    )
+    if any(not (run / (name + ".npz")).is_file() for name in names):
+        raise ValueError("incomplete boundary export")
+    record["measurement"] = measurement
+    atomic(root / "current.json", record)
     install(run, record)
 
 

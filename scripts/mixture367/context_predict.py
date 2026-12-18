@@ -2,6 +2,7 @@
 
 import argparse
 import json
+import tempfile
 from pathlib import Path
 
 import numpy as np
@@ -20,12 +21,16 @@ def export(net, path):
         width=net.width,
         fingerprint=model.weight_fingerprint(net),
     )
-    with path.open("xb") as stream:
-        np.savez(
-            stream,
-            config=json.dumps(config),
-            **{k: v.detach().cpu().numpy() for k, v in net.state_dict().items()},
-        )
+    with tempfile.TemporaryDirectory(dir=path.parent) as tmp:
+        stage = Path(tmp) / path.name
+        with stage.open("xb") as stream:
+            np.savez(
+                stream,
+                config=json.dumps(config),
+                **{k: v.detach().cpu().numpy() for k, v in net.state_dict().items()},
+            )
+        restore(stage)
+        path.hardlink_to(stage)
 
 
 def restore(path, device="cpu"):

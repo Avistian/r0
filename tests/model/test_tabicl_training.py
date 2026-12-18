@@ -87,6 +87,24 @@ def test_native_trainer_restores_exact_trajectory(
         assert (partial / "metrics.jsonl").read_bytes() == (a / "metrics.jsonl").read_bytes()
         loaded = model.load_tabicl(partial / "inference.npz")
         assert model.weight_fingerprint(loaded) == model.weight_fingerprint(first)
+        # A paid segment holds its last checkpoint back until the export succeeds.
+        boundary_run = tmp_path / "segment"
+        with monkeypatch.context() as broken:
+
+            def interrupted(*args: object) -> None:
+                raise TimeoutError("during export")
+
+            broken.setattr(trainer.tabicl_specialists, "export", interrupted)
+            with pytest.raises(TimeoutError, match="during export"):
+                trainer.run(tmp_path, boundary_run, spec, defer_boundary=True)
+        trainer.training_attempt.recover(boundary_run)
+        assert torch.load(boundary_run / "checkpoint.pt", weights_only=True)["step"] == 2
+        last = trainer.run(tmp_path, boundary_run, spec, resume=True, defer_boundary=True)
+        report = dict(steps=3, fingerprint=model.weight_fingerprint(last), spec=spec)
+        trainer.training_attempt.complete(boundary_run, report)
+        assert json.loads((boundary_run / "measurement.json").read_bytes()) == report
+        assert (boundary_run / "metrics.jsonl").read_bytes() == (a / "metrics.jsonl").read_bytes()
+        assert model.weight_fingerprint(first) == report["fingerprint"]
     example = Path(__file__).parents[2] / "docs/verification/issue367/tabicl/example.json"
     assert torch.isfinite(second(model.load_predictor_view(example)).values).all()
 

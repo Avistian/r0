@@ -170,6 +170,7 @@ def run(
     extend_from=None,
     expected_schedule=None,
     before_interval=None,
+    defer_boundary=False,
 ):
     precision = spec.get("precision", "fp32")
     if precision not in ("fp32", "bf16"):
@@ -329,6 +330,7 @@ def run(
                 history=history,
                 extensions=extensions,
             ),
+            defer=defer_boundary and step == (stop or spec["steps"]),
         )
 
     if start == 0 and not resume:

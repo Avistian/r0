@@ -25,7 +25,11 @@ def retained(folder, raw):
     if (folder / "measurement.json").is_file():
         names.add("measurement.json")
         names.update(path.name for path in folder.glob("*.npz"))
-    names.update(path.relative_to(folder).as_posix() for path in folder.glob("step-*/*.npz"))
+    if any(folder.glob("step-*/*.npz")):
+        snapshot = json.loads(raw)["spec"].get("snapshot_step")
+        step = json.loads((folder / "metrics.jsonl").read_text().splitlines()[-1])["step"]
+        if snapshot and step >= snapshot:
+            names.update(f"step-{snapshot}/{key}.npz" for key in ("classification", "regression"))
     print("stage=evidence returning retained files without rerunning training", flush=True)
     return {name: digest(folder / name) for name in sorted(names)}
 
@@ -173,11 +177,16 @@ def prepare(parent, ledger, spec):
         if digest(folder / name) != manifest.get(name):
             raise ValueError("parent evidence digest mismatch")
     step = json.loads((folder / "metrics.jsonl").read_text().splitlines()[-1])["step"]
+    retained_only = False
     if "segment_steps" in spec:
         expected = segment(spec, audit.get("continuation", {}).get("step", 0))
         if submission.get("segment") != expected:
             raise ValueError("segment does not match the reserved interval")
-        check_progress(spec, expected, step, planned)
+        # A preemption before the first new checkpoint is safe only when the
+        # returned artifacts still match the exact parent named by this audit.
+        retained_only = not planned and step == expected["start_step"] > 0
+        if not retained_only:
+            check_progress(spec, expected, step, planned)
     files = required(spec, step)
     exports = {"measurement.json", "classification.npz", "regression.npz"} if planned else set()
     if set(manifest) != files | {"audit.json"} | exports:
@@ -188,6 +197,17 @@ def prepare(parent, ledger, spec):
         ]:
             raise ValueError("parent snapshot digest mismatch")
     fingerprint = check_state(folder, audit, step)
+    if retained_only:
+        prior = audit["continuation"]
+        if (
+            submission.get("continuation") != prior
+            or prior["evidence_key"] == key
+            or prior["revision"] != app["revision"]
+            or not json.loads((parent / "call.json").read_bytes())["call_id"].startswith("fc-")
+            or prior["fingerprint"] != fingerprint
+            or prior["files"] != {name: manifest[name] for name in files}
+        ):
+            raise ValueError("retained checkpoint differs from its parent")
     if planned:
         span = verify_segment(folder, spec, step, fingerprint, audit["schedule_sha256"])
         if span != submission.get("segment") or span["start_step"] != audit.get(

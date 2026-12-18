@@ -46,15 +46,21 @@ attempts. These local experiment scripts run independently of W&B.
 
 ## Paid segments
 
-Keep the same training revision for every segment. A continuation
-must advance the saved step within its reserved interval. Reaching the
-boundary requires a measured export. For example, an interruption at
-4,500 of 5,000 can still leave a resumable checkpoint. An interruption
-at 5,000 with no measured export cannot start the next segment. Check
-the parent evidence and restore a verified earlier state before making
-a new spending decision. The tool rejects an incomplete boundary before
-another reservation. An [interruption at step zero](initial-restart.md)
-has a separate verification path.
+Keep the same training revision for every segment. The last update
+of a paid segment stays in a staging directory until the worker has
+exported the predictors and measured the segment. It commits both
+the measurement and the checkpoint through the same file replacement.
+If export fails at 5,000, the provider can still collect the checkpoint
+at 4,500. A retry from that checkpoint repeats the final 500 updates.
+It cannot skip those updates or claim the incomplete boundary. Similarly,
+a snapshot that predates its checkpoint commit stays out of the manifest.
+
+An interruption before the next checkpoint can also return the original
+parent unchanged. Accept that case only after checking the child call,
+history, files, parent revision and weight fingerprint. Continue from
+the new evidence directory and keep the original step. An
+[interruption at step zero](initial-restart.md) has a separate
+verification path.
 
 The provider retains a separate directory for each charged attempt.
 A prior reservation remains in the cumulative total even if training
@@ -69,7 +75,9 @@ during the retry. They compare full recovered states with their log
 files and check the previous attempt. The [training tests](../../../../tests/model/test_tabicl_training.py)
 also compare the resumed weights and histories against uninterrupted
 training. The [segment tests](../../../../tests/workflows/test_reference_resume.py)
-check the preflight decisions with local fixtures.
+check the preflight decisions with local fixtures. The
+[export tests](../../../../tests/workflows/test_tabicl_training_boundary.py)
+interrupt both the export and the installation of a complete boundary.
 
 These improvements follow the measured runs. Their checkpoint files
 and logged outcomes have been kept intact. The new safeguards were
