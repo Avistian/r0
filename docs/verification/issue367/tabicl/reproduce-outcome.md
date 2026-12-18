@@ -80,6 +80,20 @@ the complete six-condition cohort. The CSV independently checks the
 decision from aggregate errors. It cannot establish the validity of the
 private predictions. That is the job of the previous step.
 
+### 4. Separate mixture choice from the remaining performance gap
+
+The [reference comparison](reference-gap.md) adds twelve paired
+comparisons against the tree and the released model. It also asks
+whether choosing a different recipe on every dataset with hindsight
+would close the gap. This check leaves the recommendation unchanged.
+
+```sh
+CSV_SHA256=$(python -c 'import json,sys
+print(json.load(open(sys.argv[1]))["errors_sha256"])' "$OUT/matched-scores.json")
+python "$DOC/course_gap.py" "$OUT/matched-scores.csv" \
+  --sha256 "$CSV_SHA256" --out "$OUT/reference-gap.json"
+```
+
 ## A practical workshop
 
 Build the [student materials](course_lab.py) only from a complete,
