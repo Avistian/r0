@@ -15,7 +15,7 @@ give the following design before the prior draws predictor or target values.
 |---|---:|
 | Binary generated directly at the target node | 3,334 |
 | Multiclass generated with 3 through 10 classes | 3,333 |
-| Continuous target | 3,333 |
+| Numerical target for regression | 3,333 |
 | Each width of 8, 16, 32, 64 | 2,500 |
 | Each categorical fraction of 0, ¼, ½, ¾ | 2,500 |
 | Each combination of width and fraction | 625 |
@@ -184,6 +184,11 @@ independently packed views. The [pilot audit](graph-limits-fresh.json)
 found 10 of 131,072 regression queries beyond 10 standard deviations
 and none beyond 100. The largest was 22.39. No window is removed by
 these diagnostics.
+
+The [target value audit](target-support.md) counts how many different
+numerical responses survive on each regression support, including
+supports with only two distinct values. Only classification tasks
+contribute to the binary task count.
 
 ## What the learner sees
 

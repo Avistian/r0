@@ -31,7 +31,7 @@ def context(targets):
     # If both target and prediction lie in [-maximum, maximum], the exact
     # sum of 3072 squared residuals is at most 3072 * (2 * maximum)**2.
     ratio = y.size * (2 * maximum) ** 2 / float(np.finfo(np.float32).max)
-    return dict(max_abs=maximum, bound_ratio=ratio)
+    return dict(max_abs=maximum, bound_ratio=ratio, distinct=int(np.unique(y).size))
 
 
 def window(view, targets):
@@ -45,6 +45,8 @@ def window(view, targets):
         raise ValueError("nonfinite normalized regression target")
     return dict(
         scale=scale,
+        distinct=int(np.unique(np.asarray(view.context_targets, dtype=np.float32)).size),
+        packed_distinct=int(torch.unique(support).numel()),
         context_max=float(support.abs().max()),
         query_max=float(z.max()),
         raw_query_max=float(raw.abs().max()),
@@ -60,6 +62,15 @@ def distribution(entries, key):
         median=float(np.median(values)),
         p99=float(np.quantile(values, 0.99)),
         maximum=float(values.max()),
+    )
+
+
+def support_counts(records, key):
+    return dict(
+        **distribution(records, key),
+        constant=sum(r[key] == 1 for r in records),
+        two_values=sum(r[key] == 2 for r in records),
+        ten_or_fewer=sum(r[key] <= 10 for r in records),
     )
 
 
@@ -89,6 +100,12 @@ def summarize(digest, values, contexts, windows):
         source_sha256=digest,
         tables=len(contexts),
         **counts,
+        distinct_targets=dict(
+            tables=support_counts(contexts, "distinct"),
+            windows=support_counts(windows, "distinct"),
+            packed=support_counts(windows, "packed_distinct"),
+            collapsed_to_two=sum(w["distinct"] > 2 and w["packed_distinct"] == 2 for w in windows),
+        ),
         max_abs_raw_support=distribution(contexts, "max_abs"),
         squared_sum_bound_over_fp32_max=distribution(contexts, "bound_ratio"),
         bounds_over_half_range=sum(c["bound_ratio"] > 0.5 for c in contexts),

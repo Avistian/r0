@@ -144,7 +144,7 @@ def pilots(root):
     return results
 
 
-def control(root, pool, letter):
+def control_sources(root, letter):
     label = f"paper-v2-10000-{letter}"
     run = root.parent / label
     if (run / "interrupted").is_dir():
@@ -156,10 +156,17 @@ def control(root, pool, letter):
     if key != prior["schedule_sha256"] or spec["seed"] != prior["seed"]:
         raise ValueError("different original draw")
     sources = training_windows.sources(plan["training"], spec)
+    if len(sources) != 10000:
+        raise ValueError("incomplete training draw")
+    return key, prior["seed"], sources
+
+
+def control(root, pool, letter):
+    key, seed, sources = control_sources(root, letter)
     result = synthetic(pool, sources)
     if result["windows"]["queries"] != 10240000 or result["original_support"]["tables"] != 10000:
         raise ValueError("incomplete training draw")
-    return dict(schedule_sha256=key, seed=prior["seed"], **result)
+    return dict(schedule_sha256=key, seed=seed, **result)
 
 
 if __name__ == "__main__":

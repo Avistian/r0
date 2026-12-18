@@ -117,6 +117,11 @@ def test_reconciles_source_and_counts_with_full_packing(limits: ModuleType) -> N
     )
     result = limits.summarize("training-digest", values, [context], [entry] * 4)
     assert result["queries"] == 1024
+    for level, count in (("tables", 1), ("windows", 4), ("packed", 4)):
+        e = result["distinct_targets"][level]
+        assert e["two_values"] == e["ten_or_fewer"] == count
+        assert e["minimum"] == e["maximum"] == 2
+    assert result["distinct_targets"]["collapsed_to_two"] == 0
     with pytest.raises(ValueError, match="source"):
         limits.summarize("other", values, [context], [entry] * 4)
     with pytest.raises(ValueError, match="counts"):
@@ -124,3 +129,37 @@ def test_reconciles_source_and_counts_with_full_packing(limits: ModuleType) -> N
     counts["query_targets_beyond_10sd"] = 0
     with pytest.raises(ValueError, match="counts"):
         limits.summarize("training-digest", values, [context], [entry] * 4)
+
+
+def test_counts_regression_support_values_before_and_after_normalization(
+    limits: ModuleType,
+) -> None:
+    labels = (1.0, 7.0) * 384
+    view = SimpleNamespace(task_type="regression", context_targets=labels)
+    original = limits.window(view, [77.0] * 256)
+    altered = limits.window(view, list(range(256)))
+    assert original["distinct"] == altered["distinct"] == 2
+    assert original["packed_distinct"] == altered["packed_distinct"] == 2
+    x = np.arange(768, dtype=np.float32)
+    view.context_targets = tuple(x.tolist())
+    varied = limits.window(view, [1.0] * 256)
+    assert varied["packed_distinct"] == varied["distinct"] == 768
+    counts = limits.support_counts([dict(distinct=n) for n in (2, 9, 10, 11, 512)], "distinct")
+    assert counts["two_values"] == 1
+    assert counts["ten_or_fewer"] == 3
+
+
+def test_regression_counts_preserve_identity_across_four_windows(limits: ModuleType) -> None:
+    levels = import_module("target_support")
+    labels = np.full(3072, 1.0, dtype=np.float64)
+    labels[0] = 2.0
+    labels[1] = 1.0 + 1e-10
+    view = SimpleNamespace(task_type="regression", classes=(), context_targets=tuple(labels))
+    original, windows = levels.partition(view)
+    assert original == dict(values=3, fp32=2)
+    assert len(windows) == 4
+    assert sum(r["fp32"] == 2 for r in windows) == 1
+    assert sum(r["fp32"] == 1 for r in windows) == 3
+    view.task_type = "binary"
+    with pytest.raises(ValueError, match="regression"):
+        levels.partition(view)
