@@ -4,6 +4,7 @@ import argparse
 import sys
 from pathlib import Path
 
+import course_errors
 import matched_freeze as freeze
 import matched_metrics
 import matched_rank
@@ -12,7 +13,7 @@ import official_reference
 from check_imbalance import fraction
 from compare_reference import digest, estimate, matched, official
 from context_study import read
-from encoding_study import save, skill
+from encoding_study import skill
 from mixture367 import tabicl_queries as queries
 from mixture367.evaluate_arena import PANEL
 from official_reference import no_network
@@ -168,7 +169,7 @@ def replay(tables, reference, ref, raw, blocks, *, metrics=None):
     return rows, actual
 
 
-def study(root, tables, reference, key, names):
+def study(root, tables, reference, key, names, *, errors=None):
     seal = freeze.read_seal(root / "frozen", key)
     if (
         len(names) != len(set(names))
@@ -198,7 +199,7 @@ def study(root, tables, reference, key, names):
             second_half=estimate(rows, final[mix] - values[5000][mix], by_task=True),
             versus={k: estimate(rows, final[mix] - v, by_task=True) for k, v in references.items()},
         )
-    return dict(
+    result = dict(
         split="development",
         diagnostic_only=True,
         frozen_primary=None,
@@ -213,6 +214,9 @@ def study(root, tables, reference, key, names):
         metric_differences=matched_metrics.differences(rows, metrics, names, SEEDS),
         decision=decision,
     )
+    if errors is not None:
+        result["errors_sha256"] = course_errors.publish(rows, ref, actual, names, result, errors)
+    return result
 
 
 if __name__ == "__main__":
@@ -222,9 +226,13 @@ if __name__ == "__main__":
     ap.add_argument("--reference", type=Path, required=True)
     ap.add_argument("--seal", required=True)
     ap.add_argument("--out", type=Path, required=True)
+    ap.add_argument("--errors", type=Path, help="write dataset-level losses without identifiers")
     ap.add_argument("--names", nargs="+", default=matched_rank.NAMES)
     args = ap.parse_args()
     sys.addaudithook(no_network)
-    result = study(args.root, args.tables, read(args.reference), args.seal, args.names)
-    save(args.out, result)
+    result = study(
+        args.root, args.tables, read(args.reference), args.seal, args.names, errors=args.errors
+    )
+    # Keep full precision so the independent CSV calculation can reproduce every interval.
+    freeze.write_new(args.out, result)
     print(result["decision"]["ranking"], result["decision"]["carry_forward"])

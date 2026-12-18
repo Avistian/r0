@@ -117,7 +117,15 @@ def test_split_rebuilds_the_exact_grid_and_rejects_reordering(
     assert actual == result
     assert len(actual["rows"]) == 72
     assert actual["sensitivity"]["selected"] == rows[-1]["key"]
+    reader = import_module("course_book")
+    rendered = reader.build(reader.HERE, catalog=target, seal=digest)
+    for element in ("coverage", "recipes", "admission", "recipeScore", "hitCount"):
+        assert rendered.count(f'id="{element}"') == 1
+    assert 'href="#recipes"' in rendered
+    assert digest in rendered
     part = next(target.glob("*.jsonl"))
     part.write_bytes(b"".join(reversed(part.read_bytes().splitlines(keepends=True))))
     with pytest.raises(ValueError, match="digest"):
         study.read_export(target, digest)
+    with pytest.raises(ValueError, match="digest"):
+        reader.build(reader.HERE, catalog=target, seal=digest)
