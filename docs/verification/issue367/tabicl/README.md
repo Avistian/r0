@@ -30,6 +30,10 @@ The [graph-only results](graph-results.md) compare both seeds with
 the original control and explain what happened to minority recall.
 The [matched comparison](matched-plan.md) fixes the task, class count
 and optimizer exposure at every step before comparing source shares.
+The [paired training reader](paired-stream.md) reconstructs the exact
+four-table updates for reuse when comparing architectures. The
+[reference comparison](reference-gap.md) asks how far even a hindsight
+choice among the same runs could go on the development panel.
 The [task breakdown](task-inputs.md) shows which classification and
 regression tasks contain categories, missing values or wide inputs.
 The [binary transfer check](binary-transfer.md) separates performance
