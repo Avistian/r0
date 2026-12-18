@@ -44,23 +44,17 @@ second exercise uses paired model errors to choose a training population.
 
 ## Choose the next training population
 
-After all six conditions finish, create the error matrix with
-[the scoring script](matched_scores.py). It checks local predictions
-against the corresponding targets and checkpoints. Only aggregate
-errors for anonymous dataset numbers are used for the class. Use a
-new destination for each command.
+The [anonymous error matrix](outcomes/errors.csv) contains one row
+per dataset. The [local scoring script](matched_scores.py) checked
+all six recipes and both seeds against the original targets and
+checkpoints. Students can repeat the entire decision from the matrix
+alone. Use a new destination for each command.
 
 ```bash
 set -euo pipefail
 DOC=docs/verification/issue367/tabicl
-sha=$(python - "$OUT/matched-scores.json" <<'PY'
-import json
-import sys
-with open(sys.argv[1]) as f:
-    print(json.load(f)["errors_sha256"])
-PY
-)
-python "$DOC/course_lab.py" --errors "$OUT/matched-scores.csv" --sha256 "$sha" --out evaluation-lab
+sha=365e7e6b586561622ab809a1c82cf9503c5a553a8592217fc77621563569c759
+python "$DOC/course_lab.py" --errors "$DOC/outcomes/errors.csv" --sha256 "$sha" --out evaluation-lab
 (cd evaluation-lab && python -I course_replay.py errors.csv --sha256 "$sha")
 (cd evaluation-lab && python -I workshop.py)
 ```
@@ -73,16 +67,28 @@ computes the same decision directly from the error matrix with NumPy.
 Both programs run on CPU without weights, local dataset files or
 network access.
 
+After the vote, compare [the original decision](matched-results.md)
+with the [numerical precision check](precision.md). Then ask students
+to predict whether changing the inputs to the random seed could change
+the answer. The [second draw](context-replay.md) is a follow-up on the
+same bank. Discuss why fresh development data would test a different
+question.
+
 ## Walk through the training experiment
 
-The [course reader](course_book.py) walks through a prediction, the training
-schedule, the first six comparisons and the design of the next experiment.
+The [course reader](course_book.py) follows a prediction, the training
+schedule, the synthetic search and the six-way decision.
 It includes 18 worked examples from the exported control checkpoint, a score
 calculator, and a printable version. Build it from the committed aggregate
 records and synthetic examples. Open the output locally.
 
 ```sh
-python docs/verification/issue367/tabicl/course_book.py --out training-mixtures.html
+DOC=docs/verification/issue367/tabicl
+python "$DOC/course_book.py" --catalog "$DOC/recipe-catalog" \
+  --seal 85e8a6d27ebeb638f5df27b9c85ebafa9f2060d627891fecc5d037d17f458611 \
+  --coverage "$DOC" --histories "$DOC" --outcomes "$DOC/outcomes" \
+  --study-digest 202cf6d946a36d8e61209859a731640c0a1221ffad03d9ca293b70eeb6f53dca \
+  --out training-mixtures.html
 ```
 
 To reproduce the examples, extract the control's seed A inference archive

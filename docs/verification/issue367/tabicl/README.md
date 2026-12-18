@@ -1,8 +1,14 @@
 # TabICLv2 architecture in r0
 
-Start with the [source comparison](source-results.md) for six training
-runs on three mixtures and the [10,000-step control](window-results.md)
-for the comparison with released TabICLv2 on 48 development datasets.
+Start with the [decision across six recipes](matched-results.md).
+The search challenger led both seeds on the 48 development datasets.
+Native-heavy remains a close alternative. The [context replay](context-replay.md)
+checks dependence on the synthetic draw. The [teaching guide](teaching.md)
+reproduces the decision without GPU access or private datasets.
+
+The [first source comparison](source-results.md) covers six training
+runs on three mixtures. The [10,000-step control](window-results.md)
+compares the original four-source run with released TabICLv2.
 The [shorter learning curves](from-scratch.md) track early progress.
 The [training input audit](task-mix.md) counts the actual binary,
 multiclass, regression and explicitly categorical examples. The

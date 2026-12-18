@@ -44,7 +44,7 @@
 <div class="view"><b>Pass 2</b><div><span>Support 2</span><span>Query 2</span></div></div>
 <div class="view"><b>Pass 3</b><div><span>Support 3</span><span>Query 3</span></div></div>
 <div class="view"><b>Pass 4</b><div><span>Support 4</span><span>Query 4</span></div></div>
-<p class="caption">Views share the generating process. They use different row IDs. The 1,024 query labels in a table are excluded from difficulty-based selection.</p>
+<p class="caption">Views share a generating process and use different rows. Only labeled rows entered difficulty scoring. The original random seed also depended on query labels through the table hash.</p>
 </figure>
 <div class="equation"><span>10,000 tables × 4 views × 256 predictions</span><b>10,240,000 training targets</b></div>
 <p>Randomize table order between passes. Group four views into one global update. Each predictor steps only when its task is present. For the new graph schedule, the classifier stepped 9,873 times on seed A and 9,880 on B. The regressor stepped 8,058 times on each.</p>

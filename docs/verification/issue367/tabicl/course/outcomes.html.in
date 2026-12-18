@@ -70,7 +70,7 @@
 </figure>
 <h3>Keep a fair baseline for architecture work</h3>
 <ol class="plain">
-<li>Keep each physical table, the four disjoint views and the evaluation inputs fixed. Verify the same feature types, class vocabulary and query budget. Report every interrupted attempt.</li>
+<li>Check the context-only repeat before fixing a draw. Keep the tables, views, feature types, class order, evaluation inputs and query budget fixed. Report every interrupted attempt.</li>
 <li>Make one architectural change. Start both versions from scratch with the same two seeds. Compare at the same supervision budget and report wall time and peak memory separately.</li>
 <li>Repeat a promising result with fresh synthetic draws. Check a second model size and longer contexts before treating the recipe as a scalable default. Reserve untouched datasets for confirmation.</li>
 </ol>
