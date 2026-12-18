@@ -32,6 +32,9 @@ The [matched comparison](matched-plan.md) fixes the task, class count
 and optimizer exposure at every step before comparing source shares.
 The [paired training reader](paired-stream.md) reconstructs the exact
 four-table updates for reuse when comparing architectures. The
+[first batch exercise](batch-exercise.md) follows all four synthetic
+tables through their four visits and scores predictions with the
+query targets stored separately. The
 [reference comparison](reference-gap.md) asks how far even a hindsight
 choice among the same runs could go on the development panel.
 The [task breakdown](task-inputs.md) shows which classification and

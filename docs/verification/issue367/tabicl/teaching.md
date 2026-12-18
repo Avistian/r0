@@ -8,6 +8,14 @@ solutions and the interactive report with the instructor until the
 corresponding decision has been recorded. The [selection exercise](course/assignment.md)
 and [evaluation exercise](course/evaluation.md) take 105 minutes in total.
 
+An optional [first batch exercise](batch-exercise.md) lets students
+inspect a full optimizer update for seed 36701 before they choose
+a recipe. Use the same condition for the examples, the
+[training records](paired-stream.md) and the predictor. Have students
+locate the second visit to one table, verify which rows changed and
+predict the query labels before opening the answer key. Ask why even
+a perfect score here would leave transfer to real datasets uncertain.
+
 ## Choose the extra training pair in class
 
 Give students [the 30-minute assignment](course/assignment.md) and
