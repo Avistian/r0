@@ -81,15 +81,42 @@ than the four-source control.
 
 The [training audit](task-inputs.md) found only 32 original binary
 training windows with both explicit categories and a minority share
-below 20% in two runs combined. This makes the new draw worth testing.
-The old contrasts alone cannot tell us whether the low exposure caused
-the deficit.
+below 20% in two runs combined. The [new graphs](graph-training.md)
+supplied 3,152 such windows per run.
+
+## What did more exposure change?
+
+The [new predictions](binary-transfer-typed.json) improved average
+binary skill on both seeds, but the gain came entirely from the
+more common class. The signed contributions below add to the skill
+change before rounding. Every change compares graph-only training with
+the original four-source mix.
+
+| Development datasets | Minority contribution | Other contribution | Skill change | Paired 95% interval |
+|---|---:|---:|---:|---|
+| All 29 binary | −.00829 | +.01059 | +.00229 | [−.00564, +.00973] |
+| 11 with categories and imbalance | −.01469 | +.00800 | −.00670 | [−.02229, +.00374] |
+
+On the 11 datasets the minority contribution was negative for each
+seed (−.01545 and −.01393). Its paired mean interval was
+[−.02589, −.00648]. The new models scored .08793 in skill, .74910
+in ROC AUC and .35111 in average precision. The mean AUC rose by
+.00665, with interval [−.00101, +.01524]. Separating two examples of
+different classes more often can coexist with assigning worse
+probabilities to individual minority examples. This is one reason to
+inspect a probability loss alongside ranking and [recall](graph-results.md).
+
+The new graph draw changed more than exposure. It included 2,155
+binary windows with a high score from a single split and 1,198 with
+perfect predictions by that rule. The [subsequent search](matched-search.md)
+limited consistently easy tasks using two support-only samples. A
+comparison of these two measurements cannot establish the effect
+of difficulty alone.
 
 ## Reproduction
 
 Use local [development paths](replay-windows.md). Keep per-query
-predictions private. With the new training runs, use `--mixes 10000 typed`
-for the large models and `--mixes 10000 typed codes` for the local small
+predictions private. Use `--mixes 10000 typed codes` for the local small
 models with `--scale cpu`. Use a fresh output file for each comparison.
 
 ```bash
@@ -97,3 +124,23 @@ python "$doc/binary_transfer.py" --root "$OUT" --tables "$TABLES" \
   --reference "$BASE/reference.json" --scale paper --mixes 10000 native45 history-nine \
   --out "$OUT/binary-transfer-base.json"
 ```
+
+For the matched study, supply the [selection digest](matched-selection.md).
+This binds the per-seed schedule, exposure, generator publication
+and model fingerprint to the original decision. The selection digest
+does not depend on development predictions.
+
+```bash
+set -euo pipefail
+doc=docs/verification/issue367/tabicl
+export PYTHONPATH="$PWD/scripts/mixture366:$doc:$PWD/scripts/mixture367:$PWD/scripts:$PWD/src"
+seal=85e8a6d27ebeb638f5df27b9c85ebafa9f2060d627891fecc5d037d17f458611
+args=(--root "$OUT" --tables "$TABLES" --scale paper --reference "$BASE/reference.json" --seal "$seal")
+python -P "$doc/binary_transfer.py" "${args[@]}" --mixes 10000 typed \
+  --out "$OUT/binary-transfer-typed.json"
+python -P "$doc/novel_queries.py" "${args[@]}" --mixes 10000 typed \
+  --out "$OUT/unmatched-queries-typed.json"
+```
+
+For the complete study, use the same commands with
+`--mixes 10000 typed blend more pair search` and new output paths.

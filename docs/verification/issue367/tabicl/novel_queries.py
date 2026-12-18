@@ -3,12 +3,14 @@
 import argparse
 import math
 import sys
+from functools import partial
 from pathlib import Path
 
 import numpy as np
 from compare_reference import IDENTITY, estimate, matched, official
 from context_study import TASKS, read
 from encoding_study import save
+from mixture367.blend_schedule import VERSIONS
 from mixture367.evaluate_arena import PANEL
 from mixture367.tabicl_panel import relative_skill
 from official_reference import no_network
@@ -17,6 +19,8 @@ from row_matches import first_match
 from source_effect import SEEDS, record
 
 from r0.modules import comparison
+
+MIXES = ("10000", "native45", "history-nine", "typed", "codes", *VERSIONS)
 
 
 def constant(context, classes, n):
@@ -56,7 +60,24 @@ def macro(rows, scores):
     return np.stack([scores[:, ids].mean(1) for ids in groups.values()]).mean(0).tolist()
 
 
-def predictors(root, reference, scale, mixes):
+def loader(root, scale, mixes, seal):
+    """Keep the original reader for early runs and require the frozen plan for new blends."""
+    if seal is None:
+        if set(mixes).intersection(VERSIONS):
+            raise ValueError("the new blends require their selection seal")
+        return partial(record, root, scale)
+    if scale != "paper":
+        raise ValueError("the matched comparison requires paper-size runs")
+    if set(mixes).difference(("10000", "typed", *VERSIONS)):
+        raise ValueError("unexpected mix in the matched study")
+
+    from matched_freeze import read_seal
+    from matched_scores import training
+
+    return partial(training, root, read_seal(root / "frozen", seal), seal)
+
+
+def predictors(root, reference, scale, mixes, *, seal=None):
     """Load matched final checkpoints and link each private file to the scored run."""
     if (
         reference["frozen_primary"] is not None
@@ -64,6 +85,7 @@ def predictors(root, reference, scale, mixes):
         or "10000" not in mixes
     ):
         raise ValueError("expected a development comparison with the control")
+    trained = loader(root, scale, mixes, seal)
     scores, records, meta = official(root / "official" / "single", reference)
     cases = {"released": (scores, records)}
     pins = {"released": meta["sha256"]}
@@ -71,7 +93,7 @@ def predictors(root, reference, scale, mixes):
     for mix in mixes:
         families[mix] = []
         for letter in SEEDS:
-            label, training = record(root, scale, mix, letter)
+            label, training = trained(mix, letter)
             _, evidence = matched(root, label, reference, records)
             if (
                 training["exports"][10000] != evidence["weights"]
@@ -85,8 +107,8 @@ def predictors(root, reference, scale, mixes):
     return cases, pins, families
 
 
-def study(root, reference, tables, scale, mixes):
-    cases, pins, families = predictors(root, reference, scale, mixes)
+def study(root, reference, tables, scale, mixes, *, seal=None):
+    cases, pins, families = predictors(root, reference, scale, mixes, seal=seal)
     prior = read(root / "row-matches-pilot.json")["real"]
     values = {k: [] for k in cases}
     remaining = []
@@ -158,6 +180,7 @@ def study(root, reference, tables, scale, mixes):
         unmatched_queries=queries - dropped,
         reports=pins,
         results=result,
+        **({"seal": seal} if seal else {}),
     )
 
 
@@ -168,12 +191,11 @@ if __name__ == "__main__":
     parser.add_argument("--reference", required=True, type=Path)
     parser.add_argument("--tables", required=True, type=Path)
     parser.add_argument("--scale", choices=["cpu", "paper"], required=True)
-    parser.add_argument(
-        "--mixes",
-        choices=["10000", "native45", "history-nine", "typed", "codes"],
-        nargs="+",
-        required=True,
-    )
+    parser.add_argument("--mixes", choices=MIXES, nargs="+", required=True)
+    parser.add_argument("--seal", help="SHA-256 of the fixed matched study")
     parser.add_argument("--out", required=True, type=Path)
     args = parser.parse_args()
-    save(args.out, study(args.root, read(args.reference), args.tables, args.scale, args.mixes))
+    result = study(
+        args.root, read(args.reference), args.tables, args.scale, args.mixes, seal=args.seal
+    )
+    save(args.out, result)

@@ -66,6 +66,16 @@ reference by .10051. The comparison with a separate set of 192
 control by .03422, with a paired 95% interval [.02613, .04252].
 Mechanism tests and the training monitor serve different purposes.
 
+We also [excluded every real query with an exact labeled input match](unmatched-queries-typed.json).
+All 48 datasets retained queries. Over the remaining 39,111 queries,
+graph-only training scored .32216 and the original control scored
+.33511. The paired change was −.01295, with a diagnostic 95% interval
+of [−.02245, −.00435]. The [class breakdown](binary-transfer.md#what-did-more-exposure-change)
+attributes the overall binary gain to better probabilities on the
+more common class. The [input checks](feature-use.md#what-changed-after-training-only-on-new-graphs)
+also show less benefit from intact category associations and extra
+context rows on the graph-only model.
+
 ### Fresh tasks made by the same generator
 
 There is a useful diagnostic contrast. The **separate 192

@@ -11,7 +11,7 @@ from context_study import read
 from encoding_study import save
 from mixture367.evaluate_arena import PANEL
 from mixture367.tabicl_panel import relative_skill
-from novel_queries import predictors
+from novel_queries import MIXES, predictors
 from official_reference import no_network
 from paper_errors import auc
 
@@ -134,8 +134,8 @@ def measured(cases, reference, tables):
     return rows, masks
 
 
-def study(root, reference, tables, scale, mixes):
-    cases, pins, families = predictors(root, reference, scale, mixes)
+def study(root, reference, tables, scale, mixes, *, seal=None):
+    cases, pins, families = predictors(root, reference, scale, mixes, seal=seal)
     scores, masks = measured(cases, reference, tables)
     groups = {}
     for key, count in (("all", 29), ("below_20", 16), ("categorical", 20), ("both", 11)):
@@ -168,6 +168,7 @@ def study(root, reference, tables, scale, mixes):
         panel_sha256=reference["panel_sha256"],
         groups=groups,
         reports=pins,
+        **({"seal": seal} if seal else {}),
     )
 
 
@@ -178,12 +179,11 @@ if __name__ == "__main__":
     parser.add_argument("--reference", type=Path, required=True)
     parser.add_argument("--tables", type=Path, required=True)
     parser.add_argument("--scale", choices=["cpu", "paper"], required=True)
-    parser.add_argument(
-        "--mixes",
-        choices=["10000", "native45", "history-nine", "typed", "codes"],
-        nargs="+",
-        required=True,
-    )
+    parser.add_argument("--mixes", choices=MIXES, nargs="+", required=True)
+    parser.add_argument("--seal", help="SHA-256 of the fixed matched study")
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
-    save(args.out, study(args.root, read(args.reference), args.tables, args.scale, args.mixes))
+    result = study(
+        args.root, read(args.reference), args.tables, args.scale, args.mixes, seal=args.seal
+    )
+    save(args.out, result)
