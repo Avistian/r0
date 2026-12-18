@@ -1,0 +1,43 @@
+<section class="leaf" id="draw">
+<div class="kicker"><span>24 · Drawing again</span><span>Same bank and 72 recipes</span></div>
+<h2>Could a hidden answer change the draw?</h2>
+<p class="intro">Our first search scored only the 3,072 labeled rows in each synthetic table. Yet we seeded some random choices from a checksum that also covered the 1,024 query rows. Even changing a single reserved answer could change a split or a table’s priority.</p>
+<figure>
+<figcaption><strong>Rank in the synthetic search</strong><span>One point per recipe eligible in both draws · 1 is best · equal ranks lie on the diagonal</span></figcaption>
+<div class="drawSpace">
+<div class="drawScale" role="img" id="drawScale"></div>
+<div class="drawRead">
+<div class="actions">
+<label for="inspectDraw">Inspect a recipe<select id="inspectDraw"></select></label>
+</div>
+<div aria-live="polite">
+<strong id="drawTitle"></strong>
+<table class="numbers tight"><thead><tr><th>Draw</th><th>Rank</th><th>Score</th></tr></thead><tbody id="drawChanges"></tbody></table>
+<p class="caption" id="drawMove"></p>
+</div>
+</div>
+</div>
+<p class="caption" id="drawPairs"></p>
+</figure>
+<div class="finding"><strong id="drawWinner"></strong><p id="drawRanking"></p></div>
+<h3>Separate two jobs for a checksum</h3>
+<p>Keep the whole file’s checksum to detect corruption. For randomness in the second draw, hash only the labeled rows, their shape and the counts of categorical columns and classes. We kept the original bank and admission rules. This change tests selection within that bank.</p>
+<div class="paths"><a href="#replication">Train the policy again ↓</a><a href="#admission">Review the admission rules ↑</a></div>
+</section>
+<section class="leaf" id="replication">
+<div class="kicker"><span>25 · Repeat training</span><span>Follow-up on the same 48 datasets</span></div>
+<h2>Does the improvement repeat?</h2>
+<p class="intro" id="repeatOverlap"></p>
+<figure>
+<figcaption><strong>Skill after 10,000 updates on the second draw</strong><span>Two fresh runs from scratch · same seed pair, task order and optimizer settings</span></figcaption>
+<table class="numbers tight"><thead><tr><th>Measure</th><th>Seed A</th><th>Seed B</th><th>Mean</th></tr></thead><tbody id="repeatGains"></tbody></table>
+<p class="caption" id="repeatLimits"></p>
+</figure>
+<div class="finding"><strong id="repeatVerdict"></strong><p id="repeatRule"></p></div>
+<figure>
+<figcaption><strong>Check each task separately</strong><span>Change on the second draw, averaged over both seeds</span></figcaption>
+<table class="numbers tight"><thead><tr><th>Task</th><th>Skill</th><th>Δ vs control</th><th>Δ vs first</th></tr></thead><tbody id="repeatTasks"></tbody></table>
+</figure>
+<p class="small">We planned this check after seeing some of the first results. We paired the same tasks and seeds in 10,000 dataset resamples. The intervals reflect uncertainty across these datasets. This follow-up cannot add a seventh candidate to the original ranking or settle the comparison with the runner-up.</p>
+<div class="paths"><a href="#outcome">Return to the six-way decision ↑</a></div>
+</section>

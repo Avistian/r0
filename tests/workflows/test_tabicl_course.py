@@ -74,6 +74,17 @@ def test_the_recipe_catalog_must_have_a_matching_seal(study: ModuleType, tmp_pat
         study.build(study.HERE, seal="a" * 64)
 
 
+def test_repeat_needs_both_digests_and_the_original_comparison(
+    study: ModuleType, tmp_path: Path
+) -> None:
+    with pytest.raises(ValueError, match="two digests"):
+        study.build(study.HERE, followup=tmp_path, context_digest="a" * 64)
+    with pytest.raises(ValueError, match="two digests"):
+        study.build(study.HERE, repeat_digest="b" * 64)
+    with pytest.raises(ValueError, match="original comparison"):
+        study.build(study.HERE, followup=tmp_path, context_digest="a" * 64, repeat_digest="b" * 64)
+
+
 def test_student_results_must_bind_the_grid_and_the_two_controls(
     study: ModuleType, tmp_path: Path
 ) -> None:

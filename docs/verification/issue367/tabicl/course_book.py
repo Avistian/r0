@@ -152,7 +152,14 @@ def build(
     outcomes=None,
     study_digest=None,
     histories=None,
+    followup=None,
+    context_digest=None,
+    repeat_digest=None,
 ):
+    if sum(v is not None for v in (followup, context_digest, repeat_digest)) not in (0, 3):
+        raise ValueError("provide a follow-up directory and two digests")
+    if followup is not None and outcomes is None:
+        raise ValueError("a follow-up needs the original comparison")
     if (outcomes is None) != (study_digest is None):
         raise ValueError("provide outcome directory with study digest")
     if outcomes is not None and catalog is None:
@@ -212,6 +219,29 @@ def build(
             "<strong>The first decision</strong>",
             '<strong id="coverChoice">Decision after six mixtures</strong><p id="coverReason"></p>',
         )
+    if followup is not None:
+        import course_repeat
+
+        grid = course_repeat.load_grid(followup, context_digest, data["catalog"])
+        repeat = json.loads(course_repeat.verified(followup / "repeat-results.json", repeat_digest))
+        data["repeat"] = course_repeat.load_pair(
+            followup,
+            context_digest,
+            grid,
+            repeat,
+            data["outcomes"],
+            study_digest,
+            outcomes / "errors.csv",
+        )
+        data["files"]["context-replay.json"] = context_digest
+        data["files"]["repeat-results.json"] = repeat_digest
+        data["files"]["repeat-errors.csv"] = repeat["errors_sha256"]
+        chapters.append(content(source / "repeat.html.in"))
+        scripts.append(content(source / "repeat.js"))
+        styles.append(content(source / "repeat.css"))
+        title = title.replace(
+            '<a href="#lab">', '<a href="#draw">Check the repeat ↓</a><a href="#lab">'
+        )
     if histories is not None:
         import course_runs
 
@@ -243,6 +273,9 @@ if __name__ == "__main__":
     ap.add_argument("--coverage", type=Path)
     ap.add_argument("--outcomes", type=Path)
     ap.add_argument("--histories", type=Path)
+    ap.add_argument("--followup", type=Path)
+    ap.add_argument("--context-digest")
+    ap.add_argument("--repeat-digest")
     ap.add_argument("--study-digest")
     ap.add_argument("--out", type=Path, required=True)
     args = ap.parse_args()
@@ -253,6 +286,9 @@ if __name__ == "__main__":
         coverage=args.coverage,
         outcomes=args.outcomes,
         histories=args.histories,
+        followup=args.followup,
+        context_digest=args.context_digest,
+        repeat_digest=args.repeat_digest,
         study_digest=args.study_digest,
     )
     with args.out.open("x", encoding="utf-8") as f:

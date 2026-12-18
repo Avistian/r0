@@ -129,22 +129,50 @@ def check_choice(result, recorded, info, grid, index):
             raise ValueError("different index for the original search policy")
 
 
-def run(folder, digest, measured=None):
+def check_link(primary, expected, study, info, overlap):
+    """Keep the original policy and panel fixed even if the second grid changes rank."""
+    choice = primary["decision"]["carry_forward"]
+    if (
+        study["primary_sha256"] != expected
+        or study["selected"] != choice
+        or study["original_seal"] != primary["seal"]
+        or study["panel_sha256"] != primary["panel_sha256"]
+        or study["seeds"] != primary["seeds"]
+        or study["split"] != primary["split"]
+        or study["split"] != "development"
+        or not study["diagnostic_only"]
+        or not primary["diagnostic_only"]
+    ):
+        raise ValueError("different primary study, panel, seeds or policy")
+    search = info["search"]
+    if choice == "search" and search["leaders"][0]["key"] != search["originally_selected"]:
+        choice = "original_policy"
+    if (
+        info["overlap"][choice] != overlap
+        or not 0 <= overlap["same_position"] <= overlap["files"] <= overlap["sources"] <= 10000
+    ):
+        raise ValueError("different overlap with the original draw")
+    return overlap
+
+
+def load_grid(folder, digest, original=None):
     info = json.loads(verified(folder / "context-replay.json", digest))
-    original = catalog.read_export(folder.parent / "catalog", info["original_seal"])
+    if original is None:
+        original = catalog.read_export(folder.parent / "catalog", info["original_seal"])
+    if info["original_seal"] != original["sha256"] or not info["diagnostic_only"]:
+        raise ValueError("different original recipe catalog")
     raw = b"".join((folder / name).read_bytes() for name in catalog.parts())
     result = compare_grid(raw, original["rows"], info["search"])
-    print("Selected with context-only randomness", result["sensitivity"]["selected"])
-    print("Number of shared top-five policies", result["top_five_shared"])
-    if measured is None:
-        return
-    study = json.loads(verified(folder / "repeat-results.json", measured))
-    primary = json.loads(verified(folder.parent / "matched-scores.json", study["primary_sha256"]))
+    return info, catalog.checked_rows(raw), result
+
+
+def load_pair(folder, digest, grid, study, primary, expected, errors):
+    info, rows, result = grid
     choice = primary["decision"]["carry_forward"]
     selection = json.loads(verified(folder / "selection.json", study["repeat_sha256"]))
+    overlap = check_link(primary, expected, study, info, selection["overlap"])
     if (
-        choice != study["selected"]
-        or selection["primary_sha256"] != study["primary_sha256"]
+        selection["primary_sha256"] != study["primary_sha256"]
         or selection["errors_sha256"] != primary["errors_sha256"]
         or selection["replay_sha256"] != digest
         or info["original_seal"] != primary["seal"]
@@ -152,9 +180,9 @@ def run(folder, digest, measured=None):
         or {choice + "-repeat"} != set(selection["populations"])
     ):
         raise ValueError("wrong repeat, population or original decision")
-    first = verified(folder / "errors.csv", primary["errors_sha256"])
+    first = verified(errors, primary["errors_sha256"])
     index = selection["populations"][choice + "-repeat"]["index_sha256"]
-    check_choice(replay.analyze(first), primary["decision"], info, catalog.checked_rows(raw), index)
+    check_choice(replay.analyze(first), primary["decision"], info, rows, index)
     publication = json.loads((folder / "verification.json").read_bytes())
     if (
         publication["seal"] != study["repeat_sha256"]
@@ -164,7 +192,33 @@ def run(folder, digest, measured=None):
     second = verified(folder / "repeat-errors.csv", study["errors_sha256"])
     scores = compare_errors(first, second, choice)
     confirm(scores, study)
-    print("Original choice", choice)
+    ordered = ranking(rows)
+    return dict(
+        selected=choice,
+        overlap=overlap,
+        comparison=result,
+        scores=scores,
+        grid={
+            name: dict(
+                score=row["score"], rank=ordered.index(name) + 1 if name in ordered else None
+            )
+            for name, row in rows.items()
+        },
+    )
+
+
+def run(folder, digest, measured=None):
+    grid = load_grid(folder, digest)
+    print("Selected with context-only randomness", grid[2]["sensitivity"]["selected"])
+    print("Number of shared top-five policies", grid[2]["top_five_shared"])
+    if measured is None:
+        return
+    study = json.loads(verified(folder / "repeat-results.json", measured))
+    expected = study["primary_sha256"]
+    primary = json.loads(verified(folder.parent / "matched-scores.json", expected))
+    pair = load_pair(folder, digest, grid, study, primary, expected, folder / "errors.csv")
+    print("Original choice", pair["selected"])
+    scores = pair["scores"]
     for k in ("final", "vs_control", "vs_original"):
         print(k, scores[k]["gain"], scores[k]["interval"])
     print("Repeated direction on both seeds with task guard", scores["repeated_direction"])

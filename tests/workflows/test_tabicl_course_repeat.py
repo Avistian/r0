@@ -99,3 +99,50 @@ def test_a_repeat_cannot_substitute_the_replay_leader(lesson: ModuleType) -> Non
     grid["first"]["violations"] = ["wide"]
     with pytest.raises(ValueError, match="index"):
         lesson.check_choice(result, recorded, info, grid, "repeat")
+
+
+def test_reader_binds_the_original_policy_if_the_synthetic_winner_changed(
+    lesson: ModuleType,
+) -> None:
+    primary = dict(
+        seal="bank",
+        split="development",
+        diagnostic_only=True,
+        panel_sha256="same",
+        seeds=[36701, 36702],
+        decision=dict(carry_forward="search"),
+    )
+    study = dict(
+        primary_sha256="primary",
+        original_seal="bank",
+        split="development",
+        diagnostic_only=True,
+        panel_sha256="same",
+        seeds=[36701, 36702],
+        selected="search",
+    )
+    first = dict(sources=5231, files=5104, same_position=23)
+    other = dict(sources=3786, files=3650, same_position=15)
+    info = dict(
+        search=dict(originally_selected="first", leaders=[dict(key="second")]),
+        overlap=dict(search=other, original_policy=first, more=other),
+    )
+    assert lesson.check_link(primary, "primary", study, info, first) == first
+    with pytest.raises(ValueError, match="overlap"):
+        lesson.check_link(primary, "primary", study, info, other)
+    for changed in (
+        dict(panel_sha256="different"),
+        dict(seeds=[36702, 36701]),
+        dict(selected="more"),
+        dict(primary_sha256="later"),
+        dict(original_seal="later"),
+        dict(diagnostic_only=False),
+    ):
+        with pytest.raises(ValueError, match="primary"):
+            lesson.check_link(primary, "primary", dict(study, **changed), info, first)
+    info = dict(info, search=dict(originally_selected="first", leaders=[dict(key="first")]))
+    assert lesson.check_link(primary, "primary", study, info, other) == other
+    for bad in (dict(first, sources=1), dict(first, files=0), dict(first, same_position=-1)):
+        different = dict(info, overlap=dict(search=bad))
+        with pytest.raises(ValueError, match="overlap"):
+            lesson.check_link(primary, "primary", study, different, bad)

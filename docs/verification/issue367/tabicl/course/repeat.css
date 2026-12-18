@@ -1,0 +1,16 @@
+.drawSpace{display:grid;grid-template-columns:minmax(0,1.22fr) minmax(0,1fr);align-items:center;gap:clamp(1.1rem,3vw,2.4rem)}
+.drawScale{padding:.35rem 1rem .25rem .25rem}
+.drawPlot{position:relative;height:15.5rem;margin:.5rem 0 1.35rem 1rem}
+.drawPlot::before{content:"";position:absolute;inset:12px;background:linear-gradient(to top right,transparent calc(50% - .8px),var(--edge) 50%,transparent calc(50% + .8px)),var(--shade)}
+.drawMark{position:absolute;background:var(--blue);opacity:.56;width:.45rem;height:.45rem;border-radius:50%;transform:translate(-50%,-50%)}
+.drawMark.current{background:var(--orange);opacity:1;border-radius:0;width:.7rem;height:.7rem;z-index:1;transform:translate(-50%,-50%) rotate(45deg);box-shadow:0 0 0 2px var(--paper)}
+.drawTick{position:absolute;font:500 .76rem var(--mono);color:var(--quiet)}
+.drawY{right:100%;transform:translateY(-50%)}
+.drawX{top:100%;transform:translateX(-50%)}
+.drawGuide{display:block;color:var(--quiet);font-size:.875rem}
+.drawGuide:last-child{text-align:center}
+.drawRead label,.drawRead select{width:100%;min-width:0}
+.drawRead strong{display:block;overflow-wrap:anywhere;margin:1.2rem 0 .45rem;color:var(--orange)}
+#drawWinner,#drawRanking,#repeatOverlap{overflow-wrap:anywhere}
+@media screen and (max-width:760px){.drawSpace{grid-template-columns:1fr}}
+@media print{.drawPlot{height:13rem}.drawRead strong{margin-top:0}}
