@@ -1,0 +1,111 @@
+# Preparing sources for matched mixture comparisons
+
+Before measuring any corrected development run, repeat the
+[coverage replay](coverage-replay.md). The [training distributions](walk-study.json)
+and the [feature-only context check](walk-real.json) give different answers.
+The first measures similarity to historical synthetic anchors. The second
+measures whether the same radius includes a real context near a synthetic
+neighbor. Neither observes how accurately a trained model predicts real
+queries.
+
+| Training inputs | Historical classification | Historical regression | Real context hits |
+|---|---:|---:|---:|
+| Original control, A | .837 | .826 | .600 |
+| Original control, B | .843 | .841 | .596 |
+| Native-heavy, A | .884 | .852 | .615 |
+| Native-heavy, B | .869 | .852 | .621 |
+| History and Nine-wide, A | .880 | .872 | .627 |
+| History and Nine-wide, B | .874 | .859 | .613 |
+| New typed graphs, both seeds | .644 | .684 | .648 |
+| Reference Native | .876 | .881 | .634 |
+
+These are mean fractions across 32 panels. For the real contexts use only
+the input columns of the 48 development datasets. Six have fewer than
+614 context rows. The [calculation](walkthrough_real.py) keeps these
+six separate as well. A higher hit rate can coexist with a lower model
+score. The [earlier paired training results](source-results.md) illustrate
+why the final choice still needs actual training.
+
+## Addressing the gaps
+
+No graph in the 10,000-table new population has more than 64 inputs.
+On the original four arms, the first pass through the width, vocabulary
+and diversity checks leaves just 310 wide candidates before deduplication.
+That gives few examples for learning how to select relevant features
+among many columns.
+
+* Keep the original [480 supplementary positions](coverage-supplement.md)
+  and the additional 768 rare binary requests.
+* Request another 512 [wide graph positions](coverage_width.py) for
+  multiclass and regression. Use the same generator and filters. Within
+  each block of 24 addresses, take offsets 19, 20, 22 and 23. Use blocks
+  starting at 480, 504 and so on through 3,528. This yields 256 requests
+  for each task and 32 requests at each class count from 3 to 10.
+  Half of the requests include missingness. The
+  [audit](matched_width.py) reconstructs the proposals, disjoint supports,
+  observed feature types and masked values. A request can still fail.
+* In the [candidate preparation](matched_bank.py), require 2–192
+  active features, the full effective vocabulary in the labeled context,
+  at least 1,536 distinct input rows there and at least 384 in every
+  training support. Recheck constants, aliases and float32 diversity
+  on the actual observations.
+* In Native, History and Nine-wide use the [recovered type masks](origins.md)
+  to restore categorical columns. Assert [exact preservation](matched_table.py)
+  of observed values, targets, row identifiers and the source. Keep
+  label values fixed when trimming unused declared outputs from the old
+  sources. Build categorical dictionaries on support values first.
+* For the new graphs, History and Nine-wide, prepare one more observation
+  for up to 28% of the physical sources with no original missingness.
+  The source hash chooses a fixed level and pattern for a table.
+  Rates are .004, .025, .10 and .26. Use either independent missing cells
+  or a rate based on the rank of one fully observed input. Fit the rank
+  distribution on the 3,072 labeled rows. Recheck the masked context.
+  If a variant fails, keep only the original. Never put both in a draw.
+* Join the [support probes](contrast_probes.py) by the original digest
+  and identity. The [selection data](matched_supply.py) retain only
+  the first two probe results pooled across samples. Keep the third
+  sample for a later stability check. Each changed observation gets new
+  probe measurements. The original measurements can be reused after
+  restoring types because observed numbers, missingness and targets
+  are unchanged. The decision stump already uses the recovered types.
+
+When History and Nine-wide offer the same underlying source, assign that
+source to only one arm. Sort the two names, hash the immutable source
+key with the fixed prefix `owner-367-v1` and take the parity of the first
+32 bits. Fail on any other unexpected overlap. The held-back evaluation
+blocks, private real examples and model predictions never enter this join.
+
+## Reproduce the local preparation
+
+Use a fresh output directory containing the earlier audits. Set `DOC` to
+this document's directory, `OUT` to the local experiment root, `S1` to
+the four synthetic pools and `UPSTREAM` to the checked local source.
+Use the isolated reference environment only for generation. The
+[generator instructions](coverage-supplement.md) define its setup.
+
+```sh
+for i in 0 1
+do
+  env -u PYTHONPATH PYTHONHASHSEED=0 HF_HUB_OFFLINE=1 \
+    "$OUT/official/venv/bin/python" -s -P -B -u "$DOC/coverage_width.py" \
+    --upstream "$UPSTREAM" --part "$i" --out "$OUT/supplement/wide-$i-1"
+done
+
+export PYTHONPATH="$PWD/scripts/mixture366:$PWD/scripts:$PWD/scripts/mixture367:$PWD/src"
+export OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+for arm in native history nine-wide equal-weight fresh
+do
+  python "$DOC/contrast_probes.py" --root "$OUT" --pool "$S1" \
+    --arm "$arm" --out "$OUT/probes-$arm.jsonl"
+done
+for arm in native history nine-wide equal-weight fresh supplement rare
+do
+  python "$DOC/matched_bank.py" --root "$OUT" --pool "$S1" \
+    --arm "$arm" --out "$OUT/bank/$arm"
+done
+python "$DOC/matched_width.py" --root "$OUT" --out "$OUT/bank/wide"
+```
+
+Read the [matched experiment plan](matched-plan.md) before comparing
+training runs. Report the measured number of admitted examples in each
+population alongside the requested counts.

@@ -16,6 +16,8 @@ The [coverage replay](coverage-replay.md) verifies the earlier 32
 synthetic reference panels and measures the training inputs again.
 The [supplemental generator](coverage-supplement.md) requests missing
 values, rare classes, wider and narrower inputs, and harder regression.
+The [source preparation](matched-inputs.md) measures actual coverage,
+restores feature types and prepares paired missing-value variants.
 The [matched comparison](matched-plan.md) fixes the task, class count
 and optimizer exposure at every step before comparing source shares.
 The [task breakdown](task-inputs.md) shows which classification and
