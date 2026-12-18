@@ -20,6 +20,12 @@ The [source preparation](matched-inputs.md) measures actual coverage,
 restores feature types and prepares paired missing-value variants.
 The [synthetic search](matched-search.md) scores 72 candidate mixtures
 and chooses one additional challenger before opening the new scores.
+The [choice and physical indexes](matched-selection.md) record the
+exact compositions and the sensitivity of the search ranking.
+The [coverage checks](matched-coverage.md) distinguish historical
+synthetic coverage from matches to real context features.
+The [graph-only results](graph-results.md) compare both seeds with
+the original control and explain what happened to minority recall.
 The [matched comparison](matched-plan.md) fixes the task, class count
 and optimizer exposure at every step before comparing source shares.
 The [task breakdown](task-inputs.md) shows which classification and
