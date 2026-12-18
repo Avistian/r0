@@ -427,6 +427,17 @@ def test_fresh_training_schedule_pins_order_types_and_all_four_windows(
     raw = dict(spec, observation="graph-codes-v1")
     typed = schedule.manifest(tmp_path, spec)
     assert schedule.manifest(tmp_path, raw) == dict(typed, observation="graph-codes-v1")
+    publication = import_module("graph_pool")
+    receipt = dict(index_sha256=index, split="synthetic training", diagnostic_only=True)
+    (tmp_path / "receipt.json").write_text(json.dumps(receipt))
+    with pytest.raises(ValueError, match="publication"):
+        publication.published(tmp_path)
+    canonical = json.dumps(rows, separators=(",", ":"), sort_keys=True)
+    (tmp_path / "index.json").write_text(canonical)
+    assert publication.published(tmp_path) == (receipt, rows)
+    (tmp_path / "receipt.json").write_text(json.dumps(dict(receipt, split="development")))
+    with pytest.raises(ValueError, match="publication"):
+        publication.published(tmp_path)
     for bad in (dict(raw, profile="paper"), dict(raw, observation="nominal-v1")):
         with pytest.raises(ValueError, match="typed"):
             schedule.manifest(tmp_path, bad)

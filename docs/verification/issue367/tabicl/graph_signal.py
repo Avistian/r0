@@ -1,6 +1,7 @@
 """Does permuting a group of synthetic features change held-out context predictions?"""
 
 import argparse
+import sys
 from pathlib import Path
 from statistics import fmean
 
@@ -8,8 +9,10 @@ import numpy as np
 from audit_typed_graph import stream
 from context_study import read
 from encoding_study import save
-from mixture367 import tabicl_train, training_windows
+from graph_pool import published
+from mixture367 import nominal, tabicl_train, training_windows
 from mixture367.mixture_validation import relative_skill
+from official_reference import no_network
 from replay_origins import sha
 from sklearn.tree import DecisionTreeRegressor
 
@@ -87,27 +90,37 @@ def describe(rows):
     return results
 
 
-def check(root, audit):
+def sources(root, audit):
+    if audit is None:
+        receipt, rows = published(root)
+        return [(r, r["task_type"], r["classes"], r["seed"]) for r in rows], dict(
+            index_sha256=receipt["index_sha256"]
+        )
     _, outcomes, accepted = stream(root)
     if outcomes != audit["outcomes"] or audit["selection_sha256"] != sha(
         (root / "selection.jsonl").read_bytes()
     ):
         raise ValueError("different accepted inputs")
+    return [(r, req.task, req.classes, req.seed) for r, req in accepted], dict(
+        selection_sha256=audit["selection_sha256"]
+    )
+
+
+def check(root, audit):
+    accepted, provenance = sources(root, audit)
     rows = []
-    for i, (row, req) in enumerate(accepted, 1):
+    for i, (row, task, classes, seed) in enumerate(accepted, 1):
         if row["vocabulary"] != "declared":
             raise ValueError("use the original declared graph vocabulary")
         view, _ = tabicl_train.sample(root, row, 3072, 1024)
-        x = view.values[:3072].copy()
+        if view.task_type != task or len(view.classes) != classes:
+            raise ValueError("unexpected graph task or vocabulary")
+        x = nominal.graph_codes(view).values[:3072]
         categorical = np.asarray([f.kind == "categorical" for f in view.features])
-        if categorical.any():
-            x[:, categorical] = np.asarray(view.strings)[x[:, categorical].astype(np.intp)].astype(
-                x.dtype
-            )
-        y = np.asarray(view.context_targets, dtype=int if req.classes else float)
-        result = measure(x, y, req.classes, categorical, req.seed)
-        rows.append(dict(task=req.task, **result))
-        if i % 48 == 0:
+        y = np.asarray(view.context_targets, dtype=int if classes else float)
+        result = measure(x, y, classes, categorical, seed)
+        rows.append(dict(task=task, **result))
+        if i % 48 == 0 or i == len(accepted):
             print(f"scored={i}/{len(accepted)}", flush=True)
     by_task = {
         task: describe([r for r in rows if r["task"] == task])
@@ -116,7 +129,7 @@ def check(root, audit):
     return dict(
         diagnostic_only=True,
         split="within synthetic context",
-        selection_sha256=audit["selection_sha256"],
+        **provenance,
         fitting_rows=2304,
         scoring_rows=768,
         permutations=8,
@@ -126,9 +139,12 @@ def check(root, audit):
 
 
 if __name__ == "__main__":
+    sys.addaudithook(no_network)
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, required=True)
-    parser.add_argument("--audit", type=Path, required=True)
+    source = parser.add_mutually_exclusive_group(required=True)
+    source.add_argument("--audit", type=Path)
+    source.add_argument("--published", action="store_true")
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
-    save(args.out, check(args.root, read(args.audit)))
+    save(args.out, check(args.root, None if args.published else read(args.audit)))

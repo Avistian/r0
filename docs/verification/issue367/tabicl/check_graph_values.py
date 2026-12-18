@@ -11,7 +11,8 @@ from audit_typed_graph import stream
 from context_study import read
 from encoding_study import save
 from graph_packing import encoder
-from mixture367 import tabicl_train, training_windows, typed_schedule
+from graph_pool import published as publication
+from mixture367 import tabicl_train, training_windows
 from official_reference import no_network
 from replay_origins import sha
 
@@ -134,13 +135,8 @@ def check_totals(actual, groups, expected):
 
 def intake(root, published):
     if published:
-        receipt = read(root / "receipt.json")
-        key = sha((root / "index.json").read_bytes())
-        if key != receipt["index_sha256"]:
-            raise ValueError("changed publication")
-        rows = read(root / "index.json")
-        # This checks all 10,000 predetermined addresses, task assignments and hashes.
-        typed_schedule.training(rows, key, 36701)
+        receipt, rows = publication(root)
+        key = receipt["index_sha256"]
     else:
         receipt = read(root.with_suffix(".json"))
         key = sha((root / "selection.jsonl").read_bytes())

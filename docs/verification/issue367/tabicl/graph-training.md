@@ -36,7 +36,16 @@ in advance. Report proposals across all generator runs, including those
 Any shortage prevents publication. A retry in one cell cannot change the
 requests or random states in any other cell.
 
-## What happened at slot 1,361
+On the completed publication, repeat the [category permutation check](graph_signal.py)
+from the pilot. For each of the 10,000 graphs fit one depth-limited
+decision tree on 2,304 support rows and score the remaining 768. Measure
+the skill change under eight permutations of each feature group. Report
+how often shuffling categories costs more than .01 skill. This diagnostic
+never changes training eligibility. It measures the information available
+to a simple tree within the original context. The separate
+[graph development panel](graph-holdout.md) tests the trained models.
+
+## Two examples of filter overflow
 
 The original sampler stopped in the second batch. The first graph had
 nonfinite cells. The next proposal, seed 604348417, had finite regression
@@ -53,6 +62,15 @@ All other exceptions still stop the batch. The next proposal failed
 the predictability check. Attempt 3 passed and provided the only payload
 for slot 1,361. The [single-slot replay](graph-1361.json) checks its
 four disjoint windows and the counts of all four outcomes.
+
+The third batch stopped at slot 1,730. Its [separate replay](graph-1730.json)
+also starts with a nonfinite proposal. The second proposal, seed 604442881,
+had a maximum absolute context target of 1.719 × 10²⁵. All 3,072 squared
+residuals from the mean were nonfinite in FP32. The third proposal
+failed the affine copy check. The fourth passed. The unmodified sampler
+had written 643 proposal records and 194 complete payloads before this
+failure. The recovery uses the same fixed addresses in batches 2 through
+5 of the zero-based batch numbering below.
 
 The check below reproduces the failure with the original driver. Using
 `recover_graph.py` with a fresh destination reproduces the retained
@@ -136,7 +154,7 @@ do
   fi
   target=$(printf '%s/s%02d' "$root" "$i")
   driver=typed_graph
-  if test "$i" = 1
+  if (( i >= 1 && i <= 5 ))
   then
     driver=recover_graph
   fi
@@ -149,6 +167,8 @@ python "$doc/graph_pool.py" --root "$root" --pool "$S1" \
   --control "$CONTROL" --out "$pool"
 python "$doc/check_graph_values.py" --published --root "$pool" \
   --out "$OUT/graph-values-10000.json"
+python "$doc/graph_signal.py" --published --root "$pool" \
+  --out "$OUT/graph-signal-10000.json"
 for letter in a b
 do
   label="cpu-v2-typed-$letter"

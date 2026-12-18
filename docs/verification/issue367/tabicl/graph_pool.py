@@ -10,7 +10,7 @@ from audit_typed_graph import check_episode, stream
 from context_study import read
 from encoding_study import save
 from mixture367 import mixture_schedule as schedules
-from mixture367.typed_schedule import KEYS, MONITORS, addresses, monitors
+from mixture367.typed_schedule import KEYS, MONITORS, addresses, monitors, training
 from official_reference import no_network
 from replay_origins import sha
 
@@ -18,6 +18,21 @@ from replay_origins import sha
 def ranges():
     """Each full shard covers all 48 cells eight times."""
     return [(768 + 384 * i, 1152 + 384 * i) for i in range(26)] + [(10752, 10800)]
+
+
+def published(root):
+    """Verify the exact index bytes, every slot and the task assignments before analysis."""
+    receipt = read(root / "receipt.json")
+    raw = (root / "index.json").read_bytes()
+    if (
+        receipt["split"] != "synthetic training"
+        or receipt["diagnostic_only"] is not True
+        or sha(raw) != receipt["index_sha256"]
+    ):
+        raise ValueError("unexpected synthetic publication")
+    rows = json.loads(raw)
+    training(rows, receipt["index_sha256"], 36701)
+    return receipt, rows
 
 
 def verify_slice(root, bounds):
