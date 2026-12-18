@@ -1,7 +1,8 @@
 # TabICLv2 architecture in r0
 
-Start with the [10,000-step results](window-results.md) for the two-seed
-comparison on 48 development datasets and the [source comparison plan](screen-plan.md).
+Start with the [source comparison](source-results.md) for six training
+runs on three mixtures and the [10,000-step control](window-results.md)
+for the comparison with released TabICLv2 on 48 development datasets.
 The [shorter learning curves](from-scratch.md) track early progress.
 The [training input audit](task-mix.md) counts the actual binary,
 multiclass, regression and explicitly categorical examples. The
@@ -9,7 +10,8 @@ multiclass, regression and explicitly categorical examples. The
 The [new synthetic graphs](typed-graph.md) request binary targets and
 categorical nodes directly and test whether the categories are informative.
 The [new training pool](graph-training.md) specifies how to build a
-10,000-table draw and train the same learner on those inputs.
+10,000-table draw and train the same learner on those inputs. The
+[diversity check](graph-diversity.md) counts distinct labeled inputs.
 The [vocabulary test](vocabulary.md) checks pooling on real tables
 and controlled category lookups.
 The [input experiments](task-results.md) compare changes to the task mix

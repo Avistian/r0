@@ -1,5 +1,7 @@
 # A fixed learner for comparing synthetic training sources
 
+The [completed comparison](source-results.md) reports all six runs.
+
 This is a development experiment for #367. It keeps the transformer, four
 disjoint views per training table, task losses, batch size, learning-rate
 schedule, preprocessing, update count and evaluation queries fixed. The

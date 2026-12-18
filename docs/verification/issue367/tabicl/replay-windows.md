@@ -124,5 +124,14 @@ weights and final inference identities before computing differences.
 
 ```bash
 python "$doc/screen_mixtures.py" --root "$OUT" --reference "$BASE/reference.json" \
-  --out "$OUT/mixture-screen.json"
+  --out "$OUT/screen-mixtures.json"
+python "$doc/development_scores.py" --root "$OUT" --reference "$BASE/reference.json" \
+  --mixes 10000 native45 history-nine --out "$OUT/development-mixtures.json"
+for mix in native45 history-nine
+do
+  python "$doc/source_effect.py" --root "$OUT" --reference "$BASE/reference.json" \
+    --scale paper --candidate "$mix" --out "$OUT/paper-$mix-effect.json"
+done
 ```
+
+Compare these four files with the [recorded results](source-results.md).
