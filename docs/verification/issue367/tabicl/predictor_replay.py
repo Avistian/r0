@@ -14,6 +14,7 @@ from zipfile import ZipFile
 import package_predictor
 import torch
 from mixture367 import tabicl_queries as queries
+from mixture367 import typed_remote
 from mixture367.evaluate_arena import PANEL
 
 from r0.modules import comparison
@@ -113,6 +114,18 @@ def predict(folder, view):
     return json.loads(reply.stdout)
 
 
+def choices():
+    """Include the second draw only after it has a separate registered index."""
+    return (
+        "10000",
+        *(
+            name.removeprefix("v2-").removesuffix("-a")
+            for name in typed_remote.BASES
+            if name.endswith("-a")
+        ),
+    )
+
+
 def replay(root, tables, name, sha256, *, sample=False):
     torch.set_num_threads(1)
     condition = "v2-" + name + "-a"
@@ -177,9 +190,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, required=True)
     parser.add_argument("--tables", type=Path, required=True)
-    parser.add_argument(
-        "--name", choices=("10000", "typed", "blend", "more", "pair", "search"), required=True
-    )
+    parser.add_argument("--name", choices=choices(), required=True)
     parser.add_argument("--sha256", required=True)
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--sample", action="store_true")

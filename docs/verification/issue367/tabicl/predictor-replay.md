@@ -48,3 +48,13 @@ cmp "$OUT/new-export-check.json" "$DOC/predictor-replay.json"
 To try the model without development data, use the [three synthetic
 examples](offline.md). The instructor archive includes a separate
 [exercise](batch-exercise.md) using the first four training tables.
+
+## What to export after repeating training
+
+For the [second draw](context-replication-plan.md), keep seed 36701
+again, irrespective of how either seed scores. Use the registered
+condition with the extra `-repeat` suffix on the population name.
+This keeps the two sets of weights, development predictions and file
+digests separate. Always compare both seed scores in the experiment.
+Use one checkpoint at a time for inference. The teaching exercise
+traces inputs from the first draw.

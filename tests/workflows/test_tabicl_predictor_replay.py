@@ -41,6 +41,16 @@ def test_classification_requires_the_right_order_and_every_probability(study: Mo
             study.check({**actual, **change}, expected)
 
 
+def test_offline_replay_accepts_only_registered_followups(
+    study: ModuleType, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    registered = {"v2-search-a": "v2-10000-a", "v2-search-repeat-b": "v2-10000-b"}
+    monkeypatch.setattr(import_module("mixture367.typed_remote"), "BASES", registered)
+    assert set(study.choices()) == {"10000", "search"}
+    registered["v2-search-repeat-a"] = "v2-10000-a"
+    assert set(study.choices()) == {"10000", "search", "search-repeat"}
+
+
 def test_same_point_prediction_with_wrong_interval_fails(study: ModuleType):
     row = list(range(999))
     expected = dict(query_ids=["q"], classes=[], values=[499.0], bounds=[[49.0, 949.0]])
