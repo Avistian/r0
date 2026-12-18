@@ -1,7 +1,8 @@
-# Can this learner choose a training mixture?
+# Could the earlier shared transformer choose a training mixture?
 
-**Keep the screened original observations as the working reference and
-defer mixture selection.** The transformer learns from context and fits
+**The early 1.93M-parameter model was too weak to choose a mixture.**
+The [later 10,000-step pair](window-results.md) passed separate checks
+for an exploratory comparison. The earlier learner uses context and fits
 full-row training on an A100. Heavy categorical augmentation reduced
 transfer on both seeds. The [balanced evaluation](evaluation-mix.md)
 shows where the model fails even when the answer is present in context.
@@ -19,7 +20,8 @@ cover every selected training table in S1 blocks 86–93. All 25,703
 payloads match their hashes. Reconstructing the numerical codes, features
 and targets also reproduces the source digest for all 5,718 Native and
 3,987 Equal-weight tables. History and Nine-wide have pre-transform source
-digests. The saved files cannot verify those original values directly.
+digests. The [generator replay](origins.md) checks those values and
+recovers the categorical features that were saved as numbers.
 
 | Source | Eligible | Typed categorical | Numeric with 2–16 levels | Missing features | Exact numeric copy | Flat regression prefix |
 |---|---:|---:|---:|---:|---:|---:|
@@ -32,7 +34,7 @@ Each cell counts tables. The low-cardinality check uses nonmissing values
 in the original 3,072 context rows. The [upstream adapter](../../../../scripts/mixture367/pilot_recipe.py)
 passes an empty category list. This preserves continuous codes even when
 there are few values. A small support can also represent an ordered
-measurement. We cannot recover the intended semantics from counts alone.
+measurement. Level counts alone cannot recover the original node types.
 The [local development inputs](dev-inputs.json) have typed categorical
 features on 33/48 tables and missing values on 11/48. Differences between
 the raw pool and this panel matter even when the learner can read every file.

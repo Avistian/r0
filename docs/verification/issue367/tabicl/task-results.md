@@ -72,6 +72,28 @@ different A100 variants and different interruption histories. The
 training evidence does not establish a single cause for the drift.
 Changes of this size cannot reliably distinguish the two input policies.
 
+## Does the tradeoff recur on independent synthetic data?
+
+The [192-table panel](evaluation-mix.md) crosses each task with eight
+mechanisms and eight draws. Each evaluation uses 512 labeled context
+rows and the same 128 queries. The [paired analysis](treatment-panel.json)
+keeps both seeds together and resamples tables within each task and
+mechanism 10,000 times. All four policies benefit from the true context
+labels on at least 184 of 192 tables on each seed.
+
+| Input policy | Binary | Multiclass | Regression | Mean skill | Mean gain over original | Paired 95% interval |
+|---|---:|---:|---:|---:|---:|---:|
+| Original | .38226 | .27856 | .33185 | .33089 | — | — |
+| Extra binary tasks | .38441 | .23413 | .32660 | .31505 | −.01584 | [−.01934, −.01225] |
+| Recode discrete columns | .39380 | .28527 | .32359 | .33422 | +.00333 | [−.00021, .00691] |
+| Both changes | .39508 | .25145 | .32110 | .32254 | −.00834 | [−.01204, −.00456] |
+
+Both experiments with extra binary tasks lose multiclass skill here too.
+Recoding alone raises eight-level lookup from .3884 to .4082. All four
+policies score below zero on 320-level lookup. The [separate vocabulary
+experiment](vocabulary.md) checks whether retaining more categories at
+prediction time helps after longer training.
+
 ## Reproduce the comparison
 
 Follow the [from-scratch procedure](from-scratch.md) for all four policies
@@ -86,7 +108,19 @@ for letter in a b
 do
   python "$doc/treatment_study.py" --root "$OUT" --learning "$letter" \
     --out "$OUT/treatment-learning-$letter.json"
+  for policy in 2500 binary categorical combined
+  do
+    tag="paper-v2-$policy-$letter"
+    run="$(dirname "$OUT")/$tag"
+    while test -d "$run/interrupted"
+    do
+      run="$run/continuation"
+    done
+    python -m mixture367.tabicl_panel --run "$run" --out "$OUT/$tag-panel.json"
+  done
 done
+python "$doc/treatment_study.py" --root "$OUT" --panel --out "$OUT/treatment-panel.json"
+cmp "$doc/treatment-panel.json" "$OUT/treatment-panel.json"
 python "$doc/treatment_study.py" --root "$OUT" --reference "$BASE/reference.json" \
   --out "$OUT/treatment-real.json"
 python "$doc/paper_errors.py" --root "$OUT" --tables "$TABLES" \

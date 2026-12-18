@@ -3,12 +3,16 @@
 Start with the [10,000-step results](window-results.md) for the two-seed
 comparison on 48 development datasets and the [source comparison plan](screen-plan.md).
 The [shorter learning curves](from-scratch.md) track early progress.
-The [training input audit](task-mix.md)
-counts the actual binary, multiclass, regression and categorical examples.
+The [training input audit](task-mix.md) counts the actual binary,
+multiclass, regression and explicitly categorical examples. The
+[generator replay](origins.md) recovers categories stored as numbers.
+The [vocabulary test](vocabulary.md) checks pooling on real tables
+and controlled category lookups.
 The [input experiments](task-results.md) compare changes to the task mix
 and feature encoding on the same examples.
 The [released checkpoint comparison](released.md) checks the local implementation.
 The paper-size experiments use two separate predictors and the v2 layout.
+The [smaller model](second-scale.md) uses that layout on CPU.
 The earlier experiments below used a shared backbone unless specified.
 
 This is a clean-room implementation of the three-stage transformer in

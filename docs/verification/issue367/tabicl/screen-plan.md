@@ -43,7 +43,8 @@ features already in the selected tables. Never train on block 94 or 95.
   passing the [separate tree signal check](supply.json). Both use targeted
   changes to the upstream draw. This condition includes no typed categorical
   inputs because the three upstream adapters pass through numerical codes.
-  Some of those numerical features have very few distinct values.
+  The [source replay](origins.md) distinguishes graph categories from
+  measurements even when both were delivered as numbers.
 
 Each condition changes the distribution of tasks, feature counts and
 categorical observations along with the sources. A change in model skill

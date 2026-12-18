@@ -1,6 +1,11 @@
 # A balanced evaluation for mixture development
 
-**Hold the mixture decision.** The current transformer uses context labels
+These results describe the earlier shared transformer. The newer
+[10,000-step models](window-results.md) pass the checks for comparing
+training sources. Their [vocabulary test](vocabulary.md) repeats the
+high-cardinality checks with the released model as a control.
+
+The earlier transformer uses context labels
 and can solve small category lookups in isolation. Irrelevant columns
 erase most of that gain. With 320 categories the model loses to a constant
 even when we identify the relevant column for it. Changing a single

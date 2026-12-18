@@ -1,6 +1,7 @@
 # What reaches the transformer during mixture development?
 
-The four original S1 pools are immutable. Two seeded 10,000-table
+The four original S1 pools are immutable. These are the short
+2,500-step experiments. Two seeded 10,000-table
 training schedules use 2,500 tables per source. Source identity, row
 membership, validation labels and reserved tables stay fixed within each
 seed when testing the two training changes. Seeds 36701 and 36702 change
@@ -41,9 +42,10 @@ The four conditions are original, binary only, categorical only and both.
 [The row audit](check_treatments.py) decodes the changed columns and
 compares labels and every unaffected column. It also checks that the two
 changes compose exactly. The share of features explicitly marked
-categorical rises from 1.77% to 12.73%. The 48 development datasets
-have 524 categorical
-columns out of 1,578 (33.21%). These are descriptive statistics. Matching
+categorical rises from 1.77% to 12.73%. Many of the recoded columns were
+[already generated as categories](origins.md) and stored as numbers.
+The 48 development datasets have 524 categorical columns out of
+1,578 (33.21%). These are descriptive statistics. Matching
 the development distribution is not an optimization target.
 
 The [class-balance audit](imbalance.json) counts minority labels on
@@ -138,6 +140,36 @@ of 10,000 distinct tables is infeasible for every source here.
 Reusing tables across matched conditions can control random variation.
 Reusing the same table within a run would change the experiment.
 
+## Can we get more binary tasks without regrouping?
+
+Across all four sources, [the binary inventory](binary-supply.json) finds
+2,187 eligible two-class tables from 2,002 distinct physical sources.
+This sets an upper bound of **20.02%** binary in one 10,000-table run
+without changing labels or repeating a source. Holding source proportions
+fixed can lower it further. Reaching the short experiment's 3,310 and
+3,292 binary tasks this way would require at least 1,308 and 1,290 fresh
+eligible sources respectively.
+
+| Source | Eligible binary tables | With a known categorical feature | Minority below 20% in all four contexts |
+|---|---:|---:|---:|
+| Native | 434 | 297 | 105 |
+| History | 862 | 589 | 52 |
+| Nine-wide | 668 | 436 | 72 |
+| Equal-weight | 223 | 50 | 14 |
+| Distinct across sources | 2,002 | 1,241 | 228 |
+
+For the distinct row, a source qualifies when at least one of its
+delivered versions qualifies. Only 83 sources fall below 10% minority
+share in all four contexts. There are 1,866 distinct binary sources if
+we also require the separate ExtraTrees check.
+
+The [counter](binary_supply.py) uses the learner's effective vocabulary.
+All 1,964 binary graph entries declare space for ten labels in the file
+and show exactly two labels in context. The 223 Equal-weight entries
+declare two labels. Both classes appear in every context window.
+The inventory counts only training blocks 86–93 and never uses query
+labels to choose the task or the class balance.
+
 ## Reproduce the input counts
 
 Use an existing local S1 pool and downloaded synthetic run evidence.
@@ -176,4 +208,12 @@ decision threshold before combining them with the window checks.
 ```bash
 python "$doc/check_supply.py" --pool "$S1" --filters "$FILTERS" \
   --inventory "$out/window-inventory.jsonl" --out "$out/supply.json"
+```
+
+After the [origin replay](origins.md), use the same local `OUT` for the
+source masks, counts and verified `window-inventory.jsonl`.
+
+```bash
+python "$doc/binary_supply.py" --pool "$S1" --root "$OUT" --out "$OUT/binary-supply.json"
+cmp "$doc/binary-supply.json" "$OUT/binary-supply.json"
 ```

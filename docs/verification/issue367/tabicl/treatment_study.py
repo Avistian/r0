@@ -7,11 +7,11 @@ import numpy as np
 from check_treatments import POLICIES
 from compare_reference import estimate, matched, official
 from context_study import read
-from encoding_study import SLICES, save, skill
+from encoding_study import SLICES, bootstrap, save, skill
 from mixture367 import modal_reference, tabicl_panel
 from panel_study import development
 from paper_learning import SEEDS, location, name, retain
-from paper_panels import linked
+from paper_panels import linked, measure
 from paper_transfer import simple_models
 
 
@@ -134,6 +134,7 @@ def compare(root, reference):
 def mechanisms(root):
     anchor = None
     results = {}
+    scores = {p: [] for p in POLICIES}
     for letter, seed in SEEDS.items():
         study = read(root / f"treatment-learning-{letter}.json")
         if seed != study["seed"]:
@@ -145,6 +146,7 @@ def mechanisms(root):
             if anchor is None:
                 anchor = data
             values = tabicl_panel.summarize(rows)
+            scores[p].append(measure(rows, "loss"))
             results[tag] = dict(
                 label_wins=sum(r["loss"] < r["shuffled"] for r in rows),
                 **{k: values[k] for k in ("macro", "task", "family")},
@@ -154,6 +156,11 @@ def mechanisms(root):
         seeds=list(SEEDS.values()),
         panel_sha256=anchor["panel_sha256"],
         results=results,
+        changes={
+            p: bootstrap(anchor["rows"], np.stack(v) - np.stack(scores["2500"]), "panel")
+            for p, v in scores.items()
+            if p != "2500"
+        },
     )
 
 
