@@ -12,6 +12,10 @@ categorical nodes directly and test whether the categories are informative.
 The [new training pool](graph-training.md) specifies how to build a
 10,000-table draw and train the same learner on those inputs. The
 [diversity check](graph-diversity.md) counts distinct labeled inputs.
+The [coverage replay](coverage-replay.md) verifies the earlier 32
+synthetic reference panels and measures the training inputs again.
+The [supplemental generator](coverage-supplement.md) requests missing
+values, rare classes, wider and narrower inputs, and harder regression.
 The [task breakdown](task-inputs.md) shows which classification and
 regression tasks contain categories, missing values or wide inputs.
 The [binary transfer check](binary-transfer.md) separates performance
