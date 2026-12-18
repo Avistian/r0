@@ -56,14 +56,14 @@ def macro(rows, scores):
     return np.stack([scores[:, ids].mean(1) for ids in groups.values()]).mean(0).tolist()
 
 
-def study(root, reference, tables, scale, mixes):
+def predictors(root, reference, scale, mixes):
+    """Load matched final checkpoints and link each private file to the scored run."""
     if (
         reference["frozen_primary"] is not None
         or len(mixes) != len(set(mixes))
         or "10000" not in mixes
     ):
         raise ValueError("expected a development comparison with the control")
-    prior = read(root / "row-matches-pilot.json")["real"]
     scores, records, meta = official(root / "official" / "single", reference)
     cases = {"released": (scores, records)}
     pins = {"released": meta["sha256"]}
@@ -82,6 +82,12 @@ def study(root, reference, tables, scale, mixes):
             cases[label] = scratch(root, label, pins)
             families[mix].append(label)
 
+    return cases, pins, families
+
+
+def study(root, reference, tables, scale, mixes):
+    cases, pins, families = predictors(root, reference, scale, mixes)
+    prior = read(root / "row-matches-pilot.json")["real"]
     values = {k: [] for k in cases}
     remaining = []
     queries = dropped = 0

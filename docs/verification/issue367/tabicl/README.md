@@ -14,6 +14,8 @@ The [new training pool](graph-training.md) specifies how to build a
 [diversity check](graph-diversity.md) counts distinct labeled inputs.
 The [task breakdown](task-inputs.md) shows which classification and
 regression tasks contain categories, missing values or wide inputs.
+The [binary transfer check](binary-transfer.md) separates performance
+on the two classes where explicit categories and imbalance coincide.
 The [coverage comparison](transfer-width.md) measures the share of the
 development gap on complete datasets with at most 64 features.
 The [label audit](label-order.md) checks the order of generated classes.

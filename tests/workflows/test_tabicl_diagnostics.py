@@ -314,3 +314,54 @@ def test_order_study_distinguishes_early_export_from_shorter_optimizer_schedule(
     ):
         with pytest.raises(ValueError, match="checkpoint"):
             check.validate(label, wrong)
+
+
+def test_minority_comes_only_from_context_and_average_precision_groups_ties(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    audit = diagnostic("binary_transfer", monkeypatch)
+    c = ("a", "b")
+    support = ["a"] + ["b"] * 9
+    truth = ["a", "b", "a", "a"]
+    p = np.array([[0.8, 0.2], [0.8, 0.2], [0.7, 0.3], [0.1, 0.9]])
+    result = audit.measure(c, support, truth, p)
+    assert result["minority_index"] == 0
+    assert result["below_20"]
+    assert result["query_rate"] == 0.75
+    assert result["ap"] == pytest.approx((1 / 2 + 2 / 3 + 3 / 4) / 3)
+    assert result["auc"] == pytest.approx(0.5 / 3)
+    assert result["minority_brier"] == pytest.approx(2 * (0.04 + 0.09 + 0.81) / 4)
+    assert result["other_brier"] == pytest.approx(2 * 0.64 / 4)
+    swapped = audit.measure(c[::-1], support, truth[::-1], p[::-1, ::-1])
+    assert swapped["minority_index"] == 1
+    assert swapped["ap"] == pytest.approx(result["ap"])
+    assert swapped["skill"] == pytest.approx(result["skill"])
+    exact = audit.measure(c, ["a"] + ["b"] * 4, truth, np.full((4, 2), 0.5))
+    assert not exact["below_20"]
+    assert exact["ap"] == pytest.approx(0.75)
+    assert exact["auc"] == pytest.approx(0.5)
+    with pytest.raises(ValueError, match="both classes"):
+        audit.measure(c, support, ["a"] * 4, p)
+    with pytest.raises(ValueError, match="probabilities"):
+        audit.measure(c, support, truth, p * 0.9)
+
+
+def test_binary_skill_decomposition_remains_paired_across_seeds(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    audit = diagnostic("binary_transfer", monkeypatch)
+    c = ("a", "b")
+    support = ["a"] + ["b"] * 3
+    truth = ["a", "b"]
+    perfect = audit.measure(c, support, truth, np.eye(2))
+    control = audit.measure(c, support, truth, [[0.25, 0.75], [0.25, 0.75]])
+    wrong = audit.measure(c, support, truth, 1 - np.eye(2))
+    result = audit.contrast([[perfect], [wrong]], [[control]])
+    assert result["skill"]["seeds"] == pytest.approx([1.0, wrong["skill"]])
+    assert result["skill"]["gain"] == pytest.approx((1.0 + wrong["skill"]) / 2)
+    assert result["skill"]["interval"] == pytest.approx([result["skill"]["gain"]] * 2)
+    assert result["minority"]["seeds"][0] == pytest.approx(0.9)
+    assert result["other"]["seeds"][0] == pytest.approx(0.1)
+    assert result["auc"]["gain"] == pytest.approx(0)
+    with pytest.raises(ValueError, match="constant"):
+        audit.contrast([[perfect], [wrong]], [[dict(control, constant=0.1)]])
