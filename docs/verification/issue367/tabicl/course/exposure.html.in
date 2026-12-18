@@ -32,3 +32,19 @@
 </figure>
 <p id="repeatNote" aria-live="polite"></p>
 </section>
+<section class="leaf" id="support">
+<div class="kicker"><span>16C · Audit the coverage test</span><span>Abundance and absence</span></div>
+<h2>Is the example missing or rare?</h2>
+<p class="intro" id="floorNote"></p>
+<div class="actions compareControls"><label>Training population<select id="reachRecipe"></select></label></div>
+<figure>
+<figcaption><strong id="poolTitle"></strong><span>What accounts for 100% of the historical neighborhoods?</span></figcaption>
+<div id="poolBars"></div>
+<table class="numbers tight"><thead><tr><th>Neighborhood</th><th>Class.</th><th>Reg.</th></tr></thead><tbody id="poolRates"></tbody></table>
+<p class="caption">Fix the historical anchors and their radii. For each neighborhood, compute the chance of a hit when drawing the same number of examples as the reference. Then check every eligible training example. Only a neighborhood with zero neighbors in that full set counts as empty.</p>
+</figure>
+<div class="finding" aria-live="polite"><strong id="poolSummary"></strong><p id="poolExample"></p></div>
+<h3>What would this test overlook?</h3>
+<p id="poolLimits"></p>
+<p class="small">For the next generator, reserve enough ordinary complete tables alongside the targeted cases. Measure how often examples occur as well as whether any exist. Predictive skill on the same queries is the test of whether a different mix helped the learner.</p>
+</section>

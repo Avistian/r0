@@ -106,6 +106,49 @@ def replicability(result, name, profile):
     return out
 
 
+def reach(report, historical):
+    """Match the historical observations and account for all occurrences of every anchor."""
+    if (
+        report["seal"] != historical["seal"]
+        or report["historical_panels"] != historical["historical_panels"]
+        or report["replay"] != historical["details"]
+    ):
+        raise ValueError("wrong historical neighborhood inputs")
+    results = report["comparisons"]
+    by_width = ("narrow", "small", "medium", "wide")
+    by_levels = ("none", "few", "many")
+    completeness = ("complete", "missing")
+    for task, key in (("classification", "clf"), ("regression", "reg")):
+        if set(results[task]) != set(historical["coverage"]):
+            raise ValueError("different coverage populations")
+        counts = None
+        for name, row in results[task].items():
+            primary = historical["coverage"][name]["primary"][key]
+            if (
+                not 0 <= row["expected"] <= row["full"] <= 1
+                or not 0 <= row["primary"] <= row["full"]
+                or abs(primary - row["primary"]) > 0.000001
+            ):
+                raise ValueError("inconsistent sample or population coverage")
+            values = row["groups"]
+            if set(values) != {*by_width, *by_levels, *completeness} or any(
+                len(r) != 3 or any(type(n) is not int for n in r) or not 0 <= r[1] <= r[2] <= r[0]
+                for r in values.values()
+            ):
+                raise ValueError("invalid anchor counts")
+            sizes = {k: v[0] for k, v in values.items()}
+            if counts is not None and counts != sizes:
+                raise ValueError("inconsistent anchor counts")
+            counts = sizes
+            totals = [
+                tuple(sum(values[k][j] for k in partition) for j in range(3))
+                for partition in (by_width, by_levels, completeness)
+            ]
+            if len(set(totals)) != 1 or totals[0][0] <= 0:
+                raise ValueError("incomplete anchor counts")
+    return results
+
+
 def load(directory, extra, decision, seal, files):
     def checked(folder, name):
         raw = (folder / name).read_bytes()
@@ -121,7 +164,7 @@ def load(directory, extra, decision, seal, files):
     }
     source = {
         label: checked(extra, f"matched-{label}.json")
-        for label in ("publication", "historical", "contexts", "stability")
+        for label in ("publication", "historical", "contexts", "stability", "gaps")
     }
     publication = source["publication"]["populations"]
     historical = source["historical"]
@@ -164,4 +207,10 @@ def load(directory, extra, decision, seal, files):
         coverage[name] = hits(historical, contexts, name)
         stable[name] = replicability(source["stability"], name, profile)
         observed[name] = inputs
-    return dict(observed=observed, coverage=coverage, stable=stable)
+    return dict(
+        observed=observed,
+        coverage=coverage,
+        stable=stable,
+        reach=reach(source["gaps"], historical),
+        passed={k: v["both"] for k, v in historical["coverage"].items()},
+    )

@@ -8,3 +8,24 @@
   #reach .tight td,#reach .tight th,#anchors .tight td,#anchors .tight th{padding-block:.32rem}
   #anchors .caption{margin-bottom:.55rem}
 }
+#support .compareControls label{max-width:100%}
+#support .compareControls select{display:block;max-width:100%;margin-top:.25rem}
+#poolBars{display:grid;gap:.45rem;margin:.75rem 0 1.15rem}
+.poolSet{display:grid;grid-template-columns:8.25rem 1fr;align-items:center;font-size:.87rem;font-weight:600;gap:.6rem}
+.poolBar{display:flex;height:1.04rem;background:var(--shade)}
+.poolBar span{display:block}
+.pool0{background:var(--teal)}
+.pool1{background:var(--ochre)}
+.pool2{background:var(--purple)}
+#poolRates th{position:relative;padding-left:1rem}
+#poolRates i{position:absolute;top:.82rem;left:0;width:.62rem;height:.62rem}
+#poolRates td{white-space:nowrap}
+@media screen and (max-width:480px){
+  .poolSet{grid-template-columns:1fr;gap:.12rem}
+  #poolBars{gap:.65rem}
+}
+@media print{
+  #support figure{margin-block:1.05rem}
+  #poolBars{margin-bottom:.55rem}
+  #poolRates i{top:.59rem}
+}

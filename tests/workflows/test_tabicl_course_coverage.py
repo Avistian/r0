@@ -89,3 +89,33 @@ def test_publication_requires_selection_identity(study: ModuleType, tmp_path: Pa
         profile = {"binary": {"useful": 3, "hard": 3}}
         with pytest.raises(ValueError, match="difficulty"):
             study.replicability(checks, "blend", profile)
+
+
+def test_coverage_can_separate_rare_examples_from_empty_neighborhoods(study: ModuleType) -> None:
+    report = study.read(DOC / "matched-gaps.json")
+    history = study.read(DOC / "matched-historical.json")
+    values = study.reach(report, history)
+    sample = values["classification"]["search"]
+    assert sample["expected"] == pytest.approx(0.7531, abs=0.00005)
+    assert sample["full"] == pytest.approx(0.9893, abs=0.00005)
+    assert sample["groups"]["none"] == [3804, 2591, 3782]
+    with pytest.raises(ValueError, match="historical"):
+        study.reach(dict(report, replay="other"), history)
+    for key, wrong in (("primary", 0.6), ("expected", 1.0), ("full", 0.7)):
+        current = study.read(DOC / "matched-gaps.json")
+        current["comparisons"]["classification"]["search"][key] = wrong
+        with pytest.raises(ValueError, match="coverage"):
+            study.reach(current, history)
+
+
+def test_coverage_rejects_moved_or_impossible_counts(study: ModuleType) -> None:
+    history = study.read(DOC / "matched-historical.json")
+    for wrong in ([4, 7, 3], [40, 4, 5], [0, 0, 0], [1.1, 1, 1]):
+        data = study.read(DOC / "matched-gaps.json")
+        data["comparisons"]["regression"]["fresh"]["groups"]["narrow"] = wrong
+        with pytest.raises(ValueError, match="counts"):
+            study.reach(data, history)
+    report = study.read(DOC / "matched-gaps.json")
+    del report["comparisons"]["regression"]["more"]
+    with pytest.raises(ValueError, match="population"):
+        study.reach(report, history)

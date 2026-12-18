@@ -56,3 +56,41 @@
   const flip=(ref.classification-old.classification)*(ref.context-old.context)<0;
   byId("anchorCaution").textContent=`The new graphs alone cover ${rate(ref.classification,1)} of historical classification neighborhoods and ${rate(ref.context,1)} of real input neighborhoods. Compare those with ${rate(old.classification,1)} and ${rate(old.context,1)} for the original control. ${flip?"The ordering reverses. ":""}These two tests measure similarity. We still need to score predictions on queries.`;
 }
+{
+  const {reach,passed}=evidence.exposure;
+  const labels={"10000-a":"Four equal shares · A","10000-b":"Four equal shares · B",fresh:names.typed,
+    blend:names.blend,more:names.more,pair:names.pair,search:names.search};
+  const menu=byId("reachRecipe");
+  const percent=v=>fixed(v*100,2)+"%";
+  const grouping=["classification","regression"];
+  const components=["Found in a sample","Missed in a sample, present in the full set","Absent from the full set"];
+  const totals=grouping.map(task=>reach[task].search.groups);
+  const sum=k=>totals.reduce((s,g)=>s+g[k][0],0);
+  const all=sum("complete")+sum("missing");
+  const count=Object.keys(labels).filter(k=>passed[k]>0).length;
+  const which=count===0?"None":String(count);
+  byId("floorNote").textContent=`${which} of the seven training sets (two control draws and five new sets) passed the historical test on any of the 32 panels. The original Native generator passed ${passed.native}. A small sample can miss examples that exist in the full training set.`;
+  const rare=sum("missing")||sum("wide")?
+    `${num(sum("missing"))} historical anchors had missing values and ${num(sum("wide"))} had more than 64 inputs.`:
+    `All ${num(all)} historical anchors had complete inputs and at most 64 features.`;
+  byId("poolLimits").textContent=`${rare} Only ${num(sum("narrow"))} had four inputs or fewer. Matching this reference alone would leave important gaps unchecked.`;
+  for(const [key,label] of Object.entries(labels))menu.add(new Option(label,key));
+  menu.value="search";
+  function pool(){
+    const k=menu.value;
+    const groups=grouping.map(task=>reach[task][k]);
+    const split=groups.map(s=>[s.expected,s.full-s.expected,1-s.full]);
+    byId("poolTitle").textContent=labels[k];
+    byId("poolBars").innerHTML=split.map((rates,i)=>
+      `<div class="poolSet"><span>${i?"Regression":"Classification"}</span><div class="poolBar" aria-hidden="true">${rates.map((r,j)=>`<span class="pool${j}" style="width:${r*100}%"></span>`).join("")}</div></div>`
+    ).join("");
+    byId("poolRates").innerHTML=components.map((label,j)=>
+      `<tr><th scope="row"><i aria-hidden="true" class="pool${j}"></i>${label}</th>${split.map(g=>`<td>${percent(g[j])}</td>`).join("")}</tr>`
+    ).join("");
+    byId("poolSummary").textContent=`The full pool reaches ${percent(groups[0].full)} of classification neighborhoods and ${percent(groups[1].full)} in regression.`;
+    const [n,h,f]=groups[0].groups.none;
+    byId("poolExample").textContent=`Consider the ${num(n)} classification anchors where every feature had more than ten distinct values. One draw per panel reached ${num(h)} of these. The full pool reached ${num(f)}. The chart above averages probabilities over all possible draws within each panel.`;
+  }
+  menu.addEventListener("change",pool);
+  pool();
+}
