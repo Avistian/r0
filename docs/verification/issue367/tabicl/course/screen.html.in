@@ -44,7 +44,7 @@
 <p>We verified 480 new tables, including 240 with missingness, 120 narrow and 120 wide. Half of the scheduled mask patterns use independent missing cells. The other pattern depends on the rank of an observed feature. We also assigned 768 additional rare-class requests and 512 wide multiclass or regression requests.</p>
 <h3>Design 72 alternatives using synthetic evidence</h3>
 <p>Cross three graph shares (35%, 50%, 65%) and three distributions over the other sources with two breadth preferences, two difficulty settings and two mask rates (6%, 28%). Compare neighborhoods of shape statistics, model behavior and both together, on 32 different historical panel pairs reserved for discovery.</p>
-<aside class="exercise"><h3>Why compute an expectation?</h3><p>Suppose three of eight candidate tables fall inside a reference neighborhood. Draw three without replacement. Ten of the 56 possible draws miss it entirely. Expected coverage is <b>46/56 = 82.1%</b>. Computing that quantity for each anchor avoids choosing a recipe because one random draw was lucky.</p></aside>
+<aside class="exercise"><h3>How many different problems are available?</h3><p>The older banks contained 20,920 eligible records. History and Nine-wide shared 2,845 underlying problems. Assigning each shared problem to one source leaves <b>18,075 distinct problems</b>. Masking a copy changes what the learner sees without adding another source.</p></aside>
 </section>
 <section class="leaf" id="match">
 <div class="kicker"><span>12 · Matched training</span><span>Change the source in a fixed slot</span></div>

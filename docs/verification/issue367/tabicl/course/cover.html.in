@@ -9,7 +9,7 @@
 </figure>
 <div class="finding">
 <strong>The first decision</strong>
-<p>Keep the original four equal shares as the control. At 10,000 updates it scored <b>__BASELINE__</b>. Neither of the first two alternatives improved that result reliably. The released TabICLv2 scored <b>__REFERENCE__</b>.</p>
+<p>In the first experiment, four equal shares scored <b>__BASELINE__</b> at 10,000 updates. Neither alternative improved reliably on that result, so we kept it as the control. The released TabICLv2 scored <b>__REFERENCE__</b>.</p>
 </div>
 <p class="small">The goal is a repeatable way to choose the next training population. This development experiment cannot certify production performance. Mitra was not evaluated.</p>
 <div class="paths"><a href="#lab">Try the checkpoint ↓</a><a href="#stages">Inspect the first comparisons ↓</a><a href="#sources">Reproduce the study ↓</a></div>

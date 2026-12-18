@@ -125,7 +125,29 @@ def content(path):
     return path.read_text(encoding="utf-8").strip()
 
 
-def build(folder, *, catalog=None, seal=None):
+def check_outcomes(data, result):
+    """Keep control results consistent between the original and expanded studies."""
+    baseline = fmean(r["macro"] for r in data["screen"]["real"]["10000"])
+    released = data["controls"]["released"]["macro"]
+    if (
+        abs(baseline - result["decision"]["scores"]["10000"]["macro"]) > 1e-8
+        or abs(released - result["references"]["released"]["gain"]) > 1e-8
+    ):
+        raise ValueError("different panel scores for the original controls")
+    for model, sections in data["behavior"]["report"].items():
+        for task, metrics in sections.items():
+            saved = result["diagnostics"][model][task]
+            if set(saved) != set(metrics) or any(
+                abs(v - saved[k]) > 1e-8 for k, v in metrics.items()
+            ):
+                raise ValueError("different control metrics")
+
+
+def build(folder, *, catalog=None, seal=None, outcomes=None, study_digest=None):
+    if (outcomes is None) != (study_digest is None):
+        raise ValueError("provide outcome directory with study digest")
+    if outcomes is not None and catalog is None:
+        raise ValueError("the outcome comparison requires the selected recipe catalog")
     source = folder / "course"
     data = base(folder)
     title = content(source / "cover.html.in")
@@ -145,6 +167,23 @@ def build(folder, *, catalog=None, seal=None):
         styles.append(content(source / "catalog.css"))
         title = title.replace(
             '<a href="#sources">', '<a href="#recipes">Explore recipes ↓</a><a href="#sources">'
+        )
+    if outcomes is not None:
+        import course_archive
+
+        measured = course_archive.load(outcomes, seal, study_digest)
+        check_outcomes(data, measured)
+        data["outcomes"] = measured
+        data["files"]["matched-scores.json"] = study_digest
+        data["files"]["errors.csv"] = measured["errors_sha256"]
+        chapters.append(content(source / "outcomes.html.in"))
+        scripts.append(content(source / "outcomes.js"))
+        styles.append(content(source / "outcomes.css"))
+        title = title.replace(
+            '<a href="#lab">', '<a href="#outcome">See the decision ↓</a><a href="#lab">'
+        ).replace(
+            "<strong>The first decision</strong>",
+            '<strong id="coverChoice">Decision after six mixtures</strong><p id="coverReason"></p>',
         )
     chapters.append(content(source / "credits.html.in"))
     body = "\n".join([title, *chapters])
@@ -167,9 +206,17 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--catalog", type=Path)
     ap.add_argument("--seal")
+    ap.add_argument("--outcomes", type=Path)
+    ap.add_argument("--study-digest")
     ap.add_argument("--out", type=Path, required=True)
     args = ap.parse_args()
-    result = build(HERE, catalog=args.catalog, seal=args.seal)
+    result = build(
+        HERE,
+        catalog=args.catalog,
+        seal=args.seal,
+        outcomes=args.outcomes,
+        study_digest=args.study_digest,
+    )
     with args.out.open("x", encoding="utf-8") as f:
         f.write(result)
     print(hashlib.sha256(result.encode()).hexdigest(), args.out)
