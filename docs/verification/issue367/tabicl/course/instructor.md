@@ -90,6 +90,13 @@ dataset 1/87. Their ratio is 29/7. Equal dataset weighting assigns
 1/48 to each. Neither choice fixes a small sample. Each expresses
 a different intended population.
 
+Open the evaluation mix exercise in the study after everyone has written
+down a choice. Move the control halfway from equal task weights to equal
+dataset weights. Ask the class to reproduce a single row from the two
+columns of means in section 3, then to explain what stayed fixed. The
+task guard still checks each task separately. The primary decision stays
+fixed even if a different recipe leads under this exercise.
+
 **Minute 60.** Have a group explain a single resample using labels
 on paper. If a binary dataset is drawn twice, its two seed scores
 for all six recipes must occur twice. The pairwise difference is

@@ -95,3 +95,20 @@
 <p class="caption">We resampled whole datasets within task 10,000 times, preserving both seeds. The 99.583% interval adjusts for six recipes against two references. These 12 comparisons are separate from the 15 comparisons used to choose the mixture.</p>
 <p>Hindsight uses information unavailable at prediction time. The bound applies only to these trained models. Longer training, new generators or a different architecture could change it.</p>
 </section>
+<section class="leaf" id="weights">
+<div class="kicker"><span>23 · Evaluation mix</span><span>29 binary · 7 multiclass · 12 regression</span></div>
+<h2>Which problems should count most?</h2>
+<p class="intro">Under the primary rule each task gets a third of the score. That gives one multiclass dataset 1/21 of the total and one binary dataset 1/87. Giving all datasets equal weight raises the share of binary problems to 29/48.</p>
+<div class="actions">
+<label for="importance">Weight on the equal-dataset rule<input type="range" id="importance" min="0" max="100" step="1" value="100" aria-describedby="weightRule"></label>
+</div>
+<figure>
+<figcaption><strong id="weightRule"></strong><span id="weightShares"></span></figcaption>
+<table class="numbers tight"><thead><tr><th>Recipe</th><th>Primary</th><th>Now</th><th>Δ vs control</th></tr></thead><tbody id="weightRows"></tbody></table>
+<p class="caption">Now uses the displayed weights. The last column compares each recipe with the original control at those same weights. The highlighted recipe leads among those that meet the original task guard.</p>
+</figure>
+<div class="finding" aria-live="polite"><strong id="weightChoice"></strong><p id="leverage"></p></div>
+<h3>Try it with the error matrix</h3>
+<p>Compute the two means in exercise 2, section 3. At 50%, average those two numbers for each recipe. The predictions stay fixed. Only the distribution of problems you want the model to solve changes.</p>
+<p class="small">Specify the target population before inspecting the results. This exercise cannot replace the original ranking, establish statistical significance or tell us how common each task is outside this panel.</p>
+</section>

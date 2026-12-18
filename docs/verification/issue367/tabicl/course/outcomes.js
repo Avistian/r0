@@ -132,6 +132,25 @@
   selectRecipe("gapRecipe",pick,referenceGap);
   byId("gapTarget").addEventListener("change",referenceGap);
   referenceGap();
+  function evaluationMix(){
+    const pct=byId("importance").valueAsNumber,t=pct/100;
+    const weights=[29,7,12].map(n=>(1-t)/3+t*n/48);
+    const weighted=k=>(1-t)*scores[k].macro+t*sensitivity.each_dataset[k];
+    const eligible=ranking.filter(k=>scores[k].below_guard.length===0);
+    const best=Math.max(...eligible.map(weighted));
+    const leaders=eligible.filter(k=>weighted(k)>=best-1e-12);
+    const labels=["Binary","Multiclass","Regression"];
+    byId("weightRule").textContent=`${100-pct}% equal tasks · ${pct}% equal datasets`;
+    byId("weightShares").textContent=weights.map((w,i)=>labels[i]+" "+fixed(w*100,1)+"%").join(" · ");
+    metricTable("weightRows",ranking.map(k=>cells(names[k],
+      [fixed(scores[k].macro,5),fixed(weighted(k),5),signed(weighted(k)-weighted(base),5)],
+      leaders.includes(k))));
+    byId("weightChoice").textContent=(leaders.length>1?"Eligible tie · ":"Eligible leader · ")+leaders.map(k=>names[k]).join(", ");
+    const ratio=(weights[1]/7)/(weights[0]/29);
+    byId("leverage").textContent=`A multiclass dataset now has ${fixed(ratio,2)} times the weight of a binary dataset. The original decision remains ${selection}.`;
+  }
+  byId("importance").addEventListener("input",evaluationMix);
+  evaluationMix();
   byId("coverageLevel").addEventListener("change",compareNow);
   compareNow();
   diagnosis();

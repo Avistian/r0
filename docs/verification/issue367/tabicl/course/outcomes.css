@@ -1,6 +1,9 @@
 .compareControls{justify-content:flex-start;align-items:flex-end}
 .compareControls label{flex:1 1 11rem;max-width:19rem}
 .compareControls select{max-width:100%;width:100%;min-width:0}
+#weights .actions label{flex:1}
+#weights .numbers thead th{overflow-wrap:normal}
+#weights .numbers td{white-space:nowrap}
 .endTable tr[data-accent] td:last-child{font-weight:650;color:var(--teal)}
 #allIntervals{margin-top:.7rem}
 #allIntervals .whiskers{margin:.52rem 0 .4rem}
