@@ -5,6 +5,7 @@ import math
 import sys
 from pathlib import Path
 
+import check_reference
 import course_errors
 import matched_freeze as freeze
 import matched_metrics
@@ -154,6 +155,8 @@ def check_constant(view, truth, saved):
 
 
 def replay(tables, reference, ref, raw, blocks, *, metrics=None):
+    if reference.get("protocol") != "diagnostic-tree-tail-254-v1":
+        raise ValueError("unexpected control protocol")
     rows = []
     actual = {k: [] for k in blocks}
     panel = comparison.arena_panel(PANEL)
@@ -163,6 +166,8 @@ def replay(tables, reference, ref, raw, blocks, *, metrics=None):
         table = comparison.arena_table(tables, spec)
         view = table.episode.predictor_view()
         check_constant(view, table.episode.query_targets, control["simple"])
+        if control != check_reference.controls(table):
+            raise ValueError("development control or slice membership changed")
         row, _ = official_reference.dataset(table, None, saved)
         if row != released:
             raise ValueError("released prediction changed")

@@ -4,6 +4,7 @@ import sys
 from importlib import import_module
 from pathlib import Path
 from types import ModuleType
+from unittest.mock import Mock
 
 import pytest
 
@@ -126,3 +127,23 @@ def test_extra_graph_comparison_uses_the_same_published_pair(
         scoring.checkpoint(tmp_path, "paper-v2-pair-a")
     with pytest.raises(ValueError, match="graph comparison"):
         scoring.checkpoint(tmp_path, "cpu-v2-pair-a")
+
+
+@pytest.mark.parametrize("field", ["categorical", "predictors", "missing", "boosted_tree"])
+def test_scoring_recomputes_each_slice_and_the_tree_control(
+    study: ModuleType, monkeypatch: pytest.MonkeyPatch, field: str
+) -> None:
+    actual = dict(categorical=False, predictors=16, missing=False, boosted_tree=0.25, simple=0.38)
+    changed = {**actual, field: 1}
+    recorded = dict(protocol="diagnostic-tree-tail-254-v1", rows=[changed])
+    monkeypatch.setattr(study.comparison, "arena_panel", Mock(return_value=[1]))
+    table = Mock()
+    monkeypatch.setattr(study.comparison, "arena_table", Mock(return_value=table))
+    control = Mock(return_value=actual)
+    monkeypatch.setattr(import_module("check_reference"), "controls", control)
+    monkeypatch.setattr(study, "check_constant", Mock())
+    monkeypatch.setattr(study.official_reference, "dataset", Mock(return_value=({}, None)))
+    monkeypatch.setattr(study, "development", Mock())
+    with pytest.raises(ValueError, match="control"):
+        study.replay(None, recorded, [{}], [{}], {})
+    control.assert_called_once_with(table)

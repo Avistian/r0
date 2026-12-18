@@ -113,6 +113,61 @@ limited consistently easy tasks using two support-only samples. A
 comparison of these two measurements cannot establish the effect
 of difficulty alone.
 
+## Which examples improved when we mixed the sources?
+
+In the [six-condition comparison](binary-transfer-matched.json), the
+challenger improved binary skill over the original control by .00873
+on average. Split that gain by class. The more common class contributed
++.00906 [+.00367, +.01492]. The minority contributed −.00033
+[−.00461, +.00379]. The latter contribution changed sign across the
+two seeds. These numbers describe a difference in probabilities at
+the original class frequencies. They do not measure a recall change.
+
+| Population | Binary skill on 29 | Average precision on 16 imbalanced | ROC AUC on 11 with both properties | Skill on the 11 | Minority contribution vs control on the 11 | Other contribution |
+|---|---:|---:|---:|---:|---:|---:|
+| Original control | .16124 | .37312 | .74245 | .09463 | 0 | 0 |
+| New graphs only | .16354 | .37472 | .74910 | .08793 | −.01469 | +.00800 |
+| Matched equal | .17095 | .37683 | .75592 | .09845 | −.00877 | +.01259 |
+| Matched Native-heavy | .16889 | .37465 | .75062 | .09627 | −.01012 | +.01177 |
+| Matched History and Nine-wide | .16808 | .37909 | .75151 | .09654 | −.00668 | +.00860 |
+| Challenger | .16997 | .37653 | .75296 | .09937 | −.00317 | +.00791 |
+| Released TabICLv2 | .24284 | .46714 | .79033 | .14990 | +.02590 | +.02938 |
+
+For the 11 datasets with both properties, the challenger assigned worse
+probabilities to members of the minority on both seeds on average.
+The changes in skill attributable to this class were −.00092 and
+−.00542. Their paired mean interval [−.01049, +.00429] includes zero.
+On all 29 binary datasets ROC AUC increased .00591 [+.00147, +.01205]
+and average precision increased .00278 [−.00293, +.00850]. The resulting
+ranking has room to improve even before we consider a decision threshold.
+We used the original probabilities throughout.
+
+## What happens if an input has never appeared in the context?
+
+We excluded 1,726 query vectors with an exact match to a labeled
+feature vector in the same episode, including the missingness pattern.
+This leaves 39,111 predictions across all 48 development datasets.
+[Recomputing the loss](novel_queries.py) also recomputes the constant
+predictor's loss on those same queries. It preserves the context,
+weights, predictions and task averaging. This checks sensitivity to
+exact matches. It cannot remove approximate duplicates or guarantee
+that the remaining rows are statistically independent.
+
+| Population | Full skill | [Skill without matches](unmatched-queries-matched.json) | Difference vs control without matches | Paired 95% interval |
+|---|---:|---:|---:|---|
+| Original control | .34301 | .33511 | 0 | |
+| New graphs only | .33174 | .32216 | −.01295 | [−.02245, −.00435] |
+| Matched equal | .34228 | .33378 | −.00132 | [−.00817, +.00600] |
+| Matched Native-heavy | .34560 | .33710 | +.00199 | [−.00421, +.00834] |
+| Matched History and Nine-wide | .34142 | .33162 | −.00349 | [−.01051, +.00335] |
+| Challenger | .34954 | .33977 | +.00466 | [−.00019, +.00965] |
+| Released TabICLv2 | .43225 | .42403 | | |
+
+The order of the six recipes survives this check. The estimated gain
+of the challenger over the control falls by .00187. Even the unadjusted
+95% interval for the remaining gain now includes zero. A claim of general
+superiority would need stronger evidence.
+
 ## Reproduction
 
 Use local [development paths](replay-windows.md). Keep per-query
