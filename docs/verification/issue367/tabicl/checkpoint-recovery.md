@@ -110,7 +110,7 @@ files and check the previous attempt. The [training tests](../../../../tests/mod
 also compare the resumed weights and histories against uninterrupted
 training. The [segment tests](../../../../tests/workflows/test_reference_resume.py)
 check the preflight decisions with local fixtures. The
-[export tests](../../../../tests/workflows/test_tabicl_training_boundary.py)
+[export tests](../../../../tests/workflows/test_tabicl_export_recovery.py)
 interrupt both the export and the installation of a complete boundary.
 
 These improvements follow the measured runs. Their checkpoint files
