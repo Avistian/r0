@@ -147,6 +147,13 @@ files in `$OUT` are synthetic. `CONTROL` points to the original 10,000-step
 control folder containing `schedule.json`. Use the `interrupted` child if
 it holds that first schedule. Each batch can run independently.
 
+Assembly and the packed value audit accept an optional `--workers`
+count. The default is one. Workers only read the synthetic files. The
+parent verifies digests, combines the counts and writes the publication
+in address order. Repeating the 384-table pilot with two workers
+reproduced the serial counts for all 393,216 query targets and the
+[packed value audit](graph-values-fresh.json) byte for byte.
+
 ```bash
 set -euo pipefail
 export PYTHONPATH="$PWD/src:$PWD/scripts:$PWD/scripts/mixture367"
@@ -174,11 +181,11 @@ do
     --attempts 128 --out "$target"
   python "$doc/audit_typed_graph.py" --root "$target" --out "$target.json"
 done
-python "$doc/graph_pool.py" --root "$root" --pool "$S1" \
+python "$doc/graph_pool.py" --workers 4 --root "$root" --pool "$S1" \
   --control "$CONTROL" --out "$pool"
 python "$doc/graph_profile.py" --root "$OUT" \
   --out "$OUT/graph-profile-10000.json"
-python "$doc/check_graph_values.py" --published --root "$pool" \
+python "$doc/check_graph_values.py" --workers 3 --published --root "$pool" \
   --out "$OUT/graph-values-10000.json"
 python "$doc/graph_signal.py" --published --root "$pool" \
   --out "$OUT/graph-signal-10000.json"

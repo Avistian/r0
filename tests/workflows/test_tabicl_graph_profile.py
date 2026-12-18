@@ -63,3 +63,17 @@ def test_counts_are_checked_against_the_independent_loader_audit(profile: Module
     for key in counts:
         with pytest.raises(ValueError, match="inconsistent"):
             profile.reconcile(records, {**counts, key: 0})
+
+
+def test_offline_audit_preserves_order_and_surfaces_the_first_bad_source(
+    profile: ModuleType,
+) -> None:
+    pool = import_module("graph_pool")
+    values = ["30", "2", "16", "2", "not-an-integer"]
+    for workers in (1, 2):
+        iterator = pool.ordered(int, values, workers)
+        assert [next(iterator) for _ in range(4)] == [30, 2, 16, 2]
+        with pytest.raises(ValueError, match="not-an-integer"):
+            next(iterator)
+    with pytest.raises(ValueError, match="positive"):
+        list(pool.ordered(int, values, 0))

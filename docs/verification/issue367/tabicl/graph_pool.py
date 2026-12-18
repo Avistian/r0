@@ -2,6 +2,7 @@
 
 import argparse
 import json
+import multiprocessing
 import sys
 from collections import Counter
 from pathlib import Path
@@ -13,6 +14,28 @@ from mixture367 import mixture_schedule as schedules
 from mixture367.typed_schedule import KEYS, MONITORS, addresses, monitors, training
 from official_reference import no_network
 from replay_origins import sha
+
+
+def offline_worker():
+    import torch
+
+    sys.addaudithook(no_network)
+    torch.set_num_threads(1)
+
+
+def ordered(check, inputs, workers):
+    """Workers only read inputs. Keep every write and reduction in the original order."""
+    if type(workers) is not int or workers < 1:
+        raise ValueError("expected a positive worker count")
+    if workers == 1:
+        yield from map(check, inputs)
+        return
+    with multiprocessing.get_context("spawn").Pool(workers, initializer=offline_worker) as pool:
+        yield from pool.imap(check, inputs)
+
+
+def inspect_record(record):
+    return check_episode(*record)
 
 
 def ranges():
@@ -102,7 +125,7 @@ def copy_validation(pool, control, out):
         json.dump(held, f, separators=(",", ":"), sort_keys=True, allow_nan=False)
 
 
-def assemble(root, pool, control, out):
+def assemble(root, pool, control, out, workers=1):
     records, report = collect(root)
     legacy, pins = schedules.read_pools(pool)
     exclude = {r[k] for rows in legacy.values() for r in rows for k in KEYS}
@@ -115,8 +138,8 @@ def assemble(root, pool, control, out):
     counts = Counter()
     classes = Counter()
     actual = Counter()
-    for i, (path, row, req) in enumerate(records, 1):
-        info = check_episode(path, row, req)
+    inspected = ordered(inspect_record, records, workers)
+    for i, ((path, row, req), info) in enumerate(zip(records, inspected, strict=True), 1):
         counts.update(info)
         for role in (req.task, f"quarters={req.quarters}", f"width={req.width}"):
             report["groups"].setdefault(role, Counter()).update(info)
@@ -178,5 +201,6 @@ if __name__ == "__main__":
     parser.add_argument("--root", type=Path, required=True)
     parser.add_argument("--pool", type=Path, required=True)
     parser.add_argument("--control", type=Path, required=True)
+    parser.add_argument("--workers", type=int, default=1)
     parser.add_argument("--out", type=Path, required=True)
     assemble(**vars(parser.parse_args()))

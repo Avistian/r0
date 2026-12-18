@@ -3,6 +3,7 @@
 import argparse
 import sys
 from collections import Counter
+from functools import cache
 from pathlib import Path
 
 import numpy as np
@@ -11,6 +12,7 @@ from audit_typed_graph import stream
 from context_study import read
 from encoding_study import save
 from graph_packing import encoder
+from graph_pool import ordered
 from graph_pool import published as publication
 from mixture367 import tabicl_train, training_windows
 from official_reference import no_network
@@ -133,7 +135,21 @@ def check_totals(actual, groups, expected):
         raise ValueError("different learner inputs from the published graph draw")
 
 
-def intake(root, published):
+@cache
+def local_encoder():
+    return encoder()
+
+
+def inspect_source(item):
+    root, row = item
+    full, labels = tabicl_train.sample(root, row, 3072, 1024)
+    return [
+        (view.task_type, inspect_window(local_encoder(), view, targets))
+        for view, targets in training_windows.views(full, labels, range(4))
+    ]
+
+
+def intake(root, published, workers=1):
     if published:
         receipt, rows = publication(root)
         key = receipt["index_sha256"]
@@ -150,15 +166,13 @@ def intake(root, published):
         rows = [r for r, _ in records]
     if receipt["split"] != "synthetic training" or receipt["diagnostic_only"] is not True:
         raise ValueError("expected an offline synthetic draw")
-    net = encoder()
     total = Counter()
     groups = {k: Counter() for k in TASKS}
-    for i, row in enumerate(rows, 1):
-        full, labels = tabicl_train.sample(root, row, 3072, 1024)
-        for view, targets in training_windows.views(full, labels, range(4)):
-            stats = inspect_window(net, view, targets)
+    sources = ordered(inspect_source, ((root, row) for row in rows), workers)
+    for i, results in enumerate(sources, 1):
+        for task, stats in results:
             total.update(stats)
-            groups[view.task_type].update(stats)
+            groups[task].update(stats)
         if i % 128 == 0 or i == len(rows):
             print(f"packed={i}/{len(rows)} views={total['views']}", flush=True)
     check_totals(total, groups, receipt["accepted"])
@@ -178,6 +192,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, required=True)
     parser.add_argument("--published", action="store_true")
+    parser.add_argument("--workers", type=int, default=1)
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
-    save(args.out, intake(args.root, args.published))
+    save(args.out, intake(args.root, args.published, args.workers))
