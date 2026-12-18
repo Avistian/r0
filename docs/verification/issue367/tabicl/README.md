@@ -17,6 +17,9 @@ and feature encoding on the same examples.
 The [released checkpoint comparison](released.md) checks the local implementation.
 The [synthetic controls](control-panels.md) compare how the fresh and
 released models handle noisy tasks, shorter context and shuffled labels.
+The [length check](length-feature.md) isolates the learned attention
+scale. The [real input checks](feature-use.md) hold queries fixed while
+changing the categorical information or the number of labeled rows.
 The paper-size experiments use two separate predictors and the v2 layout.
 The [smaller model](second-scale.md) uses that layout on CPU.
 The earlier experiments below used a shared backbone unless specified.
