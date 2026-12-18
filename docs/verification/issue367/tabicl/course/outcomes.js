@@ -108,6 +108,30 @@
     `The two seeds share the same 3,334 binary, 3,333 multiclass and 3,333 regression tables. ${pick==="search"?"Search recipe "+catalog.sensitivity.selected+". ":""}The training index starts with ${(pick==="typed"?catalog.decision.original_index:detail.index_sha256).slice(0,16)}.`;
   selectRecipe("compareFor",pick,compareNow);
   selectRecipe("diagnosticFor",secondary,diagnosis);
+  function referenceGap(){
+    const target=byId("gapTarget").value,recipe=byId("gapRecipe").value;
+    const result=evidence.hindsight,limits=result.hindsight;
+    const score=result.references[target],delta=limits.dataset_seed.macro-score;
+    const ref=target==="released"?"released TabICLv2":"the boosted tree";
+    const options=[
+      ["One recipe for all",result.fixed_score],
+      ["Recipe per task",limits.task.macro],
+      ["Recipe per dataset",limits.dataset.macro],
+      ["Recipe and seed per dataset",limits.dataset_seed.macro]
+    ];
+    byId("targetScore").textContent=fixed(score,5);
+    metricTable("boundRows",options.map(([label,value],i)=>
+      cells(label,[fixed(value,5),signed(value-score,5)],i===3)));
+    const best=limits.dataset_seed;
+    const direction=delta<0?"below":delta>0?"above":"level with";
+    byId("gapFinding").textContent=`Picking both recipe and seed after seeing the answers adds ${fixed(best.macro-result.fixed_score,5)} over the best fixed recipe. This puts mean skill ${direction} ${ref}. All 12 runs still score lower on ${best.below[target]} of 48 datasets.`;
+    const c=result.comparisons[recipe][target];
+    const range=c.simultaneous.map(v=>signed(v,5)).join(", ");
+    byId("fixedGap").textContent=`${names[recipe]} minus ${ref} was ${signed(c.mean,5)} with an adjusted interval of [${range}]. Both seeds beat the reference on ${c.wins_both} of 48 datasets.`;
+  }
+  selectRecipe("gapRecipe",pick,referenceGap);
+  byId("gapTarget").addEventListener("change",referenceGap);
+  referenceGap();
   byId("coverageLevel").addEventListener("change",compareNow);
   compareNow();
   diagnosis();

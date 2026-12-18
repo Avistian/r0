@@ -193,10 +193,14 @@ def build(
         )
     if outcomes is not None:
         import course_archive
+        import course_gap
 
         measured = course_archive.load(outcomes, seal, study_digest)
         check_outcomes(data, measured)
         data["outcomes"] = measured
+        data["hindsight"] = course_gap.analyze(
+            (outcomes / "errors.csv").read_bytes(), measured["errors_sha256"]
+        )
         data["files"]["matched-scores.json"] = study_digest
         data["files"]["errors.csv"] = measured["errors_sha256"]
         chapters.append(content(source / "outcomes.html.in"))

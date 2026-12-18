@@ -76,3 +76,22 @@
 </ol>
 <p class="caption">The target is performance at least as strong as released tabular foundation models. This study measures TabICLv2 as the only released reference. It leaves the separate production gate and held-out reporting study open.</p>
 </section>
+<section class="leaf" id="hindsight">
+<div class="kicker"><span>22 · Reference gap</span><span>What the 12 trained models can explain</span></div>
+<h2>Could a better choice close the gap?</h2>
+<p class="intro">Imagine seeing all the answers before choosing a model. Start with one recipe, then allow a different choice for each task or dataset. This gives an upper bound on switching between these runs on these 48 datasets.</p>
+<div class="actions compareControls">
+<label>Reference<select id="gapTarget"><option value="released">Released TabICLv2</option><option value="tree">Boosted tree</option></select></label>
+<label>Fixed recipe to inspect<select id="gapRecipe"></select></label>
+</div>
+<figure>
+<figcaption><strong>Best skill with hindsight</strong><span>Reference skill <b id="targetScore"></b> · higher is better</span></figcaption>
+<table class="numbers tight"><thead><tr><th>Choices allowed</th><th>Skill</th><th>Δ vs ref.</th></tr></thead><tbody id="boundRows"></tbody></table>
+<p class="caption">The first three rows average both seeds before choosing. The final row picks the best of 12 individual runs for each dataset. All rows give equal weight to the three tasks and ignore the task guard.</p>
+</figure>
+<div class="finding" aria-live="polite"><strong>How much could switching buy?</strong><p id="gapFinding"></p></div>
+<h3>Compare one fixed recipe</h3>
+<p id="fixedGap" aria-live="polite"></p>
+<p class="caption">We resampled whole datasets within task 10,000 times, preserving both seeds. The 99.583% interval adjusts for six recipes against two references. These 12 comparisons are separate from the 15 comparisons used to choose the mixture.</p>
+<p>Hindsight uses information unavailable at prediction time. The bound applies only to these trained models. Longer training, new generators or a different architecture could change it.</p>
+</section>
