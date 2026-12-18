@@ -191,7 +191,26 @@ mean was .36705. On the 107 such graphs containing categories it was
 scored .49169 and .48720 respectively. Both comparisons use fixed
 weights from the same runs that predict on real development tasks.
 
-Repeat on all three original blends. Use the same final weights and
+The [source comparison](graph-contrast-sources.json) gave both older
+alternatives small gains on all 192 graphs. Those gains shrank on
+the [146 graphs with no matching queries](graph-overlap-sources.json).
+The following changes are relative to the original four-source mix.
+Each interval resamples entire graphs, preserving the pair of seeds.
+
+| Training mix and evaluation set | Seed A | Seed B | Mean change | 95% interval |
+|---|---:|---:|---:|---|
+| 45% Native, all graphs | +.00009 | +.01268 | +.00638 | [−.00015, +.01410] |
+| History and Nine-wide, all graphs | +.00001 | +.01184 | +.00593 | [+.00086, +.01163] |
+| 45% Native, no matches | −.00168 | +.00069 | −.00049 | [−.00409, +.00286] |
+| History and Nine-wide, no matches | +.00051 | +.00075 | +.00063 | [−.00287, +.00438] |
+
+Seed B supplied almost all of the full-panel improvement. The subset
+removes 46 entire graphs and changes their composition, so subtraction
+cannot isolate the effect of copying a label. The [real comparison](source-results.md)
+also favored the original four-source draw on both seeds. The gains here
+alone do not support changing the training mix.
+
+To repeat the check on all three original blends, use the same final weights and
 seeds as in the [real comparison](source-results.md) and the additional
 labels `paper-v2-native45` and `paper-v2-history-nine`, each followed
 by `-a` or `-b`. This asks whether an existing ranking changes on a

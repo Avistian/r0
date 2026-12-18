@@ -97,6 +97,31 @@ Only two multiclass datasets enter the context comparison. The
 categories and context changes affect different sets of queries and can
 interact. Adding the two estimates would double count some information.
 
+## What changed after training only on new graphs?
+
+The [replay of all five predictors](feature-study-full.json) reproduced
+every earlier control value. Both graph-trained seeds suffered when we
+shuffled categories. Having four times as many labeled rows also helped.
+The average effects were smaller than for the original control.
+
+| Change on the two new seeds | Original skill | Changed skill | Drop | 95% interval |
+|---|---:|---:|---:|---|
+| Shuffle categories | .27441 | .08362 | .19079 | [.09831, .29421] |
+| Reduce context | .20764 | .18999 | .01765 | [.00832, .02815] |
+
+Compared with the original control, the paired change in the drop from
+shuffling was −.01161 (95% interval [−.02047, −.00361]).
+For shortening context the change was −.00739 [−.01405, −.00174].
+Both effects went in the same direction for each seed. The control had
+higher scores on intact inputs in both comparisons. On shorter contexts
+the two mixtures were within .00083 of each other.
+
+The graph-only model saw more typed examples during training, yet it
+benefited less from intact categorical associations on this panel.
+The new draw also changed the task frequencies, class balance,
+generating mechanisms and label difficulty. Use the
+[matched mixes](matched-plan.md) to compare recipes at fixed task counts.
+
 ## Local reproduction
 
 Use the checkpoints and development table paths from the

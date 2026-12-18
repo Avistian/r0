@@ -117,6 +117,12 @@ tasks. The [45% Native change](paper-native45-effect.json) varied
 in sign across training seeds. Neither synthetic measure alone is
 a reliable basis for choosing among these runs.
 
+On another [192 graphs from the new generator](graph-holdout.md#comparing-the-original-fixed-source-blends-on-the-new-tasks)
+History and Nine-wide gained .00593 over the control. On the 146 graphs
+where no query input appeared in context, the gain was .00063, with
+a paired interval spanning zero. This third synthetic comparison uses
+the same six trained models.
+
 All six runs beat the simple linear and five-neighbor baselines on average
 on the development panel and benefited from the correct context labels
 on independent synthetic tasks. Each two-seed comparison passed the
