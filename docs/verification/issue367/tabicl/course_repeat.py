@@ -1,0 +1,153 @@
+"""Audit the new selection and its optional two-seed follow-up. Requires only NumPy."""
+
+import argparse
+import csv
+import hashlib
+import io
+import json
+from itertools import combinations
+from pathlib import Path
+
+import course_replay as replay
+import matched_catalog as catalog
+import numpy as np
+
+
+def ranking(grid):
+    return sorted(
+        (k for k in grid if not grid[k]["violations"]),
+        key=lambda k: (-grid[k]["score"], k),
+    )
+
+
+def compare_grid(raw, original, summary):
+    if hashlib.sha256(raw).hexdigest() != summary["grid_sha256"]:
+        raise ValueError("unexpected context grid digest")
+    grid = catalog.checked_rows(raw)
+    sensitivity = catalog.sensitivity(grid)
+    before, after = ranking(original), ranking(grid)
+    key = before[0]
+    if (
+        len(after) != summary["eligible"]
+        or key != summary["originally_selected"]
+        or original[key]["score"] != summary["original_score"]
+        or grid[key]["score"] != summary["replay_score"]
+        or grid[key]["violations"] != summary["replay_violations"]
+        or (after.index(key) + 1 if key in after else None) != summary["replay_rank"]
+        or [dict(key=k, score=grid[k]["score"]) for k in after[:5]] != summary["leaders"]
+    ):
+        raise ValueError("inconsistent ranking of the context-only replay")
+    common = [k for k in before if k in after]
+    return dict(
+        sensitivity=sensitivity,
+        common=len(common),
+        pairs_compared=len(common) * (len(common) - 1) // 2,
+        pairs_reversed=sum(after.index(a) > after.index(b) for a, b in combinations(common, 2)),
+        top_five_shared=len(set(before[:5]) & set(after[:5])),
+        mean_abs_score_change=float(
+            np.mean([abs(grid[k]["score"] - original[k]["score"]) for k in grid])
+        ),
+    )
+
+
+def estimate(tasks, difference):
+    means = {t: difference[tasks == t].mean(0) for t in replay.TASKS}
+    per_seed = np.mean(list(means.values()), axis=0)
+    _, trials = replay.replicates(tasks, difference)
+    return dict(
+        gain=float(per_seed.mean()),
+        per_seed=per_seed.tolist(),
+        task={k: v.tolist() for k, v in means.items()},
+        interval=np.quantile(trials.mean((1, 2)), (0.025, 0.975)).tolist(),
+    )
+
+
+def compare_errors(first, second, name):
+    names, tasks, _, scores = replay.errors(first)
+    data = list(csv.reader(io.StringIO(second.decode("ascii")), strict=True))
+    if (
+        tuple(names) != replay.NAMES
+        or name not in ("search", "blend", "more", "pair")
+        or len(data) != 49
+        or data[0] != ["number", "task", "repeat_a", "repeat_b"]
+        or any(len(row) != 4 or row[:2] != [str(i + 1), tasks[i]] for i, row in enumerate(data[1:]))
+    ):
+        raise ValueError("unexpected repeat rows or seed order")
+    errors = np.asarray([row[2:] for row in data[1:]], dtype=float)
+    if not np.isfinite(errors).all() or errors.min() < 0:
+        raise ValueError("invalid repeat losses")
+    primary = list(csv.reader(io.StringIO(first.decode("ascii")), strict=True))
+    base = np.asarray([[row[2]] for row in primary[1:]], dtype=float)
+    total = base + errors
+    if not np.isfinite(total).all():
+        raise ValueError("repeat errors outside supported range")
+    skill = np.divide(base - errors, total, out=np.zeros_like(total), where=total > 0)
+    vs_control = estimate(tasks, skill - scores[:, names.index("10000")])
+    below = [k for k, v in vs_control["task"].items() if np.mean(v) < -0.02 - 1e-14]
+    return dict(
+        final=estimate(tasks, skill),
+        vs_control=vs_control,
+        vs_original=estimate(tasks, skill - scores[:, names.index(name)]),
+        below_guard=below,
+        repeated_direction=not below and min(vs_control["per_seed"]) > 0,
+    )
+
+
+def confirm(result, measured):
+    for field in ("below_guard", "repeated_direction"):
+        if result[field] != measured["followup"][field]:
+            raise ValueError("different repeat conclusion")
+    for group in ("final", "vs_control", "vs_original"):
+        record = measured["final"] if group == "final" else measured["followup"][group]
+        for field in ("gain", "interval", "per_seed"):
+            np.testing.assert_allclose(result[group][field], record[field], rtol=0, atol=1e-12)
+        for t in replay.TASKS:
+            np.testing.assert_allclose(
+                result[group]["task"][t], record["task"][t], rtol=0, atol=1e-12
+            )
+
+
+def verified(path, digest):
+    data = path.read_bytes()
+    if hashlib.sha256(data).hexdigest() != digest:
+        raise ValueError(f"unexpected digest for {path.name}")
+    return data
+
+
+def run(folder, digest, measured=None):
+    info = json.loads(verified(folder / "context-replay.json", digest))
+    original = catalog.read_export(folder.parent / "catalog", info["original_seal"])
+    raw = b"".join((folder / name).read_bytes() for name in catalog.parts())
+    result = compare_grid(raw, original["rows"], info["search"])
+    print("Selected with context-only randomness", result["sensitivity"]["selected"])
+    print("Number of shared top-five policies", result["top_five_shared"])
+    if measured is None:
+        return
+    study = json.loads(verified(folder / "repeat-results.json", measured))
+    primary = json.loads(verified(folder.parent / "matched-scores.json", study["primary_sha256"]))
+    choice = primary["decision"]["carry_forward"]
+    selection = json.loads(verified(folder / "selection.json", study["repeat_sha256"]))
+    if (
+        choice != study["selected"]
+        or selection["replay_sha256"] != digest
+        or info["original_seal"] != primary["seal"]
+        or selection["source_seal"] != primary["seal"]
+        or {choice + "-repeat"} != set(selection["populations"])
+    ):
+        raise ValueError("wrong repeat, population or original decision")
+    first = verified(folder / "errors.csv", primary["errors_sha256"])
+    second = verified(folder / "repeat-errors.csv", study["errors_sha256"])
+    scores = compare_errors(first, second, choice)
+    confirm(scores, study)
+    print("Original choice", choice)
+    for k in ("final", "vs_control", "vs_original"):
+        print(k, scores[k]["gain"], scores[k]["interval"])
+    print("Repeated direction on both seeds with task guard", scores["repeated_direction"])
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--context-sha256", required=True)
+    parser.add_argument("--results-sha256")
+    args = parser.parse_args()
+    run(Path(__file__).resolve().parent, args.context_sha256, args.results_sha256)

@@ -6,6 +6,11 @@ the minimum conditions. This choice allocates one pair of training
 runs. Only the [fixed comparison on development data](matched-plan.md)
 can decide which training population to take forward.
 
+The original randomization used whole-table digests, including reserved
+synthetic rows. Read the [post-run audit](context-replication-plan.md)
+before reusing the draw. The [archived revisions](archive-pins.md)
+identify the exact generator, training and replay code.
+
 We fixed all four training populations before reading the outcomes
 from either of the new graph-only models. The
 [decision record](recipe-catalog/sealed.json) has SHA-256

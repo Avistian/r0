@@ -1,5 +1,8 @@
 # Can a transformer use the new categorical information?
 
+Use the [historical generator revision](archive-pins.md) for the recorded
+input receipts. Each check verifies the generator's exact source digest.
+
 This development check uses 192 additional synthetic graphs. It tests
 whether the model uses categorical values when predicting new rows.
 It complements the [independent mechanisms](evaluation-mix.md) and

@@ -91,14 +91,8 @@ def sensitivity(grid):
     )
 
 
-def unpack(seal, raw, expected):
-    decision = json.loads(seal)
-    search = decision["search"]
-    if (
-        hashlib.sha256(seal).hexdigest() != expected
-        or hashlib.sha256(raw).hexdigest() != search["grid_sha256"]
-    ):
-        raise ValueError("wrong digest for recipe selection")
+def checked_rows(raw):
+    """Verify all 72 policy addresses, assignments and physical index digests."""
     grid = {}
     unique = set()
     for (name, policy), row in zip(policies(), map(json.loads, raw.splitlines()), strict=True):
@@ -115,6 +109,18 @@ def unpack(seal, raw, expected):
             raise ValueError("unexpected recipe, order, index or table count")
         unique.add(key)
         grid[name] = row
+    return grid
+
+
+def unpack(seal, raw, expected):
+    decision = json.loads(seal)
+    search = decision["search"]
+    if (
+        hashlib.sha256(seal).hexdigest() != expected
+        or hashlib.sha256(raw).hexdigest() != search["grid_sha256"]
+    ):
+        raise ValueError("wrong digest for recipe selection")
+    grid = checked_rows(raw)
     summary = sensitivity(grid)
     selected = grid[summary["selected"]]
     if (

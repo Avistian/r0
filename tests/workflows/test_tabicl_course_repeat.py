@@ -1,0 +1,84 @@
+"""An instructor can replay the follow-up from the public grid and anonymous errors."""
+
+import csv
+import hashlib
+import io
+import json
+import sys
+from importlib import import_module
+from pathlib import Path
+from types import ModuleType
+
+import numpy as np
+import pytest
+
+DOC = Path(__file__).parents[2] / "docs/verification/issue367/tabicl"
+
+
+@pytest.fixture
+def lesson(monkeypatch: pytest.MonkeyPatch) -> ModuleType:
+    monkeypatch.setattr(sys, "path", [str(DOC), *sys.path])
+    return import_module("course_repeat")
+
+
+def test_a_grid_can_be_rechecked_without_assuming_the_old_digest(lesson: ModuleType) -> None:
+    base = DOC / "recipe-catalog"
+    sealed = json.loads((base / "sealed.json").read_bytes())["search"]
+    original = sealed["selected"]
+    raw = b"".join((base / name).read_bytes() for name in lesson.catalog.parts())
+    rows = lesson.catalog.checked_rows(raw)
+    ranked = sorted(rows.values(), key=lambda r: (-r["score"], r["key"]))
+    summary = dict(
+        grid_sha256=sealed["grid_sha256"],
+        originally_selected=original["key"],
+        original_score=original["score"],
+        replay_score=original["score"],
+        replay_rank=1,
+        eligible=72,
+        replay_violations=[],
+        leaders=[dict(key=r["key"], score=r["score"]) for r in ranked[:5]],
+    )
+    result = lesson.compare_grid(raw, rows, summary)
+    assert result["top_five_shared"] == 5
+    assert result["pairs_reversed"] == 0
+    assert result["sensitivity"]["selected"] == original["key"]
+    with pytest.raises(ValueError, match="rank"):
+        lesson.compare_grid(raw, rows, dict(summary, replay_rank=2))
+    broken = raw.replace(b'"score":0.', b'"score":1.', 1)
+    assert raw != broken
+    with pytest.raises(ValueError, match="scoring"):
+        lesson.compare_grid(
+            broken, rows, dict(summary, grid_sha256=hashlib.sha256(broken).hexdigest())
+        )
+    with pytest.raises(ValueError, match="digest"):
+        lesson.compare_grid(raw + b" ", rows, summary)
+
+
+def test_anonymous_repeat_keeps_the_rows_and_seeds_aligned(lesson: ModuleType) -> None:
+    first = io.StringIO()
+    second = io.StringIO()
+    a = csv.writer(first, lineterminator="\n")
+    b = csv.writer(second, lineterminator="\n")
+    columns = [f"{name}_{letter}" for name in lesson.replay.NAMES for letter in "ab"]
+    a.writerow(["number", "task", "constant", "tree", "released", *columns])
+    b.writerow(["number", "task", "repeat_a", "repeat_b"])
+    i = 0
+    for task, count in lesson.replay.TASKS.items():
+        for _ in range(count):
+            i += 1
+            a.writerow([i, task, 1, 1, 1, *([1] * 12)])
+            b.writerow([i, task, 0.5 if task == "binary" else 1, 1])
+    raw = first.getvalue().encode()
+    followup = second.getvalue().encode()
+    result = lesson.compare_errors(raw, followup, "search")
+    np.testing.assert_allclose(result["vs_control"]["per_seed"], [1 / 9, 0])
+    np.testing.assert_allclose(result["vs_original"]["interval"], [1 / 18, 1 / 18])
+    assert not result["repeated_direction"]
+    for bad in (
+        followup.replace(b"1,binary", b"1,regression", 1),
+        followup.replace(b"1,binary", b"2,binary", 1),
+        followup.replace(b"0.5", b"nan", 1),
+        followup.replace(b"repeat_a", b"repeat_b"),
+    ):
+        with pytest.raises(ValueError, match="repeat"):
+            lesson.compare_errors(raw, bad, "search")

@@ -1,0 +1,88 @@
+# Which checkout reproduces each part of the study?
+
+To inspect the decision without any model runs, use the anonymous loss
+table and the [offline exercises](teaching.md). The following steps are
+for replaying locally retained evidence. They require the original
+synthetic bank and receipts. Development predictions also require the
+local evaluation inputs. Keep these out of the training environment.
+
+## Training code
+
+The [retained histories](training-trace.md) record each submission's
+revision. Every continuation of a model uses the same revision as its
+first segment. A seed is an initialization and a training order, so
+always pair models by the seed recorded in their schedules.
+
+| Population | Commit for both seeds |
+|---|---|
+| Original control | `55643782b014c26bebe6be00b9966bcdb5460da6` |
+| All new graphs | `f82c36edadb566b916092193e48933121b97cb49` |
+| Three matched draws and synthetic challenger | `4709674e9abde87801ae41ed57d2423f78995f1e` |
+
+Subsequent code review added [interruption recovery](checkpoint-recovery.md),
+moved clients to public module entry points, shared the class-preserving
+support selection between the learner and tree screen, and isolated the
+upstream CPU random generators. Keep those changes distinct from the
+implementations that produced these scores.
+
+## Replaying a bank with its original checksums
+
+The synthetic selection checks bind exact source files as well as table
+bytes. One consequence is that even a changed import path in a generator
+makes the historical evidence fail verification with the current source.
+Keep the historical code in a separate checkout. Do not edit checksums
+on existing receipts. The following detached checkout includes the
+[context replay](context-replication-plan.md) and matches the generator
+and bank receipts used in this experiment.
+
+```sh
+rev=393ccba1d827f560f35f2d4715e5f8a96fb593c7
+old=$(mktemp -d)
+git worktree add --detach "$old" "$rev"
+test "$(git -C "$old" rev-parse HEAD)" = "$rev"
+DOC=docs/verification/issue367/tabicl
+frozen="$old/$DOC"
+imports="$old/scripts/mixture366:$frozen:$old/src:$old/scripts:$old/scripts/mixture367"
+export OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+```
+
+Use paths from [the synthetic inputs](matched-inputs.md) for `OUT`,
+`S1` and the [search input](matched-search.md) `SOURCE366`, pointing
+to the identity experiment, the four S1
+sources and the historical coverage bank respectively. The authorized
+reader needs the [original decision](recipe-catalog/sealed.json) and
+its preserved local files. The added replay writes to new directories.
+
+```sh
+seal=85e8a6d27ebeb638f5df27b9c85ebafa9f2060d627891fecc5d037d17f458611
+echo "$seal  $OUT/frozen/sealed.json" | sha256sum --check
+measured="$OUT/replay-measurements"
+grid="$OUT/replay-grid"
+for arm in native history nine-wide equal-weight fresh supplement rare wide
+do
+  PYTHONPATH="$imports" python -BPu "$frozen/context_draw.py" \
+    --root "$OUT" --pool "$S1" --arm "$arm" --seal "$seal" --out "$measured"
+done
+PYTHONPATH="$imports" python -BPu "$frozen/context_grid.py" \
+  --root "$OUT" --pool "$S1" --bank "$SOURCE366" --measured "$measured" \
+  --seal "$seal" --out "$grid"
+```
+
+The same historical environment can read the original [192 independent
+synthetic graphs](graph-holdout.md) with `score_graphs.py`. Use the
+interpreter's `-P` option to prevent the calling directory from taking
+precedence over the selected module path. Read a repeat with the current
+code only after verifying its new, separate receipt.
+
+## Check the changes without spending GPU credit
+
+With the pinned upstream prior, repeat slots 0 through 47 using one
+proposal per slot and the same environment variables as the
+[graph trial](graph-training.md). Compare each JSON line after the
+program header and compare all accepted files by byte. The check of
+random-state isolation reproduced **48 proposal records and 19 accepted
+files**. Both parameter and gradient comparisons to the pinned reference
+also reproduced their reports byte for byte, including the deliberately
+perturbed weights. The generator test covers one complete task, width and
+categorical fraction block. The archive checks still need the exact code
+that generated the original files.
