@@ -12,7 +12,7 @@ import torch
 from check_symmetry import columns, recode
 from context_study import read
 from encoding_study import save
-from mixture367 import modal_reference, tabicl_specialists, tabicl_train
+from mixture367 import blend_schedule, modal_reference, tabicl_specialists, tabicl_train
 from mixture367.mixture_schedule import digest
 from mixture367.mixture_validation import constant_error, metric, relative_skill
 from official_reference import no_network
@@ -105,6 +105,16 @@ def describe(rows):
     return out
 
 
+def labels():
+    """Keep the original checkpoints and include both final seeds of every fixed draw."""
+    recipes = ("2500", "10000", "typed", *blend_schedule.VERSIONS)
+    return (
+        "released",
+        *(f"paper-v2-{name}-{letter}" for name in recipes for letter in "ab"),
+        *(f"paper-v2-10000-{letter}-step-2500" for letter in "ab"),
+    )
+
+
 def validate(label, info):
     early = label.endswith("-step-2500")
     condition = label.removeprefix("paper-").removesuffix("-step-2500")
@@ -181,15 +191,7 @@ if __name__ == "__main__":
     parser.add_argument("--root", required=True, type=Path)
     parser.add_argument("--run", required=True, type=Path)
     parser.add_argument("--pool", required=True, type=Path)
-    parser.add_argument(
-        "--label",
-        choices=[
-            "released",
-            *(f"paper-v2-{s}-{letter}" for s in (2500, 10000, "typed") for letter in "ab"),
-            *(f"paper-v2-10000-{letter}-step-2500" for letter in "ab"),
-        ],
-        required=True,
-    )
+    parser.add_argument("--label", choices=labels(), required=True)
     parser.add_argument("--out", required=True, type=Path)
     args = parser.parse_args()
     torch.set_num_threads(1)

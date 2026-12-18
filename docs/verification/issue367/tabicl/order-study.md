@@ -118,3 +118,35 @@ sum of absolute changes across classes. Regression movement is the
 mean absolute change divided by the original target scale. The check
 covers one transformation of each type per table. It cannot certify
 invariance for all permutations.
+
+## Extend the check to corrected recipes
+
+We added this diagnostic after seeing the original results and three
+new halfway comparisons. Apply the same transformations and queries
+to both final predictors of each corrected recipe. For each task and
+seed report how often the predicted class changes and how far the
+probabilities move. For regression report movement relative to the
+target scale. The table order, seeds for the transformations and
+block 94 stay fixed. They are part of the training monitor. Keep the
+[development ranking](matched-plan.md) independent of these results.
+
+With the same environment as above, supply the final exported run
+folders and the original source pools for the monitoring examples.
+The [script](order_study.py) verifies the saved model fingerprint,
+schedule, step count and the original validation means on all twelve
+task and source combinations before saving each result.
+
+```bash
+set -euo pipefail
+for mix in typed blend more pair search
+do
+  for seed in a b
+  do
+    label="paper-v2-$mix-$seed"
+    run="$(dirname "$OUT")/$label"
+    while test -d "$run/continuation"; do run="$run/continuation"; done
+    python "$doc/order_study.py" --root "$OUT" --pool "$S1" \
+      --run "$run" --label "$label" --out "$OUT/order-$label.json"
+  done
+done
+```
