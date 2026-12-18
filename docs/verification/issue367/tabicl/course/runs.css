@@ -1,0 +1,29 @@
+#effectPlot{margin:1rem 0 1.6rem}
+.changeRun{--direction:var(--blue);padding:.36rem 0}
+.changeRun.gain{--direction:var(--teal)}
+.changeRun.loss{--direction:var(--orange)}
+.changeTitle{display:flex;flex-wrap:wrap;justify-content:space-between;font-size:.92rem;gap:.12rem 1rem}
+.changeTitle span,.effectRuler{font-variant-numeric:tabular-nums}
+.changeTitle span{color:var(--direction)}
+.changeStrip,.effectRuler{position:relative}
+.changeStrip{height:1.55rem;background:linear-gradient(transparent 49%,var(--mesh) 49%,var(--mesh) 54%,transparent 54%)}
+.changeStrip>*{position:absolute;background:var(--direction);top:50%;transform:translateY(-50%)}
+.changeStrip i{height:100%;width:1px;background:var(--quiet)}
+.changeStrip span{height:.18rem}
+.changeStrip b{width:.72rem;height:.72rem;border-radius:50%;transform:translate(-50%,-50%)}
+.effectRuler{font-size:.77rem;display:flex;justify-content:space-between;color:var(--quiet)}
+.effectRuler span:nth-child(2){position:absolute;transform:translateX(-50%)}
+#resources td{white-space:nowrap}
+#resources .numbers thead th{overflow-wrap:normal}
+@media screen and (max-width:515px){
+  .changeTitle{display:grid;font-size:.87rem}
+  #resources th:first-child{width:auto}
+}
+@media print{
+  #effectPlot{margin-block:.65rem}
+  .changeRun{padding:.2rem 0}
+  .changeStrip{height:1rem}
+  .changeTitle{font-size:10pt}
+  #resources .numbers th,#resources .numbers td{padding-block:.31rem}
+  #resources .finding{margin:1rem 0}
+}

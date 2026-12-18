@@ -143,7 +143,16 @@ def check_outcomes(data, result):
                 raise ValueError("different control metrics")
 
 
-def build(folder, *, catalog=None, seal=None, coverage=None, outcomes=None, study_digest=None):
+def build(
+    folder,
+    *,
+    catalog=None,
+    seal=None,
+    coverage=None,
+    outcomes=None,
+    study_digest=None,
+    histories=None,
+):
     if (outcomes is None) != (study_digest is None):
         raise ValueError("provide outcome directory with study digest")
     if outcomes is not None and catalog is None:
@@ -199,6 +208,13 @@ def build(folder, *, catalog=None, seal=None, coverage=None, outcomes=None, stud
             "<strong>The first decision</strong>",
             '<strong id="coverChoice">Decision after six mixtures</strong><p id="coverReason"></p>',
         )
+    if histories is not None:
+        import course_runs
+
+        data["runs"] = course_runs.load(histories, data["files"], data.get("outcomes"))
+        chapters.append(content(source / "runs.html.in"))
+        scripts.append(content(source / "runs.js"))
+        styles.append(content(source / "runs.css"))
     chapters.append(content(source / "credits.html.in"))
     body = "\n".join([title, *chapters])
     replacements = {
@@ -222,6 +238,7 @@ if __name__ == "__main__":
     ap.add_argument("--seal")
     ap.add_argument("--coverage", type=Path)
     ap.add_argument("--outcomes", type=Path)
+    ap.add_argument("--histories", type=Path)
     ap.add_argument("--study-digest")
     ap.add_argument("--out", type=Path, required=True)
     args = ap.parse_args()
@@ -231,6 +248,7 @@ if __name__ == "__main__":
         seal=args.seal,
         coverage=args.coverage,
         outcomes=args.outcomes,
+        histories=args.histories,
         study_digest=args.study_digest,
     )
     with args.out.open("x", encoding="utf-8") as f:

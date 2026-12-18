@@ -83,3 +83,48 @@ def test_replay_requires_the_entire_trajectory(study: ModuleType) -> None:
     short = dict(run, reservations=run["reservations"][:-1])
     with pytest.raises(ValueError, match="exports"):
         study.check_run(short, "typed", "a")
+
+
+def test_course_distinguishes_transfer_tests_and_reuses_linked_histories(study: ModuleType) -> None:
+    files: dict[str, str] = {}
+    loaded = study.load(DOC, files)
+    assert loaded["combined"]["attempts"] == 34
+    assert loaded["combined"]["partial"] == 5
+    assert loaded["transfer"]["same"]["change"] == pytest.approx(0.01067501)
+    assert loaded["transfer"]["unseen"]["change"] == pytest.approx(0.00686616)
+    assert loaded["transfer"]["other"]["change"] == pytest.approx(-0.03421577)
+    assert loaded["transfer"]["real"]["change"] == pytest.approx(-0.01126875)
+    assert len(files) == 11
+    evidence = json.loads((DOC / "paper-typed-effect.json").read_bytes())
+    study.linked(loaded, evidence["reports"], ("10000", "typed"))
+    evidence["reports"]["paper-v2-typed-a"]["training"] = "0" * 64
+    with pytest.raises(ValueError, match="training identity"):
+        study.linked(loaded, evidence["reports"], ("10000", "typed"))
+    with pytest.raises(ValueError, match="reports"):
+        study.linked(loaded, {"released": {}}, ("typed",))
+
+
+def test_course_uses_the_same_held_graphs_for_both_subsets(study: ModuleType) -> None:
+    full, subset, effects = [
+        json.loads((DOC / f"{name}.json").read_bytes())
+        for name in ("graph-contrast-typed", "graph-overlap-typed", "paper-typed-effect")
+    ]
+    with pytest.raises(ValueError, match="different graphs"):
+        study.transfer(full, dict(subset, reports={}), effects)
+    with pytest.raises(ValueError, match="different graphs"):
+        study.transfer(full, dict(subset, receipt_sha256="changed"), effects)
+    with pytest.raises(ValueError, match="development"):
+        study.transfer(full, subset, dict(effects, frozen_primary=True))
+    effects["development_effects"]["10000"]["gain"] = 0.1
+    with pytest.raises(ValueError, match="paired"):
+        study.transfer(full, subset, effects)
+
+
+def test_course_accounting_stays_offline_and_auditable(study: ModuleType) -> None:
+    book = import_module("course_book")
+    html = book.build(DOC, histories=DOC)
+    for check in ('id="transfer"', 'id="resources"', "paper-v2-typed-b-learning-10000.json"):
+        assert check in html
+    assert "evidence_key" not in html
+    assert "fc-" not in html
+    assert 'id="resources"' not in book.build(DOC)

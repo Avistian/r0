@@ -1,0 +1,28 @@
+<section class="leaf" id="transfer">
+<div class="kicker"><span>Case study · Transfer</span><span>Same models, different tests</span></div>
+<h2>How can the model improve and still fall behind?</h2>
+<p class="intro">Train on the new graphs alone. Compare with the original four-source mix after 10,000 updates on each seed. The two predictors in each comparison saw the same evaluation inputs. Only the test panel changes across rows.</p>
+<figure>
+<figcaption><strong>Change in skill after replacing the training mix</strong><span>Graph-only minus control · points are means · lines show paired 95% intervals</span></figcaption>
+<div id="effectPlot"></div>
+<p class="caption">Positive values favor graph-only training. We resampled datasets by task and kept the two training seeds paired. These intervals describe individual contrasts. The full decision also checks all 15 pairwise comparisons together.</p>
+</figure>
+<div class="finding"><strong id="contrastMessage"></strong><p id="repetitionMessage"></p></div>
+<h3>Choose the test that answers the question</h3>
+<p>Additional graphs test whether the predictor can learn new instances of the same generator. Independent mechanisms test different relationships. The development panel tests transfer to real tables. Treat the second row as a subset of the first. Never average these four rows together.</p>
+<p class="small">All panels here are for development. The improvement on the first panel would have been a poor reason to replace the control. The exercise also cannot tell us how a larger model trained longer would rank the same recipes.</p>
+</section>
+<section class="leaf" id="resources">
+<div class="kicker"><span>Case study · Resources</span><span>Two seeds per row</span></div>
+<h2>How much training did we buy?</h2>
+<p class="intro" id="attemptSummary"></p>
+<figure>
+<figcaption><strong>All 10,000-update comparisons in this report</strong><span>Views per second and peak GPU allocation use segments with verified exports.</span></figcaption>
+<table class="numbers tight"><thead><tr><th>Training data</th><th>Tries</th><th>Views/s</th><th>GiB</th><th>Limit</th></tr></thead><tbody id="budgetRows"></tbody></table>
+<p class="caption">Tries include reserved attempts that failed before training. The limit sums the maximum USD charge reserved for each attempt. We count the original control once across both experiments. Earlier short probes and CPU experiments are outside this table.</p>
+</figure>
+<div class="finding"><strong id="retainedSummary"></strong><p id="throughputNote"></p></div>
+<h3>Work one interruption by hand</h3>
+<p>The last progress message before the first graph-only interruption reported update 880. The last saved checkpoint was at 500. Resuming at 500 repeated at least 380 updates. Counting those twice would overstate what the predictor retained.</p>
+<p class="small">Each reservation was below $2. Its unused balance still counted toward the limit. The amounts above describe the comparison runs. Provider invoices and the running cap for the entire project are separate records.</p>
+</section>

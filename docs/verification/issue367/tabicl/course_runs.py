@@ -131,6 +131,82 @@ def resources(root, names=ALL):
     )
 
 
+def linked(record, reports, names):
+    required = {f"paper-v2-{name}-{letter}" for name in names for letter in SEEDS}
+    if set(reports) - {"released"} != required:
+        raise ValueError("unexpected set of paired reports")
+    for run in required:
+        if record["hashes"][run + "-learning-10000.json"] != reports[run]["training"]:
+            raise ValueError("inconsistent training identity")
+
+
+def paired(trial, count):
+    point = trial.get("mean", trial.get("gain"))
+    seeds = trial["per_seed"]
+    a, b = trial["interval"]
+    if (
+        trial.get("tables", count) != count
+        or len(seeds) != 2
+        or not -2 <= a <= b <= 2
+        or not all(-2 <= v <= 2 for v in seeds)
+        or not math.isclose(sum(seeds) / 2, point, abs_tol=0.00000002)
+    ):
+        raise ValueError("inconsistent paired effects")
+    return dict(count=count, change=point, seeds=seeds, interval=[a, b])
+
+
+def transfer(full, subset, effects):
+    if (
+        not all(r["diagnostic_only"] is True for r in (full, subset, effects))
+        or any(r["split"] != "synthetic development" for r in (full, subset))
+        or effects["split"] != "development"
+        or effects["frozen_primary"] is not None
+        or effects["scale"] != "paper"
+        or effects["seeds"] != list(SEEDS.values())
+        or effects["candidate"] != "typed"
+        or effects["control"] != "10000"
+    ):
+        raise ValueError("expected paired development analysis")
+    if (
+        set(full["reports"]) != {"released", *effects["reports"]}
+        or full["reports"] != subset["reports"]
+        or full["receipt_sha256"] != subset["receipt_sha256"]
+    ):
+        raise ValueError("compared different graphs")
+    key = "paper-v2-typed-minus-10000"
+    return dict(
+        same=paired(full["paired"][key]["overall"], 192),
+        unseen=paired(
+            subset["paired"][key]["no_matches"], subset["groups"]["no_matches"]["tables"]
+        ),
+        other=paired(effects["independent_mechanisms"], 192),
+        real=paired(effects["development_effects"]["10000"], 48),
+    )
+
+
+def load(folder, files, measured=None):
+    """Build the teaching appendix without reading any private predictions or provider IDs."""
+
+    def read(name):
+        raw = (folder / name).read_bytes()
+        files[name] = hashlib.sha256(raw).hexdigest()
+        return json.loads(raw)
+
+    results = resources(folder, ALL if measured is not None else (*EARLY, "typed"))
+    files.update(results["hashes"])
+    effects = read("paper-typed-effect.json")
+    linked(results, effects["reports"], ("10000", "typed"))
+    results["transfer"] = transfer(
+        read("graph-contrast-typed.json"), read("graph-overlap-typed.json"), effects
+    )
+    if measured is not None:
+        linked(results, measured["reports"], ("10000", *NEW))
+        contrast = measured["decision"]["scores"]["typed"]["vs_control"]["gain"]
+        if not math.isclose(contrast, results["transfer"]["real"]["change"], abs_tol=1e-8):
+            raise ValueError("different development effect for all graphs")
+    return results
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--root", type=Path, required=True)
