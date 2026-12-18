@@ -103,6 +103,21 @@ def failed_submissions(run, entries, plan, seen):
     return failures
 
 
+def zero_restart(folder, audit, raw, initial):
+    """Check that the charged attempt saved only the verified initial weights and history."""
+    manifest = read(folder / "manifest.json")
+    if (
+        folder.name != "interrupted"
+        or "continuation" in audit
+        or not read(folder.parent / "call.json")["call_id"].startswith("fc-")
+        or (folder / "audit.json").read_bytes() != raw
+        or set(manifest) != {"audit.json", "schedule.json", "checkpoint.pt", "metrics.jsonl"}
+        or any(reference_resume.digest(folder / name) != v for name, v in manifest.items())
+        or reference_resume.check_state(folder, audit, 0) != initial
+    ):
+        raise ValueError("unverified initial checkpoint for restart")
+
+
 def study(root, ledger, condition, stop):
     settings = modal_reference.spec(condition)
     if stop <= 0 or stop > settings["steps"] or stop % settings["segment_steps"]:
@@ -152,6 +167,23 @@ def study(root, ledger, condition, stop):
         events = list(map(json.loads, (folder / "metrics.jsonl").read_text().splitlines()))
         step = events[-1]["step"]
         span = plan["segment"]
+        if not planned and step == 0 and not prior and span["start_step"] == 0:
+            trajectory(events, [], settings, inputs["training_counts"], 0)
+            zero_restart(folder, audit, raw, start(root, letter, settings, events[0]))
+            receipts.append(
+                dict(
+                    revision=revision,
+                    start=0,
+                    end=0,
+                    planned=False,
+                    initial_only=True,
+                    modeled_usd=plan["modeled_usd"],
+                )
+            )
+            # The next reservation starts from the same verified preflight and seed.
+            expected = audit
+            run = run / "continuation"
+            continue
         if not span["start_step"] < step <= span["end_step"] <= stop:
             raise ValueError("invalid or unproductive reservation")
         curve = trajectory(events, prior, settings, inputs["training_counts"], step)
