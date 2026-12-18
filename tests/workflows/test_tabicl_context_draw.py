@@ -118,6 +118,29 @@ def test_rejects_non_context_rows(study: ModuleType) -> None:
     assert a != study.selection_key(x[:3072], y[:3072], 1, 0)
 
 
+def test_completed_prefix_and_appended_rows_match_uninterrupted_pass(
+    study: ModuleType, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    directory = tmp_path / "bank" / "native"
+    directory.mkdir(parents=True)
+    sources: list[object] = []
+    for i in range(3):
+        record = payload(directory, i, feature=i == 1, target=i == 2)
+        obs = study.base_observation(directory, record)
+        sources.append(study.supply.Option("native", None, "original", obs, obs["quality"], None))
+    monkeypatch.setattr(study, "checked_bank", Mock(return_value=sources))
+    first, second = tmp_path / "first", tmp_path / "second"
+    study.run(tmp_path, tmp_path, "native", "fixed", first)
+    original = first / "native"
+    resumed = second / "native"
+    resumed.mkdir(parents=True)
+    prefix = (original / "rows.jsonl").read_bytes().splitlines(keepends=True)[:3]
+    (resumed / "rows.jsonl").write_bytes(b"".join(prefix))
+    study.run(tmp_path, tmp_path, "native", "fixed", second)
+    for name in ("rows.jsonl", "receipt.json"):
+        assert (resumed / name).read_bytes() == (original / name).read_bytes()
+
+
 def test_mask_replay_uses_original_labeled_rows_and_preserves_audit_hash(
     study: ModuleType, tmp_path: Path
 ) -> None:

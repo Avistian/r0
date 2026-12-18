@@ -58,6 +58,12 @@ def estimate(tasks, difference):
         gain=float(per_seed.mean()),
         per_seed=per_seed.tolist(),
         task={k: v.tolist() for k, v in means.items()},
+        task_intervals={
+            t: np.quantile(trials[:, i].mean(1), (0.025, 0.975)).tolist()
+            for i, t in enumerate(replay.TASKS)
+        },
+        wins_each_seed=(difference > 0).sum(axis=0).tolist(),
+        wins_every_seed=int(np.all(difference > 0, axis=1).sum()),
         interval=np.quantile(trials.mean((1, 2)), (0.025, 0.975)).tolist(),
     )
 
@@ -101,9 +107,15 @@ def confirm(result, measured):
         record = measured["final"] if group == "final" else measured["followup"][group]
         for field in ("gain", "interval", "per_seed"):
             np.testing.assert_allclose(result[group][field], record[field], rtol=0, atol=1e-12)
+        for field in ("wins_each_seed", "wins_every_seed"):
+            if result[group][field] != record[field]:
+                raise ValueError("different repeat dataset counts")
         for t in replay.TASKS:
             np.testing.assert_allclose(
                 result[group]["task"][t], record["task"][t], rtol=0, atol=1e-12
+            )
+            np.testing.assert_allclose(
+                result[group]["task_intervals"][t], record["task_intervals"][t], rtol=0, atol=1e-12
             )
 
 
@@ -149,6 +161,7 @@ def check_link(primary, expected, study, info, overlap):
         choice = "original_policy"
     if (
         info["overlap"][choice] != overlap
+        or overlap["same_position"] == 10000
         or not 0 <= overlap["same_position"] <= overlap["files"] <= overlap["sources"] <= 10000
     ):
         raise ValueError("different overlap with the original draw")
@@ -163,11 +176,11 @@ def load_grid(folder, digest, original=None):
         raise ValueError("different original recipe catalog")
     raw = b"".join((folder / name).read_bytes() for name in catalog.parts())
     result = compare_grid(raw, original["rows"], info["search"])
-    return info, catalog.checked_rows(raw), result
+    return info, catalog.checked_rows(raw), result, original["decision"]["populations"]
 
 
 def load_pair(folder, digest, grid, study, primary, expected, errors):
-    info, rows, result = grid
+    info, rows, result, initial = grid
     choice = primary["decision"]["carry_forward"]
     selection = json.loads(verified(folder / "selection.json", study["repeat_sha256"]))
     overlap = check_link(primary, expected, study, info, selection["overlap"])
@@ -182,6 +195,11 @@ def load_pair(folder, digest, grid, study, primary, expected, errors):
         raise ValueError("wrong repeat, population or original decision")
     first = verified(errors, primary["errors_sha256"])
     index = selection["populations"][choice + "-repeat"]["index_sha256"]
+    if (
+        selection["prior_index"] != initial[choice]["index_sha256"]
+        or selection["prior_index"] == index
+    ):
+        raise ValueError("expected a changed index relative to the original policy")
     check_choice(replay.analyze(first), primary["decision"], info, rows, index)
     publication = json.loads((folder / "verification.json").read_bytes())
     if (

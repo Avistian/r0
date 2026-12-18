@@ -1,5 +1,7 @@
 """Repeating one policy is a paired diagnostic. All twelve primary scores stay fixed."""
 
+import hashlib
+import json
 import sys
 from importlib import import_module
 from itertools import combinations
@@ -44,6 +46,34 @@ def test_only_the_preregistered_decision_can_be_repeated(followup: ModuleType) -
     ):
         with pytest.raises(ValueError, match="complete primary"):
             followup.choice(bad, "abc")
+
+
+def test_secondary_analysis_requires_the_original_loss_table_and_study(
+    followup: ModuleType, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    errors = tmp_path / "matched-scores.csv"
+    errors.write_bytes(b"losses")
+    report = tmp_path / "matched-scores.json"
+    checksum = hashlib.sha256(errors.read_bytes()).hexdigest()
+    full = dict(errors_sha256=checksum, decision="choice")
+    report.write_text(json.dumps(full))
+    expected = hashlib.sha256(report.read_bytes()).hexdigest()
+    receipt = tmp_path / "repeat-decision.json"
+    receipt.write_text(json.dumps(dict(primary=expected, errors=checksum)))
+    monkeypatch.setattr(
+        import_module("mixture367.typed_remote"),
+        "REPEAT_DECISION_SHA256",
+        hashlib.sha256(receipt.read_bytes()).hexdigest(),
+    )
+    assert followup.verified_primary(tmp_path, tmp_path, expected) == full
+    errors.write_bytes(b"changed")
+    with pytest.raises(ValueError, match="primary"):
+        followup.verified_primary(tmp_path, tmp_path, expected)
+    errors.write_bytes(b"losses")
+    report.write_text(json.dumps(dict(decision="choice")))
+    replacement = hashlib.sha256(report.read_bytes()).hexdigest()
+    with pytest.raises(ValueError, match="primary"):
+        followup.verified_primary(tmp_path, tmp_path, replacement)
 
 
 def test_a_positive_mean_alone_is_insufficient(followup: ModuleType) -> None:

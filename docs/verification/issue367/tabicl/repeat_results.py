@@ -16,6 +16,7 @@ import numpy as np
 from compare_reference import estimate
 from context_study import read
 from encoding_study import skill
+from mixture367 import typed_remote
 from official_reference import no_network
 from paper_learning import SEEDS
 
@@ -63,11 +64,22 @@ def errors(rows, actual, repeat):
     return output.getvalue().encode("ascii")
 
 
-def evaluate(args):
-    raw = (args.root / "matched-scores.json").read_bytes()
-    if hashlib.sha256(raw).hexdigest() != args.study:
+def verified_primary(root, repeat, expected):
+    registration = typed_remote.read_decision(repeat)
+    raw = (root / "matched-scores.json").read_bytes()
+    errors = (root / "matched-scores.csv").read_bytes()
+    if (
+        hashlib.sha256(raw).hexdigest() != expected
+        or registration["primary"] != expected
+        or hashlib.sha256(errors).hexdigest() != registration["errors"]
+        or json.loads(raw).get("errors_sha256") != registration["errors"]
+    ):
         raise ValueError("unexpected primary study")
-    report = json.loads(raw)
+    return json.loads(raw)
+
+
+def evaluate(args):
+    report = verified_primary(args.root, args.repeat, args.study)
     mix = choice(report, args.seal)
     repeat = mix + "-repeat"
     names = (rank.CONTROL, mix, repeat)

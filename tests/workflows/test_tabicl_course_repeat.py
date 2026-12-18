@@ -74,6 +74,17 @@ def test_anonymous_repeat_keeps_the_rows_and_seeds_aligned(lesson: ModuleType) -
     np.testing.assert_allclose(result["vs_control"]["per_seed"], [1 / 9, 0])
     np.testing.assert_allclose(result["vs_original"]["interval"], [1 / 18, 1 / 18])
     assert not result["repeated_direction"]
+    measured = dict(final=result["final"], followup=result)
+    lesson.confirm(result, measured)
+    actual = result["vs_control"]
+    np.testing.assert_allclose(actual["task_intervals"]["binary"], [1 / 6, 1 / 6])
+    for changed in (
+        dict(actual, task_intervals={**actual["task_intervals"], "binary": [0, 1]}),
+        dict(actual, wins_every_seed=1),
+    ):
+        fake = dict(measured, followup=dict(result, vs_control=changed))
+        with pytest.raises((AssertionError, ValueError)):
+            lesson.confirm(result, fake)
     for bad in (
         followup.replace(b"1,binary", b"1,regression", 1),
         followup.replace(b"1,binary", b"2,binary", 1),
@@ -142,7 +153,8 @@ def test_reader_binds_the_original_policy_if_the_synthetic_winner_changed(
             lesson.check_link(primary, "primary", dict(study, **changed), info, first)
     info = dict(info, search=dict(originally_selected="first", leaders=[dict(key="first")]))
     assert lesson.check_link(primary, "primary", study, info, other) == other
-    for bad in (dict(first, sources=1), dict(first, files=0), dict(first, same_position=-1)):
+    same = dict(sources=10000, files=10000, same_position=10000)
+    for bad in (dict(first, sources=1), dict(first, files=0), dict(first, same_position=-1), same):
         different = dict(info, overlap=dict(search=bad))
         with pytest.raises(ValueError, match="overlap"):
             lesson.check_link(primary, "primary", study, different, bad)
