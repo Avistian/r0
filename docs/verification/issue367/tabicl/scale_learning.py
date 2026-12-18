@@ -12,6 +12,19 @@ from mixture367 import modal_reference, reference_resume, tabicl_train
 from paper_learning import SEEDS, comparable, start
 from verify_capacity import validation_steps
 
+# Independent native and vectorized FP32 starting weights, reproduced by
+# replay_initial.py from the two seeds without loading either checkpoint.
+INITIAL = {
+    36701: (
+        "7b5fe70c6ed5a862102cec730b24b1081c874fb08f3e5e5053716f7286dd28a9",
+        "df93b371c2635bb38340f12002f1a508abbad79cc68f66a81a46f294f7964452",
+    ),
+    36702: (
+        "b4b592393c562e9637f4f810c45be882bece8f1fbcf5f07b0260d72d1cbc9f30",
+        "55b0fdb1ec07ce529f2c64be59bf837c711eee8d868786c79c5c744cc4852a94",
+    ),
+}
+
 
 def tag(condition, step):
     base = f"paper-{condition}"
@@ -113,9 +126,24 @@ def zero_restart(folder, audit, raw, initial):
         or (folder / "audit.json").read_bytes() != raw
         or set(manifest) != {"audit.json", "schedule.json", "checkpoint.pt", "metrics.jsonl"}
         or any(reference_resume.digest(folder / name) != v for name, v in manifest.items())
-        or reference_resume.check_state(folder, audit, 0) != initial
     ):
         raise ValueError("unverified initial checkpoint for restart")
+    saved = reference_resume.check_state(folder, audit, 0)
+    if saved != initial and (initial, saved) != INITIAL.get(audit.get("spec", {}).get("seed")):
+        raise ValueError("unverified initial weights for restart")
+    return saved
+
+
+def check_retained(run, prior, events, parent, child):
+    """A preemption before the next checkpoint must leave the entire parent intact."""
+    if (
+        not read(run / "call.json")["call_id"].startswith("fc-")
+        or events != prior
+        or not prior
+        or prior[-1]["step"] != parent["step"]
+        or any(parent[k] != child[k] for k in ("files", "fingerprint", "step"))
+    ):
+        raise ValueError("unverified retained checkpoint after preemption")
 
 
 def study(root, ledger, condition, stop):
@@ -167,9 +195,11 @@ def study(root, ledger, condition, stop):
         events = list(map(json.loads, (folder / "metrics.jsonl").read_text().splitlines()))
         step = events[-1]["step"]
         span = plan["segment"]
-        if not planned and step == 0 and not prior and span["start_step"] == 0:
+        if not planned and step == 0 and span["start_step"] == 0:
+            if prior and events != prior:
+                raise ValueError("different initial history")
             trajectory(events, [], settings, inputs["training_counts"], 0)
-            zero_restart(folder, audit, raw, start(root, letter, settings, events[0]))
+            saved = zero_restart(folder, audit, raw, start(root, letter, settings, events[0]))
             receipts.append(
                 dict(
                     revision=revision,
@@ -177,11 +207,29 @@ def study(root, ledger, condition, stop):
                     end=0,
                     planned=False,
                     initial_only=True,
+                    initial_checkpoint=saved,
                     modeled_usd=plan["modeled_usd"],
                 )
             )
             # The next reservation starts from the same verified preflight and seed.
             expected = audit
+            prior = events
+            run = run / "continuation"
+            continue
+        if not planned and 0 < step == span["start_step"] < span["end_step"] <= stop:
+            # prepare verifies the ledger, manifest and actual checkpoint before comparison.
+            expected = reference_resume.prepare(run, ledger, settings)
+            check_retained(run, prior, events, audit["continuation"], expected["continuation"])
+            receipts.append(
+                dict(
+                    revision=revision,
+                    start=step,
+                    end=step,
+                    planned=False,
+                    retained_only=True,
+                    modeled_usd=plan["modeled_usd"],
+                )
+            )
             run = run / "continuation"
             continue
         if not span["start_step"] < step <= span["end_step"] <= stop:

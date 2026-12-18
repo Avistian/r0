@@ -366,7 +366,9 @@ def worker(expected):
     # the parent plan and loads its model, optimizer and history together.
     guard = {}
     if "graph_index" in settings:
-        guard["before_interval"] = typed_remote.interval_guard(deadline, time.monotonic)
+        guard["before_interval"] = typed_remote.interval_guard(
+            deadline, time.monotonic, export_start=end - settings["interval"]
+        )
     try:
         net = tabicl_train.run(
             pool,

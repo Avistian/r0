@@ -40,6 +40,14 @@ def required(spec, step):
     return names
 
 
+def restore_optimizer(optimizer, state, step):
+    if step == 0 and (
+        state.get("extensions") != [] or state["optimizer"] != optimizer.state_dict()
+    ):
+        raise ValueError("the initial checkpoint has an extension or a changed optimizer")
+    optimizer.load_state_dict(state["optimizer"])
+
+
 def check_state(folder, audit, step):
     import torch
 
@@ -73,7 +81,7 @@ def check_state(folder, audit, step):
     net.load_state_dict(state["model"])
     if tabicl_train.model.weight_fingerprint(net) != state["fingerprint"]:
         raise ValueError("different parent weights")
-    tabicl_optimization.build(net, spec).load_state_dict(state["optimizer"])
+    restore_optimizer(tabicl_optimization.build(net, spec), state, step)
     snapshot = spec.get("snapshot_step")
     if snapshot and step >= snapshot:
         [event] = [row for row in history if row["step"] == snapshot]

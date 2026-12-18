@@ -65,6 +65,28 @@ def test_a_slow_interval_alone_does_not_stop_a_continuation(
     assert clock.call_count == 7
 
 
+def test_leave_time_for_the_boundary_export_after_a_variable_interval(
+    launch: tuple[ModuleType, ModuleType, Path],
+) -> None:
+    _, typed, _ = launch
+    before = typed.interval_guard(1800, Mock(side_effect=[1300, 1420, 1610]), export_start=4500)
+    before(3500)
+    before(4000)
+    # 190 seconds remains. The fastest recent interval was 120 seconds,
+    # but repeating the last one would leave no time for an inference export.
+    with pytest.raises(typed.SegmentPause):
+        before(4500)
+    short = typed.interval_guard(1800, Mock(side_effect=[1410, 1600]), export_start=9500)
+    short(9000)
+    with pytest.raises(typed.SegmentPause):
+        short(9500)
+    ready = typed.interval_guard(1800, Mock(side_effect=[1250, 1420, 1580]), export_start=9500)
+    for step in (8500, 9000, 9500):
+        ready(step)
+    # A reservation starting at the last interval must always be able to proceed.
+    typed.interval_guard(1800, Mock(return_value=100), export_start=9500)(9500)
+
+
 def test_worker_keeps_hard_alarm_and_never_promotes_a_pause_to_a_measurement(
     launch: tuple[ModuleType, ModuleType, Path],
     monkeypatch: pytest.MonkeyPatch,
@@ -94,6 +116,7 @@ def test_worker_keeps_hard_alarm_and_never_promotes_a_pause_to_a_measurement(
     assert alarm.call_args_list == [call(1800), call(0)]
     stage.assert_called_once_with(Path("staged"), data)
     assert run.call_args.kwargs["before_interval"] is guard.return_value
+    assert guard.call_args.kwargs["export_start"] == 4500
     assert run.call_args.kwargs["stop"] == 5000
     assert "paused retaining checkpoint" in capsys.readouterr().out
     export.assert_not_called()

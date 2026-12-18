@@ -16,7 +16,7 @@ class SegmentPause(Exception):
     """Keep the last resumable checkpoint when the next interval is unlikely to fit."""
 
 
-def interval_guard(deadline, clock):
+def interval_guard(deadline, clock, *, export_start=None):
     """Time complete intervals including validation and saving, excluding initialization."""
     last = None
     times = []
@@ -37,6 +37,14 @@ def interval_guard(deadline, clock):
         )
         if len(times) >= 2 and fastest is not None and remaining < fastest:
             raise SegmentPause
+        if completed == export_start and times:
+            # A checkpoint at the segment boundary without its inference export
+            # cannot establish the comparison. Allow for a recent slow interval
+            # and leave twenty seconds to write the two predictors.
+            required = max(times[-2:]) + 20
+            if remaining < required:
+                print(f"stage=training export_interval_seconds={required:.1f}", flush=True)
+                raise SegmentPause
 
     return before
 
