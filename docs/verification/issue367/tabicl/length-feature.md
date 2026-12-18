@@ -66,3 +66,19 @@ done
 python "$doc/context_scale.py" --root "$OUT" --part stress \
   --out "$OUT/fixed-feature-stress.json"
 ```
+
+## Does the length feature explain the gap on real development data?
+
+Keep all of the original labels visible. Change only the length value
+used by the attention scale to 768. On the [48 development datasets](fixed-feature-dev.json)
+the average change was +.00064 with paired 95% interval [−.00080,
++.00195]. Seed A changed from .34280 to .34421 and B from .34322 to
+.34310. Binary and multiclass skill rose slightly on both seeds and
+regression skill fell on both. This intervention leaves most of the
+.08924 gap to the reference. It also hurts at shorter contexts, so the
+regular length calculation stays in the model.
+
+To repeat, use the same commands as above with `--part dev` and
+`--tables "$TABLES"` for both model runs. Use `--part dev`,
+`--reference "$BASE/reference.json"` and
+`--out "$OUT/fixed-feature-dev.json"` for the final paired comparison.

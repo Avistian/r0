@@ -174,3 +174,38 @@ the strength of individual features. It cannot measure a training effect.
 ```bash
 python "$doc/graph_controls.py" --root "$OUT" --out "$OUT/graph-controls.json"
 ```
+
+## Comparing the original fixed source blends on the new tasks
+
+The four-source transformer trained on the original files scored
+[.40644 overall](graph-contrast-base.json), .41126 on seed A and .40162
+on B. On the 144 graphs with categorical features, its mean was .41438.
+Shuffling categorical query values reduced skill by .27907. Using typed
+values instead of raw integer codes changed skill by −.00688, paired
+95% interval [−.01463, +.00009]. Values can matter a great deal even
+when representing the same levels two ways gives similar results.
+
+On [146 graphs with no matching query](graph-overlap-base.json) the
+mean was .36705. On the 107 such graphs containing categories it was
+.37513, with a .21945 drop on shuffling. The reference through r0
+scored .49169 and .48720 respectively. Both comparisons use fixed
+weights from the same runs that predict on real development tasks.
+
+Repeat on all three original blends. Use the same final weights and
+seeds as in the [real comparison](source-results.md) and the additional
+labels `paper-v2-native45` and `paper-v2-history-nine`, each followed
+by `-a` or `-b`. This asks whether an existing ranking changes on a
+different distribution of evaluation inputs. All three still trained
+on the old source files. A separate experiment must retrain on new
+inputs to measure the benefit of changing the training data.
+
+```bash
+for check in contrast overlap
+do
+  python "$doc/graph_$check.py" --root "$OUT" \
+    --families released paper-v2-10000 --out "$OUT/graph-$check-base.json"
+  python "$doc/graph_$check.py" --root "$OUT" \
+    --families released paper-v2-10000 paper-v2-native45 paper-v2-history-nine \
+    --out "$OUT/graph-$check-sources.json"
+done
+```

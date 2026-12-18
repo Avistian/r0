@@ -20,21 +20,27 @@ from source_effect import record
 
 from r0.modules import model
 
+FAMILIES = {
+    "released": (),
+    "paper-v2-10000": (),
+    "paper-v2-native45": ("10000",),
+    "paper-v2-history-nine": ("10000",),
+    "paper-v2-typed": ("10000",),
+    "cpu-v2-10000": (),
+    "cpu-v2-typed": ("10000", "codes"),
+    "cpu-v2-codes": (),
+}
+
 
 def checkpoint(root, label):
     if label == "released":
         return read(Path(__file__).with_name("retention-study.json"))["reports"][label][
             "fingerprint"
         ], None
-    scale, version, mix, letter = label.split("-")
-    if (
-        scale not in ("cpu", "paper")
-        or version != "v2"
-        or mix not in ("10000", "typed", "codes")
-        or letter not in ("a", "b")
-        or (mix == "codes" and scale != "cpu")
-    ):
+    family, _, letter = label.rpartition("-")
+    if family not in FAMILIES or family == "released" or letter not in ("a", "b"):
         raise ValueError("unexpected graph comparison")
+    scale, mix = family.split("-v2-")
     _, info = record(root, scale, mix, letter)
     return info["exports"][10000], info
 

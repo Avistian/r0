@@ -244,3 +244,52 @@ def test_graph_regression_control_uses_same_target_units(panel: ModuleType) -> N
     assert result["linear"] > 0.95
     with pytest.raises(ValueError, match="constant"):
         controls.score(view, labels[100:], 2.0)
+
+
+def test_fixed_source_names_resolve_verified_final_weights_only(
+    panel: ModuleType, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    scores = import_module("score_graphs")
+    called: list[tuple[Path, str, str, str]] = []
+
+    def record(
+        root: Path, scale: str, mix: str, letter: str
+    ) -> tuple[None, dict[str, dict[int, str]]]:
+        called.append((root, scale, mix, letter))
+        return None, {"exports": {5000: "intermediate", 10000: "final"}}
+
+    monkeypatch.setattr(scores, "record", record)
+    for mix in ("native45", "history-nine"):
+        for seed in ("a", "b"):
+            assert scores.checkpoint(tmp_path, f"paper-v2-{mix}-{seed}")[0] == "final"
+            assert called[-1] == (tmp_path, "paper", mix, seed)
+    for invalid in (
+        "paper-v2-history-nine",
+        "paper-v2-native45-c",
+        "paper-v2-codes-a",
+        "cpu-v2-history-nine-a",
+        "paper-v2-history-nine-b-step-5000",
+    ):
+        with pytest.raises(ValueError, match="unexpected graph comparison"):
+            scores.checkpoint(tmp_path, invalid)
+    assert len(called) == 4
+
+
+def test_graph_differences_require_the_same_size_and_valid_comparison(
+    panel: ModuleType,
+) -> None:
+    study = import_module("graph_contrast")
+    available = [
+        "released",
+        "paper-v2-history-nine",
+        "paper-v2-native45",
+        "paper-v2-10000",
+        "cpu-v2-typed",
+        "cpu-v2-codes",
+    ]
+    assert list(study.pairs(available)) == [
+        ("paper-v2-history-nine", "paper-v2-10000", "10000"),
+        ("paper-v2-native45", "paper-v2-10000", "10000"),
+        ("cpu-v2-typed", "cpu-v2-codes", "codes"),
+    ]
+    assert not list(study.pairs(["paper-v2-typed", "cpu-v2-10000"]))

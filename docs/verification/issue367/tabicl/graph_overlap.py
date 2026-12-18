@@ -9,7 +9,7 @@ import numpy as np
 from context_study import TASKS
 from diverse_graph import coverage, enough
 from encoding_study import save
-from graph_contrast import matched
+from graph_contrast import matched, pairs
 from mixture367 import tabicl_train, training_windows
 from official_reference import no_network
 from row_matches import measure
@@ -136,13 +136,9 @@ def compare(root, labels):
     )
     summary = {k: summarize(rows, d, rare) for k, d in scores.items()}
     paired = {}
-    for family, data in scores.items():
-        if family.endswith("-typed"):
-            for name in ("10000", "codes"):
-                other = family.removesuffix("typed") + name
-                if other in scores:
-                    delta = {k: x - scores[other][k] for k, x in data.items()}
-                    paired[family + "-minus-" + name] = summarize(rows, delta, rare)
+    for family, other, name in pairs(scores):
+        delta = {k: x - scores[other][k] for k, x in scores[family].items()}
+        paired[family + "-minus-" + name] = summarize(rows, delta, rare)
     return dict(
         split="synthetic development",
         diagnostic_only=True,

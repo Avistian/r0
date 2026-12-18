@@ -166,6 +166,13 @@ single-slot replay. Each batch records the SHA-256 of the recovery
 driver. The aggregate receipt retains those hashes and counts each
 proposal once.
 
+Three further batches stopped after receiving a termination signal.
+We saved each partial directory and reran its original addresses from
+the beginning. Batch 07 reproduced all 183 prior proposal records and
+61 complete payloads. Batch 11 reproduced 597 and 178, and batch 21
+reproduced 494 and 154. Every saved proposal line and every complete
+file was byte-identical. Only the complete reruns enter assembly.
+
 ## What survives the filter
 
 The [regression audit](graph_limits.py) separately checks each support

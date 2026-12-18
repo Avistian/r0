@@ -10,7 +10,7 @@ from context_study import SEEDS, TASKS, read
 from encoding_study import save
 from mixture367 import mixture_schedule as schedules
 from mixture367.mixture_validation import relative_skill
-from score_graphs import checkpoint, description, population
+from score_graphs import FAMILIES, checkpoint, description, population
 
 FIELDS = ("typed", "shuffled", "codes")
 
@@ -107,6 +107,15 @@ def matched(root, labels):
     return tasks, receipt, files, anchor, by_model
 
 
+def pairs(families):
+    """Match each candidate with its intended controls at the same model size."""
+    for family in families:
+        for name in FAMILIES[family]:
+            control = family.partition("-v2-")[0] + "-v2-" + name
+            if control in families:
+                yield family, control, name
+
+
 def compare(root, labels):
     _, receipt, files, anchor, by_model = matched(root, labels)
     summary = {}
@@ -119,23 +128,21 @@ def compare(root, labels):
             shuffle_drop=estimate(anchor, typed - rep["shuffled"], categorical=True),
             typed_minus_codes=estimate(anchor, typed - rep["codes"], categorical=True),
         )
-        if family.endswith("-typed"):
-            for name in ("10000", "codes"):
-                other = family.removesuffix("typed") + name
-                if other not in by_model:
-                    continue
-                other_scores = by_model[other]
-                diff = typed - other_scores["typed"]
-                contrasts[f"{family}-minus-{name}"] = dict(
-                    overall=estimate(anchor, diff),
-                    categorical=estimate(anchor, diff, categorical=True),
-                    shuffle_drop=estimate(
-                        anchor,
-                        diff - (rep["shuffled"] - other_scores["shuffled"]),
-                        categorical=True,
-                    ),
-                    codes=estimate(anchor, rep["codes"] - other_scores["codes"], categorical=True),
-                )
+    for family, other, name in pairs(by_model):
+        rep = by_model[family]
+        typed = rep["typed"]
+        other_scores = by_model[other]
+        diff = typed - other_scores["typed"]
+        contrasts[f"{family}-minus-{name}"] = dict(
+            overall=estimate(anchor, diff),
+            categorical=estimate(anchor, diff, categorical=True),
+            shuffle_drop=estimate(
+                anchor,
+                diff - (rep["shuffled"] - other_scores["shuffled"]),
+                categorical=True,
+            ),
+            codes=estimate(anchor, rep["codes"] - other_scores["codes"], categorical=True),
+        )
     return dict(
         split="synthetic development",
         diagnostic_only=True,
@@ -154,14 +161,7 @@ if __name__ == "__main__":
         "--families",
         nargs="+",
         required=True,
-        choices=[
-            "released",
-            "paper-v2-10000",
-            "paper-v2-typed",
-            "cpu-v2-10000",
-            "cpu-v2-typed",
-            "cpu-v2-codes",
-        ],
+        choices=tuple(FAMILIES),
     )
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
