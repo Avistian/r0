@@ -69,3 +69,36 @@ def test_separate_checkpoints_even_for_identical_metrics(study: ModuleType) -> N
             study.linked(dict(meta, **{field: "other"}), datasets, datasets, run, 10000)
     with pytest.raises(ValueError, match="replay"):
         study.linked(meta, datasets, [{"did": 1, "error": 0.2}], run, 10000)
+
+
+def test_extra_graph_comparison_uses_the_same_published_pair(
+    study: ModuleType, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    import json
+    from unittest.mock import Mock
+
+    scoring = import_module("score_graphs")
+    comparisons = import_module("graph_contrast")
+    path = tmp_path / "selected"
+    path.mkdir()
+    raw = json.dumps({"seal": "original"})
+    (path / "audit.json").write_text(raw)
+    frozen = Mock(return_value={"receipt": "verified"})
+    training = Mock(return_value=("paper-v2-search-b", {"exports": {10000: "digest"}}))
+    monkeypatch.setattr(study.freeze, "read_seal", frozen)
+    monkeypatch.setattr(study, "training", training)
+    assert scoring.checkpoint(tmp_path, "paper-v2-search-b")[0] == "digest"
+    frozen.assert_called_once_with(tmp_path / "frozen", "original")
+    training.assert_called_once_with(tmp_path, {"receipt": "verified"}, "original", "search", "b")
+    for mix in ("blend", "more", "pair", "search"):
+        family = f"paper-v2-{mix}"
+        pairs = comparisons.pairs([family, "paper-v2-typed", "paper-v2-10000"])
+        assert [ref for cand, ref, _ in pairs if cand == family] == [
+            "paper-v2-10000",
+            "paper-v2-typed",
+        ]
+    frozen.side_effect = ValueError("changed synthetic search")
+    with pytest.raises(ValueError, match="changed synthetic search"):
+        scoring.checkpoint(tmp_path, "paper-v2-pair-a")
+    with pytest.raises(ValueError, match="graph comparison"):
+        scoring.checkpoint(tmp_path, "cpu-v2-pair-a")

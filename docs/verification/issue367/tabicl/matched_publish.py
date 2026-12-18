@@ -10,6 +10,7 @@ from pathlib import Path
 import coverage_receipt
 import graph_pool
 import matched_freeze as freeze
+import task_inputs
 import torch
 from matched_table import sha
 from mixture367 import (
@@ -95,9 +96,12 @@ def inspect(root, row):
         raise ValueError("changed task, width or class count")
     result = coverage_receipt.check_windows(view, labels)
     training = Counter()
+    details = Counter()
     for window, _ in training_windows.views(view, labels, range(4)):
         tabicl_reference.coverage(training, window)
+        details.update(task_inputs.describe(window))
     result.update({f"view_{k}": n for k, n in training.items()})
+    result.update({f"task_{k}": n for k, n in details.items()})
     cats = sum(c.kind == "categorical" for c in view.features)
     result.update(
         tables=1,
@@ -109,6 +113,39 @@ def inspect(root, row):
         **{view.task_type: 1},
     )
     return result
+
+
+def group_counts(rows, checked):
+    """Reconcile the independent per-task input summary with each packed table."""
+    counts = Counter()
+    views = Counter()
+    groups = {name: Counter() for name in task_inputs.TASKS}
+    for row in rows:
+        entry = checked[check_id(row)]
+        task = row["task_type"]
+        measured = {k[5:]: n for k, n in entry.items() if k.startswith("view_")}
+        details = {k[5:]: n for k, n in entry.items() if k.startswith("task_")}
+        if (
+            measured.get(task) != 4
+            or details.get("below_20pct", 0) != entry["rare_windows"]
+            or any(details.get(k) != n for k, n in measured.items() if k != task)
+        ):
+            raise ValueError("different window counts for the same training table")
+        counts.update({k: n for k, n in entry.items() if not k.startswith(("task_", "view_"))})
+        views.update(measured)
+        groups[task].update(details)
+    task_inputs.check(groups, views)
+    return counts, views, groups
+
+
+def partition(jobs, rank, parts):
+    return dict(
+        jobs=jobs,
+        rank=rank,
+        parts=parts,
+        code=sha(Path(__file__).read_bytes()),
+        description=sha(Path(task_inputs.__file__).read_bytes()),
+    )
 
 
 def job_list(folder, expected):
@@ -128,7 +165,7 @@ def check_jobs(folder, expected, parts, rank):
     jobs = job_list(folder, expected)
     ordered = list(jobs["inputs"].items())[rank::parts]
     path = folder / f"checked-{rank}-of-{parts}.jsonl"
-    header = dict(jobs=expected, rank=rank, parts=parts, code=sha(Path(__file__).read_bytes()))
+    header = partition(expected, rank, parts)
     if path.exists():
         raw = path.read_bytes()
         first, *done = map(json.loads, raw.splitlines())
@@ -163,8 +200,7 @@ def collect(folder, jobs, parts):
         raw = path.read_bytes()
         header, *rows = map(json.loads, raw.splitlines())
         if (
-            header
-            != dict(jobs=expected, rank=rank, parts=parts, code=sha(Path(__file__).read_bytes()))
+            header != partition(expected, rank, parts)
             or not raw.endswith(b"\n")
             or [r["key"] for r in rows] != list(jobs["inputs"])[rank::parts]
         ):
@@ -202,14 +238,13 @@ def finish(root, folder, expected, parts):
             raise ValueError("different selected index")
         held = json.loads((current / "monitors.json").read_bytes())
         typed_bundle.metadata(rows, held, sha(raw))
-        actual = Counter()
-        for row in rows:
-            actual.update(counts[check_id(row)])
+        actual, views, groups = group_counts(rows, counts)
         check_totals(actual, info["profile"])
         if actual["masked"] != info["profile"]["counts"]["missing"]:
             raise ValueError("changed missingness")
-        views = {k[5:]: actual.pop(k) for k in list(actual) if k.startswith("view_")}
-        report["populations"][name] = dict(index_sha256=sha(raw), counts=actual, views=views)
+        report["populations"][name] = dict(
+            index_sha256=sha(raw), counts=actual, views=views, tasks=groups
+        )
         receipts[name] = dict(
             diagnostic_only=True,
             split="synthetic training",

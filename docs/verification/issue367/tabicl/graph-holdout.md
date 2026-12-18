@@ -209,3 +209,42 @@ do
     --out "$OUT/graph-$check-sources.json"
 done
 ```
+
+## Repeat after freezing the matched populations
+
+Use the same 192 graphs for the four matched candidates. Each run
+must have its verified 10,000-update checkpoint, exposure and learning
+report. For each of `blend`, `more`, `pair` and `search`, compare both
+seeds with the original equal control and with the all-graph model.
+Check the publication digest against the training study before scoring.
+Use the same disjointness check on identities, underlying problems
+and payloads. Treat this as a secondary diagnosis. Only the fixed
+development comparison determines the recommendation.
+
+Set `RUN` to the final segment directory of each condition. Keep
+the released-model and original-control results from the earlier
+checks. For the all-graph condition use `mix=typed`.
+
+```bash
+export PYTHONPATH="$PWD/scripts/mixture366:$PWD/scripts:$PWD/src"
+python "$doc/score_graphs.py" --root "$OUT" --run "$RUN" \
+  --label "paper-v2-$mix-$letter" --out "$OUT/held-paper-v2-$mix-$letter.json"
+```
+
+With both seeds present for every condition, reproduce the comparisons.
+
+```bash
+for check in contrast overlap
+do
+  python "$doc/graph_$check.py" --root "$OUT" \
+    --families released paper-v2-{10000,typed,blend,more,pair,search} \
+    --out "$OUT/graph-$check-matched.json"
+done
+```
+
+The graph panel favors a particular generator and does not include
+the new missingness or very wide tables. Better scores on it can
+coexist with worse transfer to real datasets. Permuting categorical
+values across queries tests sensitivity to those values, including
+their relationships with other features. It cannot by itself show
+that a particular encoder is better.

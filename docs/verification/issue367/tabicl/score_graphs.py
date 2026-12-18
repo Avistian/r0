@@ -13,8 +13,8 @@ from check_released_panels import frozen
 from compare_reference import digest
 from context_study import read
 from graph_holdout import score, separate, window
+from mixture367 import blend_schedule, tabicl_train, tabicl_transfer
 from mixture367 import mixture_schedule as schedules
-from mixture367 import tabicl_train, tabicl_transfer
 from official_reference import no_network
 from source_effect import record
 
@@ -26,6 +26,7 @@ FAMILIES = {
     "paper-v2-native45": ("10000",),
     "paper-v2-history-nine": ("10000",),
     "paper-v2-typed": ("10000",),
+    **{f"paper-v2-{name}": ("10000", "typed") for name in blend_schedule.VERSIONS},
     "cpu-v2-10000": (),
     "cpu-v2-typed": ("10000", "codes"),
     "cpu-v2-codes": (),
@@ -41,7 +42,15 @@ def checkpoint(root, label):
     if family not in FAMILIES or family == "released" or letter not in ("a", "b"):
         raise ValueError("unexpected graph comparison")
     scale, mix = family.split("-v2-")
-    _, info = record(root, scale, mix, letter)
+    if mix in blend_schedule.VERSIONS:
+        # Reuse the development study's exact publication and checkpoint checks.
+        import matched_scores
+
+        key = read(root / "selected" / "audit.json")["seal"]
+        seal = matched_scores.freeze.read_seal(root / "frozen", key)
+        _, info = matched_scores.training(root, seal, key, mix, letter)
+    else:
+        _, info = record(root, scale, mix, letter)
     return info["exports"][10000], info
 
 

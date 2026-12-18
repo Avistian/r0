@@ -74,3 +74,51 @@ def test_packed_validation_rejects_incorrect_total(study: ModuleType) -> None:
     for k in ("tables", "features", "typed", "windows", "query_targets", "wide", "binary"):
         with pytest.raises(ValueError, match="exposure"):
             study.check_totals({**obs, k: obs[k] - 1}, profile)
+
+
+def test_exposure_retains_imbalance_and_unseen_levels_by_task(study: ModuleType) -> None:
+    from collections import Counter
+
+    rows: list[dict[str, object]] = []
+    checked: dict[str, dict[str, int]] = {}
+    for i, task in enumerate(("binary", "multiclass", "regression")):
+        slot = 768 + i
+        k = study.typed_schedule.class_count(slot)
+        assert k == (2, 3, 0)[i]
+        row: dict[str, object] = dict(slot=slot, classes=k, task_type=task, sha256=str(i) * 64)
+        rows.append(row)
+        actual = dict(
+            windows=4,
+            query_targets=1024,
+            rare_windows=int(not i),
+            view_tables=4,
+            view_queries=1024,
+            view_context_rows=3072,
+            view_with_unseen_level=i,
+            task_tables=4,
+            task_queries=1024,
+            task_context_rows=3072,
+            task_with_unseen_level=i,
+            task_tables_above_32=3 - i,
+            **{f"view_{task}": 4},
+        )
+        if not i:
+            actual.update(task_below_20pct=1, task_categorical_below_20pct=1)
+        checked[study.check_id(row)] = actual
+    counts, views, groups = study.group_counts(rows, checked)
+    assert counts == Counter(windows=12, query_targets=3072, rare_windows=1)
+    assert views["with_unseen_level"] == 3
+    assert groups["regression"]["with_unseen_level"] == 2
+    assert groups["binary"]["categorical_below_20pct"] == 1
+    assert groups["multiclass"]["tables_above_32"] == 2
+    first = checked[study.check_id(rows[0])]
+    second = checked[study.check_id(rows[1])]
+    first["task_with_unseen_level"] += 1
+    second["task_with_unseen_level"] -= 1
+    with pytest.raises(ValueError, match="different window counts"):
+        study.group_counts(rows, checked)
+    first["task_with_unseen_level"] -= 1
+    second["task_with_unseen_level"] += 1
+    first["task_below_20pct"] = 0
+    with pytest.raises(ValueError, match="different window counts"):
+        study.group_counts(rows, checked)

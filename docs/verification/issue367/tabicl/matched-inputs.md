@@ -107,6 +107,64 @@ Of these recovered examples, 387 and 91 respectively still contain
 varying categorical predictors. Dropping every table with any constant
 feature would have distorted the candidate population.
 
+## What remained before adding the supplementary draws
+
+The three disjoint difficulty probes covered 34,947 source records.
+Some records refer to the same underlying problem. The table gives
+admission counts before resolving that overlap. “With types” counts
+admitted tables with at least one declared categorical predictor.
+“Trimmed” and “With types” can overlap.
+
+| Bank | Checked | Admitted | Trimmed | Binary | With types | Optional masks |
+|---|---:|---:|---:|---:|---:|---:|
+| Native | 5,429 | 4,474 | 92 | 343 | 3,012 | 0 |
+| History | 7,835 | 6,441 | 194 | 665 | 4,257 | 1,756 |
+| Nine-wide | 7,783 | 6,482 | 144 | 555 | 4,345 | 1,716 |
+| Equal-weight | 3,900 | 3,523 | 492 | 207 | 417 | 0 |
+| New graphs | 10,000 | 9,999 | 0 | 3,333 | 7,500 | 2,789 |
+
+Across the four older banks, 2,845 underlying problems appeared in
+both History and Nine-wide. Deterministic ownership left 5,016 History,
+5,062 Nine-wide, 4,474 Native and 3,523 Equal-weight problems. In total
+there were 18,075 distinct admitted problems from these four sources.
+Choosing an optional mask replaces an observation of the same problem.
+It never increases the number of underlying problems.
+
+An independent capacity check constructed every fixed substitution
+on these four banks before adding the graph half. Each of the three
+fixed draws used 201 binary, 1,598 regression and 188 multiclass tables
+per class count with categorical predictors in its 5,000 older examples.
+That gives 3,303 such tables per draw. For all nine combinations of
+graph share and source ratio in the search, every class count had
+sufficient supply. The tightest case left 53 unused Equal-weight tables
+with nine classes. This checks supply and pairing. It does not measure
+how much the final training populations resemble real data.
+
+## What the wide supplement added
+
+The [wide input audit](wide-audit.json) accepted 512 of 3,702 proposals,
+filling every requested position. Missing classes in the labeled context
+accounted for 807 rejections and the requested difficulty band excluded
+953 proposals. These counts describe the particular rejection sampler.
+Keep the failed proposals when estimating the cost of changing the mix.
+
+All 512 survivors had more than 64 inputs and 92 exceeded 128. Exactly
+256 were multiclass and 256 regression. There were 384 tables with
+categorical columns, including 64 with only categorical columns. Of the
+256 tables with missingness, 192 also had missing categorical values.
+All 2,048 windows passed the packing checks, covering 524,288 queries.
+Of 64 regression tasks selected for difficulty, 47 remained in the
+requested band on a different sample, 10 became easier and 7 weaker.
+
+The [publication check](matched_publish.py) measures the windows of each
+chosen recipe again by task. In particular, count minority frequency in
+each 768-row support, declared categories with more than 32 observed
+levels and levels that appear only in queries. A whole table can have
+one minority frequency while its four supports have four different
+frequencies. Compare these counts with the [original inputs](task-inputs.md)
+using training windows as denominators. Context lengths on development
+data vary, so observed category counts can also vary with sample size.
+
 ## Reproduce the local preparation
 
 Use a fresh output directory containing the earlier audits. Set `DOC` to
