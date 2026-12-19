@@ -8,10 +8,9 @@ checks dependence on the synthetic draw. The
 scored 0.34911 on the same development panel. The [teaching guide](teaching.md)
 reproduces the decision without GPU access or private datasets.
 
-Two follow-ups keep this mixture fixed. The [single-view
-study](single-views.md) tests three input transformations on the
-same weights. The [training plan](context-training-plan.md) pairs
-the same query rows with different amounts of labeled context.
+Follow-ups on this mixture test [output calibration](context-calibration.md),
+[three input transformations](single-views.md) and [training with
+more labeled rows](context-training-plan.md).
 
 The [first source comparison](source-results.md) covers six training
 runs on three mixtures. The [10,000-step control](window-results.md)
