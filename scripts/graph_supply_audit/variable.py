@@ -272,6 +272,7 @@ def results(phase, events):
     return dict(
         phase=phase,
         stage=case.stage,
+        routing_version=header.get("routing_version", "legacy"),
         workers=case.workers,
         cores=gpu_budget.resources(phase)["cpu"][1],
         memory_gib=gpu_budget.resources(phase)["memory"][1] // 1024,

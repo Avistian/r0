@@ -8,6 +8,8 @@ from . import source
 from .demand import context_size
 from .graph import SLAB, Refused
 
+VERSION = "graph-supply-history-schema-v2"
+
 # The live queue cannot hold a 1,152-table ranking pool. Replay the native
 # cutoffs from each frozen #367 ordinary block, regression then classification.
 # The supporting synthetic ledger has SHA-256
@@ -47,6 +49,19 @@ def history_family(address):
     return FAMILIES[idx], _SETTINGS[idx]
 
 
+def levels(codes, stats):
+    """Keep the original kind for each source column after changing its position."""
+    if stats["operation"] == "permuted":
+        order = stats["column_order"]
+        if sorted(order) != list(range(len(codes))):
+            raise ValueError("invalid History permutation")
+        return tuple(codes[i] for i in order)
+    if stats["operation"] == "quantized":
+        # Up to nine cuts, preserving the original kind without reading any query.
+        return tuple(max(10, k) if k else 0 for k in codes)
+    return codes
+
+
 def render(job, x, y, stats, *, scorer=None):
     """Route before OOB selection. Only the resulting task may enter the learner."""
     from mixture367 import pilot_response as pilot
@@ -65,7 +80,7 @@ def render(job, x, y, stats, *, scorer=None):
         if family == pilot.GRAPH and classification:
             stats["cutoff"] = 0.1
             params["signal"] = scorer(x, y, job.classes, n, stats)
-        z, target, operation = pilot.history(x, y, params, n, assigned=assigned)
+        z, target, operation = pilot.history(x, y, params, n, assigned=assigned, schema=stats)
     elif job.group == "nine-wide":
         block = (job.slot // 200) % len(CUTS)
         cutoff = CUTS[block][int(classification)]

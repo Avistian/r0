@@ -152,8 +152,9 @@ def test_scheduled_parity_compares_real_jobs_and_unmodified_filter(
     y = np.arange(4096, dtype=np.float32)
     calls: list[tuple[str, int]] = []
 
-    def inputs(job: Any) -> tuple[int, ...]:
-        return (0,) * 512
+    def inputs(job: Any, *, width: int) -> tuple[int, ...]:
+        assert width == 512
+        return (0,) * width
 
     def draw(request: Any, reference: bool) -> Any:
         calls.append(("baseline" if reference else "new", request.seed))

@@ -189,10 +189,7 @@ def _make(job, stats, sample, width):
         stats.update(nodes=table.nodes, disjoint=table.disjoint_graphs)
         if routed:
             x, y = routing.render(job, x, y, stats)
-            if stats["operation"] == "quantized":
-                # The pilot draws up to nine cuts, preserving the original
-                # kind and never using the query to infer the vocabulary.
-                codes = tuple(max(10, k) if k else 0 for k in codes)
+            codes = routing.levels(codes, stats)
             check(x, y)
     if x.shape != (job.rows, width):
         raise ValueError("producer shape mismatch")

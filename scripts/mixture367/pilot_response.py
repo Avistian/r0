@@ -140,7 +140,7 @@ def response(x, y, i, family, context, *, classes=None, setting=None, assigned=N
     return rng.permutation(k)[np.searchsorted(edges, signal)]
 
 
-def history(x, y, row, context, *, assigned=None):
+def history(x, y, row, context, *, assigned=None, schema=None):
     """Apply History's pinned breadth settings (10/5/0 classification and 200/5/25 regression)."""
     family, i, setting = row["family"], row["address"], row["setting"]
     target_for = partial(response, assigned=assigned)
@@ -160,6 +160,7 @@ def history(x, y, row, context, *, assigned=None):
     else:
         rng.standard_normal(len(y), dtype=F)
     op = rng.random(dtype=F)
+    permutation = None
     if op < 0.08:
         width = int(rng.integers(1, min(4, x.shape[1]) + 1))
         cols = rng.choice(x.shape[1], width, replace=False)
@@ -169,6 +170,7 @@ def history(x, y, row, context, *, assigned=None):
             cols = order[np.argsort(-np.array(counts), kind="stable")[:4]]
             altered = x[:, cols]
             return altered, target_for(altered, y, i, family, context, setting=paired), "narrow"
+        permutation = tuple(map(int, cols))
         altered = x[:, cols]
     elif op < 0.22:
         # Reuse the output buffer for draws. The rate is drawn after all
@@ -193,6 +195,11 @@ def history(x, y, row, context, *, assigned=None):
         altered = x
     if altered is not x and not np.array_equal(altered[:context], x[:context], equal_nan=True):
         operation = "masked" if np.isnan(altered[:context]).any() else "quantized"
+        # A draw that keeps every column can still permute a narrow table.
+        # Preserve the old return contract for callers without typed metadata.
+        if permutation is not None and schema is not None:
+            schema["column_order"] = permutation
+            operation = "permuted"
         return altered, target_for(x, y, i, family, context, setting=paired), operation
     if not i % 3 and np.random.default_rng([36832, i]).random(dtype=F) < 0.25:
         target = target_for(x, y, i, family, context, setting=paired)

@@ -29,6 +29,18 @@ def _tags(x, levels):
     return tags
 
 
+def _validate_categories(x, levels):
+    # Compact views share one string pool. A valid pool index can still be
+    # invalid for a feature with a smaller vocabulary.
+    sizes = np.asarray(levels)
+    categorical = sizes > 0
+    if categorical.any():
+        codes = x[:, categorical]
+        invalid = (codes < 0) | (codes >= sizes[categorical]) | (codes != np.floor(codes))
+        if (invalid & ~np.isnan(codes)).any():
+            raise ValueError("invalid categorical code for declared feature domain")
+
+
 def alias(x, y, levels, classes):
     """Same complete-relation checks for the decimal code dictionary used here.
 
@@ -167,6 +179,7 @@ def prepare(x, y, levels, classes, context):
     for j in range(0, f, tile):
         sub = x[:, j : j + tile]
         kinds = levels[j : j + tile]
+        _validate_categories(sub, kinds)
         tags = _tags(sub, kinds)
         features = tuple(
             Feature(f"x{i}", "categorical" if k else "continuous") for i, k in enumerate(kinds, j)

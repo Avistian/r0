@@ -11,7 +11,7 @@ from pathlib import Path
 
 import torch
 
-from . import a100, demand, gpu_budget, graph, learner, sizes, strata, variable
+from . import a100, demand, gpu_budget, graph, learner, routing, sizes, strata, variable
 from .variable_pool import Farm, Pages, Rolling, backing, configuration
 
 
@@ -303,7 +303,13 @@ def run(phase, emit):
     deadline = begin + gpu_budget.resources(phase)["timeout"] - 65
     case = configuration(phase)
     emit(
-        dict(section="case", graph_version=graph.VERSION, schedule=variable.VERSION, **asdict(case))
+        dict(
+            section="case",
+            graph_version=graph.VERSION,
+            routing_version=routing.VERSION,
+            schedule=variable.VERSION,
+            **asdict(case),
+        )
     )
     print(f"stage=setup phase={phase} workers={case.workers} tables={case.count}", flush=True)
     with backing(case) as f:
