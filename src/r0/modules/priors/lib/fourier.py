@@ -30,8 +30,9 @@ class FourierRecipe:
             raise ValueError("unsupported Fourier recipe")
         if type(self.terms) is not int or not 1 <= self.terms <= 4096:
             raise ValueError("terms must be 1..4096")
-        if self.family == "periodic" and self.terms > 64:
-            raise ValueError("periodic mixtures support at most 64 components")
+        limit = 512 if self.task.version == FP32_LINEAR else 64
+        if self.family == "periodic" and self.terms > limit:
+            raise ValueError(f"periodic mixtures support at most {limit} components")
         if self.family == "periodic" and self.terms < self.task.active_features:
             raise ValueError("periodic mixtures need at least one component per active feature")
         if type(self.length_scale) not in (int, float) or not (

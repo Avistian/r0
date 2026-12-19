@@ -158,6 +158,9 @@ def _realize(
             plan.output_width,
             plan.classes,
             plan.tie_break,
+            version="frozen-recursive-forest-wide-v2"
+            if plan.input_width > 256
+            else "frozen-recursive-forest-v1",
         )
         for row in range(plan.populations)
     )

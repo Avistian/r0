@@ -21,7 +21,7 @@ class RecursiveTreeNode:
     def __post_init__(self) -> None:
         if (
             type(self.feature) is not int
-            or not 0 <= self.feature < 256
+            or not 0 <= self.feature < 512
             or type(self.threshold) is not float
             or not math.isfinite(self.threshold)
             or type(self.interval) is not tuple
@@ -85,9 +85,10 @@ class RecursiveForest:
 
     def __post_init__(self) -> None:
         if (
-            self.version != "frozen-recursive-forest-v1"
+            self.version not in ("frozen-recursive-forest-v1", "frozen-recursive-forest-wide-v2")
             or type(self.input_width) is not int
-            or not 1 <= self.input_width <= 256
+            or not 1 <= self.input_width <= 512
+            or (self.input_width > 256) != (self.version == "frozen-recursive-forest-wide-v2")
             or type(self.output_width) is not int
             or not 1 <= self.output_width <= 32
             or type(self.classes) is not int

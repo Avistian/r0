@@ -33,7 +33,7 @@ class RecursiveForestPlan:
             self.version != "recursive-forest-plan-v1"
             and not self.fp32
             or type(self.input_width) is not int
-            or not 1 <= self.input_width <= 256
+            or not 1 <= self.input_width <= (512 if self.fp32 else 256)
             or type(self.estimators) is not int
             or not 1 <= self.estimators <= 64
             or type(self.min_depth) is not int

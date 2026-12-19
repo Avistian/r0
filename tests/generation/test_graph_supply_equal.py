@@ -1,0 +1,74 @@
+"""The wide schedule uses the real controls, with explicit domain failures."""
+
+import sys
+from collections import Counter
+from importlib import import_module
+from typing import Any
+
+import pytest
+
+from r0.modules import priors as p
+from r0.modules.generation import TrainingMixture
+
+
+@pytest.fixture
+def equal(monkeypatch: pytest.MonkeyPatch) -> Any:
+    monkeypatch.setattr(sys, "path", ["scripts", *sys.path])
+    return import_module("graph_supply.equal")
+
+
+def test_census_preserves_all_48_families(equal: Any) -> None:
+    mixture = TrainingMixture("control-fp32", rows=4096, context=3072)
+    tasks = list(equal.census())
+    assert Counter((i.family, i.classes) for i in tasks) == Counter(
+        (family, k) for family in mixture.weights for k in (0, 2, 4)
+    )
+    assert len({i.family for i in tasks}) == 48
+    assert all((i.rows, i.context, i.width) == (4096, 3072, 512) for i in tasks)
+    assert all(mixture.proposal(i.index).family == i.family for i in tasks)
+    assert max(mixture.proposal(i.index).width for i in tasks) == 64
+    fitted = next(i for i in tasks if i.family == "fitted-tree/dt")
+    assert fitted.component()["mechanism"]["recipe"]["plan"]["version"] == "mitra-fit128-plan-r0-v1"
+
+
+@pytest.mark.parametrize("name", ["analytic/periodic", "analytic/grouped", "fitted-tree/dt"])
+def test_wide_uses_real_fp32_outputs(equal: Any, name: str) -> None:
+    proposal = next(q for q in equal.census() if q.family == name)
+    x, y, levels = equal.raw(proposal)
+    assert x.shape == (4096, 512)
+    assert y.shape == (4096,)
+    assert x.dtype.name == y.dtype.name == "float32"
+    assert len(levels) == 512
+
+
+def test_fp32_analytic_limits_do_not_change_original_recipe() -> None:
+    old = p.LinearRecipe(features=128, active_features=128, signal_features=128)
+    with pytest.raises(ValueError, match="64"):
+        p.FourierRecipe(task=old, family="periodic", terms=128)
+    wide = p.LinearRecipe(
+        features=512, active_features=512, signal_features=512, version="linear-fp32-v1"
+    )
+    p.FourierRecipe(task=wide, family="periodic", terms=512)
+    with pytest.raises(ValueError, match="512"):
+        p.FourierRecipe(task=wide, family="periodic", terms=513)
+    p.GroupedLinearRecipe(task=wide, group_size=512)
+
+
+@pytest.mark.parametrize("classes", [0, 2, 4])
+def test_direct_forest_matches_canonical_draw_before_widening(equal: Any, classes: int) -> None:
+    from dataclasses import replace
+
+    import numpy as np
+
+    q = next(i for i in equal.census() if i.family == "tree/direct-forest" and i.classes == classes)
+    narrow = replace(q, width=8, rows=64, context=48)
+    old = narrow.raw(fp32=True)
+    order = np.concatenate((old.context_indices.numpy(), old.query_indices.numpy()))
+    x, y, levels = equal.direct(narrow)
+    np.testing.assert_array_equal(x, old.inputs.numpy()[order])
+    np.testing.assert_array_equal(y, old.targets.numpy()[order])
+    assert len(levels) == 8
+    wide, targets, levels = equal.raw(q)
+    assert wide.shape == (4096, 512)
+    assert len(targets) == 4096
+    assert len(levels) == 512

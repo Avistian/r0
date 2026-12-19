@@ -27,6 +27,7 @@ from r0.modules.priors.lib.kernels import (
     StationaryKernel,
 )
 from r0.modules.priors.lib.linear import LinearRecipe
+from r0.modules.priors.lib.linear_versions import FP32_LINEAR
 from r0.modules.priors.lib.matrix_preference_prior import PREFERRED_MATRIX_PROFILES
 from r0.modules.priors.lib.polynomial import PolynomialRecipe
 from r0.modules.priors.lib.quadratic import QuadraticRecipe
@@ -85,12 +86,15 @@ def _base(
             raise ValueError("linear and Fourier recipes require standard Gaussian inputs")
         if family == "linear":
             return task
-        if family == "periodic" and task.active_features > 64:
+        # Preserve every existing narrow draw. Only the previously refused
+        # FP32 domain uses the wider periodic dictionary.
+        upper = 512 if task.version == FP32_LINEAR and task.active_features > 64 else 64
+        if family == "periodic" and task.active_features > upper:
             raise ValueError("periodic sampling supports at most 64 active features")
         terms = (
             int(rng.choice((64, 128, 256, 512, 1024, 2048, 4096)))
             if family == "rff"
-            else int(rng.integers(task.active_features, 65))
+            else int(rng.integers(task.active_features, upper + 1))
         )
         return FourierRecipe(
             task=task,

@@ -26,8 +26,9 @@ class GroupedLinearRecipe:
     def __post_init__(self) -> None:
         if self.version != "grouped-linear-v1":
             raise ValueError("unsupported grouped linear version")
-        if type(self.group_size) is not int or not 1 <= self.group_size <= 256:
-            raise ValueError("group_size must be an integer in 1..256")
+        limit = 512 if self.task.version == FP32_LINEAR else 256
+        if type(self.group_size) is not int or not 1 <= self.group_size <= limit:
+            raise ValueError(f"group_size must be an integer in 1..{limit}")
         if (
             self.task.signal_features % self.group_size
             or self.task.active_features % self.group_size

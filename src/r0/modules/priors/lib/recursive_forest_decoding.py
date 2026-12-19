@@ -32,9 +32,12 @@ def _complete(data: Any, kind: type[Any]) -> dict[str, Any]:
 
 def recursive_forest_plan_from_dict(data: Any) -> RecursiveForestPlan:
     record = _complete(data, RecursiveForestPlan)
-    record["intervals"] = tuple(fitted_array(p, 2) for p in fitted_array(record["intervals"], 256))
+    width = 512 if record["version"] == "recursive-forest-plan-fp32-v1" else 256
+    record["intervals"] = tuple(
+        fitted_array(p, 2) for p in fitted_array(record["intervals"], width)
+    )
     for key in ("leaf_mean", "leaf_scale", "split_probabilities"):
-        record[key] = fitted_array(record[key], 256)
+        record[key] = fitted_array(record[key], width)
     return RecursiveForestPlan(**record)
 
 
@@ -51,7 +54,9 @@ def recursive_forest_from_dict(
     if (
         type(width) is not int
         or type(output) is not int
-        or not 1 <= width <= 256
+        or not 1
+        <= width
+        <= (512 if record["version"] == "frozen-recursive-forest-wide-v2" else 256)
         or not 1 <= output <= 32
         or max(width, output) > limits.node_channels
         or width + output > limits.total_channels
