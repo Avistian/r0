@@ -1,7 +1,6 @@
 """Supervised CPU producers with one outstanding proposal per worker."""
 
 import multiprocessing as mp
-import resource
 import signal
 import time
 from collections import Counter
@@ -11,63 +10,10 @@ from multiprocessing.connection import wait
 import numpy as np
 import torch
 
-from . import equal, proposal_profile, reuse, strata
+from . import equal, producer, reuse, strata
 from .demand import tables_per_second
-from .measure import _memory
 from .plan import Binary, Match, Plan, Sibling, _block, produce
 from .transport import Slots
-
-
-def _worker(conn, slots, timeout, memory, diagnostics, repeat):
-    """Parent owns every address. A closed pipe never acknowledges a partial slot."""
-    signal.signal(signal.SIGALRM, signal.SIG_DFL)
-    signal.signal(signal.SIGTERM, signal.SIG_DFL)
-    if memory:
-        ceiling = _memory()[0] + memory * 2**20
-        resource.setrlimit(resource.RLIMIT_AS, (ceiling, ceiling))
-    draw = reuse.Producer() if repeat else produce
-    while True:
-        job = conn.recv()
-        if job is None:
-            return
-        signal.alarm(timeout)
-        start = time.monotonic()
-        example = None
-        try:
-            if diagnostics and proposal_profile.selected(job):
-                example, stats = proposal_profile.run(draw, job)
-            else:
-                example, stats = draw(job)
-            if example is not None:
-                stats.update(location=example.location, scale=example.scale)
-        except Exception as exc:
-            capacity = isinstance(exc, MemoryError) or (
-                "DefaultCPUAllocator" in str(exc)
-                and ("allocate memory" in str(exc) or "not enough memory" in str(exc))
-            )
-            stats = dict(
-                **asdict(job),
-                status="memory" if capacity else "error",
-                reason=f"{type(exc).__name__} {exc}"[:480],
-            )
-        signal.alarm(0)
-        stats.update(
-            worker_wall=time.monotonic() - start,
-            peak_kib=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss,
-        )
-        conn.send(stats)
-        if stats["status"] in ("error", "memory"):
-            return
-        if example is not None:
-            grant = conn.recv()
-            if grant is None:
-                return
-            bank, offset, address = grant
-            if address != job.address:
-                raise ValueError("stale worker grant")
-            slots.write(bank, offset, example, job.classes)
-            del example
-            conn.send(grant)
 
 
 class Live:
@@ -124,7 +70,7 @@ class Live:
         ctx = mp.get_context("fork")
         parent, child = ctx.Pipe()
         proc = ctx.Process(
-            target=_worker,
+            target=producer.run,
             args=(
                 child,
                 self.slots,
@@ -132,6 +78,7 @@ class Live:
                 self.memory,
                 self.diagnostics,
                 self.reservations is not None,
+                produce,
             ),
             daemon=True,
         )
@@ -169,8 +116,10 @@ class Live:
             # proposals only for source/task quotas still outstanding.
             if not any(self.limits.values()):
                 return None
-            outstanding = Counter(self._key(vars(q)) for q, _ in self.busy.values())
-            outstanding.update(self._key(r) for r in self.ready.values())
+            outstanding = Counter(self._key(r) for r in self.ready.values())
+            if self.reservations and outstanding >= self.limits:
+                return None
+            outstanding.update(self._key(vars(q)) for q, _ in self.busy.values())
             needed = min(
                 (k for k, v in self.limits.items() if v),
                 key=lambda k: outstanding[k] - self.limits[k],
@@ -189,6 +138,8 @@ class Live:
             job = self.reservations.request(
                 prior, self.plan, self.next_slot, self.total, self.limits
             )
+            if job is not None and job.slot >= self.total:
+                self.next_slot = job.slot + 1
         if job is None:
             job = self._issue() if slot is None else self.plan.issue(slot)
         if job is None:
@@ -235,6 +186,25 @@ class Live:
             )
         self.ready.clear()
 
+    def _refill(self):
+        # A surplus result occupies the worker until acknowledged. Release
+        # only exhausted roles and record the full cost of every unused draw.
+        if self.reservations and self.limits is not None and any(self.limits.values()):
+            for i, record in list(self.ready.items()):
+                if self.limits[self._key(record)]:
+                    continue
+                self.conns[i].send(False)
+                self.ready.pop(i)
+                self.emit(
+                    dict(
+                        section="unused",
+                        rows=self.rows,
+                        slot=record["slot"],
+                        address=record["address"],
+                    )
+                )
+                self._start(i)
+
     def _finish(self, i):
         job, t = self.busy.pop(i)
         try:
@@ -273,6 +243,7 @@ class Live:
         if status == "accepted":
             self.ready[i] = row
             self.peak_ready = max(self.peak_ready, len(self.ready))
+            self._refill()
         else:
             if status in ("memory", "error"):
                 self._stop(i)
@@ -369,6 +340,7 @@ class Live:
                 self.limits[self._key(row)] -= 1
         for i, row in zip(indices, records, strict=True):
             self._start(i, prior=row)
+        self._refill()
         return batch
 
     def until(self, deadline):

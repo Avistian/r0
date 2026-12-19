@@ -79,10 +79,13 @@ class Reservations:
         key = ("typed", 2, balance)
         if part >= DRAWS or not limits[key]:
             return None
-        for slot in range(cursor, min(total, cursor + 200)):
+        spare = cursor >= total
+        end = cursor + 200 if spare else min(total, cursor + 200)
+        for slot in range(cursor, end):
             if slot in self.held or schedule.role(slot) != key:
                 continue
-            self.held.add(slot)
+            if not spare:
+                self.held.add(slot)
             job = schedule.issue(slot)
             # A fresh ordinary slot supplies its own matching credit.
             # Release it as usual if the new draw is rejected or rare.

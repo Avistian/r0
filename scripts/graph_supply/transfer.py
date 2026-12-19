@@ -27,6 +27,7 @@ class Transfer:
 
 
 FOLLOW = {
+    "tail4": "transfer-tail4",
     "reuse4": "transfer-reuse4",
     "flex4": "transfer-flex4",
     "mixed4": "transfer4",
@@ -34,6 +35,9 @@ FOLLOW = {
     "mixed60": "transfer60",
 }
 CASES = {
+    "transfer-tail4": Transfer(
+        4096, 3200, 62, 65_100_000, stratified=True, matching=True, repeat=True
+    ),
     "transfer-reuse4": Transfer(
         4096, 1600, 62, 64_100_000, stratified=True, matching=True, repeat=True
     ),

@@ -364,6 +364,7 @@ def main(phase, out):
             "mixed60",
             "flex4",
             "reuse4",
+            "tail4",
             "ramp4",
         ):
             from . import live_training

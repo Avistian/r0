@@ -32,7 +32,7 @@ def resources(phase):
         cpu, memory, seconds = 8, 32768, 1470
     elif phase in ("live", "live25", "live60", "mixed4", "mixed25", "mixed60", "flex4", "reuse4"):
         cpu, memory, seconds = 64, 131072, 580
-    elif phase == "ramp4":
+    elif phase in ("ramp4", "tail4"):
         cpu, memory, seconds = 64, 131072, 640
     else:
         raise ValueError("unrecognized A100 phase")

@@ -23,6 +23,8 @@ def _one(sections, name):
 def require_schedule(case, request):
     from graph_supply import reuse, strata
 
+    if case.offset in (55_100_000, 65_100_000):
+        _check(request.get("graph_version") == "graph-scm-fp32-4096-v6", "graph version")
     if case.repeat:
         _check(
             case.stratified and case.matching and request.get("schedule") == reuse.VERSION,

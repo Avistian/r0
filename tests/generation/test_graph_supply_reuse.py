@@ -236,3 +236,74 @@ def test_full_schedule_reserves_fresh_slots_for_siblings_and_audit_rejects_reuse
         audit.origins(configuration, jobs, used - {first["origin"]})
     with pytest.raises(ValueError, match="unexpected"):
         audit.origins(live.configuration("flex4"), jobs, used)
+
+
+def test_repeat_can_continue_a_rare_draw_into_an_outstanding_spare_without_reusing_slots(
+    graph: Any,
+) -> None:
+    from collections import Counter
+
+    stream = import_module("graph_supply.stream")
+    plan = import_module("graph_supply.plan")
+    emit: list[dict[str, Any]] = []
+    live = stream.Live(
+        4096, workers=4, offset=30000, emit=emit.append, matching=True, stratified=True, repeat=True
+    )
+    live.total = live.next_slot = 200
+    live.limits = Counter({("typed", 2, "rare"): 2})
+    jobs: list[Any] = []
+    live.conns[0] = SimpleNamespace(send=jobs.append)
+    parent = dict(group="typed", classes=2, balance="rare", selected="rare", address=1000029000)
+    live._start(0, prior=parent)
+    first = jobs.pop()
+    assert isinstance(first, plan.Sibling)
+    assert first.slot >= 200
+    assert first.origin == parent["address"]
+    assert first.part == 1
+    assert first.eligible == "rare"
+    assert first.slot < live._issue().slot
+    live._start(0, prior=dict(parent, part=3))
+    assert not isinstance(jobs.pop(), plan.Sibling)
+
+
+def test_refill_releases_an_obsolete_result_to_serve_the_remaining_quota(graph: Any) -> None:
+    from collections import Counter
+
+    stream = import_module("graph_supply.stream")
+    emit: list[dict[str, Any]] = []
+    live = stream.Live(
+        4096, workers=4, offset=30000, emit=emit.append, matching=True, stratified=True, repeat=True
+    )
+    live.total = live.next_slot = 200
+    live.limits = Counter({("typed", 2, "rare"): 1})
+    events: list[Any] = []
+    live.conns[0] = SimpleNamespace(send=events.append)
+    live.ready[0] = dict(
+        group="typed",
+        classes=2,
+        balance="other",
+        selected="other",
+        eligible="either",
+        address=1000029000,
+        slot=101,
+        status="accepted",
+    )
+    live._refill()
+    assert not live.ready
+    assert events[0] is False
+    assert events[1].balance == "rare"
+    assert events[1].address > 1000029000
+    assert emit == [dict(section="unused", rows=4096, slot=101, address=1000029000)]
+
+
+def test_long_run_still_accounts_for_the_last_rare_slot_and_budget(graph: Any) -> None:
+    live = import_module("graph_supply.live_training")
+    transfer = import_module("graph_supply.transfer")
+    budget = import_module("graph_supply.gpu_budget")
+    assert transfer.followups("tail4") == ("transfer-tail4",)
+    case = live.configuration("transfer-tail4")
+    assert case.count == 3200
+    assert case.target == 0.5
+    assert case.repeat
+    assert live.configuration("tail4").repeat
+    assert budget.maximum_usd("tail4") < 2

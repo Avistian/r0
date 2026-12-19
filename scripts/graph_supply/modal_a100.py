@@ -39,6 +39,7 @@ def main(argv=None):
             "mixed60",
             "flex4",
             "reuse4",
+            "tail4",
             "ramp4",
         ),
         required=True,

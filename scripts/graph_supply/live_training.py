@@ -8,7 +8,7 @@ from dataclasses import dataclass, replace
 
 import torch
 
-from . import learner, reuse, strata, stream, transfer
+from . import graph, learner, reuse, strata, stream, transfer
 from .transport import Slots
 
 
@@ -112,6 +112,9 @@ def configuration(phase):
         "flex4": Job(4096, 200, 62, 51_100_000, pooled=True, stratified=True, matching=True),
         "reuse4": Job(
             4096, 200, 62, 54_100_000, pooled=True, stratified=True, matching=True, repeat=True
+        ),
+        "tail4": Job(
+            4096, 200, 62, 55_100_000, pooled=True, stratified=True, matching=True, repeat=True
         ),
         "ramp4": Job(
             4096, 200, 62, 52_100_000, pooled=True, stratified=True, matching=True, diagnostics=True
@@ -279,7 +282,7 @@ def _run(phase, emit, deadline):
     start = time.monotonic()
     paced = isinstance(case, transfer.Transfer)
     stage = "transfer" if paced else "training"
-    details = asdict(case)
+    details = dict(asdict(case), graph_version=graph.VERSION)
     if case.stratified:
         details["schedule"] = strata.MATCHED_VERSION if case.matching else strata.VERSION
     if case.repeat:
@@ -341,7 +344,7 @@ def _run(phase, emit, deadline):
 
 
 def run(phase, emit):
-    deadline = time.monotonic() + (572 if phase == "ramp4" else 512)
+    deadline = time.monotonic() + (572 if phase in ("ramp4", "tail4") else 512)
     _run(phase, emit, deadline)
     for name in transfer.followups(phase):
         _run(name, lambda event, key=name: transfer.record(emit, key, event), deadline)
