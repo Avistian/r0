@@ -357,3 +357,24 @@ def test_worst_workspace_boundary_before_snapshot():
         p.sample_recursive_forest(
             plan, rng=np.random.default_rng(4), limits=p.CausalLimits(working_bytes=bound - 1)
         )
+
+
+@pytest.mark.parametrize("width", [256, 257, 512])
+def test_wide_fp32_forest_uses_one_unambiguous_wire_version(width: int) -> None:
+    if width > 256:
+        with pytest.raises(ValueError, match="controls"):
+            p.RecursiveForestPlan(input_width=width, intervals=((-3.0, 3.0),) * width)
+    plan = p.RecursiveForestPlan(
+        version="recursive-forest-plan-fp32-v1",
+        input_width=width,
+        intervals=((-3.0, 3.0),) * width,
+    )
+    sample = p.sample_recursive_forest(plan, rng=np.random.default_rng(749))
+    record = asdict(sample.forests[0])
+    legacy = "frozen-recursive-forest-v1"
+    wide = "frozen-recursive-forest-wide-v2"
+    assert record["version"] == (legacy if width == 256 else wide)
+    assert p.recursive_forest_from_dict(record) == sample.forests[0]
+    record["version"] = wide if width == 256 else legacy
+    with pytest.raises(ValueError, match="archive channel"):
+        p.recursive_forest_from_dict(record)

@@ -7,6 +7,16 @@ from r0.modules.priors.lib.activation_sampling import finite_number
 from r0.modules.priors.lib.causal_limits import CausalLimits
 from r0.modules.priors.lib.raw_draw_records import RawDrawLimits
 
+LEGACY_WIDTH = 256
+FP32_WIDTH = 512
+LEGACY_RECORD = "frozen-recursive-forest-v1"
+
+
+def forest_version(width: int) -> str:
+    if type(width) is not int or not 1 <= width <= FP32_WIDTH:
+        raise ValueError("invalid frozen recursive forest width")
+    return LEGACY_RECORD if width <= LEGACY_WIDTH else "frozen-recursive-forest-wide-v2"
+
 
 @dataclass(frozen=True, slots=True)
 class RecursiveForestPlan:
@@ -33,7 +43,7 @@ class RecursiveForestPlan:
             self.version != "recursive-forest-plan-v1"
             and not self.fp32
             or type(self.input_width) is not int
-            or not 1 <= self.input_width <= (512 if self.fp32 else 256)
+            or not 1 <= self.input_width <= (FP32_WIDTH if self.fp32 else LEGACY_WIDTH)
             or type(self.estimators) is not int
             or not 1 <= self.estimators <= 64
             or type(self.min_depth) is not int

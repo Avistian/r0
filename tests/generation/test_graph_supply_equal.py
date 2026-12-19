@@ -96,3 +96,37 @@ def test_streamed_geometry_matches_canonical_draw(equal: Any, name: str, classes
     np.testing.assert_array_equal(x, old.inputs.numpy()[order])
     np.testing.assert_array_equal(y, old.targets.numpy()[order])
     assert len(levels) == 8
+
+
+@pytest.mark.parametrize("replay", ["alias", "missing", "full"])
+def test_wide_census_reports_production_admission(
+    equal: Any, replay: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import numpy as np
+
+    q = next(q for q in equal.census() if q.classes == 2)
+    rng = np.random.default_rng(1287)
+    x = rng.standard_normal((4096, 512), dtype=np.float32)
+    y = (x[:, 0] > x[:, 1]).astype(np.int64)
+    if replay == "alias":
+        x[:, -1] = y
+    elif replay == "missing":
+        y[:3072] = 0
+
+    def draw(request: Any) -> Any:
+        assert request is q
+        return x, y, (0,) * 512
+
+    monkeypatch.setattr(equal, "raw", draw)
+    report = equal._measure(q)
+    if replay == "full":
+        assert report["outcome"] == "accepted"
+        assert report["pack_s"] > 0
+        assert report["packed"] == [4096, 512]
+        assert report["fit_rows"] == 3072
+        assert report["oob"] == "accepted"
+    else:
+        expected = "target_copy" if replay == "alias" else "constant_target"
+        assert report["outcome"] == expected
+        assert "pack_s" not in report
+        assert "oob" not in report

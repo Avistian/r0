@@ -8,7 +8,7 @@ from tempfile import TemporaryDirectory
 
 import numpy as np
 
-from r0.modules.priors.lib.tabicl_filter import (
+from r0.modules.priors import (
     TabICLFilterOptions,
     filter_statistics,
     filter_targets,
@@ -121,8 +121,8 @@ def backend(y, classification):
 
 
 def signal(pair, *, train, context, fp32):
-    from r0.modules.generation.lib.mixture_table import mixture_numeric
-    from r0.modules.generation.lib.split_inventory import _signal
+    from r0.modules.generation import mixture_numeric
+    from r0.modules.generation import routing_signal as _signal
 
     i, (x, y) = pair
     if not fp32 or not 1 <= train < context <= 4096 or len(y) < context or len(x) < context:
@@ -140,7 +140,7 @@ def signal(pair, *, train, context, fp32):
 
 
 def gate(x, y, classification, *, fp32):
-    from r0.modules.generation.lib.mixture_table import gate as reference
+    from r0.modules.generation import mixture_gate as reference
 
     if not fp32 or not 1 < len(x) <= 4096 or len(x) != len(y):
         raise ValueError("invalid bounded FP32 filter request")

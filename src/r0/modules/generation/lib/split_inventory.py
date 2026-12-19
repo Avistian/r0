@@ -82,6 +82,10 @@ def _signal(
     return i, float(1 - loss / errors)
 
 
+# Public name for a single bounded fit. Keep the pinned inventory API.
+routing_signal = _signal
+
+
 def _route(
     scores: dict[int, float], supplements: Sequence[SplitRequest]
 ) -> dict[int, tuple[str, str]]:

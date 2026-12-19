@@ -9,9 +9,8 @@ import torch
 from mixture367.context_screen import recoded
 
 from r0.modules.episodes import CompactPredictorView, Feature
-from r0.modules.generation.lib.mixture_table import mixture_numeric
-from r0.modules.model import TabICLv2, TabICLv2Config
-from r0.modules.model.lib.preprocessing import pack
+from r0.modules.generation import mixture_numeric
+from r0.modules.model import TabICLv2, TabICLv2Config, pack
 
 from .forest import backend, gate
 from .forest import signal as _signal

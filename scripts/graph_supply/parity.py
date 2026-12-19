@@ -7,7 +7,8 @@ from pathlib import Path
 
 import numpy as np
 
-from r0.modules.generation.lib.mixture_table import gate, mixture_numeric
+from r0.modules.generation import mixture_gate as gate
+from r0.modules.generation import mixture_numeric
 
 from . import forest, graph
 from .demand import ROWS

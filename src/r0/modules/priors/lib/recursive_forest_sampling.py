@@ -13,6 +13,7 @@ from r0.modules.priors.lib.raw_draw_capture import RawDrawLedger
 from r0.modules.priors.lib.raw_draw_records import RawDrawLimits, RawDrawRecord
 from r0.modules.priors.lib.recursive_forest_plan import (
     RecursiveForestPlan,
+    forest_version,
     recursive_effective_limits,
 )
 from r0.modules.priors.lib.recursive_forest_records import (
@@ -158,9 +159,7 @@ def _realize(
             plan.output_width,
             plan.classes,
             plan.tie_break,
-            version="frozen-recursive-forest-wide-v2"
-            if plan.input_width > 256
-            else "frozen-recursive-forest-v1",
+            version=forest_version(plan.input_width),
         )
         for row in range(plan.populations)
     )

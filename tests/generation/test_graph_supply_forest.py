@@ -49,8 +49,8 @@ def test_filter_blocks_overlarge_and_nonfinite_data(forest: Any) -> None:
 
 def test_regression_routing_and_tied_responses_use_recorded_engines(forest: Any) -> None:
     forest.install()
-    ref = import_module("r0.modules.generation.lib.split_inventory")
-    table = import_module("r0.modules.generation.lib.mixture_table")
+    from r0.modules import generation as ref
+
     rng = np.random.default_rng(791)
     x = rng.standard_normal((2048, 24), dtype=np.float32)
     y = x[:, 0] - x[:, 3] ** 2
@@ -66,7 +66,9 @@ def test_regression_routing_and_tied_responses_use_recorded_engines(forest: Any)
     ]:
         assert forest.backend(target, False) == backend
         args = (0, (x, target))
-        assert forest.signal(args, train=1200, context=2048, fp32=True) == ref._signal(
+        assert forest.signal(args, train=1200, context=2048, fp32=True) == ref.routing_signal(
             args, train=1200, context=2048, fp32=True
         )
-        assert forest.gate(x, target, False, fp32=True) == table.gate(x, target, False, fp32=True)
+        assert forest.gate(x, target, False, fp32=True) == ref.mixture_gate(
+            x, target, False, fp32=True
+        )

@@ -8,7 +8,7 @@ from r0.modules.priors.lib.fitted_tree_decoding import fitted_array, fitted_obje
 from r0.modules.priors.lib.function_metadata import admit_function_metadata
 from r0.modules.priors.lib.generator_snapshot import GeneratorSnapshot
 from r0.modules.priors.lib.raw_draw_records import RawDrawLimits
-from r0.modules.priors.lib.recursive_forest_plan import RecursiveForestPlan
+from r0.modules.priors.lib.recursive_forest_plan import RecursiveForestPlan, forest_version
 from r0.modules.priors.lib.recursive_forest_records import (
     RecursiveForest,
     RecursiveTree,
@@ -54,9 +54,7 @@ def recursive_forest_from_dict(
     if (
         type(width) is not int
         or type(output) is not int
-        or not 1
-        <= width
-        <= (512 if record["version"] == "frozen-recursive-forest-wide-v2" else 256)
+        or record["version"] != forest_version(width)
         or not 1 <= output <= 32
         or max(width, output) > limits.node_channels
         or width + output > limits.total_channels

@@ -97,8 +97,7 @@ def _make(job, stats):
             raise ValueError("Equal-weight is restricted to 4096 rows")
         q = equal.proposal(job.address, classes=job.classes)
         stats["family"] = q.family
-        x, y, codes = equal.raw(q)
-        source.screen(x, y, codes, job.classes, n, route=False, stats=stats)
+        return equal.admit(q, stats)
     else:
         codes = levels(job)
         stats["family"] = "graph_scm"

@@ -10,17 +10,14 @@ from functools import lru_cache
 
 import numpy as np
 
-from r0.modules.generation import TrainingMixture
-from r0.modules.generation.lib.mixture_table import mixture_numeric
-from r0.modules.generation.lib.production_components import production_family_components
-from r0.modules.generation.lib.training_mixture import MixtureProposal
-from r0.modules.priors.lib.record_cost_scope import scoped_record_costs
+from r0.modules.generation import MixtureProposal, TrainingMixture, production_family_components
+from r0.modules.priors import scoped_record_costs
 
 from . import forest
 from .graph import Refused
 from .measure import isolate
 
-VERSION = "equal-weight-512-fp32-v2"
+VERSION = "equal-weight-512-fp32-v3"
 CONTROL = TrainingMixture("control-fp32", rows=4096, context=3072)
 
 
@@ -62,13 +59,16 @@ def census(block=0):
 
 def direct(q):
     """Keep the original three RNG streams. Recreate features from the seed on replay."""
-    from r0.modules.priors.lib.causal_limits import CausalLimits
-    from r0.modules.priors.lib.direct_forest_recipe import direct_forest_stream
-    from r0.modules.priors.lib.mixed_feature_population import MixedFeaturePlan, mixed_feature_draws
-    from r0.modules.priors.lib.raw_draw_records import RawDrawLimits
-    from r0.modules.priors.lib.recursive_forest_evaluation import evaluate_recursive_forest
-    from r0.modules.priors.lib.recursive_forest_plan import RecursiveForestPlan
-    from r0.modules.priors.lib.recursive_forest_sampling import sample_recursive_forest
+    from r0.modules.priors import (
+        CausalLimits,
+        MixedFeaturePlan,
+        RawDrawLimits,
+        RecursiveForestPlan,
+        direct_forest_stream,
+        evaluate_recursive_forest,
+        mixed_feature_draws,
+        sample_recursive_forest,
+    )
 
     if not 16 <= q.rows <= 4096 or not 1 <= q.width <= 512 or q.family != "tree/direct-forest":
         raise ValueError("outside direct training envelope")
@@ -125,11 +125,12 @@ def direct(q):
 @scoped_record_costs
 def geometry(q):
     """Evaluate the just-created immutable graph directly. Rebuild from its address on replay."""
-    from r0.modules.generation.lib.dataset_family import select_dataset_family
-    from r0.modules.generation.lib.task_construction import resolve_task_construction
-    from r0.modules.priors.lib.functional_causal_evaluation import generate_functional_causal
-    from r0.modules.priors.lib.i2_geometry import SampledI2Geometry
-    from r0.modules.priors.lib.sampled_geometry_graph import SampledGeometryGraph
+    from r0.modules.generation import resolve_task_construction, select_dataset_family
+    from r0.modules.priors import (
+        SampledGeometryGraph,
+        SampledI2Geometry,
+        generate_functional_causal,
+    )
 
     request, _ = select_dataset_family(q.dataset_request(fp32=True), q.index)
     if not q.family.startswith("graph/") or request.observation or request.construction is None:
@@ -186,27 +187,39 @@ def raw(q):
     return x, y, levels
 
 
-def _measure(q):
+def admit(q, stats, *, fingerprint=False):
+    """Use exactly the same draw, admission and model packing in the census and stream."""
+    from . import source
+
     start = time.monotonic()
     x, y, levels = raw(q)
-    generated = time.monotonic()
-    n = q.context
-    pvalue, outcome = forest.gate(mixture_numeric(x[:n], n), y[:n], bool(q.classes), fp32=True)
-    screened = time.monotonic()
-    digest = hashlib.sha256()
-    digest.update(x)
-    digest.update(y)
-    return dict(
-        shape=list(x.shape),
-        active=int(np.count_nonzero(np.nanmax(x[:n], axis=0) > np.nanmin(x[:n], axis=0))),
-        raw_s=generated - start,
-        filter_s=screened - generated,
-        filter_engine=forest.backend(y[:n], bool(q.classes)),
-        outcome=outcome,
-        categories=sum(k > 0 for k in levels),
-        pvalue=pvalue,
-        sha256=digest.hexdigest(),
-    )
+    stats["raw_s"] = time.monotonic() - start
+    if x.shape != (4096, 512) or q.context != 3072 or len(levels) != 512:
+        raise ValueError("invalid Equal-weight stress dimensions")
+    stats.update(shape=list(x.shape), categories=sum(k > 0 for k in levels))
+    if fingerprint:
+        digest = hashlib.sha256()
+        digest.update(x)
+        digest.update(y)
+        stats["sha256"] = digest.hexdigest()
+    source.screen(x, y, levels, q.classes, q.context, route=False, stats=stats)
+    start = time.monotonic()
+    table = source.prepare(x, y, levels, q.classes, q.context)
+    stats.update(pack_s=time.monotonic() - start, packed=list(table.values.shape))
+    return table
+
+
+def _measure(q):
+    stats = {}
+    try:
+        admit(q, stats, fingerprint=True)
+    except Refused as exc:
+        if "raw_s" not in stats:
+            raise
+        stats["outcome"] = str(exc)
+    else:
+        stats["outcome"] = "accepted"
+    return stats
 
 
 def run(*, workers=1, timeout=300, memory=4096, repeats=1):

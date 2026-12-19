@@ -337,6 +337,7 @@ from .lib.dataset_family import select_dataset_family as select_dataset_family
 from .lib.family_binding import construction_family_mechanism as construction_family_mechanism
 from .lib.family_components import dataset_family_components as dataset_family_components
 from .lib.mixture_table import MixtureTable as MixtureTable
+from .lib.mixture_table import gate as _mixture_gate
 from .lib.mixture_table import mixture_numeric as mixture_numeric
 from .lib.mixture_table import observe as observe
 from .lib.ordered_observation_request import (
@@ -347,7 +348,12 @@ from .lib.ordered_observation_request import (
 )
 from .lib.quality_retry import source_quality_request as source_quality_request
 from .lib.split_inventory import SplitInventory as SplitInventory
+from .lib.split_inventory import routing_signal as routing_signal
 from .lib.split_ranking import RankedDraw as RankedDraw
 from .lib.split_requests import SplitRequest as SplitRequest
+from .lib.task_construction import resolve_task_construction as resolve_task_construction
 from .lib.training_mixture import MixtureProposal as MixtureProposal
 from .lib.training_mixture import TrainingMixture as TrainingMixture
+
+# Shared baseline for context-only mixture admission.
+mixture_gate = _mixture_gate
