@@ -93,7 +93,7 @@ def rates(updates, *, rows, features, elapsed, wait, profile="paper", pooled=Fal
 class Training:
     """One task's transformer, including the FP32 Muon updates used for #367."""
 
-    def __init__(self, classification, *, device, profile="paper"):
+    def __init__(self, classification, *, device, profile="paper", optimizer="muon"):
         from mixture367.tabicl_optimization import FullMuon
 
         from r0.modules.model import TabICLv2, TabICLv2Config
@@ -108,7 +108,14 @@ class Training:
             v2_layout=True,
         )
         self.net = TabICLv2(config, rng=torch.Generator().manual_seed(36701)).to(device).train()
-        self.optimizer = FullMuon(self.net, 0.0008, cosine_steps=10000, fp32=True)
+        if optimizer == "adamw":
+            from .step_training import FusedAdamW
+
+            self.optimizer = FusedAdamW(self.net)
+        elif optimizer == "muon":
+            self.optimizer = FullMuon(self.net, 0.0008, cosine_steps=10000, fp32=True)
+        else:
+            raise ValueError("unknown probe optimizer")
 
     def objective(self, batch, *, row_tokens=16384, column_tile=None, schedule=None):
         from mixture367.tabicl_recompute import recompute

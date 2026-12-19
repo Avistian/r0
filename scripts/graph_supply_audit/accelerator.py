@@ -8,71 +8,10 @@ from dataclasses import asdict
 from decimal import Decimal
 from pathlib import Path
 
-from graph_supply import a100, demand, gpu_budget, live_training, modal_a100, stream, transfer
+from graph_supply import a100, gpu_budget, live_training, modal_a100, stream, transfer
 
 from . import delivery, precision, receipt, report
-
-
-def check(ok, what):
-    if not ok:
-        raise ValueError(f"invalid accelerator {what}")
-
-
-def close(x, y):
-    return math.isclose(x, y, rel_tol=1e-8, abs_tol=1e-8)
-
-
-def clock(items, stats, rows, *, first, pooled=False, batch_size=1, width=512):
-    elapsed = stats["seconds"]
-    check(items and math.isfinite(elapsed) and elapsed > 0, "clock interval")
-    work = 0
-    seconds = 0.0
-    classification = 0
-    for i, r in enumerate(items, first):
-        cls = r["classification"]
-        check(type(cls) is bool and r["step"] == i and r["count"] == batch_size, "clock update")
-        check(all(0 <= r[k] < math.inf for k in ("loss", "grad_norm")), "clock loss or norm")
-        duration = r.get("train_s", r.get("seconds"))
-        check(duration > 0, "clock duration")
-        seconds += duration
-        classification += batch_size * int(cls)
-        work += (
-            3
-            * batch_size
-            * demand.forward_flops(rows, width, demand.context_size(rows), cls, pooled=pooled)
-        )
-    check(
-        seconds <= elapsed + 1e-8 and stats["tables"] == len(items) * batch_size,
-        "clock completeness",
-    )
-    check(
-        stats["classification"] == classification
-        and stats["regression"] == len(items) * batch_size - classification,
-        "clock head",
-    )
-    check(
-        work == stats["flops"]
-        and close(stats["mfu"], work / (312e12 * elapsed))
-        and close(stats["tables_per_second"], len(items) * batch_size / elapsed),
-        "clock work",
-    )
-
-
-def verify_wait(start, items, stats):
-    previous = start
-    for r in items:
-        check(min(r["input_s"], r["transfer_s"], r["wait_s"], r["train_s"]) >= 0, "wait duration")
-        check(close(r["input_s"] + r["transfer_s"], r["wait_s"]), "wait handoff")
-        check(close(r["finished"] - previous, r["train_s"] + r["wait_s"]), "wait interval")
-        previous = r["finished"]
-    check(close(previous - start, stats["seconds"]), "wait end")
-    for k in ("input_s", "transfer_s", "wait_s"):
-        check(close(sum(r[k] for r in items), stats[k]), "wait sum")
-    wait = stats["wait_s"] / stats["seconds"]
-    check(
-        close(wait, stats["wait_fraction"]) and (wait < 0.05) is stats["wait_passed"],
-        "wait verdict",
-    )
+from .clocks import check, clock, close, verify_wait
 
 
 def load(root):
@@ -107,7 +46,8 @@ def load(root):
         and hardware["peak"] == 312e12
         and hardware["layout"] == "v2"
         and hardware["profile"] == "paper"
-        and hardware["optimizer"] == "muon-v2-fp32",
+        and hardware["optimizer"]
+        == ("adamw-fused" if phase in ("sweep", "feeder") else "muon-v2-fp32"),
         "learner",
     )
     check(
@@ -473,6 +413,9 @@ def build(roots, out):
     storage = []
     shapes = []
     paced = []
+    variables = []
+    swept = []
+    sweep_totals = []
     seen = set()
     for root in roots:
         packet, groups = load(root)
@@ -493,10 +436,20 @@ def build(roots, out):
                     for op in profile["device"]
                     if op["operator"].startswith("aten::")
                 )
+        elif phase == "sweep":
+            from . import sweep
+
+            records, total = sweep.results(phase, groups)
+            swept.extend(records)
+            sweep_totals.append(total)
         elif phase in ("sizes", "lengths", "coverage"):
             from . import sizes
 
             shapes.extend(sizes.results(phase, groups, clock))
+        elif phase in ("variable16", "variable24", "variable32", "shared24"):
+            from . import variable
+
+            variables.append(variable.results(phase, groups))
         elif phase in ("batch4", "batch25", "batch60"):
             measurements.extend(batches(phase, groups))
         else:
@@ -508,6 +461,11 @@ def build(roots, out):
     out.mkdir(parents=True, exist_ok=False)
     report._write(out, "accelerator", rates)
     report._write(out, "a100-packets", info)
+    if swept:
+        report._write(out, "sweep", swept)
+        report._write(out, "sweep-summary", sweep_totals)
+    if variables:
+        report._write(out, "variable", variables)
     if shapes:
         report._write(out, "shapes", shapes)
     if storage:

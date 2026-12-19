@@ -163,7 +163,7 @@ def verify_device(count, model, memory, bf16):
         raise RuntimeError("expected one A100 80 GB with BF16")
 
 
-def setup(emit):
+def setup(emit, *, optimizer="muon-v2-fp32"):
     count = torch.cuda.device_count()
     if not count:
         raise RuntimeError("expected one A100 80 GB with BF16")
@@ -179,7 +179,7 @@ def setup(emit):
             capability=list(torch.cuda.get_device_capability(device)),
             peak=learner.demand.PEAK,
             precision="bf16",
-            optimizer="muon-v2-fp32",
+            optimizer=optimizer,
             layout="v2",
             profile="paper",
         )
@@ -347,6 +347,10 @@ def main(phase, out):
                 from . import attention
 
                 attention.profile(device, emit)
+        elif phase == "sweep":
+            from . import step_sweep
+
+            step_sweep.run(phase, setup(emit, optimizer="adamw-fused"), emit)
         elif phase in ("sizes", "lengths", "coverage"):
             from . import sizes
 

@@ -28,6 +28,10 @@ def resources(phase):
         "batch60",
     ):
         cpu, memory, seconds = 8, 32768, 720
+    elif phase == "sweep":
+        cpu, memory, seconds = 8, 32768, 1050
+    elif phase == "feeder":
+        cpu, memory, seconds = 24, 49152, 1160
     elif phase in ("lengths", "coverage"):
         cpu, memory, seconds = 8, 32768, 1470
     elif phase in ("live", "live25", "live60", "mixed4", "mixed25", "mixed60", "flex4", "reuse4"):
@@ -74,9 +78,11 @@ def maximum_usd(phase):
     return cost
 
 
-def environment():
+def environment(*, compile_graphs=False):
     env = child_environment({})
     del env["CUDA_VISIBLE_DEVICES"]  # Respect the allocation from the runtime.
+    if compile_graphs:
+        env.update(TORCHINDUCTOR_COMPILE_THREADS="3")
     return dict(env, TRITON_DEFAULT_FP_FUSION="1", PYTORCH_ALLOC_CONF="expandable_segments:True")
 
 

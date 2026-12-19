@@ -73,9 +73,12 @@ def packet(work, upstream, *, payload=PAYLOAD):
 
 
 def image(modal, work, *, torch_spec=None, environment=None):
+    tools = ["gcc", "libc6-dev", "libgomp1"]
+    if environment and "TORCHINDUCTOR_COMPILE_THREADS" in environment:
+        tools.append("g++")
     return (
         modal.Image.debian_slim(python_version="3.12")
-        .apt_install("gcc", "libc6-dev", "libgomp1")
+        .apt_install(*tools)
         .uv_pip_install(
             torch_spec or f"torch @ {WHEEL}",
             "numpy==2.5.5",
