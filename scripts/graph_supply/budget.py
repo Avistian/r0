@@ -11,7 +11,7 @@ MAXIMUM = Decimal("250")
 
 
 def resources(phase):
-    durations = {"profile": 780, "delivery": 780, "sprint": 430, "pace": 380}
+    durations = {"profile": 780, "delivery": 780, "sprint": 430, "pace": 380, "soak": 3640}
     if phase not in durations:
         raise ValueError("unrecognized CPU phase")
     return dict(

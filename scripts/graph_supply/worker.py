@@ -187,7 +187,7 @@ def main(phase, out):
         emit(dict(section="host", phase=phase, **meta))
         if phase == "profile":
             matrix(emit)
-        elif phase in ("delivery", "sprint", "pace"):
+        elif phase in ("delivery", "sprint", "pace", "soak"):
             from . import delivery
 
             delivery.run(phase, emit)

@@ -89,6 +89,7 @@ class Live:
         self.conns = {}
         self.busy = {}
         self.ready = {}
+        self.peak_ready = 0
         self.outcomes = Counter()
         self.slots = None
         self.copy_s = 0.0
@@ -215,6 +216,7 @@ class Live:
         )
         if status == "accepted":
             self.ready[i] = row
+            self.peak_ready = max(self.peak_ready, len(self.ready))
         else:
             if status in ("memory", "error"):
                 self._stop(i)
@@ -253,15 +255,23 @@ class Live:
                 return buckets[task]
         return []
 
-    def prime(self, size, *, timeout):
-        """Cold fill, timed separately. Start as soon as one compatible batch exists."""
-        if not 1 <= size <= self.capacity:
-            raise ValueError("need enough workers for two task buckets")
+    def compatible(self, size):
+        counts = Counter(bool(row["classes"]) for row in self.ready.values())
+        return sum(n // size for n in counts.values())
+
+    def prime(self, size, *, timeout, depth=1):
+        """Cold fill. Include no more than two full compatible batches in this phase."""
+        if (
+            not 1 <= size <= self.capacity
+            or depth not in (1, 2)
+            or self.workers < (depth + 1) * size - 1
+        ):
+            raise ValueError("invalid warmup depth or too few workers for the task buckets")
         start = time.monotonic()
-        while not self._choose(size, None):
+        while self.compatible(size) < depth:
             if time.monotonic() - start >= timeout:
                 raise TimeoutError("cold fill timed out")
-            self._pump(start + timeout, 2 * size)
+            self._pump(start + timeout, len(self.ready) + 1)
         return time.monotonic() - start
 
     def batch(self, size, *, timeout, bank=None):
@@ -372,6 +382,7 @@ def clock(live, *, batch_size, count, mfu, timeout, exact=False):
             tasks=dict(tasks),
             ready_start=initial,
             ready_end=len(live.ready),
+            peak_ready=live.peak_ready,
             outcomes=dict(live.outcomes - before),
         )
 

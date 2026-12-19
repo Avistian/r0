@@ -420,3 +420,16 @@ def test_tall_exact_delivery_holds_each_source_through_its_final_retry(source: A
             job = live._issue()
             assert (job.group, bool(job.classes)) == (group, cls)
             assert job.slot >= count
+
+
+def test_cold_fill_counts_only_compatible_batches_and_stops_at_two(source: Any) -> None:
+    module = import_module("graph_supply.stream")
+    receipts: list[dict[str, Any]] = []
+    live = module.Live(4096, workers=6, batch_size=2, offset=0, emit=receipts.append)
+    live.ready = {0: {"classes": 0}, 1: {"classes": 0}, 2: {"classes": 0}, 3: {"classes": 2}}
+    assert live.compatible(2) == 1
+    live.ready[4] = {"classes": 5}
+    assert live.compatible(2) == 2
+    assert live.prime(2, timeout=0.1, depth=2) >= 0
+    with pytest.raises(ValueError, match="depth"):
+        live.prime(2, timeout=0.1, depth=3)

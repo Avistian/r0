@@ -233,7 +233,9 @@ def main():
     parser.add_argument("--prior-ledger", type=Path, required=True)
     parser.add_argument("--upstream", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
-    parser.add_argument("--phase", choices=("profile", "delivery", "sprint", "pace"), required=True)
+    parser.add_argument(
+        "--phase", choices=("profile", "delivery", "sprint", "pace", "soak"), required=True
+    )
     parser.add_argument("--submit", action="store_true")
     args = parser.parse_args()
     if not args.submit:

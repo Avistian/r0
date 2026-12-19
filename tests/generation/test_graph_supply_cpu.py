@@ -121,3 +121,31 @@ def test_matrix_covers_full_width_census_heights_and_production_replays(cpu: Any
         assert len(panel) >= 24
         assert {j.group for j in panel} == {"native", "typed", "history", "nine-wide"}
     assert any(k == "replay" and j.address == 1005000079 for k, j in cases)
+
+
+def test_soak_covers_every_shape_and_demand_with_fresh_addresses(cpu: Any) -> None:
+    delivery = import_module("graph_supply.delivery")
+    demand = import_module("graph_supply.demand")
+    phases = delivery.cases("soak")
+    options = cpu.resources("soak")
+    assert options["cpu"] == (64, 64)
+    assert options["max_containers"] == 1
+    assert "gpu" not in options
+    assert len({c.offset for c in phases}) == len(phases) == 15
+    assert len({c.name for c in phases}) == len(phases)
+    assert sum(c.limit for c in phases) <= options["timeout"] - 65
+    for height in demand.ROWS:
+        assert {c.mfu for c in phases if c.rows == height} == {0.3, 0.4, 0.5}
+    for c in phases:
+        rate = demand.tables_per_second(c.rows, 512, c.mfu)
+        assert c.count / rate < c.limit * 0.95
+        assert c.workers + 1 <= 64
+        assert c.count >= c.workers * (3 if c.mfu == 0.5 else 2)
+        assert c.memory * c.workers <= 108 * 1024
+        if c.rows == 4096:
+            assert c.count % 200 == 0
+            if c.mfu == 0.50:
+                assert c.count / rate >= 1800
+        else:
+            assert c.batch == 1
+    assert cpu.maximum_usd("soak") < Decimal("4.51")
