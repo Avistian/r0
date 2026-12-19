@@ -91,3 +91,48 @@ def test_slow_confirmation_limits_stage_counts_and_capacity_cannot_clear_the_mfu
     with pytest.raises(ValueError, match="stages"):
         cost.project(tests[:-1], 1250)
     assert cost.project(tests, 900)[1]["tables"] < total["tables"]
+
+
+def test_exact_campaign_counts_and_upper_seed_exclusive(cost: Any) -> None:
+    audit = import_module("graph_supply_audit.exposure")
+    p = [
+        dict(stage="A", tables=49_000_000, additional_draws=9_800_000),
+        dict(stage="B", tables=1_000_000, additional_draws=0),
+        dict(stage="C", tables=200_000, additional_draws=0),
+    ]
+    outputs = audit.inventory(p)
+    assert sum(r["tables"] for r in outputs) == cost.TARGET
+    assert [r["tables"] for r in outputs] == [48_800_000, 1_000_000, 200_000]
+    assert [r["equal"] for r in outputs] == [3172000, 0, 0]
+    assert outputs[0]["estimated_additional_draws"] == 9760000
+    assert outputs[0]["seed_begin"] == 2**31
+    assert outputs[2]["seed_end_exclusive"] <= 2**32
+    for i, r in enumerate(outputs):
+        assert (
+            r["estimated_fresh_graphs"] + r["estimated_additional_draws"] + r["equal"]
+            == r["tables"]
+        )
+        assert r["classification"] + r["regression"] == r["tables"]
+        if i:
+            assert outputs[i - 1]["seed_end_exclusive"] == r["seed_begin"]
+    p[0]["tables"] = 47_000_000
+    with pytest.raises(ValueError, match="50M"):
+        audit.inventory(p)
+
+
+def test_one_sided_work_correction_never_speeds_up_an_expensive_trial(cost: Any) -> None:
+    audit = import_module("graph_supply_audit.exposure")
+    sample = _trial()
+    expected = audit.expected("C", 4096)
+    for factor, speed in ((0.75, 75), (1.2, 100)):
+        sample["flops"] = round(expected * factor * sample["tables"])
+        observation, row = audit.normalize(sample, 150.0)
+        assert observation.planning == pytest.approx(speed)
+        assert observation.observed == pytest.approx(100.0)
+        assert row["conservative"] == observation.planning
+    data = [
+        audit.exposure(dict(tables=50_000_000, stage="A", cap=4096), r)
+        for r in ("M", "L", "C", "D")
+    ]
+    assert all(0 < r["width_512"] < r["width_ge_256"] < r["width_ge_128"] for r in data)
+    assert all(data[i - 1]["width_ge_128"] > data[i]["width_ge_128"] for i in range(1, len(data)))
