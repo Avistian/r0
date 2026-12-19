@@ -266,3 +266,29 @@ def test_discretization_preserves_exact_two_axis_quasi_distance_tie() -> None:
     # Both distances are 64: 8 squared, and (3 + 5) squared.
     result = priors.evaluate_frozen_function(function, torch.zeros((1, 2), dtype=torch.float64))
     assert result.item() == 64.0
+
+
+def test_wide_distance_workspaces_bound_the_full_pairwise_axes(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    rng = torch.Generator().manual_seed(765)
+    data = torch.randn(1824, 24, generator=rng, dtype=torch.float64)
+    centers = torch.randn(32, 24, generator=rng, dtype=torch.float64)
+    function = priors.FrozenDiscretizationFunction(
+        centers=tuple(tuple(float(value) for value in row) for row in centers),
+        linear=priors.FrozenLinearFunction(((1.0,) + (0.0,) * 23,)),
+        p=1.5,
+    )
+    expected = centers[torch.cdist(data, centers, 1.5).argmin(1), :1]
+    measured: list[int] = []
+    original = torch.isfinite
+
+    def finite(tensor: torch.Tensor) -> torch.Tensor:
+        if tensor.ndim == 3:
+            measured.append(tensor.numel())
+        return original(tensor)
+
+    monkeypatch.setattr(torch, "isfinite", finite)
+    actual = priors.evaluate_frozen_function(function, data)
+    assert torch.equal(actual, expected)
+    assert max(measured) <= 1 << 20
