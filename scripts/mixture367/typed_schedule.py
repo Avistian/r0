@@ -143,7 +143,7 @@ def manifest(root, spec, validation_extension):
     if "context_policy" in spec:
         from . import context_training
 
-        base = context_training.parent_spec(spec)
+        base = context_training.draw_spec(spec)
         original = original_manifest(root, base, validation_extension)
         return context_training.redraw(original, base, spec)
     return original_manifest(root, spec, validation_extension)

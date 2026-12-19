@@ -207,7 +207,7 @@ def run(
     if initial is not None and spec.get("init", "default") != "default":
         raise ValueError("initialization cannot be combined with a warm start")
     net = build(spec, device)
-    if "context_policy" in spec or "initial_fingerprint" in spec:
+    if {"context_policy", "initial_fingerprint", "training_bank"} & spec.keys():
         context_training.initialize(net, spec, initial, resume=resume)
         initial = None
     manifest = None
@@ -451,6 +451,7 @@ def main():
     parser.add_argument("--validation", type=int, default=128)
     parser.add_argument("--validation-mix", choices=["balanced-v1"])
     parser.add_argument("--context-policy", choices=["fixed", "varied"])
+    parser.add_argument("--training-bank", choices=["new-tables-367-v1"])
     parser.add_argument("--initial-fingerprint")
     parser.add_argument(
         "--initial", type=Path, help="prior NPZ or selected export directory for a context study"

@@ -81,18 +81,22 @@ def checked_read(z, name):
 
 
 def restore(z, out, meta, expected):
-    """Write from the expected names only, after validating all members."""
+    """Verify all bytes and names. With no destination perform an offline check only."""
     check_paths(meta, expected)
     if z.namelist() != [*meta, *expected]:
         raise ValueError("different or duplicate archive members")
-    out.mkdir(exist_ok=False)
+    if out is not None:
+        out.mkdir(exist_ok=False)
     for name, value in meta.items():
         if checked_read(z, name) != value:
             raise ValueError("noncanonical archive metadata")
-        (out / name).write_bytes(value)
+        if out is not None:
+            (out / name).write_bytes(value)
     for i, (name, checksum) in enumerate(expected.items(), 1):
         block = checked_read(z, name)
         check_table(block, checksum)
+        if out is None:
+            continue
         file = out / name
         file.parent.mkdir(exist_ok=True, parents=True)
         with file.open("xb") as stream:

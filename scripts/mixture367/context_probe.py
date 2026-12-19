@@ -82,13 +82,12 @@ def check(audit):
     context_training.parent_spec(spec)
     seed = spec["seed"]
     source = audit.get("context_parent", {})
-    pin = context_training.PINS[seed]
+    name, pin, checks, _ = context_training.binding(spec)
     counts = audit.get("training_views", {})
-    name = context_training.condition(seed, spec["context_policy"])
     original = {key: value for key, value in audit.items() if key != "continuation"}
     if (
         set(source) != {"revision", "schedule_sha256", "evidence_key", "audit_sha256"}
-        or not matches_parent(source, pin)
+        or not matches_parent(source, context_training.PINS[seed])
         or audit.get("distinct_training_tables") != 10000
         or counts.get("tables") != 10000
         or counts.get("queries") != 2560000
@@ -97,7 +96,7 @@ def check(audit):
         or counts.get("context_rows") != context_training.labeled_positions(spec)
         or audit["schedule_sha256"] != digest(audit["schedule"])
         or audit["schedule_sha256"] != pin[spec["context_policy"]]
-        or digest(original) != context_training.AUDITS[name]
+        or digest(original) != checks[name]
     ):
         raise ValueError("invalid context pass or starting point")
     return source
@@ -115,16 +114,19 @@ def update_hashes(queries, support, identity, view, targets):
 
 def paired_dry_runs(folder, plan, spec_for):
     """The first reservation needs both complete pairs, for this revision and archive."""
+    from . import replacement
     from .collect_reference import read
+    from .mixture_schedule import digest
 
     reports = {}
     parents = {}
-    for name in context_training.CONDITIONS:
+    _, _, audits, conditions = context_training.binding(plan["spec"])
+    for name in conditions:
         dry = read(folder / (name + ".json"))
         expected = spec_for(name)
         seed = expected["seed"]
         policy = expected["context_policy"]
-        pin = context_training.PINS[seed]
+        _, pin, _, _ = context_training.binding(expected)
         source = dry.get("context_parent", {})
         if (
             dry.get("mode") != "DRY_RUN"
@@ -136,8 +138,9 @@ def paired_dry_runs(folder, plan, spec_for):
             or dry.get("schedule_sha256") != pin[policy]
             or dry.get("support_sha256") != pin[policy + "_support"]
             or dry.get("query_sha256") != pin["queries"]
-            or dry.get("audit_sha256") != context_training.AUDITS[name]
-            or not matches_parent(source, pin)
+            or dry.get("audit_sha256") != audits[name]
+            or not matches_parent(source, context_training.PINS[seed])
+            or ("training_bank" in expected and digest(source) != replacement.PARENTS[seed])
             or source != parents.setdefault(seed, source)
             or (seed == plan["seed"] and source != plan["context_parent"])
             or (

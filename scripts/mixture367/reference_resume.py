@@ -62,6 +62,10 @@ def check_context_history(audit, history, fingerprint):
     initial = spec["initial_fingerprint"]
     if history[0].get("initial_fingerprint") != initial or (stop == 0 and fingerprint != initial):
         raise ValueError("different initial context weights")
+    if "training_bank" in spec:
+        from . import replacement
+
+        replacement.check_initial(spec["seed"], history[0])
     if (
         type(stop) is not int
         or not 0 <= stop <= spec["steps"]

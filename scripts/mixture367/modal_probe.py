@@ -198,9 +198,15 @@ def reserve(args, plan, *, ledger=None):
 
     limit = cumulative_limit(plan)
     ledger = LEDGER if ledger is None else ledger
-    ledger.parent.mkdir(parents=True, exist_ok=True)
-    with ledger.open("a+") as stream:
+    new = "training_bank" in plan or "training_bank" in (plan.get("spec") or {})
+    if not new:
+        ledger.parent.mkdir(parents=True, exist_ok=True)
+    with ledger.open("r+" if new else "a+") as stream:
         fcntl.flock(stream, fcntl.LOCK_EX)
+        if new:
+            from . import replacement
+
+            replacement.verify_ledger(stream)
         stream.seek(0)
         reserved = Decimal(0)
         entries = []

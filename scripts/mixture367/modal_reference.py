@@ -19,6 +19,7 @@ from . import (
     modal_probe,
     probe_provider,
     reference_resume,
+    replacement,
     typed_remote,
 )
 from .reference_staging import stage as stage
@@ -45,6 +46,7 @@ TREATMENTS = {
         ("combined", dict(target_policy="binary-v1", observation="discrete-v1")),
     )
 }
+PASSES = {**context_training.CONDITIONS, **replacement.CONDITIONS}
 CONDITIONS = (
     "nominal-v1",
     "equivariant-pairs",
@@ -55,7 +57,11 @@ CONDITIONS = (
     *TREATMENTS,
     *WINDOWS,
     *(typed_remote.BASES if typed_remote.PINS else ()),
-    *(key for key, (base, _) in context_training.CONDITIONS.items() if base in typed_remote.BASES),
+    *(
+        key
+        for key, (base, _) in PASSES.items()
+        if base in typed_remote.BASES and (key in context_training.CONDITIONS or replacement.BUNDLE)
+    ),
 )
 
 
@@ -64,9 +70,10 @@ def spec(condition="nominal-v1"):
 
     if condition not in CONDITIONS:
         raise ValueError("unexpected transformer probe condition")
-    if condition in context_training.CONDITIONS:
-        base, policy = context_training.CONDITIONS[condition]
-        return context_training.recipe(spec(base), policy)
+    if condition in PASSES:
+        base, policy = PASSES[condition]
+        familiar = context_training.recipe(spec(base), policy)
+        return replacement.recipe(familiar) if condition in replacement.CONDITIONS else familiar
     if condition in typed_remote.BASES:
         return typed_remote.recipe(spec(typed_remote.BASES[condition]), condition)
     if condition in WINDOWS:
@@ -139,7 +146,7 @@ def spec(condition="nominal-v1"):
 def checked_settings(audit):
     requested = json.dumps(audit["spec"], sort_keys=True)
     for condition in CONDITIONS:
-        if (condition in context_training.CONDITIONS) != ("context_policy" in audit["spec"]):
+        if (condition in PASSES) != ("context_policy" in audit["spec"]):
             continue
         settings = spec(condition)
         if requested == json.dumps(settings, sort_keys=True):
@@ -419,6 +426,13 @@ def main(argv=None):
     parser.add_argument(
         "--personal-workspace", help="Explicitly authorized personal account and workspace"
     )
+    parser.add_argument(
+        "--completed-new",
+        type=Path,
+        nargs="+",
+        metavar="TERMINAL_RUN",
+        help="Completed earlier conditions in the new-table study",
+    )
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--execute-paid-run", action="store_true")
     mode.add_argument("--worker", help=argparse.SUPPRESS)
@@ -428,7 +442,7 @@ def main(argv=None):
         return
     if bool(args.pool) == bool(args.continue_from):
         parser.error("supply exactly one of --pool and --continue-from")
-    base, _ = context_training.CONDITIONS.get(args.condition, (None, None))
+    base, _ = PASSES.get(args.condition, (None, None))
     if bool(args.start_from) != bool(base and args.pool) or (args.start_from and not args.ledger):
         raise ValueError("--start-from and --ledger are required only to start a context study")
     if bool(args.context_dry_runs) != bool(base and args.execute_paid_run):
@@ -437,7 +451,8 @@ def main(argv=None):
         parser.error("--continue-from requires the shared --ledger")
     if args.link_readonly_archive:
         typed_remote.check_readonly(args.typed_archive)
-    typed_remote.check(base or args.condition, args.typed_archive)
+    key = args.condition if args.condition in replacement.CONDITIONS else base or args.condition
+    typed_remote.check(key, args.typed_archive)
     revision = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
     audit = (
         reference_resume.prepare(args.continue_from, args.ledger, spec(args.condition))
@@ -450,6 +465,7 @@ def main(argv=None):
     plan["cumulative_limit_usd"] = args.cumulative_limit_usd
     if args.context_dry_runs:
         plan["context_checks"] = context_probe.paired_dry_runs(args.context_dry_runs, plan, spec)
+    replacement.verify_completed(args, plan)
     print(json.dumps(plan, indent=2), flush=True)
     if not args.execute_paid_run:
         return

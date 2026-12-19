@@ -186,7 +186,11 @@ def check(out, plan, entries, before, limit):
                 failed_spawn(p, record) for p in out.parent.glob("no-call-*")
             ):
                 raise ValueError("this parent already has a paid continuation")
-    if "context_parent" in plan or "context_policy" in plan.get("spec", {}):
+    if (
+        "context_parent" in plan
+        or "context_policy" in plan.get("spec", {})
+        or "training_bank" in plan
+    ):
         context_study(out, plan, entries, before, limit, parent)
         return
     if not plan.get("context_repeat"):
@@ -210,25 +214,26 @@ def check(out, plan, entries, before, limit):
 
 def context_study(out, plan, entries, before, limit, parent):
     """Match the completed draw without treating these new schedules as repeat retries."""
-    from . import context_probe, context_training
+    from . import context_probe, context_training, replacement
 
     spec = plan["spec"]
+    fresh = replacement.tagged(plan)
+    name, pin, audits, conditions = context_training.binding(spec)
     source = plan.get("context_parent", {})
     original = [r for r in entries if r.get("evidence_key") == source.get("evidence_key")]
     if (
         len(original) != 1
         or source != context_probe.parent_reference(spec, original[0])
         or plan["seed"] != spec["seed"]
-        or plan["schedule_sha256"] != context_training.PINS[spec["seed"]][spec["context_policy"]]
+        or plan["schedule_sha256"] != pin[spec["context_policy"]]
         or plan.get("context_repeat")
     ):
         raise ValueError("unmatched context parent or schedule")
-    prior = [r for r in entries if r.get("context_parent")]
+    prior = [r for r in entries if replacement.tagged(r) == fresh and r.get("context_parent")]
     checks = plan.get("context_checks", {})
-    name = context_training.condition(spec["seed"], spec["context_policy"])
     if (
-        set(checks) != set(context_training.CONDITIONS)
-        or checks != context_training.AUDITS
+        set(checks) != set(conditions)
+        or checks != audits
         or (not parent and checks[name] != plan["audit_sha256"])
         or any(r["context_checks"] != checks for r in prior)
     ):
@@ -238,10 +243,14 @@ def context_study(out, plan, entries, before, limit, parent):
     root = out
     while root.name == "continuation":
         root = root.parent
-    if prior and unique_build_refusal(root.parent, prior[0]):
-        prior = prior[1:]
-    if not prior and before + 10 * Decimal(plan["modeled_usd"]) > limit:
-        raise ValueError("insufficient reservation room for both context pairs")
+    if fresh:
+        replacement.check_parents(entries)
+        replacement.admit(plan, prior, before, limit)
+    else:
+        if prior and unique_build_refusal(root.parent, prior[0]):
+            prior = prior[1:]
+        if not prior and before + 10 * Decimal(plan["modeled_usd"]) > limit:
+            raise ValueError("insufficient reservation room for both context pairs")
     if any(r["revision"] != plan["revision"] for r in prior):
         raise ValueError("different revision within the context study")
     same = [

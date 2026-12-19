@@ -107,23 +107,51 @@ def parent_spec(spec):
     base = dict(spec, lr=0.0008, steps=10000, interval=500, segment_steps=5000)
     policy = base.pop("context_policy", None)
     base.pop("initial_fingerprint", None)
-    if digest(recipe(base, policy)) != digest(spec):
+    if "training_bank" in spec:
+        from . import replacement
+
+        del base["training_bank"]
+        base["graph_index"] = replacement.PARENT_INDEX
+        expected = replacement.recipe(recipe(base, policy))
+    else:
+        expected = recipe(base, policy)
+    if digest(expected) != digest(spec):
         raise ValueError("unexpected context training spec")
     return base
+
+
+def draw_spec(spec):
+    """Keep the original weights while binding the actual bank for this pass."""
+    origin = parent_spec(spec)
+    return dict(origin, graph_index=spec["graph_index"])
+
+
+def binding(spec):
+    """Return the input hashes for this study, independently of the weight parent."""
+    seed, policy = spec["seed"], spec["context_policy"]
+    if "training_bank" in spec:
+        from . import replacement
+
+        if spec["training_bank"] != replacement.TAG:
+            raise ValueError("unknown context training bank")
+        study = replacement
+        return study.condition(seed, policy), study.PINS[seed], study.AUDITS, study.CONDITIONS
+    return condition(seed, policy), PINS[seed], AUDITS, CONDITIONS
 
 
 def redraw(original, base, spec):
     from .mixture_schedule import digest
 
     seed = spec["seed"]
-    if digest(original) != PINS[seed]["schedule"]:
+    _, pin, _, _ = binding(spec)
+    if digest(original) != pin["schedule"]:
         raise ValueError("different context training schedule")
     rows = training_windows.sources(original["training"], base)
     policy = spec["context_policy"]
     inputs = np.random.default_rng([36791, seed])
     lengths = np.random.default_rng([36792, seed])
     plan = dict(original, training=draw(rows, policy, inputs, lengths))
-    if digest(plan) != PINS[seed][policy]:
+    if digest(plan) != pin[policy]:
         raise ValueError("different context training order or window sizes")
     return plan
 
@@ -138,6 +166,10 @@ def record(event, train, spec, net, attempt_metrics):
         event["initial_fingerprint"] = model.weight_fingerprint(net)
         if event["initial_fingerprint"] != spec["initial_fingerprint"]:
             raise ValueError("different initial context weights")
+        if "training_bank" in spec:
+            from . import replacement
+
+            replacement.check_initial(spec["seed"], event)
     if attempt_metrics is not None:
         event["attempt"] = attempt_metrics()
 

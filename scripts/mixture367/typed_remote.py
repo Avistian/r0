@@ -12,7 +12,7 @@ from collections import Counter
 from contextlib import contextmanager
 from pathlib import Path
 
-from . import blend_schedule, typed_schedule
+from . import blend_schedule, replacement, typed_schedule
 
 BASES = {f"v2-typed-{k}": f"v2-10000-{k}" for k in ("a", "b")}
 REMOTE = "/tmp/r0-graph.zip"
@@ -62,7 +62,10 @@ def interval_guard(deadline, clock, *, export_start=None):
 def read_pins(path):
     if not path.is_file():
         return None
-    data = json.loads(path.read_bytes())
+    return validate_pins(json.loads(path.read_bytes()))
+
+
+def validate_pins(data):
     if (
         not isinstance(data, dict)
         or set(data) != {"archive", "files", "index", "size"}
@@ -177,22 +180,29 @@ def recipe(control, condition):
 
 
 def check(condition, archive):
-    if condition not in BASES:
+    if condition not in BASES and condition not in replacement.CONDITIONS:
         if archive is not None:
             raise ValueError("unexpected synthetic archive")
         return
-    from .typed_bundle import check_file
+    from . import typed_bundle
 
-    fixed = condition_pins(condition)
+    fixed = (
+        replacement.archive() if condition in replacement.CONDITIONS else condition_pins(condition)
+    )
     if archive is None or not archive.is_file() or archive.stat().st_size != fixed["size"]:
         raise ValueError("expected the pinned synthetic archive")
-    check_file(archive, fixed["archive"])
+    if condition in replacement.CONDITIONS:
+        typed_bundle.stage(archive, None, fixed["index"], fixed["archive"])
+    else:
+        typed_bundle.check_file(archive, fixed["archive"])
 
 
 def publication(plan, settings):
     key = settings["mixture"]
     fixed = pins(key)
-    if key in REPEATS and settings.get("graph_index") == REPEATS[key]["index"]:
+    if "training_bank" in settings:
+        fixed = replacement.publication(settings)
+    elif key in REPEATS and settings.get("graph_index") == REPEATS[key]["index"]:
         fixed = REPEATS[key]
     if (
         plan.get("version", key) != key
@@ -228,7 +238,10 @@ def plan_inputs(audit):
 
         source = check_pass(audit)
         fixed = publication(audit["schedule"], audit["spec"])
-        if fixed not in REPEATS.values():
+        extra = {}
+        if "training_bank" in audit["spec"]:
+            extra["training_bank"] = replacement.TAG
+        elif fixed not in REPEATS.values():
             raise ValueError("the context study requires the corrected synthetic bank")
         return dict(
             read_only={},
@@ -236,6 +249,7 @@ def plan_inputs(audit):
             context_parent=source,
             query_sha256=audit["query_sha256"],
             support_sha256=audit["support_sha256"],
+            **extra,
         )
     fixed = publication(audit["schedule"], audit["spec"])
     if audit.get("distinct_training_tables") != 10000:
