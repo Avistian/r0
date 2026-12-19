@@ -1,5 +1,6 @@
 """Width-aware inventory with a table-weighted distribution of true shapes."""
 
+from bisect import bisect_right
 from dataclasses import dataclass
 from itertools import pairwise
 
@@ -33,18 +34,25 @@ def calibrated_capacity(n, f):
     return max(1, int((70.0 - 0.38) / (step_schedule.resident_gib(n, f, 1) - 0.38)))
 
 
+def _cdf(probabilities):
+    """Match Generator.choice(p=...) once for all draws, including zero-mass tails."""
+    values = probabilities.cumsum()
+    values /= values[-1]
+    return values.tolist()
+
+
 def _shapes(recipe, rng, size, cap):
     # A random table should see p(n,f). A group of b carries b tables,
     # so sample subsequent groups proportional to p(n,f) / b. Start at a
     # random position in a size-biased group for an unbiased finite prefix.
-    p = size_law.heights(recipe, cap)
-    q = size_law.widths(recipe)
-    n = int(rng.choice(len(p), p=p))
-    f = int(rng.choice(len(q), p=q))
+    p = _cdf(size_law.heights(recipe, cap))
+    q = _cdf(size_law.widths(recipe))
+    n = bisect_right(p, rng.random())
+    f = bisect_right(q, rng.random())
     yield n, f, int(rng.integers(1, size(n, f) + 1))
     while True:
-        n = int(rng.choice(len(p), p=p))
-        f = int(rng.choice(len(q), p=q))
+        n = bisect_right(p, rng.random())
+        f = bisect_right(q, rng.random())
         batch = size(n, f)
         if rng.random() * batch < 1:
             yield n, f, batch

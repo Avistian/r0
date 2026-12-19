@@ -31,18 +31,19 @@ def _head(group):
     return bool(strata.role(group.slots[0])[1])
 
 
-def summarize(rows, start):
+def summarize(rows, start, *, case=None, groups=None):
     elapsed = rows[-1]["finished"] - start
     tables = sum(r["count"] for r in rows)
     wait = sum(r["wait_s"] for r in rows)
-    work = sum(
-        3
-        * r["count"]
-        * demand.forward_flops(
-            r["rows"], r["width"], demand.context_size(r["rows"]), r["classification"], pooled=True
-        )
-        for r in rows
-    )
+    work = 0
+    for r in rows:
+        n, f, b = r["rows"], r["width"], r["count"]
+        args = n, f, demand.context_size(n), r["classification"]
+        if case is not None and case.calibrated:
+            schedule = case.schedule(groups[r["gid"]]).balanced().options()["schedule"]
+            work += 3 * demand.batch_forward_flops(*args, b, schedule)
+        else:
+            work += 3 * b * demand.forward_flops(*args, pooled=True)
     if not 0 <= wait < elapsed:
         raise ValueError("invalid input interval")
     return dict(
@@ -168,7 +169,7 @@ def serve(
                         flush=True,
                     )
         farm.complete()
-        summary = summarize(entries, start)
+        summary = summarize(entries, start, case=case, groups=farm.groups)
         if expected or summary["tables"] != case.count:
             raise ValueError("incomplete training interval")
         return dict(
@@ -338,6 +339,7 @@ def run(phase, emit):
             routing_version=routing.VERSION,
             input_version=input_replay.VERSION,
             schedule=variable.VERSION,
+            counter=demand.BATCH_COUNTER if case.calibrated else None,
             **asdict(case),
         )
     )

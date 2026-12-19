@@ -2,6 +2,7 @@
 
 from r0.modules.model import TabICLv2Config
 
+BATCH_COUNTER = "scheduled-matmul-v1"
 PEAK = 312e12
 STAGES = (4096, 25000, 60000)
 ROWS = (4096, 10000, 10240, 25000, 60000)

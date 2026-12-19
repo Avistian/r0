@@ -188,6 +188,25 @@ def buffer(case, groups, events, stats):
     )
 
 
+def efficiency(header, stats, per_table, per_batch):
+    """Preserve the raw historical counter and compare at equal batch accounting."""
+    version = header.get("counter")
+    raw = per_table if version is None else per_batch
+    denom = demand.PEAK * stats["seconds"]
+    check(
+        version in (None, demand.BATCH_COUNTER)
+        and stats["flops"] == raw
+        and close(stats["mfu"], raw / denom),
+        "MFU",
+    )
+    return dict(
+        reported_flops=raw,
+        reported_mfu_pct=100 * stats["mfu"],
+        flops=per_batch,
+        mfu_pct=100 * (per_batch / denom),
+    )
+
+
 def results(phase, events):
     case = variable_pool.configuration(phase)
     header = delivery._one(events, "case")
@@ -225,7 +244,7 @@ def results(phase, events):
     verify_wait(cold["start"], updates, stats)
     if case.calibrated:
         buffer(case, groups, events, stats)
-    flops = 0
+    flops = scheduled = 0
     cells = 0
     pending = Counter()
     steps = Counter()
@@ -262,16 +281,18 @@ def results(phase, events):
             * len(g.slots)
             * demand.forward_flops(g.rows, g.width, demand.context_size(g.rows), cls, pooled=True)
         )
+        schedule = case.schedule(g).balanced().options()["schedule"]
+        scheduled += 3 * demand.batch_forward_flops(
+            g.rows, g.width, demand.context_size(g.rows), cls, len(g.slots), schedule
+        )
         cells += len(g.slots) * g.rows * g.width
     check(
         not any(pending.values()) and sum(steps.values()) == stats["steps"], "unapplied gradients"
     )
     elapsed = stats["seconds"]
     check(
-        stats["flops"] == flops
-        and close(stats["mfu"], flops / (312e12 * elapsed))
-        and close(stats["tables_per_second"], case.count / elapsed),
-        "MFU",
+        close(stats["tables_per_second"], case.count / elapsed),
+        "tables per second",
     )
     check(stats["peak_gib"] == max(r["peak_gib"] for r in updates), "peak")
     return dict(
@@ -303,13 +324,12 @@ def results(phase, events):
         groups=len(groups),
         steps=stats["steps"],
         cells=cells,
-        flops=flops,
+        **efficiency(header, stats, flops, scheduled),
         cold_s=cold["seconds"],
         seconds=elapsed,
         tables_s=case.count / elapsed,
         compute_s=elapsed - stats["wait_s"],
         wait_pct=100 * stats["wait_fraction"],
-        mfu_pct=100 * stats["mfu"],
         peak_gib=stats["peak_gib"],
         wall_s=stats["wall_s"],
         peak_worker_kib=stats["peak_worker_kib"],
