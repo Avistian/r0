@@ -66,12 +66,20 @@ class Rolling(Case):
     pages: int = 64
     lanes: int = 8
     prefill: int = 1200
+    gp_lookahead = 0
 
     def __post_init__(self):
         if not (1 <= self.lanes <= 16 and 1 <= self.prefill <= 10000):
             raise ValueError("invalid bounded queue")
         if not self.calibrated or self.assigned or self.shared:
             raise ValueError("rolling trials require independent specialist tasks")
+
+
+@dataclass(frozen=True)
+class Buffered(Rolling):
+    """Keep up to 1 GiB of pages and dispatch potential exact-GP tasks early."""
+
+    gp_lookahead: int = 4
 
 
 @dataclass(frozen=True)
@@ -129,12 +137,10 @@ def configuration(phase):
 
     if phase in STREAM:
         cpu, _, recipe, seed, offset = STREAM[phase]
+        if phase in ("ramC", "ramC2"):
+            return Buffered(cpu - 3, recipe=recipe, seed=seed, offset=offset, count=40000)
         cfg = Rolling(cpu - 3, recipe=recipe, seed=seed, offset=offset)
-        return (
-            replace(cfg, count=40000, pages=32)
-            if phase in ("holdC", "holdC2", "ramC", "ramC2")
-            else cfg
-        )
+        return replace(cfg, count=40000, pages=32) if phase in ("holdC", "holdC2") else cfg
     if phase == "packed24":
         return Case(21, calibrated=True, pages=64)
     return Case(
@@ -326,7 +332,11 @@ class Farm:
             variable.bundles(group, role=role), key=lambda job: _cost(job, role), reverse=True
         ):
             task = Task(gid, page, len(pos), tuple(pos[s] for s in b.slots), b)
-            if self.board is None or self.case.stage != "A" or not self.board.add(task):
+            if self.board is not None and self.case.stage == "A" and self.board.add(task):
+                continue
+            if self.board and self.board.early(b):
+                self.queue.appendleft(task)
+            else:
                 self.queue.append(task)
 
     def _ahead(self):

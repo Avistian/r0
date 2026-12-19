@@ -40,3 +40,4 @@ tests/generation/test_graph_supply_rejected.py
 tests/generation/test_graph_supply_ram.py
 tests/generation/test_graph_supply_campaign_panel.py
 tests/generation/test_graph_supply_history.py
+tests/generation/test_graph_supply_lookahead.py

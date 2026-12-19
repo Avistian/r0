@@ -94,9 +94,24 @@ class Board:
 
     def __init__(self, case):
         self.open = {}
+        self.case = case
         self.workers = case.workers
         self.lanes = case.lanes
         self.active = 0
+
+    def early(self, bundle):
+        """Only inspect family names from preassigned addresses. Do no sampling."""
+        from . import campaign, equal
+
+        lookahead = self.case.gp_lookahead
+        if not lookahead or bundle.rows > 1024 or self.case.role(bundle.slots[0])[0] != "equal":
+            return False
+        (slot,) = bundle.slots
+        for i in range(lookahead):
+            address = campaign.address(self.case.offset, self.case.count, slot, i, None)
+            if equal.CONTROL.proposal(address).family == "analytic/gp":
+                return True
+        return False
 
     def add(self, task):
         if difficult(task.bundle):
