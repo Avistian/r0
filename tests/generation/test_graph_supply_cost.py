@@ -131,6 +131,9 @@ def test_one_sided_work_correction_never_speeds_up_an_expensive_trial(cost: Any)
         assert observation.planning == pytest.approx(speed)
         assert observation.observed == pytest.approx(100.0)
         assert row["conservative"] == observation.planning
+        assert row["packet"] == pytest.approx(sample["tables"] / 150)
+        assert observation.cold == pytest.approx(row["packet"] * min(1.0, factor))
+        assert row["conservative_packet"] == observation.cold
     data = [
         audit.exposure(dict(tables=50_000_000, stage="A", cap=4096), r)
         for r in ("M", "L", "C", "D")
@@ -157,3 +160,31 @@ def test_ram_limit_changes_the_price_without_shrinking_the_workload(cost: Any) -
     for invalid in ("0", "-1", "1.5"):
         with pytest.raises(ValueError, match="invalid"):
             cost.rate(dict(_trial(), memory_gib=invalid), packet_s=150.0)
+
+
+def test_a_large_prefill_cannot_pass_sustained_supply_if_workers_are_too_slow(
+    cost: Any,
+) -> None:
+    trials = [
+        cost.rate(dict(t, mfu_pct=32.0), packet_s=t["wall_s"] + 8)
+        for t in (
+            _trial(rate=200, per_table=0.61),
+            _trial("B", "long25", 8.0),
+            _trial("C", "long60", 2.5),
+        )
+    ]
+    assert trials[0].wait_pct == 1
+    assert trials[0].ceiling == 100
+    assert trials[0].wait_floor_pct == pytest.approx(50.5)
+    assert trials[1].wait_floor_pct == 0
+    _, plan = cost.project(trials, 5000)
+    assert plan["within_budget"]
+    assert plan["mfu_passed"]
+    assert plan["peak_passed"]
+    assert plan["observed_wait_passed"]
+    assert not plan["wait_passed"]
+    assert not plan["qualified"]
+    assert plan["tables"] > cost.TARGET
+    assert plan["scheduled_limit"] == cost.TARGET
+    _, limited = cost.project(trials, 100)
+    assert limited["scheduled_limit"] == limited["tables"] < cost.TARGET

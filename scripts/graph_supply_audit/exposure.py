@@ -37,14 +37,20 @@ def normalize(row, packet_s):
     if observed <= 0:
         raise ValueError("invalid work per table")
     mean = expected(measured.recipe, CAPS[measured.stage])
-    rate = measured.planning * min(1.0, observed / mean)
-    return replace(measured, planning=rate), dict(
+    factor = min(1.0, observed / mean)
+    rate = measured.planning * factor
+    # Also discount worker lifetime throughput for repeated short windows.
+    # Applying the adjustment to setup too is intentionally conservative.
+    packet_rate = measured.cold * factor
+    return replace(measured, planning=rate, cold=packet_rate), dict(
         phase=measured.phase,
         stage=measured.stage,
         observed_gflop=observed / 1e9,
         expected_gflop=mean / 1e9,
         planning=measured.planning,
         conservative=rate,
+        packet=measured.cold,
+        conservative_packet=packet_rate,
     )
 
 
@@ -132,11 +138,13 @@ def build(root, out, phases):
         samples.append(sample)
         comparisons.append(comparison)
     costs = []
-    for margin in (0.0, 0.05, 0.10, 0.20):
-        minimum = training_cost.minimum(samples, slowdown=margin)
-        for usd in (900, 1250):
-            _, total = training_cost.project(samples, usd, slowdown=margin)
-            costs.append(dict(minimum_usd=minimum, **total))
+    for mode in ("planning", "packet"):
+        for margin in (0.0, 0.05, 0.10, 0.20):
+            options = dict(mode=mode, slowdown=margin)
+            minimum = training_cost.minimum(samples, **options)
+            for usd in (900, 1250):
+                _, total = training_cost.project(samples, usd, **options)
+                costs.append(dict(minimum_usd=minimum, **total))
     floor = costs[0]["minimum_usd"]
     allocated, summary = training_cost.project(samples, floor)
     exact = inventory(allocated)

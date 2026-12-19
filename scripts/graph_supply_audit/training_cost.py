@@ -35,6 +35,7 @@ class Rate:
     overhead_s: float
     draws: float
     wait_pct: float
+    wait_floor_pct: float
     mfu_pct: float
     peak_gib: float
 
@@ -69,6 +70,10 @@ def rate(r, *, packet_s):
     # Charge the entire hard allocation, even if measured usage is lower.
     usd_s = 0.000747 + cores * 0.0000131 + memory * 0.00000222
     ceiling = count * workers / cpu
+    # After prefill drains, each second of worker capacity can keep the
+    # learner busy for at most ceiling / observed * observed_busy seconds.
+    # This optimistic floor ignores queue jitter, copies and dispatch.
+    wait_floor = max(0.0, 100 - (100 - wait) * ceiling / observed)
     return Rate(
         r["phase"],
         r["stage"],
@@ -83,6 +88,7 @@ def rate(r, *, packet_s):
         max(180.0, packet_s - seconds),
         reuses / count,
         wait,
+        wait_floor,
         mfu,
         peak,
     )
@@ -142,7 +148,8 @@ def project(trials, usd, *, slowdown=0.0, mode="planning"):
         for k in ("hours", "tables", "graphs", "additional_draws", "equal")
     }
     fits = totals["tables"] >= TARGET
-    wait = all(r.wait_pct < 5 for r in trials)
+    observed_wait = all(r.wait_pct < 5 for r in trials)
+    wait = observed_wait and all(r.wait_floor_pct < 5 for r in trials)
     mfu = all(r.mfu_pct >= 30 for r in trials)
     memory = all(r.peak_gib <= 72 for r in trials)
     return stages, dict(
@@ -151,7 +158,9 @@ def project(trials, usd, *, slowdown=0.0, mode="planning"):
         slowdown_pct=100 * slowdown,
         reserved_usd=usd * RESERVE,
         **totals,
+        scheduled_limit=min(TARGET, totals["tables"]),
         within_budget=fits,
+        observed_wait_passed=observed_wait,
         wait_passed=wait,
         mfu_passed=mfu,
         peak_passed=memory,
