@@ -55,3 +55,18 @@ def test_inline_evidence_chunks_are_complete_and_ordered(cpu: Any) -> None:
     del lease[1]
     with pytest.raises(ValueError, match="evidence"):
         cpu.load_report(lease, parts, checksum)
+
+
+def test_delivery_phase_charges_every_height_and_limits_cpus(cpu: Any) -> None:
+    delivery = import_module("graph_supply.delivery")
+    options = cpu.resources("delivery")
+    assert options["cpu"] == (64, 64)
+    assert options["block_network"] is True
+    assert "gpu" not in options
+    cases = delivery.cases("delivery")
+    assert {r.rows for r in cases} == {4096, 10000, 10240, 25000, 60000}
+    assert all(r.mfu == 0.50 and r.count % r.batch == 0 for r in cases)
+    assert all(r.rows != 4096 or r.count % 200 == 0 for r in cases)
+    assert sum(r.limit for r in cases) <= options["timeout"] - 65
+    assert all(r.workers + 1 <= 64 for r in cases)
+    assert cpu.maximum_usd("delivery") < Decimal("2")

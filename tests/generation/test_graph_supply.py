@@ -160,3 +160,38 @@ def test_parity_checks_each_column_ties_classes_and_oob(supply: Any) -> None:
     z[0, 0] = np.nan
     with pytest.raises(ValueError, match="finite"):
         parity.compare(x, y, z, labels, 2, True, True)
+
+
+def test_em_saturated_rows_skip_dense_refinement_without_changing_assignments(
+    supply: Any, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from types import SimpleNamespace
+
+    kernel = import_module("graph_supply.kernels")
+    kernel.enable_simd()
+    rng = torch.Generator().manual_seed(971)
+    centers = torch.randn(79, 127, generator=rng)
+    x = torch.randn(384, 127, generator=rng)
+    x[:, 6] = 1e17
+    x[31:36, 6] = 0
+    state = SimpleNamespace(
+        x_ind_=centers,
+        p_=1.29,
+        q_=1.65,
+        stds_=torch.linspace(0.99983, 1.00018, len(centers)),
+        consts=torch.zeros(1, len(centers)),
+        out_func_=torch.nn.Identity(),
+    )
+    oracle = torch.cdist(x, centers, state.p_)
+    expected = torch.softmax(-((oracle / state.stds_) ** state.q_), -1)
+    original = torch.cdist
+    pairs: list[int] = []
+
+    def count(a: torch.Tensor, b: torch.Tensor, p: float) -> torch.Tensor:
+        result = original(a, b, p)
+        pairs.append(result.numel())
+        return result
+
+    monkeypatch.setattr(torch, "cdist", count)
+    assert torch.equal(kernel.evaluate_em(state, x), expected)
+    assert sum(pairs) < len(x) * len(centers) // 4

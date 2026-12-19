@@ -111,3 +111,82 @@ def test_refused_proposal_has_visible_address_without_fallback(
     assert stats["group"] == "equal"
     assert stats["rows"] == 4096
     assert stats["wall"] > 0
+
+
+def test_slot_ownership_and_loss_targets(source: Any) -> None:
+    m = import_module("graph_supply.transport")
+    n, f = 32, 8
+    slots = m.Slots(3, n, f)
+    for i, classes in enumerate((0, 2, 4)):
+        dtype = np.int64 if classes else np.float32
+        ex = source.Example(
+            np.full((n, f), i, np.float32),
+            np.full(24, i, dtype),
+            np.full(8, i + 1, dtype),
+            float(-i),
+            2.0,
+        )
+        slots.write(i, ex, classes)
+    with pytest.raises(ValueError, match="incompatible"):
+        slots.read([0, 2], [dict(classes=k, location=-j, scale=2.0) for j, k in enumerate((0, 4))])
+    cls = slots.read([2, 1], [dict(classes=k, location=-j, scale=2.0) for j, k in ((2, 4), (1, 2))])
+    reg = slots.read([0], [dict(classes=0, location=0.0, scale=2.0)])
+    assert cls.values.shape == (2, n, f)
+    assert reg.values.shape == (1, n, f)
+    assert cls.support.dtype == cls.labels.dtype == np.int64
+    assert reg.support.dtype == reg.labels.dtype == np.float32
+    assert cls.support.shape == (2, 24)
+    assert cls.labels.shape == (2, 8)
+    np.testing.assert_array_equal(cls.values[:, 0, 0], [2.0, 1.0])
+    np.testing.assert_array_equal(cls.labels[:, 0], [3, 2])
+    np.testing.assert_array_equal(cls.support[:, 0], [2, 1])
+    slots.write(
+        2,
+        source.Example(
+            np.zeros((n, f), np.float32), np.zeros(24, np.int64), np.ones(8, np.int64), 0.0, 1.0
+        ),
+        4,
+    )
+    assert np.all(cls.values[0] == 2)
+    assert np.all(cls.labels[0] == 3)
+    slots.close()
+
+
+def test_server_retries_only_the_refused_role_and_measures_all_wait(
+    source: Any, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    m = import_module("graph_supply.stream")
+
+    def fixture(job: Any) -> tuple[Any, dict[str, Any]]:
+        if job.address == 1000000000:
+            return None, dict(status="refused", reason="deliberate", **vars(job))
+        dtype = np.int64 if job.classes else np.float32
+        return source.Example(
+            np.full((4096, 512), job.slot, np.float32),
+            np.zeros(3072, dtype),
+            np.ones(1024, dtype),
+            1.0,
+            1.0,
+        ), dict(status="accepted", **vars(job))
+
+    monkeypatch.setattr(m, "produce", fixture)
+    records: list[dict[str, Any]] = []
+    with m.Live(4096, workers=3, offset=0, emit=records.append) as live:
+        cold = live.prime(2, timeout=12.0)
+        assert cold > 0
+        batch = live.batch(2, timeout=5.0)
+        assert batch.values.shape == (2, 4096, 512)
+        assert np.all(batch.labels == 1)
+        assert len({r["slot"] for r in batch.records}) == 2
+        result = m.clock(live, batch_size=2, count=4, mfu=1.0, timeout=12.0)
+        assert result["count"] == 4
+        assert result["wait_s"] > 0
+        assert result["wait_fraction"] == pytest.approx(result["wait_s"] / result["elapsed"])
+        assert result["elapsed"] >= result["nominal_s"] + result["wait_s"] - 1e-6
+    rejected = [r for r in records if r.get("status") == "refused"]
+    assert len(rejected) == 1
+    assert rejected[0]["reason"] == "deliberate"
+    assert any(
+        r.get("slot") == 0 and r["status"] == "accepted" and r["group"] == rejected[0]["group"]
+        for r in records
+    )

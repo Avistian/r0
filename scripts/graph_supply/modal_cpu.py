@@ -38,7 +38,7 @@ WHEEL = (
 
 
 def resources(phase):
-    durations = {"profile": 780}
+    durations = {"profile": 780, "delivery": 780}
     if phase not in durations:
         raise ValueError("unrecognized CPU phase")
     return dict(
@@ -294,7 +294,7 @@ def main():
     parser.add_argument("--prior-ledger", type=Path, required=True)
     parser.add_argument("--upstream", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
-    parser.add_argument("--phase", choices=("profile",), required=True)
+    parser.add_argument("--phase", choices=("profile", "delivery"), required=True)
     parser.add_argument("--submit", action="store_true")
     args = parser.parse_args()
     if not args.submit:

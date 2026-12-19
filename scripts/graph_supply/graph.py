@@ -196,9 +196,9 @@ def _capture(*, independent, optimized):
     from types import SimpleNamespace
     from unittest.mock import patch
 
-    from tabicl.prior.graph_lib import _dataset, _function
+    from tabicl.prior.graph_lib import _converter, _dataset, _function
 
-    from .kernels import evaluate_disc, evaluate_em, evaluate_tree
+    from .kernels import evaluate_disc, evaluate_em, evaluate_neighbor, evaluate_tree
 
     state = SimpleNamespace(graph=None, disjoint=0)
     overlap = _dataset.check_x_y_ancestors_overlap
@@ -226,6 +226,11 @@ def _capture(*, independent, optimized):
         stack.enter_context(patch.object(_dataset, "check_x_y_ancestors_overlap", check))
         stack.enter_context(patch.object(_dataset, "RandomGraphFunction", capture))
         if optimized:
+            stack.enter_context(
+                patch.object(
+                    _converter.CategoricalNeighborDiscretizer, "_transform", evaluate_neighbor
+                )
+            )
             stack.enter_context(
                 patch.object(_function.RandomTreeFunction, "_transform", evaluate_tree)
             )

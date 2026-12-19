@@ -148,6 +148,10 @@ def main(phase, out):
         emit(dict(section="host", phase=phase, **meta))
         if phase == "profile":
             matrix(emit)
+        elif phase == "delivery":
+            from . import delivery
+
+            delivery.run(phase, emit)
         else:
             raise ValueError("unknown CPU measurement phase")
         emit(dict(section="end", **host()))

@@ -131,6 +131,35 @@ def evaluate_disc(fn, x):
     return fn.targets_[nearest(x, fn.centers_, fn.p_)]
 
 
+def evaluate_neighbor(fn, x):
+    indices = nearest(x, fn.centers_, fn.p_)
+    return fn.centers_[indices], indices[:, None]
+
+
+def _box_distances(x, centers, p):
+    """Collapse only rows with coincident FP32 lower and upper distance bounds.
+
+    An extreme coordinate can dominate every center. For p other than 1
+    and 2, cdist uses the same componentwise absolute-power reduction for
+    every pair. Bound its operands with the coordinate extrema of the box.
+    """
+    lo, hi = torch.aminmax(centers, dim=0)
+    if x[:32].abs().amax() < 1e4 * torch.maximum(lo.abs(), hi.abs()).amax():
+        return None
+    zero = x.new_zeros(1, x.shape[1])
+    near = torch.maximum(lo - x, x - hi).clamp_min_(0)
+    far = torch.maximum((x - lo).abs(), (x - hi).abs())
+    low = torch.cdist(near, zero, p)
+    high = torch.cdist(far, zero, p)
+    same = (low == high).flatten()
+    if not same.any():
+        return None
+    out = low.expand(len(x), len(centers)).clone()
+    if not same.all():
+        out[~same] = torch.cdist(x[~same], centers, p)
+    return out
+
+
 def _em_distances(fn, x):
     centers, p = fn.x_ind_, fn.p_
     if _small(x, centers, p) or not torch.isfinite(x).all() or not torch.isfinite(centers).all():
@@ -146,6 +175,9 @@ def _em_distances(fn, x):
     # Avoid a redundant sweep on graphs with dense assignment probabilities.
     sample = candidates(x[:32])
     if sample.sum() * 4 > sample.numel():
+        boxed = _box_distances(x, centers, p)
+        if boxed is not None:
+            return boxed
         return torch.cdist(x, centers, p)
     # Beyond 128 log units the FP32 softmax contribution rounds to zero.
     # Re-evaluate every possible nonzero contributor with the original operation.

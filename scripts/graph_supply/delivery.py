@@ -1,0 +1,92 @@
+"""Run a single shape at a time with an A100-equivalent CPU demand clock."""
+
+import time
+from dataclasses import asdict, dataclass
+
+from . import equal, graph, stream
+
+
+@dataclass(frozen=True)
+class Case:
+    rows: int
+    count: int
+    batch: int
+    mfu: float
+    limit: int
+    offset: int
+    workers: int = 63
+
+
+def cases(phase):
+    if phase == "delivery":
+        return (
+            Case(4096, 1600, 4, 0.5, 305, 1_000_000),
+            Case(60000, 40, 1, 0.5, 180, 2_000_000),
+            Case(25000, 56, 1, 0.5, 90, 3_000_000),
+            Case(10000, 72, 2, 0.5, 60, 4_000_000),
+            Case(10240, 72, 2, 0.5, 60, 5_000_000),
+        )
+    raise ValueError("unrecognized delivery phase")
+
+
+def run(phase, emit):
+    for case in cases(phase):
+        print(
+            f"stage=delivery start rows={case.rows} workers={case.workers} "
+            f"target={case.mfu} limit={case.limit}",
+            flush=True,
+        )
+        emit(
+            dict(
+                section="case",
+                graph_version=graph.VERSION,
+                equal_version=equal.VERSION,
+                **asdict(case),
+            )
+        )
+        start = time.monotonic()
+        with stream.Live(
+            case.rows,
+            workers=case.workers,
+            offset=case.offset,
+            emit=emit,
+            memory=1640,
+            proposal_timeout=min(210, case.limit),
+        ) as pool:
+            try:
+                pool.prime(case.batch, timeout=min(case.limit * 0.6, 55))
+            except TimeoutError:
+                print(f"stage=delivery cold_timeout rows={case.rows}", flush=True)
+                emit(dict(section="delivery", rows=case.rows, status="cold_timeout", passed=False))
+                continue
+            cold = time.monotonic() - start
+            print(
+                f"stage=delivery ready rows={case.rows} cold={cold:.3f} ready={len(pool.ready)}",
+                flush=True,
+            )
+            emit(
+                dict(
+                    section="cold",
+                    rows=case.rows,
+                    cold_s=cold,
+                    ready=len(pool.ready),
+                    outcomes=dict(pool.outcomes),
+                )
+            )
+            result = stream.clock(
+                pool,
+                batch_size=case.batch,
+                count=case.count,
+                mfu=case.mfu,
+                timeout=case.limit - cold,
+                exact=case.rows == 4096,
+            )
+            print(f"stage=delivery end result={result}", flush=True)
+        emit(
+            dict(
+                section="drain",
+                rows=case.rows,
+                wall=time.monotonic() - start,
+                outcomes=dict(pool.outcomes),
+            )
+        )
