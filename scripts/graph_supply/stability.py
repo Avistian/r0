@@ -61,7 +61,11 @@ class Watch:
         if not spike:
             for field, value in (("loss", loss), ("norm", norm)):
                 old = state[field]
-                state[field] = value if old is None else old + (value - old) * 2 / 101
+                # Calibrate with the mean of the entire unguarded prefix.
+                # Starting a 100-step EMA at the first tiny batch would still
+                # give it 68% of the weight when the alarms become active.
+                weight = 2 / 101 if active else 1 / state["count"]
+                state[field] = value if old is None else old + (value - old) * weight
         return alert
 
 

@@ -167,3 +167,75 @@ def test_alarm_halts_before_the_optimizer_can_change_the_weights(risk: Any) -> N
         model.update(recovery.episode(0)[0], step=1)
     assert all(torch.equal(p, x) for p, x in zip(model.net.parameters(), baseline, strict=True))
     assert not model.optimizer.state
+
+
+def test_first_twenty_clean_updates_calibrate_the_alarm_without_a_first_batch_anchor(
+    risk: Any,
+) -> None:
+    watch = risk.Watch()
+    norms = [0.01] + [1.0] * 19
+    for v in norms:
+        watch.observe(False, loss=v / 2, norm=v)
+    stats = watch.channels["regression"]
+    assert stats["norm"] == pytest.approx(sum(norms) / len(norms))
+    assert stats["loss"] == pytest.approx(sum(norms) / len(norms) / 2)
+    assert not watch.observe(False, loss=0.5, norm=3.0)["gradient_spike"]
+    base = sum(norms) / len(norms)
+    expected = base + (3 - base) * 2 / 101
+    assert stats["norm"] == pytest.approx(expected)
+    # A true burst still trips the same guard before the third update.
+    for _ in range(2):
+        assert watch.observe(False, loss=0.5, norm=5.1 * expected)["gradient_spike"]
+    with pytest.raises(risk.Stop, match="repeated regression"):
+        watch.observe(False, loss=0.5, norm=5.1 * expected)
+
+
+def test_large_first_loss_does_not_hide_three_later_spikes(risk: Any) -> None:
+    watch = risk.Watch()
+    for i in range(20):
+        watch.observe(True, loss=10.0 if i == 0 else 1.0, norm=1.0)
+    for _ in range(2):
+        assert watch.observe(True, loss=3.0, norm=1.0)["loss_spike"]
+    with pytest.raises(risk.Stop, match="repeated classification"):
+        watch.observe(True, loss=3.0, norm=1.0)
+
+
+def test_audit_head_specific_gradient_windows_and_stop_before_third_spike(
+    risk: Any,
+) -> None:
+    audit = import_module("graph_supply_audit.alarms")
+    rows: list[dict[str, Any]] = []
+    for i in range(24):
+        for label in (True, False):
+            rows.append(
+                dict(
+                    section="update",
+                    classification=label,
+                    loss=0.1,
+                    count=2,
+                    window=2,
+                    stepped=False,
+                    optimizer_step=i,
+                    grad_norm=None,
+                )
+            )
+            rows.append(
+                dict(
+                    section="update",
+                    classification=label,
+                    loss=0.7,
+                    count=4,
+                    window=6,
+                    stepped=True,
+                    optimizer_step=i + 1,
+                    grad_norm=1.0 if label or i < 20 else 6.0,
+                )
+            )
+    out = audit.replay(rows, "trial")
+    assert out[0]["loss"] == pytest.approx(0.5)
+    assert len(out) == 46
+    assert out[-1]["halt"]
+    assert out[-1]["head"] == "regression"
+    rows[3]["optimizer_step"] = 9
+    with pytest.raises(ValueError, match="clock"):
+        audit.replay(rows, "trial")

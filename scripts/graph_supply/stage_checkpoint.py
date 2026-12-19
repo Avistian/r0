@@ -56,6 +56,8 @@ def _check_finite(tree):
     if isinstance(tree, torch.Tensor):
         if not bool(torch.isfinite(tree).all()):
             raise ValueError("nonfinite state")
+    elif isinstance(tree, float) and not math.isfinite(tree):
+        raise ValueError("nonfinite state")
     elif isinstance(tree, dict):
         for value in tree.values():
             _check_finite(value)
@@ -77,16 +79,23 @@ def save(root, model, watch, plan, *, step, cursor):
     identity = _identity(model, plan)
     if getattr(model, "pending", 0):
         raise ValueError("unfinished gradient window")
-    state = dict(
-        identity=identity,
-        step=step,
-        cursor=cursor,
+    return _commit(
+        root, dict(identity=identity, step=step, cursor=cursor, **_snapshot(model, watch))
+    )
+
+
+def _snapshot(model, watch):
+    return dict(
         model=model.net.state_dict(),
         optimizer=model.optimizer.state_dict(),
         health=watch.channels,
         reference=getattr(model, "reference", {}),
     )
+
+
+def _commit(root, state):
     _check_finite(state)
+    identity, step, cursor = state["identity"], state["step"], state["cursor"]
     root.mkdir(exist_ok=True, parents=True)
     index = root / "latest.json"
     if root.is_symlink() or index.is_symlink():
@@ -95,7 +104,7 @@ def save(root, model, watch, plan, *, step, cursor):
     occupied = set()
     if index.exists():
         _, active = latest(root)
-        if active["identity"] != identity or step <= active["step"]:
+        if active["identity"] != identity or step <= active["step"] or cursor <= active["cursor"]:
             raise ValueError("checkpoint identity changed or progress reversed")
         occupied.add(active["name"])
         before = json.loads(index.read_bytes())["previous"]
@@ -117,8 +126,18 @@ def save(root, model, watch, plan, *, step, cursor):
             file.flush()
             os.fsync(file.fileno())
         new.replace(root / name)
+        _sync(root)
         manifest.replace(index)
+        _sync(root)
     return entry
+
+
+def _sync(root):
+    fd = os.open(root, os.O_DIRECTORY | os.O_RDONLY)
+    try:
+        os.fsync(fd)
+    finally:
+        os.close(fd)
 
 
 def _load(root, *, previous):
@@ -135,12 +154,16 @@ def resume(root, model, plan, *, previous=False):
     state = _load(root, previous=previous)
     if state["identity"] != _identity(model, plan):
         raise ValueError("resume identity mismatch")
+    _restore(model, state)
+    return state["step"], state["cursor"]
+
+
+def _restore(model, state):
     model.net.load_state_dict(state["model"], strict=True)
     model.optimizer.load_state_dict(state["optimizer"])
     model.watch = stability.Watch()
     model.watch.channels = state["health"]
     model.reference = state["reference"]
-    return state["step"], state["cursor"]
 
 
 def advance(root, model, *, source_digest, evidence):
@@ -150,7 +173,9 @@ def advance(root, model, *, source_digest, evidence):
     source = entry["identity"]
     if (
         expected is None
+        or "plan" not in source
         or source["plan"]["stage"] != expected
+        or entry["step"] != source["plan"]["steps"]
         or source["head"] != model.classification
         or entry["sha256"] != source_digest
         or model.optimizer.state
@@ -164,6 +189,130 @@ def advance(root, model, *, source_digest, evidence):
     if state["identity"] != source or _digest(path) != source_digest:
         raise ValueError("stage identity changed")
     model.net.load_state_dict(state["model"], strict=True)
+
+
+_HEADS = {True: "classification", False: "regression"}
+
+
+def _check_heads(windows):
+    if set(windows) != set(_HEADS) or any(type(k) is not bool for k in windows):
+        raise ValueError("two specialists required")
+    if any(windows[k].trainer.classification is not k for k in _HEADS):
+        raise ValueError("wrong specialist")
+    if any(w.pending or w.trainer.pending or w.total_loss for w in windows.values()):
+        raise ValueError("pending gradients at paired checkpoint")
+
+
+def _fresh(windows):
+    if any(
+        w.step
+        or w.tables
+        or w.trainer.optimizer.state
+        or w.trainer.watch.halted
+        or any(s["count"] for s in w.trainer.watch.channels.values())
+        for w in windows.values()
+    ):
+        raise ValueError("paired restore requires fresh specialists")
+
+
+def _pair_identity(windows, plans):
+    _check_heads(windows)
+    if set(plans) != set(_HEADS) or any(type(k) is not bool for k in plans):
+        raise ValueError("two specialist plans required")
+    common = [{k: v for k, v in p.items() if k != "steps"} for p in plans.values()]
+    if common[0] != common[1]:
+        raise ValueError("specialist input plans differ")
+    return {
+        name: dict(_identity(windows[key].trainer, plans[key]), target=windows[key].target)
+        for key, name in _HEADS.items()
+    }
+
+
+def _pair_progress(identity, states):
+    """The two independent optimizer clocks may differ. The cursor counts used tables."""
+    steps = tables = 0
+    for name in _HEADS.values():
+        state = states[name]
+        count = state["step"]
+        if (
+            type(count) is not int
+            or type(state["tables"]) is not int
+            or not 0 <= count <= identity[name]["plan"]["steps"]
+            or state["tables"] < 0
+            or state["health"][name]["count"] != count
+        ):
+            raise ValueError("incorrect specialist clock")
+        steps += count
+        tables += state["tables"]
+    return steps, tables
+
+
+def save_pair(root, windows, plans):
+    """Publish both fully flushed specialists as one atomic commit at a window boundary."""
+    identity = _pair_identity(windows, plans)
+    states = {}
+    for k, name in _HEADS.items():
+        w = windows[k]
+        t = w.trainer
+        if t.watch.halted:
+            raise ValueError("halted specialist")
+        states[name] = dict(step=w.step, tables=w.tables, **_snapshot(t, t.watch))
+    step, cursor = _pair_progress(identity, states)
+    return _commit(root, dict(identity=identity, step=step, cursor=cursor, heads=states))
+
+
+def resume_pair(root, windows, plans, *, previous=False):
+    """Resume both specialists into fresh windows or raise before starting further work."""
+    identity = _pair_identity(windows, plans)
+    _fresh(windows)
+    state = _load(root, previous=previous)
+    if state["identity"] != identity or _pair_progress(identity, state["heads"]) != (
+        state["step"],
+        state["cursor"],
+    ):
+        raise ValueError("paired checkpoint identity mismatch")
+    for k, name in _HEADS.items():
+        saved = state["heads"][name]
+        _restore(windows[k].trainer, saved)
+        windows[k].step = saved["step"]
+        windows[k].tables = saved["tables"]
+    return state["cursor"]
+
+
+def advance_pair(root, windows, *, source_digest, evidence):
+    """Advance the complete pair together. New optimizers and watches keep their initial state."""
+    _check_heads(windows)
+    _fresh(windows)
+    stage = windows[True].trainer.stage
+    expected = {"B": "A", "C": "B"}.get(stage)
+    path, entry = latest(root)
+    source = entry["identity"]
+    if (
+        expected is None
+        or entry["sha256"] != source_digest
+        or set(source) != set(_HEADS.values())
+        or any(
+            source[name]["plan"]["stage"] != expected
+            or source[name]["head"] is not k
+            or windows[k].trainer.stage != stage
+            or source[name]["profile"] != windows[k].trainer.net.config.profile
+            for k, name in _HEADS.items()
+        )
+    ):
+        raise ValueError("invalid paired transition identity")
+    state = _load(root, previous=False)
+    if state["identity"] != source or _digest(path) != source_digest:
+        raise ValueError("paired checkpoint identity changed")
+    heads = state["heads"]
+    if _pair_progress(source, heads) != (state["step"], state["cursor"]) or any(
+        heads[name]["step"] != spec["plan"]["steps"] for name, spec in source.items()
+    ):
+        raise ValueError("unfinished source stage")
+    reasons = stability.blockers(stage, evidence)
+    if reasons:
+        raise stability.Stop(", ".join(reasons))
+    for k, name in _HEADS.items():
+        windows[k].trainer.net.load_state_dict(heads[name]["model"], strict=True)
 
 
 class Session:

@@ -1,4 +1,4 @@
-"""Resume one CPU specialist on a deterministic sequence of synthetic training batches."""
+"""Resume one or both CPU specialists on a deterministic sequence of synthetic training batches."""
 
 import argparse
 import hashlib
@@ -92,11 +92,116 @@ def demonstrate(root, *, stage, steps=300, split=150):
     )
 
 
+def paired(root, *, stage, windows=150, split=75):
+    """Interrupt both heads after one input boundary and compare the entire continuation."""
+    if not 0 < split < windows:
+        raise ValueError("invalid interruption")
+    plans = {
+        k: dict(
+            stage=stage, version="normalized-linear-pair-v2", seed=791391, offset=0, steps=count
+        )
+        for k, count in ((True, windows * 2), (False, windows))
+    }
+
+    def make(name):
+        return {
+            k: learner.Window(
+                stability.make(
+                    name, k, steps=p["steps"], profile="cpu", device=torch.device("cpu")
+                ),
+                initial=0,
+                target=3,
+            )
+            for k, p in plans.items()
+        }
+
+    def run(pair, start, stop):
+        log = []
+        for i in range(start, stop):
+            for j in range(4):
+                batch, key = episode(4 * i + j)
+                if j == 3:
+                    labels = batch.values[..., 0] + batch.values[..., 1]
+                    # Use only the labeled prefix, as in the actual regression feeder.
+                    support = labels[:, :14]
+                    labels = (labels - support.mean(1, keepdim=True)) / support.std(
+                        1, correction=0, keepdim=True
+                    )
+                    batch = learner.Tensors(batch.values, labels[:, :14], labels[:, 14:])
+                    key = hashlib.sha256(
+                        batch.values.numpy().tobytes() + labels.numpy().tobytes()
+                    ).hexdigest()
+                log.append((key, pair[j != 3].add(batch, last=j >= 2)))
+        return log
+
+    initial = make(stage)
+    run(initial, 0, split)
+    before = ck.save_pair(root, initial, plans)
+    expected = run(initial, split, windows)
+    restored = make(stage)
+    cursor = ck.resume_pair(root, restored, plans)
+    if cursor != 8 * split or cursor != before["cursor"]:
+        raise ValueError("wrong paired cursor")
+    log = run(restored, cursor // 8, windows)
+    if log != expected:
+        raise ValueError("optimizer trajectory changed")
+    for k in plans:
+        a, b = initial[k], restored[k]
+        if (a.tables, a.step, a.trainer.watch.channels) != (
+            b.tables,
+            b.step,
+            b.trainer.watch.channels,
+        ):
+            raise ValueError("watch or cursor mismatch")
+        for field in ("net", "optimizer"):
+            torch.testing.assert_close(
+                getattr(a.trainer, field).state_dict(),
+                getattr(b.trainer, field).state_dict(),
+                rtol=0,
+                atol=0,
+            )
+    entry = ck.save_pair(root, restored, plans)
+    fresh = None
+    if stage != "C":
+        next_model = make({"A": "B", "B": "C"}[stage])
+        metrics = {"classification": 0.55, "regression": 0.53}
+        # Only a fixture for the passing transition branch. Real measured MFU blocks this.
+        fixture = stability.Evidence(
+            0.01, 0.31, 70.0, 0.01, True, 1.0, 2.0, True, metrics, metrics, 0.02
+        )
+        ck.advance_pair(root, next_model, source_digest=entry["sha256"], evidence=fixture)
+        for k, t in next_model.items():
+            if t.step or t.tables or t.trainer.optimizer.state:
+                raise ValueError("stale optimizer")
+            torch.testing.assert_close(
+                t.trainer.net.state_dict(), restored[k].trainer.net.state_dict(), rtol=0, atol=0
+            )
+        fresh = True
+    return dict(
+        stage=stage,
+        device="cpu",
+        tables=entry["cursor"],
+        windows=windows,
+        split=split,
+        classification_steps=restored[True].step,
+        regression_steps=restored[False].step,
+        matched_tables=entry["cursor"] - cursor,
+        matched_updates=sum(row["stepped"] for _, row in log),
+        hash=hashlib.sha256("".join(k for k, _ in log).encode()).hexdigest(),
+        matched_weights=True,
+        matched_optimizer=True,
+        matched_watch=True,
+        fresh_next_stage=fresh,
+    )
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--paired", action="store_true")
     args = parser.parse_args()
     args.out.mkdir(parents=True, exist_ok=False)
     torch.set_num_threads(1)
+    run = paired if args.paired else demonstrate
     for name in stability.STAGES:
-        print(json.dumps(demonstrate(args.out / name, stage=name)), flush=True)
+        print(json.dumps(run(args.out / name, stage=name)), flush=True)

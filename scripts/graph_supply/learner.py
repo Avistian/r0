@@ -190,6 +190,7 @@ class Window:
     def __init__(self, trainer, *, initial, target=128):
         self.trainer = trainer
         self.step = initial
+        self.tables = 0
         self.pending = 0
         self.target = target
         self.total_loss = 0.0
@@ -229,6 +230,7 @@ class Window:
             self.trainer.pending = 0
             self.total_loss = 0.0
             self.step += 1
+            self.tables += window
             self.pending = 0
         return dict(
             count=count,
