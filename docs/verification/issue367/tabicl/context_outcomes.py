@@ -12,6 +12,7 @@ from compare_reference import IDENTITY, digest, official
 from matched_metrics import describe
 from mixture367 import context_training, modal_reference, tabicl_queries, tabicl_transfer
 from mixture367.evaluate_arena import PANEL
+from official_reference import dataset as reference_dataset
 from official_reference import no_network
 from view_comparisons import DOC, FIRST, LETTERS, SECOND, read
 
@@ -143,10 +144,10 @@ def collect(tables, cases):
             raw, actual = records[i], metrics[i]
             if any(raw[k] != ref[k] for k in IDENTITY):
                 raise ValueError("different panel, class mapping or query order")
-            if name != "released":
-                replay, _ = tabicl_queries.dataset(table, None, saved=raw)
-                if replay != actual:
-                    raise ValueError("saved report does not match local rows")
+            evaluate = reference_dataset if name == "released" else tabicl_queries.dataset
+            replay, _ = evaluate(table, None, saved=raw)
+            if replay != actual:
+                raise ValueError("saved report does not match local rows")
             err = table_error(view, truth, raw["values"])
             expected = actual["error"]
             if not math.isclose(err, expected, abs_tol=1.0e-12, rel_tol=1.0e-10):

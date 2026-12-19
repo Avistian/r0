@@ -85,6 +85,8 @@ pass under the specified conditions.
 
 The [training record](context-history.md) includes all four completed
 runs and the measurements of elapsed time and peak device memory.
+The [development results](context-training-results.md) apply the rule
+above to the four final predictors and report the remaining gap.
 
 The counts come from the labeled partitions of the 48 local development
 datasets. Each of the two scored reports has one row per dataset. Keep
