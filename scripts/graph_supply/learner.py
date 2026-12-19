@@ -98,6 +98,9 @@ class Training:
 
         from r0.modules.model import TabICLv2, TabICLv2Config
 
+        self.clip = 10.0
+        self.watch = None
+        self.pending = 0
         self.device = device
         self.classification = classification
         config = TabICLv2Config(
@@ -140,15 +143,27 @@ class Training:
 
     def update(self, batch, *, step, **options):
         optimizer = self.optimizer
+        if self.pending:
+            raise ValueError("unfinished gradient window")
         optimizer.prepare(step)
         optimizer.zero_grad(set_to_none=True)
         objective = self.objective(batch, **options)
         objective.backward()
-        norm = torch.nn.utils.clip_grad_norm_(self.net.parameters(), 10.0, error_if_nonfinite=True)
+        norm = torch.nn.utils.clip_grad_norm_(
+            self.net.parameters(), self.clip, error_if_nonfinite=True
+        )
         if not bool(torch.isfinite(objective)):
             raise ValueError("nonfinite training loss")
+        flags = (
+            {}
+            if self.watch is None
+            else self.watch.observe(
+                batch.classification, loss=float(objective.detach()), norm=float(norm.detach())
+            )
+        )
         optimizer.step()
         return dict(
+            **flags,
             count=len(batch.values),
             classification=batch.classification,
             loss=float(objective.detach()),
@@ -164,6 +179,7 @@ class Window:
         self.step = initial
         self.pending = 0
         self.target = target
+        self.total_loss = 0.0
 
     def add(self, batch, *, last, **options):
         net = self.trainer.net
@@ -175,9 +191,12 @@ class Window:
         count = len(batch.values)
         (objective * count).backward()
         self.pending += count
+        self.trainer.pending = self.pending
         value = float(objective.detach())
         if not math.isfinite(value):
             raise ValueError("nonfinite training loss")
+        self.total_loss += value * count
+        flags = {}
         window = self.pending
         norm = None
         if window >= self.target or last:
@@ -185,9 +204,17 @@ class Window:
                 if p.grad is not None:
                     p.grad.div_(window)
             norm = float(
-                torch.nn.utils.clip_grad_norm_(net.parameters(), 10.0, error_if_nonfinite=True)
+                torch.nn.utils.clip_grad_norm_(
+                    net.parameters(), self.trainer.clip, error_if_nonfinite=True
+                )
             )
+            if self.trainer.watch is not None:
+                flags = self.trainer.watch.observe(
+                    batch.classification, loss=self.total_loss / window, norm=norm
+                )
             opt.step()
+            self.trainer.pending = 0
+            self.total_loss = 0.0
             self.step += 1
             self.pending = 0
         return dict(
@@ -198,4 +225,5 @@ class Window:
             window=window,
             stepped=norm is not None,
             optimizer_step=self.step,
+            **flags,
         )

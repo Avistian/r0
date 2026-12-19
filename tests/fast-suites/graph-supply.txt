@@ -25,3 +25,4 @@ tests/generation/test_graph_supply_variable.py
 tests/generation/test_graph_supply_pool.py
 tests/generation/test_graph_supply_window.py
 tests/generation/test_graph_supply_step.py
+tests/generation/test_graph_supply_safety.py
