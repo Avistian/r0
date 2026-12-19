@@ -4,7 +4,7 @@ import math
 from collections import Counter, defaultdict
 from dataclasses import asdict
 
-from graph_supply import campaign, demand, gpu_budget, strata, variable, variable_pool
+from graph_supply import campaign, demand, gpu_budget, input_replay, strata, variable, variable_pool
 
 from . import delivery
 from .clocks import check, close, verify_wait
@@ -199,6 +199,9 @@ def results(phase, events):
     )
     groups = case.series()
     updates = events["update"]
+    if isinstance(case, variable_pool.Buffered) or "input_version" in header:
+        check(header.get("input_version") == input_replay.VERSION, "input identity version")
+        input_replay.Schedule(case, updates)
     cold = delivery._one(events, "cold")
     stats = delivery._one(events, "live")
     check(

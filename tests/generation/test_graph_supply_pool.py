@@ -322,3 +322,33 @@ def test_rolling_can_feed_ready_groups_first_and_still_train_every_slot(
     assert [r["gid"] for r in consumed] == [min(r["ready"]) for r in pages]
     assert [r["slots"] for r in consumed] == [list(groups[r["gid"]].slots) for r in pages]
     assert sorted(slot for r in consumed for slot in r["slots"]) == list(range(200))
+
+    # A complete retry must reproduce this delivery order, even when group
+    # zero is no longer blocked. Every record must match before learner use.
+    replay = import_module("graph_supply.input_replay").Schedule(case, rows)
+    repeated: list[dict[str, Any]] = []
+    parent, child = ctx.Pipe()
+    with pool.backing(case) as data, parent, child:
+        process = ctx.Process(target=_consume, args=(case, data.fileno(), child))
+        process.start()
+        child.close()
+        try:
+            gpu.serve(
+                case,
+                data.fileno(),
+                parent,
+                time.monotonic() + 30,
+                repeated.append,
+                make=_make,
+                replay=replay,
+            )
+            process.join(20)
+            assert process.exitcode == 0
+        finally:
+            if process.is_alive():
+                process.kill()
+                process.join()
+            process.close()
+    assert [(r["gid"], r["input_sha256"]) for r in repeated if r["section"] == "update"] == [
+        (r["gid"], r["input_sha256"]) for r in consumed
+    ]

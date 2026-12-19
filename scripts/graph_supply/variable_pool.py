@@ -287,12 +287,18 @@ def _cost(bundle, role):
 class Farm:
     """One bounded page per active group. Acknowledgment follows full H2D."""
 
-    def __init__(self, case, fd, emit, *, make=variable.make, replay=()):
+    def __init__(self, case, fd, emit, *, make=variable.make, replay=(), strict_replay=False):
         self.case = case
         self.fd = fd
         self.emit = emit
+
+        def unexpected(rec):
+            raise ValueError(f"unrecorded input replay grant for slot {rec['slot']}")
+
         self.ledger = (
-            campaign.Ledger(case.offset, case.count, emit, replay=replay)
+            campaign.Ledger(
+                case.offset, case.count, unexpected if strict_replay else emit, replay=replay
+            )
             if case.offset >= campaign.FIRST
             else None
         )

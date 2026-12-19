@@ -7,7 +7,7 @@ from threading import Event
 
 import torch
 
-from . import learner
+from . import input_replay, learner
 
 
 class Copy:
@@ -62,12 +62,16 @@ def consume(steps, pipe, slots, device, update, *, groups=None, ready_first=Fals
         message = pipe.recv()
         arrival = time.monotonic()
         gid = i - 1
+        signature = {}
         if groups is not None:
             gid = message["gid"]
             if gid in seen or not 0 <= gid < steps or (not ready_first and gid != i - 1):
                 raise ValueError("unexpected variable group")
             seen.add(gid)
             cpu = slots.read(groups[gid], message)
+            signature["input_sha256"] = input_replay.digest(
+                cpu, expected=message.get("expected_sha256")
+            )
         else:
             bank = (i - 1) % 2
             if (
@@ -78,7 +82,7 @@ def consume(steps, pipe, slots, device, update, *, groups=None, ready_first=Fals
                 raise ValueError("unexpected bank or batch")
             cpu = slots.view(bank, message["records"])
         tensors = copy.transfer(cpu)
-        return gid, cpu.records, tensors, arrival, time.monotonic()
+        return gid, cpu.records, tensors, arrival, time.monotonic(), signature
 
     previous = pipe.recv()
     with ExitStack() as stack:
@@ -86,7 +90,7 @@ def consume(steps, pipe, slots, device, update, *, groups=None, ready_first=Fals
         stack.callback(cancelled.set)
         pending = loader.submit(load, 1)
         for i in range(1, steps + 1):
-            gid, records, batch, arrival, complete = pending.result()
+            gid, records, batch, arrival, complete, signature = pending.result()
             if device.type == "cuda":
                 stream = torch.cuda.current_stream(device)
                 for tensor in (batch.values, batch.support, batch.labels):
@@ -106,6 +110,7 @@ def consume(steps, pipe, slots, device, update, *, groups=None, ready_first=Fals
             )
             row = dict(
                 **meta,
+                **signature,
                 slots=[r["slot"] for r in records],
                 addresses=[r["address"] for r in records],
                 input_s=when - previous,

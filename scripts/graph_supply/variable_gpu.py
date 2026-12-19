@@ -11,7 +11,18 @@ from pathlib import Path
 
 import torch
 
-from . import a100, demand, gpu_budget, graph, learner, routing, sizes, strata, variable
+from . import (
+    a100,
+    demand,
+    gpu_budget,
+    graph,
+    input_replay,
+    learner,
+    routing,
+    sizes,
+    strata,
+    variable,
+)
 from .variable_pool import Farm, Pages, Rolling, backing, configuration
 
 
@@ -73,11 +84,23 @@ def _prefill(farm, pipe, deadline, *, wait_for_device):
 
 
 def serve(
-    case, fd, pipe, deadline, emit, *, make=variable.make, wait_for_device=False, monitor=None
+    case,
+    fd,
+    pipe,
+    deadline,
+    emit,
+    *,
+    make=variable.make,
+    wait_for_device=False,
+    monitor=None,
+    replay=None,
 ):
     """Preserve the complete inventory and log the realized microbatch order."""
     cold = time.monotonic()
-    with Farm(case, fd, emit, make=make) as farm:
+    if replay is not None and (case != replay.case or not isinstance(case, Rolling)):
+        raise ValueError("incompatible input replay")
+    grants = () if replay is None else replay.grants
+    with Farm(case, fd, emit, make=make, replay=grants, strict_replay=replay is not None) as farm:
         total = len(farm.groups)
         _prefill(farm, pipe, deadline, wait_for_device=wait_for_device)
         if monitor is not None:
@@ -100,6 +123,8 @@ def serve(
         sent = 0
         while len(entries) < total:
             gid = min(farm.ready) if farm.board and farm.ready else sent
+            if replay is not None and sent < total:
+                gid = replay.order[sent]
             if farm.active is None and gid in farm.ready:
                 if case.calibrated:
                     emit(
@@ -112,6 +137,8 @@ def serve(
                         )
                     )
                 job = farm.take(gid=gid)
+                if replay is not None:
+                    job["expected_sha256"] = replay.expected(gid)
                 expected.append((gid, [r["address"] for r in job["records"]]))
                 pipe.send(job)
                 sent += 1
@@ -307,6 +334,7 @@ def run(phase, emit):
             section="case",
             graph_version=graph.VERSION,
             routing_version=routing.VERSION,
+            input_version=input_replay.VERSION,
             schedule=variable.VERSION,
             **asdict(case),
         )
