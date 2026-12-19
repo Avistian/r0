@@ -46,3 +46,4 @@ tests/generation/test_graph_supply_query_reuse.py
 tests/generation/test_graph_supply_queries.py
 tests/generation/test_graph_supply_quadratic_support.py
 tests/generation/test_graph_supply_gp_phase.py
+tests/generation/test_graph_supply_matrix_assembly.py
