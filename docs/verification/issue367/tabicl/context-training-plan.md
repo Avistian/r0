@@ -105,6 +105,9 @@ import json
 import os
 from pathlib import Path
 
+if not __debug__:
+    raise RuntimeError("context verification requires Python assertions")
+
 reports = Path(os.environ["OUT"])
 catalog = Path(os.environ["DOC"]) / "context-catalog/repeat-results.json"
 digests = json.loads(catalog.read_bytes())["reports"]
@@ -177,6 +180,9 @@ import json
 import sys
 from pathlib import Path
 from mixture367 import context_probe, modal_reference
+
+if not __debug__:
+    raise RuntimeError("context verification requires Python assertions")
 
 folder = Path(sys.argv[1])
 for letter in "ab":

@@ -14,6 +14,9 @@ from mixture367.similarity_screen import episode
 from mixture367.tabicl_reference import coverage
 from official_reference import no_network
 
+if not __debug__:
+    raise RuntimeError("context verification requires Python assertions")
+
 
 def encode(*fields):
     return json.dumps(fields, allow_nan=False, separators=(",", ":")).encode()
