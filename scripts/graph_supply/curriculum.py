@@ -25,8 +25,12 @@ class Window:
     def end(self):
         return self.first + self.count
 
-    def case(self):
+    def case(self, *, recipe="C1024"):
+        if recipe not in ("C1024", "C128"):
+            raise ValueError("unrecognized height recipe")
         base = variable_pool.configuration(_PHASE[self.stage])
+        if self.stage == "A":
+            base = replace(base, recipe=recipe)
         offset = campaign.start(self.first)
         campaign.start(self.end)
         if (
@@ -39,9 +43,9 @@ class Window:
             raise ValueError("invalid curriculum window")
         return replace(base, count=self.count, seed=self.seed, offset=offset)
 
-    def identity(self, groups):
+    def identity(self, groups, *, recipe="C1024"):
         """Hash the plan before generation. Actual input digests are separate."""
-        case = self.case()
+        case = self.case(recipe=recipe)
         if sorted(s for g in groups for s in g.slots) != list(range(self.count)):
             raise ValueError("incomplete or overlapping table slots")
         return hashlib.sha256(

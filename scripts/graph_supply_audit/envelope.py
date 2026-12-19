@@ -164,11 +164,13 @@ def build(root, schedule, out):
         for m in trials:
             if stage != m.stage:
                 continue
+            spec = variable_pool.configuration(m.phase)
+            if r.get("recipe") != spec.recipe:
+                raise ValueError("unmeasured height recipe")
             if (tables + m.tables - 1) // m.tables != int(r["windows"]):
                 raise ValueError("inconsistent window count")
             for target in (0.30, 0.50):
                 demand_rows.append(demand_row(m, per_table, target))
-            spec = variable_pool.configuration(m.phase)
             expected = exposure.expected(spec.recipe, exposure.CAPS[stage]) / 1e9
             for mode in ("steady", "refill"):
                 for slowdown in (0, 0.05, 0.10, 0.20):

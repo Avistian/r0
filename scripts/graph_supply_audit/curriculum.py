@@ -9,6 +9,7 @@ import csv
 import hashlib
 import json
 from concurrent.futures import ProcessPoolExecutor
+from functools import partial
 from pathlib import Path
 
 from graph_supply import campaign, curriculum, demand, strata
@@ -56,11 +57,11 @@ def validate(rows, seed):
         raise ValueError("invalid curriculum inventory") from exc
 
 
-def measure(window):
+def measure(window, *, recipe="C1024"):
     """Expand actual groups and independently check the transfer and model envelopes."""
-    case = window.case()
+    case = window.case(recipe=recipe)
     groups = case.series()
-    shape_sha256 = window.identity(groups)
+    shape_sha256 = window.identity(groups, recipe=recipe)
     cap = getattr(case, "cap", 4096)
     role = case.role
     roles = [role(i) for i in range(case.count)]
@@ -160,7 +161,7 @@ def summarize(layout, rows):
     return result
 
 
-def build(path, out, seed, jobs):
+def build(path, out, seed, jobs, recipe="C1024"):
     if not 1 <= jobs <= 64:
         raise ValueError("worker count outside 1..64")
     with path.open() as stream:
@@ -169,7 +170,7 @@ def build(path, out, seed, jobs):
     windows = list(layout.windows())
     rows = []
     with ProcessPoolExecutor(max_workers=jobs) as pool, (out / "windows.jsonl").open("x") as log:
-        for i, row in enumerate(pool.map(measure, windows), 1):
+        for i, row in enumerate(pool.map(partial(measure, recipe=recipe), windows), 1):
             rows.append(row)
             print(json.dumps(row), file=log, flush=True)
             if i % 100 == 0 or i == len(windows):
@@ -179,6 +180,8 @@ def build(path, out, seed, jobs):
                     flush=True,
                 )
     result = summarize(layout, rows)
+    for row in result:
+        row["recipe"] = recipe if row["stage"] == "A" else "C"
     report._write(out, "schedule", result)
 
 
@@ -188,5 +191,6 @@ if __name__ == "__main__":
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--seed", type=int, required=True)
     parser.add_argument("--jobs", type=int, default=1)
+    parser.add_argument("--recipe", choices=("C1024", "C128"), default="C1024")
     args = parser.parse_args()
-    build(args.inventory, args.out, args.seed, args.jobs)
+    build(args.inventory, args.out, args.seed, args.jobs, args.recipe)

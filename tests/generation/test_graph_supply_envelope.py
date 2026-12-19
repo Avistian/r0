@@ -3,6 +3,7 @@
 import sys
 from dataclasses import replace
 from importlib import import_module
+from pathlib import Path
 from typing import Any
 
 import pytest
@@ -71,3 +72,24 @@ def test_six_hour_sessions_never_split_windows_or_give_extra_throughput(study: A
     ] == pytest.approx(400)
     with pytest.raises(ValueError, match="session"):
         study.price(replace(m, ceiling=0.01), 40000, 200, mode="steady", slowdown=0.0)
+
+
+@pytest.mark.parametrize("recipe", ["C128", ""])
+def test_a_changed_or_unidentified_height_law_cannot_reuse_measured_cost(
+    study: Any, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, recipe: str
+) -> None:
+    def measured(_root: Path) -> list[Any]:
+        return [sample(study, phase="contextA")]
+
+    monkeypatch.setattr(study, "load", measured)
+    schedule = tmp_path / "schedule.csv"
+    schedule.write_text(
+        "stage,tables,windows,flops" + (",recipe" if recipe else "") + "\n"
+        "A,49057200,1227,10823020551059438208" + ("," + recipe if recipe else "") + "\n"
+        "B,822400,343,4957120023721514496\n"
+        "C,120400,101,2901497620654392960\n"
+    )
+    out = tmp_path / "price"
+    with pytest.raises(ValueError, match="unmeasured height recipe"):
+        study.build(tmp_path, schedule, out)
+    assert not out.exists()
