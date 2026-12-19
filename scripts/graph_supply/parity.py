@@ -12,6 +12,7 @@ from r0.modules.generation.lib.mixture_table import gate, mixture_numeric
 from . import forest, graph
 from .demand import ROWS
 from .measure import isolate
+from .reference import original as _original
 
 
 def ks(x, z):
@@ -57,42 +58,11 @@ def compare(x, y, z, t, classes, before, after):
     )
 
 
-def _original(q):
-    """Call the installed implementation directly, with no patched classes."""
-    from tabicl.prior.graph_lib._base import Context, DatasetProperties, FeatureSpec
-    from tabicl.prior.graph_lib._config import PriorConfig
-    from tabicl.prior.graph_lib._dataset import RandomDataset
-
-    with graph.seeded(q.seed):
-        specs = {f"x{i}": FeatureSpec(group="x", cat_size=k) for i, k in enumerate(q.levels)}
-        specs["y"] = FeatureSpec(group="y", cat_size=q.classes)
-        config = PriorConfig(
-            ensure_iid=q.independent, filter_unpredictable_graphs=True, fct_types=q.mechanism
-        )
-        n = min(graph.SLAB, q.rows)
-        shape = DatasetProperties(n_train=n * 3 // 4, n_test=n - n * 3 // 4, feature_specs=specs)
-        dataset = RandomDataset(Context(config=config, device="cpu")).sample(shape)
-        data = dataset.tensors
-        x = np.column_stack([data[f"x{i}"].reshape(-1).numpy() for i in range(len(q.levels))])
-        y = data["y"].reshape(-1).numpy()
-        if not (np.isfinite(x).all() and np.isfinite(y).all()):
-            raise graph.Refused("nonfinite graph")
-        return x.astype(np.float32), y.astype(np.int64 if q.classes else np.float32)
-
-
 def _sample(q, reference):
-    prefix = None
     try:
         if reference:
-            prefix = _original(q)
-            if q.rows <= graph.SLAB:
-                return prefix, None
-        table = graph.draw(q, optimized=not reference)
-        if prefix is not None and not all(
-            np.array_equal(a, b[: graph.SLAB])
-            for a, b in zip(prefix, (table.x, table.y), strict=True)
-        ):
-            raise ValueError("capped baseline does not replay the pinned first slab")
+            return _original(q), None
+        table = graph.draw(q)
         return (table.x, table.y), None
     except graph.Refused as error:
         return None, str(error)

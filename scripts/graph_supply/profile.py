@@ -21,15 +21,15 @@ def _function(name, n, seed, optimized):
     from tabicl.prior.graph_lib._config import PriorConfig
     from tabicl.prior.graph_lib._function import RandomFunction
 
-    with graph.seeded(seed), graph._capture(independent=False, optimized=optimized):
+    with graph.seeded(seed) as rng, graph._capture(independent=False, optimized=optimized, rng=rng):
         fn = RandomFunction(Context(config=PriorConfig(fct_types=name)), 512, 512)
         fit = min(n, graph.SLAB)
         start = time.monotonic()
-        fn(torch.randn(fit, 512))
+        fn(torch.randn(fit, 512, generator=rng))
         calibrated = time.monotonic()
         output = torch.empty(n, 512)
         for part in output.split(graph.SLAB):
-            part.copy_(fn(torch.randn_like(part)))
+            part.copy_(fn(torch.randn_like(part, generator=rng)))
             if not torch.isfinite(part).all():
                 raise graph.Refused("nonfinite mechanism output")
         return dict(

@@ -1,7 +1,6 @@
 """An addressed CPU-only adapter for the pinned #367 graph_scm source."""
 
 import os
-import random
 import sys
 import threading
 from contextlib import contextmanager
@@ -82,22 +81,56 @@ def install(root):
 
 
 @contextmanager
+def random_streams(seed, modules):
+    """Inject per-draw generators into just the pinned prior's module bindings.
+
+    It expects the legacy MT19937 integer/choice sequence as well as a PCG
+    factory. Neither the host's generators nor unrelated modules are reseeded.
+    """
+    from contextlib import ExitStack
+    from functools import partial
+    from types import SimpleNamespace
+    from unittest.mock import patch
+
+    rng = torch.Generator(device="cpu").manual_seed(seed)
+    torch_view = SimpleNamespace(**vars(torch))
+    for name in ("rand", "randn", "randperm", "rand_like", "randn_like", "randint", "multinomial"):
+        setattr(torch_view, name, partial(getattr(torch, name), generator=rng))
+    legacy = np.random.RandomState(seed)  # noqa: NPY002 - the upstream pin requires MT19937
+    numpy_view = SimpleNamespace(**vars(np))
+    numpy_view.random = SimpleNamespace(
+        default_rng=np.random.default_rng,
+        **{
+            name: getattr(legacy, name)
+            for name in ("randint", "choice", "uniform", "standard_cauchy", "rand", "permutation")
+        },
+    )
+    with ExitStack() as stack:
+        for module in modules:
+            if getattr(module, "torch", None) is torch:
+                stack.enter_context(patch.object(module, "torch", torch_view))
+            if getattr(module, "np", None) is np:
+                stack.enter_context(patch.object(module, "np", numpy_view))
+        yield rng
+
+
+@contextmanager
 def seeded(seed):
     if not _PIN:
         raise RuntimeError("install the pinned local graph archive before generation")
     if not _BUSY.acquire(blocking=False):
         raise RuntimeError("one graph per process at a time")
-    python_state = random.getstate()
-    numpy_state = np.random.get_state()  # noqa: NPY002
     try:
-        with torch.random.fork_rng(devices=[]), torch.no_grad():
-            torch.default_generator.manual_seed(seed)
-            np.random.seed(seed)  # noqa: NPY002 - the pinned source uses global RNGs
-            random.seed(seed)
-            yield
+        # Resolve all of the graph modules before taking the binding snapshot.
+        from importlib import import_module
+
+        prefix = "tabicl.prior.graph_lib."
+        for name in ("_dataset", "_properties"):
+            import_module(prefix + name)
+        modules = [mod for name, mod in sys.modules.copy().items() if name.startswith(prefix)]
+        with random_streams(seed, modules) as rng, torch.no_grad():
+            yield rng
     finally:
-        random.setstate(python_state)
-        np.random.set_state(numpy_state)  # noqa: NPY002
         _BUSY.release()
 
 
@@ -122,7 +155,8 @@ class _Root:
     root. Only the iid rows and stochastic categorical decisions stay random.
     """
 
-    def __init__(self, source):
+    def __init__(self, source, rng):
+        self.rng = rng
         from tabicl.prior.graph_lib import _points as points
         from tabicl.prior.graph_lib._function import RandomFunction
 
@@ -145,7 +179,7 @@ class _Root:
         if self.project is None:
             self.project = self.constructor(self.context, width, width)
             if self.family is points.RandomCovariancePoints:
-                basis = torch.randn(width, width)
+                basis = torch.randn(width, width, generator=self.rng)
                 scales = RandomWeights(self.context).sample(1, width)
                 self.covariance = (basis * scales).T
                 self.family = self.context.sampler.choice(
@@ -158,7 +192,7 @@ class _Root:
         return self.project(x)
 
 
-def _freeze_emission(graph):
+def _freeze_emission(graph, rng):
     from functools import cache
     from types import SimpleNamespace
 
@@ -173,22 +207,23 @@ def _freeze_emission(graph):
         node.sampler = SimpleNamespace(numerical=cache(node.sampler.numerical))
         if not graph.dag[j]:
             # Delay construction until that root is reached in topological order.
-            node.random_points_ = _LazyRoot(node.random_points_)
+            node.random_points_ = _LazyRoot(node.random_points_, rng)
 
 
 class _LazyRoot:
-    def __init__(self, source):
+    def __init__(self, source, rng):
+        self.rng = rng
         self.source = source
         self.root = None
 
     def sample(self, count, width):
         if self.root is None:
-            self.root = _Root(self.source)
+            self.root = _Root(self.source, self.rng)
         return self.root.sample(count, width)
 
 
 @contextmanager
-def _capture(*, independent, optimized, inspect_target=None):
+def _capture(*, independent, optimized, rng, inspect_target=None):
     """Bound even the source's internal topology rejection loop and count it.
 
     These bindings live only in the single-caller CPU worker while sampling.
@@ -226,7 +261,7 @@ def _capture(*, independent, optimized, inspect_target=None):
 
         def call(n):
             if independent and graph.fitted:
-                _freeze_emission(graph)
+                _freeze_emission(graph, rng)
             state.inspecting = (not independent or graph.fitted) and inspect_target is not None
             try:
                 return graph(n)
@@ -295,9 +330,12 @@ def draw(request, *, screen=None, inspect_target=None, optimized=True, stats=Non
     x = np.empty((request.rows, width), dtype=np.float32)
     y = np.empty(request.rows, dtype=np.int64 if request.classes else np.float32)
     with (
-        seeded(request.seed),
+        seeded(request.seed) as rng,
         _capture(
-            independent=request.independent, optimized=optimized, inspect_target=inspect_target
+            independent=request.independent,
+            optimized=optimized,
+            inspect_target=inspect_target,
+            rng=rng,
         ) as state,
     ):
         start = 0

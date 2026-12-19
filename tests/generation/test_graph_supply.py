@@ -305,3 +305,51 @@ def test_large_em_refines_all_material_logits_and_keeps_low_mass_tail(
     assert torch.equal(z[:, :16], expected[:, :16])
     weights = torch.randn(512, 32, generator=rng)
     assert torch.equal(z @ weights, expected @ weights)
+
+
+def test_long_reference_never_invokes_candidate(
+    supply: Any, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    parity = import_module("graph_supply.parity")
+    example = parity.graph.Request(7, 10000, (0,), 2)
+    x = np.arange(10000, dtype=np.float32)[:, None]
+    y = np.arange(10000) % 2
+
+    def broken(*args: Any, **kwargs: Any) -> None:
+        raise AssertionError("independent oracle called the implementation being checked")
+
+    def reference(request: Any) -> Any:
+        assert request is example
+        return x, y
+
+    monkeypatch.setattr(parity, "_original", reference)
+    for fn in ("draw", "_capture", "_freeze_emission", "_source", "_properties"):
+        monkeypatch.setattr(parity.graph, fn, broken)
+    data, error = parity._sample(example, True)
+    assert error is None
+    assert data is not None
+    assert np.array_equal(data[0], x)
+    assert np.array_equal(data[1], y)
+    shifted = x.copy()
+    shifted[4096:] += 5000
+    assert not parity.compare(*data, shifted, y, 2, True, True)["passed"]
+
+
+def test_prior_randomness_is_local_to_sampler_modules(supply: Any) -> None:
+    from types import SimpleNamespace
+
+    graph = import_module("graph_supply.graph")
+    module = SimpleNamespace(np=np, torch=torch)
+    global_torch = torch.get_rng_state().clone()
+    for _ in range(2):
+        with graph.random_streams(8654, [module]) as generator:
+            expected = torch.Generator().manual_seed(8654)
+            assert generator is not torch.default_generator
+            assert np is not module.np
+            assert torch is not module.torch
+            assert np.allclose(module.np.random.rand(2), [0.36153389, 0.67003094])
+            assert torch.equal(module.torch.randn(32), torch.randn(32, generator=expected))
+            assert torch.equal(module.torch.randperm(8), torch.randperm(8, generator=expected))
+        assert module.torch is torch
+        assert module.np is np
+    assert torch.equal(global_torch, torch.get_rng_state())
