@@ -21,6 +21,13 @@ calculation in a real update. Ask students to predict the graph share
 of each task before opening the table. Use the anonymous batch codes
 to contrast draw probabilities with loss weights over a full run.
 
+For a [supply exercise](scale-stock.md), show only the 51 inventory
+rows at first. Ask how many fresh tables a second draw needs. Revisit
+the answer after enforcing the two quality limits. For a separate
+[decision-boundary exercise](context-cutoffs.md), ask students to set
+the cutoff from 227 held-back majority scores and explain why the
+next sample need not achieve exactly the same false alarm rate.
+
 ## Choose the extra training pair in class
 
 Give students [the 30-minute assignment](course/assignment.md) and

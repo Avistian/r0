@@ -95,3 +95,5 @@ four windows cannot create more distinct tasks. Compare the next draw
 with this one on source and task counts, support class frequencies,
 categorical inputs, missingness, width, difficulty, aliases and disjoint
 evaluation inputs before attributing a performance change to scale.
+The [source inventory exercise](scale-stock.md) shows why even 19,833
+unused candidates cannot fill a second 10,000-table bank with this recipe.
