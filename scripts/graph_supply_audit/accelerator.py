@@ -22,7 +22,7 @@ def close(x, y):
     return math.isclose(x, y, rel_tol=1e-8, abs_tol=1e-8)
 
 
-def clock(items, stats, rows, *, first, pooled=False):
+def clock(items, stats, rows, *, first, pooled=False, batch_size=1):
     elapsed = stats["seconds"]
     check(items and math.isfinite(elapsed) and elapsed > 0, "clock interval")
     work = 0
@@ -30,23 +30,30 @@ def clock(items, stats, rows, *, first, pooled=False):
     classification = 0
     for i, r in enumerate(items, first):
         cls = r["classification"]
-        check(type(cls) is bool and r["step"] == i and r["count"] == 1, "clock update")
+        check(type(cls) is bool and r["step"] == i and r["count"] == batch_size, "clock update")
         check(all(0 <= r[k] < math.inf for k in ("loss", "grad_norm")), "clock loss or norm")
         duration = r.get("train_s", r.get("seconds"))
         check(duration > 0, "clock duration")
         seconds += duration
-        classification += int(cls)
-        work += 3 * demand.forward_flops(rows, 512, demand.context_size(rows), cls, pooled=pooled)
-    check(seconds <= elapsed + 1e-8 and stats["tables"] == len(items), "clock completeness")
+        classification += batch_size * int(cls)
+        work += (
+            3
+            * batch_size
+            * demand.forward_flops(rows, 512, demand.context_size(rows), cls, pooled=pooled)
+        )
+    check(
+        seconds <= elapsed + 1e-8 and stats["tables"] == len(items) * batch_size,
+        "clock completeness",
+    )
     check(
         stats["classification"] == classification
-        and stats["regression"] == len(items) - classification,
+        and stats["regression"] == len(items) * batch_size - classification,
         "clock head",
     )
     check(
         work == stats["flops"]
         and close(stats["mfu"], work / (312e12 * elapsed))
-        and close(stats["tables_per_second"], len(items) / elapsed),
+        and close(stats["tables_per_second"], len(items) * batch_size / elapsed),
         "clock work",
     )
 
@@ -276,12 +283,79 @@ def attention_table(groups):
         )
 
 
+def batch_record(phase, case, row, warmup):
+    size = case.batch_size
+    base = dict(
+        phase=phase,
+        case=case.name,
+        rows=case.rows,
+        width=512,
+        batch=size,
+        tile=case.column_tile,
+        status=row["status"],
+        peak_gib=row["peak_gib"],
+    )
+    check(0 < base["peak_gib"] <= 82, "batch peak memory")
+    if row["status"] == "oom":
+        check(
+            row["reason"]
+            and all(k not in row for k in ("tables_per_second", "mfu", "updates", "flops")),
+            "oom throughput",
+        )
+        return dict(
+            **base, updates=None, tables=None, seconds=None, tables_per_second=None, mfu_pct=None
+        )
+    check(row["status"] == "complete" and len(row["updates"]) == case.steps, "incomplete batch")
+    check(
+        [w["step"] for w in warmup] == list(range(1, case.warmup + 1))
+        and all(w["count"] == size for w in warmup),
+        "batch warmup",
+    )
+    clock(row["updates"], row, case.rows, first=case.warmup + 1, pooled=True, batch_size=size)
+    check(row["regression"] == 0 and row["tables"] == size * case.steps, "batch size")
+    return dict(
+        **base,
+        updates=case.steps,
+        tables=row["tables"],
+        seconds=row["seconds"],
+        tables_per_second=row["tables_per_second"],
+        mfu_pct=100 * row["mfu"],
+    )
+
+
+def batches(phase, groups):
+    from graph_supply import batching
+
+    tasks = batching.requests(phase)
+    check(
+        len(tasks) == 4 and len({j.address for j in tasks}) == 4 and len(groups["proposal"]) == 4,
+        "physical batch inputs",
+    )
+    for j, r in zip(tasks, groups["proposal"], strict=True):
+        check(
+            r["status"] == "accepted" and all(r[k] == v for k, v in vars(j).items()),
+            "batch proposal address",
+        )
+    cases = batching.cases(phase)
+    check(len(groups["batch_size"]) == len(cases), "missing batch size")
+    for c, r in zip(cases, groups["batch_size"], strict=True):
+        check(
+            all(
+                r["classification_head" if k == "classification" else k] == v
+                for k, v in vars(c).items()
+            ),
+            "batch settings",
+        )
+        yield batch_record(phase, c, r, [w for w in groups["warmup"] if w["name"] == c.name])
+
+
 def build(roots, out):
     info = []
     rates = []
     counts = []
     kernels = []
     attention = []
+    measurements = []
     seen = set()
     for root in roots:
         packet, groups = load(root)
@@ -300,6 +374,8 @@ def build(roots, out):
                     for op in profile["device"]
                     if op["operator"].startswith("aten::")
                 )
+        elif phase in ("batch4", "batch25", "batch60"):
+            measurements.extend(batches(phase, groups))
         else:
             result, sources = live(phase, groups)
             rates.append(result)
@@ -307,6 +383,8 @@ def build(roots, out):
     out.mkdir(parents=True, exist_ok=False)
     report._write(out, "accelerator", rates)
     report._write(out, "a100-packets", info)
+    if measurements:
+        report._write(out, "batch-size", measurements)
     if attention:
         report._write(out, "attention", attention)
     if kernels:

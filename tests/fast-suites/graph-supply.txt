@@ -14,3 +14,4 @@ tests/generation/test_graph_supply_live.py
 tests/generation/test_graph_supply_families.py
 tests/generation/test_graph_supply_accelerator.py
 tests/generation/test_graph_supply_pooled.py
+tests/generation/test_graph_supply_batching.py

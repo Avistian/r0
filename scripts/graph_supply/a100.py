@@ -27,6 +27,7 @@ class Case:
     tiled: bool = False
     packed: bool = False
     pooled: bool = False
+    batch_size: int = 1
 
 
 def resident_cases():
@@ -119,12 +120,15 @@ def request(case):
 
 
 def resident_input(case, device, emit):
-    job = request(case)
+    return prepare(request(case), device, emit)
+
+
+def prepare(job, device, emit):
     example, stats = plan.produce(job)
     emit(dict(section="proposal", **stats))
     if example is None:
         raise RuntimeError(f"resident input refused {stats['reason']}")
-    if example.values.shape != (case.rows, case.width):
+    if example.values.shape != (job.rows, 512):
         raise ValueError("unexpected resident table shape")
     stats.update(location=example.location, scale=example.scale)
     batch = Batch(example.values[None], example.support[None], example.labels[None], (stats,))
@@ -214,9 +218,12 @@ def trial(case, batch, device, emit, *, profile=False):
     params = sum(p.numel() for p in trainer.net.parameters())
     if profile:
         return profile_update(trainer, batch, options)
+    batches = batch if isinstance(batch, tuple) else (batch,)
+    if not batches or any(len(b.values) != case.batch_size for b in batches):
+        raise ValueError("unexpected physical batch size")
     for step in range(1, case.warmup + 1):
         start = time.monotonic()
-        row = warm(trainer, batch, options, step)
+        row = warm(trainer, batches[(step - 1) % len(batches)], options, step)
         torch.cuda.synchronize()
         seconds = time.monotonic() - start
         emit(dict(section="warmup", name=case.name, step=step, seconds=seconds, **memory(), **row))
@@ -231,7 +238,7 @@ def trial(case, batch, device, emit, *, profile=False):
     for i in range(case.steps):
         tick = time.monotonic()
         step = i + case.warmup + 1
-        row = trainer.update(batch, step=step, **options)
+        row = trainer.update(batches[i % len(batches)], step=step, **options)
         torch.cuda.synchronize()
         row.update(step=step, seconds=time.monotonic() - tick)
         measured.append(row)
@@ -309,6 +316,10 @@ def main(phase, out):
                 from . import attention
 
                 attention.profile(device, emit)
+        elif phase in ("batch4", "batch25", "batch60"):
+            from . import batching
+
+            batching.run(phase, setup(emit), emit)
         elif phase in ("live", "live25", "live60"):
             from . import live_training
 

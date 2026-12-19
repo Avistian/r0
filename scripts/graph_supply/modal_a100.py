@@ -20,7 +20,17 @@ def main(argv=None):
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument(
         "--phase",
-        choices=("resident", "stages", "operators", "live", "live25", "live60"),
+        choices=(
+            "resident",
+            "stages",
+            "operators",
+            "batch4",
+            "batch25",
+            "batch60",
+            "live",
+            "live25",
+            "live60",
+        ),
         required=True,
     )
     parser.add_argument("--submit", action="store_true")
