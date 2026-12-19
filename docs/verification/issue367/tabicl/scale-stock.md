@@ -108,3 +108,6 @@ and evaluation datasets. Show distribution changes alongside scores.
 A second collection can measure additional exposure to unseen tasks. It
 does not by itself validate a model, establish parity with the release,
 or redefine the original mixture decision.
+
+The [replenishment plan](scale-sampling.md) describes the source
+addresses, regression surplus, quality checks and expansion rule.
