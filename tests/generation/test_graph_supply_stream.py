@@ -433,3 +433,18 @@ def test_cold_fill_counts_only_compatible_batches_and_stops_at_two(source: Any) 
     assert live.prime(2, timeout=0.1, depth=2) >= 0
     with pytest.raises(ValueError, match="depth"):
         live.prime(2, timeout=0.1, depth=3)
+
+
+def test_extreme_regression_targets_produce_an_explicit_filter_refusal(source: Any) -> None:
+    graph = import_module("graph_supply.graph")
+    rng = np.random.default_rng(998)
+    x = rng.normal(size=(64, 8)).astype(np.float32)
+    y = (rng.normal(size=64) * 1e22).astype(np.float32)
+    stats: dict[str, Any] = {}
+    with (
+        np.errstate(over="ignore", invalid="ignore"),
+        pytest.raises(graph.Refused, match="filter error arithmetic overflow"),
+    ):
+        source.screen(x, y, (0,) * 8, 0, 48, route=False, stats=stats)
+    assert "oob" not in stats
+    assert stats["fit_rows"] == 48

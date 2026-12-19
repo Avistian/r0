@@ -6,3 +6,4 @@ tests/generation/test_graph_supply_forest.py
 tests/generation/test_graph_supply_kernels.py
 tests/generation/test_graph_supply_routes.py
 tests/generation/test_graph_supply_handoff.py
+tests/generation/test_graph_supply_audit.py
