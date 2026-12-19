@@ -106,6 +106,12 @@ def level_loss(view, y, j, unit):
 SHUFFLE = "5a9cbbbc605ffd274449ecc2123fc9c585c99df399229614f649162950407b04"
 
 
+def movement(intact, shuffled, changed, unit):
+    """Total variation for class probabilities or a change in standardized point prediction."""
+    distance = (intact.values[changed].double() - shuffled.values[changed].double()).abs()
+    return float(distance.sum(dim=1).mean() / (2 if intact.classes else unit))
+
+
 @torch.inference_mode()
 def measure(net, key, anchor):
     views, truth, unit, identity = curve.inputs(key, anchor)
@@ -121,6 +127,7 @@ def measure(net, key, anchor):
         draw=key[2],
         proof=[identity, curve.identity(shuffled, truth), j, info],
         baseline=curve.stress.constant(views[1], truth, unit),
+        movement=movement(intact, other, changed, unit),
         lookup=[level_loss(x, truth, j, unit) for x in (view, shuffled)],
         model=[
             curve.checked_loss(view, truth, intact, unit),

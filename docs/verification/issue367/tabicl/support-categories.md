@@ -15,6 +15,10 @@ to an otherwise pooled category. This experiment is exploratory.
 It cannot affect training, the selected mixture or the replacement
 decision.
 
+The state names describe packing. Missing, unseen and pooled values
+have different codes there. The standard rank transformer receives
+the same neutral scalar for all three.
+
 ## Fix the input intervention before scoring
 
 1. Use all 24 synthetic `rare` tasks, in order, at 3,072 labels with
@@ -62,3 +66,13 @@ intervals condition on the trained weights, the mechanism and one
 permutation per table. Neither the controls nor the intervals measure
 the effect of changing how the model is trained. No development data
 or reporting data enter this experiment.
+
+As a sensitivity check, count how far predictions move on the
+1,251 edited questions. For classification take total variation
+distance between the two predicted distributions. For regression
+take the absolute change in the predicted mean divided by the original
+768-label standard deviation. Average over changed questions within
+each table, then over draws and seeds. Report each task separately.
+A model can respond to the change without benefiting from it.
+Permuting identities changes the normalized frequency ranks as well.
+The comparison cannot establish the model's internal lookup mechanism.

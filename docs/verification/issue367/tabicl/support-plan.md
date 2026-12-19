@@ -68,3 +68,7 @@ mechanism. The breakdowns and any later replacement comparisons are
 exploratory. A model can improve with more information and still learn
 less from it than another model. A positive synthetic result alone
 does not establish an improvement on real tables.
+
+See the [offline procedure](support-replay.md) for all commands.
+A [separate intervention](support-categories.md) checks whether the
+models benefit from identifying the rarer observed categories.
