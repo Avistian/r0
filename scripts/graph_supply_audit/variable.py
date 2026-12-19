@@ -274,6 +274,7 @@ def results(phase, events):
         stage=case.stage,
         workers=case.workers,
         cores=gpu_budget.resources(phase)["cpu"][1],
+        memory_gib=gpu_budget.resources(phase)["memory"][1] // 1024,
         peak_in_flight=stats["peak_in_flight"],
         peak_ready_tables=stats["peak_ready_tables"],
         full_copy_s=stats["full_copy_s"],

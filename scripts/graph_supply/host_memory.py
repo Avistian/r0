@@ -74,10 +74,11 @@ def monitor(emit, learner_pid, phase):
 
     limit = gpu_budget.resources(phase)["memory"][1] * 2**20
     last = None
+    interval = 5 if phase in ("ramC", "ramC2") else 30
 
     def report(step, workers, clock, *, final=False):
         nonlocal last
-        if not final and last is not None and clock - last < 30:
+        if not final and last is not None and clock - last < interval:
             return
         last = clock
         pids = [os.getpid(), learner_pid, *(proc.pid for _, proc in workers.values())]
@@ -85,7 +86,8 @@ def monitor(emit, learner_pid, phase):
         emit(row)
         print(
             f"stage=host_memory group={step} limit_bytes={limit} "
-            f"cgroup_peak_bytes={row['peak']} bound_matches={row['bound_matches']} "
+            f"current_bytes={row['current']} cgroup_peak_bytes={row['peak']} "
+            f"bound_matches={row['bound_matches']} "
             f"sampled_pss_bytes={row['pss']}",
             flush=True,
         )

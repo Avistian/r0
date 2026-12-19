@@ -26,6 +26,7 @@ class Rate:
     stage: str
     recipe: str
     cores: int
+    memory_gib: int
     usd_s: float
     observed: float
     ceiling: float
@@ -42,6 +43,7 @@ def rate(r, *, packet_s):
     count = int(r["tables"])
     seconds = float(r["seconds"])
     workers, cores = int(r["workers"]), int(r["cores"])
+    memory = int(r["memory_gib"])
     reuses = int(r["reused"])
     cpu = float(r["proposal_wall_s"]) + float(r["extra_wall_s"])
     observed = float(r["tables_s"])
@@ -50,6 +52,7 @@ def rate(r, *, packet_s):
     if not (
         r["stage"] in SHARES
         and 0 < workers < cores <= 64
+        and 0 < memory <= 128
         and 0 < seconds <= float(r["wall_s"]) <= packet_s < math.inf
         and 0 < cpu < math.inf
         and count > 0
@@ -63,14 +66,15 @@ def rate(r, *, packet_s):
         and int(r["equal"]) + int(r["distinct_graphs"]) + reuses == count
     ):
         raise ValueError("invalid trial rates or inventory")
-    # Variable trials reserve exactly two GiB per provisioned physical core.
-    usd_s = 0.000747 + cores * (0.0000131 + 2 * 0.00000222)
+    # Charge the entire hard allocation, even if measured usage is lower.
+    usd_s = 0.000747 + cores * 0.0000131 + memory * 0.00000222
     ceiling = count * workers / cpu
     return Rate(
         r["phase"],
         r["stage"],
         r["recipe"],
         cores,
+        memory,
         usd_s,
         observed,
         ceiling,

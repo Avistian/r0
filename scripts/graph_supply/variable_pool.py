@@ -130,7 +130,11 @@ def configuration(phase):
     if phase in STREAM:
         cpu, _, recipe, seed, offset = STREAM[phase]
         cfg = Rolling(cpu - 3, recipe=recipe, seed=seed, offset=offset)
-        return replace(cfg, count=40000, pages=32) if phase in ("holdC", "holdC2") else cfg
+        return (
+            replace(cfg, count=40000, pages=32)
+            if phase in ("holdC", "holdC2", "ramC", "ramC2")
+            else cfg
+        )
     if phase == "packed24":
         return Case(21, calibrated=True, pages=64)
     return Case(

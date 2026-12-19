@@ -24,6 +24,7 @@ def _trial(
         recipe="C",
         workers=61 if stage == "A" else 12,
         cores=64 if stage == "A" else 24,
+        memory_gib=128 if stage == "A" else 48,
         tables=count,
         equal=650 if stage == "A" else 0,
         distinct_graphs=7350 if stage == "A" else count,
@@ -136,3 +137,23 @@ def test_one_sided_work_correction_never_speeds_up_an_expensive_trial(cost: Any)
     ]
     assert all(0 < r["width_512"] < r["width_ge_256"] < r["width_ge_128"] for r in data)
     assert all(data[i - 1]["width_ge_128"] > data[i]["width_ge_128"] for i in range(1, len(data)))
+
+
+def test_ram_limit_changes_the_price_without_shrinking_the_workload(cost: Any) -> None:
+    pool = import_module("graph_supply.variable_pool")
+    budget = import_module("graph_supply.gpu_budget")
+    for label, seed in (("ramC", 36745), ("ramC2", 36746)):
+        case = pool.configuration(label)
+        assert case.count == 40000
+        assert case.seed == seed
+        assert case.recipe == "C"
+        assert case.workers == 61
+        assert case.offset >= 2**31
+        assert budget.resources(label)["memory"] == (65536, 65536)
+        assert budget.maximum_usd(label) < 2
+    new = cost.rate(dict(_trial(), memory_gib=64), packet_s=150.0)
+    old = cost.rate(_trial(), packet_s=150.0)
+    assert old.usd_s - new.usd_s == pytest.approx(64 * 0.00000222)
+    for invalid in ("0", "-1", "1.5"):
+        with pytest.raises(ValueError, match="invalid"):
+            cost.rate(dict(_trial(), memory_gib=invalid), packet_s=150.0)
