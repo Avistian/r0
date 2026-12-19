@@ -1,6 +1,6 @@
 # Do new synthetic problems help more than a fifth view?
 
-Each starting model has seen 40,000 views of 10,000 independent
+Each starting model has seen 40,000 views of 10,000 distinct
 training sources. A [fifth pass](context-training-results.md) with
 768 labels per view gained .00063 over its starting weights on the
 48 development datasets. Lengthening some contexts helped more, but
@@ -35,10 +35,12 @@ new ones. The selected recipe and original #367 decision stay fixed.
    task, class count and graph binary stratum at every slot. Check
    both seeds' complete slot, class permutation and window traces.
 4. Repeat the original quality and discovery coverage checks on the
-   actual masked examples with the original fixed controls. Report
+   actual masked examples with the corrected replay of the fixed
+   controls. Report
    all failures, the difficulty and feature profile by task and family
    for both banks, and the number of novel sources relative to each
-   control. Stop before training if the replacement is ineligible.
+   control. For physical overlap use the indexes actually seen in
+   training. Stop before training if the replacement is ineligible.
    A source can be new to the parent yet familiar to a different
    model in the earlier mixture experiments.
 5. Freeze all input digests, the index, archive and four independently
@@ -121,3 +123,9 @@ inventory. The intervals condition on these banks and seeds. They
 describe a repeatedly used development panel. A positive result
 would justify a larger independent training study. It would leave
 the official operator gate and held-out reporting question open.
+
+The [source audit](scale_candidates.py) and [pairing procedure](scale_draw.py)
+feed the [selection report](scale_freeze.py). The [publisher](scale_publish.py)
+reconstructs the selected bytes and rechecks the 40,000 available views.
+The [offline checks](check_scale_draw.py) exercise the refusal cases on
+the original signed collection.
