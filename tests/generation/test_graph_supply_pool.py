@@ -155,11 +155,14 @@ def _consume(case: Any, fd: int, pipe: Any) -> None:
         )
 
 
-def test_timed_handoff_uses_precommitted_group_order_and_counts_all_slots(pool: Any) -> None:
+@pytest.mark.parametrize("phase", ["variable24", "packed24"])
+def test_timed_handoff_uses_precommitted_group_order_and_counts_all_slots(
+    pool: Any, phase: str
+) -> None:
     import multiprocessing as mp
 
     gpu = import_module("graph_supply.variable_gpu")
-    case = replace(pool.configuration("variable24"), count=200, assigned=False, workers=3, pages=2)
+    case = replace(pool.configuration(phase), count=200, assigned=False, workers=3, pages=2)
     emitted: list[dict[str, Any]] = []
     ctx = mp.get_context("fork")
     parent, child = ctx.Pipe()
@@ -185,6 +188,12 @@ def test_timed_handoff_uses_precommitted_group_order_and_counts_all_slots(pool: 
     assert stats["outcomes"] == {"accepted": 200, "refused": 200}
     rows = [r for r in emitted if r["section"] == "update"]
     assert [r["gid"] for r in rows] == list(range(len(rows)))
+    if phase == "packed24":
+        assert stats["peak_ready_tables"] > 0
+        assert stats["peak_in_flight"] <= 200
+        assert all(r["pinned"] is False for r in rows)
+        assert sorted(k for r in rows for k in r["slots"]) == list(range(200))
+        assert stats["full_copy_s"] == pytest.approx(sum(r["full_copy_s"] for r in rows))
     assert len({address for r in rows for address in r["addresses"]}) == 200
     assert sum(r["count"] for r in rows) == 200
     assert sum(r["wait_s"] for r in rows) == pytest.approx(stats["wait_s"])
@@ -203,3 +212,43 @@ def test_variable_probe_costs_include_both_cpu_processes_and_have_no_retries(poo
         assert resources["retries"] == 0
         assert resources["max_containers"] == 1
         assert budget.maximum_usd(phase) < 2
+
+
+def test_calibrated_loader_keeps_every_page_and_reports_capacity(pool: Any) -> None:
+    base = pool.configuration("packed24")
+    assert base.pages == 64
+    assert base.workers + 3 == 24
+    assert base.calibrated
+    case = replace(base, count=400, pages=4, workers=3)
+    emitted: list[dict[str, Any]] = []
+    with (
+        pool.backing(case) as data,
+        pool.Farm(case, data.fileno(), emitted.append, make=_make) as farm,
+    ):
+        total = 0
+        deadline = time.monotonic() + 80
+        for i, group in enumerate(farm.groups):
+            while i not in farm.ready:
+                farm.poll(deadline)
+            job = farm.take(gid=i)
+            assert job["gid"] == i
+            total += len(group.slots)
+            farm.release(i)
+        farm.complete()
+        assert total == case.count
+        assert 0 < farm.peak_ready_tables <= farm.peak_in_flight <= total
+        assert farm.peak_in_flight == max(
+            sum(len(g.slots) for g in farm.groups[i : i + case.pages])
+            for i in range(len(farm.groups))
+        )
+
+
+def test_packed_gpu_budget_and_phase(pool: Any) -> None:
+    gpu = import_module("graph_supply.gpu_budget")
+    from decimal import Decimal
+
+    settings = gpu.resources("packed24")
+    assert gpu.maximum_usd("packed24") < Decimal("2")
+    assert settings["cpu"] == (24, 24)
+    assert settings["max_containers"] == 1
+    assert settings["retries"] == 0

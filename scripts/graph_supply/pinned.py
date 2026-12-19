@@ -45,7 +45,7 @@ class Copy:
         return data
 
 
-def consume(steps, pipe, slots, device, update):
+def consume(steps, pipe, slots, device, update, *, groups=None):
     """Report only the unhidden input wait to the learner clock.
 
     Also retain the entire overlapped validation, staging and copy duration
@@ -60,14 +60,19 @@ def consume(steps, pipe, slots, device, update):
                 raise RuntimeError("staging cancelled")
         message = pipe.recv()
         arrival = time.monotonic()
-        bank = (i - 1) % 2
-        if (
-            message["step"] != i
-            or message["bank"] != bank
-            or len(message["records"]) != slots.count
-        ):
-            raise ValueError("unexpected bank or batch")
-        cpu = slots.view(bank, message["records"])
+        if groups is not None:
+            if message["gid"] != i - 1:
+                raise ValueError("unexpected variable group")
+            cpu = slots.read(groups[i - 1], message)
+        else:
+            bank = (i - 1) % 2
+            if (
+                message["step"] != i
+                or message["bank"] != bank
+                or len(message["records"]) != slots.count
+            ):
+                raise ValueError("unexpected bank or batch")
+            cpu = slots.view(bank, message["records"])
         tensors = copy.transfer(cpu)
         return cpu.records, tensors, arrival, time.monotonic()
 
@@ -83,18 +88,20 @@ def consume(steps, pipe, slots, device, update):
                 for tensor in (batch.values, batch.support, batch.labels):
                     tensor.record_stream(stream)
             loaded = time.monotonic()
-            pipe.send(("copied", i))
+            pipe.send(("copied", i if groups is None else i - 1))
             if i < steps:
                 pending = loader.submit(load, i + 1)
             result = update(batch, i)
             done = time.monotonic()
             when = max(previous, arrival)
             first = records[0]
+            meta = (
+                dict(step=i, slot=first["slot"], address=first["address"], group=first["group"])
+                if groups is None
+                else dict(gid=i - 1, rows=groups[i - 1].rows, width=groups[i - 1].width)
+            )
             row = dict(
-                step=i,
-                slot=first["slot"],
-                address=first["address"],
-                group=first["group"],
+                **meta,
                 slots=[r["slot"] for r in records],
                 addresses=[r["address"] for r in records],
                 input_s=when - previous,

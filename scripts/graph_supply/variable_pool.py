@@ -210,6 +210,17 @@ class Farm:
         for b in sorted(variable.bundles(group), key=_cost, reverse=True):
             self.queue.append(Task(gid, page, len(pos), tuple(pos[s] for s in b.slots), b))
 
+    def _ahead(self):
+        # Admission can take hundreds of proposals for a short multiclass table.
+        # Bring its work forward only. Head, position and candidate order stay put.
+        def first(task):
+            g = task.bundle
+            name, k, _ = strata.role(g.slots[0])
+            return name == "equal" and k > 2 and (g.rows < k * 22 or g.rows < 2 * g.width)
+
+        # Never delay the first two cold groups to make timed work look faster.
+        self.queue = deque(sorted(self.queue, key=lambda t: (t.gid >= 2, not first(t), t.gid)))
+
     def _start(self, pipe):
         if self.queue:
             task = self.queue.popleft()
@@ -223,6 +234,8 @@ class Farm:
         try:
             for page in range(self.case.pages):
                 self._open(page)
+            if self.case.calibrated:
+                self._ahead()
             for i in range(self.case.workers):
                 parent, child = ctx.Pipe()
                 p = ctx.Process(target=_worker, args=(child, self.case, self.fd, self.make))
@@ -317,6 +330,8 @@ class Farm:
         self.active = None
         del self.records[gid]
         self._open(self.pages.pop(gid))
+        if self.case.calibrated and self.queue:
+            self._ahead()
         if self.queue:
             for pipe in self.workers.keys() - self.busy.keys():
                 self._start(pipe)

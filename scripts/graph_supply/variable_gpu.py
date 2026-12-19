@@ -72,6 +72,16 @@ def serve(case, fd, pipe, deadline, emit, *, make=variable.make):
         sent = 0
         while len(entries) < total:
             if farm.active is None and sent in farm.ready:
+                if case.calibrated:
+                    emit(
+                        dict(
+                            section="buffer",
+                            gid=sent,
+                            ready=list(farm.ready),
+                            open_groups=sorted(farm.pages),
+                            page=farm.pages[sent],
+                        )
+                    )
                 job = farm.take(gid=sent)
                 expected[sent] = [r["address"] for r in job["records"]]
                 pipe.send(job)
@@ -86,6 +96,14 @@ def serve(case, fd, pipe, deadline, emit, *, make=variable.make):
                     raise ValueError("learner received the wrong microbatch")
                 entries.append(item)
                 emit(dict(section="update", **item))
+                if case.calibrated:
+                    wait = sum(r["wait_s"] for r in entries) / (item["finished"] - start)
+                    print(
+                        f"stage=feeder group={gid + 1}/{total} ready={len(farm.ready)} "
+                        f"wait={wait:.5f} accepted={farm.outcomes['accepted']} "
+                        f"refused={farm.outcomes['refused']}",
+                        flush=True,
+                    )
         farm.complete()
         summary = summarize(entries, start)
         if expected or summary["tables"] != case.count:
@@ -95,11 +113,49 @@ def serve(case, fd, pipe, deadline, emit, *, make=variable.make):
             cold_s=start - cold,
             outcomes=dict(farm.outcomes),
             peak_worker_kib=farm.peak_kib,
+            peak_in_flight=farm.peak_in_flight,
+            peak_ready_tables=farm.peak_ready_tables,
+            full_copy_s=sum(r.get("full_copy_s", r["transfer_s"]) for r in entries),
         )
+
+
+def _overlap(groups, pages, pipe, device, windows):
+    from . import law_sweep, pinned
+
+    remaining = Counter(map(_head, groups))
+    seen = 0
+
+    def update(batch, i):
+        nonlocal seen
+        group = groups[i - 1]
+        key = _head(group)
+        if key != batch.classification:
+            raise ValueError("unexpected task in staging page")
+        remaining[key] -= 1
+        plan = law_sweep.schedule(group)
+        result = windows[key].add(batch, last=not remaining[key], **plan.options())
+        if device.type == "cuda":
+            torch.cuda.current_stream(device).synchronize()
+            stats = a100.memory()
+        else:
+            stats = dict(peak_gib=0)
+        seen += result["count"]
+        print(
+            f"stage=training group={i}/{len(groups)} tables={seen} "
+            f"rows={plan.rows} width={plan.width} batch={plan.batch} "
+            f"loss={result['loss']:.5f} grad_norm={result['grad_norm']} "
+            f"peak_gib={stats['peak_gib']:.2f}",
+            flush=True,
+        )
+        return dict(**result, **stats)
+
+    pinned.consume(len(groups), pipe, pages, device, update, groups=groups)
 
 
 def consume(case, pages, pipe, device, windows):
     groups = case.series()
+    if case.calibrated:
+        return _overlap(groups, pages, pipe, device, windows)
     remaining = Counter(map(_head, groups))
     done = 0
     start = previous = pipe.recv()
@@ -149,11 +205,34 @@ def consume(case, pages, pipe, device, windows):
         )
 
 
+def _compiled(case, fd, pipe):
+    from . import stability, step_schedule, step_sweep, step_training
+
+    notes = []
+    device = a100.setup(notes.append, optimizer="adamw-fused")
+    warm = replace(step_schedule.select(313, 36), batch=4)
+    windows = {}
+    for head in (True, False):
+        engine = stability.make("A", head, steps=10000, device=device)
+        step_training.proof(
+            engine, step_sweep._resident(warm, head, device), warm.options(), notes.append
+        )
+        windows[head] = learner.Window(engine, initial=2)
+    torch.cuda.reset_peak_memory_stats()
+    with Pages(case, fd) as pages, step_training.flash():
+        pipe.send(("ready", notes))
+        consume(case, pages, pipe, device, windows)
+    if any(w.pending for w in windows.values()):
+        raise ValueError("unapplied table gradients")
+
+
 def accelerator(phase, fd, pipe):
     torch.set_num_threads(1)
     torch.set_num_interop_threads(1)
     graph.install(Path("/packet/upstream"))
     case = configuration(phase)
+    if case.calibrated:
+        return _compiled(case, fd, pipe)
     notes = []
     device = a100.setup(notes.append)
     shared = learner.Training(None, device=device) if case.shared else None

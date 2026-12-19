@@ -82,6 +82,39 @@ def inventory(case, groups, attempts):
     )
 
 
+def buffer(case, groups, events, stats):
+    from . import sweep
+
+    sweep.verify_dispatch(events)
+    ready_peak = 0
+    open_peak = 0
+    check(len(events["buffer"]) == len(groups), "missing buffer records")
+    for gid, (row, r) in enumerate(zip(events["buffer"], events["update"], strict=True)):
+        active = list(range(gid, min(gid + case.pages, len(groups))))
+        ready = row["ready"]
+        check(
+            row["gid"] == gid
+            and row["open_groups"] == active
+            and row["page"] == gid % case.pages
+            and gid in ready
+            and set(ready) <= set(active)
+            and len(set(ready)) == len(ready),
+            "unavailable group or staging page",
+        )
+        ready_peak = max(ready_peak, sum(len(groups[i].slots) for i in ready))
+        open_peak = max(open_peak, sum(len(groups[i].slots) for i in active))
+        check(
+            r["pinned"] is True and r["full_copy_s"] >= 0 and r["slots"] == list(groups[gid].slots),
+            "unpinned or incorrect page",
+        )
+    check(
+        ready_peak == stats["peak_ready_tables"]
+        and open_peak == stats["peak_in_flight"]
+        and close(sum(r["full_copy_s"] for r in events["update"]), stats["full_copy_s"]),
+        "staging buffer totals",
+    )
+
+
 def results(phase, events):
     case = variable_pool.configuration(phase)
     header = delivery._one(events, "case")
@@ -105,10 +138,13 @@ def results(phase, events):
     check(stats["tables"] == case.count and close(stats["cold_s"], cold["seconds"]), "cold fill")
     accepted, inventory_counts = inventory(case, groups, events["attempt"])
     verify_wait(cold["start"], updates, stats)
+    if case.calibrated:
+        buffer(case, groups, events, stats)
     flops = 0
     cells = 0
     pending = Counter()
     steps = Counter()
+    left = Counter(None if case.shared else bool(strata.role(g.slots[0])[1]) for g in groups)
     for gid, (r, g) in enumerate(zip(updates, groups, strict=True)):
         check(
             r["gid"] == gid
@@ -121,13 +157,18 @@ def results(phase, events):
         key = None if case.shared else cls
         pending[key] += len(g.slots)
         check(r["window"] == pending[key], "gradient weight")
+        left[key] -= 1
+        check(r["stepped"] is (pending[key] >= 128 or not left[key]), "incorrect window boundary")
         if r["stepped"]:
             check(0 <= r["grad_norm"] < math.inf, "grad norm")
             steps[key] += 1
             pending[key] = 0
         else:
             check(r["grad_norm"] is None and pending[key] < 128, "gradient window")
-        check(r["optimizer_step"] == steps[key] + (2 if case.shared else 1), "optimizer counter")
+        check(
+            r["optimizer_step"] == steps[key] + (2 if case.shared or case.calibrated else 1),
+            "optimizer counter",
+        )
         flops += (
             3
             * len(g.slots)
@@ -147,7 +188,10 @@ def results(phase, events):
     check(stats["peak_gib"] == max(r["peak_gib"] for r in updates), "peak")
     return dict(
         phase=phase,
-        cores=case.workers + 2,
+        cores=case.workers + (3 if case.calibrated else 2),
+        peak_in_flight=stats["peak_in_flight"],
+        peak_ready_tables=stats["peak_ready_tables"],
+        full_copy_s=stats["full_copy_s"],
         tables=case.count,
         **inventory_counts,
         refused=stats["outcomes"]["refused"],

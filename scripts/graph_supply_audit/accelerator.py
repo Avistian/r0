@@ -47,7 +47,7 @@ def load(root):
         and hardware["layout"] == "v2"
         and hardware["profile"] == "paper"
         and hardware["optimizer"]
-        == ("adamw-fused" if phase in ("sweep", "feeder", "law") else "muon-v2-fp32"),
+        == ("adamw-fused" if phase in ("sweep", "feeder", "law", "packed24") else "muon-v2-fp32"),
         "learner",
     )
     check(
@@ -459,7 +459,7 @@ def build(roots, out):
             from . import sizes
 
             shapes.extend(sizes.results(phase, groups, clock))
-        elif phase in ("variable16", "variable24", "variable32", "shared24"):
+        elif phase in ("variable16", "variable24", "variable32", "shared24", "packed24"):
             from . import variable
 
             variables.append(variable.results(phase, groups))

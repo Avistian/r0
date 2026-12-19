@@ -43,6 +43,7 @@ def main(argv=None):
             "exact4",
             "sweep",
             "law",
+            "packed24",
             "feeder",
             "variable16",
             "variable24",
@@ -71,7 +72,9 @@ def main(argv=None):
         name="r0-graph-supply-a100",
         payload=PAYLOAD,
         module="graph_supply.a100",
-        environment=gpu_budget.environment(compile_graphs=args.phase in ("sweep", "feeder", "law")),
+        environment=gpu_budget.environment(
+            compile_graphs=args.phase in ("sweep", "feeder", "law", "packed24")
+        ),
         torch_spec="torch==2.15.0",
     )
 

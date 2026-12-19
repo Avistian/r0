@@ -32,7 +32,7 @@ def resources(phase):
         cpu, memory, seconds = 8, 32768, 640
     elif phase == "sweep":
         cpu, memory, seconds = 8, 32768, 1050
-    elif phase == "feeder":
+    elif phase in ("feeder", "packed24"):
         cpu, memory, seconds = 24, 49152, 1160
     elif phase in ("lengths", "coverage"):
         cpu, memory, seconds = 8, 32768, 1470
