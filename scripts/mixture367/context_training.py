@@ -119,6 +119,20 @@ def redraw(original, base, spec):
     return plan
 
 
+def record(event, train, spec, net, attempt_metrics):
+    from r0.modules import model
+
+    event["context_rows"] = spec["context"] * sum(
+        row["context_windows"] for row in train[: event["tables"]]
+    )
+    if not event["step"]:
+        event["initial_fingerprint"] = model.weight_fingerprint(net)
+        if event["initial_fingerprint"] != spec["initial_fingerprint"]:
+            raise ValueError("different initial context weights")
+    if attempt_metrics is not None:
+        event["attempt"] = attempt_metrics()
+
+
 def initialize(net, spec, initial, *, resume):
     """Load only the selected per-seed weights. Make a new optimizer after this check."""
     from r0.modules import model

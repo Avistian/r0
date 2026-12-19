@@ -14,6 +14,7 @@ from r0.modules import model
 from r0.modules.episodes import CompactPredictorView
 
 from . import (
+    context_training,
     mixture_schedule,
     nominal,
     tabicl_batches,
@@ -175,6 +176,7 @@ def run(
     extend_from=None,
     expected_schedule=None,
     before_interval=None,
+    attempt_metrics=None,
     defer_boundary=False,
 ):
     precision = spec.get("precision", "fp32")
@@ -206,9 +208,7 @@ def run(
         raise ValueError("initialization cannot be combined with a warm start")
     net = build(spec, device)
     if "context_policy" in spec or "initial_fingerprint" in spec:
-        from .context_training import initialize as initialize_context
-
-        initialize_context(net, spec, initial, resume=resume)
+        context_training.initialize(net, spec, initial, resume=resume)
         initial = None
     manifest = None
     if "mixture" in spec:
@@ -314,17 +314,13 @@ def run(
             event["learning_rates"] = optimizer.rates(step)
         if "precision" in spec:
             event["training_precision"] = precision
-        if "context_policy" in spec:
-            event["context_rows"] = spec["context"] * sum(
-                row["context_windows"] for row in train[: event["tables"]]
-            )
-            if not step:
-                event["initial_fingerprint"] = model.weight_fingerprint(net)
         if manifest and "balanced_validation" in manifest:
             print(f"stage=validation step={step} panel=balanced-v1", flush=True)
             event["balanced_validation"] = balanced_scores(
                 net, manifest["balanced_validation"], read
             )
+        if "context_policy" in spec:
+            context_training.record(event, train, spec, net, attempt_metrics)
         if "context_stage" in spec and step > spec["context_stage"][0]:
             boundary, length = spec["context_stage"]
             event["training_context"] = length

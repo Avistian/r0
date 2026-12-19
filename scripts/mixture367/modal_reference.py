@@ -330,6 +330,9 @@ def worker(expected):
     guard = {}
     if "context_policy" in settings:
         guard["initial"] = context_probe.initial(Path("/evidence"), audit)
+        guard["attempt_metrics"] = context_probe.attempt_timer(
+            started, ready, start_step, time.monotonic, torch.cuda
+        )
     if "graph_index" in settings:
         guard["before_interval"] = typed_remote.interval_guard(
             deadline, time.monotonic, export_start=end - settings["interval"]
@@ -348,6 +351,8 @@ def worker(expected):
         )
     except typed_remote.SegmentPause:
         signal.alarm(0)
+        if "attempt_metrics" in guard:
+            print("stage=pause", json.dumps(guard["attempt_metrics"]()), flush=True)
         print("stage=training paused retaining checkpoint before timeout", flush=True)
         return
     if partial:

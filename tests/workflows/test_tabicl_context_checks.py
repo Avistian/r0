@@ -105,3 +105,60 @@ def test_paid_context_run_requires_paired_proof_before_reading_any_archive(
                 "--execute-paid-run",
             ]
         )
+
+
+def test_a_context_checkpoint_records_memory_and_elapsed_time_per_attempt() -> None:
+    from unittest.mock import Mock
+
+    mock_cuda = Mock()
+    mock_cuda.max_memory_allocated.return_value = 3 * 2**30
+    clock = Mock(side_effect=[124.0, 126.0])
+    timing = check.attempt_timer(10.0, 14.0, 250, clock, mock_cuda)
+    event: dict[str, Any] = {"step": 500, "tables": 8}
+    train = [{"context_windows": size} for size in (1, 1, 1, 1, 2, 2, 2, 2)]
+    spec = launch.spec("v2-context-varied-b")
+    launch.context_training.record(event, train, spec, None, timing)
+    assert event["context_rows"] == 9216
+    assert event["attempt"] == dict(
+        seconds=110.0, staging_seconds=4.0, start_step=250, peak_gib=3.0
+    )
+    mock_cuda.max_memory_allocated.return_value = 4 * 2**30
+    assert timing() == dict(seconds=112.0, staging_seconds=4.0, start_step=250, peak_gib=4.0)
+    assert mock_cuda.synchronize.call_count == 2
+
+
+def test_a_graceful_context_pause_reports_the_attempt(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    from unittest.mock import Mock
+
+    import torch
+
+    train = import_module("mixture367.tabicl_train")
+    schedule = import_module("mixture367.mixture_schedule")
+    before = launch.spec("v2-context-fixed-a")
+    audit = dict(spec=before, schedule={}, schedule_sha256=schedule.digest({}))
+    body = json.dumps(audit).encode()
+    (tmp_path / "audit.json").write_bytes(body)
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr("signal.alarm", Mock())
+    monkeypatch.setattr("signal.signal", Mock())
+    monkeypatch.setattr(torch, "set_num_threads", Mock())
+    monkeypatch.setattr(launch.typed_remote, "stage", Mock())
+    monkeypatch.setattr(check, "initial", Mock(return_value=tmp_path))
+    monkeypatch.setattr(torch.cuda, "synchronize", Mock())
+    monkeypatch.setattr(torch.cuda, "max_memory_allocated", Mock(return_value=5 * 2**30))
+    monkeypatch.setattr("mixture367.pilot_metrics.memory_fields", Mock(return_value=""))
+    run = Mock(side_effect=launch.typed_remote.SegmentPause)
+    monkeypatch.setattr(train, "run", run)
+    launch.worker(hashlib.sha256(body).hexdigest())
+    assert callable(run.call_args.kwargs["attempt_metrics"])
+    lines = capsys.readouterr().out.splitlines()
+    [report] = [
+        json.loads(s.removeprefix("stage=pause ")) for s in lines if s.startswith("stage=pause ")
+    ]
+    assert report["peak_gib"] == 5.0
+    assert report["seconds"] >= 0
+    assert report["staging_seconds"] >= 0
+    assert report["start_step"] == 0
+    assert not (tmp_path / "run/measurement.json").exists()

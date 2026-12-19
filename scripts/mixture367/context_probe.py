@@ -11,6 +11,21 @@ from . import context_training, reference_resume
 REVISION = "03efa5b8d96b114ea18b10220142b0e210c959dd"
 
 
+def attempt_timer(started, ready, start_step, clock, cuda):
+    """Keep the per-attempt high-water mark and clock even if only a checkpoint survives."""
+
+    def measure():
+        cuda.synchronize()
+        return dict(
+            start_step=start_step,
+            staging_seconds=ready - started,
+            seconds=clock() - ready,
+            peak_gib=cuda.max_memory_allocated() / 2**30,
+        )
+
+    return measure
+
+
 def parent_reference(spec, source):
     base = context_training.parent_spec(spec)
     pin = context_training.PINS[spec["seed"]]
