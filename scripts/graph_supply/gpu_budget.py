@@ -28,9 +28,13 @@ STREAM = {
     "ramC": (64, 680, "C", 36745, campaign.start(0)),
     "ramC2": (64, 680, "C", 36746, campaign.start(40_000)),
     "ramC3": (64, 680, "C", 36747, campaign.start(80_000)),
+    "contextA": (64, 680, "C1024", 36748, campaign.start(120_000)),
+    "contextA2": (64, 680, "C1024", 36749, campaign.start(160_000)),
     "streamD2": (64, 640, "D", 36742, 110_100_000),
 }
 
+
+COMPACT_HOST = ("ramC", "ramC2", "ramC3", "contextA", "contextA2")
 
 LONG = {
     "long25": dict(workers=16, cap=25000, recipe="C", offset=151_100_000, count=2400),
@@ -54,7 +58,7 @@ def resources(phase):
         cpu, memory, seconds = 8, 32768, 720
     elif phase in STREAM:
         cpu, seconds, *_ = STREAM[phase]
-        memory = cpu * (1024 if phase in ("ramC", "ramC2", "ramC3") else 2048)
+        memory = cpu * (1024 if phase in COMPACT_HOST else 2048)
     elif phase in ("queries", "candidate"):
         cpu, memory, seconds = 8, 32768, 1220
     elif phase == "regional":

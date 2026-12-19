@@ -21,6 +21,7 @@ def widths(recipe):
         "M": (32, 1.1, 0.30),
         "L": (20, 0.9, 0.15),
         "C": (16, 0.8, 0.07),
+        "C1024": (16, 0.8, 0.07),
         "D": (14, 0.75, 0.06),
     }[recipe]
     edges = np.arange(1, 512) + 0.5
@@ -30,15 +31,15 @@ def widths(recipe):
 
 
 def heights(recipe, cap):
-    if cap not in demand.STAGES or recipe not in ("M", "L", "C", "D"):
+    if cap not in demand.STAGES or recipe not in ("M", "L", "C", "C1024", "D"):
         raise ValueError("unknown stage law")
     edges = np.arange(1, cap) + 0.5
     if cap != 4096:
         return _masses(_log_uniform(edges, 400, cap))
-    if recipe in ("C", "D"):
+    if recipe in ("C", "C1024", "D"):
         # Every class and every family uses the same law, including its tails.
         # Most weight lies above the shortest, refusal-heavy contexts.
-        share, upper = {"C": (0.91, 768), "D": (0.94, 640)}[recipe]
+        share, upper = {"C": (0.91, 768), "C1024": (0.91, 1024), "D": (0.94, 640)}[recipe]
         return _masses(
             0.02 * _log_uniform(edges, 64, 256)
             + share * _log_uniform(edges, 192, upper)

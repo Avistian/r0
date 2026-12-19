@@ -16,7 +16,7 @@ from multiprocessing.connection import wait
 import numpy as np
 import torch
 
-from . import campaign, plan, speculative, step_schedule, strata, variable
+from . import campaign, plan, reuse, speculative, step_schedule, strata, variable
 from .demand import context_size
 from .measure import _memory
 from .transport import Batch
@@ -43,6 +43,10 @@ class Case:
     page_bytes = PAGE
     stage = "A"
     role = staticmethod(strata.role)
+    bundle_size = reuse.DRAWS
+
+    def bundles(self, group):
+        return variable.bundles(group, role=self.role, size=self.bundle_size)
 
     @property
     def capacity(self):
@@ -94,6 +98,11 @@ class WideFirst(Buffered):
 
 
 @dataclass(frozen=True)
+class Extended(WideFirst):
+    bundle_size: int = 16
+
+
+@dataclass(frozen=True)
 class Tall(Rolling):
     """Later stages use graph-only quotas even for draws below 4,096 rows."""
 
@@ -141,15 +150,17 @@ class Tall(Rolling):
 
 
 def configuration(phase):
-    from .gpu_budget import LONG, STREAM
+    from .gpu_budget import COMPACT_HOST, LONG, STREAM
 
     if phase in LONG:
         return Tall(**LONG[phase])
 
     if phase in STREAM:
         cpu, _, recipe, seed, offset = STREAM[phase]
-        if phase in ("ramC", "ramC2", "ramC3"):
-            cls = Buffered if phase == "ramC" else WideFirst
+        if phase in COMPACT_HOST:
+            cls = Extended if recipe == "C1024" else WideFirst
+            if phase == "ramC":
+                cls = Buffered
             return cls(cpu - 3, recipe=recipe, seed=seed, offset=offset, count=40000)
         cfg = Rolling(cpu - 3, recipe=recipe, seed=seed, offset=offset)
         return replace(cfg, count=40000, pages=32) if phase in ("holdC", "holdC2") else cfg
@@ -347,7 +358,7 @@ class Farm:
         pos = {s: i for i, s in enumerate(group.slots)}
         role = self.case.role
         for b in sorted(
-            variable.bundles(group, role=role),
+            self.case.bundles(group),
             key=lambda job: scheduling_weight(job, role),
             reverse=True,
         ):

@@ -148,7 +148,7 @@ def build(root, out, phases):
     floor = costs[0]["minimum_usd"]
     allocated, summary = training_cost.project(samples, floor)
     exact = inventory(allocated)
-    candidates = [exposure(r, recipe) for recipe in ("M", "L", "C", "D") for r in exact]
+    candidates = [exposure(r, recipe) for recipe in ("M", "L", "C", "D", "C1024") for r in exact]
     out.mkdir(exist_ok=False, parents=True)
     for name, rows in [
         ("work", comparisons),

@@ -13,7 +13,7 @@ from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
 
-from graph_supply import campaign, equal, speculative, variable
+from graph_supply import campaign, equal, speculative
 from graph_supply import variable_pool as pool
 
 from graph_supply_audit import report
@@ -59,7 +59,7 @@ class Work:
         for i, g in enumerate(self.groups):
             tasks = []
             for b in sorted(
-                variable.bundles(g),
+                self.case.bundles(g),
                 key=lambda b: pool.scheduling_weight(b, self.case.role),
                 reverse=True,
             ):

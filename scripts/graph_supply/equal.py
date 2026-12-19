@@ -18,7 +18,7 @@ from .demand import context_size
 from .graph import Refused
 from .measure import isolate
 
-VERSION = "equal-weight-512-fp32-v5"
+VERSION = "equal-weight-512-fp32-v6"
 CONTROL = TrainingMixture("control-fp32", rows=4096, context=3072)
 
 

@@ -22,7 +22,7 @@ def inventory(case, groups, attempts, *, overflow=None):
         index[r["slot"]].append(r)
     check(set(index) == set(range(case.count)), "inventory")
     for gid, g in enumerate(groups):
-        for bundle in variable.bundles(g, role=case.role):
+        for bundle in case.bundles(g):
             previous = None
             for slot in bundle.slots:
                 roles = case.role(slot)
@@ -197,6 +197,8 @@ def results(phase, events):
         and header["graph_version"] == "graph-scm-fp32-4096-v7",
         "variable conditions",
     )
+    if isinstance(case, variable_pool.Extended) or "equal_version" in header:
+        check(header.get("equal_version") == "equal-weight-512-fp32-v6", "Equal-weight version")
     groups = case.series()
     updates = events["update"]
     if isinstance(case, variable_pool.Buffered) or "input_version" in header:

@@ -128,7 +128,10 @@ def _allocate(r, usd, slowdown, mode):
 def project(trials, usd, *, slowdown=0.0, mode="planning"):
     if not (
         {r.stage for r in trials} == set(SHARES)
-        and len({r.recipe for r in trials}) == 1
+        and (
+            len({r.recipe for r in trials}) == 1
+            or all(r.recipe == ("C1024" if r.stage == "A" else "C") for r in trials)
+        )
         and len({r.phase for r in trials}) == len(trials)
         and 0 < usd < math.inf
         and 0 <= slowdown <= 1

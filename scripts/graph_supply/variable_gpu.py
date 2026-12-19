@@ -14,6 +14,7 @@ import torch
 from . import (
     a100,
     demand,
+    equal,
     gpu_budget,
     graph,
     input_replay,
@@ -333,6 +334,7 @@ def run(phase, emit):
         dict(
             section="case",
             graph_version=graph.VERSION,
+            equal_version=equal.VERSION,
             routing_version=routing.VERSION,
             input_version=input_replay.VERSION,
             schedule=variable.VERSION,

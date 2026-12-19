@@ -1,6 +1,7 @@
 """Width-aware inventory with a table-weighted distribution of true shapes."""
 
 from dataclasses import dataclass
+from itertools import pairwise
 
 import numpy as np
 
@@ -71,8 +72,13 @@ def grouped(recipe, count, seed, cap, role, size):
     return groups
 
 
-def bundles(group, *, role=strata.role):
+MAX_BUNDLE = 16
+
+
+def bundles(group, *, role=strata.role, size=reuse.DRAWS):
     """Keep the original output positions. Use a fresh graph for other roles."""
+    if type(size) is not int or not 1 <= size <= MAX_BUNDLE:
+        raise ValueError("invalid worker assignment size")
     pools = {"rare": [], "other": []}
     for slot in group.slots:
         tag = role(slot)[2]
@@ -82,8 +88,8 @@ def bundles(group, *, role=strata.role):
             yield Group(group.rows, group.width, (slot,))
     for pool in pools.values():
         pool.sort()
-        for start in range(0, len(pool), reuse.DRAWS):
-            yield Group(group.rows, group.width, tuple(pool[start : start + reuse.DRAWS]))
+        for start in range(0, len(pool), size):
+            yield Group(group.rows, group.width, tuple(pool[start : start + size]))
 
 
 # Preserve every address and refusal from v1. Additional passes through the
@@ -128,7 +134,7 @@ def issue(slot, rows, count, offset, attempt, previous, *, role=strata.role, ove
     origin = previous.get("origin", previous["address"])
     # The next slot starts on page zero even after a late success.
     # Do not let a later allocation become a parent of an earlier one.
-    if origin >= address:
+    if origin >= address or previous.get("part", 0) + 1 >= reuse.DRAWS:
         return fresh
     return plan.Sibling(
         **vars(fresh),
@@ -138,8 +144,20 @@ def issue(slot, rows, count, offset, attempt, previous, *, role=strata.role, ove
 
 
 def make(bundle, *, count, offset, emit, role=strata.role, overflow=None):
-    if not 1 <= len(bundle.slots) <= reuse.DRAWS:
+    # A worker may keep a longer assignment when a refusal leaves unused
+    # draws at the end of a block. Each distinct fit still emits at most four.
+    if not 1 <= len(bundle.slots) <= MAX_BUNDLE:
         raise ValueError("invalid graph draw count")
+    if len(bundle.slots) > 1:
+        kind, classes, tag = role(bundle.slots[0])
+        if (
+            kind != "typed"
+            or classes != 2
+            or not tag
+            or any(role(i) != (kind, classes, tag) for i in bundle.slots)
+            or any(a >= b for a, b in pairwise(bundle.slots))
+        ):
+            raise ValueError("incompatible binary work assignment")
     produce = reuse.Producer()
     results = []
     previous = None

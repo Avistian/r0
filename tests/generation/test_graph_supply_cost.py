@@ -2,6 +2,7 @@
 
 import math
 import sys
+from dataclasses import replace
 from importlib import import_module
 from typing import Any
 
@@ -188,3 +189,17 @@ def test_a_large_prefill_cannot_pass_sustained_supply_if_workers_are_too_slow(
     assert plan["scheduled_limit"] == cost.TARGET
     _, limited = cost.project(trials, 100)
     assert limited["scheduled_limit"] == limited["tables"] < cost.TARGET
+
+
+def test_price_the_longer_first_stage_only_with_matching_later_laws(cost: Any) -> None:
+    trials = [
+        cost.rate(t, packet_s=t["wall_s"] + 8)
+        for t in (
+            dict(_trial(rate=120), recipe="C1024"),
+            _trial("B", "long25", 8.0),
+            _trial("C", "long60", 2.5),
+        )
+    ]
+    assert cost.minimum(trials) < 1250
+    with pytest.raises(ValueError, match="stages"):
+        cost.project([replace(trials[0], recipe="D"), *trials[1:]], 1250)
