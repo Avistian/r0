@@ -202,7 +202,10 @@ import matched_supply as supply
 
 root, pool = (Path(os.environ[k]) for k in ("OUT", "S1"))
 raw = (root / "frozen/sealed.json").read_bytes()
-assert hashlib.sha256(raw).hexdigest() == "85e8a6d27ebeb638f5df27b9c85ebafa9f2060d627891fecc5d037d17f458611"
+assert (
+    hashlib.sha256(raw).hexdigest()
+    == "85e8a6d27ebeb638f5df27b9c85ebafa9f2060d627891fecc5d037d17f458611"
+)
 proof = json.loads(raw)["inputs"]
 candidates = defaultdict(list)
 for arm in ("native", "history", "nine-wide", "equal-weight"):
