@@ -1,6 +1,7 @@
 """Two shared, contiguous FP32 batches. Only acknowledged rows reach the learner."""
 
 import mmap
+import os
 from dataclasses import dataclass
 
 import numpy as np
@@ -37,15 +38,23 @@ class Batch:
 
 
 class Slots:
-    def __init__(self, count, rows, width):
+    @staticmethod
+    def size(count, rows, width):
+        return 2 * count * rows * (4 * width + 8)
+
+    def __init__(self, count, rows, width, *, fd=None):
         self.rows = rows
         self.width = width
         self.count = count
         self.context = context_size(rows)
-        self.stride = count * rows * (4 * width + 8)
-        self.memory = mmap.mmap(-1, self.stride * 2)
+        length = self.size(count, rows, width)
+        self.stride = length // 2
+        if fd is not None and os.fstat(fd).st_size != length:
+            raise ValueError("incorrect shared bank size")
+        self.memory = mmap.mmap(-1 if fd is None else fd, length)
         # Fault in the two banks once during cold setup, before fork.
-        np.frombuffer(self.memory, np.uint8).fill(0)
+        if fd is None:
+            np.frombuffer(self.memory, np.uint8).fill(0)
 
     def _views(self, bank, classes):
         if self.memory is None or bank not in (0, 1):

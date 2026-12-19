@@ -41,12 +41,18 @@ from graph_supply import graph, stream
 
 graph.install(Path(os.environ["UPSTREAM"]))
 with open("attempts.jsonl", "x") as log:
+
     def emit(row):
         print(json.dumps(row, allow_nan=False), file=log, flush=True)
 
     with stream.Live(
-        4096, workers=6, batch_size=2, offset=50_000_000, emit=emit,
-        memory=1700, proposal_timeout=210,
+        4096,
+        workers=6,
+        batch_size=2,
+        offset=50_000_000,
+        emit=emit,
+        memory=1700,
+        proposal_timeout=210,
     ) as pool:
         pool.prime(2, timeout=180)
         batch = pool.batch(2, timeout=180)

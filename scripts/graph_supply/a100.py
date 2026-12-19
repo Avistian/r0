@@ -268,6 +268,10 @@ def main(phase, out):
         emit(dict(section="host", phase=phase, **worker.host()))
         if phase in ("resident", "stages"):
             resident(setup(emit), emit, phase=phase)
+        elif phase in ("live", "live25", "live60"):
+            from . import live_training
+
+            live_training.run(phase, emit)
         else:
             raise ValueError("unrecognized measurement")
 

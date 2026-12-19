@@ -19,7 +19,7 @@ def resources(phase):
     # container for the learner and *all* producers.
     if phase in ("resident", "stages"):
         cpu, memory, seconds = 8, 32768, 720
-    elif phase == "live":
+    elif phase in ("live", "live25", "live60"):
         cpu, memory, seconds = 64, 131072, 580
     else:
         raise ValueError("unrecognized A100 phase")

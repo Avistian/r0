@@ -70,7 +70,16 @@ class Live:
     """One bounded pool for one shape. Each failed slot keeps its task and source role."""
 
     def __init__(
-        self, rows, *, workers, offset, emit, proposal_timeout=300, memory=0, batch_size=None
+        self,
+        rows,
+        *,
+        workers,
+        offset,
+        emit,
+        proposal_timeout=300,
+        memory=0,
+        batch_size=None,
+        fd=None,
     ):
         if not 1 <= workers <= 63 or not 1 <= proposal_timeout <= 900 or memory < 0:
             raise ValueError("invalid CPU pool limits")
@@ -79,6 +88,7 @@ class Live:
         self.workers = workers
         self.timeout = proposal_timeout
         self.memory = memory
+        self.fd = fd
         self.emit = emit
         self.next_slot = 0
         self.total = self.limits = None
@@ -153,7 +163,7 @@ class Live:
     def __enter__(self):
         if self.slots is not None or torch.get_num_threads() != 1:
             raise RuntimeError("live generator requires single-threaded CPU workers")
-        self.slots = Slots(self.capacity, self.rows, 512)
+        self.slots = Slots(self.capacity, self.rows, 512, fd=self.fd)
         try:
             for i in range(self.workers):
                 self._spawn(i)
