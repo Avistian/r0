@@ -5,7 +5,7 @@ import json
 import statistics
 import sys
 import time
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, replace
 from pathlib import Path
 
 import torch
@@ -28,6 +28,7 @@ class Case:
     packed: bool = False
     pooled: bool = False
     batch_size: int = 1
+    bf16_grid: bool = False
 
 
 def resident_cases():
@@ -86,8 +87,29 @@ def operator_cases():
     )
 
 
+def storage_cases():
+    return tuple(
+        replace(
+            base,
+            name=f"{base.name}-{dtype}",
+            warmup=2 if base.rows == 4096 else 1,
+            steps=6 if base.rows == 4096 else 3,
+            packed=True,
+            pooled=True,
+            bf16_grid=dtype == "bf16",
+        )
+        for base in stage_cases()
+        for dtype in ("normal", "bf16")
+    )
+
+
 def cases_for(phase):
-    return {"stages": stage_cases, "resident": resident_cases, "operators": operator_cases}[phase]()
+    return {
+        "stages": stage_cases,
+        "resident": resident_cases,
+        "operators": operator_cases,
+        "storage": storage_cases,
+    }[phase]()
 
 
 def settings(case):
@@ -101,6 +123,7 @@ def settings(case):
                 recompute=case.column_tile is not None,
                 packed=case.packed,
                 pooled=case.pooled,
+                bf16_grid=case.bf16_grid,
             )
         )
     return dict(row_tokens=case.row_tokens, column_tile=case.column_tile)
@@ -221,6 +244,14 @@ def trial(case, batch, device, emit, *, profile=False):
     batches = batch if isinstance(batch, tuple) else (batch,)
     if not batches or any(len(b.values) != case.batch_size for b in batches):
         raise ValueError("unexpected physical batch size")
+    if case.bf16_grid:
+        from . import precision
+
+        print(f"stage=precision case={case.name} gradient comparison", flush=True)
+        details = precision.compare(trainer, batches[0], options["schedule"])
+        emit(dict(section="precision", name=case.name, **details))
+        torch.cuda.synchronize()
+        torch.cuda.reset_peak_memory_stats()
     for step in range(1, case.warmup + 1):
         start = time.monotonic()
         row = warm(trainer, batches[(step - 1) % len(batches)], options, step)
@@ -309,7 +340,7 @@ def main(phase, out):
             print(json.dumps(row, allow_nan=False), file=f, flush=True)
 
         emit(dict(section="host", phase=phase, **worker.host()))
-        if phase in ("resident", "stages", "operators"):
+        if phase in ("resident", "stages", "operators", "storage"):
             device = setup(emit)
             resident(device, emit, phase=phase)
             if phase == "operators":

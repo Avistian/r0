@@ -24,6 +24,7 @@ def main(argv=None):
             "resident",
             "stages",
             "operators",
+            "storage",
             "batch4",
             "batch25",
             "batch60",

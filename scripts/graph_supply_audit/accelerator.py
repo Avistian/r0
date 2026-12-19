@@ -10,7 +10,7 @@ from pathlib import Path
 
 from graph_supply import a100, demand, gpu_budget, live_training, modal_a100, stream, transfer
 
-from . import delivery, receipt, report
+from . import delivery, precision, receipt, report
 
 
 def check(ok, what):
@@ -468,6 +468,7 @@ def build(roots, out):
     kernels = []
     attention = []
     measurements = []
+    storage = []
     paced = []
     seen = set()
     for root in roots:
@@ -476,8 +477,10 @@ def build(roots, out):
         check(phase not in seen, "duplicate phase")
         seen.add(phase)
         info.append(packet)
-        if phase in ("resident", "stages", "operators"):
+        if phase in ("resident", "stages", "operators", "storage"):
             rates.extend(resident(phase, groups))
+            if phase == "storage":
+                storage.extend(precision.pairs(groups))
             if phase == "operators":
                 attention.extend(attention_table(groups))
             if phase == "resident":
@@ -499,6 +502,8 @@ def build(roots, out):
     out.mkdir(parents=True, exist_ok=False)
     report._write(out, "accelerator", rates)
     report._write(out, "a100-packets", info)
+    if storage:
+        report._write(out, "precision", storage)
     if paced:
         report._write(out, "transfers", paced)
     if measurements:

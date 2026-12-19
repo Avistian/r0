@@ -1,6 +1,7 @@
 """Attention for the clean-room TabICLv2 implementation (Qu et al., §3 and Appendix A)."""
 
 import math
+from contextlib import nullcontext
 
 import torch
 from torch import nn
@@ -96,9 +97,11 @@ class Block(nn.Module):
         context: int | None = None,
         pooled: bool = False,
         packed: bool = False,
+        bf16_grid: bool = False,
     ) -> torch.Tensor:
-        normalized = self.norm(x)
-        keys = normalized if source is None else self.norm(source)
+        with torch.autocast(x.device.type, enabled=False) if bf16_grid else nullcontext():
+            normalized = self.norm(x)
+            keys = normalized if source is None else self.norm(source)
         if context is not None:
             keys = keys[..., :context, :]
         if pooled:
@@ -120,6 +123,11 @@ class Block(nn.Module):
             q = self.scale(q, k.size(-2))
         value = F.scaled_dot_product_attention(q, k, v)
         x = x + self.out(value.transpose(-3, -2).flatten(-2))
+        if bf16_grid:
+            # Native mixed LayerNorm accumulates in float32 and returns the grid dtype.
+            with torch.autocast(x.device.type, enabled=False):
+                z = self.ff[0](x)
+            return x + self.ff[3](self.ff[2](self.ff[1](z)))
         return x + self.ff(x)
 
 
@@ -132,7 +140,10 @@ class InducedColumn(nn.Module):
         self.summarize = Block(width, heads, bias, rng, scalable=True)
         self.broadcast = Block(width, heads, bias, rng)
 
-    def forward(self, columns: torch.Tensor, context: int, *, packed: bool = False) -> torch.Tensor:
-        queries = self.inducing.expand(columns.size(0), -1, -1)
-        summary = self.summarize(queries, columns[:, :context], packed=packed)
-        return self.broadcast(columns, summary, packed=packed)
+    def forward(
+        self, columns: torch.Tensor, context: int, *, packed: bool = False, bf16_grid: bool = False
+    ) -> torch.Tensor:
+        inducing = self.inducing.to(torch.bfloat16) if bf16_grid else self.inducing
+        queries = inducing.expand(columns.size(0), -1, -1)
+        summary = self.summarize(queries, columns[:, :context], packed=packed, bf16_grid=bf16_grid)
+        return self.broadcast(columns, summary, packed=packed, bf16_grid=bf16_grid)
