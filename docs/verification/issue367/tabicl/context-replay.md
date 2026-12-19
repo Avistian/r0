@@ -228,8 +228,10 @@ evaluation. These diagnostics do not enter the ranking.
 On the 16 imbalanced binary datasets, the corrected draw found about 15 of
 every 100 minority examples on average, compared with about 16 for the
 control and 28 for released TabICLv2. The better overall score still leaves
-this weakness. A useful next test would compare recall at the same
-false-positive rate, choosing thresholds only from labeled context rows.
+this weakness. A [follow-up using only labeled rows to choose each cutoff](context-cutoffs.md)
+targeted a 1% false-positive rate. The corrected draw found 14.75% of
+minority examples and released TabICLv2 found 27.83%. The achieved
+false-positive rates were 0.80% and 1.07%, respectively.
 
 ### Which training files should the next model use?
 

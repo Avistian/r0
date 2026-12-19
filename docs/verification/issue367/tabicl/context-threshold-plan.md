@@ -29,3 +29,6 @@ does not change the mixture decision or the paired training experiment.
    pairing by dataset and keeping both seeds together across 10,000 resamples
    with seed 36709. Report the 95% intervals descriptively. A common target
    does not establish a common achieved false-positive rate.
+
+The [results and reproduction steps](context-cutoffs.md) retain this
+distinction.
