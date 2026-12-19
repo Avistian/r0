@@ -142,7 +142,7 @@ def test_one_sided_work_correction_never_speeds_up_an_expensive_trial(cost: Any)
 def test_ram_limit_changes_the_price_without_shrinking_the_workload(cost: Any) -> None:
     pool = import_module("graph_supply.variable_pool")
     budget = import_module("graph_supply.gpu_budget")
-    for label, seed in (("ramC", 36745), ("ramC2", 36746)):
+    for label, seed in (("ramC", 36745), ("ramC2", 36746), ("ramC3", 36747)):
         case = pool.configuration(label)
         assert case.count == 40000
         assert case.seed == seed

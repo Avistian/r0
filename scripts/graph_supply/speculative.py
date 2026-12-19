@@ -104,7 +104,14 @@ class Board:
         from . import campaign, equal
 
         lookahead = self.case.gp_lookahead
-        if not lookahead or bundle.rows > 1024 or self.case.role(bundle.slots[0])[0] != "equal":
+        if not lookahead:
+            return False
+        name, _, balance = self.case.role(bundle.slots[0])
+        if name != "equal":
+            return balance == "rare" and 0 < self.case.rare_width <= bundle.width
+        if 0 < self.case.early_width <= bundle.width:
+            return True
+        if bundle.rows > 1024:
             return False
         (slot,) = bundle.slots
         for i in range(lookahead):

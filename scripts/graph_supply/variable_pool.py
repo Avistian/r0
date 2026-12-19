@@ -67,6 +67,8 @@ class Rolling(Case):
     lanes: int = 8
     prefill: int = 1200
     gp_lookahead = 0
+    early_width = 0
+    rare_width = 0
 
     def __post_init__(self):
         if not (1 <= self.lanes <= 16 and 1 <= self.prefill <= 10000):
@@ -80,6 +82,15 @@ class Buffered(Rolling):
     """Keep up to 1 GiB of pages and dispatch potential exact-GP tasks early."""
 
     gp_lookahead: int = 4
+
+
+@dataclass(frozen=True)
+class WideFirst(Buffered):
+    """Prioritize expensive searches while keeping the original assignment."""
+
+    gp_lookahead: int = 16
+    early_width: int = 64
+    rare_width: int = 96
 
 
 @dataclass(frozen=True)
@@ -137,8 +148,9 @@ def configuration(phase):
 
     if phase in STREAM:
         cpu, _, recipe, seed, offset = STREAM[phase]
-        if phase in ("ramC", "ramC2"):
-            return Buffered(cpu - 3, recipe=recipe, seed=seed, offset=offset, count=40000)
+        if phase in ("ramC", "ramC2", "ramC3"):
+            cls = Buffered if phase == "ramC" else WideFirst
+            return cls(cpu - 3, recipe=recipe, seed=seed, offset=offset, count=40000)
         cfg = Rolling(cpu - 3, recipe=recipe, seed=seed, offset=offset)
         return replace(cfg, count=40000, pages=32) if phase in ("holdC", "holdC2") else cfg
     if phase == "packed24":
@@ -276,7 +288,7 @@ def _worker(pipe, case, fd, make):
             pipe.send(("complete", (result, resource.getrusage(resource.RUSAGE_SELF).ru_maxrss)))
 
 
-def _cost(bundle, role):
+def scheduling_weight(bundle, role):
     # Start expensive roles first within a page. Every slot must complete.
     kind, _, balance = role(bundle.slots[0])
     return (
@@ -335,7 +347,9 @@ class Farm:
         pos = {s: i for i, s in enumerate(group.slots)}
         role = self.case.role
         for b in sorted(
-            variable.bundles(group, role=role), key=lambda job: _cost(job, role), reverse=True
+            variable.bundles(group, role=role),
+            key=lambda job: scheduling_weight(job, role),
+            reverse=True,
         ):
             task = Task(gid, page, len(pos), tuple(pos[s] for s in b.slots), b)
             if self.board is not None and self.case.stage == "A" and self.board.add(task):

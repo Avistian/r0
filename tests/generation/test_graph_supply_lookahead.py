@@ -45,7 +45,7 @@ def test_defer_no_late_exact_gp_behind_ordinary_tasks(pool: Any) -> None:
 def test_gp_hint_skips_unavailable_exact_gp_and_does_not_probe_extra_keys(
     pool: Any, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    case = pool.configuration("ramC2")
+    case = pool.configuration("ramC")
     board = pool.speculative.Board(case)
     calls: list[int] = []
 
@@ -65,3 +65,34 @@ def test_gp_hint_skips_unavailable_exact_gp_and_does_not_probe_extra_keys(
         pool.variable.Group(1024, 64, (38200,))
     )
     assert calls == expected
+
+
+def test_prioritize_wide_cases_and_late_gp_without_reassigning_slots(pool: Any) -> None:
+    old = pool.configuration("ramC")
+    case = replace(pool.configuration("ramC2"), seed=old.seed, offset=old.offset)
+    assert case.series() == old.series()
+    groups = [
+        pool.variable.Group(256, 96, (0,)),
+        pool.variable.Group(658, 63, (35799,)),  # GP on the fifteenth attempt
+        pool.variable.Group(588, 170, (34980,)),  # 67 attempts for rare binary
+        pool.variable.Group(1800, 64, (38200,)),  # GP unavailable above 1,024
+    ]
+    baseline = pool.speculative.Board(old)
+    assert not any(baseline.early(g) for g in groups)
+    assert not baseline.early(pool.variable.Group(658, 121, (35799,)))
+    events: list[dict[str, Any]] = []
+    farm = pool.Farm(case, -1, events.append)
+    farm.groups = groups
+    assert farm.board.early(pool.variable.Group(658, 121, (35799,)))
+    assert not farm.board.early(pool.variable.Group(588, 95, (34980,)))
+    assert not farm.board.early(pool.variable.Group(1800, 63, (38200,)))
+    for index in range(len(groups)):
+        farm._open(index)
+    assert [farm.board.take(farm.queue).bundle for _ in groups] == [
+        groups[3],
+        groups[2],
+        groups[1],
+        groups[0],
+    ]
+    assert farm.board.take(farm.queue) is None
+    assert not events

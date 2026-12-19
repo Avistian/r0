@@ -27,6 +27,7 @@ STREAM = {
     # Fresh schedules under a 64 GiB hard container cap. Keep worker counts unchanged.
     "ramC": (64, 680, "C", 36745, campaign.start(0)),
     "ramC2": (64, 680, "C", 36746, campaign.start(40_000)),
+    "ramC3": (64, 680, "C", 36747, campaign.start(80_000)),
     "streamD2": (64, 640, "D", 36742, 110_100_000),
 }
 
@@ -53,7 +54,7 @@ def resources(phase):
         cpu, memory, seconds = 8, 32768, 720
     elif phase in STREAM:
         cpu, seconds, *_ = STREAM[phase]
-        memory = cpu * (1024 if phase in ("ramC", "ramC2") else 2048)
+        memory = cpu * (1024 if phase in ("ramC", "ramC2", "ramC3") else 2048)
     elif phase in ("queries", "candidate"):
         cpu, memory, seconds = 8, 32768, 1220
     elif phase == "regional":
