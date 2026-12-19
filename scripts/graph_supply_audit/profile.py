@@ -82,9 +82,12 @@ def equal_weight(rows):
     return results
 
 
-def _valid(pair):
+def _valid(pair, *, variable_width):
+    width = pair["width"] if variable_width else 512
     return (
-        pair["columns"] == 512
+        type(width) is int
+        and 1 <= width <= 512
+        and pair["columns"] == width
         and 0 < pair["fit_rows"] <= 4096
         and pair["original"] == pair["optimized"]
         and not pair["failed_columns"]
@@ -99,7 +102,7 @@ def _valid(pair):
     )
 
 
-def parity(rows):
+def parity(rows, *, variable_width=False):
     pairs = []
     refused = failed = incomplete = 0
     for row in rows:
@@ -107,7 +110,7 @@ def parity(rows):
             incomplete += 1
         elif "columns" in row:
             pairs.append(row)
-            failed += not _valid(row)
+            failed += not _valid(row, variable_width=variable_width)
         else:
             before, after = row.get("before_refused"), row.get("after_refused")
             if (

@@ -38,3 +38,4 @@ tests/generation/test_graph_supply_cost.py
 tests/generation/test_graph_supply_campaign.py
 tests/generation/test_graph_supply_rejected.py
 tests/generation/test_graph_supply_ram.py
+tests/generation/test_graph_supply_campaign_panel.py

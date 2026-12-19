@@ -53,13 +53,13 @@ def _observe(job, q, data, reference):
     return None, stats
 
 
-def paired(job):
+def paired(job, *, width=512):
     if job.group == "equal":
         raise ValueError("expected graph schedule")
     q = graph.Request(
         job.address,
         job.rows,
-        plan.levels(job),
+        plan.levels(job, width=width),
         job.classes,
         independent=job.group == "typed" or job.rows > graph.SLAB,
     )
