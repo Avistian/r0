@@ -230,7 +230,13 @@ def plan_inputs(audit):
         fixed = publication(audit["schedule"], audit["spec"])
         if fixed not in REPEATS.values():
             raise ValueError("the context study requires the corrected synthetic bank")
-        return dict(read_only={}, typed_archive_sha256=fixed["archive"], context_parent=source)
+        return dict(
+            read_only={},
+            typed_archive_sha256=fixed["archive"],
+            context_parent=source,
+            query_sha256=audit["query_sha256"],
+            support_sha256=audit["support_sha256"],
+        )
     fixed = publication(audit["schedule"], audit["spec"])
     if audit.get("distinct_training_tables") != 10000:
         raise ValueError("incomplete synthetic draw")

@@ -1,6 +1,7 @@
 """Check the shape of the paid #367 study while holding the existing ledger lock."""
 
 import json
+import re
 import sys
 from decimal import Decimal
 
@@ -148,6 +149,16 @@ def context_study(out, plan, entries, before, limit, parent):
     ):
         raise ValueError("unmatched context parent or schedule")
     prior = [r for r in entries if r.get("context_parent")]
+    checks = plan.get("context_checks", {})
+    name = context_training.condition(spec["seed"], spec["context_policy"])
+    if (
+        set(checks) != set(context_training.CONDITIONS)
+        or any(not re.fullmatch(r"[a-f0-9]{64}", v) for v in checks.values())
+        or len(set(checks.values())) != len(checks)
+        or (not parent and checks[name] != plan["audit_sha256"])
+        or any(r["context_checks"] != checks for r in prior)
+    ):
+        raise ValueError("all four matching context dry runs are required")
     if not prior and before + 10 * Decimal(plan["modeled_usd"]) > limit:
         raise ValueError("insufficient reservation room for both context pairs")
     if any(r["revision"] != plan["revision"] for r in prior):

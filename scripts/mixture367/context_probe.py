@@ -1,5 +1,7 @@
 """Validate the selected synthetic parent and the two schedules before a context trial."""
 
+import hashlib
+import json
 import re
 import sys
 from collections import Counter
@@ -70,12 +72,65 @@ def check(audit):
         or audit.get("distinct_training_tables") != 10000
         or counts.get("tables") != 10000
         or counts.get("queries") != 2560000
+        or audit.get("query_sha256") != pin["queries"]
+        or audit.get("support_sha256") != pin[spec["context_policy"] + "_support"]
         or counts.get("context_rows") != context_training.labeled_positions(spec)
         or audit["schedule_sha256"] != digest(audit["schedule"])
         or audit["schedule_sha256"] != pin[spec["context_policy"]]
     ):
         raise ValueError("invalid context pass or starting point")
     return source
+
+
+def update_hashes(queries, support, identity, view, targets):
+    """Match the independently derived order, vocabulary and labels without exporting rows."""
+
+    def encode(*parts):
+        return json.dumps(parts, separators=(",", ":"), allow_nan=False).encode()
+
+    queries.update(encode(identity, view.classes, view.query_ids, targets))
+    support.update(encode(identity, view.row_ids[: view.context_count], view.context_targets))
+
+
+def paired_dry_runs(folder, plan, spec_for):
+    """The first reservation needs both complete pairs, for this revision and archive."""
+    from .collect_reference import read
+
+    reports = {}
+    parents = {}
+    for name in context_training.CONDITIONS:
+        dry = read(folder / (name + ".json"))
+        expected = spec_for(name)
+        seed = expected["seed"]
+        policy = expected["context_policy"]
+        pin = context_training.PINS[seed]
+        source = dry.get("context_parent", {})
+        if (
+            dry.get("mode") != "DRY_RUN"
+            or "continuation" in dry
+            or dry.get("revision") != plan["revision"]
+            or dry.get("seed") != seed
+            or dry.get("spec") != expected
+            or dry.get("typed_archive_sha256") != plan["typed_archive_sha256"]
+            or dry.get("schedule_sha256") != pin[policy]
+            or dry.get("support_sha256") != pin[policy + "_support"]
+            or dry.get("query_sha256") != pin["queries"]
+            or not re.fullmatch("[a-f0-9]{64}", dry.get("audit_sha256", ""))
+            or source.get("revision") != REVISION
+            or source.get("schedule_sha256") != pin["schedule"]
+            or not re.fullmatch("[a-f0-9]{32}", source.get("evidence_key", ""))
+            or not re.fullmatch("[a-f0-9]{64}", source.get("audit_sha256", ""))
+            or source != parents.setdefault(seed, source)
+            or (seed == plan["seed"] and source != plan["context_parent"])
+            or (
+                expected == plan["spec"]
+                and "continuation" not in plan
+                and dry["audit_sha256"] != plan["audit_sha256"]
+            )
+        ):
+            raise ValueError(f"unmatched context dry run for {name}")
+        reports[name] = dry["audit_sha256"]
+    return reports
 
 
 def preflight(pool, spec, folder, ledger):
@@ -86,6 +141,7 @@ def preflight(pool, spec, folder, ledger):
     source = parent(folder, ledger, spec)
     plan = mixture_schedule.manifest(pool, spec)
     counts = Counter()
+    queries, support = hashlib.sha256(), hashlib.sha256()
     for i, record in enumerate(plan["training"], 1):
         size = spec["context"] * record["context_windows"]
         view, labels = tabicl_train.sample(pool, record, size, spec["queries"])
@@ -103,6 +159,7 @@ def preflight(pool, spec, folder, ledger):
         ):
             raise ValueError("different context training view or vocabulary")
         coverage(counts, view)
+        update_hashes(queries, support, record["identity"], view, labels)
         if i % 1000 == 0:
             print(f"stage=preflight verified={i}/10000", file=sys.stderr, flush=True)
     for r in plan["validation"] + plan["balanced_validation"]:
@@ -112,6 +169,8 @@ def preflight(pool, spec, folder, ledger):
         schedule_sha256=mixture_schedule.digest(plan),
         spec=spec,
         context_parent=source,
+        query_sha256=queries.hexdigest(),
+        support_sha256=support.hexdigest(),
         training_views=dict(counts),
         distinct_training_tables=len({r["identity"] for r in plan["training"]}),
     )

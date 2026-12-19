@@ -394,6 +394,9 @@ def main(argv=None):
     )
     parser.add_argument("--ledger", type=Path, help="Existing shared #367 reservation ledger")
     parser.add_argument(
+        "--context-dry-runs", type=Path, help="Directory with the four context dry run JSON files"
+    )
+    parser.add_argument(
         "--start-from", type=Path, help="completed 10,000-update draw for the paired context study"
     )
     parser.add_argument("--out", type=Path)
@@ -420,6 +423,8 @@ def main(argv=None):
     base, _ = context_training.CONDITIONS.get(args.condition, (None, None))
     if bool(args.start_from) != bool(base and args.pool) or (args.start_from and not args.ledger):
         raise ValueError("--start-from and --ledger are required only to start a context study")
+    if bool(args.context_dry_runs) != bool(base and args.execute_paid_run):
+        raise ValueError("--context-dry-runs is required only for a paid context run")
     if args.continue_from and not args.ledger:
         parser.error("--continue-from requires the shared --ledger")
     if args.link_readonly_archive:
@@ -435,6 +440,8 @@ def main(argv=None):
     if args.link_readonly_archive:
         plan["linked_readonly_archive"] = True
     plan["cumulative_limit_usd"] = args.cumulative_limit_usd
+    if args.context_dry_runs:
+        plan["context_checks"] = context_probe.paired_dry_runs(args.context_dry_runs, plan, spec)
     print(json.dumps(plan, indent=2), flush=True)
     if not args.execute_paid_run:
         return

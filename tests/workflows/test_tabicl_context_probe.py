@@ -109,6 +109,14 @@ def test_locked_ledger_requires_both_pairs_and_rejects_repeated_starts(
     args = Namespace(out=tmp_path / "first", spent_usd="227")
     ledger.write_text(json.dumps(origin) + "\n")
     before = ledger.read_bytes()
+    with pytest.raises(ValueError, match="dry runs"):
+        guard.reserve(args, trial, ledger=ledger)
+    trial["context_checks"] = {
+        "v2-context-fixed-a": "a" * 64,
+        "v2-context-varied-a": "b" * 64,
+        "v2-context-fixed-b": "c" * 64,
+        "v2-context-varied-b": "d" * 64,
+    }
     with pytest.raises(ValueError, match="context"):
         guard.reserve(
             args, dict(trial, context_parent=dict(source, evidence_key="f" * 32)), ledger=ledger
@@ -135,6 +143,8 @@ def test_locked_ledger_requires_both_pairs_and_rejects_repeated_starts(
     )
     with pytest.raises(ValueError, match="revision"):
         guard.reserve(args, dict(second, revision="e" * 40), ledger=ledger)
+    with pytest.raises(ValueError, match="dry runs"):
+        guard.reserve(args, dict(second, audit_sha256="c" * 64), ledger=ledger)
     guard.reserve(args, second, ledger=ledger)
     args.out = tmp_path / "resume"
     with pytest.raises(ValueError, match="continuation"):
@@ -173,6 +183,8 @@ def test_context_collection_checks_the_parent_audit_and_schedule(
     audit = dict(
         spec=spec,
         context_parent=start,
+        query_sha256=pin["queries"],
+        support_sha256=pin["varied_support"],
         distinct_training_tables=10000,
         schedule=schedule,
         schedule_sha256=digest,

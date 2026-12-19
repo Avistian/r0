@@ -32,14 +32,24 @@ def labeled_positions(spec):
     return spec["steps"] // len(block) * sum(block) * spec["batch"] * spec["context"]
 
 
+LETTERS = {36701: "a", 36702: "b"}
+
+
+def condition(seed, policy):
+    return f"v2-context-{policy}-{LETTERS[seed]}"
+
+
 CONDITIONS = {
-    f"v2-context-{policy}-{letter}": (f"v2-search-repeat-{letter}", policy)
-    for letter in "ab"
+    condition(seed, policy): (f"v2-search-repeat-{letter}", policy)
+    for seed, letter in LETTERS.items()
     for policy in LENGTHS
 }
 # The two completed synthetic runs are the only allowed starting points.
 PINS = {
     36701: dict(
+        queries="07a0e59f8e9437dc7ce8d9604552b7b3be5947a51571a66cf7fb01aa51a032b8",
+        fixed_support="6980f6ed7fbf8caab26093a524ca5d243c4f4dd524d4642f60e2e2bd0afea8b6",
+        varied_support="c2a1daf32a9b76a96105de084a67afc1867ebdafadebf54548d45176585872dc",
         settings="3daadca952bbfc32f13162f046cf875c439fd0713937149632345d5361a4dc0f",
         schedule="571b5e466967da6105689186d2e1c39073e9853a69da45b2a0f6c7476bd8361f",
         weights="fc8b2557710faefad0c16648baee8ec2d3a52dbe912d1636c663cc00d0b3acdd",
@@ -49,6 +59,9 @@ PINS = {
         varied="bce1e08c91a267ce2d45e6ef14a3f26c0a203ab78df6777a4a8980473192f88c",
     ),
     36702: dict(
+        queries="906aa15973326b27b887f40b99ecb134390fa26be67b3ae5f11d8f28522f184f",
+        fixed_support="792989960df13571c312c47895f6d300a841559356df978184c0c3339d0c076e",
+        varied_support="bed0add2d68bfa14d6c1da04aa1a6913a4151a4d41faf29a515a47bfe165ed65",
         settings="20adf2f7a0d7b86e8ffe2a70fcc99b2111a7908a940812118587a296a59a5726",
         schedule="a234f6328dabc848bc14a3d4674d37049aceccfefd4e8b5835ded1189a6f853e",
         weights="42973ea14da5aa79916658f7503d2aa376aa9e7cd6cb657cbf5252f2a4aa00d9",
