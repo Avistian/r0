@@ -111,7 +111,11 @@ def numeric_value(value: Value, feature: Feature, origin: int | float) -> float:
 
 
 def pack(
-    view: PredictorView | CompactPredictorView, config: LearnerConfig, device: torch.device
+    view: PredictorView | CompactPredictorView,
+    config: LearnerConfig,
+    device: torch.device,
+    *,
+    all_categories: bool = False,
 ) -> Packed:
     if type(view) not in (PredictorView, CompactPredictorView):
         raise TypeError(
@@ -121,7 +125,7 @@ def pack(
     if isinstance(view, CompactPredictorView):
         from r0.modules.model.lib.compact_packing import pack_compact
 
-        return pack_compact(view, config, device)
+        return pack_compact(view, config, device, all_categories=all_categories)
     c, q, f = len(view.context), len(view.queries), len(view.features)
     if config.scaled and c + q > 60_000:
         raise ValueError("A100 candidate envelope exceeds 60000 total rows")
@@ -140,7 +144,8 @@ def pack(
         observed = [row.values[j] for row in view.context if row.values[j] is not None]
         if feature.kind == "categorical":
             counts = Counter(cast(list[str], observed))
-            vocabulary = sorted(counts, key=lambda x: (-counts[x], x))[: config.category_capacity]
+            limit = c if all_categories else config.category_capacity
+            vocabulary = sorted(counts, key=lambda x: (-counts[x], x))[:limit]
             mapping = {value: i + 3 for i, value in enumerate(vocabulary)}
             for i, row in enumerate(rows):
                 value = row.values[j]

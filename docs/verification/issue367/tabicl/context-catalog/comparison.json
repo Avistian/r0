@@ -1,0 +1,22 @@
+{
+  "common": 72,
+  "mean_abs_score_change": 0.0011897381834329482,
+  "pairs_compared": 2556,
+  "pairs_reversed": 61,
+  "sensitivity": {
+    "eligible": 72,
+    "equal": "g35-native-b1-h0-m6",
+    "failures": {},
+    "margin": 0.005082987719779775,
+    "omit": {
+      "behavior": "g35-native-b1-h0-m6",
+      "breadth": "g35-native-b0-h0-m6",
+      "joint": "g35-native-b1-h0-m6",
+      "shape": "g35-native-b1-h0-m6",
+      "shape_q10": "g35-native-b1-h0-m6"
+    },
+    "runner_up": "g35-native-b1-h1-m6",
+    "selected": "g35-native-b1-h0-m6"
+  },
+  "top_five_shared": 5
+}

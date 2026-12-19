@@ -1,0 +1,114 @@
+<section class="leaf" id="outcome">
+<div class="kicker"><span>17 · The decision</span><span>48 datasets · two training seeds</span></div>
+<h2>Which mixture should we take forward?</h2>
+<p class="intro" id="winnerText"></p>
+<figure>
+<figcaption><strong>Development skill at 10,000 updates</strong><span>Sorted by mean skill · equal weight on each task</span></figcaption>
+<table class="numbers tight endTable">
+<thead><tr><th>Training data</th><th>Binary</th><th>Multi.</th><th>Reg.</th><th>Mean</th></tr></thead>
+<tbody id="endpointRows"></tbody></table>
+<p class="caption">Multi. means multiclass classification. Reg. means regression. The highlighted row is the recommendation. We reject a recipe for continued use if it loses more than .02 skill on any task relative to the original equal control.</p>
+</figure>
+<div class="finding"><strong id="guardHeading"></strong><p id="guardReason"></p></div>
+<h3>How far are we from the goal?</h3>
+<p id="goalGap"></p>
+<p>The three substitutions and the search challenger share task order, class counts, query budgets and training settings with the new graph run. The older control uses a different task distribution. Comparing it with a corrected recipe changes several things at once.</p>
+<div class="paths"><a href="#uncertainty">Inspect the evidence ↓</a><a href="#apply">Read the exact recipe ↓</a></div>
+</section>
+<section class="leaf" id="uncertainty">
+<div class="kicker"><span>18 · Paired uncertainty</span><span>15 comparisons · 10,000 resamples</span></div>
+<h2>How convincing is the lead?</h2>
+<div class="actions compareControls"><label>Focus recipe<select id="compareFor"></select></label>
+<label>Interval<select id="coverageLevel"><option value="family">99.667% adjusted</option><option value="individual">95% individual</option></select></label></div>
+<figure>
+<figcaption><strong id="contrastTitle"></strong><span id="contrastCaption"></span></figcaption>
+<div id="allIntervals" aria-live="polite"></div>
+<p class="caption">Each row shows focus minus comparator. The dot marks the two-seed mean. The vertical line marks no change. Paired resampling keeps both seeds together within each dataset. Every draw contains 29 binary, seven multiclass and 12 regression datasets.</p>
+</figure>
+<h3>Would a different panel change the decision?</h3>
+<p id="sensitivityRead"></p>
+<p class="caption">A clear winner must pass the task guard and beat all five alternatives on both seeds with positive lower bounds in the adjusted comparisons. These intervals address dataset sampling. They cannot remove optimism from repeated use of the same panel.</p>
+</section>
+<section class="leaf" id="diagnosis">
+<div class="kicker"><span>19 · Diagnostic measures</span><span>Same predictions · fixed thresholds</span></div>
+<h2>What changed for harder cases?</h2>
+<div class="actions compareControls"><label>Inspect a recipe<select id="diagnosticFor"></select></label></div>
+<figure>
+<figcaption><strong id="diagTitle"></strong><span>Focus alongside the original control and released TabICLv2</span></figcaption>
+<table class="numbers tight"><thead><tr><th>Metric</th><th>Focus</th><th>Control</th><th>Released</th></tr></thead>
+<tbody id="diagnosticRows"></tbody></table>
+<p class="caption">Arrows indicate the preferred direction. The two recall measures use the 16 imbalanced datasets. The other binary measures use all 29. Calibration error compares predicted confidence with accuracy. Regression RMSE is divided by the query standard deviation. For the 90% interval, compare coverage to 90%.</p>
+</figure>
+<div class="finding" aria-live="polite"><strong>Minority recall on imbalanced problems</strong><p id="rareComparison"></p></div>
+<p>Several measures can move in opposite directions. A classifier can order cases well and still assign poor probabilities. Lowering a threshold changes how many examples are classified as positive. It leaves Brier error and area under the ROC curve unchanged.</p>
+</section>
+<section class="leaf" id="slices">
+<div class="kicker"><span>20 · Stability</span><span>Fixed endpoint · two initializations</span></div>
+<h2>Does the effect repeat?</h2>
+<figure>
+<figcaption><strong>Mean development skill by seed</strong><span>Halfway shows the average over both seeds at step 5,000</span></figcaption>
+<table class="numbers tight"><thead><tr><th>Mixture</th><th>Halfway</th><th>Final A</th><th>Final B</th><th>Change*</th></tr></thead>
+<tbody id="seedRows"></tbody></table>
+<p class="caption">*Final two-seed average minus halfway. Neither seed was chosen for its score. We fixed the endpoint in advance. The model under each condition uses one classifier and one regressor.</p>
+</figure>
+<figure>
+<figcaption><strong id="sliceTitle"></strong><span>Difference from the original control · equal weight per dataset in each group</span></figcaption>
+<table class="numbers tight"><thead><tr><th>Subset</th><th>Count</th><th>Seed A</th><th>Seed B</th><th>Mean</th></tr></thead>
+<tbody id="sliceRows"></tbody></table>
+<p class="caption">Subsets overlap. A wide table has more than 64 inputs. Numeric means no categorical inputs. The imbalanced subset uses class frequencies in the labeled rows. These small groups are diagnostics.</p>
+</figure>
+<p id="sliceNote"></p>
+</section>
+<section class="leaf" id="apply">
+<div class="kicker"><span>21 · Reuse the recipe</span><span>Development choice</span></div>
+<h2 id="applyTitle"></h2>
+<p class="intro" id="applyReason"></p>
+<figure>
+<figcaption><strong>Physical training tables</strong><span>The graph group includes any selected supplements</span></figcaption>
+<table class="numbers tight"><thead><tr><th>Source</th><th>Tables</th><th>Share</th><th>Views</th></tr></thead><tbody id="sourceAllocation"></tbody></table>
+<p class="caption" id="recipeIdentity"></p>
+</figure>
+<h3>Keep a fair baseline for architecture work</h3>
+<ol class="plain">
+<li>Check the context-only repeat before fixing a draw. Keep the tables, views, feature types, class order, evaluation inputs and query budget fixed. Report every interrupted attempt.</li>
+<li>Make one architectural change. Start both versions from scratch with the same two seeds. Compare at the same supervision budget and report wall time and peak memory separately.</li>
+<li>Repeat a promising result with fresh synthetic draws. Check a second model size and longer contexts before treating the recipe as a scalable default. Reserve untouched datasets for confirmation.</li>
+</ol>
+<p class="caption">The target is performance at least as strong as released tabular foundation models. This study measures TabICLv2 as the only released reference. It leaves the separate production gate and held-out reporting study open.</p>
+</section>
+<section class="leaf" id="hindsight">
+<div class="kicker"><span>22 · Reference gap</span><span>What the 12 trained models can explain</span></div>
+<h2>Could a better choice close the gap?</h2>
+<p class="intro">Imagine seeing all the answers before choosing a model. Start with one recipe, then allow a different choice for each task or dataset. This gives an upper bound on switching between these runs on these 48 datasets.</p>
+<div class="actions compareControls">
+<label>Reference<select id="gapTarget"><option value="released">Released TabICLv2</option><option value="tree">Boosted tree</option></select></label>
+<label>Fixed recipe to inspect<select id="gapRecipe"></select></label>
+</div>
+<figure>
+<figcaption><strong>Best skill with hindsight</strong><span>Reference skill <b id="targetScore"></b> · higher is better</span></figcaption>
+<table class="numbers tight"><thead><tr><th>Choices allowed</th><th>Skill</th><th>Δ vs ref.</th></tr></thead><tbody id="boundRows"></tbody></table>
+<p class="caption">The first three rows average both seeds before choosing. The final row picks the best of 12 individual runs for each dataset. All rows give equal weight to the three tasks and ignore the task guard.</p>
+</figure>
+<div class="finding" aria-live="polite"><strong>How much could switching buy?</strong><p id="gapFinding"></p></div>
+<h3>Compare one fixed recipe</h3>
+<p id="fixedGap" aria-live="polite"></p>
+<p class="caption">We resampled whole datasets within task 10,000 times, preserving both seeds. The 99.583% interval adjusts for six recipes against two references. These 12 comparisons are separate from the 15 comparisons used to choose the mixture.</p>
+<p>Hindsight uses information unavailable at prediction time. The bound applies only to these trained models. Longer training, new generators or a different architecture could change it.</p>
+</section>
+<section class="leaf" id="weights">
+<div class="kicker"><span>23 · Evaluation mix</span><span>29 binary · 7 multiclass · 12 regression</span></div>
+<h2>Which problems should count most?</h2>
+<p class="intro">Under the primary rule each task gets a third of the score. That gives one multiclass dataset 1/21 of the total and one binary dataset 1/87. Giving all datasets equal weight raises the share of binary problems to 29/48.</p>
+<div class="actions">
+<label for="importance">Weight on the equal-dataset rule<input type="range" id="importance" min="0" max="100" step="1" value="100" aria-describedby="weightRule"></label>
+</div>
+<figure>
+<figcaption><strong id="weightRule"></strong><span id="weightShares"></span></figcaption>
+<table class="numbers tight"><thead><tr><th>Recipe</th><th>Primary</th><th>Now</th><th>Δ vs control</th></tr></thead><tbody id="weightRows"></tbody></table>
+<p class="caption">Now uses the displayed weights. The last column compares each recipe with the original control at those same weights. The highlighted recipe leads among those that meet the original task guard.</p>
+</figure>
+<div class="finding" aria-live="polite"><strong id="weightChoice"></strong><p id="leverage"></p></div>
+<h3>Try it with the error matrix</h3>
+<p>Compute the two means in exercise 2, section 3. At 50%, average those two numbers for each recipe. The predictions stay fixed. Only the distribution of problems you want the model to solve changes.</p>
+<p class="small">Specify the target population before inspecting the results. This exercise cannot replace the original ranking, establish statistical significance or tell us how common each task is outside this panel.</p>
+</section>

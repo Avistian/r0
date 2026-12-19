@@ -1,0 +1,87 @@
+{
+  "tabicl": "2.2.1",
+  "torch": "2.15.0+cpu",
+  "fresh_weights": true,
+  "results": [
+    {
+      "task": "classification",
+      "profile": "cpu",
+      "seed": 36707,
+      "width": 7,
+      "parameters": 103746,
+      "weights": "bc222a3645bc578301608f8bee2be95ea474a2ebd51041478ac9a6beb9497eb2",
+      "max_output_difference": 1.7881393432617188e-07,
+      "max_gradient_difference": 1.1324882507324219e-06
+    },
+    {
+      "task": "regression",
+      "profile": "cpu",
+      "seed": 36707,
+      "width": 7,
+      "parameters": 230175,
+      "weights": "99425ec70ca346b3bb5ed6d9980e3edd6c6144ea001ce78cbee878455e5bd775",
+      "max_output_difference": 3.129243850708008e-07,
+      "max_gradient_difference": 7.152557373046875e-07
+    },
+    {
+      "task": "classification",
+      "profile": "cpu",
+      "seed": 36701,
+      "width": 1,
+      "parameters": 103746,
+      "weights": "9b9d317aab0d49c6c33c4d7a216800fe2694d3fbfe4345a7b8b7edeb83527f01",
+      "max_output_difference": 3.5762786865234375e-07,
+      "max_gradient_difference": 1.6689300537109375e-06
+    },
+    {
+      "task": "regression",
+      "profile": "cpu",
+      "seed": 36701,
+      "width": 1,
+      "parameters": 230175,
+      "weights": "e13519920261909dda93f461fca9482e68300bb4400679a9a16dde7bb8aa532c",
+      "max_output_difference": 4.172325134277344e-07,
+      "max_gradient_difference": 1.9073486328125e-06
+    },
+    {
+      "task": "classification",
+      "profile": "small",
+      "seed": 36717,
+      "width": 17,
+      "parameters": 1471570,
+      "weights": "e72c5630a8bd2024a1f08cff6c1d797194f2f3a8025c2051f644ccfa7c067179",
+      "max_output_difference": 2.086162567138672e-07,
+      "max_gradient_difference": 4.023313522338867e-07
+    },
+    {
+      "task": "regression",
+      "profile": "small",
+      "seed": 36717,
+      "width": 17,
+      "parameters": 1847823,
+      "weights": "fd27a207dd86ff94e4ebd73c06facb30b37c2919ed4fe29e6b17a89bce837e9f",
+      "max_output_difference": 5.364418029785156e-07,
+      "max_gradient_difference": 2.682209014892578e-07
+    },
+    {
+      "task": "classification",
+      "profile": "paper",
+      "seed": 36713,
+      "width": 13,
+      "parameters": 27552250,
+      "weights": "fc111a5d2d9dc3a7c822ffbfcb418b5a301a81c06baf736cb6d8cb448ee1614e",
+      "max_output_difference": 4.76837158203125e-07,
+      "max_gradient_difference": 7.748603820800781e-07
+    },
+    {
+      "task": "regression",
+      "profile": "paper",
+      "seed": 36713,
+      "width": 13,
+      "parameters": 28544983,
+      "weights": "5a49e331247f060eac4388f1314cac2cfb9282e164c20a13f20f6149fb032852",
+      "max_output_difference": 9.5367431640625e-07,
+      "max_gradient_difference": 2.980232238769531e-07
+    }
+  ]
+}

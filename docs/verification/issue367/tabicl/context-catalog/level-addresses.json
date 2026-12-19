@@ -1,0 +1,34 @@
+{
+  "archive": "468df4deffffb6f386d16915a989dee93acd9f3373262a5ddf6927ca59952831",
+  "code": {
+    "coverage_draw.py": "3fe83d8a3d5b8b6d91c1bfacfb8cb8de6a7f4d7401d5046ec4cf03d03b3fbabb",
+    "coverage_policy.py": "a9b3a85e95131d21c324de166e0ca25fc37b54bc4e70564cd80718109bf7bd7a",
+    "level_pilot.py": "ebb5dd24773a13ccd4cd7f4524da7b281636c8426369b6ece446c60dd1599c41",
+    "level_policy.py": "9cc329603727d13a8f959667bf21b6f3bf8502279853a883d20715f3a5f2cb9b",
+    "scale_binary.py": "6bbaa645e8d8a48043862b8757c5acc88feb6156ce3d4014ed784b833ec5b614",
+    "typed_graph.py": "1a6f393733019a5eaa0ef9c00911604eb5d2e17019eec4591dcb7e656b9b4c4b",
+    "upstream.py": "49f83cf07a20f7066b9eb3c28272c5fbb91b104ee3a1005bffeb218214e7b075"
+  },
+  "historical": {
+    "files": 325,
+    "ledgers_sha256": "753f89aa718934bd4a740d3fe4430fa2d67302cfa192a32d76905a8618aae934",
+    "rows": 95061,
+    "seeds": 59430,
+    "seeds_sha256": "8402bfb60ad25eb90d4ce505b7949a631eaf8013f95b9490b6a16f39d71e571f",
+    "slots": 12416,
+    "slots_sha256": "194c516b5afc5b8b237f647865f3c392856e511067822f7e9d515860b363bcc4"
+  },
+  "pilot_and_smoke": {
+    "count": 101,
+    "slots_sha256": "fedd9a7da45b0cfa48d042a843cdc41ba1066d8e4a28b8275dd52f59d1e312c9"
+  },
+  "reserved_binary": {
+    "count": 3016,
+    "slots_sha256": "4acc3c693678de19183e40414b8d4b5a5c3ab4dc50ce27275e4a51b62b9fa145"
+  },
+  "versions": [
+    "3.12.3",
+    "2.15.0+cpu",
+    "2.5.5"
+  ]
+}

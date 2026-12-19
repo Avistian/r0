@@ -1,0 +1,14 @@
+{
+  "task_type": "binary",
+  "features": [{"name": "x", "kind": "continuous"}],
+  "context": [
+    {"id": "a", "values": [-2.0]},
+    {"id": "b", "values": [1.5]},
+    {"id": "c", "values": [2.4]},
+    {"id": "d", "values": [-1.4]}
+  ],
+  "context_targets": ["low", "high", "high", "low"],
+  "classes": ["low", "high"],
+  "class_provenance": "declared",
+  "queries": [{"id": "left", "values": [-1.6]}, {"id": "right", "values": [2.0]}]
+}

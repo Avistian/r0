@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>How much labeled context helps? · r0, study 367</title>
+<style>@STYLE@</style></head>
+<body><a class="skip" href="#question">Skip to the study</a>
+<nav aria-label="Study chapters"><strong>r0 / Study 367</strong>
+<a href="#design">Design</a><a href="#training">Training</a><a href="#evidence">Results</a>
+<a href="#rare">Minority</a><a href="#ranking">Cutoffs</a><a href="#calibration">Calibration</a><a href="#inputs">Inputs</a><a href="#lab">Exercises</a></nav>
+<main>
+<section id="question">
+<div class="tag"><span>01 · A controlled experiment</span><span>19 December 2026 · Development only</span></div>
+<h1>Does a longer context help the transformer learn?</h1>
+<p class="intro">Our model learned from invented tables with 768 labeled examples each. On 29 of the 48 real datasets, it could see 3,072 labels at prediction time. We gave it one more training pass to test whether that mismatch mattered.</p>
+<figure>
+<figcaption><strong>One predictor per task</strong><span>Average skill · higher is better</span></figcaption>
+<div id="ladder" class="ladder"></div>
+<p class="note">Each row averages the three tasks equally. For our models we first average the scores of two independent seeds. Only the reference uses released weights.</p>
+</figure>
+<div class="call"><h3 id="recommend"></h3><p id="verdict"></p></div>
+<div class="grid">
+<div><h3>Why this mixture?</h3>
+<p>We screened 72 recipes, trained six twice and repeated the selected recipe on a corrected draw. The selected draw has 3,500 new graph tables and 6,500 from four established sources. Native-heavy remains a close alternative.</p></div>
+<div><h3>Why test training?</h3>
+<p>Loading the released weights into r0 gave a score of 0.43286, close to the official 0.43225. Training from scratch on our bank gave 0.34911. That gap made the training experience a useful next question.</p></div>
+</div>
+<footer><span>01 / 09 · Starting point</span><a href="#design">Build the matched comparison ↓</a></footer>
+</section>
+<section id="design">
+<div class="tag"><span>02 · Pair the runs</span><span>10,000 synthetic tables · Two seeds</span></div>
+<h2>Change the labels in view. Keep the questions.</h2>
+<p class="intro">Take one of the four original windows from each table. Keep its 256 questions. Add labeled partitions without ever revealing a query answer.</p>
+<figure>
+<figcaption><strong>One table with four disjoint windows</strong><span>Partition membership · diagram ignores row order</span></figcaption>
+<div class="controls">
+<label>Query window<select id="window"><option value="0">Window 1</option><option value="1">Window 2</option><option value="2">Window 3</option><option value="3" selected>Window 4</option></select></label>
+<label>Labels shown<select id="budget"><option value="1">768</option><option value="2" selected>1,536</option><option value="4">3,072</option></select></label>
+</div>
+<div id="partitions" class="window"></div>
+<p id="selection" class="note" aria-live="polite"></p>
+</figure>
+<h3>Count how much training each schedule receives</h3>
+<table class="many"><thead><tr><th>Updates with</th><th>768 labels</th><th>1,536</th><th>3,072</th><th>Total labels</th></tr></thead>
+<tbody><tr><td>Fixed</td><td>2,500</td><td>0</td><td>0</td><td>7.68 M</td></tr>
+<tr><td>Varied</td><td>1,250</td><td>625</td><td>625</td><td>15.36 M</td></tr></tbody></table>
+<p>Both runs for one seed start with exactly the same weights. Shuffle the table order once. Choose a window once per table. In Varied, shuffle lengths 768, 768, 1,536 and 3,072 independently in each block of four updates. An update uses four tables of the same length.</p>
+<div class="equation">2,500 updates × 4 tables × 256 queries<br>= 2,560,000 targets in either run</div>
+<p class="note">The original 10,000 updates already used every window once. This experiment measures another pass over familiar targets. Varied also reads twice as many labeled rows, so any benefit includes that extra computation.</p>
+<footer><span>02 / 09 · 3,334 binary · 3,333 multiclass · 3,333 regression</span><a href="#training">Read the training logs ↓</a></footer>
+</section>
+
+<section id="training">
+<div class="tag"><span>03 · Read the training record</span><span>Validation every 250 updates</span></div>
+<h2>Did the extra pass teach the model anything?</h2>
+<p class="intro">Check the starting point before interpreting a learning curve. At step zero each run should reproduce its own parent on both synthetic panels.</p>
+<figure>
+<figcaption><strong>Balanced synthetic validation</strong><span>96 tables · 12 groups of eight · higher is better</span></figcaption>
+<div class="controls"><label>Training seed<select id="seed"><option value="both">Mean of both scores</option><option value="a">36701</option><option value="b">36702</option></select></label>
+<label>Score<select id="task"><option value="macro">Equal task weights</option><option value="binary">Binary</option><option value="multiclass">Multiclass</option><option value="regression">Regression</option></select></label></div>
+<div class="pair"><span class="dot fixed">Fixed · solid line</span><span class="dot varied">Varied · dashed line</span></div>
+<div id="chart" class="curve"></div>
+<div class="controls"><label class="grow">Inspect update <output id="step" for="point"></output><input type="range" min="0" max="10" value="10" step="1" id="point"></label></div>
+<p class="note" aria-live="polite" id="inspection"></p>
+</figure>
+<table class="many"><thead><tr><th>Mode / seed</th><th>Attempts</th><th>Staging s</th><th>Run s</th><th>Peak GiB</th></tr></thead><tbody id="timing"></tbody></table>
+<p class="note" id="timingNote"></p>
+<p>The two transformers have 56,097,233 parameters in total. The classifier handles binary and multiclass tasks. The regressor predicts quantiles. Both schedules start a new Muon optimizer, use a cosine schedule with a peak rate of 0.0001 and keep the optimizer updates in FP32.</p>
+<footer><span>03 / 09 · Synthetic validation</span><a href="#evidence">Compare on real datasets ↓</a></footer>
+</section>
+<section id="evidence">
+<div class="tag"><span>04 · Evaluate without fitting</span><span>48 datasets · 40,837 queries per seed</span></div>
+<h2>Did the gain transfer?</h2>
+<p class="intro">Predict once per task. Score both seeds on the same questions. A score of zero ties a constant predictor using only the labeled rows. Positive is better.</p>
+<table class="many"><thead><tr><th>Predictor</th><th>Binary</th><th>Multi.</th><th>Reg.</th><th>Mean</th></tr></thead><tbody id="scores"></tbody></table>
+<p class="note">Each task gets a third of the total weight. Within a task each dataset gets one vote. “Start” is the 10,000-update corrected repeat. “Released” is the official single-view TabICLv2 reference.</p>
+<figure>
+<figcaption><strong>Paired changes in skill</strong><span>Vertical mark at zero · interval and mean change</span></figcaption>
+<div id="effects"></div>
+<p class="note">Each of 10,000 resamples draws datasets within task, keeping the two seeds together. The main comparison uses a 95% interval. The two comparisons with Start use 97.5% each to account for testing twice.</p>
+</figure>
+<div class="controls"><label>Inspect the decision<select id="contrast"><option value="varied_minus_fixed">Varied − Fixed</option><option value="fixed_minus_original">Fixed − Start</option><option value="varied_minus_original">Varied − Start</option></select></label></div>
+<div class="call"><h3 id="guardTitle"></h3><p id="decision" aria-live="polite"></p></div>
+<p>The rule requires a mean gain of at least 0.005, both seeds positive, no task down more than 0.02 and an interval entirely above zero. Apply it separately to each comparison.</p>
+<footer><span>04 / 09 · Same 29 binary, 7 multiclass and 12 regression datasets</span><a href="#rare">Look beyond the mean ↓</a></footer>
+</section>
+<section id="rare">
+<div class="tag"><span>05 · Audit the result</span><span>Two ways an average can mislead</span></div>
+<h2>Which cases are we still missing?</h2>
+<p class="intro">A classifier can catch very few rare cases despite high accuracy. A regression interval can cover almost every answer simply by being wide.</p>
+<figure>
+<figcaption><strong>Imbalanced classification</strong><span>16 binary datasets with a minority share below 20% in context</span></figcaption>
+<div class="controls"><label class="grow">Minority cases out of 1,000 <output id="caseCount" for="prevalence"></output><input type="range" id="prevalence" min="10" max="190" value="100" step="10"></label></div>
+<table class="many"><thead><tr><th>Predictor</th><th>Recall</th><th>Specificity</th><th>Caught*</th><th>False alarms*</th></tr></thead><tbody id="minority"></tbody></table>
+<p class="note">*Illustration with the same class mix for every predictor. Multiply the mean recall by the assumed number of minority cases. Multiply one minus specificity by the rest. Round each count separately. These are expected counts in the example.</p>
+</figure>
+<h3>Central 90% regression intervals</h3>
+<table><thead><tr><th>Predictor</th><th>Coverage</th><th>Width / target SD</th></tr></thead><tbody id="regression"></tbody></table>
+<p class="note">Divide the interval width by the standard deviation of each dataset’s query targets after prediction. Average across 12 datasets. <span id="tradeoff"></span></p>
+<div class="call"><h3>Where does context size matter?</h3><p id="subsets"></p></div>
+<footer><span>05 / 09 · Diagnostics stay outside selection</span><a href="#ranking">Compare rankings ↓</a></footer>
+</section>
+
+<section id="ranking">
+<div class="tag"><span>06 · Separate two questions</span><span>16 datasets · 15,922 questions</span></div>
+<h2>Is it the ranking or the cutoff?</h2>
+<p class="intro">Imagine a team that can check only a small fraction of flagged cases. A lower cutoff can catch more minority cases simply by sending more work to the team.</p>
+<h3>Give each model the same number of reviews</h3>
+<p>For each dataset, multiply its minority share in the labeled rows by the number of questions. Round to the nearest whole case. Flag that many, highest scores first. This gives each predictor 1,534 places across all datasets.</p>
+<table class="many"><thead><tr><th>Model</th><th>Avg. precision</th><th>ROC AUC</th><th>Recall*</th><th>False alarms*</th></tr></thead><tbody id="rankRows"></tbody></table>
+<p class="note">Higher average precision and ROC AUC favor better ordering. *The last two columns use the fixed review count. False alarms are the fraction of majority cases flagged. Average each rate over datasets. Give equal scores at the boundary equal chances.</p>
+<figure>
+<figcaption><strong>Instead, aim for 1% false alarms</strong><span>Separate check on Start and Released</span></figcaption>
+<p>Set aside one quarter of each class in the labeled rows. Predict those rows from the rest. Sort minority probabilities on the withheld majority cases. Test the cutoff below on the original questions with the same reduced context.</p>
+<div class="controls"><label class="grow">Example majority count <output id="exampleCount" for="majority"></output><input type="range" min="99" max="800" value="499" id="majority"></label></div>
+<p class="note" id="rankExample" aria-live="polite"></p>
+<table class="many"><thead><tr><th>Model</th><th>Rule</th><th>Recall</th><th>False alarms</th></tr></thead><tbody id="cutoffRows"></tbody></table>
+<p class="note">The slider illustrates the rule. The table shows observed rates. Both rules use the same test scores and less labeled context than the first table. A shared target can yield different actual rates.</p>
+</figure>
+<div class="call"><h3>What would a new cutoff fix?</h3><p id="rankConclusion"></p></div>
+<footer><span>06 / 09 · Thresholds use labeled rows only</span><a href="#calibration">Test a calibration explanation ↓</a></footer>
+</section>
+<section id="calibration">
+<div class="tag"><span>07 · Challenge an explanation</span><span>Original weights · No training</span></div>
+<h2>Could better calibration close the gap?</h2>
+<p class="intro">Perhaps the model orders cases well but is too cautious. We can test that explanation without training another network.</p>
+<figure>
+<figcaption><strong>Two ways to rescore the starting model</strong><span>Average across tasks</span></figcaption>
+<div id="limitLadder" class="ladder"></div>
+<p class="note">Temperature 0.9 rescales the saved logits before softmax. The optimistic limit uses the answers to find the lowest possible error for separate nondecreasing maps of each scalar prediction.</p>
+</figure>
+<h3>Try a four-row example</h3>
+<p>Keep equal scores tied. Their common value must be the same in both rows. Sort by score and give each tied group its mean outcome. Pool adjacent groups if the means fall as scores rise.</p>
+<div class="controls"><label>Calculation<select id="pool"><option value="0">Start with predictions</option><option value="1">Average within ties</option><option value="2" selected>Pool the reversal</option></select></label></div>
+<table><thead><tr><th>Row</th><th>Score</th><th>Answer</th><th>Mapped score</th><th>Squared error</th></tr></thead><tbody id="poolRows"></tbody></table>
+<p id="poolResult" class="note" aria-live="polite"></p>
+<div class="call warn"><h3>An upper bound for a specific class of maps</h3>
+<p>In classification allow a separate map per probability column, even if the results no longer sum to one. In regression map the point prediction. This deliberately optimistic score still falls short of the reference. It cannot rule out changes that use other features, renormalize across classes or alter the ordering.</p></div>
+<footer><span>07 / 09 · No fitted map is saved</span><a href="#inputs">Change the inputs instead ↓</a></footer>
+</section>
+<section id="inputs">
+<div class="tag"><span>08 · Retain the negative results</span><span>Single pass · Frozen weights</span></div>
+<h2>What happens if we change the inputs?</h2>
+<p class="intro">Keep all the original columns. Use the same two starting models as before. Each transformation sees only the labeled context and its own query features.</p>
+<table class="many"><thead><tr><th>View</th><th>Mean skill</th><th>Gain</th><th>Max. columns</th></tr></thead><tbody id="features"></tbody></table>
+<div class="grid">
+<div><h3>Ranks</h3><p>For numerical features with 16 or more distinct labeled values, map the context percentile of each value to a normal quantile. Preserve ties and missing entries.</p>
+<p>The gain is positive for both seeds. The adjusted interval spans zero, and mean minority recall falls from 15.2% to 14.0%.</p></div>
+<div><h3>Levels and bins</h3><p>Append a smoothed target average for each eligible categorical feature. Bins also adds averages within numerical quantile bins. Exclude a labeled row’s own answer when calculating its new values.</p>
+<p>Both score lower overall. The largest declines come from multiclass tasks.</p></div>
+</div>
+<figure>
+<figcaption><strong>What can go wrong with leave-one-out means?</strong><span>Illustration with four unique categories</span></figcaption>
+<div class="controls"><label>Positive example<select id="which"><option>A</option><option>B</option><option>C</option><option>D</option></select></label></div>
+<table><thead><tr><th>Category</th><th>Visible label</th><th>Mean without that row</th></tr></thead><tbody id="leave"></tbody></table>
+<p class="note">After removing a row, its group is empty. The estimate falls back to the remaining global mean. The positive row gets the lowest value, while a query with a new category gets 1/4. The example illustrates one possible failure mode. Width and other features changed too.</p>
+</figure>
+<footer><span>08 / 09 · These interventions did not change the mixture decision</span><a href="#lab">Run the exercises ↓</a></footer>
+</section>
+<section id="lab">
+<div class="tag"><span>09 · Lab and answer key</span><span>One dataset, two seeds</span></div>
+<h2>Rebuild the decision from losses</h2>
+<p class="intro">A dataset with large response units can dominate an average of raw errors. Instead compare the model and a constant on the same scale within each dataset.</p>
+<div class="equation">skill = (constant loss − model loss)<br>÷ (constant loss + model loss)</div>
+<p>Classification loss is the mean sum of squared probability errors. Regression loss is root mean squared error. The constant uses the class frequencies or target mean from labeled rows.</p>
+<figure>
+<figcaption><strong>Inspect an anonymous dataset</strong><span>Query outcomes enter scoring only</span></figcaption>
+<div class="controls"><label>Dataset<select id="dataset"></select></label><label>Seed<select id="exampleSeed"><option value="a">36701</option><option value="b">36702</option></select></label></div>
+<p id="example" class="note" aria-live="polite"></p>
+<table><thead><tr><th>Predictor</th><th>Loss</th><th>Skill</th><th>Change from Start</th></tr></thead><tbody id="exampleRows"></tbody></table>
+</figure>
+<h3>Three questions to discuss</h3>
+<ol>
+<li><strong>Why hold the queries fixed?</strong> Changing them can make a schedule look better just because its predictions were easier. Here both schedules receive the same targets in the same order.</li>
+<li><strong>How much does one multiclass dataset weigh?</strong> One third divided by seven, about 4.76% of the total. For one binary dataset the weight is about 1.15%.</li>
+<li><strong>Does a clear gain certify a better model?</strong> It supports another development experiment. We have already used this panel for model choices. A separate reporting panel is still needed for a fresh performance claim.</li>
+</ol>
+<p class="note">Open the accompanying guide for the inputs, replay commands and limitations. The interactive reader works locally with no network. Printing uses the currently selected examples.</p>
+<footer><span>09 / 09 · r0 · Study 367</span><a href="#question">Back to the question ↑</a></footer>
+</section></main>
+<script type="application/json" id="data">@DATA@</script>
+<script>@RUNTIME@</script>
+</body></html>

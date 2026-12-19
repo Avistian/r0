@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
+<title>Training the r0 transformer · Study 367</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --paper:light-dark(#f7f7f4,#15191a); --ink:light-dark(#152528,#edf1ed);
+  --sub:light-dark(#485a5b,#abbfbb); --rule:color-mix(in srgb,var(--ink) 18%,transparent);
+  --a:light-dark(#005692,#79bdfb); --b:light-dark(#b34800,#ffaf77);
+  --ok:light-dark(#006a54,#75ddc1); --bad:light-dark(#a3273d,#ff94aa);
+}
+* { box-sizing:border-box }
+body { background:var(--paper); color:var(--ink); margin:0; font:16px/1.5 system-ui,sans-serif }
+main { max-width:1100px; margin:auto; padding:24px clamp(14px,4vw,48px) 50px }
+header,section { padding:24px 0; border-top:1px solid var(--rule) }
+header { border-top:3px solid var(--ink) }
+h1,h2,h3,p { margin:0 0 10px }
+h1,h2 { letter-spacing:-.03em; line-height:1.15; font-weight:650 }
+h1 { font-size:clamp(28px,5vw,47px) }
+h2 { font-size:clamp(22px,3vw,30px) }
+h3,summary { font-size:16px; font-weight:650 }
+small,.note { color:var(--sub); font-size:14px; max-width:83ch }
+.flag { color:var(--ok); font-size:12px; font-weight:700; letter-spacing:.12em; text-transform:uppercase }
+.row { display:flex; flex-wrap:wrap; align-items:center; gap:10px 24px; justify-content:space-between }
+.control { display:flex; gap:8px; align-items:center; font-size:14px; font-weight:500; flex-wrap:wrap }
+select,summary { cursor:pointer; padding:9px 0 }
+select { border:1px solid var(--rule); border-radius:7px; color:inherit; background:var(--paper);
+         padding:6px; min-height:44px; font:inherit; max-width:100% }
+.graphs { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:26px; padding:16px 0 }
+.graphs article { min-width:0 }
+.legend { display:flex; gap:6px 16px; flex-wrap:wrap; font-weight:600; font-size:14px }
+.a { color:var(--a) } .b { color:var(--b) }
+.good { color:var(--ok) } .bad { color:var(--bad) }
+svg { display:block; margin:4px 0; width:100%; overflow:visible }
+svg text { font:12px system-ui; fill:var(--sub) }
+.number,table,.legend,svg,.control { font-variant-numeric:tabular-nums }
+.number { font-weight:600; letter-spacing:-.02em }
+table { width:100%; border-collapse:collapse; font-size:14px; margin:8px 0 12px }
+td,th { text-align:right; padding:9px 3px; border-bottom:1px solid var(--rule) }
+th { font-weight:550 } thead { color:var(--sub) }
+td:first-child, th:first-child { text-align:left }
+.contrast { display:grid; grid-template-columns:minmax(110px,1fr) 1.4fr 76px 142px; gap:10px;
+            align-items:center; border-bottom:1px solid var(--rule); padding:7px 0; font-size:14px }
+.contrast > :nth-child(n+3) { text-align:right; font-variant-numeric:tabular-nums }
+.interval { height:24px; position:relative; background:linear-gradient(to right,transparent 49.8%,var(--rule) 49.8% 50.2%,transparent 50.2%) }
+.interval span { position:absolute; height:3px; background:currentColor; top:11px }
+.interval i { position:absolute; width:11px; height:11px; background:currentColor; border-radius:50%; top:7px; transform:translateX(-50%) }
+.track { display:flex; width:100%; height:12px; background:var(--rule); gap:1px; border-radius:2px; overflow:hidden }
+.track span { background:var(--a) }
+.track span:nth-child(2) { background:var(--b) }
+.track span:nth-child(3) { background:var(--sub) }
+.input { display:grid;grid-template-columns:1fr 1fr;gap:12px 32px }
+details { padding:8px 0 }
+summary { min-height:44px }
+code { overflow-wrap:anywhere; font-size:12px }
+@media(max-width:720px) {
+  .graphs,.input { grid-template-columns:1fr }
+  .contrast { grid-template-columns:1fr 62px 132px; gap:4px }
+  .contrast .interval { grid-row:2; grid-column:1/-1 }
+  .contrast > :nth-child(3) { grid-row:1; grid-column:2 }
+  .contrast > :nth-child(4) { grid-row:1; grid-column:3 }
+  header,section { padding:17px 0 }
+  table,.contrast { font-size:13px }
+}
+@media(max-width:410px) {
+  .contrast { grid-template-columns:1fr 1fr }
+  .contrast .interval { grid-row:3 }
+  .contrast > :nth-child(4) { grid-row:2; grid-column:1/-1 }
+  table { font-size:12px }
+}
+@media print { section,article { break-inside:avoid } select { border:none } }
+</style>
+</head>
+<body>
+<main>
+<header>
+  <p class="flag">r0 &nbsp; / &nbsp; Study 367 &nbsp; / &nbsp; Development</p>
+  <h1>Learning from synthetic tables</h1>
+  <div class="row"><p>Two seeds · 48 real datasets · 40,837 development queries</p>
+    <label class="control">Training schedule <select id="schedule"></select></label></div>
+  <p class="note">Two transformers start from random weights. Each query uses a single predictor for its task.
+  The released weights enter the reference check only.</p>
+</header>
+<section>
+  <div class="row">
+    <h2>Skill by training step</h2>
+    <label class="control">Task
+      <select id="task"><option value="macro">Equal task mean</option>
+        <option value="binary">Binary · 29</option><option value="multiclass">Multiclass · 7</option>
+        <option value="regression">Regression · 12</option></select>
+    </label>
+  </div>
+  <p id="reading" class="number" aria-live="polite"></p>
+  <div class="legend"><span class="a">● Seed A · 36701</span><span class="b">◆ Seed B · 36702</span></div>
+  <div class="graphs">
+    <article><h3>Real development datasets</h3><div id="real"></div><small>Single predictions at saved checkpoints. The dashed line marks released TabICLv2.</small></article>
+    <article><h3>Synthetic validation</h3><div id="monitor"></div><small>96 fixed tables with eight draws per source and task. Separate from the real datasets.</small></article>
+  </div>
+  <div id="results"></div>
+  <details><summary>Inspect all synthetic checkpoints</summary><div id="training"></div></details>
+  <details id="raw"><summary>Accuracy and errors at 10,000 updates</summary><div id="losses"></div></details>
+  <p class="note">A context-only constant scores zero. Higher is better. Skill is the difference in error from that constant divided by the sum of both errors.
+  Classification uses Brier score and regression uses RMSE. The overall mean gives each task type one third of the weight.</p>
+  <p class="note" id="schedule-note"></p>
+</section>
+<section>
+  <h2>Is the learner ready to screen mixtures?</h2>
+  <p id="readiness" aria-live="polite"></p>
+  <p class="note" id="contrast-caption"></p>
+  <div id="contrasts"></div>
+  <details><summary>How to read the intervals</summary>
+    <p class="note">Each row shows the average skill difference across two fixed training seeds. The middle of each track is zero. Positive favors the fresh transformer.
+    Paired 95% intervals resample whole datasets within task 10,000 times. They describe uncertainty over the development datasets. Training seeds and repeated use of this panel add uncertainty.</p>
+    <p class="note">The pilot check requires a positive difference for each seed and a lower bound above zero against linear and five-neighbor predictions. It separately checks context-label use on 192 synthetic tasks. It does not choose a mixture or establish performance on a protected benchmark.</p>
+  </details>
+</section>
+<section id="screen" hidden>
+  <h2>Which training mixture transfers best?</h2>
+  <p id="choice"></p>
+  <h3 id="mix-task" aria-live="polite"></h3>
+  <div id="mix-table"></div>
+  <p class="note">Each row shows mean skill across two training seeds. The real datasets and the 192 independent synthetic tables measure different kinds of transfer.</p>
+  <h3>Change from four sources on real data</h3>
+  <div id="mix-difference"></div>
+  <p id="mix-method" class="note"></p>
+  <details><summary>Inspect each seed</summary><div id="mix-seeds"></div></details>
+  <details><summary>Inspect imbalanced binary tasks with categories</summary>
+    <p class="note">The less frequent class has under 20% of the labeled rows on these 11 datasets. Average precision and ROC AUC measure how well a model ranks that class.</p>
+    <div id="mix-binary"></div>
+    <p class="note">The two contributions below split the change in skill from four sources by the true class of each query. A positive contribution means those predictions improved.</p>
+    <div id="mix-minority"></div>
+  </details>
+</section>
+<section>
+  <h2>What changed at 2,500 steps?</h2>
+  <p class="note">Each condition used the same 10,000 sources per seed and trained for 2,500 updates. Counts below cover 20,000 training examples per condition. A source may appear in both seeds.</p>
+  <div class="input" id="inputs"></div>
+  <p class="note" id="origins"></p>
+  <p id="minority" class="number"></p>
+  <p class="note">The binary change groups existing classes using support labels. The categorical change assigns unordered tokens to selected columns with 2–16 observed values. Both changes apply to training only. The archived pools and validation rows stay fixed.</p>
+  <div id="effects"></div>
+</section>
+<section>
+  <h2>Where the categories came from</h2>
+  <p class="note">Typed features reach the loader with an explicit category marker. Known categories also include categorical features the original generator stored as numbers.</p>
+  <div id="population"></div>
+  <p class="note" id="scope"></p>
+</section>
+<section>
+  <h2>Check the implementation</h2>
+  <div id="check"></div>
+  <p class="note">Same classifier and regressor weights, with each implementation’s own preprocessing. Six tree results use grouped categories. Mitra has no measured score in this study.</p>
+  <details><summary>Evidence files and SHA-256 digests</summary><div id="source"></div></details>
+</section>
+</main>
+<script id="data" type="application/json">__RESULTS__</script>
+<script>
+'use strict'
+const el=id=>document.getElementById(id)
+const data=JSON.parse(el('data').textContent)
+const nums=v=>v.toLocaleString('en-US')
+const fmt=v=>v.toFixed(4).replace('-', '−')
+const diff=v=>(v>0?'+':'')+fmt(v)
+const mean=(vv,key='macro')=>(vv[0][key]+vv[1][key])/2
+const option=(item,label)=>el('schedule').add(new Option(label,item))
+option('short','2,500 steps')
+if(data.long) {
+  option('long','10,000 steps')
+  el('schedule').value='long'
+}
+el('schedule').disabled=!data.long
+const table=(fields,rows)=>'<table><thead><tr>'+fields.map(t=>'<th scope="col">'+t+'</th>').join('')+
+  '</tr></thead><tbody>'+rows.map(r=>'<tr><th scope="row">'+r[0]+'</th>'+r.slice(1).map(v=>'<td>'+v+
+  '</td>').join('')+'</tr>').join('')+'</tbody></table>'
+function series(values,field) {
+  return [0,1].map(s=>Object.keys(values).map(step=>[Number(step),values[step][s][field]]))
+}
+function lineChart(id,points,goal,label,domain) {
+  const node=el(id), width=node.clientWidth, height=227
+  const y0=height-27, left=40, end=width-24, [min,max]=domain
+  const steps=points[0].map(p=>p[0]), last=steps.at(-1)
+  const x=v=>left+v/last*(end-left), y=v=>y0-(v-min)/(max-min)*(y0-12)
+  const ns='http://www.w3.org/2000/svg', svg=document.createElementNS(ns,'svg')
+  svg.setAttribute('height',height)
+  svg.setAttribute('role','img')
+  svg.setAttribute('aria-label',label+'. '+points.map((s,i)=>'Seed '+(i?'B':'A')+', '+
+    s.map(([n,v])=>'step '+n+' scored '+fmt(v)).join(', ')).join('. '))
+  function draw(tag,attrs={},text) {
+    const mark=document.createElementNS(ns,tag)
+    for (const [k,v] of Object.entries(attrs)) mark.setAttribute(k,v)
+    if(text!==undefined) mark.textContent=text
+    svg.append(mark)
+    return mark
+  }
+  for(let i=Math.ceil(min*5);i<=max*5;i++){
+    const value=i/5, pos=y(value)
+    draw('line',{x1:left,x2:end,y1:pos,y2:pos,stroke:i===0?'var(--sub)':'var(--rule)'})
+    draw('text',{x:left-8,y:pos+4,'text-anchor':'end'},value.toFixed(1).replace('-','−'))
+  }
+  const ticks=last===2500?[0,1250,last]:width>355?Array.from({length:last/2500+1},(_,i)=>i*2500):[0,last/2,last]
+  for(const s of ticks) draw('text',{x:x(s),y:height-6,'text-anchor':'middle'},nums(s))
+  if(goal!==null) {
+    draw('line',{x1:left,x2:end,y1:y(goal),y2:y(goal),stroke:'var(--ink)','stroke-dasharray':'4 4'})
+  }
+  for (const [index,pairs] of points.entries()) {
+    const color=index?'var(--b)':'var(--a)'
+    draw('polyline',{points:pairs.map(([n,v])=>x(n)+','+y(v)).join(' '),fill:'none',stroke:color,
+      'stroke-width':2,'stroke-dasharray':index?'6 3':'none'})
+    for (const [n,v] of pairs) {
+      const xx=x(n), yy=y(v)
+      const attrs={fill:color,'data-tooltip':'Seed '+(index?'B':'A')+' · '+nums(n)+' steps · '+fmt(v)}
+      if(index===0) draw('circle',{...attrs,cx:xx,cy:yy,r:4.7})
+      else draw('polygon',{...attrs,points:[[xx,yy-3.7],[xx+3.7,yy],[xx,yy+3.7],[xx-3.7,yy]].join(' ')})
+    }
+  }
+  node.replaceChildren(svg)
+}
+function intervals(items) {
+  const radius=Math.max(...items.flatMap(([n,v])=>v.interval.map(Math.abs)))*1.10
+  const pct=v=>50+50*v/radius
+  return items.map(([name,v])=>{
+    const [low,high]=v.interval, tone=low>0?'good':high<0?'bad':''
+    return '<div class="contrast"><span>'+name+'</span><div class="interval '+tone+'" aria-hidden="true">'+
+    '<span style="left:'+pct(low)+'%;width:'+(pct(high)-pct(low))+'%"></span><i style="left:'+pct(v.gain)+'%"></i></div>'+
+    '<b class="'+tone+'">'+diff(v.gain)+'</b><span>['+diff(low)+', '+diff(high)+']</span></div>'
+  }).join('')
+}
+function update() {
+  const name=el('schedule').value, info=data[name], task=el('task').value, current=info.evaluations[info.final]
+  renderScreen(name,task)
+  const control=data.controls.released[task], value=mean(current,task)
+  el('reading').textContent='At '+nums(info.final)+' steps, the two-seed mean is '+fmt(value)+
+    '. Released TabICLv2 scores '+fmt(control)+'.'
+  const real=series(info.evaluations,task)
+  const train=info.curves.map(items=>items.map(r=>[r.step,r[task]]))
+  const all=[control,...real.flat(),...train.flat()].map(p=>Array.isArray(p)?p[1]:p)
+  const bounds=[Math.floor(Math.min(0,...all)*5)/5,Math.ceil(Math.max(.2,...all)*5)/5]
+  lineChart('real',real,control,'Skill on development data',bounds)
+  lineChart('monitor',train,null,'Skill on synthetic data',bounds)
+  el('results').innerHTML=table(['Real data','Seed A','Seed B','Mean'],
+    Object.entries(info.evaluations).map(([k,p])=>[nums(Number(k))+' steps',fmt(p[0][task]),fmt(p[1][task]),fmt(mean(p,task))]))
+  el('training').innerHTML=table(['Synthetic','Seed A','Seed B','Mean'],train[0].map(([n,v],i)=>
+    [nums(n)+' steps',fmt(v),fmt(train[1][i][1]),fmt((v+train[1][i][1])/2)]))
+  el('schedule-note').textContent=name==='short'?
+    'The short schedule uses 10,000 tables per seed. The 896-step checkpoint is from this same training trajectory.':
+    'The longer schedule uses four disjoint views of each of 10,000 tables per seed. Its support screens, batch packing and learning-rate horizon differ from the short run.'
+  const ready=info.readiness
+  const result=!ready?'The final paired check is pending.':ready.ready_for_pilot_screen?
+    'Both seeds clear the pilot screening checks.':'Hold for stronger evidence.'
+  const misses=ready?Object.entries(ready.positive).filter(([k,v])=>!v).map(([k])=>({linear:'the linear baseline',knn:'5-NN',permuted_labels:'permuted context labels'})[k]):[]
+  el('readiness').textContent=result+(misses.length?' The advantage over '+misses.join(' and ')+' remains uncertain.':'')
+  el('contrast-caption').textContent='Equal task mean at '+nums(info.final)+' steps · Skill difference and 95% paired interval'
+  el('contrasts').innerHTML=intervals([['Linear','linear'],['5-NN','knn'],['Boosted tree','tree'],['Released TabICLv2','released']].map(
+    ([n,k])=>[n,info.comparisons['gain_over_'+k]]))
+}
+__AUDITS__
+function inputs() {
+  auditTables()
+  function block(k,title) {
+    const c=data.inputs[k], tasks=['binary','multiclass','regression']
+    const labels=['<span class="a">■</span> Binary','<span class="b">■</span> Multiclass','<span class="note">■</span> Regression']
+    const row=(name,a,n)=>[name,nums(a),(100*a/n).toFixed(1)+'%']
+    return '<article><h3>'+title+'</h3><div class="track" aria-hidden="true">'+tasks.map(t=>
+      '<span style="flex:'+c[t]+'"></span>').join('')+'</div>'+table(['Training input','Count','Share'],[
+        ...tasks.map((t,i)=>row(labels[i],c[t],c.tables)),
+        row('Tables with typed categories',c.categorical_tables,c.tables),
+        row('Typed categorical columns',c.categorical_features,c.features)])+'</article>'
+  }
+  el('inputs').innerHTML=block('2500','Original')+block('combined','Both changes')
+  const balance=data.balance, dev=balance.development
+  const rare=k=>Object.values(balance.training).reduce((sum,r)=>sum+r[k].below_20pct,0)
+  el('minority').textContent='Binary tasks with fewer than 20% minority labels rose from '+
+    nums(rare('original'))+' to '+nums(rare('revised'))+'. That imbalance occurs on '+dev.below_20pct+
+    ' of '+dev.binary+' binary development datasets.'
+  const tr=data.treatments
+  if(tr) {
+    const choices=[['Binary only','binary','binary_only'],['Categorical only','categorical','categorical_only'],['Both changes','combined','both']]
+    el('effects').innerHTML='<h3>Real development skill at 2,500 steps</h3>'+
+      table(['Training view','Binary','Multi','Reg.','Mean'],[['Original','2500'],...choices].map(([n,k])=>[n,
+      ...['binary','multiclass','regression','macro'].map(t=>fmt(mean(tr.scores[k],t)))]))+
+      '<p class="note">Skill difference from the original with a 95% paired interval</p>'+
+      intervals(choices.map(([n,k,e])=>[n,tr.effects[e]]))
+  }
+  el('check').innerHTML=table(['Released weights','Binary','Multi','Reg.','Mean'],
+    [['Official','released'],['r0','mapped']].map(([n,k])=>[n,...['binary','multiclass','regression','macro'].map(t=>fmt(data.controls[k][t]))]))
+  el('source').innerHTML=Object.entries(data.files).map(([f,d])=>'<p>'+f+'<br><code>'+d+'</code></p>').join('')
+}
+el('schedule').addEventListener('change',update)
+el('task').addEventListener('change',update)
+inputs()
+update()
+new ResizeObserver(update).observe(el('real'))
+</script>
+</body>
+</html>

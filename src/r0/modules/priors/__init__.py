@@ -225,6 +225,7 @@ from .lib.source_matrix_sampling import (
 from .lib.source_root_api import *  # noqa: F403
 from .lib.structural_topology_api import *  # noqa: F403
 from .lib.tabicl_activation_api import *  # noqa: F403
+from .lib.tabicl_filter import filter_statistics as filter_statistics
 from .lib.task_descriptor_measurement import (
     MeasuredTaskSelection as MeasuredTaskSelection,
 )

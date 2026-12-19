@@ -1,0 +1,20 @@
+{
+  "split": "development",
+  "diagnostic_only": true,
+  "condition": "v2-search-a",
+  "sample": false,
+  "datasets": {
+    "binary": 29,
+    "multiclass": 7,
+    "regression": 12
+  },
+  "queries": {
+    "binary": 26080,
+    "multiclass": 5060,
+    "regression": 9697
+  },
+  "archive_sha256": "f2a3feb1a7ee5327a84fa3f8933ad144d67bc3c1d6be113f30bb0139ebce333e",
+  "report_sha256": "23e91917c0faca7bb27c51dec281d22df4d4dde4c8105e934c96ea4c9d4f5f34",
+  "schedule_sha256": "447224ccf5f81b7bef166e92a1e901416593f7c33f070ff7778596b6aeb805b6",
+  "fingerprint": "b3c94c3328b8d47b2635a7c002cff0d07fbbb38969b9311442fafc3496fa8c96"
+}

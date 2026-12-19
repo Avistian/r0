@@ -1,0 +1,40 @@
+<section class="leaf" id="lab">
+<div class="kicker"><span>01 · First principles</span><span>Worked example</span></div>
+<h2>Change the answers the model sees</h2>
+<p class="intro">The weights stay fixed. A labeled set of rows, called the <b>context</b>, tells the model which relationship to use on the next rows.</p>
+<div class="experiment" data-lesson>
+<div class="actions">
+<label>Prediction task<select id="kind"><option value="binary">Two classes</option><option value="multiclass">Three classes</option><option value="regression">A number</option></select></label>
+<label>Labeled rows<select id="size"><option value="6">6 rows</option><option value="18">18 rows</option><option selected value="72">72 rows</option></select></label>
+<label class="toggle"><input type="checkbox" id="alternate">Change the rule</label>
+</div>
+<p id="rule" class="rule" aria-live="polite"></p>
+<div class="example-grid">
+<div><h3 id="given">First six labeled rows</h3>
+<table class="mini"><thead><tr><th>Value</th><th>Plant</th><th>Label</th></tr></thead><tbody id="context"></tbody></table>
+</div>
+<div class="predictions"><h3>Three new rows</h3>
+<div id="answers" aria-live="polite"></div></div>
+</div>
+</div>
+<p class="caption">Each setting replays real predictions made by the exported seed A control on the same invented inputs. The three answers are hidden from the model. The six labeled rows shown are the start of every context.</p>
+<aside class="exercise"><h3>Try it</h3><p>Choose the numerical target. With 72 labeled examples the rule is <i>1 + 2x</i>. For the first query, <i>x = −2</i>, the answer is −3. The checkpoint returns −3.018. Negating the context targets changes the answer to +3 and the prediction to +3.059.</p>
+<p>The model adapts through its inputs. This example tests behavior on a simple problem. The evidence for transfer comes from the real datasets later in the study.</p></aside>
+</section>
+<section class="leaf" id="question">
+<div class="kicker"><span>02 · Study design</span><span>Three different sources of evidence</span></div>
+<h2>What do we want to find out?</h2>
+<p class="intro">Before choosing a mixture, we need to know whether the learner can turn different training problems into different predictions on unseen tables.</p>
+<ol class="ledger">
+<li><div><h3>Can the implementation reproduce a known predictor?</h3>
+<p>Run the official TabICLv2 package once per task. Then load those same released weights into r0 and keep the queries fixed. This isolates most implementation differences from the effect of getting better training data.</p>
+<div class="comparison"><div><small>Official package</small><b>0.43225</b></div><div><small>Through r0</small><b>0.43286</b></div><div><small>Mean difference</small><b>+0.00061</b></div></div>
+<p class="caption">Paired 95% interval [−0.00225, +0.00345]. The check supports close agreement of the aggregate. It cannot establish identical outputs on every query.</p></div></li>
+<li><div><h3>Can random weights learn a reusable rule?</h3>
+<p>Train from scratch on synthetic tables. Check learning against a context-only constant, a linear predictor and five nearest neighbors. Shuffle the context labels on a separate synthetic panel. A learner using the examples should suffer when those labels lose their meaning.</p>
+<p>The original 10,000-update learner passed all three checks with both seeds. On the synthetic panel, the mean advantage over shuffled labels was <b>0.471 skill points</b>.</p></div></li>
+<li><div><h3>Which training problems help the learner transfer?</h3>
+<p>Keep the optimizer, initialization scheme, model size and evaluation inputs fixed. Replace a controlled portion of the training population. Decide at a prespecified checkpoint so the most favorable point on a learning curve cannot decide the result.</p></div></li>
+</ol>
+<div class="finding"><strong>How much training separates these runs?</strong><p>We used 10,000 updates with four table views each. <a href="https://arxiv.org/html/2602.11139v1#S4.SS1">TabICLv2’s first stage</a> used 500,000 updates with 64 datasets each, or 800 times as many table presentations. Its labeled fraction varied from 30% to 90%. We used 75%. Two <a href="https://arxiv.org/html/2602.11139v1#A2.SS1">later stages</a> trained on longer tables. A similar forward pass alone cannot close those differences.</p></div>
+</section>

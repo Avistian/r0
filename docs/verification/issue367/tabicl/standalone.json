@@ -1,0 +1,435 @@
+{
+  "publications": {
+    "native": "da3215745725533968ca2bf285878b348c1c95523390ad8895f16c7f72a71309",
+    "history": "fa348af96f3049af17cf09c1facf554f1bde6b4e0b8cdeea691972896dac9e28",
+    "nine-wide": "610234435b35fb0fb3e64557df479a336666b03cd93b402757459a707cc3d588",
+    "equal-weight": "fc5fbcd9cc28c5a48cd24ac04c014364cf2c8cdd7cb37287335775f4d761abbc"
+  },
+  "held": {
+    "validation": "d9e4a9c1052671f8192d7456084f4b4d781517b9dc73ffc36f78b197627bef17",
+    "test": "7ed8f58c19d884007f1549609ac58c3a3f7078d097541b0878c0d00c7128e09c"
+  },
+  "seeds": {
+    "36701": {
+      "initial_weights": "a5dfeed191d3a211322de802a97d66aba7aa17949410dc40721d0860848cb9d0",
+      "plans": {
+        "native": {
+          "schedule_sha256": "25b88c61c0af6304a2096d8862b32b8f954fa259cc685c855a37ede64202235b",
+          "train_order": "156c2829b1587ee4095a5c1eb990e7cc69b055637749d61d9f25c2ebb8e207c3",
+          "tables": {
+            "native": 3584
+          },
+          "queries": 114688,
+          "context_rows": 557056,
+          "classification": 2292,
+          "wide_above_256": 0,
+          "rejected": {
+            "target_copy": 2,
+            "constant_target": 2
+          },
+          "command": "python -m mixture367.tabicl_train --pool \"$S1\" --out \"$RUN\" --mixture native --schedule-version 3 --profile small --task shared --init labels --seed 36701 --steps 896 --batch 4 --context 96 --context-stage 768 512 --queries 32 --lr 0.0005 --interval 128 --validation 64",
+          "coverage": {
+            "original": {
+              "tables": 3584,
+              "multiclass": 1951,
+              "features": 103926,
+              "categorical_features": 0,
+              "categorical_tables": 0,
+              "mixed_tables": 0,
+              "with_missing": 0,
+              "context_rows": 557056,
+              "queries": 114688,
+              "wide_above_64": 0,
+              "wide_above_256": 0,
+              "with_unseen_level": 0,
+              "above_256_levels": 0,
+              "regression": 1292,
+              "binary": 341
+            },
+            "nominal-v1": {
+              "tables": 3584,
+              "multiclass": 1951,
+              "features": 103926,
+              "categorical_features": 30766,
+              "categorical_tables": 2415,
+              "mixed_tables": 2415,
+              "with_missing": 0,
+              "context_rows": 557056,
+              "queries": 114688,
+              "wide_above_64": 0,
+              "wide_above_256": 0,
+              "with_unseen_level": 1185,
+              "above_256_levels": 102,
+              "regression": 1292,
+              "binary": 341
+            }
+          }
+        },
+        "history": {
+          "schedule_sha256": "5912a7420bea9a25a6905dd87bcbb3a41c627a4eb2aa0e3e60ef4e899ba4ffdb",
+          "train_order": "a7c3bb4df2e2ee127a48d6bb01e48753a5be377a3acbeb039b3d20db4f14d079",
+          "tables": {
+            "history": 3584
+          },
+          "queries": 114688,
+          "context_rows": 557056,
+          "classification": 2407,
+          "wide_above_256": 57,
+          "rejected": {
+            "constant_target": 2,
+            "target_copy": 1
+          },
+          "command": "python -m mixture367.tabicl_train --pool \"$S1\" --out \"$RUN\" --mixture history --schedule-version 3 --profile small --task shared --init labels --seed 36701 --steps 896 --batch 4 --context 96 --context-stage 768 512 --queries 32 --lr 0.0005 --interval 128 --validation 64",
+          "coverage": {
+            "original": {
+              "tables": 3584,
+              "binary": 411,
+              "features": 138147,
+              "categorical_features": 0,
+              "categorical_tables": 0,
+              "mixed_tables": 0,
+              "with_missing": 43,
+              "context_rows": 557056,
+              "queries": 114688,
+              "wide_above_64": 168,
+              "wide_above_256": 57,
+              "with_unseen_level": 0,
+              "above_256_levels": 0,
+              "multiclass": 1996,
+              "regression": 1177
+            },
+            "nominal-v1": {
+              "tables": 3584,
+              "binary": 411,
+              "features": 138147,
+              "categorical_features": 41111,
+              "categorical_tables": 2416,
+              "mixed_tables": 2416,
+              "with_missing": 43,
+              "context_rows": 557056,
+              "queries": 114688,
+              "wide_above_64": 168,
+              "wide_above_256": 57,
+              "with_unseen_level": 1231,
+              "above_256_levels": 135,
+              "multiclass": 1996,
+              "regression": 1177
+            }
+          }
+        },
+        "nine-wide": {
+          "schedule_sha256": "8f3cad9a3d3a27feaf4871c715775cbeb9079f2d8620cedee6fa3eb36eab209c",
+          "train_order": "e0cb4038cbeef73e489794982dfac21b80528937239167dbe64ce6742c30ebcc",
+          "tables": {
+            "nine-wide": 3584
+          },
+          "queries": 114688,
+          "context_rows": 557056,
+          "classification": 2323,
+          "wide_above_256": 0,
+          "rejected": {
+            "constant_target": 2,
+            "target_copy": 1
+          },
+          "command": "python -m mixture367.tabicl_train --pool \"$S1\" --out \"$RUN\" --mixture nine-wide --schedule-version 3 --profile small --task shared --init labels --seed 36701 --steps 896 --batch 4 --context 96 --context-stage 768 512 --queries 32 --lr 0.0005 --interval 128 --validation 64",
+          "coverage": {
+            "original": {
+              "tables": 3584,
+              "regression": 1261,
+              "features": 105946,
+              "categorical_features": 0,
+              "categorical_tables": 0,
+              "mixed_tables": 0,
+              "with_missing": 12,
+              "context_rows": 557056,
+              "queries": 114688,
+              "wide_above_64": 28,
+              "wide_above_256": 0,
+              "with_unseen_level": 0,
+              "above_256_levels": 0,
+              "multiclass": 2001,
+              "binary": 322
+            },
+            "nominal-v1": {
+              "tables": 3584,
+              "regression": 1261,
+              "features": 105946,
+              "categorical_features": 30925,
+              "categorical_tables": 2415,
+              "mixed_tables": 2415,
+              "with_missing": 12,
+              "context_rows": 557056,
+              "queries": 114688,
+              "wide_above_64": 28,
+              "wide_above_256": 0,
+              "with_unseen_level": 1219,
+              "above_256_levels": 117,
+              "multiclass": 2001,
+              "binary": 322
+            }
+          }
+        },
+        "equal-weight": {
+          "schedule_sha256": "21e423d417586078ffdffd3e4abceea86a0c1c8a4c86af2fb99f3347af91e6d5",
+          "train_order": "9a471c248d404bdf08b735f643c52e92775cef555312e9a1213f00f3de7e20df",
+          "tables": {
+            "equal-weight": 3584
+          },
+          "queries": 114688,
+          "context_rows": 557056,
+          "classification": 2082,
+          "wide_above_256": 0,
+          "rejected": {},
+          "command": "python -m mixture367.tabicl_train --pool \"$S1\" --out \"$RUN\" --mixture equal-weight --schedule-version 3 --profile small --task shared --init labels --seed 36701 --steps 896 --batch 4 --context 96 --context-stage 768 512 --queries 32 --lr 0.0005 --interval 128 --validation 64",
+          "coverage": {
+            "original": {
+              "tables": 3584,
+              "regression": 1502,
+              "features": 103376,
+              "categorical_features": 7945,
+              "categorical_tables": 542,
+              "mixed_tables": 512,
+              "with_missing": 0,
+              "context_rows": 557056,
+              "queries": 114688,
+              "wide_above_64": 0,
+              "wide_above_256": 0,
+              "with_unseen_level": 0,
+              "above_256_levels": 0,
+              "binary": 202,
+              "multiclass": 1880
+            },
+            "nominal-v1": {
+              "tables": 3584,
+              "regression": 1502,
+              "features": 103376,
+              "categorical_features": 36135,
+              "categorical_tables": 2575,
+              "mixed_tables": 2545,
+              "with_missing": 0,
+              "context_rows": 557056,
+              "queries": 114688,
+              "wide_above_64": 0,
+              "wide_above_256": 0,
+              "with_unseen_level": 1459,
+              "above_256_levels": 189,
+              "binary": 202,
+              "multiclass": 1880
+            }
+          }
+        }
+      }
+    },
+    "36702": {
+      "initial_weights": "4a3f5af2209c4535650476b8a20f26820e8bd9ffa8a0637317c66fa015d93365",
+      "plans": {
+        "native": {
+          "schedule_sha256": "5ff066ad34294516d0c5ff9da5eb0dd7bd921e09d88569bf2326225849671a52",
+          "train_order": "2354259bb9abbe31d455a6f7bbcc531c0386df323a4aef1a689b1b8b0b20b00d",
+          "tables": {
+            "native": 3584
+          },
+          "queries": 114688,
+          "context_rows": 557056,
+          "classification": 2289,
+          "wide_above_256": 0,
+          "rejected": {
+            "constant_target": 5,
+            "target_copy": 2
+          },
+          "command": "python -m mixture367.tabicl_train --pool \"$S1\" --out \"$RUN\" --mixture native --schedule-version 3 --profile small --task shared --init labels --seed 36702 --steps 896 --batch 4 --context 96 --context-stage 768 512 --queries 32 --lr 0.0005 --interval 128 --validation 64",
+          "coverage": {
+            "original": {
+              "tables": 3584,
+              "multiclass": 1937,
+              "features": 105702,
+              "categorical_features": 0,
+              "categorical_tables": 0,
+              "mixed_tables": 0,
+              "with_missing": 0,
+              "context_rows": 557056,
+              "queries": 114688,
+              "wide_above_64": 0,
+              "wide_above_256": 0,
+              "with_unseen_level": 0,
+              "above_256_levels": 0,
+              "regression": 1295,
+              "binary": 352
+            },
+            "nominal-v1": {
+              "tables": 3584,
+              "multiclass": 1937,
+              "features": 105702,
+              "categorical_features": 31154,
+              "categorical_tables": 2414,
+              "mixed_tables": 2414,
+              "with_missing": 0,
+              "context_rows": 557056,
+              "queries": 114688,
+              "wide_above_64": 0,
+              "wide_above_256": 0,
+              "with_unseen_level": 1182,
+              "above_256_levels": 100,
+              "regression": 1295,
+              "binary": 352
+            }
+          }
+        },
+        "history": {
+          "schedule_sha256": "1766c1e2fde2473efde55b34bde2fe47a77f16b2c512f8f64f71b57ea141e511",
+          "train_order": "dc3d839e901dd1307e825ed0b314590080762fa8faf2cf5e20d28a2ac14b3c42",
+          "tables": {
+            "history": 3584
+          },
+          "queries": 114688,
+          "context_rows": 557056,
+          "classification": 2394,
+          "wide_above_256": 59,
+          "rejected": {
+            "target_copy": 1,
+            "constant_target": 1
+          },
+          "command": "python -m mixture367.tabicl_train --pool \"$S1\" --out \"$RUN\" --mixture history --schedule-version 3 --profile small --task shared --init labels --seed 36702 --steps 896 --batch 4 --context 96 --context-stage 768 512 --queries 32 --lr 0.0005 --interval 128 --validation 64",
+          "coverage": {
+            "original": {
+              "tables": 3584,
+              "multiclass": 1996,
+              "features": 140728,
+              "categorical_features": 0,
+              "categorical_tables": 0,
+              "mixed_tables": 0,
+              "with_missing": 52,
+              "context_rows": 557056,
+              "queries": 114688,
+              "wide_above_64": 167,
+              "wide_above_256": 59,
+              "with_unseen_level": 0,
+              "above_256_levels": 0,
+              "regression": 1190,
+              "binary": 398
+            },
+            "nominal-v1": {
+              "tables": 3584,
+              "multiclass": 1996,
+              "features": 140728,
+              "categorical_features": 41642,
+              "categorical_tables": 2415,
+              "mixed_tables": 2415,
+              "with_missing": 52,
+              "context_rows": 557056,
+              "queries": 114688,
+              "wide_above_64": 167,
+              "wide_above_256": 59,
+              "with_unseen_level": 1238,
+              "above_256_levels": 105,
+              "regression": 1190,
+              "binary": 398
+            }
+          }
+        },
+        "nine-wide": {
+          "schedule_sha256": "a700a5e56347f5845ded6f9d33d3e41380cb57de470902abfa7b84fd53c1dcac",
+          "train_order": "c326f29de4780c7cca9ee6c6ed75e9aae376770efd7e662a20c8d3aba24dd933",
+          "tables": {
+            "nine-wide": 3584
+          },
+          "queries": 114688,
+          "context_rows": 557056,
+          "classification": 2373,
+          "wide_above_256": 0,
+          "rejected": {
+            "target_copy": 2,
+            "constant_target": 3
+          },
+          "command": "python -m mixture367.tabicl_train --pool \"$S1\" --out \"$RUN\" --mixture nine-wide --schedule-version 3 --profile small --task shared --init labels --seed 36702 --steps 896 --batch 4 --context 96 --context-stage 768 512 --queries 32 --lr 0.0005 --interval 128 --validation 64",
+          "coverage": {
+            "original": {
+              "tables": 3584,
+              "multiclass": 2037,
+              "features": 105895,
+              "categorical_features": 0,
+              "categorical_tables": 0,
+              "mixed_tables": 0,
+              "with_missing": 12,
+              "context_rows": 557056,
+              "queries": 114688,
+              "wide_above_64": 27,
+              "wide_above_256": 0,
+              "with_unseen_level": 0,
+              "above_256_levels": 0,
+              "regression": 1211,
+              "binary": 336
+            },
+            "nominal-v1": {
+              "tables": 3584,
+              "multiclass": 2037,
+              "features": 105895,
+              "categorical_features": 31262,
+              "categorical_tables": 2416,
+              "mixed_tables": 2416,
+              "with_missing": 12,
+              "context_rows": 557056,
+              "queries": 114688,
+              "wide_above_64": 27,
+              "wide_above_256": 0,
+              "with_unseen_level": 1229,
+              "above_256_levels": 107,
+              "regression": 1211,
+              "binary": 336
+            }
+          }
+        },
+        "equal-weight": {
+          "schedule_sha256": "ab7ef1f095eb21fe25a9a1f61cb22930123e3801e235e6fcc7350f0baf7fdc8d",
+          "train_order": "e4d51ee6f294cc9d90c2aa0cf725a06128aa0038d1d5a1a9449b74c401445380",
+          "tables": {
+            "equal-weight": 3584
+          },
+          "queries": 114688,
+          "context_rows": 557056,
+          "classification": 2088,
+          "wide_above_256": 0,
+          "rejected": {},
+          "command": "python -m mixture367.tabicl_train --pool \"$S1\" --out \"$RUN\" --mixture equal-weight --schedule-version 3 --profile small --task shared --init labels --seed 36702 --steps 896 --batch 4 --context 96 --context-stage 768 512 --queries 32 --lr 0.0005 --interval 128 --validation 64",
+          "coverage": {
+            "original": {
+              "tables": 3584,
+              "multiclass": 1893,
+              "features": 104216,
+              "categorical_features": 8346,
+              "categorical_tables": 543,
+              "mixed_tables": 518,
+              "with_missing": 0,
+              "context_rows": 557056,
+              "queries": 114688,
+              "wide_above_64": 0,
+              "wide_above_256": 0,
+              "with_unseen_level": 0,
+              "above_256_levels": 0,
+              "regression": 1496,
+              "binary": 195
+            },
+            "nominal-v1": {
+              "tables": 3584,
+              "multiclass": 1893,
+              "features": 104216,
+              "categorical_features": 36941,
+              "categorical_tables": 2601,
+              "mixed_tables": 2576,
+              "with_missing": 0,
+              "context_rows": 557056,
+              "queries": 114688,
+              "wide_above_64": 0,
+              "wide_above_256": 0,
+              "with_unseen_level": 1470,
+              "above_256_levels": 172,
+              "regression": 1496,
+              "binary": 195
+            }
+          }
+        }
+      }
+    }
+  },
+  "diagnostic_only": true
+}

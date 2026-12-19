@@ -1,0 +1,136 @@
+# %% [markdown]
+# # Audit the choice before training
+#
+# Complete `assignment.md` first. In this worked solution we can see the synthetic
+# summaries only. We get one choice and two training seeds. Use Python 3.11+.
+# %%
+from collections import Counter
+import hashlib
+import json
+from math import comb, fsum
+from pathlib import Path
+from statistics import fmean
+
+raw = Path("candidates.jsonl").read_bytes()
+if hashlib.sha256(raw).hexdigest() != "__DIGEST__":
+    raise ValueError("Check the digest of candidates.jsonl. Re-extract the original files.")
+rows = [json.loads(line) for line in raw.splitlines()]
+grid = {r["key"]: r for r in rows}
+assert len(rows) == len(grid) == 72
+assert all(sum(r["pools"].values()) == 10_000 for r in rows)
+print("Recipes by graph count", Counter(r["policy"]["graphs"] for r in rows))
+
+# %% [markdown]
+# ## 1. Compare two mask assignments
+#
+# Hold the other four settings fixed. A percentage of eligible sources before
+# selection can differ from either count after selection. Repeat with another
+# pair. Does the same mask policy always produce the same number of missing tables?
+# %%
+first = rows[0]["policy"]
+for r in rows:
+    policy = r["policy"]
+    if all(policy[k] == first[k] for k in first if k != "percent"):
+        print(r["key"], "extra masks", r["counts"]["masked"], "missing", r["counts"]["missing"])
+
+# %% [markdown]
+# ## 2. Establish eligibility
+#
+# Check the actual counts. A synthetic score can never rescue an ineligible draw.
+# The two harder criteria check each task and each comparator separately.
+# %%
+minimum = dict(typed=5000, missing=800, narrow=150, wide=200, imbalanced=1334)
+maximum = dict(simple=166, two_levels=33)
+
+
+def reject(row):
+    counts = row["counts"]
+    reasons = [k for k in minimum if counts[k] < minimum[k]]
+    reasons.extend(k for k in maximum if counts[k] > maximum[k])
+    if min(t["useful"] for t in row["tasks"].values()) < 1667:
+        reasons.append("useful")
+    if min(row["replacements"].values()) < 1000:
+        reasons.append("near_duplicate")
+    return reasons
+
+
+eligible = [k for k in grid if not reject(grid[k])]
+failures = Counter(reason for r in rows for reason in reject(r))
+print(len(eligible), "eligible", dict(failures))
+if not eligible:
+    raise ValueError("No candidate passed the minimum requirements")
+# Test an exact boundary even when every member of the measured grid passes.
+example = rows[0]
+for count, passed in [(799, False), (800, True)]:
+    edited = dict(example, counts=dict(example["counts"], missing=count))
+    assert ("missing" not in reject(edited)) == passed
+
+# %% [markdown]
+# ## 3. Rebuild the score
+#
+# The neighborhood example has 56 equally likely samples. Ten miss all three
+# neighbors. The recorded coverage summaries use this calculation for each
+# anchor at the actual sample size. Each term can have a different weaker task.
+# %%
+print("Example hit probability", 1 - comb(5, 3) / comb(8, 3))
+weights = dict(shape=0.35, behavior=0.20, joint=0.20, shape_q10=0.10, breadth=0.15)
+targets = dict(typed=6500, missing=1800, narrow=450, wide=800, imbalanced=1667)
+
+
+def components(row):
+    ratios = [row["counts"][key] / n for key, n in targets.items()]
+    ratios.append(min(t["hard"] for t in row["tasks"].values()) / 250)
+    result = {"breadth": fmean(min(1, r) for r in ratios)}
+    for term in weights:
+        if term != "breadth":
+            result[term] = min(t[term] for t in row["coverage"].values())
+    return result
+
+
+terms = {key: components(grid[key]) for key in eligible}
+
+
+def rank(w):
+    score = {k: fsum(w[t] * terms[k][t] for t in w) for k in eligible}
+    return sorted(eligible, key=lambda k: (-score[k], k)), score
+
+
+order, score = rank(weights)
+winner, second = order[:2]
+margin = score[winner] - score[second]
+for key in order[:2]:
+    print(key, f"{score[key]:.7f}", grid[key]["pools"])
+print("Margin", round(margin, 7))
+for term, w in weights.items():
+    print(term, "value", round(terms[winner][term], 6), "points", round(w * terms[winner][term], 6))
+
+# %% [markdown]
+# ## 4. Challenge the weighting without rewriting the choice
+#
+# For each omission the remaining weights have a smaller sum. Renormalizing
+# all of them by the same positive factor would preserve their order. Compare
+# winners within each experiment. Raw score magnitudes do not carry across.
+# %%
+omit = {t: rank({k: w for k, w in weights.items() if k != t})[0][0] for t in weights}
+equal = rank(dict.fromkeys(weights, 0.2))[0][0]
+selection = dict(
+    selected=winner,
+    runner_up=second,
+    eligible=len(eligible),
+    margin=margin,
+    failures=dict(failures),
+    omit=omit,
+    equal=equal,
+)
+print("Original selection", winner)
+for term in weights:
+    print("Omit", term, omit[term])
+print("Equal component weights", equal)
+
+# %% [markdown]
+# ## Before opening the development results
+#
+# How could the weaker task improve here while a real model becomes worse?
+# A possible explanation is that a predictor learns frequent synthetic shortcuts.
+# Name a counterexample you could generate to test that explanation. Keep the
+# selected recipe fixed for the next exercise.

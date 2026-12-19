@@ -78,7 +78,11 @@ def numeric_column(view: CompactPredictorView, j: int) -> tuple[NDArray[np.float
 
 
 def pack_compact(
-    view: CompactPredictorView, config: LearnerConfig, device: torch.device
+    view: CompactPredictorView,
+    config: LearnerConfig,
+    device: torch.device,
+    *,
+    all_categories: bool = False,
 ) -> "Packed":
     from r0.modules.model.lib.preprocessing import KINDS, Packed, pack_targets
 
@@ -103,9 +107,8 @@ def pack_compact(
             for k, v in zip(keys, counts, strict=True):
                 token = view.strings[int(k)]
                 frequencies[token] = frequencies.get(token, 0) + int(v)
-            vocabulary = sorted(frequencies, key=lambda x: (-frequencies[x], x))[
-                : config.category_capacity
-            ]
+            limit = c if all_categories else config.category_capacity
+            vocabulary = sorted(frequencies, key=lambda x: (-frequencies[x], x))[:limit]
             mapping = {value: i + 3 for i, value in enumerate(vocabulary)}
             lookup = np.ones(len(view.strings), dtype=np.int64)
             for k in np.unique(codes):

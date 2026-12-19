@@ -1,0 +1,52 @@
+{
+  "diagnostic_only": true,
+  "first": {
+    "equal-weight": 3523,
+    "fresh": 9999,
+    "history": 5016,
+    "native": 4474,
+    "nine-wide": 5062,
+    "rare": 767,
+    "supplement": 480,
+    "wide": 512
+  },
+  "masks": 6464,
+  "recipe": "g35-native-b1-h0-m6",
+  "replay_sha256": "015f469fc80a6faf420fac70d8de272277eb6e64ae3dda25df0866d51894e361",
+  "second": {
+    "equal-weight": 3523,
+    "fresh": 9999,
+    "history": 5056,
+    "native": 4474,
+    "nine-wide": 5022,
+    "rare": 767,
+    "supplement": 480,
+    "wide": 512
+  },
+  "shared": {
+    "history to history": 719,
+    "history to nine-wide": 701,
+    "nine-wide to history": 741,
+    "nine-wide to nine-wide": 684
+  },
+  "tasks": {
+    "binary": {
+      "files": 2593,
+      "same_position": 1606,
+      "sources": 2839,
+      "tables": 3334
+    },
+    "multiclass": {
+      "files": 1391,
+      "same_position": 35,
+      "sources": 1562,
+      "tables": 3333
+    },
+    "regression": {
+      "files": 1975,
+      "same_position": 27,
+      "sources": 2250,
+      "tables": 3333
+    }
+  }
+}

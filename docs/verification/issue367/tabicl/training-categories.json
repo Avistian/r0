@@ -1,0 +1,53 @@
+{
+  "capacity": 32,
+  "counts": {
+    "screen-a": {
+      "tables": 3584,
+      "categorical_tables": 133,
+      "categorical_features": 1929,
+      "tables_over_capacity": 0,
+      "columns_over_capacity": 0,
+      "query_cells": 61728,
+      "missing": 0,
+      "unknown": 0,
+      "pooled": 0,
+      "retained": 61728
+    },
+    "nominal-a": {
+      "tables": 3584,
+      "categorical_tables": 2446,
+      "categorical_features": 33754,
+      "tables_over_capacity": 1479,
+      "columns_over_capacity": 5594,
+      "query_cells": 1080128,
+      "missing": 119,
+      "unknown": 50062,
+      "pooled": 73336,
+      "retained": 956611
+    },
+    "screen-b": {
+      "tables": 3584,
+      "categorical_tables": 130,
+      "categorical_features": 2196,
+      "tables_over_capacity": 0,
+      "columns_over_capacity": 0,
+      "query_cells": 70272,
+      "missing": 0,
+      "unknown": 0,
+      "pooled": 0,
+      "retained": 70272
+    },
+    "nominal-b": {
+      "tables": 3584,
+      "categorical_tables": 2448,
+      "categorical_features": 35353,
+      "tables_over_capacity": 1525,
+      "columns_over_capacity": 5855,
+      "query_cells": 1131296,
+      "missing": 196,
+      "unknown": 52422,
+      "pooled": 75967,
+      "retained": 1002711
+    }
+  }
+}

@@ -1,0 +1,195 @@
+{
+  "revision": "81c70ae4ba00724d02dcd228da6b5b0526c7bf88",
+  "measurement": {
+    "status": "MEASURED",
+    "diagnostic_only": true,
+    "steps": 200,
+    "tables": 800,
+    "query_targets": 819200,
+    "seconds": 179.381686888,
+    "staging_seconds": 40.121295180000004,
+    "tables_per_second": 4.459764058855649,
+    "gpu": "NVIDIA A100-SXM4-80GB",
+    "torch_version": "2.15.0+cu132",
+    "peak_gib": 1.5363554954528809,
+    "schedule_sha256": "89bab71dbbe6af8cbca3a256e2c0fbdc4c5343b804bbbc7de501f2e6d93510ba",
+    "fingerprint": "21a43a5971ed2bf21e8039fe01bd899ec84f6f57060f881eba394d008c388690",
+    "spec": {
+      "mixture": "native,history,nine-wide,equal-weight",
+      "schedule_version": 3,
+      "profile": "small",
+      "task": "shared",
+      "init": "labels",
+      "seed": 36701,
+      "steps": 200,
+      "batch": 4,
+      "context": 3072,
+      "queries": 1024,
+      "lr": 0.0005,
+      "interval": 50,
+      "validation": 64,
+      "observation": "nominal-v1",
+      "checkpoint_activations": true
+    }
+  },
+  "cpu": {
+    "multiclass": {
+      "count": 33,
+      "mean": 0.7283217780517809
+    },
+    "regression": {
+      "count": 26,
+      "mean": 0.9551997414044343
+    },
+    "binary": {
+      "count": 5,
+      "mean": 0.4565076768398285
+    }
+  },
+  "width": 407,
+  "history": [
+    {
+      "step": 0,
+      "tables": 0,
+      "query_targets": 0,
+      "training_loss": null,
+      "training_means": {},
+      "training_counts": {},
+      "metrics": {
+        "multiclass": {
+          "count": 33,
+          "mean": 0.8094285256934889
+        },
+        "regression": {
+          "count": 26,
+          "mean": 1.0009281497406397
+        },
+        "binary": {
+          "count": 5,
+          "mean": 0.49098641872406007
+        }
+      }
+    },
+    {
+      "step": 50,
+      "tables": 200,
+      "query_targets": 204800,
+      "training_loss": 1.1708682072907686,
+      "training_means": {
+        "cross_entropy": 1.6018304780348023,
+        "pinball_per_quantile": 0.295884203052882
+      },
+      "training_counts": {
+        "cross_entropy": 134,
+        "pinball_per_quantile": 66
+      },
+      "metrics": {
+        "multiclass": {
+          "count": 33,
+          "mean": 0.8279976844787598
+        },
+        "regression": {
+          "count": 26,
+          "mean": 0.9983243755162032
+        },
+        "binary": {
+          "count": 5,
+          "mean": 0.47096056342124937
+        }
+      }
+    },
+    {
+      "step": 100,
+      "tables": 400,
+      "query_targets": 409600,
+      "training_loss": 1.091458835527301,
+      "training_means": {
+        "cross_entropy": 1.561505430326687,
+        "pinball_per_quantile": 0.2737065404653549
+      },
+      "training_counts": {
+        "cross_entropy": 127,
+        "pinball_per_quantile": 73
+      },
+      "metrics": {
+        "multiclass": {
+          "count": 33,
+          "mean": 0.7905481493834293
+        },
+        "regression": {
+          "count": 26,
+          "mean": 0.9825954624165253
+        },
+        "binary": {
+          "count": 5,
+          "mean": 0.4856426239013672
+        }
+      }
+    },
+    {
+      "step": 150,
+      "tables": 600,
+      "query_targets": 614400,
+      "training_loss": 0.9954952476918697,
+      "training_means": {
+        "pinball_per_quantile": 0.26267932471516847,
+        "cross_entropy": 1.4542499311813495
+      },
+      "training_counts": {
+        "pinball_per_quantile": 77,
+        "cross_entropy": 123
+      },
+      "metrics": {
+        "multiclass": {
+          "count": 33,
+          "mean": 0.7645323529387965
+        },
+        "regression": {
+          "count": 26,
+          "mean": 0.9675956724401511
+        },
+        "binary": {
+          "count": 5,
+          "mean": 0.4682486951351166
+        }
+      }
+    },
+    {
+      "step": 200,
+      "tables": 800,
+      "query_targets": 819200,
+      "training_loss": 0.8997393049113452,
+      "training_means": {
+        "cross_entropy": 1.3284835137677293,
+        "pinball_per_quantile": 0.26985583757912673
+      },
+      "training_counts": {
+        "cross_entropy": 119,
+        "pinball_per_quantile": 81
+      },
+      "metrics": {
+        "multiclass": {
+          "count": 33,
+          "mean": 0.7283217789548816
+        },
+        "regression": {
+          "count": 26,
+          "mean": 0.9551997414155149
+        },
+        "binary": {
+          "count": 5,
+          "mean": 0.45650768280029297
+        }
+      }
+    }
+  ],
+  "modeled_usd": "1.86519224",
+  "manifest": {
+    "audit.json": "77a47f2db3f75c0b3824077ab9b3a6a22e1f6ef846e874a89c3ce4db75766569",
+    "checkpoint.pt": "a32c89db5964cc92f35b44660faf5c9164c0018b28dd185b481899b97267fc10",
+    "inference.npz": "47338f54ae5714aaa6017027ae547cb54857b9404f8687cdff614f45c2f36d81",
+    "measurement.json": "13a94bb34087f477964e4858f0d81fe858870162485f49457065ac0c4581cfbe",
+    "metrics.jsonl": "134e90842a637211969bc175e90ac4182cc4947b0ae2a64319c1862d123ee894",
+    "schedule.json": "89bab71dbbe6af8cbca3a256e2c0fbdc4c5343b804bbbc7de501f2e6d93510ba"
+  }
+}

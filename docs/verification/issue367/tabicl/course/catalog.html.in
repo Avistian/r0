@@ -1,0 +1,63 @@
+<section class="leaf" id="coverage">
+<div class="kicker"><span>14 · Choosing a challenger</span><span>Only synthetic data</span></div>
+<h2>How much ground does a recipe cover?</h2>
+<p class="intro">Imagine drawing the same number of tables from two training mixtures. Which draw is more likely to contain a close neighbor of a reference problem?</p>
+<ol class="plain">
+<li><strong>Describe the problem.</strong> Use eight summaries of the predictors and four scores from simple models. Two tables can look similar and still favor different prediction rules. Check each description separately and all twelve quantities together.</li>
+<li><strong>Define a neighborhood.</strong> Standardize the coordinates using the reference tables. For each one, the distance to its third nearest other reference sets the radius. Count every candidate at or inside that distance.</li>
+<li><strong>Compare equal draws.</strong> A large pool has more chances to contain a neighbor. Ask how often a fixed number of draws without replacement would include one. We can calculate this exactly.</li>
+</ol>
+<div class="experiment calculator">
+<h3>Draw three tables from eight</h3>
+<label for="hitCount">Tables close to the reference <output id="hitN" for="hitCount">3 of 8</output></label>
+<input id="hitCount" type="range" min="0" max="8" value="3" step="1">
+<div class="hitSet" id="hitSet" aria-hidden="true"></div>
+<div class="comparison" aria-live="polite">
+<div><small>Possible triples</small><b>56</b></div>
+<div><small>Triples with a hit</small><b id="hitTriples">46</b></div>
+<div><small>Chance of a hit</small><b id="hitChance">82.1%</b></div></div>
+<p class="caption" id="hitWhy"></p>
+</div>
+<h3>Apply the same logic across problems</h3>
+<p>For a pool of N tables with h hits, a sample of n misses in C(N − h, n) of the C(N, n) possible draws. Average one minus this fraction over the reference tables. We ran the calculation separately for classification and regression over 32 pairs of historical reference panels.</p>
+<p class="caption">These panels contain 76,800 distinct synthetic tables in total. A different 76,800 tables support a later check. Neither set can establish transfer to real datasets.</p>
+</section>
+<section class="leaf" id="recipes">
+<div class="kicker"><span>15 · Explore the 72 recipes</span><span>3 × 3 × 2 × 2 × 2</span></div>
+<h2>Which challenger earned a run?</h2>
+<p class="intro" id="catalogFinding"></p>
+<div class="recipeControls">
+<label>New graphs<select id="graphShare"><option value="3500">35%</option><option value="5000">50%</option><option value="6500">65%</option></select></label>
+<label>Other sources<select id="sourceShares"><option value="native">30 / 30 / 30 / 10</option><option value="history">36 / 36 / 8 / 20</option><option value="equal">22 / 22 / 22 / 34</option></select></label>
+<label>Width mix<select id="recipeBroad"><option value="0">Standard</option><option value="1">Broad</option></select></label>
+<label>Difficulty<select id="recipeHard"><option value="0">Moderate</option><option value="1">Harder</option></select></label>
+<label>Mask assignment<select id="maskShare"><option value="6">6%</option><option value="28">28%</option></select></label>
+</div>
+<div class="actions"><button type="button" id="bestRecipe">Selected recipe</button><button type="button" id="nextRecipe">Runner-up</button><a href="#admission">Check the thresholds ↓</a></div>
+<p class="caption">The four shares divide the remainder among History, Nine-wide, Native and Equal-weight in that order. Rounding happens within each class count. The mask setting applies before selection, so the final proportion can differ.</p>
+<figure>
+<figcaption><strong id="recipeCaption"></strong><span id="recipeSources"></span></figcaption>
+<table class="numbers tight scoreBreakdown"><thead><tr><th>Component</th><th>Value</th><th>Weight</th><th>Points</th></tr></thead>
+<tbody id="contributions"></tbody>
+<tfoot><tr><th scope="row">Total</th><td></td><td>100%</td><td id="recipeScore"></td></tr></tfoot></table>
+<p class="caption">For the first four terms use the lower of classification and regression. The tenth percentile checks difficult panels. Breadth rewards variety in the training data. Totals use unrounded values.</p>
+</figure>
+<div class="finding" aria-live="polite"><strong id="recipeVerdict"></strong><p id="recipeDistance"></p></div>
+</section>
+<section class="leaf" id="admission">
+<div class="kicker"><span>16 · Inspect the limits</span><span>10,000 tables per recipe</span></div>
+<h2>When is a high score misleading?</h2>
+<p class="intro">A recipe can cover familiar problems while dropping a whole class of useful examples. We checked nine requirements before admitting a challenger.</p>
+<figure>
+<figcaption><strong id="currentRecipe"></strong><span>Number of tables · each row is a separate check</span></figcaption>
+<table class="numbers tight" id="recipeGates">
+<thead><tr><th>Requirement</th><th>Actual</th><th>Limit</th><th>Result</th></tr></thead>
+<tbody id="gateRows"></tbody></table>
+<p class="caption">Narrow means up to four predictors. Wide means more than 64. The useful count uses the smallest of the three task counts. Replacements use the fewest differences from any fixed alternative. The two upper limits constrain easy one-split binary tasks and regressions with only two distinct targets.</p>
+</figure>
+<h3>How sensitive is the original choice?</h3>
+<p id="weightSensitivity"></p>
+<p class="caption">These checks retain the exclusions. None changes the recorded recipe. A high coverage score earns a training run. Only the subsequent development study tests how well it transfers.</p>
+<aside class="exercise"><h3>Try a controlled change</h3>
+<p>Start from the <a href="#recipes">selected recipe</a> and change only the mask assignment. Check the actual number of tables with missing values and the score. Why might the measured share of missing tables differ from the percentage you chose?</p></aside>
+</section>

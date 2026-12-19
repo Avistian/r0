@@ -1,0 +1,23 @@
+.hitSet{display:grid;grid-template-columns:repeat(8,1fr);gap:.5rem;margin:.5rem 0 1rem}
+.hitSet span{background:var(--shade);padding:.6rem 0;color:var(--quiet);text-align:center;font:550 1.15rem var(--mono)}
+.hitSet .hit{color:var(--teal);background:var(--mint)}
+.recipeControls{display:flex;flex-wrap:wrap;gap:.72rem 1rem;margin:1.55rem 0 1rem}
+.recipeControls label{flex:1 1 8rem;min-width:0}
+.recipeControls label:nth-child(2){flex-basis:11rem}
+.recipeControls select{width:100%;min-width:0}
+#recipes .actions{justify-content:flex-start}
+#recipes .actions a{margin-left:auto}
+#recipeScore{color:var(--teal);font-weight:650}
+#recipeGates [data-accent] td:last-child{font-weight:650;color:var(--orange)}
+#recipeGates thead th,.scoreBreakdown thead th{white-space:nowrap}
+@media(max-width:570px){
+  #recipes .actions a{margin-left:0}
+  .recipeControls label{flex-basis:10rem}
+  .recipeControls label:nth-child(2){flex-basis:12rem}
+  .hitSet{gap:.22rem}
+}
+@media print{
+  .recipeControls,#recipes .actions,#coverage input{display:none}
+  #recipes .finding{break-inside:avoid}
+  #admission .exercise{margin-top:1rem}
+}

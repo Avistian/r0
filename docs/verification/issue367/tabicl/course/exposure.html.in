@@ -1,0 +1,50 @@
+<section class="leaf" id="reach">
+<div class="kicker"><span>16A · Check the training inputs</span><span>What the model saw</span></div>
+<h2>Did the missing cases reach training?</h2>
+<p class="intro">A rare class in a table of 3,072 labeled rows can have a different frequency in each of the four 768-row supports. We counted what went into every training view.</p>
+<div class="actions compareControls">
+<label>Training recipe<select id="observeFor"></select></label>
+<label>Task<select id="observeTask"><option value="binary">Binary</option><option value="multiclass">Multiclass</option><option value="regression">Regression</option></select></label>
+</div>
+<figure>
+<figcaption><strong id="observeTitle"></strong><span>Focus recipe, original control and development datasets</span></figcaption>
+<table class="numbers tight"><thead><tr><th>Characteristic</th><th>Focus</th><th>Control</th><th>Dev.</th></tr></thead><tbody id="exposureRows"></tbody></table>
+<p class="caption">The denominator is the first row. The categorical column share uses the number of input columns. A wide table has over 64 inputs. Minority frequency uses only labeled rows. Missing values and previously unseen levels can occur in queries.</p>
+</figure>
+<div class="finding" aria-live="polite"><strong id="reachTitle"></strong><p id="reachNote"></p></div>
+<p class="small">The control combines two physical draws. Each corrected recipe uses one draw in two training orders, counted once. Development datasets have varying context lengths. Counts of observed levels depend on sample size. These proportions help us find omissions. Matching them exactly could overfit a small panel.</p>
+</section>
+<section class="leaf" id="anchors">
+<div class="kicker"><span>16B · Check the search</span><span>After fixing all four draws</span></div>
+<h2>What did the search miss?</h2>
+<figure>
+<figcaption><strong>Coverage on a second set of 32 panels</strong><span>Mean share of neighborhoods hit · higher means more overlap</span></figcaption>
+<table class="numbers tight"><thead><tr><th>Training recipe</th><th>Class.</th><th>Reg.</th><th>Real inputs</th></tr></thead><tbody id="anchorRows"></tbody></table>
+<p class="caption">The first two columns use eight feature statistics from historical synthetic anchors. The last uses only the input columns of the 48 development datasets. It measures similarity before observing predictions. The control averages two draws. The 32 panels here are separate from the 32 used to select the challenger.</p>
+</figure>
+<p id="anchorCaution"></p>
+<h3>Did the difficulty estimates repeat?</h3>
+<div class="actions compareControls"><label>Selected population<select id="stableFor"></select></label></div>
+<figure>
+<figcaption><strong id="stabilityTitle"></strong><span>Confirmed on the third sample / selected using the first two</span></figcaption>
+<table class="numbers tight"><thead><tr><th>Task</th><th>Useful range</th><th>Hard range</th></tr></thead><tbody id="recheckRows"></tbody></table>
+<p class="caption">Each table supplies three disjoint samples from its labeled rows. A small boosted tree predicts withheld labels within each sample. The useful range is a 2–98% reduction in loss against a constant. Hard examples form the subset from 2% up to, but excluding, 15%. We required both initial checks to fall in the range. The third check had no vote in selection.</p>
+</figure>
+<p id="repeatNote" aria-live="polite"></p>
+</section>
+<section class="leaf" id="support">
+<div class="kicker"><span>16C · Audit the coverage test</span><span>Abundance and absence</span></div>
+<h2>Is the example missing or rare?</h2>
+<p class="intro" id="floorNote"></p>
+<div class="actions compareControls"><label>Training population<select id="reachRecipe"></select></label></div>
+<figure>
+<figcaption><strong id="poolTitle"></strong><span>What accounts for 100% of the historical neighborhoods?</span></figcaption>
+<div id="poolBars"></div>
+<table class="numbers tight"><thead><tr><th>Neighborhood</th><th>Class.</th><th>Reg.</th></tr></thead><tbody id="poolRates"></tbody></table>
+<p class="caption">Fix the historical anchors and their radii. For each neighborhood, compute the chance of a hit when drawing the same number of examples as the reference. Then check every eligible training example. Only a neighborhood with zero neighbors in that full set counts as empty.</p>
+</figure>
+<div class="finding" aria-live="polite"><strong id="poolSummary"></strong><p id="poolExample"></p></div>
+<h3>What would this test overlook?</h3>
+<p id="poolLimits"></p>
+<p class="small">For the next generator, reserve enough ordinary complete tables alongside the targeted cases. Measure how often examples occur as well as whether any exist. Predictive skill on the same queries is the test of whether a different mix helped the learner.</p>
+</section>

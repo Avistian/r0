@@ -1,0 +1,27 @@
+{
+  "log": "d8f631e27c0f00e8aae14fec253768bf65eb5734ce1738a47d99330acbfbdbc0",
+  "modes": {
+    "expanded": {
+      "file": "1d2a38c27dbecde514a70e019324334b3879f1c2e641b63bb193244f3d3d5036",
+      "rejected": {
+        "lost_width": 1,
+        "minority_outside_range": 1,
+        "missing_context_class": 2,
+        "nonfinite_graph": 2,
+        "repeated_before_mask": 3,
+        "unpredictable": 3
+      }
+    },
+    "reference": {
+      "file": "be1cbb14a4a46aaf0e1b29c5d6c334c6609edcd7a64a41e467ee158ada8b6b33",
+      "rejected": {
+        "lost_width": 2,
+        "minority_outside_range": 1,
+        "missing_context_class": 2,
+        "repeated_before_mask": 1,
+        "unpredictable": 2
+      }
+    }
+  },
+  "smoke": true
+}

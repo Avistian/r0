@@ -1,0 +1,5 @@
+condition,start,step,initial_equal,timing,staging_seconds,seconds,peak_gib
+v2-context-fixed-a,0,2500,True,measurement,36.176060946999996,1210.567578766,9.064557552337646
+v2-context-fixed-b,0,2500,True,measurement,33.93613392,1337.7455531350001,9.04530382156372
+v2-context-varied-a,0,2500,True,measurement,34.468943199,1513.73038317,27.15595293045044
+v2-context-varied-b,0,2500,True,measurement,33.591316505,1619.854046272,26.357178211212158

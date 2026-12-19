@@ -1,0 +1,19 @@
+<section class="leaf" id="imbalance">
+<div class="kicker"><span>13 · Diagnosis</span><span>16 imbalanced binary datasets</span></div>
+<h2>Which cases did we miss?</h2>
+<p class="intro">On 16 datasets, one class accounts for less than 20% of the labeled rows. How often does the model recognize it?</p>
+<figure>
+<figcaption><strong>Share of correct predictions</strong><span>Mean across 16 datasets, by true class</span></figcaption>
+<table class="numbers tight"><thead><tr><th>Measure</th><th>Control</th><th>Released</th><th>Change*</th></tr></thead><tbody id="recallScores"></tbody></table>
+<p class="caption">*Control minus released TabICLv2, in percentage points. Each dataset has equal weight.</p>
+</figure>
+<p>The original model averaged 92% accuracy. Yet for every 100 minority cases it missed about 84, compared with one miss per 100 majority cases.</p>
+<figure>
+<figcaption><strong>Difference in recall by class</strong><span>Percentage points · paired 95% intervals</span></figcaption>
+<div id="recallIntervals"></div>
+<p class="caption">Resample 16 datasets with replacement 10,000 times. Keep both seeds and the reference together. These intervals have no adjustment for multiple comparisons.</p>
+</figure>
+<aside class="exercise"><h3>Would changing the decision threshold be enough?</h3>
+<p>Lowering the threshold for the rare class can recover more cases at the cost of more false alarms. It leaves the ranking of predictions unchanged. Even that ranking differs. The area under the ROC curve was <b id="aucControl"></b> for the control and <b id="aucOfficial"></b> for the released predictor.</p>
+<p>We keep the threshold fixed and train on more imbalanced examples. Several other features change too, so any gain would need a separate test to isolate the cause.</p></aside>
+</section>

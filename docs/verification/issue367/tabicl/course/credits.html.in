@@ -1,0 +1,31 @@
+<section class="leaf" id="operations">
+<div class="kicker"><span>Appendix A · Operations</span><span>What to do when a run fails</span></div>
+<h2>Locate the last completed stage</h2>
+<p class="intro">A silent worker, a slow input check and an interrupted training run require different remedies. Stage logs, retained checkpoints and an independent replay make the distinction visible.</p>
+<dl class="terms">
+<dt>Empty benchmark</dt><dd>A 2,100-second timeout left no training folder. A compiler stall was a plausible explanation. There was no traceback to prove it. We bounded the optional benchmark and preserved partial rows.</dd>
+<dt>High GPU memory</dt><dd>The earlier 4,096-row, 256-feature benchmark used 61.42 GiB for a batch of four. Larger batches ran out of memory. For the later training study a view has 1,024 rows, with smaller, variable widths.</dd>
+<dt>Long verification</dt><dd>Reading 10,000 individual files through a mounted volume consumed minutes. The corrected graph workflow checks complete inputs locally, pins the archive, verifies its bytes on staging and rechecks the schedule.</dd>
+<dt>Lost connection</dt><dd>A polling deadline can expire while the worker is healthy. Retain the call identifier. Poll or recover the existing call before considering a new launch.</dd>
+<dt>Host memory</dt><dd>An earlier compiled pilot took 193 seconds for its first update and then exceeded a 16 GiB host limit. Peak GPU allocation was only 2.21 GiB at that point. The pilot switched to eager execution.</dd>
+<dt>Interrupted run</dt><dd>Verify the last durable step, model, optimizer and history. Resume from that exact state. If only step zero survived, use the same verified initial weights and training schedule.</dd>
+</dl>
+<div class="finding"><strong>Account for failures too</strong><p>The first six long comparisons reserved $55.59 in total. The corrected graph pair used six reservations, including two interruptions. Each attempt reserved under $2. A gross reservation is the maximum set aside for the attempt. Actual charges can arrive later.</p></div>
+</section>
+<section class="leaf" id="sources">
+<div class="kicker"><span>Appendix B · Reproduction</span><span>Instructor notes</span></div>
+<h2>Rebuild the chain of evidence</h2>
+<p>Use the project verification directory <code>docs/verification/issue367/tabicl</code>. Each guide describes the required local inputs, scripts and provenance. Private prediction files and real datasets stay outside the code repository.</p>
+<ol class="plain">
+<li><strong>Start from the reference.</strong> Follow <code>released.md</code> for the isolated TabICL 2.2.1 package and both released checkpoints. Use one estimator per task. The package uses its own preprocessing and temperature 0.9. The fresh runs use r0 preprocessing and temperature 1.</li>
+<li><strong>Build training inputs.</strong> Use <code>origins.md</code>, <code>graph-training.md</code> and <code>matched-inputs.md</code>. Keep the rejected proposals and the address of every requested slot. Blocks 86–93 supply the original training sources. Block 94 supplies synthetic validation. Keep block 95 aside.</li>
+<li><strong>Fix the design.</strong> Follow <code>matched-search.md</code> and <code>matched-plan.md</code>. Store the index digests, the 72-row search ledger and the schedule digest for each seed. Check decoded tables and all four training views before launch.</li>
+<li><strong>Verify the run.</strong> Use <code>replay-windows.md</code>, <code>verify_capacity.py</code> and <code>scale_learning.py</code>. Match initial weights, each reservation and parent checkpoint, batch counts and CPU validation replays.</li>
+<li><strong>Recompute the evidence.</strong> Match saved predictions to the dataset, split, query IDs and class order. The initial comparison uses <code>screen_mixtures.py</code>. The six-condition analysis uses <code>matched_scores.py</code> and <code>matched_rank.py</code>.</li>
+<li><strong>Try an offline prediction.</strong> Extract the inference archive in its own directory, verify its checksums and run <code>python predict.py --weights . --input binary.json</code>. The worked example uses the original seed A model so it remains reproducible when the recommended recipe changes.</li>
+</ol>
+<h3>Sources and boundaries</h3>
+<p class="small"><a href="https://arxiv.org/html/2602.11139v1#S7">TabICLv2 paper</a> · <a href="https://arxiv.org/html/2602.11139v1#A2.SS1">Training stages</a> · <a href="https://arxiv.org/html/2602.11139v1#A5">Generation details</a> · <a href="https://github.com/soda-inria/tabicl/blob/0dbff3ec8fc68c123c87af77b0ea8b25cd2d23f3/src/tabicl/prior/_graph_scm.py#L115-L152">Graph sampler</a> · <a href="https://huggingface.co/jingang/TabICL/tree/4dcd344ece2c00be9e831fdd35bed57b5ad83e19">Checkpoint revision</a></p>
+<p class="small">The local experiment is smaller than the published pretraining run. The 48 datasets are for development. The protected reporting panel, the separate operator gate and any Mitra comparison are outside these results.</p>
+<details class="evidence"><summary>Inspect the source hashes for the opening experiments</summary><div id="files"></div></details>
+</section>

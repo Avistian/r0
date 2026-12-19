@@ -1,0 +1,113 @@
+"""Attention for the clean-room TabICLv2 implementation (Qu et al., §3 and Appendix A)."""
+
+import math
+
+import torch
+from torch import nn
+from torch.nn import functional as F
+
+from .layers import Linear, parameter
+
+
+class QueryScale(nn.Module):
+    """QASSMax scales projected queries before ordinary scaled dot-product attention."""
+
+    def __init__(self, width: int, heads: int, rng: torch.Generator) -> None:
+        super().__init__()
+        dim = width // heads
+        first, last = Linear(1, 64, rng), Linear(64, width, rng)
+        gate_in, gate_out = Linear(dim, 64, rng), Linear(64, dim, rng)
+        self.base = nn.Sequential(first, nn.GELU(), last)
+        self.gate = nn.Sequential(gate_in, nn.GELU(), gate_out)
+        # Start near ordinary attention while retaining a nonzero length gradient.
+        with torch.no_grad():
+            last.weight.mul_(0.025)
+            last.bias.fill_(1)
+            gate_out.weight.zero_()
+            gate_out.bias.zero_()
+
+    def forward(self, query: torch.Tensor, length: int) -> torch.Tensor:
+        length_feature = query.new_tensor([math.log(length)])
+        base = self.base(length_feature).reshape(query.size(-3), 1, query.size(-1))
+        return query * base * (1 + self.gate(query).tanh())
+
+
+def rotate(x: torch.Tensor, *, v2_layout: bool = False) -> torch.Tensor:
+    """Apply RoPE along the feature sequence including the four leading CLS positions."""
+    dim = x.size(-1)
+    base = 100000.0 if v2_layout else 10000.0
+    frequency = base ** (-torch.arange(0, dim, 2, device=x.device).float() / dim)
+    phase = torch.outer(torch.arange(x.size(-2), device=x.device).float(), frequency)
+    sine, cosine = phase.sin().to(x.dtype), phase.cos().to(x.dtype)
+    if v2_layout:
+        # The published checkpoints pair the first half with the second half.
+        left, right = x.chunk(2, dim=-1)
+        return torch.cat((left * cosine - right * sine, left * sine + right * cosine), -1)
+    real, imag = x[..., ::2], x[..., 1::2]
+    return torch.stack((real * cosine - imag * sine, real * sine + imag * cosine), -1).flatten(-2)
+
+
+class Block(nn.Module):
+    """Pre-norm transformer with independent receivers and a restricted key/value source."""
+
+    def __init__(
+        self,
+        width: int,
+        heads: int,
+        bias: bool,
+        rng: torch.Generator,
+        *,
+        scalable: bool = False,
+        rotary: bool = False,
+        v2_layout: bool = False,
+    ) -> None:
+        super().__init__()
+        self.heads = heads
+        self.rotary = rotary
+        self.v2_layout = v2_layout
+        self.norm = nn.LayerNorm(width, bias=bias)
+        self.q = Linear(width, width, rng)
+        self.k = Linear(width, width, rng)
+        self.v = Linear(width, width, rng)
+        self.scale = QueryScale(width, heads, rng) if scalable else None
+        self.out = Linear(width, width, rng)
+        self.ff = nn.Sequential(
+            nn.LayerNorm(width, bias=bias),
+            Linear(width, 2 * width, rng),
+            nn.GELU(),
+            Linear(2 * width, width, rng),
+        )
+
+    def split(self, x: torch.Tensor) -> torch.Tensor:
+        return x.reshape(*x.shape[:-1], self.heads, -1).transpose(-3, -2)
+
+    def forward(
+        self, x: torch.Tensor, source: torch.Tensor | None = None, *, context: int | None = None
+    ) -> torch.Tensor:
+        normalized = self.norm(x)
+        keys = normalized if source is None else self.norm(source)
+        if context is not None:
+            keys = keys[..., :context, :]
+        q, k, v = self.split(self.q(normalized)), self.split(self.k(keys)), self.split(self.v(keys))
+        if self.rotary:
+            q, k = rotate(q, v2_layout=self.v2_layout), rotate(k, v2_layout=self.v2_layout)
+        if self.scale is not None:
+            q = self.scale(q, k.size(-2))
+        value = F.scaled_dot_product_attention(q, k, v)
+        x = x + self.out(value.transpose(-3, -2).flatten(-2))
+        return x + self.ff(x)
+
+
+class InducedColumn(nn.Module):
+    def __init__(
+        self, width: int, heads: int, count: int, bias: bool, rng: torch.Generator
+    ) -> None:
+        super().__init__()
+        self.inducing = parameter((count, width), rng)
+        self.summarize = Block(width, heads, bias, rng, scalable=True)
+        self.broadcast = Block(width, heads, bias, rng)
+
+    def forward(self, columns: torch.Tensor, context: int) -> torch.Tensor:
+        queries = self.inducing.expand(columns.size(0), -1, -1)
+        summary = self.summarize(queries, columns[:, :context])
+        return self.broadcast(columns, summary)

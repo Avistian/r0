@@ -1,0 +1,65 @@
+<section class="leaf" id="stages">
+<div class="kicker"><span>09 · Learning</span><span>Follow the same optimizer run</span></div>
+<h2>Did the transformer learn?</h2>
+<p class="intro">Track one 10,000-update schedule from its initial weights. A separate 2,500-update run has a different learning-rate horizon and cannot serve as its first checkpoint.</p>
+<figure>
+<div class="plot-title"><h3>Skill on the four-source control</h3>
+<label>Task<select id="curveTask"><option value="macro">Task mean</option><option value="binary">Binary</option><option value="multiclass">Multiclass</option><option value="regression">Regression</option></select></label></div>
+<p class="key"><span class="dot teal">Development A</span><span class="dot blue">Development B</span><span class="dashed">Balanced synthetic mean</span></p>
+<div id="trajectory" class="chart"></div>
+<table class="numbers tight"><thead><tr><th>Updates</th><th>Real A</th><th>Real B</th><th>Synthetic mean</th></tr></thead><tbody id="curveTable"></tbody></table>
+<figcaption class="caption" id="curveNote" aria-live="polite"></figcaption>
+</figure>
+<p>The real score improved by <b>0.06038</b> between 2,500 and 10,000 updates on average. Its paired 95% interval was [0.03819, 0.08683]. The final quarter gained 0.00363. The learning rate approached zero at the end, so this alone cannot establish what happens with a longer schedule.</p>
+<div class="finding"><strong>Enough signal to screen mixtures</strong><p>At the endpoint the control beat a linear baseline by .05037 [+.02686, +.07491] and five nearest neighbors by .09363 [+.06136, +.13156]. It still trailed the diagnostic tree and the released predictor.</p></div>
+</section>
+<section class="leaf" id="first">
+<div class="kicker"><span>10 · The first comparison</span><span>Three populations × two seeds</span></div>
+<h2>Stopping halfway reverses the order</h2>
+<p class="intro">At 5,000 updates both alternatives led the original control. By the planned endpoint both were behind. That is why the checkpoint belongs in the plan.</p>
+<table class="numbers">
+<thead><tr><th>Mean skill</th><th>2,500</th><th>5,000</th><th>7,500</th><th>10,000</th></tr></thead>
+<tbody id="firstScores"></tbody>
+</table>
+<p class="caption">The control allocated 2,500 tables to each of four sources. The Native-heavy arm moved 2,000 tables from Equal-weight to Native. The third used 5,000 each from History and Nine-wide.</p>
+<figure>
+<figcaption><strong>Final change from the original control</strong><span>Points show mean changes. Whiskers cover the two planned comparisons.</span></figcaption>
+<div id="firstIntervals"></div>
+<p class="caption">10,000 paired dataset resamples, stratified by task. Each interval has 97.5% nominal coverage to control the family of two comparisons at 95%. Neither lower endpoint clears zero.</p>
+</figure>
+<h3>A stronger synthetic score can point the wrong way</h3>
+<p>History + Nine-wide gained .01695 on a separate 192-table synthetic check, with a paired interval of [+.01093, +.02302]. Its real development estimate fell by .00929. The synthetic measure rewards problems like those in its own distribution. It cannot replace checking transfer.</p>
+<aside class="exercise"><h3>Check another explanation</h3><p>We excluded 1,726 real queries whose features exactly matched a labeled row and rescored all 48 datasets. The gap between released and control moved from .08924 to .08892. Exact matches during evaluation explain little of that gap.</p></aside>
+</section>
+<section class="leaf" id="breadth">
+<div class="kicker"><span>11 · Coverage</span><span>Choose an additional challenger</span></div>
+<h2>Which problems are we missing?</h2>
+<p class="intro">The new graphs fixed the task balance and feature types. None had missing values or more than 64 inputs. Eleven of the 48 development datasets have missing values and seven are wider than 64.</p>
+<table class="numbers"><thead><tr><th>Measured hit rates</th><th>Class.</th><th>Reg.</th><th>Real inputs</th></tr></thead>
+<tbody><tr><th>Original control A</th><td>.837</td><td>.826</td><td>.600</td></tr>
+<tr><th>Original control B</th><td>.843</td><td>.841</td><td>.596</td></tr>
+<tr><th>New graph population</th><td>.644</td><td>.684</td><td>.648</td></tr></tbody></table>
+<p class="caption">The first two columns compare with historical synthetic anchors. The last measures the presence of a nearby synthetic example for features of a real context. All three are averages over 32 historical panels. None is a prediction score.</p>
+<h3>Make more candidates where the bank is thin</h3>
+<p>We verified 480 new tables, including 240 with missingness, 120 narrow and 120 wide. Half of the scheduled mask patterns use independent missing cells. The other pattern depends on the rank of an observed feature. We also assigned 768 additional rare-class requests and 512 wide multiclass or regression requests.</p>
+<h3>Design 72 alternatives using synthetic evidence</h3>
+<p>Cross three graph shares (35%, 50%, 65%) and three distributions over the other sources with two breadth preferences, two difficulty settings and two mask rates (6%, 28%). Compare neighborhoods of shape statistics, model behavior and both together, on 32 different historical panel pairs reserved for discovery.</p>
+<aside class="exercise"><h3>How many different problems are available?</h3><p>The older banks contained 20,920 eligible records. History and Nine-wide shared 2,845 underlying problems. Assigning each shared problem to one source leaves <b>18,075 distinct problems</b>. Masking a copy changes what the learner sees without adding another source.</p></aside>
+</section>
+<section class="leaf" id="match">
+<div class="kicker"><span>12 · Matched training</span><span>Change the source in a fixed slot</span></div>
+<h2>Make the comparison fairer</h2>
+<p class="intro">Changing a source can change which predictor gets an update. We fixed the task, class count, output permutation, view number and position of every training example across the corrected schedules.</p>
+<figure>
+<figcaption><strong>Physical tables in the three matched blends</strong><span>Each row totals 10,000. The same 5,000 new graphs appear in all three blends.</span></figcaption>
+<div id="allocations"></div>
+<table class="numbers tight"><thead><tr><th>Source</th><th>Matched equal</th><th>Native-heavy</th><th>History + Nine</th></tr></thead>
+<tbody id="sourcesTable"></tbody></table>
+</figure>
+<p>The remaining roles let us change exactly 1,000 tables from matched equal to Native-heavy and 2,500 from matched equal to History + Nine-wide. Some switched sources still differ in their feature distributions.</p>
+<h3>Match each substitution without replacement</h3>
+<p>Require identical task, class count and presence of categorical predictors. Minimize a weighted distance in log width, fraction categorical, estimated difficulty, minority share and missingness. Keep repeated sources in the same slot. Never train on both an original and its masked copy in the same population.</p>
+<h3>Do simple problems stay simple?</h3>
+<p>Split the 3,072 labeled rows into three disjoint samples. Within each, fit a small predictor on 614 rows and score the other 410. Use the first two samples to flag unusually easy binary tasks and to favor difficult examples with reproducible signal. Reserve the third for a stability check.</p>
+<p class="caption">The third sample belongs to the same table and all labeled rows contributed to basic integrity checks. Its role is to measure repeatability within a source. The 1,024 query targets remain outside the selection process.</p>
+</section>

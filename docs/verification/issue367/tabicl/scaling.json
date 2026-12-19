@@ -1,0 +1,346 @@
+{
+  "cpu": {
+    "final": {
+      "binary": {
+        "count": 5,
+        "mean": 0.49903724789619447
+      },
+      "multiclass": {
+        "count": 33,
+        "mean": 0.8456978563106421
+      },
+      "regression": {
+        "count": 26,
+        "mean": 1.0149177562206528
+      }
+    },
+    "fingerprint": "9140db28363e01cac8ca1b0056cc2762225c74ac7d882e57dbbd85f613040871",
+    "initial": {
+      "binary": {
+        "count": 5,
+        "mean": 0.5160780727863312
+      },
+      "multiclass": {
+        "count": 33,
+        "mean": 0.8540517308495261
+      },
+      "regression": {
+        "count": 26,
+        "mean": 1.0168864010429368
+      }
+    },
+    "parameters": 241017,
+    "schedule_sha256": "d33e21fa6007883469e85f19062f0e0af20f4583b5280e0dc05e9df0201842d6",
+    "shuffles": {
+      "binary": {
+        "aligned": 0.49903724789619447,
+        "aligned_wins": 3,
+        "constant": 0.48185763888888894,
+        "count": 5,
+        "shuffled": 0.5013107895851135
+      },
+      "multiclass": {
+        "aligned": 0.8456978563106421,
+        "aligned_wins": 22,
+        "constant": 0.8077585753367004,
+        "count": 33,
+        "shuffled": 0.8459082920141894
+      },
+      "regression": {
+        "aligned": 1.0149177562206528,
+        "aligned_wins": 14,
+        "constant": 1.0153907855939432,
+        "count": 26,
+        "shuffled": 1.0149643549641856
+      }
+    },
+    "steps": 128,
+    "training_counts": {
+      "equal-weight": 128,
+      "history": 128,
+      "native": 128,
+      "nine-wide": 128
+    }
+  },
+  "cpu-768": {
+    "final": {
+      "binary": {
+        "count": 5,
+        "mean": 0.41870454549789426
+      },
+      "multiclass": {
+        "count": 33,
+        "mean": 0.8345192472139994
+      },
+      "regression": {
+        "count": 26,
+        "mean": 0.8051042456086221
+      }
+    },
+    "fingerprint": "a694b20f5dbf2e076732891a00eb87e9a8cfbc58441ded97a7a2d82dd299ebc6",
+    "initial": {
+      "binary": {
+        "count": 5,
+        "mean": 0.5160780727863312
+      },
+      "multiclass": {
+        "count": 33,
+        "mean": 0.8540517308495261
+      },
+      "regression": {
+        "count": 26,
+        "mean": 1.0168864010429368
+      }
+    },
+    "parameters": 241017,
+    "schedule_sha256": "67bc4dcbca708a6a48372e7495f449fee04eac97e06e5b2d8ff99a36e92aae9d",
+    "shuffles": {
+      "binary": {
+        "aligned": 0.41870454549789426,
+        "aligned_wins": 4,
+        "constant": 0.48185763888888894,
+        "count": 5,
+        "shuffled": 0.5225219488143921
+      },
+      "multiclass": {
+        "aligned": 0.8345192472139994,
+        "aligned_wins": 27,
+        "constant": 0.8077585753367004,
+        "count": 33,
+        "shuffled": 0.8685444334540705
+      },
+      "regression": {
+        "aligned": 0.8051042456086221,
+        "aligned_wins": 23,
+        "constant": 1.0153907855939432,
+        "count": 26,
+        "shuffled": 1.0393519979169812
+      }
+    },
+    "steps": 768,
+    "training_counts": {
+      "equal-weight": 768,
+      "history": 768,
+      "native": 768,
+      "nine-wide": 768
+    }
+  },
+  "medium": {
+    "final": {
+      "binary": {
+        "count": 5,
+        "mean": 0.5046153426170349
+      },
+      "multiclass": {
+        "count": 33,
+        "mean": 0.8678853584058357
+      },
+      "regression": {
+        "count": 26,
+        "mean": 1.0171576893123957
+      }
+    },
+    "fingerprint": "723ce72cb4efb1870c3e84b5a6b0917de78142347e8d260bfa5a7534ecc3a57a",
+    "initial": {
+      "binary": {
+        "count": 5,
+        "mean": 0.5508938074111939
+      },
+      "multiclass": {
+        "count": 33,
+        "mean": 0.8793678500435569
+      },
+      "regression": {
+        "count": 26,
+        "mean": 1.0158888462297684
+      }
+    },
+    "parameters": 8190949,
+    "schedule_sha256": "d33e21fa6007883469e85f19062f0e0af20f4583b5280e0dc05e9df0201842d6",
+    "shuffles": {
+      "binary": {
+        "aligned": 0.5046153426170349,
+        "aligned_wins": 1,
+        "constant": 0.48185763888888894,
+        "count": 5,
+        "shuffled": 0.5046038766702016
+      },
+      "multiclass": {
+        "aligned": 0.8678853584058357,
+        "aligned_wins": 20,
+        "constant": 0.8077585753367004,
+        "count": 33,
+        "shuffled": 0.8678888961522266
+      },
+      "regression": {
+        "aligned": 1.0171576893123957,
+        "aligned_wins": 18,
+        "constant": 1.0153907855939432,
+        "count": 26,
+        "shuffled": 1.0171639274724702
+      }
+    },
+    "steps": 128,
+    "training_counts": {
+      "equal-weight": 128,
+      "history": 128,
+      "native": 128,
+      "nine-wide": 128
+    }
+  },
+  "paper-1024": {
+    "final": {
+      "multiclass": {
+        "count": 3,
+        "mean": 0.9052982330322266
+      },
+      "regression": {
+        "count": 1,
+        "mean": 1.0388540743434107
+      }
+    },
+    "fingerprint": "96598ac9871f081eaa3fcafc97657357b32995f83801bb83f4163c00c9f81ba0",
+    "initial": {
+      "multiclass": {
+        "count": 3,
+        "mean": 0.7976650396982828
+      },
+      "regression": {
+        "count": 1,
+        "mean": 1.0352666347963744
+      }
+    },
+    "parameters": 29102177,
+    "schedule_sha256": "a8a6290b5f73f85454e7906a3af11334ff1949508b3ca6cb794f222519254ae7",
+    "steps": 2,
+    "training_counts": {
+      "native": 2
+    }
+  },
+  "small": {
+    "final": {
+      "binary": {
+        "count": 5,
+        "mean": 0.5504230618476867
+      },
+      "multiclass": {
+        "count": 33,
+        "mean": 0.8616879708839186
+      },
+      "regression": {
+        "count": 26,
+        "mean": 1.0155396804440702
+      }
+    },
+    "fingerprint": "f101313e3aa30097a15ce167c88b956bf6adfe3c777328d3e6414ba5c98ac24b",
+    "initial": {
+      "binary": {
+        "count": 5,
+        "mean": 0.5716558456420898
+      },
+      "multiclass": {
+        "count": 33,
+        "mean": 0.882934185591611
+      },
+      "regression": {
+        "count": 26,
+        "mean": 1.0172136684784767
+      }
+    },
+    "parameters": 1930537,
+    "schedule_sha256": "d33e21fa6007883469e85f19062f0e0af20f4583b5280e0dc05e9df0201842d6",
+    "shuffles": {
+      "binary": {
+        "aligned": 0.5504230618476867,
+        "aligned_wins": 4,
+        "constant": 0.48185763888888894,
+        "count": 5,
+        "shuffled": 0.5528636912504832
+      },
+      "multiclass": {
+        "aligned": 0.8616879708839186,
+        "aligned_wins": 18,
+        "constant": 0.8077585753367004,
+        "count": 33,
+        "shuffled": 0.8616251066477612
+      },
+      "regression": {
+        "aligned": 1.0155396804440702,
+        "aligned_wins": 13,
+        "constant": 1.0153907855939432,
+        "count": 26,
+        "shuffled": 1.0156558628552685
+      }
+    },
+    "steps": 128,
+    "training_counts": {
+      "equal-weight": 128,
+      "history": 128,
+      "native": 128,
+      "nine-wide": 128
+    }
+  },
+  "small-768": {
+    "final": {
+      "binary": {
+        "count": 5,
+        "mean": 0.47482571601867674
+      },
+      "multiclass": {
+        "count": 33,
+        "mean": 0.8435770580262849
+      },
+      "regression": {
+        "count": 26,
+        "mean": 1.0095040032902363
+      }
+    },
+    "fingerprint": "b120ff3d33cb5b0959b9547635c7d9ac9852e9cacaa350a1fdd9eabf1203bfd6",
+    "initial": {
+      "binary": {
+        "count": 5,
+        "mean": 0.5716558456420898
+      },
+      "multiclass": {
+        "count": 33,
+        "mean": 0.882934185591611
+      },
+      "regression": {
+        "count": 26,
+        "mean": 1.0172136684784767
+      }
+    },
+    "parameters": 1930537,
+    "schedule_sha256": "67bc4dcbca708a6a48372e7495f449fee04eac97e06e5b2d8ff99a36e92aae9d",
+    "shuffles": {
+      "binary": {
+        "aligned": 0.47482571601867674,
+        "aligned_wins": 4,
+        "constant": 0.48185763888888894,
+        "count": 5,
+        "shuffled": 0.47743077874183654
+      },
+      "multiclass": {
+        "aligned": 0.8435770580262849,
+        "aligned_wins": 18,
+        "constant": 0.8077585753367004,
+        "count": 33,
+        "shuffled": 0.8429652127352628
+      },
+      "regression": {
+        "aligned": 1.0095040032902363,
+        "aligned_wins": 25,
+        "constant": 1.0153907855939432,
+        "count": 26,
+        "shuffled": 1.0141292727465838
+      }
+    },
+    "steps": 768,
+    "training_counts": {
+      "equal-weight": 768,
+      "history": 768,
+      "native": 768,
+      "nine-wide": 768
+    }
+  }
+}

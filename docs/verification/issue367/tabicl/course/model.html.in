@@ -1,0 +1,75 @@
+<section class="leaf" id="architecture">
+<div class="kicker"><span>03 · Model</span><span>Follow one forward pass</span></div>
+<h2>How a table becomes a prediction</h2>
+<p class="intro">There are two independently trained models with 56,097,233 parameters in total. The task selects the classifier or the regressor. Each query uses one of them.</p>
+<figure class="pipeline">
+<div class="stage">
+<svg viewBox="0 0 202 142" role="img" aria-label="A highlighted column beside labeled context rows and blank query labels.">
+<g transform="matrix(1 .24 -.48 .76 66 7)" stroke="var(--edge)" stroke-width="1">
+<path fill="var(--shade)" d="M0 128h108l3 4H3Z M108 0l3 4v128l-3-4Z"/>
+<rect width="108" height="128" fill="var(--paper)"/>
+<path fill="var(--mint)" d="M0 0H108V90H0Z"/><path fill="var(--apricot)" d="M0 90H108V128H0Z"/>
+<path fill="var(--teal)" fill-opacity=".72" d="M36 0h18v90H36Z"/>
+<path d="M18 0v128 M36 0v128 M54 0v128 M72 0v128 M90 0v128 M0 18h108M0 36h108M0 54h108M0 72h108M0 90h108M0 109h108" fill="none" stroke="var(--mesh)"/>
+<path d="M0 90h108" fill="none" stroke="var(--ink)" stroke-dasharray="4 2"/>
+<path d="M119 0h12v14h-12ZM119 19h12v14h-12ZM119 38h12v14h-12ZM119 57h12v14h-12ZM119 76h12v14h-12Z" stroke="none" fill="var(--teal)"/>
+<path d="M119 95h12v14h-12ZM119 114h12v14h-12Z" fill="none" stroke="var(--orange)" stroke-dasharray="3 2"/>
+</g></svg>
+<div><h3>Across examples</h3><p>Three column blocks. The labeled cells supply information to 128 learned vectors per block. All cells read back from those summaries.</p></div></div>
+<svg class="link" aria-hidden="true"><path d="M3 9H37M30 3L37 9L30 15" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+<div class="stage">
+<svg viewBox="0 0 202 142" role="img" aria-label="A highlighted row and four learned summary tokens being read into a single row vector.">
+<g transform="matrix(1 .24 -.48 .76 59 4)" stroke="var(--edge)">
+<path d="M0 86H138l3 4H3Z M138 0l3 4v86l-3-4Z" fill="var(--shade)"/>
+<path d="M0 0h138v86H0Z" fill="var(--paper)"/>
+<path d="M0 32h138v22H0Z" fill="var(--apricot)" stroke="none"/>
+<path d="M0 32h60v22H0Z" fill="var(--teal)" stroke="none"/>
+<path d="M0 16h138M0 32h138M0 54h138M0 70h138M15 0v86M30 0v86M45 0v86M60 0v86M73 0v86M86 0v86M99 0v86M112 0v86M125 0v86" fill="none" stroke="var(--mesh)"/>
+<path d="M60 0v86" stroke="var(--ink)"/>
+<path d="M64 46Q78 2 131 44M67 47Q54 15 13 43" fill="none" stroke="var(--orange)" stroke-width="1.6"/>
+<path d="M0 100H138V117H0Z" fill="var(--mint)"/>
+<path d="M34.5 100V117M69 100V117M103.5 100V117" fill="none" stroke="var(--teal)"/>
+</g></svg>
+<div><h3>Across features</h3><p>Three row blocks combine cells in each row. Four summary tokens of width 128 are concatenated into a vector of width 512.</p></div></div>
+<svg class="link" aria-hidden="true"><path d="M3 9H37M30 3L37 9L30 15" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+<div class="stage">
+<svg viewBox="0 0 202 142" role="img" aria-label="A query representation attending to context representations to produce a class distribution.">
+<g transform="matrix(1 .24 -.48 .76 65 3)" stroke="var(--edge)">
+<path d="M0 0h86v94H0Z" fill="var(--mint)"/>
+<path d="M0 94h86l3 4H3Z M86 0l3 4v94l-3-4Z" fill="var(--shade)"/>
+<path d="M0 19H86M0 38H86M0 57H86M0 76H86M22 0v94M44 0v94M66 0v94" fill="none" stroke="var(--mesh)"/>
+<path d="M0 112H86V129H0Z" fill="var(--apricot)"/>
+<g fill="none" stroke="var(--teal)">
+<path d="M95 9Q138 40 95 120" stroke-width="1"/>
+<path d="M95 47Q121 63 95 120" stroke-width="2.4"/>
+<path d="M95 85Q111 93 95 120" stroke-width="1.2"/>
+</g></g><path fill="var(--orange)" d="M155 124V79H166V124ZM171 124V99H182V124ZM187 124V113H198V124Z"/></svg>
+<div><h3>Across rows</h3><p>Twelve in-context blocks use labeled rows as keys and values. Each final query vector produces class probabilities or a numerical prediction.</p></div></div>
+</figure>
+<div class="key"><span class="dot teal">Labeled context</span><span class="dot orange">Query or output</span><span>Schematic dimensions</span></div>
+<h3>Where the labels enter</h3>
+<p>For a table with <i>p</i> features, the v2 layout projects overlapping triples at circular offsets 1, 2 and 4. A context row receives its label embedding before column attention and again after row pooling. The query has features and no label. Rotary positions in the row blocks make feature order relevant.</p>
+<h3>Why neighboring queries cannot supply an answer</h3>
+<p>A query can read the context through attention. It cannot fetch a value from a different query. We ran each of the three example queries alone and together for all 18 settings. Their predicted means and probabilities agreed exactly on the CPU used here.</p>
+<div class="finding"><strong>A useful debugging order</strong><p>Match the forward pass, then its gradients, then the update rule. On eight small fixtures the largest gradient difference in the loss check was below 5.4 × 10<sup>−7</sup>. That check leaves data generation and the optimizer to be tested separately.</p></div>
+</section>
+<section class="leaf" id="behaviour">
+<div class="kicker"><span>04 · Diagnostics</span><span>Look past one aggregate</span></div>
+<h2>Why did the first models look weak?</h2>
+<p class="intro">A model can fit many tables while learning little about a new row. We checked what changed when the training examples, input representation and label names changed.</p>
+<h3>Small models at 896 updates</h3>
+<p>We replaced 64 of 3,584 tables on seed A and 54 on seed B where a column could reveal the answer by a class translation or a linear transformation. We also compared two input representations, and a shared transformer against separate predictors.</p>
+<table class="numbers"><thead><tr><th>Change in development skill</th><th>A</th><th>B</th><th>Paired mean</th></tr></thead><tbody>
+<tr><th>Remove shortcuts</th><td>−.00077</td><td>+.00090</td><td>+.00007</td></tr>
+<tr><th>Rank to pair encoding</th><td>+.15941</td><td>+.13369</td><td>+.14655</td></tr>
+<tr><th>Separate predictors, rank encoding</th><td>+.03301</td><td>−.02424</td><td>+.00439</td></tr>
+</tbody></table>
+<p class="caption">The representation change also increased size from 1.93M to 2.01M parameters. Removing shortcuts protected the experiment but explained little of the measured gap. These three contrasts cannot be added together.</p>
+<h3>What a constant accuracy can hide</h3>
+<p>For each of 32 synthetic multiclass tables, rename the labels, run inference and map the output back. On seed B the 10,000-update control changed <b>880 of 8,192 answers</b>.</p>
+<figure class="flip">
+<div class="stripes" aria-label="Of 880 changed answers, 301 became wrong, 301 became correct, and 278 switched between two wrong answers."><span style="flex:301">301</span><span style="flex:301">301</span><span style="flex:278">278</span></div>
+<div class="three"><span>Correct → wrong</span><span>Wrong → correct</span><span>Wrong → wrong</span></div></figure>
+<p>The first two changes cancel. Accuracy stayed exactly the same. A study that only measured accuracy would miss this sensitivity.</p>
+<aside class="exercise"><h3>Did training help?</h3><p>On this seed, renaming labels changed 26.48% of predictions at 2,500 updates and 10.74% at 10,000. The released checkpoint changed 4.74% on this check. More training helped, with room for further improvements.</p></aside>
+</section>
