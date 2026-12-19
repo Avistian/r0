@@ -58,3 +58,18 @@ def test_polynomial_moments_alone_and_products_do_not_certify_exp() -> None:
     assert activate([square], p.CausalActivation("exp"))[0].order == 0
     bounded_multiple = product(gaussian, ChannelCertificate())
     assert activate([bounded_multiple], p.CausalActivation("exp"))[0].order == math.inf
+
+
+def test_fourier_support_reuses_dense_ancestry_and_respects_both_zero_masks() -> None:
+    channels = [ChannelCertificate(frozenset({(i, 0)}), 1.0, False) for i in range(3)]
+    fourier = p.FrozenRFFFunction(
+        frequencies=((1.0, 0.0, 0.0), (0.0, 2.0, 0.0), (3.0, 0.0, 0.0)),
+        phases=(0.0,) * 3,
+        coefficients=((1.0, 0.0, -1.0, 0.0), (2.0, 2.0, 2.0, 0.0), (3.0, 3.0, 3.0, 1.0)),
+    )
+    a, b, c, d = function_certificates(fourier, channels)
+    assert a == c == ChannelCertificate(frozenset({(0, 0), (1, 0), (2, 0)}))
+    assert b == ChannelCertificate(frozenset({(1, 0)}))
+    assert d == ChannelCertificate()
+    # Channels with the same nonzero mask share one immutable proof.
+    assert a.sources is c.sources

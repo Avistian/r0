@@ -212,3 +212,31 @@ def test_explicit_zero_child_offsets_are_neutral(
     )
     task = generate_task(recipe, seed=27, task_id=0)
     assert np.isfinite(task.scores.numpy()).all()
+
+
+def test_composition_decodes_smooth_parameters_once_across_row_chunks(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from collections.abc import Callable
+    from typing import Any
+
+    import torch
+
+    controls = LinearRecipe(rows=777, context_rows=512)
+    child = SmoothRecipe(task=controls, family="sinusoidal", terms=27, calibration_rows=256)
+    recipe = CompositeRecipe(
+        task=controls, components=(FunctionComponent(child),), calibration_rows=256
+    )
+    task = generate_task(recipe, seed=27, task_id=4)
+    convert: Callable[..., Any] = np.asarray
+    matrices: list[int] = []
+
+    def track(value: list[object] | np.ndarray[Any, Any] | float, *args: Any, **kwargs: Any) -> Any:
+        if isinstance(value, list) and len(value) == 27 and isinstance(value[0], list):
+            matrices.append(id(value))
+        return convert(value, *args, **kwargs)
+
+    monkeypatch.setattr(np, "asarray", track)
+    actual = evaluate_signal(task, task.inputs)
+    torch.testing.assert_close(actual, task.scores, rtol=0, atol=0)
+    assert len(matrices) == len(set(matrices)) == 2
