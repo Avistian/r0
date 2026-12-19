@@ -11,9 +11,10 @@ from multiprocessing.connection import wait
 import numpy as np
 import torch
 
+from . import equal
 from .demand import tables_per_second
 from .measure import _memory
-from .plan import Plan, produce
+from .plan import Plan, _block, produce
 from .transport import Slots
 
 
@@ -37,9 +38,10 @@ def _worker(conn, slots, i, timeout, memory):
                 stats.update(location=example.location, scale=example.scale)
                 del example
         except Exception as exc:
-            capacity = isinstance(
-                exc, MemoryError
-            ) or "DefaultCPUAllocator: not enough memory" in str(exc)
+            capacity = isinstance(exc, MemoryError) or (
+                "DefaultCPUAllocator" in str(exc)
+                and ("allocate memory" in str(exc) or "not enough memory" in str(exc))
+            )
             stats = dict(
                 **asdict(job),
                 status="memory" if capacity else "error",
@@ -74,6 +76,8 @@ class Live:
         self.ready = {}
         self.outcomes = Counter()
         self.slots = None
+        self.copy_s = 0.0
+        self.block_s = 0.0
 
     def _spawn(self, i):
         ctx = mp.get_context("fork")
@@ -157,6 +161,12 @@ class Live:
             )
         if any(row[k] != v for k, v in asdict(job).items()):
             raise ValueError("mismatched worker reply")
+        if "family" not in row:
+            row["family"] = (
+                equal.proposal(job.address, classes=job.classes).family
+                if job.group == "equal"
+                else "graph_scm"
+            )
         status = row["status"]
         self.outcomes[status] += 1
         self.emit(dict(section="attempt", worker=i, **row))
@@ -172,7 +182,7 @@ class Live:
     def _pump(self, end, limit=None):
         # If all workers have completed, keep each output in its own slot until
         # the caller has copied it. No archive, replay buffer, or unbounded queue.
-        remaining = end - time.monotonic()
+        remaining = min(0.05, end - time.monotonic())
         if remaining <= 0:
             return
         if not self.busy:
@@ -186,13 +196,13 @@ class Live:
 
     def _choose(self, size, limits):
         buckets = {True: [], False: []}
-        quota = {True: Counter(), False: Counter()}
+        quota = Counter()
         for i, r in self.ready.items():
             task = bool(r["classes"])
-            kind = r["group"] == "equal"
-            if limits is not None and quota[task][kind] >= limits[kind]:
+            kind = r["group"], task
+            if limits is not None and quota[kind] >= limits[kind]:
                 continue
-            quota[task][kind] += 1
+            quota[kind] += 1
             buckets[task].append(i)
             if len(buckets[task]) == size:
                 return buckets[task]
@@ -209,14 +219,18 @@ class Live:
             self._pump(start + timeout, 2 * size)
         return time.monotonic() - start
 
-    def batch(self, size, *, timeout, limits=None):
-        end = time.monotonic() + timeout
+    def batch(self, size, *, timeout, limits=None, out=None):
+        begun = time.monotonic()
+        end = begun + timeout
         while not (indices := self._choose(size, limits)):
             if time.monotonic() >= end or not self.busy:
                 raise TimeoutError("no compatible batch before input deadline")
             self._pump(end)
         records = [self.ready.pop(i) for i in indices]
-        batch = self.slots.read(indices, records)
+        start = time.monotonic()
+        self.block_s = start - begun
+        batch = self.slots.read(indices, records, out=out)
+        self.copy_s = time.monotonic() - start
         for i in indices:
             self._start(i)
         return batch
@@ -226,16 +240,29 @@ class Live:
             self._pump(deadline)
 
 
+def quotas(count):
+    if count <= 0 or count % 200:
+        raise ValueError("expected complete 200-table blocks")
+    counts = Counter((g, bool(c)) for g, c in _block(0, False))
+    return Counter({key: v * (count // 200) for key, v in counts.items()})
+
+
 def clock(live, *, batch_size, count, mfu, timeout, exact=False):
-    """CPU demand clock. Charge every nanosecond outside nominal compute to input wait."""
+    """Stage one next batch during compute. Charge all excess wall time to the gate."""
     if count < 1 or batch_size < 1 or count % batch_size or (exact and count % 200):
         raise ValueError("incomplete measurement block")
     rate = tables_per_second(live.rows, 512, mfu)
     pause = batch_size / rate
-    target = count * 13 // 200 if live.rows == 4096 else 0
-    limits = {True: target, False: count - target} if exact else None
+    limits = quotas(count) if exact else None
+    if limits and (
+        live.rows != 4096 or sum(v for (_, cls), v in limits.items() if cls) % batch_size
+    ):
+        raise ValueError("incompatible mix or batch size")
     groups = Counter()
+    tasks = Counter()
     waits = []
+    blocked = copied = user_wait = 0.0
+    buffers = [None, None]
     given = 0
     before = live.outcomes.copy()
     initial = len(live.ready)
@@ -256,28 +283,47 @@ def clock(live, *, batch_size, count, mfu, timeout, exact=False):
             nominal_s=nominal,
             wait_s=elapsed - nominal,
             wait_fraction=(elapsed - nominal) / elapsed,
+            input_wait_s=user_wait,
+            input_wait_fraction=user_wait / elapsed,
+            timer_s=elapsed - nominal - user_wait,
+            copy_s=copied,
+            block_s=blocked,
+            max_prefetch_batches=1,
+            batches_staged=len(waits),
             groups=dict(groups),
+            tasks=dict(tasks),
             ready_start=initial,
             ready_end=len(live.ready),
             outcomes=dict(live.outcomes - before),
         )
 
-    for _ in range(count // batch_size):
-        remaining = timeout - (time.monotonic() - start)
+    for k in range(count // batch_size):
+        begun = time.monotonic()
+        remaining = timeout - (begun - start)
         if remaining < pause:
             status = "deadline"
             break
         try:
-            data = live.batch(batch_size, timeout=remaining - pause, limits=limits)
+            data = live.batch(
+                batch_size, timeout=remaining - pause, limits=limits, out=buffers[k % 2]
+            )
         except TimeoutError:
             status = "starved"
             break
+        buffers[k % 2] = data
+        staged = time.monotonic()
+        user_wait += max(0.0, staged - max(prior, begun))
+        copied += live.copy_s
+        blocked += live.block_s
+        live.until(prior)
         supplied = time.monotonic()
         waits.append(supplied - prior)
         for row in data.records:
             groups[row["group"]] += 1
+            cls = bool(row["classes"])
+            tasks["classification" if cls else "regression"] += 1
             if limits is not None:
-                limits[row["group"] == "equal"] -= 1
+                limits[row["group"], cls] -= 1
         given += batch_size
         live.emit(
             dict(
@@ -287,21 +333,25 @@ def clock(live, *, batch_size, count, mfu, timeout, exact=False):
                 number=given // batch_size,
                 slots=[r["slot"] for r in data.records],
                 wait=waits[-1],
+                input_wait=max(0.0, staged - max(prior, begun)),
+                block=live.block_s,
+                copy=live.copy_s,
+                staged_at=staged - start,
                 time=supplied - start,
             )
         )
-        live.until(supplied + pause)
         del data
         prior = supplied + pause
         now = time.monotonic()
         if now - last >= 15:
-            r = summary(now)
+            r = summary(prior)
             print(
                 f"stage=delivery rows={live.rows} mfu={mfu} tables={given}/{count} "
                 f"wait={r['wait_fraction']:.4f} ready={len(live.ready)} outcomes={r['outcomes']}",
                 flush=True,
             )
             last = now
+    live.until(prior)
     result = summary(time.monotonic())
     result.update(
         section="delivery",
@@ -310,7 +360,8 @@ def clock(live, *, batch_size, count, mfu, timeout, exact=False):
         p95_wait=float(np.quantile(waits, 0.95)) if waits else None,
         passed=status == "complete"
         and result["wait_fraction"] < 0.05
-        and not any(result["outcomes"].get(k) for k in ("error", "crash")),
+        and not (limits and any(limits.values()))
+        and not any(live.outcomes.get(k) for k in ("error", "crash")),
     )
     live.emit(result)
     return result

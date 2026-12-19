@@ -39,7 +39,7 @@ class Slots:
                 raise ValueError("unexpected producer output")
             np.copyto(out, a, casting="no")
 
-    def read(self, indices, records):
+    def read(self, indices, records, *, out=None):
         """The copies finish before the producer can reuse a slot."""
         if (
             not indices
@@ -49,7 +49,19 @@ class Slots:
         ):
             raise ValueError("incompatible batch")
         arrays = [self._views(i, r["classes"]) for i, r in zip(indices, records, strict=True)]
-        x, s, y = (np.stack(parts) for parts in zip(*arrays, strict=True))
+
+        def copy(parts, buffer):
+            if buffer is not None and (
+                buffer.shape != (len(parts), *parts[0].shape) or buffer.dtype != parts[0].dtype
+            ):
+                buffer = None
+            return np.stack(parts, out=buffer, casting="no")
+
+        reuse = (out.values, out.support, out.labels) if out is not None else (None,) * 3
+        x, s, y = (
+            copy(parts, buffer)
+            for parts, buffer in zip(zip(*arrays, strict=True), reuse, strict=True)
+        )
         return Batch(x, s, y, tuple(records))
 
     def close(self):

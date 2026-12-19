@@ -11,7 +11,7 @@ import torch
 from r0.modules.generation.lib.mixture_table import gate, mixture_numeric
 from r0.modules.generation.lib.split_inventory import _signal
 
-from . import graph
+from . import forest, graph
 from .demand import ROWS, context_size
 from .measure import isolate
 
@@ -41,7 +41,7 @@ def _function(name, n, seed, optimized):
         )
 
 
-def _filter(name, n, seed):
+def _filter(name, n, seed, optimized):
     # The input table is already resident when the standalone filter timer starts.
     rng = np.random.default_rng(seed)
     x = rng.standard_normal((n, 512), dtype=np.float32)
@@ -53,10 +53,12 @@ def _filter(name, n, seed):
     start = time.monotonic()
     if name.startswith("routing"):
         train = min(2048, 2 * fit // 3)
-        score = _signal((int(classification), (x, y)), train=train, context=fit, fp32=True)[1]
+        route = forest.signal if optimized else _signal
+        score = route((int(classification), (x, y)), train=train, context=fit, fp32=True)[1]
         return dict(fit_rows=train, screen_rows=fit, fit_s=time.monotonic() - start, score=score)
     z = mixture_numeric(x[:fit], fit)
-    pvalue, outcome = gate(z, y[:fit], classification, fp32=True)
+    method = forest.gate if optimized else gate
+    pvalue, outcome = method(z, y[:fit], classification, fp32=True)
     return dict(fit_rows=fit, fit_s=time.monotonic() - start, outcome=outcome, pvalue=pvalue)
 
 
@@ -75,7 +77,7 @@ def measure(case):
             active=active,
         )
     if kind == "filter":
-        return _filter(name, n, seed)
+        return _filter(name, n, seed, optimized)
     raise ValueError("unknown profile")
 
 

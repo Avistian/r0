@@ -181,6 +181,13 @@ def test_server_retries_only_the_refused_role_and_measures_all_wait(
         result = m.clock(live, batch_size=2, count=4, mfu=1.0, timeout=12.0)
         assert result["count"] == 4
         assert result["wait_s"] > 0
+        assert 0 < result["input_wait_s"] <= result["wait_s"] + 1e-6
+        assert result["batches_staged"] == 2
+        assert result["max_prefetch_batches"] == 1
+        assert result["copy_s"] > 0
+        assert result["wait_s"] == pytest.approx(
+            result["input_wait_s"] + result["timer_s"], abs=1e-5
+        )
         assert result["wait_fraction"] == pytest.approx(result["wait_s"] / result["elapsed"])
         assert result["elapsed"] >= result["nominal_s"] + result["wait_s"] - 1e-6
     rejected = [r for r in records if r.get("status") == "refused"]
@@ -190,3 +197,107 @@ def test_server_retries_only_the_refused_role_and_measures_all_wait(
         r.get("slot") == 0 and r["status"] == "accepted" and r["group"] == rejected[0]["group"]
         for r in records
     )
+
+
+@pytest.mark.parametrize("classes", [0, 2, 7])
+def test_fast_alias_screen_matches_explicit_dictionary(source: Any, classes: int) -> None:
+    ref = import_module("mixture367.context_screen")
+    rng = np.random.default_rng(864)
+    levels = (0, 7, 0, 0, 7)
+    for i in range(10):
+        y = (
+            rng.integers(classes, size=523)
+            if classes
+            else rng.standard_normal(523, dtype=np.float32)
+        )
+        x = rng.standard_normal((523, len(levels)), dtype=np.float32)
+        x[:, [1, 4]] = rng.integers(7, size=(523, 2))
+        if i == 0:
+            x[:, 0] = y
+        if i == 1:
+            x[:, 2] = 2 * y + 3
+        if i == 2 and classes:
+            x[:, 1] = classes - 1 - y
+        if i == 3:
+            x[:, 0] = -y
+            x[44, 0] = np.nan
+        if i == 4 and classes:
+            x[:, 4] = y
+        if i == 5:
+            x[:] = np.nan
+        if i == 6:
+            y[:] = 1
+        why = ref.screen(
+            x,
+            source._tags(x, levels),
+            source._strings(7),
+            y.tolist(),
+            len(y),
+            bool(classes),
+            aliases=True,
+        )
+        assert source.alias(x, y, levels, classes) == why
+
+
+def test_torch_allocation_failure_identifies_the_proposal(
+    source: Any, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    m = import_module("graph_supply.stream")
+
+    def fail(job: Any) -> None:
+        raise RuntimeError("DefaultCPUAllocator: can't allocate memory: tried 4 bytes")
+
+    monkeypatch.setattr(m, "produce", fail)
+    records: list[dict[str, Any]] = []
+    with m.Live(4096, workers=1, offset=0, emit=records.append) as live:
+        live._pump(m.time.monotonic() + 10)
+    failure = records[0]
+    assert failure["status"] == "memory"
+    assert failure["family"] == "graph_scm"
+    assert failure["slot"] == 0
+    assert "allocate memory" in failure["reason"]
+    assert records[1]["slot"] == failure["slot"]
+    assert records[1]["address"] != failure["address"]
+
+
+def test_exact_delivery_accounts_for_each_accepted_source_and_task(source: Any) -> None:
+    m = import_module("graph_supply.stream")
+    quotas = m.quotas(800)
+    assert sum(quotas.values()) == 800
+    assert sum(v for (_, cls), v in quotas.items() if not cls) == 268
+    assert sum(v for (g, _), v in quotas.items() if g == "equal") == 52
+    assert sum(v for (g, _), v in quotas.items() if g == "typed") == 280
+    with pytest.raises(ValueError, match="complete"):
+        m.quotas(799)
+    receipts: list[dict[str, Any]] = []
+    live = m.Live(4096, workers=3, offset=0, emit=receipts.append)
+    live.ready = {
+        0: dict(classes=0, group="equal"),
+        1: dict(classes=0, group="typed"),
+        2: dict(classes=0, group="typed"),
+    }
+    quotas["equal", False] = 0
+    assert live._choose(2, quotas) == [1, 2]
+    quotas["typed", False] = 1
+    assert live._choose(2, quotas) == []
+
+
+@pytest.mark.parametrize(
+    ("target", "classes", "reason"),
+    [
+        ([0, 0, 0, 1, 0], 2, "constant_target"),
+        ([1, 0, 0, 2, 1], 3, "missing_context_class"),
+        ([1, 2, np.inf, 2, 1], 0, "nonfinite"),
+    ],
+)
+def test_early_target_check_only_uses_capped_support(
+    source: Any, target: list[float], classes: int, reason: str
+) -> None:
+    with pytest.raises(source.Refused, match=reason):
+        source.check_target(np.asarray(target), classes, 3)
+    source.check_target(np.array([1, 0, 1, np.nan]), 2, 3)
+    source.check_target(np.array([1, 0, 1, np.nan]), 0, 3)
+    y = np.zeros(60000, dtype=np.int64)
+    y[4096:] = 1
+    with pytest.raises(source.Refused, match="constant_target"):
+        source.check_target(y, 2, 48000)

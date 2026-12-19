@@ -1,0 +1,63 @@
+"""Prediction oracle for CPU-only, bounded ExtraTrees fits."""
+
+import sys
+from importlib import import_module
+from typing import Any
+
+import numpy as np
+import pytest
+
+
+@pytest.fixture
+def forest(monkeypatch: pytest.MonkeyPatch) -> Any:
+    monkeypatch.setattr(sys, "path", ["scripts", *sys.path])
+    return import_module("graph_supply.forest")
+
+
+@pytest.mark.parametrize("classes", [0, 2, 7])
+def test_oob_predictions_match_pinned_sklearn(forest: Any, classes: int) -> None:
+    from sklearn.ensemble import ExtraTreesRegressor  # pyright: ignore[reportMissingTypeStubs]
+
+    forest.install()
+    rng = np.random.default_rng(59)
+    for n, f in ((65, 5), (301, 13), (521, 128)):
+        x = rng.standard_normal((n, f), dtype=np.float32)
+        x[:, 0] = 0
+        x[:, 2] = np.round(x[:, 2])
+        x[:, 3] = x[:, 1]
+        y = rng.integers(classes, size=n) if classes else rng.standard_normal(n, dtype=np.float32)
+        labels = forest.labels(y, bool(classes))
+        ref: Any = ExtraTreesRegressor(
+            n_estimators=25, max_depth=6, bootstrap=True, oob_score=True, random_state=1, n_jobs=1
+        )
+        ref.fit(x, labels if labels.shape[1] > 1 else labels[:, 0])
+        predicted = forest.oob(x, labels)
+        np.testing.assert_array_equal(
+            predicted, ref.oob_prediction_.astype(np.float32).reshape(labels.shape)
+        )
+
+
+def test_filter_blocks_overlarge_and_nonfinite_data(forest: Any) -> None:
+    forest.install()
+    for n, f in ((4097, 5), (43, 513), (0, 3), (200, 2)):
+        x = np.ones((n, f), dtype=np.float32)
+        if n == 200:
+            x[12, 1] = np.inf
+        with pytest.raises(ValueError, match="invalid"):
+            forest.oob(x, np.zeros((n, 1), np.float32))
+
+
+def test_regression_routing_and_tied_responses_use_recorded_engines(forest: Any) -> None:
+    forest.install()
+    ref = import_module("r0.modules.generation.lib.split_inventory")
+    table = import_module("r0.modules.generation.lib.mixture_table")
+    rng = np.random.default_rng(791)
+    x = rng.standard_normal((2048, 24), dtype=np.float32)
+    y = x[:, 0] - x[:, 3] ** 2
+    for target, backend in [(y, "dense"), (np.round(y), "sklearn-tied")]:
+        assert forest.backend(target, False) == backend
+        args = (0, (x, target))
+        assert forest.signal(args, train=1200, context=2048, fp32=True) == ref._signal(
+            args, train=1200, context=2048, fp32=True
+        )
+        assert forest.gate(x, target, False, fp32=True) == table.gate(x, target, False, fp32=True)

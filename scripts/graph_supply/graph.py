@@ -62,6 +62,7 @@ def install(root):
     """Only import the caller's locally verified snapshot. Require a dedicated process."""
     from mixture366 import upstream
 
+    from . import forest
     from .kernels import enable_simd
 
     global _PIN
@@ -76,6 +77,7 @@ def install(root):
         raise RuntimeError("expected FP32 CPU defaults")
     upstream.install(root)
     enable_simd()
+    forest.install()
     _PIN = root
 
 
@@ -186,7 +188,7 @@ class _LazyRoot:
 
 
 @contextmanager
-def _capture(*, independent, optimized):
+def _capture(*, independent, optimized, inspect_target=None):
     """Bound even the source's internal topology rejection loop and count it.
 
     These bindings live only in the single-caller CPU worker while sampling.
@@ -196,13 +198,20 @@ def _capture(*, independent, optimized):
     from types import SimpleNamespace
     from unittest.mock import patch
 
-    from tabicl.prior.graph_lib import _converter, _dataset, _function
+    from tabicl.prior.graph_lib import _converter, _dataset, _function, _node_function
 
     from .kernels import evaluate_disc, evaluate_em, evaluate_neighbor, evaluate_tree
 
-    state = SimpleNamespace(graph=None, disjoint=0)
+    state = SimpleNamespace(graph=None, disjoint=0, inspecting=False)
     overlap = _dataset.check_x_y_ancestors_overlap
     create = _dataset.RandomGraphFunction
+    transform = _node_function.RandomNodeFunction._transform
+
+    def checked(node, *args, **kwargs):
+        x, observed = transform(node, *args, **kwargs)
+        if state.inspecting and "y" in observed:
+            inspect_target(observed["y"].reshape(-1).numpy())
+        return x, observed
 
     def check(*args):
         ok = overlap(*args)
@@ -218,13 +227,21 @@ def _capture(*, independent, optimized):
         def call(n):
             if independent and graph.fitted:
                 _freeze_emission(graph)
-            return graph(n)
+            state.inspecting = (not independent or graph.fitted) and inspect_target is not None
+            try:
+                return graph(n)
+            finally:
+                state.inspecting = False
 
         return call
 
     with ExitStack() as stack:
         stack.enter_context(patch.object(_dataset, "check_x_y_ancestors_overlap", check))
         stack.enter_context(patch.object(_dataset, "RandomGraphFunction", capture))
+        if inspect_target is not None:
+            stack.enter_context(
+                patch.object(_node_function.RandomNodeFunction, "_transform", checked)
+            )
         if optimized:
             stack.enter_context(
                 patch.object(
@@ -265,7 +282,7 @@ def _source(request):
     return RandomDataset(Context(config=config, device="cpu"))
 
 
-def draw(request, *, screen=None, optimized=True, stats=None):
+def draw(request, *, screen=None, inspect_target=None, optimized=True, stats=None):
     """Fit once, screen only the labeled prefix, and emit the remaining rows lazily.
 
     The first slab follows the existing iid 4k recipe. The graph's private
@@ -279,7 +296,9 @@ def draw(request, *, screen=None, optimized=True, stats=None):
     y = np.empty(request.rows, dtype=np.int64 if request.classes else np.float32)
     with (
         seeded(request.seed),
-        _capture(independent=request.independent, optimized=optimized) as state,
+        _capture(
+            independent=request.independent, optimized=optimized, inspect_target=inspect_target
+        ) as state,
     ):
         start = 0
         for n in request.slabs():

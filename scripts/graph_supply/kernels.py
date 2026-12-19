@@ -28,6 +28,7 @@ def evaluate_tree(tree, x):
 
 
 _SIMD = None
+_CHOOSE = None
 
 
 def enable_simd():
@@ -37,7 +38,7 @@ def enable_simd():
     from pathlib import Path
     from tempfile import TemporaryDirectory
 
-    global _SIMD
+    global _SIMD, _CHOOSE
     if _SIMD is not None:
         return
     with TemporaryDirectory() as work:
@@ -66,13 +67,18 @@ def enable_simd():
             check=True,
             timeout=60,
         )
-        fn = c.CDLL(str(so)).shortlist
+        lib = c.CDLL(str(so))
+        fn = lib.shortlist
         fn.argtypes = [c.c_void_p] * 3 + [c.c_size_t] * 3 + [c.c_float]
         fn.restype = None
+        choose = lib.choose
+        choose.argtypes = [*fn.argtypes, c.c_float]
+        choose.restype = c.c_size_t
+        _CHOOSE = choose
         _SIMD = fn
 
 
-def _distance(x, centers, p):
+def _validate(x, centers, p):
     if _SIMD is None:
         raise RuntimeError("initialize the CPU distance kernel before sampling")
     if (
@@ -83,6 +89,10 @@ def _distance(x, centers, p):
         or not 0.5 <= p <= 4
     ):
         raise ValueError("unexpected distance operands")
+
+
+def _distance(x, centers, p):
+    _validate(x, centers, p)
     x, centers = x.contiguous(), centers.contiguous()
     out = x.new_empty((len(x), len(centers)))
     _SIMD(out.data_ptr(), x.data_ptr(), centers.data_ptr(), *out.shape, x.shape[1], p)
@@ -113,17 +123,28 @@ def _refine(x, centers, p, keep):
 
 
 def nearest(x, centers, p):
-    if _small(x, centers, p):
+    _validate(x, centers, p)
+    if p in (1, 2) or len(centers) < 2 or len(x) * centers.numel() < 12_000:
         return torch.cdist(x, centers, p).argmin(-1)
     if not torch.isfinite(x).all() or not torch.isfinite(centers).all():
         return torch.cdist(x, centers, p).argmin(-1)
-    d = _distance(x, centers, p)
-    best, indices = d.min(1)
-    radius = best[:, None] * (1 + _margin(x.shape[1]))
-    keep = (d <= radius) | (best[:, None] < 1e-14) | ~torch.isfinite(radius)
-    ties = keep.sum(1) != 1
-    if ties.any():
-        indices[ties] = _refine(x[ties], centers, p, keep[ties]).argmin(-1)
+    m, width = x.shape
+    a = (x.T if width <= 16 else x).contiguous()
+    b = centers.contiguous()
+    indices = torch.empty(m, dtype=torch.int64)
+    uncertain = _CHOOSE(
+        indices.data_ptr(), a.data_ptr(), b.data_ptr(), m, len(b), width, p, _margin(width)
+    )
+    if uncertain:
+        rows = indices < 0
+        points = x[rows]
+        if uncertain * centers.numel() < 8_000_000:
+            indices[rows] = torch.cdist(points, b, p).argmin(-1)
+        else:
+            d = _distance(points, b, p)
+            radius = d.amin(1, keepdim=True) * (1 + _margin(width))
+            keep = (d <= radius.clamp_min(1.0e-10)) | ~torch.isfinite(radius)
+            indices[rows] = _refine(points, b, p, keep).argmin(-1)
     return indices
 
 

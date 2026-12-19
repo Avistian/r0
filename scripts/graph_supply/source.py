@@ -6,14 +6,15 @@ from functools import lru_cache
 
 import numpy as np
 import torch
-from mixture367.context_screen import screen as inspect_context
+from mixture367.context_screen import recoded
 
 from r0.modules.episodes import CompactPredictorView, Feature
-from r0.modules.generation.lib.mixture_table import gate, mixture_numeric
-from r0.modules.generation.lib.split_inventory import _signal
+from r0.modules.generation.lib.mixture_table import mixture_numeric
 from r0.modules.model import TabICLv2, TabICLv2Config
 from r0.modules.model.lib.preprocessing import pack
 
+from .forest import backend, gate
+from .forest import signal as _signal
 from .graph import SLAB, Refused
 
 
@@ -27,6 +28,42 @@ def _tags(x, levels):
     tags = np.broadcast_to(kinds, x.shape).copy()
     tags[np.isnan(x)] = 0
     return tags
+
+
+def alias(x, y, levels, classes):
+    """Same complete-relation checks for the decimal code dictionary used here.
+
+    A missing predictor cannot prove a complete relation. Equal integer codes
+    are equal strings, so classification never needs a dense string array.
+    """
+    if (y == y[0]).all():
+        return "constant_target"
+    if classes:
+        if (x == y[:, None]).all(0).any():
+            return "target_copy"
+        _, first, idx = np.unique(y, return_index=True, return_inverse=True)
+        codes = x[first]
+        unique = (np.diff(np.sort(codes, axis=0), axis=0) > 0).all(0)
+        candidates = unique & (x[::31] == codes[idx[::31]]).all(0)
+        if candidates.any() and (x[:, candidates] == codes[:, candidates][idx]).all(0).any():
+            return "class_recode"
+    else:
+        # Decimal integer dictionary entries cannot equal decimal float strings.
+        if ((x == y[:, None]).all(0) & (np.asarray(levels) == 0)).any():
+            return "target_copy"
+        return recoded(x, _tags(x, levels), (), y.astype(np.float64), False)
+    return None
+
+
+def check_target(y, classes, context):
+    """Reject before evaluating descendants, only on the first emitted support."""
+    y = y[: min(context, SLAB)]
+    if not np.isfinite(y).all():
+        raise Refused("nonfinite context target")
+    if (y == y[0]).all():
+        raise Refused("constant_target")
+    if classes and np.unique(y).size < classes:
+        raise Refused("missing_context_class")
 
 
 def screen(x, y, levels, classes, context, *, route, stats):
@@ -43,9 +80,7 @@ def screen(x, y, levels, classes, context, *, route, stats):
     stats.update(fit_rows=n, active=int(np.sum(np.nanmax(x, axis=0) > np.nanmin(x, axis=0))))
     if not stats["active"]:
         raise Refused("constant features")
-    reason = inspect_context(
-        x, _tags(x, levels), _strings(max(levels)), y.tolist(), n, bool(classes), aliases=True
-    )
+    reason = alias(x, y, levels, classes)
     stats["screen_s"] = time.monotonic() - start
     if reason:
         raise Refused(reason)
@@ -56,7 +91,9 @@ def screen(x, y, levels, classes, context, *, route, stats):
         stats["min_class"] = int(counts.min())
         if not stats["min_class"]:
             raise Refused("missing_context_class")
+    stats["filter_engine"] = backend(y, bool(classes))
     if route:
+        stats["routing_engine"] = "sklearn-classifier" if classes else stats["filter_engine"]
         start = time.monotonic()
         stats["routing_rows"] = min(2048, 2 * n // 3)
         score = _signal(

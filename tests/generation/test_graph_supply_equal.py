@@ -72,3 +72,27 @@ def test_direct_forest_matches_canonical_draw_before_widening(equal: Any, classe
     assert wide.shape == (4096, 512)
     assert len(targets) == 4096
     assert len(levels) == 512
+
+
+@pytest.mark.parametrize(
+    ("name", "classes"),
+    [
+        ("graph/lin", 0),
+        ("graph/attachment", 2),
+        ("graph/parents-extension", 4),
+        ("graph/source-i2", 2),
+    ],
+)
+def test_streamed_geometry_matches_canonical_draw(equal: Any, name: str, classes: int) -> None:
+    from dataclasses import replace
+
+    import numpy as np
+
+    item = next(i for i in equal.census() if i.family == name and i.classes == classes)
+    narrow = replace(item, width=8, rows=128, context=96)
+    old = narrow.raw(fp32=True)
+    order = np.concatenate((old.context_indices.numpy(), old.query_indices.numpy()))
+    x, y, levels = equal.geometry(narrow)
+    np.testing.assert_array_equal(x, old.inputs.numpy()[order])
+    np.testing.assert_array_equal(y, old.targets.numpy()[order])
+    assert len(levels) == 8

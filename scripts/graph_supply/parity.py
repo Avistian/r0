@@ -9,7 +9,7 @@ import numpy as np
 
 from r0.modules.generation.lib.mixture_table import gate, mixture_numeric
 
-from . import graph
+from . import forest, graph
 from .demand import ROWS
 from .measure import isolate
 
@@ -98,9 +98,9 @@ def _sample(q, reference):
         return None, str(error)
 
 
-def _oob(q, x, y):
+def _oob(q, x, y, method):
     n = q.fit_rows
-    return gate(mixture_numeric(x[:n], n), y[:n], bool(q.classes), fp32=True)
+    return method(mixture_numeric(x[:n], n), y[:n], bool(q.classes), fp32=True)
 
 
 def paired(case):
@@ -127,8 +127,8 @@ def paired(case):
     if original is None or optimized is None:
         return dict(**details, passed=False, before_refused=old_error, after_refused=new_error)
     try:
-        p, old = _oob(q, *original)
-        r, new = _oob(q, *optimized)
+        p, old = _oob(q, *original, gate)
+        r, new = _oob(q, *optimized, forest.gate)
     except ValueError as exc:
         if str(exc) != "filter error arithmetic overflow":
             raise
@@ -136,6 +136,7 @@ def paired(case):
     return dict(
         **details,
         pvalue=p,
+        filter_engine=forest.backend(optimized[1][: q.fit_rows], bool(q.classes)),
         new_pvalue=r,
         **compare(*original, *optimized, q.classes, old == "accepted", new == "accepted"),
     )

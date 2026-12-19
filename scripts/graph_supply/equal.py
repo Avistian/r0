@@ -11,11 +11,12 @@ from functools import lru_cache
 import numpy as np
 
 from r0.modules.generation import TrainingMixture
-from r0.modules.generation.lib.mixture_table import gate, mixture_numeric
+from r0.modules.generation.lib.mixture_table import mixture_numeric
 from r0.modules.generation.lib.production_components import production_family_components
 from r0.modules.generation.lib.training_mixture import MixtureProposal
 from r0.modules.priors.lib.record_cost_scope import scoped_record_costs
 
+from . import forest
 from .graph import Refused
 from .measure import isolate
 
@@ -122,11 +123,44 @@ def direct(q):
 
 
 @scoped_record_costs
+def geometry(q):
+    """Evaluate the just-created immutable graph directly. Rebuild from its address on replay."""
+    from r0.modules.generation.lib.dataset_family import select_dataset_family
+    from r0.modules.generation.lib.task_construction import resolve_task_construction
+    from r0.modules.priors.lib.functional_causal_evaluation import generate_functional_causal
+    from r0.modules.priors.lib.i2_geometry import SampledI2Geometry
+    from r0.modules.priors.lib.sampled_geometry_graph import SampledGeometryGraph
+
+    request, _ = select_dataset_family(q.dataset_request(fp32=True), q.index)
+    if not q.family.startswith("graph/") or request.observation or request.construction is None:
+        raise ValueError("unrecognized geometry profile")
+    construction = request.construction
+    if json.loads(construction.controls_json)["topology"] == "per-task":
+        construction, _ = resolve_task_construction(
+            construction, episode_seed=q.seed, task_id=q.index
+        )
+    graph = construction.build(request.causal_limits, episode_seed=q.seed, task_id=q.index)
+    if isinstance(graph, SampledGeometryGraph):
+        graph.validate_structure()
+    elif isinstance(graph, SampledI2Geometry):
+        if graph.exhausted:
+            raise Refused("exhausted I2 proposals")
+        graph.validate_custody()
+    else:
+        raise ValueError("unexpected Equal-weight graph type")
+    table = generate_functional_causal(graph.runtime, seed=q.seed, task_id=q.index)
+    order = np.concatenate((table.context_indices.numpy(), table.query_indices.numpy()))
+    return table.inputs.numpy()[order], table.targets.numpy()[order], (0,) * q.width
+
+
+@scoped_record_costs
 def raw(q):
     """Preserve native context order, targets, categorical domains and eligibility."""
     try:
         if q.family == "tree/direct-forest":
             return direct(q)
+        if q.family.startswith("graph/"):
+            return geometry(q)
         table = q.raw(fp32=True)
     except (ValueError, ArithmeticError) as error:
         raise Refused(f"{type(error).__name__} {error}") from error
@@ -157,7 +191,7 @@ def _measure(q):
     x, y, levels = raw(q)
     generated = time.monotonic()
     n = q.context
-    pvalue, outcome = gate(mixture_numeric(x[:n], n), y[:n], bool(q.classes), fp32=True)
+    pvalue, outcome = forest.gate(mixture_numeric(x[:n], n), y[:n], bool(q.classes), fp32=True)
     screened = time.monotonic()
     digest = hashlib.sha256()
     digest.update(x)
@@ -167,6 +201,7 @@ def _measure(q):
         active=int(np.count_nonzero(np.nanmax(x[:n], axis=0) > np.nanmin(x[:n], axis=0))),
         raw_s=generated - start,
         filter_s=screened - generated,
+        filter_engine=forest.backend(y[:n], bool(q.classes)),
         outcome=outcome,
         categories=sum(k > 0 for k in levels),
         pvalue=pvalue,
@@ -175,6 +210,7 @@ def _measure(q):
 
 
 def run(*, workers=1, timeout=300, memory=4096, repeats=1):
+    forest.install()
     tasks = (item for b in range(repeats) for item in census(b))
     for q, r in isolate(_measure, tasks, workers=workers, timeout=timeout, memory=memory):
         yield dict(version=VERSION, **asdict(q), **r)

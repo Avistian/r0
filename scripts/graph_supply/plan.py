@@ -113,7 +113,14 @@ def _make(job, stats):
         def check(x, y):
             source.screen(x, y, codes, job.classes, n, route=job.group == "routed", stats=stats)
 
-        table = graph.draw(request, screen=check, stats=stats)
+        def inspect(y):
+            try:
+                source.check_target(y, job.classes, n)
+            except graph.Refused:
+                stats["early_target"] = True
+                raise
+
+        table = graph.draw(request, screen=check, inspect_target=inspect, stats=stats)
         x, y = table.x, table.y
         stats.update(nodes=table.nodes, disjoint=table.disjoint_graphs)
     if x.shape != (job.rows, 512):

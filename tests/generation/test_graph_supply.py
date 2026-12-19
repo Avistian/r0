@@ -195,3 +195,34 @@ def test_em_saturated_rows_skip_dense_refinement_without_changing_assignments(
     monkeypatch.setattr(torch, "cdist", count)
     assert torch.equal(kernel.evaluate_em(state, x), expected)
     assert sum(pairs) < len(x) * len(centers) // 4
+
+
+def test_categorical_shortlist_bounds_small_width_and_preserves_duplicate_order(
+    supply: Any, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    kernel = import_module("graph_supply.kernels")
+    kernel.enable_simd()
+    rng = torch.Generator().manual_seed(420)
+    original = torch.cdist
+    pairs: list[int] = []
+
+    def count(a: torch.Tensor, b: torch.Tensor, p: float) -> torch.Tensor:
+        result = original(a, b, p)
+        pairs.append(result.numel())
+        return result
+
+    monkeypatch.setattr(torch, "cdist", count)
+    for width in (1, 3, 6, 9, 119):
+        x = torch.randn((1200, width), generator=rng)
+        centers = torch.randn((29, width), generator=rng)
+        centers[5] = centers[0]
+        x[0] = centers[0]
+        x[1] = (centers[2] + centers[3]) / 2
+        for p in (0.50, 0.69, 1.34, 2.994, 3.98):
+            pairs.clear()
+            expected = original(x, centers, p).argmin(-1)
+            assert torch.equal(kernel.nearest(x, centers, p), expected)
+            assert sum(pairs) < len(x) * len(centers) // 4
+            for scale in (1.0e-16, 1.0e20):
+                expected = original(x * scale, centers * scale, p).argmin(-1)
+                assert torch.equal(kernel.nearest(x * scale, centers * scale, p), expected)
