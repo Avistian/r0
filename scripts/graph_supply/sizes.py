@@ -18,9 +18,9 @@ SHORT = (92, 185, 369, 739, 1477, 2955)
 LONG = (5909, 11819, 20374, 35516, 52718)
 
 
-def case(rows, width, classification):
+def case(rows, width, classification, *, divisor=1):
     limit = min(256, 45000 // rows, 1_800_000 // (rows * width))
-    size = max(1, limit)
+    size = max(1, limit // divisor)
     tiled = rows * width > 2_100_000
     token_limit = 1_000_000 if tiled else 2_500_000
     tile = max(1, 1_000_000 // rows) if tiled else None
@@ -42,6 +42,9 @@ def case(rows, width, classification):
 
 
 def cases(phase):
+    if phase == "coverage":
+        retries = [case(92, f, head, divisor=2) for head in (True, False) for f in (93, 185, 370)]
+        return retries + cases("lengths")
     heights = {"sizes": SHORT, "lengths": LONG}[phase]
     return [case(n, f, head) for head in (True, False) for n in heights for f in WIDTHS]
 

@@ -347,7 +347,7 @@ def main(phase, out):
                 from . import attention
 
                 attention.profile(device, emit)
-        elif phase in ("sizes", "lengths"):
+        elif phase in ("sizes", "lengths", "coverage"):
             from . import sizes
 
             sizes.run(phase, setup(emit), emit)

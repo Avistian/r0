@@ -114,3 +114,21 @@ def test_audit_variable_case_charges_the_true_width_and_keeps_oom(
     measured["mfu"] *= 2
     with pytest.raises(ValueError, match="work"):
         list(audit.results("sizes", groups, clocks.clock))
+
+
+def test_short_wide_retries_keep_the_shape_and_halve_only_the_physical_batch(sizes: Any) -> None:
+    original = {
+        (c.rows, c.width, c.classification): c
+        for c in sizes.cases("sizes")
+        if c.rows == 92 and c.width >= 93
+    }
+    coverage = sizes.cases("coverage")
+    retry = [c for c in coverage if c.rows <= 4096]
+    assert len(coverage) == len(sizes.cases("lengths")) + 6
+    assert len(retry) == 6
+    assert import_module("graph_supply.gpu_budget").maximum_usd("coverage") < 2
+    for c in retry:
+        old = original.pop((c.rows, c.width, c.classification))
+        assert old.batch_size // 2 == c.batch_size
+        assert c.name != old.name
+    assert not original

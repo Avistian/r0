@@ -28,7 +28,7 @@ def resources(phase):
         "batch60",
     ):
         cpu, memory, seconds = 8, 32768, 720
-    elif phase == "lengths":
+    elif phase in ("lengths", "coverage"):
         cpu, memory, seconds = 8, 32768, 1470
     elif phase in ("live", "live25", "live60", "mixed4", "mixed25", "mixed60", "flex4", "reuse4"):
         cpu, memory, seconds = 64, 131072, 580

@@ -493,7 +493,7 @@ def build(roots, out):
                     for op in profile["device"]
                     if op["operator"].startswith("aten::")
                 )
-        elif phase in ("sizes", "lengths"):
+        elif phase in ("sizes", "lengths", "coverage"):
             from . import sizes
 
             shapes.extend(sizes.results(phase, groups, clock))

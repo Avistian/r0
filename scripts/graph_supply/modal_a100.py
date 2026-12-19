@@ -27,6 +27,7 @@ def main(argv=None):
             "storage",
             "sizes",
             "lengths",
+            "coverage",
             "batch4",
             "batch25",
             "batch60",
