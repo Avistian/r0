@@ -145,3 +145,32 @@ def test_price_requires_the_measured_worker_count(
     with pytest.raises(ValueError, match="worker count"):
         study.build(tmp_path, schedule, out)
     assert not out.exists()
+
+
+@pytest.mark.parametrize("mode", ["steady", "refill", "pair-A", "triple-A"])
+def test_minimum_rate_includes_final_short_window_and_session_start(study: Any, mode: str) -> None:
+    measured = sample(study, seconds=326, packet_s=377, ceiling=280)
+    count = 49_057_200
+    target = 102.5
+
+    def independent(rate: float) -> float:
+        # Count session openings without running the scheduler.
+        span = 40_000 * {"pair-A": 2, "triple-A": 3}.get(mode, 1)
+        seconds = span / rate
+        gap = 0 if mode == "steady" else 51
+        size = int((21600 - 180 + gap) // (seconds + gap))
+        groups, tail = divmod(count, span)
+        full, extra = divmod(groups, size)
+        assert tail > 0
+        take_tail = extra * (seconds + gap) + tail / rate <= 21600 - 180
+        sessions = full + 1 + int(not take_tail)
+        paid = count / rate + sessions * 180 + (groups + 1 - sessions) * gap
+        return paid * (0.000747 + 64 * 0.0000131 + 64 * 0.00000222) / 0.9
+
+    available = independent(target)
+    result = study.minimum_rate(measured, count, available, mode=mode, span=40_000)
+    assert result == pytest.approx(target, rel=1e-8)
+    assert independent(result * 0.99999) > available
+    assert independent(result * 1.00001) < available
+    with pytest.raises(ValueError, match="available"):
+        study.minimum_rate(measured, count, float("nan"), mode=mode, span=40_000)

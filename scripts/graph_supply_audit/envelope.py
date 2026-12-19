@@ -8,7 +8,7 @@ All monetary outputs are modeled. This command has no submission path.
 import argparse
 import csv
 import math
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 
 from graph_supply import campaign, demand, variable_pool
@@ -128,6 +128,50 @@ def price(m, tables, gflops, *, mode, slowdown, span=None):
     )
 
 
+def minimum_rate(m, tables, available, *, mode, span):
+    """Minimum effective A rate after stalls, retries and slower work.
+
+    The remaining allowance pays for A plus its share of contingency.
+    This is a threshold, not a prediction that the learner can reach it.
+    Keep the observed fixed overhead and charge the same session breaks.
+    """
+    if not 0 < available < math.inf or m.stage != "A":
+        raise ValueError("invalid available Stage A budget")
+    cold = m.packet_s - m.seconds
+    # Invert the cost function with speed measured in delivered tables per
+    # wall second. The explicit test for a 6-hour breach is independent of
+    # the measured learner speed and is monotone under increasing rates.
+    parts = {"pair-A": 2, "triple-A": 3}.get(mode, 1)
+    room = training_cost.WINDOW - max(180.0, cold)
+    if room <= 0:
+        raise ValueError("no available session time")
+
+    def fits(rate):
+        if rate * room < min(tables, parts * span):
+            return False
+        time = m.tables / rate
+        proxy = replace(m, seconds=time, packet_s=time + cold, ceiling=rate)
+        return (
+            price(proxy, tables, m.gflops, mode=mode, slowdown=0, span=span)["price"] <= available
+        )
+
+    lo = 0.0
+    hi = 1.0
+    for _ in range(32):
+        if fits(hi):
+            break
+        hi *= 2.0
+    else:
+        raise ValueError("fixed overhead exceeds available budget")
+    for _ in range(45):
+        candidate = (lo + hi) / 2
+        if fits(candidate):
+            hi = candidate
+        else:
+            lo = candidate
+    return hi
+
+
 def load(root):
     packets = training_cost._index(root, "a100-packets")
     runs = training_cost._index(root, "variable")
@@ -233,6 +277,7 @@ def build(root, schedule, out, *, linked=False):
                         cost.update(trial_tables=m.tables, modeled_window=span)
                     rows.append(cost)
     totals = []
+    limits = []
     for mode in MODES:
         for margin in (0, 5, 10, 20):
             phases = [r for r in rows if r["mode"] == mode and r["slowdown_pct"] == margin]
@@ -256,7 +301,34 @@ def build(root, schedule, out, *, linked=False):
                     under_1250=total <= 1250,
                 )
             )
+            for budget in (900, 1250):
+                a = worst[0]
+                study = next(m for m in trials if m.phase == a["phase"])
+                later = sum(r["price"] for r in worst[1:])
+                threshold = minimum_rate(
+                    study,
+                    a["tables"],
+                    budget - later,
+                    mode=mode,
+                    span=variable_pool.configuration("contextA").count,
+                )
+                effective = a["tables"] / a["work_s"]
+                limits.append(
+                    dict(
+                        mode=mode,
+                        slowdown_pct=margin,
+                        phase=a["phase"],
+                        budget_usd=budget,
+                        later_stages_usd=later,
+                        available_a_usd=budget - later,
+                        required_tables_s=threshold,
+                        effective_tables_s=effective,
+                        headroom_pct=100 * (effective / threshold - 1),
+                        budget_margin_usd=budget - total,
+                    )
+                )
     out.mkdir(exist_ok=False, parents=True)
+    report._write(out, "minimum-rate", limits)
     for name, data in (("cost-fixed", totals), ("cost-stages", rows), ("cpu-demand", demand_rows)):
         report._write(out, name, data)
 
