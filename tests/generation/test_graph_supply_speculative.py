@@ -121,3 +121,72 @@ def test_all_trials_are_visible_in_a_process_pool_including_late_results(
         # The test provides only one slot out of the committed 200.
         with pytest.raises(ValueError, match="incomplete"):
             farm.complete()
+
+
+@pytest.mark.parametrize("recipe", ["L", "C", "D"])
+def test_stream_comparisons_keep_all_proposals_and_a_fixed_cost(
+    speculative: Any,
+    recipe: str,
+) -> None:
+    pool = import_module("graph_supply.variable_pool")
+    budget = import_module("graph_supply.gpu_budget")
+    from dataclasses import replace
+
+    phase = "stream" + recipe
+    case = pool.configuration(phase)
+    assert case == pool.Rolling(61, recipe=recipe)
+    assert case.series() == replace(pool.configuration("packed24"), recipe=recipe).series()
+    opts = budget.resources(phase)
+    assert opts["max_containers"] == 1
+    assert opts["retries"] == 0
+    assert opts["cpu"] == (case.workers + 3, 64)
+    assert budget.maximum_usd(phase) < 2
+    if recipe != "L":
+        fresh = pool.configuration(phase + "2")
+        assert fresh.seed != case.seed
+        last = speculative.variable.issue(
+            9999, 100, 10000, case.offset, speculative.variable.LIMIT - 1, None
+        )
+        assert fresh.offset > last.address % 10**9
+        assert budget.maximum_usd(phase + "2") < 2
+
+
+def test_audit_catches_extra_proposals_that_change_the_winner_or_hide_refusals(
+    speculative: Any,
+) -> None:
+    audit = import_module("graph_supply_audit.variable")
+    pool = import_module("graph_supply.variable_pool")
+    case = pool.Rolling(3, count=200)
+    slot = next(
+        i
+        for i in range(200)
+        if speculative.strata.role(i)[0] == "equal" and speculative.strata.role(i)[1] > 2
+    )
+    job = speculative.variable.issue(slot, 64, case.count, case.offset, 5, None)
+    chosen = {slot: dict(gid=7, rows=64, width=32, attempt=4)}
+    proposal: dict[str, Any] = dict(
+        **vars(job),
+        width=32,
+        attempt=5,
+        worker=0,
+        gid=7,
+        cpu=0.5,
+        wall=0.55,
+        status="refused",
+        reason="target_copy",
+    )
+    counts = dict(refused=1)
+    assert audit.extras(case, chosen, [proposal], counts) == dict(
+        extra_accepted=0, extra_refused=1, extra_cpu_s=0.5
+    )
+    for changes in (
+        dict(attempt=4),
+        dict(attempt=6),
+        dict(width=64),
+        dict(reason=None),
+        dict(gid=2),
+    ):
+        with pytest.raises(ValueError, match="speculative"):
+            audit.extras(case, chosen, [{**proposal, **changes}], counts)
+    with pytest.raises(ValueError, match="speculative"):
+        audit.extras(case, chosen, [], counts)

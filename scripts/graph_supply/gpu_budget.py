@@ -14,6 +14,17 @@ MAXIMUM = Decimal("325")
 ADDITIONAL = Decimal("75")
 
 
+# CPU count, wall deadline, independent inventory and proposal namespace.
+# The first three trials reuse the addresses of packed24 with a new scheduler.
+STREAM = {
+    "streamL": (64, 640, "L", 36741, 80_100_000),
+    "streamC": (64, 640, "C", 36741, 80_100_000),
+    "streamD": (64, 640, "D", 36741, 80_100_000),
+    "streamC2": (64, 640, "C", 36742, 110_100_000),
+    "streamD2": (64, 640, "D", 36742, 110_100_000),
+}
+
+
 def resources(phase):
     # The resident case pays for only eight cores. The mixed live test uses one
     # container for the learner and *all* producers.
@@ -28,6 +39,9 @@ def resources(phase):
         "batch60",
     ):
         cpu, memory, seconds = 8, 32768, 720
+    elif phase in STREAM:
+        cpu, seconds, *_ = STREAM[phase]
+        memory = cpu * 2048
     elif phase == "candidate":
         cpu, memory, seconds = 8, 32768, 1220
     elif phase == "regional":

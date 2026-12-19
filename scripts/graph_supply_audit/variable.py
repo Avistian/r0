@@ -82,6 +82,49 @@ def inventory(case, groups, attempts):
     )
 
 
+def extras(case, accepted, proposals, counts):
+    """Extra proposals consume CPU but cannot count as delivered or as required trials."""
+    from graph_supply import speculative
+
+    check(Counter(r["status"] for r in proposals) == counts, "speculative costs")
+    prior = Counter()
+    cpu = 0.0
+    for r in proposals:
+        slot = r["slot"]
+        best = accepted[slot]
+        n, f = best["rows"], best["width"]
+        prior[slot] += 1
+        attempt = best["attempt"] + prior[slot]
+        proposal = variable.issue(slot, n, case.count, case.offset, attempt, None)
+        check(
+            isinstance(case, variable_pool.Rolling)
+            and speculative.difficult(variable.Group(n, f, (slot,)))
+            and all(r.get(k) == v for k, v in asdict(proposal).items())
+            and r["attempt"] == attempt
+            and r["gid"] == best["gid"]
+            and r["width"] == f
+            and 0 <= r["worker"] < case.workers
+            and 0 <= r["cpu"] < math.inf
+            and 0 <= r["wall"] < math.inf,
+            "speculative proposal",
+        )
+        check(
+            (r["status"] == "refused" and r["reason"])
+            or (
+                r["status"] == "accepted"
+                and r["oob"] == "accepted"
+                and r["fit_rows"] == demand.context_size(n)
+            ),
+            "speculative admission",
+        )
+        cpu += r["cpu"]
+    return dict(
+        extra_accepted=counts.get("accepted", 0),
+        extra_refused=counts.get("refused", 0),
+        extra_cpu_s=cpu,
+    )
+
+
 def buffer(case, groups, events, stats):
     from . import sweep
 
@@ -89,20 +132,38 @@ def buffer(case, groups, events, stats):
     ready_peak = 0
     open_peak = 0
     check(len(events["buffer"]) == len(groups), "missing buffer records")
-    for gid, (row, r) in enumerate(zip(events["buffer"], events["update"], strict=True)):
-        active = list(range(gid, min(gid + case.pages, len(groups))))
+
+    active = {i: i for i in range(min(case.pages, len(groups)))}
+    rolling = isinstance(case, variable_pool.Rolling)
+    for position, (row, r) in enumerate(zip(events["buffer"], events["update"], strict=True)):
+        gid = row["gid"]
         ready = row["ready"]
         check(
-            row["gid"] == gid
-            and row["open_groups"] == active
-            and row["page"] == gid % case.pages
+            gid in active
+            and r["gid"] == gid
+            and row["open_groups"] == sorted(active)
+            and row["page"] == active[gid]
             and gid in ready
             and set(ready) <= set(active)
-            and len(set(ready)) == len(ready),
+            and len(set(ready)) == len(ready)
+            and gid == (min(ready) if rolling else position),
             "unavailable group or staging page",
         )
-        ready_peak = max(ready_peak, sum(len(groups[i].slots) for i in ready))
+        ready_tables = sum(len(groups[i].slots) for i in ready)
+        if rolling and position == 0:
+            initial = sum(len(groups[i].slots) for i in active)
+            first = delivery._one(events, "cold")
+            check(
+                first["ready_tables"] == ready_tables
+                and first["ready"] == len(ready)
+                and ready_tables >= min(case.prefill, max(1, initial // 3)),
+                "prefill",
+            )
+        ready_peak = max(ready_peak, ready_tables)
         open_peak = max(open_peak, sum(len(groups[i].slots) for i in active))
+        page = active.pop(gid)
+        if position + case.pages < len(groups):
+            active[position + case.pages] = page
         check(
             r["pinned"] is True and r["full_copy_s"] >= 0 and r["slots"] == list(groups[gid].slots),
             "unpinned or incorrect page",
@@ -131,12 +192,14 @@ def results(phase, events):
     check(
         stats["status"] == "complete"
         and len(groups) == len(updates) == cold["groups"]
-        and not events["failure"],
+        and not events["failure"]
+        and not events["pending-attempt"],
         "completed groups",
     )
     check(stats["outcomes"] == Counter(r["status"] for r in events["attempt"]), "proposal counts")
     check(stats["tables"] == case.count and close(stats["cold_s"], cold["seconds"]), "cold fill")
     accepted, inventory_counts = inventory(case, groups, events["attempt"])
+    extra = extras(case, accepted, events["extra-attempt"], stats.get("extra", {}))
     verify_wait(cold["start"], updates, stats)
     if case.calibrated:
         buffer(case, groups, events, stats)
@@ -145,9 +208,12 @@ def results(phase, events):
     pending = Counter()
     steps = Counter()
     left = Counter(None if case.shared else bool(strata.role(g.slots[0])[1]) for g in groups)
-    for gid, (r, g) in enumerate(zip(updates, groups, strict=True)):
+    check(sorted(r["gid"] for r in updates) == list(range(len(groups))), "group coverage")
+    for position, r in enumerate(updates):
+        gid = r["gid"]
+        g = groups[gid]
         check(
-            r["gid"] == gid
+            (isinstance(case, variable_pool.Rolling) or gid == position)
             and (r["rows"], r["width"], r["count"]) == (g.rows, g.width, len(g.slots)),
             "order and shape",
         )
@@ -194,6 +260,17 @@ def results(phase, events):
         full_copy_s=stats["full_copy_s"],
         tables=case.count,
         **inventory_counts,
+        **extra,
+        recipe=case.recipe,
+        seed=case.seed,
+        offset=case.offset,
+        cold_tables=(
+            sum(len(groups[i].slots) for i in events["buffer"][0]["ready"])
+            if case.calibrated
+            else None
+        ),
+        cpu_s=sum(r["cpu"] for r in events["attempt"]),
+        proposal_wall_s=sum(r["wall"] for r in events["attempt"]),
         refused=stats["outcomes"]["refused"],
         groups=len(groups),
         steps=stats["steps"],

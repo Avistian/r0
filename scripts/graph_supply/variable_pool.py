@@ -61,6 +61,11 @@ class Rolling(Case):
 
 
 def configuration(phase):
+    from .gpu_budget import STREAM
+
+    if phase in STREAM:
+        cpu, _, recipe, seed, offset = STREAM[phase]
+        return Rolling(cpu - 3, recipe=recipe, seed=seed, offset=offset)
     if phase == "packed24":
         return Case(21, calibrated=True, pages=64)
     return Case(
