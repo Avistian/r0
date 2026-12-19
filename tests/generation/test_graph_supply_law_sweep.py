@@ -92,3 +92,26 @@ def test_trials_never_claim_a_rate_without_a_complete_variable_inventory(law: An
         law.measure(groups, wrong, events.append)
     with pytest.raises(ValueError, match="inventory"):
         law.measure([], trial, events.append)
+
+
+def test_empty_cuda_capture_keeps_host_separate_and_device_status_explicit(law: Any) -> None:
+    audit = import_module("graph_supply_audit.law_sweep")
+    reports = [
+        dict(
+            rows=n,
+            width=f,
+            batch=1,
+            host=[dict(operator="aten::add", ms=1.0, calls=4)],
+            device=[],
+            backends={
+                "aten::_scaled_dot_product_flash_attention": 21,
+                "aten::_scaled_dot_product_flash_attention_backward": 21,
+            },
+        )
+        for n, f in ((1024, 64), (4096, 512))
+    ]
+    clocks, available = audit.profiles(reports)
+    assert not available
+    assert {r["clock"] for r in clocks} == {"host"}
+    with pytest.raises(ValueError, match="profiling"):
+        audit.profiles([dict(reports[0], host=[]), reports[1]])

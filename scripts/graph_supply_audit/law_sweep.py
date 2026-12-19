@@ -72,10 +72,28 @@ def results(events):
         and summary["wall_s"] >= total,
         "shape totals",
     )
+    kernels, available = profiles(events["law-profile"])
+    return (
+        steps,
+        [dict(**summary, device_profile="complete" if available else "NOT_MEASURED")],
+        kernels,
+    )
+
+
+def profiles(rows):
+    """Keep host dispatch and CUDA times separate, including unavailable device traces."""
     kernels = []
-    for p, (n, f) in zip(events["law-profile"], ((1024, 64), (4096, 512)), strict=True):
+    for p, (n, f) in zip(rows, ((1024, 64), (4096, 512)), strict=True):
+        check((p["rows"], p["width"]) == (n, f) and p["host"] and p["backends"], "shape profiling")
         check(
-            (p["rows"], p["width"]) == (n, f) and p["device"] and p["backends"], "shape profiling"
+            p["backends"].get("aten::_scaled_dot_product_flash_attention", 0) > 0
+            and p["backends"].get("aten::_scaled_dot_product_flash_attention_backward", 0) > 0,
+            "shape dispatch",
         )
-        kernels.extend(dict(rows=n, width=f, batch=p["batch"], **r) for r in p["device"])
-    return steps, [summary], kernels
+        for place in ("host", "device"):
+            for r in p[place]:
+                check(r["calls"] > 0 and 0 < r["ms"] < math.inf, "operator times")
+                kernels.append(dict(rows=n, width=f, batch=p["batch"], clock=place, **r))
+    if len(rows) != 2:
+        raise ValueError("two profiles required")
+    return kernels, all(p["device"] for p in rows)
