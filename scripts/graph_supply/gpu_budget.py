@@ -54,7 +54,7 @@ def resources(phase):
     elif phase in STREAM:
         cpu, seconds, *_ = STREAM[phase]
         memory = cpu * (1024 if phase in ("ramC", "ramC2") else 2048)
-    elif phase == "candidate":
+    elif phase in ("queries", "candidate"):
         cpu, memory, seconds = 8, 32768, 1220
     elif phase == "regional":
         cpu, memory, seconds = 8, 32768, 1020

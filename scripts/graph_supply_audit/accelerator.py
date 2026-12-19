@@ -1,76 +1,16 @@
 """Audit only measured A100 optimizer updates. Never substitute a producer clock."""
 
 import argparse
-import json
 import math
 from collections import Counter, defaultdict
 from dataclasses import asdict
-from decimal import Decimal
 from pathlib import Path
 
-from graph_supply import a100, gpu_budget, live_training, modal_a100, stream, transfer
+from graph_supply import a100, gpu_budget, live_training, stream, transfer
 
-from . import delivery, precision, receipt, report
+from . import delivery, precision, report
+from .a100_receipt import load
 from .clocks import check, clock, close, verify_wait
-
-
-def load(root):
-    phase = json.loads((root / "reservation.json").read_text())["phase"]
-    info, events, bill = receipt.packet(root, phase, gpu_budget, modal_a100.PAYLOAD)
-    groups = defaultdict(list)
-    for event in events:
-        groups[event["section"]].append(event)
-    host = delivery._one(groups, "host")
-    hardware = delivery._one(groups, "device")
-    limit = gpu_budget.resources(phase)
-    check(bill["resources"] == json.loads(json.dumps(limit)), "allocation")
-    check(
-        Decimal(bill["gpu_total_usd"]) <= gpu_budget.ADDITIONAL
-        and Decimal(bill["prior_usd"]) + Decimal(bill["gpu_total_usd"])
-        == Decimal(bill["gross_usd"]),
-        "budget",
-    )
-    check(
-        host["phase"] == phase
-        and host["affinity"] == limit["cpu"][1]
-        and host["threads"] == 1
-        and host["pools"]
-        and all(n == 1 for _, n in host["pools"]),
-        "CPU",
-    )
-    a100.verify_device(
-        hardware["count"], hardware["gpu"], hardware["bytes"], hardware["precision"] == "bf16"
-    )
-    check(
-        host["cuda"]
-        and hardware["peak"] == 312e12
-        and hardware["layout"] == "v2"
-        and hardware["profile"] == "paper"
-        and hardware["optimizer"]
-        == (
-            "adamw-fused"
-            if phase
-            in (
-                "sweep",
-                "feeder",
-                "law",
-                "packed24",
-                "candidate",
-                *gpu_budget.STREAM,
-                *gpu_budget.LONG,
-            )
-            else "muon-v2-fp32"
-        ),
-        "learner",
-    )
-    check(
-        groups["warmup"]
-        and all(
-            w["dtype"] == "torch.bfloat16" and math.isfinite(w["loss"]) for w in groups["warmup"]
-        ),
-        "precision",
-    )
-    return dict(**info, gpu=hardware["gpu"]), groups
 
 
 def summary(phase, case, stats, *, peak, head, cold=None):
@@ -431,7 +371,7 @@ def build(roots, out):
     sweep_totals = []
     feed = []
     feed_totals = []
-    law = candidate_tables = None
+    law = candidate_tables = query_results = None
     seen = set()
     for root in roots:
         packet, groups = load(root)
@@ -452,6 +392,10 @@ def build(roots, out):
                     for op in profile["device"]
                     if op["operator"].startswith("aten::")
                 )
+        elif phase == "queries":
+            from . import queries
+
+            query_results = queries.results(groups)
         elif phase == "candidate":
             from . import candidate
 
@@ -507,6 +451,8 @@ def build(roots, out):
         report._write(out, "law", law[0])
         report._write(out, "law-summary", law[1])
         report._write(out, "law-operators", law[2])
+    if query_results:
+        report._write(out, "queries", query_results)
     if feed:
         report._write(out, "feeder", feed)
         report._write(out, "feeder-summary", feed_totals)

@@ -22,6 +22,7 @@ class TableSchedule:
     pooled: bool = False
     bf16_grid: bool = False
     checkpoint_first: bool = False
+    compact_queries: bool = False
 
     def __post_init__(self) -> None:
         if (
@@ -33,7 +34,13 @@ class TableSchedule:
             or (self.recompute and self.checkpoint_first)
             or any(
                 type(flag) is not bool
-                for flag in (self.recompute, self.packed, self.pooled, self.bf16_grid)
+                for flag in (
+                    self.recompute,
+                    self.packed,
+                    self.pooled,
+                    self.bf16_grid,
+                    self.compact_queries,
+                )
             )
         ):
             raise ValueError("invalid row or column tile")
@@ -76,7 +83,13 @@ def _columns(
         state = column.flatten(0, 1)
 
         def first(z: torch.Tensor) -> torch.Tensor:
-            return net.column[0](z, c, packed=schedule.packed, bf16_grid=schedule.bf16_grid)
+            return net.column[0](
+                z,
+                c,
+                packed=schedule.packed,
+                bf16_grid=schedule.bf16_grid,
+                share_queries=schedule.compact_queries,
+            )
 
         for i, block in enumerate(net.column):
             if i == 0 and schedule.checkpoint_first:
@@ -84,7 +97,13 @@ def _columns(
                 # Recompute one block without checkpointing either full stack.
                 state = schedule.apply(first, state, first=True)
             else:
-                state = block(state, c, packed=schedule.packed, bf16_grid=schedule.bf16_grid)
+                state = block(
+                    state,
+                    c,
+                    packed=schedule.packed,
+                    bf16_grid=schedule.bf16_grid,
+                    share_queries=schedule.compact_queries,
+                )
         return state.reshape(b, width, n, -1).transpose(1, 2)
 
     # Column attention has seen the entire support before restoring the table
@@ -113,3 +132,14 @@ def encode_rows(
     batches = torch.split(columns.flatten(0, 1), schedule.rows)
     rows = torch.cat([schedule.apply(pool, x) for x in batches])
     return rows.reshape(b, n, -1)
+
+
+def encode_context(
+    net: "TabICLv2", rows: torch.Tensor, context: int, *, compact_queries: bool
+) -> torch.Tensor:
+    """Keep support keys in every block. Only predictions need the final update."""
+    for i, block in enumerate(net.icl):
+        if compact_queries and i == len(net.icl) - 1:
+            return block(rows[:, context:], rows[:, :context], packed=True)
+        rows = block(rows, context=context, packed=compact_queries)
+    return rows[:, context:]

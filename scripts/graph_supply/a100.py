@@ -351,6 +351,10 @@ def main(phase, out):
                 from . import attention
 
                 attention.profile(device, emit)
+        elif phase == "queries":
+            from . import queries
+
+            queries.run(setup(emit, optimizer="adamw-fused"), emit)
         elif phase == "candidate":
             from . import candidate
 

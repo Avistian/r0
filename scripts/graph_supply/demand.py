@@ -42,6 +42,28 @@ def forward_flops(rows, features, context, classification, *, profile="paper", p
     return grouping + columns + across + examples + labels + decoder
 
 
+def batch_forward_flops(
+    rows, features, context, classification, batch, schedule, *, profile="paper"
+):
+    """Executed forward matmuls in one scheduled batch, excluding recomputation."""
+    if type(batch) is not int or batch < 1:
+        raise ValueError("invalid batch")
+    total = batch * forward_flops(
+        rows, features, context, classification, profile=profile, pooled=schedule.pooled
+    )
+    d, _, m, cols, _, icl = TabICLv2Config(profile=profile, v2_layout=True).dimensions
+    w = 4 * d
+    tiles = (features + schedule.columns - 1) // schedule.columns
+    # Each length embedding runs once per tile in columns and once per batch in ICL.
+    total += 2 * 64 * (cols * (tiles - batch) * (1 + d) + icl * (1 - batch) * (1 + w))
+    if schedule.compact_queries:
+        # Q projection and its gate run once per tile. The final ICL update
+        # keeps all context K/V but no longer updates the support receivers.
+        total -= 2 * cols * m * (batch * features - tiles) * (d**2 + 2 * 64 * d)
+        total -= 2 * batch * context * (6 * w**2 + 2 * context * w + 2 * 64 * w)
+    return total
+
+
 def tables_per_second(rows, features, mfu, *, pooled=False):
     """Use the cheaper specialist, so the clock never grants extra time for regression."""
     if not 0 < mfu <= 1:

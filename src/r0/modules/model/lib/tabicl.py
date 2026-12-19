@@ -16,7 +16,7 @@ from .preprocessing import Packed, pack
 from .tabicl_attention import Block, InducedColumn
 from .tabicl_readout import SymmetricReadout, frequency_rank
 from .tabicl_relative import RelativeBias
-from .tabicl_schedule import TableSchedule, encode_rows
+from .tabicl_schedule import TableSchedule, encode_context, encode_rows
 from .tabicl_support import SupportEmbedding
 
 
@@ -340,7 +340,9 @@ class TabICLv2(nn.Module):
                 raise ValueError("select one prepared table schedule")
             groups = self._groups(values.flatten(0, 1)).reshape(*values.shape, 3)
             rows = encode_rows(self, groups, layers.early(targets), schedule)
-            return self._finish_rows(rows, targets, layers)
+            return self._finish_rows(
+                rows, targets, layers, compact_queries=schedule.compact_queries
+            )
         return self._table_logits(values.unbind(), targets, layers, row_tokens=row_tokens)
 
     def _table_logits(
@@ -383,13 +385,17 @@ class TabICLv2(nn.Module):
         return self._finish_rows(rows, targets, layers)
 
     def _finish_rows(
-        self, rows: torch.Tensor, targets: torch.Tensor, layers: TaskLayers
+        self,
+        rows: torch.Tensor,
+        targets: torch.Tensor,
+        layers: TaskLayers,
+        *,
+        compact_queries: bool = False,
     ) -> torch.Tensor:
         c = targets.size(1)
         rows = torch.cat((rows[:, :c] + layers.late(targets), rows[:, c:]), dim=1)
-        for block in self.icl:
-            rows = block(rows, context=c)
-        raw = layers.head(self.final_norm(rows[:, c:])).float()
+        predictions = encode_context(self, rows, c, compact_queries=compact_queries)
+        raw = layers.head(self.final_norm(predictions)).float()
         if not bool(torch.isfinite(raw).all()):
             raise ValueError("nonfinite TabICLv2 output")
         return raw

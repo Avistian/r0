@@ -119,6 +119,7 @@ class Block(nn.Module):
         pooled: bool = False,
         packed: bool = False,
         bf16_grid: bool = False,
+        share_queries: bool = False,
     ) -> torch.Tensor:
         normalized = _grid_norm(self.norm, x) if bf16_grid else self.norm(x)
         keys = normalized
@@ -143,6 +144,12 @@ class Block(nn.Module):
             q, k = rotate(q, v2_layout=self.v2_layout), rotate(k, v2_layout=self.v2_layout)
         if self.scale is not None:
             q = self.scale(q, k.size(-2))
+        if share_queries:
+            # The inducing vectors, projection and length scale do not depend
+            # on a column. The attention output and residual MLP still do.
+            if source is None or q.size(0) != 1:
+                raise ValueError("expected one common set of inducing queries")
+            q = q.expand(k.size(0), -1, -1, -1)
         value = F.scaled_dot_product_attention(q, k, v)
         x = x + self.out(value.transpose(-3, -2).flatten(-2))
         if bf16_grid:
@@ -161,9 +168,23 @@ class InducedColumn(nn.Module):
         self.broadcast = Block(width, heads, bias, rng)
 
     def forward(
-        self, columns: torch.Tensor, context: int, *, packed: bool = False, bf16_grid: bool = False
+        self,
+        columns: torch.Tensor,
+        context: int,
+        *,
+        packed: bool = False,
+        bf16_grid: bool = False,
+        share_queries: bool = False,
     ) -> torch.Tensor:
         inducing = self.inducing.to(torch.bfloat16) if bf16_grid else self.inducing
-        queries = inducing.expand(columns.size(0), -1, -1)
-        summary = self.summarize(queries, columns[:, :context], packed=packed, bf16_grid=bf16_grid)
+        queries = (
+            inducing.unsqueeze(0) if share_queries else inducing.expand(columns.size(0), -1, -1)
+        )
+        summary = self.summarize(
+            queries,
+            columns[:, :context],
+            packed=packed,
+            bf16_grid=bf16_grid,
+            share_queries=share_queries,
+        )
         return self.broadcast(columns, summary, packed=packed, bf16_grid=bf16_grid)
