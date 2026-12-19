@@ -83,6 +83,9 @@ pass under the specified conditions.
 
 ## Reproduce the context counts
 
+The [training record](context-history.md) includes all four completed
+runs and the measurements of elapsed time and peak device memory.
+
 The counts come from the labeled partitions of the 48 local development
 datasets. Each of the two scored reports has one row per dataset. Keep
 the reports local and match them to the digests in the [repeat
