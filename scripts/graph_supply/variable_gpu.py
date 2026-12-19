@@ -72,12 +72,16 @@ def _prefill(farm, pipe, deadline, *, wait_for_device):
             wait_for_device = False
 
 
-def serve(case, fd, pipe, deadline, emit, *, make=variable.make, wait_for_device=False):
+def serve(
+    case, fd, pipe, deadline, emit, *, make=variable.make, wait_for_device=False, monitor=None
+):
     """Preserve the complete inventory and log the realized microbatch order."""
     cold = time.monotonic()
     with Farm(case, fd, emit, make=make) as farm:
         total = len(farm.groups)
         _prefill(farm, pipe, deadline, wait_for_device=wait_for_device)
+        if monitor is not None:
+            monitor(0, farm.workers, time.monotonic())
         ready_tables = sum(len(farm.groups[i].slots) for i in farm.ready)
         start = time.monotonic()
         emit(
@@ -122,6 +126,10 @@ def serve(case, fd, pipe, deadline, emit, *, make=variable.make, wait_for_device
                     raise ValueError("learner received the wrong microbatch")
                 entries.append(item)
                 emit(dict(section="update", **item))
+                if monitor is not None:
+                    monitor(
+                        len(entries), farm.workers, time.monotonic(), final=len(entries) == total
+                    )
                 if case.calibrated:
                     wait = sum(r["wait_s"] for r in entries) / (item["finished"] - start)
                     print(
@@ -318,7 +326,17 @@ def run(phase, emit):
                         raise TimeoutError("variable warmup timed out")
                     _device(parent, emit)
                 print(f"stage=training starting variable supply overlap={overlap}", flush=True)
-                stats = serve(case, f.fileno(), parent, deadline, emit, wait_for_device=overlap)
+                from . import host_memory
+
+                stats = serve(
+                    case,
+                    f.fileno(),
+                    parent,
+                    deadline,
+                    emit,
+                    wait_for_device=overlap,
+                    monitor=host_memory.monitor(emit, proc.pid, phase),
+                )
                 if proc.wait(timeout=20):
                     raise RuntimeError("abnormal learner exit")
                 emit(
