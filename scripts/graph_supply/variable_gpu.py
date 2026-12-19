@@ -25,7 +25,8 @@ from . import (
     strata,
     variable,
 )
-from .variable_pool import Farm, Pages, Rolling, backing, configuration
+from .variable_pool import Farm, Pages, Rolling, backing, cases
+from .variable_pool import configuration as configuration
 
 
 def _head(group):
@@ -305,7 +306,7 @@ def consume(case, pages, pipe, device, windows, *, series=None, boundary=None):
         )
 
 
-def _compiled(case, fd, pipe):
+def _compiled(case, fd, pipe, series):
     from . import stability, step_schedule, step_sweep, step_training
 
     notes = []
@@ -321,7 +322,7 @@ def _compiled(case, fd, pipe):
     torch.cuda.reset_peak_memory_stats()
     with Pages(case, fd) as pages, step_training.flash():
         pipe.send(("ready", notes))
-        consume(case, pages, pipe, device, windows)
+        consume(case, pages, pipe, device, windows, series=series)
     if any(w.pending for w in windows.values()):
         raise ValueError("unapplied table gradients")
 
@@ -330,9 +331,10 @@ def accelerator(phase, fd, pipe):
     torch.set_num_threads(1)
     torch.set_num_interop_threads(1)
     graph.install(Path("/packet/upstream"))
-    case = configuration(phase)
+    sources = cases(phase)
+    case = sources[0]
     if case.calibrated:
-        return _compiled(case, fd, pipe)
+        return _compiled(case, fd, pipe, relay.Series(sources))
     notes = []
     device = a100.setup(notes.append)
     shared = learner.Training(None, device=device) if case.shared else None
@@ -358,8 +360,13 @@ def run(phase, emit):
     if torch.cuda.is_initialized():
         raise RuntimeError("CPU supervision must precede CUDA")
     begin = time.monotonic()
-    deadline = begin + gpu_budget.resources(phase)["timeout"] - 65
-    case = configuration(phase)
+    # The outer guard stops the child 35s before the container deadline.
+    # A short linked probe returns a smaller packet, leaving 20s for teardown.
+    reserve = 55 if phase == "linked" else 65
+    deadline = begin + gpu_budget.resources(phase)["timeout"] - reserve
+    sources = cases(phase)
+    case = sources[0]
+    series = relay.Series(sources)
     emit(
         dict(
             section="case",
@@ -369,10 +376,11 @@ def run(phase, emit):
             input_version=input_replay.VERSION,
             schedule=variable.VERSION,
             counter=demand.BATCH_COUNTER if case.calibrated else None,
+            sources=[asdict(c) for c in sources],
             **asdict(case),
         )
     )
-    print(f"stage=setup phase={phase} workers={case.workers} tables={case.count}", flush=True)
+    print(f"stage=setup phase={phase} workers={case.workers} tables={series.total}", flush=True)
     with backing(case) as f:
         parent, child = Pipe()
         cmd = [
@@ -401,6 +409,7 @@ def run(phase, emit):
                     parent,
                     deadline,
                     emit,
+                    series=series,
                     wait_for_device=overlap,
                     monitor=host_memory.monitor(emit, proc.pid, phase),
                 )

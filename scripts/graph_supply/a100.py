@@ -385,6 +385,7 @@ def main(phase, out):
             "variable32",
             "shared24",
             "packed24",
+            "linked",
             *STREAM,
             *LONG,
         ):

@@ -51,6 +51,7 @@ def load(root):
                 "sweep",
                 "feeder",
                 "gate",
+                "linked",
                 "law",
                 "packed24",
                 "queries",

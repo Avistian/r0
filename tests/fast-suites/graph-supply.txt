@@ -56,3 +56,4 @@ tests/generation/test_graph_supply_envelope.py
 tests/generation/test_graph_supply_relay.py
 tests/generation/test_graph_supply_floor.py
 tests/generation/test_graph_supply_pressure.py
+tests/generation/test_graph_supply_linked.py

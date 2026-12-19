@@ -149,6 +149,16 @@ class Tall(Rolling):
         )
 
 
+def cases(phase):
+    if phase == "linked":
+        from . import campaign, gpu_budget
+
+        cores = gpu_budget.resources(phase)["cpu"][1]
+        a = Extended(cores - 3, recipe="C128", seed=36750, offset=campaign.start(200_000))
+        return a, replace(a, count=2000, seed=36751, offset=campaign.start(210_000))
+    return (configuration(phase),)
+
+
 def configuration(phase):
     from .gpu_budget import COMPACT_HOST, LONG, STREAM
 

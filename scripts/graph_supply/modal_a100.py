@@ -46,6 +46,7 @@ def main(argv=None):
             "queries",
             "regional",
             "candidate",
+            "linked",
             *gpu_budget.STREAM,
             *gpu_budget.LONG,
             "packed24",
@@ -89,6 +90,7 @@ def main(argv=None):
                 "queries",
                 "regional",
                 "candidate",
+                "linked",
                 *gpu_budget.STREAM,
                 *gpu_budget.LONG,
             )

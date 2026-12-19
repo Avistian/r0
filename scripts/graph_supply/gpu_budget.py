@@ -56,6 +56,8 @@ def resources(phase):
         "batch60",
     ):
         cpu, memory, seconds = 8, 32768, 720
+    elif phase == "linked":
+        cpu, memory, seconds = 56, 49152, 240
     elif phase in STREAM:
         cpu, seconds, *_ = STREAM[phase]
         memory = cpu * (1024 if phase in COMPACT_HOST else 2048)

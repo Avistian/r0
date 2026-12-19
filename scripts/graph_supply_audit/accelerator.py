@@ -405,10 +405,14 @@ def build(roots, out):
             from . import law_sweep
 
             law = law_sweep.results(groups)
+        elif phase == "linked":
+            from . import linked
+
+            qualification.update(linked.results(groups, packet))
         elif phase == "gate":
             from . import gate
 
-            qualification = gate.results(groups, reconcile, packet["wall_s"])
+            qualification.update(gate.results(groups, reconcile, packet["wall_s"]))
         elif phase == "feeder":
             from . import feeder
 

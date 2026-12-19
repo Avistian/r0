@@ -74,7 +74,7 @@ def monitor(emit, learner_pid, phase):
 
     limit = gpu_budget.resources(phase)["memory"][1] * 2**20
     last = None
-    interval = 5 if phase in gpu_budget.COMPACT_HOST else 30
+    interval = 5 if phase in ("linked", *gpu_budget.COMPACT_HOST) else 30
 
     def report(step, workers, clock, *, final=False):
         nonlocal last
