@@ -74,7 +74,7 @@ def calibrate(n, f, classification, trial, emit):
     return max(eligible, key=lambda item: item[0])[1]
 
 
-def measure(inputs, update, emit, *, clock=time.monotonic):
+def measure(inputs, update, emit, *, clock=time.monotonic, scheduled=False):
     if not inputs:
         raise ValueError("empty sweep")
     step = tables = work = 0
@@ -86,11 +86,16 @@ def measure(inputs, update, emit, *, clock=time.monotonic):
         if stats["count"] != plan.batch or stats["classification"] is not head:
             raise ValueError("incorrect sweep input")
         n = plan.rows
-        flops = (
-            3
-            * plan.batch
-            * demand.forward_flops(n, plan.width, demand.context_size(n), head, pooled=True)
-        )
+        if scheduled:
+            flops = 3 * demand.batch_forward_flops(
+                n, plan.width, demand.context_size(n), head, plan.batch, plan.options()["schedule"]
+            )
+        else:
+            flops = (
+                3
+                * plan.batch
+                * demand.forward_flops(n, plan.width, demand.context_size(n), head, pooled=True)
+            )
         work += flops
         tables += plan.batch
         end = clock()

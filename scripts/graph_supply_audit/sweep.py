@@ -11,7 +11,8 @@ from .clocks import check, close
 
 
 def _plan(row):
-    return step_schedule.Plan(**{f.name: row[f.name] for f in fields(step_schedule.Plan)})
+    cls = step_schedule.FirstBlock if "checkpoint_first" in row else step_schedule.Plan
+    return cls(**{f.name: row[f.name] for f in fields(cls)})
 
 
 def verify_dispatch(events, *, blocks=2):
@@ -32,9 +33,13 @@ def results(phase, events):
         key = (row["rows"], row["width"])
         trials[key].append(row)
     shapes = step_sweep.shapes()
-    check(list(trials) == list(shapes), "calibrated shapes")
-    selected = []
-    for i, shape in enumerate(shapes):
+    if phase == "gate":
+        check(not trials, "unexpected new calibration")
+        selected = [step_schedule.measured(*shape) for shape in shapes]
+    else:
+        check(list(trials) == list(shapes), "calibrated shapes")
+        selected = []
+    for i, shape in enumerate(trials):
         expected = step_schedule.select(*shape)
         eligible = []
         for r in trials[shape]:
@@ -75,11 +80,18 @@ def results(phase, events):
             and r["seconds"] > 0,
             "measurement",
         )
-        work_i = (
-            3
-            * p.batch
-            * demand.forward_flops(p.rows, p.width, demand.context_size(p.rows), cls, pooled=True)
-        )
+        if phase == "gate":
+            work_i = 3 * demand.batch_forward_flops(
+                p.rows, p.width, demand.context_size(p.rows), cls, p.batch, p.options()["schedule"]
+            )
+        else:
+            work_i = (
+                3
+                * p.batch
+                * demand.forward_flops(
+                    p.rows, p.width, demand.context_size(p.rows), cls, pooled=True
+                )
+            )
         check(
             work_i == r["flops"] and close(work_i / (r["seconds"] * 312e12), r["mfu"]), "sweep work"
         )
@@ -91,7 +103,7 @@ def results(phase, events):
             dict(
                 phase=phase,
                 step=i + 1,
-                **asdict(p),
+                **dict({"checkpoint_first": False}, **asdict(p)),
                 classification=cls,
                 seconds=r["seconds"],
                 peak_gib=r["peak_gib"],

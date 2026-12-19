@@ -121,3 +121,53 @@ def select(n, f):
     if plan.peak_gib > HIGH:
         raise ValueError("requires independent measurement at this size")
     return plan
+
+
+# Frozen after the held-out interleaved comparison on the 80 GiB card.
+# Both specialists were measured. Use the higher peak, rounded up.
+_FIRST = {(4096, 256): (4, 68.74), (4096, 512): (2, 67.13)}
+
+
+@dataclass(frozen=True)
+class FirstBlock(Plan):
+    """Checkpoint only the first induced column block at the two measured sizes."""
+
+    checkpoint_first: bool = True
+
+    def __post_init__(self):
+        if (
+            (self.rows, self.width) not in _FIRST
+            or self.batch != _FIRST[self.rows, self.width][0]
+            or (
+                self.recompute
+                or not self.checkpoint_first
+                or self.columns != self.width
+                or self.row_tile != self.batch * self.rows
+            )
+        ):
+            raise ValueError("unmeasured partial checkpoint plan")
+
+    @property
+    def peak_gib(self):
+        return _FIRST[self.rows, self.width][1]
+
+    def options(self):
+        schedule = super().options()["schedule"]
+        return dict(schedule=replace(schedule, checkpoint_first=True))
+
+    def smaller(self):
+        return select(self.rows, self.width)
+
+
+def measured(n, f):
+    """Apply measured overrides only at known points. Keep true dimensions."""
+    base = select(n, f)
+    if (n, f) in _FIRST:
+        b, _ = _FIRST[n, f]
+        return FirstBlock(n, f, b, f, n * b, False)
+    # Reserve additional margin for the co-resident sweep inputs.
+    if (n, f) == (1024, 64):
+        return _resident(n, f, 43)
+    if (n, f) == (257, 19):
+        return _resident(n, f, 333)
+    return base

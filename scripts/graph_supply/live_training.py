@@ -82,7 +82,15 @@ def summarize(case, receipts, start, *, batch_size=1):
         result = transfer.results(case, receipts, elapsed, wait)
     else:
         result = learner.rates(
-            receipts, rows=case.rows, features=512, elapsed=elapsed, wait=wait, pooled=case.pooled
+            receipts,
+            rows=case.rows,
+            features=512,
+            elapsed=elapsed,
+            wait=wait,
+            pooled=case.pooled,
+            schedule=case.plan.options()["schedule"]
+            if getattr(case, "measured_lookup", False)
+            else None,
         )
     return dict(
         input_s=sum(r["input_s"] for r in receipts),

@@ -65,6 +65,8 @@ def resources(phase):
         cpu, memory, seconds = 8, 32768, 1020
     elif phase == "law":
         cpu, memory, seconds = 8, 32768, 640
+    elif phase == "gate":
+        cpu, memory, seconds = 16, 32768, 1380
     elif phase == "sweep":
         cpu, memory, seconds = 8, 32768, 1050
     elif phase in ("feeder", "packed24", *LONG):

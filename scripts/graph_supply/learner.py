@@ -53,7 +53,7 @@ def loss(raw, labels):
     return torch.maximum(error * levels, error * (levels - 1)).mean()
 
 
-def rates(updates, *, rows, features, elapsed, wait, profile="paper", pooled=False):
+def rates(updates, *, rows, features, elapsed, wait, profile="paper", pooled=False, schedule=None):
     """Total wall includes input wait and updates. Exclude warmup and recomputation."""
     if not updates or not math.isfinite(elapsed) or not elapsed > 0 or not 0 <= wait <= elapsed:
         raise ValueError("incomplete learner interval")
@@ -71,6 +71,19 @@ def rates(updates, *, rows, features, elapsed, wait, profile="paper", pooled=Fal
         )
         for cls, n in counts.items()
     )
+    if schedule is not None:
+        flops = 3 * sum(
+            demand.batch_forward_flops(
+                rows,
+                features,
+                demand.context_size(rows),
+                item["classification"],
+                item["count"],
+                schedule,
+                profile=profile,
+            )
+            for item in updates
+        )
     wait_fraction = wait / elapsed
     mfu = flops / elapsed / demand.PEAK
     return dict(

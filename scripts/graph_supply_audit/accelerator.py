@@ -371,6 +371,7 @@ def build(roots, out):
     sweep_totals = []
     feed = []
     feed_totals = []
+    qualification = {}
     law = candidate_tables = query_results = None
     seen = set()
     for root in roots:
@@ -404,6 +405,10 @@ def build(roots, out):
             from . import law_sweep
 
             law = law_sweep.results(groups)
+        elif phase == "gate":
+            from . import gate
+
+            qualification = gate.results(groups, reconcile, packet["wall_s"])
         elif phase == "feeder":
             from . import feeder
 
@@ -453,6 +458,8 @@ def build(roots, out):
         report._write(out, "law-operators", law[2])
     if query_results:
         report._write(out, "queries", query_results)
+    for name, result in qualification.items():
+        report._write(out, name, result)
     if feed:
         report._write(out, "feeder", feed)
         report._write(out, "feeder-summary", feed_totals)

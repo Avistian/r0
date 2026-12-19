@@ -50,6 +50,7 @@ def main(argv=None):
             *gpu_budget.LONG,
             "packed24",
             "feeder",
+            "gate",
             "variable16",
             "variable24",
             "variable32",
@@ -82,6 +83,7 @@ def main(argv=None):
             in (
                 "sweep",
                 "feeder",
+                "gate",
                 "law",
                 "packed24",
                 "queries",

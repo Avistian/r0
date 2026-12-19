@@ -50,6 +50,7 @@ def load(root):
             in (
                 "sweep",
                 "feeder",
+                "gate",
                 "law",
                 "packed24",
                 "queries",

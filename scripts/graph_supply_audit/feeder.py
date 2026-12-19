@@ -4,7 +4,7 @@ import math
 from collections import Counter, defaultdict
 from dataclasses import asdict
 
-from graph_supply import demand, reuse, step_feeder, step_schedule
+from graph_supply import demand, reuse, step_feeder
 
 from . import delivery, sweep
 from .clocks import check, close, verify_wait
@@ -53,11 +53,23 @@ def receipts(case, rows, stats):
         else:
             check(r["grad_norm"] is None, "unexpected optimizer norm")
         check(r["optimizer_step"] == steps[cls], "optimizer counter")
-        work += (
-            3
-            * case.batch
-            * demand.forward_flops(case.rows, 512, demand.context_size(case.rows), cls, pooled=True)
-        )
+        if getattr(case, "measured_lookup", False):
+            work += 3 * demand.batch_forward_flops(
+                case.rows,
+                512,
+                demand.context_size(case.rows),
+                cls,
+                case.batch,
+                case.plan.options()["schedule"],
+            )
+        else:
+            work += (
+                3
+                * case.batch
+                * demand.forward_flops(
+                    case.rows, 512, demand.context_size(case.rows), cls, pooled=True
+                )
+            )
         for j, (slot, addr) in enumerate(zip(slots, ids, strict=True)):
             inputs.append(
                 dict(
@@ -98,7 +110,11 @@ def receipts(case, rows, stats):
 def section(case, header, groups, stats, reconcile):
     check(
         all(header[k] == v for k, v in asdict(case).items())
-        and header["plan"] == asdict(step_schedule.select(case.rows, 512))
+        and header["plan"] == asdict(case.plan)
+        and (
+            not isinstance(case, step_feeder.Measured)
+            or header.get("equal_version") == "equal-weight-512-fp32-v6"
+        )
         and header["schedule"] == (reuse.VERSION if case.repeat else "tall")
         and header["graph_version"] == "graph-scm-fp32-4096-v7"
         and header["target"] == case.target
@@ -155,11 +171,11 @@ def section(case, header, groups, stats, reconcile):
     )
 
 
-def results(events, reconcile):
+def results(events, reconcile, *, phase="feeder"):
     sweep.verify_dispatch(events)
     result = []
     live = events["live"]
-    for case, requested, stats in zip(step_feeder.cases(), events["case"], live, strict=True):
+    for case, requested, stats in zip(step_feeder.cases(phase), events["case"], live, strict=True):
         groups = defaultdict(list)
         for row in events["feeder-" + case.stage]:
             e = row["event"]

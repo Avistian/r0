@@ -367,7 +367,7 @@ def main(phase, out):
             from . import law_sweep
 
             law_sweep.run(phase, setup(emit, optimizer="adamw-fused"), emit)
-        elif phase == "feeder":
+        elif phase in ("feeder", "gate"):
             from . import step_feeder
 
             step_feeder.run(phase, emit)

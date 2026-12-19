@@ -15,6 +15,8 @@ import torch
 from . import (
     a100,
     demand,
+    equal,
+    gpu_budget,
     graph,
     learner,
     live_training,
@@ -41,8 +43,39 @@ class Trial(live_training.Job):
     def target(self):
         return 16 if self.stage == "A" else 8
 
+    @property
+    def plan(self):
+        return step_schedule.select(self.rows, 512)
 
-def cases():
+
+@dataclass(frozen=True)
+class Measured(Trial):
+    measured_lookup: bool = True
+
+    @property
+    def plan(self):
+        return step_schedule.measured(self.rows, 512)
+
+
+def cases(phase="feeder"):
+    if phase == "gate":
+        return (
+            Measured(
+                4096,
+                400,
+                13,
+                91_100_000,
+                pooled=True,
+                stratified=True,
+                matching=True,
+                repeat=True,
+                batch=2,
+            ),
+            Measured(25000, 78, 12, 92_100_000, pooled=True, batch=2, stage="B"),
+            Measured(60000, 30, 10, 93_100_000, pooled=True, batch=2, stage="C"),
+        )
+    if phase != "feeder":
+        raise ValueError("unrecognized qualification phase")
     # Separate qualification intervals, with the same head mix and durable
     # receipts as the paced test. Whole batches and independent optimizer clocks.
     return (
@@ -99,7 +132,7 @@ def measure(case, fd, pipe, device, models):
     slots = Slots(case.batch, case.rows, 512, fd=fd)
     windows = _windows(case, models)
     remaining = heads(case)
-    plan = step_schedule.select(case.rows, 512)
+    plan = case.plan
     if plan.batch != case.batch or any(v % case.batch for v in remaining.values()):
         raise ValueError("unqualified batch size")
     torch.cuda.synchronize()
@@ -135,7 +168,8 @@ def measure(case, fd, pipe, device, models):
         slots.close()
 
 
-def accelerator(pipe, fds):
+def accelerator(pipe, fds, phase):
+    start = time.monotonic()
     torch.set_num_threads(1)
     torch.set_num_interop_threads(1)
     graph.install(Path("/packet/upstream"))
@@ -149,18 +183,24 @@ def accelerator(pipe, fds):
         step_training.proof(
             trainer, step_sweep._resident(warm, cls, device), warm.options(), notes.append
         )
+    if phase == "gate":
+        from . import step_gate
+
+        step_gate.resident(models, device, notes, start)
+        torch.cuda.empty_cache()
     pipe.send(("ready", notes))
-    for case, fd in zip(cases(), fds, strict=True):
+    for case, fd in zip(cases(phase), fds, strict=True):
         measure(case, fd, pipe, device, models)
 
 
 def _stage(case, parent, fd, emit, deadline):
     stage = case.stage
-    plan = step_schedule.select(case.rows, 512)
+    plan = case.plan
     emit(
         dict(
             section="case",
             graph_version=graph.VERSION,
+            equal_version=equal.VERSION,
             schedule=reuse.VERSION if case.repeat else "tall",
             target=case.target,
             plan=asdict(plan),
@@ -186,7 +226,7 @@ def _stage(case, parent, fd, emit, deadline):
         record,
         deadline,
         batch_size=case.batch,
-        memory=min(3600, 36 * 1024 // case.workers),
+        memory=min(3600, (25 if isinstance(case, Measured) else 36) * 1024 // case.workers),
         pinned=True,
     )
     if not all(r["pinned"] for r in receipts):
@@ -206,13 +246,14 @@ def _stage(case, parent, fd, emit, deadline):
 
 
 def run(phase, emit):
-    if phase != "feeder" or torch.cuda.is_initialized():
+    if phase not in ("feeder", "gate") or torch.cuda.is_initialized():
         raise RuntimeError("expected CPU-only feeder supervisor")
     began = time.monotonic()
-    deadline = began + 1095
+    deadline = began + gpu_budget.resources(phase)["timeout"] - 65
     with ExitStack() as stack:
         fds = []
-        for c in cases():
+        trials = cases(phase)
+        for c in trials:
             f = stack.enter_context(tempfile.TemporaryFile())
             f.truncate(Slots.size(c.batch, c.rows, 512))
             fds.append(f.fileno())
@@ -220,14 +261,14 @@ def run(phase, emit):
         stack.enter_context(parent)
         stack.enter_context(child)
         handles = (child.fileno(), *fds)
-        cmd = [sys.executable, "-BPu", "-m", "graph_supply.step_feeder", *map(str, handles)]
+        cmd = [sys.executable, "-BPu", "-m", "graph_supply.step_feeder", phase, *map(str, handles)]
         process = stack.enter_context(subprocess.Popen(cmd, pass_fds=handles))
         child.close()
         try:
             for note in live_training._receive(parent, "ready", deadline):
                 emit(note)
             parts = [
-                _stage(c, parent, fd, emit, deadline) for c, fd in zip(cases(), fds, strict=True)
+                _stage(c, parent, fd, emit, deadline) for c, fd in zip(trials, fds, strict=True)
             ]
             if process.wait(timeout=15):
                 raise RuntimeError("learner exited abnormally")
@@ -253,5 +294,5 @@ def run(phase, emit):
 if __name__ == "__main__":
     from multiprocessing.connection import Connection
 
-    with Connection(int(sys.argv[1])) as pipe:
-        accelerator(pipe, [int(fd) for fd in sys.argv[2:]])
+    with Connection(int(sys.argv[2])) as pipe:
+        accelerator(pipe, [int(fd) for fd in sys.argv[3:]], sys.argv[1])
