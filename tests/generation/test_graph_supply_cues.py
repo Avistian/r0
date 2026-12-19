@@ -31,3 +31,21 @@ def test_preassignment_exposes_a_shape_cue_on_the_seeded_workload(
     assert cues.totals(before[key])[1] > 0
     assert cues.totals(after[key])[1] == 0
     assert cues.totals(before["typed"]) == cues.totals(after["typed"])
+
+
+def test_shape_comparison_keeps_both_folds_on_the_requested_law(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(sys, "path", ["scripts", "scripts/mixture366", *sys.path])
+    cues = import_module("graph_supply_audit.association")
+    sizes = import_module("graph_supply.variable")
+    calls: list[tuple[str, int, int, bool]] = []
+
+    def record(recipe: str, count: int, seed: int, *, calibrated: bool) -> list[object]:
+        calls.append((recipe, count, seed, calibrated))
+        return []
+
+    monkeypatch.setattr(sizes, "series", record)
+
+    cues.run(2, base=31415, recipe="C")
+    assert calls == [("C", 10000, 31415 + i, True) for i in range(4)]

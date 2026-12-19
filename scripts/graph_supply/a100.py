@@ -341,7 +341,7 @@ def main(phase, out):
     with threadpool_limits(limits=1), out.open("x") as f:
 
         def emit(row):
-            print(json.dumps(row, allow_nan=False), file=f, flush=True)
+            print(json.dumps(row, allow_nan=False, separators=(",", ":")), file=f, flush=True)
 
         emit(dict(section="host", phase=phase, **worker.host()))
         if phase in ("resident", "stages", "operators", "storage"):

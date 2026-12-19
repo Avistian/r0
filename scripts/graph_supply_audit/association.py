@@ -47,12 +47,12 @@ def score(train, test):
     return (good[0] / n + good[1] / m) / 2
 
 
-def run(count, base=37901):
+def run(count, base=37901, *, recipe="L"):
     folds = [defaultdict(Counter), defaultdict(Counter)]
     rejected = []
     for i in range(count * 2):
         seed = base + i
-        groups = variable.series("L", 10000, seed, calibrated=True)
+        groups = variable.series(recipe, 10000, seed, calibrated=True)
         for label in ("independent", "assigned"):
             try:
                 work = groups if label == "independent" else variable.assign(groups)
@@ -82,9 +82,10 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--out", type=Path, required=True)
     p.add_argument("--per-fold", type=int, default=32)
+    p.add_argument("--recipe", choices=("L", "C", "D", "M"), default="L")
     args = p.parse_args()
     args.out.mkdir(exist_ok=False, parents=True)
-    data, failed = run(args.per_fold)
+    data, failed = run(args.per_fold, recipe=args.recipe)
     report._write(args.out, "shape-cues", data)
     if failed:
         report._write(args.out, "assignment-refusals", failed)
