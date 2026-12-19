@@ -47,7 +47,7 @@ def load(root):
         and hardware["layout"] == "v2"
         and hardware["profile"] == "paper"
         and hardware["optimizer"]
-        == ("adamw-fused" if phase in ("sweep", "feeder") else "muon-v2-fp32"),
+        == ("adamw-fused" if phase in ("sweep", "feeder", "law") else "muon-v2-fp32"),
         "learner",
     )
     check(
@@ -418,6 +418,7 @@ def build(roots, out):
     sweep_totals = []
     feed = []
     feed_totals = []
+    law = None
     seen = set()
     for root in roots:
         packet, groups = load(root)
@@ -438,6 +439,10 @@ def build(roots, out):
                     for op in profile["device"]
                     if op["operator"].startswith("aten::")
                 )
+        elif phase == "law":
+            from . import law_sweep
+
+            law = law_sweep.results(groups)
         elif phase == "feeder":
             from . import feeder
 
@@ -469,6 +474,10 @@ def build(roots, out):
     out.mkdir(parents=True, exist_ok=False)
     if rates:
         report._write(out, "accelerator", rates)
+    if law:
+        report._write(out, "law", law[0])
+        report._write(out, "law-summary", law[1])
+        report._write(out, "law-operators", law[2])
     if feed:
         report._write(out, "feeder", feed)
         report._write(out, "feeder-summary", feed_totals)

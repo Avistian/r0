@@ -23,7 +23,16 @@ def capacity(n, f):
     return max(1, min(256, 41000 // n, 1_670_000 // (n * f), 11200 // f))
 
 
-def _shapes(recipe, rng):
+def calibrated_capacity(n, f):
+    """The resident VRAM law with 2 GiB protection for optimizer, copies and fragmentation."""
+    from . import step_schedule
+
+    if type(n) is not int or type(f) is not int or not 64 <= n <= 4096 or not 1 <= f <= 512:
+        raise ValueError("outside Stage A shape envelope")
+    return max(1, int((70.0 - 0.38) / (step_schedule.resident_gib(n, f, 1) - 0.38)))
+
+
+def _shapes(recipe, rng, size):
     # A random table should see p(n,f). A group of b carries b tables,
     # so sample subsequent groups proportional to p(n,f) / b. Start at a
     # random position in a size-biased group for an unbiased finite prefix.
@@ -31,16 +40,16 @@ def _shapes(recipe, rng):
     q = size_law.widths(recipe)
     n = int(rng.choice(len(p), p=p))
     f = int(rng.choice(len(q), p=q))
-    yield n, f, int(rng.integers(1, capacity(n, f) + 1))
+    yield n, f, int(rng.integers(1, size(n, f) + 1))
     while True:
         n = int(rng.choice(len(p), p=p))
         f = int(rng.choice(len(q), p=q))
-        batch = capacity(n, f)
+        batch = size(n, f)
         if rng.random() * batch < 1:
             yield n, f, batch
 
 
-def series(recipe, count, seed):
+def series(recipe, count, seed, *, calibrated=False):
     strata.quotas(count)
     rng = np.random.default_rng([367912, seed])
     groups = []
@@ -48,7 +57,7 @@ def series(recipe, count, seed):
         slots = [i for i in range(count) if bool(strata.role(i)[1]) == head]
         rng.shuffle(slots)
         first = 0
-        for n, f, batch in _shapes(recipe, rng):
+        for n, f, batch in _shapes(recipe, rng, calibrated_capacity if calibrated else capacity):
             groups.append(Group(n, f, tuple(slots[first : first + batch])))
             first += batch
             if first >= len(slots):

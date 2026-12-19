@@ -20,8 +20,9 @@ from .demand import context_size
 from .measure import _memory
 from .transport import Batch
 
-# At most max(1.67M, 4096 * 512) float32 cells and 41k int64 targets.
-PAGE = 9 << 20
+# At the resident memory limit, n*b*(4*f+8) is bounded by the
+# asymptote (70-0.38)*4/0.000017364, below 16 MiB including labels.
+PAGE = 16 << 20
 
 
 @dataclass(frozen=True)
@@ -36,13 +37,16 @@ class Case:
     timeout: int = 240
     shared: bool = False
     assigned: bool = False
+    calibrated: bool = False
 
     def series(self):
-        groups = variable.series(self.recipe, self.count, self.seed)
+        groups = variable.series(self.recipe, self.count, self.seed, calibrated=self.calibrated)
         return variable.assign(groups) if self.assigned else groups
 
 
 def configuration(phase):
+    if phase == "packed24":
+        return Case(21, calibrated=True, pages=64)
     return Case(
         {"variable16": 14, "variable24": 22, "variable32": 30, "shared24": 22}[phase],
         shared=phase == "shared24",
@@ -60,6 +64,7 @@ def backing(case):
 
 class Pages:
     def __init__(self, case, fd):
+        self.capacity = variable.calibrated_capacity if case.calibrated else variable.capacity
         self.count = case.pages
         if os.fstat(fd).st_size != self.count * PAGE:
             raise ValueError("incorrect staging file size")
@@ -74,7 +79,7 @@ class Pages:
     def views(self, page, n, f, b, classes):
         if not 0 <= page < self.count:
             raise ValueError("invalid page")
-        if not 1 <= b <= variable.capacity(n, f) or b * n * (f * 4 + 8) > PAGE:
+        if not 1 <= b <= self.capacity(n, f) or b * n * (f * 4 + 8) > PAGE:
             raise ValueError("group exceeds page capacity")
         prefix = context_size(n)
         pos = page * PAGE
@@ -187,6 +192,8 @@ class Farm:
         self.busy = {}
         self.outcomes = Counter()
         self.peak_kib = 0
+        self.peak_ready_tables = 0
+        self.peak_in_flight = 0
 
     def _open(self, page):
         if self.next == len(self.groups):
@@ -194,6 +201,9 @@ class Farm:
         gid = self.next
         self.next += 1
         self.pages[gid] = page
+        self.peak_in_flight = max(
+            self.peak_in_flight, sum(len(self.groups[i].slots) for i in self.pages)
+        )
         self.records[gid] = {}
         group = self.groups[gid]
         pos = {s: i for i, s in enumerate(group.slots)}
@@ -267,6 +277,9 @@ class Farm:
             saved[r["slot"]] = r
         if len(saved) == task.size:
             self.ready.append(task.gid)
+            self.peak_ready_tables = max(
+                self.peak_ready_tables, sum(len(self.groups[i].slots) for i in self.ready)
+            )
         del self.busy[pipe]
         self._start(pipe)
 

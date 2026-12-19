@@ -27,3 +27,4 @@ tests/generation/test_graph_supply_window.py
 tests/generation/test_graph_supply_step.py
 tests/generation/test_graph_supply_safety.py
 tests/generation/test_graph_supply_feeder.py
+tests/generation/test_graph_supply_law_sweep.py

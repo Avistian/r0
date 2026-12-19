@@ -347,6 +347,10 @@ def main(phase, out):
                 from . import attention
 
                 attention.profile(device, emit)
+        elif phase == "law":
+            from . import law_sweep
+
+            law_sweep.run(phase, setup(emit, optimizer="adamw-fused"), emit)
         elif phase == "feeder":
             from . import step_feeder
 
