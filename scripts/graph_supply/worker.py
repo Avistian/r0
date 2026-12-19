@@ -40,7 +40,16 @@ def prepare(archive):
     graph.install(root)
 
 
+def pool_settings(pools):
+    summary = [[pool["prefix"], pool["num_threads"]] for pool in pools]
+    if not summary or any(n != 1 for _, n in summary):
+        raise RuntimeError(f"expected a single thread per numerical library, got {summary}")
+    return summary
+
+
 def host():
+    from threadpoolctl import threadpool_info
+
     cpuinfo = Path("/proc/cpuinfo").read_text().splitlines()
     model = next(
         (x.split(":", 1)[1].strip() for x in cpuinfo if x.startswith("model name")), "unknown"
@@ -59,6 +68,7 @@ def host():
         numpy=np.__version__,
         sklearn=sklearn.__version__,
         threads=torch.get_num_threads(),
+        pools=pool_settings(threadpool_info()),
         instruction_set=torch.backends.cpu.get_cpu_capability(),
         cuda=torch.version.cuda,
         resources=resources,
@@ -133,9 +143,12 @@ def matrix(emit):
 def main(phase, out):
     if torch.version.cuda is not None or any(Path("/dev").glob("nvidia[0-9]*")):
         raise RuntimeError("CPU container and CPU torch build required")
+    from threadpoolctl import threadpool_limits
+
+    torch.set_num_threads(1)
     prepare(Path("/packet/upstream.tar.gz"))
     torch.set_num_interop_threads(1)
-    with out.open("x") as f:
+    with threadpool_limits(limits=1), out.open("x") as f:
 
         def emit(row):
             print(json.dumps(row, allow_nan=False), file=f, flush=True)

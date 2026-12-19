@@ -80,3 +80,14 @@ def test_stress_trial_repeats_the_two_unqualified_shapes(cpu: Any) -> None:
     assert sum(q.limit for q in trials) <= cpu.resources("pace")["timeout"] - 65
     assert all(q.mfu == 0.5 and q.workers == 63 for q in trials)
     assert cpu.maximum_usd("pace") < Decimal("1")
+
+
+def test_cpu_worker_forces_the_budget_even_when_host_overrides_blas(cpu: Any) -> None:
+    env = cpu.child_environment({"OPENBLAS_NUM_THREADS": "64", "PYTHONHASHSEED": "42"})
+    assert env["OPENBLAS_NUM_THREADS"] == env["OMP_THREAD_LIMIT"] == "1"
+    assert env["PYTHONHASHSEED"] == "0"
+    assert env["CUDA_VISIBLE_DEVICES"] == ""
+    worker = import_module("graph_supply.worker")
+    assert worker.pool_settings([dict(prefix="blas", num_threads=1)]) == [["blas", 1]]
+    with pytest.raises(RuntimeError, match="thread"):
+        worker.pool_settings([dict(prefix="nested", num_threads=2)])

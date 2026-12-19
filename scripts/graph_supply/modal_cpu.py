@@ -1,7 +1,6 @@
 """Bounded one-container CPU adapter. Execution is explicit, never part of tests."""
 
 import argparse
-import fcntl
 import gzip
 import hashlib
 import json
@@ -9,15 +8,14 @@ import os
 import subprocess
 import tempfile
 import time
-from datetime import UTC, datetime
-from decimal import Decimal
 from pathlib import Path
 
 from mixture366.upstream import ARCHIVE
 
+from .budget import LEDGER as LEDGER
+from .budget import maximum_usd, reserve, resources
+
 ROOT = Path(__file__).resolve().parents[2]
-LEDGER = "graph-supply-cpu-reservations.jsonl"
-MAXIMUM = Decimal("250")
 ENVIRONMENT = "r0-367"
 PAYLOAD = (
     "src/r0",
@@ -37,71 +35,22 @@ WHEEL = (
 )
 
 
-def resources(phase):
-    durations = {"profile": 780, "delivery": 780, "sprint": 430, "pace": 380}
-    if phase not in durations:
-        raise ValueError("unrecognized CPU phase")
+def child_environment(inherited):
+    """Override runtime defaults before the first NumPy or Torch import."""
     return dict(
-        cpu=(64, 64),
-        memory=(131072, 131072),
-        max_containers=1,
-        min_containers=0,
-        buffer_containers=0,
-        retries=0,
-        timeout=durations[phase],
-        startup_timeout=180,
-        scaledown_window=2,
-        single_use_containers=True,
-        block_network=True,
+        inherited,
+        PYTHONHASHSEED="0",
+        PYTHONDONTWRITEBYTECODE="1",
+        CUDA_VISIBLE_DEVICES="",
+        OMP_NUM_THREADS="1",
+        OMP_THREAD_LIMIT="1",
+        OPENBLAS_NUM_THREADS="1",
+        OPENBLAS_DEFAULT_NUM_THREADS="1",
+        MKL_NUM_THREADS="1",
+        NUMEXPR_NUM_THREADS="1",
+        VECLIB_MAXIMUM_THREADS="1",
+        PYTHONPATH="/opt/r0/src:/opt/r0/scripts:/opt/r0/scripts/mixture366",
     )
-
-
-def maximum_usd(phase):
-    opts = resources(phase)
-    seconds = opts["timeout"] + opts["startup_timeout"] + opts["scaledown_window"] + 60
-    rate = Decimal("0.0000131") * opts["cpu"][1] + Decimal("0.00000222") * (
-        opts["memory"][1] // 1024
-    )
-    return rate * seconds + Decimal("0.14")
-
-
-def reserve(prior, phase, revision, digest):
-    """Charge the full envelope even on interruption. Never mutate the training ledger."""
-    cost = maximum_usd(phase)
-    if prior.name == LEDGER:
-        raise ValueError("use the pre-existing training reservation ledger")
-    cpu = prior.resolve().with_name(LEDGER)
-    with prior.open("r") as base, cpu.open("a+") as stream:
-        fcntl.flock(base, fcntl.LOCK_SH)
-        fcntl.flock(stream, fcntl.LOCK_EX)
-        entries = [json.loads(line) for line in base]
-        if not entries or entries[-1]["cumulative_limit_usd"] != int(MAXIMUM):
-            raise ValueError("unrecognized prior cap")
-        previous = Decimal(entries[-1]["reserved_total_usd"])
-        stream.seek(0)
-        used = Decimal(0)
-        for line in stream:
-            record = json.loads(line)
-            if Decimal(record["usd"]) != maximum_usd(record["phase"]):
-                raise ValueError("unrecognized prior CPU reservation")
-            used += Decimal(record["usd"])
-        total = previous + used + cost
-        if not previous.is_finite() or previous < 0 or total > MAXIMUM:
-            raise ValueError("gross reservation cap exceeded")
-        record = dict(
-            utc=datetime.now(UTC).isoformat(),
-            phase=phase,
-            revision=revision,
-            payload_sha256=digest,
-            prior_usd=str(previous),
-            usd=str(cost),
-            gross_usd=str(total),
-            resources=resources(phase),
-        )
-        stream.write(json.dumps(record, sort_keys=True) + "\n")
-        stream.flush()
-        os.fsync(stream.fileno())
-        return record
 
 
 def packet(work, upstream):
@@ -139,19 +88,7 @@ def image(modal, work):
             "lightgbm==4.7.0",
             "tqdm==4.70.1",
         )
-        .env(
-            dict(
-                PYTHONHASHSEED="0",
-                PYTHONDONTWRITEBYTECODE="1",
-                CUDA_VISIBLE_DEVICES="",
-                OMP_NUM_THREADS="1",
-                MKL_NUM_THREADS="1",
-                OPENBLAS_NUM_THREADS="1",
-                NUMEXPR_NUM_THREADS="1",
-                VECLIB_MAXIMUM_THREADS="1",
-                PYTHONPATH="/opt/r0/src:/opt/r0/scripts:/opt/r0/scripts/mixture366",
-            )
-        )
+        .env(child_environment({}))
         .add_local_file(work / "r0.tar", "/packet/r0.tar")
         .add_local_file(work / "upstream.tar.gz", "/packet/upstream.tar.gz")
     )
@@ -193,6 +130,7 @@ def load_report(lease, parts, checksum):
 
 def remote_body():
     store = store_report
+    single_thread = child_environment({})
 
     def worker(lease, plan):
         import hashlib
@@ -217,6 +155,7 @@ def remote_body():
         with subprocess.Popen(
             [sys.executable, "-BPu", "-m", "graph_supply.worker", plan["phase"], str(report)],
             cwd=root,
+            env={**os.environ, **single_thread},
             start_new_session=True,
         ) as child:
             try:
