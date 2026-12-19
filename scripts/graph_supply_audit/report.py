@@ -6,7 +6,7 @@ import json
 from collections import Counter
 from pathlib import Path
 
-from . import delivery, profile, receipt
+from . import delivery, families, profile, receipt
 
 
 def refusals(events):
@@ -146,6 +146,11 @@ def build(out, profile_dir, soak_dir=None, replay_path=None):
         tables["packets"].append(soak)
         tables["delivery"] = delivery.verify_all(stream)
         tables["supply-refusals"] = refusals(stream)
+        tables["equal-delivery"] = families.summarize(stream)
+        if {r["family"] for r in tables["equal-delivery"]} != {
+            r["family"] for r in tables["equal"]
+        }:
+            raise ValueError("missing Equal-weight family in delivery attempts")
         tables["sources"].extend(_source_counts(stream))
     out.mkdir(parents=True, exist_ok=False)
     for name, rows in tables.items():

@@ -11,3 +11,5 @@ tests/generation/test_graph_supply_learner.py
 tests/generation/test_graph_supply_gpu.py
 tests/generation/test_graph_supply_stages.py
 tests/generation/test_graph_supply_live.py
+tests/generation/test_graph_supply_families.py
+tests/generation/test_graph_supply_accelerator.py

@@ -7,12 +7,12 @@ import subprocess
 from collections import Counter
 from decimal import Decimal
 
-from graph_supply.budget import MAXIMUM, maximum_usd, resources
+from graph_supply import budget
 from graph_supply.modal_cpu import PAYLOAD, ROOT
 
 
 def environment(phase, limits, host):
-    locked = json.loads(json.dumps(resources(phase)))
+    locked = json.loads(json.dumps(budget.resources(phase)))
     if json.loads(json.dumps(limits)) != locked:
         raise ValueError("unexpected container resources")
     if (
@@ -30,7 +30,7 @@ def _digest(data):
     return hashlib.sha256(data).hexdigest()
 
 
-def read(root, phase):
+def packet(root, phase, policy, payload):
     def metadata(name):
         return json.loads((root / (name + ".json")).read_text())
 
@@ -48,28 +48,17 @@ def read(root, phase):
         or reservation["phase"] != phase
     ):
         raise ValueError("invalid or incomplete result metadata")
-    if Decimal(reservation["gross_usd"]) > MAXIMUM or Decimal(reservation["usd"]) != maximum_usd(
-        phase
-    ):
+    if Decimal(reservation["gross_usd"]) > policy.MAXIMUM or Decimal(
+        reservation["usd"]
+    ) != policy.maximum_usd(phase):
         raise ValueError("invalid reservation")
-    source = subprocess.check_output(["git", "archive", revision, *PAYLOAD], cwd=ROOT)
+    source = subprocess.check_output(["git", "archive", revision, *payload], cwd=ROOT)
     if _digest(source) != reservation["payload_sha256"]:
-        raise ValueError("CPU source packet mismatch")
+        raise ValueError("source packet mismatch")
     data = (root / "measurements.jsonl").read_bytes()
     if _digest(data) != result["sha256"]:
-        raise ValueError("CPU report checksum mismatch")
+        raise ValueError("report checksum mismatch")
     events = [json.loads(line) for line in data.splitlines()]
-    counts = Counter(r["section"] for r in events)
-    if (
-        counts["host"] != 1
-        or counts["end"] != 1
-        or events[0]["section"] != "host"
-        or events[-1]["section"] != "end"
-        or events[0]["phase"] != phase
-    ):
-        raise ValueError("missing or duplicate host evidence")
-    for host in (events[0], events[-1]):
-        environment(phase, reservation["resources"], host)
     receipt = dict(
         phase=phase,
         revision=revision,
@@ -88,4 +77,20 @@ def read(root, phase):
         sklearn=events[0]["sklearn"],
         numpy=events[0]["numpy"],
     )
-    return receipt, events
+    return receipt, events, reservation
+
+
+def read(root, phase):
+    info, events, reservation = packet(root, phase, budget, PAYLOAD)
+    counts = Counter(r["section"] for r in events)
+    if (
+        counts["host"] != 1
+        or counts["end"] != 1
+        or events[0]["section"] != "host"
+        or events[-1]["section"] != "end"
+        or events[0]["phase"] != phase
+    ):
+        raise ValueError("missing or duplicate host evidence")
+    for host in (events[0], events[-1]):
+        environment(phase, reservation["resources"], host)
+    return info, events
