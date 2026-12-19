@@ -14,12 +14,12 @@ def _plan(row):
     return step_schedule.Plan(**{f.name: row[f.name] for f in fields(step_schedule.Plan)})
 
 
-def verify_dispatch(events):
+def verify_dispatch(events, *, blocks=2):
     check(len(events["dispatch"]) == len(events["warmup"]) == 2, "two heads")
     for cls, w, r in zip((True, False), events["warmup"], events["dispatch"], strict=True):
         check(w["classification"] is cls and r["classification"] is cls, "dispatch head")
         check(
-            w["compiled_blocks"] == 2 and all(count > 0 for count in r["records"].values()),
+            w["compiled_blocks"] == blocks and all(count > 0 for count in r["records"].values()),
             "compilation",
         )
         step_training.verify(r["records"])

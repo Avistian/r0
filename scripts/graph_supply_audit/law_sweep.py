@@ -19,10 +19,20 @@ def results(events):
         "shape law",
     )
     summary = delivery._one(events, "law")
+    steps = intervals(case, events["shape-update"], summary)
+    kernels, available = profiles(events["law-profile"])
+    return (
+        steps,
+        [dict(**summary, device_profile="complete" if available else "NOT_MEASURED")],
+        kernels,
+    )
+
+
+def intervals(case, trace, summary):
     steps = []
     total = work = fits = 0
     peak = 0.0
-    for i, (g, r) in enumerate(zip(case.series(), events["shape-update"], strict=True), 1):
+    for i, (g, r) in enumerate(zip(case.series(), trace, strict=True), 1):
         plan = law_sweep.schedule(g)
         head = bool(strata.role(g.slots[0])[1])
         check(
@@ -72,12 +82,7 @@ def results(events):
         and summary["wall_s"] >= total,
         "shape totals",
     )
-    kernels, available = profiles(events["law-profile"])
-    return (
-        steps,
-        [dict(**summary, device_profile="complete" if available else "NOT_MEASURED")],
-        kernels,
-    )
+    return steps
 
 
 def profiles(rows):

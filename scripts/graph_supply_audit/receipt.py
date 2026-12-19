@@ -30,7 +30,7 @@ def _digest(data):
     return hashlib.sha256(data).hexdigest()
 
 
-def packet(root, phase, policy, payload):
+def packet(root, phase, policy, payload, *, expected_exit=0):
     def metadata(name):
         return json.loads((root / (name + ".json")).read_text())
 
@@ -38,7 +38,8 @@ def packet(root, phase, policy, payload):
     result = metadata("result")
     revision = result["revision"]
     if (
-        result["exit_code"] != 0
+        expected_exit not in (0, 1)
+        or result["exit_code"] != expected_exit
         or result["seconds"] <= 0
         or result["app"] != metadata("app")["id"]
         or result["call"] != metadata("call")["id"]

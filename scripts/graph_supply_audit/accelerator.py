@@ -47,7 +47,11 @@ def load(root):
         and hardware["layout"] == "v2"
         and hardware["profile"] == "paper"
         and hardware["optimizer"]
-        == ("adamw-fused" if phase in ("sweep", "feeder", "law", "packed24") else "muon-v2-fp32"),
+        == (
+            "adamw-fused"
+            if phase in ("sweep", "feeder", "law", "packed24", "candidate")
+            else "muon-v2-fp32"
+        ),
         "learner",
     )
     check(
@@ -418,7 +422,7 @@ def build(roots, out):
     sweep_totals = []
     feed = []
     feed_totals = []
-    law = None
+    law = candidate_tables = None
     seen = set()
     for root in roots:
         packet, groups = load(root)
@@ -439,6 +443,10 @@ def build(roots, out):
                     for op in profile["device"]
                     if op["operator"].startswith("aten::")
                 )
+        elif phase == "candidate":
+            from . import candidate
+
+            candidate_tables = (*candidate.results(groups), groups["admission"])
         elif phase == "law":
             from . import law_sweep
 
@@ -472,6 +480,10 @@ def build(roots, out):
             for name in transfer.followups(phase):
                 paced.append(transfers(name, groups[name], packet["gpu"]))
     out.mkdir(parents=True, exist_ok=False)
+    if candidate_tables:
+        names = ("checkpoint-pair", "candidates", "candidate-shapes", "alias")
+        for key, rows in zip(names, candidate_tables, strict=True):
+            report._write(out, key, rows)
     if rates:
         report._write(out, "accelerator", rates)
     if law:

@@ -73,3 +73,30 @@ def test_a_refused_memory_probe_does_not_raise_or_replace_a_table(
         candidate.a100.prepare(
             candidate.plan.Job(2, "typed", 2, 4096, 1000000002), None, records.append
         )
+
+
+def test_aggregate_sums_flash_calls_without_counting_warmup(candidate: Any) -> None:
+    report = import_module("graph_supply_audit.regional")
+    traces: list[dict[str, Any]] = [
+        dict(case=k, calls=n, shape=dims, times_s=[0.001] * 12)
+        for k, (n, dims) in candidate.regional.calls(4096, 512).items()
+    ]
+    rows = report.timings(traces)
+    assert sum(r["total_ms"] for r in rows) == pytest.approx(21)
+    traces[-1]["times_s"].pop()
+    with pytest.raises(ValueError, match="timing"):
+        report.timings(traces)
+
+
+def test_checkpoint_omissions_do_not_inherit_the_resident_pass(candidate: Any) -> None:
+    report = import_module("graph_supply_audit.candidate")
+    proposals = [
+        dict(status="accepted", address=a, rows=4096, width=512) for a in (1010116515, 1000100005)
+    ]
+    metadata = dict(status="refused", rows=4096, width=512, batch=2)
+    with pytest.raises(ValueError, match="refus"):
+        report.checkpoint(metadata, proposals)
+    proposals[1].update(status="refused", reason="target_copy")
+    assert report.checkpoint(metadata, proposals) == [metadata]
+    with pytest.raises(ValueError, match="inputs"):
+        report.checkpoint(dict(metadata, status="oom", reason="b2"), proposals)
