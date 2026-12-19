@@ -207,7 +207,7 @@ def _models(device, emit):
     return models
 
 
-def _series(models, device, groups, counts, emit):
+def measure_series(models, device, groups, counts, emit, *, phase="regional"):
     def update(plan, head, i):
         trainer = models[head]
         trainer.optimizer.zero_grad(set_to_none=True)
@@ -222,7 +222,7 @@ def _series(models, device, groups, counts, emit):
 
     start = time.monotonic()
     result = law_sweep.measure(groups, update, emit)
-    emit(dict(section="law", phase="regional", wall_s=time.monotonic() - start, **result))
+    emit(dict(section="law", phase=phase, wall_s=time.monotonic() - start, **result))
     print(
         f"stage=verification tables_s={result['tables_s']:.3f} "
         f"mfu={result['mfu']:.5f} seconds={result['seconds']:.3f}",
@@ -246,13 +246,13 @@ def run(emit):
         groups = case.series()
         counts = {True: 2, False: 2}
         emit(dict(section="cold", seconds=time.monotonic() - start))
-        first = _series(models, device, groups, counts, emit)
+        first = measure_series(models, device, groups, counts, emit)
         if deadline - time.monotonic() > 1.4 * first + 100:
 
             def repeat(row):
                 emit(dict(row, section="repeat-" + row["section"]))
 
-            _series(models, device, groups, counts, repeat)
+            measure_series(models, device, groups, counts, repeat)
         else:
             emit(dict(section="repeat-skip", reason="insufficient time for a complete second pass"))
         # Profiling and the separate B2 test cannot affect the earlier clocks.

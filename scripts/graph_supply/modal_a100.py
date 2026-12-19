@@ -44,6 +44,7 @@ def main(argv=None):
             "sweep",
             "law",
             "regional",
+            "candidate",
             "packed24",
             "feeder",
             "variable16",
@@ -74,7 +75,8 @@ def main(argv=None):
         payload=PAYLOAD,
         module="graph_supply.a100",
         environment=gpu_budget.environment(
-            compile_graphs=args.phase in ("sweep", "feeder", "law", "packed24", "regional")
+            compile_graphs=args.phase
+            in ("sweep", "feeder", "law", "packed24", "regional", "candidate")
         ),
         torch_spec="torch==2.15.0",
     )

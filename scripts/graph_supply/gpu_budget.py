@@ -10,8 +10,8 @@ from . import budget
 from .modal_cpu import child_environment
 
 LEDGER = "graph-supply-a100-reservations.jsonl"
-MAXIMUM = Decimal("300")
-ADDITIONAL = Decimal("50")
+MAXIMUM = Decimal("325")
+ADDITIONAL = Decimal("75")
 
 
 def resources(phase):
@@ -28,6 +28,8 @@ def resources(phase):
         "batch60",
     ):
         cpu, memory, seconds = 8, 32768, 720
+    elif phase == "candidate":
+        cpu, memory, seconds = 8, 32768, 1220
     elif phase == "regional":
         cpu, memory, seconds = 8, 32768, 1020
     elif phase == "law":

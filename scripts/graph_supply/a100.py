@@ -347,6 +347,10 @@ def main(phase, out):
                 from . import attention
 
                 attention.profile(device, emit)
+        elif phase == "candidate":
+            from . import candidate
+
+            candidate.run(emit)
         elif phase == "regional":
             from . import regional
 

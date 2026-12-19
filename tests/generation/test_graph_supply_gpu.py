@@ -42,12 +42,14 @@ def test_gpu_reservations_cannot_erase_or_overrun_either_cap(gpu: Any, tmp_path:
     old = cpu.reserve(base, "pace", "1" * 40, "a" * 64)
     sealed = base.read_bytes(), (tmp_path / cpu.LEDGER).read_bytes()
     cost = gpu.maximum_usd("resident")
-    n = int(Decimal("50") // cost)
+    assert Decimal("325") == gpu.MAXIMUM
+    assert Decimal("75") == gpu.ADDITIONAL
+    n = int(Decimal("75") // cost)
     for i in range(1, n + 1):
         row = gpu.reserve(base, "resident", "2" * 40, "b" * 64)
         assert Decimal(row["gross_usd"]) == Decimal(old["gross_usd"]) + i * cost
         assert Decimal(row["gpu_total_usd"]) == i * cost
-        assert Decimal(row["gross_usd"]) <= 300
+        assert Decimal(row["gross_usd"]) <= 325
     with pytest.raises(ValueError, match="cap"):
         gpu.reserve(base, "resident", "2" * 40, "b" * 64)
     assert len((tmp_path / gpu.LEDGER).read_text().splitlines()) == n
