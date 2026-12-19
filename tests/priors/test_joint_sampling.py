@@ -228,3 +228,40 @@ def test_joint_decoder_does_not_coerce_nonarray_operation_paths(malformed: Any) 
     raw["events"][0]["operation"] = malformed
     with pytest.raises(ValueError, match="array"):
         priors.joint_sampling_from_dict(raw)
+
+
+def test_decision_snapshots_share_only_unchanged_committed_values() -> None:
+    context = priors.JointSamplingContext(np.random.default_rng(126))
+    request = priors.NumericalParameter("level", 0.1, 0.9)
+    choice = priors.CategoricalParameter("activation", ("tanh", "relu"))
+    empty = context.freeze()
+    with context.transaction("node") as node:
+        assert node.freeze() is empty
+        node.numerical("gain", request)
+        first = node.freeze()
+        assert len(first.events) == 1
+        assert first.categorical is empty.categorical
+        assert first is node.freeze()
+
+        def discard() -> None:
+            with node.transaction("discard") as child:
+                child.categorical("mode", choice)
+                assert len(child.freeze().events) == 2
+                raise RuntimeError("abort")
+
+        with pytest.raises(RuntimeError, match="abort"):
+            discard()
+        assert node.freeze() is first
+        with node.transaction("committed") as child:
+            child.categorical("mode", choice)
+            second = child.freeze()
+            assert second.numerical is first.numerical
+        assert node.freeze() is second
+        node.forced_identity("target", reason="target-warp-disabled")
+        third = node.freeze()
+        assert third.numerical is second.numerical
+        assert third.categorical is second.categorical
+    assert context.freeze() is third
+    assert context.freeze_registry().decisions is third
+    assert [len(r.events) for r in (empty, first, second, third)] == [0, 1, 2, 3]
+    assert priors.joint_sampling_from_dict(asdict(third)) == third

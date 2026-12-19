@@ -64,6 +64,7 @@ class JointSamplingContext:
         )
         self._rng = rng
         self._events: list[JointDecision] = []
+        self._snapshot: JointSamplingRecord | None = None
         self._path: tuple[str, ...] = ()
         self._closed = False
         self._busy = False
@@ -98,6 +99,7 @@ class JointSamplingContext:
         result._numerical = ParameterSampler.from_preferences(record.numerical, rng)
         result._categorical = CategoricalSampler.from_preferences(record.categorical, rng)
         result._events = list(record.events)
+        result._snapshot = record
         result._operations = list(registry.operations)
         result._operation_bytes = sum(span.path_bytes for span in registry.operations)
         result._completed = {span.operation for span in registry.operations}
@@ -154,7 +156,7 @@ class JointSamplingContext:
         self._busy = True
         try:
             yield staged
-            staged.freeze()
+            validated = staged.freeze()
             staged._operations[slot] = JointOperationSpan(
                 path, opened.event_start, len(staged._events)
             )
@@ -179,6 +181,7 @@ class JointSamplingContext:
             self._numerical = numerical
             self._categorical = categorical
             self._events = events
+            self._snapshot = validated
             self._operations = operations
             self._operation_bytes = staged._operation_bytes
             self._completed = completed
@@ -262,13 +265,31 @@ class JointSamplingContext:
 
     def freeze(self) -> JointSamplingRecord:
         self._available()
-        return JointSamplingRecord(
-            self._numerical.freeze(),
-            self._categorical.freeze(),
+        # Transactions only append immutable decisions. Each new decision
+        # owns exactly one numerical or categorical draw, or a forced identity.
+        # A rolled back child never publishes its snapshot to the parent.
+        previous = self._snapshot
+        if previous is not None and len(previous.events) == len(self._events):
+            return previous
+        numerical = (
+            previous.numerical
+            if previous is not None and len(previous.numerical.draws) == self._counts["numerical"]
+            else self._numerical.freeze()
+        )
+        categorical = (
+            previous.categorical
+            if previous is not None
+            and len(previous.categorical.draws) == self._counts["categorical"]
+            else self._categorical.freeze()
+        )
+        self._snapshot = JointSamplingRecord(
+            numerical,
+            categorical,
             tuple(self._events),
             global_policy=self._global_policy,
             limits=self._limits,
         )
+        return self._snapshot
 
     def freeze_registry(self) -> JointOperationRegistry:
         """Snapshot completed operation ownership from the outer, idle context only."""
