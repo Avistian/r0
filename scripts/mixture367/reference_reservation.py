@@ -1,8 +1,51 @@
 """Check the shape of the paid #367 study while holding the existing ledger lock."""
 
+import hashlib
 import json
 import sys
 from decimal import Decimal
+
+# The very first context image failed before app.run entered the submission block.
+# Pin all three original receipts. A similar traceback from any other run is insufficient.
+BUILD_REFUSAL = {
+    "submission.json": "290de689989b82d4803816055f0323a69e739379e21fa6759d5118364b8dfd7e",
+    "submit.log": "2ad6e21079cc7628f62af81a190069f7af48c2fcf3a3529b88667726c515899c",
+    "provider.json": "11d1a7f2db52d2a23342a6b6134f5a79e26e80115850d26b6eb769467a2ddb83",
+}
+
+
+def context_build_failed(folder, entry):
+    """Prove that the initial worker revision never ran. Preserve its full charge."""
+    if not entry.get("context_parent") or entry.get("linked_readonly_archive") is not True:
+        return False
+    try:
+        if folder.is_symlink() or {p.name for p in folder.iterdir()} != set(BUILD_REFUSAL):
+            return False
+        data = {}
+        for name, digest in BUILD_REFUSAL.items():
+            path = folder / name
+            if path.is_symlink() or not path.is_file():
+                return False
+            data[name] = path.read_bytes()
+            if hashlib.sha256(data[name]).hexdigest() != digest:
+                return False
+        (status,) = json.loads(data["provider.json"])
+        log = data["submit.log"].decode()
+        return (
+            json.loads(data["submission.json"]) == entry
+            and status["description"] == entry["app"]
+            and status["state"] == "stopped"
+            and status["tasks"] == "0"
+            and f"/{entry['environment']}/{status['app_id']}" in log
+            and "with modal.enable_output(), app.run(" in log
+            and "in __aenter__" in log
+            and "modal.exception.ExecutionError:" in log
+            and "source.tar was modified during build process." in log
+            and "run.spawn(" not in log
+            and "stage=result waiting" not in log
+        )
+    except (OSError, KeyError, TypeError, ValueError):
+        return False
 
 
 def lease_refusal(entry, app_id):
@@ -157,6 +200,15 @@ def context_study(out, plan, entries, before, limit, parent):
         or any(r["context_checks"] != checks for r in prior)
     ):
         raise ValueError("all four matching context dry runs are required")
+    # Only the first reservation can predate the study's common worker revision.
+    # Recheck the proof even for nested continuations. The ledger total is unchanged.
+    root = out
+    while root.name == "continuation":
+        root = root.parent
+    if prior and any(
+        context_build_failed(folder, prior[0]) for folder in root.parent.glob("no-call-*")
+    ):
+        prior = prior[1:]
     if not prior and before + 10 * Decimal(plan["modeled_usd"]) > limit:
         raise ValueError("insufficient reservation room for both context pairs")
     if any(r["revision"] != plan["revision"] for r in prior):

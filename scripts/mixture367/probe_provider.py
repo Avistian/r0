@@ -6,6 +6,7 @@ import json
 import os
 import re
 import shlex
+import stat
 import subprocess
 import sys
 import tempfile
@@ -178,6 +179,38 @@ def _stage_source(plan, scratch):
     return revision
 
 
+def _seal_source(scratch):
+    """Keep the original Git archive stable through data verification and image creation."""
+    source = scratch / "source.tar"
+    source.chmod(0o400)
+
+    def fingerprint():
+        info = source.lstat()
+        if (
+            not stat.S_ISREG(info.st_mode)
+            or stat.S_IMODE(info.st_mode) != 0o400
+            or info.st_nlink != 1
+            or info.st_uid != os.geteuid()
+            or info.st_size == 0
+        ):
+            raise ValueError("unprotected source archive")
+        with source.open("rb") as stream:
+            digest = hashlib.file_digest(stream, "sha256").digest()
+        return info.st_dev, info.st_ino, info.st_size, info.st_ctime_ns, info.st_mtime_ns, digest
+
+    initial = fingerprint()
+
+    def verify():
+        if fingerprint() != initial:
+            raise ValueError("source archive changed during staging")
+        # Compare with the filesystem clock as the provider does. Never backdate the file.
+        with tempfile.TemporaryFile(dir=scratch) as clock:
+            if source.stat().st_mtime_ns > os.fstat(clock.fileno()).st_mtime_ns:
+                raise ValueError("source archive timestamp is ahead of the filesystem clock")
+
+    return verify
+
+
 def interruption(folder):
     try:
         rows = (folder / "metrics.jsonl").read_bytes().splitlines()
@@ -206,6 +239,11 @@ def submit(plan, audit, out, *, typed_archive=None, reserve=None, link_readonly=
         scratch = Path(temp)
         local = None
         verify_lease = None
+        # Let the source settle while the large, read-only context bank is verified.
+        early = link_readonly and "context_parent" in plan
+        if early:
+            revision = _stage_source(plan, scratch)
+            verify_source = _seal_source(scratch)
         if typed_archive is not None:
             from . import typed_remote
 
@@ -215,18 +253,29 @@ def submit(plan, audit, out, *, typed_archive=None, reserve=None, link_readonly=
                 )
             else:
                 local = typed_remote.prepare_upload(typed_archive, scratch, plan)
-        revision = _stage_source(plan, scratch)
+        if early:
+            verify_source()
+        else:
+            revision = _stage_source(plan, scratch)
         if verify_lease is not None:
             verify_lease()
         if reserve is not None:
             reserve()
+        if early:
+            verify_source()
+
+        def finish_upload():
+            if early:
+                verify_source()
+            lease.close()
+
         _submit(
             dict(plan, revision=revision),
             audit,
             out,
             scratch=scratch,
             typed_archive=local,
-            **({"finish_upload": lease.close} if link_readonly else {}),
+            **({"finish_upload": finish_upload} if link_readonly else {}),
         )
 
 

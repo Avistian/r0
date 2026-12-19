@@ -211,3 +211,28 @@ For a complete run, sum the times for distinct attempts and take the
 maximum peak. Count staging separately. If an uncontrolled interruption
 loses the last interval, the saved measurements give lower bounds.
 Keep this distinction when comparing the cost of the two conditions.
+
+
+## First source upload
+
+The first image build on revision `83fba593` stopped during entry into
+`app.run`. The client reported that the temporary `source.tar` file had
+changed. The provider reported a stopped app with zero tasks. The
+launcher never reached the call site. There is no training measurement
+from this attempt. The client checks file timestamps, and the original
+temporary file is gone. We cannot identify what triggered that check.
+
+For the read-only context upload the launcher now builds the source
+before verifying the training bank. It checks the source identity,
+permissions, digest and timestamp before reservation, before upload
+and after upload. The provider's checks still apply.
+
+The [reservation check](../../../../scripts/mixture367/reference_reservation.py)
+pins the original submission, full traceback and provider status by
+digest. The three private files live in a sibling `no-call-*` directory.
+Only this exact first build can be excluded from the worker revision
+comparison. Missing evidence, a changed receipt or evidence of a call
+prevents that exception. The original maximum charge remains in the
+ledger. Starting the experiment still requires room for ten further
+reservations. All training and continuations must use one revision.
+There is no automatic resubmission.

@@ -64,13 +64,8 @@ def test_a_context_probe_checks_the_selected_bank_and_start_before_planning(
         launch.preflight(tmp_path, "v2-context-varied-b")
 
 
-def test_locked_ledger_requires_both_pairs_and_rejects_repeated_starts(
-    launch: ModuleType, tmp_path: Path
-) -> None:
-    from argparse import Namespace
-
-    ledger = tmp_path / "ledger"
-    guard = launch.modal_probe
+@pytest.fixture
+def trial_plans(launch: ModuleType) -> tuple[dict[str, object], dict[str, object]]:
     audit = "c" * 64
     key = "a" * 32
     study = launch.context_training.PINS[36701]
@@ -107,6 +102,22 @@ def test_locked_ledger_requires_both_pairs_and_rejects_repeated_starts(
         audit_sha256=checks["v2-context-varied-a"],
         evidence_key="b" * 32,
     )
+    return origin, trial
+
+
+def test_locked_ledger_requires_both_pairs_and_rejects_repeated_starts(
+    launch: ModuleType,
+    tmp_path: Path,
+    trial_plans: tuple[dict[str, object], dict[str, object]],
+) -> None:
+    from argparse import Namespace
+
+    guard = launch.modal_probe
+    ledger = tmp_path / "ledger"
+    origin, trial = trial_plans
+    study = launch.context_training.PINS[36701]
+    checks: dict[str, str] = launch.context_training.AUDITS
+    source = {k: origin[k] for k in ("evidence_key", "revision", "audit_sha256", "schedule_sha256")}
     args = Namespace(out=tmp_path / "first", spent_usd="227")
     ledger.write_text(json.dumps(origin) + "\n")
     before = ledger.read_bytes()
@@ -228,3 +239,94 @@ def test_context_collection_checks_the_parent_audit_and_schedule(
     assert collector.reservation(run, ledger) == (record, "fc-test")
     continued = dict(audit, continuation=dict(step=250, revision="c" * 40))
     assert launch.plan_run(continued, "c" * 40, False)[0]["updates"] == 2500
+
+
+def test_only_a_proven_prelaunch_failure_can_precede_a_new_context_revision(
+    launch: ModuleType,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    trial_plans: tuple[dict[str, object], dict[str, object]],
+) -> None:
+    import hashlib
+    from argparse import Namespace
+
+    rules = import_module("mixture367.reference_reservation")
+    guard = launch.modal_probe
+    ledger = tmp_path / "ledger"
+    origin, trial = trial_plans
+    trial.update(linked_readonly_archive=True, context_checks=launch.context_training.AUDITS)
+    ledger.write_text(json.dumps(origin) + "\n")
+    folder = tmp_path / "no-call-source"
+    args = Namespace(out=folder, spent_usd="94")
+    guard.reserve(args, trial, ledger=ledger)
+    record = json.loads(ledger.read_text().splitlines()[-1])
+    before = ledger.read_bytes()
+    retry = dict(trial, revision="e" * 40, evidence_key="f" * 32)
+    args.out = tmp_path / "repaired"
+    log = (
+        "https://modal.com/apps/example/r0-367/ap-test\n"
+        "with modal.enable_output(), app.run(environment_name=environment, detach=detached):\n"
+        "in __aenter__\nmodal.exception.ExecutionError: "
+        "/tmp/x/source.tar was modified during build process.\n"
+    )
+    status = dict(app_id="ap-test", state="stopped", tasks="0", description=trial["app"])
+
+    def fixture(trace: str, **updates: str) -> None:
+        (folder / "submit.log").write_text(trace)
+        (folder / "provider.json").write_text(json.dumps([{**status, **updates}]))
+        monkeypatch.setattr(
+            rules,
+            "BUILD_REFUSAL",
+            {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in folder.iterdir()},
+        )
+
+    for latest in (dict(tasks="1"), dict(state="running"), dict(app_id="ap-other")):
+        fixture(log, **latest)
+        with pytest.raises(ValueError, match="revision"):
+            guard.reserve(args, retry, ledger=ledger)
+    for bad in (
+        log + "stage=result waiting",
+        log + "call = run.spawn(",
+        log.replace("__aenter__", "worker"),
+    ):
+        fixture(bad)
+        assert not rules.context_build_failed(folder, record)
+    fixture(log)
+    assert rules.context_build_failed(folder, record)
+    assert not rules.context_build_failed(folder, dict(record, revision="9" * 40))
+    assert not rules.context_build_failed(folder, dict(record, audit_sha256="7" * 64))
+    for file in ("call.json", "app.json", "measurement.json"):
+        (folder / file).write_text("{}")
+        with pytest.raises(ValueError, match="revision"):
+            guard.reserve(args, retry, ledger=ledger)
+        (folder / file).unlink()
+    trace = folder / "submit.log"
+    trace.rename(tmp_path / "trace")
+    trace.symlink_to(tmp_path / "trace")
+    assert not rules.context_build_failed(folder, record)
+    trace.unlink()
+    trace.write_text(log + " ")
+    with pytest.raises(ValueError, match="revision"):
+        guard.reserve(args, retry, ledger=ledger)
+    trace.write_text(log)
+    args.spent_usd = "231"
+    with pytest.raises(ValueError, match="room"):
+        guard.reserve(args, retry, ledger=ledger)
+    assert not args.out.exists()
+    assert ledger.read_bytes() == before
+    args.spent_usd = "94"
+    guard.reserve(args, retry, ledger=ledger)
+    assert ledger.read_bytes().startswith(before)
+    assert json.loads(ledger.read_text().splitlines()[-1])["reserved_total_usd"] == "230.52439224"
+    args.out = tmp_path / "duplicate"
+    with pytest.raises(ValueError, match="already"):
+        guard.reserve(args, dict(retry, evidence_key="5" * 32), ledger=ledger)
+    with pytest.raises(ValueError, match="revision"):
+        guard.reserve(args, dict(trial, evidence_key="6" * 32), ledger=ledger)
+    args.out = tmp_path / "repaired" / "continuation"
+    guard.reserve(
+        args,
+        dict(retry, continuation=dict(evidence_key="f" * 32), evidence_key="7" * 32),
+        ledger=ledger,
+    )
+    assert len(ledger.read_text().splitlines()) == 4
