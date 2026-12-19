@@ -95,7 +95,9 @@ def generate_exact_gp(
         inverse[: recipe.calibration_rows],
         inverse[recipe.calibration_rows :],
     )
-    covariance, kernels = kernel_covariance(support, recipe.kernels, recipe.combine)
+    covariance, kernels = kernel_covariance(
+        support, recipe.kernels, recipe.combine, pair_blocks=fp32
+    )
     eigenvalues, vectors = np.linalg.eigh(covariance)
     tolerance = (
         64 * float(np.finfo(support.dtype).eps) * len(support) * max(1.0, float(eigenvalues[-1]))
