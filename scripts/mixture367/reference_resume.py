@@ -52,6 +52,31 @@ def restore_optimizer(optimizer, state, step):
     optimizer.load_state_dict(state["optimizer"])
 
 
+def check_context_history(audit, history, fingerprint):
+    """Verify every preceding interval including the exact history copied from the parent."""
+    spec = audit["spec"]
+    stop = history[-1]["step"]
+    interval = spec["interval"]
+    initial = spec["initial_fingerprint"]
+    if history[0].get("initial_fingerprint") != initial or (stop == 0 and fingerprint != initial):
+        raise ValueError("different initial context weights")
+    if (
+        type(stop) is not int
+        or not 0 <= stop <= spec["steps"]
+        or [row["step"] for row in history] != list(range(0, stop + 1, interval))
+    ):
+        raise ValueError("different context checkpoint intervals")
+    if "continuation" in audit:
+        prior = audit["continuation"]
+        step = prior["step"]
+        if type(step) is not int or not 0 < step <= stop or step % interval:
+            raise ValueError("invalid context checkpoint progress")
+        previous = history[: step // interval + 1]
+        raw = "".join(json.dumps(row, allow_nan=False) + "\n" for row in previous).encode()
+        if hashlib.sha256(raw).hexdigest() != prior["files"]["metrics.jsonl"]:
+            raise ValueError("changed context history before resume")
+
+
 def check_state(folder, audit, step):
     import torch
 
@@ -85,6 +110,8 @@ def check_state(folder, audit, step):
     net.load_state_dict(state["model"])
     if tabicl_train.model.weight_fingerprint(net) != state["fingerprint"]:
         raise ValueError("different parent weights")
+    if "context_policy" in spec:
+        check_context_history(audit, history, state["fingerprint"])
     restore_optimizer(tabicl_optimization.build(net, spec), state, step)
     snapshot = spec.get("snapshot_step")
     if snapshot and step >= snapshot:
@@ -187,6 +214,19 @@ def prepare(parent, ledger, spec):
         retained_only = not planned and step == expected["start_step"] > 0
         if not retained_only:
             check_progress(spec, expected, step, planned)
+    elif "context_policy" in spec:
+        start = audit.get("continuation", {}).get("step", 0)
+        if (
+            type(start) is not int
+            or type(step) is not int
+            or not 0 <= start <= step < spec["steps"]
+            or not step
+            or start % spec["interval"]
+            or step % spec["interval"]
+            or submission.get("continuation") != audit.get("continuation")
+        ):
+            raise ValueError("invalid context checkpoint progress")
+        retained_only = step == start
     files = required(spec, step)
     exports = {"measurement.json", "classification.npz", "regression.npz"} if planned else set()
     if set(manifest) != files | {"audit.json"} | exports:

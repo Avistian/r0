@@ -82,17 +82,22 @@ def initial_restart(folder, entry):
     if not (base / "manifest.json").is_file() or (folder / "measurement.json").exists():
         return False
     manifest = json.loads((base / "manifest.json").read_bytes())
-    return (
+    if not (
         set(manifest) == {"checkpoint.pt", "metrics.jsonl", "schedule.json", "audit.json"}
         and manifest["audit.json"] == entry["audit_sha256"]
         and json.loads((folder / "app.json").read_bytes())["revision"] == entry["revision"]
         and json.loads((folder / "call.json").read_bytes())["call_id"].startswith("fc-")
         and all(reference_resume.digest(base / file) == value for file, value in manifest.items())
         and json.loads((base / "metrics.jsonl").read_text())["step"] == 0
-        and bool(
-            reference_resume.check_state(base, json.loads((base / "audit.json").read_bytes()), 0)
-        )
-    )
+    ):
+        return False
+    audit = json.loads((base / "audit.json").read_bytes())
+    if "continuation" in audit or audit["spec"] != entry["spec"]:
+        return False
+    actual = reference_resume.check_state(base, audit, 0)
+    if "context_policy" in entry["spec"]:
+        return actual == entry["spec"]["initial_fingerprint"]
+    return bool(actual)
 
 
 def check(out, plan, entries, before, limit):
