@@ -228,8 +228,11 @@ Read the [bootstrap audit](precision.md), [class breakdown and exact
 input matches](binary-transfer.md), [predictor replay](predictor-replay.md)
 and [training history](training-trace.md). The [gap exercise](reference-gap.md)
 and [answers](reference-gap.json) reproduce the four levels of selection.
-The [context-only repeat](context-replay.md) is a separate sensitivity
-analysis. It leaves the original selection intact.
+The
+[context-only repeat](context-replay.md#did-the-selected-recipe-survive-the-corrected-draw)
+uses the same 48 datasets with a second draw of training examples.
+In that check, the corrected draw also beat the control on both seeds.
+The original selection stays fixed.
 
 For the next architectural comparison keep [the two ordered schedules](paired-stream.md)
 fixed. The two predictors see [different loss weights](training-weights.md).

@@ -30,7 +30,7 @@ adds zero independent datasets to the performance comparison.
 
 ## Repeat the audit
 
-Use the research environment on Linux. Keep the synthetic training
+Use the [replay environment](replay-windows.md) on Linux. Keep the synthetic training
 artifacts and private local development folder available to the scoring
 process. Downloading data and external inference are unnecessary.
 The [verification program](predictor_replay.py) checks the source
@@ -39,6 +39,8 @@ the extracted command offline. Test three inputs first by adding
 `--sample` with a separate output file.
 
 ```sh
+DOC=docs/verification/issue367/tabicl
+export PYTHONPATH="$PWD/scripts/mixture366:$PWD/src:$PWD/scripts:$PWD/scripts/mixture367"
 python -B "$DOC/predictor_replay.py" --root "$OUT" --tables "$TABLES" \
   --name search --sha256 f2a3feb1a7ee5327a84fa3f8933ad144d67bc3c1d6be113f30bb0139ebce333e \
   --out "$OUT/new-export-check.json"
@@ -49,12 +51,23 @@ To try the model without development data, use the [three synthetic
 examples](offline.md). The instructor archive includes a separate
 [exercise](batch-exercise.md) using the first four training tables.
 
-## What to export after repeating training
+## Did the same check pass on the second model?
 
-For the [second draw](context-replication-plan.md), keep seed 36701
-again, irrespective of how either seed scores. Use the registered
-condition with the extra `-repeat` suffix on the population name.
-This keeps the two sets of weights, development predictions and file
-digests separate. Always compare both seed scores in the experiment.
-Use one checkpoint at a time for inference. The teaching exercise
-traces inputs from the first draw.
+We kept seed 36701 for the [second draw](context-replication-plan.md),
+irrespective of how either seed scored. The
+[second predictor](context-catalog/predictor-replay.json) reproduced
+its own 40,837 development predictions by the same checks. Both ZIPs
+contain identical Python code. The schedules, weights and predictions
+belong to different training draws.
+
+Check `r0-56M-v2-search-repeat-a.zip` in the same environment.
+
+```sh
+python -B "$DOC/predictor_replay.py" --root "$OUT" --tables "$TABLES" \
+  --name search-repeat --sha256 5d028d0dc4f5d3e43c2c4c9f4bc2cad6ef114de9618b0cff5f6efb8fbf4ef9e3 \
+  --out "$OUT/new-repeat-export-check.json"
+cmp "$OUT/new-repeat-export-check.json" "$DOC/context-catalog/predictor-replay.json"
+```
+
+Compare both seed scores in the experiment. Use one checkpoint at
+a time for inference.

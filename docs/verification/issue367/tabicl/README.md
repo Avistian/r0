@@ -3,7 +3,9 @@
 Start with the [decision across six recipes](matched-results.md).
 The search challenger led both seeds on the 48 development datasets.
 Native-heavy remains a close alternative. The [context replay](context-replay.md)
-checks dependence on the synthetic draw. The [teaching guide](teaching.md)
+checks dependence on the synthetic draw. The
+[training repeat](context-replay.md#did-the-selected-recipe-survive-the-corrected-draw)
+scored 0.34911 on the same development panel. The [teaching guide](teaching.md)
 reproduces the decision without GPU access or private datasets.
 
 The [first source comparison](source-results.md) covers six training

@@ -77,7 +77,8 @@ question.
 ## Walk through the training experiment
 
 The [course reader](course_book.py) follows a prediction, the training
-schedule, the synthetic search and the six-way decision.
+schedule, the synthetic search, the six-way decision and the training
+repeat. The last two evaluations use the same 48 development datasets.
 It includes 18 worked examples from the exported control checkpoint, a score
 calculator, and a printable version. Build it from the committed aggregate
 records and synthetic examples. Open the output locally.
@@ -88,6 +89,9 @@ python "$DOC/course_book.py" --catalog "$DOC/recipe-catalog" \
   --seal 85e8a6d27ebeb638f5df27b9c85ebafa9f2060d627891fecc5d037d17f458611 \
   --coverage "$DOC" --histories "$DOC" --outcomes "$DOC/outcomes" \
   --study-digest 202cf6d946a36d8e61209859a731640c0a1221ffad03d9ca293b70eeb6f53dca \
+  --followup "$DOC/context-catalog" \
+  --context-digest 015f469fc80a6faf420fac70d8de272277eb6e64ae3dda25df0866d51894e361 \
+  --repeat-digest 4ac4d32e8554bc2c87f322df720266a39dc73f650b34ee7c6ea56d58a7b44be2 \
   --out training-mixtures.html
 ```
 
