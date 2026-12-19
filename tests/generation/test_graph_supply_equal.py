@@ -130,3 +130,25 @@ def test_wide_census_reports_production_admission(
         assert report["outcome"] == expected
         assert "pack_s" not in report
         assert "oob" not in report
+
+
+@pytest.mark.parametrize("classes", [0, 2, 4])
+def test_composition_stream_replays_the_archived_input_target_and_split(
+    equal: Any,
+    classes: int,
+) -> None:
+    from dataclasses import replace
+
+    import numpy as np
+    import torch
+
+    # Exercise the actual broad-v1 controls on a small profile, retaining
+    # the full record independently for the comparison.
+    q = replace(equal.proposal(9, classes=classes), width=8, rows=32, context=24)
+    assert q.family == "analytic/composition"
+    original = q.raw(fp32=True)
+    order = torch.cat((original.context_indices, original.query_indices))
+    x, y, codes = equal.composition(q)
+    np.testing.assert_array_equal(x, original.inputs[order].numpy())
+    np.testing.assert_array_equal(y, original.targets[order].numpy())
+    assert codes == (0,) * 8

@@ -175,7 +175,7 @@ def smooth_scores(
     return torch.cat(parts)
 
 
-def _component_parameters(component: dict[str, Any], inputs: torch.Tensor) -> dict[str, Any]:
+def component_parameters(component: dict[str, Any], inputs: torch.Tensor) -> dict[str, Any]:
     """Decode saved coefficients once per call without changing the replay record."""
     dtype = np.float32 if inputs.dtype == torch.float32 else np.float64
     mechanism = component["mechanism"].copy()
@@ -197,7 +197,7 @@ def _component_parameters(component: dict[str, Any], inputs: torch.Tensor) -> di
 
 
 def composite_scores(card: dict[str, Any], inputs: torch.Tensor) -> torch.Tensor:
-    components = [_component_parameters(c, inputs) for c in card["components"]]
+    components = [component_parameters(c, inputs) for c in card["components"]]
     parts: list[torch.Tensor] = []
     for start in range(0, len(inputs), 256):
         part = inputs[start : start + 256]

@@ -243,6 +243,7 @@ from r0.modules.generation.lib.requested_inspection import (
 from r0.modules.generation.lib.requests import RecipeSampling as RecipeSampling
 from r0.modules.generation.lib.requests import RunRequest as RunRequest
 from r0.modules.generation.lib.requests import request_from_dict as request_from_dict
+from r0.modules.generation.lib.requests import selected_recipe as selected_recipe
 from r0.modules.generation.lib.runs import RunSummary as RunSummary
 from r0.modules.generation.lib.runs import run_generation as run_generation
 from r0.modules.generation.lib.simulator_observation import (

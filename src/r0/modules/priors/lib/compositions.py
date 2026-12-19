@@ -2,6 +2,7 @@
 
 import json
 import math
+from collections.abc import Callable
 from dataclasses import asdict, dataclass, field, replace
 from typing import Any
 
@@ -20,8 +21,8 @@ from r0.modules.priors.lib.polynomial import PolynomialRecipe
 from r0.modules.priors.lib.quadratic import QuadraticRecipe
 from r0.modules.priors.lib.representatives import record_fingerprint
 from r0.modules.priors.lib.sampling import BaseRecipe, generate_base_task
-from r0.modules.priors.lib.signals import composite_scores
-from r0.modules.priors.lib.task_output import complete_task
+from r0.modules.priors.lib.signals import component_parameters, composite_scores
+from r0.modules.priors.lib.task_output import complete_task, targets_and_order
 from r0.modules.priors.lib.training_task import TrainingTask
 
 
@@ -163,9 +164,14 @@ class CompositeRecipe:
             )
 
 
-def generate_composite(
-    recipe: CompositeRecipe, *, seed: int, task_id: int, device: str = "cpu"
-) -> TrainingTask:
+def _draw(
+    recipe: CompositeRecipe,
+    *,
+    seed: int,
+    task_id: int,
+    device: str,
+    compact: bool,
+) -> tuple[torch.Tensor, torch.Tensor, dict[str, Any], Callable[..., np.random.Generator]]:
     if any(type(v) is not int or not 0 <= v < 2**63 for v in (seed, task_id)):
         raise ValueError("seed and task_id must be integers in [0, 2**63)")
     if device not in ("cpu", "cuda") or (device == "cuda" and not torch.cuda.is_available()):
@@ -197,6 +203,10 @@ def generate_composite(
                 "seed": child_seed,
             }
         )
+        if compact:
+            # Convert lists while only the current child owns a full record.
+            components[-1] = component_parameters(components[-1], child.inputs)
+        del child
     _, order, degree = _expression_properties(recipe.expression, recipe.components)
     expression = (
         asdict(recipe.expression)
@@ -231,6 +241,28 @@ def generate_composite(
     ) / torch.tensor(scale, device=device)
     if task.version in row_chunks.VERSIONS:
         mechanism["row_chunk_size"] = 256
+    return inputs, scores, mechanism, rng
+
+
+def composite_table(
+    recipe: CompositeRecipe,
+    *,
+    seed: int,
+    task_id: int,
+) -> tuple[torch.Tensor, torch.Tensor]:
+    """CPU table in context/query order. Replay by recipe and address, without an archive."""
+    inputs, scores, _, rng = _draw(recipe, seed=seed, task_id=task_id, device="cpu", compact=True)
+    labels, _, _, order = targets_and_order(recipe.task, scores, rng)
+    return inputs.index_select(0, order), labels.index_select(0, order)
+
+
+def generate_composite(
+    recipe: CompositeRecipe, *, seed: int, task_id: int, device: str = "cpu"
+) -> TrainingTask:
+    inputs, scores, mechanism, rng = _draw(
+        recipe, seed=seed, task_id=task_id, device=device, compact=False
+    )
+    task = recipe.task
     config = asdict(recipe)
     source_config = asdict(recipe)
     for component_config in source_config["components"]:

@@ -83,6 +83,7 @@ from .lib.causal_sampling import sample_causal_recipe as sample_causal_recipe
 from .lib.compositions import Combination as Combination
 from .lib.compositions import CompositeRecipe as CompositeRecipe
 from .lib.compositions import FunctionComponent as FunctionComponent
+from .lib.compositions import composite_table as composite_table
 from .lib.direct_forest_recipe import direct_forest_stream as direct_forest_stream
 from .lib.distribution_edge_noise import (
     DistributionScaledEdgeRecipe as DistributionScaledEdgeRecipe,

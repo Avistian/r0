@@ -17,7 +17,7 @@ from . import forest
 from .graph import Refused
 from .measure import isolate
 
-VERSION = "equal-weight-512-fp32-v4"
+VERSION = "equal-weight-512-fp32-v5"
 CONTROL = TrainingMixture("control-fp32", rows=4096, context=3072)
 
 
@@ -55,6 +55,23 @@ def census(block=0):
             raise ValueError("incomplete Equal-weight schedule")
         for family in sorted(first):
             yield first[family]
+
+
+def composition(q):
+    """Retain the complete addressed law, keeping child coefficients in arrays."""
+    from r0.modules.generation import selected_recipe
+    from r0.modules.priors import CompositeRecipe, composite_table
+
+    request = q.dataset_request(fp32=True)
+    recipe = selected_recipe(request, q.index)
+    if (
+        q.family != "analytic/composition"
+        or request.observation
+        or not isinstance(recipe, CompositeRecipe)
+    ):
+        raise ValueError("unexpected composite source")
+    x, y = composite_table(recipe, seed=q.seed, task_id=q.index)
+    return x.numpy(), y.numpy(), (0,) * q.width
 
 
 def direct(q):
@@ -158,6 +175,8 @@ def geometry(q):
 def raw(q):
     """Preserve native context order, targets, categorical domains and eligibility."""
     try:
+        if q.family == "analytic/composition":
+            return composition(q)
         if q.family == "tree/direct-forest":
             return direct(q)
         if q.family.startswith("graph/"):
