@@ -52,6 +52,29 @@ def replay(pool, ledger, run, seed):
     source = context_probe.parent(run, ledger, specs["fixed"])
     original = json.loads((run / "schedule.json").read_bytes())
     assert digest(original) == source["schedule_sha256"]
+    audits = views(pool, original, specs, seed, source)
+    evidence = {}
+    pin = context_training.PINS[seed]
+    for policy, name in names.items():
+        audit = audits[policy]
+        assert audit["schedule_sha256"] == pin[policy]
+        assert audit["query_sha256"] == pin["queries"]
+        assert audit["support_sha256"] == pin[policy + "_support"]
+        assert digest(audit) == context_training.AUDITS[name]
+        evidence[name] = dict(
+            seed=seed,
+            schedule_sha256=audit["schedule_sha256"],
+            query_sha256=audit["query_sha256"],
+            support_sha256=audit["support_sha256"],
+            audit_sha256=digest(audit),
+            counts=audit["training_views"],
+        )
+    return evidence
+
+
+def views(pool, original, specs, seed, source):
+    """Reconstruct row assignments for either bank without the production window sampler."""
+    names = tuple(specs)
     first = original["training"][:10000]
     assert len({r["identity"] for r in first}) == 10000
     assert all(r["window"] == 0 for r in first)
@@ -104,8 +127,7 @@ def replay(pool, ledger, run, seed):
         if n % 1000 == 0:
             print(f"seed={seed} checked={n}/10000", flush=True)
     evidence = {}
-    pin = context_training.PINS[seed]
-    for policy, name in names.items():
+    for policy in names:
         schedule = dict(original, training=training[policy])
         audit = dict(
             spec=specs[policy],
@@ -117,18 +139,7 @@ def replay(pool, ledger, run, seed):
             query_sha256=queries.hexdigest(),
             support_sha256=labeled[policy].hexdigest(),
         )
-        assert audit["schedule_sha256"] == pin[policy]
-        assert audit["query_sha256"] == pin["queries"]
-        assert audit["support_sha256"] == pin[policy + "_support"]
-        assert digest(audit) == context_training.AUDITS[name]
-        evidence[name] = dict(
-            seed=seed,
-            schedule_sha256=audit["schedule_sha256"],
-            query_sha256=audit["query_sha256"],
-            support_sha256=audit["support_sha256"],
-            audit_sha256=digest(audit),
-            counts=totals[policy],
-        )
+        evidence[policy] = audit
     return evidence
 
 
