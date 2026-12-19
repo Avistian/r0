@@ -46,6 +46,7 @@ def main(argv=None):
             "regional",
             "candidate",
             *gpu_budget.STREAM,
+            *gpu_budget.LONG,
             "packed24",
             "feeder",
             "variable16",
@@ -77,7 +78,16 @@ def main(argv=None):
         module="graph_supply.a100",
         environment=gpu_budget.environment(
             compile_graphs=args.phase
-            in ("sweep", "feeder", "law", "packed24", "regional", "candidate", *gpu_budget.STREAM)
+            in (
+                "sweep",
+                "feeder",
+                "law",
+                "packed24",
+                "regional",
+                "candidate",
+                *gpu_budget.STREAM,
+                *gpu_budget.LONG,
+            )
         ),
         torch_spec="torch==2.15.0",
     )

@@ -4,7 +4,7 @@ import math
 from collections import Counter, defaultdict
 from dataclasses import asdict
 
-from graph_supply import demand, strata, variable, variable_pool
+from graph_supply import demand, gpu_budget, strata, variable, variable_pool
 
 from . import delivery
 from .clocks import check, close, verify_wait
@@ -22,13 +22,15 @@ def inventory(case, groups, attempts):
         index[r["slot"]].append(r)
     check(set(index) == set(range(case.count)), "inventory")
     for gid, g in enumerate(groups):
-        for bundle in variable.bundles(g):
+        for bundle in variable.bundles(g, role=case.role):
             previous = None
             for slot in bundle.slots:
-                roles = strata.role(slot)
+                roles = case.role(slot)
                 rows = index[slot]
                 for i, r in enumerate(rows):
-                    proposal = variable.issue(slot, g.rows, case.count, case.offset, i, previous)
+                    proposal = variable.issue(
+                        slot, g.rows, case.count, case.offset, i, previous, role=case.role
+                    )
                     check(
                         r["gid"] == gid and r["attempt"] == i and r["width"] == g.width,
                         "proposal sequence",
@@ -45,7 +47,8 @@ def inventory(case, groups, attempts):
                     if i == len(rows) - 1:
                         context = demand.context_size(g.rows)
                         check(
-                            r["status"] == r["oob"] == "accepted" and r["fit_rows"] == context,
+                            r["status"] == r["oob"] == "accepted"
+                            and r["fit_rows"] == min(context, 4096),
                             "admission",
                         )
                         check(
@@ -68,7 +71,7 @@ def inventory(case, groups, attempts):
                         previous = None
     check(
         Counter((r["group"], r["classes"], r.get("balance")) for r in accepted.values())
-        == strata.quotas(case.count),
+        == Counter(case.role(i) for i in range(case.count)),
         "role counts",
     )
     actual = Counter(r.get("origin", r["address"]) for r in accepted.values())
@@ -207,7 +210,7 @@ def results(phase, events):
     cells = 0
     pending = Counter()
     steps = Counter()
-    left = Counter(None if case.shared else bool(strata.role(g.slots[0])[1]) for g in groups)
+    left = Counter(None if case.shared else bool(case.role(g.slots[0])[1]) for g in groups)
     check(sorted(r["gid"] for r in updates) == list(range(len(groups))), "group coverage")
     for position, r in enumerate(updates):
         gid = r["gid"]
@@ -254,7 +257,9 @@ def results(phase, events):
     check(stats["peak_gib"] == max(r["peak_gib"] for r in updates), "peak")
     return dict(
         phase=phase,
-        cores=case.workers + (3 if case.calibrated else 2),
+        stage=case.stage,
+        workers=case.workers,
+        cores=gpu_budget.resources(phase)["cpu"][1],
         peak_in_flight=stats["peak_in_flight"],
         peak_ready_tables=stats["peak_ready_tables"],
         full_copy_s=stats["full_copy_s"],

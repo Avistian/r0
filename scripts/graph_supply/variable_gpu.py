@@ -1,4 +1,4 @@
-"""A complete variable-size Stage A training interval on one supervised A100."""
+"""A complete variable-size training interval on one supervised A100."""
 
 import subprocess
 import sys
@@ -143,21 +143,26 @@ def serve(case, fd, pipe, deadline, emit, *, make=variable.make, wait_for_device
         )
 
 
-def _overlap(groups, pages, pipe, device, windows, ready_first):
-    from . import law_sweep, pinned
+def _overlap(case, groups, pages, pipe, device, windows):
+    from . import pinned
 
-    remaining = Counter(map(_head, groups))
+    ready_first = isinstance(case, Rolling)
+
+    def head(group):
+        return bool(case.role(group.slots[0])[1])
+
+    remaining = Counter(map(head, groups))
     seen = ordinal = 0
 
     def update(batch, i):
         nonlocal seen, ordinal
         ordinal += 1
         group = groups[i - 1]
-        key = _head(group)
+        key = head(group)
         if key != batch.classification:
             raise ValueError("unexpected task in staging page")
         remaining[key] -= 1
-        plan = law_sweep.schedule(group)
+        plan = case.schedule(group)
         result = windows[key].add(batch, last=not remaining[key], **plan.options())
         if device.type == "cuda":
             torch.cuda.current_stream(device).synchronize()
@@ -180,7 +185,7 @@ def _overlap(groups, pages, pipe, device, windows, ready_first):
 def consume(case, pages, pipe, device, windows):
     groups = case.series()
     if case.calibrated:
-        return _overlap(groups, pages, pipe, device, windows, isinstance(case, Rolling))
+        return _overlap(case, groups, pages, pipe, device, windows)
     remaining = Counter(map(_head, groups))
     done = 0
     start = previous = pipe.recv()
@@ -238,7 +243,7 @@ def _compiled(case, fd, pipe):
     warm = replace(step_schedule.select(313, 36), batch=4)
     windows = {}
     for head in (True, False):
-        engine = stability.make("A", head, steps=10000, device=device)
+        engine = stability.make(case.stage, head, steps=10000, device=device)
         step_training.proof(
             engine, step_sweep._resident(warm, head, device), warm.options(), notes.append
         )

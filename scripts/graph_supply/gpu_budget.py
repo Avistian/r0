@@ -25,6 +25,12 @@ STREAM = {
 }
 
 
+LONG = {
+    "long25": dict(workers=16, cap=25000, recipe="C", offset=151_100_000, count=2400),
+    "long60": dict(workers=12, cap=60000, recipe="C", offset=161_100_000, count=1200),
+}
+
+
 def resources(phase):
     # The resident case pays for only eight cores. The mixed live test uses one
     # container for the learner and *all* producers.
@@ -50,7 +56,7 @@ def resources(phase):
         cpu, memory, seconds = 8, 32768, 640
     elif phase == "sweep":
         cpu, memory, seconds = 8, 32768, 1050
-    elif phase in ("feeder", "packed24"):
+    elif phase in ("feeder", "packed24", *LONG):
         cpu, memory, seconds = 24, 49152, 1160
     elif phase in ("lengths", "coverage"):
         cpu, memory, seconds = 8, 32768, 1470

@@ -333,7 +333,7 @@ def resident(device, emit, *, phase="resident"):
 def main(phase, out):
     from threadpoolctl import threadpool_limits
 
-    from .gpu_budget import STREAM
+    from .gpu_budget import LONG, STREAM
 
     torch.set_num_threads(1)
     worker.prepare(Path("/packet/upstream.tar.gz"))
@@ -375,7 +375,15 @@ def main(phase, out):
             from . import sizes
 
             sizes.run(phase, setup(emit), emit)
-        elif phase in ("variable16", "variable24", "variable32", "shared24", "packed24", *STREAM):
+        elif phase in (
+            "variable16",
+            "variable24",
+            "variable32",
+            "shared24",
+            "packed24",
+            *STREAM,
+            *LONG,
+        ):
             from . import variable_gpu
 
             variable_gpu.run(phase, emit)

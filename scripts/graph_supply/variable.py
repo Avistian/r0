@@ -1,4 +1,4 @@
-"""Width-aware Stage A inventory with a table-weighted distribution of true shapes."""
+"""Width-aware inventory with a table-weighted distribution of true shapes."""
 
 from dataclasses import dataclass
 
@@ -32,11 +32,11 @@ def calibrated_capacity(n, f):
     return max(1, int((70.0 - 0.38) / (step_schedule.resident_gib(n, f, 1) - 0.38)))
 
 
-def _shapes(recipe, rng, size):
+def _shapes(recipe, rng, size, cap):
     # A random table should see p(n,f). A group of b carries b tables,
     # so sample subsequent groups proportional to p(n,f) / b. Start at a
     # random position in a size-biased group for an unbiased finite prefix.
-    p = size_law.heights(recipe, 4096)
+    p = size_law.heights(recipe, cap)
     q = size_law.widths(recipe)
     n = int(rng.choice(len(p), p=p))
     f = int(rng.choice(len(q), p=q))
@@ -50,14 +50,19 @@ def _shapes(recipe, rng, size):
 
 
 def series(recipe, count, seed, *, calibrated=False):
+    size = calibrated_capacity if calibrated else capacity
+    return grouped(recipe, count, seed, 4096, strata.role, size)
+
+
+def grouped(recipe, count, seed, cap, role, size):
     strata.quotas(count)
-    rng = np.random.default_rng([367912, seed])
+    rng = np.random.default_rng([367912, seed] if cap == 4096 else [367912, seed, cap])
     groups = []
     for head in (False, True):
-        slots = [i for i in range(count) if bool(strata.role(i)[1]) == head]
+        slots = [i for i in range(count) if bool(role(i)[1]) == head]
         rng.shuffle(slots)
         first = 0
-        for n, f, batch in _shapes(recipe, rng, calibrated_capacity if calibrated else capacity):
+        for n, f, batch in _shapes(recipe, rng, size, cap):
             groups.append(Group(n, f, tuple(slots[first : first + batch])))
             first += batch
             if first >= len(slots):
@@ -66,11 +71,11 @@ def series(recipe, count, seed, *, calibrated=False):
     return groups
 
 
-def bundles(group):
+def bundles(group, *, role=strata.role):
     """Keep the original output positions. Use a fresh graph for other roles."""
     pools = {"rare": [], "other": []}
     for slot in group.slots:
-        tag = strata.role(slot)[2]
+        tag = role(slot)[2]
         if tag:
             pools[tag].append(slot)
         else:
@@ -87,7 +92,7 @@ PAGE_ATTEMPTS = 128
 LIMIT = PAGE_ATTEMPTS * 16
 
 
-def issue(slot, rows, count, offset, attempt, previous):
+def issue(slot, rows, count, offset, attempt, previous, *, role=strata.role):
     if (
         not 0 <= slot < count
         or not 0 <= attempt < LIMIT
@@ -95,7 +100,7 @@ def issue(slot, rows, count, offset, attempt, previous):
         or offset + count * (PAGE_ATTEMPTS + 1) * (LIMIT // PAGE_ATTEMPTS) >= 1_000_000_000
     ):
         raise ValueError("invalid variable proposal range")
-    group, classes, balance = strata.role(slot)
+    group, classes, balance = role(slot)
     # The stride rotates schema quarters on each refusal. Independent
     # counters leave a slot's addresses unchanged across producer counts.
     page, index = divmod(attempt, PAGE_ATTEMPTS)
@@ -124,7 +129,7 @@ def issue(slot, rows, count, offset, attempt, previous):
     )
 
 
-def make(bundle, *, count, offset, emit):
+def make(bundle, *, count, offset, emit, role=strata.role):
     if not 1 <= len(bundle.slots) <= reuse.DRAWS:
         raise ValueError("invalid graph draw count")
     produce = reuse.Producer()
@@ -133,7 +138,7 @@ def make(bundle, *, count, offset, emit):
     try:
         for slot in bundle.slots:
             for attempt in range(LIMIT):
-                job = issue(slot, bundle.rows, count, offset, attempt, previous)
+                job = issue(slot, bundle.rows, count, offset, attempt, previous, role=role)
                 example, record = produce(job, width=bundle.width)
                 emit(dict(attempt=attempt, **record))
                 if example is not None:

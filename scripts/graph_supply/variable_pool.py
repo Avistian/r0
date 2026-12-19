@@ -1,4 +1,4 @@
-"""Bounded shared pages for variable Stage A, with one writer per table."""
+"""Bounded shared pages for three training stages, with one writer per table."""
 
 import mmap
 import multiprocessing as mp
@@ -9,13 +9,13 @@ import tempfile
 import time
 from collections import Counter, deque
 from contextlib import contextmanager
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from multiprocessing.connection import wait
 
 import numpy as np
 import torch
 
-from . import speculative, strata, variable
+from . import plan, speculative, step_schedule, strata, variable
 from .demand import context_size
 from .measure import _memory
 from .transport import Batch
@@ -39,6 +39,19 @@ class Case:
     assigned: bool = False
     calibrated: bool = False
 
+    page_bytes = PAGE
+    stage = "A"
+    role = staticmethod(strata.role)
+
+    @property
+    def capacity(self):
+        return variable.calibrated_capacity if self.calibrated else variable.capacity
+
+    def schedule(self, group):
+        from . import law_sweep
+
+        return law_sweep.schedule(group)
+
     def series(self):
         groups = variable.series(self.recipe, self.count, self.seed, calibrated=self.calibrated)
         return variable.assign(groups) if self.assigned else groups
@@ -60,8 +73,58 @@ class Rolling(Case):
             raise ValueError("rolling trials require independent specialist tasks")
 
 
+@dataclass(frozen=True)
+class Tall(Rolling):
+    """Later stages use graph-only quotas even for draws below 4,096 rows."""
+
+    cap: int = 25000
+    pages: int = 16
+    memory: int = 2220
+    prefill: int = 96
+
+    def __post_init__(self):
+        super().__post_init__()
+        if self.cap not in (25000, 60000):
+            raise ValueError("invalid long stage")
+
+    @property
+    def stage(self):
+        return "B" if self.cap == 25000 else "C"
+
+    @property
+    def page_bytes(self):
+        return (104 if self.cap == 25000 else 240) << 20
+
+    @property
+    def role(self):
+        return plan.Plan(self.cap, offset=0).role
+
+    def capacity(self, n, f):
+        if not 400 <= n <= self.cap:
+            raise ValueError("outside long stage")
+        chosen = step_schedule.select(n, f)
+        if chosen.recompute:
+            return chosen.batch
+        return max(1, int((70.0 - 0.38) / (step_schedule.resident_gib(n, f, 1) - 0.38)))
+
+    def schedule(self, group):
+        n, f, b = group.rows, group.width, len(group.slots)
+        if not 1 <= b <= self.capacity(n, f):
+            raise ValueError("long batch exceeds capacity")
+        chosen = step_schedule.select(n, f)
+        return replace(chosen, batch=b, row_tile=min(n * b, chosen.row_tile))
+
+    def series(self):
+        return variable.grouped(
+            self.recipe, self.count, self.seed, self.cap, self.role, self.capacity
+        )
+
+
 def configuration(phase):
-    from .gpu_budget import STREAM
+    from .gpu_budget import LONG, STREAM
+
+    if phase in LONG:
+        return Tall(**LONG[phase])
 
     if phase in STREAM:
         cpu, _, recipe, seed, offset = STREAM[phase]
@@ -79,17 +142,18 @@ def backing(case):
     if not 2 <= case.pages <= 64:
         raise ValueError("invalid number of staging pages")
     with tempfile.TemporaryFile() as f:
-        f.truncate(case.pages * PAGE)
+        f.truncate(case.pages * case.page_bytes)
         yield f
 
 
 class Pages:
     def __init__(self, case, fd):
-        self.capacity = variable.calibrated_capacity if case.calibrated else variable.capacity
+        self.capacity = case.capacity
+        self.page_bytes = case.page_bytes
         self.count = case.pages
-        if os.fstat(fd).st_size != self.count * PAGE:
+        if os.fstat(fd).st_size != self.count * self.page_bytes:
             raise ValueError("incorrect staging file size")
-        self.memory = mmap.mmap(fd, self.count * PAGE)
+        self.memory = mmap.mmap(fd, self.count * self.page_bytes)
 
     def __enter__(self):
         return self
@@ -100,10 +164,10 @@ class Pages:
     def views(self, page, n, f, b, classes):
         if not 0 <= page < self.count:
             raise ValueError("invalid page")
-        if not 1 <= b <= self.capacity(n, f) or b * n * (f * 4 + 8) > PAGE:
+        if not 1 <= b <= self.capacity(n, f) or b * n * (f * 4 + 8) > self.page_bytes:
             raise ValueError("group exceeds page capacity")
         prefix = context_size(n)
-        pos = page * PAGE
+        pos = page * self.page_bytes
         dtype = np.int64 if classes else np.float32
         x = np.ndarray((b, n, f), np.float32, self.memory, pos)
         s = np.ndarray((b, prefix), dtype, self.memory, pos + x.nbytes)
@@ -154,7 +218,10 @@ def _generate(pipe, case, task, pages, make):
         if row["status"] == "accepted":
             accepted.append(row)
 
-    samples = make(task.bundle, count=case.count, offset=case.offset, emit=note)
+    params = dict(count=case.count, offset=case.offset, emit=note)
+    if make is variable.make:
+        params["role"] = case.role
+    samples = make(task.bundle, **params)
     pages.write(task, samples, accepted)
     return _records(accepted, samples)
 
@@ -196,11 +263,11 @@ def _worker(pipe, case, fd, make):
             pipe.send(("complete", (result, resource.getrusage(resource.RUSAGE_SELF).ru_maxrss)))
 
 
-def _cost(bundle):
+def _cost(bundle, role):
     # Start expensive roles first within a page. Every slot must complete.
-    role, _, balance = strata.role(bundle.slots[0])
+    kind, _, balance = role(bundle.slots[0])
     return (
-        {"equal": 5, "typed": 2}.get(role, 1) * len(bundle.slots) * (2 if balance == "rare" else 1)
+        {"equal": 5, "typed": 2}.get(kind, 1) * len(bundle.slots) * (2 if balance == "rare" else 1)
     )
 
 
@@ -240,9 +307,12 @@ class Farm:
         self.records[gid] = {}
         group = self.groups[gid]
         pos = {s: i for i, s in enumerate(group.slots)}
-        for b in sorted(variable.bundles(group), key=_cost, reverse=True):
+        role = self.case.role
+        for b in sorted(
+            variable.bundles(group, role=role), key=lambda job: _cost(job, role), reverse=True
+        ):
             task = Task(gid, page, len(pos), tuple(pos[s] for s in b.slots), b)
-            if self.board is None or not self.board.add(task):
+            if self.board is None or self.case.stage != "A" or not self.board.add(task):
                 self.queue.append(task)
 
     def _ahead(self):

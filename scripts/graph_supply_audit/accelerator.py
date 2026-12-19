@@ -49,7 +49,16 @@ def load(root):
         and hardware["optimizer"]
         == (
             "adamw-fused"
-            if phase in ("sweep", "feeder", "law", "packed24", "candidate", *gpu_budget.STREAM)
+            if phase
+            in (
+                "sweep",
+                "feeder",
+                "law",
+                "packed24",
+                "candidate",
+                *gpu_budget.STREAM,
+                *gpu_budget.LONG,
+            )
             else "muon-v2-fp32"
         ),
         "learner",
@@ -474,6 +483,7 @@ def build(roots, out):
             "shared24",
             "packed24",
             *gpu_budget.STREAM,
+            *gpu_budget.LONG,
         ):
             from . import variable
 
