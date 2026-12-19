@@ -134,3 +134,59 @@ def test_inventory_rejects_tampered_addresses_or_quotas(curriculum: Any) -> None
         bad[1][name] += 1
         with pytest.raises(ValueError, match="inventory"):
             audit.validate(bad, 998)
+
+
+def test_price_and_layout_use_same_worker_plan_and_same_slots(curriculum: Any) -> None:
+    audit = import_module("graph_supply_audit.curriculum")
+    case = curriculum.variable_pool.cases("linked")[0]
+    layout = curriculum.Layout((400, 400, 49_999_200), seed=3670001)
+    first = layout.at(0)
+    v = first.case(recipe="C128")
+    assert v == replace(case, count=400, seed=first.seed, offset=2**31)
+    assert v.series() == replace(v, workers=61).series()
+    assert v.workers == 53
+    entries = [
+        audit.measure(window, recipe="C128") for window in (first, layout.at(400), layout.at(800))
+    ]
+    assert [r["workers"] for r in entries] == [53, 16, 12]
+
+
+def test_stage_chains_are_a_partition_even_after_interruption(curriculum: Any) -> None:
+    layout = curriculum.Layout((49_057_200, 822_400, 120_400), seed=3670001)
+    ordered = list(layout.windows())
+    for width in (1, 2, 3):
+        joined = list(layout.chains(width))
+        assert [x for group in joined for x in group] == ordered
+        assert all(len({x.stage for x in group}) == 1 for group in joined)
+        assert all(len(group) == 1 for group in joined if group[0].stage != "A")
+        assert len(joined) == (1227 + width - 1) // width + 343 + 101
+        for cursor in (40_000, 80_000, 49_040_000, 49_057_200, 49_879_600, 49_999_600):
+            resumed = list(layout.chains(width, cursor=cursor))
+            assert resumed[0][0] == layout.at(cursor)
+            assert resumed == [
+                tuple(x for x in g if x.first >= cursor) for g in joined if g[-1].first >= cursor
+            ]
+    for bad in (0, -1, True, 4):
+        with pytest.raises(ValueError, match="chain"):
+            list(layout.chains(bad))
+    with pytest.raises(ValueError, match="start of a window"):
+        list(layout.chains(3, cursor=200))
+    last = curriculum.Layout((49_999_600, 200, 200), seed=2)
+    chain = list(last.chains(3))[-3]
+    assert [w.count for w in chain] == [40000, 39600]
+
+
+def test_audit_measures_the_actual_linked_plan_without_reordering(curriculum: Any) -> None:
+    audit = import_module("graph_supply_audit.curriculum")
+    layout = curriculum.Layout((49_057_200, 822_400, 120_400), seed=3670001)
+    first, second, third = next(layout.chains(3))
+    chain = tuple(
+        replace(w, first=400 * i, count=400) for i, w in enumerate((first, second, third))
+    )
+    records = audit.measure_chain(chain, recipe="C128")
+    assert [audit.measure(w, recipe="C128") for w in chain] == records
+    assert all(r["workers"] == 53 for r in records)
+    with pytest.raises(ValueError, match="incompatible generation"):
+        audit.measure_chain(chain[::-1], recipe="C128")
+    with pytest.raises(ValueError, match="ordered inventory"):
+        audit.summarize(layout, records)

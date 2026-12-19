@@ -214,6 +214,8 @@ def build(root, schedule, out, *, linked=False):
             spec = variable_pool.cases(m.phase)[0]
             if r.get("recipe") != spec.recipe:
                 raise ValueError("unmeasured height recipe")
+            if r.get("workers") != str(m.workers) or spec.workers != m.workers:
+                raise ValueError("unmeasured worker count")
             span = (
                 variable_pool.configuration("contextA").count if m.phase == "linked" else m.tables
             )

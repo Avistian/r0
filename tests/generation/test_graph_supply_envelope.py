@@ -125,3 +125,23 @@ def test_amortize_refill_in_stage_a_only_and_charge_final_short_window(
         p = study.price(m, 62 * 40000, 200, mode=mode, slowdown=0.0)
         assert p["sessions"] == 2
         assert p["refill_s"] == 29 * 60
+
+
+def test_price_requires_the_measured_worker_count(
+    study: Any, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def measured(_root: Path) -> list[Any]:
+        return [sample(study, phase="contextA")]
+
+    monkeypatch.setattr(study, "load", measured)
+    schedule = tmp_path / "schedule.csv"
+    schedule.write_text(
+        "stage,tables,windows,flops,recipe,workers\n"
+        "A,49057200,1227,10823020551059438208,C1024,53\n"
+        "B,822400,343,4957120023721514496,C,16\n"
+        "C,120400,101,2901497620654392960,C,12\n"
+    )
+    out = tmp_path / "prices"
+    with pytest.raises(ValueError, match="worker count"):
+        study.build(tmp_path, schedule, out)
+    assert not out.exists()

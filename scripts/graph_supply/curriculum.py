@@ -29,8 +29,9 @@ class Window:
         if recipe not in ("C1024", "C128"):
             raise ValueError("unrecognized height recipe")
         base = variable_pool.configuration(_PHASE[self.stage])
-        if self.stage == "A":
-            base = replace(base, recipe=recipe)
+        if self.stage == "A" and recipe == "C128":
+            # Use the measured 53 producers, while retaining the 40k planning window.
+            base = replace(variable_pool.cases("linked")[0], count=base.count)
         offset = campaign.start(self.first)
         campaign.start(self.end)
         if (
@@ -97,6 +98,24 @@ class Layout:
                 yield window
                 first = window.end
                 index += 1
+
+    def chains(self, width, *, cursor=0):
+        """Keep interruptions from changing the next planned refill or stage cut."""
+        if type(width) is not int or not 1 <= width <= 3:
+            raise ValueError("invalid Stage A chain width")
+        self.at(cursor)
+        pending = []
+        for window in self.windows():
+            if window.first < cursor:
+                continue
+            pending.append(window)
+            if (
+                window.stage != "A"
+                or (window.index + 1) % width == 0
+                or window.end == self.counts[0]
+            ):
+                yield tuple(pending)
+                pending.clear()
 
     def at(self, cursor):
         """Resume only from a committed window boundary, without replaying earlier RNG."""

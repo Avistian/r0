@@ -12,7 +12,7 @@ from concurrent.futures import ProcessPoolExecutor
 from functools import partial
 from pathlib import Path
 
-from graph_supply import campaign, curriculum, demand, strata
+from graph_supply import campaign, curriculum, demand, relay, strata
 
 from . import report
 
@@ -58,9 +58,22 @@ def validate(rows, seed):
 
 
 def measure(window, *, recipe="C1024"):
-    """Expand actual groups and independently check the transfer and model envelopes."""
-    case = window.case(recipe=recipe)
-    groups = case.series()
+    return measure_chain((window,), recipe=recipe)[0]
+
+
+def measure_chain(windows, *, recipe):
+    """Expand the feeder's actual series, preserving window and group boundaries."""
+    series = relay.Series(tuple(w.case(recipe=recipe) for w in windows))
+    begin = 0
+    results = []
+    for window, case, end in zip(windows, series.cases, series.ends, strict=True):
+        results.append(_measure(window, case, series.groups[begin:end], recipe))
+        begin = end
+    return results
+
+
+def _measure(window, case, groups, recipe):
+    """Independently check the transfer and model envelopes."""
     shape_sha256 = window.identity(groups, recipe=recipe)
     cap = getattr(case, "cap", 4096)
     role = case.role
@@ -132,18 +145,26 @@ def measure(window, *, recipe="C1024"):
         first=window.first,
         seed=window.seed,
         shape_sha256=shape_sha256,
+        workers=case.workers,
         **counts,
         **maxima,
     )
 
 
 def summarize(layout, rows):
+    if [(r["stage"], r["seed"], r["index"], r["first"], r["tables"]) for r in rows] != [
+        (w.stage, w.seed, w.index, w.first, w.count) for w in layout.windows()
+    ]:
+        raise ValueError("expected complete ordered inventory")
     result = []
     for stage in inventory(layout):
         items = [r for r in rows if r["stage"] == stage["stage"]]
-        summary = {}
+        workers = {item["workers"] for item in items}
+        if len(workers) != 1:
+            raise ValueError("inconsistent worker count")
+        summary = dict(workers=workers.pop())
         for key in items[0]:
-            if key not in ("stage", "index", "first", "seed", "shape_sha256"):
+            if key not in ("stage", "index", "first", "seed", "shape_sha256", "workers"):
                 reduce = max if key.startswith("max_") else sum
                 summary[key] = reduce(item[key] for item in items)
         if any(stage[k] != summary[k] for k in ("tables", "classification", "regression", "equal")):
@@ -161,22 +182,24 @@ def summarize(layout, rows):
     return result
 
 
-def build(path, out, seed, jobs, recipe="C1024"):
+def build(path, out, seed, jobs, recipe="C1024", chain_width=1):
     if not 1 <= jobs <= 64:
         raise ValueError("worker count outside 1..64")
     with path.open() as stream:
         layout = validate(list(csv.DictReader(stream)), seed)
     out.mkdir(exist_ok=False, parents=True)
-    windows = list(layout.windows())
+    chains = list(layout.chains(chain_width))
     rows = []
     with ProcessPoolExecutor(max_workers=jobs) as pool, (out / "windows.jsonl").open("x") as log:
-        for i, row in enumerate(pool.map(partial(measure, recipe=recipe), windows), 1):
-            rows.append(row)
-            print(json.dumps(row), file=log, flush=True)
-            if i % 100 == 0 or i == len(windows):
+        measure_one = partial(measure_chain, recipe=recipe)
+        for i, part in enumerate(pool.map(measure_one, chains), 1):
+            rows.extend(part)
+            for record in part:
+                print(json.dumps(record), file=log, flush=True)
+            if i % 100 == 0 or i == len(chains):
                 print(
-                    f"stage=schedule windows={i}/{len(windows)} "
-                    f"tables={row['first'] + row['tables']}",
+                    f"stage=schedule chains={i}/{len(chains)} windows={len(rows)} "
+                    f"tables={rows[-1]['first'] + rows[-1]['tables']}",
                     flush=True,
                 )
     result = summarize(layout, rows)
@@ -192,5 +215,6 @@ if __name__ == "__main__":
     parser.add_argument("--seed", type=int, required=True)
     parser.add_argument("--jobs", type=int, default=1)
     parser.add_argument("--recipe", choices=("C1024", "C128"), default="C1024")
+    parser.add_argument("--chain-width", type=int, choices=(1, 2, 3), default=1)
     args = parser.parse_args()
-    build(args.inventory, args.out, args.seed, args.jobs, args.recipe)
+    build(args.inventory, args.out, args.seed, args.jobs, args.recipe, args.chain_width)
