@@ -44,6 +44,15 @@ CONDITIONS = {
     for seed, letter in LETTERS.items()
     for policy in LENGTHS
 }
+# These four original audits include schedule, parent, ordered rows and view counts.
+# Continuations append a checkpoint link but must preserve the complete original audit.
+AUDITS = {
+    "v2-context-fixed-a": "7b43965a387d11bda5f3f8c164dd1863f764d211306d69198db1af4538d72c97",
+    "v2-context-varied-a": "73f007a9d790a54ec3e7cac4f642746ea4d5b45ca300bba1975732ac6ad83838",
+    "v2-context-fixed-b": "6c7abd5fa72658f41d8675f1ed5d6ab4bb119b62340ad9161dd47d8def17f87c",
+    "v2-context-varied-b": "f993c19392e6ed6b621dbe9101c2f4786fb5d35f4b48e1f4f8ec05c97edd87b2",
+}
+
 # The two completed synthetic runs are the only allowed starting points.
 PINS = {
     36701: dict(

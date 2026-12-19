@@ -1,7 +1,6 @@
 """Check the shape of the paid #367 study while holding the existing ledger lock."""
 
 import json
-import re
 import sys
 from decimal import Decimal
 
@@ -153,8 +152,7 @@ def context_study(out, plan, entries, before, limit, parent):
     name = context_training.condition(spec["seed"], spec["context_policy"])
     if (
         set(checks) != set(context_training.CONDITIONS)
-        or any(not re.fullmatch(r"[a-f0-9]{64}", v) for v in checks.values())
-        or len(set(checks.values())) != len(checks)
+        or checks != context_training.AUDITS
         or (not parent and checks[name] != plan["audit_sha256"])
         or any(r["context_checks"] != checks for r in prior)
     ):

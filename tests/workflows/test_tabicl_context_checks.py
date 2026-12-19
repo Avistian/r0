@@ -49,7 +49,7 @@ def test_only_current_four_dry_runs_are_sufficient_before_spending(tmp_path: Pat
             schedule_sha256=pin[policy],
             query_sha256=pin["queries"],
             support_sha256=pin[policy + "_support"],
-            audit_sha256=hashlib.sha256(name.encode()).hexdigest(),
+            audit_sha256=launch.context_training.AUDITS[name],
             context_parent=dict(
                 evidence_key=("a" if spec["seed"] == 36701 else "b") * 32,
                 audit_sha256="e" * 64,
@@ -73,6 +73,7 @@ def test_only_current_four_dry_runs_are_sufficient_before_spending(tmp_path: Pat
     last = "v2-context-varied-b"
     repaired = reports[last]
     for wrong in (
+        dict(audit_sha256="7" + repaired["audit_sha256"][1:]),
         dict(query_sha256="0" * 64),
         dict(support_sha256="0" * 64),
         dict(schedule_sha256="0" * 64),

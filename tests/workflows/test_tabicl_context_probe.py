@@ -74,6 +74,7 @@ def test_locked_ledger_requires_both_pairs_and_rejects_repeated_starts(
     audit = "c" * 64
     key = "a" * 32
     study = launch.context_training.PINS[36701]
+    checks: dict[str, str] = launch.context_training.AUDITS
     origin: dict[str, object] = dict(
         app="r0-367-tabicl-probe",
         environment="r0-367",
@@ -103,7 +104,7 @@ def test_locked_ledger_requires_both_pairs_and_rejects_repeated_starts(
         context_parent=source,
         revision="d" * 40,
         schedule_sha256=study["varied"],
-        audit_sha256="b" * 64,
+        audit_sha256=checks["v2-context-varied-a"],
         evidence_key="b" * 32,
     )
     args = Namespace(out=tmp_path / "first", spent_usd="227")
@@ -111,12 +112,11 @@ def test_locked_ledger_requires_both_pairs_and_rejects_repeated_starts(
     before = ledger.read_bytes()
     with pytest.raises(ValueError, match="dry runs"):
         guard.reserve(args, trial, ledger=ledger)
-    trial["context_checks"] = {
-        "v2-context-fixed-a": "a" * 64,
-        "v2-context-varied-a": "b" * 64,
-        "v2-context-fixed-b": "c" * 64,
-        "v2-context-varied-b": "d" * 64,
-    }
+    trial["context_checks"] = checks
+    wrong = {**checks, "v2-context-varied-b": "3" + checks["v2-context-varied-b"][1:]}
+    at_risk = dict(trial, context_checks=wrong)
+    with pytest.raises(ValueError, match="dry runs"):
+        guard.reserve(args, at_risk, ledger=ledger)
     with pytest.raises(ValueError, match="context"):
         guard.reserve(
             args, dict(trial, context_parent=dict(source, evidence_key="f" * 32)), ledger=ledger
@@ -139,7 +139,7 @@ def test_locked_ledger_requires_both_pairs_and_rejects_repeated_starts(
         spec=launch.spec("v2-context-fixed-a"),
         schedule_sha256=study["fixed"],
         evidence_key="f" * 32,
-        audit_sha256="a" * 64,
+        audit_sha256=checks["v2-context-fixed-a"],
     )
     with pytest.raises(ValueError, match="revision"):
         guard.reserve(args, dict(second, revision="e" * 40), ledger=ledger)
@@ -190,6 +190,9 @@ def test_context_collection_checks_the_parent_audit_and_schedule(
         schedule_sha256=digest,
         training_views=dict(tables=10000, queries=2560000, context_rows=15360000),
     )
+    with pytest.raises(ValueError, match="context"):
+        launch.plan_run(audit, "c" * 40, True)
+    monkeypatch.setitem(launch.context_training.AUDITS, "v2-context-varied-b", split.digest(audit))
     plan, raw = launch.plan_run(audit, "c" * 40, True)
     assert json.loads(raw) == audit
     assert plan["context_parent"] == start

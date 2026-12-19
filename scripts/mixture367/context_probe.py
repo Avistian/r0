@@ -26,17 +26,23 @@ def attempt_timer(started, ready, start_step, clock, cuda):
     return measure
 
 
+def matches_parent(source, pin):
+    return (
+        source.get("revision") == REVISION
+        and source.get("schedule_sha256") == pin["schedule"]
+        and re.fullmatch(r"[a-f0-9]{32}", source.get("evidence_key", ""))
+        and re.fullmatch(r"[a-f0-9]{64}", source.get("audit_sha256", ""))
+    )
+
+
 def parent_reference(spec, source):
     base = context_training.parent_spec(spec)
     pin = context_training.PINS[spec["seed"]]
     if (
         source.get("spec") != base
         or source.get("context_repeat") is not True
-        or source.get("revision") != REVISION
-        or source.get("schedule_sha256") != pin["schedule"]
+        or not matches_parent(source, pin)
         or source.get("segment", {}).get("end_step") != base["steps"]
-        or not re.fullmatch(r"[a-f0-9]{32}", source.get("evidence_key", ""))
-        or not re.fullmatch(r"[a-f0-9]{64}", source.get("audit_sha256", ""))
     ):
         raise ValueError("unmatched context parent reservation")
     return {k: source[k] for k in ("evidence_key", "revision", "schedule_sha256", "audit_sha256")}
@@ -78,12 +84,11 @@ def check(audit):
     source = audit.get("context_parent", {})
     pin = context_training.PINS[seed]
     counts = audit.get("training_views", {})
+    name = context_training.condition(seed, spec["context_policy"])
+    original = {key: value for key, value in audit.items() if key != "continuation"}
     if (
         set(source) != {"revision", "schedule_sha256", "evidence_key", "audit_sha256"}
-        or source["revision"] != REVISION
-        or source["schedule_sha256"] != pin["schedule"]
-        or not re.fullmatch(r"[a-f0-9]{32}", source["evidence_key"])
-        or not re.fullmatch(r"[a-f0-9]{64}", source["audit_sha256"])
+        or not matches_parent(source, pin)
         or audit.get("distinct_training_tables") != 10000
         or counts.get("tables") != 10000
         or counts.get("queries") != 2560000
@@ -92,6 +97,7 @@ def check(audit):
         or counts.get("context_rows") != context_training.labeled_positions(spec)
         or audit["schedule_sha256"] != digest(audit["schedule"])
         or audit["schedule_sha256"] != pin[spec["context_policy"]]
+        or digest(original) != context_training.AUDITS[name]
     ):
         raise ValueError("invalid context pass or starting point")
     return source
@@ -130,11 +136,8 @@ def paired_dry_runs(folder, plan, spec_for):
             or dry.get("schedule_sha256") != pin[policy]
             or dry.get("support_sha256") != pin[policy + "_support"]
             or dry.get("query_sha256") != pin["queries"]
-            or not re.fullmatch("[a-f0-9]{64}", dry.get("audit_sha256", ""))
-            or source.get("revision") != REVISION
-            or source.get("schedule_sha256") != pin["schedule"]
-            or not re.fullmatch("[a-f0-9]{32}", source.get("evidence_key", ""))
-            or not re.fullmatch("[a-f0-9]{64}", source.get("audit_sha256", ""))
+            or dry.get("audit_sha256") != context_training.AUDITS[name]
+            or not matches_parent(source, pin)
             or source != parents.setdefault(seed, source)
             or (seed == plan["seed"] and source != plan["context_parent"])
             or (
