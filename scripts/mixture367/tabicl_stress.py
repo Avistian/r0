@@ -39,10 +39,14 @@ def schedule() -> list[Key]:
     return [(t, f, i) for t in TASKS for f in FAMILIES for i in range(len(WIDTHS))]
 
 
-def example(task: TaskType, family: str, draw: int) -> tuple[PredictorView, PredictorView, Targets]:
+def example(
+    task: TaskType, family: str, draw: int, *, blocks: int = 1
+) -> tuple[PredictorView, PredictorView, Targets]:
     """Query samples have a separate stream and never affect features or context cut points."""
     if type(draw) is not int or not 0 <= draw < len(WIDTHS):
         raise ValueError("outside noisy panel")
+    if type(blocks) is not int or blocks not in (1, 2, 4):
+        raise ValueError("expected one, two or four support blocks")
     width = WIDTHS[draw]
     streams = np.random.SeedSequence([36709, TASKS.index(task), FAMILIES.index(family), draw])
     params, context, query = map(np.random.default_rng, streams.spawn(3))
@@ -113,6 +117,12 @@ def example(task: TaskType, family: str, draw: int) -> tuple[PredictorView, Pred
 
     support, yc = sample(context, LONG, "c")
     future, yq = sample(query, QUERIES, "q")
+    # Preserve the three original streams and their exact draw sizes. In particular,
+    # a larger vectorized feature draw would change the original noise and labels.
+    for i, child in enumerate(streams.spawn(blocks - 1), 1):
+        extra, values = sample(np.random.default_rng(child), LONG, f"extra-{i}-")
+        support += extra
+        yc = np.concatenate((yc, values))
     if task == "regression":
         classes = ()
         labels, targets = tuple(yc.tolist()), tuple(yq.tolist())

@@ -50,6 +50,49 @@ def test_constant_errors_use_same_units_in_both_regression_windows() -> None:
     assert panel.constant(long, y, 1) == pytest.approx(fmean(2 * (int(t) - p) ** 2 for t in y))
 
 
+@pytest.mark.parametrize(
+    ("task", "family", "draw"),
+    [
+        ("regression", "dense", 0),
+        ("multiclass", "masked", 5),
+        ("binary", "rare", 6),
+        ("binary", "tree", 4),
+        ("regression", "clusters", 1),
+        ("multiclass", "tails", 2),
+        ("binary", "null", 7),
+    ],
+)
+def test_extra_support_never_replaces_any_existing_label_or_query(
+    task: str, family: str, draw: int
+) -> None:
+    short, first, questions = panel.example(task, family, draw)
+    previous = first
+    for chunks in (2, 4):
+        early, extended, targets = panel.example(task, family, draw, blocks=chunks)
+        assert short == early
+        assert targets == questions
+        assert extended.context_count == chunks * 768
+        assert len({r.id for r in extended.context}) == chunks * 768
+        assert set(extended.query_ids).isdisjoint(r.id for r in extended.context)
+        n = previous.context_count
+        assert previous == replace(
+            extended, context=extended.context[:n], context_targets=extended.context_targets[:n]
+        )
+        assert first.context != extended.context[n : n + 768]
+        assert any(
+            a.values != b.values
+            for a, b in zip(first.context, extended.context[n : n + 768], strict=True)
+        )
+        previous = extended
+    assert previous == panel.example(task, family, draw, blocks=4)[1]
+
+
+@pytest.mark.parametrize("blocks", [0, True, 2.0, 3, 5])
+def test_reject_undeclared_sizes(blocks: object) -> None:
+    with pytest.raises(ValueError, match="support"):
+        panel.example("binary", "tree", 0, blocks=blocks)
+
+
 def test_tree_and_prediction_order() -> None:
     row = panel.measure(None, ("multiclass", "masked", 0))
     assert 0 <= row["short"] <= 2
