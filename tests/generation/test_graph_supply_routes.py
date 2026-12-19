@@ -187,3 +187,27 @@ def test_scheduled_parity_compares_real_jobs_and_unmodified_filter(
     assert ("candidate", 3072) in calls
     assert ("baseline", q.address) in calls
     assert ("new", q.address) in calls
+
+
+@pytest.mark.parametrize(("context", "fit"), [(48, 32), (176, 117), (3072, 2048), (4096, 2048)])
+@pytest.mark.parametrize("classes", [0, 2])
+def test_scheduled_reference_keeps_a_real_holdout_at_short_lengths(
+    context: int, fit: int, classes: int, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from r0.modules.generation import routing_signal
+
+    monkeypatch.setattr(sys, "path", ["scripts", "scripts/mixture366", *sys.path])
+    audit = import_module("graph_supply.scheduled")
+    x = np.arange((context + 60) * 3, dtype=np.float32).reshape(-1, 3)
+    y = (x[:, 0] > context * 1.5).astype(np.int64) if classes else np.sin(x[:, 0])
+
+    def observe(data: Any, target: Any) -> float:
+        return float(audit._reference_score(data, target, classes, context, {}))
+
+    expected = routing_signal((int(bool(classes)), (x, y)), train=fit, context=context, fp32=True)[
+        1
+    ]
+    assert observe(x, y) == expected
+    x[context:] = np.nan
+    y[context:] = 0
+    assert observe(x, y) == expected

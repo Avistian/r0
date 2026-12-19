@@ -41,6 +41,7 @@ def failures(root, out):
         (26, "regional", "FailOnRecompileLimitHit: Hard failure due to fullgraph=True"),
         (27, "candidate", "resident input refused target_copy"),
         (32, "long60", "FailOnRecompileLimitHit: Hard failure due to fullgraph=True"),
+        (35, "holdC2", "invalid compact episode dictionary index"),
     ):
         info, events, _ = receipt.packet(
             root / f"gpu{num}", phase, gpu_budget, modal_a100.PAYLOAD, expected_exit=1
@@ -59,6 +60,14 @@ def failures(root, out):
         if num == 32:
             measured, completed, gid = partial(groups)
             check((measured, completed, gid) == (124, 618, 124), "incomplete 60k schedule")
+        if num == 35:
+            measured, completed, _ = partial(groups)
+            (failure,) = groups["failure"]
+            check(
+                (measured, completed, failure["gid"], failure["slots"]) == (44, 5675, 71, [28067])
+                and reason in failure["reason"],
+                "History schema failure",
+            )
         rows.append(
             dict(
                 status="REJECT",

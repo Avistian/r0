@@ -23,14 +23,19 @@ def cases(rows, *, offset):
 
 
 def _reference_score(x, y, classes, n, stats):
-    if n > 4096:
+    if not 3 <= n <= min(len(x), len(y), 4096):
         raise ValueError("unbounded router")
+    # Scale the frozen 2048 / 3072 split for shorter contexts. A fixed
+    # 2048-row training fold on a shorter context leaves no holdout, so the
+    # reference would return a degenerate score without fitting any trees.
+    train = 2048 * min(n, 3072) // 3072
     _, score = routing_signal(
-        (int(bool(classes)), (x[:n], y[:n])), train=2048, context=n, fp32=True
+        (int(bool(classes)), (x[:n], y[:n])), train=train, context=n, fp32=True
     )
     if not np.isfinite(score):
         raise graph.Refused("nonfinite routing score")
     stats["signal"] = score
+    stats["routing_rows"] = train
     return score
 
 
@@ -70,13 +75,18 @@ def paired(job, *, width=512):
     raw = parity.compare(*first, *second, q.classes, True, True)
     before, base = _observe(job, q, first, True)
     after, new = _observe(job, q, second, False)
-    route_ok = all(base.get(k) == new.get(k) for k in ("response_family", "operation"))
+    route_ok = all(
+        base.get(k) == new.get(k)
+        for k in ("response_family", "operation", "column_order", "routing_rows")
+    )
     extra = dict(
         raw_pass=raw["passed"],
         raw_ks=raw["max_ks"],
         raw_class_gap=raw["class_gap"],
         signal=base.get("signal"),
         new_signal=new.get("signal"),
+        reference_train=base.get("routing_rows"),
+        candidate_train=new.get("routing_rows"),
         operation=base.get("operation"),
         new_operation=new.get("operation"),
         route_ok=route_ok,
