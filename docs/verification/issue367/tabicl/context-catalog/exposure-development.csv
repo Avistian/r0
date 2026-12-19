@@ -1,0 +1,4 @@
+label,task,tables,minority_under_20,categorical_tables,categorical_features,tables_over_capacity,columns_over_capacity,query_cells,missing,unknown,pooled,retained
+development,binary,29,16,20,297,7,30,287910,1960,4039,10288,271623
+development,multiclass,7,0,6,214,2,3,161214,0,682,1383,159149
+development,regression,12,0,7,13,1,1,11018,0,99,896,10023

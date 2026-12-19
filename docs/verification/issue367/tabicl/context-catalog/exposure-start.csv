@@ -1,0 +1,4 @@
+label,task,tables,minority_under_20,categorical_tables,categorical_features,tables_over_capacity,columns_over_capacity,query_cells,missing,unknown,pooled,retained
+start,binary,13336,6876,10216,179660,1070,1070,45992960,642106,16738,72573,45261543
+start,multiclass,13332,0,9632,209844,130,130,53720064,468276,3739,9085,53238964
+start,regression,13332,0,8940,195876,74,74,50144256,477680,3689,6230,49656657

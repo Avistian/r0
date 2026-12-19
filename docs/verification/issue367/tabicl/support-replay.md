@@ -105,3 +105,7 @@ labeled rows. The [graph sampling quota](scale-plan.md) instead
 uses at most 612 of 3,072 labeled rows in the full table.
 Counts are descriptive. A pooled cell can be an irrelevant predictor,
 and a retained level can be hard to use.
+
+The [observed input counts](level-coverage.md) compare these
+populations again at matched row counts and locate the score gap
+by vocabulary size.
