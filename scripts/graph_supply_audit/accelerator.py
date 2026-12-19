@@ -416,6 +416,8 @@ def build(roots, out):
     variables = []
     swept = []
     sweep_totals = []
+    feed = []
+    feed_totals = []
     seen = set()
     for root in roots:
         packet, groups = load(root)
@@ -436,6 +438,12 @@ def build(roots, out):
                     for op in profile["device"]
                     if op["operator"].startswith("aten::")
                 )
+        elif phase == "feeder":
+            from . import feeder
+
+            rows, summary_row = feeder.results(groups, reconcile)
+            feed.extend(rows)
+            feed_totals.append(summary_row)
         elif phase == "sweep":
             from . import sweep
 
@@ -459,7 +467,11 @@ def build(roots, out):
             for name in transfer.followups(phase):
                 paced.append(transfers(name, groups[name], packet["gpu"]))
     out.mkdir(parents=True, exist_ok=False)
-    report._write(out, "accelerator", rates)
+    if rates:
+        report._write(out, "accelerator", rates)
+    if feed:
+        report._write(out, "feeder", feed)
+        report._write(out, "feeder-summary", feed_totals)
     report._write(out, "a100-packets", info)
     if swept:
         report._write(out, "sweep", swept)
@@ -480,15 +492,20 @@ def build(roots, out):
         report._write(out, "a100-operators", kernels)
     if counts:
         report._write(out, "a100-sources", counts)
+    extra_live = [*feed, *variables]
     complete = seen >= {"resident", "stages", "live", "live25", "live60"}
     print(f"audited={sorted(seen)} complete={complete}")
     print(
         "live input wait below 5%",
-        complete and all(r["wait_passed"] for r in rates if r["head"] == "mixed"),
+        complete
+        and all(r["wait_pct"] < 5 for r in extra_live)
+        and all(r["wait_passed"] for r in rates if r["head"] == "mixed"),
     )
     print(
         "live MFU at least 30%",
-        complete and all(r["meets_30"] for r in rates if r["head"] == "mixed"),
+        complete
+        and all(r["mfu_pct"] >= 30 for r in extra_live)
+        and all(r["meets_30"] for r in rates if r["head"] == "mixed"),
     )
     return complete
 

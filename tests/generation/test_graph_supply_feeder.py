@@ -175,3 +175,53 @@ consume(15,connection,slots,torch.device('cpu'),update)
     assert len(updates) == 15
     assert all(r["loss"] == sum(r["slots"]) + 2 for r in updates)
     assert len({k for r in updates for k in r["addresses"]}) == case.count
+
+
+def test_audit_checks_task_windows_hidden_time_and_table_counts(feeder: Any) -> None:
+    audit = import_module("graph_supply_audit.feeder")
+    case = feeder.cases()[2]
+    items: list[dict[str, Any]] = []
+    for head, tables in feeder.heads(case).items():
+        for i in range(2, tables + 1, 2):
+            window = (i - 2) % case.target + 2
+            step = window == case.target or i == tables
+            j = len(items)
+            pair = [2 * j, 2 * j + 1]
+            items.append(
+                dict(
+                    step=j + 1,
+                    classification=head,
+                    addresses=pair,
+                    slots=pair,
+                    address=pair[0],
+                    slot=pair[0],
+                    group="typed",
+                    count=2,
+                    train_s=2.0,
+                    pinned=True,
+                    full_copy_s=0.1,
+                    loss=0.2,
+                    grad_norm=2.0 if step else None,
+                    window=window,
+                    stepped=step,
+                    optimizer_step=i // case.target + int(step and window < case.target),
+                    allocated_gib=1.0,
+                    peak_gib=70.0,
+                )
+            )
+    stats = feeder.learner.rates(
+        items, rows=case.rows, features=512, elapsed=31.0, wait=1.0, pooled=True
+    )
+    stats.update(peak_gib=70.0, updates=4, full_copy_s=1.5)
+    assert len(audit.receipts(case, items, stats)) == case.count
+    for key, bad in (
+        ("pinned", False),
+        ("window", 1),
+        ("grad_norm", 0.0),
+        ("stepped", True),
+        ("count", 1),
+    ):
+        with pytest.raises(ValueError, match="invalid accelerator"):
+            audit.receipts(case, [dict(items[0], **{key: bad}), *items[1:]], stats)
+    with pytest.raises(ValueError, match="invalid accelerator"):
+        audit.receipts(case, items, dict(stats, mfu=1.0))
