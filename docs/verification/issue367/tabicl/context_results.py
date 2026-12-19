@@ -25,14 +25,14 @@ def pairs(label):
     return [label + "_" + k for k in LETTERS]
 
 
-def check_diagnostics(rows, diagnostics):
+def check_diagnostics(rows, diagnostics, labels=LABELS):
     expected = set()
     for i, r in enumerate(rows, 1):
         if r["minority"] not in ("0", "1") or (r["minority"] == "1" and r["task"] != "binary"):
             raise ValueError("invalid minority indicator")
         if r["minority"] == "1" or r["task"] == "regression":
-            expected.update((str(i), r["task"], name) for label in LABELS for name in pairs(label))
-    if len(expected) != 196:
+            expected.update((str(i), r["task"], name) for label in labels for name in pairs(label))
+    if len(expected) != 28 * sum(len(pairs(label)) for label in labels):
         raise ValueError("incomplete diagnostic inputs")
     values = {}
     for rec in diagnostics:
@@ -52,7 +52,7 @@ def check_diagnostics(rows, diagnostics):
     if expected:
         raise ValueError("missing diagnostic")
     report = {}
-    for label in LABELS:
+    for label in labels:
         report[label] = {}
         for field, size in (
             ("minority_recall", 16),
