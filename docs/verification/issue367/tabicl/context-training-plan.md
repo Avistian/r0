@@ -231,8 +231,10 @@ The [reservation check](../../../../scripts/mixture367/reference_reservation.py)
 pins the original submission, full traceback and provider status by
 digest. The three private files live in a sibling `no-call-*` directory.
 Only this exact first build can be excluded from the worker revision
-comparison. Missing evidence, a changed receipt or evidence of a call
-prevents that exception. The original maximum charge remains in the
-ledger. Starting the experiment still requires room for ten further
-reservations. All training and continuations must use one revision.
+comparison. Require exactly one immediate sibling submission for its
+evidence key. Another such submission, missing or changed receipts or
+extra files in the refusal directory prevent the exception. The original
+maximum charge remains in the ledger. Starting the experiment still
+requires room for ten further reservations. All training and
+continuations must use one revision.
 There is no automatic resubmission.

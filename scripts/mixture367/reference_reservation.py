@@ -48,6 +48,27 @@ def context_build_failed(folder, entry):
         return False
 
 
+def unique_build_refusal(root, entry):
+    """Reject duplicate or ambiguous first-attempt receipts anywhere among the siblings."""
+    try:
+        matched = []
+        for path in root.glob("*/submission.json"):
+            if path.parent.is_symlink() or path.is_symlink() or not path.is_file():
+                return False
+            saved = json.loads(path.read_bytes())
+            if not isinstance(saved, dict):
+                return False
+            if saved.get("evidence_key") == entry["evidence_key"]:
+                matched.append(path.parent)
+        return (
+            len(matched) == 1
+            and matched[0].name.startswith("no-call-")
+            and context_build_failed(matched[0], entry)
+        )
+    except (OSError, KeyError, ValueError):
+        return False
+
+
 def lease_refusal(entry, app_id):
     return dict(
         app_id=app_id,
@@ -205,9 +226,7 @@ def context_study(out, plan, entries, before, limit, parent):
     root = out
     while root.name == "continuation":
         root = root.parent
-    if prior and any(
-        context_build_failed(folder, prior[0]) for folder in root.parent.glob("no-call-*")
-    ):
+    if prior and unique_build_refusal(root.parent, prior[0]):
         prior = prior[1:]
     if not prior and before + 10 * Decimal(plan["modeled_usd"]) > limit:
         raise ValueError("insufficient reservation room for both context pairs")

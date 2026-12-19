@@ -203,7 +203,7 @@ def _seal_source(scratch):
     def verify():
         if fingerprint() != initial:
             raise ValueError("source archive changed during staging")
-        # Compare with the filesystem clock as the provider does. Never backdate the file.
+        # Reject a source newer than a fresh file on the same filesystem. Never backdate it.
         with tempfile.TemporaryFile(dir=scratch) as clock:
             if source.stat().st_mtime_ns > os.fstat(clock.fileno()).st_mtime_ns:
                 raise ValueError("source archive timestamp is ahead of the filesystem clock")

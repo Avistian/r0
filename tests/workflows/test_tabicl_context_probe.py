@@ -293,6 +293,15 @@ def test_only_a_proven_prelaunch_failure_can_precede_a_new_context_revision(
         assert not rules.context_build_failed(folder, record)
     fixture(log)
     assert rules.context_build_failed(folder, record)
+    for name in ("no-call-other", "former-attempt"):
+        other = tmp_path / name
+        other.mkdir()
+        (other / "submission.json").write_text(json.dumps(record))
+        (other / "call.json").write_text('{"call_id":"fc-conflict"}')
+        with pytest.raises(ValueError, match="revision"):
+            guard.reserve(args, retry, ledger=ledger)
+        assert ledger.read_bytes() == before
+        (other / "submission.json").write_text(json.dumps(dict(record, evidence_key="0" * 32)))
     assert not rules.context_build_failed(folder, dict(record, revision="9" * 40))
     assert not rules.context_build_failed(folder, dict(record, audit_sha256="7" * 64))
     for file in ("call.json", "app.json", "measurement.json"):
