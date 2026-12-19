@@ -36,6 +36,8 @@ def trials():
 def measure_pair(device, emit):
     job = plan.Job(8370, "typed", 9, 4096, 1010116515)
     pair = regional.full_pair(job, device, emit)
+    if pair is None:
+        return
     engine = learner.Training(True, device=device, optimizer="adamw")
     print("stage=checkpoint compiling repeated row blocks", flush=True)
     step_training.compile_rows(engine.net)
@@ -47,6 +49,7 @@ def run(emit):
 
     began = time.monotonic()
     stop = began + gpu_budget.resources("candidate")["timeout"] - 75
+    verify_refusal(emit)
     device = a100.setup(emit, optimizer="adamw-fused")
     with step_training.flash():
         measure_pair(device, emit)
@@ -73,3 +76,52 @@ def run(emit):
             regional.measure_series(
                 models, device, case.series(), counts, record, phase="candidate"
             )
+
+
+def paired_alias(job):
+    """Diagnose the rejected input on the same host as its fresh baseline."""
+    import numpy as np
+
+    from . import graph, parity, source
+
+    q = graph.Request(job.address, job.rows, plan.levels(job), job.classes)
+    first, old_error = parity._sample(q, True)
+    second, new_error = parity._sample(q, False)
+    if first is None or second is None:
+        return dict(before_refused=old_error, after_refused=new_error, passed=False)
+    n = q.fit_rows
+
+    def screen(values):
+        x, y = values
+        return dict(
+            reason=source.alias(x[:n], y[:n], q.levels, job.classes),
+            copies=np.flatnonzero((x[:n] == y[:n, None]).all(axis=0)).tolist(),
+        )
+
+    before, after = screen(first), screen(second)
+    original = parity._oob(q, *first, parity.gate)[1]
+    from . import forest
+
+    optimized = parity._oob(q, *second, forest.gate)[1]
+    comparison = parity.compare(
+        *first, *second, q.classes, original == "accepted", optimized == "accepted"
+    )
+    comparison["passed"] = comparison["passed"] and before == after
+    return dict(before=before, after=after, **comparison)
+
+
+def verify_refusal(emit):
+    from . import measure
+
+    if torch.cuda.is_initialized():
+        raise ValueError("the reference isolate must precede device setup")
+    job = plan.Job(5053, "typed", 2, 4096, 1010109767)
+    print(f"stage=verification comparing admission address={job.address}", flush=True)
+    (pair,) = measure.isolate(paired_alias, [job], memory=8192, timeout=140)
+    _, r = pair
+    emit(dict(section="admission", **asdict(job), **r))
+    print(
+        f"stage=verification outcome={r['status']} passed={r.get('passed')} "
+        f"before={r.get('before')} after={r.get('after')}",
+        flush=True,
+    )

@@ -146,10 +146,12 @@ def resident_input(case, device, emit):
     return prepare(request(case), device, emit)
 
 
-def prepare(job, device, emit):
+def prepare(job, device, emit, *, required=True):
     example, stats = plan.produce(job)
     emit(dict(section="proposal", **stats))
     if example is None:
+        if not required and stats["status"] == "refused" and stats["reason"]:
+            return None
         raise RuntimeError(f"resident input refused {stats['reason']}")
     if example.values.shape != (job.rows, 512):
         raise ValueError("unexpected resident table shape")

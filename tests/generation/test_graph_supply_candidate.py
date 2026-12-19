@@ -53,3 +53,23 @@ def test_ordered_comparison_has_a_control_and_an_unseen_size_sample(candidate: A
         assert max(g.rows for g in groups) > 3000
     gpu = import_module("graph_supply.gpu_budget")
     assert gpu.maximum_usd("candidate") < 2
+
+
+def test_a_refused_memory_probe_does_not_raise_or_replace_a_table(
+    candidate: Any, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    records: list[dict[str, Any]] = []
+
+    def reject(job: Any) -> Any:
+        return None, dict(address=job.address, status="refused", reason="target_copy")
+
+    monkeypatch.setattr(candidate.plan, "produce", reject)
+    candidate.measure_pair(None, records.append)
+    assert [r["section"] for r in records] == ["proposal", "proposal", "paired-checkpoint"]
+    assert records[2]["status"] == "refused"
+    assert [r["address"] for r in records[:2]] == [1010116515, 1000100005]
+    assert [r["reason"] for r in records[:2]] == ["target_copy"] * 2
+    with pytest.raises(RuntimeError, match="target_copy"):
+        candidate.a100.prepare(
+            candidate.plan.Job(2, "typed", 2, 4096, 1000000002), None, records.append
+        )

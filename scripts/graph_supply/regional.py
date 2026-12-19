@@ -92,8 +92,12 @@ def input_check(emit):
 
 
 def full_pair(job, device, emit):
-    other = plan.Job(5053, "typed", 2, 4096, 1010109767)
-    batches = [a100.prepare(t, device, emit) for t in (job, other)]
+    other = plan.Job(5, "typed", 2, 4096, 1000100005)
+    batches = [a100.prepare(t, device, emit, required=False) for t in (job, other)]
+    if any(t is None for t in batches):
+        emit(dict(section="paired-checkpoint", rows=4096, width=512, batch=2, status="refused"))
+        print("stage=checkpoint batch=2 status=refused", flush=True)
+        return None
     return learner.Tensors(
         *(torch.cat([getattr(t, k) for t in batches]) for k in ("values", "support", "labels"))
     )
@@ -270,6 +274,8 @@ def run(emit):
         gc.collect()
         torch.cuda.empty_cache()
         pair = full_pair(job, device, emit)
+        if pair is None:
+            return
         model = learner.Training(True, device=device, optimizer="adamw")
         compile_regions(model.net)
         paired_checkpoint(model, pair, emit)
