@@ -21,6 +21,9 @@ STREAM = {
     "streamC": (64, 640, "C", 36741, 80_100_000),
     "streamD": (64, 640, "D", 36741, 80_100_000),
     "streamC2": (64, 640, "C", 36742, 110_100_000),
+    # New, longer confirmations keep every input and measure startup as well as steady use.
+    "holdC": (64, 640, "C", 36743, 240_100_000),
+    "holdC2": (64, 640, "C", 36744, 325_100_000),
     "streamD2": (64, 640, "D", 36742, 110_100_000),
 }
 

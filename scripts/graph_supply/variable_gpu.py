@@ -338,6 +338,11 @@ def run(phase, emit):
                 if proc.poll() is None:
                     proc.kill()
 
+    if phase in ("holdC", "holdC2"):
+        from . import capability
+
+        capability.monitor(emit, deadline)
+
 
 if __name__ == "__main__":
     with Connection(int(sys.argv[3])) as pipe:
