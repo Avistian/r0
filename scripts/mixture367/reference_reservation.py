@@ -2,6 +2,7 @@
 
 import hashlib
 import json
+import stat
 import sys
 from decimal import Decimal
 
@@ -52,8 +53,19 @@ def unique_build_refusal(root, entry):
     """Reject duplicate or ambiguous first-attempt receipts anywhere among the siblings."""
     try:
         matched = []
-        for path in root.glob("*/submission.json"):
-            if path.parent.is_symlink() or path.is_symlink() or not path.is_file():
+        # A glob can silently skip inaccessible directories. Only a missing receipt is OK.
+        for sibling in root.iterdir():
+            mode = sibling.lstat().st_mode
+            if stat.S_ISLNK(mode):
+                return False
+            if not stat.S_ISDIR(mode):
+                continue
+            path = sibling / "submission.json"
+            try:
+                receipt = path.lstat()
+            except FileNotFoundError:
+                continue
+            if not stat.S_ISREG(receipt.st_mode):
                 return False
             saved = json.loads(path.read_bytes())
             if not isinstance(saved, dict):

@@ -232,9 +232,9 @@ pins the original submission, full traceback and provider status by
 digest. The three private files live in a sibling `no-call-*` directory.
 Only this exact first build can be excluded from the worker revision
 comparison. Require exactly one immediate sibling submission for its
-evidence key. Another such submission, missing or changed receipts or
-extra files in the refusal directory prevent the exception. The original
-maximum charge remains in the ledger. Starting the experiment still
-requires room for ten further reservations. All training and
-continuations must use one revision.
+evidence key. A second such submission, inaccessible siblings, missing
+or changed receipts or extra files in the refusal directory prevent the
+exception. The original maximum charge remains in the ledger.
+Starting the experiment still requires room for ten further
+reservations. All training and continuations must use one revision.
 There is no automatic resubmission.

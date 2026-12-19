@@ -1,11 +1,13 @@
 """Bound the paired length trial to the two completed synthetic runs and the common ledger."""
 
 import json
+import os
 import sys
 from decimal import Decimal
 from importlib import import_module
 from pathlib import Path
 from types import ModuleType
+from typing import cast
 
 import pytest
 
@@ -117,7 +119,7 @@ def test_locked_ledger_requires_both_pairs_and_rejects_repeated_starts(
     origin, trial = trial_plans
     study = launch.context_training.PINS[36701]
     checks: dict[str, str] = launch.context_training.AUDITS
-    source = {k: origin[k] for k in ("evidence_key", "revision", "audit_sha256", "schedule_sha256")}
+    source = cast(dict[str, object], trial["context_parent"])
     args = Namespace(out=tmp_path / "first", spent_usd="227")
     ledger.write_text(json.dumps(origin) + "\n")
     before = ledger.read_bytes()
@@ -301,6 +303,12 @@ def test_only_a_proven_prelaunch_failure_can_precede_a_new_context_revision(
         with pytest.raises(ValueError, match="revision"):
             guard.reserve(args, retry, ledger=ledger)
         assert ledger.read_bytes() == before
+        other.chmod(0)
+        try:
+            if not os.access(other, os.X_OK):
+                assert not rules.unique_build_refusal(tmp_path, record)
+        finally:
+            other.chmod(0o700)
         (other / "submission.json").write_text(json.dumps(dict(record, evidence_key="0" * 32)))
     assert not rules.context_build_failed(folder, dict(record, revision="9" * 40))
     assert not rules.context_build_failed(folder, dict(record, audit_sha256="7" * 64))
