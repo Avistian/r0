@@ -6,7 +6,7 @@ import numpy as np
 
 from . import plan, reuse, size_law, strata
 
-VERSION = "graph-supply-variable-4096-v1"
+VERSION = "graph-supply-variable-4096-v2"
 
 
 @dataclass(frozen=True)
@@ -72,7 +72,10 @@ def bundles(group):
             yield Group(group.rows, group.width, tuple(pool[start : start + reuse.DRAWS]))
 
 
-LIMIT = 128
+# Preserve every address and refusal from v1. Additional passes through the
+# inventory allocate disjoint counters to the same (slot, shape, role).
+PAGE_ATTEMPTS = 128
+LIMIT = PAGE_ATTEMPTS * 16
 
 
 def issue(slot, rows, count, offset, attempt, previous):
@@ -80,13 +83,14 @@ def issue(slot, rows, count, offset, attempt, previous):
         not 0 <= slot < count
         or not 0 <= attempt < LIMIT
         or offset < 0
-        or offset + count * (LIMIT + 1) >= 1_000_000_000
+        or offset + count * (PAGE_ATTEMPTS + 1) * (LIMIT // PAGE_ATTEMPTS) >= 1_000_000_000
     ):
         raise ValueError("invalid variable proposal range")
     group, classes, balance = strata.role(slot)
     # The stride rotates schema quarters on each refusal. Independent
     # counters leave a slot's addresses unchanged across producer counts.
-    address = offset + slot * (LIMIT + 1) + attempt
+    page, index = divmod(attempt, PAGE_ATTEMPTS)
+    address = offset + (slot + page * count) * (PAGE_ATTEMPTS + 1) + index
     if group != "equal":
         address += 10**9
     job = plan.Job(slot, group, classes, rows, address)
@@ -99,9 +103,14 @@ def issue(slot, rows, count, offset, attempt, previous):
         return fresh
     if previous["balance"] != balance:
         raise ValueError("incompatible reuse stratum")
+    origin = previous.get("origin", previous["address"])
+    # The next slot starts on page zero even after a late success.
+    # Do not let a later allocation become a parent of an earlier one.
+    if origin >= address:
+        return fresh
     return plan.Sibling(
         **vars(fresh),
-        origin=previous.get("origin", previous["address"]),
+        origin=origin,
         part=previous.get("part", 0) + 1,
     )
 

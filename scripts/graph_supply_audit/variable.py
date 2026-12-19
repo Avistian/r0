@@ -37,7 +37,8 @@ def inventory(case, groups, attempts):
                         all(r.get(k) == v for k, v in asdict(proposal).items()), "proposal identity"
                     )
                     check((r["family"] == "graph_scm") == (roles[0] != "equal"), "source")
-                    if previous is not None:
+                    if hasattr(proposal, "origin"):
+                        check(previous is not None, "missing parent")
                         check(r["worker"] == previous["worker"] and 1 <= r["part"] <= 3, "sibling")
                     else:
                         check("origin" not in r and "part" not in r, "unexpected continuation")

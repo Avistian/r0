@@ -121,8 +121,10 @@ def test_shuffled_slots_and_retry_sequences_have_increasing_continuation_address
     assert set(b.slots) == set(slots)
     sequence = [
         variable.issue(slot, 652, 600, 0, attempt, None).address
+        for page in range(variable.LIMIT // variable.PAGE_ATTEMPTS)
         for slot in b.slots
-        for attempt in range(variable.LIMIT)
+        for pos in range(variable.PAGE_ATTEMPTS)
+        for attempt in (page * variable.PAGE_ATTEMPTS + pos,)
     ]
     assert sequence == sorted(set(sequence))
 
@@ -155,3 +157,34 @@ def test_preassignment_preserves_shapes_and_all_roles_without_inspecting_targets
     slot = next(s for s in range(200) if variable.strata.role(s)[0] == "typed")
     with pytest.raises(ValueError, match="no eligible"):
         variable.assign([variable.Group(64, 512, (slot,))])
+
+
+def test_original_refusals_are_retained_before_bounded_extension(
+    variable: Any, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    seen: list[dict[str, Any]] = []
+
+    def force(self: Any, job: Any, *, width: int) -> tuple[Any, dict[str, Any]]:
+        assert (job.slot, job.group, job.classes, job.rows, width) == (9870, "equal", 7, 68, 17)
+        if len(seen) < 185:
+            return None, dict(**vars(job), status="refused", reason="deliberate")
+        return job.slot, dict(**vars(job), status="accepted")
+
+    monkeypatch.setattr(variable.reuse.Producer, "__call__", force)
+    group = variable.Group(68, 17, (9870,))
+    assert variable.make(group, count=10000, offset=80_100_000, emit=seen.append) == [9870]
+    assert [r["address"] for r in seen[:128]] == list(range(81_373_230, 81_373_358))
+    assert seen[-1]["address"] == 81_373_230 + 1_290_000 + 57
+    assert [r["attempt"] for r in seen] == list(range(186))
+    assert sum(r["status"] == "refused" for r in seen) == 185
+    with pytest.raises(ValueError, match="proposal range"):
+        variable.issue(9870, 68, 10000, 80_100_000, variable.LIMIT, None)
+
+
+def test_late_acceptance_cannot_be_reused_backwards(variable: Any) -> None:
+    a, b = [i for i in range(600) if variable.strata.role(i)[2] == "rare"][:2]
+    first = variable.issue(a, 68, 600, 0, 128, None)
+    second = variable.issue(b, 68, 600, 0, 0, vars(first))
+    assert second.address < first.address
+    assert not hasattr(second, "origin")
+    assert type(second) is type(first)

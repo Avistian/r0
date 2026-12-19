@@ -121,6 +121,9 @@ def _generate(pipe, case, task, pages, make):
     accepted = []
 
     def note(row):
+        # Bound one proposal even if a slot needs several pages of refusals.
+        # The supervisor still enforces the original whole-trial deadline.
+        signal.alarm(case.timeout)
         pipe.send(("attempt", row))
         if row["status"] == "accepted":
             accepted.append(row)
