@@ -12,7 +12,7 @@
 enum { N=4096, D=512, K=10 };
 
 typedef struct {
-    int a, b, u, v, depth, known;
+    int train_begin, train_end, held_begin, held_end, depth, known;
 } Node;
 
 static inline unsigned random31(uint32_t *s) {
@@ -96,7 +96,7 @@ static int tree(const float *x,const float *y,int n,int d,int k,int maxdepth,
         Node node=todo[--pending];
         double total[K]={0}, sum2=0;
         int mass=0;
-        for(int p=node.a;p<node.b;++p) {
+        for(int p=node.train_begin;p<node.train_end;++p) {
             int r=train[p];
             mass+=w[r];
             double v=k>1?1.:y[r];
@@ -108,10 +108,10 @@ static int tree(const float *x,const float *y,int n,int d,int k,int maxdepth,
             double mean=total[c]/mass;
             variance-=mean*mean;
         }
-        if(node.depth==maxdepth || node.b-node.a<2 || variance<=k*DBL_EPSILON)
+        if(node.depth==maxdepth || node.train_end-node.train_begin<2 || variance<=k*DBL_EPSILON)
             goto leaf;
         for(int j=0;j<d;++j) { lo[j]=FLT_MAX; hi[j]=-FLT_MAX; }
-        for(int p=node.a;p<node.b;++p) {
+        for(int p=node.train_begin;p<node.train_end;++p) {
             const float *row=x+train[p]*d;
             #pragma omp simd
             for(int j=0;j<d;++j) {
@@ -123,7 +123,7 @@ static int tree(const float *x,const float *y,int n,int d,int k,int maxdepth,
         if(fixed==d) goto leaf;
         memset(count,0,d*sizeof(int));
         for(int c=0;c<k;++c) memset(left[c],0,d*sizeof(double));
-        for(int p=node.a;p<node.b;++p) {
+        for(int p=node.train_begin;p<node.train_end;++p) {
             int r=train[p], times=w[r];
             const float *row=x+r*d;
             double label=k>1?1.:y[r], *dest=left[cls[r]];
@@ -150,14 +150,14 @@ static int tree(const float *x,const float *y,int n,int d,int k,int maxdepth,
             if(score>best) { best=score; winner=j; }
         }
         if(winner<0) goto leaf;
-        int middle=partition(train,node.a,node.b,x+winner,d,threshold[winner]);
-        if(middle<=node.a || middle>=node.b || pending+2>N) return 2;
-        int split=partition(test,node.u,node.v,x+winner,d,threshold[winner]);
-        todo[pending++]=(Node){middle,node.b,split,node.v,node.depth+1,fixed};
-        todo[pending++]=(Node){node.a,middle,node.u,split,node.depth+1,fixed};
+        int middle=partition(train,node.train_begin,node.train_end,x+winner,d,threshold[winner]);
+        if(middle<=node.train_begin || middle>=node.train_end || pending+2>N) return 2;
+        int split=partition(test,node.held_begin,node.held_end,x+winner,d,threshold[winner]);
+        todo[pending++]=(Node){middle,node.train_end,split,node.held_end,node.depth+1,fixed};
+        todo[pending++]=(Node){node.train_begin,middle,node.held_begin,split,node.depth+1,fixed};
         continue;
     leaf:
-        for(int p=node.u;p<node.v;++p) {
+        for(int p=node.held_begin;p<node.held_end;++p) {
             int r=test[p];
             ++votes[r];
             for(int c=0;c<k;++c) output[r*k+c]+=total[c]/mass;

@@ -1,0 +1,100 @@
+# CPU table supply for the frozen #367 sources
+
+This is an opt-in producer for the TabICLv2 rank layout. The training commands
+used in #426 remain available. Start with the [measurements](../../docs/verification/graph-supply/README.md)
+and [raw profile protocol](../../docs/verification/graph-supply/method.md).
+
+## Use the producer
+
+Use a fresh Linux process, a CPU PyTorch environment with the pinned prior's
+dependencies, a C compiler compatible with GCC and a writable temporary directory.
+The two C kernels build in temporary directories during installation. There is
+no download or network call in the local producer.
+
+Set `UPSTREAM` to an existing checkout of the official TabICL source at
+`0dbff3ec8fc68c123c87af77b0ea8b25cd2d23f3`. Its sibling file `upstream.tar.gz`
+must have SHA-256 `468df4deffffb6f386d16915a989dee93acd9f3373262a5ddf6927ca59952831`.
+The loader checks the hash and compares all prior Python files with the archive.
+The same loader provides the prior for the parent experiment. It loads no inference
+checkpoints. Run from the repository root with the selected environment on PATH.
+
+```sh
+export PYTHONPATH="$PWD/src:$PWD/scripts:$PWD/scripts/mixture366"
+export PYTHONHASHSEED=0 CUDA_VISIBLE_DEVICES=""
+export OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+export NUMEXPR_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1
+```
+
+This example delivers one batch with real generated labels. The evidence file
+records unsuccessful proposals, including their addresses and reasons. A repeated
+experiment should use a new offset and a fresh file. The offset identifies the
+first address in both independent proposal streams.
+
+```python
+import json
+import os
+from pathlib import Path
+
+import torch
+
+from graph_supply import graph, stream
+
+graph.install(Path(os.environ["UPSTREAM"]))
+with open("attempts.jsonl", "x") as log:
+    def emit(row):
+        print(json.dumps(row, allow_nan=False), file=log, flush=True)
+
+    with stream.Live(
+        4096, workers=6, batch_size=2, offset=50_000_000, emit=emit,
+        memory=1700, proposal_timeout=210,
+    ) as pool:
+        pool.prime(2, timeout=180)
+        batch = pool.batch(2, timeout=180)
+        batch.check(2, 4096, 512)
+        print(batch.values.shape, batch.support.shape, batch.labels.shape)
+```
+
+A batch contains one task head and can contain different class counts. Values
+are model-ready float32 matrices. Support is int64 for classification and
+normalized float32 for regression. The raw query labels are separate. A trained
+or freshly initialized `TabICLv2` with `v2_layout=True` and the matching head
+can consume these tensors directly.
+
+```python
+values = torch.from_numpy(batch.values).to(device)
+support = torch.from_numpy(batch.support).to(device)
+raw = model.forward_prepared_tables(values, support)
+```
+
+Only the loss reads `batch.labels`. Classification uses cross-entropy over all ten
+logits. Regression uses quantile loss against labels normalized by each record's
+`location` and `scale`. Preserve the #367 task-specific gradient divisor and
+memory limits when choosing training microbatches. A supply batch at full width
+does not establish accelerator-memory feasibility.
+
+Without a bank argument `pool.batch` returns a copy. For overlapping consumption,
+alternate `bank=0` and `bank=1`, then release each view before the next write to
+that bank. A tensor copy to a device must have finished reading those pages at
+reuse. `stream.clock` is the CPU demand experiment and implements fixed quotas.
+Unconstrained calls to `batch` return the first compatible group. They do not
+enforce the final finite-run quotas by themselves.
+
+## Repeat the local checks
+
+```sh
+python -BP -m graph_supply.profile --upstream "$UPSTREAM" --workers 1 --repeat 4
+python -BP -m graph_supply.parity --upstream "$UPSTREAM" --workers 1 \
+    --repeat 4 --rows 4096 10000 10240 25000 60000
+python -BP -m graph_supply.scheduled --upstream "$UPSTREAM" --workers 1
+python -BP -m graph_supply.equal --repeats 2 --workers 1
+python -BP -m graph_supply_audit.handoff --upstream "$UPSTREAM"
+```
+
+The handoff check runs one 4,096 × 512 binary example and one regression
+example on a small CPU network. It compares all query outputs with the existing
+`forward_tables` path and checks the raw query labels and regression scaling.
+
+Use `python -BP -m graph_supply_audit.report --help` for offline packet checks.
+The report reads existing measurement directories. It never submits jobs.
+The separate Modal adapter requires explicit execution and a reservation ledger.
+Its single-container cap, CPU limits and gross limit also apply to interruptions.

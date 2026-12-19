@@ -150,6 +150,7 @@ if __name__ == "__main__":
         choices=(*graph.MECHANISMS, "default"),
         default=(*graph.MECHANISMS, "default"),
     )
+    parser.add_argument("--timeout", type=int, default=600)
     args = parser.parse_args()
     graph.install(args.upstream)
     for result in run(
@@ -159,5 +160,6 @@ if __name__ == "__main__":
         first=args.first,
         names=args.names,
         memory=args.memory,
+        timeout=args.timeout,
     ):
         print(json.dumps(result, allow_nan=False), flush=True)

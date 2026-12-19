@@ -113,10 +113,11 @@ if __name__ == "__main__":
     parser.add_argument("--workers", type=int, default=1)
     parser.add_argument("--memory", type=int, default=4096)
     parser.add_argument("--rows", nargs="+", type=int, choices=ROWS, default=ROWS)
+    parser.add_argument("--timeout", type=int, default=600)
     args = parser.parse_args()
     graph.install(args.upstream)
     for job, result in isolate(
-        paired, panel(args.rows), workers=args.workers, timeout=600, memory=args.memory
+        paired, panel(args.rows), workers=args.workers, timeout=args.timeout, memory=args.memory
     ):
         row = dict(version=graph.VERSION, **asdict(job), **result)
         print(json.dumps(row, allow_nan=False), flush=True)
