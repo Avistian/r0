@@ -83,7 +83,7 @@ class Rolling(Case):
 
 @dataclass(frozen=True)
 class Buffered(Rolling):
-    """Keep up to 1 GiB of pages and dispatch potential exact-GP tasks early."""
+    """Dispatch potential exact-GP tasks early. Default to 1 GiB of staging pages."""
 
     gp_lookahead: int = 4
 
@@ -184,7 +184,8 @@ def configuration(phase):
 
 @contextmanager
 def backing(case):
-    if not 2 <= case.pages <= 64:
+    limit = 96 if isinstance(case, Extended) and case.page_bytes == PAGE else 64
+    if type(case.pages) is not int or not 2 <= case.pages <= limit:
         raise ValueError("invalid number of staging pages")
     with tempfile.TemporaryFile() as f:
         f.truncate(case.pages * case.page_bytes)
