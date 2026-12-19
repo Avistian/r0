@@ -25,6 +25,8 @@ def main(argv=None):
             "stages",
             "operators",
             "storage",
+            "sizes",
+            "lengths",
             "batch4",
             "batch25",
             "batch60",

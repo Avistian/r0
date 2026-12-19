@@ -19,3 +19,4 @@ tests/generation/test_graph_supply_strata.py
 tests/generation/test_graph_supply_transfer.py
 tests/generation/test_graph_supply_storage.py
 tests/generation/test_graph_supply_reuse.py
+tests/generation/test_graph_supply_sizes.py

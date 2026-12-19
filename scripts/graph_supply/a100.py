@@ -347,6 +347,10 @@ def main(phase, out):
                 from . import attention
 
                 attention.profile(device, emit)
+        elif phase in ("sizes", "lengths"):
+            from . import sizes
+
+            sizes.run(phase, setup(emit), emit)
         elif phase in ("batch4", "batch25", "batch60"):
             from . import batching
 

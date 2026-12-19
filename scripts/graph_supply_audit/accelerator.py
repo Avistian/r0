@@ -22,7 +22,7 @@ def close(x, y):
     return math.isclose(x, y, rel_tol=1e-8, abs_tol=1e-8)
 
 
-def clock(items, stats, rows, *, first, pooled=False, batch_size=1):
+def clock(items, stats, rows, *, first, pooled=False, batch_size=1, width=512):
     elapsed = stats["seconds"]
     check(items and math.isfinite(elapsed) and elapsed > 0, "clock interval")
     work = 0
@@ -39,7 +39,7 @@ def clock(items, stats, rows, *, first, pooled=False, batch_size=1):
         work += (
             3
             * batch_size
-            * demand.forward_flops(rows, 512, demand.context_size(rows), cls, pooled=pooled)
+            * demand.forward_flops(rows, width, demand.context_size(rows), cls, pooled=pooled)
         )
     check(
         seconds <= elapsed + 1e-8 and stats["tables"] == len(items) * batch_size,
@@ -471,6 +471,7 @@ def build(roots, out):
     attention = []
     measurements = []
     storage = []
+    shapes = []
     paced = []
     seen = set()
     for root in roots:
@@ -492,6 +493,10 @@ def build(roots, out):
                     for op in profile["device"]
                     if op["operator"].startswith("aten::")
                 )
+        elif phase in ("sizes", "lengths"):
+            from . import sizes
+
+            shapes.extend(sizes.results(phase, groups, clock))
         elif phase in ("batch4", "batch25", "batch60"):
             measurements.extend(batches(phase, groups))
         else:
@@ -503,6 +508,8 @@ def build(roots, out):
     out.mkdir(parents=True, exist_ok=False)
     report._write(out, "accelerator", rates)
     report._write(out, "a100-packets", info)
+    if shapes:
+        report._write(out, "shapes", shapes)
     if storage:
         report._write(out, "precision", storage)
     if paced:
