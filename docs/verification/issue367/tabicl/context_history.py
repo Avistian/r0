@@ -34,6 +34,12 @@ def sha(p):
     return reference_resume.digest(p)
 
 
+def check_upload(sub, proposed):
+    linked = sub.get("linked_readonly_archive", False)
+    if type(linked) is not bool or linked is not proposed.get("linked_readonly_archive", False):
+        raise ValueError("different archive handling")
+
+
 def verify(args, folder, condition, expected_start, *, revision=REVISION):
     if not __debug__:
         raise RuntimeError("verification requires assertions")
@@ -51,6 +57,7 @@ def verify(args, folder, condition, expected_start, *, revision=REVISION):
     assert spec == sub["spec"] == proposed["spec"]
     assert sub["revision"] == revision == proposed["revision"]
     assert sub["context_checks"] == audits
+    check_upload(sub, proposed)
     assert context_probe.paired_dry_runs(dry, sub, modal_reference.spec) == sub["context_checks"]
     for field in (
         "typed_archive_sha256",
@@ -60,7 +67,6 @@ def verify(args, folder, condition, expected_start, *, revision=REVISION):
         "training_views",
         "schedule_sha256",
         "updates",
-        "linked_readonly_archive",
         "modeled_usd",
         "seed",
     ):

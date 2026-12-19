@@ -74,6 +74,9 @@ def check_rule():
     stat = result["comparisons"]["new_fixed_minus_original"]
     source = comparison(tasks, nf + noise, 4, np.random.default_rng(36709))
     assert_close(stat["interval"], source["interval"])
+    assert "task_intervals" not in stat
+    for name in TASKS:
+        assert_close(stat["task_intervals_unadjusted95"][name], source["task_intervals"][name])
     assert_close(stat["long"], summarize(tasks[long], (nf + noise)[long]).mean())
     assert_close(stat["shorter"], summarize(tasks[~long], (nf + noise)[~long]).mean())
 

@@ -49,6 +49,7 @@ def decision(tasks, long, values):
             continue
         change = values[left] - values[right]
         stats = comparison(tasks, change, count, np.random.default_rng(36709))
+        stats["task_intervals_unadjusted95"] = stats.pop("task_intervals")
         estimates[left + "_minus_" + right] = dict(
             **stats, **describe(tasks, long, change), confidence=1 - 0.05 / count
         )

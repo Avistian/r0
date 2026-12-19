@@ -1,6 +1,7 @@
 """Freeze the selected terminal runs before evaluating the new synthetic training bank."""
 
 import argparse
+import hashlib
 import json
 import re
 import sys
@@ -10,8 +11,84 @@ import context_history as history
 import context_outcomes as outcome
 import context_results as old
 import scale_results as fresh
-from mixture367 import replacement
+from mixture367 import collect_reference, reference_reservation, replacement
 from official_reference import no_network
+
+
+def availability(args, revision):
+    """Include every condition and reservation, even when a pair cannot be scored."""
+    size, pin = replacement.LEDGER_PREFIX
+    raw = args.ledger.read_bytes()
+    if hashlib.sha256(raw[:size]).hexdigest() != pin or not raw.endswith(b"\n"):
+        raise ValueError("unverified reservation ledger")
+    by_name = {k: [] for k in replacement.CONDITIONS}
+    seen = set()
+    for entry in map(json.loads, raw[size:].splitlines()):
+        if not replacement.tagged(entry):
+            continue
+        spec = entry["spec"]
+        name = replacement.condition(entry["seed"], spec["context_policy"])
+        if (
+            entry["revision"] != revision
+            or entry["seed"] != spec["seed"]
+            or name not in by_name
+            or entry["evidence_key"] in seen
+            or len(seen) >= 6
+        ):
+            raise ValueError("different revision or invalid replacement attempts")
+        seen.add(entry["evidence_key"])
+        by_name[name].append(entry)
+    result = {}
+    for name, entries in by_name.items():
+        path = args.runs / ("paper-" + name)
+        attempts = []
+        status = "absent"
+        for row in entries:
+            request = json.dumps(row, sort_keys=True, separators=(",", ":"), allow_nan=False)
+            summary = {"request": hashlib.sha256(request.encode()).hexdigest()}
+            if status == "complete":
+                raise ValueError("extra attempt after completion")
+            if any(
+                reference_reservation.failed_spawn(p, row) for p in path.parent.glob("no-call-*")
+            ):
+                status = "refused"
+            else:
+                if path.is_symlink() or not (path / "submission.json").is_file():
+                    raise ValueError("unresolved reservation")
+                if collect_reference.read(path / "submission.json") != row:
+                    raise ValueError("different submission")
+                interrupted = path / "interrupted"
+                if interrupted.is_symlink() or (
+                    interrupted.exists()
+                    and any((path / k).exists() for k in ("manifest.json", "measurement.json"))
+                ):
+                    raise ValueError("unresolved completion state")
+                source = interrupted if interrupted.is_dir() else path
+                record = collect_reference.read(source / "manifest.json")
+                full = collect_reference.validate(record, row)
+                if full != (source == path) or any(
+                    (source / k).is_symlink() or history.sha(source / k) != v
+                    for k, v in record.items()
+                ):
+                    raise ValueError("unresolved completion evidence")
+                summary["manifest"] = history.sha(source / "manifest.json")
+                status = "complete" if full else "interrupted"
+                path = path / "continuation"
+            attempts.append(dict(summary, status=status))
+        if path.exists() or path.is_symlink():
+            raise ValueError("unrecorded condition or continuation")
+        result[name] = dict(status=status, attempts=attempts)
+    return result
+
+
+def complete(census, fixed_only):
+    available = {name for name, rec in census.items() if rec["status"] == "complete"}
+    missing = replacement.CONDITIONS.keys() - available
+    if missing and (not fixed_only or any("-fixed-" in name for name in missing)):
+        raise ValueError("incomplete pair for the requested comparison")
+    if not missing and fixed_only:
+        raise ValueError("cannot omit a complete Varied pair")
+    return available
 
 
 def freeze(args, revision, fixed_only):
@@ -22,9 +99,9 @@ def freeze(args, revision, fixed_only):
         raise ValueError("need the replacement training revision")
     proofs = {}
     timings, curves = [], []
-    for condition in sorted(replacement.CONDITIONS):
-        if fixed_only and "-varied-" in condition:
-            continue
+    census = availability(args, revision)
+    available = complete(census, fixed_only)
+    for condition in sorted(available):
         attempts, curve = history.timeline(args, condition, revision=revision)
         if len(curve) != 11 or attempts[-1]["timing"] != "measurement":
             raise ValueError("incomplete replacement evidence")
@@ -45,12 +122,13 @@ def freeze(args, revision, fixed_only):
         timings.extend(attempts)
         curves.extend(curve)
         print(name, "verified", len(attempts), "attempts", flush=True)
-    if len(proofs) != (2 if fixed_only else 4) or len(timings) > 6:
+    if proofs.keys() != available or len(timings) > 6 or census != availability(args, revision):
         raise ValueError("different attempts or runs")
     manifest = dict(
         diagnostic_only=True,
         revision=revision,
         fixed_only=fixed_only,
+        conditions=census,
         archive=replacement.archive(),
         runs=proofs,
     )

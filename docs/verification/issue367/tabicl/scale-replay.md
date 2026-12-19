@@ -42,7 +42,10 @@ newline. Set `PIN` to the verified digest of this file.
 Set `BANK` to the original coverage search directory, `S1` to the
 five original training arms and `LIBRARY` to the split library.
 Set `RUNS` to the directory containing `identity` and the separate
-`paper-*` runs. Choose a new private working directory `WORK`.
+`paper-*` runs. Choose a new private working directory `WORK` on
+the same filesystem as the original tables, validation panels and
+new binary files. The publisher verifies their bytes and creates
+hard links so it can reuse the files without duplicating them.
 
 ```bash
 set -eu
@@ -72,6 +75,15 @@ The [balance audit](scale_balance.py) builds the distance matrix
 again without selection priorities. It checks all 51 assignments
 against the minimum and computes the exact mean distance of a random
 permutation within each cell.
+
+The `old_coordinate_*` and `new_coordinate_*` columns describe
+the inputs to the distance calculation. They use log₂ width, the
+categorical fraction, probe improvement clipped to [−.5, 1] with
+unavailable values at −.5, minority share with unavailable values at
+zero and the missing fraction. Use the binary rows to describe class
+imbalance. The pooled minority coordinate includes zeros from other
+tasks. Distance contributions multiply these differences by 1, 4,
+5, 8 and 8 respectively.
 
 Take one cell with four old and four new tables. Every new table
 must be used once. Any sum of penalties that depends only on the
@@ -209,8 +221,11 @@ still apply.
 Use the terminal
 directories of each training attempt, including all continuations.
 If Varied is incomplete, use only Fixed and add `--fixed-only` to
-the audit arguments. Keep all four dry reports. If Fixed is incomplete,
-do not compute the primary contrast.
+the audit arguments. Keep all four dry reports. The audit checks the
+ledger and all four directories twice, records incomplete attempts
+and refuses to omit a finished pair. A completed single Varied seed
+is retained without scoring it. If Fixed is incomplete, do not compute
+the primary contrast.
 
 ```bash
 audit=(--runs "$RUNS" --ledger "$LEDGER" --dry "$CHECKS" --revision "$REVISION")

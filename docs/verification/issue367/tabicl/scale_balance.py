@@ -101,8 +101,8 @@ def summarize(groups):
             random_cost=expected.sum(axis=1).mean(),
         )
         for field, a, b, d, e in zip(FIELDS, x.T, y.T, actual.T, expected.T, strict=True):
-            row["old_" + field] = a.mean()
-            row["new_" + field] = b.mean()
+            row["old_coordinate_" + field] = a.mean()
+            row["new_coordinate_" + field] = b.mean()
             row["cost_" + field] = d.mean()
             row["random_" + field] = e.mean()
         yield row

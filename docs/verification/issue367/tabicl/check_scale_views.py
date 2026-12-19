@@ -6,6 +6,7 @@ import sys
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
+import scale_audit
 import scale_views as fresh
 from check_scale_draw import reject, require
 from context_inputs import digest
@@ -30,6 +31,26 @@ def check_swap(old, index):
 
 def save(path, data):
     path.write_text(json.dumps(data, sort_keys=True, separators=(",", ":"), allow_nan=False))
+
+
+def check_completion():
+    names = sorted(fresh.replacement.CONDITIONS)
+    census = {k: {"status": "complete"} for k in names}
+    require(scale_audit.complete(census, False) == set(names))
+    reject("omit", scale_audit.complete, census, True)
+    for k in names:
+        for state in ("interrupted", "absent", "refused"):
+            altered = dict(census, **{k: {"status": state}})
+            reject("incomplete", scale_audit.complete, altered, False)
+            if "-varied-" in k:
+                require(scale_audit.complete(altered, True) == set(names) - {k})
+            else:
+                reject("incomplete", scale_audit.complete, altered, True)
+    linked = {"linked_readonly_archive": True}
+    scale_audit.history.check_upload({}, {})
+    scale_audit.history.check_upload(linked, linked)
+    reject("archive", scale_audit.history.check_upload, linked, {})
+    print("verified incomplete pairs, complete-pair omission and both archive modes")
 
 
 def check_proof(pool, index, alternate):
@@ -95,5 +116,6 @@ if __name__ == "__main__":
     sys.addaudithook(no_network)
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, required=True)
+    check_completion()
     with TemporaryDirectory() as work:
         check_schedules(parser.parse_args().root, Path(work))
