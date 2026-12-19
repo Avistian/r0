@@ -19,6 +19,7 @@ from . import (
     graph,
     input_replay,
     learner,
+    relay,
     routing,
     sizes,
     strata,
@@ -77,9 +78,12 @@ def _prefill(farm, pipe, deadline, *, wait_for_device):
         while not all(gid in farm.ready for gid in range(min(2, len(farm.groups)))):
             farm.poll(deadline)
         return
-    initial = sum(len(farm.groups[i].slots) for i in farm.pages)
+    first = farm.series.ends[0]
+    initial = sum(len(farm.groups[i].slots) for i in farm.pages if i < first)
     target = min(farm.case.prefill, max(1, initial // 3))
-    while wait_for_device or sum(len(farm.groups[i].slots) for i in farm.ready) < target:
+    while (
+        wait_for_device or sum(len(farm.groups[i].slots) for i in farm.ready if i < first) < target
+    ):
         if farm.poll(deadline, pipe if wait_for_device else None):
             _device(pipe, farm.emit)
             wait_for_device = False
@@ -96,13 +100,22 @@ def serve(
     wait_for_device=False,
     monitor=None,
     replay=None,
+    series=None,
 ):
     """Preserve the complete inventory and log the realized microbatch order."""
     cold = time.monotonic()
-    if replay is not None and (case != replay.case or not isinstance(case, Rolling)):
+    if series is None:
+        series = relay.Series((case,))
+    if replay is not None and (
+        case != replay.case
+        or not isinstance(case, Rolling)
+        or getattr(replay, "sources", (case,)) != series.cases
+    ):
         raise ValueError("incompatible input replay")
     grants = () if replay is None else replay.grants
-    with Farm(case, fd, emit, make=make, replay=grants, strict_replay=replay is not None) as farm:
+    with Farm(
+        case, fd, emit, make=make, replay=grants, strict_replay=replay is not None, series=series
+    ) as farm:
         total = len(farm.groups)
         _prefill(farm, pipe, deadline, wait_for_device=wait_for_device)
         if monitor is not None:
@@ -123,8 +136,9 @@ def serve(
         entries = []
         expected = deque()
         sent = 0
+        elapsed_wait = 0.0
         while len(entries) < total:
-            gid = min(farm.ready) if farm.board and farm.ready else sent
+            gid = series.pick(sent, farm.ready) if farm.board else sent
             if replay is not None and sent < total:
                 gid = replay.order[sent]
             if farm.active is None and gid in farm.ready:
@@ -160,7 +174,8 @@ def serve(
                         len(entries), farm.workers, time.monotonic(), final=len(entries) == total
                     )
                 if case.calibrated:
-                    wait = sum(r["wait_s"] for r in entries) / (item["finished"] - start)
+                    elapsed_wait += item["wait_s"]
+                    wait = elapsed_wait / (item["finished"] - start)
                     print(
                         f"stage=feeder group={len(entries)}/{total} gid={item['gid']} "
                         f"ready={len(farm.ready)} "
@@ -170,7 +185,7 @@ def serve(
                     )
         farm.complete()
         summary = summarize(entries, start, case=case, groups=farm.groups)
-        if expected or summary["tables"] != case.count:
+        if expected or summary["tables"] != series.total:
             raise ValueError("incomplete training interval")
         return dict(
             **summary,
@@ -184,32 +199,40 @@ def serve(
         )
 
 
-def _overlap(case, groups, pages, pipe, device, windows):
+def _overlap(case, series, pages, pipe, device, windows, boundary):
     from . import pinned
 
+    groups = series.groups
     ready_first = isinstance(case, Rolling)
 
     def head(group):
         return bool(case.role(group.slots[0])[1])
 
-    remaining = Counter(map(head, groups))
+    remaining = Counter((series.index(i), head(g)) for i, g in enumerate(groups))
     seen = ordinal = 0
 
     def update(batch, i):
         nonlocal seen, ordinal
+        segment = series.index(i - 1)
+        if series.index(ordinal) != segment:
+            raise ValueError("loader crossed a window boundary")
         ordinal += 1
         group = groups[i - 1]
         key = head(group)
         if key != batch.classification:
             raise ValueError("unexpected task in staging page")
-        remaining[key] -= 1
+        remaining[segment, key] -= 1
         plan = case.schedule(group).balanced()
-        result = windows[key].add(batch, last=not remaining[key], **plan.options())
+        result = windows[key].add(batch, last=not remaining[segment, key], **plan.options())
         if device.type == "cuda":
             torch.cuda.current_stream(device).synchronize()
             stats = a100.memory()
         else:
             stats = dict(peak_gib=0)
+        if boundary is not None and ordinal == series.ends[segment]:
+            if any(w.pending for w in windows.values()):
+                raise ValueError("pending optimizer window at boundary")
+            boundary(segment)
         seen += result["count"]
         print(
             f"stage=training group={ordinal}/{len(groups)} gid={i - 1} tables={seen} "
@@ -223,10 +246,16 @@ def _overlap(case, groups, pages, pipe, device, windows):
     pinned.consume(len(groups), pipe, pages, device, update, groups=groups, ready_first=ready_first)
 
 
-def consume(case, pages, pipe, device, windows):
-    groups = case.series()
+def consume(case, pages, pipe, device, windows, *, series=None, boundary=None):
     if case.calibrated:
-        return _overlap(case, groups, pages, pipe, device, windows)
+        if series is None:
+            series = relay.Series((case,))
+        if series.cases[0] != case:
+            raise ValueError("unexpected first window")
+        return _overlap(case, series, pages, pipe, device, windows, boundary)
+    if series is not None or boundary is not None:
+        raise ValueError("overlap requires calibrated staging")
+    groups = case.series()
     remaining = Counter(map(_head, groups))
     done = 0
     start = previous = pipe.recv()

@@ -99,10 +99,11 @@ class Board:
         self.lanes = case.lanes
         self.active = 0
 
-    def early(self, bundle):
+    def early(self, bundle, source=None):
         """Only inspect family names from preassigned addresses. Do no sampling."""
         from . import campaign, equal
 
+        source = self.case if source is None else source
         lookahead = self.case.gp_lookahead
         if not lookahead:
             return False
@@ -115,7 +116,7 @@ class Board:
             return False
         (slot,) = bundle.slots
         for i in range(lookahead):
-            address = campaign.address(self.case.offset, self.case.count, slot, i, None)
+            address = campaign.address(source.offset, source.count, slot, i, None)
             if equal.CONTROL.proposal(address).family == "analytic/gp":
                 return True
         return False

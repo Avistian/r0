@@ -16,7 +16,7 @@ from multiprocessing.connection import wait
 import numpy as np
 import torch
 
-from . import campaign, plan, reuse, speculative, step_schedule, strata, variable
+from . import campaign, plan, relay, reuse, speculative, step_schedule, strata, variable
 from .demand import context_size
 from .measure import _memory
 from .transport import Batch
@@ -240,6 +240,7 @@ class Task:
     size: int
     indices: tuple[int, ...]
     bundle: variable.Group
+    segment: int = 0
 
 
 def _generate(pipe, case, task, pages, make):
@@ -275,13 +276,16 @@ def _records(accepted, samples):
     ]
 
 
-def _worker(pipe, case, fd, make):
+def _worker(pipe, sources, fd, make):
+    case = sources[0]
     signal.signal(signal.SIGALRM, signal.SIG_DFL)
     signal.signal(signal.SIGTERM, signal.SIG_DFL)
     with Pages(case, fd) as pages:
         limit = _memory()[0] + (case.memory << 20)
         resource.setrlimit(resource.RLIMIT_AS, (limit, limit))
         while (task := pipe.recv()) is not None:
+            request = task.task if isinstance(task, speculative.Probe) else task
+            case = sources[request.segment]
             signal.alarm(case.timeout)
             try:
                 if isinstance(task, speculative.Probe):
@@ -310,25 +314,19 @@ def scheduling_weight(bundle, role):
 class Farm:
     """One bounded page per active group. Acknowledgment follows full H2D."""
 
-    def __init__(self, case, fd, emit, *, make=variable.make, replay=(), strict_replay=False):
+    def __init__(
+        self, case, fd, emit, *, make=variable.make, replay=(), strict_replay=False, series=None
+    ):
         self.case = case
         self.fd = fd
         self.emit = emit
 
-        def unexpected(rec):
-            raise ValueError(f"unrecorded input replay grant for slot {rec['slot']}")
-
-        self.ledger = (
-            campaign.Ledger(
-                case.offset, case.count, unexpected if strict_replay else emit, replay=replay
-            )
-            if case.offset >= campaign.FIRST
-            else None
-        )
-        if replay and self.ledger is None:
-            raise ValueError("unexpected grant replay")
+        self.series = relay.Series((case,)) if series is None else series
+        if self.series.cases[0] != case:
+            raise ValueError("unexpected first window")
+        self.ledgers = self.series.ledgers(emit, replay, strict_replay)
         self.make = make
-        self.groups = case.series()
+        self.groups = self.series.groups
         self.pages = {}
         self.records = {}
         self.queue = deque()
@@ -356,16 +354,18 @@ class Farm:
         self.records[gid] = {}
         group = self.groups[gid]
         pos = {s: i for i, s in enumerate(group.slots)}
-        role = self.case.role
+        index = self.series.index(gid)
+        source = self.series.cases[index]
+        role = source.role
         for b in sorted(
-            self.case.bundles(group),
+            source.bundles(group),
             key=lambda job: scheduling_weight(job, role),
             reverse=True,
         ):
-            task = Task(gid, page, len(pos), tuple(pos[s] for s in b.slots), b)
+            task = Task(gid, page, len(pos), tuple(pos[s] for s in b.slots), b, index)
             if self.board is not None and self.case.stage == "A" and self.board.add(task):
                 continue
-            if self.board and self.board.early(b):
+            if self.board and self.board.early(b, source):
                 self.queue.appendleft(task)
             else:
                 self.queue.append(task)
@@ -406,7 +406,7 @@ class Farm:
                 self._ahead()
             for i in range(self.case.workers):
                 parent, child = ctx.Pipe()
-                p = ctx.Process(target=_worker, args=(child, self.case, self.fd, self.make))
+                p = ctx.Process(target=_worker, args=(child, self.series.cases, self.fd, self.make))
                 p.start()
                 child.close()
                 self.workers[parent] = (i, p)
@@ -444,13 +444,14 @@ class Farm:
             event, row = "failure", f"worker exit {p.exitcode}"
         if event == "grant":
             slot, page = row
+            ledger = self.ledgers[task.segment]
             if (
-                self.ledger is None
+                ledger is None
                 or slot not in task.bundle.slots
                 or (candidate and page != message.attempt // campaign.ATTEMPTS)
             ):
                 raise ValueError("unassigned address page")
-            pipe.send(self.ledger.grant(slot, page))
+            pipe.send(ledger.grant(slot, page))
             return
         if event == "candidate" and candidate:
             del self.busy[pipe]
@@ -551,6 +552,6 @@ class Farm:
             or self.busy
             or self.queue
             or (self.board and (self.board.open or self.board.active))
-            or self.outcomes["accepted"] != self.case.count
+            or self.outcomes["accepted"] != self.series.total
         ):
             raise ValueError("incomplete variable inventory")
