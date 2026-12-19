@@ -1,0 +1,120 @@
+"""Bounded parallel search for long, independent Equal-weight refusal sequences."""
+
+from dataclasses import dataclass
+
+from . import plan, strata, variable
+
+
+def difficult(bundle):
+    name, k, _ = strata.role(bundle.slots[0])
+    return (
+        len(bundle.slots) == 1
+        and name == "equal"
+        and k > 2
+        and (bundle.rows < k * 32 or bundle.rows < 2 * bundle.width)
+    )
+
+
+@dataclass(frozen=True)
+class Probe:
+    task: object
+    attempt: int
+
+    def execute(self, case):
+        group = self.task.bundle
+        (slot,) = group.slots
+        job = variable.issue(slot, group.rows, case.count, case.offset, self.attempt, None)
+        if job.group != "equal":
+            raise ValueError("parallel trials require independent Equal-weight addresses")
+        data, row = plan.produce(job, width=group.width)
+        return dict(attempt=self.attempt, **row), data
+
+
+class Search:
+    """Only the earliest accepted proposal owns the slot. Never drop later outcomes."""
+
+    def __init__(self, task, *, lanes, serial=4, limit=variable.LIMIT):
+        if not 1 <= lanes <= 16 or not 0 <= serial < limit <= variable.LIMIT:
+            raise ValueError("invalid bounded search")
+        self.task = task
+        self.lanes = lanes
+        self.serial = serial
+        self.limit = limit
+        self.next = 0
+        self.pending = set()
+        self.results = {}
+        self.first = limit
+        self.winner = None
+
+    @property
+    def available(self):
+        concurrency = 1 if len(self.results) < self.serial else self.lanes
+        return self.next < self.first and len(self.pending) < concurrency
+
+    @property
+    def done(self):
+        return not self.pending and not self.available
+
+    def start(self):
+        if not self.available:
+            raise ValueError("no available proposal")
+        attempt = self.next
+        self.pending.add(attempt)
+        self.next += 1
+        return attempt
+
+    def finish(self, worker, row, example):
+        n = row["attempt"]
+        if n not in self.pending:
+            raise ValueError("unassigned result")
+        if row["status"] == "refused":
+            if example is not None or not row.get("reason"):
+                raise ValueError("missing refusal or incorrect payload")
+        elif row["status"] == "accepted" and example is not None:
+            if n < self.first:
+                self.first = n
+                self.winner = example
+        else:
+            raise ValueError("invalid search reply")
+        self.pending.remove(n)
+        self.results[n] = (worker, row)
+
+    def outcomes(self):
+        if not self.done:
+            raise ValueError("incomplete search")
+        for i in range(self.next):
+            worker, row = self.results[i]
+            yield "attempt" if i <= self.first else "extra-attempt", worker, row
+
+
+class Board:
+    """Spend a bounded fraction of the existing workers on predicted stragglers."""
+
+    def __init__(self, case):
+        self.open = {}
+        self.workers = case.workers
+        self.lanes = case.lanes
+        self.active = 0
+
+    def add(self, task):
+        if difficult(task.bundle):
+            self.open[task] = Search(task, lanes=self.lanes)
+            return True
+        return False
+
+    def take(self, queue):
+        if self.open and (not queue or self.active < max(1, self.workers // 3)):
+            available = (s for s in self.open.values() if s.available)
+            search = min(available, key=lambda s: (len(s.pending), s.task.gid), default=None)
+            if search is not None:
+                self.active += 1
+                return Probe(search.task, search.start())
+        return queue.popleft() if queue else None
+
+    def accept(self, probe, worker, row, example):
+        search = self.open[probe.task]
+        if probe.attempt != row["attempt"] or (row["slot"],) != probe.task.bundle.slots:
+            raise ValueError("unexpected proposal result")
+        search.finish(worker, row, example)
+        self.active -= 1
+        return self.open.pop(probe.task) if search.done else None

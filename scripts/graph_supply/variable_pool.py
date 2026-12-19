@@ -15,7 +15,7 @@ from multiprocessing.connection import wait
 import numpy as np
 import torch
 
-from . import strata, variable
+from . import speculative, strata, variable
 from .demand import context_size
 from .measure import _memory
 from .transport import Batch
@@ -42,6 +42,22 @@ class Case:
     def series(self):
         groups = variable.series(self.recipe, self.count, self.seed, calibrated=self.calibrated)
         return variable.assign(groups) if self.assigned else groups
+
+
+@dataclass(frozen=True)
+class Rolling(Case):
+    """Fixed inventory, earliest ready group, parallel admission for hard slots."""
+
+    calibrated: bool = True
+    pages: int = 64
+    lanes: int = 8
+    prefill: int = 1200
+
+    def __post_init__(self):
+        if not (1 <= self.lanes <= 16 and 1 <= self.prefill <= 10000):
+            raise ValueError("invalid bounded queue")
+        if not self.calibrated or self.assigned or self.shared:
+            raise ValueError("rolling trials require independent specialist tasks")
 
 
 def configuration(phase):
@@ -135,6 +151,10 @@ def _generate(pipe, case, task, pages, make):
 
     samples = make(task.bundle, count=case.count, offset=case.offset, emit=note)
     pages.write(task, samples, accepted)
+    return _records(accepted, samples)
+
+
+def _records(accepted, samples):
     return [
         dict(
             slot=r["slot"],
@@ -156,6 +176,12 @@ def _worker(pipe, case, fd, make):
         while (task := pipe.recv()) is not None:
             signal.alarm(case.timeout)
             try:
+                if isinstance(task, speculative.Probe):
+                    record, example = task.execute(case)
+                    peak = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+                    pipe.send(("candidate", (record, example, peak)))
+                    del example
+                    continue
                 result = _generate(pipe, case, task, pages, make)
             except Exception as exc:
                 pipe.send(("failure", f"{type(exc).__name__} {exc}"[:480]))
@@ -190,6 +216,8 @@ class Farm:
         self.active = None
         self.workers = {}
         self.busy = {}
+        self.board = speculative.Board(case) if isinstance(case, Rolling) else None
+        self.extra = Counter()
         self.outcomes = Counter()
         self.peak_kib = 0
         self.peak_ready_tables = 0
@@ -208,7 +236,9 @@ class Farm:
         group = self.groups[gid]
         pos = {s: i for i, s in enumerate(group.slots)}
         for b in sorted(variable.bundles(group), key=_cost, reverse=True):
-            self.queue.append(Task(gid, page, len(pos), tuple(pos[s] for s in b.slots), b))
+            task = Task(gid, page, len(pos), tuple(pos[s] for s in b.slots), b)
+            if self.board is None or not self.board.add(task):
+                self.queue.append(task)
 
     def _ahead(self):
         # Admission can take hundreds of proposals for a short multiclass table.
@@ -222,10 +252,18 @@ class Farm:
         self.queue = deque(sorted(self.queue, key=lambda t: (t.gid >= 2, not first(t), t.gid)))
 
     def _start(self, pipe):
-        if self.queue:
-            task = self.queue.popleft()
+        if self.board is None:
+            task = self.queue.popleft() if self.queue else None
+        else:
+            task = self.board.take(self.queue)
+        if task is not None:
             self.busy[pipe] = task
             pipe.send(task)
+
+    def _wake(self):
+        for pipe in self.workers:
+            if pipe not in self.busy:
+                self._start(pipe)
 
     def __enter__(self):
         if torch.cuda.is_initialized() or torch.get_num_threads() != 1:
@@ -234,7 +272,7 @@ class Farm:
         try:
             for page in range(self.case.pages):
                 self._open(page)
-            if self.case.calibrated:
+            if self.case.calibrated and not self.board:
                 self._ahead()
             for i in range(self.case.workers):
                 parent, child = ctx.Pipe()
@@ -259,27 +297,60 @@ class Farm:
             p.join()
             p.close()
         self.workers.clear()
+        if self.board:
+            for task, search in self.board.open.items():
+                for i, row in search.results.values():
+                    self.emit(dict(section="pending-attempt", gid=task.gid, worker=i, **row))
 
     def _receive(self, pipe):
         i, p = self.workers[pipe]
-        task = self.busy[pipe]
+        message = self.busy[pipe]
+        candidate = isinstance(message, speculative.Probe)
+        task = message.task if candidate else message
         try:
             event, row = pipe.recv()
         except (ConnectionError, EOFError):
             p.join(1)
             event, row = "failure", f"worker exit {p.exitcode}"
-        if event == "attempt":
+        if event == "candidate" and candidate:
+            del self.busy[pipe]
+            self._candidate(message, i, *row)
+            self._wake()
+            return
+        if event == "attempt" and not candidate:
             if row["slot"] not in task.bundle.slots:
                 raise ValueError("unassigned proposal")
             self.emit(dict(section="attempt", gid=task.gid, worker=i, **row))
             self.outcomes[row["status"]] += 1
             return
-        if event != "complete":
+        if event != "complete" or candidate:
             self.emit(
                 dict(section="failure", worker=i, gid=task.gid, slots=task.bundle.slots, reason=row)
             )
             raise RuntimeError(row)
-        records, peak = row
+        del self.busy[pipe]
+        self._save(task, *row)
+        self._start(pipe)
+
+    def _candidate(self, probe, worker, record, example, peak):
+        self.peak_kib = max(peak, self.peak_kib)
+        search = self.board.accept(probe, worker, record, example)
+        if search is None:
+            return
+        task = probe.task
+        for section, i, r in search.outcomes():
+            self.emit(dict(section=section, gid=task.gid, worker=i, **r))
+            counts = self.outcomes if section == "attempt" else self.extra
+            counts[r["status"]] += 1
+        if search.winner is None:
+            raise RuntimeError(f"exhausted {search.limit} proposals for slot {record['slot']}")
+        accepted = [search.results[search.first][1]]
+        samples = [search.winner]
+        with Pages(self.case, self.fd) as pages:
+            pages.write(task, samples, accepted)
+        self._save(task, _records(accepted, samples), peak)
+
+    def _save(self, task, records, peak):
         self.peak_kib = max(peak, self.peak_kib)
         if tuple(r["slot"] for r in records) != task.bundle.slots:
             raise ValueError("mismatched table replies")
@@ -293,8 +364,6 @@ class Farm:
             self.peak_ready_tables = max(
                 self.peak_ready_tables, sum(len(self.groups[i].slots) for i in self.ready)
             )
-        del self.busy[pipe]
-        self._start(pipe)
 
     def poll(self, deadline, learner=None):
         channels = list(self.busy)
@@ -330,11 +399,10 @@ class Farm:
         self.active = None
         del self.records[gid]
         self._open(self.pages.pop(gid))
-        if self.case.calibrated and self.queue:
+        if self.case.calibrated and self.queue and not self.board:
             self._ahead()
-        if self.queue:
-            for pipe in self.workers.keys() - self.busy.keys():
-                self._start(pipe)
+        if self.queue or self.board:
+            self._wake()
 
     def complete(self):
         if (
@@ -342,6 +410,7 @@ class Farm:
             or self.pages
             or self.busy
             or self.queue
+            or (self.board and (self.board.open or self.board.active))
             or self.outcomes["accepted"] != self.case.count
         ):
             raise ValueError("incomplete variable inventory")

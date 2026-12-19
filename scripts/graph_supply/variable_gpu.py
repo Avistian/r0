@@ -3,7 +3,7 @@
 import subprocess
 import sys
 import time
-from collections import Counter
+from collections import Counter, deque
 from dataclasses import asdict, replace
 from multiprocessing import Pipe
 from multiprocessing.connection import Connection
@@ -12,7 +12,7 @@ from pathlib import Path
 import torch
 
 from . import a100, demand, gpu_budget, graph, learner, sizes, strata, variable
-from .variable_pool import Farm, Pages, backing, configuration
+from .variable_pool import Farm, Pages, Rolling, backing, configuration
 
 
 def _head(group):
@@ -49,41 +49,64 @@ def summarize(rows, start):
     )
 
 
-def serve(case, fd, pipe, deadline, emit, *, make=variable.make):
-    """Enforce the seeded training order even when CPU workers finish out of order."""
+def _device(pipe, emit):
+    kind, notes = pipe.recv()
+    if kind != "ready":
+        raise RuntimeError("missing device confirmation")
+    for note in notes:
+        emit(note)
+
+
+def _prefill(farm, pipe, deadline, *, wait_for_device):
+    if not farm.board:
+        while not all(gid in farm.ready for gid in range(min(2, len(farm.groups)))):
+            farm.poll(deadline)
+        return
+    initial = sum(len(farm.groups[i].slots) for i in farm.pages)
+    target = min(farm.case.prefill, max(1, initial // 3))
+    while wait_for_device or sum(len(farm.groups[i].slots) for i in farm.ready) < target:
+        if farm.poll(deadline, pipe if wait_for_device else None):
+            _device(pipe, farm.emit)
+            wait_for_device = False
+
+
+def serve(case, fd, pipe, deadline, emit, *, make=variable.make, wait_for_device=False):
+    """Preserve the complete inventory and log the realized microbatch order."""
     cold = time.monotonic()
     with Farm(case, fd, emit, make=make) as farm:
         total = len(farm.groups)
-        while not all(gid in farm.ready for gid in range(min(2, total))):
-            farm.poll(deadline)
+        _prefill(farm, pipe, deadline, wait_for_device=wait_for_device)
+        ready_tables = sum(len(farm.groups[i].slots) for i in farm.ready)
         start = time.monotonic()
         emit(
             dict(
                 section="cold",
                 seconds=start - cold,
                 ready=len(farm.ready),
+                ready_tables=ready_tables,
                 start=start,
                 groups=total,
             )
         )
         pipe.send(start)
         entries = []
-        expected = {}
+        expected = deque()
         sent = 0
         while len(entries) < total:
-            if farm.active is None and sent in farm.ready:
+            gid = min(farm.ready) if farm.board and farm.ready else sent
+            if farm.active is None and gid in farm.ready:
                 if case.calibrated:
                     emit(
                         dict(
                             section="buffer",
-                            gid=sent,
+                            gid=gid,
                             ready=list(farm.ready),
                             open_groups=sorted(farm.pages),
-                            page=farm.pages[sent],
+                            page=farm.pages[gid],
                         )
                     )
-                job = farm.take(gid=sent)
-                expected[sent] = [r["address"] for r in job["records"]]
+                job = farm.take(gid=gid)
+                expected.append((gid, [r["address"] for r in job["records"]]))
                 pipe.send(job)
                 sent += 1
             if farm.poll(deadline, pipe):
@@ -91,15 +114,15 @@ def serve(case, fd, pipe, deadline, emit, *, make=variable.make):
                 if stage == "copied":
                     farm.release(item)
                     continue
-                gid = len(entries)
-                if stage != "step" or gid != item["gid"] or expected.pop(gid) != item["addresses"]:
+                if stage != "step" or expected.popleft() != (item["gid"], item["addresses"]):
                     raise ValueError("learner received the wrong microbatch")
                 entries.append(item)
                 emit(dict(section="update", **item))
                 if case.calibrated:
                     wait = sum(r["wait_s"] for r in entries) / (item["finished"] - start)
                     print(
-                        f"stage=feeder group={gid + 1}/{total} ready={len(farm.ready)} "
+                        f"stage=feeder group={len(entries)}/{total} gid={item['gid']} "
+                        f"ready={len(farm.ready)} "
                         f"wait={wait:.5f} accepted={farm.outcomes['accepted']} "
                         f"refused={farm.outcomes['refused']}",
                         flush=True,
@@ -112,6 +135,7 @@ def serve(case, fd, pipe, deadline, emit, *, make=variable.make):
             **summary,
             cold_s=start - cold,
             outcomes=dict(farm.outcomes),
+            extra=dict(farm.extra),
             peak_worker_kib=farm.peak_kib,
             peak_in_flight=farm.peak_in_flight,
             peak_ready_tables=farm.peak_ready_tables,
@@ -119,14 +143,15 @@ def serve(case, fd, pipe, deadline, emit, *, make=variable.make):
         )
 
 
-def _overlap(groups, pages, pipe, device, windows):
+def _overlap(groups, pages, pipe, device, windows, ready_first):
     from . import law_sweep, pinned
 
     remaining = Counter(map(_head, groups))
-    seen = 0
+    seen = ordinal = 0
 
     def update(batch, i):
-        nonlocal seen
+        nonlocal seen, ordinal
+        ordinal += 1
         group = groups[i - 1]
         key = _head(group)
         if key != batch.classification:
@@ -141,7 +166,7 @@ def _overlap(groups, pages, pipe, device, windows):
             stats = dict(peak_gib=0)
         seen += result["count"]
         print(
-            f"stage=training group={i}/{len(groups)} tables={seen} "
+            f"stage=training group={ordinal}/{len(groups)} gid={i - 1} tables={seen} "
             f"rows={plan.rows} width={plan.width} batch={plan.batch} "
             f"loss={result['loss']:.5f} grad_norm={result['grad_norm']} "
             f"peak_gib={stats['peak_gib']:.2f}",
@@ -149,13 +174,13 @@ def _overlap(groups, pages, pipe, device, windows):
         )
         return dict(**result, **stats)
 
-    pinned.consume(len(groups), pipe, pages, device, update, groups=groups)
+    pinned.consume(len(groups), pipe, pages, device, update, groups=groups, ready_first=ready_first)
 
 
 def consume(case, pages, pipe, device, windows):
     groups = case.series()
     if case.calibrated:
-        return _overlap(groups, pages, pipe, device, windows)
+        return _overlap(groups, pages, pipe, device, windows, isinstance(case, Rolling))
     remaining = Counter(map(_head, groups))
     done = 0
     start = previous = pipe.recv()
@@ -278,15 +303,13 @@ def run(phase, emit):
         with parent, child, subprocess.Popen(cmd, pass_fds=(f.fileno(), child.fileno())) as proc:
             child.close()
             try:
-                if not parent.poll(120):
-                    raise TimeoutError("variable warmup timed out")
-                kind, notes = parent.recv()
-                if kind != "ready":
-                    raise RuntimeError("missing device confirmation")
-                for note in notes:
-                    emit(note)
-                print("stage=training starting variable supply", flush=True)
-                stats = serve(case, f.fileno(), parent, deadline, emit)
+                overlap = isinstance(case, Rolling)
+                if not overlap:
+                    if not parent.poll(120):
+                        raise TimeoutError("variable warmup timed out")
+                    _device(parent, emit)
+                print(f"stage=training starting variable supply overlap={overlap}", flush=True)
+                stats = serve(case, f.fileno(), parent, deadline, emit, wait_for_device=overlap)
                 if proc.wait(timeout=20):
                     raise RuntimeError("abnormal learner exit")
                 emit(

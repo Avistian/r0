@@ -45,7 +45,7 @@ class Copy:
         return data
 
 
-def consume(steps, pipe, slots, device, update, *, groups=None):
+def consume(steps, pipe, slots, device, update, *, groups=None, ready_first=False):
     """Report only the unhidden input wait to the learner clock.
 
     Also retain the entire overlapped validation, staging and copy duration
@@ -53,6 +53,7 @@ def consume(steps, pipe, slots, device, update, *, groups=None):
     """
     copy = Copy(device)
     cancelled = Event()
+    seen = set()
 
     def load(i):
         while not pipe.poll(0.1):
@@ -60,10 +61,13 @@ def consume(steps, pipe, slots, device, update, *, groups=None):
                 raise RuntimeError("staging cancelled")
         message = pipe.recv()
         arrival = time.monotonic()
+        gid = i - 1
         if groups is not None:
-            if message["gid"] != i - 1:
+            gid = message["gid"]
+            if gid in seen or not 0 <= gid < steps or (not ready_first and gid != i - 1):
                 raise ValueError("unexpected variable group")
-            cpu = slots.read(groups[i - 1], message)
+            seen.add(gid)
+            cpu = slots.read(groups[gid], message)
         else:
             bank = (i - 1) % 2
             if (
@@ -74,7 +78,7 @@ def consume(steps, pipe, slots, device, update, *, groups=None):
                 raise ValueError("unexpected bank or batch")
             cpu = slots.view(bank, message["records"])
         tensors = copy.transfer(cpu)
-        return cpu.records, tensors, arrival, time.monotonic()
+        return gid, cpu.records, tensors, arrival, time.monotonic()
 
     previous = pipe.recv()
     with ExitStack() as stack:
@@ -82,23 +86,23 @@ def consume(steps, pipe, slots, device, update, *, groups=None):
         stack.callback(cancelled.set)
         pending = loader.submit(load, 1)
         for i in range(1, steps + 1):
-            records, batch, arrival, complete = pending.result()
+            gid, records, batch, arrival, complete = pending.result()
             if device.type == "cuda":
                 stream = torch.cuda.current_stream(device)
                 for tensor in (batch.values, batch.support, batch.labels):
                     tensor.record_stream(stream)
             loaded = time.monotonic()
-            pipe.send(("copied", i if groups is None else i - 1))
+            pipe.send(("copied", i if groups is None else gid))
             if i < steps:
                 pending = loader.submit(load, i + 1)
-            result = update(batch, i)
+            result = update(batch, gid + 1)
             done = time.monotonic()
             when = max(previous, arrival)
             first = records[0]
             meta = (
                 dict(step=i, slot=first["slot"], address=first["address"], group=first["group"])
                 if groups is None
-                else dict(gid=i - 1, rows=groups[i - 1].rows, width=groups[i - 1].width)
+                else dict(gid=gid, rows=groups[gid].rows, width=groups[gid].width)
             )
             row = dict(
                 **meta,

@@ -252,3 +252,73 @@ def test_packed_gpu_budget_and_phase(pool: Any) -> None:
     assert settings["cpu"] == (24, 24)
     assert settings["max_containers"] == 1
     assert settings["retries"] == 0
+
+
+def test_rolling_can_feed_ready_groups_first_and_still_train_every_slot(
+    pool: Any,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    import multiprocessing as mp
+
+    gpu = import_module("graph_supply.variable_gpu")
+    case = pool.Rolling(3, count=200, pages=2, prefill=1)
+    groups = case.series()
+    ctx = mp.get_context("fork")
+    unblock = ctx.Event()
+
+    def easy(bundle: Any) -> bool:
+        return False
+
+    monkeypatch.setattr(pool.speculative, "difficult", easy)
+    first = groups[0].slots[0]
+
+    def make(bundle: Any, **kwargs: Any) -> list[Any]:
+        if first in bundle.slots:
+            assert unblock.wait(10)
+        return _make(bundle, **kwargs)
+
+    rows: list[dict[str, Any]] = []
+
+    def record(row: dict[str, Any]) -> None:
+        rows.append(row)
+        if row["section"] == "buffer":
+            unblock.set()
+
+    def ready(fd: int, connection: Any) -> None:
+        connection.send(("ready", [dict(section="compiled")]))
+        _consume(case, fd, connection)
+
+    parent, child = ctx.Pipe()
+    with pool.backing(case) as data, parent, child:
+        process = ctx.Process(target=ready, args=(data.fileno(), child))
+        process.start()
+        child.close()
+        try:
+            stats = gpu.serve(
+                case,
+                data.fileno(),
+                parent,
+                time.monotonic() + 30,
+                record,
+                make=make,
+                wait_for_device=True,
+            )
+            process.join(20)
+            assert process.exitcode == 0
+        finally:
+            unblock.set()
+            if process.is_alive():
+                process.kill()
+                process.join()
+            process.close()
+    assert stats["tables"] == 200
+    assert stats["outcomes"] == dict(accepted=200, refused=200)
+    assert stats["extra"] == {}
+    assert sum(r["section"] == "compiled" for r in rows) == 1
+    consumed = [r for r in rows if r["section"] == "update"]
+    pages = [r for r in rows if r["section"] == "buffer"]
+    assert consumed[0]["gid"] == 1
+    assert sorted(r["gid"] for r in consumed) == list(range(len(groups)))
+    assert [r["gid"] for r in consumed] == [min(r["ready"]) for r in pages]
+    assert [r["slots"] for r in consumed] == [list(groups[r["gid"]].slots) for r in pages]
+    assert sorted(slot for r in consumed for slot in r["slots"]) == list(range(200))
