@@ -35,3 +35,23 @@ def test_cpu_limits_and_guard(cpu: Any, tmp_path: Path) -> None:
     assert len((tmp_path / cpu.LEDGER).read_text().splitlines()) == 1
     with pytest.raises(ValueError, match="phase"):
         cpu.resources("training")
+
+
+def test_inline_evidence_chunks_are_complete_and_ordered(cpu: Any) -> None:
+    import gzip
+    import hashlib
+    import random
+
+    raw = random.Random(367).randbytes(1_200_000)
+    checksum = hashlib.sha256(raw).hexdigest()
+    lease: dict[Any, Any] = {"started": True}
+    parts = cpu.store_report(lease, raw)
+    assert parts >= 3
+    assert max(map(len, [v for k, v in lease.items() if k != "started"])) <= 512 * 1024
+    assert cpu.load_report(lease, parts, checksum) == raw
+    lease[1] = gzip.compress(b"not a shard")
+    with pytest.raises(ValueError, match="evidence"):
+        cpu.load_report(lease, parts, checksum)
+    del lease[1]
+    with pytest.raises(ValueError, match="evidence"):
+        cpu.load_report(lease, parts, checksum)

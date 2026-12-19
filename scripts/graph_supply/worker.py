@@ -15,7 +15,7 @@ import sklearn
 import torch
 from mixture366.upstream import ARCHIVE
 
-from . import equal, graph, parity, profile
+from . import equal, graph, parity, plan, profile
 from .demand import ROWS
 from .measure import isolate
 
@@ -72,6 +72,9 @@ def work(case):
         return parity.paired(args)
     if kind == "equal":
         return equal._measure(args)
+    if kind == "proposal":
+        _, stats = plan.produce(args)
+        return dict(proposal=stats)
     raise ValueError("unknown CPU case")
 
 
@@ -79,6 +82,9 @@ def describe(case):
     kind, args = case
     if kind == "equal":
         return dict(version=equal.VERSION, **asdict(args))
+    if kind == "proposal":
+        version = equal.VERSION if args.group == "equal" else graph.VERSION
+        return dict(version=version, **asdict(args))
     if kind == "parity":
         m, n, seed, i = args
         return dict(version=graph.VERSION, mechanism=m, rows=n, width=512, seed=seed, index=i)
@@ -99,6 +105,9 @@ def matrix(emit):
     # Place long cases early. The scheduler records a refused or timed-out case once.
     cases = [("matrix", spec) for spec in profile.cases(("kernel", "filter", "graph"), 4)]
     cases.extend(("equal", q) for q in equal.census())
+    for i, n in enumerate(ROWS):
+        source = plan.Plan(n, offset=100000 + i * 10000)
+        cases.extend(("proposal", source.issue(j)) for j in range(200 if n == 4096 else 32))
     for i in range(4):
         for mechanism in (*graph.MECHANISMS, "default"):
             for n in ROWS if i == 0 else (4096,):
@@ -110,7 +119,7 @@ def matrix(emit):
     for i, (case, row) in enumerate(isolate(work, cases, workers=30, timeout=300, memory=3840), 1):
         info = describe(case)
         emit(dict(section=case[0], **info, **row))
-        refusals += row["status"] != "ok"
+        refusals += row["status"] != "ok" or row.get("proposal", {}).get("status") == "refused"
         if i == 1 or time.monotonic() - last > 10 or i == len(cases):
             last = time.monotonic()
             print(

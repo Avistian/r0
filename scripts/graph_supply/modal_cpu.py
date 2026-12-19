@@ -157,9 +157,44 @@ def image(modal, work):
     )
 
 
-def remote_body():
-    def worker(lease, plan):
+def _writer():
+    # Carry the writer in the serialized worker, before the packet is extracted.
+    def store_report(lease, data):
         import gzip
+
+        payload = gzip.compress(data, compresslevel=2, mtime=0)
+        size = 512 * 1024
+        for i in range(0, len(payload), size):
+            lease.update({i // size: payload[i : i + size]})
+        return (len(payload) + size - 1) // size
+
+    return store_report
+
+
+store_report = _writer()
+
+
+def load_report(lease, parts, checksum):
+    import zlib
+
+    if type(parts) is not int or not 1 <= parts <= 130:
+        raise ValueError("invalid evidence length")
+    chunks = [lease.get(i) for i in range(parts)]
+    if not all(type(c) is bytes and 0 < len(c) <= 512 * 1024 for c in chunks):
+        raise ValueError("missing evidence chunk")
+    try:
+        data = gzip.decompress(b"".join(chunks))
+    except (OSError, EOFError, zlib.error) as error:
+        raise ValueError("corrupt evidence chunk") from error
+    if hashlib.sha256(data).hexdigest() != checksum:
+        raise ValueError("evidence checksum mismatch")
+    return data
+
+
+def remote_body():
+    store = store_report
+
+    def worker(lease, plan):
         import hashlib
         import os
         import signal
@@ -194,12 +229,16 @@ def remote_body():
             raise ValueError("oversized CPU report")
         data = report.read_bytes() if report.exists() else b""
         print(f"stage=return exit={code} bytes={len(data)}", flush=True)
-        return code, time.monotonic() - start, hashlib.sha256(data).hexdigest(), gzip.compress(data)
+        # A large FunctionCall result triggers an external object-store upload.
+        # Dict updates use the existing Modal RPC channel with egress disabled.
+        parts = store(lease, data)
+        return code, time.monotonic() - start, hashlib.sha256(data).hexdigest(), parts
 
     return worker
 
 
 def submit(args):
+    os.environ["MODAL_IMAGE_BUILDER_VERSION"] = "2025.06"
     import modal
     from mixture367.probe_provider import wait_for_result
 
@@ -230,12 +269,10 @@ def submit(args):
             call = runner.spawn(lease, plan)
             (args.out / "call.json").write_text(json.dumps(dict(id=call.object_id)))
             deadline = time.monotonic() + plan["resources"]["timeout"] + 900
-            code, elapsed, checksum, packed = wait_for_result(
+            code, elapsed, checksum, parts = wait_for_result(
                 call, modal.exception.ConnectionError, deadline
             )
-        data = gzip.decompress(packed)
-        if hashlib.sha256(data).hexdigest() != checksum:
-            raise ValueError("evidence checksum mismatch")
+            data = load_report(lease, parts, checksum)
         (args.out / "measurements.jsonl").write_bytes(data)
         receipt = dict(
             app=app.app_id,

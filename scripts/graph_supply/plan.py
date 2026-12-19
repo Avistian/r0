@@ -1,0 +1,139 @@
+"""An addressed width-512 stress schedule. Refusals never change an accepted slot's role."""
+
+import time
+from dataclasses import asdict, dataclass
+from functools import lru_cache
+
+import numpy as np
+
+from . import equal, graph, source
+from .demand import ROWS, context_size
+
+
+@dataclass(frozen=True)
+class Job:
+    slot: int
+    group: str
+    classes: int
+    rows: int
+    address: int
+
+
+@lru_cache(maxsize=32)
+def _block(block, tall):
+    # Round the #426 source counts to 200 accepted tables. Preserve the high
+    # binary share of typed graphs. This is a fixed-width throughput workload,
+    # separate from the offline ranking and quality audit of a training bank.
+    work = []
+    for group, n, reg in (
+        ("typed", 70, 6),
+        ("native", 39, 18),
+        ("routed", 78, 37),
+        ("native" if tall else "equal", 13, 6),
+    ):
+        work.extend([(group, 0)] * reg)
+        if group == "typed":
+            work.extend([(group, 2)] * 59)
+            work.extend((group, 3 + (j + block * 5) % 8) for j in range(5))
+        else:
+            work.extend((group, 2 + (j + block * (n - reg)) % 9) for j in range(n - reg))
+    np.random.default_rng([36785, block, int(tall)]).shuffle(work)
+    return tuple(work)
+
+
+class Plan:
+    def __init__(self, rows, *, offset):
+        if (
+            rows not in ROWS
+            or type(rows) is not int
+            or type(offset) is not int
+            or not 0 <= offset < 1_000_000_000
+        ):
+            raise ValueError("invalid delivery plan")
+        self.rows = rows
+        self.graph = offset
+        self.equal = offset
+
+    def issue(self, slot):
+        if type(slot) is not int or slot < 0:
+            raise ValueError("invalid slot")
+        block, index = divmod(slot, 200)
+        group, classes = _block(block, self.rows > graph.SLAB)[index]
+        if group == "equal":
+            address = self.equal
+            self.equal += 1
+        else:
+            address = 1_000_000_000 + self.graph
+            self.graph += 1
+        return Job(slot, group, classes, self.rows, address)
+
+
+def levels(job):
+    if job.group == "typed":
+        rng = np.random.default_rng([36741, job.address])
+        fraction = job.address % 4
+        codes = [int(k) for k in rng.integers(2, 10, fraction * 128)]
+        if fraction >= 2:
+            codes[0] = int(rng.integers(10, 33))
+        if fraction == 3:
+            codes[1] = int(rng.choice((64, 128, 192, 320)))
+        codes.extend([0] * (512 - len(codes)))
+        rng.shuffle(codes)
+        return tuple(codes)
+    from tabicl.prior.graph_lib._base import Context
+    from tabicl.prior.graph_lib._config import PriorConfig
+    from tabicl.prior.graph_lib._properties import sample_categorical_sizes
+
+    # Separate the schema stream from the node and observation stream.
+    with graph.seeded(job.address ^ 0x80000000):
+        ctx = Context(config=PriorConfig(), device="cpu")
+        return tuple(map(int, sample_categorical_sizes(512, ctx, max_cat_size=200)))
+
+
+def _make(job, stats):
+    n = context_size(job.rows)
+    if job.group == "equal":
+        if job.rows != 4096:
+            raise ValueError("Equal-weight is restricted to 4096 rows")
+        q = equal.proposal(job.address, classes=job.classes)
+        stats["family"] = q.family
+        x, y, codes = equal.raw(q)
+        source.screen(x, y, codes, job.classes, n, route=False, stats=stats)
+    else:
+        codes = levels(job)
+        stats["family"] = "graph_scm"
+        request = graph.Request(
+            job.address,
+            job.rows,
+            codes,
+            job.classes,
+            independent=job.group == "typed" or job.rows > graph.SLAB,
+        )
+
+        def check(x, y):
+            source.screen(x, y, codes, job.classes, n, route=job.group == "routed", stats=stats)
+
+        table = graph.draw(request, screen=check, stats=stats)
+        x, y = table.x, table.y
+        stats.update(nodes=table.nodes, disjoint=table.disjoint_graphs)
+    if x.shape != (job.rows, 512):
+        raise ValueError("producer shape mismatch")
+    stats["categories"] = sum(k > 0 for k in codes)
+    start = time.monotonic()
+    example = source.prepare(x, y, codes, job.classes, n)
+    stats["pack_s"] = time.monotonic() - start
+    return example
+
+
+def produce(job):
+    start = time.monotonic()
+    cpu = time.process_time()
+    stats = asdict(job)
+    try:
+        example = _make(job, stats)
+        stats["status"] = "accepted"
+    except graph.Refused as exc:
+        stats.update(status="refused", reason=str(exc)[:500])
+        example = None
+    stats.update(wall=time.monotonic() - start, cpu=time.process_time() - cpu)
+    return example, stats

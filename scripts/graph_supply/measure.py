@@ -64,7 +64,12 @@ def isolate(work, cases, *, workers=1, timeout=300, memory=0):
                         break
                     fd, writer = os.pipe()
                     started = time.monotonic()
-                    pid = os.fork()
+                    try:
+                        pid = os.fork()
+                    except BaseException:
+                        os.close(fd)
+                        os.close(writer)
+                        raise
                     if not pid:
                         os.close(fd)
                         _child(work, case, writer, timeout, memory)

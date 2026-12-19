@@ -260,7 +260,7 @@ def _source(request):
     return RandomDataset(Context(config=config, device="cpu"))
 
 
-def draw(request, *, screen=None, optimized=True):
+def draw(request, *, screen=None, optimized=True, stats=None):
     """Fit once, screen only the labeled prefix, and emit the remaining rows lazily.
 
     The first slab follows the existing iid 4k recipe. The graph's private
@@ -279,13 +279,26 @@ def draw(request, *, screen=None, optimized=True):
         start = 0
         for n in request.slabs():
             if start == 0:
-                data = _source(request).sample(_properties(request, n)).tensors
+                try:
+                    data = _source(request).sample(_properties(request, n)).tensors
+                finally:
+                    if stats is not None:
+                        stats["disjoint"] = state.disjoint
             else:
                 data = state.graph(n)
             block = slice(start, start + n)
             for i in range(width):
                 x[block, i] = data[f"x{i}"].reshape(n).numpy()
-            y[block] = data["y"].reshape(n).numpy()
+            target = data["y"].reshape(n).numpy()
+            if not np.isfinite(target).all():
+                raise Refused(f"nonfinite graph rows {start}..{start + n - 1}")
+            if request.classes and (
+                target.min() < 0
+                or target.max() >= request.classes
+                or not np.array_equal(target, np.floor(target))
+            ):
+                raise Refused("invalid target codes")
+            y[block] = target
             del data
             if not np.isfinite(x[block]).all() or not np.isfinite(y[block]).all():
                 raise Refused(f"nonfinite graph rows {start}..{start + n - 1}")
