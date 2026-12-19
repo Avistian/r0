@@ -42,8 +42,8 @@ def forward_flops(rows, features, context, classification, *, profile="paper", p
     return grouping + columns + across + examples + labels + decoder
 
 
-def tables_per_second(rows, features, mfu):
+def tables_per_second(rows, features, mfu, *, pooled=False):
     """Use the cheaper specialist, so the clock never grants extra time for regression."""
     if not 0 < mfu <= 1:
         raise ValueError("invalid MFU")
-    return PEAK * mfu / (3 * forward_flops(rows, features, context_size(rows), True))
+    return PEAK * mfu / (3 * forward_flops(rows, features, context_size(rows), True, pooled=pooled))

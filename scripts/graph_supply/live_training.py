@@ -8,7 +8,7 @@ from dataclasses import dataclass, replace
 
 import torch
 
-from . import learner, strata, stream
+from . import learner, strata, stream, transfer
 from .transport import Slots
 
 
@@ -74,9 +74,12 @@ def summarize(case, receipts, start):
             raise ValueError("invalid learner timing")
         previous = row["finished"]
     wait = sum(r["wait_s"] for r in receipts)
-    result = learner.rates(
-        receipts, rows=case.rows, features=512, elapsed=elapsed, wait=wait, pooled=case.pooled
-    )
+    if isinstance(case, transfer.Transfer):
+        result = transfer.results(case, receipts, elapsed, wait)
+    else:
+        result = learner.rates(
+            receipts, rows=case.rows, features=512, elapsed=elapsed, wait=wait, pooled=case.pooled
+        )
     return dict(
         input_s=sum(r["input_s"] for r in receipts),
         transfer_s=sum(r["transfer_s"] for r in receipts),
@@ -95,6 +98,8 @@ class Job:
 
 
 def configuration(phase):
+    if phase in transfer.CASES:
+        return transfer.CASES[phase]
     # At least two full waves, even at the most expensive stage.
     return {
         "live": Job(4096, 200, 62, 31_100_000),
@@ -202,6 +207,9 @@ def accelerator(phase, fd, connection):
     slots = Slots(1, case.rows, 512, fd=fd)
     notes = []
     device = a100.setup(notes.append)
+    if isinstance(case, transfer.Transfer):
+        transfer.receive(case, device, slots, connection, consume)
+        return
     trainers = {}
     options = {}
     for spec in a100.stage_cases():
@@ -246,7 +254,7 @@ def accelerator(phase, fd, connection):
     slots.close()
 
 
-def run(phase, emit):
+def _run(phase, emit, deadline):
     import subprocess
     import sys
     from dataclasses import asdict
@@ -256,7 +264,8 @@ def run(phase, emit):
         raise RuntimeError("CPU supervision must precede CUDA")
     case = configuration(phase)
     start = time.monotonic()
-    deadline = start + 512
+    paced = isinstance(case, transfer.Transfer)
+    stage = "transfer" if paced else "training"
     emit(dict(section="case", **asdict(case)))
     print(f"stage=setup phase={phase} workers={case.workers} tables={case.count}", flush=True)
     with backing(case.rows) as shared:
@@ -279,7 +288,7 @@ def run(phase, emit):
             try:
                 for note in _receive(parent, "ready", deadline):
                     emit(note)
-                print(f"stage=training start rows={case.rows} width=512", flush=True)
+                print(f"stage={stage} start rows={case.rows} width=512", flush=True)
                 result = supply(case, parent, shared.fileno(), emit, deadline)
                 if process.wait(timeout=15):
                     raise RuntimeError("learner exited abnormally")
@@ -288,6 +297,14 @@ def run(phase, emit):
                         section="live", status="complete", wall_s=time.monotonic() - start, **result
                     )
                 )
+                if paced:
+                    print(
+                        f"stage=transfer tables={result['tables']} "
+                        f"wait={result['wait_fraction']:.5f} "
+                        f"overrun={result['overrun_fraction']:.5f}",
+                        flush=True,
+                    )
+                    return
                 print(
                     f"stage=training mfu={result['mfu']:.5f} wait={result['wait_fraction']:.5f} "
                     f"tables={result['tables']}",
@@ -303,6 +320,14 @@ def run(phase, emit):
             finally:
                 if process.poll() is None:
                     process.kill()
+
+
+def run(phase, emit):
+    deadline = time.monotonic() + 512
+    _run(phase, emit, deadline)
+    if phase in transfer.FOLLOW:
+        name = transfer.FOLLOW[phase]
+        _run(name, lambda event: transfer.record(emit, name, event), deadline)
 
 
 if __name__ == "__main__":

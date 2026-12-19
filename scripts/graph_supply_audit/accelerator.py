@@ -8,7 +8,7 @@ from dataclasses import asdict
 from decimal import Decimal
 from pathlib import Path
 
-from graph_supply import a100, demand, gpu_budget, live_training, modal_a100, stream
+from graph_supply import a100, demand, gpu_budget, live_training, modal_a100, stream, transfer
 
 from . import delivery, receipt, report
 
@@ -186,19 +186,7 @@ def balance(c, rows):
     return roles
 
 
-def live(phase, groups):
-    c = live_training.configuration(phase)
-    req = delivery._one(groups, "case")
-    check(all(req.get(key, False) == v for key, v in asdict(c).items()), "unexpected live case")
-    check(len(groups["warmup"]) == 2 and len(groups["proposal"]) == 2, "warmup")
-    cold = delivery._one(groups, "cold")
-    stats = delivery._one(groups, "live")
-    items = groups["update"]
-    check(
-        stats["status"] == "complete" and len(items) == c.count and c.workers + 2 <= 64,
-        "incomplete training",
-    )
-    check(close(cold["seconds"], stats["cold_s"]), "cold fill")
+def reconcile(c, groups, items, stats):
     attempts = groups["attempt"]
     delivery._match_plan(c, attempts + groups["pending"])
     counts = Counter(r["status"] for r in attempts)
@@ -230,6 +218,23 @@ def live(phase, groups):
         balance(c, used)
     else:
         check(delivery._roles(used) == stream.quotas(c.count, tall=c.rows > 4096), "mix or tasks")
+    return attempts, counts, used
+
+
+def live(phase, groups):
+    c = live_training.configuration(phase)
+    req = delivery._one(groups, "case")
+    check(all(req.get(key, False) == v for key, v in asdict(c).items()), "unexpected live case")
+    check(len(groups["warmup"]) == 2 and len(groups["proposal"]) == 2, "warmup")
+    cold = delivery._one(groups, "cold")
+    stats = delivery._one(groups, "live")
+    items = groups["update"]
+    check(
+        stats["status"] == "complete" and len(items) == c.count and c.workers + 2 <= 64,
+        "incomplete training",
+    )
+    check(close(cold["seconds"], stats["cold_s"]), "cold fill")
+    attempts, counts, used = reconcile(c, groups, items, stats)
     clock(items, stats, c.rows, first=1, pooled=c.pooled)
     verify_wait(cold["start"], items, stats)
     check(
@@ -256,7 +261,7 @@ def live(phase, groups):
         refused=counts["refused"],
         memory=counts["memory"],
         timeout=counts["timeout"],
-        unused=len(accepted),
+        unused=len(groups["unused"]),
         pending=len(groups["pending"]),
         delivered=len(used),
         typed_binary=sum(r["group"] == "typed" and r["classes"] == 2 for r in used),
@@ -377,6 +382,76 @@ def batches(phase, groups):
         yield batch_record(phase, c, r, [w for w in groups["warmup"] if w["name"] == c.name])
 
 
+def transfers(name, events, gpu):
+    case = transfer.CASES[name]
+    groups = defaultdict(list)
+    for r in events:
+        event = r["event"]
+        groups[event["section"]].append(event)
+    req = delivery._one(groups, "case")
+    check(
+        all(req[k] == v for k, v in vars(case).items()) and case.workers + 2 <= 64, "transfer setup"
+    )
+    check(delivery._one(groups, "device")["gpu"] == gpu, "different transfer device")
+    cold = delivery._one(groups, "cold")
+    stats = delivery._one(groups, "delivery")
+    check(
+        stats["status"] == "complete" and "mfu" not in stats and stats["tables"] == case.count,
+        "transfers",
+    )
+    check(close(stats["cold_s"], cold["seconds"]), "transfer fill time")
+    rows = groups["copy"]
+    check(len(rows) == case.count and not groups["update"], "transfer count")
+    for step, r in enumerate(rows, 1):
+        check(
+            r["step"] == step
+            and r["count"] == 1
+            and "loss" not in r
+            and r["paced_s"] + 1e-8 >= 1 / case.rate,
+            "transfer interval",
+        )
+    verify_wait(cold["start"], [dict(r, train_s=r["paced_s"]) for r in rows], stats)
+    attempts, counts, used = reconcile(case, groups, rows, stats)
+    elapsed = stats["seconds"]
+    overrun = max(0, 1 - case.count / case.rate / elapsed)
+    check(
+        close(overrun, stats["overrun_fraction"])
+        and close(case.rate, stats["target_per_second"])
+        and close(case.count / elapsed, stats["tables_per_second"]),
+        "transfer clock",
+    )
+    check(stats["passed"] is (max(overrun, stats["wait_fraction"]) < 0.05), "transfer verdict")
+    return dict(
+        rows=case.rows,
+        width=512,
+        workers=case.workers,
+        target=case.target,
+        count=case.count,
+        equal=sum(r["group"] == "equal" for r in used),
+        typed_binary=sum(r["group"] == "typed" and r["classes"] == 2 for r in used),
+        minority_32_612=sum(
+            r["group"] == "typed" and r["classes"] == 2 and 32 <= r["min_class"] <= 612
+            for r in used
+        ),
+        attempts=len(attempts),
+        accepted=counts["accepted"],
+        refused=counts["refused"],
+        memory=counts["memory"],
+        timeout=counts["timeout"],
+        unused=len(groups["unused"]),
+        pending=len(groups["pending"]),
+        target_per_second=case.rate,
+        delivered_per_second=stats["tables_per_second"],
+        seconds=elapsed,
+        cold_s=stats["cold_s"],
+        input_s=stats["input_s"],
+        transfer_s=stats["transfer_s"],
+        wait_pct=100 * stats["wait_fraction"],
+        overrun_pct=100 * overrun,
+        passed=stats["passed"],
+    )
+
+
 def build(roots, out):
     info = []
     rates = []
@@ -384,6 +459,7 @@ def build(roots, out):
     kernels = []
     attention = []
     measurements = []
+    paced = []
     seen = set()
     for root in roots:
         packet, groups = load(root)
@@ -408,9 +484,14 @@ def build(roots, out):
             result, sources = live(phase, groups)
             rates.append(result)
             counts.append(sources)
+            if phase in transfer.FOLLOW:
+                name = transfer.FOLLOW[phase]
+                paced.append(transfers(name, groups[name], packet["gpu"]))
     out.mkdir(parents=True, exist_ok=False)
     report._write(out, "accelerator", rates)
     report._write(out, "a100-packets", info)
+    if paced:
+        report._write(out, "transfers", paced)
     if measurements:
         report._write(out, "batch-size", measurements)
     if attention:
