@@ -11,7 +11,7 @@ import torch
 
 from .demand import context_size
 
-VERSION = "graph-scm-fp32-4096-v5"
+VERSION = "graph-scm-fp32-4096-v6"
 SLAB = 4096
 MECHANISMS = ("mlp", "tree", "gp", "disc", "em", "lin", "quad", "prod")
 _BUSY = threading.Lock()

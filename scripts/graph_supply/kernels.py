@@ -83,6 +83,7 @@ def evaluate_tree(tree, x):
     return leaves(tree, addresses.long())
 
 
+_FOURTH = None
 _SIMD = None
 _CHOOSE = None
 
@@ -94,7 +95,7 @@ def enable_simd():
     from pathlib import Path
     from tempfile import TemporaryDirectory
 
-    global _SIMD, _CHOOSE
+    global _SIMD, _CHOOSE, _FOURTH
     if _SIMD is not None:
         return
     with TemporaryDirectory() as work:
@@ -130,6 +131,10 @@ def enable_simd():
         choose = lib.choose
         choose.argtypes = [*fn.argtypes, c.c_float]
         choose.restype = c.c_size_t
+        fourth = lib.fourth
+        fourth.argtypes = fn.argtypes[:-1]
+        fourth.restype = None
+        _FOURTH = fourth
         _CHOOSE = choose
         _SIMD = fn
 
@@ -317,6 +322,23 @@ def _box_distances(x, centers, p):
     return out
 
 
+def _dense_em(x, centers, p):
+    """Only specialize exact FP32 exponent 4, including values rounding to 4.
+
+    Subtract in FP32 before squaring twice. Preserve the cdist path for
+    general powers and for categorical argmin where rounding can break ties.
+    """
+    import ctypes
+
+    if len(x) * centers.numel() < 32_000_000 or ctypes.c_float(p).value != 4.0:
+        return _dense(x, centers, p)
+    _validate(x, centers, p)
+    x, centers = x.contiguous(), centers.contiguous()
+    out = x.new_empty((len(x), len(centers)))
+    _FOURTH(out.data_ptr(), x.data_ptr(), centers.data_ptr(), *out.shape, x.shape[1])
+    return out
+
+
 def _em_distances(fn, x):
     centers, p = fn.x_ind_, fn.p_
     if _small(x, centers, p) or not torch.isfinite(x).all() or not torch.isfinite(centers).all():
@@ -344,7 +366,7 @@ def _em_distances(fn, x):
         boxed = _box_distances(x, centers, p)
         if boxed is not None:
             return boxed
-        return _dense(x, centers, p)
+        return _dense_em(x, centers, p)
     # Also bound the temporary matrices for particularly large internal layers.
     tile = max(1, (1 << 20) // len(centers))
     out = x.new_empty((len(x), len(centers)))

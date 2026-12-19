@@ -118,3 +118,25 @@ size_t choose(int64_t *restrict result, const float *restrict x, const float *re
     }
     return unclear;
 }
+
+/* Direct fourth norms for dense EM assignments. Avoid cancellation between
+ * large operands by subtracting first. Never materialize rows x centers x width. */
+void fourth(float *restrict result, const float *restrict x,
+            const float *restrict y, size_t rows, size_t centers,
+            size_t width) {
+    for (size_t base=0;base<centers;base+=16) {
+        size_t stop=base+16<centers?base+16:centers;
+        for (size_t r=0;r<rows;++r) {
+            for (size_t i=base;i<stop;++i) {
+                float sum=0;
+                #pragma omp simd reduction(+:sum)
+                for (size_t j=0;j<width;++j) {
+                    float d=x[r*width+j]-y[i*width+j];
+                    float square=d*d;
+                    sum+=square*square;
+                }
+                result[r*centers+i]=sqrtf(sqrtf(sum));
+            }
+        }
+    }
+}

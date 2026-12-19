@@ -143,3 +143,38 @@ def test_quadratic_projection_keeps_rows_and_coefficients_intact(
     assert sum(seen) == rows
     assert max(seen) * 97 * 21 * 4 <= limit
     torch.testing.assert_close(output, oracle, rtol=0, atol=0)
+
+
+def test_dense_fourth_power_uses_the_fp32_exponent_and_respects_the_em_probabilities(
+    fast: Any, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    kernels = import_module("graph_supply.kernels")
+    kernels.enable_simd()
+    rng = torch.Generator().manual_seed(523)
+    x = torch.randn(513, 129, generator=rng)
+    centers = torch.randn(501, 129, generator=rng)
+    centers[0] = x[0]
+    p = 3.9999999999999813
+    expected = torch.cdist(x, centers, p)
+    assert torch.equal(expected, torch.cdist(x, centers, 4.0))
+    em = SimpleNamespace(
+        x_ind_=centers, p_=p, stds_=torch.ones(501), consts=torch.zeros(501), q_=1.21
+    )
+    distance = torch.cdist
+    calls: list[float] = []
+
+    def track(a: torch.Tensor, b: torch.Tensor, p: float) -> torch.Tensor:
+        calls.append(p)
+        return distance(a, b, p)
+
+    monkeypatch.setattr(torch, "cdist", track)
+    actual = kernels._em_distances(em, x)
+    assert not calls
+    assert actual[0, 0].item() == 0
+    torch.testing.assert_close(actual, expected, rtol=3e-6, atol=2e-6)
+    torch.testing.assert_close(
+        (-(actual**1.21)).softmax(-1), (-(expected**1.21)).softmax(-1), rtol=1e-5, atol=1e-6
+    )
+    em.p_ = 3.95
+    kernels._em_distances(em, x)
+    assert calls == [3.95]
