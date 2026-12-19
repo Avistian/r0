@@ -134,7 +134,7 @@ class Live:
             )
             while True:
                 b, j = divmod(self.next_slot, 200)
-                g, c = _block(b, False)[j]
+                g, c = _block(b, self.rows > 4096)[j]
                 if (g, bool(c)) == needed:
                     break
                 self.next_slot += 1
@@ -310,23 +310,26 @@ class Live:
             self._pump(deadline)
 
 
-def quotas(count):
-    if count <= 0 or count % 200:
-        raise ValueError("expected complete 200-table blocks")
-    counts = Counter((g, bool(c)) for g, c in _block(0, False))
-    return Counter({key: v * (count // 200) for key, v in counts.items()})
+def quotas(count, *, tall=False):
+    """Match the exact schedule prefix, including the last partial tall block."""
+    if type(count) is not int or count <= 0 or (not tall and count % 200):
+        raise ValueError("expected complete 200-table blocks at 4096 rows")
+    full, tail = divmod(count, 200)
+    block = Counter((g, bool(c)) for g, c in _block(0, tall))
+    result = Counter({key: v * full for key, v in block.items() if full})
+    if tail:
+        result.update((g, bool(c)) for g, c in _block(full, tall)[:tail])
+    return result
 
 
 def clock(live, *, batch_size, count, mfu, timeout, exact=False):
     """Stage one next batch during compute. Charge all excess wall time to the gate."""
-    if count < 1 or batch_size < 1 or count % batch_size or (exact and count % 200):
+    if count < 1 or batch_size < 1 or count % batch_size:
         raise ValueError("incomplete measurement block")
     rate = tables_per_second(live.rows, 512, mfu)
     pause = batch_size / rate
-    limits = quotas(count) if exact else None
-    if limits and (
-        live.rows != 4096 or sum(v for (_, cls), v in limits.items() if cls) % batch_size
-    ):
+    limits = quotas(count, tall=live.rows > 4096) if exact else None
+    if limits and (sum(v for (_, cls), v in limits.items() if cls) % batch_size):
         raise ValueError("incompatible mix or batch size")
     groups = Counter()
     tasks = Counter()

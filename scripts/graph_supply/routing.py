@@ -47,10 +47,12 @@ def history_family(address):
     return FAMILIES[idx], _SETTINGS[idx]
 
 
-def render(job, x, y, stats):
+def render(job, x, y, stats, *, scorer=None):
     """Route before OOB selection. Only the resulting task may enter the learner."""
     from mixture367 import pilot_response as pilot
 
+    if scorer is None:
+        scorer = source.routing_score
     started = time.monotonic()
     n = min(SLAB, context_size(job.rows))
     classification = bool(job.classes)
@@ -62,13 +64,13 @@ def render(job, x, y, stats):
         params = dict(address=i, family=family, setting=setting)
         if family == pilot.GRAPH and classification:
             stats["cutoff"] = 0.1
-            params["signal"] = source.routing_score(x, y, job.classes, n, stats)
+            params["signal"] = scorer(x, y, job.classes, n, stats)
         z, target, operation = pilot.history(x, y, params, n, assigned=assigned)
     elif job.group == "nine-wide":
         block = (job.slot // 200) % len(CUTS)
         cutoff = CUTS[block][int(classification)]
         stats.update(cutoff=cutoff, routing_block=86 + block)
-        score = source.routing_score(x, y, job.classes, n, stats)
+        score = scorer(x, y, job.classes, n, stats)
         if score >= cutoff:
             family, z, target, operation = pilot.GRAPH, x, y, "native"
         else:

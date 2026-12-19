@@ -130,3 +130,59 @@ def test_response_columns_match_original_fp32_order_with_bounded_fits(
     if n > 4096:
         with pytest.raises(ValueError, match="4096"):
             pilot._terms(x, n - 1, rng)
+
+
+def test_scheduled_parity_compares_real_jobs_and_unmodified_filter(
+    route: Any,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    audit = import_module("graph_supply.scheduled")
+    cases = list(audit.cases(4096, offset=100000))
+    assert Counter(j.group for j in cases) == {
+        "typed": 70,
+        "native": 39,
+        "history": 39,
+        "nine-wide": 39,
+    }
+    tall = list(audit.cases(60000, offset=200000))
+    assert len(tall) == 32
+    assert len({j.address for j in tall}) == 32
+    q = next(j for j in cases if j.group == "nine-wide" and j.classes == 0)
+    x = np.arange(4096 * 512, dtype=np.float32).reshape(4096, 512)
+    y = np.arange(4096, dtype=np.float32)
+    calls: list[tuple[str, int]] = []
+
+    def inputs(job: Any) -> tuple[int, ...]:
+        return (0,) * 512
+
+    def draw(request: Any, reference: bool) -> Any:
+        calls.append(("baseline" if reference else "new", request.seed))
+        return (x, y), None
+
+    def baseline(data: Any, target: Any, cls: bool, *, fp32: bool) -> Any:
+        calls.append(("sklearn", len(data)))
+        return 0.1, "unpredictable"
+
+    def fast(data: Any, target: Any, cls: bool, *, fp32: bool) -> Any:
+        calls.append(("candidate", len(data)))
+        return 0.0, "accepted"
+
+    def signal(pair: Any, *, train: int, context: int, fp32: bool) -> Any:
+        calls.append(("score", train))
+        assert context == 3072
+        return 0, 1.0
+
+    monkeypatch.setattr(audit.plan, "levels", inputs)
+    monkeypatch.setattr(audit.parity, "_sample", draw)
+    monkeypatch.setattr(audit.parity, "gate", baseline)
+    monkeypatch.setattr(audit.forest, "gate", fast)
+    monkeypatch.setattr(audit, "routing_signal", signal)
+    monkeypatch.setattr(route.source, "_signal", signal)
+    result = audit.paired(q)
+    assert result["identical"]
+    assert not result["passed"]
+    assert calls.count(("score", 2048)) == 2
+    assert ("sklearn", 3072) in calls
+    assert ("candidate", 3072) in calls
+    assert ("baseline", q.address) in calls
+    assert ("new", q.address) in calls

@@ -399,3 +399,24 @@ def test_full_window_cannot_change_mix_or_reuse_example_after_slow_worker(
     observed = [r for r in receipts if r["section"] == "attempt"]
     assert all(n == 1 for n in Counter(r["address"] for r in observed).values())
     assert sum(r["status"] == "refused" for r in observed) == 3
+
+
+def test_tall_exact_delivery_holds_each_source_through_its_final_retry(source: Any) -> None:
+    from collections import Counter
+
+    stream = import_module("graph_supply.stream")
+    plan = import_module("graph_supply.plan")
+    for count in (32, 99, 120, 200, 300, 400):
+        p = plan.Plan(60000, offset=120000)
+        jobs = [p.issue(i) for i in range(count)]
+        actual = stream.quotas(count, tall=True)
+        assert actual == Counter((j.group, bool(j.classes)) for j in jobs)
+        assert all(g != "equal" for g, _ in actual)
+        rows: list[dict[str, Any]] = []
+        live = stream.Live(60000, workers=4, offset=0, emit=rows.append)
+        live.total = live.next_slot = count
+        for group, cls in actual:
+            live.limits = Counter({(group, cls): 1})
+            job = live._issue()
+            assert (job.group, bool(job.classes)) == (group, cls)
+            assert job.slot >= count
