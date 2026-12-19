@@ -266,6 +266,7 @@ def results(phase, events):
         tables=case.count,
         **inventory_counts,
         **extra,
+        extra_wall_s=sum(r["wall"] for r in events["extra-attempt"]),
         recipe=case.recipe,
         seed=case.seed,
         offset=case.offset,

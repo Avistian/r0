@@ -34,3 +34,4 @@ tests/generation/test_graph_supply_candidate.py
 tests/generation/test_graph_supply_speculative.py
 tests/generation/test_graph_supply_tall.py
 tests/generation/test_graph_supply_capability.py
+tests/generation/test_graph_supply_cost.py
