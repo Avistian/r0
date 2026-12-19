@@ -16,6 +16,7 @@ from graph_supply import campaign, demand, variable_pool
 from . import exposure, report, training_cost
 
 PHASES = ("contextA", "contextA2", "long25", "long60")
+MODES = ("steady", "refill", "pair-A", "triple-A")
 
 
 @dataclass(frozen=True)
@@ -63,13 +64,17 @@ def demand_row(m, gflops, target):
     )
 
 
-def price(m, tables, gflops, *, mode, slowdown):
+def price(m, tables, gflops, *, mode, slowdown, span=None):
     """Preserve worker time, charge a complete start even for a short last window."""
+    span = m.tables if span is None else span
     if not (
-        type(tables) is int
+        type(span) is int
+        and 0 < span <= 40000
+        and span % 200 == 0
+        and type(tables) is int
         and 0 < tables <= campaign.TABLES
         and tables % 200 == 0
-        and mode in ("steady", "refill")
+        and mode in MODES
         and 0 <= slowdown <= 1
         and 0 < gflops < math.inf
     ):
@@ -80,11 +85,16 @@ def price(m, tables, gflops, *, mode, slowdown):
     unit = max(m.seconds / m.tables, 1 / m.ceiling) * max(1.0, gflops / m.gflops) * (1 + slowdown)
     cold = m.packet_s - m.seconds
     start = max(180.0, cold)
-    gap = cold if mode == "refill" else 0
+    # No overlap credit for B or C in either linked-window scenario.
+    # Treat a series as an indivisible block even across a six-hour session cut.
+    gap = 0 if mode == "steady" else cold
+    size = span
+    if m.stage == "A":
+        size *= {"pair-A": 2, "triple-A": 3}.get(mode, 1)
     sessions = 0
     current = 0
-    for first in range(0, tables, m.tables):
-        train = min(tables - first, m.tables) * unit
+    for first in range(0, tables, size):
+        train = min(tables - first, size) * unit
         if start + train > training_cost.WINDOW:
             raise ValueError("one window exceeds a session")
         if not current or current + gap + train > training_cost.WINDOW:
@@ -92,10 +102,11 @@ def price(m, tables, gflops, *, mode, slowdown):
             sessions += 1
         else:
             current += gap + train
-    windows = (tables + m.tables - 1) // m.tables
+    windows = (tables + span - 1) // span
     work_s = tables * unit
     setup_s = sessions * start
-    refill_s = (windows - sessions) * gap
+    refills = (tables + size - 1) // size - sessions
+    refill_s = refills * gap
     paid = setup_s + refill_s + work_s
     rate = training_cost.unit_price(m.cores, m.memory_gib)
     return dict(
@@ -147,7 +158,41 @@ def load(root):
         )
 
 
-def build(root, schedule, out):
+def linked_measurement(root):
+    """The measured clock covers two shorter windows in one allocation."""
+    r = training_cost._index(root, "linked-summary")["linked"]
+    packet = training_cost._index(root, "a100-packets")["linked"]
+    cases = variable_pool.cases("linked")
+    spec = cases[0]
+    n = sum(c.count for c in cases)
+    if not (
+        int(r["tables"]) == n
+        and r["recipe"] == spec.recipe
+        and int(r["workers"]) == spec.workers
+        and int(r["windows"]) == len(cases)
+        and int(r["cores"]) == int(packet["affinity"])
+        and r["stage"] == spec.stage
+        and float(r["packet_s"]) == float(packet["wall_s"])
+    ):
+        raise ValueError("unmatched linked measurement")
+    ceiling = n * spec.workers / float(r["proposal_wall_s"])
+    if not math.isclose(ceiling, float(r["supply_ceiling_tables_s"]), rel_tol=1e-8):
+        raise ValueError("unmatched worker ceiling")
+    return Measurement(
+        "linked",
+        spec.stage,
+        spec.workers,
+        int(r["cores"]),
+        int(r["memory_gib"]),
+        n,
+        float(r["seconds"]),
+        float(packet["wall_s"]),
+        ceiling,
+        int(r["flops"]) / n / 1e9,
+    )
+
+
+def build(root, schedule, out, *, linked=False):
     with schedule.open() as stream:
         counts = list(csv.DictReader(stream))
     if [r["stage"] for r in counts] != list("ABC") or sum(
@@ -155,6 +200,8 @@ def build(root, schedule, out):
     ) != campaign.TABLES:
         raise ValueError("expected exact schedule")
     trials = list(load(root))
+    if linked:
+        trials = [linked_measurement(root), *(m for m in trials if m.stage != "A")]
     demand_rows = []
     rows = []
     for r in counts:
@@ -164,21 +211,27 @@ def build(root, schedule, out):
         for m in trials:
             if stage != m.stage:
                 continue
-            spec = variable_pool.configuration(m.phase)
+            spec = variable_pool.cases(m.phase)[0]
             if r.get("recipe") != spec.recipe:
                 raise ValueError("unmeasured height recipe")
-            if (tables + m.tables - 1) // m.tables != int(r["windows"]):
+            span = (
+                variable_pool.configuration("contextA").count if m.phase == "linked" else m.tables
+            )
+            if (tables + span - 1) // span != int(r["windows"]):
                 raise ValueError("inconsistent window count")
             for target in (0.30, 0.50):
                 demand_rows.append(demand_row(m, per_table, target))
             expected = exposure.expected(spec.recipe, exposure.CAPS[stage]) / 1e9
-            for mode in ("steady", "refill"):
+            for mode in MODES:
                 for slowdown in (0, 0.05, 0.10, 0.20):
-                    rows.append(
-                        price(m, tables, max(expected, per_table), mode=mode, slowdown=slowdown)
+                    cost = price(
+                        m, tables, max(expected, per_table), mode=mode, slowdown=slowdown, span=span
                     )
+                    if linked:
+                        cost.update(trial_tables=m.tables, modeled_window=span)
+                    rows.append(cost)
     totals = []
-    for mode in ("steady", "refill"):
+    for mode in MODES:
         for margin in (0, 5, 10, 20):
             phases = [r for r in rows if r["mode"] == mode and r["slowdown_pct"] == margin]
             worst = [
@@ -211,5 +264,10 @@ if __name__ == "__main__":
     parser.add_argument("--audit", type=Path, required=True)
     parser.add_argument("--schedule", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument(
+        "--linked",
+        action="store_true",
+        help="Extrapolate the paired C128 trial to the planned 40k windows",
+    )
     args = parser.parse_args()
-    build(args.audit, args.schedule, args.out)
+    build(args.audit, args.schedule, args.out, linked=args.linked)

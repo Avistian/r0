@@ -487,7 +487,7 @@ def build(roots, out):
         report._write(out, "a100-operators", kernels)
     if counts:
         report._write(out, "a100-sources", counts)
-    extra_live = [*feed, *variables]
+    extra_live = [*feed, *variables, *qualification.get("linked-summary", ())]
     complete = seen >= {"resident", "stages", "live", "live25", "live60"}
     print(f"audited={sorted(seen)} complete={complete}")
     print(

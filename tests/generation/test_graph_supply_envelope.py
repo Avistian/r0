@@ -93,3 +93,35 @@ def test_a_changed_or_unidentified_height_law_cannot_reuse_measured_cost(
     with pytest.raises(ValueError, match="unmeasured height recipe"):
         study.build(tmp_path, schedule, out)
     assert not out.exists()
+
+
+def test_a_short_probe_rates_the_longer_window_at_its_sustained_speed_only(study: Any) -> None:
+    trial = study.Measurement("linked", "A", 53, 56, 48, 12000, 100, 165, 110, 240)
+    a = study.price(trial, 80000, 220, mode="refill", slowdown=0.0, span=40000)
+    assert a["windows"] == 2
+    assert a["work_s"] == pytest.approx(80000 / 110)
+    assert a["refill_s"] == 65
+    short = study.price(trial, 80000, 220, mode="refill", slowdown=0.0)
+    assert short["work_s"] == pytest.approx(a["work_s"])
+    assert short["refill_s"] == 390
+    with pytest.raises(ValueError, match="invalid training window"):
+        study.price(trial, 80000, 220, mode="refill", slowdown=0.0, span=40001)
+
+
+@pytest.mark.parametrize(("mode", "gaps"), [("pair-A", 2), ("triple-A", 1)])
+def test_amortize_refill_in_stage_a_only_and_charge_final_short_window(
+    study: Any, mode: str, gaps: int
+) -> None:
+    m = sample(study)
+    plan = study.price(m, 180000, 200, mode=mode, slowdown=0.0)
+    assert plan["windows"] == 5
+    assert plan["refill_s"] == gaps * 60
+    assert plan["work_s"] == 1440
+    b = replace(m, stage="B")
+    assert study.price(b, 180000, 200, mode=mode, slowdown=0.0)["refill_s"] == 240
+    # A full pair takes 640 s. Session one can contain 30 such pairs,
+    # leaving room for an unpaired final window only if it is the last one.
+    if mode == "pair-A":
+        p = study.price(m, 62 * 40000, 200, mode=mode, slowdown=0.0)
+        assert p["sessions"] == 2
+        assert p["refill_s"] == 29 * 60
