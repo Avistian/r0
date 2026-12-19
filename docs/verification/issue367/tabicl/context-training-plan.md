@@ -118,3 +118,90 @@ for letter in "ab":
         print(task, sizes.count(3072), [n for n in sizes if n < 3072])
 PY
 ```
+
+## Check the four inputs without starting a worker
+
+The two original runs are the last completed directories under
+`paper-v2-search-repeat-a` and `paper-v2-search-repeat-b`. The inputs
+are the original synthetic bank, local reservation ledger and model
+exports from those runs. Keep the ledger, source files, private run
+identifiers and exports outside Git.
+
+[The independent replay](context_inputs.py) starts from the original
+first 10,000 table addresses. It uses the original episode reader and
+coverage counters. It reconstructs the table order, window choices,
+class order, labeled rows and query stride without calling the new
+schedule builder or window reader. For classification it uses Python's
+stable sort of the shuffled positions by label before dealing four
+partitions. It hashes the ordered query IDs with their targets and
+class names, and hashes the labeled IDs with their labels separately.
+This checks every position even when two rows have identical features.
+
+Given the retained local inputs, run the following from the repository
+root in the verification environment. Set `LEDGER` to the shared
+reservation file. These commands produce local files and make no
+provider calls.
+
+```bash
+set -eu
+: "${LEDGER:?path to the authorized local reservation file}"
+DOC=docs/verification/issue367/tabicl
+ROOT=outputs/issue367-tabicl
+POOL="$ROOT/identity/repeat/selected/search-repeat"
+BUNDLE="$ROOT/identity/repeat/search-repeat-10000.zip"
+CHECKS=$(mktemp -d)
+export PYTHONPATH="src:scripts:scripts/mixture367:$DOC"
+for letter in a b
+do
+  seed=36701
+  if test "$letter" = b
+  then seed=36702
+  fi
+  parent="$ROOT/paper-v2-search-repeat-$letter"
+  while test -d "$parent/continuation"
+  do parent="$parent/continuation"
+  done
+  python -BP "$DOC/context_inputs.py" --pool "$POOL" --ledger "$LEDGER" \
+    --run "$parent" --seed "$seed" --out "$CHECKS/inputs-$letter.json"
+  for policy in fixed varied
+  do
+    name="v2-context-$policy-$letter"
+    python -BP -m mixture367.modal_reference --condition "$name" \
+      --pool "$POOL" --start-from "$parent" --ledger "$LEDGER" \
+      --typed-archive "$BUNDLE" --link-readonly-archive \
+      --cumulative-limit-usd 250 > "$CHECKS/$name.json"
+  done
+done
+python -BP - "$CHECKS" <<'PY'
+import json
+import sys
+from pathlib import Path
+from mixture367 import context_probe, modal_reference
+
+folder = Path(sys.argv[1])
+for letter in "ab":
+    expected = json.loads((folder / f"inputs-{letter}.json").read_bytes())
+    for name, row in expected.items():
+        dry = json.loads((folder / f"{name}.json").read_bytes())
+        context_probe.paired_dry_runs(folder, dry, modal_reference.spec)
+        for key in ("seed", "query_sha256", "support_sha256", "schedule_sha256", "audit_sha256"):
+            assert row[key] == dry[key]
+        assert row["counts"] == dry["training_views"]
+        print(name, row["audit_sha256"])
+PY
+```
+
+The [pinned checks](../../../../scripts/mixture367/context_training.py)
+bind the two model exports per seed and each of the four original
+audits. The paid launcher requires this set of four dry runs from its
+own revision. A resumed attempt must match the same initial audit after
+removing the checkpoint link. An interrupted attempt still consumes
+its full reservation.
+
+The checkpoint logs give the cumulative time and peak allocated GPU
+memory for each attempt, including validation through that checkpoint.
+A controlled pause also saves `pause.json` after the checkpoint write.
+For a complete run, sum the times for distinct attempts and take the
+maximum peak. Count staging separately. If an uncontrolled interruption
+loses the last interval, the saved measurements give lower bounds.
+Keep this distinction when comparing the cost of the two conditions.
