@@ -1,2 +1,3 @@
 tests/generation/test_graph_supply.py
 tests/generation/test_graph_supply_equal.py
+tests/generation/test_graph_supply_cpu.py
