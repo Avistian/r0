@@ -5,6 +5,38 @@ import math
 import torch
 
 
+def aggregate(layer, inputs, *, scratch=16 << 20):
+    """Fill one parent stack in draw order and bound logsumexp's temporary matrix."""
+    n = len(inputs[0])
+    width = layer.out_features
+    depth = len(inputs)
+    values = inputs[0].new_empty((depth, n, width))
+    for slot, function, data in zip(values, layer.funcs_, inputs, strict=True):
+        part = function(data)
+        if part.shape != slot.shape or part.dtype != slot.dtype:
+            raise ValueError("unexpected parent projection shape or precision")
+        slot.copy_(part)
+        del part
+    if layer.op_type_ == "sum":
+        return values.sum(dim=0)
+    if layer.op_type_ == "product":
+        return values.prod(dim=0)
+    if layer.op_type_ == "max":
+        return values.max(dim=0).values
+    if layer.op_type_ != "logsumexp":
+        raise ValueError("unrecognized parent aggregation")
+    # Keep every reduction complete. Tile in multiples of the CPU vector
+    # size to retain the same vector and scalar tails as the full reduction.
+    step = max(1, scratch // (depth * values.element_size() * 256)) * 256
+    cols = values.flatten(1)
+    output = values.new_empty(n * width)
+    for start in range(0, n * width, step):
+        stop = start + step
+        tile = cols[:, start:stop].contiguous()
+        torch.logsumexp(tile, dim=0, out=output[start:stop])
+    return output.view(n, width)
+
+
 def leaves(tree, indices, *, scratch=8 << 20):
     """Tile only rows. Preserve the upstream reduction over trees, including its order."""
     values = tree.leaf_values_

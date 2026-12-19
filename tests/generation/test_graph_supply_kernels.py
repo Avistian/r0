@@ -83,3 +83,37 @@ def test_rejected_first_target_stops_before_predictor_converters(fast: Any) -> N
         fast.inspect_at_source(evaluate, reject, node, [], 4096)
     assert steps == ["y"]
     assert y._transform is target
+
+
+@pytest.mark.parametrize("operation", ["sum", "max", "product", "logsumexp"])
+def test_wide_parent_reducer_never_retains_an_extra_set_of_projections(
+    fast: Any,
+    operation: str,
+) -> None:
+    import weakref
+
+    kernel = import_module("graph_supply.kernels")
+    rng = torch.Generator().manual_seed(798)
+    inputs = [torch.randn((409, 53), generator=rng) for _ in range(15)]
+    expected = torch.stack([x.sin() for x in inputs], dim=0)
+    reduce = {
+        "sum": torch.sum,
+        "product": torch.prod,
+        "max": torch.amax,
+        "logsumexp": torch.logsumexp,
+    }
+    oracle = reduce[operation](expected, dim=0)
+    living: list[weakref.ReferenceType[torch.Tensor]] = []
+    calls: list[int] = []
+
+    def projection(x: torch.Tensor) -> torch.Tensor:
+        assert not any(previous() is not None for previous in living)
+        calls.append(id(x))
+        result = x.sin()
+        living.append(weakref.ref(result))
+        return result
+
+    fn = SimpleNamespace(op_type_=operation, funcs_=[projection] * 15, out_features=53)
+    actual = kernel.aggregate(fn, inputs, scratch=1 << 17)
+    assert torch.equal(actual, oracle)
+    assert calls == list(map(id, inputs))
