@@ -128,3 +128,43 @@ def make(bundle, *, count, offset, emit):
         return results
     finally:
         produce.close()
+
+
+def assign(groups):
+    """Match roles to the same shape histogram before observing any table.
+
+    The strictest eligibility sets nest inside all subsequent sets. Uniform
+    drawing without replacement at each cut avoids privileging early slots.
+    The price is an explicit dependence between task type and table size.
+    """
+    from collections import defaultdict
+
+    bins = defaultdict(list)
+    positions = []
+    for group in groups:
+        for slot in group.slots:
+            role, k, _ = strata.role(slot)
+            restricted = role in ("typed", "equal")
+            minimum = max(128, 32 * k) if restricted else 12 * k if role == "native" else 0
+            bins[bool(k), restricted, minimum].append(slot)
+            positions.append((bool(k), group.rows, group.width))
+    if not positions:
+        raise ValueError("empty shape inventory")
+    rng = np.random.default_rng([367912, positions[0][1], groups[0].slots[0]])
+    head, rows, width = np.asarray(positions).T
+    output = np.full(len(rows), -1)
+    for (cls, restricted, minimum), slots in sorted(bins.items(), reverse=True):
+        ok = (output < 0) & (head == cls) & (rows >= minimum)
+        if restricted:
+            ok &= 2 * width <= rows
+        candidates = np.flatnonzero(ok)
+        if len(candidates) < len(slots):
+            raise ValueError(f"no eligible shape for {len(slots) - len(candidates)} slots")
+        output[rng.choice(candidates, len(slots), replace=False)] = slots
+    start = 0
+    result = []
+    for g in groups:
+        stop = start + len(g.slots)
+        result.append(Group(g.rows, g.width, tuple(map(int, output[start:stop]))))
+        start = stop
+    return result

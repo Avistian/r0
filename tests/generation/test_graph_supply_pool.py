@@ -1,0 +1,205 @@
+"""A page is immutable from the last producer write through the learner's ack."""
+
+import os
+import sys
+import time
+from collections import Counter
+from dataclasses import replace
+from importlib import import_module
+from types import SimpleNamespace
+from typing import Any
+
+import numpy as np
+import pytest
+
+
+@pytest.fixture
+def pool(monkeypatch: pytest.MonkeyPatch) -> Any:
+    monkeypatch.setattr(sys, "path", ["scripts", "scripts/mixture366", *sys.path])
+    return import_module("graph_supply.variable_pool")
+
+
+def _make(bundle: Any, *, count: int, offset: int, emit: Any) -> list[Any]:
+    pool = import_module("graph_supply.variable_pool")
+    examples: list[Any] = []
+    for slot in bundle.slots:
+        job = pool.variable.issue(slot, bundle.rows, count, offset, 0, None)
+        emit(
+            dict(
+                **vars(job),
+                width=bundle.width,
+                status="refused",
+                reason="test rejection",
+                attempt=0,
+            )
+        )
+        job = pool.variable.issue(slot, bundle.rows, count, offset, 1, None)
+        emit(dict(**vars(job), width=bundle.width, status="accepted", attempt=1))
+        dtype = np.int64 if job.classes else np.float32
+        n = pool.context_size(bundle.rows)
+        examples.append(
+            SimpleNamespace(
+                values=np.full((bundle.rows, bundle.width), slot, np.float32),
+                support=np.full(n, slot + 1, dtype),
+                labels=np.full(bundle.rows - n, slot + 2, dtype),
+                location=0.0,
+                scale=1.0,
+            )
+        )
+    return examples
+
+
+def _broken(bundle: Any, **kwargs: Any) -> list[Any]:
+    raise RuntimeError("deliberate draw failure")
+
+
+def _kill(bundle: Any, **kwargs: Any) -> list[Any]:
+    os._exit(25)
+
+
+def test_all_slots_reach_the_correct_tables_with_two_pages_and_three_producers(pool: Any) -> None:
+    case = replace(pool.configuration("variable24"), count=200, assigned=False, workers=3, pages=2)
+    emitted: list[dict[str, Any]] = []
+    seen: list[int] = []
+    with (
+        pool.backing(case) as data,
+        pool.Pages(case, data.fileno()) as reader,
+        pool.Farm(case, data.fileno(), emitted.append, make=_make) as farm,
+    ):
+        assert len(farm.groups) > case.pages
+        deadline = time.monotonic() + 60
+        while len(seen) < case.count:
+            while not farm.ready:
+                farm.poll(deadline)
+            job = farm.take()
+            group = farm.groups[job["gid"]]
+            batch = reader.read(group, job)
+            batch.check(len(group.slots), group.rows, group.width)
+            for i, slot in enumerate(group.slots):
+                assert batch.records[i]["slot"] == slot
+                assert (batch.values[i] == slot).all()
+                assert (batch.support[i] == slot + 1).all()
+                assert (batch.labels[i] == slot + 2).all()
+                seen.append(slot)
+            with pytest.raises(ValueError, match="acknowledg"):
+                farm.release(job["gid"] + 1)
+            farm.release(job["gid"])
+        farm.complete()
+    assert sorted(seen) == list(range(200))
+    attempts = [r for r in emitted if r["section"] == "attempt"]
+    assert Counter(r["status"] for r in attempts) == {"refused": 200, "accepted": 200}
+    assert len({r["address"] for r in attempts}) == 400
+
+
+@pytest.mark.parametrize(
+    ("make", "message"), [(_broken, "deliberate draw failure"), (_kill, "worker exit")]
+)
+def test_failure_never_publishes_a_partial_batch(pool: Any, make: Any, message: str) -> None:
+    case = replace(pool.configuration("variable24"), count=200, assigned=False, workers=1, pages=2)
+    emitted: list[dict[str, Any]] = []
+    with (
+        pool.backing(case) as data,
+        pool.Farm(case, data.fileno(), emitted.append, make=make) as farm,
+    ):
+        with pytest.raises(RuntimeError, match=message):
+            farm.poll(time.monotonic() + 30)
+        assert not farm.ready
+        assert emitted[-1]["section"] == "failure"
+        assert emitted[-1]["slots"]
+
+
+def test_cannot_present_a_mixed_task_group_or_an_oversized_page(pool: Any) -> None:
+    case = replace(pool.configuration("variable24"), pages=2)
+    with pool.backing(case) as data, pool.Pages(case, data.fileno()) as pages:
+        group = pool.variable.Group(4096, 512, (10, 12))
+        with pytest.raises(ValueError, match="capacity"):
+            pages.read(
+                group, dict(page=0, records=[dict(slot=10, classes=2), dict(slot=12, classes=2)])
+            )
+        with pytest.raises(ValueError, match="classes"):
+            pages.read(
+                replace(group, rows=64),
+                dict(page=0, records=[dict(slot=10, classes=2), dict(slot=12, classes=0)]),
+            )
+        with pytest.raises(ValueError, match="page"):
+            pages.read(
+                replace(group, rows=64),
+                dict(page=2, records=[dict(slot=10, classes=2), dict(slot=12, classes=2)]),
+            )
+
+
+def _consume(case: Any, fd: int, pipe: Any) -> None:
+    pool = import_module("graph_supply.variable_pool")
+    gpu = import_module("graph_supply.variable_gpu")
+    import torch
+
+    with pool.Pages(case, fd) as pages:
+
+        def update(batch: Any, *, last: bool, **options: Any) -> dict[str, Any]:
+            return dict(
+                count=len(batch.values),
+                classification=batch.classification,
+                loss=0.5,
+                grad_norm=1.0,
+                window=len(batch.values),
+                stepped=True,
+                optimizer_step=1,
+            )
+
+        gpu.consume(
+            case,
+            pages,
+            pipe,
+            torch.device("cpu"),
+            dict.fromkeys((False, True), SimpleNamespace(add=update)),
+        )
+
+
+def test_timed_handoff_uses_precommitted_group_order_and_counts_all_slots(pool: Any) -> None:
+    import multiprocessing as mp
+
+    gpu = import_module("graph_supply.variable_gpu")
+    case = replace(pool.configuration("variable24"), count=200, assigned=False, workers=3, pages=2)
+    emitted: list[dict[str, Any]] = []
+    ctx = mp.get_context("fork")
+    parent, child = ctx.Pipe()
+    with pool.backing(case) as data, parent, child:
+        process = ctx.Process(target=_consume, args=(case, data.fileno(), child))
+        process.start()
+        child.close()
+        try:
+            stats = gpu.serve(
+                case, data.fileno(), parent, time.monotonic() + 60, emitted.append, make=_make
+            )
+            process.join(20)
+            assert process.exitcode == 0
+        finally:
+            if process.is_alive():
+                process.kill()
+                process.join()
+            process.close()
+    assert stats["tables"] == 200
+    assert stats["seconds"] >= stats["wait_s"]
+    assert stats["wait_s"] > 0
+    assert stats["mfu"] > 0
+    assert stats["outcomes"] == {"accepted": 200, "refused": 200}
+    rows = [r for r in emitted if r["section"] == "update"]
+    assert [r["gid"] for r in rows] == list(range(len(rows)))
+    assert len({address for r in rows for address in r["addresses"]}) == 200
+    assert sum(r["count"] for r in rows) == 200
+    assert sum(r["wait_s"] for r in rows) == pytest.approx(stats["wait_s"])
+    assert sum(r["wait_s"] + r["train_s"] for r in rows) == pytest.approx(stats["seconds"])
+
+
+def test_variable_probe_costs_include_both_cpu_processes_and_have_no_retries(pool: Any) -> None:
+    budget = import_module("graph_supply.gpu_budget")
+    for phase in ("variable16", "variable24", "variable32", "shared24"):
+        config = pool.configuration(phase)
+        assert config.shared == phase.startswith("shared")
+        assert not config.assigned
+        resources = budget.resources(phase)
+        assert resources["cpu"] == (config.workers + 2,) * 2
+        assert resources["memory"] == ((config.workers + 2) * 2048,) * 2
+        assert resources["retries"] == 0
+        assert resources["max_containers"] == 1
+        assert budget.maximum_usd(phase) < 2

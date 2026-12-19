@@ -102,20 +102,19 @@ class Training:
         self.classification = classification
         config = TabICLv2Config(
             profile=profile,
-            task="classification" if classification else "regression",
+            task="shared"
+            if classification is None
+            else ("classification" if classification else "regression"),
             v2_layout=True,
         )
         self.net = TabICLv2(config, rng=torch.Generator().manual_seed(36701)).to(device).train()
         self.optimizer = FullMuon(self.net, 0.0008, cosine_steps=10000, fp32=True)
 
-    def update(self, batch, *, step, row_tokens=16384, column_tile=None, schedule=None):
+    def objective(self, batch, *, row_tokens=16384, column_tile=None, schedule=None):
         from mixture367.tabicl_recompute import recompute
 
-        if batch.classification != self.classification:
+        if self.classification is not None and batch.classification != self.classification:
             raise ValueError("incorrect specialist for batch")
-        optimizer = self.optimizer
-        optimizer.prepare(step)
-        optimizer.zero_grad(set_to_none=True)
         checkpoint = (
             nullcontext()
             if column_tile is None
@@ -130,7 +129,13 @@ class Training:
             raw = self.net.forward_prepared_tables(
                 batch.values, batch.support, row_tokens=row_tokens, schedule=schedule
             )
-        objective = loss(raw, batch.labels)
+        return loss(raw, batch.labels)
+
+    def update(self, batch, *, step, **options):
+        optimizer = self.optimizer
+        optimizer.prepare(step)
+        optimizer.zero_grad(set_to_none=True)
+        objective = self.objective(batch, **options)
         objective.backward()
         norm = torch.nn.utils.clip_grad_norm_(self.net.parameters(), 10.0, error_if_nonfinite=True)
         if not bool(torch.isfinite(objective)):
@@ -138,7 +143,52 @@ class Training:
         optimizer.step()
         return dict(
             count=len(batch.values),
-            classification=self.classification,
+            classification=batch.classification,
             loss=float(objective.detach()),
             grad_norm=float(norm.detach()),
+        )
+
+
+class Window:
+    """One gradient per table, averaged before clipping, including the final short window."""
+
+    def __init__(self, trainer, *, initial, target=128):
+        self.trainer = trainer
+        self.step = initial
+        self.pending = 0
+        self.target = target
+
+    def add(self, batch, *, last, **options):
+        net = self.trainer.net
+        opt = self.trainer.optimizer
+        if not self.pending:
+            opt.prepare(self.step + 1)
+            opt.zero_grad(set_to_none=True)
+        objective = self.trainer.objective(batch, **options)
+        count = len(batch.values)
+        (objective * count).backward()
+        self.pending += count
+        value = float(objective.detach())
+        if not math.isfinite(value):
+            raise ValueError("nonfinite training loss")
+        window = self.pending
+        norm = None
+        if window >= self.target or last:
+            for p in net.parameters():
+                if p.grad is not None:
+                    p.grad.div_(window)
+            norm = float(
+                torch.nn.utils.clip_grad_norm_(net.parameters(), 10.0, error_if_nonfinite=True)
+            )
+            opt.step()
+            self.step += 1
+            self.pending = 0
+        return dict(
+            count=count,
+            classification=batch.classification,
+            loss=value,
+            grad_norm=norm,
+            window=window,
+            stepped=norm is not None,
+            optimizer_step=self.step,
         )

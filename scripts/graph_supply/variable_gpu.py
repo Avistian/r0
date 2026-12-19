@@ -1,0 +1,237 @@
+"""A complete variable-size Stage A training interval on one supervised A100."""
+
+import subprocess
+import sys
+import time
+from collections import Counter
+from dataclasses import asdict, replace
+from multiprocessing import Pipe
+from multiprocessing.connection import Connection
+from pathlib import Path
+
+import torch
+
+from . import a100, demand, gpu_budget, graph, learner, sizes, strata, variable
+from .variable_pool import Farm, Pages, backing, configuration
+
+
+def _head(group):
+    return bool(strata.role(group.slots[0])[1])
+
+
+def summarize(rows, start):
+    elapsed = rows[-1]["finished"] - start
+    tables = sum(r["count"] for r in rows)
+    wait = sum(r["wait_s"] for r in rows)
+    work = sum(
+        3
+        * r["count"]
+        * demand.forward_flops(
+            r["rows"], r["width"], demand.context_size(r["rows"]), r["classification"], pooled=True
+        )
+        for r in rows
+    )
+    if not 0 <= wait < elapsed:
+        raise ValueError("invalid input interval")
+    return dict(
+        tables=tables,
+        steps=sum(r["stepped"] for r in rows),
+        seconds=elapsed,
+        flops=work,
+        mfu=work / (demand.PEAK * elapsed),
+        tables_per_second=tables / elapsed,
+        wait_s=wait,
+        wait_fraction=wait / elapsed,
+        wait_passed=wait / elapsed < 0.05,
+        input_s=sum(r["input_s"] for r in rows),
+        transfer_s=sum(r["transfer_s"] for r in rows),
+        peak_gib=max(r["peak_gib"] for r in rows),
+    )
+
+
+def serve(case, fd, pipe, deadline, emit, *, make=variable.make):
+    """Enforce the seeded training order even when CPU workers finish out of order."""
+    cold = time.monotonic()
+    with Farm(case, fd, emit, make=make) as farm:
+        total = len(farm.groups)
+        while not all(gid in farm.ready for gid in range(min(2, total))):
+            farm.poll(deadline)
+        start = time.monotonic()
+        emit(
+            dict(
+                section="cold",
+                seconds=start - cold,
+                ready=len(farm.ready),
+                start=start,
+                groups=total,
+            )
+        )
+        pipe.send(start)
+        entries = []
+        expected = {}
+        sent = 0
+        while len(entries) < total:
+            if farm.active is None and sent in farm.ready:
+                job = farm.take(gid=sent)
+                expected[sent] = [r["address"] for r in job["records"]]
+                pipe.send(job)
+                sent += 1
+            if farm.poll(deadline, pipe):
+                stage, item = pipe.recv()
+                if stage == "copied":
+                    farm.release(item)
+                    continue
+                gid = len(entries)
+                if stage != "step" or gid != item["gid"] or expected.pop(gid) != item["addresses"]:
+                    raise ValueError("learner received the wrong microbatch")
+                entries.append(item)
+                emit(dict(section="update", **item))
+        farm.complete()
+        summary = summarize(entries, start)
+        if expected or summary["tables"] != case.count:
+            raise ValueError("incomplete training interval")
+        return dict(
+            **summary,
+            cold_s=start - cold,
+            outcomes=dict(farm.outcomes),
+            peak_worker_kib=farm.peak_kib,
+        )
+
+
+def consume(case, pages, pipe, device, windows):
+    groups = case.series()
+    remaining = Counter(map(_head, groups))
+    done = 0
+    start = previous = pipe.recv()
+    for gid, group in enumerate(groups):
+        job = pipe.recv()
+        arrival = time.monotonic()
+        if job["gid"] != gid:
+            raise ValueError("unexpected group")
+        batch = pages.read(group, job)
+        tensors = learner.tensors(batch, device=device)
+        loaded = time.monotonic()
+        pipe.send(("copied", gid))
+        key = _head(group)
+        remaining[key] -= 1
+        last = gid + 1 == len(groups) if case.shared else remaining[key] == 0
+        spec = sizes.case(group.rows, group.width, key)
+        result = windows[key].add(tensors, last=last, **a100.settings(spec))
+        if device.type == "cuda":
+            torch.cuda.synchronize()
+            stats = a100.memory()
+        else:
+            stats = dict(peak_gib=0)
+        finished = time.monotonic()
+        done += result["count"]
+        row = dict(
+            gid=gid,
+            rows=group.rows,
+            width=group.width,
+            addresses=[r["address"] for r in batch.records],
+            input_s=arrival - previous,
+            transfer_s=loaded - arrival,
+            wait_s=loaded - previous,
+            train_s=finished - loaded,
+            finished=finished,
+            **result,
+            **stats,
+        )
+        pipe.send(("step", row))
+        previous = finished
+        print(
+            f"stage=training group={gid + 1}/{len(groups)} tables={done}/{case.count} "
+            f"rows={group.rows} width={group.width} head={'class' if key else 'reg'} "
+            f"loss={result['loss']:.5f} grad_norm={result['grad_norm']} "
+            f"peak_gib={stats['peak_gib']:.2f} "
+            f"wait_s={row['wait_s']:.4f} tables_per_second={done / (finished - start):.3f}",
+            flush=True,
+        )
+
+
+def accelerator(phase, fd, pipe):
+    torch.set_num_threads(1)
+    torch.set_num_interop_threads(1)
+    graph.install(Path("/packet/upstream"))
+    case = configuration(phase)
+    notes = []
+    device = a100.setup(notes.append)
+    shared = learner.Training(None, device=device) if case.shared else None
+    windows = {}
+    for i, head in enumerate((True, False), 1):
+        engine = shared or learner.Training(head, device=device)
+        spec = replace(sizes.case(185, 24, head), batch_size=4)
+        row = a100.warm(engine, sizes.inputs(spec, device), a100.settings(spec), i if shared else 1)
+        torch.cuda.synchronize()
+        notes.append(dict(section="warmup", name=spec.name, **row, **a100.memory()))
+        windows[head] = learner.Window(engine, initial=2 if shared else 1)
+    if shared:
+        windows[False] = windows[True]
+    torch.cuda.reset_peak_memory_stats()
+    with Pages(case, fd) as pages:
+        pipe.send(("ready", notes))
+        consume(case, pages, pipe, device, windows)
+    if any(w.pending for w in windows.values()):
+        raise ValueError("unapplied table gradients")
+
+
+def run(phase, emit):
+    if torch.cuda.is_initialized():
+        raise RuntimeError("CPU supervision must precede CUDA")
+    begin = time.monotonic()
+    deadline = begin + gpu_budget.resources(phase)["timeout"] - 65
+    case = configuration(phase)
+    emit(
+        dict(section="case", graph_version=graph.VERSION, schedule=variable.VERSION, **asdict(case))
+    )
+    print(f"stage=setup phase={phase} workers={case.workers} tables={case.count}", flush=True)
+    with backing(case) as f:
+        parent, child = Pipe()
+        cmd = [
+            sys.executable,
+            "-BPu",
+            "-m",
+            "graph_supply.variable_gpu",
+            phase,
+            str(f.fileno()),
+            str(child.fileno()),
+        ]
+        with parent, child, subprocess.Popen(cmd, pass_fds=(f.fileno(), child.fileno())) as proc:
+            child.close()
+            try:
+                if not parent.poll(120):
+                    raise TimeoutError("variable warmup timed out")
+                kind, notes = parent.recv()
+                if kind != "ready":
+                    raise RuntimeError("missing device confirmation")
+                for note in notes:
+                    emit(note)
+                print("stage=training starting variable supply", flush=True)
+                stats = serve(case, f.fileno(), parent, deadline, emit)
+                if proc.wait(timeout=20):
+                    raise RuntimeError("abnormal learner exit")
+                emit(
+                    dict(
+                        section="live", status="complete", wall_s=time.monotonic() - begin, **stats
+                    )
+                )
+                print(
+                    f"stage=training mfu={stats['mfu']:.5f} wait={stats['wait_fraction']:.5f} "
+                    f"tables={stats['tables']} peak_gib={stats['peak_gib']:.2f}",
+                    flush=True,
+                )
+            except Exception as exc:
+                emit(
+                    dict(
+                        section="live", status="failed", reason=f"{type(exc).__name__} {exc}"[:300]
+                    )
+                )
+                raise
+            finally:
+                if proc.poll() is None:
+                    proc.kill()
+
+
+if __name__ == "__main__":
+    with Connection(int(sys.argv[3])) as pipe:
+        accelerator(sys.argv[1], int(sys.argv[2]), pipe)

@@ -351,6 +351,10 @@ def main(phase, out):
             from . import sizes
 
             sizes.run(phase, setup(emit), emit)
+        elif phase in ("variable16", "variable24", "variable32", "shared24"):
+            from . import variable_gpu
+
+            variable_gpu.run(phase, emit)
         elif phase in ("batch4", "batch25", "batch60"):
             from . import batching
 

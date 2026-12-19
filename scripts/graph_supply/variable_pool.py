@@ -1,0 +1,316 @@
+"""Bounded shared pages for variable Stage A, with one writer per table."""
+
+import mmap
+import multiprocessing as mp
+import os
+import resource
+import signal
+import tempfile
+import time
+from collections import Counter, deque
+from contextlib import contextmanager
+from dataclasses import dataclass
+from multiprocessing.connection import wait
+
+import numpy as np
+import torch
+
+from . import strata, variable
+from .demand import context_size
+from .measure import _memory
+from .transport import Batch
+
+# At most max(1.67M, 4096 * 512) float32 cells and 41k int64 targets.
+PAGE = 9 << 20
+
+
+@dataclass(frozen=True)
+class Case:
+    workers: int
+    count: int = 10000
+    seed: int = 36741
+    offset: int = 80_100_000
+    pages: int = 32
+    recipe: str = "L"
+    memory: int = 1536
+    timeout: int = 240
+    shared: bool = False
+    assigned: bool = False
+
+    def series(self):
+        groups = variable.series(self.recipe, self.count, self.seed)
+        return variable.assign(groups) if self.assigned else groups
+
+
+def configuration(phase):
+    return Case(
+        {"variable16": 14, "variable24": 22, "variable32": 30, "shared24": 22}[phase],
+        shared=phase == "shared24",
+    )
+
+
+@contextmanager
+def backing(case):
+    if not 2 <= case.pages <= 64:
+        raise ValueError("invalid number of staging pages")
+    with tempfile.TemporaryFile() as f:
+        f.truncate(case.pages * PAGE)
+        yield f
+
+
+class Pages:
+    def __init__(self, case, fd):
+        self.count = case.pages
+        if os.fstat(fd).st_size != self.count * PAGE:
+            raise ValueError("incorrect staging file size")
+        self.memory = mmap.mmap(fd, self.count * PAGE)
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *args):
+        self.memory.close()
+
+    def views(self, page, n, f, b, classes):
+        if not 0 <= page < self.count:
+            raise ValueError("invalid page")
+        if not 1 <= b <= variable.capacity(n, f) or b * n * (f * 4 + 8) > PAGE:
+            raise ValueError("group exceeds page capacity")
+        prefix = context_size(n)
+        pos = page * PAGE
+        dtype = np.int64 if classes else np.float32
+        x = np.ndarray((b, n, f), np.float32, self.memory, pos)
+        s = np.ndarray((b, prefix), dtype, self.memory, pos + x.nbytes)
+        y = np.ndarray((b, n - prefix), dtype, self.memory, pos + x.nbytes + s.nbytes)
+        return x, s, y
+
+    def read(self, group, job):
+        r = tuple(job["records"])
+        if (
+            tuple(item["slot"] for item in r) != group.slots
+            or len({bool(item["classes"]) for item in r}) != 1
+        ):
+            raise ValueError("incorrect classes or slots in input batch")
+        arrays = self.views(job["page"], group.rows, group.width, len(r), r[0]["classes"])
+        return Batch(*arrays, r)
+
+    def write(self, task, examples, records):
+        bundle = task.bundle
+        if tuple(r["slot"] for r in records) != bundle.slots:
+            raise ValueError("incomplete proposal bundle")
+        arrays = self.views(task.page, bundle.rows, bundle.width, task.size, records[0]["classes"])
+        for pos, example in zip(task.indices, examples, strict=True):
+            for dst, src in zip(
+                arrays, (example.values, example.support, example.labels), strict=True
+            ):
+                if dst[pos].shape != src.shape or dst.dtype != src.dtype:
+                    raise ValueError("invalid producer table layout")
+                np.copyto(dst[pos], src, casting="no")
+
+
+@dataclass(frozen=True)
+class Task:
+    gid: int
+    page: int
+    size: int
+    indices: tuple[int, ...]
+    bundle: variable.Group
+
+
+def _generate(pipe, case, task, pages, make):
+    accepted = []
+
+    def note(row):
+        pipe.send(("attempt", row))
+        if row["status"] == "accepted":
+            accepted.append(row)
+
+    samples = make(task.bundle, count=case.count, offset=case.offset, emit=note)
+    pages.write(task, samples, accepted)
+    return [
+        dict(
+            slot=r["slot"],
+            classes=r["classes"],
+            address=r["address"],
+            location=x.location,
+            scale=x.scale,
+        )
+        for r, x in zip(accepted, samples, strict=True)
+    ]
+
+
+def _worker(pipe, case, fd, make):
+    signal.signal(signal.SIGALRM, signal.SIG_DFL)
+    signal.signal(signal.SIGTERM, signal.SIG_DFL)
+    with Pages(case, fd) as pages:
+        limit = _memory()[0] + (case.memory << 20)
+        resource.setrlimit(resource.RLIMIT_AS, (limit, limit))
+        while (task := pipe.recv()) is not None:
+            signal.alarm(case.timeout)
+            try:
+                result = _generate(pipe, case, task, pages, make)
+            except Exception as exc:
+                pipe.send(("failure", f"{type(exc).__name__} {exc}"[:480]))
+                return
+            finally:
+                signal.alarm(0)
+            pipe.send(("complete", (result, resource.getrusage(resource.RUSAGE_SELF).ru_maxrss)))
+
+
+def _cost(bundle):
+    # Start expensive roles first within a page. Every slot must complete.
+    role, _, balance = strata.role(bundle.slots[0])
+    return (
+        {"equal": 5, "typed": 2}.get(role, 1) * len(bundle.slots) * (2 if balance == "rare" else 1)
+    )
+
+
+class Farm:
+    """One bounded page per active group. Acknowledgment follows full H2D."""
+
+    def __init__(self, case, fd, emit, *, make=variable.make):
+        self.case = case
+        self.fd = fd
+        self.emit = emit
+        self.make = make
+        self.groups = case.series()
+        self.pages = {}
+        self.records = {}
+        self.queue = deque()
+        self.ready = deque()
+        self.next = 0
+        self.active = None
+        self.workers = {}
+        self.busy = {}
+        self.outcomes = Counter()
+        self.peak_kib = 0
+
+    def _open(self, page):
+        if self.next == len(self.groups):
+            return
+        gid = self.next
+        self.next += 1
+        self.pages[gid] = page
+        self.records[gid] = {}
+        group = self.groups[gid]
+        pos = {s: i for i, s in enumerate(group.slots)}
+        for b in sorted(variable.bundles(group), key=_cost, reverse=True):
+            self.queue.append(Task(gid, page, len(pos), tuple(pos[s] for s in b.slots), b))
+
+    def _start(self, pipe):
+        if self.queue:
+            task = self.queue.popleft()
+            self.busy[pipe] = task
+            pipe.send(task)
+
+    def __enter__(self):
+        if torch.cuda.is_initialized() or torch.get_num_threads() != 1:
+            raise RuntimeError("single-threaded CPU supervisor required")
+        ctx = mp.get_context("fork")
+        try:
+            for page in range(self.case.pages):
+                self._open(page)
+            for i in range(self.case.workers):
+                parent, child = ctx.Pipe()
+                p = ctx.Process(target=_worker, args=(child, self.case, self.fd, self.make))
+                p.start()
+                child.close()
+                self.workers[parent] = (i, p)
+                self._start(parent)
+            return self
+        except BaseException:
+            self.close()
+            raise
+
+    def __exit__(self, *args):
+        self.close()
+
+    def close(self):
+        for pipe, (_, p) in self.workers.items():
+            pipe.close()
+            if p.is_alive():
+                p.kill()
+            p.join()
+            p.close()
+        self.workers.clear()
+
+    def _receive(self, pipe):
+        i, p = self.workers[pipe]
+        task = self.busy[pipe]
+        try:
+            event, row = pipe.recv()
+        except (ConnectionError, EOFError):
+            p.join(1)
+            event, row = "failure", f"worker exit {p.exitcode}"
+        if event == "attempt":
+            if row["slot"] not in task.bundle.slots:
+                raise ValueError("unassigned proposal")
+            self.emit(dict(section="attempt", gid=task.gid, worker=i, **row))
+            self.outcomes[row["status"]] += 1
+            return
+        if event != "complete":
+            self.emit(
+                dict(section="failure", worker=i, gid=task.gid, slots=task.bundle.slots, reason=row)
+            )
+            raise RuntimeError(row)
+        records, peak = row
+        self.peak_kib = max(peak, self.peak_kib)
+        if tuple(r["slot"] for r in records) != task.bundle.slots:
+            raise ValueError("mismatched table replies")
+        saved = self.records[task.gid]
+        for r in records:
+            if r["slot"] in saved:
+                raise ValueError("duplicate table")
+            saved[r["slot"]] = r
+        if len(saved) == task.size:
+            self.ready.append(task.gid)
+        del self.busy[pipe]
+        self._start(pipe)
+
+    def poll(self, deadline, learner=None):
+        channels = list(self.busy)
+        if learner is not None:
+            channels.append(learner)
+        if not channels:
+            raise ValueError("no tasks outstanding")
+        replies = wait(channels, timeout=max(0, deadline - time.monotonic()))
+        if not replies or time.monotonic() >= deadline:
+            raise TimeoutError("variable trial deadline")
+        for pipe in replies:
+            if pipe is not learner:
+                self._receive(pipe)
+        return learner in replies
+
+    def take(self, *, gid=None):
+        if self.active is not None:
+            raise ValueError("unacknowledged input")
+        if gid is None:
+            gid = self.ready.popleft()
+        else:
+            self.ready.remove(gid)
+        self.active = gid
+        return dict(
+            gid=gid,
+            page=self.pages[gid],
+            records=[self.records[gid][slot] for slot in self.groups[gid].slots],
+        )
+
+    def release(self, gid):
+        if self.active != gid:
+            raise ValueError("unexpected page acknowledgment")
+        self.active = None
+        del self.records[gid]
+        self._open(self.pages.pop(gid))
+        if self.queue:
+            for pipe in self.workers.keys() - self.busy.keys():
+                self._start(pipe)
+
+    def complete(self):
+        if (
+            self.next != len(self.groups)
+            or self.pages
+            or self.busy
+            or self.queue
+            or self.outcomes["accepted"] != self.case.count
+        ):
+            raise ValueError("incomplete variable inventory")

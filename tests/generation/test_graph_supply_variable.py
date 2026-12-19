@@ -125,3 +125,33 @@ def test_shuffled_slots_and_retry_sequences_have_increasing_continuation_address
         for attempt in range(variable.LIMIT)
     ]
     assert sequence == sorted(set(sequence))
+
+
+def test_preassignment_preserves_shapes_and_all_roles_without_inspecting_targets(
+    variable: Any,
+) -> None:
+    for seed in (36741, 36742, 36743):
+        groups = variable.series("L", 10000, seed)
+        arranged = variable.assign(groups)
+        assert arranged == variable.assign(groups)
+        assert arranged != groups
+        assert sorted(s for g in arranged for s in g.slots) == list(range(10000))
+        for before, after in zip(groups, arranged, strict=True):
+            assert (after.rows, after.width, len(after.slots)) == (
+                before.rows,
+                before.width,
+                len(before.slots),
+            )
+            head = bool(variable.strata.role(before.slots[0])[1])
+            for s in after.slots:
+                source, classes, _ = variable.strata.role(s)
+                assert bool(classes) == head
+                if source in ("typed", "equal"):
+                    assert after.rows >= 128
+                    assert after.width <= after.rows // 2
+                    assert after.rows >= 32 * classes
+                if source == "native":
+                    assert after.rows >= 12 * classes
+    slot = next(s for s in range(200) if variable.strata.role(s)[0] == "typed")
+    with pytest.raises(ValueError, match="no eligible"):
+        variable.assign([variable.Group(64, 512, (slot,))])

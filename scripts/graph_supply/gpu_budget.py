@@ -32,6 +32,14 @@ def resources(phase):
         cpu, memory, seconds = 8, 32768, 1470
     elif phase in ("live", "live25", "live60", "mixed4", "mixed25", "mixed60", "flex4", "reuse4"):
         cpu, memory, seconds = 64, 131072, 580
+    elif phase in ("variable16", "variable24", "variable32", "shared24"):
+        cpu, seconds = {
+            "variable16": (16, 1350),
+            "variable24": (24, 1080),
+            "variable32": (32, 1000),
+            "shared24": (24, 1080),
+        }[phase]
+        memory = cpu * 2048
     elif phase in ("ramp4", "tail4", "exact4", "rates4"):
         cpu, memory, seconds = 64, 131072, 640
     else:
