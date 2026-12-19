@@ -129,3 +129,9 @@ feed the [selection report](scale_freeze.py). The [publisher](scale_publish.py)
 reconstructs the selected bytes and rechecks the 40,000 available views.
 The [offline checks](check_scale_draw.py) exercise the refusal cases on
 the original signed collection.
+
+The [offline walkthrough](scale-replay.md) follows the selection,
+checks the cost of each assignment, recovers the independent input
+hashes and freezes the terminal models before opening development
+scores. The [nested support diagnostic](support-plan.md) examines a
+separate mechanism question with fixed synthetic examples.
