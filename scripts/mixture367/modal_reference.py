@@ -352,7 +352,10 @@ def worker(expected):
     except typed_remote.SegmentPause:
         signal.alarm(0)
         if "attempt_metrics" in guard:
-            print("stage=pause", json.dumps(guard["attempt_metrics"]()), flush=True)
+            last = json.loads((out / "metrics.jsonl").read_text().splitlines()[-1])
+            pause = dict(guard["attempt_metrics"](), stop_step=last["step"])
+            training_attempt.atomic(out / "pause.json", pause)
+            print("stage=pause", json.dumps(pause), flush=True)
         print("stage=training paused retaining checkpoint before timeout", flush=True)
         return
     if partial:

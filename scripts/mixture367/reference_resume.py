@@ -25,6 +25,8 @@ def retained(folder, raw):
     if (folder / "measurement.json").is_file():
         names.add("measurement.json")
         names.update(path.name for path in folder.glob("*.npz"))
+    elif (folder / "pause.json").is_file() and "context_policy" in json.loads(raw)["spec"]:
+        names.add("pause.json")
     if any(folder.glob("step-*/*.npz")):
         snapshot = json.loads(raw)["spec"].get("snapshot_step")
         step = json.loads((folder / "metrics.jsonl").read_text().splitlines()[-1])["step"]
@@ -169,6 +171,27 @@ def verify_segment(folder, spec, step, fingerprint, schedule_sha256):
     return span
 
 
+def check_pause(folder, manifest, start, step):
+    """Keep pause accounting with this attempt. It is never a new optimizer input."""
+    path = folder / "pause.json"
+    if "pause.json" not in manifest and not path.exists():
+        return set()
+    if digest(path) != manifest.get("pause.json"):
+        raise ValueError("different context pause receipt")
+    timing = json.loads(path.read_bytes())
+    if (
+        timing.get("start_step") != start
+        or timing.get("stop_step") != step
+        or not start < step
+        or any(
+            type(timing.get(key)) not in (int, float) or not 0 <= timing[key] < float("inf")
+            for key in ("seconds", "staging_seconds", "peak_gib")
+        )
+    ):
+        raise ValueError("invalid context pause measurement")
+    return {"pause.json"}
+
+
 def prepare(parent, ledger, spec):
     """Reuse the exact preflight already validated by the first GPU, including the split."""
     submission = json.loads((parent / "submission.json").read_bytes())
@@ -205,6 +228,7 @@ def prepare(parent, ledger, spec):
             raise ValueError("parent evidence digest mismatch")
     step = json.loads((folder / "metrics.jsonl").read_text().splitlines()[-1])["step"]
     retained_only = False
+    receipts = set()
     if "segment_steps" in spec:
         expected = segment(spec, audit.get("continuation", {}).get("step", 0))
         if submission.get("segment") != expected:
@@ -227,9 +251,10 @@ def prepare(parent, ledger, spec):
         ):
             raise ValueError("invalid context checkpoint progress")
         retained_only = step == start
+        receipts = check_pause(folder, manifest, start, step)
     files = required(spec, step)
     exports = {"measurement.json", "classification.npz", "regression.npz"} if planned else set()
-    if set(manifest) != files | {"audit.json"} | exports:
+    if set(manifest) != files | {"audit.json"} | exports | receipts:
         raise ValueError("incomplete or unexpected parent files")
     for name in files | exports:
         if (name in exports or name.startswith("step-")) and digest(folder / name) != manifest[

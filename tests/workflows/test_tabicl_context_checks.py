@@ -149,6 +149,9 @@ def test_a_graceful_context_pause_reports_the_attempt(
     monkeypatch.setattr(torch.cuda, "synchronize", Mock())
     monkeypatch.setattr(torch.cuda, "max_memory_allocated", Mock(return_value=5 * 2**30))
     monkeypatch.setattr("mixture367.pilot_metrics.memory_fields", Mock(return_value=""))
+    out = tmp_path / "run"
+    out.mkdir()
+    (out / "metrics.jsonl").write_text('{"step":500}\n')
     run = Mock(side_effect=launch.typed_remote.SegmentPause)
     monkeypatch.setattr(train, "run", run)
     launch.worker(hashlib.sha256(body).hexdigest())
@@ -161,4 +164,39 @@ def test_a_graceful_context_pause_reports_the_attempt(
     assert report["seconds"] >= 0
     assert report["staging_seconds"] >= 0
     assert report["start_step"] == 0
+    assert report["stop_step"] == 500
+    assert report == json.loads((out / "pause.json").read_bytes())
     assert not (tmp_path / "run/measurement.json").exists()
+
+
+def test_detached_collection_includes_pause_only_for_an_incomplete_context_pass(
+    tmp_path: Path,
+) -> None:
+    collector = import_module("mixture367.collect_reference")
+    resume = import_module("mixture367.reference_resume")
+    record = dict(spec=launch.spec("v2-context-varied-b"))
+    raw = json.dumps(record).encode()
+    (tmp_path / "audit.json").write_bytes(raw)
+    (tmp_path / "metrics.jsonl").write_text('{"step":750}\n')
+    (tmp_path / "schedule.json").write_text("{}")
+    (tmp_path / "checkpoint.pt").write_bytes(b"fixture")
+    pause = dict(start_step=500, stop_step=750, seconds=250, staging_seconds=44, peak_gib=10)
+    (tmp_path / "pause.json").write_text(json.dumps(pause))
+    expected = {p.name: resume.digest(p) for p in tmp_path.iterdir()}
+    assert resume.retained(tmp_path, raw) == expected
+    info = dict(
+        record, audit_sha256=expected["audit.json"], schedule_sha256=expected["schedule.json"]
+    )
+    assert not collector.validate(expected, info)
+    with pytest.raises(ValueError, match="manifest"):
+        collector.validate(expected, dict(info, spec={}))
+    with pytest.raises(ValueError, match="manifest"):
+        collector.validate(
+            {
+                **expected,
+                "measurement.json": "1" * 64,
+                "classification.npz": "2" * 64,
+                "regression.npz": "3" * 64,
+            },
+            info,
+        )

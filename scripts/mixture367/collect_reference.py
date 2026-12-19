@@ -51,6 +51,8 @@ def validate(manifest, record):
     full = "measurement.json" in manifest
     if full:
         names.update({"measurement.json", "classification.npz", "regression.npz"})
+    elif "pause.json" in manifest and "context_policy" in record.get("spec", {}):
+        names.add("pause.json")
     if (
         set(manifest) != names
         or any(not re.fullmatch(r"[0-9a-f]{64}", v) for v in manifest.values())

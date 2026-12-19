@@ -116,3 +116,14 @@ def test_unsegmented_context_resume_cannot_roll_back_or_change_a_retained_checkp
     (root / "metrics.jsonl").write_bytes(b'{"step":750}\n')
     publish()
     assert resume.prepare(tmp_path, ledger, spec)["continuation"]["step"] == 750
+    pause = dict(start_step=500, stop_step=750, seconds=220, staging_seconds=21, peak_gib=10)
+    (root / "pause.json").write_text(json.dumps(pause))
+    publish()
+    result = resume.prepare(tmp_path, ledger, spec)
+    assert "pause.json" not in result["continuation"]["files"]
+    (root / "pause.json").write_text(json.dumps(dict(pause, stop_step=1000)))
+    with pytest.raises(ValueError, match="pause"):
+        resume.prepare(tmp_path, ledger, spec)
+    publish()
+    with pytest.raises(ValueError, match="pause"):
+        resume.prepare(tmp_path, ledger, spec)
