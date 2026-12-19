@@ -24,6 +24,7 @@ class Case:
     width: int = 512
     warmup: int = 2
     steps: int = 6
+    tiled: bool = False
 
 
 def resident_cases():
@@ -38,12 +39,48 @@ def resident_cases():
     )
 
 
+def stage_cases():
+    # One classifier and one regressor per curriculum height. At larger sizes
+    # retain the common grid, then rematerialize only the current tile.
+    return tuple(
+        Case(
+            f"{n}-{head}",
+            tile,
+            1024 * 516,
+            rows=n,
+            classification=head == "classification",
+            steps=4,
+            tiled=True,
+        )
+        for n, tile in zip(learner.demand.STAGES, (None, 32, 8), strict=True)
+        for head in ("classification", "regression")
+    )
+
+
+def settings(case):
+    from r0.modules.model import TableSchedule
+
+    if case.tiled:
+        return dict(
+            schedule=TableSchedule(
+                columns=case.column_tile or case.width,
+                rows=case.row_tokens // (case.width + 4),
+                recompute=case.column_tile is not None,
+            )
+        )
+    return dict(row_tokens=case.row_tokens, column_tile=case.column_tile)
+
+
 def request(case):
     # Fixed addresses known to have passed admission at full width. Draw each again.
     return {
         (4096, True): plan.Job(5, "typed", 2, 4096, 1000100005),
         (4096, False): plan.Job(32, "native", 0, 4096, 1000100031),
         (10240, True): plan.Job(12, "typed", 2, 10240, 1000120012),
+        (25000, True): plan.Job(29, "typed", 2, 25000, 1000130029),
+        (25000, False): plan.Job(7, "native", 0, 25000, 1000130007),
+        (60000, True): plan.Job(16, "typed", 2, 60000, 1000140016),
+        (60000, False): plan.Job(0, "native", 0, 60000, 1000140000),
     }[case.rows, case.classification]
 
 
@@ -139,7 +176,7 @@ def warm(trainer, batch, options, step):
 
 def trial(case, batch, device, emit, *, profile=False):
     trainer = learner.Training(case.classification, device=device)
-    options = dict(row_tokens=case.row_tokens, column_tile=case.column_tile)
+    options = settings(case)
     params = sum(p.numel() for p in trainer.net.parameters())
     if profile:
         return profile_update(trainer, batch, options)
@@ -183,14 +220,15 @@ def trial(case, batch, device, emit, *, profile=False):
     )
 
 
-def resident(device, emit):
+def resident(device, emit, *, phase="resident"):
     inputs = {}
-    cases = resident_cases()
+    cases = stage_cases() if phase == "stages" else resident_cases()
     for case in cases:
         key = case.rows, case.classification
         if key not in inputs:
             inputs[key] = resident_input(case, device, emit)
-    for i, case in enumerate((*cases, cases[1])):
+    trials = cases if phase == "stages" else (*cases, cases[1])
+    for i, case in enumerate(trials):
         profiling = i == len(cases)
         section = "profile" if profiling else "resident"
         print(f"stage={section} case={case.name} rows={case.rows} width={case.width}", flush=True)
@@ -228,8 +266,8 @@ def main(phase, out):
             print(json.dumps(row, allow_nan=False), file=f, flush=True)
 
         emit(dict(section="host", phase=phase, **worker.host()))
-        if phase == "resident":
-            resident(setup(emit), emit)
+        if phase in ("resident", "stages"):
+            resident(setup(emit), emit, phase=phase)
         else:
             raise ValueError("unrecognized measurement")
 

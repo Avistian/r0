@@ -17,7 +17,7 @@ ADDITIONAL = Decimal("50")
 def resources(phase):
     # The resident case pays for only eight cores. The mixed live test uses one
     # container for the learner and *all* producers.
-    if phase == "resident":
+    if phase in ("resident", "stages"):
         cpu, memory, seconds = 8, 32768, 720
     elif phase == "live":
         cpu, memory, seconds = 64, 131072, 580

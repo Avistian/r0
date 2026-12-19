@@ -16,6 +16,7 @@ from .preprocessing import Packed, pack
 from .tabicl_attention import Block, InducedColumn
 from .tabicl_readout import SymmetricReadout, frequency_rank
 from .tabicl_relative import RelativeBias
+from .tabicl_schedule import TableSchedule, encode_rows
 from .tabicl_support import SupportEmbedding
 
 
@@ -297,7 +298,12 @@ class TabICLv2(nn.Module):
         return tuple(self._decode(p, x) for p, x in zip(packed, raw, strict=True))
 
     def forward_prepared_tables(
-        self, values: torch.Tensor, support: torch.Tensor, *, row_tokens: int = 16384
+        self,
+        values: torch.Tensor,
+        support: torch.Tensor,
+        *,
+        row_tokens: int = 16384,
+        schedule: TableSchedule | None = None,
     ) -> torch.Tensor:
         """Consume v2 rank inputs [batch, rows, columns] and support [batch, context].
 
@@ -329,6 +335,12 @@ class TabICLv2(nn.Module):
         if classification and bool(((support < 0) | (support >= 10)).any()):
             raise ValueError("invalid prepared class")
         targets = support if classification else support.unsqueeze(-1)
+        if schedule is not None:
+            if row_tokens != 16384:
+                raise ValueError("select one prepared table schedule")
+            groups = self._groups(values.flatten(0, 1)).reshape(*values.shape, 3)
+            rows = encode_rows(self, groups, layers.early(targets), schedule)
+            return self._finish_rows(rows, targets, layers)
         return self._table_logits(values.unbind(), targets, layers, row_tokens=row_tokens)
 
     def _table_logits(
@@ -368,6 +380,12 @@ class TabICLv2(nn.Module):
                 zip(indices, torch.split(self._table_rows(merged, row_tokens), n), strict=True)
             )
         rows = torch.stack([encoded[i] for i in range(len(values))])
+        return self._finish_rows(rows, targets, layers)
+
+    def _finish_rows(
+        self, rows: torch.Tensor, targets: torch.Tensor, layers: TaskLayers
+    ) -> torch.Tensor:
+        c = targets.size(1)
         rows = torch.cat((rows[:, :c] + layers.late(targets), rows[:, c:]), dim=1)
         for block in self.icl:
             rows = block(rows, context=c)

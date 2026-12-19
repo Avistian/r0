@@ -32,5 +32,6 @@ from r0.modules.model.lib.tabicl_bundle import load_tabicl as load_tabicl
 from r0.modules.model.lib.tabicl_bundle import save_tabicl as save_tabicl
 from r0.modules.model.lib.tabicl_pairs import partners as partners
 from r0.modules.model.lib.tabicl_relative import compatibility as compatibility
+from r0.modules.model.lib.tabicl_schedule import TableSchedule as TableSchedule
 from r0.modules.model.lib.tabicl_support import group_ids as group_ids
 from r0.modules.model.lib.tabicl_support import peers as peers

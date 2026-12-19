@@ -18,7 +18,7 @@ def main(argv=None):
     parser.add_argument("--prior-ledger", type=Path, required=True)
     parser.add_argument("--upstream", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
-    parser.add_argument("--phase", choices=("resident",), required=True)
+    parser.add_argument("--phase", choices=("resident", "stages"), required=True)
     parser.add_argument("--submit", action="store_true")
     args = parser.parse_args(argv)
     if not args.submit:

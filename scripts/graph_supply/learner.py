@@ -105,7 +105,7 @@ class Training:
         self.net = TabICLv2(config, rng=torch.Generator().manual_seed(36701)).to(device).train()
         self.optimizer = FullMuon(self.net, 0.0008, cosine_steps=10000, fp32=True)
 
-    def update(self, batch, *, step, row_tokens=16384, column_tile=None):
+    def update(self, batch, *, step, row_tokens=16384, column_tile=None, schedule=None):
         from mixture367.tabicl_recompute import recompute
 
         if batch.classification != self.classification:
@@ -125,7 +125,7 @@ class Training:
             ),
         ):
             raw = self.net.forward_prepared_tables(
-                batch.values, batch.support, row_tokens=row_tokens
+                batch.values, batch.support, row_tokens=row_tokens, schedule=schedule
             )
         objective = loss(raw, batch.labels)
         objective.backward()
