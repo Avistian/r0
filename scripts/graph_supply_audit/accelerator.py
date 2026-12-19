@@ -22,7 +22,7 @@ def close(x, y):
     return math.isclose(x, y, rel_tol=1e-8, abs_tol=1e-8)
 
 
-def clock(items, stats, rows, *, first):
+def clock(items, stats, rows, *, first, pooled=False):
     elapsed = stats["seconds"]
     check(items and math.isfinite(elapsed) and elapsed > 0, "clock interval")
     work = 0
@@ -36,7 +36,7 @@ def clock(items, stats, rows, *, first):
         check(duration > 0, "clock duration")
         seconds += duration
         classification += int(cls)
-        work += 3 * demand.forward_flops(rows, 512, demand.context_size(rows), cls)
+        work += 3 * demand.forward_flops(rows, 512, demand.context_size(rows), cls, pooled=pooled)
     check(seconds <= elapsed + 1e-8 and stats["tables"] == len(items), "clock completeness")
     check(
         stats["classification"] == classification
@@ -137,7 +137,7 @@ def summary(phase, case, stats, *, peak, head, cold=None):
 
 
 def resident(phase, groups):
-    cases = a100.resident_cases() if phase == "resident" else a100.stage_cases()
+    cases = a100.cases_for(phase)
     check(len(cases) == len(groups["resident"]), "case count")
     for c, r in zip(cases, groups["resident"], strict=True):
         check(
@@ -147,7 +147,8 @@ def resident(phase, groups):
         )
         check(r["status"] == "complete" and len(r["updates"]) == c.steps, "incomplete case")
         check(sum(w["name"] == c.name for w in groups["warmup"]) == c.warmup, "warmup count")
-        clock(r["updates"], r, c.rows, first=c.warmup + 1)
+        check((r.get("pooled", False), r.get("packed", False)) == (c.pooled, c.packed), "schedule")
+        clock(r["updates"], r, c.rows, first=c.warmup + 1, pooled=c.pooled)
         check(all(it["classification"] == c.classification for it in r["updates"]), "head")
         yield summary(
             phase,
@@ -235,11 +236,52 @@ def live(phase, groups):
     return result, ledger
 
 
+def attention_table(groups):
+    from graph_supply import attention
+
+    tests = groups["attention"]
+    expected = {
+        (name, kernel)
+        for name in attention.SHAPES
+        for kernel in ("FLASH_ATTENTION", "CUDNN_ATTENTION", "EFFICIENT_ATTENTION")
+    }
+    check(
+        len(tests) == len(expected) and {(r["case"], r["kernel"]) for r in tests} == expected,
+        "attention kernel set",
+    )
+    for r in tests:
+        check(
+            tuple(r["shape"]) == attention.SHAPES[r["case"]] and r["count"] == 8, "attention shape"
+        )
+        if r["status"] == "complete":
+            check(
+                math.isfinite(r["seconds"])
+                and r["seconds"] > 0
+                and len(r["relative"]) == 4
+                and all(0 <= k < math.inf for k in r["relative"]),
+                "attention timings or errors",
+            )
+            if r["kernel"] == "FLASH_ATTENTION":
+                check(max(r["relative"]) == 0, "attention reference")
+        else:
+            check(r["status"] == "refused" and r["reason"], "unexplained kernel status")
+        yield dict(
+            case=r["case"],
+            kernel=r["kernel"],
+            status=r["status"],
+            iterations=r["count"],
+            ms=r["seconds"] * 1000 if "seconds" in r else None,
+            max_relative=max(r["relative"]) if "relative" in r else None,
+            reason=r.get("reason"),
+        )
+
+
 def build(roots, out):
     info = []
     rates = []
     counts = []
     kernels = []
+    attention = []
     seen = set()
     for root in roots:
         packet, groups = load(root)
@@ -247,8 +289,10 @@ def build(roots, out):
         check(phase not in seen, "duplicate phase")
         seen.add(phase)
         info.append(packet)
-        if phase in ("resident", "stages"):
+        if phase in ("resident", "stages", "operators"):
             rates.extend(resident(phase, groups))
+            if phase == "operators":
+                attention.extend(attention_table(groups))
             if phase == "resident":
                 profile = delivery._one(groups, "profile")
                 kernels.extend(
@@ -263,11 +307,13 @@ def build(roots, out):
     out.mkdir(parents=True, exist_ok=False)
     report._write(out, "accelerator", rates)
     report._write(out, "a100-packets", info)
+    if attention:
+        report._write(out, "attention", attention)
     if kernels:
         report._write(out, "a100-operators", kernels)
     if counts:
         report._write(out, "a100-sources", counts)
-    complete = seen == {"resident", "stages", "live", "live25", "live60"}
+    complete = seen >= {"resident", "stages", "live", "live25", "live60"}
     print(f"audited={sorted(seen)} complete={complete}")
     print(
         "live input wait below 5%",

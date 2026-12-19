@@ -25,6 +25,8 @@ class Case:
     warmup: int = 2
     steps: int = 6
     tiled: bool = False
+    packed: bool = False
+    pooled: bool = False
 
 
 def resident_cases():
@@ -57,6 +59,36 @@ def stage_cases():
     )
 
 
+def operator_cases():
+    """Evaluate schedule changes on identical examples with a common optimizer."""
+    return tuple(
+        Case(
+            f"{rows}-{name}",
+            {4096: None, 25000: 32, 60000: 8}[rows],
+            1024 * 516,
+            rows=rows,
+            steps=5 if rows == 4096 else 4,
+            tiled=True,
+            packed=packed,
+            pooled=pooled,
+        )
+        for rows, name, packed, pooled in (
+            (4096, "dense", False, False),
+            (4096, "packed", True, False),
+            (4096, "pool", False, True),
+            (4096, "packed-pool", True, True),
+            (25000, "dense", False, False),
+            (25000, "pool", False, True),
+            (25000, "packed-pool", True, True),
+            (60000, "packed-pool", True, True),
+        )
+    )
+
+
+def cases_for(phase):
+    return {"stages": stage_cases, "resident": resident_cases, "operators": operator_cases}[phase]()
+
+
 def settings(case):
     from r0.modules.model import TableSchedule
 
@@ -66,6 +98,8 @@ def settings(case):
                 columns=case.column_tile or case.width,
                 rows=case.row_tokens // (case.width + 4),
                 recompute=case.column_tile is not None,
+                packed=case.packed,
+                pooled=case.pooled,
             )
         )
     return dict(row_tokens=case.row_tokens, column_tile=case.column_tile)
@@ -208,7 +242,9 @@ def trial(case, batch, device, emit, *, profile=False):
             flush=True,
         )
     elapsed = time.monotonic() - start
-    result = learner.rates(measured, rows=case.rows, features=case.width, elapsed=elapsed, wait=0.0)
+    result = learner.rates(
+        measured, rows=case.rows, features=case.width, elapsed=elapsed, wait=0.0, pooled=case.pooled
+    )
     # No supply verdict can be inferred while using resident inputs.
     del result["wait_passed"]
     return dict(
@@ -222,12 +258,12 @@ def trial(case, batch, device, emit, *, profile=False):
 
 def resident(device, emit, *, phase="resident"):
     inputs = {}
-    cases = stage_cases() if phase == "stages" else resident_cases()
+    cases = cases_for(phase)
     for case in cases:
         key = case.rows, case.classification
         if key not in inputs:
             inputs[key] = resident_input(case, device, emit)
-    trials = cases if phase == "stages" else (*cases, cases[1])
+    trials = (*cases, cases[1]) if phase == "resident" else cases
     for i, case in enumerate(trials):
         profiling = i == len(cases)
         section = "profile" if profiling else "resident"
@@ -266,8 +302,13 @@ def main(phase, out):
             print(json.dumps(row, allow_nan=False), file=f, flush=True)
 
         emit(dict(section="host", phase=phase, **worker.host()))
-        if phase in ("resident", "stages"):
-            resident(setup(emit), emit, phase=phase)
+        if phase in ("resident", "stages", "operators"):
+            device = setup(emit)
+            resident(device, emit, phase=phase)
+            if phase == "operators":
+                from . import attention
+
+                attention.profile(device, emit)
         elif phase in ("live", "live25", "live60"):
             from . import live_training
 

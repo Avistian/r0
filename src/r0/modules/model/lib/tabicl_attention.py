@@ -27,7 +27,7 @@ class QueryScale(nn.Module):
             gate_out.bias.zero_()
 
     def forward(self, query: torch.Tensor, length: int) -> torch.Tensor:
-        length_feature = query.new_tensor([math.log(length)])
+        length_feature = query.new_full((1,), math.log(length))
         base = self.base(length_feature).reshape(query.size(-3), 1, query.size(-1))
         return query * base * (1 + self.gate(query).tanh())
 
@@ -81,14 +81,39 @@ class Block(nn.Module):
     def split(self, x: torch.Tensor) -> torch.Tensor:
         return x.reshape(*x.shape[:-1], self.heads, -1).transpose(-3, -2)
 
+    @staticmethod
+    def _project(x: torch.Tensor, *layers: Linear) -> tuple[torch.Tensor, ...]:
+        """One matrix multiply, keeping the optimizer's original parameter tensors."""
+        weight = torch.cat([layer.weight for layer in layers])
+        bias = torch.cat([layer.bias for layer in layers])
+        return F.linear(x, weight, bias).chunk(len(layers), dim=-1)
+
     def forward(
-        self, x: torch.Tensor, source: torch.Tensor | None = None, *, context: int | None = None
+        self,
+        x: torch.Tensor,
+        source: torch.Tensor | None = None,
+        *,
+        context: int | None = None,
+        pooled: bool = False,
+        packed: bool = False,
     ) -> torch.Tensor:
         normalized = self.norm(x)
         keys = normalized if source is None else self.norm(source)
         if context is not None:
             keys = keys[..., :context, :]
-        q, k, v = self.split(self.q(normalized)), self.split(self.k(keys)), self.split(self.v(keys))
+        if pooled:
+            # Only the last row block can discard the other receivers. Keys,
+            # values and the RoPE coordinates of the leading CLS tokens stay put.
+            normalized = normalized[..., :4, :]
+            x = x[..., :4, :]
+        if packed and keys is normalized:
+            queries, key, value = self._project(normalized, self.q, self.k, self.v)
+        elif packed:
+            queries = self.q(normalized)
+            key, value = self._project(keys, self.k, self.v)
+        else:
+            queries, key, value = self.q(normalized), self.k(keys), self.v(keys)
+        q, k, v = self.split(queries), self.split(key), self.split(value)
         if self.rotary:
             q, k = rotate(q, v2_layout=self.v2_layout), rotate(k, v2_layout=self.v2_layout)
         if self.scale is not None:
@@ -107,7 +132,7 @@ class InducedColumn(nn.Module):
         self.summarize = Block(width, heads, bias, rng, scalable=True)
         self.broadcast = Block(width, heads, bias, rng)
 
-    def forward(self, columns: torch.Tensor, context: int) -> torch.Tensor:
+    def forward(self, columns: torch.Tensor, context: int, *, packed: bool = False) -> torch.Tensor:
         queries = self.inducing.expand(columns.size(0), -1, -1)
-        summary = self.summarize(queries, columns[:, :context])
-        return self.broadcast(columns, summary)
+        summary = self.summarize(queries, columns[:, :context], packed=packed)
+        return self.broadcast(columns, summary, packed=packed)

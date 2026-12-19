@@ -18,6 +18,8 @@ class TableSchedule:
     columns: int
     rows: int
     recompute: bool = True
+    packed: bool = False
+    pooled: bool = False
 
     def __post_init__(self) -> None:
         if (
@@ -25,7 +27,7 @@ class TableSchedule:
             or type(self.rows) is not int
             or self.columns < 1
             or self.rows < 1
-            or type(self.recompute) is not bool
+            or any(type(flag) is not bool for flag in (self.recompute, self.packed, self.pooled))
         ):
             raise ValueError("invalid row or column tile")
 
@@ -53,7 +55,7 @@ def _columns(
         column = torch.cat((cells[:, :, :c] + labels[:, None], cells[:, :, c:]), dim=2)
         state = column.flatten(0, 1)
         for block in net.column:
-            state = block(state, c)
+            state = block(state, c, packed=schedule.packed)
         return state.reshape(b, width, n, -1).transpose(1, 2)
 
     # Column attention has seen the entire support before restoring the table
@@ -70,8 +72,9 @@ def encode_rows(
 
     def pool(x: torch.Tensor) -> torch.Tensor:
         tokens = torch.cat((net.cls.expand(len(x), -1, -1), x), dim=1)
-        for block in net.row:
-            tokens = block(tokens)
+        for i, block in enumerate(net.row):
+            last = schedule.pooled and i == len(net.row) - 1
+            tokens = block(tokens, pooled=last, packed=schedule.packed)
         return net.row_norm(tokens[:, :4]).flatten(1)
 
     columns = _columns(net, groups, labels, schedule)

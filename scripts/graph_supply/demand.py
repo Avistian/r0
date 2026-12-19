@@ -11,7 +11,7 @@ def context_size(rows):
     return max(3 * rows // 4, rows - 12000)
 
 
-def forward_flops(rows, features, context, classification, *, profile="paper"):
+def forward_flops(rows, features, context, classification, *, profile="paper", pooled=False):
     """Match the model's matmuls including the two QASSMax gates, excluding recompute."""
     if (
         any(type(n) is not int for n in (rows, features, context))
@@ -33,7 +33,8 @@ def forward_flops(rows, features, context, classification, *, profile="paper"):
     grouping = 2 * rows * features * 3 * d
     columns = cols * (block(m, context, d, features, scale=True) + block(rows, m, d, features))
     tokens = features + 4
-    across = row_layers * block(tokens, tokens, d, rows)
+    across = (row_layers - 1) * block(tokens, tokens, d, rows)
+    across += block(4 if pooled else tokens, tokens, d, rows)
     examples = icl * block(rows, context, w, 1, scale=True)
     labels = 0 if classification else 2 * context * (d + w)
     outputs = 10 if classification else 999

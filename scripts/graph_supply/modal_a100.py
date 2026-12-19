@@ -19,7 +19,9 @@ def main(argv=None):
     parser.add_argument("--upstream", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument(
-        "--phase", choices=("resident", "stages", "live", "live25", "live60"), required=True
+        "--phase",
+        choices=("resident", "stages", "operators", "live", "live25", "live60"),
+        required=True,
     )
     parser.add_argument("--submit", action="store_true")
     args = parser.parse_args(argv)
